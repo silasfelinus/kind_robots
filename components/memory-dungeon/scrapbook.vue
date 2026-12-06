@@ -22,6 +22,7 @@
         ref="dialog"
         role="dialog"
         aria-modal="true"
+        :class="displaySettings.classes"
         aria-label="Memory Dungeon scrapbook"
         tabindex="-1"
         data-testid="memory-scrapbook"
@@ -310,6 +311,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
+import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'
 import { trapMemoryDialogTab } from '~/utils/memoryDungeon/dialogFocus'
 import {
   realmGallery,
@@ -321,6 +323,7 @@ import type { CompanionId } from '~/utils/memoryDungeon/party'
 import GameAchievementStrip from '~/components/achievements/game-achievement-strip.vue'
 
 const world = useMemoryWorldStore()
+const displaySettings = useMemoryDisplayStore()
 const open = ref(false)
 const trigger = ref<HTMLButtonElement | null>(null)
 const dialog = ref<HTMLElement | null>(null)
@@ -394,7 +397,9 @@ watch(
 )
 watch(open, async (value, previous) => {
   await nextTick()
-  if (value) dialog.value?.focus()
-  else if (previous) trigger.value?.focus()
+  if (value) {
+    displaySettings.hydrate()
+    dialog.value?.focus()
+  } else if (previous) trigger.value?.focus()
 })
 </script>

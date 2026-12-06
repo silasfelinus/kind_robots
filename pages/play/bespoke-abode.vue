@@ -81,6 +81,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   abode.stopMusic()
 })
+useHead({ title: 'Bespoke Abode' })
 </script>
 
 <style scoped>

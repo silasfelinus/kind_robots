@@ -5,6 +5,12 @@ on:
     paths:
       - 'stores/memoryWorldStore.ts'
       - 'components/pages/memory-dungeon-overworld.vue'
+      - 'components/pages/memory-dungeon-launcher.vue'
+      - 'components/memory-dungeon/scrapbook.vue'
+      - 'components/memory-dungeon/reset-progress.vue'
+      - 'components/memory-dungeon/display-settings.vue'
+      - 'components/memory-dungeon/memory-dungeon-stage-settings.vue'
+      - 'stores/memoryDisplayStore.ts'
       - 'components/pages/memory-dungeon-sea.vue'
       - 'components/pages/memory-dungeon-hoshimori.vue'
       - 'components/pages/memory-dungeon-hoshimori-night.vue'
@@ -31,6 +37,7 @@ on:
       - 'utils/scripts/verifyMemoryEarthPackets.browser.test.mjs'
       - 'utils/scripts/verifyMemoryCombatObjectives.browser.test.mjs'
       - 'utils/scripts/verifyMemoryRealmDecks.browser.test.mjs'
+      - 'utils/scripts/verifyMemoryMainQuality.browser.test.mjs'
       - 'utils/scripts/verifyMemoryWorldOnePlaytest.test.mjs'
       - 'utils/scripts/verifyMemoryDarkRealmPlaytest.test.mjs'
       - 'utils/scripts/memoryWorldPlaytestKit.mjs'
@@ -90,6 +97,9 @@ jobs:
 
       - name: Test rendered realm gallery unlocks and deck reuse
         run: node utils/scripts/verifyMemoryRealmDecks.browser.test.mjs
+
+      - name: Test rendered scrapbook, settings and confirmed local reset
+        run: node utils/scripts/verifyMemoryMainQuality.browser.test.mjs
 
       - name: Test rendered Hoshimori maps, Red Oven and Furnace atlas
         run: node utils/scripts/verifyMemoryHoshimoriAtlas.browser.test.mjs

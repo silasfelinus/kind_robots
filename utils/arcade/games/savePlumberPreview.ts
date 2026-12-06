@@ -11,6 +11,7 @@ import {
   drydockRollInterior,
   isDrydockHullCell,
   KELPGLASS_ART,
+  MOONPOOL_ART,
   LIGHTHOUSE_ART,
   lighthouseInteriorArt,
   PLUMBER_ART,
@@ -9907,6 +9908,10 @@ export class PlumberRun implements ArcadeGameInstance {
       this.stage.code === '2-4'
         ? tilePattern(g, DRYDOCK_ART.hull, 32)
         : null
+    const moonpool =
+      !this.highContrast && this.stage.code === '2-3'
+        ? tilePattern(g, MOONPOOL_ART.masonry, 32)
+        : null
     const top = Math.max(0, Math.floor(this.cameraY / TILE))
     const bottom = Math.min(this.stage.rows - 1, top + Math.ceil(H / TILE) + 1)
     for (let row = top; row <= bottom; row++)
@@ -10050,12 +10055,12 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillStyle = 'rgba(12, 40, 52, 0.28)'
           g.fillRect(x, y + TILE - 2, TILE, 2)
         } else if (s === SOLID_BLOCK) {
-          g.fillStyle = block ?? ground ?? '#356b7b'
+          g.fillStyle = moonpool ?? block ?? ground ?? '#356b7b'
           g.fillRect(x, y, TILE, TILE)
           g.fillStyle = 'rgba(12, 40, 52, 0.28)'
           g.fillRect(x, y + TILE - 2, TILE, 2)
           g.fillRect(x + TILE - 2, y, 2, TILE)
-          if (!ground && !block) {
+          if (!moonpool && !ground && !block) {
             g.fillStyle = '#5a93a0'
             g.fillRect(x + 2, y + 2, TILE - 4, 3)
           }
@@ -10510,6 +10515,8 @@ export class PlumberRun implements ArcadeGameInstance {
       lock.valves.forEach((valve, index) => {
         g.save()
         g.translate(valve.x, valve.y)
+        if (!this.highContrast && this.stage.code === '2-3')
+          drawSprite(g, MOONPOOL_ART.wheel, 0, -7, 22)
         g.fillStyle = valve.turned ? '#2f9a7f' : '#4a6a82'
         g.fillRect(-3, -14, 6, 14)
         g.rotate(valve.turned ? 0.8 : 0)
@@ -10563,6 +10570,8 @@ export class PlumberRun implements ArcadeGameInstance {
       flight.locks.forEach((lock, index) => {
         g.save()
         g.translate(lock.x, lock.y)
+        if (!this.highContrast && this.stage.code === '2-3')
+          drawSprite(g, MOONPOOL_ART.wheel, 0, -7, 22)
         g.fillStyle = lock.open ? '#2f9a7f' : '#4a6a82'
         g.fillRect(-3, -14, 6, 14)
         g.rotate(lock.open ? 0.8 : (this.tick % 40) / 400)

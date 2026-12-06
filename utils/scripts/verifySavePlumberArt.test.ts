@@ -19,6 +19,7 @@ import {
   isDrydockHullCell,
   BLUEBELL_GEN2_ART,
   KELPGLASS_ART,
+  MOONPOOL_ART,
   LIGHTHOUSE_ART,
   lighthouseInteriorArt,
   bluebellInteriorArt,
@@ -147,6 +148,12 @@ assert.equal(bluebellInteriorArt('1-f'), BLUEBELL_GEN2_ART.fortress.path)
 assert.equal(bluebellInteriorArt('1-4'), BLUEBELL_GEN2_ART.fortress.path)
 assert.equal(bluebellInteriorArt('1-1'), null)
 assert.equal(bluebellInteriorArt('2-h'), null)
+assert.deepEqual(MOONPOOL_ART, {
+  masonry: '/images/arcade/save-the-plumber/tiles/moonpool-lock-masonry.webp',
+  wheel: '/images/arcade/save-the-plumber/props/moonpool-lock-wheel.webp',
+})
+assert.equal(stagePlate(MOONPOOL_ART.masonry), null)
+assert.equal(keyedSprite(MOONPOOL_ART.wheel), null)
 assert.equal(lighthouseInteriorArt('2-h'), LIGHTHOUSE_ART.interior)
 assert.equal(lighthouseInteriorArt('1-h'), null)
 assert.equal(lighthouseInteriorArt('2-4'), null)

@@ -70,14 +70,11 @@ assert.equal(SF_ATTRIBUTES.length, 6)
 assert.equal(SF_ROLES.length, 6)
 assert.equal(SF_NPC_DECK.length, 48)
 assert.equal(new Set(SF_NPC_DECK.map((npc) => npc.signature)).size, 48)
-assert.equal(Object.keys(SF_BIOGRAPHIES).length, 27)
+assert.equal(Object.keys(SF_BIOGRAPHIES).length, 48)
 for (const npc of SF_NPC_DECK) {
   assert.equal(sfBiography(npc.signature, 1, 'hero'), npc.backstory)
   assert.equal(sfBiography(npc.signature, 1, 'villain'), npc.backstory)
-  if (!SF_BIOGRAPHIES[npc.signature]) {
-    assert.equal(sfBiography(npc.signature, 3, 'hero'), null)
-    continue
-  }
+  assert.ok(SF_BIOGRAPHIES[npc.signature], npc.signature)
   const texts = ([2, 3] as const).flatMap((form) =>
     (['hero', 'villain'] as const).map((face) =>
       sfBiography(npc.signature, form, face),

@@ -12,7 +12,7 @@ import { DEEPHEART_COMPETITIVE_RULES as rules } from '../deepheart/deckbuilding/
 import {
   DELVE_FAMILIES,
   COMPETITIVE_DELVE_HEROES,
-  DELVE_MONSTERS,
+  COMPETITIVE_DELVE_MONSTERS,
   DELVE_ROOMS,
 } from '../deepheart/deckbuilding/delveCatalog'
 import { deckEngine } from '../deepheart/deckbuilding/deckEngine'
@@ -22,8 +22,8 @@ assert.deepEqual(
   COMPETITIVE_DELVE_HEROES.map((hero) => hero.id),
   ['brannoc', 'oona', 'grell', 'corvin', 'thessaly', 'pip'],
 )
-assert.equal(DELVE_MONSTERS.filter((entry) => !entry.boss).length, 12)
-assert.equal(DELVE_MONSTERS.filter((entry) => entry.boss).length, 3)
+assert.equal(COMPETITIVE_DELVE_MONSTERS.filter((entry) => !entry.boss).length, 12)
+assert.equal(COMPETITIVE_DELVE_MONSTERS.filter((entry) => entry.boss).length, 3)
 assert.equal(DELVE_ROOMS.length, 8)
 assert.equal(
   new Set(

@@ -321,7 +321,7 @@ export const COMPETITIVE_DELVE_HEROES = DELVE_HEROES.slice(
   competitiveHeroRows.length,
 )
 
-const monsterRows = [
+const competitiveMonsterRows = [
   ['rats', 1, 4, 2, 2, 2],
   ['skeleton', 1, 6, 3, 3, 2],
   ['slime', 1, 7, 2, 3, 3],
@@ -338,6 +338,33 @@ const monsterRows = [
   ['brine', 2, 20, 7, 10, 6],
   ['king', 3, 28, 10, 14, 8],
 ] as const
+const soloMonsterRows = [
+  ['shade', 1, 5, 3, 3, 2],
+  ['bellbat', 1, 4, 3, 2, 2],
+  ['boneweaver', 1, 6, 3, 3, 2],
+  ['moldcap', 1, 7, 2, 3, 3],
+  ['lockjaw', 1, 5, 4, 3, 2],
+  ['waxghost', 1, 5, 3, 3, 2],
+  ['cairn', 1, 8, 2, 4, 3],
+  ['chainling', 1, 6, 3, 3, 3],
+  ['wisp', 2, 8, 5, 4, 3],
+  ['reefcrab', 2, 11, 5, 5, 4],
+  ['siltleech', 2, 8, 6, 4, 3],
+  ['floodmoth', 2, 8, 5, 4, 3],
+  ['urchin', 2, 9, 6, 5, 4],
+  ['belljelly', 2, 9, 5, 4, 4],
+  ['wreckguard', 2, 11, 5, 5, 4],
+  ['siltcolossus', 2, 12, 4, 5, 4],
+  ['hollow', 3, 15, 8, 7, 5],
+  ['slagbeetle', 3, 15, 6, 7, 5],
+  ['fumeviper', 3, 11, 7, 5, 4],
+  ['sparkfox', 3, 12, 8, 6, 4],
+  ['furnace', 3, 13, 7, 6, 5],
+  ['basalt', 3, 15, 7, 7, 5],
+  ['cinderleech', 3, 11, 7, 5, 4],
+  ['rootblight', 3, 14, 7, 6, 5],
+] as const
+const monsterRows = [...competitiveMonsterRows, ...soloMonsterRows] as const
 export const DELVE_MONSTERS = monsterRows.map(
   ([id, depth, hp, attack, loot, xp], i) => ({
     id,
@@ -348,9 +375,15 @@ export const DELVE_MONSTERS = monsterRows.map(
     attack,
     loot,
     xp,
-    boss: i >= 12,
+    boss: i >= 12 && i < competitiveMonsterRows.length,
   }),
 )
+
+export const COMPETITIVE_DELVE_MONSTERS = DELVE_MONSTERS.slice(
+  0,
+  competitiveMonsterRows.length,
+)
+
 export const DELVE_ROOMS = [
   { id: 'camp', name: 'Warm Camp', guard: 0, loot: 0, xp: 1, heal: 2 },
   { id: 'shrine', name: 'Forgotten Shrine', guard: 2, loot: 1, xp: 2, heal: 1 },

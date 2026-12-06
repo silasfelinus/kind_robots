@@ -16,3 +16,9 @@ New solo starts (two cards distinguish each ten-card starter):
 All portraits already have non-mature cast mappings; no new art jobs or substitute art. The existing hero picker reads DELVE_HEROES, so the additional options appear in Solo Delve without a competing edit to the online board. The competitive draft uses COMPETITIVE_DELVE_HEROES explicitly; do not expand its seeded pool in-place for an existing rules version.
 
 The solo verifier checks twelve unique hero IDs, twelve distinct starters, ten-card conservation, art keys, save restoration, 72 deterministic full traces, gold accounting, played-card conservation and evolution XP cost. Numbers remain provisional. New competitive content, additional card families and monsters require a version-compatible expansion, balance evidence and final viewport/asset checks. No production deployment or browser QA claimed.
+
+## Bestiary compatibility
+
+New Solo Delve runs use content version `delve-solo-2`: twelve standard foes at each depth plus the original three bosses, 39 total. All 24 new enemy entries reuse delivered Classic Solo enemy art mappings. Their prototype stats are within or close to the existing per-depth difficulty band. The original `delve-1` Solo Delve snapshots keep their original 15-monster pool throughout the run. Competitive-1 likewise continues to use its original 15 monsters, including ordering and stats. Neither Classic Solo nor competitive RNG or replay inputs are changed. The mimic is a special treasure encounter in Classic Solo and is not included in this regular encounter expansion.
+
+The regression suite samples 180 first-layer seeds for full variety, verifies legacy pool isolation and art references, and traces 72 expanded plus six legacy complete runs. Live art delivery, wider competitive content, encounter events and additional card families remain separate work.

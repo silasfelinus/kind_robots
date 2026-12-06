@@ -6,6 +6,7 @@ import {
   type DeckState,
 } from './deckEngine'
 import {
+  COMPETITIVE_DELVE_MONSTERS,
   DELVE_CONTENT_VERSION,
   DELVE_FAMILIES,
   DELVE_HEROES,
@@ -15,6 +16,10 @@ import {
 
 const deck = deckEngine(DELVE_FAMILIES)
 export const SOLO_DELVE_VERSION = 'solo-delve-1'
+export const SOLO_DELVE_CONTENT_VERSION = 'delve-solo-2'
+type SoloContentVersion =
+  | typeof DELVE_CONTENT_VERSION
+  | typeof SOLO_DELVE_CONTENT_VERSION
 const MAX_ENERGY = 3
 const MAX_FIGHT_TURNS = 20
 const MAX_HP = 48
@@ -53,7 +58,7 @@ interface Enemy {
 }
 export interface SoloDelveState {
   version: typeof SOLO_DELVE_VERSION
-  contentVersion: typeof DELVE_CONTENT_VERSION
+  contentVersion: SoloContentVersion
   seed: number
   rng: number
   hero: string
@@ -93,7 +98,11 @@ function sample(state: SoloDelveState, ids: string[], count: number) {
   return result
 }
 function options(state: SoloDelveState): Door[] {
-  const enemies = DELVE_MONSTERS.filter(
+  const pool =
+    state.contentVersion === DELVE_CONTENT_VERSION
+      ? COMPETITIVE_DELVE_MONSTERS
+      : DELVE_MONSTERS
+  const enemies = pool.filter(
     (entry) => entry.depth === state.depth && !entry.boss,
   )
   const ids = sample(
@@ -113,7 +122,7 @@ function options(state: SoloDelveState): Door[] {
     kind,
     ...(kind === 'boss'
       ? {
-          monster: DELVE_MONSTERS.find(
+          monster: pool.find(
             (entry) => entry.depth === state.depth && entry.boss,
           )!.id,
         }
@@ -128,13 +137,21 @@ function newTurn(state: SoloDelveState) {
   state.deck.actions = MAX_ENERGY
   deck.assertValid(state.deck)
 }
-export function createSoloDelve(seed: number, heroId: string): SoloDelveState {
+export function createSoloDelve(
+  seed: number,
+  heroId: string,
+  contentVersion: SoloContentVersion = SOLO_DELVE_CONTENT_VERSION,
+): SoloDelveState {
   const hero = DELVE_HEROES.find((entry) => entry.id === heroId)
-  if (!hero || !Number.isSafeInteger(seed))
+  if (
+    !hero ||
+    !Number.isSafeInteger(seed) ||
+    ![DELVE_CONTENT_VERSION, SOLO_DELVE_CONTENT_VERSION].includes(contentVersion)
+  )
     throw new Error('Invalid Solo Delve start.')
   const state: SoloDelveState = {
     version: SOLO_DELVE_VERSION,
-    contentVersion: DELVE_CONTENT_VERSION,
+    contentVersion,
     seed,
     rng: seed | 0,
     hero: hero.id,
@@ -428,7 +445,9 @@ export function restoreSoloDelve(snapshot: SoloDelveState): SoloDelveState {
   const state = structuredClone(snapshot)
   if (
     state.version !== SOLO_DELVE_VERSION ||
-    state.contentVersion !== DELVE_CONTENT_VERSION ||
+    ![DELVE_CONTENT_VERSION, SOLO_DELVE_CONTENT_VERSION].includes(
+      state.contentVersion,
+    ) ||
     !DELVE_HEROES.some((hero) => hero.id === state.hero) ||
     !Number.isSafeInteger(state.seed) ||
     !Number.isSafeInteger(state.rng) ||

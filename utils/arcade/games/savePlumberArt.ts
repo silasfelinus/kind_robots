@@ -1,6 +1,8 @@
 import { loadedImage } from '../ghostTrail/bake'
 import { PLUMBER_WORLDS } from './savePlumberWorlds'
 import {
+  DRYDOCK_KEEL,
+  DRYDOCK_ROLL,
   KELP_BELL,
   KELP_WRECK,
   KELPGLASS_SHALLOWS,
@@ -114,6 +116,33 @@ export const BONEYARD_ART = {
   nest: `${ROOT}/tiles/boneyard-nest-wicker.webp`,
   ghostHull: `${ROOT}/tiles/boneyard-ghost-hull.webp`,
 } as const
+
+export const DRYDOCK_ART = {
+  hull: `${ROOT}/tiles/drydock-hull-timbers.webp`,
+  roll: `${ROOT}/props/drydock-hull-roll-interior.webp`,
+} as const
+
+export function isDrydockHullCell(code: string, col: number, row: number) {
+  return (
+    code === '2-4' &&
+    [DRYDOCK_KEEL, DRYDOCK_ROLL].some(
+      (room) =>
+        col >= room.left &&
+        col <= room.right &&
+        row >= room.roof &&
+        row <= room.bottom,
+    )
+  )
+}
+
+export function drydockRollInterior() {
+  return {
+    x: (DRYDOCK_ROLL.left + 1) * TILE,
+    y: (DRYDOCK_ROLL.roof + 1) * TILE,
+    w: (DRYDOCK_ROLL.right - DRYDOCK_ROLL.left - 1) * TILE,
+    h: (DRYDOCK_ROLL.bottom - DRYDOCK_ROLL.roof - 1) * TILE,
+  }
+}
 
 export function isBoneyardHullCell(code: string, col: number, row: number) {
   return (

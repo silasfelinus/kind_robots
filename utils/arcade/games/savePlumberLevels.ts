@@ -1304,8 +1304,7 @@ export const DRYDOCK_DECKS = [
     belt: '>',
   },
 ] as const
-export const DRYDOCK_APPROACH_LENGTH =
-  DRYDOCK_DECKS.length * DRYDOCK_DECK_WIDTH
+export const DRYDOCK_APPROACH_LENGTH = DRYDOCK_DECKS.length * DRYDOCK_DECK_WIDTH
 
 export function drydockCol(col: number): number {
   return col >= DRYDOCK_APPROACH_START ? col + DRYDOCK_APPROACH_LENGTH : col

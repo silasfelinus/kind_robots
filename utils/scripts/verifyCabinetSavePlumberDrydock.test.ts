@@ -216,7 +216,6 @@ assert.ok(campaign.gurgleWaiting)
 
 console.log('Tidal Drydock: under-keel pipe, Gear, return and Gurgle wait OK')
 
-
 const approach = new PlumberRun(options, { customLevel: def })
 approach.mode = 'play'
 approach.hero.x = center(DRYDOCK_APPROACH_START - 1)
@@ -266,7 +265,9 @@ console.log(
 )
 
 const time = measureClearTime(index)
-console.log(`Tidal Drydock expert pilot: ${time.seconds}s, ${time.deaths} deaths`)
+console.log(
+  `Tidal Drydock expert pilot: ${time.seconds}s, ${time.deaths} deaths`,
+)
 assert.ok(time.cleared, 'expanded castle clears from spawn')
 assert.ok(time.seconds >= 180, 'castle has a substantial expert route')
 

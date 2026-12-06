@@ -86,7 +86,10 @@ async function main() {
     assert.ok(second.missedActions > 0)
     assert.equal(second.recap.length, second.missedActions)
     assert.equal(second.recapOmitted, 0)
-    assert.deepEqual(second.recap.map((entry) => entry.revision), [1, 2])
+    assert.deepEqual(
+      second.recap.map((entry) => entry.revision),
+      [1, 2],
+    )
     const ownRecap = await service.get(id, 1)
     assert.deepEqual(second.recap, ownRecap.recap)
     assert.deepEqual((await service.get(id, 2, second.revision)).recap, [])
@@ -100,7 +103,11 @@ async function main() {
       assert.ok(second.recap.every((entry) => entry.outcome === null))
     }
     for (const entry of second.recap) {
-      assert.deepEqual(Object.keys(entry).sort(), ['outcome', 'revision', 'seatId'])
+      assert.deepEqual(Object.keys(entry).sort(), [
+        'outcome',
+        'revision',
+        'seatId',
+      ])
       assert.ok(!JSON.stringify(entry).includes('requestId'))
       assert.ok(!JSON.stringify(entry).includes('alienClue'))
     }

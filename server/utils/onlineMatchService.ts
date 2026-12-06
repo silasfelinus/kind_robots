@@ -135,17 +135,15 @@ function projection(
   const seat = member(match, user)
   if (!seat) return fail('not-found')
   const rules = match.record ? requireRules(resolve, match) : null
-  const game = match.record && rules
-    ? matchPlayerView(match.record, rules, user)
-    : null
+  const game =
+    match.record && rules ? matchPlayerView(match.record, rules, user) : null
   const revision = match.record?.revision ?? 0
   const missedActions = Math.max(
     0,
     revision - Math.min(revision, Math.max(0, since)),
   )
-  const recap = match.record && rules
-    ? publicRecap(match.record, rules, since)
-    : []
+  const recap =
+    match.record && rules ? publicRecap(match.record, rules, since) : []
   return {
     id: match.id,
     game: match.game,

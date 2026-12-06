@@ -221,7 +221,10 @@ assert.ok(sfCityCommand(keep, 1, { type: 'read-adjust', move: null }))
 assert.equal(sfCityReadTimeout(psychics, 1, 0), false)
 assert.ok(sfCityReadTimeout(psychics, 1, 1))
 assert.equal(sfCityReadTimeout(psychics, 1, 1), false)
-assert.equal(sfCityCommand(psychics, 1, { type: 'read-adjust', move: null }), false)
+assert.equal(
+  sfCityCommand(psychics, 1, { type: 'read-adjust', move: null }),
+  false,
+)
 assert.deepEqual(psychics, keep)
 assert.ok(sfCityResolve(keep))
 assert.ok(sfCityResolve(psychics))

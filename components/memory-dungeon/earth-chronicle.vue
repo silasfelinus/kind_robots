@@ -75,7 +75,7 @@
           One person recognized Rowan. Another practiced his voice. Compare what
           each encounter revealed without treating either account as a verdict.
         </p>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
           <section
             v-for="account in earth.witnessComparison"
             :key="account.reality"

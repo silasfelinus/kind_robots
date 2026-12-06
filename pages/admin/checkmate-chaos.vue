@@ -111,9 +111,24 @@
             Continue
             {{ constructed.mode === 'shared' ? 'Shared' : 'Constructed' }}
           </button>
-          <p class="text-center text-xs opacity-70">
-            Classic, Chess960, Constructed and Shared preview.
-          </p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button
+              v-if="story.story"
+              type="button"
+              class="btn btn-sm"
+              @click="openStory('story', true)"
+            >
+              Continue campaign
+            </button>
+            <button
+              v-if="story.puzzle"
+              type="button"
+              class="btn btn-sm"
+              @click="openStory('puzzles', true)"
+            >
+              Continue puzzle
+            </button>
+          </div>
         </div>
       </div>
       <section
@@ -221,12 +236,14 @@
       <CheckmateChaosConstructedPreview v-else-if="view === 'constructed'" />
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
+      <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
     </template>
   </main>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
+import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
 import { useUserStore } from '~/stores/userStore'
 import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'
 import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'
@@ -236,9 +253,10 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 const user = useUserStore()
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
-const view = ref<'home' | 'board' | 'collection' | 'constructed' | 'decks'>(
-  'home',
-)
+const story = useCheckmateChaosStoryStore()
+const view = ref<
+  'home' | 'board' | 'collection' | 'constructed' | 'decks' | 'story'
+>('home')
 watch(
   () => user.isAdmin && view.value === 'board' && preview.cpuTurn,
   (active) => {
@@ -273,6 +291,18 @@ const modeChoices = [
     image: '/images/checkmate-chaos/shared-mode.webp',
     hint: 'Three public cards · CPU or local',
   },
+  {
+    id: 'story',
+    label: 'Campaign',
+    image: '/images/chessweeper/sugar-rush-action-scene.webp',
+    hint: 'Three worlds · six routes',
+  },
+  {
+    id: 'puzzles',
+    label: 'Puzzles',
+    image: '/images/chessweeper/ashen-laststand-action-scene.webp',
+    hint: 'Twelve tactical challenges',
+  },
 ]
 const glyphs: Record<string, string> = {
   K: '♔',
@@ -298,7 +328,15 @@ const resultLabel = computed(() => {
   if (result.kind === 'draw') return 'Draw · ' + result.reason
   return (result.winner === 1 ? 'White' : 'Black') + ' wins'
 })
+function openStory(mode: 'story' | 'puzzles', resume = false) {
+  story.open(mode, resume)
+  view.value = 'story'
+}
 function chooseMode(choice: { id: string }) {
+  if (choice.id === 'story' || choice.id === 'puzzles') {
+    openStory(choice.id)
+    return
+  }
   if (choice.id === 'constructed' || choice.id === 'shared') {
     constructed.openMode(choice.id)
     view.value = 'constructed'

@@ -14,6 +14,9 @@ import {
 import {
   PLUMBER_ART,
   BONEYARD_ART,
+  DRYDOCK_ART,
+  drydockRollInterior,
+  isDrydockHullCell,
   BLUEBELL_GEN2_ART,
   KELPGLASS_ART,
   LIGHTHOUSE_ART,
@@ -36,6 +39,8 @@ import {
 } from '../arcade/games/savePlumberArt'
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
 import {
+  DRYDOCK_KEEL,
+  DRYDOCK_ROLL,
   KELP_BELL,
   KELP_WRECK,
   KELPGLASS_SHALLOWS,
@@ -542,6 +547,24 @@ assert.throws(() =>
   assert.match(route, /fs\.link\(temporary, destination\)/)
   assert.doesNotMatch(route, /artJob\.create|artImage\.update|fs\.rename/)
 }
+
+assert.deepEqual(DRYDOCK_ART, {
+  hull: '/images/arcade/save-the-plumber/tiles/drydock-hull-timbers.webp',
+  roll: '/images/arcade/save-the-plumber/props/drydock-hull-roll-interior.webp',
+})
+for (const room of [DRYDOCK_KEEL, DRYDOCK_ROLL]) {
+  assert.equal(isDrydockHullCell('2-4', room.left, room.roof), true)
+  assert.equal(isDrydockHullCell('2-4', room.right, room.bottom), true)
+  assert.equal(isDrydockHullCell('2-4', room.left - 1, room.roof), false)
+  assert.equal(isDrydockHullCell('2-3', room.left, room.roof), false)
+}
+assert.deepEqual(drydockRollInterior(), {
+  x: 265 * TILE,
+  y: 15 * TILE,
+  w: 9 * TILE,
+  h: 8 * TILE,
+})
+assert.equal(stagePlate(DRYDOCK_ART.roll), null)
 
 console.log(
   'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',

@@ -7,6 +7,9 @@ import type {
 import { emptyInput } from '../types'
 import {
   BONEYARD_ART,
+  DRYDOCK_ART,
+  drydockRollInterior,
+  isDrydockHullCell,
   KELPGLASS_ART,
   LIGHTHOUSE_ART,
   lighthouseInteriorArt,
@@ -9304,6 +9307,25 @@ export class PlumberRun implements ArcadeGameInstance {
         g.drawImage(bell, x, y, w, h)
       }
     }
+    if (
+      this.stage.code === '2-4' &&
+      !this.customLevel &&
+      !this.endless &&
+      !this.highContrast
+    ) {
+      const cabin = stagePlate(DRYDOCK_ART.roll)
+      if (cabin) {
+        const { x, y, w, h } = drydockRollInterior()
+        g.save()
+        if (this.wildwaterActive && this.wildwater?.hullRoll) {
+          g.translate(x + w / 2, y + h / 2)
+          g.rotate(Math.PI)
+          g.translate(-x - w / 2, -y - h / 2)
+        }
+        g.drawImage(cabin, x, y, w, h)
+        g.restore()
+      }
+    }
     this.renderTiles(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.stage.space) this.renderSpaceFeatures(g)
@@ -9878,6 +9900,13 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.highContrast && this.stage.code === '2-2'
         ? tilePattern(g, BONEYARD_ART.hull, 32)
         : null
+    const drydockHull =
+      !this.highContrast &&
+      !this.customLevel &&
+      !this.endless &&
+      this.stage.code === '2-4'
+        ? tilePattern(g, DRYDOCK_ART.hull, 32)
+        : null
     const top = Math.max(0, Math.floor(this.cameraY / TILE))
     const bottom = Math.min(this.stage.rows - 1, top + Math.ceil(H / TILE) + 1)
     for (let row = top; row <= bottom; row++)
@@ -10008,6 +10037,15 @@ export class PlumberRun implements ArcadeGameInstance {
           isBoneyardHullCell(this.stage.code, col, row)
         ) {
           g.fillStyle = hull
+          g.fillRect(x, y, TILE, TILE)
+          g.fillStyle = 'rgba(12, 40, 52, 0.28)'
+          g.fillRect(x, y + TILE - 2, TILE, 2)
+        } else if (
+          s === SOLID_BLOCK &&
+          drydockHull &&
+          isDrydockHullCell(this.stage.code, col, row)
+        ) {
+          g.fillStyle = drydockHull
           g.fillRect(x, y, TILE, TILE)
           g.fillStyle = 'rgba(12, 40, 52, 0.28)'
           g.fillRect(x, y + TILE - 2, TILE, 2)

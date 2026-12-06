@@ -26,7 +26,10 @@ import {
 } from '~/utils/checkmateChaos/sharedMatch'
 import { requestCpuTurn } from '~/utils/checkmateChaos/cpuWorkerClient'
 import type { CpuDifficulty } from '~/utils/checkmateChaos/cpu'
-import { legalVariantTurns, type CardInstance } from '~/utils/checkmateChaos/legalTurns'
+import {
+  legalVariantTurns,
+  type CardInstance,
+} from '~/utils/checkmateChaos/legalTurns'
 import { previewCardChoices } from '~/utils/checkmateChaos/previewChoices'
 import {
   prepareCard,
@@ -73,9 +76,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       return cpuTurn.value ? [] : current.zones[side.value].hand
     })
     const hand = computed<CardInstance[]>(() =>
-      handSlots.value.filter(
-        (item): item is CardInstance => item !== null,
-      ),
+      handSlots.value.filter((item): item is CardInstance => item !== null),
     )
     const card = computed(() =>
       hand.value.find((item) => item.instanceId === selectedCard.value),

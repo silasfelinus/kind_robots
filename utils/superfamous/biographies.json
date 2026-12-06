@@ -298,5 +298,236 @@
       "hero": "Witness builds a distributed network of independent observers, deliberately making their own account just one part of a larger record. They become famous for stories they did not have to own.",
       "villain": "They control the footage through which much of the city understands itself. Reality still happens outside the frame, but fewer and fewer people know how to establish what it was."
     }
+  },
+  "magic-fire": {
+    "base": "Hollis sold candles in a shop that had been going out of business for ninety years. The oldest wick contained a salamander who offered extraordinary powers in exchange for Hollis's speaking voice. Hollis accepted, largely because the creature seemed lonely. Now a small parliament of flame spirits interprets their gestures, and each insists it is the only one authorized to speak. Hollis is learning to negotiate with beings who regard a burning house as a perfectly respectable habitat.",
+    "rising": {
+      "hero": "Hollis persuades the spirits to carry warmth through districts that have lost electricity. They discover that an audience can understand a person who does not speak, provided someone is willing to listen.",
+      "villain": "The salamanders begin demanding payment for their services. Hollis learns to conduct negotiations with a flame dancing above each finger, and the terms become considerably harder to refuse."
+    },
+    "famous": {
+      "hero": "The little witch travels beside a towering familiar whose fire shelters the people around it. Hollis has learned to ask rather than command the spirits, even when a citywide emergency leaves little time for discussion.",
+      "villain": "The familiar grows until it can illuminate an entire district. Hollis no longer has to speak to make an ultimatum understood, and the spirits have learned to enjoy the silence that follows."
+    }
+  },
+  "magic-air": {
+    "base": "Ambrose sang in a church choir until the afternoon a note brought down the ceiling in a shower of hail. His teacher blamed the heating system. A library book of forgotten storm songs explained rather more, but its final pages had been eaten by something that lived between thunderstorms. Now clouds collect in his hair whenever he is worried. He works on his breathing exercises because singing an angry song in public can have consequences for everyone waiting for a bus.",
+    "rising": {
+      "hero": "Ambrose learns to coax rain toward dry gardens and winds away from damaged roofs. The people who once asked him to sing quietly begin inviting him to the places that need his voice most.",
+      "villain": "He discovers that weather can ruin a competitor's appearance without leaving a fingerprint. A man who spent his youth following the conductor's instructions begins conducting the entire city."
+    },
+    "famous": {
+      "hero": "The Weathervane's cloak becomes a moving storm system that he can guide around a neighborhood. He listens to other voices before deciding what kind of weather their lives require.",
+      "villain": "His concerts are accompanied by weather that nobody in the audience has agreed to experience. Ambrose has become convinced that a city capable of hearing him is a city obliged to obey."
+    }
+  },
+  "magic-water": {
+    "base": "Caspian made a living as a street magician until he bought a silver bowl that reflected a room he had never visited. He soon found that his reflection had started rehearsing tricks before he did. Now mirrors occasionally contain several Caspians, some of whom remember things he has not done yet. He keeps the bowl beneath a towel at night and worries that one day the person looking back will be a much better magician.",
+    "rising": {
+      "hero": "Caspian sends his reflections searching for people lost beyond ordinary sight. Each rescue teaches him how much responsibility comes with acting on something that has not happened.",
+      "villain": "He uses possible futures to arrange profitable accidents of timing. His doubles begin offering advice that sounds suspiciously like permission to do whatever he already wanted."
+    },
+    "famous": {
+      "hero": "Reflection becomes a living network of liquid glass, guiding people through disasters that have not quite arrived. Caspian accepts that a future he can see is not a future he owns.",
+      "villain": "He begins choosing which version of events other people will be allowed to recognize. The mirrors still disagree with one another, but Caspian has stopped considering disagreement useful."
+    }
+  },
+  "magic-discipline": {
+    "base": "Ada grew up among mountain mystics who taught that every gesture had a consequence in the unseen world. She was expelled after opening the order's gates to refugees whom the elders had refused to shelter. In the ensuing argument several extra hands appeared around her shoulders, all making different ritual signs. Ada is trying to understand whether they are fragments of her teachers' wisdom or a remarkably literal expression of her own impatience with authority.",
+    "rising": {
+      "hero": "Ada uses her impossible hands to protect travelers and teach defensive rituals to people without a monastery. She discovers that a tradition can survive the loss of its institution.",
+      "villain": "She decides that the elders' mistake was having too little authority to enforce their beliefs. Her increasingly elaborate rituals make resistance feel like a violation of the natural order."
+    },
+    "famous": {
+      "hero": "The Abbess becomes a living constellation of protective gestures, able to shelter many people at once. She teaches students who disagree with her, something her former teachers could never manage.",
+      "villain": "She builds an order that treats her every gesture as law. The refugees whose arrival once changed her life would find its gates considerably harder to open."
+    }
+  },
+  "magic-genius": {
+    "base": "Lucan proved an obscure theorem while working as a substitute mathematics teacher. The proof appeared in the air, rotated ninety degrees and opened a door into a room that should have been inside his own skull. He has spent years trying to determine which mathematical truths are also practical hazards. His office contains several impossible triangles, a kettle that occupies two shelves at once and a handwritten notice asking visitors not to divide by zero.",
+    "rising": {
+      "hero": "Lucan uses geometric spells to create escape routes and stabilize dangerous spaces. He begins teaching apprentices that a beautiful proof is only useful when it addresses a real problem.",
+      "villain": "He discovers that a contract can be considerably harder to escape if its boundaries are mathematical rather than legal. The city's less scrupulous developers find his new specialty fascinating."
+    },
+    "famous": {
+      "hero": "Theorem becomes an astonishing living construction of equations, able to fit rescue pathways into otherwise impossible spaces. He leaves the solutions open for others to study.",
+      "villain": "He rewrites the boundaries of private and public space according to his own axioms. Anyone who questions the arrangement finds themselves arguing with a world that has already accepted the proof."
+    }
+  },
+  "magic-birthright": {
+    "base": "Isadora inherited a family grimoire when her mother vanished. It was not until the book reached out from the table to steal a biscuit that she realized inheritance might be the wrong word for their arrangement. The grimoire remembers generations of Blackwood witches, but refuses to answer questions about the missing one. Isadora would like to preserve her family's work without becoming another person whose life is dictated by a book.",
+    "rising": {
+      "hero": "She and the grimoire begin visiting houses whose residents have inherited problems no ordinary repairperson can diagnose. Isadora insists that the book explain each spell before casting it.",
+      "villain": "She realizes that the grimoire remembers obligations that the families of old clients have long forgotten. Collecting those debts becomes easier as the book grows more capable of enforcing them."
+    },
+    "famous": {
+      "hero": "The Hearthwitch walks beside a towering, affectionate creature of paper and leather. Together they preserve the city's strange domestic histories without trapping its inhabitants in the past.",
+      "villain": "The grimoire becomes the instrument of an ancestral claim on the city. Isadora's search for her mother has given way to a conviction that every family's history belongs in her keeping."
+    }
+  },
+  "magic-social": {
+    "base": "Remy worked in a cabaret whose audience often numbered fewer than the people employed there. One evening a stranger offered him the power to make any audience love him. Remy agreed, and on the next performance discovered that he could pull aside the edges of the scene itself. He has found the world much funnier since learning it has a backstage, but he is still troubled by the fact that the stranger has never presented a bill.",
+    "rising": {
+      "hero": "Remy uses the gaps between scenes to smuggle people out of situations they cannot otherwise escape. He starts making room for performers whose stories the audience has overlooked.",
+      "villain": "He learns that the most effective way to win an argument is to change the scene before his opponent finishes speaking. Applause becomes a form of evidence in his increasingly peculiar disputes."
+    },
+    "famous": {
+      "hero": "Curtain Call opens the world's margins to people who have been reduced to background characters. His performances have become a reminder that nobody exists merely to complete someone else's story.",
+      "villain": "He treats the city as a production whose cast must follow his direction. The worst punishment he can devise is not a dramatic death, but a person quietly disappearing from the next scene."
+    }
+  },
+  "alien-fire": {
+    "base": "Ixi came to Earth inside an escape pod that the harbor authorities initially mistook for a malfunctioning weather balloon. The miniature star in her chest had kept her alive long after the colony around it went dark. She absorbs sunlight, sleeps poorly in cloudy weather and has never understood the local habit of hiding from the warmth that sustains her. Her childhood memories are of a place whose final light reached Earth years after its destruction.",
+    "rising": {
+      "hero": "Ixi uses her light to guide rescue workers through darkness and discovers that sharing warmth does not diminish the star inside her. Earth becomes somewhere she can choose to call home.",
+      "villain": "She begins charging for the energy her body produces, especially when the city has nowhere else to turn. The memory of a dead colony makes the idea of giving away power feel foolish."
+    },
+    "famous": {
+      "hero": "Daystar illuminates whole neighborhoods when their lights fail. She preserves the names of her lost colony by helping a new community endure its own moments of darkness.",
+      "villain": "She becomes a private sun over a city that has forgotten how to function without her. The tragedy of her first home has convinced her that only she should decide who receives the light."
+    }
+  },
+  "alien-air": {
+    "base": "Quillon was halfway through negotiating a treaty when a dimensional breach dropped them into an elevator. Their body is a cloud, and the diplomatic pressure suit was designed for meetings with species that could not comfortably breathe the same atmosphere. They have discovered that Earth's inhabitants spend a surprising amount of time arguing about territory for creatures who all share the same air. Quillon is attempting to finish the treaty, although the other signatories are a universe away.",
+    "rising": {
+      "hero": "Quillon becomes a mediator and uses their vaporous form to reach people behind sealed barriers. They regard every successful negotiation as progress on a treaty that may never be signed.",
+      "villain": "They discover that disappearing from a locked room is an excellent advantage in negotiations. The notion of a diplomatic agreement gradually becomes indistinguishable from a demand that cannot be enforced against them."
+    },
+    "famous": {
+      "hero": "The Envoy becomes a living storm with enough presence to shelter an entire gathering. Their most impressive diplomatic accomplishment is convincing people that sharing a city need not mean agreeing on everything.",
+      "villain": "Quillon abandons the uncomfortable fiction that the inhabitants of this solid world are equal negotiating partners. Their storms enforce a peace in which disagreement is permitted only under their supervision."
+    }
+  },
+  "alien-earth": {
+    "base": "Kesh awoke inside a meteorite in the natural history museum while a school group was being told that it was inanimate. Their crystalline body had spent six thousand years dreaming about structures that no longer existed. Kesh finds human architecture charmingly temporary and is confused by people who sell stones to one another. The museum director has offered them an office, partly because Kesh keeps rearranging the exhibits into forms that are apparently meaningful on another planet.",
+    "rising": {
+      "hero": "Kesh grows protective structures where the city's buildings have failed. They learn that the most important thing about an apparently temporary human dwelling is the life taking place within it.",
+      "villain": "They begin exchanging crystal structures for influence, gradually replacing familiar architecture with forms only they can alter. The city becomes a museum of the world Kesh remembers."
+    },
+    "famous": {
+      "hero": "Monolith becomes a magnificent living district of crystal, providing refuge to people who have lost their homes. Their new shapes are inspired by human lives as much as alien memory.",
+      "villain": "Kesh grows into a city within the city, absorbing public space into an arrangement that only they understand. The people living inside it are regarded as interesting but replaceable details."
+    }
+  },
+  "alien-water": {
+    "base": "Thessaly arrived through a whirlpool carrying a small living creature that had been a household lamp on her home world. Her translucent body and luminous tendrils made it difficult to pass unnoticed in the harbor, although the local octopuses greeted her with extraordinary enthusiasm. She misses the sound of her mother's language, which is transmitted through currents rather than words. She has begun learning the peculiar dialects of Earth's seas.",
+    "rising": {
+      "hero": "Thessaly listens to creatures who know where ships have gone missing and guides rescuers toward them. The harbor becomes a place where the surface world finally pays attention to its unseen inhabitants.",
+      "villain": "She discovers that the creatures beneath the harbor know far more about the city's business than its authorities suspect. Their information becomes a powerful currency in a world that still regards them as scenery."
+    },
+    "famous": {
+      "hero": "Lighthouse grows into a radiant deep-sea guardian, whose tendrils guide travelers through darkness and treacherous currents. She finds a home in the community formed around the harbor rather than in its geography.",
+      "villain": "She makes the harbor answer to her private network of listening creatures. Everyone who relies on the water for a living must negotiate with someone who has stopped believing the surface world deserves an equal voice."
+    }
+  },
+  "alien-genius": {
+    "base": "Oorin was banished from a civilization that had perfected a technology for making almost anything but had decided nobody else should have it. His experimental instruments orbit his body in a cluster of independent mechanical hands. He finds Earth technology fascinating, especially the toaster, which he regards as a triumph of engineering over unreasonable constraints. He is discovering that giving a civilization a machine is much easier than anticipating what its inhabitants will do with it.",
+    "rising": {
+      "hero": "Oorin builds inventions with the people who need them, rather than delivering solutions from above. The experience makes him reconsider what his former civilization meant by being advanced.",
+      "villain": "He begins treating human institutions as experimental variables. Every new device offers a chance to demonstrate that the civilization that banished him was right to fear his ambition."
+    },
+    "famous": {
+      "hero": "Uplift becomes an extraordinary mobile laboratory whose inventions are shared and understood by their users. His greatest discovery is that technological progress can belong to people other than its inventor.",
+      "villain": "He makes the city dependent on machinery whose principles he alone can understand. The exile who once hated a monopoly has built one large enough to vindicate every accusation made against him."
+    }
+  },
+  "alien-birthright": {
+    "base": "Ysolde was raised by a lighthouse keeper who had been paid in coins that showed different faces every morning. At eighteen a crown emerged from her bedroom mirror and began circling her head, announcing her hereditary claim to a kingdom on the other side. She has never visited it, and the crown's accounts of her royal family grow less convincing with each question. Ysolde is interested in the people she supposedly rules, but has serious doubts about the institution that supposedly gives her the right.",
+    "rising": {
+      "hero": "She uses the crown's portals to shelter displaced people from both worlds. The more she learns about her inheritance, the less interested she becomes in restoring its privileges.",
+      "villain": "She gathers supporters by promising access to the extraordinary resources of her hidden kingdom. The crown's insistence on her superiority becomes increasingly convenient."
+    },
+    "famous": {
+      "hero": "The Exile wears the crown as an open doorway rather than a claim to power. Her kingdom becomes a place people can enter and leave without owing her allegiance.",
+      "villain": "The crown grows into a vast moving gateway through which Ysolde projects her authority. She regards her years in exile as proof that the world must be made to recognize her rightful place."
+    }
+  },
+  "psychic-fire": {
+    "base": "Cassidy used to sleep with a fire extinguisher beside her bed because her nightmares could set the curtains alight. When she learned that other people's frightening thoughts sometimes appeared in flames around her, she stopped attending crowded places. Her foster brother helped her practice by telling deliberately boring stories until her hands cooled. Cassidy now wants to find out whether the thing that frightened her as a child can help other people through their own fear.",
+    "rising": {
+      "hero": "She learns to draw dangerous thoughts into visible flames before they overwhelm the people around her. She becomes particularly patient with those who worry that their fear makes them dangerous.",
+      "villain": "She discovers that a rumor can be made considerably more persuasive when the audience sees its fears burning in the air. The ability to frighten people begins to feel like a cure for her own fear."
+    },
+    "famous": {
+      "hero": "Firekeeper becomes a luminous figure whose thought flames give shape to dangers that would otherwise remain unseen. She lets people decide for themselves what to do with the feelings she helps reveal.",
+      "villain": "She turns collective anxiety into a fire that can be directed at anyone she chooses. A city that once frightened her is now terrified of the thoughts she might decide to make visible."
+    }
+  },
+  "psychic-air": {
+    "base": "Avery first levitated while trying to retrieve a shoe from the top of a stairwell. The shoe stayed where it was, but Avery spent the afternoon bumping gently against the ceiling. Their telekinesis has since become powerful enough that household objects sometimes follow them without permission. They are very fond of the quiet above the rooftops and less fond of the people who assume someone capable of moving anything must want to control everything.",
+    "rising": {
+      "hero": "Avery practices moving fragile things without breaking them and carries people out of places ordinary rescuers cannot reach. They discover that the hardest objects to handle are often the ones somebody else cares about.",
+      "villain": "They begin taking whatever objects interest them without bothering to approach their owners. A world that once required them to ask for help has become a collection of things within reach."
+    },
+    "famous": {
+      "hero": "Weightless moves through the sky surrounded by an orbit of rescue equipment, creating pathways where none existed. They have learned that freedom of movement is worth sharing.",
+      "villain": "They turn the city into an orbit of possessions, shifting people and property to suit their priorities. Nothing is permitted to remain out of reach merely because it belongs to someone else."
+    }
+  },
+  "psychic-earth": {
+    "base": "Rafa took geology because stones seemed reassuringly uncomplicated. Then a cornerstone at city hall told him about the people who had laid it, the arguments they had had and a promise none of them had kept. Now the memories of buildings appear across his skin in translucent faces and tiny architectural fragments. He cannot walk down an old street without hearing a dozen competing accounts of its history. The hardest part is deciding which memories need a witness.",
+    "rising": {
+      "hero": "Rafa gathers testimony from places the city has forgotten and helps families recover lost histories. He takes care to distinguish what a stone remembers from what the people involved might have believed.",
+      "villain": "He discovers that private meetings leave memories in their surroundings. The knowledge that even a locked room can testify makes him an extraordinarily effective collector of other people's secrets."
+    },
+    "famous": {
+      "hero": "Groundtruth becomes a walking archive of ghostly buildings, helping the city preserve histories that powerful people have tried to erase. He accepts that a memory is evidence, not an unquestionable verdict.",
+      "villain": "He begins treating every remembered mistake as a debt owed to him. The city's buildings become witnesses in a court where he is both prosecutor and judge."
+    }
+  },
+  "psychic-water": {
+    "base": "Lior grew up near a lighthouse where the water rose when his mother was sad. It took him years to understand that the sea was responding to him rather than to her. As an adult he has become almost translucent, with currents visibly passing through his torso whenever he enters a crowded room. He would like to feel an emotion without having to wonder whose it was first, and still finds the sound of water in a quiet room reassuring.",
+    "rising": {
+      "hero": "Lior learns to recognize the difference between another person's feelings and his own. He offers frightened people a place to recover without expecting them to feel a particular way.",
+      "villain": "He discovers that a small change in emotional pressure can make a room full of people agree with him. He begins adjusting those currents whenever their natural course inconveniences him."
+    },
+    "famous": {
+      "hero": "Calm Waters becomes a living shelter from the city's overwhelming emotional weather. Lior's greatest skill is leaving people with the freedom to experience their feelings when they emerge.",
+      "villain": "He regards the emotional currents of the city as his personal reservoir. Grief, anger and affection are released or withheld according to what he considers an appropriate public response."
+    }
+  },
+  "psychic-discipline": {
+    "base": "Mei Lin learned mental martial arts in the closed stacks of a public library. Her teacher insisted that the first rule of reading a fight was to understand why it had begun. Now paper duplicates step out of the books she carries, each moving through a possible sequence of actions. Mei Lin finds ordinary silence harder to achieve than a perfect counterattack, and has developed a sincere hatred of people who mistake knowledge for permission.",
+    "rising": {
+      "hero": "She uses her paper doubles to anticipate dangerous confrontations and give people an opportunity to leave before they begin. Her students learn that preventing a fight counts as a victory.",
+      "villain": "She begins arranging confrontations in which she already knows every likely response. It becomes difficult for her to respect an opponent who cannot surprise her."
+    },
+    "famous": {
+      "hero": "The Librarian becomes surrounded by an extraordinary living collection of possible moves, which she uses to keep people safe without dictating their choices. Her old teacher would recognize her restraint.",
+      "villain": "She treats human behavior as a catalogue of predictable actions to be filed and exploited. Nobody is allowed to write their own ending if it differs from the one she has prepared."
+    }
+  },
+  "psychic-genius": {
+    "base": "Ezra remembers every mind he has ever touched. At university he used this gift to pass exams, only to find that the remembered professors continued arguing in his head long after graduation. Their faces have begun forming a second floating head beside his own. He has learned an astonishing amount about subjects he never studied and very little about what knowledge actually belongs to him. His greatest ambition is to have an original thought in peace.",
+    "rising": {
+      "hero": "Ezra sets careful limits on reading other minds and uses the knowledge he has already acquired to solve problems with willing collaborators. He discovers the pleasure of learning something from a conversation.",
+      "villain": "He begins collecting useful memories without their owners' permission. The voices inside his second head grow more numerous, and he increasingly treats their original lives as irrelevant."
+    },
+    "famous": {
+      "hero": "Mindsight becomes an extraordinary collaborative intellect, able to unite remembered perspectives without erasing their differences. Ezra finally understands that his own identity does not depend on being the cleverest person in the room.",
+      "villain": "He turns the second head into a private archive of other people's abilities. His contempt for ignorance grows until he considers every interesting mind a resource that ought to belong to him."
+    }
+  },
+  "psychic-birthright": {
+    "base": "Celestine comes from a family whose predictions have guided the city's leaders for a century. When she foresaw an approaching catastrophe, her relatives told her the timing was politically inconvenient. Extra eyes began appearing around her head, each looking into a slightly different future. Celestine is beginning to suspect that the family's finest predictions were those its clients had already decided they wanted to hear.",
+    "rising": {
+      "hero": "She explains the limits of her visions and helps people prepare for possible disasters without promising certainty. Her advice becomes useful precisely because she admits when she does not know.",
+      "villain": "She starts announcing carefully selected futures that encourage other people to make them happen. The family profession becomes considerably more lucrative when prophecy is also a means of persuasion."
+    },
+    "famous": {
+      "hero": "Second Sight navigates a field of floating possible futures, helping people find paths through catastrophes while preserving their freedom to choose. She refuses to guarantee that anyone will take her advice.",
+      "villain": "She eliminates inconvenient futures by arranging the present around the ones she prefers. The city regards her prophecies as infallible without realizing how much effort goes into making them so."
+    }
+  },
+  "psychic-social": {
+    "base": "Juniper wrote a gossip column before learning that the words forming around strangers' heads were not visible to everyone else. At first she thought it was an unfair advantage; then a source thanked her for publishing something they had been too afraid to say aloud. She has never forgotten the distinction between being heard and being exposed. Her psychic speech balloons have begun combining into a second creature with an increasingly demanding appetite for secrets.",
+    "rising": {
+      "hero": "Juniper gives people control over which stories they share and uses her unusual companion to help uncover abuses that others are afraid to discuss. She learns that protecting a source can mean never telling a story.",
+      "villain": "She discovers that people will pay a great deal for the promise that a particular secret will remain unpublished. Her companion grows whenever the city's attention turns to her."
+    },
+    "famous": {
+      "hero": "The Confidante becomes a powerful advocate whose visible currents of conversation connect people previously unable to make themselves heard. Her greatest success is a story that belongs entirely to its subject.",
+      "villain": "She makes the city's reputation economy into a web of invisible obligations, with her creature at its center. Everyone is invited to speak, provided Juniper gets to decide what their words will mean."
+    }
   }
 }

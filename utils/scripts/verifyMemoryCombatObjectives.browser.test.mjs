@@ -166,7 +166,12 @@ const fixture = Buffer.from(
 )
 const results = []
 try {
-  for (const [width, height] of [[390, 844], [768, 1024], [844, 390], [1440, 900]]) {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [844, 390],
+    [1440, 900],
+  ]) {
     for (const room of ['collector', 'twinned-guard']) {
       const context = await browser.newContext({
         viewport: { width, height },
@@ -177,9 +182,17 @@ try {
       page.on('pageerror', (error) => errors.push(error.message))
       await page.route('https://memory.test/**', (route) => {
         if (route.request().resourceType() === 'document')
-          return route.fulfill({ status: 200, contentType: 'text/html', body: html })
+          return route.fulfill({
+            status: 200,
+            contentType: 'text/html',
+            body: html,
+          })
         if (route.request().resourceType() === 'image')
-          return route.fulfill({ status: 200, contentType: 'image/png', body: fixture })
+          return route.fulfill({
+            status: 200,
+            contentType: 'image/png',
+            body: fixture,
+          })
         return route.fulfill({ status: 404, body: '' })
       })
       try {
@@ -192,7 +205,7 @@ try {
         const rotate = page.getByRole('button', { name: /Rotate/ })
         const pair = () => page.evaluate(() => window.__combat.pair())
         async function match() {
-          const [a,b] = await pair()
+          const [a, b] = await pair()
           await cells.nth(a).click()
           await cells.nth(b).click()
           await ready()
@@ -200,24 +213,46 @@ try {
         await page.goto('https://memory.test/?room=' + room)
         await ready()
         assert.equal(await cells.count(), room === 'collector' ? 16 : 24)
-        const geometry = await grid.evaluate(el => {
+        const geometry = await grid.evaluate((el) => {
           const r = el.getBoundingClientRect()
-          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }
+          return {
+            left: r.left,
+            top: r.top,
+            right: r.right,
+            bottom: r.bottom,
+            width: r.width,
+            height: r.height,
+          }
         })
         assert.ok(geometry.width > 0 && geometry.height > 0)
-        assert.ok(geometry.left >= 0 && geometry.top >= 0 && geometry.right <= width + 1 && geometry.bottom <= height + 1, JSON.stringify({ room,width,height,geometry }))
+        assert.ok(
+          geometry.left >= 0 &&
+            geometry.top >= 0 &&
+            geometry.right <= width + 1 &&
+            geometry.bottom <= height + 1,
+          JSON.stringify({ room, width, height, geometry }),
+        )
         const before = await snapshot()
         // Touch/mouse aim and keyboard rotation must be noncommitting.
         await sword.click()
         await cells.nth(0).click()
         await confirm.waitFor()
-        assert.match(await page.getByTestId('memory-combat-preview').innerText(), /A1.*A2/)
+        assert.match(
+          await page.getByTestId('memory-combat-preview').innerText(),
+          /A1.*A2/,
+        )
         await rotate.click()
-        assert.match(await page.getByTestId('memory-combat-preview').innerText(), /A1.*B1/)
+        assert.match(
+          await page.getByTestId('memory-combat-preview').innerText(),
+          /A1.*B1/,
+        )
         assert.deepEqual(await snapshot(), before)
         await cells.nth(0).focus()
         await page.keyboard.press('ArrowRight')
-        assert.equal(await cells.nth(1).evaluate(el => el === document.activeElement), true)
+        assert.equal(
+          await cells.nth(1).evaluate((el) => el === document.activeElement),
+          true,
+        )
         await page.keyboard.press('Escape')
         assert.equal(await confirm.count(), 0)
         if (room === 'collector') {
@@ -225,7 +260,10 @@ try {
           assert.match(await page.getByText('0/6 rescued').innerText(), /0\/6/)
           for (let i = 1; i <= 6; i++) {
             await match()
-            assert.match(await page.getByText(i + '/6 rescued').innerText(), /rescued/)
+            assert.match(
+              await page.getByText(i + '/6 rescued').innerText(),
+              /rescued/,
+            )
             if (i === 2) {
               const earned = await snapshot()
               await page.reload()
@@ -238,17 +276,35 @@ try {
           const telegraph = page.getByTestId('memory-seal-telegraph')
           const col = await page.evaluate(() => window.__combat.announced())
           const letter = 'ABCDEF'[col]
-          assert.match(await telegraph.innerText(), new RegExp('Next strike seals column ' + letter))
+          assert.match(
+            await telegraph.innerText(),
+            new RegExp('Next strike seals column ' + letter),
+          )
           for (let i = 0; i < before.fight.enemy.every; i++) await match()
           const sealed = await snapshot()
           assert.equal(sealed.fight.sealedColumn, col)
-          assert.match(await telegraph.innerText(), new RegExp('Column ' + letter + ' sealed'))
+          assert.match(
+            await telegraph.innerText(),
+            new RegExp('Column ' + letter + ' sealed'),
+          )
           assert.equal(await cells.filter({ hasText: 'SEALED' }).count(), 4)
-          assert.equal(await page.getByRole('gridcell', { name: /sealed against weapon strikes/ }).count(), 4)
+          assert.equal(
+            await page
+              .getByRole('gridcell', { name: /sealed against weapon strikes/ })
+              .count(),
+            4,
+          )
           await sword.click()
           await cells.nth(col).click()
           assert.equal(await confirm.isDisabled(), true)
-          assert.match(await page.getByText('That column is sealed for one action. Scout or aim elsewhere.').innerText(), /sealed/)
+          assert.match(
+            await page
+              .getByText(
+                'That column is sealed for one action. Scout or aim elsewhere.',
+              )
+              .innerText(),
+            /sealed/,
+          )
           assert.deepEqual(await snapshot(), sealed)
           await page.reload()
           await ready()
@@ -265,7 +321,11 @@ try {
           await ready()
           assert.equal((await snapshot()).fight.turn, active.fight.turn + 1)
         }
-        assert.deepEqual(errors, [], room + ' rendered without browser exceptions')
+        assert.deepEqual(
+          errors,
+          [],
+          room + ' rendered without browser exceptions',
+        )
         results.push({ room, width, height, passed: true })
       } finally {
         await context.close()
@@ -276,5 +336,8 @@ try {
   await browser.close()
 }
 mkdirSync('test-results/memory-browser', { recursive: true })
-writeFileSync('test-results/memory-browser/combat-objectives-summary.json', JSON.stringify({ cases: results }, null, 2) + '\n')
+writeFileSync(
+  'test-results/memory-browser/combat-objectives-summary.json',
+  JSON.stringify({ cases: results }, null, 2) + '\n',
+)
 console.log('Rendered combat acceptance: ' + results.length + ' cases passed')

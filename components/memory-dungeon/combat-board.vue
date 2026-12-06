@@ -126,7 +126,11 @@
         v-if="selected !== 'scout'"
         type="button"
         class="rounded-lg border border-[#f2d68f] bg-[#5b4a26] px-3 py-1.5 text-xs font-bold text-[#fff4da] disabled:opacity-50"
-        :disabled="Boolean(previewProblem) || world.turnLocked || fight.outcome !== 'fighting'"
+        :disabled="
+          Boolean(previewProblem) ||
+          world.turnLocked ||
+          fight.outcome !== 'fighting'
+        "
         data-testid="memory-combat-confirm-strike"
         @click="commitStrike"
       >
@@ -201,10 +205,14 @@
       class="shrink-0 rounded-lg bg-[#172120]/85 px-3 py-2 text-xs"
       aria-live="polite"
     >
-      <span v-if="preview && selected !== 'scout'" class="block" data-testid="memory-combat-preview">
+      <span
+        v-if="preview && selected !== 'scout'"
+        class="block"
+        data-testid="memory-combat-preview"
+      >
         {{ WEAPONS[selected].name }}, rotation {{ rotation * 90 }}°:
-        {{ preview.mask.cells.map(cellName).join(', ') }}.
-        Bullseye: {{ preview.mask.bullseye.map(cellName).join(', ') || 'none' }}.
+        {{ preview.mask.cells.map(cellName).join(', ') }}. Bullseye:
+        {{ preview.mask.bullseye.map(cellName).join(', ') || 'none' }}.
       </span>
       <span v-if="previewProblem" class="font-bold text-[#f3a08f]">{{
         previewProblem
@@ -399,7 +407,12 @@ function act(row: number, col: number) {
 }
 
 function commitStrike() {
-  if (selected.value === 'scout' || world.turnLocked || fight.value.outcome !== 'fighting') return
+  if (
+    selected.value === 'scout' ||
+    world.turnLocked ||
+    fight.value.outcome !== 'fighting'
+  )
+    return
   const placed = preview.value
   if (!placed || previewProblem.value) return
   world.combatStrike(selected.value, placed.anchor, rotation.value)

@@ -128,7 +128,10 @@ try {
         window.__lighthouseDraws = {}
       })
       for (const name of names)
-        await page.waitForFunction((name) => window.__lighthouseDraws[name], name)
+        await page.waitForFunction(
+          (name) => window.__lighthouseDraws[name],
+          name,
+        )
       const bounds = await page.locator('#cabinet canvas').boundingBox()
       assert.ok(bounds && bounds.width > 0 && bounds.height > 0)
       assert.ok(bounds.x >= -1 && bounds.x + bounds.width <= width + 1)

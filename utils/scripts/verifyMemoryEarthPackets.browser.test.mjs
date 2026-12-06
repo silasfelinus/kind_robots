@@ -26,7 +26,7 @@ const entry = [
   'const earth = useMemoryEarthStore()',
   'earth.hydrate()',
   'window.__earth = { earth,',
-  '  snapshot() { return { active: earth.active, position: earth.position, train: earth.trainProgress, letters: earth.letterProgress, rewards: earth.trainRewards, primary: earth.progress } },',
+  '  snapshot() { return { active: earth.active, position: earth.position, train: earth.trainProgress, letters: earth.letterProgress, rewards: earth.trainRewards, primary: earth.progress, witnesses: earth.witnessComparison } },',
   '  reach(key) { let [x,y] = earth.position.split(",").map(Number); const [a,b] = key.split(",").map(Number); while(x !== a) { x += Math.sign(a-x); earth.travel(x+","+y) } while(y !== b) { y += Math.sign(b-y); earth.travel(x+","+y) } return earth.position },',
   '  enterNight() { sessionStorage.setItem("packet-night","1"); world.campaign.completed = [...new Set([...world.campaign.completed,"e03"])]; earth.select("e04") },',
   '  sceneArt() { return earthPacketArtPath(earth.packet.scene) },',
@@ -87,12 +87,10 @@ const bundle = await build({
             }
           },
         )
-        // Isolate account/navigation services and the unrelated Chronicle modal.
-        // The Earth stage, header teleport and choice cards are real SFCs.
+        // Isolate navigation services; Earth and Chronicle are real SFCs.
         builder.onResolve(
           {
-            filter:
-              /^(~\/components\/memory-dungeon\/chronicle-trigger\.vue|@\/stores\/navStore)$/,
+            filter: /^@\/stores\/navStore$/,
           },
           ({ path: name }) => ({ path: name, namespace: 'memory-ui-stub' }),
         )
@@ -140,6 +138,7 @@ const bundle = await build({
 const css = await postcss([tailwindcss()]).process(
   '@import "tailwindcss" source(none);\n' +
     '@source "./components/pages/memory-dungeon-earth.vue";\n' +
+    '@source "./components/memory-dungeon/earth-chronicle.vue";\n' +
     '@source "./components/navigation/header-page-bar.vue";\n' +
     '@source "./components/memory-dungeon/memory-dungeon-choice-hand.vue";\n' +
     '@source "./components/narrative/kr-choice-hand.vue";\n' +
@@ -210,11 +209,11 @@ try {
         ['2,1', 'md.train.e03.wait'],
         ['4,1', 'md.train.e03.return'],
         ['7,6', 'earth-letter-shelve'],
-        ['2,3', 'earth-witness-refuse'],
+        ['2,3', 'earth-witness-ask'],
         ['2,1', 'md.train.e04.listen'],
         ['4,1', 'md.train.e04.map'],
         ['7,6', 'earth-archive-seal'],
-        ['2,3', 'earth-return-decline'],
+        ['2,3', 'earth-return-witness'],
       ]
       for (const [index, [key, id]] of scenes.entries()) {
         if (index === 4) await page.evaluate(() => window.__earth.enterNight())
@@ -266,6 +265,7 @@ try {
           id,
         )
         const after = await snapshot()
+        assert.equal(Boolean(after.witnesses), index === 7)
         assert.deepEqual(
           after.primary,
           before.primary,
@@ -292,6 +292,19 @@ try {
       assert.equal(final.rewards.trainRouteSlip, true)
       assert.equal(final.rewards.trainEchoFragment, true)
       assert.equal(final.rewards.trainToken, false)
+      assert.equal(final.witnesses.length, 2)
+      await page.getByTestId('memory-open-earth-chronicle').click()
+      const witnessButton = page.getByTestId('memory-earth-two-witnesses')
+      await witnessButton.waitFor()
+      await witnessButton.focus()
+      await witnessButton.press('Enter')
+      const comparison = page.getByTestId('memory-earth-witness-comparison')
+      await comparison.waitFor()
+      assert.equal(await comparison.locator('img').count(), 2)
+      assert.ok((await comparison.textContent()).includes('Earlier city'))
+      assert.ok((await comparison.textContent()).includes('Changed city'))
+      await page.keyboard.press('Escape')
+      await comparison.waitFor({ state: 'hidden' })
       assert.deepEqual(errors, [], width + 'px: no uncaught browser errors')
       results.push({ width, passed: true, decisions: 8 })
     } finally {

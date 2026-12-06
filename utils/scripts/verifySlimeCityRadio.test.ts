@@ -188,7 +188,7 @@ for (const sfx of [
   assert.ok(sfxPcm(sfx).length > 1000, `${sfx} has audio`)
 }
 
-// ---- in-game dial (Silas, 2026-12-01 PT: a radio control beside mute)
+// ---- in-game audio and radio control
 const onAir: TunerEntry[] = [
   {
     id: 3,
@@ -283,8 +283,15 @@ assert.match(
 const page = readFileSync('pages/admin/slime-city.vue', 'utf8')
 assert.match(
   page,
-  /<div class="sc-tab-audio">[\s\S]*?<SlimeCitySoundToggle[^>]*\/>\s*<SlimeCityRadioToggle[^>]*\/>\s*<\/div>/,
-  'settings, mute and radio share one cell, so phones keep two tab rows',
+  /<div class="sc-tab-audio">[\s\S]*?<SlimeCityRadioToggle[^>]*\/>\s*<\/div>/,
+  'settings and audio share one cell, so phones keep two tab rows',
+)
+assert.doesNotMatch(page, /<SlimeCitySoundToggle/)
+assert.match(toggle, /kind-icon:volume-high/, 'header uses the speaker icon')
+assert.match(
+  toggle,
+  /data-testid="slime-radio-panel"[\s\S]*?<SlimeCitySoundToggle\s*\/>/,
+  'global mute is inside the radio panel, including for guests',
 )
 assert.match(
   page,

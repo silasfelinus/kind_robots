@@ -22,3 +22,7 @@ The solo verifier checks twelve unique hero IDs, twelve distinct starters, ten-c
 New Solo Delve runs use content version `delve-solo-2`: twelve standard foes at each depth plus the original three bosses, 39 total. All 24 new enemy entries reuse delivered Classic Solo enemy art mappings. Their prototype stats are within or close to the existing per-depth difficulty band. The original `delve-1` Solo Delve snapshots keep their original 15-monster pool throughout the run. Competitive-1 likewise continues to use its original 15 monsters, including ordering and stats. Neither Classic Solo nor competitive RNG or replay inputs are changed. The mimic is a special treasure encounter in Classic Solo and is not included in this regular encounter expansion.
 
 The regression suite samples 180 first-layer seeds for full variety, verifies legacy pool isolation and art references, and traces 72 expanded plus six legacy complete runs. Live art delivery, wider competitive content, encounter events and additional card families remain separate work.
+
+## Expanded competitive online matches
+
+New server-created Deepheart matches use `delve-competitive-2` with 12 heroes and 39 monsters. Old `delve-1` records resolve to the original adapter and keep the exact ordered six heroes and 15 enemies. The rules version stays competitive-1; the content version selects the catalog. Local Versus CPU remains on the legacy content until its saved-record resolver is upgraded. Added 12 expanded simulations plus existing 36 legacy simulations. No new art is needed.

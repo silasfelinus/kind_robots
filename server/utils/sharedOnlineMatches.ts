@@ -7,7 +7,7 @@ import {
   type ResolveRules,
 } from './onlineMatchService'
 import { SPACE_COUCH_RULES } from '../../utils/gameOfCaptains/multiplayer/expeditionMatch'
-import { DEEPHEART_COMPETITIVE_RULES } from '../../utils/deepheart/deckbuilding/competitiveDelve'
+import { DEEPHEART_COMPETITIVE_RULES, DEEPHEART_EXPANDED_COMPETITIVE_RULES } from '../../utils/deepheart/deckbuilding/competitiveDelve'
 
 type Row = { revision: number; payload: string }
 function decode(row: Row) {
@@ -101,12 +101,14 @@ const store: OnlineMatchStore = {
 }
 // The registry is the sole trusted runtime dispatch. The erased generic is
 // internal to storage: no client supplies rules, state, seed or seat ownership.
-const resolve: ResolveRules = (game) => {
+const resolve: ResolveRules = (game, config) => {
   const rules =
     game === SPACE_COUCH_RULES.game
       ? SPACE_COUCH_RULES
       : game === DEEPHEART_COMPETITIVE_RULES.game
-        ? DEEPHEART_COMPETITIVE_RULES
+        ? config?.contentVersion === DEEPHEART_COMPETITIVE_RULES.contentVersion
+          ? DEEPHEART_COMPETITIVE_RULES
+          : DEEPHEART_EXPANDED_COMPETITIVE_RULES
         : null
   return rules as ReturnType<ResolveRules>
 }

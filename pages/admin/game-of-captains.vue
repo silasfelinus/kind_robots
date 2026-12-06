@@ -256,7 +256,9 @@ watch(
       if (Array.isArray(raw))
         for (const card of cards)
           if (raw.includes(card.id)) reviewed.value[card.id] = true
-    } catch {}
+    } catch {
+      reviewed.value = {}
+    }
     void classic.loadOnboardingArt()
     void classic.loadAlienArtwork()
   },
@@ -264,14 +266,19 @@ watch(
 )
 function toggleReviewed(id: string) {
   if (!user.isAdmin) return
-  if (reviewed.value[id]) delete reviewed.value[id]
+  if (reviewed.value[id])
+    reviewed.value = Object.fromEntries(
+      Object.entries(reviewed.value).filter(([cardId]) => cardId !== id),
+    ) as Record<string, true>
   else reviewed.value[id] = true
   try {
     localStorage.setItem(
       storageKey.value,
       JSON.stringify(Object.keys(reviewed.value)),
     )
-  } catch {}
+  } catch {
+    error.value = 'Review progress could not be saved on this device.'
+  }
 }
 function nextCard() {
   const pending = filtered.value.filter((card) => !reviewed.value[card.id])
@@ -306,7 +313,10 @@ async function submit() {
       return
     }
     receipt.value = response.data.id
-    if (drafts.value[key]?.trim() === submitted) delete drafts.value[key]
+    if (drafts.value[key]?.trim() === submitted)
+      drafts.value = Object.fromEntries(
+        Object.entries(drafts.value).filter(([entryKey]) => entryKey !== key),
+      )
   } catch {
     error.value = 'Could not queue review.'
   } finally {

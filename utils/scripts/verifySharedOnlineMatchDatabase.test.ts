@@ -19,7 +19,8 @@ async function main() {
   const { default: prisma } = await import('../../server/utils/prisma')
   const { sharedOnlineMatches: service, recoverOnlineMatchCpu } =
     await import('../../server/utils/sharedOnlineMatches')
-  const { deleteUserWithOwnedData } = await import('../../server/utils/userPurge')
+  const { deleteUserWithOwnedData } =
+    await import('../../server/utils/userPurge')
   const run = randomUUID()
   const game = SPACE_COUCH_RULES.game
   const id = 'db-match-' + run
@@ -40,11 +41,24 @@ async function main() {
     const host = await fixture('host')
     const guest = await fixture('guest')
     const outsider = await fixture('outsider')
-    await assert.rejects(service.create(id, game, host, [guest], 42), /forbidden/)
+    await assert.rejects(
+      service.create(id, game, host, [guest], 42),
+      /forbidden/,
+    )
     await prisma.userRelation.createMany({
       data: [
-        { userId: host, relatedUserId: guest, type: 'FRIEND', status: 'ACCEPTED' },
-        { userId: guest, relatedUserId: host, type: 'FRIEND', status: 'ACCEPTED' },
+        {
+          userId: host,
+          relatedUserId: guest,
+          type: 'FRIEND',
+          status: 'ACCEPTED',
+        },
+        {
+          userId: guest,
+          relatedUserId: host,
+          type: 'FRIEND',
+          status: 'ACCEPTED',
+        },
       ],
     })
     const lobby = await service.create(id, game, host, ['cpu', guest], 42)
@@ -76,8 +90,9 @@ async function main() {
     const saved = JSON.parse(persisted.payload) as OnlineMatch
     assert.equal(saved.record?.events.length, 2)
     assert.equal(
-      saved.record?.events.filter((event) => event.requestId === input.requestId)
-        .length,
+      saved.record?.events.filter(
+        (event) => event.requestId === input.requestId,
+      ).length,
       1,
     )
 
@@ -109,7 +124,10 @@ async function main() {
       where: { id: soloId },
     })
     const snapshot = JSON.parse(row.payload) as OnlineMatch
-    const record = snapshot.record as MatchRecord<ExpeditionState, ExpeditionCommand>
+    const record = snapshot.record as MatchRecord<
+      ExpeditionState,
+      ExpeditionCommand
+    >
     const accepted = applyHumanCommand(record, SPACE_COUCH_RULES, host, {
       matchId: soloId,
       game,
@@ -152,7 +170,10 @@ async function main() {
       await prisma.asyncGameMatchMember.count({ where: { userId: host } }),
       0,
     )
-    assert.equal(await prisma.asyncGameMatch.count({ where: { id: soloId } }), 0)
+    assert.equal(
+      await prisma.asyncGameMatch.count({ where: { id: soloId } }),
+      0,
+    )
     const survivor = await service.get(id, guest)
     assert.equal(survivor.status, 'resigned')
     assert.equal(survivor.legalActions.length, 0)
@@ -174,10 +195,14 @@ async function main() {
     }
     await deleteUserWithOwnedData(guest)
     assert.equal(
-      await prisma.asyncGameMatch.count({ where: { id: { in: [id, rematchId] } } }),
+      await prisma.asyncGameMatch.count({
+        where: { id: { in: [id, rematchId] } },
+      }),
       0,
     )
-    console.log('Real MariaDB match persistence, duplicate CAS, reconnect, CPU recovery and member purge passed.')
+    console.log(
+      'Real MariaDB match persistence, duplicate CAS, reconnect, CPU recovery and member purge passed.',
+    )
   } finally {
     // Restrict cleanup to this execution's explicitly created fixture IDs.
     await prisma.asyncGameMatch.deleteMany({

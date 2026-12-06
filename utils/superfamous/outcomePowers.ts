@@ -1481,7 +1481,8 @@ export function sfOutcomeEligible(
       return won.length >= 2 && won.some((lane) => lane.id === 'patrol')
     case 'role-ordinary':
       return Boolean(
-        face.role && match.cast.roles[seat]?.[face.role] &&
+        face.role &&
+        match.cast.roles[seat]?.[face.role] &&
         targeted.some(hasOrdinary),
       )
     case 'split-bid':

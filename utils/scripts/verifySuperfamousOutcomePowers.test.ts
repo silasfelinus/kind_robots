@@ -134,13 +134,15 @@ for (const definition of SF_OUTCOME_POWERS) {
       game.news.push({
         round: 7,
         destroyed: [],
-        results: [{
-          seat: 0,
-          lane: target,
-          result: 'won',
-          cleared: 0,
-          ordinary: true,
-        }],
+        results: [
+          {
+            seat: 0,
+            lane: target,
+            result: 'won',
+            cleared: 0,
+            ordinary: true,
+          },
+        ],
       })
     }
     if (effect.cost) {

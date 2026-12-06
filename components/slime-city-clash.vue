@@ -307,12 +307,6 @@
         />
 
         <div class="clash-vs-mid">
-          <SlimeCityCrewSelect
-            v-if="!inBout && !tutorial"
-            compact
-            label="Your crew"
-            @picked="lab.playClashFormat()"
-          />
           <span class="clash-vs-badge" aria-hidden="true">VS</span>
           <span class="clash-phase">
             <small>ROUND {{ game.round }}</small>
@@ -327,24 +321,13 @@
           >
             LOG
           </button>
-          <div class="clash-log-meta">
-            <button
-              v-if="!inBout && !tutorial && !game.victor"
-              type="button"
-              class="clash-new-match"
-              data-testid="clash-new-match"
-              :disabled="lab.progressBusy"
-              @click="lab.playClashFormat()"
-            >
-              ↻ NEW
-            </button>
-            <span
-              class="clash-kind"
-              :class="'is-' + lab.clashLaunch.kind"
-              data-testid="clash-kind"
-              >{{ kindLabel }}</span
-            >
-          </div>
+          <span
+            v-if="tutorial || lab.clashLaunch.kind !== 'reward'"
+            class="clash-kind"
+            :class="'is-' + lab.clashLaunch.kind"
+            data-testid="clash-kind"
+            >{{ kindLabel }}</span
+          >
         </div>
 
         <section
@@ -654,7 +637,7 @@ const kindLabel = computed(() =>
     ? 'TUTORIAL'
     : {
         practice: 'VS CPU',
-        reward: 'REWARD MATCH',
+        reward: '',
         rival: 'JOURNEY BOUT',
         contract: 'JOURNEY CONTRACT',
         campaign: 'JOURNEY CHAPTER BOUT',
@@ -706,11 +689,9 @@ const rewardNote = computed(() =>
       ? lab.progressBusy
         ? 'Verifying your match…'
         : lab.progressError || lab.progress.lastReward || ''
-      : lab.clashLaunch.rewardId && !game.value.victor
-        ? 'Reward match: the server replays your moves before paying out.'
-        : inBout.value && !game.value.victor
-          ? lab.boutUnrewarded
-          : '',
+      : inBout.value && !game.value.victor
+        ? lab.boutUnrewarded
+        : '',
 )
 /** One general power in new matches; legacy duels keep their issued rules. */
 const powerArmed = ref<TeamId | null>(null)
@@ -2298,22 +2279,6 @@ function pass(): void {
   order: -2;
   flex-basis: 100%;
 }
-.clash-log-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.4rem;
-  padding: 0;
-}
-.clash-log-meta .clash-new-match {
-  padding: 0.2rem 0.5rem;
-  border: 1px solid #5c99917a;
-  border-radius: 999px;
-  background: #10231f;
-  font-size: 0.55rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-}
 .clash-reset,
 .clash-pass {
   flex: 1;
@@ -2386,10 +2351,6 @@ function pass(): void {
   font-weight: 900;
   letter-spacing: 0.08em;
   white-space: nowrap;
-}
-.clash-kind.is-reward {
-  border-color: #ffd76a99;
-  color: #ffe9a8;
 }
 .clash-kind.is-rival,
 .clash-kind.is-contract,
@@ -2537,7 +2498,7 @@ function pass(): void {
   mat should be the majority of that screen ... the cards should start at the
   very screen bottom, and replace most of the versus section. We need that
   info much larger." Narrow or tall: a slim rival strip, a slim round line,
-  one slim strip for your boss and controls, the board, and the hand fanned
+  one slim strip for your boss and controls, the board, and the hand dealt
   up from the bottom edge in its own row (the hand overlay spans the layout).
 */
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {

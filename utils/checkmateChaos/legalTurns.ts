@@ -130,7 +130,7 @@ export function* cardPlayCandidates(
   }
 }
 
-function* turnsAfterCard(
+export function* turnsAfterCard(
   state: VariantState,
   card?: CardPlay,
 ): Generator<VariantTurn> {

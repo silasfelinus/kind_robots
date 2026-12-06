@@ -1,0 +1,315 @@
+import { colorOf, inCheck, onBoard } from '../chessweeper/chessEngine'
+import { cardById } from './cards'
+import {
+  applyUnchecked,
+  legalMoves,
+  type Game,
+  type Move,
+  type Position,
+} from './chess'
+import type { Color } from './effectSlots'
+import {
+  cardPlayCandidates,
+  legalVariantTurns,
+  turnsAfterCard,
+  type CardInstance,
+} from './legalTurns'
+import { variantCheck } from './variantMoves'
+import {
+  resolveVariantTurn,
+  type VariantState,
+  type VariantTurn,
+} from './variantTurns'
+import type { ConstructedCommand, constructedView } from './constructedMatch'
+import type { SharedCommand, sharedView } from './sharedMatch'
+
+export type CpuDifficulty = 'easy' | 'normal' | 'hard'
+
+export const CPU_LIMITS = {
+  easy: {
+    ordinary: 24,
+    plans: 48,
+    perPlan: 2,
+    perCard: 12,
+    beam: 0,
+    replies: 0,
+  },
+  normal: {
+    ordinary: 64,
+    plans: 128,
+    perPlan: 4,
+    perCard: 32,
+    beam: 4,
+    replies: 12,
+  },
+  hard: {
+    ordinary: 128,
+    plans: 256,
+    perPlan: 8,
+    perCard: 64,
+    beam: 8,
+    replies: 24,
+  },
+} as const
+
+type Limits = Record<keyof typeof CPU_LIMITS.normal, number>
+
+const values: Record<string, number> = {
+  p: 100,
+  n: 320,
+  b: 330,
+  r: 500,
+  q: 900,
+  k: 0,
+}
+
+function positionScore(position: Position, seat: Color): number {
+  let score = 0
+  for (let square = 0; square < 128; square++) {
+    if (!onBoard(square)) continue
+    const piece = position.b[square]
+    const color = colorOf(piece)
+    if (!color || !piece) continue
+    const kind = piece.toLowerCase()
+    const file = square & 7
+    const row = square >> 4
+    const center = 7 - Math.abs(file - 3.5) - Math.abs(row - 3.5)
+    const advance = color === 1 ? 6 - row : row - 1
+    const positionBonus =
+      kind === 'p'
+        ? advance * 8 + center * 3
+        : kind === 'k'
+          ? -center * 3
+          : center * 5
+    score += seat * color * ((values[kind] ?? 0) + positionBonus)
+  }
+  return score
+}
+
+function variantScore(board: VariantState, seat: Color): number {
+  let score = positionScore(board.position, seat)
+  for (const slot of board.slots) {
+    const card = cardById(slot.cardId)
+    if (!card || card.timing === 'instant') continue
+    const strength =
+      card.effect.kind === 'spawn-after-move'
+        ? 130
+        : card.points * (card.timing === 'continuous' ? 32 : 12)
+    score += slot.owner * seat * strength
+  }
+  if (variantCheck(board.position, -seat as Color, board)) score += 45
+  if (variantCheck(board.position, seat, board)) score -= 45
+  return score
+}
+
+function take<T>(items: Iterable<T>, count: number): T[] {
+  const selected: T[] = []
+  if (count <= 0) return selected
+  for (const item of items) {
+    selected.push(item)
+    if (selected.length >= count) break
+  }
+  return selected
+}
+
+// Every visible instance gets its own target-plan budget. A large first
+// card cannot consume all of the search budget before another is considered.
+function sampledTurns(
+  board: VariantState,
+  cards: readonly CardInstance[],
+  limits: Limits,
+): VariantTurn[] {
+  const result = take(turnsAfterCard(board), limits.ordinary)
+  for (const instance of cards) {
+    let count = 0
+    for (const play of take(
+      cardPlayCandidates(board, instance),
+      limits.plans,
+    )) {
+      const turns = take(
+        turnsAfterCard(board, play),
+        Math.min(limits.perPlan, limits.perCard - count),
+      )
+      result.push(...turns)
+      count += turns.length
+      if (count >= limits.perCard) break
+    }
+  }
+  return result
+}
+
+type CpuObservation = {
+  board: VariantState
+  cards: readonly CardInstance[]
+  mode: 'constructed' | 'shared'
+  finished?: boolean
+}
+
+type RankedTurn = {
+  turn: VariantTurn
+  board: VariantState
+  score: number
+}
+
+function rankTurns(observation: CpuObservation, limits: Limits): RankedTurn[] {
+  const { board, cards } = observation
+  const actor = board.position.t as Color
+  let candidates = sampledTurns(board, cards, limits)
+  // Exact legality remains authoritative if the sampling budget found no
+  // rescue. Only this exceptional fallback can exceed the heuristic budget.
+  if (!candidates.length) {
+    const first = legalVariantTurns(board, cards).next()
+    if (first.done) return []
+    candidates = [first.value]
+  }
+  return candidates
+    .map((turn) => {
+      const next = resolveVariantTurn(board, turn).state
+      return {
+        turn,
+        board: next,
+        score: variantScore(next, actor) - (turn.card ? 15 : 0),
+      }
+    })
+    .sort((a, b) => b.score - a.score)
+}
+
+export function chooseVariantCpuTurn(
+  observation: CpuObservation,
+  difficulty: CpuDifficulty = 'normal',
+): VariantTurn | null {
+  if (observation.finished) return null
+  const limits = CPU_LIMITS[difficulty]
+  const actor = observation.board.position.t as Color
+  const ranked = rankTurns(observation, limits)
+  if (!ranked.length) return null
+  if (difficulty === 'easy') {
+    const best = ranked[0]!.score
+    const options = ranked.filter((item) => item.score >= best - 50).slice(0, 4)
+    return options[observation.board.ply % options.length]!.turn
+  }
+
+  // Constructed opponent cards and future shared replacements are unknown.
+  // Search replies with known public information only; never infer a
+  // terminal result merely because this reduced reply sample is empty.
+  let best: RankedTurn | undefined
+  for (const candidate of ranked.slice(0, limits.beam)) {
+    const known =
+      observation.mode === 'shared'
+        ? observation.cards.filter(
+            (card) => card.instanceId !== candidate.turn.card?.instanceId,
+          )
+        : []
+    const perCard = known.length
+      ? Math.floor(limits.replies / (known.length * 2))
+      : 0
+    const replies = sampledTurns(candidate.board, known, {
+      ...limits,
+      ordinary: limits.replies - perCard * known.length,
+      perCard,
+      perPlan: Math.min(limits.perPlan, perCard),
+      plans: Math.min(limits.plans, 64),
+    })
+    // Prefer the strongest visible reply rather than claiming hidden draws.
+    const worst = replies.length
+      ? Math.min(
+          ...replies.map((reply) =>
+            variantScore(
+              resolveVariantTurn(candidate.board, reply).state,
+              actor,
+            ),
+          ),
+        )
+      : candidate.score
+    const score = Math.round(candidate.score * 0.35 + worst * 0.65)
+    if (!best || score > best.score) best = { ...candidate, score }
+  }
+  return best?.turn ?? ranked[0]!.turn
+}
+
+export function chooseConstructedCpuTurn(
+  view: ReturnType<typeof constructedView>,
+  difficulty: CpuDifficulty = 'normal',
+): ConstructedCommand | null {
+  const turn = chooseVariantCpuTurn(
+    {
+      board: view.board,
+      cards: view.hand,
+      mode: 'constructed',
+      finished: Boolean(view.result),
+    },
+    difficulty,
+  )
+  if (!turn || turn.card || difficulty === 'easy') return turn
+
+  // Cycle one currently unusable card rather than inspecting future draws.
+  const unused = view.hand.find(
+    (instance) =>
+      !take(
+        cardPlayCandidates(view.board, instance),
+        CPU_LIMITS[difficulty].plans,
+      ).some((play) => !turnsAfterCard(view.board, play).next().done),
+  )
+  return unused ? { ...turn, discardIds: [unused.instanceId] } : turn
+}
+
+export function chooseSharedCpuTurn(
+  view: ReturnType<typeof sharedView>,
+  difficulty: CpuDifficulty = 'normal',
+): SharedCommand | null {
+  const turn = chooseVariantCpuTurn(
+    {
+      board: view.board,
+      cards: view.row.filter((card): card is CardInstance => card !== null),
+      mode: 'shared',
+      finished: Boolean(view.result),
+    },
+    difficulty,
+  )
+  return turn ? { ...turn, expectedPly: view.revision } : null
+}
+
+// Orthodox and Chess960 use the same orthodox legality engine, not a
+// Stockfish invocation on an incompatible card-modified position.
+export function chooseChessCpuMove(
+  game: Pick<Game, 'position' | 'result'>,
+  difficulty: CpuDifficulty = 'normal',
+): Move | null {
+  if (game.result) return null
+  const actor = game.position.t as Color
+  const ranked = legalMoves(game.position)
+    .map((move) => {
+      const next = applyUnchecked(game.position, move)
+      const replies = legalMoves(next)
+      const terminal = !replies.length
+      const score = terminal
+        ? inCheck(next)
+          ? 1000000
+          : 0
+        : positionScore(next, actor) + (inCheck(next) ? 40 : 0)
+      return { move, next, replies, score, terminal }
+    })
+    .sort((a, b) => b.score - a.score)
+  if (!ranked.length) return null
+  if (ranked[0]!.score === 1000000 || difficulty === 'easy') {
+    return ranked[0]!.move
+  }
+  const limits = CPU_LIMITS[difficulty]
+  let best = ranked[0]!
+  let bestScore = -Infinity
+  for (const candidate of ranked.slice(0, limits.beam)) {
+    const replyScores = candidate.replies.map((reply) => {
+      const after = applyUnchecked(candidate.next, reply)
+      if (!legalMoves(after).length && inCheck(after)) return -1000000
+      return positionScore(after, actor)
+    })
+    const score = candidate.terminal
+      ? candidate.score
+      : Math.min(...replyScores)
+    if (score > bestScore) {
+      bestScore = score
+      best = candidate
+    }
+  }
+  return best.move
+}

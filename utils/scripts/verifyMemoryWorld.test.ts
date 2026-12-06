@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { availableParty, choosePartySkill, newParty, restoreParty, togglePartyRelic, partyAidPlan } from '../memoryDungeon/party'
 import { grantMemoryRewardOnce } from '../memoryDungeon/encounterRewards'
 import { minefieldRewardKey } from '../memoryDungeon/minefieldRun'
 import {
@@ -3829,3 +3830,34 @@ assert.match(
   /isEligibleDungeonArt\(\s*linkedArt/,
   'A recovered linked image must still pass privacy and maturity filtering',
 )
+
+// Run-earned party loadout, with no recruitment or item duplication on restore.
+{
+  const evidence = { sceneChoices: { '3,5': 'light', '6,4': 'carry', '3,2': 'offer', '4,4': 'escort', '4,3': 'load', '5,4': 'truth' }, houseChoices: { 'HD-11': 'respect' }, waveIndex: 2, exploring: true }
+  const offers = availableParty(evidence)
+  assert.equal(offers.companions.length, 6)
+  assert.equal(offers.relics.length, 4)
+  let p = restoreParty({ active: 'pip', equipped: ['ledger','map','ward','ledger','forged'], skills: { 1: 'watch', 2: 'record', 3: 'survey' }, used: [1,1,3,9] }, evidence)
+  assert.deepEqual(p.equipped, ['ledger','map'])
+  assert.deepEqual(p.used, [1])
+  assert.equal(p.skills[3], undefined)
+  assert.strictEqual(togglePartyRelic(p, evidence, 'ward'), p)
+  assert.strictEqual(choosePartySkill(p, evidence, 'survey'), p)
+  const fight = startCombatRoom('collector', 42, Array.from({ length: 8 }, (_, i) => '/test-' + i + '.webp')).state
+  const funds = { lanterns: 0, wildflowers: 0 }
+  assert.deepEqual(partyAidPlan(p, evidence, fight, 0, funds), { cells: [0], lanterns: 0, wildflowers: 0 })
+  assert.equal(partyAidPlan(p, evidence, fight, -1, funds), null)
+  assert.equal(partyAidPlan({ ...p, used: [1,2] }, evidence, fight, 0, funds), null)
+  assert.equal(partyAidPlan(p, { ...evidence, sceneChoices: { ...evidence.sceneChoices, '6,4': 'read' } }, fight, 0, funds), null)
+  p = { ...p, active: 'vesper', skills: { 2: 'survey' } }
+  assert.deepEqual(partyAidPlan(p, evidence, fight, 0, funds)?.cells, [0,4])
+  p = { ...p, active: 'knight', equipped: ['ward'], skills: { 2: 'watch' } }
+  assert.deepEqual(partyAidPlan(p, evidence, fight, 0, funds)?.cells, [0])
+  assert.deepEqual(restoreParty(JSON.parse(JSON.stringify(p)), evidence), p)
+  assert.deepEqual(restoreParty(p, { sceneChoices: {}, waveIndex: 0, exploring: false }), newParty())
+  assert.strictEqual(choosePartySkill(p, { ...evidence, exploring: false, waveIndex: 3 }, 'record'), p)
+  const legacy = newBriarSave()
+  assert.deepEqual(restoreBriarSave({ ...legacy, party: undefined }).party, newParty())
+  const saved = { ...legacy, revealed: Object.keys(evidence.sceneChoices), visited: Object.keys(evidence.sceneChoices), sceneChoices: evidence.sceneChoices, waveIndex: 2, wavePhase: 'exploring', party: { active: 'pip', equipped: ['ledger'], skills: { 2: 'record' }, used: [2] } }
+  assert.deepEqual(restoreBriarSave(saved).party, saved.party)
+}

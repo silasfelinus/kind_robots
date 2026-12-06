@@ -109,7 +109,8 @@
           </section>
         </div>
         <p class="mt-3 text-xs">
-          This comparison grants information, not currency, health or a new exit.
+          This comparison grants information, not currency, health or a new
+          exit.
         </p>
       </article>
 

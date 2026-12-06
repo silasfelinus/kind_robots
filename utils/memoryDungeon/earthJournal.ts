@@ -97,8 +97,16 @@ export function earnedEarthWitnessComparison(
     return null
 
   const accounts = [
-    { reality: 'Earlier city', packet: earthPacketAt('e03', '2,3'), choiceId: 'earth-witness-ask' },
-    { reality: 'Changed city', packet: earthPacketAt('e04', '2,3'), choiceId: 'earth-return-witness' },
+    {
+      reality: 'Earlier city',
+      packet: earthPacketAt('e03', '2,3'),
+      choiceId: 'earth-witness-ask',
+    },
+    {
+      reality: 'Changed city',
+      packet: earthPacketAt('e04', '2,3'),
+      choiceId: 'earth-return-witness',
+    },
   ] as const
   return accounts.map(({ reality, packet, choiceId }) => {
     const choice = packet!.choices.find((item) => item.id === choiceId)!

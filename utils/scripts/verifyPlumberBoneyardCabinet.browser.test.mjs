@@ -84,10 +84,7 @@ try {
         window.__boneyardDraws = {}
         const proto = CanvasRenderingContext2D.prototype
         function record(ctx, name, x, y, w, h) {
-          if (
-            !name?.startsWith('boneyard-') ||
-            !ctx.canvas.closest('#cabinet')
-          )
+          if (!name?.startsWith('boneyard-') || !ctx.canvas.closest('#cabinet'))
             return
           const m = ctx.getTransform()
           const a = new DOMPoint(x, y).matrixTransform(m)
@@ -194,10 +191,7 @@ try {
           },
           [name, col, row],
         )
-        await page.waitForFunction(
-          (name) => window.__boneyardDraws[name],
-          name,
-        )
+        await page.waitForFunction((name) => window.__boneyardDraws[name], name)
       }
       const bounds = await page.locator('#cabinet canvas').boundingBox()
       assert.ok(bounds && bounds.width > 0 && bounds.height > 0)

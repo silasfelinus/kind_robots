@@ -30,6 +30,7 @@ import {
   TINKERS_COTTAGE_NODE_ID,
 } from './savePlumberLevels'
 import { MAP_CLIP_WORLDS } from './savePlumberMapClips'
+import { UPSTREAM_SKY_DELIVERY_ART } from './savePlumberArtDelivery'
 
 export type MapDirection = 'up' | 'down' | 'left' | 'right'
 export type NodeKind =
@@ -71,7 +72,8 @@ export type WorldMap = {
   name: string
   /** The Upstream Sky: reached only through secret exits. */
   special: boolean
-  /** The painted map plate, or none (drawn in code). */
+  /** The painted map plate, or none (drawn in code). The Upstream Sky uses its
+   * curated level-type keeper; the code-drawn land shows until it loads. */
   plate: string | null
   /** The plate's motion loop (`<clip>.webm` / `<clip>.mp4`), once one has shipped. */
   clip: string | null
@@ -192,7 +194,7 @@ const LAYOUT: Record<string, [number, number]> = {
   '8-3': [280, 175],
   '8-s': [320, 130],
   '8-castle': [300, 72],
-  // Upstream Sky (no plate yet)
+  // Upstream Sky (painted level-type plate, no map clearings)
   'sky-1': [70, 200],
   'sky-2': [140, 140],
   'sky-3': [210, 190],
@@ -220,7 +222,9 @@ function buildWorld(raw: RawWorld): WorldMap {
     world: raw.world,
     name: raw.name,
     special,
-    plate: special ? null : `/save-the-plumber/maps/world-${raw.world}.webp`,
+    plate: special
+      ? UPSTREAM_SKY_DELIVERY_ART.upstreamSky.path
+      : `/save-the-plumber/maps/world-${raw.world}.webp`,
     clip: MAP_CLIP_WORLDS.includes(raw.world)
       ? `/save-the-plumber/maps/world-${raw.world}`
       : null,

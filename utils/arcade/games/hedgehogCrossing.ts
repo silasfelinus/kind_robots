@@ -2381,7 +2381,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.cleared = this.offer?.cleared ?? null
     this.medals = { ...this.offer?.medals }
     this.startLevel(1)
-    if (this.interactive && !this.offer) this.modeMenu = 0
+    if (this.interactive && !this.offer) this.modeMenu = this.seatCount > 1 ? 4 : 0
     if (this.offer && !this.interactive) this.resumeJourney()
   }
 
@@ -2433,6 +2433,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.nextExtra = EXTRA_EVERY
     this.tick = 0
     this.over = false
+    this.levelClear = 0
     this.golden = []
     this.acorns = 0
     this.pantry = emptyPantry()
@@ -2843,6 +2844,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     }
     if (this.runMode === 'coop') {
       for (let i = 0; i < this.seats.length && !this.over && !this.levelClear; i++) {
+        if (this.lives <= 0 && this.seats[i]!.dead === 0) continue
         this.activeSeat = i
         this.restoreSeat(this.seats[i]!)
         this.updateHedgehog(players?.[i] ?? (i === 0 ? input : emptyInput()))
@@ -4142,7 +4144,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (this.runMode === 'coop') {
       for (let i = 1; i < this.seats.length; i++) {
         this.restoreSeat(this.seats[i]!)
-        this.renderHoglets(g)
+        this.renderHoglets(g, true)
       }
       this.restoreSeat(this.seats[0]!)
     }
@@ -5018,15 +5020,15 @@ class HedgehogCrossing implements ArcadeGameInstance {
   }
 
   /** Hoglets waiting on the median, the lost one riding its platform, and the line behind the leader. */
-  private renderHoglets(g: CanvasRenderingContext2D) {
+  private renderHoglets(g: CanvasRenderingContext2D, paradeOnly = false) {
     const hop = (phase: number) => Math.max(0, Math.sin(this.tick / 6 + phase))
     const medianY = rowY(MEDIAN_ROW) + TILE / 2
-    this.waiting.forEach((x, i) => {
+    if (!paradeOnly) this.waiting.forEach((x, i) => {
       dropShadow(g, x + 1, medianY + 5, 4, 1.5, 0.4)
       drawSprite(g, HOGLET, x, medianY - hop(i * 2) * 2)
     })
     const lostX = this.lostX()
-    if (this.lost && lostX !== null) {
+    if (!paradeOnly && this.lost && lostX !== null) {
       const y = rowY(this.lost.row) + TILE / 2
       drawSprite(g, HOGLET, lostX, y - 2 - hop(1) * 2)
       if (Math.floor(this.tick / 20) % 2 === 0) {

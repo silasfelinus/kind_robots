@@ -79,10 +79,7 @@ try {
         window.__moonpoolDraws = {}
         const proto = CanvasRenderingContext2D.prototype
         function record(ctx, name, x, y, w, h) {
-          if (
-            !name?.startsWith('moonpool-') ||
-            !ctx.canvas.closest('#cabinet')
-          )
+          if (!name?.startsWith('moonpool-') || !ctx.canvas.closest('#cabinet'))
             return
           const m = ctx.getTransform()
           const a = new DOMPoint(x, y).matrixTransform(m)

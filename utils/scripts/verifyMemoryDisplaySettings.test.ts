@@ -9,6 +9,7 @@ import {
   saveMemoryDisplay,
 } from '../memoryDungeon/displaySettings'
 import { MEMORY_THEMES, MemoryDungeonSound } from '../memoryDungeon/sound'
+import { MEMORY_PROGRESS_KEYS, resetMemoryProgress } from '../memoryDungeon/resetProgress'
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial))
@@ -270,3 +271,44 @@ assert.doesNotMatch(
   scrapbook,
   /localStorage|recordEarnedEnding|syncRealmGalleryUnlocks|grantMemoryReward/,
 )
+
+const allProgress = Object.fromEntries(MEMORY_PROGRESS_KEYS.map(key => [key, JSON.stringify({ key })]))
+const unrelated = { [MEMORY_DISPLAY_KEY]: JSON.stringify(chosen), memoryDungeonRewardMode: 'tokens', 'other-game-progress': 'untouched', 'memory-dungeon-unregistered': 'untouched' }
+const resetStorage = memoryStorage({ ...allProgress, ...unrelated })
+assert.equal(new Set(MEMORY_PROGRESS_KEYS).size, MEMORY_PROGRESS_KEYS.length)
+assert.equal(resetMemoryProgress(resetStorage, 'reset'), 'not-confirmed')
+assert.deepEqual(Object.fromEntries(resetStorage.data), { ...allProgress, ...unrelated })
+assert.equal(resetMemoryProgress(resetStorage, 'RESET'), 'reset')
+assert.deepEqual(Object.fromEntries(resetStorage.data), unrelated)
+assert.equal(resetMemoryProgress(resetStorage, 'RESET'), 'reset')
+assert.equal(resetMemoryProgress(null, 'RESET'), 'unavailable')
+assert.equal(resetMemoryProgress(throwing, 'RESET'), 'unavailable')
+const interrupted = memoryStorage({ ...allProgress, ...unrelated })
+const failRemove = interrupted.removeItem
+interrupted.removeItem = (key) => {
+  if (key === 'memoryDungeonRealityV1') throw new Error('storage denied')
+  failRemove(key)
+}
+assert.equal(resetMemoryProgress(interrupted, 'RESET'), 'unavailable')
+assert.deepEqual(Object.fromEntries(interrupted.data), { ...allProgress, ...unrelated })
+const broken = memoryStorage({ ...allProgress })
+const removeBroken = broken.removeItem
+broken.removeItem = (key) => {
+  if (key === 'memoryDungeonRealityV1') throw new Error('storage denied')
+  removeBroken(key)
+}
+broken.setItem = () => { throw new Error('storage denied') }
+assert.equal(resetMemoryProgress(broken, 'RESET'), 'rollback-failed')
+for (const key of MEMORY_PROGRESS_KEYS.slice(0, 12)) assert.ok(store.includes("'" + key + "'"), key)
+for (const name of ['BreathingWorks','BriarCollision','BriarVault','BrineTunnel','ChokingWorks','DrownedArchive','EarthCollision','Earth','FurnaceOfNames','HoshimoriNight','Hoshimori','Sea','SpecimenStacks','Sublevel','WellOfRecords']) {
+  const source = readFileSync('stores/memory' + name + 'Store.ts', 'utf8')
+  const key = source.match(/(?:storageKey:|const (?:STORAGE|SAVE)_KEY =)\s*'([^']+)'/)?.[1]
+  assert.ok(key && MEMORY_PROGRESS_KEYS.some(value => value === key), name)
+}
+assert.ok(MEMORY_PROGRESS_KEYS.includes('memory-dungeon-finale-collision-e11-v1'))
+assert.ok(MEMORY_PROGRESS_KEYS.includes('memory-dungeon-finale-collision-e12-v1'))
+const resetPanel = readFileSync('components/memory-dungeon/reset-progress.vue', 'utf8')
+assert.match(launcher, /<memory-dungeon-reset-progress\s*\/>/)
+assert.match(resetPanel, /confirmation !== MEMORY_RESET_PHRASE/)
+assert.match(resetPanel, /window\.location\.reload\(\)/)
+assert.doesNotMatch(resetPanel, /localStorage\.clear\(|\$fetch/)

@@ -341,6 +341,7 @@
           </button>
         </div>
         <memory-dungeon-display-settings />
+        <memory-dungeon-reset-progress />
       </div>
     </div>
     <memory-dungeon-ending-gallery
@@ -355,6 +356,7 @@ import MemoryDungeonScrapbook from '~/components/memory-dungeon/scrapbook.vue'
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import MemoryDungeonResetProgress from '~/components/memory-dungeon/reset-progress.vue'
 import MemoryDungeonDisplaySettings from '~/components/memory-dungeon/display-settings.vue'
 import { trapMemoryDialogTab } from '~/utils/memoryDungeon/dialogFocus'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'

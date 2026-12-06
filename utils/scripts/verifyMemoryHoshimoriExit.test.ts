@@ -11,6 +11,7 @@ import {
   advanceHoshimoriNight,
   canMoveHoshimoriNight,
   newHoshimoriNightProgress,
+  restoreHoshimoriNight,
   type NightProgress,
 } from '../memoryDungeon/hoshimoriNight'
 import { concludeHoshimoriNight } from '../memoryDungeon/hoshimoriNightCompletion'
@@ -58,8 +59,10 @@ function adjacent(key: string): string[] {
 
 function completeNight(
   councilChoice: 'allow-departure' | 'require-consent',
+  seed = 73,
+  bakeryAlternative = 0,
 ): NightProgress {
-  let progress = newHoshimoriNightProgress(73)
+  let progress = newHoshimoriNightProgress(seed)
   const path = [progress.current]
   let turns = 0
   while (Object.keys(progress.choices).length < HOSHIMORI_NIGHT_SITES.length) {
@@ -72,11 +75,16 @@ function completeNight(
       const choice =
         progress.current === '4,4'
           ? site.choices.find((candidate) => candidate.id === councilChoice)!
-          : site.choices[turns % 2]!
+          : site.choices[progress.current === '4,3' ? bakeryAlternative : turns % 2]!
       progress = advanceHoshimoriNight(progress, {
         type: 'choose',
         id: choice.id,
       })
+    }
+    if (turns % 13 === 0) {
+      const restored = restoreHoshimoriNight(JSON.parse(JSON.stringify(progress)))
+      assert.deepEqual(restored, progress)
+      progress = restored!
     }
     const next = adjacent(progress.current).find(
       (key) =>
@@ -141,9 +149,17 @@ function completeFurnace(
       goTo(progress, ('FN-' + String(room).padStart(2, '0')) as FurnaceRoomId),
     )
   progress = D.choose(goTo(progress, 'FN-32'), 'truth')
+  progress = settle(goTo(progress, 'FN-33'))
+  progress = settle(goTo(progress, 'FN-34'))
   progress = D.choose(goTo(progress, 'FN-35'), ending)
   progress = D.choose(goTo(progress, 'FN-36'), 'climb')
   assert.equal(progress.completed, true)
+  assert.equal(progress.visited.length, 36)
+  assert.equal(Object.keys(progress.decisions).length, 36)
+  const replayed = D.restore(JSON.parse(JSON.stringify(progress)), entry)
+  assert.equal(replayed.completed, true)
+  assert.equal(replayed.ending, ending)
+  assert.deepEqual(replayed.decisions, progress.decisions)
   return progress
 }
 
@@ -192,6 +208,26 @@ for (const [councilChoice, expectedEnding] of [
     'a forged council consequence cannot earn e08',
   )
 }
+
+// Six reproducible route seeds; both bakery entries, both council
+// outcomes and every local Furnace ending. No summary-only completion.
+const entries = new Set<FurnaceEntry>()
+for (const seed of [7, 19, 42, 73, 101, 211]) {
+  const night = completeNight(seed % 2 ? 'allow-departure' : 'require-consent', seed, seed % 2)
+  const entry: FurnaceEntry = night.choices['4,3'] === 'feed-without-claim' ? 'unnamed' : 'named'
+  entries.add(entry)
+  const empty = D.newProgress(entry)
+  assert.equal(concludeHoshimoriNight(campaign, night, {...empty, completed:true, ending:'return-names'}), null)
+  for (const ending of FURNACE_ENDINGS) {
+    const finished = completeFurnace(ending, entry)
+    assert.ok(concludeHoshimoriNight(campaign, night, finished))
+    assert.equal(concludeHoshimoriNight(campaign, night, {...finished, entry:entry === 'named' ? 'unnamed' : 'named'}), null)
+    assert.equal(concludeHoshimoriNight(campaign, night, {...finished, evidence:finished.evidence+1}), null)
+    assert.equal(concludeHoshimoriNight(campaign, night, {...finished, order:finished.order.filter(([id])=>id !== 'FN-36')}), null)
+    assert.equal(concludeHoshimoriNight(campaign, night, {...finished, decisions:{...finished.decisions, 'FN-34':'forged'}}), null)
+  }
+}
+assert.equal(entries.size, 2)
 
 console.log(
   'Hoshimori e08: both council consequences require 64 replay-valid sites and a completed Furnace exit; all three local endings preserve the earned campaign result.',

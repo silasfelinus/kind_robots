@@ -1,4 +1,4 @@
-import { FURNACE_ENDINGS, type FurnaceProgress } from './furnaceOfNames'
+import { FURNACE_ENDINGS, FURNACE_OF_NAMES, type FurnaceProgress } from './furnaceOfNames'
 import {
   HOSHIMORI_NIGHT_SITES,
   restoreHoshimoriNight,
@@ -42,6 +42,22 @@ export function concludeHoshimoriNight(
     restored.visited.length !== HOSHIMORI_NIGHT_SITES.length ||
     Object.keys(restored.choices).length !== HOSHIMORI_NIGHT_SITES.length
   )
+    return null
+
+  // The night bakery decision determines the entry. Do not trust a
+  // caller-supplied completed flag or a different entry's dungeon history.
+  const entry = restored.choices['4,3'] === 'feed-without-claim' ? 'unnamed' : 'named'
+  if (furnace.entry !== entry) return null
+  const replayed = FURNACE_OF_NAMES.restore(furnace, entry)
+  if (!replayed.completed || replayed.ending !== furnace.ending ||
+      !replayed.guardianPassed || replayed.decisions['FN-36'] !== 'climb' ||
+      replayed.current !== furnace.current ||
+      replayed.battery !== furnace.battery ||
+      replayed.evidence !== furnace.evidence ||
+      replayed.trust !== furnace.trust ||
+      replayed.danger !== furnace.danger ||
+      Object.keys(replayed.decisions).length !== Object.keys(furnace.decisions ?? {}).length ||
+      Object.entries(replayed.decisions).some(([room, choice]) => furnace.decisions[room] !== choice))
     return null
 
   const councilChoice = restored.choices['4,4']

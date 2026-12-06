@@ -1,7 +1,7 @@
 // Run from the repository root: pnpm exec tsx utils/scripts/simulateSuperfamous.ts
 // Optional arguments: games-per-four-seat-variant, variant ID or all.
 // Two/three-seat runs use a tenth of the four-seat sample (at least one).
-import { SF_EXPERIMENT_VARIANTS, sfRunExperiment } from '../superfamous/simulation'
+import { SF_EXPERIMENT_VARIANTS, sfRunExperiment, sfExperimentSummary } from '../superfamous/simulation'
 
 const games = Number(process.argv[2] ?? 10000)
 const requested = process.argv[3] ?? 'all'
@@ -13,6 +13,6 @@ for (const variant of variants) {
   for (const seats of [2, 3, 4] as const) {
     const count = seats === 4 ? games : Math.max(1, Math.floor(games / 10))
     const result = sfRunExperiment(count, seats, variant.rules)
-    console.log(JSON.stringify({ variant: variant.id, ...result }))
+    console.log(JSON.stringify({ variant: variant.id, raw: result, summary: sfExperimentSummary(result) }))
   }
 }

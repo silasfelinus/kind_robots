@@ -178,7 +178,8 @@ export function sfRunExperiment(
   startSeed = 1,
 ) {
   if (!Number.isSafeInteger(games) || games < 1 || games > 100000 ||
-      !Number.isSafeInteger(startSeed) || ![2, 3, 4].includes(seats))
+      !Number.isSafeInteger(startSeed) || startSeed < 1 ||
+      !Number.isSafeInteger(startSeed + games - 1) || ![2, 3, 4].includes(seats))
     throw new Error('Invalid experiment configuration')
   const appearances = counter(SF_BOT_STYLES)
   const wins = counter(SF_BOT_STYLES)
@@ -331,5 +332,67 @@ export function sfRunExperiment(
     alignment, leadingAttributes, lanes, claims, contestedClaims, comebackWins,
     villainWins, emptyRounds, noConflictRounds, psychicWindows, roles, roleTwo,
     roleThree, armorSpent, finalArmor, finalCredits, gadgetsUsed, renownTotal,
+  }
+}
+
+export function sfExperimentSummary(result: ReturnType<typeof sfRunExperiment>) {
+  const ratio = (numerator: number, denominator: number) =>
+    denominator ? numerator / denominator : null
+  const playerRounds = result.games * result.seats * 8
+  const playerGames = result.games * result.seats
+  const style = SF_BOT_STYLES.map((id) => ({
+    id,
+    games: result.appearances[id],
+    winShare: ratio(result.wins[id], result.games),
+    participationWinRate: ratio(result.wins[id], result.appearances[id]),
+    reachedFormTwo: ratio(result.formTwo[id], result.appearances[id]),
+    reachedFormThree: ratio(result.formThree[id], result.appearances[id]),
+  }))
+  const alignment = Object.fromEntries(
+    Object.entries(result.alignment).map(([id, wins]) => [id, wins / result.games]),
+  )
+  const attribute = Object.fromEntries(
+    SF_DRAFT_STATS.map((id) => [id, result.leadingAttributes[id] / result.games]),
+  )
+  const showdown = ratio(result.contestedClaims, result.claims)
+  const comeback = result.comebackWins / result.games
+  const empty = result.emptyRounds / playerRounds
+  const within = (value: number | null, low: number, high: number) =>
+    value !== null && value >= low && value <= high
+  // These thresholds describe the proposed four-player experiment. Small
+  // samples may fail by chance; never promote a smoke run to balance evidence.
+  const passMarks = result.seats === 4 ? {
+    styleWinShare: style.every((entry) => within(entry.winShare, 0.15, 0.35)),
+    contestedClaims: within(showdown, 0.30, 0.60),
+    comebacks: comeback >= 0.25,
+    winnerAttributeShares: Object.values(attribute).every((share) => within(share, 0.10, 0.25)),
+    winnerAlignment: Object.values(alignment).every((share) => share >= 0.20),
+    emptyPlayerRounds: empty < 0.10,
+    formTwo: style.every((entry) => within(entry.reachedFormTwo, 0.90, 1)),
+    formThree: style.every((entry) => within(entry.reachedFormThree, 0.40, 0.70)),
+  } : null
+  return {
+    style, alignment, attribute, showdown, comeback, empty,
+    villainWinRate: result.villainWins / result.games,
+    noConflictRate: result.noConflictRounds / (result.games * 8),
+    averageFinalArmor: result.finalArmor / playerGames,
+    averageFinalCredits: result.finalCredits / playerGames,
+    averageRenown: result.renownTotal / playerGames,
+    averageArmorSpent: result.armorSpent / playerGames,
+    averageGadgetsUsed: result.gadgetsUsed / playerGames,
+    reinforcedRoleShare: ratio(result.roleTwo, result.roles),
+    maxRoleShare: ratio(result.roleThree, result.roles),
+    passMarks,
+    sampleMeetsTarget: result.seats === 4 ? result.games >= 10000 : result.games >= 1000,
+    // No fabricated pass result for unsupported structural comparisons or
+    // the dedicated Rizz-first versus single-attribute matchup.
+    notEvaluated: [
+      'six/eight-location boards',
+      'complete Credits removal',
+      'five personal role slots',
+      'Rizz-first head-to-head',
+      'threat-placement and reinforcement budget variants',
+      'gear liquidation versus activation',
+    ],
   }
 }

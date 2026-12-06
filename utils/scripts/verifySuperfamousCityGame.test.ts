@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { SF_EXPERIMENT_VARIANTS, SF_BOT_STYLES, sfRunExperiment } from '../superfamous/simulation'
+import { SF_EXPERIMENT_VARIANTS, SF_BOT_STYLES, sfRunExperiment, sfExperimentSummary } from '../superfamous/simulation'
 import {
   SF_RELATIONSHIPS,
   sfAdvanceRelationships,
@@ -380,6 +380,11 @@ for (const variant of SF_EXPERIMENT_VARIANTS) {
   assert.equal(Object.values(sample.appearances).reduce((sum, n) => sum + n, 0), 8)
   assert.equal(Object.values(sample.alignment).reduce((sum, n) => sum + n, 0), 2)
   assert.ok(sample.contestedClaims <= sample.claims)
+  const summary = sfExperimentSummary(sample)
+  assert.equal(summary.sampleMeetsTarget, false)
+  assert.ok(summary.passMarks)
+  assert.equal(summary.style.length, 5)
+  assert.ok(summary.empty >= 0 && summary.empty <= 1)
   assert.ok(sample.emptyRounds <= 64)
   assert.ok(SF_BOT_STYLES.every((style) =>
     sample.formThree[style] <= sample.formTwo[style] &&

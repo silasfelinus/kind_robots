@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { effectScope, ref } from 'vue'
+import { createOnlineMatchClient } from '../multiplayer/onlineMatchClient'
 import {
   onlineMatchService,
   type OnlineMatchStore,
@@ -40,7 +42,116 @@ const resolve: ResolveRules = (game) =>
       ? DEEPHEART_COMPETITIVE_RULES
       : null) as ReturnType<ResolveRules>
 
+async function verifyClientAccountSwitch() {
+  const scope = effectScope()
+  const account = ref<number | null>(null)
+  const requests: string[] = []
+  let releaseOld: (value: unknown) => void = () => {}
+  const oldFriends = new Promise<unknown>((resolve) => {
+    releaseOld = resolve
+  })
+  async function request<T>(url: string): Promise<T> {
+    const owner = account.value
+    requests.push(owner + ':' + url)
+    if (url.endsWith('/friends') && owner === 1) return (await oldFriends) as T
+    return (
+      url.endsWith('/friends')
+        ? [{ id: 20, username: 'Second account friend' }]
+        : [{ id: 'second-account-match', game: 'deepheart' }]
+    ) as T
+  }
+  const client = scope.run(() =>
+    createOnlineMatchClient('deepheart', account, async () => {}, request),
+  )!
+  try {
+    await client.initialize()
+    assert.equal(requests.length, 0)
+    account.value = 1
+    assert.equal(requests[0], '1:/api/online-matches/friends')
+    account.value = 2
+    for (let i = 0; i < 12; i++) await Promise.resolve()
+    assert.deepEqual(
+      client.friends.value.map((friend) => friend.id),
+      [20],
+    )
+    assert.deepEqual(
+      client.inbox.value.map((match) => match.id),
+      ['second-account-match'],
+    )
+    releaseOld([{ id: 10, username: 'Old account friend' }])
+    for (let i = 0; i < 12; i++) await Promise.resolve()
+    assert.deepEqual(
+      client.friends.value.map((friend) => friend.id),
+      [20],
+    )
+    assert.ok(!requests.includes('1:/api/online-matches'))
+    account.value = null
+    assert.deepEqual(client.friends.value, [])
+    assert.deepEqual(client.inbox.value, [])
+    assert.equal(client.current.value, null)
+    assert.equal(client.busy.value, false)
+  } finally {
+    releaseOld([])
+    scope.stop()
+  }
+}
+
+async function verifyClientRecap() {
+  const scope = effectScope()
+  const account = ref<number | null>(1)
+  let revision = 3
+  let since = 0
+  async function request<T>(url: string): Promise<T> {
+    if (url.endsWith('/friends') || !url.includes('?id=')) return [] as T
+    const match = url.match(/&since=(\d+)/)
+    since = Number(match?.[1] ?? 0)
+    return {
+      id: 'recap-client',
+      game: 'deepheart',
+      revision,
+      storageRevision: revision,
+      recap: Array.from({ length: revision - since }, (_, index) => ({
+        revision: since + index + 1,
+        seatId: 'seat-1',
+        outcome: null,
+      })),
+    } as T
+  }
+  const client = scope.run(() =>
+    createOnlineMatchClient('deepheart', account, async () => {}, request),
+  )!
+  try {
+    await client.initialize()
+    await client.open('recap-client')
+    assert.deepEqual(
+      client.recap.value.map((entry) => entry.revision),
+      [1, 2, 3],
+    )
+    await client.refresh()
+    assert.equal(since, 3)
+    assert.equal(client.recap.value.length, 3)
+    revision = 5
+    await client.refresh()
+    assert.deepEqual(
+      client.recap.value.map((entry) => entry.revision),
+      [1, 2, 3, 4, 5],
+    )
+    client.dismissRecap()
+    await client.refresh()
+    assert.deepEqual(client.recap.value, [])
+    revision = 6
+    await client.refresh()
+    assert.equal(client.recap.value.length, 1)
+    account.value = null
+    assert.deepEqual(client.recap.value, [])
+  } finally {
+    scope.stop()
+  }
+}
+
 async function main() {
+  await verifyClientAccountSwitch()
+  await verifyClientRecap()
   for (const game of [
     SPACE_COUCH_RULES.game,
     DEEPHEART_COMPETITIVE_RULES.game,

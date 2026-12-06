@@ -403,10 +403,15 @@
                   class="aspect-[2/3] w-20 shrink-0 object-cover"
                 />
                 <div class="min-w-0">
-                  <p class="sf-caps">Final dossier · Place {{ entry.placement }}</p>
+                  <p class="sf-caps">
+                    Final dossier · Place {{ entry.placement }}
+                  </p>
                   <h3 class="sf-display sf-t-lg">{{ entry.name }}</h3>
                   <p>{{ entry.renown }} Renown · {{ entry.alignment }}</p>
-                  <p>Form {{ entry.form }} · {{ entry.contribution }} contribution</p>
+                  <p>
+                    Form {{ entry.form }} ·
+                    {{ entry.contribution }} contribution
+                  </p>
                 </div>
               </div>
               <p class="sf-t-sm mt-2">
@@ -414,15 +419,25 @@
                 {{ entry.cleared }} threat tokens cleared
               </p>
               <p class="sf-t-xs mt-1">
-                <span v-for="(value, stat) in entry.stats" :key="stat" class="mr-2">
+                <span
+                  v-for="(value, stat) in entry.stats"
+                  :key="stat"
+                  class="mr-2"
+                >
                   {{ stat }} {{ value }}
                 </span>
               </p>
               <p class="sf-t-sm mt-2">
-                Powers: {{ entry.powers.map((power) => power.title).join(', ') }}
+                Powers:
+                {{ entry.powers.map((power) => power.title).join(', ') }}
               </p>
               <p class="sf-t-sm">
-                Cast: {{ entry.cast.map((role) => role.role + ': ' + role.name).join(' · ') || 'None' }}
+                Cast:
+                {{
+                  entry.cast
+                    .map((role) => role.role + ': ' + role.name)
+                    .join(' · ') || 'None'
+                }}
               </p>
               <p class="sf-t-sm">
                 Gear retained: {{ entry.gear.join(', ') || 'None' }}

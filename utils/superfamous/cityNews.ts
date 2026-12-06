@@ -4,10 +4,7 @@ import { SF_GADGET_DECK } from './draftContent'
 import { sfActivity, type SfActivityId } from './locations'
 import { sfNpc } from './deck'
 import { sfSignatureSlotView } from './signatureSlots'
-import {
-  SF_DRAFT_ROLES,
-  sfDraftRoleLabel,
-} from './draftCast'
+import { SF_DRAFT_ROLES, sfDraftRoleLabel } from './draftCast'
 
 export interface SfNewsResult {
   seat: number
@@ -57,8 +54,7 @@ export function sfNewsHeadline(result: SfNewsResult, name: string): string {
     return `${name} clears ${result.cleared} threat tokens at ${lane}.`
   if (result.result === 'tied')
     return `Deadlock at ${lane}: ${name} misses the cut on a tie.`
-  if (result.result === 'missed')
-    return `${name} leaves ${lane} empty-handed.`
+  if (result.result === 'missed') return `${name} leaves ${lane} empty-handed.`
   return result.ordinary
     ? `${name} takes a spot at ${lane}.`
     : `${name} wins at ${lane}, but the reward remains blocked.`

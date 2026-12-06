@@ -55,9 +55,18 @@ function run(seed: number, seats: number) {
     assert.equal(edition.round, game.match.round)
     assert.equal(edition.results.length, game.match.showings.length)
     for (const result of edition.results) {
-      const outcome = game.match.outcomes.find((item) => item.id === result.lane)!
-      assert.equal(result.result === 'won', outcome.winners.includes(result.seat))
-      assert.equal(result.cleared, outcome.grants.find((grant) => grant.seat === result.seat)?.cleared ?? 0)
+      const outcome = game.match.outcomes.find(
+        (item) => item.id === result.lane,
+      )!
+      assert.equal(
+        result.result === 'won',
+        outcome.winners.includes(result.seat),
+      )
+      assert.equal(
+        result.cleared,
+        outcome.grants.find((grant) => grant.seat === result.seat)?.cleared ??
+          0,
+      )
       assert.ok(sfNewsHeadline(result, 'Test hero').includes('Test hero'))
     }
     verifyCast(game)
@@ -90,7 +99,12 @@ function run(seed: number, seats: number) {
     assert.equal(entry.seat, view.standings[index]!.seat)
     assert.equal(entry.renown, game.match.seats[entry.seat]!.renown)
     assert.equal(entry.placement, index + (game.finale!.villainFirst ? 2 : 1))
-    assert.equal(entry.won + entry.missed, game.news.flatMap((edition) => edition.results).filter((result) => result.seat === entry.seat).length)
+    assert.equal(
+      entry.won + entry.missed,
+      game.news
+        .flatMap((edition) => edition.results)
+        .filter((result) => result.seat === entry.seat).length,
+    )
     assert.equal(entry.powers.length, entry.form)
   }
   view.news[0]!.results.length = 0

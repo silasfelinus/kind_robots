@@ -230,7 +230,15 @@ type Beam = {
   pumpkin?: boolean
   hit?: Set<Cloud>
 }
-type ActiveStrike = Strike & { source: Cloud; stopY: number }
+type ActiveStrike = Strike & { source: Cloud | null; stopY: number }
+type SeasonBoss = {
+  kind: 'mother' | 'rex'
+  phase: 1 | 2 | 3
+  ticks: number
+  nodes: number[]
+  heart: number
+}
+type BossTarget = { x: number; y: number; half: number; index: number }
 type Bee = { x: number; y: number; tx: number; ty: number; t: number }
 type Happy = { x: number; y: number; life: number }
 type Umbrella = { x: number; cells: boolean[] }
@@ -1085,6 +1093,7 @@ class GloomInvaders implements ArcadeGameInstance {
   private planeTimer = 0
   private couriersCollected = 0
   private rainbowCheers = 0
+  private boss: SeasonBoss | null = null
   private prismShots = 0
   private doubleTicks = 0
   private sunglassesTicks = 0
@@ -1194,6 +1203,8 @@ class GloomInvaders implements ArcadeGameInstance {
 
   private startWave(wave: number) {
     this.level = wave
+    this.boss = null
+    this.waveClear = 0
     this.wateredThisFront.clear()
     this.rainbowCheers = 0
     this.front =
@@ -1329,13 +1340,21 @@ class GloomInvaders implements ArcadeGameInstance {
     }
     if (this.waveClear > 0) {
       this.movePlayer(controls)
-      if (--this.waveClear === 0) this.startWave(this.level + 1)
+      if (--this.waveClear === 0) {
+        if (this.mode === 'calendar' && (this.level === 9 || this.level === 18))
+          this.startBoss()
+        else this.startWave(this.level + 1)
+      }
       return
     }
 
     this.movePlayer(controls)
     this.fire(controls)
     this.updateBeams()
+    if (this.boss) {
+      this.updateBoss()
+      return
+    }
     this.march()
     if (this.dead > 0) return
     if (this.weather) {
@@ -1466,6 +1485,7 @@ class GloomInvaders implements ArcadeGameInstance {
           if (!beam.pierce) return false
         }
       }
+      if (this.boss && this.hitBoss(beam)) return false
       for (const cloud of [...this.clouds]) {
         if (!cloud.alive) continue
         if (beam.x + beam.half < cloud.x) continue
@@ -1793,6 +1813,7 @@ class GloomInvaders implements ArcadeGameInstance {
     if (--this.dropTimer > 0) return
     this.dropTimer = Math.round(levelCurve(this.level, GLOOM_CURVES.dropEvery))
     const maxDrops = Math.round(levelCurve(this.level, GLOOM_CURVES.maxDrops))
+    if (this.boss && this.boss.phase !== 2) return
     if (this.weather) this.weatherDrop(maxDrops)
     else this.classicDrop(maxDrops)
   }
@@ -2135,6 +2156,198 @@ class GloomInvaders implements ArcadeGameInstance {
     playEventCue(this.sound, 'victory')
   }
 
+  // --- seasonal bosses ---------------------------------------------------------
+
+  private startBoss() {
+    this.boss = {
+      kind: this.level === 9 ? 'mother' : 'rex',
+      phase: 1,
+      ticks: 0,
+      nodes: [3, 3, 3],
+      heart: 6,
+    }
+    this.clouds = []
+    this.drops = []
+    this.strikes = []
+    this.beam = null
+    this.extraBeam = null
+    this.helperBeams = []
+    this.charge = 0
+    this.banner = {
+      text: this.boss.kind === 'mother' ? 'APRIL SHOWER MOTHER' : 'CUMULONIMBUS REX',
+      sub: 'SHINE ON THE THREE SPOUTS',
+      ticks: 150,
+    }
+    playEventCue(this.sound, 'danger')
+  }
+
+  private bossTargets(): BossTarget[] {
+    const b = this.boss
+    if (!b || b.phase === 2 || (b.phase === 3 && b.kind === 'mother'))
+      return []
+    if (b.phase === 3 && b.nodes.every((hp) => hp === 0))
+      return [{ x: W / 2, y: 80, half: 14, index: -1 }]
+    return b.nodes.flatMap((hp, index) =>
+      hp > 0 ? [{ x: 64 + index * 80, y: 104, half: 18, index }] : [],
+    )
+  }
+
+  private hitBoss(beam: Beam): boolean {
+    const b = this.boss
+    if (!b || b.phase === 2) return false
+    for (const target of this.bossTargets()) {
+      if (Math.abs(beam.x - target.x) > beam.half + target.half ||
+          Math.abs(beam.y - target.y) > 8) continue
+      if (target.index < 0) b.heart--
+      else b.nodes[target.index]!--
+      this.burst(target.x, target.y, 8, RAMPS.gold[4])
+      this.sound.play('pop')
+      if (b.phase === 1 && b.nodes.every((hp) => hp === 0))
+        this.startBossGusts()
+      else if (b.phase === 3 && b.heart <= 0) this.finishBoss()
+      return true
+    }
+    return false
+  }
+
+  private startBossGusts() {
+    const b = this.boss!
+    b.phase = 2
+    b.ticks = 0
+    const kind: CloudKind = b.kind === 'mother' ? 'splitter' : 'diver'
+    const spec = CLOUD_KINDS[kind]
+    const slots = formationSlots(this.front.formation).filter((slot) => slot.row === 0)
+    this.clouds = slots.filter((_, i) => i % 2 === 1).map((slot) => ({
+      kind,
+      col: slot.col,
+      row: slot.row,
+      alive: true,
+      hp: spec.hp,
+      x: 0,
+      y: 0,
+      w: spec.w,
+      h: spec.h,
+      hx: 0,
+      hy: 0,
+      flash: 0,
+      tell: 0,
+      tellKind: null,
+      dive: null,
+      half: 0,
+      pair: -1,
+    }))
+    this.formationSize = this.clouds.length
+    this.regroup()
+    this.diveTimer = 35
+    this.banner = {
+      text: b.kind === 'mother' ? 'SPLITTER SHOWER' : 'ANVIL GUSTS',
+      sub: 'CHEER EVERY CLOUD',
+      ticks: 100,
+    }
+  }
+
+  private updateBoss() {
+    const b = this.boss!
+    b.ticks++
+    if (b.phase === 2) {
+      this.march()
+      if (this.dead > 0) return
+      this.updateClouds()
+      if (this.dead > 0) return
+      if (this.aliveClouds().length === 0) {
+        b.phase = 3
+        b.ticks = 0
+        b.nodes = b.kind === 'rex' ? [2, 2, 2] : [0, 0, 0]
+        this.drops = []
+        this.strikes = []
+        this.banner = {
+          text: b.kind === 'mother' ? 'HOLD FOR THE SUNBURST' : 'OPEN THE ANVIL',
+          sub: b.kind === 'mother' ? 'KEEP SUNNY DRY' : 'CHEER THE GLOWING HEART',
+          ticks: 110,
+        }
+      }
+    } else if (b.kind === 'mother') {
+      if (b.phase === 3 && b.ticks % 120 === 0) {
+        for (const i of [1, 4, 6, 9]) this.water(plotCenter(i))
+        if (b.ticks >= 720) {
+          this.sparkles.burst(W / 2, GROUND_Y - 30, this.sparkRng, {
+            count: 40,
+            colours: RAINBOW,
+          })
+          this.finishBoss()
+          return
+        }
+      }
+      if (b.ticks % 48 === 0) {
+        const y = b.phase === 3 ? 110 + Math.min(105, b.ticks / 7) : 112
+        for (let i = 0; i < 3; i++) {
+          if (b.phase === 1 && !b.nodes[i]) continue
+          const x = 64 + i * 80 + Math.sin(b.ticks / 65 + i) * 22
+          this.drops.push(newDrop('drizzle', x, y, 2.2))
+        }
+      }
+    } else if (b.phase === 1 && b.ticks % 90 === 1) {
+      const x = 24 + (Math.floor(b.ticks / 90) % 7) * 40
+      this.strikes.push({
+        x,
+        tell: STRIKE_TELL,
+        flash: 0,
+        source: null,
+        stopY: GROUND_Y,
+      })
+      playEventCue(this.sound, 'danger')
+    } else if (b.phase === 3 && b.ticks % 54 === 0) {
+      for (const x of [48, 144, 240])
+        this.drops.push(newDrop('hail', x, 110, 2.8))
+    }
+    this.updateDrops()
+    this.updateStrikes()
+    if (this.dead === 0) this.updateGarden()
+  }
+
+  private finishBoss() {
+    const b = this.boss!
+    this.addScore(2000, W / 2, 150)
+    this.startWave(this.level + 1)
+    this.banner = {
+      text: b.kind === 'mother' ? 'SPRING SUNBURST!' : 'REX CHEERED!',
+      sub: this.front.name,
+      ticks: 140,
+    }
+    playEventCue(this.sound, 'victory')
+  }
+
+  private renderBoss(g: CanvasRenderingContext2D) {
+    const b = this.boss!
+    const y = b.kind === 'mother' && b.phase === 3
+      ? 80 + Math.min(105, b.ticks / 7)
+      : 64
+    drawCloud(g, W / 2, y, 3.2, RAMPS.steel[2])
+    drawText(g, b.kind === 'mother' ? 'SHOWER MOTHER' : 'REX', W / 2, y, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    for (const target of this.bossTargets()) {
+      g.fillStyle = INK
+      g.fillRect(target.x - target.half, target.y - 8, target.half * 2, 16)
+      g.fillStyle = target.index < 0 ? RAMPS.gold[3] : RAMPS.teal[2]
+      g.fillRect(target.x - target.half + 2, target.y - 6, target.half * 2 - 4, 12)
+      drawText(g, String(target.index < 0 ? b.heart : b.nodes[target.index]), target.x, target.y - 3, {
+        align: 'center',
+        color: '#ffffff',
+        outline: INK,
+      })
+    }
+    if (b.kind === 'mother' && b.phase === 3) {
+      drawText(g, 'SUNBURST ' + Math.max(0, Math.ceil((720 - b.ticks) / 60)), W / 2, 128, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+    }
+  }
+
   // --- umbrellas ----------------------------------------------------------------
 
   private umbrellaCell(x: number, y: number): [Umbrella, number] | null {
@@ -2293,7 +2506,15 @@ class GloomInvaders implements ArcadeGameInstance {
     }
     // Otherwise line up under the lowest cloud and shine.
     const alive = this.aliveClouds().filter((c) => c.x >= 0 && c.x + c.w <= W)
-    if (!alive.length) return frame
+    if (!alive.length) {
+      const target = this.bossTargets()[0]
+      if (target) {
+        if (target.x < this.px - 2) held.left = true
+        else if (target.x > this.px + 2) held.right = true
+        else if (!this.beam) frame.pressed.a = true
+      }
+      return frame
+    }
     const target = alive.reduce((a, b) =>
       b.y > a.y || (b.y === a.y && this.rng() < 0.1) ? b : a,
     )
@@ -2327,6 +2548,7 @@ class GloomInvaders implements ArcadeGameInstance {
     if (this.weather) this.renderPlots(g)
     this.renderUmbrellas(g)
     for (const strike of this.strikes) this.renderStrikeTell(g, strike)
+    if (this.boss) this.renderBoss(g)
     for (const cloud of this.clouds) {
       if (cloud.alive) this.renderCloud(g, cloud)
     }

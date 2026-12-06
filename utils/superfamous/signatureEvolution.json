@@ -155,8 +155,8 @@
       {
         "level": 3,
         "name": "Cape Takes Over",
-        "hero": "once/game reinforce Sidekick for one token instead of two.",
-        "villain": "do the same for Nemesis."
+        "hero": "Once per game, after rewards, if you have a recruited Sidekick/Henchman and earn the ordinary reward at Fight the Villain, spend 1 Plot Armor to gain 3 finale contribution.",
+        "villain": "Once per game, after rewards, if you have a recruited Nemesis and earn the ordinary reward at Social Networking, spend 1 Credit to gain 3 Renown."
       }
     ]
   },
@@ -293,8 +293,8 @@
       {
         "level": 3,
         "name": "Perfect Choreography",
-        "hero": "once/game spend 1 token on two different filled friendly role reinforcements, one each.",
-        "villain": "once/game reinforce one role and gain 1 Armor."
+        "hero": "Once per game, after rewards, if you commit tokens to at least two different locations and earn an ordinary reward at any location, gain 3 Plot Armor.",
+        "villain": "Once per game, after rewards, if you win at least two locations including Night Patrol, spend 1 Plot Armor to gain 3 Renown."
       }
     ]
   },
@@ -362,8 +362,8 @@
       {
         "level": 3,
         "name": "Perfect Stranger",
-        "hero": "once/game choose the next unclaimed role draw type.",
-        "villain": "once/game cancel one rival role modifier (not the NPC itself)."
+        "hero": "Once per game, after rewards, if you have a recruited Sidekick/Henchman and earn the ordinary reward at Social Networking, spend 1 Credit to gain 3 Renown.",
+        "villain": "Once per game, after rewards, if you have a recruited Nemesis and earn the ordinary reward at Social Networking, spend 1 Credit to gain 3 Renown."
       }
     ]
   },
@@ -477,8 +477,8 @@
       {
         "level": 3,
         "name": "Finish Line",
-        "hero": "once/game reclaim 2 tokens from a loss next round.",
-        "villain": "once/game take 2 extra tokens now and lose 1 next round."
+        "hero": "Once per game, after rewards, if you lose a contested Armor-backed bid at Training Montage, gain 3 Plot Armor.",
+        "villain": "Once per game, after rewards, if you lose a contested bid at Night Patrol, gain 3 Credits."
       }
     ]
   },
@@ -609,8 +609,8 @@
       {
         "level": 2,
         "name": "Knit the City",
-        "hero": "spend 1 Credit to grant one extra scheme contribution.",
-        "villain": "spend 1 Credit to swap your chosen quest attribute to Magic."
+        "hero": "Once per round, after rewards, if you earn the ordinary reward at Fight the Villain, spend 1 Credit to gain 1 finale contribution.",
+        "villain": "Once per round, after rewards, if you earn the ordinary reward at Training Montage without committing Plot Armor there, spend 1 Credit to gain 1 Renown."
       },
       {
         "level": 3,
@@ -638,8 +638,8 @@
       {
         "level": 3,
         "name": "Mirror World",
-        "hero": "once/game copy your Sidekick's base effect for a round.",
-        "villain": "once/game copy your Nemesis's base effect for a round."
+        "hero": "Once per game, after rewards, if you have a recruited Sidekick/Henchman and earn the ordinary reward at Explore the Unknown, gain 3 Plot Armor.",
+        "villain": "Once per game, after rewards, if you have a recruited Nemesis and earn the ordinary reward at Explore the Unknown, spend 1 Credit to gain 3 Renown."
       }
     ]
   },
@@ -661,8 +661,8 @@
       {
         "level": 3,
         "name": "Sacred Geometry",
-        "hero": "once/game count two extra scheme contribution if spending no Armor there.",
-        "villain": "once/game one chosen duel ignores all NPC modifiers (including yours)."
+        "hero": "Once per game, after rewards, if you earn the ordinary reward at Fight the Villain without committing Plot Armor there, gain 3 finale contribution.",
+        "villain": "Once per game, after rewards, if you earn the ordinary reward at Night Patrol without committing Plot Armor there, spend 1 Credit to gain 3 Renown."
       }
     ]
   },
@@ -684,8 +684,8 @@
       {
         "level": 3,
         "name": "Proof by Contradiction",
-        "hero": "once/game reroll one die for each contributor to scheme if dice used; otherwise add one contribution.",
-        "villain": "once/game announce a selected event uses lowest of two dice for everyone."
+        "hero": "Once per game, after rewards, if you and another player both earn an ordinary reward or clear threats at Fight the Villain, and you earn its ordinary reward, spend 1 Credit to gain 3 finale contribution.",
+        "villain": "Once per game, after rewards, if you commit tokens to at least two different locations and earn an ordinary reward at Research & Development, spend 1 Credit to gain 3 Renown."
       }
     ]
   },
@@ -718,8 +718,8 @@
       {
         "level": 1,
         "name": "Showstopper",
-        "hero": "after a media loss recover 1 token next round.",
-        "villain": "after a media loss gain 1 Credit."
+        "hero": "Once per round, after rewards, if you lose a contested bid at Social Networking, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you lose a contested bid at Social Networking, gain 1 Credit."
       },
       {
         "level": 2,
@@ -747,8 +747,8 @@
       {
         "level": 2,
         "name": "Hard Light",
-        "hero": "spend 1 Armor to add 2 contribution to scheme instead of normal value only if normal value is lower.",
-        "villain": "spend it to guard one bid from suppression."
+        "hero": "Once per round, after rewards, if you earn the ordinary reward at Fight the Villain, spend 1 Plot Armor to gain 2 finale contribution.",
+        "villain": "Once per round, after rewards, if you win a contested Armor-backed bid at any location, gain 2 Credits."
       },
       {
         "level": 3,
@@ -764,8 +764,8 @@
       {
         "level": 1,
         "name": "Cloudform",
-        "hero": "recover one token from a lost quest next round.",
-        "villain": "recover one from a lost event."
+        "hero": "Once per round, after rewards, if you lose a contested bid at Night Patrol, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you lose a contested bid at Research & Development, gain 1 Credit."
       },
       {
         "level": 2,
@@ -810,8 +810,8 @@
       {
         "level": 1,
         "name": "Tidecaller",
-        "hero": "preview one next quest, then gain 1 Credit if you help scheme.",
-        "villain": "gain 1 Credit when you win a market contest."
+        "hero": "Once per round, after rewards, if you clear at least one threat at Fight the Villain, gain 1 Credit.",
+        "villain": "Once per round, after rewards, if you win a contested bid at Research & Development, gain 1 Credit."
       },
       {
         "level": 2,
@@ -856,8 +856,8 @@
       {
         "level": 1,
         "name": "Xenotech",
-        "hero": "first training each match gives 1 Credit.",
-        "villain": "first market gives 1 Credit."
+        "hero": "Once per round, after rewards, if you retain a gadget and earn the ordinary reward at Training Montage, gain 2 Credits.",
+        "villain": "Once per round, after rewards, if you retain a gadget and earn the ordinary reward at Research & Development, gain 2 Credits."
       },
       {
         "level": 2,
@@ -885,8 +885,8 @@
       {
         "level": 2,
         "name": "Gate of Return",
-        "hero": "one unused bid token carries to next round as Armor.",
-        "villain": "as Credit."
+        "hero": "Once per round, after rewards, if you leave at least one Action Token uncommitted, gain 2 Plot Armor.",
+        "villain": "Once per round, after rewards, if you leave at least one Action Token uncommitted, gain 2 Credits."
       },
       {
         "level": 3,
@@ -908,8 +908,8 @@
       {
         "level": 2,
         "name": "Many Me",
-        "hero": "once/round place a virtual +1 contribution on scheme if you bid elsewhere.",
-        "villain": "place +1 on one event you bid on only if you also bid on a quest."
+        "hero": "Once per round, after rewards, if you commit tokens to at least two different locations and earn an ordinary reward at Fight the Villain, gain 1 finale contribution.",
+        "villain": "Once per round, after rewards, if you commit tokens to at least two different locations and earn an ordinary reward at Social Networking, spend 1 Credit to gain 1 Renown."
       },
       {
         "level": 3,
@@ -948,8 +948,8 @@
       {
         "level": 1,
         "name": "Featherweight",
-        "hero": "carry forward one unused token once/round.",
-        "villain": "convert one unused token into Credit."
+        "hero": "Once per round, after rewards, if you leave at least one Action Token uncommitted, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you leave at least one Action Token uncommitted, gain 1 Credit."
       },
       {
         "level": 2,
@@ -977,8 +977,8 @@
       {
         "level": 2,
         "name": "Memory Palace",
-        "hero": "on winning a quest take one Credit if same attribute as last round's quest.",
-        "villain": "same for event."
+        "hero": "Once per round, after rewards, if you earn the ordinary reward at Night Patrol both this round and the previous round, gain 2 Plot Armor.",
+        "villain": "Once per round, after rewards, if you earn the ordinary reward at Research & Development both this round and the previous round, gain 2 Credits."
       },
       {
         "level": 3,
@@ -994,14 +994,14 @@
       {
         "level": 1,
         "name": "Tidal Mind",
-        "hero": "first heroic quest grants one Credit.",
-        "villain": "first ruthless quest grants one Credit."
+        "hero": "Once per round, after rewards, if you choose to foil the Grand Villain's scheme, gain 1 Credit.",
+        "villain": "Once per round, after rewards, if you choose to hijack the Grand Villain's scheme, gain 1 Credit."
       },
       {
         "level": 2,
         "name": "Emotional Current",
-        "hero": "after loss spend one Grudge for Armor.",
-        "villain": "spend one Grudge for one Credit."
+        "hero": "Once per round, after rewards, if you lose a contested Armor-backed bid at any location, spend 1 Credit to gain 2 Plot Armor.",
+        "villain": "Once per round, after rewards, if you lose a contested bid at any location, spend 1 Plot Armor to gain 2 Credits."
       },
       {
         "level": 3,

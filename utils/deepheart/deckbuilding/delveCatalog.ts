@@ -281,7 +281,7 @@ export const DELVE_FAMILIES: CardFamily[] = rows.map(
 export const DELVE_MARKET = rows
   .filter((row) => row[2] > 0)
   .map(([id, , cost, depth]) => ({ id, cost, depth }))
-const heroRows = [
+const competitiveHeroRows = [
   ['brannoc', 'ward', 'parry'],
   ['oona', 'ward', 'medic'],
   ['grell', 'strike', 'parry'],
@@ -289,6 +289,15 @@ const heroRows = [
   ['thessaly', 'ward', 'focus'],
   ['pip', 'coin', 'scout'],
 ] as const
+const soloHeroRows = [
+  ['idris', 'ward', 'lantern'],
+  ['ragna', 'strike', 'cleave'],
+  ['vex', 'coin', 'parry'],
+  ['quillon', 'focus', 'scribe'],
+  ['jory', 'ward', 'scout'],
+  ['gizelle', 'coin', 'salvage'],
+] as const
+const heroRows = [...competitiveHeroRows, ...soloHeroRows] as const
 export const DELVE_HEROES = heroRows.map(([id, extra, special]) => ({
   id,
   name: CHARACTERS.find((hero) => hero.id === id)!.name,
@@ -306,6 +315,12 @@ export const DELVE_HEROES = heroRows.map(([id, extra, special]) => ({
     special,
   ],
 }))
+
+export const COMPETITIVE_DELVE_HEROES = DELVE_HEROES.slice(
+  0,
+  competitiveHeroRows.length,
+)
+
 const monsterRows = [
   ['rats', 1, 4, 2, 2, 2],
   ['skeleton', 1, 6, 3, 3, 2],

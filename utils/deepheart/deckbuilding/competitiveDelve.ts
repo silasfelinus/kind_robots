@@ -9,7 +9,7 @@ import {
 import {
   DELVE_CONTENT_VERSION,
   DELVE_FAMILIES,
-  DELVE_HEROES,
+  COMPETITIVE_DELVE_HEROES,
   DELVE_MARKET,
   DELVE_MONSTERS,
   DELVE_ROOMS,
@@ -139,7 +139,7 @@ function create(config: MatchConfig): DelveState {
   }
   state.heroes = shuffle(
     state,
-    DELVE_HEROES.map((entry) => entry.id),
+    COMPETITIVE_DELVE_HEROES.map((entry) => entry.id),
   )
   startDepth(state)
   return state
@@ -218,7 +218,7 @@ function apply(
   const state = structuredClone(previous)
   const player = active(state)
   if (command.type === 'hero') {
-    const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
+    const hero = COMPETITIVE_DELVE_HEROES.find((entry) => entry.id === command.id)!
     player.hero = hero.id
     player.deck = deck.create(
       player.id,

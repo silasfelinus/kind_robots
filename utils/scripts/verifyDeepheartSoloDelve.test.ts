@@ -12,9 +12,28 @@ import {
   DELVE_HEROES,
   DELVE_FAMILIES,
 } from '../deepheart/deckbuilding/delveCatalog'
-import { deckEngine } from '../deepheart/deckbuilding/deckEngine'
+import { deckEngine, deckSize } from '../deepheart/deckbuilding/deckEngine'
+import { DEEPHEART_ART_IDS } from '../deepheart/renderedArt'
 
 const engine = deckEngine(DELVE_FAMILIES)
+assert.equal(DELVE_HEROES.length, 12)
+assert.equal(new Set(DELVE_HEROES.map((hero) => hero.id)).size, 12)
+assert.equal(
+  new Set(DELVE_HEROES.map((hero) => hero.starter.join(','))).size,
+  12,
+)
+for (const hero of DELVE_HEROES) {
+  assert.ok(DEEPHEART_ART_IDS[hero.artKey], hero.id)
+  const initial = createSoloDelve(42, hero.id)
+  assert.equal(deckSize(initial.deck), 10)
+  assert.deepEqual(
+    [...initial.deck.zones.hand, ...initial.deck.zones.draw]
+      .map((card) => card.family)
+      .sort(),
+    [...hero.starter].sort(),
+  )
+  assert.deepEqual(restoreSoloDelve(initial), initial)
+}
 const start = createSoloDelve(12, DELVE_HEROES[0]!.id)
 assert.deepEqual(start, createSoloDelve(12, DELVE_HEROES[0]!.id))
 assert.notDeepEqual(start.deck, createSoloDelve(13, DELVE_HEROES[0]!.id).deck)
@@ -50,6 +69,31 @@ function trace(seed: number, hero: string, aggressive: boolean) {
     const before: SoloDelveState = structuredClone(state)
     const next = applySoloCommand(state, command)
     assert.deepEqual(state, before)
+    if (command.type === 'play') {
+      assert.equal(deckSize(next.deck), deckSize(before.deck))
+      assert.equal(next.deck.zones.played.length, before.deck.zones.played.length + 1)
+      assert.equal(next.gold, before.gold)
+    }
+    if (command.type === 'buy' || command.type === 'take') {
+      assert.equal(deckSize(next.deck), deckSize(before.deck) + 1)
+      const price =
+        command.type === 'buy'
+          ? DELVE_FAMILIES.find((family) => family.id === command.id)!.cost + 2
+          : 0
+      assert.equal(next.gold, before.gold - price)
+    }
+    if (command.type === 'remove') {
+      assert.equal(deckSize(next.deck), deckSize(before.deck) - 1)
+      assert.equal(next.gold, before.gold - 4)
+    }
+    if (command.type === 'evolve') {
+      assert.equal(deckSize(next.deck), deckSize(before.deck))
+      const prior = [...before.deck.zones.hand, ...before.deck.zones.draw,
+        ...before.deck.zones.discard, ...before.deck.zones.played].find(
+        (card) => card.id === command.id,
+      )!
+      assert.equal(next.deck.xp, before.deck.xp - (prior.tier === 1 ? 3 : 5))
+    }
     history.push(command)
     state = restoreSoloDelve(JSON.parse(JSON.stringify(next)) as SoloDelveState)
     engine.assertValid(state.deck)
@@ -70,7 +114,7 @@ function trace(seed: number, hero: string, aggressive: boolean) {
   } else defeats++
   return state
 }
-for (let seed = 1; seed <= 30; seed++) {
+for (let seed = 1; seed <= 36; seed++) {
   const hero = DELVE_HEROES[seed % DELVE_HEROES.length]!.id
   trace(seed, hero, true)
   trace(seed, hero, false)
@@ -81,7 +125,7 @@ for (const type of ['door', 'play', 'end-turn', 'take'])
   assert.ok(actions.has(type), type)
 assert.ok(phases.has('camp') || phases.has('shop'))
 console.log(
-  'Deepheart Solo Delve: 60 deterministic complete run traces; victories:',
+  'Deepheart Solo Delve: 72 deterministic complete run traces; victories:',
   victories,
   'defeats:',
   defeats,

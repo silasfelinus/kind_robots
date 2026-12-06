@@ -83,7 +83,7 @@
         <span class="text-xs">{{ filtered.length }} shown</span>
       </div>
       <div
-        class="kr-scroll grid min-h-0 flex-1 grid-cols-2 content-start gap-3 overflow-y-auto sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7"
+        class="kr-scroll grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] content-start gap-3 overflow-y-auto"
       >
         <article
           v-for="card in filtered"
@@ -182,7 +182,7 @@
       </div>
       <div
         v-if="collection.revealed.length"
-        class="grid grid-cols-2 gap-3 p-2 sm:grid-cols-5"
+        class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3 p-2"
         data-testid="chaos-booster-reveal"
         aria-label="Booster results"
       >

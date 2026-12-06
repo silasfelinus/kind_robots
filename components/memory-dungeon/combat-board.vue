@@ -136,6 +136,19 @@
       >
         Confirm strike
       </button>
+      <button
+        v-if="
+          world.activeReality === 'e01' &&
+          world.state.party.active &&
+          world.state.party.skills[world.state.waveIndex]
+        "
+        type="button"
+        class="rounded border border-[#9f875e] px-2 py-1 text-xs disabled:opacity-50"
+        :disabled="!world.planPartyAid(cellIndex(fight.cols, focus))"
+        @click="world.usePartyAid(cellIndex(fight.cols, focus))"
+      >
+        Companion clue · {{ cellName(focus) }}
+      </button>
     </div>
 
     <div

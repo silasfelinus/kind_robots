@@ -2150,13 +2150,7 @@ function onOriginArtError(event: Event, id: string) {
 }
 const atTitle = ref(true)
 const titlePanel = ref<
-  | 'home'
-  | 'settings'
-  | 'achievements'
-  | 'quests'
-  | 'log'
-  | 'opening'
-  | 'aliens'
+  'home' | 'settings' | 'achievements' | 'quests' | 'log' | 'opening' | 'aliens'
 >('home')
 const confirmNewVoyage = ref(false)
 function openCouchMenu() {

@@ -898,4 +898,56 @@ const alive = (game: Game) => game.clouds.filter((c) => c.alive)
   )
 }
 
+{
+  const game = open()
+  game.chooseMode('calendar')
+  game.startWave(8)
+  const state = game as unknown as {
+    kites: { x: number; dir: 1 | -1; prizeOffset: number }[]
+    kiteTimer: number
+    advanceBeam(beam: {
+      x: number
+      y: number
+      half: number
+      pierce: boolean
+      helper: boolean
+    }): boolean
+  }
+  assert.equal(state.kiteTimer, 6)
+  calm(game)
+  state.kiteTimer = 1
+  game.update(frame())
+  assert.equal(state.kites.length, 3, 'May festival launches three kites')
+  assert.equal(new Set(state.kites.map((kite) => kite.x)).size, 3)
+  const [first, second, third] = state.kites
+  const before = game.score
+  const hit = (x: number) =>
+    state.advanceBeam({ x, y: 40, half: 0, pierce: false, helper: false })
+  assert.equal(hit(first!.x), false, 'a plain beam hits one kite')
+  assert.deepEqual(state.kites, [second, third])
+  assert.ok(game.score > before, 'each kite awards its own prize')
+  const afterFirst = game.score
+  assert.equal(hit(second!.x), false)
+  assert.ok(game.score > afterFirst)
+  assert.deepEqual(state.kites, [third])
+  const x = third!.x
+  game.update(frame())
+  assert.notEqual(third!.x, x, 'remaining kite keeps flying')
+  assert.equal(hit(third!.x), false)
+  assert.equal(state.kites.length, 0)
+  game.render(fakeCtx)
+  game.startWave(9)
+  calm(game)
+  state.kiteTimer = 1
+  game.update(frame())
+  assert.equal(state.kites.length, 1, 'ordinary May front has one kite')
+  game.startWave(10)
+  assert.equal(state.kites.length, 0, 'next front clears old kites')
+  game.chooseMode('classic')
+  calm(game)
+  state.kiteTimer = 1
+  game.update(frame())
+  assert.equal(state.kites.length, 1, 'Classic Sky keeps its single kite')
+}
+
 console.log('gloom invaders weather and garden + spring/summer calendar: ok')

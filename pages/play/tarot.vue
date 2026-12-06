@@ -92,6 +92,12 @@ const VIEWS: Array<{ id: ReaderView; label: string }> = [
 ]
 
 const reading = computed(() => store.activeReading)
+const interpretationPanel = ref<HTMLElement | null>(null)
+watch(
+  () => [reading.value?.reading.seed, store.reader.id],
+  () => interpretationPanel.value?.scrollTo({ top: 0 }),
+  { flush: 'post' },
+)
 const sceneKey = computed(() =>
   ['welcome', 'settings', 'achievements', 'quests'].includes(view.value)
     ? 'scenes-hero'
@@ -272,22 +278,8 @@ onBeforeUnmount(() => {
     aria-label="Kind Tarot reader"
   >
     <header-page-bar console-theme="kind-tarot" inline-landscape>
-      <div class="flex w-full min-w-0 items-center gap-1 px-1">
-        <strong
-          class="hidden shrink-0 items-center gap-1 text-sm tracking-widest text-primary 2xl:flex"
-        >
-          <img
-            :src="TAROT_STAR_MARK.src"
-            :alt="TAROT_STAR_MARK.alt"
-            class="h-5 w-5 rounded-full object-cover"
-            width="20"
-            height="20"
-          />
-          KIND TAROT
-        </strong>
-        <div
-          class="tarot-navigation flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
-        >
+      <div class="tarot-header-nav flex w-full min-w-0 items-center gap-1 px-1">
+        <div class="tarot-wide-nav min-w-0 flex-1 items-center gap-1">
           <div
             class="flex shrink-0 items-center gap-1"
             role="tablist"
@@ -307,30 +299,28 @@ onBeforeUnmount(() => {
               {{ entry.label }}
             </button>
           </div>
-          <select
-            v-if="store.decks.length > 1"
-            class="select select-bordered select-xs w-auto max-w-44 shrink-0"
-            aria-label="Deck"
-            :value="store.activeDeckSlug"
-            @change="
-              store.selectDeck(($event.target as HTMLSelectElement).value)
-            "
-          >
-            <option
-              v-for="deck in store.decks"
-              :key="deck.slug"
-              :value="deck.slug"
-            >
-              {{ deck.title }}
-            </option>
-          </select>
-          <span v-else class="badge badge-ghost badge-sm shrink-0">
-            {{ store.activeDeck.title }}
-          </span>
         </div>
+        <select
+          class="tarot-compact-nav select select-bordered select-xs min-w-0 flex-1"
+          aria-label="Navigate Kind Tarot"
+          data-testid="tarot-view-select"
+          :value="view"
+          @change="
+            view = ($event.target as HTMLSelectElement).value as ReaderView
+          "
+        >
+          <option v-for="entry in VIEWS" :key="entry.id" :value="entry.id">
+            {{ entry.label }}
+          </option>
+          <option value="quests">
+            Quests{{ questCount ? ` (${questCount})` : '' }}
+          </option>
+          <option value="achievements">Achievements</option>
+          <option value="settings">Settings</option>
+        </select>
         <div class="flex shrink-0 items-center gap-1">
           <button
-            class="btn btn-ghost btn-xs"
+            class="tarot-wide-action btn btn-ghost btn-xs"
             :class="{ 'btn-active': view === 'quests' }"
             type="button"
             aria-label="Quests"
@@ -344,7 +334,7 @@ onBeforeUnmount(() => {
             <span v-if="questCount">{{ questCount }}</span>
           </button>
           <button
-            class="btn btn-ghost btn-xs"
+            class="tarot-wide-action btn btn-ghost btn-xs"
             :class="{ 'btn-active': view === 'achievements' }"
             type="button"
             aria-label="Achievements"
@@ -367,12 +357,12 @@ onBeforeUnmount(() => {
           <nuxt-link
             v-if="userStore.isAdmin"
             to="/admin/tarot"
-            class="btn btn-secondary btn-xs max-sm:btn-square"
+            class="btn btn-secondary btn-xs"
             aria-label="Tarot Studio"
             data-testid="tarot-studio-link"
           >
-            <span class="sm:hidden" aria-hidden="true">↗</span>
-            <span class="hidden sm:inline">Tarot Studio ↗</span>
+            <span class="tarot-studio-compact" aria-hidden="true">↗</span>
+            <span class="tarot-studio-wide">Tarot Studio ↗</span>
           </nuxt-link>
         </div>
       </div>
@@ -425,7 +415,7 @@ onBeforeUnmount(() => {
       class="kr-panes grid-cols-1 p-2 sm:p-3"
       aria-label="Welcome to Kind Tarot"
     >
-      <tarot-sanctuary class="kr-pane-scroll" @visit="view = $event" />
+      <tarot-sanctuary @visit="view = $event" />
     </section>
 
     <section
@@ -586,6 +576,7 @@ onBeforeUnmount(() => {
           />
         </div>
         <article
+          ref="interpretationPanel"
           class="tarot-interpretation kr-pane-scroll rounded-2xl border border-primary/35 p-4 leading-relaxed lg:block"
           :class="readingPane === 'interpretation' ? 'block' : 'hidden'"
           aria-live="polite"
@@ -1285,6 +1276,32 @@ onBeforeUnmount(() => {
 
 .tarot-navigation {
   scrollbar-width: thin;
+}
+
+.tarot-header-nav {
+  container-type: inline-size;
+}
+
+.tarot-wide-nav,
+.tarot-header-nav .tarot-wide-action,
+.tarot-studio-wide {
+  display: none;
+}
+
+@container (min-width: 62rem) {
+  .tarot-wide-nav {
+    display: flex;
+  }
+
+  .tarot-header-nav .tarot-wide-action,
+  .tarot-studio-wide {
+    display: inline-flex;
+  }
+
+  .tarot-compact-nav,
+  .tarot-studio-compact {
+    display: none;
+  }
 }
 
 .tarot-nav-tab {

@@ -654,6 +654,8 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
   return {
     version: match.version,
     round: match.round,
+    roundBonus: match.roundBonus,
+    nextRoundBonus: match.nextRoundBonus,
     phase: match.phase,
     seats: match.seats.map((seat) => ({ ...seat, stats: { ...seat.stats } })),
     threats: Object.fromEntries(

@@ -178,6 +178,11 @@ for (const power of SF_BOARD_POWERS) {
       match.bids[0] = [{id:'patrol', tokens:1, armor:1}]
       match.outcomes = match.outcomes.map((lane) => lane.id === 'patrol' ? {...lane, contested:true, winners:[1]} : lane)
     }
+    if (effect.kind === 'extra-token') {
+      match.nextRoundBonus = 1
+      assert.ok(!sfCityView(game, 0).powerOptions.some((entry) => entry.command.power === power.id))
+      match.nextRoundBonus = 0
+    }
     const choices = sfCityView(game, 0).powerOptions.filter((entry) => entry.command.power === power.id)
     const option = choices.find((entry) => entry.command.target === (effect.kind === 'restore' ? 'research' : effect.kind === 'clear' || effect.kind === 'raise' ? 'patrol' : undefined)) ?? choices[0]!
     assert.ok(option, power.id + ':' + face)
@@ -198,6 +203,7 @@ for (const power of SF_BOARD_POWERS) {
     switch(effect.kind) {
       case 'extra-token':
         assert.equal(match.nextRoundBonus,1)
+        assert.equal(sfCityView(game, null).nextRoundBonus, 1)
         assert.equal(sfDraftTokens(match),3)
         assert.ok(sfCityAdvance(game))
         assert.equal(sfDraftTokens(match),4)

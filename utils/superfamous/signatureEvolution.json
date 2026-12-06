@@ -40,8 +40,8 @@
       {
         "level": 3,
         "name": "Jet Wash",
-        "hero": "Once per game, after rewards and before the final round ends, spend 2 Credits to give every seat one extra Action Token next round (non-stacking).",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to give every seat one extra Action Token next round (non-stacking).",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -64,7 +64,7 @@
         "level": 3,
         "name": "Foundation",
         "hero": "Once per game, after rewards, spend 1 Plot Armor to reduce public Doom by up to 2.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Credits to remove up to 3 threats from one non-destroyed location without bounty or contribution and gain 1 Renown."
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to remove up to 3 threats from one non-destroyed location without bounty or contribution and gain 1 Renown."
       }
     ]
   },
@@ -109,8 +109,8 @@
       {
         "level": 3,
         "name": "Time Out",
-        "hero": "Once per game, after rewards and before the final round ends, spend 2 Credits to remove one threat from every non-destroyed location without bounty or contribution.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Plot Armor to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to remove one threat from every non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -132,8 +132,8 @@
       {
         "level": 3,
         "name": "Science Fair Disaster",
-        "hero": "Once per game, after rewards, spend 2 Credits to schedule one point of training in a chosen non-maxed attribute.",
-        "villain": "Once per game, after rewards, spend 2 Plot Armor to schedule one point of training in a chosen non-maxed attribute and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to schedule one point of training in a chosen non-maxed attribute.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Plot Armor to schedule one point of training in a chosen non-maxed attribute and gain 1 Renown."
       }
     ]
   },
@@ -224,8 +224,8 @@
       {
         "level": 3,
         "name": "A Thousand Wings",
-        "hero": "Once per game, after rewards and before the final round ends, spend 1 Credits to remove up to 3 threats from one non-destroyed location without bounty or contribution.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Plot Armor to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to remove up to 3 threats from one non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -408,8 +408,8 @@
       {
         "level": 3,
         "name": "Air Traffic Control",
-        "hero": "Once per game, after rewards and before the final round ends, spend 2 Credits to restore one destroyed location with 0 threats remaining.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -431,8 +431,8 @@
       {
         "level": 3,
         "name": "Urban Renewal",
-        "hero": "Once per game, after rewards and before the final round ends, spend 2 Plot Armor to restore one destroyed location with 0 threats remaining.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Credits to restore one destroyed location with 2 threats remaining and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Plot Armor to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to restore one destroyed location with 2 threats remaining and gain 1 Renown."
       }
     ]
   },
@@ -455,7 +455,7 @@
         "level": 3,
         "name": "Pressure Lock",
         "hero": "Once per game, after rewards, spend 2 Credits to reduce public Doom by up to 2.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Plot Armor to remove up to 2 threats from one non-destroyed location without bounty or contribution and gain 1 Renown."
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to remove up to 2 threats from one non-destroyed location without bounty or contribution and gain 1 Renown."
       }
     ]
   },
@@ -500,8 +500,8 @@
       {
         "level": 3,
         "name": "Mad Science",
-        "hero": "Once per game, after rewards, spend 1 Plot Armor to schedule one point of training in a chosen non-maxed attribute.",
-        "villain": "Once per game, after rewards, spend 2 Credits to schedule one point of training in a chosen non-maxed attribute and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to schedule one point of training in a chosen non-maxed attribute.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Credits to schedule one point of training in a chosen non-maxed attribute and gain 1 Renown."
       }
     ]
   },
@@ -523,7 +523,7 @@
       {
         "level": 3,
         "name": "Corporate Takeover",
-        "hero": "Once per game, after rewards, spend 2 Credits to give every seat 1 Plot Armor.",
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to give every seat 1 Plot Armor.",
         "villain": "Once per game, after rewards, spend 2 Credits to increase public Doom by up to 2 and gain 3 Renown."
       }
     ]
@@ -569,8 +569,8 @@
       {
         "level": 3,
         "name": "Wildfire Covenant",
-        "hero": "Once per game, after rewards, spend 1 Plot Armor to give every seat 1 Plot Armor.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 2 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 2 Renown."
       }
     ]
   },
@@ -592,8 +592,8 @@
       {
         "level": 3,
         "name": "Stormfront",
-        "hero": "Once per game, after rewards and before the final round ends, spend 2 Plot Armor to remove one threat from every non-destroyed location without bounty or contribution.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 2 Credits to add up to 3 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Plot Armor to remove one threat from every non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Credits to add up to 3 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -615,8 +615,8 @@
       {
         "level": 3,
         "name": "Grandmother's House",
-        "hero": "Once per game, after rewards and before the final round ends, spend 1 Credits to restore one destroyed location with 0 threats remaining.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Plot Armor to restore one destroyed location with 2 threats remaining and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to restore one destroyed location with 2 threats remaining and gain 1 Renown."
       }
     ]
   },
@@ -776,8 +776,8 @@
       {
         "level": 3,
         "name": "Weather Body",
-        "hero": "Once per game, after rewards, spend 1 Credits to give every seat 1 Plot Armor.",
-        "villain": "Once per game, after rewards and before the final round ends, spend 2 Plot Armor to give every seat one extra Action Token next round (non-stacking) and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Plot Armor to give every seat one extra Action Token next round (non-stacking) and gain 1 Renown."
       }
     ]
   },
@@ -799,7 +799,7 @@
       {
         "level": 3,
         "name": "Crystal City",
-        "hero": "Once per game, after rewards and before the final round ends, spend 2 Credits to remove one threat from every non-destroyed location without bounty or contribution.",
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to remove one threat from every non-destroyed location without bounty or contribution.",
         "villain": "Once per game, after rewards, spend 1 Plot Armor to increase public Doom by up to 1 and gain 2 Renown."
       }
     ]
@@ -960,8 +960,8 @@
       {
         "level": 3,
         "name": "Zero Gravity",
-        "hero": "Once per game, after rewards and before the final round ends, spend 1 Plot Armor to give every seat one extra Action Token next round (non-stacking).",
-        "villain": "Once per game, after rewards and before the final round ends, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to give every seat one extra Action Token next round (non-stacking).",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -1006,7 +1006,7 @@
       {
         "level": 3,
         "name": "Undertow of Feeling",
-        "hero": "Once per game, after rewards, spend 1 Credits to give every seat 1 Plot Armor.",
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to give every seat 1 Plot Armor.",
         "villain": "Once per game, after rewards, spend 1 Plot Armor to increase public Doom by up to 2 and gain 2 Renown."
       }
     ]

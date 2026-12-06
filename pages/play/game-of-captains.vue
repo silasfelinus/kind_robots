@@ -11,8 +11,12 @@
     @keydown.capture="onSoundGesture"
   >
     <shell-console-theme theme="space-couch" />
+    <SpaceCouchExpeditionBoard
+      v-if="expeditionOpen"
+      @close="expeditionOpen = false"
+    />
     <section
-      v-if="atTitle"
+      v-if="atTitle && !expeditionOpen"
       class="cap-menu"
       data-testid="space-couch-title-screen"
       aria-label="Space Couch main menu"
@@ -63,7 +67,7 @@
             data-testid="space-couch-new-game"
             @click="startNewVoyage"
           >
-            START NEW GAME <span>✦</span
+            CLASSIC SOLO <span>✦</span
             ><small>Choose your captain, background, Couchscope and crew</small>
           </button>
           <button
@@ -88,6 +92,14 @@
           </button>
         </nav>
         <div v-if="titlePanel === 'home'" class="cap-menu-extras">
+          <button
+            type="button"
+            class="cap-menu-back"
+            data-testid="space-couch-expedition-launch"
+            @click="expeditionOpen = true"
+          >
+            EXPEDITION · CPU / PASS &amp; PLAY
+          </button>
           <button
             type="button"
             class="cap-menu-back"
@@ -2119,6 +2131,7 @@ function onOriginArtError(event: Event, id: string) {
   }
 }
 const atTitle = ref(true)
+const expeditionOpen = ref(false)
 const titlePanel = ref<
   'home' | 'settings' | 'achievements' | 'log' | 'opening' | 'aliens'
 >('home')

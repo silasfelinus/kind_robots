@@ -76,6 +76,8 @@ import {
   type SfRelationshipCommand,
 } from './cityRelationships'
 
+import { sfFinalDossier, sfNewsEdition, type SfNewsEdition } from './cityNews'
+
 export interface SfCityGame {
   ruleset: 'city-v2'
   match: SfDraftMatch
@@ -84,6 +86,7 @@ export interface SfCityGame {
   powers: SfPowerUsage[]
   psychic: SfPsychicState
   relationships: SfRelationshipState
+  news: SfNewsEdition[]
 }
 
 export type SfCityCommand =
@@ -177,6 +180,7 @@ export function sfNewCityGame(
     powers: players.map(() => sfNewPowerUsage()),
     psychic: sfNewPsychicState(players.length),
     relationships: sfNewRelationships(players.length),
+    news: [],
   }
 }
 
@@ -214,6 +218,7 @@ export function sfCityResolve(game: SfCityGame): boolean {
     return false
   if (!sfResolveDraftRound(match)) return false
   sfResolveRelationships(match, game.relationships)
+  game.news.push(sfNewsEdition(match))
   if (!sfRecordVillainRound(villain, match.round, match.outcomes))
     throw new Error('Villain round out of sync')
   return true
@@ -349,6 +354,12 @@ export function sfCityView(game: SfCityGame, viewer: number | null) {
       ? { ...game.finale, bonus: [...game.finale.bonus] }
       : null,
     standings,
+    news: game.news.map((edition) => ({
+      round: edition.round,
+      results: edition.results.map((result) => ({ ...result })),
+      destroyed: [...edition.destroyed],
+    })),
+    dossier: sfFinalDossier(game),
     tokens: sfDraftTokens(game.match),
     discoveries:
       viewer === null

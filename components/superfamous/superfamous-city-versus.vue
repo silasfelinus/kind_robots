@@ -319,14 +319,26 @@
             Your sealed tokens were read by
             {{ cityView.psychic.readBy.map(name).join(', ') }}.
           </p>
-          <p
-            v-for="outcome in cityView.outcomes"
-            :key="outcome.id"
-            class="sf-t-sm py-1"
+          <div
+            v-for="edition in [...cityView.news].reverse()"
+            :key="edition.round"
+            class="border-t border-current/20 py-2"
           >
-            {{ sfActivity(outcome.id).title }}:
-            {{ outcome.winners.map(name).join(', ') || 'No winner' }}
-          </p>
+            <p class="sf-caps">Edition {{ edition.round }}</p>
+            <p
+              v-for="result in edition.results"
+              :key="result.lane + ':' + result.seat"
+              class="sf-t-sm py-1"
+            >
+              {{ sfNewsHeadline(result, name(result.seat)) }}
+            </p>
+            <p v-for="lane in edition.destroyed" :key="lane" class="sf-t-sm">
+              {{ sfActivity(lane).title }} temporarily destroyed.
+            </p>
+            <p v-if="!edition.results.length" class="sf-t-sm">
+              No appearances this round.
+            </p>
+          </div>
         </div>
         <div class="sf-panel kr-pane-scroll p-3" aria-live="polite">
           <template v-if="active >= 0 && pending">
@@ -362,7 +374,7 @@
       </div>
       <div
         v-else
-        class="sf-panel m-2 flex min-h-0 flex-1 flex-col items-center justify-center p-3 text-center"
+        class="sf-panel m-2 flex min-h-0 flex-1 flex-col items-center p-3 text-center"
       >
         <h2 class="sf-display sf-t-xl">
           {{
@@ -376,14 +388,48 @@
             cityView.finale.threshold
           }}
         </p>
-        <p
-          v-for="(seat, index) in cityView.standings"
-          :key="seat.seat"
-          class="sf-t-md"
-        >
-          {{ index + (cityView.finale?.villainFirst ? 2 : 1) }}.
-          {{ name(seat.seat) }} · {{ seat.renown }} Renown
-        </p>
+        <div class="kr-pane-scroll min-h-0 w-full flex-1 p-2">
+          <div class="grid gap-2 md:grid-cols-2">
+            <article
+              v-for="entry in cityView.dossier"
+              :key="entry.seat"
+              class="sf-panel p-3 text-left"
+            >
+              <div class="flex gap-3">
+                <img
+                  v-if="portrait(entry.seat)"
+                  :src="portrait(entry.seat)!"
+                  alt=""
+                  class="aspect-[2/3] w-20 shrink-0 object-cover"
+                />
+                <div class="min-w-0">
+                  <p class="sf-caps">Final dossier · Place {{ entry.placement }}</p>
+                  <h3 class="sf-display sf-t-lg">{{ entry.name }}</h3>
+                  <p>{{ entry.renown }} Renown · {{ entry.alignment }}</p>
+                  <p>Form {{ entry.form }} · {{ entry.contribution }} contribution</p>
+                </div>
+              </div>
+              <p class="sf-t-sm mt-2">
+                {{ entry.won }} activities won · {{ entry.missed }} missed ·
+                {{ entry.cleared }} threat tokens cleared
+              </p>
+              <p class="sf-t-xs mt-1">
+                <span v-for="(value, stat) in entry.stats" :key="stat" class="mr-2">
+                  {{ stat }} {{ value }}
+                </span>
+              </p>
+              <p class="sf-t-sm mt-2">
+                Powers: {{ entry.powers.map((power) => power.title).join(', ') }}
+              </p>
+              <p class="sf-t-sm">
+                Cast: {{ entry.cast.map((role) => role.role + ': ' + role.name).join(' · ') || 'None' }}
+              </p>
+              <p class="sf-t-sm">
+                Gear retained: {{ entry.gear.join(', ') || 'None' }}
+              </p>
+            </article>
+          </div>
+        </div>
         <button class="sf-marquee mt-4" type="button" @click="emit('exit')">
           Back to Versus
         </button>
@@ -416,6 +462,7 @@ import {
   sfEncounterCard,
 } from '~/utils/superfamous/draftContent'
 import { sfLastCallCard } from '~/utils/superfamous/lastCall'
+import { sfNewsHeadline } from '~/utils/superfamous/cityNews'
 import { sfActivity, type SfActivityId } from '~/utils/superfamous/locations'
 import {
   SF_CITY_SAVE_KEY,

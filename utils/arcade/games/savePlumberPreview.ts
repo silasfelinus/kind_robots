@@ -9265,7 +9265,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.camera / max,
       !this.customLevel && !this.endless && !this.highContrast
         ? (lighthouseInteriorArt(this.stage.code) ??
-          bluebellInteriorArt(this.stage.code))
+            bluebellInteriorArt(this.stage.code))
         : null,
     )
     const skyPath =

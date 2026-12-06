@@ -146,7 +146,8 @@ assert.equal(lighthouseInteriorArt('2-h'), LIGHTHOUSE_ART.interior)
 assert.equal(lighthouseInteriorArt('1-h'), null)
 assert.equal(lighthouseInteriorArt('2-4'), null)
 assert.deepEqual(LIGHTHOUSE_ART, {
-  interior: '/images/arcade/save-the-plumber/props/lighthouse-hush-interior.webp',
+  interior:
+    '/images/arcade/save-the-plumber/props/lighthouse-hush-interior.webp',
   lens: '/images/arcade/save-the-plumber/props/lighthouse-fresnel-lens.webp',
 })
 assert.equal(stagePlate(LIGHTHOUSE_ART.interior), null)

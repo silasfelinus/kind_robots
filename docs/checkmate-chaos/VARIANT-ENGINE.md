@@ -41,3 +41,16 @@ success. No card-zone authority, legal complete-turn enumeration across all
 cards, terminal evaluation, seeded replay or exhaustive individual card tests
 are supplied by this layer yet. Test these before closing t-004. No runtime
 or UI acceptance is claimed by source changes alone.
+
+## Complete-turn enumeration
+
+legalTurns.ts enumerates no-card moves first, then each supplied active-seat
+instance's structural targets, slot replacement or retirement choices, legal
+chess moves and mandatory placements. Each yielded command is independently
+validated through the same pure resolver. Consumers may stop early for CPU or
+UI, but terminal evaluation exhausts the iterator before declaring mate or
+stalemate. Board-only material draws are not used. A 200-ply cap follows mate
+and stalemate checks. Card zones, full-state recurrence, seeded replay and
+individual card fixtures remain to be integrated; this is not the final
+match-state adapter. Structural target generation shares the board resolver's
+requirements; changes to targeting arity must update the generator and tests.

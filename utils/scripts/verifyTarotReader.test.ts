@@ -811,7 +811,13 @@ assert.equal(
   assert.match(page, /moonArtKey/)
   assert.match(manifest, /'scenes-hero': 81205/)
   assert.match(manifest, /'ornaments-chart-backdrop': 81254/)
-  assert.equal([...manifest.matchAll(/: 812\d\d,/g)].length, 50)
+  assert.equal(Object.keys(TAROT_COSMIC_JOBS).length, 52)
+  assert.equal(new Set(Object.values(TAROT_COSMIC_JOBS)).size, 52)
+  assert.equal(TAROT_COSMIC_JOBS['readers-nocturne'], 81369)
+  assert.equal(TAROT_COSMIC_JOBS['readers-cosmic-rebel'], 81370)
+  for (const reader of ORACLE_READER_LIST) {
+    assert.ok(TAROT_COSMIC_JOBS[`readers-${reader.id}`], reader.id)
+  }
   assert.match(api, /prisma.artJob.findMany/)
   assert.match(api, /status: 'DONE'/)
   assert.match(api, /projectSlug: 'tarot-studio'/)

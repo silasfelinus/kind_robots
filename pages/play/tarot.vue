@@ -592,7 +592,11 @@ onBeforeUnmount(() => {
                   store.reader.portrait.src,
                 )
               "
-              :alt="store.reader.portrait.alt"
+              :alt="
+                store.cosmicSrc(`readers-${store.reader.id}`)
+                  ? store.reader.name
+                  : store.reader.portrait.alt
+              "
               class="h-16 w-16 shrink-0 rounded-full border border-primary/40 object-cover object-top shadow-lg"
               width="64"
               height="64"

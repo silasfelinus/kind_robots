@@ -113,6 +113,7 @@ type MandarinIllustrationManifestEntry = {
   cardKey: string
   imageUrl?: string
   prompt?: string | null
+  delivered?: boolean
   strategy: 'illustrate' | 'glyph-only'
   recipeVersion?: string
   artDirectionId?: string
@@ -458,8 +459,10 @@ export const useMandarinTutorStore = defineStore('mandarinTutorStore', () => {
 
         const imageUrl = String(entry.imageUrl || '').trim()
         const prompt = String(entry.prompt || '').trim()
+        // mandarin-tutor/t-032: only delivered renders get a URL to probe; an
+        // undelivered path 404s on the media host and logs a failed request.
         if (imageUrl.startsWith('/images/mandarin-tutor/cards/v2/')) {
-          urls[key] = imageUrl
+          if (entry.delivered === true) urls[key] = imageUrl
           statusDefaults[key] = 'V2 PENDING'
         }
         if (prompt) prompts[key] = prompt
@@ -830,6 +833,10 @@ export const useMandarinTutorStore = defineStore('mandarinTutorStore', () => {
    */
   async function loadPoints() {
     if (!import.meta.client) return
+    // mandarin-tutor/t-032: skip the call entirely for guests rather than letting it
+    // 401 and log a console error on every visit.
+    const userStore = useUserStore()
+    if (!userStore.token && !userStore.user?.token) return
     try {
       const response = await performFetch<{
         totals: MandarinPointTotals

@@ -99,6 +99,7 @@
     "test:mandarin-parts-first": "tsx utils/scripts/verifyMandarinPartsFirst.test.ts",
     "test:agent-credentials-selftest": "tsx utils/scripts/verifyAgentCredentials.test.ts",
     "test:mandarin-art-recipe": "tsx utils/scripts/verifyMandarinArtRecipe.test.ts",
+    "test:mandarin-delivered-art": "tsx utils/scripts/verifyMandarinDeliveredArt.test.ts",
     "test:lora-probe-plan": "tsx utils/scripts/verifyLoraProbePlan.test.ts",
     "test:resource-preview-checkpoint": "tsx utils/scripts/verifyResourcePreviewCheckpoint.test.ts",
     "test:lora-cfg-ceiling": "tsx utils/scripts/verifyLoraCfg.test.ts",

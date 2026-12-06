@@ -1,0 +1,61 @@
+name: Shared Online Match Database
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/shared-online-match-database.yml'
+      - 'server/utils/sharedOnlineMatches.ts'
+      - 'server/utils/onlineMatchService.ts'
+      - 'server/utils/onlineMatchMemberRemoval.ts'
+      - 'server/utils/userPurge.ts'
+      - 'utils/multiplayer/**'
+      - 'utils/gameOfCaptains/multiplayer/**'
+      - 'utils/deepheart/deckbuilding/**'
+      - 'utils/scripts/verifySharedOnlineMatchDatabase.test.ts'
+      - 'prisma/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-online-match-db-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Mixed-seat persistence on disposable MariaDB
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: scratch
+          MARIADB_DATABASE: online_match_verify
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL: mysql://root:scratch@127.0.0.1:3306/online_match_verify
+      MIGRATION_DATABASE_URL: mysql://root:scratch@127.0.0.1:3306/online_match_verify
+      ONLINE_MATCH_DB_TEST: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Replay committed migrations
+        run: ./node_modules/.bin/prisma migrate deploy
+      - name: Verify migration status
+        run: ./node_modules/.bin/prisma migrate status
+      - name: Exercise real match persistence and account purge
+        run: npx tsx utils/scripts/verifySharedOnlineMatchDatabase.test.ts

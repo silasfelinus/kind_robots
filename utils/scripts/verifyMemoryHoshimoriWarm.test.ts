@@ -1632,6 +1632,16 @@ const overworldSource = readFileSync(
 )
 assert.match(consoleSource, /data-testid="memory-hoshimori-console"/)
 assert.match(consoleSource, /data-layout="console-fixed"/)
+assert.match(consoleSource, /data-testid="memory-red-oven-atlas"/)
+assert.match(consoleSource, /v-for="room in HOSHIMORI_OVEN_ROOMS"/)
+assert.match(consoleSource, /HOSHIMORI_ATLAS_ART\.warmOven/)
+assert.match(consoleSource, /HOSHIMORI_ATLAS_ART\.warmMap/)
+assert.match(
+  consoleSource,
+  /hoshimori\.progress\.visited\.includes\(key\) &&\s+tileArt\(key\)/,
+)
+assert.match(consoleSource, /:disabled="!hoshimori\.canMove\(key\)"/)
+assert.match(consoleSource, /Rooms are recorded in hearing order/)
 assert.match(consoleSource, /kr-scroll/)
 assert.match(consoleSource, /hoshimori\.clues\.length !== 3/)
 assert.match(consoleSource, /hoshimori\.canEnterOven/)

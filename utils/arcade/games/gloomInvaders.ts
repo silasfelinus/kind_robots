@@ -234,7 +234,7 @@ type ActiveStrike = Strike & { source: Cloud; stopY: number }
 type Bee = { x: number; y: number; tx: number; ty: number; t: number }
 type Happy = { x: number; y: number; life: number }
 type Umbrella = { x: number; cells: boolean[] }
-type Kite = { x: number; dir: 1 | -1 }
+type Kite = { x: number; dir: 1 | -1; prizeOffset: number }
 type PaperPlane = { x: number; dir: 1 | -1; power: CourierPower }
 type Particle = {
   x: number
@@ -1079,7 +1079,7 @@ class GloomInvaders implements ArcadeGameInstance {
   helperBeams: Beam[] = []
   private bees: Bee[] = []
   private umbrellas: Umbrella[] = []
-  private kite: Kite | null = null
+  private kites: Kite[] = []
   private kiteTimer = 0
   private plane: PaperPlane | null = null
   private planeTimer = 0
@@ -1241,8 +1241,11 @@ class GloomInvaders implements ArcadeGameInstance {
       cells: umbrellaShape(),
     }))
     this.regroup()
-    this.kite = null
-    this.kiteTimer = Math.round(levelCurve(wave, GLOOM_CURVES.kiteEvery))
+    this.kites = []
+    this.kiteTimer =
+      this.mode === 'calendar' && this.front.id === 'may-front-2'
+        ? 6
+        : Math.round(levelCurve(wave, GLOOM_CURVES.kiteEvery))
     this.plane = null
     this.planeTimer = this.mode === 'calendar' && wave === 8 ? 6 : 250
     this.extraBeam = null
@@ -1456,9 +1459,10 @@ class GloomInvaders implements ArcadeGameInstance {
         this.plane = null
         if (!beam.pierce) return false
       }
-      if (!beam.helper && this.kite && Math.abs(beam.x - this.kite.x) < 10) {
-        if (Math.abs(beam.y - KITE_Y) < 7) {
-          this.hitKite()
+      if (!beam.helper && Math.abs(beam.y - KITE_Y) < 7) {
+        for (const kite of [...this.kites]) {
+          if (Math.abs(beam.x - kite.x) >= 10) continue
+          this.hitKite(kite)
           if (!beam.pierce) return false
         }
       }
@@ -1592,9 +1596,9 @@ class GloomInvaders implements ArcadeGameInstance {
     }
   }
 
-  private hitKite() {
-    const kite = this.kite!
-    const value = KITE_VALUES[this.beamsShone % KITE_VALUES.length]!
+  private hitKite(kite: Kite) {
+    const value =
+      KITE_VALUES[(this.beamsShone + kite.prizeOffset) % KITE_VALUES.length]!
     this.addScore(value, kite.x, KITE_Y + 10)
     for (let i = 0; i < RAINBOW.length; i++) {
       this.burst(kite.x, KITE_Y, 2, RAINBOW[i]!)
@@ -1604,7 +1608,7 @@ class GloomInvaders implements ArcadeGameInstance {
       colours: RAINBOW,
       speed: 2.2,
     })
-    this.kite = null
+    this.kites = this.kites.filter((other) => other !== kite)
     playEventCue(this.sound, 'pickup')
   }
 
@@ -2074,17 +2078,25 @@ class GloomInvaders implements ArcadeGameInstance {
   }
 
   private updateKite() {
-    if (this.kite) {
-      this.kite.x += this.kite.dir * 1.2
-      if (this.kite.x < -16 || this.kite.x > W + 16) this.kite = null
+    if (this.kites.length) {
+      for (const kite of this.kites) kite.x += kite.dir * 1.2
+      this.kites = this.kites.filter(
+        (kite) => kite.x >= -16 && kite.x <= W + 16,
+      )
       return
     }
     if (--this.kiteTimer > 0) return
     this.kiteTimer = Math.round(levelCurve(this.level, GLOOM_CURVES.kiteEvery))
-    // Like the classic saucer, the kite stays away once the wave is nearly done.
     if (this.aliveClouds().length < 8) return
     const dir = this.rng() < 0.5 ? 1 : -1
-    this.kite = { x: dir === 1 ? -14 : W + 14, dir }
+    this.kites =
+      this.mode === 'calendar' && this.front.id === 'may-front-2'
+        ? [0.15, 0.5, 0.85].map((fraction, index) => ({
+            x: W * (dir === 1 ? fraction : 1 - fraction),
+            dir,
+            prizeOffset: index * 4,
+          }))
+        : [{ x: dir === 1 ? -14 : W + 14, dir, prizeOffset: 0 }]
     playEventCue(this.sound, 'danger')
   }
 
@@ -2097,7 +2109,7 @@ class GloomInvaders implements ArcadeGameInstance {
     this.beam = null
     this.extraBeam = null
     this.charge = 0
-    this.kite = null
+    this.kites = []
     this.plane = null
     this.addScore(100 * this.level, W / 2, 150)
     if (this.mode === 'calendar' && this.level === 2) {
@@ -2319,7 +2331,7 @@ class GloomInvaders implements ArcadeGameInstance {
       if (cloud.alive) this.renderCloud(g, cloud)
     }
     for (const h of this.happies) this.renderHappy(g, h)
-    if (this.kite) this.renderKite(g, this.kite)
+    for (const kite of this.kites) this.renderKite(g, kite)
     if (this.plane) this.renderCourier(g, this.plane)
     for (const d of this.drops) this.renderDrop(g, d)
     for (const strike of this.strikes) this.renderBolt(g, strike)

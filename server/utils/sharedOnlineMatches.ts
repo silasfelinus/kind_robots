@@ -18,14 +18,17 @@ function decode(row: Row) {
 }
 const store: OnlineMatchStore = {
   async create(match) {
-    // Serialize invitation creation for the initiating account. No raw
-    // client payload or invite target can bypass the shared policy (rematches
-    // go through this same creation path).
+    // Lock all human participants in a stable order. Account deletion
+    // locks the same user row before scanning its membership index, so an
+    // invitation cannot race a purge and leave a dangling account in JSON.
+    // Rematches use this same creation policy.
     await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM User WHERE id = ${match.owner} FOR UPDATE`
-      const users = match.config.seats.flatMap((seat) =>
-        seat.kind === 'human' ? [seat.userId] : [],
-      )
+      const users = match.config.seats
+        .flatMap((seat) => (seat.kind === 'human' ? [seat.userId] : []))
+        .sort((a, b) => a - b)
+      for (const userId of users) {
+        await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`
+      }
       const others = users.filter((id) => id !== match.owner)
       const allowed = await tx.user.count({
         where: { id: { in: users }, isRestricted: false },

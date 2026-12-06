@@ -969,3 +969,23 @@ assert.equal(
 console.log(
   'Hoshimori e08: all 64 sites traversed across 16 seeds, 96 original + 64 Windward + 64 Bellroad + 64 Lowbank seeded routes, eight council/ridge/Bellroad/Lowbank accounts, save forgery protection OK',
 )
+
+// Decorative concept maps never determine the actual walkable grid.
+{
+  const surface = readFileSync(
+    'components/pages/memory-dungeon-hoshimori-night.vue',
+    'utf8',
+  )
+  const furnace = readFileSync(
+    'components/pages/memory-dungeon-sublevel.vue',
+    'utf8',
+  )
+  assert.match(surface, /HOSHIMORI_ATLAS_ART\.nightMap/)
+  assert.match(surface, /:disabled="!night\.canMove\(key\)"/)
+  assert.match(furnace, /HOSHIMORI_ATLAS_ART\.nightOven/)
+  assert.match(furnace, /:disabled="!tile\.reachable"/)
+  assert.match(
+    furnace,
+    /tile\.visited &&\s+!failedArt\.has\(furnaceArt\(tile\.id\)\)/,
+  )
+}

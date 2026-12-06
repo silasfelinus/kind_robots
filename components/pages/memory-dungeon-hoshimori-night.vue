@@ -62,15 +62,23 @@
           <span class="opacity-70">Adjacent squares only</span>
         </div>
         <div
-          class="grid min-h-0 flex-1 grid-cols-8 grid-rows-8 gap-1"
+          class="relative isolate grid min-h-0 flex-1 grid-cols-8 grid-rows-8 gap-1"
           role="group"
           aria-label="Hoshimori night exploration map"
         >
+          <img
+            v-if="!failedArt.has(HOSHIMORI_ATLAS_ART.nightMap)"
+            :src="HOSHIMORI_ATLAS_ART.nightMap"
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-lg object-cover opacity-20"
+            @error="failedArt.add(HOSHIMORI_ATLAS_ART.nightMap)"
+          />
           <template v-for="key in tiles" :key="key">
             <button
               v-if="siteFor(key)"
               type="button"
-              class="min-h-0 min-w-0 rounded-md border text-sm font-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-warning sm:text-xl"
+              class="relative isolate min-h-0 min-w-0 overflow-hidden rounded-md border text-sm font-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-warning sm:text-xl"
               :class="
                 key === night.progress.current
                   ? 'border-error bg-error text-error-content shadow-lg'
@@ -93,15 +101,30 @@
               "
               @click="night.act({ type: 'move', to: key })"
             >
-              {{
-                key === night.progress.current
-                  ? '✦'
-                  : night.progress.visited.includes(key)
-                    ? '◆'
-                    : night.canMove(key)
-                      ? '◈'
-                      : '·'
-              }}
+              <img
+                v-if="
+                  night.progress.visited.includes(key) &&
+                  tileArt(key) &&
+                  !failedArt.has(tileArt(key))
+                "
+                :src="tileArt(key)"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-65"
+                loading="lazy"
+                @error="failedArt.add(tileArt(key))"
+              />
+              <span class="rounded bg-base-300/80 px-0.5 text-base-content">
+                {{
+                  key === night.progress.current
+                    ? '✦'
+                    : night.progress.visited.includes(key)
+                      ? '◆'
+                      : night.canMove(key)
+                        ? '◈'
+                        : '·'
+                }}
+              </span>
             </button>
             <span
               v-else
@@ -273,12 +296,15 @@
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
+import { HOSHIMORI_ATLAS_ART } from '~/utils/memoryDungeon/hoshimoriAtlas'
+import { worldEvent } from '~/utils/memoryDungeon/overworldEventCatalog'
 import { useMemoryHoshimoriNightStore } from '~/stores/memoryHoshimoriNightStore'
 import { HOSHIMORI_NIGHT_SITES } from '~/utils/memoryDungeon/hoshimoriNight'
 
 const emit = defineEmits<{ leave: []; furnace: [] }>()
 const failedArt = reactive(new Set<string>())
 const night = useMemoryHoshimoriNightStore()
+const tileArt = (key: string) => worldEvent('e08', key)?.sceneArt.path ?? ''
 const tiles = Array.from(
   { length: 64 },
   (_, index) =>

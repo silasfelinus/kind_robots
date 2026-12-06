@@ -104,7 +104,7 @@ async function verifyClientRecap() {
   async function request<T>(url: string): Promise<T> {
     if (url.endsWith('/friends') || !url.includes('?id=')) return [] as T
     const match = url.match(/&since=(\d+)/)
-    since = match ? Number(match[1]) : 0
+    since = Number(match?.[1] ?? 0)
     return {
       id: 'recap-client',
       game: 'deepheart',

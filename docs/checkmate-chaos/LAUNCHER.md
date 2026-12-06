@@ -13,3 +13,19 @@ pin, remaining modes, persistent saves, card console and device verification
 are still required. Chessweeper scenes are reused read-only; chess glyphs
 are temporary functional pieces, not the final art pack. No new art jobs
 are claimed here. Do not publish or expose unfinished modes as playable.
+
+## Starter Constructed preview
+
+The private launcher now opens local Constructed starter-deck matches.
+Both seats select one of the two validated starter lists. A private hand
+is hidden during handoff; cards may be selected, discarded, or skipped.
+The selected instance's complete legal turns are grouped by explicit card
+target, and only moves in the chosen group are exposed. A prepared board
+previews the card without committing; required post-move pawn placement,
+castling or promotion is selected before the atomic match transition.
+In-memory continuation, active effect labels, result and rotation are
+available. This uses the existing authoritative constructed engine and
+no account inventory or reward writes. The preview's target dropdown and
+chess glyphs are interim UI, not final board/art acceptance. Full owned
+decks, Shared, CPU, network play, durable saves, undo/resign policy and
+responsive device QA remain downstream. No public release.

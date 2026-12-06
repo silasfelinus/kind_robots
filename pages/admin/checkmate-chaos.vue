@@ -75,9 +75,16 @@
               Collection & packs
             </button>
           </div>
+          <button
+            v-if="constructed.match"
+            type="button"
+            class="btn btn-sm btn-outline"
+            @click="view = 'constructed'"
+          >
+            Continue Constructed
+          </button>
           <p class="text-center text-xs opacity-70">
-            Classic and Chess960 local preview · card battles and online matches
-            in development.
+            Classic, Chess960 and starter-deck Constructed local preview.
           </p>
         </div>
       </div>
@@ -164,6 +171,7 @@
           </button>
         </aside>
       </section>
+      <CheckmateChaosConstructedPreview v-else-if="view === 'constructed'" />
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
     </template>
   </main>
@@ -173,12 +181,14 @@
 import { computed, ref } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'
+import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'
 import { moveKey } from '~/utils/checkmateChaos/chess'
 import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const user = useUserStore()
 const preview = useCheckmateChaosPreviewStore()
-const view = ref<'home' | 'board' | 'collection'>('home')
+const constructed = useCheckmateChaosConstructedPreviewStore()
+const view = ref<'home' | 'board' | 'collection' | 'constructed'>('home')
 const modeChoices = [
   {
     id: 'classic',
@@ -196,8 +206,7 @@ const modeChoices = [
     id: 'constructed',
     label: 'Constructed',
     image: '/images/chessweeper/jackpot-apocalypse.webp',
-    hint: 'Deck battles · in development',
-    disabled: true,
+    hint: 'Starter decks · Local two-player',
   },
   {
     id: 'shared',
@@ -232,6 +241,10 @@ const resultLabel = computed(() => {
   return (result.winner === 1 ? 'White' : 'Black') + ' wins'
 })
 function chooseMode(choice: { id: string }) {
+  if (choice.id === 'constructed') {
+    view.value = 'constructed'
+    return
+  }
   if (choice.id !== 'classic' && choice.id !== '960') return
   if (!Number.isInteger(preview.seed) || preview.seed < 0 || preview.seed > 959)
     preview.seed = 518

@@ -5,6 +5,7 @@ import { usePlaybookKitStore } from './playbookKitStore'
 import { useQuestStore } from './questStore'
 import type { DeepheartBackup } from '~/utils/deepheart/accountBackup'
 import { achievementsProven } from '~/utils/deepheart/achievements'
+import { modeQuestProgress } from '~/utils/deepheart/modeQuestProgress'
 import {
   SAVE_SLOTS,
   SAVES_VERSION,
@@ -157,7 +158,19 @@ export const useDeepheartStore = defineStore('deepheart', () => {
   function writeModeSave(mode: 'solo' | 'cpu', state: unknown) {
     const device = storage()
     if (!device) throw new Error(BLOCKED)
-    device.setItem('deepheart-new-mode-v1-' + mode, JSON.stringify(state))
+    const key = 'deepheart-new-mode-v1-' + mode
+    let previous: unknown = null
+    try {
+      previous = JSON.parse(device.getItem(key) ?? 'null')
+    } catch {
+      // An unreadable previous save cannot prove a quest transition.
+    }
+    device.setItem(key, JSON.stringify(state))
+    const delta = modeQuestProgress(mode, previous, state)
+    quests.record(QUEST_GAME, 'solo-delve-fight', delta.soloFights)
+    quests.record(QUEST_GAME, 'solo-delve-victory', delta.soloVictories)
+    quests.record(QUEST_GAME, 'cpu-delve-finished', delta.cpuFinished)
+    quests.record(QUEST_GAME, 'cpu-delve-victory', delta.cpuVictories)
   }
 
   function persistChronicle() {

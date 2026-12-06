@@ -40,6 +40,20 @@ export const SF_PSYCHIC_READERS = [
   },
 ] as const
 type Reader = (typeof SF_PSYCHIC_READERS)[number]
+export const SF_PSYCHIC_CAPSTONES = [
+  { identity: 'psychic-discipline', tier: 3, id: 'checkmate', title: 'Checkmate' },
+  { identity: 'psychic-birthright', tier: 3, id: 'fateweaver', title: 'Fateweaver' },
+] as const
+export type SfPsychicCapstone = (typeof SF_PSYCHIC_CAPSTONES)[number]['id']
+
+// Heroic reads focus on direct city adventures; villainous reads focus on
+// social and economic locations. These scopes are public before sealing.
+function capstoneLanes(face: 'hero' | 'villain'): SfActivityId[] {
+  const heroic: SfActivityId[] = ['villain', 'patrol', 'unknown']
+  return SF_ACTIVITY_BOARD.filter(({ id }) =>
+    face === 'hero' ? heroic.includes(id) : !heroic.includes(id),
+  ).map(({ id }) => id)
+}
 export interface SfReadMove {
   from: SfActivityId
   to: SfActivityId
@@ -51,9 +65,12 @@ type Request = {
   target: number
   shift: number
   response?: SfReadMove | null
+  capstone?: SfPsychicCapstone
+  lanes?: SfActivityId[]
 }
 export interface SfPsychicState {
   used: number[]
+  capstoneUsed: boolean[]
   requests: Request[]
   snapshot: TokenBid[][] | null
   applied: boolean
@@ -61,6 +78,7 @@ export interface SfPsychicState {
 export function sfNewPsychicState(seats: number): SfPsychicState {
   return {
     used: Array.from({ length: seats }, () => 0),
+    capstoneUsed: Array.from({ length: seats }, () => false),
     requests: [],
     snapshot: null,
     applied: false,
@@ -106,6 +124,80 @@ export function sfPsychicOption(
       }
     : null
 }
+export function sfPsychicCapstoneOption(
+  match: SfDraftMatch,
+  state: SfPsychicState,
+  seat: number,
+) {
+  const player = match.seats[seat]
+  const def = SF_PSYCHIC_CAPSTONES.find(
+    (entry) => entry.identity === sfSlotOwner(match, seat, entry.tier),
+  )
+  if (
+    !player ||
+    !def ||
+    player.form < 3 ||
+    match.phase !== 'bid' ||
+    match.bids[seat] !== null ||
+    state.snapshot ||
+    state.capstoneUsed[seat]
+  )
+    return null
+  const face = match.bidFaces[seat] ?? 'hero'
+  const cost = face === 'hero' ? 1 : 2
+  return player.credits >= cost
+    ? { id: def.id, title: def.title, cost, shift: 2, lanes: capstoneLanes(face) }
+    : null
+}
+
+export function sfPsychicCapstoneValid(
+  match: SfDraftMatch,
+  state: SfPsychicState,
+  seat: number,
+  power: SfPsychicCapstone,
+  target: number | undefined,
+  lane: SfActivityId | undefined,
+  allocations: readonly SfDraftAllocation[],
+) {
+  const option = sfPsychicCapstoneOption(match, state, seat)
+  if (
+    !option ||
+    option.id !== power ||
+    !Array.isArray(allocations) ||
+    allocations.some((bid) => bid.signature !== undefined)
+  )
+    return false
+  return power === 'checkmate'
+    ? lane === undefined &&
+      target !== undefined &&
+      Number.isInteger(target) &&
+      target >= 0 &&
+      target < match.seats.length &&
+      target !== seat
+    : target === undefined && lane !== undefined && option.lanes.includes(lane)
+}
+
+// Called only after successful validation and the ordinary seal.
+export function sfRecordPsychicCapstone(
+  match: SfDraftMatch,
+  state: SfPsychicState,
+  seat: number,
+  power: SfPsychicCapstone,
+  target?: number,
+  lane?: SfActivityId,
+) {
+  const face = match.bidFaces[seat] ?? 'hero'
+  match.seats[seat]!.credits -= face === 'hero' ? 1 : 2
+  state.capstoneUsed[seat] = true
+  state.requests.push({
+    seat,
+    target: target ?? -1,
+    shift: 2,
+    capstone: power,
+    lanes: lane === undefined ? capstoneLanes(face) : [lane],
+  })
+}
+
 export function sfPsychicRequestValid(
   match: SfDraftMatch,
   state: SfPsychicState,
@@ -267,23 +359,47 @@ export function sfPsychicView(
 ) {
   const reading = Boolean(state.snapshot && !state.applied)
   const request = state.requests.find((entry) => entry.seat === viewer)
+  const canRead = reading && request && request.response === undefined
+  const rivals =
+    canRead && request.capstone === 'fateweaver'
+      ? state.snapshot!.flatMap((bids, seat) =>
+          seat === request.seat
+            ? []
+            : [{
+                seat,
+                tokens: bids.find((bid) => bid.id === request.lanes![0])?.tokens ?? 0,
+              }],
+        )
+      : []
   return {
     reading,
     option: viewer === null ? null : sfPsychicOption(match, state, viewer),
+    capstone: viewer === null ? null : sfPsychicCapstoneOption(match, state, viewer),
     read:
-      reading && request && request.response === undefined
+      canRead
         ? {
             target: request.target,
-            snapshot: state.snapshot![request.target]!.map((bid) => ({
-              ...bid,
-            })),
+            capstone: request.capstone ?? null,
+            rivals,
+            snapshot:
+              request.capstone === 'fateweaver'
+                ? [{ id: request.lanes![0]!, tokens: rivals.reduce((sum, rival) => sum + rival.tokens, 0) }]
+                : request.capstone === 'checkmate'
+                  ? request.lanes!.map((id) => ({
+                      id,
+                      tokens: state.snapshot![request.target]!.find((bid) => bid.id === id)?.tokens ?? 0,
+                    }))
+                  : state.snapshot![request.target]!.map((bid) => ({ ...bid })),
             moves: sfPsychicMoves(match, request),
           }
         : null,
     readBy:
       match.phase !== 'bid' && viewer !== null
         ? state.requests
-            .filter((entry) => entry.target === viewer)
+            .filter((entry) =>
+              entry.target === viewer ||
+              (entry.capstone === 'fateweaver' && entry.seat !== viewer),
+            )
             .map((entry) => entry.seat)
         : [],
   }

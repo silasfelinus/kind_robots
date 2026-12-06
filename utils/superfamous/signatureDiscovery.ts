@@ -2,7 +2,7 @@ import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import type { SfDraftMatch } from './draftMatch'
 import { sfSettleDraftReward } from './draftMatch'
 import { SF_BID_POWERS } from './bidPowers'
-import { SF_PSYCHIC_READERS } from './psychicRead'
+import { SF_PSYCHIC_READERS, SF_PSYCHIC_CAPSTONES } from './psychicRead'
 import { SF_LIVE_POWERS } from './cityPowers'
 import { sfCanBorrowSignature, sfStageSignature } from './signatureSlots'
 import { sfPowerLine, type SfPowerLevel } from './powers'
@@ -20,6 +20,7 @@ function liveSlots() {
     ...SF_LIVE_POWERS.map(({ identity, level }) => ({ identity, tier: level })),
     ...SF_BID_POWERS.map(({ identity, tier }) => ({ identity, tier })),
     ...SF_PSYCHIC_READERS.map(({ identity, tier }) => ({ identity, tier })),
+    ...SF_PSYCHIC_CAPSTONES.map(({ identity, tier }) => ({ identity, tier })),
   ]
   return entries.filter(
     (entry, index) =>

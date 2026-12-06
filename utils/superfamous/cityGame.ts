@@ -23,7 +23,7 @@ import {
 import type { SfDraftRole, SfRoleInvestment } from './draftCast'
 import { sfEncounterCard } from './draftContent'
 import { sfLastCallCard } from './lastCall'
-import { SF_ACTIVITY_BOARD, type SfDraftStat } from './locations'
+import { SF_ACTIVITY_BOARD, type SfDraftStat, type SfActivityId } from './locations'
 import { sfStartingAttributes } from './starter'
 import {
   sfChooseVillainReward,
@@ -57,6 +57,8 @@ import {
   sfNewPsychicState,
   sfPsychicRequestValid,
   sfRecordPsychicRequest,
+  sfPsychicCapstoneValid,
+  sfRecordPsychicCapstone,
   sfStartPsychicWindow,
   sfPsychicRespond,
   sfApplyPsychicWindow,
@@ -64,6 +66,7 @@ import {
   sfResetPsychicRound,
   type SfPsychicState,
   type SfReadMove,
+  type SfPsychicCapstone,
 } from './psychicRead'
 
 import {
@@ -98,6 +101,8 @@ export type SfCityCommand =
       allocations: SfDraftAllocation[]
       investment?: SfRoleInvestment
       readTarget?: number
+      readPower?: SfPsychicCapstone
+      readLane?: SfActivityId
     }
   | { type: 'read-adjust'; move: SfReadMove | null }
   | { type: 'training'; stat: SfDraftStat }
@@ -263,20 +268,22 @@ export function sfCityCommand(
     case 'power-pass':
       return sfApplyCityPower(game, seat, cmd)
     case 'seal':
-      if (
-        cmd.readTarget !== undefined &&
-        !sfPsychicRequestValid(
-          match,
-          game.psychic,
-          seat,
-          cmd.readTarget,
-          cmd.allocations,
-        )
-      )
-        return false
+      if (cmd.readPower !== undefined) {
+        if (!sfPsychicCapstoneValid(
+          match, game.psychic, seat, cmd.readPower, cmd.readTarget, cmd.readLane, cmd.allocations,
+        )) return false
+      } else if (
+        cmd.readLane !== undefined ||
+        (cmd.readTarget !== undefined &&
+          !sfPsychicRequestValid(
+            match, game.psychic, seat, cmd.readTarget, cmd.allocations,
+          ))
+      ) return false
       if (sfSealDraftBid(match, seat, cmd.allocations, cmd.investment) !== null)
         return false
-      if (cmd.readTarget !== undefined)
+      if (cmd.readPower !== undefined)
+        sfRecordPsychicCapstone(match, game.psychic, seat, cmd.readPower, cmd.readTarget, cmd.readLane)
+      else if (cmd.readTarget !== undefined)
         sfRecordPsychicRequest(match, game.psychic, seat, cmd.readTarget)
       return true
     case 'training':
@@ -483,6 +490,16 @@ export function sfCityCpuCommand(
     const role = roles.find((entry) => entry.points < 6)
     if (role && available)
       investment[role.role] = Math.min(available, 6 - role.points)
+    const capstone = view.psychic.capstone
+    if (capstone && !preferredPower && player.credits >= capstone.cost + 1) {
+      return {
+        type: 'seal', allocations: powered, investment,
+        readPower: capstone.id,
+        ...(capstone.id === 'checkmate'
+          ? { readTarget: (seat + 1) % view.seats.length }
+          : { readLane: capstone.lanes[0]! }),
+      }
+    }
     return { type: 'seal', allocations: powered, investment }
   }
   const visit = view.lastCall[0]

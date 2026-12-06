@@ -90,6 +90,8 @@ function validCommand(value: unknown): value is SfCityCommand {
     case 'seal':
       return (
         (value.readTarget === undefined || integer(value.readTarget, 0, 3)) &&
+        (value.readPower === undefined || value.readPower === 'checkmate' || value.readPower === 'fateweaver') &&
+        (value.readLane === undefined || SF_ACTIVITY_BOARD.some((lane) => lane.id === value.readLane)) &&
         Array.isArray(value.allocations) &&
         value.allocations.length <= 3 &&
         value.allocations.every(

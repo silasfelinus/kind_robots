@@ -724,8 +724,8 @@
       {
         "level": 2,
         "name": "Fourth Wall",
-        "hero": "Once per round, after rewards, if you and a rival both earn the ordinary reward at Social Networking, spend 1 Credit to gain 2 Plot Armor.",
-        "villain": "Once per round, after rewards, if you and a rival both earn the ordinary reward at Research & Development, gain 1 Renown."
+        "hero": "Once per round, after rewards, if you earn the ordinary reward at Social Networking and a rival earns an ordinary reward at a different location, spend 1 Credit to gain 2 Plot Armor.",
+        "villain": "Once per round, after rewards, if you earn the ordinary reward at Research & Development and a rival earns an ordinary reward at a different location, gain 1 Renown."
       },
       {
         "level": 3,
@@ -1029,8 +1029,8 @@
       {
         "level": 3,
         "name": "Checkmate",
-        "hero": "once/game see one opponent's sealed tokens on all quests and adjust up to two own tokens.",
-        "villain": "same on events."
+        "hero": "Once per game, seal without a marked bid and spend 1 Credit. Choose one rival; privately read their original sealed token counts at Fight the Villain, Night Patrol, and Explore the Unknown. Then move up to 2 of your own tokens between locations, or keep your bid. No Armor or later adjustments are revealed.",
+        "villain": "Once per game, seal without a marked bid and spend 2 Credits. Choose one rival; privately read their original sealed token counts at Social Networking, Training Montage, Research & Development, and The Last Call. Then move up to 2 of your own tokens between locations, or keep your bid. No Armor or later adjustments are revealed."
       }
     ]
   },
@@ -1063,8 +1063,8 @@
       {
         "level": 1,
         "name": "Prophecy",
-        "hero": "Once per round, after rewards, if you and a rival both earn the ordinary reward at Night Patrol, gain 1 Plot Armor.",
-        "villain": "Once per round, after rewards, if you and a rival both earn the ordinary reward at The Last Call, gain 1 Credit."
+        "hero": "Once per round, after rewards, if you earn the ordinary reward at Night Patrol and a rival earns an ordinary reward at a different location, gain 1 Plot Armor.",
+        "villain": "Once per round, after rewards, if you earn the ordinary reward at The Last Call and a rival earns an ordinary reward at a different location, gain 1 Credit."
       },
       {
         "level": 2,
@@ -1075,8 +1075,8 @@
       {
         "level": 3,
         "name": "Fateweaver",
-        "hero": "once/game read all rivals' sealed allocations on ONE chosen quest and adjust up to two.",
-        "villain": "same on ONE chosen event."
+        "hero": "Once per game, seal without a marked bid and spend 1 Credit. Choose one of Fight the Villain, Night Patrol or Explore the Unknown; privately read each rival's original sealed token count there. Then move up to 2 of your own tokens between locations, or keep your bid. No Armor or later adjustments are revealed.",
+        "villain": "Once per game, seal without a marked bid and spend 2 Credits. Choose one of Social Networking, Training Montage, Research & Development or The Last Call; privately read each rival's original sealed token count there. Then move up to 2 of your own tokens between locations, or keep your bid. No Armor or later adjustments are revealed."
       }
     ]
   },

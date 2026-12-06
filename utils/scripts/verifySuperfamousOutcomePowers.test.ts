@@ -114,7 +114,8 @@ for (const definition of SF_OUTCOME_POWERS) {
     }
     if (effect.trigger === 'rival-ordinary') {
       assert.equal(sfCityCommand(game, 0, command), false, 'no rival reward')
-      match.outcomes[0]!.grants.push({
+      const rivalLane = lane(target === 'training' ? 'research' : 'training', false)
+      rivalLane.grants.push({
         seat: 1,
         ordinary: true,
         renown: 0,
@@ -122,6 +123,7 @@ for (const definition of SF_OUTCOME_POWERS) {
         armor: 0,
         draw: null,
       })
+      match.outcomes.push(rivalLane)
     }
     if (effect.trigger === 'recruited-role' && effect.role) {
       assert.equal(sfCityCommand(game, 0, command), false, 'no recruitment')

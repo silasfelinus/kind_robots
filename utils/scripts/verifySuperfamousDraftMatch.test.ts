@@ -9,6 +9,8 @@ import {
 import { sfSlotOwner } from '../superfamous/signatureSlots'
 import { SF_BID_POWERS, sfResolveBidPower } from '../superfamous/bidPowers'
 import { SF_LIVE_POWERS } from '../superfamous/cityPowers'
+import { SF_PSYCHIC_READERS, SF_PSYCHIC_CAPSTONES } from '../superfamous/psychicRead'
+import { SF_NPC_DECK } from '../superfamous/deck'
 import {
   sfAdvanceDraftRound,
   sfChooseDraftLastCall,
@@ -207,7 +209,7 @@ for (const power of SF_BID_POWERS) {
     assert.ok(sfResolveDraftRound(game))
     assert.ok(sfResolveDraftRound(copy))
     assert.deepEqual(game, copy)
-    const showing = game.showings.find((item) => item.seat === 0)!
+    const showing = game.showings.find((item) => item.seat === 0 && item.id === effect.lane)!
     assert.equal(showing.signature, power.id)
     assert.notEqual(showing.total, null)
     assert.equal(
@@ -435,3 +437,61 @@ assert.equal(sfCityView(borrowedReader, 1).psychic.read, null)
 assert.ok(sfCityCommand(borrowedReader, 0, { type: 'read-adjust', move: null }))
 assert.ok(sfCityResolve(borrowedReader))
 console.log('Superfamous borrowed psychic reader: OK')
+
+const implementedSlots = [
+  ...SF_LIVE_POWERS.map((power) => power.identity + ':' + power.level),
+  ...SF_BID_POWERS.map((power) => power.identity + ':' + power.tier),
+  ...SF_PSYCHIC_READERS.map((power) => power.identity + ':' + power.tier),
+  ...SF_PSYCHIC_CAPSTONES.map((power) => power.identity + ':' + power.tier),
+]
+assert.equal(implementedSlots.length, 144)
+assert.equal(new Set(implementedSlots).size, 144)
+for (const npc of SF_NPC_DECK)
+  for (const tier of [1, 2, 3])
+    assert.ok(implementedSlots.includes(npc.signature + ':' + tier))
+
+for (const face of ['hero', 'villain'] as const) {
+  const game = sfNewCityGame(719, [
+    'psychic-discipline', 'psychic-birthright', 'alien-fire', 'magic-air',
+  ])
+  const match = game.match
+  for (const seat of [0, 1]) {
+    match.seats[seat]!.form = 3
+    match.seats[seat]!.credits = 5
+    match.bidFaces[seat] = face
+    game.powers[seat]!.face = face
+  }
+  const lane = face === 'hero' ? 'patrol' : 'training'
+  const wrongLane = face === 'hero' ? 'training' : 'patrol'
+  const seal = { type: 'seal', allocations: [{ id: lane, tokens: 2, armor: 0 }] } as const
+  assert.equal(sfCityCommand(game, 0, { type: 'seal', allocations: [], readPower: 'checkmate', readTarget: 0 }), false)
+  assert.equal(sfCityCommand(game, 1, { type: 'seal', allocations: [], readPower: 'fateweaver', readLane: wrongLane }), false)
+  assert.equal(sfCityCommand(game, 2, { type: 'seal', allocations: [], readPower: 'checkmate', readTarget: 0 }), false)
+  assert.equal(sfCityView(game, null).psychic.capstone, null)
+  assert.ok(sfCityCommand(game, 0, { ...seal, allocations: [...seal.allocations], readPower: 'checkmate', readTarget: 2 }))
+  assert.ok(sfCityCommand(game, 1, { ...seal, allocations: [...seal.allocations], readPower: 'fateweaver', readLane: lane }))
+  assert.ok(sfCityCommand(game, 2, { type: 'seal', allocations: [{ id: lane, tokens: 1, armor: 1 }, { id: wrongLane, tokens: 1, armor: 0 }] }))
+  assert.ok(sfCityCommand(game, 3, { type: 'seal', allocations: [] }))
+  assert.ok(sfCityResolve(game))
+  const checkmate = sfCityView(game, 0).psychic.read!
+  assert.equal(checkmate.capstone, 'checkmate')
+  assert.equal(checkmate.snapshot.find((entry) => entry.id === lane)?.tokens, 1)
+  assert.ok(!checkmate.snapshot.some((entry) => entry.id === wrongLane))
+  assert.ok(checkmate.snapshot.every((entry) => Object.keys(entry).length === 2))
+  const fateweaver = sfCityView(game, 1).psychic.read!
+  assert.deepEqual(fateweaver.rivals, [{ seat: 0, tokens: 2 }, { seat: 2, tokens: 1 }, { seat: 3, tokens: 0 }])
+  assert.deepEqual(fateweaver.snapshot, [{ id: lane, tokens: 3 }])
+  assert.equal(sfCityView(game, 2).psychic.read, null)
+  assert.equal(sfCityView(game, null).psychic.read, null)
+  const move = checkmate.moves.find((entry) => entry.tokens === 2)!
+  assert.ok(move)
+  assert.ok(sfCityCommand(game, 0, { type: 'read-adjust', move }))
+  assert.deepEqual(sfCityView(game, 1).psychic.read?.rivals, fateweaver.rivals)
+  assert.ok(sfCityCommand(game, 1, { type: 'read-adjust', move: null }))
+  assert.ok(sfCityResolve(game))
+  assert.equal(game.psychic.used[0], 0)
+  assert.equal(game.psychic.used[1], 0)
+  assert.deepEqual(game.psychic.capstoneUsed, [true, true, false, false])
+  assert.deepEqual(sfCityView(game, 2).psychic.readBy, [0, 1])
+}
+console.log('Superfamous complete signature registry and private capstone reads: OK')

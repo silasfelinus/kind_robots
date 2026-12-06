@@ -149,6 +149,7 @@
           </button>
         </div>
         <div class="md-bar-end">
+          <memory-dungeon-scrapbook />
           <button
             ref="settingsTrigger"
             type="button"
@@ -1131,6 +1132,7 @@ import MemoryDungeonCombatBoard from '~/components/memory-dungeon/combat-board.v
 import MemoryDungeonHouseStage from '~/components/memory-dungeon/house-stage.vue'
 import MemoryDungeonMinefieldStage from '~/components/memory-dungeon/minefield-stage.vue'
 import MemoryDungeonEarthChronicle from '~/components/memory-dungeon/earth-chronicle.vue'
+import MemoryDungeonScrapbook from '~/components/memory-dungeon/scrapbook.vue'
 import MemoryDungeonQuestLog from '~/components/memory-dungeon/quest-log.vue'
 import MemoryDungeonDarkBriarStage from '~/components/memory-dungeon/dark-briar-stage.vue'
 import MemoryDungeonActionBeacon from '~/components/memory-dungeon/action-beacon.vue'

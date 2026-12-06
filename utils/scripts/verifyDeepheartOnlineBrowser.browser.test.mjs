@@ -393,7 +393,11 @@ try {
         family: 'ward',
         note: 'Browser fixture: inspect guard balance.',
       })
-      await page.getByLabel('Review', { exact: true }).selectOption('sent')
+      await page
+        .locator('label')
+        .filter({ hasText: /^\s*Review\b/ })
+        .locator('select')
+        .selectOption('sent')
       await page
         .getByRole('button', { name: 'Old Buckler ✓', exact: true })
         .waitFor()

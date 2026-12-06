@@ -44,8 +44,7 @@ export const useOnlineMatchStore = defineStore('onlineMatch', () => {
     const owner = user.authenticatedUserId
     if (!owner || busy.value) return
     const ticket = ++epoch
-    const current = () =>
-      ticket === epoch && owner === user.authenticatedUserId
+    const current = () => ticket === epoch && owner === user.authenticatedUserId
     busy.value = true
     notice.value = ''
     try {

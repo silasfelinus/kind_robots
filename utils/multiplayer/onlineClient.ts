@@ -15,7 +15,11 @@ export interface OnlineMatchSummary {
   accepted: boolean
   seats: { id: string; kind: 'human' | 'cpu'; accepted: boolean }[]
   missedActions: number
-  recap: { revision: number; seatId: string; outcome: PublicActionRecap | null }[]
+  recap: {
+    revision: number
+    seatId: string
+    outcome: PublicActionRecap | null
+  }[]
   recapOmitted: number
   turn: OnlineTurn
   resignedSeat: string | null
@@ -69,7 +73,9 @@ export function onlineMatchQuery(id: string, since: number) {
   return '?id=' + encodeURIComponent(id) + '&since=' + since
 }
 
-export function summarizeOnlineMatch(view: OnlineMatchView): OnlineMatchSummary {
+export function summarizeOnlineMatch(
+  view: OnlineMatchView,
+): OnlineMatchSummary {
   const { board, legalActions, result, ...summary } = view
   void board
   void legalActions

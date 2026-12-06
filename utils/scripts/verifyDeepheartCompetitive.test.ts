@@ -1,3 +1,4 @@
+import { buildDeepheartDeckReview, DECK_REVIEW_LIMIT } from '../deepheart/deckReview'
 import assert from 'node:assert/strict'
 import {
   createMatch,
@@ -305,3 +306,15 @@ assert.deepEqual(
   replayMatch(mixed.config, competitiveRulesFor(mixed.config), mixed.events),
   mixed,
 )
+
+for (const family of DELVE_FAMILIES) {
+  const review = buildDeepheartDeckReview({ family: family.id, note: '  Revisit the third tier.  ' })!
+  assert.ok(review.title.includes(family.tiers[0].name))
+  assert.ok(review.description.includes('Project: deepheart'))
+  assert.ok(review.description.includes(family.tiers[2].name))
+  assert.ok(review.description.endsWith('Revisit the third tier.'))
+}
+assert.ok(buildDeepheartDeckReview({ family: null, note: 'Balance pass' }))
+assert.equal(buildDeepheartDeckReview({ family: 'unknown', note: 'x' }), null)
+assert.equal(buildDeepheartDeckReview({ family: 'strike', note: ' ' }), null)
+assert.equal(buildDeepheartDeckReview({ family: 'strike', note: 'x'.repeat(DECK_REVIEW_LIMIT + 1) }), null)

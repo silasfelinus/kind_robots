@@ -6,6 +6,8 @@ import {
   DEEPHEART_CUES,
   deepheartAudioFrame,
   deepheartCues,
+  newDelveAudioMood,
+  newDelveActionCue,
   deepheartMood,
 } from '../deepheart/sound'
 import { noteFreq, parseLoop, type ArcadeSound } from '../arcade/sound'
@@ -1938,3 +1940,11 @@ assert.match(
   readFileSync('components/playbook-kit/playbook-kit-endings.vue', 'utf8'),
   /discoveryArt\(spec, ending\.art, found\(ending\.id\)\)/,
 )
+
+assert.equal(newDelveAudioMood(null, null, false), 'title')
+assert.equal(newDelveAudioMood(null, null, true), 'ending')
+assert.equal(newDelveActionCue('fight', null), 'strike')
+assert.equal(newDelveActionCue('evolve', null), 'discovery')
+assert.equal(newDelveActionCue('end', 'victory'), 'victory')
+assert.equal(newDelveActionCue('end', 'defeat'), 'fallen')
+assert.match(readFileSync('pages/admin/deepheart/index.vue', 'utf8'), /@mood="sound.setMood\(\$event\)"/)

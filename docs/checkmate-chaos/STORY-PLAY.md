@@ -17,3 +17,19 @@ underpromotion alternatives, opening and CPU responses for all nine
 scenario/battle encounters, and each of the six route choices. Full
 battle completion and narrative UI/device verification remain outstanding.
 The adapter is not yet connected to the launcher.
+
+## Private story console
+
+Campaign and Puzzles now open from the private launcher. The shared choice
+hand presents all three worlds, six pacts and twelve puzzles. The board
+supports actual legal complete turns, card target previews, promotions,
+castling and mandatory pawn placement. The original encounter/ending art
+receipts are used via the existing authenticated preview store. Card puzzles
+show their assigned card and require selecting a legal target before a move.
+Hints stage an actual solution without committing it. CPU replies run in
+the existing cancellable module worker; leaving the pane or changing a
+challenge cancels stale work. Campaign and puzzle progress remain separate
+in memory and can be resumed from the launcher. No reward or account writes.
+The story battle still uses scenario rules without a collectible deck;
+roguelite deck progression is downstream. Full scenario completion, device
+rendering and persistent account saves remain to be verified.

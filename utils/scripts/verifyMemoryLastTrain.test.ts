@@ -19,6 +19,7 @@ import {
 } from '../memoryDungeon/earthPackets'
 import {
   compactEarthJournal,
+  earnedEarthWitnessComparison,
   replayEarthJournal,
   type EarthJournalAction,
 } from '../memoryDungeon/earthJournal'
@@ -304,3 +305,83 @@ assert.equal(trainConsequences(packetLedgers.train).trainEchoFragment, true)
 assert.match(earthPacketEcho('e04Platform', packetLedgers), /steady counting/)
 assert.match(earthPacketEcho('e04Archive', packetLedgers), /drawer opens/)
 assert.equal(earthPacketLedgers({}, {}).train.decisions.e04Platform, undefined)
+
+const witnessRoute = (choiceId: string): EarthJournalAction[] => [
+  { type: 'travel', key: '2,1' },
+  { type: 'travel', key: '2,2' },
+  { type: 'travel', key: '2,3' },
+  { type: 'packet', key: '2,3', choiceId },
+]
+const completed = ['e01', 'e02', 'e03']
+const witnessedDay = witnessRoute('earth-witness-ask')
+const witnessedNight = witnessRoute('earth-return-witness')
+for (const dayChoice of [
+  'earth-witness-ask',
+  'earth-witness-refuse',
+  'earth-witness-protect',
+])
+  for (const nightChoice of [
+    'earth-return-offer',
+    'earth-return-decline',
+    'earth-return-witness',
+  ]) {
+    const day = witnessRoute(dayChoice)
+    const night = witnessRoute(nightChoice)
+    const comparison = earnedEarthWitnessComparison(day, night, completed)
+    assert.equal(
+      Boolean(comparison),
+      dayChoice === 'earth-witness-ask' &&
+        nightChoice === 'earth-return-witness',
+    )
+    assert.deepEqual(
+      earnedEarthWitnessComparison(
+        JSON.parse(JSON.stringify(day)),
+        JSON.parse(JSON.stringify(night)),
+        completed,
+      ),
+      comparison,
+    )
+  }
+const comparison = earnedEarthWitnessComparison(
+  witnessedDay,
+  witnessedNight,
+  completed,
+)!
+assert.equal(comparison.length, 2)
+assert.equal(new Set(comparison.map((account) => account.artPath)).size, 2)
+for (const gate of [[], ['e02'], ['e03']])
+  assert.equal(
+    earnedEarthWitnessComparison(witnessedDay, witnessedNight, gate),
+    null,
+  )
+for (const bad of [
+  [],
+  witnessedDay.slice(0, -1),
+  witnessedDay.slice(-1),
+  [...witnessedDay, witnessedDay.at(-1)],
+  { packetChoices: { e03Witness: 'earth-witness-ask' } },
+])
+  assert.equal(
+    earnedEarthWitnessComparison(bad, witnessedNight, completed),
+    null,
+  )
+assert.equal(
+  earnedEarthWitnessComparison(
+    witnessedDay,
+    witnessedNight.slice(0, -1),
+    completed,
+  ),
+  null,
+)
+assert.equal(
+  earnedEarthWitnessComparison(witnessedNight, witnessedDay, completed),
+  null,
+)
+assert.deepEqual(
+  earnedEarthWitnessComparison(
+    compactEarthJournal('e03', witnessedDay),
+    compactEarthJournal('e04', witnessedNight),
+    completed,
+  ),
+  comparison,
+)

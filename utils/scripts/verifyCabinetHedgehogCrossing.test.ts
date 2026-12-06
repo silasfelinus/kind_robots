@@ -725,3 +725,162 @@ for (const level of [5, 10]) {
     'second charge available before cooldown',
   )
 }
+
+// The cabinet mode selector keeps campaign saves separate from ranked runs.
+{
+  type Modes = {
+    update(f: InputFrame): void
+    startMode(mode: 'journey' | 'endless' | 'daily' | 'classic'): void
+    scoreBoard: string | null
+    save: unknown
+    level: number
+    big: { lanes: unknown[] } | null
+    menuOpen: boolean
+  }
+  const make = (seed: number) =>
+    hedgehogCrossing.create({
+      rng: mulberry32(seed),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+    }) as unknown as Modes
+  const first = make(4)
+  assert.ok(first.menuOpen)
+  const campaignSave = first.save
+  first.startMode('endless')
+  assert.equal(first.scoreBoard, 'hedgehog-crossing')
+  assert.ok(first.big && first.big.lanes.length > 20)
+  assert.deepEqual(first.save, campaignSave)
+  first.startMode('daily')
+  const second = make(77)
+  second.startMode('daily')
+  assert.equal(first.scoreBoard, second.scoreBoard)
+  assert.match(first.scoreBoard!, /^hedgehog-crossing-daily-\d{4}-\d{2}-\d{2}$/)
+  assert.deepEqual(first.big?.lanes, second.big?.lanes)
+  first.startMode('classic')
+  assert.equal(first.big, null)
+  assert.equal(first.scoreBoard, null)
+  assert.deepEqual(first.save, campaignSave)
+}
+
+// Four actual cabinet seat frames move independently on one shared crossing.
+{
+  type CoOp = {
+    startMode(mode: 'coop'): void
+    update(f: InputFrame, players: InputFrame[]): void
+    seats: { hx: number; row: number; hop: unknown; parade: unknown[] }[]
+    scoreBoard: string | null
+    home: boolean[]
+  }
+  for (const players of [2, 4]) {
+    const game = hedgehogCrossing.create({
+      rng: mulberry32(4),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      players,
+    }) as unknown as CoOp
+    game.startMode('coop')
+    assert.equal(game.seats.length, players)
+    const before = game.seats.map((seat) => seat.hx)
+    const frames = Array.from({ length: players }, () => emptyInput())
+    frames[1]!.held.right = true
+    game.update(frames[0]!, frames)
+    assert.equal(game.seats[0]!.hop, null)
+    assert.ok(game.seats[1]!.hop)
+    for (let i = 0; i < 8; i++) game.update(frames[0]!, frames)
+    assert.equal(game.seats[0]!.hx, before[0])
+    assert.ok(game.seats[1]!.hx > before[1]!)
+    assert.equal(game.scoreBoard, null)
+    assert.equal(game.home.length, 5)
+  }
+}
+
+// Explicitly staged safe approaches exercise the actual shared home and save paths.
+{
+  type Seats = Game & {
+    startMode(mode: 'coop' | 'journey'): void
+    seats: Pick<
+      Game,
+      'hx' | 'row' | 'hop' | 'hopWait' | 'parade' | 'dead' | 'time'
+    >[]
+    update(input: InputFrame, frames?: InputFrame[]): void
+    saved: number
+    save: { medals?: Record<string, number> }
+    recordCrossing(fullParade: boolean, par: number): void
+    crossingBumps: number
+    crossingStart: number
+    tick: number
+  }
+  const game = hedgehogCrossing.create({
+    rng: mulberry32(4),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    players: 2,
+  }) as unknown as Seats
+  game.startMode('coop')
+  calm(game)
+  for (let i = 0; i < 2; i++) {
+    Object.assign(game.seats[i]!, {
+      hx: 28 + i * 56,
+      row: 1,
+      hop: null,
+      hopWait: 0,
+      dead: 0,
+    })
+  }
+  const forward = frame({ up: true })
+  for (let i = 0; i < 12; i++) game.update(forward, [forward, forward])
+  assert.equal(
+    game.home.filter(Boolean).length,
+    2,
+    'different seats fill different shared burrows',
+  )
+  game.startMode('journey')
+  game.crossingStart = game.tick
+  game.recordCrossing(true, 60)
+  assert.equal(game.save.medals?.['1'], 7)
+  const resumed = hedgehogCrossing.create({
+    rng: mulberry32(4),
+    sound: { play: () => {} },
+    demo: false,
+    hiScore: 0,
+    resume: game.save,
+  }) as unknown as Seats
+  assert.equal(resumed.save.medals?.['1'], 7, 'medals survive reload')
+}
+
+// Real input, no seeded rewards or progress: advance through two generated sections.
+{
+  type EndlessProbe = Game & {
+    startMode(mode: 'endless'): void
+    big: { pilot(): InputFrame }
+  }
+  const outcomes: unknown[] = []
+  let passed = false
+  for (const seed of [4, 9, 17, 23]) {
+    const game = play(seed) as EndlessProbe
+    game.startMode('endless')
+    let ticks = 0
+    for (; ticks < 14000 && !game.over && game.level < 3; ticks++)
+      game.update(game.big.pilot())
+    outcomes.push({
+      seed,
+      ticks,
+      level: game.level,
+      lives: game.lives,
+      score: game.score,
+    })
+    if (game.level >= 3 && game.score > 0) {
+      passed = true
+      break
+    }
+  }
+  console.log(
+    'Hedgehog Endless legal-input progression',
+    JSON.stringify(outcomes),
+  )
+  assert.ok(passed, 'clear two generated sections with legal input')
+}

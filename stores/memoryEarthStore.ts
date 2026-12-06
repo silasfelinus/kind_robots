@@ -26,6 +26,7 @@ import {
 } from '~/utils/memoryDungeon/earthAct'
 import {
   compactEarthJournal,
+  earnedEarthWitnessComparison,
   EARTH_JOURNAL_COMPACT_AT,
   migrateLegacyEarthJournal,
   replayEarthJournal,
@@ -85,6 +86,13 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
         : {},
       e03Choices.value,
       e04Choices.value,
+    ),
+  )
+  const witnessComparison = computed(() =>
+    earnedEarthWitnessComparison(
+      save.value.journals.e03,
+      save.value.journals.e04,
+      world.campaign.completed,
     ),
   )
   const letterProgress = computed(() => packetLedgers.value.letters)
@@ -404,6 +412,7 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     e03Flags,
     e04Flags,
     e04Choices,
+    witnessComparison,
     letterProgress,
     trainProgress,
     trainRewards,

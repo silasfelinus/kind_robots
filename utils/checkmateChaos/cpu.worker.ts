@@ -1,5 +1,6 @@
 import {
   chooseChessCpuMove,
+  chooseVariantCpuTurn,
   chooseConstructedCpuTurn,
   chooseSharedCpuTurn,
 } from './cpu'
@@ -13,6 +14,15 @@ const scope = globalThis as unknown as {
 scope.onmessage = ({ data }) => {
   try {
     switch (data.kind) {
+      case 'challenge':
+        scope.postMessage({
+          kind: data.kind,
+          command: chooseVariantCpuTurn(
+            { board: data.board, cards: [], mode: 'constructed' },
+            data.difficulty,
+          ),
+        })
+        break
       case 'chess':
         scope.postMessage({
           kind: data.kind,

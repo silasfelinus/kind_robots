@@ -2,8 +2,10 @@ import type { Game, Move } from './chess'
 import type { constructedView, ConstructedCommand } from './constructedMatch'
 import type { sharedView, SharedCommand } from './sharedMatch'
 import type { CpuDifficulty } from './cpu'
+import type { VariantState, VariantTurn } from './variantTurns'
 
 export type CpuRequest =
+  | { kind: 'challenge'; board: VariantState; difficulty: CpuDifficulty }
   | {
       kind: 'chess'
       view: Pick<Game, 'position' | 'result'>
@@ -21,6 +23,7 @@ export type CpuRequest =
     }
 
 export type CpuReply =
+  | { kind: 'challenge'; command: VariantTurn | null }
   | { kind: 'chess'; command: Move | null }
   | { kind: 'constructed'; command: ConstructedCommand | null }
   | { kind: 'shared'; command: SharedCommand | null }

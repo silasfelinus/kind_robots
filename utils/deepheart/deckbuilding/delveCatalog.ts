@@ -265,7 +265,7 @@ const rows: readonly FamilyRow[] = [
   ],
 ]
 export const DELVE_CONTENT_VERSION = 'delve-1'
-export const DELVE_FAMILIES: CardFamily[] = rows.map(
+export const LEGACY_DELVE_FAMILIES: CardFamily[] = rows.map(
   ([id, kind, cost, , names, effects]) => {
     const face = (index: 0 | 1 | 2): CardFace => ({
       name: names[index],
@@ -281,6 +281,32 @@ export const DELVE_FAMILIES: CardFamily[] = rows.map(
 export const DELVE_MARKET = rows
   .filter((row) => row[2] > 0)
   .map(([id, , cost, depth]) => ({ id, cost, depth }))
+// Additional families reuse the actual illustrated classic bestiary.
+const additionalRows: readonly FamilyRow[] = [
+  ['spirit-call', 'companion', 3, 1, ['Call Shade', 'Call Wisp', 'Call Hollow'], [['draw', 1, 2, 3], ['guard', 2, 3, 4], ['actions', 1, 1, 1]]],
+  ['chitin-armor', 'equipment', 4, 2, ['Reefcrab Carapace', 'Wreckguard Shell', 'Basalt Plate'], [['guard', 5, 7, 10], ['attack', 1, 2, 3]]],
+  ['fire-pact', 'companion', 5, 3, ['Sparkfox Pact', 'Fumeviper Pact', 'Furnace Pact'], [['attack', 5, 7, 10], ['draw', 1, 1, 2], ['actions', 1, 1, 1]]],
+]
+const additionalArt = [
+  ['enemy:shade', 'enemy:wisp', 'enemy:hollow'],
+  ['enemy:reefcrab', 'enemy:wreckguard', 'enemy:basalt'],
+  ['enemy:sparkfox', 'enemy:fumeviper', 'enemy:furnace'],
+] as const
+export const DELVE_FAMILIES: CardFamily[] = [
+  ...LEGACY_DELVE_FAMILIES,
+  ...additionalRows.map(([id, kind, cost, , names, effects], row): CardFamily => {
+    const face = (index: 0 | 1 | 2): CardFace => ({
+      name: names[index],
+      artKey: additionalArt[row]![index],
+      effects: effects.map((effect) => ({ resource: effect[0], amount: effect[index + 1] as number })),
+    })
+    return { id, kind, cost, tiers: [face(0), face(1), face(2)] }
+  }),
+]
+export const EXPANDED_DELVE_MARKET = [
+  ...DELVE_MARKET,
+  ...additionalRows.map(([id, , cost, depth]) => ({ id, cost, depth })),
+]
 const competitiveHeroRows = [
   ['brannoc', 'ward', 'parry'],
   ['oona', 'ward', 'medic'],
@@ -393,4 +419,14 @@ export const DELVE_ROOMS = [
   { id: 'cache', name: 'Smuggler Cache', guard: 2, loot: 3, xp: 1, heal: 0 },
   { id: 'library', name: 'Buried Library', guard: 3, loot: 0, xp: 4, heal: 0 },
   { id: 'bridge', name: 'Broken Bridge', guard: 5, loot: 5, xp: 1, heal: 0 },
+] as const
+
+export const EXPANDED_DELVE_ROOMS = [
+  ...DELVE_ROOMS,
+  { id: 'weeping-door', name: 'Weeping Door', guard: 2, loot: 1, xp: 3, heal: 0, artKey: 'moment:weeping-door' },
+  { id: 'goblin-snare', name: 'Goblin Snare', guard: 4, loot: 4, xp: 2, heal: 0, artKey: 'moment:goblin-snare' },
+  { id: 'lantern-seed', name: 'Lantern Seed', guard: 1, loot: 1, xp: 1, heal: 2, artKey: 'moment:lantern-seed' },
+  { id: 'keystone', name: 'Keystone', guard: 5, loot: 3, xp: 4, heal: 0, artKey: 'moment:keystone' },
+  { id: 'lich-offer', name: 'The Lich’s Offer', guard: 3, loot: 2, xp: 3, heal: 0, artKey: 'moment:lich-offer' },
+  { id: 'drowned-crown', name: 'Drowned Crown', guard: 6, loot: 6, xp: 1, heal: 0, artKey: 'moment:drowned-crown' },
 ] as const

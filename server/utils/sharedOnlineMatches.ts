@@ -9,7 +9,7 @@ import {
 import { SPACE_COUCH_RULES } from '../../utils/gameOfCaptains/multiplayer/expeditionMatch'
 import {
   DEEPHEART_COMPETITIVE_RULES,
-  DEEPHEART_EXPANDED_COMPETITIVE_RULES,
+  competitiveRulesFor,
 } from '../../utils/deepheart/deckbuilding/competitiveDelve'
 
 type Row = { revision: number; payload: string }
@@ -109,9 +109,7 @@ const resolve: ResolveRules = (game, config) => {
     game === SPACE_COUCH_RULES.game
       ? SPACE_COUCH_RULES
       : game === DEEPHEART_COMPETITIVE_RULES.game
-        ? config?.contentVersion === DEEPHEART_COMPETITIVE_RULES.contentVersion
-          ? DEEPHEART_COMPETITIVE_RULES
-          : DEEPHEART_EXPANDED_COMPETITIVE_RULES
+        ? competitiveRulesFor(config ? { game, ...config } : undefined)
         : null
   return rules as ReturnType<ResolveRules>
 }

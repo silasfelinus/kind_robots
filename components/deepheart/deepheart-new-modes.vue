@@ -732,16 +732,18 @@ const choices = computed<Choice[]>(() => {
         image: enemyImage(command.id),
         command,
       }
-    if (command.type === 'room')
+    if (command.type === 'room') {
+      const target = board.value?.rooms.find((entry) => entry.id === command.id)
       return {
         key: command.id,
         title:
           board.value?.rooms.find((entry) => entry.id === command.id)?.name ??
           command.id,
         detail: 'Explore room',
-        image: art('room:choice'),
+        image: art(target && 'artKey' in target ? target.artKey : 'room:choice'),
         command,
       }
+    }
     return {
       key: command.type,
       title: command.type === 'end' ? 'End turn' : 'Next phase',

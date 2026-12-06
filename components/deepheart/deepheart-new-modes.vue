@@ -257,7 +257,8 @@ const userStore = useUserStore()
 const playerId = computed(() => userStore.authenticatedUserId)
 const board = computed(() =>
   record.value && playerId.value !== null
-    ? (matchPlayerView(record.value, activeRules.value, playerId.value)?.board ?? null)
+    ? (matchPlayerView(record.value, activeRules.value, playerId.value)
+        ?.board ?? null)
     : null,
 )
 const finished = computed(
@@ -600,7 +601,11 @@ onMounted(async () => {
           'Sign in as the original player or start a new competitive delve.'
         return
       }
-      record.value = replayMatch(saved.config, competitiveRulesFor(saved.config), saved.events)
+      record.value = replayMatch(
+        saved.config,
+        competitiveRulesFor(saved.config),
+        saved.events,
+      )
       cpuTurns()
       save()
     }

@@ -289,7 +289,19 @@ console.log(
 assert.equal(competitiveRulesFor(), expanded)
 assert.equal(competitiveRulesFor(compatibilityConfig), rules)
 assert.equal(competitiveRulesFor(expandedConfig), expanded)
-assert.throws(() => competitiveRulesFor({ ...expandedConfig, contentVersion: 'future' }), /Incompatible/)
-assert.throws(() => competitiveRulesFor({ ...expandedConfig, rulesVersion: 'future' }), /Incompatible/)
-assert.throws(() => competitiveRulesFor({ ...expandedConfig, game: 'other' }), /Incompatible/)
-assert.deepEqual(replayMatch(mixed.config, competitiveRulesFor(mixed.config), mixed.events), mixed)
+assert.throws(
+  () => competitiveRulesFor({ ...expandedConfig, contentVersion: 'future' }),
+  /Incompatible/,
+)
+assert.throws(
+  () => competitiveRulesFor({ ...expandedConfig, rulesVersion: 'future' }),
+  /Incompatible/,
+)
+assert.throws(
+  () => competitiveRulesFor({ ...expandedConfig, game: 'other' }),
+  /Incompatible/,
+)
+assert.deepEqual(
+  replayMatch(mixed.config, competitiveRulesFor(mixed.config), mixed.events),
+  mixed,
+)

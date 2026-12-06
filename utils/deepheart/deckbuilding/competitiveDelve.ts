@@ -470,11 +470,21 @@ export const DEEPHEART_EXPANDED_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_
   }
 
 /** Resolve the exact saved catalog, or the current catalog for a new match. */
-export function competitiveRulesFor(config?: Pick<MatchConfig, 'game' | 'rulesVersion' | 'contentVersion'>) {
+export function competitiveRulesFor(
+  config?: Pick<MatchConfig, 'game' | 'rulesVersion' | 'contentVersion'>,
+) {
   if (!config) return DEEPHEART_EXPANDED_COMPETITIVE_RULES
-  if (config.game !== DEEPHEART_COMPETITIVE_RULES.game || config.rulesVersion !== DEEPHEART_COMPETITIVE_RULES.rulesVersion)
+  if (
+    config.game !== DEEPHEART_COMPETITIVE_RULES.game ||
+    config.rulesVersion !== DEEPHEART_COMPETITIVE_RULES.rulesVersion
+  )
     throw new Error('Incompatible competitive delve rules.')
-  if (config.contentVersion === DEEPHEART_COMPETITIVE_RULES.contentVersion) return DEEPHEART_COMPETITIVE_RULES
-  if (config.contentVersion === DEEPHEART_EXPANDED_COMPETITIVE_RULES.contentVersion) return DEEPHEART_EXPANDED_COMPETITIVE_RULES
+  if (config.contentVersion === DEEPHEART_COMPETITIVE_RULES.contentVersion)
+    return DEEPHEART_COMPETITIVE_RULES
+  if (
+    config.contentVersion ===
+    DEEPHEART_EXPANDED_COMPETITIVE_RULES.contentVersion
+  )
+    return DEEPHEART_EXPANDED_COMPETITIVE_RULES
   throw new Error('Incompatible competitive delve content.')
 }

@@ -3075,7 +3075,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
               ? 'SET THE SIGNALS!'
               : special.kind === 'roundup'
                 ? 'FIND A HOGLET!'
-                : special.kind==='rescue'?'RESCUE THE HOGLETS!':special.kind==='lantern'?'LIGHT THE LANTERN!':'SAVE THE FRUIT!',
+                : special.kind === 'rescue'
+                  ? 'RESCUE THE HOGLETS!'
+                  : special.kind === 'lantern'
+                    ? 'LIGHT THE LANTERN!'
+                    : 'SAVE THE FRUIT!',
         sub: 'BACK TO THE MEDIAN',
         ticks: 90,
       }
@@ -3387,101 +3391,195 @@ class HedgehogCrossing implements ArcadeGameInstance {
    * at each decision rather than rely on a prerecorded sequence.
    */
   journeyPilot(): InputFrame {
-    const held = { up:false, down:false, left:false, right:false, a:false, b:false, start:false }
-    const frame: InputFrame = { held, pressed:{...held} }
+    const held = {
+      up: false,
+      down: false,
+      left: false,
+      right: false,
+      a: false,
+      b: false,
+      start: false,
+    }
+    const frame: InputFrame = { held, pressed: { ...held } }
     if (this.big) return this.big.pilot()
-    if (this.hop || this.hopWait > 0 || this.dead > 0 || this.levelClear > 0 || this.over || this.ending) return frame
+    if (
+      this.hop ||
+      this.hopWait > 0 ||
+      this.dead > 0 ||
+      this.levelClear > 0 ||
+      this.over ||
+      this.ending
+    )
+      return frame
     const special = this.special
-    const collect = special && special.carried === null && special.waiting.length > 0
+    const collect =
+      special && special.carried === null && special.waiting.length > 0
     const goals = collect
-      ? special.waiting.map(x => ({ x, row:special.kind==='rescue'?[5,3,1][[50,90,150].indexOf(x)]!:MEDIAN_ROW }))
-      : this.home.flatMap((done,i) => done?[]:[{x:burrowX(i),row:0}])
+      ? special.waiting.map((x) => ({
+          x,
+          row:
+            special.kind === 'rescue'
+              ? [5, 3, 1][[50, 90, 150].indexOf(x)]!
+              : MEDIAN_ROW,
+        }))
+      : this.home.flatMap((done, i) =>
+          done ? [] : [{ x: burrowX(i), row: 0 }],
+        )
     if (!goals.length) return frame
-    const reached = (row:number,x:number) => goals.some(p=>p.row===row&&Math.abs(p.x-x)<(row===0?BURROW_REACH:12))
-    const remaining = (row:number,x:number) => Math.min(...goals.map(p=>Math.abs(row-p.row)*85+Math.abs(x-p.x)*1.5))
-    const safe = (row:number,x:number,dt:number,air=false) => {
-      if(x<4||x>W-4||row<0||row>START_ROW)return false
-      const at=this.tick+dt
-      if(row===0){
-        const i=this.home.findIndex((done,i)=>!done&&Math.abs(burrowX(i)-x)<BURROW_REACH)
-        return i>=0&&this.fox?.burrow!==i&&(this.level!==31||(burrowOpen(i,at)&&Math.abs(orchardFox(at)-x)>24))
+    const reached = (row: number, x: number) =>
+      goals.some(
+        (p) =>
+          p.row === row && Math.abs(p.x - x) < (row === 0 ? BURROW_REACH : 12),
+      )
+    const remaining = (row: number, x: number) =>
+      Math.min(
+        ...goals.map(
+          (p) => Math.abs(row - p.row) * 85 + Math.abs(x - p.x) * 1.5,
+        ),
+      )
+    const safe = (row: number, x: number, dt: number, air = false) => {
+      if (x < 4 || x > W - 4 || row < 0 || row > START_ROW) return false
+      const at = this.tick + dt
+      if (row === 0) {
+        const i = this.home.findIndex(
+          (done, i) => !done && Math.abs(burrowX(i) - x) < BURROW_REACH,
+        )
+        return (
+          i >= 0 &&
+          this.fox?.burrow !== i &&
+          (this.level !== 31 ||
+            (burrowOpen(i, at) && Math.abs(orchardFox(at) - x) > 24))
+        )
       }
-      if(this.level===31){const apple=orchardApple(at);if(apple.active&&apple.row===row&&Math.abs(apple.x-x)<18)return false}
-      if(row===MEDIAN_ROW&&this.snakes.some(s=>snakeBites(s,x)))return false
-      if(isCreek(row)&&this.heronNear(x))return false
-      if(isRoad(row)||(!air&&isCreek(row))){
-        const met=this.touches(x,row,at,0,dt)
-        if(met.some(t=>t.touch==='hit'||t.touch==='bite'))return false
-        if(!air&&isCreek(row)&&!met.some(t=>t.touch==='ride'))return false
+      if (this.level === 31) {
+        const apple = orchardApple(at)
+        if (apple.active && apple.row === row && Math.abs(apple.x - x) < 18)
+          return false
+      }
+      if (row === MEDIAN_ROW && this.snakes.some((s) => snakeBites(s, x)))
+        return false
+      if (isCreek(row) && this.heronNear(x)) return false
+      if (isRoad(row) || (!air && isCreek(row))) {
+        const met = this.touches(x, row, at, 0, dt)
+        if (met.some((t) => t.touch === 'hit' || t.touch === 'bite'))
+          return false
+        if (!air && isCreek(row) && !met.some((t) => t.touch === 'ride'))
+          return false
       }
       return true
     }
-    type Move = 'up'|'down'|'left'|'right'|'wait'
-    type Node = {row:number;x:number;dt:number;first:Move;cost:number}
-    const moves:readonly Move[]=['up','left','right','down','wait']
-    let frontier:Node[]=[{row:this.row,x:this.hx,dt:0,first:'wait',cost:0}]
-    let best:Node|null=null
-    let bestValue=Infinity
-    const value=(n:Node)=>remaining(n.row,n.x)+n.dt*.23+n.cost
-    for(let depth=0;depth<6;depth++){
-      const next:Node[]=[]
-      const seen=new Set<string>()
-      for(const n of frontier)for(const move of moves){
-        let row=n.row,x=n.x,dt=n.dt
-        // Actual update advances platform motion before it reads input.
-        x+=isCreek(row)?rideDrift(this.laneAt(row),1,dt):0
-        dt++
-        if(move==='wait'){
-          if(!safe(row,x,dt))continue
-          let ok=true
-          for(let i=0;i<3;i++){
-            x+=isCreek(row)?rideDrift(this.laneAt(row),1,dt):0
-            dt++
-            if(!safe(row,x,dt)){ok=false;break}
-          }
-          if(!ok)continue
-        }else{
-          const delta:Delta={dx:move==='left'?-TILE:move==='right'?TILE:0,drow:move==='up'?-1:move==='down'?1:0}
-          if(row+delta.drow<0||row+delta.drow>START_ROW)continue
-          const land=landing(x,row,delta,isCreek(row)?rideDrift(this.laneAt(row),HOP_TICKS,dt):0)
-          if(land.toRow===row&&Math.abs(land.toX-x)<1)continue
-          let ok=true
-          for(let i=1;i<=HOP_TICKS;i++){
-            const fraction=i/HOP_TICKS
-            const hx=x+(land.toX-x)*fraction
-            const hr=Math.round(row+(land.toRow-row)*fraction)
-            if(i<HOP_TICKS&&hr===0)continue
-            if(!safe(hr,hx,dt+i,i<HOP_TICKS)){ok=false;break}
-          }
-          if(!ok)continue
-          const previousX=x
-          row=land.toRow;x=land.toX;dt+=HOP_TICKS
-          if(this.laneAt(row)?.kind==='ice')x=Math.max(10,Math.min(W-10,x+(x<previousX?-TILE:TILE)))
-          if(!safe(row,x,dt))continue
-          if(row!==0&&!reached(row,x)){
-            for(let i=0;i<HOP_REPEAT;i++){
-              x+=isCreek(row)?rideDrift(this.laneAt(row),1,dt):0
+    type Move = 'up' | 'down' | 'left' | 'right' | 'wait'
+    type Node = {
+      row: number
+      x: number
+      dt: number
+      first: Move
+      cost: number
+    }
+    const moves: readonly Move[] = ['up', 'left', 'right', 'down', 'wait']
+    let frontier: Node[] = [
+      { row: this.row, x: this.hx, dt: 0, first: 'wait', cost: 0 },
+    ]
+    let best: Node | null = null
+    let bestValue = Infinity
+    const value = (n: Node) => remaining(n.row, n.x) + n.dt * 0.23 + n.cost
+    for (let depth = 0; depth < 6; depth++) {
+      const next: Node[] = []
+      const seen = new Set<string>()
+      for (const n of frontier)
+        for (const move of moves) {
+          let row = n.row,
+            x = n.x,
+            dt = n.dt
+          // Actual update advances platform motion before it reads input.
+          x += isCreek(row) ? rideDrift(this.laneAt(row), 1, dt) : 0
+          dt++
+          if (move === 'wait') {
+            if (!safe(row, x, dt)) continue
+            let ok = true
+            for (let i = 0; i < 3; i++) {
+              x += isCreek(row) ? rideDrift(this.laneAt(row), 1, dt) : 0
               dt++
-              if(!safe(row,x,dt)){ok=false;break}
+              if (!safe(row, x, dt)) {
+                ok = false
+                break
+              }
             }
-            if(!ok)continue
+            if (!ok) continue
+          } else {
+            const delta: Delta = {
+              dx: move === 'left' ? -TILE : move === 'right' ? TILE : 0,
+              drow: move === 'up' ? -1 : move === 'down' ? 1 : 0,
+            }
+            if (row + delta.drow < 0 || row + delta.drow > START_ROW) continue
+            const land = landing(
+              x,
+              row,
+              delta,
+              isCreek(row) ? rideDrift(this.laneAt(row), HOP_TICKS, dt) : 0,
+            )
+            if (land.toRow === row && Math.abs(land.toX - x) < 1) continue
+            let ok = true
+            for (let i = 1; i <= HOP_TICKS; i++) {
+              const fraction = i / HOP_TICKS
+              const hx = x + (land.toX - x) * fraction
+              const hr = Math.round(row + (land.toRow - row) * fraction)
+              if (i < HOP_TICKS && hr === 0) continue
+              if (!safe(hr, hx, dt + i, i < HOP_TICKS)) {
+                ok = false
+                break
+              }
+            }
+            if (!ok) continue
+            const previousX = x
+            row = land.toRow
+            x = land.toX
+            dt += HOP_TICKS
+            if (this.laneAt(row)?.kind === 'ice')
+              x = Math.max(
+                10,
+                Math.min(W - 10, x + (x < previousX ? -TILE : TILE)),
+              )
+            if (!safe(row, x, dt)) continue
+            if (row !== 0 && !reached(row, x)) {
+              for (let i = 0; i < HOP_REPEAT; i++) {
+                x += isCreek(row) ? rideDrift(this.laneAt(row), 1, dt) : 0
+                dt++
+                if (!safe(row, x, dt)) {
+                  ok = false
+                  break
+                }
+              }
+              if (!ok) continue
+            }
+          }
+          const first = depth === 0 ? move : n.first
+          if (reached(row, x)) {
+            if (first !== 'wait') held[first] = true
+            return frame
+          }
+          const candidate = {
+            row,
+            x,
+            dt,
+            first,
+            cost: n.cost + (move === 'wait' ? 0.6 : move === 'down' ? 1 : 0),
+          }
+          const key = row + ':' + Math.round(x / 4) + ':' + Math.round(dt / 4)
+          if (seen.has(key)) continue
+          seen.add(key)
+          next.push(candidate)
+          const score = value(candidate)
+          if (score < bestValue) {
+            best = candidate
+            bestValue = score
           }
         }
-        const first=depth===0?move:n.first
-        if(reached(row,x)){if(first!=='wait')held[first]=true;return frame}
-        const candidate={row,x,dt,first,cost:n.cost+(move==='wait'?.6:move==='down'?1:0)}
-        const key=row+':'+Math.round(x/4)+':'+Math.round(dt/4)
-        if(seen.has(key))continue
-        seen.add(key)
-        next.push(candidate)
-        const score=value(candidate)
-        if(score<bestValue){best=candidate;bestValue=score}
-      }
-      frontier=next.sort((a,b)=>value(a)-value(b)).slice(0,28)
-      if(!frontier.length)break
+      frontier = next.sort((a, b) => value(a) - value(b)).slice(0, 28)
+      if (!frontier.length) break
     }
-    const first=(frontier[0]??best)?.first
-    if(first&&first!=='wait')held[first]=true
+    const first = (frontier[0] ?? best)?.first
+    if (first && first !== 'wait') held[first] = true
     return frame
   }
 
@@ -3769,14 +3867,20 @@ class HedgehogCrossing implements ArcadeGameInstance {
       drawSprite(g, FOX_SPRITES[0], 30, 183)
       drawSprite(g, LADYBUG_SPRITES[0], 66, 180)
       drawSprite(g, HOGLET, 98, 186)
-      for (const [x, ramp] of [[137, RAMPS.cream], [179, RAMPS.gold], [224, RAMPS.cream]] as const) {
+      for (const [x, ramp] of [
+        [137, RAMPS.cream],
+        [179, RAMPS.gold],
+        [224, RAMPS.cream],
+      ] as const) {
         shadedOrb(g, x, 181, 9, ramp)
         shadedOrb(g, x + 7, 175, 5, ramp)
         g.fillStyle = RAMPS.ember[3]
         g.fillRect(x + 10, 176, 5, 2)
       }
       drawText(g, 'THE WHOLE HEDGEROW', W / 2, 155, {
-        align: 'center', color: RAMPS.cream[4], outline: INK,
+        align: 'center',
+        color: RAMPS.cream[4],
+        outline: INK,
       })
     }
     if (!spring)

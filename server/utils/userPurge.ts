@@ -17,7 +17,7 @@ export async function deleteUserWithOwnedData(
         if (result.count > 0) counts[label] = result.count
       }
 
-      // Match creation also locks the initiating user. Lock this account
+      // Match creation also locks all participants. Lock this account
       // before reading its member index so a concurrent invitation cannot
       // leave a new payload referencing the deleted account.
       await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`

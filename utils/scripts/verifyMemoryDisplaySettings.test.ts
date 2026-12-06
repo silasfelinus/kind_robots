@@ -224,7 +224,7 @@ assert.ok(displayPanel.includes('data-testid="memory-effects-volume"'))
 assert.ok(displayPanel.includes('data-testid="memory-audio-mute"'))
 
 const stageSettings = readFileSync(
-  'components/memory-dungeon/stage-settings.vue',
+  'components/memory-dungeon/memory-dungeon-stage-settings.vue',
   'utf8',
 )
 assert.ok(stageSettings.includes('<memory-dungeon-display-settings />'))

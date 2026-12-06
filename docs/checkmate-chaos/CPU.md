@@ -40,3 +40,17 @@ retry. The CPU has a provisional 30-second worker deadline. The in-memory
 preview does not grant rewards, and is not a public launch or a persistent
 network match. Worker bundling, device QA, full match timing and difficulty
 balance remain to be verified.
+
+## Complete-match simulation gate
+
+CI now plays seeded CPU-vs-CPU games from the full opening position in
+Classic, Chess960, Constructed and Shared. Each uses hard and normal on
+the opening two plies, then easy to keep the smoke-test runtime bounded.
+The fixtures require a terminal outcome, log mean and peak decision time,
+assert each decision stays below the preview worker's 30-second deadline,
+check turn ownership and card-instance conservation, preserve unplayed
+Shared slots and replay the two complete card-format logs. A 600-ply
+orthodox test ceiling is a test budget, not a gameplay draw rule. Card
+formats use the real 200-ply cap. This is a deterministic regression and
+performance smoke test, not statistical difficulty calibration or browser
+worker/device acceptance.

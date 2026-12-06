@@ -463,6 +463,11 @@
                   : 'The current voyage will be kept.'
               }}
               Achievements and account-owned alien discoveries are unchanged.
+              {{
+                store.backupPreview.quests
+                  ? 'Quest progress will be replaced with the backup copy.'
+                  : 'Quest progress will be kept.'
+              }}
             </p>
             <button type="button" @click="store.cancelVoyageBackup()">
               CANCEL

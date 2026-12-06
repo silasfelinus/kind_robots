@@ -48,7 +48,10 @@ export function createBoundedVoyageBackup(
   return file
 }
 
-export function parseVoyageBackup(source: string): VoyageBackup {
+export function parseVoyageBackup(
+  source: string,
+  now: Date = new Date(),
+): VoyageBackup {
   // The bound is bytes, not UTF-16 code units. Otherwise emoji-rich
   // voyages could exceed the server's declared size limit.
   if (
@@ -93,8 +96,11 @@ export function parseVoyageBackup(source: string): VoyageBackup {
     exportedAt: data.exportedAt,
     voyage,
     completedVoyages,
-    ...(data.quests && typeof data.quests === 'object'
-      ? { quests: readQuestState(data.quests, new Date()) }
+    ...(data.quests &&
+    typeof data.quests === 'object' &&
+    !Array.isArray(data.quests) &&
+    (data.quests as Record<string, unknown>).version === 1
+      ? { quests: readQuestState(data.quests, now) }
       : {}),
   }
 }

@@ -349,10 +349,19 @@ assert.match(
 const couchSource = sources['game-of-captains']!
 assert.match(couchSource, /quests.snapshot\(QUEST_GAME\)/)
 assert.match(couchSource, /quests.restore\(QUEST_GAME, imported.quests\)/)
-assert.match(couchSource, /before.phase === 'briefing' && run.value.phase === 'transit'/)
-assert.match(couchSource, /before.phase === 'decision' && run.value.phase === 'debrief'/)
-assert.match(couchSource, /before.phase === 'finale' && run.value.phase === 'ending'/)
-const backupNow = new Date()
+assert.match(
+  couchSource,
+  /before.phase === 'briefing' && run.value.phase === 'transit'/,
+)
+assert.match(
+  couchSource,
+  /before.phase === 'decision' && run.value.phase === 'debrief'/,
+)
+assert.match(
+  couchSource,
+  /before.phase === 'finale' && run.value.phase === 'ending'/,
+)
+const backupNow = noon
 const couchState = recordQuestMetric(
   emptyQuestState(backupNow),
   'mission-launched',
@@ -360,13 +369,28 @@ const couchState = recordQuestMetric(
   backupNow,
 )
 assert.deepEqual(
-  parseVoyageBackup(createVoyageBackup(null, [], backupNow, couchState)).quests,
+  parseVoyageBackup(
+    createVoyageBackup(null, [], backupNow, couchState),
+    backupNow,
+  ).quests,
   couchState,
 )
 assert.equal(
-  parseVoyageBackup(createVoyageBackup(null, [], backupNow)).quests,
+  parseVoyageBackup(createVoyageBackup(null, [], backupNow), backupNow).quests,
   undefined,
   'legacy backups do not reset quest progress',
+)
+
+assert.equal(
+  parseVoyageBackup(
+    JSON.stringify({
+      ...JSON.parse(createVoyageBackup(null, [], backupNow)),
+      quests: [],
+    }),
+    backupNow,
+  ).quests,
+  undefined,
+  'malformed optional quest data does not erase device progress',
 )
 
 console.log('Shared quests verified.')

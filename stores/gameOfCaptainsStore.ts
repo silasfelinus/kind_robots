@@ -211,6 +211,7 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
       ? {
           voyage: pendingBackup.value.voyage !== null,
           finished: pendingBackup.value.completedVoyages.length,
+          quests: !!pendingBackup.value.quests,
         }
       : null,
   )

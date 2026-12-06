@@ -25,8 +25,22 @@ for (const actor of [1, -1] as const) {
     let state: VariantState = root
     if (card.timing === 'instant' && card.effect.kind === 'retire') {
       const opponent = -actor as Color
-      const first = installEffect([], opponent, 0, 'opponent-temp', 'rook-guard', null)
-      const second = installEffect(first.slots, opponent, 0, 'opponent-cont', 'pawn-garden', null)
+      const first = installEffect(
+        [],
+        opponent,
+        0,
+        'opponent-temp',
+        'rook-guard',
+        null,
+      )
+      const second = installEffect(
+        first.slots,
+        opponent,
+        0,
+        'opponent-cont',
+        'pawn-garden',
+        null,
+      )
       state = { ...root, slots: second.slots }
     }
     const instance = { instanceId: 'fixture:' + card.id, cardId: card.id }
@@ -38,34 +52,66 @@ for (const actor of [1, -1] as const) {
         break
       }
     }
-    assert.ok(witness?.card, actor + ':' + card.id + ' must have a complete legal turn')
+    assert.ok(
+      witness?.card,
+      actor + ':' + card.id + ' must have a complete legal turn',
+    )
     const prepared = prepareCard(state, witness.card)
     const resolved = resolveVariantTurn(state, witness)
     assert.equal(resolved.state.ply, state.ply + 1)
     assert.equal(resolved.state.position.t, -actor)
-    assert.equal(resolved.state.position.b.filter((piece) => piece === 'K').length, 1)
-    assert.equal(resolved.state.position.b.filter((piece) => piece === 'k').length, 1)
-    assert.ok(!variantCheck(resolved.state.position, actor, resolved.state), card.id)
+    assert.equal(
+      resolved.state.position.b.filter((piece) => piece === 'K').length,
+      1,
+    )
+    assert.equal(
+      resolved.state.position.b.filter((piece) => piece === 'k').length,
+      1,
+    )
+    assert.ok(
+      !variantCheck(resolved.state.position, actor, resolved.state),
+      card.id,
+    )
     assert.deepEqual(resolveVariantTurn(state, witness), resolved, card.id)
     if (card.timing === 'instant') {
-      assert.ok(!prepared.state.slots.some((slot) => slot.instanceId === instance.instanceId))
+      assert.ok(
+        !prepared.state.slots.some(
+          (slot) => slot.instanceId === instance.instanceId,
+        ),
+      )
       if (card.effect.kind === 'retire') {
         assert.equal(prepared.retired.length, 1)
         assert.equal(prepared.retired[0]?.owner, -actor)
-        assert.throws(() => prepareCard(state, { ...instance, retireId: 'missing' }))
+        assert.throws(() =>
+          prepareCard(state, { ...instance, retireId: 'missing' }),
+        )
       } else {
         assert.notDeepEqual(prepared.state.position.b, state.position.b)
-        assert.throws(() => prepareCard(state, { ...instance, targets: { squares: [128] } }))
-        assert.throws(() => prepareCard(state, { ...instance, targets: { squares: [] } }))
+        assert.throws(() =>
+          prepareCard(state, { ...instance, targets: { squares: [128] } }),
+        )
+        assert.throws(() =>
+          prepareCard(state, { ...instance, targets: { squares: [] } }),
+        )
       }
     } else {
-      assert.ok(prepared.state.slots.some((slot) => slot.instanceId === instance.instanceId))
+      assert.ok(
+        prepared.state.slots.some(
+          (slot) => slot.instanceId === instance.instanceId,
+        ),
+      )
       assert.throws(() => prepareCard(prepared.state, witness!.card))
     }
-    assert.throws(() => resolveVariantTurn(state, { ...witness!, move: { from: 128, to: 128 } }))
+    assert.throws(() =>
+      resolveVariantTurn(state, { ...witness!, move: { from: 128, to: 128 } }),
+    )
     assert.equal(JSON.stringify(state), before, card.id + ' must be immutable')
     covered.add(actor + ':' + card.id)
   }
 }
 assert.equal(covered.size, 320)
-console.log('Checkmate Chaos: 320 color/card execution witnesses passed in ' + Math.round(performance.now() - started) + 'ms')
+console.log(
+  'Checkmate Chaos: 320 color/card execution witnesses passed in ' +
+    Math.round(performance.now() - started) +
+    'ms',
+)

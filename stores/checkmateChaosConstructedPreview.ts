@@ -1,0 +1,263 @@
+import { computed, ref, shallowRef } from 'vue'
+import { defineStore } from 'pinia'
+import {
+  CATALOG_VERSION,
+  STARTER_DECKS,
+  cardById,
+} from '~/utils/checkmateChaos/cards'
+import {
+  initialPosition,
+  moveKey,
+  toFen,
+  type Move,
+} from '~/utils/checkmateChaos/chess'
+import {
+  applyConstructedTurn,
+  createConstructedMatch,
+  type ConstructedMatch,
+} from '~/utils/checkmateChaos/constructedMatch'
+import { legalVariantTurns } from '~/utils/checkmateChaos/legalTurns'
+import { previewCardChoices } from '~/utils/checkmateChaos/previewChoices'
+import {
+  prepareCard,
+  type VariantTurn,
+} from '~/utils/checkmateChaos/variantTurns'
+import { applyVariantMove } from '~/utils/checkmateChaos/variantMoves'
+import type { Color } from '~/utils/checkmateChaos/effectSlots'
+
+export const useCheckmateChaosConstructedPreviewStore = defineStore(
+  'checkmate-chaos-constructed-preview',
+  () => {
+    const match = shallowRef<ConstructedMatch | null>(null)
+    const handoff = ref(false)
+    const rotate = ref(true)
+    const whiteDeck = ref(0)
+    const blackDeck = ref(1)
+    const selectedCard = ref<string | null>(null)
+    const choiceIndex = ref<number | null>(null)
+    const discarded = ref<string[]>([])
+    const origin = ref<number | null>(null)
+    const promotionChoices = ref<Move[]>([])
+    const placementMove = shallowRef<Move | null>(null)
+    const message = ref('')
+    const side = computed<Color>(() =>
+      match.value?.board.position.t === -1 ? -1 : 1,
+    )
+    const hand = computed(() =>
+      match.value && !handoff.value ? match.value.zones[side.value].hand : [],
+    )
+    const card = computed(() =>
+      hand.value.find((item) => item.instanceId === selectedCard.value),
+    )
+    const definition = computed(() =>
+      card.value ? cardById(card.value.cardId) : undefined,
+    )
+    const choices = computed(() =>
+      match.value && card.value && !match.value.result
+        ? previewCardChoices(match.value.board, card.value)
+        : [],
+    )
+    const choice = computed(() =>
+      choiceIndex.value === null ? undefined : choices.value[choiceIndex.value],
+    )
+    const turns = computed<VariantTurn[]>(() => {
+      if (!match.value || match.value.result || handoff.value) return []
+      if (selectedCard.value) return choice.value?.turns ?? []
+      return [...legalVariantTurns(match.value.board, [])]
+    })
+    const prepared = computed(() => {
+      if (!match.value || handoff.value) return null
+      return prepareCard(match.value.board, choice.value?.play).state
+    })
+    const position = computed(() => {
+      const board = prepared.value
+      if (!board) return null
+      return placementMove.value
+        ? applyVariantMove(board, board, placementMove.value).position
+        : board.position
+    })
+    const squares = computed(() => {
+      const list = Array.from(
+        { length: 64 },
+        (_, i) => Math.floor(i / 8) * 16 + (i % 8),
+      )
+      return rotate.value && side.value === -1 ? list.reverse() : list
+    })
+    const placements = computed(() =>
+      placementMove.value
+        ? turns.value.filter(
+            (turn) =>
+              moveKey(turn.move) === moveKey(placementMove.value!) &&
+              turn.pawnSquare !== undefined,
+          )
+        : [],
+    )
+    const targets = computed(() =>
+      placementMove.value
+        ? placements.value.map((turn) => turn.pawnSquare!)
+        : [
+            ...new Set(
+              turns.value
+                .filter((turn) => turn.move.from === origin.value)
+                .map((turn) => turn.move.to),
+            ),
+          ],
+    )
+    const origins = computed(() => [
+      ...new Set(turns.value.map((turn) => turn.move.from)),
+    ])
+
+    function clearMove() {
+      origin.value = null
+      promotionChoices.value = []
+      placementMove.value = null
+    }
+
+    function clearSelection() {
+      selectedCard.value = null
+      choiceIndex.value = null
+      discarded.value = []
+      clearMove()
+      message.value = ''
+    }
+
+    function reset() {
+      clearSelection()
+      match.value = null
+      handoff.value = false
+    }
+
+    function start() {
+      const white = STARTER_DECKS[whiteDeck.value]
+      const black = STARTER_DECKS[blackDeck.value]
+      if (!white || !black) return
+      reset()
+      match.value = createConstructedMatch({
+        version: 1,
+        catalogVersion: CATALOG_VERSION,
+        initialFen: toFen(initialPosition('classic')),
+        seed: Math.floor(Math.random() * 0x100000000),
+        scenario: null,
+        decks: { 1: white.cards, [-1]: black.cards },
+      })
+    }
+
+    function chooseCard(id: string) {
+      if (
+        handoff.value ||
+        match.value?.result ||
+        !hand.value.some((item) => item.instanceId === id)
+      )
+        return
+      clearSelection()
+      selectedCard.value = id
+      if (choices.value.length === 1) choiceIndex.value = 0
+      else if (!choices.value.length)
+        message.value = 'No legal complete turn with this card.'
+    }
+
+    function chooseOption(index: number) {
+      if (!choices.value[index] || handoff.value) return
+      clearMove()
+      choiceIndex.value = index
+    }
+
+    function toggleDiscard(id: string) {
+      if (
+        handoff.value ||
+        match.value?.result ||
+        !hand.value.some((item) => item.instanceId === id)
+      )
+        return
+      selectedCard.value = null
+      choiceIndex.value = null
+      clearMove()
+      message.value = ''
+      discarded.value = discarded.value.includes(id)
+        ? discarded.value.filter((item) => item !== id)
+        : [...discarded.value, id]
+    }
+
+    function commit(turn: VariantTurn) {
+      if (!match.value || handoff.value || match.value.result) return
+      try {
+        match.value = applyConstructedTurn(match.value, {
+          ...turn,
+          discardIds: discarded.value,
+        })
+        clearSelection()
+        handoff.value = !match.value.result
+      } catch {
+        message.value = 'That complete turn was rejected. Choose again.'
+        clearMove()
+      }
+    }
+
+    function chooseMove(move: Move) {
+      const candidates = turns.value.filter(
+        (turn) => moveKey(turn.move) === moveKey(move),
+      )
+      if (!candidates.length) return
+      promotionChoices.value = []
+      if (candidates.some((turn) => turn.pawnSquare !== undefined)) {
+        placementMove.value = move
+        return
+      }
+      commit(candidates[0]!)
+    }
+
+    function selectSquare(square: number) {
+      if (!match.value || handoff.value || match.value.result) return
+      if (placementMove.value) {
+        const turn = placements.value.find((item) => item.pawnSquare === square)
+        if (turn) commit(turn)
+        return
+      }
+      const choices = turns.value.filter(
+        (turn) => turn.move.from === origin.value && turn.move.to === square,
+      )
+      const unique = [
+        ...new Map(
+          choices.map((turn) => [moveKey(turn.move), turn.move]),
+        ).values(),
+      ]
+      if (unique.length === 1) chooseMove(unique[0]!)
+      else if (unique.length > 1) promotionChoices.value = unique
+      else {
+        promotionChoices.value = []
+        origin.value = origins.value.includes(square) ? square : null
+      }
+    }
+
+    return {
+      match,
+      handoff,
+      rotate,
+      whiteDeck,
+      blackDeck,
+      selectedCard,
+      choiceIndex,
+      discarded,
+      origin,
+      promotionChoices,
+      placementMove,
+      message,
+      side,
+      hand,
+      definition,
+      choices,
+      position,
+      squares,
+      targets,
+      origins,
+      reset,
+      start,
+      clearSelection,
+      chooseCard,
+      chooseOption,
+      toggleDiscard,
+      chooseMove,
+      selectSquare,
+    }
+  },
+)

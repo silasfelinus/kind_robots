@@ -102,16 +102,25 @@ const bundle = await build({
         // Vue components. Isolate only account achievements and Classic
         // store difficulty (Classic play is outside this acceptance scope).
         builder.onResolve(
-          { filter: /^(?:[~@]\/components\/achievements\/game-achievement-strip\.vue|[~@]\/stores\/memoryStore)$/ },
-          ({ path: name }) => ({ path: name, namespace: 'memory-quality-stubs' }),
+          {
+            filter:
+              /^(?:[~@]\/components\/achievements\/game-achievement-strip\.vue|[~@]\/stores\/memoryStore)$/,
+          },
+          ({ path: name }) => ({
+            path: name,
+            namespace: 'memory-quality-stubs',
+          }),
         )
-        builder.onLoad({ filter: /.*/, namespace: 'memory-quality-stubs' }, ({path: name}) => ({
-          contents: name.endsWith('.vue')
-            ? 'export default {render(){return null}}'
-            : 'import {reactive} from "vue"; export function useMemoryStore(){const difficulties=[{label:"Standard"}];return reactive({difficulties, selectedDifficulty:difficulties[0]})}',
-          loader: 'js',
-          resolveDir: root,
-        }))
+        builder.onLoad(
+          { filter: /.*/, namespace: 'memory-quality-stubs' },
+          ({ path: name }) => ({
+            contents: name.endsWith('.vue')
+              ? 'export default {render(){return null}}'
+              : 'import {reactive} from "vue"; export function useMemoryStore(){const difficulties=[{label:"Standard"}];return reactive({difficulties, selectedDifficulty:difficulties[0]})}',
+            loader: 'js',
+            resolveDir: root,
+          }),
+        )
         // Real deck resolver and Pinia store, isolate only unrelated account
         // and entity/gallery API services. The realm branch never calls them.
         builder.onResolve(
@@ -194,138 +203,251 @@ const fixture = Buffer.from(
 )
 const results = []
 try {
-  for (const [width,height] of [[390,844],[768,1024],[844,390],[1440,900],[2560,1440]]) {
-    const context = await browser.newContext({viewport:{width,height},reducedMotion:'reduce'})
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [844, 390],
+    [1440, 900],
+    [2560, 1440],
+  ]) {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      reducedMotion: 'reduce',
+    })
     const page = await context.newPage()
     const errors = []
-    page.on('pageerror', error => errors.push(error.message))
-    await page.route('https://memory.test/**', route => {
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.route('https://memory.test/**', (route) => {
       const request = route.request()
       if (request.resourceType() === 'document')
-        return route.fulfill({status:200,contentType:'text/html',body:html})
+        return route.fulfill({
+          status: 200,
+          contentType: 'text/html',
+          body: html,
+        })
       if (request.resourceType() === 'image')
-        return route.fulfill({status:200,contentType:'image/png',body:fixture})
-      return route.fulfill({status:404,body:''})
+        return route.fulfill({
+          status: 200,
+          contentType: 'image/png',
+          body: fixture,
+        })
+      return route.fulfill({ status: 404, body: '' })
     })
     try {
-      const snapshot = () => page.evaluate(()=>window.__quality.snapshot())
-      const keys = () => page.evaluate(()=>window.__quality.keys())
+      const snapshot = () => page.evaluate(() => window.__quality.snapshot())
+      const keys = () => page.evaluate(() => window.__quality.keys())
       const settingsButton = page.getByTestId('memory-launcher-settings')
       const settingsDialog = page.getByTestId('memory-launcher-settings-dialog')
       const bookButton = page.getByTestId('memory-open-scrapbook')
       const book = page.getByTestId('memory-scrapbook')
-      const tab = id => book.getByTestId('memory-scrapbook-tab-'+id)
-      const bounded = async locator => {
+      const tab = (id) => book.getByTestId('memory-scrapbook-tab-' + id)
+      const bounded = async (locator) => {
         const r = await locator.boundingBox()
-        assert.ok(r && r.width>0 && r.height>0 && r.x>=-1 && r.y>=-1 && r.x+r.width<=width+1 && r.y+r.height<=height+1,JSON.stringify({width,height,r}))
+        assert.ok(
+          r &&
+            r.width > 0 &&
+            r.height > 0 &&
+            r.x >= -1 &&
+            r.y >= -1 &&
+            r.x + r.width <= width + 1 &&
+            r.y + r.height <= height + 1,
+          JSON.stringify({ width, height, r }),
+        )
       }
       await page.goto('https://memory.test/')
-      await page.waitForFunction(()=>!!window.__quality)
+      await page.waitForFunction(() => !!window.__quality)
       const before = await snapshot()
-      assert.equal(before.save.prologueChoice,'anchor')
+      assert.equal(before.save.prologueChoice, 'anchor')
       assert.ok(before.slots[0])
-      assert.deepEqual(before.unlocked,[1])
-      assert.equal(before.photos.length,1)
-      assert.ok(before.medals.length>=1)
+      assert.deepEqual(before.unlocked, [1])
+      assert.equal(before.photos.length, 1)
+      assert.ok(before.medals.length >= 1)
       await settingsButton.click()
       await settingsDialog.waitFor()
       await bounded(settingsDialog)
-      await settingsDialog.getByRole('button',{name:'Largest',exact:true}).click()
+      await settingsDialog
+        .getByRole('button', { name: 'Largest', exact: true })
+        .click()
       await settingsDialog.getByTestId('memory-display-reduced-motion').check()
       await settingsDialog.getByTestId('memory-display-high-contrast').check()
       await settingsDialog.getByTestId('memory-audio-mute').check()
       await settingsDialog.getByTestId('memory-music-volume').fill('0.15')
       await settingsDialog.getByTestId('memory-effects-volume').fill('0.8')
       const chosen = (await snapshot()).display
-      assert.deepEqual(chosen,{textSize:'larger',reducedMotion:true,highContrast:true,musicVolume:0.15,effectsVolume:0.8,muted:true})
+      assert.deepEqual(chosen, {
+        textSize: 'larger',
+        reducedMotion: true,
+        highContrast: true,
+        musicVolume: 0.15,
+        effectsVolume: 0.8,
+        muted: true,
+      })
       await page.keyboard.press('Escape')
-      assert.equal(await settingsDialog.count(),0)
-      assert.equal(await settingsButton.evaluate(el=>el===document.activeElement),true)
+      assert.equal(await settingsDialog.count(), 0)
+      assert.equal(
+        await settingsButton.evaluate((el) => el === document.activeElement),
+        true,
+      )
       await bookButton.click()
       await book.waitFor()
       await bounded(book)
-      assert.match(await book.getAttribute('class'),/md-text-larger/)
-      assert.match(await book.getAttribute('class'),/md-high-contrast/)
-      assert.match(await book.getAttribute('class'),/md-reduce-motion/)
-      assert.equal(await book.getByText('Checkpoint 1',{exact:true}).count(),1)
+      assert.match(await book.getAttribute('class'), /md-text-larger/)
+      assert.match(await book.getAttribute('class'), /md-high-contrast/)
+      assert.match(await book.getAttribute('class'), /md-reduce-motion/)
+      assert.equal(
+        await book.getByText('Checkpoint 1', { exact: true }).count(),
+        1,
+      )
       await tab('cast').click()
-      assert.equal(await book.getByRole('heading',{name:'Pip',exact:true}).count(),1)
-      assert.equal(await book.getByRole('heading',{name:'Vesper',exact:true}).count(),0)
+      assert.equal(
+        await book.getByRole('heading', { name: 'Pip', exact: true }).count(),
+        1,
+      )
+      assert.equal(
+        await book
+          .getByRole('heading', { name: 'Vesper', exact: true })
+          .count(),
+        0,
+      )
       await tab('decks').click()
-      assert.match(await tab('decks').innerText(),/32\/384/)
-      assert.equal(await book.locator('select option').count(),1)
-      assert.equal(await book.locator('article').count(),32)
-      const hiddenCard=await page.evaluate(()=>window.__quality.hiddenCard)
-      assert.equal(await book.getByText(hiddenCard,{exact:true}).count(),0)
+      assert.match(await tab('decks').innerText(), /32\/384/)
+      assert.equal(await book.locator('select option').count(), 1)
+      assert.equal(await book.locator('article').count(), 32)
+      const hiddenCard = await page.evaluate(() => window.__quality.hiddenCard)
+      assert.equal(await book.getByText(hiddenCard, { exact: true }).count(), 0)
       await tab('photos').click()
-      assert.match(await tab('photos').innerText(),/1\/24/)
-      assert.equal(await book.getByRole('heading',{name:await page.evaluate(()=>window.__quality.photoTitle),exact:true}).count(),1)
-      assert.equal(await book.getByRole('heading',{name:await page.evaluate(()=>window.__quality.hiddenPhoto),exact:true}).count(),0)
+      assert.match(await tab('photos').innerText(), /1\/24/)
+      assert.equal(
+        await book
+          .getByRole('heading', {
+            name: await page.evaluate(() => window.__quality.photoTitle),
+            exact: true,
+          })
+          .count(),
+        1,
+      )
+      assert.equal(
+        await book
+          .getByRole('heading', {
+            name: await page.evaluate(() => window.__quality.hiddenPhoto),
+            exact: true,
+          })
+          .count(),
+        0,
+      )
       await tab('endings').click()
-      assert.match(await tab('endings').innerText(),/0\/32/)
-      assert.equal(await book.locator('article').count(),0)
+      assert.match(await tab('endings').innerText(), /0\/32/)
+      assert.equal(await book.locator('article').count(), 0)
       await tab('medals').click()
-      assert.equal(await book.getByRole('heading',{name:await page.evaluate(()=>window.__quality.medalTitle),exact:true}).count(),1)
-      assert.equal(await book.locator('article').count(),before.medals.length)
+      assert.equal(
+        await book
+          .getByRole('heading', {
+            name: await page.evaluate(() => window.__quality.medalTitle),
+            exact: true,
+          })
+          .count(),
+        1,
+      )
+      assert.equal(await book.locator('article').count(), before.medals.length)
       // Tab and Shift+Tab stay in the teleported dialog.
       await tab('medals').focus()
       await page.keyboard.press('Tab')
-      assert.equal(await book.getByRole('button',{name:'Close',exact:true}).evaluate(el=>el===document.activeElement),true)
+      assert.equal(
+        await book
+          .getByRole('button', { name: 'Close', exact: true })
+          .evaluate((el) => el === document.activeElement),
+        true,
+      )
       await page.keyboard.press('Shift+Tab')
-      assert.equal(await tab('medals').evaluate(el=>el===document.activeElement),true)
+      assert.equal(
+        await tab('medals').evaluate((el) => el === document.activeElement),
+        true,
+      )
       await page.keyboard.press('Escape')
-      assert.equal(await book.count(),0)
-      assert.equal(await bookButton.evaluate(el=>el===document.activeElement),true)
-      assert.deepEqual(await snapshot(),{...before,display:chosen})
+      assert.equal(await book.count(), 0)
+      assert.equal(
+        await bookButton.evaluate((el) => el === document.activeElement),
+        true,
+      )
+      assert.deepEqual(await snapshot(), { ...before, display: chosen })
       await page.reload()
-      await page.waitForFunction(()=>!!window.__quality)
-      assert.deepEqual((await snapshot()).display,chosen)
+      await page.waitForFunction(() => !!window.__quality)
+      assert.deepEqual((await snapshot()).display, chosen)
       // Later stages use the same preference store and native modal.
-      const stage=page.getByRole('button',{name:'Memory Dungeon settings',exact:true})
+      const stage = page.getByRole('button', {
+        name: 'Memory Dungeon settings',
+        exact: true,
+      })
       await stage.click()
-      const native=page.getByTestId('memory-stage-settings-dialog')
-      await native.waitFor({state:'visible'})
-      assert.equal(await native.getByTestId('memory-audio-mute').isChecked(),true)
+      const native = page.getByTestId('memory-stage-settings-dialog')
+      await native.waitFor({ state: 'visible' })
+      assert.equal(
+        await native.getByTestId('memory-audio-mute').isChecked(),
+        true,
+      )
       await native.getByTestId('memory-audio-mute').uncheck()
-      await native.getByRole('button',{name:'Close',exact:true}).click()
-      assert.equal(await native.isVisible(),false)
-      const finalPrefs=(await snapshot()).display
-      assert.equal(finalPrefs.muted,false)
+      await native.getByRole('button', { name: 'Close', exact: true }).click()
+      assert.equal(await native.isVisible(), false)
+      const finalPrefs = (await snapshot()).display
+      assert.equal(finalPrefs.muted, false)
       // Reset only in isolated browser fixtures, never a real account.
-      const previousKeys=await keys()
+      const previousKeys = await keys()
       await settingsButton.click()
       await settingsDialog.getByTestId('memory-reset-arm').click()
-      const confirm=settingsDialog.getByTestId('memory-reset-confirm')
-      const input=settingsDialog.getByTestId('memory-reset-confirmation')
-      assert.equal(await confirm.isDisabled(),true)
+      const confirm = settingsDialog.getByTestId('memory-reset-confirm')
+      const input = settingsDialog.getByTestId('memory-reset-confirmation')
+      assert.equal(await confirm.isDisabled(), true)
       await input.fill('reset')
-      assert.equal(await confirm.isDisabled(),true)
-      await settingsDialog.getByRole('button',{name:'Cancel',exact:true}).click()
-      assert.deepEqual(await keys(),previousKeys)
+      assert.equal(await confirm.isDisabled(), true)
+      await settingsDialog
+        .getByRole('button', { name: 'Cancel', exact: true })
+        .click()
+      assert.deepEqual(await keys(), previousKeys)
       await settingsDialog.getByTestId('memory-reset-arm').click()
       await input.fill('RESET')
-      assert.equal(await confirm.isEnabled(),true)
-      await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),confirm.click()])
-      await page.waitForFunction(()=>!!window.__quality)
-      const after=await snapshot()
-      assert.equal(after.save.prologueChoice,null)
-      assert.equal(after.slots.filter(Boolean).length,0)
-      assert.equal(after.unlocked.length,0)
-      assert.equal(after.photos.length,0)
-      assert.equal(after.medals.length,0)
-      assert.equal(after.endings.length,0)
-      assert.deepEqual(after.display,finalPrefs)
-      assert.equal(await page.evaluate(()=>localStorage.getItem('other-game-progress')),'preserve')
-      assert.ok(Object.entries(await keys()).slice(12).every(([,value])=>value===null))
+      assert.equal(await confirm.isEnabled(), true)
+      await Promise.all([
+        page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+        confirm.click(),
+      ])
+      await page.waitForFunction(() => !!window.__quality)
+      const after = await snapshot()
+      assert.equal(after.save.prologueChoice, null)
+      assert.equal(after.slots.filter(Boolean).length, 0)
+      assert.equal(after.unlocked.length, 0)
+      assert.equal(after.photos.length, 0)
+      assert.equal(after.medals.length, 0)
+      assert.equal(after.endings.length, 0)
+      assert.deepEqual(after.display, finalPrefs)
+      assert.equal(
+        await page.evaluate(() => localStorage.getItem('other-game-progress')),
+        'preserve',
+      )
+      assert.ok(
+        Object.entries(await keys())
+          .slice(12)
+          .every(([, value]) => value === null),
+      )
       await bookButton.click()
       await tab('decks').click()
-      assert.match(await tab('decks').innerText(),/0\/384/)
-      assert.equal(await book.locator('article').count(),0)
-      assert.deepEqual(errors,[])
-      results.push({width,height,passed:true})
-    } finally { await context.close() }
+      assert.match(await tab('decks').innerText(), /0\/384/)
+      assert.equal(await book.locator('article').count(), 0)
+      assert.deepEqual(errors, [])
+      results.push({ width, height, passed: true })
+    } finally {
+      await context.close()
+    }
   }
-} finally { await browser.close() }
-mkdirSync('test-results/memory-browser',{recursive:true})
-writeFileSync('test-results/memory-browser/main-game-quality-summary.json',JSON.stringify({cases:results},null,2)+'\n')
-console.log('Rendered Memory Dungeon main-game acceptance: '+results.length+' cases passed')
+} finally {
+  await browser.close()
+}
+mkdirSync('test-results/memory-browser', { recursive: true })
+writeFileSync(
+  'test-results/memory-browser/main-game-quality-summary.json',
+  JSON.stringify({ cases: results }, null, 2) + '\n',
+)
+console.log(
+  'Rendered Memory Dungeon main-game acceptance: ' +
+    results.length +
+    ' cases passed',
+)

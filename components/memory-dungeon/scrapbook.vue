@@ -400,7 +400,6 @@ watch(open, async (value, previous) => {
   if (value) {
     displaySettings.hydrate()
     dialog.value?.focus()
-  }
-  else if (previous) trigger.value?.focus()
+  } else if (previous) trigger.value?.focus()
 })
 </script>

@@ -210,8 +210,11 @@ export function partyAidPlan(
   const cells = [index]
   if (skill === 'record') {
     wildflowers =
-      ((ally.id === 'pip' && ally.trust >= 2 && ally.debt === 0 && p.equipped.includes('ledger')) ||
-        (ally.id === 'oren' && ally.trust >= 2 && p.equipped.includes('manifest')))
+      (ally.id === 'pip' &&
+        ally.trust >= 2 &&
+        ally.debt === 0 &&
+        p.equipped.includes('ledger')) ||
+      (ally.id === 'oren' && ally.trust >= 2 && p.equipped.includes('manifest'))
         ? 0
         : 1
   } else if (skill === 'survey') {
@@ -232,10 +235,19 @@ export function partyAidPlan(
 
 /** A separate, optional testimony route: the real letter and the
  * earned ledger must agree. No invented witness from a loadout alone. */
-export function partyWitness(p: PartyProgress, evidence: PartyEvidence): boolean {
+export function partyWitness(
+  p: PartyProgress,
+  evidence: PartyEvidence,
+): boolean {
   const pip = availableParty(evidence).companions.find((c) => c.id === 'pip')
-  return p.active === 'pip' && p.equipped.includes('ledger') &&
-    evidence.sceneChoices['6,4'] === 'carry' && !!pip && pip.trust >= 2 && pip.debt === 0
+  return (
+    p.active === 'pip' &&
+    p.equipped.includes('ledger') &&
+    evidence.sceneChoices['6,4'] === 'carry' &&
+    !!pip &&
+    pip.trust >= 2 &&
+    pip.debt === 0
+  )
 }
 
 export function partyMovePlan(
@@ -243,26 +255,65 @@ export function partyMovePlan(
   evidence: PartyEvidence,
   fight: CombatState,
   row: number,
-): { action: Extract<CombatAction, { type: 'party-shift' | 'party-guard' }>; label: string; preview: string } | null {
+): {
+  action: Extract<CombatAction, { type: 'party-shift' | 'party-guard' }>
+  label: string
+  preview: string
+} | null {
   const floor = evidence.waveIndex
-  if (!evidence.exploring || p.used.includes(floor) || fight.outcome !== 'fighting' ||
-      !fight.history || fight.history.actions.some((a) => a.type === 'party-shift' || a.type === 'party-guard')) return null
-  const ally = availableParty(evidence).companions.find((c) => c.id === p.active)
+  if (
+    !evidence.exploring ||
+    p.used.includes(floor) ||
+    fight.outcome !== 'fighting' ||
+    !fight.history ||
+    fight.history.actions.some(
+      (a) => a.type === 'party-shift' || a.type === 'party-guard',
+    )
+  )
+    return null
+  const ally = availableParty(evidence).companions.find(
+    (c) => c.id === p.active,
+  )
   if (!ally) return null
-  if (ally.id === 'vesper' && p.skills[floor] === 'survey' && p.equipped.includes('map')) {
+  if (
+    ally.id === 'vesper' &&
+    p.skills[floor] === 'survey' &&
+    p.equipped.includes('map')
+  ) {
     const cells = partyShiftCells(fight, row)
     if (cells.length < 2) return null
     return {
       action: { type: 'party-shift', row },
       label: 'Shift row ' + (row + 1),
-      preview: cells.map((cell, i) => {
-        const to = cells[(i + 1) % cells.length]!
-        return String.fromCharCode(65 + cell.col) + (row + 1) + ' to ' + String.fromCharCode(65 + to.col) + (row + 1)
-      }).join(', ') + '. Costs one beat and your wave aid.',
+      preview:
+        cells
+          .map((cell, i) => {
+            const to = cells[(i + 1) % cells.length]!
+            return (
+              String.fromCharCode(65 + cell.col) +
+              (row + 1) +
+              ' to ' +
+              String.fromCharCode(65 + to.col) +
+              (row + 1)
+            )
+          })
+          .join(', ') + '. Costs one beat and your wave aid.',
     }
   }
-  if (ally.id === 'knight' && p.skills[floor] === 'watch' && p.equipped.includes('ward') && ally.debt === 0 && fight.enemy.beatsLeft === 1 && fight.guard === 0) {
-    return { action: { type: 'party-guard' }, label: 'Raise Guard', preview: 'Block one damage from the imminent attack. Costs one beat and your wave aid.' }
+  if (
+    ally.id === 'knight' &&
+    p.skills[floor] === 'watch' &&
+    p.equipped.includes('ward') &&
+    ally.debt === 0 &&
+    fight.enemy.beatsLeft === 1 &&
+    fight.guard === 0
+  ) {
+    return {
+      action: { type: 'party-guard' },
+      label: 'Raise Guard',
+      preview:
+        'Block one damage from the imminent attack. Costs one beat and your wave aid.',
+    }
   }
   return null
 }

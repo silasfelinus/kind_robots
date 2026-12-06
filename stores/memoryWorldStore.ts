@@ -344,7 +344,14 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   }
   function planPartyMove(row: number) {
     const fight = state.value.combat?.state
-    if (!fight || activeReality.value !== 'e01' || turnLocked.value || combatPick.value !== null || combatShown.value.length) return null
+    if (
+      !fight ||
+      activeReality.value !== 'e01' ||
+      turnLocked.value ||
+      combatPick.value !== null ||
+      combatShown.value.length
+    )
+      return null
     return partyMovePlan(state.value.party, partyEvidence.value, fight, row)
   }
   function usePartyMove(row: number) {
@@ -356,7 +363,9 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     state.value.party.used.push(state.value.waveIndex)
     resolveCombat(next)
   }
-  const hasPartyWitness = computed(() => partyWitness(state.value.party, partyEvidence.value))
+  const hasPartyWitness = computed(() =>
+    partyWitness(state.value.party, partyEvidence.value),
+  )
   const saveSlots = ref<MemorySaveSlots>(restoreMemorySaveSlots(null))
   const saveSlotMessage = ref('')
   const earnedAchievementIds = ref<string[]>([])
@@ -593,7 +602,10 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     const room = HOUSE_ROOMS[house.current]
     if (!room?.choices.some((choice) => choice.id === id)) return false
     if (house.current === 'HD-32' && id === 'petition')
-      return houseWitnessEvidence(house, state.value.sceneChoices) || hasPartyWitness.value
+      return (
+        houseWitnessEvidence(house, state.value.sceneChoices) ||
+        hasPartyWitness.value
+      )
     if (house.current === 'HD-36' && !house.ending) return false
     return true
   }
@@ -2394,7 +2406,11 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       return
     }
 
-    const ledgerPetition = house.current === 'HD-32' && id === 'petition' && !houseWitnessEvidence(house, state.value.sceneChoices) && hasPartyWitness.value
+    const ledgerPetition =
+      house.current === 'HD-32' &&
+      id === 'petition' &&
+      !houseWitnessEvidence(house, state.value.sceneChoices) &&
+      hasPartyWitness.value
     house.decisions[house.current] = id
     if (choice.gain?.lanterns) state.value.lanterns += choice.gain.lanterns
     if (choice.gain?.wildflowers)

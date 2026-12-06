@@ -478,8 +478,9 @@ const live = (state: CombatState, cell: Cell) => {
  * never move; the player sees the coordinate mapping before confirming. */
 export function partyShiftCells(state: CombatState, row: number): Cell[] {
   if (!Number.isInteger(row) || row < 0 || row >= state.rows) return []
-  return Array.from({ length: state.cols }, (_, col) => ({ row, col }))
-    .filter((cell) => live(state, cell) !== null)
+  return Array.from({ length: state.cols }, (_, col) => ({ row, col })).filter(
+    (cell) => live(state, cell) !== null,
+  )
 }
 
 export function partyCombatMove(
@@ -489,17 +490,27 @@ export function partyCombatMove(
   if (
     state.outcome !== 'fighting' ||
     !state.history ||
-    state.history.actions.some((a) => a.type === 'party-shift' || a.type === 'party-guard')
-  ) return state
-  const cells = action.type === 'party-shift' ? partyShiftCells(state, action.row) : []
+    state.history.actions.some(
+      (a) => a.type === 'party-shift' || a.type === 'party-guard',
+    )
+  )
+    return state
+  const cells =
+    action.type === 'party-shift' ? partyShiftCells(state, action.row) : []
   if (action.type === 'party-shift' && cells.length < 2) return state
-  if (action.type === 'party-guard' && (state.guard >= MAX_GUARD || state.enemy.beatsLeft !== 1)) return state
+  if (
+    action.type === 'party-guard' &&
+    (state.guard >= MAX_GUARD || state.enemy.beatsLeft !== 1)
+  )
+    return state
   const next = clone(state)
   next.history!.actions.push({ ...action })
   if (action.type === 'party-shift') {
     cells.forEach((cell, i) => {
       const to = cells[(i + 1) % cells.length]!
-      next.cards[index(next.cols, to)] = { ...state.cards[index(state.cols, cell)]! }
+      next.cards[index(next.cols, to)] = {
+        ...state.cards[index(state.cols, cell)]!,
+      }
     })
     next.log.push({ type: 'party-shift', row: action.row })
   } else {
@@ -671,8 +682,10 @@ export function describeEvents(events: CombatEvent[]): string {
     else if (e.type === 'guard') parts.push('Guard raised.')
     else if (e.type === 'stagger') parts.push('The enemy staggers.')
     else if (e.type === 'redeal') parts.push('A fresh board is dealt.')
-    else if (e.type === 'party-shift') parts.push(`Vesper shifts the live cards in row ${e.row + 1}.`)
-    else if (e.type === 'party-guard') parts.push('The Brass Knight raises Guard.')
+    else if (e.type === 'party-shift')
+      parts.push(`Vesper shifts the live cards in row ${e.row + 1}.`)
+    else if (e.type === 'party-guard')
+      parts.push('The Brass Knight raises Guard.')
     else if (e.type === 'seal')
       parts.push(
         `Column ${COLUMNS[e.col]} is sealed against weapons for one action.`,
@@ -779,7 +792,8 @@ export function restoreCombat(input: unknown): CombatState | null {
   ).length
   if (
     matchedPairs > s.turn! * PAIRS_PER_STRIKE ||
-    (s.history === undefined && !hasEarnedSeededBoard(cards, s.seed!, rows, cols, s.turn!))
+    (s.history === undefined &&
+      !hasEarnedSeededBoard(cards, s.seed!, rows, cols, s.turn!))
   )
     return null
   const cooldowns: Partial<Record<WeaponId, number>> = {}
@@ -847,7 +861,8 @@ export function restoreCombat(input: unknown): CombatState | null {
         })
       else if (action.type === 'party-shift' && int(action.row, 0, rows - 1))
         actions.push({ type: 'party-shift', row: action.row as number })
-      else if (action.type === 'party-guard') actions.push({ type: 'party-guard' })
+      else if (action.type === 'party-guard')
+        actions.push({ type: 'party-guard' })
       else return null
     }
     history = {

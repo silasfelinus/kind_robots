@@ -238,7 +238,9 @@
         {{ preview.mask.cells.map(cellName).join(', ') }}. Bullseye:
         {{ preview.mask.bullseye.map(cellName).join(', ') || 'none' }}.
       </span>
-      <span v-if="partyMove" class="block" data-testid="memory-party-preview">{{ partyMove.preview }}</span>
+      <span v-if="partyMove" class="block" data-testid="memory-party-preview">{{
+        partyMove.preview
+      }}</span>
       <span v-if="previewProblem" class="font-bold text-[#f3a08f]">{{
         previewProblem
       }}</span>

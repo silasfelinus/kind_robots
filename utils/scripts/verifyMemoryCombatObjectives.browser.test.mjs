@@ -213,7 +213,10 @@ try {
           await cells.nth(b).click()
           await ready()
         }
-        await page.goto('https://memory.test/?room=' + (room === 'party-shift' ? 'collector&party=vesper' : room))
+        await page.goto(
+          'https://memory.test/?room=' +
+            (room === 'party-shift' ? 'collector&party=vesper' : room),
+        )
         await ready()
         assert.equal(await cells.count(), room === 'twinned-guard' ? 24 : 16)
         const geometry = await grid.evaluate((el) => {
@@ -265,7 +268,10 @@ try {
           const action = page.getByTestId('memory-party-move')
           const preview = page.getByTestId('memory-party-preview')
           await action.waitFor()
-          assert.match(await preview.innerText(), /Costs one beat and your wave aid/)
+          assert.match(
+            await preview.innerText(),
+            /Costs one beat and your wave aid/,
+          )
           assert.deepEqual(await snapshot(), before)
           // The keyboard preview has moved aim to B1, still in row one.
           await action.click()
@@ -274,12 +280,16 @@ try {
           assert.equal(shifted.fight.turn, before.fight.turn + 1)
           assert.deepEqual(shifted.party.used, [0])
           assert.equal(shifted.fight.enemy.hp, before.fight.enemy.hp)
-          for (let i=0;i<4;i++) assert.deepEqual(shifted.fight.cards[(i+1)%4],before.fight.cards[i])
-          assert.equal(await action.count(),0)
+          for (let i = 0; i < 4; i++)
+            assert.deepEqual(
+              shifted.fight.cards[(i + 1) % 4],
+              before.fight.cards[i],
+            )
+          assert.equal(await action.count(), 0)
           await page.reload()
           await ready()
-          assert.deepEqual(await snapshot(),shifted)
-          assert.equal(await action.count(),0)
+          assert.deepEqual(await snapshot(), shifted)
+          assert.equal(await action.count(), 0)
         } else if (room === 'collector') {
           await page.getByTestId('memory-rescue-objective').waitFor()
           assert.match(await page.getByText('0/6 rescued').innerText(), /0\/6/)

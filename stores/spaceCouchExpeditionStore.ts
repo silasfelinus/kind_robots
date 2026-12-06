@@ -121,18 +121,13 @@ export const useSpaceCouchExpeditionStore = defineStore(
       const seat = active.value
       if (!current || seat?.kind !== 'human' || handoff.value) return
       notice.value = ''
-      const next = applyHumanCommand(
-        current,
-        SPACE_COUCH_RULES,
-        seat.userId,
-        {
-          matchId: current.config.id,
-          game: current.config.game,
-          expectedRevision: current.revision,
-          requestId: 'local-' + current.revision,
-          command,
-        },
-      )
+      const next = applyHumanCommand(current, SPACE_COUCH_RULES, seat.userId, {
+        matchId: current.config.id,
+        game: current.config.game,
+        expectedRevision: current.revision,
+        requestId: 'local-' + current.revision,
+        command,
+      })
       if (!next.ok) {
         notice.value = 'Action unavailable: ' + next.error
         return

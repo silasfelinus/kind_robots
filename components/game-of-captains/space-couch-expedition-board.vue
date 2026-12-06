@@ -65,8 +65,10 @@
             <div>
               <b>{{ name(rival.captain) || seatName(rival.id) }}</b>
               <small>
-                {{ rival.prestige }} prestige ·
-                {{ rival.crew.length }}/{{ rival.capacity }} seats
+                {{ rival.prestige }} prestige · {{ rival.crew.length }}/{{
+                  rival.capacity
+                }}
+                seats
               </small>
             </div>
           </div>
@@ -112,8 +114,8 @@
             Alien discovered: {{ name(own.revealedAlien) }}
           </p>
           <p v-if="view.board.last" class="expedition-clue" role="status">
-            {{ seatName(view.board.last.actor) }}:
-            {{ view.board.last.action }} {{ name(view.board.last.card) }}
+            {{ seatName(view.board.last.actor) }}: {{ view.board.last.action }}
+            {{ name(view.board.last.card) }}
             <template v-if="view.board.last.success !== undefined">
               · {{ view.board.last.success ? 'Success' : 'Failed' }}
             </template>
@@ -242,10 +244,15 @@ const phaseLabel = computed(() => {
 const dealKey = computed(
   () =>
     (view.value?.revision ?? 0) +
-    ':' + crew.value + ':' + casinoMode.value + ':' + outfit.value,
+    ':' +
+    crew.value +
+    ':' +
+    casinoMode.value +
+    ':' +
+    outfit.value,
 )
 const name = (id?: string | null) =>
-  id ? expeditionCardFace(id)?.name ?? id : ''
+  id ? (expeditionCardFace(id)?.name ?? id) : ''
 const seatName = (id: string) => id.replace('couch-', 'Couch ')
 function art(id: string): string | null {
   const face = expeditionCardFace(id)
@@ -295,7 +302,9 @@ const choices = computed(() =>
           : action.type === 'pass'
             ? 'Finish this step'
             : action.type === 'encounter' && action.mode !== 'normal'
-              ? action.mode === 'safe' ? 'Guaranteed credits' : 'Risk 2 credits'
+              ? action.mode === 'safe'
+                ? 'Guaranteed credits'
+                : 'Risk 2 credits'
               : undefined
     return {
       id: String(index),

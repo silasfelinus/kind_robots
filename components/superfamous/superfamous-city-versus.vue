@@ -140,6 +140,9 @@
       >
         <h2 class="sf-display sf-t-lg">Psychic read</h2>
         <template v-if="cityView.psychic.read">
+          <p class="sf-caps">
+            {{ readSeconds }} seconds · original bid kept on timeout
+          </p>
           <p>
             <template v-if="cityView.psychic.read.capstone === 'fateweaver'">
               Fateweaver: original sealed tokens of all rivals at the chosen
@@ -570,7 +573,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { SF_PSYCHIC_READ_SECONDS } from '~/utils/superfamous/psychicRead'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
   sfCityCpuCommand,
@@ -638,6 +642,7 @@ const readMove = ref<
   import('~/utils/superfamous/psychicRead').SfReadMove | null
 >(null)
 const warning = ref('')
+const readSeconds = ref(SF_PSYCHIC_READ_SECONDS)
 const bioTarget = ref<{
   id: SignaturePowerId
   form: 1 | 2 | 3
@@ -661,6 +666,34 @@ const cityView = computed(() =>
         active.value < 0 || cover.value ? null : active.value,
       )
     : null,
+)
+// Start only when the private read is visible, not during the hotseat handoff.
+const readClockKey = computed(() =>
+  cityView.value?.psychic.read && city.value && active.value >= 0
+    ? `${journal.value.seed}:${city.value.match.round}:${active.value}`
+    : null,
+)
+watch(
+  readClockKey,
+  (key, _, onCleanup) => {
+    if (!key || !city.value) return
+    const round = city.value.match.round
+    const seat = active.value
+    const deadline = Date.now() + SF_PSYCHIC_READ_SECONDS * 1000
+    readSeconds.value = SF_PSYCHIC_READ_SECONDS
+    const clock = window.setInterval(() => {
+      readSeconds.value = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      if (readSeconds.value > 0) return
+      window.clearInterval(clock)
+      if (readClockKey.value !== key) return
+      if (apply({ type: 'read-timeout', round, seat })) {
+        readMove.value = null
+        seekRead()
+      }
+    }, 250)
+    onCleanup(() => window.clearInterval(clock))
+  },
+  { immediate: true },
 )
 const currentAllocation = computed(() =>
   allocations.value.find((entry) => entry.id === selected.value),

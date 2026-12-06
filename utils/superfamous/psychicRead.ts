@@ -64,6 +64,10 @@ function capstoneLanes(face: 'hero' | 'villain'): SfActivityId[] {
     face === 'hero' ? heroic.includes(id) : !heroic.includes(id),
   ).map(({ id }) => id)
 }
+// A local reader gets this much time after the hotseat curtain opens.
+// Async authority must enforce its own deadline before emitting a timeout.
+export const SF_PSYCHIC_READ_SECONDS = 60
+
 export interface SfReadMove {
   from: SfActivityId
   to: SfActivityId

@@ -383,15 +383,11 @@ function captainInput() {
   const dx = boss.x - hero.x
   const needCoat = first.captainPhase === 3 && first.power !== 'tidecoat'
   const recover = boss.state === 'recover' && !needCoat
-  const target = needCoat
-    ? center(arena.refill)
-    : boss.x - (recover ? 54 : 148)
+  const target = needCoat ? center(arena.refill) : boss.x - (recover ? 54 : 148)
   if (hero.x < target - 4) input.held.right = true
   else if (hero.x > target + 4) input.held.left = true
   const wave = first.waves.some(
-    (w) =>
-      Math.abs(w.x - hero.x) < 52 &&
-      Math.sign(hero.x - w.x) === w.dir,
+    (w) => Math.abs(w.x - hero.x) < 52 && Math.sign(hero.x - w.x) === w.dir,
   )
   if (wave && first.ground) {
     input.pressed.a = true

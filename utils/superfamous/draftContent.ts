@@ -190,11 +190,31 @@ export const SF_PATROL_DECK: readonly SfEncounter[] = patrolIds.map((id) => {
   }
 })
 
+export type SfGadgetEffect =
+  | { trigger: 'patrol-preview' }
+  | {
+      trigger:
+        | 'patrol-win'
+        | 'contested-win'
+        | 'contest-loss'
+        | 'armor-loss'
+        | 'ordinary'
+        | 'villain-clear'
+        | 'patrol-loss'
+        | 'networking-win'
+        | 'signature-win'
+        | 'research-win'
+        | 'armor-spent'
+      resource: 'armor' | 'credits' | 'renown'
+      amount: number
+    }
+
 export interface SfGadget {
   id: string
   title: string
   text: string
   ability: string
+  effect: SfGadgetEffect
   redemption: 1 | 2
 }
 
@@ -203,87 +223,100 @@ function gadget(
   title: string,
   text: string,
   ability: string,
+  effect: SfGadgetEffect,
   redemption: 1 | 2 = 1,
 ): SfGadget {
-  return { id: 'gadget-' + id, title, text, ability, redemption }
+  return { id: 'gadget-' + id, title, text, ability, effect, redemption }
 }
 
-// Ability text is the workshop proposal, not an executable ability promise.
-// This slice implements acquisition and once-only Armor redemption.
+// Experiment effects use explicit, consumable actions. Values are provisional;
+// the full support-market comparison and balance pass are separate tasks.
 export const SF_GADGET_DECK: readonly SfGadget[] = [
   gadget(
     'rescue-harness',
     'Rescue Harness',
     'A battered aerial rescue harness.',
-    'Win a declared Night Patrol to gain Armor.',
+    'After earning the ordinary Night Patrol reward, consume to gain 2 Plot Armor.',
+    { trigger: 'patrol-win', resource: 'armor', amount: 2 },
   ),
   gadget(
     'telemetry-visor',
     'Telemetry Visor',
     'An experimental visor that plots moving bodies.',
-    'Privately inspect the next Night Patrol encounter.',
+    'Before sealing, consume to privately inspect the next Night Patrol encounter.',
+    { trigger: 'patrol-preview' },
   ),
   gadget(
     'emergency-battery',
     'Emergency Battery',
     'A reserve cell with one extraordinary burst.',
-    'Boost showdown strength at a declared activity.',
+    'After winning a contested activity, consume to gain 2 Credits.',
+    { trigger: 'contested-win', resource: 'credits', amount: 2 },
   ),
   gadget(
     'dead-drop',
     'Dead Drop',
     'A concealed cache whose first owner is unknown.',
-    'Recover an Action Token after a lost contest.',
+    'After losing a contest, consume to recover 2 Credits from the cache.',
+    { trigger: 'contest-loss', resource: 'credits', amount: 2 },
   ),
   gadget(
     'field-medic',
     'Field Medic Drone',
     'An old rescue drone still following people.',
-    'Refund spent Armor after a lost contest.',
+    'After losing a contest in which you spent Armor, consume to recover 1 Plot Armor.',
+    { trigger: 'armor-loss', resource: 'armor', amount: 1 },
   ),
   gadget(
     'dummy-camera',
     'Decoy Broadcast',
     'A rig that fabricates a second public appearance.',
-    'Gain extra Renown for a declared successful activity.',
+    'After earning any ordinary activity reward, consume to gain 1 Renown.',
+    { trigger: 'ordinary', resource: 'renown', amount: 1 },
   ),
   gadget(
     'impact-recorder',
     'Impact Recorder',
     'A black box that preserves what happened.',
-    'Gain extra Renown for actually clearing a villain threat.',
+    'After clearing a threat at Fight the Villain, consume to gain 2 Renown.',
+    { trigger: 'villain-clear', resource: 'renown', amount: 2 },
   ),
   gadget(
     'climbing-line',
     'Magnetic Climbing Line',
     'A retracting rescue line that anchors to steel.',
-    'Reroll a low Clash die in Night Patrol.',
+    'After losing a contested Night Patrol, consume to gain 1 Plot Armor.',
+    { trigger: 'patrol-loss', resource: 'armor', amount: 1 },
   ),
   gadget(
     'press-pass',
     'Press Credential',
     'Legitimate access behind the press conference.',
-    'Reveal an additional eligible networking NPC.',
+    'After earning the ordinary Social Networking reward, consume to gain 2 Credits.',
+    { trigger: 'networking-win', resource: 'credits', amount: 2 },
   ),
   gadget(
     'locked-case',
     'Locked Evidence Case',
     'A portable safe with an audit trail.',
-    'Protect an applicable power modifier from cancellation.',
+    'After winning a contest with a marked signature, consume to gain 3 Plot Armor.',
+    { trigger: 'signature-win', resource: 'armor', amount: 3 },
     2,
   ),
   gadget(
     'spare-parts',
     'Spare Parts',
     'Components from a machine that never quite worked.',
-    'Draw two gadgets on a successful research reward and keep one.',
+    'After earning the ordinary Research & Development reward, consume to gain 3 Credits.',
+    { trigger: 'research-win', resource: 'credits', amount: 3 },
     2,
   ),
   gadget(
     'backup-suit',
     'Backup Suit',
     'A costume remade with mismatched armor.',
-    'Recover Armor after spending it in contests.',
+    'After spending at least 2 Plot Armor in contests this round, consume to gain 3 Plot Armor.',
+    { trigger: 'armor-spent', resource: 'armor', amount: 3 },
     2,
   ),
 ]
@@ -303,6 +336,7 @@ export interface SfContentState {
   piles: Record<SfRewardFamily, SfRewardPile>
   offers: Record<string, SfRewardOffer>
   inventory: string[][]
+  gearPassed: boolean[]
   previews: Partial<Record<SfPreviewFamily, string>>[]
 }
 
@@ -336,6 +370,7 @@ export function sfNewContentState(
     },
     offers: {},
     inventory: Array.from({ length: seats }, () => []),
+    gearPassed: Array.from({ length: seats }, () => false),
     previews: Array.from({ length: seats }, () => ({})),
   }
 }

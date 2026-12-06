@@ -8,6 +8,9 @@ import {
   sfDraftView,
   sfNewDraftMatch,
   sfRedeemDraftGear,
+  sfDraftGadgetOptions,
+  sfUseDraftGadget,
+  sfPassDraftGadgets,
   sfResolveDraftRound,
   sfSealDraftBid,
   type SfDraftMatch,
@@ -18,6 +21,7 @@ import {
   SF_PATROL_DECK,
   SF_UNKNOWN_DECK,
 } from '../superfamous/draftContent'
+import type { SfActivityId } from '../superfamous/locations'
 
 const stats: SfDraftStats = {
   strength: 1,
@@ -171,3 +175,62 @@ assert.equal(
 assert.ok(sfAdvanceDraftRound(table))
 
 console.log('Superfamous executable content decks: OK')
+
+// Every printed gadget can be used or redeemed, never both from one copy.
+// Seeded fixture outcomes isolate the trigger from unrelated dice rolls.
+for (const card of SF_GADGET_DECK) {
+  const game = make()
+  const discard = game.content.piles.gear.discard
+  game.content.piles.gear.draw = game.content.piles.gear.draw.filter(
+    (id) => id !== card.id,
+  )
+  game.content.inventory[0]!.push(card.id)
+  assert.equal(sfUseDraftGadget(game, 1, card.id), false)
+  assert.deepEqual(sfDraftGadgetOptions(game, null), [])
+  assert.deepEqual(sfDraftGadgetOptions(game, 1), [])
+  if (card.effect.trigger === 'patrol-preview') {
+    const topCard = game.content.piles.patrol.draw[0]
+    assert.ok(sfUseDraftGadget(game, 0, card.id))
+    assert.equal(sfDraftView(game, 0).previews.patrol, topCard)
+    assert.deepEqual(sfDraftView(game, 1).previews, {})
+    assert.equal(game.content.piles.patrol.draw[0], topCard)
+  } else {
+    assert.equal(sfUseDraftGadget(game, 0, card.id), false)
+    game.phase = 'reward'
+    assert.equal(sfUseDraftGadget(game, 0, card.id), false)
+    const trigger = card.effect.trigger
+    const lane: SfActivityId =
+      trigger === 'villain-clear' ? 'villain' :
+      trigger === 'networking-win' ? 'networking' :
+      trigger === 'research-win' ? 'research' : 'patrol'
+    const lost = ['contest-loss', 'armor-loss', 'patrol-loss'].includes(trigger)
+    game.showings = [{
+      id: lane, seat: 0, tokens: 1, armor: 2, stat: 1, die: 1, total: 7,
+      ...(trigger === 'signature-win' ? { signature: 'battle-instinct' as never } : {}),
+    }]
+    game.outcomes = [{
+      id: lane, capacity: 1, visited: true, contested: true,
+      winners: [lost ? 1 : 0], tied: [],
+      grants: lost ? [] : [{
+        seat: 0, ordinary: true, renown: 0, cleared: 1, armor: 0, draw: null,
+      }],
+      threat: { count: 0, warned: false, destroyed: false },
+    }]
+    const passed = JSON.parse(JSON.stringify(game)) as SfDraftMatch
+    assert.ok(sfPassDraftGadgets(passed, 0))
+    assert.equal(sfUseDraftGadget(passed, 0, card.id), false)
+    assert.deepEqual(passed.content.inventory[0], [card.id])
+    assert.ok(sfAdvanceDraftRound(passed))
+    assert.equal(passed.content.gearPassed[0], false)
+    const prior = game.seats[0]![card.effect.resource]
+    assert.equal(sfDraftGadgetOptions(game, 0)[0]?.id, card.id)
+    assert.ok(sfUseDraftGadget(game, 0, card.id), card.id)
+    assert.equal(game.seats[0]![card.effect.resource], prior + card.effect.amount)
+    game.phase = 'bid'
+  }
+  assert.equal(sfUseDraftGadget(game, 0, card.id), false)
+  assert.equal(sfRedeemDraftGear(game, 0, card.id), false)
+  assert.equal(discard.filter((id) => id === card.id).length, 1)
+  assert.equal(game.content.piles.gear.draw.length + discard.length, 12)
+}
+console.log('Superfamous gadget activation and exclusive redemption: OK')

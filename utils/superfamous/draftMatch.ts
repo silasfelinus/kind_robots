@@ -28,6 +28,7 @@ import {
   sfReleaseContent,
   sfShuffleContent,
   type SfContentState,
+  type SfGadgetEffect,
   type SfPreviewFamily,
 } from './draftContent'
 
@@ -670,6 +671,114 @@ export function sfClaimDraftGear(
   return true
 }
 
+type RewardGadgetEffect = Exclude<SfGadgetEffect, { trigger: 'patrol-preview' }>
+
+function sfRewardGadgetAvailable(
+  match: SfDraftMatch,
+  seat: number,
+  effect: RewardGadgetEffect,
+): boolean {
+  if (match.phase !== 'reward' || match.content.gearPassed[seat]) return false
+  const showing = (lane: SfActivityId) =>
+    match.showings.find((entry) => entry.id === lane && entry.seat === seat)
+  const ordinary = (lane?: SfActivityId) =>
+    match.outcomes.some(
+      (outcome) =>
+        (!lane || outcome.id === lane) &&
+        outcome.grants.some((grant) => grant.seat === seat && grant.ordinary),
+    )
+  const contest = (won: boolean, predicate: (lane: SfActivityId) => boolean) =>
+    match.outcomes.some(
+      (outcome) =>
+        outcome.contested &&
+        showing(outcome.id) &&
+        outcome.winners.includes(seat) === won &&
+        predicate(outcome.id),
+    )
+  switch (effect.trigger) {
+    case 'patrol-win':
+      return ordinary('patrol')
+    case 'contested-win':
+      return contest(true, () => true)
+    case 'contest-loss':
+      return contest(false, () => true)
+    case 'armor-loss':
+      return contest(false, (lane) => (showing(lane)?.armor ?? 0) > 0)
+    case 'ordinary':
+      return ordinary()
+    case 'villain-clear':
+      return match.outcomes.some(
+        (outcome) =>
+          outcome.id === 'villain' &&
+          outcome.grants.some((grant) => grant.seat === seat && grant.cleared > 0),
+      )
+    case 'patrol-loss':
+      return contest(false, (lane) => lane === 'patrol')
+    case 'networking-win':
+      return ordinary('networking')
+    case 'signature-win':
+      return contest(true, (lane) => Boolean(showing(lane)?.signature))
+    case 'research-win':
+      return ordinary('research')
+    case 'armor-spent':
+      return match.outcomes.reduce(
+        (sum, outcome) =>
+          sum + (outcome.contested ? showing(outcome.id)?.armor ?? 0 : 0),
+        0,
+      ) >= 2
+  }
+}
+
+function sfDraftGadgetAvailable(match: SfDraftMatch, seat: number, cardId: string) {
+  const card = SF_GADGET_DECK.find((entry) => entry.id === cardId)
+  if (!card || !match.content.inventory[seat]?.includes(cardId)) return false
+  if (card.effect.trigger !== 'patrol-preview')
+    return sfRewardGadgetAvailable(match, seat, card.effect)
+  const pile = match.content.piles.patrol
+  return (
+    match.phase === 'bid' &&
+    match.bids[seat] === null &&
+    !match.content.previews[seat]?.patrol &&
+    Boolean(pile.draw.length || pile.discard.length)
+  )
+}
+
+export function sfDraftGadgetOptions(match: SfDraftMatch, viewer: number | null) {
+  if (viewer === null || !match.seats[viewer]) return []
+  return SF_GADGET_DECK.filter((card) =>
+    sfDraftGadgetAvailable(match, viewer, card.id),
+  ).map((card) => ({
+    id: card.id,
+    title: card.title,
+    ability: card.ability,
+    redemption: card.redemption,
+    command: { type: 'gadget' as const, card: card.id },
+  }))
+}
+
+export function sfUseDraftGadget(match: SfDraftMatch, seat: number, cardId: string) {
+  if (!sfDraftGadgetAvailable(match, seat, cardId)) return false
+  const card = SF_GADGET_DECK.find((entry) => entry.id === cardId)!
+  if (card.effect.trigger === 'patrol-preview') {
+    const id = sfPeekContent(match.content.piles.patrol, () => random(match))
+    if (!id) return false
+    match.content.previews[seat]!.patrol = id
+  } else {
+    match.seats[seat]![card.effect.resource] += card.effect.amount
+  }
+  const inventory = match.content.inventory[seat]!
+  inventory.splice(inventory.indexOf(cardId), 1)
+  match.content.piles.gear.discard.push(cardId)
+  return true
+}
+
+export function sfPassDraftGadgets(match: SfDraftMatch, seat: number) {
+  if (match.phase !== 'reward' || !sfDraftGadgetOptions(match, seat).length)
+    return false
+  match.content.gearPassed[seat] = true
+  return true
+}
+
 export function sfRedeemDraftGear(
   match: SfDraftMatch,
   seat: number,
@@ -732,6 +841,7 @@ export function sfAdvanceDraftRound(match: SfDraftMatch): boolean {
   match.roundBonus = match.nextRoundBonus
   match.nextRoundBonus = 0
   match.phase = 'bid'
+  match.content.gearPassed = match.seats.map(() => false)
   match.bids = match.seats.map(() => null)
   match.outcomes = []
   match.showings = []
@@ -790,6 +900,7 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
         ...match.content.offers[reward.id]!,
       })),
     gear: viewer === null ? [] : [...(match.content.inventory[viewer] ?? [])],
+    gadgetOptions: sfDraftGadgetOptions(match, viewer),
     previews: viewer === null ? {} : { ...match.content.previews[viewer] },
     cast: match.cast.roles.map((row, seat) => ({
       player: match.cast.players[seat],

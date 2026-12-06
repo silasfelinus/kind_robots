@@ -347,6 +347,16 @@
               {{ option.title }} · {{ option.label }}
             </button>
             <button
+              v-for="option in cityView.gadgetOptions"
+              :key="'use-' + option.id"
+              class="sf-ghost sf-t-xs"
+              type="button"
+              :title="option.ability"
+              @click="act(option.command)"
+            >
+              Use {{ option.title }}
+            </button>
+            <button
               v-for="id in cityView.gear"
               :key="id"
               class="sf-ghost sf-t-xs"
@@ -1074,7 +1084,20 @@ const pending = computed<Pending | null>(() => {
           },
         ],
       }
-    if (!view.powerOptions.length) return null
+    if (!view.powerOptions.length) {
+      if (!view.gadgetOptions.length) return null
+      return {
+        title: 'Gadgets',
+        text: 'Use a gadget once, or retain it for a future round or Armor redemption.',
+        options: [
+          ...view.gadgetOptions.map((option) => ({
+            label: option.title + ' · ' + option.ability,
+            command: option.command,
+          })),
+          { label: 'Keep gadgets for later', command: { type: 'gadget-pass' } },
+        ],
+      }
+    }
     return {
       title: 'Signature power',
       text: 'Use an eligible power from this round, or keep it for later.',
@@ -1166,7 +1189,9 @@ const pending = computed<Pending | null>(() => {
       title: card?.title ?? 'Gadget',
       text:
         (card?.text ?? '') +
-        ' Redeem for ' +
+        ' ' +
+        (card?.ability ?? '') +
+        ' Alternatively, redeem for ' +
         (card?.redemption ?? 1) +
         ' Plot Armor before a future bid.',
       options: [

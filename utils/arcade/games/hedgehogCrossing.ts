@@ -1590,6 +1590,7 @@ class BigCrossing {
   camera = BIG_START * TILE - 220
   checkpoint = BIG_START
   checkpointX = W / 2
+  private checkpointParade: number[] = []
   time = BIG_TIME
   tick = 0
   hop: Hop | null = null
@@ -1733,9 +1734,12 @@ class BigCrossing {
     this.cool = 0
     this.dashReserve = this.pantry.dash > 0
     this.failed = false
-    this.followers = []
-    // Recollect lost hoglets, including after a checkpoint restart.
-    this.picked.clear()
+    this.followers = this.checkpointParade.map((origin) => ({
+      x: this.x,
+      row: this.row,
+      origin,
+    }))
+    this.picked = new Set(this.checkpointParade)
   }
   private move(dx: number, dy: number, dash: boolean) {
     const row = this.row + dy
@@ -1777,8 +1781,9 @@ class BigCrossing {
       return []
     })
     const checkpoint = BIG_CHECKPOINTS.find((row) => row === this.row)
-    if (checkpoint !== undefined && checkpoint < this.checkpoint) {
-      this.checkpoint = checkpoint
+    const newCheckpoint = checkpoint !== undefined && checkpoint < this.checkpoint
+    if (newCheckpoint) {
+      this.checkpoint = this.row
       this.checkpointX = this.x
       this.time = BIG_TIME + this.pantry.time * 300
       this.sound.play('pickup')
@@ -1788,6 +1793,10 @@ class BigCrossing {
       this.followers.push({ x: this.x, row: this.row, origin: this.row })
       this.sound.play('pickup')
     }
+    if (newCheckpoint)
+      this.checkpointParade = this.followers.flatMap((h) =>
+        h.origin === undefined ? [] : [h.origin],
+      )
     this.best = Math.min(this.best, this.row)
     if (this.row === 0) {
       this.done = true

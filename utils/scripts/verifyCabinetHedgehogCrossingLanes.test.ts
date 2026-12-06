@@ -679,7 +679,9 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
         pilot(): InputFrame
         done: boolean
         row: number
+        followers: { origin?: number }[]
       } | null
+      golden: number[]
     }
     const big = game.big!
     assert.equal(big.kind, level === 15 ? 'bridge' : 'harvest')
@@ -692,7 +694,10 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
       row: big.row,
       done: big.done,
       lives: game.lives,
+      followers: big.followers.length,
+      golden: game.golden.includes(level / 5),
     })
+    assert.equal(game.golden.includes(level / 5), big.followers.length === 3)
     assert.ok(big.done, 'full scrolling country crossing')
   }
 }
@@ -715,7 +720,9 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
         pilot(): InputFrame
         done: boolean
         row: number
+        followers: { origin?: number }[]
       } | null
+      golden: number[]
     }
     const big = game.big!
     assert.equal(big.kind, level === 25 ? 'thaw' : 'flood')
@@ -728,7 +735,10 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
       row: big.row,
       done: big.done,
       lives: game.lives,
+      followers: big.followers.length,
+      golden: game.golden.includes(level / 5),
     })
+    assert.equal(game.golden.includes(level / 5), big.followers.length === 3)
     assert.ok(big.done, 'full scrolling storm crossing')
   }
 }

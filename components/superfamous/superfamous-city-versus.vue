@@ -71,15 +71,19 @@
             alt=""
             class="absolute inset-0 -z-10 size-full object-cover object-top"
           />
-          <div class="absolute inset-x-0 bottom-0 bg-black/85 p-2">
-            <button class="w-full text-left" type="button" @click="pick(id)">
-              <span class="sf-display block">{{ sfNpc(id).alias }}</span>
-              <span class="sf-t-xs">
-                {{ sfNpc(id).origin }} · {{ sfNpc(id).affinity }}
-              </span>
-            </button>
+          <button
+            class="absolute inset-0"
+            type="button"
+            :aria-label="'Choose ' + sfNpc(id).alias"
+            @click="pick(id)"
+          />
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-black/85 p-2">
+            <span class="sf-display block">{{ sfNpc(id).alias }}</span>
+            <span class="sf-t-xs">
+              {{ sfNpc(id).origin }} · {{ sfNpc(id).affinity }}
+            </span>
             <button
-              class="sf-ghost sf-t-xs mt-1"
+              class="sf-ghost sf-t-xs pointer-events-auto mt-1"
               type="button"
               @click="bioTarget = { id, form: 1, face: 'hero' }"
             >

@@ -7,6 +7,8 @@ import {
   sfNewCityGame,
 } from '../superfamous/cityGame'
 import { SF_LIVE_POWERS } from '../superfamous/cityPowers'
+import { SF_BOARD_POWERS } from '../superfamous/boardPowers'
+import { sfDraftTokens } from '../superfamous/draftMatch'
 import { sfPowerLine } from '../superfamous/powers'
 import {
   sfApplyCityEvent,
@@ -17,7 +19,7 @@ import {
 } from '../superfamous/citySave'
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
 
-assert.equal(SF_LIVE_POWERS.length, 48)
+assert.equal(SF_LIVE_POWERS.length, 66)
 for (const power of SF_LIVE_POWERS)
   assert.ok(sfPowerLine(power.identity)[power.level - 1])
 const stealth = sfNewCityGame(33, ['alien-air', 'magic-fire'])
@@ -152,3 +154,117 @@ assert.equal(dark.powers[0]!.face, 'hero')
 assert.ok(dark.powers[0]!.used.reality) // Changing face never refreshes a capstone.
 
 console.log('Superfamous live signature powers: OK')
+
+assert.equal(SF_BOARD_POWERS.length, 18)
+for (const power of SF_BOARD_POWERS) {
+  for (const face of ['hero', 'villain'] as const) {
+    const game = sfNewCityGame(82, [power.identity, 'alien-fire'])
+    const match = game.match
+    const player = match.seats[0]!
+    player.form = 3
+    player.credits = 5
+    player.armor = 5
+    game.powers[0]!.face = face
+    const effect = power[face]
+    const action = { type: 'power', power: power.id } as const
+    assert.equal(sfCityCommand(game, 0, action), false)
+    assert.ok(sfCityCommand(game, 0, { type: 'seal', allocations: [] }))
+    assert.ok(sfCityCommand(game, 1, { type: 'seal', allocations: [] }))
+    assert.ok(sfCityResolve(game))
+    match.threats.patrol = { count: 4, warned: false, destroyed: false }
+    match.threats.research = { count: 5, warned: false, destroyed: true }
+    game.villain.pressure = 4
+    if (effect.kind === 'recover') {
+      match.bids[0] = [{ id: 'patrol', tokens: 1, armor: 1 }]
+      match.outcomes = match.outcomes.map((lane) =>
+        lane.id === 'patrol'
+          ? { ...lane, contested: true, winners: [1] }
+          : lane,
+      )
+    }
+    if (effect.kind === 'extra-token') {
+      match.nextRoundBonus = 1
+      assert.ok(
+        !sfCityView(game, 0).powerOptions.some(
+          (entry) => entry.command.power === power.id,
+        ),
+      )
+      match.nextRoundBonus = 0
+    }
+    const choices = sfCityView(game, 0).powerOptions.filter(
+      (entry) => entry.command.power === power.id,
+    )
+    const option =
+      choices.find(
+        (entry) =>
+          entry.command.target ===
+          (effect.kind === 'restore'
+            ? 'research'
+            : effect.kind === 'clear' || effect.kind === 'raise'
+              ? 'patrol'
+              : undefined),
+      ) ?? choices[0]!
+    assert.ok(option, power.id + ':' + face)
+    assert.equal(sfCityView(game, null).powerOptions.length, 0)
+    assert.equal(sfCityCommand(game, 1, option.command), false)
+    const resource = player[effect.cost]
+    player[effect.cost] = 0
+    assert.equal(sfCityCommand(game, 0, option.command), false)
+    player[effect.cost] = resource
+    const outcomes = JSON.stringify(match.outcomes)
+    const enemyArmor = match.seats[1]!.armor
+    const beforeRenown = player.renown
+    const armorBefore = player.armor
+    assert.ok(sfCityCommand(game, 0, option.command), power.id + ':' + face)
+    assert.equal(player.renown, beforeRenown + effect.renown)
+    assert.equal(JSON.stringify(match.outcomes), outcomes)
+    assert.equal(sfCityCommand(game, 0, option.command), false)
+    switch (effect.kind) {
+      case 'extra-token':
+        assert.equal(match.nextRoundBonus, 1)
+        assert.equal(sfCityView(game, null).nextRoundBonus, 1)
+        assert.equal(sfDraftTokens(match), 3)
+        assert.ok(sfCityAdvance(game))
+        assert.equal(sfDraftTokens(match), 4)
+        assert.equal(match.nextRoundBonus, 0)
+        break
+      case 'pressure-down':
+        assert.equal(game.villain.pressure, 4 - effect.amount)
+        break
+      case 'pressure-up':
+        assert.equal(game.villain.pressure, 4 + effect.amount)
+        break
+      case 'clear':
+        assert.equal(match.threats.patrol.count, 4 - effect.amount)
+        break
+      case 'clear-all':
+        assert.equal(match.threats.patrol.count, 3)
+        assert.equal(match.threats.research.destroyed, true)
+        break
+      case 'raise':
+        assert.equal(match.threats.patrol.count, 5)
+        assert.equal(match.threats.patrol.warned, true)
+        break
+      case 'restore':
+        assert.deepEqual(match.threats.research, {
+          count: effect.amount,
+          warned: false,
+          destroyed: false,
+        })
+        break
+      case 'armor-all':
+        assert.equal(match.seats[1]!.armor, enemyArmor + effect.amount)
+        break
+      case 'recover':
+        assert.equal(player.armor, armorBefore + effect.amount)
+        break
+      case 'training':
+        assert.equal(
+          Object.values(match.upgrades[0]!).reduce((sum, n) => sum + n, 0),
+          1,
+        )
+        break
+    }
+  }
+}
+console.log('Superfamous board-changing capstones: OK')

@@ -40,8 +40,8 @@
       {
         "level": 3,
         "name": "Jet Wash",
-        "hero": "once/game give all seats 1 extra token next round.",
-        "villain": "once/game announce one ordinary card closed next round."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to give every seat one extra Action Token next round (non-stacking).",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -63,8 +63,8 @@
       {
         "level": 3,
         "name": "Foundation",
-        "hero": "once/game reduce finale threshold by 2.",
-        "villain": "once/game make a chosen Strength contest ignore attribute substitutions."
+        "hero": "Once per game, after rewards, spend 1 Plot Armor to reduce public Doom by up to 2.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to remove up to 3 threats from one non-destroyed location without bounty or contribution and gain 1 Renown."
       }
     ]
   },
@@ -109,8 +109,8 @@
       {
         "level": 3,
         "name": "Time Out",
-        "hero": "once/game protect a quest from negative modifiers.",
-        "villain": "once/game suspend one targeted NPC activation announced with sealed bids."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to remove one threat from every non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -132,8 +132,8 @@
       {
         "level": 3,
         "name": "Science Fair Disaster",
-        "hero": "once/game create an extra training opportunity next round.",
-        "villain": "once/game make one training use Intellect for all contestants."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to schedule one point of training in a chosen non-maxed attribute.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Plot Armor to schedule one point of training in a chosen non-maxed attribute and gain 1 Renown."
       }
     ]
   },
@@ -201,8 +201,8 @@
       {
         "level": 3,
         "name": "Second Life",
-        "hero": "once/game cancel your own failed finale contribution penalty.",
-        "villain": "once/game recover up to two spent tokens next round after losing a contested bid."
+        "hero": "Once per game, after rewards, spend 2 Credits to recover 3 Plot Armor after losing a contested Armor-backed bid.",
+        "villain": "Once per game, after rewards, spend 1 Credits to recover 2 Plot Armor after losing a contested Armor-backed bid and gain 1 Renown."
       }
     ]
   },
@@ -224,8 +224,8 @@
       {
         "level": 3,
         "name": "A Thousand Wings",
-        "hero": "once/game refresh a quest before bidding.",
-        "villain": "once/game refresh an event before bidding."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to remove up to 3 threats from one non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -408,8 +408,8 @@
       {
         "level": 3,
         "name": "Air Traffic Control",
-        "hero": "once/game add an extra face-up quest next round.",
-        "villain": "once/game redirect your sealed bid to another card of same type via allowed precommit fallback."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -431,8 +431,8 @@
       {
         "level": 3,
         "name": "Urban Renewal",
-        "hero": "once/game reduce next scheme threshold 2.",
-        "villain": "once/game replace a training card before bids with a market card."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Plot Armor to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to restore one destroyed location with 2 threats remaining and gain 1 Renown."
       }
     ]
   },
@@ -454,8 +454,8 @@
       {
         "level": 3,
         "name": "Pressure Lock",
-        "hero": "once/game prevent Doom increase on a failed scheme (not finale).",
-        "villain": "once/game make a chosen market contest ignore rival NPC bonuses."
+        "hero": "Once per game, after rewards, spend 2 Credits to reduce public Doom by up to 2.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to remove up to 2 threats from one non-destroyed location without bounty or contribution and gain 1 Renown."
       }
     ]
   },
@@ -500,8 +500,8 @@
       {
         "level": 3,
         "name": "Mad Science",
-        "hero": "once/game create a training or gadget event of your choice next round.",
-        "villain": "once/game reroute one public event reward from Credits to Armor for all."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to schedule one point of training in a chosen non-maxed attribute.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Credits to schedule one point of training in a chosen non-maxed attribute and gain 1 Renown."
       }
     ]
   },
@@ -523,8 +523,8 @@
       {
         "level": 3,
         "name": "Corporate Takeover",
-        "hero": "once/game donate two Credits to gain two Armor and reduce Doom by one.",
-        "villain": "once/game all market rewards are doubled next round (including yours)."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards, spend 2 Credits to increase public Doom by up to 2 and gain 3 Renown."
       }
     ]
   },
@@ -569,8 +569,8 @@
       {
         "level": 3,
         "name": "Wildfire Covenant",
-        "hero": "once/game all seats may reclaim one Armor from lost bids.",
-        "villain": "once/game one chosen quest becomes Magic for all."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 2 Renown."
       }
     ]
   },
@@ -592,8 +592,8 @@
       {
         "level": 3,
         "name": "Stormfront",
-        "hero": "once/game delay one Doom increase.",
-        "villain": "once/game announce all bids on one card next round require one extra token."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Plot Armor to remove one threat from every non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Credits to add up to 3 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -615,8 +615,8 @@
       {
         "level": 3,
         "name": "Grandmother's House",
-        "hero": "once/game create a safe extra quest next round.",
-        "villain": "once/game temporarily close an event next round."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to restore one destroyed location with 0 threats remaining.",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Plot Armor to restore one destroyed location with 2 threats remaining and gain 1 Renown."
       }
     ]
   },
@@ -776,8 +776,8 @@
       {
         "level": 3,
         "name": "Weather Body",
-        "hero": "once/game announce all seats gain an Armor; gain one additional.",
-        "villain": "once/game announce all seats must bid at least two tokens on one card."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards and before round eight, spend 2 Plot Armor to give every seat one extra Action Token next round (non-stacking) and gain 1 Renown."
       }
     ]
   },
@@ -799,8 +799,8 @@
       {
         "level": 3,
         "name": "Crystal City",
-        "hero": "once/game reinforce one filled role and add one scheme contribution.",
-        "villain": "once/game reinforce one role and suppress one enemy modifier."
+        "hero": "Once per game, after rewards and before round eight, spend 2 Credits to remove one threat from every non-destroyed location without bounty or contribution.",
+        "villain": "Once per game, after rewards, spend 1 Plot Armor to increase public Doom by up to 1 and gain 2 Renown."
       }
     ]
   },
@@ -960,8 +960,8 @@
       {
         "level": 3,
         "name": "Zero Gravity",
-        "hero": "once/game announce each seat gains one token next round.",
-        "villain": "once/game announce one ordinary card uses Psychic instead of printed attribute."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Plot Armor to give every seat one extra Action Token next round (non-stacking).",
+        "villain": "Once per game, after rewards and before round eight, spend 1 Credits to add up to 2 threats to one open non-Villain location (maximum five; does not immediately destroy it) and gain 1 Renown."
       }
     ]
   },
@@ -1006,8 +1006,8 @@
       {
         "level": 3,
         "name": "Undertow of Feeling",
-        "hero": "once/game public +1 Armor for all after scheme success.",
-        "villain": "once/game selected rival loses one external modifier on one contested media bid."
+        "hero": "Once per game, after rewards and before round eight, spend 1 Credits to give every seat 1 Plot Armor.",
+        "villain": "Once per game, after rewards, spend 1 Plot Armor to increase public Doom by up to 2 and gain 2 Renown."
       }
     ]
   },

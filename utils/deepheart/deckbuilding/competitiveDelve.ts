@@ -10,13 +10,16 @@ import {
   DELVE_CONTENT_VERSION,
   DELVE_FAMILIES,
   COMPETITIVE_DELVE_HEROES,
+  DELVE_HEROES,
   DELVE_MARKET,
   COMPETITIVE_DELVE_MONSTERS,
+  DELVE_MONSTERS,
   DELVE_ROOMS,
 } from './delveCatalog'
 
 const deck = deckEngine(DELVE_FAMILIES)
 const ROUNDS = 9
+export const COMPETITIVE_EXPANDED_CONTENT = 'delve-competitive-2'
 type Player = {
   id: string
   hero: string | null
@@ -31,6 +34,7 @@ export type DelveCommand =
   | { type: 'hero' | 'play' | 'fight' | 'room' | 'buy' | 'evolve'; id: string }
   | { type: 'advance' | 'end' }
 export interface DelveState {
+  expandedContent?: true
   rng: number
   round: number
   turn: number
@@ -65,8 +69,7 @@ function shuffle(state: DelveState, values: string[]) {
   }
   return result
 }
-const monster = (id: string) =>
-  COMPETITIVE_DELVE_MONSTERS.find((entry) => entry.id === id)!
+const monster = (id: string) => DELVE_MONSTERS.find((entry) => entry.id === id)!
 const room = (id: string) => DELVE_ROOMS.find((entry) => entry.id === id)!
 const family = (id: string) => DELVE_FAMILIES.find((entry) => entry.id === id)!
 const active = (state: DelveState) => state.players[state.order[state.turn]!]!
@@ -89,12 +92,13 @@ function startDepth(state: DelveState) {
   )
   state.market = []
   fillMarket(state)
-  const enemies = COMPETITIVE_DELVE_MONSTERS.filter(
+  const pool = state.expandedContent
+    ? DELVE_MONSTERS
+    : COMPETITIVE_DELVE_MONSTERS
+  const enemies = pool.filter(
     (entry) => entry.depth === state.depth && !entry.boss,
   )
-  const boss = COMPETITIVE_DELVE_MONSTERS.find(
-    (entry) => entry.depth === state.depth && entry.boss,
-  )!
+  const boss = pool.find((entry) => entry.depth === state.depth && entry.boss)!
   state.monsterQueue = shuffle(
     state,
     enemies.map((entry) => entry.id),
@@ -112,6 +116,9 @@ function create(config: MatchConfig): DelveState {
   if (ids.length < 2 || ids.length > 4 || new Set(ids).size !== ids.length)
     throw new Error('Invalid delve seats.')
   const state: DelveState = {
+    ...(config.contentVersion === COMPETITIVE_EXPANDED_CONTENT
+      ? { expandedContent: true as const }
+      : {}),
     rng: config.seed | 0,
     round: 0,
     turn: 0,
@@ -140,7 +147,9 @@ function create(config: MatchConfig): DelveState {
   }
   state.heroes = shuffle(
     state,
-    COMPETITIVE_DELVE_HEROES.map((entry) => entry.id),
+    (state.expandedContent ? DELVE_HEROES : COMPETITIVE_DELVE_HEROES).map(
+      (entry) => entry.id,
+    ),
   )
   startDepth(state)
   return state
@@ -219,9 +228,7 @@ function apply(
   const state = structuredClone(previous)
   const player = active(state)
   if (command.type === 'hero') {
-    const hero = COMPETITIVE_DELVE_HEROES.find(
-      (entry) => entry.id === command.id,
-    )!
+    const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
     player.hero = hero.id
     player.deck = deck.create(
       player.id,
@@ -454,3 +461,10 @@ export const DEEPHEART_COMPETITIVE_RULES: MatchRules<
   terminalResult,
   cpuChoice,
 }
+
+/** New matches opt in; legacy competitive-1 snapshots/replays retain their original pool. */
+export const DEEPHEART_EXPANDED_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_RULES =
+  {
+    ...DEEPHEART_COMPETITIVE_RULES,
+    contentVersion: COMPETITIVE_EXPANDED_CONTENT,
+  }

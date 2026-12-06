@@ -38,7 +38,10 @@ export interface OnlineMatchStore {
   ): Promise<boolean>
   list(userId: number): Promise<StoredOnlineMatch[]>
 }
-export type ResolveRules = (game: string) => Rules | null
+export type ResolveRules = (
+  game: string,
+  config?: Pick<MatchConfig, 'rulesVersion' | 'contentVersion'>,
+) => Rules | null
 export class OnlineMatchError extends Error {
   constructor(
     readonly code:
@@ -63,7 +66,7 @@ const member = (match: OnlineMatch, user: number) =>
     (seat) => seat.kind === 'human' && seat.userId === user,
   )
 function requireRules(resolve: ResolveRules, match: OnlineMatch): Rules {
-  const rules = resolve(match.game)
+  const rules = resolve(match.game, match.config)
   if (
     !rules ||
     rules.rulesVersion !== match.config.rulesVersion ||

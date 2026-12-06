@@ -8,9 +8,14 @@ import {
   type MatchConfig,
   type MatchSeat,
 } from '../multiplayer/match'
-import { DEEPHEART_COMPETITIVE_RULES as rules } from '../deepheart/deckbuilding/competitiveDelve'
+import {
+  DEEPHEART_COMPETITIVE_RULES as rules,
+  DEEPHEART_EXPANDED_COMPETITIVE_RULES as expanded,
+} from '../deepheart/deckbuilding/competitiveDelve'
 import {
   DELVE_FAMILIES,
+  DELVE_HEROES,
+  DELVE_MONSTERS,
   COMPETITIVE_DELVE_HEROES,
   COMPETITIVE_DELVE_MONSTERS,
   DELVE_ROOMS,
@@ -195,4 +200,87 @@ for (const type of ['hero', 'play', 'fight', 'room', 'buy', 'evolve', 'end'])
 assert.ok(winners.size > 1)
 console.log(
   'Deepheart: 36 complete seeded competitive matches with replay and card conservation.',
+)
+
+const expandedConfig = {
+  ...compatibilityConfig,
+  contentVersion: expanded.contentVersion,
+}
+const expandedStart = createMatch(expandedConfig, expanded)
+assert.equal(expandedStart.state.heroes.length, 12)
+assert.deepEqual(
+  [...expandedStart.state.heroes].sort(),
+  DELVE_HEROES.map((hero) => hero.id).sort(),
+)
+assert.equal(expandedStart.state.monsterQueue.length, 10)
+assert.equal(
+  new Set([
+    ...expandedStart.state.monsters.map((enemy) => enemy.id),
+    ...expandedStart.state.monsterQueue,
+  ]).size,
+  13,
+)
+assert.ok(
+  expandedStart.state.monsterQueue.every((id) =>
+    DELVE_MONSTERS.some((enemy) => enemy.id === id && enemy.depth === 1),
+  ),
+)
+assert.throws(() => createMatch(expandedConfig, rules), /Invalid match/)
+assert.throws(() => createMatch(compatibilityConfig, expanded), /Invalid match/)
+assert.equal(
+  createMatch(compatibilityConfig, rules).state.expandedContent,
+  undefined,
+)
+for (const count of [2, 3, 4]) {
+  for (let seed = 1; seed <= 4; seed++) {
+    const config: MatchConfig = {
+      ...expandedConfig,
+      id: 'expanded-' + count + '-' + seed,
+      seed,
+      seats: Array.from({ length: count }, (_, i): MatchSeat =>
+        i === 0
+          ? { id: 'p0', kind: 'human', userId: 1 }
+          : { id: 'p' + i, kind: 'cpu' },
+      ),
+    }
+    let record = createMatch(config, expanded)
+    const draft = expanded
+      .legalActions(record.state, 'p0')
+      .find((command) => command.type === 'hero' && command.id === 'idris')!
+    const first = applyHumanCommand(record, expanded, 1, {
+      matchId: config.id,
+      game: config.game,
+      expectedRevision: 0,
+      requestId: 'expanded-draft',
+      command: draft,
+    })
+    assert.ok(first.ok)
+    record = first.record
+    while (!expanded.terminalResult(record.state)) {
+      const actor = expanded.activeSeats(record.state)[0]!
+      const legal = expanded.legalActions(record.state, actor)
+      const next =
+        actor === 'p0'
+          ? applyHumanCommand(record, expanded, 1, {
+              matchId: config.id,
+              game: config.game,
+              expectedRevision: record.revision,
+              requestId: 'expanded-' + record.revision,
+              command: expanded.cpuChoice(
+                expanded.playerView(record.state, actor),
+                legal,
+              ),
+            })
+          : applyNextCpuCommand(record, expanded)
+      assert.ok(next?.ok)
+      record = next.record
+      assert.ok(record.revision < 1500)
+      for (const player of record.state.players)
+        if (player.deck) engine.assertValid(player.deck)
+    }
+    assert.deepEqual(replayMatch(config, expanded, record.events), record)
+  }
+}
+console.log(
+  'Deepheart: 12 expanded competitive simulations and legacy compatibility verified.',
 )

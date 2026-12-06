@@ -136,7 +136,7 @@ for (const definition of SF_OUTCOME_POWERS) {
         level: 1,
       }
       assert.equal(sfCityCommand(game, 0, command), false, 'old relationship')
-      delete game.relationships.active[0]![effect.role]
+      Reflect.deleteProperty(game.relationships.active[0]!, effect.role)
     }
     if (effect.trigger === 'reinforced-role' && effect.role) {
       match.cast.roles[0]![effect.role] = {

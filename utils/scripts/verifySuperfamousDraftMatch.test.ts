@@ -22,6 +22,7 @@ import {
   sfSealDraftBid,
   sfSettleDraftReward,
   type SfDraftMatch,
+  type SfDraftAllocation,
   type SfDraftStats,
 } from '../superfamous/draftMatch'
 import { sfLastCallCard } from '../superfamous/lastCall'
@@ -189,7 +190,7 @@ for (const power of SF_BID_POWERS) {
       game.seats[0]!.credits = 2
     }
     assert.ok(sfSealDraftBid(game, 0, [marked, { ...marked, id: wrongLane }]))
-    const otherBid = { id: wrongLane, tokens: 1, armor: 0 }
+    const otherBid: SfDraftAllocation = { id: wrongLane, tokens: 1, armor: 0 }
     if (effect.kind === 'sidekick' || effect.kind === 'nemesis')
       game.cast.roles[0]![effect.kind] = {
         npc: game.cast.deck[0]!,

@@ -1,10 +1,8 @@
 // Silas, 2026-12-01 PT: "We seem to have fully lost the link to [Monstrique]
 // even on admin accounts. It should only be visible on admin accounts, but I
 // should see it and the links."
-// Silas, 2026-12-02 PT, after the t-013 handoff: "We should be public and
-// ready to go" -> everyone, listed under Play, no promotion. The Play game is
-// open to every viewer (general edition; mature stays adult + opt-in, never
-// CHILD). The Studio preview stays admin-only.
+// Silas, 2026-12-05 PT: move Monstrique to Admin navigation. Preserve the
+// public general-edition direct route and the Studio's existing access gates.
 //
 // Pins the navigation matrix for both MONSTRIQUE tabs through the same
 // pipeline channelContentStore.visibleChannels runs: role filter, permission
@@ -129,7 +127,7 @@ for (const [name, { user, studio }] of Object.entries(viewers)) {
   const routes = navRoutes(user)
   const visible = visibleFor(user)
   for (const [route, sees, role] of [
-    [GAME, true, ''],
+    [GAME, false, ''],
     [STUDIO, studio, 'ADMIN'],
   ] as const) {
     assert.equal(
@@ -143,8 +141,8 @@ for (const [name, { user, studio }] of Object.entries(viewers)) {
     assert.equal(access.matched, true, `${route} is in the navigation graph`)
     assert.equal(
       access.allowed,
-      sees,
-      `${name}: direct route ${route} should be ${sees ? 'open' : 'guarded'}`,
+      route === GAME || sees,
+      `${name}: direct route access must preserve the edition gates`,
     )
     assert.equal(access.requiredRole || '', role)
   }
@@ -154,7 +152,7 @@ const game = channels
   .find((channel) => channel.channelKey === 'arcade')
   ?.tabs.find((tab) => tab.route === GAME)
 assert.ok(game, 'the Play tab for the general edition exists')
-assert.equal(game.navigation, true)
+assert.equal(game.navigation, false)
 assert.ok(!game.requiredRole, 'the Play tab is public: no requiredRole')
 assert.ok(
   !game.requiredPermission,
@@ -165,6 +163,7 @@ const studio = channels
   ?.tabs.find((tab) => tab.route === STUDIO)
 assert.ok(studio, 'the Admin Studio tab exists')
 assert.equal(studio.navigation, true)
+assert.ok(!studio.parentTabKey, 'Studio belongs directly in Admin navigation')
 assert.equal(
   studio.requiredPermission,
   'adult',
@@ -194,5 +193,5 @@ assert.match(
 )
 
 console.log(
-  'Monstrique nav visibility: every viewer sees and can open the Play game; admins see the Studio with mature on or off; guests, users, CHILD and CHILD+ADMIN are kept out of the Studio',
+  'Monstrique nav visibility: Play direct route preserved; Studio is directly in Admin navigation, with adult access gates preserved',
 )

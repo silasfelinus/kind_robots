@@ -2,7 +2,6 @@
 contentType: tab
 channelKey: admin
 tabKey: monstress-convention
-parentTabKey: retired
 navigation: true
 label: Monstrique Studio
 title: Monstrique · Studio

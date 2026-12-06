@@ -104,6 +104,14 @@
           >
             ACHIEVEMENTS ★
           </button>
+          <button
+            type="button"
+            class="cap-menu-back"
+            data-testid="space-couch-main-quests"
+            @click="titlePanel = 'quests'"
+          >
+            QUESTS ✦
+          </button>
         </div>
         <div
           v-if="titlePanel === 'home' && confirmNewVoyage && run"
@@ -170,6 +178,23 @@
           <h2>ACHIEVEMENTS</h2>
           <div class="cap-menu-achievements max-h-64 min-h-0 overflow-y-auto">
             <GameAchievementStrip game="game-of-captains" />
+          </div>
+          <button
+            type="button"
+            class="cap-menu-back"
+            @click="titlePanel = 'home'"
+          >
+            ← MAIN MENU
+          </button>
+        </section>
+        <section
+          v-if="titlePanel === 'quests'"
+          class="cap-menu-detail"
+          aria-label="Voyage quests"
+        >
+          <h2>CAPTAIN'S ASSIGNMENTS</h2>
+          <div class="max-h-64 min-h-0 overflow-y-auto">
+            <kr-quest-board game="game-of-captains" />
           </div>
           <button
             type="button"
@@ -438,6 +463,11 @@
                   : 'The current voyage will be kept.'
               }}
               Achievements and account-owned alien discoveries are unchanged.
+              {{
+                store.backupPreview.quests
+                  ? 'Quest progress will be replaced with the backup copy.'
+                  : 'Quest progress will be kept.'
+              }}
             </p>
             <button type="button" @click="store.cancelVoyageBackup()">
               CANCEL
@@ -2120,7 +2150,7 @@ function onOriginArtError(event: Event, id: string) {
 }
 const atTitle = ref(true)
 const titlePanel = ref<
-  'home' | 'settings' | 'achievements' | 'log' | 'opening' | 'aliens'
+  'home' | 'settings' | 'achievements' | 'quests' | 'log' | 'opening' | 'aliens'
 >('home')
 const confirmNewVoyage = ref(false)
 function openCouchMenu() {

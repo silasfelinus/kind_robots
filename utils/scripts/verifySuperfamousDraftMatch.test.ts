@@ -587,7 +587,10 @@ const variant = sfNewDraftMatch(7, [stats, stats], {}, rules)
 assert.equal(sfSealDraftBid(variant, 0, [entry('training', 2)]), null)
 assert.equal(sfSealDraftBid(variant, 1, [entry('training')]), null)
 assert.ok(sfResolveDraftRound(variant))
-assert.deepEqual(variant.showings.map((showing) => showing.die), [0, 0])
+assert.deepEqual(
+  variant.showings.map((showing) => showing.die),
+  [0, 0],
+)
 assert.equal(variant.seats[0]!.credits, 2)
 assert.equal(variant.seats[1]!.credits, 3)
 assert.equal(variant.grudges[1]![0], true)
@@ -596,7 +599,10 @@ assert.ok(sfAdvanceDraftRound(variant))
 assert.equal(sfSealDraftBid(variant, 0, [entry('training', 1)]), null)
 assert.equal(sfSealDraftBid(variant, 1, [entry('training', 2)]), null)
 assert.ok(sfResolveDraftRound(variant))
-assert.equal(variant.showings.find((showing) => showing.seat === 1)?.grudgeBonus, 1)
+assert.equal(
+  variant.showings.find((showing) => showing.seat === 1)?.grudgeBonus,
+  1,
+)
 assert.equal(variant.grudges[1]![0], false)
 assert.equal(variant.grudges[0]![1], true)
 
@@ -607,7 +613,12 @@ assert.ok(sfResolveDraftRound(armorVariant))
 assert.equal(armorVariant.seats[0]!.armor, 2)
 assert.equal(armorVariant.seats[0]!.credits, 2)
 for (const tieRule of ['villain', 'seeded'] as const) {
-  const tied = sfNewDraftMatch(9, [stats, stats], {}, { clashDie: false, tieRule })
+  const tied = sfNewDraftMatch(
+    9,
+    [stats, stats],
+    {},
+    { clashDie: false, tieRule },
+  )
   for (let seat = 0; seat < 2; seat++)
     assert.equal(sfSealDraftBid(tied, seat, [entry('training')]), null)
   const copy = JSON.parse(JSON.stringify(tied)) as SfDraftMatch

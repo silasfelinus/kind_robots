@@ -25,7 +25,7 @@ const entry = [
   "const ledgerMode = location.search.includes('ledger=1')",
   "if (ledgerMode) window.__matchRequest = async () => [1,2,3].map(n => ({ id: 'ledger-win-' + n, game: 'deepheart', status: 'finished', seatId: 'seat-0', completedOutcome: 'win' })).concat([{ id: 'ledger-resign', game: 'deepheart', status: 'resigned', seatId: 'seat-0', completedOutcome: 'win' }])",
   "const app = createApp({ render: () => ledgerMode ? h(Ledger) : h(Board, { mode: 'online' }) })",
-  "app.use(createPinia())",
+  'app.use(createPinia())',
   "app.component('KrQuestBoard', QuestBoard)",
   "app.component('Icon', () => null)",
   "app.component('DeepheartOnlineRecap', Recap)",
@@ -231,19 +231,38 @@ try {
       await inside(openLedger, 'quest launcher')
       await openLedger.click()
       await inside(ledger, 'Lantern Ledger')
-      await page.waitForFunction(() => document.querySelector('[data-testid="quest-ever-online-victory"] [role="progressbar"]')?.getAttribute('aria-valuenow') === '3')
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector(
+              '[data-testid="quest-ever-online-victory"] [role="progressbar"]',
+            )
+            ?.getAttribute('aria-valuenow') === '3',
+      )
       await victory.scrollIntoViewIfNeeded()
       await inside(claim, 'online quest claim')
       await page.screenshot({ path: path.join(out, width + '-ledger.png') })
       await claim.click()
-      await page.waitForFunction(() => document.querySelector('[data-testid="quest-stars"] strong')?.textContent === '6')
+      await page.waitForFunction(
+        () =>
+          document.querySelector('[data-testid="quest-stars"] strong')
+            ?.textContent === '6',
+      )
       assert.equal(await claim.isDisabled(), true)
       await page.keyboard.press('Escape')
       await ledger.waitFor({ state: 'hidden' })
       await openLedger.click()
       await ledger.waitFor({ state: 'visible' })
-      await page.waitForFunction(() => !document.body.textContent.includes('Checking completed online matches'))
-      const snapshot = () => page.evaluate(() => JSON.parse(localStorage.getItem('kr-quests:deepheart')))
+      await page.waitForFunction(
+        () =>
+          !document.body.textContent.includes(
+            'Checking completed online matches',
+          ),
+      )
+      const snapshot = () =>
+        page.evaluate(() =>
+          JSON.parse(localStorage.getItem('kr-quests:deepheart')),
+        )
       let saved = await snapshot()
       assert.equal(saved.receipts.length, 3)
       assert.equal(saved.evergreen.counts['online-delve-victory'], 3)
@@ -253,7 +272,12 @@ try {
       await page.reload()
       await openLedger.click()
       await ledger.waitFor({ state: 'visible' })
-      await page.waitForFunction(() => !document.body.textContent.includes('Checking completed online matches'))
+      await page.waitForFunction(
+        () =>
+          !document.body.textContent.includes(
+            'Checking completed online matches',
+          ),
+      )
       saved = await snapshot()
       assert.equal(saved.receipts.length, 3)
       assert.equal(saved.stars, 6)

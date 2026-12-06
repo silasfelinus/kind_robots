@@ -2,6 +2,11 @@ name: Deepheart online browser
 on:
   pull_request:
     paths:
+      - 'components/deepheart/deepheart-title.vue'
+      - 'pages/admin/deepheart/deck-review.vue'
+      - 'stores/deepheartStore.ts'
+      - 'utils/deepheart/accountBackup.ts'
+      - 'utils/deepheart/deckReview.ts'
       - 'components/deepheart/deepheart-new-modes.vue'
       - 'components/deepheart/deepheart-online-recap.vue'
       - 'components/deepheart/deepheart-quest-menu.vue'

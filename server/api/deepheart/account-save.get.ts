@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
       select: { payload: true, revision: true, updatedAt: true },
     })
     if (!row) return { success: true, data: { save: null, revision: null } }
-    const save = parseDeepheartBackup(row.payload)
+    const save = parseDeepheartBackup(row.payload, user.id)
     return {
       success: true,
       data: { save, revision: row.revision, updatedAt: row.updatedAt },

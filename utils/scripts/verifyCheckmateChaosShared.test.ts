@@ -24,10 +24,7 @@ const config: SharedConfig = {
   scenario: null,
 }
 
-function choose(
-  match: SharedMatch,
-  id?: string,
-): SharedCommand {
+function choose(match: SharedMatch, id?: string): SharedCommand {
   for (const turn of sharedTurns(match)) {
     if (id ? turn.card?.instanceId === id : !turn.card) return turn
   }
@@ -36,7 +33,7 @@ function choose(
 
 function inventory(match: SharedMatch): string[] {
   return [
-    ...match.row.flatMap((card) => card ? [card.instanceId] : []),
+    ...match.row.flatMap((card) => (card ? [card.instanceId] : [])),
     ...match.pile.deck.map((card) => card.instanceId),
     ...match.pile.discard.map((card) => card.instanceId),
     ...match.board.slots.map((slot) => slot.instanceId),
@@ -54,7 +51,9 @@ const view = sharedView(root)
 assert.deepEqual(view.row, root.row)
 assert.ok(!('pile' in view) && !('history' in view) && !('rng' in view))
 assert.ok(!JSON.stringify(view).includes(root.pile.deck[0]!.instanceId))
-assert.throws(() => createSharedMatch({ ...config, poolVersion: 'bad' as never }))
+assert.throws(() =>
+  createSharedMatch({ ...config, poolVersion: 'bad' as never }),
+)
 
 const skip = choose(root)
 const skipped = applySharedTurn(root, skip)
@@ -86,15 +85,24 @@ const played = applySharedTurn(fixture, turn)
 assert.equal(played.row[0]?.instanceId, 'a')
 assert.equal(played.row[1]?.instanceId, 'd')
 assert.equal(played.row[2]?.instanceId, 'c')
-assert.deepEqual(played.pile.discard.map((card) => card.instanceId), ['b'])
+assert.deepEqual(
+  played.pile.discard.map((card) => card.instanceId),
+  ['b'],
+)
 assert.deepEqual(inventory(played), inventory(fixture))
 assert.throws(() => applySharedTurn(played, { ...turn, expectedPly: 1 }))
-assert.throws(() => applySharedTurn(fixture, {
-  ...turn, card: { ...turn.card!, cardId: 'switcheroo' },
-}))
-assert.throws(() => applySharedTurn(fixture, {
-  ...turn, move: { from: 128, to: 128 },
-}))
+assert.throws(() =>
+  applySharedTurn(fixture, {
+    ...turn,
+    card: { ...turn.card!, cardId: 'switcheroo' },
+  }),
+)
+assert.throws(() =>
+  applySharedTurn(fixture, {
+    ...turn,
+    move: { from: 128, to: 128 },
+  }),
+)
 
 // Black plays the still-visible duplicate, reusing the discard pile.
 const black = applySharedTurn(played, choose(played, 'a'))
@@ -121,18 +129,30 @@ assert.deepEqual(expired.row, active.row)
 assert.equal(expired.pile.discard[0]?.instanceId, 'guard')
 assert.deepEqual(inventory(expired), inventory(exhausted))
 
-const repeated = applySharedTurn({
-  ...root, history: Array(4).fill(sharedRepetitionKey(skipped)),
-}, skip)
+const repeated = applySharedTurn(
+  {
+    ...root,
+    history: Array(4).fill(sharedRepetitionKey(skipped)),
+  },
+  skip,
+)
 assert.deepEqual(repeated.result, { kind: 'draw', reason: 'fivefold' })
 assert.equal([...sharedTurns(repeated)].length, 0)
 assert.throws(() => applySharedTurn(repeated, skip))
-assert.notEqual(sharedRepetitionKey(root), sharedRepetitionKey({
-  ...root, pile: { ...root.pile, rng: root.pile.rng + 1 },
-}))
-assert.notEqual(sharedRepetitionKey(root), sharedRepetitionKey({
-  ...root, row: [root.row[1], root.row[0], root.row[2]],
-}))
+assert.notEqual(
+  sharedRepetitionKey(root),
+  sharedRepetitionKey({
+    ...root,
+    pile: { ...root.pile, rng: root.pile.rng + 1 },
+  }),
+)
+assert.notEqual(
+  sharedRepetitionKey(root),
+  sharedRepetitionKey({
+    ...root,
+    row: [root.row[1], root.row[0], root.row[2]],
+  }),
+)
 
 let state = root
 const commands: SharedCommand[] = []
@@ -141,13 +161,21 @@ for (let ply = 0; ply < 12 && !state.result; ply++) {
   // Exercise an actual card on alternating turns where one is available.
   if (ply % 2 === 0) {
     for (const turn of sharedTurns(state)) {
-      if (turn.card) { selected = turn; break }
+      if (turn.card) {
+        selected = turn
+        break
+      }
     }
   }
   commands.push(selected)
   state = applySharedTurn(state, selected)
   assert.deepEqual(inventory(state), inventory(root))
 }
-assert.deepEqual(replayShared(config, JSON.parse(JSON.stringify(commands))), state)
+assert.deepEqual(
+  replayShared(config, JSON.parse(JSON.stringify(commands))),
+  state,
+)
 assert.equal(JSON.stringify(root), original)
-console.log('Checkmate Chaos shared-row, recycling, privacy and replay fixtures passed')
+console.log(
+  'Checkmate Chaos shared-row, recycling, privacy and replay fixtures passed',
+)

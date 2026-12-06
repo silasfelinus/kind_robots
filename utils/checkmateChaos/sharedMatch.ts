@@ -21,16 +21,42 @@ export const SHARED_POOL_VERSION = 'shared-pool-v1'
 // A frozen, ownership-independent introductory pool. Balance changes
 // require a new pool version so existing accepted logs remain replayable.
 export const SHARED_POOL = [
-  'pawn-parade', 'pawn-parade', 'horse-trade', 'horse-trade',
-  'bishop-bargain', 'rook-relay', 'court-dance', 'switcheroo',
-  'change-of-plans', 'new-vocation', 'tower-to-trot', 'tower-to-temple',
-  'royal-disguise', 'reinforcement', 'reinforcement', 'advance-party',
-  'side-step', 'backstep', 'little-detour', 'clear-the-air',
-  'rook-guard', 'bishop-guard', 'knight-guard', 'pawn-guard',
-  'pawn-garden', 'light-dark-repeat', 'pawn-sidecar', 'knight-skyhook',
-  'knight-escort', 'bishop-apprentice', 'rook-looking-glass',
-  'knight-foundry', 'pawn-skates', 'queen-s-wings',
-  'drawbridge-jam', 'short-march',
+  'pawn-parade',
+  'pawn-parade',
+  'horse-trade',
+  'horse-trade',
+  'bishop-bargain',
+  'rook-relay',
+  'court-dance',
+  'switcheroo',
+  'change-of-plans',
+  'new-vocation',
+  'tower-to-trot',
+  'tower-to-temple',
+  'royal-disguise',
+  'reinforcement',
+  'reinforcement',
+  'advance-party',
+  'side-step',
+  'backstep',
+  'little-detour',
+  'clear-the-air',
+  'rook-guard',
+  'bishop-guard',
+  'knight-guard',
+  'pawn-guard',
+  'pawn-garden',
+  'light-dark-repeat',
+  'pawn-sidecar',
+  'knight-skyhook',
+  'knight-escort',
+  'bishop-apprentice',
+  'rook-looking-glass',
+  'knight-foundry',
+  'pawn-skates',
+  'queen-s-wings',
+  'drawbridge-jam',
+  'short-march',
 ] as const
 
 export type SharedConfig = {
@@ -51,8 +77,7 @@ export type SharedRow = [
 export type SharedCommand = VariantTurn & { expectedPly: number }
 
 export type SharedOutcome =
-  | VariantOutcome
-  | { kind: 'draw'; reason: 'fivefold' }
+  VariantOutcome | { kind: 'draw'; reason: 'fivefold' }
 
 export type SharedMatch = {
   board: VariantState
@@ -77,7 +102,9 @@ export function sharedRepetitionKey(
     board.lastDestination[1],
     board.lastDestination[-1],
     board.slots.map((slot) => [
-      slot.instanceId, slot.cardId, slot.owner,
+      slot.instanceId,
+      slot.cardId,
+      slot.owner,
       slot.expiresPly === null ? null : slot.expiresPly - board.ply,
     ]),
     row.map((card) => card?.instanceId ?? null),
@@ -94,11 +121,11 @@ function adjudicate(match: SharedMatch): SharedMatch {
   return {
     ...match,
     history,
-    result: terminal ?? (
-      history.filter((item) => item === key).length >= 5
+    result:
+      terminal ??
+      (history.filter((item) => item === key).length >= 5
         ? { kind: 'draw', reason: 'fivefold' }
-        : null
-    ),
+        : null),
   }
 }
 
@@ -108,8 +135,11 @@ export function createSharedMatch(config: SharedConfig): SharedMatch {
     config.catalogVersion !== CATALOG_VERSION ||
     config.poolVersion !== SHARED_POOL_VERSION ||
     !Number.isSafeInteger(config.seed) ||
-    ![null, 'alternate-destination', 'pawn-after-move'].includes(config.scenario)
-  ) throw new Error('Invalid shared match configuration')
+    ![null, 'alternate-destination', 'pawn-after-move'].includes(
+      config.scenario,
+    )
+  )
+    throw new Error('Invalid shared match configuration')
 
   let pile = createPile(SHARED_POOL, config.seed, 'shared')
   const row: SharedRow = [null, null, null]
@@ -137,7 +167,8 @@ export function applySharedTurn(
     Object.keys(command).some(
       (key) => !['expectedPly', 'card', 'move', 'pawnSquare'].includes(key),
     )
-  ) throw new Error('Stale or invalid shared turn')
+  )
+    throw new Error('Stale or invalid shared turn')
 
   const played = command.card
   const index = played
@@ -179,7 +210,7 @@ export function sharedView(match: SharedMatch) {
   return {
     board: structuredClone(match.board),
     result: match.result ? { ...match.result } : null,
-    row: match.row.map((card) => card ? { ...card } : null),
+    row: match.row.map((card) => (card ? { ...card } : null)),
     deckCount: match.pile.deck.length,
     discard: match.pile.discard.map((card) => ({ ...card })),
     revision: match.board.ply,

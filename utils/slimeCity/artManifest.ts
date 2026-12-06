@@ -393,7 +393,9 @@ export const SLIME_CITY_ART = {
     'merc-colossus-umbrella-desk': 284368,
     'merc-colossus-key-desk': 284371,
     'merc-colossus-sock-desk': 284374,
-    'merc-colossus-denture-desk': 284377,
+    // Grandmaw Chompers L1-L3 redo 2026-12-06 PT (Conductor CHOMPERS-KONTEXT-2026-12-06):
+    // krea2 design plus Kontext denture edits; @2 and @3 are in evolutions.
+    'merc-colossus-denture-desk': 287371,
     'merc-colossus-leash-desk': 284380,
     'merc-colossus-unclaimed': 284383,
     // 2026-12-03 PT mythic wave (t-084, conductor MYTHIC-WAVE-T080.yaml):
@@ -1429,8 +1431,8 @@ export const SLIME_CITY_ART = {
     'merc-colossus-key-desk@3': 284373,
     'merc-colossus-sock-desk@2': 284375,
     'merc-colossus-sock-desk@3': 284376,
-    'merc-colossus-denture-desk@2': 284378,
-    'merc-colossus-denture-desk@3': 284379,
+    'merc-colossus-denture-desk@2': 287374,
+    'merc-colossus-denture-desk@3': 287376,
     'merc-colossus-leash-desk@2': 284381,
     'merc-colossus-leash-desk@3': 284382,
     // 2026-12-03 PT mythic wave (t-084): 31 of 40 L2/L3 stages; the 9

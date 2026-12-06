@@ -11,6 +11,7 @@ on:
       - 'utils/scripts/verifyCheckmateChaosConstructed.test.ts'
       - 'utils/scripts/verifyCheckmateChaosShared.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCpu.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosCpuMatches.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCatalogExecution.test.ts'
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
@@ -34,6 +35,7 @@ on:
       - 'utils/scripts/verifyCheckmateChaosConstructed.test.ts'
       - 'utils/scripts/verifyCheckmateChaosShared.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCpu.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosCpuMatches.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCatalogExecution.test.ts'
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
@@ -95,5 +97,7 @@ jobs:
         run: npx tsx utils/scripts/verifyCheckmateChaosShared.test.ts
       - name: Variant-aware CPU fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosCpu.test.ts
+      - name: Complete CPU match simulations
+        run: npx tsx utils/scripts/verifyCheckmateChaosCpuMatches.test.ts
       - name: Preserve Chessweeper engine behavior
         run: npm run test:chessweeper-seeded

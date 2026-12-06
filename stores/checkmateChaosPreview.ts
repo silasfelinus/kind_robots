@@ -23,14 +23,22 @@ export const useCheckmateChaosPreviewStore = defineStore(
     const cpuBusy = ref(false)
     const cpuError = ref('')
     let activeSearch: ReturnType<typeof requestCpuTurn> | null = null
-    const cpuTurn = computed(() => Boolean(game.value && !game.value.result &&
-      activeOpponent.value === 'cpu' && game.value.position.t === -1))
+    const cpuTurn = computed(() =>
+      Boolean(
+        game.value &&
+        !game.value.result &&
+        activeOpponent.value === 'cpu' &&
+        game.value.position.t === -1,
+      ),
+    )
     const selected = ref<number | null>(null)
     const pending = ref<Move[]>([])
     const rotate = ref(true)
     const handoff = ref(false)
     const moves = computed(() =>
-      game.value && !game.value.result && !cpuTurn.value ? legalMoves(game.value.position) : [],
+      game.value && !game.value.result && !cpuTurn.value
+        ? legalMoves(game.value.position)
+        : [],
     )
     const targets = computed(() =>
       moves.value.filter((move) => move.from === selected.value),
@@ -40,7 +48,9 @@ export const useCheckmateChaosPreviewStore = defineStore(
         { length: 64 },
         (_, index) => Math.floor(index / 8) * 16 + (index % 8),
       )
-      return activeOpponent.value === 'local' && rotate.value && game.value?.position.t === -1
+      return activeOpponent.value === 'local' &&
+        rotate.value &&
+        game.value?.position.t === -1
         ? board.reverse()
         : board
     })
@@ -54,7 +64,8 @@ export const useCheckmateChaosPreviewStore = defineStore(
 
     async function runCpu() {
       const current = game.value
-      if (!import.meta.client || !current || !cpuTurn.value || activeSearch) return
+      if (!import.meta.client || !current || !cpuTurn.value || activeSearch)
+        return
       cpuBusy.value = true
       cpuError.value = ''
       try {
@@ -68,10 +79,16 @@ export const useCheckmateChaosPreviewStore = defineStore(
         if (activeSearch !== search || game.value !== current) return
         activeSearch = null
         if (reply.kind !== 'chess' || !reply.command) {
-          cpuError.value = reply.kind === 'error' ? reply.message : 'CPU turn unavailable. Retry.'
+          cpuError.value =
+            reply.kind === 'error'
+              ? reply.message
+              : 'CPU turn unavailable. Retry.'
           return
         }
-        game.value = applyChessCommand(current, { kind: 'move', move: reply.command })
+        game.value = applyChessCommand(current, {
+          kind: 'move',
+          move: reply.command,
+        })
       } catch {
         cpuError.value = 'CPU turn rejected or unavailable. Retry.'
       } finally {
@@ -91,7 +108,8 @@ export const useCheckmateChaosPreviewStore = defineStore(
     }
 
     function commit(move: Move) {
-      if (!game.value || game.value.result || handoff.value || cpuTurn.value) return
+      if (!game.value || game.value.result || handoff.value || cpuTurn.value)
+        return
       game.value = applyChessCommand(game.value, { kind: 'move', move })
       selected.value = null
       pending.value = []
@@ -99,7 +117,8 @@ export const useCheckmateChaosPreviewStore = defineStore(
     }
 
     function select(square: number) {
-      if (!game.value || game.value.result || handoff.value || cpuTurn.value) return
+      if (!game.value || game.value.result || handoff.value || cpuTurn.value)
+        return
       const choices = targets.value.filter((move) => move.to === square)
       if (choices.length === 1) commit(choices[0]!)
       else if (choices.length > 1) pending.value = choices
@@ -112,7 +131,8 @@ export const useCheckmateChaosPreviewStore = defineStore(
     }
 
     function resign() {
-      if (!game.value || game.value.result || handoff.value || cpuTurn.value) return
+      if (!game.value || game.value.result || handoff.value || cpuTurn.value)
+        return
       game.value = applyChessCommand(game.value, {
         kind: 'resign',
         color: game.value.position.t === 1 ? 1 : -1,

@@ -12,9 +12,13 @@ export function requestCpuTurn(request: CpuRequest) {
       worker.terminate()
       resolve(reply)
     }
-    timer = setTimeout(() => finish({ kind: 'error', message: 'CPU search timed out. Retry.' }), 30000)
+    timer = setTimeout(
+      () => finish({ kind: 'error', message: 'CPU search timed out. Retry.' }),
+      30000,
+    )
     worker.onmessage = (event: MessageEvent<CpuReply>) => finish(event.data)
-    worker.onerror = () => finish({ kind: 'error', message: 'CPU worker unavailable. Retry.' })
+    worker.onerror = () =>
+      finish({ kind: 'error', message: 'CPU worker unavailable. Retry.' })
     try {
       worker.postMessage(request)
     } catch {

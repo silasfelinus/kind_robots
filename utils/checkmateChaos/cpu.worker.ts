@@ -1,4 +1,8 @@
-import { chooseChessCpuMove, chooseConstructedCpuTurn, chooseSharedCpuTurn } from './cpu'
+import {
+  chooseChessCpuMove,
+  chooseConstructedCpuTurn,
+  chooseSharedCpuTurn,
+} from './cpu'
 import type { CpuRequest, CpuReply } from './cpuWorkerTypes'
 
 const scope = globalThis as unknown as {
@@ -10,16 +14,28 @@ scope.onmessage = ({ data }) => {
   try {
     switch (data.kind) {
       case 'chess':
-        scope.postMessage({ kind: data.kind, command: chooseChessCpuMove(data.view, data.difficulty) })
+        scope.postMessage({
+          kind: data.kind,
+          command: chooseChessCpuMove(data.view, data.difficulty),
+        })
         break
       case 'constructed':
-        scope.postMessage({ kind: data.kind, command: chooseConstructedCpuTurn(data.view, data.difficulty) })
+        scope.postMessage({
+          kind: data.kind,
+          command: chooseConstructedCpuTurn(data.view, data.difficulty),
+        })
         break
       case 'shared':
-        scope.postMessage({ kind: data.kind, command: chooseSharedCpuTurn(data.view, data.difficulty) })
+        scope.postMessage({
+          kind: data.kind,
+          command: chooseSharedCpuTurn(data.view, data.difficulty),
+        })
         break
     }
   } catch {
-    scope.postMessage({ kind: 'error', message: 'CPU could not select a turn.' })
+    scope.postMessage({
+      kind: 'error',
+      message: 'CPU could not select a turn.',
+    })
   }
 }

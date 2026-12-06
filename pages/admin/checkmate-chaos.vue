@@ -44,14 +44,23 @@
           <div class="flex flex-wrap items-center justify-center gap-2">
             <label class="flex items-center gap-2 text-xs">
               Classic / 960 opponent
-              <select v-model="preview.opponent" class="select select-bordered select-sm">
+              <select
+                v-model="preview.opponent"
+                class="select select-bordered select-sm"
+              >
                 <option value="local">Pass and play</option>
                 <option value="cpu">Computer</option>
               </select>
             </label>
-            <label v-if="preview.opponent === 'cpu'" class="flex items-center gap-2 text-xs">
+            <label
+              v-if="preview.opponent === 'cpu'"
+              class="flex items-center gap-2 text-xs"
+            >
               Difficulty
-              <select v-model="preview.difficulty" class="select select-bordered select-sm">
+              <select
+                v-model="preview.difficulty"
+                class="select select-bordered select-sm"
+              >
                 <option value="easy">Easy</option>
                 <option value="normal">Normal</option>
                 <option value="hard">Hard</option>
@@ -96,7 +105,8 @@
             class="btn btn-sm btn-outline"
             @click="view = 'constructed'"
           >
-            Continue {{ constructed.mode === 'shared' ? 'Shared' : 'Constructed' }}
+            Continue
+            {{ constructed.mode === 'shared' ? 'Shared' : 'Constructed' }}
           </button>
           <p class="text-center text-xs opacity-70">
             Classic, Chess960, Constructed and Shared preview.
@@ -142,12 +152,26 @@
         </div>
         <aside class="chaos-controls kr-scroll">
           <p class="text-xs uppercase tracking-widest opacity-70">
-            {{ preview.mode === '960' ? 'Chess960' : 'Classic' }} · {{ preview.activeOpponent === 'cpu' ? 'CPU' : 'Local' }}
+            {{ preview.mode === '960' ? 'Chess960' : 'Classic' }} ·
+            {{ preview.activeOpponent === 'cpu' ? 'CPU' : 'Local' }}
           </p>
           <p class="text-2xl font-bold" role="status">{{ resultLabel }}</p>
           <div v-if="preview.cpuTurn" class="flex flex-col gap-1" role="status">
-            <p>{{ preview.cpuBusy ? 'Computer thinking…' : preview.cpuError || 'Computer turn' }}</p>
-            <button v-if="!preview.cpuBusy" type="button" class="btn btn-sm" @click="preview.runCpu()">Retry CPU turn</button>
+            <p>
+              {{
+                preview.cpuBusy
+                  ? 'Computer thinking…'
+                  : preview.cpuError || 'Computer turn'
+              }}
+            </p>
+            <button
+              v-if="!preview.cpuBusy"
+              type="button"
+              class="btn btn-sm"
+              @click="preview.runCpu()"
+            >
+              Retry CPU turn
+            </button>
           </div>
           <div v-if="preview.pending.length" class="flex flex-wrap gap-2">
             <p class="w-full text-sm">Choose promotion or castling</p>
@@ -209,10 +233,14 @@ const user = useUserStore()
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
 const view = ref<'home' | 'board' | 'collection' | 'constructed'>('home')
-watch(() => user.isAdmin && view.value === 'board' && preview.cpuTurn, (active) => {
-  if (active) void preview.runCpu()
-  else preview.cancelCpu()
-}, { immediate: true })
+watch(
+  () => user.isAdmin && view.value === 'board' && preview.cpuTurn,
+  (active) => {
+    if (active) void preview.runCpu()
+    else preview.cancelCpu()
+  },
+  { immediate: true },
+)
 onBeforeUnmount(() => preview.cancelCpu())
 const modeChoices = [
   {

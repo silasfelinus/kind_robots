@@ -17,7 +17,13 @@ import {
   type ConstructedMatch,
   constructedView,
 } from '~/utils/checkmateChaos/constructedMatch'
-import { applySharedTurn, createSharedMatch, sharedView, SHARED_POOL_VERSION, type SharedMatch } from '~/utils/checkmateChaos/sharedMatch'
+import {
+  applySharedTurn,
+  createSharedMatch,
+  sharedView,
+  SHARED_POOL_VERSION,
+  type SharedMatch,
+} from '~/utils/checkmateChaos/sharedMatch'
 import { requestCpuTurn } from '~/utils/checkmateChaos/cpuWorkerClient'
 import type { CpuDifficulty } from '~/utils/checkmateChaos/cpu'
 import { legalVariantTurns } from '~/utils/checkmateChaos/legalTurns'
@@ -38,8 +44,14 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     const difficulty = ref<CpuDifficulty>('normal')
     const cpuBusy = ref(false)
     let activeSearch: ReturnType<typeof requestCpuTurn> | null = null
-    const cpuTurn = computed(() => Boolean(match.value && !match.value.result &&
-      opponent.value === 'cpu' && match.value.board.position.t === -1))
+    const cpuTurn = computed(() =>
+      Boolean(
+        match.value &&
+        !match.value.result &&
+        opponent.value === 'cpu' &&
+        match.value.board.position.t === -1,
+      ),
+    )
     const handoff = ref(false)
     const rotate = ref(true)
     const whiteDeck = ref(0)
@@ -60,9 +72,11 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       if ('row' in current) return current.row
       return cpuTurn.value ? [] : current.zones[side.value].hand
     })
-    const hand = computed(() => handSlots.value.filter(
-      (item): item is NonNullable<typeof item> => item !== null,
-    ))
+    const hand = computed(() =>
+      handSlots.value.filter(
+        (item): item is NonNullable<typeof item> => item !== null,
+      ),
+    )
     const card = computed(() =>
       hand.value.find((item) => item.instanceId === selectedCard.value),
     )
@@ -78,7 +92,8 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       choiceIndex.value === null ? undefined : choices.value[choiceIndex.value],
     )
     const turns = computed<VariantTurn[]>(() => {
-      if (!match.value || match.value.result || handoff.value || cpuTurn.value) return []
+      if (!match.value || match.value.result || handoff.value || cpuTurn.value)
+        return []
       if (selectedCard.value) return choice.value?.turns ?? []
       return [...legalVariantTurns(match.value.board, [])]
     })
@@ -98,7 +113,9 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         { length: 64 },
         (_, i) => Math.floor(i / 8) * 16 + (i % 8),
       )
-      return opponent.value === 'local' && rotate.value && side.value === -1 ? list.reverse() : list
+      return opponent.value === 'local' && rotate.value && side.value === -1
+        ? list.reverse()
+        : list
     })
     const placements = computed(() =>
       placementMove.value
@@ -147,23 +164,41 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
 
     async function runCpu() {
       const current = match.value
-      if (!import.meta.client || !current || !cpuTurn.value || activeSearch) return
+      if (!import.meta.client || !current || !cpuTurn.value || activeSearch)
+        return
       message.value = ''
       cpuBusy.value = true
       try {
-        const search = requestCpuTurn('row' in current
-          ? { kind: 'shared', view: sharedView(current), difficulty: difficulty.value }
-          : { kind: 'constructed', view: constructedView(current, -1), difficulty: difficulty.value })
+        const search = requestCpuTurn(
+          'row' in current
+            ? {
+                kind: 'shared',
+                view: sharedView(current),
+                difficulty: difficulty.value,
+              }
+            : {
+                kind: 'constructed',
+                view: constructedView(current, -1),
+                difficulty: difficulty.value,
+              },
+        )
         activeSearch = search
         const reply = await search.promise
         if (activeSearch !== search || match.value !== current) return
         activeSearch = null
         if (reply.kind === 'shared' && 'row' in current && reply.command) {
           match.value = applySharedTurn(current, reply.command)
-        } else if (reply.kind === 'constructed' && 'zones' in current && reply.command) {
+        } else if (
+          reply.kind === 'constructed' &&
+          'zones' in current &&
+          reply.command
+        ) {
           match.value = applyConstructedTurn(current, reply.command)
         } else {
-          message.value = reply.kind === 'error' ? reply.message : 'CPU turn unavailable. Retry.'
+          message.value =
+            reply.kind === 'error'
+              ? reply.message
+              : 'CPU turn unavailable. Retry.'
           return
         }
         clearSelection()
@@ -193,9 +228,13 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         seed: Math.floor(Math.random() * 0x100000000),
         scenario: null,
       }
-      match.value = mode.value === 'shared'
-        ? createSharedMatch({ ...config, poolVersion: SHARED_POOL_VERSION })
-        : createConstructedMatch({ ...config, decks: { 1: white.cards, [-1]: black.cards } })
+      match.value =
+        mode.value === 'shared'
+          ? createSharedMatch({ ...config, poolVersion: SHARED_POOL_VERSION })
+          : createConstructedMatch({
+              ...config,
+              decks: { 1: white.cards, [-1]: black.cards },
+            })
     }
 
     function openMode(next: 'constructed' | 'shared') {
@@ -243,15 +282,25 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function commit(turn: VariantTurn) {
-      if (!match.value || handoff.value || match.value.result || cpuTurn.value) return
+      if (!match.value || handoff.value || match.value.result || cpuTurn.value)
+        return
       try {
         const current = match.value
-        match.value = 'row' in current
-          ? applySharedTurn(current, { ...turn, expectedPly: current.board.ply })
-          : applyConstructedTurn(current, { ...turn, discardIds: discarded.value })
+        match.value =
+          'row' in current
+            ? applySharedTurn(current, {
+                ...turn,
+                expectedPly: current.board.ply,
+              })
+            : applyConstructedTurn(current, {
+                ...turn,
+                discardIds: discarded.value,
+              })
         clearSelection()
-        handoff.value = mode.value === 'constructed' &&
-          opponent.value === 'local' && !match.value.result
+        handoff.value =
+          mode.value === 'constructed' &&
+          opponent.value === 'local' &&
+          !match.value.result
       } catch {
         message.value = 'That complete turn was rejected. Choose again.'
         clearMove()
@@ -272,7 +321,8 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function selectSquare(square: number) {
-      if (!match.value || handoff.value || match.value.result || cpuTurn.value) return
+      if (!match.value || handoff.value || match.value.result || cpuTurn.value)
+        return
       if (placementMove.value) {
         const turn = placements.value.find((item) => item.pawnSquare === square)
         if (turn) commit(turn)

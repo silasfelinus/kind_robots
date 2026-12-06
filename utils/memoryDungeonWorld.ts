@@ -11,13 +11,13 @@ import {
   restoreMinefieldRun,
   type MinefieldRun,
 } from './memoryDungeon/minefieldRun'
-import {
-  newHouseProgress,
-  restoreHouseProgress,
-  type HouseProgress,
-} from './memoryDungeon/house'
+import { restoreHouseProgress, type HouseProgress } from './memoryDungeon/house'
 import { houseEpilogueLens } from './memoryDungeon/houseEpilogues'
-import { newParty, restoreParty, type PartyProgress } from './memoryDungeon/party'
+import {
+  newParty,
+  restoreParty,
+  type PartyProgress,
+} from './memoryDungeon/party'
 
 export const BRIAR_WIDTH = 8
 export const BRIAR_START = '2,4'

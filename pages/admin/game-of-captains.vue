@@ -6,18 +6,26 @@
   >
     <header-page-bar>
       <strong class="truncate">SPACE COUCH · EXPEDITION DECK</strong>
-      <NuxtLink to="/play/game-of-captains" class="btn btn-ghost btn-xs">Front end</NuxtLink>
+      <NuxtLink to="/play/game-of-captains" class="btn btn-ghost btn-xs"
+        >Front end</NuxtLink
+      >
     </header-page-bar>
-    <p v-if="!user.isAdmin" class="p-4" role="status">Administrator access required.</p>
+    <p v-if="!user.isAdmin" class="p-4" role="status">
+      Administrator access required.
+    </p>
     <template v-else>
       <div class="flex shrink-0 flex-wrap items-center gap-2 p-2">
-        <label class="text-xs">Deck
+        <label class="text-xs"
+          >Deck
           <select v-model="deck" class="select select-sm">
             <option value="all">All decks</option>
-            <option v-for="name in decks" :key="name" :value="name">{{ name }}</option>
+            <option v-for="name in decks" :key="name" :value="name">
+              {{ name }}
+            </option>
           </select>
         </label>
-        <label class="text-xs">Review
+        <label class="text-xs"
+          >Review
           <select v-model="filter" class="select select-sm">
             <option value="all">All cards</option>
             <option value="unreviewed">Unreviewed</option>
@@ -25,8 +33,17 @@
             <option value="missing">Missing artwork</option>
           </select>
         </label>
-        <input v-model="search" type="search" class="input input-sm w-40" placeholder="Find a card" aria-label="Find a card" />
-        <span class="text-xs">{{ reviewedCount }}/{{ cards.length }} reviewed on this device · {{ filtered.length }} shown</span>
+        <input
+          v-model="search"
+          type="search"
+          class="input input-sm w-40"
+          placeholder="Find a card"
+          aria-label="Find a card"
+        />
+        <span class="text-xs"
+          >{{ reviewedCount }}/{{ cards.length }} reviewed on this device ·
+          {{ filtered.length }} shown</span
+        >
       </div>
       <section
         class="kr-scroll grid min-h-0 flex-1 content-start grid-cols-1 gap-2 overflow-y-auto p-2 md:grid-cols-[minmax(10rem,1fr)_minmax(0,2fr)]"
@@ -46,12 +63,25 @@
             :key="card.id"
             type="button"
             class="mb-1 flex w-full items-center gap-2 rounded-lg border p-1 text-left text-xs"
-            :class="selectedId === card.id ? 'border-primary bg-primary/10' : 'border-base-300'"
+            :class="
+              selectedId === card.id
+                ? 'border-primary bg-primary/10'
+                : 'border-base-300'
+            "
             :aria-pressed="selectedId === card.id"
             @click="selectedId = card.id"
           >
-            <img v-if="art(card)" :src="art(card)!" alt="" class="h-12 w-12 shrink-0 rounded object-cover" />
-            <span v-else class="grid h-12 w-12 shrink-0 place-items-center bg-base-200">No art</span>
+            <img
+              v-if="art(card)"
+              :src="art(card)!"
+              alt=""
+              class="h-12 w-12 shrink-0 rounded object-cover"
+            />
+            <span
+              v-else
+              class="grid h-12 w-12 shrink-0 place-items-center bg-base-200"
+              >No art</span
+            >
             <span class="min-w-0 flex-1">
               <b class="block">{{ card.name }}</b>
               {{ card.deck }} · {{ card.rarity }}
@@ -64,37 +94,76 @@
         >
           <template v-if="selected">
             <div class="flex flex-wrap gap-3">
-              <img v-if="art(selected)" :src="art(selected)!" :alt="selected.name" class="max-h-64 w-full rounded-lg object-contain md:w-2/5" />
-              <div v-else class="grid min-h-24 w-full place-items-center rounded-lg bg-base-200 md:w-2/5">Artwork not available</div>
+              <img
+                v-if="art(selected)"
+                :src="art(selected)!"
+                :alt="selected.name"
+                class="max-h-64 w-full rounded-lg object-contain md:w-2/5"
+              />
+              <div
+                v-else
+                class="grid min-h-24 w-full place-items-center rounded-lg bg-base-200 md:w-2/5"
+              >
+                Artwork not available
+              </div>
               <div class="min-w-0 flex-1 space-y-1">
                 <h2 class="text-xl font-bold">{{ selected.name }}</h2>
                 <p>{{ selected.rules }}</p>
                 <p class="italic text-sm">{{ selected.flavor }}</p>
-                <p class="text-xs">{{ selected.provenance }} · {{ selected.art.kind }}</p>
-                <p v-if="selected.art.kind === 'needed'" class="text-xs">{{ selected.art.prompt }}</p>
+                <p class="text-xs">
+                  {{ selected.provenance }} · {{ selected.art.kind }}
+                </p>
+                <p v-if="selected.art.kind === 'needed'" class="text-xs">
+                  {{ selected.art.prompt }}
+                </p>
               </div>
             </div>
             <div class="mt-3 flex flex-wrap gap-2">
-              <button type="button" class="btn btn-sm" @click="toggleReviewed(selected.id)">
-                {{ reviewed[selected.id] ? 'Mark unreviewed' : 'Mark reviewed' }}
+              <button
+                type="button"
+                class="btn btn-sm"
+                @click="toggleReviewed(selected.id)"
+              >
+                {{
+                  reviewed[selected.id] ? 'Mark unreviewed' : 'Mark reviewed'
+                }}
               </button>
-              <button type="button" class="btn btn-sm" @click="nextCard">Next unreviewed</button>
+              <button type="button" class="btn btn-sm" @click="nextCard">
+                Next unreviewed
+              </button>
             </div>
           </template>
-          <p v-else class="text-sm">Select a card to inspect its rules and art.</p>
+          <p v-else class="text-sm">
+            Select a card to inspect its rules and art.
+          </p>
           <form class="mt-3 flex flex-col gap-2" @submit.prevent="submit">
-            <label class="text-sm font-bold">Conductor note
+            <label class="text-sm font-bold"
+              >Conductor note
               <select v-model="kind" class="select select-sm">
                 <option value="card">Card feedback</option>
                 <option value="art">Art request</option>
                 <option value="general">General feedback</option>
               </select>
             </label>
-            <textarea v-model="note" :maxlength="EXPEDITION_REVIEW_LIMIT" class="textarea textarea-bordered w-full" rows="4" placeholder="What should the agents change?" />
-            <button type="submit" class="btn btn-primary btn-sm" :disabled="sending || !note.trim() || (kind !== 'general' && !selected)">
+            <textarea
+              v-model="note"
+              :maxlength="EXPEDITION_REVIEW_LIMIT"
+              class="textarea textarea-bordered w-full"
+              rows="4"
+              placeholder="What should the agents change?"
+            />
+            <button
+              type="submit"
+              class="btn btn-primary btn-sm"
+              :disabled="
+                sending || !note.trim() || (kind !== 'general' && !selected)
+              "
+            >
               {{ sending ? 'Sending…' : 'Send to Conductor' }}
             </button>
-            <p v-if="receipt" role="status" class="text-success">Queued · Todo #{{ receipt }}</p>
+            <p v-if="receipt" role="status" class="text-success">
+              Queued · Todo #{{ receipt }}
+            </p>
             <p v-if="error" role="alert" class="text-error">{{ error }}</p>
           </form>
         </div>
@@ -108,7 +177,10 @@ import { computed, ref, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { useGameOfCaptainsStore } from '~/stores/gameOfCaptainsStore'
 import { performFetch } from '~/stores/utils'
-import { EXPEDITION_REVIEW_DECK, EXPEDITION_REVIEW_LIMIT } from '~/utils/gameOfCaptains/multiplayer/expeditionReview'
+import {
+  EXPEDITION_REVIEW_DECK,
+  EXPEDITION_REVIEW_LIMIT,
+} from '~/utils/gameOfCaptains/multiplayer/expeditionReview'
 
 const user = useUserStore()
 const classic = useGameOfCaptainsStore()
@@ -124,48 +196,82 @@ const drafts = ref<Record<string, string>>({})
 const sending = ref(false)
 const receipt = ref<number | null>(null)
 const error = ref('')
-const storageKey = computed(() => 'space-couch-expedition-review-v1:' + user.userId)
-const reviewedCount = computed(() => cards.filter((card) => reviewed.value[card.id]).length)
+const storageKey = computed(
+  () => 'space-couch-expedition-review-v1:' + user.userId,
+)
+const reviewedCount = computed(
+  () => cards.filter((card) => reviewed.value[card.id]).length,
+)
 type Card = (typeof cards)[number]
 function art(card: Card): string | null {
   if (card.art.kind === 'shipped') return card.art.url
   if (card.art.kind === 'existing-slot')
-    return classic.onboardingArt[card.art.key] || classic.alienArtwork[card.art.key] || null
+    return (
+      classic.onboardingArt[card.art.key] ||
+      classic.alienArtwork[card.art.key] ||
+      null
+    )
   return null
 }
-const filtered = computed(() => cards.filter((card) =>
-  (deck.value === 'all' || card.deck === deck.value) &&
-  (filter.value !== 'reviewed' || reviewed.value[card.id]) &&
-  (filter.value !== 'unreviewed' || !reviewed.value[card.id]) &&
-  (filter.value !== 'missing' || card.art.kind === 'needed') &&
-  (card.name + ' ' + card.id).toLowerCase().includes(search.value.trim().toLowerCase()),
-))
-const selected = computed(() => cards.find((card) => card.id === selectedId.value))
-const draftKey = computed(() => kind.value + ':' + (kind.value === 'general' ? 'general' : selectedId.value))
+const filtered = computed(() =>
+  cards.filter(
+    (card) =>
+      (deck.value === 'all' || card.deck === deck.value) &&
+      (filter.value !== 'reviewed' || reviewed.value[card.id]) &&
+      (filter.value !== 'unreviewed' || !reviewed.value[card.id]) &&
+      (filter.value !== 'missing' || card.art.kind === 'needed') &&
+      (card.name + ' ' + card.id)
+        .toLowerCase()
+        .includes(search.value.trim().toLowerCase()),
+  ),
+)
+const selected = computed(() =>
+  cards.find((card) => card.id === selectedId.value),
+)
+const draftKey = computed(
+  () =>
+    kind.value +
+    ':' +
+    (kind.value === 'general' ? 'general' : selectedId.value),
+)
 const note = computed({
   get: () => drafts.value[draftKey.value] ?? '',
-  set: (value: string) => { drafts.value[draftKey.value] = value },
+  set: (value: string) => {
+    drafts.value[draftKey.value] = value
+  },
 })
-watch(() => [user.isAdmin, user.userId], () => {
-  reviewed.value = {}
-  drafts.value = {}
-  selectedId.value = null
-  receipt.value = null
-  error.value = ''
-  if (!user.isAdmin || !import.meta.client) return
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(storageKey.value) || '[]')
-    if (Array.isArray(raw))
-      for (const card of cards) if (raw.includes(card.id)) reviewed.value[card.id] = true
-  } catch {}
-  void classic.loadOnboardingArt()
-  void classic.loadAlienArtwork()
-}, { immediate: true })
+watch(
+  () => [user.isAdmin, user.userId],
+  () => {
+    reviewed.value = {}
+    drafts.value = {}
+    selectedId.value = null
+    receipt.value = null
+    error.value = ''
+    if (!user.isAdmin || !import.meta.client) return
+    try {
+      const raw: unknown = JSON.parse(
+        localStorage.getItem(storageKey.value) || '[]',
+      )
+      if (Array.isArray(raw))
+        for (const card of cards)
+          if (raw.includes(card.id)) reviewed.value[card.id] = true
+    } catch {}
+    void classic.loadOnboardingArt()
+    void classic.loadAlienArtwork()
+  },
+  { immediate: true },
+)
 function toggleReviewed(id: string) {
   if (!user.isAdmin) return
   if (reviewed.value[id]) delete reviewed.value[id]
   else reviewed.value[id] = true
-  try { localStorage.setItem(storageKey.value, JSON.stringify(Object.keys(reviewed.value))) } catch {}
+  try {
+    localStorage.setItem(
+      storageKey.value,
+      JSON.stringify(Object.keys(reviewed.value)),
+    )
+  } catch {}
 }
 function nextCard() {
   const pending = filtered.value.filter((card) => !reviewed.value[card.id])
@@ -183,10 +289,17 @@ async function submit() {
   receipt.value = null
   error.value = ''
   try {
-    const response = await performFetch<{ id: number }>('/api/game-of-captains/admin-review', {
-      method: 'POST',
-      body: JSON.stringify({ kind: kind.value, cardId: target, note: submitted }),
-    })
+    const response = await performFetch<{ id: number }>(
+      '/api/game-of-captains/admin-review',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          kind: kind.value,
+          cardId: target,
+          note: submitted,
+        }),
+      },
+    )
     if (!user.isAdmin || user.userId !== account) return
     if (!response.success || !response.data?.id) {
       error.value = response.message || 'Could not queue review.'

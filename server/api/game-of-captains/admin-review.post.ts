@@ -6,7 +6,10 @@ import { buildExpeditionReview } from '~/utils/gameOfCaptains/multiplayer/expedi
 export default defineEventHandler(async (event) => {
   const auth = await requireHumanApiUser(event)
   if (!auth.isAdmin || auth.user.isGuest)
-    throw createError({ statusCode: 403, statusMessage: 'Admin access required.' })
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Admin access required.',
+    })
   const review = buildExpeditionReview(await readBody(event))
   if (!review)
     throw createError({ statusCode: 400, statusMessage: 'Invalid review.' })
@@ -15,11 +18,15 @@ export default defineEventHandler(async (event) => {
     select: { id: true, isActive: true },
   })
   if (!owner?.isActive)
-    throw createError({ statusCode: 503, statusMessage: 'Conductor account unavailable.' })
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'Conductor account unavailable.',
+    })
   const todo = await prisma.todo.create({
     data: {
       title: review.title,
-      description: review.description + '\n\nSubmitted by admin #' + auth.user.id,
+      description:
+        review.description + '\n\nSubmitted by admin #' + auth.user.id,
       userId: owner.id,
       category: 'AGENT',
       priority: 'NORMAL',

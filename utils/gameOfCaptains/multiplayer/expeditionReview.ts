@@ -18,8 +18,7 @@ export function buildExpeditionReview(input: unknown) {
   if (body.kind !== 'card' && body.kind !== 'art') return null
   const card = EXPEDITION_REVIEW_DECK.find((entry) => entry.id === body.cardId)
   if (!card) return null
-  const art =
-    card.art.kind === 'shipped' ? card.art.url : card.art.key
+  const art = card.art.kind === 'shipped' ? card.art.url : card.art.key
   return {
     title: '[Space Couch expedition review] ' + card.name + ' · ' + body.kind,
     description: [

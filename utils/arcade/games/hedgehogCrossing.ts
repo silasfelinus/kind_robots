@@ -2490,9 +2490,9 @@ class HedgehogCrossing implements ArcadeGameInstance {
         this.medalPage = false
         this.modeMenu = 5
       } else if (input.pressed.up || input.pressed.left)
-        this.medalRegion = (this.medalRegion + 5) % 6
+        this.medalRegion = (this.medalRegion + 7) % 8
       else if (input.pressed.down || input.pressed.right)
-        this.medalRegion = (this.medalRegion + 1) % 6
+        this.medalRegion = (this.medalRegion + 1) % 8
       return
     }
     const n = this.modeItems.length
@@ -2874,7 +2874,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       if (input.pressed.a || input.pressed.start) this.resumeJourney()
       else if (input.pressed.b) {
         this.offer = null
-        this.modeMenu = 0
+        this.modeMenu = this.seatCount > 1 ? 4 : 0
       } else if (input.pressed.up && this.cleared) this.beginSpring()
       return
     }
@@ -3294,6 +3294,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     const up = input.held.up || input.pressed.up || input.pressed.a
     let delta: Delta
     if (
+      this.runMode !== 'classic' &&
       input.pressed.b &&
       canDash(this.row, this.dashReserve ? 0 : this.dashCool)
     ) {
@@ -4445,12 +4446,13 @@ class HedgehogCrossing implements ArcadeGameInstance {
       },
     )
     if (this.medalPage) {
-      drawText(g, 'REGION ' + (this.medalRegion + 1) + '/6', W / 2, 74, {
+      const title = this.medalRegion === 6 ? 'OLD ORCHARD' : this.medalRegion === 7 ? 'HIDDEN MEADOW' : journeyCrossing(this.medalRegion * 5 + 1)?.region ?? 'REGION'
+      drawText(g, title, W / 2, 74, {
         align: 'center',
         color: RAMPS.cream[4],
       })
-      for (let i = 0; i < 5; i++) {
-        const level = this.medalRegion * 5 + i + 1
+      for (let i = 0; i < (this.medalRegion === 6 ? 1 : 5); i++) {
+        const level = this.medalRegion === 7 ? 32 + i : this.medalRegion * 5 + i + 1
         const bits = this.medals[String(level)] ?? 0
         const y = 100 + i * 28
         drawText(g, 'CROSSING ' + (i + 1), 32, y, { color: RAMPS.cream[4] })

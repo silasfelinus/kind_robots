@@ -315,6 +315,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       'DONT WAKE THE FOX',
       'B  BRISTLE DASH',
       'LEAD HOGLETS HOME',
+      'DAILY AND ENDLESS: RANKED',
+      'CO-OP: SHARE THE BURROWS',
     ],
     width: 280,
     height: 320,

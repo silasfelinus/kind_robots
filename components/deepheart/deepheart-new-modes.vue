@@ -273,10 +273,7 @@
             <button
               class="btn btn-xs btn-error"
               :disabled="onlineBusy"
-              @click="
-                online.lifecycle('resign')
-                resignConfirm = false
-              "
+              @click="confirmResign"
             >
               Confirm
             </button>
@@ -386,7 +383,7 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { useUserStore } from '~/stores/userStore'
-import { useOnlineGameMatch } from '~/composables/useOnlineGameMatch'
+import { useOnlineGameMatch } from '~/stores/helpers/onlineGameMatch'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
 import {
   DELVE_FAMILIES,
@@ -483,6 +480,10 @@ const lobbyReady = computed(
     onlineMatch.value.seats.every((seat) => seat.accepted),
 )
 const resignConfirm = ref(false)
+function confirmResign() {
+  resignConfirm.value = false
+  void online.lifecycle('resign')
+}
 const board = computed(() =>
   onlineMode.value
     ? onlineBoard.value

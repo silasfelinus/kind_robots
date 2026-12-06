@@ -17,6 +17,8 @@ import {
   BLUEBELL_GEN2_ART,
   KELPGLASS_ART,
   MOONPOOL_ART,
+  LIGHTHOUSE_ART,
+  lighthouseInteriorArt,
   bluebellInteriorArt,
   isBoneyardHullCell,
   isKelpWreckCell,
@@ -147,6 +149,16 @@ assert.deepEqual(MOONPOOL_ART, {
 })
 assert.equal(stagePlate(MOONPOOL_ART.masonry), null)
 assert.equal(keyedSprite(MOONPOOL_ART.wheel), null)
+assert.equal(lighthouseInteriorArt('2-h'), LIGHTHOUSE_ART.interior)
+assert.equal(lighthouseInteriorArt('1-h'), null)
+assert.equal(lighthouseInteriorArt('2-4'), null)
+assert.deepEqual(LIGHTHOUSE_ART, {
+  interior:
+    '/images/arcade/save-the-plumber/props/lighthouse-hush-interior.webp',
+  lens: '/images/arcade/save-the-plumber/props/lighthouse-fresnel-lens.webp',
+})
+assert.equal(stagePlate(LIGHTHOUSE_ART.interior), null)
+assert.equal(keyedSprite(LIGHTHOUSE_ART.lens), null)
 assert.equal(BLUEBELL_GEN2_ART.sky.image, 251324)
 assert.equal(BLUEBELL_GEN2_ART.hush.image, 251373)
 for (const art of Object.values(BLUEBELL_GEN2_ART)) {

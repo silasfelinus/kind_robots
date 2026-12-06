@@ -1,4 +1,4 @@
-// Stable ArtJob receipts from conductor tarot-studio/art/COSMIC-1.yaml.
+// Stable ArtJob receipts from COSMIC-1.yaml and COSMIC-READERS-2.yaml.
 // Resolve current completed ArtImages at runtime rather than waiting for YAML status sync.
 export const TAROT_COSMIC_JOBS: Readonly<Record<string, number>> = {
   'scenes-hero': 81205,
@@ -12,6 +12,8 @@ export const TAROT_COSMIC_JOBS: Readonly<Record<string, number>> = {
   'readers-kind': 81213,
   'readers-celestine': 81214,
   'readers-sprocket': 81215,
+  'readers-nocturne': 81369,
+  'readers-cosmic-rebel': 81370,
   'navigation-readings': 81216,
   'navigation-horoscope': 81217,
   'navigation-chart': 81218,

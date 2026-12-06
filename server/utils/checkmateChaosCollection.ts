@@ -1,4 +1,9 @@
 import { randomInt } from 'node:crypto'
+import {
+  claimCollectionAward,
+  collectionAward,
+  type CollectionAwardId,
+} from '../../utils/checkmateChaos/collectionAwards'
 import { createError } from 'h3'
 import {
   COLLECTION_CARDS,
@@ -21,6 +26,7 @@ const MAX_RECEIPTS = 128
 
 export type CollectionCommand =
   | { kind: 'open' }
+  | { kind: 'claim-award'; awardId: CollectionAwardId }
   | { kind: 'sell'; cardId: string; count: number }
   | { kind: 'save-deck'; deckId: string; cards: string[] }
   | { kind: 'remove-deck'; deckId: string }
@@ -36,6 +42,7 @@ type AccountCollection = {
   state: CollectionState
   decks: Record<string, string[]>
   receipts: Receipt[]
+  claimedAwards: CollectionAwardId[]
 }
 
 function invalid(message: string): never {
@@ -85,6 +92,12 @@ export function parseCollectionRequest(body: unknown): {
     case 'open':
       command = { kind: 'open' }
       break
+    case 'claim-award': {
+      const award = collectionAward(cmd.awardId)
+      if (!award) return invalid('Unknown collection award')
+      command = { kind: 'claim-award', awardId: award.id }
+      break
+    }
     case 'sell':
       if (
         !validId(cmd.cardId) ||
@@ -136,7 +149,15 @@ function decode(payload: string, revision: number): AccountCollection {
       throw new Error('Invalid stored card ownership')
     }
   }
-  return value
+  const claimed = value.claimedAwards ?? []
+  if (
+    !Array.isArray(claimed) ||
+    claimed.some((id) => !collectionAward(id)) ||
+    new Set(claimed).size !== claimed.length
+  ) {
+    throw new Error('Invalid stored award ledger')
+  }
+  return { ...value, claimedAwards: claimed }
 }
 
 export async function loadCollection(table: AccountSaveTable, userId: number) {
@@ -149,6 +170,7 @@ export async function loadCollection(table: AccountSaveTable, userId: number) {
       state: createCollection(),
       decks: {},
       receipts: [],
+      claimedAwards: [],
     }
     await writeAccountSave(
       table,
@@ -164,7 +186,11 @@ export async function loadCollection(table: AccountSaveTable, userId: number) {
 }
 
 export function collectionView(account: AccountCollection) {
-  return { state: account.state, decks: account.decks }
+  return {
+    state: account.state,
+    decks: account.decks,
+    claimedAwards: account.claimedAwards,
+  }
 }
 
 export async function executeCollectionCommand(
@@ -183,6 +209,7 @@ export async function executeCollectionCommand(
   if (account.state.revision !== input.expectedRevision) return conflict()
   const cmd = input.command
   let state = account.state
+  let claimedAwards = account.claimedAwards
   let decks = { ...account.decks }
   const receipt: Receipt = { requestId: input.requestId, fingerprint }
   try {
@@ -190,6 +217,11 @@ export async function executeCollectionCommand(
       const result = openBooster(state, roll)
       state = result.state
       receipt.cards = result.cards
+    } else if (cmd.kind === 'claim-award') {
+      const result = claimCollectionAward(state, claimedAwards, cmd.awardId)
+      state = result.state
+      claimedAwards = result.claimed
+      receipt.coins = result.coins
     } else if (cmd.kind === 'sell') {
       const result = sellCopies(
         state,
@@ -223,6 +255,7 @@ export async function executeCollectionCommand(
   const next: AccountCollection = {
     state,
     decks,
+    claimedAwards,
     receipts: [...account.receipts, receipt].slice(-MAX_RECEIPTS),
   }
   const written = await writeAccountSave(

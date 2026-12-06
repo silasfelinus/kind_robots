@@ -19,3 +19,16 @@ floors against concurrent deck edits. Generic local/account game-save
 snapshots may hold match progress, settings and previews but must never
 overwrite collection ownership or balances. Collection/Packs UI, account
 reward integration and end-to-end authenticated route tests remain.
+
+## First server-verified awards
+
+First Booster and Curious Collector have provisional one-time rewards of 25
+and 50 coins. Eligibility is derived exclusively from the authenticated
+account's authoritative collection: own at least one expansion card or 40
+distinct cards respectively. The client can request an award ID but cannot
+supply the amount, evidence, user ID or grant status. The permanent two-ID
+award ledger is written atomically with the balance, revision and request
+receipt, and survives receipt eviction. Legacy rows default to no claimed
+awards. The private collection UI supports claiming and durable retry.
+Gameplay and recurring quest rewards need trusted match/quest evidence and
+will be integrated with engagement; do not accept client-reported wins.

@@ -15,9 +15,12 @@ import {
   type PendingCollectionMutation as Pending,
 } from '~/utils/checkmateChaos/collectionRecovery'
 
+import type { CollectionAwardId } from '~/utils/checkmateChaos/collectionAwards'
+
 type Snapshot = {
   state: CollectionState
   decks: Record<string, string[]>
+  claimedAwards: CollectionAwardId[]
 }
 type Reply = Snapshot & {
   receipt: { requestId: string; cards?: string[]; coins?: number }
@@ -140,12 +143,17 @@ export const useCheckmateChaosCollectionStore = defineStore(
           snapshot.value = {
             state: response.data.state,
             decks: response.data.decks,
+            claimedAwards: response.data.claimedAwards,
           }
           revealed.value = response.data.receipt.cards ?? []
           message.value =
             request.command.kind === 'open'
               ? 'Booster opened.'
-              : 'Sold for ' + (response.data.receipt.coins ?? 0) + ' coins.'
+              : request.command.kind === 'claim-award'
+                ? 'Award claimed: +' +
+                  (response.data.receipt.coins ?? 0) +
+                  ' coins.'
+                : 'Sold for ' + (response.data.receipt.coins ?? 0) + ' coins.'
           pending.value = null
         } else if (response.status === 400 || response.status === 409) {
           pending.value = null

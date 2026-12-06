@@ -325,7 +325,11 @@ const cardFace = readFileSync(
   'components/slime-city-clash-card-face.vue',
   'utf8',
 )
-assert.match(view, /<SlimeCityClashHand/, 'Clash uses the floating fanned hand')
+assert.match(
+  view,
+  /<SlimeCityClashHand/,
+  'Clash uses the floating upright hand',
+)
 assert.doesNotMatch(
   view,
   /class="clash-tray"/,
@@ -343,14 +347,29 @@ assert.match(hand, /data-testid="clash-detail"/, 'tapped fighters show rules')
 assert.match(hand, /cxh-deal-enter-active/, 'cards deal out of the icon')
 assert.match(hand, /--W: min\(48cqw, calc\(\(100cqh - 3rem\) \* 4 \/ 15\)\);/)
 assert.match(hand, /--rest: 1\.4;\s*--peek: 0\.62;/)
-assert.match(hand, /--y: calc\(var\(--fan-W\) \* 0\.75\);\s*--s: 1\.5;/)
+assert.match(
+  hand,
+  /--y: calc\(var\(--fan-W\) \* 0\.3\);\s*--s: var\(--rest\);/,
+  'hover lifts without widening into neighboring cards',
+)
 assert.match(hand, /--selected-W:\s*min\(\s*calc\(var\(--W\) \* 1\.4\)/)
 assert.match(hand, /width: var\(--selected-W\);/)
 assert.match(hand, /--fan-count': Math.max\(1, cards.length\)/)
 assert.match(hand, /--fan-W: min\(/)
-assert.match(hand, /--fan-step: max\(/)
+assert.match(
+  hand,
+  /--fan-step: calc\(var\(--fan-W\) \* var\(--rest\) \+ var\(--hand-gap\)\);/,
+)
 assert.match(hand, /width: var\(--fan-W\);/)
-assert.match(hand, /Math.max\(-14, Math.min\(14, offset \* 7\)\)/)
+assert.match(hand, /--r: 0deg;/)
+assert.doesNotMatch(hand, /--rot|--drop/)
+assert.match(
+  hand,
+  /\(100cqw - 1rem - \(var\(--fan-count\) - 1\) \* var\(--hand-gap\)\)\s*\/\s*\(var\(--rest\) \* var\(--fan-count\)\)/,
+  'all cards and gaps fit the hand width',
+)
+assert.doesNotMatch(view, /REWARD MATCH/)
+assert.match(view, /lab\.clashLaunch\.rewardId && game\.value\.victor/)
 assert.match(view, /\.clash-console \{\s*position: relative;\s*z-index: 25;/)
 assert.match(
   view,
@@ -2929,7 +2948,7 @@ assert.equal(clashGlossaryParts('attacker')[0]?.entry, undefined)
 assert.match(
   hand,
   /\.cxh\.open:not\(\.holding\)\s+\.cxh-card:not\(\.big\):not\(\.dragging\):is\(:hover,\s*:focus-visible\)/,
-  'only an unselected hovered or keyboard-focused card grows',
+  'only an unselected hovered or keyboard-focused card lifts',
 )
 
 assert.equal(clashSummoningSick({ fresh: true, keywords: [] }), true)

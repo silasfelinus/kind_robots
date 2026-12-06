@@ -6,12 +6,11 @@
   text when selected. This needs great and fluid animation."
 
   The hand never takes layout space: it floats in a fixed-height zone at the
-  bottom of the Clash screen. Closed, it is a deck icon; open, the cards fan
-  out of that icon. A selected card straightens, grows to full size and shows
-  its rules; drag a card onto an alley or tap a glowing alley to play it.
-  Cards are authored at full size and scaled down at rest, so the big card's
-  text renders crisp. Each card sits in a still wrapper (the TransitionGroup
-  child) so Vue's move-FLIP never fights the fan's own transforms.
+  bottom of the Clash screen. Closed, it is a deck icon; open, the cards form
+  an upright row with no overlap. A selected card grows and shows its rules;
+  drag a card onto an alley or tap a glowing alley to play it.
+  Each card sits in a still wrapper (the TransitionGroup child) so Vue's
+  move-FLIP never fights the card's own transforms.
 -->
 <template>
   <div
@@ -404,9 +403,6 @@ function fanStyle(index: number): Record<string, string> {
   return {
     '--i': String(index),
     '--o': offset.toFixed(2),
-    '--n1': String(Math.max(1, n - 1)),
-    '--rot': Math.max(-14, Math.min(14, offset * 7)).toFixed(2) + 'deg',
-    '--drop': (Math.min(2, Math.abs(offset)) ** 2 * 0.22).toFixed(3) + 'rem',
   }
 }
 
@@ -521,10 +517,12 @@ function tap(index: number): void {
   --big-y: -0.5rem;
   --rest: 1.4;
   --peek: 0.62;
+  --hand-gap: 0.25rem;
   --fan-W: min(
     var(--W),
     calc(
-      (100cqw - 1rem) / (var(--rest) * (1.8 + (var(--fan-count) - 1) * 0.25))
+      (100cqw - 1rem - (var(--fan-count) - 1) * var(--hand-gap)) /
+        (var(--rest) * var(--fan-count))
     )
   );
   --ease: cubic-bezier(0.2, 0.9, 0.25, 1.12);
@@ -541,13 +539,7 @@ function tap(index: number): void {
   clip-path: inset(-100cqh -100cqw 0 -100cqw);
 }
 .cxh-slot {
-  --fan-step: max(
-    0px,
-    min(
-      var(--fan-W) * var(--rest) * 0.74,
-      (100cqw - var(--fan-W) * var(--rest) * 1.8 - 1rem) / var(--n1, 1)
-    )
-  );
+  --fan-step: calc(var(--fan-W) * var(--rest) + var(--hand-gap));
   --icon-x: calc(50cqw + var(--shift, 0rem));
   position: absolute;
   left: calc(50% - var(--shift, 0rem));
@@ -559,9 +551,9 @@ function tap(index: number): void {
   --dx: 0px;
   --dy: 0px;
   --x: calc(var(--o) * var(--fan-step));
-  --y: calc(var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)) + var(--drop));
+  --y: calc(var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)));
   --s: var(--rest);
-  --r: var(--rot);
+  --r: 0deg;
   position: absolute;
   left: 0;
   bottom: 0;
@@ -592,14 +584,14 @@ function tap(index: number): void {
   --x: var(--icon-x);
   --y: 1.2rem;
   --s: 0.18;
-  --r: calc(var(--rot) + 14deg);
+  --r: 14deg;
   opacity: 0;
   pointer-events: none;
 }
 .cxh.open:not(.holding)
   .cxh-card:not(.big):not(.dragging):is(:hover, :focus-visible) {
-  --y: calc(var(--fan-W) * 0.75);
-  --s: 1.5;
+  --y: calc(var(--fan-W) * 0.3);
+  --s: var(--rest);
   --r: 0deg;
   --rules-open: 1;
   transition-delay: 0ms;
@@ -610,8 +602,8 @@ function tap(index: number): void {
 }
 .cxh-free {
   position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
+  top: 50%;
+  right: 0.25rem;
   z-index: 2;
   padding: 0.18rem 0.45rem;
   border-radius: 0.4rem;
@@ -946,7 +938,7 @@ function tap(index: number): void {
     translate: 0 -0.3rem;
   }
 }
-/* Deal: each card flies out of the deck icon and flips into the fan. */
+/* Deal: each card flies out of the deck icon into the row. */
 .cxh-deal-enter-active {
   animation: cxh-deal 0.6s var(--ease) both;
   animation-delay: calc(var(--i) * 70ms);
@@ -995,11 +987,9 @@ function tap(index: number): void {
 @container clash (max-width: 46rem) or (max-aspect-ratio: 1 / 1) {
   .cxh:not(.open) .cxh-card {
     --x: calc(var(--o) * var(--fan-step));
-    --y: calc(
-      var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)) + var(--drop)
-    );
+    --y: calc(var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)));
     --s: var(--rest);
-    --r: var(--rot);
+    --r: 0deg;
     opacity: 0.55;
   }
   .cxh-card.dragging {

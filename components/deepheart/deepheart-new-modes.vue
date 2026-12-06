@@ -248,7 +248,7 @@
             v-if="online.recap.value.length"
             class="btn btn-xs"
             data-testid="dh-online-recap"
-            @click="recapDialog?.showModal()"
+            @click="recapOpen = true"
           >
             Catch up ({{ online.recap.value.length }})
           </button>
@@ -358,36 +358,16 @@
         {{ error || onlineError }}
       </p>
     </div>
-    <dialog ref="recapDialog" class="modal" aria-label="Expedition recap">
-      <div class="modal-box max-h-[85dvh] overflow-y-auto kr-scroll">
-        <header class="flex items-center justify-between gap-2">
-          <h2 class="text-lg font-bold">While you were away</h2>
-          <button class="btn btn-sm" @click="closeRecap">Close</button>
-        </header>
-        <p v-if="online.recapOmitted.value" class="text-sm">
-          {{ online.recapOmitted.value }} earlier actions are not shown.
-        </p>
-        <div
-          v-for="entry in online.recap.value"
-          :key="entry.revision"
-          class="flex items-center gap-3 py-2"
-        >
-          <img
-            v-if="recapArt(entry.seatId)"
-            :src="recapArt(entry.seatId)"
-            alt=""
-            class="h-16 w-12 rounded object-cover"
-          />
-          <span
-            >Move {{ entry.revision }} ·
-            {{ recapName(entry.seatId) }} acted</span
-          >
-        </div>
-        <p class="text-xs opacity-75">
-          Only public turn information is shown; private cards stay hidden.
-        </p>
-      </div>
-    </dialog>
+    <DeepheartOnlineRecap
+      v-if="onlineMatch"
+      :key="onlineMatch.id"
+      :open="recapOpen"
+      :entries="online.recap.value"
+      :omitted="online.recapOmitted.value"
+      :portrait="recapArt"
+      :seat-name="recapName"
+      @close="closeRecap"
+    />
     <div
       v-if="inspect"
       class="tier-overlay"
@@ -514,9 +494,9 @@ const lobbyReady = computed(
     !!onlineMatch.value?.owner &&
     onlineMatch.value.seats.every((seat) => seat.accepted),
 )
-const recapDialog = ref<HTMLDialogElement | null>(null)
+const recapOpen = ref(false)
 function closeRecap() {
-  recapDialog.value?.close()
+  recapOpen.value = false
   online.dismissRecap()
 }
 function recapArt(seatId: string) {
@@ -530,7 +510,7 @@ function recapName(seatId: string) {
 }
 watch(
   () => onlineMatch.value?.id,
-  () => recapDialog.value?.close(),
+  () => { recapOpen.value = false },
 )
 const resignConfirm = ref(false)
 function confirmResign() {

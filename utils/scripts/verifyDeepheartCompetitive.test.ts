@@ -22,7 +22,10 @@ assert.deepEqual(
   COMPETITIVE_DELVE_HEROES.map((hero) => hero.id),
   ['brannoc', 'oona', 'grell', 'corvin', 'thessaly', 'pip'],
 )
-assert.equal(COMPETITIVE_DELVE_MONSTERS.filter((entry) => !entry.boss).length, 12)
+assert.equal(
+  COMPETITIVE_DELVE_MONSTERS.filter((entry) => !entry.boss).length,
+  12,
+)
 assert.equal(COMPETITIVE_DELVE_MONSTERS.filter((entry) => entry.boss).length, 3)
 assert.equal(DELVE_ROOMS.length, 8)
 assert.equal(

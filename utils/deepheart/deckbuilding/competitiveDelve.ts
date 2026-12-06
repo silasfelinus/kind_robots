@@ -65,7 +65,8 @@ function shuffle(state: DelveState, values: string[]) {
   }
   return result
 }
-const monster = (id: string) => COMPETITIVE_DELVE_MONSTERS.find((entry) => entry.id === id)!
+const monster = (id: string) =>
+  COMPETITIVE_DELVE_MONSTERS.find((entry) => entry.id === id)!
 const room = (id: string) => DELVE_ROOMS.find((entry) => entry.id === id)!
 const family = (id: string) => DELVE_FAMILIES.find((entry) => entry.id === id)!
 const active = (state: DelveState) => state.players[state.order[state.turn]!]!

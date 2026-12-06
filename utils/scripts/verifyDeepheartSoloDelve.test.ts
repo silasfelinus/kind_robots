@@ -48,7 +48,9 @@ for (const depth of [1, 2, 3]) {
 }
 for (const entry of DELVE_MONSTERS.slice(15))
   assert.ok(DEEPHEART_ART_IDS[entry.artKey], entry.id)
-const oldIds = new Set<string>(COMPETITIVE_DELVE_MONSTERS.map((entry) => entry.id))
+const oldIds = new Set<string>(
+  COMPETITIVE_DELVE_MONSTERS.map((entry) => entry.id),
+)
 const sampled = new Set<string>()
 for (let seed = 1; seed <= 180; seed++) {
   const legacy = createSoloDelve(seed, 'brannoc', DELVE_CONTENT_VERSION)
@@ -138,7 +140,9 @@ function trace(
     assert.equal(state.contentVersion, version)
     if (legacy) {
       assert.ok(!state.enemy || oldIds.has(state.enemy.id))
-      assert.ok(state.doors.every((door) => !door.monster || oldIds.has(door.monster)))
+      assert.ok(
+        state.doors.every((door) => !door.monster || oldIds.has(door.monster)),
+      )
     }
     assert.ok(state.hp >= 0 && state.hp <= state.maxHp)
     assert.ok(state.energy >= 0 && state.energy <= 3)

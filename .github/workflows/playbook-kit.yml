@@ -41,7 +41,7 @@ on:
       - 'components/deepheart/**'
       - 'pages/admin/deepheart/**'
       - 'utils/achievements/catalog/main/deepheart.ts'
-      - 'utils/scripts/verifyDeepheart.test.ts'
+      - 'utils/scripts/verifyDeepheart*.test.ts'
       - '.github/workflows/playbook-kit.yml'
   workflow_dispatch:
 

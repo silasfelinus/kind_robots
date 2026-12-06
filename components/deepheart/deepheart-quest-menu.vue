@@ -21,7 +21,9 @@
         <h2 id="dh-quest-heading" class="text-lg font-bold">
           The Lantern Ledger
         </h2>
-        <p class="text-sm opacity-80">Earn stars in Classic Solo, Solo Delve and Versus CPU.</p>
+        <p class="text-sm opacity-80">
+          Earn stars in Classic Solo, Solo Delve and Versus CPU.
+        </p>
       </div>
       <button
         type="button"

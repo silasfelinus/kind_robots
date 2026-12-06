@@ -454,10 +454,13 @@ assert.equal(ORACLE_READER_LIST.length, 5)
 for (const id of ['nocturne', 'cosmic-rebel'] as const) {
   const entry = readerFor(id)
   assert.equal(sanitizeSettings({ reader: id }).reader, id)
-  assert.equal(parseTarotAccountSave({
-    ...emptyTarotSave(),
-    settings: { ...DEFAULT_TAROT_SETTINGS, reader: id },
-  }).settings.reader, id)
+  assert.equal(
+    parseTarotAccountSave({
+      ...emptyTarotSave(),
+      settings: { ...DEFAULT_TAROT_SETTINGS, reader: id },
+    }).settings.reader,
+    id,
+  )
   assert.equal(Object.keys(entry.content.cardText ?? {}).length, 78)
   for (const card of ORACLE_CARDS) {
     const voiced = entry.content.cardText?.[card.id]

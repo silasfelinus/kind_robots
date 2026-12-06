@@ -114,7 +114,9 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: google_apis
+          # Plain AOSP image: on google_apis, Play services restarting right after
+          # boot took the app down with it (FontsProvider dependency).
+          target: default
           ram-size: 4096M
           heap-size: 576M
           cores: 4

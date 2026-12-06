@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
-import { CHAOS_ART_RECEIPTS, previewArtSources } from '../../server/utils/checkmateChaosArtReceipts'
-import { CARDS } from '../checkmateChaos/cards'
+import {
+  CHAOS_ART_RECEIPTS,
+  previewArtSources,
+} from '../../server/utils/checkmateChaosArtReceipts'
+import { CARDS, cardById } from '../checkmateChaos/cards'
 import {
   createVariantBoard,
   resolveBoardEffect,
@@ -10,7 +13,6 @@ import {
   ENDING_PLATES,
   endingPlate,
 } from '../checkmateChaos/campaignExtras'
-import { cardById } from '../checkmateChaos/cards'
 import {
   applyMove,
   createGame,
@@ -131,15 +133,28 @@ assert.equal(new Set(CHAOS_ART_RECEIPTS.map((item) => item.jobId)).size, 215)
 const paths = new Set(CHAOS_ART_RECEIPTS.map((item) => item.path))
 assert.equal(paths.size, 215)
 for (const card of CARDS) assert.ok(paths.has(card.artPath), card.id)
-for (const ending of ENDING_PLATES) assert.ok(paths.has(ending.path), ending.path)
+for (const ending of ENDING_PLATES)
+  assert.ok(paths.has(ending.path), ending.path)
 for (const world of CAMPAIGNS) {
   for (const encounter of world.chapters) {
-    assert.ok(paths.has('/images/checkmate-chaos/encounters/' + encounter.id + '.webp'))
+    assert.ok(
+      paths.has('/images/checkmate-chaos/encounters/' + encounter.id + '.webp'),
+    )
   }
 }
 const receipt = CHAOS_ART_RECEIPTS[0]!
-assert.deepEqual(previewArtSources([receipt.imageId, 1], (id) => '/test/' + id), {
-  [receipt.path]: '/test/' + receipt.imageId,
-})
-assert.deepEqual(previewArtSources([], () => { throw new Error('unexpected signing') }), {})
-console.log('215 unique rendered art receipts and bounded preview lookup passed')
+assert.deepEqual(
+  previewArtSources([receipt.imageId, 1], (id) => '/test/' + id),
+  {
+    [receipt.path]: '/test/' + receipt.imageId,
+  },
+)
+assert.deepEqual(
+  previewArtSources([], () => {
+    throw new Error('unexpected signing')
+  }),
+  {},
+)
+console.log(
+  '215 unique rendered art receipts and bounded preview lookup passed',
+)

@@ -359,15 +359,9 @@ for (const [name, source] of [
   if (name === 'page') {
     assert.match(source, /<SlimeCityRadioToggle/)
     assert.doesNotMatch(source, /<SlimeCitySoundToggle/)
-    const radio = readFileSync(
-      'components/slime-city-radio-toggle.vue',
-      'utf8',
-    )
+    const radio = readFileSync('components/slime-city-radio-toggle.vue', 'utf8')
     assert.match(radio, /<SlimeCitySoundToggle/)
-    const mute = readFileSync(
-      'components/slime-city-sound-toggle.vue',
-      'utf8',
-    )
+    const mute = readFileSync('components/slime-city-sound-toggle.vue', 'utf8')
     assert.match(mute, /sound\.toggleSound\(\)/)
   } else {
     assert.doesNotMatch(source, /<SlimeCitySoundToggle|<SlimeCityQuickSettings/)

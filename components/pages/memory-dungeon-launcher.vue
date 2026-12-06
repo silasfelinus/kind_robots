@@ -281,6 +281,7 @@
             >
               Settings
             </button>
+            <memory-dungeon-scrapbook />
             <memory-dungeon-chronicle-trigger />
             <button
               type="button"
@@ -350,6 +351,7 @@
 </template>
 
 <script setup lang="ts">
+import MemoryDungeonScrapbook from '~/components/memory-dungeon/scrapbook.vue'
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'

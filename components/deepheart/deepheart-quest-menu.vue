@@ -22,7 +22,7 @@
           The Lantern Ledger
         </h2>
         <p class="text-sm opacity-80">
-          Earn stars in Classic Solo, Solo Delve and Versus CPU.
+          Earn stars in every Deepheart mode.
         </p>
       </div>
       <button
@@ -36,6 +36,8 @@
       </button>
     </header>
     <div v-if="opened" class="dh-quest-body kr-scroll">
+      <p v-if="syncing" class="text-xs opacity-75">Checking completed online matches…</p>
+      <p v-else-if="syncError" class="text-xs opacity-75">Online progress unavailable. Reopen the ledger to retry.</p>
       <kr-quest-board game="deepheart" />
     </div>
   </dialog>
@@ -43,14 +45,41 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useUserStore } from '~/stores/userStore'
+import { useDeepheartStore } from '~/stores/deepheartStore'
+import { performFetch } from '~/stores/utils'
 
 const dialog = ref<HTMLDialogElement | null>(null)
 const opened = ref(false)
+const syncing = ref(false)
+const syncError = ref(false)
+const user = useUserStore()
+const deepheart = useDeepheartStore()
+let generation = 0
+async function syncOnline() {
+  const epoch = ++generation
+  syncing.value = true
+  syncError.value = false
+  try {
+    await user.initialize()
+    const owner = user.authenticatedUserId
+    if (owner === null || epoch !== generation) return
+    const response = await performFetch<unknown[]>('/api/online-matches')
+    if (epoch !== generation || user.authenticatedUserId !== owner) return
+    if (!response.success || !Array.isArray(response.data)) { syncError.value = true; return }
+    deepheart.recordOnlineQuestOutcomes(response.data)
+  } catch {
+    if (epoch === generation) syncError.value = true
+  } finally {
+    if (epoch === generation) syncing.value = false
+  }
+}
 
 function openQuests() {
   if (!dialog.value || dialog.value.open) return
   dialog.value.showModal()
   opened.value = true
+  void syncOnline()
 }
 </script>
 

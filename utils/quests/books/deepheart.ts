@@ -105,6 +105,22 @@ export const DEEPHEART_QUESTS: QuestBook = {
   ],
   evergreen: [
     {
+      id: 'ever-online-party',
+      title: 'Company in the Dark',
+      description: 'Finish three Online Delve matches.',
+      metric: 'online-delve-finished',
+      target: 3,
+      stars: 5,
+    },
+    {
+      id: 'ever-online-victory',
+      title: 'Crown of the Deep',
+      description: 'Win three Online Delve matches.',
+      metric: 'online-delve-victory',
+      target: 3,
+      stars: 6,
+    },
+    {
       id: 'ever-solo-heart',
       title: 'Heart of the Mountain',
       description: 'Win a Solo Delve run.',

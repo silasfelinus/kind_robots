@@ -6,6 +6,7 @@ import { useQuestStore } from './questStore'
 import type { DeepheartBackup } from '~/utils/deepheart/accountBackup'
 import { achievementsProven } from '~/utils/deepheart/achievements'
 import { modeQuestProgress } from '~/utils/deepheart/modeQuestProgress'
+import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'
 import {
   SAVE_SLOTS,
   SAVES_VERSION,
@@ -171,6 +172,13 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     quests.record(QUEST_GAME, 'solo-delve-victory', delta.soloVictories)
     quests.record(QUEST_GAME, 'cpu-delve-finished', delta.cpuFinished)
     quests.record(QUEST_GAME, 'cpu-delve-victory', delta.cpuVictories)
+  }
+
+  function recordOnlineQuestOutcomes(rows: unknown[]) {
+    for (const row of rows) {
+      const credit = deepheartOnlineQuestCredit(row)
+      if (credit) quests.recordReceipt(QUEST_GAME, credit.receipt, credit.metrics)
+    }
   }
 
   function persistChronicle() {
@@ -641,6 +649,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     load,
     readModeSave,
     writeModeSave,
+    recordOnlineQuestOutcomes,
     newGame,
     continueRun,
     saveTo,

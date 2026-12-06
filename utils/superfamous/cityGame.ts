@@ -19,6 +19,7 @@ import {
   type SfDraftAllocation,
   type SfDraftMatch,
   type SfDraftStats,
+  type SfDraftRules,
 } from './draftMatch'
 import type { SfDraftRole, SfRoleInvestment } from './draftCast'
 import { sfEncounterCard } from './draftContent'
@@ -160,6 +161,7 @@ export function sfNewCityGame(
     player: SignaturePowerId
     npc: SignaturePowerId
   }[] = [],
+  rules: Partial<SfDraftRules> = {},
 ): SfCityGame {
   const known = new Set(SF_NPC_DECK.map((npc) => npc.signature))
   if (
@@ -175,11 +177,12 @@ export function sfNewCityGame(
     rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
     return rng / 4294967296
   })
-  const match = sfNewDraftMatch(seed, players.map(sfCityStartingStats), {
-    players,
-    reserved: [villain.boss],
-    romanticPairs,
-  })
+  const match = sfNewDraftMatch(
+    seed,
+    players.map(sfCityStartingStats),
+    { players, reserved: [villain.boss], romanticPairs },
+    rules,
+  )
   match.threats.villain.count = 1
   return {
     ruleset: 'city-v2',
@@ -466,7 +469,10 @@ export function sfCityCpuCommand(
       )
     }
     const ranked = [...accessible].sort((a, b) => score(b) - score(a))
-    const selected = ranked.slice(0, Math.min(3, view.tokens, ranked.length))
+    const selected = ranked.slice(
+      0,
+      Math.min(view.rules.maxLocations, view.tokens, ranked.length),
+    )
     const allocations = selected.map((activity, index) => ({
       id: activity.id,
       tokens: index === 0 ? view.tokens - selected.length + 1 : 1,

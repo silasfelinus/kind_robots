@@ -3,6 +3,13 @@ import type { Chronicle, SaveFile } from './chronicle'
 import { decodeKitSave, type KitSave } from '../playbookKit/settings'
 import { readQuestState } from '../quests/engine'
 import type { QuestState } from '../quests/types'
+import { restoreSoloDelve, type SoloDelveState } from './deckbuilding/soloDelve'
+import {
+  competitiveRulesFor,
+  type DelveCommand,
+  type DelveState,
+} from './deckbuilding/competitiveDelve'
+import { replayMatch, type MatchRecord } from '../multiplayer/match'
 
 export interface DeepheartBackup {
   kind: 'deepheart'
@@ -11,6 +18,12 @@ export interface DeepheartBackup {
   saves: SaveFile
   kit?: KitSave
   quests?: QuestState
+  modes?: DeepheartModeSaves
+}
+
+export interface DeepheartModeSaves {
+  solo?: SoloDelveState | null
+  cpu?: MatchRecord<DelveState, DelveCommand> | null
 }
 
 const object = (value: unknown): value is Record<string, unknown> =>
@@ -112,7 +125,56 @@ function validRun(value: unknown): boolean {
   )
 }
 
-export function parseDeepheartBackup(source: string): DeepheartBackup {
+/** Rebuild CPU snapshots from their event history; never archive server-owned online matches. */
+export function parseDeepheartModes(
+  raw: unknown,
+  owner?: number,
+): DeepheartModeSaves {
+  if (!object(raw) || !safeTree(raw))
+    throw new Error('Invalid deckbuilding saves.')
+  const modes: DeepheartModeSaves = {}
+  if (raw.solo !== undefined) {
+    modes.solo =
+      raw.solo === null ? null : restoreSoloDelve(raw.solo as SoloDelveState)
+  }
+  if (raw.cpu !== undefined) {
+    if (raw.cpu === null) modes.cpu = null
+    else {
+      const record = raw.cpu as MatchRecord<DelveState, DelveCommand>
+      const seats = record?.config?.seats
+      if (
+        !Array.isArray(seats) ||
+        seats.length < 2 ||
+        seats.length > 4 ||
+        seats[0]?.kind !== 'human' ||
+        seats[0].id !== 'human' ||
+        (owner !== undefined && seats[0].userId !== owner) ||
+        !seats
+          .slice(1)
+          .every(
+            (seat, index) =>
+              seat.kind === 'cpu' && seat.id === 'cpu-' + (index + 1),
+          ) ||
+        !record.config.id.startsWith('local-delve-') ||
+        !Array.isArray(record.events) ||
+        record.events.length > 1500 ||
+        record.revision !== record.events.length
+      )
+        throw new Error('Invalid or foreign local CPU save.')
+      modes.cpu = replayMatch(
+        record.config,
+        competitiveRulesFor(record.config),
+        record.events,
+      )
+    }
+  }
+  return modes
+}
+
+export function parseDeepheartBackup(
+  source: string,
+  owner?: number,
+): DeepheartBackup {
   if (
     typeof source !== 'string' ||
     new TextEncoder().encode(source).byteLength > 2 * 1024 * 1024
@@ -180,6 +242,8 @@ export function parseDeepheartBackup(source: string): DeepheartBackup {
     saves,
   }
   if (quests) backup.quests = quests
+  if (raw.modes !== undefined)
+    backup.modes = parseDeepheartModes(raw.modes, owner)
   if (raw.kit === undefined) return backup
 
   const kit = raw.kit

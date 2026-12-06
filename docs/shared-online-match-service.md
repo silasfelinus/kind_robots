@@ -15,3 +15,7 @@ The recap response exposes at most 12 accepted public actions after the requeste
 ## Disposable MariaDB verification
 
 The Shared Online Match Database workflow replays migrations on a private CI MariaDB service, then exercises the actual Prisma-backed service with two independent human fixture accounts and a CPU seat. It checks invitation authorization, member rows, duplicate concurrent command CAS, reconnect projections, stale commands, persisted CPU interruption and recovery, rematch and real account-purge transactions. The test executable refuses every DSN other than its fixed loopback scratch database. No deployment credentials are used. Match creation locks every participant in ascending ID order, matching the purge's account lock, to close the invitation-versus-deletion race for invitees as well as owners. This is database-level integration, not an authenticated HTTP or rendered client test.
+
+## Authenticated HTTP verification
+
+The disposable database workflow also starts a loopback-only H3 server using the real online-match handlers and JWT guard. Separate temporary fixture identities exercise friend restrictions, anonymous and outsider access, server-owned identity, mixed-seat invitations, duplicate requests, stale revisions, filtered inbox and reconnect views, resignation and rematch. Only fixture rows are cleaned up, and the exact scratch DSN is checked before importing Prisma. This verifies the route handlers over HTTP, not the full deployed Nitro shell or rendered device experience.

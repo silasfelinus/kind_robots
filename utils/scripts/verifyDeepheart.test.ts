@@ -10,6 +10,12 @@ import {
 } from '../deepheart/sound'
 import { noteFreq, parseLoop, type ArcadeSound } from '../arcade/sound'
 import { parseDeepheartBackup } from '../deepheart/accountBackup'
+import { createSoloDelve } from '../deepheart/deckbuilding/soloDelve'
+import {
+  competitiveRulesFor,
+  DEEPHEART_COMPETITIVE_RULES,
+} from '../deepheart/deckbuilding/competitiveDelve'
+import { createMatch, applyHumanCommand } from '../multiplayer/match'
 import { DEFAULT_KIT_SETTINGS } from '../playbookKit/settings'
 import { readFileSync, readdirSync } from 'node:fs'
 import { parse as parseYaml } from 'yaml'
@@ -1491,6 +1497,86 @@ const archive = {
   saves: { version: 1, slots: [archiveSlot] },
 }
 assert.deepEqual(parseDeepheartBackup(JSON.stringify(archive)), archive)
+const archiveSolo = createSoloDelve(481, 'brannoc')
+for (const rules of [DEEPHEART_COMPETITIVE_RULES, competitiveRulesFor()]) {
+  const local = createMatch(
+    {
+      id: 'local-delve-481',
+      game: rules.game,
+      rulesVersion: rules.rulesVersion,
+      contentVersion: rules.contentVersion,
+      seed: 481,
+      seats: [
+        { id: 'human', kind: 'human', userId: 42 },
+        { id: 'cpu-1', kind: 'cpu' },
+      ],
+    },
+    rules,
+  )
+  const command = rules.legalActions(local.state, 'human')[0]!
+  const next = applyHumanCommand(local, rules, 42, {
+    matchId: local.config.id,
+    game: local.config.game,
+    expectedRevision: local.revision,
+    requestId: 'local-0',
+    command,
+  })
+  assert.ok(next.ok)
+  const modes = { solo: archiveSolo, cpu: next.record }
+  const source = JSON.stringify({ ...archive, modes })
+  assert.deepEqual(parseDeepheartBackup(source, 42).modes, modes)
+  assert.throws(() => parseDeepheartBackup(source, 43), /foreign/)
+  const tampered = {
+    ...next.record,
+    state: { ...next.record.state, finished: true },
+  }
+  assert.deepEqual(
+    parseDeepheartBackup(
+      JSON.stringify({ ...archive, modes: { cpu: tampered } }),
+      42,
+    ).modes?.cpu,
+    next.record,
+  )
+  assert.throws(() =>
+    parseDeepheartBackup(
+      JSON.stringify({
+        ...archive,
+        modes: { cpu: { ...next.record, revision: 99 } },
+      }),
+      42,
+    ),
+  )
+  assert.throws(() =>
+    parseDeepheartBackup(
+      JSON.stringify({
+        ...archive,
+        modes: {
+          cpu: {
+            ...next.record,
+            config: { ...next.record.config, id: 'online-match' },
+          },
+        },
+      }),
+      42,
+    ),
+  )
+}
+assert.deepEqual(
+  parseDeepheartBackup(JSON.stringify({ ...archive, modes: { solo: null } }))
+    .modes,
+  { solo: null },
+)
+assert.equal(parseDeepheartBackup(JSON.stringify(archive)).modes, undefined)
+assert.throws(() =>
+  parseDeepheartBackup(
+    JSON.stringify({ ...archive, modes: { solo: { version: 99 } } }),
+  ),
+)
+assert.match(
+  readFileSync('stores/deepheartStore.ts', 'utf8'),
+  /parseDeepheartModes\(backup.modes, owner\)/,
+)
+
 const kitArchive = {
   ...archive,
   kit: {
@@ -1683,45 +1769,39 @@ async function imageHeader(response: Response): Promise<boolean> {
 
 async function auditMedia(
   id: number,
-  token: string,
   request: MediaFetcher = fetch,
 ): Promise<string | null> {
   const url = new URL(`/api/deepheart/art/${id}`, MEDIA_ORIGIN)
   const options = { redirect: 'manual' as const }
-  const denied = await request(url, options)
-  await denied.body?.cancel()
-  if (denied.status !== 404) {
-    return `anonymous route returned ${denied.status}, expected 404`
-  }
-
-  const authenticated = {
-    ...options,
-    headers: { 'x-api-key': token },
-  }
-  let image = await request(url, authenticated)
+  let image = await request(url, options)
   if (image.status === 302) {
     const location = image.headers.get('location')
     await image.body?.cancel()
     if (!location) return 'redirect missing location'
     const target = new URL(location, url)
-    if (
-      target.origin !== url.origin ||
-      !target.pathname.startsWith('/images/')
-    ) {
+    if (target.origin !== url.origin || !target.pathname.startsWith('/images/'))
       return 'unexpected image redirect'
-    }
-    const direct = await request(target, options)
-    await direct.body?.cancel()
-    if (![401, 403, 404].includes(direct.status)) {
-      return `anonymous image path returned ${direct.status}`
-    }
-    image = await request(target, authenticated)
+    image = await request(target, options)
   }
   if (image.status !== 200) {
     await image.body?.cancel()
-    return `authenticated image returned ${image.status}`
+    return `public image returned ${image.status}`
   }
   return (await imageHeader(image)) ? null : 'invalid image type or signature'
+}
+
+/** The public route must never deliver an unapproved or private mature image. */
+async function auditDeniedMedia(id: number, request: MediaFetcher = fetch) {
+  const response = await request(
+    new URL(`/api/deepheart/art/${id}`, MEDIA_ORIGIN),
+    {
+      redirect: 'manual',
+    },
+  )
+  await response.body?.cancel()
+  return response.status === 404
+    ? null
+    : `excluded image returned ${response.status}, expected 404`
 }
 
 async function verifyMediaAudit() {
@@ -1732,76 +1812,109 @@ async function verifyMediaAudit() {
   const missing = () => new Response(null, { status: 404 })
   const redirect = (location: string) =>
     new Response(null, { status: 302, headers: { location } })
-  const token = 'mock-test-token'
-  const isAuthenticated = (init: RequestInit) =>
-    new Headers(init.headers).get('x-api-key') === token
 
   assert.equal(
-    await auditMedia(1, token, async (_, init) =>
-      isAuthenticated(init) ? png() : missing(),
-    ),
-    null,
-  )
-  assert.match(
-    (await auditMedia(1, token, async () => png())) ?? '',
-    /anonymous route/,
-  )
-  assert.match(
-    (await auditMedia(1, token, async (_, init) =>
-      isAuthenticated(init)
-        ? new Response('<html>login</html>', {
-            headers: { 'content-type': 'image/png' },
-          })
-        : missing(),
-    )) ?? '',
-    /signature/,
-  )
-  assert.match(
-    (await auditMedia(1, token, async (_, init) =>
-      isAuthenticated(init)
-        ? redirect('https://example.invalid/image.png')
-        : missing(),
-    )) ?? '',
-    /unexpected image redirect/,
-  )
-  assert.equal(
-    await auditMedia(1, token, async (url, init) => {
-      if (!isAuthenticated(init)) return missing()
-      return url.pathname.startsWith('/images/')
-        ? png()
-        : redirect('/images/private.png')
+    await auditMedia(1, async (_, init) => {
+      assert.equal(new Headers(init.headers).has('x-api-key'), false)
+      assert.equal(new Headers(init.headers).has('authorization'), false)
+      return png()
     }),
     null,
   )
   assert.match(
-    (await auditMedia(1, token, async (url, init) => {
-      if (url.pathname.startsWith('/images/')) return png()
-      return isAuthenticated(init) ? redirect('/images/private.png') : missing()
-    })) ?? '',
-    /anonymous image path/,
+    (await auditMedia(1, async () => missing())) ?? '',
+    /public image returned 404/,
+  )
+  assert.match(
+    (await auditMedia(
+      1,
+      async () =>
+        new Response('<html>login</html>', {
+          headers: { 'content-type': 'image/png' },
+        }),
+    )) ?? '',
+    /signature/,
+  )
+  assert.match(
+    (await auditMedia(1, async () =>
+      redirect('https://example.invalid/image.png'),
+    )) ?? '',
+    /unexpected image redirect/,
+  )
+  assert.equal(
+    await auditMedia(1, async (url) =>
+      url.pathname.startsWith('/images/')
+        ? png()
+        : redirect('/images/public.png'),
+    ),
+    null,
+  )
+  assert.match(
+    (await auditMedia(1, async (url) =>
+      url.pathname.startsWith('/images/')
+        ? missing()
+        : redirect('/images/missing.png'),
+    )) ?? '',
+    /public image returned 404/,
+  )
+  assert.equal(await auditDeniedMedia(273876, async () => missing()), null)
+  assert.match(
+    (await auditDeniedMedia(273876, async () => png())) ?? '',
+    /excluded image returned 200/,
+  )
+  assert.match(
+    (await auditDeniedMedia(273876, async () =>
+      redirect('/images/private.png'),
+    )) ?? '',
+    /excluded image returned 302/,
   )
 
   if (!process.argv.includes('--live-media')) return
-  const liveToken = process.env.KR_API_TOKEN
-  if (!liveToken)
-    throw new Error('KR_API_TOKEN is required for live media audit')
+  const request: MediaFetcher = (url, init) =>
+    fetch(url, { ...init, signal: AbortSignal.timeout(15000) })
+  // Publication and the self-hosted rollout are asynchronous. Probe a recently
+  // added mapping for a bounded period before the full audit, not 331 retries.
+  const sentinel = DEEPHEART_ART_IDS['deckbuilding/cards/encounter-back']!
+  for (let attempt = 0; attempt < 12; attempt++) {
+    let failure: string | null
+    try {
+      failure = await auditMedia(sentinel, request)
+    } catch {
+      failure = 'media request failed'
+    }
+    if (!failure) break
+    console.log(`Deepheart rollout probe ${attempt + 1}/12: ${failure}`)
+    if (attempt < 11) await new Promise((resolve) => setTimeout(resolve, 15000))
+  }
   const failures: string[] = []
   const assets = Object.entries(DEEPHEART_ART_IDS)
   for (const [key, id] of assets) {
     try {
-      const failure = await auditMedia(id, liveToken, (url, init) =>
-        fetch(url, { ...init, signal: AbortSignal.timeout(15000) }),
-      )
+      const failure = await auditMedia(id, request)
       if (failure) failures.push(`${key} (${id}): ${failure}`)
     } catch {
       failures.push(`${key} (${id}): media request failed`)
     }
   }
-  for (const failure of failures) console.error(failure)
+  const privacyFailures: string[] = []
+  for (const id of [-1, 273876]) {
+    try {
+      const failure = await auditDeniedMedia(id, request)
+      if (failure) privacyFailures.push(`${id}: ${failure}`)
+    } catch {
+      privacyFailures.push(`${id}: excluded image request failed`)
+    }
+  }
+  for (const failure of [...failures, ...privacyFailures])
+    console.error(failure)
   console.log(
-    `Deepheart live media: ${assets.length - failures.length}/${assets.length} verified`,
+    `Deepheart live media: ${assets.length - failures.length}/${assets.length} public images verified; ${2 - privacyFailures.length}/2 excluded IDs denied`,
   )
-  assert.equal(failures.length, 0, 'live media audit failed')
+  assert.equal(
+    failures.length + privacyFailures.length,
+    0,
+    'live media audit failed',
+  )
 }
 
 void verifyMediaAudit().catch((error: unknown) => {

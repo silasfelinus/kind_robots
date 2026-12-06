@@ -76,6 +76,28 @@ export const SF_DRAFT_STATS = [
   'rizz',
 ] as const satisfies readonly SfDraftStat[]
 
+// Explicit headless comparison switches. The production defaults reproduce
+// the current seven-location resolver, including existing command journals.
+export interface SfDraftRules {
+  maxLocations: 2 | 3 | 4
+  clashDie: boolean
+  refundUncontestedArmor: boolean
+  unusedTokensToCredits: boolean
+  tieRule: 'villain' | 'seeded'
+  grudges: boolean
+  runnerUpCredit: boolean
+}
+
+export const SF_DRAFT_RULES: Readonly<SfDraftRules> = {
+  maxLocations: SF_DRAFT_MAX_LOCATIONS,
+  clashDie: true,
+  refundUncontestedArmor: true,
+  unusedTokensToCredits: true,
+  tieRule: 'villain',
+  grudges: false,
+  runnerUpCredit: false,
+}
+
 export type SfDraftStats = Record<SfDraftStat, number>
 export type SfDraftAlignment = 'hero' | 'neutral' | 'villain'
 export type SfDraftPhase = 'bid' | 'reward' | 'done'
@@ -116,10 +138,13 @@ export interface SfDraftShowing extends SfDraftAllocation {
   die: number | null
   total: number | null
   bonus?: number
+  grudgeBonus?: number
 }
 
 export interface SfDraftMatch {
   version: typeof SF_DRAFT_VERSION
+  rules: SfDraftRules
+  grudges: boolean[][]
   seed: number
   rng: number
   round: number
@@ -170,7 +195,21 @@ export function sfNewDraftMatch(
   seed: number,
   profiles: readonly SfDraftStats[],
   castOptions: SfDraftCastOptions = {},
+  overrides: Partial<SfDraftRules> = {},
 ): SfDraftMatch {
+  const rules = { ...SF_DRAFT_RULES, ...overrides }
+  if (
+    ![2, 3, 4].includes(rules.maxLocations) ||
+    !['villain', 'seeded'].includes(rules.tieRule) ||
+    [
+      rules.clashDie,
+      rules.refundUncontestedArmor,
+      rules.unusedTokensToCredits,
+      rules.grudges,
+      rules.runnerUpCredit,
+    ].some((flag) => typeof flag !== 'boolean')
+  )
+    throw new Error('Invalid draft rules')
   if (
     !Number.isSafeInteger(seed) ||
     profiles.length < 2 ||
@@ -184,6 +223,8 @@ export function sfNewDraftMatch(
     throw new Error('Invalid draft match configuration')
   const match: SfDraftMatch = {
     version: SF_DRAFT_VERSION,
+    rules,
+    grudges: profiles.map(() => profiles.map(() => false)),
     seed,
     rng: seed >>> 0,
     round: 1,
@@ -244,9 +285,9 @@ export function sfDraftBidError(
     return 'This seat cannot seal another bid.'
   if (
     !Array.isArray(allocations) ||
-    allocations.length > SF_DRAFT_MAX_LOCATIONS
+    allocations.length > match.rules.maxLocations
   )
-    return 'Choose at most three locations.'
+    return `Choose at most ${match.rules.maxLocations} locations.`
   const used = new Set<SfActivityId>()
   let tokens = 0
   let armor = 0
@@ -369,7 +410,10 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
         tokens: allocation.tokens,
         armor: allocation.armor,
         stat: match.seats[seat]!.stats[activity.stat],
-        priority: 0,
+        priority:
+          match.rules.tieRule === 'seeded'
+            ? (seat + match.round + (match.seed >>> 0)) % match.seats.length
+            : 0,
         bypass: bypasses(match, seat, activity.id),
       }
       ;(entries[activity.id] ??= []).push(entry)
@@ -390,7 +434,10 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
       const showing = match.showings.find(
         (item) => item.id === activity.id && item.seat === entry.seat,
       )!
-      const roll = () => clash[Math.floor(random(match) * clash.length)]!
+      const roll = () =>
+        match.rules.clashDie
+          ? clash[Math.floor(random(match) * clash.length)]!
+          : 0
       const initialDie = roll()
       const resolved = showing.signature
         ? sfResolveBidPower(
@@ -402,14 +449,28 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
             roll,
           )
         : { stat: entry.stat, die: initialDie, bonus: 0 }
+      let grudgeBonus = 0
+      if (match.rules.grudges) {
+        for (const rival of entries[activity.id] ?? []) {
+          if (match.grudges[entry.seat]?.[rival.seat]) {
+            grudgeBonus = 1
+            match.grudges[entry.seat]![rival.seat] = false
+          }
+        }
+        showing.grudgeBonus = grudgeBonus
+      }
+      // In the no-die comparison, die-only signature effects cannot
+      // reintroduce a random or minimum die result.
+      const die = match.rules.clashDie ? resolved.die : 0
       const total =
         resolved.stat +
         entry.tokens +
         2 * entry.armor +
-        resolved.die +
-        resolved.bonus
+        die +
+        resolved.bonus +
+        grudgeBonus
       showing.stat = resolved.stat
-      showing.die = resolved.die
+      showing.die = die
       if (showing.signature) showing.bonus = resolved.bonus
       showing.total = total
       match.seats[entry.seat]!.armor -= entry.armor
@@ -420,6 +481,36 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
   match.outcomes = resolution.outcomes
   match.threats = resolution.next
   for (const outcome of match.outcomes) {
+    const participants = entries[outcome.id] ?? []
+    if (!outcome.contested && !match.rules.refundUncontestedArmor)
+      for (const entry of participants)
+        match.seats[entry.seat]!.armor -= entry.armor
+    if (outcome.contested) {
+      const losers = participants.filter(
+        (entry) => !outcome.winners.includes(entry.seat),
+      )
+      if (match.rules.grudges)
+        for (const loser of losers)
+          for (const winner of outcome.winners)
+            match.grudges[loser.seat]![winner] = true
+      if (match.rules.runnerUpCredit && outcome.winners.length) {
+        const ranked = match.showings
+          .filter(
+            (showing) =>
+              showing.id === outcome.id &&
+              showing.total !== null &&
+              !outcome.winners.includes(showing.seat),
+          )
+          .sort((a, b) => b.total! - a.total!)
+        const runner = ranked[0]
+        if (
+          runner &&
+          !outcome.tied.includes(runner.seat) &&
+          (ranked.length === 1 || ranked[1]!.total !== runner.total)
+        )
+          match.seats[runner.seat]!.credits += 1
+      }
+    }
     for (const grant of outcome.grants) {
       const seat = match.seats[grant.seat]!
       seat.renown += grant.renown
@@ -441,7 +532,8 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
   }
   for (const [index, bid] of match.bids.entries()) {
     const spent = bid!.reduce((sum, item) => sum + item.tokens, 0)
-    match.seats[index]!.credits += sfDraftTokens(match) - spent
+    if (match.rules.unusedTokensToCredits)
+      match.seats[index]!.credits += sfDraftTokens(match) - spent
   }
   match.phase = 'reward'
   for (const visit of [...match.lastCall.pending])
@@ -653,6 +745,8 @@ export function sfAdvanceDraftRound(match: SfDraftMatch): boolean {
 export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
   return {
     version: match.version,
+    rules: { ...match.rules },
+    grudges: match.grudges.map((row) => [...row]),
     round: match.round,
     roundBonus: match.roundBonus,
     nextRoundBonus: match.nextRoundBonus,

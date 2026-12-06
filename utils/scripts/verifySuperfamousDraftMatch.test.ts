@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   sfNewCityGame,
   sfCityCommand,
+  sfCityCpuCommand,
   sfCityView,
   sfCityResolve,
   sfCityAdvance,
@@ -19,6 +20,7 @@ import {
   sfChooseDraftLastCall,
   sfChooseDraftTraining,
   sfDraftRoleLevel,
+  SF_DRAFT_RULES,
   sfDraftView,
   sfNewDraftMatch,
   sfResolveDraftRound,
@@ -567,3 +569,82 @@ for (const face of ['hero', 'villain'] as const) {
 console.log(
   'Superfamous complete signature registry and private capstone reads: OK',
 )
+
+// Independent comparison switches must be deterministic and must not
+// change the default live table or the existing city journal behavior.
+assert.deepEqual(sfNewDraftMatch(7, [stats, stats]).rules, SF_DRAFT_RULES)
+assert.throws(() =>
+  sfNewDraftMatch(7, [stats, stats], {}, { maxLocations: 1 as 2 }),
+)
+const rules = {
+  clashDie: false,
+  refundUncontestedArmor: false,
+  unusedTokensToCredits: false,
+  grudges: true,
+  runnerUpCredit: true,
+} as const
+const variant = sfNewDraftMatch(7, [stats, stats], {}, rules)
+assert.equal(sfSealDraftBid(variant, 0, [entry('training', 2)]), null)
+assert.equal(sfSealDraftBid(variant, 1, [entry('training')]), null)
+assert.ok(sfResolveDraftRound(variant))
+assert.deepEqual(
+  variant.showings.map((showing) => showing.die),
+  [0, 0],
+)
+assert.equal(variant.seats[0]!.credits, 2)
+assert.equal(variant.seats[1]!.credits, 3)
+assert.equal(variant.grudges[1]![0], true)
+assert.ok(sfChooseDraftTraining(variant, 0, 'strength'))
+assert.ok(sfAdvanceDraftRound(variant))
+assert.equal(sfSealDraftBid(variant, 0, [entry('training', 1)]), null)
+assert.equal(sfSealDraftBid(variant, 1, [entry('training', 2)]), null)
+assert.ok(sfResolveDraftRound(variant))
+assert.equal(
+  variant.showings.find((showing) => showing.seat === 1)?.grudgeBonus,
+  1,
+)
+assert.equal(variant.grudges[1]![0], false)
+assert.equal(variant.grudges[0]![1], true)
+
+const armorVariant = sfNewDraftMatch(8, [stats, stats], {}, rules)
+assert.equal(sfSealDraftBid(armorVariant, 0, [entry('training', 1, 1)]), null)
+assert.equal(sfSealDraftBid(armorVariant, 1, []), null)
+assert.ok(sfResolveDraftRound(armorVariant))
+assert.equal(armorVariant.seats[0]!.armor, 2)
+assert.equal(armorVariant.seats[0]!.credits, 2)
+for (const tieRule of ['villain', 'seeded'] as const) {
+  const tied = sfNewDraftMatch(
+    9,
+    [stats, stats],
+    {},
+    { clashDie: false, tieRule },
+  )
+  for (let seat = 0; seat < 2; seat++)
+    assert.equal(sfSealDraftBid(tied, seat, [entry('training')]), null)
+  const copy = JSON.parse(JSON.stringify(tied)) as SfDraftMatch
+  assert.ok(sfResolveDraftRound(tied))
+  assert.ok(sfResolveDraftRound(copy))
+  assert.deepEqual(tied, copy)
+  const training = tied.outcomes.find((outcome) => outcome.id === 'training')!
+  assert.equal(training.winners.length, tieRule === 'seeded' ? 1 : 0)
+}
+const spread: SfDraftAllocation[] = [
+  entry('training'),
+  entry('research'),
+  { id: 'patrol', tokens: 1, armor: 0 },
+  { id: 'networking', tokens: 1, armor: 0 },
+]
+for (const maxLocations of [2, 3, 4] as const) {
+  const game = sfNewDraftMatch(8, [stats, stats], {}, { maxLocations })
+  game.round = 3
+  assert.equal(Boolean(sfSealDraftBid(game, 0, spread)), maxLocations < 4)
+  const city = sfNewCityGame(8, ['alien-fire', 'magic-air'], [], {
+    maxLocations,
+  })
+  city.match.round = 3
+  const cmd = sfCityCpuCommand(sfCityView(city, 0), 0)
+  assert.ok(cmd?.type === 'seal')
+  assert.equal(cmd.allocations.length, maxLocations)
+  assert.ok(sfCityCommand(city, 0, cmd))
+}
+console.log('Superfamous deterministic rule comparisons: OK')

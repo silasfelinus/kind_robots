@@ -3,6 +3,7 @@ import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { sharedOnlineMatches } from '~/server/utils/sharedOnlineMatches'
 import { parseMatchQuery } from '~/server/utils/onlineMatchRequest'
 import { translateOnlineMatchError } from '~/server/utils/onlineMatchHttp'
+import { deepheartOnlineOutcome } from '~/utils/deepheart/onlineQuestOutcome'
 
 export default defineEventHandler(async (event) => {
   const auth = await requireHumanApiUser(event)
@@ -27,9 +28,12 @@ export default defineEventHandler(async (event) => {
     const matches = await sharedOnlineMatches.list(auth.user.id)
     return {
       success: true,
-      data: matches.map(
-        ({ board, legalActions, result, ...summary }) => summary,
-      ),
+      data: matches.map(({ board, legalActions, result, ...summary }) => ({
+        ...summary,
+        ...(summary.game === 'deepheart'
+          ? { completedOutcome: deepheartOnlineOutcome({ ...summary, result }) }
+          : {}),
+      })),
     }
   } catch (error) {
     throw translateOnlineMatchError(error)

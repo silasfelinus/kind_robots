@@ -155,6 +155,15 @@ const cleanWindow = (value: unknown, key: string): QuestWindow => {
 }
 
 /** Reads stored quest state and rolls it to the current day and week. */
+const MAX_RECEIPTS = 4096
+const validReceipt = (value: unknown): value is string =>
+  typeof value === 'string' && /^[a-zA-Z0-9:_-]{1,200}$/.test(value)
+function cleanReceipts(value: unknown): string[] {
+  return Array.isArray(value)
+    ? [...new Set(value.filter(validReceipt))].slice(0, MAX_RECEIPTS)
+    : []
+}
+
 export function readQuestState(source: unknown, now: Date): QuestState {
   let raw = source
   if (typeof source === 'string') {
@@ -171,8 +180,10 @@ export function readQuestState(source: unknown, now: Date): QuestState {
     input.evergreen && typeof input.evergreen === 'object'
       ? (input.evergreen as Record<string, unknown>)
       : {}
+  const receipts = cleanReceipts(input.receipts)
   return {
     version: 1,
+    ...(receipts.length ? { receipts } : {}),
     daily: cleanWindow(input.daily, questDayKey(now)),
     weekly: cleanWindow(input.weekly, questWeekKey(now)),
     evergreen: {
@@ -259,6 +270,35 @@ export function recordQuestMetric(
       ...current.evergreen,
       counts: bump(current.evergreen.counts, metric, whole),
     },
+  }
+}
+
+/** Historical outcomes credit lifetime quests, not today's or this week's counters.
+ * Never evict a receipt: at the bound, fail closed instead of awarding twice.
+ */
+export function recordEvergreenReceipt(
+  state: QuestState,
+  receipt: string,
+  metrics: readonly string[],
+  now: Date,
+): QuestState {
+  if (
+    !validReceipt(receipt) ||
+    state.receipts?.includes(receipt) ||
+    (state.receipts?.length ?? 0) >= MAX_RECEIPTS ||
+    !metrics.length
+  )
+    return state
+  const current = rollQuestState(state, now)
+  let counts = current.evergreen.counts
+  for (const metric of new Set(metrics)) {
+    if (/^[a-zA-Z0-9-]{1,60}$/.test(metric)) counts = bump(counts, metric, 1)
+  }
+  if (counts === current.evergreen.counts) return state
+  return {
+    ...current,
+    receipts: [...(current.receipts ?? []), receipt],
+    evergreen: { ...current.evergreen, counts },
   }
 }
 

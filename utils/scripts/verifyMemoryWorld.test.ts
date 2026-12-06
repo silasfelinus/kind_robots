@@ -3849,7 +3849,7 @@ assert.match(
   assert.equal(partyAidPlan(p, evidence, fight, -1, funds), null)
   assert.equal(partyAidPlan({ ...p, used: [1,2] }, evidence, fight, 0, funds), null)
   assert.equal(partyAidPlan(p, { ...evidence, sceneChoices: { ...evidence.sceneChoices, '6,4': 'read' } }, fight, 0, funds), null)
-  p = { ...p, active: 'vesper', skills: { 2: 'survey' } }
+  p = { ...p, active: 'vesper', skills: { 2: 'survey' }, used: [] }
   assert.deepEqual(partyAidPlan(p, evidence, fight, 0, funds)?.cells, [0,4])
   p = { ...p, active: 'knight', equipped: ['ward'], skills: { 2: 'watch' } }
   assert.deepEqual(partyAidPlan(p, evidence, fight, 0, funds)?.cells, [0])

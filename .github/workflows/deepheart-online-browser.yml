@@ -4,6 +4,11 @@ on:
     paths:
       - 'components/deepheart/deepheart-new-modes.vue'
       - 'components/deepheart/deepheart-online-recap.vue'
+      - 'components/deepheart/deepheart-quest-menu.vue'
+      - 'components/quests/kr-quest-board.vue'
+      - 'stores/questStore.ts'
+      - 'utils/quests/**'
+      - 'utils/deepheart/onlineQuestOutcome.ts'
       - 'utils/multiplayer/onlineMatchClient.ts'
       - 'utils/deepheart/deckbuilding/**'
       - 'utils/scripts/verifyDeepheartOnlineBrowser.browser.test.mjs'

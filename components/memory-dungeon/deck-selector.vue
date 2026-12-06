@@ -76,8 +76,13 @@
           </select>
         </label>
         <span>30 story images + 2 cross-realm collaboration cards.</span>
-        <span v-if="unlockedRealms.length > readyRealms.length" class="w-full text-[#e0cdad]" role="status">
-          {{ unlockedRealms.length - readyRealms.length }} earned realm decks are waiting for their complete artwork.
+        <span
+          v-if="unlockedRealms.length > readyRealms.length"
+          class="w-full text-[#e0cdad]"
+          role="status"
+        >
+          {{ unlockedRealms.length - readyRealms.length }} earned realm decks
+          are waiting for their complete artwork.
         </span>
       </template>
       <template v-else-if="selected.family === 'gallery'">

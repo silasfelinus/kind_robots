@@ -921,3 +921,49 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
     )
   }
 }
+
+// Earn each secret-route key using only legal input after entering its
+// Big Crossing. Do not seed the followers or the golden-acorn inventory.
+{
+  type ParadeProbe = Game & {
+    golden: number[]
+    big: {
+      row: number
+      done: boolean
+      followers: { origin?: number }[]
+      pilot(fullParade: boolean): InputFrame
+    } | null
+  }
+  const earned: number[] = []
+  for (const level of [5, 10, 15, 20, 25, 30]) {
+    const outcomes: unknown[] = []
+    for (const seed of [4, 9, 17, 23, 31, 42, 73, 101]) {
+      const game = play(seed, level) as ParadeProbe
+      const big = game.big!
+      let ticks = 0
+      for (; ticks < 12000 && !game.over && game.level === level; ticks++)
+        game.update(big.pilot(true))
+      const golden = game.golden.includes(level / 5)
+      outcomes.push({
+        seed,
+        ticks,
+        row: big.row,
+        lives: game.lives,
+        followers: big.followers.map((h) => h.origin),
+        golden,
+      })
+      if (golden) {
+        assert.equal(big.done, true)
+        assert.deepEqual(
+          big.followers.map((h) => h.origin).sort((a, b) => (a ?? 0) - (b ?? 0)),
+          [12, 24, 35],
+        )
+        earned.push(level / 5)
+        break
+      }
+    }
+    console.log('Hedgehog full-parade legal-input', level, JSON.stringify(outcomes))
+    assert.ok(earned.includes(level / 5), 'earn golden acorn at crossing ' + level)
+  }
+  assert.deepEqual(earned, [1, 2, 3, 4, 5, 6])
+}

@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: arcade
 tabKey: rainbow-bullet-hell-space-princess
+navigation: false
 label: Space Princess
 title: Rainbow Bullet Hell Space Princess
 subtitle: Work in progress · Fly the first playable acts

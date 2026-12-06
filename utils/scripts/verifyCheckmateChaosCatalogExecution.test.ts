@@ -14,15 +14,29 @@ import {
 import { variantCheck } from '../checkmateChaos/variantMoves'
 
 const started = performance.now()
-const fixtures = {
-  1: '7k/8/8/8/1P1N1B2/2R1Q3/8/K7 w - - 0 1',
-  [-1]: 'k7/8/2r1q3/1p1n1b2/8/8/8/7K b - - 0 1',
+const placements = [
+  '7k/8/8/8/1P1N1B2/2R1Q3/8/K7',
+  '7k/8/8/8/P2R4/1N3B2/4Q3/K7',
+  '7k/8/8/8/2Q5/8/4Q3/K7',
+]
+
+function fixture(placement: string, actor: Color): VariantState {
+  const mirrored = placement.split('/').reverse().join('/').replace(
+    /[a-z]/gi,
+    (piece) => piece === piece.toUpperCase()
+      ? piece.toLowerCase()
+      : piece.toUpperCase(),
+  )
+  return createVariantState(parseFen(
+    (actor === 1 ? placement : mirrored) +
+      (actor === 1 ? ' w - - 0 1' : ' b - - 0 1'),
+  ))
 }
 const covered = new Set<string>()
 for (const actor of [1, -1] as const) {
-  const root = createVariantState(parseFen(fixtures[actor]))
+  const roots = placements.map((placement) => fixture(placement, actor))
   for (const card of CARDS) {
-    let state: VariantState = root
+    let state: VariantState = roots[0]!
     if (card.timing === 'instant' && card.effect.kind === 'retire') {
       const opponent = -actor as Color
       const first = installEffect(
@@ -41,17 +55,25 @@ for (const actor of [1, -1] as const) {
         'pawn-garden',
         null,
       )
-      state = { ...root, slots: second.slots }
+      state = { ...state, slots: second.slots }
     }
     const instance = { instanceId: 'fixture:' + card.id, cardId: card.id }
-    const before = JSON.stringify(state)
+    const candidates =
+      card.timing === 'instant' && card.effect.kind === 'retire'
+        ? [state]
+        : roots
     let witness: VariantTurn | undefined
-    for (const turn of legalVariantTurns(state, [instance])) {
-      if (turn.card?.instanceId === instance.instanceId) {
-        witness = turn
-        break
+    for (const candidate of candidates) {
+      for (const turn of legalVariantTurns(candidate, [instance])) {
+        if (turn.card?.instanceId === instance.instanceId) {
+          state = candidate
+          witness = turn
+          break
+        }
       }
+      if (witness) break
     }
+    const before = JSON.stringify(state)
     assert.ok(
       witness?.card,
       actor + ':' + card.id + ' must have a complete legal turn',

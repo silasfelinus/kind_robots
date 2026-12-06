@@ -4,6 +4,8 @@ import {
   type CompletedVoyage,
 } from './completedVoyages'
 import { restoreVoyage, type VoyageRun } from './rules'
+import { readQuestState } from '../quests/engine'
+import type { QuestState } from '../quests/types'
 
 export const VOYAGE_BACKUP_KIND = 'kind-robots-space-couch'
 export const VOYAGE_BACKUP_VERSION = 1
@@ -15,12 +17,14 @@ export type VoyageBackup = {
   exportedAt: string
   voyage: VoyageRun | null
   completedVoyages: CompletedVoyage[]
+  quests?: QuestState
 }
 
 export function createVoyageBackup(
   voyage: VoyageRun | null,
   completedVoyages: CompletedVoyage[],
   now: Date = new Date(),
+  quests?: QuestState,
 ): string {
   const backup: VoyageBackup = {
     kind: VOYAGE_BACKUP_KIND,
@@ -28,6 +32,7 @@ export function createVoyageBackup(
     exportedAt: now.toISOString(),
     voyage,
     completedVoyages,
+    ...(quests ? { quests } : {}),
   }
   return JSON.stringify(backup, null, 2)
 }
@@ -35,8 +40,9 @@ export function createVoyageBackup(
 export function createBoundedVoyageBackup(
   voyage: VoyageRun | null,
   completedVoyages: CompletedVoyage[],
+  quests?: QuestState,
 ): string {
-  const file = createVoyageBackup(voyage, completedVoyages)
+  const file = createVoyageBackup(voyage, completedVoyages, new Date(), quests)
   if (new TextEncoder().encode(file).byteLength > VOYAGE_BACKUP_MAX_BYTES)
     throw new Error('Voyage history exceeds the 8 MB portable-backup limit.')
   return file
@@ -87,6 +93,9 @@ export function parseVoyageBackup(source: string): VoyageBackup {
     exportedAt: data.exportedAt,
     voyage,
     completedVoyages,
+    ...(data.quests && typeof data.quests === 'object'
+      ? { quests: readQuestState(data.quests, new Date()) }
+      : {}),
   }
 }
 

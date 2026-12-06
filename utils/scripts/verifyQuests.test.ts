@@ -20,6 +20,10 @@ import {
   questStorageKey,
 } from '../quests/registry'
 import type { QuestBook } from '../quests/types'
+import {
+  createVoyageBackup,
+  parseVoyageBackup,
+} from '../gameOfCaptains/voyageBackup'
 
 // --- Every registered book is well formed and offers all three cadences.
 assert.ok(Object.keys(QUEST_BOOKS).length >= 2)
@@ -300,6 +304,7 @@ const sources: Record<string, string> = {
   'comet-city-academy': read('stores/cometAcademyStore.ts'),
   'every-villain-tactics': read('stores/everyVillainTacticsStore.ts'),
   'tarot-studio': read('stores/tarotReaderStore.ts'),
+  'game-of-captains': read('stores/gameOfCaptainsStore.ts'),
 }
 for (const [game, source] of Object.entries(sources)) {
   const watched = questBookBySlug(game)!
@@ -331,6 +336,37 @@ assert.match(tarotSource, /quests.restore\(TAROT_QUEST_GAME, save.quests\)/)
 assert.match(
   read('pages/play/tarot.vue'),
   /<kr-quest-board[\s\S]*?game="tarot-studio"/,
+)
+
+const couch = questBookBySlug('game-of-captains')!
+assert.equal(couch.daily.length, 4)
+assert.equal(couch.weekly.length, 4)
+assert.equal(couch.evergreen.length, 5)
+assert.match(
+  read('pages/play/game-of-captains.vue'),
+  /<kr-quest-board game="game-of-captains"/,
+)
+const couchSource = sources['game-of-captains']!
+assert.match(couchSource, /quests.snapshot\(QUEST_GAME\)/)
+assert.match(couchSource, /quests.restore\(QUEST_GAME, imported.quests\)/)
+assert.match(couchSource, /before.phase === 'briefing' && run.value.phase === 'transit'/)
+assert.match(couchSource, /before.phase === 'decision' && run.value.phase === 'debrief'/)
+assert.match(couchSource, /before.phase === 'finale' && run.value.phase === 'ending'/)
+const backupNow = new Date()
+const couchState = recordQuestMetric(
+  emptyQuestState(backupNow),
+  'mission-launched',
+  2,
+  backupNow,
+)
+assert.deepEqual(
+  parseVoyageBackup(createVoyageBackup(null, [], backupNow, couchState)).quests,
+  couchState,
+)
+assert.equal(
+  parseVoyageBackup(createVoyageBackup(null, [], backupNow)).quests,
+  undefined,
+  'legacy backups do not reset quest progress',
 )
 
 console.log('Shared quests verified.')

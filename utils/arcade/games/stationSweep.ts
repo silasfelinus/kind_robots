@@ -1542,7 +1542,7 @@ class StationSweep implements ArcadeGameInstance {
 
   private updateInfestation() {
     const before = this.decks.map((deck) => deck.goo)
-    for (const [index, deck] of this.decks.entries()) {
+    for (const deck of this.decks) {
       const neighbours = deck.room
         ? [deck.room.parent]
         : deck.doors.map((door) =>

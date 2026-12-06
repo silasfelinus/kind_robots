@@ -9,6 +9,7 @@ on:
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosLegalTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosConstructed.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosShared.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCatalogExecution.test.ts'
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
@@ -30,6 +31,7 @@ on:
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosLegalTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosConstructed.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosShared.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCatalogExecution.test.ts'
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
@@ -87,5 +89,7 @@ jobs:
         run: npx tsx utils/scripts/verifyCheckmateChaosCollectionRecovery.test.ts
       - name: Every card executes for both colors
         run: npx tsx utils/scripts/verifyCheckmateChaosCatalogExecution.test.ts
+      - name: Shared public row and replay fixtures
+        run: npx tsx utils/scripts/verifyCheckmateChaosShared.test.ts
       - name: Preserve Chessweeper engine behavior
         run: npm run test:chessweeper-seeded

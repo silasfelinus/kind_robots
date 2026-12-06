@@ -1582,6 +1582,8 @@ function flockX(flock: PigeonFlock) {
 }
 
 /** A continuous three-screen world; uses the same lane spawn, draw, collision and projection contracts. */
+type BigFollower = { x: number; row: number; origin?: number }
+
 class BigCrossing {
   readonly title: string
   lanes: Lane[]
@@ -1601,7 +1603,7 @@ class BigCrossing {
   done = false
   best = BIG_START
   private floodOrigin = 0
-  followers: { x: number; row: number; origin?: number }[] = []
+  followers: BigFollower[] = []
   picked = new Set<number>()
   constructor(
     readonly kind: BigKind,
@@ -1760,6 +1762,21 @@ class BigCrossing {
     }
     this.sound.play('blip')
   }
+  private paradeAfterHop(
+    followers: BigFollower[],
+    from: { x: number; row: number },
+    dt: number,
+  ): BigFollower[] {
+    let last = from
+    return followers.flatMap((h) => {
+      const next = last
+      last = h
+      return this.safe(next.row, next.x, dt)
+        ? [{ ...next, origin: h.origin }]
+        : []
+    })
+  }
+
   private land() {
     const hop = this.hop!
     this.x = hop.toX
@@ -1771,15 +1788,18 @@ class BigCrossing {
       this.sound.play('die')
       return
     }
-    let last = { x: hop.fromX, row: hop.fromRow }
-    this.followers = this.followers.flatMap((h) => {
-      const old = { ...h }
-      const next = last
-      last = old
-      if (this.safe(next.row, next.x)) return [{ ...next, origin: h.origin }]
-      if (h.origin !== undefined) this.picked.delete(h.origin)
-      return []
-    })
+    const before = this.followers
+    this.followers = this.paradeAfterHop(
+      before,
+      { x: hop.fromX, row: hop.fromRow },
+      0,
+    )
+    for (const h of before)
+      if (
+        h.origin !== undefined &&
+        !this.followers.some((next) => next.origin === h.origin)
+      )
+        this.picked.delete(h.origin)
     const checkpoint = BIG_CHECKPOINTS.find((row) => row === this.row)
     const newCheckpoint =
       checkpoint !== undefined && checkpoint < this.checkpoint
@@ -1806,7 +1826,7 @@ class BigCrossing {
   }
   /** Time-expanded beam search. Each edge is a legal held input and models the
    * full landing and repeat delay against the same deterministic fixture clocks. */
-  pilot(): InputFrame {
+  pilot(fullParade = false): InputFrame {
     const held = {
       up: false,
       down: false,
@@ -1825,14 +1845,22 @@ class BigCrossing {
       dt: number
       first: Move
       cost: number
+      followers: BigFollower[]
     }
     const moves: readonly Move[] = ['up', 'left', 'right', 'down', 'wait']
     let frontier: Node[] = [
-      { row: this.row, x: this.x, dt: 0, first: 'wait', cost: 0 },
+      {
+        row: this.row,
+        x: this.x,
+        dt: 0,
+        first: 'wait',
+        cost: 0,
+        followers: this.followers,
+      },
     ]
     let best: Node | null = null
     let bestScore = Infinity
-    for (let depth = 0; depth < 7; depth++) {
+    for (let depth = 0; depth < (fullParade ? 9 : 7); depth++) {
       const next: Node[] = []
       const seen = new Map<string, number>()
       for (const node of frontier)
@@ -1840,6 +1868,7 @@ class BigCrossing {
           let x = node.x
           let row = node.row
           let dt = node.dt
+          let followers = node.followers
           // The game steps traffic and platform drift before reading a new hop.
           dt++
           x += this.driftAt(row, x, dt)
@@ -1855,11 +1884,21 @@ class BigCrossing {
             }
             if (x < 0) continue
           } else {
+            const from = { row, x }
             row += move === 'up' ? -1 : move === 'down' ? 1 : 0
             x += move === 'left' ? -TILE : move === 'right' ? TILE : 0
             if (x < 10 || x > W - 10 || row < 0 || row > BIG_START) continue
             dt += HOP_TICKS
             if (!this.safe(row, x, dt)) continue
+            if (fullParade) {
+              followers = this.paradeAfterHop(followers, from, dt)
+              if (followers.length < node.followers.length) continue
+              if (
+                [35, 24, 12].includes(row) &&
+                !followers.some((h) => h.origin === row)
+              )
+                followers = [...followers, { x, row, origin: row }]
+            }
             if (row !== 0) {
               for (let i = 0; i < HOP_REPEAT; i++) {
                 dt++
@@ -1885,13 +1924,20 @@ class BigCrossing {
           const score =
             row * 100 + Math.abs(x - W / 2) * 0.12 + dt * 0.16 + cost
           if (row === 0) {
+            if (fullParade && followers.length !== 3) continue
             if (first !== 'wait') held[first] = true
             return frame
           }
-          const key = row + ':' + Math.round(x / 4) + ':' + Math.round(dt / 4)
+          const paradeKey = fullParade
+            ? followers
+                .map((h) => h.row + '/' + Math.round(h.x / 4) + '/' + h.origin)
+                .join(',')
+            : ''
+          const key =
+            row + ':' + Math.round(x / 4) + ':' + Math.round(dt / 4) + paradeKey
           if ((seen.get(key) ?? Infinity) <= score) continue
           seen.set(key, score)
-          const candidate = { row, x, dt, first, cost }
+          const candidate = { row, x, dt, first, cost, followers }
           next.push(candidate)
           if (score < bestScore) {
             best = candidate
@@ -1907,7 +1953,7 @@ class BigCrossing {
             a.cost -
             b.cost,
         )
-        .slice(0, 48)
+        .slice(0, fullParade ? 120 : 48)
       if (!frontier.length) break
     }
     // Prefer a survivable multi-hop path over a tempting one-step dead end.

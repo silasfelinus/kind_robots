@@ -11,8 +11,12 @@
     @keydown.capture="onSoundGesture"
   >
     <shell-console-theme theme="space-couch" />
+    <SpaceCouchExpeditionBoard
+      v-if="expeditionOpen"
+      @close="expeditionOpen = false"
+    />
     <section
-      v-if="atTitle"
+      v-if="atTitle && !expeditionOpen"
       class="cap-menu"
       data-testid="space-couch-title-screen"
       aria-label="Space Couch main menu"
@@ -63,7 +67,7 @@
             data-testid="space-couch-new-game"
             @click="startNewVoyage"
           >
-            START NEW GAME <span>✦</span
+            CLASSIC SOLO <span>✦</span
             ><small>Choose your captain, background, Couchscope and crew</small>
           </button>
           <button
@@ -91,6 +95,14 @@
           <button
             type="button"
             class="cap-menu-back"
+            data-testid="space-couch-expedition-launch"
+            @click="expeditionOpen = true"
+          >
+            EXPEDITION · CPU / PASS &amp; PLAY
+          </button>
+          <button
+            type="button"
+            class="cap-menu-back"
             data-testid="space-couch-open-alien-scrapbook"
             @click="titlePanel = 'aliens'"
           >
@@ -103,6 +115,14 @@
             @click="titlePanel = 'achievements'"
           >
             ACHIEVEMENTS ★
+          </button>
+          <button
+            type="button"
+            class="cap-menu-back"
+            data-testid="space-couch-main-quests"
+            @click="titlePanel = 'quests'"
+          >
+            QUESTS ✦
           </button>
         </div>
         <div
@@ -170,6 +190,23 @@
           <h2>ACHIEVEMENTS</h2>
           <div class="cap-menu-achievements max-h-64 min-h-0 overflow-y-auto">
             <GameAchievementStrip game="game-of-captains" />
+          </div>
+          <button
+            type="button"
+            class="cap-menu-back"
+            @click="titlePanel = 'home'"
+          >
+            ← MAIN MENU
+          </button>
+        </section>
+        <section
+          v-if="titlePanel === 'quests'"
+          class="cap-menu-detail"
+          aria-label="Voyage quests"
+        >
+          <h2>CAPTAIN'S ASSIGNMENTS</h2>
+          <div class="max-h-64 min-h-0 overflow-y-auto">
+            <kr-quest-board game="game-of-captains" />
           </div>
           <button
             type="button"
@@ -438,6 +475,11 @@
                   : 'The current voyage will be kept.'
               }}
               Achievements and account-owned alien discoveries are unchanged.
+              {{
+                store.backupPreview.quests
+                  ? 'Quest progress will be replaced with the backup copy.'
+                  : 'Quest progress will be kept.'
+              }}
             </p>
             <button type="button" @click="store.cancelVoyageBackup()">
               CANCEL
@@ -2119,8 +2161,9 @@ function onOriginArtError(event: Event, id: string) {
   }
 }
 const atTitle = ref(true)
+const expeditionOpen = ref(false)
 const titlePanel = ref<
-  'home' | 'settings' | 'achievements' | 'log' | 'opening' | 'aliens'
+  'home' | 'settings' | 'achievements' | 'quests' | 'log' | 'opening' | 'aliens'
 >('home')
 const confirmNewVoyage = ref(false)
 function openCouchMenu() {

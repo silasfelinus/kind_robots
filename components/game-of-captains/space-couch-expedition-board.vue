@@ -10,13 +10,124 @@
       <button type="button" class="btn btn-sm" @click="emit('close')">
         ← Menu
       </button>
-      <strong>EXPEDITION</strong>
+      <strong>{{ networked ? 'ONLINE EXPEDITION' : 'EXPEDITION' }}</strong>
+      <button
+        v-if="networked"
+        type="button"
+        class="btn btn-xs"
+        :disabled="online.busy"
+        @click="openInbox"
+      >
+        Turn inbox
+      </button>
       <span v-if="view">Round {{ view.board.round }} / 6</span>
     </div>
-    <div v-if="!store.loaded" class="expedition-center" role="status">
+    <div
+      v-if="networked && (!online.signedIn || inbox || !view)"
+      class="expedition-center expedition-inbox kr-scroll"
+    >
+      <h2>Galactic turn inbox</h2>
+      <button type="button" class="btn btn-sm" @click="leaveOnline">
+        Local expeditions
+      </button>
+      <p v-if="!online.signedIn">Sign in to play across devices.</p>
+      <template v-else>
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="online.busy"
+          @click="refreshOnline"
+        >
+          Refresh matches and friends
+        </button>
+        <div class="expedition-inbox-list">
+          <button
+            v-for="match in couchMatches"
+            :key="match.id"
+            type="button"
+            class="btn btn-sm h-auto justify-between"
+            :disabled="online.busy"
+            @click="resumeOnline(match.id)"
+          >
+            {{ match.seats.length }} couches · {{ match.id.slice(0, 8) }}
+            <span>{{ match.turn === 'invited' ? 'Lobby' : match.turn }}</span>
+          </button>
+        </div>
+        <template v-if="remote?.status === 'lobby'">
+          <p>
+            {{ remote.seats.filter((seat) => seat.accepted).length }}/{{
+              remote.seats.length
+            }} seats ready
+          </p>
+          <button
+            v-if="!remote.accepted"
+            type="button"
+            class="btn btn-primary"
+            :disabled="online.busy"
+            @click="online.lobbyAction('accept', remote.id)"
+          >
+            Accept invitation
+          </button>
+          <button
+            v-if="remote.owner"
+            type="button"
+            class="btn btn-primary"
+            :disabled="online.busy || !remote.seats.every((seat) => seat.accepted)"
+            @click="startOnline"
+          >
+            Launch expedition
+          </button>
+        </template>
+        <template v-else-if="remote?.status === 'resigned'">
+          <p>This expedition has ended by resignation.</p>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :disabled="online.busy"
+            @click="online.lobbyAction('rematch', remote.id)"
+          >
+            Rematch
+          </button>
+        </template>
+        <h3>New online expedition</h3>
+        <label>
+          Couches
+          <select v-model.number="onlineCount" class="select select-sm">
+            <option v-for="n in [2, 3, 4]" :key="n" :value="n">
+              {{ n }}
+            </option>
+          </select>
+        </label>
+        <label v-for="n in onlineCount - 1" :key="n">
+          Rival {{ n }}
+          <select v-model="opponents[n - 1]" class="select select-sm">
+            <option value="cpu">CPU</option>
+            <option
+              v-for="friend in online.friends"
+              :key="friend.id"
+              :value="friend.id"
+              :disabled="opponents.slice(0, onlineCount - 1).some(
+                (id, index) => index !== n - 1 && id === friend.id,
+              )"
+            >
+              {{ friend.username }}
+            </option>
+          </select>
+        </label>
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="online.busy || !!online.pending"
+          @click="createOnline"
+        >
+          Create expedition
+        </button>
+      </template>
+    </div>
+    <div v-else-if="!networked && !store.loaded" class="expedition-center" role="status">
       Retrieving the cushions…
     </div>
-    <div v-else-if="!store.hasMatch || setup" class="expedition-center">
+    <div v-else-if="!networked && (!store.hasMatch || setup)" class="expedition-center">
       <h2>Race across the galaxy</h2>
       <div class="expedition-count" role="group" aria-label="Number of couches">
         <button
@@ -38,6 +149,9 @@
         <button type="button" class="btn" @click="start('hotseat')">
           Pass &amp; play
         </button>
+        <button type="button" class="btn" @click="openInbox">
+          Online expedition
+        </button>
         <button
           v-if="store.hasMatch"
           type="button"
@@ -51,7 +165,7 @@
         A new expedition replaces this device's expedition, not Classic Solo.
       </p>
     </div>
-    <div v-else-if="store.handoff" class="expedition-center">
+    <div v-else-if="!networked && store.handoff" class="expedition-center">
       <h2>Pass the controls</h2>
       <p>{{ seatName(store.handoff) }}, your turn.</p>
       <button type="button" class="btn btn-primary" @click="store.reveal()">
@@ -139,7 +253,7 @@
             <small>{{ own.modules.length }}/2 attachments</small>
           </div>
           <p
-            v-if="!store.finished && view.board.alienClue"
+            v-if="!finished && view.board.alienClue"
             class="expedition-clue"
           >
             Secret alien clue: {{ view.board.alienClue }}
@@ -156,14 +270,23 @@
           </p>
         </div>
       </div>
-      <div v-if="store.finished" class="expedition-results">
+      <div v-if="finished" class="expedition-results">
         <h2>Expedition complete</h2>
         <p v-for="score in view.result?.scores" :key="score.id">
           {{ seatName(score.id) }} · {{ score.prestige }} prestige ·
           {{ score.discoveries }} discoveries
           {{ view.result?.winners.includes(score.id) ? ' · Winner' : '' }}
         </p>
-        <button type="button" class="btn btn-primary" @click="setup = true">
+        <button
+          v-if="networked && remote"
+          type="button"
+          class="btn btn-primary"
+          :disabled="online.busy"
+          @click="online.lobbyAction('rematch', remote.id)"
+        >
+          Rematch
+        </button>
+        <button v-else type="button" class="btn btn-primary" @click="setup = true">
           New expedition
         </button>
       </div>
@@ -209,12 +332,67 @@
               {{ tab }}
             </button>
           </template>
-          <button type="button" class="btn btn-xs" @click="setup = true">
+          <template v-if="networked && remote">
+            <button
+              type="button"
+              class="btn btn-xs"
+              :disabled="online.busy"
+              @click="resumeOnline(remote.id)"
+            >
+              Refresh turn
+            </button>
+            <button
+              type="button"
+              class="btn btn-xs"
+              :disabled="online.busy || !!online.pending"
+              @click="resignConfirm = !resignConfirm"
+            >
+              Resign
+            </button>
+            <button
+              v-if="resignConfirm"
+              type="button"
+              class="btn btn-xs btn-error"
+              :disabled="online.busy"
+              @click="resignOnline"
+            >
+              Confirm resignation
+            </button>
+          </template>
+          <button v-else type="button" class="btn btn-xs" @click="setup = true">
             New match
           </button>
         </div>
+        <div
+          v-if="networked && remote?.recap.length"
+          class="expedition-recap kr-scroll"
+          aria-label="Recent public actions"
+        >
+          <small v-if="remote.recapOmitted">
+            {{ remote.recapOmitted }} earlier actions
+          </small>
+          <span v-for="entry in remote.recap.slice(-4)" :key="entry.revision">
+            <img
+              v-if="entry.outcome?.cardId && art(entry.outcome.cardId)"
+              :src="art(entry.outcome.cardId)!"
+              alt=""
+            />
+            {{ seatName(entry.seatId) }}:
+            {{ entry.outcome?.kind || 'Played a turn' }}
+            {{ name(entry.outcome?.cardId) }}
+          </span>
+        </div>
+        <button
+          v-if="networked && online.pending?.id === remote?.id"
+          type="button"
+          class="btn btn-sm"
+          :disabled="online.busy"
+          @click="online.retryCommand()"
+        >
+          Retry same action
+        </button>
         <KrChoiceHand
-          v-if="choices.length"
+          v-if="choices.length && (!networked || (!online.busy && !online.pending))"
           :choices="choices"
           :deal-key="dealKey"
           :animate="!classic.preferences.reducedMotion"
@@ -222,31 +400,50 @@
           @play="play"
         />
         <p v-else-if="view.status === 'waiting'">
-          CPU is planning.
-          <button type="button" class="btn btn-xs" @click="store.advanceCpu()">
+          {{ networked ? 'Waiting for the next couch.' : 'CPU is planning.' }}
+          <button
+            v-if="!networked"
+            type="button"
+            class="btn btn-xs"
+            @click="store.advanceCpu()"
+          >
             Resume
           </button>
         </p>
         <p v-else>No actions in this group. Choose another outfitting tab.</p>
       </div>
     </template>
-    <p v-if="store.notice" class="expedition-clue" role="status">
-      {{ store.notice }}
+    <p v-if="networked ? online.notice : store.notice" class="expedition-clue" role="status">
+      {{ networked ? online.notice : store.notice }}
     </p>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { useOnlineMatchStore } from '~/stores/onlineMatchStore'
+import { expeditionOnlineView } from '~/utils/gameOfCaptains/multiplayer/expeditionOnlineView'
 import { useSpaceCouchExpeditionStore } from '~/stores/spaceCouchExpeditionStore'
 import { useGameOfCaptainsStore } from '~/stores/gameOfCaptainsStore'
-import { expeditionCardFace } from '~/utils/gameOfCaptains/multiplayer/expeditionMatch'
+import { SPACE_COUCH_RULES, expeditionCardFace } from '~/utils/gameOfCaptains/multiplayer/expeditionMatch'
 import type { LocalExpeditionMode } from '~/utils/gameOfCaptains/multiplayer/localExpedition'
 import { warpArt } from '~/utils/gameOfCaptains/artManifest'
 
 const emit = defineEmits<{ close: [] }>()
 const store = useSpaceCouchExpeditionStore()
 const classic = useGameOfCaptainsStore()
+const online = useOnlineMatchStore()
+const networked = ref(false)
+const inbox = ref(false)
+const onlineCount = ref(2)
+const opponents = ref<(number | 'cpu')[]>(['cpu', 'cpu', 'cpu'])
+const resignConfirm = ref(false)
+const remote = computed(() =>
+  online.selected?.game === 'game-of-captains' ? online.selected : null,
+)
+const couchMatches = computed(() =>
+  online.matches.filter((match) => match.game === 'game-of-captains'),
+)
 const count = ref(2)
 const setup = ref(false)
 const crew = ref('')
@@ -257,7 +454,12 @@ const splash = warpArt('front/splash')!
 const scenery = computed(
   () => classic.onboardingArt['opening/01-cold-open'] || splash,
 )
-const view = computed(() => store.view)
+const view = computed(() =>
+  networked.value ? expeditionOnlineView(remote.value) : store.view,
+)
+const finished = computed(() =>
+  networked.value ? remote.value?.status === 'finished' : store.finished,
+)
 const own = computed(() =>
   view.value?.board.couches.find((couch) => couch.id === view.value?.seatId),
 )
@@ -278,6 +480,8 @@ const phaseLabel = computed(() => {
 })
 const dealKey = computed(
   () =>
+    (view.value?.matchId ?? '') +
+    ':' +
     (view.value?.revision ?? 0) +
     ':' +
     crew.value +
@@ -356,14 +560,55 @@ function play(choice: { id: string }) {
   const prefix = dealKey.value + ':'
   if (!choice.id.startsWith(prefix)) return
   const action = commands.value[Number(choice.id.slice(prefix.length))]
-  if (action) store.play(action)
+  if (!action) return
+  if (networked.value) {
+    const key = SPACE_COUCH_RULES.commandKey(action)
+    const index = remote.value?.legalActions.findIndex(
+      (entry) => SPACE_COUCH_RULES.commandKey(entry) === key,
+    ) ?? -1
+    if (index >= 0 && remote.value)
+      void online.play(index, remote.value.revision)
+  } else store.play(action)
+}
+async function refreshOnline() {
+  await online.refreshInbox()
+  await online.refreshFriends()
+}
+function openInbox() {
+  networked.value = true
+  inbox.value = true
+  resignConfirm.value = false
+  void refreshOnline()
+}
+function leaveOnline() {
+  networked.value = false
+  setup.value = true
+}
+async function resumeOnline(id: string) {
+  resignConfirm.value = false
+  await online.open(id)
+  inbox.value = !expeditionOnlineView(remote.value)
+}
+async function startOnline() {
+  if (!remote.value) return
+  await online.lobbyAction('start', remote.value.id)
+  inbox.value = !expeditionOnlineView(remote.value)
+}
+async function createOnline() {
+  await online.create('game-of-captains', opponents.value.slice(0, onlineCount.value - 1))
+}
+async function resignOnline() {
+  if (!remote.value) return
+  resignConfirm.value = false
+  await online.lobbyAction('resign', remote.value.id)
+  inbox.value = true
 }
 function start(mode: LocalExpeditionMode) {
   store.begin(mode, count.value)
   setup.value = false
 }
 watch(
-  () => view.value?.revision,
+  () => [view.value?.matchId, view.value?.revision],
   () => {
     crew.value = ''
     casinoMode.value = 'safe'
@@ -604,6 +849,34 @@ onBeforeUnmount(() => store.conceal())
 }
 .expedition-crew-label {
   font-size: 0.75rem;
+}
+.expedition-inbox {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  width: min(95%, 34rem);
+}
+.expedition-inbox-list {
+  display: grid;
+  gap: 0.25rem;
+}
+.expedition-recap {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+  font-size: 0.7rem;
+}
+.expedition-recap span {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex: 0 0 auto;
+}
+.expedition-recap img {
+  width: 1.75rem;
+  height: 2rem;
+  object-fit: cover;
 }
 .expedition-large-type .expedition-clue,
 .expedition-large-type .expedition-seat-select,

@@ -160,13 +160,36 @@ for (const source of ['escort', 'question']) {
               ),
               'e05',
             )
-            const restored = restoreMemoryCampaignProgress(JSON.parse(JSON.stringify(after)))
+            const restored = restoreMemoryCampaignProgress(
+              JSON.parse(JSON.stringify(after)),
+            )
             for (const site of ['7,7', '8,8']) {
               const echo = seaPartyEcho('e06', site, original, mirrored, after)
               assert.ok(echo)
-              assert.equal(echo, seaPartyEcho('e06', site, original, mirrored, restored))
-              assert.equal(seaPartyEcho('e06', site, { sceneChoices: {} }, mirrored, after), '')
-              assert.equal(seaPartyEcho('e06', site, original, { sceneChoices: {} }, after), '')
+              assert.equal(
+                echo,
+                seaPartyEcho('e06', site, original, mirrored, restored),
+              )
+              assert.equal(
+                seaPartyEcho(
+                  'e06',
+                  site,
+                  { sceneChoices: {} },
+                  mirrored,
+                  after,
+                ),
+                '',
+              )
+              assert.equal(
+                seaPartyEcho(
+                  'e06',
+                  site,
+                  original,
+                  { sceneChoices: {} },
+                  after,
+                ),
+                '',
+              )
               assert.ok(worldEvent('e06', site)?.sceneArt.path)
             }
             assert.equal(memoryCharFate(restored), memoryCharFate(before))
@@ -180,10 +203,22 @@ assert.equal(escortEchoes.size, 4)
 assert.equal(manifestEchoes.size, 4)
 for (const site of ['5,4', '7,1']) {
   const before = priorEarth('open-the-tide-gate')
-  assert.equal(seaPartyEcho('e05', site, { sceneChoices: { '4,4': 'forged', '4,3': 'forged' } }, { sceneChoices: { '4,4': 'char', '4,3': 'rescue' } }, before), '')
+  assert.equal(
+    seaPartyEcho(
+      'e05',
+      site,
+      { sceneChoices: { '4,4': 'forged', '4,3': 'forged' } },
+      { sceneChoices: { '4,4': 'char', '4,3': 'rescue' } },
+      before,
+    ),
+    '',
+  )
   assert.ok(worldEvent('e05', site)?.sceneArt.path)
 }
-assert.match(readFileSync('stores/memorySeaStore.ts', 'utf8'), /seaPartyEcho\([\s\S]*?world\.state,[\s\S]*?world\.dark,[\s\S]*?world\.campaign/)
+assert.match(
+  readFileSync('stores/memorySeaStore.ts', 'utf8'),
+  /seaPartyEcho\([\s\S]*?world\.state,[\s\S]*?world\.dark,[\s\S]*?world\.campaign/,
+)
 
 const charEncounter = worldEvent('e06', '7,7')!
 assert.deepEqual(

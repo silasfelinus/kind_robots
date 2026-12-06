@@ -4,7 +4,10 @@ import {
   type OverworldEventProgress,
 } from './overworldEventCatalog'
 import { EARTH_PHOTOS } from './chronicle'
-import { earnedRoyalEscortAccord, earnedOrenManifestAccord } from './firstTwoConsequences'
+import {
+  earnedRoyalEscortAccord,
+  earnedOrenManifestAccord,
+} from './firstTwoConsequences'
 import {
   MEMORY_PAIR_ENDINGS,
   MEMORY_SCYLLA_DEPARTURE_CHOICES,
@@ -132,19 +135,25 @@ export function seaPartyEcho(
         return 'The traveller remembers the emergency stores Oren spent feeding stranded passengers. The rope in his hands will buy one crossing, not an unlimited rescue.'
     }
   }
-  if (reality === 'e06' && site === '8,8' && campaign.completed.includes('e05')) {
-    const earlier = escort === 'escort-scylla' || escort === 'escort-char'
-      ? 'The traveller remembers the family displaced by the first escort and the sisters’ different ways of making amends.'
-      : escort === 'question-scylla' || escort === 'question-char'
-        ? 'The traveller remembers the registry that treated two sisters as one witness, and how they demanded separate accounts.'
-        : ''
-    const present = campaign.scyllaDeparture === 'tell-char'
-      ? 'Scylla can offer a memory; Char decides whether it belongs in her testimony.'
-      : campaign.scyllaDeparture === 'stay'
-        ? 'Scylla must hear Char’s objection to confinement without mistaking safety for consent.'
-        : campaign.scyllaDeparture === 'run-again'
-          ? 'Scylla can plan a route with Char, but cannot promise that choosing it will undo a death.'
+  if (
+    reality === 'e06' &&
+    site === '8,8' &&
+    campaign.completed.includes('e05')
+  ) {
+    const earlier =
+      escort === 'escort-scylla' || escort === 'escort-char'
+        ? 'The traveller remembers the family displaced by the first escort and the sisters’ different ways of making amends.'
+        : escort === 'question-scylla' || escort === 'question-char'
+          ? 'The traveller remembers the registry that treated two sisters as one witness, and how they demanded separate accounts.'
           : ''
+    const present =
+      campaign.scyllaDeparture === 'tell-char'
+        ? 'Scylla can offer a memory; Char decides whether it belongs in her testimony.'
+        : campaign.scyllaDeparture === 'stay'
+          ? 'Scylla must hear Char’s objection to confinement without mistaking safety for consent.'
+          : campaign.scyllaDeparture === 'run-again'
+            ? 'Scylla can plan a route with Char, but cannot promise that choosing it will undo a death.'
+            : ''
     return earlier ? [earlier, present].filter(Boolean).join(' ') : ''
   }
   return ''

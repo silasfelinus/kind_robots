@@ -5,10 +5,25 @@
   >
     <div v-if="!preview.match" class="grid min-h-0 flex-1 place-items-center">
       <div class="w-full max-w-lg space-y-4 rounded-2xl bg-base-200 p-4">
-        <p class="text-xl font-bold">Constructed · Pass and play</p>
-        <p class="text-sm opacity-70">
-          Choose a legal starter deck for each player.
-        </p>
+        <p class="text-xl font-bold">{{ preview.mode === 'shared' ? 'Shared' : 'Constructed' }}</p>
+        <label class="flex items-center justify-between gap-2">
+          Opponent
+          <select v-model="preview.opponent" class="select select-bordered">
+            <option value="local">Pass and play</option>
+            <option value="cpu">Computer</option>
+          </select>
+        </label>
+        <label v-if="preview.opponent === 'cpu'" class="flex items-center justify-between gap-2">
+          Difficulty
+          <select v-model="preview.difficulty" class="select select-bordered">
+            <option value="easy">Easy</option>
+            <option value="normal">Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+        <p v-if="preview.mode === 'shared'" class="text-sm opacity-70">Three public cards. Play one or skip.</p>
+        <template v-else>
+        <p class="text-sm opacity-70">Choose a legal starter deck for each player.</p>
         <label class="flex items-center justify-between gap-2">
           White
           <select
@@ -39,6 +54,7 @@
             </option>
           </select>
         </label>
+        </template>
         <button
           type="button"
           class="btn btn-primary w-full"
@@ -83,6 +99,7 @@
             :aria-label="
               squareName(square) + ' ' + (preview.position.b[square] ?? '.')
             "
+            :disabled="preview.cpuTurn || Boolean(preview.match.result)"
             @click="preview.selectSquare(square)"
           >
             <span>{{ glyphs[preview.position.b[square] ?? '.'] }}</span>
@@ -93,7 +110,7 @@
       <div class="kr-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="font-bold" role="status">{{ resultLabel }}</p>
-          <label class="flex items-center gap-1 text-xs"
+          <label v-if="preview.opponent === 'local'" class="flex items-center gap-1 text-xs"
             ><input
               v-model="preview.rotate"
               type="checkbox"
@@ -117,14 +134,16 @@
           </span>
         </div>
         <template v-if="!preview.match.result">
-          <div class="grid grid-cols-3 gap-2" aria-label="Private hand">
+          <div class="grid grid-cols-3 gap-2" :aria-label="preview.mode === 'shared' ? 'Public cards' : 'Private hand'">
             <div
-              v-for="instance in preview.hand"
-              :key="instance.instanceId"
+              v-for="(instance, index) in preview.handSlots"
+              :key="index"
               class="flex min-w-0 flex-col gap-1"
             >
+              <template v-if="instance">
               <button
                 type="button"
+                :disabled="preview.cpuTurn"
                 class="overflow-hidden rounded-lg border border-base-content/20 bg-base-200 text-left"
                 :class="{
                   'ring-2 ring-primary':
@@ -151,6 +170,7 @@
                 }}</span>
               </button>
               <button
+                v-if="preview.mode === 'constructed' && !preview.cpuTurn"
                 type="button"
                 class="btn btn-xs"
                 :class="{
@@ -167,8 +187,15 @@
                     : 'Discard'
                 }}
               </button>
+              </template>
+              <div v-else class="grid aspect-[2/3] place-items-center rounded-lg border border-dashed border-base-content/20 text-xs">Empty slot</div>
             </div>
           </div>
+          <div v-if="preview.cpuTurn" class="flex flex-col gap-2" role="status">
+            <p>{{ preview.cpuBusy ? 'Computer thinking…' : 'Computer turn' }}</p>
+            <button v-if="!preview.cpuBusy" type="button" class="btn btn-sm" @click="preview.runCpu()">Retry CPU turn</button>
+          </div>
+          <template v-else>
           <p v-if="preview.definition" class="text-sm">
             {{ preview.definition.rules }}
           </p>
@@ -225,6 +252,7 @@
           >
             Skip card / clear selection
           </button>
+          </template>
         </template>
         <p v-if="preview.message" role="alert" class="text-sm">
           {{ preview.message }}
@@ -238,7 +266,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, reactive, watch, onBeforeUnmount } from 'vue'
 import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'
 import { STARTER_DECKS, cardById } from '~/utils/checkmateChaos/cards'
 import { moveKey } from '~/utils/checkmateChaos/chess'
@@ -246,6 +274,10 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const preview = useCheckmateChaosConstructedPreviewStore()
 const missingArt = reactive(new Set<string>())
+watch(() => preview.cpuTurn, (turn) => {
+  if (turn) void preview.runCpu()
+}, { immediate: true })
+onBeforeUnmount(() => preview.cancelCpu())
 const side = computed(() => (preview.side === 1 ? 'White' : 'Black'))
 const resultLabel = computed(() => {
   const result = preview.match?.result

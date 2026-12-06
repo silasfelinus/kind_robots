@@ -15,7 +15,11 @@ import {
   applyConstructedTurn,
   createConstructedMatch,
   type ConstructedMatch,
+  constructedView,
 } from '~/utils/checkmateChaos/constructedMatch'
+import { applySharedTurn, createSharedMatch, sharedView, SHARED_POOL_VERSION, type SharedMatch } from '~/utils/checkmateChaos/sharedMatch'
+import { requestCpuTurn } from '~/utils/checkmateChaos/cpuWorkerClient'
+import type { CpuDifficulty } from '~/utils/checkmateChaos/cpu'
 import { legalVariantTurns } from '~/utils/checkmateChaos/legalTurns'
 import { previewCardChoices } from '~/utils/checkmateChaos/previewChoices'
 import {
@@ -28,7 +32,14 @@ import type { Color } from '~/utils/checkmateChaos/effectSlots'
 export const useCheckmateChaosConstructedPreviewStore = defineStore(
   'checkmate-chaos-constructed-preview',
   () => {
-    const match = shallowRef<ConstructedMatch | null>(null)
+    const match = shallowRef<ConstructedMatch | SharedMatch | null>(null)
+    const mode = ref<'constructed' | 'shared'>('constructed')
+    const opponent = ref<'local' | 'cpu'>('local')
+    const difficulty = ref<CpuDifficulty>('normal')
+    const cpuBusy = ref(false)
+    let activeSearch: ReturnType<typeof requestCpuTurn> | null = null
+    const cpuTurn = computed(() => Boolean(match.value && !match.value.result &&
+      opponent.value === 'cpu' && match.value.board.position.t === -1))
     const handoff = ref(false)
     const rotate = ref(true)
     const whiteDeck = ref(0)
@@ -43,9 +54,15 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     const side = computed<Color>(() =>
       match.value?.board.position.t === -1 ? -1 : 1,
     )
-    const hand = computed(() =>
-      match.value && !handoff.value ? match.value.zones[side.value].hand : [],
-    )
+    const handSlots = computed(() => {
+      const current = match.value
+      if (!current || handoff.value) return []
+      if ('row' in current) return current.row
+      return cpuTurn.value ? [] : current.zones[side.value].hand
+    })
+    const hand = computed(() => handSlots.value.filter(
+      (item): item is NonNullable<typeof item> => item !== null,
+    ))
     const card = computed(() =>
       hand.value.find((item) => item.instanceId === selectedCard.value),
     )
@@ -61,7 +78,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       choiceIndex.value === null ? undefined : choices.value[choiceIndex.value],
     )
     const turns = computed<VariantTurn[]>(() => {
-      if (!match.value || match.value.result || handoff.value) return []
+      if (!match.value || match.value.result || handoff.value || cpuTurn.value) return []
       if (selectedCard.value) return choice.value?.turns ?? []
       return [...legalVariantTurns(match.value.board, [])]
     })
@@ -81,7 +98,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         { length: 64 },
         (_, i) => Math.floor(i / 8) * 16 + (i % 8),
       )
-      return rotate.value && side.value === -1 ? list.reverse() : list
+      return opponent.value === 'local' && rotate.value && side.value === -1 ? list.reverse() : list
     })
     const placements = computed(() =>
       placementMove.value
@@ -121,7 +138,44 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       message.value = ''
     }
 
+    function cancelCpu() {
+      const search = activeSearch
+      activeSearch = null
+      cpuBusy.value = false
+      search?.cancel()
+    }
+
+    async function runCpu() {
+      const current = match.value
+      if (!import.meta.client || !current || !cpuTurn.value || activeSearch) return
+      message.value = ''
+      cpuBusy.value = true
+      try {
+        const search = requestCpuTurn('row' in current
+          ? { kind: 'shared', view: sharedView(current), difficulty: difficulty.value }
+          : { kind: 'constructed', view: constructedView(current, -1), difficulty: difficulty.value })
+        activeSearch = search
+        const reply = await search.promise
+        if (activeSearch !== search || match.value !== current) return
+        activeSearch = null
+        if (reply.kind === 'shared' && 'row' in current && reply.command) {
+          match.value = applySharedTurn(current, reply.command)
+        } else if (reply.kind === 'constructed' && 'zones' in current && reply.command) {
+          match.value = applyConstructedTurn(current, reply.command)
+        } else {
+          message.value = reply.kind === 'error' ? reply.message : 'CPU turn unavailable. Retry.'
+          return
+        }
+        clearSelection()
+      } catch {
+        message.value = 'CPU turn rejected or unavailable. Retry.'
+      } finally {
+        if (!activeSearch) cpuBusy.value = false
+      }
+    }
+
     function reset() {
+      cancelCpu()
       clearSelection()
       match.value = null
       handoff.value = false
@@ -132,19 +186,27 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       const black = STARTER_DECKS[blackDeck.value]
       if (!white || !black) return
       reset()
-      match.value = createConstructedMatch({
-        version: 1,
+      const config = {
+        version: 1 as const,
         catalogVersion: CATALOG_VERSION,
         initialFen: toFen(initialPosition('classic')),
         seed: Math.floor(Math.random() * 0x100000000),
         scenario: null,
-        decks: { 1: white.cards, [-1]: black.cards },
-      })
+      }
+      match.value = mode.value === 'shared'
+        ? createSharedMatch({ ...config, poolVersion: SHARED_POOL_VERSION })
+        : createConstructedMatch({ ...config, decks: { 1: white.cards, [-1]: black.cards } })
+    }
+
+    function openMode(next: 'constructed' | 'shared') {
+      if (mode.value !== next) reset()
+      mode.value = next
     }
 
     function chooseCard(id: string) {
       if (
         handoff.value ||
+        cpuTurn.value ||
         match.value?.result ||
         !hand.value.some((item) => item.instanceId === id)
       )
@@ -157,14 +219,16 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function chooseOption(index: number) {
-      if (!choices.value[index] || handoff.value) return
+      if (!choices.value[index] || handoff.value || cpuTurn.value) return
       clearMove()
       choiceIndex.value = index
     }
 
     function toggleDiscard(id: string) {
+      if (mode.value === 'shared') return
       if (
         handoff.value ||
+        cpuTurn.value ||
         match.value?.result ||
         !hand.value.some((item) => item.instanceId === id)
       )
@@ -179,14 +243,15 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function commit(turn: VariantTurn) {
-      if (!match.value || handoff.value || match.value.result) return
+      if (!match.value || handoff.value || match.value.result || cpuTurn.value) return
       try {
-        match.value = applyConstructedTurn(match.value, {
-          ...turn,
-          discardIds: discarded.value,
-        })
+        const current = match.value
+        match.value = 'row' in current
+          ? applySharedTurn(current, { ...turn, expectedPly: current.board.ply })
+          : applyConstructedTurn(current, { ...turn, discardIds: discarded.value })
         clearSelection()
-        handoff.value = !match.value.result
+        handoff.value = mode.value === 'constructed' &&
+          opponent.value === 'local' && !match.value.result
       } catch {
         message.value = 'That complete turn was rejected. Choose again.'
         clearMove()
@@ -207,7 +272,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function selectSquare(square: number) {
-      if (!match.value || handoff.value || match.value.result) return
+      if (!match.value || handoff.value || match.value.result || cpuTurn.value) return
       if (placementMove.value) {
         const turn = placements.value.find((item) => item.pawnSquare === square)
         if (turn) commit(turn)
@@ -231,6 +296,15 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
 
     return {
       match,
+      mode,
+      opponent,
+      difficulty,
+      cpuTurn,
+      cpuBusy,
+      handSlots,
+      runCpu,
+      cancelCpu,
+      openMode,
       handoff,
       rotate,
       whiteDeck,

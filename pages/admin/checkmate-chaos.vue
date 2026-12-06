@@ -43,6 +43,21 @@
           />
           <div class="flex flex-wrap items-center justify-center gap-2">
             <label class="flex items-center gap-2 text-xs">
+              Classic / 960 opponent
+              <select v-model="preview.opponent" class="select select-bordered select-sm">
+                <option value="local">Pass and play</option>
+                <option value="cpu">Computer</option>
+              </select>
+            </label>
+            <label v-if="preview.opponent === 'cpu'" class="flex items-center gap-2 text-xs">
+              Difficulty
+              <select v-model="preview.difficulty" class="select select-bordered select-sm">
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-2 text-xs">
               960 position
               <input
                 v-model.number="preview.seed"
@@ -81,10 +96,10 @@
             class="btn btn-sm btn-outline"
             @click="view = 'constructed'"
           >
-            Continue Constructed
+            Continue {{ constructed.mode === 'shared' ? 'Shared' : 'Constructed' }}
           </button>
           <p class="text-center text-xs opacity-70">
-            Classic, Chess960 and starter-deck Constructed local preview.
+            Classic, Chess960, Constructed and Shared preview.
           </p>
         </div>
       </div>
@@ -117,6 +132,7 @@
                 ),
               }"
               :aria-label="squareLabel(square)"
+              :disabled="preview.cpuTurn || Boolean(preview.game.result)"
               @click="preview.select(square)"
             >
               <span>{{ glyphs[preview.game.position.b[square] ?? '.'] }}</span>
@@ -126,9 +142,13 @@
         </div>
         <aside class="chaos-controls kr-scroll">
           <p class="text-xs uppercase tracking-widest opacity-70">
-            {{ preview.mode === '960' ? 'Chess960' : 'Classic' }} · Local
+            {{ preview.mode === '960' ? 'Chess960' : 'Classic' }} · {{ preview.activeOpponent === 'cpu' ? 'CPU' : 'Local' }}
           </p>
           <p class="text-2xl font-bold" role="status">{{ resultLabel }}</p>
+          <div v-if="preview.cpuTurn" class="flex flex-col gap-1" role="status">
+            <p>{{ preview.cpuBusy ? 'Computer thinking…' : preview.cpuError || 'Computer turn' }}</p>
+            <button v-if="!preview.cpuBusy" type="button" class="btn btn-sm" @click="preview.runCpu()">Retry CPU turn</button>
+          </div>
           <div v-if="preview.pending.length" class="flex flex-wrap gap-2">
             <p class="w-full text-sm">Choose promotion or castling</p>
             <button
@@ -178,7 +198,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'
 import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'
@@ -189,6 +209,11 @@ const user = useUserStore()
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
 const view = ref<'home' | 'board' | 'collection' | 'constructed'>('home')
+watch(() => user.isAdmin && view.value === 'board' && preview.cpuTurn, (active) => {
+  if (active) void preview.runCpu()
+  else preview.cancelCpu()
+}, { immediate: true })
+onBeforeUnmount(() => preview.cancelCpu())
 const modeChoices = [
   {
     id: 'classic',
@@ -206,14 +231,13 @@ const modeChoices = [
     id: 'constructed',
     label: 'Constructed',
     image: '/images/chessweeper/jackpot-apocalypse.webp',
-    hint: 'Starter decks · Local two-player',
+    hint: 'Starter decks · CPU or local',
   },
   {
     id: 'shared',
     label: 'Shared',
     image: '/images/checkmate-chaos/shared-mode.webp',
-    hint: 'Three public cards · in development',
-    disabled: true,
+    hint: 'Three public cards · CPU or local',
   },
 ]
 const glyphs: Record<string, string> = {
@@ -241,7 +265,8 @@ const resultLabel = computed(() => {
   return (result.winner === 1 ? 'White' : 'Black') + ' wins'
 })
 function chooseMode(choice: { id: string }) {
-  if (choice.id === 'constructed') {
+  if (choice.id === 'constructed' || choice.id === 'shared') {
+    constructed.openMode(choice.id)
     view.value = 'constructed'
     return
   }

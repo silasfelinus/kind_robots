@@ -986,6 +986,6 @@ console.log(
   assert.match(furnace, /:disabled="!tile\.reachable"/)
   assert.match(
     furnace,
-    /tile\.visited && !failedArt\.has\(furnaceArt\(tile\.id\)\)/,
+    /tile\.visited &&\s+!failedArt\.has\(furnaceArt\(tile\.id\)\)/,
   )
 }

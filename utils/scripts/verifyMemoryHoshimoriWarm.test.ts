@@ -1638,7 +1638,7 @@ assert.match(consoleSource, /HOSHIMORI_ATLAS_ART\.warmOven/)
 assert.match(consoleSource, /HOSHIMORI_ATLAS_ART\.warmMap/)
 assert.match(
   consoleSource,
-  /hoshimori\.progress\.visited\.includes\(key\) && tileArt\(key\)/,
+  /hoshimori\.progress\.visited\.includes\(key\) &&\s+tileArt\(key\)/,
 )
 assert.match(consoleSource, /:disabled="!hoshimori\.canMove\(key\)"/)
 assert.match(consoleSource, /Rooms are recorded in hearing order/)

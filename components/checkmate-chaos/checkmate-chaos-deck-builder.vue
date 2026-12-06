@@ -54,10 +54,10 @@
           :disabled="locked"
         />
         <span class="badge badge-outline"
-          >{{ collection.draftCards.length }}/{{ DECK_SIZE }} cards</span
+          >{{ collection.draftCards.length }}/{{ CHAOS_DECK_SIZE }} cards</span
         >
         <span class="badge badge-outline"
-          >{{ points }}/{{ DECK_POINTS }} points</span
+          >{{ points }}/{{ CHAOS_DECK_POINTS }} points</span
         >
         <button
           type="button"
@@ -97,7 +97,7 @@
       </div>
       <p class="text-xs opacity-70">
         Use letters, numbers, hyphens or underscores for deck names. Up to
-        {{ COPY_LIMIT }} copies per card.
+        {{ CHAOS_COPY_LIMIT }} copies per card.
       </p>
       <div class="flex shrink-0 flex-wrap items-center gap-2" role="status">
         <span>{{ collection.message }}</span>
@@ -112,7 +112,7 @@
         </button>
       </div>
       <div
-        class="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-2"
+        class="kr-scroll grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] content-start gap-2 overflow-y-auto"
       >
         <div class="flex min-h-0 flex-col gap-2">
           <input
@@ -122,7 +122,7 @@
             class="input input-bordered input-sm w-full"
           />
           <div
-            class="kr-scroll grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] content-start gap-2 overflow-y-auto"
+            class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8rem),1fr))] content-start gap-2"
           >
             <button
               v-for="card in available"
@@ -151,16 +151,16 @@
                 <strong class="block">{{ card.title }}</strong>
                 {{ card.points }} pts · {{ card.rarity }} ·
                 {{ count(card.id) }}/{{
-                  Math.min(collection.owned(card.id), COPY_LIMIT)
+                  Math.min(collection.owned(card.id), CHAOS_COPY_LIMIT)
                 }}
                 <span class="block">{{ card.rules }}</span>
               </span>
             </button>
           </div>
         </div>
-        <div class="flex min-h-0 flex-col gap-2 rounded-xl bg-base-200 p-2">
+        <div class="flex self-start flex-col gap-2 rounded-xl bg-base-200 p-2">
           <p class="font-bold">Your deck</p>
-          <div class="kr-scroll min-h-0 flex-1 space-y-1 overflow-y-auto">
+          <div class="space-y-1">
             <button
               v-for="(id, index) in collection.draftCards"
               :key="index + ':' + id"
@@ -190,9 +190,9 @@ import { COLLECTION_CARDS } from '~/utils/checkmateChaos/collection'
 import {
   cardById,
   deckCost,
-  COPY_LIMIT,
-  DECK_POINTS,
-  DECK_SIZE,
+  COPY_LIMIT as CHAOS_COPY_LIMIT,
+  DECK_POINTS as CHAOS_DECK_POINTS,
+  DECK_SIZE as CHAOS_DECK_SIZE,
 } from '~/utils/checkmateChaos/cards'
 import { deckCopyCount } from '~/utils/checkmateChaos/deckBuilder'
 

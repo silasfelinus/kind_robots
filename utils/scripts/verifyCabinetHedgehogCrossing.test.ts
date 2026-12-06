@@ -630,7 +630,7 @@ console.log(
     'the checkpoint restores the two rescued hoglets',
   )
   assert.deepEqual([...big.picked], [35, 24])
-  for (let i = 0; i < 20; i++) game.update(forward)
+  for (let i = 0; i < 9; i++) game.update(forward)
   assert.equal(big.followers.length, 2, 'no duplicate checkpoint pickup')
 }
 

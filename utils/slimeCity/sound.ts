@@ -239,7 +239,6 @@ export type SlimeView =
   | 'rewards'
   | 'tower'
   | 'vs'
-  | 'apps'
 
 /** The loop a Slime City screen plays; `tense` is a fight with a boss low. */
 export function slimeMusicFor(view: SlimeView, tense = false): SlimeMusic {

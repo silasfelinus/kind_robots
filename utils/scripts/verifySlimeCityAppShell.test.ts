@@ -139,7 +139,7 @@ console.log(
   'Slime City Capacitor config verified: bundled client, no remote server URL.',
 )
 
-// APPS tab downloads (slime-city/t-119).
+// GET THE APP downloads (slime-city/t-119).
 const downloads = await import('../slimeCity/appDownloads')
 const ua = {
   android:
@@ -174,5 +174,5 @@ assert.deepEqual(
 )
 assert.equal(downloads.formatDownloadSize(31 * 1048576), '31 MB')
 console.log(
-  'Slime City APPS tab downloads verified: platform detection, safe links.',
+  'Slime City GET THE APP downloads verified: platform detection, safe links.',
 )

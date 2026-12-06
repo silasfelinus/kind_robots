@@ -8,7 +8,7 @@ name: Slime City apps
 #
 # On main only (Silas approved 2026-12-06 PT: auto-publish on merge), the
 # publish job refreshes the public "slime-city-apps" GitHub release with the
-# smoke-tested Android APK and portable Windows zip that the game's APPS tab
+# smoke-tested Android APK and portable Windows zip that Settings > GET THE APP
 # links to. Nothing is store-signed or uploaded to a store.
 
 on:
@@ -119,7 +119,10 @@ jobs:
           heap-size: 576M
           cores: 4
           disk-size: 6G
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          profile: pixel_6
+          # Host-side gfxstream/SwiftShader Vulkan crashed the emulator as soon
+          # as the game's WebView started drawing; render inside the guest.
+          emulator-options: -no-window -gpu guest -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -no-metrics
           disable-animations: true
           working-directory: apps/slime-city
           script: bash scripts/android-smoke.sh android/app/build/outputs/apk/debug/app-debug.apk ../../android-smoke
@@ -237,7 +240,7 @@ jobs:
           ls -l dist
       - name: Refresh the slime-city-apps release
         run: |
-          notes="Slime City early-access builds from ${GITHUB_SHA::8}, $(date -u +%Y-%m-%d). Android: sideload SlimeCity-android.apk. Windows: unzip and run SlimeCity.exe in the Slime City folder. Not store-signed. Download page: https://kindrobots.org/play/slime-city (APPS tab)."
+          notes="Slime City early-access builds from ${GITHUB_SHA::8}, $(date -u +%Y-%m-%d). Android: sideload SlimeCity-android.apk. Windows: unzip and run SlimeCity.exe in the Slime City folder. Not store-signed. Download page: https://kindrobots.org/play/slime-city (Settings, GET THE APP)."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --notes "$notes"
           else

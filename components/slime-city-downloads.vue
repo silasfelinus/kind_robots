@@ -155,9 +155,9 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: clamp(0.7rem, 2cqw, 1.2rem);
-  min-height: 0;
-  overflow: auto;
-  padding: clamp(0.7rem, 2.4cqw, 1.6rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: clamp(0.8rem, 2.4cqw, 1.6rem) clamp(0.7rem, 2.4cqw, 1.6rem);
   color: #e8e0ef;
   background: #0c0812;
 }

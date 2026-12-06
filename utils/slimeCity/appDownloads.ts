@@ -1,5 +1,5 @@
 /**
- * Slime City app downloads for the game's APPS tab (slime-city/t-119). The
+ * Slime City app downloads for Settings > GET THE APP (slime-city/t-119). The
  * files live as assets of one fixed GitHub release; the tab reads that
  * release from the public GitHub API, so a missing release or asset shows as
  * "not published yet" instead of a broken link. Stores come later.

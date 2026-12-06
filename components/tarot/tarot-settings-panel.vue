@@ -141,11 +141,16 @@ function reset() {
               store.reader.portrait.src,
             )
           "
-          :alt="store.reader.portrait.alt"
+          :alt="
+            store.cosmicSrc(`readers-${store.reader.id}`)
+              ? store.reader.name
+              : store.reader.portrait.alt
+          "
           class="h-16 w-12 shrink-0 rounded-lg border border-base-content/20 object-cover object-top"
           width="48"
           height="64"
           loading="lazy"
+          @error="store.forgetCosmicArt(`readers-${store.reader.id}`)"
         />
         <p class="text-xs opacity-75">{{ store.reader.tagline }}</p>
       </div>

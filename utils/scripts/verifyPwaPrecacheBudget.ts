@@ -13,6 +13,7 @@ import {
   slimeCityLoginTarget,
   SLIME_CITY_APP_LAUNCH,
   SLIME_CITY_MANIFEST,
+  SLIME_CITY_TOUCH_ICON,
 } from '../slimeCity/installIdentity'
 
 const config = await readFile('nuxt.config.ts', 'utf8')
@@ -42,14 +43,25 @@ assert.equal(slimeManifest.start_url, SLIME_CITY_APP_LAUNCH)
 assert.equal(slimeManifest.scope, '/play/slime-city')
 assert.equal(slimeManifest.display, 'standalone')
 assert.deepEqual(
-  slimeManifest.icons.map((icon: { sizes: string }) => icon.sizes),
-  ['192x192', '512x512'],
+  slimeManifest.icons.map(
+    (icon: { sizes: string; purpose: string }) =>
+      `${icon.sizes}:${icon.purpose}`,
+  ),
+  ['192x192:any', '512x512:any', '512x512:maskable'],
 )
+function pngSize(bytes: Buffer): string {
+  assert.equal(bytes.subarray(1, 4).toString('ascii'), 'PNG')
+  return `${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`
+}
 for (const icon of slimeManifest.icons) {
   assert.equal(icon.type, 'image/png')
-  assert.ok(icon.src.endsWith('/slime-city/link-preview.webp'))
+  assert.ok(icon.src.startsWith('/slime-city/icons/'))
+  assert.equal(pngSize(await readFile('public' + icon.src)), icon.sizes)
 }
-await readFile('public/slime-city/link-preview.webp')
+assert.equal(
+  pngSize(await readFile('public' + SLIME_CITY_TOUCH_ICON)),
+  '180x180',
+)
 for (const path of [
   '/play/slime-city',
   '/play/slime-city-pvp',

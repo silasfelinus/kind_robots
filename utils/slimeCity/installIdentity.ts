@@ -1,6 +1,5 @@
 export const SLIME_CITY_MANIFEST = '/slime-city/manifest.webmanifest'
-export const SLIME_CITY_TOUCH_ICON =
-  '/_ipx/f_png&s_180x180&fit_cover/slime-city/link-preview.webp'
+export const SLIME_CITY_TOUCH_ICON = '/slime-city/icons/apple-touch-180.png'
 
 export function isSlimeCityInstallRoute(path: string): boolean {
   const normalized = path.replace(/\/+$/, '')

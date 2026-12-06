@@ -56,7 +56,7 @@ export const useDeepheartAccountStore = defineStore('deepheartAccount', () => {
         revision >= 0
       ) {
         archive.value = {
-          save: parseDeepheartBackup(JSON.stringify(save)),
+          save: parseDeepheartBackup(JSON.stringify(save), owner),
           revision,
         }
       } else {
@@ -79,9 +79,9 @@ export const useDeepheartAccountStore = defineStore('deepheartAccount', () => {
     busy.value = true
     message.value = ''
     try {
-      const snapshot = game.accountSnapshot()
+      const snapshot = game.accountSnapshot(owner)
       if (!snapshot) throw new Error('Unreadable device save')
-      const save = parseDeepheartBackup(JSON.stringify(snapshot))
+      const save = parseDeepheartBackup(JSON.stringify(snapshot), owner)
       const result = await performFetch<{ revision: number }>(ENDPOINT, {
         method: 'PUT',
         body: JSON.stringify({ save, expectedRevision: remote.revision }),
@@ -103,7 +103,7 @@ export const useDeepheartAccountStore = defineStore('deepheartAccount', () => {
 
   function restore() {
     if (!signedIn.value || busy.value || !archive.value?.save) return
-    message.value = game.restoreAccount(archive.value.save)
+    message.value = game.restoreAccount(archive.value.save, user.authenticatedUserId ?? undefined)
       ? 'Account saves restored. Choose a delve to continue.'
       : 'Return to the title with no active delve before restoring.'
   }

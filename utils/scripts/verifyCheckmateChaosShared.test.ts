@@ -62,7 +62,8 @@ assert.equal(skipped.board.position.t, -1)
 assert.deepEqual(skipped.row, root.row)
 assert.deepEqual(skipped.pile, root.pile)
 assert.throws(() => applySharedTurn(skipped, skip))
-assert.throws(() => applySharedTurn(root, { ...skip, discardIds: [] }))
+const invalidDiscard = { ...skip, discardIds: [] }
+assert.throws(() => applySharedTurn(root, invalidDiscard))
 assert.equal(JSON.stringify(root), original)
 
 // Explicit small zone fixture: duplicate definitions have different IDs.

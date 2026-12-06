@@ -4,11 +4,24 @@ name: Slime City apps
 # Produces the bundled web client, an Android debug APK and unsigned release
 # AAB with an emulator smoke test, and an iOS/iPadOS simulator build with
 # simulator smoke tests, and a test-signed Windows MSIX that is installed,
-# launched and uninstalled. Nothing is store-signed, uploaded or released;
-# artifacts expire after 14 days.
+# launched and uninstalled. Artifacts expire after 14 days.
+#
+# On main only (Silas approved 2026-12-06 PT: auto-publish on merge), the
+# publish job refreshes the public "slime-city-apps" GitHub release with the
+# smoke-tested Android APK and portable Windows zip that the game's APPS tab
+# links to. Nothing is store-signed or uploaded to a store.
 
 on:
   pull_request:
+    branches: [main]
+    paths:
+      - 'apps/slime-city/**'
+      - 'utils/slimeCity/appShell.ts'
+      - 'utils/slimeCity/appBuildConfig.ts'
+      - 'utils/scripts/prepareSlimeCityAppPublic.mjs'
+      - 'plugins/slime-city-native.client.ts'
+      - '.github/workflows/slime-city-apps.yml'
+  push:
     branches: [main]
     paths:
       - 'apps/slime-city/**'
@@ -194,3 +207,40 @@ jobs:
           path: |
             windows-out
             windows-smoke
+
+  publish:
+    name: Publish downloads
+    needs: [android, windows]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: slime-city-apps
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: slime-city-android
+          path: android
+      - uses: actions/download-artifact@v4
+        with:
+          name: slime-city-windows
+          path: windows
+      - name: Collect the public files
+        run: |
+          mkdir dist
+          cp "$(find android -name app-debug.apk | head -1)" dist/SlimeCity-android.apk
+          cp "$(find windows -name SlimeCity-windows-x64.zip | head -1)" dist/SlimeCity-windows-x64.zip
+          ls -l dist
+      - name: Refresh the slime-city-apps release
+        run: |
+          notes="Slime City early-access builds from ${GITHUB_SHA::8}, $(date -u +%Y-%m-%d). Android: sideload SlimeCity-android.apk. Windows: unzip and run SlimeCity.exe in the Slime City folder. Not store-signed. Download page: https://kindrobots.org/play/slime-city (APPS tab)."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes "$notes"
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title 'Slime City apps (early access)' --notes "$notes" --prerelease --latest=false
+          fi
+          gh release upload "$TAG" dist/* --clobber

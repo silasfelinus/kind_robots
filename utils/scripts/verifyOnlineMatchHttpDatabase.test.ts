@@ -4,8 +4,16 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { createApp, createRouter, toNodeListener } from 'h3'
 import { SignJWT } from 'jose'
-import { competitiveRulesFor, type DelveCommand, type DelveState } from '../deepheart/deckbuilding/competitiveDelve'
-import { replayMatch, applyHumanCommand, type MatchRecord } from '../multiplayer/match'
+import {
+  competitiveRulesFor,
+  type DelveCommand,
+  type DelveState,
+} from '../deepheart/deckbuilding/competitiveDelve'
+import {
+  replayMatch,
+  applyHumanCommand,
+  type MatchRecord,
+} from '../multiplayer/match'
 import type { OnlineMatch } from '../../server/utils/onlineMatchService'
 
 const scratch = 'mysql://root:scratch@127.0.0.1:3306/online_match_verify'
@@ -208,10 +216,17 @@ async function main() {
     }
     // Distinct authenticated clients, actual HTTP handlers and a migrated
     // disposable MariaDB, with neither human required to keep a session open.
-    const { recoverOnlineMatchCpu } = await import('../../server/utils/sharedOnlineMatches')
-    for (const opponents of [[guest.id], ['cpu', guest.id], ['cpu', guest.id, 'cpu']] as const) {
+    const { recoverOnlineMatchCpu } =
+      await import('../../server/utils/sharedOnlineMatches')
+    for (const opponents of [
+      [guest.id],
+      ['cpu', guest.id],
+      ['cpu', guest.id, 'cpu'],
+    ] as const) {
       const created = await request<DeepheartView>(host.token, 200, {
-        action: 'create', game: rules.game, opponents,
+        action: 'create',
+        game: rules.game,
+        opponents,
       })
       matchIds.push(created.id)
       const id = created.id
@@ -219,27 +234,48 @@ async function main() {
       await request(outsider.token, 404, undefined, suffix)
       await request(host.token, 409, { action: 'start', id })
       await request(guest.token, 200, { action: 'accept', id })
-      let view = await request<DeepheartView>(host.token, 200, { action: 'start', id })
+      let view = await request<DeepheartView>(host.token, 200, {
+        action: 'start',
+        id,
+      })
       assert.equal(view.board.heroes.length, 12)
       assert.equal(view.turn, 'your-turn')
-      const firstMove = { action: 'command', id, expectedRevision: view.revision, requestId: 'deepheart-first', command: view.legalActions[0] }
+      const firstMove = {
+        action: 'command',
+        id,
+        expectedRevision: view.revision,
+        requestId: 'deepheart-first',
+        command: view.legalActions[0],
+      }
       await request(guest.token, 409, firstMove)
       // Force a persisted CPU-turn interruption in the four-seat case.
       if (opponents.length === 3) {
-        const row = await prisma.asyncGameMatch.findUniqueOrThrow({ where: { id } })
+        const row = await prisma.asyncGameMatch.findUniqueOrThrow({
+          where: { id },
+        })
         const saved = JSON.parse(row.payload) as OnlineMatch
         const record = saved.record as MatchRecord<DelveState, DelveCommand>
         const moved = applyHumanCommand(record, rules, host.id, {
-          matchId: id, game: rules.game, expectedRevision: record.revision,
-          requestId: 'deepheart-first', command: view.legalActions[0]!,
+          matchId: id,
+          game: rules.game,
+          expectedRevision: record.revision,
+          requestId: 'deepheart-first',
+          command: view.legalActions[0]!,
         })
         assert.ok(moved.ok)
         const commit = await prisma.asyncGameMatch.updateMany({
           where: { id, revision: row.revision },
-          data: { revision: { increment: 1 }, payload: JSON.stringify({ ...saved, record: moved.record }) },
+          data: {
+            revision: { increment: 1 },
+            payload: JSON.stringify({ ...saved, record: moved.record }),
+          },
         })
         assert.equal(commit.count, 1)
-        assert.equal((await request<DeepheartView>(host.token, 200, undefined, suffix)).turn, 'waiting')
+        assert.equal(
+          (await request<DeepheartView>(host.token, 200, undefined, suffix))
+            .turn,
+          'waiting',
+        )
         await recoverOnlineMatchCpu(null)
         view = await request<DeepheartView>(host.token, 200, undefined, suffix)
         assert.equal(view.revision, 2)
@@ -253,10 +289,19 @@ async function main() {
         assert.equal(a.revision, b.revision)
         view = a
       }
-      const guestView = await request<DeepheartView>(guest.token, 200, undefined, suffix + '&since=0')
+      const guestView = await request<DeepheartView>(
+        guest.token,
+        200,
+        undefined,
+        suffix + '&since=0',
+      )
       assert.equal(guestView.turn, 'your-turn')
       assert.equal(guestView.recap.length, view.revision)
-      await request(guest.token, 409, { ...firstMove, requestId: 'deepheart-stale', command: guestView.legalActions[0] })
+      await request(guest.token, 409, {
+        ...firstMove,
+        requestId: 'deepheart-stale',
+        command: guestView.legalActions[0],
+      })
       let moves = 0
       let sawHiddenHands = false
       // Finish each seating arrangement by alternating independent HTTP clients;
@@ -264,23 +309,54 @@ async function main() {
       while (view.status === 'playing') {
         assert.ok(++moves < 1200)
         const actor = view.board.active === 'seat-0' ? host : guest
-        const current = await request<DeepheartView>(actor.token, 200, undefined, suffix + '&since=' + view.revision)
+        const current = await request<DeepheartView>(
+          actor.token,
+          200,
+          undefined,
+          suffix + '&since=' + view.revision,
+        )
         assert.equal(current.turn, 'your-turn')
         assert.ok(current.legalActions.length)
         assert.equal(current.board.actor, current.seatId)
         const other = actor === host ? guest : host
-        const opponent = await request<DeepheartView>(other.token, 200, undefined, suffix)
+        const opponent = await request<DeepheartView>(
+          other.token,
+          200,
+          undefined,
+          suffix,
+        )
         assert.deepEqual(opponent.legalActions, [])
-        assert.ok(current.board.players.every(player => !('hand' in player) && !('collection' in player)))
+        assert.ok(
+          current.board.players.every(
+            (player) => !('hand' in player) && !('collection' in player),
+          ),
+        )
         if (current.board.own && opponent.board.own) {
           sawHiddenHands = true
-          const visible = new Set(current.board.own.collection.map(card => card.id))
-          assert.ok(opponent.board.own.hand.every(card => !visible.has(card.id)))
+          const visible = new Set(
+            current.board.own.collection.map((card) => card.id),
+          )
+          assert.ok(
+            opponent.board.own.hand.every((card) => !visible.has(card.id)),
+          )
         }
-        for (const key of ['seed', 'rng', 'events', 'config', 'requestId', 'userId', 'marketQueue', 'monsterQueue', 'roomQueue', 'zones'])
+        for (const key of [
+          'seed',
+          'rng',
+          'events',
+          'config',
+          'requestId',
+          'userId',
+          'marketQueue',
+          'monsterQueue',
+          'roomQueue',
+          'zones',
+        ])
           assert.ok(!JSON.stringify(current).includes('"' + key + '"'), key)
         view = await request<DeepheartView>(actor.token, 200, {
-          action: 'command', id, expectedRevision: current.revision,
+          action: 'command',
+          id,
+          expectedRevision: current.revision,
           requestId: 'deepheart-turn-' + current.revision,
           command: rules.cpuChoice(current.board, current.legalActions),
         })
@@ -288,20 +364,40 @@ async function main() {
       assert.equal(view.status, 'finished')
       assert.ok(sawHiddenHands)
       assert.ok(view.result?.winners.length)
-      const persisted = await prisma.asyncGameMatch.findUniqueOrThrow({ where: { id } })
+      const persisted = await prisma.asyncGameMatch.findUniqueOrThrow({
+        where: { id },
+      })
       const match = JSON.parse(persisted.payload) as OnlineMatch
       const record = match.record as MatchRecord<DelveState, DelveCommand>
       assert.deepEqual(replayMatch(record.config, rules, record.events), record)
-      assert.equal(record.events.filter(event => event.requestId === 'deepheart-first').length, 1)
+      assert.equal(
+        record.events.filter((event) => event.requestId === 'deepheart-first')
+          .length,
+        1,
+      )
       for (const account of [host, guest]) {
-        const result = await request<DeepheartView>(account.token, 200, undefined, suffix)
+        const result = await request<DeepheartView>(
+          account.token,
+          200,
+          undefined,
+          suffix,
+        )
         assert.deepEqual(result.result, view.result)
-        const inbox = await request<Record<string, unknown>[]>(account.token, 200)
-        const completed = inbox.find(entry => entry.id === id)
-        assert.equal(completed?.completedOutcome, view.result!.winners.includes(result.seatId) ? 'win' : 'completed')
+        const inbox = await request<Record<string, unknown>[]>(
+          account.token,
+          200,
+        )
+        const completed = inbox.find((entry) => entry.id === id)
+        assert.equal(
+          completed?.completedOutcome,
+          view.result!.winners.includes(result.seatId) ? 'win' : 'completed',
+        )
         assert.ok(!Object.hasOwn(completed!, 'board'))
       }
-      const replayLobby = await request<DeepheartView>(guest.token, 200, { action: 'rematch', id })
+      const replayLobby = await request<DeepheartView>(guest.token, 200, {
+        action: 'rematch',
+        id,
+      })
       matchIds.push(replayLobby.id)
       assert.equal(replayLobby.status, 'lobby')
       assert.notEqual(replayLobby.id, id)
@@ -309,7 +405,9 @@ async function main() {
       await request(guest.token, 200, { action: 'start', id: replayLobby.id })
       await request(guest.token, 200, { action: 'resign', id: replayLobby.id })
     }
-    console.log('Deepheart: authenticated 2/3/4-seat matches finished through HTTP and MariaDB, CPU recovery, replay, privacy, quest outcomes and rematch verified.')
+    console.log(
+      'Deepheart: authenticated 2/3/4-seat matches finished through HTTP and MariaDB, CPU recovery, replay, privacy, quest outcomes and rematch verified.',
+    )
     console.log('Authenticated mixed-seat HTTP lifecycle verified.')
   } finally {
     server.close()

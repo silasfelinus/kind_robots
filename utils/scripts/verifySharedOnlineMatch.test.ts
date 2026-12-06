@@ -83,6 +83,26 @@ async function main() {
     const second = await service.get(id, 2)
     assert.equal(second.turn, 'your-turn')
     assert.ok(second.missedActions > 0)
+    assert.equal(second.recap.length, second.missedActions)
+    assert.equal(second.recapOmitted, 0)
+    assert.deepEqual(second.recap.map((entry) => entry.revision), [1, 2])
+    const ownRecap = await service.get(id, 1)
+    assert.deepEqual(second.recap, ownRecap.recap)
+    assert.deepEqual((await service.get(id, 2, second.revision)).recap, [])
+    assert.deepEqual((await service.get(id, 2, 999)).recap, [])
+    assert.equal((await service.get(id, 2, 1)).recap.length, 1)
+    assert.equal((await service.list(2))[0]!.recap.length, 0)
+    if (game === SPACE_COUCH_RULES.game) {
+      assert.equal(second.recap[0]!.outcome?.kind, 'captain')
+      assert.ok(second.recap[0]!.outcome?.cardId?.startsWith('captain-'))
+    } else {
+      assert.ok(second.recap.every((entry) => entry.outcome === null))
+    }
+    for (const entry of second.recap) {
+      assert.deepEqual(Object.keys(entry).sort(), ['outcome', 'revision', 'seatId'])
+      assert.ok(!JSON.stringify(entry).includes('requestId'))
+      assert.ok(!JSON.stringify(entry).includes('alienClue'))
+    }
     assert.equal((await service.list(999)).length, 0)
     assert.ok((await service.list(2)).some((row) => row.id === id))
     for (const key of [
@@ -114,8 +134,30 @@ async function main() {
     await service.accept(rematch.id, 1)
     assert.equal((await service.start(rematch.id, 2)).turn, 'your-turn')
   }
+  const service = onlineMatchService(store, resolve)
+  const id = 'recap-bound'
+  await service.create(id, SPACE_COUCH_RULES.game, 1, ['cpu'], 17)
+  let view = await service.start(id, 1)
+  while (view.status === 'playing') {
+    view = await service.command(id, 1, {
+      expectedRevision: view.revision,
+      requestId: 'recap-' + view.revision,
+      command: view.legalActions[0],
+    })
+  }
+  const complete = await service.get(id, 1)
+  assert.equal(complete.revision, 26)
+  assert.equal(complete.recap.length, 12)
+  assert.equal(complete.recapOmitted, 14)
+  assert.equal(complete.recap[0]!.revision, 15)
+  assert.equal(complete.recap[11]!.revision, 26)
+  assert.ok(complete.recap.every((entry) => entry.outcome))
+  assert.ok(complete.recap.every((entry) => !('command' in entry)))
+  const tail = await service.get(id, 1, 24)
+  assert.deepEqual(tail.recap, complete.recap.slice(-2))
+  assert.equal(tail.recapOmitted, 0)
   console.log(
-    'Shared online service: both real adapters, invites, CAS retries, mixed CPU, privacy, reconnect and rematch.',
+    'Shared online service: both real adapters, invites, CAS retries, mixed CPU, privacy, bounded reconnect recap and rematch.',
   )
 }
 main().catch((error) => {

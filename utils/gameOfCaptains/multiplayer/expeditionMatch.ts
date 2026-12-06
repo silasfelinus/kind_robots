@@ -26,6 +26,16 @@ export const SPACE_COUCH_RULES: MatchRules<
 > = {
   ...rules,
   contentVersion: EXPEDITION_CONTENT_VERSION,
+  publicActionRecap(state) {
+    const last = state.last
+    if (!last) return null
+    return {
+      kind: last.action,
+      ...(last.card ? { cardId: last.card } : {}),
+      ...(last.success !== undefined ? { success: last.success } : {}),
+      ...(last.revealed ? { revealedCardId: last.revealed } : {}),
+    }
+  },
 }
 
 const faces = new Map(EXPEDITION_CARD_FACES.map((face) => [face.id, face]))

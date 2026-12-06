@@ -16,6 +16,8 @@ import {
   BONEYARD_ART,
   BLUEBELL_GEN2_ART,
   KELPGLASS_ART,
+  LIGHTHOUSE_ART,
+  lighthouseInteriorArt,
   bluebellInteriorArt,
   isBoneyardHullCell,
   isKelpWreckCell,
@@ -140,6 +142,16 @@ assert.equal(bluebellInteriorArt('1-f'), BLUEBELL_GEN2_ART.fortress.path)
 assert.equal(bluebellInteriorArt('1-4'), BLUEBELL_GEN2_ART.fortress.path)
 assert.equal(bluebellInteriorArt('1-1'), null)
 assert.equal(bluebellInteriorArt('2-h'), null)
+assert.equal(lighthouseInteriorArt('2-h'), LIGHTHOUSE_ART.interior)
+assert.equal(lighthouseInteriorArt('1-h'), null)
+assert.equal(lighthouseInteriorArt('2-4'), null)
+assert.deepEqual(LIGHTHOUSE_ART, {
+  interior:
+    '/images/arcade/save-the-plumber/props/lighthouse-hush-interior.webp',
+  lens: '/images/arcade/save-the-plumber/props/lighthouse-fresnel-lens.webp',
+})
+assert.equal(stagePlate(LIGHTHOUSE_ART.interior), null)
+assert.equal(keyedSprite(LIGHTHOUSE_ART.lens), null)
 assert.equal(BLUEBELL_GEN2_ART.sky.image, 251324)
 assert.equal(BLUEBELL_GEN2_ART.hush.image, 251373)
 for (const art of Object.values(BLUEBELL_GEN2_ART)) {
@@ -529,6 +541,24 @@ assert.throws(() =>
   assert.match(route, /isMature: false/)
   assert.match(route, /fs\.link\(temporary, destination\)/)
   assert.doesNotMatch(route, /artJob\.create|artImage\.update|fs\.rename/)
+}
+
+assert.equal(
+  bluebellInteriorArt('2-f'),
+  '/images/arcade/save-the-plumber/props/bulwark-interior.webp',
+)
+assert.equal(bluebellInteriorArt('2-castle'), null)
+assert.equal(
+  PLUMBER_ART.prop('bulwark-barnacle-holds'),
+  '/images/arcade/save-the-plumber/props/bulwark-barnacle-holds.webp',
+)
+for (const pose of ['idle', 'tell'] as const) {
+  const path = PLUMBER_ART.boss('bosun-brine', pose)
+  assert.equal(
+    path,
+    `/images/arcade/save-the-plumber/bosses/bosun-brine-${pose}.webp`,
+  )
+  assert.equal(keyedSprite(path), null)
 }
 
 console.log(

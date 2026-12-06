@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: arcade
 tabKey: monstrique
+navigation: false
 label: Monstrique
 title: Monstrique · The Last Call
 subtitle: Two ghost witnesses. One suspicious motel.

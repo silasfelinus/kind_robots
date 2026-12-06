@@ -82,6 +82,7 @@
           <Icon name="kind-icon:trophy" class="size-5" />
           Achievements
         </button>
+        <DeepheartQuestMenu />
         <NuxtLink
           v-if="user.isAdmin && user.showMature"
           to="/admin/deepheart/bible"

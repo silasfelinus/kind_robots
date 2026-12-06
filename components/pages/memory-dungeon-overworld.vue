@@ -253,6 +253,95 @@
             delivered.
           </p>
         </fieldset>
+        <fieldset
+          v-if="world.activeReality === 'e01'"
+          class="mt-3 border-t border-[#9f875e]/50 pt-3"
+        >
+          <legend class="px-2 text-sm font-bold">Expedition party</legend>
+          <p class="text-xs">
+            One active ally, two earned relics, and one chosen technique per
+            revealed wave. Change equipment between fights.
+          </p>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              class="btn btn-sm"
+              :disabled="!world.canEditParty"
+              :aria-pressed="world.state.party.active === null"
+              @click="world.selectCompanion(null)"
+            >
+              Travel alone
+            </button>
+            <button
+              v-for="ally in world.partyOffers.companions"
+              :key="ally.id"
+              type="button"
+              class="rounded border border-[#9f875e] p-2 text-left text-xs"
+              :disabled="!world.canEditParty"
+              :aria-pressed="world.state.party.active === ally.id"
+              @click="world.selectCompanion(ally.id)"
+            >
+              <strong>{{ ally.name }}</strong> · Trust {{ ally.trust }} · Debt
+              {{ ally.debt }}
+              <span v-if="world.state.party.active === ally.id"> · Active</span>
+            </button>
+          </div>
+          <p v-if="!world.partyOffers.companions.length" class="mt-1 text-xs">
+            Meet people and resolve their stories to recruit them.
+          </p>
+          <p class="mt-3 text-xs font-bold">
+            Relics {{ world.state.party.equipped.length }}/2
+          </p>
+          <div class="mt-1 flex flex-wrap gap-2">
+            <button
+              v-for="relic in world.partyOffers.relics"
+              :key="relic"
+              type="button"
+              class="btn btn-sm"
+              :aria-pressed="world.state.party.equipped.includes(relic)"
+              :disabled="
+                !world.canEditParty ||
+                (!world.state.party.equipped.includes(relic) &&
+                  world.state.party.equipped.length >= 2)
+              "
+              @click="world.equipPartyRelic(relic)"
+            >
+              {{ PARTY_RELICS[relic]
+              }}{{ world.state.party.equipped.includes(relic) ? ' ✓' : '' }}
+            </button>
+          </div>
+          <p class="mt-3 text-xs font-bold">
+            Wave {{ world.state.waveIndex + 1 }} technique
+          </p>
+          <div class="mt-1 grid gap-2">
+            <button
+              v-for="(skill, id) in PARTY_SKILLS"
+              :key="id"
+              type="button"
+              class="rounded border border-[#9f875e] p-2 text-left text-xs"
+              :disabled="
+                !world.canEditParty ||
+                world.state.wavePhase !== 'exploring' ||
+                !!world.state.party.skills[world.state.waveIndex]
+              "
+              :aria-pressed="
+                world.state.party.skills[world.state.waveIndex] === id
+              "
+              @click="world.learnPartySkill(id)"
+            >
+              <strong>{{ skill.title }}</strong> · {{ skill.detail }}
+              <span
+                v-if="world.state.party.skills[world.state.waveIndex] === id"
+              >
+                · Learned</span
+              >
+            </button>
+          </div>
+          <p class="mt-1 text-xs">
+            One aid per wave, no automatic matches. Choose carefully: techniques
+            cannot be exchanged.
+          </p>
+        </fieldset>
         <memory-dungeon-display-settings />
         <fieldset class="mt-3 border-t border-[#9f875e]/50 pt-3">
           <legend class="px-2 text-sm font-bold">Expedition checkpoints</legend>
@@ -1007,6 +1096,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { PARTY_RELICS, PARTY_SKILLS } from '~/utils/memoryDungeon/party'
 import MemoryDungeonDisplaySettings from '~/components/memory-dungeon/display-settings.vue'
 import { trapMemoryDialogTab } from '~/utils/memoryDungeon/dialogFocus'
 import { memoryCheckpointPreview } from '~/utils/memoryDungeon/saveSlots'

@@ -884,16 +884,28 @@ console.log(
 // Silas, 2026-11-11 PT: "We repeat the faction select twice. The top one is
 // too much freedom ... Make sure the elements that need it: story, vs,
 // deckbuilder, have their space to select." No crew picker in the header;
-// Journey, Practice and Collection each carry their own.
+// Crew and deck selection belong in setup, not the active battle.
 assert.doesNotMatch(page, /sc-crew-picker/, 'no crew picker in the header')
 // The deckbuilder picks its crews with faction pictures (2026-11-11).
 assert.match(page, /data-testid="slime-general-picker"/)
-for (const file of ['slime-city-campaign.vue', 'slime-city-clash.vue'])
-  assert.match(
-    readFileSync(new URL('../../components/' + file, import.meta.url), 'utf8'),
-    /<SlimeCityCrewSelect/,
-    file + ' lets the player pick a crew',
-  )
+assert.match(
+  readFileSync(
+    new URL('../../components/slime-city-campaign.vue', import.meta.url),
+    'utf8',
+  ),
+  /<SlimeCityCrewSelect/,
+)
+const activeClash = readFileSync(
+  new URL('../../components/slime-city-clash.vue', import.meta.url),
+  'utf8',
+)
+assert.doesNotMatch(activeClash, /<SlimeCityCrewSelect|clash-new-match/)
+const vsSetup = readFileSync(
+  new URL('../../components/slime-city-vs.vue', import.meta.url),
+  'utf8',
+)
+assert.match(vsSetup, /<SlimeCityDuelDeckPicker/)
+assert.match(vsSetup, /data-testid="slime-vs-fight-cpu"/)
 
 // Silas, 2026-11-24 PT: "vs. mode no longer shows description of the factions
 // when selecting a team." The shared crew menu describes the previewed crew

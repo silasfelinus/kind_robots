@@ -304,6 +304,9 @@
       >
         <div class="sf-panel kr-pane-scroll p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>
+          <p v-if="cityView.nextRoundBonus" class="sf-t-sm">
+            All players receive one extra Action Token next round.
+          </p>
           <p
             v-for="receipt in cityView.relationships.receipts"
             :key="receipt.npc + ':' + receipt.seat"

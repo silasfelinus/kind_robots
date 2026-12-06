@@ -8,6 +8,8 @@ on:
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosLegalTurns.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosConstructed.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosCatalogExecution.test.ts'
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
@@ -25,6 +27,8 @@ on:
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosLegalTurns.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosConstructed.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosCatalogExecution.test.ts'
       - 'utils/scripts/verifyCheckmateChaosBoardEffects.test.ts'
       - 'utils/scripts/verifyCheckmateChaosVariantTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCollection.test.ts'
@@ -73,5 +77,9 @@ jobs:
         run: npx tsx utils/scripts/verifyCheckmateChaosVariantTurns.test.ts
       - name: Complete-turn enumeration fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosLegalTurns.test.ts
+      - name: Constructed match and deterministic replay fixtures
+        run: npx tsx utils/scripts/verifyCheckmateChaosConstructed.test.ts
+      - name: Every card executes for both colors
+        run: npx tsx utils/scripts/verifyCheckmateChaosCatalogExecution.test.ts
       - name: Preserve Chessweeper engine behavior
         run: npm run test:chessweeper-seeded

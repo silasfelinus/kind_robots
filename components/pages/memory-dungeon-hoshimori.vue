@@ -62,19 +62,63 @@
         <div
           class="flex shrink-0 items-center justify-between gap-2 px-1 pb-2 text-xs font-bold"
         >
-          <span>The mountain paths</span>
-          <span class="opacity-70">Move to a neighboring lantern</span>
+          <span>{{ hoshimori.currentOvenRoom ? 'Red Oven · room register' : 'The mountain paths' }}</span>
+          <span class="opacity-70">{{ hoshimori.currentOvenRoom ? 'Follow the current hearing' : 'Move to a neighboring lantern' }}</span>
         </div>
         <div
-          class="grid min-h-0 flex-1 grid-cols-8 grid-rows-8 gap-1"
+          v-if="hoshimori.currentOvenRoom"
+          class="relative isolate grid min-h-0 flex-1 grid-cols-6 grid-rows-6 gap-1"
+          role="group"
+          aria-label="Red Oven thirty-six room register, in hearing order"
+          data-testid="memory-red-oven-atlas"
+        >
+          <img
+            v-if="!failedArt.has(HOSHIMORI_ATLAS_ART.warmOven)"
+            :src="HOSHIMORI_ATLAS_ART.warmOven"
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-lg object-cover opacity-20"
+            @error="failedArt.add(HOSHIMORI_ATLAS_ART.warmOven)"
+          />
+          <div
+            v-for="room in HOSHIMORI_OVEN_ROOMS"
+            :key="room.id"
+            class="relative isolate flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded border text-xs"
+            :class="room.id === hoshimori.currentOvenRoom.id ? 'border-warning bg-warning/30' : hoshimori.progress.ovenChoices[room.id] ? 'border-success/70 bg-base-300/50' : 'border-base-content/10 bg-base-300/75'"
+            :aria-current="room.id === hoshimori.currentOvenRoom.id ? 'location' : undefined"
+            :aria-label="room.id + (room.id === hoshimori.currentOvenRoom.id || hoshimori.progress.ovenChoices[room.id] ? ' ' + room.title : ', not yet heard')"
+          >
+            <img
+              v-if="(room.id === hoshimori.currentOvenRoom.id || hoshimori.progress.ovenChoices[room.id]) && !failedArt.has(ovenArt(room.id))"
+              :src="ovenArt(room.id)"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-70"
+              @error="failedArt.add(ovenArt(room.id))"
+            />
+            <span class="rounded bg-base-300/85 px-1 font-bold">{{ room.id.slice(3) }}{{ room.id === hoshimori.currentOvenRoom.id ? ' ✦' : hoshimori.progress.ovenChoices[room.id] ? ' ✓' : '' }}</span>
+          </div>
+        </div>
+        <div
+          v-else
+          class="relative isolate grid min-h-0 flex-1 grid-cols-8 grid-rows-8 gap-1"
           role="group"
           aria-label="Hoshimori eight by eight exploration map"
         >
+          <img
+            v-if="!failedArt.has(HOSHIMORI_ATLAS_ART.warmMap)"
+            :src="HOSHIMORI_ATLAS_ART.warmMap"
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-lg object-cover opacity-20"
+            @error="failedArt.add(HOSHIMORI_ATLAS_ART.warmMap)"
+          />
           <template v-for="key in tiles" :key="key">
             <button
               v-if="siteFor(key)"
               type="button"
-              class="min-h-0 min-w-0 rounded-md border text-sm font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-warning sm:text-xl"
+              class="relative isolate min-h-0 min-w-0 overflow-hidden rounded-md border text-sm font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-warning sm:text-xl"
               :class="
                 key === hoshimori.progress.current
                   ? 'border-warning bg-warning text-warning-content shadow-lg'
@@ -97,6 +141,16 @@
               "
               @click="hoshimori.act({ type: 'move', to: key })"
             >
+              <img
+                v-if="hoshimori.progress.visited.includes(key) && tileArt(key) && !failedArt.has(tileArt(key))"
+                :src="tileArt(key)"
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-65"
+                loading="lazy"
+                @error="failedArt.add(tileArt(key))"
+              />
+              <span class="rounded bg-base-300/80 px-0.5 text-base-content">
               {{
                 key === hoshimori.progress.current
                   ? '✦'
@@ -106,6 +160,7 @@
                       ? '◈'
                       : '·'
               }}
+              </span>
             </button>
             <span
               v-else
@@ -115,7 +170,7 @@
           </template>
         </div>
         <div class="shrink-0 px-1 pt-2 text-xs opacity-75">
-          All village paths are charted. The Red Oven still has deeper rooms.
+          {{ hoshimori.currentOvenRoom ? 'Rooms are recorded in hearing order; choices advance the Oven.' : 'All village paths are charted. The Red Oven still has deeper rooms.' }}
         </div>
       </div>
 
@@ -467,7 +522,11 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { HOSHIMORI_WARM_SITES } from '~/utils/memoryDungeon/hoshimoriWarm'
+import { HOSHIMORI_ATLAS_ART } from '~/utils/memoryDungeon/hoshimoriAtlas'
+import { worldEvent } from '~/utils/memoryDungeon/overworldEventCatalog'
+import { HOSHIMORI_WARM_SITES, HOSHIMORI_OVEN_ROOMS } from '~/utils/memoryDungeon/hoshimoriWarm'
+import { dungeonRoomArtPath } from '~/utils/memoryDungeon/authoredDungeon/art'
+const ovenArt = (id: string) => dungeonRoomArtPath('OV', id)
 import { useMemoryHoshimoriStore } from '~/stores/memoryHoshimoriStore'
 import type { MemoryHandChoice } from '~/components/memory-dungeon/memory-dungeon-choice-hand.vue'
 
@@ -477,6 +536,7 @@ const failedArt = reactive(new Set<string>())
 const chronicleOpen = ref(false)
 const symbols = ['bell', 'leaf', 'flame'] as const
 const lanternSymbols = ref<string[]>(['bell', 'leaf', 'flame'])
+const tileArt = (key: string) => worldEvent('e07', key)?.sceneArt.path ?? ''
 const tiles = Array.from(
   { length: 64 },
   (_, index) => `${(index % 8) + 1},${Math.floor(index / 8) + 1}`,

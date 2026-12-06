@@ -69,15 +69,23 @@
           </span>
         </div>
         <div
-          class="md-archive grid min-h-0 flex-1 grid-cols-6 grid-rows-6 gap-1 p-2"
+          class="md-archive relative isolate grid min-h-0 flex-1 grid-cols-6 grid-rows-6 gap-1 p-2"
           role="group"
           aria-label="Move to a room that shares an open door"
         >
+          <img
+            v-if="props.dungeon === 'furnace' && !failedArt.has(HOSHIMORI_ATLAS_ART.nightOven)"
+            :src="HOSHIMORI_ATLAS_ART.nightOven"
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-20"
+            @error="failedArt.add(HOSHIMORI_ATLAS_ART.nightOven)"
+          />
           <button
             v-for="tile in sub.tiles"
             :key="tile.id"
             type="button"
-            class="relative min-h-0 min-w-0 overflow-hidden rounded-md border p-0.5 text-center transition focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-200"
+            class="relative isolate min-h-0 min-w-0 overflow-hidden rounded-md border p-0.5 text-center transition focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-200"
             :class="tileClass(tile)"
             :disabled="!tile.reachable"
             :aria-current="tile.current ? 'location' : undefined"
@@ -91,6 +99,15 @@
             :data-testid="'memory-sublevel-room-' + tile.id"
             @click="sub.travel(tile.id)"
           >
+            <img
+              v-if="props.dungeon === 'furnace' && tile.visited && !failedArt.has(furnaceArt(tile.id))"
+              :src="furnaceArt(tile.id)"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-65"
+              @error="failedArt.add(furnaceArt(tile.id))"
+            />
             <span class="block text-sm font-black leading-none sm:text-lg">
               {{
                 tile.current
@@ -158,6 +175,7 @@
             </p>
           </div>
           <span
+            v-if="!sub.roomArt || failedArt.has(sub.roomArt)"
             class="absolute right-2 top-2 rounded bg-[#10161d]/90 px-2 py-1 text-[10px] text-[#cbc3b4]"
           >
             Illustration pending
@@ -206,6 +224,9 @@
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { onMounted, reactive } from 'vue'
+import { HOSHIMORI_ATLAS_ART } from '~/utils/memoryDungeon/hoshimoriAtlas'
+import { dungeonRoomArtPath } from '~/utils/memoryDungeon/authoredDungeon/art'
+const furnaceArt = (id: string) => dungeonRoomArtPath('FN', id)
 import { useMemorySublevelStore } from '~/stores/memorySublevelStore'
 import { useMemoryDrownedArchiveStore } from '~/stores/memoryDrownedArchiveStore'
 import { useMemoryBreathingWorksStore } from '~/stores/memoryBreathingWorksStore'

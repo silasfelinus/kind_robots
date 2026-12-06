@@ -47,7 +47,7 @@ import {
 import { DEEPHEART as deepheart } from '~/utils/playbookKit/games/deepheart'
 
 const dh = useDeepheartStore()
-const newMode = ref<'solo' | 'cpu' | null>(null)
+const newMode = ref<'solo' | 'cpu' | 'online' | null>(null)
 
 const kit = usePlaybookKitStore()
 const sound = new DeepheartSound()

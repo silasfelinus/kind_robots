@@ -29,6 +29,7 @@
         >
           Versus CPU
         </button>
+        <button type="button" class="btn btn-secondary rounded-2xl" data-testid="dh-online-delve" @click="emit('mode', 'online')">Online Delve</button>
         <button
           type="button"
           class="btn btn-primary rounded-2xl"
@@ -118,7 +119,7 @@ import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { useUserStore } from '~/stores/userStore'
 import { DEEPHEART as spec } from '~/utils/playbookKit/games/deepheart'
 
-const emit = defineEmits<{ mode: [mode: 'solo' | 'cpu'] }>()
+const emit = defineEmits<{ mode: [mode: 'solo' | 'cpu' | 'online'] }>()
 const dh = useDeepheartStore()
 const kit = usePlaybookKitStore()
 const user = useUserStore()

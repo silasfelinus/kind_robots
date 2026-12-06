@@ -454,9 +454,24 @@ assert.match(publicHighlights, /isHighlightPoster\(view.poster\)/)
 const excludedPosters = ADVERT_POSTERS.filter(
   (poster) => !isHighlightPoster(poster),
 ).map((poster) => poster.slug)
-assert.deepEqual(excludedPosters.sort(), ['chessweeper', 'ruler-hooked'])
-for (const slug of ['mandarin-tutor', 'kind-pinball', 'zuzu-last-bell']) {
-  assert.equal(isHighlightPoster({ slug, name: slug, path: '/' + slug }), false)
+assert.deepEqual(excludedPosters.sort(), [
+  'chessweeper',
+  'rainbow-princess',
+  'ruler-hooked',
+  'save-the-plumber',
+])
+for (const slug of [
+  'mandarin-tutor',
+  'kind-pinball',
+  'zuzu-last-bell',
+  'zuzu-ghost-trail',
+  'zuzu-showdown',
+  'rainbow-bullet-hell-space-princess',
+]) {
+  assert.equal(
+    isHighlightPoster({ slug, name: slug, path: '/' + slug }),
+    false,
+  )
 }
 assert.match(publicHighlights, /@click="openPoster\(view.poster\)"/)
 assert.match(publicHighlights, /aria-haspopup="dialog"/)

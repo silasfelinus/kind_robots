@@ -32,7 +32,10 @@
         <NuxtLink
           :to="hallLink(game)"
           class="arcade-mini"
-          :class="{ 'arcade-mini--showcase': game.shelf === 'showcase' }"
+          :class="{
+            'arcade-mini--showcase':
+              game.shelf === 'showcase' || isFeaturedCabinet(game),
+          }"
           :style="{ '--arcade-accent': game.accent }"
         >
           <span class="arcade-mini-marquee">{{ game.title }}</span>
@@ -59,7 +62,7 @@
             <span class="arcade-mini-blurb">
               {{ shortArcadeBlurb(game.blurb) }}
             </span>
-            <span class="arcade-mini-score">
+            <span v-if="game.maxPlausibleScore > 0" class="arcade-mini-score">
               {{ topLine(game.slug) }}
             </span>
             <span class="arcade-mini-score">{{ ratingLine(game.slug) }}</span>
@@ -124,7 +127,7 @@
         </span>
       </p>
       <ol class="arcade-fame-grid">
-        <li v-for="game in games" :key="game.slug" class="arcade-fame-card">
+        <li v-for="game in scoredGames" :key="game.slug" class="arcade-fame-card">
           <NuxtLink
             :to="hallLink(game)"
             class="arcade-fame-game"
@@ -182,12 +185,18 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useArcadeStore } from '@/stores/arcadeStore'
 import { useArcadeReviewsStore } from '@/stores/arcadeReviewsStore'
-import { COMING_SOON, HALL_GAMES, shortArcadeBlurb } from '~/utils/arcade/games'
+import {
+  COMING_SOON,
+  HALL_GAMES,
+  HALL_PREVIEW_GAMES,
+  shortArcadeBlurb,
+} from '~/utils/arcade/games'
 import { formatChampion } from '~/utils/arcade/leaderboard'
 import {
   arcadeHallShareLink,
   arrangeArcadeHall,
   isGrowingCabinet,
+  isFeaturedCabinet,
   shareNoteFor,
 } from '~/utils/arcade/hall'
 import type { ArcadeGameMeta } from '~/utils/arcade/types'
@@ -201,7 +210,13 @@ const store = useArcadeStore()
 const reviewStore = useArcadeReviewsStore()
 const selectedReview = ref('')
 const games = computed(() =>
-  arrangeArcadeHall(HALL_GAMES, reviewStore.summaries),
+  arrangeArcadeHall(
+    [...HALL_GAMES, ...HALL_PREVIEW_GAMES],
+    reviewStore.summaries,
+  ),
+)
+const scoredGames = computed(() =>
+  games.value.filter((game) => !HALL_PREVIEW_GAMES.some((p) => p.slug === game.slug)),
 )
 const shareNote = ref('')
 
@@ -279,7 +294,7 @@ onMounted(async () => {
   // Fall back to per-cabinet boards (or this device's) if the hall of fame
   // could not load.
   if (!store.hallOfFame.length) {
-    for (const game of games.value) void store.fetchBoard(game.slug, 'all')
+    for (const game of scoredGames.value) void store.fetchBoard(game.slug, 'all')
   }
 })
 </script>

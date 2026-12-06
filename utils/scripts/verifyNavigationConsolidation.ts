@@ -610,8 +610,6 @@ for (const route of [
   '/play/memory',
   '/play/emperor-of-dust',
   '/play/crystal-street',
-  '/play/save-the-plumber',
-  '/play/rainbow-bullet-hell-space-princess',
   '/play/zuzu-shifting-lands',
   '/play/zuzu-gamebook',
   '/play/ecotone',
@@ -619,19 +617,6 @@ for (const route of [
   assert.ok(
     visitorDirectorySource.includes("route: '" + route + "'"),
     'public showcase must preserve the visitor destination ' + route,
-  )
-}
-for (const image of [
-  '/save-the-plumber/maps/world-1.webp',
-  '/rainbow-princess-art/hero-pearl-palace.webp',
-]) {
-  assert.ok(
-    visitorDirectorySource.includes("image: '" + image + "'"),
-    'featured card must use a shipped illustration: ' + image,
-  )
-  assert.ok(
-    existsSync('public' + image),
-    'featured artwork must exist in the public assets: ' + image,
   )
 }
 assert.ok(
@@ -689,6 +674,10 @@ for (const route of [
   '/play/chessweeper',
   '/play/mandarin',
   '/play/ruler-hooked',
+  '/play/save-the-plumber',
+  '/play/rainbow-bullet-hell-space-princess',
+  '/play/zuzu-ghost-trail',
+  '/play/zuzu-showdown',
   '/play/zuzu-pinball',
   '/play/arcade?game=kind-pinball',
 ]) {

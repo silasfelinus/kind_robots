@@ -137,10 +137,21 @@ export function advertPlayPath(poster: AdvertPoster): string {
 export function isHighlightPoster(
   poster: Pick<AdvertPoster, 'slug' | 'name' | 'path'>,
 ): boolean {
+  const excluded = [
+    'chessweeper',
+    'mandarin',
+    'mandarin-tutor',
+    'ruler-hooked',
+    'save-the-plumber',
+    'rainbow-princess',
+    'rainbow-bullet-hell-space-princess',
+    'zuzu-ghost-trail',
+    'zuzu-showdown',
+    'zuzu-last-bell',
+  ]
   return (
-    !/^(chessweeper|mandarin(?:-tutor)?|ruler-hooked|zuzu-last-bell)$/.test(
-      poster.slug,
-    ) && !/pinball/i.test(`${poster.slug} ${poster.name} ${poster.path}`)
+    !excluded.includes(poster.slug) &&
+    !/pinball/i.test(`${poster.slug} ${poster.name} ${poster.path}`)
   )
 }
 

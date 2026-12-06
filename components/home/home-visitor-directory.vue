@@ -641,26 +641,6 @@ const features: FeaturedExperience[] = [
       'Lead a wasteland settlement, dispatch your followers and make choices that shape its future.',
   },
   {
-    title: 'Save the Plumber',
-    posterSlug: 'save-the-plumber',
-    tag: 'Platform adventure',
-    category: 'play',
-    route: '/play/save-the-plumber',
-    image: '/save-the-plumber/maps/world-1.webp',
-    description:
-      'Race through eight strange worlds to rescue your plumber from peril.',
-  },
-  {
-    title: 'Rainbow Bullet Hell Space Princess',
-    posterSlug: 'rainbow-princess',
-    tag: 'Bullet-hell shooter',
-    category: 'play',
-    route: '/play/rainbow-bullet-hell-space-princess',
-    image: '/rainbow-princess-art/hero-pearl-palace.webp',
-    description:
-      'Pilot a starfighter through aquatic alien fleets and spectacular boss battles.',
-  },
-  {
     title: 'Zuzu: Shifting Lands',
     posterSlug: 'shifting-lands',
     tag: 'Board adventure',

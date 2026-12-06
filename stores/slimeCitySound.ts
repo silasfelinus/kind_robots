@@ -119,6 +119,7 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   let attached = 0
   let radioAudio: HTMLAudioElement | null = null
   let radioPrimed = false
+  let backgrounded = false
   let radioUrl: string | null = null
   let radioIndex = -1
   let radioTurn = 0
@@ -326,7 +327,9 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   }
 
   function wantRadio(): boolean {
-    return attached > 0 && sound.value && music.value && radioOn()
+    return (
+      attached > 0 && !backgrounded && sound.value && music.value && radioOn()
+    )
   }
 
   /** Play or pause the radio to match the switches and the dial. */
@@ -391,6 +394,20 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     radioFailures = 0
     announceNext = true
     void playNextOnRadio()
+  }
+
+  /** The native app went to the background (true) or came back (false). */
+  function setBackgrounded(hidden: boolean): void {
+    if (backgrounded === hidden) return
+    backgrounded = hidden
+    const ctx = engine?.context()
+    if (hidden) {
+      radioAudio?.pause()
+      if (ctx?.state === 'running') void ctx.suspend()
+      return
+    }
+    if (ctx?.state === 'suspended') void ctx.resume()
+    syncMusic()
   }
 
   /** A gesture: start or resume the synth until it is really running. */
@@ -496,6 +513,7 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     announcement,
     radioStatus,
     tuneRadio,
+    setBackgrounded,
     openRadio,
     skipRadio,
     loadRadio,

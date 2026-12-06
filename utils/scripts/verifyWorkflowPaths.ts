@@ -25,6 +25,11 @@ const ALLOWLIST_PREFIXES = [
   // Build output, never checked into git -- whether it exists depends on
   // whether a prior step in the same job ran an install, not on repo state.
   'node_modules/',
+  // Nuxt build output (slime-city-apps.yml builds and then reads the bundled
+  // Slime City client from here); generated in the job, never checked in.
+  '.output/',
+  // Xcode derived data from the same job's simulator build (-derivedDataPath).
+  'apps/slime-city/build',
   // A git remote-tracking ref (e.g. `origin/main`), not a repo-relative file
   // path -- contract-tests.yml's capture-group guard step passes this as a
   // base-ref argument to a script, which reads path-shaped to the bare-token

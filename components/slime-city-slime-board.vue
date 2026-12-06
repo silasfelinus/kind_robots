@@ -343,6 +343,42 @@
             >{{ Math.max(0, lab.packPrice - lab.progress.meat) }} more Meat from
             fights and bounties.</small
           >
+          <details class="sb-odds" data-testid="slime-pack-odds">
+            <summary>PACK ODDS</summary>
+            <ol class="sb-odds-slots">
+              <li v-for="slot in odds.slots" :key="slot">{{ slot }}</li>
+            </ol>
+            <table class="sb-odds-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tier</th>
+                  <th scope="col">Cards</th>
+                  <th scope="col">In a pack</th>
+                  <th scope="col">Each card</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="tier in odds.tiers" :key="tier.id">
+                  <th scope="row">{{ tier.label }}</th>
+                  <td>{{ tier.cards }}</td>
+                  <td>{{ formatOdds(tier.packChance) }}</td>
+                  <td>
+                    {{ formatOdds(tier.perCard[0]) }}–{{
+                      formatOdds(tier.perCard[1])
+                    }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <small
+              >Odds are the same for every player and never change with your
+              collection. Duplicates refund
+              <SlimeCityMeatIcon class="sb-inline-meat" />{{
+                odds.duplicateRefund
+              }}
+              each. Meat cannot be cashed out.</small
+            >
+          </details>
         </div>
       </div>
       <div
@@ -450,6 +486,9 @@ import {
   towerStarterMissionTeam,
 } from '~/utils/slimeCity/progression'
 import { PACK_UNLOCK_WINS } from '~/utils/slimeCity/factionUnlocks'
+import { formatOdds, packOdds } from '~/utils/slimeCity/packOdds'
+
+const odds = packOdds()
 
 const PIP_LIMIT = 6
 
@@ -1301,6 +1340,31 @@ async function buyPack(): Promise<void> {
 .sb-pack-art:disabled {
   cursor: not-allowed;
   filter: saturate(0.7);
+}
+.sb-odds {
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+}
+.sb-odds summary {
+  cursor: pointer;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.sb-odds-slots {
+  margin: 0.35rem 0;
+  padding-left: 1.1rem;
+  list-style: decimal;
+}
+.sb-odds-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.35rem;
+}
+.sb-odds-table th,
+.sb-odds-table td {
+  padding: 0.15rem 0.3rem;
+  text-align: left;
+  border-bottom: 1px solid color-mix(in oklab, currentColor 20%, transparent);
 }
 .sb-pack-copy {
   display: grid;

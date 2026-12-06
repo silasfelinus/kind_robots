@@ -1,0 +1,254 @@
+name: Slime City apps
+
+# slime-city/t-114..t-117: internal builds of the native Slime City apps.
+# Produces the bundled web client, an Android debug APK and unsigned release
+# AAB with an emulator smoke test, and an iOS/iPadOS simulator build with
+# simulator smoke tests, and a test-signed Windows MSIX that is installed,
+# launched and uninstalled. Artifacts expire after 14 days.
+#
+# On main only (Silas approved 2026-12-06 PT: auto-publish on merge), the
+# publish job refreshes the public "slime-city-apps" GitHub release with the
+# smoke-tested Android APK and portable Windows zip that Settings > GET THE APP
+# links to. Nothing is store-signed or uploaded to a store.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/slime-city/**'
+      - 'utils/slimeCity/appShell.ts'
+      - 'utils/slimeCity/appBuildConfig.ts'
+      - 'utils/scripts/prepareSlimeCityAppPublic.mjs'
+      - 'plugins/slime-city-native.client.ts'
+      - '.github/workflows/slime-city-apps.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/slime-city/**'
+      - 'utils/slimeCity/appShell.ts'
+      - 'utils/slimeCity/appBuildConfig.ts'
+      - 'utils/scripts/prepareSlimeCityAppPublic.mjs'
+      - 'plugins/slime-city-native.client.ts'
+      - '.github/workflows/slime-city-apps.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: slime-city-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CYPRESS_INSTALL_BINARY: '0'
+
+jobs:
+  web:
+    name: Bundled web client
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/kindrobots
+      NODE_OPTIONS: --max-old-space-size=12288
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx tsx utils/scripts/verifySlimeCityAppShell.test.ts
+      - run: npm run app:slime-city:web
+      - name: Check the bundle
+        run: |
+          test -f .output/public/index.html
+          grep -q '"slimeCityApp":true\|slimeCityApp:true' .output/public/index.html
+          du -sh .output/public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slime-city-web
+          retention-days: 14
+          path: .output/public
+
+  android:
+    name: Android APK and AAB
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/slime-city
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: slime-city-web
+          path: .output/public
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Build debug APK and unsigned release AAB
+        working-directory: apps/slime-city/android
+        run: ./gradlew --no-daemon assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slime-city-android
+          retention-days: 14
+          path: |
+            apps/slime-city/android/app/build/outputs/apk/debug/app-debug.apk
+            apps/slime-city/android/app/build/outputs/bundle/release/app-release.aab
+      - name: Enable KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          # Plain AOSP image: on google_apis, Play services restarting right after
+          # boot took the app down with it (FontsProvider dependency).
+          target: default
+          ram-size: 4096M
+          heap-size: 576M
+          cores: 4
+          disk-size: 6G
+          profile: pixel_6
+          # Host-side gfxstream/SwiftShader Vulkan crashed the emulator as soon
+          # as the game's WebView started drawing; render inside the guest.
+          emulator-options: -no-window -gpu guest -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -no-metrics
+          disable-animations: true
+          working-directory: apps/slime-city
+          script: bash scripts/android-smoke.sh android/app/build/outputs/apk/debug/app-debug.apk ../../android-smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slime-city-android-smoke
+          retention-days: 14
+          if-no-files-found: warn
+          path: android-smoke
+
+  ios:
+    name: iOS and iPadOS simulator
+    needs: web
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/slime-city
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: slime-city-web
+          path: .output/public
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Select newest Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Build for simulator
+        env:
+          DESTINATION: generic/platform=iOS Simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            -destination "$DESTINATION" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Simulator smoke test
+        working-directory: .
+        run: bash apps/slime-city/scripts/ios-smoke.sh apps/slime-city/build/Build/Products/Debug-iphonesimulator/App.app ios-smoke
+      - name: Package simulator app
+        if: always()
+        run: |
+          mkdir -p ../../ios-smoke
+          if [ -d build/Build/Products/Debug-iphonesimulator/App.app ]; then
+            ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app ../../ios-smoke/SlimeCity-simulator.zip
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slime-city-ios-simulator
+          retention-days: 14
+          if-no-files-found: warn
+          path: ios-smoke
+
+  windows:
+    name: Windows MSIX
+    needs: web
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: slime-city-web
+          path: web
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build and test-sign the MSIX
+        shell: pwsh
+        run: apps/slime-city/windows/package.ps1 -Web web -Out windows-out
+      - name: Install, launch, resize, full screen, uninstall
+        shell: pwsh
+        run: apps/slime-city/windows/smoke.ps1 -Msix windows-out/SlimeCity-internal.msix -Cer windows-out/SlimeCity-internal-test.cer -Out windows-smoke -Portable windows-out/SlimeCity-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slime-city-windows
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            windows-out
+            windows-smoke
+
+  publish:
+    name: Publish downloads
+    needs: [android, windows]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: slime-city-apps
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: slime-city-android
+          path: android
+      - uses: actions/download-artifact@v4
+        with:
+          name: slime-city-windows
+          path: windows
+      - name: Collect the public files
+        run: |
+          mkdir dist
+          cp "$(find android -name app-debug.apk | head -1)" dist/SlimeCity-android.apk
+          cp "$(find windows -name SlimeCity-windows-x64.zip | head -1)" dist/SlimeCity-windows-x64.zip
+          ls -l dist
+      - name: Refresh the slime-city-apps release
+        run: |
+          notes="Slime City early-access builds from ${GITHUB_SHA::8}, $(date -u +%Y-%m-%d). Android: sideload SlimeCity-android.apk. Windows: unzip and run SlimeCity.exe in the Slime City folder. Not store-signed. Download page: https://kindrobots.org/play/slime-city (Settings, GET THE APP)."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes "$notes"
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title 'Slime City apps (early access)' --notes "$notes" --prerelease --latest=false
+          fi
+          gh release upload "$TAG" dist/* --clobber

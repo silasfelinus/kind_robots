@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Slime City</string>
+    <string name="title_activity_main">Slime City</string>
+    <string name="package_name">org.kindrobots.slimecity</string>
+    <string name="custom_url_scheme">org.kindrobots.slimecity</string>
+</resources>

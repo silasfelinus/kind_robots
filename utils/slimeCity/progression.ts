@@ -87,6 +87,8 @@ export interface Progression {
    * larger of their XP and Meat, so no account loses a level or spendable Meat.
    */
   earned: number
+  /** Only stamped when an account is explicitly prepared for paid Meat. */
+  meatAccounting?: 'earned-separate'
   wins: number
   /**
    * Lifetime wins of every match the server settled: CPU, story, Tower and
@@ -1579,10 +1581,15 @@ export function restoreEarned(raw: {
   earned?: unknown
   xp?: unknown
   meat?: unknown
+  meatAccounting?: unknown
 }): number {
   const meat = wholeCount(raw.meat) ?? 0
   const earned = wholeCount(raw.earned)
-  if (earned !== null) return Math.max(earned, meat)
+  if (earned !== null) {
+    return raw.meatAccounting === 'earned-separate'
+      ? earned
+      : Math.max(earned, meat)
+  }
   return Math.max(wholeCount(raw.xp) ?? 0, meat)
 }
 /** Validate database JSON snapshots; the API owns all writes. */
@@ -1743,6 +1750,10 @@ export function restoreProgression(
       ...blank,
       meat: p.meat!,
       earned: restoreEarned(p),
+      ...(p.meatAccounting === 'earned-separate' &&
+      wholeCount(p.earned) !== null
+        ? { meatAccounting: 'earned-separate' as const }
+        : {}),
       cards,
       wins:
         typeof p.wins === 'number' && Number.isSafeInteger(p.wins) ? p.wins : 0,

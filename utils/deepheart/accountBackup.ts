@@ -1,6 +1,8 @@
 import { decodeChronicle, decodeSaves } from './chronicle'
 import type { Chronicle, SaveFile } from './chronicle'
 import { decodeKitSave, type KitSave } from '../playbookKit/settings'
+import { readQuestState } from '../quests/engine'
+import type { QuestState } from '../quests/types'
 
 export interface DeepheartBackup {
   kind: 'deepheart'
@@ -8,6 +10,7 @@ export interface DeepheartBackup {
   chronicle: Chronicle
   saves: SaveFile
   kit?: KitSave
+  quests?: QuestState
 }
 
 const object = (value: unknown): value is Record<string, unknown> =>
@@ -166,8 +169,18 @@ export function parseDeepheartBackup(source: string): DeepheartBackup {
   const saves = decodeSaves(JSON.stringify(raw.saves))
   if (!chronicle || !saves)
     throw new Error('Unsupported Deepheart save version.')
-  if (raw.kit === undefined)
-    return { kind: 'deepheart', version: 1, chronicle, saves }
+  const quests =
+    raw.quests === undefined
+      ? undefined
+      : readQuestState(raw.quests, new Date())
+  const backup: DeepheartBackup = {
+    kind: 'deepheart',
+    version: 1,
+    chronicle,
+    saves,
+  }
+  if (quests) backup.quests = quests
+  if (raw.kit === undefined) return backup
 
   const kit = raw.kit
   if (
@@ -187,5 +200,5 @@ export function parseDeepheartBackup(source: string): DeepheartBackup {
     throw new Error('Invalid Deepheart scrapbook or settings.')
   const decoded = decodeKitSave(JSON.stringify(kit))
   if (!decoded) throw new Error('Unsupported Deepheart kit save.')
-  return { kind: 'deepheart', version: 1, chronicle, saves, kit: decoded }
+  return { ...backup, kit: decoded }
 }

@@ -300,6 +300,7 @@ const sources: Record<string, string> = {
   'comet-city-academy': read('stores/cometAcademyStore.ts'),
   'every-villain-tactics': read('stores/everyVillainTacticsStore.ts'),
   'tarot-studio': read('stores/tarotReaderStore.ts'),
+  deepheart: read('stores/deepheartStore.ts'),
 }
 for (const [game, source] of Object.entries(sources)) {
   const watched = questBookBySlug(game)!
@@ -332,5 +333,12 @@ assert.match(
   read('pages/play/tarot.vue'),
   /<kr-quest-board[\s\S]*?game="tarot-studio"/,
 )
+
+const deepheart = questBookBySlug('deepheart')!
+assert.equal(deepheart.daily.length, 4)
+assert.equal(deepheart.weekly.length, 4)
+assert.equal(deepheart.evergreen.length, 5)
+assert.match(sources.deepheart!, /quests\.snapshot\(QUEST_GAME\)/)
+assert.match(sources.deepheart!, /quests\.restore\(QUEST_GAME, backup.quests\)/)
 
 console.log('Shared quests verified.')

@@ -3,12 +3,18 @@
  * reporting its metrics through the quest store; it does not fork the engine,
  * the store or the board.
  */
+import { DEEPHEART_QUESTS } from './books/deepheart'
 import { PROM_QUESTS } from './books/cometCityAcademy'
 import { TACTICS_QUESTS } from './books/everyVillainTactics'
 import { TAROT_QUESTS } from './books/tarotStudio'
 import type { QuestBook } from './types'
 
-const books: QuestBook[] = [PROM_QUESTS, TACTICS_QUESTS, TAROT_QUESTS]
+const books: QuestBook[] = [
+  PROM_QUESTS,
+  TACTICS_QUESTS,
+  TAROT_QUESTS,
+  DEEPHEART_QUESTS,
+]
 
 export const QUEST_BOOKS: Readonly<Record<string, QuestBook>> =
   Object.fromEntries(books.map((book) => [book.game, book]))

@@ -41,7 +41,11 @@ export function createPile(
   seed: number,
   prefix: string,
 ): CardPile {
-  if (!Number.isSafeInteger(seed) || !prefix || ids.some((id) => !cardById(id))) {
+  if (
+    !Number.isSafeInteger(seed) ||
+    !prefix ||
+    ids.some((id) => !cardById(id))
+  ) {
     throw new Error('Invalid pile configuration')
   }
   const result = shuffle(
@@ -54,9 +58,10 @@ export function createPile(
   return { deck: result.cards, discard: [], rng: result.rng }
 }
 
-export function drawOne(
-  pile: CardPile,
-): { pile: CardPile; card: CardInstance | null } {
+export function drawOne(pile: CardPile): {
+  pile: CardPile
+  card: CardInstance | null
+} {
   let { deck, discard, rng } = pile
   if (!deck.length && discard.length) {
     const shuffled = shuffle(discard, rng)

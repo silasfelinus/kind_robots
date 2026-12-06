@@ -3,8 +3,14 @@ import { CATALOG_VERSION, STARTER_DECKS } from '../checkmateChaos/cards'
 import { initialPosition, toFen } from '../checkmateChaos/chess'
 import { createPile, drawOne, refillHand } from '../checkmateChaos/cardZones'
 import {
-  applyConstructedTurn, createConstructedMatch, constructedTurns, constructedView,
-  replayConstructed, repetitionKey, type ConstructedConfig, type ConstructedCommand,
+  applyConstructedTurn,
+  createConstructedMatch,
+  constructedTurns,
+  constructedView,
+  replayConstructed,
+  repetitionKey,
+  type ConstructedConfig,
+  type ConstructedCommand,
 } from '../checkmateChaos/constructedMatch'
 
 const config: ConstructedConfig = {
@@ -20,8 +26,17 @@ assert.deepEqual(root, createConstructedMatch(config))
 assert.equal(root.zones[1].hand.length, 3)
 assert.equal(root.zones[-1].deck.length, 12)
 assert.equal(root.result, null)
-assert.equal(new Set([...root.zones[1].hand, ...root.zones[1].deck,
-  ...root.zones[-1].hand, ...root.zones[-1].deck].map((card) => card.instanceId)).size, 30)
+assert.equal(
+  new Set(
+    [
+      ...root.zones[1].hand,
+      ...root.zones[1].deck,
+      ...root.zones[-1].hand,
+      ...root.zones[-1].deck,
+    ].map((card) => card.instanceId),
+  ).size,
+  30,
+)
 const view = constructedView(root, 1)
 assert.equal(view.hand.length, 3)
 assert.ok(!('zones' in view))
@@ -37,14 +52,32 @@ assert.equal(next.zones[1].hand.length, 3)
 assert.equal(next.zones[1].deck.length, 9)
 assert.equal(next.zones[1].discard.length, 3)
 assert.deepEqual(next.zones[-1], root.zones[-1])
-assert.deepEqual(next, applyConstructedTurn(root, { ...first, discardIds: [...discardIds].reverse() }))
-assert.throws(() => applyConstructedTurn(root, { ...first, discardIds: [discardIds[0]!, discardIds[0]!] }))
-assert.throws(() => applyConstructedTurn(root, {
-  ...first, card: root.zones[-1].hand[0]!,
-}))
-assert.throws(() => applyConstructedTurn(root, {
-  ...first, move: { from: 0, to: 0 }, discardIds,
-}))
+assert.deepEqual(
+  next,
+  applyConstructedTurn(root, {
+    ...first,
+    discardIds: [...discardIds].reverse(),
+  }),
+)
+assert.throws(() =>
+  applyConstructedTurn(root, {
+    ...first,
+    discardIds: [discardIds[0]!, discardIds[0]!],
+  }),
+)
+assert.throws(() =>
+  applyConstructedTurn(root, {
+    ...first,
+    card: root.zones[-1].hand[0]!,
+  }),
+)
+assert.throws(() =>
+  applyConstructedTurn(root, {
+    ...first,
+    move: { from: 0, to: 0 },
+    discardIds,
+  }),
+)
 assert.equal(JSON.stringify(root), before)
 
 const cardTurn = Array.from(constructedTurns(root)).find((turn) => turn.card)
@@ -52,9 +85,20 @@ assert.ok(cardTurn)
 const afterCard = applyConstructedTurn(root, cardTurn)
 assert.equal(afterCard.board.ply, 1)
 assert.equal(afterCard.zones[1].hand.length, 3)
-assert.ok(!afterCard.zones[1].hand.some((card) => card.instanceId === cardTurn.card?.instanceId))
-assert.throws(() => applyConstructedTurn(root, { ...cardTurn, discardIds: [discardIds[0]!] }))
-assert.throws(() => applyConstructedTurn(root, { ...cardTurn, card: { ...cardTurn.card!, cardId: 'not-real' } }))
+assert.ok(
+  !afterCard.zones[1].hand.some(
+    (card) => card.instanceId === cardTurn.card?.instanceId,
+  ),
+)
+assert.throws(() =>
+  applyConstructedTurn(root, { ...cardTurn, discardIds: [discardIds[0]!] }),
+)
+assert.throws(() =>
+  applyConstructedTurn(root, {
+    ...cardTurn,
+    card: { ...cardTurn.card!, cardId: 'not-real' },
+  }),
+)
 
 const pile = createPile(['pawn-parade', 'pawn-parade'], 1, 'test')
 const one = drawOne(pile)
@@ -63,7 +107,11 @@ const two = drawOne(one.pile)
 assert.ok(two.card)
 assert.notEqual(one.card.instanceId, two.card.instanceId)
 assert.equal(drawOne(two.pile).card, null)
-const recycled = refillHand({ ...two.pile, discard: [one.card, two.card], hand: [] })
+const recycled = refillHand({
+  ...two.pile,
+  discard: [one.card, two.card],
+  hand: [],
+})
 assert.equal(recycled.hand.length, 2)
 assert.equal(recycled.discard.length, 0)
 assert.equal(new Set(recycled.hand.map((card) => card.instanceId)).size, 2)
@@ -75,14 +123,28 @@ for (let i = 0; i < 8 && !state.result; i++) {
   commands.push(turn)
   state = applyConstructedTurn(state, turn)
 }
-assert.deepEqual(replayConstructed(config, JSON.parse(JSON.stringify(commands))), state)
+assert.deepEqual(
+  replayConstructed(config, JSON.parse(JSON.stringify(commands))),
+  state,
+)
 assert.notEqual(repetitionKey(root), repetitionKey(next))
-assert.notEqual(repetitionKey(root), repetitionKey({
-  ...root, zones: { ...root.zones, 1: { ...root.zones[1], rng: root.zones[1].rng + 1 } },
-}))
-const repeated = applyConstructedTurn({
-  ...root, history: Array(4).fill(repetitionKey(next)),
-}, { ...first, discardIds })
+assert.notEqual(
+  repetitionKey(root),
+  repetitionKey({
+    ...root,
+    zones: {
+      ...root.zones,
+      1: { ...root.zones[1], rng: root.zones[1].rng + 1 },
+    },
+  }),
+)
+const repeated = applyConstructedTurn(
+  {
+    ...root,
+    history: Array(4).fill(repetitionKey(next)),
+  },
+  { ...first, discardIds },
+)
 assert.deepEqual(repeated.result, { kind: 'draw', reason: 'fivefold' })
 assert.throws(() => applyConstructedTurn(repeated, first))
 console.log('Checkmate Chaos deterministic card-zone and match fixtures passed')

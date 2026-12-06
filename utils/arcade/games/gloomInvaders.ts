@@ -2174,8 +2174,14 @@ class GloomInvaders implements ArcadeGameInstance {
     this.helperBeams = []
     this.charge = 0
     this.banner = {
-      text: this.boss.kind === 'mother' ? 'APRIL SHOWER MOTHER' : 'CUMULONIMBUS REX',
-      sub: this.boss.kind === 'mother' ? 'SHINE ON THE THREE SPOUTS' : 'DODGE THE WALKING LIGHTNING',
+      text:
+        this.boss.kind === 'mother'
+          ? 'APRIL SHOWER MOTHER'
+          : 'CUMULONIMBUS REX',
+      sub:
+        this.boss.kind === 'mother'
+          ? 'SHINE ON THE THREE SPOUTS'
+          : 'DODGE THE WALKING LIGHTNING',
       ticks: 150,
     }
     playEventCue(this.sound, 'danger')
@@ -2183,8 +2189,7 @@ class GloomInvaders implements ArcadeGameInstance {
 
   private bossTargets(): BossTarget[] {
     const b = this.boss
-    if (!b || b.phase === 2 || (b.phase === 3 && b.kind === 'mother'))
-      return []
+    if (!b || b.phase === 2 || (b.phase === 3 && b.kind === 'mother')) return []
     if (b.phase === 3 && b.nodes.every((hp) => hp === 0))
       return [{ x: W / 2, y: 80, half: 14, index: -1 }]
     return b.nodes.flatMap((hp, index) =>
@@ -2196,8 +2201,11 @@ class GloomInvaders implements ArcadeGameInstance {
     const b = this.boss
     if (!b || b.phase === 2) return false
     for (const target of this.bossTargets()) {
-      if (Math.abs(beam.x - target.x) > beam.half + target.half ||
-          Math.abs(beam.y - target.y) > 8) continue
+      if (
+        Math.abs(beam.x - target.x) > beam.half + target.half ||
+        Math.abs(beam.y - target.y) > 8
+      )
+        continue
       if (target.index < 0) b.heart--
       else b.nodes[target.index]!--
       this.burst(target.x, target.y, 8, RAMPS.gold[4])
@@ -2216,26 +2224,30 @@ class GloomInvaders implements ArcadeGameInstance {
     b.ticks = 0
     const kind: CloudKind = b.kind === 'mother' ? 'splitter' : 'diver'
     const spec = CLOUD_KINDS[kind]
-    const slots = formationSlots(this.front.formation).filter((slot) => slot.row === 0)
-    this.clouds = slots.filter((_, i) => i % 2 === 1).map((slot) => ({
-      kind,
-      col: slot.col,
-      row: slot.row,
-      alive: true,
-      hp: spec.hp,
-      x: 0,
-      y: 0,
-      w: spec.w,
-      h: spec.h,
-      hx: 0,
-      hy: 0,
-      flash: 0,
-      tell: 0,
-      tellKind: null,
-      dive: null,
-      half: 0,
-      pair: -1,
-    }))
+    const slots = formationSlots(this.front.formation).filter(
+      (slot) => slot.row === 0,
+    )
+    this.clouds = slots
+      .filter((_, i) => i % 2 === 1)
+      .map((slot) => ({
+        kind,
+        col: slot.col,
+        row: slot.row,
+        alive: true,
+        hp: spec.hp,
+        x: 0,
+        y: 0,
+        w: spec.w,
+        h: spec.h,
+        hx: 0,
+        hy: 0,
+        flash: 0,
+        tell: 0,
+        tellKind: null,
+        dive: null,
+        half: 0,
+        pair: -1,
+      }))
     this.formationSize = this.clouds.length
     this.regroup()
     this.diveTimer = 35
@@ -2261,8 +2273,10 @@ class GloomInvaders implements ArcadeGameInstance {
         this.drops = []
         this.strikes = []
         this.banner = {
-          text: b.kind === 'mother' ? 'HOLD FOR THE SUNBURST' : 'OPEN THE ANVIL',
-          sub: b.kind === 'mother' ? 'KEEP SUNNY DRY' : 'CHEER THE GLOWING HEART',
+          text:
+            b.kind === 'mother' ? 'HOLD FOR THE SUNBURST' : 'OPEN THE ANVIL',
+          sub:
+            b.kind === 'mother' ? 'KEEP SUNNY DRY' : 'CHEER THE GLOWING HEART',
           ticks: 110,
         }
       }
@@ -2319,9 +2333,10 @@ class GloomInvaders implements ArcadeGameInstance {
 
   private renderBoss(g: CanvasRenderingContext2D) {
     const b = this.boss!
-    const y = b.kind === 'mother' && b.phase === 3
-      ? 80 + Math.min(105, b.ticks / 7)
-      : 64
+    const y =
+      b.kind === 'mother' && b.phase === 3
+        ? 80 + Math.min(105, b.ticks / 7)
+        : 64
     drawCloud(g, W / 2, y, 43, RAMPS.steel)
     drawText(g, b.kind === 'mother' ? 'SHOWER MOTHER' : 'REX', W / 2, y, {
       align: 'center',
@@ -2332,19 +2347,36 @@ class GloomInvaders implements ArcadeGameInstance {
       g.fillStyle = INK
       g.fillRect(target.x - target.half, target.y - 8, target.half * 2, 16)
       g.fillStyle = target.index < 0 ? RAMPS.gold[3] : RAMPS.teal[2]
-      g.fillRect(target.x - target.half + 2, target.y - 6, target.half * 2 - 4, 12)
-      drawText(g, String(target.index < 0 ? b.heart : b.nodes[target.index]), target.x, target.y - 3, {
-        align: 'center',
-        color: '#ffffff',
-        outline: INK,
-      })
+      g.fillRect(
+        target.x - target.half + 2,
+        target.y - 6,
+        target.half * 2 - 4,
+        12,
+      )
+      drawText(
+        g,
+        String(target.index < 0 ? b.heart : b.nodes[target.index]),
+        target.x,
+        target.y - 3,
+        {
+          align: 'center',
+          color: '#ffffff',
+          outline: INK,
+        },
+      )
     }
     if (b.kind === 'mother' && b.phase === 3) {
-      drawText(g, 'SUNBURST ' + Math.max(0, Math.ceil((720 - b.ticks) / 60)), W / 2, 128, {
-        align: 'center',
-        color: RAMPS.gold[4],
-        outline: INK,
-      })
+      drawText(
+        g,
+        'SUNBURST ' + Math.max(0, Math.ceil((720 - b.ticks) / 60)),
+        W / 2,
+        128,
+        {
+          align: 'center',
+          color: RAMPS.gold[4],
+          outline: INK,
+        },
+      )
     }
   }
 

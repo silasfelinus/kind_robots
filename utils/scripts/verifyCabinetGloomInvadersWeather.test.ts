@@ -953,10 +953,22 @@ const alive = (game: Game) => game.clouds.filter((c) => c.alive)
 // Season bosses interpose at the calendar boundaries without changing front IDs.
 {
   type BossGame = Game & {
-    boss: { kind: string; phase: number; ticks: number; nodes: number[]; heart: number } | null
+    boss: {
+      kind: string
+      phase: number
+      ticks: number
+      nodes: number[]
+      heart: number
+    } | null
     waveClear: number
     clearWave(): void
-    advanceBeam(beam: { x: number; y: number; half: number; pierce: boolean; helper: boolean }): boolean
+    advanceBeam(beam: {
+      x: number
+      y: number
+      half: number
+      pierce: boolean
+      helper: boolean
+    }): boolean
   }
   for (const wave of [9, 18]) {
     const game = open() as unknown as BossGame
@@ -973,7 +985,9 @@ const alive = (game: Game) => game.clouds.filter((c) => c.alive)
     for (const x of [64, 144, 224])
       for (let i = 0; i < 3; i++) assert.equal(hit(x, 110), false)
     assert.equal(game.boss?.phase, 2)
-    assert.ok(alive(game).every((c) => c.kind === (wave === 9 ? 'splitter' : 'diver')))
+    assert.ok(
+      alive(game).every((c) => c.kind === (wave === 9 ? 'splitter' : 'diver')),
+    )
     for (const cloud of alive(game)) game.cheer(cloud)
     for (const cloud of alive(game)) game.cheer(cloud)
     game.update(frame())

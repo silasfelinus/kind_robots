@@ -3467,7 +3467,8 @@ class HedgehogCrossing implements ArcadeGameInstance {
       const s = this.snakes[i]!
       const min = SNAKE_LEN / 2 + 4
       const max = W - SNAKE_LEN / 2 - 4
-      let { x, dir, phase, timer } = s
+      const { dir } = s
+      let { x, phase, timer } = s
       let k = 0
       for (; k < dt; k++) {
         if (phase === 'flick') {

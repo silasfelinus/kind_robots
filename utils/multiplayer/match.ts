@@ -33,6 +33,14 @@ export interface MatchRecord<S, C> {
   events: MatchEvent<C>[]
 }
 
+/** Public, game-authored outcome only. Never include raw commands or private draws. */
+export interface PublicActionRecap {
+  kind: string
+  cardId?: string
+  success?: boolean
+  revealedCardId?: string
+}
+
 export interface MatchRules<S, C, V, R> {
   game: string
   rulesVersion: string
@@ -45,6 +53,7 @@ export interface MatchRules<S, C, V, R> {
   playerView(state: S, seatId: string): V
   terminalResult(state: S): R | null
   cpuChoice(view: V, legal: readonly C[]): C
+  publicActionRecap?(after: S): PublicActionRecap | null
 }
 
 export type MatchError =

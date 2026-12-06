@@ -54,3 +54,23 @@ and stalemate checks. Card zones, full-state recurrence, seeded replay and
 individual card fixtures remain to be integrated; this is not the final
 match-state adapter. Structural target generation shares the board resolver's
 requirements; changes to targeting arity must update the generator and tests.
+
+## Constructed match state and replay
+
+The pure constructed-match adapter freezes initial FEN, scenario, catalog
+version, seed and both already-validated deck lists. Independent deterministic
+shuffle streams produce stable instance IDs, private three-card hands, and
+immutable draws. A legal turn may play one owned hand instance or discard any
+subset, never both. Discard IDs are sorted, retired active instances return
+to their original controller's discard, active cards remain out of recycling,
+and the acting hand refills only after the board transition succeeds. Empty
+piles yield fewer cards. The player projection exposes own hand, both public
+discard piles and counts, never deck order, RNG or private recurrence history.
+A complete accepted-turn log reconstructs the match deterministically.
+Full-state fivefold repetition includes all ordered card zones, slot relative
+expiry, scenario history, RNG and pawn eligibility. Mate/stalemate and ply
+cap remain authoritative. The seed and config are server-owned in online
+play; never serialize the raw snapshot or replay config to opponents during
+play. Account ownership checks are required at lobby lock. Shared public-row
+adapter, authenticated match protocol, agreed draws/resignation commands,
+per-card coverage and performance QA remain separate work.

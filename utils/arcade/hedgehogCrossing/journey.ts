@@ -2,7 +2,7 @@ import type { LaneSpec } from './lanes'
 export const BIG_START = 36
 export const BIG_CHECKPOINTS = [36, 24, 12] as const
 export const BIG_TIME = 60 * 55
-export const HEDGE_MODES = ['journey', 'endless', 'daily', 'classic'] as const
+export const HEDGE_MODES = ['journey', 'endless', 'daily', 'classic', 'coop'] as const
 export type HedgeMode = (typeof HEDGE_MODES)[number]
 export function hedgeDailySeed(day: string): number {
   let seed = 2166136261

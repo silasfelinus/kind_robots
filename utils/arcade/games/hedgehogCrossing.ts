@@ -129,6 +129,7 @@ import {
   vignette,
 } from '../snes'
 import type { PixelSprite, Ramp } from '../snes'
+import { emptyInput } from '../types'
 import type {
   ArcadeGameInstance,
   ArcadeGameModule,
@@ -2270,6 +2271,21 @@ function renderLantern(
   g.fillRect(0, 28, W, H - 56)
 }
 
+type HedgeSeat = {
+  hx: number
+  row: number
+  facing: 'up' | 'down' | 'left' | 'right'
+  hop: Hop | null
+  hopWait: number
+  best: number
+  time: number
+  parade: Hoglet[]
+  dashCool: number
+  dashReserve: boolean
+  dead: number
+  deathKind: 'splash' | 'bonk'
+}
+
 class HedgehogCrossing implements ArcadeGameInstance {
   score = 0
   level = 1
@@ -2305,6 +2321,9 @@ class HedgehogCrossing implements ArcadeGameInstance {
   private crossingBumps = 0
   private crossingParade = false
   private dailyDay = ''
+  private seatCount = 1
+  private seats: HedgeSeat[] = []
+  private activeSeat = 0
   private tick = 0
   private lanes: Lane[] = []
   private hx = 150
@@ -2356,6 +2375,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.demo = options.demo
     this.hiScore = options.hiScore
     this.interactive = options.selectScreen === true && !this.demo
+    this.seatCount = this.demo ? 1 : Math.max(1, Math.min(4, options.players ?? 1))
     this.offer = this.demo ? null : readHedgeSave(options.resume)
     this.stored = this.offer
     this.cleared = this.offer?.cleared ?? null
@@ -2366,6 +2386,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
   }
 
   private get routeLevel() {
+    if (this.runMode === 'coop') return ((this.level - 1) % 6) * 5 + 1
     if (this.runMode !== 'journey') return 1
     return this.spring && this.level <= 30
       ? (5 - Math.floor((this.level - 1) / 5)) * 5 + ((this.level - 1) % 5) + 1
@@ -2392,9 +2413,15 @@ class HedgehogCrossing implements ArcadeGameInstance {
     return null
   }
   private get modeItems() {
-    return ['JOURNEY', 'ENDLESS HEDGEROW', 'DAILY CROSSING', 'CLASSIC CROSSING', 'MEDAL BOARD']
+    return ['JOURNEY', 'ENDLESS HEDGEROW', 'DAILY CROSSING', 'CLASSIC CROSSING', 'CO-OP (2-4 SEATS)', 'MEDAL BOARD']
   }
   private startMode(mode: HedgeMode) {
+    if (mode === 'coop' && this.seatCount < 2) {
+      this.sound.play('warn')
+      return
+    }
+    this.seats = []
+    this.activeSeat = 0
     this.runMode = mode
     this.modeMenu = null
     this.medalPage = false
@@ -2419,7 +2446,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (this.medalPage) {
       if (input.pressed.b || input.pressed.start) {
         this.medalPage = false
-        this.modeMenu = 4
+        this.modeMenu = 5
       } else if (input.pressed.up || input.pressed.left)
         this.medalRegion = (this.medalRegion + 5) % 6
       else if (input.pressed.down || input.pressed.right)
@@ -2430,7 +2457,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (input.pressed.up) this.modeMenu = (this.modeMenu! + n - 1) % n
     else if (input.pressed.down) this.modeMenu = (this.modeMenu! + 1) % n
     else if (input.pressed.a || input.pressed.start) {
-      const mode = (['journey', 'endless', 'daily', 'classic'] as const)[this.modeMenu!]
+      const mode = (['journey', 'endless', 'daily', 'classic', 'coop'] as const)[this.modeMenu!]
       if (mode) this.startMode(mode)
       else {
         this.modeMenu = null
@@ -2561,7 +2588,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
           this.pantry,
         )
       : null
-    this.special = specialFor(route)
+    this.special = this.runMode === 'coop' ? null : specialFor(route)
     this.wormSnack = null
     this.magpie = null
     this.pigeons =
@@ -2621,7 +2648,18 @@ class HedgehogCrossing implements ArcadeGameInstance {
         off: (lane.things[thing]!.len * TILE) / 2,
       }
     }
+    this.seats = []
+    this.activeSeat = 0
+    this.dead = 0
     this.resetHedgehog()
+    if (this.runMode === 'coop') {
+      this.seats = Array.from({ length: this.seatCount }, (_, seat) => ({
+        ...this.captureSeat(),
+        hx: 60 + seat * 50,
+        parade: [],
+      }))
+      this.restoreSeat(this.seats[0]!)
+    }
     const crossing = journeyCrossing(route)
     this.banner = {
       text: crossing
@@ -2695,10 +2733,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
   private fillWaiting() {
     if (this.runMode === 'classic') return
     const esc = escalation(this.level)
-    const total = esc.hoglets + (esc.lostHoglet ? 1 : 0) + (this.spring ? 3 : 0)
+    const total = esc.hoglets + (esc.lostHoglet ? 1 : 0) + (this.spring ? 3 : 0) + (this.runMode === 'coop' ? 3 * (this.seatCount - 1) : 0)
     let have =
       this.waiting.length +
       this.parade.length +
+      this.seats.reduce((sum, seat, i) => sum + (i === this.activeSeat ? 0 : seat.parade.length), 0) +
       this.saved +
       (this.lost ? 1 : 0)
     while (have < total) {
@@ -2715,7 +2754,31 @@ class HedgehogCrossing implements ArcadeGameInstance {
 
   // --- update ------------------------------------------------------------------
 
-  update(input: InputFrame) {
+  private captureSeat(): HedgeSeat {
+    return {
+      hx: this.hx, row: this.row, facing: this.facing, hop: this.hop,
+      hopWait: this.hopWait, best: this.best, time: this.time,
+      parade: this.parade, dashCool: this.dashCool, dashReserve: this.dashReserve,
+      dead: this.dead, deathKind: this.deathKind,
+    }
+  }
+
+  private restoreSeat(seat: HedgeSeat) {
+    this.hx = seat.hx
+    this.row = seat.row
+    this.facing = seat.facing
+    this.hop = seat.hop
+    this.hopWait = seat.hopWait
+    this.best = seat.best
+    this.time = seat.time
+    this.parade = seat.parade
+    this.dashCool = seat.dashCool
+    this.dashReserve = seat.dashReserve
+    this.dead = seat.dead
+    this.deathKind = seat.deathKind
+  }
+
+  update(input: InputFrame, players?: InputFrame[]) {
     this.tick++
     this.updateEffects()
     if (this.banner && --this.banner.ticks <= 0)
@@ -2769,7 +2832,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
 
     if (this.levelClear > 0) {
       if (--this.levelClear === 0) {
-        if (this.runMode === 'classic') this.startLevel(this.level + 1)
+        if (this.runMode === 'classic' || this.runMode === 'coop') this.startLevel(this.level + 1)
         else if (this.level === 31) {
           if (!this.spring && this.golden.length === 6) this.startLevel(32)
           else this.finishJourney(this.spring ? 'spring' : 'normal')
@@ -2778,11 +2841,26 @@ class HedgehogCrossing implements ArcadeGameInstance {
       }
       return
     }
+    if (this.runMode === 'coop') {
+      for (let i = 0; i < this.seats.length && !this.over && !this.levelClear; i++) {
+        this.activeSeat = i
+        this.restoreSeat(this.seats[i]!)
+        this.updateHedgehog(players?.[i] ?? (i === 0 ? input : emptyInput()))
+        this.seats[i] = this.captureSeat()
+      }
+      this.activeSeat = 0
+      this.restoreSeat(this.seats[0]!)
+      return
+    }
+    this.updateHedgehog(controls)
+  }
+
+  private updateHedgehog(controls: InputFrame) {
     if (this.dead > 0) {
       if (--this.dead === 0) {
         if (this.lives <= 0) {
           this.over = true
-          if (this.stored) this.stored = { ...this.stored, continued: true }
+          if (this.runMode === 'journey' && this.stored) this.stored = { ...this.stored, continued: true }
           this.bannerQueue = []
           this.banner = { text: 'GAME OVER', ticks: 9999 }
         } else {
@@ -2792,7 +2870,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       return
     }
 
-    if (this.runMode === 'journey' && this.level === 31 && --this.orchardTime <= 0) {
+    if (this.runMode === 'journey' && this.routeLevel === 31 && --this.orchardTime <= 0) {
       this.lives = 1
       this.die('bonk', 'FIRST SNOW - TRY AGAIN')
       return
@@ -3001,7 +3079,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
    * holds there (the tell), then the beak stabs. Leave the column.
    */
   private updateHeron() {
-    const every = escalation(this.level).heronEvery
+    const every = this.runMode === 'classic' ? 0 : escalation(this.level).heronEvery
     if (this.heron) {
       if (!stepHeron(this.heron, this.hx)) this.heron = null
       else if (this.heron.phase === 'stab' && this.heron.t === 0) {
@@ -3077,7 +3155,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
   }
 
   private updateVisitors() {
-    if (this.level >= 2 && this.level <= 10) {
+    if (this.runMode !== 'classic' && this.level >= 2 && this.level <= 10) {
       if (!this.wormSnack && this.tick % 780 === 0) {
         this.wormSnack = {
           x: 50 + (Math.floor(this.tick / 780) % 5) * 50,
@@ -3220,7 +3298,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       return
     }
     if (
-      this.level === 31 &&
+      this.routeLevel === 31 &&
       (!burrowOpen(burrow, this.tick) ||
         Math.abs(orchardFox(this.tick) - this.hx) < 22)
     ) {
@@ -3373,7 +3451,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
    * the heron's beak finds a body hopping through its column.
    */
   private hazardAt(x: number, row: number, hopping: boolean): Hazard | null {
-    if (this.level === 31) {
+    if (this.routeLevel === 31) {
       const apple = orchardApple(this.tick)
       if (apple.active && apple.row === row && Math.abs(x - apple.x) < 16)
         return { kind: 'bonk', text: 'APPLE! WATCH THE SHADOW' }
@@ -3553,7 +3631,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
             Math.abs(orchardFox(this.tick + HOP_TICKS) - x) > 24))
       )
     }
-    if (this.level === 31) {
+    if (this.routeLevel === 31) {
       const apple = orchardApple(this.tick + HOP_TICKS)
       if (apple.active && apple.row === row && Math.abs(x - apple.x) < 20)
         return false
@@ -3706,7 +3784,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
             (burrowOpen(i, at) && Math.abs(orchardFox(at) - x) > 24))
         )
       }
-      if (this.level === 31) {
+      if (this.routeLevel === 31) {
         const apple = orchardApple(at)
         if (apple.active && apple.row === row && Math.abs(apple.x - x) < 18)
           return false
@@ -4035,7 +4113,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       const behaviour = LANE_BEHAVIOURS[lane.kind]
       for (const t of lane.things) behaviour.draw(g, lane, t, this.tick)
     }
-    if (this.level === 31) {
+    if (this.routeLevel === 31) {
       const apple = orchardApple(this.tick)
       if (apple.phase >= 75 && apple.phase < 150) {
         const y = rowY(apple.row) + 10
@@ -4061,12 +4139,32 @@ class HedgehogCrossing implements ArcadeGameInstance {
     this.renderBurrows(g)
     this.renderSnakes(g)
     this.renderHoglets(g)
+    if (this.runMode === 'coop') {
+      for (let i = 1; i < this.seats.length; i++) {
+        this.restoreSeat(this.seats[i]!)
+        this.renderHoglets(g)
+      }
+      this.restoreSeat(this.seats[0]!)
+    }
     this.renderSpecial(g)
     this.renderPigeons(g)
     if (this.dead === 0 && !this.over && this.levelClear === 0) {
       this.renderHedgehog(g)
     } else if (this.dead > 0) {
       this.renderMishap(g)
+    }
+    if (this.runMode === 'coop' && !this.over && !this.levelClear) {
+      for (let i = 0; i < this.seats.length; i++) {
+        this.restoreSeat(this.seats[i]!)
+        if (i > 0) {
+          if (this.dead) this.renderMishap(g)
+          else this.renderHedgehog(g)
+        }
+        if (!this.dead) drawText(g, 'P' + (i + 1), this.hx, rowY(this.row) - 6, {
+          align: 'center', color: RAMPS.gold[4], outline: INK,
+        })
+      }
+      this.restoreSeat(this.seats[0]!)
     }
     this.renderHeronBeak(g)
     for (const p of this.particles) {
@@ -4094,7 +4192,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
         !!this.pantry.lantern ||
           (this.special?.kind === 'lantern' && this.special.delivered > 0),
       )
-    if (this.level === 31) {
+    if (this.routeLevel === 31) {
       drawSprite(
         g,
         FOX_SPRITES[Math.floor(this.tick / 15) % 2]!,
@@ -4272,8 +4370,8 @@ class HedgehogCrossing implements ArcadeGameInstance {
       return
     }
     this.modeItems.forEach((item, i) => {
-      const y = 78 + i * 34
-      hudPanel(g, 24, y, W - 48, 29, i === this.modeMenu ? RAMPS.leaf : RAMPS.night)
+      const y = 70 + i * 30
+      hudPanel(g, 24, y, W - 48, 26, i === this.modeMenu ? RAMPS.leaf : RAMPS.night)
       drawText(g, item, W / 2, y + 10, { align: 'center', color: RAMPS.cream[4] })
     })
     drawText(g, 'UP DOWN   A SELECT', W / 2, 266, { align: 'center', color: RAMPS.gold[4] })
@@ -4297,7 +4395,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
           align: 'center',
           color: RAMPS.gold[4],
         })
-      drawText(g, 'A CONTINUE   B NEW JOURNEY', W / 2, 143, {
+      drawText(g, 'A CONTINUE   B MODES', W / 2, 143, {
         align: 'center',
         color: RAMPS.gold[4],
       })
@@ -4441,7 +4539,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     const farm = this.routeLevel >= 16 && this.routeLevel <= 20
     const frozen = this.routeLevel >= 21 && this.routeLevel <= 25
     const gorge = this.routeLevel >= 26 && this.routeLevel <= 30
-    const orchard = this.level === 31
+    const orchard = this.routeLevel === 31
     const meadow = this.level >= 32 && this.level <= 36
     cachedLayer(
       g,
@@ -4819,7 +4917,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
           })
         }
       }
-      if (this.level === 31 && !burrowOpen(i, this.tick)) {
+      if (this.routeLevel === 31 && !burrowOpen(i, this.tick)) {
         bevel(g, bx - 10, y - 6, 20, 15, RAMPS.leaf)
         drawText(g, 'X', bx, y - 3, { align: 'center', color: RAMPS.cream[4] })
       }

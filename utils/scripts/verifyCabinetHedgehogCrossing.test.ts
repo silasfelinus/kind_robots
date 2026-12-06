@@ -759,3 +759,33 @@ for (const level of [5, 10]) {
   assert.equal(first.scoreBoard, null)
   assert.deepEqual(first.save, campaignSave)
 }
+
+// Four actual cabinet seat frames move independently on one shared crossing.
+{
+  type CoOp = {
+    startMode(mode: 'coop'): void
+    update(f: InputFrame, players: InputFrame[]): void
+    seats: { hx: number; row: number; hop: unknown; parade: unknown[] }[]
+    scoreBoard: string | null
+    home: boolean[]
+  }
+  for (const players of [2, 4]) {
+    const game = hedgehogCrossing.create({
+      rng: mulberry32(4), sound: { play: () => {} }, demo: false,
+      hiScore: 0, players,
+    }) as unknown as CoOp
+    game.startMode('coop')
+    assert.equal(game.seats.length, players)
+    const before = game.seats.map((seat) => seat.hx)
+    const frames = Array.from({ length: players }, () => emptyInput())
+    frames[1]!.held.right = true
+    game.update(frames[0]!, frames)
+    assert.equal(game.seats[0]!.hop, null)
+    assert.ok(game.seats[1]!.hop)
+    for (let i = 0; i < 8; i++) game.update(frames[0]!, frames)
+    assert.equal(game.seats[0]!.hx, before[0])
+    assert.ok(game.seats[1]!.hx > before[1]!)
+    assert.equal(game.scoreBoard, null)
+    assert.equal(game.home.length, 5)
+  }
+}

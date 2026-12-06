@@ -301,7 +301,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Hedgehog Crossing',
     riffsOn: 'Frogger',
     blurb:
-      'Walk a family of hedgehogs home, one at a time: across a busy road of robot traffic, then over a creek of drifting logs and paddling turtles to the five burrows in the hedge. Turtles dive, a fox snoozes in a burrow from level two, and a ladybug visits for a bonus.',
+      'Lead a hedgehog family through six regions, rescue hoglets and unlock the Hidden Meadow. Brave a seeded Endless Hedgerow or Daily Crossing, play Classic, or share burrows in local co-op.',
     howTo: [
       'ARROWS  HOP',
       'A  HOP FORWARD',
@@ -316,6 +316,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     height: 320,
     maxPlausibleScore: 2_000_000,
     titleArt: '/images/arcade/games/hedgehog-crossing-title.webp',
+    maxPlayers: 4,
     accent: '#86efac',
     shelf: 'growing',
     controls: 'Hop, dash',

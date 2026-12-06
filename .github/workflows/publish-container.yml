@@ -157,7 +157,12 @@ jobs:
           # the explicit COMMIT_SHA build argument.
           build-args: |
             COMMIT_SHA=${{ github.sha }}
-          # The deps stage is already in this builder from the step above, so
-          # it is reused without a second cache import. The runtime image copies
-          # node_modules from that stage, so its ~1 GB layer keeps the same
-          # digest between deploys and neither GHCR nor the Unraid pull moves it.
+          # A registry cache hit in the step above only records the deps stage as
+          # CACHED; with no output, its layers are never pulled into this
+          # builder, so without importing the same cache here this step reran
+          # npm ci (~60-70s) on every deploy (observed 2026-12-06). Import it
+          # read-only; the step above stays the only cache writer. The runtime
+          # image copies node_modules from that stage, so its ~1 GB layer keeps
+          # the same digest between deploys and neither GHCR nor the Unraid
+          # pull moves it.
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache-deps

@@ -9,9 +9,9 @@ import {
 import {
   DELVE_CONTENT_VERSION,
   DELVE_FAMILIES,
-  DELVE_HEROES,
+  COMPETITIVE_DELVE_HEROES,
   DELVE_MARKET,
-  DELVE_MONSTERS,
+  COMPETITIVE_DELVE_MONSTERS,
   DELVE_ROOMS,
 } from './delveCatalog'
 
@@ -65,7 +65,8 @@ function shuffle(state: DelveState, values: string[]) {
   }
   return result
 }
-const monster = (id: string) => DELVE_MONSTERS.find((entry) => entry.id === id)!
+const monster = (id: string) =>
+  COMPETITIVE_DELVE_MONSTERS.find((entry) => entry.id === id)!
 const room = (id: string) => DELVE_ROOMS.find((entry) => entry.id === id)!
 const family = (id: string) => DELVE_FAMILIES.find((entry) => entry.id === id)!
 const active = (state: DelveState) => state.players[state.order[state.turn]!]!
@@ -88,10 +89,10 @@ function startDepth(state: DelveState) {
   )
   state.market = []
   fillMarket(state)
-  const enemies = DELVE_MONSTERS.filter(
+  const enemies = COMPETITIVE_DELVE_MONSTERS.filter(
     (entry) => entry.depth === state.depth && !entry.boss,
   )
-  const boss = DELVE_MONSTERS.find(
+  const boss = COMPETITIVE_DELVE_MONSTERS.find(
     (entry) => entry.depth === state.depth && entry.boss,
   )!
   state.monsterQueue = shuffle(
@@ -139,7 +140,7 @@ function create(config: MatchConfig): DelveState {
   }
   state.heroes = shuffle(
     state,
-    DELVE_HEROES.map((entry) => entry.id),
+    COMPETITIVE_DELVE_HEROES.map((entry) => entry.id),
   )
   startDepth(state)
   return state
@@ -218,7 +219,9 @@ function apply(
   const state = structuredClone(previous)
   const player = active(state)
   if (command.type === 'hero') {
-    const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
+    const hero = COMPETITIVE_DELVE_HEROES.find(
+      (entry) => entry.id === command.id,
+    )!
     player.hero = hero.id
     player.deck = deck.create(
       player.id,

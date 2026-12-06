@@ -16,6 +16,7 @@ import {
   serializeLocalExpedition,
 } from '../gameOfCaptains/multiplayer/localExpedition'
 import { SPACE_COUCH_RULES } from '../gameOfCaptains/multiplayer/expeditionMatch'
+import { expeditionAchievements } from '../gameOfCaptains/multiplayer/expeditionAchievements'
 
 interface State {
   order: string[]
@@ -227,6 +228,7 @@ console.log(
 for (const mode of ['cpu', 'hotseat'] as const) {
   for (const count of [2, 3, 4]) {
     let match = newLocalExpedition('local-test', 123, mode, count)
+    const awards: string[] = []
     while (!SPACE_COUCH_RULES.terminalResult(match.state)) {
       assert.ok(match.revision < 52)
       const actor = SPACE_COUCH_RULES.activeSeats(match.state)[0]!
@@ -242,6 +244,7 @@ for (const mode of ['cpu', 'hotseat'] as const) {
               command: SPACE_COUCH_RULES.legalActions(match.state, actor)[0]!,
             })
       assert.ok(next?.ok)
+      awards.push(...expeditionAchievements(match, next.record))
       match = next.record
       assert.deepEqual(
         restoreLocalExpedition(serializeLocalExpedition(match)),
@@ -249,6 +252,19 @@ for (const mode of ['cpu', 'hotseat'] as const) {
       )
     }
     assert.equal(match.revision, 13 * count)
+    assert.deepEqual(expeditionAchievements(match, match), [])
+    assert.equal(
+      awards.filter((code) => code === 'game-of-captains-expedition-finish').length,
+      mode === 'cpu' ? 1 : 0,
+    )
+    if (mode === 'hotseat') assert.deepEqual(awards, [])
+    else {
+      const result = SPACE_COUCH_RULES.terminalResult(match.state)!
+      assert.equal(
+        awards.includes('game-of-captains-expedition-win'),
+        result.winners.includes('couch-1'),
+      )
+    }
     assert.equal(
       match.config.seats.filter((seat) => seat.kind === 'human').length,
       mode === 'cpu' ? 1 : count,

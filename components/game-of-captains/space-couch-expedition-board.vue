@@ -1,6 +1,7 @@
 <template>
   <section
     class="expedition-board"
+    :class="{ 'expedition-large-type': classic.preferences.largeText }"
     aria-label="Space Couch expedition"
     data-testid="space-couch-expedition"
   >
@@ -17,15 +18,19 @@
     </div>
     <div v-else-if="!store.hasMatch || setup" class="expedition-center">
       <h2>Race across the galaxy</h2>
-      <p>Draft a captain. Explore. Recruit. Expand. Win on prestige.</p>
-      <label>
-        Number of couches
-        <select v-model.number="count" class="select select-sm">
-          <option :value="2">2</option>
-          <option :value="3">3</option>
-          <option :value="4">4</option>
-        </select>
-      </label>
+      <div class="expedition-count" role="group" aria-label="Number of couches">
+        <button
+          v-for="n in [2, 3, 4]"
+          :key="n"
+          type="button"
+          class="expedition-count-choice"
+          :aria-pressed="count === n"
+          @click="count = n"
+        >
+          <img :src="splash" alt="" />
+          <strong>{{ n }} couches</strong>
+        </button>
+      </div>
       <div class="flex flex-wrap justify-center gap-2">
         <button type="button" class="btn btn-primary" @click="start('cpu')">
           Versus CPU
@@ -85,7 +90,17 @@
                 :src="art(own.captain)!"
                 alt=""
               />
-              <small>{{ name(own.captain) || 'Captain' }}</small>
+              <button
+                v-if="view.board.phase === 'encounter' && view.status === 'your-turn'"
+                type="button"
+                class="expedition-seat-select"
+                :aria-label="'Send captain alone: ' + name(own.captain)"
+                :aria-pressed="crew === ''"
+                @click="crew = ''"
+              >
+                {{ name(own.captain) || 'Captain' }}
+              </button>
+              <small v-else>{{ name(own.captain) || 'Captain' }}</small>
             </div>
             <div v-for="n in own.capacity" :key="n" class="expedition-seat">
               <img
@@ -93,7 +108,19 @@
                 :src="art(own.crew[n - 1]!.id)!"
                 alt=""
               />
-              <small v-if="own.crew[n - 1]">
+              <button
+                v-if="own.crew[n - 1] && view.board.phase === 'encounter' && view.status === 'your-turn'"
+                type="button"
+                class="expedition-seat-select"
+                :disabled="own.crew[n - 1]!.fatigue >= 2"
+                :aria-label="'Send ' + name(own.crew[n - 1]!.id)"
+                :aria-pressed="crew === own.crew[n - 1]!.id"
+                @click="crew = own.crew[n - 1]!.id"
+              >
+                {{ name(own.crew[n - 1]!.id) }}
+                · {{ own.crew[n - 1]!.fatigue }}/2 fatigue
+              </button>
+              <small v-else-if="own.crew[n - 1]">
                 {{ name(own.crew[n - 1]!.id) }}
                 · {{ own.crew[n - 1]!.fatigue }}/2 fatigue
               </small>
@@ -137,26 +164,30 @@
         <div class="expedition-bar">
           <strong>{{ phaseLabel }}</strong>
           <template v-if="view.board.phase === 'encounter'">
-            <label>
-              Crew
-              <select v-model="crew" class="select select-xs">
-                <option value="">Captain alone</option>
-                <option
-                  v-for="member in availableCrew"
-                  :key="member.id"
-                  :value="member.id"
-                >
-                  {{ name(member.id) }}
-                </option>
-              </select>
-            </label>
-            <label>
-              Casino
-              <select v-model="casinoMode" class="select select-xs">
-                <option value="safe">Safe</option>
-                <option value="wager">Wager 2</option>
-              </select>
-            </label>
+            <span class="expedition-crew-label">
+              {{ crew ? name(crew) : 'Captain alone' }}
+            </span>
+            <div role="group" aria-label="Casino approach">
+              <button
+                type="button"
+                class="btn btn-xs"
+                :class="{ 'btn-primary': casinoMode === 'safe' }"
+                :aria-pressed="casinoMode === 'safe'"
+                @click="casinoMode = 'safe'"
+              >
+                Safe
+              </button>
+              <button
+                type="button"
+                class="btn btn-xs"
+                :class="{ 'btn-primary': casinoMode === 'wager' }"
+                :aria-pressed="casinoMode === 'wager'"
+                :disabled="(own?.credits ?? 0) < 2"
+                @click="casinoMode = 'wager'"
+              >
+                Wager 2
+              </button>
+            </div>
           </template>
           <template v-if="view.board.phase === 'outfit'">
             <button
@@ -179,7 +210,7 @@
           v-if="choices.length"
           :choices="choices"
           :deal-key="dealKey"
-          :animate="false"
+          :animate="!classic.preferences.reducedMotion"
           testid-prefix="space-couch-expedition-action"
           @play="play"
         />
@@ -215,9 +246,9 @@ const crew = ref('')
 const casinoMode = ref<'safe' | 'wager'>('safe')
 const outfitTabs = ['Recruit', 'Modules', 'Ship'] as const
 const outfit = ref<(typeof outfitTabs)[number]>('Recruit')
+const splash = warpArt('front/splash')!
 const scenery = computed(
-  () =>
-    classic.onboardingArt['opening/01-cold-open'] || warpArt('front/splash')!,
+  () => classic.onboardingArt['opening/01-cold-open'] || splash,
 )
 const view = computed(() => store.view)
 const own = computed(() =>
@@ -227,9 +258,6 @@ const rivals = computed(
   () =>
     view.value?.board.couches.filter((couch) => couch.id !== own.value?.id) ??
     [],
-)
-const availableCrew = computed(
-  () => own.value?.crew.filter((member) => member.fatigue < 2) ?? [],
 )
 const phaseLabel = computed(() => {
   switch (view.value?.board.phase) {
@@ -307,7 +335,7 @@ const choices = computed(() =>
                 : 'Risk 2 credits'
               : undefined
     return {
-      id: String(index),
+      id: dealKey.value + ':' + index,
       label,
       image: id ? art(id) : null,
       icon: id ? '✦' : '＋',
@@ -318,7 +346,9 @@ const choices = computed(() =>
   }),
 )
 function play(choice: { id: string }) {
-  const action = commands.value[Number(choice.id)]
+  const prefix = dealKey.value + ':'
+  if (!choice.id.startsWith(prefix)) return
+  const action = commands.value[Number(choice.id.slice(prefix.length))]
   if (action) store.play(action)
 }
 function start(mode: LocalExpeditionMode) {
@@ -520,6 +550,59 @@ onBeforeUnmount(() => store.conceal())
   align-items: center;
   gap: 0.2rem;
   font-size: 0.7rem;
+}
+.expedition-count {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.expedition-count-choice {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 8rem;
+  border: 2px solid #a7c6d0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #101827;
+}
+.expedition-count-choice img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.expedition-count-choice strong {
+  display: block;
+  padding: 0.25rem;
+}
+.expedition-count-choice[aria-pressed='true'],
+.expedition-seat:has([aria-pressed='true']) {
+  border-color: #ffe2ac;
+  box-shadow: inset 0 0 0 2px #ffe2ac;
+}
+.expedition-seat-select {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 0.15rem;
+  background: linear-gradient(transparent 45%, #101827 88%);
+  font-size: clamp(0.52rem, 1.5cqi, 0.75rem);
+  line-height: 1.1;
+  text-align: center;
+}
+.expedition-seat-select:disabled {
+  opacity: 0.7;
+}
+.expedition-crew-label {
+  font-size: 0.75rem;
+}
+.expedition-large-type .expedition-clue,
+.expedition-large-type .expedition-seat-select,
+.expedition-large-type .expedition-seat small,
+.expedition-large-type .expedition-rival {
+  font-size: 0.85rem;
 }
 @container (max-width: 500px) {
   .expedition-rival img {

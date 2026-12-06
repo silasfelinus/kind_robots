@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useAchievementStore } from './achievementStore'
 import { usePlaybookKitStore } from './playbookKitStore'
+import { useQuestStore } from './questStore'
 import type { DeepheartBackup } from '~/utils/deepheart/accountBackup'
 import { achievementsProven } from '~/utils/deepheart/achievements'
 import {
@@ -54,6 +55,7 @@ import type {
 
 export type DhScreen = 'title' | 'builder' | 'delve' | 'chronicle' | 'saves'
 
+const QUEST_GAME = 'deepheart'
 const CHRONICLE_KEY = 'kr-deepheart-chronicle-v1'
 const SAVES_KEY = 'kr-deepheart-saves-v1'
 const HELD =
@@ -113,6 +115,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
   const roleFilter = ref<string>('all')
 
   const kit = () => usePlaybookKitStore()
+  const quests = useQuestStore()
   const romanceOn = computed(() => kit().settings.romance !== 'off')
 
   // ── Persistence ───────────────────────────────────────────────────────
@@ -120,6 +123,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
   function load() {
     if (loaded.value) return
     loaded.value = true
+    quests.load(QUEST_GAME)
     if (!storage()) warning.value = BLOCKED
     const c = decodeChronicle(read(CHRONICLE_KEY))
     heldChronicle.value = c === null
@@ -382,6 +386,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     const seed = Math.floor(Math.random() * 2 ** 31)
     run.value = engine.createRun(clone(hero.value), [...companions.value], seed)
     chronicle.value = recordStart(chronicle.value, run.value)
+    quests.record(QUEST_GAME, 'delve-started')
     persistChronicle()
     lastLine.value = ''
     lastMoment.value = null
@@ -408,6 +413,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
       r.flags.recorded = true
       k.unlock('endings', r.ending)
       next = recordFinish(next, r)
+      quests.record(QUEST_GAME, 'delve-finished')
     }
     const earned = achievementsProven(next, r).filter(
       (code) => !next.awarded.includes(code),
@@ -428,7 +434,12 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     const r = run.value
     if (!r) return
     const solved = r.puzzlesSolved
+    const fights = r.fights
+    const chests = r.chests
     action(r)
+    quests.record(QUEST_GAME, 'puzzle-solved', r.puzzlesSolved - solved)
+    quests.record(QUEST_GAME, 'fight-won', r.fights - fights)
+    quests.record(QUEST_GAME, 'chest-discovered', r.chests - chests)
     commit(solved)
   }
 
@@ -561,6 +572,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
       version: 1,
       chronicle: chronicle.value,
       saves: saves.value,
+      quests: quests.snapshot(QUEST_GAME),
     })
   }
 
@@ -571,6 +583,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
       return false
     chronicle.value = clone(backup.chronicle)
     saves.value = clone(backup.saves)
+    if (backup.quests) quests.restore(QUEST_GAME, backup.quests)
     if (chronicle.value.lastHero) {
       hero.value = clone(chronicle.value.lastHero)
       focus.value = hero.value.presetId

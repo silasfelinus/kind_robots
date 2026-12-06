@@ -72,7 +72,7 @@
               class="btn btn-sm"
               @click="view = 'collection'"
             >
-              Card gallery
+              Collection & packs
             </button>
           </div>
           <p class="text-center text-xs opacity-70">
@@ -164,83 +164,21 @@
           </button>
         </aside>
       </section>
-      <section
-        v-else-if="view === 'collection'"
-        class="flex min-h-0 flex-1 flex-col gap-3 p-3"
-      >
-        <div class="flex flex-wrap items-center gap-2">
-          <p class="font-bold">
-            Card gallery · {{ filtered.length }} / {{ COLLECTION_CARDS.length }}
-          </p>
-          <input
-            v-model="search"
-            aria-label="Find cards"
-            placeholder="Find a card"
-            class="input input-sm input-bordered"
-          />
-          <select
-            v-model="rarity"
-            aria-label="Filter rarity"
-            class="select select-sm select-bordered"
-          >
-            <option value="">All rarities</option>
-            <option v-for="tier in tiers" :key="tier" :value="tier">
-              {{ tier }}
-            </option>
-          </select>
-        </div>
-        <div
-          class="kr-scroll grid min-h-0 flex-1 grid-cols-2 content-start gap-3 overflow-y-auto sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7"
-        >
-          <article
-            v-for="card in filtered"
-            :key="card.id"
-            class="overflow-hidden rounded-xl border border-base-content/20 bg-base-200"
-          >
-            <div class="relative aspect-[2/3] bg-base-300">
-              <img
-                v-if="!failedArt.has(card.id)"
-                :src="card.artPath"
-                alt=""
-                class="h-full w-full object-cover"
-                loading="lazy"
-                @error="failedArt.add(card.id)"
-              />
-              <span
-                v-else
-                class="absolute inset-0 grid place-items-center text-xs opacity-70"
-                >Art pending</span
-              >
-            </div>
-            <div class="space-y-1 p-2">
-              <p class="font-bold">{{ card.title }}</p>
-              <p class="text-xs capitalize">
-                {{ card.rarity }} · {{ card.points }} pts
-              </p>
-              <p class="text-xs">{{ card.rules }}</p>
-            </div>
-          </article>
-        </div>
-      </section>
+      <CheckmateChaosCollection v-else-if="view === 'collection'" />
     </template>
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'
-import { COLLECTION_CARDS } from '~/utils/checkmateChaos/collection'
 import { moveKey } from '~/utils/checkmateChaos/chess'
 import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const user = useUserStore()
 const preview = useCheckmateChaosPreviewStore()
 const view = ref<'home' | 'board' | 'collection'>('home')
-const rarity = ref('')
-const search = ref('')
-const failedArt = reactive(new Set<string>())
-const tiers = ['common', 'uncommon', 'rare', 'epic']
 const modeChoices = [
   {
     id: 'classic',
@@ -293,16 +231,6 @@ const resultLabel = computed(() => {
   if (result.kind === 'draw') return 'Draw · ' + result.reason
   return (result.winner === 1 ? 'White' : 'Black') + ' wins'
 })
-const filtered = computed(() =>
-  COLLECTION_CARDS.filter(
-    (card) =>
-      (!rarity.value || card.rarity === rarity.value) &&
-      (card.title + ' ' + card.rules)
-        .toLowerCase()
-        .includes(search.value.toLowerCase()),
-  ),
-)
-
 function chooseMode(choice: { id: string }) {
   if (choice.id !== 'classic' && choice.id !== '960') return
   if (!Number.isInteger(preview.seed) || preview.seed < 0 || preview.seed > 959)

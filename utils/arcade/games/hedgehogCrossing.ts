@@ -1781,7 +1781,8 @@ class BigCrossing {
       return []
     })
     const checkpoint = BIG_CHECKPOINTS.find((row) => row === this.row)
-    const newCheckpoint = checkpoint !== undefined && checkpoint < this.checkpoint
+    const newCheckpoint =
+      checkpoint !== undefined && checkpoint < this.checkpoint
     if (newCheckpoint) {
       this.checkpoint = this.row
       this.checkpointX = this.x

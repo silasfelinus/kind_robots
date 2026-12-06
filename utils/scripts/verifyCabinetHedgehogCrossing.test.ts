@@ -612,8 +612,7 @@ console.log(
   big.lanes = []
   const forward = emptyInput()
   forward.held.up = true
-  for (let i = 0; i < 240 && big.checkpoint !== 24; i++)
-    game.update(forward)
+  for (let i = 0; i < 240 && big.checkpoint !== 24; i++) game.update(forward)
   assert.equal(big.checkpoint, 24)
   assert.deepEqual(
     big.followers.map((h) => h.origin),

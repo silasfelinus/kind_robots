@@ -341,4 +341,15 @@ assert.equal(deepheart.evergreen.length, 5)
 assert.match(sources.deepheart!, /quests\.snapshot\(QUEST_GAME\)/)
 assert.match(sources.deepheart!, /quests\.restore\(QUEST_GAME, backup.quests\)/)
 
+const deepheartTitle = read('components/deepheart/deepheart-title.vue')
+const deepheartMenu = read(
+  'components/deepheart/deepheart-quest-menu.vue',
+)
+assert.match(deepheartTitle, /<DeepheartQuestMenu\s*\/>/)
+assert.match(deepheartMenu, /<kr-quest-board game="deepheart"/)
+assert.match(deepheartMenu, /dialog\.value\.showModal\(\)/)
+assert.match(deepheartMenu, /@close="opened = false"/)
+assert.match(deepheartMenu, /dialog\?\.close\(\)/)
+assert.doesNotMatch(deepheartMenu, /localStorage/)
+
 console.log('Shared quests verified.')

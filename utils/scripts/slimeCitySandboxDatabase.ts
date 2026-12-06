@@ -38,7 +38,9 @@ export function openSandboxMeatDatabase(filename: string, enabled = false) {
 
   function wallet(accountId: number): SandboxWallet {
     const row = db
-      .prepare('SELECT balance, refundDebt FROM sandbox_wallet WHERE accountId = ?')
+      .prepare(
+        'SELECT balance, refundDebt FROM sandbox_wallet WHERE accountId = ?',
+      )
       .get(accountId)
     return row
       ? { balance: Number(row.balance), refundDebt: Number(row.refundDebt) }
@@ -61,8 +63,7 @@ export function openSandboxMeatDatabase(filename: string, enabled = false) {
           'SELECT * FROM sandbox_receipt WHERE provider = ? AND transactionId = ?',
         )
         .get(receipt.provider, transactionId) as unknown as
-        | SandboxMeatEntry
-        | undefined
+        SandboxMeatEntry | undefined
       const before = wallet(accountId)
       const ledger = {
         entries: existing ? [existing] : [],
@@ -72,12 +73,14 @@ export function openSandboxMeatDatabase(filename: string, enabled = false) {
       const next = settleSandboxMeat(ledger, normalized, accountId, true)
       if (next !== ledger) {
         const entry = next.entries[0]!
-        db.prepare(`
+        db.prepare(
+          `
           INSERT INTO sandbox_receipt
             (provider, transactionId, accountId, sku, meat, status)
           VALUES (?, ?, ?, ?, ?, ?)
           ON CONFLICT(provider, transactionId) DO UPDATE SET status = excluded.status
-        `).run(
+        `,
+        ).run(
           entry.provider,
           entry.transactionId,
           entry.accountId,
@@ -85,12 +88,14 @@ export function openSandboxMeatDatabase(filename: string, enabled = false) {
           entry.meat,
           entry.status,
         )
-        db.prepare(`
+        db.prepare(
+          `
           INSERT INTO sandbox_wallet (accountId, balance, refundDebt)
           VALUES (?, ?, ?)
           ON CONFLICT(accountId) DO UPDATE SET
             balance = excluded.balance, refundDebt = excluded.refundDebt
-        `).run(
+        `,
+        ).run(
           accountId,
           next.balances[accountId] ?? 0,
           next.refundDebt[accountId] ?? 0,

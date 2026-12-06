@@ -1248,10 +1248,7 @@ console.log(
     ...legacy,
     meatAccounting: 'earned-separate' as const,
   }
-  const restored = restoreProgression(
-    JSON.parse(JSON.stringify(prepared)),
-    now,
-  )
+  const restored = restoreProgression(JSON.parse(JSON.stringify(prepared)), now)
   assert.equal(restored.meat, 600)
   assert.equal(restored.earned, 45)
   assert.equal(restored.meatAccounting, 'earned-separate')
@@ -1285,9 +1282,7 @@ console.log(
       refundDebt: 0,
     })
     assert.deepEqual(second.settle(receipt, 42), first.wallet(42))
-    assert.throws(() =>
-      second.settle({ ...receipt, accountId: 43 }, 43),
-    )
+    assert.throws(() => second.settle({ ...receipt, accountId: 43 }, 43))
     assert.equal(second.wallet(43).balance, 0)
     const row = observer
       .prepare('SELECT transactionId FROM sandbox_receipt')
@@ -1309,7 +1304,10 @@ console.log(
     )
     observer.exec('DROP TRIGGER fail_wallet')
     assert.equal(second.settle(next, 42).balance, 1200)
-    assert.equal(first.settle({ ...receipt, status: 'revoked' }, 42).balance, 600)
+    assert.equal(
+      first.settle({ ...receipt, status: 'revoked' }, 42).balance,
+      600,
+    )
     assert.equal(second.settle(receipt, 42).balance, 600)
   } finally {
     observer.close()

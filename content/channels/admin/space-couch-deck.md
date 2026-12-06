@@ -5,7 +5,7 @@ tabKey: space-couch-deck
 label: Space Couch Deck
 title: Space Couch · Expedition deck review
 summary: Review cards and send Conductor notes.
-icon: kind-icon:cards
+icon: kind-icon:orbit
 route: /admin/game-of-captains
 sort: 178
 requiredRole: ADMIN

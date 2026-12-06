@@ -307,12 +307,6 @@
         />
 
         <div class="clash-vs-mid">
-          <SlimeCityCrewSelect
-            v-if="!inBout && !tutorial"
-            compact
-            label="Your crew"
-            @picked="lab.playClashFormat()"
-          />
           <span class="clash-vs-badge" aria-hidden="true">VS</span>
           <span class="clash-phase">
             <small>ROUND {{ game.round }}</small>
@@ -327,25 +321,13 @@
           >
             LOG
           </button>
-          <div class="clash-log-meta">
-            <button
-              v-if="!inBout && !tutorial && !game.victor"
-              type="button"
-              class="clash-new-match"
-              data-testid="clash-new-match"
-              :disabled="lab.progressBusy"
-              @click="lab.playClashFormat()"
-            >
-              ↻ NEW
-            </button>
-            <span
-              v-if="tutorial || lab.clashLaunch.kind !== 'reward'"
-              class="clash-kind"
-              :class="'is-' + lab.clashLaunch.kind"
-              data-testid="clash-kind"
-              >{{ kindLabel }}</span
-            >
-          </div>
+          <span
+            v-if="tutorial || lab.clashLaunch.kind !== 'reward'"
+            class="clash-kind"
+            :class="'is-' + lab.clashLaunch.kind"
+            data-testid="clash-kind"
+            >{{ kindLabel }}</span
+          >
         </div>
 
         <section
@@ -2296,22 +2278,6 @@ function pass(): void {
 .clash-console-row.is-over .clash-back {
   order: -2;
   flex-basis: 100%;
-}
-.clash-log-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.4rem;
-  padding: 0;
-}
-.clash-log-meta .clash-new-match {
-  padding: 0.2rem 0.5rem;
-  border: 1px solid #5c99917a;
-  border-radius: 999px;
-  background: #10231f;
-  font-size: 0.55rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
 }
 .clash-reset,
 .clash-pass {

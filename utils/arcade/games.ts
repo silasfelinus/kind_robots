@@ -9,7 +9,7 @@
 
 import type { ArcadeGameMeta, ArcadeGameModule } from './types'
 import { COCOA_MASTERY } from './cocoaCounter/modes'
-import { spectrumBoardKey, isBrickDailyBoard } from './leaderboard'
+import { spectrumBoardKey, isBrickDailyBoard, isHedgeDailyBoard } from './leaderboard'
 import { MASTERY_GOALS } from './pinball/rules/mastery'
 import { GARDEN_MASTERY } from './games/glitchGardenModes'
 import { HOP_MASTERY } from './games/pixelHopModes'
@@ -1230,6 +1230,8 @@ export const HALL_PREVIEW_GAMES: ArcadeGameMeta[] = PREVIEW_GAMES.filter(
 export function findArcadeGame(slug: string): ArcadeGameMeta | undefined {
   if (isBrickDailyBoard(slug))
     return ARCADE_GAMES.find((g) => g.slug === 'brick-bloom')
+  if (isHedgeDailyBoard(slug))
+    return ARCADE_GAMES.find((g) => g.slug === 'hedgehog-crossing')
   const game =
     ARCADE_GAMES.find((g) => g.slug === slug) ??
     PREVIEW_GAMES.find((g) => g.slug === slug) ??
@@ -1248,6 +1250,7 @@ export function loadArcadeGame(slug: string): Promise<ArcadeGameModule> {
 
 export function isPlausibleScore(slug: string, score: unknown): boolean {
   if (isBrickDailyBoard(slug)) slug = 'brick-bloom'
+  if (isHedgeDailyBoard(slug)) slug = 'hedgehog-crossing'
   const game =
     ARCADE_GAMES.find((entry) => entry.slug === slug) ??
     LINKED_GAMES.find((entry) => entry.slug === slug) ??

@@ -2,6 +2,17 @@ import type { LaneSpec } from './lanes'
 export const BIG_START = 36
 export const BIG_CHECKPOINTS = [36, 24, 12] as const
 export const BIG_TIME = 60 * 55
+export const HEDGE_MODES = ['journey', 'endless', 'daily', 'classic'] as const
+export type HedgeMode = (typeof HEDGE_MODES)[number]
+export function hedgeDailySeed(day: string): number {
+  let seed = 2166136261
+  for (const ch of day) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619)
+  return seed >>> 0
+}
+export type HedgeMedals = Record<string, number>
+export function crossingMedals(fullParade: boolean, bumps: number, ticks: number, par: number) {
+  return (fullParade ? 1 : 0) | (bumps === 0 ? 2 : 0) | (ticks <= par ? 4 : 0)
+}
 export type BigKind = 'ring' | 'fair' | 'bridge' | 'harvest' | 'thaw' | 'flood'
 const road = (
   row: number,
@@ -161,6 +172,7 @@ export type HedgeSave = {
   golden: number[]
   cleared?: 'normal' | 'true'
   spring?: boolean
+  medals?: HedgeMedals
 }
 export function readHedgeSave(raw: unknown): HedgeSave | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
@@ -197,6 +209,11 @@ export function readHedgeSave(raw: unknown): HedgeSave | null {
     ...(v.cleared === 'normal' || v.cleared === 'true'
       ? { cleared: v.cleared }
       : {}),
+    medals: Object.fromEntries(
+      Object.entries(
+        v.medals && typeof v.medals === 'object' ? v.medals : {},
+      ).filter(([key, value]) => /^[1-9][0-9]?$/.test(key) && integer(value, 1, 7)),
+    ) as HedgeMedals,
     spring:
       v.spring === true && (v.cleared === 'normal' || v.cleared === 'true'),
   }

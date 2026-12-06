@@ -800,6 +800,8 @@ import {
   brickDailyBoard,
   brickDailyDate,
   isBrickDailyBoard,
+  hedgeDailyBoard,
+  isHedgeDailyBoard,
   type SpectrumRankedMode,
 } from '~/utils/arcade/leaderboard'
 import { masteryLine, masteryProgress } from '~/utils/arcade/mastery'
@@ -1391,7 +1393,9 @@ function fetchCabinetBoards() {
       ? [spectrumBoardKey('story'), spectrumBoardKey('classic')]
       : props.slug === 'brick-bloom'
         ? [props.slug, brickDailyBoard(brickDailyDate())]
-        : [props.slug]
+        : props.slug === 'hedgehog-crossing'
+          ? [props.slug, hedgeDailyBoard(brickDailyDate())]
+          : [props.slug]
   for (const key of keys) {
     void store.fetchBoard(key, 'all')
     void store.fetchBoard(key, 'today')
@@ -2118,9 +2122,9 @@ function tick() {
           level: lastLevel,
         })
         const rankedKey = 'scoreBoard' in game ? game.scoreBoard : undefined
-        if (props.slug === 'brick-bloom') {
+        if (props.slug === 'brick-bloom' || props.slug === 'hedgehog-crossing') {
           brickDailyRank.value =
-            typeof rankedKey === 'string' && isBrickDailyBoard(rankedKey)
+            typeof rankedKey === 'string' && (isBrickDailyBoard(rankedKey) || isHedgeDailyBoard(rankedKey))
               ? rankedKey
               : null
           if (brickDailyRank.value)

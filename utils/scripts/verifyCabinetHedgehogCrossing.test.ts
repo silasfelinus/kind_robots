@@ -725,3 +725,37 @@ for (const level of [5, 10]) {
     'second charge available before cooldown',
   )
 }
+
+// The cabinet mode selector keeps campaign saves separate from ranked runs.
+{
+  type Modes = {
+    update(f: InputFrame): void
+    startMode(mode: 'journey' | 'endless' | 'daily' | 'classic'): void
+    scoreBoard: string | null
+    save: unknown
+    level: number
+    big: { lanes: unknown[] } | null
+    menuOpen: boolean
+  }
+  const make = (seed: number) => hedgehogCrossing.create({
+    rng: mulberry32(seed), sound: { play: () => {} }, demo: false,
+    hiScore: 0, selectScreen: true,
+  }) as unknown as Modes
+  const first = make(4)
+  assert.ok(first.menuOpen)
+  const campaignSave = first.save
+  first.startMode('endless')
+  assert.equal(first.scoreBoard, 'hedgehog-crossing')
+  assert.ok(first.big && first.big.lanes.length > 20)
+  assert.deepEqual(first.save, campaignSave)
+  first.startMode('daily')
+  const second = make(77)
+  second.startMode('daily')
+  assert.equal(first.scoreBoard, second.scoreBoard)
+  assert.match(first.scoreBoard!, /^hedgehog-crossing-daily-\d{4}-\d{2}-\d{2}$/)
+  assert.deepEqual(first.big?.lanes, second.big?.lanes)
+  first.startMode('classic')
+  assert.equal(first.big, null)
+  assert.equal(first.scoreBoard, null)
+  assert.deepEqual(first.save, campaignSave)
+}

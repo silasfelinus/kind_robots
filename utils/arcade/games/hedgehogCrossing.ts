@@ -156,8 +156,10 @@ type Thing = {
   /** A delivery bot's road sense: which row it is in, and its blinker. */
   bot?: Bot
   cracks?: number
+  age?: number
+  banks?: { x: number; ttl: number }[]
 }
-type Lane = LaneSpec & { things: Thing[]; vx: number }
+type Lane = LaneSpec & { things: Thing[]; vx: number; clock?: number }
 type Hop = {
   fromX: number
   fromRow: number
@@ -1120,6 +1122,35 @@ function countryPlatform(
     for (let x = t.x + 8; x < t.x + w - 5; x += 20) g.fillRect(x, y + 6, 12, 5)
   }
 }
+// Deterministic sway and weave are used by both collision forecasts and the renderer.
+export const ropeOffset = (tick: number) => 18 * Math.sin(tick / 40)
+export const skatingRow = (row: number, tick: number) =>
+  row + Math.sin(tick / 38 + row) * (row % 2 === 0 ? 1 : -1) * 0.9
+function rideDrift(lane: Lane | undefined, dt: number, from = 0): number {
+  if (!lane) return 0
+  if (lane.kind === 'rope') {
+    const clock = lane.clock ?? 0
+    return ropeOffset(clock + from + dt) - ropeOffset(clock + from)
+  }
+  return lane.vx * dt
+}
+function nextPlough(lane: Lane, t: Thing, dt: number): Thing {
+  let x = t.x,
+    age = t.age ?? 0
+  let banks = (t.banks ?? []).map((b) => ({ ...b }))
+  for (let i = 0; i < dt; i++) {
+    x = wrapX(lane, x + lane.vx, t.len)
+    age++
+    banks = banks
+      .map((b) => ({ ...b, ttl: b.ttl - 1 }))
+      .filter((b) => b.ttl > 0)
+    if (age % 70 === 0 && x > 20 && x < W - 20) {
+      const behind = lane.dir > 0 ? x - 16 : x + t.len * TILE + 16
+      banks.push({ x: behind, ttl: 125 })
+    }
+  }
+  return { ...t, x, age, banks }
+}
 function iceArt(g: CanvasRenderingContext2D, l: Lane, t: Thing, tick: number) {
   const y = rowY(l.row),
     w = t.len * TILE
@@ -1205,8 +1236,12 @@ export const LANE_BEHAVIOURS: Record<LaneKind, LaneBehaviour> = {
   },
   skater: {
     ...VEHICLE,
+    touch: (l, t, x, row, at, pad) =>
+      Math.abs(skatingRow(l.row, at) - row) < 0.65 && hits(t, x, pad)
+        ? 'hit'
+        : null,
     draw: (g, l, t, tick) => {
-      const y = rowY(l.row),
+      const y = rowY(skatingRow(l.row, tick)),
         x = t.x + (t.len * TILE) / 2
       g.strokeStyle = RAMPS.cream[4]
       g.beginPath()
@@ -1224,11 +1259,14 @@ export const LANE_BEHAVIOURS: Record<LaneKind, LaneBehaviour> = {
   },
   plough: {
     ...VEHICLE,
+    step: (l) => {
+      l.things = l.things.map((t) => nextPlough(l, t, 1))
+    },
+    project: nextPlough,
     touch: (l, t, x, row, _at, pad) =>
       row === l.row &&
       (hits(t, x, pad) ||
-        Math.abs(x - (l.dir > 0 ? t.x - 14 : t.x + t.len * TILE + 14)) <
-          12 + pad)
+        (t.banks ?? []).some((b) => Math.abs(b.x - x) < 13 + pad))
         ? 'hit'
         : null,
     draw: (g, l, t, tick) => {
@@ -1244,13 +1282,22 @@ export const LANE_BEHAVIOURS: Record<LaneKind, LaneBehaviour> = {
         RAMPS.ember[4],
         tick % 24 < 12 ? 0.9 : 0.25,
       )
-      bevel(g, l.dir > 0 ? t.x - 25 : t.x + w, y + 7, 25, 10, RAMPS.cream)
+      for (const bank of t.banks ?? []) {
+        bevel(g, bank.x - 12, y + 7, 24, 10, RAMPS.cream)
+        g.fillStyle = RAMPS.sky[2]
+        g.fillRect(bank.x - 10, y + 15, 20, 2)
+      }
     },
   },
   rapids: { ...countryRide, draw: stormPlatform },
   rope: {
     ...countryRide,
     spawn: () => [{ x: 55, len: 8, dive: -1 }],
+    step: (l) => {
+      l.clock = (l.clock ?? 0) + 1
+      for (const t of l.things) t.x = 55 + ropeOffset(l.clock)
+    },
+    project: (l, t, dt) => ({ ...t, x: 55 + ropeOffset((l.clock ?? 0) + dt) }),
     draw: stormPlatform,
   },
   waterfall: { ...countryRide, draw: stormPlatform },
@@ -1496,8 +1543,21 @@ export const LANE_BEHAVIOURS: Record<LaneKind, LaneBehaviour> = {
 }
 
 /** Lanes whose things can be in this row (a lane's own row, or the row its bots weave into). */
+export function orchardApple(tick: number) {
+  const phase = tick % 180
+  return {
+    x: 30 + ((Math.floor(tick / 180) * 73) % 220),
+    row: 1 + Math.floor(Math.floor(tick / 180) % 2),
+    phase,
+    active: phase >= 120 && phase < 150,
+  }
+}
 function covers(lane: Lane, row: number): boolean {
-  return lane.row === row || lane.pair === row
+  return (
+    lane.row === row ||
+    lane.pair === row ||
+    (lane.kind === 'skater' && Math.abs(lane.row - row) === 1 && isRoad(row))
+  )
 }
 
 const PIGEON_TELL_TICKS = 24
@@ -1531,7 +1591,7 @@ class BigCrossing {
   done = false
   best = BIG_START
   private floodOrigin = 0
-  followers: { x: number; row: number }[] = []
+  followers: { x: number; row: number; origin?: number }[] = []
   picked = new Set<number>()
   constructor(
     readonly kind: BigKind,
@@ -1578,7 +1638,9 @@ class BigCrossing {
       return 0
     }
     const lane = this.lane(row)
-    return lane && LANE_KINDS[lane.kind].half === 'creek' ? lane.vx : 0
+    return lane && LANE_KINDS[lane.kind].half === 'creek'
+      ? rideDrift(lane, 1, dt - 1)
+      : 0
   }
   private safe(row: number, x: number, dt = 0) {
     if (x < 4 || x > W - 4 || row < 0 || row > BIG_START) return false
@@ -1598,7 +1660,23 @@ class BigCrossing {
     if (fixture === 'carousel')
       return carouselSeats(row, tick).some((seat) => Math.abs(seat.x - x) < 23)
     const lane = this.lane(row)
-    if (!lane) return true
+    if (!lane)
+      return !this.lanes.some(
+        (other) =>
+          other.kind === 'skater' &&
+          Math.abs(other.row - row) === 1 &&
+          other.things.some(
+            (t) =>
+              LANE_BEHAVIOURS.skater.touch(
+                other,
+                dt ? LANE_BEHAVIOURS.skater.project(other, t, dt) : t,
+                x,
+                row,
+                tick,
+                0,
+              ) === 'hit',
+          ),
+      )
     const rule = LANE_BEHAVIOURS[lane.kind]
     const met = lane.things.map((t) =>
       rule.touch(
@@ -1610,6 +1688,27 @@ class BigCrossing {
         0,
       ),
     )
+    if (
+      LANE_KINDS[lane.kind].half === 'road' &&
+      this.lanes.some(
+        (other) =>
+          other !== lane &&
+          other.kind === 'skater' &&
+          Math.abs(other.row - row) === 1 &&
+          other.things.some(
+            (t) =>
+              LANE_BEHAVIOURS.skater.touch(
+                other,
+                dt ? LANE_BEHAVIOURS.skater.project(other, t, dt) : t,
+                x,
+                row,
+                tick,
+                0,
+              ) === 'hit',
+          ),
+      )
+    )
+      return false
     return LANE_KINDS[lane.kind].half === 'road'
       ? !met.includes('hit')
       : met.includes('ride') && !met.includes('bite')
@@ -1664,7 +1763,9 @@ class BigCrossing {
       const old = { ...h }
       const next = last
       last = old
-      return this.safe(next.row, next.x) ? [next] : []
+      if (this.safe(next.row, next.x)) return [{ ...next, origin: h.origin }]
+      if (h.origin !== undefined) this.picked.delete(h.origin)
+      return []
     })
     const checkpoint = BIG_CHECKPOINTS.find((row) => row === this.row)
     if (checkpoint !== undefined && checkpoint < this.checkpoint) {
@@ -1675,7 +1776,7 @@ class BigCrossing {
     }
     if ([35, 24, 12].includes(this.row) && !this.picked.has(this.row)) {
       this.picked.add(this.row)
-      this.followers.push({ x: this.x, row: this.row })
+      this.followers.push({ x: this.x, row: this.row, origin: this.row })
       this.sound.play('pickup')
     }
     this.best = Math.min(this.best, this.row)
@@ -1805,6 +1906,12 @@ class BigCrossing {
       occupants: (r) => this.lane(r)?.things ?? [],
     }
     for (const lane of this.lanes) LANE_BEHAVIOURS[lane.kind].step(lane, world)
+    if (
+      this.lanes.some(
+        (l) => l.kind === 'train' && trainPhase(l.row, this.tick) === 180,
+      )
+    )
+      this.sound.play('warn')
     if (--this.time <= 0) {
       this.failed = true
       this.sound.play('die')
@@ -2524,7 +2631,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
       this.advanceHop()
     } else {
       // Riding a log or a turtle carries the hedgehog along.
-      if (isCreek(this.row)) this.hx += this.laneAt(this.row)!.vx
+      if (isCreek(this.row)) this.hx += rideDrift(this.laneAt(this.row), 1, -1)
       this.readHop(controls)
       if (!this.hop) this.pickUp()
     }
@@ -2629,7 +2736,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
           h.wait = HOP_REPEAT
         }
       } else {
-        if (isCreek(h.row)) h.x += this.laneAt(h.row)!.vx
+        if (isCreek(h.row)) h.x += rideDrift(this.laneAt(h.row), 1, -1)
         if (h.wait > 0) h.wait--
         // Always one hop behind: only move once a newer hop is waiting in the queue.
         else if (h.queue.length >= 2) {
@@ -2661,7 +2768,9 @@ class HedgehogCrossing implements ArcadeGameInstance {
   /** The hop a body at (x, row) makes for a delta: drift carried through the leap, edges clamped. */
   private planHop(body: { x: number; row: number }, delta: Delta): Hop | null {
     const ticks = delta.dash ? DASH_TICKS : HOP_TICKS
-    const drift = isCreek(body.row) ? this.laneAt(body.row)!.vx * ticks : 0
+    const drift = isCreek(body.row)
+      ? rideDrift(this.laneAt(body.row), ticks)
+      : 0
     const { toX, toRow } = landing(body.x, body.row, delta, drift)
     if (toRow === body.row && Math.abs(toX - body.x) < 1) return null
     return {
@@ -2689,6 +2798,12 @@ class HedgehogCrossing implements ArcadeGameInstance {
       occupants: (row) => this.occupants(row),
     }
     for (const lane of this.lanes) LANE_BEHAVIOURS[lane.kind].step(lane, world)
+    if (
+      this.lanes.some(
+        (l) => l.kind === 'train' && trainPhase(l.row, this.tick) === 180,
+      )
+    )
+      this.sound.play('warn')
   }
 
   /** Everything that can be in a road row right now: its own traffic and bots weaving into it. */
@@ -3075,6 +3190,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
    * the heron's beak finds a body hopping through its column.
    */
   private hazardAt(x: number, row: number, hopping: boolean): Hazard | null {
+    if (this.level === 31) {
+      const apple = orchardApple(this.tick)
+      if (apple.active && apple.row === row && Math.abs(x - apple.x) < 16)
+        return { kind: 'bonk', text: 'APPLE! WATCH THE SHADOW' }
+    }
     if (isRoad(row)) {
       const hit = this.touches(x, row).find((t) => t.touch === 'hit')
       if (hit) return { kind: 'bonk', text: LANE_KINDS[hit.kind].bonk }
@@ -3192,7 +3312,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     // Stay off a turtle group about to dive, and off a snapping log's head as its eyes open.
     for (const [ahead, at] of [
       [dt, x],
-      [dt + 40, x + lane.vx * 40],
+      [dt + 40, x + rideDrift(lane, 40, dt)],
     ] as const) {
       const met = this.touches(at, row, this.tick + ahead, 3, ahead)
       if (met.some((t) => t.touch === 'bite')) return false
@@ -3219,7 +3339,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (!lane || !isCreek(this.row)) return false
     if (this.heronNear(this.hx)) return true
     for (let dt = 0; dt <= 30; dt += 6) {
-      const x = this.hx + lane.vx * dt
+      const x = this.hx + rideDrift(lane, dt)
       const met = this.touches(x, this.row, this.tick + dt, 0, dt)
       if (met.some((t) => t.touch === 'bite')) return true
       if (!met.some((t) => t.touch === 'ride')) return true
@@ -3249,6 +3369,11 @@ class HedgehogCrossing implements ArcadeGameInstance {
             Math.abs(orchardFox(this.tick + HOP_TICKS) - x) > 24))
       )
     }
+    if (this.level === 31) {
+      const apple = orchardApple(this.tick + HOP_TICKS)
+      if (apple.active && apple.row === row && Math.abs(x - apple.x) < 20)
+        return false
+    }
     if (row === MEDIAN_ROW) return !this.snakeNear(x)
     if (isRoad(row)) return this.roadClear(row, x, 0, HOP_TICKS + 16)
     if (isCreek(row)) return this.creekSafe(row, x, HOP_TICKS)
@@ -3269,7 +3394,9 @@ class HedgehogCrossing implements ArcadeGameInstance {
     if (this.big) return this.big.pilot()
     if (this.hop || this.hopWait > 0 || this.dead > 0) return frame
     if (this.row === MEDIAN_ROW && this.pigeons?.ticks) return frame
-    const drift = isCreek(this.row) ? this.laneAt(this.row)!.vx * HOP_TICKS : 0
+    const drift = isCreek(this.row)
+      ? rideDrift(this.laneAt(this.row), HOP_TICKS)
+      : 0
     const x = this.hx + drift
     const hereSafe = isRoad(this.row)
       ? this.roadClear(this.row, this.hx, 0, HOP_TICKS + 6)
@@ -3385,6 +3512,27 @@ class HedgehogCrossing implements ArcadeGameInstance {
     for (const lane of this.lanes) {
       const behaviour = LANE_BEHAVIOURS[lane.kind]
       for (const t of lane.things) behaviour.draw(g, lane, t, this.tick)
+    }
+    if (this.level === 31) {
+      const apple = orchardApple(this.tick)
+      if (apple.phase >= 75 && apple.phase < 150) {
+        const y = rowY(apple.row) + 10
+        dropShadow(g, apple.x, y, 12, 3, 0.6)
+        shadedOrb(
+          g,
+          apple.x,
+          y - Math.max(0, (120 - apple.phase) * 0.65),
+          7,
+          RAMPS.rust,
+        )
+        g.fillStyle = RAMPS.leaf[3]
+        g.fillRect(
+          apple.x,
+          y - Math.max(0, (120 - apple.phase) * 0.65) - 8,
+          3,
+          3,
+        )
+      }
     }
     this.renderHeronShadow(g)
     if (this.pantry.sniffer) renderSniffer(g, this.lanes, this.tick)

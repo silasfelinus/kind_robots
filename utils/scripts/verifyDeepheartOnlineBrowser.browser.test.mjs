@@ -11,6 +11,8 @@ import { chromium } from 'playwright'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const entry = [
   "import { createApp, h } from 'vue'",
+  "import Review from '~/pages/admin/deepheart/deck-review.vue'",
+  "import Title from '~/components/deepheart/deepheart-title.vue'",
   "import { createPinia } from 'pinia'",
   "import Ledger from '~/components/deepheart/deepheart-quest-menu.vue'",
   "import QuestBoard from '~/components/quests/kr-quest-board.vue'",
@@ -24,7 +26,13 @@ const entry = [
   "window.__matchRequest = async (url, options) => { const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return []; if (!options.body) return id ? service.get(id, 1, Number(parsed.searchParams.get('since') ?? 0)) : service.list(1); const body = JSON.parse(options.body); if (body.action === 'create') return service.create('browser-match', body.game, 1, body.opponents, 42); if (body.action === 'start') return service.start(body.id, 1); if (body.action === 'command') return service.command(body.id, 1, body); throw Error('Unexpected action: ' + body.action) }",
   "const ledgerMode = location.search.includes('ledger=1')",
   "if (ledgerMode) window.__matchRequest = async () => [1,2,3].map(n => ({ id: 'ledger-win-' + n, game: 'deepheart', status: 'finished', seatId: 'seat-0', completedOutcome: 'win' })).concat([{ id: 'ledger-resign', game: 'deepheart', status: 'resigned', seatId: 'seat-0', completedOutcome: 'win' }])",
-  "const app = createApp({ render: () => ledgerMode ? h(Ledger) : h(Board, { mode: 'online' }) })",
+  "const routeMode = new URLSearchParams(location.search).get('mode')",
+  "if (routeMode === 'review') window.__matchRequest = async (url, options) => { if (!url.endsWith('/admin-review')) throw Error('Unexpected review request'); window.__reviewNote = JSON.parse(options.body); return { id: 12345 } }",
+  "const app = createApp({ render: () => ledgerMode ? h(Ledger) : routeMode === 'review' || routeMode === 'nonadmin' ? h(Review) : routeMode === 'title' ? h(Title) : h(Board, { mode: routeMode === 'solo' || routeMode === 'cpu' ? routeMode : 'online' }) })",
+  "app.component('HeaderPageBar', { setup: (_, { slots }) => () => h('header', slots.default?.()) })",
+  "app.component('NuxtLink', { props: ['to'], setup: (props, { slots }) => () => h('a', { href: props.to }, slots.default?.()) })",
+  "app.component('PlaybookKitArt', () => h('div', { style: 'height:100%;width:100%;background:#292032' }))",
+  "app.component('DeepheartQuestMenu', Ledger)",
   'app.use(createPinia())',
   "app.component('KrQuestBoard', QuestBoard)",
   "app.component('Icon', () => null)",
@@ -83,16 +91,18 @@ const bundle = await build({
           },
         )
         builder.onResolve(
-          { filter: /^~\/stores\/(deepheartStore|userStore|utils)$/ },
+          { filter: /^~\/stores\/(deepheartStore|userStore|playbookKitStore|utils)$/ },
           ({ path: name }) => ({ path: name, namespace: 'account-fixture' }),
         )
         builder.onLoad(
           { filter: /.*/, namespace: 'account-fixture' },
           ({ path: name }) => ({
             contents: name.endsWith('/userStore')
-              ? 'export function useUserStore() { return { authenticatedUserId: 1, async initialize() {} } }'
-              : name.endsWith('/deepheartStore')
-                ? "import { useQuestStore } from '~/stores/questStore'; import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'; export function useDeepheartStore() { return { readModeSave() { return null }, writeModeSave() {}, recordOnlineQuestOutcomes(rows) { for (const row of rows) { const credit = deepheartOnlineQuestCredit(row); if (credit) useQuestStore().recordReceipt('deepheart', credit.receipt, credit.metrics) } } } }"
+              ? "export function useUserStore() { return { authenticatedUserId: 1, isAdmin: !location.search.includes('nonadmin'), showMature: false, async initialize() {} } }"
+              : name.endsWith('/playbookKitStore')
+                ? 'export function usePlaybookKitStore() { return { openPane() {} } }'
+                : name.endsWith('/deepheartStore')
+                ? "import { useQuestStore } from '~/stores/questStore'; import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'; export function useDeepheartStore() { return { canContinue: false, autosave: null, chronicle: { delves: 0, endings: [], met: [] }, readModeSave(mode) { return localStorage.getItem('deepheart-new-mode-v1-' + mode) }, writeModeSave(mode, value) { localStorage.setItem('deepheart-new-mode-v1-' + mode, JSON.stringify(value)) }, recordOnlineQuestOutcomes(rows) { for (const row of rows) { const credit = deepheartOnlineQuestCredit(row); if (credit) useQuestStore().recordReceipt('deepheart', credit.receipt, credit.metrics) } } } }"
                 : 'export async function performFetch(url, options = {}) { try { return { success: true, data: await window.__matchRequest(url, options) } } catch (error) { return { success: false, message: error.message } } }',
             loader: 'ts',
             resolveDir: root,
@@ -119,6 +129,8 @@ const css = await postcss([tailwindcss()]).process(
     '@source "./components/deepheart/deepheart-online-recap.vue";\n' +
     '@source "./components/deepheart/deepheart-quest-menu.vue";\n' +
     '@source "./components/quests/kr-quest-board.vue";\n' +
+    '@source "./components/deepheart/deepheart-title.vue";\n' +
+    '@source "./pages/admin/deepheart/deck-review.vue";\n' +
     '@plugin "daisyui";\n',
   { from: path.join(root, 'deepheart-browser.css') },
 )
@@ -284,8 +296,73 @@ try {
       assert.equal(await claim.isDisabled(), true)
       await page.getByTestId('dh-quest-close').click()
       await ledger.waitFor({ state: 'hidden' })
+      await page.goto('https://deepheart.test/?mode=title')
+      for (const id of ['dh-solo-delve', 'dh-cpu-delve', 'dh-online-delve', 'dh-new', 'dh-load', 'dh-chronicle', 'dh-quests', 'dh-deck-review-link'])
+        await inside(page.getByTestId(id), 'title ' + id)
+      await page.screenshot({ path: path.join(out, width + '-title.png') })
+
+      await page.goto('https://deepheart.test/?mode=solo')
+      await inside(choices.first(), 'solo hero')
+      await choices.first().click()
+      await page.getByText('Choose your path', { exact: true }).waitFor()
+      await inside(choices.first(), 'solo route')
+      await choices.first().click()
+      const localSave = (mode) => page.evaluate(mode => JSON.parse(localStorage.getItem('deepheart-new-mode-v1-' + mode)), mode)
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('deepheart-new-mode-v1-solo'))?.phase === 'combat')
+      const soloSaved = await localSave('solo')
+      await inside(choices.first(), 'solo combat action')
+      await page.screenshot({ path: path.join(out, width + '-solo.png') })
+      await page.reload()
+      await page.locator('.enemy-focus img').first().waitFor()
+      assert.deepEqual(await localSave('solo'), soloSaved)
+      await inside(choices.first(), 'resumed solo action')
+
+      await page.goto('https://deepheart.test/?mode=cpu')
+      const rivals = page.getByRole('button', { name: '3 CPU rivals' })
+      await inside(rivals, 'CPU seat count')
+      await rivals.click()
+      await inside(choices.first(), 'competitive draft')
+      await choices.first().click()
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('deepheart-new-mode-v1-cpu'))?.state.players.every(player => player.hero))
+      const cpuSaved = await localSave('cpu')
+      assert.equal(cpuSaved.config.seats.length, 4)
+      assert.equal(cpuSaved.config.contentVersion, 'delve-competitive-2')
+      await inside(choices.first(), 'CPU legal action')
+      await page.screenshot({ path: path.join(out, width + '-cpu.png') })
+      await page.reload()
+      await inside(choices.first(), 'resumed CPU action')
+      assert.deepEqual(await localSave('cpu'), cpuSaved)
+
+      await page.goto('https://deepheart.test/?mode=nonadmin')
+      await page.getByText('Administrator access required.').waitFor()
+      assert.equal(await page.getByRole('button', { name: 'Send to Conductor' }).count(), 0)
+      await page.goto('https://deepheart.test/?mode=review')
+      const review = page.getByTestId('dh-deck-review')
+      await inside(review, 'admin review')
+      const cards = review.locator('article')
+      await cards.first().waitFor()
+      assert.equal(await cards.count(), 3)
+      assert.equal(await cards.locator('img').count(), 3)
+      for (const image of await cards.locator('img').all()) {
+        const src = await image.getAttribute('src')
+        assert.match(src, /^\/api\/deepheart\/art\/\d+$/)
+        await image.scrollIntoViewIfNeeded()
+        await inside(image, 'tier image')
+      }
+      await page.getByLabel('Card type').selectOption('defense')
+      await page.getByRole('button', { name: 'Old Buckler', exact: true }).click()
+      await page.getByLabel('Private note to Conductor').fill('Browser fixture: inspect guard balance.')
+      const submit = page.getByRole('button', { name: 'Send to Conductor' })
+      await submit.scrollIntoViewIfNeeded()
+      await inside(submit, 'admin feedback submit')
+      await submit.click()
+      await page.getByText('Queued · Todo #12345').waitFor()
+      assert.deepEqual(await page.evaluate(() => window.__reviewNote), { family: 'ward', note: 'Browser fixture: inspect guard balance.' })
+      await page.getByLabel('Review', { exact: true }).selectOption('sent')
+      await page.getByRole('button', { name: 'Old Buckler ✓', exact: true }).waitFor()
+      await page.screenshot({ path: path.join(out, width + '-review.png') })
       assert.deepEqual(errors, [])
-      results.push({ width, height, passed: true, ledger: true })
+      results.push({ width, height, passed: true, ledger: true, title: true, solo: true, cpu: true, admin: true })
     } finally {
       await page.screenshot({ path: path.join(out, width + '-last.png') })
       await context.close()
@@ -299,5 +376,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Deepheart real online board and Lantern Ledger: viewport geometry, draft, recap, tier inspection, receipt deduplication and claim/reload passed at four sizes.',
+  'Deepheart viewport acceptance: online, ledger, title, solo/CPU resume and admin review passed at four sizes.',
 )

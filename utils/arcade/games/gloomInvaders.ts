@@ -2080,7 +2080,9 @@ class GloomInvaders implements ArcadeGameInstance {
   private updateKite() {
     if (this.kites.length) {
       for (const kite of this.kites) kite.x += kite.dir * 1.2
-      this.kites = this.kites.filter((kite) => kite.x >= -16 && kite.x <= W + 16)
+      this.kites = this.kites.filter(
+        (kite) => kite.x >= -16 && kite.x <= W + 16,
+      )
       return
     }
     if (--this.kiteTimer > 0) return

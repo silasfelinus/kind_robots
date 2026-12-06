@@ -26,3 +26,7 @@ The regression suite samples 180 first-layer seeds for full variety, verifies le
 ## Expanded competitive online matches
 
 New server-created Deepheart matches use `delve-competitive-2` with 12 heroes and 39 monsters. Old `delve-1` records resolve to the original adapter and keep the exact ordered six heroes and 15 enemies. The rules version stays competitive-1; the content version selects the catalog. Local Versus CPU uses the expanded catalog for new matches and selects the exact saved catalog for replay, legal moves, board projection, and CPU turns. Added 12 expanded simulations plus existing 36 legacy simulations. No new art is needed.
+
+## Final catalog expansion
+
+New matches use delve-competitive-3 and Solo Delve uses delve-solo-3. Three additional families (Spirit Call, Chitin Armor and Fire Pact) provide nine distinct evolution faces reusing existing delivered bestiary illustrations, and six illustrated competitive encounters use existing classic scene paintings. Older versions preserve their original market, stock, room pools and RNG. Added 18 full competitive simulations, market and room sampling, and earlier solo snapshot compatibility. Original 72 bespoke card faces and 2 backs remain unchanged; all nine reused faces are in the previously verified live public art registry. No new renders are required.

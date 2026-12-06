@@ -15,6 +15,7 @@ import {
 import {
   DEEPHEART_COMPETITIVE_RULES as rules,
   DEEPHEART_EXPANDED_COMPETITIVE_RULES as expanded,
+  DEEPHEART_CURRENT_COMPETITIVE_RULES as current,
   competitiveRulesFor,
 } from '../deepheart/deckbuilding/competitiveDelve'
 import {
@@ -24,10 +25,16 @@ import {
   COMPETITIVE_DELVE_HEROES,
   COMPETITIVE_DELVE_MONSTERS,
   DELVE_ROOMS,
+  EXPANDED_DELVE_ROOMS,
+  EXPANDED_DELVE_MARKET,
+  LEGACY_DELVE_FAMILIES,
 } from '../deepheart/deckbuilding/delveCatalog'
 import { deckEngine } from '../deepheart/deckbuilding/deckEngine'
 
-assert.equal(DELVE_FAMILIES.length, 24)
+assert.equal(LEGACY_DELVE_FAMILIES.length, 24)
+assert.equal(DELVE_FAMILIES.length, 27)
+assert.equal(EXPANDED_DELVE_ROOMS.length, 14)
+assert.equal(EXPANDED_DELVE_MARKET.length, 23)
 assert.deepEqual(
   COMPETITIVE_DELVE_HEROES.map((hero) => hero.id),
   ['brannoc', 'oona', 'grell', 'corvin', 'thessaly', 'pip'],
@@ -42,7 +49,7 @@ assert.equal(
   new Set(
     DELVE_FAMILIES.flatMap((entry) => entry.tiers.map((face) => face.artKey)),
   ).size,
-  72,
+  81,
 )
 const engine = deckEngine(DELVE_FAMILIES)
 
@@ -290,7 +297,7 @@ console.log(
   'Deepheart: 12 expanded competitive simulations and legacy compatibility verified.',
 )
 
-assert.equal(competitiveRulesFor(), expanded)
+assert.equal(competitiveRulesFor(), current)
 assert.equal(competitiveRulesFor(compatibilityConfig), rules)
 assert.equal(competitiveRulesFor(expandedConfig), expanded)
 assert.throws(
@@ -329,4 +336,74 @@ assert.equal(
     note: 'x'.repeat(DECK_REVIEW_LIMIT + 1),
   }),
   null,
+)
+
+const currentConfig = {
+  ...expandedConfig,
+  contentVersion: current.contentVersion,
+}
+assert.equal(competitiveRulesFor(currentConfig), current)
+const currentStart = createMatch(currentConfig, current)
+assert.equal(Object.keys(currentStart.state.stock).length, 23)
+assert.equal(
+  currentStart.state.rooms.length + currentStart.state.roomQueue.length,
+  14,
+)
+assert.equal(Object.keys(expandedStart.state.stock).length, 20)
+assert.equal(
+  expandedStart.state.rooms.length + expandedStart.state.roomQueue.length,
+  8,
+)
+const marketSamples = new Set<string>()
+const roomSamples = new Set<string>()
+const currentWinners = new Set<string>()
+for (let seed = 1; seed <= 18; seed++) {
+  const count = 2 + (seed % 3)
+  const config: MatchConfig = {
+    ...currentConfig,
+    id: 'current-' + seed,
+    seed,
+    seats: Array.from({ length: count }, (_, i): MatchSeat =>
+      i === 0
+        ? { id: 'p0', kind: 'human', userId: 1 }
+        : { id: 'p' + i, kind: 'cpu' },
+    ),
+  }
+  let record = createMatch(config, current)
+  while (!current.terminalResult(record.state)) {
+    const actor = current.activeSeats(record.state)[0]!
+    const legal = current.legalActions(record.state, actor)
+    record.state.market.forEach((id) => marketSamples.add(id))
+    record.state.rooms.forEach((id) => roomSamples.add(id))
+    const next =
+      actor === 'p0'
+        ? applyHumanCommand(record, current, 1, {
+            matchId: config.id,
+            game: config.game,
+            expectedRevision: record.revision,
+            requestId: 'current-' + record.revision,
+            command: current.cpuChoice(
+              current.playerView(record.state, actor),
+              legal,
+            ),
+          })
+        : applyNextCpuCommand(record, current)
+    assert.ok(next?.ok)
+    record = next.record
+    assert.ok(record.revision < 1500)
+    for (const player of record.state.players)
+      if (player.deck) engine.assertValid(player.deck)
+  }
+  assert.deepEqual(replayMatch(config, current, record.events), record)
+  current
+    .terminalResult(record.state)!
+    .winners.forEach((id) => currentWinners.add(id))
+}
+for (const family of ['spirit-call', 'chitin-armor', 'fire-pact'])
+  assert.ok(marketSamples.has(family), family)
+for (const entry of EXPANDED_DELVE_ROOMS.slice(8))
+  assert.ok(roomSamples.has(entry.id), entry.id)
+assert.ok(currentWinners.size > 1)
+console.log(
+  'Deepheart: 18 current catalog competitive simulations with market/room variety and legacy replay preserved.',
 )

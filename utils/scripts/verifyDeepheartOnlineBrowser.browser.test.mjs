@@ -351,7 +351,7 @@ try {
       )
       const cpuSaved = await localSave('cpu')
       assert.equal(cpuSaved.config.seats.length, 4)
-      assert.equal(cpuSaved.config.contentVersion, 'delve-competitive-2')
+      assert.equal(cpuSaved.config.contentVersion, 'delve-competitive-3')
       await inside(choices.first(), 'CPU legal action')
       await page.screenshot({ path: path.join(out, width + '-cpu.png') })
       await page.reload()

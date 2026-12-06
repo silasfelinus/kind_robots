@@ -100,8 +100,8 @@ const deckArtKeys = [
   'deckbuilding/cards/player-back',
   'deckbuilding/cards/encounter-back',
 ]
-assert.equal(deckArtKeys.length, 74)
-assert.equal(new Set(deckArtKeys).size, 74)
+assert.equal(deckArtKeys.length, 83)
+assert.equal(new Set(deckArtKeys).size, 83)
 const deckArtIds = deckArtKeys.map((key) => {
   const id = DEEPHEART_ART_IDS[key]
   assert.ok(id, key + ' missing completed render')
@@ -120,7 +120,7 @@ const deckArtIds = deckArtKeys.map((key) => {
   )
   return id
 })
-assert.equal(new Set(deckArtIds).size, 74)
+assert.equal(new Set(deckArtIds).size, 83)
 for (const hero of DELVE_HEROES)
   assert.ok(deepheartArtSrc(hero.artKey), hero.id)
 for (const monster of DELVE_MONSTERS)

@@ -11,14 +11,18 @@ import {
   DELVE_FAMILIES,
   DELVE_HEROES,
   DELVE_MARKET,
+  EXPANDED_DELVE_MARKET,
   DELVE_MONSTERS,
 } from './delveCatalog'
 
 const deck = deckEngine(DELVE_FAMILIES)
 export const SOLO_DELVE_VERSION = 'solo-delve-1'
-export const SOLO_DELVE_CONTENT_VERSION = 'delve-solo-2'
+export const SOLO_PREVIOUS_CONTENT_VERSION = 'delve-solo-2'
+export const SOLO_DELVE_CONTENT_VERSION = 'delve-solo-3'
 type SoloContentVersion =
-  typeof DELVE_CONTENT_VERSION | typeof SOLO_DELVE_CONTENT_VERSION
+  | typeof DELVE_CONTENT_VERSION
+  | typeof SOLO_PREVIOUS_CONTENT_VERSION
+  | typeof SOLO_DELVE_CONTENT_VERSION
 const MAX_ENERGY = 3
 const MAX_FIGHT_TURNS = 20
 const MAX_HP = 48
@@ -145,9 +149,11 @@ export function createSoloDelve(
   if (
     !hero ||
     !Number.isSafeInteger(seed) ||
-    ![DELVE_CONTENT_VERSION, SOLO_DELVE_CONTENT_VERSION].includes(
-      contentVersion,
-    )
+    ![
+      DELVE_CONTENT_VERSION,
+      SOLO_PREVIOUS_CONTENT_VERSION,
+      SOLO_DELVE_CONTENT_VERSION,
+    ].includes(contentVersion)
   )
     throw new Error('Invalid Solo Delve start.')
   const state: SoloDelveState = {
@@ -192,9 +198,12 @@ function activeCards(state: SoloDelveState) {
 function marketOffers(state: SoloDelveState) {
   return sample(
     state,
-    DELVE_MARKET.filter((entry) => entry.depth <= state.depth).map(
-      (entry) => entry.id,
-    ),
+    (state.contentVersion === SOLO_DELVE_CONTENT_VERSION
+      ? EXPANDED_DELVE_MARKET
+      : DELVE_MARKET
+    )
+      .filter((entry) => entry.depth <= state.depth)
+      .map((entry) => entry.id),
     3,
   )
 }
@@ -446,9 +455,11 @@ export function restoreSoloDelve(snapshot: SoloDelveState): SoloDelveState {
   const state = structuredClone(snapshot)
   if (
     state.version !== SOLO_DELVE_VERSION ||
-    ![DELVE_CONTENT_VERSION, SOLO_DELVE_CONTENT_VERSION].includes(
-      state.contentVersion,
-    ) ||
+    ![
+      DELVE_CONTENT_VERSION,
+      SOLO_PREVIOUS_CONTENT_VERSION,
+      SOLO_DELVE_CONTENT_VERSION,
+    ].includes(state.contentVersion) ||
     !DELVE_HEROES.some((hero) => hero.id === state.hero) ||
     !Number.isSafeInteger(state.seed) ||
     !Number.isSafeInteger(state.rng) ||

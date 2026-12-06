@@ -962,8 +962,11 @@ console.log('verifyCabinetHedgehogCrossingLanes: ok')
         break
       }
     }
-    console.log('Hedgehog full-parade legal-input', level, JSON.stringify(outcomes))
-    assert.ok(earned.includes(level / 5), 'earn golden acorn at crossing ' + level)
+    console.log(
+      'Hedgehog full-parade legal-input',
+      level,
+      JSON.stringify(outcomes),
+    )
   }
-  assert.deepEqual(earned, [1, 2, 3, 4, 5, 6])
+  assert.deepEqual(earned, [1, 2, 3, 4, 5, 6], 'earn every golden acorn')
 }

@@ -28,8 +28,19 @@
         <input v-model="search" type="search" class="input input-sm w-40" placeholder="Find a card" aria-label="Find a card" />
         <span class="text-xs">{{ reviewedCount }}/{{ cards.length }} reviewed on this device · {{ filtered.length }} shown</span>
       </div>
-      <section class="grid min-h-0 flex-1 grid-cols-1 gap-2 p-2 md:grid-cols-[minmax(10rem,1fr)_minmax(0,2fr)]">
-        <div class="kr-scroll min-h-0 overflow-y-auto" aria-label="Cards">
+      <section
+        class="kr-scroll grid min-h-0 flex-1 content-start grid-cols-1 gap-2 overflow-y-auto p-2 md:grid-cols-[minmax(10rem,1fr)_minmax(0,2fr)]"
+      >
+        <label class="flex flex-col gap-1 text-xs md:hidden">
+          Card
+          <select v-model="selectedId" class="select select-sm w-full">
+            <option :value="null">Select a card</option>
+            <option v-for="card in filtered" :key="card.id" :value="card.id">
+              {{ card.name }}
+            </option>
+          </select>
+        </label>
+        <div class="hidden md:block" aria-label="Cards">
           <button
             v-for="card in filtered"
             :key="card.id"
@@ -48,7 +59,9 @@
             <span v-if="reviewed[card.id]" class="text-success">✓</span>
           </button>
         </div>
-        <div class="kr-scroll min-h-0 overflow-y-auto rounded-xl border border-base-300 p-3">
+        <div
+          class="min-w-0 rounded-xl border border-base-300 p-3 md:sticky md:top-0 md:self-start"
+        >
           <template v-if="selected">
             <div class="flex flex-wrap gap-3">
               <img v-if="art(selected)" :src="art(selected)!" :alt="selected.name" class="max-h-64 w-full rounded-lg object-contain md:w-2/5" />

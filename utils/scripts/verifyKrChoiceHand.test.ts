@@ -122,7 +122,11 @@ const adopters: Array<[game: string, file: string, pattern: RegExp]> = [
     /<KrChoiceHand/,
   ],
   ['Checkmate Chaos', 'pages/admin/checkmate-chaos.vue', /<KrChoiceHand/],
-  ['Checkmate Chaos draft', 'components/checkmate-chaos/checkmate-chaos-draft.vue', /<KrChoiceHand/],
+  [
+    'Checkmate Chaos draft',
+    'components/checkmate-chaos/checkmate-chaos-draft.vue',
+    /<KrChoiceHand/,
+  ],
   ['Deepheart', 'components/deepheart/deepheart-hand.vue', /<KrChoiceHand/],
   ['Deepheart', 'components/deepheart/deepheart-delve.vue', /<DeepheartHand/],
   ['Ecotone', 'components/ecotone-choice-hand.vue', /<KrChoiceHand/],

@@ -1,6 +1,12 @@
 import {
-  CATALOG_VERSION, COPY_LIMIT, DECK_POINTS, DECK_SIZE, DRAFT_POOL,
-  cardById, deckCost, isLegalDeck,
+  CATALOG_VERSION,
+  COPY_LIMIT,
+  DECK_POINTS,
+  DECK_SIZE,
+  DRAFT_POOL,
+  cardById,
+  deckCost,
+  isLegalDeck,
 } from './cards'
 import { createPile } from './cardZones'
 import type { Color } from './effectSlots'
@@ -34,7 +40,8 @@ export function createDraft(seed: number): DraftState {
 export function canFinishDraft(seat: DraftSeat): boolean {
   const ids = seat.picks.map((card) => card.cardId)
   const cost = deckCost(ids)
-  if (cost === null || cost > DECK_POINTS || ids.length > DECK_SIZE) return false
+  if (cost === null || cost > DECK_POINTS || ids.length > DECK_SIZE)
+    return false
   const counts = new Map<string, number>()
   for (const id of ids) {
     const count = (counts.get(id) ?? 0) + 1
@@ -42,7 +49,9 @@ export function canFinishDraft(seat: DraftSeat): boolean {
     counts.set(id, count)
   }
   const sorted = [...seat.remaining].sort(
-    (a, b) => (cardById(a.cardId)?.points ?? Infinity) - (cardById(b.cardId)?.points ?? Infinity),
+    (a, b) =>
+      (cardById(a.cardId)?.points ?? Infinity) -
+      (cardById(b.cardId)?.points ?? Infinity),
   )
   let total = cost
   let size = ids.length
@@ -77,7 +86,9 @@ export function draftView(draft: DraftState, color: Color) {
       enabled: Boolean(withPick(seat, card.instanceId)),
     })),
     ready: isLegalDeck(seat.picks.map((card) => card.cardId)),
-    otherReady: isLegalDeck(draft.seats[color === 1 ? -1 : 1].picks.map((card) => card.cardId)),
+    otherReady: isLegalDeck(
+      draft.seats[color === 1 ? -1 : 1].picks.map((card) => card.cardId),
+    ),
   }
 }
 
@@ -88,7 +99,11 @@ export function pickDraftCard(
   expectedCount: number,
 ): DraftState {
   const seat = draft.seats[color]
-  if (!seat || draft.version !== DRAFT_VERSION || seat.picks.length !== expectedCount) {
+  if (
+    !seat ||
+    draft.version !== DRAFT_VERSION ||
+    seat.picks.length !== expectedCount
+  ) {
     throw new Error('Stale draft pick')
   }
   const next = withPick(seat, instanceId)
@@ -96,13 +111,17 @@ export function pickDraftCard(
   return { ...draft, seats: { ...draft.seats, [color]: next } }
 }
 
-export function chooseDraftCpuCard(view: ReturnType<typeof draftView>): string | null {
+export function chooseDraftCpuCard(
+  view: ReturnType<typeof draftView>,
+): string | null {
   const candidates = view.options.filter((card) => card.enabled)
   const score = (id: string) => {
     const card = cardById(id)!
-    return (card.timing === 'continuous' ? 5 : card.timing === 'instant' ? 3 : 2)
-      - card.points
-      - view.picks.filter((pick) => pick.cardId === id).length
+    return (
+      (card.timing === 'continuous' ? 5 : card.timing === 'instant' ? 3 : 2) -
+      card.points -
+      view.picks.filter((pick) => pick.cardId === id).length
+    )
   }
   candidates.sort((a, b) => score(b.cardId) - score(a.cardId))
   return candidates[0]?.instanceId ?? null
@@ -128,6 +147,14 @@ export function draftedMatchConfig(
     1: draft.seats[1].picks.map((card) => card.cardId),
     [-1]: draft.seats[-1].picks.map((card) => card.cardId),
   }
-  if (!isLegalDeck(decks[1]) || !isLegalDeck(decks[-1])) throw new Error('Draft unfinished')
-  return { version: 1, catalogVersion: CATALOG_VERSION, initialFen, seed: matchSeed, scenario: null, decks }
+  if (!isLegalDeck(decks[1]) || !isLegalDeck(decks[-1]))
+    throw new Error('Draft unfinished')
+  return {
+    version: 1,
+    catalogVersion: CATALOG_VERSION,
+    initialFen,
+    seed: matchSeed,
+    scenario: null,
+    decks,
+  }
 }

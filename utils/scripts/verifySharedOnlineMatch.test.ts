@@ -52,8 +52,7 @@ async function verifyClientAccountSwitch() {
   async function request<T>(url: string): Promise<T> {
     const owner = account.value
     requests.push(owner + ':' + url)
-    if (url.endsWith('/friends') && owner === 1)
-      return (await oldFriends) as T
+    if (url.endsWith('/friends') && owner === 1) return (await oldFriends) as T
     return (
       url.endsWith('/friends')
         ? [{ id: 20, username: 'Second account friend' }]

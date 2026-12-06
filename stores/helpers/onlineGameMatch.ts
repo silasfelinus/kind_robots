@@ -14,7 +14,10 @@ export type {
 export function useOnlineGameMatch<B, C>(game: string) {
   const user = useUserStore()
   const account = computed(() => user.authenticatedUserId)
-  async function request<T>(url: string, body?: OnlineMatchRequest): Promise<T> {
+  async function request<T>(
+    url: string,
+    body?: OnlineMatchRequest,
+  ): Promise<T> {
     const result = await performFetch<T>(
       url,
       body ? { method: 'POST', body: JSON.stringify(body) } : {},

@@ -133,5 +133,170 @@
       "hero": "He develops a workshop of strange mobility devices and becomes famous for arriving wherever ordinary machines cannot go. He still paints a frog on every prototype.",
       "villain": "He turns his inventions into a private arsenal and makes the rival lab the first demonstration of what happens when someone takes his work. His name is painted on the machinery large enough for the cameras to read."
     }
+  },
+  "mutant-fire": {
+    "base": "At fifteen, Ruby started shedding warm ash whenever she healed. The doctors were initially delighted, until her first broken bone mended so violently that she woke in a room full of burning feathers. Her family learned to keep a spare fireproof blanket in the car. Ruby has spent most of her life being treated as a public hazard, and has begun to wonder whether surviving everything makes her responsible for everyone who cannot.",
+    "rising": {
+      "hero": "Ruby takes the dangerous jobs that would kill another rescue worker. She discovers that healing does not erase the memory of pain, and begins helping people who have survived disasters without her luck.",
+      "villain": "She starts performing increasingly dangerous feats for paying audiences. Her ability to come back from disaster makes it easy to forget that the spectators and stunt crews can still be hurt."
+    },
+    "famous": {
+      "hero": "Ashborn becomes the person who returns to the places everyone else has abandoned. Her radiant wings are a promise that the rescue is not over until she says it is.",
+      "villain": "She makes her own survival the ultimate argument for her superiority. People are expendable to someone who expects to rise from the ashes of every mistake."
+    }
+  },
+  "mutant-air": {
+    "base": "Corvin grew up wearing a coat that was always slightly too large, with wings folded underneath it. His parents meant well when they told him not to let anyone see. At nineteen he climbed onto the roof of his childhood home, jumped, and discovered that his body had known something his family had been too frightened to teach him. He has since become rather protective of young people who are told to make themselves smaller.",
+    "rising": {
+      "hero": "Corvin learns the city's roofscape and watches over people who have nowhere safe to land. He gives his feathered silhouette the public life he was denied as a child.",
+      "villain": "He begins collecting debts for people who cannot be reached by ordinary means. The rooftops belong to him now, and he enjoys making those below remember how powerless they once made him feel."
+    },
+    "famous": {
+      "hero": "Kestrel opens the sky to others who were taught to hide their unusual bodies. He is finally more interested in flying alongside someone than in proving he can fly at all.",
+      "villain": "He treats the air above the city as his own private country. Anyone who wants safe passage through it has to accept his terms, and the boy in the oversized coat is gone."
+    }
+  },
+  "mutant-earth": {
+    "base": "Hattie reached seven and a half feet tall before she was old enough to attend her first school dance. Mineral plates grew beneath her skin until the chairs in the classroom began to look like unfortunate small animals. She found a place in a demolition crew that cared far more about her ability to lift a wall than her ability to blend in. She wants a city built for people who are not the same shape as the architect.",
+    "rising": {
+      "hero": "Hattie learns to brace damaged buildings with her mineral armor and helps redesign streets for bodies of every size. She enjoys the quiet satisfaction of a doorway she can actually fit through.",
+      "villain": "She discovers that a landlord will pay almost anything to have a stubborn tenant's home condemned. When people look at her and see a wrecking ball, she decides to invoice them for it."
+    },
+    "famous": {
+      "hero": "Groundswell grows into a walking mountain, capable of holding together the districts she loves when their foundations fail. The city has finally learned to make room for her.",
+      "villain": "She uses her immense body to remake whole blocks according to her own priorities. She has replaced the architects who never thought of her with an architect who never thinks of anyone else."
+    }
+  },
+  "mutant-water": {
+    "base": "Ilya was born with gills in a family of harbor fishers. He learned to walk after he learned to swim, and the first time he slept through a night on land, his mother stayed up to make sure he kept breathing. He keeps a battered waterproof radio tuned to the harbor frequency. Life beneath the water is rich and strange, but he has never found anything down there that makes him laugh as much as the people on his family's boat.",
+    "rising": {
+      "hero": "He begins diving beneath stranded ships and bringing missing fishers home. He takes the harbor's problems personally, whether the people living above it notice him or not.",
+      "villain": "He discovers that he can make the harbor unnavigable to anyone who crosses him. People who once refused him a place at their table start paying for the privilege of using the sea."
+    },
+    "famous": {
+      "hero": "Harbormaster grows into a creature of the deep and becomes the city's defender below the waterline. His old family radio remains the one possession he refuses to replace.",
+      "villain": "He becomes the enormous presence lurking beneath every profitable shipping route. The harbor belongs to him, and he is willing to let the surface world drown in its own negotiations."
+    }
+  },
+  "mutant-discipline": {
+    "base": "Asha's grandmother taught her classical dance before Asha understood why other children were startled by her four arms. Her grandmother was not interested in apologies for a body that could make an extraordinary performance possible. Asha grew into an exacting martial artist, frustrated by people who mistook discipline for obedience. When she fights, all four hands have something different to say.",
+    "rising": {
+      "hero": "She discovers that the most difficult form is protecting someone who cannot keep up with her movements. Training becomes a means of bringing others into the dance.",
+      "villain": "She starts choosing opponents whose humiliation will make a particularly striking performance. The precision her grandmother taught her becomes a way to make people feel insignificant."
+    },
+    "famous": {
+      "hero": "Lotus Guard's extra limbs move with the confidence of a seasoned ensemble. She teaches people to find a form that suits their own bodies rather than imitate hers.",
+      "villain": "She turns every confrontation into a choreographed display of control. Her opponents exist to complete a performance in which they have never been allowed to choose their own steps."
+    }
+  },
+  "mutant-genius": {
+    "base": "Theo's brain has never stopped growing. At thirteen, a specialist gave them five years to live; at twenty, they are designing a transparent mobile cradle for the neural coral that has largely outgrown their skull. They find the sensation of thinking with a body of machinery deeply peculiar. Theo wants to solve a problem that matters before their next medical appointment, and would quite like to attend a party without someone asking how the tank works.",
+    "rising": {
+      "hero": "They put their predictive models to work anticipating emergencies. The most important input turns out to be the testimony of people who are usually absent from the data.",
+      "villain": "They discover that anticipating someone's choices makes it possible to arrange a profitable situation before that person knows it exists. They become reluctant to let anyone surprise them."
+    },
+    "famous": {
+      "hero": "Contingency's models help the city prepare for catastrophes without surrendering the freedom to make its own decisions. They finally build a machine that can accommodate an unexpected guest.",
+      "villain": "They reorganize the city around outcomes that suit their predictions. A life once defined by an uncertain prognosis becomes a crusade to eliminate everyone else's uncertainty."
+    }
+  },
+  "mutant-birthright": {
+    "base": "Seraphine belongs to a family whose winged guardians have been the city's favorite public symbols for two centuries. A photographer was waiting when her wings first emerged; her mother had arranged a press conference before anyone arranged a doctor. Seraphine loves the sensation of flying, but resents the expectation that every private decision is part of a historic family performance. She is trying to determine whether being a guardian is a job she actually wants.",
+    "rising": {
+      "hero": "She breaks with the family's publicity machine and starts showing up for people whose emergencies never make the news. Her wings finally feel like something that belongs to her.",
+      "villain": "She takes charge of the family image and learns how much authority a radiant figure can command. A childhood spent being told what a guardian must do becomes a desire to tell everyone else."
+    },
+    "famous": {
+      "hero": "The Guardian transforms the family tradition into a service that can outlast its famous name. She can be loved by the city without requiring it to adore her.",
+      "villain": "She becomes a luminous ruler who regards public gratitude as an inherited right. Her beautiful wings are the most visible warning that nobody is permitted to question her guardianship."
+    }
+  },
+  "mutant-social": {
+    "base": "Lucky was the most popular child in every foster home he lived in. It took him years to realize that his skin produces a chemical that makes strangers want to trust him. A friend once confessed that she could not remember why she liked him, and he has been unable to forget it. He can walk into almost any room and feel welcomed; what he really wants is to know whether someone would still invite him back if his power stopped working.",
+    "rising": {
+      "hero": "Lucky establishes clear boundaries around his ability and uses it to calm frightened strangers without demanding their loyalty. He starts making friends who know what he can do.",
+      "villain": "He discovers that a favorable first impression can open doors that stay closed to everyone else. He begins treating other people's affection as a resource that belongs to him."
+    },
+    "famous": {
+      "hero": "Common Ground becomes a trusted mediator precisely because he gives people room to disagree. He measures his success by relationships that survive after he has left the room.",
+      "villain": "He surrounds himself with people whose loyalty is nearly impossible to distinguish from chemistry. A lifetime of wondering whether affection was real ends with him deciding he no longer cares."
+    }
+  },
+  "tech-fire": {
+    "base": "Vee was an apprentice welder living in a building whose fire escapes had rusted away. After a neighbor's apartment caught fire, she made a thermite gauntlet out of salvaged industrial parts to cut through the metal that should have saved them. It was a very good tool and a terrible weapon, which did not stop her landlord from calling the police. She still wears her old work boots and keeps the building's inspection report in her toolbox.",
+    "rising": {
+      "hero": "Vee builds machines that can cut through wreckage without endangering the people underneath. She takes particular pleasure in a rescue that makes an inspection report impossible to ignore.",
+      "villain": "She realizes that she can get better contracts by making dangerous metalwork even more dangerous. The city that refused to protect her neighbors becomes a collection of lucrative repair jobs."
+    },
+    "famous": {
+      "hero": "Torchlight's workshop turns out rescue equipment that crews can maintain themselves. Her spectacular mechanical silhouette is still, at heart, the invention of a welder who wants things to work.",
+      "villain": "She controls the city's appetite for emergency technology by controlling the emergencies. Every new disaster creates another customer who cannot afford to refuse her quote."
+    }
+  },
+  "tech-air": {
+    "base": "Jun-ho was a champion drone racer until the aeronautics program withdrew his scholarship over a prototype that its own faculty had encouraged him to build. He converted the machine into a wingsuit, which means his old trophy collection is now gathering dust under a fleet of mechanical birds. He loves flying, but loves tinkering with the machines just as much. He would like someone to recognize his work without insisting on owning it.",
+    "rising": {
+      "hero": "His drones become eyes and hands in places where a rescue crew cannot safely reach. He learns that coordinating a team is a more interesting challenge than beating another racing pilot.",
+      "villain": "He uses the fleet to build a private surveillance business, selling access to views nobody knows they are providing. The institutions that excluded him suddenly want his services."
+    },
+    "famous": {
+      "hero": "Tailwind leads a rescue network that can navigate a whole district from the air. He keeps his inventions accessible to the next generation of students whom the academy might overlook.",
+      "villain": "His mechanical flock becomes an ever-present observer of the city. He can sell the freedom to move unseen, which is an extraordinary thing for a man who once wanted to fly freely."
+    }
+  },
+  "tech-earth": {
+    "base": "Delphine spent her childhood visiting her father's construction sites and listening to engineers argue about where the load went. When a school collapsed, she drove a half-finished walking excavator into the rubble to reach her classmates. The machine survived, although its feet had been designed for a completely different job. She has been improving it ever since, with a particular dislike of blueprints that treat the people inside a building as an afterthought.",
+    "rising": {
+      "hero": "Delphine turns her walking rigs into reliable rescue platforms, working alongside the people who actually understand a damaged neighborhood. The machines become less glamorous and considerably more useful.",
+      "villain": "She accepts private demolition contracts that let her circumvent the tedious business of asking people whether they want their homes destroyed. Her machines do exactly what she tells them."
+    },
+    "famous": {
+      "hero": "Rebar builds infrastructure that can be repaired, shared and defended by its inhabitants. She becomes famous for keeping buildings standing rather than making them fall in spectacular ways.",
+      "villain": "She turns ownership of the city's essential structures into a source of political power. Nobody can move a foundation without her permission, and permission comes at a considerable price."
+    }
+  },
+  "tech-water": {
+    "base": "Nalani was studying marine biology when her uncle drowned during a rescue that the coast guard no longer had the budget to undertake. She rebuilt an oceanographic diving suit for the job nobody had been able to do. The suit is not particularly elegant, and she still talks to the fish through its scratched visor. What she cannot tolerate is hearing that a rescue would have cost too much.",
+    "rising": {
+      "hero": "Nalani begins providing rescue services in neglected stretches of the coast. She spends as much time keeping her suit serviceable as she does wearing it for the cameras.",
+      "villain": "She sees a business opportunity in the difference between someone who needs rescuing and someone who can afford it. Her first exclusive contract buys the equipment for a second."
+    },
+    "famous": {
+      "hero": "Lifeline expands the suit into a network of deep-water rescue technology that communities can actually use. The people who previously waited for help can now help one another.",
+      "villain": "She monopolizes the technology needed to survive the sea's worst disasters. Every distress call becomes a negotiation, and the price rises with the water."
+    }
+  },
+  "tech-discipline": {
+    "base": "Marcus lost both legs in a training accident and grew tired of hearing strangers discuss the kind of future he could reasonably expect. He built his own athletic prosthetics because the available designs did not suit the way he wanted to move. Now he races across the city's rooftops, partly for the pleasure of finding a difficult route and partly because the publicity pays for the next prototype. He wants to be known for what he chooses to do, not for what happened to him.",
+    "rising": {
+      "hero": "Marcus uses his mobility to reach people trapped beyond ordinary rescue routes. He shares the technical improvements that make his equipment work without suggesting that everyone should want to run like him.",
+      "villain": "He begins selling exclusive demonstrations of his technology and competing against people who cannot afford his advantages. He discovers that a fair race is not always the most profitable one."
+    },
+    "famous": {
+      "hero": "Hurdler builds a range of mobility equipment with the people who will actually wear it. He still takes the ridiculous route over a building when there is time to enjoy the journey.",
+      "villain": "He makes physical access into a privilege that his patented systems control. The man who refused to accept other people's limits has begun deciding which limits everyone else must live with."
+    }
+  },
+  "tech-birthright": {
+    "base": "Bart received a suit of Sterling Dynamics armor for his eighteenth birthday, along with a briefing on the company's pending lawsuits. His grandfather's design had saved lives; his father's business had made sure the people buying it stayed dependent on the company. Bart can afford almost anything except a relationship in which the Sterling name is irrelevant. He keeps finding reasons to wear the suit outside the carefully managed family appearances.",
+    "rising": {
+      "hero": "He starts investigating the company's failures from inside its most valuable product. Each useful repair becomes a disagreement with someone whose signature appears on the family payroll.",
+      "villain": "He learns to exploit the difference between the family's reputation and its actual conduct. The armor becomes a convincing advertisement for a company he knows how to control."
+    },
+    "famous": {
+      "hero": "Sterling breaks the company's hold on people who depend on its machines. He uses the wealth he inherited to make the equipment repairable by people who never met his grandfather.",
+      "villain": "He turns the company into the indispensable supplier of every major figure in the city. His armor is no longer a gift from his family; it is the visible headquarters of his own empire."
+    }
+  },
+  "tech-social": {
+    "base": "Dani built a pair of livestream glasses to document what happened at protests when officials insisted that nothing had happened. The glasses became extraordinarily good at identifying patterns in a crowd. Their broadcasts are watched by millions, and there are days when Dani is more conscious of the people watching than of the person standing beside them. They are discovering how easily the impulse to bear witness can become the desire to be the only witness anyone believes.",
+    "rising": {
+      "hero": "Dani uses their recordings to expose wrongdoing while giving vulnerable people a choice about appearing in them. Their audience learns that an important story sometimes requires turning a camera off.",
+      "villain": "They discover that a selectively edited recording can produce a more profitable scandal than an honest account. The power to decide what people remember becomes difficult to resist."
+    },
+    "famous": {
+      "hero": "Witness builds a distributed network of independent observers, deliberately making their own account just one part of a larger record. They become famous for stories they did not have to own.",
+      "villain": "They control the footage through which much of the city understands itself. Reality still happens outside the frame, but fewer and fewer people know how to establish what it was."
+    }
   }
 }

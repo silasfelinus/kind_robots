@@ -2,9 +2,13 @@ import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'
-import { type CollectionState, sellableCopies } from '~/utils/checkmateChaos/collection'
+import {
+  type CollectionState,
+  sellableCopies,
+} from '~/utils/checkmateChaos/collection'
 
-type Command = { kind: 'open' } | { kind: 'sell'; cardId: string; count: number }
+type Command =
+  { kind: 'open' } | { kind: 'sell'; cardId: string; count: number }
 type Snapshot = {
   state: CollectionState
   decks: Record<string, string[]>
@@ -30,14 +34,18 @@ export const useCheckmateChaosCollectionStore = defineStore(
     const revealed = ref<string[]>([])
     let generation = 0
 
-    watch(accountId, () => {
-      generation++
-      snapshot.value = null
-      pending.value = null
-      busy.value = false
-      revealed.value = []
-      message.value = ''
-    }, { flush: 'sync' })
+    watch(
+      accountId,
+      () => {
+        generation++
+        snapshot.value = null
+        pending.value = null
+        busy.value = false
+        revealed.value = []
+        message.value = ''
+      },
+      { flush: 'sync' },
+    )
 
     const coins = computed(() => snapshot.value?.state.coins ?? 0)
     const owned = (id: string) => snapshot.value?.state.owned[id] ?? 0
@@ -97,16 +105,18 @@ export const useCheckmateChaosCollectionStore = defineStore(
             decks: response.data.decks,
           }
           revealed.value = response.data.receipt.cards ?? []
-          message.value = request.command.kind === 'open'
-            ? 'Booster opened.'
-            : 'Sold for ' + (response.data.receipt.coins ?? 0) + ' coins.'
+          message.value =
+            request.command.kind === 'open'
+              ? 'Booster opened.'
+              : 'Sold for ' + (response.data.receipt.coins ?? 0) + ' coins.'
           pending.value = null
         } else if (response.status === 400 || response.status === 409) {
           pending.value = null
           snapshot.value = null
           message.value = response.message || 'Refresh your collection.'
         } else {
-          message.value = 'Result uncertain. Retry the same request to recover it.'
+          message.value =
+            'Result uncertain. Retry the same request to recover it.'
         }
       } finally {
         if (current === generation) busy.value = false
@@ -125,8 +135,17 @@ export const useCheckmateChaosCollectionStore = defineStore(
     }
 
     return {
-      snapshot, pending, busy, message, revealed, coins, owned, sellable,
-      load, retry, submit,
+      snapshot,
+      pending,
+      busy,
+      message,
+      revealed,
+      coins,
+      owned,
+      sellable,
+      load,
+      retry,
+      submit,
     }
   },
 )

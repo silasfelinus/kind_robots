@@ -4,7 +4,8 @@ on:
     paths:
       - '.github/workflows/shared-online-match-database.yml'
       - 'server/utils/sharedOnlineMatches.ts'
-      - 'server/utils/onlineMatch*.ts'
+      - 'server/utils/onlineMatchService.ts'
+      - 'server/utils/onlineMatchMemberRemoval.ts'
       - 'server/utils/userPurge.ts'
       - 'utils/multiplayer/**'
       - 'utils/gameOfCaptains/multiplayer/**'

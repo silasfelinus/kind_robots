@@ -174,6 +174,16 @@ assert.deepEqual(sfCityView(psychics, 0).psychic.read?.snapshot, [
   { id: 'patrol', tokens: 2 },
 ])
 assert.equal(sfCityView(psychics, 0).bids[1], null)
+// Compare entire seat-scoped views, not just the explicit read payload.
+// A different hidden token count and Armor allocation must be invisible
+// to a nonreader; a reader may learn tokens but never the target's Armor.
+const privateVariant = JSON.parse(JSON.stringify(psychics)) as SfCityGame
+privateVariant.match.bids[1]![0]!.armor = 0
+assert.deepEqual(sfCityView(privateVariant, 0), sfCityView(psychics, 0))
+privateVariant.match.bids[1]![0]!.tokens = 1
+privateVariant.psychic.snapshot![1]![0]!.tokens = 1
+assert.deepEqual(sfCityView(privateVariant, 2), sfCityView(psychics, 2))
+assert.deepEqual(sfCityView(privateVariant, null), sfCityView(psychics, null))
 assert.equal(sfCityResolve(psychics), false)
 assert.equal(sfCityReadTimeout(psychics, 2, 1), false)
 assert.equal(sfCityReadTimeout(psychics, 1, 2), false)
@@ -187,12 +197,16 @@ assert.equal(
   }),
   false,
 )
+const otherReaderBefore = sfCityView(psychics, 1)
+const spectatorBefore = sfCityView(psychics, null)
 assert.ok(
   sfCityCommand(psychics, 0, {
     type: 'read-adjust',
     move: { from: 'patrol', to: 'training', tokens: 1 },
   }),
 )
+assert.deepEqual(sfCityView(psychics, 1), otherReaderBefore)
+assert.deepEqual(sfCityView(psychics, null), spectatorBefore)
 assert.deepEqual(sfCityView(psychics, 1).psychic.read?.snapshot, [
   { id: 'patrol', tokens: 2 },
 ])

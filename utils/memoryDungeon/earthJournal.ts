@@ -79,6 +79,39 @@ export function replayEarthJournal(
   }
 }
 
+/** Compare only two independently witnessed, replay-verified accounts.
+ * Merely reaching either library, or restoring a loose choice flag, earns nothing.
+ */
+export function earnedEarthWitnessComparison(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+) {
+  if (!completed.includes('e02') || !completed.includes('e03')) return null
+  const earlier = replayEarthJournal('e03', day)
+  const changed = replayEarthJournal('e04', night)
+  if (
+    earlier?.packetChoices?.e03Witness !== 'earth-witness-ask' ||
+    changed?.packetChoices?.e04Return !== 'earth-return-witness'
+  )
+    return null
+
+  const accounts = [
+    { reality: 'Earlier city', packet: earthPacketAt('e03', '2,3'), choiceId: 'earth-witness-ask' },
+    { reality: 'Changed city', packet: earthPacketAt('e04', '2,3'), choiceId: 'earth-return-witness' },
+  ] as const
+  return accounts.map(({ reality, packet, choiceId }) => {
+    const choice = packet!.choices.find((item) => item.id === choiceId)!
+    return {
+      reality,
+      title: packet!.title,
+      account: packet!.opening,
+      response: choice.outcome,
+      artPath: choice.image,
+    }
+  })
+}
+
 /**
  * Recover the two fixed photos from a legal collision journal. The caller
  * must first validate the campaign entry gate using the collision reducer.

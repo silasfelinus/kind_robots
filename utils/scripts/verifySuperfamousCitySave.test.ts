@@ -33,6 +33,13 @@ for (const seats of [2, 3, 4]) {
       apply({ type: 'command', seat, command })
     }
     apply({ type: 'resolve' })
+    if (sfCityView(game, null).psychic.reading) {
+      for (let seat = 0; seat < seats; seat += 1) {
+        const response = sfCityCpuCommand(sfCityView(game, seat), seat)
+        if (response) apply({ type: 'command', seat, command: response })
+      }
+      apply({ type: 'resolve' })
+    }
     for (let seat = 0; seat < seats; seat += 1)
       for (let i = 0; i < 40; i += 1) {
         const command = sfCityCpuCommand(sfCityView(game, seat), seat)

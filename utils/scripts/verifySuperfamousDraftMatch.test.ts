@@ -10,6 +10,11 @@ import { sfSlotOwner } from '../superfamous/signatureSlots'
 import { SF_BID_POWERS, sfResolveBidPower } from '../superfamous/bidPowers'
 import { SF_LIVE_POWERS } from '../superfamous/cityPowers'
 import {
+  SF_PSYCHIC_READERS,
+  SF_PSYCHIC_CAPSTONES,
+} from '../superfamous/psychicRead'
+import { SF_NPC_DECK } from '../superfamous/deck'
+import {
   sfAdvanceDraftRound,
   sfChooseDraftLastCall,
   sfChooseDraftTraining,
@@ -20,6 +25,7 @@ import {
   sfSealDraftBid,
   sfSettleDraftReward,
   type SfDraftMatch,
+  type SfDraftAllocation,
   type SfDraftStats,
 } from '../superfamous/draftMatch'
 import { sfLastCallCard } from '../superfamous/lastCall'
@@ -162,7 +168,7 @@ for (let seed = 1; seed <= 20; seed += 1)
   assert.deepEqual(allRounds(seed), allRounds(seed))
 console.log('Superfamous sealed fixed-location round lifecycle: OK')
 
-assert.equal(SF_BID_POWERS.length, 36)
+assert.equal(SF_BID_POWERS.length, 41)
 for (const power of SF_BID_POWERS) {
   for (const face of ['hero', 'villain'] as const) {
     const game = sfNewDraftMatch(83, [stats, stats], {
@@ -187,7 +193,20 @@ for (const power of SF_BID_POWERS) {
       game.seats[0]!.credits = 2
     }
     assert.ok(sfSealDraftBid(game, 0, [marked, { ...marked, id: wrongLane }]))
-    assert.equal(sfSealDraftBid(game, 0, [marked]), null)
+    const otherBid: SfDraftAllocation = { id: wrongLane, tokens: 1, armor: 0 }
+    if (effect.kind === 'sidekick' || effect.kind === 'nemesis')
+      game.cast.roles[0]![effect.kind] = {
+        npc: game.cast.deck[0]!,
+        points: 0,
+      }
+    assert.equal(
+      sfSealDraftBid(
+        game,
+        0,
+        effect.kind === 'split' ? [marked, otherBid] : [marked],
+      ),
+      null,
+    )
     assert.equal(sfDraftView(game, 1).bids[0], null)
     assert.equal(sfDraftView(game, null).bidPowers.length, 0)
     assert.equal(
@@ -198,7 +217,9 @@ for (const power of SF_BID_POWERS) {
     assert.ok(sfResolveDraftRound(game))
     assert.ok(sfResolveDraftRound(copy))
     assert.deepEqual(game, copy)
-    const showing = game.showings.find((item) => item.seat === 0)!
+    const showing = game.showings.find(
+      (item) => item.seat === 0 && item.id === effect.lane,
+    )!
     assert.equal(showing.signature, power.id)
     assert.notEqual(showing.total, null)
     assert.equal(
@@ -212,6 +233,8 @@ for (const power of SF_BID_POWERS) {
     if (effect.kind === 'stat') assert.equal(showing.stat, stats[effect.value])
     if (effect.kind === 'floor') assert.ok(showing.die! >= effect.value)
     if (effect.kind === 'bonus') assert.equal(showing.bonus, effect.value)
+    if (['sidekick', 'nemesis', 'split', 'unarmored'].includes(effect.kind))
+      assert.equal(showing.bonus, effect.value)
     if (effect.kind === 'rival') assert.equal(showing.stat, 1)
     if (effect.kind === 'lean' || effect.kind === 'high-stakes')
       assert.equal(showing.bonus, effect.value)
@@ -244,6 +267,30 @@ for (const power of SF_BID_POWERS) {
       )
       assert.ok(sfResolveDraftRound(mismatch))
       assert.equal(mismatch.showings.find((item) => item.seat === 0)?.bonus, 0)
+    }
+    if (
+      effect.kind === 'sidekick' ||
+      effect.kind === 'nemesis' ||
+      effect.kind === 'split' ||
+      effect.kind === 'unarmored'
+    ) {
+      const missing = sfNewDraftMatch(83, [stats, stats], {
+        players: [power.identity, 'alien-fire'],
+      })
+      missing.seats[0]!.form = power.tier
+      missing.bidFaces[0] = face
+      assert.equal(
+        sfSealDraftBid(missing, 0, [
+          { ...marked, armor: effect.kind === 'unarmored' ? 1 : 0 },
+        ]),
+        null,
+      )
+      assert.equal(
+        sfSealDraftBid(missing, 1, [{ id: effect.lane, tokens: 1, armor: 0 }]),
+        null,
+      )
+      assert.ok(sfResolveDraftRound(missing))
+      assert.equal(missing.showings.find((item) => item.seat === 0)?.bonus, 0)
     }
     if (effect.kind === 'double-roll') {
       const rolls = sfNewDraftMatch(83, [stats, stats], {
@@ -402,3 +449,121 @@ assert.equal(sfCityView(borrowedReader, 1).psychic.read, null)
 assert.ok(sfCityCommand(borrowedReader, 0, { type: 'read-adjust', move: null }))
 assert.ok(sfCityResolve(borrowedReader))
 console.log('Superfamous borrowed psychic reader: OK')
+
+const implementedSlots = [
+  ...SF_LIVE_POWERS.map((power) => power.identity + ':' + power.level),
+  ...SF_BID_POWERS.map((power) => power.identity + ':' + power.tier),
+  ...SF_PSYCHIC_READERS.map((power) => power.identity + ':' + power.tier),
+  ...SF_PSYCHIC_CAPSTONES.map((power) => power.identity + ':' + power.tier),
+]
+assert.equal(implementedSlots.length, 144)
+assert.equal(new Set(implementedSlots).size, 144)
+for (const npc of SF_NPC_DECK)
+  for (const tier of [1, 2, 3])
+    assert.ok(implementedSlots.includes(npc.signature + ':' + tier))
+
+for (const face of ['hero', 'villain'] as const) {
+  const game = sfNewCityGame(719, [
+    'psychic-discipline',
+    'psychic-birthright',
+    'alien-fire',
+    'magic-air',
+  ])
+  const match = game.match
+  for (const seat of [0, 1]) {
+    match.seats[seat]!.form = 3
+    match.seats[seat]!.credits = 5
+    match.bidFaces[seat] = face
+    game.powers[seat]!.face = face
+  }
+  const lane = face === 'hero' ? 'patrol' : 'training'
+  const wrongLane = face === 'hero' ? 'training' : 'patrol'
+  const seal = {
+    type: 'seal',
+    allocations: [{ id: lane, tokens: 2, armor: 0 }],
+  } as const
+  assert.equal(
+    sfCityCommand(game, 0, {
+      type: 'seal',
+      allocations: [],
+      readPower: 'checkmate',
+      readTarget: 0,
+    }),
+    false,
+  )
+  assert.equal(
+    sfCityCommand(game, 1, {
+      type: 'seal',
+      allocations: [],
+      readPower: 'fateweaver',
+      readLane: wrongLane,
+    }),
+    false,
+  )
+  assert.equal(
+    sfCityCommand(game, 2, {
+      type: 'seal',
+      allocations: [],
+      readPower: 'checkmate',
+      readTarget: 0,
+    }),
+    false,
+  )
+  assert.equal(sfCityView(game, null).psychic.capstone, null)
+  assert.ok(
+    sfCityCommand(game, 0, {
+      ...seal,
+      allocations: [...seal.allocations],
+      readPower: 'checkmate',
+      readTarget: 2,
+    }),
+  )
+  assert.ok(
+    sfCityCommand(game, 1, {
+      ...seal,
+      allocations: [...seal.allocations],
+      readPower: 'fateweaver',
+      readLane: lane,
+    }),
+  )
+  assert.ok(
+    sfCityCommand(game, 2, {
+      type: 'seal',
+      allocations: [
+        { id: lane, tokens: 1, armor: 1 },
+        { id: wrongLane, tokens: 1, armor: 0 },
+      ],
+    }),
+  )
+  assert.ok(sfCityCommand(game, 3, { type: 'seal', allocations: [] }))
+  assert.ok(sfCityResolve(game))
+  const checkmate = sfCityView(game, 0).psychic.read!
+  assert.equal(checkmate.capstone, 'checkmate')
+  assert.equal(checkmate.snapshot.find((entry) => entry.id === lane)?.tokens, 1)
+  assert.ok(!checkmate.snapshot.some((entry) => entry.id === wrongLane))
+  assert.ok(
+    checkmate.snapshot.every((entry) => Object.keys(entry).length === 2),
+  )
+  const fateweaver = sfCityView(game, 1).psychic.read!
+  assert.deepEqual(fateweaver.rivals, [
+    { seat: 0, tokens: 2 },
+    { seat: 2, tokens: 1 },
+    { seat: 3, tokens: 0 },
+  ])
+  assert.deepEqual(fateweaver.snapshot, [{ id: lane, tokens: 3 }])
+  assert.equal(sfCityView(game, 2).psychic.read, null)
+  assert.equal(sfCityView(game, null).psychic.read, null)
+  const move = checkmate.moves.find((entry) => entry.tokens === 2)!
+  assert.ok(move)
+  assert.ok(sfCityCommand(game, 0, { type: 'read-adjust', move }))
+  assert.deepEqual(sfCityView(game, 1).psychic.read?.rivals, fateweaver.rivals)
+  assert.ok(sfCityCommand(game, 1, { type: 'read-adjust', move: null }))
+  assert.ok(sfCityResolve(game))
+  assert.equal(game.psychic.used[0], 0)
+  assert.equal(game.psychic.used[1], 0)
+  assert.deepEqual(game.psychic.capstoneUsed, [true, true, false, false])
+  assert.deepEqual(sfCityView(game, 2).psychic.readBy, [0, 1])
+}
+console.log(
+  'Superfamous complete signature registry and private capstone reads: OK',
+)

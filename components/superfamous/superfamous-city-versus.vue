@@ -141,13 +141,31 @@
         <h2 class="sf-display sf-t-lg">Psychic read</h2>
         <template v-if="cityView.psychic.read">
           <p>
-            Original sealed tokens of {{ name(cityView.psychic.read.target) }}.
+            <template v-if="cityView.psychic.read.capstone === 'fateweaver'">
+              Fateweaver: original sealed tokens of all rivals at the chosen
+              location.
+            </template>
+            <template v-else>
+              Original sealed tokens of
+              {{ name(cityView.psychic.read.target) }}.
+            </template>
             Plot Armor and signature choices stay hidden.
           </p>
           <div class="grid grid-cols-2 gap-1">
             <span v-for="lane in cityView.psychic.read.snapshot" :key="lane.id"
               >{{ sfActivity(lane.id).title }}: {{ lane.tokens }}</span
             >
+          </div>
+          <div
+            v-if="cityView.psychic.read.rivals.length"
+            class="flex flex-wrap gap-2"
+          >
+            <span
+              v-for="rival in cityView.psychic.read.rivals"
+              :key="rival.seat"
+            >
+              {{ name(rival.seat) }}: {{ rival.tokens }}
+            </span>
           </div>
           <label class="sf-t-sm"
             >Move your tokens
@@ -244,13 +262,37 @@
               }}
               {{ power.title }}
             </button>
-            <label v-if="cityView.psychic.option" class="sf-t-xs">
-              {{ cityView.psychic.option.title }} ({{
-                cityView.psychic.option.cost
-              }}
-              Credits)
-              <select v-model="readTarget" class="select select-xs">
+            <label
+              v-if="cityView.psychic.option || cityView.psychic.capstone"
+              class="sf-t-xs"
+            >
+              Psychic ability
+              <select v-model="readMode" class="select select-xs">
                 <option :value="null">No read</option>
+                <option v-if="cityView.psychic.option" value="ordinary">
+                  {{ cityView.psychic.option.title }} ({{
+                    cityView.psychic.option.cost
+                  }}
+                  Credits)
+                </option>
+                <option
+                  v-if="cityView.psychic.capstone"
+                  :value="cityView.psychic.capstone.id"
+                >
+                  {{ cityView.psychic.capstone.title }} ({{
+                    cityView.psychic.capstone.cost
+                  }}
+                  Credits)
+                </option>
+              </select>
+            </label>
+            <label
+              v-if="readMode === 'ordinary' || readMode === 'checkmate'"
+              class="sf-t-xs"
+            >
+              Rival
+              <select v-model="readTarget" class="select select-xs">
+                <option :value="null">Choose rival</option>
                 <option
                   v-for="(_, i) in cityView.seats"
                   v-show="i !== active"
@@ -259,6 +301,19 @@
                   :value="i"
                 >
                   {{ name(i) }}
+                </option>
+              </select>
+            </label>
+            <label v-if="readMode === 'fateweaver'" class="sf-t-xs">
+              Location
+              <select v-model="readLane" class="select select-xs">
+                <option :value="null">Choose location</option>
+                <option
+                  v-for="lane in cityView.psychic.capstone?.lanes ?? []"
+                  :key="lane"
+                  :value="lane"
+                >
+                  {{ sfActivity(lane).title }}
                 </option>
               </select>
             </label>
@@ -576,7 +631,9 @@ const loaded = ref(false)
 const allocations = ref<SfDraftAllocation[]>([])
 const investment = ref<SfRoleInvestment>({})
 const selected = ref<SfActivityId | null>(null)
+const readMode = ref<'ordinary' | 'checkmate' | 'fateweaver' | null>(null)
 const readTarget = ref<number | null>(null)
+const readLane = ref<SfActivityId | null>(null)
 const readMove = ref<
   import('~/utils/superfamous/psychicRead').SfReadMove | null
 >(null)
@@ -638,7 +695,9 @@ function portrait(index: number) {
 function pass(index: number) {
   bioTarget.value = null
   active.value = index
+  readMode.value = null
   readTarget.value = null
+  readLane.value = null
   readMove.value = null
   cover.value = humanCount.value > 1 && index >= 0
   warning.value = ''
@@ -744,6 +803,7 @@ function cpu(seat: number) {
     if (
       cmd.type === 'seal' &&
       view.psychic.option &&
+      cmd.readPower === undefined &&
       !cmd.allocations.some((bid) => bid.signature) &&
       view.seats[seat]!.credits >= view.psychic.option.cost + 1
     )
@@ -770,6 +830,14 @@ function seekReward() {
 function seal() {
   if (!city.value || active.value < 0) return
   if (
+    ((readMode.value === 'ordinary' || readMode.value === 'checkmate') &&
+      readTarget.value === null) ||
+    (readMode.value === 'fateweaver' && readLane.value === null)
+  ) {
+    warning.value = 'Choose a target for the psychic ability.'
+    return
+  }
+  if (
     !apply({
       type: 'command',
       seat: active.value,
@@ -777,7 +845,13 @@ function seal() {
         type: 'seal',
         allocations: allocations.value,
         investment: investment.value,
-        ...(readTarget.value === null ? {} : { readTarget: readTarget.value }),
+        ...(readMode.value === 'ordinary' && readTarget.value !== null
+          ? { readTarget: readTarget.value }
+          : readMode.value === 'checkmate' && readTarget.value !== null
+            ? { readPower: 'checkmate', readTarget: readTarget.value }
+            : readMode.value === 'fateweaver' && readLane.value !== null
+              ? { readPower: 'fateweaver', readLane: readLane.value }
+              : {}),
       },
     })
   ) {

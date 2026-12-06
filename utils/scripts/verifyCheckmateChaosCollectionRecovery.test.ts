@@ -1,4 +1,12 @@
 import assert from 'node:assert/strict'
+import { STARTER_DECKS } from '../checkmateChaos/cards'
+import { createCollection } from '../checkmateChaos/collection'
+import {
+  addDeckCard,
+  canAddDeckCard,
+  removeDeckCard,
+  savedDeckCards,
+} from '../checkmateChaos/deckBuilder'
 import {
   clearPendingMutation,
   persistPendingMutation,
@@ -66,3 +74,41 @@ assert.equal(readPendingMutation(storage, 21), null)
 console.log(
   'Checkmate Chaos account-scoped transaction recovery fixtures passed',
 )
+
+const deck = [...STARTER_DECKS[0].cards]
+const account = createCollection()
+let draft: string[] = []
+for (const id of deck) draft = addDeckCard(account, draft, id)
+assert.deepEqual(draft, deck)
+assert.equal(canAddDeckCard(account, draft, deck[0]!), false)
+assert.deepEqual(removeDeckCard(draft, 0), draft.slice(1))
+assert.equal(canAddDeckCard(account, [deck[0]!, deck[0]!], deck[0]!), false)
+assert.equal(canAddDeckCard(account, [], 'not-a-card'), false)
+assert.deepEqual(savedDeckCards(account, { starter: deck }, 'starter'), deck)
+assert.equal(
+  savedDeckCards(account, { starter: deck.slice(1) }, 'starter'),
+  null,
+)
+assert.equal(savedDeckCards(account, {}, '__proto__'), null)
+const save: PendingCollectionMutation = {
+  requestId: 'deck-save',
+  expectedRevision: 2,
+  command: { kind: 'save-deck', deckId: 'my-deck', cards: deck },
+}
+assert.deepEqual(persistPendingMutation(storage, 21, save), save)
+assert.deepEqual(readPendingMutation(storage, 21), save)
+clearPendingMutation(storage, 21, save.requestId)
+const remove: PendingCollectionMutation = {
+  requestId: 'deck-remove',
+  expectedRevision: 3,
+  command: { kind: 'remove-deck', deckId: 'my-deck' },
+}
+assert.deepEqual(persistPendingMutation(storage, 21, remove), remove)
+clearPendingMutation(storage, 21, remove.requestId)
+assert.throws(() =>
+  persistPendingMutation(storage, 21, {
+    ...save,
+    command: { kind: 'save-deck', deckId: 'bad', cards: deck.slice(1) },
+  }),
+)
+console.log('Owned deck composition and durable preset recovery passed')

@@ -98,6 +98,9 @@
             >
               Collection & packs
             </button>
+            <button type="button" class="btn btn-sm" @click="view = 'decks'">
+              Decks
+            </button>
           </div>
           <button
             v-if="constructed.match"
@@ -217,6 +220,7 @@
       </section>
       <CheckmateChaosConstructedPreview v-else-if="view === 'constructed'" />
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
+      <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
     </template>
   </main>
 </template>
@@ -232,7 +236,9 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 const user = useUserStore()
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
-const view = ref<'home' | 'board' | 'collection' | 'constructed'>('home')
+const view = ref<'home' | 'board' | 'collection' | 'constructed' | 'decks'>(
+  'home',
+)
 watch(
   () => user.isAdmin && view.value === 'board' && preview.cpuTurn,
   (active) => {

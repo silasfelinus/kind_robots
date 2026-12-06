@@ -15,6 +15,14 @@ import {
   type PendingCollectionMutation as Pending,
 } from '~/utils/checkmateChaos/collectionRecovery'
 
+import {
+  addDeckCard,
+  canAddDeckCard,
+  deckIdValid,
+  removeDeckCard,
+  savedDeckCards,
+} from '~/utils/checkmateChaos/deckBuilder'
+import { ownsLegalDeck } from '~/utils/checkmateChaos/collection'
 import type { CollectionAwardId } from '~/utils/checkmateChaos/collectionAwards'
 
 type Snapshot = {
@@ -36,6 +44,9 @@ export const useCheckmateChaosCollectionStore = defineStore(
     const busy = ref(false)
     const message = ref('')
     const revealed = ref<string[]>([])
+    const draftCards = ref<string[]>([])
+    const draftId = ref('')
+    const editingId = ref<string | null>(null)
     let generation = 0
     let activated = false
 
@@ -44,6 +55,7 @@ export const useCheckmateChaosCollectionStore = defineStore(
       () => {
         generation++
         snapshot.value = null
+        resetDraft()
         pending.value = null
         busy.value = false
         revealed.value = []
@@ -153,7 +165,23 @@ export const useCheckmateChaosCollectionStore = defineStore(
                 ? 'Award claimed: +' +
                   (response.data.receipt.coins ?? 0) +
                   ' coins.'
-                : 'Sold for ' + (response.data.receipt.coins ?? 0) + ' coins.'
+                : request.command.kind === 'save-deck'
+                  ? 'Deck saved.'
+                  : request.command.kind === 'remove-deck'
+                    ? 'Deck removed.'
+                    : 'Sold for ' +
+                      (response.data.receipt.coins ?? 0) +
+                      ' coins.'
+          if (request.command.kind === 'save-deck') {
+            editingId.value = request.command.deckId
+            draftId.value = request.command.deckId
+            draftCards.value = [...request.command.cards]
+          } else if (
+            request.command.kind === 'remove-deck' &&
+            editingId.value === request.command.deckId
+          ) {
+            resetDraft()
+          }
           pending.value = null
         } else if (response.status === 400 || response.status === 409) {
           pending.value = null
@@ -195,7 +223,84 @@ export const useCheckmateChaosCollectionStore = defineStore(
       await retry()
     }
 
+    function resetDraft() {
+      draftCards.value = []
+      draftId.value = ''
+      editingId.value = null
+    }
+
+    function editDeck(id: string) {
+      if (!snapshot.value || busy.value || pending.value) return
+      const cards = savedDeckCards(
+        snapshot.value.state,
+        snapshot.value.decks,
+        id,
+      )
+      if (!cards) return
+      draftCards.value = cards
+      draftId.value = id
+      editingId.value = id
+    }
+
+    function canAdd(id: string) {
+      return Boolean(
+        snapshot.value &&
+        !busy.value &&
+        !pending.value &&
+        canAddDeckCard(snapshot.value.state, draftCards.value, id),
+      )
+    }
+
+    function addCard(id: string) {
+      if (!snapshot.value || !canAdd(id)) return
+      draftCards.value = addDeckCard(snapshot.value.state, draftCards.value, id)
+    }
+
+    function removeCard(index: number) {
+      if (busy.value || pending.value) return
+      draftCards.value = removeDeckCard(draftCards.value, index)
+    }
+
+    const canSaveDeck = computed(() => {
+      const current = snapshot.value
+      return Boolean(
+        current &&
+        !busy.value &&
+        !pending.value &&
+        deckIdValid(draftId.value) &&
+        ownsLegalDeck(current.state, draftCards.value) &&
+        (editingId.value === draftId.value ||
+          (!Object.hasOwn(current.decks, draftId.value) &&
+            Object.keys(current.decks).length < 24)),
+      )
+    })
+
+    async function saveDraft() {
+      if (!canSaveDeck.value) return
+      await submit({
+        kind: 'save-deck',
+        deckId: draftId.value,
+        cards: [...draftCards.value],
+      })
+    }
+
+    async function deleteDeck(id: string) {
+      if (!snapshot.value || !Object.hasOwn(snapshot.value.decks, id)) return
+      await submit({ kind: 'remove-deck', deckId: id })
+    }
+
     return {
+      draftCards,
+      draftId,
+      editingId,
+      resetDraft,
+      editDeck,
+      canAdd,
+      addCard,
+      removeCard,
+      canSaveDeck,
+      saveDraft,
+      deleteDeck,
       snapshot,
       pending,
       busy,

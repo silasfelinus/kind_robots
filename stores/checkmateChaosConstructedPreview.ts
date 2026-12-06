@@ -1,5 +1,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
+import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
+import { savedDeckCards } from '~/utils/checkmateChaos/deckBuilder'
 import {
   CATALOG_VERSION,
   STARTER_DECKS,
@@ -57,6 +59,8 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     )
     const handoff = ref(false)
     const rotate = ref(true)
+    const collection = useCheckmateChaosCollectionStore()
+    const savedWhiteDeck = ref('')
     const whiteDeck = ref(0)
     const blackDeck = ref(1)
     const selectedCard = ref<string | null>(null)
@@ -221,6 +225,18 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       const white = STARTER_DECKS[whiteDeck.value]
       const black = STARTER_DECKS[blackDeck.value]
       if (!white || !black) return
+      const account = collection.snapshot
+      const custom =
+        mode.value === 'constructed' && savedWhiteDeck.value
+          ? account && !collection.pending && !collection.busy
+            ? savedDeckCards(account.state, account.decks, savedWhiteDeck.value)
+            : null
+          : null
+      if (mode.value === 'constructed' && savedWhiteDeck.value && !custom) {
+        message.value =
+          'Saved deck unavailable. Refresh or select a starter deck.'
+        return
+      }
       reset()
       const config = {
         version: 1 as const,
@@ -234,7 +250,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
           ? createSharedMatch({ ...config, poolVersion: SHARED_POOL_VERSION })
           : createConstructedMatch({
               ...config,
-              decks: { 1: white.cards, [-1]: black.cards },
+              decks: { 1: custom ?? white.cards, [-1]: black.cards },
             })
     }
 
@@ -359,6 +375,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       handoff,
       rotate,
       whiteDeck,
+      savedWhiteDeck,
       blackDeck,
       selectedCard,
       choiceIndex,

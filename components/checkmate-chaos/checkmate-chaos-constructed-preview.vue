@@ -31,10 +31,29 @@
         </p>
         <template v-else>
           <p class="text-sm opacity-70">
-            Choose a legal starter deck for each player.
+            Choose a saved or starter deck for White; Black uses a starter.
           </p>
           <label class="flex items-center justify-between gap-2">
-            White
+            White saved deck
+            <select
+              v-model="preview.savedWhiteDeck"
+              class="select select-bordered"
+            >
+              <option value="">Use starter</option>
+              <option
+                v-for="id in Object.keys(collection.snapshot?.decks ?? {})"
+                :key="id"
+                :value="id"
+              >
+                {{ id }}
+              </option>
+            </select>
+          </label>
+          <label
+            v-if="!preview.savedWhiteDeck"
+            class="flex items-center justify-between gap-2"
+          >
+            White starter
             <select
               v-model.number="preview.whiteDeck"
               class="select select-bordered"
@@ -71,6 +90,9 @@
         >
           Start match
         </button>
+        <p v-if="preview.message" role="alert" class="text-sm">
+          {{ preview.message }}
+        </p>
       </div>
     </div>
     <div
@@ -300,13 +322,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, watch, onBeforeUnmount } from 'vue'
+import { computed, reactive, watch, onBeforeUnmount, onMounted } from 'vue'
+import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
 import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'
 import { STARTER_DECKS, cardById } from '~/utils/checkmateChaos/cards'
 import { moveKey } from '~/utils/checkmateChaos/chess'
 import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const preview = useCheckmateChaosConstructedPreviewStore()
+const collection = useCheckmateChaosCollectionStore()
+onMounted(() => collection.load())
+watch(
+  () => collection.snapshot,
+  (snapshot) => {
+    if (
+      preview.savedWhiteDeck &&
+      !Object.hasOwn(snapshot?.decks ?? {}, preview.savedWhiteDeck)
+    )
+      preview.savedWhiteDeck = ''
+  },
+)
 const missingArt = reactive(new Set<string>())
 watch(
   () => preview.cpuTurn,

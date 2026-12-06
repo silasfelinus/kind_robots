@@ -4,15 +4,16 @@ Android, iOS/iPadOS and Windows apps for Slime City (conductor slime-city/t-113 
 
 ## How it fits together
 
-| Piece                | Where                                                                                                                                                                                                                                                                                                                      |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bundled client build | `KR_APP_BUILD=slime-city` switches `nuxt.config.ts` through `utils/slimeCity/appBuildConfig.ts`: client-only, only `/play/slime-city`, `/play/slime-city-pvp` and `/login`, a curated public folder (`utils/scripts/prepareSlimeCityAppPublic.mjs`, about 1 MB), no service worker. Output: `.output/public`, about 10 MB. |
-| API origin           | An inline head script (`slimeCityAppFetchScript`) rewrites relative `/api/` and `/images/` requests, `src` attributes and inline `url()` styles to `https://kindrobots.org`. Auth is the existing Bearer token; no cookies cross origins.                                                                                  |
-| CORS                 | `server/middleware/slime-city-app-cors.ts` answers only `capacitor://localhost` (iOS) and `https://localhost` (Android and Windows), only for `/api/` and `/images/`, never with credentials.                                                                                                                              |
-| Native lifecycle     | `plugins/slime-city-native.client.ts` (app build only): Android back button, pause radio and synth in the background, refresh an open duel on resume or reconnect, `slimecity://` deep links limited to the game routes, safe-area padding, themed offline sign (`components/slime-city-app-offline.vue`).                 |
-| Android and iOS      | Capacitor 9 project in `apps/slime-city` (`org.kindrobots.slimecity`). No `server.url`: the WebView loads the bundled files, and any other origin opens in the system browser.                                                                                                                                             |
-| Windows              | `apps/slime-city/windows`: a WebView2 host that serves the bundle at `https://localhost` with a single-page fallback, packaged as MSIX. F11 toggles full screen; `slimecity://` links open the game route.                                                                                                                 |
-| Art                  | Icons, adaptive icons, tiles and splash screens are crops of the generated title key art (ArtImage 272640).                                                                                                                                                                                                                |
+| Piece                | Where                                                                                                                                                                                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bundled client build | `KR_APP_BUILD=slime-city` switches `nuxt.config.ts` through `utils/slimeCity/appBuildConfig.ts`: client-only, only `/play/slime-city`, `/play/slime-city-pvp` and `/login`, a curated public folder (`utils/scripts/prepareSlimeCityAppPublic.mjs`, about 1 MB), no service worker. Output: `.output/public`, about 10 MB.                  |
+| API origin           | An inline head script (`slimeCityAppFetchScript`) rewrites relative `/api/` and `/images/` requests, `src` attributes and inline `url()` styles to `https://kindrobots.org`. Auth is the existing Bearer token; no cookies cross origins.                                                                                                   |
+| CORS                 | `server/middleware/slime-city-app-cors.ts` answers only `capacitor://localhost` (iOS) and `https://localhost` (Android and Windows), only for `/api/` and `/images/`, never with credentials.                                                                                                                                               |
+| Native lifecycle     | `plugins/slime-city-native.client.ts` (app build only): Android back button, pause radio and synth in the background, refresh an open duel on resume or reconnect, `slimecity://` deep links limited to the game routes, safe-area padding, themed offline sign (`components/slime-city-app-offline.vue`).                                  |
+| Android and iOS      | Capacitor 9 project in `apps/slime-city` (`org.kindrobots.slimecity`). No `server.url`: the WebView loads the bundled files, and any other origin opens in the system browser.                                                                                                                                                              |
+| Windows              | `apps/slime-city/windows`: a WebView2 host that serves the bundle at `https://localhost` with a single-page fallback, packaged as MSIX. F11 toggles full screen; `slimecity://` links open the game route.                                                                                                                                  |
+| Downloads (APPS tab) | `components/slime-city-downloads.vue`, website only: links the Android APK and the portable Windows zip from the `slime-city-apps` GitHub release (read from the public GitHub API, `utils/slimeCity/appDownloads.ts`) and shows Add to Home Screen steps for iPhone and iPad. Says "not out yet" while the release or an asset is missing. |
+| Art                  | Icons, adaptive icons, tiles and splash screens are crops of the generated title key art (ArtImage 272640).                                                                                                                                                                                                                                 |
 
 ## Building
 
@@ -37,9 +38,14 @@ The Capacitor CLI needs Node 24.
 - `slime-city-web`: the bundled client.
 - `slime-city-android`: `app-debug.apk` and unsigned `app-release.aab`, plus emulator screenshots and logcat from launch, deep link and resume.
 - `slime-city-ios-simulator`: the simulator `.app` and iPhone and iPad screenshots from launch and deep link.
-- `slime-city-windows`: the test-signed MSIX, its `.cer`, and screenshots and a log from install, launch, resize, full screen, protocol launch and uninstall.
+- `slime-city-windows`: the test-signed MSIX, its `.cer`, the portable `SlimeCity-windows-x64.zip`, and screenshots and a log from install, launch, resize, full screen, protocol launch, uninstall and a portable launch.
 
-Nothing is uploaded to a store or published as a GitHub release.
+Nothing is uploaded to a store. The APPS tab expects these public release assets:
+
+- `SlimeCity-android.apk`: the debug APK (debug-signed, so an update needs the old install removed first).
+- `SlimeCity-windows-x64.zip`: the portable Windows build.
+
+Publishing them to the `slime-city-apps` release is not automated yet; it is waiting on the owner's approval.
 
 ## Owner gates (not agent work)
 

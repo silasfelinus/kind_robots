@@ -1,7 +1,11 @@
 import { colorOf, onBoard } from '../chessweeper/chessEngine'
 import { cardById, type InstantEffect } from './cards'
 import type { InstantTargets } from './boardEffects'
-import { applyVariantMove, variantCheck, variantLegalMoves } from './variantMoves'
+import {
+  applyVariantMove,
+  variantCheck,
+  variantLegalMoves,
+} from './variantMoves'
 import {
   pawnTargets,
   prepareCard,
@@ -44,7 +48,7 @@ function* boardTargets(
   const own = squares.filter((sq) => colorOf(b[sq]) === t)
   const pieces = own.filter((sq) => b[sq]!.toLowerCase() !== 'k')
   const empty = squares.filter((sq) => b[sq] === '.')
-  const rank = (sq: number) => t === 1 ? 8 - (sq >> 4) : 1 + (sq >> 4)
+  const rank = (sq: number) => (t === 1 ? 8 - (sq >> 4) : 1 + (sq >> 4))
   const recruits = empty.filter((sq) => rank(sq) >= 2 && rank(sq) <= 4)
 
   if (effect.kind === 'spawn') {

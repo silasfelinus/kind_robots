@@ -1,0 +1,59 @@
+name: Glassboat Boneyard original-art cabinet acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-boneyard-cabinet.yml'
+      - 'utils/scripts/verifyPlumberBoneyardCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberBoneyardOriginals.mjs'
+      - 'utils/scripts/fetchPinnedArtFile.mjs'
+      - 'utils/scripts/verifyPinnedArtFile.test.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-boneyard-cabinet.yml'
+      - 'utils/scripts/verifyPlumberBoneyardCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberBoneyardOriginals.mjs'
+      - 'utils/scripts/fetchPinnedArtFile.mjs'
+      - 'utils/scripts/verifyPinnedArtFile.test.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  boneyard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npx playwright install --with-deps chromium
+      - name: Verify safe original image redirects
+        run: node utils/scripts/verifyPinnedArtFile.test.mjs
+      - name: Verify synthetic fixture without credentials
+        if: github.event_name == 'pull_request'
+        run: node utils/scripts/verifyPlumberBoneyardCabinet.browser.test.mjs
+      - name: Fetch the three existing originals (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_BONEYARD_ORIGINALS: ${{ runner.temp }}/boneyard-originals
+        run: node utils/scripts/fetchPlumberBoneyardOriginals.mjs
+      - name: Verify actual art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_BONEYARD_ORIGINALS: ${{ runner.temp }}/boneyard-originals
+        run: node utils/scripts/verifyPlumberBoneyardCabinet.browser.test.mjs

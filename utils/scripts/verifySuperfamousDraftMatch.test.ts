@@ -203,32 +203,59 @@ for (const power of SF_BID_POWERS) {
     assert.notEqual(showing.total, null)
     assert.equal(
       showing.total,
-      showing.stat + showing.tokens + 2 * showing.armor + showing.die! + (showing.bonus ?? 0),
+      showing.stat +
+        showing.tokens +
+        2 * showing.armor +
+        showing.die! +
+        (showing.bonus ?? 0),
     )
     if (effect.kind === 'stat') assert.equal(showing.stat, stats[effect.value])
     if (effect.kind === 'floor') assert.ok(showing.die! >= effect.value)
     if (effect.kind === 'bonus') assert.equal(showing.bonus, effect.value)
     if (effect.kind === 'rival') assert.equal(showing.stat, 1)
-    if (effect.kind === 'lean' || effect.kind === 'high-stakes') assert.equal(showing.bonus, effect.value)
-    if (effect.kind === 'armor-boost' || effect.kind === 'crowd') assert.equal(showing.bonus, 1)
-    if (effect.kind === 'threat') assert.equal(showing.bonus, Math.min(2, effect.value))
-    if (effect.kind === 'best') assert.equal(showing.stat, Math.max(0, 2 - effect.value))
-    if (effect.kind === 'lean' || effect.kind === 'high-stakes' || effect.kind === 'armor-boost' || effect.kind === 'threat') {
-      const mismatch = sfNewDraftMatch(83, [stats, stats], { players: [power.identity, 'alien-fire'] })
+    if (effect.kind === 'lean' || effect.kind === 'high-stakes')
+      assert.equal(showing.bonus, effect.value)
+    if (effect.kind === 'armor-boost' || effect.kind === 'crowd')
+      assert.equal(showing.bonus, 1)
+    if (effect.kind === 'threat')
+      assert.equal(showing.bonus, Math.min(2, effect.value))
+    if (effect.kind === 'best')
+      assert.equal(showing.stat, Math.max(0, 2 - effect.value))
+    if (
+      effect.kind === 'lean' ||
+      effect.kind === 'high-stakes' ||
+      effect.kind === 'armor-boost' ||
+      effect.kind === 'threat'
+    ) {
+      const mismatch = sfNewDraftMatch(83, [stats, stats], {
+        players: [power.identity, 'alien-fire'],
+      })
       mismatch.seats[0]!.form = power.tier
       mismatch.bidFaces[0] = face
-      const bad = { ...marked, tokens: effect.kind === 'lean' ? 2 : 1, armor: 0 }
+      const bad = {
+        ...marked,
+        tokens: effect.kind === 'lean' ? 2 : 1,
+        armor: 0,
+      }
       assert.equal(sfSealDraftBid(mismatch, 0, [bad]), null)
-      assert.equal(sfSealDraftBid(mismatch, 1, [{id: effect.lane, tokens: 1, armor: 0}]), null)
+      assert.equal(
+        sfSealDraftBid(mismatch, 1, [{ id: effect.lane, tokens: 1, armor: 0 }]),
+        null,
+      )
       assert.ok(sfResolveDraftRound(mismatch))
       assert.equal(mismatch.showings.find((item) => item.seat === 0)?.bonus, 0)
     }
     if (effect.kind === 'double-roll') {
-      const rolls = sfNewDraftMatch(83, [stats, stats], { players: [power.identity, 'alien-fire'] })
+      const rolls = sfNewDraftMatch(83, [stats, stats], {
+        players: [power.identity, 'alien-fire'],
+      })
       rolls.seats[0]!.form = power.tier
       rolls.bidFaces[0] = face
       let calls = 0
-      const higher = sfResolveBidPower(rolls, 0, marked, 0, 1, () => { calls++; return 3 })
+      const higher = sfResolveBidPower(rolls, 0, marked, 0, 1, () => {
+        calls++
+        return 3
+      })
       assert.equal(higher.die, 3)
       assert.equal(calls, 1)
       rolls.seats[0]!.credits = 2

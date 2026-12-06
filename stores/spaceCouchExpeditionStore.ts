@@ -1,5 +1,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
+import { useAchievementStore } from '~/stores/achievementStore'
+import { expeditionAchievements } from '~/utils/gameOfCaptains/multiplayer/expeditionAchievements'
 import {
   applyHumanCommand,
   applyNextCpuCommand,
@@ -24,6 +26,7 @@ export const useSpaceCouchExpeditionStore = defineStore(
     const revealedTo = ref<string | null>(null)
     const loaded = ref(false)
     const notice = ref('')
+    const achievements = useAchievementStore()
     const active = computed(() => {
       const value = record.value
       if (!value) return null
@@ -65,7 +68,12 @@ export const useSpaceCouchExpeditionStore = defineStore(
       }
     }
 
-    function advanceCpu() {
+    function award(before: LocalExpedition, after: LocalExpedition) {
+      for (const code of expeditionAchievements(before, after))
+        void achievements.rewardAchievementByCode(code)
+    }
+
+    function advanceCpu(reward = true) {
       for (let step = 0; step < 16; step++) {
         if (!record.value) return
         const next = applyNextCpuCommand(record.value, SPACE_COUCH_RULES)
@@ -74,8 +82,10 @@ export const useSpaceCouchExpeditionStore = defineStore(
           notice.value = 'CPU turn could not advance: ' + next.error
           return
         }
+        const before = record.value
         record.value = next.record
         persist()
+        if (reward) award(before, next.record)
       }
       if (active.value?.kind === 'cpu')
         notice.value = 'CPU turn paused. Resume to continue.'
@@ -88,7 +98,7 @@ export const useSpaceCouchExpeditionStore = defineStore(
         const saved = localStorage.getItem(SAVE_KEY)
         if (saved) {
           record.value = restoreLocalExpedition(saved)
-          advanceCpu()
+          advanceCpu(false)
         }
       } catch {
         notice.value = 'The saved expedition could not be restored.'
@@ -135,6 +145,7 @@ export const useSpaceCouchExpeditionStore = defineStore(
       record.value = next.record
       if (active.value?.id !== seat.id) conceal()
       persist()
+      award(current, next.record)
       advanceCpu()
     }
 

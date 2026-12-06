@@ -1,7 +1,7 @@
-# Fires the "CI failure fixer" Claude scheduled task the moment any workflow
+# Fires the "PR fixer" Claude scheduled task the moment any workflow
 # fails on an open same-repo pull request (Silas, 2026-12-04).
 # Needs the repo secret CLAUDE_CI_FIXER_TOKEN: the task's API token from
-# claude.ai/code/routines > CI failure fixer > Edit > + > API > Generate token.
+# claude.ai/code/routines > PR fixer > API section.
 # Without it the job logs a notice and does nothing.
 # Opt a PR out with the label `no-ci-fixer`. Stops after MAX_ATTEMPTS per PR.
 name: CI failure dispatch
@@ -39,7 +39,7 @@ jobs:
       RUN_URL: ${{ github.event.workflow_run.html_url }}
       CONCLUSION: ${{ github.event.workflow_run.conclusion }}
       FIXER_TOKEN: ${{ secrets.CLAUDE_CI_FIXER_TOKEN }}
-      FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_01CGsRMmTJbQaxa3aVzTzTk4/fire
+      FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_0129RMKARfhvUTRWk3NQAkdy/fire
       MAX_ATTEMPTS: '3'
     steps:
       - name: Fire the CI failure fixer

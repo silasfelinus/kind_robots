@@ -28,14 +28,12 @@ export default defineEventHandler(async (event) => {
     const matches = await sharedOnlineMatches.list(auth.user.id)
     return {
       success: true,
-      data: matches.map(
-        ({ board, legalActions, result, ...summary }) => ({
-          ...summary,
-          ...(summary.game === 'deepheart'
-            ? { completedOutcome: deepheartOnlineOutcome({ ...summary, result }) }
-            : {}),
-        }),
-      ),
+      data: matches.map(({ board, legalActions, result, ...summary }) => ({
+        ...summary,
+        ...(summary.game === 'deepheart'
+          ? { completedOutcome: deepheartOnlineOutcome({ ...summary, result }) }
+          : {}),
+      })),
     }
   } catch (error) {
     throw translateOnlineMatchError(error)

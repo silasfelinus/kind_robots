@@ -1,4 +1,7 @@
-import { deepheartOnlineOutcome, deepheartOnlineQuestCredit } from '../deepheart/onlineQuestOutcome'
+import {
+  deepheartOnlineOutcome,
+  deepheartOnlineQuestCredit,
+} from '../deepheart/onlineQuestOutcome'
 import { modeQuestProgress } from '../deepheart/modeQuestProgress'
 import { createSoloDelve } from '../deepheart/deckbuilding/soloDelve'
 import { DEEPHEART_COMPETITIVE_RULES as deepheartRules } from '../deepheart/deckbuilding/competitiveDelve'
@@ -311,7 +314,9 @@ const sources: Record<string, string> = {
   'every-villain-tactics': read('stores/everyVillainTacticsStore.ts'),
   'tarot-studio': read('stores/tarotReaderStore.ts'),
   'game-of-captains': read('stores/gameOfCaptainsStore.ts'),
-  deepheart: read('stores/deepheartStore.ts') + read('utils/deepheart/onlineQuestOutcome.ts'),
+  deepheart:
+    read('stores/deepheartStore.ts') +
+    read('utils/deepheart/onlineQuestOutcome.ts'),
 }
 for (const [game, source] of Object.entries(sources)) {
   const watched = questBookBySlug(game)!
@@ -463,25 +468,75 @@ assert.equal(modeQuestProgress('cpu', cpuStart, cpuLoss).cpuVictories, 0)
 assert.deepEqual(modeQuestProgress('cpu', null, cpuFinished), noModeCredit)
 assert.match(sources.deepheart!, /modeQuestProgress\(mode, previous, state\)/)
 
-const finishedOnline = { id: 'online-1', game: 'deepheart', status: 'finished', seatId: 'seat-0', result: { winners: ['seat-0'] } }
+const finishedOnline = {
+  id: 'online-1',
+  game: 'deepheart',
+  status: 'finished',
+  seatId: 'seat-0',
+  result: { winners: ['seat-0'] },
+}
 assert.equal(deepheartOnlineOutcome(finishedOnline), 'win')
-assert.equal(deepheartOnlineOutcome({ ...finishedOnline, seatId: 'seat-1' }), 'completed')
-assert.equal(deepheartOnlineOutcome({ ...finishedOnline, status: 'resigned' }), null)
-assert.equal(deepheartOnlineOutcome({ ...finishedOnline, game: 'game-of-captains' }), null)
+assert.equal(
+  deepheartOnlineOutcome({ ...finishedOnline, seatId: 'seat-1' }),
+  'completed',
+)
+assert.equal(
+  deepheartOnlineOutcome({ ...finishedOnline, status: 'resigned' }),
+  null,
+)
+assert.equal(
+  deepheartOnlineOutcome({ ...finishedOnline, game: 'game-of-captains' }),
+  null,
+)
 assert.equal(deepheartOnlineOutcome({ ...finishedOnline, result: null }), null)
-const credit = deepheartOnlineQuestCredit({ ...finishedOnline, completedOutcome: 'win' })!
-assert.equal(deepheartOnlineQuestCredit({ ...finishedOnline, completedOutcome: null }), null)
-assert.equal(deepheartOnlineQuestCredit({ ...finishedOnline, status: 'playing', completedOutcome: 'win' }), null)
-let onlineQuestState = recordEvergreenReceipt(emptyQuestState(noon), credit.receipt, credit.metrics, noon)
+const credit = deepheartOnlineQuestCredit({
+  ...finishedOnline,
+  completedOutcome: 'win',
+})!
+assert.equal(
+  deepheartOnlineQuestCredit({ ...finishedOnline, completedOutcome: null }),
+  null,
+)
+assert.equal(
+  deepheartOnlineQuestCredit({
+    ...finishedOnline,
+    status: 'playing',
+    completedOutcome: 'win',
+  }),
+  null,
+)
+let onlineQuestState = recordEvergreenReceipt(
+  emptyQuestState(noon),
+  credit.receipt,
+  credit.metrics,
+  noon,
+)
 assert.equal(onlineQuestState.evergreen.counts['online-delve-victory'], 1)
 assert.equal(onlineQuestState.evergreen.counts['online-delve-finished'], 1)
 assert.deepEqual(onlineQuestState.daily.counts, {})
 assert.deepEqual(onlineQuestState.weekly.counts, {})
 onlineQuestState = readQuestState(JSON.stringify(onlineQuestState), tomorrow)
-assert.equal(recordEvergreenReceipt(onlineQuestState, credit.receipt, credit.metrics, tomorrow), onlineQuestState)
+assert.equal(
+  recordEvergreenReceipt(
+    onlineQuestState,
+    credit.receipt,
+    credit.metrics,
+    tomorrow,
+  ),
+  onlineQuestState,
+)
 assert.equal(onlineQuestState.receipts?.length, 1)
-const lossCredit = deepheartOnlineQuestCredit({ ...finishedOnline, seatId: 'seat-1', completedOutcome: 'completed' })!
-const afterLoss = recordEvergreenReceipt(onlineQuestState, lossCredit.receipt, lossCredit.metrics, tomorrow)
+const lossCredit = deepheartOnlineQuestCredit({
+  ...finishedOnline,
+  seatId: 'seat-1',
+  completedOutcome: 'completed',
+})!
+const afterLoss = recordEvergreenReceipt(
+  onlineQuestState,
+  lossCredit.receipt,
+  lossCredit.metrics,
+  tomorrow,
+)
 assert.equal(afterLoss.evergreen.counts['online-delve-finished'], 2)
 assert.equal(afterLoss.evergreen.counts['online-delve-victory'], 1)
 assert.match(deepheartMenu, /recordOnlineQuestOutcomes\(response.data\)/)

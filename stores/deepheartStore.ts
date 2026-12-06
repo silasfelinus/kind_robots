@@ -177,7 +177,8 @@ export const useDeepheartStore = defineStore('deepheart', () => {
   function recordOnlineQuestOutcomes(rows: unknown[]) {
     for (const row of rows) {
       const credit = deepheartOnlineQuestCredit(row)
-      if (credit) quests.recordReceipt(QUEST_GAME, credit.receipt, credit.metrics)
+      if (credit)
+        quests.recordReceipt(QUEST_GAME, credit.receipt, credit.metrics)
     }
   }
 

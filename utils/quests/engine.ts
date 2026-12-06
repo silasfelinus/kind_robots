@@ -282,8 +282,12 @@ export function recordEvergreenReceipt(
   metrics: readonly string[],
   now: Date,
 ): QuestState {
-  if (!validReceipt(receipt) || state.receipts?.includes(receipt) ||
-      (state.receipts?.length ?? 0) >= MAX_RECEIPTS || !metrics.length)
+  if (
+    !validReceipt(receipt) ||
+    state.receipts?.includes(receipt) ||
+    (state.receipts?.length ?? 0) >= MAX_RECEIPTS ||
+    !metrics.length
+  )
     return state
   const current = rollQuestState(state, now)
   let counts = current.evergreen.counts

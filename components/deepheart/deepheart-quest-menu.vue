@@ -21,9 +21,7 @@
         <h2 id="dh-quest-heading" class="text-lg font-bold">
           The Lantern Ledger
         </h2>
-        <p class="text-sm opacity-80">
-          Earn stars in every Deepheart mode.
-        </p>
+        <p class="text-sm opacity-80">Earn stars in every Deepheart mode.</p>
       </div>
       <button
         type="button"
@@ -36,8 +34,12 @@
       </button>
     </header>
     <div v-if="opened" class="dh-quest-body kr-scroll">
-      <p v-if="syncing" class="text-xs opacity-75">Checking completed online matches…</p>
-      <p v-else-if="syncError" class="text-xs opacity-75">Online progress unavailable. Reopen the ledger to retry.</p>
+      <p v-if="syncing" class="text-xs opacity-75">
+        Checking completed online matches…
+      </p>
+      <p v-else-if="syncError" class="text-xs opacity-75">
+        Online progress unavailable. Reopen the ledger to retry.
+      </p>
       <kr-quest-board game="deepheart" />
     </div>
   </dialog>
@@ -66,7 +68,10 @@ async function syncOnline() {
     if (owner === null || epoch !== generation) return
     const response = await performFetch<unknown[]>('/api/online-matches')
     if (epoch !== generation || user.authenticatedUserId !== owner) return
-    if (!response.success || !Array.isArray(response.data)) { syncError.value = true; return }
+    if (!response.success || !Array.isArray(response.data)) {
+      syncError.value = true
+      return
+    }
     deepheart.recordOnlineQuestOutcomes(response.data)
   } catch {
     if (epoch === generation) syncError.value = true

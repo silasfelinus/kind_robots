@@ -4,7 +4,8 @@
 // onto it bounces her far higher than a jump, X lifts and tosses it, Down+X
 // sets it at her feet, a fruit at rest weighs a scale plate, a hit drops it,
 // one lost down a pit grows back home, and the Rootcellar tunnel now opens for
-// a solo player who carries its fruit onto the plate.
+// a solo player who carries its fruit onto the plate. Apricot Slope's picker's
+// ladder climbs from the mid checkpoint to a one-visit canopy shelf.
 import assert from 'node:assert/strict'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
@@ -408,3 +409,77 @@ console.log('save-the-plumber springfruit ok')
   assert.equal(run.fruits.length, 3, 'the ordinary orchard fruit survives')
   assert.equal(run.deaths, 0)
 }
+
+/**
+ * The picker's ladder (GEN2-WORLDS 3-1 mid): from the checkpoint she hops onto
+ * the orchard step, climbs the rope ladder to a canopy shelf, picks its three
+ * apricot tokens once, and walks off onto the hilltop without a hit.
+ */
+{
+  const apricot = CAMPAIGN.find((stage) => stage.code === '3-1')!
+  const LADDER = 120
+  const SHELF = 6
+  for (let row = SHELF; row <= 15; row++)
+    assert.equal(apricot.rows[row]![LADDER], '|', `ladder rung ${row}`)
+  assert.equal(
+    apricot.rows[16]![114],
+    'K',
+    'the ladder stands at the checkpoint',
+  )
+  const run = labRun(apricot)
+  for (let row = SHELF; row <= 15; row++)
+    assert.equal(run.solidAt(LADDER, row), SOLID_LADDER)
+
+  // Start on the checkpoint and hop up onto the orchard step.
+  run.hero.x = 114 * TILE + TILE / 2
+  run.hero.y = 17 * TILE - HERO_TALL
+  run.hero.vx = 0
+  run.hero.vy = 0
+  run.ground = true
+  frame(run, ['right', 'a'], ['a'])
+  for (let i = 0; i < 40; i++) frame(run, ['right', 'a'])
+  walkTo(run, LADDER)
+  assert.ok(run.ground)
+  assert.equal(run.hero.y + HERO_TALL, 16 * TILE, 'she stands on the step')
+
+  // A plain jump at the foot of the ladder never reaches the shelf.
+  const jumpPeak = peakOfJump(run)
+  assert.ok(jumpPeak > SHELF * TILE, 'the shelf is out of jump reach')
+  settle(run)
+
+  walkTo(run, LADDER)
+  frame(run, ['up'])
+  assert.ok(run.climbing, 'up grabs the picker ladder')
+  for (let tick = 0; tick < 240 && run.climbing; tick++) frame(run, ['up'])
+  assert.ok(run.ground)
+  assert.equal(run.hero.y + HERO_TALL, SHELF * TILE, 'she tops the ladder')
+
+  const before = run.tokens
+  walkTo(run, LADDER + 5)
+  assert.equal(run.tokens, before + 3, 'the canopy shelf holds three apricots')
+  assert.equal(run.hero.y + HERO_TALL, SHELF * TILE)
+
+  // Off the far end of the shelf she drops onto the hilltop.
+  for (let i = 0; i < 120 && run.hero.x < 129 * TILE; i++) frame(run, ['right'])
+  settle(run)
+  assert.ok(run.ground)
+  assert.equal(run.hero.y + HERO_TALL, 12 * TILE, 'she lands on the hilltop')
+
+  // Climb again from the step: the apricots are not farmed on a second visit.
+  const picked = run.tokens
+  run.hero.x = LADDER * TILE + TILE / 2
+  run.hero.y = 16 * TILE - HERO_TALL
+  run.hero.vx = 0
+  run.hero.vy = 0
+  settle(run, 10)
+  frame(run, ['up'])
+  assert.ok(run.climbing)
+  for (let tick = 0; tick < 240 && run.climbing; tick++) frame(run, ['up'])
+  assert.equal(run.hero.y + HERO_TALL, SHELF * TILE)
+  walkTo(run, LADDER + 5)
+  assert.equal(run.tokens, picked, 'the shelf apricots cannot be farmed')
+  assert.equal(run.deaths, 0)
+  assert.equal(run.hearts, 3)
+}
+
+console.log('save-the-plumber picker ladder ok')

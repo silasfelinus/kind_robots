@@ -8,6 +8,8 @@ import { emptyInput } from '../types'
 import {
   BONEYARD_ART,
   KELPGLASS_ART,
+  LIGHTHOUSE_ART,
+  lighthouseInteriorArt,
   PLUMBER_ART,
   drawSprite,
   isBoneyardHullCell,
@@ -9262,7 +9264,8 @@ export class PlumberRun implements ArcadeGameInstance {
         : this.stage.code,
       this.camera / max,
       !this.customLevel && !this.endless && !this.highContrast
-        ? bluebellInteriorArt(this.stage.code)
+        ? (lighthouseInteriorArt(this.stage.code) ??
+          bluebellInteriorArt(this.stage.code))
         : null,
     )
     const skyPath =
@@ -9527,9 +9530,12 @@ export class PlumberRun implements ArcadeGameInstance {
         g.lineTo(doorX, lensY + 8)
         g.closePath()
         g.fill()
+        const paintedLens =
+          !this.highContrast &&
+          drawSprite(g, LIGHTHOUSE_ART.lens, lensX, lensY + 8, 24)
         g.fillStyle = '#ffe289'
         g.beginPath()
-        g.arc(lensX, lensY, 6, 0, Math.PI * 2)
+        g.arc(lensX, lensY, paintedLens ? 3 : 6, 0, Math.PI * 2)
         g.fill()
         this.text(g, 'X: STORM THE LENS', center, 11 * TILE, 11, '#ffe289')
         if (this.lighthouseStair?.room === index) {

@@ -161,7 +161,7 @@
             data-testid="visitor-poster-gallery"
           >
             <button
-              v-for="view in advertStore.posters"
+              v-for="view in highlightPosters"
               :key="view.poster.slug"
               type="button"
               aria-haspopup="dialog"
@@ -423,7 +423,11 @@ import {
   DEFAULT_PREFERENCES,
   useAnimationPreferenceStore,
 } from '@/stores/animationPreferenceStore'
-import { advertPlayPath, type AdvertPoster } from '@/utils/adverts/posters'
+import {
+  advertPlayPath,
+  isHighlightPoster,
+  type AdvertPoster,
+} from '@/utils/adverts/posters'
 
 const advertStore = useAdvertStore()
 onMounted(() => void advertStore.loadPublicSelections())
@@ -512,6 +516,9 @@ function toggleAmiButterflies(): void {
 }
 
 const showPosters = ref(false)
+const highlightPosters = computed(() =>
+  advertStore.posters.filter((view) => isHighlightPoster(view.poster)),
+)
 const selectedPoster = ref<AdvertPoster | null>(null)
 const launchDialog = ref<HTMLDialogElement | null>(null)
 const selectedPosterView = computed(() =>
@@ -557,20 +564,10 @@ const features: FeaturedExperience[] = [
     montage: [
       '/images/arcade/games/zuzu-ghost-trail-title.webp',
       '/images/arcade/games/prize-show-panic-title.webp',
-      '/images/arcade/games/zuzu-last-bell-title.webp',
+      '/images/arcade/games/butterfly-joust-title.webp',
     ],
     description:
       'Discover original arcade games, chase high scores and master quick-fire challenges.',
-  },
-  {
-    title: 'Chessweeper',
-    posterSlug: 'chessweeper',
-    tag: 'Chess & puzzle action',
-    category: 'play',
-    route: '/play/chessweeper',
-    image: '/chessweeper/link-preview.webp',
-    description:
-      'Outsmart rival kings, uncover hidden mines and dodge spinning sawblades.',
   },
   {
     title: 'Hopeful Hues',
@@ -664,15 +661,6 @@ const features: FeaturedExperience[] = [
       'Pilot a starfighter through aquatic alien fleets and spectacular boss battles.',
   },
   {
-    title: 'Zuzu Pinball',
-    tag: 'Haunted pinball',
-    category: 'play',
-    route: '/play/zuzu-pinball',
-    image: '/zuzu-pinball/last-bell-cover.webp',
-    description:
-      'Ring the Last Bell, confront the River Croc and chase high scores on a 3D pinball table.',
-  },
-  {
     title: 'Zuzu: Shifting Lands',
     posterSlug: 'shifting-lands',
     tag: 'Board adventure',
@@ -731,24 +719,6 @@ const features: FeaturedExperience[] = [
     image: '/memory-dungeon/link-preview.webp',
     description:
       "Match cards to survive strange realms, unlock rewards and discover the dungeon's secrets.",
-  },
-  {
-    title: 'Mandarin Tutor',
-    tag: 'Language learning',
-    category: 'learn',
-    route: '/play/mandarin',
-    image: '/images/mandarin-tutor/cards/v2/f24c02b7272a3d3004079114.webp',
-    description:
-      'Explore how Chinese characters work and build your Mandarin skills through practice.',
-  },
-  {
-    title: 'Kind Robots Pinball',
-    tag: 'Arcade pinball',
-    category: 'play',
-    route: '/play/arcade?game=kind-pinball',
-    image: '/images/arcade/games/kind-pinball-title.webp',
-    description:
-      'Launch into AMI Village Rescue and chase high scores on an original pinball table.',
   },
 ]
 

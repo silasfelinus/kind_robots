@@ -18,6 +18,7 @@ import {
   ADVERT_SLOT_KEY_PATTERN,
   advertEditDescription,
   advertPlayPath,
+  isHighlightPoster,
   advertEditMarker,
   advertEditTitle,
   advertFontStylesheetUrl,
@@ -448,6 +449,15 @@ assert.match(storeSource, /'\/api\/adverts\/public-art'/)
 const publicHighlights = read('components/home/home-visitor-directory.vue')
 assert.match(publicHighlights, /data-testid="visitor-poster-toggle"/)
 assert.match(publicHighlights, /data-testid="visitor-poster-gallery"/)
+assert.match(publicHighlights, /v-for="view in highlightPosters"/)
+assert.match(publicHighlights, /isHighlightPoster\(view.poster\)/)
+const excludedPosters = ADVERT_POSTERS.filter(
+  (poster) => !isHighlightPoster(poster),
+).map((poster) => poster.slug)
+assert.deepEqual(excludedPosters.sort(), ['chessweeper', 'ruler-hooked'])
+for (const slug of ['mandarin-tutor', 'kind-pinball', 'zuzu-last-bell']) {
+  assert.equal(isHighlightPoster({ slug, name: slug, path: '/' + slug }), false)
+}
 assert.match(publicHighlights, /@click="openPoster\(view.poster\)"/)
 assert.match(publicHighlights, /aria-haspopup="dialog"/)
 assert.match(publicHighlights, /data-testid="visitor-poster-launch"/)

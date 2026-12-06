@@ -608,16 +608,13 @@ for (const route of [
   '/play/shifting-desks',
   '/play/aquarium',
   '/play/memory',
-  '/play/mandarin',
   '/play/emperor-of-dust',
   '/play/crystal-street',
-  '/play/zuzu-pinball',
   '/play/save-the-plumber',
   '/play/rainbow-bullet-hell-space-princess',
   '/play/zuzu-shifting-lands',
   '/play/zuzu-gamebook',
   '/play/ecotone',
-  '/play/arcade?game=kind-pinball',
 ]) {
   assert.ok(
     visitorDirectorySource.includes("route: '" + route + "'"),
@@ -627,7 +624,6 @@ for (const route of [
 for (const image of [
   '/save-the-plumber/maps/world-1.webp',
   '/rainbow-princess-art/hero-pearl-palace.webp',
-  '/zuzu-pinball/last-bell-cover.webp',
 ]) {
   assert.ok(
     visitorDirectorySource.includes("image: '" + image + "'"),
@@ -689,12 +685,23 @@ for (const internal of [
     'private project must not appear as a playable public feature: ' + internal,
   )
 }
-assert.ok(visitorDirectorySource.includes("title: 'Kind Robots Pinball'"))
+for (const route of [
+  '/play/chessweeper',
+  '/play/mandarin',
+  '/play/ruler-hooked',
+  '/play/zuzu-pinball',
+  '/play/arcade?game=kind-pinball',
+]) {
+  assert.ok(
+    !visitorDirectorySource.includes("route: '" + route + "'"),
+    'excluded game must not occupy homepage highlights: ' + route,
+  )
+}
+assert.doesNotMatch(visitorDirectorySource, /zuzu-last-bell-title\.webp/)
 assert.doesNotMatch(visitorDirectorySource, /title: 'The World of Zuzu'/)
 assert.doesNotMatch(visitorDirectorySource, /route: '\/play\/zuzu'/)
 for (const title of [
   'Emperor of Dust',
-  'Zuzu Pinball',
   'Zuzu: Shifting Lands',
   'Zuzu Gamebook',
   'Ecotone: Weird Humboldt',

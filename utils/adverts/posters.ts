@@ -134,6 +134,16 @@ export function advertPlayPath(poster: AdvertPoster): string {
   return `/play${poster.path}`
 }
 
+export function isHighlightPoster(
+  poster: Pick<AdvertPoster, 'slug' | 'name' | 'path'>,
+): boolean {
+  return (
+    !/^(chessweeper|mandarin(?:-tutor)?|ruler-hooked|zuzu-last-bell)$/.test(
+      poster.slug,
+    ) && !/pinball/i.test(`${poster.slug} ${poster.name} ${poster.path}`)
+  )
+}
+
 type CardInput = {
   label: string
   src: string

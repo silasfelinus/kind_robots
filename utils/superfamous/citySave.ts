@@ -62,6 +62,7 @@ function validCommand(value: unknown): value is SfCityCommand {
   if (!record(value)) return false
   switch (value.type) {
     case 'relationship-pass':
+    case 'gadget-pass':
       return true
     case 'relationship':
       return SF_DRAFT_ROLES.some((role) => role === value.role)
@@ -126,6 +127,7 @@ function validCommand(value: unknown): value is SfCityCommand {
     case 'signature-fallback':
       return id(value.rewardId)
     case 'redeem':
+    case 'gadget':
       return id(value.card)
     case 'recruit':
       return (

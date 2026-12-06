@@ -13,6 +13,8 @@ import {
   sfDraftView,
   sfNewDraftMatch,
   sfRedeemDraftGear,
+  sfUseDraftGadget,
+  sfPassDraftGadgets,
   sfResolveDraftRound,
   sfSealDraftBid,
   sfSettleDraftReward,
@@ -114,6 +116,8 @@ export type SfCityCommand =
   | { type: 'encounter'; rewardId: string; option: 0 | 1 }
   | { type: 'gear'; rewardId: string }
   | { type: 'redeem'; card: string }
+  | { type: 'gadget'; card: string }
+  | { type: 'gadget-pass' }
   | {
       type: 'recruit'
       rewardId: string
@@ -322,6 +326,10 @@ export function sfCityCommand(
       return sfClaimDraftGear(match, seat, cmd.rewardId)
     case 'redeem':
       return sfRedeemDraftGear(match, seat, cmd.card)
+    case 'gadget':
+      return sfUseDraftGadget(match, seat, cmd.card)
+    case 'gadget-pass':
+      return sfPassDraftGadgets(match, seat)
     case 'recruit':
       return sfChooseDraftNpc(match, seat, cmd.rewardId, cmd.npc, cmd.role)
     case 'last-call':
@@ -557,6 +565,7 @@ export function sfCityCpuCommand(
     return (
       view.powerOptions[0]?.command ??
       view.relationships.options[0]?.command ??
+      view.gadgetOptions[0]?.command ??
       null
     )
   if (reward.kind === 'gear') return { type: 'gear', rewardId: reward.id }

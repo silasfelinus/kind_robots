@@ -9,7 +9,11 @@
             ◀ Menu
           </button>
           <span>{{
-            mode === 'solo' ? 'Solo Delve' : mode === 'online' ? 'Online Delve' : 'Competitive Delve'
+            mode === 'solo'
+              ? 'Solo Delve'
+              : mode === 'online'
+                ? 'Online Delve'
+                : 'Competitive Delve'
           }}</span>
           <span v-if="solo"
             >Depth {{ solo.depth }} · {{ solo.hp }}/{{ solo.maxHp }} HP ·
@@ -19,7 +23,10 @@
             >Depth {{ board.depth }} · Round {{ board.round }}</span
           >
         </div>
-        <div v-if="onlineMode && (!onlineMatch || onlineMatch.status === 'lobby')" class="online-lobby">
+        <div
+          v-if="onlineMode && (!onlineMatch || onlineMatch.status === 'lobby')"
+          class="online-lobby"
+        >
           <template v-if="online.account.value === null">
             <h2>Online Delve</h2>
             <p>Sign in to invite friends and resume your games.</p>
@@ -27,19 +34,63 @@
           <template v-else-if="!onlineMatch">
             <h2>Choose your rivals</h2>
             <div class="online-seats">
-              <button v-for="(opponent, index) in opponents" :key="index" class="btn btn-sm" :disabled="onlineBusy" @click="opponents.splice(index, 1)">{{ opponentName(opponent) }} ×</button>
-              <button v-if="opponents.length < 3" class="btn btn-sm" @click="opponents.push('cpu')">+ CPU</button>
-              <select v-if="opponents.length < 3" v-model="addFriend" class="select select-sm" aria-label="Select friend">
+              <button
+                v-for="(opponent, index) in opponents"
+                :key="index"
+                class="btn btn-sm"
+                :disabled="onlineBusy"
+                @click="opponents.splice(index, 1)"
+              >
+                {{ opponentName(opponent) }} ×
+              </button>
+              <button
+                v-if="opponents.length < 3"
+                class="btn btn-sm"
+                @click="opponents.push('cpu')"
+              >
+                + CPU
+              </button>
+              <select
+                v-if="opponents.length < 3"
+                v-model="addFriend"
+                class="select select-sm"
+                aria-label="Select friend"
+              >
                 <option :value="null">Choose friend</option>
-                <option v-for="friend in friendsAvailable" :key="friend.id" :value="friend.id">{{ friend.username }}</option>
+                <option
+                  v-for="friend in friendsAvailable"
+                  :key="friend.id"
+                  :value="friend.id"
+                >
+                  {{ friend.username }}
+                </option>
               </select>
-              <button v-if="addFriend !== null && opponents.length < 3" class="btn btn-sm" @click="addOpponent">+ Friend</button>
+              <button
+                v-if="addFriend !== null && opponents.length < 3"
+                class="btn btn-sm"
+                @click="addOpponent"
+              >
+                + Friend
+              </button>
             </div>
-            <button class="btn btn-sm btn-primary" :disabled="onlineBusy || !opponents.length" @click="online.create(opponents)">Create expedition</button>
+            <button
+              class="btn btn-sm btn-primary"
+              :disabled="onlineBusy || !opponents.length"
+              @click="online.create(opponents)"
+            >
+              Create expedition
+            </button>
             <h3>Match inbox</h3>
             <div class="online-inbox kr-scroll">
-              <button v-for="match in inbox" :key="match.id" class="btn btn-sm btn-outline" :disabled="onlineBusy" @click="online.open(match.id)">
-                {{ matchLabel(match.turn) }} · {{ match.seats.length }} seats · Move {{ match.revision }}
+              <button
+                v-for="match in inbox"
+                :key="match.id"
+                class="btn btn-sm btn-outline"
+                :disabled="onlineBusy"
+                @click="online.open(match.id)"
+              >
+                {{ matchLabel(match.turn) }} · {{ match.seats.length }} seats ·
+                Move {{ match.revision }}
               </button>
               <p v-if="!inbox.length">No matches yet.</p>
             </div>
@@ -47,12 +98,46 @@
           <template v-else>
             <h2>Gather your party</h2>
             <div class="online-seats">
-              <span v-for="seat in onlineMatch.seats" :key="seat.id" class="seat-tag">{{ seat.id === onlineMatch.seatId ? 'You' : seat.kind === 'cpu' ? 'CPU' : 'Friend' }} · {{ seat.accepted ? 'Ready' : 'Invited' }}</span>
+              <span
+                v-for="seat in onlineMatch.seats"
+                :key="seat.id"
+                class="seat-tag"
+                >{{
+                  seat.id === onlineMatch.seatId
+                    ? 'You'
+                    : seat.kind === 'cpu'
+                      ? 'CPU'
+                      : 'Friend'
+                }}
+                · {{ seat.accepted ? 'Ready' : 'Invited' }}</span
+              >
             </div>
-            <button v-if="!onlineMatch.accepted" class="btn btn-primary" :disabled="onlineBusy" @click="online.lifecycle('accept')">Accept invitation</button>
-            <button v-if="onlineMatch.owner" class="btn btn-primary" :disabled="onlineBusy || !lobbyReady" @click="online.lifecycle('start')">Start match</button>
-            <p v-if="!lobbyReady">The host starts when all invited players accept.</p>
-            <button class="btn btn-sm" :disabled="onlineBusy" @click="online.close()">Back to inbox</button>
+            <button
+              v-if="!onlineMatch.accepted"
+              class="btn btn-primary"
+              :disabled="onlineBusy"
+              @click="online.lifecycle('accept')"
+            >
+              Accept invitation
+            </button>
+            <button
+              v-if="onlineMatch.owner"
+              class="btn btn-primary"
+              :disabled="onlineBusy || !lobbyReady"
+              @click="online.lifecycle('start')"
+            >
+              Start match
+            </button>
+            <p v-if="!lobbyReady">
+              The host starts when all invited players accept.
+            </p>
+            <button
+              class="btn btn-sm"
+              :disabled="onlineBusy"
+              @click="online.close()"
+            >
+              Back to inbox
+            </button>
           </template>
         </div>
         <div v-else-if="!solo && !record && !onlineMode" class="opening">
@@ -155,14 +240,49 @@
     <div class="choice-deck">
       <div class="deck-controls">
         <template v-if="onlineMode && onlineMatch">
-          <span>{{ matchLabel(onlineMatch.turn) }} · Move {{ onlineMatch.revision }}</span>
-          <span v-if="onlineMatch.missedActions">{{ onlineMatch.missedActions }} actions since last view</span>
-          <button class="btn btn-xs" :disabled="onlineBusy" @click="online.close()">Inbox</button>
-          <button v-if="finished" class="btn btn-xs btn-primary" :disabled="onlineBusy" @click="online.lifecycle('rematch')">Rematch</button>
-          <button v-else-if="!resignConfirm" class="btn btn-xs" @click="resignConfirm = true">Resign / decline</button>
+          <span
+            >{{ matchLabel(onlineMatch.turn) }} · Move
+            {{ onlineMatch.revision }}</span
+          >
+          <span v-if="onlineMatch.missedActions"
+            >{{ onlineMatch.missedActions }} actions since last view</span
+          >
+          <button
+            class="btn btn-xs"
+            :disabled="onlineBusy"
+            @click="online.close()"
+          >
+            Inbox
+          </button>
+          <button
+            v-if="finished"
+            class="btn btn-xs btn-primary"
+            :disabled="onlineBusy"
+            @click="online.lifecycle('rematch')"
+          >
+            Rematch
+          </button>
+          <button
+            v-else-if="!resignConfirm"
+            class="btn btn-xs"
+            @click="resignConfirm = true"
+          >
+            Resign / decline
+          </button>
           <template v-else>
-            <button class="btn btn-xs btn-error" :disabled="onlineBusy" @click="online.lifecycle('resign'); resignConfirm = false">Confirm</button>
-            <button class="btn btn-xs" @click="resignConfirm = false">Cancel</button>
+            <button
+              class="btn btn-xs btn-error"
+              :disabled="onlineBusy"
+              @click="
+                online.lifecycle('resign')
+                resignConfirm = false
+              "
+            >
+              Confirm
+            </button>
+            <button class="btn btn-xs" @click="resignConfirm = false">
+              Cancel
+            </button>
           </template>
         </template>
         <button class="btn btn-xs" :disabled="page === 0" @click="page--">
@@ -188,7 +308,11 @@
           />
           {{ showDeck ? 'Actions' : 'Deck / tiers' }}
         </button>
-        <button v-if="finished && !onlineMode" class="btn btn-sm btn-primary" @click="restart">
+        <button
+          v-if="finished && !onlineMode"
+          class="btn btn-sm btn-primary"
+          @click="restart"
+        >
           New run
         </button>
       </div>
@@ -228,7 +352,9 @@
           >
         </button>
       </div>
-      <p v-if="error || onlineError" role="alert" class="error-line">{{ error || onlineError }}</p>
+      <p v-if="error || onlineError" role="alert" class="error-line">
+        {{ error || onlineError }}
+      </p>
     </div>
     <div
       v-if="inspect"
@@ -305,36 +431,72 @@ const PAGE_SIZE = 5
 const store = useDeepheartStore()
 const userStore = useUserStore()
 const playerId = computed(() => userStore.authenticatedUserId)
-const online = useOnlineGameMatch<ReturnType<typeof rules.playerView>, DelveCommand>(rules.game)
-const { current: onlineMatch, inbox, friends, busy: onlineBusy, error: onlineError } = online
+const online = useOnlineGameMatch<
+  ReturnType<typeof rules.playerView>,
+  DelveCommand
+>(rules.game)
+const {
+  current: onlineMatch,
+  inbox,
+  friends,
+  busy: onlineBusy,
+  error: onlineError,
+} = online
 const onlineMode = computed(() => props.mode === 'online')
-const onlineBoard = computed(() => onlineMode.value ? onlineMatch.value?.board ?? null : null)
-const ownSeat = computed(() => onlineMode.value ? onlineMatch.value?.seatId : 'human')
+const onlineBoard = computed(() =>
+  onlineMode.value ? (onlineMatch.value?.board ?? null) : null,
+)
+const ownSeat = computed(() =>
+  onlineMode.value ? onlineMatch.value?.seatId : 'human',
+)
 const opponents = ref<(number | 'cpu')[]>(['cpu'])
-const friendsAvailable = computed(() => friends.value.filter(friend => !opponents.value.includes(friend.id)))
+const friendsAvailable = computed(() =>
+  friends.value.filter((friend) => !opponents.value.includes(friend.id)),
+)
 const addFriend = ref<number | null>(null)
 function addOpponent() {
-  if (opponents.value.length < 3 && addFriend.value !== null && !opponents.value.includes(addFriend.value)) opponents.value.push(addFriend.value)
+  if (
+    opponents.value.length < 3 &&
+    addFriend.value !== null &&
+    !opponents.value.includes(addFriend.value)
+  )
+    opponents.value.push(addFriend.value)
   addFriend.value = null
 }
 function opponentName(id: number | 'cpu') {
-  return id === 'cpu' ? 'CPU delver' : friends.value.find(friend => friend.id === id)?.username ?? 'Friend'
+  return id === 'cpu'
+    ? 'CPU delver'
+    : (friends.value.find((friend) => friend.id === id)?.username ?? 'Friend')
 }
 function matchLabel(turn: string) {
-  return turn === 'your-turn' ? 'Your turn' : turn === 'waiting' ? 'Waiting for rivals' : turn === 'invited' ? 'Invitation / lobby' : 'Finished'
+  return turn === 'your-turn'
+    ? 'Your turn'
+    : turn === 'waiting'
+      ? 'Waiting for rivals'
+      : turn === 'invited'
+        ? 'Invitation / lobby'
+        : 'Finished'
 }
-const lobbyReady = computed(() => !!onlineMatch.value?.owner && onlineMatch.value.seats.every(seat => seat.accepted))
+const lobbyReady = computed(
+  () =>
+    !!onlineMatch.value?.owner &&
+    onlineMatch.value.seats.every((seat) => seat.accepted),
+)
 const resignConfirm = ref(false)
 const board = computed(() =>
-  onlineMode.value ? onlineBoard.value : record.value && playerId.value !== null
-    ? (matchPlayerView(record.value, rules, playerId.value)?.board ?? null)
-    : null,
+  onlineMode.value
+    ? onlineBoard.value
+    : record.value && playerId.value !== null
+      ? (matchPlayerView(record.value, rules, playerId.value)?.board ?? null)
+      : null,
 )
 const finished = computed(
   () =>
     solo.value?.phase === 'victory' ||
     solo.value?.phase === 'defeat' ||
-    !!board.value?.result || (onlineMode.value && ['finished', 'resigned'].includes(onlineMatch.value?.status ?? '')),
+    !!board.value?.result ||
+    (onlineMode.value &&
+      ['finished', 'resigned'].includes(onlineMatch.value?.status ?? '')),
 )
 const phaseTitle = computed(
   () =>
@@ -489,7 +651,11 @@ const choices = computed<Choice[]>(() => {
       }
     })
   }
-  const view = onlineMode.value ? onlineMatch.value : record.value && playerId.value !== null ? matchPlayerView(record.value, rules, playerId.value) : null
+  const view = onlineMode.value
+    ? onlineMatch.value
+    : record.value && playerId.value !== null
+      ? matchPlayerView(record.value, rules, playerId.value)
+      : null
   if (!view) return []
   return view.legalActions.map((command) => {
     if (command.type === 'hero') {
@@ -618,7 +784,11 @@ function cpuTurns() {
 async function choose(choice: Choice) {
   if (busy.value || onlineBusy.value) return
   if (onlineMode.value) {
-    if (choice.command && await online.command(choice.command as DelveCommand)) page.value = 0
+    if (
+      choice.command &&
+      (await online.command(choice.command as DelveCommand))
+    )
+      page.value = 0
     return
   }
   busy.value = true
@@ -928,10 +1098,38 @@ onMounted(async () => {
   }
 }
 .online-lobby {
-  flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .4rem; text-align: center; background: #160f1bc9;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem;
+  text-align: center;
+  background: #160f1bc9;
 }
-.online-lobby h2 { font-family: Georgia, serif; font-size: clamp(1.1rem, 4cqw, 2rem); }
-.online-seats { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; }
-.seat-tag { border: 1px solid #bc9160; padding: .25rem; font-size: .8rem; }
-.online-inbox { display: flex; flex-direction: column; gap: .25rem; min-height: 0; overflow: auto; max-width: 100%; }
+.online-lobby h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(1.1rem, 4cqw, 2rem);
+}
+.online-seats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.seat-tag {
+  border: 1px solid #bc9160;
+  padding: 0.25rem;
+  font-size: 0.8rem;
+}
+.online-inbox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+  overflow: auto;
+  max-width: 100%;
+}
 </style>

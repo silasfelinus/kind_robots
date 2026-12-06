@@ -127,7 +127,6 @@
                   compact
                 />
               </button>
-              <SlimeCitySoundToggle class="sc-tab-sound" />
               <SlimeCityRadioToggle class="sc-tab-radio" />
             </div>
           </nav>
@@ -1709,8 +1708,7 @@ onUnmounted(() => {
   gap: 0.25rem;
   min-width: 0;
 }
-.sc-tabs .sc-tab-audio .sc-tab-sound,
-.sc-tab-audio .sc-tab-radio {
+.sc-tabs .sc-tab-audio .sc-tab-radio {
   flex: 1 1 0;
   min-width: 0;
 }
@@ -2930,8 +2928,7 @@ onUnmounted(() => {
   .sc-tab-audio {
     gap: 0.15rem;
   }
-  .sc-tabs .sc-tab-audio .sc-tab-sound,
-  .sc-tab-audio .sc-tab-radio {
+  .sc-tabs .sc-tab-audio .sc-tab-radio {
     flex: none;
     min-width: 1.9rem;
   }

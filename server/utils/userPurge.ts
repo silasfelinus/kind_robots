@@ -1,5 +1,7 @@
 // /server/utils/userPurge.ts
 import prisma from './prisma'
+import type { OnlineMatch } from './onlineMatchService'
+import { removeOnlineMatchMember } from './onlineMatchMemberRemoval'
 
 export type UserPurgeCounts = Record<string, number>
 
@@ -13,6 +15,38 @@ export async function deleteUserWithOwnedData(
       const counts: UserPurgeCounts = {}
       const track = (label: string, result: { count: number }) => {
         if (result.count > 0) counts[label] = result.count
+      }
+
+      // Match creation also locks the initiating user. Lock this account
+      // before reading its member index so a concurrent invitation cannot
+      // leave a new payload referencing the deleted account.
+      await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`
+      const matches = await tx.asyncGameMatch.findMany({
+        where: { Members: { some: { userId } } },
+        select: { id: true, revision: true, payload: true },
+      })
+      for (const row of matches) {
+        const next = removeOnlineMatchMember(
+          JSON.parse(row.payload) as OnlineMatch,
+          userId,
+        )
+        const where = { id: row.id, revision: row.revision }
+        const result = next
+          ? await tx.asyncGameMatch.updateMany({
+              where,
+              data: {
+                payload: JSON.stringify(next),
+                status: next.status,
+                revision: { increment: 1 },
+              },
+            })
+          : await tx.asyncGameMatch.deleteMany({ where })
+        // A concurrent accepted action must never be overwritten. Abort the
+        // account transaction so the caller can retry against the latest row.
+        if (result.count !== 1)
+          throw new Error('Online match changed during account deletion.')
+        const label = next ? 'sharedMatchesAnonymized' : 'ownedMatchesDeleted'
+        counts[label] = (counts[label] ?? 0) + 1
       }
 
       track(

@@ -67,6 +67,7 @@
           </button>
         </div>
         <div class="md-bar-end">
+          <memory-dungeon-stage-settings />
           <memory-dungeon-chronicle-trigger />
           <button
             class="btn btn-sm btn-outline"

@@ -4,7 +4,7 @@
       ref="dialButton"
       type="button"
       class="sc-radio-dial"
-      :class="{ on: Boolean(station), off: unavailable }"
+      :class="{ on: sound.sound, off: !sound.sound }"
       :aria-expanded="open"
       aria-haspopup="dialog"
       :aria-label="dialLabel"
@@ -12,8 +12,11 @@
       data-testid="slime-radio-dial"
       @click="togglePanel"
     >
-      <Icon name="kind-icon:boombox" class="sc-radio-icon" />
-      <span class="sc-radio-word">{{ station ? station.dial : 'RADIO' }}</span>
+      <Icon
+        :name="sound.sound ? 'kind-icon:volume-high' : 'kind-icon:volume'"
+        class="sc-radio-icon"
+      />
+      <span class="sc-radio-word">{{ sound.sound ? 'AUDIO' : 'MUTED' }}</span>
     </button>
     <Teleport to="body">
       <div
@@ -27,11 +30,12 @@
         class="sc-radio-panel"
         :style="panelStyle"
         role="dialog"
-        aria-label="Slime City Radio"
+        aria-label="Slime City audio and radio settings"
         data-testid="slime-radio-panel"
         @keydown.esc="closePanel"
       >
-        <p class="sc-radio-panel-heading">Slime City Radio</p>
+        <p class="sc-radio-panel-heading">Audio &amp; Radio</p>
+        <SlimeCitySoundToggle />
         <p v-if="sound.nowPlaying && station" class="sc-radio-panel-now">
           <strong>{{ sound.nowPlaying.title }}</strong>
           · {{ sound.nowPlaying.artist }}
@@ -218,19 +222,18 @@ const nowLine = computed(() => {
 })
 
 const dialLabel = computed(() => {
-  if (unavailable.value) return 'Slime City Radio is unavailable'
-  if (!station.value) return 'Open Slime City Radio'
-  return `Slime City Radio: ${station.value.name}, ${station.value.dial}${
-    nowLine.value ? `, now playing ${nowLine.value}` : ''
-  }. Open the radio.`
+  const state = sound.sound ? 'sound on' : 'muted'
+  const channel = station.value ? `, ${station.value.name}` : ''
+  return `Open Slime City audio and radio settings: ${state}${channel}`
 })
 
 const dialTitle = computed(() => {
-  if (unavailable.value) return 'Radio needs a signed-in account'
-  if (!station.value) return 'Radio off: tap to pick a station'
-  return `${station.value.name} ${station.value.dial}${
+  const state = sound.sound ? 'Sound on' : 'Muted'
+  if (unavailable.value) return `${state} · Audio and radio settings`
+  if (!station.value) return `${state} · Tap for audio and stations`
+  return `${state} · ${station.value.name} ${station.value.dial}${
     nowLine.value ? `\nNow: ${nowLine.value}` : ''
-  }\nTap for stations, skip and stop`
+  }\nTap for audio, stations, skip and stop`
 })
 </script>
 
@@ -258,9 +261,9 @@ const dialTitle = computed(() => {
   white-space: nowrap;
 }
 .sc-radio-dial.on {
-  border-color: #ff7ad977;
-  background: #2a1626;
-  color: #ffb3ec;
+  border-color: #7ba74a77;
+  background: #19271c;
+  color: #dfff93;
 }
 .sc-radio-dial.off {
   opacity: 0.6;
@@ -324,6 +327,9 @@ const dialTitle = computed(() => {
   font-weight: 800;
   letter-spacing: 0.04em;
   text-align: left;
+}
+.sc-radio-panel :deep(.sc-sound-word) {
+  display: inline;
 }
 .sc-radio-panel-row button {
   justify-content: center;

@@ -158,9 +158,20 @@
             "
             class="mt-2 text-xs font-semibold"
           >
-            Peaceful passage requires witness testimony from the House or the
-            Briar patrol. The telegraphed memory-card challenge remains
-            available.
+            Peaceful passage requires witness testimony from the House, the
+            Briar patrol, or trusted Pip with the courier ledger. The
+            telegraphed memory-card challenge remains available.
+          </p>
+          <p
+            v-if="
+              room?.id === 'HD-32' &&
+              world.hasPartyWitness &&
+              !progress?.wardenPassed
+            "
+            class="mt-2 text-xs"
+          >
+            Pip can present the unopened apology and matching ledger as
+            testimony.
           </p>
           <p v-if="room?.id === 'HD-35'" class="mt-2 text-xs">
             Three outcomes have different consequences. The House will keep

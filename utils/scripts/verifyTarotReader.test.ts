@@ -397,7 +397,7 @@ assert.equal(newerTarotSave(olderSave, newerSave), newerSave)
 assert.equal(newerTarotSave(newerSave, olderSave), newerSave)
 assert.equal(newerTarotSave(olderSave, olderSave), olderSave)
 
-// --- Reader personalities (t-019): three tones, every major passage voiced ---
+// --- Reader personalities: five tones, every major passage voiced ---
 assert.deepEqual(
   ORACLE_READER_LIST.map((entry) => entry.id),
   [...ORACLE_READER_IDS],
@@ -450,6 +450,22 @@ assert.equal(readerFor('nobody').id, 'kind')
 assert.equal(sanitizeSettings({}).reader, 'kind')
 assert.equal(sanitizeSettings({ reader: 'celestine' }).reader, 'celestine')
 assert.equal(sanitizeSettings({ reader: 'bogus' }).reader, 'kind')
+assert.equal(ORACLE_READER_LIST.length, 5)
+for (const id of ['nocturne', 'cosmic-rebel'] as const) {
+  const entry = readerFor(id)
+  assert.equal(sanitizeSettings({ reader: id }).reader, id)
+  assert.equal(parseTarotAccountSave({
+    ...emptyTarotSave(),
+    settings: { ...DEFAULT_TAROT_SETTINGS, reader: id },
+  }).settings.reader, id)
+  assert.equal(Object.keys(entry.content.cardText ?? {}).length, 78)
+  for (const card of ORACLE_CARDS) {
+    const voiced = entry.content.cardText?.[card.id]
+    assert.ok(voiced?.upright && voiced.reversed && voiced.prompt)
+    assert.notEqual(voiced.upright, card.upright)
+    assert.notEqual(voiced.reversed, card.reversed)
+  }
+}
 
 // --- Per-reader minor arcana (t-019): every tone voices all 56 minors ---
 const minorIds = ORACLE_CARDS.filter((card) => card.arcana !== 'major').map(

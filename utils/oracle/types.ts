@@ -52,7 +52,7 @@ export type OracleDrawnCard = {
 export type OraclePairKind = 'echo' | 'contrast'
 
 /** The selectable tarot readers; each writes every reading in its own tone. */
-export const ORACLE_READER_IDS = ['kind', 'celestine', 'sprocket'] as const
+export const ORACLE_READER_IDS = ['kind', 'celestine', 'sprocket', 'nocturne', 'cosmic-rebel'] as const
 export type OracleReaderId = (typeof ORACLE_READER_IDS)[number]
 
 /** Everything the engine needs to assemble text; authored elsewhere, shipped as static data. */

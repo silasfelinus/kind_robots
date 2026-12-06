@@ -169,10 +169,10 @@ function enterReading() {
       <div class="mb-1 flex items-baseline justify-between gap-1">
         <h2 class="font-serif text-sm text-primary">Choose your oracle</h2>
         <p class="sanctuary-reader-hint text-xs opacity-80">
-          Three distinct voices
+          {{ store.readers.length }} distinct voices
         </p>
       </div>
-      <div class="grid grid-cols-3 gap-2">
+      <div class="sanctuary-reader-grid grid gap-2">
         <button
           v-for="reader in store.readers"
           :key="reader.id"
@@ -184,6 +184,8 @@ function enterReading() {
           "
           type="button"
           :aria-pressed="store.settings.reader === reader.id"
+          :aria-label="`${reader.name}, ${reader.title}`"
+          :title="reader.tagline"
           @click="store.setReader(reader.id)"
         >
           <img
@@ -246,8 +248,12 @@ function enterReading() {
   font-size: clamp(0.72rem, 2.5cqh, 1.1rem);
 }
 
+.sanctuary-reader-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .sanctuary-portrait {
-  width: clamp(2rem, 8cqh, 5.5rem);
+  width: clamp(2rem, min(7cqh, 6cqw), 4.5rem);
   aspect-ratio: 1;
 }
 
@@ -316,7 +322,7 @@ function enterReading() {
   }
 }
 
-@container (max-width: 42rem) {
+@container (max-width: 64rem) {
   .sanctuary-guide {
     flex-direction: column;
     text-align: center;

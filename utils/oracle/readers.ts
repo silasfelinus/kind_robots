@@ -11,6 +11,8 @@
 import { ORACLE_CONTENT } from './content'
 import { CELESTINE_TONE } from './tones/celestine'
 import { SPROCKET_TONE } from './tones/sprocket'
+import { NOCTURNE_TONE, COSMIC_REBEL_TONE } from './tones/extraReaders'
+import { TAROT_VIEW_ART } from '../tarot/interfaceArt'
 import {
   ORACLE_READER_IDS,
   type OracleContent,
@@ -56,6 +58,14 @@ export const ORACLE_READER_PORTRAITS: Record<
     src: '/images/generated/2026/11/artimage-281798-1e5e0780.webp',
     alt: 'Sprocket, a grinning copper robot comedian in a bow tie, fanning a hand of tarot cards in a spotlight on a little stage',
   },
+  nocturne: {
+    src: TAROT_VIEW_ART.journal.src,
+    alt: 'Midnight journal illustration, temporary Nocturne emblem',
+  },
+  'cosmic-rebel': {
+    src: TAROT_VIEW_ART.chart.src,
+    alt: 'Celestial orrery illustration, temporary Cosmic Rebel emblem',
+  },
 }
 
 const fromTone = (
@@ -84,6 +94,8 @@ export const ORACLE_READERS: Record<OracleReaderId, OracleReader> = {
   },
   celestine: fromTone('celestine', CELESTINE_TONE),
   sprocket: fromTone('sprocket', SPROCKET_TONE),
+  nocturne: fromTone('nocturne', NOCTURNE_TONE),
+  'cosmic-rebel': fromTone('cosmic-rebel', COSMIC_REBEL_TONE),
 }
 
 export const ORACLE_READER_LIST: OracleReader[] = ORACLE_READER_IDS.map(

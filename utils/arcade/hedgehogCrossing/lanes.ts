@@ -660,7 +660,7 @@ export const RAILWAY: readonly LaneSpec[] = [
   countryLane(5, 'barge', 6, 3, 0.3, 'earth'),
   countryLane(4, 'lock', 5, 3, 0, 'sky'),
   countryLane(3, 'swan', 4, 3, 0.5, 'cream'),
-  countryLane(2, 'lock', 5, 3, 0, 'sky'),
+  countryLane(2, 'snapper', 5, 3, 0.35, 'leaf'),
   countryLane(1, 'barge', 6, 3, 0.4, 'rust'),
 ]
 export const FARM: readonly LaneSpec[] = [

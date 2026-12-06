@@ -1,4 +1,4 @@
-# Build the Slime City MSIX for internal testing. The package is signed with a
+# Build the Slime City MSIX for internal testing, plus a portable zip. The package is signed with a
 # throwaway self-signed certificate created on this machine; it is NOT a store
 # or release signature. Usage:
 #   pwsh package.ps1 -Web <bundled web folder> -Out <output folder>
@@ -28,6 +28,16 @@ $msix = Join-Path $Out 'SlimeCity-internal.msix'
 & $makeappx pack /o /d $stage /p $msix
 if ($LASTEXITCODE -ne 0) { throw 'makeappx failed' }
 
+# Portable build for the public download page: the same files without the
+# package manifest, in a "Slime City" folder. Runs from any folder without a
+# certificate (Windows SmartScreen still warns until it is code-signed).
+Remove-Item -Force (Join-Path $stage 'AppxManifest.xml')
+$folder = Join-Path $Out 'Slime City'
+if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }
+Move-Item $stage $folder
+Compress-Archive -Path $folder -DestinationPath (Join-Path $Out 'SlimeCity-windows-x64.zip') -Force
+Remove-Item -Recurse -Force $folder
+
 $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=Kind Robots Internal Test' `
   -KeyUsage DigitalSignature -FriendlyName 'Slime City internal test' `
   -CertStoreLocation 'Cert:\CurrentUser\My' `
@@ -41,5 +51,4 @@ $plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
 & $signtool sign /fd SHA256 /f $pfx /p $plain $msix
 if ($LASTEXITCODE -ne 0) { throw 'signtool failed' }
 Remove-Item -Force $pfx
-Remove-Item -Recurse -Force $stage
 Get-ChildItem $Out | Format-Table Name, Length

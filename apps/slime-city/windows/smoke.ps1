@@ -4,7 +4,8 @@
 param(
   [Parameter(Mandatory = $true)][string]$Msix,
   [Parameter(Mandatory = $true)][string]$Cer,
-  [Parameter(Mandatory = $true)][string]$Out
+  [Parameter(Mandatory = $true)][string]$Out,
+  [string]$Portable
 )
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
@@ -70,3 +71,21 @@ Get-Process -Name 'SlimeCity' -ErrorAction SilentlyContinue | Stop-Process -Forc
 Remove-AppxPackage -Package $pkg.PackageFullName
 if (Get-AppxPackage -Name 'KindRobots.SlimeCity') { throw 'package did not uninstall' }
 'uninstalled cleanly' | Tee-Object -FilePath $log -Append
+
+if ($Portable) {
+  # The public download: unzip anywhere and run, no install or certificate.
+  $dir = Join-Path $env:RUNNER_TEMP 'slime-city-portable'
+  if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
+  Expand-Archive -Path $Portable -DestinationPath $dir
+  $exe = Join-Path $dir 'Slime City\SlimeCity.exe'
+  if (-not (Test-Path $exe)) { throw 'portable zip has no Slime City\SlimeCity.exe' }
+  Start-Process $exe
+  Start-Sleep -Seconds 30
+  $proc = Get-Process -Name 'SlimeCity' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $proc) { throw 'portable SlimeCity.exe is not running' }
+  $proc.Refresh()
+  "portable running title '$($proc.MainWindowTitle)'" | Tee-Object -FilePath $log -Append
+  [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+  Shot 'portable'
+  Get-Process -Name 'SlimeCity' -ErrorAction SilentlyContinue | Stop-Process -Force
+}

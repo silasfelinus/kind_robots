@@ -138,3 +138,41 @@ assert.equal(config.android.webContentsDebuggingEnabled, false)
 console.log(
   'Slime City Capacitor config verified: bundled client, no remote server URL.',
 )
+
+// APPS tab downloads (slime-city/t-119).
+const downloads = await import('../slimeCity/appDownloads')
+const ua = {
+  android:
+    'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36',
+  iphone:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+  ipad: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15',
+  windows:
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+}
+assert.equal(downloads.detectSlimeCityPlatform(ua.android), 'android')
+assert.equal(downloads.detectSlimeCityPlatform(ua.iphone), 'ios')
+assert.equal(downloads.detectSlimeCityPlatform(ua.ipad, 5), 'ios')
+assert.equal(downloads.detectSlimeCityPlatform(ua.ipad, 0), 'other')
+assert.equal(downloads.detectSlimeCityPlatform(ua.windows), 'windows')
+assert.equal(
+  downloads.safeDownloadUrl(
+    'https://github.com/silasfelinus/kind_robots/releases/download/slime-city-apps/SlimeCity-android.apk',
+  ),
+  'https://github.com/silasfelinus/kind_robots/releases/download/slime-city-apps/SlimeCity-android.apk',
+)
+for (const bad of [
+  'http://github.com/x.apk',
+  'https://evil.example/x.apk',
+  'javascript:alert(1)',
+  undefined,
+])
+  assert.equal(downloads.safeDownloadUrl(bad), null, String(bad))
+assert.deepEqual(
+  downloads.SLIME_CITY_DOWNLOADS.map((d) => d.asset),
+  ['SlimeCity-android.apk', 'SlimeCity-windows-x64.zip', null],
+)
+assert.equal(downloads.formatDownloadSize(31 * 1048576), '31 MB')
+console.log(
+  'Slime City APPS tab downloads verified: platform detection, safe links.',
+)

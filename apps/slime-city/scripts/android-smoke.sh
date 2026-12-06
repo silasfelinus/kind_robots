@@ -12,6 +12,9 @@ mkdir -p "$out"
 adb wait-for-device
 adb install -r "$apk"
 adb logcat -c
+# Stream the log from launch so a crash of the app or the emulator itself
+# still leaves evidence behind.
+adb logcat > "$out/logcat-live.txt" 2>&1 &
 adb shell am start -W -n "$pkg/.MainActivity"
 sleep 30
 adb shell pidof "$pkg" > "$out/pid.txt"

@@ -102,6 +102,11 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          ram-size: 4096M
+          heap-size: 576M
+          cores: 4
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           disable-animations: true
           working-directory: apps/slime-city
           script: bash scripts/android-smoke.sh android/app/build/outputs/apk/debug/app-debug.apk ../../android-smoke
@@ -179,7 +184,7 @@ jobs:
         run: apps/slime-city/windows/package.ps1 -Web web -Out windows-out
       - name: Install, launch, resize, full screen, uninstall
         shell: pwsh
-        run: apps/slime-city/windows/smoke.ps1 -Msix windows-out/SlimeCity-internal.msix -Cer windows-out/SlimeCity-internal-test.cer -Out windows-smoke
+        run: apps/slime-city/windows/smoke.ps1 -Msix windows-out/SlimeCity-internal.msix -Cer windows-out/SlimeCity-internal-test.cer -Out windows-smoke -Portable windows-out/SlimeCity-windows-x64.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -406,6 +406,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     | 'rewards'
     | 'tower'
     | 'vs'
+    | 'apps'
   >('home')
   /**
    * JOURNEY is closed to players (utils/slimeCity/journeyGate.ts). Its own
@@ -3138,6 +3139,11 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     view.value = 'rewards'
     void hydrateProgression()
   }
+  /** The APPS tab: native app downloads (website only, slime-city/t-119). */
+  function showApps(): void {
+    stop()
+    view.value = 'apps'
+  }
 
   /** Find the next campaign rival without skipping real city street encounters. */
   function findCampaignBattle(): void {
@@ -4095,6 +4101,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     showCity,
     showCards,
     showRewards,
+    showApps,
     chooseCard,
     closePreview,
     ready,

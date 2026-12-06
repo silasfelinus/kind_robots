@@ -468,10 +468,7 @@ for (const slug of [
   'zuzu-showdown',
   'rainbow-bullet-hell-space-princess',
 ]) {
-  assert.equal(
-    isHighlightPoster({ slug, name: slug, path: '/' + slug }),
-    false,
-  )
+  assert.equal(isHighlightPoster({ slug, name: slug, path: '/' + slug }), false)
 }
 assert.match(publicHighlights, /@click="openPoster\(view.poster\)"/)
 assert.match(publicHighlights, /aria-haspopup="dialog"/)

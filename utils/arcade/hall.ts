@@ -37,8 +37,7 @@ export function arrangeArcadeHall(
   summaries: ArcadeRatingSummaryMap,
 ): ArcadeGameMeta[] {
   return sortArcadeGamesByRating(games, summaries).sort(
-    (a, b) =>
-      featuredRank(a) - featuredRank(b) || shelfRank(a) - shelfRank(b),
+    (a, b) => featuredRank(a) - featuredRank(b) || shelfRank(a) - shelfRank(b),
   )
 }
 

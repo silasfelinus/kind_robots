@@ -73,9 +73,7 @@ for (const game of HALL_PREVIEW_GAMES) {
   assert.ok(game.titleArt)
   assert.ok(!HALL_GAMES.some((scored) => scored.slug === game.slug))
 }
-const ranks = arranged
-  .filter((game) => !isFeaturedCabinet(game))
-  .map(shelfRank)
+const ranks = arranged.filter((game) => !isFeaturedCabinet(game)).map(shelfRank)
 assert.deepEqual(
   ranks,
   [...ranks].sort((a, b) => a - b),

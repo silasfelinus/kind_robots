@@ -130,7 +130,11 @@
         </span>
       </p>
       <ol class="arcade-fame-grid">
-        <li v-for="game in scoredGames" :key="game.slug" class="arcade-fame-card">
+        <li
+          v-for="game in scoredGames"
+          :key="game.slug"
+          class="arcade-fame-card"
+        >
           <NuxtLink
             :to="hallLink(game)"
             class="arcade-fame-game"
@@ -300,7 +304,8 @@ onMounted(async () => {
   // Fall back to per-cabinet boards (or this device's) if the hall of fame
   // could not load.
   if (!store.hallOfFame.length) {
-    for (const game of scoredGames.value) void store.fetchBoard(game.slug, 'all')
+    for (const game of scoredGames.value)
+      void store.fetchBoard(game.slug, 'all')
   }
 })
 </script>

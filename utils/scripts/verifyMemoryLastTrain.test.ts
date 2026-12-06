@@ -433,7 +433,11 @@ assert.deepEqual(
   inventoryResult,
 )
 assert.deepEqual(
-  earnedEarthInventory(inventoryDay, JSON.parse(JSON.stringify(consulted)), inventoryGate),
+  earnedEarthInventory(
+    inventoryDay,
+    JSON.parse(JSON.stringify(consulted)),
+    inventoryGate,
+  ),
   inventoryResult,
 )
 assert.equal(
@@ -442,7 +446,10 @@ assert.equal(
 )
 assert.equal(
   earnedEarthInventory(
-    [...inventoryDay.slice(0, -1), { type: 'choose', key: '5,2', choiceId: 'risk' }],
+    [
+      ...inventoryDay.slice(0, -1),
+      { type: 'choose', key: '5,2', choiceId: 'risk' },
+    ],
     consulted,
     inventoryGate,
   ),
@@ -450,17 +457,27 @@ assert.equal(
 )
 assert.equal(earnedEarthInventory(inventoryDay, consulted, ['e02']), null)
 assert.equal(
-  earnedEarthInventory({ choices: { '5,2': 'care' } }, consulted, inventoryGate),
+  earnedEarthInventory(
+    { choices: { '5,2': 'care' } },
+    consulted,
+    inventoryGate,
+  ),
   null,
 )
 assert.equal(replayEarthJournal('e04', [...consulted, consultation]), null)
 assert.equal(replayEarthJournal('e03', consulted), null)
 assert.equal(
-  replayEarthJournal('e04', [...inventoryNight, { ...consultation, target: '8,7' }]),
+  replayEarthJournal('e04', [
+    ...inventoryNight,
+    { ...consultation, target: '8,7' },
+  ]),
   null,
 )
 assert.equal(
-  replayEarthJournal('e04', [...inventoryNight, { ...consultation, target: '2,4' }]),
+  replayEarthJournal('e04', [
+    ...inventoryNight,
+    { ...consultation, target: '2,4' },
+  ]),
   null,
 )
 const afterDiscovery: EarthJournalAction[] = [
@@ -469,7 +486,4 @@ const afterDiscovery: EarthJournalAction[] = [
   { type: 'choose', key: '1,5', choiceId: 'notice' },
   { type: 'travel', key: '1,4' },
 ]
-assert.equal(
-  replayEarthJournal('e04', [...afterDiscovery, consultation]),
-  null,
-)
+assert.equal(replayEarthJournal('e04', [...afterDiscovery, consultation]), null)

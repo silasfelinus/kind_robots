@@ -158,7 +158,10 @@
           </button>
         </div>
         <div
-          v-if="earth.inventory && (earth.inventory.targets.length || earth.inventory.used)"
+          v-if="
+            earth.inventory &&
+            (earth.inventory.targets.length || earth.inventory.used)
+          "
           class="flex shrink-0 flex-wrap items-center gap-1 border-t border-[#a68a6b]/30 px-2 py-1 text-xs"
           data-testid="memory-earth-inventory"
         >
@@ -172,7 +175,10 @@
             :key="key"
             type="button"
             class="btn btn-xs btn-outline"
-            :aria-label="'Spend your only inventory consultation to preview the category at ' + key"
+            :aria-label="
+              'Spend your only inventory consultation to preview the category at ' +
+              key
+            "
             :data-testid="'memory-earth-inventory-' + key"
             @click="earth.consultInventory(key)"
           >

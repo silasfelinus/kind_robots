@@ -97,9 +97,11 @@ export function replayEarthJournal(
       if (
         action.key !== position ||
         typeof action.target !== 'string' ||
-        !earthInventoryTargets({ progress, position, inventoryTarget }).includes(
-          action.target,
-        )
+        !earthInventoryTargets({
+          progress,
+          position,
+          inventoryTarget,
+        }).includes(action.target)
       )
         return null
       inventoryTarget = action.target

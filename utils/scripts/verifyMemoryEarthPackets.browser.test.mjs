@@ -321,7 +321,10 @@ try {
       await inventory.getByText(/Tool.*consultation spent/).waitFor()
       const afterInventory = await snapshot()
       assert.deepEqual(afterInventory.primary, beforeInventory.primary)
-      assert.deepEqual(afterInventory.inventory.used, { key: '1,5', category: 'Tool' })
+      assert.deepEqual(afterInventory.inventory.used, {
+        key: '1,5',
+        category: 'Tool',
+      })
       await page.reload()
       await ready()
       assert.deepEqual((await snapshot()).inventory, afterInventory.inventory)

@@ -193,7 +193,7 @@
           aria-label="Voyage quests"
         >
           <h2>CAPTAIN'S ASSIGNMENTS</h2>
-          <div class="kr-scroll max-h-64 min-h-0 overflow-y-auto">
+          <div class="max-h-64 min-h-0 overflow-y-auto">
             <kr-quest-board game="game-of-captains" />
           </div>
           <button

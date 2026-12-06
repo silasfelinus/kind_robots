@@ -61,12 +61,12 @@ function enterReading() {
 
 <template>
   <div
-    class="sanctuary @container min-w-0 space-y-3 pb-3"
+    class="sanctuary grid h-full min-h-0 min-w-0 gap-2 overflow-hidden"
     :data-contrast="store.settings.highContrast ? 'high' : undefined"
   >
-    <div class="sanctuary-main grid gap-3">
+    <div class="sanctuary-main grid min-h-0 gap-2">
       <section
-        class="sanctuary-hero relative isolate flex flex-col justify-end overflow-hidden rounded-2xl border border-primary/40 p-4 sm:p-6"
+        class="sanctuary-hero relative isolate flex flex-col justify-end overflow-hidden rounded-2xl border border-primary/40 p-3"
       >
         <img
           :src="store.cosmicSrc('scenes-hero', TAROT_HERO.src)"
@@ -79,18 +79,18 @@ function enterReading() {
           fetchpriority="high"
           @error="store.forgetCosmicArt('scenes-hero')"
         />
-        <div class="relative max-w-md space-y-2">
+        <div class="sanctuary-welcome relative max-w-md space-y-1">
           <p
-            class="text-xs font-semibold uppercase tracking-[0.25em] text-primary"
+            class="sanctuary-kicker text-xs font-semibold uppercase tracking-[0.25em] text-primary"
           >
             A moment for yourself
           </p>
           <h1
-            class="font-serif text-4xl leading-tight text-primary sm:text-5xl"
+            class="sanctuary-title font-serif leading-tight text-primary"
           >
             Kind Tarot
           </h1>
-          <p class="max-w-xs text-sm leading-relaxed text-base-content">
+          <p class="sanctuary-description max-w-xs text-sm leading-snug text-base-content">
             A gentle space to be curious, find perspective and carry a little
             kindness into your day.
           </p>
@@ -102,20 +102,23 @@ function enterReading() {
           >
             Meet today's cards
           </button>
-          <p class="text-xs text-base-content/85">
+          <p class="sanctuary-note text-xs text-base-content/85">
             Reflection, not prediction. The next step is yours.
           </p>
         </div>
       </section>
-      <section aria-label="Explore Kind Tarot" class="@container min-w-0">
-        <h2 class="mb-2 font-serif text-lg text-primary">
+      <section
+        aria-label="Explore Kind Tarot"
+        class="sanctuary-destinations flex min-h-0 min-w-0 flex-col"
+      >
+        <h2 class="mb-1 shrink-0 font-serif text-base text-primary">
           Find your corner of the stars
         </h2>
-        <div class="grid grid-cols-2 gap-2 @lg:grid-cols-3">
+        <div class="sanctuary-room-grid grid min-h-0 flex-1 gap-2">
           <button
             v-for="room in rooms"
             :key="room.id"
-            class="sanctuary-room relative isolate flex min-h-28 flex-col justify-end overflow-hidden rounded-xl border border-primary/30 p-2 text-left focus-visible:outline-2 focus-visible:outline-primary"
+            class="sanctuary-room relative isolate flex min-h-0 min-w-0 flex-col justify-end overflow-hidden rounded-xl border border-primary/30 p-2 text-left focus-visible:outline-2 focus-visible:outline-primary"
             type="button"
             :data-room="room.id"
             @click="emit('visit', room.id)"
@@ -136,38 +139,41 @@ function enterReading() {
               v-if="store.cosmicSrc(`navigation-${room.id}`)"
               :src="store.cosmicSrc(`navigation-${room.id}`)"
               alt=""
-              class="absolute left-2 top-2 size-9 rounded-full border border-primary/50 object-cover shadow-lg"
+              class="sanctuary-emblem absolute right-1 top-1 size-7 rounded-full border border-primary/50 object-cover shadow-lg"
               loading="lazy"
               @error="store.forgetCosmicArt(`navigation-${room.id}`)"
             />
             <span
-              class="font-serif text-sm font-semibold leading-tight text-base-content sm:text-base"
+              class="sanctuary-room-title font-serif font-semibold leading-tight text-base-content"
               >{{ room.title }}</span
             >
-            <span class="mt-1 text-xs leading-tight text-base-content/90">{{
+            <span class="sanctuary-room-note mt-1 text-xs leading-tight text-base-content/90">{{
               room.invitation
             }}</span>
           </button>
         </div>
       </section>
     </div>
-    <section aria-label="Choose your tarot reader">
+    <section
+      class="sanctuary-readers min-w-0"
+      aria-label="Choose your tarot reader"
+    >
       <img
         v-if="store.cosmicSrc('ornaments-divider')"
         :src="store.cosmicSrc('ornaments-divider')"
         alt=""
-        class="mx-auto mb-2 h-5 w-full max-w-72 object-cover object-center"
+        class="sanctuary-divider mx-auto mb-1 h-3 w-full max-w-72 object-cover object-center"
         @error="store.forgetCosmicArt('ornaments-divider')"
       />
-      <div class="mb-2 flex flex-wrap items-baseline justify-between gap-1">
-        <h2 class="font-serif text-lg text-primary">Who shall we sit with?</h2>
-        <p class="text-xs opacity-80">Choose a companion for your reading.</p>
+      <div class="mb-1 flex items-baseline justify-between gap-1">
+        <h2 class="font-serif text-sm text-primary">Choose your oracle</h2>
+        <p class="sanctuary-reader-hint text-xs opacity-80">Three distinct voices</p>
       </div>
-      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+      <div class="grid grid-cols-3 gap-2">
         <button
           v-for="reader in store.readers"
           :key="reader.id"
-          class="sanctuary-guide group flex min-w-0 flex-col overflow-hidden rounded-xl border bg-base-100/90 text-left focus-visible:outline-2 focus-visible:outline-primary"
+          class="sanctuary-guide group flex min-w-0 items-center gap-2 overflow-hidden p-1 rounded-xl border bg-base-100/90 text-left focus-visible:outline-2 focus-visible:outline-primary"
           :class="
             store.settings.reader === reader.id
               ? 'border-primary ring-1 ring-primary'
@@ -184,39 +190,25 @@ function enterReading() {
                 ? reader.name
                 : reader.portrait.alt
             "
-            class="aspect-[3/4] w-full object-cover object-top"
+            class="sanctuary-portrait shrink-0 rounded-lg object-cover object-top"
             loading="lazy"
             @error="store.forgetCosmicArt(`readers-${reader.id}`)"
           />
-          <span class="flex flex-1 flex-col gap-1 p-2">
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
             <span
-              class="font-serif text-sm font-semibold leading-tight text-primary sm:text-lg"
+              class="sanctuary-reader-name font-serif font-semibold leading-tight text-primary"
               >{{ reader.name }}</span
             >
-            <span class="text-xs leading-tight">{{ reader.title }}</span>
-            <span class="hidden text-xs leading-snug opacity-80 sm:block">{{
+            <span class="sanctuary-reader-title text-xs leading-tight">{{ reader.title }}</span>
+            <span class="sanctuary-tagline hidden text-xs leading-snug opacity-80">{{
               reader.tagline
             }}</span>
             <span
               v-if="store.settings.reader === reader.id"
-              class="mt-auto text-xs font-semibold text-primary"
+              class="sanctuary-selected text-[10px] font-semibold text-primary"
               >Your companion</span
             >
           </span>
-        </button>
-      </div>
-      <div
-        class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-base-100/90 p-3"
-      >
-        <p class="min-w-0 flex-1 font-serif text-sm italic leading-relaxed">
-          {{ store.reader.intro }}
-        </p>
-        <button
-          class="btn btn-primary btn-sm"
-          type="button"
-          @click="emit('visit', 'readings')"
-        >
-          Sit together
         </button>
       </div>
     </section>
@@ -224,12 +216,37 @@ function enterReading() {
 </template>
 
 <style scoped>
+.sanctuary {
+  container-type: size;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
 .sanctuary-main {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.sanctuary-room-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.sanctuary-title {
+  font-size: clamp(1.4rem, 6cqh, 3rem);
+}
+
+.sanctuary-room-title,
+.sanctuary-reader-name {
+  font-size: clamp(0.72rem, 2.5cqh, 1.1rem);
+}
+
+.sanctuary-portrait {
+  width: clamp(2rem, 8cqh, 5.5rem);
+  aspect-ratio: 1;
 }
 
 .sanctuary-hero {
-  min-height: clamp(17rem, 36cqw, 29rem);
+  min-height: 0;
   box-shadow: inset 0 0 2rem
     color-mix(in oklab, var(--color-primary) 15%, transparent);
 }
@@ -277,15 +294,48 @@ function enterReading() {
   opacity: 0.12;
 }
 
-@container (min-width: 64rem) {
+@container (min-width: 42rem) {
   .sanctuary-main {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
-  .sanctuary-room {
-    min-height: 7rem;
+  .sanctuary-room-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .sanctuary-guide img {
-    max-height: 12rem;
+}
+
+@container (min-width: 64rem) and (min-height: 30rem) {
+  .sanctuary-tagline {
+    display: block;
+  }
+}
+
+@container (max-width: 42rem) {
+  .sanctuary-guide {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.125rem;
+  }
+  .sanctuary-room-note,
+  .sanctuary-reader-hint,
+  .sanctuary-reader-title,
+  .sanctuary-emblem,
+  .sanctuary-description {
+    display: none;
+  }
+}
+
+@container (max-height: 27rem) {
+  .sanctuary-description,
+  .sanctuary-kicker,
+  .sanctuary-note,
+  .sanctuary-room-note,
+  .sanctuary-divider,
+  .sanctuary-tagline,
+  .sanctuary-reader-title,
+  .sanctuary-selected,
+  .sanctuary-emblem {
+    display: none;
   }
 }
 </style>

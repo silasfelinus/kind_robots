@@ -97,6 +97,18 @@ function reset() {
         Reading
       </legend>
       <label class="flex items-center gap-3">
+        <span class="w-24">Deck</span>
+        <select
+          class="select select-bordered select-sm min-w-0 flex-1"
+          :value="store.activeDeckSlug"
+          @change="store.selectDeck(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="deck in store.decks" :key="deck.slug" :value="deck.slug">
+            {{ deck.title }}
+          </option>
+        </select>
+      </label>
+      <label class="flex items-center gap-3">
         <span class="w-24">Reader</span>
         <select
           class="select select-bordered select-sm"
@@ -119,7 +131,7 @@ function reset() {
       </label>
       <div class="-mt-1 flex items-center gap-3 pl-[6.75rem]">
         <img
-          :src="store.reader.portrait.src"
+          :src="store.cosmicSrc(`readers-${store.reader.id}`, store.reader.portrait.src)"
           :alt="store.reader.portrait.alt"
           class="h-16 w-12 shrink-0 rounded-lg border border-base-content/20 object-cover object-top"
           width="48"

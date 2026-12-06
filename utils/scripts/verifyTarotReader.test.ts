@@ -3,6 +3,7 @@
 // the natal chart engine against known astronomy, and every composed design
 // prompt passing the enqueue-time art prompt contract.
 import assert from 'node:assert/strict'
+import { traditionalMeaning } from '../tarot/traditionalMeanings'
 import { readFileSync } from 'node:fs'
 import { Body, Observer, SearchAltitude } from 'astronomy-engine'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
@@ -858,6 +859,31 @@ assert.equal(
     saved.quests,
   )
   assert.equal(parseTarotAccountSave({ version: 1 }).quests, null)
+}
+
+for (const card of TAROT_CATALOG) {
+  const meaning = traditionalMeaning(card.oracleId)
+  assert.equal(meaning?.title, card.title)
+  assert.ok(meaning?.upright.length)
+  assert.ok(meaning?.reversed.length)
+}
+assert.equal(traditionalMeaning('the-newly-woken')?.title, 'The Fool')
+assert.equal(traditionalMeaning('keeper-of-cogs')?.title, 'Queen of Pentacles')
+assert.equal(traditionalMeaning('not-a-card'), null)
+
+{
+  const page = readFileSync(new URL('../../pages/play/tarot.vue', import.meta.url), 'utf8')
+  const sanctuary = readFileSync(new URL('../../components/tarot/tarot-sanctuary.vue', import.meta.url), 'utf8')
+  const spread = readFileSync(new URL('../../components/tarot/tarot-spread-stage.vue', import.meta.url), 'utf8')
+  assert.match(page, /data-testid="tarot-view-select"/)
+  assert.match(page, /container-type: inline-size/)
+  assert.match(sanctuary, /container-type: size/)
+  assert.match(sanctuary, /grid-template-rows: minmax\(0, 1fr\) auto/)
+  assert.doesNotMatch(page, /tarot-sanctuary class="kr-pane-scroll"/)
+  assert.match(spread, /showModal\(\)/)
+  assert.match(spread, /props.reading.passages\[selectedIndex.value\]/)
+  assert.match(spread, /traditionalMeaning\(selected.value.card.id\)/)
+  assert.match(spread, /aria-label="Close card details"/)
 }
 
 console.log('verifyTarotReader: ok')

@@ -5,40 +5,65 @@
   >
     <div v-if="!preview.match" class="grid min-h-0 flex-1 place-items-center">
       <div class="w-full max-w-lg space-y-4 rounded-2xl bg-base-200 p-4">
-        <p class="text-xl font-bold">Constructed · Pass and play</p>
-        <p class="text-sm opacity-70">
-          Choose a legal starter deck for each player.
+        <p class="text-xl font-bold">
+          {{ preview.mode === 'shared' ? 'Shared' : 'Constructed' }}
         </p>
         <label class="flex items-center justify-between gap-2">
-          White
-          <select
-            v-model.number="preview.whiteDeck"
-            class="select select-bordered"
-          >
-            <option
-              v-for="(deck, i) in STARTER_DECKS"
-              :key="deck.id"
-              :value="i"
-            >
-              {{ deck.title }}
-            </option>
+          Opponent
+          <select v-model="preview.opponent" class="select select-bordered">
+            <option value="local">Pass and play</option>
+            <option value="cpu">Computer</option>
           </select>
         </label>
-        <label class="flex items-center justify-between gap-2">
-          Black
-          <select
-            v-model.number="preview.blackDeck"
-            class="select select-bordered"
-          >
-            <option
-              v-for="(deck, i) in STARTER_DECKS"
-              :key="deck.id"
-              :value="i"
-            >
-              {{ deck.title }}
-            </option>
+        <label
+          v-if="preview.opponent === 'cpu'"
+          class="flex items-center justify-between gap-2"
+        >
+          Difficulty
+          <select v-model="preview.difficulty" class="select select-bordered">
+            <option value="easy">Easy</option>
+            <option value="normal">Normal</option>
+            <option value="hard">Hard</option>
           </select>
         </label>
+        <p v-if="preview.mode === 'shared'" class="text-sm opacity-70">
+          Three public cards. Play one or skip.
+        </p>
+        <template v-else>
+          <p class="text-sm opacity-70">
+            Choose a legal starter deck for each player.
+          </p>
+          <label class="flex items-center justify-between gap-2">
+            White
+            <select
+              v-model.number="preview.whiteDeck"
+              class="select select-bordered"
+            >
+              <option
+                v-for="(deck, i) in STARTER_DECKS"
+                :key="deck.id"
+                :value="i"
+              >
+                {{ deck.title }}
+              </option>
+            </select>
+          </label>
+          <label class="flex items-center justify-between gap-2">
+            Black
+            <select
+              v-model.number="preview.blackDeck"
+              class="select select-bordered"
+            >
+              <option
+                v-for="(deck, i) in STARTER_DECKS"
+                :key="deck.id"
+                :value="i"
+              >
+                {{ deck.title }}
+              </option>
+            </select>
+          </label>
+        </template>
         <button
           type="button"
           class="btn btn-primary w-full"
@@ -83,6 +108,7 @@
             :aria-label="
               squareName(square) + ' ' + (preview.position.b[square] ?? '.')
             "
+            :disabled="preview.cpuTurn || Boolean(preview.match.result)"
             @click="preview.selectSquare(square)"
           >
             <span>{{ glyphs[preview.position.b[square] ?? '.'] }}</span>
@@ -93,7 +119,9 @@
       <div class="kr-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="font-bold" role="status">{{ resultLabel }}</p>
-          <label class="flex items-center gap-1 text-xs"
+          <label
+            v-if="preview.opponent === 'local'"
+            class="flex items-center gap-1 text-xs"
             ><input
               v-model="preview.rotate"
               type="checkbox"
@@ -117,114 +145,148 @@
           </span>
         </div>
         <template v-if="!preview.match.result">
-          <div class="grid grid-cols-3 gap-2" aria-label="Private hand">
+          <div
+            class="grid grid-cols-3 gap-2"
+            :aria-label="
+              preview.mode === 'shared' ? 'Public cards' : 'Private hand'
+            "
+          >
             <div
-              v-for="instance in preview.hand"
-              :key="instance.instanceId"
+              v-for="(instance, index) in preview.handSlots"
+              :key="index"
               class="flex min-w-0 flex-col gap-1"
             >
-              <button
-                type="button"
-                class="overflow-hidden rounded-lg border border-base-content/20 bg-base-200 text-left"
-                :class="{
-                  'ring-2 ring-primary':
-                    preview.selectedCard === instance.instanceId,
-                }"
-                @click="preview.chooseCard(instance.instanceId)"
+              <template v-if="instance">
+                <button
+                  type="button"
+                  :disabled="preview.cpuTurn"
+                  class="overflow-hidden rounded-lg border border-base-content/20 bg-base-200 text-left"
+                  :class="{
+                    'ring-2 ring-primary':
+                      preview.selectedCard === instance.instanceId,
+                  }"
+                  @click="preview.chooseCard(instance.instanceId)"
+                >
+                  <div class="relative aspect-[2/3] max-h-24 bg-base-300">
+                    <img
+                      v-if="!missingArt.has(instance.cardId)"
+                      :src="cardById(instance.cardId)?.artPath"
+                      alt=""
+                      class="h-full w-full object-cover"
+                      @error="missingArt.add(instance.cardId)"
+                    />
+                    <span
+                      v-else
+                      class="absolute inset-0 grid place-items-center text-xs"
+                      >Art pending</span
+                    >
+                  </div>
+                  <span class="block p-1 text-xs font-bold">{{
+                    cardById(instance.cardId)?.title
+                  }}</span>
+                </button>
+                <button
+                  v-if="preview.mode === 'constructed' && !preview.cpuTurn"
+                  type="button"
+                  class="btn btn-xs"
+                  :class="{
+                    'btn-warning': preview.discarded.includes(
+                      instance.instanceId,
+                    ),
+                  }"
+                  :aria-pressed="
+                    preview.discarded.includes(instance.instanceId)
+                  "
+                  @click="preview.toggleDiscard(instance.instanceId)"
+                >
+                  {{
+                    preview.discarded.includes(instance.instanceId)
+                      ? 'Discarding'
+                      : 'Discard'
+                  }}
+                </button>
+              </template>
+              <div
+                v-else
+                class="grid aspect-[2/3] place-items-center rounded-lg border border-dashed border-base-content/20 text-xs"
               >
-                <div class="relative aspect-[2/3] max-h-24 bg-base-300">
-                  <img
-                    v-if="!missingArt.has(instance.cardId)"
-                    :src="cardById(instance.cardId)?.artPath"
-                    alt=""
-                    class="h-full w-full object-cover"
-                    @error="missingArt.add(instance.cardId)"
-                  />
-                  <span
-                    v-else
-                    class="absolute inset-0 grid place-items-center text-xs"
-                    >Art pending</span
-                  >
-                </div>
-                <span class="block p-1 text-xs font-bold">{{
-                  cardById(instance.cardId)?.title
-                }}</span>
-              </button>
+                Empty slot
+              </div>
+            </div>
+          </div>
+          <div v-if="preview.cpuTurn" class="flex flex-col gap-2" role="status">
+            <p>
+              {{ preview.cpuBusy ? 'Computer thinking…' : 'Computer turn' }}
+            </p>
+            <button
+              v-if="!preview.cpuBusy"
+              type="button"
+              class="btn btn-sm"
+              @click="preview.runCpu()"
+            >
+              Retry CPU turn
+            </button>
+          </div>
+          <template v-else>
+            <p v-if="preview.definition" class="text-sm">
+              {{ preview.definition.rules }}
+            </p>
+            <label
+              v-if="preview.choices.length > 1"
+              class="flex flex-col gap-1 text-xs"
+            >
+              Card targets
+              <select
+                class="select select-bordered select-sm w-full"
+                :value="preview.choiceIndex ?? ''"
+                @change="selectOption"
+              >
+                <option value="" disabled>Choose targets</option>
+                <option
+                  v-for="(choice, index) in preview.choices"
+                  :key="index"
+                  :value="index"
+                >
+                  {{ choice.label }}
+                </option>
+              </select>
+            </label>
+            <div
+              v-if="preview.promotionChoices.length"
+              class="flex flex-wrap gap-1"
+            >
               <button
+                v-for="move in preview.promotionChoices"
+                :key="moveKey(move)"
                 type="button"
                 class="btn btn-xs"
-                :class="{
-                  'btn-warning': preview.discarded.includes(
-                    instance.instanceId,
-                  ),
-                }"
-                :aria-pressed="preview.discarded.includes(instance.instanceId)"
-                @click="preview.toggleDiscard(instance.instanceId)"
+                @click="preview.chooseMove(move)"
               >
                 {{
-                  preview.discarded.includes(instance.instanceId)
-                    ? 'Discarding'
-                    : 'Discard'
+                  move.castle
+                    ? 'Castle'
+                    : move.promotion?.toUpperCase() || 'Move'
                 }}
               </button>
             </div>
-          </div>
-          <p v-if="preview.definition" class="text-sm">
-            {{ preview.definition.rules }}
-          </p>
-          <label
-            v-if="preview.choices.length > 1"
-            class="flex flex-col gap-1 text-xs"
-          >
-            Card targets
-            <select
-              class="select select-bordered select-sm w-full"
-              :value="preview.choiceIndex ?? ''"
-              @change="selectOption"
+            <p v-if="preview.placementMove" class="text-sm font-bold">
+              Choose a highlighted pawn placement.
+            </p>
+            <p
+              v-else-if="preview.selectedCard && preview.choiceIndex === null"
+              class="text-xs"
             >
-              <option value="" disabled>Choose targets</option>
-              <option
-                v-for="(choice, index) in preview.choices"
-                :key="index"
-                :value="index"
-              >
-                {{ choice.label }}
-              </option>
-            </select>
-          </label>
-          <div
-            v-if="preview.promotionChoices.length"
-            class="flex flex-wrap gap-1"
-          >
+              Choose a legal card target, or skip.
+            </p>
+            <p v-else class="text-xs">Select a piece, then its destination.</p>
             <button
-              v-for="move in preview.promotionChoices"
-              :key="moveKey(move)"
               type="button"
-              class="btn btn-xs"
-              @click="preview.chooseMove(move)"
+              class="btn btn-sm btn-outline"
+              @click="preview.clearSelection()"
             >
-              {{
-                move.castle ? 'Castle' : move.promotion?.toUpperCase() || 'Move'
-              }}
+              Skip card / clear selection
             </button>
-          </div>
-          <p v-if="preview.placementMove" class="text-sm font-bold">
-            Choose a highlighted pawn placement.
-          </p>
-          <p
-            v-else-if="preview.selectedCard && preview.choiceIndex === null"
-            class="text-xs"
-          >
-            Choose a legal card target, or skip.
-          </p>
-          <p v-else class="text-xs">Select a piece, then its destination.</p>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline"
-            @click="preview.clearSelection()"
-          >
-            Skip card / clear selection
-          </button>
+          </template>
         </template>
         <p v-if="preview.message" role="alert" class="text-sm">
           {{ preview.message }}
@@ -238,7 +300,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, reactive, watch, onBeforeUnmount } from 'vue'
 import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'
 import { STARTER_DECKS, cardById } from '~/utils/checkmateChaos/cards'
 import { moveKey } from '~/utils/checkmateChaos/chess'
@@ -246,6 +308,14 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const preview = useCheckmateChaosConstructedPreviewStore()
 const missingArt = reactive(new Set<string>())
+watch(
+  () => preview.cpuTurn,
+  (turn) => {
+    if (turn) void preview.runCpu()
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => preview.cancelCpu())
 const side = computed(() => (preview.side === 1 ? 'White' : 'Black'))
 const resultLabel = computed(() => {
   const result = preview.match?.result

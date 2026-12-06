@@ -25,3 +25,18 @@ placement, deterministic results, hidden-state invariance and legal
 multi-turn shared simulation. Difficulty values are provisional. Full
 match balance/performance testing and UI/worker/transport integration are
 still needed before task acceptance. No production changes.
+
+## Private browser preview
+
+All four formats offer local or CPU opposition, with the human playing White
+against CPU Black. Shared reuses the card console, retains fixed public row
+slots (including empty slots) and has no private handoff or discard control.
+Constructed retains concealed local handoffs. CPU work runs in a dedicated
+module worker receiving only the active seat projection or orthodox position.
+The store checks the original snapshot and search identity before accepting a
+reply through the authoritative resolver. Leaving or resetting cancels the
+worker; failed or timed-out requests leave the turn unchanged with explicit
+retry. The CPU has a provisional 30-second worker deadline. The in-memory
+preview does not grant rewards, and is not a public launch or a persistent
+network match. Worker bundling, device QA, full match timing and difficulty
+balance remain to be verified.

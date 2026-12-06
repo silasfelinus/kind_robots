@@ -1,0 +1,137 @@
+{
+  "alien-discipline": {
+    "realName": "Zuzu",
+    "base": "Zuzu is a ronin, normally traveling a post apocalyptic world of elder monsters trying to take over the world. He was teleported to our world after an encounter at a demonic monastery, but since he’s in a new world, he’s been acclimating to a very different energy. This world is colorful, and has moments of joy. But he is an assassin at heart, and he will make his mark on our world with the blade.",
+    "rising": {
+      "hero": "The first contracts Zuzu refuses are for people who remind him of the survivors back home. He discovers that protecting a street festival requires the same vigilance as protecting a village from an elder monster, but the festival has much better food.",
+      "villain": "A city full of bright lights is also full of people willing to pay for a quiet death. Zuzu accepts their contracts and discovers that the people smiling at him in daylight are not always the ones worth sparing."
+    },
+    "famous": {
+      "hero": "He becomes the blade between this world and the horrors that follow him through its cracks. There are still people he will kill, but there are now far more people he will not let die.",
+      "villain": "He decides that this world needs an assassin more than it needs another colorful celebrity. The blade becomes a means of deciding whose future gets to exist, and the city's powerful learn to fear an invitation from the little ronin."
+    }
+  },
+  "magic-earth": {
+    "realName": "Agnes",
+    "base": "Granny Mayhem was always careful. She never married, because it seemed so risky. She never flew, because it was dangerous, despite the studies. And besides, people sometimes got kidnapped! When she got her powers, it took Agnes time to realize what it meant to not be hurt. The first time she got hit by a semi, it was accident, but she laughed it off. The third time she did it, she was riding a motorcycle while swigging a liter of vodka. And just before it happened, she yelled, “Hey, watch this!”",
+    "rising": {
+      "hero": "Agnes learns that the most exciting thing about a collapsing building is not being underneath it. It is getting everyone else out before the roof comes down. The rescue crews have to stop asking her to wait outside.",
+      "villain": "Agnes starts charging spectators for the spectacle of her surviving catastrophes. She has forgotten that her audience does not share her invulnerability, and she resents anyone who interrupts a particularly good stunt."
+    },
+    "famous": {
+      "hero": "She has discovered an extraordinary way to spend the years she once thought she was saving: standing between danger and people who are still vulnerable. She is having an indecent amount of fun doing it.",
+      "villain": "What began as an escape from fear has become a conviction that consequences are for other people. Agnes drives straight toward whatever will make the biggest spectacle, and everyone else must get out of her way."
+    }
+  },
+  "alien-social": {
+    "realName": "Assembly",
+    "base": "Assembly doesn’t remember life before it became itselves.  And sometimes it gets confused about what part of itselves are really itself, especially when itselves are arguing. But Assembly’s got the power of large on its side. And it knows how to cloudsource.",
+    "rising": {
+      "hero": "Assembly finds that its many selves can cover a neighborhood in minutes. The argument about which self gets credit gives way to a more interesting question: whether it matters who rescued someone when all of them remember the rescue.",
+      "villain": "Assembly learns that a rumor sounds like a consensus when enough of its selves repeat it. A disagreement inside Assembly begins spilling into the streets as an argument the rest of the city cannot escape."
+    },
+    "famous": {
+      "hero": "Assembly has enough bodies to be a rescue team, a search party and a familiar face waiting at home. It still argues with itself; it just has more reasons to listen.",
+      "villain": "Assembly stops treating disagreement as a necessary part of being itselves. It fills the city's public spaces with its own agreement, leaving everyone else to wonder whether their opinions have become a minority of one."
+    }
+  },
+  "accident-fire": {
+    "base": "Dez used to work the last shift at a kitchen where the grill never cooled. After a gas explosion, he was the only person who walked out of the wreckage. The doctors could not find a burn on him, although the bedclothes caught fire. He still calls his little sister every night, and has learned to hold a phone without melting the case. He wants to cook for people again without having to send them out of the room.",
+    "rising": {
+      "hero": "Dez discovers that his heat can shelter people as well as burn them. He starts joining rescue crews, and learns to trust the person holding the extinguisher.",
+      "villain": "He discovers how quickly a restaurant owner will pay to avoid another fire. It feels uncomfortably close to the way his old employer treated him, which makes the first payment especially satisfying."
+    },
+    "famous": {
+      "hero": "When an entire district catches fire, Dez is the one person who can walk through every door. He makes it his business to learn the names of the people who do not make it out.",
+      "villain": "He becomes a walking threat that no insurance company can price. Every kitchen in the district depends on his goodwill, and the memory of his own helplessness makes him unwilling to surrender that leverage."
+    }
+  },
+  "accident-air": {
+    "base": "Pip was teaching people how to fall when lightning struck her during a jump. The ground has not been able to keep her since. She sleeps with a tether tied to a radiator and finds standing at a bus stop more frightening than being a thousand feet above it. She misses the uncomplicated joy of jumping out of a plane, when getting back down was the entire point.",
+    "rising": {
+      "hero": "She starts catching people who fall, learning to hold still long enough for someone else to feel safe. For the first time since the accident, she considers landing.",
+      "villain": "She learns that an empty room is easy to rob when its occupants cannot breathe. She tells herself she is only taking from people who never had to fear a fall."
+    },
+    "famous": {
+      "hero": "She uses the sky as a public road, carrying supplies and people wherever the streets have failed. A city that once frightened her from below becomes somewhere she chooses to return.",
+      "villain": "She turns the atmosphere into a private territory, controlling who gets to move and who gets to breathe. The idea of touching the ground no longer appeals to her."
+    }
+  },
+  "accident-earth": {
+    "base": "Tug spent nine days beneath a collapsed subway tunnel. In the darkness he counted the names of his crew to keep himself awake, until he realized the stone was counting with him. The rescue team found him alive, with granite growing through his skin. He returned to the tunnels as soon as he could, partly because someone needed to explain to the rock that people were not supposed to be buried in it.",
+    "rising": {
+      "hero": "He learns to feel unstable foundations through his hands and starts bracing tunnels before they fail. The crew gradually stops treating him as a survivor and starts treating him as a colleague.",
+      "villain": "He discovers how much money a developer will pay a man who can make a bad foundation look stable. The buildings he holds up become increasingly dangerous promises."
+    },
+    "famous": {
+      "hero": "He becomes a living foundation for neighborhoods the city would rather demolish. When he takes a stand, he means it literally.",
+      "villain": "He makes the city dependent on his stonework, deciding which streets stay intact and which buildings sink. He has never forgotten the helpless feeling of being buried."
+    }
+  },
+  "accident-water": {
+    "base": "Marisol fell into a cooling pond and came back eleven minutes later, breathing through water that had become part of her body. She can stretch a hand around a corner, but a warm apartment makes her feel thin and unsteady. The sea keeps talking to her in a language she almost understands. She is trying to build a life that does not require choosing between being a person and being a tide.",
+    "rising": {
+      "hero": "She learns to take the shape of a barrier between a flood and a family. Her elastic body makes it possible to reach people a rescue boat cannot.",
+      "villain": "She discovers that water is an excellent way into buildings whose owners have paid to keep everyone out. Every hidden route makes her less willing to accept a locked door."
+    },
+    "famous": {
+      "hero": "She becomes the city's flood defense when the sea rises, using her impossible body to guide the water rather than fight it. People begin recognizing her in the shape of the harbor.",
+      "villain": "She makes the city negotiate with its own waterways. A person who once could not control where she belonged now decides which neighborhoods get to remain dry."
+    }
+  },
+  "accident-discipline": {
+    "base": "Kenji was practicing kendo when a fragment of satellite struck the floor beside him. Now time occasionally seems to snag on the edge of his movements. A cup can take a minute to fall, but an apology still arrives a second too late. He practices because the rules of a duel are among the few things that make sense when the rest of the world refuses to keep the same pace.",
+    "rising": {
+      "hero": "He uses the borrowed moments to intercept dangers others cannot see coming. Saving someone becomes an exercise in deciding which movement matters most.",
+      "villain": "He uses the stolen intervals to gain advantages nobody can explain. A victory that should have been impossible is increasingly more interesting than a fair one."
+    },
+    "famous": {
+      "hero": "He becomes a patient protector who acts in the instant between disaster and recovery. He has learned that slowing time is no substitute for listening.",
+      "villain": "He stops giving people the chance to finish their decisions. To his rivals, a match is over before they realize that the contest has begun."
+    }
+  },
+  "accident-genius": {
+    "base": "Otto was already a terrible chemistry student when she drank a beaker she had been told not to touch. She woke up able to calculate the trajectories of falling furniture and the molecular structure of her breakfast. Her laboratory notes are now brilliant, although the laboratory itself occasionally makes a noise like a frightened animal. She would like to do something worth the trouble of being this clever.",
+    "rising": {
+      "hero": "She builds devices that make ordinary rescue work safer and tests them beside the people who need them. Her most difficult discovery is how to explain an equation without making someone feel stupid.",
+      "villain": "She realizes that inventing a problem and selling its solution is far more profitable than waiting for someone to ask for help. The experiments become larger as the excuses become smaller."
+    },
+    "famous": {
+      "hero": "Her workshop becomes a place where the city's most impossible problems get practical, if alarming, solutions. She keeps a large fire blanket by the door out of respect for experience.",
+      "villain": "She treats the city as a laboratory with an unusually large sample population. When a prototype goes wrong, she is more interested in the data than the damage."
+    }
+  },
+  "accident-birthright": {
+    "base": "Gus inherited an impressive collection of family portraits and absolutely none of the powers they advertised. Then a lightning strike attached his grandfather's cape to his spine. It moves without him, seems to recognize criminals, and sometimes tries to wave to photographers while he is brushing his teeth. Gus has not settled whether he is the next great Valcourt or the cape's latest inconvenient passenger.",
+    "rising": {
+      "hero": "Gus and the cape discover they are much better when they work with other people. He starts asking for help before the cape can drag him into the street.",
+      "villain": "He lets the cape's appetite for applause take over. It becomes difficult to tell whether the famous family is controlling Gus or Gus is using its name as a weapon."
+    },
+    "famous": {
+      "hero": "He accepts that the cape is a partner rather than a proof of his worth. The team he gathers can finally do something his family never managed alone.",
+      "villain": "He gives the cape the public life it wants and keeps the power it brings for himself. Anyone who questions the family legacy finds themselves treated as a threat to the brand."
+    }
+  },
+  "accident-social": {
+    "base": "Fen used to sing outside a broadcasting tower for the price of a hot meal. After the amplifier exploded, the feelings in their songs began arriving inside listeners' bodies. A sad verse can stop a passing crowd in its tracks. Fen misses playing a song for someone who might simply dislike it, and worries that applause has stopped being an honest sound.",
+    "rising": {
+      "hero": "Fen learns to give a frightened crowd the courage to move together without pretending the danger is gone. Other voices become part of the song.",
+      "villain": "Fen starts using a performance to extract whatever reaction the audience was trying to withhold. The distinction between being loved and being obeyed gets thinner."
+    },
+    "famous": {
+      "hero": "Fen becomes the voice people seek when they need the strength to act together. The most important performances end with the audience singing something of its own.",
+      "villain": "Fen can make a city mourn, rage or celebrate on cue. Silence becomes the only protest they cannot easily turn into a chorus."
+    }
+  },
+  "tech-genius": {
+    "base": "Lionel Marsh is a human biomechanical engineer whose spring-loaded F.R.O.G. harness can clear a city block. The nickname Dr. Frog came before the equipment, and he was delighted to discover that the acronym worked. A rival laboratory stole the mobility research he had intended to give away. He is now deciding whether a giant mechanical leap is a useful way to deliver medicine, or a very satisfying way to arrive uninvited at a board meeting.",
+    "rising": {
+      "hero": "Lionel tests his increasingly elaborate machines with the people they were meant to serve. Each successful leap is a small argument against the laboratory that stole his work.",
+      "villain": "He decides that the best response to stolen research is to build something nobody else can reproduce. He grows less interested in sharing the results."
+    },
+    "famous": {
+      "hero": "He develops a workshop of strange mobility devices and becomes famous for arriving wherever ordinary machines cannot go. He still paints a frog on every prototype.",
+      "villain": "He turns his inventions into a private arsenal and makes the rival lab the first demonstration of what happens when someone takes his work. His name is painted on the machinery large enough for the cameras to read."
+    }
+  }
+}

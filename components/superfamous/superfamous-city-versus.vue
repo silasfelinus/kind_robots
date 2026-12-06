@@ -1,6 +1,6 @@
 <template>
   <section
-    class="flex h-full min-h-0 flex-col overflow-hidden"
+    class="relative flex h-full min-h-0 flex-col overflow-hidden"
     data-testid="superfamous-city-versus"
   >
     <header class="sf-rail shrink-0">
@@ -60,12 +60,10 @@
         Choose your identity · Player {{ picks.length + 1 }}
       </h2>
       <div class="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-2">
-        <button
+        <article
           v-for="id in candidates"
           :key="id"
-          type="button"
           class="sf-panel relative isolate min-h-0 overflow-hidden text-left"
-          @click="pick(id)"
         >
           <img
             v-if="sfFormArt(id, 1, 'hero').url"
@@ -73,13 +71,22 @@
             alt=""
             class="absolute inset-0 -z-10 size-full object-cover object-top"
           />
-          <span class="absolute inset-x-0 bottom-0 bg-black/85 p-2">
-            <span class="sf-display block">{{ sfNpc(id).alias }}</span>
-            <span class="sf-t-xs"
-              >{{ sfNpc(id).origin }} · {{ sfNpc(id).affinity }}</span
+          <div class="absolute inset-x-0 bottom-0 bg-black/85 p-2">
+            <button class="w-full text-left" type="button" @click="pick(id)">
+              <span class="sf-display block">{{ sfNpc(id).alias }}</span>
+              <span class="sf-t-xs">
+                {{ sfNpc(id).origin }} · {{ sfNpc(id).affinity }}
+              </span>
+            </button>
+            <button
+              class="sf-ghost sf-t-xs mt-1"
+              type="button"
+              @click="bioTarget = { id, form: 1, face: 'hero' }"
             >
-          </span>
-        </button>
+              Read story
+            </button>
+          </div>
+        </article>
       </div>
     </div>
     <template v-else-if="cityView">
@@ -103,7 +110,13 @@
             class="size-8 shrink-0 rounded-full object-cover"
           />
           <div class="min-w-0">
-            <p class="sf-display sf-t-sm truncate">{{ name(index) }}</p>
+            <button
+              class="sf-display sf-t-sm block max-w-full truncate text-left"
+              type="button"
+              @click="openSeatBiography(index)"
+            >
+              {{ name(index) }}
+            </button>
             <p class="sf-t-xs truncate">
               ★ {{ seat.renown }} · Armor {{ seat.armor }} ·
               {{ seat.alignment }}
@@ -414,6 +427,9 @@
                   </p>
                 </div>
               </div>
+              <p v-if="entry.biography" class="sf-t-sm mt-2">
+                {{ entry.biography }}
+              </p>
               <p class="sf-t-sm mt-2">
                 {{ entry.won }} activities won · {{ entry.missed }} missed ·
                 {{ entry.cleared }} threat tokens cleared
@@ -450,6 +466,39 @@
         </button>
       </div>
     </template>
+    <div
+      v-if="bioTarget && !cover"
+      class="absolute inset-0 z-30 flex items-center justify-center bg-black/80 p-3"
+    >
+      <section
+        class="sf-panel flex max-h-full w-full max-w-2xl flex-col gap-2 p-3"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Character biography"
+        @keydown.esc="bioTarget = null"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="sf-display sf-t-lg">{{ sfNpc(bioTarget.id).alias }}</h2>
+          <button class="sf-ghost" type="button" @click="bioTarget = null">
+            Close
+          </button>
+        </div>
+        <div class="kr-pane-scroll flex min-h-0 flex-1 gap-3">
+          <img
+            v-if="sfFormArt(bioTarget.id, bioTarget.form, bioTarget.face).url"
+            :src="sfFormArt(bioTarget.id, bioTarget.form, bioTarget.face).url ?? undefined"
+            alt=""
+            class="w-1/3 self-start object-contain"
+          />
+          <div class="min-w-0 flex-1">
+            <p class="sf-caps">Form {{ bioTarget.form }}</p>
+            <p class="sf-t-sm">
+              {{ sfBiography(bioTarget.id, bioTarget.form, bioTarget.face) ?? 'This evolution biography is not yet authored.' }}
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
   </section>
 </template>
 
@@ -489,6 +538,7 @@ import {
 } from '~/utils/superfamous/citySave'
 import { sfRelationshipText } from '~/utils/superfamous/cityRelationships'
 import { sfNpc } from '~/utils/superfamous/deck'
+import { sfBiography } from '~/utils/superfamous/biographies'
 import {
   sfFormArt,
   sfHandCandidates,
@@ -519,6 +569,18 @@ const readMove = ref<
   import('~/utils/superfamous/psychicRead').SfReadMove | null
 >(null)
 const warning = ref('')
+const bioTarget = ref<{
+  id: SignaturePowerId
+  form: 1 | 2 | 3
+  face: 'hero' | 'villain'
+} | null>(null)
+function openSeatBiography(index: number) {
+  const id = cityView.value?.cast[index]?.player
+  const player = cityView.value?.seats[index]
+  const face = city.value?.powers[index]?.face
+  if (id && player && face)
+    bioTarget.value = { id, form: player.form, face }
+}
 const candidates = computed(() =>
   hands.value[picks.value.length]
     ? sfHandCandidates(hands.value[picks.value.length]!)
@@ -563,6 +625,7 @@ function portrait(index: number) {
     : null
 }
 function pass(index: number) {
+  bioTarget.value = null
   active.value = index
   readTarget.value = null
   readMove.value = null

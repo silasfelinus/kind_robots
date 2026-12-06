@@ -11,6 +11,7 @@ import {
 } from '../cometAcademy/specialPowers'
 import { promArt } from '../cometAcademy/artManifest'
 import { sfRoleText } from './effects'
+import { SF_BIOGRAPHIES } from './biographies'
 
 export type SfAttributeId =
   'strength' | 'psychic' | 'magic' | 'intellect' | 'agility' | 'rizz'
@@ -303,14 +304,14 @@ export function sfNpc(signature: SignaturePowerId): SfNpc {
     signature,
     alias: arc.hero.alias,
     villainAlias: arc.villain.alias,
-    realName: arc.realName,
+    realName: SF_BIOGRAPHIES[signature]?.realName ?? arc.realName,
     pronouns: arc.pronouns,
     power: signatureById(signature)?.name ?? arc.hero.alias,
     origin: POWER_ORIGINS.find((entry) => entry.id === origin)?.name ?? origin,
     affinity:
       POWER_AFFINITIES.find((entry) => entry.id === affinity)?.name ?? affinity,
     attribute,
-    backstory: arc.backstory,
+    backstory: SF_BIOGRAPHIES[signature]?.base ?? arc.backstory,
     sidekickLine: arc.sidekick,
     romanceLine: arc.romance,
     scheme,

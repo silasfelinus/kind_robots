@@ -60,6 +60,7 @@ import {
   sfSetReviewed,
 } from '../superfamous/reviewProgress'
 import { PROJECT_PLACEMENTS } from '../projectPlacements'
+import { SF_BIOGRAPHIES, sfBiography } from '../superfamous/biographies'
 import { GAME_SAVES } from '../gameSaves/registry'
 
 const fromRoot = (path: string) =>
@@ -69,6 +70,26 @@ assert.equal(SF_ATTRIBUTES.length, 6)
 assert.equal(SF_ROLES.length, 6)
 assert.equal(SF_NPC_DECK.length, 48)
 assert.equal(new Set(SF_NPC_DECK.map((npc) => npc.signature)).size, 48)
+assert.equal(Object.keys(SF_BIOGRAPHIES).length, 12)
+for (const npc of SF_NPC_DECK) {
+  assert.equal(sfBiography(npc.signature, 1, 'hero'), npc.backstory)
+  assert.equal(sfBiography(npc.signature, 1, 'villain'), npc.backstory)
+  if (!SF_BIOGRAPHIES[npc.signature]) {
+    assert.equal(sfBiography(npc.signature, 3, 'hero'), null)
+    continue
+  }
+  const texts = ([2, 3] as const).flatMap((form) =>
+    (['hero', 'villain'] as const).map((face) =>
+      sfBiography(npc.signature, form, face),
+    ),
+  )
+  assert.ok(texts.every((text) => text && text.length > 90))
+  assert.equal(new Set(texts).size, 4)
+}
+assert.ok(sfBiography('alien-discipline', 1, 'hero')?.includes('demonic monastery'))
+assert.ok(sfBiography('magic-earth', 1, 'hero')?.includes('Agnes'))
+assert.ok(sfBiography('alien-social', 1, 'hero')?.includes('itselves'))
+assert.equal(SF_NPC_DECK.find((npc) => npc.signature === 'magic-earth')?.realName, 'Agnes')
 
 const attributeIds = new Set(SF_ATTRIBUTES.map((entry) => entry.id))
 for (const npc of SF_NPC_DECK) {

@@ -43,8 +43,11 @@ export function slimeCityAppConfig(
     ),
     pwa: undefined,
     icon: {
-      ...base.icon,
-      clientBundle: { ...base.icon?.clientBundle, sizeLimitKb: 1024 },
+      ...(base.icon || {}),
+      clientBundle: {
+        ...((base.icon || {}) as { clientBundle?: object }).clientBundle,
+        sizeLimitKb: 1024,
+      },
     },
     dir: { ...(base.dir ?? {}), public: SLIME_CITY_APP_PUBLIC_DIR },
     routeRules: {},
@@ -54,7 +57,7 @@ export function slimeCityAppConfig(
         ...head,
         title: 'Slime City',
         meta: [
-          ...(head.meta ?? []).filter((meta) => meta.name !== 'theme-color'),
+          ...(head.meta ?? []).filter((meta) => meta?.name !== 'theme-color'),
           { name: 'theme-color', content: '#18121e' },
         ],
         link: [],

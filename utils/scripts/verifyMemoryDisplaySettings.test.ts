@@ -250,14 +250,23 @@ for (const stage of [
 console.log('memory display settings and audio: ok')
 
 // Unified collection never unlocks an item simply by browsing it.
-const scrapbook = readFileSync('components/memory-dungeon/scrapbook.vue', 'utf8')
+const scrapbook = readFileSync(
+  'components/memory-dungeon/scrapbook.vue',
+  'utf8',
+)
 assert.match(launcher, /<memory-dungeon-scrapbook\s*\/>/)
 assert.match(overworld, /<memory-dungeon-scrapbook\s*\/>/)
 assert.match(scrapbook, /world\.unlockedRealms\.includes\(realm\.value\)/)
-assert.match(scrapbook, /world\.briarAchievements\.filter\(\(?(medal)\)?\s*=>\s*medal\.earned/)
+assert.match(
+  scrapbook,
+  /world\.briarAchievements\.filter\(\(?(medal)\)?\s*=>\s*medal\.earned/,
+)
 assert.match(scrapbook, /v-for="photo in world\.earthPhotos"/)
 assert.match(scrapbook, /v-for="ending in world\.endingGallery"/)
 assert.match(scrapbook, /v-for="ally in world\.partyOffers\.companions"/)
 assert.match(scrapbook, /memoryCheckpointPreview\(slot\)/)
 assert.match(scrapbook, /trapMemoryDialogTab\(\$event, dialog\)/)
-assert.doesNotMatch(scrapbook, /localStorage|recordEarnedEnding|syncRealmGalleryUnlocks|grantMemoryReward/)
+assert.doesNotMatch(
+  scrapbook,
+  /localStorage|recordEarnedEnding|syncRealmGalleryUnlocks|grantMemoryReward/,
+)

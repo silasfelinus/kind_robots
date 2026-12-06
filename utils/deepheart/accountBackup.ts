@@ -170,8 +170,15 @@ export function parseDeepheartBackup(source: string): DeepheartBackup {
   if (!chronicle || !saves)
     throw new Error('Unsupported Deepheart save version.')
   const quests =
-    raw.quests === undefined ? undefined : readQuestState(raw.quests, new Date())
-  const backup: DeepheartBackup = { kind: 'deepheart', version: 1, chronicle, saves }
+    raw.quests === undefined
+      ? undefined
+      : readQuestState(raw.quests, new Date())
+  const backup: DeepheartBackup = {
+    kind: 'deepheart',
+    version: 1,
+    chronicle,
+    saves,
+  }
   if (quests) backup.quests = quests
   if (raw.kit === undefined) return backup
 

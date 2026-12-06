@@ -9,8 +9,12 @@ import {
 const records = new Map<string, string>()
 const storage = {
   getItem: (key: string) => records.get(key) ?? null,
-  setItem: (key: string, value: string) => { records.set(key, value) },
-  removeItem: (key: string) => { records.delete(key) },
+  setItem: (key: string, value: string) => {
+    records.set(key, value)
+  },
+  removeItem: (key: string) => {
+    records.delete(key)
+  },
 }
 const opening: PendingCollectionMutation = {
   requestId: 'pack-1',
@@ -34,14 +38,31 @@ clearPendingMutation(storage, 21, opening.requestId)
 assert.equal(readPendingMutation(storage, 21), null)
 assert.deepEqual(readPendingMutation(storage, 22), sale)
 assert.throws(() => persistPendingMutation(storage, 10, opening))
-assert.throws(() => persistPendingMutation(storage, 21, {
-  ...sale, command: { kind: 'sell', cardId: 'not-a-card', count: 1 },
-}))
-assert.throws(() => persistPendingMutation(storage, 21, {
-  ...sale, expectedRevision: -1,
-}))
-assert.throws(() => persistPendingMutation({
-  ...storage, setItem: () => { throw new Error('Storage disabled') },
-}, 21, opening))
+assert.throws(() =>
+  persistPendingMutation(storage, 21, {
+    ...sale,
+    command: { kind: 'sell', cardId: 'not-a-card', count: 1 },
+  }),
+)
+assert.throws(() =>
+  persistPendingMutation(storage, 21, {
+    ...sale,
+    expectedRevision: -1,
+  }),
+)
+assert.throws(() =>
+  persistPendingMutation(
+    {
+      ...storage,
+      setItem: () => {
+        throw new Error('Storage disabled')
+      },
+    },
+    21,
+    opening,
+  ),
+)
 assert.equal(readPendingMutation(storage, 21), null)
-console.log('Checkmate Chaos account-scoped transaction recovery fixtures passed')
+console.log(
+  'Checkmate Chaos account-scoped transaction recovery fixtures passed',
+)

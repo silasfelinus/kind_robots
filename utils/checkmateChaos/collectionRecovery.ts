@@ -1,8 +1,7 @@
 import { cardById } from './cards'
 
 export type CollectionMutation =
-  | { kind: 'open' }
-  | { kind: 'sell'; cardId: string; count: number }
+  { kind: 'open' } | { kind: 'sell'; cardId: string; count: number }
 
 export type PendingCollectionMutation = {
   requestId: string
@@ -22,12 +21,14 @@ function accountKey(account: number): string {
 function parsePending(raw: string): PendingCollectionMutation {
   const value = JSON.parse(raw)
   if (
-    !value || typeof value !== 'object' ||
+    !value ||
+    typeof value !== 'object' ||
     typeof value.requestId !== 'string' ||
     !/^[a-zA-Z0-9_-]{1,80}$/.test(value.requestId) ||
     !Number.isSafeInteger(value.expectedRevision) ||
     value.expectedRevision < 0
-  ) throw new Error('Invalid saved transaction')
+  )
+    throw new Error('Invalid saved transaction')
   const command = value.command
   if (!command || typeof command !== 'object') {
     throw new Error('Invalid saved command')
@@ -43,10 +44,11 @@ function parsePending(raw: string): PendingCollectionMutation {
     cardById(command.cardId) &&
     Number.isSafeInteger(command.count) &&
     command.count > 0
-  ) return {
-    ...common,
-    command: { kind: 'sell', cardId: command.cardId, count: command.count },
-  }
+  )
+    return {
+      ...common,
+      command: { kind: 'sell', cardId: command.cardId, count: command.count },
+    }
   throw new Error('Invalid saved command')
 }
 

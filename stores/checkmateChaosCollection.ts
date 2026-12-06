@@ -70,13 +70,17 @@ export const useCheckmateChaosCollectionStore = defineStore(
       }
       if (import.meta.client) {
         try {
-          pending.value = readPendingMutation(window.localStorage, accountId.value)
+          pending.value = readPendingMutation(
+            window.localStorage,
+            accountId.value,
+          )
           if (pending.value) {
             message.value = 'An interrupted transaction is ready to recover.'
             return
           }
         } catch {
-          message.value = 'Transaction recovery storage unavailable; purchases disabled.'
+          message.value =
+            'Transaction recovery storage unavailable; purchases disabled.'
         }
       }
       busy.value = true
@@ -114,10 +118,15 @@ export const useCheckmateChaosCollectionStore = defineStore(
           (response.success &&
             response.data?.state &&
             response.data.receipt?.requestId === request.requestId) ||
-          response.status === 400 || response.status === 409
+          response.status === 400 ||
+          response.status === 409
         if (definitive && import.meta.client) {
           try {
-            clearPendingMutation(window.localStorage, account, request.requestId)
+            clearPendingMutation(
+              window.localStorage,
+              account,
+              request.requestId,
+            )
           } catch {
             // The same request remains safe to replay on the next visit.
           }
@@ -167,7 +176,8 @@ export const useCheckmateChaosCollectionStore = defineStore(
           request,
         )
       } catch {
-        message.value = 'Unable to save recovery information. No transaction sent.'
+        message.value =
+          'Unable to save recovery information. No transaction sent.'
         return
       }
       if (pending.value.requestId !== request.requestId) {

@@ -364,6 +364,8 @@ type Deck = {
   spits: Spit[]
   bombs: Bomb[]
   spores: Spore[]
+  goo: number
+  gooNest: boolean
   clean: boolean
   width: number
   lifts: Lift[]
@@ -519,6 +521,8 @@ function newDeck(width: number): Deck {
     spits: [],
     bombs: [],
     spores: [],
+    goo: 0,
+    gooNest: false,
     clean: false,
     width,
     lifts: [],
@@ -1536,6 +1540,37 @@ class StationSweep implements ArcadeGameInstance {
     for (const deck of this.decks) deck.clean = this.isClean(deck)
   }
 
+  private updateInfestation() {
+    const before = this.decks.map((deck) => deck.goo)
+    for (const [index, deck] of this.decks.entries()) {
+      const neighbours = deck.room
+        ? [deck.room.parent]
+        : deck.doors.map((door) =>
+            door.kind === 'vent' ? door.to : door.room,
+          )
+      const liveSac = deck.sacs.some(
+        (sac) => sac.hatches > 0 && (sac.ceiling || sac.hp > 0),
+      )
+      const source = liveSac || deck.bosses.some((b) => b.kind === 'nestMother')
+      const incoming = neighbours.some((i) => (before[i] ?? 0) >= 30)
+      deck.goo = Math.min(
+        100,
+        deck.goo + (source ? 2 : 0) + (incoming ? 1 : 0),
+      )
+      if (deck.room && deck.goo >= 100 && !deck.gooNest) {
+        deck.gooNest = true
+        deck.sacs.push(this.sac(deck.width / 2, false))
+        deck.clean = false
+      }
+    }
+  }
+
+  private mopGoo(m: Mop) {
+    const deck = this.cur
+    if (Math.abs(m.x - deck.width / 2) > 55 || deck.goo === 0) return
+    deck.goo = Math.max(0, deck.goo - 12)
+  }
+
   private isClean(d: Deck): boolean {
     return (
       !d.bosses.length &&
@@ -1777,6 +1812,8 @@ class StationSweep implements ArcadeGameInstance {
     for (const m of this.mops) this.updateMop(m, frames[m.seat] ?? idleFrame())
     this.updateCrew()
     this.updateJob()
+    if (this.level >= 3 && sweeping && this.tick % 60 === 0)
+      this.updateInfestation()
     for (let d = 0; d < this.decks.length; d++) {
       this.use(d)
       if (!this.here().length) continue
@@ -1873,8 +1910,10 @@ class StationSweep implements ArcadeGameInstance {
     this.move(m, controls)
     this.tryEmptyBin(m)
     if (m.ride) return
-    if (controls.pressed.a || (controls.held.a && m.fireCooldown === 0))
+    if (controls.pressed.a || (controls.held.a && m.fireCooldown === 0)) {
+      if (this.level >= 3 && m.crouch) this.mopGoo(m)
       this.fire(m)
+    }
     if (m.tool) this.useTool(m, controls)
   }
 
@@ -3131,8 +3170,13 @@ class StationSweep implements ArcadeGameInstance {
     const health =
       inPlay.reduce((sum, o) => sum + Math.max(0, o.health), 0) /
       Math.max(1, inPlay.length)
+    const cleanPct = Math.round(
+      100 - this.decks.reduce((sum, deck) => sum + deck.goo, 0) /
+        this.decks.length,
+    )
     const bonus =
       3000 * this.level +
+      (this.level >= 3 ? cleanPct * 10 : 0) +
       Math.round(health) * 10 +
       Math.floor(this.timer / 60) * 10 * this.level
     this.addScore(bonus, at.x, at.y - 50)
@@ -3143,7 +3187,10 @@ class StationSweep implements ArcadeGameInstance {
     this.clear = CLEAR_TICKS
     this.banner = {
       text: 'STATION CLEAN!',
-      sub: `BONUS ${bonus}  ${this.stationSwept} SWEPT`,
+      sub:
+        this.level >= 3
+          ? `BONUS ${bonus}  ${cleanPct}% CLEAN`
+          : `BONUS ${bonus}  ${this.stationSwept} SWEPT`,
       ticks: CLEAR_TICKS,
     }
     this.sound.play('level')
@@ -4080,6 +4127,11 @@ class StationSweep implements ArcadeGameInstance {
     const right = camX + viewW + 40
     const inView = (x: number) => x > left && x < right
     this.renderDeck(g, deck, look, key, theme, camX, viewW)
+    if (d.goo > 0 && inView(d.width / 2)) {
+      g.fillStyle = rgba(LIME[2], 0.4 + d.goo / 200)
+      const width = Math.max(8, Math.round(d.goo * 0.9))
+      g.fillRect(d.width / 2 - width / 2, FLOOR - 3, width, 3)
+    }
     if (d.room) {
       drawRoomDecor(g, d.room.kind, d.width, this.tick)
       drawDoorway(g, ROOM_EXIT_X, 'EXIT', ROOM_RAMPS.exit, false, this.tick)
@@ -4546,6 +4598,10 @@ class StationSweep implements ArcadeGameInstance {
     const span = Math.max(4, Math.round((this.viewW / d.width) * w))
     g.fillStyle = rgba(RAMPS.teal[3], 0.18)
     g.fillRect(Math.max(x, at(me.camX)), y, Math.min(w, span), h)
+    if (d.goo > 0) {
+      g.fillStyle = LIME[2]
+      g.fillRect(at(d.width / 2) - 2, y, 4, h)
+    }
     g.fillStyle = RAMPS.steel[2]
     for (const lift of d.lifts) g.fillRect(at(lift.x) - 1, y, 3, 1)
     // Doorways: lit in their room's colour until the room is clean.

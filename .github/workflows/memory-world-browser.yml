@@ -12,6 +12,11 @@ on:
       - 'components/memory-dungeon/memory-dungeon-stage-settings.vue'
       - 'stores/memoryDisplayStore.ts'
       - 'components/pages/memory-dungeon-sea.vue'
+      - 'components/pages/memory-dungeon-hoshimori.vue'
+      - 'components/pages/memory-dungeon-hoshimori-night.vue'
+      - 'stores/memoryHoshimoriStore.ts'
+      - 'stores/memoryHoshimoriNightStore.ts'
+      - 'stores/memoryFurnaceOfNamesStore.ts'
       - 'components/pages/memory-dungeon-earth.vue'
       - 'stores/memoryEarthStore.ts'
       - 'components/pages/memory-dungeon-sublevel.vue'
@@ -28,6 +33,7 @@ on:
       - 'utils/memoryDungeonWaves.ts'
       - 'utils/scripts/verifyMemoryWorldBrowser.browser.test.mjs'
       - 'utils/scripts/verifyMemoryChokingBrowser.browser.test.mjs'
+      - 'utils/scripts/verifyMemoryHoshimoriAtlas.browser.test.mjs'
       - 'utils/scripts/verifyMemoryEarthPackets.browser.test.mjs'
       - 'utils/scripts/verifyMemoryCombatObjectives.browser.test.mjs'
       - 'utils/scripts/verifyMemoryRealmDecks.browser.test.mjs'
@@ -94,6 +100,9 @@ jobs:
 
       - name: Test rendered scrapbook, settings and confirmed local reset
         run: node utils/scripts/verifyMemoryMainQuality.browser.test.mjs
+
+      - name: Test rendered Hoshimori maps, Red Oven and Furnace atlas
+        run: node utils/scripts/verifyMemoryHoshimoriAtlas.browser.test.mjs
 
       - name: Preserve browser interruption results
         if: always()

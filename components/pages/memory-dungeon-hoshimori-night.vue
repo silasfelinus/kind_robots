@@ -77,6 +77,7 @@
           <template v-for="key in tiles" :key="key">
             <button
               v-if="siteFor(key)"
+              :data-testid="'memory-hoshimori-map-' + key"
               type="button"
               class="relative isolate min-h-0 min-w-0 overflow-hidden rounded-md border text-sm font-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-warning sm:text-xl"
               :class="

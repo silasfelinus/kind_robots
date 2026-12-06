@@ -96,8 +96,56 @@ async function verifyClientAccountSwitch() {
   }
 }
 
+async function verifyClientRecap() {
+  const scope = effectScope()
+  const account = ref<number | null>(1)
+  let revision = 3
+  let since = 0
+  async function request<T>(url: string): Promise<T> {
+    if (url.endsWith('/friends') || !url.includes('?id=')) return [] as T
+    const match = url.match(/&since=(\d+)/)
+    since = match ? Number(match[1]) : 0
+    return {
+      id: 'recap-client',
+      game: 'deepheart',
+      revision,
+      storageRevision: revision,
+      recap: Array.from({ length: revision - since }, (_, index) => ({
+        revision: since + index + 1,
+        seatId: 'seat-1',
+        outcome: null,
+      })),
+    } as T
+  }
+  const client = scope.run(() =>
+    createOnlineMatchClient('deepheart', account, async () => {}, request),
+  )!
+  try {
+    await client.initialize()
+    await client.open('recap-client')
+    assert.deepEqual(client.recap.value.map((entry) => entry.revision), [1, 2, 3])
+    await client.refresh()
+    assert.equal(since, 3)
+    assert.equal(client.recap.value.length, 3)
+    revision = 5
+    await client.refresh()
+    assert.deepEqual(client.recap.value.map((entry) => entry.revision), [1, 2, 3, 4, 5])
+    client.dismissRecap()
+    await client.refresh()
+    assert.deepEqual(client.recap.value, [])
+    revision = 6
+    await client.refresh()
+    assert.equal(client.recap.value.length, 1)
+    account.value = null
+    assert.deepEqual(client.recap.value, [])
+  } finally {
+    scope.stop()
+  }
+}
+
 async function main() {
   await verifyClientAccountSwitch()
+  await verifyClientRecap()
   for (const game of [
     SPACE_COUCH_RULES.game,
     DEEPHEART_COMPETITIVE_RULES.game,

@@ -14,7 +14,14 @@ export interface OnlineMatchSummary {
   missedActions: number
   resignedSeat: string | null
 }
+export interface OnlineRecapEntry {
+  revision: number
+  seatId: string
+  outcome: { kind: string; cardId?: string; success?: boolean; revealedCardId?: string } | null
+}
 export interface OnlineMatchView<B, C> extends OnlineMatchSummary {
+  recap?: OnlineRecapEntry[]
+  recapOmitted?: number
   board: B | null
   legalActions: C[]
   result: unknown
@@ -43,6 +50,25 @@ export function createOnlineMatchClient<B, C>(
   const current = shallowRef<OnlineMatchView<B, C> | null>(null)
   const inbox = ref<OnlineMatchSummary[]>([])
   const friends = ref<Friend[]>([])
+  const recap = ref<OnlineRecapEntry[]>([])
+  const recapOmitted = ref(0)
+  function dismissRecap() {
+    recap.value = []
+    recapOmitted.value = 0
+  }
+  function adopt(next: OnlineMatchView<B, C>) {
+    const prior = current.value
+    if (prior?.id !== next.id) dismissRecap()
+    const since = prior?.id === next.id ? prior.revision : 0
+    const entries = (next.recap ?? []).filter((entry) => entry.revision > since)
+    if (entries.length) {
+      const combined = [...recap.value, ...entries]
+      recap.value = combined.slice(-12)
+      recapOmitted.value += Math.max(0, combined.length - 12) +
+        Math.max(0, next.revision - since - entries.length)
+    }
+    current.value = next
+  }
   const error = ref('')
   const busy = ref(false)
   let generation = 0
@@ -58,6 +84,7 @@ export function createOnlineMatchClient<B, C>(
   function clear() {
     generation++
     current.value = null
+    dismissRecap()
     inbox.value = []
     friends.value = []
     friendsFor = null
@@ -108,7 +135,7 @@ export function createOnlineMatchClient<B, C>(
           next.game === game &&
           next.storageRevision >= current.value.storageRevision
         ) {
-          current.value = next
+          adopt(next)
         }
       } else {
         const rows = await request<OnlineMatchSummary[]>(path)
@@ -145,7 +172,7 @@ export function createOnlineMatchClient<B, C>(
         path + '?id=' + encodeURIComponent(id),
       )
       if (same(owner, epoch) && next.game === game) {
-        current.value = next
+        adopt(next)
         pending = null
       }
     } catch (cause) {
@@ -166,7 +193,7 @@ export function createOnlineMatchClient<B, C>(
     try {
       const next = await request<OnlineMatchView<B, C>>(path, body)
       if (!same(owner, epoch) || next.game !== game) return false
-      current.value = next
+      adopt(next)
       pending = null
       return true
     } catch (cause) {
@@ -214,6 +241,7 @@ export function createOnlineMatchClient<B, C>(
     generation++
     pollToken = null
     current.value = null
+    dismissRecap()
     pending = null
     error.value = ''
     void refresh()
@@ -228,6 +256,9 @@ export function createOnlineMatchClient<B, C>(
     current,
     inbox,
     friends,
+    recap,
+    recapOmitted,
+    dismissRecap,
     error,
     busy,
     initialize,

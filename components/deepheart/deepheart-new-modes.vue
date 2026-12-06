@@ -244,9 +244,14 @@
             >{{ matchLabel(onlineMatch.turn) }} · Move
             {{ onlineMatch.revision }}</span
           >
-          <span v-if="onlineMatch.missedActions"
-            >{{ onlineMatch.missedActions }} actions since last view</span
+          <button
+            v-if="online.recap.value.length"
+            class="btn btn-xs"
+            data-testid="dh-online-recap"
+            @click="recapDialog?.showModal()"
           >
+            Catch up ({{ online.recap.value.length }})
+          </button>
           <button
             class="btn btn-xs"
             :disabled="onlineBusy"
@@ -353,6 +358,37 @@
         {{ error || onlineError }}
       </p>
     </div>
+    <dialog
+      ref="recapDialog"
+      class="modal"
+      aria-label="Expedition recap"
+    >
+      <div class="modal-box max-h-[85dvh] overflow-y-auto kr-scroll">
+        <header class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-bold">While you were away</h2>
+          <button class="btn btn-sm" @click="closeRecap">Close</button>
+        </header>
+        <p v-if="online.recapOmitted.value" class="text-sm">
+          {{ online.recapOmitted.value }} earlier actions are not shown.
+        </p>
+        <div
+          v-for="entry in online.recap.value"
+          :key="entry.revision"
+          class="flex items-center gap-3 py-2"
+        >
+          <img
+            v-if="recapArt(entry.seatId)"
+            :src="recapArt(entry.seatId)"
+            alt=""
+            class="h-16 w-12 rounded object-cover"
+          />
+          <span>Move {{ entry.revision }} · {{ recapName(entry.seatId) }} acted</span>
+        </div>
+        <p class="text-xs opacity-75">
+          Only public turn information is shown; private cards stay hidden.
+        </p>
+      </div>
+    </dialog>
     <div
       v-if="inspect"
       class="tier-overlay"
@@ -479,6 +515,21 @@ const lobbyReady = computed(
     !!onlineMatch.value?.owner &&
     onlineMatch.value.seats.every((seat) => seat.accepted),
 )
+const recapDialog = ref<HTMLDialogElement | null>(null)
+function closeRecap() {
+  recapDialog.value?.close()
+  online.dismissRecap()
+}
+function recapArt(seatId: string) {
+  const hero = board.value?.players.find((player) => player.id === seatId)?.hero
+  return hero ? art('cast:' + hero) : art('deckbuilding/cards/encounter-back')
+}
+function recapName(seatId: string) {
+  if (seatId === ownSeat.value) return 'You'
+  const hero = board.value?.players.find((player) => player.id === seatId)?.hero
+  return DELVE_HEROES.find((entry) => entry.id === hero)?.name ?? 'Rival'
+}
+watch(() => onlineMatch.value?.id, () => recapDialog.value?.close())
 const resignConfirm = ref(false)
 function confirmResign() {
   resignConfirm.value = false

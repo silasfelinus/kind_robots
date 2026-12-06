@@ -336,3 +336,101 @@ for (let i = 0; i < 300 && String(captain.mode) === 'play'; i++) frame(captain)
 assert.equal(captain.mode, 'clear')
 assert.equal(captain.deaths, 0)
 console.log('Tidal Drydock captain: anchor, tilted deck and flood phases OK')
+
+// Continuous first-visit acceptance. Start at the normal campaign spawn
+// with the travelling companion, not a checkpoint or a custom Maker stage.
+// The predictive pilot is used solely as an input generator on the approach;
+// all collisions, deaths, pickups and phase mechanics run with autopilot off.
+const first = new PlumberRun({
+  ...options,
+  resume: readPlumberFile({
+    v: 3,
+    active: 0,
+    slots: [
+      {
+        heroine: 3,
+        stage: index,
+        node: '2-castle',
+        score: 0,
+        lives: 3,
+        tokens: 0,
+        gurgle: true,
+      },
+    ],
+  }),
+})
+first.loadStage(index)
+first.mode = 'play'
+assert.equal(first.autopilot, false)
+assert.equal(first.demo, false)
+assert.equal(Math.floor(first.hero.x / TILE), stage.start.col)
+assert.ok(first.gurgleWaiting)
+const routePilot = first as unknown as {
+  pilotInput(): ReturnType<typeof emptyInput>
+}
+const phases = new Set<number>()
+let firstTicks = 0
+let furthest = first.hero.x
+let tidecoatInFlood = false
+// Stay on the west side of the anchor. Retreat during its attack, hop
+// the outgoing wave, then close for a wrench strike during recovery.
+// Fetch the renewable oilskin from the dry shelf in phase three.
+function captainInput() {
+  const input = emptyInput()
+  const boss = first.boss!
+  if (boss.hp <= 0) return input
+  const hero = first.hero
+  const dx = boss.x - hero.x
+  const needCoat = first.captainPhase === 3 && first.power !== 'tidecoat'
+  const recover = boss.state === 'recover' && !needCoat
+  const target = needCoat
+    ? center(arena.refill)
+    : boss.x - (recover ? 54 : 148)
+  if (hero.x < target - 4) input.held.right = true
+  else if (hero.x > target + 4) input.held.left = true
+  const wave = first.waves.some(
+    (w) =>
+      Math.abs(w.x - hero.x) < 52 &&
+      Math.sign(hero.x - w.x) === w.dir,
+  )
+  if (wave && first.ground) {
+    input.pressed.a = true
+    input.held.a = true
+  } else if (!first.ground && hero.vy < 0) input.held.a = true
+  if (recover && dx >= 36 && dx <= 65 && !first.cooldown) {
+    input.held.left = false
+    input.held.right = true
+    input.pressed.x = true
+  }
+  return input
+}
+for (; firstTicks < 36000 && !first.cleared.includes(def.code); firstTicks++) {
+  if (String(first.mode) === 'over') break
+  if (String(first.mode) !== 'play') first.update(emptyInput())
+  else
+    first.update(
+      first.locked && first.boss ? captainInput() : routePilot.pilotInput(),
+    )
+  furthest = Math.max(furthest, first.hero.x)
+  if (first.captainPhase > 0) phases.add(first.captainPhase)
+  if (first.captainPhase === 3 && first.power === 'tidecoat')
+    tidecoatInFlood = true
+}
+console.log(
+  'Tidal Drydock continuous actual-input first visit',
+  JSON.stringify({
+    seconds: Number((firstTicks / 60).toFixed(1)),
+    deaths: first.deaths,
+    furthestCol: Math.floor(furthest / TILE),
+    finalCol: Math.floor(first.hero.x / TILE),
+    finalRow: Math.floor(first.hero.y / TILE),
+    mode: first.mode,
+    phases: [...phases],
+    bossHp: first.boss?.hp,
+    tidecoatInFlood,
+  }),
+)
+assert.ok(first.cleared.includes(def.code), 'continuous campaign clear')
+assert.deepEqual([...phases], [1, 2, 3, 4])
+assert.ok(tidecoatInFlood, 'collected the Tidecoat during the flood phase')
+assert.ok(first.checkpoints.at(-1)?.reached, 'reached the final gangway')

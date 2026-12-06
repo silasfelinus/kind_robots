@@ -75,7 +75,14 @@
               Collection & packs
             </button>
           </div>
-          <button v-if="constructed.match" type="button" class="btn btn-sm btn-outline" @click="view = 'constructed'">Continue Constructed</button>
+          <button
+            v-if="constructed.match"
+            type="button"
+            class="btn btn-sm btn-outline"
+            @click="view = 'constructed'"
+          >
+            Continue Constructed
+          </button>
           <p class="text-center text-xs opacity-70">
             Classic, Chess960 and starter-deck Constructed local preview.
           </p>

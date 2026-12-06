@@ -157,9 +157,16 @@ for (const instance of root.zones[1].hand) {
   const expected = [...legalVariantTurns(root.board, [instance])].filter(
     (turn) => turn.card?.instanceId === instance.instanceId,
   )
-  assert.deepEqual(choices.flatMap((choice) => choice.turns), expected)
+  assert.deepEqual(
+    choices.flatMap((choice) => choice.turns),
+    expected,
+  )
   for (const choice of choices) {
     assert.ok(choice.label)
-    assert.ok(choice.turns.every((turn) => JSON.stringify(turn.card) === JSON.stringify(choice.play)))
+    assert.ok(
+      choice.turns.every(
+        (turn) => JSON.stringify(turn.card) === JSON.stringify(choice.play),
+      ),
+    )
   }
 }

@@ -19,7 +19,9 @@ function describe(play: CardPlay, state: VariantState): string {
   return [
     play.targets.squares.map(squareName).join(' → '),
     play.targets.transformTo?.toUpperCase(),
-  ].filter(Boolean).join(' · ')
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 // This intentionally enumerates only the selected starter instance.

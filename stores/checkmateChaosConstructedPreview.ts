@@ -1,7 +1,16 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
-import { CATALOG_VERSION, STARTER_DECKS, cardById } from '~/utils/checkmateChaos/cards'
-import { initialPosition, moveKey, toFen, type Move } from '~/utils/checkmateChaos/chess'
+import {
+  CATALOG_VERSION,
+  STARTER_DECKS,
+  cardById,
+} from '~/utils/checkmateChaos/cards'
+import {
+  initialPosition,
+  moveKey,
+  toFen,
+  type Move,
+} from '~/utils/checkmateChaos/chess'
 import {
   applyConstructedTurn,
   createConstructedMatch,
@@ -9,7 +18,10 @@ import {
 } from '~/utils/checkmateChaos/constructedMatch'
 import { legalVariantTurns } from '~/utils/checkmateChaos/legalTurns'
 import { previewCardChoices } from '~/utils/checkmateChaos/previewChoices'
-import { prepareCard, type VariantTurn } from '~/utils/checkmateChaos/variantTurns'
+import {
+  prepareCard,
+  type VariantTurn,
+} from '~/utils/checkmateChaos/variantTurns'
 import { applyVariantMove } from '~/utils/checkmateChaos/variantMoves'
 import type { Color } from '~/utils/checkmateChaos/effectSlots'
 
@@ -28,20 +40,25 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     const promotionChoices = ref<Move[]>([])
     const placementMove = shallowRef<Move | null>(null)
     const message = ref('')
-    const side = computed<Color>(() => match.value?.board.position.t === -1 ? -1 : 1)
+    const side = computed<Color>(() =>
+      match.value?.board.position.t === -1 ? -1 : 1,
+    )
     const hand = computed(() =>
       match.value && !handoff.value ? match.value.zones[side.value].hand : [],
     )
-    const card = computed(() => hand.value.find(
-      (item) => item.instanceId === selectedCard.value,
-    ))
-    const definition = computed(() => card.value ? cardById(card.value.cardId) : undefined)
-    const choices = computed(() => match.value && card.value && !match.value.result
-      ? previewCardChoices(match.value.board, card.value)
-      : [],
+    const card = computed(() =>
+      hand.value.find((item) => item.instanceId === selectedCard.value),
     )
-    const choice = computed(() => choiceIndex.value === null
-      ? undefined : choices.value[choiceIndex.value],
+    const definition = computed(() =>
+      card.value ? cardById(card.value.cardId) : undefined,
+    )
+    const choices = computed(() =>
+      match.value && card.value && !match.value.result
+        ? previewCardChoices(match.value.board, card.value)
+        : [],
+    )
+    const choice = computed(() =>
+      choiceIndex.value === null ? undefined : choices.value[choiceIndex.value],
     )
     const turns = computed<VariantTurn[]>(() => {
       if (!match.value || match.value.result || handoff.value) return []
@@ -60,22 +77,35 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         : board.position
     })
     const squares = computed(() => {
-      const list = Array.from({ length: 64 }, (_, i) => Math.floor(i / 8) * 16 + i % 8)
+      const list = Array.from(
+        { length: 64 },
+        (_, i) => Math.floor(i / 8) * 16 + (i % 8),
+      )
       return rotate.value && side.value === -1 ? list.reverse() : list
     })
-    const placements = computed(() => placementMove.value
-      ? turns.value.filter((turn) =>
-          moveKey(turn.move) === moveKey(placementMove.value!) &&
-          turn.pawnSquare !== undefined,
-        )
-      : [],
+    const placements = computed(() =>
+      placementMove.value
+        ? turns.value.filter(
+            (turn) =>
+              moveKey(turn.move) === moveKey(placementMove.value!) &&
+              turn.pawnSquare !== undefined,
+          )
+        : [],
     )
-    const targets = computed(() => placementMove.value
-      ? placements.value.map((turn) => turn.pawnSquare!)
-      : [...new Set(turns.value.filter((turn) => turn.move.from === origin.value)
-          .map((turn) => turn.move.to))],
+    const targets = computed(() =>
+      placementMove.value
+        ? placements.value.map((turn) => turn.pawnSquare!)
+        : [
+            ...new Set(
+              turns.value
+                .filter((turn) => turn.move.from === origin.value)
+                .map((turn) => turn.move.to),
+            ),
+          ],
     )
-    const origins = computed(() => [...new Set(turns.value.map((turn) => turn.move.from))])
+    const origins = computed(() => [
+      ...new Set(turns.value.map((turn) => turn.move.from)),
+    ])
 
     function clearMove() {
       origin.value = null
@@ -113,13 +143,17 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function chooseCard(id: string) {
-      if (handoff.value || match.value?.result || !hand.value.some(
-        (item) => item.instanceId === id,
-      )) return
+      if (
+        handoff.value ||
+        match.value?.result ||
+        !hand.value.some((item) => item.instanceId === id)
+      )
+        return
       clearSelection()
       selectedCard.value = id
       if (choices.value.length === 1) choiceIndex.value = 0
-      else if (!choices.value.length) message.value = 'No legal complete turn with this card.'
+      else if (!choices.value.length)
+        message.value = 'No legal complete turn with this card.'
     }
 
     function chooseOption(index: number) {
@@ -129,9 +163,12 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function toggleDiscard(id: string) {
-      if (handoff.value || match.value?.result || !hand.value.some(
-        (item) => item.instanceId === id,
-      )) return
+      if (
+        handoff.value ||
+        match.value?.result ||
+        !hand.value.some((item) => item.instanceId === id)
+      )
+        return
       selectedCard.value = null
       choiceIndex.value = null
       clearMove()
@@ -157,7 +194,9 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function chooseMove(move: Move) {
-      const candidates = turns.value.filter((turn) => moveKey(turn.move) === moveKey(move))
+      const candidates = turns.value.filter(
+        (turn) => moveKey(turn.move) === moveKey(move),
+      )
       if (!candidates.length) return
       promotionChoices.value = []
       if (candidates.some((turn) => turn.pawnSquare !== undefined)) {
@@ -177,7 +216,11 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       const choices = turns.value.filter(
         (turn) => turn.move.from === origin.value && turn.move.to === square,
       )
-      const unique = [...new Map(choices.map((turn) => [moveKey(turn.move), turn.move])).values()]
+      const unique = [
+        ...new Map(
+          choices.map((turn) => [moveKey(turn.move), turn.move]),
+        ).values(),
+      ]
       if (unique.length === 1) chooseMove(unique[0]!)
       else if (unique.length > 1) promotionChoices.value = unique
       else {
@@ -187,11 +230,34 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     return {
-      match, handoff, rotate, whiteDeck, blackDeck, selectedCard, choiceIndex,
-      discarded, origin, promotionChoices, placementMove, message, side, hand,
-      definition, choices, position, squares, targets, origins,
-      reset, start, clearSelection, chooseCard, chooseOption, toggleDiscard,
-      chooseMove, selectSquare,
+      match,
+      handoff,
+      rotate,
+      whiteDeck,
+      blackDeck,
+      selectedCard,
+      choiceIndex,
+      discarded,
+      origin,
+      promotionChoices,
+      placementMove,
+      message,
+      side,
+      hand,
+      definition,
+      choices,
+      position,
+      squares,
+      targets,
+      origins,
+      reset,
+      start,
+      clearSelection,
+      chooseCard,
+      chooseOption,
+      toggleDiscard,
+      chooseMove,
+      selectSquare,
     }
   },
 )

@@ -122,7 +122,10 @@ async function main() {
       undefined,
       '/friends',
     )
-    assert.deepEqual(eligible.map((friend) => friend.id), [guest.id])
+    assert.deepEqual(
+      eligible.map((friend) => friend.id),
+      [guest.id],
+    )
     const lobby = await request<MatchView>(host.token, 200, create)
     matchIds.push(lobby.id)
     assert.equal(lobby.status, 'lobby')

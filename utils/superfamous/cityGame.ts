@@ -240,6 +240,22 @@ export function sfCityResolve(game: SfCityGame): boolean {
   return true
 }
 
+// The host supplies a deadline event, not an ordinary player command.
+// Round binding rejects a late timeout from a previous read window.
+export function sfCityReadTimeout(
+  game: SfCityGame,
+  round: number,
+  seat: number,
+): boolean {
+  if (
+    game.match.round !== round ||
+    !Number.isInteger(seat) ||
+    !game.match.seats[seat]
+  )
+    return false
+  return sfPsychicRespond(game.match, game.psychic, seat, null)
+}
+
 export function sfCityAdvance(game: SfCityGame): boolean {
   if (!sfAdvanceDraftRound(game.match)) return false
   syncCrew(game)

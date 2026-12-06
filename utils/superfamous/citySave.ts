@@ -3,6 +3,7 @@ import {
   sfCityAdvance,
   sfCityCommand,
   sfCityResolve,
+  sfCityReadTimeout,
   sfNewCityGame,
   type SfCityCommand,
   type SfCityGame,
@@ -21,6 +22,7 @@ const MAX_EVENTS = 1024
 export type SfCityEvent =
   | { type: 'command'; seat: number; command: SfCityCommand }
   | { type: 'resolve' }
+  | { type: 'read-timeout'; round: number; seat: number }
   | { type: 'advance' }
 
 export interface SfCitySave {
@@ -167,6 +169,8 @@ export function sfApplyCityEvent(
       return sfCityResolve(game)
     case 'advance':
       return sfCityAdvance(game)
+    case 'read-timeout':
+      return sfCityReadTimeout(game, event.round, event.seat)
   }
 }
 
@@ -216,6 +220,17 @@ export function sfParseCitySave(
         )
           return null
         checked = { type: 'command', seat: event.seat, command: event.command }
+      } else if (event.type === 'read-timeout') {
+        if (
+          !integer(event.round, 1, 8) ||
+          !integer(event.seat, 0, save.seats - 1)
+        )
+          return null
+        checked = {
+          type: 'read-timeout',
+          round: event.round,
+          seat: event.seat,
+        }
       } else if (event.type === 'resolve' || event.type === 'advance') {
         checked = { type: event.type }
       } else return null

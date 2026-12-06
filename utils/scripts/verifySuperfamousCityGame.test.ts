@@ -11,6 +11,7 @@ import {
   sfCityCommand,
   sfCityCpuCommand,
   sfCityResolve,
+  sfCityReadTimeout,
   sfCityView,
   sfNewCityGame,
   type SfCityGame,
@@ -173,7 +174,20 @@ assert.deepEqual(sfCityView(psychics, 0).psychic.read?.snapshot, [
   { id: 'patrol', tokens: 2 },
 ])
 assert.equal(sfCityView(psychics, 0).bids[1], null)
+// Compare entire seat-scoped views, not just the explicit read payload.
+// A different hidden token count and Armor allocation must be invisible
+// to a nonreader; a reader may learn tokens but never the target's Armor.
+const privateVariant = JSON.parse(JSON.stringify(psychics)) as SfCityGame
+privateVariant.match.bids[1]![0]!.armor = 0
+assert.deepEqual(sfCityView(privateVariant, 0), sfCityView(psychics, 0))
+privateVariant.match.bids[1]![0]!.tokens = 1
+privateVariant.psychic.snapshot![1]![0]!.tokens = 1
+assert.deepEqual(sfCityView(privateVariant, 2), sfCityView(psychics, 2))
+assert.deepEqual(sfCityView(privateVariant, null), sfCityView(psychics, null))
 assert.equal(sfCityResolve(psychics), false)
+assert.equal(sfCityReadTimeout(psychics, 2, 1), false)
+assert.equal(sfCityReadTimeout(psychics, 1, 2), false)
+assert.equal(sfCityReadTimeout(psychics, 1, -1), false)
 const restoredRead = JSON.parse(JSON.stringify(psychics)) as SfCityGame
 assert.deepEqual(sfCityView(restoredRead, 0), sfCityView(psychics, 0))
 assert.equal(
@@ -183,12 +197,16 @@ assert.equal(
   }),
   false,
 )
+const otherReaderBefore = sfCityView(psychics, 1)
+const spectatorBefore = sfCityView(psychics, null)
 assert.ok(
   sfCityCommand(psychics, 0, {
     type: 'read-adjust',
     move: { from: 'patrol', to: 'training', tokens: 1 },
   }),
 )
+assert.deepEqual(sfCityView(psychics, 1), otherReaderBefore)
+assert.deepEqual(sfCityView(psychics, null), spectatorBefore)
 assert.deepEqual(sfCityView(psychics, 1).psychic.read?.snapshot, [
   { id: 'patrol', tokens: 2 },
 ])
@@ -197,8 +215,22 @@ assert.equal(
   sfCityCommand(psychics, 0, { type: 'read-adjust', move: null }),
   false,
 )
-assert.ok(sfCityCommand(psychics, 1, { type: 'read-adjust', move: null }))
+// A timeout is exactly a keep-original response for the pending reader.
+const keep = JSON.parse(JSON.stringify(psychics)) as SfCityGame
+assert.ok(sfCityCommand(keep, 1, { type: 'read-adjust', move: null }))
+assert.equal(sfCityReadTimeout(psychics, 1, 0), false)
+assert.ok(sfCityReadTimeout(psychics, 1, 1))
+assert.equal(sfCityReadTimeout(psychics, 1, 1), false)
+assert.equal(
+  sfCityCommand(psychics, 1, { type: 'read-adjust', move: null }),
+  false,
+)
+assert.deepEqual(psychics, keep)
+assert.ok(sfCityResolve(keep))
 assert.ok(sfCityResolve(psychics))
+assert.deepEqual(psychics, keep)
+assert.equal(sfCityReadTimeout(psychics, 1, 1), false)
+assert.deepEqual(psychics.match.bids[1], [patrol])
 assert.equal(psychics.match.phase, 'reward')
 assert.deepEqual(psychics.match.bids[0], [
   { id: 'patrol', tokens: 1, armor: 1 },

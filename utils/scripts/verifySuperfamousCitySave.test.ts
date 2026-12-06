@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { sfCityCpuCommand, sfCityView } from '../superfamous/cityGame'
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
+import { SF_DRAFT_STATS } from '../superfamous/draftMatch'
 import {
   sfApplyCityEvent,
   sfCityFromPicks,
@@ -87,3 +88,83 @@ assert.equal(
 assert.equal(sfParseCitySave('{broken'), null)
 assert.equal(sfParseCitySave(JSON.stringify({ version: 1, seats: 100 })), null)
 console.log('Superfamous city save replay: OK')
+
+// Replay a real psychic read timeout from an earned form, without editing the
+// saved game state. Locate a deterministic starter hand with Precognition.
+const psychicSeed = Array.from({ length: 1000 }, (_, seed) => seed).find(
+  (seed) =>
+    sfHandCandidates(sfStarterDeal(seed, 2)[0]!).includes('psychic-birthright'),
+)
+assert.notEqual(psychicSeed, undefined)
+const readSave = sfNewCitySave(psychicSeed!, 2, 1)
+readSave.picks.push('psychic-birthright')
+const reader = sfCityFromPicks(readSave)!
+const recordRead = (event: SfCityEvent) => {
+  assert.ok(sfApplyCityEvent(reader, event))
+  readSave.events.push(event)
+  assert.deepEqual(sfParseCitySave(JSON.stringify(readSave))?.game, reader)
+}
+recordRead({
+  type: 'command',
+  seat: 0,
+  command: {
+    type: 'seal',
+    allocations: [{ id: 'training', tokens: 1, armor: 0 }],
+  },
+})
+recordRead({
+  type: 'command',
+  seat: 1,
+  command: { type: 'seal', allocations: [] },
+})
+recordRead({ type: 'resolve' })
+const strongest = SF_DRAFT_STATS.find(
+  (stat) => reader.match.seats[0]!.stats[stat] === 2,
+)!
+recordRead({
+  type: 'command',
+  seat: 0,
+  command: { type: 'training', stat: strongest },
+})
+recordRead({ type: 'advance' })
+assert.equal(reader.match.seats[0]!.form, 2)
+const sealed = [{ id: 'training' as const, tokens: 1, armor: 1 }]
+recordRead({
+  type: 'command',
+  seat: 0,
+  command: { type: 'seal', allocations: sealed, readTarget: 1 },
+})
+recordRead({
+  type: 'command',
+  seat: 1,
+  command: { type: 'seal', allocations: [] },
+})
+recordRead({ type: 'resolve' })
+assert.ok(sfCityView(reader, 0).psychic.read)
+assert.equal(sfCityView(reader, 1).psychic.read, null)
+for (const invalid of [
+  { type: 'read-timeout', round: 1, seat: 0 },
+  { type: 'read-timeout', round: 2, seat: 1 },
+  { type: 'read-timeout', round: 2, seat: 9 },
+  { type: 'read-timeout', round: 2.5, seat: 0 },
+]) {
+  assert.equal(
+    sfParseCitySave(
+      JSON.stringify({ ...readSave, events: [...readSave.events, invalid] }),
+    ),
+    null,
+  )
+}
+recordRead({ type: 'read-timeout', round: 2, seat: 0 })
+recordRead({ type: 'resolve' })
+assert.deepEqual(reader.match.bids[0], sealed)
+assert.equal(
+  sfParseCitySave(
+    JSON.stringify({
+      ...readSave,
+      events: [...readSave.events, { type: 'read-timeout', round: 2, seat: 0 }],
+    }),
+  ),
+  null,
+)
+console.log('Superfamous psychic timeout journal replay: OK')

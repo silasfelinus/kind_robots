@@ -21,7 +21,7 @@ export const CPU_LIMITS = {
   hard: { ordinary: 128, plans: 256, perPlan: 8, perCard: 64, beam: 8, replies: 24 },
 } as const
 
-type Limits = typeof CPU_LIMITS[CpuDifficulty]
+type Limits = Record<keyof typeof CPU_LIMITS.normal, number>
 
 const values: Record<string, number> = {
   p: 100, n: 320, b: 330, r: 500, q: 900, k: 0,
@@ -155,8 +155,16 @@ export function chooseVariantCpuTurn(
     const known = observation.mode === 'shared'
       ? observation.cards.filter((card) => card.instanceId !== candidate.turn.card?.instanceId)
       : []
-    const replies = sampledTurns(candidate.board, known, limits)
-      .slice(0, limits.replies)
+    const perCard = known.length
+      ? Math.floor(limits.replies / (known.length * 2))
+      : 0
+    const replies = sampledTurns(candidate.board, known, {
+      ...limits,
+      ordinary: limits.replies - perCard * known.length,
+      perCard,
+      perPlan: Math.min(limits.perPlan, perCard),
+      plans: Math.min(limits.plans, 64),
+    })
     // Prefer the strongest visible reply rather than claiming hidden draws.
     const worst = replies.length
       ? Math.min(...replies.map((reply) =>

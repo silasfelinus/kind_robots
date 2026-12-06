@@ -255,9 +255,9 @@ try {
       await ledger.waitFor({ state: 'visible' })
       await page.waitForFunction(
         () =>
-          !document.body.textContent.includes(
-            'Checking completed online matches',
-          ),
+          !document
+            .querySelector('[data-testid="dh-quest-dialog"]')
+            ?.textContent.includes('Checking completed online matches'),
       )
       const snapshot = () =>
         page.evaluate(() =>
@@ -274,9 +274,9 @@ try {
       await ledger.waitFor({ state: 'visible' })
       await page.waitForFunction(
         () =>
-          !document.body.textContent.includes(
-            'Checking completed online matches',
-          ),
+          !document
+            .querySelector('[data-testid="dh-quest-dialog"]')
+            ?.textContent.includes('Checking completed online matches'),
       )
       saved = await snapshot()
       assert.equal(saved.receipts.length, 3)

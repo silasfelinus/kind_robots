@@ -26,7 +26,7 @@ import {
 } from '~/utils/checkmateChaos/sharedMatch'
 import { requestCpuTurn } from '~/utils/checkmateChaos/cpuWorkerClient'
 import type { CpuDifficulty } from '~/utils/checkmateChaos/cpu'
-import { legalVariantTurns } from '~/utils/checkmateChaos/legalTurns'
+import { legalVariantTurns, type CardInstance } from '~/utils/checkmateChaos/legalTurns'
 import { previewCardChoices } from '~/utils/checkmateChaos/previewChoices'
 import {
   prepareCard,
@@ -66,15 +66,15 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     const side = computed<Color>(() =>
       match.value?.board.position.t === -1 ? -1 : 1,
     )
-    const handSlots = computed(() => {
+    const handSlots = computed<readonly (CardInstance | null)[]>(() => {
       const current = match.value
       if (!current || handoff.value) return []
       if ('row' in current) return current.row
       return cpuTurn.value ? [] : current.zones[side.value].hand
     })
-    const hand = computed(() =>
+    const hand = computed<CardInstance[]>(() =>
       handSlots.value.filter(
-        (item): item is NonNullable<typeof item> => item !== null,
+        (item): item is CardInstance => item !== null,
       ),
     )
     const card = computed(() =>
@@ -223,7 +223,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       reset()
       const config = {
         version: 1 as const,
-        catalogVersion: CATALOG_VERSION,
+        catalogVersion: CATALOG_VERSION as typeof CATALOG_VERSION,
         initialFen: toFen(initialPosition('classic')),
         seed: Math.floor(Math.random() * 0x100000000),
         scenario: null,

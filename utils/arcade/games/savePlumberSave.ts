@@ -41,6 +41,12 @@ export const PLUMBER_POWERS = [
 
 export type PlumberPower = (typeof PLUMBER_POWERS)[number]
 export const TOOL_ROLL_CAPACITY = 6
+export type PlumberTool = PlumberPower | 'gurgle-whistle' | 'spare-heart'
+
+function readTool(raw: unknown): PlumberTool | undefined {
+  if (raw === 'gurgle-whistle' || raw === 'spare-heart') return raw
+  return readPower(raw)
+}
 
 function readPower(raw: unknown): PlumberPower | undefined {
   return PLUMBER_POWERS.find((power) => power === raw)
@@ -75,7 +81,8 @@ export type PlumberSlot = {
   power?: PlumberPower
   reserve?: PlumberPower
   chapelCaches?: string[]
-  toolRoll?: PlumberPower[]
+  toolRoll?: PlumberTool[]
+  spareHeart?: true
   /** World 1 courses cleared when she last picked a Tinker's Cottage pipe. */
   cottage?: number
   /** The stock on which Madame Pressure re-pressurized a missed pick. */
@@ -438,8 +445,8 @@ export function readPlumberSlot(
   )
   const toolRoll = Array.isArray(r.toolRoll)
     ? r.toolRoll
-        .map(readPower)
-        .filter((power): power is PlumberPower => !!power)
+        .map(readTool)
+        .filter((tool): tool is PlumberTool => !!tool)
         .slice(0, TOOL_ROLL_CAPACITY)
     : []
   const node = legacy
@@ -466,6 +473,7 @@ export function readPlumberSlot(
     ...(readPower(r.reserve) ? { reserve: readPower(r.reserve) } : {}),
     ...(chapelCaches.length ? { chapelCaches } : {}),
     ...(toolRoll.length ? { toolRoll } : {}),
+    ...(r.spareHeart === true ? { spareHeart: true as const } : {}),
     ...(count(r.cottage, 99) && r.cottage > 0 ? { cottage: r.cottage } : {}),
     ...(count(r.cottageRetry, 99) && r.cottageRetry > 0
       ? { cottageRetry: r.cottageRetry }

@@ -318,6 +318,19 @@ export type StageDef = {
    * picking up speed while they are on a slope.
    */
   slopeRush?: { from: number; to: number; wake: number }
+  /**
+   * One-way ledges only the autopilot sees (3-1 Apricot Slope's spring-hare
+   * Test): the attract demo and the clear-time pilot cannot time a hare
+   * stomp, so, like the tide locks, they climb a plain staircase instead.
+   * Real runs and the static reachability checks never get these ledges.
+   */
+  pilotLedges?: { row: number; from: number; to: number }[]
+  /**
+   * A hare hutch (3-1 Apricot Slope's Test): spring hares spawned between
+   * columns `from` and `to` stay inside them, so a hare chasing her can never
+   * wander off or plug the doorway and strand the bounce chain.
+   */
+  hareHutch?: { from: number; to: number }
   wildwater?: WildwaterDef
   /** Connected Hush House rooms; their rising drips identify the forward door. */
   mazeRooms?: readonly MazeRoom[]
@@ -1706,11 +1719,48 @@ export const APRICOT_CROWN = {
   ],
 } as const
 
+/**
+ * Apricot Slope's Test (GEN2-WORLDS 3-1): a spring-hare bounce chain up a
+ * cliff. Past the gap's checkpoint she drops into a basin and walks through a
+ * floor-level doorway into a six-wide shaft against the cliff. One hare hops
+ * on the shaft floor and another on a one-way ledge halfway up; each tier is
+ * nine tiles, about a tile and a half beyond a Springstep jump (seven and a
+ * half) but inside a hare stomp's bounce (about ten), so she stomps the floor
+ * hare up to the ledge, then the ledge hare up onto the cliff top. Both hares
+ * live in a hutch (the shaft's columns), so neither can wander out of the
+ * doorway, and her rising bounce butts the ledge hare aside instead of
+ * hurting her.
+ */
+export const APRICOT_HARE_CLIFF = {
+  /** The landing past the gap, raised a tile, with its checkpoint. */
+  step: { from: 235, to: 237, top: 18 },
+  checkpoint: { col: 236, row: 17 },
+  /** A walled basin at the shaft floor's level: no sill to jump from. */
+  pit: { from: 238, to: 243 },
+  /** Full-height wall with a doorway at the basin floor (rows 18-22). */
+  wall: { col: 244, doorTop: 18 },
+  shaft: { from: 245, to: 250, floor: 23 },
+  ledge: { row: 14, from: 245, to: 250 },
+  hares: [
+    { col: 247, row: 22 },
+    { col: 248, row: 13 },
+  ],
+  cliff: { from: 251, to: 255, top: 5 },
+  coins: { row: 4, from: 252, to: 254 },
+  /** The autopilot's plain staircase up the shaft (never in real runs). */
+  pilotLedges: [20, 17, 11, 8].map((row) => ({ row, from: 245, to: 250 })),
+} as const
+
 export const WORLD_THREE: StageDef[] = [
   {
     code: '3-1',
     name: 'Apricot Slope',
     canopyGear: true,
+    pilotLedges: [...APRICOT_HARE_CLIFF.pilotLedges],
+    hareHutch: {
+      from: APRICOT_HARE_CLIFF.shaft.from,
+      to: APRICOT_HARE_CLIFF.shaft.to,
+    },
     wildwater: {
       name: 'Harvest Wind',
       tap: { col: 78, row: 5 },
@@ -1750,6 +1800,26 @@ export const WORLD_THREE: StageDef[] = [
       // The old ledge-top Gear becomes coins; the Gear moves into the crown.
       if (row === 4) cells[155] = 'o'
       if (row === crown.entry.row) cells[crown.entry.col] = 'D'
+      const hc = APRICOT_HARE_CLIFF
+      for (let col: number = hc.step.from; col <= hc.step.to; col++)
+        cells[col] = row >= hc.step.top ? '#' : '.'
+      if (row === hc.checkpoint.row) cells[hc.checkpoint.col] = 'K'
+      for (let col: number = hc.pit.from; col <= hc.pit.to; col++)
+        cells[col] = row >= hc.shaft.floor ? '#' : '.'
+      cells[hc.wall.col] =
+        row >= hc.wall.doorTop && row < hc.shaft.floor ? '.' : '#'
+      for (let col: number = hc.shaft.from; col <= hc.shaft.to; col++) {
+        let cell = row >= hc.shaft.floor ? '#' : '.'
+        if (row === hc.ledge.row) cell = '='
+        if (hc.hares.some((h) => h.col === col && h.row === row)) cell = 'h'
+        cells[col] = cell
+      }
+      for (let col: number = hc.cliff.from; col <= hc.cliff.to; col++) {
+        let cell = row >= hc.cliff.top ? '#' : '.'
+        if (row === hc.coins.row && col >= hc.coins.from && col <= hc.coins.to)
+          cell = 'o'
+        cells[col] = cell
+      }
       cells.push(line[line.length - 1]!)
       for (let col: number = crown.left; col <= crown.right; col++) {
         let cell = '.'

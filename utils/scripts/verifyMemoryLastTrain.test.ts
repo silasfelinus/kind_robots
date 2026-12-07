@@ -23,12 +23,19 @@ import {
   earnedEarthInventory,
   earnedSecondPlatform,
   earnedUnclaimedLetter,
+  earnedLastLight,
+  archiveEarthUnlocks,
+  restoreEarthUnlockArchive,
+  earthUnlockSource,
+  normalizeDisabledEarthUnlocks,
+  earnedBorrowedName,
   validateEarthPairUnlocks,
   unclaimedLetterChoice,
   replayEarthJournal,
   type EarthJournalAction,
 } from '../memoryDungeon/earthJournal'
 import { worldEvent } from '../memoryDungeon/overworldEventCatalog'
+import { earthRealityReady } from '../memoryDungeon/earthAct'
 
 const scenes = Object.keys(TRAIN_CHOICES) as (keyof typeof TRAIN_CHOICES)[]
 assert.equal(scenes.length, 4)
@@ -671,4 +678,244 @@ assert.deepEqual(
     compactEarthJournal('e04', letterUsed),
     completed,
   ),
+)
+
+const lightDay: EarthJournalAction[] = [
+  ...courierNight,
+  { type: 'choose', key: '5,6', choiceId: 'care' },
+  { type: 'leave-light', key: '5,6' },
+]
+const liftNight: EarthJournalAction[] = [
+  { type: 'travel', key: '1,2' },
+  { type: 'travel', key: '1,3' },
+  { type: 'travel', key: '1,4' },
+]
+const lightAction = { type: 'last-light', key: '1,4' } as const
+const lightUsed = [...liftNight, lightAction]
+assert.deepEqual(earnedLastLight(lightDay, liftNight, completed), {
+  available: true,
+  used: false,
+})
+assert.deepEqual(earnedLastLight(lightDay, lightUsed, completed), {
+  available: false,
+  used: true,
+})
+assert.equal(earnedLastLight(lightDay.slice(0, -1), liftNight, completed), null)
+assert.equal(
+  replayEarthJournal('e03', [
+    ...courierNight,
+    { type: 'leave-light', key: '5,6' },
+  ]),
+  null,
+)
+assert.equal(
+  replayEarthJournal('e03', [...lightDay, { type: 'leave-light', key: '5,6' }]),
+  null,
+)
+assert.equal(validateEarthPairUnlocks(lightDay, lightUsed, completed), true)
+assert.equal(
+  validateEarthPairUnlocks(courierNight, lightUsed, completed),
+  false,
+)
+assert.equal(replayEarthJournal('e04', [...lightUsed, lightAction]), null)
+assert.equal(replayEarthJournal('e03', lightUsed), null)
+assert.deepEqual(
+  earnedLastLight(lightDay, compactEarthJournal('e04', lightUsed), completed),
+  earnedLastLight(lightDay, lightUsed, completed),
+)
+assert.deepEqual(
+  earnedLastLight(compactEarthJournal('e03', lightDay), lightUsed, completed),
+  earnedLastLight(lightDay, lightUsed, completed),
+)
+
+const gateRoute: EarthJournalAction[] = platformDay.filter(
+  (action) => action.type === 'travel',
+)
+gateRoute.push({ type: 'travel', key: '5,1' }, { type: 'travel', key: '6,1' })
+const nameDay: EarthJournalAction[] = [
+  ...gateRoute,
+  { type: 'choose', key: '6,1', choiceId: 'care' },
+]
+const nameAction = { type: 'borrowed-name', key: '6,1' } as const
+const failedName = [...gateRoute, nameAction]
+assert.deepEqual(earnedBorrowedName(nameDay, gateRoute, completed), {
+  available: true,
+  attempted: false,
+  used: false,
+})
+assert.deepEqual(earnedBorrowedName(nameDay, failedName, completed), {
+  available: false,
+  attempted: true,
+  used: false,
+})
+assert.ok(
+  replayEarthJournal('e04', [
+    ...failedName,
+    { type: 'choose', key: '6,1', choiceId: 'care' },
+  ]),
+)
+assert.equal(replayEarthJournal('e04', [...failedName, nameAction]), null)
+assert.equal(validateEarthPairUnlocks(gateRoute, failedName, completed), false)
+assert.equal(validateEarthPairUnlocks(nameDay, failedName, completed), true)
+assert.equal(
+  earnedBorrowedName(
+    [...gateRoute, { type: 'choose', key: '6,1', choiceId: 'risk' }],
+    gateRoute,
+    completed,
+  ),
+  null,
+)
+const evidencedGate: EarthJournalAction[] = [
+  { type: 'travel', key: '2,1' },
+  { type: 'travel', key: '2,2' },
+  { type: 'travel', key: '2,3' },
+  { type: 'choose', key: '2,3', choiceId: 'card-six' },
+  { type: 'travel', key: '2,2' },
+  { type: 'travel', key: '2,1' },
+  ...gateRoute.slice(1),
+]
+const nameUsed = [...evidencedGate, nameAction]
+assert.deepEqual(earnedBorrowedName(nameDay, nameUsed, completed), {
+  available: false,
+  attempted: true,
+  used: true,
+})
+assert.equal(
+  replayEarthJournal('e04', nameUsed)?.progress.choices['6,1'],
+  'borrowed-name',
+)
+assert.deepEqual(
+  earnedBorrowedName(nameDay, compactEarthJournal('e04', nameUsed), completed),
+  earnedBorrowedName(nameDay, nameUsed, completed),
+)
+for (const [before, after] of [
+  [liftNight, lightUsed],
+  [gateRoute, failedName],
+  [evidencedGate, nameUsed],
+] as const) {
+  for (const key of ['supplies', 'trust', 'evidence', 'danger'] as const)
+    assert.equal(
+      replayEarthJournal('e04', before)?.progress[key],
+      replayEarthJournal('e04', after)?.progress[key],
+    )
+}
+
+function finishArchiveDay(source: EarthJournalAction[]): EarthJournalAction[] {
+  const state = replayEarthJournal('e03', source)!
+  const route = [...source]
+  const answered = new Set(Object.keys(state.progress.choices))
+  let [x, y] = state.position.split(',').map(Number) as [number, number]
+  const go = (a: number, b: number) => {
+    while (x !== a) {
+      x += Math.sign(a - x)
+      route.push({ type: 'travel', key: x + ',' + y })
+    }
+    while (y !== b) {
+      y += Math.sign(b - y)
+      route.push({ type: 'travel', key: x + ',' + y })
+    }
+  }
+  for (let row = 1; row <= 8; row++)
+    for (let column = 1; column <= 8; column++) {
+      go(row % 2 ? column : 9 - column, row)
+      const key = x + ',' + y
+      if (!answered.has(key))
+        route.push({
+          type: 'choose',
+          key,
+          choiceId: worldEvent('e03', key)!.choices[0]!.id,
+        })
+    }
+  assert.ok(
+    earthRealityReady('e03', replayEarthJournal('e03', route)!.progress),
+  )
+  return route
+}
+assert.deepEqual(archiveEarthUnlocks({}, lightDay, [], completed), {})
+let archive = archiveEarthUnlocks({}, finishArchiveDay(lightDay), [], completed)
+archive = archiveEarthUnlocks(archive, finishArchiveDay(nameDay), [], completed)
+archive = archiveEarthUnlocks(
+  archive,
+  finishArchiveDay(letterDay),
+  [],
+  completed,
+)
+archive = archiveEarthUnlocks(
+  archive,
+  finishArchiveDay(platformDay),
+  [],
+  completed,
+)
+archive = archiveEarthUnlocks(
+  archive,
+  finishArchiveDay(inventoryDay),
+  [],
+  completed,
+)
+archive = archiveEarthUnlocks(
+  archive,
+  finishArchiveDay(witnessedDay),
+  witnessedNight,
+  completed,
+)
+const restoredArchive = restoreEarthUnlockArchive(
+  JSON.parse(JSON.stringify({ version: 1, proofs: archive })),
+)
+assert.equal(Object.keys(restoredArchive).length, 6)
+assert.equal(
+  archiveEarthUnlocks(archive, finishArchiveDay(lightDay), [], completed),
+  archive,
+)
+const archivedWitness = restoredArchive['two-witnesses']!
+assert.deepEqual(
+  earnedEarthWitnessComparison(
+    archivedWitness.day,
+    archivedWitness.night,
+    completed,
+  ),
+  earnedEarthWitnessComparison(witnessedDay, witnessedNight, completed),
+)
+assert.deepEqual(
+  restoreEarthUnlockArchive({
+    version: 1,
+    proofs: { 'last-light': { day: lightDay, night: [] } },
+  }),
+  {},
+)
+assert.equal(
+  earnedLastLight(
+    earthUnlockSource('last-light', [], restoredArchive),
+    liftNight,
+    completed,
+  )?.available,
+  true,
+)
+assert.equal(
+  validateEarthPairUnlocks([], lightUsed, completed, restoredArchive),
+  true,
+)
+assert.equal(
+  validateEarthPairUnlocks([], lightUsed, completed, restoredArchive, [
+    'last-light',
+  ]),
+  false,
+)
+assert.equal(validateEarthPairUnlocks([], lightUsed, completed, {}), false)
+assert.equal(
+  validateEarthPairUnlocks([], lightUsed, ['e02'], restoredArchive),
+  false,
+)
+assert.deepEqual(
+  restoreEarthUnlockArchive({
+    version: 1,
+    proofs: {
+      'last-light': { day: { lightLeft: true }, night: [] },
+      unknown: true,
+    },
+  }),
+  {},
+)
+assert.deepEqual(
+  normalizeDisabledEarthUnlocks(['last-light', 'last-light', 'fake']),
+  ['last-light'],
 )

@@ -26,10 +26,26 @@ import {
 } from '~/utils/memoryDungeon/earthAct'
 import {
   compactEarthJournal,
+  EARTH_UNLOCK_ARCHIVE_KEY,
+  EARTH_UNLOCK_NAMES,
+  EARTH_UNLOCK_IDS,
+  archiveEarthUnlocks,
+  earthUnlockSource,
+  normalizeDisabledEarthUnlocks,
+  restoreEarthUnlockArchive,
+  type EarthUnlockArchive,
+  type EarthUnlockId,
   earnedEarthWitnessComparison,
   earnedEarthInventory,
   earnedSecondPlatform,
   earnedUnclaimedLetter,
+  canLeaveLight,
+  earnedLastLight,
+  earnedBorrowedName,
+  lastLightChoice,
+  borrowedNameChoice,
+  LAST_LIGHT_CHOICE_ID,
+  BORROWED_NAME_CHOICE_ID,
   unclaimedLetterChoice,
   UNCLAIMED_LETTER_CHOICE_ID,
   validateEarthPairUnlocks,
@@ -48,6 +64,7 @@ interface EarthSave {
   positions: Record<EarthReality, string>
   records: Record<EarthReality, OverworldEventProgress>
   journals: Record<EarthReality, EarthJournalAction[]>
+  disabledUnlocks: EarthUnlockId[]
 }
 
 function fresh(): EarthSave {
@@ -60,6 +77,7 @@ function fresh(): EarthSave {
       e04: newOverworldEventProgress('e04'),
     },
     journals: { e03: [], e04: [] },
+    disabledUnlocks: [],
   }
 }
 
@@ -68,6 +86,37 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   const save = ref<EarthSave>(fresh())
   const hydrated = ref(false)
   const notice = ref('')
+  const unlockArchive = ref<EarthUnlockArchive>({})
+  const earnedUnlocks = computed(() =>
+    EARTH_UNLOCK_IDS.filter((id) => Boolean(unlockArchive.value[id])).map(
+      (id) => ({
+        id,
+        name: EARTH_UNLOCK_NAMES[id],
+        enabled: !save.value.disabledUnlocks.includes(id),
+      }),
+    ),
+  )
+  const canConfigureUnlocks = computed(
+    () =>
+      active.value === 'e04' &&
+      e04Unlocked.value &&
+      save.value.journals.e04.length === 0,
+  )
+  function setUnlockEnabled(id: EarthUnlockId, enabled: boolean): void {
+    if (!canConfigureUnlocks.value || !unlockArchive.value[id]) return
+    save.value.disabledUnlocks = normalizeDisabledEarthUnlocks(
+      enabled
+        ? save.value.disabledUnlocks.filter((item) => item !== id)
+        : [...save.value.disabledUnlocks, id],
+    )
+    persist()
+  }
+  function unlockDay(id: EarthUnlockId): unknown {
+    return earthUnlockSource(id, save.value.journals.e03, unlockArchive.value)
+  }
+  function enabled(id: EarthUnlockId): boolean {
+    return !save.value.disabledUnlocks.includes(id)
+  }
 
   const unlocked = computed(() => world.campaign.completed.includes('e02'))
   const active = computed(() => save.value.active)
@@ -95,39 +144,76 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     ),
   )
   const unclaimedLetter = computed(() =>
-    active.value === 'e04'
+    active.value === 'e04' && enabled('unclaimed-letter')
       ? earnedUnclaimedLetter(
-          save.value.journals.e03,
+          unlockDay('unclaimed-letter'),
+          save.value.journals.e04,
+          world.campaign.completed,
+        )
+      : null,
+  )
+  const lightSource = computed(() => {
+    if (active.value !== 'e03' || e04Unlocked.value || !unlocked.value)
+      return null
+    const replayed = replayEarthJournal('e03', save.value.journals.e03)
+    return replayed
+      ? {
+          available: canLeaveLight(replayed),
+          used: Boolean(replayed.lightLeft),
+        }
+      : null
+  })
+  const lastLight = computed(() =>
+    active.value === 'e04' && enabled('last-light')
+      ? earnedLastLight(
+          unlockDay('last-light'),
+          save.value.journals.e04,
+          world.campaign.completed,
+        )
+      : null,
+  )
+  const borrowedName = computed(() =>
+    active.value === 'e04' && enabled('borrowed-name')
+      ? earnedBorrowedName(
+          unlockDay('borrowed-name'),
           save.value.journals.e04,
           world.campaign.completed,
         )
       : null,
   )
   const secondPlatform = computed(() =>
-    active.value === 'e04'
+    active.value === 'e04' && enabled('second-platform')
       ? earnedSecondPlatform(
-          save.value.journals.e03,
+          unlockDay('second-platform'),
           save.value.journals.e04,
           world.campaign.completed,
         )
       : null,
   )
   const inventory = computed(() =>
-    active.value === 'e04'
+    active.value === 'e04' && enabled('honest-inventory')
       ? earnedEarthInventory(
-          save.value.journals.e03,
+          unlockDay('honest-inventory'),
           save.value.journals.e04,
           world.campaign.completed,
         )
       : null,
   )
-  const witnessComparison = computed(() =>
-    earnedEarthWitnessComparison(
+  const witnessComparison = computed(() => {
+    if (!enabled('two-witnesses')) return null
+    const current = earnedEarthWitnessComparison(
       save.value.journals.e03,
       save.value.journals.e04,
       world.campaign.completed,
-    ),
-  )
+    )
+    const proof = unlockArchive.value['two-witnesses']
+    return (
+      current ??
+      (proof
+        ? earnedEarthWitnessComparison(proof.day, proof.night, ['e02', 'e03'])
+        : null)
+    )
+  })
   const letterProgress = computed(() => packetLedgers.value.letters)
   const trainProgress = computed(() => packetLedgers.value.train)
   const trainRewards = computed(() => trainConsequences(trainProgress.value))
@@ -181,15 +267,20 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   const opening = computed(() =>
     current.value ? eventOpening(current.value, echoFlags.value) : '',
   )
-  const encounterChoices = computed(() =>
-    unclaimedLetter.value?.available
-      ? [...(current.value?.choices ?? []), unclaimedLetterChoice()]
-      : (current.value?.choices ?? []),
-  )
+  const encounterChoices = computed(() => [
+    ...(current.value?.choices ?? []),
+    ...(unclaimedLetter.value?.available ? [unclaimedLetterChoice()] : []),
+    ...(lastLight.value?.available ? [lastLightChoice()] : []),
+    ...(borrowedName.value?.available ? [borrowedNameChoice()] : []),
+  ])
   const chosen = computed(() => {
     const id = progress.value.choices[position.value]
     if (id === UNCLAIMED_LETTER_CHOICE_ID && unclaimedLetter.value?.used)
       return unclaimedLetterChoice()
+    if (id === LAST_LIGHT_CHOICE_ID && lastLight.value?.used)
+      return lastLightChoice()
+    if (id === BORROWED_NAME_CHOICE_ID && borrowedName.value?.used)
+      return borrowedNameChoice()
     return current.value?.choices.find((choice) => choice.id === id)
   })
   const readyToLeave = computed(() =>
@@ -218,8 +309,30 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
       ).length,
   )
 
+  function rememberUnlocks(): void {
+    const next = archiveEarthUnlocks(
+      unlockArchive.value,
+      save.value.journals.e03,
+      save.value.journals.e04,
+      world.campaign.completed,
+    )
+    if (next === unlockArchive.value) return
+    unlockArchive.value = next
+    if (import.meta.client) {
+      try {
+        window.localStorage.setItem(
+          EARTH_UNLOCK_ARCHIVE_KEY,
+          JSON.stringify({ version: 1, proofs: next }),
+        )
+      } catch {
+        notice.value = 'Your discovered unlocks could not be saved.'
+      }
+    }
+  }
+
   function persist(): void {
     if (!import.meta.client || !hydrated.value) return
+    rememberUnlocks()
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(save.value))
     } catch {
@@ -232,6 +345,14 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     hydrated.value = true
     if (!import.meta.client) return
     try {
+      const archive = window.localStorage.getItem(EARTH_UNLOCK_ARCHIVE_KEY)
+      unlockArchive.value = restoreEarthUnlockArchive(
+        archive ? JSON.parse(archive) : null,
+      )
+    } catch {
+      unlockArchive.value = {}
+    }
+    try {
       const raw = window.localStorage.getItem(STORAGE_KEY)
       if (raw) {
         const candidate = JSON.parse(raw) as Partial<
@@ -241,6 +362,9 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
         }
         if (candidate.version === 1 || candidate.version === 2) {
           const restored = fresh()
+          restored.disabledUnlocks = normalizeDisabledEarthUnlocks(
+            candidate.disabledUnlocks,
+          )
           for (const reality of EARTH_REALITIES) {
             if (candidate.version === 2) {
               const replayed = replayEarthJournal(
@@ -254,6 +378,8 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
                     restored.journals.e03,
                     candidate.journals?.e04,
                     world.campaign.completed,
+                    unlockArchive.value,
+                    restored.disabledUnlocks,
                   ))
               ) {
                 notice.value = 'An invalid Earth route was reset.'
@@ -316,6 +442,7 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     } catch {
       notice.value = 'A damaged Earth chapter save was ignored.'
     }
+    rememberUnlocks()
     if (unlocked.value)
       world.syncMorrowEarthPhoto('e03', save.value.records.e03.choices)
     if (e04Unlocked.value)
@@ -329,6 +456,7 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     () => world.campaign.completed,
     () => {
       if (!hydrated.value) return
+      rememberUnlocks()
       if (!e04Unlocked.value && save.value.active === 'e04')
         save.value.active = 'e03'
       if (unlocked.value)
@@ -392,6 +520,32 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   function choose(choiceId: string): void {
     if (!unlocked.value || (active.value === 'e04' && !e04Unlocked.value))
       return
+    if (
+      choiceId === LAST_LIGHT_CHOICE_ID ||
+      choiceId === BORROWED_NAME_CHOICE_ID
+    ) {
+      const borrowed = choiceId === BORROWED_NAME_CHOICE_ID
+      const available = borrowed
+        ? borrowedName.value?.available
+        : lastLight.value?.available
+      if (!available || !ensureJournalRoom()) return
+      const action: EarthJournalAction = {
+        type: borrowed ? 'borrowed-name' : 'last-light',
+        key: position.value,
+      }
+      const journal = save.value.journals.e04
+      const replayed = replayEarthJournal('e04', [...journal, action])
+      if (!replayed) return
+      journal.push(action)
+      save.value.records.e04 = replayed.progress
+      notice.value = borrowed
+        ? replayed.progress.choices[position.value] === BORROWED_NAME_CHOICE_ID
+          ? borrowedNameChoice().outcome
+          : 'Gloria cannot verify your account yet. The ordinary gate choices remain open.'
+        : lastLightChoice().outcome
+      persist()
+      return
+    }
     if (choiceId === UNCLAIMED_LETTER_CHOICE_ID) {
       if (!unclaimedLetter.value?.available || !ensureJournalRoom()) return
       const action: EarthJournalAction = {
@@ -420,6 +574,17 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     notice.value =
       current.value?.choices.find((option) => option.id === choiceId)
         ?.outcome ?? ''
+    persist()
+  }
+
+  function leaveLight(): void {
+    if (!lightSource.value?.available || !ensureJournalRoom()) return
+    const journal = save.value.journals.e03
+    const action = { type: 'leave-light', key: position.value } as const
+    if (!replayEarthJournal('e03', [...journal, action])) return
+    journal.push(action)
+    notice.value =
+      'Mrs Okoro lends her charged emergency lantern. You leave it on the landing for the next rider.'
     persist()
   }
 
@@ -501,11 +666,18 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     e04Flags,
     e04Choices,
     witnessComparison,
+    earnedUnlocks,
+    canConfigureUnlocks,
+    setUnlockEnabled,
     inventory,
     consultInventory,
     secondPlatform,
     consultSecondPlatform,
     unclaimedLetter,
+    lightSource,
+    leaveLight,
+    lastLight,
+    borrowedName,
     encounterChoices,
     letterProgress,
     trainProgress,

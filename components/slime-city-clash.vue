@@ -519,6 +519,7 @@ import {
   CLASH_LANES,
   applyClashCommand,
   canClashPower,
+  clashAutoPowerDue,
   canClashActivate,
   activateClash,
   clashTapLanes,
@@ -941,6 +942,7 @@ function backFromReport(): void {
   goBack()
 }
 onMounted(() => {
+  lab.hydrateAutoPower()
   osReducedMotion.value = !!window.matchMedia?.(
     '(prefers-reduced-motion: reduce)',
   ).matches
@@ -1236,6 +1238,14 @@ function firePower(team: TeamId): void {
   }
   powerArmed.value = powerArmed.value === team ? null : team
 }
+watch(
+  () => clashAutoPowerDue(game.value, 'player', lab.autoPowerTeams, powerReady),
+  (team) => {
+    if (!team) return
+    powerSide.value = null
+    firePower(team)
+  },
+)
 function targetable(side: Side, lane: number): boolean {
   const armed = powerArmed.value
   if (armed)

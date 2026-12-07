@@ -50,7 +50,7 @@ import {
   type EvoTrigger,
 } from './evolutions/dsl'
 import type { AllianceDeck } from './alliance'
-import { factionPower } from './factionPowers'
+import { AUTO_POWER_TEAMS, factionPower } from './factionPowers'
 import {
   clashGearRule,
   clashGearRuleText,
@@ -4699,6 +4699,27 @@ export function clashPowerSpent(
   team: TeamId,
 ): boolean {
   return !!s.powersUsed?.[side]?.includes(team)
+}
+/**
+ * The first power `side` asked to fire by itself that is OVERCHARGED and
+ * may fire right now (`ready` adds the screen's own checks), or null.
+ */
+export function clashAutoPowerDue(
+  s: ClashState,
+  side: Side,
+  autoTeams: readonly TeamId[],
+  ready: (team: TeamId) => boolean = (team) => canClashPower(s, side, 0, team),
+): TeamId | null {
+  if (!clashOvercharged(s, side)) return null
+  return (
+    clashPowers(s, side).find(
+      (team) =>
+        AUTO_POWER_TEAMS.has(team) &&
+        factionPower(team).target === 'none' &&
+        autoTeams.includes(team) &&
+        ready(team),
+    ) ?? null
+  )
 }
 /** OVERCHARGED: boss at half life or less, or every alley holds a fighter. */
 export function clashOvercharged(s: ClashState, side: Side): boolean {

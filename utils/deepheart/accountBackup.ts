@@ -3,7 +3,6 @@ import type { Chronicle, SaveFile } from './chronicle'
 import { decodeKitSave, type KitSave } from '../playbookKit/settings'
 import { readQuestState } from '../quests/engine'
 import type { QuestState } from '../quests/types'
-import { restoreSoloDelve, type SoloDelveState } from './deckbuilding/soloDelve'
 import {
   competitiveRulesFor,
   type DelveCommand,
@@ -22,7 +21,6 @@ export interface DeepheartBackup {
 }
 
 export interface DeepheartModeSaves {
-  solo?: SoloDelveState | null
   cpu?: MatchRecord<DelveState, DelveCommand> | null
 }
 
@@ -133,10 +131,7 @@ export function parseDeepheartModes(
   if (!object(raw) || !safeTree(raw))
     throw new Error('Invalid deckbuilding saves.')
   const modes: DeepheartModeSaves = {}
-  if (raw.solo !== undefined) {
-    modes.solo =
-      raw.solo === null ? null : restoreSoloDelve(raw.solo as SoloDelveState)
-  }
+  // A retired Solo Delve save in an older backup is dropped (deepheart/t-035).
   if (raw.cpu !== undefined) {
     if (raw.cpu === null) modes.cpu = null
     else {

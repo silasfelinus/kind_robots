@@ -229,7 +229,7 @@ const sceneMoments: KitMoment[] = [
   m(
     'treasure-hoard',
     'Heavy Pockets',
-    'Three hundred gold and still going down.',
+    'Twenty gold in one turn and still going down.',
     'scene',
     2,
     ['ottoline'],
@@ -960,11 +960,11 @@ export const DEEPHEART: PlaybookKitSpec = {
   trailer: {
     tagline: 'Three layers down. Bring someone you would follow anywhere.',
     beats: [
-      { moment: 'full-party', line: 'Pick your party from fifty delvers.' },
-      { moment: 'ossuary-gate', line: 'Go down.' },
-      { moment: 'campfire', line: 'Make camp. Make friends. Maybe more.' },
+      { moment: 'duo', line: 'Draft a crew of two.' },
+      { moment: 'ossuary-gate', line: 'Go down against your rivals.' },
+      { moment: 'first-fight', line: 'Beat what your hand can beat.' },
       { moment: 'drowned-halls', line: 'Go deeper.' },
-      { moment: 'puzzle-solved', line: 'Riddles, runes and treasure.' },
+      { moment: 'treasure-hoard', line: 'Every trophy is worth renown.' },
       { moment: 'ember-deep', line: 'Something is waiting at the bottom.' },
     ],
   },

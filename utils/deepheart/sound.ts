@@ -5,7 +5,6 @@ import {
   type MusicLoop,
 } from '../arcade/sound'
 import type { RunState } from './types'
-import type { SoloDelveState } from './deckbuilding/soloDelve'
 import type { DEEPHEART_COMPETITIVE_RULES } from './deckbuilding/competitiveDelve'
 
 export type DeepheartMood =
@@ -140,14 +139,12 @@ type CompetitiveBoard = ReturnType<
 
 /** Public views only; do not emit private match state or replay old cues. */
 export function newDelveAudioMood(
-  solo: SoloDelveState | null,
   board: CompetitiveBoard | null,
   finished: boolean,
 ): DeepheartMood {
   if (finished) return 'ending'
-  if (solo?.phase === 'combat' || board?.own?.phase === 'fight') return 'combat'
-  if (solo?.phase === 'camp') return 'campfire'
-  const depth = solo?.depth ?? board?.depth
+  if (board?.own?.phase === 'fight') return 'combat'
+  const depth = board?.depth
   return depth === 3
     ? 'ember'
     : depth === 2

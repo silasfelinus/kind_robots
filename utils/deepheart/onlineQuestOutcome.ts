@@ -37,7 +37,12 @@ export function deepheartOnlineQuestCredit(summary: unknown) {
     receipt: 'deepheart-online:' + row.id + ':' + row.seatId,
     metrics:
       row.completedOutcome === 'win'
-        ? ['online-delve-finished', 'online-delve-victory']
-        : ['online-delve-finished'],
+        ? [
+            'online-delve-finished',
+            'online-delve-victory',
+            'versus-finished',
+            'versus-victory',
+          ]
+        : ['online-delve-finished', 'versus-finished'],
   }
 }

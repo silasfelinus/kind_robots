@@ -24,6 +24,10 @@ import {
   earnedSecondPlatform,
   earnedUnclaimedLetter,
   earnedLastLight,
+  archiveEarthUnlocks,
+  restoreEarthUnlockArchive,
+  earthUnlockSource,
+  normalizeDisabledEarthUnlocks,
   earnedBorrowedName,
   validateEarthPairUnlocks,
   unclaimedLetterChoice,
@@ -794,3 +798,19 @@ for (const [before, after] of [
       replayEarthJournal('e04', after)?.progress[key],
     )
 }
+
+let archive = archiveEarthUnlocks({}, lightDay, [], completed)
+archive = archiveEarthUnlocks(archive, nameDay, [], completed)
+archive = archiveEarthUnlocks(archive, letterDay, [], completed)
+archive = archiveEarthUnlocks(archive, platformDay, [], completed)
+archive = archiveEarthUnlocks(archive, inventoryDay, [], completed)
+const restoredArchive = restoreEarthUnlockArchive(JSON.parse(JSON.stringify({ version: 1, proofs: archive })))
+assert.equal(Object.keys(restoredArchive).length, 5)
+assert.equal(archiveEarthUnlocks(archive, lightDay, [], completed), archive)
+assert.equal(earnedLastLight(earthUnlockSource('last-light', [], restoredArchive), liftNight, completed)?.available, true)
+assert.equal(validateEarthPairUnlocks([], lightUsed, completed, restoredArchive), true)
+assert.equal(validateEarthPairUnlocks([], lightUsed, completed, restoredArchive, ['last-light']), false)
+assert.equal(validateEarthPairUnlocks([], lightUsed, completed, {}), false)
+assert.equal(validateEarthPairUnlocks([], lightUsed, ['e02'], restoredArchive), false)
+assert.deepEqual(restoreEarthUnlockArchive({ version: 1, proofs: { 'last-light': { day: { lightLeft: true }, night: [] }, 'unknown': true } }), {})
+assert.deepEqual(normalizeDisabledEarthUnlocks(['last-light', 'last-light', 'fake']), ['last-light'])

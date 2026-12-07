@@ -215,6 +215,76 @@ export function earnedBorrowedName(
   }
 }
 
+export const EARTH_UNLOCK_NAMES = {
+  'second-platform': 'Second Platform',
+  'unclaimed-letter': 'Unclaimed Letter',
+  'honest-inventory': 'Honest Inventory',
+  'last-light': 'Last Light',
+  'borrowed-name': 'Borrowed Name',
+  'two-witnesses': 'Two Witnesses',
+} as const
+export type EarthUnlockId = keyof typeof EARTH_UNLOCK_NAMES
+export const EARTH_UNLOCK_IDS = Object.keys(EARTH_UNLOCK_NAMES) as EarthUnlockId[]
+export const EARTH_UNLOCK_ARCHIVE_KEY = 'memoryDungeonEarthUnlockArchiveV1'
+type EarthUnlockProof = { day: EarthJournalAction[]; night: EarthJournalAction[] }
+export type EarthUnlockArchive = Partial<Record<EarthUnlockId, EarthUnlockProof>>
+
+function witnessedUnlock(id: EarthUnlockId, day: unknown, night: unknown, completed: readonly string[]): boolean {
+  switch (id) {
+    case 'second-platform': return Boolean(earnedSecondPlatform(day, night, completed))
+    case 'unclaimed-letter': return Boolean(earnedUnclaimedLetter(day, night, completed))
+    case 'honest-inventory': return Boolean(earnedEarthInventory(day, night, completed))
+    case 'last-light': return Boolean(earnedLastLight(day, night, completed))
+    case 'borrowed-name': return Boolean(earnedBorrowedName(day, night, completed))
+    case 'two-witnesses': return Boolean(earnedEarthWitnessComparison(day, night, completed))
+  }
+}
+
+/** Persist witnessed paths rather than loose achievement flags. Each discovery
+ * keeps its first proof; use remains in the current expedition journal. */
+export function restoreEarthUnlockArchive(value: unknown): EarthUnlockArchive {
+  if (!value || typeof value !== 'object' || !('version' in value) ||
+      value.version !== 1 || !('proofs' in value) || !value.proofs ||
+      typeof value.proofs !== 'object' || Array.isArray(value.proofs)) return {}
+  const archive: EarthUnlockArchive = {}
+  for (const id of EARTH_UNLOCK_IDS) {
+    if (!Object.hasOwn(value.proofs, id)) continue
+    const proof = (value.proofs as Record<string, unknown>)[id]
+    if (!proof || typeof proof !== 'object' || !('day' in proof) || !('night' in proof)) continue
+    const day = compactEarthJournal('e03', proof.day)
+    const night = compactEarthJournal('e04', proof.night)
+    if (!day || !night || !witnessedUnlock(id, day, night, ['e02', 'e03'])) continue
+    archive[id] = { day, night: id === 'two-witnesses' ? night : [] }
+  }
+  return archive
+}
+
+export function archiveEarthUnlocks(archive: EarthUnlockArchive, day: unknown, night: unknown, completed: readonly string[]): EarthUnlockArchive {
+  if (!completed.includes('e02') || !completed.includes('e03')) return archive
+  const missing = EARTH_UNLOCK_IDS.filter(id => !archive[id] && witnessedUnlock(id, day, night, completed))
+  if (!missing.length) return archive
+  const compactDay = compactEarthJournal('e03', day)
+  const compactNight = compactEarthJournal('e04', night)
+  if (!compactDay || !compactNight) return archive
+  const next = { ...archive }
+  for (const id of missing) {
+    const witness = id === 'two-witnesses' ? compactNight : []
+    if (witnessedUnlock(id, compactDay, witness, completed))
+      next[id] = { day: compactDay, night: witness }
+  }
+  return next
+}
+
+export function earthUnlockSource(id: EarthUnlockId, day: unknown, archive: EarthUnlockArchive): unknown {
+  // Current choices remain authoritative when they already earn the reward.
+  // A past witnessed discovery may supply the option in a later expedition.
+  return witnessedUnlock(id, day, [], ['e02', 'e03']) ? day : archive[id]?.day ?? day
+}
+
+export function normalizeDisabledEarthUnlocks(value: unknown): EarthUnlockId[] {
+  return Array.isArray(value) ? EARTH_UNLOCK_IDS.filter(id => value.includes(id)) : []
+}
+
 /** The night journal alone proves location and exclusivity, not the earlier
  * award. Check both journals before restoring the actual campaign.
  */
@@ -222,25 +292,29 @@ export function validateEarthPairUnlocks(
   day: unknown,
   night: unknown,
   completed: readonly string[],
+  archive: EarthUnlockArchive = {},
+  disabled: readonly EarthUnlockId[] = [],
 ): boolean {
   const state = replayEarthJournal('e04', night)
   if (!state) return false
+  const available = (id: EarthUnlockId) => !disabled.includes(id) &&
+    witnessedUnlock(id, earthUnlockSource(id, day, archive), night, completed)
   if (
     state.progress.choices[UNCLAIMED_LETTER_SITE] ===
       UNCLAIMED_LETTER_CHOICE_ID &&
-    !hasEarnedUnclaimedLetter(day, completed)
+    !available('unclaimed-letter')
   )
     return false
-  if (state.platformConsulted && !earnedSecondPlatform(day, night, completed))
+  if (state.platformConsulted && !available('second-platform'))
     return false
-  if (state.inventoryTarget && !earnedEarthInventory(day, night, completed))
+  if (state.inventoryTarget && !available('honest-inventory'))
     return false
   if (
     state.progress.choices[LAST_LIGHT_SITE] === LAST_LIGHT_CHOICE_ID &&
-    !earnedLastLight(day, night, completed)
+    !available('last-light')
   )
     return false
-  if (state.borrowedNameAttempted && !earnedBorrowedName(day, night, completed))
+  if (state.borrowedNameAttempted && !available('borrowed-name'))
     return false
   return true
 }

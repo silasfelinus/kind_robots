@@ -11,6 +11,7 @@ export const MEMORY_PROGRESS_KEYS = [
   'memoryDungeonDarkBriarV1',
   'memoryDungeonDarkHouseV1',
   'memoryDungeonEarthChronicleV1',
+  'memoryDungeonEarthUnlockArchiveV1',
   'memoryDungeonCrossMapSealsV1',
   'memoryDungeonAchievementsV1',
   'memoryDungeonEarnedEndingsV1',

@@ -123,6 +123,8 @@ type Inner = {
   startStation(n: number): void
   demoInput(): InputFrame
   updateInfestation(): void
+  updateMop(m: Mop, controls: InputFrame): void
+  updateCargo(): void
 }
 
 function stubContext(): CanvasRenderingContext2D {
@@ -913,4 +915,38 @@ console.log('verifyCabinetStationSweepRooms: ok')
   }
   assert.equal(inner.job?.state, 'done')
   game.render(g2d)
+}
+
+// Cargo is a one-way platform, and an occupied crate stays put.
+{
+  const { inner, me } = make(54, 4)
+  const deckIndex = inner.decks.findIndex((d) => d.cargo.length > 0)
+  const deck = inner.decks[deckIndex]!
+  const crate = deck.cargo[0]!
+  crate.x = 500
+  place(inner, deckIndex, crate.x)
+  me.tool = null
+  me.onGround = true
+  inner.updateMop(me, frame('b'))
+  assert.equal(me.onGround, false, 'jump passes through the crate from below')
+  let roseAbove = false
+  for (let i = 0; i < 40; i++) {
+    inner.updateMop(me, idle())
+    inner.updateCargo()
+    roseAbove ||= me.y < FLOOR - 18
+  }
+  assert.ok(roseAbove)
+  assert.equal(me.y, FLOOR - 18, 'land on top rather than the floor')
+  assert.equal(me.onGround, true)
+  assert.equal(crate.x, 500, 'standing on the cargo does not escort it')
+  inner.updateMop(me, frame('b'))
+  assert.ok(me.y < FLOOR - 18, 'jump again from the platform')
+  for (let i = 0; i < 40; i++) inner.updateMop(me, idle())
+  assert.equal(me.y, FLOOR - 18)
+  for (let i = 0; i < 40; i++) inner.updateMop(me, hold('right'))
+  assert.equal(me.y, FLOOR, 'walking off the edge returns Mop to the floor')
+  assert.equal(me.onGround, true)
+  me.x = crate.x + 30
+  inner.updateCargo()
+  assert.ok(crate.x > 500, 'grounded Mop can still escort the crate')
 }

@@ -194,6 +194,8 @@ const W = 320
 const H = 240
 const CEILING = 70
 const FLOOR = 206
+const CARGO_HALF = 14
+const CARGO_HEIGHT = 18
 const DECK_W = 1600
 const WALK = 1.4
 const GRAVITY = 0.25
@@ -1995,9 +1997,10 @@ class StationSweep implements ArcadeGameInstance {
     if (Math.abs(vx) > 0.05) m.walkPhase += 0.2
     m.x = Math.max(12, Math.min(this.deckW - 12, m.x + vx))
     // Up at a doorway goes through it (or works a console).
-    if (m.onGround && input.pressed.up && this.tryDoor(m)) return
+    const onFloor = m.onGround && m.y === FLOOR
+    if (onFloor && input.pressed.up && this.tryDoor(m)) return
     // Standing in a lift, Up or a fresh press of Down rides a deck that way.
-    const lift = m.onGround ? this.atLift(m) : undefined
+    const lift = onFloor ? this.atLift(m) : undefined
     const to =
       input.pressed.up && lift?.up
         ? m.deck - 1
@@ -2024,12 +2027,21 @@ class StationSweep implements ArcadeGameInstance {
       }
       this.sound.play('blip')
     }
+    const previousY = m.y
     m.vy += GRAVITY
     m.y += m.vy
-    if (m.y >= FLOOR) {
-      m.y = FLOOR
+    const crateTop = FLOOR - CARGO_HEIGHT
+    const landedOnCrate =
+      m.vy >= 0 &&
+      previousY <= crateTop &&
+      m.y >= crateTop &&
+      this.cur.cargo.some(
+        (crate) => !crate.delivered && Math.abs(crate.x - m.x) <= CARGO_HALF,
+      )
+    m.onGround = landedOnCrate || m.y >= FLOOR
+    if (m.onGround) {
+      m.y = landedOnCrate ? crateTop : FLOOR
       m.vy = 0
-      m.onGround = true
     }
   }
 
@@ -3372,12 +3384,25 @@ class StationSweep implements ArcadeGameInstance {
       const deck = this.decks[i]!
       for (const crate of deck.cargo) {
         if (crate.delivered) continue
+        const occupied = this.mops.some(
+          (m) =>
+            !m.out &&
+            !m.ride &&
+            !m.dead &&
+            m.deck === i &&
+            m.onGround &&
+            m.y === FLOOR - CARGO_HEIGHT &&
+            Math.abs(m.x - crate.x) <= CARGO_HALF,
+        )
+        if (occupied) continue
         const m = this.mops.find(
           (o) =>
             !o.out &&
             !o.ride &&
             !o.dead &&
             o.deck === i &&
+            o.onGround &&
+            o.y === FLOOR &&
             Math.abs(o.x - crate.x) < 44,
         )
         if (!m) continue
@@ -4382,7 +4407,14 @@ class StationSweep implements ArcadeGameInstance {
     }
     for (const crate of d.cargo)
       if (!crate.delivered) {
-        bevel(g, crate.x - 14, FLOOR - 18, 28, 18, RAMPS.earth)
+        bevel(
+          g,
+          crate.x - CARGO_HALF,
+          FLOOR - CARGO_HEIGHT,
+          CARGO_HALF * 2,
+          CARGO_HEIGHT,
+          RAMPS.earth,
+        )
         drawText(g, 'C', crate.x, FLOOR - 14, {
           align: 'center',
           color: RAMPS.gold[4],

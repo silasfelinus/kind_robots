@@ -1,6 +1,6 @@
 <template>
   <section
-    class="relative flex h-full min-h-0 flex-col overflow-hidden"
+    class="@container relative flex h-full min-h-0 flex-col overflow-hidden"
     data-testid="superfamous-city-versus"
   >
     <header class="sf-rail shrink-0">
@@ -397,7 +397,7 @@
       </template>
       <div
         v-else-if="city.match.phase === 'reward'"
-        class="sf-city-rewards kr-panes grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,2fr)] gap-2 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:grid-rows-1"
+        class="sf-city-rewards kr-panes grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,2fr)] gap-2 p-2 @[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @[40rem]:grid-rows-1"
       >
         <div class="sf-panel kr-pane-scroll min-w-0 p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>

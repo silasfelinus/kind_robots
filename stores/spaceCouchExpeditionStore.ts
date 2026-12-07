@@ -7,7 +7,7 @@ import {
   applyNextCpuCommand,
   matchPlayerView,
 } from '~/utils/multiplayer/match'
-import { SPACE_COUCH_RULES } from '~/utils/gameOfCaptains/multiplayer/expeditionMatch'
+import { expeditionRulesFor } from '~/utils/gameOfCaptains/multiplayer/expeditionMatch'
 import type { ExpeditionCommand } from '~/utils/gameOfCaptains/multiplayer/expeditionRules'
 import {
   newLocalExpedition,
@@ -30,7 +30,7 @@ export const useSpaceCouchExpeditionStore = defineStore(
     const active = computed(() => {
       const value = record.value
       if (!value) return null
-      const id = SPACE_COUCH_RULES.activeSeats(value.state)[0]
+      const id = expeditionRulesFor(value.config).activeSeats(value.state)[0]
       return value.config.seats.find((seat) => seat.id === id) ?? null
     })
     const hotseat = computed(
@@ -55,7 +55,7 @@ export const useSpaceCouchExpeditionStore = defineStore(
           ? active.value
           : value.config.seats.find((entry) => entry.kind === 'human')
       return seat?.kind === 'human'
-        ? matchPlayerView(value, SPACE_COUCH_RULES, seat.userId)
+        ? matchPlayerView(value, expeditionRulesFor(value.config), seat.userId)
         : null
     })
 
@@ -76,7 +76,10 @@ export const useSpaceCouchExpeditionStore = defineStore(
     function advanceCpu(reward = true) {
       for (let step = 0; step < 16; step++) {
         if (!record.value) return
-        const next = applyNextCpuCommand(record.value, SPACE_COUCH_RULES)
+        const next = applyNextCpuCommand(
+          record.value,
+          expeditionRulesFor(record.value.config),
+        )
         if (!next) return
         if (!next.ok) {
           notice.value = 'CPU turn could not advance: ' + next.error
@@ -131,13 +134,18 @@ export const useSpaceCouchExpeditionStore = defineStore(
       const seat = active.value
       if (!current || seat?.kind !== 'human' || handoff.value) return
       notice.value = ''
-      const next = applyHumanCommand(current, SPACE_COUCH_RULES, seat.userId, {
-        matchId: current.config.id,
-        game: current.config.game,
-        expectedRevision: current.revision,
-        requestId: 'local-' + current.revision,
-        command,
-      })
+      const next = applyHumanCommand(
+        current,
+        expeditionRulesFor(current.config),
+        seat.userId,
+        {
+          matchId: current.config.id,
+          game: current.config.game,
+          expectedRevision: current.revision,
+          requestId: 'local-' + current.revision,
+          command,
+        },
+      )
       if (!next.ok) {
         notice.value = 'Action unavailable: ' + next.error
         return

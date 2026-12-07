@@ -208,6 +208,26 @@ try {
       await button('4 couches').click()
       await button('Versus CPU').click()
       await inside(card(), 'local captain card')
+      const firstCaptain = await card().getAttribute('data-testid')
+      await button('Next choices').click()
+      await page.waitForFunction(
+        (previous) =>
+          document.querySelector('.krh-card')?.getAttribute('data-testid') !==
+          previous,
+        firstCaptain,
+      )
+      await inside(card(), 'next captain page')
+      assert.notEqual(await card().getAttribute('data-testid'), firstCaptain)
+      await button('Previous choices').click()
+      await page.waitForFunction(
+        (expected) =>
+          document.querySelector('.krh-card')?.getAttribute('data-testid') ===
+          expected,
+        firstCaptain,
+      )
+      assert.equal(await card().getAttribute('data-testid'), firstCaptain)
+      for (const choice of await page.locator('.krh-card').all())
+        await inside(choice, 'visible captain choice')
       await card().click()
       await page.waitForFunction(() => {
         const raw = localStorage.getItem('space-couch-local-expedition-v1')

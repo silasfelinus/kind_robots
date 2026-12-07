@@ -6,7 +6,10 @@ import {
   type OnlineMatchStore,
   type ResolveRules,
 } from './onlineMatchService'
-import { SPACE_COUCH_RULES } from '../../utils/gameOfCaptains/multiplayer/expeditionMatch'
+import {
+  SPACE_COUCH_RULES,
+  expeditionRulesFor,
+} from '../../utils/gameOfCaptains/multiplayer/expeditionMatch'
 import {
   DEEPHEART_COMPETITIVE_RULES,
   competitiveRulesFor,
@@ -112,7 +115,7 @@ const store: OnlineMatchStore = {
 const resolve: ResolveRules = (game, config) => {
   const rules =
     game === SPACE_COUCH_RULES.game
-      ? SPACE_COUCH_RULES
+      ? expeditionRulesFor(config)
       : game === DEEPHEART_COMPETITIVE_RULES.game
         ? competitiveRulesFor(config ? { game, ...config } : undefined)
         : game === ONLINE_DRAFT_RULES.game

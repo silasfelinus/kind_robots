@@ -412,9 +412,13 @@ assert.equal(deepheart.evergreen.length, 9)
 assert.match(sources.deepheart!, /quests\.snapshot\(QUEST_GAME\)/)
 assert.match(sources.deepheart!, /quests\.restore\(QUEST_GAME, backup.quests\)/)
 
-const deepheartTitle = read('components/deepheart/deepheart-title.vue')
+// The Lantern Ledger opens from the Collections screen (Silas, 2026-12-06 PT:
+// one Collections link instead of title buttons for every collectable).
+const deepheartCollections = read(
+  'components/deepheart/deepheart-collections.vue',
+)
 const deepheartMenu = read('components/deepheart/deepheart-quest-menu.vue')
-assert.match(deepheartTitle, /<DeepheartQuestMenu\s*\/>/)
+assert.match(deepheartCollections, /<DeepheartQuestMenu\b/)
 assert.match(deepheartMenu, /<kr-quest-board game="deepheart"/)
 assert.match(deepheartMenu, /dialog\.value\.showModal\(\)/)
 assert.match(deepheartMenu, /@close="opened = false"/)

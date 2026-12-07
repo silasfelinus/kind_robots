@@ -31,7 +31,7 @@
       <button
         type="button"
         class="btn btn-ghost btn-sm ml-auto rounded-2xl"
-        @click="dh.screen = dh.run && !dh.run.ending ? 'delve' : 'title'"
+        @click="dh.screen = dh.run && !dh.run.ending ? 'delve' : 'collections'"
       >
         {{ dh.run && !dh.run.ending ? 'Back to the delve' : 'Back' }}
       </button>

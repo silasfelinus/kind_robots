@@ -1193,9 +1193,15 @@ assert.equal(
   ),
   'furrytoon',
 )
+// The title shows one Admin link to administrators only; the art bible is a
+// tool inside it and says when mature content must be switched on.
 assert.match(
   readFileSync('components/deepheart/deepheart-title.vue', 'utf8'),
-  /user\.isAdmin && user\.showMature/,
+  /v-if="user\.isAdmin"[\s\S]*data-testid="dh-admin"/,
+)
+assert.match(
+  readFileSync('components/deepheart/deepheart-collections.vue', 'utf8'),
+  /\/admin\/deepheart\/bible/,
 )
 // A nested Admin route must carry its own tutorial, not silently borrow the
 // previously viewed tab (for example ArtJob Queue).
@@ -1308,9 +1314,28 @@ assert.match(
   /<KrChoiceHand/,
 )
 const deepheartPage = readFileSync('pages/admin/deepheart/index.vue', 'utf8')
+// Minimal chrome: no Classic Solo meters or pane tabs in the header (Silas,
+// 2026-12-06 PT: "a lot of data that is just not pertinent").
 assert.match(
   deepheartPage,
-  /<PlaybookKitShell :spec="deepheart" :meter-values="dh\.meterValues">/,
+  /<PlaybookKitShell :spec="deepheart" minimal-chrome>/,
+)
+const kitShell = readFileSync(
+  'components/playbook-kit/playbook-kit-shell.vue',
+  'utf8',
+)
+assert.match(
+  kitShell,
+  /<template v-if="minimalChrome">[\s\S]*?<ShellConsoleTheme[\s\S]*?<header-page-tools>[\s\S]*?togglePane\('settings'\)/,
+)
+assert.match(
+  readFileSync('content/channels/arcade/deepheart.md', 'utf8'),
+  /^titleArt: \/deepheart\/title\/deepheart-title\.webp$/m,
+)
+// Forget progress clears Deepheart's own records, not only kit unlocks.
+assert.match(
+  deepheartPage,
+  /kit\.progressResets[\s\S]*?dh\.forgetEverything\(\)/,
 )
 assert.doesNotMatch(
   deepheartPage,

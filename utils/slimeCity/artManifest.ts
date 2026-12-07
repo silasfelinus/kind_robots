@@ -949,8 +949,11 @@ export const SLIME_CITY_ART = {
     's2-exchange-executive-health-coverage@3': 269860,
     's2-exchange-golden-bailiff@2': 269850,
     's2-exchange-golden-bailiff@3': 269851,
-    's2-exchange-invisible-lien@2': 284267,
-    's2-exchange-invisible-lien@3': 284268,
+    // Hookmother Gristle repaint (conductor HOOKMOTHER-REPAINT-2026-12-07.yaml),
+    // Silas 2026-12-07 PT: "some weird effect on image 2 ... version three looks
+    // underwhelming." Close and large like L1; was 284267 / 284268.
+    's2-exchange-invisible-lien@2': 287680,
+    's2-exchange-invisible-lien@3': 287683,
     's3-exchange-acquisition-clause@2': 269883,
     's3-exchange-acquisition-clause@3': 269884,
     's3-exchange-collection-badge@2': 284283,

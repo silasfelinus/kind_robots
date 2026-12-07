@@ -1,6 +1,7 @@
 {
   "source": "conductor projects/slime-city/art/DESIGN-PASS-CHARACTERS-ROUND-1.yaml",
   "note": "2026-12-02 PT design pass: these reviewed named-character paintings supersede earlier curated keepers at the same slot.",
+  "repaints": "2026-12-07 PT: Hookmother Gristle L2/L3 (s2-exchange-invisible-lien@2/@3) repainted from 284267/284268 to 287680/287683 (conductor HOOKMOTHER-REPAINT-2026-12-07.yaml) after Silas: \"some weird effect on image 2 ... version three looks underwhelming.\"",
   "supersedes": {
     "slime-city/cards/s3-catgirls-suture-line": 284125,
     "slime-city/evolutions/s3-catgirls-suture-line@2": 284126,
@@ -134,8 +135,8 @@
     "slime-city/evolutions/s1-golden-handshake@2": 284264,
     "slime-city/evolutions/s1-golden-handshake@3": 284265,
     "slime-city/cards/s2-exchange-invisible-lien": 284266,
-    "slime-city/evolutions/s2-exchange-invisible-lien@2": 284267,
-    "slime-city/evolutions/s2-exchange-invisible-lien@3": 284268,
+    "slime-city/evolutions/s2-exchange-invisible-lien@2": 287680,
+    "slime-city/evolutions/s2-exchange-invisible-lien@3": 287683,
     "slime-city/cards/s3-exchange-late-fee-sticker": 284269,
     "slime-city/evolutions/s3-exchange-late-fee-sticker@2": 284270,
     "slime-city/evolutions/s3-exchange-late-fee-sticker@3": 284271,

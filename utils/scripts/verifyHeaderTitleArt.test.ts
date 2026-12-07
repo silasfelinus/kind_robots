@@ -19,7 +19,7 @@ const markdownFiles = (dir: string): string[] =>
 const frontmatterValue = (source: string, key: string) =>
   source
     .split('\n---')[0]
-    .match(new RegExp(`^${key}:\\s*(.*)$`, 'm'))?.[1]
+    ?.match(new RegExp(`^${key}:\\s*(.*)$`, 'm'))?.[1]
     ?.trim()
     .replace(/^['"]|['"]$/g, '') ?? ''
 

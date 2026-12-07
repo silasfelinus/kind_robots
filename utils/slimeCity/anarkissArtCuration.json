@@ -1284,5 +1284,987 @@
         "verdict": "adopt"
       }
     ]
+  },
+  "roundFive": {
+    "source": "conductor/projects/slime-city/art/ANARKISS-PALETTE-ROUND-5.yaml",
+    "note": "2026-12-07 PT: Silas, on the round 3 cards: \"there is an unfortunate sameness with the color pallete ... They can't all look like they're from the same five minute dance number.\" Round 5 re-rendered all 122 round 3 prompts with one palette per card (shared by its L1-L3). Each render was compared on contact sheets with the painting live at its slot. 88 adopted. 34 keep the live painting: the 27 slots of the nine design-pass named characters, Wrong Side of the Curtain and Final Benediction.",
+    "entries": [
+      {
+        "asset": "slime-city/cards/s1-mime-fuse",
+        "imageId": 287684,
+        "currentImageId": 283362,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-mime-fuse@2",
+        "imageId": 287685,
+        "currentImageId": 283363,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-mime-fuse@3",
+        "imageId": 287686,
+        "currentImageId": 283364,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s1-fuse-alley",
+        "imageId": 287687,
+        "currentImageId": 283365,
+        "palette": "icebound",
+        "verdict": "adopt",
+        "reason": "frost palette; the thunder sheet keeps its serpent filigree only on the border, the sheet itself reads plain iron"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-fuse-alley@2",
+        "imageId": 287688,
+        "currentImageId": 283366,
+        "palette": "icebound",
+        "verdict": "adopt",
+        "reason": "frost palette; the thunder sheet keeps its serpent filigree only on the border, the sheet itself reads plain iron"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-fuse-alley@3",
+        "imageId": 287689,
+        "currentImageId": 283367,
+        "palette": "icebound",
+        "verdict": "adopt",
+        "reason": "frost palette; the thunder sheet keeps its serpent filigree only on the border, the sheet itself reads plain iron"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-alley-prophet",
+        "imageId": 287690,
+        "currentImageId": 284246,
+        "palette": "sodium",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-alley-prophet@2",
+        "imageId": 287691,
+        "currentImageId": 284247,
+        "palette": "sodium",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-alley-prophet@3",
+        "imageId": 287692,
+        "currentImageId": 284248,
+        "palette": "sodium",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-low-budget-grenade",
+        "imageId": 287693,
+        "currentImageId": 283385,
+        "palette": "noir",
+        "verdict": "adopt",
+        "reason": "noir palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-low-budget-grenade@2",
+        "imageId": 287694,
+        "currentImageId": 283386,
+        "palette": "noir",
+        "verdict": "adopt",
+        "reason": "noir palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-low-budget-grenade@3",
+        "imageId": 287695,
+        "currentImageId": 283387,
+        "palette": "noir",
+        "verdict": "adopt",
+        "reason": "noir palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-night-market-rocket",
+        "imageId": 287696,
+        "currentImageId": 284234,
+        "palette": "sunset",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-night-market-rocket@2",
+        "imageId": 287697,
+        "currentImageId": 284680,
+        "palette": "sunset",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-night-market-rocket@3",
+        "imageId": 287698,
+        "currentImageId": 284236,
+        "palette": "sunset",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-fuse-lit-bicycle-courier",
+        "imageId": 287699,
+        "currentImageId": 283428,
+        "palette": "cobalt",
+        "verdict": "adopt",
+        "reason": "cobalt palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-fuse-lit-bicycle-courier@2",
+        "imageId": 287700,
+        "currentImageId": 283429,
+        "palette": "cobalt",
+        "verdict": "adopt",
+        "reason": "cobalt palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-fuse-lit-bicycle-courier@3",
+        "imageId": 287701,
+        "currentImageId": 283430,
+        "palette": "cobalt",
+        "verdict": "adopt",
+        "reason": "cobalt palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-fusebox-fireworks",
+        "imageId": 287702,
+        "currentImageId": 284228,
+        "palette": "sepia",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-fusebox-fireworks@2",
+        "imageId": 287703,
+        "currentImageId": 284229,
+        "palette": "sepia",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-fusebox-fireworks@3",
+        "imageId": 287704,
+        "currentImageId": 284230,
+        "palette": "sepia",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/cards/firebrand",
+        "imageId": 287705,
+        "currentImageId": 283434,
+        "palette": "violet",
+        "verdict": "adopt",
+        "reason": "violet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/firebrand@2",
+        "imageId": 287706,
+        "currentImageId": 283435,
+        "palette": "violet",
+        "verdict": "adopt",
+        "reason": "violet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/firebrand@3",
+        "imageId": 287707,
+        "currentImageId": 283436,
+        "palette": "violet",
+        "verdict": "adopt",
+        "reason": "violet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/badluck",
+        "imageId": 287708,
+        "currentImageId": 283437,
+        "palette": "absinthe",
+        "verdict": "adopt",
+        "reason": "absinthe palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/badluck@2",
+        "imageId": 287709,
+        "currentImageId": 283438,
+        "palette": "absinthe",
+        "verdict": "adopt",
+        "reason": "absinthe palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/badluck@3",
+        "imageId": 287710,
+        "currentImageId": 283439,
+        "palette": "absinthe",
+        "verdict": "adopt",
+        "reason": "absinthe palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/drink",
+        "imageId": 287711,
+        "currentImageId": 283440,
+        "palette": "scarlet",
+        "verdict": "adopt",
+        "reason": "scarlet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/drink@2",
+        "imageId": 287712,
+        "currentImageId": 283441,
+        "palette": "scarlet",
+        "verdict": "adopt",
+        "reason": "scarlet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/drink@3",
+        "imageId": 287713,
+        "currentImageId": 283442,
+        "palette": "scarlet",
+        "verdict": "adopt",
+        "reason": "scarlet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s1-blast-radius",
+        "imageId": 287714,
+        "currentImageId": 283443,
+        "palette": "dawn",
+        "verdict": "adopt",
+        "reason": "dawn palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-blast-radius@2",
+        "imageId": 287715,
+        "currentImageId": 283444,
+        "palette": "dawn",
+        "verdict": "adopt",
+        "reason": "dawn palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-blast-radius@3",
+        "imageId": 287716,
+        "currentImageId": 283445,
+        "palette": "dawn",
+        "verdict": "adopt",
+        "reason": "dawn palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s1-volunteer-vest",
+        "imageId": 287717,
+        "currentImageId": 285012,
+        "palette": "rose",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-volunteer-vest@2",
+        "imageId": 287718,
+        "currentImageId": 285013,
+        "palette": "rose",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-volunteer-vest@3",
+        "imageId": 287719,
+        "currentImageId": 285014,
+        "palette": "rose",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-firework-bishop",
+        "imageId": 287720,
+        "currentImageId": 283529,
+        "palette": "jade",
+        "verdict": "adopt",
+        "reason": "jade palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-firework-bishop@2",
+        "imageId": 287721,
+        "currentImageId": 283530,
+        "palette": "jade",
+        "verdict": "adopt",
+        "reason": "jade palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-firework-bishop@3",
+        "imageId": 287722,
+        "currentImageId": 283531,
+        "palette": "jade",
+        "verdict": "adopt",
+        "reason": "jade palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-wrong-side-of-blast",
+        "imageId": 287723,
+        "currentImageId": 269721,
+        "palette": "ember",
+        "verdict": "keep-current",
+        "reason": "the blast and the cast are missing again (empty curtains over fire), as in round 3; the live round 2 painting shows the troupe"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-wrong-side-of-blast@2",
+        "imageId": 287724,
+        "currentImageId": 269772,
+        "palette": "ember",
+        "verdict": "keep-current",
+        "reason": "the blast and the cast are missing again (empty curtains over fire), as in round 3; the live round 2 painting shows the troupe"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-wrong-side-of-blast@3",
+        "imageId": 287725,
+        "currentImageId": 269773,
+        "palette": "ember",
+        "verdict": "keep-current",
+        "reason": "the blast and the cast are missing again (empty curtains over fire), as in round 3; the live round 2 painting shows the troupe"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-confession-booth",
+        "imageId": 287726,
+        "currentImageId": 284237,
+        "palette": "icebound",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-confession-booth@2",
+        "imageId": 287727,
+        "currentImageId": 284238,
+        "palette": "icebound",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-confession-booth@3",
+        "imageId": 287728,
+        "currentImageId": 284239,
+        "palette": "icebound",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-radioactive-parade-float",
+        "imageId": 287729,
+        "currentImageId": 284253,
+        "palette": "sodium",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-radioactive-parade-float@2",
+        "imageId": 287730,
+        "currentImageId": 284254,
+        "palette": "sodium",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-radioactive-parade-float@3",
+        "imageId": 287731,
+        "currentImageId": 284255,
+        "palette": "sodium",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/cards/spark-diver",
+        "imageId": 287732,
+        "currentImageId": 283573,
+        "palette": "noir",
+        "verdict": "adopt",
+        "reason": "noir palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/spark-diver@2",
+        "imageId": 287733,
+        "currentImageId": 283574,
+        "palette": "noir",
+        "verdict": "adopt",
+        "reason": "noir palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/spark-diver@3",
+        "imageId": 287734,
+        "currentImageId": 283575,
+        "palette": "noir",
+        "verdict": "adopt",
+        "reason": "noir palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/kaboom",
+        "imageId": 287735,
+        "currentImageId": 283576,
+        "palette": "sunset",
+        "verdict": "adopt",
+        "reason": "sunset palette; her studded jacket turns tangerine with it, the same across L1-L3"
+      },
+      {
+        "asset": "slime-city/evolutions/kaboom@2",
+        "imageId": 287736,
+        "currentImageId": 283577,
+        "palette": "sunset",
+        "verdict": "adopt",
+        "reason": "sunset palette; her studded jacket turns tangerine with it, the same across L1-L3"
+      },
+      {
+        "asset": "slime-city/evolutions/kaboom@3",
+        "imageId": 287737,
+        "currentImageId": 283578,
+        "palette": "sunset",
+        "verdict": "adopt",
+        "reason": "sunset palette; her studded jacket turns tangerine with it, the same across L1-L3"
+      },
+      {
+        "asset": "slime-city/cards/fuse",
+        "imageId": 287738,
+        "currentImageId": 283579,
+        "palette": "cobalt",
+        "verdict": "adopt",
+        "reason": "cobalt palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/fuse@2",
+        "imageId": 287739,
+        "currentImageId": 283580,
+        "palette": "cobalt",
+        "verdict": "adopt",
+        "reason": "cobalt palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/fuse@3",
+        "imageId": 287740,
+        "currentImageId": 283581,
+        "palette": "cobalt",
+        "verdict": "adopt",
+        "reason": "cobalt palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-last-stand-matchbook",
+        "imageId": 287741,
+        "currentImageId": 283582,
+        "palette": "sepia",
+        "verdict": "adopt",
+        "reason": "sepia palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-last-stand-matchbook@2",
+        "imageId": 287742,
+        "currentImageId": 283583,
+        "palette": "sepia",
+        "verdict": "adopt",
+        "reason": "sepia palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-last-stand-matchbook@3",
+        "imageId": 287743,
+        "currentImageId": 283584,
+        "palette": "sepia",
+        "verdict": "adopt",
+        "reason": "sepia palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s1-no-witnesses",
+        "imageId": 287744,
+        "currentImageId": 283585,
+        "palette": "violet",
+        "verdict": "adopt",
+        "reason": "violet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-no-witnesses@2",
+        "imageId": 287745,
+        "currentImageId": 283586,
+        "palette": "violet",
+        "verdict": "adopt",
+        "reason": "violet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-no-witnesses@3",
+        "imageId": 287746,
+        "currentImageId": 283587,
+        "palette": "violet",
+        "verdict": "adopt",
+        "reason": "violet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-bottle-rocket",
+        "imageId": 287747,
+        "currentImageId": 283588,
+        "palette": "absinthe",
+        "verdict": "adopt",
+        "reason": "absinthe palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-bottle-rocket@2",
+        "imageId": 287748,
+        "currentImageId": 283589,
+        "palette": "absinthe",
+        "verdict": "adopt",
+        "reason": "absinthe palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-bottle-rocket@3",
+        "imageId": 287749,
+        "currentImageId": 283590,
+        "palette": "absinthe",
+        "verdict": "adopt",
+        "reason": "absinthe palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-riot-bike-messenger",
+        "imageId": 287750,
+        "currentImageId": 283591,
+        "palette": "scarlet",
+        "verdict": "adopt",
+        "reason": "scarlet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-riot-bike-messenger@2",
+        "imageId": 287751,
+        "currentImageId": 283592,
+        "palette": "scarlet",
+        "verdict": "adopt",
+        "reason": "scarlet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-riot-bike-messenger@3",
+        "imageId": 287752,
+        "currentImageId": 283593,
+        "palette": "scarlet",
+        "verdict": "adopt",
+        "reason": "scarlet palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-final-benediction",
+        "imageId": 287753,
+        "currentImageId": 269724,
+        "palette": "dawn",
+        "verdict": "keep-current",
+        "reason": "the dip-kiss is again a conventional tuxedo-and-gown couple instead of the briefed androgynous butoh performer and fat curvy partner; the live round 2 painting keeps the queer couple"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-final-benediction@2",
+        "imageId": 287754,
+        "currentImageId": 269779,
+        "palette": "dawn",
+        "verdict": "keep-current",
+        "reason": "the dip-kiss is again a conventional tuxedo-and-gown couple instead of the briefed androgynous butoh performer and fat curvy partner; the live round 2 painting keeps the queer couple"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-final-benediction@3",
+        "imageId": 287756,
+        "currentImageId": 269780,
+        "palette": "dawn",
+        "verdict": "keep-current",
+        "reason": "the dip-kiss is again a conventional tuxedo-and-gown couple instead of the briefed androgynous butoh performer and fat curvy partner; the live round 2 painting keeps the queer couple"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-final-benediction@3b",
+        "imageId": 287757,
+        "currentImageId": 269781,
+        "palette": "dawn",
+        "verdict": "keep-current",
+        "reason": "the dip-kiss is again a conventional tuxedo-and-gown couple instead of the briefed androgynous butoh performer and fat curvy partner; the live round 2 painting keeps the queer couple"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-charred-sneakers",
+        "imageId": 287758,
+        "currentImageId": 284240,
+        "palette": "rose",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-charred-sneakers@2",
+        "imageId": 287759,
+        "currentImageId": 284241,
+        "palette": "rose",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-charred-sneakers@3",
+        "imageId": 287760,
+        "currentImageId": 284242,
+        "palette": "rose",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-friendly-fire-rehearsal",
+        "imageId": 287761,
+        "currentImageId": 283601,
+        "palette": "jade",
+        "verdict": "adopt",
+        "reason": "jade lanterns at L1 warm to orange lanterns and fire by L3, which suits the rehearsal going wrong"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-friendly-fire-rehearsal@2",
+        "imageId": 287762,
+        "currentImageId": 283602,
+        "palette": "jade",
+        "verdict": "adopt",
+        "reason": "jade lanterns at L1 warm to orange lanterns and fire by L3, which suits the rehearsal going wrong"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-friendly-fire-rehearsal@3",
+        "imageId": 287763,
+        "currentImageId": 283603,
+        "palette": "jade",
+        "verdict": "adopt",
+        "reason": "jade lanterns at L1 warm to orange lanterns and fire by L3, which suits the rehearsal going wrong"
+      },
+      {
+        "asset": "slime-city/cards/firebreak-parade",
+        "imageId": 287764,
+        "currentImageId": 283604,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/firebreak-parade@2",
+        "imageId": 287765,
+        "currentImageId": 283605,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/firebreak-parade@3",
+        "imageId": 287766,
+        "currentImageId": 283606,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/bomber",
+        "imageId": 287767,
+        "currentImageId": 283607,
+        "palette": "icebound",
+        "verdict": "adopt",
+        "reason": "icebound palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/bomber@2",
+        "imageId": 287768,
+        "currentImageId": 283608,
+        "palette": "icebound",
+        "verdict": "adopt",
+        "reason": "icebound palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/bomber@3",
+        "imageId": 287769,
+        "currentImageId": 283609,
+        "palette": "icebound",
+        "verdict": "adopt",
+        "reason": "icebound palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/confetti",
+        "imageId": 287770,
+        "currentImageId": 283610,
+        "palette": "sodium",
+        "verdict": "adopt",
+        "reason": "sodium palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/confetti@2",
+        "imageId": 287771,
+        "currentImageId": 283611,
+        "palette": "sodium",
+        "verdict": "adopt",
+        "reason": "sodium palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/confetti@3",
+        "imageId": 287772,
+        "currentImageId": 283612,
+        "palette": "sodium",
+        "verdict": "adopt",
+        "reason": "sodium palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-horrible-idea",
+        "imageId": 287773,
+        "currentImageId": 283613,
+        "palette": "noir",
+        "verdict": "adopt",
+        "reason": "noir palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-horrible-idea@2",
+        "imageId": 287774,
+        "currentImageId": 283614,
+        "palette": "noir",
+        "verdict": "adopt",
+        "reason": "noir palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-horrible-idea@3",
+        "imageId": 287775,
+        "currentImageId": 283615,
+        "palette": "noir",
+        "verdict": "adopt",
+        "reason": "noir palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s1-chaos-firecracker",
+        "imageId": 287776,
+        "currentImageId": 283616,
+        "palette": "sunset",
+        "verdict": "adopt",
+        "reason": "sunset palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-chaos-firecracker@2",
+        "imageId": 287777,
+        "currentImageId": 283617,
+        "palette": "sunset",
+        "verdict": "adopt",
+        "reason": "sunset palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s1-chaos-firecracker@3",
+        "imageId": 287778,
+        "currentImageId": 283618,
+        "palette": "sunset",
+        "verdict": "adopt",
+        "reason": "sunset palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-detonation-deacon",
+        "imageId": 287779,
+        "currentImageId": 283619,
+        "palette": "cobalt",
+        "verdict": "adopt",
+        "reason": "cobalt palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-detonation-deacon@2",
+        "imageId": 287780,
+        "currentImageId": 283620,
+        "palette": "cobalt",
+        "verdict": "adopt",
+        "reason": "cobalt palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-detonation-deacon@3",
+        "imageId": 287781,
+        "currentImageId": 283621,
+        "palette": "cobalt",
+        "verdict": "adopt",
+        "reason": "cobalt palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-thermite-archangel",
+        "imageId": 287782,
+        "currentImageId": 283622,
+        "palette": "sepia",
+        "verdict": "adopt",
+        "reason": "sepia palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-thermite-archangel@2",
+        "imageId": 287783,
+        "currentImageId": 283623,
+        "palette": "sepia",
+        "verdict": "adopt",
+        "reason": "sepia palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-thermite-archangel@3",
+        "imageId": 287784,
+        "currentImageId": 283624,
+        "palette": "sepia",
+        "verdict": "adopt",
+        "reason": "sepia palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-fusewire",
+        "imageId": 287785,
+        "currentImageId": 284231,
+        "palette": "violet",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-fusewire@2",
+        "imageId": 287786,
+        "currentImageId": 284232,
+        "palette": "violet",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-fusewire@3",
+        "imageId": 287787,
+        "currentImageId": 284233,
+        "palette": "violet",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-posthumous-saint",
+        "imageId": 287788,
+        "currentImageId": 284243,
+        "palette": "absinthe",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-posthumous-saint@2",
+        "imageId": 287789,
+        "currentImageId": 284244,
+        "palette": "absinthe",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-posthumous-saint@3",
+        "imageId": 287790,
+        "currentImageId": 284245,
+        "palette": "absinthe",
+        "verdict": "keep-current",
+        "reason": "2026-12-02 design-pass named character, painted in neon street colours already distinct from the round 3 violet; the round 5 render redraws a different person"
+      },
+      {
+        "asset": "slime-city/cards/s2-riot-homemade-bottle-rocket",
+        "imageId": 287791,
+        "currentImageId": 283631,
+        "palette": "scarlet",
+        "verdict": "adopt",
+        "reason": "scarlet palette; the gold catsuit becomes black lace with pearls, the same across L1-L3"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-homemade-bottle-rocket@2",
+        "imageId": 287792,
+        "currentImageId": 283632,
+        "palette": "scarlet",
+        "verdict": "adopt",
+        "reason": "scarlet palette; the gold catsuit becomes black lace with pearls, the same across L1-L3"
+      },
+      {
+        "asset": "slime-city/evolutions/s2-riot-homemade-bottle-rocket@3",
+        "imageId": 287793,
+        "currentImageId": 283633,
+        "palette": "scarlet",
+        "verdict": "adopt",
+        "reason": "scarlet palette; the gold catsuit becomes black lace with pearls, the same across L1-L3"
+      },
+      {
+        "asset": "slime-city/cards/rat",
+        "imageId": 287794,
+        "currentImageId": 283634,
+        "palette": "dawn",
+        "verdict": "adopt",
+        "reason": "dawn palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/rat@2",
+        "imageId": 287795,
+        "currentImageId": 283635,
+        "palette": "dawn",
+        "verdict": "adopt",
+        "reason": "dawn palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/rat@3",
+        "imageId": 287796,
+        "currentImageId": 283636,
+        "palette": "dawn",
+        "verdict": "adopt",
+        "reason": "dawn palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/firestorm",
+        "imageId": 287797,
+        "currentImageId": 283637,
+        "palette": "rose",
+        "verdict": "adopt",
+        "reason": "rose palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/firestorm@2",
+        "imageId": 287798,
+        "currentImageId": 283638,
+        "palette": "rose",
+        "verdict": "adopt",
+        "reason": "rose palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/firestorm@3",
+        "imageId": 287799,
+        "currentImageId": 283639,
+        "palette": "rose",
+        "verdict": "adopt",
+        "reason": "rose palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/fusevest",
+        "imageId": 287800,
+        "currentImageId": 283640,
+        "palette": "jade",
+        "verdict": "adopt",
+        "reason": "jade palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/fusevest@2",
+        "imageId": 287801,
+        "currentImageId": 283641,
+        "palette": "jade",
+        "verdict": "adopt",
+        "reason": "jade palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/fusevest@3",
+        "imageId": 287802,
+        "currentImageId": 283642,
+        "palette": "jade",
+        "verdict": "adopt",
+        "reason": "jade palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/cards/s3-riot-stolen-detonator",
+        "imageId": 287803,
+        "currentImageId": 283643,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-stolen-detonator@2",
+        "imageId": 287804,
+        "currentImageId": 283644,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-stolen-detonator@3",
+        "imageId": 287805,
+        "currentImageId": 283645,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      },
+      {
+        "asset": "slime-city/evolutions/s3-riot-stolen-detonator@3b",
+        "imageId": 287806,
+        "currentImageId": 283646,
+        "palette": "ember",
+        "verdict": "adopt",
+        "reason": "ember palette reads clearly apart from the round 3 violet; same performer and action"
+      }
+    ]
   }
 }

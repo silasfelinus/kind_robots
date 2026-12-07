@@ -11,6 +11,17 @@ import type {
   AccountSaveRow,
 } from '../../server/utils/gameSaves'
 
+import {
+  accountDraftMatchConfig,
+  accountDraftView,
+  accountMatchConfig,
+  applyAccountDraftPick,
+  createAccountDraft,
+  resolveAccountDeck,
+} from '../../server/utils/checkmateChaosDeckSetup'
+import { createConstructedMatch } from '../checkmateChaos/constructedMatch'
+import { isLegalDeck } from '../checkmateChaos/cards'
+
 const rows = new Map<string, AccountSaveRow>()
 const key = (user: number, slug: string) => user + ':' + slug
 const table: AccountSaveTable = {
@@ -254,6 +265,67 @@ async function verify() {
   )
   assert.equal((await loadCollection(table, 21)).state.coins, award.state.coins)
   await verifyIsolationAndRaces()
+  const seats = { 1: 21, [-1]: 22 } as const
+  const savedSelection = { kind: 'saved', id: 'starter' }
+  assert.deepEqual(
+    await resolveAccountDeck(table, 21, savedSelection),
+    STARTER_DECKS[0].cards,
+  )
+  await assert.rejects(resolveAccountDeck(table, 22, savedSelection))
+  await assert.rejects(resolveAccountDeck(table, 10, savedSelection))
+  await assert.rejects(
+    resolveAccountDeck(table, 21, { kind: 'saved', id: '__proto__' }),
+  )
+  const matchConfig = await accountMatchConfig(table, seats, {
+    1: savedSelection,
+    [-1]: { kind: 'starter', id: STARTER_DECKS[1].id },
+  })
+  assert.equal(createConstructedMatch(matchConfig).zones[1].hand.length, 3)
+  await assert.rejects(
+    accountMatchConfig(table, { 1: 21, [-1]: 21 }, {
+      1: savedSelection,
+      [-1]: savedSelection,
+    }),
+  )
+  let draft = createAccountDraft(seats, 'compact')
+  assert.throws(() => accountDraftView(draft, seats, 23))
+  assert.throws(() => accountDraftMatchConfig(draft))
+  const firstPick = accountDraftView(draft, seats, 21).options.find(
+    (option) => option.enabled,
+  )!
+  draft = applyAccountDraftPick(draft, seats, 21, {
+    instanceId: firstPick.instanceId,
+    expectedCount: 0,
+    color: -1,
+  })
+  assert.equal(accountDraftView(draft, seats, 21).picks.length, 1)
+  assert.equal(accountDraftView(draft, seats, 22).picks.length, 0)
+  assert.throws(() =>
+    applyAccountDraftPick(draft, seats, 23, {
+      instanceId: firstPick.instanceId,
+      expectedCount: 0,
+    }),
+  )
+  assert.throws(() =>
+    applyAccountDraftPick(draft, seats, 21, {
+      instanceId: firstPick.instanceId,
+      expectedCount: 0,
+    }),
+  )
+  for (const actor of [21, 22]) {
+    while (!accountDraftView(draft, seats, actor).ready) {
+      const view = accountDraftView(draft, seats, actor)
+      const pick = view.options.find((option) => option.enabled)!
+      draft = applyAccountDraftPick(draft, seats, actor, {
+        instanceId: pick.instanceId,
+        expectedCount: view.picks.length,
+      })
+    }
+  }
+  const drafted = accountDraftMatchConfig(draft)
+  assert.ok(isLegalDeck(drafted.decks[1], 'compact'))
+  assert.ok(isLegalDeck(drafted.decks[-1], 'compact'))
+  assert.equal(createConstructedMatch(drafted).zones[-1].hand.length, 3)
   console.log(
     'Checkmate Chaos authenticated collection CAS, isolation and award fixtures passed',
   )

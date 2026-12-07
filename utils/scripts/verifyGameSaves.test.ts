@@ -30,6 +30,7 @@ import {
   gameSaveOwnsKey,
 } from '../gameSaves/registry'
 import { questStorageKey } from '../quests/registry'
+import { MEMORY_PROGRESS_KEYS } from '../memoryDungeon/resetProgress'
 
 function memoryStorage(seed: Record<string, string> = {}): KeyedStorage & {
   dump(): Record<string, string>
@@ -352,3 +353,66 @@ void (async () => {
 
   console.log('Shared game saves verified.')
 })()
+
+const memory = gameSaveBySlug('memory-dungeon')!
+assert.deepEqual(memory.keys, [
+  ...MEMORY_PROGRESS_KEYS,
+  questStorageKey('memory-dungeon'),
+])
+const memoryValues = Object.fromEntries(
+  memory.keys.map((key) => [key, JSON.stringify({ key })]),
+)
+const memoryDevice = memoryStorage({
+  ...memoryValues,
+  'other-game': 'preserve',
+  token: 'private',
+})
+const memoryEnvelope = snapshotGameSave(memory, memoryDevice, NOW)
+const freshMemoryDevice = memoryStorage({ 'other-game': 'preserve' })
+assert.equal(
+  chooseGameSync({
+    local: snapshotGameSave(memory, freshMemoryDevice, NOW),
+    remote: memoryEnvelope,
+    remoteRevision: 1,
+    mark: null,
+  }),
+  'adopt',
+)
+restoreGameSave(
+  memory,
+  freshMemoryDevice,
+  parseGameSave(memory, JSON.stringify(memoryEnvelope)),
+)
+assert.deepEqual(freshMemoryDevice.dump(), {
+  'other-game': 'preserve',
+  ...memoryValues,
+})
+assert.equal(
+  gameSaveDigest(snapshotGameSave(memory, freshMemoryDevice, NOW)),
+  gameSaveDigest(memoryEnvelope),
+)
+const differentMemoryDevice = memoryStorage({
+  [MEMORY_PROGRESS_KEYS[0]]: 'different',
+})
+assert.equal(
+  chooseGameSync({
+    local: snapshotGameSave(memory, differentMemoryDevice, NOW),
+    remote: memoryEnvelope,
+    remoteRevision: 1,
+    mark: null,
+  }),
+  'conflict',
+)
+const memoryPage = readFileSync('components/pages/memory-dungeon.vue', 'utf8')
+assert.ok(
+  memoryPage.indexOf("await saves.prepare('memory-dungeon')") <
+    memoryPage.lastIndexOf('world.hydrate()'),
+)
+assert.ok(memoryPage.includes('v-if="!progressReady"'))
+assert.ok(memoryPage.includes("saves.watch('memory-dungeon')"))
+assert.ok(memoryPage.includes("saves.unwatch('memory-dungeon')"))
+assert.ok(
+  readFileSync('components/pages/memory-dungeon-launcher.vue', 'utf8').includes(
+    '<KrSavePanel game="memory-dungeon" />',
+  ),
+)

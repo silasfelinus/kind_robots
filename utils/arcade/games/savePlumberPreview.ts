@@ -587,6 +587,12 @@ type Pickup = {
 }
 /** How long a dropped reserve power drifts before it is lost (frames). */
 export const RESERVE_DROP_FRAMES = 300
+/** Harvest Wind: how many fruit avalanche, and its timing (frames). */
+export const HARVEST_FRUIT = 7
+export const HARVEST_DROP_FRAMES = 30
+export const HARVEST_PERIOD_FRAMES = 420
+/** How far above the chute's top the canopy hangs its fruit (rows). */
+export const HARVEST_CANOPY_ROWS = 3
 type Gust = { x: number; y: number; dir: number; life: number }
 /** A brass key: carried one at a time, it opens one padlocked bolt. */
 export type BrassKey = {
@@ -4957,7 +4963,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (wild.harvestWind) {
       this.harvestStartedAt = this.tick
       this.harvestBounces = 0
-      for (let i = 0; i < 4; i++)
+      for (let i = 0; i < HARVEST_FRUIT; i++)
         this.springs.push({ x: 0, y: 0, squash: 0, harvest: i })
       this.updateHarvestWind()
     }
@@ -5211,17 +5217,40 @@ export class PlumberRun implements ArcadeGameInstance {
       .every((platform) => platform.sign === 0)
   }
 
+  /**
+   * Harvest Wind (GEN2-WORLDS 3-1: "every fruit drops at once and rolls
+   * downhill as a bouncing avalanche she rides down"). The whole canopy lets
+   * go together: every fruit falls from the branches in the same frames, lands
+   * spread along the chute, then the avalanche rolls downhill as one, each
+   * fruit hopping, and the leader wraps back to the top so the slope never
+   * empties while she rides it down to the Pearl.
+   */
   private updateHarvestWind() {
     const wind = this.wildwaterActive && this.wildwater?.harvestWind
     if (!wind) return
-    const period = 320
+    const elapsed = this.tick - this.harvestStartedAt
+    const drop = Math.min(1, elapsed / HARVEST_DROP_FRAMES)
+    const rolled =
+      Math.max(0, elapsed - HARVEST_DROP_FRAMES) / HARVEST_PERIOD_FRAMES
+    const span = wind.to - wind.from
     for (const fruit of this.springs) {
       if (fruit.harvest === undefined) continue
-      const elapsed = this.tick - this.harvestStartedAt
-      const progress = ((elapsed + fruit.harvest * 80) % period) / period
-      fruit.x = (wind.from + 0.5 + (wind.to - wind.from) * progress) * TILE
+      const progress = (fruit.harvest / HARVEST_FRUIT + rolled) % 1
+      fruit.x = (wind.from + 0.5 + span * progress) * TILE
+      // Downhill over the chute's upper half, then along its floor.
       const descent = Math.min(1, progress * 2)
-      fruit.y = (wind.top + (wind.bottom - wind.top) * descent) * TILE
+      const slope = (wind.top + (wind.bottom - wind.top) * descent) * TILE
+      const canopy = (wind.top - HARVEST_CANOPY_ROWS) * TILE
+      // Fall together (accelerating), then hop down the slope.
+      const fall = canopy + (slope - canopy) * drop * drop
+      const hop =
+        drop < 1 || descent >= 1
+          ? 0
+          : Math.abs(Math.sin((progress * span * Math.PI) / 2)) *
+            TILE *
+            0.75 *
+            (1 - descent)
+      fruit.y = fall - hop
     }
   }
 

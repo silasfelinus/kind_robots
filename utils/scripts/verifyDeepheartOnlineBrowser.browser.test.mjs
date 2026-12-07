@@ -356,12 +356,25 @@ try {
       )
       const cpuSaved = await localSave('cpu')
       assert.equal(cpuSaved.config.seats.length, 4)
-      assert.equal(cpuSaved.config.contentVersion, 'delve-competitive-4')
+      assert.equal(cpuSaved.config.contentVersion, 'delve-competitive-5')
       await inside(choices.first(), 'CPU legal action')
       await page.screenshot({ path: path.join(out, width + '-cpu.png') })
       await page.reload()
       await inside(choices.first(), 'resumed CPU action')
       assert.deepEqual(await localSave('cpu'), cpuSaved)
+      // deepheart/t-036: the second crew pick deals the deck; the board then
+      // scores renown from trophies, with no XP meter.
+      await choices.first().click()
+      const meters = page.getByTestId('dh-versus-meters')
+      await inside(meters, 'versus meters')
+      assert.match(await meters.innerText(), /Renown 0/)
+      assert.doesNotMatch(await meters.innerText(), /XP/)
+      assert.match(
+        await page.locator('.monster-row').innerText(),
+        /Strength \d+ · \d+ renown/,
+      )
+      assert.doesNotMatch(await page.locator('.rival-strip').innerText(), /pts/)
+      await page.screenshot({ path: path.join(out, width + '-renown.png') })
 
       await page.goto('https://deepheart.test/?mode=nonadmin')
       await page.getByText('Administrator access required.').waitFor()

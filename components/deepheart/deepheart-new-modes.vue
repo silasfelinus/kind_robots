@@ -277,7 +277,8 @@
                 >{{
                   player.id === ownSeat ? 'You' : 'Rival ' + player.id.slice(-1)
                 }}
-                · {{ player.loot + player.earnedXp - player.wounds }} pts</span
+                · {{ player.score }}
+                {{ board.trophies ? 'renown' : 'pts' }}</span
               >
             </div>
           </div>
@@ -295,7 +296,15 @@
             <p>
               {{
                 board.result.scores
-                  .map((score) => score.id + ': ' + score.score)
+                  .map(
+                    (score) =>
+                      (score.id === ownSeat
+                        ? 'You'
+                        : 'Rival ' + score.id.slice(-1)) +
+                      ': ' +
+                      score.score +
+                      (board?.trophies ? ' renown' : ''),
+                  )
                   .join(' · ')
               }}
             </p>
@@ -309,7 +318,13 @@
               <img :src="enemyImage(enemy.id)" :alt="enemy.name" />
               <div class="enemy-caption">
                 <strong>{{ enemy.name }}</strong
-                ><span>{{ enemy.hp }} HP · {{ enemy.attack }} attack</span>
+                ><span v-if="board.trophies"
+                  >Strength {{ enemy.hp }} · {{ enemy.renown }} renown{{
+                    enemy.prize ? ' · free upgrade' : ''
+                  }}</span
+                ><span v-else
+                  >{{ enemy.hp }} HP · {{ enemy.attack }} attack</span
+                >
               </div>
             </div>
           </div>
@@ -318,10 +333,21 @@
           Energy {{ solo.energy }} · Attack {{ solo.deck.attack }} · Guard
           {{ solo.deck.guard }} · XP {{ solo.deck.xp }}
         </div>
-        <div v-else-if="board?.own" class="meters">
+        <div
+          v-else-if="board?.own"
+          class="meters"
+          data-testid="dh-versus-meters"
+        >
           {{ board.own.phase }} · Actions {{ board.own.actions }} · Attack
           {{ board.own.attack }} · Guard {{ board.own.guard }} · Gold
-          {{ board.own.gold }} · XP {{ board.own.xp }}
+          {{ board.own.gold }}
+          <template v-if="board.trophies">
+            · Buys {{ board.own.buys }} · Renown {{ ownPlayer?.score ?? 0
+            }}<template v-if="ownPlayer?.upgrades">
+              · Free upgrades {{ ownPlayer.upgrades }}</template
+            >
+          </template>
+          <template v-else> · XP {{ board.own.xp }}</template>
         </div>
       </div>
     </div>
@@ -507,9 +533,10 @@ import { useOnlineGameMatch } from '~/stores/helpers/onlineGameMatch'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
 import {
   CREW_DELVERS,
-  DELVE_FAMILIES,
+  COMPETITIVE_FAMILIES,
   DELVE_HEROES,
   DELVE_MONSTERS,
+  trophyRenown,
 } from '~/utils/deepheart/deckbuilding/delveCatalog'
 import type { CardTier } from '~/utils/deepheart/deckbuilding/deckEngine'
 import { CHARACTERS, ROLES } from '~/utils/deepheart/roster'
@@ -524,6 +551,7 @@ import {
 } from '~/utils/deepheart/deckbuilding/soloDelve'
 import {
   competitiveRulesFor,
+  UPGRADE_GOLD,
   type DelveCommand,
 } from '~/utils/deepheart/deckbuilding/competitiveDelve'
 import {
@@ -649,6 +677,9 @@ const board = computed(() =>
           ?.board ?? null)
       : null,
 )
+const ownPlayer = computed(() =>
+  board.value?.players.find((entry) => entry.id === ownSeat.value),
+)
 const finished = computed(
   () =>
     solo.value?.phase === 'victory' ||
@@ -702,7 +733,8 @@ const sceneArt = computed(() =>
             : 'premise',
   ),
 )
-const family = (id: string) => DELVE_FAMILIES.find((entry) => entry.id === id)!
+const family = (id: string) =>
+  COMPETITIVE_FAMILIES.find((entry) => entry.id === id)!
 const face = (id: string, tier: CardTier) => family(id).tiers[tier - 1]!
 const cardArt = (id: string, tier: CardTier) => art(face(id, tier).artKey)
 const effects = (id: string, tier: CardTier) =>
@@ -871,11 +903,31 @@ const choices = computed<Choice[]>(() => {
     }
     if (command.type === 'play' || command.type === 'evolve') {
       const card = collection.value.find((entry) => entry.id === command.id)!
+      const trophies = !!view.board?.trophies
+      if (command.type === 'evolve' && trophies)
+        return cardChoice(
+          command,
+          card.family,
+          card.tier,
+          'Upgrade ',
+          (ownPlayer.value?.upgrades
+            ? 'Free prize'
+            : UPGRADE_GOLD[card.tier as 1 | 2] + ' gold + a buy') +
+            ' → tier ' +
+            (card.tier + 1) +
+            ': ' +
+            effects(card.family, (card.tier + 1) as CardTier),
+        )
       return cardChoice(
         command,
         card.family,
         card.tier,
         command.type === 'evolve' ? 'Evolve ' : '',
+        command.type === 'play' && trophyRenown(card.family)
+          ? trophyRenown(card.family) +
+              ' renown · free · ' +
+              effects(card.family, card.tier)
+          : undefined,
       )
     }
     if (command.type === 'buy')
@@ -886,14 +938,28 @@ const choices = computed<Choice[]>(() => {
         'Buy ',
         family(command.id).cost + ' gold · ' + effects(command.id, 1),
       )
-    if (command.type === 'fight')
+    if (command.type === 'fight') {
+      const target = view.board?.monsters.find(
+        (entry) => entry.id === command.id,
+      )
       return {
         key: command.id,
-        title: monsterName(command.id),
-        detail: 'Attack monster',
+        title: 'Defeat ' + monsterName(command.id),
+        detail:
+          view.board?.trophies && target
+            ? 'Spend ' +
+              target.hp +
+              ' attack · +' +
+              target.renown +
+              ' renown trophy · +' +
+              Math.floor(target.loot / 2) +
+              ' gold' +
+              (target.prize ? ' · free upgrade' : '')
+            : 'Attack monster',
         image: enemyImage(command.id),
         command,
       }
+    }
     if (command.type === 'room') {
       const target = board.value?.rooms.find((entry) => entry.id === command.id)
       return {

@@ -8,7 +8,14 @@
 // ladder climbs from the mid checkpoint to a one-visit canopy shelf, and its
 // canopy crown Gear is reached only by a chain of three springfruit.
 import assert from 'node:assert/strict'
-import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import {
+  HARVEST_CANOPY_ROWS,
+  HARVEST_DROP_FRAMES,
+  HARVEST_FRUIT,
+  HARVEST_PERIOD_FRAMES,
+  HERO_TALL,
+  PlumberRun,
+} from '../arcade/games/savePlumberPreview'
 import {
   APRICOT_CROWN,
   CAMPAIGN,
@@ -386,13 +393,38 @@ console.log('save-the-plumber springfruit ok')
   walkTo(run, wind.tap.col)
   frame(run, [], ['x'])
   assert.ok(run.wildwaterActive)
-  assert.equal(run.springs.length, ordinarySprings + 4)
+  assert.equal(run.springs.length, ordinarySprings + HARVEST_FRUIT)
   const wave = run.springs.filter((spring) => spring.harvest !== undefined)
+  // Every fruit lets go at once: the whole canopy hangs on one row, spread
+  // across the chute, above the slope.
+  const canopyY = (wind.harvestWind!.top - HARVEST_CANOPY_ROWS) * TILE
+  for (const fruit of wave) assert.equal(fruit.y, canopyY, 'one canopy row')
+  const xs = wave.map((fruit) => fruit.x)
+  assert.equal(new Set(xs).size, HARVEST_FRUIT, 'spread along the chute')
   const first = wave[0]!
   const initial = { x: first.x, y: first.y }
-  settle(run, 40)
+  settle(run, HARVEST_DROP_FRAMES / 2)
+  for (const fruit of wave) {
+    assert.ok(fruit.y > canopyY, 'every fruit is falling together')
+    assert.equal(fruit.x, xs[wave.indexOf(fruit)], 'they drop straight down')
+  }
+  settle(run, HARVEST_DROP_FRAMES)
   assert.ok(first.x > initial.x, 'fruit rolls downhill')
   assert.ok(first.y > initial.y, 'fruit descends')
+  // The avalanche keeps rolling: across a full period every fruit travels
+  // the slope, hops on the way down and the slope never empties.
+  let hopped = false
+  for (let i = 0; i < HARVEST_PERIOD_FRAMES; i++) {
+    const before = wave.map((fruit) => fruit.y)
+    settle(run, 1)
+    if (wave.some((fruit, k) => fruit.y < before[k]! && fruit.x > before[k]!))
+      hopped = true
+    const onSlope = wave.filter(
+      (fruit) => fruit.x < (wind.harvestWind!.from + 12) * TILE,
+    )
+    assert.ok(onSlope.length > 0, 'the upper slope never empties')
+  }
+  assert.ok(hopped, 'fruit hops as it rolls downhill')
   assert.ok(!run.pearls.has('3-1'))
   const waitX = 96 * TILE + TILE / 2
   for (let i = 0; i < 800 && run.harvestBounces === 0; i++) {

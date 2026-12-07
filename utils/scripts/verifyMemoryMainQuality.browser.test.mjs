@@ -99,12 +99,14 @@ const bundle = await build({
           },
         )
         // The actual launcher and every tested control use production
-        // Vue components. Isolate only account achievements and Classic
-        // store difficulty (Classic play is outside this acceptance scope).
+        // Vue components. Isolate only account achievements, the account
+        // save panel and quest board (signed-in services with their own
+        // tests), and Classic store difficulty (Classic play is outside this
+        // acceptance scope).
         builder.onResolve(
           {
             filter:
-              /^(?:[~@]\/components\/achievements\/game-achievement-strip\.vue|[~@]\/stores\/memoryStore)$/,
+              /^(?:[~@]\/components\/(?:achievements\/game-achievement-strip|saves\/kr-save-panel|quests\/kr-quest-board)\.vue|[~@]\/stores\/memoryStore)$/,
           },
           ({ path: name }) => ({
             path: name,

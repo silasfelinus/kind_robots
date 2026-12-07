@@ -383,6 +383,19 @@
             <p class="text-base leading-relaxed">
               {{ hoshimori.vesperReckoning }}
             </p>
+            <button
+              v-if="hoshimori.canConclude"
+              type="button"
+              class="btn btn-sm btn-warning mt-3 w-full"
+              data-testid="memory-hoshimori-finish"
+              @click="finishWarm"
+            >
+              Carry the testimony into the night
+            </button>
+            <p v-else class="mt-2 text-xs">
+              Complete the village’s 64 decisions and the Red Oven’s 36 hearings
+              to earn the crossing.
+            </p>
           </section>
           <div
             v-if="hoshimori.clues.length"
@@ -610,6 +623,10 @@ function handOf(
       image: hoshimori.choiceArt(choice.id),
     }
   })
+}
+
+function finishWarm(): void {
+  if (hoshimori.conclude()) emit('leave')
 }
 
 onMounted(() => hoshimori.hydrate())

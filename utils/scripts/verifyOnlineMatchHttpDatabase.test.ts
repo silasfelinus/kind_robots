@@ -14,6 +14,15 @@ import {
   applyHumanCommand,
   type MatchRecord,
 } from '../multiplayer/match'
+import {
+  SPACE_COUCH_RULES,
+  type ExpeditionView,
+  type ExpeditionResult,
+} from '../gameOfCaptains/multiplayer/expeditionMatch'
+import type {
+  ExpeditionCommand,
+  ExpeditionState,
+} from '../gameOfCaptains/multiplayer/expeditionRules'
 import type { OnlineMatch } from '../../server/utils/onlineMatchService'
 
 const scratch = 'mysql://root:scratch@127.0.0.1:3306/online_match_verify'
@@ -206,6 +215,141 @@ async function main() {
     matchIds.push(rematch.id)
     assert.notEqual(rematch.id, lobby.id)
     assert.equal(rematch.status, 'lobby')
+    type CouchView = Omit<MatchView, 'legalActions'> & {
+      seatId: string
+      board: ExpeditionView
+      legalActions: ExpeditionCommand[]
+      result: ExpeditionResult | null
+    }
+    const couchRules = SPACE_COUCH_RULES
+    // Complete real mixed-seat matches, one stateless human request at a time.
+    // Compare every server CPU action to deterministic replay.
+    for (const opponents of [
+      [guest.id],
+      ['cpu', guest.id],
+      ['cpu', guest.id, 'cpu'],
+    ]) {
+      const created = await request<CouchView>(host.token, 200, {
+        action: 'create',
+        game: couchRules.game,
+        opponents,
+      })
+      matchIds.push(created.id)
+      const id = created.id
+      const suffix = '?id=' + id
+      await request(guest.token, 200, { action: 'accept', id })
+      let view = await request<CouchView>(host.token, 200, {
+        action: 'start',
+        id,
+      })
+      const guestSeat = 'seat-' + (opponents.indexOf(guest.id) + 1)
+      const cursors = new Map<number, number>()
+      const humanMoves = new Map<number, number>()
+      let sawRecap = false
+      let sawPrivateClue = false
+      while (view.status === 'playing') {
+        const actor = view.board.active === 'seat-0' ? host : guest
+        assert.ok(['seat-0', guestSeat].includes(view.board.active!))
+        const cursor = cursors.get(actor.id) ?? 0
+        const current = await request<CouchView>(
+          actor.token,
+          200,
+          undefined,
+          suffix + '&since=' + cursor,
+        )
+        assert.equal(current.turn, 'your-turn')
+        assert.equal(current.board.viewer, current.seatId)
+        assert.ok(current.legalActions.length)
+        assert.ok(current.recap.every((entry) => entry.revision > cursor))
+        if (current.recap.length) sawRecap = true
+        if (current.board.alienClue) sawPrivateClue = true
+        for (const couch of current.board.couches) {
+          assert.ok(!Object.hasOwn(couch, 'alien'))
+          assert.ok(!Object.hasOwn(couch, 'alienClue'))
+        }
+        for (const key of [
+          'seed',
+          'rng',
+          'events',
+          'config',
+          'requestId',
+          'userId',
+          'draw',
+        ])
+          assert.ok(!JSON.stringify(current).includes('"' + key + '"'), key)
+        const action = {
+          action: 'command',
+          id,
+          expectedRevision: current.revision,
+          requestId: 'couch-turn-' + current.revision,
+          command: couchRules.cpuChoice(current.board, current.legalActions),
+        }
+        view = await request<CouchView>(actor.token, 200, action)
+        assert.ok(view.revision > current.revision)
+        cursors.set(actor.id, view.revision)
+        humanMoves.set(actor.id, (humanMoves.get(actor.id) ?? 0) + 1)
+        assert.ok(view.revision <= 13 * (opponents.length + 1))
+      }
+      assert.equal(view.status, 'finished')
+      assert.equal(view.revision, 13 * (opponents.length + 1))
+      assert.equal(humanMoves.get(host.id), 13)
+      assert.equal(humanMoves.get(guest.id), 13)
+      assert.ok(sawRecap && sawPrivateClue && view.result?.winners.length)
+      const persisted = await prisma.asyncGameMatch.findUniqueOrThrow({
+        where: { id },
+      })
+      const match = JSON.parse(persisted.payload) as OnlineMatch
+      const record = match.record as MatchRecord<
+        ExpeditionState,
+        ExpeditionCommand
+      >
+      assert.deepEqual(
+        replayMatch(record.config, couchRules, record.events),
+        record,
+      )
+      let replayed = couchRules.create(record.config)
+      for (const event of record.events) {
+        const seat = record.config.seats.find((s) => s.id === event.seatId)!
+        if (seat.kind === 'cpu') {
+          const expected = couchRules.cpuChoice(
+            couchRules.playerView(replayed, seat.id),
+            couchRules.legalActions(replayed, seat.id),
+          )
+          assert.deepEqual(event.command, expected)
+        }
+        replayed = couchRules.apply(replayed, event.seatId, event.command)
+      }
+      for (const account of [host, guest]) {
+        const result = await request<CouchView>(
+          account.token,
+          200,
+          undefined,
+          suffix,
+        )
+        assert.deepEqual(result.result, view.result)
+        assert.deepEqual(result.legalActions, [])
+        const inbox = await request<Record<string, unknown>[]>(
+          account.token,
+          200,
+        )
+        const completed = inbox.find((entry) => entry.id === id)
+        assert.equal(completed?.status, 'finished')
+        assert.ok(!Object.hasOwn(completed!, 'board'))
+      }
+      const fresh = await request<CouchView>(guest.token, 200, {
+        action: 'rematch',
+        id,
+      })
+      matchIds.push(fresh.id)
+      assert.notEqual(fresh.id, id)
+      assert.equal(fresh.status, 'lobby')
+      await request(host.token, 200, { action: 'accept', id: fresh.id })
+      await request(guest.token, 200, { action: 'start', id: fresh.id })
+      await request(guest.token, 200, { action: 'resign', id: fresh.id })
+    }
+    console.log(
+      'Space Couch: authenticated 2/3/4-seat complete matches, CPU parity, private projections, reconnect, results and rematch verified.',
+    )
     const rules = competitiveRulesFor()
     type DeepheartView = Omit<MatchView, 'legalActions'> & {
       seatId: string

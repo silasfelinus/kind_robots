@@ -1,0 +1,356 @@
+/**
+ * deepheart/t-036 (Silas, 2026-12-07 PT): monsters are the main loop. A
+ * defeated monster adds its trophy card to the victor's deck; the score is the
+ * renown on every trophy owned at the end (hand, deck, draw, discard). Fights
+ * resolve by numbers, with no partial damage, failed attacks or wounds, and no
+ * experience. Upgrades cost gold and a buy, or come free as a monster prize.
+ */
+import assert from 'node:assert/strict'
+import {
+  COMPETITIVE_CREW_CONTENT,
+  COMPETITIVE_CURRENT_CONTENT,
+  DEEPHEART_CREW_COMPETITIVE_RULES as crew,
+  DEEPHEART_CURRENT_COMPETITIVE_RULES as rules,
+  UPGRADE_GOLD,
+  competitiveRulesFor,
+  deckRenown,
+  type DelveCommand,
+  type DelveState,
+} from '../deepheart/deckbuilding/competitiveDelve'
+import {
+  COMPETITIVE_FAMILIES,
+  DELVE_FAMILIES,
+  DELVE_MONSTERS,
+  DELVE_TROPHIES,
+  TROPHY_FAMILIES,
+  trophyFamilyId,
+} from '../deepheart/deckbuilding/delveCatalog'
+import {
+  DECK_ZONES,
+  deckEngine,
+  deckSize,
+} from '../deepheart/deckbuilding/deckEngine'
+import { deepheartArtSrc } from '../deepheart/renderedArt'
+import {
+  applyHumanCommand,
+  applyNextCpuCommand,
+  createMatch,
+  replayMatch,
+  type MatchConfig,
+} from '../multiplayer/match'
+
+const engine = deckEngine(COMPETITIVE_FAMILIES)
+
+// Catalog: one trophy per monster, each worth renown and each doing something.
+assert.equal(rules.contentVersion, 'delve-competitive-5')
+assert.equal(COMPETITIVE_CURRENT_CONTENT, rules.contentVersion)
+assert.equal(TROPHY_FAMILIES.length, DELVE_MONSTERS.length)
+assert.equal(
+  COMPETITIVE_FAMILIES.length,
+  DELVE_FAMILIES.length + DELVE_MONSTERS.length,
+)
+for (const trophy of DELVE_TROPHIES) {
+  const monster = DELVE_MONSTERS.find((entry) => entry.id === trophy.monster)!
+  assert.ok(trophy.renown > 0, trophy.id)
+  assert.ok(trophy.effects.length > 0, trophy.id + ' is not dead in hand')
+  assert.ok(deepheartArtSrc(trophy.artKey), trophy.id + ' art')
+  if (monster.boss) {
+    assert.ok(trophy.prize, trophy.id + ' boss awards an upgrade')
+    assert.ok(trophy.renown > monster.depth, trophy.id + ' boss renown')
+  } else assert.equal(trophy.renown, monster.depth, trophy.id)
+}
+assert.deepEqual(
+  DELVE_TROPHIES.filter((t) => t.renown >= 5).map((t) => t.monster),
+  ['brine', 'king'],
+)
+for (const family of TROPHY_FAMILIES) assert.equal(family.kind, 'trophy')
+
+// Engine: trophies play free, like treasure, and never upgrade.
+{
+  let deck = engine.create('p0', 9, ['strike', 'trophy-rats'])
+  assert.equal(deck.zones.hand.length, 2)
+  const trophyCard = deck.zones.hand.find((c) => c.family === 'trophy-rats')!
+  deck = engine.play(deck, trophyCard.id)
+  assert.equal(deck.actions, 1, 'trophies cost no action')
+  assert.equal(deck.attack, 2)
+  deck = engine.advance(engine.advance(deck))
+  assert.throws(() => engine.upgrade(deck, trophyCard.id, { gold: 0, buys: 0 }))
+  const strike = deck.zones.hand.find((c) => c.family === 'strike')!
+  assert.throws(() => engine.upgrade(deck, strike.id, { gold: 3, buys: 1 }))
+}
+
+const config = (seed: number, seats = 2): MatchConfig => ({
+  id: 'trophy-' + seed,
+  game: rules.game,
+  rulesVersion: rules.rulesVersion,
+  contentVersion: rules.contentVersion,
+  seed,
+  seats: Array.from({ length: seats }, (_, i) => ({
+    id: 'p' + i,
+    kind: 'cpu' as const,
+  })),
+})
+function drafted(seed: number, seats = 2) {
+  let state = rules.create(config(seed, seats))
+  while (state.draft) {
+    const actor = rules.activeSeats(state)[0]!
+    state = rules.apply(
+      state,
+      actor,
+      rules.cpuChoice(
+        rules.playerView(state, actor),
+        rules.legalActions(state, actor),
+      ),
+    )
+  }
+  return state
+}
+const cards = (state: DelveState, seat: number) =>
+  DECK_ZONES.filter((zone) => zone !== 'removed').flatMap(
+    (zone) => state.players[seat]!.deck!.zones[zone],
+  )
+
+// Fights: offered only when attack meets strength; then the monster falls.
+{
+  const state = drafted(3)
+  const seat = state.order[state.turn]!
+  const actor = state.players[seat]!.id
+  const fightState = structuredClone(state)
+  const player = fightState.players[seat]!
+  player.deck = { ...player.deck!, phase: 'fight', attack: 6, guard: 0 }
+  fightState.monsters = [
+    { id: 'rats', hp: 4 },
+    { id: 'skeleton', hp: 6 },
+    { id: 'warden', hp: 12 },
+  ]
+  fightState.monsterQueue = ['slime']
+  const fights = rules
+    .legalActions(fightState, actor)
+    .filter((a) => a.type === 'fight')
+    .map((a) => (a as { id: string }).id)
+  assert.deepEqual(fights, ['rats', 'skeleton'], 'warden needs 12 attack')
+  const before = deckSize(player.deck!)
+  const after = rules.apply(fightState, actor, { type: 'fight', id: 'rats' })
+  const winner = after.players[seat]!
+  assert.equal(winner.deck!.phase, 'fight', 'leftover attack can fight again')
+  assert.equal(winner.deck!.attack, 2)
+  assert.equal(deckSize(winner.deck!), before + 1)
+  assert.ok(
+    winner.deck!.zones.discard.some((c) => c.family === trophyFamilyId('rats')),
+  )
+  assert.ok(!after.monsters.some((m) => m.id === 'rats'))
+  assert.ok(
+    after.monsters.some((m) => m.id === 'slime'),
+    'refilled',
+  )
+  assert.equal(winner.wounds, 0)
+  assert.equal(winner.earnedXp, 0)
+  assert.equal(winner.deck!.xp, 0)
+  assert.equal(deckRenown(winner.deck), deckRenown(player.deck) + 1)
+  assert.ok(
+    !rules.legalActions(after, actor).some((a) => a.type === 'fight'),
+    'two attack fights nothing',
+  )
+
+  // A boss kill awards renown and a free upgrade prize.
+  player.deck = { ...player.deck!, attack: 12 }
+  const bossed = rules.apply(fightState, actor, { type: 'fight', id: 'warden' })
+  assert.equal(bossed.players[seat]!.upgrades, 1)
+  assert.equal(deckRenown(bossed.players[seat]!.deck), 3)
+  const buying = structuredClone(bossed)
+  buying.players[seat]!.deck = {
+    ...buying.players[seat]!.deck!,
+    phase: 'buy',
+    gold: 0,
+    buys: 0,
+  }
+  const upgrades = rules
+    .legalActions(buying, actor)
+    .filter((a) => a.type === 'evolve') as { type: 'evolve'; id: string }[]
+  assert.ok(upgrades.length > 0, 'prize upgrade needs no gold or buy')
+  const upgraded = rules.apply(buying, actor, upgrades[0]!)
+  assert.equal(upgraded.players[seat]!.upgrades, 0)
+  assert.equal(
+    cards(upgraded, seat).find((c) => c.id === upgrades[0]!.id)!.tier,
+    2,
+  )
+  assert.ok(
+    !upgrades.some((u) =>
+      cards(buying, seat).some(
+        (c) => c.id === u.id && c.family.startsWith('trophy-'),
+      ),
+    ),
+  )
+
+  // Without a prize, an upgrade costs gold and a buy.
+  const paid = structuredClone(upgraded)
+  paid.players[seat]!.deck = {
+    ...paid.players[seat]!.deck!,
+    gold: UPGRADE_GOLD[1] - 1,
+    buys: 1,
+  }
+  assert.ok(!rules.legalActions(paid, actor).some((a) => a.type === 'evolve'))
+  paid.players[seat]!.deck!.gold = UPGRADE_GOLD[1]
+  const target = rules
+    .legalActions(paid, actor)
+    .find(
+      (a) =>
+        a.type === 'evolve' &&
+        cards(paid, seat).find((c) => c.id === a.id)!.tier === 1,
+    ) as { type: 'evolve'; id: string }
+  const spent = rules.apply(paid, actor, target)
+  assert.equal(spent.players[seat]!.deck!.gold, 0)
+  assert.equal(spent.players[seat]!.deck!.buys, 0)
+}
+
+// Simulations: every game finishes and replays, cards are conserved, the
+// score is the trophy renown, and fighting beats buying alone.
+type Policy = 'cpu' | 'buyer' | 'brute'
+function play(seed: number, policies: Policy[]) {
+  const cfg = config(seed, policies.length)
+  let state = rules.create(cfg)
+  let fights = 0
+  let ends = 0
+  const events: DelveCommand[] = []
+  while (!rules.terminalResult(state)) {
+    const actor = rules.activeSeats(state)[0]!
+    const policy = policies[Number(actor.slice(1))]!
+    const legal = rules
+      .legalActions(state, actor)
+      .filter((a) =>
+        policy === 'buyer'
+          ? a.type !== 'fight' && a.type !== 'room'
+          : policy === 'brute'
+            ? a.type !== 'buy' && a.type !== 'evolve'
+            : true,
+      )
+    const command = rules.cpuChoice(rules.playerView(state, actor), legal)
+    if (command.type === 'fight') fights++
+    if (command.type === 'end') ends++
+    events.push(command)
+    const sizes = state.players.map((p) => (p.deck ? deckSize(p.deck) : 0))
+    const next = rules.apply(state, actor, command)
+    next.players.forEach((p, i) => {
+      if (!p.deck) return
+      engine.assertValid(p.deck)
+      const grew = command.type === 'buy' || command.type === 'fight' ? 1 : 0
+      if (sizes[i] && p.id === actor)
+        assert.equal(deckSize(p.deck), sizes[i]! + grew)
+      assert.equal(p.wounds, 0)
+      assert.equal(p.earnedXp, 0)
+      assert.equal(p.deck.xp, 0)
+      assert.ok(!cards(next, i).some((c) => c.family === 'wound'))
+    })
+    state = next
+    assert.ok(events.length < 3000)
+  }
+  const result = rules.terminalResult(state)!
+  for (const score of result.scores) {
+    const player = state.players.find((p) => p.id === score.id)!
+    assert.equal(score.score, deckRenown(player.deck))
+    assert.equal(score.renown, score.score)
+  }
+  return { result, fights, ends, state, cfg }
+}
+
+let simulated = 0
+for (let seed = 1; seed <= 24; seed++) {
+  const seats = 2 + (seed % 3)
+  const { result, state, cfg } = play(seed * 101, Array(seats).fill('cpu'))
+  assert.ok(state.finished)
+  assert.ok(result.scores.some((s) => s.score > 0))
+  // The same seats through the match layer replay to the same record.
+  const hosted: MatchConfig = {
+    ...cfg,
+    seats: cfg.seats.map((seat, i) =>
+      i ? seat : { id: seat.id, kind: 'human' as const, userId: 1 },
+    ),
+  }
+  let record = createMatch(hosted, rules)
+  while (!rules.terminalResult(record.state)) {
+    const actor = rules.activeSeats(record.state)[0]!
+    const next =
+      actor === 'p0'
+        ? applyHumanCommand(record, rules, 1, {
+            matchId: hosted.id,
+            game: hosted.game,
+            expectedRevision: record.revision,
+            requestId: 'trophy-' + record.revision,
+            command: rules.cpuChoice(
+              rules.playerView(record.state, actor),
+              rules.legalActions(record.state, actor),
+            ),
+          })
+        : applyNextCpuCommand(record, rules)
+    assert.ok(next?.ok)
+    record = next.record
+  }
+  assert.deepEqual(record.state, state)
+  assert.deepEqual(replayMatch(hosted, rules, record.events), record)
+  simulated++
+}
+
+let fighterWins = 0
+let bruteWins = 0
+let fights = 0
+let ends = 0
+const GAMES = 40
+for (let seed = 1; seed <= GAMES; seed++) {
+  const order: Policy[] = seed % 2 ? ['cpu', 'buyer'] : ['buyer', 'cpu']
+  const vsBuyer = play(seed * 13, order)
+  const cpuSeat = 'p' + order.indexOf('cpu')
+  if (
+    vsBuyer.result.winners.length === 1 &&
+    vsBuyer.result.winners[0] === cpuSeat
+  )
+    fighterWins++
+  const brutes: Policy[] = seed % 2 ? ['cpu', 'brute'] : ['brute', 'cpu']
+  const vsBrute = play(seed * 17, brutes)
+  if (vsBrute.result.winners.includes('p' + brutes.indexOf('cpu'))) bruteWins++
+  const even = play(seed * 19, ['cpu', 'cpu'])
+  fights += even.fights
+  ends += even.ends
+}
+assert.ok(
+  fighterWins >= GAMES * 0.9,
+  'fighting outscores buying alone: ' + fighterWins + '/' + GAMES,
+)
+assert.ok(
+  bruteWins >= GAMES * 0.6,
+  'buying and upgrading still matter: ' + bruteWins + '/' + GAMES,
+)
+assert.ok(fights / ends >= 0.3, 'monsters are the main loop')
+
+// Older content keeps its own rules: crew-of-two (delve-competitive-4)
+// still scores loot + XP - wounds and replays unchanged.
+assert.equal(
+  competitiveRulesFor({
+    ...config(1),
+    contentVersion: COMPETITIVE_CREW_CONTENT,
+  }),
+  crew,
+)
+{
+  const cfg = { ...config(5), contentVersion: COMPETITIVE_CREW_CONTENT }
+  let state = crew.create(cfg)
+  assert.equal(state.trophies, undefined)
+  while (!crew.terminalResult(state)) {
+    const actor = crew.activeSeats(state)[0]!
+    state = crew.apply(
+      state,
+      actor,
+      crew.cpuChoice(
+        crew.playerView(state, actor),
+        crew.legalActions(state, actor),
+      ),
+    )
+  }
+  for (const score of crew.terminalResult(state)!.scores) {
+    assert.equal(score.score, score.loot + score.earnedXp - score.wounds)
+    assert.equal(score.renown, undefined)
+  }
+}
+
+console.log(
+  `Deepheart trophies: ${DELVE_TROPHIES.length} trophy cards, ${simulated} renown matches replayed, fighters beat buyers ${fighterWins}/${GAMES}, builders beat brutes ${bruteWins}/${GAMES}, ${(fights / ends).toFixed(2)} fights per turn; delve-competitive-4 legacy verified.`,
+)

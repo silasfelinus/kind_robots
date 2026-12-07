@@ -290,6 +290,16 @@
             >
               Settings
             </button>
+            <button
+              ref="questTrigger"
+              type="button"
+              class="btn btn-sm btn-outline"
+              data-testid="memory-launcher-quests"
+              :aria-expanded="questsOpen"
+              @click="questsOpen = true"
+            >
+              Quests
+            </button>
             <memory-dungeon-scrapbook show-achievements />
             <memory-dungeon-chronicle-trigger />
             <button
@@ -311,7 +321,8 @@
           </div>
           <p class="shrink-0 text-center text-[11px] text-[#d8c39b]">
             Your deck is shared by both modes. Classic difficulty is
-            independent. Briar Camp progress autosaves in this browser.
+            independent. Campaign progress autosaves on this device and syncs to
+            your account when signed in.
           </p>
           <p
             v-if="error"
@@ -350,7 +361,35 @@
           </button>
         </div>
         <memory-dungeon-display-settings />
+        <KrSavePanel game="memory-dungeon" />
         <memory-dungeon-reset-progress />
+      </div>
+    </div>
+    <div
+      v-if="questsOpen"
+      class="absolute inset-0 z-50 flex items-center justify-center bg-[#0b1617]/85 p-3 backdrop-blur-sm"
+      @click.self="questsOpen = false"
+      @keydown.esc.prevent.stop="questsOpen = false"
+      @keydown="trapMemoryDialogTab($event, questDialog)"
+    >
+      <div
+        ref="questDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Memory Dungeon quests"
+        tabindex="-1"
+        class="max-h-full w-full max-w-xl overflow-y-auto overscroll-contain rounded-xl border-2 border-[#9f875e] bg-[#302b25] p-4"
+      >
+        <div class="flex justify-end">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline"
+            @click="questsOpen = false"
+          >
+            Close
+          </button>
+        </div>
+        <KrQuestBoard game="memory-dungeon" />
       </div>
     </div>
     <memory-dungeon-ending-gallery
@@ -361,6 +400,8 @@
 </template>
 
 <script setup lang="ts">
+import KrSavePanel from '~/components/saves/kr-save-panel.vue'
+import KrQuestBoard from '~/components/quests/kr-quest-board.vue'
 import MemoryDungeonScrapbook from '~/components/memory-dungeon/scrapbook.vue'
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
@@ -383,6 +424,14 @@ const memoryStore = useMemoryStore()
 const userStore = useUserStore()
 const galleryOpen = ref(false)
 const settingsOpen = ref(false)
+const questsOpen = ref(false)
+const questTrigger = ref<HTMLButtonElement | null>(null)
+const questDialog = ref<HTMLElement | null>(null)
+watch(questsOpen, async (open, wasOpen) => {
+  await nextTick()
+  if (open) questDialog.value?.focus()
+  else if (wasOpen) questTrigger.value?.focus()
+})
 const settingsTrigger = ref<HTMLButtonElement | null>(null)
 const settingsDialog = ref<HTMLElement | null>(null)
 watch(settingsOpen, async (open, wasOpen) => {

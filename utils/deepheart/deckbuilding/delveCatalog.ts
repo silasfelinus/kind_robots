@@ -379,6 +379,34 @@ export const DELVE_HEROES = heroRows.map(([id, extra, special]) => ({
   ],
 }))
 
+/**
+ * Crew of two (deepheart/t-029): each delver brings four role-shaped cards plus
+ * their signature card, so two drafted delvers form the 10-card starting deck.
+ */
+const CREW_ROLE_CARDS: Record<string, readonly string[]> = {
+  guardian: ['ward', 'ward', 'strike', 'coin'],
+  paladin: ['strike', 'ward', 'coin', 'coin'],
+  warrior: ['strike', 'strike', 'ward', 'coin'],
+  rogue: ['coin', 'coin', 'strike', 'focus'],
+  mage: ['focus', 'coin', 'coin', 'strike'],
+  bard: ['coin', 'coin', 'ward', 'focus'],
+  artificer: ['coin', 'coin', 'ward', 'strike'],
+}
+export const CREW_SIZE = 2
+export const CREW_DELVERS = heroRows.map(([id, , signature]) => {
+  const character = CHARACTERS.find((hero) => hero.id === id)!
+  const role = CREW_ROLE_CARDS[character.role]
+  if (!role) throw new Error('No crew role cards for ' + character.role)
+  return {
+    id,
+    name: character.name,
+    role: character.role,
+    artKey: 'cast:' + id,
+    signature,
+    starter: [...role, signature],
+  }
+})
+
 export const COMPETITIVE_DELVE_HEROES = DELVE_HEROES.slice(
   0,
   competitiveHeroRows.length,

@@ -207,7 +207,8 @@ try {
       await card().click()
       await page.waitForFunction(() => {
         const raw = localStorage.getItem('space-couch-local-expedition-v1')
-        return raw && JSON.parse(raw).revision > 0
+        // The save stores config + events; revision is replayed from events.
+        return raw && JSON.parse(raw).events?.length > 0
       })
       await inside(card(), 'local legal choice')
       await page.screenshot({

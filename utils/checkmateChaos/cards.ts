@@ -488,14 +488,26 @@ export function deckCost(ids: readonly string[]): number | null {
   return total
 }
 
-export function isLegalDeck(ids: readonly string[]): boolean {
-  if (ids.length !== DECK_SIZE) return false
+export const DECK_FORMATS = {
+  standard: { size: DECK_SIZE, points: DECK_POINTS, copies: COPY_LIMIT },
+  compact: { size: 12, points: 24, copies: 1 },
+} as const
+
+export type DeckFormat = keyof typeof DECK_FORMATS
+
+export function isLegalDeck(
+  ids: readonly string[],
+  format: DeckFormat = 'standard',
+): boolean {
+  if (!Object.hasOwn(DECK_FORMATS, format)) return false
+  const limits = DECK_FORMATS[format]
+  if (ids.length !== limits.size) return false
   const cost = deckCost(ids)
-  if (cost === null || cost > DECK_POINTS) return false
+  if (cost === null || cost > limits.points) return false
   const counts = new Map<string, number>()
   for (const id of ids) {
     const count = (counts.get(id) ?? 0) + 1
-    if (count > COPY_LIMIT) return false
+    if (count > limits.copies) return false
     counts.set(id, count)
   }
   return true

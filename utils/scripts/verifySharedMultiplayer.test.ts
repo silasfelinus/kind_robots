@@ -1,3 +1,4 @@
+import './verifyExpeditionArtCandidates.test'
 import './verifyExpeditionExpansion.test'
 import assert from 'node:assert/strict'
 import {

@@ -529,6 +529,7 @@ import MemoryDungeonEarth from '@/components/pages/memory-dungeon-earth.vue'
 import MemoryDungeonSea from '@/components/pages/memory-dungeon-sea.vue'
 import MemoryDungeonSublevel from '@/components/pages/memory-dungeon-sublevel.vue'
 import MemoryDungeonLauncher from '@/components/pages/memory-dungeon-launcher.vue'
+import type { MemoryResumeStage } from '~/utils/memoryDungeon/resumeStage'
 import MemoryDungeonDeckSelector from '~/components/memory-dungeon/deck-selector.vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 import {
@@ -615,9 +616,17 @@ function startClassicFromLauncher(): void {
   void startGame()
 }
 
-function startOverworld(): void {
+function startOverworld(stage: MemoryResumeStage = 'briar'): void {
   launchError.value = ''
   worldMode.value = true
+  earthMode.value = stage === 'earth'
+  seaMode.value = stage === 'sea'
+  hoshimoriMode.value = stage === 'hoshimori'
+  hoshimoriNightMode.value = stage === 'hoshimori-night'
+  collisionMode.value = stage === 'collision'
+  earthCollisionMode.value = stage === 'earth-collision'
+  seaCollisionMode.value = stage === 'sea-collision'
+  lastRoadMode.value = stage === 'last-road'
 }
 
 const artStore = useArtStore()
@@ -957,7 +966,6 @@ let justMatched = false
 let powerupIdCounter = 0
 let logId = 0
 let prevMatchedNames: string[] = []
-let prevFlippedCount = 0
 
 const boardPanel = ref<HTMLElement | null>(null)
 
@@ -1103,8 +1111,6 @@ watch(flippedUnmatchedCount, (newValue, oldValue) => {
   ) {
     onMismatch()
   }
-
-  prevFlippedCount = newValue
 })
 
 watch(
@@ -1147,7 +1153,6 @@ function showAward(icon: string, title: string, subtitle: string) {
 
 async function resetBoardForCurrentLevel() {
   prevMatchedNames = []
-  prevFlippedCount = 0
   justMatched = false
   revealActive.value = false
   oracleHighlight.value = ''

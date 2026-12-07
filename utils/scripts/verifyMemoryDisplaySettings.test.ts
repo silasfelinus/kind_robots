@@ -265,7 +265,10 @@ const scrapbook = readFileSync(
   'components/memory-dungeon/scrapbook.vue',
   'utf8',
 )
-assert.match(launcher, /<memory-dungeon-scrapbook\s+show-achievements\s*\/>/)
+assert.match(
+  launcher,
+  /<memory-dungeon-scrapbook\s+show-achievements(\s+trigger-class="[^"]+")?\s*\/>/,
+)
 assert.match(overworld, /<memory-dungeon-scrapbook\s*\/>/)
 assert.match(scrapbook, /world\.unlockedRealms\.includes\(realm\.value\)/)
 assert.match(

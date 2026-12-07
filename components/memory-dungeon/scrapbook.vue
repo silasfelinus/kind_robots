@@ -2,7 +2,7 @@
   <button
     ref="trigger"
     type="button"
-    class="btn btn-sm btn-outline shrink-0"
+    :class="triggerClass ?? 'btn btn-sm btn-outline shrink-0'"
     data-testid="memory-open-scrapbook"
     aria-haspopup="dialog"
     :aria-expanded="open"
@@ -13,7 +13,7 @@
   <button
     v-if="showAchievements"
     type="button"
-    class="btn btn-sm btn-outline shrink-0"
+    :class="triggerClass ?? 'btn btn-sm btn-outline shrink-0'"
     data-testid="memory-open-achievements"
     aria-haspopup="dialog"
     :aria-expanded="open && selected === 'medals'"
@@ -395,7 +395,7 @@ import { worldEvent } from '~/utils/memoryDungeon/overworldEventCatalog'
 import type { CompanionId } from '~/utils/memoryDungeon/party'
 import GameAchievementStrip from '~/components/achievements/game-achievement-strip.vue'
 
-defineProps<{ showAchievements?: boolean }>()
+defineProps<{ showAchievements?: boolean; triggerClass?: string }>()
 const world = useMemoryWorldStore()
 const displaySettings = useMemoryDisplayStore()
 const open = ref(false)

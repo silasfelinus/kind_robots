@@ -608,6 +608,15 @@ for (let i = 1; i <= 12; i++) {
   )
 }
 assert.equal(memoryQuests.evergreen.counts['realm-completed'], 12)
+memoryQuests = recordQuestMetric(memoryQuests, 'story-choice', 1, noon)
+assert.equal(memoryQuests.daily.counts['story-choice'], 1)
+assert.ok(
+  readFileSync(
+    'components/memory-dungeon/memory-dungeon-choice-hand.vue',
+    'utf8',
+  ).includes("quests.record('memory-dungeon', 'story-choice')"),
+  'Every campaign world plays story choices through the shared hand',
+)
 const memoryRestored = readQuestState(JSON.stringify(memoryQuests), noon)
 assert.equal(memoryRestored.evergreen.counts['realm-completed'], 12)
 const memoryClaim = claimQuest(

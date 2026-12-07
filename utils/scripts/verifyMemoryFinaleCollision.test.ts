@@ -458,8 +458,9 @@ for (const stage of [
     `components/pages/memory-dungeon-${stage}.vue`,
     'utf8',
   )
-  assert.ok(
-    source.includes('<memory-dungeon-chronicle-trigger />'),
+  assert.match(
+    source,
+    /<memory-dungeon-chronicle-trigger(\s+trigger-class="[^"]+")?\s*\/>/,
     stage + ' has Chronicle access',
   )
 }
@@ -473,4 +474,51 @@ assert.ok(chronicleTrigger.includes('v-if="open"'))
 
 console.log(
   'Memory finale e11/e12: gated unlocks, replay-only fragments, Last Door verdict and final choice, 32/32 core endings reachable',
+)
+
+const resume = await import('../memoryDungeon/resumeStage')
+assert.equal(resume.memoryResumeStage([]), 'briar')
+assert.equal(resume.memoryResumeStage(['e01', 'e02']), 'earth')
+assert.equal(resume.memoryResumeStage(['e01', 'e02', 'e03', 'e04']), 'sea')
+assert.equal(
+  resume.memoryResumeStage(['e01', 'e02', 'e03', 'e04', 'e05', 'e06', 'e07']),
+  'hoshimori-night',
+)
+assert.equal(
+  resume.memoryResumeStage([
+    'e01',
+    'e02',
+    'e03',
+    'e04',
+    'e05',
+    'e06',
+    'e07',
+    'e08',
+    'e09',
+    'e10',
+  ]),
+  'sea-collision',
+)
+assert.equal(
+  resume.memoryResumeStage([
+    'e01',
+    'e02',
+    'e03',
+    'e04',
+    'e05',
+    'e06',
+    'e07',
+    'e08',
+    'e09',
+    'e10',
+    'e11',
+    'e12',
+  ]),
+  'briar',
+)
+assert.equal(resume.memoryResumePlace([]), 'Briar Marches')
+assert.doesNotMatch(
+  readFileSync('components/pages/memory-dungeon-launcher.vue', 'utf8'),
+  /:global\(/,
+  'Vue :global() drops the rest of a scoped selector',
 )

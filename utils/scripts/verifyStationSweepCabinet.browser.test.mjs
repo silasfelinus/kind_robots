@@ -104,7 +104,9 @@ try {
         await wait(60)
         await page.keyboard.up('ArrowDown')
         await page.waitForFunction(() =>
-          Boolean(window.__sweeps.filter((e) => !e.demo).at(-1).game.mops[0].ride),
+          Boolean(
+            window.__sweeps.filter((e) => !e.demo).at(-1).game.mops[0].ride,
+          ),
         )
         await snapshot('station-' + station + '-infestation-map')
       }
@@ -116,4 +118,6 @@ try {
 } finally {
   await browser.close()
 }
-console.log('Station Sweep: Observatory, Cargo Dock, Queens and ride map at three widths')
+console.log(
+  'Station Sweep: Observatory, Cargo Dock, Queens and ride map at three widths',
+)

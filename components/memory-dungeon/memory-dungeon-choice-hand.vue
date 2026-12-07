@@ -11,7 +11,7 @@
       :choices="cards"
       :deal-key="dealKey"
       :testid-prefix="testidPrefix"
-      @play="(choice) => emit('play', choice)"
+      @play="playChoice"
     >
       <template #art="{ src, markFailed }">
         <img
@@ -31,6 +31,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
+import { useQuestStore } from '~/stores/questStore'
 
 export type MemoryHandChoice = {
   id: string
@@ -56,6 +57,12 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ play: [choice: KrHandChoice] }>()
+const quests = useQuestStore()
+
+function playChoice(choice: KrHandChoice): void {
+  quests.record('memory-dungeon', 'story-choice')
+  emit('play', choice)
+}
 
 const cards = computed<KrHandChoice[]>(() =>
   props.choices.map((choice) => {

@@ -169,6 +169,7 @@ async function verify() {
   assert.equal(a.state.coins, 0)
   assert.equal(b.state.revision, 1)
   assert.equal(a.receipt.cards?.length, 5)
+  assert.deepEqual(a.receipt.newCards, [true, false, false, false, false])
   const id = a.receipt.cards![0]!
   assert.equal(a.state.owned[id], 5)
   const sell = parseCollectionRequest({
@@ -178,6 +179,9 @@ async function verify() {
   })
   const sold = await executeCollectionCommand(table, 21, sell)
   assert.equal(sold.state.owned[id], 3)
+  const recoveredPack = await executeCollectionCommand(table, 21, input)
+  assert.deepEqual(recoveredPack.receipt, a.receipt)
+  assert.equal(recoveredPack.state.owned[id], 3)
   assert.deepEqual(
     (await executeCollectionCommand(table, 21, sell)).receipt,
     sold.receipt,

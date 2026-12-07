@@ -62,7 +62,7 @@ try {
           window.__glooms.filter((e) => !e.demo).at(-1).game.mode ===
           'calendar',
       )
-      for (let wave = 1; wave <= 18; wave++) {
+      for (let wave = 1; wave <= 36; wave++) {
         await page.evaluate((wave) => {
           const game = window.__glooms.filter((e) => !e.demo).at(-1).game
           game.startWave(wave)
@@ -71,7 +71,7 @@ try {
         }, wave)
         await snapshot('front-' + wave)
       }
-      for (const wave of [9, 18]) {
+      for (const wave of [9, 18, 27, 36]) {
         for (const phase of [1, 2, 3]) {
           await page.evaluate(
             ({ wave, phase }) => {
@@ -94,6 +94,8 @@ try {
       }
       await page.evaluate(() => {
         const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+        game.startWave(18)
+        game.startBoss()
         game.seedProgress.seeds = 100
         game.finishBoss()
         game.seedShed.next = 10
@@ -113,6 +115,23 @@ try {
         () => window.__glooms.filter((e) => !e.demo).at(-1).game.level === 10,
       )
       await snapshot('summer-resume')
+      for (const wave of [37, 38, 39]) {
+        await page.evaluate((wave) => {
+          const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+          game.charms = 4095
+          game.startWave(wave)
+          game.dead = 0
+          game.banner = null
+        }, wave)
+        await snapshot('rainbow-' + wave)
+      }
+      for (const festival of [false, true]) {
+        await page.evaluate((festival) => {
+          const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+          game.beginEnding(festival)
+        }, festival)
+        await snapshot(festival ? 'festival-ending' : 'spring-ending')
+      }
       assert.deepEqual(errors, [])
     } finally {
       await context.close()
@@ -122,5 +141,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Gloom Invaders: 18 fronts, six boss phases and Seed Shed at three sizes',
+  'Gloom Invaders: 36 fronts, twelve boss phases, Seed Shed and both endings at three sizes',
 )

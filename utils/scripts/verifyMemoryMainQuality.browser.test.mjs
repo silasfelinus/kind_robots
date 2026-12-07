@@ -259,6 +259,12 @@ try {
       await page.goto('https://memory.test/')
       await page.waitForFunction(() => !!window.__quality)
       const before = await snapshot()
+      assert.equal(
+        await page.locator('.md-title-menu .md-title-item').count(),
+        4,
+        'The title screen offers four menu choices',
+      )
+      assert.equal(await page.getByText('Continue', { exact: true }).count(), 1)
       assert.equal(before.save.prologueChoice, 'anchor')
       assert.ok(before.slots[0])
       assert.deepEqual(before.unlocked, [1])
@@ -294,6 +300,8 @@ try {
         await settingsButton.evaluate((el) => el === document.activeElement),
         true,
       )
+      const journalButton = page.getByTestId('memory-launcher-journal')
+      await journalButton.click()
       const achievementsButton = page.getByTestId('memory-open-achievements')
       await achievementsButton.click()
       await book.waitFor()
@@ -462,6 +470,7 @@ try {
           .slice(12)
           .every(([, value]) => value === null),
       )
+      await journalButton.click()
       await bookButton.click()
       await tab('decks').click()
       assert.match(await tab('decks').innerText(), /0\/384/)

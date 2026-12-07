@@ -1,6 +1,6 @@
 <template>
   <section
-    class="relative flex h-full min-h-0 flex-col overflow-hidden"
+    class="@container relative flex h-full min-h-0 flex-col overflow-hidden"
     data-testid="superfamous-city-versus"
   >
     <header class="sf-rail shrink-0">
@@ -397,9 +397,9 @@
       </template>
       <div
         v-else-if="city.match.phase === 'reward'"
-        class="kr-panes grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2"
+        class="sf-city-rewards kr-panes grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,2fr)] gap-2 p-2 @[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @[40rem]:grid-rows-1"
       >
-        <div class="sf-panel kr-pane-scroll p-2">
+        <div class="sf-panel kr-pane-scroll min-w-0 p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>
           <p v-if="cityView.nextRoundBonus" class="sf-t-sm">
             All players receive one extra Action Token next round.
@@ -437,7 +437,7 @@
             </p>
           </div>
         </div>
-        <div class="sf-panel kr-pane-scroll p-3" aria-live="polite">
+        <div class="sf-panel kr-pane-scroll min-w-0 p-3" aria-live="polite">
           <template v-if="active >= 0 && pending">
             <p class="sf-caps">Player {{ active + 1 }} · your reward</p>
             <h2 class="sf-display sf-t-lg my-2">{{ pending.title }}</h2>
@@ -1285,3 +1285,11 @@ const pending = computed<Pending | null>(() => {
   return null
 })
 </script>
+
+<style scoped>
+.sf-city-rewards :is(.sf-marquee, .sf-ghost) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+</style>

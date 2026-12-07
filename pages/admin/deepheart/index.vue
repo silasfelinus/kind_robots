@@ -17,7 +17,9 @@
           v-if="newMode"
           :key="newMode"
           :mode="newMode"
-          @back="newMode = null"
+          @back="returnFromMode"
+          @mood="sound.setMood($event)"
+          @cue="sound.play([$event])"
         />
         <DeepheartTitle
           v-else-if="dh.screen === 'title'"
@@ -54,6 +56,11 @@ const sound = new DeepheartSound()
 const frame = computed(() => deepheartAudioFrame(dh.run, dh.screen))
 let motion: MediaQueryList | null = null
 
+function returnFromMode() {
+  newMode.value = null
+  sound.setMood(deepheartMood(frame.value))
+}
+
 function configureSound() {
   if (typeof document === 'undefined') return
   sound.configure(
@@ -73,6 +80,7 @@ watch(() => [kit.settings.sound, kit.settings.motion], configureSound)
 watch(
   frame,
   (next, previous) => {
+    if (newMode.value) return
     sound.setMood(deepheartMood(next))
     if (previous) sound.play(deepheartCues(previous, next))
   },

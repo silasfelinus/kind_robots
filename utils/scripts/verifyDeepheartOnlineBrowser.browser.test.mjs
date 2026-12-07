@@ -314,6 +314,13 @@ try {
       await page.screenshot({ path: path.join(out, width + '-title.png') })
 
       await page.goto('https://deepheart.test/?mode=solo')
+      await inside(page.getByTestId('dh-mode-help'), 'mode help')
+      await page.getByTestId('dh-mode-help').click()
+      const guide = page.getByRole('dialog', { name: 'How to play Deepheart' })
+      await inside(guide, 'mode guide')
+      await guide.getByText('Choose a hero', { exact: false }).waitFor()
+      await guide.getByRole('button', { name: 'Close' }).click()
+      await guide.waitFor({ state: 'hidden' })
       await inside(choices.first(), 'solo hero')
       await choices.first().click()
       await page.getByText('Choose your path', { exact: true }).waitFor()

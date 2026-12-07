@@ -8,6 +8,13 @@
           <button class="btn btn-sm btn-ghost" @click="emit('back')">
             ◀ Menu
           </button>
+          <button
+            class="btn btn-sm btn-ghost"
+            data-testid="dh-mode-help"
+            @click="helpOpen = true"
+          >
+            How to play
+          </button>
           <span>{{
             mode === 'solo'
               ? 'Solo Delve'
@@ -358,6 +365,7 @@
         {{ error || onlineError }}
       </p>
     </div>
+    <DeepheartModeHelp v-if="helpOpen" :mode="mode" @close="helpOpen = false" />
     <DeepheartOnlineRecap
       v-if="onlineMatch"
       :key="onlineMatch.id"
@@ -396,6 +404,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import DeepheartModeHelp from './deepheart-mode-help.vue'
+import {
+  newDelveAudioMood,
+  newDelveActionCue,
+  type DeepheartMood,
+  type DeepheartCue,
+} from '~/utils/deepheart/sound'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { useUserStore } from '~/stores/userStore'
 import { useOnlineGameMatch } from '~/stores/helpers/onlineGameMatch'
@@ -429,7 +444,12 @@ import {
 } from '~/utils/multiplayer/match'
 
 const props = defineProps<{ mode: 'solo' | 'cpu' | 'online' }>()
-const emit = defineEmits<{ back: [] }>()
+const emit = defineEmits<{
+  back: []
+  mood: [mood: DeepheartMood]
+  cue: [cue: DeepheartCue]
+}>()
+const helpOpen = ref(false)
 const solo = shallowRef<SoloDelveState | null>(null)
 type LocalMatch = ReturnType<typeof newCpuMatch>
 const record = shallowRef<LocalMatch | null>(null)
@@ -537,6 +557,24 @@ const finished = computed(
     (onlineMode.value &&
       ['finished', 'resigned'].includes(onlineMatch.value?.status ?? '')),
 )
+watch(
+  () => newDelveAudioMood(solo.value, board.value, finished.value),
+  (mood) => emit('mood', mood),
+  { immediate: true },
+)
+function actionCue(command: string) {
+  const outcome =
+    solo.value?.phase === 'victory'
+      ? 'victory'
+      : solo.value?.phase === 'defeat'
+        ? 'defeat'
+        : board.value?.result
+          ? board.value.result.winners.includes(ownSeat.value ?? '')
+            ? 'victory'
+            : 'defeat'
+          : null
+  emit('cue', newDelveActionCue(command, outcome))
+}
 const phaseTitle = computed(
   () =>
     ({
@@ -831,8 +869,10 @@ async function choose(choice: Choice) {
     if (
       choice.command &&
       (await online.command(choice.command as DelveCommand))
-    )
+    ) {
       page.value = 0
+      actionCue(choice.command.type)
+    }
     return
   }
   busy.value = true
@@ -859,6 +899,7 @@ async function choose(choice: Choice) {
     }
     page.value = 0
     save()
+    actionCue(choice.command?.type ?? 'hero')
   } catch (reason) {
     error.value =
       reason instanceof Error ? reason.message : 'Unable to play that move.'

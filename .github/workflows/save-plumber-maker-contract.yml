@@ -31,6 +31,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberPottingShed.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberTeacups.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberBubblingOver.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLowTide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberVentSlalom.test.ts'
@@ -109,6 +110,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts
       - name: Verify Drip Parlour teacup haunts drift in formation to an open tap
         run: npx tsx utils/scripts/verifyCabinetSavePlumberTeacups.test.ts
+      - name: Verify Hollow Cider House Bubbling Over cider float, launch and Pearl
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberBubblingOver.test.ts
       - name: Verify Kelpglass Shallows real-input swim course
         run: npx tsx utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts
       - name: Verify Kelpglass Shallows Low Tide Wildwater drain, fish bounces and Pearl

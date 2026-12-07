@@ -10,7 +10,11 @@ import {
   type SfArtKey,
 } from '~/utils/superfamous/art'
 import { SF_BOARD_ART_IDS } from '~/utils/superfamous/boardArt'
-import { sfFormArt, type SfFormId, type SfSide } from '~/utils/superfamous/starter'
+import {
+  sfFormArt,
+  type SfFormId,
+  type SfSide,
+} from '~/utils/superfamous/starter'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 
 type SfImages = Partial<Record<SfArtKey, string>>
@@ -44,7 +48,9 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
     const key = sfPilotFormArtKey(identity, form, side)
     if (!key) return fallback
     const image = src(key)
-    return image ? { url: image, pending: false } : { ...fallback, pending: true }
+    return image
+      ? { url: image, pending: false }
+      : { ...fallback, pending: true }
   }
 
   function cssImage(key: SfArtKey): string | undefined {
@@ -90,7 +96,9 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
     }
   }
 
-  function load(group: 'front' | 'board' | 'events' | 'forms' | 'all' = 'front') {
+  function load(
+    group: 'front' | 'board' | 'events' | 'forms' | 'all' = 'front',
+  ) {
     if (!import.meta.client) return
     const user = useUserStore()
     const token = user.token || user.user?.token || ''

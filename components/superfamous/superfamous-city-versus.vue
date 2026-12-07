@@ -656,10 +656,7 @@ import {
 import { sfRelationshipText } from '~/utils/superfamous/cityRelationships'
 import { sfNpc } from '~/utils/superfamous/deck'
 import { sfBiography } from '~/utils/superfamous/biographies'
-import {
-  sfHandCandidates,
-  sfStarterDeal,
-} from '~/utils/superfamous/starter'
+import { sfHandCandidates, sfStarterDeal } from '~/utils/superfamous/starter'
 
 const art = useSuperfamousArtStore()
 const props = defineProps<{ seats: number; humans: number }>()
@@ -764,11 +761,7 @@ function portrait(index: number) {
   const id = cityView.value?.cast[index]?.player
   const seat = cityView.value?.seats[index]
   return id && seat
-    ? art.formArt(
-        id,
-        seat.form,
-        city.value?.powers[index]?.face ?? 'hero',
-      ).url
+    ? art.formArt(id, seat.form, city.value?.powers[index]?.face ?? 'hero').url
     : null
 }
 function pass(index: number) {

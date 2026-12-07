@@ -73,7 +73,8 @@ export function sfPilotFormArtKey(
     : `form-accident-fire-${form}`
 }
 
-export type SfArtKey = SfFrontArtKey | SfBoardArtKey | SfEventArtKey | SfFormArtKey
+export type SfArtKey =
+  SfFrontArtKey | SfBoardArtKey | SfEventArtKey | SfFormArtKey
 export const SF_ART_IDS: Record<SfArtKey, number> = {
   ...SF_FRONT_ART_IDS,
   ...SF_BOARD_ART_IDS,

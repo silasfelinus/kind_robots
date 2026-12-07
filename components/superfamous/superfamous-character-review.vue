@@ -63,8 +63,9 @@
       </article>
     </div>
     <p class="mt-2 text-xs opacity-70">
-      Backdraft uses the four-portrait evolution pilot when its private images load.
-      Other portraits remain references until redesigned forms are delivered.
+      Backdraft uses the four-portrait evolution pilot when its private images
+      load. Other portraits remain references until redesigned forms are
+      delivered.
     </p>
     <div class="mt-3 border-t border-base-300 pt-2">
       <superfamous-review-note

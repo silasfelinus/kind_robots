@@ -833,6 +833,19 @@ for (const [code, target] of [
   run.ground = true
   run.update(input)
   assert.equal(run.mode, 'play', code + ': no automatic clear')
+  if (code === '3-2') {
+    // The Rootcellar's Bypass Valve stays hidden until lantern light finds it.
+    press(run, 'down')
+    assert.equal(run.mode, 'play', '3-2: the unlit valve refuses Down')
+    assert.equal(run.bypassValveSeen, false)
+    const lantern = run.fruits.find((fruit) => fruit.lantern)!
+    lantern.x = exit.x - 24
+    lantern.y = exit.y
+    run.hero = { x: exit.x, y: exit.y - 20, vx: 0, vy: 0 }
+    run.ground = true
+    run.update(input)
+    assert.equal(run.bypassValveSeen, true, '3-2: lantern light shows it')
+  }
   press(run, 'down')
   assert.equal(run.mode, 'clear', code + ': deliberate secret clear')
   for (let i = 0; i < 200 && run.modeTimer; i++) run.update(input)

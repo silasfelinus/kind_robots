@@ -1052,6 +1052,10 @@ export class PlumberRun implements ArcadeGameInstance {
   goal: { x: number; y: number } | null = null
   secretGoal: { x: number; y: number } | null = null
   private secretWheelRequired = false
+  /** The secret exit waits in the dark until a moss lantern lights it. */
+  private lanternValve = false
+  /** Whether a lantern's light has revealed this visit's Bypass Valve. */
+  bypassValveSeen = false
   private clearExit: 'normal' | 'secret' = 'normal'
   /** Which exit ended the stage now clearing. */
   get clearedExit(): 'normal' | 'secret' {
@@ -2353,6 +2357,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.windy = new Uint8Array(stage.cols)
     this.goal = null
     this.secretWheelRequired = !!def.secretWheel
+    this.lanternValve = def.lanternValve === true
+    this.bypassValveSeen = false
     this.secretGoal = def.secretExit
       ? {
           x: def.secretExit.col * TILE + TILE / 2,
@@ -3711,6 +3717,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.collectPickups()
     this.updateKeys()
     this.updateFruits()
+    this.revealBypassValve()
     this.collectAirCanisters()
     this.updateFoes(prevBottom)
     this.updateWinterHazards(prevBottom)
@@ -3748,6 +3755,7 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.autopilot &&
       this.secretGoal &&
       this.stormPanelOpen &&
+      this.secretExitShown &&
       keys.pressed.down &&
       this.ground &&
       Math.abs(this.secretGoal.x - hero.x) < 12 &&
@@ -4821,6 +4829,20 @@ export class PlumberRun implements ArcadeGameInstance {
         y: fruit.y - 10,
         r: fruit.state === 'held' ? CARRY_LANTERN_GLOW : RESTING_LANTERN_GLOW,
       }))
+  }
+
+  /** The secret exit can be seen and used (a lantern valve once lit). */
+  get secretExitShown(): boolean {
+    return !!this.secretGoal && (!this.lanternValve || this.bypassValveSeen)
+  }
+
+  /** A lantern's light finds the Bypass Valve; it stays found this visit. */
+  private revealBypassValve() {
+    const goal = this.secretGoal
+    if (!goal || !this.lanternValve || this.bypassValveSeen) return
+    if (!this.lanternLit(goal.x, goal.y - 12)) return
+    this.bypassValveSeen = true
+    this.sound.play('extra')
   }
 
   /** Whether a carryable moss lantern's light reaches the point (x, y). */
@@ -10903,7 +10925,7 @@ export class PlumberRun implements ArcadeGameInstance {
       const y = panel.top * TILE
       this.text(g, 'STORM', x, y - 6, 10, '#b6f1ff')
     }
-    if (this.secretGoal && this.stormPanelOpen) {
+    if (this.secretGoal && this.stormPanelOpen && this.secretExitShown) {
       const { x, y } = this.secretGoal
       drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 30)
       const label = this.secretWheelRequired

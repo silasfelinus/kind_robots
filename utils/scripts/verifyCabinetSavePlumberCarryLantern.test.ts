@@ -256,4 +256,78 @@ assert.ok(CARRY_LANTERN_GLOW > RESTING_LANTERN_GLOW)
   assert.equal(run.hearts, 3)
 }
 
+// 9. Rootcellar secret (GEN2-WORLDS.md 3-2, ⇢ 3-c): past the sluice in the
+// sealed tunnel waits a Bypass Valve no unlit view reveals. With the lantern
+// left on the plate she reaches the spot in the dark and Down does nothing;
+// with the springfruit holding the plate instead, the carried lantern's light
+// finds the valve and Down takes the secret exit.
+{
+  const rootcellar = CAMPAIGN.find((stage) => stage.code === '3-2')!
+  assert.equal(rootcellar.lanternValve, true)
+  assert.deepEqual(rootcellar.secretExit, { col: 85, row: 7 })
+  const valveX = 85 * TILE + TILE / 2
+
+  // Unlit: the lantern holds the plate and she goes on alone.
+  {
+    const run = labRun(rootcellar)
+    assert.equal(run.secretExitShown, false, 'hidden before any light')
+    walkTo(run, 5)
+    frame(run, [], ['x'])
+    walkTo(run, 9)
+    frame(run, [], ['down'])
+    assert.ok(run.activePipeRoom)
+    walkTo(run, 69)
+    settle(run, 25)
+    frame(run, ['down'], ['x'])
+    settle(run, 20)
+    assert.equal(run.sluiceOpen, true)
+    walkTo(run, 85)
+    assert.ok(Math.abs(run.hero.x - valveX) < 12, 'she stands on the spot')
+    assert.ok(!run.lanternLit(valveX, run.secretGoal!.y - 12))
+    frame(run, [], ['down'])
+    settle(run, 10)
+    assert.equal(run.mode, 'play', 'the unseen valve refuses Down')
+    assert.equal(run.bypassValveSeen, false)
+    assert.equal(run.secretExitShown, false)
+  }
+
+  // Lit: the springfruit holds the plate, the lantern comes along.
+  {
+    const run = labRun(rootcellar)
+    walkTo(run, 5)
+    frame(run, [], ['x'])
+    walkTo(run, 9)
+    frame(run, [], ['down'])
+    assert.ok(run.activePipeRoom)
+    assert.equal(run.heldFruit, lantern(run))
+    walkTo(run, 64)
+    frame(run, ['down'], ['x'])
+    settle(run, 20)
+    assert.equal(run.heldFruit, null, 'she sets the lantern down')
+    const fruit = run.fruits.find((f) => !f.lantern)!
+    walkTo(run, 66)
+    frame(run, [], ['x'])
+    assert.equal(run.heldFruit, fruit, 'she lifts the tunnel fruit')
+    walkTo(run, 69)
+    settle(run, 25)
+    frame(run, ['down'], ['x'])
+    settle(run, 20)
+    assert.equal(run.plates[0]!.down, true, 'the fruit holds the plate')
+    assert.equal(run.sluiceOpen, true)
+    walkTo(run, 64)
+    frame(run, [], ['x'])
+    assert.equal(run.heldFruit, lantern(run), 'she takes the lantern back')
+    assert.equal(run.bypassValveSeen, false)
+    walkTo(run, 85)
+    assert.equal(run.bypassValveSeen, true, 'the lantern light shows the valve')
+    assert.equal(run.secretExitShown, true)
+    assert.equal(run.mode, 'play', 'seeing it is not a clear')
+    frame(run, [], ['down'])
+    assert.equal(run.mode, 'clear', 'Down turns the Bypass Valve')
+    assert.equal(run.clearedExit, 'secret')
+    assert.equal(run.deaths, 0)
+    assert.equal(run.hearts, 3)
+  }
+}
+
 console.log('save-the-plumber carryable moss lantern and Rootcellar tunnel ok')

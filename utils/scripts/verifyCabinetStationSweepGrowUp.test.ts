@@ -823,7 +823,13 @@ function toLocker(seed: number) {
 // --- the table guide -----------------------------------------------------------------------------
 {
   const pages = stationSweep.guide!(new Set())
-  assert.equal(pages.length, 5)
+  // Three critter families per page, then rooms, tools and locker pages.
+  assert.equal(pages.length, Math.ceil(FAMILY_NAMES.length / 3) + 3)
+  for (const f of FAMILY_NAMES)
+    assert.ok(
+      pages.some((p) => p.lines.includes(`  TELL: ${FAMILIES[f].tell}`)),
+      `guide covers ${f}`,
+    )
   for (const page of pages)
     for (const line of page.lines)
       assert.ok(measureText(line) <= W - 8, `guide line fits: ${line}`)

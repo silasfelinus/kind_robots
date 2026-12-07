@@ -26,7 +26,7 @@ const entry = [
   'const earth = useMemoryEarthStore()',
   'earth.hydrate()',
   'window.__earth = { earth,',
-  '  snapshot() { return { active: earth.active, position: earth.position, train: earth.trainProgress, letters: earth.letterProgress, rewards: earth.trainRewards, primary: earth.progress, witnesses: earth.witnessComparison, inventory: earth.inventory } },',
+  '  snapshot() { return { active: earth.active, position: earth.position, train: earth.trainProgress, letters: earth.letterProgress, rewards: earth.trainRewards, primary: earth.progress, witnesses: earth.witnessComparison, inventory: earth.inventory, platform: earth.secondPlatform } },',
   '  reach(key) { let [x,y] = earth.position.split(",").map(Number); const [a,b] = key.split(",").map(Number); while(x !== a) { x += Math.sign(a-x); earth.travel(x+","+y) } while(y !== b) { y += Math.sign(b-y); earth.travel(x+","+y) } return earth.position },',
   '  enterNight() { sessionStorage.setItem("packet-night","1"); world.campaign.completed = [...new Set([...world.campaign.completed,"e03"])]; earth.select("e04") },',
   '  sceneArt() { return earthPacketArtPath(earth.packet.scene) },',
@@ -228,7 +228,7 @@ try {
           key,
         )
         await toggle.waitFor()
-        const before = await snapshot()
+        let before = await snapshot()
         await toggle.click()
         await packetCards.first().waitFor()
         assert.equal(await packetCards.count(), 3)
@@ -244,6 +244,22 @@ try {
           )
           await toggle.click()
           await packetCards.first().waitFor()
+        }
+        if (index === 4) {
+          const consult = page.getByTestId('memory-earth-platform-consult')
+          await consult.waitFor()
+          await consult.focus()
+          await consult.press('Enter')
+          await page.getByText(/brass latch leads back to the known concourse/).waitFor()
+          const consulted = await snapshot()
+          assert.deepEqual(consulted.primary, before.primary)
+          assert.deepEqual(consulted.platform, { available: false, used: true })
+          await page.reload()
+          await ready()
+          assert.deepEqual(await snapshot(), consulted)
+          await toggle.click()
+          assert.equal(await consult.count(), 0)
+          before = consulted
         }
         const card = page.getByTestId('memory-earth-packet-choice-' + id)
         await card.waitFor()

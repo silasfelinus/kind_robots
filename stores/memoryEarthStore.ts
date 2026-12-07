@@ -28,6 +28,7 @@ import {
   compactEarthJournal,
   earnedEarthWitnessComparison,
   earnedEarthInventory,
+  earnedSecondPlatform,
   EARTH_JOURNAL_COMPACT_AT,
   migrateLegacyEarthJournal,
   replayEarthJournal,
@@ -88,6 +89,15 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
       e03Choices.value,
       e04Choices.value,
     ),
+  )
+  const secondPlatform = computed(() =>
+    active.value === 'e04'
+      ? earnedSecondPlatform(
+          save.value.journals.e03,
+          save.value.journals.e04,
+          world.campaign.completed,
+        )
+      : null,
   )
   const inventory = computed(() =>
     active.value === 'e04'
@@ -371,6 +381,18 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     persist()
   }
 
+  function consultSecondPlatform(): void {
+    if (!secondPlatform.value?.available || !ensureJournalRoom()) return
+    const journal = save.value.journals.e04
+    const action: EarthJournalAction = {
+      type: 'platform',
+      key: position.value,
+    }
+    if (!replayEarthJournal('e04', [...journal, action])) return
+    journal.push(action)
+    persist()
+  }
+
   function consultInventory(target: string): void {
     if (!inventory.value?.targets.includes(target)) return
     if (!ensureJournalRoom()) return
@@ -439,6 +461,8 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     witnessComparison,
     inventory,
     consultInventory,
+    secondPlatform,
+    consultSecondPlatform,
     letterProgress,
     trainProgress,
     trainRewards,

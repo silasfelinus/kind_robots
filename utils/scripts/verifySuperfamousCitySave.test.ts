@@ -69,7 +69,19 @@ for (const [version, seats] of [
         if (!command) break
         apply({ type: 'command', seat, command })
       }
+    const before = game.match.seats.map((seat) => seat.renown)
     apply({ type: 'advance' })
+    if (game.finale) {
+      for (const [seat, player] of game.match.seats.entries()) {
+        const awards = game.awardResults
+          .filter((award) => award.seat === seat)
+          .reduce((total, award) => total + award.renown, 0)
+        assert.equal(
+          player.renown,
+          before[seat]! + game.finale.bonus[seat]! + awards,
+        )
+      }
+    }
   }
   assert.ok(game.finale)
   assert.equal(game.awardResults.length, version === 3 ? 3 : 0)

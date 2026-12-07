@@ -2,7 +2,7 @@
 title: 'Memory Dungeon'
 room: 'Memory Room'
 subtitle: Remember your way home
-description: A changeling took your ordinary life. Cross painted fairy-tale realities and the dungeons beneath them, where your memory is your sharpest weapon and your choices decide how the story ends. Classic Match is still here for a quick game. Free in your browser, no account needed.
+description: A changeling took your ordinary life. Cross painted fairy-tale realities where memory is your weapon and your choices write the ending. Free, no account needed.
 image: 'background/memorydungeon.png'
 icon: kind-icon:brain
 tooltip: 'A painted fairy-tale memory adventure, plus Classic Match.'

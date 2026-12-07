@@ -123,6 +123,8 @@ type Inner = {
   startStation(n: number): void
   demoInput(): InputFrame
   updateInfestation(): void
+  cleanPercentage(): number
+  renderInfestationMap(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, me: Mop): void
   updateMop(m: Mop, controls: InputFrame): void
   updateCargo(): void
 }
@@ -949,4 +951,32 @@ console.log('verifyCabinetStationSweepRooms: ok')
   me.x = crate.x + 30
   inner.updateCargo()
   assert.ok(crate.x > 500, 'grounded Mop can still escort the crate')
+}
+
+// The infestation cross-section renders every deck and connected room without mutating the simulation.
+{
+  const { game, inner, me } = make(81, 3)
+  const d = inner.decks[0]!
+  const door = d.doors.find((o) => o.kind !== 'vent')!
+  const room = inner.decks[door.room]!
+  room.goo = 100
+  assert.equal(inner.cleanPercentage(), Math.round(100 - 100 / inner.decks.length))
+  const rects: Array<[number, number, number, number]> = []
+  const mapCtx = new Proxy(g2d, {
+    get(target, prop) {
+      if (prop === 'fillRect')
+        return (x: number, y: number, w: number, h: number) => rects.push([x, y, w, h])
+      return Reflect.get(target, prop)
+    },
+  })
+  const before = inner.decks.map((deck) => deck.goo)
+  inner.renderInfestationMap(mapCtx, 10, 10, 200, 70, me)
+  assert.ok(rects.length > inner.decks.length, 'corridors, rooms and shafts are drawn')
+  assert.ok(rects.every(([, , w, h]) => w > 0 && h > 0))
+  assert.deepEqual(inner.decks.map((deck) => deck.goo), before)
+  place(inner, 0, d.lifts[0]!.x)
+  me.onGround = true
+  game.update(frame('down'))
+  assert.ok(me.ride, 'a lift ride opens the larger map')
+  game.render(g2d)
 }

@@ -17,7 +17,7 @@ const legacy = expeditionRules(LEGACY_EXPEDITION_CATALOG)
 
 export type ExpeditionView = ReturnType<typeof EXPANDED_EXPEDITION_ENGINE.playerView>
 export type ExpeditionResult = NonNullable<
-  ReturnType<typeof rules.terminalResult>
+  ReturnType<typeof EXPANDED_EXPEDITION_ENGINE.terminalResult>
 >
 
 /** Actual authored Space Couch adapter for local and server match hosts. */

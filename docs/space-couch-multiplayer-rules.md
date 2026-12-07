@@ -1,9 +1,106 @@
-# Space Couch multiplayer rules prototype
+# Space Couch multiplayer rules: Grand Tour
 
-Conductor game-of-captains/t-051. Pure seeded engine; actual deck authoring and art are separate t-052/t-056 work. Synthetic cards are test fixtures, not shipped content.
+Conductor `game-of-captains` (t-051 prototype, t-056/t-057 content and art). New
+local and online versus matches play **Grand Tour** (`rulesVersion: expedition-3`,
+`contentVersion: grand-tour-1`). Rules live in
+`utils/gameOfCaptains/multiplayer/expeditionGrandTour.ts`; every card's power is
+typed in `expeditionPowers.ts`, and card faces print text generated from those
+same tables, so the face never drifts from the engine.
 
-Two to four seats draft distinct captains, then take six rounds of an encounter followed by an outfitting action. Initiative rotates between rounds. Captains, recruited crew and attachments supply skill bonuses. Crew fatigue persists until rest; hazardous failure increases fatigue. Two initial recruit seats expand to five at escalating cost; two attachment slots. Distinct shared decks replenish from seeded draws. Casinos offer safe credits or a two-credit wager with 3/6 success odds and four-credit payout. Successful matching encounters reveal hidden aliens for prestige. Prestige wins; discoveries break ties, exact ties share victory. Credits are not victory points.
+`expedition-2` (authored content, prototype rules) and `expedition-1` stay frozen
+for replay. `expeditionRulesFor(config)` picks the right adapter. A legacy local
+save is archived under `space-couch-local-expedition-v1-prototype`, never deleted.
 
-The factory exposes the shared match adapter shape without a dependency on the pending shared foundation branch. Raw RNG, draw order and unrevealed aliens remain in authoritative state; the CPU receives its own filtered view and legal actions. All numbers are prototype values. Redshirt specialization is represented by catalog differences and hazards; richer redshirt rescue and personality effects remain content work. Full online transport and art-first UI are later slices; Classic Solo stays unchanged.
+## Turn structure
 
-The new verifier simulates 90 complete matches with different crew/module/balanced strategies, checks replay and save/resume, private projections, caps and resource invariants. It is imported by the existing Space Couch kit verifier, so Playbook Kit CI executes it.
+Two to four couches. Each couch is dealt two captains and drafts one. Then six
+rounds, each one encounter turn and one outfitting turn per couch, with initiative
+rotating.
+
+- **Encounter.** Choose an away team of up to two crew from your seats, then a
+  destination. Roll a die, add skill bonuses, and compare against the difficulty.
+  - **Planets:** Claim (credits and prestige) or Aid the locals (+1 prestige, no
+    credits, plus aid-bonus attachments).
+  - **Casinos:** Cash out (safe credits), Wager 2 (win 4 credits and prestige on
+    4–6), or Hustle with crew against the table's skill. Casino skills rotate
+    diplomacy, science, engineering and nerve. A lost hustle costs 1 credit.
+  - **Encounters:** may be hazardous. A failed hazard exhausts the team
+    (fatigue 2) and strands any redshirt, unless a medic or a shield covers it.
+  - Staying home is a legal pass.
+- **Outfitting.** Do one of: recruit crew or a redshirt, buy an attachment, add a
+  seat (cost `2 × capacity + 1`, up to 5 seats), rest (clears fatigue and
+  recharges the reroll), rescue a stranded redshirt (2 credits; returns tired,
+  +1 prestige), or finish outfitting.
+- **End of round.** Upkeep is 1 credit per seat beyond three. Unpaid upkeep costs
+  prestige. Gardener and recovery attachments heal fatigue.
+- **Game end.** Each redshirt still stranded costs 2 prestige. Prestige wins,
+  discoveries break ties, and exact ties share the win.
+
+Each couch also has a secret alien with a behaviour (e.g. "a winning wager", "a
+couch that chooses Aid"). Matching that behaviour reveals the alien for prestige
+and a discovery. The couch sees a hint; rivals see only that something joined.
+
+## Powers at a glance
+
+- **Captains.** Eight unique powers: Fluke's twice-per-voyage near-miss, Vale's
+  receipt, Solace solo, Rex's cheap seats, Quill's no fatigue, Ro's manners,
+  Sable's redshirt escape, and Pip's four arms.
+- **Crew.** Sixteen traits, including medic, mentor, rescuer, gardener, haggler,
+  tinker and showboat.
+- **Redshirts.** +1 on hazards, and +1 more with a mentor aboard.
+- **Attachments.** Fourteen, including shields, rerolls, income, recovery, upkeep
+  relief and extra slots.
+
+## Balance evidence
+
+`utils/scripts/verifySpaceCouchGrandTour.test.ts` runs in Playbook Kit CI. It
+plays 240 seeded matches of 2–4 couches with crew, modules and balanced CPU
+strategies, and checks that each match:
+
+- finishes,
+- replays byte-exactly, and
+- keeps credits, prestige, seats, slots and fatigue legal.
+
+Win index is the win rate × the number of couches, so a fair captain scores 1.0.
+Every captain must stay within 0.7–1.5. At the time of writing:
+
+| Captain | Win index |
+| ------- | --------- |
+| Fluke   | 1.29      |
+| Vale    | 1.19      |
+| Ro      | 1.03      |
+| Sable   | 1.03      |
+| Solace  | 0.94      |
+| Quill   | 0.94      |
+| Rex     | 0.92      |
+| Pip     | 0.89      |
+
+The same run requires:
+
+- aliens revealed for more than 30% of couches (actual 366/720),
+- passes under 20% of decisions (actual 231/9360), and
+- real rescues (21).
+
+These are CPU-vs-CPU numbers. Human playtests should confirm that the decisions
+feel meaningful.
+
+## Board
+
+`components/game-of-captains/space-couch-expedition-board.vue`, opened from the
+**GRAND TOUR · VERSUS** button on `/play/game-of-captains`.
+
+- **Table.** A velvet couch over Jupiter, with rival medallions, round pips and a
+  dispatch recap.
+- **Destinations.** Destination cards open an approach tray that shows the odds,
+  reward and risk from `GRAND_TOUR_ENGINE.preview`.
+- **Draft and market.** Both use the shared `KrChoiceHand`.
+- **Couch footer.** Holds the seats (tap to choose the away team), the attachments
+  behind the backrest, fatigue, stranded redshirts and ship actions.
+
+Browser acceptance is in `utils/scripts/verifySpaceCouchExpedition.browser.test.mjs`,
+at 390, 768, 1024 and 1440 widths. It covers:
+
+- a CPU match played to the podium,
+- the private hotseat handoff,
+- the online lobby, resign and rematch, and
+- a mixed two-human, one-CPU online match.

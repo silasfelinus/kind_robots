@@ -45,7 +45,8 @@ on:
       - 'utils/scripts/verifyDeepheartBible.test.ts'
       - 'utils/scripts/verifyDeepheartDeckEngine.test.ts'
       - 'utils/scripts/verifyDeepheartCompetitive.test.ts'
-      - 'utils/scripts/verifyDeepheartSoloDelve.test.ts'
+      - 'utils/scripts/verifyDeepheartTrophies.test.ts'
+      - 'utils/scripts/verifyDeepheartVersusProgress.test.ts'
       - '.github/workflows/playbook-kit.yml'
   workflow_dispatch:
 

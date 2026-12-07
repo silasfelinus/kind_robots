@@ -2,9 +2,13 @@ import {
   deepheartOnlineOutcome,
   deepheartOnlineQuestCredit,
 } from '../deepheart/onlineQuestOutcome'
-import { modeQuestProgress } from '../deepheart/modeQuestProgress'
-import { createSoloDelve } from '../deepheart/deckbuilding/soloDelve'
-import { DEEPHEART_COMPETITIVE_RULES as deepheartRules } from '../deepheart/deckbuilding/competitiveDelve'
+import {
+  emptyVersusDelta,
+  versusProgress,
+  versusQuestMetrics,
+} from '../deepheart/versusProgress'
+import { DEEPHEART_CURRENT_COMPETITIVE_RULES as deepheartRules } from '../deepheart/deckbuilding/competitiveDelve'
+import { DEEPHEART_QUESTS } from '../quests/books/deepheart'
 import { createMatch } from '../multiplayer/match'
 // Shared daily, weekly and evergreen quests: utils/quests.
 import assert from 'node:assert/strict'
@@ -316,6 +320,7 @@ const sources: Record<string, string> = {
   'game-of-captains': read('stores/gameOfCaptainsStore.ts'),
   deepheart:
     read('stores/deepheartStore.ts') +
+    read('utils/deepheart/versusProgress.ts') +
     read('utils/deepheart/onlineQuestOutcome.ts'),
 }
 for (const [game, source] of Object.entries(sources)) {
@@ -425,19 +430,15 @@ assert.match(deepheartMenu, /@close="opened = false"/)
 assert.match(deepheartMenu, /dialog\?\.close\(\)/)
 assert.doesNotMatch(deepheartMenu, /localStorage/)
 
-const soloStart = createSoloDelve(55, 'brannoc')
-const soloFight = { ...soloStart, defeated: 1 }
-const soloWin = { ...soloFight, phase: 'victory' as const, defeated: 2 }
-const noModeCredit = modeQuestProgress('solo', null, soloStart)
-assert.deepEqual(modeQuestProgress('solo', soloStart, soloStart), noModeCredit)
-assert.equal(modeQuestProgress('solo', soloStart, soloFight).soloFights, 1)
-assert.equal(modeQuestProgress('solo', soloFight, soloWin).soloVictories, 1)
-assert.deepEqual(modeQuestProgress('solo', soloWin, soloWin), noModeCredit)
-assert.deepEqual(modeQuestProgress('solo', soloFight, soloStart), noModeCredit)
-assert.deepEqual(
-  modeQuestProgress('solo', soloWin, createSoloDelve(56, 'brannoc')),
-  noModeCredit,
-)
+// Deepheart quests are all earned in Versus (deepheart/t-032): no quest
+// names Classic Solo or Solo Delve, and every metric has a source.
+const deepheartQuests = [
+  ...DEEPHEART_QUESTS.daily,
+  ...DEEPHEART_QUESTS.weekly,
+  ...DEEPHEART_QUESTS.evergreen,
+]
+for (const quest of deepheartQuests)
+  assert.doesNotMatch(quest.description, /classic|solo/i, quest.id)
 const cpuStart = createMatch(
   {
     id: 'quest-local',
@@ -452,25 +453,51 @@ const cpuStart = createMatch(
   },
   deepheartRules,
 )
+const noModeCredit = emptyVersusDelta()
+assert.equal(versusProgress(null, cpuStart).started, 1)
+assert.deepEqual(versusProgress(cpuStart, cpuStart), noModeCredit)
 const cpuFinished = structuredClone(cpuStart)
 cpuFinished.revision = 1
+cpuFinished.events = [
+  {
+    revision: 1,
+    seatId: 'cpu-1',
+    requestId: 'cpu-1',
+    command: { type: 'hero', id: 'oona' },
+  },
+]
 cpuFinished.state.finished = true
-cpuFinished.state.players[0]!.loot = 5
-assert.deepEqual(modeQuestProgress('cpu', cpuStart, cpuFinished), {
-  ...noModeCredit,
-  cpuFinished: 1,
-  cpuVictories: 1,
-})
-assert.deepEqual(
-  modeQuestProgress('cpu', cpuFinished, cpuFinished),
-  noModeCredit,
+assert.equal(versusProgress(cpuStart, cpuFinished).finished, 1)
+assert.deepEqual(versusProgress(cpuFinished, cpuFinished), noModeCredit)
+assert.deepEqual(versusProgress(null, cpuFinished), noModeCredit)
+const localMetrics = new Set(
+  versusQuestMetrics({
+    ...noModeCredit,
+    started: 1,
+    finished: 1,
+    victories: 1,
+    monsters: 1,
+    bosses: ['king'],
+    renown: 1,
+    rooms: ['camp'],
+    upgrades: 1,
+  }).map(([metric]) => metric),
 )
-const cpuLoss = structuredClone(cpuFinished)
-cpuLoss.state.players[1]!.loot = 10
-assert.equal(modeQuestProgress('cpu', cpuStart, cpuLoss).cpuFinished, 1)
-assert.equal(modeQuestProgress('cpu', cpuStart, cpuLoss).cpuVictories, 0)
-assert.deepEqual(modeQuestProgress('cpu', null, cpuFinished), noModeCredit)
-assert.match(sources.deepheart!, /modeQuestProgress\(mode, previous, state\)/)
+const onlineMetrics = new Set(
+  deepheartOnlineQuestCredit({
+    id: 'm',
+    game: 'deepheart',
+    status: 'finished',
+    seatId: 'seat-0',
+    completedOutcome: 'win',
+  })!.metrics,
+)
+for (const quest of deepheartQuests)
+  assert.ok(
+    localMetrics.has(quest.metric) || onlineMetrics.has(quest.metric),
+    quest.id + ' has no source for ' + quest.metric,
+  )
+assert.match(sources.deepheart!, /versusProgress\(previous, state\)/)
 
 const finishedOnline = {
   id: 'online-1',

@@ -52,11 +52,23 @@ export function readGloomCalendarSave(raw: unknown): GloomCalendarSave | null {
       !whole(p.cover, 2) ||
       !whole(p.lance, 2) ||
       typeof p.hint !== 'boolean'
-    ) return null
-    shed = { seeds: p.seeds, plots: p.plots, cover: p.cover, lance: p.lance, hint: p.hint }
+    )
+      return null
+    shed = {
+      seeds: p.seeds,
+      plots: p.plots,
+      cover: p.cover,
+      lance: p.lance,
+      hint: p.hint,
+    }
   }
   return {
     v: 1,
-    run: { wave: run.wave, score: run.score, lives: run.lives, ...(shed ? { shed } : {}) },
+    run: {
+      wave: run.wave,
+      score: run.score,
+      lives: run.lives,
+      ...(shed ? { shed } : {}),
+    },
   }
 }

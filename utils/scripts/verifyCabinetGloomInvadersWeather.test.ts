@@ -1062,7 +1062,13 @@ console.log('gloom invaders weather and garden + spring/summer calendar: ok')
   game.startWave(9)
   calm(game)
   const state = game as unknown as {
-    seedProgress: { seeds: number; plots: number; cover: number; lance: number; hint: boolean }
+    seedProgress: {
+      seeds: number
+      plots: number
+      cover: number
+      lance: number
+      hint: boolean
+    }
     seedShed: { cursor: number; next: number; message: string } | null
     lanceCharge: number
   }
@@ -1097,15 +1103,33 @@ console.log('gloom invaders weather and garden + spring/summer calendar: ok')
   assert.equal(state.seedShed, null)
   assert.equal(game.plots.filter((p) => p.helper).length, 3)
   const resumed = gloomInvaders.create({
-    rng: mulberry32(81), sound: quiet, demo: false, hiScore: 0, resume: game.save,
+    rng: mulberry32(81),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    resume: game.save,
   }) as unknown as Game
   assert.equal(resumed.level, 10)
   assert.equal(resumed.plots.filter((p) => p.helper).length, 3)
-  assert.equal((resumed as unknown as typeof state).lanceCharge, LANCE_CHARGE - 6)
+  assert.equal(
+    (resumed as unknown as typeof state).lanceCharge,
+    LANCE_CHARGE - 6,
+  )
   game.chooseMode('classic')
   assert.equal(state.lanceCharge, LANCE_CHARGE)
   assert.equal(state.seedProgress.seeds, 0)
-  assert.equal(readGloomCalendarSave({ v: 1, run: { wave: 10, score: 0, lives: 3, shed: { seeds: -1, plots: 0, cover: 0, lance: 0, hint: false } } }), null)
+  assert.equal(
+    readGloomCalendarSave({
+      v: 1,
+      run: {
+        wave: 10,
+        score: 0,
+        lives: 3,
+        shed: { seeds: -1, plots: 0, cover: 0, lance: 0, hint: false },
+      },
+    }),
+    null,
+  )
 }
 
 // Exercise every authored front with seeded gameplay and headless rendering.

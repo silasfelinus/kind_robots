@@ -68,8 +68,14 @@ import {
 } from '../gloomInvaders/garden'
 import type { HelperKind, Plot } from '../gloomInvaders/garden'
 import { calendarFront } from '../gloomInvaders/calendar'
-import { emptySeedShed, readGloomCalendarSave } from '../gloomInvaders/calendarSave'
-import type { GloomCalendarSave, SeedShedProgress } from '../gloomInvaders/calendarSave'
+import {
+  emptySeedShed,
+  readGloomCalendarSave,
+} from '../gloomInvaders/calendarSave'
+import type {
+  GloomCalendarSave,
+  SeedShedProgress,
+} from '../gloomInvaders/calendarSave'
 import {
   CLASSIC_FRONT,
   CLOUD_H,
@@ -1114,7 +1120,8 @@ class GloomInvaders implements ArcadeGameInstance {
   private picnicHearts = PICNIC_HEARTS
   private boss: SeasonBoss | null = null
   private seedProgress: SeedShedProgress = emptySeedShed()
-  private seedShed: { cursor: number; next: number; message: string } | null = null
+  private seedShed: { cursor: number; next: number; message: string } | null =
+    null
   private prismShots = 0
   private doubleTicks = 0
   private sunglassesTicks = 0
@@ -1242,7 +1249,10 @@ class GloomInvaders implements ArcadeGameInstance {
         : this.weather
           ? weatherFront(wave)
           : CLASSIC_FRONT
-    if (this.mode === 'calendar' && (wave === 1 || wave === 10 || wave === 19)) {
+    if (
+      this.mode === 'calendar' &&
+      (wave === 1 || wave === 10 || wave === 19)
+    ) {
       this.plots = newGarden()
       for (const i of [5, 3, 7].slice(0, this.seedProgress.plots)) {
         for (let j = 0; j < BLOOM_AT; j++)
@@ -1424,7 +1434,10 @@ class GloomInvaders implements ArcadeGameInstance {
   }
 
   private get lanceCharge(): number {
-    return LANCE_CHARGE - (this.mode === 'calendar' ? this.seedProgress.lance * 6 : 0)
+    return (
+      LANCE_CHARGE -
+      (this.mode === 'calendar' ? this.seedProgress.lance * 6 : 0)
+    )
   }
 
   private fire(input: InputFrame) {
@@ -1449,7 +1462,8 @@ class GloomInvaders implements ArcadeGameInstance {
       return
     }
     if (held) {
-      if (!this.beam) this.charge = Math.min(this.lanceCharge + 30, this.charge + 1)
+      if (!this.beam)
+        this.charge = Math.min(this.lanceCharge + 30, this.charge + 1)
       if (this.charge === this.lanceCharge) this.sound.play('blip')
       return
     }
@@ -2424,8 +2438,11 @@ class GloomInvaders implements ArcadeGameInstance {
   private updateSeedShed(input: InputFrame) {
     const shop = this.seedShed!
     const n = SEED_SHELF.length + 1
-    if (input.pressed.start || input.pressed.b ||
-        (input.pressed.a && shop.cursor === n - 1)) {
+    if (
+      input.pressed.start ||
+      input.pressed.b ||
+      (input.pressed.a && shop.cursor === n - 1)
+    ) {
       this.seedShed = null
       this.startWave(shop.next)
       return
@@ -2441,7 +2458,12 @@ class GloomInvaders implements ArcadeGameInstance {
     if (!input.pressed.a) return
     const item = SEED_SHELF[shop.cursor]!
     const p = this.seedProgress
-    const count = item.key === 'life' ? this.lives : item.key === 'hint' ? Number(p.hint) : p[item.key]
+    const count =
+      item.key === 'life'
+        ? this.lives
+        : item.key === 'hint'
+          ? Number(p.hint)
+          : p[item.key]
     if (count >= item.max) {
       shop.message = 'ALREADY MAXED'
       return
@@ -2454,7 +2476,10 @@ class GloomInvaders implements ArcadeGameInstance {
     if (item.key === 'life') this.lives++
     else if (item.key === 'hint') p.hint = true
     else p[item.key]++
-    shop.message = item.key === 'hint' ? 'KEEP FOUR UMBRELLAS ON SPECIAL FRONTS' : 'PLANTED FOR THE NEXT SEASON!'
+    shop.message =
+      item.key === 'hint'
+        ? 'KEEP FOUR UMBRELLAS ON SPECIAL FRONTS'
+        : 'PLANTED FOR THE NEXT SEASON!'
     playEventCue(this.sound, 'pickup')
   }
 
@@ -2465,13 +2490,23 @@ class GloomInvaders implements ArcadeGameInstance {
     g.fillRect(0, 0, W, H)
     hudPanel(g, 12, 40, W - 24, 304)
     drawText(g, 'THE SEED SHED', W / 2, 53, {
-      scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK,
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
     })
     drawText(g, `${p.seeds} SEEDS`, W / 2, 76, {
-      align: 'center', color: RAMPS.leaf[4], outline: INK,
+      align: 'center',
+      color: RAMPS.leaf[4],
+      outline: INK,
     })
     SEED_SHELF.forEach((item, i) => {
-      const count = item.key === 'life' ? this.lives : item.key === 'hint' ? Number(p.hint) : p[item.key]
+      const count =
+        item.key === 'life'
+          ? this.lives
+          : item.key === 'hint'
+            ? Number(p.hint)
+            : p[item.key]
       const on = i === shop.cursor
       const y = 100 + i * 32
       if (on) hudPanel(g, 20, y - 4, W - 40, 20, RAMPS.teal)
@@ -2480,17 +2515,31 @@ class GloomInvaders implements ArcadeGameInstance {
         outline: INK,
       })
       drawText(g, count >= item.max ? 'MAX' : `${item.cost}`, W - 26, y, {
-        align: 'right', color: RAMPS.gold[4], outline: INK,
+        align: 'right',
+        color: RAMPS.gold[4],
+        outline: INK,
       })
     })
-    drawText(g, shop.cursor === SEED_SHELF.length ? '> NEXT SEASON' : 'NEXT SEASON', W / 2, 265, {
-      align: 'center', color: RAMPS.gold[4], outline: INK,
-    })
+    drawText(
+      g,
+      shop.cursor === SEED_SHELF.length ? '> NEXT SEASON' : 'NEXT SEASON',
+      W / 2,
+      265,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
     drawText(g, shop.message, W / 2, 287, {
-      align: 'center', color: RAMPS.leaf[4], outline: INK,
+      align: 'center',
+      color: RAMPS.leaf[4],
+      outline: INK,
     })
     drawText(g, 'UP/DOWN  A: BUY  START: GO', W / 2, 320, {
-      align: 'center', color: RAMPS.steel[3], outline: INK,
+      align: 'center',
+      color: RAMPS.steel[3],
+      outline: INK,
     })
   }
 
@@ -3370,7 +3419,8 @@ class GloomInvaders implements ArcadeGameInstance {
     }
     if (this.mode === 'calendar') {
       drawText(g, `SEEDS ${this.seedProgress.seeds}`, 8, 27, {
-        color: RAMPS.leaf[4], outline: INK,
+        color: RAMPS.leaf[4],
+        outline: INK,
       })
     }
     // Spare Sunnies wait in a box in the soil.

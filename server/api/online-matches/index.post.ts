@@ -20,7 +20,10 @@ export default defineEventHandler(async (event) => {
     switch (input.action) {
       case 'create':
         if (isCheckmateDraftGame(input.game) && (!auth.isAdmin || user === 10))
-          throw createError({ statusCode: 403, statusMessage: 'Private preview' })
+          throw createError({
+            statusCode: 403,
+            statusMessage: 'Private preview',
+          })
         return {
           success: true,
           data: await sharedOnlineMatches.create(

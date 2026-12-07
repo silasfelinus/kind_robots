@@ -30,37 +30,59 @@ const store: OnlineMatchStore = {
   },
   async list(userId) {
     return [...rows.values()].filter((row) =>
-      row.match.config.seats.some((seat) => seat.kind === 'human' && seat.userId === userId),
+      row.match.config.seats.some(
+        (seat) => seat.kind === 'human' && seat.userId === userId,
+      ),
     )
   },
 }
 const rulesList = [ONLINE_DRAFT_RULES, ONLINE_COMPACT_DRAFT_RULES]
 const resolve: ResolveRules = (game) =>
-  (rulesList.find((rules) => rules.game === game) ?? null) as ReturnType<ResolveRules>
+  (rulesList.find((rules) => rules.game === game) ??
+    null) as ReturnType<ResolveRules>
 
 async function verify() {
   for (const rules of rulesList) {
     const id = rules.game
     let service = onlineMatchService(store, resolve)
-    assert.ok(parseMatchRequest({ action: 'create', game: id, opponents: [22] }))
-    assert.equal(parseMatchRequest({ action: 'create', game: id, opponents: [22, 'cpu'] }), null)
-    assert.equal(parseMatchRequest({ action: 'create', game: id, opponents: [10] }), null)
+    assert.ok(
+      parseMatchRequest({ action: 'create', game: id, opponents: [22] }),
+    )
+    assert.equal(
+      parseMatchRequest({ action: 'create', game: id, opponents: [22, 'cpu'] }),
+      null,
+    )
+    assert.equal(
+      parseMatchRequest({ action: 'create', game: id, opponents: [10] }),
+      null,
+    )
     await service.create(id, id, 21, [22], 42)
     await assert.rejects(service.start(id, 21), /not-ready/)
     await service.accept(id, 22)
     const start = await service.start(id, 21)
-    const first = { expectedRevision: start.revision, requestId: 'first', command: start.legalActions[0] }
+    const first = {
+      expectedRevision: start.revision,
+      requestId: 'first',
+      command: start.legalActions[0],
+    }
     await assert.rejects(service.command(id, 23, first), /not-found/)
-    await assert.rejects(service.command(id, 21, {
-      ...first,
-      command: { ...(first.command as object), seatId: 'seat-1' },
-    }), /illegal-action/)
-    await Promise.all([service.command(id, 21, first), service.command(id, 21, first)])
+    await assert.rejects(
+      service.command(id, 21, {
+        ...first,
+        command: { ...(first.command as object), seatId: 'seat-1' },
+      }),
+      /illegal-action/,
+    )
+    await Promise.all([
+      service.command(id, 21, first),
+      service.command(id, 21, first),
+    ])
     service = onlineMatchService(store, resolve)
     const second = await service.get(id, 22)
     const secondBoard = second.board as OnlineDraftView
     assert.equal(secondBoard.phase, 'draft')
-    if (secondBoard.phase === 'draft') assert.equal(secondBoard.draft.picks.length, 0)
+    if (secondBoard.phase === 'draft')
+      assert.equal(secondBoard.draft.picks.length, 0)
     assert.equal(second.revision, 1)
     for (const actor of [21, 22]) {
       for (let i = 0; i < 15; i++) {
@@ -86,22 +108,50 @@ async function verify() {
     if (whiteBoard.phase === 'battle' && blackBoard.phase === 'battle') {
       assert.equal(whiteBoard.match.hand.length, 3)
       assert.equal(blackBoard.match.hand.length, 3)
-      assert.ok(whiteBoard.match.hand.every((card) => card.instanceId.startsWith('white:')))
-      assert.ok(blackBoard.match.hand.every((card) => card.instanceId.startsWith('black:')))
-      assert.ok(!JSON.stringify(black).includes(whiteBoard.match.hand[0]!.instanceId))
+      assert.ok(
+        whiteBoard.match.hand.every((card) =>
+          card.instanceId.startsWith('white:'),
+        ),
+      )
+      assert.ok(
+        blackBoard.match.hand.every((card) =>
+          card.instanceId.startsWith('black:'),
+        ),
+      )
+      assert.ok(
+        !JSON.stringify(black).includes(whiteBoard.match.hand[0]!.instanceId),
+      )
     }
-    const turn = { expectedRevision: white.revision, requestId: 'move', command: white.legalActions[0] }
+    const turn = {
+      expectedRevision: white.revision,
+      requestId: 'move',
+      command: white.legalActions[0],
+    }
     await assert.rejects(service.command(id, 22, turn), /illegal-action/)
     await service.command(id, 21, turn)
     assert.equal((await service.get(id, 22)).turn, 'your-turn')
     const record = rows.get(id)!.match.record!
-    const replay = replayMatch(record.config, rules, record.events as MatchEvent<OnlineDraftCommand>[])
+    const replay = replayMatch(
+      record.config,
+      rules,
+      record.events as MatchEvent<OnlineDraftCommand>[],
+    )
     assert.deepEqual(replay.state, record.state)
-    assert.ok((await service.get(id, 22)).recap.every((entry) => entry.outcome === null))
+    assert.ok(
+      (await service.get(id, 22)).recap.every(
+        (entry) => entry.outcome === null,
+      ),
+    )
     assert.equal((await service.resign(id, 22)).status, 'resigned')
   }
   const service = onlineMatchService(store, resolve)
-  await service.create('cpu-draft', ONLINE_COMPACT_DRAFT_RULES.game, 21, ['cpu'], 43)
+  await service.create(
+    'cpu-draft',
+    ONLINE_COMPACT_DRAFT_RULES.game,
+    21,
+    ['cpu'],
+    43,
+  )
   const cpu = await service.start('cpu-draft', 21)
   assert.equal(cpu.revision, 12)
   const board = cpu.board as OnlineDraftView
@@ -110,7 +160,9 @@ async function verify() {
     assert.equal(board.draft.otherReady, true)
     assert.equal(board.draft.picks.length, 0)
   }
-  console.log('Checkmate Chaos online drafts: invite, private picks, CAS, replay, battle and CPU.')
+  console.log(
+    'Checkmate Chaos online drafts: invite, private picks, CAS, replay, battle and CPU.',
+  )
 }
 verify().catch((error) => {
   console.error(error)

@@ -61,7 +61,9 @@ function commandKey(value: unknown): string | null {
   }
 }
 
-function rulesFor(format: DeckFormat): MatchRules<
+function rulesFor(
+  format: DeckFormat,
+): MatchRules<
   OnlineDraftState,
   OnlineDraftCommand,
   OnlineDraftView,
@@ -79,7 +81,9 @@ function rulesFor(format: DeckFormat): MatchRules<
         config.seats.length !== 2 ||
         config.seats[0]?.id !== 'seat-0' ||
         config.seats[1]?.id !== 'seat-1' ||
-        config.seats.some((entry) => entry.kind === 'human' && entry.userId === 10)
+        config.seats.some(
+          (entry) => entry.kind === 'human' && entry.userId === 10,
+        )
       )
         throw new Error('Two authenticated chess seats required')
       return {
@@ -93,20 +97,27 @@ function rulesFor(format: DeckFormat): MatchRules<
         return ([1, -1] as const)
           .filter((side) => !draftView(state.draft, side).ready)
           .map(seat)
-      return state.match.result ? [] : [seat(state.match.board.position.t as Color)]
+      return state.match.result
+        ? []
+        : [seat(state.match.board.position.t as Color)]
     },
     legalActions(state, seatId) {
       const side = color(seatId)
       if (state.phase === 'draft') {
         const view = draftView(state.draft, side)
-        return view.options.filter((option) => option.enabled).map((option) => ({
-          kind: 'pick',
-          instanceId: option.instanceId,
-          expectedCount: view.picks.length,
-        }))
+        return view.options
+          .filter((option) => option.enabled)
+          .map((option) => ({
+            kind: 'pick',
+            instanceId: option.instanceId,
+            expectedCount: view.picks.length,
+          }))
       }
       if (state.match.result || state.match.board.position.t !== side) return []
-      return [...constructedTurns(state.match)].map((turn) => ({ kind: 'turn', turn }))
+      return [...constructedTurns(state.match)].map((turn) => ({
+        kind: 'turn',
+        turn,
+      }))
     },
     commandKey,
     apply(state, seatId, command) {
@@ -133,7 +144,10 @@ function rulesFor(format: DeckFormat): MatchRules<
       }
       if (state.phase === 'battle' && command.kind === 'turn') {
         if (state.match.board.position.t !== side) throw new Error('Wrong seat')
-        return { phase: 'battle', match: applyConstructedTurn(state.match, command.turn) }
+        return {
+          phase: 'battle',
+          match: applyConstructedTurn(state.match, command.turn),
+        }
       }
       throw new Error('Wrong match phase')
     },
@@ -171,5 +185,7 @@ export const ONLINE_DRAFT_RULES = rulesFor('standard')
 export const ONLINE_COMPACT_DRAFT_RULES = rulesFor('compact')
 
 export function isCheckmateDraftGame(game: unknown): boolean {
-  return game === ONLINE_DRAFT_RULES.game || game === ONLINE_COMPACT_DRAFT_RULES.game
+  return (
+    game === ONLINE_DRAFT_RULES.game || game === ONLINE_COMPACT_DRAFT_RULES.game
+  )
 }

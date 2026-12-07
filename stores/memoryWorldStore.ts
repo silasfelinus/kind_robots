@@ -1,3 +1,4 @@
+import { useQuestStore } from './questStore'
 import { defineStore } from 'pinia'
 import {
   availableParty,
@@ -548,8 +549,20 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   }
   function syncCompletedRealities(): void {
     const completed = [...campaign.value.completed]
-    if (!restoring && knownCompleted)
+    if (!restoring && knownCompleted) {
+      const newlyCompleted = completed.filter(
+        (id) => !knownCompleted?.includes(id),
+      )
       awardSite(memoryCompletionDeeds(knownCompleted, completed))
+      if (import.meta.client && newlyCompleted.length) {
+        // Durable receipts keep checkpoint rewinds and repeated completion
+        // from counting the same reality twice for the evergreen quest.
+        for (const id of newlyCompleted)
+          useQuestStore().recordReceipt('memory-dungeon', 'realm:' + id, [
+            'realm-completed',
+          ])
+      }
+    }
     knownCompleted = completed
   }
   function syncAchievements(

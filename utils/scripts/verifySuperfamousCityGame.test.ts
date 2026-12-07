@@ -4,6 +4,7 @@ import { sfDraftOpenRoles, sfOfferDraftCast, sfSelectDraftCast } from '../superf
 import {
   SF_RELATIONSHIPS,
   sfAdvanceRelationships,
+  sfResolveRelationships,
   sfRelationshipText,
 } from '../superfamous/cityRelationships'
 import { SF_NPC_DECK } from '../superfamous/deck'
@@ -482,3 +483,34 @@ assert.equal(match.seats[0]!.credits, beforePair.credits + 1)
 assert.equal(match.seats[0]!.armor, beforePair.armor + 1)
 assert.equal(sfCityCommand(romance, 0, { type: 'relationship', role: 'love' }), false)
 console.log('Superfamous romance compatibility and pair bonuses: OK')
+
+// Cash in an unused nemesis in round seven. It is public before the last
+// bids, shares the existing once-per-game use, and pays contested winners only.
+for (const contested of [false, true]) {
+  const finaleGame = sfNewCityGame(81, ['alien-fire', 'magic-air'], [], {}, 4)
+  const board = finaleGame.match
+  const npc = 'accident-fire'
+  board.cast.roles[0]!.nemesis = { npc, points: 3 }
+  board.seats[0]!.stats.rizz = 3
+  board.round = 7
+  board.phase = 'reward'
+  sfAdvanceRelationships(board, finaleGame.relationships)
+  assert.ok(sfCityView(finaleGame, 0).relationships.options.some((option) => option.title.includes('Final showdown')))
+  assert.ok(sfCityCommand(finaleGame, 0, { type: 'relationship', role: 'nemesis' }))
+  assert.equal(sfCityCommand(finaleGame, 0, { type: 'relationship', role: 'nemesis' }), false)
+  assert.deepEqual(sfCityView(finaleGame, null).relationships.challenges, [])
+  board.round = 8
+  board.phase = 'bid'
+  sfAdvanceRelationships(board, finaleGame.relationships)
+  const announced = sfCityView(finaleGame, null).relationships.challenges[0]!
+  assert.equal(announced.finale, true)
+  assert.equal(announced.lane, 'villain')
+  assert.deepEqual(sfCityView(finaleGame, 1).relationships.challenges, [announced])
+  // Exercise the actual relationship resolver without editing the villain ledger.
+  board.outcomes = [{ id: 'villain', capacity: 1, visited: true, contested, winners: [1], tied: [], grants: [], threat: { count: 0, warned: false, destroyed: false } }]
+  const start = board.seats.map((seat) => seat.renown)
+  sfResolveRelationships(board, finaleGame.relationships)
+  assert.deepEqual(board.seats.map((seat) => seat.renown), [start[0], start[1]! + (contested ? 3 : 0)])
+  assert.deepEqual(finaleGame.relationships.receipts, contested ? [{ npc, seat: 1, renown: 3 }] : [])
+}
+console.log('Superfamous nemesis final showdown cash-in: OK')

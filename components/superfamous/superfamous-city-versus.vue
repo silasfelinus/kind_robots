@@ -205,8 +205,8 @@
           :key="challenge.npc"
           class="sf-rail shrink-0 text-xs"
         >
-          {{ challenge.title }} · {{ sfActivity(challenge.lane).title }} · every
-          winner +{{ challenge.level + (city.match.round === 8 ? 1 : 0) }}
+          {{ challenge.finale ? 'Final showdown · ' : '' }}{{ challenge.title }} · {{ sfActivity(challenge.lane).title }} · every
+          {{ challenge.finale ? 'contested ' : '' }}winner +{{ challenge.level + (city.match.round === 8 ? 1 : 0) }}
           Renown
         </div>
         <div class="min-h-0 flex-1">
@@ -1230,7 +1230,7 @@ const pending = computed<Pending | null>(() => {
           ' · ' +
           role +
           ' · ' +
-          (sfRelationshipText(npc, role, 1) ??
+          (sfRelationshipText(npc, role, 1, city.value?.relationships.finalShowdown) ??
             'Ability pending implementation') +
           (role === 'love' && romance ? ' Both are open to this: ' + romance : ''),
         command: { type: 'recruit', rewardId: reward.id, npc, role },

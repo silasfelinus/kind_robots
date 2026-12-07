@@ -208,7 +208,7 @@ export function sfNewCityGame(
     finale: null,
     powers: players.map(() => sfNewPowerUsage()),
     psychic: sfNewPsychicState(players.length),
-    relationships: sfNewRelationships(players.length),
+    relationships: sfNewRelationships(players.length, edition >= 4),
     news: [],
     awards: edition >= 3 ? sfDrawCityAwards(seed) : [],
     awardResults: [],

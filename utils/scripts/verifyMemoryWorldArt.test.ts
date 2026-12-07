@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { MEMORY_COMBAT_ART, memoryCombatArtPaths } from '../memoryDungeon/combatArt'
+import { COMBAT_ROOMS } from '../memoryDungeon/rooms'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 import { buildMemoryDungeonPlaybook } from '../playbook/memoryDungeon'
 import { readFileSync } from 'node:fs'
@@ -310,3 +312,15 @@ for (const node of Object.values(buildMemoryDungeonPlaybook().nodes)) {
 console.log(
   'Memory Dungeon: 64 scene + 128 consequence image selectors, 36 House rooms + 77 consequence selectors, 32-card realm gallery, literal Krea 2 briefs, delivery gates and card-back persistence verified',
 )
+
+assert.deepEqual(Object.keys(MEMORY_COMBAT_ART).sort(), Object.keys(COMBAT_ROOMS).sort())
+assert.equal(new Set(Object.values(MEMORY_COMBAT_ART).map(plate => plate.jobId)).size, 10)
+assert.equal(Object.values(MEMORY_COMBAT_ART).filter(plate => plate.imageId !== null).length, 7)
+assert.deepEqual(memoryCombatArtPaths('vault-2'), ['/images/memory-dungeon/monsters/rootbound-warden.webp', '/memory-dungeon/monsters/rootbound-warden.webp'])
+assert.deepEqual(memoryCombatArtPaths('collector'), ['/memory-dungeon/monsters/index-collector.webp', '/images/memory-dungeon/monsters/index-collector.webp'])
+assert.deepEqual(memoryCombatArtPaths('housekeeper'), ['/memory-dungeon/monsters/thornbound-housekeeper.webp', '/images/memory-dungeon/monsters/thornbound-housekeeper.webp'])
+assert.deepEqual(memoryCombatArtPaths('__proto__'), [])
+assert.deepEqual(memoryCombatArtPaths(null), [])
+const combatBoard = readFileSync('components/memory-dungeon/combat-board.vue', 'utf8')
+assert.match(combatBoard, /memoryCombatArtPaths\(world\.state\.roomId\)/)
+assert.match(combatBoard, /@error="advanceEnemyArt\(\$event\)"/)

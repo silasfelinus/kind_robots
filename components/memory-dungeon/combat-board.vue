@@ -4,9 +4,31 @@
       class="flex shrink-0 flex-wrap items-stretch justify-between gap-2 text-xs"
     >
       <div
-        class="min-w-[11rem] flex-1 rounded-lg border border-[#8c4b3a] bg-[#2a1a1a]/85 px-3 py-2"
+        class="flex min-w-[11rem] flex-1 items-center gap-2 rounded-lg border border-[#8c4b3a] bg-[#2a1a1a]/85 px-3 py-2"
       >
-        <div class="flex items-center justify-between font-black">
+        <div
+          v-if="enemyArtPaths.length"
+          class="relative aspect-video w-20 shrink-0 overflow-hidden rounded-md border border-[#8c4b3a] bg-[#35252b] sm:w-28 lg:w-40"
+          data-testid="memory-combat-enemy-plate"
+        >
+          <img
+            v-if="enemyArtPath"
+            :key="enemyArtPath"
+            :src="enemyArtPath"
+            :alt="'Illustration of ' + fight.enemy.name"
+            class="h-full w-full object-contain"
+            draggable="false"
+            @error="advanceEnemyArt($event)"
+          />
+          <span
+            v-else
+            class="flex h-full items-center justify-center text-xl text-[#e4cfa1]"
+            aria-hidden="true"
+            data-testid="memory-combat-enemy-art-fallback"
+          >⚔</span>
+        </div>
+        <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-1 font-black">
           <span>{{ fight.enemy.name }}</span>
           <span v-if="fight.variant === 'rescue'"
             >{{ (fight.enemy.maxHp - fight.enemy.hp) / 2 }}/{{
@@ -59,6 +81,7 @@
             >Next strike seals column {{ columnName(nextSeal) }}.</span
           >
         </p>
+        </div>
       </div>
       <div
         class="flex items-center gap-3 rounded-lg border border-[#c4aa72] bg-[#172120]/85 px-3 py-2 font-bold"
@@ -266,11 +289,21 @@ import {
   type WeaponId,
 } from '~/utils/memoryDungeon/combat'
 import { COMBAT_ROOMS, isCombatRoom } from '~/utils/memoryDungeon/rooms'
+import { memoryCombatArtPaths } from '~/utils/memoryDungeon/combatArt'
 
 type ToolId = 'scout' | WeaponId
 
 const world = useMemoryWorldStore()
 const fight = computed(() => world.state.combat!.state as CombatState)
+const enemyArtPaths = computed(() => memoryCombatArtPaths(world.state.roomId))
+const enemyArtIndex = ref(0)
+watch(() => world.state.roomId, () => { enemyArtIndex.value = 0 }, { flush: 'sync' })
+const enemyArtPath = computed(() => enemyArtPaths.value[enemyArtIndex.value] ?? null)
+function advanceEnemyArt(event: Event): void {
+  const failed = event.currentTarget as HTMLImageElement | null
+  if (failed?.getAttribute('src') !== enemyArtPath.value) return
+  enemyArtIndex.value += 1
+}
 const nextSeal = computed(() => nextSealColumn(fight.value))
 const columnName = (col: number) => cellName({ row: 0, col }).slice(0, -1)
 const selected = ref<ToolId>('scout')

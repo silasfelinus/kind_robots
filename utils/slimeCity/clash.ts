@@ -50,7 +50,7 @@ import {
   type EvoTrigger,
 } from './evolutions/dsl'
 import type { AllianceDeck } from './alliance'
-import { factionPower } from './factionPowers'
+import { AUTO_POWER_TEAMS, factionPower } from './factionPowers'
 import {
   clashGearRule,
   clashGearRuleText,
@@ -2147,8 +2147,9 @@ function charmUnit(
   if (trap) springTrap(s, trap, u)
 }
 /** Drop a fighter one level: the stats and stage of the level it loses go. */
-function devolveUnit(s: ClashState, u: ClashUnit): void {
-  if (u.level <= 1 || u.hp <= 0 || u.fusion !== undefined) return
+/** Drops a fighter one level; true when a level was actually taken. */
+function devolveUnit(s: ClashState, u: ClashUnit): boolean {
+  if (u.level <= 1 || u.hp <= 0 || u.fusion !== undefined) return false
   const card = cardById(u.cardId)
   const before = clashBalance(card, u.level, s.balanceVersion ?? 1)
   const after = clashBalance(card, u.level - 1, s.balanceVersion ?? 1)
@@ -2158,6 +2159,7 @@ function devolveUnit(s: ClashState, u: ClashUnit): void {
   u.hp = clamp(u.hp, 1, u.maxHp)
   u.evoChoice = undefined
   note(s, nameOf(u) + ' devolves to level ' + u.level + '.', 'play', u.lane)
+  return true
 }
 /** One fighter, counting every segment of a fused form. */
 function sameFighter(u: ClashUnit, v: ClashUnit): boolean {
@@ -2544,6 +2546,28 @@ function evoAct(s: ClashState, ctx: EvoContext, a: EvoAction): void {
     case 'devolve':
       for (const u of evoScope(s, ctx, a.to)) devolveUnit(s, u)
       return
+    case 'steal': {
+      const me = ctx.self
+      for (const u of evoScope(s, ctx, a.to)) {
+        if (u.side === ctx.side || !devolveUnit(s, u)) continue
+        if (!me || me.hp <= 0 || !s.units.includes(me)) continue
+        me.attack = clamp(me.attack + a.power, 0, Math.max(12, me.attack))
+        me.maxHp += a.life
+        me.hp += a.life
+        note(
+          s,
+          nameOf(me) +
+            ' keeps the stolen level: +' +
+            a.power +
+            ' power, +' +
+            a.life +
+            ' life.',
+          'play',
+          me.lane,
+        )
+      }
+      return
+    }
     case 'heal':
       for (const u of evoScope(s, ctx, a.to))
         u.hp = Math.min(u.maxHp, u.hp + a.n)
@@ -4676,6 +4700,27 @@ export function clashPowerSpent(
 ): boolean {
   return !!s.powersUsed?.[side]?.includes(team)
 }
+/**
+ * The first power `side` asked to fire by itself that is OVERCHARGED and
+ * may fire right now (`ready` adds the screen's own checks), or null.
+ */
+export function clashAutoPowerDue(
+  s: ClashState,
+  side: Side,
+  autoTeams: readonly TeamId[],
+  ready: (team: TeamId) => boolean = (team) => canClashPower(s, side, 0, team),
+): TeamId | null {
+  if (!clashOvercharged(s, side)) return null
+  return (
+    clashPowers(s, side).find(
+      (team) =>
+        AUTO_POWER_TEAMS.has(team) &&
+        factionPower(team).target === 'none' &&
+        autoTeams.includes(team) &&
+        ready(team),
+    ) ?? null
+  )
+}
 /** OVERCHARGED: boss at half life or less, or every alley holds a fighter. */
 export function clashOvercharged(s: ClashState, side: Side): boolean {
   if (s.boss[side] * 2 <= clashBossCap(s, side)) return true
@@ -4974,6 +5019,13 @@ function cpuEvolutionPayoff(
           (sum, u) => sum + (u.level > 1 ? (u.side === foe ? 3 : -3) : 0),
           0,
         )
+      case 'steal':
+        return cpuTargets(a.to).reduce(
+          (sum, u) =>
+            sum +
+            (u.level > 1 && u.side === foe ? 3 + a.power * 1.5 + a.life : 0),
+          0,
+        )
       case 'levelUp':
         return cpuTargets(a.to).reduce(
           (sum, u) =>
@@ -5216,6 +5268,14 @@ function cpuTapPayoff(s: ClashState, u: ClashUnit, action: EvoAction): number {
       return targets(action.to).reduce(
         (value, target) =>
           target.side !== u.side && target.level >= 2 ? value + 3 : value,
+        0,
+      )
+    case 'steal':
+      return targets(action.to).reduce(
+        (value, target) =>
+          target.side !== u.side && target.level >= 2
+            ? value + 3 + action.power * 1.5 + action.life
+            : value,
         0,
       )
     case 'levelUp':

@@ -2,11 +2,13 @@ import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import {
   CLASH_SPEEDS,
   type ClashSpeed,
+  readAutoPowerPreference,
   readClashSpeedPreference,
   readHighContrastPreference,
   readLargeTextPreference,
   readReducedMotionPreference,
   readShowPaidPreference,
+  writeAutoPowerPreference,
   writeClashSpeedPreference,
   writeHighContrastPreference,
   writeLargeTextPreference,
@@ -14,6 +16,7 @@ import {
   writeShowPaidPreference,
 } from './helpers/slimeCityClashPreference'
 import { BASE_CARD_IDS } from '~/utils/slimeCity/baseCollection'
+import { AUTO_POWER_TEAMS } from '~/utils/slimeCity/factionPowers'
 import { defineStore } from 'pinia'
 import {
   canBuyPack,
@@ -903,6 +906,23 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     if (!CLASH_SPEEDS.includes(speed)) return
     clashSpeed.value = speed
     writeClashSpeedPreference(speed)
+  }
+  /**
+   * Crews whose faction power fires by itself once OVERCHARGED, ticked in
+   * the faction power popup (Silas, 2026-12-07 PT). Device-only.
+   */
+  const autoPowerTeams = ref<TeamId[]>([])
+  function hydrateAutoPower(): void {
+    autoPowerTeams.value = readAutoPowerPreference().filter(
+      (team): team is TeamId => AUTO_POWER_TEAMS.has(team as TeamId),
+    )
+  }
+  function setAutoPower(team: TeamId, on: boolean): void {
+    if (!AUTO_POWER_TEAMS.has(team)) return
+    autoPowerTeams.value = on
+      ? [...new Set([...autoPowerTeams.value, team])]
+      : autoPowerTeams.value.filter((entry) => entry !== team)
+    writeAutoPowerPreference(autoPowerTeams.value)
   }
   /** Settings: scale the whole Slime City console up for easier reading. */
   const largeText = ref(false)
@@ -3896,6 +3916,9 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     clashSpeed,
     hydrateClashSpeed,
     setClashSpeed,
+    autoPowerTeams,
+    hydrateAutoPower,
+    setAutoPower,
     largeText,
     hydrateLargeText,
     setLargeText,

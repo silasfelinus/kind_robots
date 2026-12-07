@@ -48,8 +48,11 @@ import {
   CLASH_L1_CLEAN_SPLASH,
   clashPlayCost,
   clashPlayLimit,
+  clashAutoPowerDue,
+  canClashPower,
   createClash,
   endClashTurn,
+  useClashPower,
   nextClashStrike,
   clashSummoningSick,
   passClash,
@@ -382,8 +385,18 @@ assert.match(hand, /--W: min\(48cqw, calc\(\(100cqh - 3rem\) \* 4 \/ 15\)\);/)
 assert.match(hand, /--rest: 1\.4;\s*--peek: 0\.62;/)
 assert.match(
   hand,
-  /--y: calc\(var\(--fan-W\) \* 0\.3\);\s*--s: var\(--rest\);/,
-  'hover lifts without widening into neighboring cards',
+  /--y: min\(\s*calc\(var\(--fan-W\) \* 0\.3\),\s*calc\(var\(--fan-W\) \* 1\.5 \* var\(--rest\) \* \(1 - var\(--peek\)\)\)\s*\);\s*--s: var\(--rest\);/,
+  'hover lifts a peeking card without widening into neighboring cards, and never drops a whole one',
+)
+assert.match(
+  view,
+  /\.clash-layout :deep\(\.cxh\) \{\s*--peek: 1;/,
+  'portrait Clash shows whole hand cards in their own row (Silas, 2026-12-07)',
+)
+assert.match(
+  view,
+  /@container clash \(min-width: 36rem\) and \(max-aspect-ratio: 1 \/ 1\)[\s\S]*?'stage stage'\s*'hand vs';/,
+  'tablet portrait puts the VS panel in the bottom-right corner beside the hand',
 )
 assert.match(hand, /--selected-W:\s*min\(\s*calc\(var\(--W\) \* 1\.4\)/)
 assert.match(hand, /width: var\(--selected-W\);/)
@@ -548,8 +561,8 @@ assert.match(
 )
 assert.match(
   hand,
-  /\.cxh \.cxh-card\.big\.held-dock:not\(\.dragging\) \{[\s\S]*?--y: calc\(var\(--selected-W\) \* 0\.75 - 50cqh\);/,
-  'selected card is centered vertically on the right',
+  /\.cxh \.cxh-card\.big\.held-dock:not\(\.dragging\) \{[\s\S]*?--y: calc\(var\(--selected-W\) \* 0\.75 - 50cqh - var\(--dock-lift, 0rem\)\);/,
+  'selected card is centered vertically on the right, raised by any dock lift',
 )
 assert.match(hand, /\.cxh-card\.big \{[^}]*--y: var\(--big-y\);/s)
 assert.match(
@@ -3138,4 +3151,55 @@ for (const [id, extra] of [
   )
   assert.doesNotMatch(face, /\{\{ plays \}\} PLAY/)
   assert.match(face, /\.ccf-cost i \{[\s\S]*?width: 8cqw;/)
+}
+
+// Auto faction power (Silas, 2026-12-07 PT): "Meat market players should
+// have a checkbox to remember and auto triggering their faction power when
+// eligible for overdrive."
+{
+  const ready = createClash('exchange', 'riot', 77)
+  assert.ok(canClashPower(ready, 'player', 0, 'exchange'))
+  assert.equal(
+    clashAutoPowerDue(ready, 'player', ['exchange']),
+    null,
+    'not before OVERCHARGE',
+  )
+  const low = createClash('exchange', 'riot', 77)
+  low.boss.player = 10
+  assert.equal(clashAutoPowerDue(low, 'player', []), null, 'only when ticked')
+  assert.equal(clashAutoPowerDue(low, 'player', ['exchange']), 'exchange')
+  assert.equal(
+    clashAutoPowerDue(low, 'player', ['exchange'], () => false),
+    null,
+    'the screen can hold it (busy, tutorial)',
+  )
+  const spent = useClashPower(low, 'player', 0, 'exchange')
+  assert.notEqual(spent, low)
+  assert.equal(
+    clashAutoPowerDue(spent, 'player', ['exchange']),
+    null,
+    'fires once per match',
+  )
+  const cats = createClash('catgirls', 'riot', 77)
+  cats.boss.player = 10
+  assert.equal(
+    clashAutoPowerDue(cats, 'player', ['catgirls']),
+    null,
+    'board-dependent powers never auto-fire',
+  )
+  const popup = readFileSync(
+    'components/slime-city-faction-power-popup.vue',
+    'utf8',
+  )
+  assert.match(popup, /'slime-auto-power-' \+ team/)
+  assert.match(popup, /lab\.setAutoPower\(/)
+  for (const screen of [
+    'components/slime-city-clash.vue',
+    'components/slime-city-pvp-game.vue',
+  ])
+    assert.match(
+      readFileSync(screen, 'utf8'),
+      /clashAutoPowerDue\(/,
+      screen + ' fires a ticked power when it is due',
+    )
 }

@@ -1412,7 +1412,8 @@ for (let wave = 1; wave <= 18; wave++) {
   assert.equal(game.beam?.half, 2, 'lanterns widen a sunbeam in their lane')
   game.startWave(32)
   assert.ok(game.snow.every((n) => n === 2))
-  game.snow.fill(0)
+  const thawed: number[] = game.snow
+  thawed.fill(0)
   const score = game.score
   game.clearWave()
   assert.equal(game.score - score, 3200 + 1000)

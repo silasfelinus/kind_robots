@@ -420,15 +420,21 @@
                 <template v-else>NEW</template>
               </span>
             </div>
-            <button
-              type="button"
-              class="sb-pack-inspect"
-              :data-testid="'slime-pack-inspect-' + id"
-              :aria-label="'Inspect all evolutions of ' + cardById(id).name"
-              @click="emit('inspect', id)"
-            >
-              <SlimeCityClashCardFace :card-id="id" />
-            </button>
+            <!--
+              The art tab is a button of its own, so the card face sits over
+              the inspect button (which takes the click through it) instead
+              of inside it: no button within a button.
+            -->
+            <div class="sb-pack-inspect">
+              <button
+                type="button"
+                class="sb-pack-inspect-hit"
+                :data-testid="'slime-pack-inspect-' + id"
+                :aria-label="'Inspect all evolutions of ' + cardById(id).name"
+                @click="emit('inspect', id)"
+              />
+              <SlimeCityClashCardFace :card-id="id" art-toggle />
+            </div>
             <div
               class="sb-pack-faction"
               :class="'sb-faction-' + (packFaction(id)?.color ?? 'neutral')"
@@ -1448,6 +1454,25 @@ async function buyPack(): Promise<void> {
   border-radius: 0.8rem;
   overflow: hidden;
   background: transparent;
+}
+.sb-pack-inspect-hit {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+/* Clicks fall through the face to the inspect button, except on the tab. */
+.sb-pack-inspect :deep(.ccf) {
+  pointer-events: none;
+}
+.sb-pack-inspect :deep(.ccf-art-toggle) {
+  pointer-events: auto;
+}
+.sb-pack-inspect:has(.sb-pack-inspect-hit:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .sb-pack-tags {
   display: flex;

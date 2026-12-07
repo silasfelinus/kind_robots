@@ -865,7 +865,7 @@ for (const id of [
   assert.ok(page.includes(id), id)
 assert.ok(
   readFileSync('components/slime-city-slime-board.vue', 'utf8').includes(
-    '<SlimeCityClashCardFace :card-id="id" />',
+    '<SlimeCityClashCardFace :card-id="id" art-toggle />',
   ),
   'pack reveals show Clash faces',
 )

@@ -9,7 +9,12 @@ import {
   sfRoleEffect,
   sfRoleText,
 } from '../superfamous/effects'
-import { SF_EVENT_DECK } from '../superfamous/events'
+import { SF_EVENT_ART_IDS } from '../superfamous/art'
+import {
+  SF_EVENT_DECK,
+  sfEventPlate,
+  sfMatchCardPlate,
+} from '../superfamous/events'
 import {
   parseSfMatch,
   SF_EVENTS_EXTRA,
@@ -73,6 +78,17 @@ for (const event of SF_EVENT_DECK) {
   assert.ok(!questArt.includes(event.art), `event ${event.id} art is its own`)
   assert.equal(event.kind === 'recruit', Boolean(event.role), event.id)
 }
+const eventPlates = new Set(SF_EVENT_DECK.map(sfEventPlate))
+assert.equal(eventPlates.size, 13)
+for (const event of SF_EVENT_DECK) {
+  const plate = sfEventPlate(event)
+  assert.ok(SF_EVENT_ART_IDS[plate], event.id)
+  assert.equal(sfMatchCardPlate('event:' + event.id), plate)
+}
+assert.equal(sfMatchCardPlate('scheme'), 'event-scheme')
+assert.equal(sfMatchCardPlate('finale'), 'event-finale')
+assert.equal(sfMatchCardPlate('quest:roof'), null)
+assert.equal(sfMatchCardPlate('event:missing'), null)
 const kinds = (kind: string) =>
   SF_EVENT_DECK.filter((event) => event.kind === kind).length
 assert.deepEqual(

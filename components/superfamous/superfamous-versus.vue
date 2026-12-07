@@ -118,7 +118,10 @@ const tableStyle = computed(() => ({
 const coverNote = computed(() =>
   game.match?.phase === 'pick' ? 'A hand is waiting' : 'Bids are sealed',
 )
-onMounted(() => game.load())
+onMounted(() => {
+  game.load()
+  artStore.load('events')
+})
 </script>
 
 <style src="../../assets/css/superfamous-table.css"></style>

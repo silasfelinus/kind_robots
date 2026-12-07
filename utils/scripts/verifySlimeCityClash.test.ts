@@ -92,7 +92,7 @@ assert.equal(
   300 + MYTHIC_CARDS.length + FUSION_PART_CARDS.length,
   'the 300 core cards, the mythic wave and the fusion parts are all audited',
 )
-assert.equal(MYTHIC_CARDS.length, 20)
+assert.equal(MYTHIC_CARDS.length, 21)
 // Fused forms (fusionCards.ts) evolve too but are never catalog cards.
 const fusedIds = new Set(FUSED_FORM_CARDS.map((card) => card.id))
 assert.equal(

@@ -5,7 +5,7 @@ import { FUSION_WAVE_IDS } from './fusionCards'
  * Mythic wave (Conductor slime-city/t-080; Silas, 2026-12-01 PT): "Mythics
  * should really feel like mythics." "Each faction should have some holy
  * fuck cards. As well as ways to remove holy fuck cards." Two mythic
- * fighters or casts per crew, two mercenary mythics, and one rare answer per
+ * fighters or casts per crew, mercenary mythics, and one rare answer per
  * crew that can banish, devolve, charm or knock out a mythic. Pack unlocks
  * only: none of these join the base collection. Names are provisional for
  * Silas's card review.
@@ -25,6 +25,10 @@ export const MYTHIC_IDS: ReadonlySet<string> = new Set([
   'm1-exchange-level-contract',
   'm1-merc-graveyard-promoter',
   'm1-merc-neutral-exorcist',
+  // Silas, 2026-12-07 PT: "I can't believe I never thought to make a zuzu
+  // koala assassin card! He should be mercenary, two plays." Zuzu keeps his
+  // Book One design; cost tier 4 makes him a two-play power card in Clash.
+  'm1-merc-zuzu-koala-assassin',
 ])
 
 /** The rare answer each crew gets to a mythic on the other side. */
@@ -306,5 +310,19 @@ export const MYTHIC_CARDS: Card[] = [
     ap: 2,
     text: 'Hired by every crew, loyal to none. She rings a bell and the worst thing on the street simply is not there anymore.',
     symbol: '🔔',
+  },
+  {
+    id: 'm1-merc-zuzu-koala-assassin',
+    name: 'Zuzu, Koala Assassin',
+    kind: 'creature',
+    team: 'mercenary',
+    cost: 4,
+    hp: 5,
+    attack: 3,
+    armor: 0,
+    ap: 3,
+    keywords: ['ambush', 'pierce'],
+    text: 'A koala ronin in a straw kasa and a rust poncho, a long way from the strange west. He bows once, draws once, and the job is done.',
+    symbol: '🐨',
   },
 ]

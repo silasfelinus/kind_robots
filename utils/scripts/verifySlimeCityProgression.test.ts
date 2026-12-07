@@ -160,7 +160,7 @@ assert.equal(
   (RARE_COUNT - MYTHIC_ANSWER_RARE_IDS.size) * 2,
 )
 assert.equal(MYTHIC_COUNT, MYTHIC_IDS.size)
-assert.ok(MYTHIC_COUNT >= 14, 'two mythics per crew and two mercenaries')
+assert.ok(MYTHIC_COUNT >= 15, 'two mythics per crew and three mercenaries')
 assert.ok(
   [...MYTHIC_IDS].every((id) => !BASE_CARD_IDS.includes(id)),
   'mythics are pack unlocks, never base cards',

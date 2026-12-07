@@ -16,7 +16,7 @@ const entry = [
   "import { createPinia } from 'pinia'",
   "import City from '~/components/superfamous/superfamous-city-versus.vue'",
   "import Board from '~/components/superfamous/superfamous-city-board.vue'",
-  "const query = new URLSearchParams(location.search)",
+  'const query = new URLSearchParams(location.search)',
   "const app = createApp({ render: () => h(City, { seats: Number(query.get('seats')), humans: Number(query.get('humans')) }) })",
   'app.use(createPinia())',
   "app.component('SuperfamousCityBoard', Board)",
@@ -79,7 +79,8 @@ const bundle = await build({
             : undefined,
         )
         builder.onLoad({ filter: /.*/, namespace: 'city-fixture' }, () => ({
-          contents: "export function useUserStore() { return { token: 'fixture-only' } }",
+          contents:
+            "export function useUserStore() { return { token: 'fixture-only' } }",
           loader: 'ts',
         }))
         builder.onResolve(
@@ -96,7 +97,6 @@ const bundle = await build({
   ],
   logLevel: 'error',
 })
-
 
 const shared = readFileSync(path.join(root, 'assets/css/tailwind.css'), 'utf8')
 const primitive = (name) => {
@@ -159,30 +159,51 @@ try {
           image.endsWith('.webp') &&
           existsSync(image)
         )
-          return route.fulfill({ contentType: 'image/webp', body: readFileSync(image) })
+          return route.fulfill({
+            contentType: 'image/webp',
+            body: readFileSync(image),
+          })
         return route.fulfill({ contentType: 'image/png', body: pixel })
       }
       return route.fulfill({ status: 404, body: '' })
     })
-    await page.addInitScript(({ key, seats, humans }) => {
-      if (!localStorage.getItem(key))
-        localStorage.setItem(key, JSON.stringify({
-          version: 3, seed: 432, seats, humans, picks: [], events: [],
-        }))
-    }, { key, seats, humans })
+    await page.addInitScript(
+      ({ key, seats, humans }) => {
+        if (!localStorage.getItem(key))
+          localStorage.setItem(
+            key,
+            JSON.stringify({
+              version: 3,
+              seed: 432,
+              seats,
+              humans,
+              picks: [],
+              events: [],
+            }),
+          )
+      },
+      { key, seats, humans },
+    )
     const button = (name) => page.getByRole('button', { name, exact: true })
     const board = page.getByTestId('superfamous-city-board')
     const cover = button('Ready')
     const seal = button('Seal bid')
     const read = button('Seal adjustment')
     const reward = page.locator('.kr-panes > .sf-panel').last()
-    const save = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key)
+    const save = () =>
+      page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key)
     async function inside(locator, label) {
       await locator.waitFor({ state: 'visible' })
       await locator.scrollIntoViewIfNeeded()
       const box = await locator.boundingBox()
       assert.ok(box && box.width > 0 && box.height > 0, label)
-      assert.ok(box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1, label + ' clipped: ' + JSON.stringify(box))
+      assert.ok(
+        box.x >= -1 &&
+          box.y >= -1 &&
+          box.x + box.width <= width + 1 &&
+          box.y + box.height <= height + 1,
+        label + ' clipped: ' + JSON.stringify(box),
+      )
     }
     async function handoff() {
       if (await cover.isVisible()) {
@@ -192,7 +213,9 @@ try {
       }
     }
     try {
-      await page.goto('https://superfamous.test/?seats=' + seats + '&humans=' + humans)
+      await page.goto(
+        'https://superfamous.test/?seats=' + seats + '&humans=' + humans,
+      )
       for (let player = 0; player < humans; player += 1) {
         await handoff()
         const pick = page.getByRole('button', { name: /^Choose / }).first()
@@ -205,7 +228,9 @@ try {
           await inside(board, 'seven-location board')
           assert.equal(await board.locator('article').count(), 7)
           await inside(seal, 'seal bid')
-          const location = page.getByTestId('superfamous-location-villain').getByRole('button')
+          const location = page
+            .getByTestId('superfamous-location-villain')
+            .getByRole('button')
           await inside(location, 'villain recovery activity')
           await location.click()
           await button('+ token').click()
@@ -236,9 +261,14 @@ try {
           assert.ok(attempt < 99, 'reward loop did not terminate')
         }
         const journal = await save()
-        assert.equal(journal.events.filter((event) => event.type === 'advance').length, round)
+        assert.equal(
+          journal.events.filter((event) => event.type === 'advance').length,
+          round,
+        )
         if (round === 3) {
-          await page.screenshot({ path: path.join(out, width + '-round-3.png') })
+          await page.screenshot({
+            path: path.join(out, width + '-round-3.png'),
+          })
           await page.reload()
           await handoff()
           await inside(seal, 'resumed bid')
@@ -250,18 +280,36 @@ try {
       assert.equal(await page.getByText('The fame awards').count(), 1)
       const journal = await save()
       assert.equal(journal.picks.length, humans)
-      assert.equal(journal.events.filter((event) => event.type === 'advance').length, 8)
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+      assert.equal(
+        journal.events.filter((event) => event.type === 'advance').length,
+        8,
+      )
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        true,
+      )
       assert.deepEqual(errors, [])
       await page.screenshot({ path: path.join(out, width + '-final.png') })
-      results.push({ width, height, seats, humans, completedRounds: 8, replayed: true })
+      results.push({
+        width,
+        height,
+        seats,
+        humans,
+        completedRounds: 8,
+        replayed: true,
+      })
     } finally {
       await page.screenshot({ path: path.join(out, width + '-last.png') })
       await context.close()
     }
   }
 } finally {
-  writeFileSync(path.join(out, 'results.json'), JSON.stringify(results, null, 2))
+  writeFileSync(
+    path.join(out, 'results.json'),
+    JSON.stringify(results, null, 2),
+  )
   await browser.close()
 }
 console.log('Superfamous City Versus browser matrix:', JSON.stringify(results))

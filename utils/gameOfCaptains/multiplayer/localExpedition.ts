@@ -74,5 +74,9 @@ export function restoreLocalExpedition(source: string): LocalExpedition {
     JSON.stringify(data.config.seats) !== JSON.stringify(expected.config.seats)
   )
     throw new Error('Incompatible expedition save.')
-  return replayMatch(expected.config, expeditionRulesFor(expected.config), data.events)
+  return replayMatch(
+    expected.config,
+    expeditionRulesFor(expected.config),
+    data.events,
+  )
 }

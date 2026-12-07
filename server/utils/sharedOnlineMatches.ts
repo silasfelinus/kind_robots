@@ -6,7 +6,10 @@ import {
   type OnlineMatchStore,
   type ResolveRules,
 } from './onlineMatchService'
-import { SPACE_COUCH_RULES, expeditionRulesFor } from '../../utils/gameOfCaptains/multiplayer/expeditionMatch'
+import {
+  SPACE_COUCH_RULES,
+  expeditionRulesFor,
+} from '../../utils/gameOfCaptains/multiplayer/expeditionMatch'
 import {
   DEEPHEART_COMPETITIVE_RULES,
   competitiveRulesFor,

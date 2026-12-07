@@ -20,8 +20,9 @@ const entry = [
   'const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list() { return [...rows.values()].map(row => structuredClone(row)) } }',
   'const service = onlineMatchService(store, () => rules)',
   'let serial = 0',
-  "window.__matchRequest = async (url, options = {}) => { const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return [{ id: 2, username: 'Fixture friend', avatarImage: null }]; if (!options.body) return id ? service.get(id, 1, Number(parsed.searchParams.get('since') ?? 0)) : service.list(1); const body = JSON.parse(options.body); if (body.action === 'create') return service.create('browser-' + ++serial, body.game, 1, body.opponents, 42); if (body.action === 'accept') return service.accept(body.id, 1); if (body.action === 'start') return service.start(body.id, 1); if (body.action === 'command') return service.command(body.id, 1, body); if (body.action === 'resign') return service.resign(body.id, 1); if (body.action === 'rematch') return service.rematch(body.id, 1, 'browser-' + ++serial, 43); throw Error('Unexpected action: ' + body.action) }",
-  'window.__fixtureAccept = id => service.accept(id, 2)',
+  "const fixtureUser = Number(new URLSearchParams(location.search).get('user') || 1)",
+  "window.__fixtureRequest = async (user, url, options = {}) => { const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return [{ id: user === 1 ? 2 : 1, username: 'Fixture friend', avatarImage: null }]; if (!options.body) return id ? service.get(id, user, Number(parsed.searchParams.get('since') ?? 0)) : service.list(user); const body = JSON.parse(options.body); if (body.action === 'create') return service.create('browser-' + ++serial, body.game, user, body.opponents, 42); if (body.action === 'accept') return service.accept(body.id, user); if (body.action === 'start') return service.start(body.id, user); if (body.action === 'command') return service.command(body.id, user, body); if (body.action === 'resign') return service.resign(body.id, user); if (body.action === 'rematch') return service.rematch(body.id, user, 'browser-' + ++serial, 43); throw Error('Unexpected action: ' + body.action) }",
+  'window.__matchRequest = (url, options = {}) => window.__sharedRequest ? window.__sharedRequest(fixtureUser, url, options) : window.__fixtureRequest(fixtureUser, url, options)',
   'const app = createApp({ render: () => h(Board) })',
   'app.use(createPinia())',
   "app.component('KrChoiceHand', Hand)",
@@ -89,7 +90,7 @@ const bundle = await build({
           { filter: /.*/, namespace: 'account-fixture' },
           ({ path: name }) => ({
             contents: name.endsWith('/userStore')
-              ? 'export function useUserStore() { return { authenticatedUserId: 1 } }'
+              ? "export function useUserStore() { return { authenticatedUserId: Number(new URLSearchParams(location.search).get('user') || 1) } }"
               : name.endsWith('/achievementStore')
                 ? 'export function useAchievementStore() { return { async rewardAchievementByCode() {} } }'
                 : name.endsWith('/gameOfCaptainsStore')
@@ -141,6 +142,28 @@ const out = 'test-results/space-couch-expedition'
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ args: ['--no-sandbox'] })
 const results = []
+async function routeFixture(page) {
+  await page.route('https://space-couch.test/**', (route) => {
+    const request = route.request()
+    if (request.resourceType() === 'document')
+      return route.fulfill({ contentType: 'text/html', body: html })
+    if (request.resourceType() === 'image') {
+      const relative = new URL(request.url()).pathname.replace(/^\/+/, '')
+      const image = path.resolve(root, 'public', relative)
+      if (
+        image.startsWith(path.join(root, 'public') + path.sep) &&
+        image.endsWith('.webp') &&
+        existsSync(image)
+      )
+        return route.fulfill({
+          contentType: 'image/webp',
+          body: readFileSync(image),
+        })
+      return route.fulfill({ contentType: 'image/png', body: pixel })
+    }
+    return route.fulfill({ status: 404, body: '' })
+  })
+}
 try {
   for (const [width, height] of [
     [390, 844],
@@ -155,26 +178,7 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
-    await page.route('https://space-couch.test/**', (route) => {
-      const request = route.request()
-      if (request.resourceType() === 'document')
-        return route.fulfill({ contentType: 'text/html', body: html })
-      if (request.resourceType() === 'image') {
-        const relative = new URL(request.url()).pathname.replace(/^\/+/, '')
-        const image = path.resolve(root, 'public', relative)
-        if (
-          image.startsWith(path.join(root, 'public') + path.sep) &&
-          image.endsWith('.webp') &&
-          existsSync(image)
-        )
-          return route.fulfill({
-            contentType: 'image/webp',
-            body: readFileSync(image),
-          })
-        return route.fulfill({ contentType: 'image/png', body: pixel })
-      }
-      return route.fulfill({ status: 404, body: '' })
-    })
+    await routeFixture(page)
     const button = (name) => page.getByRole('button', { name, exact: true })
     const card = () => page.locator('.krh-card').first()
     async function inside(locator, label) {
@@ -279,6 +283,128 @@ try {
       })
       await context.close()
     }
+  }
+  // One persistent fixture service, separate disposable human browser
+  // contexts. Close each human context before opening the other.
+  const serviceContext = await browser.newContext()
+  const servicePage = await serviceContext.newPage()
+  await routeFixture(servicePage)
+  await servicePage.goto('https://space-couch.test/')
+  await servicePage.waitForFunction(() => !!window.__fixtureRequest)
+  const transport = (user, url, options = {}) =>
+    servicePage.evaluate(
+      ({ user, url, options }) => window.__fixtureRequest(user, url, options),
+      { user, url, options },
+    )
+  const endpoint = '/api/online-matches'
+  const get = (user, id) => transport(user, endpoint + '?id=' + id)
+  const errors = []
+  async function player(user, action) {
+    const context = await browser.newContext({
+      viewport: { width: 1024, height: 768 },
+      reducedMotion: 'reduce',
+    })
+    try {
+      const page = await context.newPage()
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.exposeFunction('__sharedRequest', transport)
+      await routeFixture(page)
+      await page.goto('https://space-couch.test/?user=' + user)
+      const button = (name) => page.getByRole('button', { name, exact: true })
+      await button('Online expedition').click()
+      await button('Refresh matches and friends').waitFor()
+      return await action(page, button)
+    } finally {
+      await context.close()
+    }
+  }
+  try {
+    const id = await player(1, async (page, button) => {
+      await page.getByLabel('Couches').selectOption('3')
+      await page.getByLabel('Rival 2').selectOption('2')
+      await button('Create expedition').click()
+      await page.getByText('2/3 seats ready').waitFor()
+      const rows = await transport(1, endpoint)
+      assert.equal(rows.length, 1)
+      assert.equal(rows[0].status, 'lobby')
+      return rows[0].id
+    })
+    const open = (page) =>
+      page
+        .getByRole('button', { name: /3 couches.*browser-/ })
+        .first()
+        .click()
+    await player(2, async (page, button) => {
+      await open(page)
+      await button('Accept invitation').click()
+      await page.getByText('3/3 seats ready').waitFor()
+    })
+    await player(1, async (page, button) => {
+      await open(page)
+      await button('Launch expedition').click()
+      await page.locator('.krh-card').first().waitFor()
+    })
+    let view = await get(1, id)
+    let turns = 0
+    let sawRecap = false
+    while (view.status === 'playing') {
+      assert.ok(++turns <= 26)
+      const user = view.board.active === 'seat-0' ? 1 : 2
+      assert.ok(['seat-0', 'seat-2'].includes(view.board.active))
+      const before = view.revision
+      await player(user, async (page, button) => {
+        await open(page)
+        await page.locator('.expedition-table').waitFor()
+        const current = await get(user, id)
+        assert.equal(current.turn, 'your-turn')
+        assert.equal(current.board.viewer, current.seatId)
+        const clue = page.locator('.expedition-clue').filter({
+          hasText: 'Secret alien clue:',
+        })
+        if (current.board.alienClue)
+          assert.ok(
+            (await clue.textContent()).includes(current.board.alienClue),
+          )
+        if (await page.locator('.expedition-recap').count()) sawRecap = true
+        const cards = page.locator('.krh-card')
+        if (current.board.phase === 'outfit') await button('Ship').click()
+        await cards.first().click()
+        // Wait for the committed revision before destroying the session.
+        let after = await get(user, id)
+        for (let retry = 0; retry < 100 && after.revision === before; retry++) {
+          await new Promise((resolve) => setTimeout(resolve, 50))
+          after = await get(user, id)
+        }
+        assert.ok(after.revision > before)
+      })
+      view = await get(1, id)
+    }
+    assert.equal(turns, 26)
+    assert.equal(view.status, 'finished')
+    assert.equal(view.revision, 39)
+    assert.ok(sawRecap && view.result.winners.length)
+    for (const user of [1, 2]) {
+      await player(user, async (page, button) => {
+        await open(page)
+        await page.getByText('Expedition complete').waitFor()
+        await button('Rematch').waitFor()
+        await page.screenshot({
+          path: path.join(out, 'mixed-result-' + user + '.png'),
+        })
+      })
+    }
+    await player(2, async (page, button) => {
+      await open(page)
+      await button('Rematch').click()
+      await page.getByText('2/3 seats ready').waitFor()
+    })
+    assert.deepEqual(errors, [])
+    results.push({ mixedHuman: true, turns, revision: view.revision })
+    console.log(
+      'Space Couch mixed-human browser: 26 isolated human turns, 39 total moves and rematch passed.',
+    )
+  } finally {
+    await serviceContext.close()
   }
 } finally {
   writeFileSync(

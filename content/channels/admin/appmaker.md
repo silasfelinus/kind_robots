@@ -11,6 +11,7 @@ subtitle: Start new apps for the agents to scaffold
 description: Request a new app scaffold from the agents and track the apps being built.
 summary: Start and track agent-built apps.
 icon: kind-icon:foundry
+titleArt: /title-art/admin-appmaker.webp
 route: /appmaker
 sort: 100
 requiredRole: ADMIN

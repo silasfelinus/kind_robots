@@ -9,6 +9,7 @@ subtitle: Prom of Doom · Crossfire
 summary: Tactical superhero squad battles.
 description: 'Internal tactical squad console and first-bell training encounter. Full accuracy engine, six-level campaign and public level sharing are still being built.'
 icon: kind-icon:shield
+titleArt: /title-art/admin-every-villain-tactics.webp
 route: /admin/every-villain-tactics
 sort: 146
 requiredRole: ADMIN

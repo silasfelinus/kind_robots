@@ -10,6 +10,7 @@ subtitle: The mission and the ways to support it
 description: Read what Kind Robots is for and how its anti-malaria mission works, then go to Giving or the Gift Shop.
 summary: Support Kind Robots and its mission.
 icon: kind-icon:heart
+titleArt: /title-art/home-about.webp
 route: /about
 sort: 200
 tutorial:

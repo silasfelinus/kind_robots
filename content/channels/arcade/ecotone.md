@@ -8,6 +8,7 @@ subtitle: Work in progress · A weird Humboldt card adventure
 description: A festival, a race and the strange days after in Humboldt County. Pick your event, pick your company or go alone, roll 2d6 against Bigfoot picnics, theater trapdoors and a slug crossing Humboldt Bay, and earn the county's future.
 summary: Follow the fog. Roll the dice.
 icon: kind-icon:pine
+titleArt: /title-art/arcade-ecotone.webp
 route: /play/ecotone
 sort: 118
 tutorial:

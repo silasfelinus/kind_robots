@@ -9,6 +9,7 @@ subtitle: 36 living "just people" keeping the world running
 description: A sourced gallery of everyday and extraordinary people, plus a memorial archive and a pop-culture shelf. Signed-in visitors can nominate candidates and react.
 summary: Browse people worth celebrating.
 icon: kind-icon:stars
+titleArt: /title-art/admin-tzaddik-gallery.webp
 image: /images/channels/projects/tzaddik-gallery.webp
 route: /tzaddik-gallery
 sort: 140

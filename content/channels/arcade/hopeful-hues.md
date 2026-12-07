@@ -8,6 +8,7 @@ subtitle: A rainbow match-three
 summary: 'Rainbow match-three.'
 description: A hopecore match-three across nine hero-led worlds, from Superkate's Rainbow Paradise and Clanktown to a moonlit gothic rose manor and a groovy space-pirate caper. Every world has its own jewels, story, quests, achievements and ending, and you can undo any move.
 icon: kind-icon:hopeful-hues
+titleArt: /title-art/arcade-hopeful-hues.webp
 image: /hopeful-hues/front/splash.webp
 route: /play/hopeful-hues
 sort: 146

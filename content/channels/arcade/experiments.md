@@ -10,6 +10,7 @@ subtitle: Match, survive, and loot
 summary: Match cards in a dungeon.
 description: A card-matching game with lives, streaks, power-ups, and dungeon floors to clear, played with Kind Robots art.
 icon: kind-icon:dungeon
+titleArt: /title-art/arcade-experiments.webp
 route: /play/memory
 sort: 100
 tutorial:

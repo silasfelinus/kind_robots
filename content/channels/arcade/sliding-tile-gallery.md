@@ -9,6 +9,7 @@ subtitle: Work in progress · Piece the picture back together
 description: Play a three-by-three sliding puzzle, reveal an illustrated postcard and collect solved boards on this device.
 summary: WIP · Play the sliding tile puzzle.
 icon: kind-icon:gridsquare
+titleArt: /title-art/arcade-sliding-tile-gallery.webp
 route: /play/sliding-tile-gallery
 sort: 138
 tutorial:

@@ -9,6 +9,7 @@ subtitle: Compare committed roadmap progress over time
 description: Admin-only historical progress and stagnation review for every Conductor project.
 summary: Roadmap progress over 7 to 90 days.
 icon: kind-icon:calendar
+titleArt: /title-art/admin-project-progress.webp
 image: /images/projects/conductor-card.webp
 route: /admin/project-progress
 sort: 36

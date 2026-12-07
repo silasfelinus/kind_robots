@@ -10,6 +10,7 @@ subtitle: Explore our work, or manage it as an administrator
 description: Browse public projects and their destinations, or manage Conductor projects as an administrator.
 summary: Explore projects and their development.
 icon: kind-icon:map
+titleArt: /title-art/projects-projects.webp
 image: /images/dashboard-tabs/conductor/conductor.webp
 route: /conductor
 sort: 5

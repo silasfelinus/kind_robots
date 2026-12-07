@@ -10,6 +10,7 @@ subtitle: Your karma and mana, in one place
 description: Check your karma balance, mana balance, and recent activity for both.
 summary: Check karma, mana, and activity.
 icon: kind-icon:bag
+titleArt: /title-art/home-wallet.webp
 route: /wallet
 sort: 75
 requiredPermission: authenticated

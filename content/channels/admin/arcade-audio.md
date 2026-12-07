@@ -9,6 +9,7 @@ subtitle: Private soundtrack approval queue and relay readiness
 summary: Review Arcade soundtrack briefs.
 description: Private admin studio for reviewing each Arcade music and sound cue, relay readiness, and existing render jobs before explicitly approving a private render.
 icon: kind-icon:music
+titleArt: /title-art/admin-arcade-audio.webp
 route: /admin/arcade-audio
 sort: 66
 requiredRole: ADMIN

@@ -9,6 +9,7 @@ subtitle: Two ghost witnesses. One suspicious motel.
 description: An illustrated supernatural mystery starring a resourceful assistant, her germophobic boss and a missing history of monster celebrities. Public-safe mystery by default; optional mature edition for signed-in adults who opt in.
 summary: Solve the Last Call mystery.
 icon: kind-icon:movie
+titleArt: /title-art/arcade-monstrique.webp
 route: /play/monstrique
 sort: 115
 image: /monstrique/front/hero.webp

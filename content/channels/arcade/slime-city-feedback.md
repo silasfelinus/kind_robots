@@ -9,6 +9,7 @@ subtitle: Letters from the gutter
 summary: Send private feedback to the developer.
 description: Share Slime City Alpha feedback privately with the developer.
 icon: kind-icon:message-square
+titleArt: /title-art/arcade-slime-city-feedback.webp
 route: /play/slime-city-feedback
 sort: 147
 image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp

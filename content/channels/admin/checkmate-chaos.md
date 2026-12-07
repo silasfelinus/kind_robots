@@ -6,6 +6,7 @@ label: Checkmate Chaos
 title: Checkmate Chaos · Private preview
 summary: Chess battles, adventures and decks.
 icon: kind-icon:cards
+titleArt: /title-art/admin-checkmate-chaos.webp
 route: /admin/checkmate-chaos
 sort: 90
 requiredRole: ADMIN

@@ -10,6 +10,7 @@ subtitle: Echoes of wit and weirdness
 description: Search and read your conversation threads with people and bots, and reply where the thread allows it.
 summary: Browse your conversations.
 icon: kind-icon:chat
+titleArt: /title-art/home-chats.webp
 route: /chats
 sort: 60
 requiredPermission: authenticated

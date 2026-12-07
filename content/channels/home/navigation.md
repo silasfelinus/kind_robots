@@ -10,6 +10,7 @@ subtitle: Every destination in one list
 description: Search every Kind Robots destination, grouped by channel, and open any of them.
 summary: Browse Kind Robots destinations.
 icon: kind-icon:map
+titleArt: /title-art/home-navigation.webp
 route: /navigation
 sort: 40
 visible: false

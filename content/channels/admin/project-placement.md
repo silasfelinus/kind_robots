@@ -9,6 +9,7 @@ title: Project Placement
 subtitle: Write the channel and tab map onto Project records
 description: Apply the canonical channel, tab, and live URL map to existing Project records and read a report of the result.
 icon: kind-icon:map-pin
+titleArt: /title-art/admin-project-placement.webp
 route: /project-placement
 sort: 30
 navigation: false

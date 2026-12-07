@@ -10,6 +10,7 @@ subtitle: Review items and continue to Stripe
 description: Review purchases and donations before opening secure Stripe checkout.
 summary: Review purchases before checkout.
 icon: kind-icon:cart
+titleArt: /title-art/home-cart.webp
 route: /cart
 sort: 230
 loadingMessage: Gathering the cart butterflies...

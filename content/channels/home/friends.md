@@ -10,6 +10,7 @@ subtitle: Your people and conversations
 description: Answer friend requests, find people in the member directory, message or remove friends, and manage blocks.
 summary: Manage friends, requests, and blocks.
 icon: kind-icon:users
+titleArt: /title-art/home-friends.webp
 route: /friends
 sort: 80
 requiredPermission: authenticated

@@ -9,6 +9,7 @@ subtitle: Transform a full performance into a new animated film
 description: Privately stage a full-length source video, choose a visual treatment, and return later to the saved render project.
 summary: Restyle full-length dance videos.
 icon: kind-icon:video
+titleArt: /title-art/admin-coat-dance.webp
 image: /images/channels/plan/video-generator.webp
 route: /admin/coat-dance
 sort: 40

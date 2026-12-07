@@ -427,6 +427,11 @@ assert.match(
   hand,
   /data-testid="clash-hand-back"\s*@click="emit\('pick', null\)"/,
 )
+// Silas, 2026-12-07 PT: chevrons either side of the held card loop the hand.
+assert.match(hand, /data-testid="clash-hand-prev"\s*@click="cycle\(-1\)"/)
+assert.match(hand, /data-testid="clash-hand-next"\s*@click="cycle\(1\)"/)
+assert.match(hand, /emit\('pick', \(big\.value \+ step \+ n\) % n\)/)
+assert.match(hand, /'ArrowLeft'\) cycle\(-1\)/)
 assert.match(hand, /\.cxh-card \{[^}]*border-radius: 0;/s)
 assert.doesNotMatch(hand, /hoverIndex|heldDockSide/)
 assert.match(hand, /prefers-reduced-motion/)

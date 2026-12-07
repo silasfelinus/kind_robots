@@ -133,3 +133,41 @@ export function slalomToGoal(run: PlumberRun) {
     run.update(input)
   }
 }
+
+/** Drive Kelpglass from its normal spawn; reusable on the campaign save. */
+export function driveKelpglassMainRoute(run: PlumberRun) {
+  const mainRoute: Point[] = [
+    [8.5, 8.4],
+    [15, 12],
+    [20.5, 10.6],
+    [24.5, 18.6],
+    [28.5, 11],
+    [32.5, 18.6],
+    [36.5, 10.6],
+    [42, 17.5],
+    [60, 17.5],
+    [62, 20],
+    [66.9, 20],
+    [66.9, 16.5],
+    [71.5, 17.4],
+    [66.9, 17.4],
+    [66.9, 20],
+    [78, 20],
+    [80, 11],
+    [92, 11],
+    [93.5, 15.5],
+    [114.5, 15.5],
+    [118.5, 17.6],
+    [122.5, 11.6],
+    [170.5, 11.2],
+    [178.5, 18],
+    [182.5, 9.4],
+  ]
+  for (const point of mainRoute) swimTo(run, point, 'clean main road', 1200)
+  assert.ok(
+    run.checkpoints.find((cp) => Math.floor(cp.x / TILE) === 71)?.reached,
+    'clean route air-bell checkpoint',
+  )
+  climbShelf(run)
+  slalomToGoal(run)
+}

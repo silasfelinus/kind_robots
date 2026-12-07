@@ -32,6 +32,7 @@ export const MEMORY_PROGRESS_KEYS = [
   'memory-dungeon-well-of-records-v1',
   'memory-dungeon-brine-tunnel-v1',
   'memoryDungeonHighScore',
+  'memoryDungeonFinishedRunsV1',
 ] as const
 
 export const MEMORY_RESET_PHRASE = 'RESET'

@@ -179,6 +179,30 @@
       </button>
     </div>
 
+    <!--
+      Silas, 2026-12-07 PT: "There should be chevrons on either side of the
+      card to loop through the hand." Wraps at both ends; arrow keys too.
+    -->
+    <template v-if="big !== null && !drag?.moved && cards.length > 1">
+      <button
+        type="button"
+        class="cxh-cycle prev"
+        aria-label="Previous card in hand"
+        data-testid="clash-hand-prev"
+        @click="cycle(-1)"
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        class="cxh-cycle next"
+        aria-label="Next card in hand"
+        data-testid="clash-hand-next"
+        @click="cycle(1)"
+      >
+        ›
+      </button>
+    </template>
     <button
       v-if="big !== null && !drag?.moved"
       type="button"
@@ -246,7 +270,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { cardById, type Side } from '~/utils/slimeCity/prototypes'
 import {
   CLASH_MAX_LEVEL,
@@ -500,6 +524,25 @@ function abandon(): void {
   window.removeEventListener('pointercancel', abandon)
 }
 onBeforeUnmount(abandon)
+/** Loop the held card through the hand, wrapping at both ends. */
+function cycle(step: number): void {
+  const n = cards.value.length
+  if (big.value === null || n < 2) return
+  emit('pick', (big.value + step + n) % n)
+}
+function cycleKey(event: KeyboardEvent): void {
+  if (big.value === null || event.altKey || event.ctrlKey || event.metaKey)
+    return
+  const target = event.target as HTMLElement | null
+  if (target?.closest('input, textarea, select, [contenteditable="true"]'))
+    return
+  if (event.key === 'ArrowLeft') cycle(-1)
+  else if (event.key === 'ArrowRight') cycle(1)
+  else return
+  event.preventDefault()
+}
+onMounted(() => window.addEventListener('keydown', cycleKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', cycleKey))
 function tap(index: number): void {
   if (swallowClick) {
     swallowClick = false
@@ -862,6 +905,48 @@ function tap(index: number): void {
   font-weight: 900;
   pointer-events: auto;
   cursor: pointer;
+}
+/* Chevrons sit just inside the held card's left and right edges, centred
+   top to bottom, so they never fall off the board or over an alley. */
+.cxh-cycle {
+  position: absolute;
+  top: calc(50% - var(--dock-lift, 0rem));
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  width: clamp(2.5rem, 7cqmin, 3.5rem);
+  height: clamp(3.5rem, 11cqmin, 5rem);
+  padding: 0 0 0.2rem;
+  border: 2px solid #b9f151;
+  border-radius: 0.8rem;
+  background: #061418e6;
+  color: #f8ffad;
+  font-size: clamp(2rem, 6cqmin, 3rem);
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 6px 18px #000a;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: cxh-cycle-in 0.3s var(--ease) both;
+}
+.cxh-cycle.prev {
+  right: calc(0.6rem + var(--selected-W) - var(--held-reach, 0rem) - 0.35rem);
+  transform: translate(100%, -50%);
+}
+.cxh-cycle.next {
+  right: calc(0.6rem - var(--held-reach, 0rem) + 0.35rem);
+  transform: translateY(-50%);
+}
+.cxh-cycle:hover,
+.cxh-cycle:focus-visible {
+  background: #b9f151;
+  color: #061418;
+  outline: none;
+}
+@keyframes cxh-cycle-in {
+  from {
+    opacity: 0;
+  }
 }
 .cxh-card.big :deep(.ccf) {
   border-color: #f8ffad;

@@ -4,7 +4,7 @@ import {
   type MatchConfig,
   type MatchRecord,
 } from '../../multiplayer/match'
-import { SPACE_COUCH_RULES } from './expeditionMatch'
+import { expeditionRulesFor } from './expeditionMatch'
 import type { ExpeditionCommand, ExpeditionState } from './expeditionRules'
 
 export type LocalExpedition = MatchRecord<ExpeditionState, ExpeditionCommand>
@@ -15,22 +15,24 @@ export function newLocalExpedition(
   seed: number,
   mode: LocalExpeditionMode,
   count: number,
+  version?: Pick<MatchConfig, 'rulesVersion' | 'contentVersion'>,
 ): LocalExpedition {
   if (!Number.isInteger(count) || count < 2 || count > 4)
     throw new Error('Choose two to four couches.')
+  const rules = expeditionRulesFor(version)
   const config: MatchConfig = {
     id,
     seed,
-    game: SPACE_COUCH_RULES.game,
-    rulesVersion: SPACE_COUCH_RULES.rulesVersion,
-    contentVersion: SPACE_COUCH_RULES.contentVersion,
+    game: rules.game,
+    rulesVersion: rules.rulesVersion,
+    contentVersion: rules.contentVersion,
     seats: Array.from({ length: count }, (_, index) =>
       index === 0 || mode === 'hotseat'
         ? { id: 'couch-' + (index + 1), kind: 'human', userId: index + 1 }
         : { id: 'couch-' + (index + 1), kind: 'cpu' },
     ),
   }
-  return createMatch(config, SPACE_COUCH_RULES)
+  return createMatch(config, rules)
 }
 
 export function serializeLocalExpedition(record: LocalExpedition): string {
@@ -63,6 +65,7 @@ export function restoreLocalExpedition(source: string): LocalExpedition {
       ? 'hotseat'
       : 'cpu',
     data.config.seats.length,
+    data.config,
   )
   if (
     data.config.game !== expected.config.game ||
@@ -71,5 +74,9 @@ export function restoreLocalExpedition(source: string): LocalExpedition {
     JSON.stringify(data.config.seats) !== JSON.stringify(expected.config.seats)
   )
     throw new Error('Incompatible expedition save.')
-  return replayMatch(expected.config, SPACE_COUCH_RULES, data.events)
+  return replayMatch(
+    expected.config,
+    expeditionRulesFor(expected.config),
+    data.events,
+  )
 }

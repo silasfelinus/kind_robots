@@ -1,6 +1,6 @@
-// Run from the repository root: pnpm exec tsx utils/scripts/simulateSuperfamous.ts
+// Run from the repository root: npx tsx utils/scripts/simulateSuperfamous.ts
 // Optional arguments: games-per-four-seat-variant, variant ID or all.
-// Third argument: content edition (1 = original, 2 = expanded).
+// Third argument: content edition (1 = original, 2 = expanded, 3 = awards).
 // Two/three-seat runs use a tenth of the four-seat sample (at least one).
 import {
   SF_EXPERIMENT_VARIANTS,
@@ -10,8 +10,8 @@ import {
 
 const games = Number(process.argv[2] ?? 10000)
 const requested = process.argv[3] ?? 'all'
-const edition = Number(process.argv[4] ?? 2)
-if (edition !== 1 && edition !== 2)
+const edition = Number(process.argv[4] ?? 3)
+if (edition !== 1 && edition !== 2 && edition !== 3)
   throw new Error('Unknown edition: ' + edition)
 const variants = SF_EXPERIMENT_VARIANTS.filter(
   (variant) => requested === 'all' || variant.id === requested,

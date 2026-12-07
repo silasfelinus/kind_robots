@@ -1,0 +1,78 @@
+name: Superfamous Balance Evidence
+
+# One targeted evidence run when this workflow is introduced or edited.
+# Do not add this expensive balance sweep to every PR's required checks.
+# Rerun deliberately via workflow_dispatch after substantive rule changes.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/superfamous-balance-evidence.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    name: Balance ${{ matrix.variant }} (edition ${{ matrix.edition }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - variant: baseline
+            edition: 3
+          - variant: no-clash-die
+            edition: 3
+          - variant: spend-uncontested-armor
+            edition: 3
+          - variant: seeded-ties
+            edition: 3
+          - variant: no-unused-token-credit
+            edition: 3
+          - variant: two-locations
+            edition: 3
+          - variant: four-locations
+            edition: 3
+          - variant: grudges
+            edition: 3
+          - variant: no-runner-up-credit
+            edition: 3
+          - variant: baseline
+            edition: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+
+      - name: Run deterministic full-game samples
+        env:
+          VARIANT: ${{ matrix.variant }}
+          EDITION: ${{ matrix.edition }}
+        run: |
+          set -euo pipefail
+          mkdir -p balance-evidence
+          printf '%s\n' "$GITHUB_SHA" > balance-evidence/commit.txt
+          npx --no-install tsx utils/scripts/simulateSuperfamous.ts 10000 "$VARIANT" "$EDITION" | tee balance-evidence/results.jsonl
+
+      - name: Upload raw evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: superfamous-${{ matrix.variant }}-edition-${{ matrix.edition }}
+          path: balance-evidence/
+          if-no-files-found: warn
+          retention-days: 14

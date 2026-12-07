@@ -7,11 +7,18 @@
     <header-page-bar>
       <p class="font-bold">Checkmate Chaos · Private invitation</p>
     </header-page-bar>
-    <div v-if="!account" class="grid flex-1 place-content-center gap-3 p-4 text-center">
+    <div
+      v-if="!account"
+      class="grid flex-1 place-content-center gap-3 p-4 text-center"
+    >
       <p>Sign in with the account that received this invitation.</p>
       <NuxtLink :to="loginLink" class="btn btn-primary">Sign in</NuxtLink>
     </div>
-    <div v-else-if="checking" class="grid flex-1 place-content-center" role="status">
+    <div
+      v-else-if="checking"
+      class="grid flex-1 place-content-center"
+      role="status"
+    >
       Checking your invitation…
     </div>
     <CheckmateChaosOnlineDraft
@@ -22,7 +29,9 @@
     />
     <div v-else class="grid flex-1 place-content-center gap-3 p-4 text-center">
       <p role="alert">No invitation available for this account.</p>
-      <button type="button" class="btn btn-sm" @click="verify">Try again</button>
+      <button type="button" class="btn btn-sm" @click="verify">
+        Try again
+      </button>
     </div>
   </main>
 </template>
@@ -38,13 +47,19 @@ useHead({ meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
 
 const user = useUserStore()
 const route = useRoute()
-const account = computed(() => user.authenticatedUserId === 10 ? null : user.authenticatedUserId ?? null)
+const account = computed(() =>
+  user.authenticatedUserId === 10 ? null : (user.authenticatedUserId ?? null),
+)
 const matchId = computed(() =>
-  typeof route.query.id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(route.query.id)
+  typeof route.query.id === 'string' &&
+  /^[a-zA-Z0-9_-]{1,128}$/.test(route.query.id)
     ? route.query.id
     : '',
 )
-const loginLink = computed(() => ({ path: '/login', query: { redirect: route.fullPath } }))
+const loginLink = computed(() => ({
+  path: '/login',
+  query: { redirect: route.fullPath },
+}))
 const checking = ref(false)
 const verified = ref<OnlineMatchSummary | null>(null)
 let generation = 0
@@ -62,22 +77,39 @@ async function verify() {
       '/api/online-matches?id=' + encodeURIComponent(id),
       { cache: 'no-store' },
     )
-    if (ticket !== generation || owner !== account.value || id !== matchId.value) return
+    if (
+      ticket !== generation ||
+      owner !== account.value ||
+      id !== matchId.value
+    )
+      return
     const match = response.data
     // Membership is verified by the existing authenticated server endpoint.
     // Knowing an invite URL never grants membership or creates a match.
-    if (response.success && match?.id === id &&
-        (match.game === 'checkmate-chaos-draft' || match.game === 'checkmate-chaos-compact-draft'))
+    if (
+      response.success &&
+      match?.id === id &&
+      (match.game === 'checkmate-chaos-draft' ||
+        match.game === 'checkmate-chaos-compact-draft')
+    )
       verified.value = match
   } finally {
     if (ticket === generation) checking.value = false
   }
 }
 
-watch([account, matchId], () => { void verify() }, { flush: 'sync' })
+watch(
+  [account, matchId],
+  () => {
+    void verify()
+  },
+  { flush: 'sync' },
+)
 onMounted(async () => {
   await user.initialize()
   void verify()
 })
-onBeforeUnmount(() => { generation++ })
+onBeforeUnmount(() => {
+  generation++
+})
 </script>

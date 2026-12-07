@@ -70,9 +70,20 @@
       class="grid flex-1 place-content-center gap-2 text-center"
     >
       <h3 class="text-xl font-bold">Private invitation</h3>
-      <label v-if="current.owner && current.seats.some((seat) => seat.kind === 'human' && !seat.accepted)" class="text-xs">
+      <label
+        v-if="
+          current.owner &&
+          current.seats.some((seat) => seat.kind === 'human' && !seat.accepted)
+        "
+        class="text-xs"
+      >
         Invitation link (only the invited account can enter)
-        <input :value="inviteLink" readonly class="input input-bordered w-full" @focus="selectLink" />
+        <input
+          :value="inviteLink"
+          readonly
+          class="input input-bordered w-full"
+          @focus="selectLink"
+        />
       </label>
       <p v-for="seat in current.seats" :key="seat.id">
         {{ seat.id === 'seat-0' ? 'White' : 'Black' }} ·
@@ -342,11 +353,13 @@ const client = createOnlineMatchClient<OnlineDraftView, OnlineDraftCommand>(
 const { current, inbox, friends, busy, error } = client
 const inviteLink = computed(() =>
   current.value && import.meta.client
-    ? window.location.origin + '/checkmate-chaos-invite?id=' + encodeURIComponent(current.value.id)
+    ? window.location.origin +
+      '/checkmate-chaos-invite?id=' +
+      encodeURIComponent(current.value.id)
     : '',
 )
 function selectLink(event: FocusEvent) {
-  (event.target as HTMLInputElement).select()
+  ;(event.target as HTMLInputElement).select()
 }
 const opponent = ref('cpu')
 const draft = computed(() =>
@@ -552,13 +565,10 @@ const glyphs: Record<string, string> = {
 watch(pageCount, (count) => {
   page.value = Math.min(page.value, count - 1)
 })
-watch(
-  [() => current.value?.id, () => current.value?.revision, account],
-  () => {
-    selectCard('')
-    page.value = 0
-  },
-)
+watch([() => current.value?.id, () => current.value?.revision, account], () => {
+  selectCard('')
+  page.value = 0
+})
 watch(account, () => {
   opponent.value = 'cpu'
 })

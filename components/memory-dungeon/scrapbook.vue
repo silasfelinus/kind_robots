@@ -133,7 +133,8 @@
                   }}
                 </p>
                 <p
-                  v-for="(decision, decisionRealm) in page.progress.pairDecisions"
+                  v-for="(decision, decisionRealm) in page.progress
+                    .pairDecisions"
                   :key="decisionRealm"
                   class="text-xs"
                 >

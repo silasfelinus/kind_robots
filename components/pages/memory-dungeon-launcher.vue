@@ -69,6 +69,15 @@
               {{ introStep === INTRO_PANELS.length - 1 ? 'Choose' : 'Next' }}
             </button>
             <button
+              v-if="display.display.readingPace !== 'manual'"
+              type="button"
+              class="btn btn-sm btn-outline"
+              data-testid="memory-intro-pause"
+              @click="introPaused = !introPaused"
+            >
+              {{ introPaused ? 'Resume reading' : 'Pause reading' }}
+            </button>
+            <button
               type="button"
               class="btn btn-sm btn-ghost ml-auto text-[#e6c99a] underline underline-offset-4"
               data-testid="memory-dungeon-intro-skip"
@@ -291,7 +300,7 @@
             >
               Quests
             </button>
-            <memory-dungeon-scrapbook />
+            <memory-dungeon-scrapbook show-achievements />
             <memory-dungeon-chronicle-trigger />
             <button
               type="button"
@@ -397,6 +406,8 @@ import MemoryDungeonScrapbook from '~/components/memory-dungeon/scrapbook.vue'
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'
+import { memoryReadingDelay } from '~/utils/memoryDungeon/displaySettings'
 import MemoryDungeonResetProgress from '~/components/memory-dungeon/reset-progress.vue'
 import MemoryDungeonDisplaySettings from '~/components/memory-dungeon/display-settings.vue'
 import { trapMemoryDialogTab } from '~/utils/memoryDungeon/dialogFocus'
@@ -430,8 +441,31 @@ watch(settingsOpen, async (open, wasOpen) => {
 })
 const prologueOpen = ref(false)
 const introStep = ref<number | null>(null)
+const display = useMemoryDisplayStore()
+const introPaused = ref(false)
 const introArtFailed = ref(false)
 const introPanel = computed(() => INTRO_PANELS[introStep.value ?? 0]!)
+// Vue cleans up the active timer on pause, manual navigation, leaving
+// the opening or unmounting the launcher. Never auto-select a story choice.
+watch(
+  [introStep, introPaused, () => display.display.readingPace],
+  ([step, paused, pace], _, onCleanup) => {
+    if (step === null || paused) return
+    const panel = INTRO_PANELS[step]
+    if (!panel) return
+    const delay = memoryReadingDelay(panel.text, pace)
+    if (delay === null) return
+    const timer = setTimeout(() => {
+      if (introStep.value !== step || introPaused.value) return
+      if (typeof document !== 'undefined' && document.hidden) {
+        introPaused.value = true
+        return
+      }
+      stepIntro(1)
+    }, delay)
+    onCleanup(() => clearTimeout(timer))
+  },
+)
 const hasExistingSave = computed(
   () =>
     world.state.prologueChoice !== null ||
@@ -446,6 +480,7 @@ function beginAdventure(): void {
     return
   }
   introArtFailed.value = false
+  introPaused.value = false
   introStep.value = 0
 }
 
@@ -486,5 +521,8 @@ function finishPrologue(choice: BriarPrologueChoice): void {
   emit('explore')
 }
 
-onMounted(() => world.hydrate())
+onMounted(() => {
+  display.hydrate()
+  world.hydrate()
+})
 </script>

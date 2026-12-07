@@ -13,7 +13,32 @@ export const MEMORY_TEXT_SIZES = [
 
 export type MemoryTextSize = (typeof MEMORY_TEXT_SIZES)[number]['id']
 
+export const MEMORY_READING_PACES = [
+  { id: 'manual', label: 'Manual', wordsPerMinute: 0 },
+  { id: 'slow', label: 'Relaxed', wordsPerMinute: 150 },
+  { id: 'normal', label: 'Steady', wordsPerMinute: 230 },
+  { id: 'fast', label: 'Quick', wordsPerMinute: 320 },
+] as const
+
+export type MemoryReadingPace = (typeof MEMORY_READING_PACES)[number]['id']
+
+/** Time to read a complete illustrated opening panel, never a typing effect.
+ * Manual mode has no timer. A minimum dwell avoids flickering short panels.
+ */
+export function memoryReadingDelay(
+  text: string,
+  pace: MemoryReadingPace,
+): number | null {
+  const rate = MEMORY_READING_PACES.find(
+    (entry) => entry.id === pace,
+  )?.wordsPerMinute
+  if (!rate) return null
+  const words = text.trim().split(/\s+/).filter(Boolean).length
+  return Math.max(3000, Math.ceil((words * 60000) / rate))
+}
+
 export interface MemoryDisplaySettings {
+  readingPace: MemoryReadingPace
   textSize: MemoryTextSize
   reducedMotion: boolean
   highContrast: boolean
@@ -25,6 +50,7 @@ export interface MemoryDisplaySettings {
 export const MEMORY_DISPLAY_DEFAULTS: Readonly<MemoryDisplaySettings> =
   Object.freeze({
     textSize: 'normal',
+    readingPace: 'manual',
     reducedMotion: false,
     highContrast: false,
     musicVolume: 0.3,
@@ -43,8 +69,12 @@ export function sanitizeMemoryDisplay(raw: unknown): MemoryDisplaySettings {
     typeof input === 'number' && Number.isFinite(input)
       ? Math.max(0, Math.min(1, input))
       : fallback
+  const readingPace =
+    MEMORY_READING_PACES.find((pace) => pace.id === value.readingPace)?.id ??
+    MEMORY_DISPLAY_DEFAULTS.readingPace
   return {
     textSize,
+    readingPace,
     reducedMotion: value.reducedMotion === true,
     highContrast: value.highContrast === true,
     musicVolume: volume(value.musicVolume, MEMORY_DISPLAY_DEFAULTS.musicVolume),
@@ -77,6 +107,7 @@ export function saveMemoryDisplay(
     const clean = sanitizeMemoryDisplay(settings)
     if (
       clean.textSize === MEMORY_DISPLAY_DEFAULTS.textSize &&
+      clean.readingPace === MEMORY_DISPLAY_DEFAULTS.readingPace &&
       !clean.reducedMotion &&
       !clean.highContrast &&
       clean.musicVolume === MEMORY_DISPLAY_DEFAULTS.musicVolume &&

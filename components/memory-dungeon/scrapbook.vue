@@ -6,9 +6,20 @@
     data-testid="memory-open-scrapbook"
     aria-haspopup="dialog"
     :aria-expanded="open"
-    @click="open = true"
+    @click="openCollection('journey', $event)"
   >
     Scrapbook
+  </button>
+  <button
+    v-if="showAchievements"
+    type="button"
+    class="btn btn-sm btn-outline shrink-0"
+    data-testid="memory-open-achievements"
+    aria-haspopup="dialog"
+    :aria-expanded="open && selected === 'medals'"
+    @click="openCollection('medals', $event)"
+  >
+    Achievements
   </button>
   <Teleport to="body">
     <div
@@ -322,12 +333,19 @@ import { worldEvent } from '~/utils/memoryDungeon/overworldEventCatalog'
 import type { CompanionId } from '~/utils/memoryDungeon/party'
 import GameAchievementStrip from '~/components/achievements/game-achievement-strip.vue'
 
+defineProps<{ showAchievements?: boolean }>()
 const world = useMemoryWorldStore()
 const displaySettings = useMemoryDisplayStore()
 const open = ref(false)
 const trigger = ref<HTMLButtonElement | null>(null)
 const dialog = ref<HTMLElement | null>(null)
 const selected = ref('journey')
+let returnTarget: HTMLElement | null = null
+function openCollection(collection: string, event: MouseEvent): void {
+  selected.value = collection
+  returnTarget = event.currentTarget as HTMLElement
+  open.value = true
+}
 const realm = ref(0)
 const failed = reactive(new Set<string>())
 const earnedMedals = computed(() =>
@@ -400,6 +418,6 @@ watch(open, async (value, previous) => {
   if (value) {
     displaySettings.hydrate()
     dialog.value?.focus()
-  } else if (previous) trigger.value?.focus()
+  } else if (previous) (returnTarget ?? trigger.value)?.focus()
 })
 </script>

@@ -5,6 +5,7 @@ import {
   MEMORY_DISPLAY_KEY,
   loadMemoryDisplay,
   memoryDisplayClasses,
+  memoryReadingDelay,
   sanitizeMemoryDisplay,
   saveMemoryDisplay,
 } from '../memoryDungeon/displaySettings'
@@ -258,7 +259,7 @@ const scrapbook = readFileSync(
   'components/memory-dungeon/scrapbook.vue',
   'utf8',
 )
-assert.match(launcher, /<memory-dungeon-scrapbook\s*\/>/)
+assert.match(launcher, /<memory-dungeon-scrapbook\s+show-achievements\s*\/>/)
 assert.match(overworld, /<memory-dungeon-scrapbook\s*\/>/)
 assert.match(scrapbook, /world\.unlockedRealms\.includes\(realm\.value\)/)
 assert.match(
@@ -356,3 +357,27 @@ assert.match(launcher, /<memory-dungeon-reset-progress\s*\/>/)
 assert.match(resetPanel, /confirmation !== MEMORY_RESET_PHRASE/)
 assert.match(resetPanel, /window\.location\.reload\(\)/)
 assert.doesNotMatch(resetPanel, /localStorage\.clear\(|\$fetch/)
+
+assert.equal(
+  sanitizeMemoryDisplay({ readingPace: 'invalid' }).readingPace,
+  'manual',
+)
+assert.equal(sanitizeMemoryDisplay({ readingPace: 'fast' }).readingPace, 'fast')
+assert.equal(memoryReadingDelay('a short story', 'manual'), null)
+const readingText = Array.from({ length: 160 }, () => 'word').join(' ')
+assert.ok(
+  memoryReadingDelay(readingText, 'slow')! >
+    memoryReadingDelay(readingText, 'normal')!,
+)
+assert.ok(
+  memoryReadingDelay(readingText, 'normal')! >
+    memoryReadingDelay(readingText, 'fast')!,
+)
+assert.equal(memoryReadingDelay('one', 'fast'), 3000)
+saveMemoryDisplay(storage, { ...MEMORY_DISPLAY_DEFAULTS, readingPace: 'fast' })
+assert.equal(loadMemoryDisplay(storage).readingPace, 'fast')
+assert.ok(displayPanel.includes('data-testid="memory-reading-pace"'))
+assert.ok(launcher.includes('data-testid="memory-intro-pause"'))
+assert.ok(launcher.includes('onCleanup(() => clearTimeout(timer))'))
+assert.ok(scrapbook.includes('data-testid="memory-open-achievements"'))
+assert.ok(scrapbook.includes("openCollection('medals', $event)"))

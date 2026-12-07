@@ -543,3 +543,101 @@ export const EXPANDED_DELVE_ROOMS = [
     artKey: 'moment:drowned-crown',
   },
 ] as const
+
+/**
+ * Trophy cards (deepheart/t-036, Silas 2026-12-07 PT): "a monster defeated
+ * adds a new card to your deck. That card is worth renown, but also has some
+ * sort of benefit when played, so they aren't dead in the water." Every
+ * monster has one trophy family; renown and effect scale with its layer, and
+ * a boss trophy is worth the most. Trophies play free (no action), never
+ * upgrade, and are never sold in the market.
+ */
+const TROPHY_EFFECTS: Readonly<Record<1 | 2 | 3, readonly CardEffect[][]>> = {
+  1: [
+    [{ resource: 'attack', amount: 2 }],
+    [{ resource: 'gold', amount: 1 }],
+    [{ resource: 'draw', amount: 1 }],
+    [{ resource: 'guard', amount: 2 }],
+  ],
+  2: [
+    [{ resource: 'attack', amount: 3 }],
+    [{ resource: 'gold', amount: 2 }],
+    [
+      { resource: 'draw', amount: 1 },
+      { resource: 'attack', amount: 1 },
+    ],
+    [
+      { resource: 'guard', amount: 3 },
+      { resource: 'gold', amount: 1 },
+    ],
+  ],
+  3: [
+    [{ resource: 'attack', amount: 4 }],
+    [{ resource: 'gold', amount: 3 }],
+    [{ resource: 'draw', amount: 2 }],
+    [
+      { resource: 'guard', amount: 4 },
+      { resource: 'attack', amount: 2 },
+    ],
+  ],
+}
+const BOSS_TROPHIES: Readonly<
+  Record<string, { renown: number; effects: CardEffect[] }>
+> = {
+  warden: {
+    renown: 3,
+    effects: [
+      { resource: 'attack', amount: 3 },
+      { resource: 'gold', amount: 1 },
+    ],
+  },
+  brine: {
+    renown: 5,
+    effects: [
+      { resource: 'attack', amount: 4 },
+      { resource: 'draw', amount: 1 },
+    ],
+  },
+  king: {
+    renown: 7,
+    effects: [
+      { resource: 'attack', amount: 5 },
+      { resource: 'gold', amount: 2 },
+    ],
+  },
+}
+export const trophyFamilyId = (monsterId: string) => 'trophy-' + monsterId
+export const DELVE_TROPHIES = DELVE_MONSTERS.map((monster, index) => {
+  const depth = monster.depth as 1 | 2 | 3
+  const boss = BOSS_TROPHIES[monster.id]
+  return {
+    id: trophyFamilyId(monster.id),
+    monster: monster.id,
+    name: monster.name + ' Trophy',
+    artKey: (monster.boss ? 'boss-plate:' : 'enemy:') + monster.id,
+    renown: boss?.renown ?? depth,
+    /** Bosses and the toughest monsters also award a free upgrade. */
+    prize: monster.boss || monster.xp >= 5,
+    effects: boss?.effects ?? TROPHY_EFFECTS[depth][index % 4]!,
+  }
+})
+export const TROPHY_FAMILIES: CardFamily[] = DELVE_TROPHIES.map((trophy) => {
+  const face: CardFace = {
+    name: trophy.name,
+    artKey: trophy.artKey,
+    effects: trophy.effects,
+  }
+  return {
+    id: trophy.id,
+    kind: 'trophy',
+    cost: 0,
+    tiers: [face, face, face],
+  }
+})
+/** Every card a competitive deck can hold: market, starters and trophies. */
+export const COMPETITIVE_FAMILIES: CardFamily[] = [
+  ...DELVE_FAMILIES,
+  ...TROPHY_FAMILIES,
+]
+export const trophyRenown = (familyId: string) =>
+  DELVE_TROPHIES.find((trophy) => trophy.id === familyId)?.renown ?? 0

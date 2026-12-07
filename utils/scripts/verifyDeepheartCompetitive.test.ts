@@ -30,6 +30,7 @@ import {
   EXPANDED_DELVE_ROOMS,
   EXPANDED_DELVE_MARKET,
   LEGACY_DELVE_FAMILIES,
+  COMPETITIVE_FAMILIES,
 } from '../deepheart/deckbuilding/delveCatalog'
 import { deckEngine, deckSize } from '../deepheart/deckbuilding/deckEngine'
 
@@ -53,7 +54,7 @@ assert.equal(
   ).size,
   81,
 )
-const engine = deckEngine(DELVE_FAMILIES)
+const engine = deckEngine(COMPETITIVE_FAMILIES)
 
 const compatibilityConfig: MatchConfig = {
   id: 'delve-compatibility',
@@ -410,7 +411,7 @@ console.log(
   'Deepheart: 18 current catalog competitive simulations with market/room variety and legacy replay preserved.',
 )
 
-assert.equal(current.contentVersion, 'delve-competitive-4')
+assert.equal(current.contentVersion, 'delve-competitive-5')
 assert.equal(
   competitiveRulesFor({
     ...currentConfig,

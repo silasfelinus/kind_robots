@@ -2,7 +2,7 @@ name: Superfamous City Versus browser
 on:
   pull_request:
     paths:
-      - 'components/superfamous/superfamous-city-*.vue'
+      - 'components/superfamous/**/superfamous-city-*.vue'
       - 'utils/superfamous/**'
       - 'stores/superfamousArtStore.ts'
       - 'assets/css/superfamous-table.css'

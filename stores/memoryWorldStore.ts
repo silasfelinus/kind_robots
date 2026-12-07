@@ -1,3 +1,4 @@
+import { useQuestStore } from './questStore'
 import { defineStore } from 'pinia'
 import {
   availableParty,
@@ -230,6 +231,7 @@ import {
 import type { HoshimoriWarmProgress } from '~/utils/memoryDungeon/hoshimoriWarm'
 import type { FurnaceProgress } from '~/utils/memoryDungeon/furnaceOfNames'
 import type { NightProgress } from '~/utils/memoryDungeon/hoshimoriNight'
+import { concludeHoshimoriWarm } from '~/utils/memoryDungeon/hoshimoriWarmCompletion'
 import { concludeHoshimoriNight } from '~/utils/memoryDungeon/hoshimoriNightCompletion'
 import { briarLossContinuation } from '~/utils/memoryDungeon/lossContinuations'
 import {
@@ -548,8 +550,20 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   }
   function syncCompletedRealities(): void {
     const completed = [...campaign.value.completed]
-    if (!restoring && knownCompleted)
+    if (!restoring && knownCompleted) {
+      const newlyCompleted = completed.filter(
+        (id) => !knownCompleted?.includes(id),
+      )
       awardSite(memoryCompletionDeeds(knownCompleted, completed))
+      if (import.meta.client && newlyCompleted.length) {
+        // Durable receipts keep checkpoint rewinds and repeated completion
+        // from counting the same reality twice for the evergreen quest.
+        for (const id of newlyCompleted)
+          useQuestStore().recordReceipt('memory-dungeon', 'realm:' + id, [
+            'realm-completed',
+          ])
+      }
+    }
     knownCompleted = completed
   }
   function syncAchievements(
@@ -1075,6 +1089,18 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     if (next === earthChronicle.value) return
     earthChronicle.value = next
     persistEarthChronicle()
+  }
+
+  function finishHoshimoriWarmReality(
+    progress: HoshimoriWarmProgress,
+  ): boolean {
+    const next = concludeHoshimoriWarm(campaign.value, progress)
+    if (!next) return false
+    syncHoshimoriPhoto(progress.choices)
+    syncHoshimoriAchievements(progress)
+    campaign.value = next
+    persistReality()
+    return true
   }
 
   function finishHoshimoriNightReality(
@@ -2893,6 +2919,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     finishScyllaReality,
     syncHoshimoriNightAchievements,
     syncHoshimoriNightPhoto,
+    finishHoshimoriWarmReality,
     finishHoshimoriNightReality,
     activeReality,
     dark,

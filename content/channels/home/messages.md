@@ -10,6 +10,7 @@ subtitle: Your conversations
 description: Private conversations with other members, with unread badges and read receipts.
 summary: Read private member messages.
 icon: kind-icon:message
+titleArt: /title-art/home-messages.webp
 route: /messages
 sort: 90
 requiredPermission: authenticated

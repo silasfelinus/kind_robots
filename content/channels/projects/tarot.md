@@ -8,6 +8,7 @@ subtitle: Daily readings, horoscope and your birth chart
 description: Three automatic tarot readings every day from the 78-card Kind Oracle, a daily horoscope from your Sun, Moon and rising sign, and an in-depth natal chart with houses and aspects.
 summary: Tarot, horoscope and your birth chart.
 icon: kind-icon:cards
+titleArt: /title-art/projects-tarot.webp
 image: /images/art/resources.webp
 route: /play/tarot
 sort: 55

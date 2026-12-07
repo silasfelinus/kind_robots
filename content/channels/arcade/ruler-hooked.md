@@ -8,6 +8,7 @@ subtitle: Fish first. Govern eventually. The kingdom can wait.
 description: A fishing-and-kingdom game where you cast for fish, answer the decisions your advisor brings, and steer a seaside realm toward one of several endings.
 summary: Fish, rule, and reshape the shore.
 icon: kind-icon:water
+titleArt: /title-art/arcade-ruler-hooked.webp
 image: /images/channels/admin/ruler-hooked.webp
 route: /play/ruler-hooked
 sort: 143

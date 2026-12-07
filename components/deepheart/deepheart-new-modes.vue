@@ -19,11 +19,7 @@
           >
             How to play
           </button>
-          <span>{{ kind === 'solo' ? 'Solo Delve' : 'Versus' }}</span>
-          <span v-if="solo"
-            >Depth {{ solo.depth }} · {{ solo.hp }}/{{ solo.maxHp }} HP ·
-            {{ solo.gold }} gold</span
-          >
+          <span>Versus</span>
           <span v-if="board"
             >Depth {{ board.depth }} · Round {{ board.round }}</span
           >
@@ -33,63 +29,36 @@
           class="online-lobby versus-setup"
           data-testid="dh-versus-setup"
         >
-          <h2>Choose your rivals</h2>
-          <p>
-            Seat one to three rivals. CPU delvers move at once; friends take
-            their turns whenever they visit.
-          </p>
-          <div class="online-seats">
-            <span class="seat-tag seat-you">You</span>
+          <header class="setup-head">
+            <h2>Choose your rivals</h2>
+            <p>Tap a seat: empty, CPU delver or friend.</p>
+          </header>
+          <DeepheartSeatSplit
+            v-model:seats="seats"
+            class="setup-split"
+            :friends="friends"
+            :you-name="userStore.username"
+            :you-avatar="userStore.avatarImage"
+            :busy="onlineBusy"
+          />
+          <div class="setup-actions">
             <button
-              v-for="(opponent, index) in opponents"
-              :key="index"
-              class="seat-tag seat-rival"
-              :aria-label="'Remove ' + opponentName(opponent)"
-              @click="opponents.splice(index, 1)"
+              class="dh-go"
+              data-testid="dh-versus-start"
+              :disabled="onlineBusy || !opponents.length"
+              @click="startVersus"
             >
-              {{ opponentName(opponent) }} ×
+              Begin the delve · {{ opponents.length + 1 }} seats
             </button>
             <button
-              v-if="opponents.length < 3"
-              class="seat-tag seat-add"
-              data-testid="dh-versus-add-cpu"
-              @click="opponents.push('cpu')"
+              v-if="hasCpuSave"
+              class="setup-continue"
+              data-testid="dh-versus-continue"
+              @click="continueCpu"
             >
-              + CPU
+              Continue your CPU delve
             </button>
-            <select
-              v-if="opponents.length < 3 && friendsAvailable.length"
-              v-model="addFriend"
-              class="seat-tag seat-add"
-              aria-label="Seat a friend"
-              @change="addOpponent"
-            >
-              <option :value="null">+ Friend</option>
-              <option
-                v-for="friend in friendsAvailable"
-                :key="friend.id"
-                :value="friend.id"
-              >
-                {{ friend.username }}
-              </option>
-            </select>
           </div>
-          <button
-            class="dh-go"
-            data-testid="dh-versus-start"
-            :disabled="onlineBusy || !opponents.length"
-            @click="startVersus"
-          >
-            Begin the delve
-          </button>
-          <button
-            v-if="hasCpuSave"
-            class="seat-tag seat-add"
-            data-testid="dh-versus-continue"
-            @click="continueCpu"
-          >
-            Continue your CPU delve
-          </button>
           <p v-if="online.account.value === null">
             Sign in to delve against CPU rivals or friends.
           </p>
@@ -121,46 +90,14 @@
           </template>
           <template v-else-if="!onlineMatch">
             <h2>Choose your rivals</h2>
-            <div class="online-seats">
-              <button
-                v-for="(opponent, index) in opponents"
-                :key="index"
-                class="btn btn-sm"
-                :disabled="onlineBusy"
-                @click="opponents.splice(index, 1)"
-              >
-                {{ opponentName(opponent) }} ×
-              </button>
-              <button
-                v-if="opponents.length < 3"
-                class="btn btn-sm"
-                @click="opponents.push('cpu')"
-              >
-                + CPU
-              </button>
-              <select
-                v-if="opponents.length < 3"
-                v-model="addFriend"
-                class="select select-sm"
-                aria-label="Select friend"
-              >
-                <option :value="null">Choose friend</option>
-                <option
-                  v-for="friend in friendsAvailable"
-                  :key="friend.id"
-                  :value="friend.id"
-                >
-                  {{ friend.username }}
-                </option>
-              </select>
-              <button
-                v-if="addFriend !== null && opponents.length < 3"
-                class="btn btn-sm"
-                @click="addOpponent"
-              >
-                + Friend
-              </button>
-            </div>
+            <DeepheartSeatSplit
+              v-model:seats="seats"
+              class="setup-split"
+              :friends="friends"
+              :you-name="userStore.username"
+              :you-avatar="userStore.avatarImage"
+              :busy="onlineBusy"
+            />
             <button
               class="btn btn-sm btn-primary"
               :disabled="onlineBusy || !opponents.length"
@@ -228,41 +165,29 @@
             </button>
           </template>
         </div>
-        <div v-else-if="!solo && !record && !onlineMode" class="opening">
-          <h2>
-            {{ kind === 'solo' ? 'Choose your delver' : 'Choose your rivals' }}
-          </h2>
-          <div
-            v-if="kind === 'cpu'"
-            class="flex flex-wrap justify-center gap-2"
-          >
+        <div
+          v-else-if="!record && !onlineMode"
+          class="online-lobby versus-setup"
+        >
+          <header class="setup-head">
+            <h2>Choose your rivals</h2>
+            <p>Tap a seat to fill or empty it.</p>
+          </header>
+          <DeepheartSeatSplit
+            v-model:seats="seats"
+            class="setup-split"
+            :friends="[]"
+            :you-name="userStore.username"
+            :you-avatar="userStore.avatarImage"
+          />
+          <div class="setup-actions">
             <button
-              v-for="count in [2, 3, 4]"
-              :key="count"
-              class="btn btn-primary"
-              @click="startCpu(count)"
+              class="dh-go"
+              data-testid="dh-cpu-start"
+              @click="startCpu(opponents.length + 1)"
             >
-              {{ count - 1 }} CPU {{ count === 2 ? 'rival' : 'rivals' }}
+              Begin the delve · {{ opponents.length + 1 }} seats
             </button>
-          </div>
-        </div>
-        <div v-else-if="solo" class="stage-focus">
-          <div v-if="solo.enemy" class="enemy-focus">
-            <img
-              :src="enemyImage(solo.enemy.id)"
-              :alt="monsterName(solo.enemy.id)"
-            />
-            <div class="enemy-caption">
-              <strong>{{ monsterName(solo.enemy.id) }}</strong
-              ><span
-                >{{ solo.enemy.hp }}/{{ solo.enemy.maxHp }} HP · Incoming
-                {{ solo.enemy.intent }}</span
-              >
-            </div>
-          </div>
-          <div v-else class="opening">
-            <h2>{{ phaseTitle }}</h2>
-            <p v-if="finished">{{ solo.defeated }} enemies defeated</p>
           </div>
         </div>
         <div v-else-if="board" class="stage-focus competitive">
@@ -277,7 +202,8 @@
                 >{{
                   player.id === ownSeat ? 'You' : 'Rival ' + player.id.slice(-1)
                 }}
-                · {{ player.loot + player.earnedXp - player.wounds }} pts</span
+                · {{ player.score }}
+                {{ board.trophies ? 'renown' : 'pts' }}</span
               >
             </div>
           </div>
@@ -295,7 +221,15 @@
             <p>
               {{
                 board.result.scores
-                  .map((score) => score.id + ': ' + score.score)
+                  .map(
+                    (score) =>
+                      (score.id === ownSeat
+                        ? 'You'
+                        : 'Rival ' + score.id.slice(-1)) +
+                      ': ' +
+                      score.score +
+                      (board?.trophies ? ' renown' : ''),
+                  )
                   .join(' · ')
               }}
             </p>
@@ -309,19 +243,28 @@
               <img :src="enemyImage(enemy.id)" :alt="enemy.name" />
               <div class="enemy-caption">
                 <strong>{{ enemy.name }}</strong
-                ><span>{{ enemy.hp }} HP · {{ enemy.attack }} attack</span>
+                ><span v-if="board.trophies"
+                  >Strength {{ enemy.hp }} · {{ enemy.renown }} renown{{
+                    enemy.prize ? ' · free upgrade' : ''
+                  }}</span
+                ><span v-else
+                  >{{ enemy.hp }} HP · {{ enemy.attack }} attack</span
+                >
               </div>
             </div>
           </div>
         </div>
-        <div v-if="solo?.phase === 'combat'" class="meters">
-          Energy {{ solo.energy }} · Attack {{ solo.deck.attack }} · Guard
-          {{ solo.deck.guard }} · XP {{ solo.deck.xp }}
-        </div>
-        <div v-else-if="board?.own" class="meters">
+        <div v-if="board?.own" class="meters" data-testid="dh-versus-meters">
           {{ board.own.phase }} · Actions {{ board.own.actions }} · Attack
           {{ board.own.attack }} · Guard {{ board.own.guard }} · Gold
-          {{ board.own.gold }} · XP {{ board.own.xp }}
+          {{ board.own.gold }}
+          <template v-if="board.trophies">
+            · Buys {{ board.own.buys }} · Renown {{ ownPlayer?.score ?? 0
+            }}<template v-if="ownPlayer?.upgrades">
+              · Free upgrades {{ ownPlayer.upgrades }}</template
+            >
+          </template>
+          <template v-else> · XP {{ board.own.xp }}</template>
         </div>
       </div>
     </div>
@@ -387,7 +330,7 @@
           ▶
         </button>
         <button
-          v-if="solo || record || onlineBoard"
+          v-if="record || onlineBoard"
           class="btn btn-xs btn-ghost"
           @click="showDeck = !showDeck"
         >
@@ -495,6 +438,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import DeepheartModeHelp from './deepheart-mode-help.vue'
+import DeepheartSeatSplit, { type Seat } from './deepheart-seat-split.vue'
 import {
   newDelveAudioMood,
   newDelveActionCue,
@@ -507,23 +451,16 @@ import { useOnlineGameMatch } from '~/stores/helpers/onlineGameMatch'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
 import {
   CREW_DELVERS,
-  DELVE_FAMILIES,
+  COMPETITIVE_FAMILIES,
   DELVE_HEROES,
   DELVE_MONSTERS,
+  trophyRenown,
 } from '~/utils/deepheart/deckbuilding/delveCatalog'
 import type { CardTier } from '~/utils/deepheart/deckbuilding/deckEngine'
 import { CHARACTERS, ROLES } from '~/utils/deepheart/roster'
 import {
-  createSoloDelve,
-  applySoloCommand,
-  restoreSoloDelve,
-  soloLegalActions,
-  soloCardFace,
-  type SoloCommand,
-  type SoloDelveState,
-} from '~/utils/deepheart/deckbuilding/soloDelve'
-import {
   competitiveRulesFor,
+  UPGRADE_GOLD,
   type DelveCommand,
 } from '~/utils/deepheart/deckbuilding/competitiveDelve'
 import {
@@ -535,12 +472,14 @@ import {
   type MatchConfig,
 } from '~/utils/multiplayer/match'
 
+// Solo Delve is retired (Silas, 2026-12-07 PT: "We should just kill solo
+// delve"); single matches against CPUs or friends are the game.
 // 'versus' opens the rival-seat screen (Silas, 2026-12-06 PT: "Versus delve
 // and online are the same, you can choose humans or cpus, the next screen
 // should handle that"); all-CPU seats play locally, any friend goes online.
 // 'cpu' and 'online' still enter those boards directly.
-const props = defineProps<{ mode: 'solo' | 'versus' | 'cpu' | 'online' }>()
-const kind = ref<'solo' | 'setup' | 'cpu' | 'online'>(
+const props = defineProps<{ mode: 'versus' | 'cpu' | 'online' }>()
+const kind = ref<'setup' | 'cpu' | 'online'>(
   props.mode === 'versus' ? 'setup' : props.mode,
 )
 const hasCpuSave = ref(false)
@@ -550,7 +489,6 @@ const emit = defineEmits<{
   cue: [cue: DeepheartCue]
 }>()
 const helpOpen = ref(false)
-const solo = shallowRef<SoloDelveState | null>(null)
 type LocalMatch = ReturnType<typeof newCpuMatch>
 const record = shallowRef<LocalMatch | null>(null)
 const activeRules = computed(() => competitiveRulesFor(record.value?.config))
@@ -583,25 +521,11 @@ const onlineBoard = computed(() =>
 const ownSeat = computed(() =>
   onlineMode.value ? onlineMatch.value?.seatId : 'human',
 )
-const opponents = ref<(number | 'cpu')[]>(['cpu'])
-const friendsAvailable = computed(() =>
-  friends.value.filter((friend) => !opponents.value.includes(friend.id)),
+// deepheart/t-037: three rival quadrants, each Empty, CPU or a friend.
+const seats = ref<Seat[]>(['cpu', null, null])
+const opponents = computed(() =>
+  seats.value.filter((seat): seat is number | 'cpu' => seat !== null),
 )
-const addFriend = ref<number | null>(null)
-function addOpponent() {
-  if (
-    opponents.value.length < 3 &&
-    addFriend.value !== null &&
-    !opponents.value.includes(addFriend.value)
-  )
-    opponents.value.push(addFriend.value)
-  addFriend.value = null
-}
-function opponentName(id: number | 'cpu') {
-  return id === 'cpu'
-    ? 'CPU delver'
-    : (friends.value.find((friend) => friend.id === id)?.username ?? 'Friend')
-}
 function matchLabel(turn: string) {
   return turn === 'your-turn'
     ? 'Your turn'
@@ -649,60 +573,33 @@ const board = computed(() =>
           ?.board ?? null)
       : null,
 )
+const ownPlayer = computed(() =>
+  board.value?.players.find((entry) => entry.id === ownSeat.value),
+)
 const finished = computed(
   () =>
-    solo.value?.phase === 'victory' ||
-    solo.value?.phase === 'defeat' ||
     !!board.value?.result ||
     (onlineMode.value &&
       ['finished', 'resigned'].includes(onlineMatch.value?.status ?? '')),
 )
 watch(
-  () => newDelveAudioMood(solo.value, board.value, finished.value),
+  () => newDelveAudioMood(board.value, finished.value),
   (mood) => emit('mood', mood),
   { immediate: true },
 )
 function actionCue(command: string) {
-  const outcome =
-    solo.value?.phase === 'victory'
+  const outcome = board.value?.result
+    ? board.value.result.winners.includes(ownSeat.value ?? '')
       ? 'victory'
-      : solo.value?.phase === 'defeat'
-        ? 'defeat'
-        : board.value?.result
-          ? board.value.result.winners.includes(ownSeat.value ?? '')
-            ? 'victory'
-            : 'defeat'
-          : null
+      : 'defeat'
+    : null
   emit('cue', newDelveActionCue(command, outcome))
 }
-const phaseTitle = computed(
-  () =>
-    ({
-      route: 'Choose your path',
-      combat: 'Fight',
-      reward: 'Claim a reward',
-      shop: 'The merchant',
-      camp: 'Rest or evolve',
-      puzzle: 'A sealed passage',
-      treasure: 'Hidden treasure',
-      victory: 'The heart is yours',
-      defeat: 'The dungeon claims another',
-    })[solo.value?.phase ?? 'route'],
-)
 const sceneArt = computed(() =>
-  art(
-    solo.value?.phase === 'camp'
-      ? 'room:camp'
-      : solo.value?.phase === 'puzzle'
-        ? 'room:puzzle'
-        : solo.value?.phase === 'treasure' || solo.value?.phase === 'reward'
-          ? 'room:treasure'
-          : solo.value?.enemy || record.value || onlineBoard.value
-            ? 'room:fight'
-            : 'premise',
-  ),
+  art(record.value || onlineBoard.value ? 'room:fight' : 'premise'),
 )
-const family = (id: string) => DELVE_FAMILIES.find((entry) => entry.id === id)!
+const family = (id: string) =>
+  COMPETITIVE_FAMILIES.find((entry) => entry.id === id)!
 const face = (id: string, tier: CardTier) => family(id).tiers[tier - 1]!
 const cardArt = (id: string, tier: CardTier) => art(face(id, tier).artKey)
 const effects = (id: string, tier: CardTier) =>
@@ -712,13 +609,7 @@ const effects = (id: string, tier: CardTier) =>
 const monsterName = (id: string) =>
   DELVE_MONSTERS.find((entry) => entry.id === id)?.name ?? id
 const enemyImage = (id: string) => art('enemy:' + id) ?? art('boss-plate:' + id)
-const collection = computed(() =>
-  solo.value
-    ? (['hand', 'draw', 'discard', 'played'] as const).flatMap(
-        (zone) => solo.value!.deck.zones[zone],
-      )
-    : (board.value?.own?.collection ?? []),
-)
+const collection = computed(() => board.value?.own?.collection ?? [])
 const visibleCollection = computed(() =>
   collection.value.slice(page.value * PAGE_SIZE, (page.value + 1) * PAGE_SIZE),
 )
@@ -728,8 +619,7 @@ type Choice = {
   detail: string
   image?: string
   family?: string
-  command?: SoloCommand | DelveCommand
-  hero?: string
+  command?: DelveCommand
   portrait?: boolean
 }
 /** Role and the two cards that set this delver's deck apart. */
@@ -748,7 +638,7 @@ function crewDetail(id: string): string {
   return ROLES[delver.role].label + ' · ' + cards
 }
 function cardChoice(
-  command: SoloCommand | DelveCommand,
+  command: DelveCommand,
   id: string,
   tier: CardTier,
   prefix = '',
@@ -764,87 +654,7 @@ function cardChoice(
   }
 }
 const choices = computed<Choice[]>(() => {
-  if (!onlineMode.value && !solo.value && !record.value)
-    return kind.value === 'solo'
-      ? DELVE_HEROES.map((hero) => ({
-          key: hero.id,
-          hero: hero.id,
-          title: hero.name,
-          detail: heroDetail(hero.id),
-          image: art(hero.artKey),
-          portrait: true,
-        }))
-      : []
-  if (solo.value) {
-    const state = solo.value
-    return soloLegalActions(state).map((command) => {
-      if (command.type === 'door') {
-        const door = state.doors.find((entry) => entry.id === command.id)!
-        return {
-          key: command.id,
-          title: door.monster ? monsterName(door.monster) : door.kind,
-          detail: door.kind,
-          image: door.monster
-            ? enemyImage(door.monster)
-            : art('room:' + (door.kind === 'shop' ? 'choice' : door.kind)),
-          command,
-        }
-      }
-      if (
-        command.type === 'play' ||
-        command.type === 'remove' ||
-        command.type === 'evolve'
-      ) {
-        const card = collection.value.find((entry) => entry.id === command.id)!
-        return cardChoice(
-          command,
-          card.family,
-          card.tier,
-          command.type === 'play' ? '' : command.type + ' ',
-          command.type === 'play'
-            ? (soloCardFace(state, card.id)?.energy ?? 0) +
-                ' energy · ' +
-                effects(card.family, card.tier)
-            : undefined,
-        )
-      }
-      if (command.type === 'take' || command.type === 'buy')
-        return cardChoice(
-          command,
-          command.id,
-          1,
-          command.type === 'buy' ? 'Buy ' : '',
-          command.type === 'buy'
-            ? family(command.id).cost + 2 + ' gold · ' + effects(command.id, 1)
-            : undefined,
-        )
-      return {
-        key: command.type,
-        title:
-          (
-            {
-              'end-turn': 'Resolve combat',
-              leave: 'Continue',
-              heal: 'Heal 14 HP',
-              solve: 'Solve safely',
-              force: 'Force passage',
-              open: 'Open treasure',
-            } as Record<string, string>
-          )[command.type] ?? command.type,
-        detail: command.type === 'end-turn' ? 'Attack, block, draw' : '',
-        image: art(
-          command.type === 'heal'
-            ? 'room:camp'
-            : command.type === 'open'
-              ? 'room:treasure'
-              : command.type === 'solve' || command.type === 'force'
-                ? 'room:puzzle'
-                : 'room:choice',
-        ),
-        command,
-      }
-    })
-  }
+  if (!onlineMode.value && !record.value) return []
   const view = onlineMode.value
     ? onlineMatch.value
     : record.value && playerId.value !== null
@@ -871,11 +681,31 @@ const choices = computed<Choice[]>(() => {
     }
     if (command.type === 'play' || command.type === 'evolve') {
       const card = collection.value.find((entry) => entry.id === command.id)!
+      const trophies = !!view.board?.trophies
+      if (command.type === 'evolve' && trophies)
+        return cardChoice(
+          command,
+          card.family,
+          card.tier,
+          'Upgrade ',
+          (ownPlayer.value?.upgrades
+            ? 'Free prize'
+            : UPGRADE_GOLD[card.tier as 1 | 2] + ' gold + a buy') +
+            ' → tier ' +
+            (card.tier + 1) +
+            ': ' +
+            effects(card.family, (card.tier + 1) as CardTier),
+        )
       return cardChoice(
         command,
         card.family,
         card.tier,
         command.type === 'evolve' ? 'Evolve ' : '',
+        command.type === 'play' && trophyRenown(card.family)
+          ? trophyRenown(card.family) +
+              ' renown · free · ' +
+              effects(card.family, card.tier)
+          : undefined,
       )
     }
     if (command.type === 'buy')
@@ -886,14 +716,28 @@ const choices = computed<Choice[]>(() => {
         'Buy ',
         family(command.id).cost + ' gold · ' + effects(command.id, 1),
       )
-    if (command.type === 'fight')
+    if (command.type === 'fight') {
+      const target = view.board?.monsters.find(
+        (entry) => entry.id === command.id,
+      )
       return {
         key: command.id,
-        title: monsterName(command.id),
-        detail: 'Attack monster',
+        title: 'Defeat ' + monsterName(command.id),
+        detail:
+          view.board?.trophies && target
+            ? 'Spend ' +
+              target.hp +
+              ' attack · +' +
+              target.renown +
+              ' renown trophy · +' +
+              Math.floor(target.loot / 2) +
+              ' gold' +
+              (target.prize ? ' · free upgrade' : '')
+            : 'Attack monster',
         image: enemyImage(command.id),
         command,
       }
+    }
     if (command.type === 'room') {
       const target = board.value?.rooms.find((entry) => entry.id === command.id)
       return {
@@ -955,10 +799,7 @@ function newCpuMatch(count: number, seed = Date.now()) {
 function save() {
   if (kind.value === 'online' || kind.value === 'setup') return
   try {
-    store.writeModeSave(
-      kind.value,
-      kind.value === 'solo' ? solo.value : record.value,
-    )
+    store.writeModeSave(kind.value, record.value)
   } catch {
     error.value = 'Unable to save on this device.'
   }
@@ -972,7 +813,6 @@ function startCpu(count: number) {
   save()
 }
 function restart() {
-  solo.value = null
   record.value = null
   page.value = 0
   showDeck.value = false
@@ -1002,10 +842,7 @@ async function choose(choice: Choice) {
   busy.value = true
   error.value = ''
   try {
-    if (choice.hero) solo.value = createSoloDelve(Date.now(), choice.hero)
-    else if (solo.value && choice.command)
-      solo.value = applySoloCommand(solo.value, choice.command as SoloCommand)
-    else if (record.value && choice.command) {
+    if (record.value && choice.command) {
       const current = record.value
       if (playerId.value === null) throw new Error('Sign in to continue.')
       const rules = competitiveRulesFor(current.config)
@@ -1068,33 +905,29 @@ function closeOnline() {
 async function restoreLocal() {
   try {
     if (kind.value === 'cpu') await userStore.initialize()
-    const mode = kind.value === 'solo' ? 'solo' : 'cpu'
-    const raw = store.readModeSave(mode)
+    const raw = store.readModeSave('cpu')
     if (!raw || raw === 'null') return
-    if (mode === 'solo') solo.value = restoreSoloDelve(JSON.parse(raw))
-    else {
-      const saved = JSON.parse(raw) as LocalMatch
-      if (
-        playerId.value === null ||
-        !saved.config.seats.some(
-          (seat) =>
-            seat.kind === 'human' &&
-            seat.id === 'human' &&
-            seat.userId === playerId.value,
-        )
-      ) {
-        error.value =
-          'Sign in as the original player or start a new competitive delve.'
-        return
-      }
-      record.value = replayMatch(
-        saved.config,
-        competitiveRulesFor(saved.config),
-        saved.events,
+    const saved = JSON.parse(raw) as LocalMatch
+    if (
+      playerId.value === null ||
+      !saved.config.seats.some(
+        (seat) =>
+          seat.kind === 'human' &&
+          seat.id === 'human' &&
+          seat.userId === playerId.value,
       )
-      cpuTurns()
-      save()
+    ) {
+      error.value =
+        'Sign in as the original player or start a new competitive delve.'
+      return
     }
+    record.value = replayMatch(
+      saved.config,
+      competitiveRulesFor(saved.config),
+      saved.events,
+    )
+    cpuTurns()
+    save()
   } catch {
     error.value = 'This local save is incompatible. Start a new run.'
   }
@@ -1290,9 +1123,56 @@ onMounted(async () => {
 .game-card img.portrait {
   object-position: 50% 12%;
 }
-.versus-setup p {
-  max-width: 34rem;
+/* deepheart/t-037: the setup is the whole stage. A short header, the
+   four-way seat split, then one large action bar. */
+.versus-setup {
+  align-items: stretch;
+  overflow: hidden;
+}
+.setup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2rem 0.8rem;
+}
+.setup-head p {
+  margin: 0;
   opacity: 0.85;
+}
+.setup-split {
+  flex: 1;
+  width: 100%;
+  min-height: min(26rem, 60vh);
+}
+.setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.setup-actions .dh-go {
+  flex: 1 1 16rem;
+  max-width: 32rem;
+  min-height: 3.25rem;
+  font-size: clamp(1.05rem, 2.6cqmin, 1.4rem);
+}
+.setup-continue {
+  min-height: 3.25rem;
+  padding: 0.4rem 1.2rem;
+  border: 2px solid #c99a5a;
+  border-radius: 0.8rem;
+  background: #2b1d2a;
+  color: #ffe6b0;
+  font-weight: 700;
+}
+.versus-setup > p {
+  margin: 0;
+  opacity: 0.85;
+}
+.versus-setup .online-inbox {
+  flex: none;
+  max-height: 6rem;
 }
 .seat-tag {
   display: inline-flex;

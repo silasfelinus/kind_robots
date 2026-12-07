@@ -8,6 +8,7 @@ subtitle: Feed the things in the tank
 description: A darkly funny aquarium. Every fed creature drops coins; tap them, buy more creatures, and fill the tank.
 summary: Raise strange creatures in the deep.
 icon: kind-icon:fish
+titleArt: /title-art/arcade-aquarium.webp
 image: /images/channels/admin/aquarium.webp
 route: /play/aquarium
 sort: 120

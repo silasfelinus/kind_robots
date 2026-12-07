@@ -40,6 +40,28 @@
           >
             ACTIVATE
           </button>
+          <label
+            v-if="own && AUTO_POWER_TEAMS.has(team)"
+            class="sc-power-auto"
+            :data-testid="'slime-auto-power-' + team"
+          >
+            <input
+              type="checkbox"
+              :checked="lab.autoPowerTeams.includes(team)"
+              @change="
+                lab.setAutoPower(
+                  team,
+                  ($event.target as HTMLInputElement).checked,
+                )
+              "
+            />
+            <span
+              >Auto-activate when OVERCHARGED<small
+                >Fires on your turn the moment it is eligible. Remembered on
+                this device.</small
+              ></span
+            >
+          </label>
         </div>
       </article>
     </div>
@@ -54,7 +76,12 @@ import {
   clashPowerSpent,
   type ClashState,
 } from '~/utils/slimeCity/clash'
-import { factionPower, OVERCHARGE_RULE } from '~/utils/slimeCity/factionPowers'
+import {
+  AUTO_POWER_TEAMS,
+  factionPower,
+  OVERCHARGE_RULE,
+} from '~/utils/slimeCity/factionPowers'
+import { useSlimeCityStore } from '~/stores/slimeCity'
 import { TEAMS, type Side, type TeamId } from '~/utils/slimeCity/prototypes'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
 
@@ -66,7 +93,11 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; activate: [team: TeamId] }>()
 const dialog = ref<HTMLDialogElement | null>(null)
-onMounted(() => dialog.value?.showModal())
+const lab = useSlimeCityStore()
+onMounted(() => {
+  lab.hydrateAutoPower()
+  dialog.value?.showModal()
+})
 const teams = computed(() => clashPowers(props.game, props.side))
 const charged = computed(() => clashOvercharged(props.game, props.side))
 function crew(team: TeamId) {
@@ -149,5 +180,34 @@ function status(team: TeamId): string {
 .sc-power-content button:disabled {
   background: #52665e;
   color: #e1eee6;
+}
+.sc-power-auto {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 0.2rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #c5ff5966;
+  border-radius: 0.5rem;
+  background: #0b1f26;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sc-power-auto input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  accent-color: #c5ff59;
+  cursor: pointer;
+}
+.sc-power-auto span {
+  display: grid;
+  gap: 0.1rem;
+}
+.sc-power-auto small {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #b9cfc6;
 }
 </style>

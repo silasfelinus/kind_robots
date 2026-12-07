@@ -118,3 +118,29 @@ export function writeShowPaidPreference(on: boolean): void {
     // Storage can be disabled; the in-memory choice still works.
   }
 }
+
+const AUTO_POWER_KEY = 'kr-slime-city-auto-power-v1'
+
+/** Crews whose power this device fires by itself once OVERCHARGED. */
+export function readAutoPowerPreference(): string[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const value: unknown = JSON.parse(
+      window.localStorage.getItem(AUTO_POWER_KEY) ?? '[]',
+    )
+    return Array.isArray(value)
+      ? value.filter((team): team is string => typeof team === 'string')
+      : []
+  } catch {
+    return []
+  }
+}
+
+export function writeAutoPowerPreference(teams: string[]): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(AUTO_POWER_KEY, JSON.stringify(teams))
+  } catch {
+    // Storage can be disabled; the in-memory choice still works.
+  }
+}

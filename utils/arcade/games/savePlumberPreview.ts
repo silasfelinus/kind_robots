@@ -121,6 +121,7 @@ import {
   type PlumberRunMemory,
   type PlumberSave,
   type PlumberSlot,
+  type PlumberTool,
 } from './savePlumberSave'
 import {
   completionPercent,
@@ -226,6 +227,16 @@ const TALL = 20
 const HERO_SPRITE = 36
 const START_LIVES = 3
 const HEARTS = 3
+const CHANDLER_STOCK = [
+  { item: 'tidecoat', label: 'Tidecoat vial', price: 20 },
+  { item: 'springstep', label: 'Springstep vial', price: 20 },
+  { item: 'gurgle-whistle', label: 'Gurgle Whistle', price: 15 },
+  { item: 'spare-heart', label: 'Spare Heart', price: 15 },
+] as const satisfies readonly {
+  item: PlumberTool
+  label: string
+  price: number
+}[]
 const LAST_WORLD = stageWorld(CAMPAIGN[CAMPAIGN.length - 1]!.code)
 
 /** The opening: painted cutscene, then two caption lines; `{name}` is the heroine. */
@@ -342,6 +353,7 @@ type Mode =
   | 'select'
   | 'name'
   | 'map'
+  | 'shop'
   | 'story'
   | 'intro'
   | 'play'
@@ -587,6 +599,12 @@ type Pickup = {
 }
 /** How long a dropped reserve power drifts before it is lost (frames). */
 export const RESERVE_DROP_FRAMES = 300
+/** Harvest Wind: how many fruit avalanche, and its timing (frames). */
+export const HARVEST_FRUIT = 7
+export const HARVEST_DROP_FRAMES = 30
+export const HARVEST_PERIOD_FRAMES = 420
+/** How far above the chute's top the canopy hangs its fruit (rows). */
+export const HARVEST_CANOPY_ROWS = 3
 type Gust = { x: number; y: number; dir: number; life: number }
 /** A brass key: carried one at a time, it opens one padlocked bolt. */
 export type BrassKey = {
@@ -613,7 +631,18 @@ export type Springfruit = {
   homeY: number
   state: 'resting' | 'held' | 'flying'
   squash: number
+  /**
+   * A carryable moss lantern (GEN2-WORLDS.md 3-2 Rootcellar: "combine
+   * carrying with light"). It is lifted, tossed, set down, weighs a plate and
+   * regrows like springfruit, but it casts light and she never bounces on it.
+   */
+  lantern?: true
 }
+
+/** Light radius, in pixels, of a carried moss lantern; wider than her own glow. */
+export const CARRY_LANTERN_GLOW = 132
+/** Light radius of a moss lantern set down or in flight. */
+export const RESTING_LANTERN_GLOW = 64
 type Cargo = {
   x: number
   /** Where its crates start falling from. */
@@ -692,6 +721,37 @@ const isWall = (s: number) =>
   s === SOLID_CRATE ||
   s === SOLID_BELT_LEFT ||
   s === SOLID_BELT_RIGHT
+
+/** A moss lantern resting on (x, y): a hooped iron cage around a glowing moss ball. */
+function drawCarryLantern(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  tick: number,
+) {
+  const flicker = 0.85 + 0.15 * Math.sin(tick / 6)
+  g.save()
+  g.fillStyle = `rgba(190, 255, 150, ${0.35 * flicker})`
+  g.beginPath()
+  g.arc(x, y - 9, 11, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = '#9fe36a'
+  g.beginPath()
+  g.arc(x, y - 9, 5 * flicker, 0, Math.PI * 2)
+  g.fill()
+  g.strokeStyle = '#4a3b2a'
+  g.lineWidth = 2
+  g.strokeRect(x - 6, y - 16, 12, 14)
+  g.beginPath()
+  g.moveTo(x - 6, y - 9)
+  g.lineTo(x + 6, y - 9)
+  g.moveTo(x, y - 16)
+  g.lineTo(x, y - 20)
+  g.stroke()
+  g.fillStyle = '#4a3b2a'
+  g.fillRect(x - 7, y - 2, 14, 2)
+  g.restore()
+}
 
 /** A ripe springfruit resting on (x, y): a blushed apricot with a leaf. */
 function drawSpringfruit(
@@ -875,7 +935,14 @@ export class PlumberRun implements ArcadeGameInstance {
   /** This slot's memory: stages cleared by normal and secret exits, deaths, play time. */
   done = new Set<string>()
   chapelCaches = new Set<string>()
-  toolRoll: PlumberPower[] = []
+  toolRoll: PlumberTool[] = []
+  spareHeart = false
+  private heartCapacity = HEARTS
+  shopCursor = 0
+  shopNotice = ''
+  get shopkeeper() {
+    return this.done.has('2-castle') ? 'Captain Barnaclejack' : 'Chandler'
+  }
   private chapelCacheRun = false
   /** World 1 courses cleared when she last picked a Tinker's Cottage pipe. */
   cottage = 0
@@ -1085,6 +1152,8 @@ export class PlumberRun implements ArcadeGameInstance {
     basins: { from: number; to: number; bed: number; high: number }[]
     depth: number[]
   } | null = null
+  /** Pixel bounds of the stage's hare hutch (null if none). */
+  hareHutch: { left: number; right: number } | null = null
   /**
    * The tide-lock flight (null if none, and always for the autopilot): each
    * wheel opens its own gate; `clock` counts ticks since she crossed `start`
@@ -1287,6 +1356,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.done = new Set(slot?.done ?? [])
     this.chapelCaches = new Set(slot?.chapelCaches ?? [])
     this.toolRoll = [...(slot?.toolRoll ?? [])]
+    this.spareHeart = slot?.spareHeart === true
     this.cottage = slot?.cottage ?? 0
     this.cottageRetry = slot?.cottageRetry ?? 0
     this.secrets = new Set(slot?.secrets ?? [])
@@ -1343,6 +1413,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ? { chapelCaches: [...this.chapelCaches] }
         : {}),
       ...(this.toolRoll.length ? { toolRoll: [...this.toolRoll] } : {}),
+      ...(this.spareHeart ? { spareHeart: true as const } : {}),
       ...(this.cottage ? { cottage: this.cottage } : {}),
       ...(this.cottageRetry ? { cottageRetry: this.cottageRetry } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
@@ -1425,6 +1496,8 @@ export class PlumberRun implements ArcadeGameInstance {
         return this.updateFiles(keys)
       case 'map':
         return this.updateMap(keys)
+      case 'shop':
+        return this.updateShop(keys)
       case 'select':
         return this.updateSelect(keys)
       case 'name':
@@ -1590,10 +1663,22 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     if (keys.pressed.x && this.toolRoll.length) {
-      const vial = this.toolRoll.shift()!
-      if (this.power && this.power !== vial && !this.reserve)
-        this.reserve = this.power
-      this.power = vial
+      const item = this.toolRoll[0]!
+      if (
+        (item === 'spare-heart' && this.spareHeart) ||
+        (item === 'gurgle-whistle' && this.travelWithGurgle)
+      ) {
+        this.sound.play('warn')
+        return
+      }
+      this.toolRoll.shift()
+      if (item === 'spare-heart') this.spareHeart = true
+      else if (item === 'gurgle-whistle') this.travelWithGurgle = true
+      else {
+        if (this.power && this.power !== item && !this.reserve)
+          this.reserve = this.power
+        this.power = item
+      }
       this.remember()
       playPlumberCue(this.sound, 'power')
       return
@@ -1633,6 +1718,13 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!(keys.pressed.a || keys.pressed.start)) return
     const node = mapNode(this.mapNodeId)
     if (!node || node.kind === 'start') return
+    if (node.id === '2-s') {
+      this.shopCursor = 0
+      this.shopNotice = ''
+      this.sound.play('level')
+      this.setMode('shop')
+      return
+    }
     if (node.id === TINKERS_COTTAGE.code) {
       this.sound.play('level')
       this.loadDef(TINKERS_COTTAGE)
@@ -1647,7 +1739,9 @@ export class PlumberRun implements ArcadeGameInstance {
           ? chapelCacheCourse(node.id)
           : undefined
       this.loadDef(cache ?? optional)
+      this.applySpareHeart()
       this.watchStage()
+      this.remember()
       this.setMode('intro', 150)
       return
     }
@@ -1659,6 +1753,45 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.sound.play('level')
     this.beginStage(CAMPAIGN.findIndex((s) => s.code === node.stage))
+  }
+
+  private updateShop(keys: InputFrame) {
+    if (keys.pressed.b) {
+      this.enterMap()
+      return
+    }
+    if (keys.pressed.up || keys.pressed.down) {
+      const count = CHANDLER_STOCK.length
+      const delta = keys.pressed.up ? count - 1 : 1
+      this.shopCursor = (this.shopCursor + delta) % count
+      this.shopNotice = ''
+      this.sound.play('blip')
+      return
+    }
+    if (!(keys.pressed.a || keys.pressed.start)) return
+    const offer = CHANDLER_STOCK[this.shopCursor]!
+    if (this.toolRoll.length >= TOOL_ROLL_CAPACITY) {
+      this.shopNotice = 'Tool roll full. Use an item on the map.'
+      this.sound.play('warn')
+      return
+    }
+    if (this.tokens < offer.price) {
+      this.shopNotice = 'Not enough tokens.'
+      this.sound.play('warn')
+      return
+    }
+    this.tokens -= offer.price
+    this.toolRoll.push(offer.item)
+    this.shopNotice = offer.label + ' added to the tool roll.'
+    this.remember()
+    this.sound.play('pickup')
+  }
+
+  private applySpareHeart() {
+    if (!this.spareHeart) return
+    this.spareHeart = false
+    this.heartCapacity = HEARTS + 1
+    this.hearts = this.heartCapacity
   }
 
   private updateSelect(keys: InputFrame) {
@@ -1803,6 +1936,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private beginStage(index: number) {
     this.stageIndex = index
     this.loadStage(index)
+    this.applySpareHeart()
     this.watchStage()
     const node = stageNode(this.stage.code)
     if (node) this.mapNodeId = node.id
@@ -2176,6 +2310,16 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const lock of this.tideLocks?.locks ?? [])
       for (let row = lock.gate.from; row <= lock.gate.to; row++)
         this.setSolid(lock.gate.col, row, SOLID_GATE)
+    this.hareHutch = def.hareHutch
+      ? {
+          left: def.hareHutch.from * TILE,
+          right: (def.hareHutch.to + 1) * TILE,
+        }
+      : null
+    if (this.autopilot)
+      for (const ledge of def.pilotLedges ?? [])
+        for (let col = ledge.from; col <= ledge.to; col++)
+          this.setSolid(col, ledge.row, SOLID_LEDGE)
     this.stormPanel = def.stormPanel
     this.stormPanelOpen = !this.stormPanel
     this.hushCellar = def.hushCellar
@@ -2500,6 +2644,7 @@ export class PlumberRun implements ArcadeGameInstance {
           this.plates.push({ x: cx, y: bottom, down: false })
           break
         case 'springfruit':
+        case 'carry-lantern':
           this.fruits.push({
             x: cx,
             y: bottom,
@@ -2509,6 +2654,9 @@ export class PlumberRun implements ArcadeGameInstance {
             homeY: bottom,
             state: 'resting',
             squash: 0,
+            ...(spawn.kind === 'carry-lantern'
+              ? { lantern: true as const }
+              : {}),
           })
           break
         case 'boss': {
@@ -2581,6 +2729,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.jumpBuffer = 0
     this.grace = 0
     this.pilotPressureEscape = 0
+    this.heartCapacity = HEARTS
     this.hearts = HEARTS
     this.airPressure = AIR_PRESSURE_CAPACITY
     this.airDockActive = false
@@ -4226,7 +4375,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (hero.vy < 0) return
     for (const fruit of this.fruits) {
-      if (fruit.state !== 'resting') continue
+      if (fruit.state !== 'resting' || fruit.lantern) continue
       if (Math.abs(hero.x - fruit.x) > 11) continue
       const top = fruit.y - 10
       if (prevBottom > top + 1 || hero.y + TALL < top) continue
@@ -4663,6 +4812,24 @@ export class PlumberRun implements ArcadeGameInstance {
     fruit.vy = 0
   }
 
+  /** Where each carryable moss lantern glows from, and how far. */
+  lanternGlows(): { x: number; y: number; r: number }[] {
+    return this.fruits
+      .filter((fruit) => fruit.lantern)
+      .map((fruit) => ({
+        x: fruit.x,
+        y: fruit.y - 10,
+        r: fruit.state === 'held' ? CARRY_LANTERN_GLOW : RESTING_LANTERN_GLOW,
+      }))
+  }
+
+  /** Whether a carryable moss lantern's light reaches the point (x, y). */
+  lanternLit(x: number, y: number): boolean {
+    return this.lanternGlows().some(
+      (glow) => Math.hypot(glow.x - x, glow.y - y) <= glow.r,
+    )
+  }
+
   private fruitWall(x: number, y: number): boolean {
     return isWall(this.solidAt(Math.floor(x / TILE), Math.floor(y / TILE)))
   }
@@ -4945,7 +5112,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (wild.harvestWind) {
       this.harvestStartedAt = this.tick
       this.harvestBounces = 0
-      for (let i = 0; i < 4; i++)
+      for (let i = 0; i < HARVEST_FRUIT; i++)
         this.springs.push({ x: 0, y: 0, squash: 0, harvest: i })
       this.updateHarvestWind()
     }
@@ -5199,17 +5366,40 @@ export class PlumberRun implements ArcadeGameInstance {
       .every((platform) => platform.sign === 0)
   }
 
+  /**
+   * Harvest Wind (GEN2-WORLDS 3-1: "every fruit drops at once and rolls
+   * downhill as a bouncing avalanche she rides down"). The whole canopy lets
+   * go together: every fruit falls from the branches in the same frames, lands
+   * spread along the chute, then the avalanche rolls downhill as one, each
+   * fruit hopping, and the leader wraps back to the top so the slope never
+   * empties while she rides it down to the Pearl.
+   */
   private updateHarvestWind() {
     const wind = this.wildwaterActive && this.wildwater?.harvestWind
     if (!wind) return
-    const period = 320
+    const elapsed = this.tick - this.harvestStartedAt
+    const drop = Math.min(1, elapsed / HARVEST_DROP_FRAMES)
+    const rolled =
+      Math.max(0, elapsed - HARVEST_DROP_FRAMES) / HARVEST_PERIOD_FRAMES
+    const span = wind.to - wind.from
     for (const fruit of this.springs) {
       if (fruit.harvest === undefined) continue
-      const elapsed = this.tick - this.harvestStartedAt
-      const progress = ((elapsed + fruit.harvest * 80) % period) / period
-      fruit.x = (wind.from + 0.5 + (wind.to - wind.from) * progress) * TILE
+      const progress = (fruit.harvest / HARVEST_FRUIT + rolled) % 1
+      fruit.x = (wind.from + 0.5 + span * progress) * TILE
+      // Downhill over the chute's upper half, then along its floor.
       const descent = Math.min(1, progress * 2)
-      fruit.y = (wind.top + (wind.bottom - wind.top) * descent) * TILE
+      const slope = (wind.top + (wind.bottom - wind.top) * descent) * TILE
+      const canopy = (wind.top - HARVEST_CANOPY_ROWS) * TILE
+      // Fall together (accelerating), then hop down the slope.
+      const fall = canopy + (slope - canopy) * drop * drop
+      const hop =
+        drop < 1 || descent >= 1
+          ? 0
+          : Math.abs(Math.sin((progress * span * Math.PI) / 2)) *
+            TILE *
+            0.75 *
+            (1 - descent)
+      fruit.y = fall - hop
     }
   }
 
@@ -5545,7 +5735,7 @@ export class PlumberRun implements ArcadeGameInstance {
       pickup.taken = true
       this.score += 100
       if (pickup.kind === 'heart')
-        this.hearts = Math.min(HEARTS, this.hearts + 1)
+        this.hearts = Math.min(this.heartCapacity, this.hearts + 1)
       else {
         // Already powered: the power she had is banked in the reserve box.
         if (this.power) this.reserve = this.power
@@ -5892,6 +6082,20 @@ export class PlumberRun implements ArcadeGameInstance {
     this.sound.play('pop')
   }
 
+  /** A hare born in the stage's hutch never hops out of it. */
+  private keepInHutch(foe: Foe) {
+    const hutch = this.hareHutch
+    if (!hutch || foe.homeX < hutch.left || foe.homeX >= hutch.right) return
+    const half = foe.giant ? 14 : 9
+    if (foe.x < hutch.left + half) {
+      foe.x = hutch.left + half
+      foe.dir = 1
+    } else if (foe.x > hutch.right - half) {
+      foe.x = hutch.right - half
+      foe.dir = -1
+    }
+  }
+
   /** Walk, fall and turn; returns true when it is standing on something. */
   private walkFoe(
     foe: Foe,
@@ -6235,6 +6439,7 @@ export class PlumberRun implements ArcadeGameInstance {
         if (foe.state === 'stunned') {
           if (--foe.timer <= 0) foe.state = 'walk'
           this.walkFoe(foe, 0, false)
+          this.keepInHutch(foe)
           return
         }
         const grounded = foe.vy === 0
@@ -6244,6 +6449,7 @@ export class PlumberRun implements ArcadeGameInstance {
           foe.timer = 60
         }
         this.walkFoe(foe, grounded ? 0 : 1.3, false)
+        this.keepInHutch(foe)
         return
       }
     }
@@ -6337,7 +6543,12 @@ export class PlumberRun implements ArcadeGameInstance {
       } else if (foe.kind === 'rivet-roller' && foe.state === 'stunned')
         this.kick(foe, hero.x < foe.x ? 1 : -1)
       else if (foe.kind === 'spring-hare' && foe.state === 'stunned') continue
-      else if (foe.kind === 'gasket-golem' && foe.state === 'stunned') continue
+      else if (foe.kind === 'spring-hare' && this.sprung && hero.vy < 0) {
+        foe.state = 'stunned'
+        foe.timer = 40
+        continue
+      } else if (foe.kind === 'gasket-golem' && foe.state === 'stunned')
+        continue
       else if (foe.kind === 'glass-gull' && this.tokens > 0 && !foe.carry) {
         if (this.immune) continue
         foe.carry = Math.min(5, this.tokens)
@@ -7961,6 +8172,8 @@ export class PlumberRun implements ArcadeGameInstance {
         return this.renderFiles(g)
       case 'map':
         return this.renderMap(g)
+      case 'shop':
+        return this.renderShop(g)
       case 'select':
         return this.renderSelect(g)
       case 'name':
@@ -8253,6 +8466,43 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  private renderShop(g: CanvasRenderingContext2D) {
+    this.renderMap(g)
+    g.fillStyle = 'rgba(12, 30, 42, 0.96)'
+    g.beginPath()
+    g.roundRect(16, 9, W - 32, H - 18, 12)
+    g.fill()
+    this.text(g, "CHANDLER'S SHOP", W / 2, 32, 20, '#ffd98a')
+    this.text(g, this.shopkeeper, W / 2, 51, 12)
+    this.text(
+      g,
+      `TOKENS ${this.tokens}   ·   TOOL ROLL ${this.toolRoll.length}/6`,
+      W / 2,
+      70,
+      12,
+    )
+    for (const [i, offer] of CHANDLER_STOCK.entries()) {
+      const y = 80 + i * 31
+      const selected = i === this.shopCursor
+      g.fillStyle = selected ? '#357d81' : '#234653'
+      g.beginPath()
+      g.roundRect(30, y, W - 60, 27, 5)
+      g.fill()
+      this.text(g, offer.label, 46, y + 18, 13, '#fff4dc', 'left')
+      this.text(
+        g,
+        `${offer.price} tokens`,
+        W - 46,
+        y + 18,
+        12,
+        this.tokens >= offer.price ? '#ffd98a' : '#ee9c9c',
+        'right',
+      )
+    }
+    this.text(g, this.shopNotice || 'Use purchases on the map.', W / 2, 220, 11)
+    this.text(g, 'UP / DOWN  SELECT    A  BUY    B  LEAVE', W / 2, 246, 11)
+  }
+
   private renderMap(g: CanvasRenderingContext2D) {
     const here = mapNode(this.mapNodeId)!
     const world = here.world
@@ -8437,7 +8687,7 @@ export class PlumberRun implements ArcadeGameInstance {
       '#ffd98a',
       'right',
     )
-    const powerLabel = (power: PlumberPower | null) =>
+    const powerLabel = (power: PlumberTool | null) =>
       power ? power.replaceAll('-', ' ').toUpperCase() : 'EMPTY'
     this.text(
       g,
@@ -8453,7 +8703,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.toolRoll.length)
       this.text(
         g,
-        `X  USE ${powerLabel(this.toolRoll[0]!)} VIAL (${this.toolRoll.length})`,
+        `X  USE ${powerLabel(this.toolRoll[0]!)} (${this.toolRoll.length})`,
         10,
         H - 4,
         8,
@@ -9856,6 +10106,8 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const foe of this.foes)
       if (foe.kind === 'moss-lantern' && foe.state !== 'gone')
         light(foe.x - cam, foe.y - 12, foe.state === 'flat' ? 34 : 72, 0.95)
+    for (const glow of this.lanternGlows())
+      light(glow.x - cam, glow.y, glow.r, 1)
     for (const token of this.tokensOnMap)
       if (!token.taken) light(token.x - cam, token.y, 16, 0.8)
     for (const flag of this.checkpoints)
@@ -11221,6 +11473,19 @@ export class PlumberRun implements ArcadeGameInstance {
       else crate(thrown.x, thrown.y)
     for (const fruit of this.fruits) {
       if (fruit.state === 'held' && this.mode !== 'play') continue
+      if (fruit.lantern) {
+        if (
+          !drawSprite(
+            g,
+            PLUMBER_ART.prop('carry-lantern'),
+            fruit.x,
+            fruit.y,
+            20,
+          )
+        )
+          drawCarryLantern(g, fruit.x, fruit.y, this.tick)
+        continue
+      }
       const squash = fruit.squash ? 0.72 : 1
       if (
         !drawSprite(g, PLUMBER_ART.prop('springfruit'), fruit.x, fruit.y, 18, {
@@ -11968,8 +12233,8 @@ export class PlumberRun implements ArcadeGameInstance {
     const wide = g.measureText(title).width
     const size = wide > 172 ? Math.max(8, (12 * 172) / wide) : 12
     this.text(g, title, 10, 17, size, '#fff1ce', 'left')
-    for (let i = 0; i < HEARTS; i++) {
-      const x = 196 + i * 16
+    for (let i = 0; i < this.heartCapacity; i++) {
+      const x = 196 + i * (this.heartCapacity > HEARTS ? 12 : 16)
       g.fillStyle = i < this.hearts ? '#ef5d7a' : 'rgba(255,255,255,0.25)'
       g.beginPath()
       g.moveTo(x, 9)

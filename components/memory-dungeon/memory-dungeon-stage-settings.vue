@@ -24,11 +24,13 @@
       </form>
     </div>
     <memory-dungeon-display-settings />
+    <KrSavePanel game="memory-dungeon" />
   </dialog>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import KrSavePanel from '~/components/saves/kr-save-panel.vue'
 import MemoryDungeonDisplaySettings from '~/components/memory-dungeon/display-settings.vue'
 
 const dialog = ref<HTMLDialogElement | null>(null)

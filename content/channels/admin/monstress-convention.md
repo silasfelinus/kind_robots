@@ -9,6 +9,7 @@ subtitle: A dead agent, a rented vampire and one very clean blogger.
 description: Adults-only Monstrique studio. Play the internal point-and-click preview, or open the series bible for character sheets, renames, writers' notes, LoRA datasets and art requests.
 summary: Monstrique preview and series bible.
 icon: kind-icon:ghost
+titleArt: /title-art/admin-monstress-convention.webp
 route: /admin/monstrique
 sort: 11
 image: /monstrique/front/studio-card.webp

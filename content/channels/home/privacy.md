@@ -10,6 +10,7 @@ subtitle: Your data belongs to you
 description: Read how Kind Robots collects, protects, and shares personal data, and what you own.
 summary: Read the Kind Robots privacy policy.
 icon: kind-icon:shield
+titleArt: /title-art/home-privacy.webp
 route: /privacy
 sort: 240
 visible: false

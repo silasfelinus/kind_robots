@@ -1,9 +1,26 @@
 // A safe, bounded checkpoint for the first two seasons of Gloom Invaders.
 export type GloomCalendarRun = {
-  wave: 1 | 10
+  wave: 1 | 10 | 19
   score: number
   lives: number
+  shed?: SeedShedProgress
 }
+
+export type SeedShedProgress = {
+  seeds: number
+  plots: number
+  cover: number
+  lance: number
+  hint: boolean
+}
+
+export const emptySeedShed = (): SeedShedProgress => ({
+  seeds: 0,
+  plots: 0,
+  cover: 0,
+  lance: 0,
+  hint: false,
+})
 
 export type GloomCalendarSave = {
   v: 1
@@ -21,11 +38,37 @@ export function readGloomCalendarSave(raw: unknown): GloomCalendarSave | null {
   }
   if (Array.isArray(record.run)) return null
   const run = record.run as Record<string, unknown>
-  if (run.wave !== 1 && run.wave !== 10) return null
+  if (run.wave !== 1 && run.wave !== 10 && run.wave !== 19) return null
   if (!whole(run.score, 99_999_999)) return null
   if (!whole(run.lives, 99) || run.lives < 1) return null
+  let shed: SeedShedProgress | undefined
+  if (run.shed !== undefined) {
+    if (!run.shed || typeof run.shed !== 'object' || Array.isArray(run.shed))
+      return null
+    const p = run.shed as Record<string, unknown>
+    if (
+      !whole(p.seeds, 9999) ||
+      !whole(p.plots, 3) ||
+      !whole(p.cover, 2) ||
+      !whole(p.lance, 2) ||
+      typeof p.hint !== 'boolean'
+    )
+      return null
+    shed = {
+      seeds: p.seeds,
+      plots: p.plots,
+      cover: p.cover,
+      lance: p.lance,
+      hint: p.hint,
+    }
+  }
   return {
     v: 1,
-    run: { wave: run.wave, score: run.score, lives: run.lives },
+    run: {
+      wave: run.wave,
+      score: run.score,
+      lives: run.lives,
+      ...(shed ? { shed } : {}),
+    },
   }
 }

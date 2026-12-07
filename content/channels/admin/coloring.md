@@ -10,6 +10,7 @@ subtitle: Pair and finalize coloring book pages
 description: Curate coloring book pages as color and black-and-white pairs, and check the book's production readiness.
 summary: Pair and finalize coloring pages.
 icon: kind-icon:paintbrush
+titleArt: /title-art/admin-coloring.webp
 route: /coloring
 sort: 120
 requiredRole: ADMIN

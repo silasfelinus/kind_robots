@@ -9,6 +9,7 @@ subtitle: One frame for every story game. Start small, earn every complication.
 description: The Playbook Kit console now lives in the Playbook Forge (title menu, Kit console, or Rehearse in the kit from a kit game's ledger). This route forwards there.
 summary: Moved into the Playbook Forge.
 icon: kind-icon:blueprint
+titleArt: /title-art/admin-playbook-kit.webp
 route: /admin/playbook-kit
 sort: 75
 requiredRole: ADMIN

@@ -26,6 +26,34 @@
         {{ size.label }}
       </button>
     </div>
+    <label
+      class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+    >
+      Illustrated opening reading pace
+      <select
+        class="select select-sm"
+        data-testid="memory-reading-pace"
+        :value="settings.display.readingPace"
+        @change="
+          settings.update({
+            readingPace: ($event.target as HTMLSelectElement)
+              .value as MemoryReadingPace,
+          })
+        "
+      >
+        <option
+          v-for="pace in MEMORY_READING_PACES"
+          :key="pace.id"
+          :value="pace.id"
+        >
+          {{ pace.label }}
+        </option>
+      </select>
+    </label>
+    <p class="mt-1 text-xs opacity-80">
+      Manual keeps every panel still until you choose Next. Other paces turn the
+      opening pages automatically; pause or advance whenever you like.
+    </p>
     <label class="mt-2 flex items-center gap-2 text-xs">
       <input
         type="checkbox"
@@ -114,7 +142,11 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'
-import { MEMORY_TEXT_SIZES } from '~/utils/memoryDungeon/displaySettings'
+import {
+  MEMORY_TEXT_SIZES,
+  MEMORY_READING_PACES,
+  type MemoryReadingPace,
+} from '~/utils/memoryDungeon/displaySettings'
 
 const settings = useMemoryDisplayStore()
 onMounted(() => settings.hydrate())

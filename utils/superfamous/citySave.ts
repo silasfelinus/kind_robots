@@ -14,9 +14,10 @@ import { SF_DRAFT_ROLES } from './draftCast'
 import { SF_NPC_DECK } from './deck'
 import { SF_ACTIVITY_BOARD } from './locations'
 import { SF_LIVE_POWERS } from './cityPowers'
+import { SF_CONTENT_EDITION, type SfContentEdition } from './draftContent'
 
 export const SF_CITY_SAVE_KEY = 'kr-superfamous-city-v2'
-export const SF_CITY_SAVE_VERSION = 1
+export const SF_CITY_SAVE_VERSION = SF_CONTENT_EDITION
 const MAX_EVENTS = 1024
 
 export type SfCityEvent =
@@ -26,7 +27,7 @@ export type SfCityEvent =
   | { type: 'advance' }
 
 export interface SfCitySave {
-  version: typeof SF_CITY_SAVE_VERSION
+  version: SfContentEdition
   seed: number
   seats: number
   humans: number
@@ -155,7 +156,7 @@ export function sfCityFromPicks(save: SfCitySave): SfCityGame | null {
   const players = [...save.picks]
   for (let seat = save.humans; seat < save.seats; seat += 1)
     players.push(sfHandCandidates(hands[seat]!)[0]!)
-  return sfNewCityGame(save.seed, players)
+  return sfNewCityGame(save.seed, players, [], {}, save.version)
 }
 
 export function sfApplyCityEvent(
@@ -184,7 +185,9 @@ export function sfParseCitySave(
     const value: unknown = JSON.parse(raw)
     if (
       !record(value) ||
-      value.version !== SF_CITY_SAVE_VERSION ||
+      (value.version !== 1 &&
+        value.version !== 2 &&
+        value.version !== SF_CITY_SAVE_VERSION) ||
       !integer(value.seed, 0, 2147483647) ||
       !integer(value.seats, 2, 4) ||
       !integer(value.humans, 1, value.seats) ||
@@ -202,7 +205,7 @@ export function sfParseCitySave(
     )
       return null
     const save: SfCitySave = {
-      version: SF_CITY_SAVE_VERSION,
+      version: value.version,
       seed: value.seed,
       seats: value.seats,
       humans: value.humans,

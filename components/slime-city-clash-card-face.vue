@@ -2,7 +2,7 @@
 <template>
   <span
     class="ccf"
-    :class="['lv-' + level, { 'is-mythic': mythic }]"
+    :class="['lv-' + level, { 'is-mythic': mythic, 'is-art-only': artOnly }]"
     :data-rarity="rarity"
   >
     <SlimeCityArtwork
@@ -71,6 +71,30 @@
       label ("Armor:", "Arrive:") picked out, at a larger size.
     -->
     <span class="ccf-rules">
+      <!--
+        Silas, 2026-12-07 PT (iPad, pack reveal): "We should have the ability
+        to view the card without text by clicking a small chevron toggle."
+        A tab on the rules plate's top edge slides the plate off the bottom
+        and fades the header, leaving the art; the tab rides down with the
+        plate and stays on the bottom edge to bring the text back.
+      -->
+      <button
+        v-if="artToggle"
+        type="button"
+        class="ccf-art-toggle"
+        :aria-pressed="artOnly"
+        :aria-label="
+          artOnly ? 'Show card text' : 'Hide card text to see the art'
+        "
+        :title="artOnly ? 'Show card text' : 'Hide card text'"
+        data-testid="clash-card-art-toggle"
+        @pointerdown.stop
+        @click.stop="artOnly = !artOnly"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9.5l6 6 6-6" />
+        </svg>
+      </button>
       <small
         >{{ kind
         }}<b v-if="mythic" class="ccf-mythic" data-testid="mythic-badge"
@@ -169,6 +193,8 @@ const props = withDefaults(
      * for it (the collection inspector); cards in play show rules alone.
      */
     flavor?: boolean
+    /** Offer a chevron tab that hides the text to show the art alone. */
+    artToggle?: boolean
   }>(),
   {
     note: '',
@@ -178,8 +204,10 @@ const props = withDefaults(
     preview: false,
     pick: undefined,
     flavor: false,
+    artToggle: false,
   },
 )
+const artOnly = ref(false)
 const maxLevel = CLASH_MAX_LEVEL
 const lab = useSlimeCityStore()
 const card = computed(() => cardById(props.cardId))
@@ -271,6 +299,15 @@ watch(
   () => [props.cardId, props.level, props.pick, props.glossaryInteractive],
   clearTerm,
 )
+watch(
+  () => [props.cardId, props.artToggle],
+  () => {
+    artOnly.value = false
+  },
+)
+watch(artOnly, (hidden) => {
+  if (hidden) clearTerm()
+})
 const plays = computed(() => clashPlayCost(card.value))
 const kind = computed(() =>
   card.value.kind === 'creature'
@@ -377,6 +414,9 @@ const kind = computed(() =>
   inset: 0;
 }
 .ccf-head {
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s ease;
   position: absolute;
   top: 3.5cqw;
   left: 3.5cqw;
@@ -633,6 +673,69 @@ const kind = computed(() =>
   font-style: italic;
   line-height: 1.3;
   color: #a9c4ba;
+}
+.ccf-art-toggle {
+  position: absolute;
+  top: 0;
+  right: 5cqw;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: max(1.9rem, 15cqw);
+  height: max(1.25rem, 9cqw);
+  padding: 0;
+  border: 0.8cqw solid var(--lv);
+  border-bottom: 0;
+  border-radius: 2.6cqw 2.6cqw 0 0;
+  background: #04141af2;
+  color: var(--lv);
+  cursor: pointer;
+  transform: translateY(-100%);
+  pointer-events: auto;
+}
+/* A finger-sized hit area around the small tab. */
+.ccf-art-toggle::before {
+  content: '';
+  position: absolute;
+  inset: -0.55rem -0.45rem 0;
+}
+.ccf-art-toggle svg {
+  width: 70%;
+  height: 90%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s ease;
+}
+.ccf-art-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.ccf.is-art-only .ccf-rules {
+  transform: translateY(100%);
+  transition:
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ccf.is-art-only .ccf-art-toggle svg {
+  transform: rotate(180deg);
+}
+.ccf.is-art-only .ccf-head {
+  opacity: 0;
+  transform: translateY(-1.5rem);
+  pointer-events: none;
+}
+.ccf.is-art-only .ccf-glossary {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ccf-head,
+  .ccf-art-toggle svg,
+  .ccf.is-art-only .ccf-rules {
+    transition-duration: 0.12s;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ccf,

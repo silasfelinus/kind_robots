@@ -8,6 +8,7 @@ subtitle: With great power comes great publicity
 summary: Bid, build a hero, steal the headline.
 description: 'A superhero celebrity board game. Launch a local Versus match against the CPU or friends on the same device, or explore the settings and achievement preview. The revised city board is in development.'
 icon: kind-icon:camera
+titleArt: /title-art/arcade-superfamous.webp
 image: /comet-city-academy/front/home-brawl-03.webp
 route: /play/superfamous
 sort: 143

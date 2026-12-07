@@ -14,6 +14,30 @@ import {
   restoreHoshimoriNight,
   type NightProgress,
 } from '../memoryDungeon/hoshimoriNight'
+import {
+  HOSHIMORI_WARM_SITES,
+  HOSHIMORI_OVEN_ROOMS,
+  advanceHoshimoriWarm,
+  newHoshimoriWarmProgress,
+  restoreHoshimoriWarm,
+  type HoshimoriEvent,
+  type HoshimoriWarmProgress,
+} from '../memoryDungeon/hoshimoriWarm'
+import {
+  concludeHoshimoriWarm,
+  hoshimoriWarmExitReady,
+} from '../memoryDungeon/hoshimoriWarmCompletion'
+import {
+  newEarthChronicle,
+  reconcileHoshimoriEarthChronicle,
+  reconcileHoshimoriNightEarthChronicle,
+  restoreEarthChronicle,
+} from '../memoryDungeon/chronicle'
+import {
+  mergeRealmUnlocks,
+  realmGallery,
+  validateRealmGallery,
+} from '../memoryDungeon/realmGallery'
 import { concludeHoshimoriNight } from '../memoryDungeon/hoshimoriNightCompletion'
 import {
   chooseMemoryPairEnding,
@@ -26,7 +50,7 @@ import {
 
 const D = FURNACE_OF_NAMES
 
-function campaignThroughE07(): MemoryCampaignProgress {
+function campaignThroughE06(): MemoryCampaignProgress {
   let campaign = completeMemoryExperience(newMemoryCampaignProgress(), 'e01')
   campaign = chooseMemoryPairEnding(campaign, 'e02', 'trust-witnesses')
   campaign = completeMemoryExperience(campaign, 'e02')
@@ -39,7 +63,7 @@ function campaignThroughE07(): MemoryCampaignProgress {
   campaign = completeMemoryExperience(campaign, 'e05')
   campaign = chooseMemoryPairEnding(campaign, 'e06', 'publish-twin-testimony')
   campaign = completeMemoryExperience(campaign, 'e06')
-  return completeMemoryExperience(campaign, 'e07')
+  return campaign
 }
 
 function adjacent(key: string): string[] {
@@ -167,7 +191,78 @@ function completeFurnace(
   return progress
 }
 
-const campaign = campaignThroughE07()
+function completeWarm(seed: number): HoshimoriWarmProgress {
+  let run = newHoshimoriWarmProgress(seed)
+  const act = (event: HoshimoriEvent) => {
+    const next = advanceHoshimoriWarm(run, event)
+    assert.notEqual(next, run, JSON.stringify(event))
+    run = next
+  }
+  for (let y = 1; y <= 8; y++) {
+    for (let i = 1; i <= 8; i++) {
+      const x = y % 2 ? i : 9 - i
+      const key = x + ',' + y
+      if (key !== run.current) act({ type: 'move', to: key })
+      const site = HOSHIMORI_WARM_SITES.find(
+        (candidate) => candidate.key === key,
+      )!
+      const choice =
+        key === '4,2'
+          ? site.choices.find((candidate) => candidate.id === 'pledge')!
+          : (site.choices.find((candidate) => (candidate.rations ?? 0) >= 0) ??
+            site.choices[0]!)
+      act({ type: 'choose', id: choice.id })
+    }
+  }
+  const go = (target: string) => {
+    let [x, y] = run.current.split(',').map(Number) as [number, number]
+    const [a, b] = target.split(',').map(Number) as [number, number]
+    while (x !== a) {
+      x += Math.sign(a - x)
+      act({ type: 'move', to: x + ',' + y })
+    }
+    while (y !== b) {
+      y += Math.sign(b - y)
+      act({ type: 'move', to: x + ',' + y })
+    }
+  }
+  go('4,3')
+  for (const type of [
+    'enter',
+    'enter-wing',
+    'enter-ember-wing',
+    'enter-cinder-wing',
+    'enter-saffron-wing',
+    'enter-glass-wing',
+    'enter-last-bell',
+  ] as const) {
+    act({ type })
+    while (run.ovenRoom) {
+      const room = HOSHIMORI_OVEN_ROOMS.find(
+        (candidate) => candidate.id === run.ovenRoom,
+      )!
+      const choice =
+        room.choices.find((candidate) => (candidate.rations ?? 0) >= 0) ??
+        room.choices[0]
+      act({ type: 'oven-choice', id: choice.id })
+    }
+    assert.deepEqual(restoreHoshimoriWarm(JSON.parse(JSON.stringify(run))), run)
+  }
+  go('8,8')
+  assert.equal(run.visited.length, 64)
+  assert.equal(Object.keys(run.ovenChoices).length, 36)
+  assert.ok(hoshimoriWarmExitReady(run))
+  return run
+}
+
+const initialCampaign = campaignThroughE06()
+const campaign = concludeHoshimoriWarm(initialCampaign, completeWarm(73))
+assert.ok(campaign)
+assert.equal(
+  concludeHoshimoriWarm(initialCampaign, newHoshimoriWarmProgress(73)),
+  null,
+)
+
 for (const [councilChoice, expectedEnding] of [
   ['allow-departure', 'unbar-all-doors'],
   ['require-consent', 'keep-shelter-charter'],
@@ -217,6 +312,30 @@ for (const [councilChoice, expectedEnding] of [
 // outcomes and every local Furnace ending. No summary-only completion.
 const entries = new Set<FurnaceEntry>()
 for (const seed of [7, 19, 42, 73, 101, 211]) {
+  const warm = completeWarm(seed)
+  const pairedCampaign = concludeHoshimoriWarm(initialCampaign, warm)
+  assert.ok(pairedCampaign)
+  assert.deepEqual(
+    mergeRealmUnlocks([], pairedCampaign.completed),
+    [1, 2, 3, 4, 5, 6, 7],
+  )
+  assert.deepEqual(validateRealmGallery(realmGallery(7), 7), [])
+  assert.equal(concludeHoshimoriWarm(pairedCampaign, warm), null)
+  assert.equal(
+    concludeHoshimoriWarm(initialCampaign, {
+      ...warm,
+      rations: warm.rations + 1,
+    }),
+    null,
+  )
+  const omitted = { ...warm, ovenChoices: { ...warm.ovenChoices } }
+  delete omitted.ovenChoices['OV-36']
+  assert.equal(concludeHoshimoriWarm(initialCampaign, omitted), null)
+  const warmChronicle = reconcileHoshimoriEarthChronicle(
+    newEarthChronicle(),
+    warm.choices,
+  )
+  assert.deepEqual(warmChronicle.found, ['earth-13', 'earth-14'])
   const night = completeNight(
     seed % 2 ? 'allow-departure' : 'require-consent',
     seed,
@@ -236,7 +355,31 @@ for (const seed of [7, 19, 42, 73, 101, 211]) {
   )
   for (const ending of FURNACE_ENDINGS) {
     const finished = completeFurnace(ending, entry)
-    assert.ok(concludeHoshimoriNight(campaign, night, finished))
+    const paired = concludeHoshimoriNight(pairedCampaign, night, finished)
+    assert.ok(paired)
+    assert.deepEqual(
+      mergeRealmUnlocks([7], paired.completed),
+      [1, 2, 3, 4, 5, 6, 7, 8],
+    )
+    assert.deepEqual(validateRealmGallery(realmGallery(8), 8), [])
+    const chronicle = reconcileHoshimoriNightEarthChronicle(
+      warmChronicle,
+      night.choices,
+    )
+    assert.deepEqual(chronicle.found, [
+      'earth-13',
+      'earth-14',
+      'earth-15',
+      'earth-16',
+    ])
+    assert.deepEqual(
+      restoreEarthChronicle(JSON.parse(JSON.stringify(chronicle))),
+      chronicle,
+    )
+    assert.equal(
+      reconcileHoshimoriNightEarthChronicle(chronicle, night.choices),
+      chronicle,
+    )
     assert.equal(
       concludeHoshimoriNight(campaign, night, {
         ...finished,

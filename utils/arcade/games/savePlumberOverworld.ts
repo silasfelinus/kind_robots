@@ -312,7 +312,8 @@ export function nodeBuilt(node: MapNode | undefined): boolean {
   return (
     !!node?.stage ||
     !!optionalCourseAtNode(node?.id) ||
-    node?.id === TINKERS_COTTAGE_NODE_ID
+    node?.id === TINKERS_COTTAGE_NODE_ID ||
+    node?.id === '2-s'
   )
 }
 
@@ -449,7 +450,7 @@ export function worldCompletion(
   progress: MapProgress,
 ): WorldCompletion {
   const built = worldMap(world).nodes.filter(
-    (node) => nodeBuilt(node) && node.kind !== 'bonus',
+    (node) => nodeBuilt(node) && node.kind !== 'bonus' && node.kind !== 'shop',
   )
   const done = new Set([...progress.done, ...(progress.secrets ?? [])])
   const secrets = built.filter((n) => SECRET_EXITS_READY.has(n.id))

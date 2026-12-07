@@ -7,6 +7,7 @@ title: User Administration & Moderation
 subtitle: Accounts, roles, and the forum flag queue
 description: Create users, change roles, reset passwords, restrict accounts, log in as a user, and review hidden forum posts.
 icon: kind-icon:users
+titleArt: /title-art/admin-user-admin.webp
 route: /user-admin
 sort: 50
 navigation: false

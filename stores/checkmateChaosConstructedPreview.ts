@@ -14,6 +14,7 @@ import {
   CATALOG_VERSION,
   STARTER_DECKS,
   cardById,
+  type DeckFormat,
 } from '~/utils/checkmateChaos/cards'
 import {
   initialPosition,
@@ -72,6 +73,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     const savedBlackDeck = ref('')
     const useDraft = ref(false)
     const draftSeed = ref(12345)
+    const draftFormat = ref<DeckFormat>('standard')
     const draft = shallowRef<DraftState | null>(null)
     const draftSeat = ref<Color>(1)
     const draftHandoff = ref(false)
@@ -254,7 +256,11 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
           return
         }
         reset()
-        draft.value = createDraft(draftSeed.value)
+        try {
+          draft.value = createDraft(draftSeed.value, draftFormat.value)
+        } catch {
+          message.value = 'Draft format unavailable. Choose another format.'
+        }
         return
       }
       const white = STARTER_DECKS[whiteDeck.value]
@@ -472,6 +478,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       savedBlackDeck,
       useDraft,
       draftSeed,
+      draftFormat,
       draft,
       draftSeat,
       draftHandoff,

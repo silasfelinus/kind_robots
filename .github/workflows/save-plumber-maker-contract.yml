@@ -7,6 +7,7 @@ on:
       - 'utils/arcade/games/savePlumberPreview.ts'
       - 'utils/arcade/games/savePlumberWorlds.ts'
       - 'utils/arcade/games/savePlumberOverworld.ts'
+      - 'utils/arcade/games/savePlumberSave.ts'
       - 'utils/arcade/games/savePlumberGen2Worlds.json'
       - 'components/arcade/plumber-level-maker.vue'
       - 'components/arcade/plumber-maker-sidebar.vue'
@@ -20,6 +21,8 @@ on:
       - 'utils/scripts/verifySavePlumberPreview.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGurgle.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBuoyGear.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberUnderPier.test.ts'
@@ -38,6 +41,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCottage.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberInventory.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRustValve.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberValveLock.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberTideLocks.test.ts'
@@ -71,6 +75,8 @@ jobs:
         run: npx tsx utils/scripts/verifySavePlumberMovementReplay.test.ts
       - name: Verify overworld exits, progression and save round trips
         run: npx tsx utils/scripts/verifySavePlumberOverworld.test.ts
+      - name: Verify map inventory and Chandler shop purchase and save restoration
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberInventory.test.ts
       - name: Time World 1 routes against beat-sheet targets
         run: npx tsx utils/scripts/reportSavePlumberWorldOneTiming.ts
       - name: Verify secret routes are physically reachable
@@ -81,6 +87,10 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts
       - name: Verify springfruit bounce, carry, plates and Rootcellar solo route
         run: npx tsx utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts
+      - name: Verify carryable moss lantern light, plates and Rootcellar tunnel
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts
+      - name: Verify Apricot Slope spring-hare cliff chain
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts
       - name: Verify Gurgle swimming, slurping and save isolation
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGurgle.test.ts
       - name: Verify Floating Wharves buoy-chain Gear

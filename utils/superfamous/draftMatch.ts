@@ -27,6 +27,7 @@ import {
   sfPeekContent,
   sfReleaseContent,
   sfShuffleContent,
+  type SfContentEdition,
   type SfContentState,
   type SfGadgetEffect,
   type SfPreviewFamily,
@@ -197,6 +198,7 @@ export function sfNewDraftMatch(
   profiles: readonly SfDraftStats[],
   castOptions: SfDraftCastOptions = {},
   overrides: Partial<SfDraftRules> = {},
+  edition: SfContentEdition = 1,
 ): SfDraftMatch {
   const rules = { ...SF_DRAFT_RULES, ...overrides }
   if (
@@ -254,11 +256,15 @@ export function sfNewDraftMatch(
     upgrades: profiles.map(() => ({})),
     rewards: [],
     lastCall: { deck: [], discard: [], pending: [], round: 0 },
-    content: sfNewContentState(profiles.length, () => 0),
+    content: sfNewContentState(profiles.length, () => 0, edition),
     cast: sfNewDraftCast(profiles.length, castOptions, () => 0),
   }
   match.lastCall = sfNewLastCall(() => random(match))
-  match.content = sfNewContentState(profiles.length, () => random(match))
+  match.content = sfNewContentState(
+    profiles.length,
+    () => random(match),
+    edition,
+  )
   match.cast = sfNewDraftCast(profiles.length, castOptions, () => random(match))
   return match
 }
@@ -397,6 +403,29 @@ function queueReward(
   match.rewards.push({ id, seat, kind, ...(fallback ? { fallback } : {}) })
 }
 
+// A cutoff tie earns no consolation. Only the unique best unsuccessful
+// scored bidder can earn the runner-up Credit, even at a capacity-two lane.
+export function sfRunnerUpSeat(
+  match: SfDraftMatch,
+  outcome: SfActivityOutcome,
+): number | null {
+  if (!outcome.contested || !outcome.winners.length) return null
+  const ranked = match.showings
+    .filter(
+      (showing) =>
+        showing.id === outcome.id &&
+        showing.total !== null &&
+        !outcome.winners.includes(showing.seat),
+    )
+    .sort((a, b) => b.total! - a.total!)
+  const runner = ranked[0]
+  return runner &&
+    !outcome.tied.includes(runner.seat) &&
+    (ranked.length === 1 || ranked[1]!.total !== runner.total)
+    ? runner.seat
+    : null
+}
+
 const clash = [0, 0, 1, 1, 2, 3] as const
 
 export function sfResolveDraftRound(match: SfDraftMatch): boolean {
@@ -494,22 +523,9 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
         for (const loser of losers)
           for (const winner of outcome.winners)
             match.grudges[loser.seat]![winner] = true
-      if (match.rules.runnerUpCredit && outcome.winners.length) {
-        const ranked = match.showings
-          .filter(
-            (showing) =>
-              showing.id === outcome.id &&
-              showing.total !== null &&
-              !outcome.winners.includes(showing.seat),
-          )
-          .sort((a, b) => b.total! - a.total!)
-        const runner = ranked[0]
-        if (
-          runner &&
-          !outcome.tied.includes(runner.seat) &&
-          (ranked.length === 1 || ranked[1]!.total !== runner.total)
-        )
-          match.seats[runner.seat]!.credits += 1
+      if (match.rules.runnerUpCredit) {
+        const runner = sfRunnerUpSeat(match, outcome)
+        if (runner !== null) match.seats[runner]!.credits += 1
       }
     }
     for (const grant of outcome.grants) {

@@ -28,7 +28,7 @@ const entry = [
   "if (ledgerMode) window.__matchRequest = async () => [1,2,3].map(n => ({ id: 'ledger-win-' + n, game: 'deepheart', status: 'finished', seatId: 'seat-0', completedOutcome: 'win' })).concat([{ id: 'ledger-resign', game: 'deepheart', status: 'resigned', seatId: 'seat-0', completedOutcome: 'win' }])",
   "const routeMode = new URLSearchParams(location.search).get('mode')",
   "if (routeMode === 'review') window.__matchRequest = async (url, options) => { if (!url.endsWith('/admin-review')) throw Error('Unexpected review request'); window.__reviewNote = JSON.parse(options.body); return { id: 12345 } }",
-  "const app = createApp({ render: () => ledgerMode ? h(Ledger) : routeMode === 'review' || routeMode === 'nonadmin' ? h(Review) : routeMode === 'title' ? h(Title) : h(Board, { mode: routeMode === 'solo' || routeMode === 'cpu' ? routeMode : 'online' }) })",
+  "const app = createApp({ render: () => ledgerMode ? h(Ledger) : routeMode === 'review' || routeMode === 'nonadmin' ? h(Review) : routeMode === 'title' ? h(Title) : h(Board, { mode: routeMode === 'versus' || routeMode === 'cpu' ? routeMode : 'online' }) })",
   "app.component('HeaderPageBar', { setup: (_, { slots }) => () => h('header', slots.default?.()) })",
   "app.component('NuxtLink', { props: ['to'], setup: (props, { slots }) => () => h('a', { href: props.to }, slots.default?.()) })",
   "app.component('PlaybookKitArt', () => h('div', { style: 'height:100%;width:100%;background:#292032' }))",
@@ -300,51 +300,62 @@ try {
       await page.getByTestId('dh-quest-close').click()
       await ledger.waitFor({ state: 'hidden' })
       await page.goto('https://deepheart.test/?mode=title')
-      for (const id of [
-        'dh-versus',
-        'dh-solo-delve',
-        'dh-collections',
-        'dh-admin',
-      ])
+      for (const id of ['dh-versus', 'dh-collections', 'dh-admin'])
         await inside(page.getByTestId(id), 'title ' + id)
-      for (const retired of ['dh-new', 'dh-cpu-delve', 'dh-online-delve'])
+      for (const retired of [
+        'dh-new',
+        'dh-solo-delve',
+        'dh-cpu-delve',
+        'dh-online-delve',
+      ])
         assert.equal(await page.getByTestId(retired).count(), 0, retired)
       await page.screenshot({ path: path.join(out, width + '-title.png') })
 
-      await page.goto('https://deepheart.test/?mode=solo')
+      // deepheart/t-037: Versus setup is a four-way split filling the stage.
+      await page.goto('https://deepheart.test/?mode=versus')
       await inside(page.getByTestId('dh-mode-help'), 'mode help')
       await page.getByTestId('dh-mode-help').click()
       const guide = page.getByRole('dialog', { name: 'How to play Deepheart' })
       await inside(guide, 'mode guide')
-      await guide.getByText('Choose a hero', { exact: false }).waitFor()
       await guide.getByRole('button', { name: 'Close' }).click()
       await guide.waitFor({ state: 'hidden' })
-      await inside(choices.first(), 'solo hero')
-      await choices.first().click()
-      await page.getByText('Choose your path', { exact: true }).waitFor()
-      await inside(choices.first(), 'solo route')
-      await choices.first().click()
+      const split = page.getByTestId('dh-seat-split')
+      for (const id of ['dh-seat-you', 'dh-seat-1', 'dh-seat-2', 'dh-seat-3'])
+        await inside(page.getByTestId(id), 'seat ' + id)
+      const splitBox = await split.boundingBox()
+      assert.ok(
+        splitBox.height >= height * 0.45 && splitBox.width >= width * 0.85,
+        'seat split fills the stage: ' + JSON.stringify(splitBox),
+      )
+      await page.getByTestId('dh-seat-cpu-2').click()
+      await inside(page.getByTestId('dh-versus-start'), 'versus start')
+      await page
+        .getByTestId('dh-versus-start')
+        .getByText('3 seats', { exact: false })
+        .waitFor()
+      await page.screenshot({ path: path.join(out, width + '-setup.png') })
+      await page.getByTestId('dh-seat-2').click()
+      await page
+        .getByTestId('dh-versus-start')
+        .getByText('2 seats', { exact: false })
+        .waitFor()
+      // The last rival can't be emptied: someone always sits at the table.
+      await page.getByTestId('dh-seat-1').click()
+      await page
+        .getByTestId('dh-versus-start')
+        .getByText('2 seats', { exact: false })
+        .waitFor()
       const localSave = (mode) =>
         page.evaluate(
           (mode) =>
             JSON.parse(localStorage.getItem('deepheart-new-mode-v1-' + mode)),
           mode,
         )
-      await page.waitForFunction(
-        () =>
-          JSON.parse(localStorage.getItem('deepheart-new-mode-v1-solo'))
-            ?.phase === 'combat',
-      )
-      const soloSaved = await localSave('solo')
-      await inside(choices.first(), 'solo combat action')
-      await page.screenshot({ path: path.join(out, width + '-solo.png') })
-      await page.reload()
-      await page.locator('.enemy-focus img').first().waitFor()
-      assert.deepEqual(await localSave('solo'), soloSaved)
-      await inside(choices.first(), 'resumed solo action')
 
       await page.goto('https://deepheart.test/?mode=cpu')
-      const rivals = page.getByRole('button', { name: '3 CPU rivals' })
+      await page.getByTestId('dh-seat-cpu-2').click()
+      await page.getByTestId('dh-seat-cpu-3').click()
+      const rivals = page.getByTestId('dh-cpu-start')
       await inside(rivals, 'CPU seat count')
       await rivals.click()
       await inside(choices.first(), 'competitive draft')
@@ -356,12 +367,25 @@ try {
       )
       const cpuSaved = await localSave('cpu')
       assert.equal(cpuSaved.config.seats.length, 4)
-      assert.equal(cpuSaved.config.contentVersion, 'delve-competitive-4')
+      assert.equal(cpuSaved.config.contentVersion, 'delve-competitive-5')
       await inside(choices.first(), 'CPU legal action')
       await page.screenshot({ path: path.join(out, width + '-cpu.png') })
       await page.reload()
       await inside(choices.first(), 'resumed CPU action')
       assert.deepEqual(await localSave('cpu'), cpuSaved)
+      // deepheart/t-036: the second crew pick deals the deck; the board then
+      // scores renown from trophies, with no XP meter.
+      await choices.first().click()
+      const meters = page.getByTestId('dh-versus-meters')
+      await inside(meters, 'versus meters')
+      assert.match(await meters.innerText(), /Renown 0/)
+      assert.doesNotMatch(await meters.innerText(), /XP/)
+      assert.match(
+        await page.locator('.monster-row').innerText(),
+        /Strength \d+ · \d+ renown/,
+      )
+      assert.doesNotMatch(await page.locator('.rival-strip').innerText(), /pts/)
+      await page.screenshot({ path: path.join(out, width + '-renown.png') })
 
       await page.goto('https://deepheart.test/?mode=nonadmin')
       await page.getByText('Administrator access required.').waitFor()
@@ -414,7 +438,7 @@ try {
         passed: true,
         ledger: true,
         title: true,
-        solo: true,
+        setup: true,
         cpu: true,
         admin: true,
       })
@@ -431,5 +455,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Deepheart viewport acceptance: online, ledger, title, solo/CPU resume and admin review passed at four sizes.',
+  'Deepheart viewport acceptance: online, ledger, title, Versus seat split, CPU resume and admin review passed at four sizes.',
 )

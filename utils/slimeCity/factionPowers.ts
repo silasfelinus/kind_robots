@@ -88,6 +88,17 @@ export function factionPower(team: TeamId): FactionPower {
   return FACTION_POWERS[team]
 }
 
+/**
+ * Silas, 2026-12-07 PT: "Meat market players should have a checkbox to
+ * remember and auto triggering their faction power when eligible for
+ * overdrive." Only a power worth the same whenever it fires offers it: the
+ * Exchange drain. Nine Lives, Mosh Pit, Union Wall and Fuse Box want the
+ * right board, and Sewer Snipe needs a target.
+ */
+export const AUTO_POWER_TEAMS: ReadonlySet<TeamId> = new Set<TeamId>([
+  'exchange',
+])
+
 /** When a power fires bigger. */
 export const OVERCHARGE_RULE =
   'OVERCHARGED while your boss is at half life or less, or a fighter holds every one of your five alleys.'

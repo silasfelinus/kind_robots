@@ -9,6 +9,7 @@ subtitle: 48 characters, matchups and cards
 summary: Review the cast, matchups and cards.
 description: 'Admin cast bible for Villain Tactics: all 48 characters with their partners, foils, rivals and henchman crews, every card at all three levels, and the origin and affinity card pools. Notes go to Conductor as agent Todos, like the Slime City card review.'
 icon: kind-icon:library
+titleArt: /title-art/admin-villain-tactics-bible.webp
 route: /admin/villain-tactics-bible
 sort: 146
 requiredRole: ADMIN

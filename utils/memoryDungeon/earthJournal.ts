@@ -5,6 +5,7 @@ import {
   revealOverworldEvent,
   worldEvent,
   type OverworldEventProgress,
+  type OverworldChoice,
 } from './overworldEventCatalog'
 import type { EarthReality } from './earthAct'
 import { earthPacketAt } from './earthPackets'
@@ -19,12 +20,15 @@ export type EarthJournalAction =
   | { type: 'choose'; key: string; choiceId: string }
   | { type: 'packet'; key: string; choiceId: string }
   | { type: 'inventory'; key: string; target: string }
+  | { type: 'platform'; key: string }
+  | { type: 'unclaimed-letter'; key: string }
 
 export interface EarthJournalState {
   progress: OverworldEventProgress
   position: string
   packetChoices?: Record<string, string>
   inventoryTarget?: string
+  platformConsulted?: true
 }
 
 // Categories of authored discoveries, never their contents or payout amounts.
@@ -49,6 +53,96 @@ export function earthInventoryTargets(state: EarthJournalState): string[] {
   )
 }
 
+function canConsultPlatform(state: EarthJournalState): boolean {
+  return (
+    state.progress.experience === 'e04' &&
+    state.position === '2,1' &&
+    !state.platformConsulted &&
+    !state.packetChoices?.e04Platform &&
+    state.progress.revealed.includes('1,1')
+  )
+}
+
+export const UNCLAIMED_LETTER_SITE = '5,6'
+export const UNCLAIMED_LETTER_CHOICE_ID = 'unclaimed-letter'
+
+/** This alternative uses the existing courier scene plate, not a new loot item. */
+export function unclaimedLetterChoice(): OverworldChoice {
+  const scene = worldEvent('e04', UNCLAIMED_LETTER_SITE)!
+  return {
+    id: UNCLAIMED_LETTER_CHOICE_ID,
+    label: 'Help deliver the bag and leave a message, asking nothing in return',
+    outcome:
+      'Morrow carries the bag with Kofi to the laundrette, leaves the medicines with Mrs Ferreira and writes a note: the delivery rider tried every stair. Nobody owes him an answer or a favour. He leaves without taking anything from the shelter.',
+    flag: 'e04:5,6:unclaimed-letter',
+    effects: {},
+    art: scene.sceneArt,
+  }
+}
+
+function canLeaveUnclaimedLetter(state: EarthJournalState): boolean {
+  return (
+    state.progress.experience === 'e04' &&
+    state.position === UNCLAIMED_LETTER_SITE &&
+    state.progress.revealed.includes(UNCLAIMED_LETTER_SITE) &&
+    !state.progress.choices[UNCLAIMED_LETTER_SITE]
+  )
+}
+
+/** Source is the witnessed return of the sealed envelope to lost property.
+ * Carrying or copying the envelope never earns the alternative.
+ */
+export function hasEarnedUnclaimedLetter(
+  day: unknown,
+  completed: readonly string[],
+): boolean {
+  return (
+    completed.includes('e02') &&
+    completed.includes('e03') &&
+    replayEarthJournal('e03', day)?.packetChoices?.e03Letter ===
+      'earth-letter-deliver'
+  )
+}
+
+export function earnedUnclaimedLetter(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+) {
+  if (!hasEarnedUnclaimedLetter(day, completed)) return null
+  const state = replayEarthJournal('e04', night)
+  if (!state) return null
+  return {
+    available: canLeaveUnclaimedLetter(state),
+    used:
+      state.progress.choices[UNCLAIMED_LETTER_SITE] ===
+      UNCLAIMED_LETTER_CHOICE_ID,
+  }
+}
+
+/** The night journal alone proves location and exclusivity, not the earlier
+ * award. Check both journals before restoring the actual campaign.
+ */
+export function validateEarthPairUnlocks(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+): boolean {
+  const state = replayEarthJournal('e04', night)
+  if (!state) return false
+  if (
+    state.progress.choices[UNCLAIMED_LETTER_SITE] ===
+      UNCLAIMED_LETTER_CHOICE_ID &&
+    !hasEarnedUnclaimedLetter(day, completed)
+  )
+    return false
+  if (state.platformConsulted && !earnedSecondPlatform(day, night, completed))
+    return false
+  if (state.inventoryTarget && !earnedEarthInventory(day, night, completed))
+    return false
+  return true
+}
+
 const MAX_EARTH_ACTIONS = 2048
 export const EARTH_JOURNAL_COMPACT_AT = 1536
 
@@ -65,6 +159,7 @@ export function replayEarthJournal(
   let position = '1,1'
   const packetChoices: Record<string, string> = {}
   let inventoryTarget: string | undefined
+  let platformConsulted: true | undefined
   for (const entry of value) {
     if (!entry || typeof entry !== 'object') return null
     const action = entry as Partial<EarthJournalAction>
@@ -105,6 +200,30 @@ export function replayEarthJournal(
       )
         return null
       inventoryTarget = action.target
+    } else if (action.type === 'platform') {
+      if (
+        action.key !== position ||
+        !canConsultPlatform({
+          progress,
+          position,
+          packetChoices,
+          platformConsulted,
+        })
+      )
+        return null
+      platformConsulted = true
+    } else if (action.type === 'unclaimed-letter') {
+      if (
+        action.key !== position ||
+        !canLeaveUnclaimedLetter({ progress, position })
+      )
+        return null
+      const choice = unclaimedLetterChoice()
+      progress = {
+        ...progress,
+        choices: { ...progress.choices, [position]: choice.id },
+        flags: [...progress.flags, choice.flag],
+      }
     } else {
       return null
     }
@@ -114,6 +233,30 @@ export function replayEarthJournal(
     position,
     ...(Object.keys(packetChoices).length ? { packetChoices } : {}),
     ...(inventoryTarget ? { inventoryTarget } : {}),
+    ...(platformConsulted ? { platformConsulted } : {}),
+  }
+}
+
+/** Returning the timetable unread preserves the passenger's privacy.
+ * The annotated route slip is earned by staying to help the conductor.
+ */
+export function earnedSecondPlatform(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+) {
+  if (!completed.includes('e02') || !completed.includes('e03')) return null
+  const earlier = replayEarthJournal('e03', day)
+  if (
+    earlier?.packetChoices?.e03Door !== 'md.train.e03.wait' ||
+    earlier.packetChoices.e03Timetable !== 'md.train.e03.return'
+  )
+    return null
+  const changed = replayEarthJournal('e04', night)
+  if (!changed) return null
+  return {
+    available: canConsultPlatform(changed),
+    used: Boolean(changed.platformConsulted),
   }
 }
 
@@ -378,7 +521,11 @@ export function compactEarthJournal(
   }
 
   for (const action of value as EarthJournalAction[]) {
-    if (action.type === 'inventory') {
+    if (
+      action.type === 'inventory' ||
+      action.type === 'platform' ||
+      action.type === 'unclaimed-letter'
+    ) {
       if (!travelTo(action.key)) return null
       compacted.push({ ...action })
       continue
@@ -414,6 +561,7 @@ export function compactEarthJournal(
     !b ||
     verified?.position !== original.position ||
     verified?.inventoryTarget !== original.inventoryTarget ||
+    verified?.platformConsulted !== original.platformConsulted ||
     JSON.stringify(verified.packetChoices) !==
       JSON.stringify(original.packetChoices) ||
     a.revealed.length !== b.revealed.length ||

@@ -8,6 +8,7 @@ subtitle: Manage generation backends and model endpoints
 description: See your active art and text servers, add, edit, test, and select servers, and browse checkpoints.
 summary: Manage your connected servers.
 icon: kind-icon:server
+titleArt: /title-art/home-servers.webp
 route: /servers
 sort: 72
 requiredPermission: authenticated

@@ -9,6 +9,7 @@ subtitle: Social posters for every Play game
 description: See every playtester advert poster, download it as a PNG, queue new art for its hero and cards, and send edit requests to the game's project.
 summary: Game advert posters and their art.
 icon: kind-icon:megaphone
+titleArt: /title-art/admin-adverts.webp
 route: /admin/adverts
 sort: 77
 requiredRole: ADMIN

@@ -8,6 +8,7 @@ subtitle: Play the illustrated five-land board game
 summary: Play the illustrated five-land journey.
 description: 'Evolving five-land interactive board with drawn encounter cards, shifting roads, boss trials and an inspectable journey history; the original Homestead workshop remains available.'
 icon: kind-icon:map
+titleArt: /title-art/arcade-zuzu-shifting-lands.webp
 route: /play/zuzu-shifting-lands
 sort: 125
 tutorial:

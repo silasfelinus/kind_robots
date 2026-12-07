@@ -126,4 +126,80 @@ const demo = new PlumberRun(options(file), { autopilot: true, stage: 0 })
 assert.equal(demo.power, null)
 assert.equal(demo.reserve, null)
 
-console.log('Save the Plumber map inventory: OK')
+// Chandler's optional shop uses the existing map inventory and save slots.
+const shopSlot = {
+  ...slot,
+  stage: 4,
+  node: '2-2',
+  done: ['1-castle', '2-1', '2-2'],
+  tokens: 70,
+}
+const shop = continueFile({ v: 3, active: 0, slots: [shopSlot, null, null] })
+press(shop, 'up')
+for (let i = 0; i < 120; i++) shop.update(emptyInput())
+assert.equal(shop.mapNodeId, '2-s')
+press(shop, 'a')
+assert.equal(shop.mode, 'shop')
+assert.equal(shop.shopkeeper, 'Chandler')
+press(shop, 'a')
+press(shop, 'down')
+press(shop, 'a')
+press(shop, 'down')
+press(shop, 'a')
+press(shop, 'down')
+press(shop, 'a')
+assert.equal(shop.tokens, 0)
+assert.deepEqual(shop.toolRoll, [
+  'tidecoat',
+  'springstep',
+  'gurgle-whistle',
+  'spare-heart',
+])
+press(shop, 'a')
+assert.equal(shop.tokens, 0)
+assert.equal(shop.toolRoll.length, 4)
+press(shop, 'b')
+assert.equal(shop.mode, 'map')
+const bought = continueFile(JSON.parse(JSON.stringify(shop.save)))
+assert.equal(bought.mapNodeId, '2-s')
+assert.deepEqual(bought.toolRoll, shop.toolRoll)
+press(bought, 'x')
+assert.equal(bought.power, 'tidecoat')
+press(bought, 'x')
+assert.equal(bought.power, 'springstep')
+press(bought, 'x')
+assert.equal(readPlumberFile(bought.save).slots[0]!.gurgle, true)
+press(bought, 'x')
+assert.equal(bought.spareHeart, true)
+const equipped = continueFile(JSON.parse(JSON.stringify(bought.save)))
+assert.equal(equipped.spareHeart, true)
+press(equipped, 'down')
+for (let i = 0; i < 120; i++) equipped.update(emptyInput())
+assert.equal(equipped.mapNodeId, '2-2')
+press(equipped, 'a')
+assert.equal(equipped.mode, 'intro')
+assert.equal(equipped.hearts, 4)
+assert.equal(equipped.spareHeart, false)
+const full = continueFile({
+  v: 3,
+  active: 0,
+  slots: [
+    {
+      ...shopSlot,
+      node: '2-s',
+      done: [...shopSlot.done, '2-castle'],
+      toolRoll: Array(6).fill('tidecoat'),
+    },
+    null,
+    null,
+  ],
+})
+press(full, 'a')
+assert.equal(full.shopkeeper, 'Captain Barnaclejack')
+press(full, 'a')
+assert.equal(full.tokens, 70)
+assert.equal(full.toolRoll.length, 6)
+press(full, 'b')
+assert.equal(full.mode, 'map')
+
+console.log('Save the Plumber map inventory and Chandler shop: OK')

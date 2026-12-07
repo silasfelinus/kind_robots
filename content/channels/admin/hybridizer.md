@@ -9,6 +9,7 @@ subtitle: The impossible creature laboratory
 summary: Fuse animals, fruit, and monsters.
 description: 'Legacy Admin deep link to Hybridizer; its primary home is now Projects, where visitors can browse and signed-in users can fuse specimens.'
 icon: kind-icon:dna
+titleArt: /title-art/admin-hybridizer.webp
 route: /admin/hybridizer
 sort: 145
 requiredRole: ADMIN

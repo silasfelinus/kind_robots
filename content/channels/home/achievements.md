@@ -10,6 +10,7 @@ subtitle: Find the jellybeans
 description: See the achievements you have earned across the site and every game, the ones still undiscovered, and the jellybean leaderboard.
 summary: Track achievements and jellybeans.
 icon: kind-icon:trophy
+titleArt: /title-art/home-achievements.webp
 route: /achievements
 sort: 20
 requiredPermission: authenticated

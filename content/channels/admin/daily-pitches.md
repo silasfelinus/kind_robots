@@ -9,6 +9,7 @@ subtitle: Review ideas that became projects
 description: Browse approved Daily Dream ideas and see which experiences are ready to play or coming soon.
 summary: Review Daily Dream builds and previews.
 icon: kind-icon:dream
+titleArt: /title-art/admin-daily-pitches.webp
 route: /play/daily-pitches
 sort: 118
 requiredRole: ADMIN

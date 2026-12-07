@@ -135,6 +135,16 @@
         </div>
       </div>
       <div
+        v-if="cityView.awards.length && city.match.phase !== 'done'"
+        class="sf-rail shrink-0 flex-wrap text-xs"
+        aria-label="Public fame awards"
+      >
+        <span class="sf-caps">Awards</span>
+        <span v-for="award in cityView.awards" :key="award.id">
+          {{ award.title }} (+{{ award.renown }}) · {{ award.text }}
+        </span>
+      </div>
+      <div
         v-if="cityView.psychic.reading"
         class="sf-panel m-2 flex min-h-0 flex-1 flex-col gap-2 p-3"
       >
@@ -476,6 +486,23 @@
           }}
         </p>
         <div class="kr-pane-scroll @container min-h-0 w-full flex-1 p-2">
+          <div
+            v-if="cityView.awards.length"
+            class="sf-panel mb-2 p-2 text-left"
+          >
+            <h3 class="sf-display">The fame awards</h3>
+            <p v-for="award in cityView.awards" :key="award.id" class="sf-t-sm">
+              {{ award.title }} ·
+              {{
+                award.result?.seat != null
+                  ? name(award.result.seat) +
+                    ' +' +
+                    award.result.renown +
+                    ' Renown'
+                  : 'No unique winner'
+              }}
+            </p>
+          </div>
           <div class="grid gap-2 @2xl:grid-cols-2">
             <article
               v-for="entry in cityView.dossier"
@@ -501,6 +528,14 @@
                   </p>
                 </div>
               </div>
+              <p v-if="entry.awards.length" class="sf-t-sm mt-2">
+                Awards:
+                {{
+                  entry.awards
+                    .map((award) => award.title + ' +' + award.renown)
+                    .join(' · ')
+                }}
+              </p>
               <p v-if="entry.biography" class="sf-t-sm mt-2">
                 {{ entry.biography }}
               </p>

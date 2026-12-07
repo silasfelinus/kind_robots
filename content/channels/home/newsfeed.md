@@ -10,6 +10,7 @@ subtitle: Gathered news, sorted into feeds you can tune
 description: Read gathered news by topic, choose the feed it opens on, and tune sources and filters in Manage feeds.
 summary: Read and tune the news feed.
 icon: kind-icon:news
+titleArt: /title-art/home-newsfeed.webp
 route: /plan/newsfeed
 sort: 70
 navigation: false

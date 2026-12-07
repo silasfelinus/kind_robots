@@ -2,7 +2,11 @@
 export type MatchRequest =
   | {
       action: 'create'
-      game: 'game-of-captains' | 'deepheart'
+      game:
+        | 'game-of-captains'
+        | 'deepheart'
+        | 'checkmate-chaos-draft'
+        | 'checkmate-chaos-compact-draft'
       opponents: (number | 'cpu')[]
     }
   | { action: 'accept' | 'start' | 'resign' | 'rematch'; id: string }
@@ -26,7 +30,10 @@ export function parseMatchRequest(body: unknown): MatchRequest | null {
   if (body.action === 'create') {
     if (
       !exact(body, ['action', 'game', 'opponents']) ||
-      (body.game !== 'deepheart' && body.game !== 'game-of-captains') ||
+      (body.game !== 'deepheart' &&
+        body.game !== 'game-of-captains' &&
+        body.game !== 'checkmate-chaos-draft' &&
+        body.game !== 'checkmate-chaos-compact-draft') ||
       !Array.isArray(body.opponents) ||
       body.opponents.length < 1 ||
       body.opponents.length > 3 ||
@@ -35,6 +42,12 @@ export function parseMatchRequest(body: unknown): MatchRequest | null {
           id === 'cpu' ||
           (typeof id === 'number' && Number.isSafeInteger(id) && id > 0),
       )
+    )
+      return null
+    if (
+      (body.game === 'checkmate-chaos-draft' ||
+        body.game === 'checkmate-chaos-compact-draft') &&
+      (body.opponents.length !== 1 || body.opponents.includes(10))
     )
       return null
     return { action: 'create', game: body.game, opponents: body.opponents }

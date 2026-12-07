@@ -100,10 +100,18 @@ assert.match(
 assert.ok(
   store.includes('if (!restoring) awardSite(memoryMedalDeeds(before, next))'),
 )
-assert.ok(
-  store.includes(
-    'if (!restoring && knownCompleted)\n      awardSite(memoryCompletionDeeds(knownCompleted, completed))',
-  ),
+const completion = between(
+  'function syncCompletedRealities(',
+  'function syncAchievements(',
+)
+assert.match(
+  completion,
+  /if \(!restoring && knownCompleted\) \{[^}]*awardSite\(memoryCompletionDeeds\(knownCompleted, completed\)\)/,
+)
+assert.match(
+  completion,
+  /if \(!restoring && knownCompleted\) \{[^}]*recordReceipt\(/,
+  'quest receipts must also be excluded during restore',
 )
 
 console.log(`Memory Dungeon site achievements passed: ${catalog.size}.`)

@@ -474,6 +474,30 @@ const revealFace = slimeBoard.match(/\.sb-pack-inspect \{([^}]+)\}/)?.[1] ?? ''
 assert.match(revealFace, /position: relative/)
 assert.match(revealFace, /aspect-ratio: 2 \/ 3/)
 assert.match(revealFace, /--rules-open: 1/)
+// Silas, 2026-12-07 PT: a small chevron hides the card text to show the art,
+// on the pack reveal and in the evolutions inspector; never a button inside
+// the inspect button.
+const cardFace = readFileSync(
+  'components/slime-city-clash-card-face.vue',
+  'utf8',
+)
+assert.match(cardFace, /v-if="artToggle"/)
+assert.match(cardFace, /data-testid="clash-card-art-toggle"/)
+assert.match(cardFace, /:aria-pressed="artOnly"/)
+assert.match(
+  cardFace,
+  /\.ccf\.is-art-only \.ccf-rules \{[^}]*translateY\(100%\)/,
+)
+assert.match(slimeBoard, /<SlimeCityClashCardFace :card-id="id" art-toggle \/>/)
+assert.doesNotMatch(
+  slimeBoard,
+  /<button[^>]*class="sb-pack-inspect"/,
+  'the pack card face is not inside the inspect button',
+)
+assert.match(
+  readFileSync('components/slime-city-card-evolutions.vue', 'utf8'),
+  /glossary-interactive\s+art-toggle/,
+)
 assert.match(packPage, /data-testid="slime-quests-badge"/)
 assert.match(packPage, /v-if="slimeBoardReady"/)
 assert.match(packPage, /lab\.progressLoaded\s*\? slimeBoardReadyCount\(/)

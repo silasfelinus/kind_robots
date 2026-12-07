@@ -741,6 +741,7 @@ import {
   clashBossCap,
   canClashPlay,
   canClashPower,
+  clashAutoPowerDue,
   clashCardText,
   clashEffectivePlayCost,
   clashPlayLimit,
@@ -1367,6 +1368,22 @@ const bossFlash = ref<Record<Side, string>>({ player: '', enemy: '' })
 const animationTimers = new Set<ReturnType<typeof setTimeout>>()
 let floatKey = 0
 const lab = useSlimeCityStore()
+watch(
+  () =>
+    view.value
+      ? clashAutoPowerDue(
+          view.value,
+          seat.value,
+          lab.autoPowerTeams,
+          powerReady,
+        )
+      : null,
+  (team) => {
+    if (!team) return
+    powerSide.value = null
+    void firePower(team)
+  },
+)
 const duelDeck = ref<ClashRewardSetup | null>(null)
 const pace = computed(() => {
   const chosen = CLASH_SPEED_PACE[lab.clashSpeed] ?? 1
@@ -1591,6 +1608,7 @@ onBeforeUnmount(() => pvp.stopWatching())
 const navStore = useNavStore()
 let themeId = 0
 onMounted(() => {
+  lab.hydrateAutoPower()
   themeId = navStore.registerConsoleTheme('slime-city')
 })
 onBeforeUnmount(() => {

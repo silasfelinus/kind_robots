@@ -37,6 +37,7 @@ import {
   sharpen,
   shift,
   stage,
+  steal,
   stun,
   summon,
   trash,
@@ -887,11 +888,13 @@ export const DESIGN_PASS_EVOLUTIONS: Record<string, CardEvolution> = {
   's2-exchange-invisible-lien': {
     levelOneText: 'An ambush butcher who strikes up from under the street.',
     base: 'Hookmother Gristle',
-    2: stage('Hooked from Below', [
-      on('enter', devolve('across'), levelUp('self')),
-    ]),
+    // Silas, 2026-12-07 PT: the old LV2 levelled itself straight to LV3 on
+    // arrival ("some weird effect") and left LV3 "underwhelming". She now
+    // keeps what she drags down as power and life, and LV3 drags down the
+    // whole lane.
+    2: stage('Hooked from Below', [on('enter', steal('across', 1, 2))]),
     3: stage("The Hookmother's Harvest", [
-      on('enter', devolve('laneFoes')),
+      on('enter', steal('laneFoes', 1, 2)),
       on('kill', mend(3)),
     ]),
   },

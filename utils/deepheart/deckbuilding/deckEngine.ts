@@ -10,6 +10,8 @@ export type CardKind =
   | 'companion'
   | 'equipment'
   | 'curse'
+  /** A defeated monster: worth renown, plays free like treasure. */
+  | 'trophy'
 export type Resource = 'attack' | 'guard' | 'gold' | 'actions' | 'buys' | 'draw'
 export type CardEffect = { resource: Resource; amount: number }
 export interface CardFace {
@@ -64,6 +66,8 @@ const effects: readonly Resource[] = [
   'buys',
   'draw',
 ]
+/** Treasure and trophies cost no action to play. */
+const free = (kind: CardKind) => kind === 'treasure' || kind === 'trophy'
 const integer = (value: number, max = MAX_RESOURCE) =>
   Number.isSafeInteger(value) && value >= 0 && value <= max
 const clamp = (value: number) => Math.min(MAX_RESOURCE, value)
@@ -230,7 +234,7 @@ export function deckEngine(catalog: readonly CardFamily[]) {
     return state.zones.hand
       .filter((card) => {
         const kind = familyFor(card.family).kind
-        return kind !== 'curse' && (kind === 'treasure' || state.actions > 0)
+        return kind !== 'curse' && (free(kind) || state.actions > 0)
       })
       .map((card) => card.id)
   }
@@ -241,7 +245,7 @@ export function deckEngine(catalog: readonly CardFamily[]) {
       const index = state.zones.hand.findIndex((card) => card.id === id)
       const card = state.zones.hand.splice(index, 1)[0]!
       state.zones.played.push(card)
-      if (familyFor(card.family).kind !== 'treasure') state.actions--
+      if (!free(familyFor(card.family).kind)) state.actions--
       for (const effect of face(card).effects) {
         if (effect.resource === 'draw') drawIntoHand(state, effect.amount)
         else
@@ -314,6 +318,33 @@ export function deckEngine(catalog: readonly CardFamily[]) {
       located.card.tier = located.card.tier === 1 ? 2 : 3
     })
   }
+  /** Raise one owned card a tier during the buy phase. The mode prices it:
+   * gold and a buy for a paid upgrade, nothing for a prize upgrade.
+   */
+  function upgrade(
+    previous: DeckState,
+    id: string,
+    cost: { gold: number; buys: number },
+  ): DeckState {
+    return change(previous, (state) => {
+      const located = locateCard(state, id)
+      if (
+        state.phase !== 'buy' ||
+        !located ||
+        located.zone === 'removed' ||
+        located.card.tier === 3 ||
+        ['curse', 'trophy'].includes(familyFor(located.card.family).kind) ||
+        !integer(cost.gold) ||
+        !integer(cost.buys) ||
+        state.gold < cost.gold ||
+        state.buys < cost.buys
+      )
+        throw new Error('Card cannot be upgraded.')
+      state.gold -= cost.gold
+      state.buys -= cost.buys
+      located.card.tier = located.card.tier === 1 ? 2 : 3
+    })
+  }
   function remove(previous: DeckState, id: string): DeckState {
     return change(previous, (state) => {
       const located = locateCard(state, id)
@@ -354,6 +385,7 @@ export function deckEngine(catalog: readonly CardFamily[]) {
     buy,
     gain,
     evolve,
+    upgrade,
     remove,
     endTurn,
   }

@@ -123,6 +123,17 @@ type Inner = {
   startStation(n: number): void
   demoInput(): InputFrame
   updateInfestation(): void
+  cleanPercentage(): number
+  renderInfestationMap(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    me: Mop,
+  ): void
+  updateMop(m: Mop, controls: InputFrame): void
+  updateCargo(): void
 }
 
 function stubContext(): CanvasRenderingContext2D {
@@ -915,7 +926,80 @@ console.log('verifyCabinetStationSweepRooms: ok')
   game.render(g2d)
 }
 
-// Queen phase gates, real shots and the cargo platform use the existing simulation.
+// Cargo is a one-way platform, and an occupied crate stays put.
+{
+  const { inner, me } = make(54, 4)
+  const deckIndex = inner.decks.findIndex((d) => d.cargo.length > 0)
+  const deck = inner.decks[deckIndex]!
+  const crate = deck.cargo[0]!
+  crate.x = 500
+  place(inner, deckIndex, crate.x)
+  me.tool = null
+  me.onGround = true
+  inner.updateMop(me, frame('b'))
+  assert.equal(me.onGround, false, 'jump passes through the crate from below')
+  let roseAbove = false
+  for (let i = 0; i < 40; i++) {
+    inner.updateMop(me, idle())
+    inner.updateCargo()
+    roseAbove ||= me.y < FLOOR - 18
+  }
+  assert.ok(roseAbove)
+  assert.equal(me.y, FLOOR - 18, 'land on top rather than the floor')
+  assert.equal(me.onGround, true)
+  assert.equal(crate.x, 500, 'standing on the cargo does not escort it')
+  inner.updateMop(me, frame('b'))
+  assert.ok(me.y < FLOOR - 18, 'jump again from the platform')
+  for (let i = 0; i < 40; i++) inner.updateMop(me, idle())
+  assert.equal(me.y, FLOOR - 18)
+  for (let i = 0; i < 40; i++) inner.updateMop(me, hold('right'))
+  assert.equal(me.y, FLOOR, 'walking off the edge returns Mop to the floor')
+  assert.equal(me.onGround, true)
+  me.x = crate.x + 30
+  inner.updateCargo()
+  assert.ok(crate.x > 500, 'grounded Mop can still escort the crate')
+}
+
+// The infestation cross-section renders every deck and connected room without mutating the simulation.
+{
+  const { game, inner, me } = make(81, 3)
+  const d = inner.decks[0]!
+  const door = d.doors.find((o) => o.kind !== 'vent')!
+  const room = inner.decks[door.room]!
+  room.goo = 100
+  assert.equal(
+    inner.cleanPercentage(),
+    Math.round(100 - 100 / inner.decks.length),
+  )
+  const rects: Array<[number, number, number, number]> = []
+  const mapCtx = new Proxy(g2d, {
+    get(target, prop) {
+      if (prop === 'fillRect')
+        return (x: number, y: number, w: number, h: number) =>
+          rects.push([x, y, w, h])
+      return Reflect.get(target, prop)
+    },
+  })
+  const before = inner.decks.map((deck) => deck.goo)
+  inner.renderInfestationMap(mapCtx, 10, 10, 200, 70, me)
+  assert.ok(
+    rects.length > inner.decks.length,
+    'corridors, rooms and shafts are drawn',
+  )
+  assert.ok(rects.every(([, , w, h]) => w > 0 && h > 0))
+  assert.deepEqual(
+    inner.decks.map((deck) => deck.goo),
+    before,
+  )
+  place(inner, 0, d.lifts[0]!.x)
+  me.onGround = true
+  game.update(frame('down'))
+  assert.ok(me.ride, 'a lift ride opens the larger map')
+  game.render(g2d)
+}
+
+
+// Queen phase gates exercise the existing boss damage and tool simulation.
 {
   for (const station of [3, 4]) {
     const { game, inner, me } = make(58, station)
@@ -924,6 +1008,7 @@ console.log('verifyCabinetStationSweepRooms: ok')
     assert.equal(queen.kind, station === 3 ? 'professorPuff' : 'cargoCrab')
     place(inner, room, queen.x - 35)
     me.lamp = true
+    me.facing = 1
     const probe = inner as unknown as { use(d: number): void; strikeBoss(b: Boss,x: number,y: number,damage: number,vx?: number): void; popBubble(b: {x: number;y: number}): void; updateOrbitQueen(b: Boss, m: Mop[]): void }
     probe.use(room)
     probe.strikeBoss(queen, queen.x, FLOOR - 15, queen.maxHp / 3, -1)
@@ -945,14 +1030,4 @@ console.log('verifyCabinetStationSweepRooms: ok')
     assert.equal(inner.decks[room]!.bosses.length, 0)
     game.render(g2d)
   }
-}
-{
-  const { game, inner, me } = make(59, 4)
-  const crate = inner.decks[0]!.cargo[0]!
-  place(inner, 0, crate.x)
-  me.y = FLOOR - 25
-  me.onGround = false
-  run(game, 12)
-  assert.equal(me.y, FLOOR - 18)
-  assert.ok(me.onGround)
 }

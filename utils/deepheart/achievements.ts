@@ -4,10 +4,10 @@ import { activeSynergies } from './party'
 import { CHARACTERS } from './roster'
 import type { EndingId, RunState } from './types'
 
-// Deepheart achievements, judged from the chronicle and the live run. The
-// store awards each new code once, through the site achievement store, at the
-// moment the deed happens. Loading a slot never awards on its own: it only
-// proves what the loaded run already did.
+// Deepheart achievement codes. Since deepheart/t-032 every code is earned in
+// Versus (versusProgress.ts for local CPU matches, modeVictoryAchievements for
+// finished online matches). achievementsProven is the retired Classic Solo
+// judgement, kept for reference with the Classic code; nothing awards from it.
 
 export const DH_ACHIEVEMENT_CODES = {
   firstDelve: 'deepheart-first-delve',
@@ -99,15 +99,17 @@ export function achievementsProven(
   return Object.values(C).filter((code) => earned.has(code))
 }
 
-/** Only call with forward local quest deltas or authenticated completed-match credit. */
+/** Only call with authenticated completed-match credit (online Versus). Local
+ * CPU matches are judged move by move in versusProgress.ts.
+ */
 export function modeVictoryAchievements(progress: {
-  soloVictories?: number
-  cpuVictories?: number
+  onlineFinished?: boolean
   onlineVictory?: boolean
 }): DhAchievementCode[] {
   const codes: DhAchievementCode[] = []
-  if (progress.soloVictories === 1) codes.push(C.soloVictory)
-  if (progress.cpuVictories === 1) codes.push(C.cpuVictory)
+  if (progress.onlineFinished === true) codes.push(C.firstDelve, C.firstEnding)
+  if (progress.onlineFinished === true && progress.onlineVictory !== true)
+    codes.push(C.lanternsOut)
   if (progress.onlineVictory === true) codes.push(C.onlineVictory)
   return codes
 }

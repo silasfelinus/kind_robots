@@ -3,6 +3,7 @@
  * reporting its metrics through the quest store; it does not fork the engine,
  * the store or the board.
  */
+import { MEMORY_DUNGEON_QUESTS } from './books/memoryDungeon'
 import { DEEPHEART_QUESTS } from './books/deepheart'
 import { PROM_QUESTS } from './books/cometCityAcademy'
 import { TACTICS_QUESTS } from './books/everyVillainTactics'
@@ -11,6 +12,7 @@ import { SPACE_COUCH_QUESTS } from './books/gameOfCaptains'
 import type { QuestBook } from './types'
 
 const books: QuestBook[] = [
+  MEMORY_DUNGEON_QUESTS,
   PROM_QUESTS,
   TACTICS_QUESTS,
   TAROT_QUESTS,

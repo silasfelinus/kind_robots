@@ -10,6 +10,7 @@ subtitle: Support the mission through things we make
 description: Buy Boost Tokens, add an Against Malaria donation, find supporter plans and the Mermaids of Venice book, and preview art prints.
 summary: Buy tokens, prints, and support.
 icon: kind-icon:gift
+titleArt: /title-art/home-giftshop.webp
 route: /sanctuary
 sort: 220
 navigation: false

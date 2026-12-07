@@ -11,10 +11,12 @@
     </div>
     <!--
       Silas, 2026-12-06 PT: Versus first (CPU or friends are chosen on the
-      next screen), then Solo Delve, then one Collections link for the
+      next screen), then one Collections link for the
       scrapbook, achievements, quests and the rest. Settings live in the
       header icons, the admin tools only for an administrator, and no stats
-      lines under the menu.
+      lines under the menu. Silas, 2026-12-07 PT: "We should just kill solo
+      delve. The closest we should have is the game vs cpus ... we shall just
+      work on single matches for now."
     -->
     <div class="dh-title-card">
       <img
@@ -34,15 +36,6 @@
         >
           Versus
           <small>CPU rivals or friends</small>
-        </button>
-        <button
-          type="button"
-          class="dh-menu-btn"
-          data-testid="dh-solo-delve"
-          @click="emit('mode', 'solo')"
-        >
-          Solo Delve
-          <small>You against the dungeon</small>
         </button>
         <button
           type="button"
@@ -73,7 +66,7 @@ import { useDeepheartStore } from '~/stores/deepheartStore'
 import { useUserStore } from '~/stores/userStore'
 import { DEEPHEART as spec } from '~/utils/playbookKit/games/deepheart'
 
-const emit = defineEmits<{ mode: [mode: 'solo' | 'versus'] }>()
+const emit = defineEmits<{ mode: [mode: 'versus'] }>()
 const dh = useDeepheartStore()
 const user = useUserStore()
 </script>

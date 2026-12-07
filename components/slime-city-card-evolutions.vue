@@ -19,6 +19,7 @@
         <SlimeCityClashCardFace
           :card-id="cardId"
           glossary-interactive
+          art-toggle
           :level="stage.level"
           :pick="stage.pick"
         />

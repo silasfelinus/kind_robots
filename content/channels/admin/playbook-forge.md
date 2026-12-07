@@ -8,6 +8,7 @@ subtitle: Idea in, playbook out, with every cost on the screen.
 description: The one admin console for Kind Robots story games. Design a new playbook factor by factor with a live forecast and launch it as a project; load any game (authored or built on the Playbook Kit) to see its production ledger, edit its beats in the Studio editor with live overlays, notes and art requests, compare it against its plan, and rehearse kit games in the Kit console.
 summary: Design playbooks, forecast gen time.
 icon: kind-icon:hammer
+titleArt: /title-art/admin-playbook-forge.webp
 route: /admin/playbook-forge
 sort: 74
 requiredRole: ADMIN

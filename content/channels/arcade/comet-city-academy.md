@@ -9,6 +9,7 @@ subtitle: A Capes & Tassels Story · Thirty days until graduation
 summary: Capes, crushes, patrols and prom.
 description: 'An illustrated superhero-school playbook game. Choose an origin and an affinity to meet one of 48 students, each with a possible hero and villain future, then command up to three classmates at a time during training simulations, encounter campus secrets, and survive an unforgettable Comet Ball. A playable first-week simulation preview; the complete thirty-day story, romance and patrol game is in development.'
 icon: kind-icon:star
+titleArt: /title-art/arcade-comet-city-academy.webp
 image: /comet-city-academy/front/splash.webp
 route: /play/comet-city-academy
 sort: 143

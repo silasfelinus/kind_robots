@@ -8,6 +8,7 @@ subtitle: Free retro cabinets with high scores
 description: A hall of arcade cabinets, each an original Kind Robots game based on a classic, with worldwide high-score boards. Free, no account needed.
 summary: Play original Kind Robots arcade games.
 icon: kind-icon:arcade
+titleArt: /title-art/arcade-arcade.webp
 image: /images/arcade/arcade-attract-splash.webp
 route: /play/arcade
 sort: 80

@@ -10,6 +10,7 @@ subtitle: Run the Hair by Superkate service desk
 description: Price appointments, manage clients, review history, and prepare friendly receipts.
 summary: Manage salon clients and services.
 icon: kind-icon:scissors
+titleArt: /title-art/projects-stylist.webp
 image: /images/dashboard-tabs/art/stylist.webp
 route: /stylist
 allowDirectAccess: true

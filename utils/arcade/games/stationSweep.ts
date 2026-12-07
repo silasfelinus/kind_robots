@@ -196,6 +196,8 @@ const W = 320
 const H = 240
 const CEILING = 70
 const FLOOR = 206
+const CARGO_HALF = 14
+const CARGO_HEIGHT = 18
 const DECK_W = 1600
 const WALK = 1.4
 const GRAVITY = 0.25
@@ -1583,6 +1585,13 @@ class StationSweep implements ArcadeGameInstance {
     }
   }
 
+  private cleanPercentage(): number {
+    return Math.round(
+      100 -
+        this.decks.reduce((sum, deck) => sum + deck.goo, 0) / this.decks.length,
+    )
+  }
+
   private mopGoo(m: Mop) {
     const deck = this.cur
     if (Math.abs(m.x - deck.width / 2) > 55 || deck.goo === 0) return
@@ -1670,7 +1679,7 @@ class StationSweep implements ArcadeGameInstance {
         )
         if (boss === 'professorPuff' || boss === 'cargoCrab') {
           deck.drops.push({ x: 85, tool: boss === 'professorPuff' ? 'steam' : 'bubble', life: Infinity })
-          if (boss === 'cargoCrab') deck.cargo = [{ x: 260, delivered: false }, { x: 345, delivered: false }]
+          deck.telescope ||= boss === 'professorPuff'
         }
         break
       }
@@ -2005,9 +2014,10 @@ class StationSweep implements ArcadeGameInstance {
     if (Math.abs(vx) > 0.05) m.walkPhase += 0.2
     m.x = Math.max(12, Math.min(this.deckW - 12, m.x + vx))
     // Up at a doorway goes through it (or works a console).
-    if (m.onGround && input.pressed.up && this.tryDoor(m)) return
+    const onFloor = m.onGround && m.y === FLOOR
+    if (onFloor && input.pressed.up && this.tryDoor(m)) return
     // Standing in a lift, Up or a fresh press of Down rides a deck that way.
-    const lift = m.onGround ? this.atLift(m) : undefined
+    const lift = onFloor ? this.atLift(m) : undefined
     const to =
       input.pressed.up && lift?.up
         ? m.deck - 1
@@ -2037,12 +2047,19 @@ class StationSweep implements ArcadeGameInstance {
     const previousY = m.y
     m.vy += GRAVITY
     m.y += m.vy
-    const crateTop = this.cur.cargo.some((c) => !c.delivered && Math.abs(c.x - m.x) < 14) && previousY <= FLOOR - 18 && m.vy >= 0 ? FLOOR - 18 : FLOOR
-    if (m.y >= crateTop) {
-      m.y = crateTop
+    const crateTop = FLOOR - CARGO_HEIGHT
+    const landedOnCrate =
+      m.vy >= 0 &&
+      previousY <= crateTop &&
+      m.y >= crateTop &&
+      this.cur.cargo.some(
+        (crate) => !crate.delivered && Math.abs(crate.x - m.x) <= CARGO_HALF,
+      )
+    m.onGround = landedOnCrate || m.y >= FLOOR
+    if (m.onGround) {
+      m.y = landedOnCrate ? crateTop : FLOOR
       m.vy = 0
-      m.onGround = true
-    } else m.onGround = false
+    }
   }
 
   /** The beam's height: low while crouched, level standing. */
@@ -3262,10 +3279,7 @@ class StationSweep implements ArcadeGameInstance {
     const health =
       inPlay.reduce((sum, o) => sum + Math.max(0, o.health), 0) /
       Math.max(1, inPlay.length)
-    const cleanPct = Math.round(
-      100 -
-        this.decks.reduce((sum, deck) => sum + deck.goo, 0) / this.decks.length,
-    )
+    const cleanPct = this.cleanPercentage()
     const bonus =
       3000 * this.level +
       (this.level >= 3 ? cleanPct * 10 : 0) +
@@ -3436,13 +3450,26 @@ class StationSweep implements ArcadeGameInstance {
       const deck = this.decks[i]!
       for (const crate of deck.cargo) {
         if (crate.delivered) continue
+        const occupied = this.mops.some(
+          (m) =>
+            !m.out &&
+            !m.ride &&
+            !m.dead &&
+            m.deck === i &&
+            m.onGround &&
+            m.y === FLOOR - CARGO_HEIGHT &&
+            Math.abs(m.x - crate.x) <= CARGO_HALF,
+        )
+        if (occupied) continue
         const m = this.mops.find(
           (o) =>
             !o.out &&
             !o.ride &&
             !o.dead &&
             o.deck === i &&
-            o.y > FLOOR - 12 && Math.abs(o.x - crate.x) < 44,
+            o.onGround &&
+            o.y === FLOOR &&
+            Math.abs(o.x - crate.x) < 44,
         )
         if (!m) continue
         const target = m.x - m.facing * 18
@@ -3520,9 +3547,11 @@ class StationSweep implements ArcadeGameInstance {
     if (b.stun > 0) b.stun--
     if (b.kind === 'professorPuff') {
       b.x = this.deckW / 2 + Math.sin(b.t / 95) * 100
+      if (b.phase === 2 && !this.cur.drops.some((d) => d.tool === 'steam') && !mops.some((m) => m.tool === 'steam'))
+        this.cur.drops.push({ x: 85, tool: 'steam', life: Infinity })
       if (b.phase === 2 && b.t % 95 === 0 && this.spores.length < 8)
         this.addSpore(Math.max(65, Math.min(this.deckW - 30, b.x + Math.sin(b.t) * 85)), 32)
-      if (b.phase === 3 && Math.abs(this.telescopeX(this.cur) - b.x) < 35) b.stun = 85
+      if (b.phase === 3 && this.cur.telescope && Math.abs(this.telescopeX(this.cur) - b.x) < 35) b.stun = 85
     } else {
       if (b.phase === 2 && !this.cur.airlocks.length) this.cur.airlocks = [85, this.deckW - 50]
       if (b.phase === 3 && b.stun === 0 && !this.cur.drops.some((d) => d.tool === 'bubble') && !mops.some((m) => m.tool === 'bubble'))
@@ -4309,41 +4338,8 @@ class StationSweep implements ArcadeGameInstance {
     g.restore()
     vignette(g, W, H, 0.3)
     this.renderHud(g)
-    if (this.level >= 3 && me.ride) this.renderInfestationMap(g, me, 26, 72, W - 52, 120)
-  }
-
-  private renderInfestationMap(g: CanvasRenderingContext2D, me: Mop, x: number, y: number, w: number, h: number) {
-    hudPanel(g, x, y, w, h, RAMPS.night)
-    drawText(g, 'INFESTATION MAP', x + w / 2, y + 5, { align: 'center', color: LIME[4] })
-    const scale = (w - 30) / Math.max(...this.decks.slice(0, this.corridors).map((d) => d.width))
-    const step = (h - 26) / this.corridors
-    const row = (i: number) => y + 19 + i * step
-    for (const shaft of this.plan.shafts) {
-      g.fillStyle = RAMPS.steel[2]
-      g.fillRect(x + 18 + shaft.x * scale, row(shaft.top), 2, (shaft.bottom - shaft.top) * step)
-    }
-    for (let i = 0; i < this.corridors; i++) {
-      const d = this.decks[i]!
-      const yy = row(i)
-      drawText(g, String(i + 1), x + 5, yy, { color: RAMPS.cream[4] })
-      g.fillStyle = d.clean ? RAMPS.teal[2] : RAMPS.steel[3]
-      g.fillRect(x + 18, yy, d.width * scale, 3)
-      g.fillStyle = LIME[2]
-      g.fillRect(x + 18, yy, d.width * scale * d.goo / 100, 3)
-      for (const door of d.doors) {
-        const dx = x + 18 + door.x * scale
-        if (door.kind === 'vent') {
-          g.fillStyle = RAMPS.purple[3]
-          g.fillRect(dx, Math.min(yy, row(door.to)), 1, Math.abs(row(door.to) - yy))
-        } else {
-          const room = this.decks[door.room]!
-          g.fillStyle = room.goo > 50 ? LIME[3] : room.clean ? RAMPS.teal[3] : RAMPS.ember[3]
-          g.fillRect(dx - 2, yy + 4, 5, 4)
-        }
-      }
-    }
-    g.fillStyle = RAMPS.gold[4]
-    g.fillRect(x + 18 + (this.decks[me.deck]?.room?.doorX ?? me.x) * scale, row(this.corridorOf(me.deck)) - 2, 3, 7)
+    if (this.level >= 3 && me.ride)
+      this.renderRideMap(g, me, 44, 79, W - 88, 114)
   }
 
   /** Everything on one deck, in world coordinates; `camX`/`viewW` say what's in view. */
@@ -4533,14 +4529,20 @@ class StationSweep implements ArcadeGameInstance {
     }
     for (const crate of d.cargo)
       if (!crate.delivered) {
-        bevel(g, crate.x - 14, FLOOR - 18, 28, 18, RAMPS.earth)
+        bevel(
+          g,
+          crate.x - CARGO_HALF,
+          FLOOR - CARGO_HEIGHT,
+          CARGO_HALF * 2,
+          CARGO_HEIGHT,
+          RAMPS.earth,
+        )
         drawText(g, 'C', crate.x, FLOOR - 14, {
           align: 'center',
           color: RAMPS.gold[4],
         })
       }
-    const telescopeX =
-      d.width / 2 + Math.sin(this.tick / 70) * (d.width / 2 - 30)
+    const telescopeX = this.telescopeX(d)
     if (d.telescope) {
       g.fillStyle = rgba(RAMPS.sky[4], 0.22)
       g.beginPath()
@@ -4831,7 +4833,8 @@ class StationSweep implements ArcadeGameInstance {
       }
       g.restore()
       if (!m.out) this.renderViewHud(g, m, top)
-      if (this.level >= 3 && m.ride) this.renderInfestationMap(g, m, 54, top + 12, W - 108, Math.max(40, stripH - 14))
+      if (!m.out && this.level >= 3 && m.ride)
+        this.renderRideMap(g, m, 58, top + 15, W - 116, stripH - 20)
     })
     // Bevelled steel dividers between the strips.
     for (let i = 1; i < this.mops.length; i++) {
@@ -4918,6 +4921,11 @@ class StationSweep implements ArcadeGameInstance {
     deck: number,
     me: Mop,
   ) {
+    if (this.level >= 3) {
+      const mapW = Math.round(w * 0.34)
+      this.renderInfestationMap(g, x + w - mapW, y - 2, mapW, h + 4, me)
+      w -= mapW + 4
+    }
     const d = this.decks[deck]!
     const at = (wx: number) => Math.round(x + (wx / d.width) * w)
     g.fillStyle = INK
@@ -4967,6 +4975,95 @@ class StationSweep implements ArcadeGameInstance {
       g.fillRect(at(o.x) - 2, y - 2, 5, h + 4)
       g.fillStyle = SEAT_COLORS[o.seat]!
       g.fillRect(at(o.x) - 1, y - 1, 3, h + 2)
+    }
+  }
+
+  private renderRideMap(
+    g: CanvasRenderingContext2D,
+    me: Mop,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) {
+    hudPanel(g, x, y, w, h, RAMPS.night)
+    drawText(
+      g,
+      `INFESTATION  ${this.cleanPercentage()}% CLEAN`,
+      x + w / 2,
+      y + 5,
+      {
+        align: 'center',
+        color: RAMPS.teal[4],
+        outline: INK,
+      },
+    )
+    this.renderInfestationMap(g, x + 6, y + 16, w - 12, h - 21, me)
+  }
+
+  private renderInfestationMap(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    me: Mop,
+  ) {
+    const rowH = h / this.corridors
+    const maxWidth = Math.max(
+      ...this.decks.slice(0, this.corridors).map((d) => d.width),
+    )
+    const at = (worldX: number) =>
+      Math.round(x + 2 + (worldX / maxWidth) * (w - 4))
+    const row = (i: number) => Math.floor(y + i * rowH)
+    const trackY = (i: number) => row(i) + Math.max(0, Math.floor(rowH / 3))
+    const nodeW = Math.max(2, Math.min(10, Math.floor(w / 18)))
+    const nodeH = Math.max(1, Math.min(6, Math.floor(rowH / 3)))
+    const tint = (d: Deck) =>
+      d.goo >= 60
+        ? LIME[3]
+        : d.goo > 0
+          ? RAMPS.gold[3]
+          : d.clean
+            ? RAMPS.teal[2]
+            : RAMPS.ember[3]
+
+    g.fillStyle = RAMPS.night[0]
+    g.fillRect(x, y, w, h)
+    for (let i = 0; i < this.corridors; i++) {
+      const d = this.decks[i]!
+      for (const lift of d.lifts) {
+        if (!lift.down || i + 1 >= this.corridors) continue
+        g.fillStyle = RAMPS.steel[2]
+        g.fillRect(at(lift.x), trackY(i), 1, trackY(i + 1) - trackY(i))
+      }
+      for (const door of d.doors) {
+        if (door.kind !== 'vent' || door.to <= i) continue
+        g.fillStyle = LIME[2]
+        g.fillRect(at(door.x), trackY(i), 1, trackY(door.to) - trackY(i))
+      }
+    }
+    for (let i = 0; i < this.corridors; i++) {
+      const d = this.decks[i]!
+      const ty = trackY(i)
+      g.fillStyle = tint(d)
+      g.fillRect(at(0), ty, Math.max(1, at(d.width) - at(0)), 1)
+      for (const door of d.doors) {
+        if (door.kind === 'vent') continue
+        const room = this.decks[door.room]!
+        const rx = Math.min(
+          x + w - nodeW,
+          Math.max(x, at(door.x) - Math.floor(nodeW / 2)),
+        )
+        const ry = Math.min(row(i + 1) - nodeH, ty + 2)
+        g.fillStyle = door.room === me.deck ? SEAT_COLORS[me.seat]! : tint(room)
+        g.fillRect(rx, ry, nodeW, nodeH)
+      }
+      for (const mop of this.mops) {
+        if (mop.out || mop.deck !== i) continue
+        g.fillStyle = SEAT_COLORS[mop.seat]!
+        g.fillRect(at(mop.x) - 1, ty, 3, 1)
+      }
     }
   }
 

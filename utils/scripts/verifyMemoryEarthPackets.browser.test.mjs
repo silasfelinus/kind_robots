@@ -26,7 +26,7 @@ const entry = [
   'const earth = useMemoryEarthStore()',
   'earth.hydrate()',
   'window.__earth = { earth,',
-  '  snapshot() { return { active: earth.active, position: earth.position, train: earth.trainProgress, letters: earth.letterProgress, rewards: earth.trainRewards, primary: earth.progress, witnesses: earth.witnessComparison, inventory: earth.inventory } },',
+  '  snapshot() { return { active: earth.active, position: earth.position, train: earth.trainProgress, letters: earth.letterProgress, rewards: earth.trainRewards, primary: earth.progress, witnesses: earth.witnessComparison, inventory: earth.inventory, platform: earth.secondPlatform, letter: earth.unclaimedLetter } },',
   '  reach(key) { let [x,y] = earth.position.split(",").map(Number); const [a,b] = key.split(",").map(Number); while(x !== a) { x += Math.sign(a-x); earth.travel(x+","+y) } while(y !== b) { y += Math.sign(b-y); earth.travel(x+","+y) } return earth.position },',
   '  enterNight() { sessionStorage.setItem("packet-night","1"); world.campaign.completed = [...new Set([...world.campaign.completed,"e03"])]; earth.select("e04") },',
   '  sceneArt() { return earthPacketArtPath(earth.packet.scene) },',
@@ -208,7 +208,7 @@ try {
       const scenes = [
         ['2,1', 'md.train.e03.wait'],
         ['4,1', 'md.train.e03.return'],
-        ['7,6', 'earth-letter-shelve'],
+        ['7,6', 'earth-letter-deliver'],
         ['2,3', 'earth-witness-ask'],
         ['2,1', 'md.train.e04.listen'],
         ['4,1', 'md.train.e04.map'],
@@ -228,7 +228,7 @@ try {
           key,
         )
         await toggle.waitFor()
-        const before = await snapshot()
+        let before = await snapshot()
         await toggle.click()
         await packetCards.first().waitFor()
         assert.equal(await packetCards.count(), 3)
@@ -244,6 +244,36 @@ try {
           )
           await toggle.click()
           await packetCards.first().waitFor()
+        }
+        if (index === 4) {
+          const consult = page.getByTestId('memory-earth-platform-consult')
+          await consult.waitFor()
+          await consult.focus()
+          await consult.press('Enter')
+          await page
+            .getByText(/brass latch leads back to the known concourse/)
+            .waitFor()
+          const consulted = await snapshot()
+          assert.deepEqual(consulted.primary, before.primary)
+          assert.deepEqual(consulted.platform, { available: false, used: true })
+          await page.reload()
+          await ready()
+          assert.deepEqual(await snapshot(), consulted)
+          await toggle.click()
+          assert.equal(await consult.count(), 0)
+          const returnDoor = page.getByTestId('memory-earth-platform-return')
+          await returnDoor.waitFor()
+          await returnDoor.focus()
+          await returnDoor.press('Enter')
+          assert.equal((await snapshot()).position, '1,1')
+          assert.deepEqual((await snapshot()).platform, {
+            available: false,
+            used: true,
+          })
+          await page.evaluate(() => window.__earth.reach('2,1'))
+          await toggle.click()
+          assert.equal(await consult.count(), 0)
+          before = await snapshot()
         }
         const card = page.getByTestId('memory-earth-packet-choice-' + id)
         await card.waitFor()
@@ -329,6 +359,23 @@ try {
       await ready()
       assert.deepEqual((await snapshot()).inventory, afterInventory.inventory)
       assert.equal(await preview.count(), 0)
+      await page.evaluate(() => window.__earth.reach('5,6'))
+      const beforeLetter = await snapshot()
+      const letter = page.getByTestId('memory-earth-choice-unclaimed-letter')
+      await letter.waitFor()
+      await letter.focus()
+      await letter.press('Enter')
+      await page.waitForFunction(
+        () => window.__earth.earth.chosen?.id === 'unclaimed-letter',
+      )
+      const afterLetter = await snapshot()
+      assert.deepEqual(afterLetter.letter, { available: false, used: true })
+      for (const key of ['supplies', 'trust', 'evidence', 'danger'])
+        assert.equal(afterLetter.primary[key], beforeLetter.primary[key])
+      await page.reload()
+      await ready()
+      assert.deepEqual(await snapshot(), afterLetter)
+      assert.equal(await letter.count(), 0)
       assert.deepEqual(errors, [], width + 'px: no uncaught browser errors')
       results.push({ width, passed: true, decisions: 8 })
     } finally {

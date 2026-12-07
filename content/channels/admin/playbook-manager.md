@@ -9,6 +9,7 @@ subtitle: Every beat. Every branch. Every beautiful, strange possibility.
 description: Playbook Studio now lives in the Playbook Forge. Load a game, then Beats, for every beat with the scene editor, live overlays, notes and art requests. This route forwards there.
 summary: Moved into the Playbook Forge.
 icon: kind-icon:git-branch
+titleArt: /title-art/admin-playbook-manager.webp
 route: /admin/playbook-manager
 sort: 76
 requiredRole: ADMIN

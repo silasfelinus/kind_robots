@@ -54,7 +54,7 @@ import {
 import { DEEPHEART as deepheart } from '~/utils/playbookKit/games/deepheart'
 
 const dh = useDeepheartStore()
-const newMode = ref<'solo' | 'versus' | null>(null)
+const newMode = ref<'versus' | null>(null)
 const user = useUserStore()
 
 const kit = usePlaybookKitStore()

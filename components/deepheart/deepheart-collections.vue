@@ -84,7 +84,9 @@ import { computed } from 'vue'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { usePlaybookKitStore, type KitPane } from '~/stores/playbookKitStore'
 import { useUserStore } from '~/stores/userStore'
+import { CREW_DELVERS } from '~/utils/deepheart/deckbuilding/delveCatalog'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
+import { readVersusLedger } from '~/utils/deepheart/versusProgress'
 import { DEEPHEART as spec } from '~/utils/playbookKit/games/deepheart'
 import { visibleMoments } from '~/utils/playbookKit/view'
 
@@ -93,6 +95,10 @@ const dh = useDeepheartStore()
 const kit = usePlaybookKitStore()
 const user = useUserStore()
 
+// Silas, 2026-12-07 PT: "There are still references to classic solo in
+// quests, et al." Endings, secrets and the run chronicle are earned only in
+// retired Classic Solo, so they leave Collections (deepheart/t-032).
+const versus = computed(() => readVersusLedger(dh.chronicle.versus))
 const found = (record: Record<string, string>, ids: string[]) =>
   `${ids.filter((id) => record[id]).length} of ${ids.length}`
 
@@ -118,28 +124,8 @@ const tiles = computed(() => {
       id: 'cast',
       label: 'Delvers',
       art: art('cast:idris'),
-      count: `${dh.chronicle.met.length} of 50 met`,
+      count: `${versus.value.delvers.length} of ${CREW_DELVERS.length} drafted`,
       open: pane('cast'),
-    },
-    {
-      id: 'secrets',
-      label: 'Secrets',
-      art: art('court:aveline'),
-      count: found(
-        kit.progress.reveals,
-        spec.reveals.map((r) => r.id),
-      ),
-      open: pane('secrets'),
-    },
-    {
-      id: 'endings',
-      label: 'Endings',
-      art: art('ending:dawnbringer'),
-      count: found(
-        kit.progress.endings,
-        spec.endings.map((e) => e.id),
-      ),
-      open: pane('endings'),
     },
     {
       id: 'factions',
@@ -147,15 +133,6 @@ const tiles = computed(() => {
       art: art('faction:bone-court'),
       count: '',
       open: pane('factions'),
-    },
-    {
-      id: 'chronicle',
-      label: 'Chronicle',
-      art: art('moment:forty-years'),
-      count: dh.chronicle.delves ? `${dh.chronicle.delves} delves` : '',
-      open: () => {
-        dh.screen = 'chronicle'
-      },
     },
   ]
 })

@@ -12,7 +12,6 @@ import {
 } from '../deepheart/sound'
 import { noteFreq, parseLoop, type ArcadeSound } from '../arcade/sound'
 import { parseDeepheartBackup } from '../deepheart/accountBackup'
-import { createSoloDelve } from '../deepheart/deckbuilding/soloDelve'
 import {
   competitiveRulesFor,
   DEEPHEART_COMPETITIVE_RULES,
@@ -1525,7 +1524,6 @@ const archive = {
   saves: { version: 1, slots: [archiveSlot] },
 }
 assert.deepEqual(parseDeepheartBackup(JSON.stringify(archive)), archive)
-const archiveSolo = createSoloDelve(481, 'brannoc')
 for (const rules of [DEEPHEART_COMPETITIVE_RULES, competitiveRulesFor()]) {
   const local = createMatch(
     {
@@ -1550,9 +1548,15 @@ for (const rules of [DEEPHEART_COMPETITIVE_RULES, competitiveRulesFor()]) {
     command,
   })
   assert.ok(next.ok)
-  const modes = { solo: archiveSolo, cpu: next.record }
+  const modes = { cpu: next.record }
   const source = JSON.stringify({ ...archive, modes })
   assert.deepEqual(parseDeepheartBackup(source, 42).modes, modes)
+  // A retired Solo Delve save in an older backup is dropped, not restored.
+  const withSolo = JSON.stringify({
+    ...archive,
+    modes: { ...modes, solo: { phase: 'route' } },
+  })
+  assert.deepEqual(parseDeepheartBackup(withSolo, 42).modes, modes)
   assert.throws(() => parseDeepheartBackup(source, 43), /foreign/)
   const tampered = {
     ...next.record,
@@ -1589,15 +1593,16 @@ for (const rules of [DEEPHEART_COMPETITIVE_RULES, competitiveRulesFor()]) {
     ),
   )
 }
+// A retired Solo Delve slot, even an empty one, is dropped on restore.
 assert.deepEqual(
   parseDeepheartBackup(JSON.stringify({ ...archive, modes: { solo: null } }))
     .modes,
-  { solo: null },
+  {},
 )
 assert.equal(parseDeepheartBackup(JSON.stringify(archive)).modes, undefined)
 assert.throws(() =>
   parseDeepheartBackup(
-    JSON.stringify({ ...archive, modes: { solo: { version: 99 } } }),
+    JSON.stringify({ ...archive, modes: { cpu: { version: 99 } } }),
   ),
 )
 assert.match(
@@ -1967,8 +1972,8 @@ assert.match(
   /discoveryArt\(spec, ending\.art, found\(ending\.id\)\)/,
 )
 
-assert.equal(newDelveAudioMood(null, null, false), 'title')
-assert.equal(newDelveAudioMood(null, null, true), 'ending')
+assert.equal(newDelveAudioMood(null, false), 'title')
+assert.equal(newDelveAudioMood(null, true), 'ending')
 assert.equal(newDelveActionCue('fight', null), 'strike')
 assert.equal(newDelveActionCue('evolve', null), 'discovery')
 assert.equal(newDelveActionCue('end', 'victory'), 'victory')
@@ -1980,31 +1985,28 @@ assert.match(
 
 assert.deepEqual(modeVictoryAchievements({}), [])
 assert.deepEqual(
-  modeVictoryAchievements({
-    soloVictories: 0,
-    cpuVictories: 0,
-    onlineVictory: false,
-  }),
+  modeVictoryAchievements({ onlineFinished: false, onlineVictory: false }),
   [],
 )
-assert.deepEqual(modeVictoryAchievements({ soloVictories: 1 }), [
-  DH_ACHIEVEMENT_CODES.soloVictory,
-])
-assert.deepEqual(modeVictoryAchievements({ cpuVictories: 1 }), [
-  DH_ACHIEVEMENT_CODES.cpuVictory,
-])
-assert.deepEqual(modeVictoryAchievements({ onlineVictory: true }), [
-  DH_ACHIEVEMENT_CODES.onlineVictory,
-])
 assert.deepEqual(
-  modeVictoryAchievements({ soloVictories: 2, cpuVictories: -1 }),
-  [],
+  modeVictoryAchievements({ onlineFinished: true, onlineVictory: true }),
+  [
+    DH_ACHIEVEMENT_CODES.firstDelve,
+    DH_ACHIEVEMENT_CODES.firstEnding,
+    DH_ACHIEVEMENT_CODES.onlineVictory,
+  ],
 )
+assert.deepEqual(modeVictoryAchievements({ onlineFinished: true }), [
+  DH_ACHIEVEMENT_CODES.firstDelve,
+  DH_ACHIEVEMENT_CODES.firstEnding,
+  DH_ACHIEVEMENT_CODES.lanternsOut,
+])
 const modeAwardStore = readFileSync('stores/deepheartStore.ts', 'utf8')
 assert.match(
   modeAwardStore,
-  /awardModeVictories\(modeVictoryAchievements\(delta\)\)/,
+  /awardModeVictories\(versusAchievements\(delta, ledger, crew\)\)/,
 )
+assert.doesNotMatch(modeAwardStore, /achievementsProven\(/)
 assert.match(
   modeAwardStore,
   /credit.metrics.includes\('online-delve-victory'\)/,

@@ -14,13 +14,35 @@ import { gameSaveBySlug } from '../gameSaves/registry'
 assert.ok(
   gameSaveBySlug('superfamous')?.keys.includes('kr-superfamous-city-v2'),
 )
-for (const seats of [2, 3, 4]) {
+for (const [version, seats] of [
+  [1, 2],
+  [1, 3],
+  [1, 4],
+  [2, 2],
+  [2, 3],
+  [2, 4],
+  [3, 2],
+  [3, 3],
+  [3, 4],
+] as const) {
   const save = sfNewCitySave(432, seats, 2)
+  assert.equal(save.version, 3)
+  save.version = version
   const hands = sfStarterDeal(save.seed, seats)
   save.picks.push(sfHandCandidates(hands[0]!)[0]!)
   assert.equal(sfParseCitySave(JSON.stringify(save))?.game, null)
   save.picks.push(sfHandCandidates(hands[1]!)[0]!)
   const game = sfCityFromPicks(save)!
+  assert.equal(
+    game.match.content.piles.patrol.draw.length,
+    version === 1 ? 24 : 48,
+  )
+  assert.equal(
+    game.match.content.piles.unknown.draw.length,
+    version === 1 ? 12 : 24,
+  )
+  assert.equal(game.awards.length, version === 3 ? 3 : 0)
+  assert.equal(game.match.rules.runnerUpCredit, version === 3)
   const apply = (event: SfCityEvent) => {
     assert.ok(sfApplyCityEvent(game, event))
     save.events.push(event)
@@ -47,9 +69,22 @@ for (const seats of [2, 3, 4]) {
         if (!command) break
         apply({ type: 'command', seat, command })
       }
+    const before = game.match.seats.map((seat) => seat.renown)
     apply({ type: 'advance' })
+    if (game.finale) {
+      for (const [seat, player] of game.match.seats.entries()) {
+        const awards = game.awardResults
+          .filter((award) => award.seat === seat)
+          .reduce((total, award) => total + award.renown, 0)
+        assert.equal(
+          player.renown,
+          before[seat]! + game.finale.bonus[seat]! + awards,
+        )
+      }
+    }
   }
   assert.ok(game.finale)
+  assert.equal(game.awardResults.length, version === 3 ? 3 : 0)
   assert.equal(sfParseCitySave(JSON.stringify({ ...save, version: 99 })), null)
   assert.equal(
     sfParseCitySave(

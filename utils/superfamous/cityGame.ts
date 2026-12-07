@@ -24,7 +24,7 @@ import {
   type SfDraftRules,
 } from './draftMatch'
 import type { SfDraftRole, SfRoleInvestment } from './draftCast'
-import { sfEncounterCard } from './draftContent'
+import { sfEncounterCard, type SfContentEdition } from './draftContent'
 import { sfLastCallCard } from './lastCall'
 import {
   SF_ACTIVITY_BOARD,
@@ -87,6 +87,13 @@ import {
 } from './cityRelationships'
 
 import { sfFinalDossier, sfNewsEdition, type SfNewsEdition } from './cityNews'
+import {
+  sfCityAwardView,
+  sfDrawCityAwards,
+  sfScoreCityAwards,
+  type SfCityAwardId,
+  type SfCityAwardResult,
+} from './cityAwards'
 
 export interface SfCityGame {
   ruleset: 'city-v2'
@@ -97,6 +104,8 @@ export interface SfCityGame {
   psychic: SfPsychicState
   relationships: SfRelationshipState
   news: SfNewsEdition[]
+  awards: SfCityAwardId[]
+  awardResults: SfCityAwardResult[]
 }
 
 export type SfCityCommand =
@@ -166,6 +175,7 @@ export function sfNewCityGame(
     npc: SignaturePowerId
   }[] = [],
   rules: Partial<SfDraftRules> = {},
+  edition: SfContentEdition = 1,
 ): SfCityGame {
   const known = new Set(SF_NPC_DECK.map((npc) => npc.signature))
   if (
@@ -185,7 +195,8 @@ export function sfNewCityGame(
     seed,
     players.map(sfCityStartingStats),
     { players, reserved: [villain.boss], romanticPairs },
-    rules,
+    { runnerUpCredit: edition >= 3, ...rules },
+    edition,
   )
   match.threats.villain.count = 1
   return {
@@ -197,6 +208,8 @@ export function sfNewCityGame(
     psychic: sfNewPsychicState(players.length),
     relationships: sfNewRelationships(players.length),
     news: [],
+    awards: edition >= 3 ? sfDrawCityAwards(seed) : [],
+    awardResults: [],
   }
 }
 
@@ -268,6 +281,10 @@ export function sfCityAdvance(game: SfCityGame): boolean {
     game.finale = finale
     for (const [seat, bonus] of finale.bonus.entries())
       game.match.seats[seat]!.renown += bonus
+    game.awardResults = sfScoreCityAwards(game)
+    for (const award of game.awardResults)
+      if (award.seat !== null)
+        game.match.seats[award.seat]!.renown += award.renown
   }
   return true
 }
@@ -413,6 +430,7 @@ export function sfCityView(game: SfCityGame, viewer: number | null) {
       ? { ...game.finale, bonus: [...game.finale.bonus] }
       : null,
     standings,
+    awards: sfCityAwardView(game),
     news: game.news.map((edition) => ({
       round: edition.round,
       results: edition.results.map((result) => ({ ...result })),

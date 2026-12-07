@@ -28,6 +28,11 @@ import {
   compactEarthJournal,
   earnedEarthWitnessComparison,
   earnedEarthInventory,
+  earnedSecondPlatform,
+  earnedUnclaimedLetter,
+  unclaimedLetterChoice,
+  UNCLAIMED_LETTER_CHOICE_ID,
+  validateEarthPairUnlocks,
   EARTH_JOURNAL_COMPACT_AT,
   migrateLegacyEarthJournal,
   replayEarthJournal,
@@ -88,6 +93,24 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
       e03Choices.value,
       e04Choices.value,
     ),
+  )
+  const unclaimedLetter = computed(() =>
+    active.value === 'e04'
+      ? earnedUnclaimedLetter(
+          save.value.journals.e03,
+          save.value.journals.e04,
+          world.campaign.completed,
+        )
+      : null,
+  )
+  const secondPlatform = computed(() =>
+    active.value === 'e04'
+      ? earnedSecondPlatform(
+          save.value.journals.e03,
+          save.value.journals.e04,
+          world.campaign.completed,
+        )
+      : null,
   )
   const inventory = computed(() =>
     active.value === 'e04'
@@ -158,11 +181,17 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   const opening = computed(() =>
     current.value ? eventOpening(current.value, echoFlags.value) : '',
   )
-  const chosen = computed(() =>
-    current.value?.choices.find(
-      (choice) => choice.id === progress.value.choices[position.value],
-    ),
+  const encounterChoices = computed(() =>
+    unclaimedLetter.value?.available
+      ? [...(current.value?.choices ?? []), unclaimedLetterChoice()]
+      : (current.value?.choices ?? []),
   )
+  const chosen = computed(() => {
+    const id = progress.value.choices[position.value]
+    if (id === UNCLAIMED_LETTER_CHOICE_ID && unclaimedLetter.value?.used)
+      return unclaimedLetterChoice()
+    return current.value?.choices.find((choice) => choice.id === id)
+  })
   const readyToLeave = computed(() =>
     earthRealityReady(active.value, progress.value),
   )
@@ -218,7 +247,15 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
                 reality,
                 candidate.journals?.[reality],
               )
-              if (!replayed) {
+              if (
+                !replayed ||
+                (reality === 'e04' &&
+                  !validateEarthPairUnlocks(
+                    restored.journals.e03,
+                    candidate.journals?.e04,
+                    world.campaign.completed,
+                  ))
+              ) {
                 notice.value = 'An invalid Earth route was reset.'
                 continue
               }
@@ -355,6 +392,21 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   function choose(choiceId: string): void {
     if (!unlocked.value || (active.value === 'e04' && !e04Unlocked.value))
       return
+    if (choiceId === UNCLAIMED_LETTER_CHOICE_ID) {
+      if (!unclaimedLetter.value?.available || !ensureJournalRoom()) return
+      const action: EarthJournalAction = {
+        type: 'unclaimed-letter',
+        key: position.value,
+      }
+      const journal = save.value.journals.e04
+      const replayed = replayEarthJournal('e04', [...journal, action])
+      if (!replayed) return
+      journal.push(action)
+      save.value.records.e04 = replayed.progress
+      notice.value = unclaimedLetterChoice().outcome
+      persist()
+      return
+    }
     const next = chooseOverworldEvent(progress.value, position.value, choiceId)
     if (next === progress.value) return
     if (!ensureJournalRoom()) return
@@ -368,6 +420,18 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     notice.value =
       current.value?.choices.find((option) => option.id === choiceId)
         ?.outcome ?? ''
+    persist()
+  }
+
+  function consultSecondPlatform(): void {
+    if (!secondPlatform.value?.available || !ensureJournalRoom()) return
+    const journal = save.value.journals.e04
+    const action: EarthJournalAction = {
+      type: 'platform',
+      key: position.value,
+    }
+    if (!replayEarthJournal('e04', [...journal, action])) return
+    journal.push(action)
     persist()
   }
 
@@ -439,6 +503,10 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     witnessComparison,
     inventory,
     consultInventory,
+    secondPlatform,
+    consultSecondPlatform,
+    unclaimedLetter,
+    encounterChoices,
     letterProgress,
     trainProgress,
     trainRewards,

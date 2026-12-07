@@ -31,6 +31,7 @@ import {
   ALL_ENDINGS,
   DH_ACHIEVEMENT_CODES,
   achievementsProven,
+  modeVictoryAchievements,
 } from '../deepheart/achievements'
 import {
   decodeChronicle,
@@ -213,7 +214,7 @@ for (const code of Object.values(DH_ACHIEVEMENT_CODES)) {
     deepheartArtSrc(`achievement:${code}`),
   )
 }
-assert.equal(new Set(Object.values(DEEPHEART.achievementArt ?? {})).size, 20)
+assert.equal(new Set(Object.values(DEEPHEART.achievementArt ?? {})).size, 23)
 for (const [enemy, key] of [
   ['warden', 'cast:bone-warden'],
   ['brine', 'cast:mother-brine'],
@@ -1875,7 +1876,7 @@ async function verifyMediaAudit() {
   const request: MediaFetcher = (url, init) =>
     fetch(url, { ...init, signal: AbortSignal.timeout(15000) })
   // Publication and the self-hosted rollout are asynchronous. Probe a recently
-  // added mapping for a bounded period before the full audit, not 331 retries.
+  // added mapping for a bounded period before the full audit, not hundreds of retries.
   const sentinel = DEEPHEART_ART_IDS['deckbuilding/cards/encounter-back']!
   for (let attempt = 0; attempt < 12; attempt++) {
     let failure: string | null
@@ -1951,3 +1952,46 @@ assert.match(
   readFileSync('pages/admin/deepheart/index.vue', 'utf8'),
   /@mood="sound.setMood\(\$event\)"/,
 )
+
+assert.deepEqual(modeVictoryAchievements({}), [])
+assert.deepEqual(
+  modeVictoryAchievements({
+    soloVictories: 0,
+    cpuVictories: 0,
+    onlineVictory: false,
+  }),
+  [],
+)
+assert.deepEqual(modeVictoryAchievements({ soloVictories: 1 }), [
+  DH_ACHIEVEMENT_CODES.soloVictory,
+])
+assert.deepEqual(modeVictoryAchievements({ cpuVictories: 1 }), [
+  DH_ACHIEVEMENT_CODES.cpuVictory,
+])
+assert.deepEqual(modeVictoryAchievements({ onlineVictory: true }), [
+  DH_ACHIEVEMENT_CODES.onlineVictory,
+])
+assert.deepEqual(
+  modeVictoryAchievements({ soloVictories: 2, cpuVictories: -1 }),
+  [],
+)
+const modeAwardStore = readFileSync('stores/deepheartStore.ts', 'utf8')
+assert.match(
+  modeAwardStore,
+  /awardModeVictories\(modeVictoryAchievements\(delta\)\)/,
+)
+assert.match(
+  modeAwardStore,
+  /credit.metrics.includes\('online-delve-victory'\)/,
+)
+for (const code of [
+  DH_ACHIEVEMENT_CODES.soloVictory,
+  DH_ACHIEVEMENT_CODES.cpuVictory,
+  DH_ACHIEVEMENT_CODES.onlineVictory,
+]) {
+  const definition = achievementsForGame('deepheart').find(
+    (entry) => entry.code === code,
+  )!
+  assert.equal(definition.artImageId, DEEPHEART_ART_IDS['achievement:' + code])
+  assert.ok(!achievementsProven(book, live).includes(code))
+}

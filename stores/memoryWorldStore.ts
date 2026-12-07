@@ -231,6 +231,7 @@ import {
 import type { HoshimoriWarmProgress } from '~/utils/memoryDungeon/hoshimoriWarm'
 import type { FurnaceProgress } from '~/utils/memoryDungeon/furnaceOfNames'
 import type { NightProgress } from '~/utils/memoryDungeon/hoshimoriNight'
+import { concludeHoshimoriWarm } from '~/utils/memoryDungeon/hoshimoriWarmCompletion'
 import { concludeHoshimoriNight } from '~/utils/memoryDungeon/hoshimoriNightCompletion'
 import { briarLossContinuation } from '~/utils/memoryDungeon/lossContinuations'
 import {
@@ -1088,6 +1089,18 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     if (next === earthChronicle.value) return
     earthChronicle.value = next
     persistEarthChronicle()
+  }
+
+  function finishHoshimoriWarmReality(
+    progress: HoshimoriWarmProgress,
+  ): boolean {
+    const next = concludeHoshimoriWarm(campaign.value, progress)
+    if (!next) return false
+    syncHoshimoriPhoto(progress.choices)
+    syncHoshimoriAchievements(progress)
+    campaign.value = next
+    persistReality()
+    return true
   }
 
   function finishHoshimoriNightReality(
@@ -2906,6 +2919,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     finishScyllaReality,
     syncHoshimoriNightAchievements,
     syncHoshimoriNightPhoto,
+    finishHoshimoriWarmReality,
     finishHoshimoriNightReality,
     activeReality,
     dark,

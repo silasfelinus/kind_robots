@@ -11,20 +11,25 @@ export interface SfDraftRelationship {
   points: number
 }
 
+export interface SfRomanticPair {
+  player: SignaturePowerId
+  npc: SignaturePowerId
+  title?: string
+  reason?: string
+  bonus?: 'armor' | 'credits' | 'renown'
+}
+
 export interface SfDraftCastOptions {
   players?: readonly SignaturePowerId[]
   reserved?: readonly SignaturePowerId[]
   // Trusted authored compatibility data, never supplied by a player bid.
-  romanticPairs?: readonly {
-    player: SignaturePowerId
-    npc: SignaturePowerId
-  }[]
+  romanticPairs?: readonly SfRomanticPair[]
 }
 
 export interface SfDraftCast {
   players: (SignaturePowerId | null)[]
   reserved: SignaturePowerId[]
-  romanticPairs: { player: SignaturePowerId; npc: SignaturePowerId }[]
+  romanticPairs: SfRomanticPair[]
   deck: SignaturePowerId[]
   roles: Partial<Record<SfDraftRole, SfDraftRelationship>>[]
   offers: Record<string, { seat: number; cards: SignaturePowerId[] }>
@@ -70,6 +75,16 @@ export function sfNewDraftCast(
   }
 }
 
+export function sfDraftRomanticPair(
+  cast: SfDraftCast,
+  seat: number,
+  npc: SignaturePowerId,
+) {
+  return cast.romanticPairs.find(
+    (pair) => pair.player === cast.players[seat] && pair.npc === npc,
+  )
+}
+
 export function sfDraftOpenRoles(
   cast: SfDraftCast,
   seat: number,
@@ -89,10 +104,7 @@ export function sfDraftOpenRoles(
   return SF_DRAFT_ROLES.filter(
     (role) =>
       !roles[role] &&
-      (role !== 'love' ||
-        cast.romanticPairs.some(
-          (pair) => pair.player === cast.players[seat] && pair.npc === npc,
-        )),
+      (role !== 'love' || sfDraftRomanticPair(cast, seat, npc) !== undefined),
   )
 }
 

@@ -414,34 +414,8 @@
             >
               ACHIEVEMENTS
             </button>
-            <button
-              v-if="lab.unlockMode === 'trickle'"
-              type="button"
-              class="sc-pack-cta"
-              :class="{ 'is-gated': !!lab.packGate }"
-              data-testid="slime-collection-pack-shop"
-              :aria-label="
-                lab.packGate
-                  ? 'Pack shop: ' + lab.packGate
-                  : 'Pack shop: ' +
-                    lab.packPrice +
-                    ' Meat a pack, ' +
-                    lab.progress.meat +
-                    ' Meat available'
-              "
-              :title="lab.packGate || undefined"
-              @click="openPackShop"
-            >
-              <b v-if="lab.packGate"
-                >PACKS · 🔒 {{ lab.packWinsToGo }}
-                {{ lab.packWinsToGo === 1 ? 'WIN' : 'WINS' }}</b
-              >
-              <b v-else
-                >PACK · <SlimeCityMeatIcon class="sc-pack-meat" />{{
-                  lab.packPrice
-                }}</b
-              >
-            </button>
+            <!-- Silas, 2026-12-07 PT: "Remove the pack button, we can just keep
+                 the one button in the normal section in slime board." -->
             <button
               v-if="lab.journeyOpen && lab.deckFormat === 'solo'"
               type="button"
@@ -452,7 +426,7 @@
               ← JOURNEY · {{ lab.team.name }} DECK
             </button>
             <span
-              >LEVEL {{ lab.level }} · {{ lab.progress.cards.length }} /
+              >{{ lab.progress.cards.length }} /
               {{ lab.collectionSize }} OWNED</span
             >
           </div>
@@ -796,7 +770,10 @@
                   own pick; the binder can show any crew without touching the
                   deck, and the deck builder lists the deck's own crews.
                 -->
-                <label class="sc-faction-filter">
+                <label
+                  v-if="collectionPane === 'gallery'"
+                  class="sc-faction-filter"
+                >
                   <SlimeCityArtwork
                     class="sc-faction-filter-art"
                     :image-id="
@@ -838,6 +815,27 @@
                     >▾</span
                   >
                 </label>
+                <!--
+                  Silas, 2026-12-07 PT (Build a Deck): "There should be a
+                  crews section in the filter section. And it would be nicer
+                  if it was just four switches: all, faction, crew,
+                  mercenary." FACTION is the general's cards, CREW the second
+                  faction's (off for a one-faction deck).
+                -->
+                <template v-else>
+                  <button
+                    v-for="sw in deckSwitches"
+                    :key="sw.id"
+                    type="button"
+                    :aria-pressed="sw.value !== null && deckFilter === sw.value"
+                    :disabled="sw.value === null"
+                    :title="sw.title"
+                    :data-testid="'slime-deck-filter-' + sw.id"
+                    @click="sw.value !== null && pickFilter(sw.value)"
+                  >
+                    {{ sw.label }}
+                  </button>
+                </template>
                 <button
                   v-if="lockedCount"
                   type="button"
@@ -1492,11 +1490,40 @@ const binderFilterOptions = computed(() => [
   { value: 'mercenary' as CardFilter, label: 'MERCENARIES' },
   { value: 'all' as CardFilter, label: 'ALL CARDS' },
 ])
-const filterOptions = computed(() =>
-  collectionPane.value === 'gallery'
-    ? binderFilterOptions.value
-    : deckFilterOptions.value,
-)
+const filterOptions = binderFilterOptions
+/** Build a Deck's four switches: all, faction (general), crew (ally), merc. */
+const deckSwitches = computed(() => {
+  const ally =
+    lab.deckFormat === 'alliance' ? (lab.currentAlliance.ally ?? null) : null
+  return [
+    {
+      id: 'all',
+      label: 'ALL',
+      value: 'all' as CardFilter,
+      title: 'Every card this deck can hold',
+    },
+    {
+      id: 'faction',
+      label: 'FACTION',
+      value: lab.activeTeam as CardFilter,
+      title: 'General: ' + teamName(lab.activeTeam),
+    },
+    {
+      id: 'crew',
+      label: 'CREW',
+      value: ally as CardFilter | null,
+      title: ally
+        ? 'Second faction: ' + teamName(ally)
+        : 'No second faction chosen',
+    },
+    {
+      id: 'mercenary',
+      label: 'MERCENARY',
+      value: 'mercenary' as CardFilter,
+      title: 'Mercenaries: any crew can hire them',
+    },
+  ]
+})
 const activeFilter = computed<CardFilter>(() =>
   collectionPane.value === 'gallery' ? binderFilter.value : deckFilter.value,
 )
@@ -2429,21 +2456,6 @@ onUnmounted(() => {
   object-fit: cover;
   object-position: center 35%;
 }
-.sc-collection-nav .sc-pack-cta {
-  border-color: #ff7ad9;
-  background: linear-gradient(180deg, #ff9be3, #e0359f);
-  color: #22041a;
-  box-shadow: 0 4px 0 #6d0d4f;
-}
-.sc-pack-cta b {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-}
-.sc-pack-meat {
-  width: 1.2rem;
-  height: 1.2rem;
-}
 .sc-builder {
   display: flex;
   flex-wrap: wrap;
@@ -3346,6 +3358,10 @@ onUnmounted(() => {
   color: #f1f8f1;
   font-size: 0.75rem;
   font-weight: 900;
+}
+.sc-card-filters button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 .sc-card-filters button[aria-pressed='true'] {
   background: #c5ff59;

@@ -161,6 +161,19 @@ assert.match(ui, /data-testid="slime-card-filters"/)
 // changes the deck. VIEW THEIR CARDS on a reveal points the binder at the
 // new crew; otherwise it is the chosen crew.
 assert.match(ui, /data-testid="slime-card-faction-filter"/)
+// 2026-12-07 PT: Build a Deck has four switches instead: all, faction
+// (general), crew (second faction), mercenary; no player-level note.
+assert.match(
+  ui,
+  /v-if="collectionPane === 'gallery'"\s+class="sc-faction-filter"/,
+)
+for (const id of ['all', 'faction', 'crew', 'mercenary'])
+  assert.match(
+    ui,
+    new RegExp("id: '" + id + "',?\\s+label: '" + id.toUpperCase() + "'"),
+  )
+assert.match(ui, /'slime-deck-filter-' \+ sw\.id/)
+assert.doesNotMatch(ui, /LEVEL \{\{ lab\.level \}\}/)
 assert.match(ui, /binderPick\.value \?\? lab\.binderTeam \?\? lab\.activeTeam/)
 assert.match(
   ui,

@@ -42,6 +42,7 @@ export const SF_EXPERIMENT_VARIANTS = [
   { id: 'four-locations', rules: { maxLocations: 4 } },
   { id: 'grudges', rules: { grudges: true } },
   { id: 'runner-up-credit', rules: { runnerUpCredit: true } },
+  { id: 'no-runner-up-credit', rules: { runnerUpCredit: false } },
 ] as const satisfies readonly { id: string; rules: Partial<SfDraftRules> }[]
 
 const statTotal = (seat: SfDraftSeat) =>
@@ -209,7 +210,7 @@ export function sfRunExperiment(
     startSeed < 1 ||
     !Number.isSafeInteger(startSeed + games - 1) ||
     ![2, 3, 4].includes(seats) ||
-    ![1, 2].includes(edition)
+    ![1, 2, 3].includes(edition)
   )
     throw new Error('Invalid experiment configuration')
   const appearances = counter(SF_BOT_STYLES)

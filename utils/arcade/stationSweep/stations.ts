@@ -31,7 +31,7 @@ export type RoomKind =
 export type DoorKind = RoomKind | 'vent'
 /** A hazard a control room can switch off for the whole station. */
 export type Switchable = 'sprinklers' | 'conveyors' | 'steam' | 'lights'
-export type BossId = 'motherGloop' | 'kraken'
+export type BossId = 'motherGloop' | 'kraken' | 'professorPuff' | 'cargoCrab'
 export type JobId = 'seedVault' | 'spinCycle' | 'lightsOn' | 'inventory'
 export type LookId = 'greenhouse' | 'laundry' | 'steel'
 
@@ -347,10 +347,10 @@ export const LAUNDRY_MOON: StationPlan = {
 export const STAR_OBSERVATORY: StationPlan = {
   name: 'STAR OBSERVATORY',
   look: 'steel',
-  hatch: ['roller', 'puffer', 'biter'],
+  hatch: ['roller', 'puffer', 'lampMoth', 'hopper'],
   clockSecs: 280,
   job: 'lightsOn',
-  boss: null,
+  boss: 'professorPuff',
   shafts: [
     { x: 180, top: 0, bottom: 2 },
     { x: 1100, top: 0, bottom: 1 },
@@ -385,7 +385,7 @@ export const STAR_OBSERVATORY: StationPlan = {
       doors: [
         { x: 420, kind: 'control', switches: 'lights' },
         { x: 680, kind: 'galley' },
-        { x: 1000, kind: 'lab', telescope: true },
+        { x: 1000, kind: 'boss', boss: 'professorPuff', telescope: true },
       ],
       floorSacs: [340, 750, 1150],
       ceilingSacs: [800],
@@ -396,10 +396,10 @@ export const STAR_OBSERVATORY: StationPlan = {
 export const CARGO_DOCK: StationPlan = {
   name: 'CARGO DOCK',
   look: 'steel',
-  hatch: ['roller', 'gloop', 'biter'],
+  hatch: ['roller', 'gloop', 'ventEel', 'binRaider'],
   clockSecs: 320,
   job: 'inventory',
-  boss: null,
+  boss: 'cargoCrab',
   shafts: [
     { x: 180, top: 0, bottom: 3 },
     { x: 1100, top: 0, bottom: 2 },
@@ -447,6 +447,7 @@ export const CARGO_DOCK: StationPlan = {
       doors: [
         { x: 420, kind: 'galley' },
         { x: 980, kind: 'cabin', crew: 'RIVET' },
+        { x: 1120, kind: 'boss', boss: 'cargoCrab' },
       ],
       floorSacs: [300, 850, 1140],
       ceilingSacs: [520],

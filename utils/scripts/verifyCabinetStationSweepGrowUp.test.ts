@@ -267,7 +267,16 @@ const GROWERS = FAMILY_NAMES.filter((f) => FAMILIES[f].grows !== false)
   const seen = new Set<Family>()
   for (let station = 1; station <= 4; station++)
     for (let r = 0; r < 1; r += 0.01) seen.add(pickFloorFamily(station, r))
-  assert.deepEqual([...seen].sort(), ['biter', 'gloop', 'puffer', 'roller'])
+  assert.deepEqual([...seen].sort(), [
+    'binRaider',
+    'biter',
+    'gloop',
+    'hopper',
+    'lampMoth',
+    'puffer',
+    'roller',
+    'ventEel',
+  ])
   assert.equal(
     [0, 0.2, 0.4, 0.6, 0.8, 0.99]
       .map((r) => pickFloorFamily(1, r))

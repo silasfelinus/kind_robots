@@ -92,34 +92,54 @@ function canLeaveUnclaimedLetter(state: EarthJournalState): boolean {
 /** Source is the witnessed return of the sealed envelope to lost property.
  * Carrying or copying the envelope never earns the alternative.
  */
-export function hasEarnedUnclaimedLetter(day: unknown, completed: readonly string[]): boolean {
+export function hasEarnedUnclaimedLetter(
+  day: unknown,
+  completed: readonly string[],
+): boolean {
   return (
     completed.includes('e02') &&
     completed.includes('e03') &&
-    replayEarthJournal('e03', day)?.packetChoices?.e03Letter === 'earth-letter-deliver'
+    replayEarthJournal('e03', day)?.packetChoices?.e03Letter ===
+      'earth-letter-deliver'
   )
 }
 
-export function earnedUnclaimedLetter(day: unknown, night: unknown, completed: readonly string[]) {
+export function earnedUnclaimedLetter(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+) {
   if (!hasEarnedUnclaimedLetter(day, completed)) return null
   const state = replayEarthJournal('e04', night)
   if (!state) return null
   return {
     available: canLeaveUnclaimedLetter(state),
-    used: state.progress.choices[UNCLAIMED_LETTER_SITE] === UNCLAIMED_LETTER_CHOICE_ID,
+    used:
+      state.progress.choices[UNCLAIMED_LETTER_SITE] ===
+      UNCLAIMED_LETTER_CHOICE_ID,
   }
 }
 
 /** The night journal alone proves location and exclusivity, not the earlier
  * award. Check both journals before restoring the actual campaign.
  */
-export function validateEarthPairUnlocks(day: unknown, night: unknown, completed: readonly string[]): boolean {
+export function validateEarthPairUnlocks(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+): boolean {
   const state = replayEarthJournal('e04', night)
   if (!state) return false
-  if (state.progress.choices[UNCLAIMED_LETTER_SITE] === UNCLAIMED_LETTER_CHOICE_ID &&
-      !hasEarnedUnclaimedLetter(day, completed)) return false
-  if (state.platformConsulted && !earnedSecondPlatform(day, night, completed)) return false
-  if (state.inventoryTarget && !earnedEarthInventory(day, night, completed)) return false
+  if (
+    state.progress.choices[UNCLAIMED_LETTER_SITE] ===
+      UNCLAIMED_LETTER_CHOICE_ID &&
+    !hasEarnedUnclaimedLetter(day, completed)
+  )
+    return false
+  if (state.platformConsulted && !earnedSecondPlatform(day, night, completed))
+    return false
+  if (state.inventoryTarget && !earnedEarthInventory(day, night, completed))
+    return false
   return true
 }
 
@@ -501,7 +521,11 @@ export function compactEarthJournal(
   }
 
   for (const action of value as EarthJournalAction[]) {
-    if (action.type === 'inventory' || action.type === 'platform' || action.type === 'unclaimed-letter') {
+    if (
+      action.type === 'inventory' ||
+      action.type === 'platform' ||
+      action.type === 'unclaimed-letter'
+    ) {
       if (!travelTo(action.key)) return null
       compacted.push({ ...action })
       continue

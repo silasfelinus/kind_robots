@@ -365,7 +365,9 @@ try {
       await letter.waitFor()
       await letter.focus()
       await letter.press('Enter')
-      await page.waitForFunction(() => window.__earth.earth.chosen?.id === 'unclaimed-letter')
+      await page.waitForFunction(
+        () => window.__earth.earth.chosen?.id === 'unclaimed-letter',
+      )
       const afterLetter = await snapshot()
       assert.deepEqual(afterLetter.letter, { available: false, used: true })
       for (const key of ['supplies', 'trust', 'evidence', 'danger'])

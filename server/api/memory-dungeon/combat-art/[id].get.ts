@@ -1,7 +1,19 @@
-import { createError, defineEventHandler, getRouterParam, sendRedirect, setHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getRouterParam,
+  sendRedirect,
+  setHeader,
+} from 'h3'
 import prisma from '~/server/utils/prisma'
-import { canReadArtImage, getMediaViewerAccessContext } from '~/server/utils/artImageAccess'
-import { isMemoryCombatArtId, memoryCombatMediaPath } from '~/utils/memoryDungeon/combatArt'
+import {
+  canReadArtImage,
+  getMediaViewerAccessContext,
+} from '~/server/utils/artImageAccess'
+import {
+  isMemoryCombatArtId,
+  memoryCombatMediaPath,
+} from '~/utils/memoryDungeon/combatArt'
 
 const IMAGE_TYPES: Record<string, string> = {
   png: 'image/png',
@@ -36,8 +48,13 @@ export default defineEventHandler(async (event) => {
       fileType: true,
     },
   })
-  if (!image || image.isActive !== true || image.isMature !== false ||
-      !canReadArtImage(image, access)) throw missing()
+  if (
+    !image ||
+    image.isActive !== true ||
+    image.isMature !== false ||
+    !canReadArtImage(image, access)
+  )
+    throw missing()
 
   const path = memoryCombatMediaPath(image.imagePath)
   if (path) return sendRedirect(event, path, 302)

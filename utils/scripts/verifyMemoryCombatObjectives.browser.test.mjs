@@ -196,8 +196,10 @@ try {
           // receipt route; twinned guard: every source unavailable.
           if (
             (pathname.includes('/monsters/') &&
-              (room !== 'collector' || pathname.startsWith('/memory-dungeon/monsters/'))) ||
-            (room === 'twinned-guard' && pathname.startsWith('/api/memory-dungeon/combat-art/'))
+              (room !== 'collector' ||
+                pathname.startsWith('/memory-dungeon/monsters/'))) ||
+            (room === 'twinned-guard' &&
+              pathname.startsWith('/api/memory-dungeon/combat-art/'))
           )
             return route.fulfill({ status: 404, body: '' })
           return route.fulfill({
@@ -233,15 +235,19 @@ try {
         if (room === 'twinned-guard') {
           await page.getByTestId('memory-combat-enemy-art-fallback').waitFor()
         } else {
-          const expected = room === 'party-shift'
-            ? '/api/memory-dungeon/combat-art/257325'
-            : '/images/memory-dungeon/monsters/index-collector.webp'
+          const expected =
+            room === 'party-shift'
+              ? '/api/memory-dungeon/combat-art/257325'
+              : '/images/memory-dungeon/monsters/index-collector.webp'
           await page.waitForFunction((path) => {
             const image = document.querySelector(
               '[data-testid="memory-combat-enemy-plate"] img',
             )
-            return image?.getAttribute('src') === path &&
-              image.complete && image.naturalWidth > 0
+            return (
+              image?.getAttribute('src') === path &&
+              image.complete &&
+              image.naturalWidth > 0
+            )
           }, expected)
         }
         assert.equal(await cells.count(), room === 'twinned-guard' ? 24 : 16)

@@ -41,8 +41,9 @@ export function memoryCombatArtPaths(
 }
 
 export function isMemoryCombatArtId(id: number): boolean {
-  return Number.isSafeInteger(id) && Object.values(MEMORY_COMBAT_ART).some(
-    (plate) => plate.imageId === id,
+  return (
+    Number.isSafeInteger(id) &&
+    Object.values(MEMORY_COMBAT_ART).some((plate) => plate.imageId === id)
   )
 }
 

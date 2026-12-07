@@ -355,14 +355,30 @@ assert.match(combatBoard, /memoryCombatArtPaths\(world\.state\.roomId\)/)
 assert.match(combatBoard, /@error="advanceEnemyArt\(\$event\)"/)
 
 for (const plate of Object.values(MEMORY_COMBAT_ART)) {
-  if (plate.imageId !== null) assert.equal(isMemoryCombatArtId(plate.imageId), true)
+  if (plate.imageId !== null)
+    assert.equal(isMemoryCombatArtId(plate.imageId), true)
 }
 for (const id of [0, -1, 257323, 286309, NaN, 257325.5])
   assert.equal(isMemoryCombatArtId(id), false)
-assert.equal(memoryCombatMediaPath('/images/rendered/plate.webp'), '/images/rendered/plate.webp')
-for (const path of ['//other.example/images/x.webp', 'https://other.example/x.webp', '/images/../private.webp', '/images/%2e%2e/private.webp', '/images/a.webp?token=x', '/images/a.webp#fragment', '/images\\a.webp', null])
+assert.equal(
+  memoryCombatMediaPath('/images/rendered/plate.webp'),
+  '/images/rendered/plate.webp',
+)
+for (const path of [
+  '//other.example/images/x.webp',
+  'https://other.example/x.webp',
+  '/images/../private.webp',
+  '/images/%2e%2e/private.webp',
+  '/images/a.webp?token=x',
+  '/images/a.webp#fragment',
+  '/images\\a.webp',
+  null,
+])
   assert.equal(memoryCombatMediaPath(path), null)
-const receiptRoute = readFileSync('server/api/memory-dungeon/combat-art/[id].get.ts', 'utf8')
+const receiptRoute = readFileSync(
+  'server/api/memory-dungeon/combat-art/[id].get.ts',
+  'utf8',
+)
 assert.match(receiptRoute, /getMediaViewerAccessContext\(event\)/)
 assert.match(receiptRoute, /!canReadArtImage\(image, access\)/)
 assert.match(receiptRoute, /image\.isMature !== false/)

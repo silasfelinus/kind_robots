@@ -740,6 +740,8 @@ function critterAt(deck: Deck, kind: Family): Critter {
       hopper: 0,
       ventEel: 0,
       binRaider: 0,
+      tumbler: 0,
+      bounceBall: 0,
     },
   }
   const a = make(14, 1, resume)

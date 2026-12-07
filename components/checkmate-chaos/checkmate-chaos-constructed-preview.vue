@@ -42,6 +42,13 @@
             />
             Draft from identical private pools
           </label>
+          <label v-if="preview.useDraft" class="flex items-center justify-between gap-2">
+            Draft format
+            <select v-model="preview.draftFormat" class="select select-bordered">
+              <option value="standard">Standard · 15 cards / 30 points</option>
+              <option value="compact">Compact · 12 cards / 24 points / singleton</option>
+            </select>
+          </label>
           <label
             v-if="preview.useDraft"
             class="flex items-center justify-between gap-2"

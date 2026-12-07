@@ -26,14 +26,15 @@
           {{ preview.draftSeat === 1 ? 'White' : 'Black' }} draft
         </p>
         <span class="badge badge-outline"
-          >{{ preview.draftProjection.picks.length }}/15 cards</span
+          >{{ preview.draftProjection.picks.length }}/{{ preview.draftProjection.limits.size }} cards</span
         >
-        <span class="badge badge-outline">{{ points }}/30 points</span>
+        <span class="badge badge-outline">{{ points }}/{{ preview.draftProjection.limits.points }} points</span>
         <button type="button" class="btn btn-xs" @click="preview.reset()">
           Cancel draft
         </button>
       </div>
       <p class="text-xs">
+        Up to {{ preview.draftProjection.limits.copies }} copies per card.
         Choose cards from your own pool. Only picks that leave a legal deck are
         enabled.
       </p>

@@ -1,4 +1,4 @@
-import { CATALOG_VERSION, cardById, isLegalDeck } from './cards'
+import { CATALOG_VERSION, cardById, isLegalDeck, type DeckFormat } from './cards'
 import { parseFen, toFen } from './chess'
 import type { Color, Scenario } from './effectSlots'
 import {
@@ -23,6 +23,7 @@ export type ConstructedConfig = {
   seed: number
   scenario: Scenario | null
   decks: Record<Color, readonly string[]>
+  deckFormat?: DeckFormat
 }
 
 export type ConstructedCommand = VariantTurn & {
@@ -91,8 +92,8 @@ export function createConstructedMatch(
     config.version !== CONSTRUCTED_VERSION ||
     config.catalogVersion !== CATALOG_VERSION ||
     !Number.isSafeInteger(config.seed) ||
-    !isLegalDeck(config.decks[1]) ||
-    !isLegalDeck(config.decks[-1]) ||
+    !isLegalDeck(config.decks[1], config.deckFormat) ||
+    !isLegalDeck(config.decks[-1], config.deckFormat) ||
     ![null, 'alternate-destination', 'pawn-after-move'].includes(
       config.scenario,
     )

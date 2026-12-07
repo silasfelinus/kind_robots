@@ -25,62 +25,66 @@
             class="flex h-full items-center justify-center text-xl text-[#e4cfa1]"
             aria-hidden="true"
             data-testid="memory-combat-enemy-art-fallback"
-          >⚔</span>
+            >⚔</span
+          >
         </div>
         <div class="min-w-0 flex-1">
-        <div class="flex items-center justify-between gap-1 font-black">
-          <span>{{ fight.enemy.name }}</span>
-          <span v-if="fight.variant === 'rescue'"
-            >{{ (fight.enemy.maxHp - fight.enemy.hp) / 2 }}/{{
-              fight.enemy.maxHp / 2
-            }}
-            rescued</span
-          >
-          <span v-else>{{ fight.enemy.hp }}/{{ fight.enemy.maxHp }}</span>
-        </div>
-        <div
-          class="mt-1 h-2 overflow-hidden rounded bg-[#4a2c26]"
-          role="meter"
-          :aria-valuenow="fight.enemy.hp"
-          :aria-valuemax="fight.enemy.maxHp"
-          aria-valuemin="0"
-          :aria-label="
-            fight.variant === 'rescue'
-              ? 'Bindings remaining'
-              : `${fight.enemy.name} health`
-          "
-        >
+          <div class="flex items-center justify-between gap-1 font-black">
+            <span>{{ fight.enemy.name }}</span>
+            <span v-if="fight.variant === 'rescue'"
+              >{{ (fight.enemy.maxHp - fight.enemy.hp) / 2 }}/{{
+                fight.enemy.maxHp / 2
+              }}
+              rescued</span
+            >
+            <span v-else>{{ fight.enemy.hp }}/{{ fight.enemy.maxHp }}</span>
+          </div>
           <div
-            class="h-full bg-[#e0664f] motion-safe:transition-all"
-            :style="{ width: `${(100 * fight.enemy.hp) / fight.enemy.maxHp}%` }"
-          />
-        </div>
-        <p class="mt-1 font-bold text-[#f3c9a8]">
-          ⚔ Strikes for {{ fight.enemy.attack }} in
-          <span class="text-base">{{ fight.enemy.beatsLeft }}</span>
-          {{ fight.enemy.beatsLeft === 1 ? 'action' : 'actions' }}
-        </p>
-        <p
-          v-if="fight.variant === 'rescue'"
-          class="text-xs text-[#f3c9a8]"
-          data-testid="memory-rescue-objective"
-        >
-          Match pairs to free witnesses. Bullseyes do not free extra witnesses.
-        </p>
-        <p
-          v-if="fight.variant === 'seal'"
-          class="text-xs text-[#f3c9a8]"
-          aria-live="polite"
-          data-testid="memory-seal-telegraph"
-        >
-          <span v-if="fight.sealedColumn !== undefined"
-            >Column {{ columnName(fight.sealedColumn) }} sealed. Scout or aim
-            elsewhere.
-          </span>
-          <span v-if="nextSeal !== null"
-            >Next strike seals column {{ columnName(nextSeal) }}.</span
+            class="mt-1 h-2 overflow-hidden rounded bg-[#4a2c26]"
+            role="meter"
+            :aria-valuenow="fight.enemy.hp"
+            :aria-valuemax="fight.enemy.maxHp"
+            aria-valuemin="0"
+            :aria-label="
+              fight.variant === 'rescue'
+                ? 'Bindings remaining'
+                : `${fight.enemy.name} health`
+            "
           >
-        </p>
+            <div
+              class="h-full bg-[#e0664f] motion-safe:transition-all"
+              :style="{
+                width: `${(100 * fight.enemy.hp) / fight.enemy.maxHp}%`,
+              }"
+            />
+          </div>
+          <p class="mt-1 font-bold text-[#f3c9a8]">
+            ⚔ Strikes for {{ fight.enemy.attack }} in
+            <span class="text-base">{{ fight.enemy.beatsLeft }}</span>
+            {{ fight.enemy.beatsLeft === 1 ? 'action' : 'actions' }}
+          </p>
+          <p
+            v-if="fight.variant === 'rescue'"
+            class="text-xs text-[#f3c9a8]"
+            data-testid="memory-rescue-objective"
+          >
+            Match pairs to free witnesses. Bullseyes do not free extra
+            witnesses.
+          </p>
+          <p
+            v-if="fight.variant === 'seal'"
+            class="text-xs text-[#f3c9a8]"
+            aria-live="polite"
+            data-testid="memory-seal-telegraph"
+          >
+            <span v-if="fight.sealedColumn !== undefined"
+              >Column {{ columnName(fight.sealedColumn) }} sealed. Scout or aim
+              elsewhere.
+            </span>
+            <span v-if="nextSeal !== null"
+              >Next strike seals column {{ columnName(nextSeal) }}.</span
+            >
+          </p>
         </div>
       </div>
       <div
@@ -297,8 +301,16 @@ const world = useMemoryWorldStore()
 const fight = computed(() => world.state.combat!.state as CombatState)
 const enemyArtPaths = computed(() => memoryCombatArtPaths(world.state.roomId))
 const enemyArtIndex = ref(0)
-watch(() => world.state.roomId, () => { enemyArtIndex.value = 0 }, { flush: 'sync' })
-const enemyArtPath = computed(() => enemyArtPaths.value[enemyArtIndex.value] ?? null)
+watch(
+  () => world.state.roomId,
+  () => {
+    enemyArtIndex.value = 0
+  },
+  { flush: 'sync' },
+)
+const enemyArtPath = computed(
+  () => enemyArtPaths.value[enemyArtIndex.value] ?? null,
+)
 function advanceEnemyArt(event: Event): void {
   const failed = event.currentTarget as HTMLImageElement | null
   if (failed?.getAttribute('src') !== enemyArtPath.value) return

@@ -194,8 +194,11 @@ try {
           const pathname = new URL(route.request().url()).pathname
           // Exercise static-to-media recovery for the collector and
           // the final nonblocking fallback for the twinned guard.
-          if (pathname.includes('/monsters/') &&
-              (room === 'twinned-guard' || pathname.startsWith('/memory-dungeon/monsters/')))
+          if (
+            pathname.includes('/monsters/') &&
+            (room === 'twinned-guard' ||
+              pathname.startsWith('/memory-dungeon/monsters/'))
+          )
             return route.fulfill({ status: 404, body: '' })
           return route.fulfill({
             status: 200,
@@ -231,8 +234,15 @@ try {
           await page.getByTestId('memory-combat-enemy-art-fallback').waitFor()
         } else {
           await page.waitForFunction(() => {
-            const image = document.querySelector('[data-testid="memory-combat-enemy-plate"] img')
-            return image?.getAttribute('src') === '/images/memory-dungeon/monsters/index-collector.webp' && image.complete && image.naturalWidth > 0
+            const image = document.querySelector(
+              '[data-testid="memory-combat-enemy-plate"] img',
+            )
+            return (
+              image?.getAttribute('src') ===
+                '/images/memory-dungeon/monsters/index-collector.webp' &&
+              image.complete &&
+              image.naturalWidth > 0
+            )
           })
         }
         assert.equal(await cells.count(), room === 'twinned-guard' ? 24 : 16)

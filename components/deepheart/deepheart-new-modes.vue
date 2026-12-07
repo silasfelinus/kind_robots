@@ -506,6 +506,7 @@ import { useUserStore } from '~/stores/userStore'
 import { useOnlineGameMatch } from '~/stores/helpers/onlineGameMatch'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
 import {
+  CREW_DELVERS,
   DELVE_FAMILIES,
   DELVE_HEROES,
   DELVE_MONSTERS,
@@ -740,6 +741,12 @@ function heroDetail(id: string): string {
     .join(', ')
   return [role ? ROLES[role].label : '', signature].filter(Boolean).join(' · ')
 }
+function crewDetail(id: string): string {
+  const delver = CREW_DELVERS.find((entry) => entry.id === id)
+  if (!delver) return heroDetail(id)
+  const cards = delver.starter.map((card) => face(card, 1).name).join(', ')
+  return ROLES[delver.role].label + ' · ' + cards
+}
 function cardChoice(
   command: SoloCommand | DelveCommand,
   id: string,
@@ -847,10 +854,16 @@ const choices = computed<Choice[]>(() => {
   return view.legalActions.map((command) => {
     if (command.type === 'hero') {
       const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
+      const crewDraft = !!view.board?.crewDraft
+      const picked =
+        view.board?.players.find((entry) => entry.id === view.seatId)?.crew
+          .length ?? 0
       return {
         key: command.id,
-        title: hero.name,
-        detail: heroDetail(hero.id),
+        title: crewDraft
+          ? hero.name + ' · crew ' + (picked + 1) + '/2'
+          : hero.name,
+        detail: crewDraft ? crewDetail(hero.id) : heroDetail(hero.id),
         image: art(hero.artKey),
         portrait: true,
         command,

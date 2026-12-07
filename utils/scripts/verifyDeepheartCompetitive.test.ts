@@ -16,6 +16,7 @@ import {
   DEEPHEART_COMPETITIVE_RULES as rules,
   DEEPHEART_EXPANDED_COMPETITIVE_RULES as expanded,
   DEEPHEART_CURRENT_COMPETITIVE_RULES as current,
+  DEEPHEART_MARKET_COMPETITIVE_RULES as market,
   competitiveRulesFor,
 } from '../deepheart/deckbuilding/competitiveDelve'
 import {
@@ -24,12 +25,13 @@ import {
   DELVE_MONSTERS,
   COMPETITIVE_DELVE_HEROES,
   COMPETITIVE_DELVE_MONSTERS,
+  CREW_DELVERS,
   DELVE_ROOMS,
   EXPANDED_DELVE_ROOMS,
   EXPANDED_DELVE_MARKET,
   LEGACY_DELVE_FAMILIES,
 } from '../deepheart/deckbuilding/delveCatalog'
-import { deckEngine } from '../deepheart/deckbuilding/deckEngine'
+import { deckEngine, deckSize } from '../deepheart/deckbuilding/deckEngine'
 
 assert.equal(LEGACY_DELVE_FAMILIES.length, 24)
 assert.equal(DELVE_FAMILIES.length, 27)
@@ -406,4 +408,124 @@ for (const entry of EXPANDED_DELVE_ROOMS.slice(8))
 assert.ok(currentWinners.size > 1)
 console.log(
   'Deepheart: 18 current catalog competitive simulations with market/room variety and legacy replay preserved.',
+)
+
+assert.equal(current.contentVersion, 'delve-competitive-4')
+assert.equal(
+  competitiveRulesFor({
+    ...currentConfig,
+    contentVersion: market.contentVersion,
+  }),
+  market,
+)
+assert.equal(CREW_DELVERS.length, 12)
+for (const delver of CREW_DELVERS) {
+  assert.equal(delver.starter.length, 5, delver.id)
+  assert.equal(delver.starter.at(-1), delver.signature)
+}
+const crewStarters = new Set(CREW_DELVERS.map((d) => d.starter.join()))
+assert.ok(crewStarters.size >= 10)
+for (const seats of [2, 3, 4]) {
+  const config: MatchConfig = {
+    ...currentConfig,
+    id: 'crew-' + seats,
+    seed: 40 + seats,
+    seats: Array.from({ length: seats }, (_, i): MatchSeat =>
+      i === 0
+        ? { id: 'p0', kind: 'human', userId: 1 }
+        : { id: 'p' + i, kind: 'cpu' },
+    ),
+  }
+  let record = createMatch(config, current)
+  assert.equal(record.state.heroes.length, 12)
+  const pickers: string[] = []
+  while (record.state.draft) {
+    const actor = current.activeSeats(record.state)[0]!
+    pickers.push(actor)
+    const legal = current.legalActions(record.state, actor)
+    assert.ok(legal.every((entry) => entry.type === 'hero'))
+    const next =
+      actor === 'p0'
+        ? applyHumanCommand(record, current, 1, {
+            matchId: config.id,
+            game: config.game,
+            expectedRevision: record.revision,
+            requestId: 'crew-' + record.revision,
+            command: legal[0]!,
+          })
+        : applyNextCpuCommand(record, current)
+    assert.ok(next?.ok)
+    record = next.record
+  }
+  const ids = config.seats.map((seat) => seat.id)
+  assert.deepEqual(pickers, [...ids, ...[...ids].reverse()])
+  const drafted = record.state.players.flatMap((player) => player.crew ?? [])
+  assert.equal(drafted.length, seats * 2)
+  assert.equal(new Set(drafted).size, drafted.length)
+  for (const player of record.state.players) {
+    assert.equal(player.crew!.length, 2)
+    assert.equal(player.hero, player.crew![0])
+    assert.equal(deckSize(player.deck!), 10)
+    const cards = Object.values(player.deck!.zones)
+      .flat()
+      .map((card) => card.family)
+      .sort()
+    const expected = player
+      .crew!.flatMap((id) => CREW_DELVERS.find((d) => d.id === id)!.starter)
+      .sort()
+    assert.deepEqual(cards, expected)
+    engine.assertValid(player.deck!)
+  }
+  const view = current.playerView(record.state, 'p0')
+  assert.equal(view.players[0]!.crew.length, 2)
+  assert.equal(record.state.round, 1)
+  assert.deepEqual(replayMatch(config, current, record.events), record)
+}
+const cpuCrews = new Set<string>()
+for (let seed = 60; seed < 66; seed++) {
+  const config: MatchConfig = {
+    ...currentConfig,
+    id: 'crew-cpu-' + seed,
+    seed,
+    seats: [
+      { id: 'p0', kind: 'human', userId: 1 },
+      { id: 'p1', kind: 'cpu' },
+    ],
+  }
+  let record = createMatch(config, current)
+  while (record.state.draft) {
+    const actor = current.activeSeats(record.state)[0]!
+    const next =
+      actor === 'p0'
+        ? applyHumanCommand(record, current, 1, {
+            matchId: config.id,
+            game: config.game,
+            expectedRevision: record.revision,
+            requestId: 'crew-cpu-' + record.revision,
+            command: current.cpuChoice(
+              current.playerView(record.state, actor),
+              current.legalActions(record.state, actor),
+            ),
+          })
+        : applyNextCpuCommand(record, current)
+    assert.ok(next?.ok)
+    record = next.record
+  }
+  for (const player of record.state.players) {
+    const roles = player.crew!.map(
+      (id) => CREW_DELVERS.find((d) => d.id === id)!.role,
+    )
+    cpuCrews.add(player.crew!.join('+'))
+    assert.notEqual(roles[0], roles[1])
+  }
+}
+assert.ok(cpuCrews.size > 2)
+const marketStart = createMatch(
+  { ...currentConfig, contentVersion: market.contentVersion },
+  market,
+)
+assert.equal(marketStart.state.crewDraft, undefined)
+assert.equal(Object.keys(marketStart.state.stock).length, 23)
+console.log(
+  'Deepheart: crew-of-two snake draft, 10-card crew decks and delve-competitive-3 legacy verified.',
 )

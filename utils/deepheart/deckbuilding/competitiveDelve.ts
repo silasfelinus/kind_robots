@@ -10,6 +10,8 @@ import {
   DELVE_CONTENT_VERSION,
   DELVE_FAMILIES,
   COMPETITIVE_DELVE_HEROES,
+  CREW_DELVERS,
+  CREW_SIZE,
   DELVE_HEROES,
   DELVE_MARKET,
   EXPANDED_DELVE_MARKET,
@@ -22,10 +24,14 @@ import {
 const deck = deckEngine(DELVE_FAMILIES)
 const ROUNDS = 9
 export const COMPETITIVE_EXPANDED_CONTENT = 'delve-competitive-2'
-export const COMPETITIVE_CURRENT_CONTENT = 'delve-competitive-3'
+/** Expanded market and rooms, one hero per seat (kept replayable). */
+export const COMPETITIVE_MARKET_CONTENT = 'delve-competitive-3'
+/** Crew of two: each seat drafts two delvers whose five cards form the deck. */
+export const COMPETITIVE_CURRENT_CONTENT = 'delve-competitive-4'
 type Player = {
   id: string
   hero: string | null
+  crew?: string[]
   deck: DeckState | null
   loot: number
   earnedXp: number
@@ -39,6 +45,8 @@ export type DelveCommand =
 export interface DelveState {
   expandedContent?: true
   expandedMarket?: true
+  crewDraft?: true
+  draftPick?: number
   rng: number
   round: number
   turn: number
@@ -77,6 +85,12 @@ const monster = (id: string) => DELVE_MONSTERS.find((entry) => entry.id === id)!
 const room = (id: string) =>
   EXPANDED_DELVE_ROOMS.find((entry) => entry.id === id)!
 const family = (id: string) => DELVE_FAMILIES.find((entry) => entry.id === id)!
+const crewDelver = (id: string) =>
+  CREW_DELVERS.find((entry) => entry.id === id)!
+/** Snake draft: seats pick 0..n-1, then n-1..0, so the last seat picks twice in a row. */
+function draftSeat(pick: number, seats: number) {
+  return pick < seats ? pick : 2 * seats - 1 - pick
+}
 const active = (state: DelveState) => state.players[state.order[state.turn]!]!
 function fillMarket(state: DelveState) {
   while (state.market.length < 5 && state.marketQueue.length)
@@ -126,13 +140,20 @@ function create(config: MatchConfig): DelveState {
   if (ids.length < 2 || ids.length > 4 || new Set(ids).size !== ids.length)
     throw new Error('Invalid delve seats.')
   const state: DelveState = {
-    ...([COMPETITIVE_EXPANDED_CONTENT, COMPETITIVE_CURRENT_CONTENT].includes(
-      config.contentVersion,
-    )
+    ...([
+      COMPETITIVE_EXPANDED_CONTENT,
+      COMPETITIVE_MARKET_CONTENT,
+      COMPETITIVE_CURRENT_CONTENT,
+    ].includes(config.contentVersion)
       ? { expandedContent: true as const }
       : {}),
-    ...(config.contentVersion === COMPETITIVE_CURRENT_CONTENT
+    ...([COMPETITIVE_MARKET_CONTENT, COMPETITIVE_CURRENT_CONTENT].includes(
+      config.contentVersion,
+    )
       ? { expandedMarket: true as const }
+      : {}),
+    ...(config.contentVersion === COMPETITIVE_CURRENT_CONTENT
+      ? { crewDraft: true as const, draftPick: 0 }
       : {}),
     rng: config.seed | 0,
     round: 0,
@@ -154,7 +175,9 @@ function create(config: MatchConfig): DelveState {
     market: [],
     marketQueue: [],
     stock: Object.fromEntries(
-      (config.contentVersion === COMPETITIVE_CURRENT_CONTENT
+      ([COMPETITIVE_MARKET_CONTENT, COMPETITIVE_CURRENT_CONTENT].includes(
+        config.contentVersion,
+      )
         ? EXPANDED_DELVE_MARKET
         : DELVE_MARKET
       ).map((entry) => [entry.id, 2]),
@@ -167,9 +190,12 @@ function create(config: MatchConfig): DelveState {
   }
   state.heroes = shuffle(
     state,
-    (state.expandedContent ? DELVE_HEROES : COMPETITIVE_DELVE_HEROES).map(
-      (entry) => entry.id,
-    ),
+    (state.crewDraft
+      ? CREW_DELVERS
+      : state.expandedContent
+        ? DELVE_HEROES
+        : COMPETITIVE_DELVE_HEROES
+    ).map((entry) => entry.id),
   )
   startDepth(state)
   return state
@@ -247,6 +273,27 @@ function apply(
   if (!command) throw new Error('Illegal delve command.')
   const state = structuredClone(previous)
   const player = active(state)
+  if (command.type === 'hero' && state.crewDraft) {
+    const delver = crewDelver(command.id)
+    const crew = (player.crew ??= [])
+    crew.push(delver.id)
+    player.hero ??= delver.id
+    state.heroes = state.heroes.filter((id) => id !== delver.id)
+    if (crew.length === CREW_SIZE)
+      player.deck = deck.create(
+        player.id,
+        random(state, 2147483647),
+        crew.flatMap((id) => crewDelver(id).starter),
+      )
+    const pick = (state.draftPick ?? 0) + 1
+    state.draftPick = pick
+    if (pick === CREW_SIZE * state.players.length) {
+      state.turn = 0
+      state.draft = false
+      state.round = 1
+    } else state.turn = draftSeat(pick, state.players.length)
+    return state
+  }
   if (command.type === 'hero') {
     const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
     player.hero = hero.id
@@ -361,6 +408,7 @@ function playerView(state: DelveState, actor: string) {
     round: state.round,
     depth: state.depth,
     active: activeSeats(state)[0] ?? null,
+    crewDraft: !!state.crewDraft,
     heroes: [...state.heroes],
     market: state.market.map((id) => ({
       id,
@@ -375,6 +423,7 @@ function playerView(state: DelveState, actor: string) {
     players: state.players.map((entry) => ({
       id: entry.id,
       hero: entry.hero,
+      crew: [...(entry.crew ?? (entry.hero ? [entry.hero] : []))],
       loot: entry.loot,
       earnedXp: entry.earnedXp,
       wounds: entry.wounds,
@@ -411,7 +460,11 @@ type Result = NonNullable<ReturnType<typeof terminalResult>>
 function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
   const own = view.own
   const score = (action: DelveCommand): number => {
-    if (action.type === 'hero') return 1
+    if (action.type === 'hero') {
+      const mine = view.players.find((entry) => entry.id === view.actor)?.crew
+      const first = mine?.[0] ? crewDelver(mine[0]) : null
+      return first && first.role !== crewDelver(action.id)?.role ? 2 : 1
+    }
     if (!own) return 0
     if (action.type === 'play') {
       const card = own.hand.find((entry) => entry.id === action.id)!
@@ -489,6 +542,12 @@ export const DEEPHEART_EXPANDED_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_
     contentVersion: COMPETITIVE_EXPANDED_CONTENT,
   }
 
+export const DEEPHEART_MARKET_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_RULES =
+  {
+    ...DEEPHEART_COMPETITIVE_RULES,
+    contentVersion: COMPETITIVE_MARKET_CONTENT,
+  }
+
 export const DEEPHEART_CURRENT_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_RULES =
   {
     ...DEEPHEART_COMPETITIVE_RULES,
@@ -512,6 +571,8 @@ export function competitiveRulesFor(
     DEEPHEART_EXPANDED_COMPETITIVE_RULES.contentVersion
   )
     return DEEPHEART_EXPANDED_COMPETITIVE_RULES
+  if (config.contentVersion === COMPETITIVE_MARKET_CONTENT)
+    return DEEPHEART_MARKET_COMPETITIVE_RULES
   if (config.contentVersion === COMPETITIVE_CURRENT_CONTENT)
     return DEEPHEART_CURRENT_COMPETITIVE_RULES
   throw new Error('Incompatible competitive delve content.')

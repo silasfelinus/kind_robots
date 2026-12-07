@@ -950,4 +950,60 @@ const alive = (game: Game) => game.clouds.filter((c) => c.alive)
   assert.equal(state.kites.length, 1, 'Classic Sky keeps its single kite')
 }
 
+// Season bosses interpose at the calendar boundaries without changing front IDs.
+{
+  type BossGame = Game & {
+    boss: {
+      kind: string
+      phase: number
+      ticks: number
+      nodes: number[]
+      heart: number
+    } | null
+    waveClear: number
+    clearWave(): void
+    advanceBeam(beam: {
+      x: number
+      y: number
+      half: number
+      pierce: boolean
+      helper: boolean
+    }): boolean
+  }
+  for (const wave of [9, 18]) {
+    const game = open() as unknown as BossGame
+    game.chooseMode('calendar')
+    game.startWave(wave)
+    game.clearWave()
+    for (let i = 0; i < 130; i++) game.update(frame())
+    assert.equal(game.level, wave, 'season boss preserves calendar index')
+    assert.equal(game.boss?.kind, wave === 9 ? 'mother' : 'rex')
+    assert.equal(game.boss?.phase, 1)
+    game.render(fakeCtx)
+    const hit = (x: number, y: number) =>
+      game.advanceBeam({ x, y, half: 0, pierce: false, helper: false })
+    for (const x of [64, 144, 224])
+      for (let i = 0; i < 3; i++) assert.equal(hit(x, 110), false)
+    assert.equal(game.boss?.phase, 2)
+    assert.ok(
+      alive(game).every((c) => c.kind === (wave === 9 ? 'splitter' : 'diver')),
+    )
+    for (const cloud of alive(game)) game.cheer(cloud)
+    for (const cloud of alive(game)) game.cheer(cloud)
+    game.update(frame())
+    assert.equal(game.boss?.phase, 3)
+    game.render(fakeCtx)
+    if (wave === 9) {
+      game.boss!.ticks = 719
+      game.update(frame())
+    } else {
+      for (const x of [64, 144, 224])
+        for (let i = 0; i < 2; i++) assert.equal(hit(x, 110), false)
+      for (let i = 0; i < 6; i++) assert.equal(hit(144, 86), false)
+    }
+    assert.equal(game.boss, null)
+    assert.equal(game.level, wave + 1)
+  }
+}
+
 console.log('gloom invaders weather and garden + spring/summer calendar: ok')

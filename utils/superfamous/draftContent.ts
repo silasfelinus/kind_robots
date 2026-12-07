@@ -1,5 +1,12 @@
 import { SF_QUEST_DECK } from './quests'
+import {
+  SF_NEW_PATROL_ENCOUNTERS,
+  SF_NEW_UNKNOWN_ENCOUNTERS,
+} from './expandedEncounters'
 import type { SfDraftStat } from './locations'
+
+export type SfContentEdition = 1 | 2
+export const SF_CONTENT_EDITION = 2 as const
 
 export interface SfEncounterEffect {
   armor?: number
@@ -175,7 +182,7 @@ const patrolIds = [
   'bazaar',
 ]
 
-export const SF_PATROL_DECK: readonly SfEncounter[] = patrolIds.map((id) => {
+function patrolCard(id: string): SfEncounter {
   const card = SF_QUEST_DECK.find((entry) => entry.id === id)
   if (!card) throw new Error('Missing patrol source: ' + id)
   return {
@@ -188,7 +195,20 @@ export const SF_PATROL_DECK: readonly SfEncounter[] = patrolIds.map((id) => {
       choice(card.ruthless, { morality: -1, renown: card.renown, credits: 2 }),
     ],
   }
-})
+}
+
+export const SF_PATROL_DECK: readonly SfEncounter[] = patrolIds.map(patrolCard)
+export const SF_EXPANDED_PATROL_DECK: readonly SfEncounter[] = [
+  ...SF_PATROL_DECK,
+  ...SF_QUEST_DECK.filter((card) => !patrolIds.includes(card.id)).map((card) =>
+    patrolCard(card.id),
+  ),
+  ...SF_NEW_PATROL_ENCOUNTERS,
+]
+export const SF_EXPANDED_UNKNOWN_DECK: readonly SfEncounter[] = [
+  ...SF_UNKNOWN_DECK,
+  ...SF_NEW_UNKNOWN_ENCOUNTERS,
+]
 
 export type SfGadgetEffect =
   | { trigger: 'patrol-preview' }
@@ -354,6 +374,7 @@ export function sfShuffleContent(ids: readonly string[], random: () => number) {
 export function sfNewContentState(
   seats: number,
   random: () => number,
+  edition: SfContentEdition = 1,
 ): SfContentState {
   const pile = (cards: readonly { id: string }[]): SfRewardPile => ({
     draw: sfShuffleContent(
@@ -364,8 +385,8 @@ export function sfNewContentState(
   })
   return {
     piles: {
-      unknown: pile(SF_UNKNOWN_DECK),
-      patrol: pile(SF_PATROL_DECK),
+      unknown: pile(edition === 2 ? SF_EXPANDED_UNKNOWN_DECK : SF_UNKNOWN_DECK),
+      patrol: pile(edition === 2 ? SF_EXPANDED_PATROL_DECK : SF_PATROL_DECK),
       gear: pile(SF_GADGET_DECK),
     },
     offers: {},
@@ -417,7 +438,7 @@ export function sfReleaseContent(
 }
 
 export function sfEncounterCard(family: 'unknown' | 'patrol', id: string) {
-  return (family === 'unknown' ? SF_UNKNOWN_DECK : SF_PATROL_DECK).find(
-    (card) => card.id === id,
-  )
+  return (
+    family === 'unknown' ? SF_EXPANDED_UNKNOWN_DECK : SF_EXPANDED_PATROL_DECK
+  ).find((card) => card.id === id)
 }

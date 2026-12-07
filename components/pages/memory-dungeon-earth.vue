@@ -158,6 +158,34 @@
           </button>
         </div>
         <div
+          v-if="
+            earth.inventory &&
+            (earth.inventory.targets.length || earth.inventory.used)
+          "
+          class="flex shrink-0 flex-wrap items-center gap-1 border-t border-[#a68a6b]/30 px-2 py-1 text-xs"
+          data-testid="memory-earth-inventory"
+        >
+          <strong>Honest Inventory</strong>
+          <span v-if="earth.inventory.used" role="status">
+            {{ earth.inventory.used.key }}: {{ earth.inventory.used.category }}
+            · consultation spent
+          </span>
+          <button
+            v-for="key in earth.inventory.targets"
+            :key="key"
+            type="button"
+            class="btn btn-xs btn-outline"
+            :aria-label="
+              'Spend your only inventory consultation to preview the category at ' +
+              key
+            "
+            :data-testid="'memory-earth-inventory-' + key"
+            @click="earth.consultInventory(key)"
+          >
+            Preview {{ key }}
+          </button>
+        </div>
+        <div
           class="flex shrink-0 justify-between gap-3 border-t border-[#a68a6b]/30 p-2 text-xs text-[#e4ceb0]"
         >
           <span>Photos {{ earth.photographs }}/2</span>
@@ -241,6 +269,44 @@
               <p v-if="earth.trainRewards.trainRouteSlip" class="text-xs">
                 Annotated route slip earned
               </p>
+              <div
+                v-if="
+                  earth.active === 'e04' &&
+                  earth.position === '2,1' &&
+                  earth.secondPlatform
+                "
+                class="mt-2 rounded-lg border border-[#a68a6b]/40 p-2 text-xs"
+                data-testid="memory-earth-second-platform"
+              >
+                <strong>Second Platform</strong>
+                <p class="my-1">
+                  The red-handled door and a door with a brass latch stand
+                  beside the trackless platform.
+                </p>
+                <button
+                  v-if="earth.secondPlatform.available"
+                  type="button"
+                  class="btn btn-xs btn-outline"
+                  data-testid="memory-earth-platform-consult"
+                  @click="earth.consultSecondPlatform()"
+                >
+                  Spend your route consultation
+                </button>
+                <template v-if="earth.secondPlatform.used">
+                  <p role="status">
+                    The brass latch leads back to the known concourse (1,1). The
+                    red handle leads onward. Consultation spent.
+                  </p>
+                  <button
+                    type="button"
+                    class="btn btn-xs btn-outline mt-1"
+                    data-testid="memory-earth-platform-return"
+                    @click="earth.travel('1,1')"
+                  >
+                    Return through the brass-latch door
+                  </button>
+                </template>
+              </div>
               <p v-if="earth.trainRewards.trainEchoFragment" class="text-xs">
                 Train echo fragment earned
               </p>

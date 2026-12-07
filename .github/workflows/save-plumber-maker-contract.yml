@@ -20,6 +20,7 @@ on:
       - 'utils/scripts/verifySavePlumberPreview.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGurgle.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBuoyGear.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberUnderPier.test.ts'
@@ -81,6 +82,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts
       - name: Verify springfruit bounce, carry, plates and Rootcellar solo route
         run: npx tsx utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts
+      - name: Verify Apricot Slope spring-hare cliff chain
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts
       - name: Verify Gurgle swimming, slurping and save isolation
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGurgle.test.ts
       - name: Verify Floating Wharves buoy-chain Gear

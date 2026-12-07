@@ -139,6 +139,12 @@
             class="flex items-center gap-1.5"
             title="Tokens you leave here work the Day Job for a Credit each."
           >
+            <img
+              v-if="dayJobArt"
+              :src="dayJobArt"
+              alt="Day Job"
+              class="size-8 rounded object-cover"
+            />
             <span class="sf-stack flex">
               <span
                 v-for="n in Math.max(0, game.left)"
@@ -244,6 +250,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
 import { sfAttributeLabel } from '~/utils/superfamous/effects'
 import { SF_ARMOR_PRICE, sfRelationshipLevel } from '~/utils/superfamous/match'
@@ -263,6 +270,8 @@ const SHORT: Record<string, string> = {
 }
 
 const game = useSuperfamousMatchStore()
+const artStore = useSuperfamousArtStore()
+const dayJobArt = computed(() => artStore.src('event-day-job'))
 const relationshipLevel = sfRelationshipLevel
 const price = SF_ARMOR_PRICE
 const tokenCount = sfTokenCount

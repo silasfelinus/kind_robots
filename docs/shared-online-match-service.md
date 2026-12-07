@@ -19,3 +19,7 @@ The Shared Online Match Database workflow replays migrations on a private CI Mar
 ## Authenticated HTTP verification
 
 The disposable database workflow also starts a loopback-only H3 server using the real online-match handlers and JWT guard. Separate temporary fixture identities exercise friend restrictions, anonymous and outsider access, server-owned identity, mixed-seat invitations, duplicate requests, stale revisions, filtered inbox and reconnect views, resignation and rematch. Only fixture rows are cleaned up, and the exact scratch DSN is checked before importing Prisma. This verifies the route handlers over HTTP, not the full deployed Nitro shell or rendered device experience.
+
+## Shared client and contract CI
+
+The account-scoped Pinia session uses the shared authenticated transport and revision-bound commands. Its reactive tests exercise account changes during an outstanding request, retry identity, reconnect cursors, missing match cleanup and logout. The database workflow runs `npm run test:shared-multiplayer` explicitly before migration and HTTP integration tests, and changes to either game adapter, shared session or its contract tests trigger the workflow. This closes the gap where the npm script existed but the generic CI suite did not invoke it. The rendered game-specific acceptance remains a separate milestone.

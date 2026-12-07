@@ -5,10 +5,12 @@
 // sets it at her feet, a fruit at rest weighs a scale plate, a hit drops it,
 // one lost down a pit grows back home, and the Rootcellar tunnel now opens for
 // a solo player who carries its fruit onto the plate. Apricot Slope's picker's
-// ladder climbs from the mid checkpoint to a one-visit canopy shelf.
+// ladder climbs from the mid checkpoint to a one-visit canopy shelf, and its
+// canopy crown Gear is reached only by a chain of three springfruit.
 import assert from 'node:assert/strict'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
+  APRICOT_CROWN,
   CAMPAIGN,
   enclosedPipeRooms,
   SOLID_LADDER,
@@ -281,12 +283,14 @@ const plainPeak = (() => {
 {
   const apricot = CAMPAIGN.find((stage) => stage.code === '3-1')!
   const homes = parseStage(apricot)
-    .spawns.filter((spawn) => spawn.kind === 'springfruit')
+    .spawns.filter(
+      (spawn) => spawn.kind === 'springfruit' && spawn.col < APRICOT_CROWN.left,
+    )
     .sort((a, b) => a.col - b.col)
   assert.deepEqual(
     homes.map((spawn) => spawn.col),
     [60, 116, 166],
-    'three fruits on the hillside',
+    'three fruits on the hillside (the crown grows its own three)',
   )
   for (const { col, row } of homes)
     assert.equal(
@@ -296,7 +300,7 @@ const plainPeak = (() => {
     )
   const climb = (bounce: boolean) => {
     const run = labRun(apricot)
-    assert.equal(run.fruits.length, 3)
+    assert.equal(run.fruits.length, 6)
     if (!bounce) run.fruits.length = 0
     run.hero.x = 116 * TILE + TILE / 2
     run.hero.y = 17 * TILE - HERO_TALL - (bounce ? 48 : 0)
@@ -319,14 +323,14 @@ const plainPeak = (() => {
 {
   const apricot = CAMPAIGN.find((stage) => stage.code === '3-1')!
   const stage = parseStage(apricot)
-  assert.equal(stage.doors.length, 4)
+  assert.equal(stage.doors.length, 6)
   const [entrance, trunk] = stage.doors
   assert.ok(entrance && trunk)
   assert.equal(entrance.col, 9)
   assert.equal(trunk.col, 32)
   assert.equal(trunk.row, 12)
   const rooms = enclosedPipeRooms(stage)
-  assert.equal(rooms.length, 2)
+  assert.equal(rooms.length, 3)
 
   const run = labRun(apricot)
   walkTo(run, entrance.col)
@@ -406,7 +410,7 @@ console.log('save-the-plumber springfruit ok')
   assert.ok(run.pearls.has('3-1'))
   assert.equal(run.wildwaterActive, false)
   assert.equal(run.springs.length, ordinarySprings)
-  assert.equal(run.fruits.length, 3, 'the ordinary orchard fruit survives')
+  assert.equal(run.fruits.length, 6, 'the ordinary orchard fruit survives')
   assert.equal(run.deaths, 0)
 }
 
@@ -483,3 +487,177 @@ console.log('save-the-plumber springfruit ok')
 }
 
 console.log('save-the-plumber picker ladder ok')
+
+/**
+ * The canopy crown (GEN2-WORLDS 3-1 secret): from the hilltop stump pipe she
+ * enters a sealed crown. Each branch is six tiles above the last, past a plain
+ * jump but inside a fruit bounce. She throws the first fruit onto the floor
+ * plate, carries a second up and sets it on the low branch's plate, then
+ * carries the third up the two-fruit chain to the high plate. Only with all
+ * three plates weighed does the sluice lift from the Gear's nook, so even a
+ * high jump cannot skip the chain; the third fruit's bounce takes the Gear.
+ */
+{
+  const crown = APRICOT_CROWN
+  const apricot = CAMPAIGN.find((stage) => stage.code === '3-1')!
+  assert.equal(apricot.canopyGear, true)
+  const stage = parseStage(apricot)
+  const gear = stage.spawns.find((spawn) => spawn.kind === 'gear')!
+  assert.deepEqual({ col: gear.col, row: gear.row }, crown.gear)
+  const rooms = enclosedPipeRooms(stage)
+  const room = rooms.find((r) => r.left === crown.left * TILE)
+  assert.ok(room, 'the canopy crown is a sealed pipe room')
+  const stump = stage.doors.find(
+    (door) => door.col === crown.entry.col && door.row === crown.entry.row,
+  )!
+  assert.ok(stump, 'a hilltop stump pipe leads to the crown')
+  assert.deepEqual(stage.doors[stump.to], {
+    ...crown.exit,
+    to: stage.doors.indexOf(stump),
+  })
+
+  const run = labRun(apricot)
+  const fruits = run.fruits.filter((fruit) => fruit.x > crown.left * TILE)
+  assert.equal(fruits.length, 3, 'three springfruit grow in the crown')
+  const [first, second, third] = fruits as [
+    (typeof fruits)[0],
+    (typeof fruits)[0],
+    (typeof fruits)[0],
+  ]
+  const feetRow = () => (run.hero.y + HERO_TALL) / TILE
+  const lift = (
+    fruit: (typeof fruits)[0],
+    from: number,
+    face: ArcadeButton,
+  ) => {
+    walkTo(run, from)
+    frame(run, [face])
+    settle(run, 25)
+    frame(run, [], ['x'])
+    settle(run, 25)
+    assert.equal(run.heldFruit, fruit)
+  }
+  const setDown = () => {
+    frame(run, ['right'])
+    settle(run, 10)
+    frame(run, ['down'], ['x'])
+    settle(run, 25)
+    assert.equal(run.heldFruit, null)
+  }
+  /** Hop onto the floor pad and ride the chain, steering to each next fruit. */
+  const climb = (pads: (typeof fruits)[0][]) => {
+    walkTo(run, Math.floor(first.x / TILE) - 3)
+    frame(run, ['right', 'a'], ['a'])
+    for (let i = 0; i < 8; i++) frame(run, ['right', 'a'])
+    let bounces = 0
+    let prevVy = run.hero.vy
+    for (let i = 0; i < 300; i++) {
+      const target = pads[Math.min(bounces, pads.length - 1)]!.x
+      const gap = target - run.hero.x
+      frame(run, Math.abs(gap) < 2.4 ? [] : [gap > 0 ? 'right' : 'left'])
+      if (run.hero.vy < -11 && prevVy >= 0) bounces++
+      prevVy = run.hero.vy
+      if (i > 20 && run.ground) break
+    }
+    return bounces
+  }
+
+  // Stand on the hilltop stump (the main road passes it) and press down.
+  run.hero.x = crown.entry.col * TILE + TILE / 2
+  run.hero.y = crown.entry.row * TILE - HERO_TALL
+  run.hero.vx = run.hero.vy = 0
+  settle(run, 10)
+  assert.ok(run.ground, 'she stands on the stump pipe')
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, crown.exit.col * TILE + TILE / 2)
+  assert.deepEqual(run.activePipeRoom, room)
+  settle(run, 20)
+
+  // A plain jump on the crown floor never reaches the low branch.
+  frame(run, ['a'], ['a'])
+  let plainApex = feetRow()
+  for (let i = 0; i < 90; i++) {
+    frame(run, ['a'])
+    plainApex = Math.min(plainApex, feetRow())
+  }
+  assert.ok(
+    plainApex > crown.low.row + 0.5,
+    `a plain jump tops out at row ${plainApex.toFixed(2)}`,
+  )
+
+  assert.equal(run.plates.length, 3, 'three plates climb the crown')
+  assert.equal(run.sluiceOpen, false, 'the Gear starts sealed')
+  for (const z of crown.sluice)
+    assert.equal(run.solidAt(z.col, z.row), SOLID_SLUICE)
+  const platesDown = () => run.plates.filter((plate) => plate.down).length
+
+  // 1. Throw the first fruit east: it lands on the floor plate.
+  lift(first, crown.fruits[0] - 1, 'right')
+  frame(run, [], ['x'])
+  settle(run, 60)
+  assert.equal(first.state, 'resting')
+  assert.equal(first.y, crown.floor * TILE)
+  const firstCol = Math.floor(first.x / TILE)
+  assert.ok(
+    firstCol >= crown.low.from && firstCol <= crown.low.to,
+    `the thrown fruit rests under the low branch (col ${firstCol})`,
+  )
+  assert.equal(platesDown(), 1, 'the thrown fruit weighs the floor plate')
+
+  // 2. Carry the second up on the first bounce and set it on the low branch.
+  lift(second, crown.fruits[0], 'right')
+  assert.equal(climb([first]), 1)
+  assert.equal(feetRow(), crown.low.row, 'one bounce lands on the low branch')
+  setDown()
+  assert.equal(second.state, 'resting')
+  assert.equal(second.y, crown.low.row * TILE, 'the fruit sits on the branch')
+  assert.equal(platesDown(), 2, 'the low plate is down')
+  assert.equal(run.sluiceOpen, false, 'two plates keep the sluice shut')
+
+  // 3. Drop back down for the third, bounce the chain to the high branch.
+  for (let i = 0; i < 200; i++) {
+    frame(run, ['left'])
+    if (run.ground && feetRow() === crown.floor) break
+  }
+  settle(run, 20)
+  assert.equal(feetRow(), crown.floor)
+  lift(third, crown.fruits[2] + 1, 'left')
+  assert.equal(climb([first, second]), 2)
+  assert.equal(feetRow(), crown.high.row, 'two bounces reach the high branch')
+  assert.equal(run.gear?.taken, false)
+
+  // Two fruits are not enough: the nook is still sealed from the high branch.
+  {
+    frame(run, ['a'], ['a'])
+    for (let i = 0; i < 70 && !run.gear?.taken; i++) frame(run, ['a'])
+    assert.equal(run.gear?.taken, false, 'two fruits leave the Gear sealed')
+    settle(run, 40)
+    assert.equal(feetRow(), crown.high.row, 'she lands back on the branch')
+  }
+
+  // 4. Set the third fruit on the high branch; its bounce takes the Gear.
+  setDown()
+  assert.equal(third.y, crown.high.row * TILE)
+  assert.equal(platesDown(), 3, 'all three plates hold a fruit')
+  assert.equal(run.sluiceOpen, true, 'the nook sluice lifts')
+  // Hop onto the fruit, then steer under the Gear on the way up.
+  const gearX = crown.gear.col * TILE + TILE / 2
+  frame(run, ['right'], ['a'])
+  for (let i = 0; i < 120 && !run.gear?.taken; i++) {
+    const target = run.hero.vy < -4 ? gearX : third.x
+    const gap = target - run.hero.x
+    frame(run, Math.abs(gap) < 2.4 ? [] : [gap > 0 ? 'right' : 'left'])
+  }
+  assert.equal(run.gear?.taken, true, 'the third springfruit reaches the Gear')
+  settle(run, 120)
+  assert.equal(run.deaths, 0)
+  assert.equal(run.hearts, 3)
+
+  // The crown pipe returns her to the hilltop stump.
+  walkTo(run, crown.exit.col)
+  frame(run, [], ['down'])
+  assert.equal(run.hero.x, crown.entry.col * TILE + TILE / 2)
+  assert.equal(run.activePipeRoom, undefined)
+}
+
+console.log('save-the-plumber canopy crown ok')

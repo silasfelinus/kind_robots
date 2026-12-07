@@ -27,6 +27,8 @@ import {
   GREENHOUSE_RING,
   HAZARDS,
   LAUNDRY_MOON,
+  STAR_OBSERVATORY,
+  CARGO_DOCK,
   ORBIT_LINE,
   ROOMS,
   ROOM_EXIT_X,
@@ -55,6 +57,7 @@ type Mop = {
   ride: unknown
   out: boolean
   onGround: boolean
+  lamp: boolean
 }
 type Critter = {
   kind: Family
@@ -82,6 +85,10 @@ type Boss = {
 }
 type Deck = {
   goo: number
+  dark: boolean
+  telescope: boolean
+  airlocks: number[]
+  cargo: { x: number; delivered: boolean }[]
   gooNest: boolean
   width: number
   sacs: Array<{ x: number; hp: number; hatches: number; machine?: boolean }>
@@ -116,6 +123,8 @@ type Inner = {
   startStation(n: number): void
   demoInput(): InputFrame
   updateInfestation(): void
+  updateMop(m: Mop, controls: InputFrame): void
+  updateCargo(): void
 }
 
 function stubContext(): CanvasRenderingContext2D {
@@ -751,7 +760,7 @@ function critterAt(deck: Deck, kind: Family): Critter {
 }
 
 // --- every deck and room draws -----------------------------------------------------------------------
-for (const station of [1, 2, 3]) {
+for (const station of [1, 2, 3, 4]) {
   for (const players of [1, 2]) {
     const game = stationSweep.create({
       rng: mulberry32(station),
@@ -869,3 +878,75 @@ scriptedClear(2, 22)
 }
 
 console.log('verifyCabinetStationSweepRooms: ok')
+
+// Authored stations and the two new jobs, using the real cabinet controls.
+{
+  assert.equal(ORBIT_LINE[2], STAR_OBSERVATORY)
+  assert.equal(ORBIT_LINE[3], CARGO_DOCK)
+  const { game, inner, me } = make(52, 3)
+  assert.equal(inner.job?.id, 'lightsOn')
+  assert.ok(inner.decks.some((d) => d.telescope))
+  place(inner, 0, 60, false)
+  game.update(frame('down', 'b'))
+  assert.equal(me.lamp, false)
+  game.update(frame('down', 'b'))
+  assert.equal(me.lamp, true)
+  for (const [i, d] of inner.decks.entries()) {
+    if (d.console?.switches !== 'lights') continue
+    place(inner, i, d.console.x)
+    me.onGround = true
+    game.update(frame('up'))
+  }
+  assert.ok(inner.decks.slice(0, inner.corridors).every((d) => !d.dark))
+  assert.equal(inner.job?.state, 'done')
+  game.render(g2d)
+}
+{
+  const { game, inner, me } = make(53, 4)
+  assert.equal(inner.job?.id, 'inventory')
+  for (const [i, d] of inner.decks.entries()) {
+    for (const crate of d.cargo) {
+      crate.x = d.lifts[0]!.x + 16
+      place(inner, i, d.lifts[0]!.x + 2)
+      me.onGround = true
+      game.update(idle())
+      assert.equal(crate.delivered, true)
+    }
+  }
+  assert.equal(inner.job?.state, 'done')
+  game.render(g2d)
+}
+
+// Cargo is a one-way platform, and an occupied crate stays put.
+{
+  const { inner, me } = make(54, 4)
+  const deckIndex = inner.decks.findIndex((d) => d.cargo.length > 0)
+  const deck = inner.decks[deckIndex]!
+  const crate = deck.cargo[0]!
+  crate.x = 500
+  place(inner, deckIndex, crate.x)
+  me.tool = null
+  me.onGround = true
+  inner.updateMop(me, frame('b'))
+  assert.equal(me.onGround, false, 'jump passes through the crate from below')
+  let roseAbove = false
+  for (let i = 0; i < 40; i++) {
+    inner.updateMop(me, idle())
+    inner.updateCargo()
+    roseAbove ||= me.y < FLOOR - 18
+  }
+  assert.ok(roseAbove)
+  assert.equal(me.y, FLOOR - 18, 'land on top rather than the floor')
+  assert.equal(me.onGround, true)
+  assert.equal(crate.x, 500, 'standing on the cargo does not escort it')
+  inner.updateMop(me, frame('b'))
+  assert.ok(me.y < FLOOR - 18, 'jump again from the platform')
+  for (let i = 0; i < 40; i++) inner.updateMop(me, idle())
+  assert.equal(me.y, FLOOR - 18)
+  for (let i = 0; i < 40; i++) inner.updateMop(me, hold('right'))
+  assert.equal(me.y, FLOOR, 'walking off the edge returns Mop to the floor')
+  assert.equal(me.onGround, true)
+  me.x = crate.x + 30
+  inner.updateCargo()
+  assert.ok(crate.x > 500, 'grounded Mop can still escort the crate')
+}

@@ -283,8 +283,8 @@ assert.match(
 const page = readFileSync('pages/admin/slime-city.vue', 'utf8')
 assert.match(
   page,
-  /<div class="sc-tab-audio">[\s\S]*?<SlimeCityRadioToggle[^>]*\/>\s*<\/div>/,
-  'settings and audio share one cell, so phones keep two tab rows',
+  /<header-page-tools>\s*<SlimeCityRadioToggle header \/>/,
+  'the radio dial sits with the header icons, top right',
 )
 assert.doesNotMatch(page, /<SlimeCitySoundToggle/)
 assert.match(toggle, /kind-icon:volume-high/, 'header uses the speaker icon')
@@ -294,7 +294,7 @@ assert.match(
   'global mute is inside the radio panel, including for guests',
 )
 assert.match(
-  page,
+  readFileSync('components/slime-city-quick-settings.vue', 'utf8'),
   /data-testid="slime-settings-radio"/,
   'settings lists the stations',
 )

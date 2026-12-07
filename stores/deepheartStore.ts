@@ -7,7 +7,10 @@ import {
   parseDeepheartModes,
   type DeepheartBackup,
 } from '~/utils/deepheart/accountBackup'
-import { achievementsProven } from '~/utils/deepheart/achievements'
+import {
+  achievementsProven,
+  modeVictoryAchievements,
+} from '~/utils/deepheart/achievements'
 import { modeQuestProgress } from '~/utils/deepheart/modeQuestProgress'
 import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'
 import {
@@ -58,7 +61,14 @@ import type {
 // achievements a delve earns. Components read this store and call its
 // actions; only this store touches localStorage.
 
-export type DhScreen = 'title' | 'builder' | 'delve' | 'chronicle' | 'saves'
+export type DhScreen =
+  | 'title'
+  | 'builder'
+  | 'delve'
+  | 'chronicle'
+  | 'saves'
+  | 'collections'
+  | 'admin'
 
 const QUEST_GAME = 'deepheart'
 const CHRONICLE_KEY = 'kr-deepheart-chronicle-v1'
@@ -175,13 +185,30 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     quests.record(QUEST_GAME, 'solo-delve-victory', delta.soloVictories)
     quests.record(QUEST_GAME, 'cpu-delve-finished', delta.cpuFinished)
     quests.record(QUEST_GAME, 'cpu-delve-victory', delta.cpuVictories)
+    awardModeVictories(modeVictoryAchievements(delta))
+  }
+
+  function awardModeVictories(
+    codes: ReturnType<typeof modeVictoryAchievements>,
+  ) {
+    if (!codes.length) return
+    const achievements = useAchievementStore()
+    for (const code of codes) {
+      if (!achievements.hasEarnedCode(code))
+        void achievements.rewardAchievementByCode(code)
+    }
   }
 
   function recordOnlineQuestOutcomes(rows: unknown[]) {
     for (const row of rows) {
       const credit = deepheartOnlineQuestCredit(row)
-      if (credit)
-        quests.recordReceipt(QUEST_GAME, credit.receipt, credit.metrics)
+      if (!credit) continue
+      quests.recordReceipt(QUEST_GAME, credit.receipt, credit.metrics)
+      awardModeVictories(
+        modeVictoryAchievements({
+          onlineVictory: credit.metrics.includes('online-delve-victory'),
+        }),
+      )
     }
   }
 
@@ -660,6 +687,38 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     persistChronicle()
   }
 
+  /**
+   * Settings → Forget progress. The kit's reset only cleared the shared
+   * scrapbook unlocks, so delves, endings, delvers met, save slots and the
+   * Solo / Versus CPU saves all survived (Silas, 2026-12-06 PT: "Forget
+   * progress in settings doesn't work"). This clears every Deepheart record
+   * on this device. The manual account backup and site-wide achievements and
+   * quest stars are separate records and stay.
+   */
+  function forgetEverything() {
+    run.value = null
+    screen.value = 'title'
+    lastLine.value = ''
+    lastMoment.value = null
+    lastFaces.value = []
+    hero.value = presetHero('idris')
+    focus.value = 'idris'
+    companions.value = []
+    suggestions.value = []
+    resetChronicle()
+    heldSaves.value = false
+    saves.value = { version: SAVES_VERSION, slots: [] }
+    persistSaves()
+    const device = storage()
+    try {
+      for (const mode of ['solo', 'cpu'] as const)
+        device?.removeItem('deepheart-new-mode-v1-' + mode)
+    } catch {
+      // A blocked store has nothing on this device to forget.
+    }
+    warning.value = ''
+  }
+
   return {
     screen,
     run,
@@ -731,6 +790,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     chooseCourtOption,
     finishedTo,
     resetChronicle,
+    forgetEverything,
     accountSnapshot,
     restoreAccount,
   }

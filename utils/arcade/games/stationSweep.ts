@@ -194,6 +194,8 @@ const W = 320
 const H = 240
 const CEILING = 70
 const FLOOR = 206
+const CARGO_HALF = 14
+const CARGO_HEIGHT = 18
 const DECK_W = 1600
 const WALK = 1.4
 const GRAVITY = 0.25
@@ -272,6 +274,7 @@ type Mop = {
   sticky: number
   /** Mop's slide across a wet floor. */
   slide: number
+  lamp: boolean
 }
 type Ride = {
   to: number
@@ -376,6 +379,11 @@ type Deck = {
   vines: Array<[number, number]>
   conveyors: Conveyor[]
   steamVents: number[]
+  dark: boolean
+  telescope: boolean
+  airlocks: number[]
+  craneHooks: number[]
+  cargo: { x: number; delivered: boolean }[]
   wet: Array<{ x: number; life: number }>
   jars: Jar[]
   console: ControlConsole | null
@@ -480,6 +488,7 @@ function newMop(seat: number): Mop {
     binCredits: 0,
     sticky: 0,
     slide: 0,
+    lamp: true,
   }
 }
 
@@ -532,6 +541,11 @@ function newDeck(width: number): Deck {
     vines: [],
     conveyors: [],
     steamVents: [],
+    dark: false,
+    telescope: false,
+    airlocks: [],
+    craneHooks: [],
+    cargo: [],
     wet: [],
     jars: [],
     console: null,
@@ -1475,6 +1489,7 @@ class StationSweep implements ArcadeGameInstance {
       m.camX = 0
       m.sticky = 0
       m.slide = 0
+      m.lamp = true
       m.bin = 0
       m.binCredits = 0
       // A short top-up between stations, not a full repair.
@@ -1522,6 +1537,10 @@ class StationSweep implements ArcadeGameInstance {
       deck.vines = (p.vines ?? []).map(([a, b]) => [a, b] as [number, number])
       deck.conveyors = (p.conveyors ?? []).map((c) => ({ ...c }))
       deck.steamVents = [...(p.steamVents ?? [])]
+      deck.dark = p.dark ?? false
+      deck.airlocks = [...(p.airlocks ?? [])]
+      deck.craneHooks = [...(p.craneHooks ?? [])]
+      deck.cargo = (p.cargo ?? []).map((x) => ({ x, delivered: false }))
       for (const x of p.mimics ?? [])
         deck.critters.push(newCritter('mimic', 0, x, FLOOR))
       this.decks.push(deck)
@@ -1592,6 +1611,7 @@ class StationSweep implements ArcadeGameInstance {
     const w = ROOMS[kind].width
     const deck = newDeck(w)
     deck.room = { kind, parent, doorX: door.x }
+    deck.telescope = door.telescope ?? false
     switch (kind) {
       case 'closet':
         deck.drops.push({
@@ -1713,6 +1733,12 @@ class StationSweep implements ArcadeGameInstance {
   /** A control room's lever: its hazard stands down for the rest of the station. */
   private switchOff(con: ControlConsole) {
     con.used = true
+    if (con.switches === 'lights') {
+      this.decks[this.cur.room?.parent ?? this.curIndex]!.dark = false
+      this.banner = { text: 'LIGHTS RESTORED', ticks: 100 }
+      this.sound.play('extra')
+      return
+    }
     this.off.add(con.switches)
     if (con.switches === 'sprinklers') for (const d of this.decks) d.wet = []
     const stopped =
@@ -1806,6 +1832,7 @@ class StationSweep implements ArcadeGameInstance {
 
     for (const m of this.mops) this.updateMop(m, frames[m.seat] ?? idleFrame())
     this.updateCrew()
+    this.updateCargo()
     this.updateJob()
     if (this.level >= 3 && sweeping && this.tick % 60 === 0)
       this.updateInfestation()
@@ -1902,6 +1929,14 @@ class StationSweep implements ArcadeGameInstance {
     if (m.sticky > 0) m.sticky--
     this.use(m.deck)
     m.using = false
+    if (
+      controls.held.down &&
+      controls.pressed.b &&
+      this.decks[this.corridorOf(m.deck)]?.dark
+    ) {
+      m.lamp = !m.lamp
+      return
+    }
     this.move(m, controls)
     this.tryEmptyBin(m)
     if (m.ride) return
@@ -1962,9 +1997,10 @@ class StationSweep implements ArcadeGameInstance {
     if (Math.abs(vx) > 0.05) m.walkPhase += 0.2
     m.x = Math.max(12, Math.min(this.deckW - 12, m.x + vx))
     // Up at a doorway goes through it (or works a console).
-    if (m.onGround && input.pressed.up && this.tryDoor(m)) return
+    const onFloor = m.onGround && m.y === FLOOR
+    if (onFloor && input.pressed.up && this.tryDoor(m)) return
     // Standing in a lift, Up or a fresh press of Down rides a deck that way.
-    const lift = m.onGround ? this.atLift(m) : undefined
+    const lift = onFloor ? this.atLift(m) : undefined
     const to =
       input.pressed.up && lift?.up
         ? m.deck - 1
@@ -1991,12 +2027,21 @@ class StationSweep implements ArcadeGameInstance {
       }
       this.sound.play('blip')
     }
+    const previousY = m.y
     m.vy += GRAVITY
     m.y += m.vy
-    if (m.y >= FLOOR) {
-      m.y = FLOOR
+    const crateTop = FLOOR - CARGO_HEIGHT
+    const landedOnCrate =
+      m.vy >= 0 &&
+      previousY <= crateTop &&
+      m.y >= crateTop &&
+      this.cur.cargo.some(
+        (crate) => !crate.delivered && Math.abs(crate.x - m.x) <= CARGO_HALF,
+      )
+    m.onGround = landedOnCrate || m.y >= FLOOR
+    if (m.onGround) {
+      m.y = landedOnCrate ? crateTop : FLOOR
       m.vy = 0
-      m.onGround = true
     }
   }
 
@@ -3197,6 +3242,24 @@ class StationSweep implements ArcadeGameInstance {
   private updateHazards() {
     const d = this.cur
     const mops = this.here()
+    for (const x of d.airlocks) {
+      if (hazardPhase(this.tick, x, 360) < 300) continue
+      for (const m of mops)
+        if (!m.crouch && Math.abs(m.x - x) < 160)
+          m.x = Math.max(
+            12,
+            Math.min(
+              d.width - 12,
+              m.x + Math.sign(x - m.x) * Math.min(2, Math.abs(x - m.x)),
+            ),
+          )
+      for (const c of d.critters)
+        if (!c.clinging && Math.abs(c.x - x) < 160)
+          c.x += Math.sign(x - c.x) * Math.min(1, Math.abs(x - c.x))
+    }
+    for (const x of d.craneHooks)
+      if (hazardPhase(this.tick, x, 300) >= 260 && this.tick % 20 === 0)
+        for (const m of mops) if (Math.abs(m.x - x) < 12) this.damage(m, 5)
     const S = HAZARDS.sprinkler
     if (!this.off.has('sprinklers'))
       for (const x of d.sprinklers) {
@@ -3316,6 +3379,45 @@ class StationSweep implements ArcadeGameInstance {
   }
 
   /** The station's job: the goo racing for the Seed Vault, or the Spin Cycle's rooms. */
+  private updateCargo() {
+    for (let i = 0; i < this.corridors; i++) {
+      const deck = this.decks[i]!
+      for (const crate of deck.cargo) {
+        if (crate.delivered) continue
+        const occupied = this.mops.some(
+          (m) =>
+            !m.out &&
+            !m.ride &&
+            !m.dead &&
+            m.deck === i &&
+            m.onGround &&
+            m.y === FLOOR - CARGO_HEIGHT &&
+            Math.abs(m.x - crate.x) <= CARGO_HALF,
+        )
+        if (occupied) continue
+        const m = this.mops.find(
+          (o) =>
+            !o.out &&
+            !o.ride &&
+            !o.dead &&
+            o.deck === i &&
+            o.onGround &&
+            o.y === FLOOR &&
+            Math.abs(o.x - crate.x) < 44,
+        )
+        if (!m) continue
+        const target = m.x - m.facing * 18
+        crate.x +=
+          Math.sign(target - crate.x) *
+          Math.min(1.6, Math.abs(target - crate.x))
+        if (deck.lifts.some((lift) => Math.abs(lift.x - crate.x) < 20)) {
+          crate.delivered = true
+          this.sound.play('pickup')
+        }
+      }
+    }
+  }
+
   private updateJob() {
     const j = this.job
     if (!j || j.state !== 'on') return
@@ -3327,6 +3429,16 @@ class StationSweep implements ArcadeGameInstance {
         sub: 'THE SEEDS WILL HAVE TO WAIT',
         ticks: 110,
       }
+      return
+    }
+    if (j.id === 'lightsOn') {
+      if (this.decks.slice(0, this.corridors).every((d) => !d.dark))
+        this.jobDone('LIGHTS ON!', 'EVERY DECK LIT')
+      return
+    }
+    if (j.id === 'inventory') {
+      if (this.decks.flatMap((d) => d.cargo).every((c) => c.delivered))
+        this.jobDone('INVENTORY COMPLETE!', 'ALL THREE CRATES DELIVERED')
       return
     }
     const rooms = this.decks.filter((d) => d.room && d.room.kind !== 'boss')
@@ -4146,7 +4258,9 @@ class StationSweep implements ArcadeGameInstance {
         door.x,
         ROOMS[door.kind as RoomKind].sign,
         ROOM_RAMPS[door.kind],
-        room.clean && !waiting,
+        room.clean &&
+          !waiting &&
+          !(room.console?.switches === 'lights' && !room.console.used),
         this.tick,
       )
     }
@@ -4260,7 +4374,83 @@ class StationSweep implements ArcadeGameInstance {
     // Vine curtains hang in front of everything behind them.
     for (const [a, b] of d.vines)
       if (b > left && a < right) drawVines(g, a, b, this.tick)
+    for (const x of d.airlocks) {
+      const phase = hazardPhase(this.tick, x, 360)
+      bevel(g, x - 12, FLOOR - 42, 24, 42, RAMPS.steel)
+      if (phase >= 240) {
+        drawText(g, phase >= 300 ? 'HOLD RAIL!' : 'AIRLOCK!', x, FLOOR - 54, {
+          align: 'center',
+          color: RAMPS.ember[4],
+          outline: INK,
+        })
+        for (let i = 0; i < 4; i++) {
+          const offset = (this.tick * 2 + i * 30) % 120
+          g.fillStyle = RAMPS.sky[3]
+          g.fillRect(x - offset, FLOOR - 12 - i * 7, 8, 1)
+          g.fillRect(x + offset, FLOOR - 12 - i * 7, 8, 1)
+        }
+      }
+    }
+    for (const x of d.craneHooks) {
+      const phase = hazardPhase(this.tick, x, 300)
+      const drop = phase >= 260 ? 0 : 60
+      g.fillStyle = RAMPS.steel[3]
+      g.fillRect(x, CEILING, 2, FLOOR - CEILING - 6 - drop)
+      bevel(
+        g,
+        x - 6,
+        FLOOR - 12 - drop,
+        14,
+        7,
+        phase >= 220 ? RAMPS.ember : RAMPS.steel,
+      )
+    }
+    for (const crate of d.cargo)
+      if (!crate.delivered) {
+        bevel(
+          g,
+          crate.x - CARGO_HALF,
+          FLOOR - CARGO_HEIGHT,
+          CARGO_HALF * 2,
+          CARGO_HEIGHT,
+          RAMPS.earth,
+        )
+        drawText(g, 'C', crate.x, FLOOR - 14, {
+          align: 'center',
+          color: RAMPS.gold[4],
+        })
+      }
+    const telescopeX =
+      d.width / 2 + Math.sin(this.tick / 70) * (d.width / 2 - 30)
+    if (d.telescope) {
+      g.fillStyle = rgba(RAMPS.sky[4], 0.22)
+      g.beginPath()
+      g.moveTo(d.width / 2, CEILING + 12)
+      g.lineTo(telescopeX - 35, FLOOR)
+      g.lineTo(telescopeX + 35, FLOOR)
+      g.closePath()
+      g.fill()
+      bevel(g, d.width / 2 - 18, CEILING + 4, 36, 14, RAMPS.steel)
+    }
     this.fx[deck]?.render(g)
+    if (this.decks[this.corridorOf(deck)]?.dark) {
+      const lamps = this.mops.filter(
+        (m) => m.deck === deck && m.lamp && !m.out && !m.dead,
+      )
+      for (
+        let x = Math.max(0, camX);
+        x < Math.min(d.width, camX + viewW);
+        x += 8
+      ) {
+        const lit =
+          lamps.some(
+            (m) => (x - m.x) * m.facing > -16 && Math.abs(x - m.x) < 105,
+          ) ||
+          (d.telescope && Math.abs(x - telescopeX) < 35)
+        g.fillStyle = rgba(INK, lit ? 0.15 : 0.78)
+        g.fillRect(x, CEILING, 8, FLOOR - CEILING)
+      }
+    }
     const boss = d.bosses[0]
     if (boss)
       drawBossBar(
@@ -5354,6 +5544,10 @@ class StationSweep implements ArcadeGameInstance {
     if (j.state === 'done') text = `${name} DONE!`
     else if (j.state === 'failed') text = `${name} MISSED`
     else if (j.id === 'seedVault') text = `${name} ${Math.ceil(j.ticks / 60)}`
+    else if (j.id === 'lightsOn')
+      text = `${name} ${this.decks.slice(0, this.corridors).filter((d) => !d.dark).length}/${this.corridors}`
+    else if (j.id === 'inventory')
+      text = `${name} ${this.decks.flatMap((d) => d.cargo).filter((c) => c.delivered).length}/3`
     else {
       const rooms = this.decks.filter((d) => d.room && d.room.kind !== 'boss')
       text = `${name} ${rooms.filter((d) => d.clean).length}/${rooms.length}`

@@ -14,13 +14,30 @@ import { gameSaveBySlug } from '../gameSaves/registry'
 assert.ok(
   gameSaveBySlug('superfamous')?.keys.includes('kr-superfamous-city-v2'),
 )
-for (const seats of [2, 3, 4]) {
+for (const [version, seats] of [
+  [1, 2],
+  [1, 3],
+  [1, 4],
+  [2, 2],
+  [2, 3],
+  [2, 4],
+] as const) {
   const save = sfNewCitySave(432, seats, 2)
+  assert.equal(save.version, 2)
+  save.version = version
   const hands = sfStarterDeal(save.seed, seats)
   save.picks.push(sfHandCandidates(hands[0]!)[0]!)
   assert.equal(sfParseCitySave(JSON.stringify(save))?.game, null)
   save.picks.push(sfHandCandidates(hands[1]!)[0]!)
   const game = sfCityFromPicks(save)!
+  assert.equal(
+    game.match.content.piles.patrol.draw.length,
+    version === 1 ? 24 : 48,
+  )
+  assert.equal(
+    game.match.content.piles.unknown.draw.length,
+    version === 1 ? 12 : 24,
+  )
   const apply = (event: SfCityEvent) => {
     assert.ok(sfApplyCityEvent(game, event))
     save.events.push(event)

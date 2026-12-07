@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { STARTER_DECKS } from '../checkmateChaos/cards'
+import { STARTER_DECKS, isLegalDeck } from '../checkmateChaos/cards'
 import {
   COLLECTION_SLUG,
   executeCollectionCommand,
@@ -10,6 +10,16 @@ import type {
   AccountSaveTable,
   AccountSaveRow,
 } from '../../server/utils/gameSaves'
+
+import {
+  accountDraftMatchConfig,
+  accountDraftView,
+  accountMatchConfig,
+  applyAccountDraftPick,
+  createAccountDraft,
+  resolveAccountDeck,
+} from '../../server/utils/checkmateChaosDeckSetup'
+import { createConstructedMatch } from '../checkmateChaos/constructedMatch'
 
 const rows = new Map<string, AccountSaveRow>()
 const key = (user: number, slug: string) => user + ':' + slug
@@ -35,6 +45,106 @@ const table: AccountSaveTable = {
     })
     return { count: 1 }
   },
+}
+
+async function verifyIsolationAndRaces() {
+  const firstUser = 31
+  const secondUser = 32
+  const firstPack = parseCollectionRequest({
+    expectedRevision: 0,
+    requestId: 'race-pack-a',
+    userId: secondUser,
+    command: { kind: 'open', coins: 99999 },
+  })
+  assert.deepEqual(firstPack, {
+    expectedRevision: 0,
+    requestId: 'race-pack-a',
+    command: { kind: 'open' },
+  })
+  await Promise.all([
+    loadCollection(table, firstUser),
+    loadCollection(table, secondUser),
+  ])
+  const untouched = await loadCollection(table, secondUser)
+  const competingPack = { ...firstPack, requestId: 'race-pack-b' }
+  const results = await Promise.allSettled([
+    executeCollectionCommand(table, firstUser, firstPack, () => 0),
+    executeCollectionCommand(table, firstUser, competingPack, () => 0),
+  ])
+  assert.equal(
+    results.filter((result) => result.status === 'fulfilled').length,
+    1,
+  )
+  assert.equal(
+    results.filter((result) => result.status === 'rejected').length,
+    1,
+  )
+  const winner = results.find((result) => result.status === 'fulfilled')
+  assert.ok(winner?.status === 'fulfilled')
+  const purchased = winner.value
+  assert.equal(purchased.state.revision, 1)
+  assert.equal(purchased.state.coins, 0)
+  const cardId = purchased.receipt.cards![0]!
+  assert.equal(purchased.state.owned[cardId], 5)
+  assert.deepEqual(await loadCollection(table, secondUser), untouched)
+  const winningInput =
+    purchased.receipt.requestId === firstPack.requestId
+      ? firstPack
+      : competingPack
+  const otherPurchase = await executeCollectionCommand(
+    table,
+    secondUser,
+    winningInput,
+    (upper) => upper - 1,
+  )
+  assert.equal(otherPurchase.receipt.requestId, purchased.receipt.requestId)
+  assert.notDeepEqual(otherPurchase.receipt.cards, purchased.receipt.cards)
+  const before = await loadCollection(table, firstUser)
+  assert.deepEqual(before.state, purchased.state)
+  const sale = parseCollectionRequest({
+    expectedRevision: 1,
+    requestId: 'race-sale',
+    command: { kind: 'sell', cardId, count: 4 },
+  })
+  const deck = parseCollectionRequest({
+    expectedRevision: 1,
+    requestId: 'race-deck',
+    command: {
+      kind: 'save-deck',
+      deckId: 'starter',
+      cards: STARTER_DECKS[0].cards,
+    },
+  })
+  const changes = await Promise.allSettled([
+    executeCollectionCommand(table, firstUser, sale),
+    executeCollectionCommand(table, firstUser, deck),
+  ])
+  assert.equal(
+    changes.filter((result) => result.status === 'fulfilled').length,
+    1,
+  )
+  assert.equal(
+    changes.filter((result) => result.status === 'rejected').length,
+    1,
+  )
+  const final = await loadCollection(table, firstUser)
+  assert.equal(final.state.revision, 2)
+  assert.deepEqual(
+    (await loadCollection(table, secondUser)).state,
+    otherPurchase.state,
+  )
+  const storedBefore = rows.get(key(firstUser, COLLECTION_SLUG))
+  await assert.rejects(
+    executeCollectionCommand(table, firstUser, {
+      ...sale,
+      expectedRevision: 2,
+      requestId: 'protected-sale',
+      command: { kind: 'sell', cardId, count: 5 },
+    }),
+  )
+  assert.deepEqual(rows.get(key(firstUser, COLLECTION_SLUG)), storedBefore)
+  await assert.rejects(executeCollectionCommand(table, 10, firstPack))
+  assert.equal(rows.has(key(10, COLLECTION_SLUG)), false)
 }
 
 async function verify() {
@@ -153,8 +263,74 @@ async function verify() {
     executeCollectionCommand(table, 21, awardRequest('award-fresh', 4)),
   )
   assert.equal((await loadCollection(table, 21)).state.coins, award.state.coins)
+  await verifyIsolationAndRaces()
+  const seats = { 1: 21, [-1]: 22 } as const
+  const savedSelection = { kind: 'saved', id: 'starter' }
+  assert.deepEqual(
+    await resolveAccountDeck(table, 21, savedSelection),
+    STARTER_DECKS[0].cards,
+  )
+  await assert.rejects(resolveAccountDeck(table, 22, savedSelection))
+  await assert.rejects(resolveAccountDeck(table, 10, savedSelection))
+  await assert.rejects(
+    resolveAccountDeck(table, 21, { kind: 'saved', id: '__proto__' }),
+  )
+  const matchConfig = await accountMatchConfig(table, seats, {
+    1: savedSelection,
+    [-1]: { kind: 'starter', id: STARTER_DECKS[1].id },
+  })
+  assert.equal(createConstructedMatch(matchConfig).zones[1].hand.length, 3)
+  await assert.rejects(
+    accountMatchConfig(
+      table,
+      { 1: 21, [-1]: 21 },
+      {
+        1: savedSelection,
+        [-1]: savedSelection,
+      },
+    ),
+  )
+  let draft = createAccountDraft(seats, 'compact')
+  assert.throws(() => accountDraftView(draft, seats, 23))
+  assert.throws(() => accountDraftMatchConfig(draft))
+  const firstPick = accountDraftView(draft, seats, 21).options.find(
+    (option) => option.enabled,
+  )!
+  draft = applyAccountDraftPick(draft, seats, 21, {
+    instanceId: firstPick.instanceId,
+    expectedCount: 0,
+    color: -1,
+  })
+  assert.equal(accountDraftView(draft, seats, 21).picks.length, 1)
+  assert.equal(accountDraftView(draft, seats, 22).picks.length, 0)
+  assert.throws(() =>
+    applyAccountDraftPick(draft, seats, 23, {
+      instanceId: firstPick.instanceId,
+      expectedCount: 0,
+    }),
+  )
+  assert.throws(() =>
+    applyAccountDraftPick(draft, seats, 21, {
+      instanceId: firstPick.instanceId,
+      expectedCount: 0,
+    }),
+  )
+  for (const actor of [21, 22]) {
+    while (!accountDraftView(draft, seats, actor).ready) {
+      const view = accountDraftView(draft, seats, actor)
+      const pick = view.options.find((option) => option.enabled)!
+      draft = applyAccountDraftPick(draft, seats, actor, {
+        instanceId: pick.instanceId,
+        expectedCount: view.picks.length,
+      })
+    }
+  }
+  const drafted = accountDraftMatchConfig(draft)
+  assert.ok(isLegalDeck(drafted.decks[1], 'compact'))
+  assert.ok(isLegalDeck(drafted.decks[-1], 'compact'))
+  assert.equal(createConstructedMatch(drafted).zones[-1].hand.length, 3)
   console.log(
-    'Checkmate Chaos authenticated collection CAS and award fixtures passed',
+    'Checkmate Chaos authenticated collection CAS, isolation and award fixtures passed',
   )
 }
 verify().catch((error) => {

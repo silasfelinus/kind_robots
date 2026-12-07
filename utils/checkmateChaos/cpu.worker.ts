@@ -1,6 +1,6 @@
 import {
   chooseChessCpuMove,
-  chooseVariantCpuTurn,
+  chooseChallengeCpuTurn,
   chooseConstructedCpuTurn,
   chooseSharedCpuTurn,
 } from './cpu'
@@ -17,10 +17,7 @@ scope.onmessage = ({ data }) => {
       case 'challenge':
         scope.postMessage({
           kind: data.kind,
-          command: chooseVariantCpuTurn(
-            { board: data.board, cards: [], mode: 'constructed' },
-            data.difficulty,
-          ),
+          command: chooseChallengeCpuTurn(data.board, data.difficulty),
         })
         break
       case 'chess':

@@ -1,3 +1,4 @@
+import './verifyExpeditionOnlineView.test'
 import assert from 'node:assert/strict'
 import {
   onlineMatchQuery,

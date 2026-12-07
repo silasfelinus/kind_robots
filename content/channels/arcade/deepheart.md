@@ -5,27 +5,26 @@ tabKey: deepheart
 label: 'Deepheart'
 title: 'Deepheart'
 subtitle: 'Three layers down. Bring someone you would follow anywhere.'
-description: 'A party dungeon crawl: pick a hero and up to three companions from fifty delvers, then go down through puzzles, treasure, fights, choices and campfires to the living heart at the bottom.'
-summary: 'Party dungeon crawler · Playtest.'
+description: 'A dungeon-delving deckbuilder: draft delvers into a starting deck, buy better cards, fight monsters for treasure, and go three layers down to the living heart. Play single matches against CPU rivals or friends.'
+summary: 'Dungeon deckbuilder · Playtest.'
 image: /api/deepheart/art/273804
 icon: kind-icon:theater
+titleArt: /deepheart/title/deepheart-title.webp
 route: /play/deepheart
 sort: 176
 tutorial:
   title: 'How to delve'
   body: >-
-    Choose a hero from fifty illustrated presets with their own identities,
-    or make an original hero with custom identity, class and stats. Bring one
-    to three companions. Visible classes combine into party synergies, while
-    personal preferences, friendships, rivalries and romances are revealed
-    through meaningful choices and campfire scenes. Those discoveries persist
-    in the Chronicle and improve future Optimize suggestions without spoiling
-    undiscovered relationships. Descend three seven-room layers: choose doors,
-    fight, solve puzzles, find treasure and make costly moral choices. Earn
-    bonds, oaths and romances at campfires, and find different endings beneath
-    the dungeon. Progress autosaves; three save slots, the Chronicle, Scrapbook
-    and achievements survive each delve.
+    Deepheart is a dungeon deckbuilder. Pick your delvers; their cards become
+    your starting deck. Each turn you draw a hand of five, play cards for
+    attack, guard and gold, fight a monster or explore a room, then buy a
+    better card from the market. Bought cards join your deck and come back
+    around as it reshuffles, and earned experience evolves a card into a
+    stronger tier. The dungeon gets harder three layers down. Versus seats
+    CPU rivals or friends (friends take their turns whenever they visit).
+    Collections holds the scrapbook,
+    achievements and quests; settings are the gear at the top right.
   image: /images/art/resources.webp
 ---
 
-Play Deepheart, a party dungeon adventure.
+Play Deepheart, a dungeon-delving deckbuilder.

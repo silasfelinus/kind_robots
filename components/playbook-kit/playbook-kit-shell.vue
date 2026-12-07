@@ -20,7 +20,33 @@
     <div class="pf-scan" aria-hidden="true" />
 
     <div class="pf-safe relative z-10 flex min-h-0 flex-1 flex-col">
-      <header-page-bar :console-theme="spec.theme ?? 'forge'">
+      <!--
+        MINIMAL CHROME. Silas, 2026-12-06 PT, on Deepheart: the front end was
+        "very busy, like the slime city front end"; top left is home, back and
+        the title art (which opens the nav), and "there is a lot of data that
+        is just not pertinent and makes no sense for a new player". A game
+        that passes `minimal-chrome` docks no meter row or pane tabs: the site
+        header shows its titleArt, the settings gear joins the top-right
+        icons, and the game opens collections from its own screens.
+      -->
+      <template v-if="minimalChrome">
+        <ShellConsoleTheme :theme="spec.theme ?? 'forge'" />
+        <header-page-tools>
+          <button
+            type="button"
+            class="pk-tool-btn"
+            :class="{ 'pk-tool-on': kit.pane === 'settings' }"
+            :aria-pressed="kit.pane === 'settings'"
+            title="Settings"
+            aria-label="Settings"
+            data-testid="playbook-kit-settings-tool"
+            @click="kit.togglePane('settings')"
+          >
+            <Icon name="kind-icon:settings" class="kr-icon-5 xl:size-6" />
+          </button>
+        </header-page-tools>
+      </template>
+      <header-page-bar v-else :console-theme="spec.theme ?? 'forge'">
         <div
           class="pf-console pk-bar @container flex min-w-0 flex-1 items-center gap-2"
           :class="settingClasses"
@@ -202,7 +228,7 @@
       </div>
 
       <footer
-        v-if="device !== 'touch'"
+        v-if="device !== 'touch' && !minimalChrome"
         class="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 border-t border-base-content/10 pt-3 @md:gap-x-5"
         aria-label="Controls"
       >
@@ -246,6 +272,8 @@ import type { KitMeter, PlaybookKitSpec } from '~/utils/playbookKit/types'
 const props = defineProps<{
   spec: PlaybookKitSpec
   meterValues?: Record<string, number>
+  /** Dock no meter row, pane tabs or control footer; settings is a header icon. */
+  minimalChrome?: boolean
 }>()
 
 const kit = usePlaybookKitStore()
@@ -523,6 +551,33 @@ watch(
 </script>
 
 <style>
+/* Minimal chrome: a bare header glyph beside home, back and the account hub. */
+.pk-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  color: var(--color-base-content);
+  transition: color 0.15s ease;
+}
+.pk-tool-btn:hover,
+.pk-tool-btn.pk-tool-on {
+  color: var(--color-primary);
+}
+.pk-tool-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+@media (min-width: 1280px) {
+  .pk-tool-btn {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
 /* A gamepad's programmatic focus does not always draw :focus-visible. */
 .pk-gamepad [data-pk-stage] :focus {
   outline: 3px solid var(--color-primary);

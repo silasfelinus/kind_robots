@@ -27,6 +27,14 @@
       </header-page-bar>
       <div v-if="view === 'home'" class="chaos-launch min-h-0 flex-1">
         <div class="chaos-hero">
+          <img
+            v-if="heroSource"
+            :key="heroSource"
+            :src="heroSource"
+            alt=""
+            class="chaos-hero-art"
+            @error="failedHero = heroSource"
+          />
           <div class="chaos-story">
             <p class="text-xs font-bold uppercase tracking-[0.35em]">
               An impossible game of chess
@@ -35,15 +43,105 @@
           </div>
         </div>
         <div class="chaos-console kr-scroll">
+          <div
+            class="flex shrink-0 flex-wrap items-center justify-center gap-2"
+          >
+            <button
+              type="button"
+              class="btn btn-sm"
+              :class="{ 'btn-primary': modeGroup === 'battles' }"
+              :aria-pressed="modeGroup === 'battles'"
+              @click="modeGroup = 'battles'"
+            >
+              Battles
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              :class="{ 'btn-primary': modeGroup === 'adventures' }"
+              :aria-pressed="modeGroup === 'adventures'"
+              @click="modeGroup = 'adventures'"
+            >
+              Adventures
+            </button>
+            <button type="button" class="btn btn-sm" @click="view = 'settings'">
+              Settings
+            </button>
+          </div>
           <KrChoiceHand
             :choices="modeChoices"
+            :deal-key="modeGroup"
             :animate="false"
             testid-prefix="chaos-mode"
             @play="chooseMode"
           />
           <div class="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              class="btn btn-sm"
+              :disabled="!preview.game"
+              @click="view = 'board'"
+            >
+              Continue
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              @click="view = 'collection'"
+            >
+              Collection & packs
+            </button>
+            <button type="button" class="btn btn-sm" @click="view = 'decks'">
+              Decks
+            </button>
+          </div>
+          <button
+            v-if="constructed.match || constructed.draft"
+            type="button"
+            class="btn btn-sm btn-outline"
+            @click="view = 'constructed'"
+          >
+            Continue
+            {{
+              constructed.draft
+                ? 'draft'
+                : constructed.mode === 'shared'
+                  ? 'Shared'
+                  : 'Constructed'
+            }}
+          </button>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button
+              v-if="story.story"
+              type="button"
+              class="btn btn-sm"
+              @click="openStory('story', true)"
+            >
+              Continue campaign
+            </button>
+            <button
+              v-if="story.puzzle"
+              type="button"
+              class="btn btn-sm"
+              @click="openStory('puzzles', true)"
+            >
+              Continue puzzle
+            </button>
+          </div>
+        </div>
+      </div>
+      <section
+        v-else-if="view === 'setup'"
+        class="kr-scroll grid min-h-0 flex-1 place-items-center overflow-y-auto p-4"
+        data-testid="chaos-classic-setup"
+      >
+        <div class="w-full max-w-lg space-y-4 rounded-2xl bg-base-200 p-4">
+          <p class="text-xl font-bold">
+            {{ setupMode === '960' ? 'Chess960' : 'Classic' }}
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
             <label class="flex items-center gap-2 text-xs">
-              Classic / 960 opponent
+              Opponent
               <select
                 v-model="preview.opponent"
                 class="select select-bordered select-sm"
@@ -66,7 +164,10 @@
                 <option value="hard">Hard</option>
               </select>
             </label>
-            <label class="flex items-center gap-2 text-xs">
+            <label
+              v-if="setupMode === '960'"
+              class="flex items-center gap-2 text-xs"
+            >
               960 position
               <input
                 v-model.number="preview.seed"
@@ -77,60 +178,42 @@
               />
             </label>
             <button
+              v-if="setupMode === '960'"
               type="button"
               class="btn btn-sm btn-outline"
               @click="preview.seed = Math.floor(Math.random() * 960)"
             >
               Shuffle
             </button>
-            <button
-              type="button"
-              class="btn btn-sm"
-              :disabled="!preview.game"
-              @click="view = 'board'"
-            >
-              Continue
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm"
-              @click="view = 'collection'"
-            >
-              Collection & packs
-            </button>
-            <button type="button" class="btn btn-sm" @click="view = 'decks'">
-              Decks
-            </button>
           </div>
+          <p v-if="preview.game && !preview.game.result" role="status">
+            Starting a new match replaces your current local chess match.
+          </p>
           <button
-            v-if="constructed.match"
             type="button"
-            class="btn btn-sm btn-outline"
-            @click="view = 'constructed'"
+            class="btn btn-primary w-full"
+            @click="startClassic"
           >
-            Continue
-            {{ constructed.mode === 'shared' ? 'Shared' : 'Constructed' }}
+            {{
+              preview.game && !preview.game.result
+                ? 'Replace match'
+                : 'Start match'
+            }}
           </button>
-          <div class="flex flex-wrap justify-center gap-2">
-            <button
-              v-if="story.story"
-              type="button"
-              class="btn btn-sm"
-              @click="openStory('story', true)"
-            >
-              Continue campaign
-            </button>
-            <button
-              v-if="story.puzzle"
-              type="button"
-              class="btn btn-sm"
-              @click="openStory('puzzles', true)"
-            >
-              Continue puzzle
-            </button>
-          </div>
+          <button
+            v-if="preview.game"
+            type="button"
+            class="btn btn-outline w-full"
+            @click="view = 'board'"
+          >
+            Resume existing
+            {{ preview.mode === '960' ? 'Chess960' : 'Classic' }}
+          </button>
+          <p class="text-xs opacity-70">
+            Online friend matches are not available in this private build.
+          </p>
         </div>
-      </div>
+      </section>
       <section
         v-else-if="view === 'board' && preview.game"
         class="chaos-play min-h-0 flex-1"
@@ -224,7 +307,7 @@
           <button
             type="button"
             class="btn btn-sm"
-            @click="preview.start(preview.mode)"
+            @click="chooseMode({ id: preview.mode })"
           >
             New match
           </button>
@@ -237,12 +320,49 @@
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
       <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
+      <section
+        v-else-if="view === 'settings'"
+        class="kr-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
+      >
+        <div
+          class="mx-auto w-full max-w-xl space-y-4 rounded-2xl bg-base-200 p-4"
+        >
+          <p class="text-lg font-bold">Local play settings</p>
+          <label class="flex items-center justify-between gap-2">
+            Rotate Classic / Chess960 boards
+            <input v-model="preview.rotate" type="checkbox" class="toggle" />
+          </label>
+          <label class="flex items-center justify-between gap-2">
+            Rotate Constructed / Shared boards
+            <input
+              v-model="constructed.rotate"
+              type="checkbox"
+              class="toggle"
+            />
+          </label>
+          <p class="text-sm opacity-70">
+            Rotation applies to local handoffs. Computer games retain the
+            human's perspective.
+          </p>
+          <button type="button" class="btn btn-sm" @click="refreshArt">
+            Refresh preview artwork
+          </button>
+          <p class="text-sm" role="status">
+            {{
+              art.busy
+                ? 'Loading artwork…'
+                : Object.keys(art.sources).length + ' artwork links available'
+            }}
+          </p>
+        </div>
+      </section>
     </template>
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onBeforeUnmount, onMounted } from 'vue'
+import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
 import { useUserStore } from '~/stores/userStore'
 import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'
@@ -254,8 +374,36 @@ const user = useUserStore()
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
 const story = useCheckmateChaosStoryStore()
+const art = useCheckmateChaosArtStore()
+const modeGroup = ref<'battles' | 'adventures'>('battles')
+const setupMode = ref<'classic' | '960'>('classic')
+const failedHero = ref('')
+const heroSource = computed(() => {
+  const source = art.source('/images/checkmate-chaos/splash.webp')
+  return source === failedHero.value ? '' : source
+})
+function refreshArt() {
+  failedHero.value = ''
+  void art.load(true)
+}
+onMounted(() => {
+  void art.load()
+})
+watch(
+  () => user.isAdmin,
+  (allowed) => {
+    if (allowed) void art.load()
+  },
+)
 const view = ref<
-  'home' | 'board' | 'collection' | 'constructed' | 'decks' | 'story'
+  | 'home'
+  | 'setup'
+  | 'board'
+  | 'collection'
+  | 'constructed'
+  | 'decks'
+  | 'story'
+  | 'settings'
 >('home')
 watch(
   () => user.isAdmin && view.value === 'board' && preview.cpuTurn,
@@ -266,44 +414,62 @@ watch(
   { immediate: true },
 )
 onBeforeUnmount(() => preview.cancelCpu())
-const modeChoices = [
+const allModeChoices = [
   {
     id: 'classic',
     label: 'Classic',
-    image: '/images/chessweeper/ashen-checkmate.webp',
-    hint: 'Local two-player',
+    artPath: '/images/checkmate-chaos/mode-classic.webp',
+    fallback: '/images/chessweeper/ashen-checkmate.webp',
+    hint: 'CPU or local',
   },
   {
     id: '960',
     label: 'Chess960',
-    image: '/images/chessweeper/sugarbomb-kingdom.webp',
+    artPath: '/images/checkmate-chaos/mode-960.webp',
+    fallback: '/images/chessweeper/sugarbomb-kingdom.webp',
     hint: 'Random back rank',
   },
   {
     id: 'constructed',
     label: 'Constructed',
-    image: '/images/chessweeper/jackpot-apocalypse.webp',
-    hint: 'Starter decks · CPU or local',
+    artPath: '/images/checkmate-chaos/mode-constructed.webp',
+    fallback: '/images/chessweeper/jackpot-apocalypse.webp',
+    hint: 'Build a deck · CPU or local',
   },
   {
     id: 'shared',
     label: 'Shared',
-    image: '/images/checkmate-chaos/shared-mode.webp',
+    artPath: '/images/checkmate-chaos/shared-mode.webp',
+    fallback: '/images/chessweeper/jackpot-double-or-nothing-action-scene.webp',
     hint: 'Three public cards · CPU or local',
   },
   {
     id: 'story',
     label: 'Campaign',
-    image: '/images/chessweeper/sugar-rush-action-scene.webp',
+    artPath: '/images/checkmate-chaos/encounters/sugar-crown.webp',
+    fallback: '/images/chessweeper/sugar-rush-action-scene.webp',
     hint: 'Three worlds · six routes',
   },
   {
     id: 'puzzles',
     label: 'Puzzles',
-    image: '/images/chessweeper/ashen-laststand-action-scene.webp',
+    artPath: '/images/checkmate-chaos/encounters/ash-gate.webp',
+    fallback: '/images/chessweeper/ashen-laststand-action-scene.webp',
     hint: 'Twelve tactical challenges',
   },
 ]
+const modeChoices = computed(() =>
+  allModeChoices
+    .filter((choice) =>
+      modeGroup.value === 'adventures'
+        ? ['story', 'puzzles'].includes(choice.id)
+        : !['story', 'puzzles'].includes(choice.id),
+    )
+    .map(({ artPath, fallback, ...choice }) => ({
+      ...choice,
+      image: [art.source(artPath), artPath, fallback],
+    })),
+)
 const glyphs: Record<string, string> = {
   K: '♔',
   Q: '♕',
@@ -343,9 +509,14 @@ function chooseMode(choice: { id: string }) {
     return
   }
   if (choice.id !== 'classic' && choice.id !== '960') return
+  setupMode.value = choice.id
+  view.value = 'setup'
+}
+
+function startClassic() {
   if (!Number.isInteger(preview.seed) || preview.seed < 0 || preview.seed > 959)
     preview.seed = 518
-  preview.start(choice.id)
+  preview.start(setupMode.value)
   view.value = 'board'
 }
 
@@ -357,11 +528,14 @@ function squareLabel(square: number) {
 <style scoped>
 .chaos-launch {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 55%);
   background: #14101d;
   color: #f5e8d4;
 }
 .chaos-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: center;
   min-height: 0;
@@ -369,6 +543,24 @@ function squareLabel(square: number) {
   background:
     linear-gradient(90deg, #14101df5, #14101d30),
     url('/images/chessweeper/ashen-checkmate.webp') center / cover;
+}
+.chaos-hero-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.chaos-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #14101dc9, #14101d10);
+  z-index: -1;
+}
+.chaos-story {
+  position: relative;
 }
 .chaos-tagline {
   font-family: Georgia, serif;
@@ -379,7 +571,6 @@ function squareLabel(square: number) {
 }
 .chaos-console {
   min-height: 0;
-  max-height: 60%;
   overflow-y: auto;
   padding: 0.5rem;
   --hand-card-max: 9rem;
@@ -449,6 +640,17 @@ function squareLabel(square: number) {
   flex-direction: column;
   gap: 0.5rem;
   overflow-y: auto;
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  .chaos-launch {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .chaos-console {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
 }
 @media (orientation: portrait) {
   .chaos-play {

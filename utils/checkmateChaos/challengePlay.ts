@@ -24,7 +24,7 @@ import {
   type VariantState,
   type VariantTurn,
 } from './variantTurns'
-import { chooseVariantCpuTurn } from './cpu'
+import { chooseChallengeCpuTurn } from './cpu'
 
 type Challenge =
   | { kind: 'story'; encounter: Encounter }
@@ -189,12 +189,24 @@ export function challengeHint(state: ChallengeState): VariantTurn | null {
   return null
 }
 
+// Battle suggestions are bounded heuristic advice, not a forced-win proof.
+export function challengeAdvice(state: ChallengeState): VariantTurn | null {
+  if (state.result || state.board.position.t !== state.player) return null
+  if (
+    state.challenge.kind === 'story' &&
+    state.challenge.encounter.objective.kind === 'checkmate'
+  ) {
+    return chooseChallengeCpuTurn(state.board, 'easy')
+  }
+  return challengeHint(state)
+}
+
 export function challengeCpuTurn(state: ChallengeState): VariantTurn | null {
   if (state.result || state.board.position.t === state.player) return null
   const difficulty =
     state.challenge.kind === 'story' ? state.challenge.encounter.difficulty : 1
-  return chooseVariantCpuTurn(
-    { board: state.board, cards: [], mode: 'constructed' },
+  return chooseChallengeCpuTurn(
+    state.board,
     difficulty <= 1 ? 'easy' : difficulty === 2 ? 'normal' : 'hard',
   )
 }

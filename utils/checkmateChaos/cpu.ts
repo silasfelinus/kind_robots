@@ -12,6 +12,7 @@ import {
   cardPlayCandidates,
   legalVariantTurns,
   turnsAfterCard,
+  variantOutcome,
   type CardInstance,
 } from './legalTurns'
 import { variantCheck } from './variantMoves'
@@ -143,6 +144,7 @@ type CpuObservation = {
   cards: readonly CardInstance[]
   mode: 'constructed' | 'shared'
   finished?: boolean
+  cardlessOpponent?: boolean
 }
 
 type RankedTurn = {
@@ -165,10 +167,18 @@ function rankTurns(observation: CpuObservation, limits: Limits): RankedTurn[] {
   return candidates
     .map((turn) => {
       const next = resolveVariantTurn(board, turn).state
+      // Campaign battles have no hidden opposing cards. Only there can
+      // an exact no-card terminal check establish a winning move.
+      const mate =
+        observation.cardlessOpponent &&
+        variantCheck(next.position, next.position.t as Color, next) &&
+        variantOutcome(next, [])?.kind === 'checkmate'
       return {
         turn,
         board: next,
-        score: variantScore(next, actor) - (turn.card ? 15 : 0),
+        score: mate
+          ? 1000000
+          : variantScore(next, actor) - (turn.card ? 15 : 0),
       }
     })
     .sort((a, b) => b.score - a.score)
@@ -183,6 +193,7 @@ export function chooseVariantCpuTurn(
   const actor = observation.board.position.t as Color
   const ranked = rankTurns(observation, limits)
   if (!ranked.length) return null
+  if (ranked[0]!.score === 1000000) return ranked[0]!.turn
   if (difficulty === 'easy') {
     const best = ranked[0]!.score
     const options = ranked.filter((item) => item.score >= best - 50).slice(0, 4)
@@ -225,6 +236,16 @@ export function chooseVariantCpuTurn(
     if (!best || score > best.score) best = { ...candidate, score }
   }
   return best?.turn ?? ranked[0]!.turn
+}
+
+export function chooseChallengeCpuTurn(
+  board: VariantState,
+  difficulty: CpuDifficulty = 'normal',
+): VariantTurn | null {
+  return chooseVariantCpuTurn(
+    { board, cards: [], mode: 'constructed', cardlessOpponent: true },
+    difficulty,
+  )
 }
 
 export function chooseConstructedCpuTurn(

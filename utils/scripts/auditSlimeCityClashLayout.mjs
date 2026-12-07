@@ -396,7 +396,7 @@ try {
         '[data-testid="slime-city-lab"]',
         true,
       )
-      await page.getByTestId('slime-vs-tab').click({ timeout: 20000 })
+      await page.getByTestId('slime-splash-battle').click({ timeout: 20000 })
       await page.getByTestId('slime-vs-fight-cpu').click({
         timeout: 20000,
       })
@@ -469,7 +469,7 @@ try {
       '[data-testid="slime-city-lab"]',
       true,
     )
-    await page.getByTestId('slime-vs-tab').click({ timeout: 20000 })
+    await page.getByTestId('slime-splash-battle').click({ timeout: 20000 })
     await page.getByTestId('slime-vs-fight-cpu').click({ timeout: 20000 })
     await page.getByTestId('clash-pass').waitFor({ timeout: 30000 })
     for (const vp of laptopViewports) {

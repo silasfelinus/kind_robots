@@ -4,7 +4,7 @@
       ref="dialButton"
       type="button"
       class="sc-radio-dial"
-      :class="{ on: sound.sound, off: !sound.sound }"
+      :class="{ on: sound.sound, off: !sound.sound, glyph: header }"
       :aria-expanded="open"
       aria-haspopup="dialog"
       :aria-label="dialLabel"
@@ -16,7 +16,9 @@
         :name="sound.sound ? 'kind-icon:volume-high' : 'kind-icon:volume'"
         class="sc-radio-icon"
       />
-      <span class="sc-radio-word">{{ sound.sound ? 'AUDIO' : 'MUTED' }}</span>
+      <span v-if="!header" class="sc-radio-word">{{
+        sound.sound ? 'AUDIO' : 'MUTED'
+      }}</span>
     </button>
     <Teleport to="body">
       <div
@@ -130,6 +132,13 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import type { RadioAnnouncement } from '~/utils/slimeCity/radio/tuner'
 
+/** `header`: a bare icon in the site header's right-hand cluster (Silas,
+ * 2026-12-07 PT: "Icons for settings and radio should be with the other icons
+ * for login ... on top right"). */
+const props = withDefaults(defineProps<{ header?: boolean }>(), {
+  header: false,
+})
+const header = computed(() => props.header)
 const sound = useSlimeCitySoundStore()
 
 /** Silas, 2026-12-01 PT: picking a channel shows a temporary now-playing card. */
@@ -267,6 +276,39 @@ const dialTitle = computed(() => {
 }
 .sc-radio-dial.off {
   opacity: 0.6;
+}
+.sc-radio-dial.glyph {
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--color-base-content);
+  opacity: 1;
+  transition: color 0.15s ease;
+}
+.sc-radio-dial.glyph.off {
+  opacity: 0.55;
+}
+.sc-radio-dial.glyph:hover,
+.sc-radio-dial.glyph[aria-expanded='true'] {
+  color: var(--color-primary);
+}
+.sc-radio-dial.glyph .sc-radio-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+@media (min-width: 1280px) {
+  .sc-radio-dial.glyph {
+    width: 3rem;
+    height: 3rem;
+  }
+  .sc-radio-dial.glyph .sc-radio-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
 }
 .sc-radio-scrim {
   position: fixed;

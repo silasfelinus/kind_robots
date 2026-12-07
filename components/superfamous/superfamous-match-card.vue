@@ -11,7 +11,7 @@
     @pointerenter="hover"
     @pointerleave="game.peek('')"
   >
-    <img v-if="card.art" :src="card.art" alt="" class="sf-card-art" />
+    <img v-if="cardArt" :src="cardArt" alt="" class="sf-card-art" />
     <button
       type="button"
       class="sf-card-face"
@@ -64,6 +64,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
+import { sfMatchCardPlate } from '~/utils/superfamous/events'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
 import { sfAttributeLabel } from '~/utils/superfamous/effects'
 import type { SfCard } from '~/utils/superfamous/match'
@@ -80,6 +82,11 @@ const props = defineProps<{
   need?: number | null
 }>()
 const game = useSuperfamousMatchStore()
+const artStore = useSuperfamousArtStore()
+const cardArt = computed(() => {
+  const key = sfMatchCardPlate(props.card.id)
+  return (key ? artStore.src(key) : null) ?? props.card.art
+})
 const kind = computed(() => SF_CARD_KIND_NAMES[props.card.kind])
 const attribute = computed(() =>
   props.card.attribute ? sfAttributeLabel(props.card.attribute) : '',

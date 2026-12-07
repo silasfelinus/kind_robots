@@ -390,14 +390,17 @@ export const SLIME_CITY_ART = {
     'riot-panto-front': 284256,
     'riot-panto-rear': 284259,
     'riot-panto-warhorse': 284262,
-    'merc-colossus-umbrella-desk': 284368,
-    'merc-colossus-key-desk': 284371,
-    'merc-colossus-sock-desk': 284374,
+    // Lost & Found clerks redo 2026-12-07 PT (Conductor LOST-AND-FOUND-CLERKS-2026-12-06
+    // and LOST-AND-FOUND-KONTEXT-2026-12-07): close krea2 portraits with each clerk's
+    // gimmick on-model across L1-L3; @2 and @3 are in evolutions.
+    'merc-colossus-umbrella-desk': 287395,
+    'merc-colossus-key-desk': 287400,
+    'merc-colossus-sock-desk': 287407,
     // Grandmaw Chompers L1-L3 redo 2026-12-06 PT (Conductor CHOMPERS-KONTEXT-2026-12-06):
     // krea2 design plus Kontext denture edits; @2 and @3 are in evolutions.
     'merc-colossus-denture-desk': 287371,
-    'merc-colossus-leash-desk': 284380,
-    'merc-colossus-unclaimed': 284383,
+    'merc-colossus-leash-desk': 287413,
+    'merc-colossus-unclaimed': 287418,
     // 2026-12-03 PT mythic wave (t-084, conductor MYTHIC-WAVE-T080.yaml):
     // 15 of 20 card faces, contact-sheet reviewed; Encore From the Grave and
     // Vanishing Cabinet re-rendered in CARD-ART-REDO-2026-12-03 (284834,
@@ -420,6 +423,8 @@ export const SLIME_CITY_ART = {
     'm1-merc-neutral-exorcist': 283510,
     'm1-bloodfairies-encore-drummer': 284834,
     'm1-riot-vanishing-cabinet': 284836,
+    // ZUZU-MERC-2026-12-07 (krea2): the koala ronin in the rain.
+    'm1-merc-zuzu-koala-assassin': 287448,
     // CARD-ART-REDO-2-2026-12-03: sign-free interior repaints.
     'm1-exchange-futures-broker': 284976,
     'm1-exchange-level-contract': 284977,
@@ -1425,16 +1430,16 @@ export const SLIME_CITY_ART = {
     'riot-panto-front@3': 284258,
     'riot-panto-rear@2': 284260,
     'riot-panto-rear@3': 284261,
-    'merc-colossus-umbrella-desk@2': 284369,
-    'merc-colossus-umbrella-desk@3': 284370,
-    'merc-colossus-key-desk@2': 284372,
-    'merc-colossus-key-desk@3': 284373,
-    'merc-colossus-sock-desk@2': 284375,
-    'merc-colossus-sock-desk@3': 284376,
+    'merc-colossus-umbrella-desk@2': 287396,
+    'merc-colossus-umbrella-desk@3': 287398,
+    'merc-colossus-key-desk@2': 287402,
+    'merc-colossus-key-desk@3': 287405,
+    'merc-colossus-sock-desk@2': 287408,
+    'merc-colossus-sock-desk@3': 287411,
     'merc-colossus-denture-desk@2': 287374,
     'merc-colossus-denture-desk@3': 287376,
-    'merc-colossus-leash-desk@2': 284381,
-    'merc-colossus-leash-desk@3': 284382,
+    'merc-colossus-leash-desk@2': 287423,
+    'merc-colossus-leash-desk@3': 287417,
     // 2026-12-03 PT mythic wave (t-084): 31 of 40 L2/L3 stages; the 9
     // rejects (lettering, white side bars, split panels, children in the
     // crowd) fall back to the nearest earlier painting.
@@ -1480,6 +1485,9 @@ export const SLIME_CITY_ART = {
     'm1-exchange-foreclosure@2': 284980,
     'm1-exchange-foreclosure@3': 284981,
     'm1-merc-graveyard-promoter@2': 284982,
+    // ZUZU-MERC-2026-12-07 (krea2): One Cut under the lamp; The Last Bow on the beast.
+    'm1-merc-zuzu-koala-assassin@2': 287453,
+    'm1-merc-zuzu-koala-assassin@3': 287455,
   } as Readonly<Record<string, number>>,
   /**
    * Board tokens: one painted reaction-face portrait per creature and mood,
@@ -1915,4 +1923,4 @@ export function slimeBoardArtId(district: string, mode: string): number | null {
   )
 }
 
-export const SLIME_CITY_ART_COUNT = 882
+export const SLIME_CITY_ART_COUNT = 883

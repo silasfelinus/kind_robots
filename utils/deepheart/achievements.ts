@@ -30,6 +30,9 @@ export const DH_ACHIEVEMENT_CODES = {
   redeemer: 'deepheart-redeemer',
   metAll: 'deepheart-met-all',
   untouched: 'deepheart-untouched',
+  soloVictory: 'deepheart-solo-victory',
+  cpuVictory: 'deepheart-cpu-victory',
+  onlineVictory: 'deepheart-online-victory',
 } as const
 
 export type DhAchievementCode =
@@ -94,4 +97,17 @@ export function achievementsProven(
     if (run.cleanLayers > 0) earned.add(C.untouched)
   }
   return Object.values(C).filter((code) => earned.has(code))
+}
+
+/** Only call with forward local quest deltas or authenticated completed-match credit. */
+export function modeVictoryAchievements(progress: {
+  soloVictories?: number
+  cpuVictories?: number
+  onlineVictory?: boolean
+}): DhAchievementCode[] {
+  const codes: DhAchievementCode[] = []
+  if (progress.soloVictories === 1) codes.push(C.soloVictory)
+  if (progress.cpuVictories === 1) codes.push(C.cpuVictory)
+  if (progress.onlineVictory === true) codes.push(C.onlineVictory)
+  return codes
 }

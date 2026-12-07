@@ -1,0 +1,42 @@
+{
+  "status": "reviewed",
+  "asset": "pip-motion.webp",
+  "cell": 160,
+  "cols": 12,
+  "rows": 9,
+  "pivot": [80, 152],
+  "clips": {
+    "idle": {
+      "first": 0,
+      "count": 33,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [279510]
+    },
+    "run": {
+      "first": 33,
+      "count": 34,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [279511, 279512]
+    },
+    "jump": {
+      "first": 67,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [279513]
+    },
+    "landing": {
+      "first": 84,
+      "count": 17,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [279514]
+    }
+  },
+  "review": {
+    "note": "2026-12-07 conductor worker frame review: idle/run/jump/landing accepted; climb 279515 rejected (baked-in rope prop, enclosed white gaps)",
+    "omitted": ["climb"]
+  }
+}

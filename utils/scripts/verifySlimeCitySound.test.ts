@@ -68,7 +68,7 @@ for (const [name, loop] of Object.entries(SLIME_MUSIC)) {
   }
 }
 assert.equal(slimeMusicFor('home'), 'title', 'the opening menu plays TITLE')
-for (const view of ['settings', 'vs', 'cards', 'rewards', 'tower'] as const)
+for (const view of ['vs', 'cards', 'rewards', 'tower'] as const)
   assert.equal(slimeMusicFor(view), 'title', `${view} is a menu`)
 assert.equal(slimeMusicFor('campaign'), 'city')
 assert.equal(slimeMusicFor('city'), 'city')
@@ -384,8 +384,11 @@ for (const [name, source] of [
 }
 assert.doesNotMatch(clash, /<SlimeCitySoundToggle/)
 assert.match(clash, /useSlimeCitySoundStore/)
-assert.match(page, /data-testid="slime-settings-music"/)
-assert.match(page, /data-testid="slime-settings-effects"/)
+{
+  const popup = readFileSync('components/slime-city-quick-settings.vue', 'utf8')
+  assert.match(popup, /data-testid="slime-settings-music"/)
+  assert.match(popup, /data-testid="slime-settings-effects"/)
+}
 assert.match(clash, /clashSoundCues\(/, 'the fight cues from the rules diff')
 assert.match(duel, /clashSoundCues\(/, 'the duel cues from the board diff')
 

@@ -1,5 +1,9 @@
 <template>
-  <section class="delve-console" data-testid="dh-new-modes">
+  <section
+    class="delve-console"
+    :class="{ 'delve-setup': kind === 'setup' }"
+    data-testid="dh-new-modes"
+  >
     <div class="delve-stage">
       <img v-if="sceneArt" :src="sceneArt" alt="" class="scene-art" />
       <div class="scene-shade" />
@@ -8,13 +12,14 @@
           <button class="btn btn-sm btn-ghost" @click="emit('back')">
             ◀ Menu
           </button>
-          <span>{{
-            mode === 'solo'
-              ? 'Solo Delve'
-              : mode === 'online'
-                ? 'Online Delve'
-                : 'Competitive Delve'
-          }}</span>
+          <button
+            class="btn btn-sm btn-ghost"
+            data-testid="dh-mode-help"
+            @click="helpOpen = true"
+          >
+            How to play
+          </button>
+          <span>{{ kind === 'solo' ? 'Solo Delve' : 'Versus' }}</span>
           <span v-if="solo"
             >Depth {{ solo.depth }} · {{ solo.hp }}/{{ solo.maxHp }} HP ·
             {{ solo.gold }} gold</span
@@ -24,7 +29,90 @@
           >
         </div>
         <div
-          v-if="onlineMode && (!onlineMatch || onlineMatch.status === 'lobby')"
+          v-if="kind === 'setup'"
+          class="online-lobby versus-setup"
+          data-testid="dh-versus-setup"
+        >
+          <h2>Choose your rivals</h2>
+          <p>
+            Seat one to three rivals. CPU delvers move at once; friends take
+            their turns whenever they visit.
+          </p>
+          <div class="online-seats">
+            <span class="seat-tag seat-you">You</span>
+            <button
+              v-for="(opponent, index) in opponents"
+              :key="index"
+              class="seat-tag seat-rival"
+              :aria-label="'Remove ' + opponentName(opponent)"
+              @click="opponents.splice(index, 1)"
+            >
+              {{ opponentName(opponent) }} ×
+            </button>
+            <button
+              v-if="opponents.length < 3"
+              class="seat-tag seat-add"
+              data-testid="dh-versus-add-cpu"
+              @click="opponents.push('cpu')"
+            >
+              + CPU
+            </button>
+            <select
+              v-if="opponents.length < 3 && friendsAvailable.length"
+              v-model="addFriend"
+              class="seat-tag seat-add"
+              aria-label="Seat a friend"
+              @change="addOpponent"
+            >
+              <option :value="null">+ Friend</option>
+              <option
+                v-for="friend in friendsAvailable"
+                :key="friend.id"
+                :value="friend.id"
+              >
+                {{ friend.username }}
+              </option>
+            </select>
+          </div>
+          <button
+            class="dh-go"
+            data-testid="dh-versus-start"
+            :disabled="onlineBusy || !opponents.length"
+            @click="startVersus"
+          >
+            Begin the delve
+          </button>
+          <button
+            v-if="hasCpuSave"
+            class="seat-tag seat-add"
+            data-testid="dh-versus-continue"
+            @click="continueCpu"
+          >
+            Continue your CPU delve
+          </button>
+          <p v-if="online.account.value === null">
+            Sign in to delve against CPU rivals or friends.
+          </p>
+          <template v-if="inbox.length">
+            <h3>Your expeditions</h3>
+            <div class="online-inbox kr-scroll">
+              <button
+                v-for="match in inbox"
+                :key="match.id"
+                class="seat-tag"
+                :disabled="onlineBusy"
+                @click="openOnline(match.id)"
+              >
+                {{ matchLabel(match.turn) }} · {{ match.seats.length }} seats ·
+                Move {{ match.revision }}
+              </button>
+            </div>
+          </template>
+        </div>
+        <div
+          v-else-if="
+            onlineMode && (!onlineMatch || onlineMatch.status === 'lobby')
+          "
           class="online-lobby"
         >
           <template v-if="online.account.value === null">
@@ -134,7 +222,7 @@
             <button
               class="btn btn-sm"
               :disabled="onlineBusy"
-              @click="online.close()"
+              @click="closeOnline"
             >
               Back to inbox
             </button>
@@ -142,10 +230,10 @@
         </div>
         <div v-else-if="!solo && !record && !onlineMode" class="opening">
           <h2>
-            {{ mode === 'solo' ? 'Choose your delver' : 'Choose your rivals' }}
+            {{ kind === 'solo' ? 'Choose your delver' : 'Choose your rivals' }}
           </h2>
           <div
-            v-if="mode === 'cpu'"
+            v-if="kind === 'cpu'"
             class="flex flex-wrap justify-center gap-2"
           >
             <button
@@ -237,7 +325,7 @@
         </div>
       </div>
     </div>
-    <div class="choice-deck">
+    <div v-if="kind !== 'setup'" class="choice-deck">
       <div class="deck-controls">
         <template v-if="onlineMode && onlineMatch">
           <span
@@ -255,7 +343,7 @@
           <button
             class="btn btn-xs"
             :disabled="onlineBusy"
-            @click="online.close()"
+            @click="closeOnline"
           >
             Inbox
           </button>
@@ -344,7 +432,12 @@
           :disabled="busy || onlineBusy"
           @click="choose(choice)"
         >
-          <img v-if="choice.image" :src="choice.image" alt="" />
+          <img
+            v-if="choice.image"
+            :src="choice.image"
+            alt=""
+            :class="{ portrait: choice.portrait }"
+          />
           <span v-else class="unrendered">{{
             choice.family ? 'Art rendering' : 'Choose'
           }}</span>
@@ -358,6 +451,11 @@
         {{ error || onlineError }}
       </p>
     </div>
+    <DeepheartModeHelp
+      v-if="helpOpen"
+      :mode="kind === 'setup' ? 'cpu' : kind"
+      @close="helpOpen = false"
+    />
     <DeepheartOnlineRecap
       v-if="onlineMatch"
       :key="onlineMatch.id"
@@ -396,16 +494,25 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import DeepheartModeHelp from './deepheart-mode-help.vue'
+import {
+  newDelveAudioMood,
+  newDelveActionCue,
+  type DeepheartMood,
+  type DeepheartCue,
+} from '~/utils/deepheart/sound'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { useUserStore } from '~/stores/userStore'
 import { useOnlineGameMatch } from '~/stores/helpers/onlineGameMatch'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
 import {
+  CREW_DELVERS,
   DELVE_FAMILIES,
   DELVE_HEROES,
   DELVE_MONSTERS,
 } from '~/utils/deepheart/deckbuilding/delveCatalog'
 import type { CardTier } from '~/utils/deepheart/deckbuilding/deckEngine'
+import { CHARACTERS, ROLES } from '~/utils/deepheart/roster'
 import {
   createSoloDelve,
   applySoloCommand,
@@ -428,8 +535,21 @@ import {
   type MatchConfig,
 } from '~/utils/multiplayer/match'
 
-const props = defineProps<{ mode: 'solo' | 'cpu' | 'online' }>()
-const emit = defineEmits<{ back: [] }>()
+// 'versus' opens the rival-seat screen (Silas, 2026-12-06 PT: "Versus delve
+// and online are the same, you can choose humans or cpus, the next screen
+// should handle that"); all-CPU seats play locally, any friend goes online.
+// 'cpu' and 'online' still enter those boards directly.
+const props = defineProps<{ mode: 'solo' | 'versus' | 'cpu' | 'online' }>()
+const kind = ref<'solo' | 'setup' | 'cpu' | 'online'>(
+  props.mode === 'versus' ? 'setup' : props.mode,
+)
+const hasCpuSave = ref(false)
+const emit = defineEmits<{
+  back: []
+  mood: [mood: DeepheartMood]
+  cue: [cue: DeepheartCue]
+}>()
+const helpOpen = ref(false)
 const solo = shallowRef<SoloDelveState | null>(null)
 type LocalMatch = ReturnType<typeof newCpuMatch>
 const record = shallowRef<LocalMatch | null>(null)
@@ -456,7 +576,7 @@ const {
   busy: onlineBusy,
   error: onlineError,
 } = online
-const onlineMode = computed(() => props.mode === 'online')
+const onlineMode = computed(() => kind.value === 'online')
 const onlineBoard = computed(() =>
   onlineMode.value ? (onlineMatch.value?.board ?? null) : null,
 )
@@ -537,6 +657,24 @@ const finished = computed(
     (onlineMode.value &&
       ['finished', 'resigned'].includes(onlineMatch.value?.status ?? '')),
 )
+watch(
+  () => newDelveAudioMood(solo.value, board.value, finished.value),
+  (mood) => emit('mood', mood),
+  { immediate: true },
+)
+function actionCue(command: string) {
+  const outcome =
+    solo.value?.phase === 'victory'
+      ? 'victory'
+      : solo.value?.phase === 'defeat'
+        ? 'defeat'
+        : board.value?.result
+          ? board.value.result.winners.includes(ownSeat.value ?? '')
+            ? 'victory'
+            : 'defeat'
+          : null
+  emit('cue', newDelveActionCue(command, outcome))
+}
 const phaseTitle = computed(
   () =>
     ({
@@ -592,6 +730,22 @@ type Choice = {
   family?: string
   command?: SoloCommand | DelveCommand
   hero?: string
+  portrait?: boolean
+}
+/** Role and the two cards that set this delver's deck apart. */
+function heroDetail(id: string): string {
+  const hero = DELVE_HEROES.find((entry) => entry.id === id)
+  const role = CHARACTERS.find((entry) => entry.id === id)?.role
+  const signature = (hero?.starter.slice(-2) ?? [])
+    .map((card) => face(card, 1).name)
+    .join(', ')
+  return [role ? ROLES[role].label : '', signature].filter(Boolean).join(' · ')
+}
+function crewDetail(id: string): string {
+  const delver = CREW_DELVERS.find((entry) => entry.id === id)
+  if (!delver) return heroDetail(id)
+  const cards = delver.starter.map((card) => face(card, 1).name).join(', ')
+  return ROLES[delver.role].label + ' · ' + cards
 }
 function cardChoice(
   command: SoloCommand | DelveCommand,
@@ -611,13 +765,14 @@ function cardChoice(
 }
 const choices = computed<Choice[]>(() => {
   if (!onlineMode.value && !solo.value && !record.value)
-    return props.mode === 'solo'
+    return kind.value === 'solo'
       ? DELVE_HEROES.map((hero) => ({
           key: hero.id,
           hero: hero.id,
           title: hero.name,
-          detail: 'Begin a new run',
+          detail: heroDetail(hero.id),
           image: art(hero.artKey),
+          portrait: true,
         }))
       : []
   if (solo.value) {
@@ -699,11 +854,18 @@ const choices = computed<Choice[]>(() => {
   return view.legalActions.map((command) => {
     if (command.type === 'hero') {
       const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
+      const crewDraft = !!view.board?.crewDraft
+      const picked =
+        view.board?.players.find((entry) => entry.id === view.seatId)?.crew
+          .length ?? 0
       return {
         key: command.id,
-        title: hero.name,
-        detail: 'Choose hero',
+        title: crewDraft
+          ? hero.name + ' · crew ' + (picked + 1) + '/2'
+          : hero.name,
+        detail: crewDraft ? crewDetail(hero.id) : heroDetail(hero.id),
         image: art(hero.artKey),
+        portrait: true,
         command,
       }
     }
@@ -791,11 +953,11 @@ function newCpuMatch(count: number, seed = Date.now()) {
   return createMatch(config, rules)
 }
 function save() {
-  if (props.mode === 'online') return
+  if (kind.value === 'online' || kind.value === 'setup') return
   try {
     store.writeModeSave(
-      props.mode,
-      props.mode === 'solo' ? solo.value : record.value,
+      kind.value,
+      kind.value === 'solo' ? solo.value : record.value,
     )
   } catch {
     error.value = 'Unable to save on this device.'
@@ -831,8 +993,10 @@ async function choose(choice: Choice) {
     if (
       choice.command &&
       (await online.command(choice.command as DelveCommand))
-    )
+    ) {
       page.value = 0
+      actionCue(choice.command.type)
+    }
     return
   }
   busy.value = true
@@ -859,6 +1023,7 @@ async function choose(choice: Choice) {
     }
     page.value = 0
     save()
+    actionCue(choice.command?.type ?? 'hero')
   } catch (reason) {
     error.value =
       reason instanceof Error ? reason.message : 'Unable to play that move.'
@@ -866,16 +1031,47 @@ async function choose(choice: Choice) {
     busy.value = false
   }
 }
-onMounted(async () => {
-  if (props.mode === 'online') {
-    await online.initialize()
+function cpuSaveRunning(): boolean {
+  try {
+    const raw = store.readModeSave('cpu')
+    const saved = raw && raw !== 'null' ? JSON.parse(raw) : null
+    return !!saved?.config && !saved.state?.finished
+  } catch {
+    return false
+  }
+}
+async function startVersus() {
+  error.value = ''
+  if (opponents.value.every((seat) => seat === 'cpu')) {
+    kind.value = 'cpu'
+    startCpu(opponents.value.length + 1)
     return
   }
+  kind.value = 'online'
+  await online.create(opponents.value)
+}
+async function continueCpu() {
+  kind.value = 'cpu'
+  await restoreLocal()
+}
+async function openOnline(id: string) {
+  kind.value = 'online'
+  await online.open(id)
+}
+function closeOnline() {
+  online.close()
+  if (props.mode === 'versus') {
+    kind.value = 'setup'
+    hasCpuSave.value = cpuSaveRunning()
+  }
+}
+async function restoreLocal() {
   try {
-    if (props.mode === 'cpu') await userStore.initialize()
-    const raw = store.readModeSave(props.mode)
+    if (kind.value === 'cpu') await userStore.initialize()
+    const mode = kind.value === 'solo' ? 'solo' : 'cpu'
+    const raw = store.readModeSave(mode)
     if (!raw || raw === 'null') return
-    if (props.mode === 'solo') solo.value = restoreSoloDelve(JSON.parse(raw))
+    if (mode === 'solo') solo.value = restoreSoloDelve(JSON.parse(raw))
     else {
       const saved = JSON.parse(raw) as LocalMatch
       if (
@@ -902,6 +1098,19 @@ onMounted(async () => {
   } catch {
     error.value = 'This local save is incompatible. Start a new run.'
   }
+}
+onMounted(async () => {
+  if (kind.value === 'online') {
+    await online.initialize()
+    return
+  }
+  if (kind.value === 'setup') {
+    await userStore.initialize()
+    hasCpuSave.value = cpuSaveRunning()
+    if (online.account.value !== null) await online.initialize()
+    return
+  }
+  await restoreLocal()
 })
 </script>
 
@@ -919,6 +1128,9 @@ onMounted(async () => {
   border: 1px solid #765b42;
   border-radius: 0.8rem;
   overflow: clip;
+}
+.delve-setup {
+  grid-template-rows: minmax(0, 1fr);
 }
 .delve-stage {
   position: relative;
@@ -1072,6 +1284,52 @@ onMounted(async () => {
   flex: 1;
   min-height: 0;
   object-fit: cover;
+}
+/* Cast paintings put the face in the upper third; a wide, short card slot
+   cropped them at the centre and cut heads off (Silas, 2026-12-06 PT). */
+.game-card img.portrait {
+  object-position: 50% 12%;
+}
+.versus-setup p {
+  max-width: 34rem;
+  opacity: 0.85;
+}
+.seat-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid #96754b;
+  border-radius: 999px;
+  background: #30232ecc;
+  color: inherit;
+  font-weight: 600;
+}
+.seat-you {
+  border-color: #ffe09a;
+  color: #ffe09a;
+}
+.seat-rival:hover,
+.seat-add:hover {
+  border-color: #ffe09a;
+}
+.seat-add {
+  border-style: dashed;
+}
+.dh-go {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.75rem;
+  border-radius: 999px;
+  border: 1px solid #ffd27a;
+  background: linear-gradient(#f6a43a, #c4521f);
+  color: #2a1208;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 22px -4px #f08a3a;
+}
+.dh-go:disabled {
+  opacity: 0.5;
 }
 .unrendered {
   display: grid;

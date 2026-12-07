@@ -1,4 +1,5 @@
 import { promArt } from '../cometAcademy/artManifest'
+import type { SfEventArtKey } from './art'
 import type { SfAttributeId } from './deck'
 import type { SfPlayRoleId } from './effects'
 
@@ -357,4 +358,33 @@ export const SF_EVENT_DECK: SfEvent[] = [
 
 export function sfEvent(id: string): SfEvent | undefined {
   return SF_EVENT_DECK.find((entry) => entry.id === id)
+}
+
+export function sfEventPlate(event: SfEvent): SfEventArtKey {
+  switch (event.kind) {
+    case 'training':
+      return `event-train-${event.attribute}`
+    case 'recruit':
+      return event.role === 'love'
+        ? 'event-recruit-love'
+        : event.role === 'nemesis'
+          ? 'event-recruit-nemesis'
+          : 'event-recruit-sidekick'
+    case 'media':
+      return event.id === 'media-late-night' || event.id === 'media-tell-all'
+        ? 'event-media-sofa'
+        : 'event-media-press'
+    case 'market':
+      return event.id === 'market-sponsor' || event.id === 'market-refund'
+        ? 'event-market-sponsor'
+        : 'event-market-gadgets'
+  }
+}
+
+export function sfMatchCardPlate(id: string): SfEventArtKey | null {
+  if (id === 'scheme') return 'event-scheme'
+  if (id === 'finale') return 'event-finale'
+  if (!id.startsWith('event:')) return null
+  const event = sfEvent(id.slice('event:'.length))
+  return event ? sfEventPlate(event) : null
 }

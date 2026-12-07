@@ -6,6 +6,8 @@ import {
   DEEPHEART_CUES,
   deepheartAudioFrame,
   deepheartCues,
+  newDelveAudioMood,
+  newDelveActionCue,
   deepheartMood,
 } from '../deepheart/sound'
 import { noteFreq, parseLoop, type ArcadeSound } from '../arcade/sound'
@@ -29,6 +31,7 @@ import {
   ALL_ENDINGS,
   DH_ACHIEVEMENT_CODES,
   achievementsProven,
+  modeVictoryAchievements,
 } from '../deepheart/achievements'
 import {
   decodeChronicle,
@@ -211,7 +214,7 @@ for (const code of Object.values(DH_ACHIEVEMENT_CODES)) {
     deepheartArtSrc(`achievement:${code}`),
   )
 }
-assert.equal(new Set(Object.values(DEEPHEART.achievementArt ?? {})).size, 20)
+assert.equal(new Set(Object.values(DEEPHEART.achievementArt ?? {})).size, 23)
 for (const [enemy, key] of [
   ['warden', 'cast:bone-warden'],
   ['brine', 'cast:mother-brine'],
@@ -1190,9 +1193,15 @@ assert.equal(
   ),
   'furrytoon',
 )
+// The title shows one Admin link to administrators only; the art bible is a
+// tool inside it and says when mature content must be switched on.
 assert.match(
   readFileSync('components/deepheart/deepheart-title.vue', 'utf8'),
-  /user\.isAdmin && user\.showMature/,
+  /v-if="user\.isAdmin"[\s\S]*data-testid="dh-admin"/,
+)
+assert.match(
+  readFileSync('components/deepheart/deepheart-collections.vue', 'utf8'),
+  /\/admin\/deepheart\/bible/,
 )
 // A nested Admin route must carry its own tutorial, not silently borrow the
 // previously viewed tab (for example ArtJob Queue).
@@ -1305,9 +1314,28 @@ assert.match(
   /<KrChoiceHand/,
 )
 const deepheartPage = readFileSync('pages/admin/deepheart/index.vue', 'utf8')
+// Minimal chrome: no Classic Solo meters or pane tabs in the header (Silas,
+// 2026-12-06 PT: "a lot of data that is just not pertinent").
 assert.match(
   deepheartPage,
-  /<PlaybookKitShell :spec="deepheart" :meter-values="dh\.meterValues">/,
+  /<PlaybookKitShell :spec="deepheart" minimal-chrome>/,
+)
+const kitShell = readFileSync(
+  'components/playbook-kit/playbook-kit-shell.vue',
+  'utf8',
+)
+assert.match(
+  kitShell,
+  /<template v-if="minimalChrome">[\s\S]*?<ShellConsoleTheme[\s\S]*?<header-page-tools>[\s\S]*?togglePane\('settings'\)/,
+)
+assert.match(
+  readFileSync('content/channels/arcade/deepheart.md', 'utf8'),
+  /^titleArt: \/deepheart\/title\/deepheart-title\.webp$/m,
+)
+// Forget progress clears Deepheart's own records, not only kit unlocks.
+assert.match(
+  deepheartPage,
+  /kit\.progressResets[\s\S]*?dh\.forgetEverything\(\)/,
 )
 assert.doesNotMatch(
   deepheartPage,
@@ -1873,7 +1901,7 @@ async function verifyMediaAudit() {
   const request: MediaFetcher = (url, init) =>
     fetch(url, { ...init, signal: AbortSignal.timeout(15000) })
   // Publication and the self-hosted rollout are asynchronous. Probe a recently
-  // added mapping for a bounded period before the full audit, not 331 retries.
+  // added mapping for a bounded period before the full audit, not hundreds of retries.
   const sentinel = DEEPHEART_ART_IDS['deckbuilding/cards/encounter-back']!
   for (let attempt = 0; attempt < 12; attempt++) {
     let failure: string | null
@@ -1938,3 +1966,57 @@ assert.match(
   readFileSync('components/playbook-kit/playbook-kit-endings.vue', 'utf8'),
   /discoveryArt\(spec, ending\.art, found\(ending\.id\)\)/,
 )
+
+assert.equal(newDelveAudioMood(null, null, false), 'title')
+assert.equal(newDelveAudioMood(null, null, true), 'ending')
+assert.equal(newDelveActionCue('fight', null), 'strike')
+assert.equal(newDelveActionCue('evolve', null), 'discovery')
+assert.equal(newDelveActionCue('end', 'victory'), 'victory')
+assert.equal(newDelveActionCue('end', 'defeat'), 'fallen')
+assert.match(
+  readFileSync('pages/admin/deepheart/index.vue', 'utf8'),
+  /@mood="sound.setMood\(\$event\)"/,
+)
+
+assert.deepEqual(modeVictoryAchievements({}), [])
+assert.deepEqual(
+  modeVictoryAchievements({
+    soloVictories: 0,
+    cpuVictories: 0,
+    onlineVictory: false,
+  }),
+  [],
+)
+assert.deepEqual(modeVictoryAchievements({ soloVictories: 1 }), [
+  DH_ACHIEVEMENT_CODES.soloVictory,
+])
+assert.deepEqual(modeVictoryAchievements({ cpuVictories: 1 }), [
+  DH_ACHIEVEMENT_CODES.cpuVictory,
+])
+assert.deepEqual(modeVictoryAchievements({ onlineVictory: true }), [
+  DH_ACHIEVEMENT_CODES.onlineVictory,
+])
+assert.deepEqual(
+  modeVictoryAchievements({ soloVictories: 2, cpuVictories: -1 }),
+  [],
+)
+const modeAwardStore = readFileSync('stores/deepheartStore.ts', 'utf8')
+assert.match(
+  modeAwardStore,
+  /awardModeVictories\(modeVictoryAchievements\(delta\)\)/,
+)
+assert.match(
+  modeAwardStore,
+  /credit.metrics.includes\('online-delve-victory'\)/,
+)
+for (const code of [
+  DH_ACHIEVEMENT_CODES.soloVictory,
+  DH_ACHIEVEMENT_CODES.cpuVictory,
+  DH_ACHIEVEMENT_CODES.onlineVictory,
+]) {
+  const definition = achievementsForGame('deepheart').find(
+    (entry) => entry.code === code,
+  )!
+  assert.equal(definition.artImageId, DEEPHEART_ART_IDS['achievement:' + code])
+  assert.ok(!achievementsProven(book, live).includes(code))
+}

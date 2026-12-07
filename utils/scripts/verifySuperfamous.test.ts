@@ -16,7 +16,11 @@ import {
   sfTopFriendEntries,
   sfVillainOfDay,
 } from '../superfamous/profile'
-import { SF_ART_IDS, SF_FRONT_ART_IDS } from '../superfamous/art'
+import {
+  SF_ART_IDS,
+  SF_EVENT_ART_IDS,
+  SF_FRONT_ART_IDS,
+} from '../superfamous/art'
 import { SF_BOARD_ART_IDS } from '../superfamous/boardArt'
 import { SF_ACTIVITY_BOARD } from '../superfamous/locations'
 import {
@@ -151,7 +155,10 @@ assert.equal(new Set(Object.values(SF_FRONT_ART_IDS)).size, 13)
 assert.equal(SF_FRONT_ART_IDS.splash, 285582)
 assert.equal(SF_FRONT_ART_IDS['menu-versus'], 285587)
 assert.equal(Object.keys(SF_BOARD_ART_IDS).length, 28)
-assert.equal(new Set(Object.values(SF_ART_IDS)).size, 41)
+assert.equal(Object.keys(SF_EVENT_ART_IDS).length, 16)
+assert.equal(new Set(Object.values(SF_ART_IDS)).size, 57)
+assert.equal(SF_EVENT_ART_IDS['event-recruit-nemesis'], 285580)
+assert.equal(SF_EVENT_ART_IDS['event-finale'], 285730)
 assert.equal(SF_BOARD_ART_IDS['location-villain'], 285901)
 assert.equal(SF_BOARD_ART_IDS['location-patrol'], 285902)
 for (const location of SF_ACTIVITY_BOARD) {

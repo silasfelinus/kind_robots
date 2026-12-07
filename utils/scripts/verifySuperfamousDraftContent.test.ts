@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { SF_EXPERIMENT_VARIANTS, SF_BOT_STYLES, sfRunExperiment, sfExperimentSummary } from '../superfamous/simulation'
 import {
   sfAdvanceDraftRound,
   sfChooseDraftEncounter,
@@ -17,8 +18,12 @@ import {
   type SfDraftStats,
 } from '../superfamous/draftMatch'
 import {
+  SF_EXPANDED_PATROL_DECK,
+  SF_EXPANDED_UNKNOWN_DECK,
   SF_GADGET_DECK,
   SF_PATROL_DECK,
+  sfEncounterCard,
+  sfNewContentState,
   SF_UNKNOWN_DECK,
 } from '../superfamous/draftContent'
 import type { SfActivityId } from '../superfamous/locations'
@@ -36,6 +41,34 @@ assert.equal(SF_PATROL_DECK.length, 24)
 assert.equal(SF_GADGET_DECK.length, 12)
 assert.equal(new Set(SF_GADGET_DECK.map((card) => card.id)).size, 12)
 assert.ok(SF_PATROL_DECK.every((card) => card.art && card.choices.length === 2))
+
+assert.equal(SF_EXPANDED_PATROL_DECK.length, 48)
+assert.equal(SF_EXPANDED_UNKNOWN_DECK.length, 24)
+const expanded = [...SF_EXPANDED_PATROL_DECK, ...SF_EXPANDED_UNKNOWN_DECK]
+assert.equal(new Set(expanded.map((card) => card.id)).size, 72)
+const legacy = sfNewContentState(2, () => 0.5, 1)
+const current = sfNewContentState(2, () => 0.5, 2)
+assert.equal(legacy.piles.patrol.draw.length, 24)
+assert.equal(legacy.piles.unknown.draw.length, 12)
+assert.equal(current.piles.patrol.draw.length, 48)
+assert.equal(current.piles.unknown.draw.length, 24)
+for (const [family, deck] of [
+  ['patrol', SF_EXPANDED_PATROL_DECK],
+  ['unknown', SF_EXPANDED_UNKNOWN_DECK],
+] as const) {
+  for (const card of deck) {
+    assert.equal(sfEncounterCard(family, card.id), card)
+    assert.ok(current.piles[family].draw.includes(card.id))
+    assert.equal(card.choices.length, 2)
+  }
+}
+for (const card of expanded.filter(
+  (card) => ![...SF_PATROL_DECK, ...SF_UNKNOWN_DECK].includes(card),
+)) {
+  assert.ok(card.art, card.id)
+  assert.equal(card.choices[0].effect.morality, 1)
+  assert.equal(card.choices[1].effect.morality, -1)
+}
 
 const make = () => sfNewDraftMatch(92, [stats, stats])
 function top(
@@ -266,3 +299,27 @@ for (const card of SF_GADGET_DECK) {
   assert.equal(game.content.piles.gear.draw.length + discard.length, 12)
 }
 console.log('Superfamous gadget activation and exclusive redemption: OK')
+
+for (const variant of SF_EXPERIMENT_VARIANTS) {
+  const sample = sfRunExperiment(2, 4, variant.rules, 101)
+  assert.deepEqual(sample, sfRunExperiment(2, 4, variant.rules, 101))
+  assert.equal(Object.values(sample.wins).reduce((sum, n) => sum + n, 0), 2)
+  assert.equal(Object.values(sample.appearances).reduce((sum, n) => sum + n, 0), 8)
+  assert.equal(Object.values(sample.alignment).reduce((sum, n) => sum + n, 0), 2)
+  assert.ok(sample.contestedClaims <= sample.claims)
+  const summary = sfExperimentSummary(sample)
+  assert.equal(summary.sampleMeetsTarget, false)
+  assert.ok(summary.passMarks)
+  assert.equal(summary.style.length, 5)
+  assert.ok(summary.empty >= 0 && summary.empty <= 1)
+  assert.ok(sample.emptyRounds <= 64)
+  assert.ok(SF_BOT_STYLES.every((style) =>
+    sample.formThree[style] <= sample.formTwo[style] &&
+    sample.formTwo[style] <= sample.appearances[style],
+  ))
+}
+for (const seats of [2, 3] as const)
+  assert.equal(sfRunExperiment(2, seats).games, 2)
+console.log('Superfamous five-style simulation and rule variant smoke: OK')
+
+assert.equal(sfRunExperiment(2, 4, {}, 101, 2).edition, 2)

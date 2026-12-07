@@ -396,7 +396,6 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   }
   const view = ref<
     | 'home'
-    | 'settings'
     | 'city'
     | 'arena'
     | 'alleys'
@@ -488,7 +487,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
    * opens on the card binder; deck building (and its hand) opens on request,
    * or directly when a Journey or SOLO deck is being edited.
    */
-  const collectionPane = ref<'deck' | 'gallery'>('gallery')
+  const collectionPane = ref<'deck' | 'gallery' | 'achievements'>('gallery')
   /** Which Slime Board pane is open: one bounty period, or the pack shop. */
   const boardTab = ref<'daily' | 'weekly' | 'evergreen' | 'packs'>('daily')
   /**

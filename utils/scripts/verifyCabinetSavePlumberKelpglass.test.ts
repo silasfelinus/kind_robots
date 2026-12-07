@@ -297,6 +297,57 @@ swimTo(again, [178.5, 18], 'main road under 178')
 swimTo(again, [182.5, 9.4], 'main road shore')
 assert.equal(again.mode, 'play')
 
+// Independent main-road pacing proof from a fresh spawn, without Gear,
+// wreck-hold detours, death, or repositioning. The route deliberately retains
+// the air-bell checkpoint and the complete timed vent and reef-gate slalom.
+const clean = startCourse()
+const cleanStartTick = clean.tick
+const mainRoute: Point[] = [
+  [8.5, 8.4],
+  [15, 12],
+  [20.5, 10.6],
+  [24.5, 18.6],
+  [28.5, 11],
+  [32.5, 18.6],
+  [36.5, 10.6],
+  [42, 17.5],
+  [60, 17.5],
+  [62, 20],
+  [66.9, 20],
+  [66.9, 16.5],
+  [71.5, 17.4],
+  [66.9, 17.4],
+  [66.9, 20],
+  [78, 20],
+  [80, 11],
+  [92, 11],
+  [93.5, 15.5],
+  [114.5, 15.5],
+  [118.5, 17.6],
+  [122.5, 11.6],
+  [170.5, 11.2],
+  [178.5, 18],
+  [182.5, 9.4],
+]
+for (const point of mainRoute) swimTo(clean, point, 'clean main road', 1200)
+assert.ok(bellCheckpoint(clean)?.reached, 'clean route air-bell checkpoint')
+climbShelf(clean)
+slalomToGoal(clean)
+assert.equal(clean.mode, 'clear')
+assert.equal(clean.deaths, 0)
+assert.equal(clean.gears.has(def.code), false, 'Gear is optional')
+assert.equal(clean.pearls.has(def.code), false, 'Pearl is optional')
+console.log(
+  'Kelpglass Shallows clean actual-input main route',
+  JSON.stringify({
+    ticks: clean.tick - cleanStartTick,
+    seconds: Number(((clean.tick - cleanStartTick) / 60).toFixed(1)),
+    deaths: clean.deaths,
+    gear: clean.gears.has(def.code),
+    pearl: clean.pearls.has(def.code),
+  }),
+)
+
 console.log(
   'Save the Plumber Kelpglass Shallows: real-input course checks pass',
 )

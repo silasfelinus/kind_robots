@@ -1,3 +1,4 @@
+import './verifyOnlineMatchSession.test'
 import './verifyOnlineMatchClient.test'
 import assert from 'node:assert/strict'
 import {

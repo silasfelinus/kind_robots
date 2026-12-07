@@ -187,37 +187,69 @@ export interface SfScheme {
   plan: string
 }
 
-export const SF_SCHEMES: Record<string, SfScheme> = {
+export interface SfSchemeContext {
+  round: number
+  occupied: number
+  destroyed: number
+  unattended: number
+  contested: number
+  cleared: number
+}
+
+const SCHEME_RULES = {
   outbreak: {
-    id: 'outbreak',
     name: 'Supernatural Outbreak',
-    plan: 'Corruption spreads: each round one NPC in the draft row is turned and removed.',
+    plan: 'Add 1 extra Doom pressure when at least three locations are occupied.',
+    triggered: ({ occupied }) => occupied >= 3,
   },
   occupation: {
-    id: 'occupation',
     name: 'Machine Occupation',
-    plan: 'Robots occupy opportunity slots: the board shrinks until someone fights back.',
+    plan: 'Add 1 extra Doom pressure when any location is destroyed.',
+    triggered: ({ destroyed }) => destroyed > 0,
   },
   spectacle: {
-    id: 'spectacle',
     name: 'Televised Catastrophe',
-    plan: 'Every disaster is a broadcast: Renown is doubled on one card and Doom rises when it is claimed.',
+    plan: 'Add 1 extra Doom pressure when at least four locations go unvisited.',
+    triggered: ({ unattended }) => unattended >= 4,
   },
   manipulation: {
-    id: 'manipulation',
     name: 'Mind Games',
-    plan: 'Each round one power per player is switched off, chosen by the villain.',
+    plan: 'Add 1 extra Doom pressure when at least three locations are contested.',
+    triggered: ({ contested }) => contested >= 3,
   },
   chaos: {
-    id: 'chaos',
     name: 'Chaos Engine',
-    plan: 'A basic rule changes every second round, announced one round ahead.',
+    plan: 'Add 1 extra Doom pressure on even rounds with an occupied location.',
+    triggered: ({ round, occupied }) => round % 2 === 0 && occupied > 0,
   },
   conspiracy: {
-    id: 'conspiracy',
     name: 'City Hall Conspiracy',
-    plan: 'Influence and blackmail: Credits can buy showdown strength, and unspent Credits feed Doom.',
+    plan: 'Add 1 extra Doom pressure when at least three locations go unvisited and no threats are cleared.',
+    triggered: ({ unattended, cleared }) => unattended >= 3 && cleared === 0,
   },
+} satisfies Record<
+  string,
+  {
+    name: string
+    plan: string
+    triggered: (context: SfSchemeContext) => boolean
+  }
+>
+
+export type SfSchemeId = keyof typeof SCHEME_RULES
+
+export const SF_SCHEMES: Record<string, SfScheme> = Object.fromEntries(
+  Object.entries(SCHEME_RULES).map(([id, { name, plan }]) => [
+    id,
+    { id, name, plan },
+  ]),
+)
+
+export function sfSchemeExtraPressure(
+  scheme: SfSchemeId,
+  context: SfSchemeContext,
+): number {
+  return SCHEME_RULES[scheme].triggered(context) ? 1 : 0
 }
 
 const SCHEME_BY_ORIGIN: Record<PowerOriginId, string> = {

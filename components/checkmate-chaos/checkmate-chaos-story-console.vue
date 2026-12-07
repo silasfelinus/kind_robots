@@ -104,6 +104,9 @@
         <p v-if="play.current.board.scenario" class="badge badge-outline">
           {{ scenarioText }}
         </p>
+        <p v-if="isBattle && !play.current.result" class="text-xs">
+          Checkmate your opponent · {{ remainingPlies }} half-moves left
+        </p>
         <p class="text-xs" role="status">{{ status }}</p>
         <template v-if="play.current.result">
           <p
@@ -223,12 +226,11 @@
           </p>
           <p v-else class="text-xs">Select a piece, then its destination.</p>
           <button
-            v-if="canHint"
             type="button"
             class="btn btn-outline btn-sm"
             @click="play.showHint()"
           >
-            Hint
+            {{ isBattle ? 'Suggest move' : 'Hint' }}
           </button>
           <button
             type="button"
@@ -340,12 +342,17 @@ const scenarioText = computed(() =>
     ? 'Place a pawn after each move'
     : 'Alternate destination colors',
 )
-const canHint = computed(() => {
+const isBattle = computed(() => {
   const challenge = play.current?.challenge
   return (
-    challenge?.kind === 'card-puzzle' ||
-    challenge?.encounter.objective.kind !== 'checkmate'
+    challenge?.kind === 'story' &&
+    challenge.encounter.objective.kind === 'checkmate'
   )
+})
+const remainingPlies = computed(() => {
+  const state = play.current
+  if (!state || state.challenge.kind !== 'story') return 0
+  return Math.max(0, state.challenge.encounter.maxPlies - state.board.ply)
 })
 const glyphs: Record<string, string> = {
   K: '♔',

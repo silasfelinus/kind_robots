@@ -15,7 +15,7 @@ import {
   type SfDraftRules,
   type SfDraftSeat,
 } from './draftMatch'
-import { sfEncounterCard } from './draftContent'
+import { sfEncounterCard, type SfContentEdition } from './draftContent'
 import { SF_ACTIVITY_BOARD, SF_OCCUPIED_AT, type SfDraftStat } from './locations'
 import { sfStarterDeal, sfHandCandidates } from './starter'
 
@@ -176,10 +176,11 @@ export function sfRunExperiment(
   seats: 2 | 3 | 4,
   rules: Partial<SfDraftRules> = {},
   startSeed = 1,
+  edition: SfContentEdition = 1,
 ) {
   if (!Number.isSafeInteger(games) || games < 1 || games > 100000 ||
       !Number.isSafeInteger(startSeed) || startSeed < 1 ||
-      !Number.isSafeInteger(startSeed + games - 1) || ![2, 3, 4].includes(seats))
+      !Number.isSafeInteger(startSeed + games - 1) || ![2, 3, 4].includes(seats) || ![1, 2].includes(edition))
     throw new Error('Invalid experiment configuration')
   const appearances = counter(SF_BOT_STYLES)
   const wins = counter(SF_BOT_STYLES)
@@ -224,7 +225,7 @@ export function sfRunExperiment(
         )[0]!
       return options[(seed + seat * 3) % options.length]!
     })
-    const game = sfNewCityGame(seed, players, [], rules)
+    const game = sfNewCityGame(seed, players, [], rules, edition)
     let leaders: number[] = []
     const apply = (seat: number, command: SfCityCommand) => {
       if (!sfCityCommand(game, seat, command))
@@ -328,7 +329,7 @@ export function sfRunExperiment(
     }
   }
   return {
-    games, seats, startSeed, rules, appearances, wins, formTwo, formThree,
+    games, seats, startSeed, edition, rules, appearances, wins, formTwo, formThree,
     alignment, leadingAttributes, lanes, claims, contestedClaims, comebackWins,
     villainWins, emptyRounds, noConflictRounds, psychicWindows, roles, roleTwo,
     roleThree, armorSpent, finalArmor, finalCredits, gadgetsUsed, renownTotal,

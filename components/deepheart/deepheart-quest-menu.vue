@@ -1,13 +1,17 @@
 <template>
   <button
     type="button"
-    class="btn btn-ghost rounded-2xl border border-base-content/15"
+    :class="
+      buttonClass ?? 'btn btn-ghost rounded-2xl border border-base-content/15'
+    "
     data-testid="dh-quests"
     aria-haspopup="dialog"
     @click="openQuests"
   >
-    <Icon name="kind-icon:book-open" class="size-5" />
-    Quests
+    <slot>
+      <Icon name="kind-icon:book-open" class="size-5" />
+      Quests
+    </slot>
   </button>
   <dialog
     ref="dialog"
@@ -51,6 +55,7 @@ import { useUserStore } from '~/stores/userStore'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { performFetch } from '~/stores/utils'
 
+defineProps<{ buttonClass?: string }>()
 const dialog = ref<HTMLDialogElement | null>(null)
 const opened = ref(false)
 const syncing = ref(false)

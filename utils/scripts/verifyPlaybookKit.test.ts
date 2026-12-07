@@ -296,7 +296,7 @@ for (const dir of ['components/playbook-kit', 'components/playbook-forge'])
 assert.match(shell, /class="pf-console pk-shell/)
 assert.match(
   shell,
-  /<header-page-bar :console-theme="spec\.theme \?\? 'forge'">[\s\S]*?aria-label="Playbook panes"[\s\S]*?<\/header-page-bar>/,
+  /<header-page-bar v-else :console-theme="spec\.theme \?\? 'forge'">[\s\S]*?aria-label="Playbook panes"[\s\S]*?<\/header-page-bar>/,
   'the kit header rides the shared console system bar in the kit theme',
 )
 

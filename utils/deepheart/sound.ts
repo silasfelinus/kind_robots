@@ -5,6 +5,8 @@ import {
   type MusicLoop,
 } from '../arcade/sound'
 import type { RunState } from './types'
+import type { SoloDelveState } from './deckbuilding/soloDelve'
+import type { DEEPHEART_COMPETITIVE_RULES } from './deckbuilding/competitiveDelve'
 
 export type DeepheartMood =
   'title' | 'ossuary' | 'drowned' | 'ember' | 'combat' | 'campfire' | 'ending'
@@ -132,6 +134,47 @@ export function deepheartAudioFrame(run: RunState | null, screen: string) {
 }
 
 export type DeepheartAudioFrame = ReturnType<typeof deepheartAudioFrame>
+type CompetitiveBoard = ReturnType<
+  typeof DEEPHEART_COMPETITIVE_RULES.playerView
+>
+
+/** Public views only; do not emit private match state or replay old cues. */
+export function newDelveAudioMood(
+  solo: SoloDelveState | null,
+  board: CompetitiveBoard | null,
+  finished: boolean,
+): DeepheartMood {
+  if (finished) return 'ending'
+  if (solo?.phase === 'combat' || board?.own?.phase === 'fight') return 'combat'
+  if (solo?.phase === 'camp') return 'campfire'
+  const depth = solo?.depth ?? board?.depth
+  return depth === 3
+    ? 'ember'
+    : depth === 2
+      ? 'drowned'
+      : depth === 1
+        ? 'ossuary'
+        : 'title'
+}
+export function newDelveActionCue(
+  command: string,
+  outcome: 'victory' | 'defeat' | null,
+): DeepheartCue {
+  if (outcome) return outcome === 'victory' ? 'victory' : 'fallen'
+  if (command === 'fight' || command === 'play' || command === 'end-turn')
+    return 'strike'
+  if (command === 'heal' || command === 'leave') return 'rest'
+  if (
+    command === 'buy' ||
+    command === 'take' ||
+    command === 'evolve' ||
+    command === 'room' ||
+    command === 'open' ||
+    command === 'solve'
+  )
+    return 'discovery'
+  return 'descent'
+}
 
 export function deepheartMood(frame: DeepheartAudioFrame): DeepheartMood {
   if (!frame.active) return 'title'

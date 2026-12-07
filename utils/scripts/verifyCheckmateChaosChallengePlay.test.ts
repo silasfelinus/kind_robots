@@ -2,11 +2,17 @@ import assert from 'node:assert/strict'
 import { CAMPAIGNS, PUZZLES } from '../checkmateChaos/campaigns'
 import { CARD_PUZZLES } from '../checkmateChaos/campaignExtras'
 import {
+  chooseChallengeCpuTurn,
+  chooseVariantCpuTurn,
+} from '../checkmateChaos/cpu'
+import { variantOutcome } from '../checkmateChaos/legalTurns'
+import {
   startEncounter,
   startCardPuzzle,
   challengeTurns,
   applyChallengeTurn,
   challengeHint,
+  challengeAdvice,
   replayChallenge,
   challengeCpuTurn,
   startStory,
@@ -22,6 +28,7 @@ for (const puzzle of PUZZLES) {
   const before = JSON.stringify(start)
   const hint = challengeHint(start)
   assert.ok(hint, puzzle.id)
+  assert.deepEqual(challengeAdvice(start), hint)
   const won = applyChallengeTurn(start, hint)
   assert.equal(won.result?.outcome, 'success', puzzle.id)
   assert.deepEqual(replayChallenge('story', puzzle.id, won.history), won)
@@ -64,21 +71,64 @@ for (const puzzle of CARD_PUZZLES) {
   assert.equal(applyChallengeTurn(state, ordinary).result?.outcome, 'failure')
 }
 let tested = 0
+let battles = 0
 for (const world of CAMPAIGNS) {
   for (const encounter of world.chapters) {
     tested++
     const start = startEncounter(encounter.id)
     assert.equal(start.board.scenario, encounter.scenario ?? null)
     if (encounter.objective.kind !== 'checkmate') continue
-    const first = challengeTurns(start).next()
-    assert.ok(!first.done, encounter.id)
-    const next = applyChallengeTurn(start, first.value)
-    if (!next.result) {
-      const cpu = challengeCpuTurn(next)
-      assert.ok(cpu, encounter.id)
-      const response = applyChallengeTurn(next, cpu)
-      assert.equal(response.board.ply, 2)
+    const advice = challengeAdvice(start)
+    assert.ok(advice, encounter.id + ': battle advice available')
+    assert.doesNotThrow(() => applyChallengeTurn(start, advice))
+    let state = start
+    for (let ply = 0; ply < encounter.maxPlies && !state.result; ply++) {
+      const actor = state.board.position.t
+      // Exercise the authored CPU difficulty on its opening reply. Use
+      // the bounded easy policy thereafter to keep the CI smoke test fast.
+      const turn =
+        ply === 1
+          ? challengeCpuTurn(state)
+          : chooseVariantCpuTurn(
+              { board: state.board, cards: [], mode: 'constructed' },
+              'easy',
+            )
+      assert.ok(turn, encounter.id + ': live encounter needs a legal turn')
+      const previous = state
+      state = applyChallengeTurn(state, turn)
+      assert.equal(state.board.ply, ply + 1, encounter.id)
+      assert.equal(state.board.position.t, -actor, encounter.id)
+      assert.equal(previous.history.length, ply, encounter.id)
+      assert.equal(state.history.length, ply + 1, encounter.id)
     }
+    assert.ok(state.result, encounter.id + ': must reach a terminal result')
+    const terminal = variantOutcome(state.board, [], encounter.maxPlies)
+    assert.ok(terminal, encounter.id)
+    if (terminal.kind === 'checkmate') {
+      assert.equal(
+        state.result.outcome,
+        terminal.winner === state.player ? 'success' : 'failure',
+        encounter.id,
+      )
+    } else {
+      assert.equal(state.result.outcome, 'failure', encounter.id)
+      assert.equal(
+        state.result.reason,
+        terminal.reason === 'ply-limit' ? 'limit' : 'draw',
+        encounter.id,
+      )
+    }
+    assert.deepEqual(
+      replayChallenge('story', encounter.id, state.history),
+      state,
+    )
+    assert.equal(challengeTurns(state).next().done, true)
+    assert.equal(challengeCpuTurn(state), null)
+    assert.equal(challengeHint(state), null)
+    assert.equal(challengeAdvice(state), null)
+    assert.throws(() => applyChallengeTurn(state, state.history[0]!))
+    console.log(encounter.id, state.board.ply, state.result)
+    battles++
   }
   for (const pact of world.pacts) {
     let run = startStory(world.id, pact.id)
@@ -106,6 +156,17 @@ for (const world of CAMPAIGNS) {
   }
 }
 assert.equal(tested, 15)
+assert.equal(battles, 9)
 console.log(
-  'Checkmate Chaos: 12 puzzles, 15 encounters and six story routes passed',
+  'Checkmate Chaos: 12 puzzles, nine complete battle simulations and six story routes passed',
 )
+
+const matingPosition = startEncounter('first-sprinkle')
+for (const difficulty of ['easy', 'normal', 'hard'] as const) {
+  const move = chooseChallengeCpuTurn(matingPosition.board, difficulty)
+  assert.ok(move)
+  assert.equal(
+    applyChallengeTurn(matingPosition, move).result?.outcome,
+    'success',
+  )
+}

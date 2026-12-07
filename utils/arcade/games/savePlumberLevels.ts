@@ -168,6 +168,13 @@ export type StageDef = {
    */
   buoyGear?: boolean
   /**
+   * The Golden Gear waits in a sluice-sealed nook of a canopy crown (3-1
+   * Apricot Slope) that opens only while three scale plates up its branches
+   * each hold a springfruit. Exempt from the plain-move gear check, which
+   * instead proves the gear is out of plain reach.
+   */
+  canopyGear?: boolean
+  /**
    * A run of sinking piers over open water: each pier (two tiles wide, its
    * left column listed) settles under her weight and bobs back up once she
    * leaves it, and the cross-current across columns `from`..`to` pushes her
@@ -311,6 +318,19 @@ export type StageDef = {
    * picking up speed while they are on a slope.
    */
   slopeRush?: { from: number; to: number; wake: number }
+  /**
+   * One-way ledges only the autopilot sees (3-1 Apricot Slope's spring-hare
+   * Test): the attract demo and the clear-time pilot cannot time a hare
+   * stomp, so, like the tide locks, they climb a plain staircase instead.
+   * Real runs and the static reachability checks never get these ledges.
+   */
+  pilotLedges?: { row: number; from: number; to: number }[]
+  /**
+   * A hare hutch (3-1 Apricot Slope's Test): spring hares spawned between
+   * columns `from` and `to` stay inside them, so a hare chasing her can never
+   * wander off or plug the doorway and strand the bounce chain.
+   */
+  hareHutch?: { from: number; to: number }
   wildwater?: WildwaterDef
   /** Connected Hush House rooms; their rising drips identify the forward door. */
   mazeRooms?: readonly MazeRoom[]
@@ -1662,10 +1682,85 @@ export const WORLD_TWO: StageDef[] = [
   },
 ]
 
+/**
+ * Apricot Slope's canopy crown (GEN2-WORLDS 3-1 secret): a hilltop stump pipe
+ * leads into a sealed crown past the flag. Three springfruit grow on its floor
+ * and a scale plate waits on the floor, the low branch and the high branch;
+ * the Golden Gear sits in a nook behind a sluice that lifts only while all
+ * three plates hold a fruit. Each branch is six tiles over the last (a plain
+ * jump rises about five, a fruit bounce about eleven), so she throws one fruit
+ * onto the floor plate, bounces up carrying a second for the low plate, and
+ * carries the third up the two-fruit chain to the high plate. The sluice, not
+ * height, keeps the Gear: a Springstep jump cannot skip the chain.
+ */
+export const APRICOT_CROWN = {
+  entry: { col: 150, row: 17 },
+  exit: { col: 357, row: 22 },
+  left: 356,
+  right: 368,
+  roof: 0,
+  floor: 22,
+  fruits: [359, 360, 361],
+  low: { row: 16, from: 363, to: 367 },
+  high: { row: 10, from: 363, to: 367 },
+  /** Plate cells: each sits on the floor or a branch below it. */
+  plates: [
+    { col: 363, row: 21 },
+    { col: 364, row: 15 },
+    { col: 365, row: 9 },
+  ],
+  gear: { col: 367, row: 2 },
+  /** The nook's sluice cells (Z) beside and under the Gear. */
+  sluice: [
+    { col: 366, row: 1 },
+    { col: 366, row: 2 },
+    { col: 366, row: 3 },
+    { col: 367, row: 3 },
+  ],
+} as const
+
+/**
+ * Apricot Slope's Test (GEN2-WORLDS 3-1): a spring-hare bounce chain up a
+ * cliff. Past the gap's checkpoint she drops into a basin and walks through a
+ * floor-level doorway into a six-wide shaft against the cliff. One hare hops
+ * on the shaft floor and another on a one-way ledge halfway up; each tier is
+ * nine tiles, about a tile and a half beyond a Springstep jump (seven and a
+ * half) but inside a hare stomp's bounce (about ten), so she stomps the floor
+ * hare up to the ledge, then the ledge hare up onto the cliff top. Both hares
+ * live in a hutch (the shaft's columns), so neither can wander out of the
+ * doorway, and her rising bounce butts the ledge hare aside instead of
+ * hurting her.
+ */
+export const APRICOT_HARE_CLIFF = {
+  /** The landing past the gap, raised a tile, with its checkpoint. */
+  step: { from: 235, to: 237, top: 18 },
+  checkpoint: { col: 236, row: 17 },
+  /** A walled basin at the shaft floor's level: no sill to jump from. */
+  pit: { from: 238, to: 243 },
+  /** Full-height wall with a doorway at the basin floor (rows 18-22). */
+  wall: { col: 244, doorTop: 18 },
+  shaft: { from: 245, to: 250, floor: 23 },
+  ledge: { row: 14, from: 245, to: 250 },
+  hares: [
+    { col: 247, row: 22 },
+    { col: 248, row: 13 },
+  ],
+  cliff: { from: 251, to: 255, top: 5 },
+  coins: { row: 4, from: 252, to: 254 },
+  /** The autopilot's plain staircase up the shaft (never in real runs). */
+  pilotLedges: [20, 17, 11, 8].map((row) => ({ row, from: 245, to: 250 })),
+} as const
+
 export const WORLD_THREE: StageDef[] = [
   {
     code: '3-1',
     name: 'Apricot Slope',
+    canopyGear: true,
+    pilotLedges: [...APRICOT_HARE_CLIFF.pilotLedges],
+    hareHutch: {
+      from: APRICOT_HARE_CLIFF.shaft.from,
+      to: APRICOT_HARE_CLIFF.shaft.to,
+    },
     wildwater: {
       name: 'Harvest Wind',
       tap: { col: 78, row: 5 },
@@ -1699,7 +1794,67 @@ export const WORLD_THREE: StageDef[] = [
       '#########D##D############################................################################################################################################################################################################..................########################################################################################################################',
       '#########################################................################################################################################################################################################################..................########################################################################################################################',
       '#########################################................################################################################################################################################################################..................########################################################################################################################',
-    ],
+    ].map((line, row) => {
+      const crown = APRICOT_CROWN
+      const cells = [...line]
+      // The old ledge-top Gear becomes coins; the Gear moves into the crown.
+      if (row === 4) cells[155] = 'o'
+      if (row === crown.entry.row) cells[crown.entry.col] = 'D'
+      const hc = APRICOT_HARE_CLIFF
+      for (let col: number = hc.step.from; col <= hc.step.to; col++)
+        cells[col] = row >= hc.step.top ? '#' : '.'
+      if (row === hc.checkpoint.row) cells[hc.checkpoint.col] = 'K'
+      for (let col: number = hc.pit.from; col <= hc.pit.to; col++)
+        cells[col] = row >= hc.shaft.floor ? '#' : '.'
+      cells[hc.wall.col] =
+        row >= hc.wall.doorTop && row < hc.shaft.floor ? '.' : '#'
+      for (let col: number = hc.shaft.from; col <= hc.shaft.to; col++) {
+        let cell = row >= hc.shaft.floor ? '#' : '.'
+        if (row === hc.ledge.row) cell = '='
+        if (hc.hares.some((h) => h.col === col && h.row === row)) cell = 'h'
+        cells[col] = cell
+      }
+      for (let col: number = hc.cliff.from; col <= hc.cliff.to; col++) {
+        let cell = row >= hc.cliff.top ? '#' : '.'
+        if (row === hc.coins.row && col >= hc.coins.from && col <= hc.coins.to)
+          cell = 'o'
+        cells[col] = cell
+      }
+      cells.push(line[line.length - 1]!)
+      for (let col: number = crown.left; col <= crown.right; col++) {
+        let cell = '.'
+        if (
+          row <= crown.roof ||
+          row > crown.floor ||
+          col === crown.left ||
+          col === crown.right
+        )
+          cell = 'B'
+        else if (row === crown.floor) cell = '#'
+        else if (
+          (row === crown.low.row &&
+            col >= crown.low.from &&
+            col <= crown.low.to) ||
+          (row === crown.high.row &&
+            col >= crown.high.from &&
+            col <= crown.high.to)
+        )
+          cell = '='
+        else if (
+          row === crown.floor - 1 &&
+          (crown.fruits as readonly number[]).includes(col)
+        )
+          cell = 'x'
+        else if (row === crown.gear.row && col === crown.gear.col) cell = '*'
+        else if (row === crown.gear.row - 1 && col === crown.gear.col)
+          cell = 'B'
+        if (crown.plates.some((p) => p.col === col && p.row === row)) cell = '_'
+        if (crown.sluice.some((z) => z.col === col && z.row === row)) cell = 'Z'
+        if (row === crown.exit.row && col === crown.exit.col) cell = 'E'
+        cells.push(cell)
+      }
+      return cells.join('')
+    }),
   },
   {
     code: '3-2',

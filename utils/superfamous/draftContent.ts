@@ -5,8 +5,8 @@ import {
 } from './expandedEncounters'
 import type { SfDraftStat } from './locations'
 
-export type SfContentEdition = 1 | 2
-export const SF_CONTENT_EDITION = 2 as const
+export type SfContentEdition = 1 | 2 | 3
+export const SF_CONTENT_EDITION = 3 as const
 
 export interface SfEncounterEffect {
   armor?: number
@@ -385,8 +385,8 @@ export function sfNewContentState(
   })
   return {
     piles: {
-      unknown: pile(edition === 2 ? SF_EXPANDED_UNKNOWN_DECK : SF_UNKNOWN_DECK),
-      patrol: pile(edition === 2 ? SF_EXPANDED_PATROL_DECK : SF_PATROL_DECK),
+      unknown: pile(edition >= 2 ? SF_EXPANDED_UNKNOWN_DECK : SF_UNKNOWN_DECK),
+      patrol: pile(edition >= 2 ? SF_EXPANDED_PATROL_DECK : SF_PATROL_DECK),
       gear: pile(SF_GADGET_DECK),
     },
     offers: {},

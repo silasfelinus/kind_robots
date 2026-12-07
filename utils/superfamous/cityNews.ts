@@ -1,5 +1,6 @@
 import type { SfCityGame } from './cityGame'
-import type { SfDraftMatch } from './draftMatch'
+import { sfRunnerUpSeat, type SfDraftMatch } from './draftMatch'
+import { sfCityAwardView } from './cityAwards'
 import { SF_GADGET_DECK } from './draftContent'
 import { sfActivity, type SfActivityId } from './locations'
 import { sfNpc } from './deck'
@@ -13,6 +14,7 @@ export interface SfNewsResult {
   result: 'won' | 'tied' | 'missed'
   cleared: number
   ordinary: boolean
+  runnerUp?: true
 }
 
 export interface SfNewsEdition {
@@ -37,6 +39,10 @@ export function sfNewsEdition(match: SfDraftMatch): SfNewsEdition {
             : 'missed',
         cleared: grant?.cleared ?? 0,
         ordinary: grant?.ordinary ?? false,
+        ...(match.rules.runnerUpCredit &&
+        sfRunnerUpSeat(match, outcome) === showing.seat
+          ? { runnerUp: true as const }
+          : {}),
       },
     ]
   })
@@ -55,6 +61,8 @@ export function sfNewsHeadline(result: SfNewsResult, name: string): string {
     return `${name} clears ${result.cleared} threat tokens at ${lane}.`
   if (result.result === 'tied')
     return `Deadlock at ${lane}: ${name} misses the cut on a tie.`
+  if (result.runnerUp)
+    return `${name} takes the runner-up Credit at ${lane}.`
   if (result.result === 'missed') return `${name} leaves ${lane} empty-handed.`
   return result.ordinary
     ? `${name} takes a spot at ${lane}.`
@@ -79,6 +87,7 @@ export function sfFinalDossier(game: SfCityGame) {
       name: npc.alias,
       placement: index + (finale.villainFirst ? 2 : 1),
       renown: player.renown,
+      awards: sfCityAwardView(game).filter((award) => award.result?.seat === seat),
       alignment: player.alignment,
       form: player.form,
       biography: sfBiography(identity, player.form, game.powers[seat]!.face),

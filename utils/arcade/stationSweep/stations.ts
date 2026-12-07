@@ -31,8 +31,10 @@ export type RoomKind =
 export type DoorKind = RoomKind | 'vent'
 /** A hazard a control room can switch off for the whole station. */
 export type Switchable = 'sprinklers' | 'conveyors' | 'steam' | 'lights'
-export type BossId = 'motherGloop' | 'kraken' | 'professorPuff' | 'cargoCrab' | 'bigBouncy'
-export type JobId = 'seedVault' | 'spinCycle' | 'lightsOn' | 'inventory' | 'gymClass'
+export type BossId =
+  'motherGloop' | 'kraken' | 'professorPuff' | 'cargoCrab' | 'bigBouncy'
+export type JobId =
+  'seedVault' | 'spinCycle' | 'lightsOn' | 'inventory' | 'gymClass'
 export type LookId = 'greenhouse' | 'laundry' | 'steel' | 'gym'
 
 export type Door = {
@@ -629,7 +631,12 @@ export function stationProblems(plan: StationPlan): string[] {
     plan.decks.reduce((n, d) => n + (d.cargo?.length ?? 0), 0) !== 3
   )
     problems.push(`${plan.name}: inventory needs three crates`)
-  if (plan.job === 'gymClass' && plan.decks.some((d) => !d.lowGravity || !d.trampolines?.length || !d.rings?.length))
+  if (
+    plan.job === 'gymClass' &&
+    plan.decks.some(
+      (d) => !d.lowGravity || !d.trampolines?.length || !d.rings?.length,
+    )
+  )
     problems.push(`${plan.name}: missing gym equipment`)
   return problems
 }

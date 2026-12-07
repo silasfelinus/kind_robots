@@ -2023,7 +2023,9 @@ class StationSweep implements ArcadeGameInstance {
   private gravity(deck: Deck): number {
     if (!deck.lowGravity) return GRAVITY
     const b = deck.bosses.find((boss) => boss.kind === 'bigBouncy')
-    const flip = b ? b.phase === 3 && Math.floor(b.t / 300) % 2 === 1 : Math.floor(this.tick / 300) % 2 === 1
+    const flip = b
+      ? b.phase === 3 && Math.floor(b.t / 300) % 2 === 1
+      : Math.floor(this.tick / 300) % 2 === 1
     return flip ? -0.09 : 0.09
   }
 
@@ -2104,7 +2106,11 @@ class StationSweep implements ArcadeGameInstance {
     if (m.y >= FLOOR || landedOnCrate) {
       m.y = landedOnCrate ? crateTop : FLOOR
       m.vy = 0
-      if (!inverted && previousY < FLOOR && this.cur.trampolines.some((x) => Math.abs(x - m.x) < 22)) {
+      if (
+        !inverted &&
+        previousY < FLOOR &&
+        this.cur.trampolines.some((x) => Math.abs(x - m.x) < 22)
+      ) {
         m.vy = JUMP_VY * 1.5
         m.onGround = false
         this.sound.play('blip')
@@ -3627,7 +3633,10 @@ class StationSweep implements ArcadeGameInstance {
     }
     if (j.id === 'gymClass') {
       if (Math.floor(this.tick / 300) % 2 === 1) j.ticks++
-      if (j.ticks > 0 && this.decks.filter((d) => d.room?.kind !== 'boss').every((d) => d.clean))
+      if (
+        j.ticks > 0 &&
+        this.decks.filter((d) => d.room?.kind !== 'boss').every((d) => d.clean)
+      )
         this.jobDone('GYM CLASS COMPLETE!', 'EVERY DECK CLEAN THROUGH THE FLIP')
       return
     }
@@ -3679,7 +3688,11 @@ class StationSweep implements ArcadeGameInstance {
       b.phase = 3
       b.t = 0
       b.hp = BIG_BOUNCY.finalHp
-      this.banner = { text: 'GRAVITY FLIPS!', sub: 'SWEEP THE BIG BOUNCE', ticks: 150 }
+      this.banner = {
+        text: 'GRAVITY FLIPS!',
+        sub: 'SWEEP THE BIG BOUNCE',
+        ticks: 150,
+      }
       return
     }
     b.x = this.deckW / 2 + Math.sin(b.t / 70) * (this.deckW / 2 - 45)
@@ -3891,7 +3904,8 @@ class StationSweep implements ArcadeGameInstance {
         )
           return b
       } else if (b.kind === 'bigBouncy') {
-        if (b.phase !== 2 && Math.hypot(x - b.x, y - this.bouncyY(b)) < 24) return b
+        if (b.phase !== 2 && Math.hypot(x - b.x, y - this.bouncyY(b)) < 24)
+          return b
       } else if (b.kind === 'professorPuff' || b.kind === 'cargoCrab') {
         if (Math.abs(x - b.x) < 27 && y >= FLOOR - 44) return b
       } else {
@@ -3924,12 +3938,21 @@ class StationSweep implements ArcadeGameInstance {
       if (b.phase === 1 && b.hp <= BIG_BOUNCY.splitAt) {
         b.phase = 2
         for (const dx of [-65, -22, 22, 65]) {
-          const half = newCritter('bounceBall', 0, Math.max(12, Math.min(this.deckW - 12, b.x + dx)), this.bouncyY(b))
+          const half = newCritter(
+            'bounceBall',
+            0,
+            Math.max(12, Math.min(this.deckW - 12, b.x + dx)),
+            this.bouncyY(b),
+          )
           half.tag = true
           half.vy = dx < 0 ? -5.6 : 3.8
           this.critters.push(half)
         }
-        this.banner = { text: 'FOUR BOUNCING HALVES!', sub: 'SWEEP THEM ALL', ticks: 120 }
+        this.banner = {
+          text: 'FOUR BOUNCING HALVES!',
+          sub: 'SWEEP THEM ALL',
+          ticks: 120,
+        }
       } else if (b.phase === 3 && b.hp <= 0) this.bossSwept(b)
       return
     }
@@ -4756,7 +4779,14 @@ class StationSweep implements ArcadeGameInstance {
       g.stroke()
       g.lineWidth = 1
     }
-    if (d.lowGravity) drawText(g, this.gravity(d) < 0 ? 'GRAVITY UP' : 'LOW GRAVITY', left + 8, CEILING + 6, { color: RAMPS.gold[4], outline: INK })
+    if (d.lowGravity)
+      drawText(
+        g,
+        this.gravity(d) < 0 ? 'GRAVITY UP' : 'LOW GRAVITY',
+        left + 8,
+        CEILING + 6,
+        { color: RAMPS.gold[4], outline: INK },
+      )
     for (const x of d.craneHooks) {
       const phase = hazardPhase(this.tick, x, 300)
       const drop = phase >= 260 ? 0 : 60
@@ -4846,7 +4876,19 @@ class StationSweep implements ArcadeGameInstance {
           : DECK_LOOKS
     const theme = this.corridorOf(deck) % set.length
     const look = set[theme]!
-    return { look: this.plan.look === 'gym' ? { ...look, trim: RAMPS.pink, floor: shade(RAMPS.sky, RAMPS.night[0], 0.4), planet: RAMPS.teal } : look, key: `${this.plan.look}-${theme}`, theme }
+    return {
+      look:
+        this.plan.look === 'gym'
+          ? {
+              ...look,
+              trim: RAMPS.pink,
+              floor: shade(RAMPS.sky, RAMPS.night[0], 0.4),
+              planet: RAMPS.teal,
+            }
+          : look,
+      key: `${this.plan.look}-${theme}`,
+      theme,
+    }
   }
 
   /** A boss in its room. */

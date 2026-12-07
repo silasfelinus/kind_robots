@@ -231,7 +231,9 @@ export const FAMILIES: Record<Family, FamilyDef> = {
   },
   tumbler: {
     name: 'TUMBLER',
-    stages: [0, 1, 2].map(() => stage('TUMBLER', 3, 16, 9, 450, 4, 1, 9)) as unknown as FamilyDef['stages'],
+    stages: [0, 1, 2].map(() =>
+      stage('TUMBLER', 3, 16, 9, 450, 4, 1, 9),
+    ) as unknown as FamilyDef['stages'],
     does: 'FLOATS IN ARCS THROUGH THE GYM',
     tell: 'SPINS BEFORE CHANGING COURSE',
     answer: 'BUBBLE GRENADE, THEN SWEEP',
@@ -241,7 +243,9 @@ export const FAMILIES: Record<Family, FamilyDef> = {
   },
   bounceBall: {
     name: 'BOUNCE-BALL',
-    stages: [0, 1, 2].map(() => stage('BOUNCE-BALL', 2, 17, 10, 450, 4, 1, 9)) as unknown as FamilyDef['stages'],
+    stages: [0, 1, 2].map(() =>
+      stage('BOUNCE-BALL', 2, 17, 10, 450, 4, 1, 9),
+    ) as unknown as FamilyDef['stages'],
     does: 'BOUNCES BETWEEN FLOOR AND CEILING',
     tell: 'SQUASHES BEFORE EACH BOUNCE',
     answer: 'SWEEP AT THE BOTTOM OF THE BOUNCE',
@@ -295,7 +299,11 @@ export const FLOOR_HATCH: ReadonlyArray<{
     weight: { start: 0.65, step: 0, limit: 0.65 },
   },
   { family: 'tumbler', from: 5, weight: { start: 0.75, step: 0, limit: 0.75 } },
-  { family: 'bounceBall', from: 5, weight: { start: 0.75, step: 0, limit: 0.75 } },
+  {
+    family: 'bounceBall',
+    from: 5,
+    weight: { start: 0.75, step: 0, limit: 0.75 },
+  },
 ]
 
 /**

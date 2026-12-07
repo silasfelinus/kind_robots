@@ -1066,7 +1066,9 @@ console.log('verifyCabinetStationSweepRooms: ok')
     strikeBoss(b: Boss, x: number, y: number, damage: number): void
     updateBosses(): void
     updateJob(): void
-    decks: Array<Deck & { lowGravity: boolean; trampolines: number[]; rings: number[] }>
+    decks: Array<
+      Deck & { lowGravity: boolean; trampolines: number[]; rings: number[] }
+    >
   }
   place(inner, 0, 350)
   probe.use(0)

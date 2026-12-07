@@ -1436,7 +1436,7 @@ export const SLIME_CITY_ART = {
     'merc-colossus-sock-desk@3': 287411,
     'merc-colossus-denture-desk@2': 287374,
     'merc-colossus-denture-desk@3': 287376,
-    'merc-colossus-leash-desk@2': 284381,
+    'merc-colossus-leash-desk@2': 287423,
     'merc-colossus-leash-desk@3': 287417,
     // 2026-12-03 PT mythic wave (t-084): 31 of 40 L2/L3 stages; the 9
     // rejects (lettering, white side bars, split panels, children in the

@@ -812,6 +812,55 @@ function bloodBoard(units: ClashUnit[]): ClashState {
   const l2 = playClash(low, 'player', 'splice-runner', 2, 1)
   assert.ok(!('choice' in l2.commands.at(-1)!))
 }
+// Hookmother Gristle (Silas, 2026-12-07 PT: "some weird effect on image 2",
+// LV3 "underwhelming"): she no longer levels herself up on arrival; she keeps
+// each level she drags down as +1 power and +2 life, and LV3 takes from the
+// whole lane.
+{
+  const id = 's2-exchange-invisible-lien'
+  const exchangeBoard = (units: ClashUnit[]): ClashState => {
+    const s = createClash('exchange', 'riot', 11)
+    s.units = units
+    s.nextUid = 100
+    s.round = 3
+    s.plays.player = 0
+    return s
+  }
+  const base2 = mine(cast(exchangeBoard([]), id, 2, 2), id)!
+  const l2 = cast(
+    exchangeBoard([fighter('enemy', 2, 1, { level: 2 })]),
+    id,
+    2,
+    2,
+  )
+  assert.equal(at(l2, 1)!.level, 1, 'the foe across drops a level')
+  assert.equal(mine(l2, id)!.level, 2, 'she stays level two')
+  assert.equal(mine(l2, id)!.attack, base2.attack + 1)
+  assert.equal(mine(l2, id)!.maxHp, base2.maxHp + 2)
+  const nothing = cast(exchangeBoard([fighter('enemy', 2, 1)]), id, 2, 2)
+  assert.equal(
+    mine(nothing, id)!.maxHp,
+    base2.maxHp,
+    'a level-one foe has no level to take',
+  )
+  const base3 = mine(cast(exchangeBoard([]), id, 2, 3), id)!
+  const l3 = cast(
+    exchangeBoard([
+      fighter('enemy', 1, 1, { level: 2 }),
+      fighter('enemy', 2, 2, { level: 3 }),
+      fighter('enemy', 3, 3),
+    ]),
+    id,
+    2,
+    3,
+  )
+  assert.deepEqual(
+    [1, 2, 3].map((uid) => at(l3, uid)!.level),
+    [1, 2, 1],
+  )
+  assert.equal(mine(l3, id)!.attack, base3.attack + 2, 'two levels taken')
+  assert.equal(mine(l3, id)!.maxHp, base3.maxHp + 4)
+}
 // Back to the Wild: +3 life, and +2 power with no ally beside it.
 {
   const id = 's3-catgirls-escaped-tiger'

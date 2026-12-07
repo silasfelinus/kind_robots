@@ -134,6 +134,10 @@ export type EvoAction =
   /** Fighters drop one level (never below 1), losing that stage's stats and
    * abilities. */
   | { do: 'devolve'; to: EvoScope }
+  /** Silas, 2026-12-07 PT, on Hookmother Gristle: level theft that pays out.
+   * Rival fighters drop one level; for each level actually taken, the
+   * fighter keeps lasting power and life. */
+  | { do: 'steal'; to: EvoScope; power: number; life: number }
   /** Knock out an already-wounded rival at or below this remaining life. */
   | { do: 'execute'; threshold: number; to: 'target' }
   /** A seeded gamble: `p` percent chance to run `then`. */
@@ -364,6 +368,11 @@ export const handSize = (n: number, whose: 'own' | 'rival'): EvoAction => ({
 })
 export const banish = (to: EvoScope): EvoAction => ({ do: 'banish', to })
 export const devolve = (to: EvoScope): EvoAction => ({ do: 'devolve', to })
+export const steal = (
+  to: EvoScope,
+  powerGain: number,
+  lifeGain: number,
+): EvoAction => ({ do: 'steal', to, power: powerGain, life: lifeGain })
 export const execute = (threshold: number): EvoAction => ({
   do: 'execute',
   threshold,
@@ -553,6 +562,19 @@ export function evoActionText(a: EvoAction, subject: 'it' | 'self'): string {
           ? ''
           : 's') +
         ' one level'
+      )
+    case 'steal':
+      return (
+        who(a.to) +
+        ' drop' +
+        (PLURAL.includes(a.to) ? '' : 's') +
+        ' one level; ' +
+        (subject === 'it' ? '' : 'the wearer ') +
+        'gains +' +
+        a.power +
+        ' power, +' +
+        a.life +
+        ' life per level taken'
       )
     case 'execute':
       return 'knock out a wounded target at ' + a.threshold + ' or less life'

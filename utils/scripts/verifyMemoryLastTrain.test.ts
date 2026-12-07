@@ -21,6 +21,7 @@ import {
   compactEarthJournal,
   earnedEarthWitnessComparison,
   earnedEarthInventory,
+  earnedSecondPlatform,
   replayEarthJournal,
   type EarthJournalAction,
 } from '../memoryDungeon/earthJournal'
@@ -487,3 +488,79 @@ const afterDiscovery: EarthJournalAction[] = [
   { type: 'travel', key: '1,4' },
 ]
 assert.equal(replayEarthJournal('e04', [...afterDiscovery, consultation]), null)
+
+const platformDay: EarthJournalAction[] = [
+  { type: 'travel', key: '2,1' },
+  { type: 'packet', key: '2,1', choiceId: 'md.train.e03.wait' },
+  { type: 'travel', key: '3,1' },
+  { type: 'travel', key: '4,1' },
+  { type: 'packet', key: '4,1', choiceId: 'md.train.e03.return' },
+]
+const platformNight: EarthJournalAction[] = [{ type: 'travel', key: '2,1' }]
+const platformAction = { type: 'platform', key: '2,1' } as const
+const platformUsed = [...platformNight, platformAction]
+assert.deepEqual(earnedSecondPlatform(platformDay, platformNight, completed), {
+  available: true,
+  used: false,
+})
+assert.deepEqual(earnedSecondPlatform(platformDay, platformUsed, completed), {
+  available: false,
+  used: true,
+})
+assert.deepEqual(
+  replayEarthJournal('e04', platformUsed)?.progress,
+  replayEarthJournal('e04', platformNight)?.progress,
+)
+for (const door of TRAIN_CHOICES.e03Door)
+  for (const timetable of TRAIN_CHOICES.e03Timetable) {
+    const route = platformDay.map((action) =>
+      action.type === 'packet'
+        ? { ...action, choiceId: action.key === '2,1' ? door : timetable }
+        : action,
+    )
+    assert.equal(
+      Boolean(earnedSecondPlatform(route, platformNight, completed)),
+      door === 'md.train.e03.wait' && timetable === 'md.train.e03.return',
+    )
+  }
+assert.equal(earnedSecondPlatform(platformDay, platformNight, ['e02']), null)
+assert.equal(
+  earnedSecondPlatform(platformDay.slice(0, -1), platformNight, completed),
+  null,
+)
+assert.equal(
+  earnedSecondPlatform(
+    {
+      packetChoices: {
+        e03Door: 'md.train.e03.wait',
+        e03Timetable: 'md.train.e03.return',
+      },
+    },
+    platformNight,
+    completed,
+  ),
+  null,
+)
+assert.equal(replayEarthJournal('e04', [platformAction]), null)
+assert.equal(replayEarthJournal('e03', platformUsed), null)
+assert.equal(replayEarthJournal('e04', [...platformUsed, platformAction]), null)
+assert.equal(
+  replayEarthJournal('e04', [
+    ...platformNight,
+    { type: 'packet', key: '2,1', choiceId: 'md.train.e04.listen' },
+    platformAction,
+  ]),
+  null,
+)
+assert.deepEqual(
+  earnedSecondPlatform(
+    platformDay,
+    compactEarthJournal('e04', platformUsed),
+    completed,
+  ),
+  earnedSecondPlatform(
+    platformDay,
+    JSON.parse(JSON.stringify(platformUsed)),
+    completed,
+  ),
+)

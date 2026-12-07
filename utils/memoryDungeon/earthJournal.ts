@@ -19,12 +19,14 @@ export type EarthJournalAction =
   | { type: 'choose'; key: string; choiceId: string }
   | { type: 'packet'; key: string; choiceId: string }
   | { type: 'inventory'; key: string; target: string }
+  | { type: 'platform'; key: string }
 
 export interface EarthJournalState {
   progress: OverworldEventProgress
   position: string
   packetChoices?: Record<string, string>
   inventoryTarget?: string
+  platformConsulted?: true
 }
 
 // Categories of authored discoveries, never their contents or payout amounts.
@@ -49,6 +51,16 @@ export function earthInventoryTargets(state: EarthJournalState): string[] {
   )
 }
 
+function canConsultPlatform(state: EarthJournalState): boolean {
+  return (
+    state.progress.experience === 'e04' &&
+    state.position === '2,1' &&
+    !state.platformConsulted &&
+    !state.packetChoices?.e04Platform &&
+    state.progress.revealed.includes('1,1')
+  )
+}
+
 const MAX_EARTH_ACTIONS = 2048
 export const EARTH_JOURNAL_COMPACT_AT = 1536
 
@@ -65,6 +77,7 @@ export function replayEarthJournal(
   let position = '1,1'
   const packetChoices: Record<string, string> = {}
   let inventoryTarget: string | undefined
+  let platformConsulted: true | undefined
   for (const entry of value) {
     if (!entry || typeof entry !== 'object') return null
     const action = entry as Partial<EarthJournalAction>
@@ -105,6 +118,18 @@ export function replayEarthJournal(
       )
         return null
       inventoryTarget = action.target
+    } else if (action.type === 'platform') {
+      if (
+        action.key !== position ||
+        !canConsultPlatform({
+          progress,
+          position,
+          packetChoices,
+          platformConsulted,
+        })
+      )
+        return null
+      platformConsulted = true
     } else {
       return null
     }
@@ -114,6 +139,30 @@ export function replayEarthJournal(
     position,
     ...(Object.keys(packetChoices).length ? { packetChoices } : {}),
     ...(inventoryTarget ? { inventoryTarget } : {}),
+    ...(platformConsulted ? { platformConsulted } : {}),
+  }
+}
+
+/** Returning the timetable unread preserves the passenger's privacy.
+ * The annotated route slip is earned by staying to help the conductor.
+ */
+export function earnedSecondPlatform(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+) {
+  if (!completed.includes('e02') || !completed.includes('e03')) return null
+  const earlier = replayEarthJournal('e03', day)
+  if (
+    earlier?.packetChoices?.e03Door !== 'md.train.e03.wait' ||
+    earlier.packetChoices.e03Timetable !== 'md.train.e03.return'
+  )
+    return null
+  const changed = replayEarthJournal('e04', night)
+  if (!changed) return null
+  return {
+    available: canConsultPlatform(changed),
+    used: Boolean(changed.platformConsulted),
   }
 }
 
@@ -378,7 +427,7 @@ export function compactEarthJournal(
   }
 
   for (const action of value as EarthJournalAction[]) {
-    if (action.type === 'inventory') {
+    if (action.type === 'inventory' || action.type === 'platform') {
       if (!travelTo(action.key)) return null
       compacted.push({ ...action })
       continue
@@ -414,6 +463,7 @@ export function compactEarthJournal(
     !b ||
     verified?.position !== original.position ||
     verified?.inventoryTarget !== original.inventoryTarget ||
+    verified?.platformConsulted !== original.platformConsulted ||
     JSON.stringify(verified.packetChoices) !==
       JSON.stringify(original.packetChoices) ||
     a.revealed.length !== b.revealed.length ||

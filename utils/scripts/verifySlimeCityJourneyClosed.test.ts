@@ -58,7 +58,7 @@ for (const [name, fight] of [
 const page = read('pages/admin/slime-city.vue')
 assert.match(
   page,
-  /v-if="lab\.journeyOpen"\s+type="button"\s+:class="\{ active: activeMode === 'journey' \}"\s+data-testid="slime-journey-tab"/,
+  /v-if="lab\.journeyOpen && lab\.view !== 'home'"\s+type="button"\s+:class="\{ active: activeMode === 'journey' \}"\s+data-testid="slime-journey-tab"/,
   'the JOURNEY tab is hidden',
 )
 assert.match(page, /v-if="lab\.journeyOpen && lab\.deckFormat === 'solo'"/)

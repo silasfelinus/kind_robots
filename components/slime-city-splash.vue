@@ -1058,8 +1058,10 @@ onBeforeUnmount(() => {
   outline: 2px solid #fff4d9;
   outline-offset: 2px;
 }
+/* Silas, 2026-12-07 PT: "smaller vs, tower, and collection links". The mode
+   tiles take about a quarter of the splash, not a third. */
 .scs-content {
-  grid-template-rows: minmax(0, 1fr) minmax(0, 36%);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 24%);
   text-align: center;
 }
 .scs-head {
@@ -1117,7 +1119,7 @@ onBeforeUnmount(() => {
   align-self: stretch;
   align-items: stretch;
   min-height: 0;
-  width: min(100%, 78rem);
+  width: min(100%, 56rem);
   margin-inline: auto;
 }
 .scs-modes.no-journey {
@@ -1136,7 +1138,7 @@ onBeforeUnmount(() => {
 }
 @container slime-splash (max-aspect-ratio: 5 / 4) {
   .scs-content {
-    grid-template-rows: minmax(0, 1fr) minmax(0, 30%);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 22%);
   }
 }
 @container slime-splash (min-aspect-ratio: 5 / 4) and (max-height: 34rem) {

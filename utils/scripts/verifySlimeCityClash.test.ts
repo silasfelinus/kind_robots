@@ -233,9 +233,12 @@ assert.match(
   tutorialSheet,
   /:src="pageTutorial\.image"[\s\S]*?v-if="tutorialLocation\?\.tab\?\.tabKey === 'slime-city'"[\s\S]*?data-testid="slime-alpha-notice"[\s\S]*?to="\/play\/slime-city-feedback"[\s\S]*?\{\{ pageTutorial\.title \}\}/,
 )
+// Silas, 2026-12-07 PT: the header's title art replaces the SLIME CITY tab;
+// MORE holds the way back to the title screen.
+assert.doesNotMatch(gamePage, /sc-logo-tab/)
 assert.match(
   gamePage,
-  /class="sc-logo-tab"[\s\S]*?data-testid="slime-home-tab"/,
+  /id="slime-more-menu"[\s\S]*?data-testid="slime-home-tab"[\s\S]*?@click="goTitleScreen"/,
 )
 assert.match(gamePage, /console-theme="slime-city"/)
 assert.match(splash, /data-testid="slime-splash-decks"/)
@@ -305,7 +308,23 @@ assert.match(gamePage, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: "Practice is redundant ... change it entirely to Vs."
 assert.match(gamePage, /data-testid="slime-vs-tab"/)
 assert.doesNotMatch(gamePage, /data-testid="slime-vs-back"/)
-assert.match(gamePage, /\.sc-tabs\.fight-nav \{[^}]*flex-wrap: nowrap;/s)
+// "one row, dropdown menu if needed for space" (Silas, 2026-12-07 PT): the
+// row clips to one line and the wrapped tabs are listed under MORE.
+assert.match(
+  gamePage,
+  /\.sc-tabs \{[^}]*height: calc\(var\(--sc-tab-h\) \+ 0\.4rem\);[^}]*overflow: hidden;/s,
+)
+assert.match(gamePage, /tab\.inert = over/)
+assert.match(gamePage, /data-testid="slime-more-tab"/)
+// "those links can be removed from the header on the title splash page"
+for (const id of ['vs', 'tower', 'collection'])
+  assert.match(
+    gamePage,
+    new RegExp(
+      `v-if="[^"]*lab\\.view !== 'home'"[^>]*data-testid="slime-${id}-tab"`,
+    ),
+    `the splash header hides ${id.toUpperCase()}`,
+  )
 assert.doesNotMatch(gamePage, /\.sc-vs-back/)
 assert.match(
   gamePage,

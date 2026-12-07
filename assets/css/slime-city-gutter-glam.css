@@ -14,12 +14,12 @@
   border: 0;
   border-radius: 0;
 }
-.sc-header .sc-tabs button {
+.sc-header :is(.sc-tabs button, .sc-more-toggle) {
   border-radius: 0.12rem;
   color: #fff4d9;
   font-style: italic;
 }
-.sc-header .sc-tabs button.active {
+.sc-header :is(.sc-tabs button, .sc-more-toggle).active {
   background: #d5ff22;
   color: #170f1e;
   box-shadow: 2px 2px 0 #ff299e;

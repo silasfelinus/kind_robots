@@ -19,95 +19,137 @@
         :inline-landscape="lab.view === 'clash' || lab.view === 'home'"
       >
         <div class="sc-header" data-testid="slime-city-header">
-          <nav
-            class="sc-tabs"
-            :class="{ 'fight-nav': lab.view === 'clash' }"
-            aria-label="Slime City modes"
-          >
-            <button
-              type="button"
-              class="sc-logo-tab"
-              aria-label="Slime City title screen"
-              data-testid="slime-home-tab"
-              @click="lab.view = 'home'"
-            >
-              SLIME<span>CITY</span>
-            </button>
-            <button
-              v-if="lab.view !== 'clash'"
-              type="button"
-              :class="{ active: activeMode === 'vs' }"
-              data-testid="slime-vs-tab"
-              title="Fight the CPU, or start and track games against other players"
-              @click="lab.showVs()"
-            >
-              VS
-            </button>
-            <button
-              v-if="lab.journeyOpen"
-              type="button"
-              :class="{ active: activeMode === 'journey' }"
-              data-testid="slime-journey-tab"
-              title="One branching story, your choice of deck, with a city to explore"
-              @click="lab.showCampaign()"
-            >
-              JOURNEY
-            </button>
-            <button
-              type="button"
-              :class="{ active: activeMode === 'tower' }"
-              data-testid="slime-tower-tab"
-              @click="lab.showTower()"
-            >
-              TOWER
-            </button>
-            <button
-              type="button"
-              :class="{ active: activeMode === 'collection' }"
-              data-testid="slime-collection-tab"
-              @click="lab.showCards()"
-            >
-              COLLECTION
-            </button>
-            <button
-              type="button"
-              :class="{ active: lab.view === 'rewards' }"
-              data-testid="slime-quests-tab"
-              :aria-label="
-                slimeBoardReady
-                  ? 'Slime Board, ' + slimeBoardReady + ' available actions'
-                  : 'Slime Board'
-              "
-              @click="lab.showRewards()"
-            >
-              SLIME BOARD
-              <span
-                v-if="slimeBoardReady"
-                class="sc-board-badge"
-                data-testid="slime-quests-badge"
-                aria-hidden="true"
-                >{{ slimeBoardReady }}</span
+          <!-- Silas, 2026-12-07 PT: "Then the dashboard nav links, one row,
+               dropdown menu if needed for space" and, on the title splash,
+               "those links can be removed from the header" (its tiles already
+               open VS, Journey, Tower and Collection). The header's title art
+               replaces the old SLIME CITY tab; MORE carries the way back. -->
+          <nav class="sc-nav" aria-label="Slime City modes">
+            <div ref="tabRow" class="sc-tabs">
+              <button
+                v-if="lab.view !== 'clash' && lab.view !== 'home'"
+                type="button"
+                :class="{ active: activeMode === 'vs' }"
+                data-testid="slime-vs-tab"
+                title="Fight the CPU, or start and track games against other players"
+                @click="lab.showVs()"
               >
-            </button>
-            <button
-              v-if="lab.journeyOpen && lab.view === 'home'"
-              type="button"
-              data-testid="slime-splash-scrapbook"
-              title="Scrapbook and endings"
-              @click="openScrapbook"
-            >
-              SCRAPBOOK
-            </button>
-            <NuxtLink
-              v-if="
-                lab.view === 'home' && userStore.isLoggedIn && userStore.isAdmin
-              "
-              to="/admin/slime-city-review"
-              class="sc-admin-link"
-              data-testid="slime-admin-review-link"
-            >
-              ADMIN
-            </NuxtLink>
+                VS
+              </button>
+              <button
+                v-if="lab.journeyOpen && lab.view !== 'home'"
+                type="button"
+                :class="{ active: activeMode === 'journey' }"
+                data-testid="slime-journey-tab"
+                title="One branching story, your choice of deck, with a city to explore"
+                @click="lab.showCampaign()"
+              >
+                JOURNEY
+              </button>
+              <button
+                v-if="lab.view !== 'home'"
+                type="button"
+                :class="{ active: activeMode === 'tower' }"
+                data-testid="slime-tower-tab"
+                @click="lab.showTower()"
+              >
+                TOWER
+              </button>
+              <button
+                v-if="lab.view !== 'home'"
+                type="button"
+                :class="{ active: activeMode === 'collection' }"
+                data-testid="slime-collection-tab"
+                @click="lab.showCards()"
+              >
+                COLLECTION
+              </button>
+              <button
+                type="button"
+                :class="{ active: lab.view === 'rewards' }"
+                data-testid="slime-quests-tab"
+                :aria-label="
+                  slimeBoardReady
+                    ? 'Slime Board, ' + slimeBoardReady + ' available actions'
+                    : 'Slime Board'
+                "
+                @click="lab.showRewards()"
+              >
+                SLIME BOARD
+                <span
+                  v-if="slimeBoardReady"
+                  class="sc-board-badge"
+                  data-testid="slime-quests-badge"
+                  aria-hidden="true"
+                  >{{ slimeBoardReady }}</span
+                >
+              </button>
+              <button
+                v-if="lab.journeyOpen && lab.view === 'home'"
+                type="button"
+                data-testid="slime-splash-scrapbook"
+                title="Scrapbook and endings"
+                @click="openScrapbook"
+              >
+                SCRAPBOOK
+              </button>
+              <NuxtLink
+                v-if="
+                  lab.view === 'home' &&
+                  userStore.isLoggedIn &&
+                  userStore.isAdmin
+                "
+                to="/admin/slime-city-review"
+                class="sc-admin-link"
+                data-testid="slime-admin-review-link"
+              >
+                ADMIN
+              </NuxtLink>
+            </div>
+            <div v-if="moreShown" ref="moreWrap" class="sc-more">
+              <button
+                type="button"
+                class="sc-more-toggle"
+                :class="{ active: moreHasActive }"
+                :aria-expanded="moreOpen"
+                aria-haspopup="menu"
+                aria-controls="slime-more-menu"
+                data-testid="slime-more-tab"
+                @click="moreOpen = !moreOpen"
+              >
+                MORE <span aria-hidden="true">▾</span>
+              </button>
+              <ul
+                v-if="moreOpen"
+                id="slime-more-menu"
+                class="sc-more-menu"
+                role="menu"
+                aria-label="More Slime City modes"
+                @keydown.esc.stop="closeMore(true)"
+              >
+                <li v-for="tab in overflowTabs" :key="tab.key" role="none">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    :class="{ active: tab.active }"
+                    :data-testid="`${tab.key}-more`"
+                    @click="pickOverflow(tab.el)"
+                  >
+                    {{ tab.label }}
+                  </button>
+                </li>
+                <li v-if="lab.view !== 'home'" role="none">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="slime-home-tab"
+                    @click="goTitleScreen"
+                  >
+                    ◀ TITLE SCREEN
+                  </button>
+                </li>
+              </ul>
+            </div>
           </nav>
           <div
             v-if="!(lab.view === 'clash' && narrowScreen)"
@@ -1165,6 +1207,88 @@ const activeMode = computed(() => {
   if (view === 'cards') return 'collection'
   return view
 })
+/**
+ * One-row mode tabs. Tabs that wrap past the first line are clipped, made inert
+ * and listed under MORE, which clicks the real tab so every handler stays in
+ * one place. MORE also holds the way back to the title screen.
+ */
+const tabRow = ref<HTMLElement | null>(null)
+const moreWrap = ref<HTMLElement | null>(null)
+const moreOpen = ref(false)
+type OverflowTab = {
+  key: string
+  label: string
+  active: boolean
+  el: HTMLElement
+}
+const overflowTabs = shallowRef<OverflowTab[]>([])
+const moreShown = computed(
+  () => lab.view !== 'home' || overflowTabs.value.length > 0,
+)
+const moreHasActive = computed(() =>
+  overflowTabs.value.some((tab) => tab.active),
+)
+function measureTabs(): void {
+  const row = tabRow.value
+  if (!row) return
+  const tabs = Array.from(row.children) as HTMLElement[]
+  const firstTop = tabs[0]?.offsetTop ?? 0
+  const hidden: OverflowTab[] = []
+  for (const tab of tabs) {
+    const over = tab.offsetTop > firstTop + 4
+    tab.inert = over
+    tab.toggleAttribute('data-overflow', over)
+    if (over)
+      hidden.push({
+        key: tab.dataset.testid ?? tab.textContent ?? '',
+        label: (tab.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        active: tab.classList.contains('active'),
+        el: tab,
+      })
+  }
+  overflowTabs.value = hidden
+}
+let tabObserver: ResizeObserver | null = null
+watch(
+  tabRow,
+  (row) => {
+    tabObserver?.disconnect()
+    if (!row || typeof ResizeObserver === 'undefined') return
+    tabObserver = new ResizeObserver(() => measureTabs())
+    tabObserver.observe(row)
+    measureTabs()
+  },
+  { flush: 'post' },
+)
+watch(
+  () => [lab.view, activeMode.value, lab.journeyOpen, slimeBoardReady.value],
+  () => {
+    moreOpen.value = false
+    void nextTick(measureTabs)
+  },
+)
+function closeMore(refocus = false): void {
+  moreOpen.value = false
+  if (refocus)
+    moreWrap.value?.querySelector<HTMLElement>('.sc-more-toggle')?.focus()
+}
+function pickOverflow(tab: HTMLElement): void {
+  closeMore()
+  tab.click()
+}
+function goTitleScreen(): void {
+  closeMore()
+  lab.view = 'home'
+}
+function closeMoreOutside(event: PointerEvent): void {
+  if (moreOpen.value && !moreWrap.value?.contains(event.target as Node))
+    closeMore()
+}
+onMounted(() => document.addEventListener('pointerdown', closeMoreOutside))
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', closeMoreOutside)
+  tabObserver?.disconnect()
+})
 /** Phones fold the starter decks behind their label. */
 const classicOpen = ref({ 'faction-classic': false })
 const classicDeckGroups = computed(() => [
@@ -1456,42 +1580,50 @@ onUnmounted(() => {
 .sc-brand .sc-wordmark span {
   color: #c3ff55;
 }
+.sc-nav {
+  --sc-tab-h: 2rem;
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-inline: auto;
+}
+/* One row (Silas, 2026-12-07 PT: "one row, dropdown menu if needed for
+   space"). Never scroll (Silas, 2026-11-02 and 2026-11-10): a tab that wraps
+   past the first line is clipped here, made inert, and listed under MORE. */
 .sc-tabs {
   flex: 0 1 auto;
   min-width: 0;
   display: flex;
-  gap: 0.3rem;
-  margin-inline: auto;
-  padding: 0.2rem;
-  /* Never scroll, never clip (Silas, 2026-11-02 and 2026-11-10: "we should
-     never scroll except in collection card etc"): the tabs wrap instead. */
   flex-wrap: wrap;
-  justify-content: center;
+  gap: 0.3rem;
+  height: calc(var(--sc-tab-h) + 0.4rem);
+  overflow: hidden;
+  padding: 0.2rem;
   border: 1px solid #4d5567;
   border-radius: 0.6rem;
   background: #0e1420;
 }
+.sc-tabs > [data-overflow] {
+  visibility: hidden;
+}
 .sc-tabs button,
-.sc-admin-link {
+.sc-admin-link,
+.sc-more-toggle {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--sc-tab-h);
+  white-space: nowrap;
   min-width: 4rem;
-  padding: 0.4rem 0.75rem;
+  padding: 0 0.75rem;
   border-radius: 0.42rem;
   font-size: 0.68rem;
   font-weight: 900;
   letter-spacing: 0.12em;
   color: #afb8c5;
-}
-.sc-tabs.fight-nav {
-  flex: 1 1 auto;
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.sc-tabs.fight-nav > * {
-  flex: none;
 }
 .sc-board-badge {
   display: inline-flex;
@@ -1508,21 +1640,6 @@ onUnmounted(() => {
   letter-spacing: 0;
   line-height: 1.2;
   vertical-align: middle;
-}
-.sc-tabs .sc-logo-tab {
-  font-size: 0.82rem;
-  font-weight: 1000;
-  font-style: italic;
-  letter-spacing: -0.02em;
-  color: #c3ff55;
-  text-shadow: 0 2px 0 #00000088;
-}
-.sc-tabs .sc-logo-tab span {
-  margin-left: 0.2em;
-  color: #ff7ad9;
-}
-.sc-tabs .sc-logo-tab.active span {
-  color: #6b0f4c;
 }
 .sc-tabs .sc-legacy-toggle {
   opacity: 0.8;
@@ -1581,7 +1698,63 @@ onUnmounted(() => {
   font-size: 0.65rem;
   color: #a9ddca;
 }
-.sc-tabs button.active {
+.sc-more {
+  position: relative;
+  flex: none;
+}
+.sc-more-toggle {
+  min-width: 0;
+  gap: 0.3em;
+  border: 1px solid #4d5567;
+  background: #0e1420;
+}
+.sc-more-toggle[aria-expanded='true'] {
+  border-color: #c5ff59;
+  color: #c5ff59;
+}
+.sc-more-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 11rem;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  border: 2px solid #ff299e;
+  border-radius: 0.2rem;
+  background: #170f1ef7;
+  box-shadow:
+    3px 3px 0 #0a060d,
+    0 0.6rem 1.6rem #000a;
+}
+.sc-more-menu button {
+  width: 100%;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #ff299e44;
+  border-radius: 0.15rem;
+  background: #241629;
+  color: #fff4d9;
+  font-size: 0.68rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  text-align: left;
+}
+.sc-more-menu button.active {
+  background: #d5ff22;
+  color: #170f1e;
+}
+.sc-more-menu button:focus-visible,
+.sc-more-toggle:focus-visible {
+  outline: 2px solid #c5ff59;
+  outline-offset: 2px;
+}
+.sc-tabs button.active,
+.sc-more-toggle.active {
   background: #c5ff59;
   color: #142016;
   box-shadow: 0 0 18px #c5ff5944;
@@ -2703,9 +2876,10 @@ onUnmounted(() => {
 */
 @container (min-width: 601px) and (max-width: 960px) {
   .sc-tabs button,
-  .sc-admin-link {
+  .sc-admin-link,
+  .sc-more-toggle {
     min-width: 0;
-    padding: 0.4rem 0.6rem;
+    padding: 0 0.6rem;
     letter-spacing: 0.08em;
   }
 }
@@ -2717,20 +2891,20 @@ onUnmounted(() => {
   .sc-hud {
     display: none;
   }
+  .sc-nav {
+    --sc-tab-h: 1.85rem;
+    flex: 1 1 auto;
+  }
   .sc-tabs {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-    width: 100%;
+    flex: 1 1 auto;
   }
-  .sc-tabs button {
-    padding: 0.35rem 0.4rem;
+  .sc-tabs button,
+  .sc-admin-link,
+  .sc-more-toggle {
+    padding: 0 0.45rem;
     min-width: 0;
-    font-size: 0.57rem;
+    font-size: 0.6rem;
     letter-spacing: 0.06em;
-  }
-  .sc-header {
-    flex-wrap: wrap;
-    row-gap: 0.3rem;
   }
   .sc-map-field {
     inset: 3.4rem 1.4rem 9.6rem;
@@ -2782,12 +2956,6 @@ onUnmounted(() => {
 @container (max-width: 420px) {
   .sc-header {
     padding-left: 0.25rem;
-  }
-  .sc-tabs {
-    flex: 1 1 auto;
-  }
-  .sc-tabs button {
-    flex: 1 0 auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

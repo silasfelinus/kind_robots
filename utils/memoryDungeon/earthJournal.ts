@@ -7,7 +7,7 @@ import {
   type OverworldEventProgress,
   type OverworldChoice,
 } from './overworldEventCatalog'
-import type { EarthReality } from './earthAct'
+import { earthRealityReady, type EarthReality } from './earthAct'
 import { earthPacketAt } from './earthPackets'
 import type { SeaReality } from './seaAct'
 import { EARTH_PHOTOS, type EarthChronicle } from './chronicle'
@@ -253,7 +253,8 @@ export function restoreEarthUnlockArchive(value: unknown): EarthUnlockArchive {
     if (!proof || typeof proof !== 'object' || !('day' in proof) || !('night' in proof)) continue
     const day = compactEarthJournal('e03', proof.day)
     const night = compactEarthJournal('e04', proof.night)
-    if (!day || !night || !witnessedUnlock(id, day, night, ['e02', 'e03'])) continue
+    const original = day && replayEarthJournal('e03', day)
+    if (!day || !night || !original || !earthRealityReady('e03', original.progress) || !witnessedUnlock(id, day, night, ['e02', 'e03'])) continue
     archive[id] = { day, night: id === 'two-witnesses' ? night : [] }
   }
   return archive
@@ -261,6 +262,8 @@ export function restoreEarthUnlockArchive(value: unknown): EarthUnlockArchive {
 
 export function archiveEarthUnlocks(archive: EarthUnlockArchive, day: unknown, night: unknown, completed: readonly string[]): EarthUnlockArchive {
   if (!completed.includes('e02') || !completed.includes('e03')) return archive
+  const original = replayEarthJournal('e03', day)
+  if (!original || !earthRealityReady('e03', original.progress)) return archive
   const missing = EARTH_UNLOCK_IDS.filter(id => !archive[id] && witnessedUnlock(id, day, night, completed))
   if (!missing.length) return archive
   const compactDay = compactEarthJournal('e03', day)

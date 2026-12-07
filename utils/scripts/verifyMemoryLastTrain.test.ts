@@ -35,6 +35,7 @@ import {
   type EarthJournalAction,
 } from '../memoryDungeon/earthJournal'
 import { worldEvent } from '../memoryDungeon/overworldEventCatalog'
+import { earthRealityReady } from '../memoryDungeon/earthAct'
 
 const scenes = Object.keys(TRAIN_CHOICES) as (keyof typeof TRAIN_CHOICES)[]
 assert.equal(scenes.length, 4)
@@ -799,14 +800,43 @@ for (const [before, after] of [
     )
 }
 
-let archive = archiveEarthUnlocks({}, lightDay, [], completed)
-archive = archiveEarthUnlocks(archive, nameDay, [], completed)
-archive = archiveEarthUnlocks(archive, letterDay, [], completed)
-archive = archiveEarthUnlocks(archive, platformDay, [], completed)
-archive = archiveEarthUnlocks(archive, inventoryDay, [], completed)
+function finishArchiveDay(source: EarthJournalAction[]): EarthJournalAction[] {
+  const state = replayEarthJournal('e03', source)!
+  const route = [...source]
+  const answered = new Set(Object.keys(state.progress.choices))
+  let [x, y] = state.position.split(',').map(Number) as [number, number]
+  const go = (a: number, b: number) => {
+    while (x !== a) {
+      x += Math.sign(a - x)
+      route.push({ type: 'travel', key: x + ',' + y })
+    }
+    while (y !== b) {
+      y += Math.sign(b - y)
+      route.push({ type: 'travel', key: x + ',' + y })
+    }
+  }
+  for (let row = 1; row <= 8; row++)
+    for (let column = 1; column <= 8; column++) {
+      go(row % 2 ? column : 9 - column, row)
+      const key = x + ',' + y
+      if (!answered.has(key)) route.push({ type: 'choose', key, choiceId: worldEvent('e03', key)!.choices[0]!.id })
+    }
+  assert.ok(earthRealityReady('e03', replayEarthJournal('e03', route)!.progress))
+  return route
+}
+assert.deepEqual(archiveEarthUnlocks({}, lightDay, [], completed), {})
+let archive = archiveEarthUnlocks({}, finishArchiveDay(lightDay), [], completed)
+archive = archiveEarthUnlocks(archive, finishArchiveDay(nameDay), [], completed)
+archive = archiveEarthUnlocks(archive, finishArchiveDay(letterDay), [], completed)
+archive = archiveEarthUnlocks(archive, finishArchiveDay(platformDay), [], completed)
+archive = archiveEarthUnlocks(archive, finishArchiveDay(inventoryDay), [], completed)
+archive = archiveEarthUnlocks(archive, finishArchiveDay(witnessedDay), witnessedNight, completed)
 const restoredArchive = restoreEarthUnlockArchive(JSON.parse(JSON.stringify({ version: 1, proofs: archive })))
-assert.equal(Object.keys(restoredArchive).length, 5)
-assert.equal(archiveEarthUnlocks(archive, lightDay, [], completed), archive)
+assert.equal(Object.keys(restoredArchive).length, 6)
+assert.equal(archiveEarthUnlocks(archive, finishArchiveDay(lightDay), [], completed), archive)
+const archivedWitness = restoredArchive['two-witnesses']!
+assert.deepEqual(earnedEarthWitnessComparison(archivedWitness.day, archivedWitness.night, completed), earnedEarthWitnessComparison(witnessedDay, witnessedNight, completed))
+assert.deepEqual(restoreEarthUnlockArchive({ version: 1, proofs: { 'last-light': { day: lightDay, night: [] } } }), {})
 assert.equal(earnedLastLight(earthUnlockSource('last-light', [], restoredArchive), liftNight, completed)?.available, true)
 assert.equal(validateEarthPairUnlocks([], lightUsed, completed, restoredArchive), true)
 assert.equal(validateEarthPairUnlocks([], lightUsed, completed, restoredArchive, ['last-light']), false)

@@ -137,9 +137,82 @@ try {
       await context.close()
     }
   }
+  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+    const { page, context, errors } = await openCabinet(browser, fixture, {
+      slug: 'gloom-invaders', width, height, seats: 2,
+    })
+    try {
+      await page.keyboard.press('Enter')
+      await page.waitForFunction(() => window.__glooms?.some((e) => !e.demo))
+      const canvas = page.locator('#cabinet canvas').first()
+      const snapshot = async (name) => {
+        await wait(80)
+        const rect = await canvas.boundingBox()
+        assert.ok(rect && rect.width > 0 && rect.height > 0 &&
+          rect.x >= -1 && rect.y >= -1 &&
+          rect.x + rect.width <= width + 1 && rect.y + rect.height <= height + 1)
+        if (shots) await canvas.screenshot({ path: path.join(shots, name + '-' + width + '.png') })
+      }
+      const tap = async (key) => {
+        await page.keyboard.down(key)
+        await wait(70)
+        await page.keyboard.up(key)
+        await wait(90)
+      }
+      await page.evaluate(() => {
+        const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+        game.menu = { cursor: 3 }
+      })
+      await tap('KeyF')
+      await page.waitForFunction(() => window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'endless')
+      assert.equal(await page.evaluate(() => window.__glooms.filter((e) => !e.demo).at(-1).game.scoreBoard), 'gloom-invaders')
+      await snapshot('endless')
+      await page.evaluate(() => {
+        const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+        game.menu = { cursor: 4 }
+      })
+      await tap('KeyF')
+      await page.waitForFunction(() => window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'daily')
+      assert.match(await page.evaluate(() => window.__glooms.filter((e) => !e.demo).at(-1).game.scoreBoard), /^gloom-invaders-daily-\d{4}-\d{2}-\d{2}$/)
+      await snapshot('daily')
+      await page.evaluate(() => {
+        const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+        game.menu = { cursor: 5 }
+      })
+      await tap('KeyF')
+      await page.waitForFunction(() => window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'coop')
+      const before = await page.evaluate(() => {
+        const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+        return { x: game.secondX, p1: game.px, shots: game.beamsShone }
+      })
+      await page.keyboard.down('ArrowRight')
+      await tap('Slash')
+      await page.keyboard.up('ArrowRight')
+      const after = await page.evaluate(() => {
+        const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+        return { x: game.secondX, p1: game.px, shots: game.beamsShone }
+      })
+      assert.ok(after.x > before.x && after.shots > before.shots)
+      assert.equal(after.p1, before.p1)
+      await snapshot('two-sunnys')
+      await page.evaluate(() => {
+        const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+        game.menu = { cursor: 0 }
+      })
+      await tap('KeyG')
+      await page.waitForFunction(() => window.__glooms.filter((e) => !e.demo).at(-1).game.medalBoard)
+      for (let i = 0; i < 4; i++) {
+        await snapshot('medals-' + i)
+        await tap('KeyD')
+      }
+      assert.deepEqual(errors, [])
+    } finally {
+      await context.close()
+    }
+  }
 } finally {
   await browser.close()
 }
 console.log(
-  'Gloom Invaders: 36 fronts, twelve boss phases, Seed Shed and both endings at three sizes',
+  'Gloom Invaders: 36 fronts, twelve boss phases, both endings, forecasts, co-op and medals at three sizes',
 )

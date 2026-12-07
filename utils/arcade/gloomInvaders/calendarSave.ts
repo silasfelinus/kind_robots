@@ -1,9 +1,11 @@
 // A safe, bounded checkpoint for the first two seasons of Gloom Invaders.
 export type GloomCalendarRun = {
-  wave: 1 | 10 | 19 | 28
+  wave: 1 | 10 | 19 | 28 | 37
   score: number
   lives: number
   shed?: SeedShedProgress
+  charms?: number
+  leap?: number
 }
 
 export type SeedShedProgress = {
@@ -38,9 +40,12 @@ export function readGloomCalendarSave(raw: unknown): GloomCalendarSave | null {
   }
   if (Array.isArray(record.run)) return null
   const run = record.run as Record<string, unknown>
-  if (run.wave !== 1 && run.wave !== 10 && run.wave !== 19 && run.wave !== 28) return null
+  if (run.wave !== 1 && run.wave !== 10 && run.wave !== 19 && run.wave !== 28 && run.wave !== 37) return null
   if (!whole(run.score, 99_999_999)) return null
   if (!whole(run.lives, 99) || run.lives < 1) return null
+  if (run.charms !== undefined && !whole(run.charms, 4095)) return null
+  if (run.leap !== undefined && !whole(run.leap, 20)) return null
+  if (run.wave === 37 && run.charms !== 4095) return null
   let shed: SeedShedProgress | undefined
   if (run.shed !== undefined) {
     if (!run.shed || typeof run.shed !== 'object' || Array.isArray(run.shed))
@@ -69,6 +74,8 @@ export function readGloomCalendarSave(raw: unknown): GloomCalendarSave | null {
       score: run.score,
       lives: run.lives,
       ...(shed ? { shed } : {}),
+      ...(run.charms ? { charms: run.charms as number } : {}),
+      ...(run.leap ? { leap: run.leap as number } : {}),
     },
   }
 }

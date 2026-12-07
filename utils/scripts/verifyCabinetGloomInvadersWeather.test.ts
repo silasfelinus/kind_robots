@@ -806,7 +806,7 @@ const alive = (game: Game) => game.clouds.filter((c) => c.alive)
     assert.equal(calendarFront(i + 1), front)
   }
   assert.equal(calendarFront(19), AUTUMN_WINTER_FRONTS[0])
-  assert.equal(calendarFront(37), calendarFront(1))
+  assert.equal(calendarFront(37).month, 'RAINBOW DAY')
 
   const game = gloomInvaders.create({
     rng: mulberry32(23),
@@ -1225,4 +1225,78 @@ for (let wave = 1; wave <= 18; wave++) {
   stepDrop(slow, 0)
   assert.ok(slow.y > 100 && slow.y < 102)
   assert.equal(readGloomCalendarSave({ v: 1, run: { wave: 28, score: 100, lives: 2 } })?.run.wave, 28)
+}
+
+// The autumn and final encounters use the same beam collision as the first bosses.
+{
+  type FinalGame = Game & {
+    boss: { kind: string; phase: number; ticks: number; heart: number } | null
+    charms: number
+    leap: number
+    ending: { festival: boolean } | null
+    startBoss(): void
+    bossTargets(): Array<{ x: number; y: number; index: number }>
+    advanceBeam(beam: { x: number; y: number; half: number; pierce: boolean; helper: boolean }): boolean
+    clearWave(): void
+    captured: Map<unknown, Cloud>
+    seedShed: unknown
+  }
+  const game = open() as unknown as FinalGame
+  game.chooseMode('calendar')
+  const strike = () => {
+    const target = game.bossTargets()[0]!
+    assert.ok(target)
+    game.advanceBeam({ x: target.x, y: target.y + 2, half: 0, pierce: false, helper: false })
+  }
+  game.startWave(27)
+  game.startBoss()
+  assert.equal(game.boss?.kind, 'twister')
+  for (let i = 0; i < 12; i++) strike()
+  assert.equal(game.boss?.phase, 2)
+  assert.equal(game.captured.size, 4)
+  for (const cloud of alive(game)) game.cheer(cloud)
+  game.update(frame())
+  assert.equal(game.captured.size, 0)
+  assert.equal(game.boss?.phase, 3)
+  for (let i = 0; i < 5; i++) strike()
+  assert.ok(game.seedShed)
+  game.update(frame({ pressed: ['start'] }))
+  assert.equal(game.level, 28)
+  assert.equal(game.save?.run.wave, 28)
+
+  for (let i = 0; i < 12; i++) {
+    game.startWave(i * 3 + 2)
+    game.clearWave()
+  }
+  assert.equal(game.charms, 4095)
+  game.startWave(36)
+  game.startBoss()
+  assert.equal(game.boss?.kind, 'gloom')
+  assert.equal(alive(game).length, 33)
+  for (const cloud of alive(game)) game.cheer(cloud)
+  for (const cloud of alive(game)) game.cheer(cloud)
+  game.update(frame())
+  assert.equal(game.boss?.phase, 2)
+  for (let i = 0; i < 10; i++) strike()
+  assert.equal(game.boss?.phase, 3)
+  assert.ok(game.plots.every((p) => p.helper))
+  for (let i = 0; i < 10 && game.boss; i++) strike()
+  assert.equal(game.level, 37)
+  assert.equal(game.save?.run.charms, 4095)
+  assert.equal(game.save?.run.wave, 37)
+  for (const wave of [37, 38, 39]) {
+    game.startWave(wave)
+    game.clearWave()
+    for (let i = 0; i < 130; i++) game.update(frame())
+  }
+  assert.equal(game.ending?.festival, true)
+  game.render(fakeCtx)
+  assert.equal(game.save?.run.leap, 1)
+  assert.equal(game.save?.run.wave, 1)
+  game.update(frame({ pressed: ['a'] }))
+  assert.equal(game.over, true)
+  const next = gloomInvaders.create({ rng: mulberry32(8), sound: quiet, demo: false, hiScore: 0, resume: game.save }) as unknown as FinalGame
+  assert.equal(next.level, 1)
+  assert.equal(next.leap, 1)
+  assert.equal(next.charms, 0)
 }

@@ -303,7 +303,15 @@ export const AUTUMN_WINTER_FRONTS: readonly CalendarFront[] = [
 
 export const CALENDAR_FRONTS = [...SPRING_SUMMER_FRONTS, ...AUTUMN_WINTER_FRONTS]
 
+export const RAINBOW_FRONTS = month('RAINBOW DAY', 0, [
+  { sub: 'THE SECRET SKY - ALL TWELVE CHARMS', formation: last },
+  { sub: 'RAINBOW RINGS - EVERY COLOUR', formation: spiral },
+  { sub: 'FESTIVAL - SHINE ON EVERY CLOUD', formation: jet },
+])
+
 export function calendarFront(wave: number): CalendarFront {
-  const index = Math.max(0, Math.floor(wave) - 1) % CALENDAR_FRONTS.length
-  return CALENDAR_FRONTS[index]!
+  const index = Math.max(0, Math.floor(wave) - 1)
+  return index < 36
+    ? CALENDAR_FRONTS[index]!
+    : RAINBOW_FRONTS[(index - 36) % RAINBOW_FRONTS.length]!
 }

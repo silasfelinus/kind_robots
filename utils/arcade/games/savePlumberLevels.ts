@@ -168,11 +168,10 @@ export type StageDef = {
    */
   buoyGear?: boolean
   /**
-   * The Golden Gear waits atop a sealed canopy crown (3-1 Apricot Slope): a
-   * stack of one-way branches each above plain-jump reach, climbed only by a
-   * chain of three springfruit (the floor pad, then one carried up to each
-   * branch). Exempt from the plain-move gear check, which instead proves the
-   * gear is out of plain reach.
+   * The Golden Gear waits in a sluice-sealed nook of a canopy crown (3-1
+   * Apricot Slope) that opens only while three scale plates up its branches
+   * each hold a springfruit. Exempt from the plain-move gear check, which
+   * instead proves the gear is out of plain reach.
    */
   canopyGear?: boolean
   /**
@@ -1672,11 +1671,14 @@ export const WORLD_TWO: StageDef[] = [
 
 /**
  * Apricot Slope's canopy crown (GEN2-WORLDS 3-1 secret): a hilltop stump pipe
- * leads into a sealed crown past the flag. Three springfruit grow on its floor;
- * each branch sits six tiles over the last (a plain jump rises about five, a
- * fruit bounce about eleven), and the Gear hangs over the top branch, so she
- * throws one fruit under the low branch, carries one up to it and a third up
- * to the high branch before the last bounce reaches the Gear.
+ * leads into a sealed crown past the flag. Three springfruit grow on its floor
+ * and a scale plate waits on the floor, the low branch and the high branch;
+ * the Golden Gear sits in a nook behind a sluice that lifts only while all
+ * three plates hold a fruit. Each branch is six tiles over the last (a plain
+ * jump rises about five, a fruit bounce about eleven), so she throws one fruit
+ * onto the floor plate, bounces up carrying a second for the low plate, and
+ * carries the third up the two-fruit chain to the high plate. The sluice, not
+ * height, keeps the Gear: a Springstep jump cannot skip the chain.
  */
 export const APRICOT_CROWN = {
   entry: { col: 150, row: 17 },
@@ -1688,7 +1690,20 @@ export const APRICOT_CROWN = {
   fruits: [359, 360, 361],
   low: { row: 16, from: 363, to: 367 },
   high: { row: 10, from: 363, to: 367 },
-  gear: { col: 365, row: 2 },
+  /** Plate cells: each sits on the floor or a branch below it. */
+  plates: [
+    { col: 363, row: 21 },
+    { col: 364, row: 15 },
+    { col: 365, row: 9 },
+  ],
+  gear: { col: 367, row: 2 },
+  /** The nook's sluice cells (Z) beside and under the Gear. */
+  sluice: [
+    { col: 366, row: 1 },
+    { col: 366, row: 2 },
+    { col: 366, row: 3 },
+    { col: 367, row: 3 },
+  ],
 } as const
 
 export const WORLD_THREE: StageDef[] = [
@@ -1761,6 +1776,10 @@ export const WORLD_THREE: StageDef[] = [
         )
           cell = 'x'
         else if (row === crown.gear.row && col === crown.gear.col) cell = '*'
+        else if (row === crown.gear.row - 1 && col === crown.gear.col)
+          cell = 'B'
+        if (crown.plates.some((p) => p.col === col && p.row === row)) cell = '_'
+        if (crown.sluice.some((z) => z.col === col && z.row === row)) cell = 'Z'
         if (row === crown.exit.row && col === crown.exit.col) cell = 'E'
         cells.push(cell)
       }

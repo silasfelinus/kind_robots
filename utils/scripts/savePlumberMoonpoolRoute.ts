@@ -56,11 +56,13 @@ export function hop(game: Game, col: number): number {
 
 export function walkTo(game: Game, col: number, frames = 400) {
   const centre = col * TILE + TILE / 2
-  for (let i = 0; i < frames; i++) {
+  // Stop as soon as play ends (goal clear or death) so a caller still sees
+  // the clear screen instead of input walking on through it.
+  for (let i = 0; i < frames && game.mode === 'play'; i++) {
     if (Math.abs(game.hero.x - centre) < 3) break
     frame(game, [game.hero.x < centre ? 'right' : 'left'])
   }
-  for (let i = 0; i < 4; i++) frame(game)
+  for (let i = 0; i < 4 && game.mode === 'play'; i++) frame(game)
 }
 
 export function turn(game: Game, i: number) {

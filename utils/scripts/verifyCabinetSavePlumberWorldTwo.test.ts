@@ -16,6 +16,7 @@ import { driveMoonpoolMainRoute } from './savePlumberMoonpoolRoute'
 import { driveDrydockMainRoute } from './savePlumberDrydockRoute'
 import { driveLighthouseMainRoute } from './savePlumberLighthouseRoute'
 import { driveBulwarkMainRoute } from './savePlumberBulwarkRoute'
+import { driveBoneyardMainRoute } from './savePlumberBoneyardRoute'
 
 const options = (resume: unknown) => ({
   rng: () => 0.5,
@@ -97,6 +98,7 @@ for (const [index, node] of worldTwo.entries()) {
   const start = run.tick
   const deaths = run.deaths
   if (node === '2-2') driveKelpglassMainRoute(run)
+  else if (node === '2-3') driveBoneyardMainRoute(run)
   else if (node === '2-h') driveLighthouseMainRoute(run)
   else if (node === '2-4') driveMoonpoolMainRoute(run)
   else if (node === '2-f') driveBulwarkMainRoute(run)

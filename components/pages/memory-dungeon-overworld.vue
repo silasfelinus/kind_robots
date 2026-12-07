@@ -468,7 +468,12 @@
               role="img"
               aria-label="Briar Camp: a woodland map with stone paths, a bridge, ferns and a river. Individual locations are discovered through the overlay."
             ></div>
-            <div class="absolute inset-0 grid grid-cols-8 grid-rows-8">
+            <div
+              class="absolute inset-0 grid grid-cols-8 grid-rows-8"
+              role="group"
+              aria-label="Briar map squares. Arrow keys move focus; Enter activates."
+              @keydown="moveMemoryBoardFocus"
+            >
               <div
                 v-for="tile in tiles"
                 :key="tile.key"
@@ -489,10 +494,12 @@
                     !!world.mapDeckError ||
                     world.mapCardAt(tile.key)?.flipped
                   "
+                  :data-memory-cell="tile.key"
                   :aria-label="
-                    world.mapCardAt(tile.key)?.flipped
+                    'Square ' + tile.x + ', ' + tile.y + ': ' +
+                    (world.mapCardAt(tile.key)?.flipped
                       ? 'Revealed memory picture; find its matching twin'
-                      : 'Flip map memory card'
+                      : 'Flip map memory card')
                   "
                   @click="world.pickMapCard(tile.key)"
                 >
@@ -536,6 +543,8 @@
                     'outline outline-2 outline-[#fff0a9]':
                       world.state.player === tile.key,
                   }"
+                  :data-memory-cell="tile.key"
+                  :aria-current="world.state.player === tile.key ? 'location' : undefined"
                   :data-progress="progressFor(tile.key)"
                   :aria-label="`Travel to square ${tile.x}, ${tile.y}${sites[tile.key]?.name ? ', ' + sites[tile.key]?.name : ''}; ${progressLabel(tile.key)}`"
                   @click="world.walk(tile.key)"
@@ -588,7 +597,8 @@
                     v-if="world.state.waveIndex === 3 && !world.mapMatching"
                     type="button"
                     class="h-full w-full overflow-hidden rounded border border-amber-200/80 shadow-inner focus-visible:outline-2 focus-visible:outline-white"
-                    :aria-label="`Examine cross-world sigil: ${crossMapPuzzles[tile.key]?.title ?? 'Mystery'}`"
+                    :data-memory-cell="tile.key"
+                    :aria-label="`Examine cross-world sigil at square ${tile.x}, ${tile.y}: ${crossMapPuzzles[tile.key]?.title ?? 'Mystery'}`"
                     @click="world.examineCrossMapSigil(tile.key)"
                   >
                     <img
@@ -744,6 +754,16 @@
                       'The Crooked Trail')
                 }}
               </h3>
+              <details class="shrink-0 rounded-md border border-[#927043]/50 p-2 text-xs" data-testid="memory-map-tutorial">
+                <summary class="cursor-pointer font-bold">How to explore</summary>
+                <p class="mt-1 leading-relaxed">
+                  Turn over two matching pictures to reveal paths. Select a revealed square
+                  to travel along connected paths, then read its encounter and choose a response.
+                  Circles mark unvisited places, exclamation marks mean unfinished, and checks mean clear.
+                  Use arrow keys to move focus along the map; Enter or Space selects a square.
+                  Tab moves between the map and other controls.
+                </p>
+              </details>
               <p
                 class="md-scene-status text-sm leading-snug sm:text-base"
                 role="status"
@@ -1099,6 +1119,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { PARTY_RELICS, PARTY_SKILLS } from '~/utils/memoryDungeon/party'
 import MemoryDungeonDisplaySettings from '~/components/memory-dungeon/display-settings.vue'
+import { moveMemoryBoardFocus } from '~/utils/memoryDungeon/spatialFocus'
 import { trapMemoryDialogTab } from '~/utils/memoryDungeon/dialogFocus'
 import { memoryCheckpointPreview } from '~/utils/memoryDungeon/saveSlots'
 import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'

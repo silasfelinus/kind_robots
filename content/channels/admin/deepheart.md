@@ -6,7 +6,7 @@ navigation: false
 label: 'Deepheart'
 title: 'Deepheart'
 subtitle: 'Three layers down. Bring someone you would follow anywhere.'
-description: 'A dungeon-delving deckbuilder: draft delvers into a starting deck, buy better cards, fight monsters for treasure, and go three layers down to the living heart. Play Versus against CPU rivals or friends, or Solo Delve alone.'
+description: 'A dungeon-delving deckbuilder: draft delvers into a starting deck, buy better cards, fight monsters for treasure, and go three layers down to the living heart. Play single matches against CPU rivals or friends.'
 summary: 'Dungeon deckbuilder in development.'
 icon: kind-icon:theater
 titleArt: /deepheart/title/deepheart-title.webp

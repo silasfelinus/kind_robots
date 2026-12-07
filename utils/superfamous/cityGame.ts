@@ -24,7 +24,7 @@ import {
   type SfDraftRules,
 } from './draftMatch'
 import type { SfDraftRole, SfRoleInvestment } from './draftCast'
-import { sfEncounterCard } from './draftContent'
+import { sfEncounterCard, type SfContentEdition } from './draftContent'
 import { sfLastCallCard } from './lastCall'
 import {
   SF_ACTIVITY_BOARD,
@@ -166,6 +166,7 @@ export function sfNewCityGame(
     npc: SignaturePowerId
   }[] = [],
   rules: Partial<SfDraftRules> = {},
+  edition: SfContentEdition = 1,
 ): SfCityGame {
   const known = new Set(SF_NPC_DECK.map((npc) => npc.signature))
   if (
@@ -186,6 +187,7 @@ export function sfNewCityGame(
     players.map(sfCityStartingStats),
     { players, reserved: [villain.boss], romanticPairs },
     rules,
+    edition,
   )
   match.threats.villain.count = 1
   return {

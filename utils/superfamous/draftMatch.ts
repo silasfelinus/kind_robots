@@ -27,6 +27,7 @@ import {
   sfPeekContent,
   sfReleaseContent,
   sfShuffleContent,
+  type SfContentEdition,
   type SfContentState,
   type SfGadgetEffect,
   type SfPreviewFamily,
@@ -197,6 +198,7 @@ export function sfNewDraftMatch(
   profiles: readonly SfDraftStats[],
   castOptions: SfDraftCastOptions = {},
   overrides: Partial<SfDraftRules> = {},
+  edition: SfContentEdition = 1,
 ): SfDraftMatch {
   const rules = { ...SF_DRAFT_RULES, ...overrides }
   if (
@@ -254,11 +256,15 @@ export function sfNewDraftMatch(
     upgrades: profiles.map(() => ({})),
     rewards: [],
     lastCall: { deck: [], discard: [], pending: [], round: 0 },
-    content: sfNewContentState(profiles.length, () => 0),
+    content: sfNewContentState(profiles.length, () => 0, edition),
     cast: sfNewDraftCast(profiles.length, castOptions, () => 0),
   }
   match.lastCall = sfNewLastCall(() => random(match))
-  match.content = sfNewContentState(profiles.length, () => random(match))
+  match.content = sfNewContentState(
+    profiles.length,
+    () => random(match),
+    edition,
+  )
   match.cast = sfNewDraftCast(profiles.length, castOptions, () => random(match))
   return match
 }

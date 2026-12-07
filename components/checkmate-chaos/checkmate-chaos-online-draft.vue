@@ -70,6 +70,10 @@
       class="grid flex-1 place-content-center gap-2 text-center"
     >
       <h3 class="text-xl font-bold">Private invitation</h3>
+      <label v-if="current.owner && current.seats.some((seat) => seat.kind === 'human' && !seat.accepted)" class="text-xs">
+        Invitation link (only the invited account can enter)
+        <input :value="inviteLink" readonly class="input input-bordered w-full" @focus="selectLink" />
+      </label>
       <p v-for="seat in current.seats" :key="seat.id">
         {{ seat.id === 'seat-0' ? 'White' : 'Black' }} ·
         {{
@@ -309,7 +313,7 @@ import { cardById, deckCost } from '~/utils/checkmateChaos/cards'
 import { prepareCard, type CardPlay } from '~/utils/checkmateChaos/variantTurns'
 import { squareName } from '~/utils/chessweeper/chessEngine'
 
-const props = defineProps<{ compact?: boolean }>()
+const props = defineProps<{ compact?: boolean; initialMatchId?: string }>()
 const user = useUserStore()
 const art = useCheckmateChaosArtStore()
 const account = computed(() =>
@@ -336,6 +340,14 @@ const client = createOnlineMatchClient<OnlineDraftView, OnlineDraftCommand>(
   request,
 )
 const { current, inbox, friends, busy, error } = client
+const inviteLink = computed(() =>
+  current.value && import.meta.client
+    ? window.location.origin + '/checkmate-chaos-invite?id=' + encodeURIComponent(current.value.id)
+    : '',
+)
+function selectLink(event: FocusEvent) {
+  (event.target as HTMLInputElement).select()
+}
 const opponent = ref('cpu')
 const draft = computed(() =>
   current.value?.board?.phase === 'draft' ? current.value.board.draft : null,
@@ -541,7 +553,7 @@ watch(pageCount, (count) => {
   page.value = Math.min(page.value, count - 1)
 })
 watch(
-  () => [current.value?.id, current.value?.revision, account.value],
+  [() => current.value?.id, () => current.value?.revision, account],
   () => {
     selectCard('')
     page.value = 0
@@ -550,8 +562,9 @@ watch(
 watch(account, () => {
   opponent.value = 'cpu'
 })
-onMounted(() => {
-  void client.initialize()
+onMounted(async () => {
+  await client.initialize()
+  if (props.initialMatchId) await client.open(props.initialMatchId)
   void art.load()
 })
 </script>

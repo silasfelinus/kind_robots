@@ -8,6 +8,7 @@ subtitle: An illustrated branching weird-west adventure
 summary: Roll dice. Choose Zuzu's fate.
 description: "An original illustrated role-playing gamebook in Zuzu's world: choices, dice, combat, inventory, powers and eight endings so far. New chapters and artwork arrive as the book grows."
 icon: kind-icon:book-open
+titleArt: /title-art/arcade-zuzu-gamebook.webp
 image: /zuzu-gamebook/scenes/waterhole.webp
 route: /play/zuzu-gamebook
 sort: 118

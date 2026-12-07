@@ -9,6 +9,7 @@ subtitle: Screen and review each original fictional broadcast
 description: Admin-only archive of private fifteen-second film cuts, scene credits, render evidence and editable Keep/Revise/Reject decisions.
 summary: Review unpublished Dead Air commercials.
 icon: kind-icon:tv
+titleArt: /title-art/admin-dead-air.webp
 image: /images/channels/plan/video-generator.webp
 route: /admin/dead-air
 sort: 35

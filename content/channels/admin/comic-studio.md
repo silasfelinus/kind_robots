@@ -9,6 +9,7 @@ subtitle: The editor, the render board, and the page composer
 description: Pitch ideas to the Editor, compare panel renders lane by lane, and lay out comic pages.
 summary: Build and edit comic pages.
 icon: kind-icon:book-open
+titleArt: /title-art/admin-comic-studio.webp
 route: /play/comics/studio
 sort: 125
 requiredRole: ADMIN

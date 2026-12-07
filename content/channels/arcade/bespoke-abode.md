@@ -8,6 +8,7 @@ subtitle: Isometric home decorating
 summary: Design, dye and save isometric rooms.
 description: 'Design dream rooms in six styles: haunted parlour, villain lair, opulent salon, kawaii cloudroom, everyday home and treehouse loft. Dye, resize and turn over 240 painted pieces, share your homes, enter weekly themed contests and chase daily quests and 30 achievements.'
 icon: kind-icon:home
+titleArt: /title-art/arcade-bespoke-abode.webp
 image: /bespoke-abode/front/splash.webp
 route: /play/bespoke-abode
 sort: 148

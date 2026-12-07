@@ -8,6 +8,7 @@ subtitle: Generate clips and build music videos
 description: Animate still images with LTX or WAN, manage your clips, and create or remix illustrated music videos in the Music Videos tab.
 summary: Create clips and music videos.
 icon: kind-icon:video
+titleArt: /title-art/projects-video-generator.webp
 image: /images/channels/plan/video-generator.webp
 route: /play/video-generator
 sort: 20

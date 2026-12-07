@@ -9,6 +9,7 @@ subtitle: An evolving 3D pinball workshop
 summary: Playtest Zuzu's 3D pinball table.
 description: "Playable greybox of Zuzu's haunted frontier table, with a physics-driven steel ball, River Croc mouth capture, lower flippers and the Abbey bell lane. The complex FX3-grade art and modes are still in production."
 icon: kind-icon:target
+titleArt: /title-art/arcade-zuzu-pinball.webp
 route: /play/zuzu-pinball
 sort: 126
 tutorial:

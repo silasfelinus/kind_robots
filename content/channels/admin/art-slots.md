@@ -8,6 +8,7 @@ subtitle: Every render for one image, side by side
 description: Review every art slot that has more than one render, one slot at a time with its renders side by side, choose the one to use with a click, and browse or clean up the rest.
 summary: Choose between renders of the same art.
 icon: kind-icon:image
+titleArt: /title-art/admin-art-slots.webp
 route: /admin/art-slots
 sort: 76
 requiredRole: ADMIN

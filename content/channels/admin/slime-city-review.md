@@ -9,6 +9,7 @@ subtitle: Review the complete card catalog
 summary: 'Review cards and send Conductor notes.'
 description: Filter Slime City cards and send private review notes to Conductor's agent Todo intake.
 icon: kind-icon:checklist
+titleArt: /title-art/admin-slime-city-review.webp
 image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
 route: /admin/slime-city-review
 sort: 148

@@ -10,6 +10,7 @@ subtitle: Welcome to the community
 description: Create an account by picking a username, with an optional email and password.
 summary: Create a Kind Robots account.
 icon: kind-icon:register
+titleArt: /title-art/home-registration.webp
 route: /register
 sort: 30
 tutorial:

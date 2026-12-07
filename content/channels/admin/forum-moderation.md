@@ -7,6 +7,7 @@ title: Forum Moderation
 subtitle: Flagged forum posts waiting for a decision
 description: Forum posts hidden automatically after two people flagged them, waiting for you to restore them or confirm removal.
 icon: kind-icon:flag
+titleArt: /title-art/admin-forum-moderation.webp
 route: /admin/forum-moderation
 sort: 60
 navigation: false

@@ -9,6 +9,7 @@ subtitle: Work in progress · Eight-world adventure
 description: A work-in-progress platformer in Play. Play all eight worlds, from the Rainy Courtyard to Lady Spigot and Teo's rescue.
 summary: Rescue your plumber in eight worlds.
 icon: kind-icon:wrench
+titleArt: /title-art/arcade-save-the-plumber.webp
 route: /play/save-the-plumber
 sort: 135
 tutorial:

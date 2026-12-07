@@ -9,6 +9,7 @@ subtitle: Every Ecotone render side by side, in all four styles
 description: Compare Ecotone's art standard (every card, outcome and ending in Z-Image Turbo, Krea 2, Arthemy and Nova Comic), the checkpoint bake-off and the earlier art rounds side by side, with render and queue times per image and per checkpoint.
 summary: Compare checkpoints and render times.
 icon: kind-icon:image
+titleArt: /title-art/admin-art-review.webp
 route: /admin/art-review
 sort: 77
 requiredRole: ADMIN

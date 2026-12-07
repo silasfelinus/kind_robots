@@ -324,7 +324,7 @@ const kitShell = readFileSync(
 )
 assert.match(
   kitShell,
-  /<header-page-bar :console-theme="spec\.theme \?\? 'forge'">[\s\S]*?<slot name="bar-actions" \/>[\s\S]*?<\/header-page-bar>/,
+  /<header-page-bar (?:v-else )?:console-theme="spec\.theme \?\? 'forge'">[\s\S]*?<slot name="bar-actions" \/>[\s\S]*?<\/header-page-bar>/,
   'the shell renders its bar-actions slot inside the shared console system bar',
 )
 for (const testId of [

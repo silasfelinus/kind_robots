@@ -8,6 +8,7 @@ subtitle: Don't do it!
 description: A button you are told not to press. Each press changes its message, milestones unlock extras, and a leaderboard tracks the most clicks.
 summary: Press the button. See what happens.
 icon: kind-icon:button
+titleArt: /title-art/projects-button.webp
 image: /images/channels/play/button.webp
 route: /button
 sort: 110

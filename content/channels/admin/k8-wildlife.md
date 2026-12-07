@@ -9,6 +9,7 @@ subtitle: Eleven animals. One very real risk dial.
 description: A private, illustrated Critical Mass portfolio entry for K8 and the administrator.
 summary: K8's animal-powered risk portfolio.
 icon: kind-icon:sparkles
+titleArt: /title-art/admin-k8-wildlife.webp
 image: https://raw.githubusercontent.com/silasfelinus/critical-mass/main/admin/public/k8-animals/02-sloth.webp
 route: /k8-wildlife
 sort: 62

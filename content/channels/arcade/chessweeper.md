@@ -8,6 +8,7 @@ subtitle: Three simultaneous games, one countdown and a global leaderboard
 summary: Chess, mines and discs on one clock.
 description: Play legal chess, Minesweeper and real-time WASD survival simultaneously in three horizontal panels. Earn a balance bonus and compete on a global leaderboard. The original Sugarbomb, Ashen and Jackpot campaigns remain playable in Classic.
 icon: kind-icon:chessweeper
+titleArt: /title-art/arcade-chessweeper.webp
 route: /play/chessweeper
 sort: 145
 tutorial:

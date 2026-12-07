@@ -9,6 +9,7 @@ subtitle: Import and curate the private legacy art archive
 description: Import the private legacy art archive from the media server, then filter, inspect, rate, and trash what came in.
 summary: Import and curate archived art.
 icon: kind-icon:archive
+titleArt: /title-art/admin-art-archive.webp
 route: /art-archive
 sort: 73
 requiredRole: ADMIN

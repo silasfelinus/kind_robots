@@ -37,7 +37,9 @@
             entry.label + ': ' + (entry.earned ? entry.message : entry.tooltip)
           "
           :aria-expanded="openBadge === entry.code"
-          @click="openBadge = openBadge === entry.code ? '' : entry.code"
+          :aria-controls="detailId"
+          :title="entry.label"
+          @click="toggleBadge(entry.code)"
         >
           <img
             v-if="entry.imagePath"
@@ -68,17 +70,95 @@
             />
           </span>
         </button>
-        <div class="game-achievement-tooltip" role="tooltip">
-          <p class="font-bold">{{ entry.label }}</p>
-          <p class="mt-1 text-xs leading-snug">
-            {{ entry.earned ? entry.message : entry.tooltip }}
-          </p>
-          <p class="mt-1 text-xs font-bold text-warning">
-            {{ entry.earned ? 'Earned' : '+' + entry.karma + ' karma' }}
-          </p>
-        </div>
       </li>
     </ul>
+
+    <!--
+      Silas, 2026-12-07 PT: "we should actually get info when clicking achieved
+      achievements, these are unclickable images with stars that mean nothing
+      out of context". The old detail was an absolute tooltip under the grid,
+      clipped by every scrolling panel that hosts the strip, so a tap showed
+      nothing. The detail now sits in flow below the grid and says what the
+      stars mean: they rate difficulty, not progress.
+    -->
+    <article
+      v-if="layout === 'icons' && openEntry"
+      :id="detailId"
+      ref="detailEl"
+      class="game-achievement-detail"
+      :data-earned="openEntry.earned"
+      data-testid="game-achievement-detail"
+      aria-live="polite"
+    >
+      <div class="game-achievement-detail-art">
+        <img
+          v-if="openEntry.imagePath"
+          :src="openEntry.imagePath"
+          alt=""
+          class="kr-img-cover"
+          :class="openEntry.earned ? '' : 'game-achievement-locked'"
+          @error="markImageFailed(openEntry.imagePath)"
+        />
+        <Icon
+          v-else
+          :name="openEntry.icon"
+          class="absolute inset-0 m-auto size-10"
+          :class="openEntry.earned ? 'text-warning' : 'text-base-content/35'"
+          aria-hidden="true"
+        />
+      </div>
+      <div class="min-w-0 flex-1 space-y-1">
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="text-sm font-black leading-tight">
+            {{ openEntry.label }}
+          </h3>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs btn-circle shrink-0"
+            aria-label="Close achievement details"
+            @click="openBadge = ''"
+          >
+            <Icon name="kind-icon:close" class="size-4" aria-hidden="true" />
+          </button>
+        </div>
+        <p
+          class="text-[0.7rem] font-bold uppercase tracking-widest"
+          :class="openEntry.earned ? 'text-warning' : 'opacity-70'"
+        >
+          {{ openEntry.earned ? 'Earned' : 'Not earned yet' }}
+        </p>
+        <p class="text-xs leading-snug">
+          {{ openEntry.earned ? openEntry.message : openEntry.tooltip }}
+        </p>
+        <p
+          v-if="openEntry.earned && openEntry.tooltip !== openEntry.message"
+          class="text-xs leading-snug opacity-70"
+        >
+          {{ openEntry.tooltip }}
+        </p>
+        <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          <span
+            class="flex gap-0.5"
+            role="img"
+            :aria-label="`Difficulty ${openEntry.tier} of 3`"
+          >
+            <Icon
+              v-for="n in 3"
+              :key="n"
+              name="kind-icon:star"
+              class="size-3"
+              :class="
+                n <= openEntry.tier ? 'text-warning' : 'text-base-content/20'
+              "
+            />
+          </span>
+          <span class="opacity-80">{{ TIER_LABEL[openEntry.tier] }}</span>
+          <span class="font-bold text-warning"
+            >{{ openEntry.earned ? '' : '+' }}{{ openEntry.karma }} karma</span
+          >
+        </p>
+      </div>
+    </article>
 
     <ul v-else class="grid gap-2" :class="layoutClass">
       <li
@@ -148,7 +228,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, useId } from 'vue'
 import { useAchievementStore } from '@/stores/achievementStore'
 import { useUserStore } from '@/stores/userStore'
 import {
@@ -201,6 +281,28 @@ const entries = computed(() =>
   }),
 )
 
+/** Stars rate how hard a badge is to earn; say so beside them. */
+const TIER_LABEL: Record<number, string> = {
+  1: 'Starter badge',
+  2: 'Seasoned badge',
+  3: 'Legendary badge',
+}
+
+const detailId = useId()
+const detailEl = ref<HTMLElement | null>(null)
+
+const openEntry = computed(
+  () => entries.value.find((entry) => entry.code === openBadge.value) ?? null,
+)
+
+function toggleBadge(code: string) {
+  openBadge.value = openBadge.value === code ? '' : code
+  if (!openBadge.value) return
+  void nextTick(() =>
+    detailEl.value?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+  )
+}
+
 const earnedCount = computed(
   () => entries.value.filter((entry) => entry.earned).length,
 )
@@ -222,27 +324,34 @@ onMounted(() => {
   position: static;
 }
 
-.game-achievement-tooltip {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 0.35rem);
-  right: 0;
-  left: 0;
-  visibility: hidden;
-  border: 1px solid var(--color-base-300);
-  border-radius: 0.75rem;
-  background: var(--color-base-100);
-  padding: 0.75rem;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  opacity: 0;
-  pointer-events: none;
+.game-achievement-icon button:focus-visible,
+.game-achievement-icon--open button {
+  outline: 2px solid var(--color-warning);
+  outline-offset: 2px;
 }
 
-.game-achievement-icon:hover .game-achievement-tooltip,
-.game-achievement-icon button:focus-visible + .game-achievement-tooltip,
-.game-achievement-icon--open .game-achievement-tooltip {
-  visibility: visible;
-  opacity: 1;
+.game-achievement-detail {
+  display: flex;
+  gap: 0.75rem;
+  border: 1px solid var(--color-base-300);
+  border-radius: 1rem;
+  background: var(--color-base-100);
+  padding: 0.65rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.game-achievement-detail[data-earned='true'] {
+  border-color: color-mix(in oklab, var(--color-warning) 60%, transparent);
+}
+
+.game-achievement-detail-art {
+  position: relative;
+  width: 5.5rem;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--color-base-300);
 }
 
 .game-achievement-locked {

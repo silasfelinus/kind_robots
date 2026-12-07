@@ -175,6 +175,7 @@ test('Slime City bounds the centered splash and its mode tiles', () => {
   assert.doesNotMatch(splash, /\.scs-content \{[^}]*overflow-y: auto;/)
   assert.match(splash, /Six crews\. One radioactive megacity\./)
   assert.doesNotMatch(splash, /TOXIC BY DESIGN|Seven districts/)
-  assert.match(splash, /\.scs-achievements-corner \{\s*position: absolute;/)
+  // Achievements moved into Collection (Silas, 2026-12-07 PT).
+  assert.doesNotMatch(splash, /scs-achievements-corner/)
   assert.doesNotMatch(splash, /Six rival crews/)
 })

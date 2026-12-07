@@ -239,10 +239,16 @@ assert.match(
 )
 assert.match(gamePage, /console-theme="slime-city"/)
 assert.match(splash, /data-testid="slime-splash-decks"/)
-// Main-game standard (conductor slime-city t-063): the title console reaches
-// Achievements and the Scrapbook/endings gallery as well as Settings.
-assert.match(splash, /data-testid="slime-splash-achievements"/)
-assert.match(splash, /<GameAchievementStrip\s+game="slime-city"/)
+// Main-game standard (conductor slime-city t-063): Achievements stay one tap
+// from home, now as a Collection tab instead of a splash trophy (Silas,
+// 2026-12-07 PT: "achievements can be linked from collections, we don't
+// need a front end link").
+assert.doesNotMatch(splash, /slime-splash-achievements|GameAchievementStrip/)
+assert.match(gamePage, /data-testid="slime-collection-achievements"/)
+assert.match(
+  gamePage,
+  /v-if="collectionPane === 'achievements'"[\s\S]*?<GameAchievementStrip\s+game="slime-city"/,
+)
 const vsConsole = readFileSync('components/slime-city-vs.vue', 'utf8')
 assert.doesNotMatch(vsConsole, /vs-left kr-pane-scroll/)
 assert.match(vsConsole, /ref="powerDialog"/)
@@ -257,7 +263,8 @@ assert.match(badgeStrip, /row\?\.imagePath/)
 assert.match(badgeStrip, /row\?\.artImageId/)
 assert.match(badgeStrip, /props\.artFallbacks\?\.\[entry\.code\]/)
 // Art fallbacks: the 12 live achievements and the 12 shelved with JOURNEY.
-assert.equal((splash.match(/'slime-city-[^']+':/g) ?? []).length, 24)
+const achievementArt = readFileSync('utils/slimeCity/achievementArt.ts', 'utf8')
+assert.equal((achievementArt.match(/'slime-city-[^']+':/g) ?? []).length, 24)
 assert.match(gamePage, /data-testid="slime-splash-scrapbook"/)
 assert.match(gamePage, /lab\.endingsOpen = true/)
 assert.match(splash, /prefers-reduced-motion: reduce/)
@@ -283,7 +290,6 @@ assert.match(
 assert.doesNotMatch(splash, /data-testid="slime-splash-settings"/)
 assert.doesNotMatch(splash, /<SlimeCitySoundToggle|<SlimeCityRadioToggle/)
 assert.match(gamePage, /data-testid="slime-admin-review-link"/)
-assert.match(splash, /class="scs-settings scs-achievements-corner"/)
 assert.match(gamePage, /class="sc-settings-body kr-scroll"/)
 assert.match(gamePage, /settingsPane === 'audio'/)
 assert.match(gamePage, /settingsPane === 'account'/)

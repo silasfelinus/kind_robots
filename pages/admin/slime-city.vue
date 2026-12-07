@@ -565,6 +565,17 @@
             >
               BUILD A DECK
             </button>
+            <!-- Silas, 2026-12-07 PT: "achievements can be linked from
+                 collections, we don't need a front end link." -->
+            <button
+              type="button"
+              :class="{ active: collectionPane === 'achievements' }"
+              :aria-pressed="collectionPane === 'achievements'"
+              data-testid="slime-collection-achievements"
+              @click="collectionPane = 'achievements'"
+            >
+              ACHIEVEMENTS
+            </button>
             <button
               v-if="lab.unlockMode === 'trickle'"
               type="button"
@@ -891,7 +902,23 @@
               </details>
             </section>
 
-            <div class="sc-collection-tools">
+            <section
+              v-if="collectionPane === 'achievements'"
+              class="sc-achievements"
+              aria-label="Slime City achievements"
+              data-testid="slime-collection-achievements-panel"
+            >
+              <GameAchievementStrip
+                game="slime-city"
+                layout="icons"
+                :art-fallbacks="SLIME_CITY_ACHIEVEMENT_FALLBACKS"
+              />
+              <p class="sc-achievements-note">
+                Win Clashes, build decks and climb the Tower to earn them. Tap a
+                badge for what it takes; its stars rate how hard it is.
+              </p>
+            </section>
+            <div v-else class="sc-collection-tools">
               <div
                 class="sc-evolution"
                 role="group"
@@ -1189,6 +1216,7 @@ import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { slimeMusicFor } from '~/utils/slimeCity/sound'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
+import { SLIME_CITY_ACHIEVEMENT_FALLBACKS } from '~/utils/slimeCity/achievementArt'
 import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import { useSlimeCityArtStore } from '~/stores/slimeCityArt'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
@@ -1409,7 +1437,8 @@ const libraryEntry = computed(
 )
 const collectionPane = computed({
   get: () => lab.collectionPane,
-  set: (pane: 'deck' | 'gallery') => (lab.collectionPane = pane),
+  set: (pane: 'deck' | 'gallery' | 'achievements') =>
+    (lab.collectionPane = pane),
 })
 const activeDeckName = computed(() => {
   if (libraryEntry.value) return libraryEntry.value.name
@@ -2681,6 +2710,17 @@ onUnmounted(() => {
   color: #f7f2e8;
   font-size: 0.8rem;
   font-weight: 800;
+}
+.sc-achievements {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0.75rem 0.25rem 1.5rem;
+}
+.sc-achievements-note {
+  color: #a6aac0;
+  font-size: 0.75rem;
 }
 .sc-collection-tools {
   position: sticky;

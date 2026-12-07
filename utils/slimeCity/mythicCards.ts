@@ -321,7 +321,7 @@ export const MYTHIC_CARDS: Card[] = [
     attack: 3,
     armor: 0,
     ap: 3,
-    keywords: ['ambush', 'pierce'],
+    keywords: ['ambush'],
     text: 'A koala ronin in a straw kasa and a rust poncho, a long way from the strange west. He bows once, draws once, and the job is done.',
     symbol: '🐨',
   },

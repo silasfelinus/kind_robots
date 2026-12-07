@@ -24,7 +24,6 @@ import {
   rescue,
   revive,
   sharpen,
-  shift,
   stage,
   stun,
   summon,
@@ -257,7 +256,7 @@ export const MYTHIC_EVOLUTIONS: Record<string, CardEvolution> = {
   },
   // Zuzu, Koala Assassin (Silas, 2026-12-07 PT). Arc: a finishing cut on
   // anything he wounds -> he picks off the weakest rival on arrival -> he
-  // walks up to the strongest, cuts, and slips into a safe alley.
+  // walks up to the strongest and finishes whatever his cut leaves standing.
   // Counterplay: armor and guard soak the opening cut so the finish misses its
   // threshold; rescue survives it; stun or charm him before he strikes.
   'm1-merc-zuzu-koala-assassin': {
@@ -270,7 +269,6 @@ export const MYTHIC_EVOLUTIONS: Record<string, CardEvolution> = {
     3: stage('The Last Bow', [
       on('enter', duel('strongestFoe')),
       on('hit', execute(5)),
-      on('kill', shift('self', 'safe')),
     ]),
   },
 }

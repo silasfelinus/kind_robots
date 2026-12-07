@@ -329,6 +329,9 @@ function placePanel(): void {
     top: `${Math.round(rect.bottom + 6)}px`,
     left: `${Math.round(left)}px`,
     width: `${width}px`,
+    // The layout contract keeps viewport units out of the shell, so the panel
+    // measures the room left below the gear instead.
+    maxHeight: `${Math.max(160, Math.min(576, window.innerHeight - rect.bottom - 14))}px`,
   }
 }
 watch(open, (isOpen) => {
@@ -453,7 +456,7 @@ function close(): void {
   gap: 0.4rem;
   width: 19rem;
   max-width: calc(100vw - 1rem);
-  max-height: min(36rem, 80dvh);
+  max-height: 32rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.65rem;
@@ -472,7 +475,6 @@ function close(): void {
   right: auto;
   z-index: 86;
   max-width: none;
-  max-height: min(36rem, calc(100dvh - 5rem));
 }
 .scq-panel.up {
   top: auto;

@@ -24,7 +24,7 @@
         <img
           :src="titleArt"
           :alt="currentPageTitle"
-          class="kr-title-art h-full max-h-12 w-auto max-w-full object-contain object-left"
+          class="header-title-art h-full max-h-12 w-auto max-w-full object-contain object-left"
           data-testid="header-title-art"
         />
       </span>

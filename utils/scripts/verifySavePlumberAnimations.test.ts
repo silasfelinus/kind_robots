@@ -146,6 +146,34 @@ assert.equal(
   pipMotionFrame(atlas, { ...pose, climbing: true, climbStride: 60 }),
   112,
 )
+// A reviewed atlas may omit a rejected clip; that pose keeps the painted art.
+const withoutClimb = Object.fromEntries(
+  Object.entries(manifest.clips).filter(([name]) => name !== 'climb'),
+)
+const partial = parsePipMotionManifest({
+  ...manifest,
+  rows: 8,
+  clips: withoutClimb,
+})
+assert.ok(partial, 'rejected climb clip may be omitted')
+assert.equal(pipMotionFrame(partial, { ...pose, climbing: true }), null)
+assert.equal(pipMotionFrame(partial, { ...pose, tick: 60, vx: 2 }), 48)
+const withoutIdle = Object.fromEntries(
+  Object.entries(manifest.clips).filter(([name]) => name !== 'idle'),
+)
+assert.equal(
+  parsePipMotionManifest({ ...manifest, clips: withoutIdle }),
+  null,
+  'idle is required',
+)
+assert.equal(
+  parsePipMotionManifest({
+    ...manifest,
+    clips: { ...manifest.clips, skid: manifest.clips.idle },
+  }),
+  null,
+  'unknown clips are rejected',
+)
 assert.equal(
   drawPipMotion({} as CanvasRenderingContext2D, pose, 0, 0, 36, false),
   false,

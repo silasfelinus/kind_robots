@@ -97,6 +97,8 @@ export const COUCH_ONBOARDING_ART_IDS = {
   // CURATION-REDO-2 re-renders with crews in patched civilian clothes.
   'ship/shield-council': 278539,
   'ship/shield-asteroid': 278540,
+  // Curated 2026-12-07 PT (t-048): WILD-BREAK-REDO-1 keeper.
+  'couchscope/wild-end/the-long-way-round': 271440,
 } as const
 
 export type CouchOnboardingArtKey = keyof typeof COUCH_ONBOARDING_ART_IDS

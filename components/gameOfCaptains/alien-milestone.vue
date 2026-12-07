@@ -105,10 +105,15 @@ watch(
   },
 )
 const COLLECTOR_ICONS: Record<string, string> = { a: '🛸', b: '🤝', c: '📜' }
+// Curated option plates (COLLECTOR-CHOICE-OUTCOMES-ROUND-1) are keyed
+// <illustrationKey>-<option.id>; a missing plate keeps the icon card.
 const choices = computed<KrHandChoice[]>(() =>
   (props.incident?.options ?? []).map((option) => ({
     id: option.id,
     label: option.label,
+    image:
+      props.artwork?.[`${props.incident!.illustrationKey}-${option.id}`] ??
+      null,
     icon: COLLECTOR_ICONS[option.id] ?? '✳',
   })),
 )

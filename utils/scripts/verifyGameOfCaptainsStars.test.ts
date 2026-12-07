@@ -16,7 +16,10 @@ import {
   COUCH_ONBOARDING_ART_IDS,
 } from '../gameOfCaptains/onboardingArt'
 import { COUCH_VOYAGE_ART_IDS } from '../gameOfCaptains/voyagePaintings'
-import { COUCH_CONSEQUENCE_ART_IDS } from '../gameOfCaptains/consequencePaintings'
+import {
+  COUCH_CONSEQUENCE_ART_AWAITING_REDO,
+  COUCH_CONSEQUENCE_ART_IDS,
+} from '../gameOfCaptains/consequencePaintings'
 import {
   CONSEQUENCE_STORIES,
   CONSEQUENCE_ENDINGS,
@@ -98,9 +101,12 @@ assert.equal(SPACE_COUCH_OPENING[0]?.key, 'opening/01-cold-open')
 assert.equal(SPACE_COUCH_OPENING.at(-1)?.key, 'opening/18-final-wide')
 assert.equal(
   Object.keys(COUCH_CONSEQUENCE_ART_IDS).length,
-  21,
-  '18 authored successes or failures and 3 earned finale paintings are registered',
+  120,
+  'round-1 21 plus 99 curated 2026-12-07 PT outcome paintings are registered',
 )
+assert.equal(COUCH_CONSEQUENCE_ART_AWAITING_REDO.size, 9)
+for (const key of COUCH_CONSEQUENCE_ART_AWAITING_REDO)
+  assert.ok(!(key in COUCH_CONSEQUENCE_ART_IDS), 'awaiting reroll: ' + key)
 assert.equal(
   new Set([
     ...Object.values(COUCH_ONBOARDING_ART_IDS),
@@ -108,7 +114,7 @@ assert.equal(
     ...Object.values(COUCH_EXPRESSION_ART_IDS),
     ...Object.values(COUCH_CONSEQUENCE_ART_IDS),
   ]).size,
-  263,
+  363,
   'no two registered art keys collide across the four delivered batches',
 )
 for (const [missionId, episode] of Object.entries(CONSEQUENCE_STORIES)) {
@@ -120,13 +126,11 @@ for (const [missionId, episode] of Object.entries(CONSEQUENCE_STORIES)) {
   for (const choice of episode.choices) {
     for (const outcome of ['success', 'failure']) {
       const key = 'consequences/' + episode.id + '-' + choice.id + '-' + outcome
-      if (/^warp-[bcde]/.test(episode.id)) {
-        assert.ok(
-          !(key in COUCH_CONSEQUENCE_ART_IDS),
-          'new outcome is awaiting painted art: ' + key,
-        )
-      } else
-        assert.ok(key in COUCH_CONSEQUENCE_ART_IDS, 'painted outcome: ' + key)
+      assert.equal(
+        key in COUCH_CONSEQUENCE_ART_IDS,
+        !COUCH_CONSEQUENCE_ART_AWAITING_REDO.has(key),
+        'painted outcome unless awaiting its reroll: ' + key,
+      )
     }
     const captain = startVoyage('vale', ['rue', 'vela', 'mox'], 20261101)
     const decision = {
@@ -150,7 +154,7 @@ for (const [missionId, episode] of Object.entries(CONSEQUENCE_STORIES)) {
     assert.equal(recorded.choiceId, choice.id)
     assert.equal(
       recorded.artKey in COUCH_CONSEQUENCE_ART_IDS,
-      !/^warp-[bcde]/.test(episode.id),
+      !COUCH_CONSEQUENCE_ART_AWAITING_REDO.has(recorded.artKey),
       'only delivered, access-filtered ArtImages may be claimed as painted',
     )
     assert.equal(consequenceAftermath(outcome)?.artKey, recorded.artKey)
@@ -203,7 +207,7 @@ assert.equal(
     ...Object.values(COUCH_VOYAGE_ART_IDS),
     ...Object.values(COUCH_EXPRESSION_ART_IDS),
   ]).size,
-  242,
+  243,
   'previously mapped painting IDs stay distinct from character expressions',
 )
 assert.equal(
@@ -231,12 +235,12 @@ assert.equal(
     ...Object.values(COUCH_ONBOARDING_ART_IDS),
     ...Object.values(COUCH_VOYAGE_ART_IDS),
   ]).size,
-  198,
+  199,
   'no two paintings overwrite the same ArtImage slot',
 )
 assert.equal(
   COUCH_ONBOARDING_ART_COUNT,
-  89,
+  90,
   'all painted onboarding images are linked',
 )
 assert.equal(

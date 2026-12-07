@@ -6,7 +6,10 @@ import {
   type ConsequenceRecord,
 } from '../gameOfCaptains/consequenceStories'
 import { ACT_ONE_UNPAINTED_CASES } from '../gameOfCaptains/consequenceStoriesActOneRemainder'
-import { COUCH_CONSEQUENCE_ART_IDS } from '../gameOfCaptains/consequencePaintings'
+import {
+  COUCH_CONSEQUENCE_ART_AWAITING_REDO,
+  COUCH_CONSEQUENCE_ART_IDS,
+} from '../gameOfCaptains/consequencePaintings'
 import {
   nextDestination,
   restoreVoyage,
@@ -67,9 +70,10 @@ for (const [index, missionId] of destinations.entries()) {
       scenes.add(outcome.narrative)
       const artKey =
         'consequences/' + episode.id + '-' + choice.id + '-' + variant
-      assert.ok(
-        !(artKey in COUCH_CONSEQUENCE_ART_IDS),
-        'an unrendered outcome is not represented as finished art',
+      assert.equal(
+        artKey in COUCH_CONSEQUENCE_ART_IDS,
+        !COUCH_CONSEQUENCE_ART_AWAITING_REDO.has(artKey),
+        'curated outcome art is delivered unless awaiting its reroll',
       )
     }
 

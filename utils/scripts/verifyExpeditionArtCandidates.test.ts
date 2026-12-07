@@ -1,16 +1,38 @@
 import assert from 'node:assert/strict'
-import { EXPEDITION_ART_GAPS } from '../gameOfCaptains/multiplayer/expeditionCatalog'
+import {
+  EXPEDITION_ART_GAPS,
+  EXPEDITION_CARD_FACES,
+} from '../gameOfCaptains/multiplayer/expeditionCatalog'
+import { COUCH_EXPEDITION_ART_IDS } from '../gameOfCaptains/multiplayer/expeditionPaintings'
 import {
   EXPEDITION_CANDIDATE_JOBS,
   expeditionCandidateInventory,
 } from '../gameOfCaptains/multiplayer/expeditionArtCandidates'
 
+// The inventory keeps all twenty commissioned slots: curated keepers now
+// resolve as existing slots, and the remaining gaps await rerolls.
+const delivered = Object.keys(COUCH_EXPEDITION_ART_IDS)
+const gaps = EXPEDITION_ART_GAPS.flatMap((card) =>
+  card.art.kind === 'needed' ? [card.art.key] : [],
+)
+assert.deepEqual(gaps.sort(), [
+  'multiplayer/captains/pip',
+  'multiplayer/crew/lumen',
+])
 assert.deepEqual(
   Object.keys(EXPEDITION_CANDIDATE_JOBS).sort(),
-  EXPEDITION_ART_GAPS.flatMap((card) =>
-    card.art.kind === 'needed' ? [card.art.key] : [],
-  ).sort(),
+  [...delivered, ...gaps].sort(),
 )
+for (const key of delivered)
+  assert.ok(
+    EXPEDITION_CARD_FACES.some(
+      (card) =>
+        card.art.kind === 'existing-slot' &&
+        card.art.key === key &&
+        card.art.artImageId === COUCH_EXPEDITION_ART_IDS[key],
+    ),
+    key,
+  )
 assert.equal(new Set(Object.values(EXPEDITION_CANDIDATE_JOBS)).size, 20)
 const rows = expeditionCandidateInventory(
   [

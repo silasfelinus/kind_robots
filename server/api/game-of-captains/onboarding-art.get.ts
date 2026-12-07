@@ -13,6 +13,7 @@ import { COUCH_EXPRESSION_ART_IDS } from '~/utils/gameOfCaptains/expressionPaint
 import { COUCH_CONSEQUENCE_ART_IDS } from '~/utils/gameOfCaptains/consequencePaintings'
 import { COUCH_CASINO_EPISODE_ART_IDS } from '~/utils/gameOfCaptains/casinoEpisodePaintings'
 import { COUCH_EPISODE_ART_IDS } from '~/utils/gameOfCaptains/episodePaintings'
+import { COUCH_EXPEDITION_ART_IDS } from '~/utils/gameOfCaptains/multiplayer/expeditionPaintings'
 
 const PAINTED_ART_IDS = {
   ...COUCH_ONBOARDING_ART_IDS,
@@ -21,6 +22,7 @@ const PAINTED_ART_IDS = {
   ...COUCH_CONSEQUENCE_ART_IDS,
   ...COUCH_CASINO_EPISODE_ART_IDS,
   ...COUCH_EPISODE_ART_IDS,
+  ...COUCH_EXPEDITION_ART_IDS,
 }
 
 export default defineEventHandler(async (event) => {

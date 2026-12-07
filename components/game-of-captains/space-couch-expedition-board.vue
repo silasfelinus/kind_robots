@@ -405,12 +405,35 @@
         >
           Retry same action
         </button>
+        <div
+          v-if="choicePageCount > 1 && (!networked || (!online.busy && !online.pending))"
+          class="flex items-center justify-center gap-2 p-1"
+          aria-label="Expedition choice pages"
+        >
+          <button
+            type="button"
+            class="btn btn-xs"
+            :disabled="choicePage === 0"
+            @click="choicePage--"
+          >
+            Previous choices
+          </button>
+          <span class="text-xs">{{ choicePage + 1 }} / {{ choicePageCount }}</span>
+          <button
+            type="button"
+            class="btn btn-xs"
+            :disabled="choicePage + 1 >= choicePageCount"
+            @click="choicePage++"
+          >
+            Next choices
+          </button>
+        </div>
         <KrChoiceHand
           v-if="
             choices.length && (!networked || (!online.busy && !online.pending))
           "
-          :choices="choices"
-          :deal-key="dealKey"
+          :choices="visibleChoices"
+          :deal-key="dealKey + ':page:' + choicePage"
           :animate="!classic.preferences.reducedMotion"
           testid-prefix="space-couch-expedition-action"
           @play="play"
@@ -579,6 +602,20 @@ const choices = computed(() =>
     }
   }),
 )
+const choicePage = ref(0)
+const CHOICES_PER_PAGE = 3
+const choicePageCount = computed(() =>
+  Math.ceil(choices.value.length / CHOICES_PER_PAGE),
+)
+const visibleChoices = computed(() =>
+  choices.value.slice(
+    choicePage.value * CHOICES_PER_PAGE,
+    (choicePage.value + 1) * CHOICES_PER_PAGE,
+  ),
+)
+watch(dealKey, () => {
+  choicePage.value = 0
+})
 function play(choice: { id: string }) {
   const prefix = dealKey.value + ':'
   if (!choice.id.startsWith(prefix)) return

@@ -19,115 +19,136 @@
         :inline-landscape="lab.view === 'clash' || lab.view === 'home'"
       >
         <div class="sc-header" data-testid="slime-city-header">
-          <nav
-            class="sc-tabs"
-            :class="{ 'fight-nav': lab.view === 'clash' }"
-            aria-label="Slime City modes"
-          >
-            <button
-              type="button"
-              class="sc-logo-tab"
-              aria-label="Slime City title screen"
-              data-testid="slime-home-tab"
-              @click="lab.view = 'home'"
-            >
-              SLIME<span>CITY</span>
-            </button>
-            <button
-              v-if="lab.view !== 'clash'"
-              type="button"
-              :class="{ active: activeMode === 'vs' }"
-              data-testid="slime-vs-tab"
-              title="Fight the CPU, or start and track games against other players"
-              @click="lab.showVs()"
-            >
-              VS
-            </button>
-            <button
-              v-if="lab.journeyOpen"
-              type="button"
-              :class="{ active: activeMode === 'journey' }"
-              data-testid="slime-journey-tab"
-              title="One branching story, your choice of deck, with a city to explore"
-              @click="lab.showCampaign()"
-            >
-              JOURNEY
-            </button>
-            <button
-              type="button"
-              :class="{ active: activeMode === 'tower' }"
-              data-testid="slime-tower-tab"
-              @click="lab.showTower()"
-            >
-              TOWER
-            </button>
-            <button
-              type="button"
-              :class="{ active: activeMode === 'collection' }"
-              data-testid="slime-collection-tab"
-              @click="lab.showCards()"
-            >
-              COLLECTION
-            </button>
-            <button
-              type="button"
-              :class="{ active: lab.view === 'rewards' }"
-              data-testid="slime-quests-tab"
-              :aria-label="
-                slimeBoardReady
-                  ? 'Slime Board, ' + slimeBoardReady + ' available actions'
-                  : 'Slime Board'
-              "
-              @click="lab.showRewards()"
-            >
-              SLIME BOARD
-              <span
-                v-if="slimeBoardReady"
-                class="sc-board-badge"
-                data-testid="slime-quests-badge"
-                aria-hidden="true"
-                >{{ slimeBoardReady }}</span
+          <!-- Silas, 2026-12-07 PT: "Then the dashboard nav links, one row,
+               dropdown menu if needed for space" and, on the title splash,
+               "those links can be removed from the header" (its tiles already
+               open VS, Journey, Tower and Collection). The header's title art
+               replaces the old SLIME CITY tab; MORE carries the way back. -->
+          <nav class="sc-nav" aria-label="Slime City modes">
+            <div ref="tabRow" class="sc-tabs">
+              <button
+                v-if="lab.view !== 'clash' && lab.view !== 'home'"
+                type="button"
+                :class="{ active: activeMode === 'vs' }"
+                data-testid="slime-vs-tab"
+                title="Fight the CPU, or start and track games against other players"
+                @click="lab.showVs()"
               >
-            </button>
-            <button
-              v-if="lab.journeyOpen && lab.view === 'home'"
-              type="button"
-              data-testid="slime-splash-scrapbook"
-              title="Scrapbook and endings"
-              @click="openScrapbook"
-            >
-              SCRAPBOOK
-            </button>
-            <NuxtLink
-              v-if="
-                lab.view === 'home' && userStore.isLoggedIn && userStore.isAdmin
-              "
-              to="/admin/slime-city-review"
-              class="sc-admin-link"
-              data-testid="slime-admin-review-link"
-            >
-              ADMIN
-            </NuxtLink>
-            <div class="sc-tab-audio">
+                VS
+              </button>
+              <button
+                v-if="lab.journeyOpen && lab.view !== 'home'"
+                type="button"
+                :class="{ active: activeMode === 'journey' }"
+                data-testid="slime-journey-tab"
+                title="One branching story, your choice of deck, with a city to explore"
+                @click="lab.showCampaign()"
+              >
+                JOURNEY
+              </button>
+              <button
+                v-if="lab.view !== 'home'"
+                type="button"
+                :class="{ active: activeMode === 'tower' }"
+                data-testid="slime-tower-tab"
+                @click="lab.showTower()"
+              >
+                TOWER
+              </button>
+              <button
+                v-if="lab.view !== 'home'"
+                type="button"
+                :class="{ active: activeMode === 'collection' }"
+                data-testid="slime-collection-tab"
+                @click="lab.showCards()"
+              >
+                COLLECTION
+              </button>
               <button
                 type="button"
-                class="sc-settings-tab"
-                :class="{ active: lab.view === 'settings' }"
-                aria-label="Game settings"
-                title="Game settings"
-                data-testid="slime-settings-tab"
-                @click="openSettings"
+                :class="{ active: lab.view === 'rewards' }"
+                data-testid="slime-quests-tab"
+                :aria-label="
+                  slimeBoardReady
+                    ? 'Slime Board, ' + slimeBoardReady + ' available actions'
+                    : 'Slime Board'
+                "
+                @click="lab.showRewards()"
               >
-                <SlimeCityArtwork
-                  class="sc-settings-icon"
-                  :image-id="slimeArtId('ui', 'settings-control')"
-                  :fallback-image-id="slimeArtId('cards', 'overclock')"
-                  alt=""
-                  fallback="Settings"
-                  compact
-                />
+                SLIME BOARD
+                <span
+                  v-if="slimeBoardReady"
+                  class="sc-board-badge"
+                  data-testid="slime-quests-badge"
+                  aria-hidden="true"
+                  >{{ slimeBoardReady }}</span
+                >
               </button>
-              <SlimeCityRadioToggle class="sc-tab-radio" />
+              <button
+                v-if="lab.journeyOpen && lab.view === 'home'"
+                type="button"
+                data-testid="slime-splash-scrapbook"
+                title="Scrapbook and endings"
+                @click="openScrapbook"
+              >
+                SCRAPBOOK
+              </button>
+              <NuxtLink
+                v-if="
+                  lab.view === 'home' &&
+                  userStore.isLoggedIn &&
+                  userStore.isAdmin
+                "
+                to="/admin/slime-city-review"
+                class="sc-admin-link"
+                data-testid="slime-admin-review-link"
+              >
+                ADMIN
+              </NuxtLink>
+            </div>
+            <div v-if="moreShown" ref="moreWrap" class="sc-more">
+              <button
+                type="button"
+                class="sc-more-toggle"
+                :class="{ active: moreHasActive }"
+                :aria-expanded="moreOpen"
+                aria-haspopup="menu"
+                aria-controls="slime-more-menu"
+                data-testid="slime-more-tab"
+                @click="moreOpen = !moreOpen"
+              >
+                MORE <span aria-hidden="true">▾</span>
+              </button>
+              <ul
+                v-if="moreOpen"
+                id="slime-more-menu"
+                class="sc-more-menu"
+                role="menu"
+                aria-label="More Slime City modes"
+                @keydown.esc.stop="closeMore(true)"
+              >
+                <li v-for="tab in overflowTabs" :key="tab.key" role="none">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    :class="{ active: tab.active }"
+                    :data-testid="`${tab.key}-more`"
+                    @click="pickOverflow(tab.el)"
+                  >
+                    {{ tab.label }}
+                  </button>
+                </li>
+                <li v-if="lab.view !== 'home'" role="none">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="slime-home-tab"
+                    @click="goTitleScreen"
+                  >
+                    ◀ TITLE SCREEN
+                  </button>
+                </li>
+              </ul>
             </div>
           </nav>
           <div
@@ -181,199 +202,16 @@
           </div>
         </div>
       </header-page-bar>
+      <!-- Silas, 2026-12-07 PT: "Icons for settings and radio should be with the
+           other icons for login ... on top right" and "settings should be a pop
+           up menu, not the unique settings page". -->
+      <header-page-tools>
+        <SlimeCityRadioToggle header />
+        <SlimeCityQuickSettings header />
+      </header-page-tools>
 
       <div class="sc-main">
         <SlimeCitySplash v-if="lab.view === 'home'" data-testid="slime-home" />
-        <section
-          v-else-if="lab.view === 'settings'"
-          class="sc-stage sc-settings"
-          aria-label="Slime City settings"
-          data-testid="slime-settings"
-        >
-          <div class="sc-settings-top">
-            <h2 class="sc-settings-heading">GAME SETTINGS</h2>
-            <button
-              type="button"
-              class="sc-settings-back"
-              @click="closeSettings"
-            >
-              DONE
-            </button>
-          </div>
-          <nav class="sc-settings-nav" aria-label="Settings sections">
-            <button
-              v-for="pane in shownSettingsPanes"
-              :key="pane.id"
-              type="button"
-              :aria-pressed="settingsPane === pane.id"
-              @click="settingsPane = pane.id"
-            >
-              {{ pane.label }}
-            </button>
-          </nav>
-          <div class="sc-settings-body kr-scroll">
-            <div v-if="settingsPane === 'game'" class="sc-settings-grid">
-              <fieldset data-testid="slime-settings-motion">
-                <legend>MOTION</legend>
-                <button
-                  type="button"
-                  :aria-pressed="lab.reducedMotion"
-                  data-testid="slime-settings-reduced-motion"
-                  @click="lab.setReducedMotion(!lab.reducedMotion)"
-                >
-                  REDUCED MOTION · {{ lab.reducedMotion ? 'ON' : 'OFF' }}
-                </button>
-              </fieldset>
-              <fieldset data-testid="slime-settings-clash-speed">
-                <legend>CLASH SPEED</legend>
-                <button
-                  v-for="speed in CLASH_SPEEDS"
-                  :key="speed"
-                  type="button"
-                  :aria-pressed="lab.clashSpeed === speed"
-                  :data-testid="`slime-settings-speed-${speed}`"
-                  @click="lab.setClashSpeed(speed)"
-                >
-                  {{ speed.toUpperCase() }}
-                </button>
-              </fieldset>
-              <fieldset data-testid="slime-settings-tutorial">
-                <legend>TUTORIAL</legend>
-                <button
-                  type="button"
-                  data-testid="slime-settings-tutorial-start"
-                  @click="coach.start()"
-                >
-                  PLAY THE TUTORIAL
-                </button>
-              </fieldset>
-              <fieldset data-testid="slime-settings-text">
-                <legend>TEXT</legend>
-                <button
-                  type="button"
-                  :aria-pressed="lab.largeText"
-                  data-testid="slime-settings-large-text"
-                  @click="lab.setLargeText(!lab.largeText)"
-                >
-                  LARGE TEXT · {{ lab.largeText ? 'ON' : 'OFF' }}
-                </button>
-                <button
-                  type="button"
-                  :aria-pressed="lab.highContrast"
-                  data-testid="slime-settings-high-contrast"
-                  @click="lab.setHighContrast(!lab.highContrast)"
-                >
-                  HIGH CONTRAST · {{ lab.highContrast ? 'ON' : 'OFF' }}
-                </button>
-              </fieldset>
-            </div>
-            <div v-if="settingsPane === 'audio'" class="sc-settings-grid">
-              <fieldset data-testid="slime-settings-sound">
-                <legend>SOUND</legend>
-                <button
-                  type="button"
-                  :aria-pressed="sound.sound"
-                  data-testid="slime-settings-sound-all"
-                  @click="sound.setSound(!sound.sound)"
-                >
-                  ALL SOUND · {{ sound.sound ? 'ON' : 'OFF' }}
-                </button>
-                <button
-                  type="button"
-                  :aria-pressed="sound.music"
-                  :disabled="!sound.sound"
-                  data-testid="slime-settings-music"
-                  @click="sound.setMusic(!sound.music)"
-                >
-                  MUSIC · {{ sound.music ? 'ON' : 'OFF' }}
-                </button>
-                <button
-                  type="button"
-                  :aria-pressed="sound.effects"
-                  :disabled="!sound.sound"
-                  data-testid="slime-settings-effects"
-                  @click="sound.setEffects(!sound.effects)"
-                >
-                  EFFECTS · {{ sound.effects ? 'ON' : 'OFF' }}
-                </button>
-              </fieldset>
-              <fieldset data-testid="slime-settings-radio">
-                <legend>RADIO</legend>
-                <button
-                  type="button"
-                  :aria-pressed="!sound.radioStation"
-                  data-testid="slime-settings-radio-off"
-                  @click="sound.tuneRadio(null)"
-                >
-                  OFF · CHIPTUNES
-                </button>
-                <button
-                  v-for="station in onAirStations"
-                  :key="station.id"
-                  type="button"
-                  :aria-pressed="sound.radioStation === station.id"
-                  :title="station.tagline"
-                  :data-testid="`slime-settings-radio-${station.id}`"
-                  @click="sound.tuneRadio(station.id)"
-                >
-                  {{ station.name.toUpperCase() }} · {{ station.dial }}
-                </button>
-                <button
-                  v-if="sound.radioStation && sound.nowPlaying"
-                  type="button"
-                  data-testid="slime-settings-radio-skip"
-                  @click="sound.skipRadio()"
-                >
-                  NEXT · {{ sound.nowPlaying.title.toUpperCase() }}
-                </button>
-                <p v-if="sound.radioStatus === 'unavailable'" role="status">
-                  Slime City Radio needs a signed-in account.
-                </p>
-              </fieldset>
-            </div>
-            <div v-if="settingsPane === 'account'" class="sc-settings-grid">
-              <fieldset>
-                <legend>DASHBOARD</legend>
-                <GameHeaderPin
-                  game-route="/play/slime-city"
-                  :default-pinned="pvp.pendingTurns > 0"
-                />
-              </fieldset>
-              <fieldset data-testid="slime-settings-reset">
-                <legend>RESET PROGRESS</legend>
-                <template v-if="lab.canResetJourney">
-                  <label for="slime-reset-confirm">
-                    Erase this device's guest progress: Tower, decks and saves.
-                    Type RESET to confirm.
-                  </label>
-                  <input
-                    id="slime-reset-confirm"
-                    v-model="resetTyped"
-                    type="text"
-                    autocomplete="off"
-                    data-testid="slime-settings-reset-input"
-                  />
-                  <button
-                    type="button"
-                    :disabled="resetTyped.trim().toUpperCase() !== 'RESET'"
-                    data-testid="slime-settings-reset-confirm"
-                    @click="confirmReset"
-                  >
-                    RESET PROGRESS
-                  </button>
-                </template>
-                <p v-else>
-                  Signed-in progress is saved to your account and is not reset
-                  here.
-                </p>
-                <p v-if="lab.resetMessage" role="status">
-                  {{ lab.resetMessage }}
-                </p>
-              </fieldset>
-            </div>
-            <SlimeCityDownloads v-if="settingsPane === 'apps'" />
-          </div>
-        </section>
         <section
           v-else-if="lab.view === 'city'"
           class="sc-stage"
@@ -564,6 +402,17 @@
               @click="collectionPane = 'deck'"
             >
               BUILD A DECK
+            </button>
+            <!-- Silas, 2026-12-07 PT: "achievements can be linked from
+                 collections, we don't need a front end link." -->
+            <button
+              type="button"
+              :class="{ active: collectionPane === 'achievements' }"
+              :aria-pressed="collectionPane === 'achievements'"
+              data-testid="slime-collection-achievements"
+              @click="collectionPane = 'achievements'"
+            >
+              ACHIEVEMENTS
             </button>
             <button
               v-if="lab.unlockMode === 'trickle'"
@@ -891,7 +740,23 @@
               </details>
             </section>
 
-            <div class="sc-collection-tools">
+            <section
+              v-if="collectionPane === 'achievements'"
+              class="sc-achievements"
+              aria-label="Slime City achievements"
+              data-testid="slime-collection-achievements-panel"
+            >
+              <GameAchievementStrip
+                game="slime-city"
+                layout="icons"
+                :art-fallbacks="SLIME_CITY_ACHIEVEMENT_FALLBACKS"
+              />
+              <p class="sc-achievements-note">
+                Win Clashes, build decks and climb the Tower to earn them. Tap a
+                badge for what it takes; its stars rate how hard it is.
+              </p>
+            </section>
+            <div v-else class="sc-collection-tools">
               <div
                 class="sc-evolution"
                 role="group"
@@ -1185,24 +1050,21 @@ import { ALLIANCE_DECK_SIZE } from '~/utils/slimeCity/alliance'
 import { STREETS } from '~/utils/slimeCity/city'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useUserStore } from '~/stores/userStore'
-import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { slimeMusicFor } from '~/utils/slimeCity/sound'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
+import { SLIME_CITY_ACHIEVEMENT_FALLBACKS } from '~/utils/slimeCity/achievementArt'
 import { slimeBoardReadyCount } from '~/utils/slimeCity/progression'
 import { useSlimeCityArtStore } from '~/stores/slimeCityArt'
-import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 
 const lab = useSlimeCityStore()
-const inApp = Boolean(useRuntimeConfig().public.slimeCityApp)
 const userStore = useUserStore()
 
 function openScrapbook(): void {
   lab.showCampaign()
   lab.endingsOpen = true
 }
-const pvp = useSlimeCityPvpStore()
 /**
  * Silas, 2026-12-03 PT: "we should have a full tutorial for new users". It
  * offers itself on the title screen of a first visit, once the saved story
@@ -1277,19 +1139,6 @@ watch(
   () => lab.view,
   () => sound.cue('nav'),
 )
-/** Silas, 2026-12-01 PT: a radio control beside the mute button. */
-const onAirStations = computed(() =>
-  sound.radioStations.filter((station) =>
-    sound.radioEntries.some((entry) => entry.station === station.id),
-  ),
-)
-watch(
-  () => lab.view === 'settings',
-  (open) => {
-    if (open) void sound.loadRadio()
-  },
-  { immediate: true },
-)
 function openPackShop(): void {
   lab.boardTab = 'packs'
   lab.showRewards()
@@ -1356,32 +1205,88 @@ const activeMode = computed(() => {
   if (view === 'cards') return 'collection'
   return view
 })
-/** Settings: the format the next Clash and the deck builder start in. */
-const settingsPanes = [
-  { id: 'game', label: 'GAME & ACCESSIBILITY' },
-  { id: 'audio', label: 'SOUND & RADIO' },
-  { id: 'account', label: 'DASHBOARD & SAVE' },
-  { id: 'apps', label: 'GET THE APP' },
-] as const
-/** Inside the native apps GET THE APP would only point back at itself. */
-const shownSettingsPanes = computed(() =>
-  settingsPanes.filter((pane) => pane.id !== 'apps' || !inApp),
+/**
+ * One-row mode tabs. Tabs that wrap past the first line are clipped, made inert
+ * and listed under MORE, which clicks the real tab so every handler stays in
+ * one place. MORE also holds the way back to the title screen.
+ */
+const tabRow = ref<HTMLElement | null>(null)
+const moreWrap = ref<HTMLElement | null>(null)
+const moreOpen = ref(false)
+type OverflowTab = {
+  key: string
+  label: string
+  active: boolean
+  el: HTMLElement
+}
+const overflowTabs = shallowRef<OverflowTab[]>([])
+const moreShown = computed(
+  () => lab.view !== 'home' || overflowTabs.value.length > 0,
 )
-const settingsPane = ref<(typeof settingsPanes)[number]['id']>('game')
-const previousSettingsView = ref<typeof lab.view>('home')
-function openSettings(): void {
-  if (lab.view === 'settings') return closeSettings()
-  previousSettingsView.value = lab.view
-  settingsPane.value = 'game'
-  lab.view = 'settings'
+const moreHasActive = computed(() =>
+  overflowTabs.value.some((tab) => tab.active),
+)
+function measureTabs(): void {
+  const row = tabRow.value
+  if (!row) return
+  const tabs = Array.from(row.children) as HTMLElement[]
+  const firstTop = tabs[0]?.offsetTop ?? 0
+  const hidden: OverflowTab[] = []
+  for (const tab of tabs) {
+    const over = tab.offsetTop > firstTop + 4
+    tab.inert = over
+    tab.toggleAttribute('data-overflow', over)
+    if (over)
+      hidden.push({
+        key: tab.dataset.testid ?? tab.textContent ?? '',
+        label: (tab.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        active: tab.classList.contains('active'),
+        el: tab,
+      })
+  }
+  overflowTabs.value = hidden
 }
-function closeSettings(): void {
-  lab.view = previousSettingsView.value
+let tabObserver: ResizeObserver | null = null
+watch(
+  tabRow,
+  (row) => {
+    tabObserver?.disconnect()
+    if (!row || typeof ResizeObserver === 'undefined') return
+    tabObserver = new ResizeObserver(() => measureTabs())
+    tabObserver.observe(row)
+    measureTabs()
+  },
+  { flush: 'post' },
+)
+watch(
+  () => [lab.view, activeMode.value, lab.journeyOpen, slimeBoardReady.value],
+  () => {
+    moreOpen.value = false
+    void nextTick(measureTabs)
+  },
+)
+function closeMore(refocus = false): void {
+  moreOpen.value = false
+  if (refocus)
+    moreWrap.value?.querySelector<HTMLElement>('.sc-more-toggle')?.focus()
 }
-const resetTyped = ref('')
-async function confirmReset(): Promise<void> {
-  if (await lab.resetGuestJourney(resetTyped.value)) resetTyped.value = ''
+function pickOverflow(tab: HTMLElement): void {
+  closeMore()
+  tab.click()
 }
+function goTitleScreen(): void {
+  closeMore()
+  lab.view = 'home'
+}
+function closeMoreOutside(event: PointerEvent): void {
+  if (moreOpen.value && !moreWrap.value?.contains(event.target as Node))
+    closeMore()
+}
+onMounted(() => document.addEventListener('pointerdown', closeMoreOutside))
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', closeMoreOutside)
+  tabObserver?.disconnect()
+})
 /** Phones fold the starter decks behind their label. */
 const classicOpen = ref({ 'faction-classic': false })
 const classicDeckGroups = computed(() => [
@@ -1409,7 +1314,8 @@ const libraryEntry = computed(
 )
 const collectionPane = computed({
   get: () => lab.collectionPane,
-  set: (pane: 'deck' | 'gallery') => (lab.collectionPane = pane),
+  set: (pane: 'deck' | 'gallery' | 'achievements') =>
+    (lab.collectionPane = pane),
 })
 const activeDeckName = computed(() => {
   if (libraryEntry.value) return libraryEntry.value.name
@@ -1672,55 +1578,50 @@ onUnmounted(() => {
 .sc-brand .sc-wordmark span {
   color: #c3ff55;
 }
+.sc-nav {
+  --sc-tab-h: 2rem;
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-inline: auto;
+}
+/* One row (Silas, 2026-12-07 PT: "one row, dropdown menu if needed for
+   space"). Never scroll (Silas, 2026-11-02 and 2026-11-10): a tab that wraps
+   past the first line is clipped here, made inert, and listed under MORE. */
 .sc-tabs {
   flex: 0 1 auto;
   min-width: 0;
   display: flex;
-  gap: 0.3rem;
-  margin-inline: auto;
-  padding: 0.2rem;
-  /* Never scroll, never clip (Silas, 2026-11-02 and 2026-11-10: "we should
-     never scroll except in collection card etc"): the tabs wrap instead. */
   flex-wrap: wrap;
-  justify-content: center;
+  gap: 0.3rem;
+  height: calc(var(--sc-tab-h) + 0.4rem);
+  overflow: hidden;
+  padding: 0.2rem;
   border: 1px solid #4d5567;
   border-radius: 0.6rem;
   background: #0e1420;
 }
+.sc-tabs > [data-overflow] {
+  visibility: hidden;
+}
 .sc-tabs button,
-.sc-admin-link {
+.sc-admin-link,
+.sc-more-toggle {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--sc-tab-h);
+  white-space: nowrap;
   min-width: 4rem;
-  padding: 0.4rem 0.75rem;
+  padding: 0 0.75rem;
   border-radius: 0.42rem;
   font-size: 0.68rem;
   font-weight: 900;
   letter-spacing: 0.12em;
   color: #afb8c5;
-}
-.sc-tabs.fight-nav {
-  flex: 1 1 auto;
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.sc-tabs.fight-nav > * {
-  flex: none;
-}
-.sc-tab-audio {
-  display: flex;
-  align-items: stretch;
-  gap: 0.25rem;
-  min-width: 0;
-}
-.sc-tabs .sc-tab-audio .sc-tab-radio {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.sc-tabs .sc-tab-audio .sc-settings-tab {
-  flex: none;
 }
 .sc-board-badge {
   display: inline-flex;
@@ -1737,21 +1638,6 @@ onUnmounted(() => {
   letter-spacing: 0;
   line-height: 1.2;
   vertical-align: middle;
-}
-.sc-tabs .sc-logo-tab {
-  font-size: 0.82rem;
-  font-weight: 1000;
-  font-style: italic;
-  letter-spacing: -0.02em;
-  color: #c3ff55;
-  text-shadow: 0 2px 0 #00000088;
-}
-.sc-tabs .sc-logo-tab span {
-  margin-left: 0.2em;
-  color: #ff7ad9;
-}
-.sc-tabs .sc-logo-tab.active span {
-  color: #6b0f4c;
 }
 .sc-tabs .sc-legacy-toggle {
   opacity: 0.8;
@@ -1810,7 +1696,63 @@ onUnmounted(() => {
   font-size: 0.65rem;
   color: #a9ddca;
 }
-.sc-tabs button.active {
+.sc-more {
+  position: relative;
+  flex: none;
+}
+.sc-more-toggle {
+  min-width: 0;
+  gap: 0.3em;
+  border: 1px solid #4d5567;
+  background: #0e1420;
+}
+.sc-more-toggle[aria-expanded='true'] {
+  border-color: #c5ff59;
+  color: #c5ff59;
+}
+.sc-more-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 11rem;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  border: 2px solid #ff299e;
+  border-radius: 0.2rem;
+  background: #170f1ef7;
+  box-shadow:
+    3px 3px 0 #0a060d,
+    0 0.6rem 1.6rem #000a;
+}
+.sc-more-menu button {
+  width: 100%;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #ff299e44;
+  border-radius: 0.15rem;
+  background: #241629;
+  color: #fff4d9;
+  font-size: 0.68rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.1em;
+  text-align: left;
+}
+.sc-more-menu button.active {
+  background: #d5ff22;
+  color: #170f1e;
+}
+.sc-more-menu button:focus-visible,
+.sc-more-toggle:focus-visible {
+  outline: 2px solid #c5ff59;
+  outline-offset: 2px;
+}
+.sc-tabs button.active,
+.sc-more-toggle.active {
   background: #c5ff59;
   color: #142016;
   box-shadow: 0 0 18px #c5ff5944;
@@ -2682,6 +2624,17 @@ onUnmounted(() => {
   font-size: 0.8rem;
   font-weight: 800;
 }
+.sc-achievements {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0.75rem 0.25rem 1.5rem;
+}
+.sc-achievements-note {
+  color: #a6aac0;
+  font-size: 0.75rem;
+}
 .sc-collection-tools {
   position: sticky;
   top: 0;
@@ -2921,9 +2874,10 @@ onUnmounted(() => {
 */
 @container (min-width: 601px) and (max-width: 960px) {
   .sc-tabs button,
-  .sc-admin-link {
+  .sc-admin-link,
+  .sc-more-toggle {
     min-width: 0;
-    padding: 0.4rem 0.6rem;
+    padding: 0 0.6rem;
     letter-spacing: 0.08em;
   }
 }
@@ -2932,38 +2886,23 @@ onUnmounted(() => {
     padding: 0.2rem 0.25rem 0.2rem 0.6rem;
     gap: 0.4rem;
   }
-  .sc-tab-audio {
-    gap: 0.15rem;
-  }
-  .sc-tabs .sc-tab-audio .sc-tab-radio {
-    flex: none;
-    min-width: 1.9rem;
-  }
-  .sc-tabs .sc-tab-audio .sc-settings-tab {
-    min-width: 1.9rem;
-    padding: 0.1rem;
-  }
-  .sc-tab-audio .sc-settings-icon {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
   .sc-hud {
     display: none;
   }
+  .sc-nav {
+    --sc-tab-h: 1.85rem;
+    flex: 1 1 auto;
+  }
   .sc-tabs {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-    width: 100%;
+    flex: 1 1 auto;
   }
-  .sc-tabs button {
-    padding: 0.35rem 0.4rem;
+  .sc-tabs button,
+  .sc-admin-link,
+  .sc-more-toggle {
+    padding: 0 0.45rem;
     min-width: 0;
-    font-size: 0.57rem;
+    font-size: 0.6rem;
     letter-spacing: 0.06em;
-  }
-  .sc-header {
-    flex-wrap: wrap;
-    row-gap: 0.3rem;
   }
   .sc-map-field {
     inset: 3.4rem 1.4rem 9.6rem;
@@ -3015,12 +2954,6 @@ onUnmounted(() => {
 @container (max-width: 420px) {
   .sc-header {
     padding-left: 0.25rem;
-  }
-  .sc-tabs {
-    flex: 1 1 auto;
-  }
-  .sc-tabs button {
-    flex: 1 0 auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3297,89 +3230,6 @@ onUnmounted(() => {
   }
 }
 
-.sc-tabs .sc-settings-tab {
-  display: grid;
-  place-items: center;
-  min-width: 2.3rem;
-  padding: 0.2rem;
-}
-.sc-settings-icon {
-  width: 1.8rem;
-  height: 1.8rem;
-}
-.sc-settings {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  min-height: 0;
-  gap: 0.5rem;
-  padding: clamp(0.55rem, 2cqw, 1.1rem);
-  background: radial-gradient(ellipse at 50% 0%, #273f41, #0a101b 70%);
-  overflow: hidden;
-}
-.sc-settings-top,
-.sc-settings-nav {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-.sc-settings-top {
-  justify-content: space-between;
-}
-.sc-settings-heading {
-  font-size: clamp(1.2rem, 3cqw, 2rem);
-  font-weight: 950;
-  color: #c5ff59;
-}
-.sc-settings-nav button,
-.sc-settings-back {
-  padding: 0.35rem 0.65rem;
-  font-weight: 800;
-  font-size: 0.75rem;
-  border: 1px solid #638478;
-  border-radius: 0.4rem;
-}
-.sc-settings-body {
-  min-height: 0;
-  overflow: auto;
-}
-.sc-settings-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  align-items: start;
-  gap: 0.5rem;
-}
-.sc-settings p {
-  color: #d6e6dd;
-  margin: 0.2rem 0;
-  font-size: 0.85rem;
-}
-.sc-settings fieldset {
-  min-width: 0;
-  border: 1px solid #638478;
-  border-radius: 0.65rem;
-  padding: 0.55rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.sc-settings fieldset button {
-  padding: 0.35rem 0.55rem;
-  font-size: 0.75rem;
-}
-.sc-settings legend {
-  padding: 0 0.35rem;
-  font-weight: 900;
-  font-size: 0.8rem;
-}
-.sc-settings button[aria-pressed='true'] {
-  background: #c5ff59;
-  color: #0d211b;
-}
-.sc-settings button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 .sc-binder-empty {
   display: grid;
   justify-items: center;

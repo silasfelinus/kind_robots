@@ -167,7 +167,7 @@ test('Slime City bounds the centered splash and its mode tiles', () => {
     new URL('../../components/slime-city-splash.vue', import.meta.url),
     'utf8',
   )
-  assert.match(splash, /grid-template-rows: minmax\(0, 1fr\) minmax\(0, 36%\);/)
+  assert.match(splash, /grid-template-rows: minmax\(0, 1fr\) minmax\(0, 24%\);/)
   assert.match(splash, /\.scs-modes \{\s*align-self: stretch;/)
   assert.match(splash, /\.scs-head \{[^}]*justify-content: center;/)
   assert.match(splash, /\.scs-focus-toggle \{\s*position: absolute;/)
@@ -175,6 +175,7 @@ test('Slime City bounds the centered splash and its mode tiles', () => {
   assert.doesNotMatch(splash, /\.scs-content \{[^}]*overflow-y: auto;/)
   assert.match(splash, /Six crews\. One radioactive megacity\./)
   assert.doesNotMatch(splash, /TOXIC BY DESIGN|Seven districts/)
-  assert.match(splash, /\.scs-achievements-corner \{\s*position: absolute;/)
+  // Achievements moved into Collection (Silas, 2026-12-07 PT).
+  assert.doesNotMatch(splash, /scs-achievements-corner/)
   assert.doesNotMatch(splash, /Six rival crews/)
 })

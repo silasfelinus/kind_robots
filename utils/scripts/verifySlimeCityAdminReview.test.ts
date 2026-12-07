@@ -69,7 +69,7 @@ assert.match(route, /status: 'OPEN'/)
 const launcher = readFileSync('pages/admin/slime-city.vue', 'utf8')
 assert.match(
   launcher,
-  /lab\.view === 'home' && userStore\.isLoggedIn && userStore\.isAdmin/,
+  /lab\.view === 'home' &&\s+userStore\.isLoggedIn &&\s+userStore\.isAdmin/,
 )
 assert.match(launcher, /data-testid="slime-admin-review-link"/)
 const page = readFileSync('pages/admin/slime-city-review.vue', 'utf8')

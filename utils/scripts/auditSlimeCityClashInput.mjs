@@ -80,7 +80,7 @@ try {
       )
       // Entering the match is navigation, not gameplay; the gameplay below
       // uses only the mode's input method.
-      await page.getByTestId('slime-vs-tab').click({ timeout: 20000 })
+      await page.getByTestId('slime-splash-battle').click({ timeout: 20000 })
       await page.getByTestId('slime-vs-fight-cpu').click({ timeout: 20000 })
       await page.getByTestId('clash-pass').waitFor({ timeout: 30000 })
       if (mode === 'keyboard') await page.locator('body').focus()

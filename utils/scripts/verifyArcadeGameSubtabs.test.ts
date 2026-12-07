@@ -232,13 +232,16 @@ const achievementStrip = readFileSync(
 )
 assert.match(achievementStrip, /layout === 'icons'/)
 assert.match(achievementStrip, /class="game-achievement-icons"/)
-assert.match(
-  achievementStrip,
-  /class="game-achievement-tooltip" role="tooltip"/,
-)
+// A tapped badge opens an in-flow detail card (not an absolute tooltip that
+// scrolling panels clip), which names the badge and says the stars rate
+// difficulty (Silas, 2026-12-07 PT).
+assert.doesNotMatch(achievementStrip, /game-achievement-tooltip/)
+assert.match(achievementStrip, /class="game-achievement-detail"/)
+assert.match(achievementStrip, /data-testid="game-achievement-detail"/)
+assert.match(achievementStrip, /Difficulty \$\{openEntry\.tier\} of 3/)
 assert.match(achievementStrip, /game-achievement-icon button:focus-visible/)
 assert.match(achievementStrip, /game-achievement-icon--open/)
-assert.match(achievementStrip, /@click="openBadge = openBadge === entry.code/)
+assert.match(achievementStrip, /@click="toggleBadge\(entry\.code\)"/)
 assert.match(achievementStrip, /v-if="layout !== 'icons'"/)
 
 const reviewForm = readFileSync('components/arcade/arcade-reviews.vue', 'utf8')

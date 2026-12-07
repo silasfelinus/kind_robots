@@ -92,7 +92,7 @@ assert.equal(
   300 + MYTHIC_CARDS.length + FUSION_PART_CARDS.length,
   'the 300 core cards, the mythic wave and the fusion parts are all audited',
 )
-assert.equal(MYTHIC_CARDS.length, 20)
+assert.equal(MYTHIC_CARDS.length, 21)
 // Fused forms (fusionCards.ts) evolve too but are never catalog cards.
 const fusedIds = new Set(FUSED_FORM_CARDS.map((card) => card.id))
 assert.equal(
@@ -233,16 +233,25 @@ assert.match(
   tutorialSheet,
   /:src="pageTutorial\.image"[\s\S]*?v-if="tutorialLocation\?\.tab\?\.tabKey === 'slime-city'"[\s\S]*?data-testid="slime-alpha-notice"[\s\S]*?to="\/play\/slime-city-feedback"[\s\S]*?\{\{ pageTutorial\.title \}\}/,
 )
+// Silas, 2026-12-07 PT: the header's title art replaces the SLIME CITY tab;
+// MORE holds the way back to the title screen.
+assert.doesNotMatch(gamePage, /sc-logo-tab/)
 assert.match(
   gamePage,
-  /class="sc-logo-tab"[\s\S]*?data-testid="slime-home-tab"/,
+  /id="slime-more-menu"[\s\S]*?data-testid="slime-home-tab"[\s\S]*?@click="goTitleScreen"/,
 )
 assert.match(gamePage, /console-theme="slime-city"/)
 assert.match(splash, /data-testid="slime-splash-decks"/)
-// Main-game standard (conductor slime-city t-063): the title console reaches
-// Achievements and the Scrapbook/endings gallery as well as Settings.
-assert.match(splash, /data-testid="slime-splash-achievements"/)
-assert.match(splash, /<GameAchievementStrip\s+game="slime-city"/)
+// Main-game standard (conductor slime-city t-063): Achievements stay one tap
+// from home, now as a Collection tab instead of a splash trophy (Silas,
+// 2026-12-07 PT: "achievements can be linked from collections, we don't
+// need a front end link").
+assert.doesNotMatch(splash, /slime-splash-achievements|GameAchievementStrip/)
+assert.match(gamePage, /data-testid="slime-collection-achievements"/)
+assert.match(
+  gamePage,
+  /v-if="collectionPane === 'achievements'"[\s\S]*?<GameAchievementStrip\s+game="slime-city"/,
+)
 const vsConsole = readFileSync('components/slime-city-vs.vue', 'utf8')
 assert.doesNotMatch(vsConsole, /vs-left kr-pane-scroll/)
 assert.match(vsConsole, /ref="powerDialog"/)
@@ -257,7 +266,8 @@ assert.match(badgeStrip, /row\?\.imagePath/)
 assert.match(badgeStrip, /row\?\.artImageId/)
 assert.match(badgeStrip, /props\.artFallbacks\?\.\[entry\.code\]/)
 // Art fallbacks: the 12 live achievements and the 12 shelved with JOURNEY.
-assert.equal((splash.match(/'slime-city-[^']+':/g) ?? []).length, 24)
+const achievementArt = readFileSync('utils/slimeCity/achievementArt.ts', 'utf8')
+assert.equal((achievementArt.match(/'slime-city-[^']+':/g) ?? []).length, 24)
 assert.match(gamePage, /data-testid="slime-splash-scrapbook"/)
 assert.match(gamePage, /lab\.endingsOpen = true/)
 assert.match(splash, /prefers-reduced-motion: reduce/)
@@ -275,23 +285,46 @@ assert.equal(
   1,
   'exactly one title screen',
 )
-assert.match(gamePage, /data-testid="slime-settings"/)
+// Silas, 2026-12-07 PT: "settings should be a pop up menu, not the unique
+// settings page" and "Icons for settings and radio should be with the other
+// icons for login ... on top right". The gear and the radio dial go to the
+// header's page tools; the full-screen settings view is gone.
 assert.match(
   gamePage,
-  /data-testid="slime-settings-tab"[\s\S]*?<\/button>\s*<SlimeCityRadioToggle/,
+  /<header-page-tools>\s*<SlimeCityRadioToggle header \/>\s*<SlimeCityQuickSettings header \/>\s*<\/header-page-tools>/,
 )
+assert.doesNotMatch(gamePage, /lab\.view === 'settings'|slime-settings-tab/)
+{
+  const popup = readFileSync('components/slime-city-quick-settings.vue', 'utf8')
+  for (const pane of ['game', 'audio', 'account', 'apps'])
+    assert.match(popup, new RegExp(`settingsPane === '${pane}'`))
+  assert.match(popup, /<SlimeCityDownloads \/>/)
+  assert.match(popup, /data-testid="slime-settings-reset-confirm"/)
+}
 assert.doesNotMatch(splash, /data-testid="slime-splash-settings"/)
 assert.doesNotMatch(splash, /<SlimeCitySoundToggle|<SlimeCityRadioToggle/)
 assert.match(gamePage, /data-testid="slime-admin-review-link"/)
-assert.match(splash, /class="scs-settings scs-achievements-corner"/)
-assert.match(gamePage, /class="sc-settings-body kr-scroll"/)
-assert.match(gamePage, /settingsPane === 'audio'/)
-assert.match(gamePage, /settingsPane === 'account'/)
 assert.match(gamePage, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: "Practice is redundant ... change it entirely to Vs."
 assert.match(gamePage, /data-testid="slime-vs-tab"/)
 assert.doesNotMatch(gamePage, /data-testid="slime-vs-back"/)
-assert.match(gamePage, /\.sc-tabs\.fight-nav \{[^}]*flex-wrap: nowrap;/s)
+// "one row, dropdown menu if needed for space" (Silas, 2026-12-07 PT): the
+// row clips to one line and the wrapped tabs are listed under MORE.
+assert.match(
+  gamePage,
+  /\.sc-tabs \{[^}]*height: calc\(var\(--sc-tab-h\) \+ 0\.4rem\);[^}]*overflow: hidden;/s,
+)
+assert.match(gamePage, /tab\.inert = over/)
+assert.match(gamePage, /data-testid="slime-more-tab"/)
+// "those links can be removed from the header on the title splash page"
+for (const id of ['vs', 'tower', 'collection'])
+  assert.match(
+    gamePage,
+    new RegExp(
+      `v-if="[^"]*lab\\.view !== 'home'"[^>]*data-testid="slime-${id}-tab"`,
+    ),
+    `the splash header hides ${id.toUpperCase()}`,
+  )
 assert.doesNotMatch(gamePage, /\.sc-vs-back/)
 assert.match(
   gamePage,

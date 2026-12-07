@@ -487,10 +487,7 @@ assert.match(
   /href: slime \? '\/play\/slime-city\?vs=games' : tab\.route/,
 )
 assert.match(workspaceHeaderSource, /v-for="game in gameShortcuts"/)
-for (const settingsPath of [
-  'pages/admin/slime-city.vue',
-  'components/slime-city-quick-settings.vue',
-]) {
+for (const settingsPath of ['components/slime-city-quick-settings.vue']) {
   assert.match(
     readFileSync(settingsPath, 'utf8'),
     /<GameHeaderPin\s+game-route="\/play\/slime-city"/,

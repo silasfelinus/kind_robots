@@ -423,6 +423,8 @@ export const SLIME_CITY_ART = {
     'm1-merc-neutral-exorcist': 283510,
     'm1-bloodfairies-encore-drummer': 284834,
     'm1-riot-vanishing-cabinet': 284836,
+    // ZUZU-MERC-2026-12-07 (krea2): the koala ronin in the rain.
+    'm1-merc-zuzu-koala-assassin': 287448,
     // CARD-ART-REDO-2-2026-12-03: sign-free interior repaints.
     'm1-exchange-futures-broker': 284976,
     'm1-exchange-level-contract': 284977,
@@ -1483,6 +1485,9 @@ export const SLIME_CITY_ART = {
     'm1-exchange-foreclosure@2': 284980,
     'm1-exchange-foreclosure@3': 284981,
     'm1-merc-graveyard-promoter@2': 284982,
+    // ZUZU-MERC-2026-12-07 (krea2): One Cut under the lamp; The Last Bow on the beast.
+    'm1-merc-zuzu-koala-assassin@2': 287453,
+    'm1-merc-zuzu-koala-assassin@3': 287455,
   } as Readonly<Record<string, number>>,
   /**
    * Board tokens: one painted reaction-face portrait per creature and mood,
@@ -1918,4 +1923,4 @@ export function slimeBoardArtId(district: string, mode: string): number | null {
   )
 }
 
-export const SLIME_CITY_ART_COUNT = 882
+export const SLIME_CITY_ART_COUNT = 883

@@ -80,6 +80,13 @@ const sharedNavigationSchema = z.object({
   icon: z.string().optional(),
   image: z.string().optional(),
   /*
+   * TITLE ART: a stylized wordmark the header shows in place of the icon,
+   * title and subtitle (Silas, 2026-12-07 PT: "All our front ends should
+   * have this stylized front end title image to link to nav"). Clicking it
+   * still opens the navigation launcher. Wide and transparent works best.
+   */
+  titleArt: z.string().optional(),
+  /*
    * PAGE BACKDROP ART, one per breakpoint.
    *
    * Distinct from `image` above, which is a THUMBNAIL — nav tabs and the

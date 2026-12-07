@@ -9,6 +9,7 @@ subtitle: Five-alley CLASH against a real rival
 description: Challenge a friend or an open rival to a turn-by-turn Slime City CLASH. Each player moves on their own time; the duel waits for you.
 summary: Two-player Slime City CLASH duels.
 icon: kind-icon:swords
+titleArt: /slime-city/title/slime-city-title.webp
 image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
 route: /play/slime-city-pvp
 sort: 146

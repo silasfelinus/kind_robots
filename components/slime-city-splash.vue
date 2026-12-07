@@ -61,24 +61,6 @@
         class="size-4"
       />
     </button>
-    <button
-      type="button"
-      class="scs-settings scs-achievements-corner"
-      aria-label="Achievements"
-      title="Achievements"
-      :aria-expanded="achievementsOpen"
-      aria-controls="slime-splash-achievements-panel"
-      data-testid="slime-splash-achievements"
-      @click="achievementsOpen = !achievementsOpen"
-    >
-      <SlimeCityArtwork
-        class="scs-control-art"
-        :image-id="slimeArtId('ui', 'achievements-control')"
-        alt=""
-        fallback="Achievements"
-        compact
-      />
-    </button>
     <div class="scs-content">
       <header class="scs-head">
         <h1 id="slime-splash-title" class="scs-title">
@@ -146,35 +128,6 @@
           >
         </div>
       </header>
-
-      <section
-        v-if="achievementsOpen"
-        id="slime-splash-achievements-panel"
-        class="scs-trophies kr-scroll"
-        aria-label="Slime City achievements"
-        data-testid="slime-splash-achievements-panel"
-        @keydown.esc="achievementsOpen = false"
-      >
-        <div class="scs-trophies-head">
-          <strong>ACHIEVEMENTS</strong>
-          <button
-            type="button"
-            class="scs-trophies-close"
-            data-testid="slime-splash-achievements-close"
-            @click="achievementsOpen = false"
-          >
-            CLOSE
-          </button>
-        </div>
-        <GameAchievementStrip
-          game="slime-city"
-          layout="icons"
-          :art-fallbacks="slimeCityFallbacks"
-        />
-        <p class="scs-trophies-note">
-          Win Clashes, build decks and climb the Tower to earn them.
-        </p>
-      </section>
 
       <nav
         class="scs-modes"
@@ -382,41 +335,6 @@ function go(open: () => void): void {
 function resumeJourney(): void {
   go(() => lab.showCampaign())
 }
-
-const slimeCityFallbacks: Readonly<Record<string, number | null>> = {
-  'slime-city-first-clash-win': slimeArtId('bosses', 'catgirls/gloat'),
-  'slime-city-chapter-won': slimeArtId('story', 'catgirls/journey-mixed'),
-  'slime-city-third-form': slimeArtId('evolutions', 'pogo-punk@3'),
-  'slime-city-first-pack': slimeArtId('cards', 'broker'),
-  'slime-city-alliance-builder': slimeArtId('ui', 'title-splash'),
-  'slime-city-district-champion': slimeArtId('districts', 'pitworks'),
-  'slime-city-campaign-catgirls': slimeArtId('story', 'catgirls/journey-left'),
-  'slime-city-campaign-bloodfairies': slimeArtId(
-    'story',
-    'bloodfairies/journey-left',
-  ),
-  'slime-city-campaign-ironjaw': slimeArtId('story', 'ironjaw/journey-left'),
-  'slime-city-campaign-riot': slimeArtId('story', 'riot/journey-left'),
-  'slime-city-campaign-undertow': slimeArtId('story', 'undertow/journey-left'),
-  'slime-city-campaign-exchange': slimeArtId('story', 'exchange/journey-left'),
-  'slime-city-conviction-triumph': slimeArtId('story', 'ironjaw/journey-mixed'),
-  'slime-city-cunning-compromise': slimeArtId(
-    'story',
-    'exchange/journey-right',
-  ),
-  'slime-city-power-play': slimeArtId('attacks', 'blast'),
-  'slime-city-last-breath': slimeArtId('bosses', 'bloodfairies/hit'),
-  'slime-city-untouchable': slimeArtId('bosses', 'undertow/gloat'),
-  'slime-city-triple-threat': slimeArtId('evolutions', 's1-confetti-cannon@3'),
-  'slime-city-pack-rat': slimeArtId('rewards', 'street-pack'),
-  'slime-city-pvp-win': 272642,
-  'slime-city-tower-floor-6': slimeArtId('districts', 'foundry'),
-  'slime-city-tower-summit': 272644,
-  'slime-city-all-crews': 272641,
-  'slime-city-city-finale': slimeArtId('districts', 'crown'),
-}
-
-const achievementsOpen = ref(false)
 
 function enter(destination: Destination): void {
   go(() => {
@@ -692,21 +610,6 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 0.4rem;
 }
-.scs-settings {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border: 1px solid #c5ff5955;
-  border-radius: 999px;
-  background: #0e1420d9;
-  color: #e7ecf3;
-  cursor: pointer;
-}
-.scs-settings:hover {
-  border-color: #c5ff59;
-  color: #c5ff59;
-}
 .scs-modes {
   grid-area: modes;
   display: grid;
@@ -789,61 +692,6 @@ onBeforeUnmount(() => {
   transform: scale(1.05);
 }
 .scs-tile:focus-visible,
-.scs-settings:focus-visible {
-  outline: 2px solid #c5ff59;
-  outline-offset: 2px;
-}
-.scs-settings:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.scs-trophies {
-  position: absolute;
-  z-index: 3;
-  top: clamp(3.4rem, 9cqh, 4.5rem);
-  right: clamp(0.75rem, 3cqw, 2rem);
-  width: min(26rem, calc(100% - 1.5rem));
-  max-height: min(70cqh, 32rem);
-  overflow-y: auto;
-  padding: 0.85rem;
-  border: 1px solid #c5ff5966;
-  border-radius: 1rem;
-  background: #0b111be8;
-  box-shadow: 0 1rem 2.5rem #0009;
-  text-align: left;
-}
-.scs-trophies-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-}
-.scs-trophies-head strong {
-  color: #c5ff59;
-  font-size: 0.75rem;
-  font-weight: 950;
-  letter-spacing: 0.2em;
-}
-.scs-trophies-close {
-  border: 1px solid #c5ff5955;
-  border-radius: 999px;
-  padding: 0.2rem 0.7rem;
-  background: transparent;
-  color: #e7ecf3;
-  font-size: 0.65rem;
-  font-weight: 850;
-  letter-spacing: 0.12em;
-  cursor: pointer;
-}
-.scs-trophies-close:focus-visible {
-  outline: 2px solid #c5ff59;
-  outline-offset: 2px;
-}
-.scs-trophies-note {
-  margin-top: 0.6rem;
-  color: #a6aac0;
-  font-size: 0.7rem;
-}
 .scs-tile.primary {
   border-color: #c5ff59;
   box-shadow: 0 0 24px #c5ff5955;
@@ -898,10 +746,6 @@ onBeforeUnmount(() => {
   .scs-tile strong {
     font-size: 0.58rem;
     letter-spacing: 0.01em;
-  }
-  .scs-settings {
-    width: 2.1rem;
-    height: 2.1rem;
   }
 }
 @container slime-splash (max-height: 34rem) {
@@ -1066,11 +910,6 @@ onBeforeUnmount(() => {
 .scs-corner {
   z-index: 2;
 }
-.scs-settings {
-  border: 2px solid #d5ff22;
-  border-radius: 0.15rem;
-  background: #140e1b;
-}
 .scs-modes,
 .scs-modes.no-journey {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1197,18 +1036,6 @@ onBeforeUnmount(() => {
     display: none;
   }
 }
-.scs-control-art {
-  border-radius: 0;
-}
-.scs-control-art :deep(.slime-art-fallback) {
-  font-size: 0.55rem;
-  overflow-wrap: anywhere;
-}
-.scs-settings:has(.scs-control-art) {
-  width: clamp(2.5rem, min(6cqw, 9cqh), 3.6rem);
-  height: clamp(2.5rem, min(6cqw, 9cqh), 3.6rem);
-  overflow: hidden;
-}
 :global(.kr-shell:has([data-slime-focus]) .kr-system-bar) {
   display: none;
 }
@@ -1227,18 +1054,14 @@ onBeforeUnmount(() => {
   color: #fff4d9;
   cursor: pointer;
 }
-.scs-achievements-corner {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-  z-index: 5;
-}
 .scs-focus-toggle:focus-visible {
   outline: 2px solid #fff4d9;
   outline-offset: 2px;
 }
+/* Silas, 2026-12-07 PT: "smaller vs, tower, and collection links". The mode
+   tiles take about a quarter of the splash, not a third. */
 .scs-content {
-  grid-template-rows: minmax(0, 1fr) minmax(0, 36%);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 24%);
   text-align: center;
 }
 .scs-head {
@@ -1296,7 +1119,7 @@ onBeforeUnmount(() => {
   align-self: stretch;
   align-items: stretch;
   min-height: 0;
-  width: min(100%, 78rem);
+  width: min(100%, 56rem);
   margin-inline: auto;
 }
 .scs-modes.no-journey {
@@ -1315,7 +1138,7 @@ onBeforeUnmount(() => {
 }
 @container slime-splash (max-aspect-ratio: 5 / 4) {
   .scs-content {
-    grid-template-rows: minmax(0, 1fr) minmax(0, 30%);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 22%);
   }
 }
 @container slime-splash (min-aspect-ratio: 5 / 4) and (max-height: 34rem) {
@@ -1350,10 +1173,6 @@ onBeforeUnmount(() => {
   .scs-focus-toggle {
     top: 0.15rem;
     left: 0.15rem;
-  }
-  .scs-achievements-corner {
-    top: 0.15rem;
-    right: 0.15rem;
   }
 }
 @container slime-splash (min-aspect-ratio: 5 / 4) and (max-height: 18rem) {

@@ -11,6 +11,7 @@ import {
   damage,
   devolve,
   draw,
+  duel,
   execute,
   grant,
   handSize,
@@ -252,5 +253,22 @@ export const MYTHIC_EVOLUTIONS: Record<string, CardEvolution> = {
     1: stage('First Bell', [on('enter', stun('strongestFoe'))]),
     2: stage('Second Bell', [on('enter', devolve('strongestFoe'))]),
     3: stage('Clean Slate', [on('enter', banish('strongestFoe'))]),
+  },
+  // Zuzu, Koala Assassin (Silas, 2026-12-07 PT). Arc: a finishing cut on
+  // anything he wounds -> he picks off the weakest rival on arrival -> he
+  // walks up to the strongest and finishes whatever his cut leaves standing.
+  // Counterplay: armor and guard soak the opening cut so the finish misses its
+  // threshold; rescue survives it; stun or charm him before he strikes.
+  'm1-merc-zuzu-koala-assassin': {
+    levelOneText: 'A ronin for hire whose blow finishes a badly hurt rival.',
+    1: stage('Stranger in the Rain', [on('hit', execute(3))]),
+    2: stage('One Cut', [
+      on('enter', duel('weakestFoe')),
+      on('hit', execute(4)),
+    ]),
+    3: stage('The Last Bow', [
+      on('enter', duel('strongestFoe')),
+      on('hit', execute(5)),
+    ]),
   },
 }

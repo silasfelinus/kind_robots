@@ -931,7 +931,12 @@ console.log('Slime City VS take-backs, strike trail and board animations PASS')
   )
   assert.match(battle, /\.scpvp-rail \{\s*grid-area: rail;/)
   assert.doesNotMatch(battle, /\.scpvp-controls \{/)
-  assert.match(header, /header-account shrink-0 xl:ml-auto/)
+  // The account hub and the page's own tools (Slime City's radio and gear)
+  // share the far-right cluster.
+  assert.match(
+    header,
+    /xl:ml-auto">\s*<div\s+id="kr-header-page-tools"[\s\S]*?class="header-account shrink-0"/,
+  )
   assert.match(header, /route\.path === '\/play\/slime-city-pvp'/)
   assert.match(picker, /route\.path === '\/play\/slime-city-pvp'/)
   assert.doesNotMatch(picker, /isSlimeCityPage|slime-nav-title/)

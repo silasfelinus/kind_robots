@@ -33,10 +33,11 @@ import {
   sweepClash,
 } from './slimeCityClashBalanceReport'
 
-// Roster: two mythics per crew, two mercenary mythics, one rare answer per
-// crew; all of them are pack unlocks.
-assert.equal(MYTHIC_CARDS.length, 20)
-assert.equal(MYTHIC_WAVE_IDS.size, 20)
+// Roster: two mythics per crew, three mercenary mythics (Zuzu, Koala
+// Assassin joined 2026-12-07 PT), one rare answer per crew; all of them are
+// pack unlocks.
+assert.equal(MYTHIC_CARDS.length, 21)
+assert.equal(MYTHIC_WAVE_IDS.size, 21)
 for (const crew of TEAMS) {
   const wave = MYTHIC_CARDS.filter((card) => card.team === crew.id)
   assert.equal(
@@ -54,7 +55,7 @@ assert.equal(
   MYTHIC_CARDS.filter(
     (card) => card.team === 'mercenary' && rarityOf(card) === 'mythic',
   ).length,
-  2,
+  3,
 )
 for (const card of MYTHIC_CARDS) {
   assert.ok(CARDS.includes(card), card.id + ' joins the catalog')

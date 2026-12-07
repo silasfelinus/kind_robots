@@ -4,7 +4,12 @@ import {
   sfDraftTokens,
   type SfDraftMatch,
 } from './draftMatch'
-import { SF_DRAFT_ROLES, sfDraftRoleLabel, sfDraftRomanticPair, type SfDraftRole } from './draftCast'
+import {
+  SF_DRAFT_ROLES,
+  sfDraftRoleLabel,
+  sfDraftRomanticPair,
+  type SfDraftRole,
+} from './draftCast'
 import { sfActivity, type SfActivityId } from './locations'
 import { sfNpc } from './deck'
 
@@ -1142,10 +1147,16 @@ export function sfRelationshipOptions(
         return []
     } else if (used === match.round || !eligible(match, seat, def[role]))
       return []
-    const pair = role === 'love' ? sfDraftRomanticPair(match.cast, seat, active.npc) : undefined
+    const pair =
+      role === 'love'
+        ? sfDraftRomanticPair(match.cast, seat, active.npc)
+        : undefined
     const bonus = pair?.bonus
-    const extra = bonus ? ` ${pair.title}: gain 1 ${bonus === 'armor' ? 'Plot Armor' : bonus === 'credits' ? 'Credit' : 'Renown'} as well.` : ''
-    const finale = role === 'nemesis' && state.finalShowdown && match.round === 7
+    const extra = bonus
+      ? ` ${pair.title}: gain 1 ${bonus === 'armor' ? 'Plot Armor' : bonus === 'credits' ? 'Credit' : 'Renown'} as well.`
+      : ''
+    const finale =
+      role === 'nemesis' && state.finalShowdown && match.round === 7
     const command: SfRelationshipCommand = { type: 'relationship', role }
     return [
       {
@@ -1156,7 +1167,13 @@ export function sfRelationshipOptions(
           role,
           match.seats[seat]!.alignment === 'villain',
         ),
-        text: sfRelationshipText(active.npc, role, active.level, state.finalShowdown)! + extra,
+        text:
+          sfRelationshipText(
+            active.npc,
+            role,
+            active.level,
+            state.finalShowdown,
+          )! + extra,
         command,
       },
     ]
@@ -1185,11 +1202,16 @@ export function sfUseRelationship(
       ...def.nemesis,
       level: active.level,
       round: match.round + 1,
-      ...(state.finalShowdown && match.round === 7 ? { finale: true as const } : {}),
+      ...(state.finalShowdown && match.round === 7
+        ? { finale: true as const }
+        : {}),
     })
   } else {
     match.seats[seat]![def[command.role].gain] += active.level
-    const pair = command.role === 'love' ? sfDraftRomanticPair(match.cast, seat, active.npc) : undefined
+    const pair =
+      command.role === 'love'
+        ? sfDraftRomanticPair(match.cast, seat, active.npc)
+        : undefined
     if (pair?.bonus) match.seats[seat]![pair.bonus] += 1
   }
   state.used[seat]![command.role] = match.round

@@ -961,7 +961,9 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
         rewardId: reward.id,
         cards: match.cast.offers[reward.id]!.cards.map((npc) => {
           const roles = sfDraftOpenRoles(match.cast, reward.seat, npc)
-          const pair = roles.includes('love') ? sfDraftRomanticPair(match.cast, reward.seat, npc) : undefined
+          const pair = roles.includes('love')
+            ? sfDraftRomanticPair(match.cast, reward.seat, npc)
+            : undefined
           return {
             npc,
             roles,

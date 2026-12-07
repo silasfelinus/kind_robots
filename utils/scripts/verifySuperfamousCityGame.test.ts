@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { SF_ROMANTIC_PAIRS } from '../superfamous/romanticPairs'
-import { sfDraftOpenRoles, sfOfferDraftCast, sfSelectDraftCast } from '../superfamous/draftCast'
+import {
+  sfDraftOpenRoles,
+  sfOfferDraftCast,
+  sfSelectDraftCast,
+} from '../superfamous/draftCast'
 import {
   SF_RELATIONSHIPS,
   sfAdvanceRelationships,
@@ -449,7 +453,10 @@ console.log('Superfamous public awards and runner-up receipts: OK')
 // Each identity has two independently authored, reciprocal possibilities.
 // Consent is never inferred from Rizz, alignment, or a sealed bid.
 assert.equal(SF_ROMANTIC_PAIRS.length, 96)
-assert.equal(new Set(SF_ROMANTIC_PAIRS.map(({ player, npc }) => player + ':' + npc)).size, 96)
+assert.equal(
+  new Set(SF_ROMANTIC_PAIRS.map(({ player, npc }) => player + ':' + npc)).size,
+  96,
+)
 for (const { signature } of SF_NPC_DECK) {
   const pairs = SF_ROMANTIC_PAIRS.filter((pair) => pair.player === signature)
   assert.equal(pairs.length, 2)
@@ -457,31 +464,80 @@ for (const { signature } of SF_NPC_DECK) {
     assert.notEqual(pair.npc, signature)
     assert.ok(pair.title && pair.reason && pair.bonus)
     assert.ok(SF_NPC_DECK.some((entry) => entry.signature === pair.npc))
-    assert.ok(SF_ROMANTIC_PAIRS.some((reverse) => reverse.player === pair.npc && reverse.npc === signature && reverse.bonus === pair.bonus))
+    assert.ok(
+      SF_ROMANTIC_PAIRS.some(
+        (reverse) =>
+          reverse.player === pair.npc &&
+          reverse.npc === signature &&
+          reverse.bonus === pair.bonus,
+      ),
+    )
   }
 }
-const romance = Array.from({ length: 30 }, (_, seed) => sfNewCityGame(seed, ['tech-fire', 'alien-social'], undefined, {}, 4)).find((game) => game.match.cast.deck.includes('accident-fire'))!
+const romance = Array.from({ length: 30 }, (_, seed) =>
+  sfNewCityGame(seed, ['tech-fire', 'alien-social'], undefined, {}, 4),
+).find((game) => game.match.cast.deck.includes('accident-fire'))!
 assert.ok(romance)
 const match = romance.match
 assert.ok(sfDraftOpenRoles(match.cast, 0, 'accident-fire').includes('love'))
 assert.ok(!sfDraftOpenRoles(match.cast, 1, 'accident-fire').includes('love'))
 assert.ok(!sfDraftOpenRoles(match.cast, 0, 'alien-social').length)
-assert.ok(!sfNewCityGame(romance.match.seed, ['tech-fire', 'alien-social'], undefined, {}, 3).match.cast.romanticPairs.length)
-match.cast.deck = ['accident-fire', ...match.cast.deck.filter((id) => id !== 'accident-fire')]
+assert.ok(
+  !sfNewCityGame(
+    romance.match.seed,
+    ['tech-fire', 'alien-social'],
+    undefined,
+    {},
+    3,
+  ).match.cast.romanticPairs.length,
+)
+match.cast.deck = [
+  'accident-fire',
+  ...match.cast.deck.filter((id) => id !== 'accident-fire'),
+]
 assert.ok(sfOfferDraftCast(match.cast, 0, 'romance-fixture', 1))
-assert.equal(sfSelectDraftCast(match.cast, 1, 'romance-fixture', 'accident-fire', 'love'), false)
-assert.ok(sfSelectDraftCast(match.cast, 0, 'romance-fixture', 'accident-fire', 'love'))
-assert.equal(sfSelectDraftCast(match.cast, 0, 'romance-fixture', 'accident-fire', 'love'), false)
+assert.equal(
+  sfSelectDraftCast(match.cast, 1, 'romance-fixture', 'accident-fire', 'love'),
+  false,
+)
+assert.ok(
+  sfSelectDraftCast(match.cast, 0, 'romance-fixture', 'accident-fire', 'love'),
+)
+assert.equal(
+  sfSelectDraftCast(match.cast, 0, 'romance-fixture', 'accident-fire', 'love'),
+  false,
+)
 match.phase = 'reward'
 sfAdvanceRelationships(match, romance.relationships)
-match.outcomes = [{ id: 'last-call', capacity: 1, visited: true, contested: false, winners: [0], tied: [], grants: [{ seat: 0, ordinary: true, cleared: 0, renown: 0, armor: 0, draw: null }], threat: { count: 0, warned: false, destroyed: false } }]
+match.outcomes = [
+  {
+    id: 'last-call',
+    capacity: 1,
+    visited: true,
+    contested: false,
+    winners: [0],
+    tied: [],
+    grants: [
+      { seat: 0, ordinary: true, cleared: 0, renown: 0, armor: 0, draw: null },
+    ],
+    threat: { count: 0, warned: false, destroyed: false },
+  },
+]
 const beforePair = { ...match.seats[0]! }
-assert.ok(sfCityView(romance, 0).relationships.options.some((option) => option.role === 'love' && option.text.includes('After the sirens')))
+assert.ok(
+  sfCityView(romance, 0).relationships.options.some(
+    (option) =>
+      option.role === 'love' && option.text.includes('After the sirens'),
+  ),
+)
 assert.equal(sfCityView(romance, null).relationships.options.length, 0)
 assert.ok(sfCityCommand(romance, 0, { type: 'relationship', role: 'love' }))
 assert.equal(match.seats[0]!.credits, beforePair.credits + 1)
 assert.equal(match.seats[0]!.armor, beforePair.armor + 1)
-assert.equal(sfCityCommand(romance, 0, { type: 'relationship', role: 'love' }), false)
+assert.equal(
+  sfCityCommand(romance, 0, { type: 'relationship', role: 'love' }),
+  false,
+)
 console.log('Superfamous romance compatibility and pair bonuses: OK')
 
 // Cash in an unused nemesis in round seven. It is public before the last
@@ -495,9 +551,18 @@ for (const contested of [false, true]) {
   board.round = 7
   board.phase = 'reward'
   sfAdvanceRelationships(board, finaleGame.relationships)
-  assert.ok(sfCityView(finaleGame, 0).relationships.options.some((option) => option.title.includes('Final showdown')))
-  assert.ok(sfCityCommand(finaleGame, 0, { type: 'relationship', role: 'nemesis' }))
-  assert.equal(sfCityCommand(finaleGame, 0, { type: 'relationship', role: 'nemesis' }), false)
+  assert.ok(
+    sfCityView(finaleGame, 0).relationships.options.some((option) =>
+      option.title.includes('Final showdown'),
+    ),
+  )
+  assert.ok(
+    sfCityCommand(finaleGame, 0, { type: 'relationship', role: 'nemesis' }),
+  )
+  assert.equal(
+    sfCityCommand(finaleGame, 0, { type: 'relationship', role: 'nemesis' }),
+    false,
+  )
   assert.deepEqual(sfCityView(finaleGame, null).relationships.challenges, [])
   board.round = 8
   board.phase = 'bid'
@@ -505,12 +570,31 @@ for (const contested of [false, true]) {
   const announced = sfCityView(finaleGame, null).relationships.challenges[0]!
   assert.equal(announced.finale, true)
   assert.equal(announced.lane, 'villain')
-  assert.deepEqual(sfCityView(finaleGame, 1).relationships.challenges, [announced])
+  assert.deepEqual(sfCityView(finaleGame, 1).relationships.challenges, [
+    announced,
+  ])
   // Exercise the actual relationship resolver without editing the villain ledger.
-  board.outcomes = [{ id: 'villain', capacity: 1, visited: true, contested, winners: [1], tied: [], grants: [], threat: { count: 0, warned: false, destroyed: false } }]
+  board.outcomes = [
+    {
+      id: 'villain',
+      capacity: 1,
+      visited: true,
+      contested,
+      winners: [1],
+      tied: [],
+      grants: [],
+      threat: { count: 0, warned: false, destroyed: false },
+    },
+  ]
   const start = board.seats.map((seat) => seat.renown)
   sfResolveRelationships(board, finaleGame.relationships)
-  assert.deepEqual(board.seats.map((seat) => seat.renown), [start[0], start[1]! + (contested ? 3 : 0)])
-  assert.deepEqual(finaleGame.relationships.receipts, contested ? [{ npc, seat: 1, renown: 3 }] : [])
+  assert.deepEqual(
+    board.seats.map((seat) => seat.renown),
+    [start[0], start[1]! + (contested ? 3 : 0)],
+  )
+  assert.deepEqual(
+    finaleGame.relationships.receipts,
+    contested ? [{ npc, seat: 1, renown: 3 }] : [],
+  )
 }
 console.log('Superfamous nemesis final showdown cash-in: OK')

@@ -75,7 +75,11 @@ export function sfNewDraftCast(
   }
 }
 
-export function sfDraftRomanticPair(cast: SfDraftCast, seat: number, npc: SignaturePowerId) {
+export function sfDraftRomanticPair(
+  cast: SfDraftCast,
+  seat: number,
+  npc: SignaturePowerId,
+) {
   return cast.romanticPairs.find(
     (pair) => pair.player === cast.players[seat] && pair.npc === npc,
   )
@@ -100,8 +104,7 @@ export function sfDraftOpenRoles(
   return SF_DRAFT_ROLES.filter(
     (role) =>
       !roles[role] &&
-      (role !== 'love' ||
-        sfDraftRomanticPair(cast, seat, npc) !== undefined),
+      (role !== 'love' || sfDraftRomanticPair(cast, seat, npc) !== undefined),
   )
 }
 

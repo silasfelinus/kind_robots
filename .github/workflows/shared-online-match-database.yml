@@ -14,6 +14,14 @@ on:
       - 'server/utils/onlineMatchMemberRemoval.ts'
       - 'server/utils/userPurge.ts'
       - 'utils/multiplayer/**'
+      - 'stores/onlineMatchStore.ts'
+      - 'stores/helpers/onlineMatchSession.ts'
+      - 'utils/scripts/verifySharedMultiplayer.test.ts'
+      - 'utils/scripts/verifySharedOnlineMatch.test.ts'
+      - 'utils/scripts/verifyOnlineMatch*.test.ts'
+      - 'utils/scripts/verifyExpeditionOnlineView.test.ts'
+      - 'package.json'
+      - 'package-lock.json'
       - 'utils/gameOfCaptains/multiplayer/**'
       - 'utils/deepheart/deckbuilding/**'
       - 'utils/scripts/verifySharedOnlineMatchDatabase.test.ts'
@@ -59,6 +67,8 @@ jobs:
         run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: '0'
+      - name: Exercise shared rules, service and reactive client contracts
+        run: npm run test:shared-multiplayer
       - name: Replay committed migrations
         run: ./node_modules/.bin/prisma migrate deploy
       - name: Verify migration status

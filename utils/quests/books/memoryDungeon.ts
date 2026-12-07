@@ -5,6 +5,14 @@ export const MEMORY_DUNGEON_QUESTS: QuestBook = {
   title: 'Memory Dungeon',
   daily: [
     {
+      id: 'daily-story',
+      title: 'Choose Your Path',
+      description: 'Make three story choices in the campaign.',
+      metric: 'story-choice',
+      target: 3,
+      stars: 1,
+    },
+    {
       id: 'daily-descent',
       title: 'Into the Dark',
       description: 'Begin a Classic Match expedition.',
@@ -39,6 +47,14 @@ export const MEMORY_DUNGEON_QUESTS: QuestBook = {
   ],
   weekly: [
     {
+      id: 'weekly-story',
+      title: 'The Road Remembers',
+      description: 'Make twenty story choices in the campaign.',
+      metric: 'story-choice',
+      target: 20,
+      stars: 3,
+    },
+    {
       id: 'weekly-descent',
       title: 'Old Familiar Shadows',
       description: 'Begin four Classic expeditions.',
@@ -72,6 +88,14 @@ export const MEMORY_DUNGEON_QUESTS: QuestBook = {
     },
   ],
   evergreen: [
+    {
+      id: 'ever-story',
+      title: 'A Life Rewritten',
+      description: 'Make one hundred and fifty story choices in the campaign.',
+      metric: 'story-choice',
+      target: 150,
+      stars: 6,
+    },
     {
       id: 'ever-descent',
       title: 'First Footfall',

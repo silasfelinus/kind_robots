@@ -1,11 +1,11 @@
 ---
 title: 'Memory Dungeon'
 room: 'Memory Room'
-subtitle: Match, Survive, Loot!
-description: A memory card game turned tiny dungeon crawl. Match pairs of painted cards, keep your lives and clear levels for loot. Free in your browser, no account needed.
+subtitle: Remember your way home
+description: A changeling took your ordinary life. Cross painted fairy-tale realities and the dungeons beneath them, where your memory is your sharpest weapon and your choices decide how the story ends. Classic Match is still here for a quick game. Free in your browser, no account needed.
 image: 'background/memorydungeon.png'
 icon: kind-icon:brain
-tooltip: 'A memory game with lives, levels, powerups, surprise loot, and weird dungeon flavor.'
+tooltip: 'A painted fairy-tale memory adventure, plus Classic Match.'
 dottiTip: 'AMI, I upgraded the memory game into a dungeon crawler. There are lives, levels, rewards, and probably goblins.'
 amiTip: 'Excellent. Nothing improves cognitive training like treasure chests and suspiciously judgmental rectangles.'
 channelKey: arcade

@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="btn btn-sm btn-outline shrink-0"
+    :class="triggerClass ?? 'btn btn-sm btn-outline shrink-0'"
     aria-label="Open Earth Chronicle"
     data-testid="memory-open-earth-chronicle"
     :aria-expanded="open"
@@ -17,6 +17,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import MemoryDungeonEarthChronicle from './earth-chronicle.vue'
+
+defineProps<{ triggerClass?: string }>()
 
 const open = ref(false)
 </script>

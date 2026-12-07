@@ -52,6 +52,11 @@ for (const boundary of [0, 65, 90, 99]) {
   assert.ok(card.packEligible)
   assert.equal(opened.cards.length, PACK_SIZE)
   assert.ok(opened.cards.every((item) => item === id))
+  assert.deepEqual(opened.newCards, [true, false, false, false, false])
+  const repeat = openBooster({ ...opened.state, coins: PACK_PRICE }, () => 0)
+  if (boundary === 0) {
+    assert.deepEqual(repeat.newCards, [false, false, false, false, false])
+  }
   assert.equal(opened.state.owned[id], PACK_SIZE)
   assert.equal(opened.state.coins, 0)
   assert.equal(opened.state.revision, 1)

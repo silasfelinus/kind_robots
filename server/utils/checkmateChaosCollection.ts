@@ -35,6 +35,7 @@ export type Receipt = {
   requestId: string
   fingerprint: string
   cards?: string[]
+  newCards?: boolean[]
   coins?: number
 }
 
@@ -217,6 +218,7 @@ export async function executeCollectionCommand(
       const result = openBooster(state, roll)
       state = result.state
       receipt.cards = result.cards
+      receipt.newCards = result.newCards
     } else if (cmd.kind === 'claim-award') {
       const result = claimCollectionAward(state, claimedAwards, cmd.awardId)
       state = result.state

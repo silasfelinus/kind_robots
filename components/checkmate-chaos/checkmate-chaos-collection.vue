@@ -237,6 +237,17 @@
             {{ byId.get(id)?.title }}
           </p>
           <p
+            v-if="collection.revealedNew[index] !== undefined"
+            class="text-center text-xs"
+          >
+            <span
+              class="badge badge-sm"
+              :class="collection.revealedNew[index] ? 'badge-success' : 'badge-outline'"
+            >
+              {{ collection.revealedNew[index] ? 'New card' : 'Duplicate' }}
+            </span>
+          </p>
+          <p
             class="pb-2 text-center text-xs capitalize"
             :class="rarityClass(byId.get(id)?.rarity)"
           >
@@ -249,7 +260,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
 import {
@@ -276,6 +287,12 @@ function canClaim(id: CollectionAwardId) {
   )
 }
 const pane = ref<'collection' | 'packs'>('collection')
+watch(
+  () => collection.revealRequestId,
+  (id) => {
+    if (id) pane.value = 'packs'
+  },
+)
 const search = ref('')
 const rarity = ref('')
 const ownership = ref('all')

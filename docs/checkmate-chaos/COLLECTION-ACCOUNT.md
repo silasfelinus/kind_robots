@@ -32,3 +32,13 @@ receipt, and survives receipt eviction. Legacy rows default to no claimed
 awards. The private collection UI supports claiming and durable retry.
 Gameplay and recurring quest rewards need trusted match/quest evidence and
 will be integrated with engagement; do not accept client-reported wins.
+
+## Booster reveal receipts
+
+New purchases record per-draw first-acquisition flags in the same atomic
+receipt as the card IDs. A repeat draw within one pack is a duplicate;
+recovering a receipt after another transaction returns the original flags,
+not a guess based on current ownership. Legacy receipts omit the flags and
+show neutral card reveals. Recovering a booster opens the Packs pane even
+from Collection, and unrelated sales or awards preserve the latest reveal
+for the current account. Switching accounts clears it.

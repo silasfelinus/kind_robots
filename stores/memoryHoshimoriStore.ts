@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
+import { hoshimoriWarmExitReady } from '~/utils/memoryDungeon/hoshimoriWarmCompletion'
 import { worldEvent } from '~/utils/memoryDungeon/overworldEventCatalog'
 import {
   dungeonChoiceArtPath,
@@ -218,6 +219,18 @@ export const useMemoryHoshimoriStore = defineStore('memoryHoshimori', () => {
     return true
   }
 
+  const canConclude = computed(() => {
+    const world = useMemoryWorldStore()
+    return world.campaign.completed.includes('e06') &&
+      !world.campaign.completed.includes('e07') &&
+      hoshimoriWarmExitReady(progress.value)
+  })
+
+  function conclude(): boolean {
+    if (!canConclude.value) return false
+    return useMemoryWorldStore().finishHoshimoriWarmReality(progress.value)
+  }
+
   function restart(): void {
     progress.value = newHoshimoriWarmProgress(
       Math.floor(Math.random() * 2147483648),
@@ -259,6 +272,8 @@ export const useMemoryHoshimoriStore = defineStore('memoryHoshimori', () => {
     canEnterOvenGlassWing,
     canEnterOvenLastBell,
     canMove,
+    canConclude,
+    conclude,
     hydrate,
     act,
     restart,

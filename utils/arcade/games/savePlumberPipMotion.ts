@@ -17,7 +17,9 @@ const SOURCES = {
 
 type Motion = keyof typeof SOURCES
 type Clip = { first: number; count: number; fps: number; loop: boolean }
-type Atlas = { rows: number; clips: Record<Motion, Clip> }
+// A reviewed atlas may omit rejected clips (never idle); those poses keep the painted art.
+type Atlas = { rows: number; clips: Partial<Record<Motion, Clip>> }
+const OPTIONAL: readonly Motion[] = ['run', 'jump', 'landing', 'climb']
 type Pose = {
   tick: number
   climbing: boolean
@@ -54,9 +56,10 @@ export function parsePipMotionManifest(value: unknown): Atlas | null {
     return null
   const raw = record(data.clips)
   if (!raw) return null
-  const clips = {} as Record<Motion, Clip>
+  const clips: Partial<Record<Motion, Clip>> = {}
   let next = 0
   for (const name of Object.keys(SOURCES) as Motion[]) {
+    if (raw[name] === undefined && OPTIONAL.includes(name)) continue
     const c = record(raw[name])
     const sources = SOURCES[name]
     const ids = c?.sourceImageIds
@@ -77,11 +80,13 @@ export function parsePipMotionManifest(value: unknown): Atlas | null {
     clips[name] = { first: next, count: c.count, fps: FPS, loop }
     next += c.count
   }
+  if (Object.keys(raw).some((name) => !(name in SOURCES))) return null
   if (Math.ceil(next / COLS) !== data.rows) return null
   return { rows: data.rows, clips }
 }
 
-export function pipMotionFrame(atlas: Atlas, pose: Pose): number {
+/** Atlas frame for the pose, or null when that clip was omitted after review. */
+export function pipMotionFrame(atlas: Atlas, pose: Pose): number | null {
   const name: Motion = pose.climbing
     ? 'climb'
     : !pose.grounded
@@ -92,6 +97,7 @@ export function pipMotionFrame(atlas: Atlas, pose: Pose): number {
           ? 'run'
           : 'idle'
   const clip = atlas.clips[name]
+  if (!clip) return null
   if (name === 'jump' || name === 'landing') {
     const progress =
       name === 'jump' ? (pose.vy + 8.6) / 17.2 : (6 - pose.landed) / 6
@@ -137,6 +143,7 @@ export function drawPipMotion(
   )
     return false
   const frame = pipMotionFrame(manifest, pose)
+  if (frame === null) return false
   // Exporter reserves eight transparent pixels on every side.
   const scale = height / (CELL - 16)
   g.save()

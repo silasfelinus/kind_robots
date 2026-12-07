@@ -300,14 +300,14 @@ try {
       await page.getByTestId('dh-quest-close').click()
       await ledger.waitFor({ state: 'hidden' })
       await page.goto('https://deepheart.test/?mode=title')
-      for (const id of [
-        'dh-versus',
-        'dh-solo-delve',
-        'dh-collections',
-        'dh-admin',
-      ])
+      for (const id of ['dh-versus', 'dh-collections', 'dh-admin'])
         await inside(page.getByTestId(id), 'title ' + id)
-      for (const retired of ['dh-new', 'dh-cpu-delve', 'dh-online-delve'])
+      for (const retired of [
+        'dh-new',
+        'dh-solo-delve',
+        'dh-cpu-delve',
+        'dh-online-delve',
+      ])
         assert.equal(await page.getByTestId(retired).count(), 0, retired)
       await page.screenshot({ path: path.join(out, width + '-title.png') })
 

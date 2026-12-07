@@ -19,10 +19,10 @@ const entry = [
   'const rows = new Map()',
   'const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list() { return [...rows.values()].map(row => structuredClone(row)) } }',
   'const service = onlineMatchService(store, () => rules)',
-  "let serial = 0",
+  'let serial = 0',
   "window.__matchRequest = async (url, options = {}) => { const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return [{ id: 2, username: 'Fixture friend', avatarImage: null }]; if (!options.body) return id ? service.get(id, 1, Number(parsed.searchParams.get('since') ?? 0)) : service.list(1); const body = JSON.parse(options.body); if (body.action === 'create') return service.create('browser-' + ++serial, body.game, 1, body.opponents, 42); if (body.action === 'accept') return service.accept(body.id, 1); if (body.action === 'start') return service.start(body.id, 1); if (body.action === 'command') return service.command(body.id, 1, body); if (body.action === 'resign') return service.resign(body.id, 1); if (body.action === 'rematch') return service.rematch(body.id, 1, 'browser-' + ++serial, 43); throw Error('Unexpected action: ' + body.action) }",
-  "window.__fixtureAccept = id => service.accept(id, 2)",
-  "const app = createApp({ render: () => h(Board) })",
+  'window.__fixtureAccept = id => service.accept(id, 2)',
+  'const app = createApp({ render: () => h(Board) })',
   'app.use(createPinia())',
   "app.component('KrChoiceHand', Hand)",
   "app.mount('#app')",
@@ -80,7 +80,8 @@ const bundle = await build({
         )
         builder.onResolve(
           {
-            filter: /^~\/stores\/(gameOfCaptainsStore|userStore|achievementStore|utils)$/,
+            filter:
+              /^~\/stores\/(gameOfCaptainsStore|userStore|achievementStore|utils)$/,
           },
           ({ path: name }) => ({ path: name, namespace: 'account-fixture' }),
         )
@@ -88,11 +89,11 @@ const bundle = await build({
           { filter: /.*/, namespace: 'account-fixture' },
           ({ path: name }) => ({
             contents: name.endsWith('/userStore')
-              ? "export function useUserStore() { return { authenticatedUserId: 1 } }"
+              ? 'export function useUserStore() { return { authenticatedUserId: 1 } }'
               : name.endsWith('/achievementStore')
                 ? 'export function useAchievementStore() { return { async rewardAchievementByCode() {} } }'
                 : name.endsWith('/gameOfCaptainsStore')
-                  ? "export function useGameOfCaptainsStore() { return { preferences: { largeText: false, reducedMotion: true }, onboardingArt: {}, alienArtwork: {}, async loadOnboardingArt() {}, async loadAlienArtwork() {} } }"
+                  ? 'export function useGameOfCaptainsStore() { return { preferences: { largeText: false, reducedMotion: true }, onboardingArt: {}, alienArtwork: {}, async loadOnboardingArt() {}, async loadAlienArtwork() {} } }'
                   : 'export async function performFetch(url, options = {}) { try { return { success: true, data: await window.__matchRequest(url, options) } } catch (error) { return { success: false, status: 409, message: error.message } } }',
             loader: 'ts',
             resolveDir: root,
@@ -161,9 +162,15 @@ try {
       if (request.resourceType() === 'image') {
         const relative = new URL(request.url()).pathname.replace(/^\/+/, '')
         const image = path.resolve(root, 'public', relative)
-        if (image.startsWith(path.join(root, 'public') + path.sep) &&
-            image.endsWith('.webp') && existsSync(image))
-          return route.fulfill({ contentType: 'image/webp', body: readFileSync(image) })
+        if (
+          image.startsWith(path.join(root, 'public') + path.sep) &&
+          image.endsWith('.webp') &&
+          existsSync(image)
+        )
+          return route.fulfill({
+            contentType: 'image/webp',
+            body: readFileSync(image),
+          })
         return route.fulfill({ contentType: 'image/png', body: pixel })
       }
       return route.fulfill({ status: 404, body: '' })
@@ -176,9 +183,17 @@ try {
       const box = await locator.boundingBox()
       assert.ok(box && box.width > 0 && box.height > 0, label)
       assert.ok(
-        box.x >= -1 && box.y >= -1 &&
-          box.x + box.width <= width + 1 && box.y + box.height <= height + 1,
-        label + ' clipped at ' + width + 'x' + height + ': ' + JSON.stringify(box),
+        box.x >= -1 &&
+          box.y >= -1 &&
+          box.x + box.width <= width + 1 &&
+          box.y + box.height <= height + 1,
+        label +
+          ' clipped at ' +
+          width +
+          'x' +
+          height +
+          ': ' +
+          JSON.stringify(box),
       )
     }
     try {
@@ -195,15 +210,20 @@ try {
         return raw && JSON.parse(raw).revision > 0
       })
       await inside(card(), 'local legal choice')
-      await page.screenshot({ path: path.join(out, width + 'x' + height + '-cpu.png') })
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-cpu.png'),
+      })
       const saved = await page.evaluate(() =>
         localStorage.getItem('space-couch-local-expedition-v1'),
       )
       await page.reload()
       await inside(card(), 'local resumed choice')
-      assert.equal(await page.evaluate(() =>
-        localStorage.getItem('space-couch-local-expedition-v1'),
-      ), saved)
+      assert.equal(
+        await page.evaluate(() =>
+          localStorage.getItem('space-couch-local-expedition-v1'),
+        ),
+        saved,
+      )
       await button('New match').click()
       await button('2 couches').click()
       await button('Pass & play').click()
@@ -214,10 +234,14 @@ try {
       await card().click()
       await button('Reveal my board').waitFor()
       assert.equal(await page.locator('.krh-card').count(), 0)
-      await page.screenshot({ path: path.join(out, width + 'x' + height + '-handoff.png') })
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-handoff.png'),
+      })
 
       // New page with no device-local expedition, so online launcher is visible.
-      await page.evaluate(() => localStorage.removeItem('space-couch-local-expedition-v1'))
+      await page.evaluate(() =>
+        localStorage.removeItem('space-couch-local-expedition-v1'),
+      )
       await page.reload()
       await button('Online expedition').click()
       await inside(button('Create expedition'), 'create online')
@@ -229,25 +253,39 @@ try {
       await page.locator('.expedition-recap').waitFor()
       await inside(button('Refresh turn'), 'refresh online')
       await inside(card(), 'online legal choice')
-      await page.screenshot({ path: path.join(out, width + 'x' + height + '-online.png') })
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-online.png'),
+      })
       await button('Turn inbox').click()
-      await page.getByRole('button', { name: /2 couches.*browser-/ }).first().click()
+      await page
+        .getByRole('button', { name: /2 couches.*browser-/ })
+        .first()
+        .click()
       await inside(card(), 'online resumed choice')
       await button('Resign').click()
       await inside(button('Confirm resignation'), 'resign confirm')
       await button('Confirm resignation').click()
-      await page.getByText('This expedition has ended by resignation.').waitFor()
+      await page
+        .getByText('This expedition has ended by resignation.')
+        .waitFor()
       await button('Rematch').click()
       await inside(button('Launch expedition'), 'rematch lobby')
       assert.deepEqual(errors, [])
       results.push({ width, height, cpu: true, hotseat: true, online: true })
     } finally {
-      await page.screenshot({ path: path.join(out, width + 'x' + height + '-last.png') })
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-last.png'),
+      })
       await context.close()
     }
   }
 } finally {
-  writeFileSync(path.join(out, 'results.json'), JSON.stringify(results, null, 2))
+  writeFileSync(
+    path.join(out, 'results.json'),
+    JSON.stringify(results, null, 2),
+  )
   await browser.close()
 }
-console.log('Space Couch viewport acceptance: local CPU, private hotseat and online lifecycle at four sizes.')
+console.log(
+  'Space Couch viewport acceptance: local CPU, private hotseat and online lifecycle at four sizes.',
+)

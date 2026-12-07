@@ -81,18 +81,18 @@ function apex(run: Run) {
 }
 
 // Without the cider, an ordinary jump falls far short of the Pearl.
-let groundApex = 0
-{
+const groundApex = (() => {
   const run = vatRun()
   walkTo(run, wild.pearl.col)
   assert.equal(feet(run), floorFeet)
-  groundApex = apex(run)
+  const best = apex(run)
   assert.ok(
-    groundApex + 10 - pearlY > 18 + 3 * TILE,
+    best + 10 - pearlY > 18 + 3 * TILE,
     'an ordinary jump cannot reach the Pearl',
   )
   assert.ok(run.ciderSurface() === null)
-}
+  return best
+})()
 
 // Turning the vat tap floods the room; the cider floats her and launches her.
 {

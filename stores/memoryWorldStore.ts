@@ -1,4 +1,11 @@
-import { MEMORY_FINISHED_RUNS_KEY, appendFinishedRun, importHistoricalEndings, newFinishedRunId, restoreFinishedRuns, type FinishedRun } from '~/utils/memoryDungeon/finishedRuns'
+import {
+  MEMORY_FINISHED_RUNS_KEY,
+  appendFinishedRun,
+  importHistoricalEndings,
+  newFinishedRunId,
+  restoreFinishedRuns,
+  type FinishedRun,
+} from '~/utils/memoryDungeon/finishedRuns'
 import { useQuestStore } from './questStore'
 import { defineStore } from 'pinia'
 import {
@@ -1137,7 +1144,10 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   function persistFinishedRuns(): void {
     if (!import.meta.client) return
     try {
-      window.localStorage.setItem(MEMORY_FINISHED_RUNS_KEY, JSON.stringify({ version: 1, pages: finishedRuns.value }))
+      window.localStorage.setItem(
+        MEMORY_FINISHED_RUNS_KEY,
+        JSON.stringify({ version: 1, pages: finishedRuns.value }),
+      )
     } catch {
       // The page remains available in the active session.
     }
@@ -1364,7 +1374,10 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
       } catch {
         finishedRuns.value = []
       }
-      const migrated = importHistoricalEndings(finishedRuns.value, earnedEndings.value)
+      const migrated = importHistoricalEndings(
+        finishedRuns.value,
+        earnedEndings.value,
+      )
       if (migrated !== finishedRuns.value) {
         finishedRuns.value = migrated
         persistFinishedRuns()

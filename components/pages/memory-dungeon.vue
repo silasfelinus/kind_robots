@@ -531,7 +531,11 @@ import MemoryDungeonSublevel from '@/components/pages/memory-dungeon-sublevel.vu
 import MemoryDungeonLauncher from '@/components/pages/memory-dungeon-launcher.vue'
 import MemoryDungeonDeckSelector from '~/components/memory-dungeon/deck-selector.vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
-import { makeClassicRun, newFinishedRunId, type ClassicRunOutcome } from '~/utils/memoryDungeon/finishedRuns'
+import {
+  makeClassicRun,
+  newFinishedRunId,
+  type ClassicRunOutcome,
+} from '~/utils/memoryDungeon/finishedRuns'
 import { useGameSaveStore } from '~/stores/gameSaveStore'
 import { useQuestStore } from '~/stores/questStore'
 import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'
@@ -824,9 +828,15 @@ let classicRunDeck = ''
 let classicLosses = 0
 function finishClassicPage(outcome: ClassicRunOutcome): void {
   if (!classicRunId) return
-  world.recordFinishedRun(makeClassicRun(classicRunId, new Date().toISOString(), {
-    outcome, deck: classicRunDeck, floor: level.value, score: score.value, losses: classicLosses,
-  }))
+  world.recordFinishedRun(
+    makeClassicRun(classicRunId, new Date().toISOString(), {
+      outcome,
+      deck: classicRunDeck,
+      floor: level.value,
+      score: score.value,
+      losses: classicLosses,
+    }),
+  )
   classicRunId = null
 }
 const soundScene = computed(() => {

@@ -35,5 +35,22 @@ export function memoryCombatArtPaths(
   const shipped = '/memory-dungeon/monsters/' + plate.slug + '.webp'
   // Legacy destination-tracked receipts live on media. Round-ledger plates
   // can also ship as repository WebPs, like the House epilogues.
-  return plate.imageId === null ? [media, shipped] : [shipped, media]
+  return plate.imageId === null
+    ? [media, shipped]
+    : [shipped, media, '/api/memory-dungeon/combat-art/' + plate.imageId]
+}
+
+export function isMemoryCombatArtId(id: number): boolean {
+  return Number.isSafeInteger(id) && Object.values(MEMORY_COMBAT_ART).some(
+    (plate) => plate.imageId === id,
+  )
+}
+
+/** Never redirect a receipt to a remote URL, query, or traversal path. */
+export function memoryCombatMediaPath(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^\/images\/[A-Za-z0-9_./-]+$/.test(value))
+    return null
+  return value.split('/').some((part) => part === '.' || part === '..')
+    ? null
+    : value
 }

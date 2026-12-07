@@ -192,12 +192,12 @@ try {
           })
         if (route.request().resourceType() === 'image') {
           const pathname = new URL(route.request().url()).pathname
-          // Exercise static-to-media recovery for the collector and
-          // the final nonblocking fallback for the twinned guard.
+          // Collector: static-to-media; party shift: permission-aware
+          // receipt route; twinned guard: every source unavailable.
           if (
-            pathname.includes('/monsters/') &&
-            (room === 'twinned-guard' ||
-              pathname.startsWith('/memory-dungeon/monsters/'))
+            (pathname.includes('/monsters/') &&
+              (room !== 'collector' || pathname.startsWith('/memory-dungeon/monsters/'))) ||
+            (room === 'twinned-guard' && pathname.startsWith('/api/memory-dungeon/combat-art/'))
           )
             return route.fulfill({ status: 404, body: '' })
           return route.fulfill({
@@ -233,17 +233,16 @@ try {
         if (room === 'twinned-guard') {
           await page.getByTestId('memory-combat-enemy-art-fallback').waitFor()
         } else {
-          await page.waitForFunction(() => {
+          const expected = room === 'party-shift'
+            ? '/api/memory-dungeon/combat-art/257325'
+            : '/images/memory-dungeon/monsters/index-collector.webp'
+          await page.waitForFunction((path) => {
             const image = document.querySelector(
               '[data-testid="memory-combat-enemy-plate"] img',
             )
-            return (
-              image?.getAttribute('src') ===
-                '/images/memory-dungeon/monsters/index-collector.webp' &&
-              image.complete &&
-              image.naturalWidth > 0
-            )
-          })
+            return image?.getAttribute('src') === path &&
+              image.complete && image.naturalWidth > 0
+          }, expected)
         }
         assert.equal(await cells.count(), room === 'twinned-guard' ? 24 : 16)
         const geometry = await grid.evaluate((el) => {

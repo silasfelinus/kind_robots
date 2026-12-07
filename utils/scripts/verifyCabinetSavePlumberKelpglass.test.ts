@@ -329,8 +329,7 @@ const mainRoute: Point[] = [
   [178.5, 18],
   [182.5, 9.4],
 ]
-for (const point of mainRoute)
-  swimTo(clean, point, 'clean main road', 1200)
+for (const point of mainRoute) swimTo(clean, point, 'clean main road', 1200)
 assert.ok(bellCheckpoint(clean)?.reached, 'clean route air-bell checkpoint')
 climbShelf(clean)
 slalomToGoal(clean)

@@ -272,11 +272,16 @@ function runFlight(game: Game, stageFixture = true): number {
   assert.ok(Math.abs(game.hero.x - target) < TILE, 'reached checkpoint')
   assert.ok(run.checkpoints.at(-1)?.reached, 'final checkpoint reached')
   const used = runFlight(game, false)
+  // Clearing returns to the map and rebuilds stage state, so snapshot the
+  // flight before walking to the goal valve.
+  const flightDone = run.tideLocks!.done
+  const gatesOpened = run.tideLocks!.locks.filter((lock) => lock.open).length
   walkTo(game, goalCol, 600)
   for (let f = 0; f < 60 && game.mode === 'play'; f++) frame(game, ['right'])
   assert.ok(game.cleared.includes(def.code), 'continuous first-visit clear')
   assert.equal(game.deaths, 0)
-  assert.ok(run.tideLocks!.done)
+  assert.ok(flightDone, 'the continuous flight finished open')
+  assert.equal(gatesOpened, flight.locks.length, 'every lock gate opened')
   assert.ok(used < flight.ticks, 'all three gates opened before the tide')
   console.log(
     'Moonpool Locks continuous actual-input first visit',
@@ -284,7 +289,7 @@ function runFlight(game: Game, stageFixture = true): number {
       seconds: Number(((run.tick - startTick) / 60).toFixed(1)),
       deaths: game.deaths,
       tideTicks: used,
-      gatesOpened: run.tideLocks!.locks.filter((lock) => lock.open).length,
+      gatesOpened,
     }),
   )
 }

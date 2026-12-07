@@ -133,11 +133,11 @@
                   }}
                 </p>
                 <p
-                  v-for="(decision, realm) in page.progress.pairDecisions"
-                  :key="realm"
+                  v-for="(decision, decisionRealm) in page.progress.pairDecisions"
+                  :key="decisionRealm"
                   class="text-xs"
                 >
-                  {{ realm }}:
+                  {{ decisionRealm }}:
                   {{ decision?.replaceAll('-', ' ') ?? 'Unrecorded' }}
                 </p>
                 <p v-if="page.progress.lastChoice" class="text-xs">

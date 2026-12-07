@@ -6227,7 +6227,9 @@ function chargeRamp(frac: number): Ramp {
 /** The table guide: the families and their stages, the tools, the bin and the locker. */
 function stationGuide(): ArcadeGuidePage[] {
   return [
-    ...[FAMILY_NAMES.slice(0, 3), FAMILY_NAMES.slice(3)].map((families, i) => ({
+    ...Array.from({ length: Math.ceil(FAMILY_NAMES.length / 3) }, (_, i) =>
+      FAMILY_NAMES.slice(i * 3, i * 3 + 3),
+    ).map((families, i) => ({
       title: i ? 'MORE CRITTERS' : 'CRITTERS THAT GROW UP',
       scale: 1 as const,
       lines: families.flatMap((f) => [
@@ -6252,6 +6254,8 @@ function stationGuide(): ArcadeGuidePage[] {
         '  HIDE CRITTERS. MOTHER GLOOP: FOAM HER PIECES.',
         'LAUNDRY: BELTS, STEAM VENTS, WASHERS. THE',
         '  KRAKEN: STEAM ITS HEAD, THEN SWEEP IT.',
+        'GYM: TRAMPOLINES BOOST JUMPS. GRAVITY FLIPS.',
+        '  BIG BOUNCY: SWEEP ALL FOUR HALVES.',
       ],
     },
     {

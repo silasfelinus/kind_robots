@@ -37,6 +37,106 @@ const table: AccountSaveTable = {
   },
 }
 
+async function verifyIsolationAndRaces() {
+  const firstUser = 31
+  const secondUser = 32
+  const firstPack = parseCollectionRequest({
+    expectedRevision: 0,
+    requestId: 'race-pack-a',
+    userId: secondUser,
+    command: { kind: 'open', coins: 99999 },
+  })
+  assert.deepEqual(firstPack, {
+    expectedRevision: 0,
+    requestId: 'race-pack-a',
+    command: { kind: 'open' },
+  })
+  await Promise.all([
+    loadCollection(table, firstUser),
+    loadCollection(table, secondUser),
+  ])
+  const untouched = await loadCollection(table, secondUser)
+  const competingPack = { ...firstPack, requestId: 'race-pack-b' }
+  const results = await Promise.allSettled([
+    executeCollectionCommand(table, firstUser, firstPack, () => 0),
+    executeCollectionCommand(table, firstUser, competingPack, () => 0),
+  ])
+  assert.equal(
+    results.filter((result) => result.status === 'fulfilled').length,
+    1,
+  )
+  assert.equal(
+    results.filter((result) => result.status === 'rejected').length,
+    1,
+  )
+  const winner = results.find((result) => result.status === 'fulfilled')
+  assert.ok(winner?.status === 'fulfilled')
+  const purchased = winner.value
+  assert.equal(purchased.state.revision, 1)
+  assert.equal(purchased.state.coins, 0)
+  const cardId = purchased.receipt.cards![0]!
+  assert.equal(purchased.state.owned[cardId], 5)
+  assert.deepEqual(await loadCollection(table, secondUser), untouched)
+  const winningInput =
+    purchased.receipt.requestId === firstPack.requestId
+      ? firstPack
+      : competingPack
+  const otherPurchase = await executeCollectionCommand(
+    table,
+    secondUser,
+    winningInput,
+    (upper) => upper - 1,
+  )
+  assert.equal(otherPurchase.receipt.requestId, purchased.receipt.requestId)
+  assert.notDeepEqual(otherPurchase.receipt.cards, purchased.receipt.cards)
+  const before = await loadCollection(table, firstUser)
+  assert.deepEqual(before.state, purchased.state)
+  const sale = parseCollectionRequest({
+    expectedRevision: 1,
+    requestId: 'race-sale',
+    command: { kind: 'sell', cardId, count: 4 },
+  })
+  const deck = parseCollectionRequest({
+    expectedRevision: 1,
+    requestId: 'race-deck',
+    command: {
+      kind: 'save-deck',
+      deckId: 'starter',
+      cards: STARTER_DECKS[0].cards,
+    },
+  })
+  const changes = await Promise.allSettled([
+    executeCollectionCommand(table, firstUser, sale),
+    executeCollectionCommand(table, firstUser, deck),
+  ])
+  assert.equal(
+    changes.filter((result) => result.status === 'fulfilled').length,
+    1,
+  )
+  assert.equal(
+    changes.filter((result) => result.status === 'rejected').length,
+    1,
+  )
+  const final = await loadCollection(table, firstUser)
+  assert.equal(final.state.revision, 2)
+  assert.deepEqual(
+    (await loadCollection(table, secondUser)).state,
+    otherPurchase.state,
+  )
+  const storedBefore = rows.get(key(firstUser, COLLECTION_SLUG))
+  await assert.rejects(
+    executeCollectionCommand(table, firstUser, {
+      ...sale,
+      expectedRevision: 2,
+      requestId: 'protected-sale',
+      command: { kind: 'sell', cardId, count: 5 },
+    }),
+  )
+  assert.deepEqual(rows.get(key(firstUser, COLLECTION_SLUG)), storedBefore)
+  await assert.rejects(executeCollectionCommand(table, 10, firstPack))
+  assert.equal(rows.has(key(10, COLLECTION_SLUG)), false)
+}
+
 async function verify() {
   const [first, again] = await Promise.all([
     loadCollection(table, 21),
@@ -153,8 +253,9 @@ async function verify() {
     executeCollectionCommand(table, 21, awardRequest('award-fresh', 4)),
   )
   assert.equal((await loadCollection(table, 21)).state.coins, award.state.coins)
+  await verifyIsolationAndRaces()
   console.log(
-    'Checkmate Chaos authenticated collection CAS and award fixtures passed',
+    'Checkmate Chaos authenticated collection CAS, isolation and award fixtures passed',
   )
 }
 verify().catch((error) => {

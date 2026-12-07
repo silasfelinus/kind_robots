@@ -59,6 +59,8 @@ import {
 import type { FormationSpec } from '../arcade/gloomInvaders/weather'
 import {
   SPRING_SUMMER_FRONTS,
+  AUTUMN_WINTER_FRONTS,
+  CALENDAR_FRONTS,
   calendarFront,
 } from '../arcade/gloomInvaders/calendar'
 import { readGloomCalendarSave } from '../arcade/gloomInvaders/calendarSave'
@@ -803,7 +805,8 @@ const alive = (game: Game) => game.clouds.filter((c) => c.alive)
     assert.ok(formationSlots(front.formation).length >= 28)
     assert.equal(calendarFront(i + 1), front)
   }
-  assert.equal(calendarFront(19), calendarFront(1))
+  assert.equal(calendarFront(19), AUTUMN_WINTER_FRONTS[0])
+  assert.equal(calendarFront(37), calendarFront(1))
 
   const game = gloomInvaders.create({
     rng: mulberry32(23),
@@ -1201,4 +1204,25 @@ for (let wave = 1; wave <= 18; wave++) {
   assert.deepEqual(run(17), result, 'calendar pilot replay is deterministic')
   assert.ok(result.score > 0)
   console.log('Gloom calendar continuous pilot:', JSON.stringify(result))
+}
+
+// All 36 calendar fronts are authored, with the new seasons and their own weather.
+{
+  assert.equal(CALENDAR_FRONTS.length, 36)
+  assert.equal(new Set(CALENDAR_FRONTS.map((f) => f.id)).size, 36)
+  assert.deepEqual([...new Set(AUTUMN_WINTER_FRONTS.map((f) => f.month))],
+    ['SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER', 'JANUARY', 'FEBRUARY'])
+  for (const [i, front] of AUTUMN_WINTER_FRONTS.entries()) {
+    const game = open({ seed: 100 + i })
+    game.chooseMode('calendar')
+    game.startWave(19 + i)
+    assert.equal(calendarFront(19 + i), front)
+    assert.equal(front.season, i < 9 ? 2 : 3)
+    for (let tick = 0; tick < 600 && !game.over; tick++) game.update(game.demoInput())
+    game.render(fakeCtx)
+  }
+  const slow = newDrop('snow', 100, 100, 2)
+  stepDrop(slow, 0)
+  assert.ok(slow.y > 100 && slow.y < 102)
+  assert.equal(readGloomCalendarSave({ v: 1, run: { wave: 28, score: 100, lives: 2 } })?.run.wave, 28)
 }

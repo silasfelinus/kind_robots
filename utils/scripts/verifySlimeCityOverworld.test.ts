@@ -178,8 +178,9 @@ assert.equal(
   anarkissCards.length + anarkissEvolutions.length,
   'each Anarkiss ledger ArtImage mapped at most once',
 )
-assert.equal(slimeArtId('cards', 'rat'), 283634)
-assert.equal(slimeArtId('cards', 'firebrand'), 283434)
+// Round five per-card palettes (2026-12-07 PT) repaint both card faces.
+assert.equal(slimeArtId('cards', 'rat'), 287794)
+assert.equal(slimeArtId('cards', 'firebrand'), 287705)
 assert.equal(slimeArtId('evolutions', 's3-riot-posthumous-saint@3'), 284245)
 const cardIds = new Set(CARDS.map((c) => c.id))
 for (const key of evolutionKeys) {

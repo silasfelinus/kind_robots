@@ -35,9 +35,17 @@ const redesigned = new Map(
     .filter((e) => e.verdict === 'adopt')
     .map((e) => [e.asset, e.imageId]),
 )
+// The 2026-12-07 PT round-five per-card palettes repaint the round three
+// slots whose verdict is adopt.
+const roundFive = curation.roundFive.entries
+const repainted = new Map(
+  roundFive
+    .filter((e) => e.verdict === 'adopt')
+    .map((e) => [e.asset, e.imageId]),
+)
 const superseded = (asset) => {
-  const id = designPass[asset] ?? redesigned.get(asset)
-  return Boolean(id) && wiredAt(asset, id)
+  const ids = [designPass[asset], redesigned.get(asset), repainted.get(asset)]
+  return ids.some((id) => Boolean(id) && wiredAt(asset, id))
 }
 
 // slime-city/t-052: every ANARKISS-CARDS-ROUND-2 render carries a reviewed
@@ -93,8 +101,9 @@ test('ANARKISS round 3 redesign is curated per slot against the current art', ()
     assert.ok(['adopt', 'keep-current'].includes(entry.verdict), entry.asset)
     if (entry.verdict === 'adopt') {
       assert.ok(
-        wiredAt(entry.asset, entry.imageId),
-        entry.asset + ' redesign must be wired',
+        wiredAt(entry.asset, entry.imageId) ||
+          wiredAt(entry.asset, repainted.get(entry.asset)),
+        entry.asset + ' redesign (or its round five palette) must be wired',
       )
     } else {
       assert.ok(entry.reason, entry.asset + ' keeps current art for a reason')
@@ -108,4 +117,38 @@ test('ANARKISS round 3 redesign is curated per slot against the current art', ()
       )
     }
   }
+})
+
+// Silas, 2026-12-07 PT: "They can't all look like they're from the same five
+// minute dance number." Every ANARKISS-PALETTE-ROUND-5 render is compared with
+// the painting live at its slot: an adopted palette ships there, a kept slot
+// keeps its live painting and never ships the round five render.
+test('ANARKISS round 5 palettes are curated per slot against the live art', () => {
+  assert.equal(roundFive.length, 122)
+  assert.equal(new Set(roundFive.map((e) => e.asset)).size, 122)
+  assert.equal(new Set(roundFive.map((e) => e.imageId)).size, 122)
+  const byAsset = new Map(roundThree.map((e) => [e.asset, e]))
+  for (const entry of roundFive) {
+    assert.ok(byAsset.has(entry.asset), entry.asset + ' is a round three slot')
+    assert.ok(['adopt', 'keep-current'].includes(entry.verdict), entry.asset)
+    assert.ok(entry.reason, entry.asset + ' needs a review reason')
+    if (entry.verdict === 'adopt') {
+      assert.equal(byAsset.get(entry.asset).verdict, 'adopt', entry.asset)
+      assert.ok(wiredAt(entry.asset, entry.imageId), entry.asset + ' wired')
+    } else {
+      assert.ok(
+        wiredAt(entry.asset, entry.currentImageId),
+        entry.asset + ' must keep its live painting',
+      )
+      assert.ok(
+        !manifest.includes(': ' + entry.imageId + ','),
+        entry.asset + ' must not ship the unpicked palette ' + entry.imageId,
+      )
+    }
+  }
+  // Variety: the adopted cards span many palettes, the crew violet a few.
+  const palettes = new Set(
+    roundFive.filter((e) => e.verdict === 'adopt').map((e) => e.palette),
+  )
+  assert.ok(palettes.size >= 10, 'palettes: ' + [...palettes].join(', '))
 })

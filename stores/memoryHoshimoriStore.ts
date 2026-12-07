@@ -221,9 +221,11 @@ export const useMemoryHoshimoriStore = defineStore('memoryHoshimori', () => {
 
   const canConclude = computed(() => {
     const world = useMemoryWorldStore()
-    return world.campaign.completed.includes('e06') &&
+    return (
+      world.campaign.completed.includes('e06') &&
       !world.campaign.completed.includes('e07') &&
       hoshimoriWarmExitReady(progress.value)
+    )
   })
 
   function conclude(): boolean {

@@ -1078,7 +1078,9 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     persistEarthChronicle()
   }
 
-  function finishHoshimoriWarmReality(progress: HoshimoriWarmProgress): boolean {
+  function finishHoshimoriWarmReality(
+    progress: HoshimoriWarmProgress,
+  ): boolean {
     const next = concludeHoshimoriWarm(campaign.value, progress)
     if (!next) return false
     syncHoshimoriPhoto(progress.choices)

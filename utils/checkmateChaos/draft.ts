@@ -36,7 +36,7 @@ export function createDraft(
     remaining: pool.map((card) => ({ ...card })),
     picks: [],
   })
-  const draft = {
+  const draft: DraftState = {
     version: DRAFT_VERSION,
     seed,
     format,

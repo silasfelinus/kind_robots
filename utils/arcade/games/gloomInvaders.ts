@@ -2922,11 +2922,17 @@ class GloomInvaders implements ArcadeGameInstance {
       g.fillStyle = i % 2 ? RAMPS.pink[2] : RAMPS.gold[4]
       g.fillRect(W / 2 - PICNIC_HALF + i * 5, GROUND_Y - 8, 5, 7)
     }
-    drawText(g, `PICNIC ${this.picnicHearts}/${PICNIC_HEARTS}`, W / 2, GROUND_Y - 18, {
-      align: 'center',
-      color: RAMPS.gold[4],
-      outline: INK,
-    })
+    drawText(
+      g,
+      `PICNIC ${this.picnicHearts}/${PICNIC_HEARTS}`,
+      W / 2,
+      GROUND_Y - 18,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
   }
 
   private renderCloud(g: CanvasRenderingContext2D, cloud: Cloud) {
@@ -3232,7 +3238,11 @@ class GloomInvaders implements ArcadeGameInstance {
         this.prismShots ? `PRISM ${this.prismShots}` : '',
         this.doubleTicks ? 'DOUBLE' : '',
         this.sunglassesTicks ? 'SHADES' : '',
-        this.windTicks ? (this.windDirection > 0 ? 'WIND RIGHT' : 'WIND LEFT') : '',
+        this.windTicks
+          ? this.windDirection > 0
+            ? 'WIND RIGHT'
+            : 'WIND LEFT'
+          : '',
       ]
         .filter(Boolean)
         .join(' + ')

@@ -178,10 +178,10 @@
       <div class="md-title-layout">
         <header class="md-title-heading">
           <p class="md-title-eyebrow">A tale of the changeling's trade</p>
-          <h1 class="md-title-wordmark">
+          <h2 class="md-title-wordmark">
             <span>Memory</span>
             <span>Dungeon</span>
-          </h1>
+          </h2>
           <p class="md-title-tagline">
             Morrow took your ordinary life. The fairy tales are yours to
             survive.

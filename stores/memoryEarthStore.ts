@@ -111,18 +111,32 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
       : null,
   )
   const lightSource = computed(() => {
-    if (active.value !== 'e03' || e04Unlocked.value || !unlocked.value) return null
+    if (active.value !== 'e03' || e04Unlocked.value || !unlocked.value)
+      return null
     const replayed = replayEarthJournal('e03', save.value.journals.e03)
-    return replayed ? { available: canLeaveLight(replayed), used: Boolean(replayed.lightLeft) } : null
+    return replayed
+      ? {
+          available: canLeaveLight(replayed),
+          used: Boolean(replayed.lightLeft),
+        }
+      : null
   })
   const lastLight = computed(() =>
     active.value === 'e04'
-      ? earnedLastLight(save.value.journals.e03, save.value.journals.e04, world.campaign.completed)
+      ? earnedLastLight(
+          save.value.journals.e03,
+          save.value.journals.e04,
+          world.campaign.completed,
+        )
       : null,
   )
   const borrowedName = computed(() =>
     active.value === 'e04'
-      ? earnedBorrowedName(save.value.journals.e03, save.value.journals.e04, world.campaign.completed)
+      ? earnedBorrowedName(
+          save.value.journals.e03,
+          save.value.journals.e04,
+          world.campaign.completed,
+        )
       : null,
   )
   const secondPlatform = computed(() =>
@@ -213,8 +227,10 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     const id = progress.value.choices[position.value]
     if (id === UNCLAIMED_LETTER_CHOICE_ID && unclaimedLetter.value?.used)
       return unclaimedLetterChoice()
-    if (id === LAST_LIGHT_CHOICE_ID && lastLight.value?.used) return lastLightChoice()
-    if (id === BORROWED_NAME_CHOICE_ID && borrowedName.value?.used) return borrowedNameChoice()
+    if (id === LAST_LIGHT_CHOICE_ID && lastLight.value?.used)
+      return lastLightChoice()
+    if (id === BORROWED_NAME_CHOICE_ID && borrowedName.value?.used)
+      return borrowedNameChoice()
     return current.value?.choices.find((choice) => choice.id === id)
   })
   const readyToLeave = computed(() =>
@@ -417,9 +433,14 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   function choose(choiceId: string): void {
     if (!unlocked.value || (active.value === 'e04' && !e04Unlocked.value))
       return
-    if (choiceId === LAST_LIGHT_CHOICE_ID || choiceId === BORROWED_NAME_CHOICE_ID) {
+    if (
+      choiceId === LAST_LIGHT_CHOICE_ID ||
+      choiceId === BORROWED_NAME_CHOICE_ID
+    ) {
       const borrowed = choiceId === BORROWED_NAME_CHOICE_ID
-      const available = borrowed ? borrowedName.value?.available : lastLight.value?.available
+      const available = borrowed
+        ? borrowedName.value?.available
+        : lastLight.value?.available
       if (!available || !ensureJournalRoom()) return
       const action: EarthJournalAction = {
         type: borrowed ? 'borrowed-name' : 'last-light',
@@ -475,7 +496,8 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     const action = { type: 'leave-light', key: position.value } as const
     if (!replayEarthJournal('e03', [...journal, action])) return
     journal.push(action)
-    notice.value = 'Mrs Okoro lends her charged emergency lantern. You leave it on the landing for the next rider.'
+    notice.value =
+      'Mrs Okoro lends her charged emergency lantern. You leave it on the landing for the next rider.'
     persist()
   }
 

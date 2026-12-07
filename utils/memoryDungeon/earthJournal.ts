@@ -131,10 +131,12 @@ export const LAST_LIGHT_CHOICE_ID = 'last-light'
 export const BORROWED_NAME_CHOICE_ID = 'borrowed-name'
 
 export function canLeaveLight(state: EarthJournalState): boolean {
-  return state.progress.experience === 'e03' &&
+  return (
+    state.progress.experience === 'e03' &&
     state.position === '5,6' &&
     state.progress.choices['5,6'] === 'care' &&
     !state.lightLeft
+  )
 }
 
 export function lastLightChoice(): OverworldChoice {
@@ -152,7 +154,8 @@ export function lastLightChoice(): OverworldChoice {
 export function borrowedNameChoice(): OverworldChoice {
   return {
     id: BORROWED_NAME_CHOICE_ID,
-    label: 'Borrowed Name: ask Gloria to test your account instead of taking a name (requires evidence)',
+    label:
+      'Borrowed Name: ask Gloria to test your account instead of taking a name (requires evidence)',
     outcome:
       'Gloria asks Morrow to describe something he witnessed, not to prove that he owns Rowan’s name. He gives her a detail from his notebook. She verifies it, lowers the emergency latch and lets him pass without surrendering a name. There is no prize for getting through.',
     flag: 'e04:6,1:borrowed-name',
@@ -162,15 +165,25 @@ export function borrowedNameChoice(): OverworldChoice {
 }
 
 function unresolvedAt(state: EarthJournalState, key: string): boolean {
-  return state.progress.experience === 'e04' &&
+  return (
+    state.progress.experience === 'e04' &&
     state.position === key &&
     state.progress.revealed.includes(key) &&
     !state.progress.choices[key]
+  )
 }
 
-export function earnedLastLight(day: unknown, night: unknown, completed: readonly string[]) {
-  if (!completed.includes('e02') || !completed.includes('e03') ||
-      !replayEarthJournal('e03', day)?.lightLeft) return null
+export function earnedLastLight(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+) {
+  if (
+    !completed.includes('e02') ||
+    !completed.includes('e03') ||
+    !replayEarthJournal('e03', day)?.lightLeft
+  )
+    return null
   const changed = replayEarthJournal('e04', night)
   if (!changed) return null
   return {
@@ -179,15 +192,26 @@ export function earnedLastLight(day: unknown, night: unknown, completed: readonl
   }
 }
 
-export function earnedBorrowedName(day: unknown, night: unknown, completed: readonly string[]) {
-  if (!completed.includes('e02') || !completed.includes('e03') ||
-      replayEarthJournal('e03', day)?.progress.choices['6,1'] !== 'care') return null
+export function earnedBorrowedName(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+) {
+  if (
+    !completed.includes('e02') ||
+    !completed.includes('e03') ||
+    replayEarthJournal('e03', day)?.progress.choices['6,1'] !== 'care'
+  )
+    return null
   const changed = replayEarthJournal('e04', night)
   if (!changed) return null
   return {
-    available: !changed.borrowedNameAttempted && unresolvedAt(changed, BORROWED_NAME_SITE),
+    available:
+      !changed.borrowedNameAttempted &&
+      unresolvedAt(changed, BORROWED_NAME_SITE),
     attempted: Boolean(changed.borrowedNameAttempted),
-    used: changed.progress.choices[BORROWED_NAME_SITE] === BORROWED_NAME_CHOICE_ID,
+    used:
+      changed.progress.choices[BORROWED_NAME_SITE] === BORROWED_NAME_CHOICE_ID,
   }
 }
 
@@ -211,8 +235,13 @@ export function validateEarthPairUnlocks(
     return false
   if (state.inventoryTarget && !earnedEarthInventory(day, night, completed))
     return false
-  if (state.progress.choices[LAST_LIGHT_SITE] === LAST_LIGHT_CHOICE_ID && !earnedLastLight(day, night, completed)) return false
-  if (state.borrowedNameAttempted && !earnedBorrowedName(day, night, completed)) return false
+  if (
+    state.progress.choices[LAST_LIGHT_SITE] === LAST_LIGHT_CHOICE_ID &&
+    !earnedLastLight(day, night, completed)
+  )
+    return false
+  if (state.borrowedNameAttempted && !earnedBorrowedName(day, night, completed))
+    return false
   return true
 }
 
@@ -300,13 +329,24 @@ export function replayEarthJournal(
         flags: [...progress.flags, choice.flag],
       }
     } else if (action.type === 'leave-light') {
-      if (action.key !== position || !canLeaveLight({ progress, position, lightLeft })) return null
+      if (
+        action.key !== position ||
+        !canLeaveLight({ progress, position, lightLeft })
+      )
+        return null
       lightLeft = true
-    } else if (action.type === 'last-light' || action.type === 'borrowed-name') {
+    } else if (
+      action.type === 'last-light' ||
+      action.type === 'borrowed-name'
+    ) {
       const borrowed = action.type === 'borrowed-name'
       const site = borrowed ? BORROWED_NAME_SITE : LAST_LIGHT_SITE
-      if (action.key !== position || !unresolvedAt({ progress, position }, site) ||
-          (borrowed && borrowedNameAttempted)) return null
+      if (
+        action.key !== position ||
+        !unresolvedAt({ progress, position }, site) ||
+        (borrowed && borrowedNameAttempted)
+      )
+        return null
       if (borrowed) {
         borrowedNameAttempted = true
         if (progress.evidence < 1) continue

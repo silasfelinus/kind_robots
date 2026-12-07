@@ -334,20 +334,39 @@
                 </p>
               </div>
               <div
-                v-if="earth.active === 'e03' && earth.position === '5,6' && earth.lightSource && (earth.lightSource.available || earth.lightSource.used)"
+                v-if="
+                  earth.active === 'e03' &&
+                  earth.position === '5,6' &&
+                  earth.lightSource &&
+                  (earth.lightSource.available || earth.lightSource.used)
+                "
                 class="mt-2 rounded-xl border border-[#eac68a]/60 bg-[#504033] p-2 text-xs"
               >
-                <p v-if="earth.lightSource.used" role="status">Last Light: you left a working lantern for the next traveler.</p>
-                <button v-else type="button" class="btn btn-sm w-full" data-testid="memory-earth-leave-light" @click="earth.leaveLight()">
+                <p v-if="earth.lightSource.used" role="status">
+                  Last Light: you left a working lantern for the next traveler.
+                </p>
+                <button
+                  v-else
+                  type="button"
+                  class="btn btn-sm w-full"
+                  data-testid="memory-earth-leave-light"
+                  @click="earth.leaveLight()"
+                >
                   Leave Mrs Okoro’s emergency lantern on the landing
                 </button>
               </div>
               <p
-                v-if="earth.active === 'e04' && earth.position === '6,1' && earth.borrowedName?.attempted && !earth.borrowedName.used"
+                v-if="
+                  earth.active === 'e04' &&
+                  earth.position === '6,1' &&
+                  earth.borrowedName?.attempted &&
+                  !earth.borrowedName.used
+                "
                 class="mt-2 text-xs"
                 role="status"
               >
-                Gloria could not verify your account. The ordinary choices remain open.
+                Gloria could not verify your account. The ordinary choices
+                remain open.
               </p>
               <div
                 v-if="earth.readyToLeave"

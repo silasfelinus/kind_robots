@@ -59,6 +59,8 @@ import {
 import type { FormationSpec } from '../arcade/gloomInvaders/weather'
 import {
   SPRING_SUMMER_FRONTS,
+  AUTUMN_WINTER_FRONTS,
+  CALENDAR_FRONTS,
   calendarFront,
 } from '../arcade/gloomInvaders/calendar'
 import { readGloomCalendarSave } from '../arcade/gloomInvaders/calendarSave'
@@ -803,7 +805,8 @@ const alive = (game: Game) => game.clouds.filter((c) => c.alive)
     assert.ok(formationSlots(front.formation).length >= 28)
     assert.equal(calendarFront(i + 1), front)
   }
-  assert.equal(calendarFront(19), calendarFront(1))
+  assert.equal(calendarFront(19), AUTUMN_WINTER_FRONTS[0])
+  assert.equal(calendarFront(37).month, 'RAINBOW DAY')
 
   const game = gloomInvaders.create({
     rng: mulberry32(23),
@@ -1201,4 +1204,265 @@ for (let wave = 1; wave <= 18; wave++) {
   assert.deepEqual(run(17), result, 'calendar pilot replay is deterministic')
   assert.ok(result.score > 0)
   console.log('Gloom calendar continuous pilot:', JSON.stringify(result))
+}
+
+// All 36 calendar fronts are authored, with the new seasons and their own weather.
+{
+  assert.equal(CALENDAR_FRONTS.length, 36)
+  assert.equal(new Set(CALENDAR_FRONTS.map((f) => f.id)).size, 36)
+  assert.deepEqual(
+    [...new Set(AUTUMN_WINTER_FRONTS.map((f) => f.month))],
+    ['SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER', 'JANUARY', 'FEBRUARY'],
+  )
+  for (const [i, front] of AUTUMN_WINTER_FRONTS.entries()) {
+    const game = open({ seed: 100 + i })
+    game.chooseMode('calendar')
+    game.startWave(19 + i)
+    assert.equal(calendarFront(19 + i), front)
+    assert.equal(front.season, i < 9 ? 2 : 3)
+    for (let tick = 0; tick < 600 && !game.over; tick++)
+      game.update(game.demoInput())
+    game.render(fakeCtx)
+  }
+  const slow = newDrop('snow', 100, 100, 2)
+  stepDrop(slow, 0)
+  assert.ok(slow.y > 100 && slow.y < 102)
+  assert.equal(
+    readGloomCalendarSave({ v: 1, run: { wave: 28, score: 100, lives: 2 } })
+      ?.run.wave,
+    28,
+  )
+}
+
+// The autumn and final encounters use the same beam collision as the first bosses.
+{
+  type FinalGame = Game & {
+    boss: { kind: string; phase: number; ticks: number; heart: number } | null
+    charms: number
+    leap: number
+    ending: { festival: boolean } | null
+    startBoss(): void
+    bossTargets(): Array<{ x: number; y: number; index: number }>
+    advanceBeam(beam: {
+      x: number
+      y: number
+      half: number
+      pierce: boolean
+      helper: boolean
+    }): boolean
+    clearWave(): void
+    captured: Map<unknown, Cloud>
+    seedShed: unknown
+  }
+  const game = open() as unknown as FinalGame
+  game.chooseMode('calendar')
+  const strike = () => {
+    const target = game.bossTargets()[0]!
+    assert.ok(target)
+    game.advanceBeam({
+      x: target.x,
+      y: target.y + 2,
+      half: 0,
+      pierce: false,
+      helper: false,
+    })
+  }
+  game.startWave(27)
+  game.startBoss()
+  assert.equal(game.boss?.kind, 'twister')
+  for (let i = 0; i < 12; i++) strike()
+  assert.equal(game.boss?.phase, 2)
+  assert.equal(game.captured.size, 4)
+  for (const cloud of alive(game)) game.cheer(cloud)
+  game.update(frame())
+  assert.equal(game.captured.size, 0)
+  assert.equal(game.boss?.phase, 3)
+  for (let i = 0; i < 5; i++) strike()
+  assert.ok(game.seedShed)
+  game.update(frame({ pressed: ['start'] }))
+  assert.equal(game.level, 28)
+  assert.equal(game.save?.run.wave, 28)
+
+  for (let i = 0; i < 12; i++) {
+    game.startWave(i * 3 + 2)
+    game.clearWave()
+  }
+  assert.equal(game.charms, 4095)
+  game.startWave(36)
+  game.startBoss()
+  assert.equal(game.boss?.kind, 'gloom')
+  assert.equal(alive(game).length, 33)
+  for (const cloud of alive(game)) game.cheer(cloud)
+  for (const cloud of alive(game)) game.cheer(cloud)
+  game.update(frame())
+  assert.equal(game.boss?.phase, 2)
+  for (let i = 0; i < 10; i++) strike()
+  assert.equal(game.boss?.phase, 3)
+  assert.ok(game.plots.every((p) => p.helper))
+  for (let i = 0; i < 10 && game.boss; i++) strike()
+  assert.equal(game.level, 37)
+  assert.equal(game.save?.run.charms, 4095)
+  assert.equal(game.save?.run.wave, 37)
+  for (const wave of [37, 38, 39]) {
+    game.startWave(wave)
+    game.clearWave()
+    for (let i = 0; i < 130; i++) game.update(frame())
+  }
+  assert.equal(game.ending?.festival, true)
+  game.render(fakeCtx)
+  assert.equal(game.save?.run.leap, 1)
+  assert.equal(game.save?.run.wave, 1)
+  game.update(frame({ pressed: ['a'] }))
+  assert.equal(game.over, true)
+  const next = gloomInvaders.create({
+    rng: mulberry32(8),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    resume: game.save,
+  }) as unknown as FinalGame
+  assert.equal(next.level, 1)
+  assert.equal(next.leap, 1)
+  assert.equal(next.charms, 0)
+}
+
+// Autumn and winter rules: test the live collision and control paths.
+{
+  type WeatherGame = Game & {
+    snow: number[]
+    scarecrow: number
+    captured: Map<unknown, Cloud>
+    moonX(): number
+    dropAlive(d: ReturnType<typeof newDrop>): boolean
+    landed(x: number): void
+    shine(lance: boolean): void
+    movePlayer(input: ReturnType<typeof emptyInput>): void
+    advanceBeam(beam: {
+      x: number
+      y: number
+      half: number
+      pierce: boolean
+      helper: boolean
+    }): boolean
+    finishBoss(): void
+    startBoss(): void
+    ending: { festival: boolean } | null
+    charms: number
+    clearWave(): void
+    umbrellas: Array<{ cells: boolean[] }>
+  }
+  const game = open() as unknown as WeatherGame
+  game.chooseMode('calendar')
+  game.startWave(19)
+  calm(game)
+  const fog = alive(game).find((c) => c.kind === 'fogVeil')!
+  game.advanceBeam({
+    x: fog.x - 8,
+    y: fog.y + 10,
+    half: 0,
+    pierce: false,
+    helper: false,
+  })
+  assert.ok(
+    fog.flash > 0 && fog.alive,
+    'a near miss reveals fog without cheering it',
+  )
+
+  game.startWave(20)
+  calm(game)
+  const cloud = alive(game)[0]!
+  cloud.x = game.moonX() - 80
+  game.cheer(cloud)
+  assert.ok(cloud.alive, 'Harvest Moon blocks cheering outside its light')
+  cloud.x = game.moonX() - cloud.w / 2
+  game.cheer(cloud)
+  assert.equal(cloud.alive, false)
+
+  game.startWave(22)
+  calm(game)
+  const tractor = alive(game).find((c) => c.kind === 'tractor')!
+  tractor.tell = 1
+  tractor.tellKind = 'straight'
+  game.update(frame())
+  assert.equal(game.captured.size, 1)
+  game.cheer(tractor)
+  assert.equal(game.captured.size, 0)
+
+  game.startWave(23)
+  calm(game)
+  assert.equal(game.scarecrow, 3)
+  game.shine(false)
+  assert.equal(game.helperBeams.length, 1)
+  for (let i = 0; i < 3; i++) game.landed(W / 2)
+  assert.equal(game.scarecrow, 0)
+
+  game.startWave(28)
+  game.px = plotCenter(5)
+  assert.equal(game.dropAlive(newDrop('snow', game.px, 367, 1)), false)
+  assert.equal(game.snow[5], 1)
+  const before = game.px
+  game.movePlayer(frame({ held: ['right'] }))
+  assert.ok(game.px - before < 2)
+  game.shine(false)
+  assert.equal(game.snow[5], 0)
+
+  game.startWave(29)
+  game.px = plotCenter(4)
+  game.shine(false)
+  assert.equal(game.beam?.half, 2, 'lanterns widen a sunbeam in their lane')
+  game.startWave(32)
+  assert.ok(game.snow.every((n) => n === 2))
+  const thawed: number[] = game.snow
+  thawed.fill(0)
+  const score = game.score
+  game.clearWave()
+  assert.equal(game.score - score, 3200 + 1000)
+
+  game.startWave(35)
+  game.umbrellas[0]!.cells.fill(false)
+  game.clearWave()
+  assert.equal(game.charms & (1 << 11), 0, 'missing cover forfeits the charm')
+  game.startWave(36)
+  game.startBoss()
+  game.finishBoss()
+  assert.equal(
+    game.ending?.festival,
+    false,
+    'ordinary completion has its own ending',
+  )
+  game.render(fakeCtx)
+  assert.equal(
+    readGloomCalendarSave({
+      v: 1,
+      run: { wave: 37, score: 0, lives: 3, charms: 4094 },
+    }),
+    null,
+  )
+}
+
+// Real resumed pilots start at a season checkpoint and advance without staged transitions.
+for (const wave of [19, 28]) {
+  const game = gloomInvaders.create({
+    rng: mulberry32(181 + wave),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    resume: { v: 1, run: { wave, score: 0, lives: 3 } },
+  }) as unknown as Game
+  let ticks = 0
+  while (!game.over && game.level < wave + 9 && ticks < 60 * 60 * 40) {
+    game.update(game.demoInput())
+    ticks++
+  }
+  assert.ok(game.over || game.level >= wave + 9)
+  console.log(
+    'Gloom late-season pilot:',
+    JSON.stringify({
+      start: wave,
+      level: game.level,
+      over: game.over,
+      ticks,
+      score: game.score,
+    }),
+  )
 }

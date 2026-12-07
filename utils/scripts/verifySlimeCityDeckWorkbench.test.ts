@@ -157,15 +157,46 @@ assert.doesNotMatch(ui, /slime-solo-workbench|slime-alliance-workbench/)
 assert.doesNotMatch(ui, /allyPower/)
 assert.match(ui, /data-testid="slime-card-filters"/)
 // Silas, 2026-12-03 PT: the collection opens on the chosen faction only.
-assert.match(ui, /\{ id: 'crew', label: 'MY FACTION' \}/)
-assert.match(ui, /collectionFilter = ref<[^>]+>\('crew'\)/)
-// Faction unlocks: VIEW THEIR CARDS on a reveal points it at the new crew;
-// otherwise it is the chosen crew.
-assert.match(ui, /'crew'\s*\?\s*card\.team === binderCrew\.value\.id/)
+// 2026-12-07 PT: one faction dropdown per screen; the binder's pick never
+// changes the deck. VIEW THEIR CARDS on a reveal points the binder at the
+// new crew; otherwise it is the chosen crew.
+assert.match(ui, /data-testid="slime-card-faction-filter"/)
+// 2026-12-07 PT: Build a Deck has four switches instead: all, faction
+// (general), crew (second faction), mercenary; no player-level note.
 assert.match(
   ui,
-  /lab\.teams\.find\(\(team\) => team\.id === lab\.binderTeam\) \?\? lab\.team/,
+  /v-if="collectionPane === 'gallery'"\s+class="sc-faction-filter"/,
 )
+for (const id of ['all', 'faction', 'crew', 'mercenary'])
+  assert.match(
+    ui,
+    new RegExp("id: '" + id + "',?\\s+label: '" + id.toUpperCase() + "'"),
+  )
+assert.match(ui, /'slime-deck-filter-' \+ sw\.id/)
+assert.doesNotMatch(ui, /LEVEL \{\{ lab\.level \}\}/)
+assert.match(ui, /binderPick\.value \?\? lab\.binderTeam \?\? lab\.activeTeam/)
+assert.match(
+  ui,
+  /: lab\.activeTeam,\n\)/,
+  'the deck builder defaults to the general',
+)
+assert.match(
+  ui,
+  /activeFilter\.value === 'all' \|\| card\.team === activeFilter\.value/,
+)
+{
+  const pick = ui.match(/function pickFilter[\s\S]*?\n\}/)?.[0] ?? ''
+  assert.doesNotMatch(
+    pick,
+    /setDeck|activeTeam =|setGeneral/,
+    'filtering never edits the deck',
+  )
+}
+// Silas, 2026-12-07 PT: the deck builder shows a big plus or minus, and no
+// flavor under its cards.
+assert.equal((ui.match(/class="sc-collect-flavor"/g) ?? []).length, 1)
+assert.match(ui, /:class="\{ 'is-remove': allianceState\(card\) === 'deck' \}"/)
+assert.match(ui, /:class="\{ 'is-remove': soloState\(card\) === 'deck' \}"/)
 assert.match(ui, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: owned cards only by default, a clear SOLO / SECOND
 // FACTION choice, and locked cards behind a toggle.

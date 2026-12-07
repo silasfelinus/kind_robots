@@ -911,10 +911,12 @@ assert.ok(store.includes('alliances: savedAlliances.value'))
 
 console.log('Slime City ALLIANCE: decks, powers, replay, balance and saves OK')
 
-// Collection has a direct pack shop entry and readable illustrated deck tiles.
+// Collection has readable illustrated deck tiles. Silas, 2026-12-07 PT: no
+// pack button in the collection nav; the Slime Board keeps the pack shop
+// (an empty binder still points there).
 {
   const collection = readFileSync('pages/admin/slime-city.vue', 'utf8')
-  assert.match(collection, /data-testid="slime-collection-pack-shop"/)
+  assert.doesNotMatch(collection, /data-testid="slime-collection-pack-shop"/)
   assert.match(collection, /@click="openPackShop"/)
   assert.match(collection, /lab\.boardTab = 'packs'\s+lab\.showRewards\(\)/)
   assert.match(collection, /\.sc-shelf-group \{[\s\S]*?overflow-x: auto;/)

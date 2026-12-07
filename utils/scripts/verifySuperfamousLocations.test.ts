@@ -7,7 +7,13 @@ import {
   sfVillainReserved,
   sfVillainView,
 } from '../superfamous/draftVillain'
-import { SF_NPC_DECK } from '../superfamous/deck'
+import {
+  SF_NPC_DECK,
+  SF_SCHEMES,
+  sfSchemeExtraPressure,
+  type SfSchemeContext,
+  type SfSchemeId,
+} from '../superfamous/deck'
 import assert from 'node:assert/strict'
 import {
   SF_ACTIVITY_BOARD,
@@ -223,6 +229,51 @@ console.log('Superfamous seven-location resolution: OK')
 
 // Grand Villain and occupied-lane identities are independent of each other.
 
+const quietSchemeRound: SfSchemeContext = {
+  round: 1,
+  occupied: 0,
+  destroyed: 0,
+  unattended: 0,
+  contested: 0,
+  cleared: 1,
+}
+const schemeCases: Record<SfSchemeId, Partial<SfSchemeContext>> = {
+  outbreak: { occupied: 3 },
+  occupation: { destroyed: 1 },
+  spectacle: { unattended: 4 },
+  manipulation: { contested: 3 },
+  chaos: { round: 2, occupied: 1 },
+  conspiracy: { unattended: 3, cleared: 0 },
+}
+for (const scheme of Object.keys(schemeCases) as SfSchemeId[]) {
+  assert.equal(sfSchemeExtraPressure(scheme, quietSchemeRound), 0)
+  assert.equal(
+    sfSchemeExtraPressure(scheme, {
+      ...quietSchemeRound,
+      ...schemeCases[scheme],
+    }),
+    1,
+  )
+  assert.ok(SF_SCHEMES[scheme]?.plan.includes('1 extra Doom pressure'))
+}
+for (const npc of SF_NPC_DECK) {
+  assert.equal(npc.scheme.plan, SF_SCHEMES[npc.scheme.id]?.plan)
+}
+assert.equal(
+  sfSchemeExtraPressure('conspiracy', {
+    ...quietSchemeRound,
+    unattended: 3,
+  }),
+  0,
+)
+assert.equal(
+  sfSchemeExtraPressure('chaos', {
+    ...quietSchemeRound,
+    round: 2,
+  }),
+  0,
+)
+
 const players = SF_NPC_DECK.slice(0, 4).map((npc) => npc.signature)
 const antagonist = sfNewVillain(4, players, () => 0.75)
 assert.ok(!players.includes(antagonist.boss))
@@ -235,6 +286,10 @@ assert.equal(reserved.length, 3)
 assert.equal(new Set(reserved).size, 3)
 assert.ok(reserved.every((npc) => !players.includes(npc)))
 assert.equal(sfVillainView(antagonist).form, 3)
+assert.equal(
+  sfVillainView(antagonist).schemePlan,
+  SF_SCHEMES[antagonist.scheme]?.plan,
+)
 assert.ok(
   sfVillainView(antagonist).overlays.every((overlay) => overlay.form === 2),
 )

@@ -18,6 +18,7 @@ import {
   type ClashState,
 } from './clash'
 import { validTowerDeck } from './allianceTower'
+import { cpuFoeOptions, cpuOpponent } from './cpuOpponents'
 import { clashMatchReport, reportMeat } from './matchReport'
 import {
   TOWER_BOSS_FLOOR,
@@ -52,6 +53,11 @@ export type ClashRewardSetup = (
   bout?: ClashBoutTerms
   /** Tower bouts only: the run's terms, so the replay deals the same fight. */
   tower?: ClashTowerTerms
+  /**
+   * VS only: the catalog CPU deck the player chose to fight (cpuOpponents.ts),
+   * so the replay deals the CPU that deck instead of a random crew's.
+   */
+  foe?: string
   balanceVersion?: 1 | 2
   powerVersion?: 1 | 2
 }
@@ -180,6 +186,10 @@ export function clashRewardSetupProblem(
     const problem = clashBoutProblem(v.format, v.bout)
     if (problem) return problem
   }
+  if (v.foe !== undefined) {
+    if (v.bout !== undefined) return 'A story bout names its own rival.'
+    if (!cpuOpponent(v.foe)) return 'Unknown CPU deck.'
+  }
   if (v.format === 'solo') {
     if (!Array.isArray(v.cards) || v.cards.length > 60) return 'Malformed deck.'
     const problems = soloProblems(teamId, v.cards as string[])
@@ -236,6 +246,23 @@ export function clashRewardStart(
     : {}
   const balanceVersion = setup.balanceVersion ?? 2
   const powerVersion = setup.powerVersion ?? 2
+  const foe = setup.foe ? cpuOpponent(setup.foe) : null
+  if (foe)
+    return createClash(
+      setup.format === 'alliance' ? setup.deck.general : teamId,
+      foe.team,
+      seed,
+      {
+        ...cpuFoeOptions(
+          setup.format === 'alliance'
+            ? { cards: setup.deck.cards, ally: setup.deck.ally }
+            : { cards: setup.cards, ally: null },
+          foe,
+        ),
+        balanceVersion,
+        powerVersion,
+      },
+    )
   return setup.format === 'alliance'
     ? createClash(teamId, foeId, seed, {
         alliance: { player: setup.deck, enemy: cpuAlliance(foeId, seed) },

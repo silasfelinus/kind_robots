@@ -120,6 +120,35 @@
               cpu
               shared
             />
+            <label class="vs-foe">
+              Opponent
+              <select
+                class="select w-full"
+                data-testid="slime-cpu-foe-select"
+                :value="foeValue"
+                @change="
+                  lab.setCpuFoe(($event.target as HTMLSelectElement).value)
+                "
+              >
+                <option value="random">Random crew</option>
+                <optgroup
+                  v-for="group in foeGroups"
+                  :key="group.label"
+                  :label="group.label"
+                >
+                  <option
+                    v-for="foe in group.options"
+                    :key="foe.id"
+                    :value="foe.id"
+                  >
+                    {{ foe.label }}
+                  </option>
+                </optgroup>
+              </select>
+            </label>
+            <p class="vs-note vs-foe-note" data-testid="slime-cpu-foe-note">
+              {{ foeNote }}
+            </p>
             <p class="vs-note">
               {{
                 lab.cpuRewardsAvailable && lab.progressLoaded
@@ -133,7 +162,12 @@
               data-testid="slime-vs-resume-panel"
             >
               <p class="vs-note">
-                Unfinished match vs {{ teamName(lab.vsBout.launch.enemy) }} ·
+                Unfinished match vs
+                {{
+                  lab.vsBout.launch.foe?.name ??
+                  teamName(lab.vsBout.launch.enemy)
+                }}
+                ·
                 {{ lab.vsBout.commands.length }} moves in
               </p>
               <div class="vs-resume-row">
@@ -481,6 +515,11 @@ import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import type { PvpGameSummary } from '~/utils/slimeCity/pvp'
 import type { PvpPlayer } from '~/stores/slimeCityPvp'
 import { TEAMS, type TeamId } from '~/utils/slimeCity/prototypes'
+import {
+  CPU_ARCHETYPES,
+  cpuDeckShape,
+  cpuOpponents,
+} from '~/utils/slimeCity/cpuOpponents'
 
 const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
@@ -582,6 +621,69 @@ function joinInvite(): void {
   if (inviteId.value) open(inviteId.value)
 }
 const duelDeck = ref<ClashRewardSetup | null>(null)
+
+/**
+ * Who the CPU fields (Silas, 2026-12-07 PT: "We should be able to choose the
+ * deck we fight against"): a random crew, any crew's starter, a CPU-only
+ * street deck, or one of your own saved decks as a practice partner.
+ */
+interface FoeChoice {
+  id: string
+  label: string
+}
+const percent = (part: number, size: number) =>
+  Math.round((part / Math.max(1, size)) * 100) + '%'
+const foeGroups = computed<{ label: string; options: FoeChoice[] }[]>(() => {
+  const catalog = cpuOpponents()
+  const street = catalog
+    .filter((foe) => foe.kind === 'street')
+    .map((foe) => {
+      const shape = cpuDeckShape(foe.cards)
+      return {
+        id: foe.id,
+        label:
+          foe.name +
+          ' — ' +
+          percent(shape.fighters, shape.size) +
+          ' fighters · ' +
+          percent(shape.twoPlay, shape.size) +
+          ' 2-play',
+      }
+    })
+  const mine = lab.library
+    .filter((deck) => lab.libraryDeckReady(deck.id))
+    .map((deck) => ({
+      id: 'library:' + deck.id,
+      label: deck.name + ' (' + teamName(deck.general) + ')',
+    }))
+  return [
+    {
+      label: 'Starter decks',
+      options: catalog
+        .filter((foe) => foe.kind === 'starter')
+        .map((foe) => ({ id: foe.id, label: foe.name })),
+    },
+    { label: 'Street decks · CPU only', options: street },
+    ...(mine.length ? [{ label: 'Your decks · practice', options: mine }] : []),
+  ]
+})
+const foeValue = computed(() =>
+  foeGroups.value.some((group) =>
+    group.options.some((foe) => foe.id === lab.cpuFoe),
+  )
+    ? lab.cpuFoe
+    : 'random',
+)
+const foeNote = computed(() => {
+  const id = foeValue.value
+  if (id === 'random') return 'The CPU brings a random rival crew.'
+  if (id.startsWith('library:'))
+    return 'The CPU plays your saved deck. Practice only: no Meat.'
+  const foe = cpuOpponents().find((entry) => entry.id === id)
+  if (foe?.kind === 'starter') return "The CPU plays this crew's starter."
+  const archetype = CPU_ARCHETYPES.find((entry) => entry.id === foe?.archetype)
+  return archetype?.blurb ?? ''
+})
 async function challenge(isPublic: boolean): Promise<void> {
   if (!duelDeck.value) return
   const duel = await pvp.start(lab.activeTeam, {
@@ -659,6 +761,7 @@ watch(
 onMounted(() => {
   // An unfinished CPU match on this device can be picked up after a reload.
   lab.hydrateVsBout()
+  lab.hydrateCpuFoe()
   pvp.error = ''
   void pvp.loadGames()
   void pvp.loadFriends()
@@ -866,6 +969,7 @@ onMounted(() => {
 }
 .vs-cpu .vs-cpu-deck,
 .vs-cpu .vs-deck,
+.vs-cpu .vs-foe,
 .vs-cpu .vs-note,
 .vs-cpu .vs-resume {
   grid-column: 1 / -1;
@@ -997,6 +1101,11 @@ onMounted(() => {
   color: #f3f7f2;
   font: inherit;
   font-size: 0.78rem;
+}
+.vs-foe {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.8rem;
 }
 .vs-note {
   margin: 0;

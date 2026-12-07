@@ -101,12 +101,13 @@ const bundle = await build({
             }
           },
         )
-        // Isolate account/navigation services and the unrelated Chronicle modal.
-        // The sea, dungeon, header teleport and choice cards are real SFCs.
+        // Isolate account/navigation services (including the account save
+        // panel) and the unrelated Chronicle modal. The sea, dungeon, header
+        // teleport and choice cards are real SFCs.
         builder.onResolve(
           {
             filter:
-              /^(~\/components\/memory-dungeon\/chronicle-trigger\.vue|@\/stores\/navStore)$/,
+              /^(~\/components\/(?:memory-dungeon\/chronicle-trigger|saves\/kr-save-panel)\.vue|@\/stores\/navStore)$/,
           },
           ({ path: name }) => ({ path: name, namespace: 'memory-ui-stub' }),
         )

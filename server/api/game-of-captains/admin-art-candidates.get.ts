@@ -35,7 +35,10 @@ export default defineEventHandler(async (event) => {
   )
   const access = await getArtImageAccessContext(event)
   if (!access.isAdmin)
-    throw createError({ statusCode: 403, statusMessage: 'Admin access required.' })
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Admin access required.',
+    })
   const images = await prisma.artImage.findMany({
     where: {
       AND: [

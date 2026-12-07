@@ -1,5 +1,10 @@
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
-import { SF_NPC_DECK, sfNpc } from './deck'
+import {
+  SF_NPC_DECK,
+  sfNpc,
+  sfSchemeExtraPressure,
+  type SfSchemeId,
+} from './deck'
 import {
   SF_ACTIVITY_BOARD,
   SF_OCCUPIED_AT,
@@ -10,13 +15,7 @@ import {
 import { sfFormArt } from './starter'
 
 export type SfVillainChoice = 'foil' | 'hijack'
-export type SfSchemeId =
-  | 'outbreak'
-  | 'occupation'
-  | 'spectacle'
-  | 'manipulation'
-  | 'chaos'
-  | 'conspiracy'
+export type { SfSchemeId } from './deck'
 
 export interface SfVillainOverlay {
   lane: SfActivityId
@@ -169,22 +168,21 @@ export function sfRecordVillainRound(
   ).length
   // Provisional, bounded pressure differences. Never create extra blocked
   // lanes here: the location resolver alone owns destruction and restoration.
-  const schemePressure: Record<SfSchemeId, number> = {
-    outbreak: occupied >= 3 ? 1 : 0,
-    occupation: destroyed > 0 ? 1 : 0,
-    spectacle: unattended >= 4 ? 1 : 0,
-    manipulation:
-      outcomes.filter((outcome) => outcome.contested).length >= 3 ? 1 : 0,
-    chaos: round % 2 === 0 && occupied > 0 ? 1 : 0,
-    conspiracy: unattended >= 3 && cleared === 0 ? 1 : 0,
-  }
+  const extraPressure = sfSchemeExtraPressure(state.scheme, {
+    round,
+    occupied,
+    unattended,
+    destroyed,
+    contested: outcomes.filter((outcome) => outcome.contested).length,
+    cleared,
+  })
   state.pressure = Math.max(
     0,
     Math.min(
       8,
       state.pressure +
         (occupied > 0 ? 1 : 0) +
-        schemePressure[state.scheme] -
+        extraPressure -
         Math.min(2, cleared),
     ),
   )
@@ -243,6 +241,7 @@ export function sfVillainView(state: SfVillainState) {
     form: 3 as const,
     art: sfFormArt(state.boss, 3, 'villain').url,
     scheme: npc.scheme.name,
+    schemePlan: npc.scheme.plan,
     pressure: state.pressure,
     contribution: [...state.contribution],
     overlays: Object.values(state.overlays).map((overlay) => ({ ...overlay })),

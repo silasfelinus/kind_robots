@@ -4848,11 +4848,17 @@ class StationSweep implements ArcadeGameInstance {
     h: number,
   ) {
     hudPanel(g, x, y, w, h, RAMPS.night)
-    drawText(g, `INFESTATION  ${this.cleanPercentage()}% CLEAN`, x + w / 2, y + 5, {
-      align: 'center',
-      color: RAMPS.teal[4],
-      outline: INK,
-    })
+    drawText(
+      g,
+      `INFESTATION  ${this.cleanPercentage()}% CLEAN`,
+      x + w / 2,
+      y + 5,
+      {
+        align: 'center',
+        color: RAMPS.teal[4],
+        outline: INK,
+      },
+    )
     this.renderInfestationMap(g, x + 6, y + 16, w - 12, h - 21, me)
   }
 
@@ -4865,15 +4871,23 @@ class StationSweep implements ArcadeGameInstance {
     me: Mop,
   ) {
     const rowH = h / this.corridors
-    const maxWidth = Math.max(...this.decks.slice(0, this.corridors).map((d) => d.width))
-    const at = (worldX: number) => Math.round(x + 2 + (worldX / maxWidth) * (w - 4))
+    const maxWidth = Math.max(
+      ...this.decks.slice(0, this.corridors).map((d) => d.width),
+    )
+    const at = (worldX: number) =>
+      Math.round(x + 2 + (worldX / maxWidth) * (w - 4))
     const row = (i: number) => Math.floor(y + i * rowH)
     const trackY = (i: number) => row(i) + Math.max(0, Math.floor(rowH / 3))
     const nodeW = Math.max(2, Math.min(10, Math.floor(w / 18)))
     const nodeH = Math.max(1, Math.min(6, Math.floor(rowH / 3)))
     const tint = (d: Deck) =>
-      d.goo >= 60 ? LIME[3] : d.goo > 0 ? RAMPS.gold[3] :
-        d.clean ? RAMPS.teal[2] : RAMPS.ember[3]
+      d.goo >= 60
+        ? LIME[3]
+        : d.goo > 0
+          ? RAMPS.gold[3]
+          : d.clean
+            ? RAMPS.teal[2]
+            : RAMPS.ember[3]
 
     g.fillStyle = RAMPS.night[0]
     g.fillRect(x, y, w, h)
@@ -4898,7 +4912,10 @@ class StationSweep implements ArcadeGameInstance {
       for (const door of d.doors) {
         if (door.kind === 'vent') continue
         const room = this.decks[door.room]!
-        const rx = Math.min(x + w - nodeW, Math.max(x, at(door.x) - Math.floor(nodeW / 2)))
+        const rx = Math.min(
+          x + w - nodeW,
+          Math.max(x, at(door.x) - Math.floor(nodeW / 2)),
+        )
         const ry = Math.min(row(i + 1) - nodeH, ty + 2)
         g.fillStyle = door.room === me.deck ? SEAT_COLORS[me.seat]! : tint(room)
         g.fillRect(rx, ry, nodeW, nodeH)

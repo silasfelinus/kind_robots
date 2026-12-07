@@ -2,6 +2,10 @@ import { createError, defineEventHandler, setResponseHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireHumanApiUser } from '~/server/utils/authGuard'
 import {
+  buildArtImageWhere,
+  getArtImageAccessContext,
+} from '~/server/utils/artImageAccess'
+import {
   galleryArchiveMediaUrl,
   galleryThumbnailUrl,
 } from '~/server/utils/artGalleryArchiveMedia'
@@ -29,8 +33,16 @@ export default defineEventHandler(async (event) => {
   const ids = jobs.flatMap((job) =>
     job.status === 'DONE' && job.artImageId ? [job.artImageId] : [],
   )
+  const access = await getArtImageAccessContext(event)
+  if (!access.isAdmin)
+    throw createError({ statusCode: 403, statusMessage: 'Admin access required.' })
   const images = await prisma.artImage.findMany({
-    where: { id: { in: ids }, isActive: true, isMature: false },
+    where: {
+      AND: [
+        { id: { in: ids }, isActive: true, isMature: false },
+        buildArtImageWhere(access),
+      ],
+    },
     select: { id: true, designer: true, imagePath: true, path: true },
   })
   const byId = new Map(images.map((image) => [image.id, image]))

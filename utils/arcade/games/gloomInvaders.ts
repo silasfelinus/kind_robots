@@ -1115,6 +1115,7 @@ class GloomInvaders implements ArcadeGameInstance {
   private planeTimer = 0
   private couriersCollected = 0
   private rainbowCheers = 0
+  private rainbowArc: { x: number; y: number; ticks: number } | null = null
   private windTicks = 0
   private windDirection: 1 | -1 = 1
   private picnicHearts = PICNIC_HEARTS
@@ -1242,6 +1243,7 @@ class GloomInvaders implements ArcadeGameInstance {
     this.waveClear = 0
     this.wateredThisFront.clear()
     this.rainbowCheers = 0
+    this.rainbowArc = null
     this.picnicHearts = PICNIC_HEARTS
     this.front =
       this.mode === 'calendar'
@@ -1549,6 +1551,16 @@ class GloomInvaders implements ArcadeGameInstance {
           if (!beam.pierce) return false
         }
       }
+      const arc = this.rainbowArc
+      if (arc && !beam.helper && Math.abs(beam.x - arc.x) <= 26) {
+        const dy = Math.sqrt(28 ** 2 - (beam.x - arc.x) ** 2)
+        if (Math.abs(beam.y - (arc.y - dy)) < 5) {
+          this.rainbowArc = null
+          this.prismShots++
+          this.floatText('PRISM!', arc.x, arc.y - 38)
+          playEventCue(this.sound, 'pickup')
+        }
+      }
       if (this.boss && this.hitBoss(beam)) return false
       for (const cloud of [...this.clouds]) {
         if (!cloud.alive) continue
@@ -1623,9 +1635,12 @@ class GloomInvaders implements ArcadeGameInstance {
     if (this.mode === 'calendar' && this.level === 5) {
       this.rainbowCheers++
       if (this.rainbowCheers % 4 === 0) {
-        this.prismShots++
-        this.floatText('RAINBOW PRISM!', cx, cloud.y - 12)
-        playEventCue(this.sound, 'pickup')
+        this.rainbowArc = {
+          x: Math.max(32, Math.min(W - 32, cx)),
+          y: 250,
+          ticks: 240,
+        }
+        this.floatText('SHINE THROUGH THE RAINBOW!', cx, 226)
       }
     }
     if (cloud.kind === 'splitter') this.split(cloud)
@@ -2677,6 +2692,7 @@ class GloomInvaders implements ArcadeGameInstance {
   }
 
   private updateEffects() {
+    if (this.rainbowArc && --this.rainbowArc.ticks <= 0) this.rainbowArc = null
     this.sparkles.update()
     for (const p of this.particles) {
       p.x += p.vx
@@ -2711,6 +2727,10 @@ class GloomInvaders implements ArcadeGameInstance {
       start: false,
     }
     const frame: InputFrame = { held, pressed: { ...held } }
+    if (this.seedShed) {
+      frame.pressed.start = true
+      return frame
+    }
     const step = (goLeft: boolean) => {
       this.pilotCharge = 0
       if (goLeft) held.left = true
@@ -2810,6 +2830,7 @@ class GloomInvaders implements ArcadeGameInstance {
     this.renderUmbrellas(g)
     for (const strike of this.strikes) this.renderStrikeTell(g, strike)
     if (this.boss) this.renderBoss(g)
+    if (this.rainbowArc) this.renderRainbowArc(g)
     for (const cloud of this.clouds) {
       if (cloud.alive) this.renderCloud(g, cloud)
     }
@@ -2916,8 +2937,23 @@ class GloomInvaders implements ArcadeGameInstance {
     })
   }
 
+  private renderRainbowArc(g: CanvasRenderingContext2D) {
+    const arc = this.rainbowArc!
+    if (arc.ticks < 45 && Math.floor(arc.ticks / 6) % 2 === 0) return
+    for (let i = 0; i < RAINBOW.length; i++) {
+      g.beginPath()
+      g.strokeStyle = RAINBOW[i]!
+      g.lineWidth = 2
+      g.arc(arc.x, arc.y, 24 + i * 2, Math.PI, 2 * Math.PI)
+      g.stroke()
+    }
+    g.lineWidth = 1
+  }
+
   private renderGarden(g: CanvasRenderingContext2D) {
-    cachedLayer(g, 'gloom-invaders-ground', W, H, (k) => {
+    const summer = this.mode === 'calendar' && this.front.season === 1
+    const grass = summer ? RAMPS.gold : RAMPS.leaf
+    cachedLayer(g, `gloom-invaders-ground-${summer}`, W, H, (k) => {
       bandedGradient(
         k,
         0,
@@ -2929,20 +2965,20 @@ class GloomInvaders implements ArcadeGameInstance {
       )
       k.fillStyle = INK
       k.fillRect(0, GROUND_Y - 1, W, 1)
-      k.fillStyle = RAMPS.leaf[1]
+      k.fillStyle = grass[1]
       k.fillRect(0, GROUND_Y, W, 4)
-      k.fillStyle = RAMPS.leaf[2]
+      k.fillStyle = grass[2]
       k.fillRect(0, GROUND_Y, W, 2)
-      k.fillStyle = RAMPS.leaf[3]
+      k.fillStyle = grass[3]
       k.fillRect(0, GROUND_Y, W, 1)
       const rand = backdropRng(53)
       for (let x = 0; x < W; x += 3) {
         const tall = rand()
-        k.fillStyle = RAMPS.leaf[2]
+        k.fillStyle = grass[2]
         if (tall > 0.45) k.fillRect(x, GROUND_Y - 2, 1, 2)
-        k.fillStyle = RAMPS.leaf[3]
+        k.fillStyle = grass[3]
         if (tall > 0.8) k.fillRect(x + 1, GROUND_Y - 3, 1, 3)
-        k.fillStyle = RAMPS.leaf[0]
+        k.fillStyle = grass[0]
         k.fillRect(x + 1, GROUND_Y + 4, 1, 1)
         k.fillStyle = rand() < 0.5 ? RAMPS.earth[3] : RAMPS.earth[0]
         k.fillRect(

@@ -1144,3 +1144,61 @@ for (let wave = 1; wave <= 18; wave++) {
   assert.ok(Number.isFinite(game.score), 'front score remains finite')
   game.render(fakeCtx)
 }
+
+// Rainbow Hour rewards a beam through the visible arc, not merely the fourth cheer.
+{
+  const game = open()
+  game.chooseMode('calendar')
+  game.startWave(5)
+  calm(game)
+  const state = game as unknown as {
+    rainbowArc: { x: number; y: number; ticks: number } | null
+    prismShots: number
+    advanceBeam(beam: {
+      x: number
+      y: number
+      half: number
+      pierce: boolean
+      helper: boolean
+    }): boolean
+  }
+  for (const cloud of alive(game).slice(0, 4)) game.cheer(cloud)
+  const arc = state.rainbowArc!
+  assert.ok(arc)
+  assert.equal(state.prismShots, 0)
+  game.render(fakeCtx)
+  state.advanceBeam({
+    x: arc.x,
+    y: arc.y - 28 + 4,
+    half: 0,
+    pierce: false,
+    helper: false,
+  })
+  assert.equal(state.rainbowArc, null)
+  assert.equal(state.prismShots, 1)
+  game.startWave(6)
+  assert.equal(state.rainbowArc, null)
+}
+
+// Calendar pilot starts at the first front and never uses staged wave transitions.
+// Record its actual progression and elapsed simulated time; a loss is legitimate.
+{
+  const run = (seed: number) => {
+    const game = open({ seed })
+    game.chooseMode('calendar')
+    let ticks = 0
+    while (!game.over && game.level <= 18 && ticks < 60 * 60 * 40) {
+      game.update(game.demoInput())
+      ticks++
+    }
+    assert.ok(
+      game.over || game.level === 19,
+      'the continuous pilot must end or finish the half-year',
+    )
+    return { level: game.level, over: game.over, score: game.score, ticks }
+  }
+  const result = run(17)
+  assert.deepEqual(run(17), result, 'calendar pilot replay is deterministic')
+  assert.ok(result.score > 0)
+  console.log('Gloom calendar continuous pilot:', JSON.stringify(result))
+}

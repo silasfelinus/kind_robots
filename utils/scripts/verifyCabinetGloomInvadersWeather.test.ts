@@ -1210,21 +1210,28 @@ for (let wave = 1; wave <= 18; wave++) {
 {
   assert.equal(CALENDAR_FRONTS.length, 36)
   assert.equal(new Set(CALENDAR_FRONTS.map((f) => f.id)).size, 36)
-  assert.deepEqual([...new Set(AUTUMN_WINTER_FRONTS.map((f) => f.month))],
-    ['SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER', 'JANUARY', 'FEBRUARY'])
+  assert.deepEqual(
+    [...new Set(AUTUMN_WINTER_FRONTS.map((f) => f.month))],
+    ['SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER', 'JANUARY', 'FEBRUARY'],
+  )
   for (const [i, front] of AUTUMN_WINTER_FRONTS.entries()) {
     const game = open({ seed: 100 + i })
     game.chooseMode('calendar')
     game.startWave(19 + i)
     assert.equal(calendarFront(19 + i), front)
     assert.equal(front.season, i < 9 ? 2 : 3)
-    for (let tick = 0; tick < 600 && !game.over; tick++) game.update(game.demoInput())
+    for (let tick = 0; tick < 600 && !game.over; tick++)
+      game.update(game.demoInput())
     game.render(fakeCtx)
   }
   const slow = newDrop('snow', 100, 100, 2)
   stepDrop(slow, 0)
   assert.ok(slow.y > 100 && slow.y < 102)
-  assert.equal(readGloomCalendarSave({ v: 1, run: { wave: 28, score: 100, lives: 2 } })?.run.wave, 28)
+  assert.equal(
+    readGloomCalendarSave({ v: 1, run: { wave: 28, score: 100, lives: 2 } })
+      ?.run.wave,
+    28,
+  )
 }
 
 // The autumn and final encounters use the same beam collision as the first bosses.
@@ -1236,7 +1243,13 @@ for (let wave = 1; wave <= 18; wave++) {
     ending: { festival: boolean } | null
     startBoss(): void
     bossTargets(): Array<{ x: number; y: number; index: number }>
-    advanceBeam(beam: { x: number; y: number; half: number; pierce: boolean; helper: boolean }): boolean
+    advanceBeam(beam: {
+      x: number
+      y: number
+      half: number
+      pierce: boolean
+      helper: boolean
+    }): boolean
     clearWave(): void
     captured: Map<unknown, Cloud>
     seedShed: unknown
@@ -1246,7 +1259,13 @@ for (let wave = 1; wave <= 18; wave++) {
   const strike = () => {
     const target = game.bossTargets()[0]!
     assert.ok(target)
-    game.advanceBeam({ x: target.x, y: target.y + 2, half: 0, pierce: false, helper: false })
+    game.advanceBeam({
+      x: target.x,
+      y: target.y + 2,
+      half: 0,
+      pierce: false,
+      helper: false,
+    })
   }
   game.startWave(27)
   game.startBoss()
@@ -1295,12 +1314,17 @@ for (let wave = 1; wave <= 18; wave++) {
   assert.equal(game.save?.run.wave, 1)
   game.update(frame({ pressed: ['a'] }))
   assert.equal(game.over, true)
-  const next = gloomInvaders.create({ rng: mulberry32(8), sound: quiet, demo: false, hiScore: 0, resume: game.save }) as unknown as FinalGame
+  const next = gloomInvaders.create({
+    rng: mulberry32(8),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    resume: game.save,
+  }) as unknown as FinalGame
   assert.equal(next.level, 1)
   assert.equal(next.leap, 1)
   assert.equal(next.charms, 0)
 }
-
 
 // Autumn and winter rules: test the live collision and control paths.
 {
@@ -1313,7 +1337,13 @@ for (let wave = 1; wave <= 18; wave++) {
     landed(x: number): void
     shine(lance: boolean): void
     movePlayer(input: ReturnType<typeof emptyInput>): void
-    advanceBeam(beam: { x: number; y: number; half: number; pierce: boolean; helper: boolean }): boolean
+    advanceBeam(beam: {
+      x: number
+      y: number
+      half: number
+      pierce: boolean
+      helper: boolean
+    }): boolean
     finishBoss(): void
     startBoss(): void
     ending: { festival: boolean } | null
@@ -1326,8 +1356,17 @@ for (let wave = 1; wave <= 18; wave++) {
   game.startWave(19)
   calm(game)
   const fog = alive(game).find((c) => c.kind === 'fogVeil')!
-  game.advanceBeam({ x: fog.x - 8, y: fog.y + 10, half: 0, pierce: false, helper: false })
-  assert.ok(fog.flash > 0 && fog.alive, 'a near miss reveals fog without cheering it')
+  game.advanceBeam({
+    x: fog.x - 8,
+    y: fog.y + 10,
+    half: 0,
+    pierce: false,
+    helper: false,
+  })
+  assert.ok(
+    fog.flash > 0 && fog.alive,
+    'a near miss reveals fog without cheering it',
+  )
 
   game.startWave(20)
   calm(game)
@@ -1385,9 +1424,19 @@ for (let wave = 1; wave <= 18; wave++) {
   game.startWave(36)
   game.startBoss()
   game.finishBoss()
-  assert.equal(game.ending?.festival, false, 'ordinary completion has its own ending')
+  assert.equal(
+    game.ending?.festival,
+    false,
+    'ordinary completion has its own ending',
+  )
   game.render(fakeCtx)
-  assert.equal(readGloomCalendarSave({ v: 1, run: { wave: 37, score: 0, lives: 3, charms: 4094 } }), null)
+  assert.equal(
+    readGloomCalendarSave({
+      v: 1,
+      run: { wave: 37, score: 0, lives: 3, charms: 4094 },
+    }),
+    null,
+  )
 }
 
 // Real resumed pilots start at a season checkpoint and advance without staged transitions.
@@ -1405,5 +1454,14 @@ for (const wave of [19, 28]) {
     ticks++
   }
   assert.ok(game.over || game.level >= wave + 9)
-  console.log('Gloom late-season pilot:', JSON.stringify({ start: wave, level: game.level, over: game.over, ticks, score: game.score }))
+  console.log(
+    'Gloom late-season pilot:',
+    JSON.stringify({
+      start: wave,
+      level: game.level,
+      over: game.over,
+      ticks,
+      score: game.score,
+    }),
+  )
 }

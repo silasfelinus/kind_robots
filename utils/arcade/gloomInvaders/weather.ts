@@ -68,7 +68,13 @@ export const CLOUD_KINDS: Record<CloudKind, CloudSpec> = {
   },
   fogVeil: { name: 'FOG VEIL', points: 40, hp: 1, w: CLOUD_W, h: CLOUD_H },
   tractor: { name: 'TRACTOR CLOUD', points: 65, hp: 2, w: CLOUD_W, h: CLOUD_H },
-  sleetCloud: { name: 'SLEET CLOUD', points: 45, hp: 1, w: CLOUD_W, h: CLOUD_H },
+  sleetCloud: {
+    name: 'SLEET CLOUD',
+    points: 45,
+    hp: 1,
+    w: CLOUD_W,
+    h: CLOUD_H,
+  },
   snowCloud: { name: 'SNOW CLOUD', points: 45, hp: 1, w: CLOUD_W, h: CLOUD_H },
   thunderhead: {
     name: 'THUNDERHEAD',
@@ -540,7 +546,8 @@ export function newDrop(
     x,
     y,
     vx: 0,
-    vy: kind === 'snow' ? speed * 0.45 : kind === 'drizzle' ? speed * 0.8 : speed,
+    vy:
+      kind === 'snow' ? speed * 0.45 : kind === 'drizzle' ? speed * 0.8 : speed,
     x0: x,
     phase: 0,
     bounced: false,
@@ -653,19 +660,29 @@ export const SUMMER_HEARTBEAT_LOOPS: readonly MusicLoop[] = HEARTBEAT_BPM.map(
 export const AUTUMN_HEARTBEAT_LOOPS: readonly MusicLoop[] = HEARTBEAT_BPM.map(
   (bpm) => ({
     ...heartbeat(bpm),
-    tracks: [...heartbeat(bpm).tracks, {
-      type: 'triangle', vol: 0.025,
-      steps: 'A4 . E4 . C4 . E4 . G4 . D4 . B3 . D4 . F4 . C4 . A3 . C4 . E4 . B3 . G3 . B3 .',
-    }],
+    tracks: [
+      ...heartbeat(bpm).tracks,
+      {
+        type: 'triangle',
+        vol: 0.025,
+        steps:
+          'A4 . E4 . C4 . E4 . G4 . D4 . B3 . D4 . F4 . C4 . A3 . C4 . E4 . B3 . G3 . B3 .',
+      },
+    ],
   }),
 )
 export const WINTER_HEARTBEAT_LOOPS: readonly MusicLoop[] = HEARTBEAT_BPM.map(
   (bpm) => ({
     ...heartbeat(bpm),
-    tracks: [...heartbeat(bpm).tracks, {
-      type: 'sine', vol: 0.035,
-      steps: 'E5 . . B4 . . G4 . D5 . . A4 . . F4 . C5 . . G4 . . E4 . B4 . . F4 . . D4 .',
-    }],
+    tracks: [
+      ...heartbeat(bpm).tracks,
+      {
+        type: 'sine',
+        vol: 0.035,
+        steps:
+          'E5 . . B4 . . G4 . D5 . . A4 . . F4 . C5 . . G4 . . E4 . B4 . . F4 . . D4 .',
+      },
+    ],
   }),
 )
 

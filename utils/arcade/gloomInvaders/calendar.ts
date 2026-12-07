@@ -210,12 +210,17 @@ export const SPRING_SUMMER_FRONTS: readonly CalendarFront[] = [
 ]
 
 const fog: FormationSpec = {
-  kind: 'drift', cols: 9, cellW: 26,
+  kind: 'drift',
+  cols: 9,
+  cellW: 26,
   rows: ['fogVeil', ['fogVeil', 'puff'], 'drizzler', 'grump'],
-  speeds: [0.6, 1.05, 0.8, 1.2], descendEvery: 13,
+  speeds: [0.6, 1.05, 0.8, 1.2],
+  descendEvery: 13,
 }
 const leaves: FormationSpec = {
-  kind: 'diagonal', cols: 9, cellW: 26,
+  kind: 'diagonal',
+  cols: 9,
+  cellW: 26,
   rows: ['tractor', ['tractor', 'splitter'], 'puff', 'grump'],
   slope: 5,
 }
@@ -229,16 +234,29 @@ const spiral: FormationSpec = {
   spin: 0.15,
 }
 const snow: FormationSpec = {
-  kind: 'grid', cols: 9, cellW: 26,
+  kind: 'grid',
+  cols: 9,
+  cellW: 26,
   rows: ['snowCloud', ['snowCloud', 'hailer'], 'sleetCloud', 'puff'],
 }
 const jet: FormationSpec = {
-  kind: 'jet', cols: 9, spacing: 34,
-  rows: ['snowCloud', ['tractor', 'fogVeil'], 'sleetCloud', 'windSock', 'grump'],
-  speeds: [1, -0.7, 1.25, -0.85, 0.6], descendEvery: 12,
+  kind: 'jet',
+  cols: 9,
+  spacing: 34,
+  rows: [
+    'snowCloud',
+    ['tractor', 'fogVeil'],
+    'sleetCloud',
+    'windSock',
+    'grump',
+  ],
+  speeds: [1, -0.7, 1.25, -0.85, 0.6],
+  descendEvery: 12,
 }
 const last: FormationSpec = {
-  kind: 'grid', cols: 11, cellW: 22,
+  kind: 'grid',
+  cols: 11,
+  cellW: 22,
   rows: [
     ['thunderhead', 'tractor', 'snowCloud'],
     ['hailer', 'windSock', 'sleetCloud'],
@@ -251,57 +269,97 @@ export const AUTUMN_WINTER_FRONTS: readonly CalendarFront[] = [
   ...month('SEPTEMBER', 2, [
     { sub: 'FOG BANKS - SHINE TO REVEAL', formation: fog },
     { sub: 'HARVEST MOON - FOLLOW THE LIGHT', formation: fog },
-    { sub: 'SEPTEMBER REMIX - FOG AND SLEET', formation: {
-      ...fog, kind: 'drift', cols: 9, cellW: 26,
-      rows: ['fogVeil', 'sleetCloud', 'drizzler', 'puff', 'grump'],
-      speeds: [0.8, 1, 0.6, 1.2, 0.9], descendEvery: 11,
-    }, rain: { straight: 2, sleet: 1 } },
+    {
+      sub: 'SEPTEMBER REMIX - FOG AND SLEET',
+      formation: {
+        ...fog,
+        kind: 'drift',
+        cols: 9,
+        cellW: 26,
+        rows: ['fogVeil', 'sleetCloud', 'drizzler', 'puff', 'grump'],
+        speeds: [0.8, 1, 0.6, 1.2, 0.9],
+        descendEvery: 11,
+      },
+      rain: { straight: 2, sleet: 1 },
+    },
   ]),
   ...month('OCTOBER', 2, [
     { sub: 'LEAF STORM - FREE THE UMBRELLAS', formation: leaves },
     { sub: 'SCARECROW - KEEP YOUR ALLY DRY', formation: leaves },
-    { sub: 'OCTOBER REMIX - SWIRLING LEAVES', formation: {
-      kind: 'diagonal', cols: 11, cellW: 22, slope: 4,
-      rows: ['tractor', ['diver', 'windSock'], 'splitter', 'puff', 'grump'],
-    } },
+    {
+      sub: 'OCTOBER REMIX - SWIRLING LEAVES',
+      formation: {
+        kind: 'diagonal',
+        cols: 11,
+        cellW: 22,
+        slope: 4,
+        rows: ['tractor', ['diver', 'windSock'], 'splitter', 'puff', 'grump'],
+      },
+    },
   ]),
   ...month('NOVEMBER', 2, [
     { sub: 'SPIRAL LOW - WATCH THE SLEET', formation: spiral },
-    { sub: 'LONG NIGHT - THE SKY DARKENS', formation: spiral, rain: { straight: 1, sleet: 2 } },
-    { sub: 'NOVEMBER REMIX - RINGS IN THE DARK', formation: {
-      kind: 'ring', spin: 0.18,
-      rings: [
-        { count: 16, radius: 65, kinds: ['sleetCloud', 'tractor'] },
-        { count: 8, radius: 30, kinds: ['fogVeil', 'diver'] },
-        { count: 1, radius: 0, kinds: 'thunderhead' },
-      ],
-    } },
+    {
+      sub: 'LONG NIGHT - THE SKY DARKENS',
+      formation: spiral,
+      rain: { straight: 1, sleet: 2 },
+    },
+    {
+      sub: 'NOVEMBER REMIX - RINGS IN THE DARK',
+      formation: {
+        kind: 'ring',
+        spin: 0.18,
+        rings: [
+          { count: 16, radius: 65, kinds: ['sleetCloud', 'tractor'] },
+          { count: 8, radius: 30, kinds: ['fogVeil', 'diver'] },
+          { count: 1, radius: 0, kinds: 'thunderhead' },
+        ],
+      },
+    },
   ]),
   ...month('DECEMBER', 3, [
     { sub: 'SNOW CLOUDS - MELT THE DRIFTS', formation: snow },
     { sub: 'LANTERN NIGHT - GARDEN LIGHTS THE WAY', formation: snow },
-    { sub: 'DECEMBER REMIX - SNOW AND ICE', formation: {
-      kind: 'grid', cols: 9, cellW: 26,
-      rows: ['snowCloud', 'hailer', 'sleetCloud', 'snowCloud', 'grump'],
-    } },
+    {
+      sub: 'DECEMBER REMIX - SNOW AND ICE',
+      formation: {
+        kind: 'grid',
+        cols: 9,
+        cellW: 26,
+        rows: ['snowCloud', 'hailer', 'sleetCloud', 'snowCloud', 'grump'],
+      },
+    },
   ]),
   ...month('JANUARY', 3, [
     { sub: 'JET STREAM - ROWS RACE BOTH WAYS', formation: jet },
     { sub: 'THAW - MELT EVERY SNOWY PLOT', formation: jet },
-    { sub: 'JANUARY REMIX - REVERSE THE WIND', formation: {
-      kind: 'jet', cols: 9, spacing: 34,
-      rows: ['snowCloud', 'sleetCloud', 'fogVeil', 'diver', 'grump'],
-      speeds: [-1, 0.9, -1.3, 0.8, -0.65], descendEvery: 10,
-    } },
+    {
+      sub: 'JANUARY REMIX - REVERSE THE WIND',
+      formation: {
+        kind: 'jet',
+        cols: 9,
+        spacing: 34,
+        rows: ['snowCloud', 'sleetCloud', 'fogVeil', 'diver', 'grump'],
+        speeds: [-1, 0.9, -1.3, 0.8, -0.65],
+        descendEvery: 10,
+      },
+    },
   ]),
   ...month('FEBRUARY', 3, [
     { sub: 'EVERYTHING AT ONCE - THE YEAR IN ONE SKY', formation: last },
     { sub: 'THE LAST GREY DAY - NO GAPS', formation: last },
-    { sub: 'FEBRUARY REMIX - ALL THE WEATHER', formation: last, rain: { straight: 1, sleet: 2 } },
+    {
+      sub: 'FEBRUARY REMIX - ALL THE WEATHER',
+      formation: last,
+      rain: { straight: 1, sleet: 2 },
+    },
   ]),
 ]
 
-export const CALENDAR_FRONTS = [...SPRING_SUMMER_FRONTS, ...AUTUMN_WINTER_FRONTS]
+export const CALENDAR_FRONTS = [
+  ...SPRING_SUMMER_FRONTS,
+  ...AUTUMN_WINTER_FRONTS,
+]
 
 export const RAINBOW_FRONTS = month('RAINBOW DAY', 0, [
   { sub: 'THE SECRET SKY - ALL TWELVE CHARMS', formation: last },

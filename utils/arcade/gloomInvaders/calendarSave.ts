@@ -40,7 +40,14 @@ export function readGloomCalendarSave(raw: unknown): GloomCalendarSave | null {
   }
   if (Array.isArray(record.run)) return null
   const run = record.run as Record<string, unknown>
-  if (run.wave !== 1 && run.wave !== 10 && run.wave !== 19 && run.wave !== 28 && run.wave !== 37) return null
+  if (
+    run.wave !== 1 &&
+    run.wave !== 10 &&
+    run.wave !== 19 &&
+    run.wave !== 28 &&
+    run.wave !== 37
+  )
+    return null
   if (!whole(run.score, 99_999_999)) return null
   if (!whole(run.lives, 99) || run.lives < 1) return null
   if (run.charms !== undefined && !whole(run.charms, 4095)) return null

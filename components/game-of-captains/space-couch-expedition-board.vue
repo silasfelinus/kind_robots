@@ -57,7 +57,8 @@
           <p>
             {{ remote.seats.filter((seat) => seat.accepted).length }}/{{
               remote.seats.length
-            }} seats ready
+            }}
+            seats ready
           </p>
           <button
             v-if="!remote.accepted"
@@ -72,7 +73,9 @@
             v-if="remote.owner"
             type="button"
             class="btn btn-primary"
-            :disabled="online.busy || !remote.seats.every((seat) => seat.accepted)"
+            :disabled="
+              online.busy || !remote.seats.every((seat) => seat.accepted)
+            "
             @click="startOnline"
           >
             Launch expedition
@@ -106,9 +109,11 @@
               v-for="friend in online.friends"
               :key="friend.id"
               :value="friend.id"
-              :disabled="opponents.slice(0, onlineCount - 1).some(
-                (id, index) => index !== n - 1 && id === friend.id,
-              )"
+              :disabled="
+                opponents
+                  .slice(0, onlineCount - 1)
+                  .some((id, index) => index !== n - 1 && id === friend.id)
+              "
             >
               {{ friend.username }}
             </option>
@@ -124,10 +129,17 @@
         </button>
       </template>
     </div>
-    <div v-else-if="!networked && !store.loaded" class="expedition-center" role="status">
+    <div
+      v-else-if="!networked && !store.loaded"
+      class="expedition-center"
+      role="status"
+    >
       Retrieving the cushions…
     </div>
-    <div v-else-if="!networked && (!store.hasMatch || setup)" class="expedition-center">
+    <div
+      v-else-if="!networked && (!store.hasMatch || setup)"
+      class="expedition-center"
+    >
       <h2>Race across the galaxy</h2>
       <div class="expedition-count" role="group" aria-label="Number of couches">
         <button
@@ -252,10 +264,7 @@
             <span v-for="id in own.modules" :key="id">{{ name(id) }}</span>
             <small>{{ own.modules.length }}/2 attachments</small>
           </div>
-          <p
-            v-if="!finished && view.board.alienClue"
-            class="expedition-clue"
-          >
+          <p v-if="!finished && view.board.alienClue" class="expedition-clue">
             Secret alien clue: {{ view.board.alienClue }}
           </p>
           <p v-if="own.revealedAlien" class="expedition-clue">
@@ -286,7 +295,12 @@
         >
           Rematch
         </button>
-        <button v-else type="button" class="btn btn-primary" @click="setup = true">
+        <button
+          v-else
+          type="button"
+          class="btn btn-primary"
+          @click="setup = true"
+        >
           New expedition
         </button>
       </div>
@@ -392,7 +406,9 @@
           Retry same action
         </button>
         <KrChoiceHand
-          v-if="choices.length && (!networked || (!online.busy && !online.pending))"
+          v-if="
+            choices.length && (!networked || (!online.busy && !online.pending))
+          "
           :choices="choices"
           :deal-key="dealKey"
           :animate="!classic.preferences.reducedMotion"
@@ -413,7 +429,11 @@
         <p v-else>No actions in this group. Choose another outfitting tab.</p>
       </div>
     </template>
-    <p v-if="networked ? online.notice : store.notice" class="expedition-clue" role="status">
+    <p
+      v-if="networked ? online.notice : store.notice"
+      class="expedition-clue"
+      role="status"
+    >
       {{ networked ? online.notice : store.notice }}
     </p>
   </section>
@@ -425,7 +445,10 @@ import { useOnlineMatchStore } from '~/stores/onlineMatchStore'
 import { expeditionOnlineView } from '~/utils/gameOfCaptains/multiplayer/expeditionOnlineView'
 import { useSpaceCouchExpeditionStore } from '~/stores/spaceCouchExpeditionStore'
 import { useGameOfCaptainsStore } from '~/stores/gameOfCaptainsStore'
-import { SPACE_COUCH_RULES, expeditionCardFace } from '~/utils/gameOfCaptains/multiplayer/expeditionMatch'
+import {
+  SPACE_COUCH_RULES,
+  expeditionCardFace,
+} from '~/utils/gameOfCaptains/multiplayer/expeditionMatch'
 import type { LocalExpeditionMode } from '~/utils/gameOfCaptains/multiplayer/localExpedition'
 import { warpArt } from '~/utils/gameOfCaptains/artManifest'
 
@@ -563,9 +586,10 @@ function play(choice: { id: string }) {
   if (!action) return
   if (networked.value) {
     const key = SPACE_COUCH_RULES.commandKey(action)
-    const index = remote.value?.legalActions.findIndex(
-      (entry) => SPACE_COUCH_RULES.commandKey(entry) === key,
-    ) ?? -1
+    const index =
+      remote.value?.legalActions.findIndex(
+        (entry) => SPACE_COUCH_RULES.commandKey(entry) === key,
+      ) ?? -1
     if (index >= 0 && remote.value)
       void online.play(index, remote.value.revision)
   } else store.play(action)
@@ -595,7 +619,10 @@ async function startOnline() {
   inbox.value = !expeditionOnlineView(remote.value)
 }
 async function createOnline() {
-  await online.create('game-of-captains', opponents.value.slice(0, onlineCount.value - 1))
+  await online.create(
+    'game-of-captains',
+    opponents.value.slice(0, onlineCount.value - 1),
+  )
 }
 async function resignOnline() {
   if (!remote.value) return

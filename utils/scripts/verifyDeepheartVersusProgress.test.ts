@@ -95,12 +95,19 @@ function play(
     for (const code of versusAchievements(delta, ledger, human.crew ?? null))
       earned.add(code)
     for (const id of versusMoments(delta)) moments.add(id)
-    // A restored save (same match replayed) earns nothing.
+    // A restored save (same match replayed) earns nothing. Replaying from the
+    // start costs the whole match, so check a sample of saves; the final save
+    // of every match is checked after the loop.
+    if (next.revision % 40 === 0) replayEarnsNothing(next)
+  }
+  const replayEarnsNothing = (next: Local) =>
     assert.deepEqual(
-      versusProgress(saved, replayMatch(next.config, rules, next.events)),
+      versusProgress(
+        structuredClone(next),
+        replayMatch(next.config, rules, next.events),
+      ),
       emptyVersusDelta(),
     )
-  }
   save(record)
   while (!rules.terminalResult(record.state)) {
     const actor = rules.activeSeats(record.state)[0]!
@@ -130,6 +137,7 @@ function play(
     record = next.record
     save(record)
   }
+  replayEarnsNothing(record)
   const human = record.state.players.find((p) => p.id === 'human')!
   assert.equal(totals.started, 1)
   assert.equal(totals.finished, 1)

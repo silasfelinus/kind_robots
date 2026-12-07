@@ -312,11 +312,20 @@ try {
     )
   }
 
-  for (const [width, height] of [[390, 844], [768, 1024], [844, 390], [1440, 900], [2560, 1440]]) {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [844, 390],
+    [1440, 900],
+    [2560, 1440],
+  ]) {
     await run('Spatial map focus at ' + width + 'x' + height, async (page) => {
       await page.setViewportSize({ width, height })
       await page.evaluate(() => {
-        document.body.insertAdjacentHTML('beforeend', '<section id="board" style="display:grid;grid-template-columns:repeat(4,40px)"><button id="a" data-memory-cell="1,1">A</button><button disabled data-memory-cell="2,1">B</button><button id="c" data-memory-cell="3,1">C</button><button hidden data-memory-cell="4,1">D</button><button id="e" data-memory-cell="1,2">E</button><button id="g" data-memory-cell="3,2">G</button></section><button id="outside" data-memory-cell="4,1">Outside board</button>')
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          '<section id="board" style="display:grid;grid-template-columns:repeat(4,40px)"><button id="a" data-memory-cell="1,1">A</button><button disabled data-memory-cell="2,1">B</button><button id="c" data-memory-cell="3,1">C</button><button hidden data-memory-cell="4,1">D</button><button id="e" data-memory-cell="1,2">E</button><button id="g" data-memory-cell="3,2">G</button></section><button id="outside" data-memory-cell="4,1">Outside board</button>',
+        )
         const board = document.getElementById('board')
         board.addEventListener('keydown', window.__spatialFocus)
         window.__activationCount = 0

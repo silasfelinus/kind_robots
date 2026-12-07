@@ -89,9 +89,11 @@
               world.darkTurnLocked ||
               world.darkLoading
             "
-            :data-memory-cell="`${index % 4 + 1},${Math.floor(index / 4) + 1}`"
+            :data-memory-cell="`${(index % 4) + 1},${Math.floor(index / 4) + 1}`"
             :aria-label="
-              'Picture ' + (index + 1) + ': ' +
+              'Picture ' +
+              (index + 1) +
+              ': ' +
               (card.matched
                 ? 'Paired memory found'
                 : card.flipped
@@ -164,7 +166,9 @@
                   world.dark.player !== tile.key,
               }"
               :data-memory-cell="tile.key"
-              :aria-current="world.dark.player === tile.key ? 'location' : undefined"
+              :aria-current="
+                world.dark.player === tile.key ? 'location' : undefined
+              "
               :aria-label="`${darkScenes[tile.key]?.title ?? darkSeals[tile.key]?.title}; ${darkSeals[tile.key] ? (world.dark.sealInspections.includes(tile.key) ? 'seal inspected' : 'inspectable cross-world seal') : world.dark.sceneChoices[tile.key] ? 'decision remembered' : 'unresolved'}; square ${tile.x}, ${tile.y}`"
               :disabled="
                 !darkBriarCanTravel(
@@ -267,13 +271,18 @@
                   : 'Encounter · The Other Marches'
             }}
           </p>
-          <details class="shrink-0 rounded-md border border-[#926ca0]/60 p-2 text-xs" data-testid="memory-dark-map-tutorial">
-            <summary class="cursor-pointer font-bold">How to explore the reflection</summary>
+          <details
+            class="shrink-0 rounded-md border border-[#926ca0]/60 p-2 text-xs"
+            data-testid="memory-dark-map-tutorial"
+          >
+            <summary class="cursor-pointer font-bold">
+              How to explore the reflection
+            </summary>
             <p class="mt-1 leading-relaxed">
-              Match pictures to reveal the reflected paths, then visit reachable squares to hear
-              their changed stories. Inspect the four seals when available. Arrow keys move focus
-              along the board without taking a turn; Enter or Space activates the focused picture
-              or square.
+              Match pictures to reveal the reflected paths, then visit reachable
+              squares to hear their changed stories. Inspect the four seals when
+              available. Arrow keys move focus along the board without taking a
+              turn; Enter or Space activates the focused picture or square.
             </p>
           </details>
           <p

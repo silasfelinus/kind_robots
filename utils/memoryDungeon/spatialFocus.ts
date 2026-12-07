@@ -15,18 +15,28 @@ export function moveMemoryBoardFocus(event: KeyboardEvent): void {
     ? directions[event.key]
     : undefined
   if (!direction || !(event.target instanceof HTMLElement)) return
-  const current = event.target.closest<HTMLButtonElement>('button[data-memory-cell]')
+  const current = event.target.closest<HTMLButtonElement>(
+    'button[data-memory-cell]',
+  )
   const board = event.currentTarget
-  if (!current || !(board instanceof HTMLElement) || !board.contains(current)) return
+  if (!current || !(board instanceof HTMLElement) || !board.contains(current))
+    return
   const [x, y] = (current.dataset.memoryCell ?? '').split(',').map(Number)
   if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y)) return
   event.preventDefault()
   for (let distance = 1; distance < 8; distance++) {
     const next = board.querySelector<HTMLButtonElement>(
-      'button[data-memory-cell="' + (x! + direction[0] * distance) + ',' +
-      (y! + direction[1] * distance) + '"]:not(:disabled)',
+      'button[data-memory-cell="' +
+        (x! + direction[0] * distance) +
+        ',' +
+        (y! + direction[1] * distance) +
+        '"]:not(:disabled)',
     )
-    if (next && next.getClientRects().length && !next.closest('[hidden],[inert]')) {
+    if (
+      next &&
+      next.getClientRects().length &&
+      !next.closest('[hidden],[inert]')
+    ) {
       next.focus()
       return
     }

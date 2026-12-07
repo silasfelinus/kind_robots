@@ -496,7 +496,11 @@
                   "
                   :data-memory-cell="tile.key"
                   :aria-label="
-                    'Square ' + tile.x + ', ' + tile.y + ': ' +
+                    'Square ' +
+                    tile.x +
+                    ', ' +
+                    tile.y +
+                    ': ' +
                     (world.mapCardAt(tile.key)?.flipped
                       ? 'Revealed memory picture; find its matching twin'
                       : 'Flip map memory card')
@@ -544,7 +548,9 @@
                       world.state.player === tile.key,
                   }"
                   :data-memory-cell="tile.key"
-                  :aria-current="world.state.player === tile.key ? 'location' : undefined"
+                  :aria-current="
+                    world.state.player === tile.key ? 'location' : undefined
+                  "
                   :data-progress="progressFor(tile.key)"
                   :aria-label="`Travel to square ${tile.x}, ${tile.y}${sites[tile.key]?.name ? ', ' + sites[tile.key]?.name : ''}; ${progressLabel(tile.key)}`"
                   @click="world.walk(tile.key)"
@@ -754,14 +760,21 @@
                       'The Crooked Trail')
                 }}
               </h3>
-              <details class="shrink-0 rounded-md border border-[#927043]/50 p-2 text-xs" data-testid="memory-map-tutorial">
-                <summary class="cursor-pointer font-bold">How to explore</summary>
+              <details
+                class="shrink-0 rounded-md border border-[#927043]/50 p-2 text-xs"
+                data-testid="memory-map-tutorial"
+              >
+                <summary class="cursor-pointer font-bold">
+                  How to explore
+                </summary>
                 <p class="mt-1 leading-relaxed">
-                  Turn over two matching pictures to reveal paths. Select a revealed square
-                  to travel along connected paths, then read its encounter and choose a response.
-                  Circles mark unvisited places, exclamation marks mean unfinished, and checks mean clear.
-                  Use arrow keys to move focus along the map; Enter or Space selects a square.
-                  Tab moves between the map and other controls.
+                  Turn over two matching pictures to reveal paths. Select a
+                  revealed square to travel along connected paths, then read its
+                  encounter and choose a response. Circles mark unvisited
+                  places, exclamation marks mean unfinished, and checks mean
+                  clear. Use arrow keys to move focus along the map; Enter or
+                  Space selects a square. Tab moves between the map and other
+                  controls.
                 </p>
               </details>
               <p

@@ -49,7 +49,7 @@ try {
             path: path.join(shots, name + '-' + width + '-' + seats + '.png'),
           })
       }
-      for (const station of [3, 4]) {
+      for (const station of [3, 4, 5]) {
         const deckCount = await page.evaluate((station) => {
           const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
           game.startStation(station)

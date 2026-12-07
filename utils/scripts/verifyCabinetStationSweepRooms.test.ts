@@ -29,6 +29,7 @@ import {
   LAUNDRY_MOON,
   STAR_OBSERVATORY,
   CARGO_DOCK,
+  ZERO_G_GYM,
   ORBIT_LINE,
   ROOMS,
   ROOM_EXIT_X,
@@ -1051,4 +1052,48 @@ console.log('verifyCabinetStationSweepRooms: ok')
     assert.equal(inner.decks[room]!.bosses.length, 0)
     game.render(g2d)
   }
+}
+
+// Gym gravity, equipment and Big Bouncy's three phases.
+{
+  assert.equal(ORBIT_LINE[4], ZERO_G_GYM)
+  assert.deepEqual(stationProblems(ZERO_G_GYM), [])
+  const { game, inner, me } = make(92, 5)
+  const probe = inner as unknown as {
+    use(i: number): void
+    gravity(d: Deck): number
+    move(m: Mop, input: InputFrame): void
+    strikeBoss(b: Boss, x: number, y: number, damage: number): void
+    updateBosses(): void
+    updateJob(): void
+    decks: Array<Deck & { lowGravity: boolean; trampolines: number[]; rings: number[] }>
+  }
+  place(inner, 0, 350)
+  probe.use(0)
+  const deck = probe.decks[0]!
+  assert.ok(deck.lowGravity && deck.trampolines.length && deck.rings.length)
+  inner.tick = 0
+  assert.ok(probe.gravity(deck) > 0 && probe.gravity(deck) < 0.25)
+  inner.tick = 300
+  assert.ok(probe.gravity(deck) < 0)
+  probe.move(me, idle())
+  assert.ok(me.y < FLOOR, 'the flipped gravity lifts Mop')
+  const room = roomOf(inner, 'boss')
+  place(inner, room, 200)
+  probe.use(room)
+  const boss = inner.decks[room]!.bosses[0]!
+  assert.equal(boss.kind, 'bigBouncy')
+  probe.strikeBoss(boss, boss.x, FLOOR - 40, 16)
+  assert.equal(boss.phase, 2)
+  assert.equal(inner.decks[room]!.critters.filter((c) => c.tag).length, 4)
+  inner.decks[room]!.critters = []
+  probe.updateBosses()
+  assert.equal(boss.phase, 3)
+  probe.strikeBoss(boss, boss.x, FLOOR - 40, 16)
+  assert.equal(inner.decks[room]!.bosses.length, 0)
+  for (const d of inner.decks) if (d.room?.kind !== 'boss') d.clean = true
+  inner.tick = 300
+  probe.updateJob()
+  assert.equal(inner.job?.state, 'done')
+  game.render(g2d)
 }

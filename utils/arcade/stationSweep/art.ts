@@ -382,8 +382,31 @@ function build(family: Family, at: Stage): CritterSprites {
     case 'lampMoth':
     case 'hopper':
     case 'ventEel':
-    case 'binRaider': {
+    case 'binRaider':
+    case 'tumbler':
+    case 'bounceBall': {
       const shapes: Record<typeof family, string[]> = {
+        tumbler: [
+          '.....bbbb.......',
+          '...bbbbbbbb.....',
+          '..bbccccbbbb....',
+          '.bbccddccbbbb...',
+          '.bbcdttdcbbbb...',
+          '..bbccccbbbbb...',
+          '...bbbbbbbb.....',
+          '.....bbbb.......',
+        ],
+        bounceBall: [
+          '.....bbbbbb.....',
+          '...bbbbbbbbbb...',
+          '..bbccccbbbbbb..',
+          '.bbccccbbttbbbb.',
+          '.bbccccbbbbbbbb.',
+          '.bbbbbbbbbbbbbb.',
+          '..bbbbbbbbbbbb..',
+          '...bbbbbbbbbb...',
+          '.....bbbbbb.....',
+        ],
         lampMoth: [
           '.bbb........bbb.',
           'bbbbbb....bbbbbb',

@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict'
 import {
+  SF_EXPERIMENT_VARIANTS,
+  SF_BOT_STYLES,
+  sfRunExperiment,
+  sfExperimentSummary,
+} from '../superfamous/simulation'
+import {
   sfAdvanceDraftRound,
   sfChooseDraftEncounter,
   sfChooseDraftLastCall,
@@ -298,3 +304,39 @@ for (const card of SF_GADGET_DECK) {
   assert.equal(game.content.piles.gear.draw.length + discard.length, 12)
 }
 console.log('Superfamous gadget activation and exclusive redemption: OK')
+
+for (const variant of SF_EXPERIMENT_VARIANTS) {
+  const sample = sfRunExperiment(2, 4, variant.rules, 101)
+  assert.deepEqual(sample, sfRunExperiment(2, 4, variant.rules, 101))
+  assert.equal(
+    Object.values(sample.wins).reduce((sum, n) => sum + n, 0),
+    2,
+  )
+  assert.equal(
+    Object.values(sample.appearances).reduce((sum, n) => sum + n, 0),
+    8,
+  )
+  assert.equal(
+    Object.values(sample.alignment).reduce((sum, n) => sum + n, 0),
+    2,
+  )
+  assert.ok(sample.contestedClaims <= sample.claims)
+  const summary = sfExperimentSummary(sample)
+  assert.equal(summary.sampleMeetsTarget, false)
+  assert.ok(summary.passMarks)
+  assert.equal(summary.style.length, 5)
+  assert.ok(summary.empty >= 0 && summary.empty <= 1)
+  assert.ok(sample.emptyRounds <= 64)
+  assert.ok(
+    SF_BOT_STYLES.every(
+      (style) =>
+        sample.formThree[style] <= sample.formTwo[style] &&
+        sample.formTwo[style] <= sample.appearances[style],
+    ),
+  )
+}
+for (const seats of [2, 3] as const)
+  assert.equal(sfRunExperiment(2, seats).games, 2)
+console.log('Superfamous five-style simulation and rule variant smoke: OK')
+
+assert.equal(sfRunExperiment(2, 4, {}, 101, 2).edition, 2)

@@ -5,9 +5,17 @@ import {
   SF_ART_IDS,
   SF_EVENT_ART_IDS,
   SF_FRONT_ART_IDS,
+  SF_FORM_ART_IDS,
+  sfPilotFormArtKey,
   type SfArtKey,
 } from '~/utils/superfamous/art'
 import { SF_BOARD_ART_IDS } from '~/utils/superfamous/boardArt'
+import {
+  sfFormArt,
+  type SfFormId,
+  type SfSide,
+} from '~/utils/superfamous/starter'
+import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 
 type SfImages = Partial<Record<SfArtKey, string>>
 
@@ -33,6 +41,16 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
 
   function src(key: SfArtKey): string | null {
     return images.value[key] ?? null
+  }
+
+  function formArt(identity: SignaturePowerId, form: SfFormId, side: SfSide) {
+    const fallback = sfFormArt(identity, form, side)
+    const key = sfPilotFormArtKey(identity, form, side)
+    if (!key) return fallback
+    const image = src(key)
+    return image
+      ? { url: image, pending: false }
+      : { ...fallback, pending: true }
   }
 
   function cssImage(key: SfArtKey): string | undefined {
@@ -78,7 +96,9 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
     }
   }
 
-  function load(group: 'front' | 'board' | 'events' | 'all' = 'front') {
+  function load(
+    group: 'front' | 'board' | 'events' | 'forms' | 'all' = 'front',
+  ) {
     if (!import.meta.client) return
     const user = useUserStore()
     const token = user.token || user.user?.token || ''
@@ -94,7 +114,9 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
           ? SF_BOARD_ART_IDS
           : group === 'events'
             ? SF_EVENT_ART_IDS
-            : SF_ART_IDS
+            : group === 'forms'
+              ? SF_FORM_ART_IDS
+              : SF_ART_IDS
     for (const key of Object.keys(registry) as SfArtKey[]) {
       if (requested.has(key)) continue
       requested.add(key)
@@ -106,5 +128,5 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
     }
   }
 
-  return { images, src, cssImage, load, clear }
+  return { images, src, formArt, cssImage, load, clear }
 })

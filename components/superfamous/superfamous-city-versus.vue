@@ -66,8 +66,8 @@
           class="sf-panel relative isolate min-h-0 overflow-hidden text-left"
         >
           <img
-            v-if="sfFormArt(id, 1, 'hero').url"
-            :src="sfFormArt(id, 1, 'hero').url ?? undefined"
+            v-if="art.formArt(id, 1, 'hero').url"
+            :src="art.formArt(id, 1, 'hero').url ?? undefined"
             alt=""
             class="absolute inset-0 -z-10 size-full object-cover object-top"
           />
@@ -594,9 +594,9 @@
         </div>
         <div class="kr-pane-scroll flex min-h-0 flex-1 gap-3">
           <img
-            v-if="sfFormArt(bioTarget.id, bioTarget.form, bioTarget.face).url"
+            v-if="art.formArt(bioTarget.id, bioTarget.form, bioTarget.face).url"
             :src="
-              sfFormArt(bioTarget.id, bioTarget.form, bioTarget.face).url ??
+              art.formArt(bioTarget.id, bioTarget.form, bioTarget.face).url ??
               undefined
             "
             alt=""
@@ -619,6 +619,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_PSYCHIC_READ_SECONDS } from '~/utils/superfamous/psychicRead'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
@@ -655,12 +656,9 @@ import {
 import { sfRelationshipText } from '~/utils/superfamous/cityRelationships'
 import { sfNpc } from '~/utils/superfamous/deck'
 import { sfBiography } from '~/utils/superfamous/biographies'
-import {
-  sfFormArt,
-  sfHandCandidates,
-  sfStarterDeal,
-} from '~/utils/superfamous/starter'
+import { sfHandCandidates, sfStarterDeal } from '~/utils/superfamous/starter'
 
+const art = useSuperfamousArtStore()
 const props = defineProps<{ seats: number; humans: number }>()
 const emit = defineEmits<{ exit: [] }>()
 const journal = ref(
@@ -763,11 +761,7 @@ function portrait(index: number) {
   const id = cityView.value?.cast[index]?.player
   const seat = cityView.value?.seats[index]
   return id && seat
-    ? sfFormArt(
-        id,
-        seat.form,
-        seat.alignment === 'villain' ? 'villain' : 'hero',
-      ).url
+    ? art.formArt(id, seat.form, city.value?.powers[index]?.face ?? 'hero').url
     : null
 }
 function pass(index: number) {
@@ -1061,6 +1055,7 @@ function reset() {
   save()
 }
 onMounted(() => {
+  art.load('forms')
   try {
     const raw = localStorage.getItem(SF_CITY_SAVE_KEY)
     const restored = sfParseCitySave(raw)

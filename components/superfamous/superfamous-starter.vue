@@ -167,15 +167,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import {
   POWER_AFFINITIES,
   POWER_ORIGINS,
 } from '~/utils/cometAcademy/specialPowers'
-import { sfFormArt } from '~/utils/superfamous/starter'
 
 const store = useSuperfamousStore()
+const art = useSuperfamousArtStore()
+onMounted(() => art.load('forms'))
 const sides = ['hero', 'villain'] as const
 const origins = computed(() =>
   POWER_ORIGINS.filter((entry) => store.starterHand.origins.includes(entry.id)),
@@ -187,7 +189,7 @@ const affinities = computed(() =>
 )
 const pickArt = computed(() =>
   store.starterPick
-    ? sfFormArt(store.starterPick.npc.signature, 1, 'hero').url
+    ? art.formArt(store.starterPick.npc.signature, 1, 'hero').url
     : null,
 )
 </script>

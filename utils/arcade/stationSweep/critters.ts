@@ -17,7 +17,16 @@
 import { RAMPS, type Ramp } from '../snes'
 
 export type Family =
-  'roller' | 'crawler' | 'biter' | 'puffer' | 'gloop' | 'mimic' | 'lampMoth' | 'hopper' | 'ventEel' | 'binRaider'
+  | 'roller'
+  | 'crawler'
+  | 'biter'
+  | 'puffer'
+  | 'gloop'
+  | 'mimic'
+  | 'lampMoth'
+  | 'hopper'
+  | 'ventEel'
+  | 'binRaider'
 export type Stage = 0 | 1 | 2
 
 export const FAMILY_NAMES: readonly Family[] = [
@@ -209,7 +218,7 @@ export const FAMILIES: Record<Family, FamilyDef> = {
       stage('BIN RAIDER', 3, 18, 10, 350, 3, 1, 8),
       stage('BIN RAIDER', 3, 18, 10, 350, 3, 1, 8),
     ],
-    does: 'STEALS FROM MOP'S BIN',
+    does: "STEALS FROM MOP'S BIN",
     tell: 'SNIFFS BEFORE DASHING',
     answer: 'SWEEP BEFORE CONTACT',
     ramp: RAMPS.rust,
@@ -249,10 +258,18 @@ export const FLOOR_HATCH: ReadonlyArray<{
     weight: { start: 0.3, step: 0.06, limit: 0.55 },
   },
   { family: 'gloop', from: 2, weight: { start: 0.4, step: 0.08, limit: 0.7 } },
-  { family: 'lampMoth', from: 3, weight: { start: 0.65, step: 0, limit: 0.65 } },
+  {
+    family: 'lampMoth',
+    from: 3,
+    weight: { start: 0.65, step: 0, limit: 0.65 },
+  },
   { family: 'hopper', from: 3, weight: { start: 0.65, step: 0, limit: 0.65 } },
   { family: 'ventEel', from: 4, weight: { start: 0.65, step: 0, limit: 0.65 } },
-  { family: 'binRaider', from: 4, weight: { start: 0.65, step: 0, limit: 0.65 } },
+  {
+    family: 'binRaider',
+    from: 4,
+    weight: { start: 0.65, step: 0, limit: 0.65 },
+  },
 ]
 
 /**

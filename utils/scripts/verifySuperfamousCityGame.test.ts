@@ -7,6 +7,11 @@ import {
 import { SF_NPC_DECK } from '../superfamous/deck'
 import { sfNewsHeadline } from '../superfamous/cityNews'
 import {
+  SF_CITY_AWARDS,
+  sfDrawCityAwards,
+  sfScoreCityAwards,
+} from '../superfamous/cityAwards'
+import {
   sfCityAdvance,
   sfCityCommand,
   sfCityCpuCommand,
@@ -371,3 +376,69 @@ for (const profile of SF_RELATIONSHIPS) {
   }
 }
 console.log('Superfamous character-specific relationship tiers: OK')
+
+assert.equal(SF_CITY_AWARDS.length, 12)
+const draws = Array.from({ length: 100 }, (_, seed) => sfDrawCityAwards(seed))
+assert.ok(draws.every((draw) => new Set(draw).size === 3))
+assert.ok(new Set(draws.map((draw) => [...draw].sort().join(','))).size > 20)
+assert.deepEqual(sfDrawCityAwards(8), sfDrawCityAwards(8))
+
+const awardGame = sfNewCityGame(8, ['alien-fire', 'magic-air'], [], {}, 3)
+awardGame.awards = ['front-page', 'antihero', 'notorious']
+assert.equal(sfCityView(awardGame, 0).awards.length, 3)
+assert.deepEqual(
+  sfCityView(awardGame, null).awards,
+  sfCityView(awardGame, 0).awards,
+)
+assert.ok(
+  sfCityView(awardGame, null).awards.every((award) => award.result === null),
+)
+assert.deepEqual(sfScoreCityAwards(awardGame), [])
+awardGame.match.phase = 'done'
+assert.ok(sfScoreCityAwards(awardGame).every((award) => award.seat === null))
+awardGame.news = [
+  {
+    round: 1,
+    destroyed: [],
+    results: [
+      { seat: 0, lane: 'patrol', result: 'won', ordinary: true, cleared: 0 },
+      { seat: 1, lane: 'training', result: 'won', ordinary: true, cleared: 0 },
+    ],
+  },
+]
+awardGame.match.seats[1]!.morality = -2
+assert.deepEqual(
+  sfScoreCityAwards(awardGame).map((award) => [award.seat, award.renown]),
+  [
+    [null, 0],
+    [0, 3],
+    [1, 2],
+  ],
+)
+const consolation = sfNewCityGame(
+  10,
+  ['alien-fire', 'magic-air'],
+  [],
+  { clashDie: false },
+  3,
+)
+for (const seat of [0, 1]) consolation.match.seats[seat]!.stats.agility = 1
+assert.ok(
+  sfCityCommand(consolation, 0, {
+    type: 'seal',
+    allocations: [{ id: 'patrol', tokens: 3, armor: 0 }],
+  }),
+)
+assert.ok(
+  sfCityCommand(consolation, 1, {
+    type: 'seal',
+    allocations: [{ id: 'patrol', tokens: 1, armor: 0 }],
+  }),
+)
+assert.ok(sfCityResolve(consolation))
+const receipt = consolation.news[0]!.results.find(
+  (result) => result.seat === 1,
+)!
+assert.equal(receipt.runnerUp, true)
+assert.ok(sfNewsHeadline(receipt, 'Test hero').includes('runner-up Credit'))
+console.log('Superfamous public awards and runner-up receipts: OK')

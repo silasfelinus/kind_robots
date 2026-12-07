@@ -185,7 +185,9 @@ export function sfParseCitySave(
     const value: unknown = JSON.parse(raw)
     if (
       !record(value) ||
-      (value.version !== 1 && value.version !== SF_CITY_SAVE_VERSION) ||
+      (value.version !== 1 &&
+        value.version !== 2 &&
+        value.version !== SF_CITY_SAVE_VERSION) ||
       !integer(value.seed, 0, 2147483647) ||
       !integer(value.seats, 2, 4) ||
       !integer(value.humans, 1, value.seats) ||

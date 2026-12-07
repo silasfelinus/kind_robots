@@ -549,22 +549,53 @@ console.log('Shared quests verified.')
 const memoryQuestBook = questBookBySlug('memory-dungeon')!
 assert.deepEqual(questBookProblems(memoryQuestBook), [])
 let memoryQuests = emptyQuestState(noon)
-for (const metric of ['classic-started', 'classic-pair', 'classic-floor', 'classic-challenge']) {
+for (const metric of [
+  'classic-started',
+  'classic-pair',
+  'classic-floor',
+  'classic-challenge',
+]) {
   memoryQuests = recordQuestMetric(memoryQuests, metric, 1, noon)
   assert.equal(memoryQuests.daily.counts[metric], 1)
   assert.equal(memoryQuests.weekly.counts[metric], 1)
   assert.equal(memoryQuests.evergreen.counts[metric], 1)
-  assert.ok(readFileSync('components/pages/memory-dungeon.vue', 'utf8').includes("quests.record('memory-dungeon', '" + metric + "')"))
+  assert.ok(
+    readFileSync('components/pages/memory-dungeon.vue', 'utf8').includes(
+      "quests.record('memory-dungeon', '" + metric + "')",
+    ),
+  )
 }
 for (let i = 1; i <= 12; i++) {
   const id = 'realm:e' + String(i).padStart(2, '0')
-  memoryQuests = recordEvergreenReceipt(memoryQuests, id, ['realm-completed'], noon)
-  memoryQuests = recordEvergreenReceipt(memoryQuests, id, ['realm-completed'], noon)
+  memoryQuests = recordEvergreenReceipt(
+    memoryQuests,
+    id,
+    ['realm-completed'],
+    noon,
+  )
+  memoryQuests = recordEvergreenReceipt(
+    memoryQuests,
+    id,
+    ['realm-completed'],
+    noon,
+  )
 }
 assert.equal(memoryQuests.evergreen.counts['realm-completed'], 12)
 const memoryRestored = readQuestState(JSON.stringify(memoryQuests), noon)
 assert.equal(memoryRestored.evergreen.counts['realm-completed'], 12)
-const memoryClaim = claimQuest(memoryQuestBook, memoryRestored, 'ever-realities', noon)
+const memoryClaim = claimQuest(
+  memoryQuestBook,
+  memoryRestored,
+  'ever-realities',
+  noon,
+)
 assert.equal(memoryClaim.stars, 12)
-assert.equal(claimQuest(memoryQuestBook, memoryClaim.state, 'ever-realities', noon).stars, 0)
-assert.ok(readFileSync('components/pages/memory-dungeon-launcher.vue', 'utf8').includes('<KrQuestBoard game="memory-dungeon" />'))
+assert.equal(
+  claimQuest(memoryQuestBook, memoryClaim.state, 'ever-realities', noon).stars,
+  0,
+)
+assert.ok(
+  readFileSync('components/pages/memory-dungeon-launcher.vue', 'utf8').includes(
+    '<KrQuestBoard game="memory-dungeon" />',
+  ),
+)

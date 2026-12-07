@@ -281,7 +281,16 @@
             >
               Settings
             </button>
-            <button ref="questTrigger" type="button" class="btn btn-sm btn-outline" data-testid="memory-launcher-quests" :aria-expanded="questsOpen" @click="questsOpen = true">Quests</button>
+            <button
+              ref="questTrigger"
+              type="button"
+              class="btn btn-sm btn-outline"
+              data-testid="memory-launcher-quests"
+              :aria-expanded="questsOpen"
+              @click="questsOpen = true"
+            >
+              Quests
+            </button>
             <memory-dungeon-scrapbook />
             <memory-dungeon-chronicle-trigger />
             <button
@@ -303,7 +312,8 @@
           </div>
           <p class="shrink-0 text-center text-[11px] text-[#d8c39b]">
             Your deck is shared by both modes. Classic difficulty is
-            independent. Campaign progress autosaves on this device and syncs to your account when signed in.
+            independent. Campaign progress autosaves on this device and syncs to
+            your account when signed in.
           </p>
           <p
             v-if="error"
@@ -353,9 +363,22 @@
       @keydown.esc.prevent.stop="questsOpen = false"
       @keydown="trapMemoryDialogTab($event, questDialog)"
     >
-      <div ref="questDialog" role="dialog" aria-modal="true" aria-label="Memory Dungeon quests" tabindex="-1" class="max-h-full w-full max-w-xl overflow-y-auto overscroll-contain rounded-xl border-2 border-[#9f875e] bg-[#302b25] p-4">
+      <div
+        ref="questDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Memory Dungeon quests"
+        tabindex="-1"
+        class="max-h-full w-full max-w-xl overflow-y-auto overscroll-contain rounded-xl border-2 border-[#9f875e] bg-[#302b25] p-4"
+      >
         <div class="flex justify-end">
-          <button type="button" class="btn btn-sm btn-outline" @click="questsOpen = false">Close</button>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline"
+            @click="questsOpen = false"
+          >
+            Close
+          </button>
         </div>
         <KrQuestBoard game="memory-dungeon" />
       </div>

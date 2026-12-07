@@ -7,7 +7,13 @@
     @pointerdown.capture="sound.unlock()"
     @keydown.capture="sound.unlock()"
   >
-    <div v-if="!progressReady" class="flex h-full items-center justify-center p-4" role="status">Checking saved memories…</div>
+    <div
+      v-if="!progressReady"
+      class="flex h-full items-center justify-center p-4"
+      role="status"
+    >
+      Checking saved memories…
+    </div>
     <memory-dungeon-launcher
       v-else-if="!worldMode && !gameStarted"
       :error="launchError"

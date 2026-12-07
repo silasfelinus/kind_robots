@@ -35,7 +35,8 @@ export const gateShut = (game: Game, i: number) => {
   return true
 }
 
-export const feetRow = (game: Game) => Math.round((game.hero.y + HERO_TALL) / TILE)
+export const feetRow = (game: Game) =>
+  Math.round((game.hero.y + HERO_TALL) / TILE)
 export const heroCol = (game: Game) => Math.floor(game.hero.x / TILE)
 
 /** One real jump toward `col`, steering while airborne; returns feet row. */

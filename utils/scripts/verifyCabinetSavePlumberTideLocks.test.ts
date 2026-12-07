@@ -9,7 +9,6 @@ import {
   CAMPAIGN,
   MOONPOOL_APPROACH_LENGTH,
   MOONPOOL_GALLERIES,
-  SOLID_GATE,
   TILE,
   moonpoolCol,
 } from '../arcade/games/savePlumberLevels'

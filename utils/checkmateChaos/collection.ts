@@ -137,22 +137,25 @@ export function ownsLegalDeck(
 export function openBooster(
   state: CollectionState,
   roll: Roll,
-): { state: CollectionState; cards: string[] } {
+): { state: CollectionState; cards: string[]; newCards: boolean[] } {
   const revision = nextRevision(state)
   const coins = checkedCoins(state.coins)
   if (coins < PACK_PRICE) throw new Error('Not enough coins')
   const cards: string[] = []
+  const newCards: boolean[] = []
   const owned = { ...state.owned }
   for (let index = 0; index < PACK_SIZE; index++) {
     const rarity = rarityForRoll(checkedRoll(roll, 100))
     const pool = pools[rarity]
     const id = pool[checkedRoll(roll, pool.length)]!
     cards.push(id)
+    newCards.push((owned[id] ?? 0) === 0)
     owned[id] = checkedCount((owned[id] ?? 0) + 1)
   }
   return {
     state: { ...state, revision, coins: coins - PACK_PRICE, owned },
     cards,
+    newCards,
   }
 }
 

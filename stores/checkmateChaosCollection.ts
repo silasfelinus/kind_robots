@@ -31,7 +31,12 @@ type Snapshot = {
   claimedAwards: CollectionAwardId[]
 }
 type Reply = Snapshot & {
-  receipt: { requestId: string; cards?: string[]; coins?: number }
+  receipt: {
+    requestId: string
+    cards?: string[]
+    newCards?: boolean[]
+    coins?: number
+  }
 }
 
 export const useCheckmateChaosCollectionStore = defineStore(
@@ -44,6 +49,8 @@ export const useCheckmateChaosCollectionStore = defineStore(
     const busy = ref(false)
     const message = ref('')
     const revealed = ref<string[]>([])
+    const revealedNew = ref<boolean[]>([])
+    const revealRequestId = ref('')
     const draftCards = ref<string[]>([])
     const draftId = ref('')
     const editingId = ref<string | null>(null)
@@ -59,6 +66,8 @@ export const useCheckmateChaosCollectionStore = defineStore(
         pending.value = null
         busy.value = false
         revealed.value = []
+        revealedNew.value = []
+        revealRequestId.value = ''
         message.value = ''
         if (activated && import.meta.client) void load()
       },
@@ -157,7 +166,11 @@ export const useCheckmateChaosCollectionStore = defineStore(
             decks: response.data.decks,
             claimedAwards: response.data.claimedAwards,
           }
-          revealed.value = response.data.receipt.cards ?? []
+          if (request.command.kind === 'open') {
+            revealed.value = response.data.receipt.cards ?? []
+            revealedNew.value = response.data.receipt.newCards ?? []
+            revealRequestId.value = request.requestId
+          }
           message.value =
             request.command.kind === 'open'
               ? 'Booster opened.'
@@ -306,6 +319,8 @@ export const useCheckmateChaosCollectionStore = defineStore(
       busy,
       message,
       revealed,
+      revealedNew,
+      revealRequestId,
       coins,
       owned,
       sellable,

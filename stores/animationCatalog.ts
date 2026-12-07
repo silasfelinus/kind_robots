@@ -1424,6 +1424,19 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'penguin-huddle-blizzard',
+    label: 'Penguin Huddle Blizzard',
+    reveal:
+      'Emperor penguins rotate through a steaming huddle on the polar-night sea ice',
+    icon: 'kind-icon:snowflake',
+    tooltip:
+      "An emperor colony rides out a twilight blizzard the way real huddles do: frosted birds on the windward rim peel off, waddle round and press back in on the lee side so the whole mass creeps downwind, warm backs steam and grey chicks peek from their parents' feet 🐧 hover to make birds look up, click the sky to swing the wind, the huddle to make everyone shuffle or open ice to send a straggler tobogganing in",
+    color: '#f2a43a',
+    releasedAt: '2026-12-07T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

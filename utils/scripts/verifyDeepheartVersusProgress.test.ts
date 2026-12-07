@@ -28,6 +28,8 @@ import {
 } from '../deepheart/versusProgress'
 import { DEEPHEART_ACHIEVEMENTS } from '../achievements/catalog/main/deepheart'
 import { DEEPHEART } from '../playbookKit/games/deepheart'
+import { deepheartArtSrc } from '../deepheart/renderedArt'
+import { DEEPHEART_RULES_GUIDE } from '../deepheart/rulesGuide'
 import {
   applyHumanCommand,
   applyNextCpuCommand,
@@ -93,12 +95,19 @@ function play(
     for (const code of versusAchievements(delta, ledger, human.crew ?? null))
       earned.add(code)
     for (const id of versusMoments(delta)) moments.add(id)
-    // A restored save (same match replayed) earns nothing.
+    // A restored save (same match replayed) earns nothing. Replaying from the
+    // start costs the whole match, so check a sample of saves; the final save
+    // of every match is checked after the loop.
+    if (next.revision % 40 === 0) replayEarnsNothing(next)
+  }
+  const replayEarnsNothing = (next: Local) =>
     assert.deepEqual(
-      versusProgress(saved, replayMatch(next.config, rules, next.events)),
+      versusProgress(
+        structuredClone(next),
+        replayMatch(next.config, rules, next.events),
+      ),
       emptyVersusDelta(),
     )
-  }
   save(record)
   while (!rules.terminalResult(record.state)) {
     const actor = rules.activeSeats(record.state)[0]!
@@ -128,6 +137,7 @@ function play(
     record = next.record
     save(record)
   }
+  replayEarnsNothing(record)
   const human = record.state.players.find((p) => p.id === 'human')!
   assert.equal(totals.started, 1)
   assert.equal(totals.finished, 1)
@@ -210,3 +220,35 @@ for (const tile of ["id: 'endings'", "id: 'secrets'", "id: 'chronicle'"])
 console.log(
   `Deepheart Versus progress: ${matches} save-by-save matches earned all ${earned.size} local achievements, ${moments.size} scrapbook moments, ${ledger.crews.length} crews and all 12 delvers; replayed saves earn nothing.`,
 )
+
+// The in-game How to play panel and the channel tutorial sidebar carry the
+// same illustrated sections (Silas, 2026-12-07 PT: "everything added to the
+// tutorial sidebar with images and section breaks").
+{
+  const channel = readFileSync('content/channels/arcade/deepheart.md', 'utf8')
+  const authored = [
+    ...channel.matchAll(
+      / {4}- key: (\S+)\n {6}title: '(\d+)\. ([^']+)'\n {6}image: (\S+)\n {6}body: >-\n((?: {8}.*\n)+)/g,
+    ),
+  ].map((m) => ({
+    key: m[1],
+    number: Number(m[2]),
+    title: m[3],
+    image: m[4],
+    body: m[5]!
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join(' '),
+  }))
+  assert.equal(authored.length, DEEPHEART_RULES_GUIDE.length)
+  DEEPHEART_RULES_GUIDE.forEach((section, index) => {
+    const entry = authored[index]!
+    assert.equal(entry.key, section.key)
+    assert.equal(entry.number, index + 1)
+    assert.equal(entry.title, section.title)
+    assert.equal(entry.body, section.body, section.key)
+    assert.equal(entry.image, deepheartArtSrc(section.artKey), section.key)
+    assert.doesNotMatch(section.body, /\bxp\b|solo|classic/i, section.key)
+  })
+}

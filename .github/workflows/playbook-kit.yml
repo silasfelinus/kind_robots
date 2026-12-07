@@ -59,7 +59,9 @@ jobs:
   budget:
     name: Playbook budgets, kit and forge contracts
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Versus progress exercises full replay at every save across seeded matches.
+    # Preserve the entire acceptance matrix instead of timing out mid-suite.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

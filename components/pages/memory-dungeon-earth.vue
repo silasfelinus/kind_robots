@@ -292,10 +292,20 @@
                 >
                   Spend your route consultation
                 </button>
-                <p v-if="earth.secondPlatform.used" role="status">
-                  The brass latch leads back to the known concourse (1,1). The
-                  red handle leads onward. Consultation spent.
-                </p>
+                <template v-if="earth.secondPlatform.used">
+                  <p role="status">
+                    The brass latch leads back to the known concourse (1,1). The
+                    red handle leads onward. Consultation spent.
+                  </p>
+                  <button
+                    type="button"
+                    class="btn btn-xs btn-outline mt-1"
+                    data-testid="memory-earth-platform-return"
+                    @click="earth.travel('1,1')"
+                  >
+                    Return through the brass-latch door
+                  </button>
+                </template>
               </div>
               <p v-if="earth.trainRewards.trainEchoFragment" class="text-xs">
                 Train echo fragment earned

@@ -261,7 +261,19 @@ try {
           assert.deepEqual(await snapshot(), consulted)
           await toggle.click()
           assert.equal(await consult.count(), 0)
-          before = consulted
+          const returnDoor = page.getByTestId('memory-earth-platform-return')
+          await returnDoor.waitFor()
+          await returnDoor.focus()
+          await returnDoor.press('Enter')
+          assert.equal((await snapshot()).position, '1,1')
+          assert.deepEqual((await snapshot()).platform, {
+            available: false,
+            used: true,
+          })
+          await page.evaluate(() => window.__earth.reach('2,1'))
+          await toggle.click()
+          assert.equal(await consult.count(), 0)
+          before = await snapshot()
         }
         const card = page.getByTestId('memory-earth-packet-choice-' + id)
         await card.waitFor()

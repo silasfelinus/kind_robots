@@ -38,6 +38,9 @@ on:
       - 'utils/scripts/savePlumberVentSlalomRoute.ts'
       - 'utils/scripts/savePlumberDrydockRoute.ts'
       - 'utils/scripts/savePlumberMoonpoolRoute.ts'
+      - 'utils/scripts/savePlumberBulwarkRoute.ts'
+      - 'utils/scripts/savePlumberLighthouseRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberWorldTwo.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKelpGurgle.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
@@ -142,3 +145,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBulwark.test.ts
       - name: Verify Tidal Drydock under-keel Gear and Gurgle waits
         run: npx tsx utils/scripts/verifyCabinetSavePlumberDrydock.test.ts
+      - name: Play the connected World 2 adventure and cross into World 3
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldTwo.test.ts

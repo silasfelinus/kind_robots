@@ -211,7 +211,10 @@ assert.match(
   /data-testid="slime-settings-tutorial-start"/,
 )
 assert.match(page, /coach\.offerIfNew\(\)/)
-assert.match(page, /collectionFilter = ref<[^>]+>\('crew'\)/)
+assert.match(
+  page,
+  /binderPick\.value \?\? lab\.binderTeam \?\? lab\.activeTeam/,
+)
 const coachView = readFileSync('components/slime-city-tutorial.vue', 'utf8')
 assert.match(coachView, /data-testid="slime-tutorial-skip"/)
 assert.match(coachView, /data-testid="slime-tutorial-decline"/)

@@ -371,7 +371,7 @@
           <memory-dungeon-choice-hand
             v-if="!packetOpen && !earth.chosen"
             class="shrink-0"
-            :choices="earth.current.choices"
+            :choices="earth.encounterChoices"
             :deal-key="earth.current.id"
             :icon="symbolFor(earth.current.kind)"
             testid-prefix="memory-earth-choice"

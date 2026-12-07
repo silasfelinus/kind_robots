@@ -22,6 +22,9 @@ import {
   earnedEarthWitnessComparison,
   earnedEarthInventory,
   earnedSecondPlatform,
+  earnedUnclaimedLetter,
+  validateEarthPairUnlocks,
+  unclaimedLetterChoice,
   replayEarthJournal,
   type EarthJournalAction,
 } from '../memoryDungeon/earthJournal'
@@ -564,3 +567,55 @@ assert.deepEqual(
     completed,
   ),
 )
+
+const letterDay: EarthJournalAction[] = [
+  { type: 'travel', key: '2,1' },
+  { type: 'travel', key: '3,1' },
+  { type: 'travel', key: '4,1' },
+  { type: 'travel', key: '5,1' },
+  { type: 'travel', key: '6,1' },
+  { type: 'travel', key: '7,1' },
+  { type: 'travel', key: '7,2' },
+  { type: 'travel', key: '7,3' },
+  { type: 'travel', key: '7,4' },
+  { type: 'travel', key: '7,5' },
+  { type: 'travel', key: '7,6' },
+  { type: 'packet', key: '7,6', choiceId: 'earth-letter-deliver' },
+]
+const courierNight: EarthJournalAction[] = [
+  { type: 'travel', key: '2,1' },
+  { type: 'travel', key: '3,1' },
+  { type: 'travel', key: '4,1' },
+  { type: 'travel', key: '5,1' },
+  { type: 'travel', key: '5,2' },
+  { type: 'travel', key: '5,3' },
+  { type: 'travel', key: '5,4' },
+  { type: 'travel', key: '5,5' },
+  { type: 'travel', key: '5,6' },
+]
+const letterAction = { type: 'unclaimed-letter', key: '5,6' } as const
+const letterUsed = [...courierNight, letterAction]
+assert.deepEqual(earnedUnclaimedLetter(letterDay, courierNight, completed), { available: true, used: false })
+assert.deepEqual(earnedUnclaimedLetter(letterDay, letterUsed, completed), { available: false, used: true })
+assert.equal(unclaimedLetterChoice().effects.supplies, undefined)
+const beforeLetter = replayEarthJournal('e04', courierNight)!.progress
+const afterLetter = replayEarthJournal('e04', letterUsed)!.progress
+for (const key of ['supplies', 'trust', 'evidence', 'danger'] as const)
+  assert.equal(afterLetter[key], beforeLetter[key])
+assert.equal(afterLetter.choices['5,6'], 'unclaimed-letter')
+assert.equal(validateEarthPairUnlocks(letterDay, letterUsed, completed), true)
+for (const choiceId of ['earth-letter-shelve', 'earth-letter-copy']) {
+  const alternate = [...letterDay.slice(0, -1), { type: 'packet', key: '7,6', choiceId }]
+  assert.equal(earnedUnclaimedLetter(alternate, courierNight, completed), null)
+  assert.equal(validateEarthPairUnlocks(alternate, letterUsed, completed), false)
+}
+assert.equal(validateEarthPairUnlocks(letterDay.slice(0, -1), letterUsed, completed), false)
+assert.equal(validateEarthPairUnlocks(letterDay, letterUsed, ['e02']), false)
+assert.equal(validateEarthPairUnlocks({ packetChoices: { e03Letter: 'earth-letter-deliver' } }, letterUsed, completed), false)
+assert.equal(replayEarthJournal('e04', [letterAction]), null)
+assert.equal(replayEarthJournal('e03', letterUsed), null)
+assert.equal(replayEarthJournal('e04', [...letterUsed, letterAction]), null)
+assert.equal(replayEarthJournal('e04', [...letterUsed, { type: 'choose', key: '5,6', choiceId: 'care' }]), null)
+assert.equal(replayEarthJournal('e04', [...courierNight, { type: 'choose', key: '5,6', choiceId: 'risk' }, letterAction]), null)
+assert.equal(validateEarthPairUnlocks(letterDay, compactEarthJournal('e04', letterUsed), completed), true)
+assert.deepEqual(earnedUnclaimedLetter(letterDay, JSON.parse(JSON.stringify(letterUsed)), completed), earnedUnclaimedLetter(letterDay, compactEarthJournal('e04', letterUsed), completed))

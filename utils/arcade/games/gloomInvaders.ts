@@ -2949,7 +2949,8 @@ class GloomInvaders implements ArcadeGameInstance {
   private renderStrikeTell(g: CanvasRenderingContext2D, s: ActiveStrike) {
     if (s.tell <= 0) return
     const pulse = s.tell % 10 < 5
-    const top = s.source.y + s.source.h
+    // Boss-called strikes have no cloud source; they fall from the sky line.
+    const top = s.source ? s.source.y + s.source.h : 30
     g.fillStyle = rgba(RAMPS.gold[3], pulse ? 0.24 : 0.14)
     g.fillRect(s.x - STRIKE_HALF, top, STRIKE_HALF * 2, GROUND_Y - top)
     // Dashed edges march down the column toward the ground.
@@ -2965,7 +2966,7 @@ class GloomInvaders implements ArcadeGameInstance {
 
   private renderBolt(g: CanvasRenderingContext2D, s: ActiveStrike) {
     if (s.tell > 0 || s.flash <= 0) return
-    const top = s.source.alive ? s.source.y + s.source.h : 30
+    const top = s.source && s.source.alive ? s.source.y + s.source.h : 30
     let px = s.x
     let py = top
     g.lineWidth = 3

@@ -406,7 +406,10 @@
           Retry same action
         </button>
         <div
-          v-if="choicePageCount > 1 && (!networked || (!online.busy && !online.pending))"
+          v-if="
+            choicePageCount > 1 &&
+            (!networked || (!online.busy && !online.pending))
+          "
           class="flex items-center justify-center gap-2 p-1"
           aria-label="Expedition choice pages"
         >
@@ -418,7 +421,9 @@
           >
             Previous choices
           </button>
-          <span class="text-xs">{{ choicePage + 1 }} / {{ choicePageCount }}</span>
+          <span class="text-xs"
+            >{{ choicePage + 1 }} / {{ choicePageCount }}</span
+          >
           <button
             type="button"
             class="btn btn-xs"

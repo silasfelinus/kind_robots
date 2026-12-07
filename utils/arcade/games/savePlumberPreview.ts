@@ -168,6 +168,14 @@ const H = 270
 const GRAVITY = 0.43
 /** Upward speed of a Spillway Opens water sheet, in pixels per tick. */
 const ESCALATOR_RISE = 2.4
+/** Bubbling Over: her feet float this far below the cider's surface. */
+const CIDER_FLOAT = 10
+/** How far from her floating line a jump still counts as from the surface. */
+const CIDER_BAND = 6
+const CIDER_BUOY = 0.9
+const CIDER_DRAG = 0.8
+const CIDER_RISE = 2.4
+const CIDER_LAUNCH = -12.6
 const ESCALATOR_DRAG = 0.7
 const AIR_JET_IMPULSE = 1.04
 const AIR_JET_COOLDOWN = 7
@@ -1046,6 +1054,7 @@ export class PlumberRun implements ArcadeGameInstance {
   fragileIce = new Map<number, number>()
   springs: Spring[] = []
   private harvestStartedAt = 0
+  private ciderStartedAt = 0
   harvestBounces = 0
   tokensOnMap: Token[] = []
   checkpoints: Checkpoint[] = []
@@ -3616,6 +3625,20 @@ export class PlumberRun implements ArcadeGameInstance {
           sailing ? SAIL_FALL : floating ? 4 : 9,
           hero.vy + GRAVITY * (floating || sailing ? FLOAT : 1),
         )
+      const cider = this.ciderUnderHero()
+      if (cider !== null) {
+        const sink = hero.y + TALL - cider - CIDER_FLOAT
+        if (jumpDown && Math.abs(sink) <= CIDER_BAND) {
+          hero.vy = CIDER_LAUNCH
+          this.sprung = true
+          this.jumpBuffer = 0
+          playPlumberCue(this.sound, 'spring')
+        } else {
+          if (sink > 0)
+            hero.vy = Math.max(-CIDER_RISE, hero.vy * CIDER_DRAG - CIDER_BUOY)
+          if (!move) hero.vx *= CIDER_DRAG
+        }
+      }
       if (this.onEscalator()) {
         hero.vy = Math.min(hero.vy, -ESCALATOR_RISE)
         // The current holds an idle rider; steering still carries her out.
@@ -5173,6 +5196,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.hero.vy = 0
     }
     if (wild.reverseLifts) this.liftReverseAt = this.tick
+    if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.tilt) {
       for (const { col, row } of wild.tilt.ramps)
         this.addWildwaterTile(col, row, SOLID_SLOPE_UP)
@@ -5363,6 +5387,25 @@ export class PlumberRun implements ArcadeGameInstance {
         feet > sheet.top * TILE &&
         feet <= (sheet.bottom + 1) * TILE,
     )
+  }
+
+  /** Bubbling Over: the cider's current surface in pixels, while it lasts. */
+  ciderSurface(): number | null {
+    const cider = this.wildwaterActive ? this.wildwater?.bubbling : undefined
+    if (!cider) return null
+    const filled = Math.min(1, (this.tick - this.ciderStartedAt) / cider.rise)
+    const floor = (cider.bottom + 1) * TILE
+    return floor - (floor - cider.top * TILE) * filled
+  }
+
+  /** The cider surface when she is in or just above it, otherwise null. */
+  private ciderUnderHero(): number | null {
+    const surface = this.ciderSurface()
+    const cider = this.wildwater?.bubbling
+    if (surface === null || !cider) return null
+    const { x, y } = this.hero
+    if (x < cider.from * TILE || x >= (cider.to + 1) * TILE) return null
+    return y + TALL >= surface + CIDER_FLOAT - CIDER_BAND ? surface : null
   }
 
   private addWildwaterTile(col: number, row: number, solid: number) {
@@ -11245,6 +11288,41 @@ export class PlumberRun implements ArcadeGameInstance {
         y + 18,
         10,
         '#99f5ff',
+      )
+    }
+    const surface = this.ciderSurface()
+    if (wild.bubbling && surface !== null) {
+      const { from, to, bottom } = wild.bubbling
+      const left = from * TILE
+      const right = (to + 1) * TILE
+      const floor = (bottom + 1) * TILE
+      g.fillStyle = 'rgba(232, 150, 46, 0.55)'
+      g.fillRect(left, surface, right - left, floor - surface)
+      g.fillStyle = 'rgba(255, 228, 160, 0.8)'
+      for (let k = 0; k < 14; k++) {
+        const span = Math.max(1, floor - surface)
+        const rise = (k * 29 + this.tick * 1.6) % span
+        const bx = left + ((k * 53) % (right - left))
+        g.beginPath()
+        g.arc(bx, floor - rise, 1.5 + (k % 3), 0, Math.PI * 2)
+        g.fill()
+      }
+      g.strokeStyle = '#ffe2a0'
+      g.lineWidth = 2
+      g.beginPath()
+      for (let x = left; x <= right; x += 4) {
+        const wave = surface + Math.sin(x / 6 + this.tick / 7) * 1.5
+        if (x === left) g.moveTo(x, wave)
+        else g.lineTo(x, wave)
+      }
+      g.stroke()
+      this.text(
+        g,
+        'JUMP FROM THE CIDER',
+        (left + right) / 2,
+        surface + 18,
+        10,
+        '#ffe2a0',
       )
     }
     for (const sheet of wild.escalators ?? []) {

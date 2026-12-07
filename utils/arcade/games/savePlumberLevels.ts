@@ -91,6 +91,19 @@ export type WildwaterDef = {
     belt: { row: number; from: number; to: number }
     crates: { col: number; row: number }[]
   }
+  /**
+   * Bubbling Over: buoyant cider wells up through columns `from`..`to`, from
+   * row `bottom` to row `top`, over `rise` ticks. It floats her to its
+   * surface, and a jump from the surface launches her far higher than any
+   * ordinary jump. It drains on the Pearl or a death.
+   */
+  bubbling?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    rise: number
+  }
   /** Spillway sheets that run upward while Wildwater lasts and carry her. */
   escalators?: { col: number; width: number; top: number; bottom: number }[]
   /**
@@ -3197,6 +3210,13 @@ export const HOLLOW_CIDER_HOUSE: StageDef = {
   name: 'Hollow Cider House',
   mazeRooms: CIDER_ROOMS,
   fermentDoors: true,
+  wildwater: {
+    name: 'Bubbling Over',
+    tap: { col: 52, row: HUSH_FLOOR_ROW },
+    pearl: { col: 66, row: 9 },
+    steps: [],
+    bubbling: { from: 49, to: 70, top: 16, bottom: 20, rise: 90 },
+  },
   rows: Array.from({ length: 24 }, (_, row) => {
     const line: string[] = Array.from({ length: 168 }, (_, col) => {
       if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
@@ -4412,6 +4432,7 @@ export const CAMPAIGN: StageDef[] = [
 export const WILDWATER_COURSE_CODES: readonly string[] = [
   ...CAMPAIGN.filter((course) => course.wildwater).map((course) => course.code),
   DRIP_PARLOUR.code,
+  HOLLOW_CIDER_HOUSE.code,
   LIGHTHOUSE_HUSH.code,
   RUSTBOLT_KEEP.code,
   BARNACLE_BULWARK.code,

@@ -574,7 +574,7 @@ const hand = readFileSync(
 )
 assert.match(
   stage,
-  /<memory-dungeon-choice-hand[\s\S]*?:choices="earth\.current\.choices"/,
+  /<memory-dungeon-choice-hand[\s\S]*?:choices="earth\.encounterChoices"/,
 )
 assert.match(hand, /<KrChoiceHand/)
 assert.match(hand, /choice\.art\?\.status === 'delivered'/)

@@ -1736,7 +1736,7 @@ export const WORLD_THREE: StageDef[] = [
       if (row === 4) cells[155] = 'o'
       if (row === crown.entry.row) cells[crown.entry.col] = 'D'
       cells.push(line[line.length - 1]!)
-      for (let col = crown.left; col <= crown.right; col++) {
+      for (let col: number = crown.left; col <= crown.right; col++) {
         let cell = '.'
         if (
           row <= crown.roof ||

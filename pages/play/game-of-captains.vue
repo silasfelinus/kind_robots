@@ -72,6 +72,14 @@
           </button>
           <button
             type="button"
+            data-testid="space-couch-expedition-launch"
+            @click="expeditionOpen = true"
+          >
+            GRAND TOUR · VERSUS <span>🛋</span
+            ><small>Race rival couches: CPU, pass &amp; play or online</small>
+          </button>
+          <button
+            type="button"
             data-testid="space-couch-main-settings"
             @click="titlePanel = 'settings'"
           >
@@ -92,14 +100,6 @@
           </button>
         </nav>
         <div v-if="titlePanel === 'home'" class="cap-menu-extras">
-          <button
-            type="button"
-            class="cap-menu-back"
-            data-testid="space-couch-expedition-launch"
-            @click="expeditionOpen = true"
-          >
-            EXPEDITION · CPU / PASS &amp; PLAY
-          </button>
           <NuxtLink
             v-if="reviewUser.isAdmin"
             to="/admin/game-of-captains"

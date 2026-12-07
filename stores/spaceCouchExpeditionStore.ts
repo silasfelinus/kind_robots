@@ -7,8 +7,12 @@ import {
   applyNextCpuCommand,
   matchPlayerView,
 } from '~/utils/multiplayer/match'
-import { expeditionRulesFor } from '~/utils/gameOfCaptains/multiplayer/expeditionMatch'
-import type { ExpeditionCommand } from '~/utils/gameOfCaptains/multiplayer/expeditionRules'
+import {
+  expeditionRulesFor,
+  isGrandTour,
+  type AnyExpeditionCommand,
+} from '~/utils/gameOfCaptains/multiplayer/expeditionMatch'
+import type { TourLast } from '~/utils/gameOfCaptains/multiplayer/expeditionGrandTour'
 import {
   newLocalExpedition,
   restoreLocalExpedition,
@@ -26,6 +30,16 @@ export const useSpaceCouchExpeditionStore = defineStore(
     const revealedTo = ref<string | null>(null)
     const loaded = ref(false)
     const notice = ref('')
+    /** Public results since the local human last moved, for the visual recap. */
+    const recent = ref<{ revision: number; last: TourLast }[]>([])
+    function remember(next: LocalExpedition) {
+      const last = (next.state as { last?: TourLast | null }).last
+      if (!last) return
+      recent.value = [
+        ...recent.value,
+        { revision: next.revision, last: structuredClone(last) },
+      ].slice(-8)
+    }
     const achievements = useAchievementStore()
     const active = computed(() => {
       const value = record.value
@@ -87,6 +101,7 @@ export const useSpaceCouchExpeditionStore = defineStore(
         }
         const before = record.value
         record.value = next.record
+        remember(next.record)
         persist()
         if (reward) award(before, next.record)
       }
@@ -100,8 +115,18 @@ export const useSpaceCouchExpeditionStore = defineStore(
       try {
         const saved = localStorage.getItem(SAVE_KEY)
         if (saved) {
-          record.value = restoreLocalExpedition(saved)
-          advanceCpu(false)
+          const restored = restoreLocalExpedition(saved)
+          if (isGrandTour(restored.config)) {
+            record.value = restored
+            advanceCpu(false)
+          } else {
+            // Prototype-rules expeditions stay replayable under their own
+            // engine; archive the save rather than deleting it.
+            localStorage.setItem(SAVE_KEY + '-prototype', saved)
+            localStorage.removeItem(SAVE_KEY)
+            notice.value =
+              'Your earlier expedition used the retired prototype rules and was archived. Start a Grand Tour.'
+          }
         }
       } catch {
         notice.value = 'The saved expedition could not be restored.'
@@ -111,6 +136,7 @@ export const useSpaceCouchExpeditionStore = defineStore(
     function begin(mode: LocalExpeditionMode, count: number) {
       notice.value = ''
       revealedTo.value = null
+      recent.value = []
       record.value = newLocalExpedition(
         'local-' + Date.now(),
         Math.floor(Math.random() * 0x100000000),
@@ -129,7 +155,7 @@ export const useSpaceCouchExpeditionStore = defineStore(
       revealedTo.value = null
     }
 
-    function play(command: ExpeditionCommand) {
+    function play(command: AnyExpeditionCommand) {
       const current = record.value
       const seat = active.value
       if (!current || seat?.kind !== 'human' || handoff.value) return
@@ -150,7 +176,9 @@ export const useSpaceCouchExpeditionStore = defineStore(
         notice.value = 'Action unavailable: ' + next.error
         return
       }
+      recent.value = []
       record.value = next.record
+      remember(next.record)
       if (active.value?.id !== seat.id) conceal()
       persist()
       award(current, next.record)
@@ -160,6 +188,7 @@ export const useSpaceCouchExpeditionStore = defineStore(
     return {
       loaded,
       notice,
+      recent,
       hasMatch,
       finished,
       handoff,

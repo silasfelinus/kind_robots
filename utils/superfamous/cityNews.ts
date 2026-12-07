@@ -61,8 +61,7 @@ export function sfNewsHeadline(result: SfNewsResult, name: string): string {
     return `${name} clears ${result.cleared} threat tokens at ${lane}.`
   if (result.result === 'tied')
     return `Deadlock at ${lane}: ${name} misses the cut on a tie.`
-  if (result.runnerUp)
-    return `${name} takes the runner-up Credit at ${lane}.`
+  if (result.runnerUp) return `${name} takes the runner-up Credit at ${lane}.`
   if (result.result === 'missed') return `${name} leaves ${lane} empty-handed.`
   return result.ordinary
     ? `${name} takes a spot at ${lane}.`
@@ -87,7 +86,9 @@ export function sfFinalDossier(game: SfCityGame) {
       name: npc.alias,
       placement: index + (finale.villainFirst ? 2 : 1),
       renown: player.renown,
-      awards: sfCityAwardView(game).filter((award) => award.result?.seat === seat),
+      awards: sfCityAwardView(game).filter(
+        (award) => award.result?.seat === seat,
+      ),
       alignment: player.alignment,
       form: player.form,
       biography: sfBiography(identity, player.form, game.powers[seat]!.face),

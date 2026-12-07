@@ -486,13 +486,19 @@
           }}
         </p>
         <div class="kr-pane-scroll @container min-h-0 w-full flex-1 p-2">
-          <div v-if="cityView.awards.length" class="sf-panel mb-2 p-2 text-left">
+          <div
+            v-if="cityView.awards.length"
+            class="sf-panel mb-2 p-2 text-left"
+          >
             <h3 class="sf-display">The fame awards</h3>
             <p v-for="award in cityView.awards" :key="award.id" class="sf-t-sm">
               {{ award.title }} ·
               {{
                 award.result?.seat != null
-                  ? name(award.result.seat) + ' +' + award.result.renown + ' Renown'
+                  ? name(award.result.seat) +
+                    ' +' +
+                    award.result.renown +
+                    ' Renown'
                   : 'No unique winner'
               }}
             </p>
@@ -524,7 +530,11 @@
               </div>
               <p v-if="entry.awards.length" class="sf-t-sm mt-2">
                 Awards:
-                {{ entry.awards.map((award) => award.title + ' +' + award.renown).join(' · ') }}
+                {{
+                  entry.awards
+                    .map((award) => award.title + ' +' + award.renown)
+                    .join(' · ')
+                }}
               </p>
               <p v-if="entry.biography" class="sf-t-sm mt-2">
                 {{ entry.biography }}

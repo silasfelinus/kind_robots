@@ -821,7 +821,7 @@ onBeforeUnmount(() => store.conceal())
   min-width: 0;
   background: #101827e8;
   --hand-card-max: 9rem;
-  --hand-card-vh: 22;
+  --hand-card-vh: 22vh;
   --hand-focus-scale: 1.1;
 }
 .expedition-bar label {

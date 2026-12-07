@@ -1,0 +1,50 @@
+name: Space Couch expedition browser
+on:
+  pull_request:
+    paths:
+      - 'components/game-of-captains/space-couch-expedition-board.vue'
+      - 'components/narrative/kr-choice-hand.vue'
+      - 'stores/spaceCouchExpeditionStore.ts'
+      - 'stores/onlineMatchStore.ts'
+      - 'stores/helpers/onlineMatchSession.ts'
+      - 'utils/gameOfCaptains/multiplayer/**'
+      - 'utils/multiplayer/**'
+      - 'server/utils/onlineMatchService.ts'
+      - 'utils/scripts/verifySpaceCouchExpedition.browser.test.mjs'
+      - '.github/workflows/space-couch-expedition-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  expedition-browser:
+    name: Space Couch expedition viewport matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Exercise actual board and choice hand
+        run: node utils/scripts/verifySpaceCouchExpedition.browser.test.mjs
+      - name: Preserve screenshots and viewport results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: space-couch-expedition-viewport
+          path: test-results/space-couch-expedition/
+          if-no-files-found: ignore
+          retention-days: 7

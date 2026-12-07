@@ -7,8 +7,9 @@
     @pointerdown.capture="sound.unlock()"
     @keydown.capture="sound.unlock()"
   >
+    <div v-if="!progressReady" class="flex h-full items-center justify-center p-4" role="status">Checking saved memories…</div>
     <memory-dungeon-launcher
-      v-if="!worldMode && !gameStarted"
+      v-else-if="!worldMode && !gameStarted"
       :error="launchError"
       @explore="startOverworld"
       @classic="startClassicFromLauncher"
@@ -524,6 +525,8 @@ import MemoryDungeonSublevel from '@/components/pages/memory-dungeon-sublevel.vu
 import MemoryDungeonLauncher from '@/components/pages/memory-dungeon-launcher.vue'
 import MemoryDungeonDeckSelector from '~/components/memory-dungeon/deck-selector.vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'
 import { MemoryDungeonSound } from '~/utils/memoryDungeon/sound'
 import { resolveMemoryDungeonDeck } from '~/stores/helpers/memoryDungeonDeckSource'
@@ -549,6 +552,10 @@ import { useArtStore } from '@/stores/artStore'
 import type { GalleryImage } from '@/stores/memoryStore'
 
 const world = useMemoryWorldStore()
+const saves = useGameSaveStore()
+const quests = useQuestStore()
+const progressReady = ref(false)
+let disposed = false
 const displaySettings = useMemoryDisplayStore()
 const sound = new MemoryDungeonSound()
 const worldMode = ref(false)
@@ -1186,6 +1193,7 @@ async function startGame() {
   }
 
   gameStarted.value = true
+  quests.record('memory-dungeon', 'classic-started')
 
   await nextTick()
   await bindBoardObserver()
@@ -1211,6 +1219,7 @@ function handleCardClick(card: DungeonCard) {
 function onMatch(matchedName: string) {
   if (!gameStarted.value || gameOver.value || levelTransitioning.value) return
   sound.play('match')
+  quests.record('memory-dungeon', 'classic-pair')
 
   streak.value++
   matchesSinceChallenge.value++
@@ -1219,6 +1228,7 @@ function onMatch(matchedName: string) {
 
   if (challenge.active && matchedName === challenge.targetName) {
     points *= CHALLENGE_MULTIPLIER
+    quests.record('memory-dungeon', 'classic-challenge')
     cancelChallenge()
     addLog(pick(CHALLENGE_WIN_FLAVORS), 'challenge')
     showAward('🏆', 'CHALLENGER SLAYER', 'The Oracle has been bested.')
@@ -1319,7 +1329,9 @@ function triggerGameOver() {
 }
 
 function onLevelComplete() {
+  if (levelTransitioning.value || gameOver.value) return
   levelTransitioning.value = true
+  quests.record('memory-dungeon', 'classic-floor')
 
   const completedLevel = level.value
   const wasFlawless = lives.value === maxLives.value
@@ -1632,8 +1644,20 @@ onMounted(async () => {
   document.addEventListener('visibilitychange', syncSoundVisibility)
   syncSoundVisibility()
   displaySettings.hydrate()
-  world.hydrate()
-  loadHighScore()
+  // Do not mount the launcher or any chapter until the shared save has had
+  // the opportunity to restore storage on this device.
+  try {
+    await saves.prepare('memory-dungeon')
+  } finally {
+    if (!disposed) {
+      quests.load('memory-dungeon')
+      world.hydrate()
+      loadHighScore()
+      saves.watch('memory-dungeon')
+      progressReady.value = true
+    }
+  }
+  if (disposed) return
 
   if (!achievementStore.highMatchScores.length) {
     await achievementStore.fetchHighMatchScores()
@@ -1653,6 +1677,8 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  disposed = true
+  saves.unwatch('memory-dungeon')
   document.removeEventListener('visibilitychange', syncSoundVisibility)
   sound.dispose()
   cancelChallenge()

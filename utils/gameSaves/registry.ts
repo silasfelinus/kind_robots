@@ -18,6 +18,7 @@
  */
 import { ORIGIN_GATES_KEY } from '../cometAcademy/originGates'
 import { questStorageKey } from '../quests/registry'
+import { MEMORY_PROGRESS_KEYS } from '../memoryDungeon/resetProgress'
 
 export type GameSaveSpec = {
   /** Conductor project slug; also the route parameter. */
@@ -34,6 +35,11 @@ export type GameSaveSpec = {
 export const DEFAULT_GAME_SAVE_BYTES = 512 * 1024
 
 const specs: GameSaveSpec[] = [
+  {
+    slug: 'memory-dungeon',
+    title: 'Memory Dungeon',
+    keys: [...MEMORY_PROGRESS_KEYS, questStorageKey('memory-dungeon')],
+  },
   {
     slug: 'comet-city-academy',
     title: 'Prom of Doom',

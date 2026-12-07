@@ -8,7 +8,7 @@
       Reset this browser's entire Memory Dungeon campaign, manual checkpoints,
       earned cards, photographs, endings, medals and Classic high score. Reading
       and sound preferences, other games, and account achievements are not
-      removed.
+      removed. Quest stars and your account backup are retained; signing in may restore saved progress from the account.
     </p>
     <button
       v-if="!armed"

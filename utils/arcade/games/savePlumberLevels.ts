@@ -168,6 +168,14 @@ export type StageDef = {
    */
   buoyGear?: boolean
   /**
+   * The Golden Gear waits atop a sealed canopy crown (3-1 Apricot Slope): a
+   * stack of one-way branches each above plain-jump reach, climbed only by a
+   * chain of three springfruit (the floor pad, then one carried up to each
+   * branch). Exempt from the plain-move gear check, which instead proves the
+   * gear is out of plain reach.
+   */
+  canopyGear?: boolean
+  /**
    * A run of sinking piers over open water: each pier (two tiles wide, its
    * left column listed) settles under her weight and bobs back up once she
    * leaves it, and the cross-current across columns `from`..`to` pushes her
@@ -1662,10 +1670,32 @@ export const WORLD_TWO: StageDef[] = [
   },
 ]
 
+/**
+ * Apricot Slope's canopy crown (GEN2-WORLDS 3-1 secret): a hilltop stump pipe
+ * leads into a sealed crown past the flag. Three springfruit grow on its floor;
+ * each branch sits six tiles over the last (a plain jump rises about five, a
+ * fruit bounce about eleven), and the Gear hangs over the top branch, so she
+ * throws one fruit under the low branch, carries one up to it and a third up
+ * to the high branch before the last bounce reaches the Gear.
+ */
+export const APRICOT_CROWN = {
+  entry: { col: 150, row: 17 },
+  exit: { col: 357, row: 22 },
+  left: 356,
+  right: 368,
+  roof: 0,
+  floor: 22,
+  fruits: [359, 360, 361],
+  low: { row: 16, from: 363, to: 367 },
+  high: { row: 10, from: 363, to: 367 },
+  gear: { col: 365, row: 2 },
+} as const
+
 export const WORLD_THREE: StageDef[] = [
   {
     code: '3-1',
     name: 'Apricot Slope',
+    canopyGear: true,
     wildwater: {
       name: 'Harvest Wind',
       tap: { col: 78, row: 5 },
@@ -1699,7 +1729,43 @@ export const WORLD_THREE: StageDef[] = [
       '#########D##D############################................################################################################################################################################################################..................########################################################################################################################',
       '#########################################................################################################################################################################################################################..................########################################################################################################################',
       '#########################################................################################################################################################################################################################..................########################################################################################################################',
-    ],
+    ].map((line, row) => {
+      const crown = APRICOT_CROWN
+      const cells = [...line]
+      // The old ledge-top Gear becomes coins; the Gear moves into the crown.
+      if (row === 4) cells[155] = 'o'
+      if (row === crown.entry.row) cells[crown.entry.col] = 'D'
+      cells.push(line[line.length - 1]!)
+      for (let col = crown.left; col <= crown.right; col++) {
+        let cell = '.'
+        if (
+          row <= crown.roof ||
+          row > crown.floor ||
+          col === crown.left ||
+          col === crown.right
+        )
+          cell = 'B'
+        else if (row === crown.floor) cell = '#'
+        else if (
+          (row === crown.low.row &&
+            col >= crown.low.from &&
+            col <= crown.low.to) ||
+          (row === crown.high.row &&
+            col >= crown.high.from &&
+            col <= crown.high.to)
+        )
+          cell = '='
+        else if (
+          row === crown.floor - 1 &&
+          (crown.fruits as readonly number[]).includes(col)
+        )
+          cell = 'x'
+        else if (row === crown.gear.row && col === crown.gear.col) cell = '*'
+        if (row === crown.exit.row && col === crown.exit.col) cell = 'E'
+        cells.push(cell)
+      }
+      return cells.join('')
+    }),
   },
   {
     code: '3-2',

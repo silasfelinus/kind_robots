@@ -299,7 +299,10 @@ async function main() {
         where: { id },
       })
       const match = JSON.parse(persisted.payload) as OnlineMatch
-      const record = match.record as MatchRecord<ExpeditionState, ExpeditionCommand>
+      const record = match.record as MatchRecord<
+        ExpeditionState,
+        ExpeditionCommand
+      >
       assert.deepEqual(
         replayMatch(record.config, couchRules, record.events),
         record,
@@ -325,7 +328,10 @@ async function main() {
         )
         assert.deepEqual(result.result, view.result)
         assert.deepEqual(result.legalActions, [])
-        const inbox = await request<Record<string, unknown>[]>(account.token, 200)
+        const inbox = await request<Record<string, unknown>[]>(
+          account.token,
+          200,
+        )
         const completed = inbox.find((entry) => entry.id === id)
         assert.equal(completed?.status, 'finished')
         assert.ok(!Object.hasOwn(completed!, 'board'))

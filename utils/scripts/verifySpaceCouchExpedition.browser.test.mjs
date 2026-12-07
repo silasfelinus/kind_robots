@@ -22,7 +22,7 @@ const entry = [
   'let serial = 0',
   "const fixtureUser = Number(new URLSearchParams(location.search).get('user') || 1)",
   "window.__fixtureRequest = async (user, url, options = {}) => { const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return [{ id: user === 1 ? 2 : 1, username: 'Fixture friend', avatarImage: null }]; if (!options.body) return id ? service.get(id, user, Number(parsed.searchParams.get('since') ?? 0)) : service.list(user); const body = JSON.parse(options.body); if (body.action === 'create') return service.create('browser-' + ++serial, body.game, user, body.opponents, 42); if (body.action === 'accept') return service.accept(body.id, user); if (body.action === 'start') return service.start(body.id, user); if (body.action === 'command') return service.command(body.id, user, body); if (body.action === 'resign') return service.resign(body.id, user); if (body.action === 'rematch') return service.rematch(body.id, user, 'browser-' + ++serial, 43); throw Error('Unexpected action: ' + body.action) }",
-  "window.__matchRequest = (url, options = {}) => window.__sharedRequest ? window.__sharedRequest(fixtureUser, url, options) : window.__fixtureRequest(fixtureUser, url, options)",
+  'window.__matchRequest = (url, options = {}) => window.__sharedRequest ? window.__sharedRequest(fixtureUser, url, options) : window.__fixtureRequest(fixtureUser, url, options)',
   'const app = createApp({ render: () => h(Board) })',
   'app.use(createPinia())',
   "app.component('KrChoiceHand', Hand)",
@@ -330,7 +330,10 @@ try {
       return rows[0].id
     })
     const open = (page) =>
-      page.getByRole('button', { name: /3 couches.*browser-/ }).first().click()
+      page
+        .getByRole('button', { name: /3 couches.*browser-/ })
+        .first()
+        .click()
     await player(2, async (page, button) => {
       await open(page)
       await button('Accept invitation').click()
@@ -359,7 +362,9 @@ try {
           hasText: 'Secret alien clue:',
         })
         if (current.board.alienClue)
-          assert.ok((await clue.textContent()).includes(current.board.alienClue))
+          assert.ok(
+            (await clue.textContent()).includes(current.board.alienClue),
+          )
         if (await page.locator('.expedition-recap').count()) sawRecap = true
         const cards = page.locator('.krh-card')
         if (current.board.phase === 'outfit') await button('Ship').click()
@@ -383,7 +388,9 @@ try {
         await open(page)
         await page.getByText('Expedition complete').waitFor()
         await button('Rematch').waitFor()
-        await page.screenshot({ path: path.join(out, 'mixed-result-' + user + '.png') })
+        await page.screenshot({
+          path: path.join(out, 'mixed-result-' + user + '.png'),
+        })
       })
     }
     await player(2, async (page, button) => {
@@ -393,7 +400,9 @@ try {
     })
     assert.deepEqual(errors, [])
     results.push({ mixedHuman: true, turns, revision: view.revision })
-    console.log('Space Couch mixed-human browser: 26 isolated human turns, 39 total moves and rematch passed.')
+    console.log(
+      'Space Couch mixed-human browser: 26 isolated human turns, 39 total moves and rematch passed.',
+    )
   } finally {
     await serviceContext.close()
   }

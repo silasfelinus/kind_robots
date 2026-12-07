@@ -17,7 +17,7 @@
 import { RAMPS, type Ramp } from '../snes'
 
 export type Family =
-  'roller' | 'crawler' | 'biter' | 'puffer' | 'gloop' | 'mimic'
+  'roller' | 'crawler' | 'biter' | 'puffer' | 'gloop' | 'mimic' | 'lampMoth' | 'hopper' | 'ventEel' | 'binRaider'
 export type Stage = 0 | 1 | 2
 
 export const FAMILY_NAMES: readonly Family[] = [
@@ -27,6 +27,10 @@ export const FAMILY_NAMES: readonly Family[] = [
   'puffer',
   'gloop',
   'mimic',
+  'lampMoth',
+  'hopper',
+  'ventEel',
+  'binRaider',
 ]
 
 export type StageDef = {
@@ -156,6 +160,62 @@ export const FAMILIES: Record<Family, FamilyDef> = {
     spark: RAMPS.earth[3],
     grows: false,
   },
+  lampMoth: {
+    name: 'LAMP MOTH',
+    stages: [
+      stage('LAMP MOTH', 2, 14, 11, 350, 3, 1, 8),
+      stage('LAMP MOTH', 2, 14, 11, 350, 3, 1, 8),
+      stage('LAMP MOTH', 2, 14, 11, 350, 3, 1, 8),
+    ],
+    does: 'CHASES THE HEADLAMP',
+    tell: 'WINGS FLUTTER',
+    answer: 'DOWN+B TURNS LAMP OFF',
+    ramp: RAMPS.gold,
+    spark: RAMPS.gold[3],
+    grows: false,
+  },
+  hopper: {
+    name: 'HOPPER',
+    stages: [
+      stage('HOPPER', 2, 16, 9, 350, 3, 1, 8),
+      stage('HOPPER', 2, 16, 9, 350, 3, 1, 8),
+      stage('HOPPER', 2, 16, 9, 350, 3, 1, 8),
+    ],
+    does: 'LEAPS OVER LOW SHOTS',
+    tell: 'CROUCHES BEFORE LEAPING',
+    answer: 'SWEEP MID-AIR OR BUBBLE',
+    ramp: RAMPS.sky,
+    spark: RAMPS.sky[3],
+    grows: false,
+  },
+  ventEel: {
+    name: 'VENT EEL',
+    stages: [
+      stage('VENT EEL', 3, 9, 13, 350, 3, 1, 8),
+      stage('VENT EEL', 3, 9, 13, 350, 3, 1, 8),
+      stage('VENT EEL', 3, 9, 13, 350, 3, 1, 8),
+    ],
+    does: 'LUNGES FROM FLOOR GRATES',
+    tell: 'GRATE RATTLES',
+    answer: 'CROUCH-SWEEP',
+    ramp: RAMPS.teal,
+    spark: RAMPS.teal[3],
+    grows: false,
+  },
+  binRaider: {
+    name: 'BIN RAIDER',
+    stages: [
+      stage('BIN RAIDER', 3, 18, 10, 350, 3, 1, 8),
+      stage('BIN RAIDER', 3, 18, 10, 350, 3, 1, 8),
+      stage('BIN RAIDER', 3, 18, 10, 350, 3, 1, 8),
+    ],
+    does: 'STEALS FROM MOP'S BIN',
+    tell: 'SNIFFS BEFORE DASHING',
+    answer: 'SWEEP BEFORE CONTACT',
+    ramp: RAMPS.rust,
+    spark: RAMPS.rust[3],
+    grows: false,
+  },
 }
 
 /** A stage's numbers. */
@@ -189,6 +249,10 @@ export const FLOOR_HATCH: ReadonlyArray<{
     weight: { start: 0.3, step: 0.06, limit: 0.55 },
   },
   { family: 'gloop', from: 2, weight: { start: 0.4, step: 0.08, limit: 0.7 } },
+  { family: 'lampMoth', from: 3, weight: { start: 0.65, step: 0, limit: 0.65 } },
+  { family: 'hopper', from: 3, weight: { start: 0.65, step: 0, limit: 0.65 } },
+  { family: 'ventEel', from: 4, weight: { start: 0.65, step: 0, limit: 0.65 } },
+  { family: 'binRaider', from: 4, weight: { start: 0.65, step: 0, limit: 0.65 } },
 ]
 
 /**

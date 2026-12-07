@@ -296,6 +296,10 @@ const ACCENTS: Record<Family, Ramp> = {
   puffer: RAMPS.teal,
   gloop: RAMPS.sky,
   mimic: RAMPS.gold,
+  lampMoth: RAMPS.purple,
+  hopper: RAMPS.leaf,
+  ventEel: RAMPS.gold,
+  binRaider: RAMPS.pink,
 }
 
 /** A mimic crate: planks, a lid that lifts to show its teeth, and eyes when it blinks awake. */
@@ -353,6 +357,20 @@ function build(family: Family, at: Stage): CritterSprites {
         walk: [make(gloop(at, 0)), make(gloop(at, 0))],
         tell: make(gloop(at, 1)),
       }
+    case 'lampMoth':
+    case 'hopper':
+    case 'ventEel':
+    case 'binRaider': {
+      const shapes: Record<typeof family, string[]> = {
+        lampMoth: ['.bbb........bbb.','bbbbbb....bbbbbb','bbcccbb..bbcccbb','.bccbbddddbbccb.','..bbbddddddbbb..','....dddddddd....','.....ddttdd.....','......dddd......'],
+        hopper: ['......dd..dd....','.....ddd.ddd....','....bbbbbbbb....','...bbbbbbbbbb...','..bbcccbbttbbb..','..bbccccbbbbbb..','...bbbbbbbbbb...','....bbbbbbbb....','...bbbb..bbbb...','..bbbb....bbbb..'],
+        ventEel: ['....................','.............bbbb...','...........bbbbbbb..','..bbbb....bbccbbttb.','.bbbbbbbbbbbbbbbbbb.','bbbbbbbbbbbbbbbbbb..','.bbbbbbbbbbbbbb.....','....bbbbbbb.........'],
+        binRaider: ['......bbbbbb......','....bbbbbbbbbb....','...bbccccbbbbbb...','..bbcccbbttbbbbb..','..bbbbbbbbbbbbbb..','..bbbddddddbbbbb..','..bbbddddddbbbbb..','...bbbbbbbbbbbb...','...bbbb..bbbb.....','..bbbb....bbbb....'],
+      }
+      const rows = shapes[family]
+      const other = rows.map((row, i) => i === rows.length - 1 ? row.split('').reverse().join('') : row)
+      return { walk: [make(rows), make(other)], tell: make(rows.map((row) => row.replaceAll('c', 't'))) }
+    }
     case 'mimic':
       return {
         walk: [make(mimic(false, false)), make(mimic(true, true))],

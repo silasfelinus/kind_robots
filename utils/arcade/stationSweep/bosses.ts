@@ -15,12 +15,14 @@
 //                      2  it flings socks while the room's conveyor speeds up;
 //                      3  its head rises from the big machine, armoured: Steam Wand it, then sweep.
 
-export type BossKind = 'nestMother' | 'motherGloop' | 'kraken'
+export type BossKind = 'nestMother' | 'motherGloop' | 'kraken' | 'professorPuff' | 'cargoCrab'
 
 export const BOSS_NAMES: Record<BossKind, string> = {
   nestMother: 'NEST MOTHER',
   motherGloop: 'MOTHER GLOOP',
   kraken: 'LAUNDRY KRAKEN',
+  professorPuff: 'PROFESSOR PUFF',
+  cargoCrab: 'CARGO CRAB',
 }
 
 export const NEST_MOTHER = {
@@ -78,3 +80,6 @@ export const KRAKEN = {
   points: 20000,
   credits: 12,
 } as const
+
+export const PROFESSOR_PUFF = { hp: 30, phase2: 20, phase3: 10, points: 25000, credits: 14 } as const
+export const CARGO_CRAB = { hp: 36, phase2: 24, phase3: 12, points: 30000, credits: 16 } as const

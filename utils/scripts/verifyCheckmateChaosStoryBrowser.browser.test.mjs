@@ -17,14 +17,14 @@ const entry = [
   "import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'",
   "import { CAMPAIGNS, PUZZLES } from '~/utils/checkmateChaos/campaigns'",
   "import { CARD_PUZZLES } from '~/utils/checkmateChaos/campaignExtras'",
-  "const pinia = createPinia()",
+  'const pinia = createPinia()',
   "const app = createApp({ render: () => h('main', { class: 'flex h-full min-h-0 flex-col overflow-hidden' }, [h(Story)]) })",
-  "app.use(pinia)",
+  'app.use(pinia)',
   "app.component('KrChoiceHand', Hand)",
-  "const story = useCheckmateChaosStoryStore(pinia)",
-  "window.__story = story",
+  'const story = useCheckmateChaosStoryStore(pinia)',
+  'window.__story = story',
   "window.__puzzles = [...PUZZLES.map(p => 'story:' + p.id), ...CARD_PUZZLES.map(p => 'card:' + p.id)]",
-  "window.__worlds = CAMPAIGNS.map(w => ({ id: w.id, pacts: w.pacts.map(p => p.id) }))",
+  'window.__worlds = CAMPAIGNS.map(w => ({ id: w.id, pacts: w.pacts.map(p => p.id) }))',
   "if (location.search.includes('puzzles')) story.open('puzzles')",
   "app.mount('#app')",
 ].join('\n')
@@ -83,13 +83,11 @@ const bundle = await build({
           { filter: /^~\/stores\/(checkmateChaosArt)$/ },
           ({ path: name }) => ({ path: name, namespace: 'art-fixture' }),
         )
-        builder.onLoad(
-          { filter: /.*/, namespace: 'art-fixture' },
-          () => ({
-            contents: 'export function useCheckmateChaosArtStore() { return { source: path => path, async load() {} } }',
-            loader: 'ts',
-          }),
-        )
+        builder.onLoad({ filter: /.*/, namespace: 'art-fixture' }, () => ({
+          contents:
+            'export function useCheckmateChaosArtStore() { return { source: path => path, async load() {} } }',
+          loader: 'ts',
+        }))
         builder.onResolve(
           { filter: /^[@~]\// },
           ({ path: name, kind, importer }) =>
@@ -114,7 +112,8 @@ const css = await postcss([tailwindcss()]).process(
 )
 const html =
   '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>' +
-  css.css + scopedStyles.join('\n') +
+  css.css +
+  scopedStyles.join('\n') +
   'html,body,#app{width:100%;height:100%;margin:0;overflow:hidden}.kr-scroll{overflow:auto}' +
   '</style></head><body><div id="app"></div><script>' +
   bundle.outputFiles[0].text.replaceAll('</script', '<\\/script') +
@@ -128,39 +127,79 @@ mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ args: ['--no-sandbox'] })
 const results = []
 try {
-  for (const [width, height] of [[390, 844], [844, 390], [768, 1024], [1440, 900]]) {
-    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      reducedMotion: 'reduce',
+    })
     const page = await context.newPage()
     const errors = []
-    page.on('pageerror', error => errors.push(error.message))
-    await page.route('https://checkmate.test/**', route => route.fulfill(
-      route.request().resourceType() === 'document'
-        ? { contentType: 'text/html', body: html }
-        : route.request().resourceType() === 'image'
-          ? { contentType: 'image/png', body: fixture }
-          : { status: 404, body: '' },
-    ))
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.route('https://checkmate.test/**', (route) =>
+      route.fulfill(
+        route.request().resourceType() === 'document'
+          ? { contentType: 'text/html', body: html }
+          : route.request().resourceType() === 'image'
+            ? { contentType: 'image/png', body: fixture }
+            : { status: 404, body: '' },
+      ),
+    )
     async function fitBoard() {
-      const board = page.getByRole('generic', { name: 'Chess challenge board' }).or(page.locator('.story-board')).first()
+      const board = page
+        .getByRole('generic', { name: 'Chess challenge board' })
+        .or(page.locator('.story-board'))
+        .first()
       await board.waitFor({ state: 'visible' })
       const box = await board.boundingBox()
-      assert.ok(box && box.width >= 180 && Math.abs(box.width - box.height) <= 2, 'playable square board')
-      assert.ok(box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1, 'board fits viewport')
+      assert.ok(
+        box && box.width >= 180 && Math.abs(box.width - box.height) <= 2,
+        'playable square board',
+      )
+      assert.ok(
+        box.x >= -1 &&
+          box.y >= -1 &&
+          box.x + box.width <= width + 1 &&
+          box.y + box.height <= height + 1,
+        'board fits viewport',
+      )
       assert.equal(await board.locator('button').count(), 64)
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      )
     }
     async function solve() {
       await page.getByRole('button', { name: 'Hint', exact: true }).click()
-      const hint = await page.locator('[role="status"]').filter({ hasText: /^Try / }).innerText()
+      const hint = await page
+        .locator('[role="status"]')
+        .filter({ hasText: /^Try / })
+        .innerText()
       const [, from, to] = hint.match(/Try ([a-h][1-8]) → ([a-h][1-8])/) ?? []
       assert.ok(from && to, hint)
-      await page.getByRole('button', { name: new RegExp('^' + to + ' ') }).click()
+      await page
+        .getByRole('button', { name: new RegExp('^' + to + ' ') })
+        .click()
       const promotion = hint.match(/promote to ([QRBN])/)
-      if (promotion) await page.getByRole('button', { name: promotion[1], exact: true }).click()
+      if (promotion)
+        await page
+          .getByRole('button', { name: promotion[1], exact: true })
+          .click()
       const pawn = hint.match(/place pawn on ([a-h][1-8])/)
-      if (pawn) await page.getByRole('button', { name: new RegExp('^' + pawn[1] + ' ') }).click()
+      if (pawn)
+        await page
+          .getByRole('button', { name: new RegExp('^' + pawn[1] + ' ') })
+          .click()
       await page.getByText('Solved!', { exact: true }).waitFor()
-      assert.equal(await page.evaluate(() => window.__story.current.result.outcome), 'success')
+      assert.equal(
+        await page.evaluate(() => window.__story.current.result.outcome),
+        'success',
+      )
     }
     try {
       await page.goto('https://checkmate.test/?puzzles')
@@ -171,7 +210,10 @@ try {
         await page.getByTestId('chaos-puzzles-' + id).click()
         await fitBoard()
         await solve()
-        if (id === ids[0]) await page.screenshot({ path: path.join(out, width + 'x' + height + '-solved.png') })
+        if (id === ids[0])
+          await page.screenshot({
+            path: path.join(out, width + 'x' + height + '-solved.png'),
+          })
         await page.getByRole('button', { name: 'More puzzles' }).click()
       }
       await page.goto('https://checkmate.test/')
@@ -188,20 +230,33 @@ try {
           }
           await page.getByRole('button', { name: 'Suggest move' }).waitFor()
           await fitBoard()
-          assert.equal(await page.evaluate(() => window.__story.story.chapter), 2)
-          await page.screenshot({ path: path.join(out, width + 'x' + height + '-' + pact + '.png') })
+          assert.equal(
+            await page.evaluate(() => window.__story.story.chapter),
+            2,
+          )
+          await page.screenshot({
+            path: path.join(out, width + 'x' + height + '-' + pact + '.png'),
+          })
           // Reset only between independent route cases; play itself used visible controls.
           await page.evaluate(() => window.__story.open('story'))
         }
       }
       assert.deepEqual(errors, [])
       results.push({ width, height, puzzles: 12, routeEntries: 6 })
-      console.log(width + 'x' + height + ': all puzzles and six campaign branches reached')
+      console.log(
+        width +
+          'x' +
+          height +
+          ': all puzzles and six campaign branches reached',
+      )
     } finally {
       await context.close()
     }
   }
 } finally {
-  writeFileSync(path.join(out, 'results.json'), JSON.stringify(results, null, 2))
+  writeFileSync(
+    path.join(out, 'results.json'),
+    JSON.stringify(results, null, 2),
+  )
   await browser.close()
 }

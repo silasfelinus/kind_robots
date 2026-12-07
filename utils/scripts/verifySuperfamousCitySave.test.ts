@@ -30,8 +30,14 @@ for (const [version, seats] of [
   assert.equal(sfParseCitySave(JSON.stringify(save))?.game, null)
   save.picks.push(sfHandCandidates(hands[1]!)[0]!)
   const game = sfCityFromPicks(save)!
-  assert.equal(game.match.content.piles.patrol.draw.length, version === 1 ? 24 : 48)
-  assert.equal(game.match.content.piles.unknown.draw.length, version === 1 ? 12 : 24)
+  assert.equal(
+    game.match.content.piles.patrol.draw.length,
+    version === 1 ? 24 : 48,
+  )
+  assert.equal(
+    game.match.content.piles.unknown.draw.length,
+    version === 1 ? 12 : 24,
+  )
   const apply = (event: SfCityEvent) => {
     assert.ok(sfApplyCityEvent(game, event))
     save.events.push(event)

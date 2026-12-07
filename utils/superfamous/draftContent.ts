@@ -440,7 +440,5 @@ export function sfReleaseContent(
 export function sfEncounterCard(family: 'unknown' | 'patrol', id: string) {
   return (
     family === 'unknown' ? SF_EXPANDED_UNKNOWN_DECK : SF_EXPANDED_PATROL_DECK
-  ).find(
-    (card) => card.id === id,
-  )
+  ).find((card) => card.id === id)
 }

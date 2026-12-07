@@ -97,7 +97,7 @@ export const SF_NEW_PATROL_ENCOUNTERS: readonly SfEncounter[] = [
   encounter(
     'neon-blackout',
     'The Neon Blackout',
-    'An arcade\'s high-score cabinet is siphoning power from the entire block.',
+    "An arcade's high-score cabinet is siphoning power from the entire block.",
     'districts/neon-arcade',
     'Disconnect the machine and restore the neighborhood.',
     'Use the stored power for a record-breaking publicity stunt.',
@@ -148,7 +148,7 @@ export const SF_NEW_PATROL_ENCOUNTERS: readonly SfEncounter[] = [
     'A driverless bus is taking sleeping passengers on a tour of its own dreams.',
     'incidents/monorail',
     'Wake the bus and deliver every passenger.',
-    'Sell the bus\'s unusual route as a premium tour.',
+    "Sell the bus's unusual route as a premium tour.",
   ),
   encounter(
     'emergency-premiere',
@@ -179,7 +179,7 @@ export const SF_NEW_UNKNOWN_ENCOUNTERS: readonly SfEncounter[] = [
   ),
   encounter(
     'unknown-future-obituary',
-    'Tomorrow\'s Obituary',
+    "Tomorrow's Obituary",
     'A newspaper prints the obituary of a person who is standing in front of you.',
     'districts/media-spire',
     'Find the person and avert their predicted fate.',
@@ -219,7 +219,7 @@ export const SF_NEW_UNKNOWN_ENCOUNTERS: readonly SfEncounter[] = [
   ),
   encounter(
     'unknown-moon-witness',
-    'The Moon\'s Witness',
+    "The Moon's Witness",
     'A small moon fragment insists it witnessed a crime but will speak only in riddles.',
     'districts/neon-arcade',
     'Solve the riddles and share the evidence.',
@@ -228,7 +228,7 @@ export const SF_NEW_UNKNOWN_ENCOUNTERS: readonly SfEncounter[] = [
   encounter(
     'unknown-shadow-exchange',
     'The Shadow Exchange',
-    'People\'s shadows are trading places at a shuttered market stall.',
+    "People's shadows are trading places at a shuttered market stall.",
     'districts/night-bazaar',
     'Restore every shadow to its willing owner.',
     'Trade for a more impressive shadow.',
@@ -254,7 +254,7 @@ export const SF_NEW_UNKNOWN_ENCOUNTERS: readonly SfEncounter[] = [
     'The Underwater Sun',
     'A tiny sun rises at the bottom of the harbor, warming the water from below.',
     'districts/academy-docks',
-    'Move it before the harbor\'s ecosystem suffers.',
+    "Move it before the harbor's ecosystem suffers.",
     'Sell its light to a waterfront resort.',
   ),
   encounter(
@@ -263,6 +263,6 @@ export const SF_NEW_UNKNOWN_ENCOUNTERS: readonly SfEncounter[] = [
     'An uncanny visitor consumes the names on plaques and signs but leaves the people unharmed.',
     'districts/labor-museum',
     'Teach it a new language and restore the names.',
-    'Feed it a rival\'s publicity materials.',
+    "Feed it a rival's publicity materials.",
   ),
 ]

@@ -121,6 +121,7 @@ import {
   type PlumberRunMemory,
   type PlumberSave,
   type PlumberSlot,
+  type PlumberTool,
 } from './savePlumberSave'
 import {
   completionPercent,
@@ -226,6 +227,16 @@ const TALL = 20
 const HERO_SPRITE = 36
 const START_LIVES = 3
 const HEARTS = 3
+const CHANDLER_STOCK = [
+  { item: 'tidecoat', label: 'Tidecoat vial', price: 20 },
+  { item: 'springstep', label: 'Springstep vial', price: 20 },
+  { item: 'gurgle-whistle', label: 'Gurgle Whistle', price: 15 },
+  { item: 'spare-heart', label: 'Spare Heart', price: 15 },
+] as const satisfies readonly {
+  item: PlumberTool
+  label: string
+  price: number
+}[]
 const LAST_WORLD = stageWorld(CAMPAIGN[CAMPAIGN.length - 1]!.code)
 
 /** The opening: painted cutscene, then two caption lines; `{name}` is the heroine. */
@@ -342,6 +353,7 @@ type Mode =
   | 'select'
   | 'name'
   | 'map'
+  | 'shop'
   | 'story'
   | 'intro'
   | 'play'
@@ -881,7 +893,14 @@ export class PlumberRun implements ArcadeGameInstance {
   /** This slot's memory: stages cleared by normal and secret exits, deaths, play time. */
   done = new Set<string>()
   chapelCaches = new Set<string>()
-  toolRoll: PlumberPower[] = []
+  toolRoll: PlumberTool[] = []
+  spareHeart = false
+  private heartCapacity = HEARTS
+  shopCursor = 0
+  shopNotice = ''
+  get shopkeeper() {
+    return this.done.has('2-castle') ? 'Captain Barnaclejack' : 'Chandler'
+  }
   private chapelCacheRun = false
   /** World 1 courses cleared when she last picked a Tinker's Cottage pipe. */
   cottage = 0
@@ -1295,6 +1314,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.done = new Set(slot?.done ?? [])
     this.chapelCaches = new Set(slot?.chapelCaches ?? [])
     this.toolRoll = [...(slot?.toolRoll ?? [])]
+    this.spareHeart = slot?.spareHeart === true
     this.cottage = slot?.cottage ?? 0
     this.cottageRetry = slot?.cottageRetry ?? 0
     this.secrets = new Set(slot?.secrets ?? [])
@@ -1351,6 +1371,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ? { chapelCaches: [...this.chapelCaches] }
         : {}),
       ...(this.toolRoll.length ? { toolRoll: [...this.toolRoll] } : {}),
+      ...(this.spareHeart ? { spareHeart: true as const } : {}),
       ...(this.cottage ? { cottage: this.cottage } : {}),
       ...(this.cottageRetry ? { cottageRetry: this.cottageRetry } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
@@ -1433,6 +1454,8 @@ export class PlumberRun implements ArcadeGameInstance {
         return this.updateFiles(keys)
       case 'map':
         return this.updateMap(keys)
+      case 'shop':
+        return this.updateShop(keys)
       case 'select':
         return this.updateSelect(keys)
       case 'name':
@@ -1598,10 +1621,22 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     if (keys.pressed.x && this.toolRoll.length) {
-      const vial = this.toolRoll.shift()!
-      if (this.power && this.power !== vial && !this.reserve)
-        this.reserve = this.power
-      this.power = vial
+      const item = this.toolRoll[0]!
+      if (
+        (item === 'spare-heart' && this.spareHeart) ||
+        (item === 'gurgle-whistle' && this.travelWithGurgle)
+      ) {
+        this.sound.play('warn')
+        return
+      }
+      this.toolRoll.shift()
+      if (item === 'spare-heart') this.spareHeart = true
+      else if (item === 'gurgle-whistle') this.travelWithGurgle = true
+      else {
+        if (this.power && this.power !== item && !this.reserve)
+          this.reserve = this.power
+        this.power = item
+      }
       this.remember()
       playPlumberCue(this.sound, 'power')
       return
@@ -1641,6 +1676,13 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!(keys.pressed.a || keys.pressed.start)) return
     const node = mapNode(this.mapNodeId)
     if (!node || node.kind === 'start') return
+    if (node.id === '2-s') {
+      this.shopCursor = 0
+      this.shopNotice = ''
+      this.sound.play('level')
+      this.setMode('shop')
+      return
+    }
     if (node.id === TINKERS_COTTAGE.code) {
       this.sound.play('level')
       this.loadDef(TINKERS_COTTAGE)
@@ -1655,7 +1697,9 @@ export class PlumberRun implements ArcadeGameInstance {
           ? chapelCacheCourse(node.id)
           : undefined
       this.loadDef(cache ?? optional)
+      this.applySpareHeart()
       this.watchStage()
+      this.remember()
       this.setMode('intro', 150)
       return
     }
@@ -1667,6 +1711,45 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.sound.play('level')
     this.beginStage(CAMPAIGN.findIndex((s) => s.code === node.stage))
+  }
+
+  private updateShop(keys: InputFrame) {
+    if (keys.pressed.b) {
+      this.enterMap()
+      return
+    }
+    if (keys.pressed.up || keys.pressed.down) {
+      const count = CHANDLER_STOCK.length
+      const delta = keys.pressed.up ? count - 1 : 1
+      this.shopCursor = (this.shopCursor + delta) % count
+      this.shopNotice = ''
+      this.sound.play('blip')
+      return
+    }
+    if (!(keys.pressed.a || keys.pressed.start)) return
+    const offer = CHANDLER_STOCK[this.shopCursor]!
+    if (this.toolRoll.length >= TOOL_ROLL_CAPACITY) {
+      this.shopNotice = 'Tool roll full. Use an item on the map.'
+      this.sound.play('warn')
+      return
+    }
+    if (this.tokens < offer.price) {
+      this.shopNotice = 'Not enough tokens.'
+      this.sound.play('warn')
+      return
+    }
+    this.tokens -= offer.price
+    this.toolRoll.push(offer.item)
+    this.shopNotice = offer.label + ' added to the tool roll.'
+    this.remember()
+    this.sound.play('pickup')
+  }
+
+  private applySpareHeart() {
+    if (!this.spareHeart) return
+    this.spareHeart = false
+    this.heartCapacity = HEARTS + 1
+    this.hearts = this.heartCapacity
   }
 
   private updateSelect(keys: InputFrame) {
@@ -1811,6 +1894,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private beginStage(index: number) {
     this.stageIndex = index
     this.loadStage(index)
+    this.applySpareHeart()
     this.watchStage()
     const node = stageNode(this.stage.code)
     if (node) this.mapNodeId = node.id
@@ -2599,6 +2683,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.jumpBuffer = 0
     this.grace = 0
     this.pilotPressureEscape = 0
+    this.heartCapacity = HEARTS
     this.hearts = HEARTS
     this.airPressure = AIR_PRESSURE_CAPACITY
     this.airDockActive = false
@@ -5586,7 +5671,7 @@ export class PlumberRun implements ArcadeGameInstance {
       pickup.taken = true
       this.score += 100
       if (pickup.kind === 'heart')
-        this.hearts = Math.min(HEARTS, this.hearts + 1)
+        this.hearts = Math.min(this.heartCapacity, this.hearts + 1)
       else {
         // Already powered: the power she had is banked in the reserve box.
         if (this.power) this.reserve = this.power
@@ -8023,6 +8108,8 @@ export class PlumberRun implements ArcadeGameInstance {
         return this.renderFiles(g)
       case 'map':
         return this.renderMap(g)
+      case 'shop':
+        return this.renderShop(g)
       case 'select':
         return this.renderSelect(g)
       case 'name':
@@ -8315,6 +8402,43 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  private renderShop(g: CanvasRenderingContext2D) {
+    this.renderMap(g)
+    g.fillStyle = 'rgba(12, 30, 42, 0.96)'
+    g.beginPath()
+    g.roundRect(16, 9, W - 32, H - 18, 12)
+    g.fill()
+    this.text(g, "CHANDLER'S SHOP", W / 2, 32, 20, '#ffd98a')
+    this.text(g, this.shopkeeper, W / 2, 51, 12)
+    this.text(
+      g,
+      `TOKENS ${this.tokens}   ·   TOOL ROLL ${this.toolRoll.length}/6`,
+      W / 2,
+      70,
+      12,
+    )
+    for (const [i, offer] of CHANDLER_STOCK.entries()) {
+      const y = 80 + i * 31
+      const selected = i === this.shopCursor
+      g.fillStyle = selected ? '#357d81' : '#234653'
+      g.beginPath()
+      g.roundRect(30, y, W - 60, 27, 5)
+      g.fill()
+      this.text(g, offer.label, 46, y + 18, 13, '#fff4dc', 'left')
+      this.text(
+        g,
+        `${offer.price} tokens`,
+        W - 46,
+        y + 18,
+        12,
+        this.tokens >= offer.price ? '#ffd98a' : '#ee9c9c',
+        'right',
+      )
+    }
+    this.text(g, this.shopNotice || 'Use purchases on the map.', W / 2, 220, 11)
+    this.text(g, 'UP / DOWN  SELECT    A  BUY    B  LEAVE', W / 2, 246, 11)
+  }
+
   private renderMap(g: CanvasRenderingContext2D) {
     const here = mapNode(this.mapNodeId)!
     const world = here.world
@@ -8499,7 +8623,7 @@ export class PlumberRun implements ArcadeGameInstance {
       '#ffd98a',
       'right',
     )
-    const powerLabel = (power: PlumberPower | null) =>
+    const powerLabel = (power: PlumberTool | null) =>
       power ? power.replaceAll('-', ' ').toUpperCase() : 'EMPTY'
     this.text(
       g,
@@ -8515,7 +8639,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.toolRoll.length)
       this.text(
         g,
-        `X  USE ${powerLabel(this.toolRoll[0]!)} VIAL (${this.toolRoll.length})`,
+        `X  USE ${powerLabel(this.toolRoll[0]!)} (${this.toolRoll.length})`,
         10,
         H - 4,
         8,
@@ -12030,8 +12154,8 @@ export class PlumberRun implements ArcadeGameInstance {
     const wide = g.measureText(title).width
     const size = wide > 172 ? Math.max(8, (12 * 172) / wide) : 12
     this.text(g, title, 10, 17, size, '#fff1ce', 'left')
-    for (let i = 0; i < HEARTS; i++) {
-      const x = 196 + i * 16
+    for (let i = 0; i < this.heartCapacity; i++) {
+      const x = 196 + i * (this.heartCapacity > HEARTS ? 12 : 16)
       g.fillStyle = i < this.hearts ? '#ef5d7a' : 'rgba(255,255,255,0.25)'
       g.beginPath()
       g.moveTo(x, 9)

@@ -33,24 +33,29 @@
         </template>
         <template v-else>
           <li>
-            Draft a hero. In play, build attack, guard and gold from your hand.
+            Draft a crew of two delvers. In play, build attack, guard and gold
+            from your hand.
           </li>
           <li>
-            Fight monsters or explore rooms, then buy cards and spend XP to
-            evolve.
+            Defeat any monster whose strength your attack meets: its trophy card
+            joins your deck, worth renown and playable for free. Spare attack
+            can take another. Guard opens rooms for gold.
           </li>
           <li>
-            End your turn to let rivals act. Earn loot and XP while avoiding
-            wounds; the final score determines the winner.
+            Buy cards, or upgrade one for 3 gold (then 5) and a buy. Bosses and
+            the toughest monsters also award a free upgrade.
           </li>
+          <li>Most renown on the trophies you own at the end wins.</li>
           <li v-if="mode === 'online'">
             Invite accepted friends, wait for them to accept, and start. Return
             via the inbox whenever it is your turn; catch-up shows missed moves.
           </li>
         </template>
         <li>
-          Use Deck / tiers to inspect your cards and their three evolutions.
-          Evolution costs 3 XP then 5 XP.
+          Use Deck / tiers to inspect your cards and their three tiers.
+          <template v-if="mode === 'solo'">
+            Evolution costs 3 XP then 5 XP.
+          </template>
         </li>
       </ol>
       <form method="dialog">

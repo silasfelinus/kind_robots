@@ -7,6 +7,7 @@ on:
       - 'utils/arcade/games/savePlumberPreview.ts'
       - 'utils/arcade/games/savePlumberWorlds.ts'
       - 'utils/arcade/games/savePlumberOverworld.ts'
+      - 'utils/arcade/games/savePlumberSave.ts'
       - 'utils/arcade/games/savePlumberGen2Worlds.json'
       - 'components/arcade/plumber-level-maker.vue'
       - 'components/arcade/plumber-maker-sidebar.vue'
@@ -39,6 +40,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCottage.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberInventory.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRustValve.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberValveLock.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberTideLocks.test.ts'
@@ -72,6 +74,8 @@ jobs:
         run: npx tsx utils/scripts/verifySavePlumberMovementReplay.test.ts
       - name: Verify overworld exits, progression and save round trips
         run: npx tsx utils/scripts/verifySavePlumberOverworld.test.ts
+      - name: Verify map inventory and Chandler shop purchase and save restoration
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberInventory.test.ts
       - name: Time World 1 routes against beat-sheet targets
         run: npx tsx utils/scripts/reportSavePlumberWorldOneTiming.ts
       - name: Verify secret routes are physically reachable

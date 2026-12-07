@@ -7,7 +7,7 @@ import {
   parseDeepheartModes,
   type DeepheartBackup,
 } from '~/utils/deepheart/accountBackup'
-import { achievementsProven } from '~/utils/deepheart/achievements'
+import { achievementsProven, modeVictoryAchievements } from '~/utils/deepheart/achievements'
 import { modeQuestProgress } from '~/utils/deepheart/modeQuestProgress'
 import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'
 import {
@@ -175,13 +175,24 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     quests.record(QUEST_GAME, 'solo-delve-victory', delta.soloVictories)
     quests.record(QUEST_GAME, 'cpu-delve-finished', delta.cpuFinished)
     quests.record(QUEST_GAME, 'cpu-delve-victory', delta.cpuVictories)
+    awardModeVictories(modeVictoryAchievements(delta))
+  }
+
+  function awardModeVictories(codes: ReturnType<typeof modeVictoryAchievements>) {
+    if (!codes.length) return
+    const achievements = useAchievementStore()
+    for (const code of codes) {
+      if (!achievements.hasEarnedCode(code))
+        void achievements.rewardAchievementByCode(code)
+    }
   }
 
   function recordOnlineQuestOutcomes(rows: unknown[]) {
     for (const row of rows) {
       const credit = deepheartOnlineQuestCredit(row)
-      if (credit)
-        quests.recordReceipt(QUEST_GAME, credit.receipt, credit.metrics)
+      if (!credit) continue
+      quests.recordReceipt(QUEST_GAME, credit.receipt, credit.metrics)
+      awardModeVictories(modeVictoryAchievements({ onlineVictory: credit.metrics.includes('online-delve-victory') }))
     }
   }
 

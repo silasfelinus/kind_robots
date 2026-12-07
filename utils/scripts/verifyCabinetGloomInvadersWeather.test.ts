@@ -1300,3 +1300,110 @@ for (let wave = 1; wave <= 18; wave++) {
   assert.equal(next.leap, 1)
   assert.equal(next.charms, 0)
 }
+
+
+// Autumn and winter rules: test the live collision and control paths.
+{
+  type WeatherGame = Game & {
+    snow: number[]
+    scarecrow: number
+    captured: Map<unknown, Cloud>
+    moonX(): number
+    dropAlive(d: ReturnType<typeof newDrop>): boolean
+    landed(x: number): void
+    shine(lance: boolean): void
+    movePlayer(input: ReturnType<typeof emptyInput>): void
+    advanceBeam(beam: { x: number; y: number; half: number; pierce: boolean; helper: boolean }): boolean
+    finishBoss(): void
+    startBoss(): void
+    ending: { festival: boolean } | null
+    charms: number
+    clearWave(): void
+    umbrellas: Array<{ cells: boolean[] }>
+  }
+  const game = open() as unknown as WeatherGame
+  game.chooseMode('calendar')
+  game.startWave(19)
+  calm(game)
+  const fog = alive(game).find((c) => c.kind === 'fogVeil')!
+  game.advanceBeam({ x: fog.x - 8, y: fog.y + 10, half: 0, pierce: false, helper: false })
+  assert.ok(fog.flash > 0 && fog.alive, 'a near miss reveals fog without cheering it')
+
+  game.startWave(20)
+  calm(game)
+  const cloud = alive(game)[0]!
+  cloud.x = game.moonX() - 80
+  game.cheer(cloud)
+  assert.ok(cloud.alive, 'Harvest Moon blocks cheering outside its light')
+  cloud.x = game.moonX() - cloud.w / 2
+  game.cheer(cloud)
+  assert.equal(cloud.alive, false)
+
+  game.startWave(22)
+  calm(game)
+  const tractor = alive(game).find((c) => c.kind === 'tractor')!
+  tractor.tell = 1
+  tractor.tellKind = 'straight'
+  game.update(frame())
+  assert.equal(game.captured.size, 1)
+  game.cheer(tractor)
+  assert.equal(game.captured.size, 0)
+
+  game.startWave(23)
+  calm(game)
+  assert.equal(game.scarecrow, 3)
+  game.shine(false)
+  assert.equal(game.helperBeams.length, 1)
+  for (let i = 0; i < 3; i++) game.landed(W / 2)
+  assert.equal(game.scarecrow, 0)
+
+  game.startWave(28)
+  game.px = plotCenter(5)
+  assert.equal(game.dropAlive(newDrop('snow', game.px, 367, 1)), false)
+  assert.equal(game.snow[5], 1)
+  const before = game.px
+  game.movePlayer(frame({ held: ['right'] }))
+  assert.ok(game.px - before < 2)
+  game.shine(false)
+  assert.equal(game.snow[5], 0)
+
+  game.startWave(29)
+  game.px = plotCenter(4)
+  game.shine(false)
+  assert.equal(game.beam?.half, 2, 'lanterns widen a sunbeam in their lane')
+  game.startWave(32)
+  assert.ok(game.snow.every((n) => n === 2))
+  game.snow.fill(0)
+  const score = game.score
+  game.clearWave()
+  assert.equal(game.score - score, 3200 + 1000)
+
+  game.startWave(35)
+  game.umbrellas[0]!.cells.fill(false)
+  game.clearWave()
+  assert.equal(game.charms & (1 << 11), 0, 'missing cover forfeits the charm')
+  game.startWave(36)
+  game.startBoss()
+  game.finishBoss()
+  assert.equal(game.ending?.festival, false, 'ordinary completion has its own ending')
+  game.render(fakeCtx)
+  assert.equal(readGloomCalendarSave({ v: 1, run: { wave: 37, score: 0, lives: 3, charms: 4094 } }), null)
+}
+
+// Real resumed pilots start at a season checkpoint and advance without staged transitions.
+for (const wave of [19, 28]) {
+  const game = gloomInvaders.create({
+    rng: mulberry32(181 + wave),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    resume: { v: 1, run: { wave, score: 0, lives: 3 } },
+  }) as unknown as Game
+  let ticks = 0
+  while (!game.over && game.level < wave + 9 && ticks < 60 * 60 * 40) {
+    game.update(game.demoInput())
+    ticks++
+  }
+  assert.ok(game.over || game.level >= wave + 9)
+  console.log('Gloom late-season pilot:', JSON.stringify({ start: wave, level: game.level, over: game.over, ticks, score: game.score }))
+}

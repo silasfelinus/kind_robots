@@ -1508,10 +1508,13 @@ class GloomInvaders implements ArcadeGameInstance {
   }
 
   private shine(lance: boolean) {
+    const lantern = this.front.id === 'december-front-2' && [1, 4, 7, 10].some((i) =>
+      Math.abs(this.px - plotCenter(i)) < 13
+    )
     const shot: Beam = {
       x: this.px,
       y: PLAYER_Y - 10,
-      half: lance ? LANCE_HALF : 0,
+      half: lance ? LANCE_HALF : lantern ? 2 : 0,
       pierce: lance,
       helper: false,
       hit: lance ? new Set() : undefined,
@@ -1660,6 +1663,8 @@ class GloomInvaders implements ArcadeGameInstance {
 
   /** A cloud turns happy: points, a smiling cloud, and rain for the plot below. */
   private cheer(cloud: Cloud) {
+    if (this.front.id === 'september-front-2' &&
+      Math.abs(cloud.x + cloud.w / 2 - this.moonX()) > 34) return
     if (cloud.alive && this.mode === 'calendar')
       this.seedProgress.seeds = Math.min(9999, this.seedProgress.seeds + 1)
     for (const [umbrella, owner] of this.captured) {
@@ -1973,7 +1978,8 @@ class GloomInvaders implements ArcadeGameInstance {
     if (--this.dropTimer > 0) return
     this.dropTimer = Math.round(levelCurve(this.level, GLOOM_CURVES.dropEvery))
     const maxDrops = Math.round(levelCurve(this.level, GLOOM_CURVES.maxDrops))
-    if (this.boss && this.boss.phase !== 2) return
+    if (this.boss && this.boss.phase !== 2 &&
+      !(this.boss.kind === 'gloom' && this.boss.phase === 1)) return
     if (this.weather) this.weatherDrop(maxDrops)
     else this.classicDrop(maxDrops)
   }
@@ -2422,7 +2428,7 @@ class GloomInvaders implements ArcadeGameInstance {
     }]
     if (b.phase === 2 || (b.phase === 3 && b.kind === 'mother')) return []
     if (b.kind === 'twister') {
-      if (b.phase === 3) return [{ x: this.twisterX(), y: PLAYER_Y - 44, half: 13, index: -1 }]
+      if (b.phase === 3) return [{ x: this.twisterX(), y: PLAYER_Y - 18, half: 13, index: -1 }]
       return b.nodes.flatMap((hp, index) => {
         const angle = b.ticks / 54 + index * Math.PI / 3
         return hp > 0 ? [{ x: this.twisterX() + Math.cos(angle) * 37,
@@ -2636,6 +2642,8 @@ class GloomInvaders implements ArcadeGameInstance {
 
   private beginEnding(festival: boolean) {
     this.ending = { festival, ticks: 0 }
+    this.seedShed = null
+    this.dead = 0
     this.front = calendarFront(1)
     this.clouds = []
     this.boss = null
@@ -3088,7 +3096,12 @@ class GloomInvaders implements ArcadeGameInstance {
     if (this.boss) this.renderBoss(g)
     if (this.rainbowArc) this.renderRainbowArc(g)
     for (const cloud of this.clouds) {
-      if (cloud.alive) this.renderCloud(g, cloud)
+      if (cloud.alive) {
+        if (this.front.id === 'november-front-2')
+          g.globalAlpha = Math.max(0.4, 1 - this.frontTicks / 7000)
+        this.renderCloud(g, cloud)
+        g.globalAlpha = 1
+      }
     }
     for (const h of this.happies) this.renderHappy(g, h)
     for (const kite of this.kites) this.renderKite(g, kite)
@@ -3215,6 +3228,14 @@ class GloomInvaders implements ArcadeGameInstance {
   }
 
   private renderLateWeather(g: CanvasRenderingContext2D) {
+    if (this.front.id.startsWith('october-')) {
+      for (let i = 0; i < 22; i++) {
+        const y = (i * 29 + this.tick * 0.65) % (GROUND_Y - 20)
+        const x = (W + i * 43 + Math.sin(y / 28 + i) * 32 + this.tick * 0.18) % W
+        g.fillStyle = RAMPS.rust[i % 2 ? 2 : 3]
+        g.fillRect(x, y + 20, 3, 2)
+      }
+    }
     if (this.front.id === 'september-front-2') {
       const x = this.moonX()
       g.fillStyle = rgba(RAMPS.cream[4], 0.17)

@@ -1002,6 +1002,8 @@ const alive = (game: Game) => game.clouds.filter((c) => c.alive)
       for (let i = 0; i < 6; i++) assert.equal(hit(144, 86), false)
     }
     assert.equal(game.boss, null)
+    game.render(fakeCtx)
+    game.update(frame({ pressed: ['start'] }))
     assert.equal(game.level, wave + 1)
   }
 }
@@ -1051,4 +1053,70 @@ console.log('gloom invaders weather and garden + spring/summer calendar: ok')
   game.chooseMode('classic')
   calm(game)
   assert.ok(alive(game).every((cloud) => cloud.kind !== 'windSock'))
+}
+
+// The Seed Shed: shop freezes play, purchases are capped, and season checkpoints retain upgrades.
+{
+  const game = open() as Game & { save: unknown }
+  game.chooseMode('calendar')
+  game.startWave(9)
+  calm(game)
+  const state = game as unknown as {
+    seedProgress: { seeds: number; plots: number; cover: number; lance: number; hint: boolean }
+    seedShed: { cursor: number; next: number; message: string } | null
+    lanceCharge: number
+  }
+  const cloud = alive(game)[0]!
+  game.cheer(cloud)
+  assert.equal(state.seedProgress.seeds, 1)
+  state.seedProgress.seeds = 400
+  state.seedShed = { cursor: 0, next: 10, message: 'TEST' }
+  const buy = () => game.update(frame({ pressed: ['a'] }))
+  buy()
+  assert.equal(state.seedProgress.plots, 1)
+  assert.equal(state.seedProgress.seeds, 345)
+  for (let i = 0; i < 3; i++) buy()
+  assert.equal(state.seedProgress.plots, 3)
+  assert.equal(state.seedProgress.seeds, 235, 'the cap prevents overspending')
+  game.update(frame({ pressed: ['down'] }))
+  buy()
+  assert.equal(state.seedProgress.cover, 1)
+  game.update(frame({ pressed: ['down'] }))
+  buy()
+  assert.equal(state.lanceCharge, LANCE_CHARGE - 6)
+  game.update(frame({ pressed: ['down'] }))
+  const lives = game.lives
+  buy()
+  assert.equal(game.lives, lives, 'insufficient seeds cannot purchase a life')
+  game.update(frame({ pressed: ['down'] }))
+  buy()
+  assert.equal(state.seedProgress.hint, true)
+  game.render(fakeCtx)
+  game.update(frame({ pressed: ['start'] }))
+  assert.equal(game.level, 10)
+  assert.equal(state.seedShed, null)
+  assert.equal(game.plots.filter((p) => p.helper).length, 3)
+  const resumed = gloomInvaders.create({
+    rng: mulberry32(81), sound: quiet, demo: false, hiScore: 0, resume: game.save,
+  }) as unknown as Game
+  assert.equal(resumed.level, 10)
+  assert.equal(resumed.plots.filter((p) => p.helper).length, 3)
+  assert.equal((resumed as unknown as typeof state).lanceCharge, LANCE_CHARGE - 6)
+  game.chooseMode('classic')
+  assert.equal(state.lanceCharge, LANCE_CHARGE)
+  assert.equal(state.seedProgress.seeds, 0)
+  assert.equal(readGloomCalendarSave({ v: 1, run: { wave: 10, score: 0, lives: 3, shed: { seeds: -1, plots: 0, cover: 0, lance: 0, hint: false } } }), null)
+}
+
+// Exercise every authored front with seeded gameplay and headless rendering.
+for (let wave = 1; wave <= 18; wave++) {
+  const game = open({ seed: wave + 100 })
+  game.chooseMode('calendar')
+  game.startWave(wave)
+  for (let tick = 0; tick < 600 && !game.over; tick++) {
+    game.update(game.demoInput())
+    if (tick % 60 === 0) game.render(fakeCtx)
+  }
+  assert.ok(Number.isFinite(game.score), 'front score remains finite')
+  game.render(fakeCtx)
 }

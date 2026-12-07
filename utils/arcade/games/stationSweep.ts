@@ -561,7 +561,11 @@ function newBoss(kind: BossKind, x: number): Boss {
       ? NEST_MOTHER.hp
       : kind === 'motherGloop'
         ? MOTHER_GLOOP.hp
-        : kind === 'professorPuff' ? PROFESSOR_PUFF.hp : kind === 'cargoCrab' ? CARGO_CRAB.hp : KRAKEN.hp
+        : kind === 'professorPuff'
+          ? PROFESSOR_PUFF.hp
+          : kind === 'cargoCrab'
+            ? CARGO_CRAB.hp
+            : KRAKEN.hp
   return {
     kind,
     x,
@@ -1678,7 +1682,11 @@ class StationSweep implements ArcadeGameInstance {
           newBoss(boss, boss === 'kraken' ? KRAKEN.bigMachine : 300),
         )
         if (boss === 'professorPuff' || boss === 'cargoCrab') {
-          deck.drops.push({ x: 85, tool: boss === 'professorPuff' ? 'steam' : 'bubble', life: Infinity })
+          deck.drops.push({
+            x: 85,
+            tool: boss === 'professorPuff' ? 'steam' : 'bubble',
+            life: Infinity,
+          })
           deck.telescope ||= boss === 'professorPuff'
         }
         break
@@ -2355,7 +2363,12 @@ class StationSweep implements ArcadeGameInstance {
       c.tell = 0
     }
     for (const queen of this.cur.bosses)
-      if (queen.kind === 'cargoCrab' && queen.phase === 3 && Math.abs(queen.x - b.x) < BUBBLE.radius + 45) queen.stun = 180
+      if (
+        queen.kind === 'cargoCrab' &&
+        queen.phase === 3 &&
+        Math.abs(queen.x - b.x) < BUBBLE.radius + 45
+      )
+        queen.stun = 180
     this.sparkle(b.x, b.y, 12, [RAMPS.water[3], RAMPS.water[4], '#ffffff'])
     this.sound.play('pop')
   }
@@ -2578,7 +2591,9 @@ class StationSweep implements ArcadeGameInstance {
       const ownsAir =
         (c.kind === 'crawler' && c.stage < 2) ||
         c.kind === 'gloop' ||
-        c.kind === 'mimic' || c.kind === 'lampMoth' || c.kind === 'hopper' ||
+        c.kind === 'mimic' ||
+        c.kind === 'lampMoth' ||
+        c.kind === 'hopper' ||
         (c.kind === 'roller' && c.stage === 2)
       if (airborne && !ownsAir) {
         this.fall(c)
@@ -2629,7 +2644,11 @@ class StationSweep implements ArcadeGameInstance {
     } else if (c.kind === 'hopper') {
       if (c.y < FLOOR || c.vy < 0) this.fall(c)
       else if (c.tell > 0) {
-        if (--c.tell === 0) { c.vx = dir * 2.2; c.vy = -4.7; c.cool = 55 }
+        if (--c.tell === 0) {
+          c.vx = dir * 2.2
+          c.vy = -4.7
+          c.cool = 55
+        }
       } else if (c.cool === 0) c.tell = 20
       this.contact(c, mops)
     } else if (c.kind === 'ventEel') {
@@ -2643,10 +2662,20 @@ class StationSweep implements ArcadeGameInstance {
         if (--c.tell === 0) c.cool = 65
       } else if (c.cool > 30 || prey.bin === 0) c.x += dir * 1.6
       else if (c.cool === 0) c.tell = 24
-      if (this.touching(c, prey) && prey.bin > 0 && this.critters.length < DECK_CRITTER_CAP && c.cool > 30) {
+      if (
+        this.touching(c, prey) &&
+        prey.bin > 0 &&
+        this.critters.length < DECK_CRITTER_CAP &&
+        c.cool > 30
+      ) {
         prey.bin--
         prey.binCredits = Math.max(0, prey.binCredits - 2)
-        const escaped = newCritter('roller', 0, Math.max(12, Math.min(this.deckW - 12, c.x - dir * 25)), FLOOR)
+        const escaped = newCritter(
+          'roller',
+          0,
+          Math.max(12, Math.min(this.deckW - 12, c.x - dir * 25)),
+          FLOOR,
+        )
         this.critters.push(escaped)
         c.cool = 30
         this.sound.play('warn')
@@ -3547,18 +3576,41 @@ class StationSweep implements ArcadeGameInstance {
     if (b.stun > 0) b.stun--
     if (b.kind === 'professorPuff') {
       b.x = this.deckW / 2 + Math.sin(b.t / 95) * 100
-      if (b.phase === 2 && !this.cur.drops.some((d) => d.tool === 'steam') && !mops.some((m) => m.tool === 'steam'))
+      if (
+        b.phase === 2 &&
+        !this.cur.drops.some((d) => d.tool === 'steam') &&
+        !mops.some((m) => m.tool === 'steam')
+      )
         this.cur.drops.push({ x: 85, tool: 'steam', life: Infinity })
       if (b.phase === 2 && b.t % 95 === 0 && this.spores.length < 8)
-        this.addSpore(Math.max(65, Math.min(this.deckW - 30, b.x + Math.sin(b.t) * 85)), 32)
-      if (b.phase === 3 && this.cur.telescope && Math.abs(this.telescopeX(this.cur) - b.x) < 35) b.stun = 85
+        this.addSpore(
+          Math.max(65, Math.min(this.deckW - 30, b.x + Math.sin(b.t) * 85)),
+          32,
+        )
+      if (
+        b.phase === 3 &&
+        this.cur.telescope &&
+        Math.abs(this.telescopeX(this.cur) - b.x) < 35
+      )
+        b.stun = 85
     } else {
-      if (b.phase === 2 && !this.cur.airlocks.length) this.cur.airlocks = [85, this.deckW - 50]
-      if (b.phase === 3 && b.stun === 0 && !this.cur.drops.some((d) => d.tool === 'bubble') && !mops.some((m) => m.tool === 'bubble'))
+      if (b.phase === 2 && !this.cur.airlocks.length)
+        this.cur.airlocks = [85, this.deckW - 50]
+      if (
+        b.phase === 3 &&
+        b.stun === 0 &&
+        !this.cur.drops.some((d) => d.tool === 'bubble') &&
+        !mops.some((m) => m.tool === 'bubble')
+      )
         this.cur.drops.push({ x: 85, tool: 'bubble', life: Infinity })
       if (b.phase === 1 && b.t % 100 === 65)
-        for (const m of mops) if (Math.abs(m.x - b.x) < 80 && m.y > FLOOR - 24) this.damage(m, 12)
-      if (b.phase === 2 && b.t % 120 === 0) b.x = Math.max(130, Math.min(this.deckW - 80, b.x + (Math.sin(b.t) > 0 ? 40 : -40)))
+        for (const m of mops)
+          if (Math.abs(m.x - b.x) < 80 && m.y > FLOOR - 24) this.damage(m, 12)
+      if (b.phase === 2 && b.t % 120 === 0)
+        b.x = Math.max(
+          130,
+          Math.min(this.deckW - 80, b.x + (Math.sin(b.t) > 0 ? 40 : -40)),
+        )
     }
   }
 
@@ -3743,8 +3795,20 @@ class StationSweep implements ArcadeGameInstance {
   /** A beam on a boss: the Kraken's head clangs off unless steam has softened it. */
   private strikeBoss(b: Boss, x: number, y: number, damage: number, vx = 0) {
     if (b.kind === 'professorPuff' || b.kind === 'cargoCrab') {
-      const visible = b.kind !== 'professorPuff' || b.phase !== 1 || this.mops.some((m) => m.deck === this.curIndex && m.lamp && !m.out && Math.abs(m.x - b.x) < 110 && (b.x - m.x) * m.facing >= 0) || !this.decks[this.corridorOf(this.curIndex)]?.dark
-      const armoured = b.kind === 'cargoCrab' && b.phase === 1 && vx > 0 && b.t % 100 < 65
+      const visible =
+        b.kind !== 'professorPuff' ||
+        b.phase !== 1 ||
+        this.mops.some(
+          (m) =>
+            m.deck === this.curIndex &&
+            m.lamp &&
+            !m.out &&
+            Math.abs(m.x - b.x) < 110 &&
+            (b.x - m.x) * m.facing >= 0,
+        ) ||
+        !this.decks[this.corridorOf(this.curIndex)]?.dark
+      const armoured =
+        b.kind === 'cargoCrab' && b.phase === 1 && vx > 0 && b.t % 100 < 65
       if (!visible || armoured || (b.phase === 3 && b.stun === 0)) {
         this.burst(x, y, 3, RAMPS.steel[3])
         return
@@ -3757,7 +3821,17 @@ class StationSweep implements ArcadeGameInstance {
       if (phase !== b.phase) {
         b.phase = phase
         b.stun = 0
-        this.banner = { text: phase === 2 ? (b.kind === 'professorPuff' ? 'SPORE CLOUDS!' : 'AIRLOCKS OPEN!') : (b.kind === 'professorPuff' ? 'FOLLOW THE TELESCOPE!' : 'BUBBLE THE CRATES!'), ticks: 120 }
+        this.banner = {
+          text:
+            phase === 2
+              ? b.kind === 'professorPuff'
+                ? 'SPORE CLOUDS!'
+                : 'AIRLOCKS OPEN!'
+              : b.kind === 'professorPuff'
+                ? 'FOLLOW THE TELESCOPE!'
+                : 'BUBBLE THE CRATES!',
+          ticks: 120,
+        }
       }
       if (b.hp <= 0) this.bossSwept(b)
       return
@@ -3871,7 +3945,11 @@ class StationSweep implements ArcadeGameInstance {
         ? NEST_MOTHER
         : b.kind === 'motherGloop'
           ? MOTHER_GLOOP
-          : b.kind === 'professorPuff' ? PROFESSOR_PUFF : b.kind === 'cargoCrab' ? CARGO_CRAB : KRAKEN
+          : b.kind === 'professorPuff'
+            ? PROFESSOR_PUFF
+            : b.kind === 'cargoCrab'
+              ? CARGO_CRAB
+              : KRAKEN
     this.addScore(def.points * this.level, at, FLOOR - 60)
     this.addCredits(def.credits)
     for (const dx of [-30, 0, 30]) this.sparkle(at + dx, FLOOR - 30, 16)
@@ -4154,9 +4232,15 @@ class StationSweep implements ArcadeGameInstance {
       )
         targets.push({ x: b.x, low: false })
       if (b.kind === 'professorPuff' || b.kind === 'cargoCrab') {
-        if (b.kind === 'cargoCrab' && b.phase === 3 && b.stun === 0 && me.tool === 'bubble') {
+        if (
+          b.kind === 'cargoCrab' &&
+          b.phase === 3 &&
+          b.stun === 0 &&
+          me.tool === 'bubble'
+        ) {
           const dist = b.x - me.x
-          if (Math.abs(dist) > 45) return this.pilotTo(me, frame, b.x - 38, false)
+          if (Math.abs(dist) > 45)
+            return this.pilotTo(me, frame, b.x - 38, false)
           held.b = true
         }
         if (b.phase !== 3 || b.stun > 0) targets.push({ x: b.x, low: false })

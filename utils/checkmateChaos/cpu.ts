@@ -176,7 +176,9 @@ function rankTurns(observation: CpuObservation, limits: Limits): RankedTurn[] {
       return {
         turn,
         board: next,
-        score: mate ? 1000000 : variantScore(next, actor) - (turn.card ? 15 : 0),
+        score: mate
+          ? 1000000
+          : variantScore(next, actor) - (turn.card ? 15 : 0),
       }
     })
     .sort((a, b) => b.score - a.score)

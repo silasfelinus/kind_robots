@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { CAMPAIGNS, PUZZLES } from '../checkmateChaos/campaigns'
 import { CARD_PUZZLES } from '../checkmateChaos/campaignExtras'
-import { chooseChallengeCpuTurn, chooseVariantCpuTurn } from '../checkmateChaos/cpu'
+import {
+  chooseChallengeCpuTurn,
+  chooseVariantCpuTurn,
+} from '../checkmateChaos/cpu'
 import { variantOutcome } from '../checkmateChaos/legalTurns'
 import {
   startEncounter,
@@ -162,5 +165,8 @@ const matingPosition = startEncounter('first-sprinkle')
 for (const difficulty of ['easy', 'normal', 'hard'] as const) {
   const move = chooseChallengeCpuTurn(matingPosition.board, difficulty)
   assert.ok(move)
-  assert.equal(applyChallengeTurn(matingPosition, move).result?.outcome, 'success')
+  assert.equal(
+    applyChallengeTurn(matingPosition, move).result?.outcome,
+    'success',
+  )
 }

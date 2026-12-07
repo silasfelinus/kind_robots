@@ -1085,6 +1085,8 @@ export class PlumberRun implements ArcadeGameInstance {
     basins: { from: number; to: number; bed: number; high: number }[]
     depth: number[]
   } | null = null
+  /** Pixel bounds of the stage's hare hutch (null if none). */
+  hareHutch: { left: number; right: number } | null = null
   /**
    * The tide-lock flight (null if none, and always for the autopilot): each
    * wheel opens its own gate; `clock` counts ticks since she crossed `start`
@@ -2176,6 +2178,16 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const lock of this.tideLocks?.locks ?? [])
       for (let row = lock.gate.from; row <= lock.gate.to; row++)
         this.setSolid(lock.gate.col, row, SOLID_GATE)
+    this.hareHutch = def.hareHutch
+      ? {
+          left: def.hareHutch.from * TILE,
+          right: (def.hareHutch.to + 1) * TILE,
+        }
+      : null
+    if (this.autopilot)
+      for (const ledge of def.pilotLedges ?? [])
+        for (let col = ledge.from; col <= ledge.to; col++)
+          this.setSolid(col, ledge.row, SOLID_LEDGE)
     this.stormPanel = def.stormPanel
     this.stormPanelOpen = !this.stormPanel
     this.hushCellar = def.hushCellar
@@ -5892,6 +5904,20 @@ export class PlumberRun implements ArcadeGameInstance {
     this.sound.play('pop')
   }
 
+  /** A hare born in the stage's hutch never hops out of it. */
+  private keepInHutch(foe: Foe) {
+    const hutch = this.hareHutch
+    if (!hutch || foe.homeX < hutch.left || foe.homeX >= hutch.right) return
+    const half = foe.giant ? 14 : 9
+    if (foe.x < hutch.left + half) {
+      foe.x = hutch.left + half
+      foe.dir = 1
+    } else if (foe.x > hutch.right - half) {
+      foe.x = hutch.right - half
+      foe.dir = -1
+    }
+  }
+
   /** Walk, fall and turn; returns true when it is standing on something. */
   private walkFoe(
     foe: Foe,
@@ -6235,6 +6261,7 @@ export class PlumberRun implements ArcadeGameInstance {
         if (foe.state === 'stunned') {
           if (--foe.timer <= 0) foe.state = 'walk'
           this.walkFoe(foe, 0, false)
+          this.keepInHutch(foe)
           return
         }
         const grounded = foe.vy === 0
@@ -6244,6 +6271,7 @@ export class PlumberRun implements ArcadeGameInstance {
           foe.timer = 60
         }
         this.walkFoe(foe, grounded ? 0 : 1.3, false)
+        this.keepInHutch(foe)
         return
       }
     }
@@ -6337,7 +6365,12 @@ export class PlumberRun implements ArcadeGameInstance {
       } else if (foe.kind === 'rivet-roller' && foe.state === 'stunned')
         this.kick(foe, hero.x < foe.x ? 1 : -1)
       else if (foe.kind === 'spring-hare' && foe.state === 'stunned') continue
-      else if (foe.kind === 'gasket-golem' && foe.state === 'stunned') continue
+      else if (foe.kind === 'spring-hare' && this.sprung && hero.vy < 0) {
+        foe.state = 'stunned'
+        foe.timer = 40
+        continue
+      } else if (foe.kind === 'gasket-golem' && foe.state === 'stunned')
+        continue
       else if (foe.kind === 'glass-gull' && this.tokens > 0 && !foe.carry) {
         if (this.immune) continue
         foe.carry = Math.min(5, this.tokens)

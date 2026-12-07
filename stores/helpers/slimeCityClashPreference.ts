@@ -1,5 +1,26 @@
 /** Device-only display preference. Never store account progression here. */
 const MOTION_KEY = 'kr-slime-city-reduced-motion-v1'
+const CPU_FOE_KEY = 'kr-slime-city-cpu-foe-v1'
+
+/** The CPU deck this device last chose to fight in VS ('random' if none). */
+export function readCpuFoePreference(): string {
+  if (typeof window === 'undefined') return 'random'
+  try {
+    const value = window.localStorage.getItem(CPU_FOE_KEY)
+    return value && value.length <= 96 ? value : 'random'
+  } catch {
+    return 'random'
+  }
+}
+
+export function writeCpuFoePreference(id: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(CPU_FOE_KEY, id)
+  } catch {
+    // Storage can be disabled; the in-memory choice still works.
+  }
+}
 
 export function readReducedMotionPreference(): boolean | null {
   if (typeof window === 'undefined') return null

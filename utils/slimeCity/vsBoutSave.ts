@@ -6,6 +6,7 @@
 // record grants nothing by itself. Records older than the server's 24-hour
 // settlement window are dropped.
 import { validAllianceDeck, type AllianceDeck } from './alliance'
+import type { CpuFoeDeck } from './cpuOpponents'
 import type { ClashCommand } from './clash'
 import { TEAMS, type TeamId } from './prototypes'
 import { validClashCommand, TOWER_BOUT_MAX_COMMANDS } from './towerBoutSave'
@@ -27,6 +28,8 @@ export interface VsBoutLaunch {
   rewardId?: string
   cards?: string[]
   alliance?: AllianceDeck
+  /** The CPU deck the player chose to fight, if not a random crew's. */
+  foe?: CpuFoeDeck
 }
 export interface VsBoutSave {
   version: 1
@@ -44,6 +47,25 @@ const uint = (n: unknown, max = 4294967295): n is number =>
   typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= max
 const team = (id: unknown): id is TeamId =>
   typeof id === 'string' && TEAMS.some((t) => t.id === id)
+
+function validFoe(foe: unknown, enemy: unknown): boolean {
+  if (foe === undefined) return true
+  if (!record(foe)) return false
+  return (
+    typeof foe.id === 'string' &&
+    foe.id.length > 0 &&
+    foe.id.length <= 96 &&
+    typeof foe.name === 'string' &&
+    foe.name.length <= 96 &&
+    team(foe.team) &&
+    foe.team === enemy &&
+    (foe.ally === null || team(foe.ally)) &&
+    Array.isArray(foe.cards) &&
+    foe.cards.length > 0 &&
+    foe.cards.length <= MAX_DECK &&
+    foe.cards.every((c) => typeof c === 'string' && c.length <= 128)
+  )
+}
 
 function validLaunch(launch: Record<string, unknown>): boolean {
   if (
@@ -66,6 +88,7 @@ function validLaunch(launch: Record<string, unknown>): boolean {
   } else if (launch.rewardId !== undefined) return false
   if (typeof launch.rewardId === 'string' && launch.rewardId.length > 128)
     return false
+  if (!validFoe(launch.foe, launch.enemy)) return false
   if (launch.format === 'alliance')
     return launch.cards === undefined && validAllianceDeck(launch.alliance)
   if (launch.format === 'solo')

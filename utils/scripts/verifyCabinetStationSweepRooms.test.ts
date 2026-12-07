@@ -728,7 +728,18 @@ function critterAt(deck: Deck, kind: Family): Critter {
     spares: 1,
     credits: 9,
     kit: { ...emptyKit(), bin: 1 },
-    swept: { roller: 3, crawler: 1, biter: 0, puffer: 0, gloop: 0, mimic: 0 },
+    swept: {
+      roller: 3,
+      crawler: 1,
+      biter: 0,
+      puffer: 0,
+      gloop: 0,
+      mimic: 0,
+      lampMoth: 0,
+      hopper: 0,
+      ventEel: 0,
+      binRaider: 0,
+    },
   }
   const a = make(14, 1, resume)
   assert.ok(a.inner.offer, 'the cabinet offers to continue')
@@ -996,4 +1007,48 @@ console.log('verifyCabinetStationSweepRooms: ok')
   game.update(frame('down'))
   assert.ok(me.ride, 'a lift ride opens the larger map')
   game.render(g2d)
+}
+
+// Queen phase gates exercise the existing boss damage and tool simulation.
+{
+  for (const station of [3, 4]) {
+    const { game, inner, me } = make(58, station)
+    const room = roomOf(inner, 'boss')
+    const queen = inner.decks[room]!.bosses[0]!
+    assert.equal(queen.kind, station === 3 ? 'professorPuff' : 'cargoCrab')
+    place(inner, room, queen.x - 35)
+    me.lamp = true
+    me.facing = 1
+    const probe = inner as unknown as {
+      use(d: number): void
+      strikeBoss(
+        b: Boss,
+        x: number,
+        y: number,
+        damage: number,
+        vx?: number,
+      ): void
+      popBubble(b: { x: number; y: number }): void
+      updateOrbitQueen(b: Boss, m: Mop[]): void
+    }
+    probe.use(room)
+    probe.strikeBoss(queen, queen.x, FLOOR - 15, queen.maxHp / 3, -1)
+    assert.equal(queen.phase, 2)
+    probe.strikeBoss(queen, queen.x, FLOOR - 15, queen.maxHp / 3, -1)
+    assert.equal(queen.phase, 3)
+    const hp = queen.hp
+    probe.strikeBoss(queen, queen.x, FLOOR - 15, 1, -1)
+    assert.equal(queen.hp, hp)
+    if (station === 4) probe.popBubble({ x: queen.x, y: FLOOR - 8 })
+    else {
+      // Align the swinging beam with the floating queen at its centre.
+      inner.tick = 0
+      ;(queen as Boss & { t: number }).t = 0
+      probe.updateOrbitQueen(queen, [me])
+    }
+    assert.ok(queen.stun > 0)
+    probe.strikeBoss(queen, queen.x, FLOOR - 15, queen.hp, -1)
+    assert.equal(inner.decks[room]!.bosses.length, 0)
+    game.render(g2d)
+  }
 }

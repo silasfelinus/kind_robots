@@ -240,6 +240,15 @@ check('the page wires the master switch, gestures and mixer', () => {
   assert.match(page, /couchMoodFor\(store\.run\)/)
   assert.match(page, /visibilitychange/)
   assert.equal((page.match(/<SpaceCouchSoundMixer \/>/g) ?? []).length, 2)
+  // Grand Tour plays the voyage cues through the same master switch.
+  assert.match(page, /@cue="playExpeditionCues"/)
+  assert.match(page, /expeditionOpen\.value\s*\?\s*'away'/)
+  const board = readFileSync(
+    'components/game-of-captains/space-couch-expedition-board.vue',
+    'utf8',
+  )
+  assert.match(board, /emit\('cue', \['result-success'\]\)/)
+  assert.match(board, /emit\('cue', \['redshirt-lost'\]\)/)
   const shell = readFileSync(
     'components/playbook-kit/playbook-kit-shell.vue',
     'utf8',

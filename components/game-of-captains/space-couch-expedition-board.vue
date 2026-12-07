@@ -679,9 +679,10 @@ import type {
 import type { LocalExpeditionMode } from '~/utils/gameOfCaptains/multiplayer/localExpedition'
 import { warpArt } from '~/utils/gameOfCaptains/artManifest'
 import { CAPTAIN_POWERS } from '~/utils/gameOfCaptains/multiplayer/expeditionPowers'
+import type { CouchCue } from '~/utils/gameOfCaptains/sound'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; cue: [cues: CouchCue[]] }>()
 const store = useSpaceCouchExpeditionStore()
 const classic = useGameOfCaptainsStore()
 const online = useOnlineMatchStore()
@@ -1054,6 +1055,21 @@ function describe(last: TourLast): string {
       return `${who} passed.`
   }
 }
+watch(
+  () => [view.value?.matchId, view.value?.revision] as const,
+  ([match, revision], [previousMatch, previousRevision]) => {
+    const last = board.value?.last
+    if (!last || match !== previousMatch || revision === previousRevision)
+      return
+    if (board.value?.phase === 'finished') return emit('cue', ['ending'])
+    if (last.stranded?.length) emit('cue', ['redshirt-lost'])
+    else if (last.success === true) emit('cue', ['result-success'])
+    else if (last.success === false) emit('cue', ['result-disaster'])
+    else if (last.action === 'recruit') emit('cue', ['crew-joined'])
+    else if (last.action === 'captain') emit('cue', ['launch'])
+  },
+)
+
 const dispatch = computed(() => {
   if (!board.value) return []
   const entries: {

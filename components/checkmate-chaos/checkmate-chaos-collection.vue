@@ -242,7 +242,11 @@
           >
             <span
               class="badge badge-sm"
-              :class="collection.revealedNew[index] ? 'badge-success' : 'badge-outline'"
+              :class="
+                collection.revealedNew[index]
+                  ? 'badge-success'
+                  : 'badge-outline'
+              "
             >
               {{ collection.revealedNew[index] ? 'New card' : 'Duplicate' }}
             </span>

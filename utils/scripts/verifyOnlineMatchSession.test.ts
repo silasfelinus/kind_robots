@@ -65,10 +65,7 @@ async function main() {
     reply({ success: true, data: { ...view, revision: 3 } })
     await client.retryCommand()
     assert.equal(client.pending.value, null)
-    assert.deepEqual(
-      JSON.parse(String(calls.at(-1)?.options?.body)),
-      pending,
-    )
+    assert.deepEqual(JSON.parse(String(calls.at(-1)?.options?.body)), pending)
 
     let resolve!: (value: Reply) => void
     replies.push(() => new Promise<Reply>((done) => (resolve = done)))

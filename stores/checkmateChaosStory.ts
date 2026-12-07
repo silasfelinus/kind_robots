@@ -6,7 +6,7 @@ import { moveKey, type Move } from '~/utils/checkmateChaos/chess'
 import {
   advanceStory,
   applyChallengeTurn,
-  challengeHint,
+  challengeAdvice,
   challengeTurns,
   endStory,
   playStoryTurn,
@@ -143,6 +143,8 @@ export const useCheckmateChaosStoryStore = defineStore(
       cancelCpu()
       clearSelection()
       mode.value = next
+      if (next === 'story' && resume && story.value)
+        worldId.value = story.value.world
       stage.value =
         resume && current.value
           ? 'play'
@@ -238,7 +240,11 @@ export const useCheckmateChaosStoryStore = defineStore(
 
     function showHint() {
       if (!current.value || cpuTurn.value) return
-      const hint = challengeHint(current.value)
+      const state = current.value
+      const battle =
+        state.challenge.kind === 'story' &&
+        state.challenge.encounter.objective.kind === 'checkmate'
+      const hint = challengeAdvice(state)
       if (!hint) {
         hintText.value = 'No single-turn solution hint for this battle.'
         return
@@ -252,7 +258,7 @@ export const useCheckmateChaosStoryStore = defineStore(
       }
       origin.value = hint.move.from
       hintText.value =
-        'Try ' +
+        (battle ? 'Suggested move (not a guaranteed win): ' : 'Try ') +
         squareName(hint.move.from) +
         ' → ' +
         squareName(hint.move.to) +

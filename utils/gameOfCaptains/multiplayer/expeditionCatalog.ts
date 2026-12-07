@@ -600,8 +600,9 @@ const modules: Module[] = moduleRows.map(
 )
 
 /** Frozen content contract: change version when gameplay data changes. */
-export const EXPEDITION_CONTENT_VERSION = 'prototype-1'
-export const SPACE_COUCH_EXPEDITION_CATALOG = {
+export const LEGACY_EXPEDITION_CONTENT_VERSION = 'prototype-1'
+export const EXPEDITION_CONTENT_VERSION = 'expedition-2'
+export const LEGACY_EXPEDITION_CATALOG = {
   captains,
   crew,
   redshirts,
@@ -611,6 +612,164 @@ export const SPACE_COUCH_EXPEDITION_CATALOG = {
   aliens,
   modules,
 }
+function needed(key: string, prompt: string): Art {
+  return { kind: 'needed', key, prompt }
+}
+
+const newCaptains: Captain[] = [
+  {
+    id: 'captain-sable',
+    name: 'Captain Sable',
+    flavor: 'An escape artist who considers gravity a negotiable contract.',
+    rules: 'Start with 6 credits; +1 nerve on matching encounters.',
+    rarity: 'common',
+    provenance: 'Original expedition captain',
+    art: needed(
+      'multiplayer/captains/sable',
+      'Silver-haired escape artist in a plum naval coat, brass lockpick cuff, red velvet starship couch, daring grin',
+    ),
+    skill: 'nerve',
+    credits: 6,
+  },
+  {
+    id: 'captain-pip',
+    name: 'Captain Pip',
+    flavor: 'A four-armed repair expert who has never met a warranty they respected.',
+    rules: 'Start with 6 credits; +1 engineering on matching encounters.',
+    rarity: 'common',
+    provenance: 'Original expedition captain',
+    art: needed(
+      'multiplayer/captains/pip',
+      'Four-armed copper-skinned alien mechanic captain, embroidered teal naval jacket, brass wrench insignia, red velvet starship couch',
+    ),
+    skill: 'engineering',
+    credits: 6,
+  },
+]
+const newCrewRows = [
+  ['echo', 'Echo Finch', 'Translates the echoes of stars into recipes.', 'science', 'Androgynous navigator with a feathered metallic ear fan and luminous tuning fork'],
+  ['mirth', 'Mirth Circuit', 'An android comedian who repairs uncomfortable silences.', 'diplomacy', 'Bronze android with a smiling porcelain face and a pocket microphone'],
+  ['lumen', 'Lumen Tock', 'A clockmaker whose spare parts include an extra Tuesday.', 'engineering', 'Tiny clockmaker alien in a teal work jacket with three luminous eyes and a brass clock'],
+  ['brave', 'Brave Nettle', 'An emergency pilot who collects embarrassing rescue stories.', 'nerve', 'Tall green-skinned pilot in a scarlet flight jacket with a tiny rescue whistle'],
+] as const
+const newCrew: Recruit[] = newCrewRows.map(([id, name, flavor, skill, prompt]) => ({
+  id: 'crew-' + id,
+  name,
+  flavor,
+  skill,
+  cost: 3,
+  strength: 2,
+  rules: 'Occupies one seat; +2 ' + skill + '; rests after two uses.',
+  rarity: 'common',
+  provenance: 'Original expedition crew',
+  art: needed('multiplayer/crew/' + id, prompt),
+}))
+
+const expandedRedshirts: Recruit[] = REDSHIRTS.slice(8, 24).map((member, i) => {
+  const skill = skillMap[member.talent]
+  const strength = i % 3 === 0 ? 2 : 1
+  return {
+    id: 'redshirt-' + member.id,
+    name: member.name,
+    flavor: member.secretPower,
+    skill,
+    cost: strength,
+    strength,
+    rules: 'Occupies one seat; +' + strength + ' ' + skill + '; low-cost specialist.',
+    rarity: 'common',
+    provenance: 'Classic redshirt ' + member.id,
+    art: shipped('redshirts/portraits/' + member.id),
+  }
+})
+
+const morePlanets = [
+  ['bunny-court', 'The Rabbit Court', 'The moon has elected a rabbit jury.', 'diplomacy', 4, 3, 3, false],
+  ['bunny-heirloom', 'A Crown of Carrots', 'A royal heirloom is growing roots.', 'science', 5, 3, 4, false],
+  ['comet-cape', 'The Comet Cape', 'A cape flutters in a wind that should not exist.', 'nerve', 5, 4, 3, true],
+  ['leviathan-echo', 'The Leviathan Echo', 'A vast creature returns a borrowed signal.', 'science', 6, 4, 5, true],
+  ['librarian-book', 'The Borrowed Planet', 'A librarian wants a world returned by closing time.', 'engineering', 4, 4, 2, false],
+  ['lantern-wick', 'The Lantern Wick', 'A lighthouse needs a spark and an apology.', 'engineering', 5, 3, 4, true],
+] as const
+const moreCasinos = [
+  ['colonial-settlement-day', 'Settlement Day', 'The chips are voting on who owns the table.', 3, 3],
+  ['mandatory-fun', 'Mandatory Fun', 'The house insists every guest is delighted.', 2, 4],
+  ['the-house-always-wins', 'The House Always Wins', 'The building itself is playing.', 4, 2],
+  ['the-other-owners', 'The Other Owners', 'An unexpected shareholder appears at the cage.', 3, 3],
+  ['the-unauthorized-itch', 'The Unauthorized Itch', 'A jackpot requires a very specific scratch.', 2, 4],
+] as const
+const moreOther = [
+  ['serendipity-arcade-2', 'Insert Another Universe', 'A pinball machine has a multiverse jackpot.', 'engineering', 5, 4, 3, true],
+  ['serendipity-bowling-2', 'Spare Time', 'The tenth pin is hiding in the future.', 'science', 4, 3, 3, false],
+  ['serendipity-carnival-2', 'The Unclaimed Prize', 'A carnival prize refuses to be won.', 'diplomacy', 4, 3, 3, false],
+  ['serendipity-chapel-2', 'The Cosmic Reception', 'Two wedding parties have booked the same nebula.', 'diplomacy', 5, 4, 4, false],
+  ['serendipity-cinema-2', 'The Missing Reel', 'A film reel contains tomorrow morning.', 'science', 5, 3, 4, true],
+  ['serendipity-diner-0', 'Coffee at the End', 'The diner refills cups faster than light.', 'nerve', 3, 3, 2, false],
+  ['serendipity-farm-0', 'The Harvest Orbit', 'A farm is growing small moons.', 'engineering', 5, 4, 4, true],
+  ['serendipity-karaoke-0', 'Singularity Night', 'The microphone is swallowing the chorus.', 'nerve', 5, 3, 4, true],
+  ['nemesis-moth-2', 'The Light Collector', 'An insistent collector is buying up every lamp.', 'diplomacy', 6, 4, 5, true],
+  ['nemesis-regent-2', 'The Uninvited Regent', 'A self-appointed monarch demands a seat.', 'nerve', 5, 4, 4, true],
+] as const
+const moreAliens = [
+  ['cobra-seahorse', 'planet', 3],
+  ['crocodile-butterfly', 'other', 3],
+  ['deadpan-peacock', 'casino', 3],
+  ['magnetosphere-newt', 'planet', 3],
+  ['pika-orca', 'other', 3],
+  ['swan-weevil', 'casino', 3],
+] as const
+const newAliens: Alien[] = moreAliens.map(([id, trigger, prestige]) => {
+  const species = ALIEN_SPECIES.find((entry) => entry.id === id)
+  if (!species) throw new Error('Missing expedition alien: ' + id)
+  return {
+    id: 'alien-' + id,
+    name: species.name,
+    flavor: species.fieldNote,
+    clue: species.fieldNote + ' Seek a successful ' + trigger + ' encounter.',
+    rules: 'Reveal on first successful ' + trigger + ' discovery; gain ' + prestige + ' prestige.',
+    rarity: species.rarity,
+    provenance: 'Classic alien ' + id,
+    art: slot(species.artKey, COUCH_ALIEN_ART_IDS),
+    trigger,
+    prestige,
+  }
+})
+const newModuleRows = [
+  ['spectral-kettle', 'Spectral Kettle', 'Boils water in another dimension.', 'science', 3, 1, 'A transparent brass kettle hovering above a scarlet couch arm, steam forming geometric constellations'],
+  ['translation-doily', 'Translation Doily', 'Makes uncomfortable small talk comprehensible.', 'diplomacy', 3, 1, 'A glowing crocheted doily laid over a velvet couch arm, miniature copper translation speakers'],
+  ['gravity-casters', 'Gravity Casters', 'Rolls in three dimensions, sometimes four.', 'engineering', 3, 1, 'Four gyroscopic brass wheels clamped beneath a crimson sofa, luminous blue gravity rings'],
+  ['panic-pillow', 'Panic Pillow', 'A comforting emergency launch mechanism.', 'nerve', 3, 1, 'A red velvet emergency cushion with a copper pull handle and folded silver parachute'],
+] as const
+const newModules: Module[] = newModuleRows.map(([id, name, flavor, skill, cost, bonus, prompt]) => ({
+  id: 'module-' + id,
+  name,
+  flavor,
+  skill,
+  cost,
+  bonus,
+  rules: 'Occupies one attachment slot; +' + bonus + ' ' + skill + ' on matching encounters.',
+  rarity: 'common',
+  provenance: 'Original expedition attachment',
+  art: needed('multiplayer/modules/' + id, prompt),
+}))
+
+/** Append-only expansion; legacy rows and their draw order remain intact. */
+export const SPACE_COUCH_EXPEDITION_CATALOG = {
+  captains: [...captains, ...newCaptains],
+  crew: [...crew, ...newCrew],
+  redshirts: [...redshirts, ...expandedRedshirts],
+  planets: [...planets, ...morePlanets.map(([id, name, flavor, skill, difficulty, credits, prestige, hazardous]) =>
+    destination('planet', id, name, flavor, skill, difficulty, credits, prestige, slot('episode/' + id + '-reveal', COUCH_EPISODE_ART_IDS), hazardous),
+  )],
+  casinos: [...casinos, ...moreCasinos.map(([id, name, flavor, credits, prestige]) =>
+    destination('casino', id, name, flavor, 'nerve', 4, credits, prestige, slot('episode/casino-' + id + '-reveal', COUCH_CASINO_EPISODE_ART_IDS)),
+  )],
+  encounters: [...encounters, ...moreOther.map(([id, name, flavor, skill, difficulty, credits, prestige, hazardous]) =>
+    destination('other', id, name, flavor, skill, difficulty, credits, prestige, slot('episode/' + id + '-reveal', COUCH_EPISODE_ART_IDS), hazardous),
+  )],
+  aliens: [...aliens, ...newAliens],
+  modules: [...modules, ...newModules],
+}
+
 export const EXPEDITION_CARD_FACES: readonly Face[] = Object.values(
   SPACE_COUCH_EXPEDITION_CATALOG,
 ).flat()

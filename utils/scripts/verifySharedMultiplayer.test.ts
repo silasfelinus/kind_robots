@@ -1,3 +1,4 @@
+import './verifyExpeditionExpansion.test'
 import assert from 'node:assert/strict'
 import {
   applyHumanCommand,

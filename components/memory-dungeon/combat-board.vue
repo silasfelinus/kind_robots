@@ -4,61 +4,88 @@
       class="flex shrink-0 flex-wrap items-stretch justify-between gap-2 text-xs"
     >
       <div
-        class="min-w-[11rem] flex-1 rounded-lg border border-[#8c4b3a] bg-[#2a1a1a]/85 px-3 py-2"
+        class="flex min-w-[11rem] flex-1 items-center gap-2 rounded-lg border border-[#8c4b3a] bg-[#2a1a1a]/85 px-3 py-2"
       >
-        <div class="flex items-center justify-between font-black">
-          <span>{{ fight.enemy.name }}</span>
-          <span v-if="fight.variant === 'rescue'"
-            >{{ (fight.enemy.maxHp - fight.enemy.hp) / 2 }}/{{
-              fight.enemy.maxHp / 2
-            }}
-            rescued</span
-          >
-          <span v-else>{{ fight.enemy.hp }}/{{ fight.enemy.maxHp }}</span>
-        </div>
         <div
-          class="mt-1 h-2 overflow-hidden rounded bg-[#4a2c26]"
-          role="meter"
-          :aria-valuenow="fight.enemy.hp"
-          :aria-valuemax="fight.enemy.maxHp"
-          aria-valuemin="0"
-          :aria-label="
-            fight.variant === 'rescue'
-              ? 'Bindings remaining'
-              : `${fight.enemy.name} health`
-          "
+          v-if="enemyArtPaths.length"
+          class="relative aspect-video w-20 shrink-0 overflow-hidden rounded-md border border-[#8c4b3a] bg-[#35252b] sm:w-28 lg:w-40"
+          data-testid="memory-combat-enemy-plate"
         >
-          <div
-            class="h-full bg-[#e0664f] motion-safe:transition-all"
-            :style="{ width: `${(100 * fight.enemy.hp) / fight.enemy.maxHp}%` }"
+          <img
+            v-if="enemyArtPath"
+            :key="enemyArtPath"
+            :src="enemyArtPath"
+            :alt="'Illustration of ' + fight.enemy.name"
+            class="h-full w-full object-contain"
+            draggable="false"
+            @error="advanceEnemyArt($event)"
           />
-        </div>
-        <p class="mt-1 font-bold text-[#f3c9a8]">
-          ⚔ Strikes for {{ fight.enemy.attack }} in
-          <span class="text-base">{{ fight.enemy.beatsLeft }}</span>
-          {{ fight.enemy.beatsLeft === 1 ? 'action' : 'actions' }}
-        </p>
-        <p
-          v-if="fight.variant === 'rescue'"
-          class="text-xs text-[#f3c9a8]"
-          data-testid="memory-rescue-objective"
-        >
-          Match pairs to free witnesses. Bullseyes do not free extra witnesses.
-        </p>
-        <p
-          v-if="fight.variant === 'seal'"
-          class="text-xs text-[#f3c9a8]"
-          aria-live="polite"
-          data-testid="memory-seal-telegraph"
-        >
-          <span v-if="fight.sealedColumn !== undefined"
-            >Column {{ columnName(fight.sealedColumn) }} sealed. Scout or aim
-            elsewhere.
-          </span>
-          <span v-if="nextSeal !== null"
-            >Next strike seals column {{ columnName(nextSeal) }}.</span
+          <span
+            v-else
+            class="flex h-full items-center justify-center text-xl text-[#e4cfa1]"
+            aria-hidden="true"
+            data-testid="memory-combat-enemy-art-fallback"
+            >⚔</span
           >
-        </p>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-1 font-black">
+            <span>{{ fight.enemy.name }}</span>
+            <span v-if="fight.variant === 'rescue'"
+              >{{ (fight.enemy.maxHp - fight.enemy.hp) / 2 }}/{{
+                fight.enemy.maxHp / 2
+              }}
+              rescued</span
+            >
+            <span v-else>{{ fight.enemy.hp }}/{{ fight.enemy.maxHp }}</span>
+          </div>
+          <div
+            class="mt-1 h-2 overflow-hidden rounded bg-[#4a2c26]"
+            role="meter"
+            :aria-valuenow="fight.enemy.hp"
+            :aria-valuemax="fight.enemy.maxHp"
+            aria-valuemin="0"
+            :aria-label="
+              fight.variant === 'rescue'
+                ? 'Bindings remaining'
+                : `${fight.enemy.name} health`
+            "
+          >
+            <div
+              class="h-full bg-[#e0664f] motion-safe:transition-all"
+              :style="{
+                width: `${(100 * fight.enemy.hp) / fight.enemy.maxHp}%`,
+              }"
+            />
+          </div>
+          <p class="mt-1 font-bold text-[#f3c9a8]">
+            ⚔ Strikes for {{ fight.enemy.attack }} in
+            <span class="text-base">{{ fight.enemy.beatsLeft }}</span>
+            {{ fight.enemy.beatsLeft === 1 ? 'action' : 'actions' }}
+          </p>
+          <p
+            v-if="fight.variant === 'rescue'"
+            class="text-xs text-[#f3c9a8]"
+            data-testid="memory-rescue-objective"
+          >
+            Match pairs to free witnesses. Bullseyes do not free extra
+            witnesses.
+          </p>
+          <p
+            v-if="fight.variant === 'seal'"
+            class="text-xs text-[#f3c9a8]"
+            aria-live="polite"
+            data-testid="memory-seal-telegraph"
+          >
+            <span v-if="fight.sealedColumn !== undefined"
+              >Column {{ columnName(fight.sealedColumn) }} sealed. Scout or aim
+              elsewhere.
+            </span>
+            <span v-if="nextSeal !== null"
+              >Next strike seals column {{ columnName(nextSeal) }}.</span
+            >
+          </p>
+        </div>
       </div>
       <div
         class="flex items-center gap-3 rounded-lg border border-[#c4aa72] bg-[#172120]/85 px-3 py-2 font-bold"
@@ -266,11 +293,29 @@ import {
   type WeaponId,
 } from '~/utils/memoryDungeon/combat'
 import { COMBAT_ROOMS, isCombatRoom } from '~/utils/memoryDungeon/rooms'
+import { memoryCombatArtPaths } from '~/utils/memoryDungeon/combatArt'
 
 type ToolId = 'scout' | WeaponId
 
 const world = useMemoryWorldStore()
 const fight = computed(() => world.state.combat!.state as CombatState)
+const enemyArtPaths = computed(() => memoryCombatArtPaths(world.state.roomId))
+const enemyArtIndex = ref(0)
+watch(
+  () => world.state.roomId,
+  () => {
+    enemyArtIndex.value = 0
+  },
+  { flush: 'sync' },
+)
+const enemyArtPath = computed(
+  () => enemyArtPaths.value[enemyArtIndex.value] ?? null,
+)
+function advanceEnemyArt(event: Event): void {
+  const failed = event.currentTarget as HTMLImageElement | null
+  if (failed?.getAttribute('src') !== enemyArtPath.value) return
+  enemyArtIndex.value += 1
+}
 const nextSeal = computed(() => nextSealColumn(fight.value))
 const columnName = (col: number) => cellName({ row: 0, col }).slice(0, -1)
 const selected = ref<ToolId>('scout')

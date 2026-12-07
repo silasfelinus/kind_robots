@@ -1,4 +1,11 @@
 import assert from 'node:assert/strict'
+import {
+  MEMORY_COMBAT_ART,
+  memoryCombatArtPaths,
+  isMemoryCombatArtId,
+  memoryCombatMediaPath,
+} from '../memoryDungeon/combatArt'
+import { COMBAT_ROOMS } from '../memoryDungeon/rooms'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 import { buildMemoryDungeonPlaybook } from '../playbook/memoryDungeon'
 import { readFileSync } from 'node:fs'
@@ -310,3 +317,70 @@ for (const node of Object.values(buildMemoryDungeonPlaybook().nodes)) {
 console.log(
   'Memory Dungeon: 64 scene + 128 consequence image selectors, 36 House rooms + 77 consequence selectors, 32-card realm gallery, literal Krea 2 briefs, delivery gates and card-back persistence verified',
 )
+
+assert.deepEqual(
+  Object.keys(MEMORY_COMBAT_ART).sort(),
+  Object.keys(COMBAT_ROOMS).sort(),
+)
+assert.equal(
+  new Set(Object.values(MEMORY_COMBAT_ART).map((plate) => plate.jobId)).size,
+  10,
+)
+assert.equal(
+  Object.values(MEMORY_COMBAT_ART).filter((plate) => plate.imageId !== null)
+    .length,
+  7,
+)
+assert.deepEqual(memoryCombatArtPaths('vault-2'), [
+  '/images/memory-dungeon/monsters/rootbound-warden.webp',
+  '/memory-dungeon/monsters/rootbound-warden.webp',
+])
+assert.deepEqual(memoryCombatArtPaths('collector'), [
+  '/memory-dungeon/monsters/index-collector.webp',
+  '/images/memory-dungeon/monsters/index-collector.webp',
+  '/api/memory-dungeon/combat-art/257325',
+])
+assert.deepEqual(memoryCombatArtPaths('housekeeper'), [
+  '/memory-dungeon/monsters/thornbound-housekeeper.webp',
+  '/images/memory-dungeon/monsters/thornbound-housekeeper.webp',
+  '/api/memory-dungeon/combat-art/268273',
+])
+assert.deepEqual(memoryCombatArtPaths('__proto__'), [])
+assert.deepEqual(memoryCombatArtPaths(null), [])
+const combatBoard = readFileSync(
+  'components/memory-dungeon/combat-board.vue',
+  'utf8',
+)
+assert.match(combatBoard, /memoryCombatArtPaths\(world\.state\.roomId\)/)
+assert.match(combatBoard, /@error="advanceEnemyArt\(\$event\)"/)
+
+for (const plate of Object.values(MEMORY_COMBAT_ART)) {
+  if (plate.imageId !== null)
+    assert.equal(isMemoryCombatArtId(plate.imageId), true)
+}
+for (const id of [0, -1, 257323, 286309, NaN, 257325.5])
+  assert.equal(isMemoryCombatArtId(id), false)
+assert.equal(
+  memoryCombatMediaPath('/images/rendered/plate.webp'),
+  '/images/rendered/plate.webp',
+)
+for (const path of [
+  '//other.example/images/x.webp',
+  'https://other.example/x.webp',
+  '/images/../private.webp',
+  '/images/%2e%2e/private.webp',
+  '/images/a.webp?token=x',
+  '/images/a.webp#fragment',
+  '/images\\a.webp',
+  null,
+])
+  assert.equal(memoryCombatMediaPath(path), null)
+const receiptRoute = readFileSync(
+  'server/api/memory-dungeon/combat-art/[id].get.ts',
+  'utf8',
+)
+assert.match(receiptRoute, /getMediaViewerAccessContext\(event\)/)
+assert.match(receiptRoute, /!canReadArtImage\(image, access\)/)
+assert.match(receiptRoute, /image\.isMature !== false/)
+assert.match(receiptRoute, /image\.isActive !== true/)
+assert.match(receiptRoute, /private, no-store/)

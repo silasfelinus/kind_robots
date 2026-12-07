@@ -3,6 +3,7 @@ import { shallowRef } from 'vue'
 import { useUserStore } from './userStore'
 import {
   SF_ART_IDS,
+  SF_EVENT_ART_IDS,
   SF_FRONT_ART_IDS,
   type SfArtKey,
 } from '~/utils/superfamous/art'
@@ -77,7 +78,7 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
     }
   }
 
-  function load(group: 'front' | 'board' | 'all' = 'front') {
+  function load(group: 'front' | 'board' | 'events' | 'all' = 'front') {
     if (!import.meta.client) return
     const user = useUserStore()
     const token = user.token || user.user?.token || ''
@@ -91,7 +92,9 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
         ? SF_FRONT_ART_IDS
         : group === 'board'
           ? SF_BOARD_ART_IDS
-          : SF_ART_IDS
+          : group === 'events'
+            ? SF_EVENT_ART_IDS
+            : SF_ART_IDS
     for (const key of Object.keys(registry) as SfArtKey[]) {
       if (requested.has(key)) continue
       requested.add(key)

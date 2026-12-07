@@ -178,8 +178,8 @@
               />
             </label>
             <button
-              type="button"
               v-if="setupMode === '960'"
+              type="button"
               class="btn btn-sm btn-outline"
               @click="preview.seed = Math.floor(Math.random() * 960)"
             >
@@ -194,7 +194,11 @@
             class="btn btn-primary w-full"
             @click="startClassic"
           >
-            {{ preview.game && !preview.game.result ? 'Replace match' : 'Start match' }}
+            {{
+              preview.game && !preview.game.result
+                ? 'Replace match'
+                : 'Start match'
+            }}
           </button>
           <button
             v-if="preview.game"
@@ -202,7 +206,8 @@
             class="btn btn-outline w-full"
             @click="view = 'board'"
           >
-            Resume existing {{ preview.mode === '960' ? 'Chess960' : 'Classic' }}
+            Resume existing
+            {{ preview.mode === '960' ? 'Chess960' : 'Classic' }}
           </button>
           <p class="text-xs opacity-70">
             Online friend matches are not available in this private build.

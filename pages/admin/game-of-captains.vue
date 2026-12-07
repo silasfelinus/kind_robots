@@ -40,6 +40,19 @@
           placeholder="Find a card"
           aria-label="Find a card"
         />
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="loadingCandidates"
+          @click="loadCandidates"
+        >
+          {{
+            loadingCandidates ? 'Loading renders…' : 'Refresh render candidates'
+          }}
+        </button>
+        <span v-if="candidateError" class="text-error text-xs" role="status">{{
+          candidateError
+        }}</span>
         <span class="text-xs"
           >{{ reviewedCount }}/{{ cards.length }} reviewed on this device ·
           {{ filtered.length }} shown</span
@@ -113,9 +126,25 @@
                 <p class="text-xs">
                   {{ selected.provenance }} · {{ selected.art.kind }}
                 </p>
-                <p v-if="selected.art.kind === 'needed'" class="text-xs">
-                  {{ selected.art.prompt }}
-                </p>
+                <template v-if="selected.art.kind === 'needed'">
+                  <p class="text-xs">{{ selected.art.prompt }}</p>
+                  <p
+                    v-if="candidates[selected.art.key]"
+                    class="text-xs"
+                    role="status"
+                  >
+                    Private candidate · Job #{{
+                      candidates[selected.art.key]?.jobId
+                    }}
+                    · {{ candidates[selected.art.key]?.status }}
+                    <template v-if="candidates[selected.art.key]?.artImageId">
+                      · ArtImage #{{
+                        candidates[selected.art.key]?.artImageId
+                      }}</template
+                    >
+                    · Not approved for gameplay
+                  </p>
+                </template>
               </div>
             </div>
             <div class="mt-3 flex flex-wrap gap-2">
@@ -177,6 +206,7 @@ import { computed, ref, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { useGameOfCaptainsStore } from '~/stores/gameOfCaptainsStore'
 import { performFetch } from '~/stores/utils'
+import type { ExpeditionCandidate } from '~/utils/gameOfCaptains/multiplayer/expeditionArtCandidates'
 import {
   EXPEDITION_REVIEW_DECK,
   EXPEDITION_REVIEW_LIMIT,
@@ -196,6 +226,29 @@ const drafts = ref<Record<string, string>>({})
 const sending = ref(false)
 const receipt = ref<number | null>(null)
 const error = ref('')
+const candidates = ref<Record<string, ExpeditionCandidate>>({})
+const loadingCandidates = ref(false)
+const candidateError = ref('')
+let candidateEpoch = 0
+async function loadCandidates() {
+  if (!user.isAdmin || loadingCandidates.value) return
+  const epoch = ++candidateEpoch
+  loadingCandidates.value = true
+  candidateError.value = ''
+  try {
+    const response = await performFetch<Record<string, ExpeditionCandidate>>(
+      '/api/game-of-captains/admin-art-candidates',
+    )
+    if (epoch !== candidateEpoch || !user.isAdmin) return
+    if (response.success && response.data) candidates.value = response.data
+    else candidateError.value = 'Could not load render candidates.'
+  } catch {
+    if (epoch === candidateEpoch)
+      candidateError.value = 'Could not load render candidates.'
+  } finally {
+    if (epoch === candidateEpoch) loadingCandidates.value = false
+  }
+}
 const storageKey = computed(
   () => 'space-couch-expedition-review-v1:' + user.userId,
 )
@@ -211,7 +264,7 @@ function art(card: Card): string | null {
       classic.alienArtwork[card.art.key] ||
       null
     )
-  return null
+  return user.isAdmin ? (candidates.value[card.art.key]?.src ?? null) : null
 }
 const filtered = computed(() =>
   cards.filter(
@@ -243,6 +296,10 @@ const note = computed({
 watch(
   () => [user.isAdmin, user.userId],
   () => {
+    candidateEpoch++
+    candidates.value = {}
+    candidateError.value = ''
+    loadingCandidates.value = false
     reviewed.value = {}
     drafts.value = {}
     selectedId.value = null
@@ -261,6 +318,7 @@ watch(
     }
     void classic.loadOnboardingArt()
     void classic.loadAlienArtwork()
+    void loadCandidates()
   },
   { immediate: true },
 )
@@ -303,7 +361,16 @@ async function submit() {
         body: JSON.stringify({
           kind: kind.value,
           cardId: target,
-          note: submitted,
+          note:
+            kind.value === 'art' &&
+            selected.value?.art.kind === 'needed' &&
+            candidates.value[selected.value.art.key]?.artImageId
+              ? submitted +
+                '\n\nCandidate ArtImage #' +
+                candidates.value[selected.value.art.key]?.artImageId +
+                ' · Job #' +
+                candidates.value[selected.value.art.key]?.jobId
+              : submitted,
         }),
       },
     )

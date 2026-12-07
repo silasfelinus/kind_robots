@@ -261,7 +261,15 @@
             </div>
           </div>
           <div class="expedition-modules">
-            <span v-for="id in own.modules" :key="id">{{ name(id) }}</span>
+            <span v-for="id in own.modules" :key="id">
+              <img
+                v-if="art(id)"
+                :src="art(id)!"
+                alt=""
+                class="h-10 w-10 rounded object-cover"
+              />
+              {{ name(id) }}
+            </span>
             <small>{{ own.modules.length }}/2 attachments</small>
           </div>
           <p v-if="!finished && view.board.alienClue" class="expedition-clue">

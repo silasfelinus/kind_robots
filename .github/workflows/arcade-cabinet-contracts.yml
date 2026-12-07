@@ -254,6 +254,14 @@ jobs:
           node utils/scripts/verifyHedgehogCrossingCabinet.browser.test.mjs
         env:
           HEDGEHOG_SHOTS: cabinet-contract-shots/hedgehog-crossing
+      - name: Gloom Invaders — seasonal mechanics, continuous pilot and Seed Shed at 390/768/1440
+        if: always()
+        run: |
+          npx tsx utils/scripts/verifyCabinetGloomInvadersWeather.test.ts
+          npx tsx utils/scripts/verifyCabinetGloomInvadersCourier.test.ts
+          node utils/scripts/verifyGloomInvadersCabinet.browser.test.mjs
+        env:
+          GLOOM_SHOTS: cabinet-contract-shots/gloom-invaders
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

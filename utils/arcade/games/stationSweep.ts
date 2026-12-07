@@ -1579,6 +1579,13 @@ class StationSweep implements ArcadeGameInstance {
     }
   }
 
+  private cleanPercentage(): number {
+    return Math.round(
+      100 -
+        this.decks.reduce((sum, deck) => sum + deck.goo, 0) / this.decks.length,
+    )
+  }
+
   private mopGoo(m: Mop) {
     const deck = this.cur
     if (Math.abs(m.x - deck.width / 2) > 55 || deck.goo === 0) return
@@ -3210,10 +3217,7 @@ class StationSweep implements ArcadeGameInstance {
     const health =
       inPlay.reduce((sum, o) => sum + Math.max(0, o.health), 0) /
       Math.max(1, inPlay.length)
-    const cleanPct = Math.round(
-      100 -
-        this.decks.reduce((sum, deck) => sum + deck.goo, 0) / this.decks.length,
-    )
+    const cleanPct = this.cleanPercentage()
     const bonus =
       3000 * this.level +
       (this.level >= 3 ? cleanPct * 10 : 0) +
@@ -4218,6 +4222,8 @@ class StationSweep implements ArcadeGameInstance {
     g.restore()
     vignette(g, W, H, 0.3)
     this.renderHud(g)
+    if (this.level >= 3 && me.ride)
+      this.renderRideMap(g, me, 44, 79, W - 88, 114)
   }
 
   /** Everything on one deck, in world coordinates; `camX`/`viewW` say what's in view. */
@@ -4688,6 +4694,8 @@ class StationSweep implements ArcadeGameInstance {
       }
       g.restore()
       if (!m.out) this.renderViewHud(g, m, top)
+      if (!m.out && this.level >= 3 && m.ride)
+        this.renderRideMap(g, m, 58, top + 15, W - 116, stripH - 20)
     })
     // Bevelled steel dividers between the strips.
     for (let i = 1; i < this.mops.length; i++) {
@@ -4774,6 +4782,11 @@ class StationSweep implements ArcadeGameInstance {
     deck: number,
     me: Mop,
   ) {
+    if (this.level >= 3) {
+      const mapW = Math.round(w * 0.34)
+      this.renderInfestationMap(g, x + w - mapW, y - 2, mapW, h + 4, me)
+      w -= mapW + 4
+    }
     const d = this.decks[deck]!
     const at = (wx: number) => Math.round(x + (wx / d.width) * w)
     g.fillStyle = INK
@@ -4823,6 +4836,95 @@ class StationSweep implements ArcadeGameInstance {
       g.fillRect(at(o.x) - 2, y - 2, 5, h + 4)
       g.fillStyle = SEAT_COLORS[o.seat]!
       g.fillRect(at(o.x) - 1, y - 1, 3, h + 2)
+    }
+  }
+
+  private renderRideMap(
+    g: CanvasRenderingContext2D,
+    me: Mop,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) {
+    hudPanel(g, x, y, w, h, RAMPS.night)
+    drawText(
+      g,
+      `INFESTATION  ${this.cleanPercentage()}% CLEAN`,
+      x + w / 2,
+      y + 5,
+      {
+        align: 'center',
+        color: RAMPS.teal[4],
+        outline: INK,
+      },
+    )
+    this.renderInfestationMap(g, x + 6, y + 16, w - 12, h - 21, me)
+  }
+
+  private renderInfestationMap(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    me: Mop,
+  ) {
+    const rowH = h / this.corridors
+    const maxWidth = Math.max(
+      ...this.decks.slice(0, this.corridors).map((d) => d.width),
+    )
+    const at = (worldX: number) =>
+      Math.round(x + 2 + (worldX / maxWidth) * (w - 4))
+    const row = (i: number) => Math.floor(y + i * rowH)
+    const trackY = (i: number) => row(i) + Math.max(0, Math.floor(rowH / 3))
+    const nodeW = Math.max(2, Math.min(10, Math.floor(w / 18)))
+    const nodeH = Math.max(1, Math.min(6, Math.floor(rowH / 3)))
+    const tint = (d: Deck) =>
+      d.goo >= 60
+        ? LIME[3]
+        : d.goo > 0
+          ? RAMPS.gold[3]
+          : d.clean
+            ? RAMPS.teal[2]
+            : RAMPS.ember[3]
+
+    g.fillStyle = RAMPS.night[0]
+    g.fillRect(x, y, w, h)
+    for (let i = 0; i < this.corridors; i++) {
+      const d = this.decks[i]!
+      for (const lift of d.lifts) {
+        if (!lift.down || i + 1 >= this.corridors) continue
+        g.fillStyle = RAMPS.steel[2]
+        g.fillRect(at(lift.x), trackY(i), 1, trackY(i + 1) - trackY(i))
+      }
+      for (const door of d.doors) {
+        if (door.kind !== 'vent' || door.to <= i) continue
+        g.fillStyle = LIME[2]
+        g.fillRect(at(door.x), trackY(i), 1, trackY(door.to) - trackY(i))
+      }
+    }
+    for (let i = 0; i < this.corridors; i++) {
+      const d = this.decks[i]!
+      const ty = trackY(i)
+      g.fillStyle = tint(d)
+      g.fillRect(at(0), ty, Math.max(1, at(d.width) - at(0)), 1)
+      for (const door of d.doors) {
+        if (door.kind === 'vent') continue
+        const room = this.decks[door.room]!
+        const rx = Math.min(
+          x + w - nodeW,
+          Math.max(x, at(door.x) - Math.floor(nodeW / 2)),
+        )
+        const ry = Math.min(row(i + 1) - nodeH, ty + 2)
+        g.fillStyle = door.room === me.deck ? SEAT_COLORS[me.seat]! : tint(room)
+        g.fillRect(rx, ry, nodeW, nodeH)
+      }
+      for (const mop of this.mops) {
+        if (mop.out || mop.deck !== i) continue
+        g.fillStyle = SEAT_COLORS[mop.seat]!
+        g.fillRect(at(mop.x) - 1, ty, 3, 1)
+      }
     }
   }
 

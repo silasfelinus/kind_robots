@@ -11,6 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const entry = [
   "import { createPinia, setActivePinia } from 'pinia'",
   "import { trapMemoryDialogTab } from '@/utils/memoryDungeon/dialogFocus'",
+  "import { moveMemoryBoardFocus } from '@/utils/memoryDungeon/spatialFocus'",
   "import { useMemoryWorldStore } from '@/stores/memoryWorldStore'",
   "import { newDarkBriarProgress, DARK_BRIAR_WAVES } from '@/utils/memoryDungeon/darkBriar'",
   "import { BRIAR_REVEAL_WAVES, createBriarWaveCards } from '@/utils/memoryDungeonWaves'",
@@ -21,6 +22,7 @@ const entry = [
   'const pictures = Array.from({ length: 8 }, (_, i) => "/memory-picture-" + i + ".webp")',
   'const originalCards = () => createBriarWaveCards(BRIAR_REVEAL_WAVES[0], pictures.slice(0, 6), () => 0.5)',
   'window.__dialogFocus = trapMemoryDialogTab',
+  'window.__spatialFocus = moveMemoryBoardFocus',
   'window.__memory = {',
   '  world,',
   '  seed(mode) {',
@@ -308,6 +310,46 @@ try {
         )
       },
     )
+  }
+
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [844, 390],
+    [1440, 900],
+    [2560, 1440],
+  ]) {
+    await run('Spatial map focus at ' + width + 'x' + height, async (page) => {
+      await page.setViewportSize({ width, height })
+      await page.evaluate(() => {
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          '<section id="board" style="display:grid;grid-template-columns:repeat(4,40px)"><button id="a" data-memory-cell="1,1">A</button><button disabled data-memory-cell="2,1">B</button><button id="c" data-memory-cell="3,1">C</button><button hidden data-memory-cell="4,1">D</button><button id="e" data-memory-cell="1,2">E</button><button id="g" data-memory-cell="3,2">G</button></section><button id="outside" data-memory-cell="4,1">Outside board</button>',
+        )
+        const board = document.getElementById('board')
+        board.addEventListener('keydown', window.__spatialFocus)
+        window.__activationCount = 0
+        board.addEventListener('click', () => window.__activationCount++)
+        document.getElementById('a').focus()
+      })
+      const focused = () => page.evaluate(() => document.activeElement.id)
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await focused(), 'c', 'skip disabled cell')
+      await page.keyboard.press('ArrowRight')
+      assert.equal(await focused(), 'c', 'do not focus hidden or outside cell')
+      await page.keyboard.press('ArrowDown')
+      assert.equal(await focused(), 'g')
+      await page.keyboard.press('ArrowLeft')
+      assert.equal(await focused(), 'e', 'skip empty cell')
+      await page.keyboard.press('ArrowUp')
+      assert.equal(await focused(), 'a')
+      await page.keyboard.press('ArrowLeft')
+      assert.equal(await focused(), 'a', 'do not wrap rows')
+      assert.equal(await page.evaluate(() => window.__activationCount), 0)
+      await page.keyboard.press('Enter')
+      await page.keyboard.press('Space')
+      assert.equal(await page.evaluate(() => window.__activationCount), 2)
+    })
   }
 
   await run(

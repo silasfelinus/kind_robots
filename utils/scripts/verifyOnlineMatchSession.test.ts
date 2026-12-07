@@ -46,10 +46,11 @@ async function main() {
   const client = scope.run(() =>
     createOnlineMatchSession(() => owner.value, transport),
   )!
+  const selected = () => client.selected.value
   try {
     reply({ success: true, data: view })
     await client.open(view.id)
-    assert.equal(client.selected.value?.revision, 2)
+    assert.equal(selected()?.revision, 2)
     assert.ok(!Object.hasOwn(client.matches.value[0]!, 'board'))
     assert.ok(calls.at(-1)?.url.endsWith('?id=match-a&since=0'))
 
@@ -60,7 +61,7 @@ async function main() {
     const count = calls.length
     await client.open('match-b')
     assert.equal(calls.length, count)
-    assert.equal(client.selected.value?.id, 'match-a')
+    assert.equal(selected()?.id, 'match-a')
     reply({ success: true, data: { ...view, revision: 3 } })
     await client.retryCommand()
     assert.equal(client.pending.value, null)
@@ -74,18 +75,18 @@ async function main() {
     const stale = client.open(view.id)
     assert.ok(calls.at(-1)?.url.endsWith('?id=match-a&since=3'))
     owner.value = 2
-    assert.equal(client.selected.value, null)
+    assert.equal(selected(), null)
     assert.deepEqual(client.matches.value, [])
     assert.equal(client.busy.value, false)
     reply({ success: true, data: { ...view, id: 'match-b' } })
     await client.open('match-b')
     resolve({ success: true, data: view })
     await stale
-    assert.equal(client.selected.value?.id, 'match-b')
+    assert.equal(selected()?.id, 'match-b')
 
     reply({ success: false, status: 404 })
     await client.open('match-b')
-    assert.equal(client.selected.value, null)
+    assert.equal(selected(), null)
     assert.deepEqual(client.matches.value, [])
 
     owner.value = null

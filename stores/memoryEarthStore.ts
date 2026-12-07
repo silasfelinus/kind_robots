@@ -27,6 +27,7 @@ import {
 import {
   compactEarthJournal,
   earnedEarthWitnessComparison,
+  earnedEarthInventory,
   EARTH_JOURNAL_COMPACT_AT,
   migrateLegacyEarthJournal,
   replayEarthJournal,
@@ -87,6 +88,15 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
       e03Choices.value,
       e04Choices.value,
     ),
+  )
+  const inventory = computed(() =>
+    active.value === 'e04'
+      ? earnedEarthInventory(
+          save.value.journals.e03,
+          save.value.journals.e04,
+          world.campaign.completed,
+        )
+      : null,
   )
   const witnessComparison = computed(() =>
     earnedEarthWitnessComparison(
@@ -361,6 +371,20 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     persist()
   }
 
+  function consultInventory(target: string): void {
+    if (!inventory.value?.targets.includes(target)) return
+    if (!ensureJournalRoom()) return
+    const journal = save.value.journals.e04
+    const action: EarthJournalAction = {
+      type: 'inventory',
+      key: position.value,
+      target,
+    }
+    if (!replayEarthJournal('e04', [...journal, action])) return
+    journal.push(action)
+    persist()
+  }
+
   function choosePacket(choiceId: string): void {
     if (!packetAvailable.value || packetChoice.value || !packet.value) return
     if (!ensureJournalRoom()) return
@@ -413,6 +437,8 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     e04Flags,
     e04Choices,
     witnessComparison,
+    inventory,
+    consultInventory,
     letterProgress,
     trainProgress,
     trainRewards,

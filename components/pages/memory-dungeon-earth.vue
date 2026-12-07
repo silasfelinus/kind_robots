@@ -158,6 +158,34 @@
           </button>
         </div>
         <div
+          v-if="
+            earth.inventory &&
+            (earth.inventory.targets.length || earth.inventory.used)
+          "
+          class="flex shrink-0 flex-wrap items-center gap-1 border-t border-[#a68a6b]/30 px-2 py-1 text-xs"
+          data-testid="memory-earth-inventory"
+        >
+          <strong>Honest Inventory</strong>
+          <span v-if="earth.inventory.used" role="status">
+            {{ earth.inventory.used.key }}: {{ earth.inventory.used.category }}
+            · consultation spent
+          </span>
+          <button
+            v-for="key in earth.inventory.targets"
+            :key="key"
+            type="button"
+            class="btn btn-xs btn-outline"
+            :aria-label="
+              'Spend your only inventory consultation to preview the category at ' +
+              key
+            "
+            :data-testid="'memory-earth-inventory-' + key"
+            @click="earth.consultInventory(key)"
+          >
+            Preview {{ key }}
+          </button>
+        </div>
+        <div
           class="flex shrink-0 justify-between gap-3 border-t border-[#a68a6b]/30 p-2 text-xs text-[#e4ceb0]"
         >
           <span>Photos {{ earth.photographs }}/2</span>

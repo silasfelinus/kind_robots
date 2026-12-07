@@ -26,7 +26,7 @@ const entry = [
   'const earth = useMemoryEarthStore()',
   'earth.hydrate()',
   'window.__earth = { earth,',
-  '  snapshot() { return { active: earth.active, position: earth.position, train: earth.trainProgress, letters: earth.letterProgress, rewards: earth.trainRewards, primary: earth.progress, witnesses: earth.witnessComparison } },',
+  '  snapshot() { return { active: earth.active, position: earth.position, train: earth.trainProgress, letters: earth.letterProgress, rewards: earth.trainRewards, primary: earth.progress, witnesses: earth.witnessComparison, inventory: earth.inventory } },',
   '  reach(key) { let [x,y] = earth.position.split(",").map(Number); const [a,b] = key.split(",").map(Number); while(x !== a) { x += Math.sign(a-x); earth.travel(x+","+y) } while(y !== b) { y += Math.sign(b-y); earth.travel(x+","+y) } return earth.position },',
   '  enterNight() { sessionStorage.setItem("packet-night","1"); world.campaign.completed = [...new Set([...world.campaign.completed,"e03"])]; earth.select("e04") },',
   '  sceneArt() { return earthPacketArtPath(earth.packet.scene) },',
@@ -216,7 +216,13 @@ try {
         ['2,3', 'earth-return-witness'],
       ]
       for (const [index, [key, id]] of scenes.entries()) {
-        if (index === 4) await page.evaluate(() => window.__earth.enterNight())
+        if (index === 4) {
+          await page.evaluate(() => {
+            window.__earth.reach('5,2')
+            window.__earth.earth.choose('care')
+            window.__earth.enterNight()
+          })
+        }
         assert.equal(
           await page.evaluate((key) => window.__earth.reach(key), key),
           key,
@@ -305,6 +311,24 @@ try {
       assert.ok((await comparison.textContent()).includes('Changed city'))
       await page.keyboard.press('Escape')
       await comparison.waitFor({ state: 'hidden' })
+      await page.evaluate(() => window.__earth.reach('1,4'))
+      const beforeInventory = await snapshot()
+      const preview = page.getByTestId('memory-earth-inventory-1,5')
+      await preview.waitFor()
+      await preview.focus()
+      await preview.press('Enter')
+      const inventory = page.getByTestId('memory-earth-inventory')
+      await inventory.getByText(/Tool.*consultation spent/).waitFor()
+      const afterInventory = await snapshot()
+      assert.deepEqual(afterInventory.primary, beforeInventory.primary)
+      assert.deepEqual(afterInventory.inventory.used, {
+        key: '1,5',
+        category: 'Tool',
+      })
+      await page.reload()
+      await ready()
+      assert.deepEqual((await snapshot()).inventory, afterInventory.inventory)
+      assert.equal(await preview.count(), 0)
       assert.deepEqual(errors, [], width + 'px: no uncaught browser errors')
       results.push({ width, passed: true, decisions: 8 })
     } finally {

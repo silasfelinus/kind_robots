@@ -149,6 +149,16 @@ const SIZES: Record<Family, readonly [number, number][]> = {
     [18, 10],
     [18, 10],
   ],
+  tumbler: [
+    [16, 8],
+    [16, 8],
+    [16, 8],
+  ],
+  bounceBall: [
+    [16, 9],
+    [16, 9],
+    [16, 9],
+  ],
 }
 
 function roller(at: Stage, frame: number): string[] {
@@ -322,6 +332,8 @@ const ACCENTS: Record<Family, Ramp> = {
   hopper: RAMPS.leaf,
   ventEel: RAMPS.gold,
   binRaider: RAMPS.pink,
+  tumbler: RAMPS.gold,
+  bounceBall: RAMPS.sky,
 }
 
 /** A mimic crate: planks, a lid that lifts to show its teeth, and eyes when it blinks awake. */

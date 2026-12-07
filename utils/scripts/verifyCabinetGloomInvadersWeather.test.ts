@@ -1007,3 +1007,48 @@ const alive = (game: Game) => game.clouds.filter((c) => c.alive)
 }
 
 console.log('gloom invaders weather and garden + spring/summer calendar: ok')
+
+// The remaining special fronts and the May Wind Sock use live cabinet mechanics.
+{
+  const game = open()
+  game.chooseMode('calendar')
+  game.startWave(7)
+  calm(game)
+  const wind = alive(game).find((cloud) => cloud.kind === 'windSock')!
+  assert.ok(wind)
+  wind.x = 20
+  wind.tell = 2
+  game.drops = [newDrop('straight', 100, 200, 0.01)]
+  game.update(frame())
+  assert.equal(game.drops[0]!.x, 100, 'the streamer warns before the wind')
+  game.update(frame())
+  assert.ok(game.drops[0]!.x > 100, 'a gust moves a falling drop sideways')
+  game.render(fakeCtx)
+  const summerMusic = game.music
+  game.startWave(14)
+  calm(game)
+  assert.notEqual(game.music, summerMusic, 'summer has its own music loop')
+  const picnic = game as unknown as {
+    picnicHearts: number
+    landed(x: number): void
+    clearWave(): void
+  }
+  picnic.landed(10)
+  assert.equal(picnic.picnicHearts, 3)
+  picnic.landed(W / 2)
+  assert.equal(picnic.picnicHearts, 2)
+  const score = game.score
+  picnic.clearWave()
+  assert.equal(game.score - score, 1400 + 500, 'dry picnic earns a bonus')
+  game.render(fakeCtx)
+  game.startWave(17)
+  calm(game)
+  assert.equal(picnic.picnicHearts, 3, 'front reset')
+  for (let i = 0; i < 150; i++) {
+    game.update(frame())
+    game.render(fakeCtx)
+  }
+  game.chooseMode('classic')
+  calm(game)
+  assert.ok(alive(game).every((cloud) => cloud.kind !== 'windSock'))
+}

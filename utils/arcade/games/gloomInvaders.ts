@@ -85,6 +85,7 @@ import {
   STRIKE_FLASH,
   STRIKE_HALF,
   STRIKE_TELL,
+  SUMMER_HEARTBEAT_LOOPS,
   W,
   bounceHail,
   formationSlots,
@@ -121,6 +122,11 @@ const PUMPKIN_HALF = 10
 /** Ticks a drizzler darkens, and a hailer glints, before its drop falls. */
 const DRIZZLE_TELL = 40
 const HAIL_TELL = 30
+const WIND_TELL = 36
+const WIND_TICKS = 180
+const WIND_SPEED = 0.65
+const PICNIC_HALF = 30
+const PICNIC_HEARTS = 3
 /** A diver gust's red-edged wiggle, then its swoop at Sunny and back. */
 export const DIVE_TELL = 45
 export const SWOOP_TICKS = 140
@@ -618,6 +624,9 @@ const NEW_SPRITES: Partial<Record<CloudKind, readonly PixelSprite[]>> = {
   diver: [0, 1].map((f) =>
     cloudSprite(overlay(faced(DIVER_SHAPE, f), SWIRL), DIVER_RAMP),
   ),
+  windSock: [0, 1].map((f) =>
+    cloudSprite(overlay(faced(DIVER_SHAPE, f), SWIRL), DRIZZLE_RAMP),
+  ),
   hailer: [0, 1].map((f) =>
     cloudSprite(
       overlay(
@@ -1093,6 +1102,9 @@ class GloomInvaders implements ArcadeGameInstance {
   private planeTimer = 0
   private couriersCollected = 0
   private rainbowCheers = 0
+  private windTicks = 0
+  private windDirection: 1 | -1 = 1
+  private picnicHearts = PICNIC_HEARTS
   private boss: SeasonBoss | null = null
   private prismShots = 0
   private doubleTicks = 0
@@ -1155,7 +1167,11 @@ class GloomInvaders implements ArcadeGameInstance {
   /** The heartbeat, quickening with the march (Weather only; Classic Sky keeps its blips). */
   get music(): MusicLoop | null {
     if (!this.weather || this.menu || this.over) return null
-    return HEARTBEAT_LOOPS[heartbeatTier(this.stepEvery)] ?? null
+    const loops =
+      this.mode === 'calendar' && this.front.season === 1
+        ? SUMMER_HEARTBEAT_LOOPS
+        : HEARTBEAT_LOOPS
+    return loops[heartbeatTier(this.stepEvery)] ?? null
   }
 
   get musicScene(): 'level' | 'level-2' {
@@ -1207,6 +1223,7 @@ class GloomInvaders implements ArcadeGameInstance {
     this.waveClear = 0
     this.wateredThisFront.clear()
     this.rainbowCheers = 0
+    this.picnicHearts = PICNIC_HEARTS
     this.front =
       this.mode === 'calendar'
         ? calendarFront(wave)
@@ -1272,6 +1289,7 @@ class GloomInvaders implements ArcadeGameInstance {
       Math.round(levelCurve(this.level, GLOOM_CURVES.startY)),
     )
     this.dir = this.form.dir
+    this.windTicks = 0
     this.stepTimer = 18
     this.drops = []
     this.strikes = []
@@ -1734,10 +1752,16 @@ class GloomInvaders implements ArcadeGameInstance {
   // --- the weather's clouds: tells and dives ------------------------------------
 
   private updateClouds() {
+    if (this.windTicks > 0) this.windTicks--
     for (const cloud of this.clouds) {
       if (!cloud.alive) continue
       if (cloud.flash > 0) cloud.flash--
-      if (cloud.tell > 0 && --cloud.tell === 0 && cloud.tellKind) {
+      if (cloud.tell > 0 && --cloud.tell === 0 && cloud.kind === 'windSock') {
+        this.windTicks = WIND_TICKS
+        this.windDirection = cloud.x + cloud.w / 2 < W / 2 ? 1 : -1
+        this.floatText('WIND!', cloud.x + cloud.w / 2, cloud.y - 12)
+        playEventCue(this.sound, 'danger')
+      } else if (cloud.tell === 0 && cloud.tellKind) {
         this.drops.push(
           newDrop(
             cloud.tellKind,
@@ -1806,7 +1830,14 @@ class GloomInvaders implements ArcadeGameInstance {
 
   private updateDrops() {
     if (this.sunglassesTicks === 0 || this.tick % 2 === 0) {
-      for (const drop of this.drops) stepDrop(drop, this.px)
+      for (const drop of this.drops) {
+        stepDrop(drop, this.px)
+        if (this.windTicks > 0) {
+          const drift = this.windDirection * WIND_SPEED
+          drop.x += drift
+          drop.x0 += drift
+        }
+      }
     }
     this.drops = this.drops.filter((drop) => this.dropAlive(drop))
     if (this.dead > 0) return
@@ -1859,6 +1890,15 @@ class GloomInvaders implements ArcadeGameInstance {
   /** A gloom drop reached the garden: the plot it fell on wilts a little. */
   private landed(x: number) {
     if (!this.weather) return
+    if (
+      this.mode === 'calendar' &&
+      this.front.id === 'july-front-2' &&
+      Math.abs(x - W / 2) <= PICNIC_HALF &&
+      this.picnicHearts > 0
+    ) {
+      this.picnicHearts--
+      this.floatText('PICNIC SOAKED!', W / 2, GROUND_Y - 35)
+    }
     const { plot, wilted } = wiltPlot(this.plots, x)
     if (wilted) {
       this.floatText('WILTED', plotCenter(plot), GROUND_Y - 22)
@@ -1920,6 +1960,9 @@ class GloomInvaders implements ArcadeGameInstance {
     }
     const x = shooter.x + shooter.w / 2
     switch (shooter.kind) {
+      case 'windSock':
+        shooter.tell = WIND_TELL
+        return
       case 'drizzler':
         shooter.tell = DRIZZLE_TELL
         shooter.tellKind = 'drizzle'
@@ -2138,6 +2181,14 @@ class GloomInvaders implements ArcadeGameInstance {
         this.addScore(500, W / 2, 162)
         this.floatText('FIRST SHOOTS!', W / 2, 144)
       }
+    }
+    if (
+      this.mode === 'calendar' &&
+      this.front.id === 'july-front-2' &&
+      this.picnicHearts > 0
+    ) {
+      this.addScore(this.picnicHearts * 250, W / 2, 162)
+      this.floatText('PICNIC SAVED!', W / 2, 144)
     }
     if (!this.weather && this.cleared <= 11) {
       // The new flower pops up in the garden.
@@ -2574,10 +2625,26 @@ class GloomInvaders implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   render(g: CanvasRenderingContext2D) {
-    const sky = SKIES[Math.min(this.cleared, SKY_STAGES)]!
-    this.renderSky(g, sky)
+    const stage =
+      this.mode === 'calendar'
+        ? ((this.level - 1) % 3) * Math.floor(SKY_STAGES / 2)
+        : Math.min(this.cleared, SKY_STAGES)
+    const spring = SKIES[stage]!
+    const summer = this.mode === 'calendar' && this.front.season === 1
+    const sky = summer
+      ? {
+          ...spring,
+          bands: spring.bands.map((band) => mix(band, '#f5a65b', 0.3)),
+          far: mix(spring.far, '#a35e76', 0.35),
+          near: mix(spring.near, '#71852a', 0.35),
+        }
+      : spring
+    this.renderSky(g, sky, stage, summer)
     this.renderGarden(g)
     if (this.weather) this.renderPlots(g)
+    if (this.mode === 'calendar' && this.front.id === 'july-front-2') {
+      this.renderPicnic(g)
+    }
     this.renderUmbrellas(g)
     for (const strike of this.strikes) this.renderStrikeTell(g, strike)
     if (this.boss) this.renderBoss(g)
@@ -2624,11 +2691,13 @@ class GloomInvaders implements ArcadeGameInstance {
     if (this.menu) this.renderMenu(g, this.menu)
   }
 
-  private renderSky(g: CanvasRenderingContext2D, sky: (typeof SKIES)[number]) {
-    // The banded sky, the horizon glow and (once a wave is cleared) the rising sun: one layer
-    // per sky stage, painted once.
-    const stage = Math.min(this.cleared, SKY_STAGES)
-    cachedLayer(g, `gloom-invaders-sky-${stage}`, W, H, (k) => {
+  private renderSky(
+    g: CanvasRenderingContext2D,
+    sky: (typeof SKIES)[number],
+    stage: number,
+    summer: boolean,
+  ) {
+    cachedLayer(g, `gloom-invaders-sky-${stage}-${summer}`, W, H, (k) => {
       bandedGradient(k, 0, 0, W, GROUND_Y, sky.bands, 6)
       glow(k, W / 2, GROUND_Y - 30, 170, RAMPS.pink[2], 0.12 + 0.18 * sky.t)
       if (stage > 0) {
@@ -2846,8 +2915,34 @@ class GloomInvaders implements ArcadeGameInstance {
     }
   }
 
+  private renderPicnic(g: CanvasRenderingContext2D) {
+    g.fillStyle = INK
+    g.fillRect(W / 2 - PICNIC_HALF - 1, GROUND_Y - 9, PICNIC_HALF * 2 + 2, 9)
+    for (let i = 0; i < 12; i++) {
+      g.fillStyle = i % 2 ? RAMPS.pink[2] : RAMPS.gold[4]
+      g.fillRect(W / 2 - PICNIC_HALF + i * 5, GROUND_Y - 8, 5, 7)
+    }
+    drawText(g, `PICNIC ${this.picnicHearts}/${PICNIC_HEARTS}`, W / 2, GROUND_Y - 18, {
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+  }
+
   private renderCloud(g: CanvasRenderingContext2D, cloud: Cloud) {
     const { x, y } = cloud
+    if (
+      this.mode === 'calendar' &&
+      this.front.id === 'august-front-2' &&
+      this.tick % 150 >= 80 &&
+      cloud.flash === 0
+    ) {
+      g.fillStyle = rgba(RAMPS.gold[4], 0.65)
+      const shimmer = Math.sin(this.tick / 8 + cloud.col) * 2
+      g.fillRect(x + 2 + shimmer, y + 4, cloud.w - 4, 1)
+      g.fillRect(x + 4 - shimmer, y + 8, cloud.w - 8, 1)
+      return
+    }
     const classic = CLASSIC_KIND[cloud.kind]
     if (classic !== undefined) {
       const sprite = GLOOM_SPRITES[classic]![this.frame]!
@@ -2875,6 +2970,12 @@ class GloomInvaders implements ArcadeGameInstance {
       g.fillRect(x + 8, y + cloud.h, 3, grow + 2)
       g.fillStyle = RAMPS.teal[3]
       g.fillRect(x + 9, y + cloud.h, 1, grow + 1)
+    }
+    if (cloud.kind === 'windSock') {
+      const flutter = Math.floor(this.tick / (cloud.tell > 0 ? 3 : 12)) % 2
+      g.fillStyle = RAMPS.gold[4]
+      g.fillRect(x + 11, y + 3, 8, 2)
+      g.fillRect(x + 17, y + 3 + flutter * 2, 5, 2)
     }
     if (cloud.kind === 'hailer' && cloud.tell > 0 && cloud.tell % 8 < 4)
       glow(g, x + 9, y + 10, 9, '#dff4ff', 0.7)
@@ -3131,6 +3232,7 @@ class GloomInvaders implements ArcadeGameInstance {
         this.prismShots ? `PRISM ${this.prismShots}` : '',
         this.doubleTicks ? 'DOUBLE' : '',
         this.sunglassesTicks ? 'SHADES' : '',
+        this.windTicks ? (this.windDirection > 0 ? 'WIND RIGHT' : 'WIND LEFT') : '',
       ]
         .filter(Boolean)
         .join(' + ')

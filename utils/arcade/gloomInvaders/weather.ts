@@ -29,6 +29,7 @@ export type CloudKind =
   | 'diver'
   | 'hailer'
   | 'thunderhead'
+  | 'windSock'
 
 export type CloudSpec = {
   name: string
@@ -54,6 +55,13 @@ export const CLOUD_KINDS: Record<CloudKind, CloudSpec> = {
   half: { name: 'LITTLE PUFF', points: 15, hp: 1, w: 10, h: 8 },
   diver: { name: 'DIVER GUST', points: 40, hp: 1, w: CLOUD_W, h: CLOUD_H },
   hailer: { name: 'HAILER', points: 30, hp: 1, w: CLOUD_W, h: CLOUD_H },
+  windSock: {
+    name: 'WIND SOCK',
+    points: 35,
+    hp: 1,
+    w: CLOUD_W,
+    h: CLOUD_H,
+  },
   thunderhead: {
     name: 'THUNDERHEAD',
     points: 60,
@@ -610,6 +618,24 @@ function heartbeat(bpm: number): MusicLoop {
 /** The heartbeat loops, slowest first: one object per tempo, so the cabinet swaps them cleanly. */
 export const HEARTBEAT_LOOPS: readonly MusicLoop[] =
   HEARTBEAT_BPM.map(heartbeat)
+
+export const SUMMER_HEARTBEAT_LOOPS: readonly MusicLoop[] = HEARTBEAT_BPM.map(
+  (bpm) => {
+    const loop = heartbeat(bpm)
+    return {
+      ...loop,
+      tracks: [
+        ...loop.tracks,
+        {
+          type: 'triangle',
+          vol: 0.025,
+          steps:
+            'C5 . E5 . G5 . E5 . D5 . F5 . A5 . F5 . E5 . G5 . C6 . G5 . D5 . F5 . B5 . G5 .',
+        },
+      ],
+    }
+  },
+)
 
 /** Which heartbeat tempo a march interval calls for. */
 export function heartbeatTier(stepEvery: number): number {

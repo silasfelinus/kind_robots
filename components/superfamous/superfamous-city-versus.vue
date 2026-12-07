@@ -1223,7 +1223,7 @@ const pending = computed<Pending | null>(() => {
   }
   if (reward.kind === 'npc' || reward.kind === 'recruit') {
     const offer = view.recruitment.find((item) => item.rewardId === reward.id)
-    const options: Option[] = (offer?.cards ?? []).flatMap(({ npc, roles }) =>
+    const options: Option[] = (offer?.cards ?? []).flatMap(({ npc, roles, romance }) =>
       roles.map((role) => ({
         label:
           sfNpc(npc).alias +
@@ -1231,7 +1231,8 @@ const pending = computed<Pending | null>(() => {
           role +
           ' · ' +
           (sfRelationshipText(npc, role, 1) ??
-            'Ability pending implementation'),
+            'Ability pending implementation') +
+          (role === 'love' && romance ? ' Both are open to this: ' + romance : ''),
         command: { type: 'recruit', rewardId: reward.id, npc, role },
       })),
     )

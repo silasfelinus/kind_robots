@@ -5,8 +5,8 @@ import {
 } from './expandedEncounters'
 import type { SfDraftStat } from './locations'
 
-export type SfContentEdition = 1 | 2 | 3
-export const SF_CONTENT_EDITION = 3 as const
+export type SfContentEdition = 1 | 2 | 3 | 4
+export const SF_CONTENT_EDITION = 4 as const
 
 export interface SfEncounterEffect {
   armor?: number

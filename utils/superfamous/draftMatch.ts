@@ -39,6 +39,7 @@ import {
   sfApplyDraftInvestments,
   sfDraftInvestmentError,
   sfDraftOpenRoles,
+  sfDraftRomanticPair,
   sfDraftRoleLabel,
   sfNewDraftCast,
   sfOfferDraftCast,
@@ -958,10 +959,15 @@ export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
       )
       .map((reward) => ({
         rewardId: reward.id,
-        cards: match.cast.offers[reward.id]!.cards.map((npc) => ({
-          npc,
-          roles: sfDraftOpenRoles(match.cast, reward.seat, npc),
-        })),
+        cards: match.cast.offers[reward.id]!.cards.map((npc) => {
+          const roles = sfDraftOpenRoles(match.cast, reward.seat, npc)
+          const pair = roles.includes('love') ? sfDraftRomanticPair(match.cast, reward.seat, npc) : undefined
+          return {
+            npc,
+            roles,
+            ...(pair?.reason ? { romance: pair.reason } : {}),
+          }
+        }),
       })),
     investments: viewer === null ? {} : { ...match.cast.investments[viewer] },
   }

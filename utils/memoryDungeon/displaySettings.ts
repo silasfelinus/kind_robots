@@ -25,11 +25,16 @@ export type MemoryReadingPace = (typeof MEMORY_READING_PACES)[number]['id']
 /** Time to read a complete illustrated opening panel, never a typing effect.
  * Manual mode has no timer. A minimum dwell avoids flickering short panels.
  */
-export function memoryReadingDelay(text: string, pace: MemoryReadingPace): number | null {
-  const rate = MEMORY_READING_PACES.find((entry) => entry.id === pace)?.wordsPerMinute
+export function memoryReadingDelay(
+  text: string,
+  pace: MemoryReadingPace,
+): number | null {
+  const rate = MEMORY_READING_PACES.find(
+    (entry) => entry.id === pace,
+  )?.wordsPerMinute
   if (!rate) return null
   const words = text.trim().split(/\s+/).filter(Boolean).length
-  return Math.max(3000, Math.ceil(words * 60000 / rate))
+  return Math.max(3000, Math.ceil((words * 60000) / rate))
 }
 
 export interface MemoryDisplaySettings {
@@ -64,7 +69,9 @@ export function sanitizeMemoryDisplay(raw: unknown): MemoryDisplaySettings {
     typeof input === 'number' && Number.isFinite(input)
       ? Math.max(0, Math.min(1, input))
       : fallback
-  const readingPace = MEMORY_READING_PACES.find((pace) => pace.id === value.readingPace)?.id ?? MEMORY_DISPLAY_DEFAULTS.readingPace
+  const readingPace =
+    MEMORY_READING_PACES.find((pace) => pace.id === value.readingPace)?.id ??
+    MEMORY_DISPLAY_DEFAULTS.readingPace
   return {
     textSize,
     readingPace,

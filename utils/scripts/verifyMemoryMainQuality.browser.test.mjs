@@ -273,7 +273,9 @@ try {
       await settingsDialog.getByTestId('memory-audio-mute').check()
       await settingsDialog.getByTestId('memory-music-volume').fill('0.15')
       await settingsDialog.getByTestId('memory-effects-volume').fill('0.8')
-      await settingsDialog.getByTestId('memory-reading-pace').selectOption('fast')
+      await settingsDialog
+        .getByTestId('memory-reading-pace')
+        .selectOption('fast')
       const chosen = (await snapshot()).display
       assert.deepEqual(chosen, {
         readingPace: 'fast',
@@ -295,7 +297,12 @@ try {
       await book.waitFor()
       assert.equal(await tab('medals').getAttribute('aria-pressed'), 'true')
       await page.keyboard.press('Escape')
-      assert.equal(await achievementsButton.evaluate((el) => el === document.activeElement), true)
+      assert.equal(
+        await achievementsButton.evaluate(
+          (el) => el === document.activeElement,
+        ),
+        true,
+      )
       await bookButton.click()
       await book.waitFor()
       await bounded(book)
@@ -433,9 +440,14 @@ try {
       const pause = page.getByTestId('memory-intro-pause')
       await pause.click()
       assert.match(await pause.innerText(), /Resume/)
-      const title = await intro.getByTestId('memory-dungeon-intro-title').innerText()
+      const title = await intro
+        .getByTestId('memory-dungeon-intro-title')
+        .innerText()
       await intro.getByTestId('memory-dungeon-intro-next').click()
-      assert.notEqual(await intro.getByTestId('memory-dungeon-intro-title').innerText(), title)
+      assert.notEqual(
+        await intro.getByTestId('memory-dungeon-intro-title').innerText(),
+        title,
+      )
       assert.match(await pause.innerText(), /Resume/)
       await page.reload()
       await page.waitForFunction(() => !!window.__quality)

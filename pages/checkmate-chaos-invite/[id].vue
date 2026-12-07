@@ -51,9 +51,9 @@ const account = computed(() =>
   user.authenticatedUserId === 10 ? null : (user.authenticatedUserId ?? null),
 )
 const matchId = computed(() =>
-  typeof route.query.id === 'string' &&
-  /^[a-zA-Z0-9_-]{1,128}$/.test(route.query.id)
-    ? route.query.id
+  typeof route.params.id === 'string' &&
+  /^[a-zA-Z0-9_-]{1,128}$/.test(route.params.id)
+    ? route.params.id
     : '',
 )
 const loginLink = computed(() => ({

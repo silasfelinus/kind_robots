@@ -354,7 +354,7 @@ const { current, inbox, friends, busy, error } = client
 const inviteLink = computed(() =>
   current.value && import.meta.client
     ? window.location.origin +
-      '/checkmate-chaos-invite?id=' +
+      '/checkmate-chaos-invite/' +
       encodeURIComponent(current.value.id)
     : '',
 )

@@ -103,13 +103,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
-import type { OnlineMatchFriend } from '~/utils/multiplayer/onlineClient'
 
 export type Seat = number | 'cpu' | null
 
+type SeatFriend = {
+  id: number
+  username: string
+  avatarImage?: string | null
+}
+
 const props = defineProps<{
   seats: Seat[]
-  friends: OnlineMatchFriend[]
+  friends: SeatFriend[]
   youName: string
   youAvatar?: string | null
   busy?: boolean

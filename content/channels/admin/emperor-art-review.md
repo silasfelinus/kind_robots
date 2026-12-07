@@ -9,6 +9,7 @@ subtitle: Original private ending images and durable delivery status
 description: View the eight original ArtImage renders privately, trace their ArtJob IDs, and dry-run the durable media export without publishing anything.
 summary: Review eight original ending plates.
 icon: kind-icon:picture
+titleArt: /title-art/admin-emperor-art-review.webp
 route: /admin/emperor-art-review
 sort: 78
 requiredRole: ADMIN

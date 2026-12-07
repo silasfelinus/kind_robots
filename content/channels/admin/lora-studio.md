@@ -9,6 +9,7 @@ subtitle: Train, sample and manage site LoRAs
 summary: Train and sample site LoRAs.
 description: Turn an images/lora folder into a trained LoRA on the render box, adjust its training settings, and see it in a spread of styles.
 icon: kind-icon:flask
+titleArt: /title-art/admin-lora-studio.webp
 route: /admin/lora-studio
 sort: 73
 requiredRole: ADMIN

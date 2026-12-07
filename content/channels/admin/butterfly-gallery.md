@@ -9,6 +9,7 @@ subtitle: A sorting room for the private art archive
 description: Sort the private art archive into rating bins, restore, or trash, one image or a batch at a time.
 summary: Sort archive art into bins.
 icon: kind-icon:gridsquare
+titleArt: /title-art/admin-butterfly-gallery.webp
 route: /butterfly-gallery
 sort: 175
 requiredRole: ADMIN

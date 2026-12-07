@@ -2,6 +2,7 @@ import { partyIds } from './engine'
 import { CHARACTERS } from './roster'
 import { CUSTOM_HERO_ID } from './types'
 import type { EndingId, HeroSetup, RunState, Value } from './types'
+import type { VersusLedger } from './versusProgress'
 
 // The chronicle is everything that outlives a single delve: one page per
 // finished run, everyone the player has delved with, support scenes seen,
@@ -41,6 +42,8 @@ export type Chronicle = {
   delves: number
   awarded: string[]
   lastHero: HeroSetup | null
+  /** What Versus has proven across matches (deepheart/t-032). */
+  versus?: VersusLedger
 }
 
 export type SaveSlot = {

@@ -7,11 +7,15 @@ import {
   parseDeepheartModes,
   type DeepheartBackup,
 } from '~/utils/deepheart/accountBackup'
+import { modeVictoryAchievements } from '~/utils/deepheart/achievements'
 import {
-  achievementsProven,
-  modeVictoryAchievements,
-} from '~/utils/deepheart/achievements'
-import { modeQuestProgress } from '~/utils/deepheart/modeQuestProgress'
+  readVersusLedger,
+  recordVersusLedger,
+  versusAchievements,
+  versusMoments,
+  versusProgress,
+  versusQuestMetrics,
+} from '~/utils/deepheart/versusProgress'
 import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'
 import {
   SAVE_SLOTS,
@@ -151,6 +155,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
       hero.value = clone(chronicle.value.lastHero)
       focus.value = hero.value.presetId
     }
+    retireSoloSave()
   }
 
   function write(key: string, value: unknown, held: boolean) {
@@ -165,11 +170,15 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     }
   }
 
-  function readModeSave(mode: 'solo' | 'cpu') {
+  function readModeSave(mode: 'cpu') {
     return read('deepheart-new-mode-v1-' + mode)
   }
 
-  function writeModeSave(mode: 'solo' | 'cpu', state: unknown) {
+  /**
+   * Save the local Versus CPU match (after every single command) and credit
+   * what that command proved: quests, achievements and the Versus ledger.
+   */
+  function writeModeSave(mode: 'cpu', state: unknown) {
     const device = storage()
     if (!device) throw new Error(BLOCKED)
     const key = 'deepheart-new-mode-v1-' + mode
@@ -180,12 +189,40 @@ export const useDeepheartStore = defineStore('deepheart', () => {
       // An unreadable previous save cannot prove a quest transition.
     }
     device.setItem(key, JSON.stringify(state))
-    const delta = modeQuestProgress(mode, previous, state)
-    quests.record(QUEST_GAME, 'solo-delve-fight', delta.soloFights)
-    quests.record(QUEST_GAME, 'solo-delve-victory', delta.soloVictories)
-    quests.record(QUEST_GAME, 'cpu-delve-finished', delta.cpuFinished)
-    quests.record(QUEST_GAME, 'cpu-delve-victory', delta.cpuVictories)
-    awardModeVictories(modeVictoryAchievements(delta))
+    const delta = versusProgress(previous, state)
+    for (const [metric, amount] of versusQuestMetrics(delta))
+      quests.record(QUEST_GAME, metric, amount)
+    load()
+    const ledger = recordVersusLedger(
+      readVersusLedger(chronicle.value.versus),
+      delta,
+    )
+    if (JSON.stringify(ledger) !== JSON.stringify(chronicle.value.versus)) {
+      chronicle.value = { ...chronicle.value, versus: ledger }
+      persistChronicle()
+    }
+    const crew =
+      (
+        state as { state?: { players?: { id: string; crew?: string[] }[] } }
+      )?.state?.players?.find((player) => player.id === 'human')?.crew ?? null
+    awardModeVictories(versusAchievements(delta, ledger, crew))
+    for (const id of versusMoments(delta)) kit().unlock('moments', id)
+  }
+
+  /**
+   * Solo Delve is retired (Silas, 2026-12-07 PT: "We should just kill solo
+   * delve"). Clear an old device save once and say so in one line.
+   */
+  function retireSoloSave() {
+    const device = storage()
+    try {
+      if (device?.getItem('deepheart-new-mode-v1-solo') == null) return
+      device.removeItem('deepheart-new-mode-v1-solo')
+      warning.value =
+        'Solo Delve has been retired, so its saved run was cleared. Versus is the way down now.'
+    } catch {
+      // A blocked store holds nothing to retire.
+    }
   }
 
   function awardModeVictories(
@@ -206,6 +243,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
       quests.recordReceipt(QUEST_GAME, credit.receipt, credit.metrics)
       awardModeVictories(
         modeVictoryAchievements({
+          onlineFinished: true,
           onlineVictory: credit.metrics.includes('online-delve-victory'),
         }),
       )
@@ -438,7 +476,6 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     const seed = Math.floor(Math.random() * 2 ** 31)
     run.value = engine.createRun(clone(hero.value), [...companions.value], seed)
     chronicle.value = recordStart(chronicle.value, run.value)
-    quests.record(QUEST_GAME, 'delve-started')
     persistChronicle()
     lastLine.value = ''
     lastMoment.value = null
@@ -465,18 +502,9 @@ export const useDeepheartStore = defineStore('deepheart', () => {
       r.flags.recorded = true
       k.unlock('endings', r.ending)
       next = recordFinish(next, r)
-      quests.record(QUEST_GAME, 'delve-finished')
     }
-    const earned = achievementsProven(next, r).filter(
-      (code) => !next.awarded.includes(code),
-    )
-    if (earned.length) {
-      next = { ...next, awarded: [...next.awarded, ...earned] }
-      const achievements = useAchievementStore()
-      for (const code of earned)
-        if (!achievements.hasEarnedCode(code))
-          void achievements.rewardAchievementByCode(code)
-    }
+    // Classic Solo is retired to the admin tools for reference (deepheart/
+    // t-032): it no longer earns quests or achievements, which Versus owns.
     chronicle.value = next
     persistChronicle()
     putSlot('auto', r)
@@ -486,12 +514,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     const r = run.value
     if (!r) return
     const solved = r.puzzlesSolved
-    const fights = r.fights
-    const chests = r.chests
     action(r)
-    quests.record(QUEST_GAME, 'puzzle-solved', r.puzzlesSolved - solved)
-    quests.record(QUEST_GAME, 'fight-won', r.fights - fights)
-    quests.record(QUEST_GAME, 'chest-discovered', r.chests - chests)
     commit(solved)
   }
 
@@ -621,10 +644,8 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     let modes
     try {
       const local: Record<string, unknown> = {}
-      for (const mode of ['solo', 'cpu'] as const) {
-        const raw = readModeSave(mode)
-        if (raw !== null) local[mode] = JSON.parse(raw)
-      }
+      const raw = readModeSave('cpu')
+      if (raw !== null) local.cpu = JSON.parse(raw)
       modes = parseDeepheartModes(local, owner)
     } catch {
       return null
@@ -665,13 +686,8 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     }
     if (modes && device) {
       try {
-        for (const mode of ['solo', 'cpu'] as const) {
-          if (modes[mode] !== undefined)
-            device.setItem(
-              'deepheart-new-mode-v1-' + mode,
-              JSON.stringify(modes[mode]),
-            )
-        }
+        if (modes.cpu !== undefined)
+          device.setItem('deepheart-new-mode-v1-cpu', JSON.stringify(modes.cpu))
       } catch {
         return false
       }
@@ -690,7 +706,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
   /**
    * Settings → Forget progress. The kit's reset only cleared the shared
    * scrapbook unlocks, so delves, endings, delvers met, save slots and the
-   * Solo / Versus CPU saves all survived (Silas, 2026-12-06 PT: "Forget
+   * Versus CPU save all survived (Silas, 2026-12-06 PT: "Forget
    * progress in settings doesn't work"). This clears every Deepheart record
    * on this device. The manual account backup and site-wide achievements and
    * quest stars are separate records and stay.

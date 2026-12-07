@@ -9,6 +9,10 @@ on:
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosLegalTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosConstructed.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosOnlineDraft.test.ts'
+      - 'server/utils/onlineMatchRequest.ts'
+      - 'server/utils/onlineMatchService.ts'
+      - 'server/utils/sharedOnlineMatches.ts'
       - 'utils/scripts/verifyCheckmateChaosShared.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCpu.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCpuMatches.test.ts'
@@ -34,6 +38,10 @@ on:
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
       - 'utils/scripts/verifyCheckmateChaosLegalTurns.test.ts'
       - 'utils/scripts/verifyCheckmateChaosConstructed.test.ts'
+      - 'utils/scripts/verifyCheckmateChaosOnlineDraft.test.ts'
+      - 'server/utils/onlineMatchRequest.ts'
+      - 'server/utils/onlineMatchService.ts'
+      - 'server/utils/sharedOnlineMatches.ts'
       - 'utils/scripts/verifyCheckmateChaosShared.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCpu.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCpuMatches.test.ts'
@@ -91,6 +99,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCheckmateChaosLegalTurns.test.ts
       - name: Constructed match and deterministic replay fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosConstructed.test.ts
+      - name: Private online draft lifecycle fixtures
+        run: npx tsx utils/scripts/verifyCheckmateChaosOnlineDraft.test.ts
       - name: Durable collection recovery fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosCollectionRecovery.test.ts
       - name: Every card executes for both colors

@@ -10,6 +10,7 @@ subtitle: Settings, privacy, and creator earnings
 description: Change your password, verify your email, set privacy and messaging consent, choose email updates, and review creator earnings.
 summary: Manage settings, privacy, and earnings.
 icon: kind-icon:settings
+titleArt: /title-art/home-account.webp
 route: /account
 sort: 70
 requiredPermission: authenticated

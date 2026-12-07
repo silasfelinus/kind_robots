@@ -8,6 +8,7 @@ subtitle: Checkpoints and LoRAs for the art servers
 description: Browse checkpoints and LoRAs, discover models to download, and track import progress and history.
 summary: Browse and add art models.
 icon: kind-icon:database
+titleArt: /title-art/admin-resources.webp
 image: /images/channels/play/resources.webp
 route: /resources
 modelType: resource

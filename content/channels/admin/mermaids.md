@@ -11,6 +11,7 @@ subtitle: Edit the novel's landing page
 description: Edit and preview the copy on the Mermaids of Venice landing page.
 summary: Edit the Mermaids landing page.
 icon: kind-icon:mermaid
+titleArt: /title-art/admin-mermaids.webp
 route: /mermaids
 sort: 150
 requiredRole: ADMIN

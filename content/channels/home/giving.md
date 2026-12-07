@@ -10,6 +10,7 @@ subtitle: Give directly or keep Kind Robots running
 description: Donate straight to Against Malaria or support Kind Robots monthly from one page.
 summary: Donate to AMF or give monthly.
 icon: kind-icon:hand-heart
+titleArt: /title-art/home-giving.webp
 route: /giving
 sort: 210
 navigation: false

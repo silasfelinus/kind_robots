@@ -8,6 +8,7 @@ subtitle: A laboratory for impossible creatures
 summary: Fuse animals, fruit and monsters.
 description: Mix any two specimens from a 200-ingredient illustrated starter catalog, discover new combinations and fuse them again. Shared discoveries and generated artwork are still being expanded.
 icon: kind-icon:dna
+titleArt: /title-art/projects-hybridizer.webp
 route: /play/hybridizer
 sort: 144
 tutorial:

@@ -582,10 +582,11 @@ const TROPHY_EFFECTS: Readonly<Record<1 | 2 | 3, readonly CardEffect[][]>> = {
   ],
 }
 const BOSS_TROPHIES: Readonly<
-  Record<string, { renown: number; effects: CardEffect[] }>
+  Record<string, { renown: number; strength: number; effects: CardEffect[] }>
 > = {
   warden: {
     renown: 3,
+    strength: 10,
     effects: [
       { resource: 'attack', amount: 3 },
       { resource: 'gold', amount: 1 },
@@ -593,6 +594,7 @@ const BOSS_TROPHIES: Readonly<
   },
   brine: {
     renown: 5,
+    strength: 15,
     effects: [
       { resource: 'attack', amount: 4 },
       { resource: 'draw', amount: 1 },
@@ -600,6 +602,7 @@ const BOSS_TROPHIES: Readonly<
   },
   king: {
     renown: 7,
+    strength: 20,
     effects: [
       { resource: 'attack', amount: 5 },
       { resource: 'gold', amount: 2 },
@@ -616,6 +619,12 @@ export const DELVE_TROPHIES = DELVE_MONSTERS.map((monster, index) => {
     name: monster.name + ' Trophy',
     artKey: (monster.boss ? 'boss-plate:' : 'enemy:') + monster.id,
     renown: boss?.renown ?? depth,
+    /**
+     * Attack needed to defeat it. Bosses are within reach of a strong turn at
+     * their layer (about the 90th percentile of CPU turns), so the climax is
+     * fought, not skipped; other monsters keep their classic strength.
+     */
+    strength: boss?.strength ?? monster.hp,
     /** Bosses and the toughest monsters also award a free upgrade. */
     prize: monster.boss || monster.xp >= 5,
     effects: boss?.effects ?? TROPHY_EFFECTS[depth][index % 4]!,

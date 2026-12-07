@@ -11,6 +11,7 @@ subtitle: Build progress for the Flutter client
 description: Project page and build progress for the Conductor companion app, a Flutter client.
 summary: Track the mobile app build.
 icon: kind-icon:external-link
+titleArt: /title-art/admin-conductor-app.webp
 route: /conductor-app
 sort: 105
 requiredRole: ADMIN

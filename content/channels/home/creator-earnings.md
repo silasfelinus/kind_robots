@@ -10,6 +10,7 @@ subtitle: What you have earned so far — read only
 description: See your total creator earnings, broken down by what you made and by period, with every interaction behind them.
 summary: Review your creator earnings.
 icon: kind-icon:coin
+titleArt: /title-art/home-creator-earnings.webp
 route: /creator-earnings
 sort: 76
 requiredPermission: authenticated

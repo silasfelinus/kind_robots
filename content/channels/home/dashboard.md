@@ -8,6 +8,7 @@ subtitle: Today's dream and the newest things made here
 description: Today's featured dream, the newest art, dreams, characters, scenarios, items, skills and facets, project progress, and a news feed.
 summary: See today's dream and new work.
 icon: kind-icon:home
+titleArt: /title-art/home-dashboard.webp
 route: /
 sort: 10
 backgroundMobile: /api/art/backdrop/home-mobile

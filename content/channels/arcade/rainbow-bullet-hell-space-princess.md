@@ -9,6 +9,7 @@ subtitle: Work in progress · Fly the first playable acts
 description: A work-in-progress Rainbow Bullet Hell Space Princess preview, with Pinkwake, Moonjelly Fields, the Chromatic Trench, the Rosefin Express, the Blossom Wreckyard, the Crown Reef, the Glass Current, the Eclipse Palace and the Eclipse Crown finale, nine bosses, eight guardians, a final choice with three endings, route choices, optional rescues, checkpoints and 1–4 local pilots.
 summary: Fly the pastel nebula with friends.
 icon: kind-icon:rocket
+titleArt: /title-art/arcade-rainbow-bullet-hell-space-princess.webp
 route: /play/rainbow-bullet-hell-space-princess
 sort: 134
 tutorial:

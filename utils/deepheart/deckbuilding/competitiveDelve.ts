@@ -142,10 +142,13 @@ function fillMarket(state: DelveState) {
   while (state.market.length < 5 && state.marketQueue.length)
     state.market.push(state.marketQueue.shift()!)
 }
+/** Trophy content measures a monster by its trophy strength. */
+const strength = (state: DelveState, id: string) =>
+  state.trophies ? trophy(id).strength : monster(id).hp
 function fillMonsters(state: DelveState) {
   while (state.monsters.length < 3 && state.monsterQueue.length) {
     const id = state.monsterQueue.shift()!
-    state.monsters.push({ id, hp: monster(id).hp })
+    state.monsters.push({ id, hp: strength(state, id) })
   }
 }
 function startDepth(state: DelveState) {
@@ -171,7 +174,7 @@ function startDepth(state: DelveState) {
     state,
     enemies.map((entry) => entry.id),
   )
-  state.monsters = [{ id: boss.id, hp: boss.hp }]
+  state.monsters = [{ id: boss.id, hp: strength(state, boss.id) }]
   fillMonsters(state)
   state.roomQueue = shuffle(
     state,

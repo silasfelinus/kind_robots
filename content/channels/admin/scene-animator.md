@@ -9,6 +9,7 @@ subtitle: Turn folders of stills into short clips
 description: Pick a folder of stills, an engine, a clip length, and a preset, then render and review short video clips.
 summary: Turn scene folders into clips.
 icon: kind-icon:server
+titleArt: /title-art/admin-scene-animator.webp
 route: /admin/scene-animator
 sort: 90
 requiredRole: ADMIN

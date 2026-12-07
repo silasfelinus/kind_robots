@@ -10,6 +10,7 @@ subtitle: Your world, your palette
 description: Preview and apply a built-in or shared theme, or make your own in the theme Creator.
 summary: Choose your interface theme.
 icon: kind-icon:palette
+titleArt: /title-art/home-themes.webp
 route: /themes
 sort: 50
 tutorial:

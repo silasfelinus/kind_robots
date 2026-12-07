@@ -9,6 +9,7 @@ subtitle: Songs, commercials, news and skits for six stations
 summary: 'Edit and render Slime City radio sets.'
 description: Admin studio for Slime City Radio. Each song and each scene is its own entry, with a pitch, lyrics or script, genre and generated audio.
 icon: kind-icon:boombox
+titleArt: /title-art/admin-slime-city-radio.webp
 image: /images/slime-city/slime-city-01-radioactive-gutter-desktop.webp
 route: /admin/slime-city-radio
 sort: 149

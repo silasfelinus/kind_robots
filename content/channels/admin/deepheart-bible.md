@@ -9,6 +9,7 @@ subtitle: Private director's room
 description: Inspect painted delvers and the twelve gods, compare models, and request private Krea 2 repaints.
 summary: Painted character gallery, immortal court, and private repaint requests.
 icon: kind-icon:palette
+titleArt: /title-art/admin-deepheart-bible.webp
 image: /api/deepheart/art/275127
 route: /admin/deepheart/bible
 sort: 177

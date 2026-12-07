@@ -8,6 +8,7 @@ subtitle: One long red couch. An invisible shield. All of space.
 summary: A red couch boldly goes.
 description: 'A comic space opera aboard a scarlet couch. Play Classic Solo or compete in a six-round Expedition against CPU rivals or friends on the same device.'
 icon: kind-icon:compass
+titleArt: /title-art/arcade-game-of-captains.webp
 image: /game-of-captains/front/splash.webp
 route: /play/game-of-captains
 sort: 144

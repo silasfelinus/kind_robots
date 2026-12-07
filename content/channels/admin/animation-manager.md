@@ -9,6 +9,7 @@ title: Animation Manager
 subtitle: Preview, layer, and choose screen effects
 description: Preview every Screen FX effect, layer effects across the site, and choose the startup animation.
 icon: kind-icon:sparkles
+titleArt: /title-art/admin-animation-manager.webp
 route: /build/animation-manager
 sort: 65
 navigation: false

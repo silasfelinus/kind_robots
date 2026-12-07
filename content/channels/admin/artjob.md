@@ -10,6 +10,7 @@ subtitle: The art queue and the servers that run it
 description: Watch the art queue and server health, fix failed jobs, and review finished renders.
 summary: Watch and fix the art queue.
 icon: kind-icon:palette-color
+titleArt: /title-art/admin-artjob.webp
 route: /artjob
 sort: 10
 requiredRole: ADMIN

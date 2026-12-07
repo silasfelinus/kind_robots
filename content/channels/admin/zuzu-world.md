@@ -9,6 +9,7 @@ subtitle: One archive of Zuzu art for every production
 summary: Zuzu artwork and project links.
 description: Search Zuzu art and repository media from every production, give images production roles in projects, and request visual edits from the agents.
 icon: kind-icon:gallery
+titleArt: /title-art/admin-zuzu-world.webp
 image: /zuzu-gamebook/scenes/zuzu-alone.webp
 route: /admin/worlds/zuzu
 sort: 124

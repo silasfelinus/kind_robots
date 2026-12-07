@@ -7,6 +7,7 @@ title: About Silas Knight
 subtitle: The human behind Kind Robots
 description: Creator biography, projects, development notes and social links.
 icon: kind-icon:robot-color
+titleArt: /title-art/home-silas.webp
 route: /silas
 navigation: false
 sort: 900

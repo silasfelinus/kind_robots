@@ -312,11 +312,34 @@
               </p>
             </template>
             <template v-else>
-              <details v-if="earth.canConfigureUnlocks && earth.earnedUnlocks.length" class="mb-2 rounded-lg border border-[#a78c6f]/50 p-2 text-xs" data-testid="memory-earth-unlock-setup">
-                <summary class="cursor-pointer font-bold">Chronicle unlocks for this expedition</summary>
-                <p class="mt-1">Disable optional choices before your first step. Discoveries stay in your Chronicle.</p>
-                <label v-for="unlock in earth.earnedUnlocks" :key="unlock.id" class="mt-1 flex items-center gap-2">
-                  <input type="checkbox" class="checkbox checkbox-sm" :checked="unlock.enabled" @change="earth.setUnlockEnabled(unlock.id, ($event.target as HTMLInputElement).checked)" />
+              <details
+                v-if="earth.canConfigureUnlocks && earth.earnedUnlocks.length"
+                class="mb-2 rounded-lg border border-[#a78c6f]/50 p-2 text-xs"
+                data-testid="memory-earth-unlock-setup"
+              >
+                <summary class="cursor-pointer font-bold">
+                  Chronicle unlocks for this expedition
+                </summary>
+                <p class="mt-1">
+                  Disable optional choices before your first step. Discoveries
+                  stay in your Chronicle.
+                </p>
+                <label
+                  v-for="unlock in earth.earnedUnlocks"
+                  :key="unlock.id"
+                  class="mt-1 flex items-center gap-2"
+                >
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-sm"
+                    :checked="unlock.enabled"
+                    @change="
+                      earth.setUnlockEnabled(
+                        unlock.id,
+                        ($event.target as HTMLInputElement).checked,
+                      )
+                    "
+                  />
                   {{ unlock.name }}
                 </label>
               </details>

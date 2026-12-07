@@ -87,17 +87,36 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   const hydrated = ref(false)
   const notice = ref('')
   const unlockArchive = ref<EarthUnlockArchive>({})
-  const earnedUnlocks = computed(() => EARTH_UNLOCK_IDS.filter(id => Boolean(unlockArchive.value[id])).map(id => ({ id, name: EARTH_UNLOCK_NAMES[id], enabled: !save.value.disabledUnlocks.includes(id) })))
-  const canConfigureUnlocks = computed(() => active.value === 'e04' && e04Unlocked.value && save.value.journals.e04.length === 0)
+  const earnedUnlocks = computed(() =>
+    EARTH_UNLOCK_IDS.filter((id) => Boolean(unlockArchive.value[id])).map(
+      (id) => ({
+        id,
+        name: EARTH_UNLOCK_NAMES[id],
+        enabled: !save.value.disabledUnlocks.includes(id),
+      }),
+    ),
+  )
+  const canConfigureUnlocks = computed(
+    () =>
+      active.value === 'e04' &&
+      e04Unlocked.value &&
+      save.value.journals.e04.length === 0,
+  )
   function setUnlockEnabled(id: EarthUnlockId, enabled: boolean): void {
     if (!canConfigureUnlocks.value || !unlockArchive.value[id]) return
-    save.value.disabledUnlocks = normalizeDisabledEarthUnlocks(enabled ? save.value.disabledUnlocks.filter(item => item !== id) : [...save.value.disabledUnlocks, id])
+    save.value.disabledUnlocks = normalizeDisabledEarthUnlocks(
+      enabled
+        ? save.value.disabledUnlocks.filter((item) => item !== id)
+        : [...save.value.disabledUnlocks, id],
+    )
     persist()
   }
   function unlockDay(id: EarthUnlockId): unknown {
     return earthUnlockSource(id, save.value.journals.e03, unlockArchive.value)
   }
-  function enabled(id: EarthUnlockId): boolean { return !save.value.disabledUnlocks.includes(id) }
+  function enabled(id: EarthUnlockId): boolean {
+    return !save.value.disabledUnlocks.includes(id)
+  }
 
   const unlocked = computed(() => world.campaign.completed.includes('e02'))
   const active = computed(() => save.value.active)
@@ -182,9 +201,18 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   )
   const witnessComparison = computed(() => {
     if (!enabled('two-witnesses')) return null
-    const current = earnedEarthWitnessComparison(save.value.journals.e03, save.value.journals.e04, world.campaign.completed)
+    const current = earnedEarthWitnessComparison(
+      save.value.journals.e03,
+      save.value.journals.e04,
+      world.campaign.completed,
+    )
     const proof = unlockArchive.value['two-witnesses']
-    return current ?? (proof ? earnedEarthWitnessComparison(proof.day, proof.night, ['e02', 'e03']) : null)
+    return (
+      current ??
+      (proof
+        ? earnedEarthWitnessComparison(proof.day, proof.night, ['e02', 'e03'])
+        : null)
+    )
   })
   const letterProgress = computed(() => packetLedgers.value.letters)
   const trainProgress = computed(() => packetLedgers.value.train)
@@ -282,13 +310,23 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
   )
 
   function rememberUnlocks(): void {
-    const next = archiveEarthUnlocks(unlockArchive.value, save.value.journals.e03, save.value.journals.e04, world.campaign.completed)
+    const next = archiveEarthUnlocks(
+      unlockArchive.value,
+      save.value.journals.e03,
+      save.value.journals.e04,
+      world.campaign.completed,
+    )
     if (next === unlockArchive.value) return
     unlockArchive.value = next
     if (import.meta.client) {
       try {
-        window.localStorage.setItem(EARTH_UNLOCK_ARCHIVE_KEY, JSON.stringify({ version: 1, proofs: next }))
-      } catch { notice.value = 'Your discovered unlocks could not be saved.' }
+        window.localStorage.setItem(
+          EARTH_UNLOCK_ARCHIVE_KEY,
+          JSON.stringify({ version: 1, proofs: next }),
+        )
+      } catch {
+        notice.value = 'Your discovered unlocks could not be saved.'
+      }
     }
   }
 
@@ -308,8 +346,12 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
     if (!import.meta.client) return
     try {
       const archive = window.localStorage.getItem(EARTH_UNLOCK_ARCHIVE_KEY)
-      unlockArchive.value = restoreEarthUnlockArchive(archive ? JSON.parse(archive) : null)
-    } catch { unlockArchive.value = {} }
+      unlockArchive.value = restoreEarthUnlockArchive(
+        archive ? JSON.parse(archive) : null,
+      )
+    } catch {
+      unlockArchive.value = {}
+    }
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY)
       if (raw) {
@@ -320,7 +362,9 @@ export const useMemoryEarthStore = defineStore('memoryEarth', () => {
         }
         if (candidate.version === 1 || candidate.version === 2) {
           const restored = fresh()
-          restored.disabledUnlocks = normalizeDisabledEarthUnlocks(candidate.disabledUnlocks)
+          restored.disabledUnlocks = normalizeDisabledEarthUnlocks(
+            candidate.disabledUnlocks,
+          )
           for (const reality of EARTH_REALITIES) {
             if (candidate.version === 2) {
               const replayed = replayEarthJournal(

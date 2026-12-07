@@ -819,28 +819,103 @@ function finishArchiveDay(source: EarthJournalAction[]): EarthJournalAction[] {
     for (let column = 1; column <= 8; column++) {
       go(row % 2 ? column : 9 - column, row)
       const key = x + ',' + y
-      if (!answered.has(key)) route.push({ type: 'choose', key, choiceId: worldEvent('e03', key)!.choices[0]!.id })
+      if (!answered.has(key))
+        route.push({
+          type: 'choose',
+          key,
+          choiceId: worldEvent('e03', key)!.choices[0]!.id,
+        })
     }
-  assert.ok(earthRealityReady('e03', replayEarthJournal('e03', route)!.progress))
+  assert.ok(
+    earthRealityReady('e03', replayEarthJournal('e03', route)!.progress),
+  )
   return route
 }
 assert.deepEqual(archiveEarthUnlocks({}, lightDay, [], completed), {})
 let archive = archiveEarthUnlocks({}, finishArchiveDay(lightDay), [], completed)
 archive = archiveEarthUnlocks(archive, finishArchiveDay(nameDay), [], completed)
-archive = archiveEarthUnlocks(archive, finishArchiveDay(letterDay), [], completed)
-archive = archiveEarthUnlocks(archive, finishArchiveDay(platformDay), [], completed)
-archive = archiveEarthUnlocks(archive, finishArchiveDay(inventoryDay), [], completed)
-archive = archiveEarthUnlocks(archive, finishArchiveDay(witnessedDay), witnessedNight, completed)
-const restoredArchive = restoreEarthUnlockArchive(JSON.parse(JSON.stringify({ version: 1, proofs: archive })))
+archive = archiveEarthUnlocks(
+  archive,
+  finishArchiveDay(letterDay),
+  [],
+  completed,
+)
+archive = archiveEarthUnlocks(
+  archive,
+  finishArchiveDay(platformDay),
+  [],
+  completed,
+)
+archive = archiveEarthUnlocks(
+  archive,
+  finishArchiveDay(inventoryDay),
+  [],
+  completed,
+)
+archive = archiveEarthUnlocks(
+  archive,
+  finishArchiveDay(witnessedDay),
+  witnessedNight,
+  completed,
+)
+const restoredArchive = restoreEarthUnlockArchive(
+  JSON.parse(JSON.stringify({ version: 1, proofs: archive })),
+)
 assert.equal(Object.keys(restoredArchive).length, 6)
-assert.equal(archiveEarthUnlocks(archive, finishArchiveDay(lightDay), [], completed), archive)
+assert.equal(
+  archiveEarthUnlocks(archive, finishArchiveDay(lightDay), [], completed),
+  archive,
+)
 const archivedWitness = restoredArchive['two-witnesses']!
-assert.deepEqual(earnedEarthWitnessComparison(archivedWitness.day, archivedWitness.night, completed), earnedEarthWitnessComparison(witnessedDay, witnessedNight, completed))
-assert.deepEqual(restoreEarthUnlockArchive({ version: 1, proofs: { 'last-light': { day: lightDay, night: [] } } }), {})
-assert.equal(earnedLastLight(earthUnlockSource('last-light', [], restoredArchive), liftNight, completed)?.available, true)
-assert.equal(validateEarthPairUnlocks([], lightUsed, completed, restoredArchive), true)
-assert.equal(validateEarthPairUnlocks([], lightUsed, completed, restoredArchive, ['last-light']), false)
+assert.deepEqual(
+  earnedEarthWitnessComparison(
+    archivedWitness.day,
+    archivedWitness.night,
+    completed,
+  ),
+  earnedEarthWitnessComparison(witnessedDay, witnessedNight, completed),
+)
+assert.deepEqual(
+  restoreEarthUnlockArchive({
+    version: 1,
+    proofs: { 'last-light': { day: lightDay, night: [] } },
+  }),
+  {},
+)
+assert.equal(
+  earnedLastLight(
+    earthUnlockSource('last-light', [], restoredArchive),
+    liftNight,
+    completed,
+  )?.available,
+  true,
+)
+assert.equal(
+  validateEarthPairUnlocks([], lightUsed, completed, restoredArchive),
+  true,
+)
+assert.equal(
+  validateEarthPairUnlocks([], lightUsed, completed, restoredArchive, [
+    'last-light',
+  ]),
+  false,
+)
 assert.equal(validateEarthPairUnlocks([], lightUsed, completed, {}), false)
-assert.equal(validateEarthPairUnlocks([], lightUsed, ['e02'], restoredArchive), false)
-assert.deepEqual(restoreEarthUnlockArchive({ version: 1, proofs: { 'last-light': { day: { lightLeft: true }, night: [] }, 'unknown': true } }), {})
-assert.deepEqual(normalizeDisabledEarthUnlocks(['last-light', 'last-light', 'fake']), ['last-light'])
+assert.equal(
+  validateEarthPairUnlocks([], lightUsed, ['e02'], restoredArchive),
+  false,
+)
+assert.deepEqual(
+  restoreEarthUnlockArchive({
+    version: 1,
+    proofs: {
+      'last-light': { day: { lightLeft: true }, night: [] },
+      unknown: true,
+    },
+  }),
+  {},
+)
+assert.deepEqual(
+  normalizeDisabledEarthUnlocks(['last-light', 'last-light', 'fake']),
+  ['last-light'],
+)

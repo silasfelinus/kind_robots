@@ -1,0 +1,633 @@
+<template>
+  <section
+    class="flex min-h-0 flex-1 flex-col gap-2 p-2"
+    data-testid="chaos-online-draft"
+  >
+    <header class="flex shrink-0 flex-wrap items-center gap-2">
+      <b>{{ compact ? 'Compact' : 'Standard' }} online draft</b>
+      <button
+        class="btn btn-xs"
+        type="button"
+        :disabled="busy"
+        @click="client.refresh()"
+      >
+        Refresh
+      </button>
+      <button
+        v-if="current"
+        class="btn btn-xs"
+        type="button"
+        :disabled="busy"
+        @click="client.close()"
+      >
+        Inbox
+      </button>
+      <span v-if="busy" role="status">Contacting server…</span>
+    </header>
+    <p v-if="error" role="alert" class="text-sm text-warning">{{ error }}</p>
+    <p v-if="!account">Sign in to play online.</p>
+    <div
+      v-else-if="!current"
+      class="kr-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto"
+    >
+      <label class="flex items-center gap-2">
+        Opponent
+        <select v-model="opponent" class="select select-bordered">
+          <option value="cpu">Computer</option>
+          <option
+            v-for="friend in friends"
+            :key="friend.id"
+            :value="String(friend.id)"
+          >
+            {{ friend.username }}
+          </option>
+        </select>
+      </label>
+      <button
+        type="button"
+        class="btn btn-primary"
+        :disabled="busy || !user.isAdmin"
+        @click="create"
+      >
+        Create private match
+      </button>
+      <h3 class="font-bold">Your matches</h3>
+      <p v-if="!inbox.length">No matches in this format yet.</p>
+      <button
+        v-for="match in inbox"
+        :key="match.id"
+        type="button"
+        class="btn"
+        :disabled="busy"
+        @click="client.open(match.id)"
+      >
+        {{ match.seatId === 'seat-0' ? 'White' : 'Black' }} · {{ match.turn }} ·
+        #{{ match.id.slice(0, 8) }}
+      </button>
+    </div>
+    <div
+      v-else-if="current.status === 'lobby'"
+      class="grid flex-1 place-content-center gap-2 text-center"
+    >
+      <h3 class="text-xl font-bold">Private invitation</h3>
+      <label
+        v-if="
+          current.owner &&
+          current.seats.some((seat) => seat.kind === 'human' && !seat.accepted)
+        "
+        class="text-xs"
+      >
+        Invitation link (only the invited account can enter)
+        <input
+          :value="inviteLink"
+          readonly
+          class="input input-bordered w-full"
+          @focus="selectLink"
+        />
+      </label>
+      <p v-for="seat in current.seats" :key="seat.id">
+        {{ seat.id === 'seat-0' ? 'White' : 'Black' }} ·
+        {{
+          seat.kind === 'cpu'
+            ? 'Computer'
+            : seat.accepted
+              ? 'Accepted'
+              : 'Invited'
+        }}
+      </p>
+      <button
+        v-if="!current.accepted"
+        type="button"
+        class="btn btn-primary"
+        :disabled="busy"
+        @click="client.lifecycle('accept')"
+      >
+        Accept
+      </button>
+      <button
+        v-if="current.owner"
+        type="button"
+        class="btn btn-primary"
+        :disabled="busy || !current.seats.every((seat) => seat.accepted)"
+        @click="client.lifecycle('start')"
+      >
+        Start draft
+      </button>
+      <button type="button" class="btn" :disabled="busy" @click="resign">
+        Leave invitation
+      </button>
+    </div>
+    <div
+      v-else-if="current.status !== 'playing'"
+      class="grid flex-1 place-content-center gap-2 text-center"
+    >
+      <h3 class="text-xl font-bold">{{ resultText }}</h3>
+      <button
+        type="button"
+        class="btn btn-primary"
+        :disabled="busy"
+        @click="client.lifecycle('rematch')"
+      >
+        Rematch
+      </button>
+    </div>
+    <div
+      v-else-if="draft"
+      class="kr-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto"
+    >
+      <p class="font-bold">
+        {{ sideName }} · {{ draft.picks.length }}/{{ draft.limits.size }} cards
+        · {{ points }}/{{ draft.limits.points }} points
+      </p>
+      <p>
+        {{ draft.otherReady ? 'Opponent ready' : 'Opponent drafting' }} ·
+        Maximum {{ draft.limits.copies }} copies
+      </p>
+      <p v-if="draft.ready">Deck locked. Waiting for opponent.</p>
+      <template v-else>
+        <KrChoiceHand
+          :choices="draftChoices"
+          :deal-key="String(current.revision) + ':' + page"
+          :animate="false"
+          testid-prefix="chaos-online-pick"
+          @play="pick"
+        />
+        <div class="flex items-center justify-center gap-2">
+          <button
+            type="button"
+            class="btn btn-xs"
+            :disabled="page === 0"
+            @click="page--"
+          >
+            Previous
+          </button>
+          <span>{{ page + 1 }} / {{ pageCount }}</span>
+          <button
+            type="button"
+            class="btn btn-xs"
+            :disabled="page + 1 >= pageCount"
+            @click="page++"
+          >
+            Next
+          </button>
+        </div>
+      </template>
+      <details class="rounded-lg bg-base-200 p-2">
+        <summary>Your picks</summary>
+        <span
+          v-for="card in draft.picks"
+          :key="card.instanceId"
+          class="badge badge-outline"
+          >{{ cardById(card.cardId)?.title }}</span
+        >
+      </details>
+      <button
+        type="button"
+        class="btn btn-xs self-end"
+        :disabled="busy"
+        @click="resign"
+      >
+        Resign
+      </button>
+    </div>
+    <div v-else-if="battle && position" class="online-layout min-h-0 flex-1">
+      <div class="board-wrap">
+        <div class="board" aria-label="Online chess board">
+          <button
+            v-for="square in squares"
+            :key="square"
+            type="button"
+            class="square"
+            :class="{
+              dark: ((square >> 4) + (square & 7)) % 2 === 1,
+              selected: origin === square,
+              target: destinations.includes(square),
+            }"
+            :aria-label="squareName(square) + ' ' + (position.b[square] ?? '.')"
+            :disabled="!canAct"
+            @click="selectSquare(square)"
+          >
+            {{ glyphs[position.b[square] ?? '.']
+            }}<small>{{ squareName(square) }}</small>
+          </button>
+        </div>
+      </div>
+      <aside class="kr-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">
+        <p class="font-bold" role="status">
+          {{ sideName }} · {{ canAct ? 'Your turn' : 'Waiting for opponent' }}
+        </p>
+        <p class="text-xs">
+          Private hand · {{ battle.counts[color].deck }} cards in deck
+        </p>
+        <div class="grid grid-cols-3 gap-1">
+          <button
+            v-for="card in battle.hand"
+            :key="card.instanceId"
+            type="button"
+            class="rounded border p-1 text-xs"
+            :aria-pressed="selectedCard === card.instanceId"
+            :disabled="!canAct"
+            @click="selectCard(card.instanceId)"
+          >
+            <img
+              :src="art.source(cardById(card.cardId)?.artPath ?? '')"
+              alt=""
+              class="aspect-[2/3] w-full object-cover"
+            />{{ cardById(card.cardId)?.title }}
+          </button>
+        </div>
+        <p v-if="definition" class="text-xs">{{ definition.rules }}</p>
+        <template v-if="canAct">
+          <button type="button" class="btn btn-xs" @click="selectCard('')">
+            Move without card
+          </button>
+          <label v-if="selectedCard" class="flex flex-col text-xs">
+            Card effect and targets
+            <select
+              v-model="planKey"
+              class="select select-sm select-bordered"
+              @change="clearMove"
+            >
+              <option value="" disabled>Choose legal effect</option>
+              <option v-for="plan in plans" :key="plan.key" :value="plan.key">
+                {{ plan.label }}
+              </option>
+            </select>
+          </label>
+          <div v-else class="flex flex-wrap gap-2 text-xs">
+            <label v-for="card in battle.hand" :key="card.instanceId">
+              <input
+                v-model="discards"
+                type="checkbox"
+                class="checkbox checkbox-xs"
+                :value="card.instanceId"
+                @change="clearMove"
+              />
+              Discard {{ cardById(card.cardId)?.title }}
+            </label>
+          </div>
+          <p class="text-xs">
+            Select a piece, destination, then confirm the turn.
+          </p>
+          <button
+            v-for="choice in finalChoices"
+            :key="choice.index"
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="busy"
+            @click="client.command(choice.command)"
+          >
+            {{ choice.label }}
+          </button>
+        </template>
+        <details class="text-xs">
+          <summary>Active effects</summary>
+          <p v-for="slot in battle.board.slots" :key="slot.instanceId">
+            {{ slot.owner === 1 ? 'White' : 'Black' }}:
+            {{ cardById(slot.cardId)?.title }} ·
+            {{
+              slot.expiresPly === null
+                ? 'Continuous'
+                : Math.max(0, slot.expiresPly - battle.board.ply) +
+                  ' half-moves'
+            }}
+          </p>
+          <p v-if="!battle.board.slots.length">None</p>
+        </details>
+        <button
+          type="button"
+          class="btn btn-xs"
+          :disabled="busy"
+          @click="resign"
+        >
+          Resign
+        </button>
+      </aside>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch, onMounted } from 'vue'
+import { useUserStore } from '~/stores/userStore'
+import { performFetch } from '~/stores/utils'
+import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
+import {
+  createOnlineMatchClient,
+  type OnlineMatchRequest,
+} from '~/utils/multiplayer/onlineMatchClient'
+import type {
+  OnlineDraftView,
+  OnlineDraftCommand,
+} from '~/utils/checkmateChaos/onlineDraft'
+import { cardById, deckCost } from '~/utils/checkmateChaos/cards'
+import { prepareCard, type CardPlay } from '~/utils/checkmateChaos/variantTurns'
+import { squareName } from '~/utils/chessweeper/chessEngine'
+
+const props = defineProps<{ compact?: boolean; initialMatchId?: string }>()
+const user = useUserStore()
+const art = useCheckmateChaosArtStore()
+const account = computed(() =>
+  user.authenticatedUserId === 10 ? null : (user.authenticatedUserId ?? null),
+)
+const game = props.compact
+  ? 'checkmate-chaos-compact-draft'
+  : 'checkmate-chaos-draft'
+async function request<T>(url: string, body?: OnlineMatchRequest): Promise<T> {
+  const result = await performFetch<T>(
+    url,
+    body
+      ? { method: 'POST', body: JSON.stringify(body), cache: 'no-store' }
+      : { cache: 'no-store' },
+  )
+  if (!result.success || result.data === undefined)
+    throw new Error(result.message || 'Match unavailable')
+  return result.data
+}
+const client = createOnlineMatchClient<OnlineDraftView, OnlineDraftCommand>(
+  game,
+  account,
+  async () => {},
+  request,
+)
+const { current, inbox, friends, busy, error } = client
+const inviteLink = computed(() =>
+  current.value && import.meta.client
+    ? window.location.origin +
+      '/checkmate-chaos-invite/' +
+      encodeURIComponent(current.value.id)
+    : '',
+)
+function selectLink(event: FocusEvent) {
+  ;(event.target as HTMLInputElement).select()
+}
+const opponent = ref('cpu')
+const draft = computed(() =>
+  current.value?.board?.phase === 'draft' ? current.value.board.draft : null,
+)
+const battle = computed(() =>
+  current.value?.board?.phase === 'battle' ? current.value.board.match : null,
+)
+const color = computed<1 | -1>(() =>
+  current.value?.seatId === 'seat-1' ? -1 : 1,
+)
+const sideName = computed(() => (color.value === 1 ? 'White' : 'Black'))
+const canAct = computed(
+  () => current.value?.turn === 'your-turn' && !busy.value,
+)
+const page = ref(0)
+const pageCount = computed(() =>
+  Math.max(1, Math.ceil((draft.value?.options.length ?? 0) / 4)),
+)
+const points = computed(() =>
+  deckCost(draft.value?.picks.map((card) => card.cardId) ?? []),
+)
+const draftChoices = computed(() =>
+  (draft.value?.options ?? [])
+    .slice(page.value * 4, page.value * 4 + 4)
+    .map((option) => {
+      const card = cardById(option.cardId)!
+      return {
+        id: option.instanceId,
+        label: card.title,
+        image: art.source(card.artPath),
+        chip: card.points + ' pts',
+        hint: option.enabled ? card.rules : 'Cannot finish within budget',
+        disabled: !option.enabled || !canAct.value,
+      }
+    }),
+)
+function pick(choice: { id: string }) {
+  if (!canAct.value) return
+  const command = current.value?.legalActions.find(
+    (action) => action.kind === 'pick' && action.instanceId === choice.id,
+  )
+  if (command) void client.command(command)
+}
+function create() {
+  if (opponent.value === 'cpu') void client.create(['cpu'])
+  else if (friends.value.some((friend) => String(friend.id) === opponent.value))
+    void client.create([Number(opponent.value)])
+}
+function resign() {
+  if (window.confirm('Resign this match?')) void client.lifecycle('resign')
+}
+const resultText = computed(() => {
+  if (current.value?.status === 'resigned')
+    return current.value.resignedSeat === current.value.seatId
+      ? 'You resigned'
+      : 'Opponent resigned'
+  const result = battle.value?.result
+  return result?.kind === 'checkmate'
+    ? result.winner === color.value
+      ? 'Victory!'
+      : 'Defeat'
+    : 'Draw · ' + (result?.reason ?? 'Match complete')
+})
+const selectedCard = ref('')
+const planKey = ref('')
+const discards = ref<string[]>([])
+const origin = ref<number | null>(null)
+const destination = ref<number | null>(null)
+const actions = computed(() =>
+  (current.value?.legalActions ?? []).filter(
+    (action): action is Extract<OnlineDraftCommand, { kind: 'turn' }> =>
+      action.kind === 'turn',
+  ),
+)
+const definition = computed(() =>
+  cardById(
+    battle.value?.hand.find((card) => card.instanceId === selectedCard.value)
+      ?.cardId ?? '',
+  ),
+)
+function describePlay(play: CardPlay) {
+  return (
+    [
+      play.targets?.squares?.map(squareName).join(', '),
+      play.replaceId ? 'Replace ' + play.replaceId : '',
+      play.retireId ? 'Retire ' + play.retireId : '',
+    ]
+      .filter(Boolean)
+      .join(' · ') || 'Play card'
+  )
+}
+const plans = computed(() => {
+  const unique = new Map<string, CardPlay>()
+  for (const action of actions.value) {
+    const play = action.turn.card
+    if (play && play.instanceId === selectedCard.value)
+      unique.set(JSON.stringify(play), play)
+  }
+  return [...unique].map(([key, play]) => ({
+    key,
+    play,
+    label: describePlay(play),
+  }))
+})
+const filtered = computed(() =>
+  actions.value.filter(({ turn }) =>
+    selectedCard.value
+      ? Boolean(
+          planKey.value &&
+          turn.card &&
+          JSON.stringify(turn.card) === planKey.value,
+        )
+      : !turn.card &&
+        JSON.stringify([...(turn.discardIds ?? [])].sort()) ===
+          JSON.stringify([...discards.value].sort()),
+  ),
+)
+const position = computed(() => {
+  if (!battle.value) return null
+  const play = plans.value.find((plan) => plan.key === planKey.value)?.play
+  try {
+    return prepareCard(battle.value.board, play).state.position
+  } catch {
+    return battle.value.board.position
+  }
+})
+const squares = computed(() => {
+  const list = Array.from(
+    { length: 64 },
+    (_, i) => Math.floor(i / 8) * 16 + (i % 8),
+  )
+  return color.value === -1 ? list.reverse() : list
+})
+const destinations = computed(() => [
+  ...new Set(
+    filtered.value
+      .filter(({ turn }) => turn.move.from === origin.value)
+      .map(({ turn }) => turn.move.to),
+  ),
+])
+function clearMove() {
+  origin.value = null
+  destination.value = null
+}
+function selectCard(id: string) {
+  selectedCard.value = id
+  discards.value = []
+  planKey.value = plans.value.length === 1 ? plans.value[0]!.key : ''
+  clearMove()
+}
+function selectSquare(square: number) {
+  if (!canAct.value) return
+  if (destinations.value.includes(square)) destination.value = square
+  else {
+    origin.value = filtered.value.some(({ turn }) => turn.move.from === square)
+      ? square
+      : null
+    destination.value = null
+  }
+}
+const finalChoices = computed(() =>
+  filtered.value
+    .filter(
+      ({ turn }) =>
+        turn.move.from === origin.value && turn.move.to === destination.value,
+    )
+    .map((command, index) => {
+      const { turn } = command
+      return {
+        command,
+        index,
+        label:
+          'Confirm ' +
+          squareName(turn.move.from) +
+          ' → ' +
+          squareName(turn.move.to) +
+          (turn.move.promotion
+            ? ' · ' + turn.move.promotion.toUpperCase()
+            : '') +
+          (turn.move.castle ? ' · Castle' : '') +
+          (turn.pawnSquare !== undefined
+            ? ' · Pawn ' + squareName(turn.pawnSquare)
+            : ''),
+      }
+    }),
+)
+const glyphs: Record<string, string> = {
+  K: '♔',
+  Q: '♕',
+  R: '♖',
+  B: '♗',
+  N: '♘',
+  P: '♙',
+  k: '♚',
+  q: '♛',
+  r: '♜',
+  b: '♝',
+  n: '♞',
+  p: '♟',
+  '.': '',
+}
+watch(pageCount, (count) => {
+  page.value = Math.min(page.value, count - 1)
+})
+watch([() => current.value?.id, () => current.value?.revision, account], () => {
+  selectCard('')
+  page.value = 0
+})
+watch(account, () => {
+  opponent.value = 'cpu'
+})
+onMounted(async () => {
+  await client.initialize()
+  if (props.initialMatchId) await client.open(props.initialMatchId)
+  void art.load()
+})
+</script>
+
+<style scoped>
+.online-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 22rem);
+  gap: 0.75rem;
+}
+.board-wrap {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  place-items: center;
+  container-type: size;
+}
+.board {
+  display: grid;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  border: 3px solid #b68f53;
+}
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #171221;
+  background: #eedcb9;
+  font-size: min(9cqw, 9cqh);
+  line-height: 1;
+}
+.square.dark {
+  background: #9a7d88;
+}
+.square.selected {
+  box-shadow: inset 0 0 0 4px #f3c44d;
+}
+.square.target {
+  box-shadow: inset 0 0 0 3px #288b70;
+}
+.square small {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  font-size: 8px;
+}
+@media (orientation: portrait) {
+  .online-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 42%);
+  }
+}
+</style>

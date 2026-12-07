@@ -94,6 +94,13 @@
             <button type="button" class="btn btn-sm" @click="view = 'decks'">
               Decks
             </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              @click="view = 'online-draft'"
+            >
+              Online draft
+            </button>
           </div>
           <button
             v-if="constructed.match || constructed.draft"
@@ -316,6 +323,33 @@
           </button>
         </aside>
       </section>
+      <section
+        v-else-if="view === 'online-draft'"
+        class="flex min-h-0 flex-1 flex-col"
+      >
+        <div class="flex shrink-0 justify-center gap-2 p-2">
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="!compactOnline"
+            @click="compactOnline = false"
+          >
+            Standard
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="compactOnline"
+            @click="compactOnline = true"
+          >
+            Compact
+          </button>
+        </div>
+        <CheckmateChaosOnlineDraft
+          :key="String(compactOnline)"
+          :compact="compactOnline"
+        />
+      </section>
       <CheckmateChaosConstructedPreview v-else-if="view === 'constructed'" />
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
@@ -377,6 +411,7 @@ const story = useCheckmateChaosStoryStore()
 const art = useCheckmateChaosArtStore()
 const modeGroup = ref<'battles' | 'adventures'>('battles')
 const setupMode = ref<'classic' | '960'>('classic')
+const compactOnline = ref(false)
 const failedHero = ref('')
 const heroSource = computed(() => {
   const source = art.source('/images/checkmate-chaos/splash.webp')
@@ -401,6 +436,7 @@ const view = ref<
   | 'board'
   | 'collection'
   | 'constructed'
+  | 'online-draft'
   | 'decks'
   | 'story'
   | 'settings'

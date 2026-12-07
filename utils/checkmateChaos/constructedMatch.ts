@@ -1,4 +1,9 @@
-import { CATALOG_VERSION, cardById, isLegalDeck, type DeckFormat } from './cards'
+import {
+  CATALOG_VERSION,
+  cardById,
+  isLegalDeck,
+  type DeckFormat,
+} from './cards'
 import { parseFen, toFen } from './chess'
 import type { Color, Scenario } from './effectSlots'
 import {

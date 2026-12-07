@@ -26,9 +26,14 @@
           {{ preview.draftSeat === 1 ? 'White' : 'Black' }} draft
         </p>
         <span class="badge badge-outline"
-          >{{ preview.draftProjection.picks.length }}/{{ preview.draftProjection.limits.size }} cards</span
+          >{{ preview.draftProjection.picks.length }}/{{
+            preview.draftProjection.limits.size
+          }}
+          cards</span
         >
-        <span class="badge badge-outline">{{ points }}/{{ preview.draftProjection.limits.points }} points</span>
+        <span class="badge badge-outline"
+          >{{ points }}/{{ preview.draftProjection.limits.points }} points</span
+        >
         <button type="button" class="btn btn-xs" @click="preview.reset()">
           Cancel draft
         </button>

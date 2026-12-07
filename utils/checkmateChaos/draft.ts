@@ -36,14 +36,23 @@ export function createDraft(
     remaining: pool.map((card) => ({ ...card })),
     picks: [],
   })
-  const draft = { version: DRAFT_VERSION, seed, format, seats: { 1: seat(), [-1]: seat() } }
-  if (!canFinishDraft(draft.seats[1], format)) throw new Error('Draft cannot finish')
+  const draft = {
+    version: DRAFT_VERSION,
+    seed,
+    format,
+    seats: { 1: seat(), [-1]: seat() },
+  }
+  if (!canFinishDraft(draft.seats[1], format))
+    throw new Error('Draft cannot finish')
   return draft
 }
 
 // Each remaining instance is unique. Respect existing picks and copy caps,
 // then find the cheapest possible completion; all costs are positive.
-export function canFinishDraft(seat: DraftSeat, format: DeckFormat = 'standard'): boolean {
+export function canFinishDraft(
+  seat: DraftSeat,
+  format: DeckFormat = 'standard',
+): boolean {
   if (!Object.hasOwn(DECK_FORMATS, format)) return false
   const limits = DECK_FORMATS[format]
   const ids = seat.picks.map((card) => card.cardId)
@@ -75,7 +84,11 @@ export function canFinishDraft(seat: DraftSeat, format: DeckFormat = 'standard')
   return size === limits.size && total <= limits.points
 }
 
-function withPick(seat: DraftSeat, instanceId: string, format: DeckFormat): DraftSeat | null {
+function withPick(
+  seat: DraftSeat,
+  instanceId: string,
+  format: DeckFormat,
+): DraftSeat | null {
   const limits = DECK_FORMATS[format]
   const card = seat.remaining.find((item) => item.instanceId === instanceId)
   if (!card || seat.picks.length >= limits.size) return null
@@ -95,7 +108,10 @@ export function draftView(draft: DraftState, color: Color) {
       ...card,
       enabled: Boolean(withPick(seat, card.instanceId, draft.format)),
     })),
-    ready: isLegalDeck(seat.picks.map((card) => card.cardId), draft.format),
+    ready: isLegalDeck(
+      seat.picks.map((card) => card.cardId),
+      draft.format,
+    ),
     otherReady: isLegalDeck(
       draft.seats[color === 1 ? -1 : 1].picks.map((card) => card.cardId),
       draft.format,
@@ -158,7 +174,10 @@ export function draftedMatchConfig(
     1: draft.seats[1].picks.map((card) => card.cardId),
     [-1]: draft.seats[-1].picks.map((card) => card.cardId),
   }
-  if (!isLegalDeck(decks[1], draft.format) || !isLegalDeck(decks[-1], draft.format))
+  if (
+    !isLegalDeck(decks[1], draft.format) ||
+    !isLegalDeck(decks[-1], draft.format)
+  )
     throw new Error('Draft unfinished')
   return {
     version: 1,

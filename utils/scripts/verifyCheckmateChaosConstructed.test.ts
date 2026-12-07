@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict'
 import { previewCardChoices } from '../checkmateChaos/previewChoices'
 import { legalVariantTurns } from '../checkmateChaos/legalTurns'
-import { CATALOG_VERSION, STARTER_DECKS, isLegalDeck } from '../checkmateChaos/cards'
-import { createDraft, completeCpuDraft, draftedMatchConfig, draftView } from '../checkmateChaos/draft'
+import {
+  CATALOG_VERSION,
+  STARTER_DECKS,
+  isLegalDeck,
+} from '../checkmateChaos/cards'
+import {
+  createDraft,
+  completeCpuDraft,
+  draftedMatchConfig,
+  draftView,
+} from '../checkmateChaos/draft'
 import { initialPosition, toFen } from '../checkmateChaos/chess'
 import { createPile, drawOne, refillHand } from '../checkmateChaos/cardZones'
 import {
@@ -172,7 +181,10 @@ for (const instance of root.zones[1].hand) {
   }
 }
 
-const compact = completeCpuDraft(completeCpuDraft(createDraft(55, 'compact'), 1), -1)
+const compact = completeCpuDraft(
+  completeCpuDraft(createDraft(55, 'compact'), 1),
+  -1,
+)
 const compactConfig = draftedMatchConfig(compact, config.initialFen, 42)
 assert.equal(compactConfig.deckFormat, 'compact')
 for (const seat of [1, -1] as const) {
@@ -185,5 +197,7 @@ for (const seat of [1, -1] as const) {
 const compactMatch = createConstructedMatch(compactConfig)
 assert.equal(compactMatch.zones[1].hand.length, 3)
 assert.equal(compactMatch.zones[1].deck.length, 9)
-assert.throws(() => createConstructedMatch({ ...compactConfig, deckFormat: 'standard' }))
+assert.throws(() =>
+  createConstructedMatch({ ...compactConfig, deckFormat: 'standard' }),
+)
 assert.deepEqual(replayConstructed(compactConfig, []), compactMatch)

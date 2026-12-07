@@ -114,8 +114,8 @@ const artIds = [
 ]
 assert.equal(
   SLIME_CITY_ART_COUNT,
-  882,
-  '233 curated ids plus the 2026-11-07 art pass: 542 verified renders (217 cards, 263 board tokens, 60 story plates, 2 attacks), plus 11 new Ironjaw board-token moods from the 2026-11-09 ogre redo, plus the lizard Union Cook (2026-11-10), plus the title key art and two re-rendered cards (2026-11-11), plus 17 journey epilogue plates (2026-11-12) and the Ironjaw journey-left redo (2026-11-14), plus 16 key journey scene plates (2026-11-14) and the riot curfew-on-joy and exchange closing-of-the-book redos (2026-11-14), plus five redo-3 cards and the Clash playmat (2026-11-14), plus two redo-4 cards, the exchange chapter-5 defeat plate and the registered TURF court (2026-11-14), plus three lizard Union Lunch Lady board tokens (2026-11-15), plus nine design-pass cards (five Colossus desks, two panto halves and the two fused forms, 2026-12-02), plus two dedicated title controls, plus 15 mythic-wave card faces (t-084, 2026-12-03), plus the Encore From the Grave and Vanishing Cabinet redo faces (2026-12-03), plus seven faction-unlock reveal paintings (2026-12-03), plus the Futures Broker, Level Contract and Foreclosure redo-2 faces (2026-12-03), plus the Pipe Seer and Tour Bus Swarm fierce board tokens (t-120, 2026-12-05), plus the Tour Bus Swarm guard and hurt and Quiet Room Listener fierce Kontext board tokens (t-120, 2026-12-05)',
+  883,
+  '233 curated ids plus the 2026-11-07 art pass: 542 verified renders (217 cards, 263 board tokens, 60 story plates, 2 attacks), plus 11 new Ironjaw board-token moods from the 2026-11-09 ogre redo, plus the lizard Union Cook (2026-11-10), plus the title key art and two re-rendered cards (2026-11-11), plus 17 journey epilogue plates (2026-11-12) and the Ironjaw journey-left redo (2026-11-14), plus 16 key journey scene plates (2026-11-14) and the riot curfew-on-joy and exchange closing-of-the-book redos (2026-11-14), plus five redo-3 cards and the Clash playmat (2026-11-14), plus two redo-4 cards, the exchange chapter-5 defeat plate and the registered TURF court (2026-11-14), plus three lizard Union Lunch Lady board tokens (2026-11-15), plus nine design-pass cards (five Colossus desks, two panto halves and the two fused forms, 2026-12-02), plus two dedicated title controls, plus 15 mythic-wave card faces (t-084, 2026-12-03), plus the Encore From the Grave and Vanishing Cabinet redo faces (2026-12-03), plus seven faction-unlock reveal paintings (2026-12-03), plus the Futures Broker, Level Contract and Foreclosure redo-2 faces (2026-12-03), plus the Pipe Seer and Tour Bus Swarm fierce board tokens (t-120, 2026-12-05), plus the Tour Bus Swarm guard and hurt and Quiet Room Listener fierce Kontext board tokens (t-120, 2026-12-05), plus the Zuzu, Koala Assassin mythic face (2026-12-07)',
 )
 // 23 boss mood portraits (2026-11-11 PT) plus the lizard Forewoman Rivet
 // 'ready' portrait (2026-11-15 PT) sit outside SLIME_CITY_ART_COUNT.
@@ -147,8 +147,8 @@ assert.equal(slimeArtId('ui', 'settings-control'), 283384)
 const evolutionKeys = Object.keys(SLIME_CITY_ART.evolutions)
 assert.equal(
   evolutionKeys.length,
-  425 + 56 + 3 + 4 + 2 + 130 + 2 + 14 + 31 + 2 + 7,
-  '425 curated L2/L3 evolution paintings plus 56 Ironjaw lizard stages, 3 redo-1, 4 redo-2 and 2 redo-3 keepers (t-044), 130 EVOLUTIONS-REMAINING keepers and 2 rerender keepers (t-012), 14 design-pass stages for the Colossus desks and panto halves (2026-12-02), 31 mythic-wave stages (t-084, 2026-12-03), 2 mythic-wave redo stages (2026-12-03), 7 sign-free redo-2 stages (2026-12-03)',
+  425 + 56 + 3 + 4 + 2 + 130 + 2 + 14 + 31 + 2 + 7 + 2,
+  '425 curated L2/L3 evolution paintings plus 56 Ironjaw lizard stages, 3 redo-1, 4 redo-2 and 2 redo-3 keepers (t-044), 130 EVOLUTIONS-REMAINING keepers and 2 rerender keepers (t-012), 14 design-pass stages for the Colossus desks and panto halves (2026-12-02), 31 mythic-wave stages (t-084, 2026-12-03), 2 mythic-wave redo stages (2026-12-03), 7 sign-free redo-2 stages (2026-12-03), 2 Zuzu stages (2026-12-07)',
 )
 // ANARKISS round 2 replaces art, rather than adding catalog or evolution keys.
 // A missing ledger ID leaves a card or stage painted in the retired Riot style.
@@ -248,8 +248,9 @@ assert.equal(
 // Colossus desks, two panto halves and the two fused forms. 324 with 15
 // mythic-wave card faces (t-084, 2026-12-03 PT); 326 with the Encore From the
 // Grave and Vanishing Cabinet redo faces; 329 with the Futures Broker, Level
-// Contract and Foreclosure redo-2 faces.
-assert.equal(Object.keys(SLIME_CITY_ART.cards).length, 329)
+// Contract and Foreclosure redo-2 faces; 330 with Zuzu, Koala Assassin
+// (2026-12-07 PT).
+assert.equal(Object.keys(SLIME_CITY_ART.cards).length, 330)
 assert.equal(
   TEAMS.flatMap((team) => [...team.creatures, ...team.special]).length,
   60,

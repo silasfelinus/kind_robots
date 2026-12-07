@@ -64,7 +64,8 @@ for (const [idx, missionId] of ids.entries()) {
         'distinct authored aftermath',
       )
       narrativeLines.add(outcome.narrative)
-      const key = 'consequences/' + episode.id + '-' + choice.id + '-' + variant
+      const key: string =
+        'consequences/' + episode.id + '-' + choice.id + '-' + variant
       assert.equal(
         key in COUCH_CONSEQUENCE_ART_IDS,
         !COUCH_CONSEQUENCE_ART_AWAITING_REDO.has(key),

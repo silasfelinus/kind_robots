@@ -67,7 +67,7 @@ for (const [index, missionId] of ids.entries()) {
         'unique story for every result',
       )
       narratives.add(outcome.narrative)
-      const artKey =
+      const artKey: string =
         'consequences/' + scene.id + '-' + choice.id + '-' + outcomeKey
       assert.equal(
         artKey in COUCH_CONSEQUENCE_ART_IDS,

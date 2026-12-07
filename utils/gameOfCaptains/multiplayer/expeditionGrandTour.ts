@@ -860,7 +860,9 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
         offer: entry.captain ? [] : [...entry.offer],
         revealedAlien: entry.revealed ? entry.alien : null,
       })),
-      alienClue: viewer.revealed ? null : alien.flavor,
+      alienClue: viewer.revealed
+        ? null
+        : ((alien as Alien & { flavor?: string }).flavor ?? null),
       alienHint: viewer.revealed ? null : ALIEN_BEHAVIORS[alien.id]!.hint,
       captains: [...state.captains],
       rows: Object.fromEntries(

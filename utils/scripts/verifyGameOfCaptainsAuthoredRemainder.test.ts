@@ -68,7 +68,7 @@ for (const [index, missionId] of destinations.entries()) {
         'each outcome has original writing',
       )
       scenes.add(outcome.narrative)
-      const artKey =
+      const artKey: string =
         'consequences/' + episode.id + '-' + choice.id + '-' + variant
       assert.equal(
         artKey in COUCH_CONSEQUENCE_ART_IDS,

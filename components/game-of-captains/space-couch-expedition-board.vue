@@ -835,7 +835,7 @@ const inboxLabel = (turn: string) =>
 
 const draftActions = computed(() =>
   legal.value.filter(
-    (action): action is Extract<TourCommand, { type: 'captain' }> =>
+    (action): action is TourCommand & { type: 'captain'; card: string } =>
       action.type === 'captain',
   ),
 )

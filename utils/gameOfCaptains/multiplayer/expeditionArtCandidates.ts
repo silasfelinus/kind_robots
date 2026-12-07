@@ -40,16 +40,30 @@ export function expeditionCandidateInventory(
   }[],
   imageSource: (id: number) => string | null,
 ): Record<string, ExpeditionCandidate> {
-  const byId = new Map(jobs.filter((job) => job.projectSlug === 'game-of-captains').map((job) => [job.id, job]))
-  return Object.fromEntries(Object.entries(EXPEDITION_CANDIDATE_JOBS).map(([key, jobId]) => {
-    const job = byId.get(jobId)
-    const imageId = job?.status === 'DONE' && Number.isSafeInteger(job.artImageId) && job.artImageId! > 0 ? job.artImageId : null
-    const src = imageId ? imageSource(imageId) : null
-    return [key, {
-      jobId,
-      status: job?.status ?? 'UNAVAILABLE',
-      artImageId: src ? imageId : null,
-      src,
-    }]
-  }))
+  const byId = new Map(
+    jobs
+      .filter((job) => job.projectSlug === 'game-of-captains')
+      .map((job) => [job.id, job]),
+  )
+  return Object.fromEntries(
+    Object.entries(EXPEDITION_CANDIDATE_JOBS).map(([key, jobId]) => {
+      const job = byId.get(jobId)
+      const imageId =
+        job?.status === 'DONE' &&
+        Number.isSafeInteger(job.artImageId) &&
+        job.artImageId! > 0
+          ? job.artImageId
+          : null
+      const src = imageId ? imageSource(imageId) : null
+      return [
+        key,
+        {
+          jobId,
+          status: job?.status ?? 'UNAVAILABLE',
+          artImageId: src ? imageId : null,
+          src,
+        },
+      ]
+    }),
+  )
 }

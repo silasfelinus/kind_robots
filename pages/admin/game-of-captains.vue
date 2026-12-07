@@ -40,10 +40,19 @@
           placeholder="Find a card"
           aria-label="Find a card"
         />
-        <button type="button" class="btn btn-sm" :disabled="loadingCandidates" @click="loadCandidates">
-          {{ loadingCandidates ? 'Loading renders…' : 'Refresh render candidates' }}
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="loadingCandidates"
+          @click="loadCandidates"
+        >
+          {{
+            loadingCandidates ? 'Loading renders…' : 'Refresh render candidates'
+          }}
         </button>
-        <span v-if="candidateError" class="text-error text-xs" role="status">{{ candidateError }}</span>
+        <span v-if="candidateError" class="text-error text-xs" role="status">{{
+          candidateError
+        }}</span>
         <span class="text-xs"
           >{{ reviewedCount }}/{{ cards.length }} reviewed on this device ·
           {{ filtered.length }} shown</span
@@ -119,9 +128,20 @@
                 </p>
                 <template v-if="selected.art.kind === 'needed'">
                   <p class="text-xs">{{ selected.art.prompt }}</p>
-                  <p v-if="candidates[selected.art.key]" class="text-xs" role="status">
-                    Private candidate · Job #{{ candidates[selected.art.key]?.jobId }} · {{ candidates[selected.art.key]?.status }}
-                    <template v-if="candidates[selected.art.key]?.artImageId"> · ArtImage #{{ candidates[selected.art.key]?.artImageId }}</template>
+                  <p
+                    v-if="candidates[selected.art.key]"
+                    class="text-xs"
+                    role="status"
+                  >
+                    Private candidate · Job #{{
+                      candidates[selected.art.key]?.jobId
+                    }}
+                    · {{ candidates[selected.art.key]?.status }}
+                    <template v-if="candidates[selected.art.key]?.artImageId">
+                      · ArtImage #{{
+                        candidates[selected.art.key]?.artImageId
+                      }}</template
+                    >
                     · Not approved for gameplay
                   </p>
                 </template>
@@ -216,12 +236,15 @@ async function loadCandidates() {
   loadingCandidates.value = true
   candidateError.value = ''
   try {
-    const response = await performFetch<Record<string, ExpeditionCandidate>>('/api/game-of-captains/admin-art-candidates')
+    const response = await performFetch<Record<string, ExpeditionCandidate>>(
+      '/api/game-of-captains/admin-art-candidates',
+    )
     if (epoch !== candidateEpoch || !user.isAdmin) return
     if (response.success && response.data) candidates.value = response.data
     else candidateError.value = 'Could not load render candidates.'
   } catch {
-    if (epoch === candidateEpoch) candidateError.value = 'Could not load render candidates.'
+    if (epoch === candidateEpoch)
+      candidateError.value = 'Could not load render candidates.'
   } finally {
     if (epoch === candidateEpoch) loadingCandidates.value = false
   }
@@ -241,7 +264,7 @@ function art(card: Card): string | null {
       classic.alienArtwork[card.art.key] ||
       null
     )
-  return user.isAdmin ? candidates.value[card.art.key]?.src ?? null : null
+  return user.isAdmin ? (candidates.value[card.art.key]?.src ?? null) : null
 }
 const filtered = computed(() =>
   cards.filter(
@@ -338,9 +361,16 @@ async function submit() {
         body: JSON.stringify({
           kind: kind.value,
           cardId: target,
-          note: kind.value === 'art' && selected.value?.art.kind === 'needed' && candidates.value[selected.value.art.key]?.artImageId
-            ? submitted + '\n\nCandidate ArtImage #' + candidates.value[selected.value.art.key]?.artImageId + ' · Job #' + candidates.value[selected.value.art.key]?.jobId
-            : submitted,
+          note:
+            kind.value === 'art' &&
+            selected.value?.art.kind === 'needed' &&
+            candidates.value[selected.value.art.key]?.artImageId
+              ? submitted +
+                '\n\nCandidate ArtImage #' +
+                candidates.value[selected.value.art.key]?.artImageId +
+                ' · Job #' +
+                candidates.value[selected.value.art.key]?.jobId
+              : submitted,
         }),
       },
     )

@@ -262,7 +262,12 @@
           </div>
           <div class="expedition-modules">
             <span v-for="id in own.modules" :key="id">
-              <img v-if="art(id)" :src="art(id)!" alt="" class="h-10 w-10 rounded object-cover" />
+              <img
+                v-if="art(id)"
+                :src="art(id)!"
+                alt=""
+                class="h-10 w-10 rounded object-cover"
+              />
               {{ name(id) }}
             </span>
             <small>{{ own.modules.length }}/2 attachments</small>

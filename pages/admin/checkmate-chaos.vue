@@ -94,7 +94,11 @@
             <button type="button" class="btn btn-sm" @click="view = 'decks'">
               Decks
             </button>
-            <button type="button" class="btn btn-sm" @click="view = 'online-draft'">
+            <button
+              type="button"
+              class="btn btn-sm"
+              @click="view = 'online-draft'"
+            >
               Online draft
             </button>
           </div>
@@ -319,12 +323,32 @@
           </button>
         </aside>
       </section>
-      <section v-else-if="view === 'online-draft'" class="flex min-h-0 flex-1 flex-col">
+      <section
+        v-else-if="view === 'online-draft'"
+        class="flex min-h-0 flex-1 flex-col"
+      >
         <div class="flex shrink-0 justify-center gap-2 p-2">
-          <button type="button" class="btn btn-sm" :aria-pressed="!compactOnline" @click="compactOnline = false">Standard</button>
-          <button type="button" class="btn btn-sm" :aria-pressed="compactOnline" @click="compactOnline = true">Compact</button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="!compactOnline"
+            @click="compactOnline = false"
+          >
+            Standard
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="compactOnline"
+            @click="compactOnline = true"
+          >
+            Compact
+          </button>
         </div>
-        <CheckmateChaosOnlineDraft :key="String(compactOnline)" :compact="compactOnline" />
+        <CheckmateChaosOnlineDraft
+          :key="String(compactOnline)"
+          :compact="compactOnline"
+        />
       </section>
       <CheckmateChaosConstructedPreview v-else-if="view === 'constructed'" />
       <CheckmateChaosCollection v-else-if="view === 'collection'" />

@@ -4,7 +4,7 @@
     data-layout="console-fixed"
     data-testid="deepheart"
   >
-    <PlaybookKitShell :spec="deepheart" :meter-values="dh.meterValues">
+    <PlaybookKitShell :spec="deepheart" minimal-chrome>
       <div class="dh-page @container h-full min-h-full p-2 @3xl:p-3">
         <p
           v-if="dh.warning"
@@ -25,6 +25,10 @@
           v-else-if="dh.screen === 'title'"
           @mode="newMode = $event"
         />
+        <DeepheartCollections
+          v-else-if="dh.screen === 'collections' || dh.screen === 'admin'"
+          :admin="dh.screen === 'admin' && user.isAdmin"
+        />
         <DeepheartBuilder v-else-if="dh.screen === 'builder'" />
         <DeepheartDelve v-else-if="dh.screen === 'delve' && dh.run" />
         <DeepheartChronicle
@@ -40,6 +44,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
+import { useUserStore } from '~/stores/userStore'
 import {
   DeepheartSound,
   deepheartAudioFrame,
@@ -49,7 +54,8 @@ import {
 import { DEEPHEART as deepheart } from '~/utils/playbookKit/games/deepheart'
 
 const dh = useDeepheartStore()
-const newMode = ref<'solo' | 'cpu' | 'online' | null>(null)
+const newMode = ref<'solo' | 'versus' | null>(null)
+const user = useUserStore()
 
 const kit = usePlaybookKitStore()
 const sound = new DeepheartSound()
@@ -77,6 +83,15 @@ function unlockSound(event: Event) {
 }
 
 watch(() => [kit.settings.sound, kit.settings.motion], configureSound)
+// Settings → Forget progress clears Deepheart's own records, not only the
+// kit's scrapbook unlocks.
+watch(
+  () => kit.progressResets,
+  () => {
+    newMode.value = null
+    dh.forgetEverything()
+  },
+)
 watch(
   frame,
   (next, previous) => {

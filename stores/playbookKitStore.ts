@@ -161,8 +161,12 @@ export const usePlaybookKitStore = defineStore('playbookKit', () => {
     return !!progress.value[kind][id]
   }
 
+  /** Bumped by every Forget progress, so a game can clear its own records too. */
+  const progressResets = ref(0)
+
   function resetProgress() {
     update((current) => ({ ...current, progress: emptyKitProgress() }))
+    progressResets.value++
   }
 
   function playTrailer() {
@@ -210,6 +214,7 @@ export const usePlaybookKitStore = defineStore('playbookKit', () => {
     unlock,
     isUnlocked,
     resetProgress,
+    progressResets,
     playTrailer,
     finishTrailer,
     togglePane,

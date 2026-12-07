@@ -1954,16 +1954,44 @@ assert.match(
 )
 
 assert.deepEqual(modeVictoryAchievements({}), [])
-assert.deepEqual(modeVictoryAchievements({ soloVictories: 0, cpuVictories: 0, onlineVictory: false }), [])
-assert.deepEqual(modeVictoryAchievements({ soloVictories: 1 }), [DH_ACHIEVEMENT_CODES.soloVictory])
-assert.deepEqual(modeVictoryAchievements({ cpuVictories: 1 }), [DH_ACHIEVEMENT_CODES.cpuVictory])
-assert.deepEqual(modeVictoryAchievements({ onlineVictory: true }), [DH_ACHIEVEMENT_CODES.onlineVictory])
-assert.deepEqual(modeVictoryAchievements({ soloVictories: 2, cpuVictories: -1 }), [])
+assert.deepEqual(
+  modeVictoryAchievements({
+    soloVictories: 0,
+    cpuVictories: 0,
+    onlineVictory: false,
+  }),
+  [],
+)
+assert.deepEqual(modeVictoryAchievements({ soloVictories: 1 }), [
+  DH_ACHIEVEMENT_CODES.soloVictory,
+])
+assert.deepEqual(modeVictoryAchievements({ cpuVictories: 1 }), [
+  DH_ACHIEVEMENT_CODES.cpuVictory,
+])
+assert.deepEqual(modeVictoryAchievements({ onlineVictory: true }), [
+  DH_ACHIEVEMENT_CODES.onlineVictory,
+])
+assert.deepEqual(
+  modeVictoryAchievements({ soloVictories: 2, cpuVictories: -1 }),
+  [],
+)
 const modeAwardStore = readFileSync('stores/deepheartStore.ts', 'utf8')
-assert.match(modeAwardStore, /awardModeVictories\(modeVictoryAchievements\(delta\)\)/)
-assert.match(modeAwardStore, /credit.metrics.includes\('online-delve-victory'\)/)
-for (const code of [DH_ACHIEVEMENT_CODES.soloVictory, DH_ACHIEVEMENT_CODES.cpuVictory, DH_ACHIEVEMENT_CODES.onlineVictory]) {
-  const definition = achievementsForGame('deepheart').find(entry => entry.code === code)!
+assert.match(
+  modeAwardStore,
+  /awardModeVictories\(modeVictoryAchievements\(delta\)\)/,
+)
+assert.match(
+  modeAwardStore,
+  /credit.metrics.includes\('online-delve-victory'\)/,
+)
+for (const code of [
+  DH_ACHIEVEMENT_CODES.soloVictory,
+  DH_ACHIEVEMENT_CODES.cpuVictory,
+  DH_ACHIEVEMENT_CODES.onlineVictory,
+]) {
+  const definition = achievementsForGame('deepheart').find(
+    (entry) => entry.code === code,
+  )!
   assert.equal(definition.artImageId, DEEPHEART_ART_IDS['achievement:' + code])
   assert.ok(!achievementsProven(book, live).includes(code))
 }

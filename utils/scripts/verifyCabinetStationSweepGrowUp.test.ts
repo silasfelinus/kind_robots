@@ -878,3 +878,67 @@ function toLocker(seed: number) {
 }
 
 console.log('verifyCabinetStationSweepGrowUp: ok')
+
+// Station three and four's families use their actual update paths.
+{
+  type OrbitMop = Mop & { lamp: boolean }
+  const { game, inner } = make(83)
+  const probe = inner as unknown as {
+    startStation(n: number): void
+    use(n: number): void
+    updateCritters(): void
+    decks: Array<Deck & { dark: boolean }>
+  }
+  const me = inner.mops[0]! as OrbitMop
+  probe.startStation(3)
+  probe.use(0)
+  const deck = probe.decks[0]!
+  deck.dark = true
+  deck.sacs = []
+  me.x = 300
+  me.lamp = true
+  const moth = critter('lampMoth', 0, 250, FLOOR - 42)
+  deck.critters = [moth]
+  probe.updateCritters()
+  assert.ok(moth.x > 250, 'a lit headlamp attracts a moth')
+  me.lamp = false
+  const litX = moth.x
+  probe.updateCritters()
+  assert.ok(moth.x < litX, 'a dark headlamp repels a moth')
+
+  const hopper = critter('hopper', 0, 250)
+  hopper.cool = 0
+  deck.critters = [hopper]
+  probe.updateCritters()
+  assert.ok(hopper.tell > 0, 'a hopper crouches before leaping')
+  const tell = hopper.tell
+  for (let i = 0; i <= tell; i++) probe.updateCritters()
+  assert.ok(hopper.y < FLOOR, 'a hopper leaps into beam height')
+
+  probe.startStation(4)
+  probe.use(0)
+  const cargo = probe.decks[0]!
+  cargo.sacs = []
+  me.x = 300
+  const eel = critter('ventEel', 0, 250)
+  eel.cool = 0
+  cargo.critters = [eel]
+  probe.updateCritters()
+  assert.ok(eel.tell > 0, 'the eel warns before lunging')
+  const eelTell = eel.tell
+  for (let i = 0; i <= eelTell; i++) probe.updateCritters()
+  assert.ok(eel.x > 250, 'the eel lunges toward Mop')
+
+  me.bin = 2
+  me.binCredits = 4
+  const raider = critter('binRaider', 0, me.x - 2)
+  raider.cool = 65
+  cargo.critters = [raider]
+  probe.updateCritters()
+  assert.equal(me.bin, 1, 'a raider steals one captured critter')
+  assert.ok(
+    cargo.critters.some((c) => c.kind === 'roller'),
+    'the stolen critter is released onto the deck',
+  )
+  game.render(g2d)
+}

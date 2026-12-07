@@ -15,6 +15,8 @@ on:
       - 'utils/scripts/*Cabinet.browser.test.mjs'
       - 'utils/scripts/verifySavePlumberAudio.test.ts'
       - 'utils/scripts/verifyRainCatcher.test.ts'
+      - 'utils/scripts/verifyCabinetStationSweepGrowUp.test.ts'
+      - 'utils/scripts/verifyCabinetStationSweepRooms.test.ts'
       - 'utils/scripts/verifyCabinetPetalPostPrimrose.test.ts'
       - 'utils/scripts/verifyCabinetRoverRamble.test.ts'
       - 'utils/scripts/verifyRoverRambleRally.test.ts'
@@ -262,6 +264,14 @@ jobs:
           node utils/scripts/verifyGloomInvadersCabinet.browser.test.mjs
         env:
           GLOOM_SHOTS: cabinet-contract-shots/gloom-invaders
+      - name: Station Sweep — roster, goo, Queens and device rendering at 390/768/1440
+        if: always()
+        run: |
+          npx tsx utils/scripts/verifyCabinetStationSweepGrowUp.test.ts
+          npx tsx utils/scripts/verifyCabinetStationSweepRooms.test.ts
+          node utils/scripts/verifyStationSweepCabinet.browser.test.mjs
+        env:
+          STATION_SWEEP_SHOTS: cabinet-contract-shots/station-sweep
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

@@ -12,6 +12,11 @@ import {
   competitiveRulesFor,
 } from '../../utils/deepheart/deckbuilding/competitiveDelve'
 
+import {
+  ONLINE_DRAFT_RULES,
+  ONLINE_COMPACT_DRAFT_RULES,
+} from '../../utils/checkmateChaos/onlineDraft'
+
 type Row = { revision: number; payload: string }
 function decode(row: Row) {
   return {
@@ -110,7 +115,11 @@ const resolve: ResolveRules = (game, config) => {
       ? SPACE_COUCH_RULES
       : game === DEEPHEART_COMPETITIVE_RULES.game
         ? competitiveRulesFor(config ? { game, ...config } : undefined)
-        : null
+        : game === ONLINE_DRAFT_RULES.game
+          ? ONLINE_DRAFT_RULES
+          : game === ONLINE_COMPACT_DRAFT_RULES.game
+            ? ONLINE_COMPACT_DRAFT_RULES
+            : null
   return rules as ReturnType<ResolveRules>
 }
 export const sharedOnlineMatches = onlineMatchService(store, resolve)

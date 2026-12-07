@@ -1,4 +1,10 @@
 import assert from 'node:assert/strict'
+import {
+  MEMORY_FINISHED_RUNS_KEY,
+  appendFinishedRun,
+  makeClassicRun,
+  restoreFinishedRuns,
+} from '../memoryDungeon/finishedRuns'
 import { readFileSync } from 'node:fs'
 import {
   MEMORY_DISPLAY_DEFAULTS,
@@ -381,3 +387,41 @@ assert.ok(launcher.includes('data-testid="memory-intro-pause"'))
 assert.ok(launcher.includes('onCleanup(() => clearTimeout(timer))'))
 assert.ok(scrapbook.includes('data-testid="memory-open-achievements"'))
 assert.ok(scrapbook.includes("openCollection('medals', $event)"))
+
+const classicPage = makeClassicRun('run-test-1', '2026-12-07T10:00:00Z', {
+  outcome: 'defeat',
+  deck: 'Designed deck',
+  floor: 3,
+  score: 250,
+  losses: 5,
+})
+const firstRun = appendFinishedRun([], classicPage)
+assert.equal(firstRun.length, 1)
+assert.equal(appendFinishedRun(firstRun, classicPage), firstRun)
+const secondRun = appendFinishedRun(firstRun, {
+  ...classicPage,
+  id: 'run-test-2',
+})
+assert.equal(secondRun.length, 2)
+assert.deepEqual(
+  restoreFinishedRuns(
+    JSON.parse(JSON.stringify({ version: 1, pages: secondRun })),
+  ),
+  secondRun,
+)
+assert.deepEqual(restoreFinishedRuns({ version: 9, pages: secondRun }), [])
+assert.deepEqual(
+  restoreFinishedRuns({
+    version: 1,
+    pages: [
+      { ...classicPage, losses: -1 },
+      { ...classicPage, id: '__proto__' },
+    ],
+  }),
+  [],
+)
+assert.ok(MEMORY_PROGRESS_KEYS.includes(MEMORY_FINISHED_RUNS_KEY))
+assert.match(scrapbook, /data-testid="memory-finished-run"/)
+assert.match(game, /finishClassicPage\('defeat'\)/)
+assert.match(game, /finishClassicPage\('retired'\)/)
+assert.match(game, /finishClassicPage\('deck-exhausted'\)/)

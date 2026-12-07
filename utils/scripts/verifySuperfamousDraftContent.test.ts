@@ -340,3 +340,8 @@ for (const seats of [2, 3] as const)
 console.log('Superfamous five-style simulation and rule variant smoke: OK')
 
 assert.equal(sfRunExperiment(2, 4, {}, 101, 2).edition, 2)
+for (const variant of SF_EXPERIMENT_VARIANTS) {
+  const sample = sfRunExperiment(2, 4, variant.rules, 101, 3)
+  assert.equal(sample.edition, 3)
+  assert.equal(sample.games, 2)
+}

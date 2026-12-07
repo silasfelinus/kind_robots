@@ -27,6 +27,7 @@ import {
   type ClashRewardSetup,
 } from '~/utils/slimeCity/clashRewards'
 import { unusableDeckCards } from '~/utils/slimeCity/alliance'
+import { cpuOpponent } from '~/utils/slimeCity/cpuOpponents'
 import { BASE_CARD_SET } from '~/utils/slimeCity/baseCollection'
 import {
   lockedDeckProblem,
@@ -360,7 +361,18 @@ export async function startSlimeCityCpuMatch(
     (setup as { bout?: unknown }).bout !== undefined
   if (bout && !TEAMS.some((t) => t.id === boutFoe))
     throw createError({ statusCode: 400, message: 'Unknown bout rival.' })
-  const foeId = bout ? (boutFoe as TeamId) : foes[randomInt(foes.length)]!.id
+  // Silas, 2026-12-07 PT: "We should be able to choose the deck we fight
+  // against." A VS setup may name a catalog CPU deck; its crew is the rival.
+  // An unknown deck falls through to the setup check below and is refused.
+  const chosen =
+    !bout && setup && typeof setup === 'object'
+      ? cpuOpponent((setup as { foe?: unknown }).foe)
+      : null
+  const foeId = bout
+    ? (boutFoe as TeamId)
+    : chosen
+      ? chosen.team
+      : foes[randomInt(foes.length)]!.id
   if (setup === undefined) {
     const row = await prisma.slimeCityMatch.create({
       data: { userId, mode: 'blackout', teamId: team, foeId, seed },
@@ -445,7 +457,8 @@ export function validateSlimeCityClash(
   if (
     !stored ||
     !TEAMS.some((x) => x.id === setup.foeId) ||
-    clashRewardSetupProblem(setup.teamId, stored)
+    clashRewardSetupProblem(setup.teamId, stored) ||
+    (stored.foe !== undefined && cpuOpponent(stored.foe)?.team !== setup.foeId)
   )
     throw createError({
       statusCode: 400,

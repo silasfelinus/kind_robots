@@ -6,16 +6,23 @@ import {
   EXPEDITION_CARD_FACES,
   EXPEDITION_ART_GAPS,
   EXPEDITION_CONTENT_VERSION,
+  LEGACY_EXPEDITION_CATALOG,
+  LEGACY_EXPEDITION_CONTENT_VERSION,
 } from '../gameOfCaptains/multiplayer/expeditionCatalog'
 
-assert.equal(EXPEDITION_CONTENT_VERSION, 'prototype-1')
+assert.equal(LEGACY_EXPEDITION_CONTENT_VERSION, 'prototype-1')
 assert.deepEqual(
-  Object.values(catalog).map((deck) => deck.length),
+  Object.values(LEGACY_EXPEDITION_CATALOG).map((deck) => deck.length),
   [6, 12, 8, 12, 8, 12, 8, 10],
 )
-assert.equal(EXPEDITION_CARD_FACES.length, 76)
-assert.equal(new Set(EXPEDITION_CARD_FACES.map((card) => card.id)).size, 76)
-assert.equal(EXPEDITION_ART_GAPS.length, 10)
+assert.equal(EXPEDITION_CONTENT_VERSION, 'expedition-2')
+assert.deepEqual(
+  Object.values(catalog).map((deck) => deck.length),
+  [8, 16, 24, 18, 13, 22, 14, 14],
+)
+assert.equal(EXPEDITION_CARD_FACES.length, 129)
+assert.equal(new Set(EXPEDITION_CARD_FACES.map((card) => card.id)).size, 129)
+assert.equal(EXPEDITION_ART_GAPS.length, 20)
 for (const card of EXPEDITION_CARD_FACES) {
   assert.match(card.id, /^[a-z0-9-]+$/)
   assert.ok(card.name && card.flavor && card.rules && card.provenance)
@@ -25,7 +32,9 @@ for (const card of EXPEDITION_CARD_FACES) {
     assert.ok(card.art.artImageId > 0 && card.art.key)
   else
     assert.ok(
-      card.art.prompt && card.art.key.startsWith('multiplayer/modules/'),
+      card.art.prompt &&
+        /^multiplayer\/(captains|crew|modules)\/[a-z0-9-]+$/.test(card.art.key),
+      card.id,
     )
 }
 for (const deck of [catalog.planets, catalog.casinos, catalog.encounters]) {
@@ -56,5 +65,5 @@ assert.ok(
 assert.equal(new Set(catalog.aliens.map((card) => card.trigger)).size, 3)
 assert.equal(new Set(catalog.modules.map((card) => card.skill)).size, 4)
 console.log(
-  'Space Couch expedition: 76 authored cards, 66 existing art references, 10 explicit module art gaps.',
+  `Space Couch expedition: ${EXPEDITION_CARD_FACES.length} authored cards, ${EXPEDITION_CARD_FACES.length - EXPEDITION_ART_GAPS.length} existing art references, ${EXPEDITION_ART_GAPS.length} explicit art gaps.`,
 )

@@ -12,6 +12,11 @@ import {
   worldEvents,
 } from '../memoryDungeon/overworldEventCatalog'
 import { EARTH_PHOTOS } from '../memoryDungeon/chronicle'
+import { memoryAchievementGallery } from '../memoryDungeon/achievements'
+import {
+  realmGallery,
+  validateRealmGallery,
+} from '../memoryDungeon/realmGallery'
 import {
   DELIVERED_EVENT_ART_PATHS,
   eventArtStatus,
@@ -1392,3 +1397,124 @@ for (const id of [
     id + ' still shows recipe boilerplate',
   )
 }
+
+/** Audit the current twelve-world authored economy, not a synthetic 16-realm
+ * equipment quota. This exercises the catalog reducer, not a replacement
+ * for the separate combat and dungeon-store simulations. */
+const economyIds = new Set<string>()
+const economyGalleryIds = new Set<string>()
+const economyArtPaths = new Set<string>()
+const resourceKeys = ['supplies', 'trust', 'evidence', 'danger'] as const
+let economyRoutes = 0
+let economyActions = 0
+const roleCounts: Record<string, number> = {}
+for (let realm = 1; realm <= 12; realm++) {
+  const id = 'e' + String(realm).padStart(2, '0')
+  const sites = worldEvents(id)
+  const gallery = realmGallery(realm)
+  assert.deepEqual(validateRealmGallery(gallery, realm), [])
+  assert.equal(gallery.length, 32)
+  for (const card of gallery) {
+    assert.ok(!economyGalleryIds.has(card.id))
+    assert.ok(!economyArtPaths.has(card.artPath))
+    economyGalleryIds.add(card.id)
+    economyArtPaths.add(card.artPath)
+    roleCounts[card.role] = (roleCounts[card.role] ?? 0) + 1
+  }
+  for (const event of sites) {
+    assert.ok(!economyIds.has(event.id))
+    economyIds.add(event.id)
+    for (const option of event.choices)
+      for (const key of resourceKeys)
+        assert.ok(
+          Number.isSafeInteger(option.effects[key] ?? 0),
+          event.id + ':' + option.id + ':' + key,
+        )
+  }
+  const extremes = resourceKeys.map((key) => ({
+    key,
+    min: sites.reduce(
+      (sum, event) =>
+        sum +
+        Math.min(...event.choices.map((choice) => choice.effects[key] ?? 0)),
+      0,
+    ),
+    max: sites.reduce(
+      (sum, event) =>
+        sum +
+        Math.max(0, ...event.choices.map((choice) => choice.effects[key] ?? 0)),
+      0,
+    ),
+  }))
+  for (let seed = 0; seed < 32; seed++) {
+    let rng = (seed + 1 + realm * 997) >>> 0
+    let progress = newOverworldEventProgress(id)
+    for (let y = 1; y <= 8; y++) {
+      for (let i = 1; i <= 8; i++) {
+        const key = (y % 2 ? i : 9 - i) + ',' + y
+        const event = worldEvent(id, key)!
+        progress = revealOverworldEvent(progress, key)
+        rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
+        const choice =
+          event.choices[
+            seed === 0
+              ? 0
+              : seed === 1
+                ? event.choices.length - 1
+                : rng % event.choices.length
+          ]!
+        const chosen = chooseOverworldEvent(progress, key, choice.id)
+        assert.notEqual(chosen, progress)
+        assert.equal(chooseOverworldEvent(chosen, key, choice.id), chosen)
+        assert.equal(
+          chooseOverworldEvent(chosen, key, 'forged-economy-choice'),
+          chosen,
+        )
+        for (const resource of resourceKeys) {
+          const expected = progress[resource] + (choice.effects[resource] ?? 0)
+          assert.equal(
+            chosen[resource],
+            resource === 'danger' ? Math.max(0, expected) : expected,
+          )
+        }
+        progress = chosen
+        economyActions++
+      }
+    }
+    assert.equal(Object.keys(progress.choices).length, 64)
+    for (const { key, min, max } of extremes)
+      assert.ok(
+        progress[key] >= (key === 'danger' ? 0 : min) && progress[key] <= max,
+        id + ':' + key,
+      )
+    const restored = restoreOverworldEventProgress(
+      JSON.parse(
+        JSON.stringify({ ...progress, supplies: 999999, evidence: 999999 }),
+      ),
+    )!
+    for (const key of resourceKeys) assert.equal(restored[key], progress[key])
+    assert.deepEqual(restored.choices, progress.choices)
+    assert.deepEqual(restored.flags, progress.flags)
+    economyRoutes++
+  }
+}
+assert.equal(economyIds.size, 768)
+assert.equal(economyGalleryIds.size, 384)
+assert.equal(economyArtPaths.size, 384)
+const economyMedals = memoryAchievementGallery([])
+assert.ok(economyMedals.length >= 64)
+assert.equal(
+  new Set(economyMedals.map((medal) => medal.id)).size,
+  economyMedals.length,
+)
+console.log(
+  'Twelve-world economy audit: ' +
+    JSON.stringify({
+      sites: economyIds.size,
+      routes: economyRoutes,
+      actions: economyActions,
+      medals: economyMedals.length,
+      galleryFaces: economyGalleryIds.size,
+      galleryRoles: roleCounts,
+    }),
+)

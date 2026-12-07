@@ -143,6 +143,8 @@ import {
   KRAKEN,
   MOTHER_GLOOP,
   NEST_MOTHER,
+  PROFESSOR_PUFF,
+  CARGO_CRAB,
   type BossKind,
 } from '../stationSweep/bosses'
 import {
@@ -559,7 +561,11 @@ function newBoss(kind: BossKind, x: number): Boss {
       ? NEST_MOTHER.hp
       : kind === 'motherGloop'
         ? MOTHER_GLOOP.hp
-        : KRAKEN.hp
+        : kind === 'professorPuff'
+          ? PROFESSOR_PUFF.hp
+          : kind === 'cargoCrab'
+            ? CARGO_CRAB.hp
+            : KRAKEN.hp
   return {
     kind,
     x,
@@ -1314,6 +1320,10 @@ class StationSweep implements ArcadeGameInstance {
     puffer: 0,
     gloop: 0,
     mimic: 0,
+    lampMoth: 0,
+    hopper: 0,
+    ventEel: 0,
+    binRaider: 0,
   }
   private stationSwept = 0
 
@@ -1671,6 +1681,14 @@ class StationSweep implements ArcadeGameInstance {
         deck.bosses.push(
           newBoss(boss, boss === 'kraken' ? KRAKEN.bigMachine : 300),
         )
+        if (boss === 'professorPuff' || boss === 'cargoCrab') {
+          deck.drops.push({
+            x: 85,
+            tool: boss === 'professorPuff' ? 'steam' : 'bubble',
+            life: Infinity,
+          })
+          deck.telescope ||= boss === 'professorPuff'
+        }
         break
       }
     }
@@ -2286,6 +2304,7 @@ class StationSweep implements ArcadeGameInstance {
           s.x,
           s.y,
           s.kind === 'zap' ? ZAP_DAMAGE : s.kind === 'foam' ? 0 : 1,
+          s.vx,
         )
         continue
       }
@@ -2343,6 +2362,13 @@ class StationSweep implements ArcadeGameInstance {
       c.vy = 0
       c.tell = 0
     }
+    for (const queen of this.cur.bosses)
+      if (
+        queen.kind === 'cargoCrab' &&
+        queen.phase === 3 &&
+        Math.abs(queen.x - b.x) < BUBBLE.radius + 45
+      )
+        queen.stun = 180
     this.sparkle(b.x, b.y, 12, [RAMPS.water[3], RAMPS.water[4], '#ffffff'])
     this.sound.play('pop')
   }
@@ -2566,6 +2592,8 @@ class StationSweep implements ArcadeGameInstance {
         (c.kind === 'crawler' && c.stage < 2) ||
         c.kind === 'gloop' ||
         c.kind === 'mimic' ||
+        c.kind === 'lampMoth' ||
+        c.kind === 'hopper' ||
         (c.kind === 'roller' && c.stage === 2)
       if (airborne && !ownsAir) {
         this.fall(c)
@@ -2590,8 +2618,71 @@ class StationSweep implements ArcadeGameInstance {
         case 'mimic':
           this.updateMimic(c, prey, mops)
           break
+        case 'lampMoth':
+        case 'hopper':
+        case 'ventEel':
+        case 'binRaider':
+          this.updateOrbitCritter(c, prey, mops)
+          break
       }
     }
+  }
+
+  private updateOrbitCritter(c: Critter, prey: Mop, mops: Mop[]) {
+    const dist = prey.x - c.x
+    const dir = Math.sign(dist) || 1
+    if (c.kind === 'lampMoth') {
+      const lit = prey.lamp && this.decks[this.corridorOf(prey.deck)]?.dark
+      c.x += lit ? dir * 1.4 : -dir * 0.35
+      const target = lit ? prey.y - 9 : FLOOR - 42
+      c.y += Math.max(-1.4, Math.min(1.4, target - c.y))
+      if (lit && this.touching(c, prey) && c.cool === 0) {
+        prey.sticky = 90
+        this.damage(prey, 5)
+        c.cool = 100
+      }
+    } else if (c.kind === 'hopper') {
+      if (c.y < FLOOR || c.vy < 0) this.fall(c)
+      else if (c.tell > 0) {
+        if (--c.tell === 0) {
+          c.vx = dir * 2.2
+          c.vy = -4.7
+          c.cool = 55
+        }
+      } else if (c.cool === 0) c.tell = 20
+      this.contact(c, mops)
+    } else if (c.kind === 'ventEel') {
+      if (c.tell > 0) {
+        if (--c.tell === 0) c.cool = 70
+      } else if (c.cool > 40) c.x += dir * 2.4
+      else if (c.cool === 0 && Math.abs(dist) < 100) c.tell = 30
+      this.contact(c, mops)
+    } else {
+      if (c.tell > 0) {
+        if (--c.tell === 0) c.cool = 65
+      } else if (c.cool > 30 || prey.bin === 0) c.x += dir * 1.6
+      else if (c.cool === 0) c.tell = 24
+      if (
+        this.touching(c, prey) &&
+        prey.bin > 0 &&
+        this.critters.length < DECK_CRITTER_CAP &&
+        c.cool > 30
+      ) {
+        prey.bin--
+        prey.binCredits = Math.max(0, prey.binCredits - 2)
+        const escaped = newCritter(
+          'roller',
+          0,
+          Math.max(12, Math.min(this.deckW - 12, c.x - dir * 25)),
+          FLOOR,
+        )
+        this.critters.push(escaped)
+        c.cool = 30
+        this.sound.play('warn')
+      }
+      this.contact(c, mops)
+    }
+    c.x = Math.max(8, Math.min(this.deckW - 8, c.x))
   }
 
   /** A mimic crate sits still and blinks, until a Mop steps up to it: then it snaps, and hops after Mop. */
@@ -3472,7 +3563,54 @@ class StationSweep implements ArcadeGameInstance {
       if (b.flash > 0) b.flash--
       if (b.kind === 'nestMother') this.updateNestMother(b, mops)
       else if (b.kind === 'motherGloop') this.updateMotherGloop(b, mops)
-      else this.updateKraken(b, mops)
+      else if (b.kind === 'kraken') this.updateKraken(b, mops)
+      else this.updateOrbitQueen(b, mops)
+    }
+  }
+
+  private telescopeX(deck: Deck) {
+    return deck.width / 2 + Math.sin(this.tick / 70) * (deck.width / 2 - 30)
+  }
+
+  private updateOrbitQueen(b: Boss, mops: Mop[]) {
+    if (b.stun > 0) b.stun--
+    if (b.kind === 'professorPuff') {
+      b.x = this.deckW / 2 + Math.sin(b.t / 95) * 100
+      if (
+        b.phase === 2 &&
+        !this.cur.drops.some((d) => d.tool === 'steam') &&
+        !mops.some((m) => m.tool === 'steam')
+      )
+        this.cur.drops.push({ x: 85, tool: 'steam', life: Infinity })
+      if (b.phase === 2 && b.t % 95 === 0 && this.spores.length < 8)
+        this.addSpore(
+          Math.max(65, Math.min(this.deckW - 30, b.x + Math.sin(b.t) * 85)),
+          32,
+        )
+      if (
+        b.phase === 3 &&
+        this.cur.telescope &&
+        Math.abs(this.telescopeX(this.cur) - b.x) < 35
+      )
+        b.stun = 85
+    } else {
+      if (b.phase === 2 && !this.cur.airlocks.length)
+        this.cur.airlocks = [85, this.deckW - 50]
+      if (
+        b.phase === 3 &&
+        b.stun === 0 &&
+        !this.cur.drops.some((d) => d.tool === 'bubble') &&
+        !mops.some((m) => m.tool === 'bubble')
+      )
+        this.cur.drops.push({ x: 85, tool: 'bubble', life: Infinity })
+      if (b.phase === 1 && b.t % 100 === 65)
+        for (const m of mops)
+          if (Math.abs(m.x - b.x) < 80 && m.y > FLOOR - 24) this.damage(m, 12)
+      if (b.phase === 2 && b.t % 120 === 0)
+        b.x = Math.max(
+          130,
+          Math.min(this.deckW - 80, b.x + (Math.sin(b.t) > 0 ? 40 : -40)),
+        )
     }
   }
 
@@ -3631,6 +3769,8 @@ class StationSweep implements ArcadeGameInstance {
           y >= FLOOR - MOTHER_GLOOP.hitH
         )
           return b
+      } else if (b.kind === 'professorPuff' || b.kind === 'cargoCrab') {
+        if (Math.abs(x - b.x) < 27 && y >= FLOOR - 44) return b
       } else {
         const s = b.slam
         if (
@@ -3653,7 +3793,49 @@ class StationSweep implements ArcadeGameInstance {
   }
 
   /** A beam on a boss: the Kraken's head clangs off unless steam has softened it. */
-  private strikeBoss(b: Boss, x: number, y: number, damage: number) {
+  private strikeBoss(b: Boss, x: number, y: number, damage: number, vx = 0) {
+    if (b.kind === 'professorPuff' || b.kind === 'cargoCrab') {
+      const visible =
+        b.kind !== 'professorPuff' ||
+        b.phase !== 1 ||
+        this.mops.some(
+          (m) =>
+            m.deck === this.curIndex &&
+            m.lamp &&
+            !m.out &&
+            Math.abs(m.x - b.x) < 110 &&
+            (b.x - m.x) * m.facing >= 0,
+        ) ||
+        !this.decks[this.corridorOf(this.curIndex)]?.dark
+      const armoured =
+        b.kind === 'cargoCrab' && b.phase === 1 && vx > 0 && b.t % 100 < 65
+      if (!visible || armoured || (b.phase === 3 && b.stun === 0)) {
+        this.burst(x, y, 3, RAMPS.steel[3])
+        return
+      }
+      if (damage <= 0) return
+      b.hp -= damage
+      b.flash = 4
+      const def = b.kind === 'professorPuff' ? PROFESSOR_PUFF : CARGO_CRAB
+      const phase = b.hp > def.phase2 ? 1 : b.hp > def.phase3 ? 2 : 3
+      if (phase !== b.phase) {
+        b.phase = phase
+        b.stun = 0
+        this.banner = {
+          text:
+            phase === 2
+              ? b.kind === 'professorPuff'
+                ? 'SPORE CLOUDS!'
+                : 'AIRLOCKS OPEN!'
+              : b.kind === 'professorPuff'
+                ? 'FOLLOW THE TELESCOPE!'
+                : 'BUBBLE THE CRATES!',
+          ticks: 120,
+        }
+      }
+      if (b.hp <= 0) this.bossSwept(b)
+      return
+    }
     const tentacle =
       b.kind === 'kraken' &&
       !!b.slam &&
@@ -3763,7 +3945,11 @@ class StationSweep implements ArcadeGameInstance {
         ? NEST_MOTHER
         : b.kind === 'motherGloop'
           ? MOTHER_GLOOP
-          : KRAKEN
+          : b.kind === 'professorPuff'
+            ? PROFESSOR_PUFF
+            : b.kind === 'cargoCrab'
+              ? CARGO_CRAB
+              : KRAKEN
     this.addScore(def.points * this.level, at, FLOOR - 60)
     this.addCredits(def.credits)
     for (const dx of [-30, 0, 30]) this.sparkle(at + dx, FLOOR - 30, 16)
@@ -3785,8 +3971,8 @@ class StationSweep implements ArcadeGameInstance {
               ticks: 140,
             }
           : {
-              text: 'THE KRAKEN IS SWEPT UP!',
-              sub: 'AND EVERY SOCK IS CLEAN',
+              text: `${BOSS_NAMES[b.kind]} SWEPT UP!`,
+              sub: 'SNUG IN THE BIN AT LAST',
               ticks: 140,
             }
     this.sound.play('level')
@@ -4045,6 +4231,20 @@ class StationSweep implements ArcadeGameInstance {
         (b.kind === 'motherGloop' && b.phase !== 2)
       )
         targets.push({ x: b.x, low: false })
+      if (b.kind === 'professorPuff' || b.kind === 'cargoCrab') {
+        if (
+          b.kind === 'cargoCrab' &&
+          b.phase === 3 &&
+          b.stun === 0 &&
+          me.tool === 'bubble'
+        ) {
+          const dist = b.x - me.x
+          if (Math.abs(dist) > 45)
+            return this.pilotTo(me, frame, b.x - 38, false)
+          held.b = true
+        }
+        if (b.phase !== 3 || b.stun > 0) targets.push({ x: b.x, low: false })
+      }
       if (b.kind !== 'kraken') continue
       if (b.slam && b.slam.t >= KRAKEN.slamTell)
         targets.push({ x: b.slam.x, low: true })
@@ -4426,8 +4626,7 @@ class StationSweep implements ArcadeGameInstance {
           color: RAMPS.gold[4],
         })
       }
-    const telescopeX =
-      d.width / 2 + Math.sin(this.tick / 70) * (d.width / 2 - 30)
+    const telescopeX = this.telescopeX(d)
     if (d.telescope) {
       g.fillStyle = rgba(RAMPS.sky[4], 0.22)
       g.beginPath()
@@ -4507,6 +4706,30 @@ class StationSweep implements ArcadeGameInstance {
       const size = b.phase === 1 ? 1 : b.phase === 2 ? 0.35 : 0.7
       const bulge = b.tell > 0 ? 1 - b.tell / MOTHER_GLOOP.slopTell : 0
       drawMotherGloop(g, b.x, size, bulge, flash, this.tick)
+      return
+    }
+    if (b.kind === 'professorPuff' || b.kind === 'cargoCrab') {
+      const puff = b.kind === 'professorPuff'
+      const y = FLOOR - (puff ? 28 : 18)
+      const ramp = flash ? RAMPS.cream : puff ? RAMPS.gold : RAMPS.rust
+      glow(g, b.x, y, 35, ramp[3], 0.4)
+      shadedOrb(g, b.x, y, 24, ramp)
+      shadedOrb(g, b.x - 9, y - 6, 5, RAMPS.cream)
+      shadedOrb(g, b.x + 9, y - 6, 5, RAMPS.cream)
+      g.fillStyle = INK
+      g.fillRect(b.x - 10, y - 6, 3, 3)
+      g.fillRect(b.x + 8, y - 6, 3, 3)
+      if (!puff) {
+        for (const dir of [-1, 1]) {
+          const reach = b.t % 100 >= 50 && b.t % 100 < 75 ? 42 : 28
+          shadedOrb(g, b.x + dir * reach, FLOOR - 12, 10, ramp)
+        }
+        if (b.phase === 3) {
+          const lift = b.stun > 0 ? 40 : 0
+          bevel(g, b.x - 27, FLOOR - 44 - lift, 54, 18, RAMPS.earth)
+        }
+      }
+      if (b.phase === 3 && b.stun > 0) glow(g, b.x, y, 32, RAMPS.sky[4], 0.65)
       return
     }
     const K = KRAKEN
@@ -5742,7 +5965,7 @@ class StationSweep implements ArcadeGameInstance {
       outline: INK,
     })
     FAMILY_NAMES.forEach((f, i) => {
-      const y = 42 + i * 16
+      const y = 42 + i * 13
       const sprite = CRITTER_SPRITES[f][0].walk[Math.floor(this.tick / 12) % 2]!
       drawSprite(g, sprite, 226, y + 13, { anchor: 'feet' })
       drawText(g, FAMILIES[f].name, 242, y + 3, {
@@ -5757,8 +5980,8 @@ class StationSweep implements ArcadeGameInstance {
     })
     // Mop, waving from the hatch.
     const wave = Math.floor(this.tick / 16) % 2
-    drawSprite(g, MOP_SPRITES[0]!.stand[wave]!, 262, 168, { anchor: 'feet' })
-    drawText(g, 'MOP', 262, 172, {
+    drawSprite(g, MOP_SPRITES[0]!.stand[wave]!, 262, 194, { anchor: 'feet' })
+    drawText(g, 'MOP', 262, 185, {
       align: 'center',
       color: RAMPS.sky[3],
       outline: INK,

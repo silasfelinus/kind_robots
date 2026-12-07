@@ -181,7 +181,9 @@ function terminalResult(state: ExpeditionState) {
       .map((s) => s.id),
   }
 }
-export function expeditionRules(catalog: ExpeditionCatalog) {
+export function expeditionRules(catalog: ExpeditionCatalog, expanded = false) {
+  const expansionCost = (capacity: number) =>
+    expanded ? 2 * capacity + 1 : 3 + capacity
   const data = structuredClone(catalog)
   const recruits = [...data.crew, ...data.redshirts]
   const destinations = [...data.planets, ...data.casinos, ...data.encounters]
@@ -317,7 +319,10 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
       ])
         if (find(recruits, card).cost <= couch.credits)
           actions.push({ type: 'recruit', card })
-    if (couch.capacity < MAX_SEATS && couch.credits >= 3 + couch.capacity)
+    if (
+      couch.capacity < MAX_SEATS &&
+      couch.credits >= expansionCost(couch.capacity)
+    )
       actions.push({ type: 'expand' })
     if (couch.modules.length < MAX_MODULES)
       for (const card of state.decks.modules.row)
@@ -435,7 +440,7 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
       take(state, 'modules', module.id)
       last.card = module.id
     } else if (selected.type === 'expand') {
-      couch.credits -= 3 + couch.capacity
+      couch.credits -= expansionCost(couch.capacity)
       couch.capacity++
     } else if (selected.type === 'rest') {
       for (const member of couch.crew) member.fatigue = 0
@@ -516,7 +521,8 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
           find(data.modules, action.card).bonus
         )
       if (action.type === 'expand')
-        return couch.crew.length === couch.capacity && view.round < ROUNDS
+        return couch.crew.length === couch.capacity &&
+          view.round < (expanded ? ROUNDS - 1 : ROUNDS)
           ? strategy === 'crew'
             ? 9
             : 3
@@ -530,7 +536,7 @@ export function expeditionRules(catalog: ExpeditionCatalog) {
   }
   return {
     game: 'game-of-captains',
-    rulesVersion: 'expedition-1',
+    rulesVersion: expanded ? 'expedition-2' : 'expedition-1',
     contentVersion: 'prototype-1',
     create,
     activeSeats,

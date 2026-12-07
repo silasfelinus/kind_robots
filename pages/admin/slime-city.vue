@@ -414,34 +414,8 @@
             >
               ACHIEVEMENTS
             </button>
-            <button
-              v-if="lab.unlockMode === 'trickle'"
-              type="button"
-              class="sc-pack-cta"
-              :class="{ 'is-gated': !!lab.packGate }"
-              data-testid="slime-collection-pack-shop"
-              :aria-label="
-                lab.packGate
-                  ? 'Pack shop: ' + lab.packGate
-                  : 'Pack shop: ' +
-                    lab.packPrice +
-                    ' Meat a pack, ' +
-                    lab.progress.meat +
-                    ' Meat available'
-              "
-              :title="lab.packGate || undefined"
-              @click="openPackShop"
-            >
-              <b v-if="lab.packGate"
-                >PACKS · 🔒 {{ lab.packWinsToGo }}
-                {{ lab.packWinsToGo === 1 ? 'WIN' : 'WINS' }}</b
-              >
-              <b v-else
-                >PACK · <SlimeCityMeatIcon class="sc-pack-meat" />{{
-                  lab.packPrice
-                }}</b
-              >
-            </button>
+            <!-- Silas, 2026-12-07 PT: "Remove the pack button, we can just keep
+                 the one button in the normal section in slime board." -->
             <button
               v-if="lab.journeyOpen && lab.deckFormat === 'solo'"
               type="button"
@@ -452,7 +426,7 @@
               ← JOURNEY · {{ lab.team.name }} DECK
             </button>
             <span
-              >LEVEL {{ lab.level }} · {{ lab.progress.cards.length }} /
+              >{{ lab.progress.cards.length }} /
               {{ lab.collectionSize }} OWNED</span
             >
           </div>
@@ -788,23 +762,80 @@
                 aria-label="Filter collection cards"
                 data-testid="slime-card-filters"
               >
-                <button
-                  v-for="filter in collectionFilters"
-                  :key="filter.id"
-                  type="button"
-                  :aria-pressed="collectionFilter === filter.id"
-                  :title="filter.id === 'crew' ? binderCrew.name : undefined"
-                  :data-testid="'slime-card-filter-' + filter.id"
-                  @click="pickFilter(filter.id)"
+                <!--
+                  Silas, 2026-12-07 PT (iPad): "We can't change selected
+                  faction on collection first screen without changing the
+                  deck on the second screen. The faction filter should just
+                  be a drop down to select faction." Each screen keeps its
+                  own pick; the binder can show any crew without touching the
+                  deck, and the deck builder lists the deck's own crews.
+                -->
+                <label
+                  v-if="collectionPane === 'gallery'"
+                  class="sc-faction-filter"
                 >
-                  {{
-                    collectionPane === 'gallery' && filter.id === 'all'
-                      ? 'ALL CARDS'
-                      : filter.id === 'crew' && lab.binderTeam
-                        ? binderCrew.name
-                        : filter.label
-                  }}
-                </button>
+                  <SlimeCityArtwork
+                    class="sc-faction-filter-art"
+                    :image-id="
+                      activeFilter === 'all' || activeFilter === 'mercenary'
+                        ? null
+                        : slimeArtId('crews', activeFilter)
+                    "
+                    alt=""
+                    :fallback="
+                      activeFilter === 'all'
+                        ? '✦'
+                        : activeFilter === 'mercenary'
+                          ? '◇'
+                          : (lab.teams.find((team) => team.id === activeFilter)
+                              ?.insignia ?? '✦')
+                    "
+                    compact
+                  />
+                  <span class="sr-only">Show cards from</span>
+                  <select
+                    :value="activeFilter"
+                    data-testid="slime-card-faction-filter"
+                    @change="
+                      pickFilter(
+                        ($event.target as HTMLSelectElement)
+                          .value as CardFilter,
+                      )
+                    "
+                  >
+                    <option
+                      v-for="option in filterOptions"
+                      :key="option.value"
+                      :value="option.value"
+                    >
+                      {{ option.label }}
+                    </option>
+                  </select>
+                  <span class="sc-faction-filter-caret" aria-hidden="true"
+                    >▾</span
+                  >
+                </label>
+                <!--
+                  Silas, 2026-12-07 PT (Build a Deck): "There should be a
+                  crews section in the filter section. And it would be nicer
+                  if it was just four switches: all, faction, crew,
+                  mercenary." FACTION is the general's cards, CREW the second
+                  faction's (off for a one-faction deck).
+                -->
+                <template v-else>
+                  <button
+                    v-for="sw in deckSwitches"
+                    :key="sw.id"
+                    type="button"
+                    :aria-pressed="sw.value !== null && deckFilter === sw.value"
+                    :disabled="sw.value === null"
+                    :title="sw.title"
+                    :data-testid="'slime-deck-filter-' + sw.id"
+                    @click="sw.value !== null && pickFilter(sw.value)"
+                  >
+                    {{ sw.label }}
+                  </button>
+                </template>
                 <button
                   v-if="lockedCount"
                   type="button"
@@ -823,15 +854,38 @@
               class="sc-binder-empty"
               data-testid="slime-binder-empty"
             >
-              <b>YOUR BINDER IS EMPTY</b>
-              <p>
-                Every crew you unlock brings its 20-card starter deck. Street
-                Packs deal every other card, and a card you open can join any
-                deck.
-              </p>
-              <button type="button" class="sc-pack-cta" @click="openPackShop">
-                OPEN A PACK
-              </button>
+              <template v-if="binderFilterTeam">
+                <b>NO {{ binderFilterTeam.name }} CARDS YET</b>
+                <p>
+                  {{
+                    lab.factionLocked(binderFilterTeam.id)
+                      ? (lab.factionHint(binderFilterTeam.id)
+                          ? lab.factionHint(binderFilterTeam.id) +
+                            ' this crew. '
+                          : '') + 'Street Packs can deal their cards sooner.'
+                      : 'Street Packs deal every card, and a card you open can join any deck.'
+                  }}
+                </p>
+                <button
+                  type="button"
+                  class="sc-pack-cta"
+                  data-testid="slime-binder-show-locked"
+                  @click="showLocked = true"
+                >
+                  SEE WHAT YOU CAN EARN
+                </button>
+              </template>
+              <template v-else>
+                <b>YOUR BINDER IS EMPTY</b>
+                <p>
+                  Every crew you unlock brings its 20-card starter deck. Street
+                  Packs deal every other card, and a card you open can join any
+                  deck.
+                </p>
+                <button type="button" class="sc-pack-cta" @click="openPackShop">
+                  OPEN A PACK
+                </button>
+              </template>
             </div>
             <ul
               v-else-if="collectionPane === 'gallery'"
@@ -885,23 +939,29 @@
                   <button
                     v-if="allianceState(card) !== 'locked'"
                     type="button"
-                    class="sc-collect-ribbon sc-collect-quick"
+                    class="sc-collect-quick"
+                    :class="{ 'is-remove': allianceState(card) === 'deck' }"
                     :aria-label="
-                      (allianceState(card) === 'deck' ? 'Take out ' : 'Add ') +
-                      card.name
+                      (allianceState(card) === 'deck'
+                        ? 'Take out of deck: '
+                        : 'Add to deck: ') + card.name
                     "
+                    :title="allianceLabel(card)"
                     :data-testid="'slime-quick-' + card.id"
                     @click="lab.toggleAllianceCard(card.id)"
                   >
-                    {{ allianceLabel(card) }}
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path
+                        v-if="allianceState(card) !== 'deck'"
+                        d="M12 5v14"
+                      />
+                    </svg>
                   </button>
                   <span v-else class="sc-collect-ribbon">{{
                     allianceLabel(card)
                   }}</span>
                 </span>
-                <p v-if="clashCardFlavor(card.id)" class="sc-collect-flavor">
-                  {{ clashCardFlavor(card.id) }}
-                </p>
                 <button
                   type="button"
                   class="sc-collect-pick"
@@ -937,23 +997,26 @@
                   <button
                     v-if="soloState(card) !== 'locked'"
                     type="button"
-                    class="sc-collect-ribbon sc-collect-quick"
+                    class="sc-collect-quick"
+                    :class="{ 'is-remove': soloState(card) === 'deck' }"
                     :aria-label="
-                      (soloState(card) === 'deck' ? 'Take out ' : 'Add ') +
-                      card.name
+                      (soloState(card) === 'deck'
+                        ? 'Take out of deck: '
+                        : 'Add to deck: ') + card.name
                     "
+                    :title="soloLabel(card)"
                     :data-testid="'slime-quick-' + card.id"
                     @click="lab.toggleSoloCard(card.id)"
                   >
-                    {{ soloLabel(card) }}
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path v-if="soloState(card) !== 'deck'" d="M12 5v14" />
+                    </svg>
                   </button>
                   <span v-else class="sc-collect-ribbon">{{
                     soloLabel(card)
                   }}</span>
                 </span>
-                <p v-if="clashCardFlavor(card.id)" class="sc-collect-flavor">
-                  {{ clashCardFlavor(card.id) }}
-                </p>
                 <button
                   type="button"
                   class="sc-collect-pick"
@@ -1042,7 +1105,7 @@
 import '~/assets/css/slime-city-gutter-glam.css'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useNavStore } from '@/stores/navStore'
-import { CARDS, type Card } from '~/utils/slimeCity/prototypes'
+import { CARDS, type Card, type TeamId } from '~/utils/slimeCity/prototypes'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
 import { CLASH_MAX_LEVEL } from '~/utils/slimeCity/clash'
 import { clashCardFlavor } from '~/utils/slimeCity/clashEvolutions'
@@ -1347,16 +1410,13 @@ const generalPower = computed(() => factionPower(lab.activeTeam))
 const evolutionLevel = ref(1)
 /**
  * Silas, 2026-12-03 PT: "Collections view should default to just showing the
- * chosen faction, it's intimidating for new users". The first filter is the
- * chosen faction's own cards; the wider views stay one tap away.
+ * chosen faction, it's intimidating for new users". Both screens open on the
+ * chosen faction's own cards; the faction dropdown (2026-12-07) reaches the
+ * rest. A null pick follows the default.
  */
-const collectionFilters = [
-  { id: 'crew', label: 'MY FACTION' },
-  { id: 'all', label: 'ALL ELIGIBLE' },
-  { id: 'faction', label: 'FACTIONS' },
-  { id: 'mercenary', label: 'MERCENARIES' },
-] as const
-const collectionFilter = ref<(typeof collectionFilters)[number]['id']>('crew')
+type CardFilter = 'all' | 'mercenary' | TeamId
+const binderPick = ref<CardFilter | null>(null)
+const deckPick = ref<CardFilter | null>(null)
 const inspectId = ref<string | null>(null)
 const inspectCard = computed(() =>
   inspectId.value
@@ -1381,18 +1441,102 @@ const inCurrentDeck = (card: Card): boolean =>
   lab.deckFormat === 'alliance'
     ? lab.currentAlliance.cards.includes(card.id)
     : lab.currentSolo.includes(card.id)
-/** VIEW THEIR CARDS on an unlock reveal points MY FACTION at that crew. */
-const binderCrew = computed(
-  () => lab.teams.find((team) => team.id === lab.binderTeam) ?? lab.team,
+/**
+ * The binder shows any crew, the deck's general by default. VIEW THEIR CARDS
+ * on an unlock reveal points it at the new crew.
+ */
+const binderFilter = computed<CardFilter>(
+  () => binderPick.value ?? lab.binderTeam ?? lab.activeTeam,
 )
-function pickFilter(id: (typeof collectionFilters)[number]['id']): void {
-  collectionFilter.value = id
-  lab.binderTeam = null
+/** The deck builder lists only what the deck can hold. */
+const deckFilterOptions = computed(() => [
+  {
+    value: lab.activeTeam as CardFilter,
+    label: teamName(lab.activeTeam) + ' · GENERAL',
+  },
+  ...(lab.deckFormat === 'alliance' && lab.currentAlliance.ally
+    ? [
+        {
+          value: lab.currentAlliance.ally as CardFilter,
+          label: teamName(lab.currentAlliance.ally) + ' · ALLY',
+        },
+      ]
+    : []),
+  { value: 'mercenary' as CardFilter, label: 'MERCENARIES' },
+  { value: 'all' as CardFilter, label: 'ALL ELIGIBLE' },
+])
+const deckFilter = computed<CardFilter>(() =>
+  deckFilterOptions.value.some((option) => option.value === deckPick.value)
+    ? deckPick.value!
+    : lab.activeTeam,
+)
+/** A crew the binder is showing, other than the player's own. */
+const binderFilterTeam = computed(() =>
+  binderFilter.value === lab.activeTeam
+    ? null
+    : (lab.teams.find((team) => team.id === binderFilter.value) ?? null),
+)
+const binderFilterOptions = computed(() => [
+  ...lab.teams.map((team) => ({
+    value: team.id as CardFilter,
+    label:
+      team.name +
+      (team.id === lab.activeTeam
+        ? ' · MY FACTION'
+        : lab.factionLocked(team.id)
+          ? ' · 🔒'
+          : ''),
+  })),
+  { value: 'mercenary' as CardFilter, label: 'MERCENARIES' },
+  { value: 'all' as CardFilter, label: 'ALL CARDS' },
+])
+const filterOptions = binderFilterOptions
+/** Build a Deck's four switches: all, faction (general), crew (ally), merc. */
+const deckSwitches = computed(() => {
+  const ally =
+    lab.deckFormat === 'alliance' ? (lab.currentAlliance.ally ?? null) : null
+  return [
+    {
+      id: 'all',
+      label: 'ALL',
+      value: 'all' as CardFilter,
+      title: 'Every card this deck can hold',
+    },
+    {
+      id: 'faction',
+      label: 'FACTION',
+      value: lab.activeTeam as CardFilter,
+      title: 'General: ' + teamName(lab.activeTeam),
+    },
+    {
+      id: 'crew',
+      label: 'CREW',
+      value: ally as CardFilter | null,
+      title: ally
+        ? 'Second faction: ' + teamName(ally)
+        : 'No second faction chosen',
+    },
+    {
+      id: 'mercenary',
+      label: 'MERCENARY',
+      value: 'mercenary' as CardFilter,
+      title: 'Mercenaries: any crew can hire them',
+    },
+  ]
+})
+const activeFilter = computed<CardFilter>(() =>
+  collectionPane.value === 'gallery' ? binderFilter.value : deckFilter.value,
+)
+function pickFilter(value: CardFilter): void {
+  if (collectionPane.value === 'gallery') {
+    binderPick.value = value
+    lab.binderTeam = null
+  } else deckPick.value = value
 }
 watch(
   () => lab.binderTeam,
   (team) => {
-    if (team) collectionFilter.value = 'crew'
+    if (team) binderPick.value = null
   },
 )
 watch(
@@ -1409,13 +1553,7 @@ function ribbonOf(card: Card): string {
   return 'LOCKED'
 }
 const byFilter = (card: Card): boolean =>
-  collectionFilter.value === 'crew'
-    ? card.team === binderCrew.value.id
-    : collectionFilter.value === 'all'
-      ? true
-      : collectionFilter.value === 'mercenary'
-        ? card.team === 'mercenary'
-        : card.team !== 'mercenary'
+  activeFilter.value === 'all' || card.team === activeFilter.value
 const filterCards = (cards: Card[]): Card[] =>
   cards.filter(
     (card) =>
@@ -2318,21 +2456,6 @@ onUnmounted(() => {
   object-fit: cover;
   object-position: center 35%;
 }
-.sc-collection-nav .sc-pack-cta {
-  border-color: #ff7ad9;
-  background: linear-gradient(180deg, #ff9be3, #e0359f);
-  color: #22041a;
-  box-shadow: 0 4px 0 #6d0d4f;
-}
-.sc-pack-cta b {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-}
-.sc-pack-meat {
-  width: 1.2rem;
-  height: 1.2rem;
-}
 .sc-builder {
   display: flex;
   flex-wrap: wrap;
@@ -2796,14 +2919,62 @@ onUnmounted(() => {
   z-index: 4;
   pointer-events: none;
 }
+/*
+  Silas, 2026-12-07 PT: "What we do need is a big plus sign icon for add or a
+  minus sign to remove it from the deck. Simple and easy." One round button
+  under the card: lime plus to add, hot pink minus to take out.
+*/
 .sc-clash-tile .sc-collect-quick {
+  position: relative;
   z-index: 4;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-top: 0.2rem;
+  padding: 0;
+  border: 3px solid #efffc4;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e6ff9c, #9bd62f 70%);
+  color: #142016;
+  box-shadow:
+    0 4px 0 #3d5a12,
+    0 6px 14px #000a;
   pointer-events: auto;
   cursor: pointer;
-  font-family: inherit;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.sc-clash-tile .sc-collect-quick svg {
+  width: 62%;
+  height: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.sc-clash-tile .sc-collect-quick.is-remove {
+  border-color: #ffd2ef;
+  background: radial-gradient(circle at 35% 30%, #ffa3dc, #e0359f 70%);
+  color: #2a0420;
+  box-shadow:
+    0 4px 0 #6d0d4f,
+    0 6px 14px #000a;
 }
 .sc-clash-tile .sc-collect-quick:hover {
-  border-color: #c5ff59;
+  transform: translateY(-2px);
+}
+.sc-clash-tile .sc-collect-quick:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #3d5a12,
+    0 2px 6px #000a;
+}
+.sc-clash-tile .sc-collect-quick:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
 .sc-evolution {
   display: flex;
@@ -3125,6 +3296,59 @@ onUnmounted(() => {
   gap: 0.5rem;
   padding: 0.35rem 0.65rem;
 }
+.sc-faction-filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.2rem 0.3rem 0.2rem 0.25rem;
+  border: 1px solid #c5ff5999;
+  border-radius: 0.7rem;
+  background: #142932;
+  color: #f1f8f1;
+}
+.sc-faction-filter-art {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: 0.45rem;
+}
+.sc-faction-filter select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding: 0 1.6rem 0 0.2rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  appearance: none;
+  cursor: pointer;
+}
+.sc-faction-filter select option {
+  background: #142932;
+  color: #f1f8f1;
+}
+.sc-faction-filter select:focus-visible {
+  outline: none;
+}
+.sc-faction-filter:focus-within {
+  border-color: #c5ff59;
+  box-shadow: 0 0 0 2px #c5ff5966;
+}
+.sc-faction-filter-caret {
+  position: absolute;
+  right: 0.6rem;
+  color: #c5ff59;
+  pointer-events: none;
+}
 .sc-card-filters button {
   flex: 0 0 auto;
   padding: 0.4rem 0.8rem;
@@ -3134,6 +3358,10 @@ onUnmounted(() => {
   color: #f1f8f1;
   font-size: 0.75rem;
   font-weight: 900;
+}
+.sc-card-filters button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 .sc-card-filters button[aria-pressed='true'] {
   background: #c5ff59;

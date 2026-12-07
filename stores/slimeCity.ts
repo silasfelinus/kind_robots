@@ -3,12 +3,14 @@ import {
   CLASH_SPEEDS,
   type ClashSpeed,
   readAutoPowerPreference,
+  readCpuFoePreference,
   readClashSpeedPreference,
   readHighContrastPreference,
   readLargeTextPreference,
   readReducedMotionPreference,
   readShowPaidPreference,
   writeAutoPowerPreference,
+  writeCpuFoePreference,
   writeClashSpeedPreference,
   writeHighContrastPreference,
   writeLargeTextPreference,
@@ -223,6 +225,11 @@ import {
   type AllianceDeck,
   type LibraryDeck,
 } from '../utils/slimeCity/alliance'
+import {
+  cpuFoeOptions,
+  cpuOpponent,
+  type CpuFoeDeck,
+} from '../utils/slimeCity/cpuOpponents'
 import type {
   ClashCommand,
   ClashOptions,
@@ -368,6 +375,8 @@ export interface ClashLaunch {
   player?: TeamId
   /** Moves already played, replayed onto the deal (a resumed fight). */
   resume?: ClashCommand[]
+  /** VS: the CPU deck the player chose to fight (cpuOpponents.ts). */
+  foe?: CpuFoeDeck
 }
 /** Two decks hold the same cards, in any order. */
 function sameCards(a: readonly string[], b: readonly string[]): boolean {
@@ -792,16 +801,20 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     const alliance =
       selected?.format === 'alliance' ? selected.deck : playAlliance.value
     const guest = !cpuRewardsAvailable.value && guestPlay.value
+    const foe = chosenCpuFoe()
     const practice = () =>
       launchClash({
         kind: 'practice',
         format,
-        enemy: rivalFor(activeTeam.value),
+        enemy: foe?.team ?? rivalFor(activeTeam.value),
         seed: rollSeed(),
         cards: format === 'solo' ? [...cards] : undefined,
         alliance: format === 'alliance' ? alliance : undefined,
+        ...(foe ? { foe } : {}),
       })
     if (!cpuRewardsAvailable.value && !guest) return practice()
+    // Your own saved decks are sparring partners: practice, never paid.
+    if (foe && !cpuOpponent(foe.id)) return practice()
     if (!guest && (!correctAccount() || !progressLoaded.value)) {
       await hydrateProgression()
       if (!correctAccount() || !progressLoaded.value) return
@@ -819,10 +832,12 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         method: 'POST',
         body: JSON.stringify({
           teamId: activeTeam.value,
-          clash:
-            format === 'alliance'
+          clash: {
+            ...(format === 'alliance'
               ? { format, deck: alliance }
-              : { format, cards },
+              : { format, cards }),
+            ...(foe ? { foe: foe.id } : {}),
+          },
         }),
       })
       if (!result.success || !result.data)
@@ -837,6 +852,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         rewardId: result.data.id,
         cards: format === 'solo' ? [...cards] : undefined,
         alliance: format === 'alliance' ? alliance : undefined,
+        ...(foe ? { foe } : {}),
       })
     } catch (error) {
       // A guest still gets the fight, just unbanked.
@@ -2419,6 +2435,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         balanceVersion: launch.balanceVersion ?? 2,
         powerVersion: launch.powerVersion ?? 2,
         ...(launch.rewardId ? { rewardId: launch.rewardId } : {}),
+        ...(launch.foe ? { foe: launch.foe } : {}),
         ...(launch.format === 'alliance'
           ? { alliance: launch.alliance ?? playAlliance.value }
           : { cards: [...(launch.cards ?? playSolo.value)] }),
@@ -2643,11 +2660,21 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     seed: number
     options: ClashOptions
   } {
-    const options: ClashOptions =
+    const mine =
       launch.format === 'alliance'
+        ? (launch.alliance ?? playAlliance.value)
+        : null
+    const options: ClashOptions = launch.foe
+      ? cpuFoeOptions(
+          mine
+            ? { cards: mine.cards, ally: mine.ally }
+            : { cards: launch.cards ?? playSolo.value, ally: null },
+          launch.foe,
+        )
+      : mine
         ? {
             alliance: {
-              player: launch.alliance ?? playAlliance.value,
+              player: mine,
               enemy: cpuAlliance(launch.enemy, launch.seed),
             },
           }
@@ -2670,6 +2697,44 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       options,
     }
   }
+  /**
+   * VS: the deck the CPU fights with (Silas, 2026-12-07 PT: "We should be
+   * able to choose the deck we fight against"). 'random' keeps the old
+   * random-crew rival; a catalog id (cpuOpponents.ts) is a starter or a
+   * street deck; library:<id> is one of your own saved decks, as practice.
+   * Remembered on this device.
+   */
+  const cpuFoe = ref('random')
+  function hydrateCpuFoe(): void {
+    cpuFoe.value = readCpuFoePreference()
+  }
+  function setCpuFoe(id: string): void {
+    cpuFoe.value = id
+    writeCpuFoePreference(id)
+  }
+  /** The chosen CPU deck, or null for a random crew (or a deck now gone). */
+  function chosenCpuFoe(): CpuFoeDeck | null {
+    const id = cpuFoe.value
+    const listed = cpuOpponent(id)
+    if (listed)
+      return {
+        id: listed.id,
+        name: listed.name,
+        team: listed.team,
+        ally: listed.ally,
+        cards: [...listed.cards],
+      }
+    if (!id.startsWith('library:')) return null
+    const saved = library.value.find((deck) => 'library:' + deck.id === id)
+    if (!saved || !libraryDeckReady(saved.id)) return null
+    return {
+      id,
+      name: saved.name,
+      team: saved.general,
+      ally: saved.ally,
+      cards: [...saved.cards],
+    }
+  }
   function rivalFor(team: TeamId): TeamId {
     return team === 'ironjaw' ? 'catgirls' : 'ironjaw'
   }
@@ -2687,13 +2752,15 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
       void startCpuBattle(format, selected)
       return
     }
+    const foe = chosenCpuFoe()
     launchClash({
       kind: 'practice',
       format,
-      enemy: rivalFor(activeTeam.value),
+      enemy: foe?.team ?? rivalFor(activeTeam.value),
       seed: rollSeed(),
       cards: selected?.format === 'solo' ? selected.cards : undefined,
       alliance: selected?.format === 'alliance' ? selected.deck : undefined,
+      ...(foe ? { foe } : {}),
     })
   }
   /** A finished Clash match reports here exactly once. */
@@ -3919,6 +3986,9 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     autoPowerTeams,
     hydrateAutoPower,
     setAutoPower,
+    cpuFoe,
+    hydrateCpuFoe,
+    setCpuFoe,
     largeText,
     hydrateLargeText,
     setLargeText,

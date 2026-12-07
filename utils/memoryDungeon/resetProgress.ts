@@ -14,6 +14,7 @@ export const MEMORY_PROGRESS_KEYS = [
   'memoryDungeonCrossMapSealsV1',
   'memoryDungeonAchievementsV1',
   'memoryDungeonEarnedEndingsV1',
+  'memoryDungeonEarthUnlockArchiveV1',
   'memory-dungeon-morrow-earth-v1',
   'memory-dungeon-scylla-sea-v1',
   'memory-dungeon-sublevel-b-v1',
@@ -32,6 +33,7 @@ export const MEMORY_PROGRESS_KEYS = [
   'memory-dungeon-well-of-records-v1',
   'memory-dungeon-brine-tunnel-v1',
   'memoryDungeonHighScore',
+  'memoryDungeonFinishedRunsV1',
 ] as const
 
 export const MEMORY_RESET_PHRASE = 'RESET'

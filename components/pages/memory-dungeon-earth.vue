@@ -312,6 +312,37 @@
               </p>
             </template>
             <template v-else>
+              <details
+                v-if="earth.canConfigureUnlocks && earth.earnedUnlocks.length"
+                class="mb-2 rounded-lg border border-[#a78c6f]/50 p-2 text-xs"
+                data-testid="memory-earth-unlock-setup"
+              >
+                <summary class="cursor-pointer font-bold">
+                  Chronicle unlocks for this expedition
+                </summary>
+                <p class="mt-1">
+                  Disable optional choices before your first step. Discoveries
+                  stay in your Chronicle.
+                </p>
+                <label
+                  v-for="unlock in earth.earnedUnlocks"
+                  :key="unlock.id"
+                  class="mt-1 flex items-center gap-2"
+                >
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-sm"
+                    :checked="unlock.enabled"
+                    @change="
+                      earth.setUnlockEnabled(
+                        unlock.id,
+                        ($event.target as HTMLInputElement).checked,
+                      )
+                    "
+                  />
+                  {{ unlock.name }}
+                </label>
+              </details>
               <p
                 v-if="earth.notice"
                 class="mb-2 rounded-lg bg-[#33443d] p-2 text-xs"
@@ -333,6 +364,41 @@
                   {{ earth.chosen.outcome }}
                 </p>
               </div>
+              <div
+                v-if="
+                  earth.active === 'e03' &&
+                  earth.position === '5,6' &&
+                  earth.lightSource &&
+                  (earth.lightSource.available || earth.lightSource.used)
+                "
+                class="mt-2 rounded-xl border border-[#eac68a]/60 bg-[#504033] p-2 text-xs"
+              >
+                <p v-if="earth.lightSource.used" role="status">
+                  Last Light: you left a working lantern for the next traveler.
+                </p>
+                <button
+                  v-else
+                  type="button"
+                  class="btn btn-sm w-full"
+                  data-testid="memory-earth-leave-light"
+                  @click="earth.leaveLight()"
+                >
+                  Leave Mrs Okoro’s emergency lantern on the landing
+                </button>
+              </div>
+              <p
+                v-if="
+                  earth.active === 'e04' &&
+                  earth.position === '6,1' &&
+                  earth.borrowedName?.attempted &&
+                  !earth.borrowedName.used
+                "
+                class="mt-2 text-xs"
+                role="status"
+              >
+                Gloria could not verify your account. The ordinary choices
+                remain open.
+              </p>
               <div
                 v-if="earth.readyToLeave"
                 class="mt-2 rounded-xl border border-[#eac68a]/60 bg-[#504033] p-2"

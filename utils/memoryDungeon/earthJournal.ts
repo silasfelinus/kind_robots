@@ -7,7 +7,7 @@ import {
   type OverworldEventProgress,
   type OverworldChoice,
 } from './overworldEventCatalog'
-import type { EarthReality } from './earthAct'
+import { earthRealityReady, type EarthReality } from './earthAct'
 import { earthPacketAt } from './earthPackets'
 import type { SeaReality } from './seaAct'
 import { EARTH_PHOTOS, type EarthChronicle } from './chronicle'
@@ -22,6 +22,9 @@ export type EarthJournalAction =
   | { type: 'inventory'; key: string; target: string }
   | { type: 'platform'; key: string }
   | { type: 'unclaimed-letter'; key: string }
+  | { type: 'leave-light'; key: string }
+  | { type: 'last-light'; key: string }
+  | { type: 'borrowed-name'; key: string }
 
 export interface EarthJournalState {
   progress: OverworldEventProgress
@@ -29,6 +32,8 @@ export interface EarthJournalState {
   packetChoices?: Record<string, string>
   inventoryTarget?: string
   platformConsulted?: true
+  lightLeft?: true
+  borrowedNameAttempted?: true
 }
 
 // Categories of authored discoveries, never their contents or payout amounts.
@@ -120,6 +125,223 @@ export function earnedUnclaimedLetter(
   }
 }
 
+export const LAST_LIGHT_SITE = '1,4'
+export const BORROWED_NAME_SITE = '6,1'
+export const LAST_LIGHT_CHOICE_ID = 'last-light'
+export const BORROWED_NAME_CHOICE_ID = 'borrowed-name'
+
+export function canLeaveLight(state: EarthJournalState): boolean {
+  return (
+    state.progress.experience === 'e03' &&
+    state.position === '5,6' &&
+    state.progress.choices['5,6'] === 'care' &&
+    !state.lightLeft
+  )
+}
+
+export function lastLightChoice(): OverworldChoice {
+  return {
+    id: LAST_LIGHT_CHOICE_ID,
+    label: 'Last Light: take the lit service detour with Bea (no treasure)',
+    outcome:
+      'Bea remembers the emergency lantern left on Kofi’s landing. They borrow its light, walk the service passage and find the woman waiting beside the lift shaft. They bring her back without entering the hungry corridor, then leave the lantern for the next visitor. No payment changes hands.',
+    flag: 'e04:1,4:last-light',
+    effects: {},
+    art: worldEvent('e04', LAST_LIGHT_SITE)!.sceneArt,
+  }
+}
+
+export function borrowedNameChoice(): OverworldChoice {
+  return {
+    id: BORROWED_NAME_CHOICE_ID,
+    label:
+      'Borrowed Name: ask Gloria to test your account instead of taking a name (requires evidence)',
+    outcome:
+      'Gloria asks Morrow to describe something he witnessed, not to prove that he owns Rowan’s name. He gives her a detail from his notebook. She verifies it, lowers the emergency latch and lets him pass without surrendering a name. There is no prize for getting through.',
+    flag: 'e04:6,1:borrowed-name',
+    effects: {},
+    art: worldEvent('e04', BORROWED_NAME_SITE)!.sceneArt,
+  }
+}
+
+function unresolvedAt(state: EarthJournalState, key: string): boolean {
+  return (
+    state.progress.experience === 'e04' &&
+    state.position === key &&
+    state.progress.revealed.includes(key) &&
+    !state.progress.choices[key]
+  )
+}
+
+export function earnedLastLight(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+) {
+  if (
+    !completed.includes('e02') ||
+    !completed.includes('e03') ||
+    !replayEarthJournal('e03', day)?.lightLeft
+  )
+    return null
+  const changed = replayEarthJournal('e04', night)
+  if (!changed) return null
+  return {
+    available: unresolvedAt(changed, LAST_LIGHT_SITE),
+    used: changed.progress.choices[LAST_LIGHT_SITE] === LAST_LIGHT_CHOICE_ID,
+  }
+}
+
+export function earnedBorrowedName(
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+) {
+  if (
+    !completed.includes('e02') ||
+    !completed.includes('e03') ||
+    replayEarthJournal('e03', day)?.progress.choices['6,1'] !== 'care'
+  )
+    return null
+  const changed = replayEarthJournal('e04', night)
+  if (!changed) return null
+  return {
+    available:
+      !changed.borrowedNameAttempted &&
+      unresolvedAt(changed, BORROWED_NAME_SITE),
+    attempted: Boolean(changed.borrowedNameAttempted),
+    used:
+      changed.progress.choices[BORROWED_NAME_SITE] === BORROWED_NAME_CHOICE_ID,
+  }
+}
+
+export const EARTH_UNLOCK_NAMES = {
+  'second-platform': 'Second Platform',
+  'unclaimed-letter': 'Unclaimed Letter',
+  'honest-inventory': 'Honest Inventory',
+  'last-light': 'Last Light',
+  'borrowed-name': 'Borrowed Name',
+  'two-witnesses': 'Two Witnesses',
+} as const
+export type EarthUnlockId = keyof typeof EARTH_UNLOCK_NAMES
+export const EARTH_UNLOCK_IDS = Object.keys(
+  EARTH_UNLOCK_NAMES,
+) as EarthUnlockId[]
+export const EARTH_UNLOCK_ARCHIVE_KEY = 'memoryDungeonEarthUnlockArchiveV1'
+type EarthUnlockProof = {
+  day: EarthJournalAction[]
+  night: EarthJournalAction[]
+}
+export type EarthUnlockArchive = Partial<
+  Record<EarthUnlockId, EarthUnlockProof>
+>
+
+function witnessedUnlock(
+  id: EarthUnlockId,
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+): boolean {
+  switch (id) {
+    case 'second-platform':
+      return Boolean(earnedSecondPlatform(day, night, completed))
+    case 'unclaimed-letter':
+      return Boolean(earnedUnclaimedLetter(day, night, completed))
+    case 'honest-inventory':
+      return Boolean(earnedEarthInventory(day, night, completed))
+    case 'last-light':
+      return Boolean(earnedLastLight(day, night, completed))
+    case 'borrowed-name':
+      return Boolean(earnedBorrowedName(day, night, completed))
+    case 'two-witnesses':
+      return Boolean(earnedEarthWitnessComparison(day, night, completed))
+  }
+}
+
+/** Persist witnessed paths rather than loose achievement flags. Each discovery
+ * keeps its first proof; use remains in the current expedition journal. */
+export function restoreEarthUnlockArchive(value: unknown): EarthUnlockArchive {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('version' in value) ||
+    value.version !== 1 ||
+    !('proofs' in value) ||
+    !value.proofs ||
+    typeof value.proofs !== 'object' ||
+    Array.isArray(value.proofs)
+  )
+    return {}
+  const archive: EarthUnlockArchive = {}
+  for (const id of EARTH_UNLOCK_IDS) {
+    if (!Object.hasOwn(value.proofs, id)) continue
+    const proof = (value.proofs as Record<string, unknown>)[id]
+    if (
+      !proof ||
+      typeof proof !== 'object' ||
+      !('day' in proof) ||
+      !('night' in proof)
+    )
+      continue
+    const day = compactEarthJournal('e03', proof.day)
+    const night = compactEarthJournal('e04', proof.night)
+    const original = day && replayEarthJournal('e03', day)
+    if (
+      !day ||
+      !night ||
+      !original ||
+      !earthRealityReady('e03', original.progress) ||
+      !witnessedUnlock(id, day, night, ['e02', 'e03'])
+    )
+      continue
+    archive[id] = { day, night: id === 'two-witnesses' ? night : [] }
+  }
+  return archive
+}
+
+export function archiveEarthUnlocks(
+  archive: EarthUnlockArchive,
+  day: unknown,
+  night: unknown,
+  completed: readonly string[],
+): EarthUnlockArchive {
+  if (!completed.includes('e02') || !completed.includes('e03')) return archive
+  const original = replayEarthJournal('e03', day)
+  if (!original || !earthRealityReady('e03', original.progress)) return archive
+  const missing = EARTH_UNLOCK_IDS.filter(
+    (id) => !archive[id] && witnessedUnlock(id, day, night, completed),
+  )
+  if (!missing.length) return archive
+  const compactDay = compactEarthJournal('e03', day)
+  const compactNight = compactEarthJournal('e04', night)
+  if (!compactDay || !compactNight) return archive
+  const next = { ...archive }
+  for (const id of missing) {
+    const witness = id === 'two-witnesses' ? compactNight : []
+    if (witnessedUnlock(id, compactDay, witness, completed))
+      next[id] = { day: compactDay, night: witness }
+  }
+  return next
+}
+
+export function earthUnlockSource(
+  id: EarthUnlockId,
+  day: unknown,
+  archive: EarthUnlockArchive,
+): unknown {
+  // Current choices remain authoritative when they already earn the reward.
+  // A past witnessed discovery may supply the option in a later expedition.
+  return witnessedUnlock(id, day, [], ['e02', 'e03'])
+    ? day
+    : (archive[id]?.day ?? day)
+}
+
+export function normalizeDisabledEarthUnlocks(value: unknown): EarthUnlockId[] {
+  return Array.isArray(value)
+    ? EARTH_UNLOCK_IDS.filter((id) => value.includes(id))
+    : []
+}
+
 /** The night journal alone proves location and exclusivity, not the earlier
  * award. Check both journals before restoring the actual campaign.
  */
@@ -127,19 +349,28 @@ export function validateEarthPairUnlocks(
   day: unknown,
   night: unknown,
   completed: readonly string[],
+  archive: EarthUnlockArchive = {},
+  disabled: readonly EarthUnlockId[] = [],
 ): boolean {
   const state = replayEarthJournal('e04', night)
   if (!state) return false
+  const available = (id: EarthUnlockId) =>
+    !disabled.includes(id) &&
+    witnessedUnlock(id, earthUnlockSource(id, day, archive), night, completed)
   if (
     state.progress.choices[UNCLAIMED_LETTER_SITE] ===
       UNCLAIMED_LETTER_CHOICE_ID &&
-    !hasEarnedUnclaimedLetter(day, completed)
+    !available('unclaimed-letter')
   )
     return false
-  if (state.platformConsulted && !earnedSecondPlatform(day, night, completed))
+  if (state.platformConsulted && !available('second-platform')) return false
+  if (state.inventoryTarget && !available('honest-inventory')) return false
+  if (
+    state.progress.choices[LAST_LIGHT_SITE] === LAST_LIGHT_CHOICE_ID &&
+    !available('last-light')
+  )
     return false
-  if (state.inventoryTarget && !earnedEarthInventory(day, night, completed))
-    return false
+  if (state.borrowedNameAttempted && !available('borrowed-name')) return false
   return true
 }
 
@@ -160,6 +391,8 @@ export function replayEarthJournal(
   const packetChoices: Record<string, string> = {}
   let inventoryTarget: string | undefined
   let platformConsulted: true | undefined
+  let lightLeft: true | undefined
+  let borrowedNameAttempted: true | undefined
   for (const entry of value) {
     if (!entry || typeof entry !== 'object') return null
     const action = entry as Partial<EarthJournalAction>
@@ -224,6 +457,35 @@ export function replayEarthJournal(
         choices: { ...progress.choices, [position]: choice.id },
         flags: [...progress.flags, choice.flag],
       }
+    } else if (action.type === 'leave-light') {
+      if (
+        action.key !== position ||
+        !canLeaveLight({ progress, position, lightLeft })
+      )
+        return null
+      lightLeft = true
+    } else if (
+      action.type === 'last-light' ||
+      action.type === 'borrowed-name'
+    ) {
+      const borrowed = action.type === 'borrowed-name'
+      const site = borrowed ? BORROWED_NAME_SITE : LAST_LIGHT_SITE
+      if (
+        action.key !== position ||
+        !unresolvedAt({ progress, position }, site) ||
+        (borrowed && borrowedNameAttempted)
+      )
+        return null
+      if (borrowed) {
+        borrowedNameAttempted = true
+        if (progress.evidence < 1) continue
+      }
+      const choice = borrowed ? borrowedNameChoice() : lastLightChoice()
+      progress = {
+        ...progress,
+        choices: { ...progress.choices, [position]: choice.id },
+        flags: [...progress.flags, choice.flag],
+      }
     } else {
       return null
     }
@@ -234,6 +496,8 @@ export function replayEarthJournal(
     ...(Object.keys(packetChoices).length ? { packetChoices } : {}),
     ...(inventoryTarget ? { inventoryTarget } : {}),
     ...(platformConsulted ? { platformConsulted } : {}),
+    ...(lightLeft ? { lightLeft } : {}),
+    ...(borrowedNameAttempted ? { borrowedNameAttempted } : {}),
   }
 }
 
@@ -524,7 +788,10 @@ export function compactEarthJournal(
     if (
       action.type === 'inventory' ||
       action.type === 'platform' ||
-      action.type === 'unclaimed-letter'
+      action.type === 'unclaimed-letter' ||
+      action.type === 'leave-light' ||
+      action.type === 'last-light' ||
+      action.type === 'borrowed-name'
     ) {
       if (!travelTo(action.key)) return null
       compacted.push({ ...action })
@@ -562,6 +829,8 @@ export function compactEarthJournal(
     verified?.position !== original.position ||
     verified?.inventoryTarget !== original.inventoryTarget ||
     verified?.platformConsulted !== original.platformConsulted ||
+    verified?.lightLeft !== original.lightLeft ||
+    verified?.borrowedNameAttempted !== original.borrowedNameAttempted ||
     JSON.stringify(verified.packetChoices) !==
       JSON.stringify(original.packetChoices) ||
     a.revealed.length !== b.revealed.length ||

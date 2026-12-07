@@ -23,7 +23,7 @@ import {
 } from '../gameOfCaptains/multiplayer/expeditionRules'
 
 assert.equal(rules.game, 'game-of-captains')
-assert.equal(rules.contentVersion, 'prototype-1')
+assert.equal(rules.contentVersion, 'expedition-2')
 for (const face of EXPEDITION_CARD_FACES) {
   assert.deepEqual(expeditionCardFace(face.id), face)
   const copy = expeditionCardFace(face.id)!

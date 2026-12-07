@@ -3,10 +3,10 @@ import {
   SF_NEW_PATROL_ENCOUNTERS,
   SF_NEW_UNKNOWN_ENCOUNTERS,
 } from './expandedEncounters'
+import type { SfDraftStat } from './locations'
 
 export type SfContentEdition = 1 | 2
-export const SF_CONTENT_EDITION: SfContentEdition = 2
-import type { SfDraftStat } from './locations'
+export const SF_CONTENT_EDITION = 2 as const
 
 export interface SfEncounterEffect {
   armor?: number

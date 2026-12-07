@@ -631,7 +631,18 @@ export type Springfruit = {
   homeY: number
   state: 'resting' | 'held' | 'flying'
   squash: number
+  /**
+   * A carryable moss lantern (GEN2-WORLDS.md 3-2 Rootcellar: "combine
+   * carrying with light"). It is lifted, tossed, set down, weighs a plate and
+   * regrows like springfruit, but it casts light and she never bounces on it.
+   */
+  lantern?: true
 }
+
+/** Light radius, in pixels, of a carried moss lantern; wider than her own glow. */
+export const CARRY_LANTERN_GLOW = 132
+/** Light radius of a moss lantern set down or in flight. */
+export const RESTING_LANTERN_GLOW = 64
 type Cargo = {
   x: number
   /** Where its crates start falling from. */
@@ -710,6 +721,37 @@ const isWall = (s: number) =>
   s === SOLID_CRATE ||
   s === SOLID_BELT_LEFT ||
   s === SOLID_BELT_RIGHT
+
+/** A moss lantern resting on (x, y): a hooped iron cage around a glowing moss ball. */
+function drawCarryLantern(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  tick: number,
+) {
+  const flicker = 0.85 + 0.15 * Math.sin(tick / 6)
+  g.save()
+  g.fillStyle = `rgba(190, 255, 150, ${0.35 * flicker})`
+  g.beginPath()
+  g.arc(x, y - 9, 11, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = '#9fe36a'
+  g.beginPath()
+  g.arc(x, y - 9, 5 * flicker, 0, Math.PI * 2)
+  g.fill()
+  g.strokeStyle = '#4a3b2a'
+  g.lineWidth = 2
+  g.strokeRect(x - 6, y - 16, 12, 14)
+  g.beginPath()
+  g.moveTo(x - 6, y - 9)
+  g.lineTo(x + 6, y - 9)
+  g.moveTo(x, y - 16)
+  g.lineTo(x, y - 20)
+  g.stroke()
+  g.fillStyle = '#4a3b2a'
+  g.fillRect(x - 7, y - 2, 14, 2)
+  g.restore()
+}
 
 /** A ripe springfruit resting on (x, y): a blushed apricot with a leaf. */
 function drawSpringfruit(
@@ -2602,6 +2644,7 @@ export class PlumberRun implements ArcadeGameInstance {
           this.plates.push({ x: cx, y: bottom, down: false })
           break
         case 'springfruit':
+        case 'carry-lantern':
           this.fruits.push({
             x: cx,
             y: bottom,
@@ -2611,6 +2654,9 @@ export class PlumberRun implements ArcadeGameInstance {
             homeY: bottom,
             state: 'resting',
             squash: 0,
+            ...(spawn.kind === 'carry-lantern'
+              ? { lantern: true as const }
+              : {}),
           })
           break
         case 'boss': {
@@ -4329,7 +4375,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (hero.vy < 0) return
     for (const fruit of this.fruits) {
-      if (fruit.state !== 'resting') continue
+      if (fruit.state !== 'resting' || fruit.lantern) continue
       if (Math.abs(hero.x - fruit.x) > 11) continue
       const top = fruit.y - 10
       if (prevBottom > top + 1 || hero.y + TALL < top) continue
@@ -4764,6 +4810,24 @@ export class PlumberRun implements ArcadeGameInstance {
     fruit.y = this.hero.y + 2
     fruit.vx = 0
     fruit.vy = 0
+  }
+
+  /** Where each carryable moss lantern glows from, and how far. */
+  lanternGlows(): { x: number; y: number; r: number }[] {
+    return this.fruits
+      .filter((fruit) => fruit.lantern)
+      .map((fruit) => ({
+        x: fruit.x,
+        y: fruit.y - 10,
+        r: fruit.state === 'held' ? CARRY_LANTERN_GLOW : RESTING_LANTERN_GLOW,
+      }))
+  }
+
+  /** Whether a carryable moss lantern's light reaches the point (x, y). */
+  lanternLit(x: number, y: number): boolean {
+    return this.lanternGlows().some(
+      (glow) => Math.hypot(glow.x - x, glow.y - y) <= glow.r,
+    )
   }
 
   private fruitWall(x: number, y: number): boolean {
@@ -10042,6 +10106,8 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const foe of this.foes)
       if (foe.kind === 'moss-lantern' && foe.state !== 'gone')
         light(foe.x - cam, foe.y - 12, foe.state === 'flat' ? 34 : 72, 0.95)
+    for (const glow of this.lanternGlows())
+      light(glow.x - cam, glow.y, glow.r, 1)
     for (const token of this.tokensOnMap)
       if (!token.taken) light(token.x - cam, token.y, 16, 0.8)
     for (const flag of this.checkpoints)
@@ -11407,6 +11473,19 @@ export class PlumberRun implements ArcadeGameInstance {
       else crate(thrown.x, thrown.y)
     for (const fruit of this.fruits) {
       if (fruit.state === 'held' && this.mode !== 'play') continue
+      if (fruit.lantern) {
+        if (
+          !drawSprite(
+            g,
+            PLUMBER_ART.prop('carry-lantern'),
+            fruit.x,
+            fruit.y,
+            20,
+          )
+        )
+          drawCarryLantern(g, fruit.x, fruit.y, this.tick)
+        continue
+      }
       const squash = fruit.squash ? 0.72 : 1
       if (
         !drawSprite(g, PLUMBER_ART.prop('springfruit'), fruit.x, fruit.y, 18, {

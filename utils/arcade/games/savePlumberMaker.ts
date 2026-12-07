@@ -82,6 +82,11 @@ export const MAKER_GROUPS: MakerGroup[] = [
         icon: '◍',
         label: 'Springfruit · bounce on it, X carries and tosses it',
       },
+      {
+        key: '{',
+        icon: '☀',
+        label: 'Moss lantern · X carries its light and it weighs a plate',
+      },
     ],
   },
   {

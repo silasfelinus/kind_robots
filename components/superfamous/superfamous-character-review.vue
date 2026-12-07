@@ -47,7 +47,7 @@
             class="size-full object-cover object-top"
           />
           <span
-            v-if="entry.art.pending || entry.form.id === 2"
+            v-if="entry.art.pending"
             class="absolute inset-x-0 bottom-0 bg-base-100/90 p-1 text-[0.6rem]"
           >
             {{ entry.art.url ? 'Provisional art' : 'Art needed' }}
@@ -63,8 +63,8 @@
       </article>
     </div>
     <p class="mt-2 text-xs opacity-70">
-      Existing portraits are references until redesigned forms are delivered.
-      Power descriptions are design previews.
+      Backdraft uses the four-portrait evolution pilot when its private images load.
+      Other portraits remain references until redesigned forms are delivered.
     </p>
     <div class="mt-3 border-t border-base-300 pt-2">
       <superfamous-review-note
@@ -87,13 +87,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { sfPowerLine } from '~/utils/superfamous/powers'
 import { sfBiography } from '~/utils/superfamous/biographies'
-import { SF_FORMS, sfFormArt, type SfSide } from '~/utils/superfamous/starter'
+import { SF_FORMS, type SfSide } from '~/utils/superfamous/starter'
 
 const store = useSuperfamousStore()
+const art = useSuperfamousArtStore()
+onMounted(() => art.load('forms'))
 const npc = computed(() => store.selectedNpc)
 const sides = ['hero', 'villain'] as const
 const alignment = ref<SfSide>('hero')
@@ -104,7 +107,7 @@ const forms = computed(() => {
     const faces = power as typeof power & Partial<Record<SfSide, string>>
     return {
       form,
-      art: sfFormArt(npc.value.signature, form.id, alignment.value),
+      art: art.formArt(npc.value.signature, form.id, alignment.value),
       power,
       effect: faces[alignment.value] ?? '',
       biography: sfBiography(npc.value.signature, form.id, alignment.value),

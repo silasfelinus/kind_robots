@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { useSuperfamousArtStore } from './superfamousArtStore'
 import { computed, reactive, ref } from 'vue'
 import { performFetch } from '~/stores/utils'
 import {
@@ -40,7 +41,6 @@ import {
 } from '~/utils/superfamous/reviewProgress'
 import {
   SF_FORMS,
-  sfFormArt,
   sfStarter,
   sfStarterDeal,
   sfStarterSignature,
@@ -153,12 +153,13 @@ export const useSuperfamousStore = defineStore('superfamous', () => {
       ? sfStarter(sfStarterSignature(pickOrigin.value, pickAffinity.value))
       : null,
   )
+  const formArtStore = useSuperfamousArtStore()
   const myStarter = computed(() => (me.value ? sfStarter(me.value) : null))
   const myForms = computed(() =>
     me.value
       ? SF_FORMS.map((form, index) => ({
           form,
-          art: sfFormArt(me.value!, form.id, side.value),
+          art: formArtStore.formArt(me.value!, form.id, side.value),
           power: sfPowerLine(me.value!)[index]!,
         }))
       : [],

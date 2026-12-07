@@ -20,6 +20,8 @@ import {
   SF_ART_IDS,
   SF_EVENT_ART_IDS,
   SF_FRONT_ART_IDS,
+  SF_FORM_ART_IDS,
+  sfPilotFormArtKey,
 } from '../superfamous/art'
 import { SF_BOARD_ART_IDS } from '../superfamous/boardArt'
 import { SF_ACTIVITY_BOARD } from '../superfamous/locations'
@@ -156,7 +158,14 @@ assert.equal(SF_FRONT_ART_IDS.splash, 285582)
 assert.equal(SF_FRONT_ART_IDS['menu-versus'], 285587)
 assert.equal(Object.keys(SF_BOARD_ART_IDS).length, 28)
 assert.equal(Object.keys(SF_EVENT_ART_IDS).length, 16)
-assert.equal(new Set(Object.values(SF_ART_IDS)).size, 57)
+assert.equal(new Set(Object.values(SF_ART_IDS)).size, 61)
+assert.deepEqual(Object.values(SF_FORM_ART_IDS), [285731, 285732, 285733, 285734])
+for (const side of ['hero', 'villain'] as const) {
+  assert.equal(sfPilotFormArtKey('accident-fire', 1, side), 'form-accident-fire-1')
+  assert.equal(sfPilotFormArtKey('accident-fire', 2, side), 'form-accident-fire-2')
+  assert.equal(sfPilotFormArtKey('accident-fire', 3, side), `form-accident-fire-3-${side}`)
+  assert.equal(sfPilotFormArtKey('alien-fire', 3, side), null)
+}
 assert.equal(SF_EVENT_ART_IDS['event-recruit-nemesis'], 285580)
 assert.equal(SF_EVENT_ART_IDS['event-finale'], 285730)
 assert.equal(SF_BOARD_ART_IDS['location-villain'], 285901)
@@ -164,6 +173,11 @@ assert.equal(SF_BOARD_ART_IDS['location-patrol'], 285902)
 for (const location of SF_ACTIVITY_BOARD) {
   assert.ok(SF_BOARD_ART_IDS[`location-${location.id}`])
   assert.ok(SF_BOARD_ART_IDS[`stat-${location.stat}`])
+}
+for (const surface of ['superfamous-character-review.vue', 'superfamous-city-versus.vue', 'superfamous-starter.vue']) {
+  const source = fromRoot('components/superfamous/' + surface)
+  assert.ok(source.includes("art.load('forms')"), surface)
+  assert.ok(source.includes('art.formArt('), surface)
 }
 const cityBoard = fromRoot('components/superfamous/superfamous-city-board.vue')
 assert.ok(cityBoard.includes('v-for="location in SF_ACTIVITY_BOARD"'))

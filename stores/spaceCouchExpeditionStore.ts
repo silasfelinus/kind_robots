@@ -76,7 +76,10 @@ export const useSpaceCouchExpeditionStore = defineStore(
     function advanceCpu(reward = true) {
       for (let step = 0; step < 16; step++) {
         if (!record.value) return
-        const next = applyNextCpuCommand(record.value, expeditionRulesFor(record.value.config))
+        const next = applyNextCpuCommand(
+          record.value,
+          expeditionRulesFor(record.value.config),
+        )
         if (!next) return
         if (!next.ok) {
           notice.value = 'CPU turn could not advance: ' + next.error
@@ -131,13 +134,18 @@ export const useSpaceCouchExpeditionStore = defineStore(
       const seat = active.value
       if (!current || seat?.kind !== 'human' || handoff.value) return
       notice.value = ''
-      const next = applyHumanCommand(current, expeditionRulesFor(current.config), seat.userId, {
-        matchId: current.config.id,
-        game: current.config.game,
-        expectedRevision: current.revision,
-        requestId: 'local-' + current.revision,
-        command,
-      })
+      const next = applyHumanCommand(
+        current,
+        expeditionRulesFor(current.config),
+        seat.userId,
+        {
+          matchId: current.config.id,
+          game: current.config.game,
+          expectedRevision: current.revision,
+          requestId: 'local-' + current.revision,
+          command,
+        },
+      )
       if (!next.ok) {
         notice.value = 'Action unavailable: ' + next.error
         return

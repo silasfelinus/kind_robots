@@ -12,10 +12,15 @@ import {
   type ExpeditionState,
 } from './expeditionRules'
 
-export const EXPANDED_EXPEDITION_ENGINE = expeditionRules(SPACE_COUCH_EXPEDITION_CATALOG, true)
+export const EXPANDED_EXPEDITION_ENGINE = expeditionRules(
+  SPACE_COUCH_EXPEDITION_CATALOG,
+  true,
+)
 const legacy = expeditionRules(LEGACY_EXPEDITION_CATALOG)
 
-export type ExpeditionView = ReturnType<typeof EXPANDED_EXPEDITION_ENGINE.playerView>
+export type ExpeditionView = ReturnType<
+  typeof EXPANDED_EXPEDITION_ENGINE.playerView
+>
 export type ExpeditionResult = NonNullable<
   ReturnType<typeof EXPANDED_EXPEDITION_ENGINE.terminalResult>
 >
@@ -28,30 +33,46 @@ type Adapter = MatchRules<
   ExpeditionResult
 >
 
-function adapter(engine: typeof EXPANDED_EXPEDITION_ENGINE, contentVersion: string): Adapter {
+function adapter(
+  engine: typeof EXPANDED_EXPEDITION_ENGINE,
+  contentVersion: string,
+): Adapter {
   return {
-  ...engine,
-  contentVersion,
-  publicActionRecap(state) {
-    const last = state.last
-    if (!last) return null
-    return {
-      kind: last.action,
-      ...(last.card ? { cardId: last.card } : {}),
-      ...(last.success !== undefined ? { success: last.success } : {}),
-      ...(last.revealed ? { revealedCardId: last.revealed } : {}),
-    }
-  },
+    ...engine,
+    contentVersion,
+    publicActionRecap(state) {
+      const last = state.last
+      if (!last) return null
+      return {
+        kind: last.action,
+        ...(last.card ? { cardId: last.card } : {}),
+        ...(last.success !== undefined ? { success: last.success } : {}),
+        ...(last.revealed ? { revealedCardId: last.revealed } : {}),
+      }
+    },
   }
 }
 
-export const SPACE_COUCH_RULES = adapter(EXPANDED_EXPEDITION_ENGINE, EXPEDITION_CONTENT_VERSION)
-export const LEGACY_SPACE_COUCH_RULES = adapter(legacy, LEGACY_EXPEDITION_CONTENT_VERSION)
+export const SPACE_COUCH_RULES = adapter(
+  EXPANDED_EXPEDITION_ENGINE,
+  EXPEDITION_CONTENT_VERSION,
+)
+export const LEGACY_SPACE_COUCH_RULES = adapter(
+  legacy,
+  LEGACY_EXPEDITION_CONTENT_VERSION,
+)
 
-export function expeditionRulesFor(config?: { rulesVersion: string; contentVersion: string }): Adapter {
+export function expeditionRulesFor(config?: {
+  rulesVersion: string
+  contentVersion: string
+}): Adapter {
   if (!config) return SPACE_COUCH_RULES
   for (const candidate of [SPACE_COUCH_RULES, LEGACY_SPACE_COUCH_RULES]) {
-    if (config.rulesVersion === candidate.rulesVersion && config.contentVersion === candidate.contentVersion) return candidate
+    if (
+      config.rulesVersion === candidate.rulesVersion &&
+      config.contentVersion === candidate.contentVersion
+    )
+      return candidate
   }
   throw new Error('Incompatible expedition rules.')
 }

@@ -123,7 +123,10 @@ for (const [index, node] of worldTwo.entries()) {
   settle(run)
   assert.ok(run.done.has(node))
   assert.ok(nodeReachable(next, run.progress))
-  assert.ok(!run.secrets.has('2-h'), 'normal road does not require the roof exit')
+  assert.ok(
+    !run.secrets.has('2-h'),
+    'normal road does not require the roof exit',
+  )
   assert.ok(!run.done.has('2-s'), 'normal road does not require the shop')
   const saved = readPlumberFile(run.save)
   assert.ok(saved.slots[saved.active]?.done?.includes(node))

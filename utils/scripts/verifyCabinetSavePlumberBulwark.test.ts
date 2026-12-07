@@ -38,10 +38,7 @@ import {
   nodeReachable,
   stageNode,
 } from '../arcade/games/savePlumberOverworld'
-import {
-  HERO_TALL,
-  PlumberRun,
-} from '../arcade/games/savePlumberPreview'
+import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 
 const def = BARNACLE_BULWARK

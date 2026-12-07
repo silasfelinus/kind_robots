@@ -2692,8 +2692,7 @@ class GloomInvaders implements ArcadeGameInstance {
   }
 
   private updateEffects() {
-    if (this.rainbowArc && --this.rainbowArc.ticks <= 0)
-      this.rainbowArc = null
+    if (this.rainbowArc && --this.rainbowArc.ticks <= 0) this.rainbowArc = null
     this.sparkles.update()
     for (const p of this.particles) {
       p.x += p.vx

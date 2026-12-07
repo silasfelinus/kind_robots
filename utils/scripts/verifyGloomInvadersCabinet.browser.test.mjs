@@ -58,7 +58,9 @@ try {
       await tap('ArrowDown')
       await tap('Space')
       await page.waitForFunction(
-        () => window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'calendar',
+        () =>
+          window.__glooms.filter((e) => !e.demo).at(-1).game.mode ===
+          'calendar',
       )
       for (let wave = 1; wave <= 18; wave++) {
         await page.evaluate((wave) => {
@@ -71,19 +73,22 @@ try {
       }
       for (const wave of [9, 18]) {
         for (const phase of [1, 2, 3]) {
-          await page.evaluate(({ wave, phase }) => {
-            const game = window.__glooms.filter((e) => !e.demo).at(-1).game
-            game.startWave(wave)
-            game.startBoss()
-            if (phase >= 2) game.startBossGusts()
-            if (phase === 3) {
-              game.boss.phase = 3
-              game.boss.ticks = 0
-              game.boss.nodes = wave === 18 ? [2, 2, 2] : [0, 0, 0]
-              game.clouds = []
-            }
-            game.banner = null
-          }, { wave, phase })
+          await page.evaluate(
+            ({ wave, phase }) => {
+              const game = window.__glooms.filter((e) => !e.demo).at(-1).game
+              game.startWave(wave)
+              game.startBoss()
+              if (phase >= 2) game.startBossGusts()
+              if (phase === 3) {
+                game.boss.phase = 3
+                game.boss.ticks = 0
+                game.boss.nodes = wave === 18 ? [2, 2, 2] : [0, 0, 0]
+                game.clouds = []
+              }
+              game.banner = null
+            },
+            { wave, phase },
+          )
           await snapshot('boss-' + wave + '-' + phase)
         }
       }
@@ -97,7 +102,9 @@ try {
       await tap('Space')
       assert.equal(
         await page.evaluate(
-          () => window.__glooms.filter((e) => !e.demo).at(-1).game.seedProgress.seeds,
+          () =>
+            window.__glooms.filter((e) => !e.demo).at(-1).game.seedProgress
+              .seeds,
         ),
         45,
       )
@@ -114,4 +121,6 @@ try {
 } finally {
   await browser.close()
 }
-console.log('Gloom Invaders: 18 fronts, six boss phases and Seed Shed at three sizes')
+console.log(
+  'Gloom Invaders: 18 fronts, six boss phases and Seed Shed at three sizes',
+)

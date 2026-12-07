@@ -1168,7 +1168,11 @@ for (let wave = 1; wave <= 18; wave++) {
   assert.equal(state.prismShots, 0)
   game.render(fakeCtx)
   state.advanceBeam({
-    x: arc.x, y: arc.y - 28 + 4, half: 0, pierce: false, helper: false,
+    x: arc.x,
+    y: arc.y - 28 + 4,
+    half: 0,
+    pierce: false,
+    helper: false,
   })
   assert.equal(state.rainbowArc, null)
   assert.equal(state.prismShots, 1)
@@ -1187,7 +1191,10 @@ for (let wave = 1; wave <= 18; wave++) {
       game.update(game.demoInput())
       ticks++
     }
-    assert.ok(game.over || game.level === 19, 'the continuous pilot must end or finish the half-year')
+    assert.ok(
+      game.over || game.level === 19,
+      'the continuous pilot must end or finish the half-year',
+    )
     return { level: game.level, over: game.over, score: game.score, ticks }
   }
   const result = run(17)

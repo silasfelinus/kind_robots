@@ -32,7 +32,10 @@ function verifyParticipants(seats: DeckParticipants) {
     !validAccount(seats[-1]) ||
     seats[1] === seats[-1]
   ) {
-    throw createError({ statusCode: 400, message: 'Invalid match participants' })
+    throw createError({
+      statusCode: 400,
+      message: 'Invalid match participants',
+    })
   }
 }
 

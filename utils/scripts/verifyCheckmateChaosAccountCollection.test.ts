@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { STARTER_DECKS } from '../checkmateChaos/cards'
+import { STARTER_DECKS, isLegalDeck } from '../checkmateChaos/cards'
 import {
   COLLECTION_SLUG,
   executeCollectionCommand,
@@ -20,7 +20,6 @@ import {
   resolveAccountDeck,
 } from '../../server/utils/checkmateChaosDeckSetup'
 import { createConstructedMatch } from '../checkmateChaos/constructedMatch'
-import { isLegalDeck } from '../checkmateChaos/cards'
 
 const rows = new Map<string, AccountSaveRow>()
 const key = (user: number, slug: string) => user + ':' + slug
@@ -282,10 +281,14 @@ async function verify() {
   })
   assert.equal(createConstructedMatch(matchConfig).zones[1].hand.length, 3)
   await assert.rejects(
-    accountMatchConfig(table, { 1: 21, [-1]: 21 }, {
-      1: savedSelection,
-      [-1]: savedSelection,
-    }),
+    accountMatchConfig(
+      table,
+      { 1: 21, [-1]: 21 },
+      {
+        1: savedSelection,
+        [-1]: savedSelection,
+      },
+    ),
   )
   let draft = createAccountDraft(seats, 'compact')
   assert.throws(() => accountDraftView(draft, seats, 23))

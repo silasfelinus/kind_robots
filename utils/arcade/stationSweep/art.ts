@@ -92,6 +92,8 @@ function palette(ramp: Ramp, accent: Ramp): Record<string, string> {
     m: RAMPS.ember[0],
     M: RAMPS.ember[1],
     t: RAMPS.cream[4],
+    b: ramp[2],
+    c: accent[3],
   }
 }
 
@@ -126,6 +128,26 @@ const SIZES: Record<Family, readonly [number, number][]> = {
     [18, 16],
     [18, 16],
     [18, 16],
+  ],
+  lampMoth: [
+    [16, 8],
+    [16, 8],
+    [16, 8],
+  ],
+  hopper: [
+    [16, 10],
+    [16, 10],
+    [16, 10],
+  ],
+  ventEel: [
+    [20, 8],
+    [20, 8],
+    [20, 8],
+  ],
+  binRaider: [
+    [18, 10],
+    [18, 10],
+    [18, 10],
   ],
 }
 

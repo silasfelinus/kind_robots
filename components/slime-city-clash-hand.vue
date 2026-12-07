@@ -513,8 +513,15 @@ function tap(index: number): void {
 <style scoped>
 .cxh {
   --W: min(48cqw, calc((100cqh - 3rem) * 4 / 15));
-  --selected-W: min(calc(var(--W) * 1.4), calc((100cqh - 6rem) * 2 / 3), 90cqw);
+  --selected-W: min(
+    calc(var(--W) * 1.4),
+    calc((100cqh - 6rem) * 2 / 3),
+    90cqw,
+    var(--selected-max-W, 100cqw)
+  );
   --big-y: -0.5rem;
+  /* A parent may raise the docked big card (and its tabs and Back) by this. */
+  --dock-lift: 0rem;
   --rest: 1.4;
   --peek: 0.62;
   --hand-gap: 0.25rem;
@@ -523,7 +530,8 @@ function tap(index: number): void {
     calc(
       (100cqw - 1rem - (var(--fan-count) - 1) * var(--hand-gap)) /
         (var(--rest) * var(--fan-count))
-    )
+    ),
+    var(--fan-max-W, 100cqw)
   );
   --ease: cubic-bezier(0.2, 0.9, 0.25, 1.12);
   container-type: size;
@@ -590,7 +598,11 @@ function tap(index: number): void {
 }
 .cxh.open:not(.holding)
   .cxh-card:not(.big):not(.dragging):is(:hover, :focus-visible) {
-  --y: calc(var(--fan-W) * 0.3);
+  /* Lift a peeking card; a card already shown whole stays put. */
+  --y: min(
+    calc(var(--fan-W) * 0.3),
+    calc(var(--fan-W) * 1.5 * var(--rest) * (1 - var(--peek)))
+  );
   --s: var(--rest);
   --r: 0deg;
   --rules-open: 1;
@@ -754,7 +766,7 @@ function tap(index: number): void {
 }
 .cxh-inspect {
   --pop-x: 0rem;
-  top: 50%;
+  top: calc(50% - var(--dock-lift, 0rem));
   bottom: auto;
   transform: translateY(-50%);
   pointer-events: none;
@@ -792,7 +804,9 @@ function tap(index: number): void {
 .cxh-levels.docked {
   left: auto;
   right: calc(0.6rem + var(--selected-W) / 2);
-  bottom: calc(50% + var(--selected-W) * 0.75 + 0.4rem);
+  bottom: calc(
+    50% + var(--dock-lift, 0rem) + var(--selected-W) * 0.75 + 0.4rem
+  );
   width: var(--selected-W);
   transform: translateX(50%);
   animation: none;
@@ -803,7 +817,9 @@ function tap(index: number): void {
   padding-inline: 0.1rem;
 }
 .cxh-levels.docked.with-live-stats {
-  bottom: calc(50% + var(--selected-W) * 0.75 + 2.2rem);
+  bottom: calc(
+    50% + var(--dock-lift, 0rem) + var(--selected-W) * 0.75 + 2.2rem
+  );
 }
 .cxh-levels.docked.dock-left {
   right: auto;
@@ -820,7 +836,7 @@ function tap(index: number): void {
 */
 .cxh .cxh-card.big.held-dock:not(.dragging) {
   --x: calc(50cqw - 0.6rem - var(--selected-W) / 2 + var(--held-reach, 0rem));
-  --y: calc(var(--selected-W) * 0.75 - 50cqh);
+  --y: calc(var(--selected-W) * 0.75 - 50cqh - var(--dock-lift, 0rem));
 }
 .cxh .cxh-levels.docked.held-dock {
   right: calc(
@@ -838,7 +854,7 @@ function tap(index: number): void {
 .cxh-deselect {
   position: absolute;
   right: calc(0.6rem + var(--selected-W) / 2);
-  top: calc(50% + var(--selected-W) * 0.75 + 0.4rem);
+  top: calc(50% - var(--dock-lift, 0rem) + var(--selected-W) * 0.75 + 0.4rem);
   transform: translateX(50%);
   z-index: 11;
   padding: 0.35rem 0.7rem;

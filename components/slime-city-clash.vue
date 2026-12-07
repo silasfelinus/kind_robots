@@ -2553,6 +2553,26 @@ function pass(): void {
   .clash-board {
     grid-area: stage;
   }
+  /*
+    Silas, 2026-12-07 PT (iPad, Tower): "we should just show most or all of
+    the card. No point cutting off the bottom info." The hand has its own row
+    here, so each card stands whole inside it instead of peeking 62% over the
+    screen edge: a card is never taller than the row.
+  */
+  .clash-layout :deep(.cxh) {
+    --peek: 1;
+    --fan-max-W: calc((var(--hand-h) - 0.3rem) / (1.5 * var(--rest)));
+    /*
+      The enlarged card, its level tabs and Back fit between the top strips
+      (about 7.75rem) and the hand row: cap its width on short screens, then
+      raise it just enough that Back clears the hand.
+    */
+    --selected-max-W: calc((100cqh - var(--hand-h) - 14rem) / 1.5);
+    --dock-lift: max(
+      0rem,
+      calc(var(--selected-W) * 0.75 + var(--hand-h) + 2.9rem - 50cqh)
+    );
+  }
   .clash-hand-zone {
     grid-area: stage;
     align-self: end;

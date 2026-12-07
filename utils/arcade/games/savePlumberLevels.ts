@@ -144,6 +144,12 @@ export type StageDef = {
   name: string
   rows: string[]
   secretExit?: { col: number; row: number }
+  /**
+   * The secret exit is a Bypass Valve no unlit view reveals (GEN2-WORLDS.md 3-2
+   * Rootcellar): hidden and unusable until a carryable moss lantern's light
+   * reaches it, then shown for the rest of the visit.
+   */
+  lanternValve?: true
   /** A carried valve wheel required at the bypass valve. */
   secretWheel?: { col: number; row: number }
   stormPanel?: { col: number; top: number; bottom: number }
@@ -1861,7 +1867,10 @@ export const WORLD_THREE: StageDef[] = [
   {
     code: '3-2',
     name: 'Rootcellar',
-    secretExit: { col: 213, row: 4 },
+    // Past the sluice in the sealed, weight-gated root tunnel: set the
+    // springfruit on the plate and carry the lantern through to see it.
+    secretExit: { col: 85, row: 7 },
+    lanternValve: true,
     dark: true,
     rows: [
       '....................................................................................................................................................................................................................................................................................................................................................................................................................',

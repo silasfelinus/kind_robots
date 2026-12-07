@@ -30,9 +30,9 @@ export type RoomKind =
   | 'boss'
 export type DoorKind = RoomKind | 'vent'
 /** A hazard a control room can switch off for the whole station. */
-export type Switchable = 'sprinklers' | 'conveyors' | 'steam'
+export type Switchable = 'sprinklers' | 'conveyors' | 'steam' | 'lights'
 export type BossId = 'motherGloop' | 'kraken'
-export type JobId = 'seedVault' | 'spinCycle'
+export type JobId = 'seedVault' | 'spinCycle' | 'lightsOn' | 'inventory'
 export type LookId = 'greenhouse' | 'laundry' | 'steel'
 
 export type Door = {
@@ -55,6 +55,7 @@ export type Door = {
   machines?: number
   /** A Queen's room. */
   boss?: BossId
+  telescope?: boolean
 }
 
 export type Conveyor = { from: number; to: number; speed: number }
@@ -70,6 +71,10 @@ export type DeckPlan = {
   conveyors?: Conveyor[]
   steamVents?: number[]
   mimics?: number[]
+  dark?: boolean
+  airlocks?: number[]
+  cargo?: number[]
+  craneHooks?: number[]
 }
 
 export type Shaft = { x: number; top: number; bottom: number }
@@ -174,6 +179,8 @@ export const JOBS: Record<JobId, { name: string; blurb: string }> = {
     name: 'SPIN CYCLE',
     blurb: 'CLEAN EVERY ROOM WHILE THE CONVEYORS RUN',
   },
+  lightsOn: { name: 'LIGHTS ON', blurb: 'RESTORE LIGHTS ON EVERY DECK' },
+  inventory: { name: 'INVENTORY', blurb: 'GUIDE THREE CRATES TO LIFTS' },
 }
 
 /** The goo's head start on the Seed Vault, in seconds. */
@@ -184,6 +191,7 @@ export const SWITCH_NAMES: Record<Switchable, string> = {
   sprinklers: 'SPRINKLERS',
   conveyors: 'CONVEYORS',
   steam: 'STEAM VENTS',
+  lights: 'LIGHTS',
 }
 
 /**
@@ -336,10 +344,125 @@ export const LAUNDRY_MOON: StationPlan = {
   ],
 }
 
+export const STAR_OBSERVATORY: StationPlan = {
+  name: 'STAR OBSERVATORY',
+  look: 'steel',
+  hatch: ['roller', 'puffer', 'biter'],
+  clockSecs: 280,
+  job: 'lightsOn',
+  boss: null,
+  shafts: [
+    { x: 180, top: 0, bottom: 2 },
+    { x: 1100, top: 0, bottom: 1 },
+  ],
+  decks: [
+    {
+      width: 1400,
+      dark: true,
+      doors: [
+        { x: 400, kind: 'control', switches: 'lights' },
+        { x: 620, kind: 'lab', telescope: true },
+        { x: 850, kind: 'vent', to: 'down' },
+        { x: 1250, kind: 'cabin', crew: 'NOVA' },
+      ],
+      floorSacs: [320, 700, 980],
+      ceilingSacs: [520],
+    },
+    {
+      width: 1500,
+      dark: true,
+      doors: [
+        { x: 420, kind: 'nest', sacs: 3, mother: true },
+        { x: 680, kind: 'control', switches: 'lights' },
+        { x: 1250, kind: 'closet', tool: 'steam' },
+      ],
+      floorSacs: [310, 950, 1320],
+      ceilingSacs: [560, 1200],
+    },
+    {
+      width: 1300,
+      dark: true,
+      doors: [
+        { x: 420, kind: 'control', switches: 'lights' },
+        { x: 680, kind: 'galley' },
+        { x: 1000, kind: 'lab', telescope: true },
+      ],
+      floorSacs: [340, 750, 1150],
+      ceilingSacs: [800],
+    },
+  ],
+}
+
+export const CARGO_DOCK: StationPlan = {
+  name: 'CARGO DOCK',
+  look: 'steel',
+  hatch: ['roller', 'gloop', 'biter'],
+  clockSecs: 320,
+  job: 'inventory',
+  boss: null,
+  shafts: [
+    { x: 180, top: 0, bottom: 3 },
+    { x: 1100, top: 0, bottom: 2 },
+  ],
+  decks: [
+    {
+      width: 1500,
+      doors: [
+        { x: 400, kind: 'closet', tool: 'bubble' },
+        { x: 850, kind: 'cabin', crew: 'BOLT' },
+      ],
+      floorSacs: [320, 720, 1280],
+      ceilingSacs: [1000],
+      cargo: [530],
+      airlocks: [1320],
+      craneHooks: [650],
+    },
+    {
+      width: 1400,
+      doors: [
+        { x: 440, kind: 'lab', mimic: true },
+        { x: 760, kind: 'vent', to: 'down' },
+        { x: 1250, kind: 'galley' },
+      ],
+      floorSacs: [350, 900],
+      ceilingSacs: [660],
+      cargo: [600],
+      airlocks: [950],
+      craneHooks: [790],
+    },
+    {
+      width: 1600,
+      doors: [
+        { x: 520, kind: 'nest', sacs: 3, mother: true },
+        { x: 920, kind: 'closet', tool: 'foam' },
+        { x: 1360, kind: 'lab' },
+      ],
+      floorSacs: [350, 830, 1250],
+      ceilingSacs: [610, 1400],
+      airlocks: [1430],
+      craneHooks: [950],
+    },
+    {
+      width: 1300,
+      doors: [
+        { x: 420, kind: 'galley' },
+        { x: 980, kind: 'cabin', crew: 'RIVET' },
+      ],
+      floorSacs: [300, 850, 1140],
+      ceilingSacs: [520],
+      cargo: [700],
+      airlocks: [1180],
+      craneHooks: [870],
+    },
+  ],
+}
+
 /** The authored stations, in order round the Line. */
 export const ORBIT_LINE: readonly StationPlan[] = [
   GREENHOUSE_RING,
   LAUNDRY_MOON,
+  STAR_OBSERVATORY,
+  CARGO_DOCK,
 ]
 
 /** A deck's lift shafts, and which way each runs from it. */
@@ -434,6 +557,18 @@ export function stationProblems(plan: StationPlan): string[] {
     problems.push(`${plan.name}: no seed vault`)
   if (plan.job === 'spinCycle' && !plan.decks.some((d) => d.conveyors?.length))
     problems.push(`${plan.name}: no conveyors to spin`)
+  if (
+    plan.job === 'lightsOn' &&
+    plan.decks.some(
+      (d) => !d.dark || !d.doors.some((door) => door.switches === 'lights'),
+    )
+  )
+    problems.push(`${plan.name}: missing deck lights or controls`)
+  if (
+    plan.job === 'inventory' &&
+    plan.decks.reduce((n, d) => n + (d.cargo?.length ?? 0), 0) !== 3
+  )
+    problems.push(`${plan.name}: inventory needs three crates`)
   return problems
 }
 

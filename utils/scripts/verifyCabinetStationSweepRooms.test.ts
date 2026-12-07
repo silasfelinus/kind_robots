@@ -27,6 +27,8 @@ import {
   GREENHOUSE_RING,
   HAZARDS,
   LAUNDRY_MOON,
+  STAR_OBSERVATORY,
+  CARGO_DOCK,
   ORBIT_LINE,
   ROOMS,
   ROOM_EXIT_X,
@@ -55,6 +57,7 @@ type Mop = {
   ride: unknown
   out: boolean
   onGround: boolean
+  lamp: boolean
 }
 type Critter = {
   kind: Family
@@ -82,6 +85,10 @@ type Boss = {
 }
 type Deck = {
   goo: number
+  dark: boolean
+  telescope: boolean
+  airlocks: number[]
+  cargo: { x: number; delivered: boolean }[]
   gooNest: boolean
   width: number
   sacs: Array<{ x: number; hp: number; hatches: number; machine?: boolean }>
@@ -751,7 +758,7 @@ function critterAt(deck: Deck, kind: Family): Critter {
 }
 
 // --- every deck and room draws -----------------------------------------------------------------------
-for (const station of [1, 2, 3]) {
+for (const station of [1, 2, 3, 4]) {
   for (const players of [1, 2]) {
     const game = stationSweep.create({
       rng: mulberry32(station),
@@ -869,3 +876,41 @@ scriptedClear(2, 22)
 }
 
 console.log('verifyCabinetStationSweepRooms: ok')
+
+// Authored stations and the two new jobs, using the real cabinet controls.
+{
+  assert.equal(ORBIT_LINE[2], STAR_OBSERVATORY)
+  assert.equal(ORBIT_LINE[3], CARGO_DOCK)
+  const { game, inner, me } = make(52, 3)
+  assert.equal(inner.job?.id, 'lightsOn')
+  assert.ok(inner.decks.some((d) => d.telescope))
+  place(inner, 0, 60, false)
+  game.update(frame('down', 'b'))
+  assert.equal(me.lamp, false)
+  game.update(frame('down', 'b'))
+  assert.equal(me.lamp, true)
+  for (const [i, d] of inner.decks.entries()) {
+    if (d.console?.switches !== 'lights') continue
+    place(inner, i, d.console.x)
+    me.onGround = true
+    game.update(frame('up'))
+  }
+  assert.ok(inner.decks.slice(0, inner.corridors).every((d) => !d.dark))
+  assert.equal(inner.job?.state, 'done')
+  game.render(g2d)
+}
+{
+  const { game, inner, me } = make(53, 4)
+  assert.equal(inner.job?.id, 'inventory')
+  for (const [i, d] of inner.decks.entries()) {
+    for (const crate of d.cargo) {
+      crate.x = d.lifts[0]!.x + 16
+      place(inner, i, d.lifts[0]!.x + 2)
+      me.onGround = true
+      game.update(idle())
+      assert.equal(crate.delivered, true)
+    }
+  }
+  assert.equal(inner.job?.state, 'done')
+  game.render(g2d)
+}

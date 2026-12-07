@@ -94,13 +94,6 @@
             <button type="button" class="btn btn-sm" @click="view = 'decks'">
               Decks
             </button>
-            <button
-              type="button"
-              class="btn btn-sm"
-              @click="view = 'online-draft'"
-            >
-              Online draft
-            </button>
           </div>
           <button
             v-if="constructed.match || constructed.draft"
@@ -362,6 +355,7 @@
           class="mx-auto w-full max-w-xl space-y-4 rounded-2xl bg-base-200 p-4"
         >
           <p class="text-lg font-bold">Local play settings</p>
+          <GameHeaderPin />
           <label class="flex items-center justify-between gap-2">
             Rotate Classic / Chess960 boards
             <input v-model="preview.rotate" type="checkbox" class="toggle" />
@@ -480,6 +474,13 @@ const allModeChoices = [
     hint: 'Three public cards · CPU or local',
   },
   {
+    id: 'online-draft',
+    label: 'Online draft',
+    artPath: '/images/checkmate-chaos/mode-constructed.webp',
+    fallback: '/images/chessweeper/jackpot-apocalypse.webp',
+    hint: 'Private draft · friend or CPU',
+  },
+  {
     id: 'story',
     label: 'Campaign',
     artPath: '/images/checkmate-chaos/encounters/sugar-crown.webp',
@@ -535,6 +536,10 @@ function openStory(mode: 'story' | 'puzzles', resume = false) {
   view.value = 'story'
 }
 function chooseMode(choice: { id: string }) {
+  if (choice.id === 'online-draft') {
+    view.value = 'online-draft'
+    return
+  }
   if (choice.id === 'story' || choice.id === 'puzzles') {
     openStory(choice.id)
     return

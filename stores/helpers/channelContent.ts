@@ -49,6 +49,7 @@ export type ChannelContentItem = {
   silasSays?: string
   icon?: string
   image?: string
+  titleArt?: string
   route?: string
   component?: string
   modelType?: string
@@ -122,6 +123,8 @@ export type ResolvedTab = {
   tooltip: string
   icon: string
   image: string
+  /** Stylized header wordmark (frontmatter `titleArt`); empty when none. */
+  titleArt?: string
   route: string
   component: string
   modelType: string
@@ -366,6 +369,7 @@ function resolveTabItem(
     tooltip: text(item.tooltip) || channel.tooltip,
     icon: text(item.icon) || channel.icon,
     image,
+    titleArt: text(item.titleArt),
     route: normalizedRoute(item.route),
     component: text(item.component),
     modelType: text(item.modelType),

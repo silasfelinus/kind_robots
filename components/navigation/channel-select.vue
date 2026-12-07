@@ -20,7 +20,16 @@
       @click="openChannelMenu"
       @focus="scheduleChannelMenuViewportUpdate"
     >
+      <span v-if="titleArt" class="flex h-full min-w-0 flex-1 items-center">
+        <img
+          :src="titleArt"
+          :alt="currentPageTitle"
+          class="kr-title-art h-full max-h-12 w-auto max-w-full object-contain object-left"
+          data-testid="header-title-art"
+        />
+      </span>
       <span
+        v-else
         class="kr-icon-8 flex shrink-0 items-center justify-center rounded-lg border border-base-300/70 bg-base-200 sm:h-9 sm:w-9 xl:h-10 xl:w-10"
       >
         <Icon
@@ -29,7 +38,10 @@
         />
       </span>
 
-      <span class="flex min-w-0 flex-1 flex-col justify-center leading-tight">
+      <span
+        v-if="!titleArt"
+        class="flex min-w-0 flex-1 flex-col justify-center leading-tight"
+      >
         <span class="kr-text-black-sm truncate sm:text-base xl:text-lg">
           {{ currentPageTitle }}
         </span>
@@ -679,6 +691,11 @@ const activeTab = computed<ResolvedTab | null>(() => {
 })
 
 const liveHeadline = computed(() => pageStore.headlineFor(route.path))
+/** A page's stylized wordmark (frontmatter `titleArt`) stands in for the icon,
+ * title and subtitle; a live headline (MONSTRIQUE) still shows as text. */
+const titleArt = computed(() =>
+  liveHeadline.value ? '' : routeLocation.value?.tab?.titleArt || '',
+)
 const currentPageTitle = computed(
   () =>
     liveHeadline.value?.title ??

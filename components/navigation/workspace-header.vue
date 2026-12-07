@@ -11,12 +11,8 @@
       <NuxtLink
         v-if="!slimeCityStandalone"
         to="/"
-        class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 xl:size-12"
-        :class="
-          route.path === '/'
-            ? 'border-primary bg-primary/15 text-primary'
-            : 'bg-base-100'
-        "
+        class="kr-header-glyph"
+        :class="{ 'is-current': route.path === '/' }"
         :aria-current="route.path === '/' ? 'page' : undefined"
         aria-label="Home"
         title="Home"
@@ -34,7 +30,7 @@
       <button
         v-if="showBackButton && !slimeCityStandalone"
         type="button"
-        class="kr-btn-ghost-outline btn-square shrink-0"
+        class="kr-header-glyph"
         aria-label="Go back"
         title="Go back"
         @click="goBack"
@@ -42,9 +38,16 @@
         <Icon name="kind-icon:arrow-left" class="kr-icon-5 xl:size-6" />
       </button>
 
+      <!-- Silas, 2026-12-07 PT: a page with title art shows it bare, as "a real
+           title bar that can be clicked on to see the nav choices". -->
       <div
         v-if="!slimeCityStandalone"
-        class="flex h-10 min-h-10 min-w-0 flex-1 items-stretch rounded-xl border border-base-300 bg-base-100 shadow-sm sm:h-11 sm:min-h-11 xl:h-14 xl:min-h-14 xl:max-w-[min(27rem,35vw)] xl:flex-none"
+        class="flex h-10 min-h-10 min-w-0 flex-1 items-stretch sm:h-11 sm:min-h-11 xl:h-14 xl:min-h-14 xl:max-w-[min(27rem,35vw)] xl:flex-none"
+        :class="
+          headerTitleArt
+            ? 'kr-header-title-art'
+            : 'rounded-xl border border-base-300 bg-base-100 shadow-sm'
+        "
       >
         <channel-select
           seamless
@@ -279,6 +282,14 @@ const shellSummary = computed(
 )
 
 const showBackButton = computed(() => navStore.canGoBack)
+
+/** The page's stylized title (channel frontmatter `titleArt`) replaces the
+ * boxed icon, title and subtitle unless a live headline is showing. */
+const headerTitleArt = computed(
+  () =>
+    !!routeChannelLocation.value?.tab?.titleArt &&
+    !pageStore.headlineFor(route.path),
+)
 
 const hasPageBar = computed(() => navStore.hasPageBar)
 
@@ -564,6 +575,48 @@ function goBack(): void {
     height: 2.75rem;
     min-height: 2.75rem;
   }
+}
+/* Home and back are bare glyphs (Silas, 2026-12-07 PT: "Home button on top
+ * left corner, back if needed, should be icons, no background"). */
+.kr-header-glyph {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  color: color-mix(in oklab, var(--color-base-content) 82%, transparent);
+  transition:
+    color 0.15s,
+    transform 0.15s;
+}
+.kr-header-glyph:hover,
+.kr-header-glyph.is-current {
+  color: var(--color-primary);
+}
+.kr-header-glyph:hover {
+  transform: translateY(-1px);
+}
+.kr-header-glyph:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.kr-header-glyph :deep(svg) {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
+}
+@media (min-width: 1280px) {
+  .kr-header-glyph {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+.kr-header-title-art :deep(button) {
+  padding-left: 0.25rem;
+}
+.kr-header-title-art :deep(button:hover) {
+  background: transparent;
+  filter: brightness(1.12);
 }
 .tutorial-unseen {
   animation: tutorial-unseen-pulse 2.4s ease-in-out infinite;

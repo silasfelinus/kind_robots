@@ -835,21 +835,18 @@ function tap(index: number): void {
   card's slot is the board's centre, so --x is measured from there.
 */
 .cxh .cxh-card.big.held-dock:not(.dragging) {
-  --x: calc(50cqw - 0.6rem - var(--selected-W) / 2 + var(--held-reach, 0rem));
+  --x: calc(
+    50cqw - 0.6rem - var(--selected-W) / 2 + var(--held-reach, 0rem) +
+      var(--shift, 0rem)
+  );
   --y: calc(var(--selected-W) * 0.75 - 50cqh - var(--dock-lift, 0rem));
 }
 .cxh .cxh-levels.docked.held-dock {
-  right: calc(
-    0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem) +
-      var(--shift, 0rem)
-  );
+  right: calc(0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem));
 }
 .cxh .cxh-levels.docked.held-dock.dock-left {
   right: auto;
-  left: calc(
-    0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem) -
-      var(--shift, 0rem)
-  );
+  left: calc(0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem));
 }
 .cxh-deselect {
   position: absolute;

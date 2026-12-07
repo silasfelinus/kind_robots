@@ -2716,6 +2716,133 @@ function pass(): void {
   }
 }
 
+/*
+  Silas, 2026-12-07 PT (iPad portrait): "we could move the vs screen info to
+  the bottom right corner, then take the extra height for the cards and
+  battle arena. Cards to the left of the vs window. Full height and 1/5 of
+  the width as makes sense." Wide enough portrait screens (tablets, tall
+  desktop windows) give the board the full height down to the hand row; the
+  rival, the round line, your boss and the controls stack into a VS panel
+  about a fifth of the width in the bottom-right corner, and the hand fans
+  out to its left. Phones keep the strips above: a fifth of a phone is too
+  narrow for the panel.
+*/
+@container clash (min-width: 36rem) and (max-aspect-ratio: 1 / 1) {
+  .clash-layout:not(.is-over) {
+    --vs-w: max(11rem, 22cqw);
+    --hand-h: clamp(
+      10.25rem,
+      calc((100cqw - var(--vs-w) - 2.5rem) * 0.3),
+      30cqh
+    );
+    grid-template-columns: minmax(0, 1fr) var(--vs-w);
+    grid-template-rows: minmax(0, 1fr) var(--hand-h);
+    grid-template-areas:
+      'stage stage'
+      'hand vs';
+  }
+  .clash-layout:not(.is-over) .clash-vs {
+    grid-area: vs;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    min-height: 0;
+    padding-bottom: 0.25rem;
+  }
+  .clash-layout:not(.is-over) .clash-boss {
+    flex: 1 1 auto;
+    min-height: 2.4rem;
+  }
+  .clash-layout:not(.is-over) .clash-portrait {
+    flex-basis: 2.4rem;
+  }
+  .clash-layout:not(.is-over) .clash-boss-info {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'name'
+      'line'
+      'bar';
+    gap: 0.1rem;
+    padding: 0.2rem 0.4rem;
+  }
+  .clash-layout:not(.is-over) .clash-boss.is-player .clash-boss-info {
+    grid-template-areas:
+      'line'
+      'bar';
+  }
+  .clash-layout:not(.is-over) .clash-boss-info strong {
+    font-size: 0.62rem;
+  }
+  .clash-layout:not(.is-over) .clash-boss-line {
+    justify-content: space-between;
+  }
+  /* The round line keeps its phase readable: two lines, no badges. */
+  .clash-layout:not(.is-over) .clash-vs-badge,
+  .clash-layout:not(.is-over) .clash-kind {
+    display: none;
+  }
+  .clash-layout:not(.is-over) .clash-vs-mid {
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+  }
+  .clash-layout:not(.is-over) .clash-phase {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .clash-layout:not(.is-over) .clash-phase small {
+    white-space: nowrap;
+  }
+  .clash-layout:not(.is-over) .clash-phase strong {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 0.6rem;
+    line-height: 1.15;
+  }
+  .clash-layout:not(.is-over) .clash-hand-dock :deep(.cxh-toggle) {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .clash-layout:not(.is-over) .clash-console-row .clash-pass {
+    min-width: 0;
+    padding-inline: 0.3rem;
+  }
+  .clash-layout:not(.is-over) .clash-boss.is-enemy {
+    order: 1;
+  }
+  .clash-layout:not(.is-over) .clash-vs-mid {
+    order: 2;
+    flex: none;
+  }
+  .clash-layout:not(.is-over) .clash-boss.is-player {
+    order: 3;
+  }
+  .clash-layout:not(.is-over) .clash-console {
+    order: 4;
+    flex: none;
+  }
+  .clash-layout:not(.is-over) :deep(.cxh) {
+    /* The fan centres in the space left of the panel and stays out of it. */
+    --shift: calc(var(--vs-w) / 2 + 0.15rem);
+    --fan-max-W: min(
+      calc((var(--hand-h) - 0.3rem) / (1.5 * var(--rest))),
+      calc(
+        (
+            100cqw - var(--vs-w) - 1.5rem - (var(--fan-count) - 1) *
+              var(--hand-gap)
+          ) /
+          (var(--rest) * var(--fan-count))
+      )
+    );
+    /* No strips above the board now: the big card may use that height. */
+    --selected-max-W: calc((100cqh - var(--hand-h) - 6.5rem) / 1.5);
+  }
+}
+
 /* ---------- Strike sweep ---------- */
 .clash-slot.lunge {
   z-index: 3;

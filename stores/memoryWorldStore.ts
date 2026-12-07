@@ -1,3 +1,4 @@
+import { MEMORY_FINISHED_RUNS_KEY, appendFinishedRun, importHistoricalEndings, newFinishedRunId, restoreFinishedRuns, type FinishedRun } from '~/utils/memoryDungeon/finishedRuns'
 import { useQuestStore } from './questStore'
 import { defineStore } from 'pinia'
 import {
@@ -385,6 +386,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
   const earthPhotos = computed(() => recoveredEarthPhotos(earthChronicle.value))
   const campaign = ref<MemoryCampaignProgress>(newMemoryCampaignProgress())
   const earnedEndings = ref<MemoryCampaignProgress[]>([])
+  const finishedRuns = ref<FinishedRun[]>([])
   const endingGallery = computed(() => earnedEndingGallery(earnedEndings.value))
   const activeReality = ref<'e01' | 'e02'>('e01')
   const dark = ref<DarkBriarProgress>(newDarkBriarProgress())
@@ -993,6 +995,17 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     if (!next) return false
     syncCollisionEarthPhotos(finale, journal)
     campaign.value = next
+    if (finale === 'e12' && import.meta.client) {
+      recordFinishedRun({
+        id: newFinishedRunId(),
+        finishedAt: new Date().toISOString(),
+        mode: 'campaign',
+        progress: next,
+        attempts: state.value.attempts,
+        hearts: state.value.hearts,
+        prologue: state.value.prologueChoice,
+      })
+    }
     persistReality()
     return true
   }
@@ -1119,6 +1132,22 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     if (next === earthChronicle.value) return
     earthChronicle.value = next
     persistEarthChronicle()
+  }
+
+  function persistFinishedRuns(): void {
+    if (!import.meta.client) return
+    try {
+      window.localStorage.setItem(MEMORY_FINISHED_RUNS_KEY, JSON.stringify({ version: 1, pages: finishedRuns.value }))
+    } catch {
+      // The page remains available in the active session.
+    }
+  }
+
+  function recordFinishedRun(page: FinishedRun): void {
+    const next = appendFinishedRun(finishedRuns.value, page)
+    if (next === finishedRuns.value) return
+    finishedRuns.value = next
+    persistFinishedRuns()
   }
 
   function syncEarnedEndings(): void {
@@ -1326,6 +1355,19 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
         earnedEndings.value = restoreEarnedEndings(raw ? JSON.parse(raw) : null)
       } catch {
         earnedEndings.value = []
+      }
+    }
+    if (import.meta.client) {
+      try {
+        const raw = window.localStorage.getItem(MEMORY_FINISHED_RUNS_KEY)
+        finishedRuns.value = restoreFinishedRuns(raw ? JSON.parse(raw) : null)
+      } catch {
+        finishedRuns.value = []
+      }
+      const migrated = importHistoricalEndings(finishedRuns.value, earnedEndings.value)
+      if (migrated !== finishedRuns.value) {
+        finishedRuns.value = migrated
+        persistFinishedRuns()
       }
     }
     if (import.meta.client) {
@@ -2900,6 +2942,8 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     loadCheckpoint,
     campaign,
     endingGallery,
+    finishedRuns,
+    recordFinishedRun,
     earthChronicle,
     earthPhotos,
     answerEarthPhoto,

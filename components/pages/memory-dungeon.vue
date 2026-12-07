@@ -531,6 +531,7 @@ import MemoryDungeonSublevel from '@/components/pages/memory-dungeon-sublevel.vu
 import MemoryDungeonLauncher from '@/components/pages/memory-dungeon-launcher.vue'
 import MemoryDungeonDeckSelector from '~/components/memory-dungeon/deck-selector.vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
+import { makeClassicRun, newFinishedRunId, type ClassicRunOutcome } from '~/utils/memoryDungeon/finishedRuns'
 import { useGameSaveStore } from '~/stores/gameSaveStore'
 import { useQuestStore } from '~/stores/questStore'
 import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'
@@ -585,6 +586,7 @@ const launchError = ref('')
 const classicDeckIncludesMature = ref(false)
 
 function returnToMenu(): void {
+  finishClassicPage('retired')
   cancelChallenge()
   memoryStore.setGameSuiteDeckResolver(null)
   classicDeckIncludesMature.value = false
@@ -817,6 +819,16 @@ const streak = ref(0)
 const matchesSinceChallenge = ref(0)
 const gameStarted = ref(false)
 const gameOver = ref(false)
+let classicRunId: string | null = null
+let classicRunDeck = ''
+let classicLosses = 0
+function finishClassicPage(outcome: ClassicRunOutcome): void {
+  if (!classicRunId) return
+  world.recordFinishedRun(makeClassicRun(classicRunId, new Date().toISOString(), {
+    outcome, deck: classicRunDeck, floor: level.value, score: score.value, losses: classicLosses,
+  }))
+  classicRunId = null
+}
 const soundScene = computed(() => {
   if (!worldMode.value && !gameStarted.value) return 'title'
   if (gameStarted.value || world.state.combat) return 'combat'
@@ -1198,6 +1210,9 @@ async function startGame() {
     return
   }
 
+  classicRunId = newFinishedRunId()
+  classicRunDeck = deckSummary.value
+  classicLosses = 0
   gameStarted.value = true
   quests.record('memory-dungeon', 'classic-started')
 
@@ -1312,6 +1327,7 @@ function onMismatch() {
   }
 
   lives.value--
+  classicLosses++
 
   addLog(
     `${pick(MISMATCH_FLAVORS)} [♥ ${lives.value}/${maxLives.value}]`,
@@ -1327,6 +1343,7 @@ function triggerGameOver() {
   if (gameOver.value) return
 
   gameOver.value = true
+  finishClassicPage('defeat')
   levelTransitioning.value = false
   cancelChallenge()
   deathFlavor.value = pick(DEATH_FLAVORS)
@@ -1377,6 +1394,7 @@ function onLevelComplete() {
         memoryStore.notification?.message ||
         'The selected collection cannot fill the next floor. Choose a bigger deck from the menu.'
       gameOver.value = true
+      finishClassicPage('deck-exhausted')
       addLog(deathFlavor.value, 'system')
     }
 

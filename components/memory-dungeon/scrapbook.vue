@@ -94,11 +94,33 @@
               {{ world.state.wildflowers }} wildflowers
             </p>
             <h3 class="mt-5 font-serif text-lg font-bold">
-              Saved expedition pages
+              Finished expedition pages · {{ world.finishedRuns.length }}
             </h3>
+            <p v-if="!world.finishedRuns.length" class="mt-2 text-sm">Complete a campaign or end a Classic expedition to add its page.</p>
+            <article
+              v-for="page in [...world.finishedRuns].reverse()"
+              :key="page.id"
+              class="mt-2 rounded-lg border border-[#78654f] p-3"
+              data-testid="memory-finished-run"
+            >
+              <template v-if="page.mode === 'classic'">
+                <h4 class="font-bold">Classic Match · {{ classicOutcome[page.outcome] }}</h4>
+                <p class="text-sm">Floor {{ page.floor }} · {{ page.score }} points · {{ page.losses }} hearts lost</p>
+                <p class="text-xs">Deck: {{ page.deck }}</p>
+              </template>
+              <template v-else>
+                <h4 class="font-bold">{{ memoryCoreEnding(page.progress)?.title }}</h4>
+                <p class="text-sm">{{ page.progress.completed.length }}/12 realities · {{ page.attempts ?? 'Unknown' }} Briar attempts · {{ page.hearts ?? 'Unknown' }} hearts remaining</p>
+                <p v-if="page.prologue" class="text-xs">Opening choice: {{ page.prologue === 'terms' ? 'Terms of the bargain' : 'An anchor to home' }}</p>
+                <p v-for="(choice, realm) in page.progress.pairDecisions" :key="realm" class="text-xs">{{ realm }}: {{ choice.replaceAll('-', ' ') }}</p>
+                <p v-if="page.progress.lastChoice" class="text-xs">Final decision: {{ page.progress.lastChoice.replaceAll('-', ' ') }}</p>
+              </template>
+              <time v-if="page.finishedAt" class="text-xs" :datetime="page.finishedAt">{{ new Date(page.finishedAt).toLocaleString() }}</time>
+              <p v-else class="text-xs">Recovered earlier ending; date unrecorded.</p>
+            </article>
+            <h3 class="mt-5 font-serif text-lg font-bold">Saved checkpoints</h3>
             <p class="text-xs text-[#d5c7ab]">
-              Manual checkpoints are recorded here, not every journey ever
-              taken. Manage saves in the expedition settings.
+              Manage manual saves in the expedition settings. Rewinding never erases finished pages.
             </p>
             <article
               v-for="slot in checkpoints"
@@ -328,6 +350,7 @@ import {
   realmGallery,
   realmGalleryTitle,
 } from '~/utils/memoryDungeon/realmGallery'
+import { memoryCoreEnding } from '~/utils/memoryDungeon/reimaginerCampaign'
 import { memoryCheckpointPreview } from '~/utils/memoryDungeon/saveSlots'
 import { worldEvent } from '~/utils/memoryDungeon/overworldEventCatalog'
 import type { CompanionId } from '~/utils/memoryDungeon/party'
@@ -340,6 +363,7 @@ const open = ref(false)
 const trigger = ref<HTMLButtonElement | null>(null)
 const dialog = ref<HTMLElement | null>(null)
 const selected = ref('journey')
+const classicOutcome = { defeat: 'Defeated', retired: 'Retired', 'deck-exhausted': 'Deck exhausted' }
 let returnTarget: HTMLElement | null = null
 function openCollection(collection: string, event: MouseEvent): void {
   selected.value = collection

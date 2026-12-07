@@ -16,7 +16,11 @@ import {
   type SfDraftSeat,
 } from './draftMatch'
 import { sfEncounterCard, type SfContentEdition } from './draftContent'
-import { SF_ACTIVITY_BOARD, SF_OCCUPIED_AT, type SfDraftStat } from './locations'
+import {
+  SF_ACTIVITY_BOARD,
+  SF_OCCUPIED_AT,
+  type SfDraftStat,
+} from './locations'
 import { sfStarterDeal, sfHandCandidates } from './starter'
 
 export const SF_BOT_STYLES = [
@@ -83,15 +87,18 @@ export function sfExperimentCommand(
           value +=
             (lane.id === 'training' && player.form < 3 ? 6 : 0) +
             (lane.id === 'research' ? 4 : 0) +
-            (lane.id === 'networking' && (view.cast[seat]?.roles.length ?? 0) < 3 ? 4 : 0)
+            (lane.id === 'networking' &&
+            (view.cast[seat]?.roles.length ?? 0) < 3
+              ? 4
+              : 0)
           break
         case 'fame-rusher':
           value +=
-            (lane.id === 'patrol' || lane.id === 'unknown' ? 5 : 0) +
-            threat
+            (lane.id === 'patrol' || lane.id === 'unknown' ? 5 : 0) + threat
           break
         case 'villain-hunter':
-          value += threat * 2 + (lane.id === 'villain' ? 6 + view.villain.pressure : 0)
+          value +=
+            threat * 2 + (lane.id === 'villain' ? 6 + view.villain.pressure : 0)
           break
       }
       return value + tieBreak
@@ -108,23 +115,29 @@ export function sfExperimentCommand(
     const armor =
       style === 'villain-hunter' || style === 'fame-rusher'
         ? Math.min(2, player.armor)
-        : player.armor >= 3 ? 1 : 0
+        : player.armor >= 3
+          ? 1
+          : 0
     const allocations = chosen.map((lane, index) => ({
       id: lane.id,
       tokens:
         style === 'generalist'
-          ? Math.floor(spend / chosen.length) + (index < spend % chosen.length ? 1 : 0)
-          : index === 0 ? spend - chosen.length + 1 : 1,
+          ? Math.floor(spend / chosen.length) +
+            (index < spend % chosen.length ? 1 : 0)
+          : index === 0
+            ? spend - chosen.length + 1
+            : 1,
       armor: index === 0 ? armor : 0,
     }))
     const power = view.bidPowers.find((option) =>
-      allocations.some((bid) =>
-        bid.id === option.lane &&
-        (option.kind !== 'lean' || bid.tokens === 1) &&
-        (option.kind !== 'high-stakes' || bid.tokens >= 2) &&
-        (option.kind !== 'armor-boost' || bid.armor > 0) &&
-        (option.kind !== 'unarmored' || bid.armor === 0) &&
-        (option.kind !== 'split' || allocations.length > 1),
+      allocations.some(
+        (bid) =>
+          bid.id === option.lane &&
+          (option.kind !== 'lean' || bid.tokens === 1) &&
+          (option.kind !== 'high-stakes' || bid.tokens >= 2) &&
+          (option.kind !== 'armor-boost' || bid.armor > 0) &&
+          (option.kind !== 'unarmored' || bid.armor === 0) &&
+          (option.kind !== 'split' || allocations.length > 1),
       ),
     )
     const powered = allocations.map((bid) =>
@@ -140,11 +153,17 @@ export function sfExperimentCommand(
       }
     if (!power && fallback.readPower)
       return { ...fallback, allocations: powered }
-    return { type: 'seal', allocations: powered, investment: fallback.investment }
+    return {
+      type: 'seal',
+      allocations: powered,
+      investment: fallback.investment,
+    }
   }
   if (fallback.type === 'training' && style === 'generalist') {
     const stat = [...SF_DRAFT_STATS]
-      .filter((id) => player.stats[id] + (view.upgrades[id] ?? 0) < SF_DRAFT_STAT_CAP)
+      .filter(
+        (id) => player.stats[id] + (view.upgrades[id] ?? 0) < SF_DRAFT_STAT_CAP,
+      )
       .sort((a, b) => player.stats[a] - player.stats[b])[0]
     if (stat) return { type: 'training', stat }
   }
@@ -152,14 +171,18 @@ export function sfExperimentCommand(
   // to the live CPU. Generalists/engine builders seek neutrality.
   const ruthless =
     style === 'fame-rusher' ||
-    ((style === 'generalist' || style === 'engine-builder') && player.morality > 0)
+    ((style === 'generalist' || style === 'engine-builder') &&
+      player.morality > 0)
   if (fallback.type === 'villain')
     return { ...fallback, choice: ruthless ? 'hijack' : 'foil' }
   if (fallback.type === 'encounter') {
-    const offer = view.offers.find((item) => item.rewardId === fallback.rewardId)
+    const offer = view.offers.find(
+      (item) => item.rewardId === fallback.rewardId,
+    )
     if (offer && offer.family !== 'gear') {
       const choice = ruthless ? 1 : 0
-      const effect = sfEncounterCard(offer.family, offer.card)?.choices[choice].effect
+      const effect = sfEncounterCard(offer.family, offer.card)?.choices[choice]
+        .effect
       if (effect && player.credits + (effect.credits ?? 0) >= 0)
         return { ...fallback, option: choice }
     }
@@ -178,9 +201,16 @@ export function sfRunExperiment(
   startSeed = 1,
   edition: SfContentEdition = 1,
 ) {
-  if (!Number.isSafeInteger(games) || games < 1 || games > 100000 ||
-      !Number.isSafeInteger(startSeed) || startSeed < 1 ||
-      !Number.isSafeInteger(startSeed + games - 1) || ![2, 3, 4].includes(seats) || ![1, 2].includes(edition))
+  if (
+    !Number.isSafeInteger(games) ||
+    games < 1 ||
+    games > 100000 ||
+    !Number.isSafeInteger(startSeed) ||
+    startSeed < 1 ||
+    !Number.isSafeInteger(startSeed + games - 1) ||
+    ![2, 3, 4].includes(seats) ||
+    ![1, 2].includes(edition)
+  )
     throw new Error('Invalid experiment configuration')
   const appearances = counter(SF_BOT_STYLES)
   const wins = counter(SF_BOT_STYLES)
@@ -188,12 +218,31 @@ export function sfRunExperiment(
   const formThree = counter(SF_BOT_STYLES)
   const alignment = { hero: 0, neutral: 0, villain: 0 }
   const leadingAttributes = counter(SF_DRAFT_STATS)
-  const lanes = Object.fromEntries(SF_ACTIVITY_BOARD.map(({ id }) => [
-    id, { visits: 0, claims: 0, contests: 0, clears: 0, neglected: 0, occupied: 0, destroyed: 0 },
-  ])) as Record<(typeof SF_ACTIVITY_BOARD)[number]['id'], {
-    visits: number; claims: number; contests: number; clears: number
-    neglected: number; occupied: number; destroyed: number
-  }>
+  const lanes = Object.fromEntries(
+    SF_ACTIVITY_BOARD.map(({ id }) => [
+      id,
+      {
+        visits: 0,
+        claims: 0,
+        contests: 0,
+        clears: 0,
+        neglected: 0,
+        occupied: 0,
+        destroyed: 0,
+      },
+    ]),
+  ) as Record<
+    (typeof SF_ACTIVITY_BOARD)[number]['id'],
+    {
+      visits: number
+      claims: number
+      contests: number
+      clears: number
+      neglected: number
+      occupied: number
+      destroyed: number
+    }
+  >
   let claims = 0
   let contestedClaims = 0
   let comebackWins = 0
@@ -213,15 +262,20 @@ export function sfRunExperiment(
     const seed = startSeed + index
     // Rotate the omitted style, then rotate seats independently each block
     // so style exposure and deterministic tie priority are balanced.
-    const styles = Array.from({ length: seats }, (_, seat) =>
-      SF_BOT_STYLES[(index + seat + Math.floor(index / 5)) % SF_BOT_STYLES.length]!,
+    const styles = Array.from(
+      { length: seats },
+      (_, seat) =>
+        SF_BOT_STYLES[
+          (index + seat + Math.floor(index / 5)) % SF_BOT_STYLES.length
+        ]!,
     )
     for (const style of styles) appearances[style] += 1
     const players = sfStarterDeal(seed, seats).map((hand, seat) => {
       const options = sfHandCandidates(hand)
       if (styles[seat] === 'villain-hunter')
-        return [...options].sort((a, b) =>
-          sfCityStartingStats(b).strength - sfCityStartingStats(a).strength,
+        return [...options].sort(
+          (a, b) =>
+            sfCityStartingStats(b).strength - sfCityStartingStats(a).strength,
         )[0]!
       return options[(seed + seat * 3) % options.length]!
     })
@@ -229,59 +283,92 @@ export function sfRunExperiment(
     let leaders: number[] = []
     const apply = (seat: number, command: SfCityCommand) => {
       if (!sfCityCommand(game, seat, command))
-        throw new Error('Invalid experiment command: seed ' + seed + ', round ' +
-          game.match.round + ', seat ' + seat + ', ' + JSON.stringify(command))
+        throw new Error(
+          'Invalid experiment command: seed ' +
+            seed +
+            ', round ' +
+            game.match.round +
+            ', seat ' +
+            seat +
+            ', ' +
+            JSON.stringify(command),
+        )
       if (command.type === 'gadget') gadgetsUsed += 1
     }
     for (let round = 1; round <= 8; round += 1) {
       const before = game.match.seats.map((seat, i) => ({
-        renown: seat.renown, armor: seat.armor, credits: seat.credits,
-        stats: statTotal(seat), gear: game.match.content.inventory[i]!.length,
+        renown: seat.renown,
+        armor: seat.armor,
+        credits: seat.credits,
+        stats: statTotal(seat),
+        gear: game.match.content.inventory[i]!.length,
         roles: Object.keys(game.match.cast.roles[i]!).length,
-        points: Object.values(game.match.cast.roles[i]!).reduce((sum, role) => sum + role.points, 0),
+        points: Object.values(game.match.cast.roles[i]!).reduce(
+          (sum, role) => sum + role.points,
+          0,
+        ),
       }))
       for (let seat = 0; seat < seats; seat += 1) {
         const view = sfCityView(game, seat)
         const command = sfExperimentCommand(view, seat, styles[seat]!)
-        if (!command || command.type !== 'seal') throw new Error('Missing sealed bid: ' + seed)
+        if (!command || command.type !== 'seal')
+          throw new Error('Missing sealed bid: ' + seed)
         apply(seat, command)
       }
       if (!sfCityResolve(game)) throw new Error('Unresolved round: ' + seed)
       if (sfCityView(game, null).psychic.reading) {
         psychicWindows += 1
         for (let seat = 0; seat < seats; seat += 1) {
-          const command = sfExperimentCommand(sfCityView(game, seat), seat, styles[seat]!)
+          const command = sfExperimentCommand(
+            sfCityView(game, seat),
+            seat,
+            styles[seat]!,
+          )
           if (command) apply(seat, command)
         }
-        if (!sfCityResolve(game)) throw new Error('Unresolved psychic read: ' + seed)
+        if (!sfCityResolve(game))
+          throw new Error('Unresolved psychic read: ' + seed)
       }
-      if (!game.match.outcomes.some((outcome) => outcome.contested)) noConflictRounds += 1
+      if (!game.match.outcomes.some((outcome) => outcome.contested))
+        noConflictRounds += 1
       for (const outcome of game.match.outcomes) {
         const lane = lanes[outcome.id]
-        lane.visits += game.match.showings.filter((showing) => showing.id === outcome.id).length
+        lane.visits += game.match.showings.filter(
+          (showing) => showing.id === outcome.id,
+        ).length
         const ordinary = outcome.grants.filter((grant) => grant.ordinary).length
         lane.claims += ordinary
         claims += ordinary
         if (outcome.contested) {
           lane.contests += 1
           contestedClaims += ordinary
-          armorSpent += game.match.showings.filter((showing) => showing.id === outcome.id)
+          armorSpent += game.match.showings
+            .filter((showing) => showing.id === outcome.id)
             .reduce((sum, showing) => sum + showing.armor, 0)
         } else if (!game.match.rules.refundUncontestedArmor) {
-          armorSpent += game.match.showings.filter((showing) => showing.id === outcome.id)
+          armorSpent += game.match.showings
+            .filter((showing) => showing.id === outcome.id)
             .reduce((sum, showing) => sum + showing.armor, 0)
         }
-        lane.clears += outcome.grants.reduce((sum, grant) => sum + grant.cleared, 0)
+        lane.clears += outcome.grants.reduce(
+          (sum, grant) => sum + grant.cleared,
+          0,
+        )
         if (!outcome.visited) lane.neglected += 1
         if (outcome.threat.count >= SF_OCCUPIED_AT) lane.occupied += 1
         if (outcome.threat.destroyed) lane.destroyed += 1
       }
       for (let seat = 0; seat < seats; seat += 1) {
         for (let i = 0; i < 64; i += 1) {
-          const command = sfExperimentCommand(sfCityView(game, seat), seat, styles[seat]!)
+          const command = sfExperimentCommand(
+            sfCityView(game, seat),
+            seat,
+            styles[seat]!,
+          )
           if (!command) break
           apply(seat, command)
-          if (i === 63) throw new Error('Reward loop did not terminate: ' + seed)
+          if (i === 63)
+            throw new Error('Reward loop did not terminate: ' + seed)
         }
       }
       if (!sfCityAdvance(game)) throw new Error('Round cannot advance: ' + seed)
@@ -289,22 +376,34 @@ export function sfRunExperiment(
         const old = before[seat]!
         const next = game.match.seats[seat]!
         const cast = game.match.cast.roles[seat]!
-        const points = Object.values(cast).reduce((sum, role) => sum + role.points, 0)
-        const ordinary = game.news.at(-1)?.results.some((result) =>
-          result.seat === seat && result.ordinary,
+        const points = Object.values(cast).reduce(
+          (sum, role) => sum + role.points,
+          0,
         )
-        if (!ordinary && next.renown <= old.renown && next.armor <= old.armor &&
-            next.credits <= old.credits && statTotal(next) <= old.stats &&
-            game.match.content.inventory[seat]!.length <= old.gear &&
-            Object.keys(cast).length <= old.roles && points <= old.points)
+        const ordinary = game.news
+          .at(-1)
+          ?.results.some((result) => result.seat === seat && result.ordinary)
+        if (
+          !ordinary &&
+          next.renown <= old.renown &&
+          next.armor <= old.armor &&
+          next.credits <= old.credits &&
+          statTotal(next) <= old.stats &&
+          game.match.content.inventory[seat]!.length <= old.gear &&
+          Object.keys(cast).length <= old.roles &&
+          points <= old.points
+        )
           emptyRounds += 1
       }
       if (round === 5) {
         const high = Math.max(...game.match.seats.map((seat) => seat.renown))
-        leaders = game.match.seats.flatMap((seat, i) => seat.renown === high ? [i] : [])
+        leaders = game.match.seats.flatMap((seat, i) =>
+          seat.renown === high ? [i] : [],
+        )
       }
     }
-    if (!game.finale || game.match.phase !== 'done') throw new Error('Missing finale: ' + seed)
+    if (!game.finale || game.match.phase !== 'done')
+      throw new Error('Missing finale: ' + seed)
     const winner = sfCityView(game, null).standings[0]!.seat
     wins[styles[winner]!] += 1
     const best = game.match.seats[winner]!
@@ -329,14 +428,39 @@ export function sfRunExperiment(
     }
   }
   return {
-    games, seats, startSeed, edition, rules, appearances, wins, formTwo, formThree,
-    alignment, leadingAttributes, lanes, claims, contestedClaims, comebackWins,
-    villainWins, emptyRounds, noConflictRounds, psychicWindows, roles, roleTwo,
-    roleThree, armorSpent, finalArmor, finalCredits, gadgetsUsed, renownTotal,
+    games,
+    seats,
+    startSeed,
+    edition,
+    rules,
+    appearances,
+    wins,
+    formTwo,
+    formThree,
+    alignment,
+    leadingAttributes,
+    lanes,
+    claims,
+    contestedClaims,
+    comebackWins,
+    villainWins,
+    emptyRounds,
+    noConflictRounds,
+    psychicWindows,
+    roles,
+    roleTwo,
+    roleThree,
+    armorSpent,
+    finalArmor,
+    finalCredits,
+    gadgetsUsed,
+    renownTotal,
   }
 }
 
-export function sfExperimentSummary(result: ReturnType<typeof sfRunExperiment>) {
+export function sfExperimentSummary(
+  result: ReturnType<typeof sfRunExperiment>,
+) {
   const ratio = (numerator: number, denominator: number) =>
     denominator ? numerator / denominator : null
   const playerRounds = result.games * result.seats * 8
@@ -350,10 +474,16 @@ export function sfExperimentSummary(result: ReturnType<typeof sfRunExperiment>) 
     reachedFormThree: ratio(result.formThree[id], result.appearances[id]),
   }))
   const alignment = Object.fromEntries(
-    Object.entries(result.alignment).map(([id, wins]) => [id, wins / result.games]),
+    Object.entries(result.alignment).map(([id, wins]) => [
+      id,
+      wins / result.games,
+    ]),
   )
   const attribute = Object.fromEntries(
-    SF_DRAFT_STATS.map((id) => [id, result.leadingAttributes[id] / result.games]),
+    SF_DRAFT_STATS.map((id) => [
+      id,
+      result.leadingAttributes[id] / result.games,
+    ]),
   )
   const showdown = ratio(result.contestedClaims, result.claims)
   const comeback = result.comebackWins / result.games
@@ -362,18 +492,34 @@ export function sfExperimentSummary(result: ReturnType<typeof sfRunExperiment>) 
     value !== null && value >= low && value <= high
   // These thresholds describe the proposed four-player experiment. Small
   // samples may fail by chance; never promote a smoke run to balance evidence.
-  const passMarks = result.seats === 4 ? {
-    styleWinShare: style.every((entry) => within(entry.winShare, 0.15, 0.35)),
-    contestedClaims: within(showdown, 0.30, 0.60),
-    comebacks: comeback >= 0.25,
-    winnerAttributeShares: Object.values(attribute).every((share) => within(share, 0.10, 0.25)),
-    winnerAlignment: Object.values(alignment).every((share) => share >= 0.20),
-    emptyPlayerRounds: empty < 0.10,
-    formTwo: style.every((entry) => within(entry.reachedFormTwo, 0.90, 1)),
-    formThree: style.every((entry) => within(entry.reachedFormThree, 0.40, 0.70)),
-  } : null
+  const passMarks =
+    result.seats === 4
+      ? {
+          styleWinShare: style.every((entry) =>
+            within(entry.winShare, 0.15, 0.35),
+          ),
+          contestedClaims: within(showdown, 0.3, 0.6),
+          comebacks: comeback >= 0.25,
+          winnerAttributeShares: Object.values(attribute).every((share) =>
+            within(share, 0.1, 0.25),
+          ),
+          winnerAlignment: Object.values(alignment).every(
+            (share) => share >= 0.2,
+          ),
+          emptyPlayerRounds: empty < 0.1,
+          formTwo: style.every((entry) => within(entry.reachedFormTwo, 0.9, 1)),
+          formThree: style.every((entry) =>
+            within(entry.reachedFormThree, 0.4, 0.7),
+          ),
+        }
+      : null
   return {
-    style, alignment, attribute, showdown, comeback, empty,
+    style,
+    alignment,
+    attribute,
+    showdown,
+    comeback,
+    empty,
     villainWinRate: result.villainWins / result.games,
     noConflictRate: result.noConflictRounds / (result.games * 8),
     averageFinalArmor: result.finalArmor / playerGames,
@@ -384,7 +530,8 @@ export function sfExperimentSummary(result: ReturnType<typeof sfRunExperiment>) 
     reinforcedRoleShare: ratio(result.roleTwo, result.roles),
     maxRoleShare: ratio(result.roleThree, result.roles),
     passMarks,
-    sampleMeetsTarget: result.seats === 4 ? result.games >= 10000 : result.games >= 1000,
+    sampleMeetsTarget:
+      result.seats === 4 ? result.games >= 10000 : result.games >= 1000,
     // No fabricated pass result for unsupported structural comparisons or
     // the dedicated Rizz-first versus single-attribute matchup.
     notEvaluated: [

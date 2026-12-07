@@ -491,10 +491,11 @@ console.log('save-the-plumber picker ladder ok')
 /**
  * The canopy crown (GEN2-WORLDS 3-1 secret): from the hilltop stump pipe she
  * enters a sealed crown. Each branch is six tiles above the last, past a plain
- * jump but inside a fruit bounce. She throws the first fruit under the low
- * branch, carries a second up and sets it there, then carries the third up
- * the two-fruit chain to the high branch; only that third bounce reaches the
- * Gear. Two fruits alone top out a tile short.
+ * jump but inside a fruit bounce. She throws the first fruit onto the floor
+ * plate, carries a second up and sets it on the low branch's plate, then
+ * carries the third up the two-fruit chain to the high plate. Only with all
+ * three plates weighed does the sluice lift from the Gear's nook, so even a
+ * high jump cannot skip the chain; the third fruit's bounce takes the Gear.
  */
 {
   const crown = APRICOT_CROWN
@@ -584,7 +585,13 @@ console.log('save-the-plumber picker ladder ok')
     `a plain jump tops out at row ${plainApex.toFixed(2)}`,
   )
 
-  // 1. Throw the first fruit east: it lands under the low branch.
+  assert.equal(run.plates.length, 3, 'three plates climb the crown')
+  assert.equal(run.sluiceOpen, false, 'the Gear starts sealed')
+  for (const z of crown.sluice)
+    assert.equal(run.solidAt(z.col, z.row), SOLID_SLUICE)
+  const platesDown = () => run.plates.filter((plate) => plate.down).length
+
+  // 1. Throw the first fruit east: it lands on the floor plate.
   lift(first, crown.fruits[0] - 1, 'right')
   frame(run, [], ['x'])
   settle(run, 60)
@@ -595,6 +602,7 @@ console.log('save-the-plumber picker ladder ok')
     firstCol >= crown.low.from && firstCol <= crown.low.to,
     `the thrown fruit rests under the low branch (col ${firstCol})`,
   )
+  assert.equal(platesDown(), 1, 'the thrown fruit weighs the floor plate')
 
   // 2. Carry the second up on the first bounce and set it on the low branch.
   lift(second, crown.fruits[0], 'right')
@@ -603,6 +611,8 @@ console.log('save-the-plumber picker ladder ok')
   setDown()
   assert.equal(second.state, 'resting')
   assert.equal(second.y, crown.low.row * TILE, 'the fruit sits on the branch')
+  assert.equal(platesDown(), 2, 'the low plate is down')
+  assert.equal(run.sluiceOpen, false, 'two plates keep the sluice shut')
 
   // 3. Drop back down for the third, bounce the chain to the high branch.
   for (let i = 0; i < 200; i++) {
@@ -616,11 +626,11 @@ console.log('save-the-plumber picker ladder ok')
   assert.equal(feetRow(), crown.high.row, 'two bounces reach the high branch')
   assert.equal(run.gear?.taken, false)
 
-  // Two fruits are not enough: a plain jump from the high branch falls short.
+  // Two fruits are not enough: the nook is still sealed from the high branch.
   {
     frame(run, ['a'], ['a'])
     for (let i = 0; i < 70 && !run.gear?.taken; i++) frame(run, ['a'])
-    assert.equal(run.gear?.taken, false, 'two fruits stop a tile short')
+    assert.equal(run.gear?.taken, false, 'two fruits leave the Gear sealed')
     settle(run, 40)
     assert.equal(feetRow(), crown.high.row, 'she lands back on the branch')
   }
@@ -628,6 +638,8 @@ console.log('save-the-plumber picker ladder ok')
   // 4. Set the third fruit on the high branch; its bounce takes the Gear.
   setDown()
   assert.equal(third.y, crown.high.row * TILE)
+  assert.equal(platesDown(), 3, 'all three plates hold a fruit')
+  assert.equal(run.sluiceOpen, true, 'the nook sluice lifts')
   // Hop onto the fruit, then steer under the Gear on the way up.
   const gearX = crown.gear.col * TILE + TILE / 2
   frame(run, ['right'], ['a'])

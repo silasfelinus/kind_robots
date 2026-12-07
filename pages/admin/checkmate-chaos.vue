@@ -76,8 +76,72 @@
             @play="chooseMode"
           />
           <div class="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              class="btn btn-sm"
+              :disabled="!preview.game"
+              @click="view = 'board'"
+            >
+              Continue
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              @click="view = 'collection'"
+            >
+              Collection & packs
+            </button>
+            <button type="button" class="btn btn-sm" @click="view = 'decks'">
+              Decks
+            </button>
+          </div>
+          <button
+            v-if="constructed.match || constructed.draft"
+            type="button"
+            class="btn btn-sm btn-outline"
+            @click="view = 'constructed'"
+          >
+            Continue
+            {{
+              constructed.draft
+                ? 'draft'
+                : constructed.mode === 'shared'
+                  ? 'Shared'
+                  : 'Constructed'
+            }}
+          </button>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button
+              v-if="story.story"
+              type="button"
+              class="btn btn-sm"
+              @click="openStory('story', true)"
+            >
+              Continue campaign
+            </button>
+            <button
+              v-if="story.puzzle"
+              type="button"
+              class="btn btn-sm"
+              @click="openStory('puzzles', true)"
+            >
+              Continue puzzle
+            </button>
+          </div>
+        </div>
+      </div>
+      <section
+        v-else-if="view === 'setup'"
+        class="kr-scroll grid min-h-0 flex-1 place-items-center overflow-y-auto p-4"
+        data-testid="chaos-classic-setup"
+      >
+        <div class="w-full max-w-lg space-y-4 rounded-2xl bg-base-200 p-4">
+          <p class="text-xl font-bold">
+            {{ setupMode === '960' ? 'Chess960' : 'Classic' }}
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
             <label class="flex items-center gap-2 text-xs">
-              Classic / 960 opponent
+              Opponent
               <select
                 v-model="preview.opponent"
                 class="select select-bordered select-sm"
@@ -100,7 +164,10 @@
                 <option value="hard">Hard</option>
               </select>
             </label>
-            <label class="flex items-center gap-2 text-xs">
+            <label
+              v-if="setupMode === '960'"
+              class="flex items-center gap-2 text-xs"
+            >
               960 position
               <input
                 v-model.number="preview.seed"
@@ -112,59 +179,36 @@
             </label>
             <button
               type="button"
+              v-if="setupMode === '960'"
               class="btn btn-sm btn-outline"
               @click="preview.seed = Math.floor(Math.random() * 960)"
             >
               Shuffle
             </button>
-            <button
-              type="button"
-              class="btn btn-sm"
-              :disabled="!preview.game"
-              @click="view = 'board'"
-            >
-              Continue
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm"
-              @click="view = 'collection'"
-            >
-              Collection & packs
-            </button>
-            <button type="button" class="btn btn-sm" @click="view = 'decks'">
-              Decks
-            </button>
           </div>
+          <p v-if="preview.game && !preview.game.result" role="status">
+            Starting a new match replaces your current local chess match.
+          </p>
           <button
-            v-if="constructed.match"
             type="button"
-            class="btn btn-sm btn-outline"
-            @click="view = 'constructed'"
+            class="btn btn-primary w-full"
+            @click="startClassic"
           >
-            Continue
-            {{ constructed.mode === 'shared' ? 'Shared' : 'Constructed' }}
+            {{ preview.game && !preview.game.result ? 'Replace match' : 'Start match' }}
           </button>
-          <div class="flex flex-wrap justify-center gap-2">
-            <button
-              v-if="story.story"
-              type="button"
-              class="btn btn-sm"
-              @click="openStory('story', true)"
-            >
-              Continue campaign
-            </button>
-            <button
-              v-if="story.puzzle"
-              type="button"
-              class="btn btn-sm"
-              @click="openStory('puzzles', true)"
-            >
-              Continue puzzle
-            </button>
-          </div>
+          <button
+            v-if="preview.game"
+            type="button"
+            class="btn btn-outline w-full"
+            @click="view = 'board'"
+          >
+            Resume existing {{ preview.mode === '960' ? 'Chess960' : 'Classic' }}
+          </button>
+          <p class="text-xs opacity-70">
+            Online friend matches are not available in this private build.
+          </p>
         </div>
-      </div>
+      </section>
       <section
         v-else-if="view === 'board' && preview.game"
         class="chaos-play min-h-0 flex-1"
@@ -258,7 +302,7 @@
           <button
             type="button"
             class="btn btn-sm"
-            @click="preview.start(preview.mode)"
+            @click="chooseMode({ id: preview.mode })"
           >
             New match
           </button>
@@ -327,6 +371,7 @@ const constructed = useCheckmateChaosConstructedPreviewStore()
 const story = useCheckmateChaosStoryStore()
 const art = useCheckmateChaosArtStore()
 const modeGroup = ref<'battles' | 'adventures'>('battles')
+const setupMode = ref<'classic' | '960'>('classic')
 const failedHero = ref('')
 const heroSource = computed(() => {
   const source = art.source('/images/checkmate-chaos/splash.webp')
@@ -347,6 +392,7 @@ watch(
 )
 const view = ref<
   | 'home'
+  | 'setup'
   | 'board'
   | 'collection'
   | 'constructed'
@@ -458,9 +504,14 @@ function chooseMode(choice: { id: string }) {
     return
   }
   if (choice.id !== 'classic' && choice.id !== '960') return
+  setupMode.value = choice.id
+  view.value = 'setup'
+}
+
+function startClassic() {
   if (!Number.isInteger(preview.seed) || preview.seed < 0 || preview.seed > 959)
     preview.seed = 518
-  preview.start(choice.id)
+  preview.start(setupMode.value)
   view.value = 'board'
 }
 

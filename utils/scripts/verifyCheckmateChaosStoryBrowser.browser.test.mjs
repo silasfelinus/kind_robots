@@ -186,14 +186,16 @@ try {
         .getByRole('button', { name: new RegExp('^' + to + ' ') })
         .click()
       const promotion = hint.match(/promote to ([QRBN])/)
-      if (promotion)
+      const promotionPiece = promotion?.[1]
+      if (promotionPiece)
         await page
-          .getByRole('button', { name: promotion[1], exact: true })
+          .getByRole('button', { name: promotionPiece, exact: true })
           .click()
       const pawn = hint.match(/place pawn on ([a-h][1-8])/)
-      if (pawn)
+      const pawnSquare = pawn?.[1]
+      if (pawnSquare)
         await page
-          .getByRole('button', { name: new RegExp('^' + pawn[1] + ' ') })
+          .getByRole('button', { name: new RegExp('^' + pawnSquare + ' ') })
           .click()
       await page.getByText('Solved!', { exact: true }).waitFor()
       assert.equal(

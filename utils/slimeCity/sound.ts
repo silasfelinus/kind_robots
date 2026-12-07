@@ -229,7 +229,6 @@ export const SHOWDOWN_BOSS_LIFE = 10
 
 export type SlimeView =
   | 'home'
-  | 'settings'
   | 'city'
   | 'arena'
   | 'alleys'

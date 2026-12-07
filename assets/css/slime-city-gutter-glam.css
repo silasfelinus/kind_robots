@@ -44,7 +44,7 @@
   color: var(--glam-paper);
 }
 
-.slime-lab .sc-shell :is(.sc-collection, .sc-settings, .sc-vs, .sb-board),
+.slime-lab .sc-shell :is(.sc-collection, .sc-vs, .sb-board),
 .scpvp .scpvp-lobby {
   background-color: var(--glam-ink);
 }
@@ -58,10 +58,9 @@
     .sc-builder,
     .sc-inspect-panel,
     .sb-pack,
-    .sb-reveal,
-    .scq-panel
+    .sb-reveal
   ),
-.scpvp :is(.scpvp-poster, .scpvp-invite, .scpvp-result-copy, .scq-panel) {
+.scpvp :is(.scpvp-poster, .scpvp-invite, .scpvp-result-copy) {
   border-radius: 0.2rem;
   border: 2px solid var(--glam-pink);
   box-shadow: 3px 3px 0 var(--glam-ink);
@@ -95,7 +94,6 @@
   .sc-shell
   :is(
     .sc-collection-nav button,
-    .sc-settings fieldset,
     .sb-tab,
     .sc-builder-actions button,
     .clash-console button,
@@ -116,19 +114,12 @@
   :is(.sc-collection-nav button.active, .sb-tab[aria-selected='true']) {
   box-shadow: 2px 2px 0 var(--glam-pink);
 }
-.slime-lab .sc-shell :is(.sc-settings-heading, .tower-banner h2, .vs-card h2),
+.slime-lab .sc-shell :is(.tower-banner h2, .vs-card h2),
 .scpvp :is(.scpvp-poster-title, .scpvp-result-title) {
   font-family: Impact, 'Arial Black', system-ui, sans-serif;
   font-style: italic;
   letter-spacing: 0.02em;
   text-shadow: 2px 2px var(--glam-ink);
-}
-
-.slime-lab .sc-shell .sc-settings fieldset {
-  border-color: var(--glam-violet);
-}
-.slime-lab .sc-shell .sc-settings legend {
-  color: var(--glam-paper);
 }
 
 .slime-lab .sc-shell .sb-tile {

@@ -396,7 +396,6 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   }
   const view = ref<
     | 'home'
-    | 'settings'
     | 'city'
     | 'arena'
     | 'alleys'

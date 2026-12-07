@@ -206,7 +206,10 @@ assert.match(clash, /if \(!held && !readyToFight\.value\) kick\(\)/)
 const page = readFileSync('pages/admin/slime-city.vue', 'utf8')
 assert.match(page, /<SlimeCityTutorial \/>/)
 assert.match(page, /:tutorial="coach\.phase === 'battle'"/)
-assert.match(page, /data-testid="slime-settings-tutorial-start"/)
+assert.match(
+  readFileSync('components/slime-city-quick-settings.vue', 'utf8'),
+  /data-testid="slime-settings-tutorial-start"/,
+)
 assert.match(page, /coach\.offerIfNew\(\)/)
 assert.match(page, /collectionFilter = ref<[^>]+>\('crew'\)/)
 const coachView = readFileSync('components/slime-city-tutorial.vue', 'utf8')

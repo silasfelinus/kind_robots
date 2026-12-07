@@ -282,17 +282,25 @@ assert.equal(
   1,
   'exactly one title screen',
 )
-assert.match(gamePage, /data-testid="slime-settings"/)
+// Silas, 2026-12-07 PT: "settings should be a pop up menu, not the unique
+// settings page" and "Icons for settings and radio should be with the other
+// icons for login ... on top right". The gear and the radio dial go to the
+// header's page tools; the full-screen settings view is gone.
 assert.match(
   gamePage,
-  /data-testid="slime-settings-tab"[\s\S]*?<\/button>\s*<SlimeCityRadioToggle/,
+  /<header-page-tools>\s*<SlimeCityRadioToggle header \/>\s*<SlimeCityQuickSettings header \/>\s*<\/header-page-tools>/,
 )
+assert.doesNotMatch(gamePage, /lab\.view === 'settings'|slime-settings-tab/)
+{
+  const popup = readFileSync('components/slime-city-quick-settings.vue', 'utf8')
+  for (const pane of ['game', 'audio', 'account', 'apps'])
+    assert.match(popup, new RegExp(`settingsPane === '${pane}'`))
+  assert.match(popup, /<SlimeCityDownloads \/>/)
+  assert.match(popup, /data-testid="slime-settings-reset-confirm"/)
+}
 assert.doesNotMatch(splash, /data-testid="slime-splash-settings"/)
 assert.doesNotMatch(splash, /<SlimeCitySoundToggle|<SlimeCityRadioToggle/)
 assert.match(gamePage, /data-testid="slime-admin-review-link"/)
-assert.match(gamePage, /class="sc-settings-body kr-scroll"/)
-assert.match(gamePage, /settingsPane === 'audio'/)
-assert.match(gamePage, /settingsPane === 'account'/)
 assert.match(gamePage, /data-testid="slime-card-inspector"/)
 // Silas, 2026-11-11 PT: "Practice is redundant ... change it entirely to Vs."
 assert.match(gamePage, /data-testid="slime-vs-tab"/)

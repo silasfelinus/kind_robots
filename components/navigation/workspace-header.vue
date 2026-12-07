@@ -85,10 +85,17 @@
       >
         Slime City
       </NuxtLink>
-      <account-hub
-        class="header-account shrink-0 xl:ml-auto"
-        :slime-city-standalone="slimeCityStandalone"
-      />
+      <div class="flex shrink-0 items-center gap-1 sm:gap-1.5 xl:ml-auto">
+        <div
+          id="kr-header-page-tools"
+          class="flex shrink-0 items-center gap-1 sm:gap-1.5"
+          data-testid="header-page-tools"
+        />
+        <account-hub
+          class="header-account shrink-0"
+          :slime-city-standalone="slimeCityStandalone"
+        />
+      </div>
 
       <!--
         ARTJOB QUEUE, ADMINS ONLY. Silas, 2026-09-08: "if the user is an admin
@@ -312,13 +319,11 @@ const slimeCityVsPage = computed(
       useSlimeCityStore(pinia).view === 'vs'),
 )
 
+/** The PvP duel page has no Slime City page tools of its own, so the header
+ * carries its settings gear. The main game page puts its gear and radio dial
+ * in #kr-header-page-tools itself, in every view. */
 const slimeCitySettingsPage = computed(
-  () =>
-    slimeCityVsPage.value ||
-    route.path === '/play/slime-city-pvp' ||
-    ((route.path === '/play/slime-city' ||
-      route.path === '/admin/slime-city') &&
-      useSlimeCityStore(pinia).view === 'clash'),
+  () => route.path === '/play/slime-city-pvp',
 )
 
 const gameShortcuts = computed(() => {

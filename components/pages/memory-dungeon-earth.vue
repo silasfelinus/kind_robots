@@ -293,8 +293,8 @@
                   Spend your route consultation
                 </button>
                 <p v-if="earth.secondPlatform.used" role="status">
-                  The brass latch leads back to the known concourse (1,1).
-                  The red handle leads onward. Consultation spent.
+                  The brass latch leads back to the known concourse (1,1). The
+                  red handle leads onward. Consultation spent.
                 </p>
               </div>
               <p v-if="earth.trainRewards.trainEchoFragment" class="text-xs">

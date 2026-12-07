@@ -250,7 +250,9 @@ try {
           await consult.waitFor()
           await consult.focus()
           await consult.press('Enter')
-          await page.getByText(/brass latch leads back to the known concourse/).waitFor()
+          await page
+            .getByText(/brass latch leads back to the known concourse/)
+            .waitFor()
           const consulted = await snapshot()
           assert.deepEqual(consulted.primary, before.primary)
           assert.deepEqual(consulted.platform, { available: false, used: true })

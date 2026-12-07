@@ -499,14 +499,14 @@ const platformDay: EarthJournalAction[] = [
 const platformNight: EarthJournalAction[] = [{ type: 'travel', key: '2,1' }]
 const platformAction = { type: 'platform', key: '2,1' } as const
 const platformUsed = [...platformNight, platformAction]
-assert.deepEqual(
-  earnedSecondPlatform(platformDay, platformNight, completed),
-  { available: true, used: false },
-)
-assert.deepEqual(
-  earnedSecondPlatform(platformDay, platformUsed, completed),
-  { available: false, used: true },
-)
+assert.deepEqual(earnedSecondPlatform(platformDay, platformNight, completed), {
+  available: true,
+  used: false,
+})
+assert.deepEqual(earnedSecondPlatform(platformDay, platformUsed, completed), {
+  available: false,
+  used: true,
+})
 assert.deepEqual(
   replayEarthJournal('e04', platformUsed)?.progress,
   replayEarthJournal('e04', platformNight)?.progress,
@@ -524,8 +524,23 @@ for (const door of TRAIN_CHOICES.e03Door)
     )
   }
 assert.equal(earnedSecondPlatform(platformDay, platformNight, ['e02']), null)
-assert.equal(earnedSecondPlatform(platformDay.slice(0, -1), platformNight, completed), null)
-assert.equal(earnedSecondPlatform({ packetChoices: { e03Door: 'md.train.e03.wait', e03Timetable: 'md.train.e03.return' } }, platformNight, completed), null)
+assert.equal(
+  earnedSecondPlatform(platformDay.slice(0, -1), platformNight, completed),
+  null,
+)
+assert.equal(
+  earnedSecondPlatform(
+    {
+      packetChoices: {
+        e03Door: 'md.train.e03.wait',
+        e03Timetable: 'md.train.e03.return',
+      },
+    },
+    platformNight,
+    completed,
+  ),
+  null,
+)
 assert.equal(replayEarthJournal('e04', [platformAction]), null)
 assert.equal(replayEarthJournal('e03', platformUsed), null)
 assert.equal(replayEarthJournal('e04', [...platformUsed, platformAction]), null)
@@ -538,6 +553,14 @@ assert.equal(
   null,
 )
 assert.deepEqual(
-  earnedSecondPlatform(platformDay, compactEarthJournal('e04', platformUsed), completed),
-  earnedSecondPlatform(platformDay, JSON.parse(JSON.stringify(platformUsed)), completed),
+  earnedSecondPlatform(
+    platformDay,
+    compactEarthJournal('e04', platformUsed),
+    completed,
+  ),
+  earnedSecondPlatform(
+    platformDay,
+    JSON.parse(JSON.stringify(platformUsed)),
+    completed,
+  ),
 )

@@ -137,7 +137,8 @@
                   :key="realm"
                   class="text-xs"
                 >
-                  {{ realm }}: {{ decision?.replaceAll('-', ' ') ?? 'Unrecorded' }}
+                  {{ realm }}:
+                  {{ decision?.replaceAll('-', ' ') ?? 'Unrecorded' }}
                 </p>
                 <p v-if="page.progress.lastChoice" class="text-xs">
                   Final decision:

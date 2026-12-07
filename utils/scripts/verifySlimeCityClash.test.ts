@@ -382,8 +382,18 @@ assert.match(hand, /--W: min\(48cqw, calc\(\(100cqh - 3rem\) \* 4 \/ 15\)\);/)
 assert.match(hand, /--rest: 1\.4;\s*--peek: 0\.62;/)
 assert.match(
   hand,
-  /--y: calc\(var\(--fan-W\) \* 0\.3\);\s*--s: var\(--rest\);/,
-  'hover lifts without widening into neighboring cards',
+  /--y: min\(\s*calc\(var\(--fan-W\) \* 0\.3\),\s*calc\(var\(--fan-W\) \* 1\.5 \* var\(--rest\) \* \(1 - var\(--peek\)\)\)\s*\);\s*--s: var\(--rest\);/,
+  'hover lifts a peeking card without widening into neighboring cards, and never drops a whole one',
+)
+assert.match(
+  view,
+  /\.clash-layout :deep\(\.cxh\) \{\s*--peek: 1;/,
+  'portrait Clash shows whole hand cards in their own row (Silas, 2026-12-07)',
+)
+assert.match(
+  view,
+  /@container clash \(min-width: 36rem\) and \(max-aspect-ratio: 1 \/ 1\)[\s\S]*?'stage stage'\s*'hand vs';/,
+  'tablet portrait puts the VS panel in the bottom-right corner beside the hand',
 )
 assert.match(hand, /--selected-W:\s*min\(\s*calc\(var\(--W\) \* 1\.4\)/)
 assert.match(hand, /width: var\(--selected-W\);/)
@@ -548,8 +558,8 @@ assert.match(
 )
 assert.match(
   hand,
-  /\.cxh \.cxh-card\.big\.held-dock:not\(\.dragging\) \{[\s\S]*?--y: calc\(var\(--selected-W\) \* 0\.75 - 50cqh\);/,
-  'selected card is centered vertically on the right',
+  /\.cxh \.cxh-card\.big\.held-dock:not\(\.dragging\) \{[\s\S]*?--y: calc\(var\(--selected-W\) \* 0\.75 - 50cqh - var\(--dock-lift, 0rem\)\);/,
+  'selected card is centered vertically on the right, raised by any dock lift',
 )
 assert.match(hand, /\.cxh-card\.big \{[^}]*--y: var\(--big-y\);/s)
 assert.match(

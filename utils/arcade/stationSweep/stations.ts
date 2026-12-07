@@ -357,7 +357,8 @@ export const STAR_OBSERVATORY: StationPlan = {
   ],
   decks: [
     {
-      width: 1400, dark: true,
+      width: 1400,
+      dark: true,
       doors: [
         { x: 400, kind: 'control', switches: 'lights' },
         { x: 620, kind: 'lab', telescope: true },
@@ -368,7 +369,8 @@ export const STAR_OBSERVATORY: StationPlan = {
       ceilingSacs: [520],
     },
     {
-      width: 1500, dark: true,
+      width: 1500,
+      dark: true,
       doors: [
         { x: 420, kind: 'nest', sacs: 3, mother: true },
         { x: 680, kind: 'control', switches: 'lights' },
@@ -378,7 +380,8 @@ export const STAR_OBSERVATORY: StationPlan = {
       ceilingSacs: [560, 1200],
     },
     {
-      width: 1300, dark: true,
+      width: 1300,
+      dark: true,
       doors: [
         { x: 420, kind: 'control', switches: 'lights' },
         { x: 680, kind: 'galley' },
@@ -410,7 +413,9 @@ export const CARGO_DOCK: StationPlan = {
       ],
       floorSacs: [320, 720, 1280],
       ceilingSacs: [1000],
-      cargo: [530], airlocks: [1320], craneHooks: [650],
+      cargo: [530],
+      airlocks: [1320],
+      craneHooks: [650],
     },
     {
       width: 1400,
@@ -421,7 +426,9 @@ export const CARGO_DOCK: StationPlan = {
       ],
       floorSacs: [350, 900],
       ceilingSacs: [660],
-      cargo: [600], airlocks: [950], craneHooks: [790],
+      cargo: [600],
+      airlocks: [950],
+      craneHooks: [790],
     },
     {
       width: 1600,
@@ -432,7 +439,8 @@ export const CARGO_DOCK: StationPlan = {
       ],
       floorSacs: [350, 830, 1250],
       ceilingSacs: [610, 1400],
-      airlocks: [1430], craneHooks: [950],
+      airlocks: [1430],
+      craneHooks: [950],
     },
     {
       width: 1300,
@@ -442,7 +450,9 @@ export const CARGO_DOCK: StationPlan = {
       ],
       floorSacs: [300, 850, 1140],
       ceilingSacs: [520],
-      cargo: [700], airlocks: [1180], craneHooks: [870],
+      cargo: [700],
+      airlocks: [1180],
+      craneHooks: [870],
     },
   ],
 }
@@ -547,9 +557,17 @@ export function stationProblems(plan: StationPlan): string[] {
     problems.push(`${plan.name}: no seed vault`)
   if (plan.job === 'spinCycle' && !plan.decks.some((d) => d.conveyors?.length))
     problems.push(`${plan.name}: no conveyors to spin`)
-  if (plan.job === 'lightsOn' && plan.decks.some((d) => !d.dark || !d.doors.some((door) => door.switches === 'lights')))
+  if (
+    plan.job === 'lightsOn' &&
+    plan.decks.some(
+      (d) => !d.dark || !d.doors.some((door) => door.switches === 'lights'),
+    )
+  )
     problems.push(`${plan.name}: missing deck lights or controls`)
-  if (plan.job === 'inventory' && plan.decks.reduce((n, d) => n + (d.cargo?.length ?? 0), 0) !== 3)
+  if (
+    plan.job === 'inventory' &&
+    plan.decks.reduce((n, d) => n + (d.cargo?.length ?? 0), 0) !== 3
+  )
     problems.push(`${plan.name}: inventory needs three crates`)
   return problems
 }

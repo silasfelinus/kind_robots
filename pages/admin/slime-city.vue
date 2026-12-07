@@ -1050,7 +1050,6 @@ import { ALLIANCE_DECK_SIZE } from '~/utils/slimeCity/alliance'
 import { STREETS } from '~/utils/slimeCity/city'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useUserStore } from '~/stores/userStore'
-import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { slimeMusicFor } from '~/utils/slimeCity/sound'
 import { slimeArtId } from '~/utils/slimeCity/artManifest'
@@ -1066,7 +1065,6 @@ function openScrapbook(): void {
   lab.showCampaign()
   lab.endingsOpen = true
 }
-const pvp = useSlimeCityPvpStore()
 /**
  * Silas, 2026-12-03 PT: "we should have a full tutorial for new users". It
  * offers itself on the title screen of a first visit, once the saved story

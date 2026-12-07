@@ -10,7 +10,7 @@
      here. A host passes its own actions in the default slot; `up` opens the
      panel above a gear that sits at the foot of a rail. -->
 <template>
-  <div class="scq" data-testid="slime-quick-settings">
+  <div ref="root" class="scq" data-testid="slime-quick-settings">
     <button
       ref="gearButton"
       type="button"
@@ -31,7 +31,8 @@
       v-if="open"
       id="slime-quick-settings-panel"
       class="scq-panel"
-      :class="{ up }"
+      :class="{ up, placed: !!panelStyle.top }"
+      :style="panelStyle"
       role="dialog"
       aria-label="Game settings"
       data-testid="slime-quick-settings-panel"
@@ -271,7 +272,7 @@ import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 
-withDefaults(defineProps<{ up?: boolean; header?: boolean }>(), {
+const props = withDefaults(defineProps<{ up?: boolean; header?: boolean }>(), {
   up: false,
   header: false,
 })
@@ -310,9 +311,30 @@ const onAirStations = computed(() =>
 
 const open = ref(false)
 const forfeitArmed = ref(false)
+/** A header gear sits near the right edge of a phone, so its panel is placed
+ * against the viewport, right-aligned under the gear but never off-screen. */
+const panelStyle = ref<Record<string, string>>({})
+function placePanel(): void {
+  const rect = gearButton.value?.getBoundingClientRect()
+  if (props.up || !rect || typeof window === 'undefined') {
+    panelStyle.value = {}
+    return
+  }
+  const width = Math.min(304, window.innerWidth - 16)
+  const left = Math.min(
+    Math.max(8, rect.right - width),
+    window.innerWidth - width - 8,
+  )
+  panelStyle.value = {
+    top: `${Math.round(rect.bottom + 6)}px`,
+    left: `${Math.round(left)}px`,
+    width: `${width}px`,
+  }
+}
 watch(open, (isOpen) => {
   forfeitArmed.value = false
   if (isOpen) {
+    placePanel()
     settingsPane.value = 'game'
     void sound.loadRadio()
   }
@@ -343,8 +365,16 @@ function startTutorial(): void {
 }
 
 const gearButton = ref<HTMLButtonElement | null>(null)
+const root = ref<HTMLElement | null>(null)
+/** A tap outside the panel closes it, as the radio panel does. */
+function closeOutside(event: PointerEvent): void {
+  if (open.value && !root.value?.contains(event.target as Node))
+    open.value = false
+}
+onBeforeUnmount(() => document.removeEventListener('pointerdown', closeOutside))
 
 onMounted(() => {
+  document.addEventListener('pointerdown', closeOutside)
   lab.hydrateReducedMotion()
   lab.hydrateClashSpeed()
   lab.hydrateLargeText()
@@ -436,6 +466,13 @@ function close(): void {
     0 0.6rem 1.6rem #000a;
   text-align: left;
   color: #e8f5ef;
+}
+.scq-panel.placed {
+  position: fixed;
+  right: auto;
+  z-index: 86;
+  max-width: none;
+  max-height: min(36rem, calc(100dvh - 5rem));
 }
 .scq-panel.up {
   top: auto;

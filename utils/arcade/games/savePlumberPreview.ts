@@ -14,6 +14,9 @@ import {
   MOONPOOL_ART,
   LIGHTHOUSE_ART,
   lighthouseInteriorArt,
+  WINDFALL_ART,
+  windfallBackdropArt,
+  keyedSprite,
   PLUMBER_ART,
   drawSprite,
   isBoneyardHullCell,
@@ -11729,7 +11732,8 @@ export class PlumberRun implements ArcadeGameInstance {
         : this.stage.code,
       this.camera / max,
       !this.customLevel && !this.endless && !this.highContrast
-        ? (lighthouseInteriorArt(this.stage.code) ??
+        ? (windfallBackdropArt(this.stage.code) ??
+            lighthouseInteriorArt(this.stage.code) ??
             bluebellInteriorArt(this.stage.code))
         : null,
     )
@@ -13797,6 +13801,21 @@ export class PlumberRun implements ArcadeGameInstance {
         g.lineTo(mast + k * 9 + sway, p.y - 52)
         g.stroke()
       }
+    }
+    const painted =
+      !this.highContrast &&
+      !this.customLevel &&
+      !this.endless &&
+      this.stage.code === '3-windfall'
+        ? keyedSprite(WINDFALL_ART.cart)
+        : null
+    if (painted) {
+      const height = Math.min(24, (p.w * painted.height) / painted.width)
+      g.drawImage(painted.canvas, p.x, p.y + 17 - height, p.w, height)
+      // The visible contact line stays aligned with the actual ride surface.
+      g.fillStyle = '#e3ae62'
+      g.fillRect(p.x, p.y, p.w, 2)
+      return
     }
     g.fillStyle = '#c0392b'
     for (const [dx, dy] of [

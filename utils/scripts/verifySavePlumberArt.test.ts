@@ -26,6 +26,8 @@ import {
   KELPGLASS_ART,
   MOONPOOL_ART,
   LIGHTHOUSE_ART,
+  WINDFALL_ART,
+  windfallBackdropArt,
   lighthouseInteriorArt,
   bluebellInteriorArt,
   isBoneyardHullCell,
@@ -723,6 +725,16 @@ assert.equal(
   null,
   'headless: code-drawn Upstream Sky map fallback',
 )
+
+assert.deepEqual(WINDFALL_ART, {
+  storm: '/images/arcade/save-the-plumber/props/windfall-ridge-storm.webp',
+  cart: '/images/arcade/save-the-plumber/props/windfall-fruit-cart.webp',
+})
+assert.equal(windfallBackdropArt('3-windfall'), WINDFALL_ART.storm)
+assert.equal(windfallBackdropArt('3-4'), null, 'castle keeps its own plate')
+assert.equal(windfallBackdropArt('3-f'), null)
+assert.equal(stagePlate(WINDFALL_ART.storm), null)
+assert.equal(keyedSprite(WINDFALL_ART.cart), null)
 
 console.log(
   'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',

@@ -37,6 +37,15 @@ export const PLUMBER_ART = {
 // admin delivery route can share the pinned paths without loading the game.
 export { BLUEBELL_GEN2_ART }
 
+export const WINDFALL_ART = {
+  storm: PLUMBER_ART.prop('windfall-ridge-storm'),
+  cart: PLUMBER_ART.prop('windfall-fruit-cart'),
+} as const
+
+export function windfallBackdropArt(code: string): string | null {
+  return code === '3-windfall' ? WINDFALL_ART.storm : null
+}
+
 export const LIGHTHOUSE_ART = {
   interior: `${ROOT}/props/lighthouse-hush-interior.webp`,
   lens: `${ROOT}/props/lighthouse-fresnel-lens.webp`,

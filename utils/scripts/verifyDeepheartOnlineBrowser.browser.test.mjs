@@ -261,10 +261,7 @@ try {
         }
       }
       await draft.waitFor({ state: 'hidden' })
-      await inside(
-        page.getByTestId('dh-mode-choices'),
-        'v6 starter hand',
-      )
+      await inside(page.getByTestId('dh-mode-choices'), 'v6 starter hand')
       await page.screenshot({ path: path.join(out, width + '-v6-board.png') })
       await page.goto('https://deepheart.test/?ledger=1')
       const openLedger = page.getByTestId('dh-quests')

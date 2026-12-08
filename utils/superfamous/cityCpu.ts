@@ -75,7 +75,7 @@ export function sfOpponentCommand(
     // split context are unchanged. Other powers remain available on later rounds.
     const signature = base.allocations.find((bid) => bid.signature)
     const same = signature && allocations.find((bid) => bid.id === signature.id && bid.tokens === signature.tokens && bid.armor === signature.armor)
-    if (difficulty !== 'easy' && same && allocations.length === base.allocations.length)
+    if (difficulty !== 'easy' && signature && same && allocations.length === base.allocations.length)
       same.signature = signature.signature
     const result: Extract<SfCityCommand, { type: 'seal' }> = { type: 'seal', allocations, investment: base.investment }
     if (difficulty === 'hard' && !allocations.some((bid) => bid.signature)) {

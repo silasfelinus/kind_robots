@@ -54,7 +54,7 @@ try {
         g.menu = null
         g.startCampaign()
       })
-      for (let level = 1; level <= 24; level++) {
+      for (let level = 1; level <= 31; level++) {
         await page.evaluate((level) => {
           const g = window.__quilts.filter((e) => !e.demo).at(-1).game
           g.startLevel(level)
@@ -83,5 +83,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Quilt Quest: twenty-four authored blocks and gallery at three widths',
+  'Quilt Quest: thirty-one authored blocks and gallery at three widths',
 )

@@ -28,6 +28,8 @@ import {
 } from '../arcade/games/quiltQuestBlocks'
 import {
   QUILT_CAMPAIGN_END,
+  QUILT_CLEAR,
+  quiltNextCheckpoint,
   type QuiltCampaignSave,
   campaignBlock,
   newQuiltCheckpoint,
@@ -731,7 +733,7 @@ console.log('quilt quest pressure and pictures: ok')
   const blocks = Array.from({ length: QUILT_CAMPAIGN_END }, (_, i) =>
     campaignBlock(i + 1)!,
   )
-  assert.equal(new Set(blocks.map((b) => b.picture.id)).size, 24)
+  assert.equal(new Set(blocks.map((b) => b.picture.id)).size, 31)
   assert.deepEqual(
     blocks.slice(0, 6).map((b) => b.circle),
     Array(6).fill(0),
@@ -745,7 +747,10 @@ console.log('quilt quest pressure and pictures: ok')
   assert.ok(
     blocks.slice(6, 12).every((b) => ['hoop', 'oval'].includes(b.frame.shape)),
   )
-  assert.equal(campaignBlock(25), null)
+  assert.equal(campaignBlock(32), null)
+  assert.equal(campaignBlock(30)?.boss, 'unravel')
+  assert.equal(campaignBlock(31)?.boss, 'grand')
+  assert.ok(blocks.slice(24, 30).every((b) => b.frame.shape === 'star'))
   for (const b of blocks) {
     const picture = paintPicture(b.picture)
     assert.equal(picture.length, COLS * ROWS)
@@ -792,7 +797,7 @@ console.log('quilt quest pressure and pictures: ok')
   assert.equal(g.save.run.level, 1)
   const first = readQuiltCampaignSave(g.save)
   assert.ok(first)
-  assert.equal(readQuiltCampaignSave({ ...first, completed: 16777216 }), null)
+  assert.equal(readQuiltCampaignSave({ ...first, completed: 2 ** 31 }), null)
   assert.equal(
     readQuiltCampaignSave({ ...first, run: { ...first.run, level: 7 } }),
     null,
@@ -1126,3 +1131,17 @@ console.log(
 console.log(
   'Quilt Quest: four Baron holes and four Matriarch captures through stitch input',
 )
+
+{
+  assert.equal(quiltNextCheckpoint(24, 15), 25)
+  assert.equal(quiltNextCheckpoint(30, 30), QUILT_CLEAR)
+  assert.equal(quiltNextCheckpoint(30, 31), 31)
+  assert.equal(quiltNextCheckpoint(31, 31), QUILT_CLEAR)
+  const checkpoint = { ...newQuiltCheckpoint(), level: 25 }
+  assert.ok(readQuiltCampaignSave({ v: 1, completed: 2 ** 24 - 1, golden: 15, run: checkpoint }))
+  const secret = { ...checkpoint, level: 31 }
+  assert.equal(readQuiltCampaignSave({ v: 1, completed: 2 ** 30 - 1, golden: 15, run: secret }), null)
+  assert.ok(readQuiltCampaignSave({ v: 1, completed: 2 ** 30 - 1, golden: 31, run: secret }))
+  assert.ok(readQuiltCampaignSave({ v: 1, completed: 2 ** 31 - 1, golden: 31, run: { ...secret, level: QUILT_CLEAR }, doubleStitch: true }))
+}
+console.log('Quilt Quest: Starlight and secret frame checkpoint migration and unlock rules')

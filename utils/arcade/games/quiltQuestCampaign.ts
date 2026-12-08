@@ -13,8 +13,13 @@ export const QUILT_CIRCLES = [
   'HOOP STUDIO',
   'BUTTON BOX',
   'LACE LOFT',
+  'STARLIGHT ATTIC',
+  'HEIRLOOM FRAME',
 ] as const
-export const QUILT_CAMPAIGN_END = 24
+export const QUILT_STORY_END = 30
+export const QUILT_CAMPAIGN_END = 31
+export const QUILT_CLEAR = 32
+export const QUILT_ALL_GOLD = 31
 
 function host(
   id: string,
@@ -292,6 +297,48 @@ const SEASONS = [
   ]),
 ] as const
 
+const NIGHT = [
+  host('attic-moon', 'SILVER MOON', 'teal', 'purple', [
+    { kind: 'ellipse', cx: 20, cy: 13, rx: 11, ry: 10, fabric: 'gold' },
+    { kind: 'ellipse', cx: 25, cy: 9, rx: 9, ry: 8, fabric: 'purple' },
+  ]),
+  host('attic-comet', 'COMET TRAIL', 'gold', 'purple', [
+    { kind: 'line', from: [5, 43], to: [45, 9], width: 5, fabric: 'pink' },
+    { kind: 'ellipse', cx: 45, cy: 9, rx: 6, ry: 6, fabric: 'gold' },
+  ]),
+  host('attic-saturn', 'RINGED PLANET', 'rust', 'purple', [
+    { kind: 'ellipse', cx: 30, cy: 27, rx: 27, ry: 7, fabric: 'gold', outline: true },
+    { kind: 'ellipse', cx: 30, cy: 23, rx: 13, ry: 13, fabric: 'rust', outline: true },
+  ]),
+  host('attic-aurora', 'AURORA', 'leaf', 'purple', [
+    { kind: 'line', from: [4, 8], to: [55, 19], width: 8, fabric: 'teal' },
+    { kind: 'line', from: [4, 17], to: [55, 8], width: 5, fabric: 'leaf' },
+  ]),
+  host('attic-constellation', 'NEEDLE STARS', 'gold', 'purple', [
+    { kind: 'line', from: [8, 35], to: [50, 12], width: 2, fabric: 'gold' },
+    { kind: 'dots', points: [[8, 35], [20, 28], [36, 19], [50, 12]], fabric: 'gold' },
+  ]),
+  host('attic-unravel', 'THE UNRAVEL', 'pink', 'purple', [
+    { kind: 'ellipse', cx: 30, cy: 25, rx: 22, ry: 18, fabric: 'rust', outline: true },
+    { kind: 'line', from: [12, 9], to: [47, 40], width: 3, fabric: 'gold' },
+    { kind: 'line', from: [47, 9], to: [12, 40], width: 3, fabric: 'teal' },
+  ]),
+] as const
+
+const CENTREPIECE = host('heirloom-centre', 'THE HEIRLOOM', 'gold', 'purple', [
+  ...(['pink', 'gold', 'teal', 'leaf', 'rust'] as const).map(
+    (fabric, i): PictureShape => ({
+      kind: 'ellipse',
+      cx: 30 + Math.cos(i * Math.PI * 2 / 5) * 18,
+      cy: 25 + Math.sin(i * Math.PI * 2 / 5) * 17,
+      rx: 8,
+      ry: 8,
+      fabric,
+      outline: true,
+    }),
+  ),
+])
+
 export const WORKROOM = [
   { name: 'STARTING THIMBLE', cost: 2, max: 1 },
   { name: 'LONGER FUSE', cost: 2, max: 3 },
@@ -306,7 +353,7 @@ export const emptyWorkroom = (): WorkroomSave => ({
 })
 
 export type CampaignBlock = QuiltBlock & {
-  circle: 0 | 1 | 2 | 3
+  circle: 0 | 1 | 2 | 3 | 4 | 5
   bobbins: number
   pincushions: number
   beetles: number
@@ -315,7 +362,7 @@ export type CampaignBlock = QuiltBlock & {
   serpents: number
   wind: boolean
   lace: readonly { c: number; r: number; radius: number }[]
-  boss: 'mama' | 'wyrm' | 'baron' | 'matriarch' | null
+  boss: 'mama' | 'wyrm' | 'baron' | 'matriarch' | 'unravel' | 'grand' | null
 }
 
 export function campaignBlock(level: number): CampaignBlock | null {
@@ -324,9 +371,11 @@ export function campaignBlock(level: number): CampaignBlock | null {
   const circle = Math.floor((level - 1) / 6) as CampaignBlock['circle']
   const slot = (level - 1) % 6
   const boss =
-    slot === 5
-      ? (['mama', 'wyrm', 'baron', 'matriarch'] as const)[circle]
-      : null
+    circle === 5
+      ? 'grand'
+      : slot === 5
+        ? (['mama', 'wyrm', 'baron', 'matriarch', 'unravel'] as const)[circle]!
+        : null
   const block = endlessBlock(level)
   const twins = !boss && (slot === 3 || slot === 4)
   const frame =
@@ -339,25 +388,29 @@ export function campaignBlock(level: number): CampaignBlock | null {
             : 2
           : circle === 2
             ? 3
-            : 5
+            : circle === 3
+              ? 5
+              : circle === 4
+                ? 6
+                : 3
     ]!
   return {
     ...block,
     circle,
-    picture: [QUILT_PICTURES, HOSTS, FRIENDS, SEASONS][circle]![slot]!,
+    picture: [QUILT_PICTURES, HOSTS, FRIENDS, SEASONS, NIGHT, [CENTREPIECE]][circle]![slot]!,
     frame,
-    tangles: twins ? 2 : 1,
-    twins,
+    tangles: circle === 4 && !boss ? 2 : twins ? 2 : 1,
+    twins: circle < 4 && twins,
     tanglets: circle === 0 && slot >= 2 && !boss ? 1 : 0,
-    bobbins: circle === 1 && !boss ? Math.min(2, 1 + Math.floor(slot / 3)) : 0,
-    pincushions: circle === 1 && slot >= 1 && !boss ? 1 : 0,
-    beetles: circle === 2 && !boss ? 1 : 0,
-    fluff: circle === 2 && slot >= 1 && !boss ? 1 : 0,
-    moths: circle === 3 && !boss ? 1 : 0,
-    serpents: circle === 3 && slot >= 1 && !boss ? 1 : 0,
-    wind: circle === 3,
+    bobbins: circle === 1 && !boss ? Math.min(2, 1 + Math.floor(slot / 3)) : circle >= 4 && !boss && slot === 0 ? 1 : 0,
+    pincushions: (circle === 1 && slot >= 1 && !boss) || (circle === 4 && slot === 1) ? 1 : 0,
+    beetles: (circle === 2 && !boss) || (circle === 4 && slot === 2) ? 1 : 0,
+    fluff: (circle === 2 && slot >= 1 && !boss) || (circle === 4 && slot === 2) ? 1 : 0,
+    moths: (circle === 3 && !boss) || (circle === 4 && slot === 3) ? 1 : 0,
+    serpents: (circle === 3 && slot >= 1 && !boss) || (circle === 4 && slot === 4) ? 1 : 0,
+    wind: circle === 3 || circle === 5 || (circle === 4 && slot === 4),
     lace:
-      circle === 3
+      circle === 3 || circle === 5
         ? [
             { c: 22, r: 19, radius: 2 },
             { c: 38, r: 19, radius: 2 },
@@ -372,7 +425,7 @@ export function campaignBlock(level: number): CampaignBlock | null {
 }
 
 export type QuiltCheckpoint = {
-  level: 1 | 7 | 13 | 19 | 25
+  level: 1 | 7 | 13 | 19 | 25 | 31 | 32
   score: number
   lives: number
   thimbles: number
@@ -385,6 +438,7 @@ export type QuiltCampaignSave = {
   golden: number
   run: QuiltCheckpoint
   workroom?: WorkroomSave
+  doubleStitch?: boolean
 }
 
 export const newQuiltCheckpoint = (): QuiltCheckpoint => ({
@@ -402,8 +456,8 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
     typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max
   if (
     s.v !== 1 ||
-    !integer(s.completed, 0, 16777215) ||
-    !integer(s.golden, 0, 15) ||
+    !integer(s.completed, 0, 2 ** QUILT_CAMPAIGN_END - 1) ||
+    !integer(s.golden, 0, QUILT_ALL_GOLD) ||
     !s.run ||
     typeof s.run !== 'object' ||
     Array.isArray(s.run)
@@ -415,7 +469,9 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
       run.level !== 7 &&
       run.level !== 13 &&
       run.level !== 19 &&
-      run.level !== 25) ||
+      run.level !== 25 &&
+      run.level !== 31 &&
+      run.level !== 32) ||
     !integer(run.score, 0, 10_000_000) ||
     !integer(run.lives, 1, 401) ||
     !integer(run.thimbles, 0, 2) ||
@@ -423,7 +479,8 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
   )
     return null
   if (run.level >= 7 && (s.completed & 63) !== 63) return null
-  const required = (1 << (run.level - 1)) - 1
+  const required = 2 ** (Math.min(run.level - 1, QUILT_STORY_END)) - 1
+  if (run.level === 31 && s.golden !== QUILT_ALL_GOLD) return null
   if ((s.completed & required) !== required) return null
   const w = s.workroom as WorkroomSave | undefined
   if (
@@ -438,6 +495,7 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
     v: 1,
     completed: s.completed,
     golden: s.golden,
+    ...(s.doubleStitch === true ? { doubleStitch: true } : {}),
     ...(w
       ? { workroom: { buttons: w.buttons, upgrades: [...w.upgrades] } }
       : {}),
@@ -449,4 +507,12 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
       nextMult: run.nextMult,
     },
   }
+}
+
+/** The secret frame opens only when the fifth circle is finished and all gold thimbles are earned. */
+export function quiltNextCheckpoint(level: number, golden: number): QuiltCheckpoint['level'] | null {
+  if (level === QUILT_CAMPAIGN_END) return QUILT_CLEAR
+  if (level === QUILT_STORY_END)
+    return golden === QUILT_ALL_GOLD ? 31 : QUILT_CLEAR
+  return level % 6 === 0 ? (level + 1) as QuiltCheckpoint['level'] : null
 }

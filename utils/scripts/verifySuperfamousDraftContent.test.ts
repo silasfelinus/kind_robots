@@ -394,7 +394,12 @@ for (const policy of ['easy', 'normal', 'hard'] as const) {
     )
   }
 }
-for (const revision of ['original', 'tuned', 'competitive'] as const) {
+for (const revision of [
+  'original',
+  'tuned',
+  'competitive',
+  'balanced',
+] as const) {
   const sample = sfRunExperiment(3, 4, {}, 10201, 8, 'normal', revision)
   assert.equal(sample.revision, revision)
   assert.deepEqual(

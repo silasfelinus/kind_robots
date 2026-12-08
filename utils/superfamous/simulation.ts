@@ -221,7 +221,7 @@ export function sfRunExperiment(
   startSeed = 1,
   edition: SfContentEdition = 1,
   policy: SfSimulationPolicy = 'experiment',
-  revision: SfCpuRevision = 'competitive',
+  revision: SfCpuRevision = 'balanced',
 ) {
   if (
     !Number.isSafeInteger(games) ||
@@ -233,7 +233,7 @@ export function sfRunExperiment(
     ![2, 3, 4].includes(seats) ||
     ![1, 2, 3, 4, 5, 6, 7, 8].includes(edition) ||
     (policy !== 'experiment' && !SF_CPU_DIFFICULTIES.includes(policy)) ||
-    !['original', 'tuned', 'competitive'].includes(revision)
+    !['original', 'tuned', 'competitive', 'balanced'].includes(revision)
   )
     throw new Error('Invalid experiment configuration')
   const appearances = counter(SF_BOT_STYLES)

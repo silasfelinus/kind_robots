@@ -259,6 +259,42 @@ assert.deepEqual(liquidation, { type: 'redeem', card: visor })
 assert.ok(sfCityCommand(gearGame, 0, liquidation!))
 assert.ok(!gearGame.match.content.inventory[0]!.includes(visor))
 assert.ok(gearGame.match.content.piles.gear.discard.includes(visor))
+// Competitive and balanced revisions differ in bounded armor expenditure,
+// not in the resources or information the engine provides.
+const budgetGame = sfNewCityGame(
+  743,
+  ['alien-fire', 'magic-air'],
+  undefined,
+  {},
+  8,
+)
+budgetGame.match.seats[0]!.armor = 8
+const budgetView = sfCityView(budgetGame, 0)
+const aggressive = sfOpponentCommand(
+  budgetView,
+  0,
+  'engine-builder',
+  'normal',
+  'competitive',
+)
+const balanced = sfOpponentCommand(
+  budgetView,
+  0,
+  'engine-builder',
+  'normal',
+  'balanced',
+)
+assert.ok(aggressive?.type === 'seal' && balanced?.type === 'seal')
+assert.equal(
+  aggressive.allocations.reduce((total, bid) => total + bid.armor, 0),
+  4,
+)
+assert.equal(
+  balanced.allocations.reduce((total, bid) => total + bid.armor, 0),
+  3,
+)
+assert.equal(budgetGame.match.seats[0]!.armor, 8)
+assert.ok(sfCityCommand(budgetGame, 0, balanced))
 console.log('Superfamous integrated city games and fair CPU personalities: OK')
 
 const psychics = sfNewCityGame(55, [

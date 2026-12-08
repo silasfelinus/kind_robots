@@ -1002,9 +1002,15 @@ class QuiltQuest implements ArcadeGameInstance {
     const twins = this.tangles.filter((t) => t.twin)
     let split = false
     if (twins.length === 2) {
-      const a = this.flood(this.foeSeeds(twins[0]!))
-      const b = this.foeSeeds(twins[1]!)
-      split = b.some(Boolean) && a.some(Boolean) && !b.some((v, i) => v && a[i])
+      const first = this.foeSeeds(twins[0]!)
+      const second = this.foeSeeds(twins[1]!)
+      const reachable = this.flood(first)
+      // Both twins must occupy live cloth, and no seed of the second can
+      // be reachable from any seed of the first.
+      split =
+        first.length > 0 &&
+        second.length > 0 &&
+        second.every((cell) => reachable[cell] === 0)
     }
     // A tanglet's pocket: under WRAP_SHARE of the cloth it's wrapped, otherwise it holds it open.
     const wrapped: Tangle[] = []

@@ -396,12 +396,22 @@ for (const wild of [true, false]) {
   assert.equal(g.score - before, 2, 'a stitch pays x2')
   // Twins left on the same side don't split.
   const h = quilt(5)
+  h.buttons = []
+  h.pausePin = 1000
   const pair = h.tangles.filter((t) => t.twin)
   place(pair[0]!, 40, 15)
   place(pair[1]!, 45, 35)
+  assert.equal(h.cell(40, 15), OPEN)
+  assert.equal(h.cell(45, 35), OPEN)
   stitch(h, [30, 0], [['down', ROWS - 1]])
-  assert.equal(h.clear, 0)
+  assert.equal(
+    h.clear,
+    0,
+    JSON.stringify({ banner: h.banner?.text, claimed: h.claimed, twins: pair.map((t) => [t.x, t.y]) }),
+  )
   assert.equal(h.nextMult, 1)
+  assert.equal(h.cell(40, 15), OPEN)
+  assert.equal(h.cell(45, 35), OPEN)
 }
 
 // --- wrap capture: a tanglet boxed in under 3% is tied in a bow ----------------------------------------

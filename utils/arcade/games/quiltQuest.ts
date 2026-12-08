@@ -750,6 +750,11 @@ class QuiltQuest implements ArcadeGameInstance {
             this.clearAround(c, r, 1)
           )
             return { x: c, y: r }
+    // A nearly finished boss may have no 3x3 pocket left. Never spawn a
+    // required segment on sewn cloth if any open cell remains.
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++)
+        if (this.cell(c, r) === OPEN) return { x: c, y: r }
     return { x: COLS / 2, y: ROWS / 2 }
   }
 
@@ -999,7 +1004,7 @@ class QuiltQuest implements ArcadeGameInstance {
     if (twins.length === 2) {
       const a = this.flood(this.foeSeeds(twins[0]!))
       const b = this.foeSeeds(twins[1]!)
-      split = b.length > 0 && a.some((v) => v) && !b.some((i) => a[i])
+      split = b.some(Boolean) && a.some(Boolean) && !b.some((v, i) => v && a[i])
     }
     // A tanglet's pocket: under WRAP_SHARE of the cloth it's wrapped, otherwise it holds it open.
     const wrapped: Tangle[] = []

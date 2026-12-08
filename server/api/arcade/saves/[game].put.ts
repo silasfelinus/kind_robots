@@ -10,6 +10,7 @@ import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import {
   isArcadeCloudKey,
+  isCampaignCloudKey,
   parseArcadeCloudSave,
 } from '~/server/utils/arcadeSaveCodec'
 
@@ -37,7 +38,7 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 413, message: 'Career save too large.' })
     const save = await parseArcadeCloudSave(game, input.save)
     if (
-      save === null ||
+      (save === null && !(input.save === null && isCampaignCloudKey(game))) ||
       (input.expectedRevision !== null &&
         (!Number.isSafeInteger(input.expectedRevision) ||
           (input.expectedRevision as number) < 0))
@@ -47,11 +48,13 @@ export default defineEventHandler(async (event) => {
     if (new TextEncoder().encode(payload).byteLength > MAX_BYTES)
       throw createError({ statusCode: 413, message: 'Career save too large.' })
 
+    // Retain explicit null tombstones with their revisions to prevent an offline resurrection.
+    const updatedAt = new Date()
     let revision = 0
     if (input.expectedRevision === null) {
       try {
         await prisma.arcadeCabinetSave.create({
-          data: { userId: user.id, gameSlug: game, payload },
+          data: { userId: user.id, gameSlug: game, payload, updatedAt },
         })
       } catch (error) {
         if ((error as { code?: string })?.code === 'P2002')
@@ -65,7 +68,7 @@ export default defineEventHandler(async (event) => {
       const prior = input.expectedRevision as number
       const updated = await prisma.arcadeCabinetSave.updateMany({
         where: { userId: user.id, gameSlug: game, revision: prior },
-        data: { payload, revision: { increment: 1 } },
+        data: { payload, revision: { increment: 1 }, updatedAt },
       })
       if (updated.count !== 1)
         throw createError({
@@ -74,7 +77,7 @@ export default defineEventHandler(async (event) => {
         })
       revision = prior + 1
     }
-    return { success: true, data: { revision } }
+    return { success: true, data: { revision, updatedAt } }
   } catch (error) {
     const failure = errorHandler(error)
     event.node.res.statusCode = failure.statusCode || 500

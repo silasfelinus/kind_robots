@@ -1741,7 +1741,9 @@ let spectrumRunOwner: number | null = null
 function keepSave(instance: ArcadePlayableInstance | null) {
   if (
     (props.slug === 'superkate-spectrum' ||
-      props.slug === 'save-the-plumber') &&
+      props.slug === 'save-the-plumber' ||
+      props.slug === 'rainbow-bullet-hell-space-princess' ||
+      props.slug === 'zuzu-ghost-trail') &&
     spectrumRunOwner !== (useUserStore().authenticatedUserId ?? null)
   )
     return
@@ -2819,6 +2821,7 @@ function onOnline() {
   void store.flushPending()
   if (props.slug === 'superkate-spectrum') void store.syncSuperkateCareer()
   if (props.slug === 'save-the-plumber') store.retryPlumberCareer()
+  void store.syncCampaignSlots(props.slug)
 }
 
 function releaseInterruptedInput() {
@@ -2924,6 +2927,7 @@ async function boot() {
   phase.value = machine.phase
   if (info.slug === 'superkate-spectrum') await store.syncSuperkateCareer()
   if (info.slug === 'save-the-plumber') await store.syncPlumberCareer()
+  await store.syncCampaignSlots(info.slug)
   if (generation !== bootGeneration) return
   if (titleArt) {
     titleArtReady = false
@@ -2992,7 +2996,9 @@ watch(
   ([owner], [previousOwner]) => {
     if (
       props.slug !== 'superkate-spectrum' &&
-      props.slug !== 'save-the-plumber'
+      props.slug !== 'save-the-plumber' &&
+      props.slug !== 'rainbow-bullet-hell-space-princess' &&
+      props.slug !== 'zuzu-ghost-trail'
     )
       return
     if (owner !== previousOwner) {
@@ -3000,8 +3006,10 @@ watch(
       void boot()
     } else if (props.slug === 'superkate-spectrum') {
       void store.syncSuperkateCareer()
-    } else {
+    } else if (props.slug === 'save-the-plumber') {
       store.retryPlumberCareer()
+    } else {
+      void store.syncCampaignSlots(props.slug)
     }
   },
 )

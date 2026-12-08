@@ -83,7 +83,9 @@ export function readStationSave(raw: unknown): StationSave | null {
     ...(Object.keys(species).length ? { species } : {}),
     ...(cleared ? { cleared } : {}),
     ...(shift ? { shift } : {}),
-    ...(Array.isArray(bestTimes) ? { bestTimes: [...bestTimes] as number[] } : {}),
+    ...(Array.isArray(bestTimes)
+      ? { bestTimes: [...bestTimes] as number[] }
+      : {}),
     ...(s.continued === true ? { continued: true } : {}),
   }
 }

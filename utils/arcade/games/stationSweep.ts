@@ -1287,7 +1287,12 @@ const MAX_SPORES = 8
 
 type SweepMode = 'orbit' | 'night' | 'speed' | 'versus'
 const SWEEP_MODES: readonly SweepMode[] = ['orbit', 'night', 'speed', 'versus']
-const SWEEP_NAMES = ['THE ORBIT LINE', 'NIGHT SHIFT', 'SPEED CLEAN', 'SWEEP-OFF']
+const SWEEP_NAMES = [
+  'THE ORBIT LINE',
+  'NIGHT SHIFT',
+  'SPEED CLEAN',
+  'SWEEP-OFF',
+]
 
 class StationSweep implements ArcadeGameInstance {
   score = 0
@@ -1301,8 +1306,11 @@ class StationSweep implements ArcadeGameInstance {
 
   private tick = 0
   private mode: SweepMode = 'orbit'
-  private modeMenu: { cursor: number; station: number; medals: boolean } | null =
-    null
+  private modeMenu: {
+    cursor: number
+    station: number
+    medals: boolean
+  } | null = null
   private bestTimes = new Array<number>(6).fill(0)
   private elapsed = 0
   private challengeWon = false
@@ -1408,7 +1416,11 @@ class StationSweep implements ArcadeGameInstance {
       this.sound.play('warn')
       return
     }
-    if (!Number.isInteger(station) || station < 1 || station > ORBIT_LINE.length)
+    if (
+      !Number.isInteger(station) ||
+      station < 1 ||
+      station > ORBIT_LINE.length
+    )
       return
     this.modeMenu = null
     this.mode = mode
@@ -5025,24 +5037,42 @@ class StationSweep implements ArcadeGameInstance {
   private renderModeMenu(g: CanvasRenderingContext2D) {
     const menu = this.modeMenu!
     hudPanel(g, 12, 12, W - 24, H - 24, RAMPS.teal)
-    drawText(g, menu.medals ? 'STATION MEDALS' : 'CHOOSE YOUR SHIFT', W / 2, 26, {
-      scale: 2,
-      align: 'center',
-      color: RAMPS.gold[4],
-      outline: INK,
-    })
+    drawText(
+      g,
+      menu.medals ? 'STATION MEDALS' : 'CHOOSE YOUR SHIFT',
+      W / 2,
+      26,
+      {
+        scale: 2,
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
     if (menu.medals) {
       ORBIT_LINE.forEach((plan, i) => {
         const y = 58 + i * 23
         const ticks = this.bestTimes[i] ?? 0
         const par = plan.clockSecs * 60
-        const medal = !ticks ? '---' : ticks <= par / 2 ? 'GOLD' : ticks <= par * 0.75 ? 'SILVER' : 'BRONZE'
+        const medal = !ticks
+          ? '---'
+          : ticks <= par / 2
+            ? 'GOLD'
+            : ticks <= par * 0.75
+              ? 'SILVER'
+              : 'BRONZE'
         drawText(g, plan.name, 24, y, { color: '#ffffff', outline: INK })
-        drawText(g, ticks ? `${medal} ${Math.ceil(ticks / 60)}S` : medal, W - 24, y, {
-          align: 'right',
-          color: RAMPS.gold[3],
-          outline: INK,
-        })
+        drawText(
+          g,
+          ticks ? `${medal} ${Math.ceil(ticks / 60)}S` : medal,
+          W - 24,
+          y,
+          {
+            align: 'right',
+            color: RAMPS.gold[3],
+            outline: INK,
+          },
+        )
       })
     } else {
       SWEEP_NAMES.forEach((name, i) => {
@@ -5082,7 +5112,10 @@ class StationSweep implements ArcadeGameInstance {
       const top = SPLIT_HUD + i * height
       const m = race.mops[0]!
       const width = race.decks[m.deck]!.width
-      const camX = width <= viewW ? (width - viewW) / 2 : Math.max(0, Math.min(width - viewW, m.x - viewW / 2))
+      const camX =
+        width <= viewW
+          ? (width - viewW) / 2
+          : Math.max(0, Math.min(width - viewW, m.x - viewW / 2))
       g.save()
       g.beginPath()
       g.rect(0, top, W, height)
@@ -5093,17 +5126,29 @@ class StationSweep implements ArcadeGameInstance {
       race.renderWorld(g, m.deck, camX, viewW)
       g.restore()
       hudPanel(g, 2, top + 2, W - 4, 12, RAMPS.night)
-      drawText(g, `P${i + 1}   D${m.deck + 1}   ${race.cleanPercentage()}% GOO FREE   ${race.decks.filter((d) => d.clean).length}/${race.decks.length} DECKS`, 6, top + 5, {
-        color: SEAT_COLORS[i],
-        outline: INK,
-      })
+      drawText(
+        g,
+        `P${i + 1}   D${m.deck + 1}   ${race.cleanPercentage()}% GOO FREE   ${race.decks.filter((d) => d.clean).length}/${race.decks.length} DECKS`,
+        6,
+        top + 5,
+        {
+          color: SEAT_COLORS[i],
+          outline: INK,
+        },
+      )
     })
     hudPanel(g, 2, 2, W - 4, SPLIT_HUD - 4, RAMPS.teal)
-    drawText(g, this.raceResult?.label ?? `SWEEP-OFF   ${Math.floor(this.elapsed / 60)}S`, W / 2, 7, {
-      align: 'center',
-      color: RAMPS.gold[4],
-      outline: INK,
-    })
+    drawText(
+      g,
+      this.raceResult?.label ?? `SWEEP-OFF   ${Math.floor(this.elapsed / 60)}S`,
+      W / 2,
+      7,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
   }
 
   /** Everything on one deck, in world coordinates; `camX`/`viewW` say what's in view. */

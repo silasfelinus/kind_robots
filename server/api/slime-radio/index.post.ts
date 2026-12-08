@@ -2,7 +2,7 @@ import { defineEventHandler, readBody } from 'h3'
 import { requireAdminApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
-import { toRadioDto } from '@/server/utils/slimeRadio'
+import { assertRadioStudioStation, toRadioDto } from '@/server/utils/slimeRadio'
 import {
   normalizeDoc,
   normalizeEntryFields,
@@ -14,6 +14,7 @@ export default defineEventHandler(async (event) => {
     await requireAdminApiUser(event)
     const body = ((await readBody(event)) ?? {}) as Record<string, unknown>
     const fields = normalizeEntryFields(body)
+    assertRadioStudioStation(fields.station)
     const base = slugify(`${fields.station}-${fields.title}`)
     let slug = base
     for (

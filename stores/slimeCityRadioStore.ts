@@ -9,7 +9,12 @@ import type {
   RadioScriptLine,
   RadioSegmentType,
 } from '~/utils/slimeCity/radio/doc'
-import type { RadioStation } from '~/utils/slimeCity/radio/stations'
+import { KIND_RADIO_FAMILIES, type KindRadioStation } from '~/utils/kindRadio/stations'
+import {
+  radioStudioDefaultStation,
+  radioStudioStation,
+  radioStudioStations,
+} from '~/utils/kindRadio/studio'
 import type { RadioVoiceCard } from '~/utils/slimeCity/radio/voices'
 
 export type RadioEntry = {
@@ -37,7 +42,7 @@ export type RadioEntry = {
 type ListData = {
   entries: RadioEntry[]
   segmentDurations: Record<string, number>
-  stations: RadioStation[]
+  stations: KindRadioStation[]
   voices: RadioVoiceCard[]
 }
 
@@ -54,7 +59,7 @@ export type RadioEntryDraft = Pick<
 
 export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
   const entries = ref<RadioEntry[]>([])
-  const stations = ref<RadioStation[]>([])
+  const stations = ref<KindRadioStation[]>([])
   const voices = ref<RadioVoiceCard[]>([])
   const segmentDurations = ref<Record<string, number>>({})
   const loading = ref(false)
@@ -62,6 +67,7 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
   const rendering = ref<Record<number, boolean>>({})
   const error = ref('')
   const notice = ref('')
+  const familyFilter = ref('slime-city')
   const stationFilter = ref('all')
   const kindFilter = ref<'all' | RadioEntryKind>('all')
   const selectedId = ref<number | null>(null)
@@ -71,9 +77,13 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
   const stationMode = ref(false)
   let pollTimer: ReturnType<typeof setTimeout> | null = null
 
+  const families = KIND_RADIO_FAMILIES
+  const familyStations = computed(() => radioStudioStations(familyFilter.value))
+  const familyStationIds = computed(() => new Set(familyStations.value.map((station) => station.id)))
   const filtered = computed(() =>
     entries.value.filter(
       (entry) =>
+        familyStationIds.value.has(entry.station) &&
         (stationFilter.value === 'all' ||
           entry.station === stationFilter.value) &&
         (kindFilter.value === 'all' || entry.kind === kindFilter.value),
@@ -101,6 +111,7 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
       .filter(
         (entry) =>
           entry.audioStatus === 'DONE' &&
+          familyStationIds.value.has(entry.station) &&
           (stationFilter.value === 'all' ||
             entry.station === stationFilter.value),
       )
@@ -109,6 +120,23 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
           a.station.localeCompare(b.station) || a.sortOrder - b.sortOrder,
       ),
   )
+
+  function selectVisibleEntry() {
+    if (!filtered.value.some((entry) => entry.id === selectedId.value)) {
+      selectedId.value = filtered.value[0]?.id ?? null
+    }
+  }
+
+  function setFamily(family: string) {
+    familyFilter.value = family
+    stationFilter.value = 'all'
+    selectVisibleEntry()
+  }
+
+  function setStation(station: string) {
+    stationFilter.value = station
+    selectVisibleEntry()
+  }
 
   function stationName(id: string): string {
     const station = stations.value.find((item) => item.id === id)
@@ -149,9 +177,7 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
     stations.value = response.data.stations
     voices.value = response.data.voices
     segmentDurations.value = response.data.segmentDurations
-    if (selectedId.value === null && entries.value.length) {
-      selectedId.value = entries.value[0]?.id ?? null
-    }
+    selectVisibleEntry()
     schedulePoll()
   }
 
@@ -177,7 +203,19 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
   async function create(kind: RadioEntryKind) {
     saving.value = true
     error.value = ''
-    const station = stationFilter.value === 'all' ? 'kslm' : stationFilter.value
+    const station = radioStudioDefaultStation(
+      familyFilter.value,
+      stationFilter.value,
+    )
+    if (!station) {
+      saving.value = false
+      error.value = 'Choose a generated station first.'
+      return
+    }
+    const stationInfo = radioStudioStation(station)
+    const stationName = stationInfo?.name ?? station
+    const host = voices.value.find((card) => card.name === stationInfo?.host)
+    const speaker = host?.id ?? (station === 'kslm' ? 'mother-static' : '')
     const doc: RadioEntryDoc =
       kind === 'song'
         ? {
@@ -190,12 +228,9 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
             keyscale: 'E minor',
           }
         : {
-            script: [
-              {
-                speaker: 'mother-static',
-                text: 'You are listening to Slime City Radio.',
-              },
-            ],
+            script: speaker
+              ? [{ speaker, text: `You are listening to ${stationName}.` }]
+              : [],
           }
     const response = await performFetch<{ entry: RadioEntry }>(
       '/api/slime-radio',
@@ -206,11 +241,8 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
           station,
           title: kind === 'song' ? 'New song' : 'New segment',
           segmentType: kind === 'segment' ? 'skit' : null,
-          genre: kind === 'song' ? 'Punk rock' : 'Skit',
-          styleTags:
-            kind === 'song'
-              ? 'punk rock, distorted guitars, raspy female vocals, 150 bpm'
-              : '',
+          genre: kind === 'song' ? '' : 'Skit',
+          styleTags: '',
           pitch: 'Why this one is awesome.',
           doc,
         }),
@@ -239,7 +271,7 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
       return
     }
     entries.value = entries.value.filter((entry) => entry.id !== id)
-    selectedId.value = entries.value[0]?.id ?? null
+    selectVisibleEntry()
   }
 
   async function render(id: number, force = false) {
@@ -319,6 +351,11 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
     rendering,
     error,
     notice,
+    families,
+    familyFilter,
+    familyStations,
+    setFamily,
+    setStation,
     stationFilter,
     kindFilter,
     selectedId,

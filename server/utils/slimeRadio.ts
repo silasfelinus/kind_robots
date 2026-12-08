@@ -22,7 +22,8 @@ import {
   RADIO_LIMITS,
   scriptCharacters,
 } from '~/utils/slimeCity/radio/doc'
-import { RADIO_SEEDS } from '~/utils/slimeCity/radio/seeds'
+import { missingRadioStudioSeeds } from '~/utils/kindRadio/seeds'
+import { radioStudioStation } from '~/utils/kindRadio/studio'
 import { lineInstructions, voiceCard } from '~/utils/slimeCity/radio/voices'
 import {
   assembleWav,
@@ -72,6 +73,12 @@ export function readRadioEntryId(event: H3Event): number {
   return id
 }
 
+export function assertRadioStudioStation(station: string): void {
+  if (!radioStudioStation(station)) {
+    throw createError({ statusCode: 400, message: 'Unknown generated radio station.' })
+  }
+}
+
 export function entryKind(row: { kind: string }): RadioEntryKind {
   return row.kind === 'segment' ? 'segment' : 'song'
 }
@@ -107,7 +114,7 @@ export async function ensureRadioSeeds(): Promise<number> {
     select: { slug: true },
   })
   const have = new Set(existing.map((row) => row.slug))
-  const missing = RADIO_SEEDS.filter((seed) => !have.has(seed.slug))
+  const missing = missingRadioStudioSeeds(have)
   if (!missing.length) return 0
   await prisma.slimeRadioEntry.createMany({
     data: missing.map((seed) => ({

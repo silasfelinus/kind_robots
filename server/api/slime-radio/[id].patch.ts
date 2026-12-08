@@ -3,6 +3,7 @@ import { requireAdminApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
 import {
+  assertRadioStudioStation,
   entryKind,
   readRadioEntryId,
   toRadioDto,
@@ -37,6 +38,7 @@ export default defineEventHandler(async (event) => {
         styleTags: current.styleTags,
       },
     )
+    assertRadioStudioStation(fields.station)
     const row = await prisma.slimeRadioEntry.update({
       where: { id },
       data: {

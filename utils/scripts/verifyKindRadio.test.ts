@@ -21,6 +21,9 @@ import {
   spotifyCard,
 } from '../kindRadio/spotify'
 import { RADIO_STATIONS } from '../slimeCity/radio/stations'
+import { RADIO_SEEDS } from '../slimeCity/radio/seeds'
+import { missingRadioStudioSeeds, RADIO_STUDIO_SEEDS_BY_FAMILY } from '../kindRadio/seeds'
+import { RADIO_STUDIO_STATIONS, radioStudioDefaultStation, radioStudioProjectSlug, radioStudioStation, radioStudioStations } from '../kindRadio/studio'
 import {
   KIND_RADIO_ART_JOBS,
   kindRadioArtUrl,
@@ -48,6 +51,36 @@ for (const station of KIND_RADIO_STATIONS) {
     )
   }
 }
+
+assert.equal(RADIO_STUDIO_STATIONS.length, 30)
+assert.equal(radioStudioStation('kind-spotify'), null)
+assert.equal(radioStudioStation('not-real'), null)
+assert.equal(radioStudioDefaultStation('house', 'all'), 'kind-fm')
+assert.equal(radioStudioDefaultStation('zuzu', 'kslm'), 'kdst-dust-devil')
+assert.equal(radioStudioDefaultStation('zuzu', 'ronin-hour'), 'ronin-hour')
+assert.equal(radioStudioDefaultStation('unknown', 'all'), null)
+assert.equal(radioStudioStations('slime-city').length, 6)
+assert.equal(radioStudioProjectSlug('kslm'), 'slime-city')
+assert.equal(radioStudioProjectSlug('kind-fm'), 'kind-radio')
+assert.deepEqual(RADIO_STUDIO_SEEDS_BY_FAMILY['slime-city'], RADIO_SEEDS)
+const studioSeeds = missingRadioStudioSeeds(new Set())
+assert.equal(new Set(studioSeeds.map((seed) => seed.slug)).size, studioSeeds.length)
+for (const family of KIND_RADIO_FAMILIES) {
+  const seeds = RADIO_STUDIO_SEEDS_BY_FAMILY[family.id] ?? []
+  assert.ok(seeds.length, `${family.id}: missing seed catalog`)
+  for (const seed of seeds) {
+    assert.equal(radioStudioStation(seed.station)?.family, family.id)
+  }
+}
+assert.deepEqual(
+  missingRadioStudioSeeds(new Set(studioSeeds.map((seed) => seed.slug))),
+  [],
+  'existing slugs are never reseeded',
+)
+assert.deepEqual(
+  missingRadioStudioSeeds(new Set(RADIO_SEEDS.map((seed) => seed.slug))),
+  studioSeeds.filter((seed) => radioStudioStation(seed.station)?.family !== 'slime-city'),
+)
 
 const familyIds = new Set<string>()
 for (const family of KIND_RADIO_FAMILIES) {

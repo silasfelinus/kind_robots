@@ -71,6 +71,16 @@ import {
   cottageRuns,
   type CottageRun,
   TINKERS_COTTAGE,
+  BEEKEEPERS_COTTAGE,
+  HONEY_CEILING_Y,
+  HONEY_FALL_SPEED,
+  HONEY_FLOOR_Y,
+  HONEY_ROUND_FRAMES,
+  HONEY_STRONG,
+  HONEY_VENT_X,
+  honeyLanterns,
+  honeyLives,
+  type HoneyLantern,
   optionalCourse,
   optionalCourseAtNode,
   hushRoomWidth,
@@ -155,6 +165,7 @@ import { PLUMBER_WORLDS, type PlumberWorld } from './savePlumberWorlds'
 import { ENDLESS_PAD, buildEndlessZone } from './savePlumberEndless'
 import type { MusicLoop } from '../sound'
 import {
+  PLUMBER_ACTION_CUES,
   PLUMBER_BOSS_MUSIC,
   PLUMBER_JUMP_NOTES,
   PLUMBER_LAND_NOTES,
@@ -238,6 +249,10 @@ const PINNED = 45
  */
 const HALF = 9
 const TALL = 20
+/** The honey jar she holds over her head in the Beekeeper's Cottage. */
+const HONEY_JAR_TALL = 14
+/** How far off the jar's centre a falling honey lantern still drops in. */
+const HONEY_CATCH = 14
 /** Her sprite's height in pixels (before her roster scale). */
 const HERO_SPRITE = 36
 const START_LIVES = 3
@@ -688,12 +703,24 @@ export type Springfruit = {
    * regrows like springfruit, but it casts light and she never bounces on it.
    */
   lantern?: true
+  /** Ticks a lantern has burned in damp air (StageDef.lanternFlicker). */
+  burn?: number
 }
 
 /** Light radius, in pixels, of a carried moss lantern; wider than her own glow. */
 export const CARRY_LANTERN_GLOW = 132
 /** Light radius of a moss lantern set down or in flight. */
 export const RESTING_LANTERN_GLOW = 64
+/** Ticks a crumbling root (StageDef.crumblingRoots) holds her before it gives way. */
+export const ROOT_CRUMBLE_TICKS = 22
+/** Ticks before a crumbled root grows back. */
+export const ROOT_REGROW_TICKS = 150
+/** Unlit ticks before a withdrawn root curtain creeps back. */
+export const ROOT_CURTAIN_CREEP = 18
+/** Ticks between the alcove hare's thumps. */
+export const HARE_THUMP_PERIOD = 70
+/** How far, in pixels, the alcove hare's thump carries. */
+export const HARE_HEARING = 20 * TILE
 type Cargo = {
   x: number
   /** Where its crates start falling from. */
@@ -779,16 +806,17 @@ function drawCarryLantern(
   x: number,
   y: number,
   tick: number,
+  light = 1,
 ) {
-  const flicker = 0.85 + 0.15 * Math.sin(tick / 6)
+  const flicker = (0.85 + 0.15 * Math.sin(tick / 6)) * light
   g.save()
   g.fillStyle = `rgba(190, 255, 150, ${0.35 * flicker})`
   g.beginPath()
   g.arc(x, y - 9, 11, 0, Math.PI * 2)
   g.fill()
-  g.fillStyle = '#9fe36a'
+  g.fillStyle = light > 0 ? '#9fe36a' : '#4d5b45'
   g.beginPath()
-  g.arc(x, y - 9, 5 * flicker, 0, Math.PI * 2)
+  g.arc(x, y - 9, Math.max(2.5, 5 * flicker), 0, Math.PI * 2)
   g.fill()
   g.strokeStyle = '#4a3b2a'
   g.lineWidth = 2
@@ -802,6 +830,94 @@ function drawCarryLantern(
   g.fillStyle = '#4a3b2a'
   g.fillRect(x - 7, y - 2, 14, 2)
   g.restore()
+}
+
+/** A crumbling root span tile at (x, y): twisted bark strands over a gap. */
+function drawCrumblingRoot(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  col: number,
+) {
+  const wobble = (col * 7) % 3
+  g.fillStyle = '#5a3f27'
+  g.fillRect(x, y + 2, TILE, 7)
+  g.fillStyle = '#7b5a37'
+  g.fillRect(x, y + 3 + wobble, TILE, 2)
+  g.fillStyle = '#3f2a19'
+  g.fillRect(x + 2, y + 9, 2, 4 + wobble)
+  g.fillRect(x + 10, y + 9, 2, 3)
+  g.fillStyle = '#a3c97a'
+  g.fillRect(x + 5 + wobble, y + 1, 3, 1)
+}
+
+/** Cracks spreading through a root span as it gives way (share 0 to 1). */
+function drawRootCracks(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  share: number,
+) {
+  g.strokeStyle = `rgba(255, 226, 170, ${0.4 + 0.5 * share})`
+  g.lineWidth = 1
+  g.beginPath()
+  g.moveTo(x + 4, y + 2)
+  g.lineTo(x + 7, y + 6)
+  if (share > 0.4) g.lineTo(x + 12, y + 4)
+  if (share > 0.7) g.lineTo(x + 14, y + 9)
+  g.stroke()
+}
+
+/** One cell of a hanging root curtain: knotted strands, thick at the top. */
+function drawRootCurtainCell(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  seed: number,
+  tick: number,
+) {
+  g.fillStyle = 'rgba(46, 30, 18, 0.9)'
+  g.fillRect(x + 1, y, TILE - 2, TILE)
+  for (let k = 0; k < 4; k++) {
+    const sway = Math.sin(tick / 30 + seed + k) * 1.2
+    g.fillStyle = k % 2 ? '#6e4c2c' : '#8a6238'
+    g.fillRect(x + 2 + k * 3.5 + sway, y, 2, TILE)
+  }
+  g.fillStyle = '#9bc46d'
+  g.fillRect(x + 3 + (seed % 9), y + 5, 2, 2)
+}
+
+/** A cider barrel two tiles square, its top-left at (x, y). */
+function drawCiderBarrel(g: CanvasRenderingContext2D, x: number, y: number) {
+  const w = TILE * 2
+  g.fillStyle = '#7a4a26'
+  g.beginPath()
+  g.ellipse(x + w / 2, y + w / 2, w / 2 - 1, w / 2, 0, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = '#94603a'
+  g.fillRect(x + 4, y + 3, w - 8, w - 6)
+  g.fillStyle = '#3b3533'
+  g.fillRect(x + 3, y + 7, w - 6, 3)
+  g.fillRect(x + 3, y + w - 10, w - 6, 3)
+  g.fillStyle = '#c99a5a'
+  g.beginPath()
+  g.arc(x + w / 2, y + w / 2, 3, 0, Math.PI * 2)
+  g.fill()
+}
+
+/** A root grown as a bridge in Roots Wake, at the tile (x, y). */
+function drawWakeRoot(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  col: number,
+) {
+  g.fillStyle = '#6f8f3a'
+  g.fillRect(x, y, TILE, 5)
+  g.fillStyle = '#b8e07a'
+  g.fillRect(x, y, TILE, 2)
+  g.fillStyle = '#4c6427'
+  g.fillRect(x + ((col * 5) % 12), y + 5, 2, 4)
 }
 
 /** A ripe springfruit resting on (x, y): a blushed apricot with a leaf. */
@@ -1032,6 +1148,28 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The stock on which Madame Pressure last re-pressurized a missed pick. */
   cottageRetry = 0
   private cottageNoticeUntil = 0
+  /** World 3 courses cleared when a Beekeeper's Cottage round last paid out. */
+  beekeeper = 0
+  honeyRun = false
+  /** The honey round under way in the Beekeeper's Cottage. */
+  honeyRound: {
+    frame: number
+    schedule: readonly HoneyLantern[]
+    next: number
+    falling: { x: number; y: number }[]
+    splats: { x: number; until: number }[]
+    caught: number
+    missed: number
+    /** Whether this round can pay: stocked, and room in the Tool Roll. */
+    paying: boolean
+  } | null = null
+  /** What the last honey round paid, for the results banner. */
+  honeyOutcome: {
+    caught: number
+    lives: number
+    item: PlumberTool | null
+    result: 'paid' | 'quiet' | 'full'
+  } | null = null
   secrets = new Set<string>()
   deaths = 0
   private playFrames = 0
@@ -1146,6 +1284,28 @@ export class PlumberRun implements ArcadeGameInstance {
   private lanternValve = false
   /** Whether a lantern's light has revealed this visit's Bypass Valve. */
   bypassValveSeen = false
+  /** Light-shy root curtains (StageDef.rootCurtains) and their state. */
+  rootCurtains: {
+    col: number
+    top: number
+    bottom: number
+    open: boolean
+    unlit: number
+  }[] = []
+  private plateLocks: { from: number; to: number }[] = []
+  /** Whether each StageDef.plateLocks lock is open. */
+  plateLockOpen: boolean[] = []
+  private crumblingRoots = false
+  /** Crumbled root cells and the ticks until each grows back. */
+  regrowingRoots = new Map<number, number>()
+  private lanternFlicker: StageDef['lanternFlicker']
+  private hareAlcove: StageDef['hareAlcove']
+  private ciderBarrels: { col: number; row: number }[] = []
+  private hareThumpTick = -HARE_THUMP_PERIOD
+  /** Hare thumps loud enough for her to hear this visit. */
+  hareThumpsHeard = 0
+  /** Loudness (0 to 1) of the last hare thump she heard; 0 out of earshot. */
+  hareThumpVolume = 0
   private clearExit: 'normal' | 'secret' = 'normal'
   /** Which exit ended the stage now clearing. */
   get clearedExit(): 'normal' | 'secret' {
@@ -1473,6 +1633,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.spareHeart = slot?.spareHeart === true
     this.cottage = slot?.cottage ?? 0
     this.cottageRetry = slot?.cottageRetry ?? 0
+    this.beekeeper = slot?.beekeeper ?? 0
     this.secrets = new Set(slot?.secrets ?? [])
     this.deaths = slot?.deaths ?? 0
     this.worldWatch = null
@@ -1530,6 +1691,7 @@ export class PlumberRun implements ArcadeGameInstance {
       ...(this.spareHeart ? { spareHeart: true as const } : {}),
       ...(this.cottage ? { cottage: this.cottage } : {}),
       ...(this.cottageRetry ? { cottageRetry: this.cottageRetry } : {}),
+      ...(this.beekeeper ? { beekeeper: this.beekeeper } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
       ...extra,
     }
@@ -1845,6 +2007,12 @@ export class PlumberRun implements ArcadeGameInstance {
       this.setMode('intro', 150)
       return
     }
+    if (node.id === BEEKEEPERS_COTTAGE.code) {
+      this.sound.play('level')
+      this.loadDef(BEEKEEPERS_COTTAGE)
+      this.setMode('intro', 150)
+      return
+    }
     const optional = optionalCourseAtNode(node.id)
     if (optional) {
       this.sound.play('level')
@@ -2066,8 +2234,10 @@ export class PlumberRun implements ArcadeGameInstance {
     const last = this.stageIndex + 1 >= CAMPAIGN.length
     if (this.autopilot)
       return this.beginDemoStage(last ? 0 : this.stageIndex + 1)
-    if (this.cottageRun) {
-      this.mapNodeId = TINKERS_COTTAGE.code
+    if (this.cottageRun || this.honeyRun) {
+      this.mapNodeId = (
+        this.honeyRun ? BEEKEEPERS_COTTAGE : TINKERS_COTTAGE
+      ).code
       return this.enterMap()
     }
     const node = stageNode(this.stage.code)
@@ -2134,6 +2304,21 @@ export class PlumberRun implements ArcadeGameInstance {
     this.chapelCacheRun = def.chapelCache === true
     this.cottageRun = def === TINKERS_COTTAGE
     this.cottageOutcome = null
+    this.honeyRun = def === BEEKEEPERS_COTTAGE
+    this.honeyOutcome = null
+    this.honeyRound = this.honeyRun
+      ? {
+          frame: 0,
+          schedule: honeyLanterns(this.worldThreeClears),
+          next: 0,
+          falling: [],
+          splats: [],
+          caught: 0,
+          missed: 0,
+          paying:
+            this.honeyStocked && this.toolRoll.length < TOOL_ROLL_CAPACITY,
+        }
+      : null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
     this.fermentDoors = def.fermentDoors === true
@@ -2473,6 +2658,21 @@ export class PlumberRun implements ArcadeGameInstance {
     this.secretWheelRequired = !!def.secretWheel
     this.lanternValve = def.lanternValve === true
     this.bypassValveSeen = false
+    this.rootCurtains = (def.rootCurtains ?? []).map((curtain) => ({
+      ...curtain,
+      open: false,
+      unlit: 0,
+    }))
+    this.plateLocks = def.plateLocks ?? []
+    this.plateLockOpen = this.plateLocks.map(() => this.autopilot)
+    this.crumblingRoots = def.crumblingRoots === true
+    this.regrowingRoots.clear()
+    this.lanternFlicker = def.lanternFlicker
+    this.hareAlcove = def.hareAlcove
+    this.ciderBarrels = def.ciderBarrels ?? []
+    this.hareThumpsHeard = 0
+    this.hareThumpVolume = 0
+    this.hareThumpTick = -HARE_THUMP_PERIOD
     this.secretGoal = def.secretExit
       ? {
           x: def.secretExit.col * TILE + TILE / 2,
@@ -2869,8 +3069,21 @@ export class PlumberRun implements ArcadeGameInstance {
     if (row < 0 || row >= this.stage.rows) return 0
     const s = this.solid[row * this.stage.cols + col]!
     if (s === SOLID_BRIDGE && !this.bridgeLit(this.clock ?? this.tick)) return 0
-    if (s === SOLID_SLUICE && this.sluiceOpen) return 0
+    if (s === SOLID_SLUICE && this.sluiceOpenAt(col)) return 0
     return s
+  }
+
+  /** Whether the sluice cells in a column are lifted (by their own lock). */
+  sluiceOpenAt(col: number): boolean {
+    const lock = this.plateLockAt(col)
+    return lock < 0 ? this.sluiceOpen : this.plateLockOpen[lock] === true
+  }
+
+  private plateLockAt(col: number): number {
+    if (!this.plateLocks.length) return -1
+    return this.plateLocks.findIndex(
+      (lock) => col >= lock.from && col <= lock.to,
+    )
   }
 
   bridgeLit(t: number): boolean {
@@ -3554,6 +3767,8 @@ export class PlumberRun implements ArcadeGameInstance {
     const feet = hero.y + TALL
     const gurgle = this.gurgle
     let all = true
+    let stagePlates = 0
+    const locks = this.plateLocks.map(() => true)
     for (const plate of this.plates) {
       const was = plate.down
       plate.down =
@@ -3572,14 +3787,32 @@ export class PlumberRun implements ArcadeGameInstance {
             Math.abs(fruit.y - plate.y) < 4,
         )
       if (plate.down && !was) this.sound.play('pickup')
+      const lock = this.plateLockAt(Math.floor(plate.x / TILE))
+      if (lock >= 0) {
+        if (!plate.down) locks[lock] = false
+        continue
+      }
+      stagePlates++
       if (!plate.down) all = false
     }
-    if (all) {
+    if (all && stagePlates) {
       if (!this.sluiceOpen) this.sound.play('extra')
       this.sluiceOpen = true
     } else if (this.sluiceOpen && !this.overlapsSluice()) {
       this.sluiceOpen = false
     }
+    locks.forEach((weighed, lock) => {
+      const open = weighed || this.autopilot
+      if (open && !this.plateLockOpen[lock]) {
+        this.plateLockOpen[lock] = true
+        this.sound.play('extra')
+      } else if (
+        !open &&
+        this.plateLockOpen[lock] &&
+        !this.overlapsSluice(lock)
+      )
+        this.plateLockOpen[lock] = false
+    })
   }
 
   /**
@@ -3593,7 +3826,7 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.solidAt(col, row) === SOLID_CRATE
   }
 
-  private overlapsSluice(): boolean {
+  private overlapsSluice(lock = -1): boolean {
     const hero = this.hero
     const left = Math.floor((hero.x - HALF) / TILE)
     const right = Math.floor((hero.x + HALF - 1) / TILE)
@@ -3606,10 +3839,22 @@ export class PlumberRun implements ArcadeGameInstance {
           col < this.stage.cols &&
           row >= 0 &&
           row < this.stage.rows &&
-          this.solid[row * this.stage.cols + col] === SOLID_SLUICE
+          this.solid[row * this.stage.cols + col] === SOLID_SLUICE &&
+          this.plateLockAt(col) === lock
         )
           return true
     return false
+  }
+
+  /** Whether her body overlaps the tile at (col, row). */
+  private heroOverlapsCell(col: number, row: number): boolean {
+    const hero = this.hero
+    return (
+      hero.x + HALF > col * TILE &&
+      hero.x - HALF < (col + 1) * TILE &&
+      hero.y + TALL > row * TILE &&
+      hero.y < (row + 1) * TILE
+    )
   }
 
   private get mounted(): boolean {
@@ -3804,6 +4049,10 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private updatePlay(keys: InputFrame) {
     if (this.upsideParlour) return this.updateCeilingLoop(keys)
+    if (this.honeyRun) {
+      this.updateHoneyRound()
+      if (this.mode !== 'play') return
+    }
     this.updatePlatforms()
     this.updateLowTide()
     this.updateReservoir()
@@ -4063,6 +4312,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateOrchard()
     this.updateKeys()
     this.updateFruits()
+    this.updateRootcellar()
     this.revealBypassValve()
     this.collectAirCanisters()
     this.updateFoes(prevBottom)
@@ -4843,11 +5093,96 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** World 1 courses cleared so far: each new one restocks the cottage. */
   get worldOneClears(): number {
+    return this.worldClears(1)
+  }
+
+  /** World 3 courses cleared so far: each new one restocks the beehives. */
+  get worldThreeClears(): number {
+    return this.worldClears(3)
+  }
+
+  private worldClears(world: number): number {
     const cleared = new Set([...this.done, ...this.secrets])
-    return worldMap(1).nodes.filter(
+    return worldMap(world).nodes.filter(
       (node) =>
         node.kind !== 'start' && node.kind !== 'bonus' && cleared.has(node.id),
     ).length
+  }
+
+  /** The beehives are full: a World 3 course cleared since the last paid round. */
+  get honeyStocked(): boolean {
+    return this.worldThreeClears > this.beekeeper
+  }
+
+  /**
+   * One frame of the honey round: lanterns drop from the hive vents on the
+   * seeded beat, a lantern that meets the jar over her head is caught, and one
+   * that reaches the floorboards splats. When the round's time is up and the
+   * last lantern has landed, it pays out and shows the results.
+   */
+  private updateHoneyRound() {
+    const round = this.honeyRound
+    if (!round) return
+    round.frame++
+    const due = round.schedule[round.next]
+    if (due && round.frame >= due.at) {
+      round.falling.push({ x: HONEY_VENT_X[due.vent]!, y: HONEY_CEILING_Y + 6 })
+      round.next++
+    }
+    const hero = this.hero
+    const mouth = hero.y - HONEY_JAR_TALL
+    round.falling = round.falling.filter((lantern) => {
+      lantern.y += HONEY_FALL_SPEED
+      const inJar =
+        Math.abs(lantern.x - hero.x) <= HONEY_CATCH &&
+        lantern.y >= mouth - 4 &&
+        lantern.y <= mouth + 8
+      if (inJar) {
+        round.caught++
+        this.sound.play('pickup')
+        return false
+      }
+      if (lantern.y + 5 < HONEY_FLOOR_Y) return true
+      round.missed++
+      round.splats.push({ x: lantern.x, until: this.tick + 40 })
+      return false
+    })
+    round.splats = round.splats.filter((splat) => splat.until > this.tick)
+    if (
+      round.frame >= HONEY_ROUND_FRAMES &&
+      round.next >= round.schedule.length &&
+      !round.falling.length
+    )
+      this.finishHoneyRound()
+  }
+
+  /** Pay the round (once per stock, as in Tinker's Cottage) and show it. */
+  private finishHoneyRound() {
+    const round = this.honeyRound!
+    const caught = round.caught
+    if (!round.paying) {
+      this.honeyOutcome = {
+        caught,
+        lives: 0,
+        item: null,
+        result: this.honeyStocked ? 'full' : 'quiet',
+      }
+      playPlumberCue(this.sound, 'portal')
+    } else {
+      const lives = honeyLives(caught)
+      const item: PlumberTool | null =
+        caught >= HONEY_STRONG && this.toolRoll.length < TOOL_ROLL_CAPACITY
+          ? 'spare-heart'
+          : null
+      this.lives = Math.min(99, this.lives + lives)
+      if (item) this.toolRoll.push(item)
+      this.beekeeper = this.worldThreeClears
+      this.honeyOutcome = { caught, lives, item, result: 'paid' }
+      if (lives || item) playPlumberCue(this.sound, 'extraLife')
+      else this.sound.play('warn')
+    }
+    this.clearExit = 'normal'
+    this.setMode('clear', 200)
   }
 
   /** The cottage has a prize waiting: a World 1 course cleared since her last pick. */
@@ -5581,14 +5916,159 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   /** Where each carryable moss lantern glows from, and how far. */
-  lanternGlows(): { x: number; y: number; r: number }[] {
+  lanternGlows(): { x: number; y: number; r: number; left: number }[] {
     return this.fruits
-      .filter((fruit) => fruit.lantern)
+      .filter((fruit) => fruit.lantern && !this.lanternDimmed(fruit))
       .map((fruit) => ({
         x: fruit.x,
         y: fruit.y - 10,
         r: fruit.state === 'held' ? CARRY_LANTERN_GLOW : RESTING_LANTERN_GLOW,
+        left: this.lanternBurnLeft(fruit),
       }))
+  }
+
+  /** Share (0 to 1) of a lantern's damp-air burn still left; 1 if unburned. */
+  lanternBurnLeft(fruit: Springfruit): number {
+    const ticks = this.lanternFlicker?.ticks
+    if (!ticks || !fruit.lantern) return 1
+    return Math.max(0, 1 - (fruit.burn ?? 0) / ticks)
+  }
+
+  /** A lantern burned down in damp air casts no light until it relights. */
+  lanternDimmed(fruit: Springfruit): boolean {
+    return !!fruit.lantern && this.lanternBurnLeft(fruit) <= 0
+  }
+
+  /** 3-2 Rootcellar's lantern-and-root mechanics, once per tick of play. */
+  private updateRootcellar() {
+    this.burnLanterns()
+    this.swayRootCurtains()
+    this.regrowRoots()
+    this.thumpHare()
+    this.wakeRoots()
+  }
+
+  /** Damp air burns a carried lantern down; out of it, a lantern relights. */
+  private burnLanterns() {
+    const damp = this.lanternFlicker
+    if (!damp) return
+    const left = damp.from * TILE
+    const right = (damp.to + 1) * TILE
+    for (const fruit of this.fruits) {
+      if (!fruit.lantern) continue
+      if (fruit.x < left || fruit.x >= right) {
+        fruit.burn = 0
+        continue
+      }
+      if (fruit.state !== 'held' || (fruit.burn ?? 0) >= damp.ticks) continue
+      fruit.burn = (fruit.burn ?? 0) + 1
+      if (fruit.burn === damp.ticks) this.sound.play('warn')
+    }
+  }
+
+  /** Root curtains withdraw from lantern light and creep back without it. */
+  private swayRootCurtains() {
+    for (const curtain of this.rootCurtains) {
+      let lit = this.autopilot
+      for (let row = curtain.top; !lit && row <= curtain.bottom; row++)
+        lit = this.lanternLit(
+          curtain.col * TILE + TILE / 2,
+          row * TILE + TILE / 2,
+        )
+      curtain.unlit = lit ? 0 : curtain.unlit + 1
+      const open = lit || (curtain.open && curtain.unlit < ROOT_CURTAIN_CREEP)
+      if (open === curtain.open) continue
+      if (!open && this.curtainOccupied(curtain)) continue
+      curtain.open = open
+      for (let row = curtain.top; row <= curtain.bottom; row++)
+        this.setSolid(curtain.col, row, open ? 0 : SOLID_BLOCK)
+      if (open && !this.autopilot) this.sound.play('pop')
+    }
+  }
+
+  private curtainOccupied(curtain: {
+    col: number
+    top: number
+    bottom: number
+  }): boolean {
+    for (let row = curtain.top; row <= curtain.bottom; row++)
+      if (this.heroOverlapsCell(curtain.col, row)) return true
+    const left = curtain.col * TILE
+    const right = left + TILE
+    return this.fruits.some(
+      (fruit) =>
+        fruit.state !== 'held' &&
+        fruit.x + 7 > left &&
+        fruit.x - 7 < right &&
+        fruit.y > curtain.top * TILE &&
+        fruit.y - 14 < (curtain.bottom + 1) * TILE,
+    )
+  }
+
+  /** Crumbled roots grow back, unless she stands in their way. */
+  private regrowRoots() {
+    if (!this.regrowingRoots.size) return
+    const cols = this.stage.cols
+    for (const [cell, left] of this.regrowingRoots) {
+      if (left > 1) {
+        this.regrowingRoots.set(cell, left - 1)
+        continue
+      }
+      if (this.heroOverlapsCell(cell % cols, Math.floor(cell / cols))) continue
+      this.solid[cell] = SOLID_FRAGILE_ICE
+      this.regrowingRoots.delete(cell)
+    }
+  }
+
+  /** The alcove hare thumps; within earshot, louder the nearer she stands. */
+  private thumpHare() {
+    const alcove = this.hareAlcove
+    if (!alcove || this.tick - this.hareThumpTick < HARE_THUMP_PERIOD) return
+    this.hareThumpTick = this.tick
+    const x = (alcove.hare.col + 0.5) * TILE
+    const y = (alcove.hare.row + 1) * TILE
+    const distance = Math.hypot(this.hero.x - x, this.hero.y + TALL - y)
+    this.hareThumpVolume =
+      distance > HARE_HEARING ? 0 : 1 - (0.8 * distance) / HARE_HEARING
+    if (!this.hareThumpVolume) return
+    this.hareThumpsHeard++
+    const cue = PLUMBER_ACTION_CUES.hareThump
+    if (!this.sound.playNotes) this.sound.play(cue.fallback)
+    else
+      this.sound.playNotes(
+        cue.notes.map((note) => ({
+          ...note,
+          vol: (note.vol ?? 0.05) * this.hareThumpVolume,
+        })),
+      )
+  }
+
+  /** Roots Wake: root spans grow wherever lantern light reaches them. */
+  private wakeRoots() {
+    const spans = this.wildwaterActive ? this.wildwater?.rootsWake : undefined
+    if (!spans) return
+    const hero = this.hero
+    for (const span of spans)
+      for (let col = span.from; col <= span.to; col++) {
+        const cell = span.row * this.stage.cols + col
+        const lit = this.lanternLit(
+          col * TILE + TILE / 2,
+          span.row * TILE + TILE / 2,
+        )
+        if (lit) {
+          this.addWildwaterTile(col, span.row, SOLID_LEDGE)
+          continue
+        }
+        const underfoot =
+          this.ground &&
+          Math.abs(hero.y + TALL - span.row * TILE) < 2 &&
+          hero.x + HALF > col * TILE &&
+          hero.x - HALF < (col + 1) * TILE
+        if (this.wildwaterCells.has(cell) && !underfoot) {
+          this.solid[cell] = 0
+          this.wildwaterCells.delete(cell)
+        }
+      }
   }
 
   /** The secret exit can be seen and used (a lantern valve once lit). */
@@ -7461,7 +7941,9 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private crackIce() {
-    if (!this.ground) return
+    // The autopilot cannot keep moving the way a player must on crumbling
+    // roots, so they hold for it (like its pilot-only ledges elsewhere).
+    if (!this.ground || (this.crumblingRoots && this.autopilot)) return
     const row = Math.floor((this.hero.y + TALL + 2) / TILE)
     for (const col of [
       Math.floor((this.hero.x - HALF + 2) / TILE),
@@ -7470,9 +7952,10 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.solidAt(col, row) !== SOLID_FRAGILE_ICE) continue
       const id = row * this.stage.cols + col
       const next = (this.fragileIce.get(id) ?? 0) + 1
-      if (next >= 42) {
+      if (next >= (this.crumblingRoots ? ROOT_CRUMBLE_TICKS : 42)) {
         this.setSolid(col, row, 0)
         this.fragileIce.delete(id)
+        if (this.crumblingRoots) this.regrowingRoots.set(id, ROOT_REGROW_TICKS)
         this.sound.play('pop')
       } else this.fragileIce.set(id, next)
     }
@@ -8195,6 +8678,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const optional = optionalCourse(this.stage.code)
     if (this.customLevel) this.loadDef(this.customLevel)
     else if (this.cottageRun) this.loadDef(TINKERS_COTTAGE)
+    else if (this.honeyRun) this.loadDef(BEEKEEPERS_COTTAGE)
     else if (optional)
       this.loadDef(
         (this.chapelCacheRun && chapelCacheCourse(this.stage.code)) || optional,
@@ -9039,6 +9523,8 @@ export class PlumberRun implements ArcadeGameInstance {
         if (this.mode === 'intro') this.renderIntro(g)
         if (this.mode === 'clear' && this.cottageRun)
           this.renderBanner(g, ...this.cottageBanner())
+        else if (this.mode === 'clear' && this.honeyRun)
+          this.renderBanner(g, ...this.honeyBanner())
         else if (
           this.mode === 'play' &&
           this.cottageRun &&
@@ -9975,6 +10461,147 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  private honeyIntro(): string {
+    if (!this.honeyStocked) return 'THE HIVES ARE RESTING · CLEAR A NEW COURSE'
+    if (this.toolRoll.length >= TOOL_ROLL_CAPACITY)
+      return 'TOOL ROLL FULL · A PRACTICE ROUND'
+    return `CATCH HONEY LANTERNS · 1-UP PER 5 · ${HONEY_STRONG} FOR A SPARE HEART`
+  }
+
+  private honeyBanner(): [string, string] {
+    const outcome = this.honeyOutcome
+    const caught = outcome?.caught ?? 0
+    if (outcome?.result === 'full')
+      return [
+        `${caught} CAUGHT`,
+        'Tool roll full: a practice round. Use an item, then come back.',
+      ]
+    if (outcome?.result !== 'paid')
+      return [
+        `${caught} CAUGHT`,
+        'The hives are resting. Clear a new World 3 course to refill them.',
+      ]
+    const prizes = [
+      ...(outcome.lives ? [`1-UP ×${outcome.lives}`] : []),
+      ...(outcome.item ? ['SPARE HEART ADDED TO THE TOOL ROLL'] : []),
+    ]
+    return [
+      `${caught} CAUGHT!`,
+      prizes.length
+        ? prizes.join(' · ')
+        : 'Only sticky floorboards. Clear a new course to refill the hives.',
+    ]
+  }
+
+  /**
+   * The cottage's warm honey wash, the hive vents along the ceiling, the
+   * lanterns falling from them and the splats of missed ones (code-drawn
+   * until painted art arrives).
+   */
+  private renderHoneyCottage(g: CanvasRenderingContext2D) {
+    const round = this.honeyRound
+    g.save()
+    g.fillStyle = 'rgba(122, 74, 22, 0.42)'
+    g.fillRect(
+      TILE,
+      HONEY_CEILING_Y,
+      28 * TILE,
+      HONEY_FLOOR_Y - HONEY_CEILING_Y,
+    )
+    g.strokeStyle = 'rgba(255, 214, 120, 0.12)'
+    g.lineWidth = 1
+    for (let x = 2 * TILE; x < 29 * TILE; x += 2 * TILE) {
+      g.beginPath()
+      g.moveTo(x, HONEY_CEILING_Y)
+      g.lineTo(x, HONEY_FLOOR_Y)
+      g.stroke()
+    }
+    const next = round?.schedule[round.next]
+    HONEY_VENT_X.forEach((x, vent) => {
+      g.fillStyle = '#5a3a16'
+      g.fillRect(x - 14, HONEY_CEILING_Y - 2, 28, 10)
+      g.fillStyle = '#e8b04a'
+      for (let i = 0; i < 3; i++) {
+        const hx = x - 8 + i * 8
+        g.beginPath()
+        for (let k = 0; k < 6; k++) {
+          const a = (Math.PI / 3) * k
+          const px = hx + Math.cos(a) * 3.5
+          const py = HONEY_CEILING_Y + 3 + Math.sin(a) * 3.5
+          if (k) g.lineTo(px, py)
+          else g.moveTo(px, py)
+        }
+        g.closePath()
+        g.fill()
+      }
+      const warning =
+        round &&
+        next?.vent === vent &&
+        next.at - round.frame < 24 &&
+        Math.floor(this.tick / 4) % 2 === 0
+      if (warning) {
+        g.fillStyle = 'rgba(255, 236, 160, 0.9)'
+        g.fillRect(x - 2, HONEY_CEILING_Y + 9, 4, 4)
+      }
+    })
+    for (const lantern of round?.falling ?? [])
+      this.drawHoneyLantern(g, lantern.x, lantern.y)
+    for (const splat of round?.splats ?? []) {
+      const fade = Math.max(0, (splat.until - this.tick) / 40)
+      g.fillStyle = `rgba(232, 168, 52, ${0.85 * fade})`
+      g.beginPath()
+      g.ellipse(splat.x, HONEY_FLOOR_Y - 1, 10, 3, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillRect(splat.x - 13, HONEY_FLOOR_Y - 4, 3, 3)
+      g.fillRect(splat.x + 10, HONEY_FLOOR_Y - 5, 3, 3)
+    }
+    g.restore()
+  }
+
+  /** A honey lantern: a glowing amber drop in a little brass cage. */
+  private drawHoneyLantern(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = 'rgba(255, 210, 110, 0.28)'
+    g.beginPath()
+    g.arc(x, y, 10, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#f2a93b'
+    g.beginPath()
+    g.ellipse(x, y + 1, 5, 6, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#fff1b8'
+    g.fillRect(x - 2, y - 2, 2, 3)
+    g.strokeStyle = '#7a5a1e'
+    g.lineWidth = 1.5
+    g.beginPath()
+    g.moveTo(x - 5, y - 5)
+    g.lineTo(x + 5, y - 5)
+    g.moveTo(x, y - 5)
+    g.lineTo(x, y - 8)
+    g.stroke()
+  }
+
+  /** The jar she holds over her head for the whole round. */
+  private renderHoneyJar(g: CanvasRenderingContext2D) {
+    const x = this.hero.x
+    const bottom = this.hero.y - 1
+    const top = bottom - HONEY_JAR_TALL + 2
+    const fill = Math.min(1, (this.honeyRound?.caught ?? 0) / HONEY_STRONG)
+    g.save()
+    g.fillStyle = 'rgba(214, 240, 248, 0.45)'
+    g.fillRect(x - 9, top, 18, bottom - top)
+    if (fill > 0) {
+      const level = (bottom - top - 2) * fill
+      g.fillStyle = '#f2a93b'
+      g.fillRect(x - 8, bottom - 1 - level, 16, level)
+    }
+    g.strokeStyle = '#e9f6fa'
+    g.lineWidth = 1.5
+    g.strokeRect(x - 9, top, 18, bottom - top)
+    g.fillStyle = '#9a6a2a'
+    g.fillRect(x - 10, top - 2, 20, 2)
+    g.restore()
+  }
+
   private renderIntro(g: CanvasRenderingContext2D) {
     const vistaPath =
       !this.customLevel && !this.endless && !this.highContrast
@@ -10022,13 +10649,15 @@ export class PlumberRun implements ArcadeGameInstance {
             ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
             : this.cottageRun
               ? this.cottageIntro()
-              : this.chapelCacheRun
-                ? this.toolRoll.length < TOOL_ROLL_CAPACITY
-                  ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
-                  : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
-                : chapelCourse(this.stage.code)
-                  ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
-                  : `${this.displayName}  ×${this.lives}`,
+              : this.honeyRun
+                ? this.honeyIntro()
+                : this.chapelCacheRun
+                  ? this.toolRoll.length < TOOL_ROLL_CAPACITY
+                    ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
+                    : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
+                  : chapelCourse(this.stage.code)
+                    ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
+                    : `${this.displayName}  ×${this.lives}`,
       W / 2,
       172,
       12,
@@ -10369,7 +10998,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const max = Math.max(1, this.stage.cols * TILE - W)
     this.plate(
       g,
-      optionalCourse(this.stage.code) || this.cottageRun
+      optionalCourse(this.stage.code) || this.cottageRun || this.honeyRun
         ? `${this.world}-1`
         : this.stage.code,
       this.camera / max,
@@ -10398,6 +11027,7 @@ export class PlumberRun implements ArcadeGameInstance {
     g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
     if (this.cottageRun) this.renderCottagePipes(g)
     if (this.cottageRun && this.cottageKeeper) this.renderCottageKeeper(g)
+    if (this.honeyRun) this.renderHoneyCottage(g)
     if (this.stage.code === '2-1' && this.rainBarrel && !this.highContrast)
       drawSprite(
         g,
@@ -10434,6 +11064,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.renderTiles(g)
+    this.renderRootcellar(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.stage.space) this.renderSpaceFeatures(g)
     this.renderThings(g)
@@ -10514,6 +11145,7 @@ export class PlumberRun implements ArcadeGameInstance {
             ? 'cheer'
             : null,
       )
+    if (this.honeyRun) this.renderHoneyJar(g)
     this.renderSpecial(g, true)
     g.restore()
     if (this.stage.snow) {
@@ -10530,6 +11162,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.storm && !this.inDarkZone()) this.renderRain(g)
     if (this.darknessActive) this.renderDark(g)
+    this.renderPitchBlack(g)
     this.renderFireflies(g)
     this.renderRoomMask(g)
     this.renderScrollHazard(g)
@@ -10919,6 +11552,110 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
+  /** Cider barrels, root curtains and Roots Wake roots, in world space. */
+  private renderRootcellar(g: CanvasRenderingContext2D) {
+    const left = this.camera - TILE * 2
+    const right = this.camera + W + TILE
+    for (const barrel of this.ciderBarrels) {
+      const x = barrel.col * TILE
+      const y = barrel.row * TILE
+      if (x < left || x > right) continue
+      if (
+        !drawSprite(
+          g,
+          PLUMBER_ART.prop('cider-barrel'),
+          x + TILE,
+          y + TILE * 2,
+          TILE * 2,
+        )
+      )
+        drawCiderBarrel(g, x, y)
+    }
+    for (const curtain of this.rootCurtains) {
+      const x = curtain.col * TILE
+      if (x < left || x > right) continue
+      const rows = curtain.open ? [curtain.top] : []
+      if (!curtain.open)
+        for (let row = curtain.top; row <= curtain.bottom; row++) rows.push(row)
+      for (const row of rows) {
+        const y = row * TILE
+        if (curtain.open) {
+          g.fillStyle = '#6e4c2c'
+          for (let k = 0; k < 4; k++) g.fillRect(x + 2 + k * 3.5, y, 2, 5)
+          continue
+        }
+        if (
+          !drawSprite(g, PLUMBER_ART.prop('root-curtain'), x + 8, y + TILE, 16)
+        )
+          drawRootCurtainCell(g, x, y, curtain.col + row, this.tick)
+      }
+    }
+    const spans = this.wildwater?.rootsWake
+    if (!spans) return
+    for (const span of spans)
+      for (let col = span.from; col <= span.to; col++) {
+        const x = col * TILE
+        if (x < left || x > right) continue
+        const y = span.row * TILE
+        const cell = span.row * this.stage.cols + col
+        if (this.wildwaterActive && this.wildwaterCells.has(cell)) {
+          if (
+            !drawSprite(g, PLUMBER_ART.prop('wake-root'), x + 8, y + TILE, 16)
+          )
+            drawWakeRoot(g, x, y, col)
+        } else if (this.wildwaterActive) {
+          g.fillStyle = 'rgba(184, 224, 122, 0.25)'
+          g.fillRect(x + 6, y + 1, 4, 2)
+        }
+      }
+  }
+
+  /**
+   * The pitch-black alcove: no light shows inside it, only the faint ring of
+   * the hare's thump and the glint of its eyes.
+   */
+  private renderPitchBlack(g: CanvasRenderingContext2D) {
+    const alcove = this.hareAlcove
+    if (!alcove) return
+    const cam = Math.round(this.camera)
+    const camY = Math.round(this.cameraY)
+    const x = alcove.from * TILE - cam
+    const y = alcove.top * TILE - camY
+    const w = (alcove.to - alcove.from + 1) * TILE
+    const h = (alcove.bottom - alcove.top + 1) * TILE
+    if (x > W || x + w < 0 || y > H || y + h < 0) return
+    g.save()
+    g.fillStyle = 'rgb(4, 2, 9)'
+    g.fillRect(x, y, w, h)
+    const hareX = (alcove.hare.col + 0.5) * TILE - cam
+    const hareY = (alcove.hare.row + 1) * TILE - camY
+    const since = this.tick - this.hareThumpTick
+    if (since < 36) {
+      const k = since / 36
+      g.strokeStyle = `rgba(200, 190, 255, ${0.55 * (1 - k)})`
+      g.lineWidth = 1.5
+      for (const scale of [1, 1.8]) {
+        g.beginPath()
+        g.ellipse(
+          hareX,
+          hareY - 1,
+          6 + 30 * k * scale,
+          2 + 6 * k * scale,
+          0,
+          0,
+          Math.PI * 2,
+        )
+        g.stroke()
+      }
+    }
+    if (Math.floor(this.tick / 50) % 5) {
+      g.fillStyle = 'rgba(255, 222, 170, 0.75)'
+      g.fillRect(hareX - 4, hareY - 9, 2, 2)
+      g.fillRect(hareX + 1, hareY - 9, 2, 2)
+    }
+    g.restore()
+  }
+
   private renderFireflies(g: CanvasRenderingContext2D) {
     if (!this.fireflies.length) return
     g.save()
@@ -11034,8 +11771,16 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const foe of this.foes)
       if (foe.kind === 'moss-lantern' && foe.state !== 'gone')
         light(foe.x - cam, foe.y - 12, foe.state === 'flat' ? 34 : 72, 0.95)
-    for (const glow of this.lanternGlows())
-      light(glow.x - cam, glow.y, glow.r, 1)
+    for (const glow of this.lanternGlows()) {
+      // Damp air: a burning lantern gutters faster and lower as it runs out.
+      const gutter =
+        glow.left < 1
+          ? 0.55 +
+            0.45 * glow.left +
+            0.12 * Math.sin(this.tick * (0.3 + (1 - glow.left)))
+          : 1
+      light(glow.x - cam, glow.y, glow.r * Math.min(1, gutter), 1)
+    }
     for (const sconce of this.mossSconces)
       light(
         (sconce.col + 0.5) * TILE - cam,
@@ -11131,11 +11876,17 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         const above = this.solidAt(col, row - 1)
         if (s === SOLID_WATER) {
-          g.fillStyle = 'rgba(46, 128, 196, 0.86)'
+          // A cider-barrel stage's vats hold cider, not seawater.
+          const cider = this.ciderBarrels.length > 0
+          g.fillStyle = cider
+            ? 'rgba(196, 128, 46, 0.88)'
+            : 'rgba(46, 128, 196, 0.86)'
           g.fillRect(x, y, TILE, TILE)
           if (above !== SOLID_WATER) {
             const wave = Math.sin(this.tick / 14 + col) * 1.5
-            g.fillStyle = 'rgba(200, 238, 255, 0.85)'
+            g.fillStyle = cider
+              ? 'rgba(255, 226, 160, 0.85)'
+              : 'rgba(200, 238, 255, 0.85)'
             g.fillRect(x, y + 1 + wave, TILE, 2)
             g.fillStyle = 'rgba(120, 200, 240, 0.6)'
             g.fillRect(x + ((this.tick / 3 + col * 5) % TILE), y + 5, 4, 1)
@@ -11153,6 +11904,19 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillRect(x, y + 12, TILE, 4)
           g.fillStyle = '#fff'
           g.fillRect(x + 1, y + 2, TILE - 3, 4)
+        } else if (s === SOLID_FRAGILE_ICE && this.crumblingRoots) {
+          const cracks = this.fragileIce.get(row * this.stage.cols + col) ?? 0
+          if (
+            !drawSprite(
+              g,
+              PLUMBER_ART.prop('crumbling-root'),
+              x + TILE / 2,
+              y + TILE,
+              TILE,
+            )
+          )
+            drawCrumblingRoot(g, x, y, col)
+          if (cracks) drawRootCracks(g, x, y, cracks / ROOT_CRUMBLE_TICKS)
         } else if (s === SOLID_FRAGILE_ICE) {
           const cracks = this.fragileIce.get(row * this.stage.cols + col) ?? 0
           g.fillStyle = cracks > 20 ? '#98b6d2' : '#b1e4f5'
@@ -11252,7 +12016,7 @@ export class PlumberRun implements ArcadeGameInstance {
             g.fillRect(x + 2, y + 2, TILE - 4, 3)
           }
         } else if (s === SOLID_SLUICE) {
-          if (this.sluiceOpen) {
+          if (this.sluiceOpenAt(col)) {
             g.fillStyle = 'rgba(92, 120, 140, 0.35)'
             g.fillRect(x + 1, y, TILE - 2, 3)
           } else if (
@@ -12686,6 +13450,7 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const fruit of this.fruits) {
       if (fruit.state === 'held' && this.mode !== 'play') continue
       if (fruit.lantern) {
+        const left = this.lanternBurnLeft(fruit)
         if (
           !drawSprite(
             g,
@@ -12695,7 +13460,21 @@ export class PlumberRun implements ArcadeGameInstance {
             20,
           )
         )
-          drawCarryLantern(g, fruit.x, fruit.y, this.tick)
+          drawCarryLantern(g, fruit.x, fruit.y, this.tick, left > 0 ? 1 : 0)
+        if (left < 1) {
+          // The burn left, as a shrinking arc over the cage.
+          g.strokeStyle = left > 0.3 ? '#ffe2a1' : '#ff9a7a'
+          g.lineWidth = 2
+          g.beginPath()
+          g.arc(
+            fruit.x,
+            fruit.y - 9,
+            10,
+            -Math.PI / 2,
+            -Math.PI / 2 + Math.PI * 2 * left,
+          )
+          g.stroke()
+        }
         continue
       }
       const squash = fruit.squash ? 0.72 : 1
@@ -13469,6 +14248,15 @@ export class PlumberRun implements ArcadeGameInstance {
     // Endless zones hide no Golden Gear.
     if (!this.endless) this.drawCog(g, 244, 12, 6, 0, !this.gear?.taken)
     if (this.gearFlash) this.text(g, 'GOLDEN GEAR!', W / 2, 46, 18, '#ffd98a')
+    else if (this.honeyRound && this.mode === 'play')
+      this.text(
+        g,
+        `HONEY ${this.honeyRound.caught}  ·  ${Math.max(0, Math.ceil((HONEY_ROUND_FRAMES - this.honeyRound.frame) / 60))}s`,
+        W / 2,
+        46,
+        15,
+        '#ffd98a',
+      )
     else if (this.wildwaterActive && this.wildwater)
       this.text(g, this.wildwater.name.toUpperCase(), W / 2, 46, 15, '#99f5ff')
     if (this.bossLine && this.boss) {

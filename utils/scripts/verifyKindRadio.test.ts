@@ -21,6 +21,11 @@ import {
   spotifyCard,
 } from '../kindRadio/spotify'
 import { RADIO_STATIONS } from '../slimeCity/radio/stations'
+import {
+  KIND_RADIO_ART_JOBS,
+  kindRadioArtUrl,
+  kindRadioWorldKey,
+} from '../kindRadio/art'
 
 assert.equal(
   KIND_RADIO_STATION_IDS.size,
@@ -200,6 +205,37 @@ assert.ok(
   'songs stream from the server, not a private /images redirect',
 )
 
+// Art first (Silas, 2026-12-08 PT): every station and world has a painting.
+for (const station of KIND_RADIO_STATIONS) {
+  assert.ok(
+    Number.isInteger(KIND_RADIO_ART_JOBS[station.id]),
+    `${station.id} has a painted card`,
+  )
+}
+for (const family of KIND_RADIO_FAMILIES) {
+  assert.ok(
+    Number.isInteger(KIND_RADIO_ART_JOBS[kindRadioWorldKey(family.id)]),
+    `${family.id} has a world banner`,
+  )
+}
+assert.equal(
+  new Set(Object.values(KIND_RADIO_ART_JOBS)).size,
+  Object.keys(KIND_RADIO_ART_JOBS).length,
+  'each painting is its own render',
+)
+assert.equal(kindRadioArtUrl(12), '/api/art/images/12/file')
+assert.equal(kindRadioArtUrl(null), '')
+const artRoute = readFileSync(
+  new URL('../../server/api/kind-radio/art.get.ts', import.meta.url),
+  'utf8',
+)
+assert.match(artRoute, /isPublic: true/, 'only public paintings are shown')
+assert.match(artRoute, /isMature: false/)
+assert.ok(
+  !/requireApiUser\(/.test(artRoute),
+  'art shows for signed-out listeners',
+)
+
 const header = readFileSync(
   new URL('../../components/navigation/workspace-header.vue', import.meta.url),
   'utf8',
@@ -219,6 +255,21 @@ assert.match(slimeToggle, /kindRadio\.releasePage\(\)/)
 const dial = readFileSync(
   new URL('../../components/kind-radio/kind-radio-dial.vue', import.meta.url),
   'utf8',
+)
+assert.match(
+  dial,
+  /radio\.stationArt\(station\.id\)/,
+  'station cards are painted',
+)
+assert.match(
+  dial,
+  /radio\.worldArt\(group\.family\.id\)/,
+  'families show world art',
+)
+assert.match(
+  dial,
+  /data-testid="kind-radio-hero-art"/,
+  'the tuned station fills the header',
 )
 assert.ok(
   !/\$fetch|localStorage/.test(dial),

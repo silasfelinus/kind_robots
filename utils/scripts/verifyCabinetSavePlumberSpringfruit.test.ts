@@ -18,8 +18,10 @@ import {
 } from '../arcade/games/savePlumberPreview'
 import {
   APRICOT_CROWN,
+  APRICOT_GROVE,
   CAMPAIGN,
   enclosedPipeRooms,
+  ROOTCELLAR,
   SOLID_LADDER,
   SOLID_SLUICE,
   STAGE_GLYPHS,
@@ -263,7 +265,13 @@ const plainPeak = (() => {
   walkTo(run, 9)
   frame(run, [], ['down'])
   assert.ok(run.activePipeRoom)
-  assert.equal(run.fruits.filter((fruit) => !fruit.lantern).length, 1)
+  assert.equal(
+    run.fruits.filter(
+      (fruit) => !fruit.lantern && fruit.homeX < ROOTCELLAR.spine * TILE,
+    ).length,
+    1,
+    'one springfruit in the spine (the cellars grow their own)',
+  )
   assert.equal(run.solidAt(78, 7), SOLID_SLUICE)
   walkTo(run, 66)
   frame(run, [], ['x'])
@@ -296,8 +304,8 @@ const plainPeak = (() => {
     .sort((a, b) => a.col - b.col)
   assert.deepEqual(
     homes.map((spawn) => spawn.col),
-    [60, 116, 166],
-    'three fruits on the hillside (the crown grows its own three)',
+    [60, 116, 166, ...[66, 395, 525].map((col) => APRICOT_GROVE.start + col)],
+    'three fruits on the hillside and three in the groves (the crown grows its own three)',
   )
   for (const { col, row } of homes)
     assert.equal(
@@ -307,7 +315,7 @@ const plainPeak = (() => {
     )
   const climb = (bounce: boolean) => {
     const run = labRun(apricot)
-    assert.equal(run.fruits.length, 6)
+    assert.equal(run.fruits.length, 9)
     if (!bounce) run.fruits.length = 0
     run.hero.x = 116 * TILE + TILE / 2
     run.hero.y = 17 * TILE - HERO_TALL - (bounce ? 48 : 0)
@@ -442,7 +450,7 @@ console.log('save-the-plumber springfruit ok')
   assert.ok(run.pearls.has('3-1'))
   assert.equal(run.wildwaterActive, false)
   assert.equal(run.springs.length, ordinarySprings)
-  assert.equal(run.fruits.length, 6, 'the ordinary orchard fruit survives')
+  assert.equal(run.fruits.length, 9, 'the ordinary orchard fruit survives')
   assert.equal(run.deaths, 0)
 }
 
@@ -622,9 +630,12 @@ console.log('save-the-plumber picker ladder ok')
   for (const z of crown.sluice)
     assert.equal(run.solidAt(z.col, z.row), SOLID_SLUICE)
   const platesDown = () => run.plates.filter((plate) => plate.down).length
+  const [firstFruitCol, , thirdFruitCol] = crown.fruits
+  assert.ok(typeof firstFruitCol === 'number', 'the first fruit has a column')
+  assert.ok(typeof thirdFruitCol === 'number', 'the third fruit has a column')
 
   // 1. Throw the first fruit east: it lands on the floor plate.
-  lift(first, crown.fruits[0] - 1, 'right')
+  lift(first, firstFruitCol - 1, 'right')
   frame(run, [], ['x'])
   settle(run, 60)
   assert.equal(first.state, 'resting')
@@ -637,7 +648,7 @@ console.log('save-the-plumber picker ladder ok')
   assert.equal(platesDown(), 1, 'the thrown fruit weighs the floor plate')
 
   // 2. Carry the second up on the first bounce and set it on the low branch.
-  lift(second, crown.fruits[0], 'right')
+  lift(second, firstFruitCol, 'right')
   assert.equal(climb([first]), 1)
   assert.equal(feetRow(), crown.low.row, 'one bounce lands on the low branch')
   setDown()
@@ -653,7 +664,7 @@ console.log('save-the-plumber picker ladder ok')
   }
   settle(run, 20)
   assert.equal(feetRow(), crown.floor)
-  lift(third, crown.fruits[2] + 1, 'left')
+  lift(third, thirdFruitCol + 1, 'left')
   assert.equal(climb([first, second]), 2)
   assert.equal(feetRow(), crown.high.row, 'two bounces reach the high branch')
   assert.equal(run.gear?.taken, false)

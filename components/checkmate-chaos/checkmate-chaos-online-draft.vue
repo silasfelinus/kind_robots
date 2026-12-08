@@ -4,7 +4,13 @@
     data-testid="chaos-online-draft"
   >
     <header class="flex shrink-0 flex-wrap items-center gap-2">
-      <b>{{ constructed ? 'Constructed battle' : compact ? 'Compact draft' : 'Standard draft' }}</b>
+      <b>{{
+        constructed
+          ? 'Constructed battle'
+          : compact
+            ? 'Compact draft'
+            : 'Standard draft'
+      }}</b>
       <button
         class="btn btn-xs"
         type="button"
@@ -426,7 +432,9 @@ const deckOptions = computed(() => {
   return [...starters, ...saved]
 })
 function lockDeck() {
-  const option = deckOptions.value.find((deck) => deck.value === deckChoice.value)
+  const option = deckOptions.value.find(
+    (deck) => deck.value === deckChoice.value,
+  )
   if (option) void client.selectDeck(option.selection)
 }
 watch(

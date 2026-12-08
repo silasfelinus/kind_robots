@@ -133,7 +133,8 @@ const resolve: ResolveRules = (game, config) => {
 export const sharedOnlineMatches = onlineMatchService(
   store,
   resolve,
-  (user, selection) => resolveAccountDeck(prisma.arcadeCabinetSave, user, selection),
+  (user, selection) =>
+    resolveAccountDeck(prisma.arcadeCabinetSave, user, selection),
 )
 
 /** Existing accepted-friend directory, filtered by blocks and restrictions. */

@@ -163,7 +163,8 @@ function projection(
       ? {
           deckSelection: match.deckSelections?.[seat.id] ?? null,
           decksReady: match.config.seats.every(
-            (entry) => entry.kind === 'cpu' || Boolean(match.deckSelections?.[entry.id]),
+            (entry) =>
+              entry.kind === 'cpu' || Boolean(match.deckSelections?.[entry.id]),
           ),
         }
       : {}),
@@ -281,7 +282,11 @@ export function onlineMatchService(
     next.accepted.push(user)
     return projection(await commit(row, next), user, resolve)
   }
-  async function selectDeck(id: string, user: number, selection: DeckSelection) {
+  async function selectDeck(
+    id: string,
+    user: number,
+    selection: DeckSelection,
+  ) {
     const row = await load(id, user)
     const match = row.match
     const seat = member(match, user)!

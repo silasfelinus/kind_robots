@@ -5238,6 +5238,17 @@ export class PlumberRun implements ArcadeGameInstance {
         for (let r = row; r < this.stage.rows; r++)
           this.addWildwaterTile(col, r, SOLID_WATER)
     }
+    if (wild.freeze) {
+      const { row, from, to } = wild.freeze
+      for (let col = from; col <= to; col++) {
+        if (this.solidAt(col, row) !== SOLID_WATER) continue
+        const cell = row * this.stage.cols + col
+        // Drained cells refill as water when the Wildwater ends.
+        this.drainedCells.add(cell)
+        this.setSolid(col, row, SOLID_ICE)
+        this.wildwaterCells.add(cell)
+      }
+    }
     if (wild.inversion) {
       const { from, to, top, bottom, depth } = wild.inversion
       for (let col = from; col <= to; col++) {

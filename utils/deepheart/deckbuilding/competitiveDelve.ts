@@ -216,7 +216,9 @@ function create(config: MatchConfig): DelveState {
     ...(CREW_CONTENTS.includes(config.contentVersion)
       ? { crewDraft: true as const }
       : {}),
-    ...([COMPETITIVE_CURRENT_CONTENT, V6_CONTENT_VERSION].includes(config.contentVersion)
+    ...([COMPETITIVE_CURRENT_CONTENT, V6_CONTENT_VERSION].includes(
+      config.contentVersion,
+    )
       ? { trophies: true as const }
       : {}),
     ...(CREW_CONTENTS.includes(config.contentVersion) ? { draftPick: 0 } : {}),
@@ -235,7 +237,9 @@ function create(config: MatchConfig): DelveState {
       earnedXp: 0,
       wounds: 0,
       evolved: false,
-      ...([COMPETITIVE_CURRENT_CONTENT, V6_CONTENT_VERSION].includes(config.contentVersion)
+      ...([COMPETITIVE_CURRENT_CONTENT, V6_CONTENT_VERSION].includes(
+        config.contentVersion,
+      )
         ? { upgrades: 0 }
         : {}),
     })),
@@ -255,7 +259,9 @@ function create(config: MatchConfig): DelveState {
     finalBossDefeated: false,
   }
   if (config.contentVersion === V6_CONTENT_VERSION) {
-    state.classOffers = dealClassOffers(ids.length, (pool) => shuffle(state, pool))
+    state.classOffers = dealClassOffers(ids.length, (pool) =>
+      shuffle(state, pool),
+    )
     startDepth(state)
     return state
   }
@@ -279,7 +285,9 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
   const player = active(state)
   if (state.draft) {
     const offers = state.classOffers?.[state.order[state.turn]!]
-    const heroes = offers ? availableCrew(offers, player.crew ?? []) : state.heroes
+    const heroes = offers
+      ? availableCrew(offers, player.crew ?? [])
+      : state.heroes
     return heroes.map((id) => ({ type: 'hero', id }))
   }
   const engine = state.classOffers ? v6Deck : deck
@@ -287,15 +295,16 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
   const cards = player.deck!
   if (cards.phase === 'play')
     return [
-      ...engine.playable(cards).map((id): DelveCommand => ({ type: 'play', id })),
+      ...engine
+        .playable(cards)
+        .map((id): DelveCommand => ({ type: 'play', id })),
       { type: 'advance' },
     ]
   if (cards.phase === 'fight' && state.trophies)
     return [
       ...state.monsters
         .filter(
-          (entry) =>
-            cards.attack >= entry.hp && deckSize(cards) < capacity,
+          (entry) => cards.attack >= entry.hp && deckSize(cards) < capacity,
         )
         .map((entry): DelveCommand => ({ type: 'fight', id: entry.id })),
       ...state.rooms
@@ -449,7 +458,11 @@ function apply(
   if (state.trophies && command.type === 'room') {
     const target = room(command.id)
     const next = engine.fight(cards, 0, roomGuard(target.id))
-    player.deck = engine.reward(next, 0, target.loot + (target.heal > 0 ? 1 : 0))
+    player.deck = engine.reward(
+      next,
+      0,
+      target.loot + (target.heal > 0 ? 1 : 0),
+    )
     if (target.xp >= 3) player.upgrades = (player.upgrades ?? 0) + 1
     state.rooms = state.rooms.filter((id) => id !== target.id)
     if (state.roomQueue.length) state.rooms.push(state.roomQueue.shift()!)
@@ -475,7 +488,9 @@ function apply(
       const target = state.monsters.find((entry) => entry.id === command.id)!
       const def = monster(target.id)
       target.hp -= Math.max(1, cards.attack - Math.floor(player.wounds / 3))
-      player.deck = engine.advance(engine.fight(cards, cards.attack, cards.guard))
+      player.deck = engine.advance(
+        engine.fight(cards, cards.attack, cards.guard),
+      )
       if (target.hp <= 0) {
         award(player, def.loot, def.xp)
         state.monsters = state.monsters.filter(
@@ -631,12 +646,15 @@ function playerView(state: DelveState, actor: string) {
           )
         : []
       : [...state.heroes],
-    classDraft: state.draft && state.classOffers
-      ? {
-          offers: structuredClone(state.classOffers[state.players.indexOf(player)]!),
-          picked: [...(player.crew ?? [])],
-        }
-      : null,
+    classDraft:
+      state.draft && state.classOffers
+        ? {
+            offers: structuredClone(
+              state.classOffers[state.players.indexOf(player)]!,
+            ),
+            picked: [...(player.crew ?? [])],
+          }
+        : null,
     fourClassCrew: !!state.classOffers,
     market: state.market.map((id) => ({
       id,

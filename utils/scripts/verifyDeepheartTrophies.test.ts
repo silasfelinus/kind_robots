@@ -126,21 +126,31 @@ for (const seats of [2, 3, 4]) {
     const legal = v6.legalActions(state, actor)
     const view = v6.playerView(state, actor)
     assert.ok(legal.length)
-    assert.ok(legal.every((action) =>
-      action.type === 'hero' && view.heroes.includes(action.id),
-    ))
+    assert.ok(
+      legal.every(
+        (action) => action.type === 'hero' && view.heroes.includes(action.id),
+      ),
+    )
     state = v6.apply(state, actor, v6.cpuChoice(view, legal))
   }
-  assert.equal(new Set(state.players.flatMap((player) => player.crew!)).size, 4 * seats)
+  assert.equal(
+    new Set(state.players.flatMap((player) => player.crew!)).size,
+    4 * seats,
+  )
   for (const player of state.players) {
-    assert.equal(new Set(player.crew!.map((id) => v6Delver(id).crewClass)).size, 4)
+    assert.equal(
+      new Set(player.crew!.map((id) => v6Delver(id).crewClass)).size,
+      4,
+    )
     assert.equal(deckSize(player.deck!), 12)
     assert.equal(player.deck!.zones.hand.length, 5)
-    assert.ok(player.crew!.every((id) =>
-      DECK_ZONES.flatMap((zone) => player.deck!.zones[zone]).some(
-        (card) => card.family === v6Delver(id).signature.id,
+    assert.ok(
+      player.crew!.every((id) =>
+        DECK_ZONES.flatMap((zone) => player.deck!.zones[zone]).some(
+          (card) => card.family === v6Delver(id).signature.id,
+        ),
       ),
-    ))
+    )
     let deck = player.deck!
     for (let i = 0; i < 3; i++) deck = v6Deck.gain(deck, 'coin')
     assert.equal(deckSize(deck), V6_DECK_CAP)

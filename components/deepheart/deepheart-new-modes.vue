@@ -200,13 +200,26 @@
         >
           <header>
             <h2>Choose your crew · {{ board.classDraft.picked.length }}/4</h2>
-            <p>{{ board.active === ownSeat ? 'Pick one delver per class' : 'Waiting for rivals' }}</p>
+            <p>
+              {{
+                board.active === ownSeat
+                  ? 'Pick one delver per class'
+                  : 'Waiting for rivals'
+              }}
+            </p>
           </header>
           <div class="class-columns kr-scroll">
-            <section v-for="column in draftColumns" :key="column.crewClass" class="class-column">
+            <section
+              v-for="column in draftColumns"
+              :key="column.crewClass"
+              class="class-column"
+            >
               <h3>{{ column.crewClass }}</h3>
               <div v-if="column.picked" class="draft-delver">
-                <img :src="art(column.picked.artKey)" :alt="column.picked.name" />
+                <img
+                  :src="art(column.picked.artKey)"
+                  :alt="column.picked.name"
+                />
                 <strong>{{ column.picked.name }} · Selected</strong>
               </div>
               <button
@@ -214,17 +227,37 @@
                 :key="delver.id"
                 class="draft-delver"
                 :disabled="busy || onlineBusy || board.active !== ownSeat"
-                @click="choose({ key: delver.id, title: delver.name, detail: '', command: { type: 'hero', id: delver.id } })"
+                @click="
+                  choose({
+                    key: delver.id,
+                    title: delver.name,
+                    detail: '',
+                    command: { type: 'hero', id: delver.id },
+                  })
+                "
               >
                 <img :src="art(delver.artKey)" :alt="delver.name" />
                 <strong>{{ delver.name }}</strong>
-                <small>{{ delver.signature.name }} · {{ delver.signature.effects.map((effect) => '+' + effect.amount + ' ' + effect.resource).join(' · ') }}</small>
+                <small
+                  >{{ delver.signature.name }} ·
+                  {{
+                    delver.signature.effects
+                      .map(
+                        (effect) => '+' + effect.amount + ' ' + effect.resource,
+                      )
+                      .join(' · ')
+                  }}</small
+                >
                 <small>2 × {{ V6_STAPLES[delver.crewClass].name }}</small>
-                <small>{{ passiveText(delver.passive.key, delver.passive.amount) }}</small>
+                <small>{{
+                  passiveText(delver.passive.key, delver.passive.amount)
+                }}</small>
               </button>
             </section>
           </div>
-          <p v-if="error || onlineError" role="alert">{{ error || onlineError }}</p>
+          <p v-if="error || onlineError" role="alert">
+            {{ error || onlineError }}
+          </p>
         </div>
         <div v-else-if="board" class="stage-focus competitive">
           <div v-if="!board.result" class="rival-strip">
@@ -369,7 +402,14 @@
         </div>
       </div>
     </div>
-    <div v-if="kind !== 'setup' && !board?.result && (!board?.classDraft || onlineMatch?.status === 'resigned')" class="choice-deck">
+    <div
+      v-if="
+        kind !== 'setup' &&
+        !board?.result &&
+        (!board?.classDraft || onlineMatch?.status === 'resigned')
+      "
+      class="choice-deck"
+    >
       <div class="deck-controls">
         <template v-if="onlineMode && onlineMatch">
           <span
@@ -557,7 +597,10 @@ import {
   trophyRenown,
 } from '~/utils/deepheart/deckbuilding/delveCatalog'
 import { V6_CREW, V6_STAPLES } from '~/utils/deepheart/deckbuilding/v6Catalog'
-import { V6_CLASSES, V6_PLAYABLE_FAMILIES } from '~/utils/deepheart/deckbuilding/v6Crew'
+import {
+  V6_CLASSES,
+  V6_PLAYABLE_FAMILIES,
+} from '~/utils/deepheart/deckbuilding/v6Crew'
 import type { CardTier } from '~/utils/deepheart/deckbuilding/deckEngine'
 import { CHARACTERS, ROLES } from '~/utils/deepheart/roster'
 import {
@@ -697,14 +740,17 @@ const draftColumns = computed(() => {
   if (!draft) return []
   return V6_CLASSES.map((crewClass) => {
     const picked = V6_CREW.find(
-      (delver) => delver.crewClass === crewClass && draft.picked.includes(delver.id),
+      (delver) =>
+        delver.crewClass === crewClass && draft.picked.includes(delver.id),
     )
     return {
       crewClass,
       picked,
-      options: picked ? [] : V6_CREW.filter(
-        (delver) => draft.offers[crewClass].includes(delver.id),
-      ),
+      options: picked
+        ? []
+        : V6_CREW.filter((delver) =>
+            draft.offers[crewClass].includes(delver.id),
+          ),
     }
   })
 })
@@ -735,7 +781,11 @@ function actionCue(command: string) {
   emit('cue', newDelveActionCue(command, outcome))
 }
 const sceneArt = computed(() =>
-  art((record.value || onlineBoard.value) && !board.value?.classDraft ? 'room:fight' : 'premise'),
+  art(
+    (record.value || onlineBoard.value) && !board.value?.classDraft
+      ? 'room:fight'
+      : 'premise',
+  ),
 )
 const family = (id: string) =>
   V6_PLAYABLE_FAMILIES.find((entry) => entry.id === id)!
@@ -807,7 +857,8 @@ const choices = computed<Choice[]>(() => {
         return {
           key: command.id,
           title: delver.name,
-          detail: delver.signature.name + ' · ' + V6_STAPLES[delver.crewClass].name,
+          detail:
+            delver.signature.name + ' · ' + V6_STAPLES[delver.crewClass].name,
           image: art(delver.artKey),
           portrait: true,
           command,

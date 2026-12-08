@@ -193,8 +193,7 @@ export function deckEngine(
   }
   function acquire(state: DeckState, family: string): CardInstance {
     familyFor(family)
-    if (deckSize(state) >= capacity)
-      throw new Error('Deck capacity reached.')
+    if (deckSize(state) >= capacity) throw new Error('Deck capacity reached.')
     return { id: state.owner + '-' + state.nextId++, family, tier: 1 }
   }
   function create(

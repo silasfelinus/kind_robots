@@ -3882,8 +3882,7 @@ class StationSweep implements ArcadeGameInstance {
       }
     } else {
       for (const m of mops)
-        if (Math.abs(m.x - b.x) < 105 && m.y > FLOOR - 20)
-          this.damage(m, 12)
+        if (Math.abs(m.x - b.x) < 105 && m.y > FLOOR - 20) this.damage(m, 12)
       this.burst(b.x, FLOOR - 4, 12, RAMPS.purple[3])
     }
   }

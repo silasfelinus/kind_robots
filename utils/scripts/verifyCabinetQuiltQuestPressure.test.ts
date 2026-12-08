@@ -731,21 +731,21 @@ console.log('quilt quest pressure and pictures: ok')
   const blocks = Array.from({ length: QUILT_CAMPAIGN_END }, (_, i) =>
     campaignBlock(i + 1)!,
   )
-  assert.equal(new Set(blocks.map((b) => b.picture.id)).size, 12)
+  assert.equal(new Set(blocks.map((b) => b.picture.id)).size, 24)
   assert.deepEqual(
     blocks.slice(0, 6).map((b) => b.circle),
     Array(6).fill(0),
   )
   assert.deepEqual(
-    blocks.slice(6).map((b) => b.circle),
+    blocks.slice(6, 12).map((b) => b.circle),
     Array(6).fill(1),
   )
   assert.equal(blocks[5]!.boss, 'mama')
   assert.equal(blocks[11]!.boss, 'wyrm')
   assert.ok(
-    blocks.slice(6).every((b) => ['hoop', 'oval'].includes(b.frame.shape)),
+    blocks.slice(6, 12).every((b) => ['hoop', 'oval'].includes(b.frame.shape)),
   )
-  assert.equal(campaignBlock(13), null)
+  assert.equal(campaignBlock(25), null)
   for (const b of blocks) {
     const picture = paintPicture(b.picture)
     assert.equal(picture.length, COLS * ROWS)
@@ -792,7 +792,7 @@ console.log('quilt quest pressure and pictures: ok')
   assert.equal(g.save.run.level, 1)
   const first = readQuiltCampaignSave(g.save)
   assert.ok(first)
-  assert.equal(readQuiltCampaignSave({ ...first, completed: 4096 }), null)
+  assert.equal(readQuiltCampaignSave({ ...first, completed: 16777216 }), null)
   assert.equal(
     readQuiltCampaignSave({ ...first, run: { ...first.run, level: 7 } }),
     null,
@@ -828,8 +828,8 @@ console.log('quilt quest pressure and pictures: ok')
   assert.ok(readQuiltCampaignSave(continued.save))
   const replay = resume(continued.save)
   open(replay)
-  assert.equal(replay.level, 1)
-  assert.equal(replay.save.completed, 4095, 'gallery survives a replay')
+  assert.equal(replay.level, 13)
+  assert.equal(replay.save.completed, 4095, 'gallery survives upgrade')
 }
 
 console.log('quilt quest two-circle campaign, checkpoints and gallery: ok')
@@ -945,3 +945,40 @@ console.log('quilt quest two-circle campaign, checkpoints and gallery: ok')
   assert.ok(g.save.completed & (1 << 11))
 }
 console.log('Quilt Quest: real Mama split and four Hoop Wyrm wrap captures')
+
+// The new circles retain the old twelve completed blocks and their gold flags.
+{
+  const blocks = Array.from({length:12},(_,i)=>campaignBlock(i+13)!)
+  assert.ok(blocks.slice(0,6).every(b=>b.frame.shape==='hex'))
+  assert.ok(blocks.slice(6).every(b=>b.frame.shape==='heart' && b.lace.length>0 && b.wind))
+  assert.equal(blocks[5]!.boss,'baron')
+  assert.equal(blocks[11]!.boss,'matriarch')
+  assert.equal(new Set(blocks.map(b=>b.picture.id)).size,12)
+  type LateProbe = Probe & { startCampaign():void; campaign:boolean; bossPhase:number; workroom:{buttons:number;upgrades:number[]}; buyWorkroom(i:number):void; blockTicks:number; windStrength:number; save:QuiltCampaignSave }
+  const g = make(129) as unknown as LateProbe
+  g.startCampaign()
+  g.startLevel(13)
+  g.workroom.buttons=5
+  g.buyWorkroom(1)
+  assert.equal(g.workroom.buttons,3)
+  assert.equal(g.workroom.upgrades[1],1)
+  g.buyWorkroom(2)
+  assert.equal(g.workroom.buttons,0)
+  g.buyWorkroom(3)
+  assert.equal(g.workroom.upgrades[3],0)
+  g.startLevel(19)
+  assert.equal(g.cell(22,19),VOID)
+  g.blockTicks=130
+  assert.equal(g.windStrength,0)
+  g.blockTicks=220
+  assert.ok(g.windStrength<0)
+  g.startLevel(18)
+  assert.equal(g.tanglets.length,4)
+  g.startLevel(24)
+  assert.equal(g.tanglets.length,1)
+  assert.equal(g.bossPhase,1)
+  const old=readQuiltCampaignSave({v:1,completed:4095,golden:3,run:{level:13,score:500,lives:3,thimbles:0,nextMult:1}})
+  assert.equal(old?.run.level,13)
+  assert.equal(old?.completed,4095)
+}
+console.log('Quilt Quest: Button Box and Lace Loft boards, Workroom and legacy save')

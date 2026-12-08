@@ -127,7 +127,7 @@
           {{ notice }}
         </p>
 
-        <div class="kr-scroll min-h-0 flex-1 overflow-y-auto p-2">
+        <div class="kr-scroll @container min-h-0 flex-1 overflow-y-auto p-2">
           <details
             v-for="group in radio.families"
             :key="group.family.id"
@@ -147,7 +147,7 @@
               </span>
             </summary>
             <p class="px-3 pb-2 text-xs opacity-70">{{ group.family.blurb }}</p>
-            <ul class="grid grid-cols-1 gap-2 px-2 pb-2 sm:grid-cols-2">
+            <ul class="grid grid-cols-1 gap-2 px-2 pb-2 @md:grid-cols-2">
               <li v-for="station in group.stations" :key="station.id">
                 <button
                   type="button"
@@ -455,9 +455,6 @@ function onVolume(event: Event): void {
     var(--color-base-300) 0%,
     var(--color-neutral) 100%
   );
-}
-.kind-radio-panel {
-  max-height: calc(100dvh - 5rem);
 }
 .kind-radio-spotify {
   width: min(22rem, calc(100vw - 1.5rem));

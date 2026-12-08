@@ -2,18 +2,24 @@
 // save-the-plumber t-089): the course at map node sky-1, reached by 2-h's
 // lantern-roof spout. The river climbs three cascade terraces, crosses 2-1's
 // sinking-pier room against a westward current and rides a driftwood raft up
-// the gull reach to the top dock. Ledges above the summit hold its Golden
+// the gull reach to the top dock, where Gurgle hatches from a rain barrel and
+// carries her up three rising rapids pools against the current, launching
+// and spout-hopping over each weir. Ledges above the summit hold its Golden
 // Gear; its Wildwater, Rapids Freeze, ices the raft reach so she can run it on
 // foot to the Pearl; and once 4-c is cleared, Cobalt rests stand over the
 // reach. Every crossing is driven by real inputs from the map node; no
 // teleport, fixture or clear injection.
 import assert from 'node:assert/strict'
-import { createSavePlumberPreview } from '../arcade/games/savePlumberPreview'
+import {
+  HERO_TALL,
+  createSavePlumberPreview,
+} from '../arcade/games/savePlumberPreview'
 import {
   GEAR_COURSE_CODES,
   LAMPLIGHT_COBALT_RESTS,
   LAMPLIGHT_FREEZE,
   LAMPLIGHT_GEAR,
+  LAMPLIGHT_GURGLE_RAPIDS,
   LAMPLIGHT_NODE_ID,
   LAMPLIGHT_PIERS,
   LAMPLIGHT_RAFT,
@@ -40,6 +46,7 @@ import {
   climbLamplightGear,
   crossRapidsFreeze,
   driveLamplightMainRoute,
+  driveToTopDock,
 } from './savePlumberLamplightRoute'
 
 const def = LAMPLIGHT_RAPIDS
@@ -74,6 +81,40 @@ assert.equal(def.rows[21]![LAMPLIGHT_RAFT.to + 1], '#', 'top raft dock')
 for (let col = LAMPLIGHT_RAFT.from; col <= LAMPLIGHT_RAFT.to; col++)
   assert.equal(def.rows[21]![col], 'w', 'the raft reach is open water')
 assert.ok(parsed.cols > 240)
+
+// Gurgle rapids: the barrel and a checkpoint on the top dock, then three
+// pools, each behind a weir four tiles above its surface (beyond a launch
+// from the waterline alone), with a westward current through each, and the
+// goal past the spillway.
+const rapidsDef = LAMPLIGHT_GURGLE_RAPIDS
+assert.deepEqual(def.gurgleBarrel, rapidsDef.barrel)
+assert.ok(rapidsDef.barrel.col > LAMPLIGHT_RAFT.to + 1, 'barrel past the raft')
+assert.equal(def.rows[rapidsDef.barrel.row + 1]![rapidsDef.barrel.col], '#')
+assert.equal(def.rows[rapidsDef.checkpoint.row]![rapidsDef.checkpoint.col], 'K')
+assert.ok(rapidsDef.checkpoint.col > rapidsDef.barrel.col)
+assert.ok(rapidsDef.checkpoint.col < rapidsDef.pools[0].from)
+rapidsDef.pools.forEach((pool, i) => {
+  const weir = rapidsDef.weirs[i]!
+  assert.equal(weir.from, pool.to + 1, 'a weir closes each pool')
+  assert.equal(pool.surface - weir.floor, 4, 'each weir stands four tiles up')
+  if (i > 0) assert.equal(pool.surface, rapidsDef.weirs[i - 1]!.floor)
+  for (let col = pool.from; col <= pool.to; col++) {
+    assert.equal(def.rows[pool.surface - 1]![col], '.')
+    for (let row = pool.surface; row < 23; row++)
+      assert.equal(def.rows[row]![col], 'w', 'rapids water')
+    assert.equal(def.rows[23]![col], '#', 'rapids bed')
+  }
+  for (let col = weir.from; col <= weir.to; col++)
+    assert.equal(def.rows[weir.floor]![col], '#', 'weir crest')
+  const river = def.currents![i]!
+  assert.deepEqual(
+    [river.from, river.to, river.top, river.push],
+    [pool.from, pool.to, pool.surface - 1, rapidsDef.push],
+  )
+})
+assert.ok(rapidsDef.push < 0, 'the rapids run west, against her')
+assert.equal(def.rows[rapidsDef.goal.row]![rapidsDef.goal.col], 'G')
+assert.ok(rapidsDef.goal.col > rapidsDef.weirs[2].to)
 
 // The Gear sits above two one-way ledges over the top cascade terrace.
 assert.ok(GEAR_COURSE_CODES.includes(def.code))
@@ -125,6 +166,19 @@ const options = (resume?: unknown) => ({
   hiScore: 0,
   ...(resume ? { resume } : {}),
 })
+function hold(
+  run: ReturnType<typeof createSavePlumberPreview>,
+  held: ArcadeButton[],
+  ticks = 1,
+  pressed: ArcadeButton[] = [],
+) {
+  for (let i = 0; i < ticks; i++) {
+    const input = emptyInput()
+    for (const b of [...held, ...pressed]) input.held[b] = true
+    if (i === 0) for (const b of pressed) input.pressed[b] = true
+    run.update(input)
+  }
+}
 function press(
   run: ReturnType<typeof createSavePlumberPreview>,
   b: ArcadeButton,
@@ -135,7 +189,7 @@ function press(
 }
 
 // A save that found 2-h's roof spout stands on the sky-1 node.
-function enterFromNode(done: string[]) {
+function enterFromNode(done: string[], gurgle = false) {
   const run = createSavePlumberPreview(
     options({
       v: 3,
@@ -150,6 +204,7 @@ function enterFromNode(done: string[]) {
           score: 0,
           lives: 5,
           tokens: 0,
+          ...(gurgle ? { gurgle: true } : {}),
         },
         null,
         null,
@@ -186,6 +241,10 @@ assert.equal(
 assert.equal(run.clearedExit, 'normal')
 assert.ok(route.rodeRaft, 'crossed the reach aboard the raft')
 assert.ok(route.sankPier, 'a pier settled under her')
+assert.ok(route.hatched, 'Gurgle hatched from the dock barrel')
+assert.ok(route.spoutHops >= rapidsDef.weirs.length, 'a spout hop per weir')
+assert.ok(route.swamTicks > 60, 'swam the rapids mounted')
+assert.equal(run.gurgle?.state, 'mounted', 'Gurgle carried her to the goal')
 assert.ok(run.tokens > tokens, 'token trail collected')
 const seconds = (run.tick - start) / 60
 for (let i = 0; i < 1200 && String(run.mode) !== 'map'; i++)
@@ -200,8 +259,56 @@ console.log(
     seconds: Math.round(seconds * 10) / 10,
     deaths: run.deaths - deaths,
     tokens: run.tokens - tokens,
+    launches: route.launches,
+    spoutHops: route.spoutHops,
+    slurped: route.slurped,
   }),
 )
+
+// The rapids need Gurgle, the current pushes back and a launch alone falls
+// short of the weir: on another file, she mounts at the barrel, rides out
+// into the first pool and lets go of the stick; the current carries her west.
+// Then she launches at the weir without the spout hop and drops back in.
+const gauntlet = enterFromNode([...worldOne, ...worldTwo])
+driveToTopDock(gauntlet)
+assert.equal(gauntlet.mode, 'play')
+const firstPool = rapidsDef.pools[0]
+const firstWeir = rapidsDef.weirs[0]
+const barrelX = rapidsDef.barrel.col * TILE + TILE / 2
+for (let i = 0; i < 200 && Math.abs(gauntlet.hero.x - barrelX) > 2; i++)
+  hold(gauntlet, [gauntlet.hero.x < barrelX ? 'right' : 'left'])
+hold(gauntlet, [], 15)
+hold(gauntlet, ['down'], 1, ['x'])
+assert.equal(gauntlet.gurgle?.state, 'mounted')
+assert.equal(gauntlet.rainBarrel?.hatched, true)
+const midPool = ((firstPool.from + firstPool.to) / 2) * TILE
+for (let i = 0; i < 300 && gauntlet.hero.x < midPool; i++)
+  hold(gauntlet, ['right'])
+const afloatAt = gauntlet.hero.x
+hold(gauntlet, [], 30)
+assert.equal(gauntlet.mode, 'play')
+assert.ok(gauntlet.hero.x < afloatAt - TILE, 'the current carries her west')
+const crest = firstWeir.floor * TILE
+for (let i = 0; i < 300; i++) {
+  if (gauntlet.hero.x > (firstPool.to - 0.5) * TILE) break
+  hold(gauntlet, ['right'])
+}
+let peak = Infinity
+hold(gauntlet, ['right', 'a'], 1, ['a'])
+for (let i = 0; i < 90; i++) {
+  hold(gauntlet, ['right', 'a'])
+  peak = Math.min(peak, gauntlet.hero.y + HERO_TALL)
+}
+assert.ok(peak > crest, 'a launch alone falls short of the weir crest')
+assert.ok(gauntlet.hero.x < firstWeir.from * TILE, 'back in the first pool')
+assert.equal(gauntlet.mode, 'play', 'Gurgle keeps her afloat')
+
+// Without Gurgle, the first pool is deadly.
+const alone = enterFromNode([...worldOne, ...worldTwo])
+driveToTopDock(alone)
+for (let i = 0; i < 400 && alone.mode === 'play'; i++) hold(alone, ['right'])
+assert.equal(alone.rainBarrel?.hatched, false)
+assert.equal(alone.mode, 'dying', 'unmounted rapids still need a swimmer')
 
 // Second file: 4-c is cleared, so the Cobalt rests stand solid over the
 // reach. Real jumps take the summit Gear, X turns the Rapids Freeze tap on
@@ -241,4 +348,23 @@ assert.ok(cobalt.gears.has(def.code) && cobalt.pearls.has(def.code))
 console.log(
   'Lamplight Rapids (sky-1) Gear + Rapids Freeze Pearl with Cobalt rests:',
   JSON.stringify({ ...climb, iceTicks: freeze.iceTicks }),
+)
+
+// A file whose Gurgle travels with her rides him from the start. On this run
+// a diving gull puddles him while the raft carries her off, and the puddle
+// dries up behind her; the one-way raft can't go back, so the strayed Gurgle
+// catches up at the dock checkpoint and still carries her up the rapids.
+const traveler = enterFromNode([...worldOne, ...worldTwo], true)
+assert.equal(traveler.gurgle?.state, 'mounted', 'he rides from the start')
+assert.equal(traveler.rainBarrel?.hatched, true, 'the dock barrel stays empty')
+const travel = driveLamplightMainRoute(traveler)
+assert.equal(traveler.mode, 'clear')
+assert.equal(traveler.deaths, 0)
+assert.ok(travel.caughtUp, 'a strayed Gurgle waits at the dock checkpoint')
+assert.ok(!travel.hatched)
+assert.ok(travel.spoutHops >= rapidsDef.weirs.length)
+assert.equal(traveler.gurgle?.state, 'mounted')
+console.log(
+  'Lamplight Rapids (sky-1) traveling Gurgle clear:',
+  JSON.stringify({ caughtUp: travel.caughtUp, spoutHops: travel.spoutHops }),
 )

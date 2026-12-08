@@ -705,7 +705,7 @@ import {
 } from '~/utils/superfamous/draftContent'
 import { sfLastCallCard } from '~/utils/superfamous/lastCall'
 import { sfNewsHeadline } from '~/utils/superfamous/cityNews'
-import { sfActivity, type SfActivityId } from '~/utils/superfamous/locations'
+import { SF_ACTIVITY_BOARD, sfActivity, type SfActivityId } from '~/utils/superfamous/locations'
 import {
   SF_CITY_SAVE_KEY,
   sfApplyCityEvent,
@@ -1132,15 +1132,14 @@ function apply(event: SfCityEvent): boolean {
   } else if (event.type === 'command' && event.seat < humanCount.value) {
     const command = event.command
     if (command.type === 'seal') sound?.play('bid-seal')
-    else if (humanCount.value > 1) return saveCommand(event)
-    else if (command.type === 'recruit' && command.npc)
-      sound?.play('npc-recruited')
-    else if (command.type === 'signature-borrow')
-      sound?.play('power-discovered')
+    else if (humanCount.value === 1) {
+      if (command.type === 'recruit' && command.npc)
+        sound?.play('npc-recruited')
+      else if (command.type === 'signature-borrow')
+        sound?.play('power-discovered')
+    }
   }
-  return saveCommand(event)
-}
-function saveCommand(event: SfCityEvent): boolean {
+
   journal.value.events.push(JSON.parse(JSON.stringify(event)) as SfCityEvent)
   save()
   return true

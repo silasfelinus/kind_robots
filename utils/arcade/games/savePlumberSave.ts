@@ -87,6 +87,8 @@ export type PlumberSlot = {
   cottage?: number
   /** The stock on which Madame Pressure re-pressurized a missed pick. */
   cottageRetry?: number
+  /** World 3 courses cleared when a Beekeeper's Cottage round last paid. */
+  beekeeper?: number
   gurgle?: true
 }
 
@@ -477,6 +479,9 @@ export function readPlumberSlot(
     ...(count(r.cottage, 99) && r.cottage > 0 ? { cottage: r.cottage } : {}),
     ...(count(r.cottageRetry, 99) && r.cottageRetry > 0
       ? { cottageRetry: r.cottageRetry }
+      : {}),
+    ...(count(r.beekeeper, 99) && r.beekeeper > 0
+      ? { beekeeper: r.beekeeper }
       : {}),
     ...(r.gurgle === true ? { gurgle: true as const } : {}),
   }

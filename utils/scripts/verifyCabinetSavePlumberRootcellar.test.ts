@@ -587,6 +587,11 @@ assert.equal(again.deaths, 2)
   for (let i = 0; i < 30; i++) frame(lab)
   for (let col = 13; col <= 16; col++)
     assert.equal(lab.solidAt(col, 17), SOLID_EMPTY, 'no light, no roots')
+  {
+    const { g, styles } = recordCanvas()
+    lab.render(g)
+    assert.ok(!styles.has('#6f8f3a'), 'unlit roots have no solid root art')
+  }
   liftFrom(lab, 30, -1)
   walkTo(lab, 14)
   for (let col = 13; col <= 16; col++)

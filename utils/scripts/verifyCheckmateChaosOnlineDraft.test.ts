@@ -6,6 +6,7 @@ import {
   type OnlineDraftView,
   type OnlineDraftCommand,
 } from '../checkmateChaos/onlineDraft'
+import { ONLINE_PUBLIC_RULES, type OnlineCheckmateCommand, type OnlinePublicBattleView } from '../checkmateChaos/onlinePublic'
 import { replayMatch, type MatchEvent } from '../multiplayer/match'
 import {
   onlineMatchService,
@@ -41,7 +42,7 @@ const store: OnlineMatchStore = {
 }
 const rulesList = [ONLINE_DRAFT_RULES, ONLINE_COMPACT_DRAFT_RULES]
 const resolve: ResolveRules = (game) =>
-  ([...rulesList, ONLINE_CONSTRUCTED_RULES].find(
+  ([...rulesList, ONLINE_CONSTRUCTED_RULES, ...ONLINE_PUBLIC_RULES].find(
     (rules) => rules.game === game,
   ) ?? null) as ReturnType<ResolveRules>
 
@@ -255,6 +256,51 @@ async function verify() {
     replayMatch(savedRecord.config, ONLINE_CONSTRUCTED_RULES, []).state,
     savedRecord.state,
   )
+  for (const rules of ONLINE_PUBLIC_RULES) {
+    const id = rules.game
+    assert.ok(parseMatchRequest({ action: 'create', game: id, opponents: [22] }))
+    assert.equal(parseMatchRequest({ action: 'create', game: id, opponents: [10] }), null)
+    await service.create(id, id, 21, [22], 42)
+    await service.accept(id, 22)
+    const first = await service.start(id, 21)
+    const white = first.board as OnlinePublicBattleView
+    const black = (await service.get(id, 22)).board as OnlinePublicBattleView
+    assert.deepEqual(white, black)
+    assert.equal(white.match.hand.length, white.mode === 'shared' ? 3 : 0)
+    assert.ok(!JSON.stringify(first).includes('"pile"'))
+    assert.ok(!JSON.stringify(first).includes('"seed"'))
+    const input = {
+      expectedRevision: first.revision,
+      requestId: 'first-move',
+      command: first.legalActions[0],
+    }
+    await assert.rejects(service.command(id, 22, input), /illegal-action/)
+    await service.command(id, 21, input)
+    await service.command(id, 21, input)
+    const waiting = await service.get(id, 22)
+    assert.equal(waiting.revision, 1)
+    assert.equal(waiting.turn, 'your-turn')
+    const record = rows.get(id)!.match.record!
+    assert.deepEqual(
+      replayMatch(record.config, rules, record.events as MatchEvent<OnlineCheckmateCommand>[]).state,
+      record.state,
+    )
+    await assert.rejects(service.get(id, 23), /not-found/)
+    await service.resign(id, 22)
+    const rematch = await service.rematch(id, 22, id + '-again', 43)
+    assert.equal(rematch.status, 'lobby')
+    const cpuId = id + '-cpu'
+    const created = await service.create(cpuId, id, 21, ['cpu'], 44)
+    assert.equal(created.status, 'lobby')
+    const cpuStart = await service.start(cpuId, 21)
+    const after = await service.command(cpuId, 21, {
+      expectedRevision: 0,
+      requestId: 'cpu-move',
+      command: cpuStart.legalActions[0],
+    })
+    assert.equal(after.revision, 2)
+    assert.equal(after.turn, 'your-turn')
+  }
   console.log(
     'Checkmate Chaos online drafts: invite, private picks, CAS, replay, battle and CPU.',
   )

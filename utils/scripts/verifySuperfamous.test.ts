@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
-import { SF_LEGACY_TEAM, sfLegacyTeamText, sfClaimLegacyTeamReward, type SfLegacyTeamUsage } from '../superfamous/legacyTeam'
+import {
+  SF_LEGACY_TEAM,
+  sfLegacyTeamText,
+  sfClaimLegacyTeamReward,
+  type SfLegacyTeamUsage,
+} from '../superfamous/legacyTeam'
 import type { SfActivityOutcome } from '../superfamous/locations'
 import { parseLoop, noteFreq } from '../arcade/sound'
 import { SF_THEMES, SF_CUE_NOTES, SuperfamousSound } from '../superfamous/sound'
@@ -86,25 +91,63 @@ assert.equal(SF_ATTRIBUTES.length, 6)
 assert.equal(SF_ROLES.length, 6)
 assert.equal(SF_NPC_DECK.length, 48)
 assert.equal(Object.keys(SF_LEGACY_TEAM).length, 48)
-assert.equal(new Set(Object.values(SF_LEGACY_TEAM).map(([title]) => title)).size, 48)
+assert.equal(
+  new Set(Object.values(SF_LEGACY_TEAM).map(([title]) => title)).size,
+  48,
+)
 for (const { signature } of SF_NPC_DECK) {
   const [, lane, trigger, resource] = SF_LEGACY_TEAM[signature]
   const good: SfActivityOutcome = {
-    id: lane, capacity: 1, visited: true, contested: trigger === 'contest',
-    winners: [0], tied: [],
-    grants: [{ seat: 0, ordinary: trigger === 'ordinary', cleared: trigger === 'clear' ? 1 : 0, armor: 0, draw: null, renown: 0 }],
+    id: lane,
+    capacity: 1,
+    visited: true,
+    contested: trigger === 'contest',
+    winners: [0],
+    tied: [],
+    grants: [
+      {
+        seat: 0,
+        ordinary: trigger === 'ordinary',
+        cleared: trigger === 'clear' ? 1 : 0,
+        armor: 0,
+        draw: null,
+        renown: 0,
+      },
+    ],
     threat: { count: 0, warned: false, destroyed: false },
   }
-  for (const [points, level] of [[0, 1], [3, 2], [6, 3]] as const) {
+  for (const [points, level] of [
+    [0, 1],
+    [3, 2],
+    [6, 3],
+  ] as const) {
     const used: SfLegacyTeamUsage = {}
     const roster = [{ npc: signature, points }]
     assert.ok(sfLegacyTeamText(signature, level).includes('gain ' + level))
-    assert.equal(sfClaimLegacyTeamReward(roster, used, signature, 1, 1, [good]), null)
-    assert.equal(sfClaimLegacyTeamReward([], used, signature, 1, 0, [good]), null)
-    assert.equal(sfClaimLegacyTeamReward(roster, used, signature, 1, 0, []), null)
-    assert.deepEqual(sfClaimLegacyTeamReward(roster, used, signature, 1, 0, [good]), { resource, amount: level })
-    assert.equal(sfClaimLegacyTeamReward(roster, used, signature, 1, 0, [good]), null)
-    assert.deepEqual(sfClaimLegacyTeamReward(roster, used, signature, 2, 0, [good]), { resource, amount: level })
+    assert.equal(
+      sfClaimLegacyTeamReward(roster, used, signature, 1, 1, [good]),
+      null,
+    )
+    assert.equal(
+      sfClaimLegacyTeamReward([], used, signature, 1, 0, [good]),
+      null,
+    )
+    assert.equal(
+      sfClaimLegacyTeamReward(roster, used, signature, 1, 0, []),
+      null,
+    )
+    assert.deepEqual(
+      sfClaimLegacyTeamReward(roster, used, signature, 1, 0, [good]),
+      { resource, amount: level },
+    )
+    assert.equal(
+      sfClaimLegacyTeamReward(roster, used, signature, 1, 0, [good]),
+      null,
+    )
+    assert.deepEqual(
+      sfClaimLegacyTeamReward(roster, used, signature, 2, 0, [good]),
+      { resource, amount: level },
+    )
   }
 }
 assert.equal(new Set(SF_NPC_DECK.map((npc) => npc.signature)).size, 48)

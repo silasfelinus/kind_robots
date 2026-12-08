@@ -1,5 +1,9 @@
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
-import { sfActivity, type SfActivityId, type SfActivityOutcome } from './locations'
+import {
+  sfActivity,
+  type SfActivityId,
+  type SfActivityOutcome,
+} from './locations'
 
 type Resource = 'armor' | 'credits' | 'renown'
 type TeamTrigger = 'ordinary' | 'clear' | 'contest'
@@ -12,10 +16,25 @@ export const SF_LEGACY_TEAM = {
   'accident-air': ['Sky rescue formation', 'patrol', 'ordinary', 'credits'],
   'accident-earth': ['Street reinforcement', 'villain', 'clear', 'armor'],
   'accident-water': ['Flood relief flotilla', 'patrol', 'clear', 'renown'],
-  'accident-discipline': ['Split-second coordination', 'training', 'contest', 'armor'],
-  'accident-genius': ['Emergency fabrication', 'research', 'ordinary', 'credits'],
+  'accident-discipline': [
+    'Split-second coordination',
+    'training',
+    'contest',
+    'armor',
+  ],
+  'accident-genius': [
+    'Emergency fabrication',
+    'research',
+    'ordinary',
+    'credits',
+  ],
   'accident-birthright': ['Mantle relay', 'villain', 'ordinary', 'renown'],
-  'accident-social': ['Neighborhood chorus', 'networking', 'ordinary', 'credits'],
+  'accident-social': [
+    'Neighborhood chorus',
+    'networking',
+    'ordinary',
+    'credits',
+  ],
   'mutant-fire': ['Rebirth brigade', 'villain', 'clear', 'armor'],
   'mutant-air': ['Eyes in the air', 'patrol', 'contest', 'credits'],
   'mutant-earth': ['Living barricade', 'training', 'ordinary', 'armor'],
@@ -30,7 +49,12 @@ export const SF_LEGACY_TEAM = {
   'tech-water': ['Pressure hull crew', 'unknown', 'contest', 'armor'],
   'tech-discipline': ['Pit crew', 'training', 'ordinary', 'credits'],
   'tech-genius': ['Open workshop', 'research', 'ordinary', 'armor'],
-  'tech-birthright': ['Independent contractors', 'networking', 'ordinary', 'credits'],
+  'tech-birthright': [
+    'Independent contractors',
+    'networking',
+    'ordinary',
+    'credits',
+  ],
   'tech-social': ['Field correspondents', 'patrol', 'clear', 'renown'],
   'magic-fire': ['Coven of embers', 'unknown', 'ordinary', 'armor'],
   'magic-air': ['Storm shepherds', 'patrol', 'clear', 'credits'],
@@ -52,7 +76,12 @@ export const SF_LEGACY_TEAM = {
   'psychic-air': ['Gravity rescue', 'training', 'clear', 'armor'],
   'psychic-earth': ['Memory archivists', 'research', 'ordinary', 'credits'],
   'psychic-water': ['Safe harbor circle', 'last-call', 'ordinary', 'armor'],
-  'psychic-discipline': ['Quiet strategy room', 'training', 'ordinary', 'renown'],
+  'psychic-discipline': [
+    'Quiet strategy room',
+    'training',
+    'ordinary',
+    'renown',
+  ],
   'psychic-genius': ['Shared mind laboratory', 'research', 'contest', 'armor'],
   'psychic-birthright': ['Tomorrow watch', 'unknown', 'clear', 'renown'],
   'psychic-social': ['Confidence keepers', 'last-call', 'contest', 'credits'],
@@ -107,10 +136,15 @@ export function sfClaimLegacyTeamReward(
   if (!outcome) return null
   const grant = outcome.grants.find((entry) => entry.seat === seat)
   const eligible =
-    trigger === 'ordinary' ? grant?.ordinary :
-    trigger === 'clear' ? (grant?.cleared ?? 0) > 0 :
-    outcome.contested && outcome.winners.includes(seat)
+    trigger === 'ordinary'
+      ? grant?.ordinary
+      : trigger === 'clear'
+        ? (grant?.cleared ?? 0) > 0
+        : outcome.contested && outcome.winners.includes(seat)
   if (!eligible) return null
   used[npc] = round
-  return { resource, amount: member.points >= 6 ? 3 : member.points >= 3 ? 2 : 1 }
+  return {
+    resource,
+    amount: member.points >= 6 ? 3 : member.points >= 3 ? 2 : 1,
+  }
 }

@@ -78,7 +78,11 @@
           <span v-if="!active.role.standard" class="badge badge-ghost badge-xs">
             Legacy
           </span>
-          <span v-if="active.role.id === 'nemesis-partner'" class="badge badge-xs badge-warning">Provisional slot</span>
+          <span
+            v-if="active.role.id === 'nemesis-partner'"
+            class="badge badge-xs badge-warning"
+            >Provisional slot</span
+          >
         </p>
         <p class="opacity-70">{{ active.role.purpose }}</p>
         <p class="mt-1 text-sm">
@@ -213,7 +217,8 @@ function tierText(level: 1 | 2 | 3) {
   if (role === 'sidekick' || role === 'love' || role === 'nemesis')
     return sfRelationshipText(npc.value.signature, role, level, true)
   if (role === 'team') return sfLegacyTeamText(npc.value.signature, level)
-  if (role === 'grand-villain') return active.value.effect + ' ' + sfBossTwist(npc.value.signature).plan
+  if (role === 'grand-villain')
+    return active.value.effect + ' ' + sfBossTwist(npc.value.signature).plan
   return 'Reserved concept; final Legacy slot count is not decided.'
 }
 const reviewDraft = computed(() =>

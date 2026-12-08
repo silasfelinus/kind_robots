@@ -215,7 +215,10 @@ const isReinforced = computed(
 function tierText(level: 1 | 2 | 3): string {
   const role = active.value.role.id
   if (role === 'sidekick' || role === 'love' || role === 'nemesis')
-    return sfRelationshipText(npc.value.signature, role, level, true) ?? 'Effect unavailable.'
+    return (
+      sfRelationshipText(npc.value.signature, role, level, true) ??
+      'Effect unavailable.'
+    )
   if (role === 'team') return sfLegacyTeamText(npc.value.signature, level)
   if (role === 'grand-villain')
     return active.value.effect + ' ' + sfBossTwist(npc.value.signature).plan

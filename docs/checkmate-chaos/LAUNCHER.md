@@ -99,3 +99,10 @@ Loss or abandoning ends the run; retry recreates the same seed and original
 inventory. The ordinary constructed validator remains unchanged. Replay
 uses the run configuration and commands; no permanent collection awards.
 Launcher, durable account save and full boss acceptance are separate work.
+
+The Adventures launcher now exposes Solo roguelite. It reuses the constructed
+board, private hand, card targeting, discard, pawn placement and CPU worker.
+The run controls show the current encounter, reward choices and route, with
+retry and new-run actions on the ending screen. In-session continuation is
+retained across other modes, cleared on account switch; durable account save
+and complete boss/device acceptance remain.

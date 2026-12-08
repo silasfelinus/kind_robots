@@ -96,6 +96,14 @@
             </button>
           </div>
           <button
+            v-if="constructed.run && constructed.mode !== 'roguelite'"
+            type="button"
+            class="btn btn-sm"
+            @click="chooseMode({ id: 'roguelite' })"
+          >
+            Continue solo run
+          </button>
+          <button
             v-if="constructed.match || constructed.draft"
             type="button"
             class="btn btn-sm btn-outline"
@@ -105,9 +113,11 @@
             {{
               constructed.draft
                 ? 'draft'
-                : constructed.mode === 'shared'
-                  ? 'Shared'
-                  : 'Constructed'
+                : constructed.mode === 'roguelite'
+                  ? 'Continue solo run'
+                  : constructed.mode === 'shared'
+                    ? 'Shared'
+                    : 'Constructed'
             }}
           </button>
           <div class="flex flex-wrap justify-center gap-2">
@@ -524,6 +534,13 @@ const allModeChoices = [
     hint: 'Saved deck or draft · friend or CPU',
   },
   {
+    id: 'roguelite',
+    label: 'Solo roguelite',
+    artPath: '/images/checkmate-chaos/encounters/sugar-crown.webp',
+    fallback: '/images/chessweeper/sugarbomb-kingdom.webp',
+    hint: 'Build a run deck · branching bosses',
+  },
+  {
     id: 'story',
     label: 'Campaign',
     artPath: '/images/checkmate-chaos/encounters/sugar-crown.webp',
@@ -542,8 +559,8 @@ const modeChoices = computed(() =>
   allModeChoices
     .filter((choice) =>
       modeGroup.value === 'adventures'
-        ? ['story', 'puzzles'].includes(choice.id)
-        : !['story', 'puzzles'].includes(choice.id),
+        ? ['story', 'puzzles', 'roguelite'].includes(choice.id)
+        : !['story', 'puzzles', 'roguelite'].includes(choice.id),
     )
     .map(({ artPath, fallback, ...choice }) => ({
       ...choice,
@@ -587,7 +604,11 @@ function chooseMode(choice: { id: string }) {
     openStory(choice.id)
     return
   }
-  if (choice.id === 'constructed' || choice.id === 'shared') {
+  if (
+    choice.id === 'constructed' ||
+    choice.id === 'shared' ||
+    choice.id === 'roguelite'
+  ) {
     constructed.openMode(choice.id)
     view.value = 'constructed'
     return

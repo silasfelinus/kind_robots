@@ -1641,7 +1641,8 @@ class QuiltQuest implements ArcadeGameInstance {
     const sign = Math.floor(this.blockTicks / 240) % 2 ? -1 : 1
     const destination = sign > 0 ? OPEN : FILLED
     const source = sign > 0 ? FILLED : OPEN
-    const candidates: Array<{ c: number; r: number; dx: number; dy: number }> = []
+    const candidates: Array<{ c: number; r: number; dx: number; dy: number }> =
+      []
     for (let r = 2; r < ROWS - 2; r++)
       for (let c = 2; c < COLS - 2; c++) {
         if (this.cell(c, r) !== EDGE) continue
@@ -1662,24 +1663,28 @@ class QuiltQuest implements ArcadeGameInstance {
           if (!segment) continue
           const near = (x: number, y: number) => Math.hypot(x - c, y - r) < 4
           if (
-            [...this.tangles, ...this.tanglets].some((foe) => near(foe.x, foe.y)) ||
+            [...this.tangles, ...this.tanglets].some((foe) =>
+              near(foe.x, foe.y),
+            ) ||
             this.buttons.some((button) => near(button.c, button.r)) ||
             this.sparks.some((spark) => near(spark.c, spark.r))
-          ) continue
+          )
+            continue
           candidates.push({ c, r, dx, dy })
         }
       }
-    candidates.sort((a, b) =>
-      Math.hypot(a.c - this.c, a.r - this.r) - Math.hypot(b.c - this.c, b.r - this.r),
+    candidates.sort(
+      (a, b) =>
+        Math.hypot(a.c - this.c, a.r - this.r) -
+        Math.hypot(b.c - this.c, b.r - this.r),
     )
     const belt = candidates[0]
     if (belt) {
       const { c, r, dx, dy } = belt
       const centre = this.idx(c, r)
       this.cells[centre] = source
-      this.colors[centre] = source === FILLED
-        ? this.colors[this.idx(c - dx, r - dy)]!
-        : 0
+      this.colors[centre] =
+        source === FILLED ? this.colors[this.idx(c - dx, r - dy)]! : 0
       for (const i of [-1, 0, 1]) {
         const n = this.idx(c + dx - dy * i, r + dy + dx * i)
         this.cells[n] = EDGE

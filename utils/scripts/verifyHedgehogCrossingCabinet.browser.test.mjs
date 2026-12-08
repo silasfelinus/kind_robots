@@ -94,11 +94,14 @@ try {
         if (current.medalPage) break
         assert.equal(current.cursor, 5, 'medal board remains selected')
         await tap('Space')
-        await page.waitForFunction(
-          () => window.__hedgehogs.filter((e) => !e.demo).at(-1).game.medalPage,
-          null,
-          { timeout: 1000 },
-        ).catch(() => {})
+        await page
+          .waitForFunction(
+            () =>
+              window.__hedgehogs.filter((e) => !e.demo).at(-1).game.medalPage,
+            null,
+            { timeout: 1000 },
+          )
+          .catch(() => {})
       }
       assert.equal((await state()).medalPage, true)
       await snapshot('medals')

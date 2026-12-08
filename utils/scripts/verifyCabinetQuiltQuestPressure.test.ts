@@ -1309,4 +1309,6 @@ console.log(
   assert.equal(g.cell(30, 24), EDGE, 'first end join remains')
   assert.equal(g.cell(30, 26), EDGE, 'second end join remains')
 }
-console.log('Quilt Quest: moving seam geometry, joined endpoints and safe needle carry')
+console.log(
+  'Quilt Quest: moving seam geometry, joined endpoints and safe needle carry',
+)

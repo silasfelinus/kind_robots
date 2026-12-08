@@ -78,7 +78,7 @@
               <span v-if="threats[location.id].destroyed"> · Repairs next round</span>
               <span v-else-if="restoredLanes?.includes(location.id)"> · Restored</span>
             </span>
-            <span v-if="allocation(location.id)" :key="allocation(location.id)?.tokens + ':' + allocation(location.id)?.armor" class="sf-city-bid">
+            <span v-if="allocation(location.id)" :key="`${allocation(location.id)?.tokens ?? 0}:${allocation(location.id)?.armor ?? 0}`" class="sf-city-bid">
               <img
                 v-if="artStore.src('piece-action')"
                 :src="artStore.src('piece-action') ?? undefined"

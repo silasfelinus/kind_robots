@@ -1,7 +1,10 @@
 <template>
   <section
     class="delve-console"
-    :class="{ 'delve-setup': kind === 'setup', 'delve-complete': board?.result }"
+    :class="{
+      'delve-setup': kind === 'setup',
+      'delve-complete': board?.result,
+    }"
     data-testid="dh-new-modes"
   >
     <div class="delve-stage">
@@ -218,9 +221,11 @@
             <header class="results-title">
               <h2>{{ resultHeadline }}</h2>
               <p v-if="board.resultDetails">
-                {{ board.resultDetails.reason === 'hollow-king'
-                  ? 'The Hollow King fell'
-                  : 'The lanterns burned out' }}
+                {{
+                  board.resultDetails.reason === 'hollow-king'
+                    ? 'The Hollow King fell'
+                    : 'The lanterns burned out'
+                }}
                 · Round {{ board.resultDetails.round }}
               </p>
             </header>
@@ -229,32 +234,45 @@
                 v-for="score in board.result.scores"
                 :key="score.id"
                 class="podium-seat"
-                :class="{ 'podium-winner': board.result.winners.includes(score.id) }"
+                :class="{
+                  'podium-winner': board.result.winners.includes(score.id),
+                }"
               >
                 <div class="podium-portraits">
                   <img
                     v-for="hero in resultCrew(score.id)"
                     :key="hero"
                     :src="art('cast:' + hero)"
-                    :alt="CHARACTERS.find((character) => character.id === hero)?.name ?? hero"
+                    :alt="
+                      CHARACTERS.find((character) => character.id === hero)
+                        ?.name ?? hero
+                    "
                   />
                 </div>
                 <strong>{{ recapName(score.id) }}</strong>
                 <span v-if="board.result.winners.includes(score.id)">
-                  {{ board.result.winners.length > 1 ? 'Joint winner' : 'Winner' }}
+                  {{
+                    board.result.winners.length > 1 ? 'Joint winner' : 'Winner'
+                  }}
                 </span>
-                <b class="podium-score">{{ score.score }} {{ board.trophies ? 'renown' : 'pts' }}</b>
+                <b class="podium-score"
+                  >{{ score.score }} {{ board.trophies ? 'renown' : 'pts' }}</b
+                >
                 <template v-if="board.trophies && resultDetail(score.id)">
                   <div class="renown-breakdown">
                     <span
                       v-for="layer in resultDetail(score.id)?.layers"
                       :key="layer.depth"
-                    >L{{ layer.depth }} · {{ layer.renown }}</span>
-                    <span>Bosses · {{ resultDetail(score.id)?.bossRenown }}</span>
+                      >L{{ layer.depth }} · {{ layer.renown }}</span
+                    >
+                    <span
+                      >Bosses · {{ resultDetail(score.id)?.bossRenown }}</span
+                    >
                   </div>
                   <div class="result-highlights">
                     <span
-                      v-for="(trophy, index) in resultDetail(score.id)?.highlights"
+                      v-for="(trophy, index) in resultDetail(score.id)
+                        ?.highlights"
                       :key="trophy.id + '-' + index"
                       :title="trophy.name + ' · ' + trophy.renown + ' renown'"
                     >
@@ -274,11 +292,7 @@
               >
                 Rematch
               </button>
-              <button
-                v-else
-                class="btn btn-primary"
-                @click="playAgain"
-              >
+              <button v-else class="btn btn-primary" @click="playAgain">
                 Play again
               </button>
               <button class="btn" @click="emit('back')">Back</button>
@@ -304,7 +318,11 @@
             </div>
           </div>
         </div>
-        <div v-if="board?.own && !board.result" class="meters" data-testid="dh-versus-meters">
+        <div
+          v-if="board?.own && !board.result"
+          class="meters"
+          data-testid="dh-versus-meters"
+        >
           {{ board.own.phase }} · Actions {{ board.own.actions }} · Attack
           {{ board.own.attack }} · Guard {{ board.own.guard }} · Gold
           {{ board.own.gold }}

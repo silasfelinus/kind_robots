@@ -525,14 +525,16 @@ function finishedDelveDetails(state: DelveState) {
             const entry = DELVE_TROPHIES.find((item) => item.id === card.family)
             if (!entry) return []
             const enemy = monster(entry.monster)
-            return [{
-              id: entry.monster,
-              name: enemy.name,
-              depth: enemy.depth,
-              boss: enemy.boss,
-              renown: entry.renown,
-              artKey: entry.artKey,
-            }]
+            return [
+              {
+                id: entry.monster,
+                name: enemy.name,
+                depth: enemy.depth,
+                boss: enemy.boss,
+                renown: entry.renown,
+                artKey: entry.artKey,
+              },
+            ]
           })
         : []
     return {

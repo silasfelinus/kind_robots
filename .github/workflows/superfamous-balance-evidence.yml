@@ -28,25 +28,17 @@ jobs:
       matrix:
         include:
           - variant: baseline
-            edition: 3
-          - variant: no-clash-die
-            edition: 3
-          - variant: spend-uncontested-armor
-            edition: 3
-          - variant: seeded-ties
-            edition: 3
-          - variant: no-unused-token-credit
-            edition: 3
+            edition: 8
+          - variant: single-capacity
+            edition: 8
+          - variant: double-capacity-four
+            edition: 8
+          - variant: per-seat-neglect
+            edition: 8
           - variant: two-locations
-            edition: 3
+            edition: 8
           - variant: four-locations
-            edition: 3
-          - variant: grudges
-            edition: 3
-          - variant: no-runner-up-credit
-            edition: 3
-          - variant: baseline
-            edition: 2
+            edition: 8
     steps:
       - uses: actions/checkout@v4
         with:

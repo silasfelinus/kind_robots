@@ -27,7 +27,7 @@ const entry = [
   "import { squareName } from '~/utils/chessweeper/chessEngine'",
   'const user = reactive({ authenticatedUserId: 21, isAdmin: true, async initialize() {} })',
   'window.__user = user',
-  "window.__request = async url => { if (url.endsWith('/preview-art')) return {}; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.includes('/game-saves/')) return { save: null, revision: null }; return [] }",
+  "window.__request = async (url, options = {}) => { if (url.endsWith('/preview-art')) return {}; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
   'const pinia = createPinia()',
   'const app = createApp(Launcher)',
   'app.use(pinia)',
@@ -106,7 +106,7 @@ const bundle = await build({
           ({ path: name }) => ({
             contents: name.endsWith('/userStore')
               ? 'export function useUserStore() { return window.__user }'
-              : 'export async function performFetch(url, options = {}) { try { return { success: true, data: await window.__request(url, options) } } catch (error) { return { success: false, message: error.message } } }',
+              : 'export async function performFetch(url, options = {}) { try { return { success: true, data: await window.__request(url, options) } } catch (error) { return { success: false, status: error.status, message: error.message } } }',
             loader: 'ts',
           }),
         )
@@ -145,6 +145,33 @@ const fixture = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aI1sAAAAASUVORK5CYII=',
   'base64',
 )
+// The browser uses the real shared account CAS implementation against an
+// isolated in-memory table. The fixture supplies authentication only.
+const serviceBundle = await build({
+  stdin: {
+    contents:
+      "export { readAccountSave, writeAccountSave } from './server/utils/gameSaves'; export { parseGameSave } from './utils/gameSaves/envelope'; export { gameSaveBySlug, gameSaveAccountSlug } from './utils/gameSaves/registry'",
+    resolveDir: root,
+    loader: 'ts',
+  },
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  write: false,
+})
+const {
+  readAccountSave,
+  writeAccountSave,
+  parseGameSave,
+  gameSaveBySlug,
+  gameSaveAccountSlug,
+} = await import(
+  'data:text/javascript;base64,' +
+    Buffer.from(serviceBundle.outputFiles[0].text).toString('base64')
+)
+const spec = gameSaveBySlug('checkmate-chaos')
+const slug = gameSaveAccountSlug(spec.slug)
+
 const out = 'test-results/checkmate-launcher'
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ args: ['--no-sandbox'] })
@@ -163,15 +190,75 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
-    await page.route('https://checkmate.test/**', (route) =>
-      route.fulfill(
-        route.request().resourceType() === 'document'
+    const rows = new Map()
+    const rowKey = (user, game) => user + ':' + game
+    const table = {
+      async findUnique({ where }) {
+        const { userId, gameSlug } = where.userId_gameSlug
+        return rows.get(rowKey(userId, gameSlug)) ?? null
+      },
+      async create({ data }) {
+        const key = rowKey(data.userId, data.gameSlug)
+        if (rows.has(key))
+          throw Object.assign(Error('Duplicate'), { code: 'P2002' })
+        rows.set(key, {
+          payload: data.payload,
+          revision: 0,
+          updatedAt: new Date(),
+        })
+      },
+      async updateMany({ where, data }) {
+        const key = rowKey(where.userId, where.gameSlug)
+        const row = rows.get(key)
+        if (!row || row.revision !== where.revision) return { count: 0 }
+        rows.set(key, {
+          payload: data.payload,
+          revision: row.revision + data.revision.increment,
+          updatedAt: new Date(),
+        })
+        return { count: 1 }
+      },
+    }
+    await page.route('https://checkmate.test/**', async (route) => {
+      const request = route.request()
+      if (new URL(request.url()).pathname === '/fixture-save') {
+        const actor = Number(request.headers()['x-fixture-user'])
+        const respond = (status, data) =>
+          route.fulfill({
+            status,
+            contentType: 'application/json',
+            body: JSON.stringify(data),
+          })
+        if (![21, 22].includes(actor))
+          return respond(401, { message: 'Sign in first' })
+        if (request.method() === 'PUT') {
+          const { save, expectedRevision } = request.postDataJSON()
+          const payload = JSON.stringify(parseGameSave(spec, save))
+          const written = await writeAccountSave(
+            table,
+            actor,
+            slug,
+            payload,
+            expectedRevision,
+          )
+          return written.ok
+            ? respond(200, { revision: written.revision })
+            : respond(409, { message: 'Conflict' })
+        }
+        const row = await readAccountSave(table, actor, slug)
+        return respond(200, {
+          save: row ? JSON.parse(row.payload) : null,
+          revision: row?.revision ?? null,
+        })
+      }
+      return route.fulfill(
+        request.resourceType() === 'document'
           ? { contentType: 'text/html', body: html }
-          : route.request().resourceType() === 'image'
+          : request.resourceType() === 'image'
             ? { contentType: 'image/png', body: fixture }
             : { status: 404, body: '' },
-      ),
-    )
+      )
+    })
     const button = (name) => page.getByRole('button', { name, exact: true })
     const mode = (id) => page.getByTestId('chaos-mode-' + id)
     const back = () => button('Back').click()
@@ -291,6 +378,66 @@ try {
       await page.screenshot({
         path: path.join(out, width + 'x' + height + '-run-route.png'),
       })
+      // Commit through the real store and shared CAS, reload from the
+      // account-scoped local checkpoint, then simulate a fresh device.
+      await button('Save run to account').click()
+      await page
+        .getByText('Run saved to your account.', { exact: true })
+        .waitFor()
+      const saved = await readAccountSave(table, 21, slug)
+      assert.ok(saved)
+      assert.equal(saved.revision, 0)
+      const savedEnvelope = JSON.parse(saved.payload)
+      const savedText = savedEnvelope.data['kr-checkmate-chaos-run-v1']
+      assert.ok(savedText)
+      await page.reload()
+      await button('Adventures').click()
+      await mode('roguelite').click()
+      await page.getByText('Choose your route', { exact: true }).waitFor()
+      assert.equal(
+        await page.evaluate(() =>
+          localStorage.getItem('kr-checkmate-chaos-run-v1:21'),
+        ),
+        savedText,
+      )
+      // Another device wins the CAS race; a stale replace must be refused.
+      await button('Replace account run').waitFor()
+      assert.deepEqual(
+        await writeAccountSave(table, 21, slug, saved.payload, 0),
+        { ok: true, revision: 1 },
+      )
+      await button('Replace account run').click()
+      await page
+        .getByText(
+          'Another device saved first. Check the account copy before replacing it.',
+          { exact: true },
+        )
+        .waitFor()
+      assert.equal((await readAccountSave(table, 21, slug)).revision, 1)
+      // No local checkpoint: the authenticated account copy restores the route.
+      await page.evaluate(() =>
+        localStorage.removeItem('kr-checkmate-chaos-run-v1:21'),
+      )
+      await page.reload()
+      await button('Adventures').click()
+      await mode('roguelite').click()
+      await page.getByText('Account run restored.', { exact: true }).waitFor()
+      await page.getByText('Choose your route', { exact: true }).waitFor()
+      assert.equal(
+        await page.evaluate(() =>
+          localStorage.getItem('kr-checkmate-chaos-run-v1:21'),
+        ),
+        savedText,
+      )
+      // A different administrator must never see the first player's run.
+      await page.evaluate(() => {
+        window.__user.authenticatedUserId = 22
+      })
+      await button('Begin run').waitFor()
+      await button('Check account run').click()
+      await page.getByText('No account run yet.', { exact: true }).waitFor()
+      assert.equal(await readAccountSave(table, 22, slug), null)
+      assert.equal(await page.evaluate(() => window.__stage()), undefined)
       await page.evaluate(() => {
         window.__user.isAdmin = false
         window.__user.authenticatedUserId = 23
@@ -309,13 +456,14 @@ try {
         launchModes: 8,
         classicResume: true,
         rogueliteRewardResume: true,
+        accountSaveRestoreAndConflict: true,
         adminGuard: true,
       })
       console.log(
         width +
           'x' +
           height +
-          ': eight launcher modes, classic resume, solo reward route resume, admin guard',
+          ': eight launcher modes, classic resume, solo reward route resume, account CAS conflict/restore/isolation, admin guard',
       )
     } finally {
       await context.close()

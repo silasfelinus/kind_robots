@@ -4,8 +4,8 @@
  * duel restores to, and that every stage gates its encounter hand.
  */
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { createCombat, scout, strike } from '../memoryDungeon/combat'
+import { existsSync, readFileSync } from 'node:fs'
+import { WEAPONS, createCombat, scout, strike } from '../memoryDungeon/combat'
 import {
   duelFaces,
   duelPairs,
@@ -218,6 +218,11 @@ assert.match(board, /source\?: 'briar' \| 'duel'/)
 // Silas, 2026-12-08 PT: no web-app chrome. Weapons are painted cards and the
 // foe's health and countdown sit on its portrait.
 assert.match(board, /\/memory-dungeon\/weapons\/\$\{id\}\.webp/)
+for (const id of ['scout', ...Object.keys(WEAPONS)])
+  assert.ok(
+    existsSync(`public/memory-dungeon/weapons/${id}.webp`),
+    `${id} has its painted card`,
+  )
 const plateMarkup = board.slice(
   board.indexOf('data-testid="memory-combat-enemy-plate"'),
   board.indexOf('md-vitals'),

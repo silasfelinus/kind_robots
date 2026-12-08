@@ -4,9 +4,11 @@ import { CATALOG_VERSION } from '../checkmateChaos/cards'
 import { constructedView, applyConstructedTurn } from '../checkmateChaos/constructedMatch'
 import { chooseConstructedCpuTurn, chooseChallengeAdviceTurn } from '../checkmateChaos/cpu'
 import { legalVariantTurns } from '../checkmateChaos/legalTurns'
+import { resolveVariantTurn } from '../checkmateChaos/variantTurns'
+import { variantCheck } from '../checkmateChaos/variantMoves'
 import {
   RUN_VERSION, startSoloRun, applySoloRunCommand, runDifficulty, runRewardOptions,
-  runView, replaySoloRun, retrySoloRun, type SoloRun,
+  runView, replaySoloRun, retrySoloRun, type SoloRun, type SoloRunConfig,
 } from '../checkmateChaos/roguelite'
 import { decodeRunSave, encodeRunSave } from '../checkmateChaos/rogueliteSave'
 
@@ -15,7 +17,7 @@ const route = process.argv[3]
 assert.ok(route === 'safe' || route === 'bold')
 const world = CAMPAIGNS.find(entry => entry.id === worldId)
 assert.ok(world)
-const config = { version: RUN_VERSION, catalogVersion: CATALOG_VERSION, worldId: world.id, seed: 843 }
+const config: SoloRunConfig = { version: RUN_VERSION, catalogVersion: CATALOG_VERSION, worldId: world.id, seed: 843 }
 const root = startSoloRun(config)
 let run = root
 
@@ -31,6 +33,8 @@ function play(run: SoloRun): SoloRun {
     // Verify any immediate ordinary mate against the full authoritative
     // opponent hand; this is an offline acceptance witness, not CPU input.
     for (const candidate of legalVariantTurns(match.board, [])) {
+      const next = resolveVariantTurn(match.board, candidate).state
+      if (!variantCheck(next.position, -1, next)) continue
       const result = applyConstructedTurn(match, candidate).result
       if (result?.kind === 'checkmate' && result.winner === 1) {
         turn = candidate
@@ -48,7 +52,7 @@ function play(run: SoloRun): SoloRun {
 
 for (let round = 0; round < 3; round++) {
   assert.equal(run.round, round)
-  assert.equal(run.stage, 'battle')
+  assert.ok(run.stage === 'battle')
   const encounter = runView(run).encounter
   const started = performance.now()
   while (run.stage === 'battle') {

@@ -7,10 +7,18 @@ import {
   rainbowHangarBalance,
   rainbowHangarBonuses,
   readRainbowHangar,
+  preserveRainbowHangarMedals,
 } from '../arcade/games/rainbowHangar'
 import { createRainbowPrincessPreview } from '../arcade/games/rainbowPrincessPreview'
 
 const original = emptyRainbowHangar()
+const recovered = preserveRainbowHangarMedals(
+  original,
+  { medals: { 1: 'gold', 2: 'silver' } },
+  null,
+)
+assert.deepEqual(recovered.medals, { 1: 'gold', 2: 'silver' })
+assert.equal(preserveRainbowHangarMedals(recovered, null, null), recovered)
 assert.deepEqual(readRainbowHangar(null), original)
 assert.deepEqual(readRainbowHangar({ v: 99, medals: { 1: 'gold' } }), original)
 assert.deepEqual(
@@ -95,8 +103,9 @@ const fixture = readFileSync(
 )
 assert.match(fixture, /rainbowHangarBonuses: \(\) =>/)
 assert.match(cabinet, /rainbowHangar:[\s\S]*store\.rainbowHangarBonuses\(\)/)
-assert.match(store, /awardRainbowHangarMedals\(previous, save\)/)
-assert.match(store, /rainbowHangars: rainbowHangars\.value/)
+assert.match(store, /preserveRainbowHangarMedals\(/)
+assert.match(store, /recordRainbowHangar\(next\)/)
+assert.match(store, /rainbowHangarKey\(rainbowSlot\.value\)/)
 assert.match(page, /aria-label="Palace Hangar upgrades"/)
 assert.match(
   page,

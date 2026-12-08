@@ -94,7 +94,7 @@ const bundle = await build({
               : name.endsWith('/achievementStore')
                 ? 'export function useAchievementStore() { return { async rewardAchievementByCode() {} } }'
                 : name.endsWith('/gameOfCaptainsStore')
-                  ? 'export function useGameOfCaptainsStore() { return { preferences: { largeText: false, reducedMotion: true }, onboardingArt: {}, alienArtwork: {}, async loadOnboardingArt() {}, async loadAlienArtwork() {} } }'
+                  ? "import { COUCH_PAINTED_ART_IDS } from '~/utils/gameOfCaptains/paintedArt'; import { COUCH_ALIEN_ART_IDS } from '~/utils/gameOfCaptains/alienPaintings'; const sources = ids => Object.fromEntries(Object.entries(ids).map(([key, id]) => [key, '/fixture-art/' + id + '.webp'])); export function useGameOfCaptainsStore() { return { preferences: { largeText: false, reducedMotion: true }, onboardingArt: sources(COUCH_PAINTED_ART_IDS), alienArtwork: sources(COUCH_ALIEN_ART_IDS), async loadOnboardingArt() {}, async loadAlienArtwork() {} } }"
                   : 'export async function performFetch(url, options = {}) { try { return { success: true, data: await window.__matchRequest(url, options) } } catch (error) { return { success: false, status: 409, message: error.message } } }',
             loader: 'ts',
             resolveDir: root,
@@ -131,12 +131,10 @@ const html =
   bundle.outputFiles[0].text.replaceAll('</script', '<\\/script') +
   '</script></body></html>'
 
-// Real SFC, shared choice hand, Pinia stores, rules and server service.
-// Account identity and server rows are isolated browser fixtures. Shipped
-// local images use repository bytes; unavailable remote images use a fixture.
-const pixel = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aI1sAAAAASUVORK5CYII=',
-  'base64',
+// Real SFC and rules; database artwork uses explicit raster fixtures only.
+// This checks runtime bindings, not production delivery (see audit script).
+const fixtureRaster = readFileSync(
+  path.join(root, 'public/game-of-captains/front/splash.webp'),
 )
 const out = 'test-results/space-couch-expedition'
 mkdirSync(out, { recursive: true })
@@ -159,7 +157,12 @@ async function routeFixture(page) {
           contentType: 'image/webp',
           body: readFileSync(image),
         })
-      return route.fulfill({ contentType: 'image/png', body: pixel })
+      if (/^fixture-art\/\d+\.webp$/.test(relative))
+        return route.fulfill({
+          contentType: 'image/webp',
+          body: fixtureRaster,
+        })
+      return route.fulfill({ status: 404, body: '' })
     }
     return route.fulfill({ status: 404, body: '' })
   })
@@ -169,6 +172,27 @@ const tile = (page, name) =>
 const draft = (page) =>
   page.locator('[data-testid^=space-couch-expedition-draft-]')
 const saveKey = 'space-couch-local-expedition-v1'
+
+async function assertDestinationArt(page) {
+  const destinations = page.locator(
+    '[data-testid=space-couch-expedition-destination]',
+  )
+  for (const card of await destinations.all()) {
+    const picture = card.locator('img')
+    assert.equal(await picture.count(), 1, await card.textContent())
+    assert.ok(
+      await picture.evaluate(async (img) => {
+        try {
+          await img.decode()
+          return img.naturalWidth > 1 && img.naturalHeight > 1
+        } catch {
+          return false
+        }
+      }),
+      await card.textContent(),
+    )
+  }
+}
 
 /** Take one legal turn on the Grand Tour board, whatever the phase. */
 async function takeTurn(page) {
@@ -182,6 +206,7 @@ async function takeTurn(page) {
     '[data-testid=space-couch-expedition-destination]:not([disabled])',
   )
   if (await destination.count()) {
+    await assertDestinationArt(page)
     const seat = page.locator(
       '[data-testid=space-couch-expedition-seat]:not([disabled])',
     )
@@ -272,6 +297,7 @@ try {
         '[data-testid=space-couch-expedition-destination]',
       )
       await inside(destination.first(), 'destination card')
+      await assertDestinationArt(page)
       await inside(
         page.locator('[data-testid=space-couch-expedition-seat]').first(),
         'couch seat',

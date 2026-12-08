@@ -127,6 +127,11 @@ export type WildwaterDef = {
   /** Roll the sealed Drydock hull; gravity reverses until its Pearl. */
   hullRoll?: boolean
   lightsOn?: boolean
+  /**
+   * Sleeping spring hares (3-3 Lights On): unseen in the dark, they wake on
+   * these cells when the lights come on and vanish again when they go out.
+   */
+  hares?: { col: number; row: number }[]
   lampOut?: { shades: { col: number; row: number }[] }
   tilt?: {
     ramps: { col: number; row: number }[]
@@ -156,6 +161,19 @@ export type WildwaterDef = {
    * leaves (never from under her feet). They wither on the Pearl or a death.
    */
   rootsWake?: { row: number; from: number; to: number }[]
+  /**
+   * Juice Flood (GEN2-WORLDS.md 3-f Pressroom Keep): sticky juice fills
+   * columns `from`..`to` from row `bottom` up to row `top` over `rise` ticks.
+   * Wading in it slows her walk, and while in it she clings to any wall she
+   * presses against and can hop up it. It drains on the Pearl or a death.
+   */
+  juiceFlood?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    rise: number
+  }
   /** Spillway sheets that run upward while Wildwater lasts and carry her. */
   escalators?: { col: number; width: number; top: number; bottom: number }[]
   /**
@@ -225,6 +243,27 @@ export type WildwaterDef = {
   }
 }
 
+/**
+ * A fruit press (GEN2-WORLDS.md 3-f Pressroom Keep). Its plate spans `width`
+ * tiles from column `col`, rests with its underside at the top of row `top`
+ * and, every `period` ticks (offset by `phase`), drips while it gathers
+ * (the tell), slams down onto the floor whose top is row `bed`, holds and
+ * lifts again. A plate that comes down on her crushes her, unless she holds
+ * a springfruit overhead: the fruit props the plate. A resting springfruit it
+ * lands on is pressed and squirts out to the `squirt` side (default east)
+ * as the plate lifts; for a while that pressed fruit rebounds her far higher
+ * than a plain bounce.
+ */
+export type FruitPress = {
+  col: number
+  width: number
+  top: number
+  bed: number
+  period: number
+  phase?: number
+  squirt?: 1 | -1
+}
+
 export type StageDef = {
   code: string
   name: string
@@ -291,6 +330,12 @@ export type StageDef = {
     row: number
     cols: number[]
     current: { from: number; to: number; push: number }
+    /** Later pier rooms on the same course, each with its own row and current. */
+    rooms?: {
+      row: number
+      cols: number[]
+      current: { from: number; to: number; push: number }
+    }[]
   }
   /**
    * Rectangles (inclusive tile bounds) whose empty cells are seawater, so an
@@ -314,6 +359,13 @@ export type StageDef = {
     bottom: number
     push: number
     blockedByChapel?: string
+    /**
+     * A switching current (sky-1's current-switch slalom): on the course
+     * clock it runs `push` for `every` ticks, then `flip.push` for `every`
+     * ticks, and so on. For the last `warn` ticks (default 50) before each
+     * switch its streaks flash amber and arrows point the coming way.
+     */
+    flip?: { push: number; every: number; warn?: number }
   }[]
   /**
    * A drifting raft ride over open water: a three-tile driftwood raft waits
@@ -322,6 +374,19 @@ export type StageDef = {
    * `to` + 1, the far dock. It never turns back, so she must stay aboard.
    */
   raftRide?: { row: number; from: number; to: number; speed: number }
+  /**
+   * Later driftwood reaches on a course with a `raftRide`: each has its own
+   * raft that waits at `from` and drifts east to its own far dock.
+   */
+  raftLegs?: { row: number; from: number; to: number; speed: number }[]
+  /** A boardable orchard cart follows a descending track to the depot. */
+  cartRide?: {
+    row: number
+    endRow: number
+    from: number
+    to: number
+    speed: number
+  }
   /**
    * Orchard carts on rails over open air (Windfall Ridge). Each cart waits
    * at its line's first rail point until she stands on it, then rolls east
@@ -359,6 +424,16 @@ export type StageDef = {
   /** Suspended planters swing in arcs until Greenhouse Spin aligns them. */
   planters?: { col: number; row: number; direction: 1 | -1 }[]
   gearPress?: { period: number; open: number }
+  /** Fruit presses (3-f Pressroom Keep); see FruitPress. */
+  presses?: FruitPress[]
+  /**
+   * Old Pulpjaw's arena (3-f Pressroom Keep mid-boss): he is a living press
+   * whose plate, `width` tiles wide, hovers with its underside on row `hover`
+   * and slams to the arena floor after drips gather under it. Only the
+   * rebound of a springfruit he has pressed carries her up to the release
+   * valve on his crown, the one place he can be hurt.
+   */
+  pulpjaw?: { hover: number; width: number }
   /** Authored piston phase offsets in ticks, keyed by spawn column. */
   pistonPhases?: Record<number, number>
   /** Final dam escape: a rising reservoir and individually linked gates. */
@@ -518,7 +593,26 @@ export type StageDef = {
   /** Optional solid steps powered by a cleared Valve Chapel. */
   switchBlocks?: { chapel: string; row: number; from: number; to: number }[]
   chapelCache?: true
-  fireflies?: { col: number; row: number; count: 1 | 3 | 4; blue?: true }[]
+  fireflies?: {
+    col: number
+    row: number
+    count: 1 | 3 | 4
+    blue?: true
+    /**
+     * Cells the swarm flits on to, in order, each time she comes within
+     * three tiles of where it hovers (3-3's blue firefly leads to a secret).
+     */
+    trail?: { col: number; row: number }[]
+  }[]
+  /**
+   * Ziplines: a cable from `from` down to `to` (tile cells, where her hands
+   * hold). Walking or jumping into the handle at `from` hooks her on; she
+   * slides along it, speeding up downhill, and lets go at `to` or on A.
+   */
+  ziplines?: {
+    from: { col: number; row: number }
+    to: { col: number; row: number }
+  }[]
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
   /**
@@ -2945,6 +3039,515 @@ export const HANGING_CONSERVATORY: StageDef = {
   rows: hangingConservatoryRows(),
 }
 
+/**
+ * Firefly Canopies' long expedition (GEN2-WORLDS 3-3), spliced into the Gen-1
+ * spine at CANOPY_START, before its last clearing and goal. Dark groves, each
+ * a different mix of root steps, pits, canopy ledges, moss lanterns and spring
+ * hares, string together four set pieces: the dark canopy drop that hides the
+ * Golden Gear (a moss lantern's glow is the tell), the treehouse village whose
+ * houses are linked by ziplines over a ravine, the lantern bridge (the mid
+ * checkpoint) and the false-swarm crossing Test. Swarms of exactly three
+ * fireflies hover over every safe landing; a swarm of four marks a pit.
+ */
+export const CANOPY_START = 330
+const CANOPY_GROVE_WIDTH = 120
+type CanopyGrove = {
+  name: string
+  /** Floor row of each 24-column step. */
+  floors: readonly [number, number, number, number, number]
+  /** Pit width opening each step (the first never has one). */
+  gaps: readonly [0, number, number, number, number]
+  /** A one-way canopy ledge (step index) with a token row above it. */
+  ledge: number
+  /** Step whose head-high roots she crawls under, or -1. */
+  crawl: number
+  /** The gap a swarm of four hovers over. */
+  lure: number
+  foes: readonly { step: number; kind: 'l' | 'h' }[]
+}
+export const CANOPY_GROVES: readonly CanopyGrove[] = [
+  {
+    name: 'Glowworm hollow',
+    floors: [21, 19, 19, 17, 21],
+    gaps: [0, 3, 0, 4, 3],
+    ledge: 2,
+    crawl: -1,
+    lure: 1,
+    foes: [{ step: 2, kind: 'l' }],
+  },
+  {
+    name: 'Mossback roots',
+    floors: [21, 21, 18, 20, 21],
+    gaps: [0, 0, 3, 3, 0],
+    ledge: 1,
+    crawl: 4,
+    lure: 3,
+    foes: [{ step: 1, kind: 'l' }],
+  },
+  {
+    name: 'Hare warren',
+    floors: [21, 20, 18, 18, 21],
+    gaps: [0, 4, 0, 3, 4],
+    ledge: 3,
+    crawl: -1,
+    lure: 4,
+    foes: [{ step: 2, kind: 'h' }],
+  },
+  {
+    name: 'Lantern copse',
+    floors: [21, 19, 17, 19, 21],
+    gaps: [0, 3, 3, 3, 3],
+    ledge: 0,
+    crawl: -1,
+    lure: 2,
+    foes: [
+      { step: 1, kind: 'l' },
+      { step: 3, kind: 'l' },
+    ],
+  },
+  {
+    name: 'Rootknot steps',
+    floors: [21, 18, 18, 20, 21],
+    gaps: [0, 2, 4, 0, 3],
+    ledge: 3,
+    crawl: 0,
+    lure: 2,
+    foes: [{ step: 4, kind: 'h' }],
+  },
+  {
+    name: 'Owl hollow',
+    floors: [21, 20, 17, 17, 21],
+    gaps: [0, 3, 3, 0, 4],
+    ledge: 1,
+    crawl: 3,
+    lure: 4,
+    foes: [{ step: 3, kind: 'l' }],
+  },
+  {
+    name: 'Bramble dip',
+    floors: [21, 21, 19, 21, 19],
+    gaps: [0, 4, 0, 4, 3],
+    ledge: 2,
+    crawl: -1,
+    lure: 3,
+    foes: [{ step: 2, kind: 'h' }],
+  },
+  {
+    name: 'Sap terraces',
+    floors: [21, 19, 17, 18, 21],
+    gaps: [0, 0, 3, 3, 3],
+    ledge: 0,
+    crawl: 1,
+    lure: 2,
+    foes: [{ step: 4, kind: 'l' }],
+  },
+  {
+    name: 'Dewfall glade',
+    floors: [21, 18, 20, 18, 21],
+    gaps: [0, 3, 3, 3, 3],
+    ledge: 4,
+    crawl: -1,
+    lure: 1,
+    foes: [
+      { step: 2, kind: 'l' },
+      { step: 4, kind: 'h' },
+    ],
+  },
+  {
+    name: 'Last light',
+    floors: [21, 20, 19, 20, 21],
+    gaps: [0, 3, 0, 3, 0],
+    ledge: 2,
+    crawl: 3,
+    lure: 1,
+    foes: [{ step: 1, kind: 'l' }],
+  },
+  {
+    name: 'Glowcap shelf',
+    floors: [21, 18, 18, 21, 20],
+    gaps: [0, 3, 4, 3, 0],
+    ledge: 1,
+    crawl: -1,
+    lure: 3,
+    foes: [
+      { step: 2, kind: 'h' },
+      { step: 4, kind: 'l' },
+    ],
+  },
+  {
+    name: 'Spore stair',
+    floors: [21, 20, 19, 18, 21],
+    gaps: [0, 2, 2, 2, 4],
+    ledge: 4,
+    crawl: -1,
+    lure: 4,
+    foes: [{ step: 1, kind: 'l' }],
+  },
+  {
+    name: 'Fallen log',
+    floors: [21, 21, 21, 19, 21],
+    gaps: [0, 4, 4, 0, 3],
+    ledge: 1,
+    crawl: 3,
+    lure: 2,
+    foes: [{ step: 3, kind: 'h' }],
+  },
+  {
+    name: 'Moth hollow',
+    floors: [21, 19, 18, 20, 21],
+    gaps: [0, 3, 0, 3, 3],
+    ledge: 2,
+    crawl: 4,
+    lure: 1,
+    foes: [
+      { step: 2, kind: 'l' },
+      { step: 4, kind: 'h' },
+    ],
+  },
+]
+
+/** How many groves lead into each set piece, and out of the last. */
+const CANOPY_GROVE_RUNS = [3, 3, 5, 5] as const
+/** The dark canopy drop: a leaf deck over a ravine, holed twice. */
+const CANOPY_DROP_LOCAL = CANOPY_GROVE_RUNS[0] * CANOPY_GROVE_WIDTH
+const CANOPY_DROP_WIDTH = 60
+/** The treehouse village: six houses linked by ziplines over a ravine. */
+const VILLAGE_LOCAL =
+  CANOPY_DROP_LOCAL +
+  CANOPY_DROP_WIDTH +
+  CANOPY_GROVE_RUNS[1] * CANOPY_GROVE_WIDTH
+const HOUSE_LANDINGS = [19, 17, 15, 17, 15, 13] as const
+const HOUSE_SPAN = 32
+const VILLAGE_WIDTH = 12 + HOUSE_LANDINGS.length * HOUSE_SPAN + 26
+/** The lantern bridge, with the mid checkpoint on its middle tower. */
+const BRIDGE_LOCAL = VILLAGE_LOCAL + VILLAGE_WIDTH
+const BRIDGE_WIDTH = 100
+/** The false-swarm crossing Test. */
+const CROSSING_LOCAL =
+  BRIDGE_LOCAL + BRIDGE_WIDTH + CANOPY_GROVE_RUNS[2] * CANOPY_GROVE_WIDTH
+const CROSSING_WIDTH = 100
+export const CANOPY_LENGTH =
+  CROSSING_LOCAL + CROSSING_WIDTH + CANOPY_GROVE_RUNS[3] * CANOPY_GROVE_WIDTH
+
+/** A spine column once the expedition is spliced in. */
+export function canopyCol(col: number): number {
+  return col >= CANOPY_START ? col + CANOPY_LENGTH : col
+}
+
+const at = (local: number) => CANOPY_START + local
+
+/** The Golden Gear's ledge under the leaf deck (absolute columns). */
+export const CANOPY_DROP = {
+  deck: {
+    row: 15,
+    from: at(CANOPY_DROP_LOCAL + 8),
+    to: at(CANOPY_DROP_LOCAL + 53),
+  },
+  /** Fall through this hole holding right: the lantern ledge catches her. */
+  hole: { from: at(CANOPY_DROP_LOCAL + 22), to: at(CANOPY_DROP_LOCAL + 25) },
+  ledge: {
+    row: 21,
+    from: at(CANOPY_DROP_LOCAL + 26),
+    to: at(CANOPY_DROP_LOCAL + 31),
+  },
+  lantern: { col: at(CANOPY_DROP_LOCAL + 27), row: 20 },
+  gear: { col: at(CANOPY_DROP_LOCAL + 29), row: 20 },
+  /** The springstep at the ledge's end bounces her back up through this hole. */
+  spring: { col: at(CANOPY_DROP_LOCAL + 31), row: 20 },
+  exit: { from: at(CANOPY_DROP_LOCAL + 30), to: at(CANOPY_DROP_LOCAL + 32) },
+  ravine: { from: at(CANOPY_DROP_LOCAL + 6), to: at(CANOPY_DROP_LOCAL + 53) },
+} as const
+
+/** Each treehouse: landing deck, middle branch, top deck and zipline handle. */
+export const CANOPY_TREEHOUSES = HOUSE_LANDINGS.map((landing, index) => {
+  const base = VILLAGE_LOCAL + 12 + index * HOUSE_SPAN
+  return {
+    landing: { row: landing, from: at(base), to: at(base + 6) },
+    branch: { row: landing - 3, from: at(base + 5), to: at(base + 10) },
+    top: { row: landing - 6, from: at(base + 9), to: at(base + 14) },
+    trunk: { from: at(base + 2), to: at(base + 3) },
+    handle: { col: at(base + 14), row: landing - 8 },
+  }
+})
+export const CANOPY_VILLAGE = {
+  ravine: {
+    from: at(VILLAGE_LOCAL + 10),
+    to: at(VILLAGE_LOCAL + VILLAGE_WIDTH - 12),
+  },
+  farBank: at(VILLAGE_LOCAL + VILLAGE_WIDTH - 11),
+} as const
+export const CANOPY_ZIPLINES = CANOPY_TREEHOUSES.map((house, index) => {
+  const next = CANOPY_TREEHOUSES[index + 1]
+  return {
+    from: house.handle,
+    to: next
+      ? { col: next.landing.from + 1, row: next.landing.row - 2 }
+      : { col: CANOPY_VILLAGE.farBank + 2, row: 19 },
+  }
+})
+
+/** The lantern bridge: one-way planks over a chasm, broken twice. */
+export const LANTERN_BRIDGE = {
+  row: 17,
+  from: at(BRIDGE_LOCAL + 6),
+  to: at(BRIDGE_LOCAL + 93),
+  breaks: [
+    { from: at(BRIDGE_LOCAL + 20), to: at(BRIDGE_LOCAL + 22) },
+    { from: at(BRIDGE_LOCAL + 64), to: at(BRIDGE_LOCAL + 66) },
+  ],
+  tower: { from: at(BRIDGE_LOCAL + 42), to: at(BRIDGE_LOCAL + 48), top: 15 },
+  checkpoint: { col: at(BRIDGE_LOCAL + 45), row: 14 },
+  lanterns: [10, 26, 36, 54, 70, 86].map((offset) => ({
+    col: at(BRIDGE_LOCAL + offset),
+    row: 16,
+  })),
+} as const
+
+/**
+ * The false-swarm crossing: stepping stones over a dark chasm. A swarm of
+ * three hovers over every true stone; at each of three forks a swarm of four
+ * hovers where the rhythm says the next stone should be, over open air.
+ */
+const CROSSING_STONES = [
+  [10, 18],
+  [15, 16],
+  [20, 13],
+  [26, 14],
+  [31, 15],
+  [36, 15],
+  [41, 12],
+  [47, 13],
+  [52, 15],
+  [58, 14],
+  [63, 11],
+  [69, 13],
+  [75, 15],
+  [81, 17],
+  [87, 18],
+] as const
+/** Where each lure says the next stone stands: straight ahead, over the pit. */
+const CROSSING_LURES = [
+  [23, 16],
+  [44, 15],
+  [66, 14],
+] as const
+export const FALSE_SWARM_CROSSING = {
+  bank: 19,
+  from: at(CROSSING_LOCAL + 6),
+  to: at(CROSSING_LOCAL + 91),
+  farBank: at(CROSSING_LOCAL + 92),
+  stones: CROSSING_STONES.map(([col, row]) => ({
+    col: at(CROSSING_LOCAL + col),
+    row,
+  })),
+  lures: CROSSING_LURES.map(([col, row]) => ({
+    col: at(CROSSING_LOCAL + col),
+    row,
+  })),
+  checkpoint: { col: at(CROSSING_LOCAL + 5), row: 18 },
+} as const
+
+/**
+ * The treetop secret (GEN2-WORLDS 3-3, to sky-2): a single blue firefly by
+ * the path flits up the hidden branches and through the one gap in the leaf
+ * roof, off the top of the screen, to the Bypass Valve in the treetop.
+ */
+export const CANOPY_TREETOP = {
+  firefly: { col: 184, row: 15 },
+  trail: [
+    { col: 187, row: 12 },
+    { col: 191, row: 9 },
+    { col: 193, row: 6 },
+    { col: 195, row: 5 },
+    { col: 198, row: 2 },
+  ],
+  branches: [
+    { row: 14, from: 186, to: 188 },
+    { row: 11, from: 190, to: 193 },
+  ],
+  roof: { row: 8, from: 178, to: 206, gap: { from: 192, to: 194 } },
+  crown: { row: 5, from: 196, to: 200 },
+  valve: { col: 198, row: 4 },
+} as const
+
+/** Lights On wakes two sleeping spring hares in the sealed treehouse. */
+export const LIGHTS_ON_HARES = [
+  { col: 47, row: 9 },
+  { col: 51, row: 3 },
+] as const
+
+type Swarm = NonNullable<StageDef['fireflies']>[number]
+
+function buildCanopyExpedition() {
+  const width = CANOPY_LENGTH
+  const cells = Array.from({ length: 24 }, () =>
+    Array.from({ length: width }, () => '.'),
+  )
+  const fireflies: Swarm[] = []
+  const put = (col: number, row: number, ch: string) => {
+    if (col >= 0 && col < width && row >= 0 && row < 24) cells[row]![col] = ch
+  }
+  const fill = (
+    from: number,
+    to: number,
+    top: number,
+    bottom: number,
+    ch: string,
+  ) => {
+    for (let row = top; row <= bottom; row++)
+      for (let col = from; col <= to; col++) put(col, row, ch)
+  }
+  const swarm = (col: number, row: number, count: 3 | 4) =>
+    fireflies.push({ col: at(col), row, count })
+  const local = (col: number) => col - CANOPY_START
+
+  const grove = (start: number, def: CanopyGrove) => {
+    for (let step = 0; step < 5; step++) {
+      const from = start + step * 24
+      const floor = def.floors[step]!
+      const gap = def.gaps[step]!
+      fill(from + gap, from + 23, floor, 23, '#')
+      if (gap) {
+        const before = def.floors[step - 1]!
+        swarm(from + gap + 1, floor - 3, 3)
+        if (step === def.lure)
+          swarm(from + Math.floor(gap / 2), Math.max(floor, before) + 1, 4)
+        for (let col = from; col < from + gap; col++)
+          put(col, Math.min(floor, before) - 4, 'o')
+      }
+      if (step === def.ledge) {
+        fill(from + 8, from + 15, floor - 4, floor - 4, '=')
+        for (let col = from + 9; col <= from + 14; col++)
+          put(col, floor - 6, 'o')
+      }
+      if (step === def.crawl)
+        fill(from + 6, from + 17, floor - 2, floor - 2, 'B')
+      for (const foe of def.foes)
+        if (foe.step === step) put(from + 19, floor - 1, foe.kind)
+    }
+  }
+
+  let groveIndex = 0
+  const nextGroves = (start: number, count: number) => {
+    for (let i = 0; i < count; i++) {
+      const def = CANOPY_GROVES[groveIndex++ % CANOPY_GROVES.length]!
+      grove(start + i * CANOPY_GROVE_WIDTH, def)
+    }
+  }
+  nextGroves(0, CANOPY_GROVE_RUNS[0])
+
+  // The dark canopy drop: stairs up to a leaf deck spanning a ravine.
+  {
+    const d = CANOPY_DROP
+    const start = CANOPY_DROP_LOCAL
+    fill(start, start + 5, d.deck.row + 3, 23, '#')
+    fill(local(d.deck.from), local(d.deck.to), d.deck.row, d.deck.row, 'B')
+    fill(local(d.hole.from), local(d.hole.to), d.deck.row, d.deck.row, '.')
+    fill(local(d.exit.from), local(d.exit.to), d.deck.row, d.deck.row, '.')
+    fill(local(d.ledge.from), local(d.ledge.to), d.ledge.row, d.ledge.row, 'B')
+    put(local(d.lantern.col), d.lantern.row, '{')
+    put(local(d.gear.col), d.gear.row, '*')
+    put(local(d.spring.col), d.spring.row, 's')
+    fill(local(d.deck.to) + 1, start + CANOPY_DROP_WIDTH - 1, 21, 23, '#')
+    for (let col = local(d.deck.from) + 2; col < local(d.deck.to); col += 4)
+      if (col < local(d.hole.from) - 1 || col > local(d.exit.to) + 1)
+        put(col, d.deck.row - 2, 'o')
+    swarm(local(d.hole.from) - 4, d.deck.row - 3, 3)
+    swarm(local(d.exit.to) + 4, d.deck.row - 3, 3)
+  }
+  nextGroves(CANOPY_DROP_LOCAL + CANOPY_DROP_WIDTH, CANOPY_GROVE_RUNS[1])
+
+  // The treehouse village.
+  {
+    const start = VILLAGE_LOCAL
+    fill(start, start + 9, 21, 23, '#')
+    for (const house of CANOPY_TREEHOUSES) {
+      fill(
+        local(house.trunk.from),
+        local(house.trunk.to),
+        house.landing.row + 1,
+        23,
+        'B',
+      )
+      fill(
+        local(house.landing.from),
+        local(house.landing.to),
+        house.landing.row,
+        house.landing.row,
+        '=',
+      )
+      fill(
+        local(house.branch.from),
+        local(house.branch.to),
+        house.branch.row,
+        house.branch.row,
+        '=',
+      )
+      fill(
+        local(house.top.from),
+        local(house.top.to),
+        house.top.row,
+        house.top.row,
+        '=',
+      )
+      for (
+        let col = local(house.top.from);
+        col < local(house.top.to) - 1;
+        col++
+      )
+        put(col, house.top.row - 2, 'o')
+      swarm(local(house.handle.col), house.handle.row - 2, 3)
+    }
+    fill(local(CANOPY_VILLAGE.farBank), start + VILLAGE_WIDTH - 1, 21, 23, '#')
+  }
+
+  // The lantern bridge.
+  {
+    const b = LANTERN_BRIDGE
+    const start = BRIDGE_LOCAL
+    fill(start, start + 5, 21, 23, '#')
+    fill(local(b.from) - 1, local(b.from) - 1, b.row, 20, '#')
+    fill(local(b.from), local(b.to), b.row, b.row, '=')
+    for (const gap of b.breaks) {
+      fill(local(gap.from), local(gap.to), b.row, b.row, '.')
+      swarm(local(gap.to) + 2, b.row - 3, 3)
+      for (let col = local(gap.from); col <= local(gap.to); col++)
+        put(col, b.row - 4, 'o')
+    }
+    swarm(local(b.breaks[1]!.from) + 1, b.row + 3, 4)
+    for (const offset of [14, 30, 58, 78])
+      fill(start + offset, start + offset, b.row + 1, 23, 'B')
+    fill(local(b.tower.from), local(b.tower.to), b.tower.top, 23, 'B')
+    put(local(b.checkpoint.col), b.checkpoint.row, 'K')
+    for (const lamp of b.lanterns) put(local(lamp.col), lamp.row, '{')
+    put(start + 33, b.row - 1, 'l')
+    put(start + 74, b.row - 1, 'l')
+    fill(local(b.to) + 1, start + BRIDGE_WIDTH - 1, 21, 23, '#')
+    fill(local(b.to) + 1, local(b.to) + 1, b.row, 20, '#')
+  }
+  nextGroves(BRIDGE_LOCAL + BRIDGE_WIDTH, CANOPY_GROVE_RUNS[2])
+
+  // The false-swarm crossing Test.
+  {
+    const c = FALSE_SWARM_CROSSING
+    const start = CROSSING_LOCAL
+    fill(start, start + 5, c.bank, 23, '#')
+    fill(start, start, 21, 23, '#')
+    put(local(c.checkpoint.col), c.checkpoint.row, 'K')
+    for (const stone of c.stones) {
+      fill(local(stone.col), local(stone.col) + 1, stone.row, stone.row, 'B')
+      swarm(local(stone.col), stone.row - 3, 3)
+    }
+    for (const lure of c.lures) swarm(local(lure.col), lure.row - 2, 4)
+    fill(local(c.farBank), start + CROSSING_WIDTH - 1, c.bank, 23, '#')
+  }
+  nextGroves(CROSSING_LOCAL + CROSSING_WIDTH, CANOPY_GROVE_RUNS[3])
+
+  return { rows: cells.map((line) => line.join('')), fireflies }
+}
+
+export const CANOPY_EXPEDITION = buildCanopyExpedition()
+
 export const WORLD_THREE: StageDef[] = [
   {
     code: '3-1',
@@ -3112,7 +3715,7 @@ export const WORLD_THREE: StageDef[] = [
   {
     code: '3-3',
     name: 'Firefly Canopies',
-    secretExit: { col: 193, row: 4 },
+    secretExit: CANOPY_TREETOP.valve,
     dark: true,
     fireflies: [
       { col: 19, row: 17, count: 3 },
@@ -3120,8 +3723,15 @@ export const WORLD_THREE: StageDef[] = [
       { col: 29, row: 19, count: 3 },
       { col: 22, row: 22, count: 4 },
       { col: 35, row: 19, count: 3 },
-      { col: 193, row: 3, count: 1, blue: true },
+      {
+        ...CANOPY_TREETOP.firefly,
+        count: 1,
+        blue: true,
+        trail: [...CANOPY_TREETOP.trail],
+      },
+      ...CANOPY_EXPEDITION.fireflies,
     ],
+    ziplines: CANOPY_ZIPLINES,
     wildwater: {
       name: 'Lights On',
       tap: { col: 39, row: 10 },
@@ -3131,6 +3741,7 @@ export const WORLD_THREE: StageDef[] = [
         { row: 7, from: 42, to: 45 },
         { row: 4, from: 46, to: 52 },
       ],
+      hares: [...LIGHTS_ON_HARES],
     },
     switchBlocks: [
       { chapel: '3-c', row: 18, from: 5, to: 8 },
@@ -3142,17 +3753,17 @@ export const WORLD_THREE: StageDef[] = [
       '..................................B........................B........................................................................................................................................................................................................................................................................................................................',
       '..................................B........................B........................................................................................................................................................................................................................................................................................................................',
       '..................................B........................B........................................................................................................................................................................................................................................................................................................................',
-      '..................................B........................B......................................................................................................................................*..................................................................................................oooooo.........................................................................',
-      '..................................B........................B....................................................................................................................................====................................................................................................................................................................................',
-      '..................................B........................B................................................................................................................................ooo...................................................................................oooo..............########........................................................................',
-      '..................................B........................B........................................................................................................................................................................................................................................########........................................................................',
-      '..................................B........................B................................................................................................................................===..........................................................oooo.....................====..............########........................................................................',
+      '..................................B........................B.........................................................................................................................................................................................................................................oooooo.........................................................................',
+      '..................................B........................B........................................................................................................................................=====...........................................................................................................................................................................',
+      '..................................B........................B......................................................................................................................................................................................................................oooo..............########........................................................................',
+      '..................................B........................B.........................................................................................................................................o.o.o.o........................................................................................########........................................................................',
+      '..................................B........................B......................................................................................................................BBBBBBBBBBBBBB...BBBBBBBBBBBB..........................................oooo.....................====..............########........................................................................',
       '..................................B........................B........................................................................................................................................................................................................................................########........................................................................',
       '..................................B##E#####################B.............................................................................................................................................................................................====.......................................########........................................................................',
-      '..................................BBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................................................................===...............ooo...........oo..oo..ooo.........................................................########........................................................................',
+      '..................................BBBBBBBBBBBBBBBBBBBBBBBBBB..................................................................................................................................====................ooo...........oo..oo..ooo.........................................................########........................................................................',
       '...............................................................................................................................................................ooo..ooo.............................................................................................................................########........................................................................',
       '.............oooo...................................oooo........................................................................................................................................................................BB..BB..BBB.......................!..............h...............s..########........................................................................',
-      '.............................................................................oooo.........................................BBB.............................oo...BBB..BBB.....................===.................##############...............##########################################################################............................BBB..............................',
+      '.............................................................................oooo.........................................BBB.............................oo...BBB..BBB...................===...................##############...............##########################################################################............................BBB..............................',
       '...................................................######.....................................oooo........................BBB..............ooo..................................................................##############...............##########################################################################............................BBB..............................',
       '...................................................######....................====...............h.........................BBB.............................BB.....................####...................+..###################...............##########################################################################............................BBB..............................',
       '..................ooo..............................######....................................######.......................BBB....................................................#############################################...............###############################################################################.......................BBB..............................',
@@ -3162,7 +3773,12 @@ export const WORLD_THREE: StageDef[] = [
       '########D#######.............BB...#####################################################################################################################...................####################################################...............#######################################################################################################################################',
       '################..................#####################################################################################################################...................####################################################...............#######################################################################################################################################',
       '################..................#####################################################################################################################...................####################################################...............#######################################################################################################################################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, CANOPY_START) +
+        CANOPY_EXPEDITION.rows[row] +
+        line.slice(CANOPY_START),
+    ),
   },
   HANGING_CONSERVATORY,
 ]
@@ -4917,70 +5533,370 @@ export const RUSTBOLT_KEEP: StageDef = {
   }),
 }
 
-/** The Orchard fortress: fruit conveyors, two locked presses and a pulp drain. */
+/** Pressroom Keep's fruit press beside the rebound wall (3-f Press gallery). */
+export const PRESSROOM_WALL_PRESS: FruitPress = {
+  col: 137,
+  width: 3,
+  top: 16,
+  bed: 21,
+  period: 150,
+}
+/** The press-gallery rebound wall: too tall for a plain springfruit bounce. */
+export const PRESSROOM_REBOUND_WALL = { from: 143, to: 144, top: 8 }
+/** A press over the high road: cross between its slams. */
+export const PRESSROOM_HIGH_ROAD_PRESS: FruitPress = {
+  col: 156,
+  width: 2,
+  top: 4,
+  bed: 8,
+  period: 140,
+  phase: 70,
+}
+/** The press beside the chimney whose bed holds the Golden Gear. */
+export const PRESSROOM_GEAR_PRESS: FruitPress = {
+  col: 173,
+  width: 2,
+  top: 16,
+  bed: 21,
+  period: 140,
+  phase: 40,
+}
+/**
+ * The press-bed Gear (3-f secret): it sits at the top of a sealed chimney
+ * over the low passage, far above a plain springfruit bounce; only the
+ * rebound of a fruit the chimney press has pressed reaches it.
+ */
+export const PRESSROOM_GEAR = {
+  gear: { col: 178, row: 4 },
+  chimney: { from: 176, to: 179, top: 3, bottom: 18 },
+}
+export const PRESSROOM_CHECKPOINT = { col: 186, row: 20 }
+/**
+ * The bottling line (3-f mid): a conveyor carries springfruit west, against
+ * her, under four bottling presses and drops them into the pulp pit, where
+ * they grow back at the hopper. At its east end the capping press presses
+ * the fruit whose rebound reaches the key gantry.
+ */
+export const PRESSROOM_BOTTLING = {
+  pit: { from: 190, to: 191 },
+  belt: { from: 192, to: 250 },
+  presses: [196, 205, 214, 223, 232, 241].map((col, i): FruitPress => ({
+    col,
+    width: 2,
+    top: 16,
+    bed: 21,
+    period: 150,
+    phase: i * 31,
+    squirt: -1,
+  })),
+  cap: { col: 252, width: 3, top: 16, bed: 21, period: 150 } as FruitPress,
+  gantry: { row: 7, from: 257, to: 272 },
+  key: { col: 266, row: 6 },
+  bolt: 280,
+}
+/** The vat hall where the Juice Flood Wildwater rises. */
+export const PRESSROOM_VAT_HALL = {
+  from: 281,
+  to: 344,
+  ceiling: 3,
+  tap: { col: 285, row: 21 },
+  pearl: { col: 348, row: 6 },
+  wall: { from: 345, to: 350, top: 6, door: 18 },
+  /**
+   * A fruit belt feeding the foot of the tall middle vat: a plain
+   * springfruit bounce clears it (or, in the flood, a cling up its face).
+   */
+  feeder: { from: 300, to: 309 },
+  vats: [
+    { from: 295, to: 298, top: 18 },
+    { from: 310, to: 313, top: 12 },
+    { from: 326, to: 329, top: 18 },
+  ],
+}
+/**
+ * The crusher corridor (3-f Test): a low hall of crushers that slam in a
+ * ripple, longer than a sprint between slams, over two pulp pits and a
+ * backward belt. Only a springfruit carried overhead props each plate.
+ */
+/**
+ * The pressing floor: lure the floor press with one fruit while carrying a
+ * second, ride the rebound up to the loft (beyond a plain bounce), set the
+ * carried fruit down there and bounce from it to the key shelf under the
+ * roof (beyond the rebound alone), then drop to the fourth bolt.
+ */
+export const PRESSROOM_PRESSING_FLOOR = {
+  press: {
+    col: 362,
+    width: 2,
+    top: 15,
+    bed: 21,
+    period: 150,
+  } as FruitPress,
+  fruit: 363,
+  spare: 357,
+  loft: { row: 9, from: 365, to: 386 },
+  shelf: { row: 2, from: 379, to: 400 },
+  key: { col: 396, row: 1 },
+  bolt: 410,
+}
+/**
+ * The pulp pit: a gap no running jump spans, with a low press bed in the
+ * middle too deep to jump out of. Toss a fruit down onto the bed between
+ * slams and bounce off it to the far rim; a slam presses the fruit and
+ * squirts it into the pit, and a heroine on the bed is crushed.
+ */
+export const PRESSROOM_PULP_PIT = {
+  rim: 14,
+  near: { from: 418, to: 425 },
+  pit: { from: 426, to: 441 },
+  bed: { from: 432, to: 433, top: 20 },
+  far: { from: 442, to: 451 },
+  fruit: [423, 425],
+  press: {
+    col: 432,
+    width: 2,
+    top: 11,
+    bed: 20,
+    period: 160,
+  } as FruitPress,
+}
+const CORRIDOR_AT = 462
+export const PRESSROOM_CORRIDOR = {
+  fruit: [CORRIDOR_AT - 5, CORRIDOR_AT - 3],
+  ceiling: 17,
+  from: CORRIDOR_AT,
+  to: CORRIDOR_AT + 31,
+  pits: [
+    { from: CORRIDOR_AT + 8, to: CORRIDOR_AT + 9 },
+    { from: CORRIDOR_AT + 22, to: CORRIDOR_AT + 23 },
+  ],
+  belt: { from: CORRIDOR_AT + 14, to: CORRIDOR_AT + 19 },
+  presses: Array.from({ length: 16 }, (_, i): FruitPress => ({
+    col: CORRIDOR_AT + i * 2,
+    width: 2,
+    top: 18,
+    bed: 21,
+    period: 132,
+    phase: (i % 2) * 6,
+  })),
+}
+/** Old Pulpjaw's arena: the boss gate, his start and the fruit he presses. */
+export const PRESSROOM_ARENA = {
+  gate: CORRIDOR_AT + 38,
+  boss: CORRIDOR_AT + 62,
+  fruit: [CORRIDOR_AT + 46, CORRIDOR_AT + 54],
+  wall: CORRIDOR_AT + 69,
+  hover: 11,
+  width: 4,
+}
+
+function pressroomRows(): string[] {
+  const cols = PRESSROOM_ARENA.wall + 1
+  const grid = Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: cols }, (): string => (row >= 21 ? '#' : '.')),
+  )
+  const put = (col: number, row: number, ch: string) => {
+    grid[row]![col] = ch
+  }
+  const fill = (
+    from: number,
+    to: number,
+    top: number,
+    bottom: number,
+    ch: string,
+  ) => {
+    for (let row = top; row <= bottom; row++)
+      for (let col = from; col <= to; col++) put(col, row, ch)
+  }
+  // Gatehouse: the first key, the fruit conveyor and the pulp drain pipe.
+  put(2, 20, '@')
+  put(8, 20, '0')
+  put(23, 20, 'x')
+  put(14, 21, 'D')
+  fill(20, 39, 21, 21, '>')
+  // Sealed pulp drain (the sub): a fruit bounce to its token ledge.
+  fill(12, 41, 1, 12, 'B')
+  fill(13, 40, 2, 10, '.')
+  fill(13, 40, 11, 11, '#')
+  put(15, 11, 'E')
+  put(28, 10, 'x')
+  fill(29, 36, 4, 4, '=')
+  for (const col of [31, 33, 35]) put(col, 3, 'o')
+  for (const col of [18, 21, 24]) put(col, 10, 'o')
+  // Key hall: the second key between two fruit belts.
+  put(74, 20, '0')
+  put(85, 20, 'x')
+  put(105, 20, 'x')
+  fill(82, 97, 21, 21, '>')
+  fill(101, 116, 21, 21, '<')
+  for (const start of [28, 88, 108]) {
+    fill(start, start + 4, 17, 17, '=')
+    put(start + 1, 16, 'o')
+    put(start + 3, 16, 'o')
+  }
+  for (const start of [34, 94, 114]) {
+    fill(start, start + 3, 14, 14, '=')
+    put(start + 1, 13, 'o')
+    put(start + 2, 13, 'o')
+  }
+  // Press gallery: a belt feeds the wall press; its pressed fruit squirts
+  // to the foot of the rebound wall and the high road runs over the hall.
+  put(130, 20, 'x')
+  fill(128, 136, 21, 21, '>')
+  const wall = PRESSROOM_WALL_PRESS
+  fill(wall.col, wall.col + wall.width - 1, wall.top - 1, wall.top - 1, 'B')
+  const rebound = PRESSROOM_REBOUND_WALL
+  fill(rebound.from, rebound.to, rebound.top, 20, 'B')
+  fill(rebound.to + 1, 166, rebound.top, rebound.top, 'B')
+  for (let col = 148; col <= 164; col += 4) put(col, rebound.top - 1, 'o')
+  const road = PRESSROOM_HIGH_ROAD_PRESS
+  fill(road.col, road.col + road.width - 1, road.top - 1, road.top - 1, 'B')
+  fill(150, 151, 17, 17, '=')
+  fill(157, 158, 14, 14, '=')
+  // The press-bed chimney over the low passage, and its press.
+  const gear = PRESSROOM_GEAR
+  const chimney = gear.chimney
+  fill(chimney.from - 1, chimney.to + 1, chimney.top - 1, chimney.top - 1, 'B')
+  fill(chimney.from - 1, chimney.from - 1, chimney.top, chimney.bottom, 'B')
+  fill(chimney.to + 1, chimney.to + 1, chimney.top, chimney.bottom, 'B')
+  put(gear.gear.col, gear.gear.row, '*')
+  const gearPress = PRESSROOM_GEAR_PRESS
+  fill(
+    gearPress.col,
+    gearPress.col + gearPress.width - 1,
+    gearPress.top - 1,
+    gearPress.top - 1,
+    'B',
+  )
+  put(gearPress.col + 1, 20, 'x')
+  // Bottling line (mid): checkpoint, pulp pit, the westward fruit belt,
+  // four bottling presses, the capping press and the key gantry.
+  const line = PRESSROOM_BOTTLING
+  put(PRESSROOM_CHECKPOINT.col, PRESSROOM_CHECKPOINT.row, 'K')
+  fill(line.pit.from, line.pit.to, 21, 23, '.')
+  fill(line.belt.from, line.belt.to, 21, 21, '<')
+  for (const col of [226, 238, 248]) put(col, 20, 'x')
+  for (const press of [...line.presses, line.cap])
+    fill(
+      press.col,
+      press.col + press.width - 1,
+      press.top - 1,
+      press.top - 1,
+      'B',
+    )
+  put(line.cap.col + 1, 20, 'x')
+  fill(line.gantry.from, line.gantry.to, line.gantry.row, line.gantry.row, '=')
+  put(line.key.col, line.key.row, '0')
+  for (const col of [260, 263, 269]) put(col, line.gantry.row - 1, 'o')
+  for (const col of [201, 210, 219, 228, 237, 246]) put(col, 14, 'o')
+  // Vat hall (Juice Flood): low vats on the floor and the tall pearl wall.
+  const hall = PRESSROOM_VAT_HALL
+  fill(hall.from, hall.wall.to, hall.ceiling, hall.ceiling, 'B')
+  for (const vat of hall.vats) {
+    fill(vat.from, vat.to, vat.top, 20, 'B')
+    put(vat.from + 1, vat.top - 1, 'o')
+    put(vat.to - 1, vat.top - 1, 'o')
+  }
+  fill(hall.wall.from, hall.wall.to, hall.wall.top, hall.wall.door - 1, 'B')
+  fill(hall.feeder.from, hall.feeder.to, 21, 21, '>')
+  put(hall.feeder.from + 1, 20, 'x')
+  put(320, 20, 'p')
+  // Pressing floor: the floor press, its fruit, the spare, loft and shelf.
+  const floor = PRESSROOM_PRESSING_FLOOR
+  fill(
+    floor.press.col,
+    floor.press.col + floor.press.width - 1,
+    floor.press.top - 1,
+    floor.press.top - 1,
+    'B',
+  )
+  put(floor.fruit, 20, 'x')
+  put(floor.spare, 20, 'x')
+  fill(floor.loft.from, floor.loft.to, floor.loft.row, floor.loft.row, '=')
+  fill(floor.shelf.from, floor.shelf.to, floor.shelf.row, floor.shelf.row, '=')
+  put(floor.key.col, floor.key.row, '0')
+  for (const col of [369, 373, 377]) put(col, floor.loft.row - 1, 'o')
+  for (const col of [384, 388, 392]) put(col, floor.shelf.row - 1, 'o')
+  fill(floor.bolt, floor.bolt, 0, 20, '[')
+  // Pulp pit: stairs up to the near rim, the deep pit and its press bed.
+  const pulp = PRESSROOM_PULP_PIT
+  fill(413, 414, 18, 20, 'B')
+  fill(415, 417, 16, 20, 'B')
+  fill(pulp.near.from, pulp.near.to, pulp.rim, 23, 'B')
+  fill(pulp.pit.from, pulp.pit.to, pulp.rim, 23, '.')
+  fill(pulp.bed.from, pulp.bed.to, pulp.bed.top, 23, 'B')
+  fill(pulp.far.from, pulp.far.to, pulp.rim, 23, 'B')
+  fill(pulp.far.to + 1, pulp.far.to + 2, 17, 20, 'B')
+  for (const col of pulp.fruit) put(col, pulp.rim - 1, 'x')
+  fill(
+    pulp.press.col,
+    pulp.press.col + pulp.press.width - 1,
+    pulp.press.top - 1,
+    pulp.press.top - 1,
+    'B',
+  )
+  for (const col of [428, 430, 437, 439]) put(col, 9, 'o')
+  // Crusher corridor (Test): two fruit, a low ceiling, pits and a belt.
+  const corridor = PRESSROOM_CORRIDOR
+  for (const col of corridor.fruit) put(col, 20, 'x')
+  fill(
+    corridor.from - 2,
+    corridor.to + 2,
+    corridor.ceiling,
+    corridor.ceiling,
+    'B',
+  )
+  fill(corridor.from - 2, corridor.to + 2, 0, corridor.ceiling - 1, 'B')
+  for (const pit of corridor.pits) fill(pit.from, pit.to, 21, 23, '.')
+  fill(corridor.belt.from, corridor.belt.to, 21, 21, '<')
+  // Bolts, the boss gate, Old Pulpjaw and his arena's fruit.
+  fill(48, 48, 0, 20, '[')
+  fill(124, 124, 0, 20, '[')
+  fill(line.bolt, line.bolt, 0, 20, '[')
+  const arena = PRESSROOM_ARENA
+  put(arena.gate, 20, 'X')
+  put(arena.boss, 20, 'M')
+  for (const col of arena.fruit) put(col, 20, 'x')
+  fill(arena.wall, arena.wall, 0, 20, 'B')
+  return grid.map((line) => line.join(''))
+}
+
+/**
+ * Pressroom Keep (GEN2-WORLDS.md 3-f), the Orchard fortress: fruit presses,
+ * conveyors of springfruit and key doors. A pressed fruit rebounds her over
+ * the press-gallery wall, up the chimney to the press-bed Gear and onto the
+ * bottling line's key gantry; the Juice Flood fills the vat hall; a carried
+ * fruit props the crusher corridor's plates; and Old Pulpjaw falls only to
+ * the rebound of fruit he has pressed himself.
+ */
 export const PRESSROOM_KEEP: StageDef = {
   code: '3-f',
   name: 'Pressroom Keep',
-  gearPress: { period: 180, open: 90 },
-  rows: Array.from({ length: 24 }, (_, row) => {
-    const line = Array.from({ length: 200 }, () => '.')
-    if (row >= 21) line.fill('#')
-    else {
-      line[48] = '['
-      line[124] = '['
-      line[199] = 'B'
-    }
-    if (row === 20) {
-      line[2] = '@'
-      line[8] = '0'
-      line[23] = 'x'
-      line[56] = 'K'
-      line[74] = '0'
-      line[85] = 'x'
-      line[105] = 'x'
-      line[150] = 'X'
-      line[160] = 'x'
-      line[175] = 'x'
-      line[188] = 'M'
-    }
-    if (row === 21) {
-      line[14] = 'D'
-      for (let col = 20; col <= 39; col++) line[col] = '>'
-      for (let col = 82; col <= 97; col++) line[col] = '>'
-      for (let col = 101; col <= 116; col++) line[col] = '<'
-    }
-    if (row === 17) {
-      for (const start of [28, 88, 108, 136])
-        for (let col = start; col <= start + 4; col++) line[col] = '='
-    }
-    if (row === 16)
-      for (const col of [29, 31, 89, 91, 109, 111, 137, 139]) line[col] = 'o'
-    if (row === 14) {
-      for (const start of [34, 94, 114, 142])
-        for (let col = start; col <= start + 3; col++) line[col] = '='
-    }
-    if (row === 13)
-      for (const col of [35, 36, 95, 96, 115, 116, 143, 144]) line[col] = 'o'
-    // Sealed pulp drain: a fruit launch reaches the high press bed.
-    if (row >= 1 && row <= 12) {
-      line[12] = 'B'
-      line[41] = 'B'
-      if (row === 1 || row === 12)
-        for (let col = 12; col <= 41; col++) line[col] = 'B'
-      if (row === 11) {
-        for (let col = 13; col <= 40; col++) line[col] = '#'
-        line[15] = 'E'
-      }
-      if (row === 10) line[28] = 'x'
-      if (row === 4) for (let col = 29; col <= 36; col++) line[col] = '='
-      if (row === 3) {
-        line[31] = 'o'
-        line[33] = '*'
-        line[35] = 'o'
-      }
-    }
-    return line.join('')
-  }),
+  presses: [
+    PRESSROOM_WALL_PRESS,
+    PRESSROOM_HIGH_ROAD_PRESS,
+    PRESSROOM_GEAR_PRESS,
+    ...PRESSROOM_BOTTLING.presses,
+    PRESSROOM_BOTTLING.cap,
+    PRESSROOM_PRESSING_FLOOR.press,
+    PRESSROOM_PULP_PIT.press,
+    ...PRESSROOM_CORRIDOR.presses,
+  ],
+  pulpjaw: { hover: PRESSROOM_ARENA.hover, width: PRESSROOM_ARENA.width },
+  wildwater: {
+    name: 'Juice Flood',
+    tap: { ...PRESSROOM_VAT_HALL.tap },
+    pearl: { ...PRESSROOM_VAT_HALL.pearl },
+    steps: [],
+    juiceFlood: {
+      from: PRESSROOM_VAT_HALL.from,
+      to: PRESSROOM_VAT_HALL.to,
+      top: PRESSROOM_VAT_HALL.ceiling + 1,
+      bottom: 20,
+      rise: 300,
+    },
+  },
+  rows: pressroomRows(),
 }
 
 /**
@@ -6044,15 +6960,24 @@ export const WINDFALL_RIDGE: StageDef = {
 }
 
 // Upstream Sky sky-1 Lamplight Rapids (GEN2-WORLDS.md §5), the spout from
-// 2-h's lantern roof. Rising rapids ridden on driftwood: the river climbs east
-// up three cascade terraces, 2-1's bobbing pier room crosses a westward
-// current, and a driftwood raft carries her up the last reach under diving
-// glass gulls to the dock at the top. There Gurgle hatches from a rain barrel
-// and carries her up the Gurgle rapids: three pools, each a weir higher than
-// the last, against a westward current. The current-switch slalom Test is a
-// later slice.
+// 2-h's lantern roof. Rising rapids ridden on driftwood and Gurgle. The lower
+// river climbs east up three cascade terraces, 2-1's bobbing pier room
+// crosses a westward current, and a driftwood raft carries her up the first
+// reach under diving glass gulls. The upper river repeats the pattern higher
+// each time: a longer pier wharf with a Cobalt rest, a raft leg under lamp
+// gantries she must hop onto and off as the raft slides beneath, an eddy pier
+// room, and a raft leg through a gull rookery. At the barrel dock Gurgle
+// hatches and carries her up the Gurgle rapids, three pools each a weir higher
+// than the last against a westward current. Past the spillway the Lamplight
+// Flume teaches the current switch in the Turning Pool, and the Test, a
+// current-switch slalom, weaves her over posts and under low culverts while
+// the river turns from downstream to a sweeping upstream on a readable clock.
 export const LAMPLIGHT_NODE_ID = 'sky-1'
-const LAMPLIGHT_COLS = 340
+/**
+ * The Gurgle half (barrel dock, rapids and spillway) sits this many columns
+ * east of where the first slices built it, past the upper driftwood river.
+ */
+const LAMPLIGHT_SHIFT = 532
 /** 2-1's pier room: two-tile piers over a channel with a westward current. */
 export const LAMPLIGHT_PIERS = {
   water: [75, 100],
@@ -6065,62 +6990,362 @@ export const LAMPLIGHT_RAFT = {
   to: 223,
   speed: 0.9,
 } as const
-/** Terrace floors up and down the cascades; open water reaches have none. */
-function lamplightFloor(col: number): number | null {
-  if (col >= LAMPLIGHT_PIERS.water[0] && col <= LAMPLIGHT_PIERS.water[1])
-    return null
-  if (col >= LAMPLIGHT_RAFT.from && col <= LAMPLIGHT_RAFT.to) return null
-  if (col >= 27 && col <= 34) return 19
-  if (col >= 35 && col <= 42) return 17
-  if (col >= 43 && col <= 52) return 15
-  if (col >= 53 && col <= 60) return 17
-  if (col >= 61 && col <= 68) return 19
-  // The raft's west dock stands above the reach, so she drops onto the deck.
-  if (col >= 141 && col <= 145) return 19
-  if (col >= 146 && col < LAMPLIGHT_RAFT.from) return 18
-  const pool = lamplightPool(col)
-  if (pool) return pool.surface
-  const weir = LAMPLIGHT_GURGLE_RAPIDS.weirs.find(
-    (step) => col >= step.from && col <= step.to,
+const lamplightSpan = (from: number, to: number, step: number) =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) =>
+    Math.round(from + i * step),
   )
-  if (weir) return weir.floor
-  // The spillway steps back down from the top weir to the goal bank.
-  if (col > LAMPLIGHT_GURGLE_RAPIDS.weirs[2].to) {
-    if (col <= 295) return 9
-    if (col <= 305) return 13
-    if (col <= 315) return 17
-  }
-  return 21
-}
 /**
- * The Gurgle rapids: past the top raft dock, Gurgle waits in a rain barrel
+ * The upper driftwood river, crossed on foot. Past the top raft dock's
+ * checkpoint, the wharf is a longer pier room against a stronger westward
+ * current, with a 4-c Cobalt rest between two piers. Two raft legs climb the
+ * river two rows at a time: each raft waits below a west dock two rows above
+ * its water and drifts east to its own far dock. Low lamp gantries (`spans`,
+ * two blocks two rows above the water) cross each leg at head height: she
+ * hops onto a gantry and drops back aboard once the raft slides out beneath
+ * it, or the gantry sweeps her into the river. Glass gulls dive at each leg,
+ * and 4-c Cobalt rests stand three rows above the water. Between the legs, the
+ * eddy pier room runs an eastward back-current.
+ */
+export const LAMPLIGHT_UPPER = {
+  checkpoint: { col: 236, row: 20 },
+  wharf: {
+    row: 21,
+    water: [240, 281],
+    cols: lamplightSpan(242, 278, 4),
+    push: -0.9,
+    cobalt: { from: 256, to: 257 },
+  },
+  legs: [
+    {
+      row: 19,
+      dock: 302,
+      from: 308,
+      to: 467,
+      speed: 0.9,
+      spans: [336, 368, 400, 432],
+      gulls: [322, 352, 384, 416, 448],
+      rests: [
+        { from: 350, to: 352 },
+        { from: 414, to: 416 },
+      ],
+    },
+    {
+      row: 17,
+      dock: 518,
+      from: 524,
+      to: 683,
+      speed: 0.9,
+      spans: [550, 582, 614, 646],
+      gulls: [536, 562, 574, 596, 626, 638, 662, 674],
+      rests: [
+        { from: 566, to: 568 },
+        { from: 630, to: 632 },
+      ],
+    },
+  ],
+  midCheckpoint: { col: 474, row: 18 },
+  eddy: {
+    row: 19,
+    water: [480, 505],
+    cols: lamplightSpan(482, 502, 4),
+    push: 0.8,
+  },
+} as const
+/**
+ * The Lantern Terraces: past the rookery leg's far dock the river falls in
+ * cascades from a high summit. She climbs terrace by terrace and leaps the
+ * narrow chutes of white water between them (`floor` null), then steps down
+ * to the barrel dock.
+ */
+export const LAMPLIGHT_TERRACES = (() => {
+  let col = LAMPLIGHT_UPPER.legs[1].to + 11
+  return (
+    [
+      [6, 15],
+      [6, 13],
+      [3, null],
+      [8, 11],
+      [6, 9],
+      [3, null],
+      [8, 11],
+      [6, 13],
+      [3, null],
+      [6, 15],
+      [6, 17],
+      [6, 19],
+    ] as const
+  ).map(([width, floor]) => {
+    const step = { from: col, to: col + width - 1, floor }
+    col += width
+    return step
+  })
+})()
+/** The chutes between terraces run white from this row down. */
+const LAMPLIGHT_TERRACE_WATER = 19
+/**
+ * The Gurgle rapids: past the upper river, Gurgle waits in a rain barrel
  * just before a checkpoint. Each pool's surface stands four tiles above the
  * last, behind a weir as high as the next pool, so only a mounted launch from
  * the waterline followed by a spout hop clears it; a westward current runs
  * through every pool. Without a swimmer the pools are deadly.
  */
 export const LAMPLIGHT_GURGLE_RAPIDS = {
-  barrel: { col: 236, row: 20 },
-  checkpoint: { col: 238, row: 20 },
+  barrel: { col: 236 + LAMPLIGHT_SHIFT, row: 20 },
+  checkpoint: { col: 238 + LAMPLIGHT_SHIFT, row: 20 },
   pools: [
-    { from: 241, to: 252, surface: 21 },
-    { from: 256, to: 267, surface: 17 },
-    { from: 271, to: 282, surface: 13 },
+    { from: 241 + LAMPLIGHT_SHIFT, to: 252 + LAMPLIGHT_SHIFT, surface: 21 },
+    { from: 256 + LAMPLIGHT_SHIFT, to: 267 + LAMPLIGHT_SHIFT, surface: 17 },
+    { from: 271 + LAMPLIGHT_SHIFT, to: 282 + LAMPLIGHT_SHIFT, surface: 13 },
   ],
   weirs: [
-    { from: 253, to: 255, floor: 17 },
-    { from: 268, to: 270, floor: 13 },
-    { from: 283, to: 285, floor: 9 },
+    { from: 253 + LAMPLIGHT_SHIFT, to: 255 + LAMPLIGHT_SHIFT, floor: 17 },
+    { from: 268 + LAMPLIGHT_SHIFT, to: 270 + LAMPLIGHT_SHIFT, floor: 13 },
+    { from: 283 + LAMPLIGHT_SHIFT, to: 285 + LAMPLIGHT_SHIFT, floor: 9 },
   ],
   push: -1,
-  goal: { col: 330, row: 20 },
+  /** The spillway steps down from the top weir to the flume bank. */
+  spillway: [
+    { to: 295 + LAMPLIGHT_SHIFT, floor: 9 },
+    { to: 305 + LAMPLIGHT_SHIFT, floor: 13 },
+    { to: 315 + LAMPLIGHT_SHIFT, floor: 17 },
+  ],
 } as const
-/** The bed under every rapids pool. */
+/** Lay out a climb of rapids pools east from `start`, then its spillway. */
+function lamplightStair(start: number, steps: readonly [number, number][]) {
+  const pools: { from: number; to: number; surface: number }[] = []
+  const weirs: { from: number; to: number; floor: number }[] = []
+  let col = start
+  for (const [surface, crest] of steps) {
+    pools.push({ from: col, to: col + 11, surface })
+    weirs.push({ from: col + 12, to: col + 16, floor: crest })
+    col += 17
+  }
+  const spillway = [9, 13, 17].map((floor, i) => ({
+    to: col + 8 * (i + 1) - 1,
+    floor,
+  }))
+  return { pools, weirs, spillway, end: col + 24 }
+}
+/**
+ * The Weir Stair: past the spillway landing, a second and higher Gurgle
+ * climb. Five pools, each against a westward current, behind weirs that
+ * alternate low (two rows: a launch) and tall (four rows: a launch and a
+ * spout hop), up to a crest five rows below the sky; then a long spillway
+ * down past cork crabs for Gurgle to slurp.
+ */
+export const LAMPLIGHT_WEIR_STAIR = {
+  ...lamplightStair(324 + LAMPLIGHT_SHIFT, [
+    [21, 19],
+    [19, 15],
+    [15, 13],
+    [13, 9],
+    [9, 5],
+  ]),
+  push: -1,
+}
+/** The bed under every rapids pool and flume reach. */
 const LAMPLIGHT_POOL_BED = 23
 function lamplightPool(col: number) {
-  return LAMPLIGHT_GURGLE_RAPIDS.pools.find(
+  return [...LAMPLIGHT_GURGLE_RAPIDS.pools, ...LAMPLIGHT_WEIR_STAIR.pools].find(
     (pool) => col >= pool.from && col <= pool.to,
   )
+}
+/** Where the Lamplight Flume begins, past the Weir Stair's spillway. */
+const LAMPLIGHT_FLUME_START = LAMPLIGHT_WEIR_STAIR.end + 8
+type LamplightFlumeSegment = {
+  kind: 'open' | 'culvert' | 'post'
+  from: number
+  to: number
+  /** A post's top row. */
+  top: number
+}
+/** Lay a flume reach out east from `start`: open water, culverts and posts. */
+function lamplightFlume(
+  start: number,
+  plan: readonly (
+    readonly ['open' | 'culvert', number] | readonly ['post', number, number]
+  )[],
+): LamplightFlumeSegment[] {
+  let col = start
+  return plan.map((step) => {
+    const [kind, width] = step
+    const top = step.length === 3 ? step[2] : 0
+    const segment = { kind, from: col, to: col + width - 1, top }
+    col += width
+    return segment
+  })
+}
+/** Each run of water between posts carries one switching current. */
+function lamplightStretches(segments: LamplightFlumeSegment[]) {
+  const stretches: { from: number; to: number }[] = []
+  for (const segment of segments) {
+    const last = stretches[stretches.length - 1]
+    if (segment.kind === 'post') continue
+    if (last && last.to === segment.from - 1) last.to = segment.to
+    else stretches.push({ from: segment.from, to: segment.to })
+  }
+  return stretches
+}
+const LAMPLIGHT_SLALOM_CULVERTS = [
+  18, 22, 20, 24, 18, 22, 20, 24, 18, 22, 20, 24,
+]
+const LAMPLIGHT_SLALOM_PLAN = [
+  ['open', 6] as const,
+  ...LAMPLIGHT_SLALOM_CULVERTS.flatMap((width, i) => [
+    ['culvert', width] as const,
+    ['open', 4] as const,
+    ...(i < LAMPLIGHT_SLALOM_CULVERTS.length - 1
+      ? [['post', 2, i % 2 ? 17 : 19] as const, ['open', 5] as const]
+      : []),
+  ]),
+]
+const LAMPLIGHT_TURNING = lamplightFlume(LAMPLIGHT_FLUME_START, [
+  ['open', 6],
+  ['culvert', 16],
+  ['open', 4],
+  ['post', 2, 19],
+  ['open', 5],
+  ['culvert', 18],
+  ['open', 4],
+  ['post', 2, 17],
+  ['open', 5],
+  ['culvert', 20],
+  ['open', 4],
+])
+const LAMPLIGHT_TURNING_END =
+  LAMPLIGHT_TURNING[LAMPLIGHT_TURNING.length - 1]!.to
+/**
+ * The Lamplight Flume: past the spillway the river runs through low stone
+ * culverts between posts. Every reach of flume water carries a switching
+ * current: downstream (east) for `every` ticks, then a sweeping upstream
+ * (west) stronger than Gurgle's stroke for `every` ticks, with flashing amber
+ * streaks and arrows `warn` ticks before each turn. A culvert's roof stands
+ * three rows above the surface, so a mounted swimmer fits under it but can't
+ * launch there; a low post (two rows above the water) takes a launch, a tall
+ * one (four rows) a launch and a spout hop. Each post's east face is the only
+ * shelter from the upstream sweep.
+ *
+ * The Turning Pool teaches it against a safe west bank. The slalom Test
+ * starts across the falls: its entry pool's west lip pours into a chasm, so
+ * the upstream sweep carries a rider caught there over the falls.
+ */
+export const LAMPLIGHT_FLUME = {
+  surface: 21,
+  roof: 18,
+  downstream: 1.4,
+  upstream: -4.4,
+  every: 150,
+  warn: 50,
+  turning: LAMPLIGHT_TURNING,
+  /** The Turning Pool's exit bank, with the checkpoint before the Test. */
+  bank: {
+    from: LAMPLIGHT_TURNING_END + 1,
+    to: LAMPLIGHT_TURNING_END + 15,
+    floor: 19,
+  },
+  checkpoint: { col: LAMPLIGHT_TURNING_END + 8, row: 18 },
+  falls: { from: LAMPLIGHT_TURNING_END + 16, to: LAMPLIGHT_TURNING_END + 18 },
+  slalom: lamplightFlume(LAMPLIGHT_TURNING_END + 19, LAMPLIGHT_SLALOM_PLAN),
+}
+const LAMPLIGHT_SLALOM_END =
+  LAMPLIGHT_FLUME.slalom[LAMPLIGHT_FLUME.slalom.length - 1]!.to
+/** The goal bank: a tall wall out of the last slalom reach, then the goal. */
+export const LAMPLIGHT_GOAL = {
+  bank: { from: LAMPLIGHT_SLALOM_END + 1, floor: 17 },
+  goal: { col: LAMPLIGHT_SLALOM_END + 9, row: 16 },
+} as const
+const LAMPLIGHT_COLS = LAMPLIGHT_GOAL.goal.col + 10
+/** Every flume reach's switching currents, Turning Pool first. */
+export const LAMPLIGHT_FLUME_CURRENTS = [
+  ...lamplightStretches(LAMPLIGHT_FLUME.turning),
+  // The slalom's first current runs on over the falls, so its sweep carries
+  // a rider who bobs off the lip out over the chasm.
+  ...lamplightStretches(LAMPLIGHT_FLUME.slalom).map((stretch, i) =>
+    i ? stretch : { ...stretch, from: LAMPLIGHT_FLUME.falls.from },
+  ),
+].map((stretch) => ({
+  ...stretch,
+  // A mounted swimmer's body rides a row above the waterline.
+  top: LAMPLIGHT_FLUME.surface - 1,
+  bottom: LAMPLIGHT_POOL_BED - 1,
+  push: LAMPLIGHT_FLUME.downstream,
+  flip: {
+    push: LAMPLIGHT_FLUME.upstream,
+    every: LAMPLIGHT_FLUME.every,
+    warn: LAMPLIGHT_FLUME.warn,
+  },
+}))
+function lamplightFlumeSegment(col: number) {
+  return [...LAMPLIGHT_FLUME.turning, ...LAMPLIGHT_FLUME.slalom].find(
+    (segment) => col >= segment.from && col <= segment.to,
+  )
+}
+type LamplightColumn = {
+  /** The top row of ground (or a pool's bed); null for open water or air. */
+  floor: number | null
+  /** The top row of water, which runs down to the floor. */
+  water?: number
+  /** Culvert roof: solid from the top of the stage down to this row. */
+  roof?: number
+}
+/** Terrace floors, water and roofs, column by column, west to east. */
+function lamplightColumn(col: number): LamplightColumn {
+  const { wharf, legs, eddy } = LAMPLIGHT_UPPER
+  const reaches: [number, number, number][] = [
+    [LAMPLIGHT_PIERS.water[0], LAMPLIGHT_PIERS.water[1], LAMPLIGHT_RAFT.row],
+    [LAMPLIGHT_RAFT.from, LAMPLIGHT_RAFT.to, LAMPLIGHT_RAFT.row],
+    [wharf.water[0], wharf.water[1], wharf.row],
+    [eddy.water[0], eddy.water[1], eddy.row],
+    ...legs.map((leg): [number, number, number] => [leg.from, leg.to, leg.row]),
+  ]
+  for (const [from, to, row] of reaches)
+    if (col >= from && col <= to) return { floor: null, water: row }
+  if (col >= 27 && col <= 34) return { floor: 19 }
+  if (col >= 35 && col <= 42) return { floor: 17 }
+  if (col >= 43 && col <= 52) return { floor: 15 }
+  if (col >= 53 && col <= 60) return { floor: 17 }
+  if (col >= 61 && col <= 68) return { floor: 19 }
+  // The raft's west dock stands above the reach, so she drops onto the deck.
+  if (col >= 141 && col <= 145) return { floor: 19 }
+  if (col >= 146 && col < LAMPLIGHT_RAFT.from) return { floor: 18 }
+  // Steps up to each raft leg's west dock, two rows above its water.
+  for (const leg of legs) {
+    if (col >= leg.dock && col < leg.from) return { floor: leg.row - 2 }
+    if (col >= leg.dock - 4 && col < leg.dock) return { floor: leg.row }
+    // Each far dock sits level with its raft's deck.
+    if (col > leg.to && col <= leg.to + 10) return { floor: leg.row }
+  }
+  if (col > legs[0].to && col < legs[1].dock - 4) return { floor: legs[0].row }
+  const terrace = LAMPLIGHT_TERRACES.find(
+    (step) => col >= step.from && col <= step.to,
+  )
+  if (terrace)
+    return terrace.floor === null
+      ? { floor: null, water: LAMPLIGHT_TERRACE_WATER }
+      : { floor: terrace.floor }
+  const pool = lamplightPool(col)
+  if (pool) return { floor: LAMPLIGHT_POOL_BED, water: pool.surface }
+  for (const climb of [LAMPLIGHT_GURGLE_RAPIDS, LAMPLIGHT_WEIR_STAIR]) {
+    const weir = climb.weirs.find((step) => col >= step.from && col <= step.to)
+    if (weir) return { floor: weir.floor }
+    const top = climb.weirs[climb.weirs.length - 1]!
+    const spill = climb.spillway.find((step) => col > top.to && col <= step.to)
+    if (spill) return { floor: spill.floor }
+  }
+  const segment = lamplightFlumeSegment(col)
+  if (segment?.kind === 'post') return { floor: segment.top }
+  if (segment)
+    return {
+      floor: LAMPLIGHT_POOL_BED,
+      water: LAMPLIGHT_FLUME.surface,
+      ...(segment.kind === 'culvert' ? { roof: LAMPLIGHT_FLUME.roof } : {}),
+    }
+  const { bank, falls } = LAMPLIGHT_FLUME
+  if (col >= bank.from && col <= bank.to) return { floor: bank.floor }
+  if (col >= falls.from && col <= falls.to) return { floor: null }
+  if (col >= LAMPLIGHT_GOAL.bank.from)
+    return { floor: LAMPLIGHT_GOAL.bank.floor }
+  return { floor: 21 }
 }
 /** Rapids Freeze: the tap on the west raft dock, the Pearl on the top dock. */
 export const LAMPLIGHT_FREEZE = {
@@ -6140,7 +7365,19 @@ export const LAMPLIGHT_COBALT_RESTS = [
   { chapel: '4-c', row: 18, from: 186, to: 188 },
   { chapel: '4-c', row: 18, from: 204, to: 206 },
 ] as const
-const lamplightLine = (cols: number[], row: number, glyph: string) =>
+/** The upper river's Cobalt rests: the wharf's and each raft leg's. */
+export const LAMPLIGHT_UPPER_COBALT = [
+  {
+    chapel: '4-c',
+    // A stone a row above the water, a step up from the piers either side.
+    row: LAMPLIGHT_UPPER.wharf.row - 1,
+    ...LAMPLIGHT_UPPER.wharf.cobalt,
+  },
+  ...LAMPLIGHT_UPPER.legs.flatMap((leg) =>
+    leg.rests.map((rest) => ({ chapel: '4-c', row: leg.row - 3, ...rest })),
+  ),
+]
+const lamplightLine = (cols: readonly number[], row: number, glyph: string) =>
   cols.map((col): [number, number, string] => [col, row, glyph])
 const LAMPLIGHT_ITEMS: [number, number, string][] = [
   [2, 20, '@'],
@@ -6171,6 +7408,34 @@ const LAMPLIGHT_ITEMS: [number, number, string][] = [
   ...lamplightLine([165, 177, 189, 201, 213], 13, 'u'),
   ...lamplightLine([161, 169, 185, 193, 209, 217], 17, 'o'),
   ...lamplightLine([230, 231, 232], 18, 'o'),
+  // The upper river: wharf, two raft legs and the eddy room.
+  [LAMPLIGHT_UPPER.checkpoint.col, LAMPLIGHT_UPPER.checkpoint.row, 'K'],
+  ...lamplightLine(LAMPLIGHT_UPPER.wharf.cols, 18, 'o'),
+  [262, 13, 'u'],
+  [286, 20, '+'],
+  [292, 20, 'k'],
+  ...LAMPLIGHT_UPPER.legs.flatMap((leg) => [
+    ...leg.spans.flatMap((col) => [
+      ...lamplightLine([col, col + 1], leg.row - 2, 'B'),
+      [col, leg.row - 3, 'o'] as [number, number, string],
+    ]),
+    ...lamplightLine(leg.gulls, leg.row - 8, 'u'),
+    ...lamplightLine(
+      leg.spans.map((col) => col + 16),
+      leg.row - 2,
+      'o',
+    ),
+  ]),
+  [LAMPLIGHT_UPPER.midCheckpoint.col, LAMPLIGHT_UPPER.midCheckpoint.row, 'K'],
+  ...lamplightLine(LAMPLIGHT_UPPER.eddy.cols, 16, 'o'),
+  [510, 18, '+'],
+  ...LAMPLIGHT_TERRACES.filter((step) => step.floor === 11).map(
+    (step): [number, number, string] => [step.from + 4, 10, 'k'],
+  ),
+  ...LAMPLIGHT_TERRACES.filter((step) => step.floor === 9).flatMap((step) =>
+    lamplightLine([step.from + 1, step.from + 3, step.from + 5], 6, 'o'),
+  ),
+  // The Gurgle half: barrel dock, rapids and spillway.
   [LAMPLIGHT_GURGLE_RAPIDS.checkpoint.col, 20, 'K'],
   ...LAMPLIGHT_GURGLE_RAPIDS.pools.flatMap((pool) =>
     lamplightLine(
@@ -6184,20 +7449,47 @@ const LAMPLIGHT_ITEMS: [number, number, string][] = [
     weir.floor - 3,
     'o',
   ]),
-  ...lamplightLine([290, 291, 292], 7, 'o'),
-  [300, 12, 'k'],
-  [310, 16, 'k'],
-  [320, 20, '+'],
-  [LAMPLIGHT_GURGLE_RAPIDS.goal.col, LAMPLIGHT_GURGLE_RAPIDS.goal.row, 'G'],
+  ...lamplightLine(
+    [290, 291, 292].map((col) => col + LAMPLIGHT_SHIFT),
+    7,
+    'o',
+  ),
+  [300 + LAMPLIGHT_SHIFT, 12, 'k'],
+  [310 + LAMPLIGHT_SHIFT, 16, 'k'],
+  [320 + LAMPLIGHT_SHIFT, 20, '+'],
+  ...LAMPLIGHT_WEIR_STAIR.pools.flatMap((pool) =>
+    lamplightLine(
+      [pool.from + 4, pool.from + 6, pool.from + 8],
+      pool.surface - 2,
+      'o',
+    ),
+  ),
+  ...LAMPLIGHT_WEIR_STAIR.spillway.map((step, i): [number, number, string] => [
+    step.to - 3,
+    8 + 4 * i,
+    'k',
+  ]),
+  // The flume: a lamplit coin line through every culvert.
+  ...[...LAMPLIGHT_FLUME.turning, ...LAMPLIGHT_FLUME.slalom]
+    .filter((segment) => segment.kind === 'culvert')
+    .flatMap((segment) =>
+      lamplightLine(
+        lamplightSpan(segment.from + 2, segment.to - 2, 4),
+        LAMPLIGHT_FLUME.surface - 1,
+        'o',
+      ),
+    ),
+  [LAMPLIGHT_FLUME.checkpoint.col, LAMPLIGHT_FLUME.checkpoint.row, 'K'],
+  [LAMPLIGHT_FLUME.bank.from + 3, LAMPLIGHT_FLUME.bank.floor - 1, '+'],
+  [LAMPLIGHT_GOAL.goal.col, LAMPLIGHT_GOAL.goal.row, 'G'],
 ]
 function lamplightRows(): string[] {
   const grid = Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: LAMPLIGHT_COLS }, (_, col): string => {
-      const floor = lamplightFloor(col)
-      if (floor === null) return row >= LAMPLIGHT_RAFT.row ? 'w' : '.'
-      if (lamplightPool(col))
-        return row >= LAMPLIGHT_POOL_BED ? '#' : row >= floor ? 'w' : '.'
-      return row >= floor ? '#' : '.'
+      const { floor, water, roof } = lamplightColumn(col)
+      if (roof !== undefined && row <= roof) return '#'
+      if (floor !== null && row >= floor) return '#'
+      return water !== undefined && row >= water ? 'w' : '.'
     }),
   )
   for (const [col, row, glyph] of LAMPLIGHT_ITEMS) grid[row]![col] = glyph
@@ -6215,18 +7507,41 @@ export const LAMPLIGHT_RAPIDS: StageDef = {
       to: LAMPLIGHT_PIERS.water[1],
       push: -0.6,
     },
+    rooms: [LAMPLIGHT_UPPER.wharf, LAMPLIGHT_UPPER.eddy].map((room) => ({
+      row: room.row,
+      cols: [...room.cols],
+      current: { from: room.water[0], to: room.water[1], push: room.push },
+    })),
   },
   raftRide: { ...LAMPLIGHT_RAFT },
-  gurgleBarrel: { ...LAMPLIGHT_GURGLE_RAPIDS.barrel },
-  currents: LAMPLIGHT_GURGLE_RAPIDS.pools.map((pool) => ({
-    from: pool.from,
-    to: pool.to,
-    // A mounted swimmer's body rides a row above the waterline.
-    top: pool.surface - 1,
-    bottom: LAMPLIGHT_POOL_BED - 1,
-    push: LAMPLIGHT_GURGLE_RAPIDS.push,
+  raftLegs: LAMPLIGHT_UPPER.legs.map(({ row, from, to, speed }) => ({
+    row,
+    from,
+    to,
+    speed,
   })),
-  switchBlocks: LAMPLIGHT_COBALT_RESTS.map((rest) => ({ ...rest })),
+  gurgleBarrel: { ...LAMPLIGHT_GURGLE_RAPIDS.barrel },
+  currents: [
+    ...LAMPLIGHT_GURGLE_RAPIDS.pools.map((pool) => ({
+      from: pool.from,
+      to: pool.to,
+      // A mounted swimmer's body rides a row above the waterline.
+      top: pool.surface - 1,
+      bottom: LAMPLIGHT_POOL_BED - 1,
+      push: LAMPLIGHT_GURGLE_RAPIDS.push,
+    })),
+    ...LAMPLIGHT_WEIR_STAIR.pools.map((pool) => ({
+      from: pool.from,
+      to: pool.to,
+      top: pool.surface - 1,
+      bottom: LAMPLIGHT_POOL_BED - 1,
+      push: LAMPLIGHT_WEIR_STAIR.push,
+    })),
+    ...LAMPLIGHT_FLUME_CURRENTS,
+  ],
+  switchBlocks: [...LAMPLIGHT_COBALT_RESTS, ...LAMPLIGHT_UPPER_COBALT].map(
+    (rest) => ({ ...rest }),
+  ),
   wildwater: {
     name: 'Rapids Freeze',
     tap: { ...LAMPLIGHT_FREEZE.tap },

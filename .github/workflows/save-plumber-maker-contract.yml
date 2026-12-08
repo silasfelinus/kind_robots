@@ -25,6 +25,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts'
       - 'utils/scripts/savePlumberRootcellarRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRootcellar.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberPressroomKeep.test.ts'
+      - 'utils/scripts/savePlumberPressroomRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberOrchardGroves.test.ts'
       - 'utils/scripts/savePlumberApricotRoute.ts'
@@ -66,6 +68,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberDrydock.test.ts'
       - 'utils/scripts/savePlumberLamplightRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts'
+      - 'utils/scripts/savePlumberCanopiesRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberFireflyCanopies.test.ts'
       - 'utils/scripts/savePlumberWindfallRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts'
       - 'utils/scripts/savePlumberConservatoryRoute.ts'
@@ -113,6 +117,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts
       - name: Verify 3-2 Rootcellar cellars, hare Gear, Test and Roots Wake real-input route
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRootcellar.test.ts
+      - name: Verify Pressroom Keep presses, rebound Gear, Juice Flood, corridor and Old Pulpjaw
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberPressroomKeep.test.ts
       - name: Verify Apricot Slope spring-hare cliff chain
         run: npx tsx utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts
       - name: Verify Apricot Slope orchard groves and connected real-input clear
@@ -173,6 +179,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldTwo.test.ts
       - name: Verify Upstream Sky sky-1 Lamplight Rapids real-input clear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts
+      - name: Verify Firefly Canopies ziplines, false-swarm Test, canopy-drop Gear, Lights On hares and treetop secret
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberFireflyCanopies.test.ts
       - name: Verify 3-4 Windfall Ridge cart rides, lower track, trestle Gear and Orchard Takes Flight
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts
       - name: Verify 3-4 Hanging Conservatory real-input clear and Overripe Baron

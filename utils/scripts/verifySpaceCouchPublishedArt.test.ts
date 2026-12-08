@@ -51,6 +51,13 @@ assert.match(
   /if \(image && \(await isPublishedSpaceCouchArt\(image\)\)\) return 'public'/,
 )
 
+const inlineFiles = readFileSync(
+  'server/api/art/images/[id]/file.get.ts',
+  'utf8',
+)
+assert.match(inlineFiles, /await isPublishedSpaceCouchArt\(image\)/)
+assert.match(inlineFiles, /publishedGameArt \|\|/)
+
 console.log(
   'Space Couch published art verified:',
   Object.keys(COUCH_PAINTED_ART_IDS).length,

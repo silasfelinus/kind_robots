@@ -53,6 +53,8 @@ const stores = {
         setDifficulty(game, level) { this.difficulties[game] = level },
         rememberInitials() {}, saveFor: () => undefined, recordSave() {},
         plumberCloudStatus: 'local', syncPlumberCareer: async () => {}, retryPlumberCareer() {}, syncCampaignSlots: async () => {},
+        ghostSlot: 0, ghostSlotSaves: () => [undefined, undefined, undefined],
+        setGhostSlot(slot) { this.ghostSlot = slot },
         rainbowHangarBonuses: () => ({ shield: false, charge: false, life: false }),
         livery: { callSign: '', paints: [0, 0, 0, 0] },
         rainbowLivery() { return this.livery },

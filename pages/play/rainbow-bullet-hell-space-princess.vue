@@ -880,7 +880,7 @@ const selectedSeaDescription = computed(() => {
 const hangarBalance = computed(() => rainbowHangarBalance(hangar.value))
 const endingArchive = computed(() => rainbowEndingArchive(mastery.value))
 const hangarPick = ref(0)
-// Call sign and paint (t-044): kept in this slot's Hangar, on this device only.
+// Call sign and paint are kept in this slot's account-backed Hangar.
 const livery = computed(() => rainbowHangarLivery(hangar.value))
 const callSignDraft = ref('')
 const callSignNote = ref('')

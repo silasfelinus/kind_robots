@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { walkDripGalleries } from './walkSavePlumberDripGalleries'
+import { climbLightsOn } from './savePlumberCanopiesRoute'
 import {
   CAMPAIGN,
+  CANOPY_TREETOP,
   CONSERVATORY_GREENHOUSE,
   COPPER_HOUSE_LENGTH,
   COPPER_HOUSE_START,
@@ -717,7 +719,7 @@ const canopyRun = new PlumberRun(options, { customLevel: canopies })
 frame(canopyRun)
 assert.ok(canopyRun.darknessActive)
 assert.deepEqual(
-  canopyRun.fireflies.map((swarm) => swarm.count),
+  canopyRun.fireflies.slice(0, 6).map((swarm) => swarm.count),
   [3, 3, 3, 4, 3, 1],
 )
 const falseSwarm = canopyRun.fireflies.find((swarm) => swarm.count === 4)!
@@ -728,7 +730,10 @@ assert.equal(
 )
 assert.ok(
   canopyRun.fireflies.some(
-    (swarm) => swarm.count === 1 && swarm.blue && swarm.col === 193,
+    (swarm) =>
+      swarm.count === 1 &&
+      swarm.blue &&
+      swarm.col === CANOPY_TREETOP.firefly.col,
   ),
   'the blue firefly marks the treetop secret',
 )
@@ -743,9 +748,18 @@ assert.ok(canopyRun.wildwaterActive)
 assert.equal(canopyRun.darknessActive, false)
 for (const step of lights.steps)
   assert.equal(canopyRun.solidAt(step.from, step.row), SOLID_LEDGE)
-jumpTo(canopyRun, 43, 7)
-jumpTo(canopyRun, 47, 4)
-walkTo(canopyRun, lights.pearl.col)
+assert.ok(lights.hares?.length, 'Lights On has sleeping spring hares')
+for (const hare of lights.hares)
+  assert.ok(
+    canopyRun.foes.some(
+      (foe) =>
+        foe.kind === 'spring-hare' &&
+        foe.x === (hare.col + 0.5) * TILE &&
+        foe.y === (hare.row + 1) * TILE,
+    ),
+    'Lights On wakes the sleeping spring hares',
+  )
+climbLightsOn(canopyRun, lights.steps, lights.pearl)
 assert.ok(canopyRun.pearls.has('3-3'))
 assert.equal(canopyRun.wildwaterActive, false)
 assert.ok(canopyRun.darknessActive)

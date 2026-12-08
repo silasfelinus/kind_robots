@@ -1250,7 +1250,7 @@ class QuiltQuest implements ArcadeGameInstance {
       if (!remaining) this.quiltDone(false)
     } else if (boss === 'matriarch') {
       if (wrapped.some((t) => t.kind === 'matriarch')) this.quiltDone(false)
-      else if (wrapped.some((t) => t.kind === 'cocoon' || t.kind === 'moth')) {
+      else if (wrapped.some((t) => t.kind === 'cocoon')) {
         this.bossPhase++
         this.spawnSmall(this.bossPhase >= 4 ? 'matriarch' : 'cocoon')
         this.banner = {
@@ -1497,11 +1497,14 @@ class QuiltQuest implements ArcadeGameInstance {
           t.kind = 'moth'
           t.vx = 0.28
           t.vy = 0.17
+          // A missed cocoon hatches a new threat, but earns no boss progress.
+          this.spawnSmall('cocoon')
+          this.banner = { text: 'COCOON HATCHED!', ticks: 90 }
         }
         continue
       }
       if (t.kind === 'beetle') {
-        if (this.blockTicks % 36 === 0) {
+        if (this.cell(Math.round(t.x), Math.round(t.y)) !== EDGE) {
           const edge = this.nearestEdge(Math.round(t.x), Math.round(t.y))
           t.x = edge.c
           t.y = edge.r

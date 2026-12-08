@@ -68,6 +68,12 @@ try {
         g.menu = 'gallery'
       })
       await snapshot('heirloom-gallery')
+      await page.evaluate(() => {
+        const g = window.__quilts.filter((e) => !e.demo).at(-1).game
+        g.menu = 'workroom'
+        g.workroom.buttons = 5
+      })
+      await snapshot('workroom')
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

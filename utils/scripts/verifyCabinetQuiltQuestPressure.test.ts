@@ -990,6 +990,11 @@ console.log('Quilt Quest: real Mama split and four Hoop Wyrm wrap captures')
   g.startLevel(24)
   assert.equal(g.tanglets.length, 1)
   assert.equal(g.bossPhase, 1)
+  const active = g as LateProbe & { moveTangles(): void }
+  g.blockTicks = 601
+  active.moveTangles()
+  assert.equal(g.bossPhase, 1, 'a hatched cocoon earns no boss progress')
+  assert.equal(g.tanglets.length, 2, 'a missed cocoon adds a moth and a replacement')
   const old = readQuiltCampaignSave({
     v: 1,
     completed: 4095,

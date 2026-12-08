@@ -4,9 +4,10 @@ import {
   SF_NEW_UNKNOWN_ENCOUNTERS,
 } from './expandedEncounters'
 import type { SfDraftStat } from './locations'
+import { sfMoralEncounter } from './moralEncounters'
 
-export type SfContentEdition = 1 | 2 | 3 | 4 | 5 | 6
-export const SF_CONTENT_EDITION = 6 as const
+export type SfContentEdition = 1 | 2 | 3 | 4 | 5 | 6 | 7
+export const SF_CONTENT_EDITION = 7 as const
 
 export interface SfEncounterEffect {
   armor?: number
@@ -353,6 +354,7 @@ export interface SfRewardPile {
 export type SfPreviewFamily = 'unknown' | 'patrol' | 'lastCall'
 
 export interface SfContentState {
+  edition: SfContentEdition
   piles: Record<SfRewardFamily, SfRewardPile>
   offers: Record<string, SfRewardOffer>
   inventory: string[][]
@@ -384,6 +386,7 @@ export function sfNewContentState(
     discard: [],
   })
   return {
+    edition,
     piles: {
       unknown: pile(edition >= 2 ? SF_EXPANDED_UNKNOWN_DECK : SF_UNKNOWN_DECK),
       patrol: pile(edition >= 2 ? SF_EXPANDED_PATROL_DECK : SF_PATROL_DECK),
@@ -437,8 +440,13 @@ export function sfReleaseContent(
   Reflect.deleteProperty(state.offers, rewardId)
 }
 
-export function sfEncounterCard(family: 'unknown' | 'patrol', id: string) {
-  return (
+export function sfEncounterCard(
+  family: 'unknown' | 'patrol',
+  id: string,
+  edition: SfContentEdition = 1,
+) {
+  const card = (
     family === 'unknown' ? SF_EXPANDED_UNKNOWN_DECK : SF_EXPANDED_PATROL_DECK
   ).find((card) => card.id === id)
+  return card && edition >= 7 ? sfMoralEncounter(card) : card
 }

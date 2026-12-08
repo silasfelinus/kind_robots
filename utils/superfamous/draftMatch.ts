@@ -641,7 +641,7 @@ export function sfChooseDraftEncounter(
   )
   const offer = match.content.offers[rewardId]
   if (!reward || !offer || offer.family === 'gear') return false
-  const card = sfEncounterCard(offer.family, offer.card)
+  const card = sfEncounterCard(offer.family, offer.card, match.content.edition)
   if (!card) return false
   const effect = card.choices[option].effect
   const settled = sfSettleDraftReward(match, rewardId, (_grant, staged) => {
@@ -892,6 +892,7 @@ export function sfAdvanceDraftRound(match: SfDraftMatch): boolean {
 export function sfDraftView(match: SfDraftMatch, viewer: number | null) {
   return {
     version: match.version,
+    edition: match.content.edition ?? 1,
     rules: { ...match.rules },
     grudges: match.grudges.map((row) => [...row]),
     round: match.round,

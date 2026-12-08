@@ -182,8 +182,8 @@ export function sfExperimentCommand(
     )
     if (offer && offer.family !== 'gear') {
       const choice = ruthless ? 1 : 0
-      const effect = sfEncounterCard(offer.family, offer.card)?.choices[choice]
-        .effect
+      const effect = sfEncounterCard(offer.family, offer.card, view.edition)
+        ?.choices[choice].effect
       if (effect && player.credits + (effect.credits ?? 0) >= 0)
         return { ...fallback, option: choice }
     }
@@ -210,7 +210,7 @@ export function sfRunExperiment(
     startSeed < 1 ||
     !Number.isSafeInteger(startSeed + games - 1) ||
     ![2, 3, 4].includes(seats) ||
-    ![1, 2, 3, 4, 5, 6].includes(edition)
+    ![1, 2, 3, 4, 5, 6, 7].includes(edition)
   )
     throw new Error('Invalid experiment configuration')
   const appearances = counter(SF_BOT_STYLES)

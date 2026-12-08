@@ -534,7 +534,11 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
     return null
   if (run.level >= 7 && (s.completed & 63) !== 63) return null
   const required = 2 ** Math.min(run.level - 1, QUILT_STORY_END) - 1
-  if ((run.level === 31 || quiltEnding(s.completed) === 'true') && s.golden !== QUILT_ALL_GOLD) return null
+  if (
+    (run.level === 31 || quiltEnding(s.completed) === 'true') &&
+    s.golden !== QUILT_ALL_GOLD
+  )
+    return null
   if ((s.completed & required) !== required) return null
   const w = s.workroom as WorkroomSave | undefined
   if (

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { parseLoop, noteFreq } from '../arcade/sound'
 import { SF_THEMES, SF_CUE_NOTES, SuperfamousSound } from '../superfamous/sound'
-import { SF_SOUND_PLAN } from '../superfamous/frontEnd'
 import { readFileSync } from 'node:fs'
 import {
   parseSfProfile,

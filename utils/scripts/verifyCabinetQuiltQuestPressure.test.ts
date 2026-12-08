@@ -396,12 +396,26 @@ for (const wild of [true, false]) {
   assert.equal(g.score - before, 2, 'a stitch pays x2')
   // Twins left on the same side don't split.
   const h = quilt(5)
+  h.buttons = []
+  h.pausePin = 1000
   const pair = h.tangles.filter((t) => t.twin)
   place(pair[0]!, 40, 15)
   place(pair[1]!, 45, 35)
+  assert.equal(h.cell(40, 15), OPEN)
+  assert.equal(h.cell(45, 35), OPEN)
   stitch(h, [30, 0], [['down', ROWS - 1]])
-  assert.equal(h.clear, 0)
+  assert.equal(
+    h.clear,
+    0,
+    JSON.stringify({
+      banner: h.banner?.text,
+      claimed: h.claimed,
+      twins: pair.map((t) => [t.x, t.y]),
+    }),
+  )
   assert.equal(h.nextMult, 1)
+  assert.equal(h.cell(40, 15), OPEN)
+  assert.equal(h.cell(45, 35), OPEN)
 }
 
 // --- wrap capture: a tanglet boxed in under 3% is tied in a bow ----------------------------------------
@@ -819,3 +833,115 @@ console.log('quilt quest pressure and pictures: ok')
 }
 
 console.log('quilt quest two-circle campaign, checkpoints and gallery: ok')
+
+// Boss phases use actual stitched boundaries, not quiltDone or claimed overrides.
+// Freeze enemies only to isolate topology; movement and capture still use update().
+{
+  type BossProbe = Probe & {
+    campaign: boolean
+    bossPhase: number
+    save: QuiltCampaignSave
+    startCampaign(): void
+  }
+  const g = make(128) as BossProbe
+  g.startCampaign()
+  g.startLevel(6)
+  const freeze = () => {
+    g.banner = null
+    g.pausePin = 1000
+    g.sparks = []
+    g.buttons = []
+  }
+  freeze()
+  place(g.tangles[0]!, 54, 25)
+  stitch(g, [13, 0], [['down', ROWS - 1]])
+  assert.equal(g.bossPhase, 2, 'a real patch unwinds Mama')
+  assert.equal(g.tanglets.length, 2)
+  freeze()
+  g.tanglets.forEach((foe) => place(foe, 54, 20))
+  stitch(g, [28, 0], [['down', ROWS - 1]])
+  assert.equal(g.bossPhase, 3)
+  assert.equal(g.tangles.filter((foe) => foe.twin).length, 2)
+  freeze()
+  place(g.tangles[0]!, 35, 25)
+  place(g.tangles[1]!, 55, 25)
+  stitch(g, [49, 0], [['down', ROWS - 1]])
+  assert.ok(g.clear > 0, 'splitting Mama through input wins the block')
+  assert.equal(g.nextMult, 2)
+
+  g.startLevel(12)
+  g.clear = 0
+  // Find a real small pocket separated by a straight seam on the authored hoop.
+  // Search both axes and all live edge pairs, independent of the exact frame rim.
+  const cut = () => {
+    for (const vertical of [false, true]) {
+      const limit = vertical ? COLS : ROWS
+      const length = vertical ? ROWS : COLS
+      for (let fixed = 0; fixed < limit; fixed++) {
+        const at = (n: number): [number, number] =>
+          vertical ? [fixed, n] : [n, fixed]
+        for (let start = 0; start < length - 2; start++) {
+          if (g.cell(...at(start)) !== EDGE) continue
+          let end = start + 1
+          const wall = new Set<number>()
+          while (end < length && g.cell(...at(end)) === OPEN) {
+            wall.add(idx(...at(end)))
+            end++
+          }
+          if (!wall.size || g.cell(...at(end)) !== EDGE) continue
+          const seen = new Set(wall)
+          const regions: number[][] = []
+          for (let n = 0; n < g.cells.length; n++) {
+            if (g.cells[n] !== OPEN || seen.has(n)) continue
+            const region = [n]
+            seen.add(n)
+            for (let j = 0; j < region.length; j++) {
+              const k = region[j]!
+              const x = k % COLS
+              const y = Math.floor(k / COLS)
+              for (const [dx, dy] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+              ] as const) {
+                if (g.cell(x + dx, y + dy) !== OPEN) continue
+                const next = idx(x + dx, y + dy)
+                if (seen.has(next)) continue
+                seen.add(next)
+                region.push(next)
+              }
+            }
+            regions.push(region)
+          }
+          regions.sort((x, y) => x.length - y.length)
+          const pocket = regions.find(
+            (x) => x.length >= 5 && x.length * 100 < WRAP_SHARE * g.clothTotal,
+          )
+          const outside = regions.at(-1)
+          if (!pocket || !outside || outside === pocket || outside.length < 100)
+            continue
+          const put = (foe: Tangle, region: number[]) => {
+            const n = region[Math.floor(region.length / 2)]!
+            place(foe, n % COLS, Math.floor(n / COLS))
+          }
+          put(g.tanglets[0]!, pocket)
+          put(g.tangles[0]!, outside)
+          stitch(g, at(start), [[vertical ? 'down' : 'right', end]])
+          return
+        }
+      }
+    }
+    assert.fail('no small pocket remains in the authored hoop')
+  }
+  for (let phase = 1; phase <= 4; phase++) {
+    freeze()
+    assert.equal(g.bossPhase, phase)
+    assert.equal(g.tanglets.length, 1)
+    cut()
+    if (phase < 4) assert.equal(g.bossPhase, phase + 1)
+  }
+  assert.ok(g.clear > 0, 'four real wrap captures defeat the Hoop Wyrm')
+  assert.ok(g.save.completed & (1 << 11))
+}
+console.log('Quilt Quest: real Mama split and four Hoop Wyrm wrap captures')

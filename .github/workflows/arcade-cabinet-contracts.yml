@@ -272,6 +272,13 @@ jobs:
           node utils/scripts/verifyStationSweepCabinet.browser.test.mjs
         env:
           STATION_SWEEP_SHOTS: cabinet-contract-shots/station-sweep
+      - name: Quilt Quest — boss captures and two circles at 390/768/1440
+        if: always()
+        run: |
+          npx tsx utils/scripts/verifyCabinetQuiltQuestPressure.test.ts
+          node utils/scripts/verifyQuiltQuestCabinet.browser.test.mjs
+        env:
+          QUILT_SHOTS: cabinet-contract-shots/quilt-quest
       - name: Preserve cabinet states
         if: always()
         uses: actions/upload-artifact@v4

@@ -36,5 +36,5 @@ export function sfHenchmanCounter(
 }
 
 export function sfHenchmanCounterText(counter: SfThreatCounter): string {
-  return `Clear 1 extra threat if the ${SF_COUNTER_TEXT[counter]}.`
+  return `Clear 1 extra threat if ${SF_COUNTER_TEXT[counter]}.`
 }

@@ -886,6 +886,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       const owner = userId ? String(userId) : 'guest'
       if (spectrumDeviceOwner !== owner) return
     }
+    if (import.meta.client && campaignKeysFor(game).length && campaignOwner !== plumberOwner()) return
     if (game === RAINBOW_SAVE_GAME) {
       const previous = rainbowHangarForSlot()
       const next = awardRainbowHangarMedals(previous, save)
@@ -899,6 +900,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     if (!key) return
     if (import.meta.client && isCampaignCloudKey(key)) {
       if (campaignOwner !== plumberOwner()) return
+      campaignCloud.load(campaignOwner, key, saves.value[key])
       campaignCloud.record(campaignOwner, useUserStore().token ?? null, key, save)
       return
     }

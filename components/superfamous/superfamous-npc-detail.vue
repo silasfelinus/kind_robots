@@ -78,11 +78,11 @@
           <span v-if="!active.role.standard" class="badge badge-ghost badge-xs">
             Legacy
           </span>
-          <span class="badge badge-xs badge-warning">Draft</span>
+          <span v-if="active.role.id === 'nemesis-partner'" class="badge badge-xs badge-warning">Provisional slot</span>
         </p>
         <p class="opacity-70">{{ active.role.purpose }}</p>
         <p class="mt-1 text-sm">
-          <strong v-if="active.reinforced">Level 1:</strong> {{ active.effect }}
+          <strong v-if="active.reinforced">Level 1:</strong> {{ tierText(1) }}
         </p>
         <p
           v-if="active.reinforced"
@@ -91,11 +91,14 @@
           data-testid="superfamous-reinforced-effect"
         >
           <span class="font-bold text-accent"> Level 2: </span>
-          {{ active.reinforced }}
+          {{ tierText(2) }}
         </p>
         <p v-if="active.reinforced" class="mt-1 border-l-2 border-accent pl-2">
           <span class="font-bold text-accent">Level 3:</span>
-          {{ thirdTier ?? 'Legacy effect not yet implemented.' }}
+          {{ tierText(3) }}
+        </p>
+        <p v-if="active.role.id === 'team'" class="text-xs opacity-70">
+          Authored Legacy team effect; not available in Standard matches.
         </p>
         <p v-if="flavor" class="mt-1 italic opacity-75">{{ flavor }}</p>
         <p v-if="active.role.id === 'grand-villain'" class="mt-2 opacity-70">
@@ -184,7 +187,9 @@
 import { computed } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { sfAttributeName } from '~/utils/superfamous/deck'
-import { sfRoleText } from '~/utils/superfamous/effects'
+import { sfRelationshipText } from '~/utils/superfamous/cityRelationships'
+import { sfLegacyTeamText } from '~/utils/superfamous/legacyTeam'
+import { sfBossTwist } from '~/utils/superfamous/bossTwists'
 import { sfEvolution, sfPowerLine } from '~/utils/superfamous/powers'
 
 defineProps<{ admin?: boolean }>()
@@ -203,20 +208,18 @@ const isReinforced = computed(
     store.selectedReinforced &&
     store.selectedSlot?.role === active.value.role.id,
 )
-const thirdTier = computed(() => {
+function tierText(level: 1 | 2 | 3) {
   const role = active.value.role.id
-  return role === 'sidekick' || role === 'love' || role === 'nemesis'
-    ? sfRoleText(npc.value.attribute, role, 3)
-    : null
-})
+  if (role === 'sidekick' || role === 'love' || role === 'nemesis')
+    return sfRelationshipText(npc.value.signature, role, level, true)
+  if (role === 'team') return sfLegacyTeamText(npc.value.signature, level)
+  if (role === 'grand-villain') return active.value.effect + ' ' + sfBossTwist(npc.value.signature).plan
+  return 'Reserved concept; final Legacy slot count is not decided.'
+}
 const reviewDraft = computed(() =>
   active.value.reinforced
-    ? active.value.effect +
-      '\nLevel 2: ' +
-      active.value.reinforced +
-      '\nLevel 3: ' +
-      (thirdTier.value ?? 'Not yet authored')
-    : active.value.effect,
+    ? tierText(1) + '\nLevel 2: ' + tierText(2) + '\nLevel 3: ' + tierText(3)
+    : tierText(1),
 )
 const flavor = computed(() =>
   active.value.role.id === 'sidekick'

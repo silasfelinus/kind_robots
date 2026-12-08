@@ -1468,7 +1468,9 @@ class GloomInvaders implements ArcadeGameInstance {
     this.strikes = []
     this.helperBeams = []
     this.dropTimer = 60
-    this.diveTimer = Math.round(levelCurve(this.pressureLevel, GLOOM_CURVES.diveEvery))
+    this.diveTimer = Math.round(
+      levelCurve(this.pressureLevel, GLOOM_CURVES.diveEvery),
+    )
     this.beam = null
     this.secondBeam = null
     this.secondCharge = 0
@@ -2026,18 +2028,22 @@ class GloomInvaders implements ArcadeGameInstance {
     const alive = this.aliveClouds()
     if (!alive.length) return
     const total = this.formationSize
-    const pace = Math.max(
-      5,
-      levelCurve(this.pressureLevel, GLOOM_CURVES.march) -
-        Math.min(6, this.leap * 2),
-    ) + (this.mode === 'calendar' ? 8 : 0)
+    const pace =
+      Math.max(
+        5,
+        levelCurve(this.pressureLevel, GLOOM_CURVES.march) -
+          Math.min(6, this.leap * 2),
+      ) + (this.mode === 'calendar' ? 8 : 0)
     const hurry = alive.length <= 1
     const count = Math.min(alive.length, total)
     this.stepTimer = hurry
       ? this.mode === 'calendar'
         ? 3
         : 1
-      : Math.max(1, Math.round(1 + (pace * (count - 1)) / Math.max(1, total - 1)))
+      : Math.max(
+          1,
+          Math.round(1 + (pace * (count - 1)) / Math.max(1, total - 1)),
+        )
     this.stepEvery = this.stepTimer
     marchStep(
       this.front.formation,
@@ -2185,8 +2191,12 @@ class GloomInvaders implements ArcadeGameInstance {
     this.drops = this.drops.filter((drop) => this.dropAlive(drop))
     if (this.dead > 0) return
     if (--this.dropTimer > 0) return
-    this.dropTimer = Math.round(levelCurve(this.pressureLevel, GLOOM_CURVES.dropEvery))
-    const maxDrops = Math.round(levelCurve(this.pressureLevel, GLOOM_CURVES.maxDrops))
+    this.dropTimer = Math.round(
+      levelCurve(this.pressureLevel, GLOOM_CURVES.dropEvery),
+    )
+    const maxDrops = Math.round(
+      levelCurve(this.pressureLevel, GLOOM_CURVES.maxDrops),
+    )
     if (
       this.boss &&
       this.boss.phase !== 2 &&
@@ -3443,16 +3453,30 @@ class GloomInvaders implements ArcadeGameInstance {
       rowX: [...this.form.rowX],
       rowDir: [...this.form.rowDir],
     }
-    const travel = Math.max(1, Math.ceil((PLAYER_Y - target.y - target.h) / BEAM_SPEED))
-    const steps = Math.max(0, 1 + Math.floor((travel - this.stepTimer) / Math.max(1, this.stepEvery)))
+    const travel = Math.max(
+      1,
+      Math.ceil((PLAYER_Y - target.y - target.h) / BEAM_SPEED),
+    )
+    const steps = Math.max(
+      0,
+      1 + Math.floor((travel - this.stepTimer) / Math.max(1, this.stepEvery)),
+    )
     for (let i = 0; i < steps; i++)
-      marchStep(this.front.formation, form, this.aliveClouds(),
-        alive.length === 1 ? HURRY_STEP_X : STEP_X)
+      marchStep(
+        this.front.formation,
+        form,
+        this.aliveClouds(),
+        alive.length === 1 ? HURRY_STEP_X : STEP_X,
+      )
     const home = slotHome(this.front.formation, form, target.row, target.col)
-    const predicted = target.dive?.phase === 'swoop'
-      ? swoopPoint(target, { ...target.dive, t: target.dive.t + travel }).x
-      : home.x + (target.x - target.hx)
-    const tx = Math.max(PLAYER_HALF + 4, Math.min(W - PLAYER_HALF - 4, predicted + target.w / 2))
+    const predicted =
+      target.dive?.phase === 'swoop'
+        ? swoopPoint(target, { ...target.dive, t: target.dive.t + travel }).x
+        : home.x + (target.x - target.hx)
+    const tx = Math.max(
+      PLAYER_HALF + 4,
+      Math.min(W - PLAYER_HALF - 4, predicted + target.w / 2),
+    )
     if (tx < this.px - 3) held.left = true
     else if (tx > this.px + 3) held.right = true
     else if (!this.weather) held.a = true

@@ -113,4 +113,9 @@ export const BIG_BOUNCY = {
   credits: 18,
 } as const
 
-export const QUEEN_MUMBLE = { hp: 18, crownHp: 30, points: 60000, credits: 25 } as const
+export const QUEEN_MUMBLE = {
+  hp: 18,
+  crownHp: 30,
+  points: 60000,
+  credits: 25,
+} as const

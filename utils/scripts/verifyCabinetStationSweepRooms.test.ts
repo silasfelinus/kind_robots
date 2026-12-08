@@ -19,7 +19,12 @@ import {
   MOTHER_GLOOP,
   NEST_MOTHER,
 } from '../arcade/stationSweep/bosses'
-import { FAMILY_NAMES, FAMILIES, MIMIC, type Family } from '../arcade/stationSweep/critters'
+import {
+  FAMILY_NAMES,
+  FAMILIES,
+  MIMIC,
+  type Family,
+} from '../arcade/stationSweep/critters'
 import { emptyKit } from '../arcade/stationSweep/locker'
 import { readStationSave, type StationSave } from '../arcade/stationSweep/save'
 import {
@@ -1113,15 +1118,22 @@ console.log('verifyCabinetStationSweepRooms: ok')
     strikeBoss(b: Boss, x: number, y: number, damage: number): void
     mumblePhase: number
   }
-  const part = (d: number) => inner.decks[d]!.bosses.find((b) => b.kind === 'queenMumble')!
-  assert.deepEqual([0, 1, 2].map((d) => part(d).phase), [1, 1, 1])
+  const part = (d: number) =>
+    inner.decks[d]!.bosses.find((b) => b.kind === 'queenMumble')!
+  assert.deepEqual(
+    [0, 1, 2].map((d) => part(d).phase),
+    [1, 1, 1],
+  )
   for (const d of [0, 1, 2]) {
     const b = part(d)
     probe.use(d)
     probe.strikeBoss(b, b.x, FLOOR - 20, b.hp)
   }
   assert.equal(probe.mumblePhase, 2)
-  assert.deepEqual([0, 1, 2].map((d) => part(d).phase), [2, 2, 2])
+  assert.deepEqual(
+    [0, 1, 2].map((d) => part(d).phase),
+    [2, 2, 2],
+  )
   for (const d of [0, 1, 2]) {
     const b = part(d)
     probe.use(d)
@@ -1133,7 +1145,9 @@ console.log('verifyCabinetStationSweepRooms: ok')
   probe.use(0)
   probe.strikeBoss(crown, crown.x, FLOOR - 20, crown.hp)
   assert.equal(probe.mumblePhase, 4)
-  assert.ok(inner.decks.every((d) => d.bosses.every((b) => b.kind !== 'queenMumble')))
+  assert.ok(
+    inner.decks.every((d) => d.bosses.every((b) => b.kind !== 'queenMumble')),
+  )
   game.render(g2d)
 }
 
@@ -1175,7 +1189,8 @@ console.log('verifyCabinetStationSweepRooms: ok')
   const next = make(110, 1, save)
   next.game.update(frame('a'))
   assert.equal((next.inner as unknown as { shift: number }).shift, 1)
-  for (const f of FAMILY_NAMES) p.species[f] = FAMILIES[f].grows === false ? 1 : 7
+  for (const f of FAMILY_NAMES)
+    p.species[f] = FAMILIES[f].grows === false ? 1 : 7
   p.finishOrbit()
   assert.equal(p.ending?.complete, true)
   game.render(g2d)
@@ -1228,6 +1243,7 @@ console.log('verifyCabinetStationSweepRooms: ok')
   crown.hp = 1
   inner.mops[0]!.x = crown.x - 26
   game.update(idle(), [frame('a'), idle(), idle()])
-  for (let i = 0; i < 8 && p.mumblePhase !== 4; i++) game.update(idle(), [frame('a'), idle(), idle()])
+  for (let i = 0; i < 8 && p.mumblePhase !== 4; i++)
+    game.update(idle(), [frame('a'), idle(), idle()])
   assert.equal(p.mumblePhase, 4)
 }

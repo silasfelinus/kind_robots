@@ -49,7 +49,8 @@ export function readStationSave(raw: unknown): StationSave | null {
   for (const f of FAMILY_NAMES) swept[f] = int(w[f], 0, 99_999) ?? 0
   const species: Partial<Record<Family, number>> = {}
   if (s.species !== undefined) {
-    if (!s.species || typeof s.species !== 'object' || Array.isArray(s.species)) return null
+    if (!s.species || typeof s.species !== 'object' || Array.isArray(s.species))
+      return null
     const entries = s.species as Record<string, unknown>
     for (const f of FAMILY_NAMES) {
       if (entries[f] === undefined) continue

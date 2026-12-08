@@ -73,32 +73,37 @@ try {
           await snapshot('station-' + station + '-deck-' + deck)
         }
         for (const phase of [1, 2, 3]) {
-          await page.evaluate(({ phase, station }) => {
-            const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
-            if (station === 6) {
-              game.placeMumble(phase)
-              game.mops.forEach((me, i) => {
-                const deck = phase === 3 ? 0 : i % 3
-                const boss = game.decks[deck].bosses.find((b) => b.kind === 'queenMumble')
-                me.deck = deck
-                me.x = boss.x - 65
-                me.y = 206
-                me.camX = Math.max(0, me.x - 150)
-                me.ride = null
-              })
-              return
-            }
-            const deck = game.decks.findIndex((d) => d.room?.kind === 'boss')
-            const boss = game.decks[deck].bosses[0]
-            boss.phase = phase
-            boss.t = 10
-            const me = game.mops[0]
-            me.deck = deck
-            me.x = boss.x - 60
-            me.camX = Math.max(0, me.x - 150)
-            me.facing = 1
-            game.use(deck)
-          }, { phase, station })
+          await page.evaluate(
+            ({ phase, station }) => {
+              const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+              if (station === 6) {
+                game.placeMumble(phase)
+                game.mops.forEach((me, i) => {
+                  const deck = phase === 3 ? 0 : i % 3
+                  const boss = game.decks[deck].bosses.find(
+                    (b) => b.kind === 'queenMumble',
+                  )
+                  me.deck = deck
+                  me.x = boss.x - 65
+                  me.y = 206
+                  me.camX = Math.max(0, me.x - 150)
+                  me.ride = null
+                })
+                return
+              }
+              const deck = game.decks.findIndex((d) => d.room?.kind === 'boss')
+              const boss = game.decks[deck].bosses[0]
+              boss.phase = phase
+              boss.t = 10
+              const me = game.mops[0]
+              me.deck = deck
+              me.x = boss.x - 60
+              me.camX = Math.max(0, me.x - 150)
+              me.facing = 1
+              game.use(deck)
+            },
+            { phase, station },
+          )
           await snapshot('station-' + station + '-queen-' + phase)
         }
         await page.evaluate(() => {

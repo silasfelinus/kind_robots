@@ -141,6 +141,18 @@ export function awardRainbowHangarMedals(
   }
   return improved ? { ...hangar, medals: earned } : hangar
 }
+/** Recover medals from the outgoing checkpoint before a flight clears it. */
+export function preserveRainbowHangarMedals(
+  stored: RainbowHangar,
+  previous: unknown,
+  next: unknown,
+): RainbowHangar {
+  return awardRainbowHangarMedals(
+    awardRainbowHangarMedals(stored, previous),
+    next,
+  )
+}
+
 export function rainbowHangarBalance(hangar: RainbowHangar): number {
   const earned = Object.values(hangar.medals).reduce(
     (sum: number, medal) => sum + (medal ? ranks[medal] : 0),

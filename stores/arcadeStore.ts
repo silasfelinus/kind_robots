@@ -80,6 +80,7 @@ import {
   rainbowHangarBonuses as hangarBonuses,
   rainbowHangarLivery,
   readRainbowHangar,
+  preserveRainbowHangarMedals,
   withRainbowCallSign,
   withRainbowPaint,
   type RainbowHangar,
@@ -941,11 +942,14 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     )
       return
     if (game === RAINBOW_SAVE_GAME) {
-      const previous = rainbowHangarForSlot()
-      const next = awardRainbowHangarMedals(previous, save)
-      if (next !== previous) {
-        recordRainbowHangar(next)
-      }
+      const hangarKey = rainbowHangarKey(rainbowSlot.value)!
+      const stored = readRainbowHangar(campaignCopies.value[hangarKey])
+      const next = preserveRainbowHangarMedals(
+        stored,
+        saveFor(RAINBOW_SAVE_GAME),
+        save,
+      )
+      if (next !== stored) recordRainbowHangar(next)
     }
     const key =
       game === RAINBOW_SAVE_GAME

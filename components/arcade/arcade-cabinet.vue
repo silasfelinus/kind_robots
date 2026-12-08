@@ -494,6 +494,9 @@
               class="select select-xs"
               aria-label="Ghost Trail campaign save slot"
               :value="store.ghostSlot"
+              @focus="releaseInterruptedInput"
+              @keydown.stop
+              @keyup.stop
               @change="chooseGhostSlot"
             >
               <option

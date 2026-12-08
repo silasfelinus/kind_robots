@@ -26,6 +26,12 @@ import {
   sfPilotFormArtKey,
 } from '../superfamous/art'
 import { SF_BOARD_ART_IDS } from '../superfamous/boardArt'
+import {
+  SF_CARD_ART_IDS,
+  SF_TOKEN_ART_IDS,
+  sfLaneCardBack,
+  sfTokenArtKey,
+} from '../superfamous/cardArt'
 import { SF_ACTIVITY_BOARD } from '../superfamous/locations'
 import {
   SF_ATTRIBUTES,
@@ -160,7 +166,19 @@ assert.equal(SF_FRONT_ART_IDS.splash, 285582)
 assert.equal(SF_FRONT_ART_IDS['menu-versus'], 285587)
 assert.equal(Object.keys(SF_BOARD_ART_IDS).length, 28)
 assert.equal(Object.keys(SF_EVENT_ART_IDS).length, 16)
-assert.equal(new Set(Object.values(SF_ART_IDS)).size, 61)
+assert.equal(Object.keys(SF_CARD_ART_IDS).length, 16)
+assert.equal(Object.keys(SF_TOKEN_ART_IDS).length, 48)
+assert.equal(new Set(Object.values(SF_ART_IDS)).size, 125)
+assert.equal(SF_CARD_ART_IDS['card-last-call-back'], 286162)
+assert.equal(SF_TOKEN_ART_IDS['token-psychic-social'], 286214)
+for (const npc of SF_NPC_DECK)
+  assert.ok(SF_TOKEN_ART_IDS[sfTokenArtKey(npc.signature)])
+assert.equal(
+  new Set(SF_ACTIVITY_BOARD.map(({ id }) => sfLaneCardBack(id, false))).size,
+  7,
+)
+for (const { id } of SF_ACTIVITY_BOARD)
+  assert.equal(sfLaneCardBack(id, true), 'card-threat-back')
 assert.deepEqual(
   Object.values(SF_FORM_ART_IDS),
   [285731, 285732, 285733, 285734],

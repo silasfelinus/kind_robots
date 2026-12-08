@@ -399,6 +399,12 @@
               type="button"
               @click="invest(role.role)"
             >
+              <img
+                v-if="rolePortrait(role.npc)"
+                :src="rolePortrait(role.npc) ?? undefined"
+                alt=""
+                class="inline size-5 rounded-full object-cover"
+              />
               {{ role.label }} · {{ sfNpc(role.npc).alias }}
               {{ role.points + (investment[role.role] ?? 0) }}/6 +
             </button>
@@ -666,6 +672,7 @@ import {
 } from '~/utils/superfamous/citySave'
 import { sfRelationshipText } from '~/utils/superfamous/cityRelationships'
 import { sfNpc } from '~/utils/superfamous/deck'
+import { sfTokenArtKey } from '~/utils/superfamous/cardArt'
 import { sfBiography } from '~/utils/superfamous/biographies'
 import { sfHandCandidates, sfStarterDeal } from '~/utils/superfamous/starter'
 
@@ -780,6 +787,17 @@ function portrait(index: number) {
     ? art.formArt(id, seat.form, city.value?.powers[index]?.face ?? 'hero').url
     : null
 }
+function rolePortrait(id: SignaturePowerId) {
+  return art.src(sfTokenArtKey(id)) ?? sfNpc(id).roles[0]?.art ?? null
+}
+watch(
+  () =>
+    cityView.value?.cast.flatMap((seat) =>
+      seat.roles.map((role) => role.npc),
+    ) ?? [],
+  (identities) => art.loadTokens(identities),
+  { immediate: true },
+)
 function pass(index: number) {
   bioTarget.value = null
   active.value = index
@@ -1088,6 +1106,7 @@ function reset() {
 }
 onMounted(() => {
   art.load('forms')
+  art.load('cards')
   try {
     const raw = localStorage.getItem(SF_CITY_SAVE_KEY)
     const restored = sfParseCitySave(raw)
@@ -1141,6 +1160,7 @@ const pending = computed<Pending | null>(() => {
     return {
       title: card.title,
       text: card.text + ' ' + card.result,
+      art: art.src('card-last-call-front'),
       options: [
         {
           label: 'Accept',
@@ -1156,6 +1176,7 @@ const pending = computed<Pending | null>(() => {
   if (view.training)
     return {
       title: 'Training Montage',
+      art: art.src('card-power-front'),
       text: 'Choose an attribute to improve at the end of the round.',
       options: SF_DRAFT_STATS.filter(
         (stat) =>
@@ -1167,6 +1188,7 @@ const pending = computed<Pending | null>(() => {
     if (!view.powerOptions.length && view.relationships.options.length)
       return {
         title: 'Your relationships',
+        art: art.src('card-npc-front'),
         text: 'Use an eligible relationship ability or continue to the next round.',
         options: [
           ...view.relationships.options.map((option) => ({
@@ -1183,6 +1205,7 @@ const pending = computed<Pending | null>(() => {
       if (!view.gadgetOptions.length) return null
       return {
         title: 'Gadgets',
+        art: art.src('card-gear-front'),
         text: 'Use a gadget once, or retain it for a future round or Armor redemption.',
         options: [
           ...view.gadgetOptions.map((option) => ({
@@ -1195,6 +1218,7 @@ const pending = computed<Pending | null>(() => {
     }
     return {
       title: 'Signature power',
+      art: art.src('card-power-front'),
       text: 'Use an eligible power from this round, or keep it for later.',
       options: [
         ...view.powerOptions.map((option) => ({
@@ -1209,7 +1233,7 @@ const pending = computed<Pending | null>(() => {
     return {
       title: 'Fight the Villain',
       text: 'Foil their scheme or take it over for yourself.',
-      art: view.villain.art,
+      art: view.villain.art ?? art.src('card-scheme-front'),
       options: [
         {
           label: 'Foil · heroic',
@@ -1227,6 +1251,7 @@ const pending = computed<Pending | null>(() => {
       []
     return {
       title: 'Signature discovery',
+      art: art.src('card-power-front'),
       text: 'Borrow an uncast character’s signature at an unlocked tier. It replaces your native power of that tier after this round. Each tier can be replaced once.',
       options: [
         ...choices.map((choice) => ({
@@ -1281,6 +1306,7 @@ const pending = computed<Pending | null>(() => {
     })
     return {
       title: 'Meet the cast',
+      art: art.src('card-npc-front'),
       text: 'Recruit one available character into an open compatible role.',
       options,
     }
@@ -1290,6 +1316,7 @@ const pending = computed<Pending | null>(() => {
     const card = SF_GADGET_DECK.find((entry) => entry.id === offer.card)
     return {
       title: card?.title ?? 'Gadget',
+      art: art.src('card-gear-front'),
       text:
         (card?.text ?? '') +
         ' ' +
@@ -1311,7 +1338,13 @@ const pending = computed<Pending | null>(() => {
       return {
         title: card.title,
         text: card.text,
-        art: card.art,
+        art:
+          card.art ??
+          art.src(
+            offer.family === 'patrol'
+              ? 'card-patrol-front'
+              : 'card-unknown-front',
+          ),
         options: card.choices.map((choice, i) => ({
           label: choice.text,
           command: {

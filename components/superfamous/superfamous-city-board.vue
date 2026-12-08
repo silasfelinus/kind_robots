@@ -36,6 +36,12 @@
               alt=""
             />
             <span>{{ location.title }}</span>
+            <img
+              v-if="artStore.src(deckBack(location.id))"
+              :src="artStore.src(deckBack(location.id)) ?? undefined"
+              alt=""
+              class="sf-deck-back"
+            />
           </span>
           <span class="sf-city-footer">
             <span
@@ -89,6 +95,7 @@ import {
 } from '~/utils/superfamous/locations'
 import type { SfDraftAllocation } from '~/utils/superfamous/draftMatch'
 import type { SfBoardArtKey } from '~/utils/superfamous/boardArt'
+import { sfLaneCardBack } from '~/utils/superfamous/cardArt'
 
 const props = defineProps<{
   threats: SfThreatBoard
@@ -106,7 +113,12 @@ function threatIcon(id: SfActivityId): SfBoardArtKey {
   if (status === 'warning' || status === 'occupied') return 'piece-blocked'
   return 'resource-threat'
 }
-onMounted(() => artStore.load('board'))
+const deckBack = (id: SfActivityId) =>
+  sfLaneCardBack(id, props.threats[id].count >= 3)
+onMounted(() => {
+  artStore.load('board')
+  artStore.load('cards')
+})
 </script>
 
 <style scoped>
@@ -201,6 +213,14 @@ onMounted(() => artStore.load('board'))
   height: 1.25em;
   object-fit: contain;
   border-radius: 50%;
+}
+.sf-city-heading .sf-deck-back {
+  margin-left: auto;
+  flex-shrink: 0;
+  border-radius: 0.1rem;
+  width: 0.9em;
+  height: 1.25em;
+  object-fit: cover;
 }
 .sf-city-select:focus-visible {
   outline: 2px solid white;

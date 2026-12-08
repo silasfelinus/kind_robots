@@ -1187,3 +1187,47 @@ console.log('verifyCabinetStationSweepRooms: ok')
   }
   assert.equal(p.terrarium?.page, 0)
 }
+
+// All three real seat inputs fire into their respective Hive decks, not one shared shot list.
+{
+  const game = stationSweep.create({
+    rng: mulberry32(111),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    players: 3,
+  }) as ArcadeGameInstance
+  const inner = game as unknown as Inner
+  const p = inner as unknown as { mumblePhase: number; use(d: number): void }
+  inner.startStation(6)
+  for (const phase of [1, 2]) {
+    for (let seat = 0; seat < 3; seat++) {
+      const d = inner.decks[seat]!
+      d.critters = []
+      d.sacs = []
+      const b = d.bosses.find((b) => b.kind === 'queenMumble')!
+      assert.equal(b.phase, phase)
+      b.hp = 1
+      const m = inner.mops[seat]!
+      m.deck = seat
+      m.x = b.x - 26
+      m.y = FLOOR
+      m.facing = 1
+      m.ride = null
+      m.onGround = true
+      m.health = 100
+    }
+    for (let i = 0; i < 8; i++) {
+      game.update(idle(), [frame('a'), frame('a'), frame('a')])
+      if (p.mumblePhase > phase) break
+    }
+    assert.equal(p.mumblePhase, phase + 1)
+    game.render(g2d)
+  }
+  const crown = inner.decks[0]!.bosses.find((b) => b.kind === 'queenMumble')!
+  crown.hp = 1
+  inner.mops[0]!.x = crown.x - 26
+  game.update(idle(), [frame('a'), idle(), idle()])
+  for (let i = 0; i < 8 && p.mumblePhase !== 4; i++) game.update(idle(), [frame('a'), idle(), idle()])
+  assert.equal(p.mumblePhase, 4)
+}

@@ -1499,6 +1499,7 @@ class StationSweep implements ArcadeGameInstance {
   private startStation(station: number) {
     this.level = station
     this.mumblePhase = 0
+    this.clear = 0
     this.plan = ORBIT_LINE[station - 1] ?? endlessStation(station, this.rng)
     this.buildDecks()
     this.use(0)
@@ -3450,7 +3451,10 @@ class StationSweep implements ArcadeGameInstance {
       Math.floor(this.timer / 60) * 10 * this.level
     this.addScore(bonus, at.x, at.y - 50)
     this.addCredits(CREDITS.station)
-    if (this.level <= ORBIT_LINE.length) this.clearedMask |= 1 << (this.level - 1)
+    if (this.level <= ORBIT_LINE.length) {
+      this.clearedMask |= 1 << (this.level - 1)
+      if (this.save && !this.demo) this.save = { ...this.save, cleared: this.clearedMask }
+    }
     this.emptyAllBins()
     for (const dx of [-80, -40, 0, 40, 80])
       this.sparkle(at.x + dx, at.y - 40, 14)
@@ -4245,7 +4249,7 @@ class StationSweep implements ArcadeGameInstance {
 
   /** Off the station: the attract demo flies straight on; a crew docks at the locker. */
   private leaveStation() {
-    if (!this.demo && this.level === ORBIT_LINE.length && this.clearedMask === 63) {
+    if (!this.demo && this.level <= ORBIT_LINE.length && this.clearedMask === 63) {
       this.finishOrbit()
       return
     }
@@ -4337,7 +4341,8 @@ class StationSweep implements ArcadeGameInstance {
   private launch() {
     this.locker = null
     const missing = Array.from({ length: ORBIT_LINE.length }, (_, i) => i + 1).find((i) => !(this.clearedMask & (1 << (i - 1))))
-    this.startStation(this.level === ORBIT_LINE.length && missing ? missing : this.level + 1)
+    const next = this.level < ORBIT_LINE.length ? this.level + 1 : this.level === ORBIT_LINE.length && missing ? missing : this.level + 1
+    this.startStation(next)
   }
 
   private familyComplete(f: Family): boolean {
@@ -4861,7 +4866,7 @@ class StationSweep implements ArcadeGameInstance {
       if (m.deck !== deck || m.dead > 0 || m.out || this.over) continue
       // A Mop shows in the doorway while the lift doors are open.
       const inLift =
-        m.ride && Math.abs(m.ride.t - RIDE_TICKS / 2) < RIDE_TICKS / 2 - 8
+        m.ride && Math.abs(m.ride.t - m.ride.total / 2) < Math.max(2, m.ride.total / 2 - 8)
       if (!inLift) this.renderMop(g, m)
     }
     for (const p of this.particles) {
@@ -5740,7 +5745,7 @@ class StationSweep implements ArcadeGameInstance {
     )
     const t = rider?.ride ? rider.ride.t : 0
     const open = rider
-      ? Math.max(0, Math.min(1, Math.abs(t - RIDE_TICKS / 2) / 10 - 1))
+      ? Math.max(0, Math.min(1, Math.abs(t - m.ride!.total / 2) / Math.max(2, m.ride!.total / 5) - 1))
       : 0
     const gap = Math.round(open * 12)
     // The shaft's housing: a dark recess under a hazard-striped lintel.

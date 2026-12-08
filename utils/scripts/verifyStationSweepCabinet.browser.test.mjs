@@ -115,9 +115,10 @@ try {
           game.tick = 0
           game.use(0)
         })
-        await page.keyboard.down('ArrowDown')
-        await wait(60)
-        await page.keyboard.up('ArrowDown')
+        const down = seats === 1 ? 'ArrowDown' : 'KeyS'
+        await page.keyboard.down(down)
+        await wait(40)
+        await page.keyboard.up(down)
         await page.waitForFunction(() =>
           Boolean(
             window.__sweeps.filter((e) => !e.demo).at(-1).game.mops[0].ride,
@@ -153,5 +154,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Station Sweep: Observatory, Cargo Dock, Queens and ride map at three widths',
+  'Station Sweep: Observatory, Cargo, Gym, Hive, Queens, Terrarium and endings at three widths',
 )

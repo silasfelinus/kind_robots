@@ -3394,8 +3394,7 @@ class GloomInvaders implements ArcadeGameInstance {
     // Keep a stable target near the player instead of changing the chosen
     // cloud at random every frame when a whole row shares a height.
     const target = alive.reduce((a, b) => {
-      const cost = (c: Cloud) =>
-        Math.abs(c.x + c.w / 2 - this.px) - c.y * 3
+      const cost = (c: Cloud) => Math.abs(c.x + c.w / 2 - this.px) - c.y * 3
       return cost(b) < cost(a) ? b : a
     })
     const lead =

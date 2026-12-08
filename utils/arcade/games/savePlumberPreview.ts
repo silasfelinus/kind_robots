@@ -537,6 +537,12 @@ const GUST = 0.9
 /** Crystal bridges glow for BRIDGE_LIT ticks of every BRIDGE_CYCLE. */
 const BRIDGE_CYCLE = 270
 const BRIDGE_LIT = 180
+/** Zipline slide: starting speed, top speed and downhill pull per tick. */
+const ZIP_START = 2.4
+const ZIP_TOP = 5.6
+const ZIP_PULL = 0.18
+/** Ticks before a released zipline handle can hook her again. */
+const ZIP_REGRAB = 30
 
 /**
  * A steam vent. An underwater vent with a cork crab beside it is a sea vent:
@@ -1040,6 +1046,14 @@ export class PlumberRun implements ArcadeGameInstance {
   private pipeRooms: PipeRoom[] = []
   private mazeRooms: StageDef['mazeRooms']
   fireflies: NonNullable<StageDef['fireflies']> = []
+  /** Trail cells each swarm has flitted on to (0 while it hovers at home). */
+  fireflySteps: number[] = []
+  private fireflyGlide: { x: number; y: number }[] = []
+  ziplines: NonNullable<StageDef['ziplines']> = []
+  /** The zipline she hangs from: its index, distance along it and speed. */
+  zip: { line: number; along: number; speed: number } | null = null
+  private zipRegrab = 0
+  private wokenHares: Foe[] = []
   private autoScroll: StageDef['autoScroll']
   private reservoir: StageDef['reservoir']
   reservoirTicks = -1
@@ -2046,6 +2060,15 @@ export class PlumberRun implements ArcadeGameInstance {
     this.lighthouseHatchOpen = false
     this.ciderEnteredAt = this.tick
     this.fireflies = def.fireflies ?? []
+    this.fireflySteps = this.fireflies.map(() => 0)
+    this.fireflyGlide = this.fireflies.map((swarm) => ({
+      x: (swarm.col + 0.5) * TILE,
+      y: swarm.row * TILE + 4,
+    }))
+    this.ziplines = def.ziplines ?? []
+    this.zip = null
+    this.zipRegrab = 0
+    this.wokenHares = []
     this.hushRoom = -1
     this.hushCrossed.clear()
     for (const room of this.mazeRooms ?? []) {
@@ -2741,6 +2764,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.hero = { x: this.checkpoint.x, y: this.checkpoint.y, vx: 0, vy: 0 }
     this.ground = false
     this.climbing = false
+    this.zip = null
     this.riding = null
     // A jump pressed as she fell (or as the last stage ended) is not replayed here.
     this.jumpBuffer = 0
@@ -3514,7 +3538,8 @@ export class PlumberRun implements ArcadeGameInstance {
     const swimming = this.swimming
     if (this.tideKickCooldown) this.tideKickCooldown--
     if (!swimming) this.tideKick = 0
-    const climbed = !swimming && this.updateClimb(keys, move)
+    const zipped = !swimming && this.updateZipline(keys)
+    const climbed = zipped || (!swimming && this.updateClimb(keys, move))
     if (this.stage.space || climbed || swimming) {
       this.duckHeld = false
       this.ducking = false
@@ -3760,6 +3785,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateBosunDrain()
     this.updateCaptainArena()
     this.updateCheckpoints()
+    if (this.fireflies.length) this.leadFireflies()
     if (hero.y > this.stage.rows * TILE + 40) return this.die()
     if (
       this.waterAt(hero.y + TALL - 6) &&
@@ -4008,6 +4034,102 @@ export class PlumberRun implements ArcadeGameInstance {
    * the top rung stands her on it; climbing down onto a floor lets go. Returns
    * true while she is on a ladder this frame (the normal run/jump/fall is skipped).
    */
+  /**
+   * Ziplines: a handle she runs or jumps into hooks her on; she slides down
+   * the cable, gathering speed on the slope, and lets go at its far end or on
+   * A with a small hop.
+   */
+  private updateZipline(keys: InputFrame): boolean {
+    if (!this.ziplines.length) return false
+    const hero = this.hero
+    if (this.zipRegrab) this.zipRegrab--
+    if (!this.zip) {
+      if (
+        this.zipRegrab ||
+        this.climbing ||
+        this.mounted ||
+        this.stage.space ||
+        this.specialTimer
+      )
+        return false
+      const line = this.ziplines.findIndex((zip) => {
+        const x = (zip.from.col + 0.5) * TILE
+        const y = (zip.from.row + 0.5) * TILE
+        return (
+          Math.abs(hero.x - x) <= HALF && y >= hero.y - 6 && y <= hero.y + 10
+        )
+      })
+      if (line < 0) return false
+      this.zip = {
+        line,
+        along: 0,
+        speed: Math.max(ZIP_START, Math.abs(hero.vx)),
+      }
+      this.ground = false
+      this.riding = null
+      this.ducking = false
+      this.jumpBuffer = 0
+      this.grace = 0
+      this.sound.play('blip')
+    }
+    const zip = this.zip
+    const { from, to } = this.ziplines[zip.line]!
+    const x0 = (from.col + 0.5) * TILE
+    const y0 = (from.row + 0.5) * TILE
+    const length =
+      Math.hypot((to.col - from.col) * TILE, (to.row - from.row) * TILE) || 1
+    const ux = ((to.col - from.col) * TILE) / length
+    const uy = ((to.row - from.row) * TILE) / length
+    this.climbPrevBottom = hero.y + TALL
+    if (ux) this.facing = ux > 0 ? 1 : -1
+    if (keys.pressed.a) {
+      hero.vx = ux * zip.speed
+      hero.vy = CLIMB_HOP
+      this.zip = null
+      this.zipRegrab = ZIP_REGRAB
+      this.sound.play('blip')
+      return false
+    }
+    zip.speed = Math.max(
+      ZIP_START,
+      Math.min(ZIP_TOP, zip.speed + ZIP_PULL * uy),
+    )
+    zip.along = Math.min(length, zip.along + zip.speed)
+    hero.x = x0 + ux * zip.along
+    hero.y = y0 + uy * zip.along + 2
+    hero.vx = ux * zip.speed
+    hero.vy = uy * zip.speed
+    if (zip.along >= length) {
+      hero.vy = 0
+      this.zip = null
+      this.zipRegrab = ZIP_REGRAB
+    }
+    return true
+  }
+
+  /** Where a firefly swarm hovers: home, or the trail cell it last flitted to. */
+  fireflyCell(index: number): { col: number; row: number } {
+    const swarm = this.fireflies[index]!
+    const step = this.fireflySteps[index] ?? 0
+    return step ? swarm.trail![step - 1]! : swarm
+  }
+
+  /** A trailing swarm flits on to its next cell once she comes near it. */
+  private leadFireflies() {
+    this.fireflies.forEach((swarm, i) => {
+      const glide = this.fireflyGlide[i]!
+      const step = this.fireflySteps[i] ?? 0
+      const at = this.fireflyCell(i)
+      const x = (at.col + 0.5) * TILE
+      const y = at.row * TILE + 4
+      glide.x += (x - glide.x) * 0.08
+      glide.y += (y - glide.y) * 0.08
+      if (!swarm.trail || step >= swarm.trail.length) return
+      const near = Math.hypot(x - this.hero.x, y - (this.hero.y + TALL / 2))
+      if (near <= 3 * TILE) this.fireflySteps[i] = step + 1
+    })
+  }
+
   private updateClimb(keys: InputFrame, move: number): boolean {
     const hero = this.hero
     if (this.stage.space || this.runnerOn || this.specialTimer) {
@@ -5137,6 +5259,28 @@ export class PlumberRun implements ArcadeGameInstance {
       return true
     }
     this.wildwaterActive = true
+    for (const spot of wild.hares ?? []) {
+      const x = spot.col * TILE + TILE / 2
+      const y = (spot.row + 1) * TILE
+      const hare: Foe = {
+        kind: 'spring-hare',
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        dir: -1,
+        state: 'walk',
+        timer: 30,
+        fade: 0,
+        flipped: false,
+        homeX: x,
+        homeY: y,
+        carry: 0,
+        pad: null,
+      }
+      this.wokenHares.push(hare)
+      this.foes.push(hare)
+    }
     for (const shade of wild.lampOut?.shades ?? []) {
       const x = shade.col * TILE + TILE / 2
       const y = shade.row * TILE
@@ -5496,6 +5640,11 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.wildwater?.lampOut)
       this.foes = this.foes.filter((foe) => !foe.wallpaperShade)
+    if (this.wokenHares.length) {
+      const hares = new Set(this.wokenHares)
+      this.foes = this.foes.filter((foe) => !hares.has(foe))
+      this.wokenHares = []
+    }
     if (this.wildwater?.harvestWind)
       this.springs = this.springs.filter(
         (spring) => spring.harvest === undefined,
@@ -7381,6 +7530,10 @@ export class PlumberRun implements ArcadeGameInstance {
     this.hero.vy = -4.4
     this.ground = false
     this.climbing = false
+    if (this.zip) {
+      this.zip = null
+      this.zipRegrab = ZIP_REGRAB
+    }
     this.riding = null
     if (this.hearts <= 0) this.die()
     else playPlumberCue(this.sound, 'hurt')
@@ -7390,6 +7543,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.stopWildwater()
     this.stageHits++
     this.climbing = false
+    this.zip = null
     this.specialTimer = 0
     this.power = null
     this.carrying = false
@@ -9719,6 +9873,7 @@ export class PlumberRun implements ArcadeGameInstance {
         '#99f5ff',
       )
     }
+    this.renderZiplines(g)
     if (this.boss) this.renderBoss(g)
     this.renderSpecial(g, false)
     const blink = this.immune && Math.floor(this.tick / 5) % 2
@@ -10127,10 +10282,11 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!this.fireflies.length) return
     g.save()
     g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
-    for (const swarm of this.fireflies) {
+    this.fireflies.forEach((swarm, index) => {
+      const at = this.fireflyGlide[index]!
       for (let i = 0; i < swarm.count; i++) {
-        const x = (swarm.col + 0.5) * TILE + (i - (swarm.count - 1) / 2) * 8
-        const y = swarm.row * TILE + 4 + Math.sin(this.tick / 12 + i) * 3
+        const x = at.x + (i - (swarm.count - 1) / 2) * 8
+        const y = at.y + Math.sin(this.tick / 12 + i) * 3
         g.fillStyle = swarm.blue ? '#9be8ff' : '#fff4a6'
         g.shadowColor = swarm.blue ? '#40c8ff' : '#f2c647'
         g.shadowBlur = 10
@@ -10138,8 +10294,49 @@ export class PlumberRun implements ArcadeGameInstance {
         g.arc(x, y, 2.5, 0, Math.PI * 2)
         g.fill()
       }
-    }
+    })
     g.restore()
+  }
+
+  /** Zipline cables with a pulley handle waiting at the top (or riding). */
+  private renderZiplines(g: CanvasRenderingContext2D) {
+    this.ziplines.forEach((line, index) => {
+      const x0 = (line.from.col + 0.5) * TILE
+      const y0 = (line.from.row + 0.5) * TILE
+      const x1 = (line.to.col + 0.5) * TILE
+      const y1 = (line.to.row + 0.5) * TILE
+      g.strokeStyle = '#3b2a1c'
+      g.lineWidth = 3
+      g.beginPath()
+      g.moveTo(x0, y0)
+      g.lineTo(x1, y1)
+      g.stroke()
+      g.strokeStyle = '#c9b48a'
+      g.lineWidth = 1
+      g.stroke()
+      for (const [x, y] of [
+        [x0, y0],
+        [x1, y1],
+      ] as const) {
+        g.fillStyle = '#6b4a2b'
+        g.fillRect(x - 2, y - 4, 4, 8)
+      }
+      const riding = this.zip?.line === index
+      const hx = riding ? this.hero.x : x0
+      const hy = riding ? this.hero.y - 2 : y0
+      g.fillStyle = '#d9a441'
+      g.beginPath()
+      g.arc(hx, hy - 1, 3, 0, Math.PI * 2)
+      g.fill()
+      g.strokeStyle = '#f1d38a'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(hx, hy + 1)
+      g.lineTo(hx, hy + 6)
+      g.moveTo(hx - 5, hy + 6)
+      g.lineTo(hx + 5, hy + 6)
+      g.stroke()
+    })
   }
 
   private shade: HTMLCanvasElement | null = null
@@ -10192,8 +10389,7 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     light(this.hero.x - cam, this.hero.y + 12, 92)
-    for (const swarm of this.fireflies)
-      light((swarm.col + 0.5) * TILE - cam, swarm.row * TILE + 4, 30, 0.8)
+    for (const at of this.fireflyGlide) light(at.x - cam, at.y, 30, 0.8)
     for (const foe of this.foes)
       if (foe.kind === 'moss-lantern' && foe.state !== 'gone')
         light(foe.x - cam, foe.y - 12, foe.state === 'flat' ? 34 : 72, 0.95)

@@ -57,6 +57,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberDrydock.test.ts'
       - 'utils/scripts/savePlumberLamplightRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts'
+      - 'utils/scripts/savePlumberCanopiesRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberFireflyCanopies.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -152,3 +154,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldTwo.test.ts
       - name: Verify Upstream Sky sky-1 Lamplight Rapids real-input clear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts
+      - name: Verify Firefly Canopies ziplines, false-swarm Test, canopy-drop Gear, Lights On hares and treetop secret
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberFireflyCanopies.test.ts

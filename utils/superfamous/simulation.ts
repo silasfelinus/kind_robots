@@ -20,6 +20,7 @@ import {
   SF_CPU_DIFFICULTIES,
   sfLiveOpponentCommand,
   type SfCpuDifficulty,
+  type SfCpuRevision,
 } from './cityCpu'
 import {
   SF_ACTIVITY_BOARD,
@@ -218,6 +219,7 @@ export function sfRunExperiment(
   startSeed = 1,
   edition: SfContentEdition = 1,
   policy: SfSimulationPolicy = 'experiment',
+  revision: SfCpuRevision = 'tuned',
 ) {
   if (
     !Number.isSafeInteger(games) ||
@@ -228,7 +230,8 @@ export function sfRunExperiment(
     !Number.isSafeInteger(startSeed + games - 1) ||
     ![2, 3, 4].includes(seats) ||
     ![1, 2, 3, 4, 5, 6, 7, 8].includes(edition) ||
-    (policy !== 'experiment' && !SF_CPU_DIFFICULTIES.includes(policy))
+    (policy !== 'experiment' && !SF_CPU_DIFFICULTIES.includes(policy)) ||
+    !['original', 'tuned'].includes(revision)
   )
     throw new Error('Invalid experiment configuration')
   const appearances = counter(SF_BOT_STYLES)
@@ -290,7 +293,7 @@ export function sfRunExperiment(
   const decide = (view: SfCityView, seat: number, style: SfBotStyle) =>
     policy === 'experiment'
       ? sfExperimentCommand(view, seat, style)
-      : sfLiveOpponentCommand(view, seat, style, policy)
+      : sfLiveOpponentCommand(view, seat, style, policy, revision)
   for (let index = 0; index < games; index += 1) {
     const seed = startSeed + index
     // Rotate the omitted style, then rotate seats independently each block
@@ -369,7 +372,8 @@ export function sfRunExperiment(
           if (!command) break
           if (
             command.type !== 'seal' &&
-            (policy === 'experiment' || command.type !== 'power')
+            (policy === 'experiment' ||
+              !['power', 'gadget', 'redeem'].includes(command.type))
           )
             throw new Error('Unexpected pre-bid action: ' + seed)
           apply(seat, command)
@@ -490,6 +494,7 @@ export function sfRunExperiment(
     startSeed,
     edition,
     policy,
+    revision,
     rules,
     signatureBids,
     activePowerUses,

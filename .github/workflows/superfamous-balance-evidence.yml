@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   simulate:
-    name: Balance ${{ matrix.variant }} / ${{ matrix.policy }} (edition ${{ matrix.edition }})
+    name: Balance ${{ matrix.variant }} / ${{ matrix.policy }} / ${{ matrix.revision }} / seed ${{ matrix.seed }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -30,21 +30,33 @@ jobs:
           - variant: baseline
             edition: 8
             policy: normal
-          - variant: earned-growth
-            edition: 8
-            policy: normal
-          - variant: training-fame
-            edition: 8
-            policy: normal
-          - variant: growth-and-training-fame
-            edition: 8
-            policy: normal
+            revision: original
+            seed: 1
           - variant: baseline
             edition: 8
-            policy: easy
+            policy: normal
+            revision: tuned
+            seed: 1
           - variant: baseline
             edition: 8
             policy: hard
+            revision: tuned
+            seed: 1
+          - variant: baseline
+            edition: 8
+            policy: normal
+            revision: original
+            seed: 10001
+          - variant: baseline
+            edition: 8
+            policy: normal
+            revision: tuned
+            seed: 10001
+          - variant: baseline
+            edition: 8
+            policy: hard
+            revision: original
+            seed: 1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,17 +77,19 @@ jobs:
           VARIANT: ${{ matrix.variant }}
           EDITION: ${{ matrix.edition }}
           POLICY: ${{ matrix.policy }}
+          REVISION: ${{ matrix.revision }}
+          START_SEED: ${{ matrix.seed }}
         run: |
           set -euo pipefail
           mkdir -p balance-evidence
           printf '%s\n' "$GITHUB_SHA" > balance-evidence/commit.txt
-          npx --no-install tsx utils/scripts/simulateSuperfamous.ts 10000 "$VARIANT" "$EDITION" "$POLICY" | tee balance-evidence/results.jsonl
+          npx --no-install tsx utils/scripts/simulateSuperfamous.ts 10000 "$VARIANT" "$EDITION" "$POLICY" "$START_SEED" "$REVISION" | tee balance-evidence/results.jsonl
 
       - name: Upload raw evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: superfamous-${{ matrix.variant }}-${{ matrix.policy }}-edition-${{ matrix.edition }}
+          name: superfamous-${{ matrix.variant }}-${{ matrix.policy }}-${{ matrix.revision }}-seed-${{ matrix.seed }}
           path: balance-evidence/
           if-no-files-found: warn
           retention-days: 14

@@ -394,6 +394,14 @@ for (const policy of ['easy', 'normal', 'hard'] as const) {
     )
   }
 }
+for (const revision of ['original', 'tuned'] as const) {
+  const sample = sfRunExperiment(3, 4, {}, 10201, 8, 'normal', revision)
+  assert.equal(sample.revision, revision)
+  assert.deepEqual(
+    sample,
+    sfRunExperiment(3, 4, {}, 10201, 8, 'normal', revision),
+  )
+}
 console.log('Superfamous five-style simulation and rule variant smoke: OK')
 
 assert.equal(sfRunExperiment(2, 4, {}, 101, 2).edition, 2)

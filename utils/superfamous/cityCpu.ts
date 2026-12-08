@@ -8,11 +8,12 @@ import {
   SF_DRAFT_STAT_CAP,
   type SfDraftAllocation,
 } from './draftMatch'
-import { sfEncounterCard } from './draftContent'
+import { SF_GADGET_DECK, sfEncounterCard } from './draftContent'
 import { SF_ACTIVITY_BOARD, type SfActivity } from './locations'
 
 export const SF_CPU_DIFFICULTIES = ['easy', 'normal', 'hard'] as const
 export type SfCpuDifficulty = (typeof SF_CPU_DIFFICULTIES)[number]
+export type SfCpuRevision = 'original' | 'tuned'
 export const SF_CPU_PERSONALITIES = [
   {
     id: 'specialist',
@@ -61,6 +62,7 @@ export function sfOpponentCommand(
   seat: number,
   personality: SfCpuPersonality,
   difficulty: SfCpuDifficulty,
+  revision: SfCpuRevision = 'tuned',
 ): SfCityCommand | null {
   const base = sfCityCpuCommand(view, seat)
   const player = view.seats[seat]
@@ -77,6 +79,40 @@ export function sfOpponentCommand(
       if (lane.id === 'training' && player.form < 3)
         score +=
           personality === 'engine-builder' ? 7 : difficulty === 'hard' ? 5 : 2
+      if (revision === 'tuned' && difficulty !== 'easy') {
+        // Investment is only useful if it can unlock a power or earn fame.
+        if (lane.id === 'training' && player.form < 2) score += 2
+        if (
+          personality === 'engine-builder' &&
+          player.form === 3 &&
+          (lane.id === 'patrol' || lane.id === 'unknown')
+        )
+          score += 4
+        if (
+          personality === 'specialist' &&
+          (lane.id === 'patrol' || lane.id === 'villain')
+        )
+          score += 2
+        if (lane.id === 'research' && view.gear.length >= 2) score -= 3
+      }
+      if (
+        revision === 'tuned' &&
+        lane.id === 'patrol' &&
+        view.previews.patrol
+      ) {
+        const preview = sfEncounterCard(
+          'patrol',
+          view.previews.patrol,
+          view.edition,
+        )
+        if (preview)
+          score += Math.max(
+            ...preview.choices.map(
+              (choice) =>
+                (choice.effect.renown ?? 0) + (choice.effect.stat ? 2 : 0),
+            ),
+          )
+      }
       if (lane.id === 'last-call' && player.armor < 2) score += 4
       if (personality === 'specialist' && player.stats[lane.stat] === best)
         score += 4
@@ -119,7 +155,9 @@ export function sfOpponentCommand(
       difficulty === 'easy'
         ? 2
         : personality === 'specialist' && difficulty !== 'hard'
-          ? 2
+          ? revision === 'original'
+            ? 2
+            : view.rules.maxLocations
           : view.rules.maxLocations
     const selected = ranked.slice(
       0,
@@ -134,7 +172,9 @@ export function sfOpponentCommand(
       difficulty === 'hard'
         ? Math.min(player.armor, 2)
         : difficulty === 'normal' && player.armor >= 3
-          ? 1
+          ? revision === 'tuned' && player.armor >= 5
+            ? 2
+            : 1
           : 0
     const allocations: SfDraftAllocation[] = selected.map((lane, index) => ({
       id: lane.id,
@@ -187,11 +227,25 @@ export function sfOpponentCommand(
     return result
   }
   if (base.type === 'training' && personality === 'generalist') {
+    const effective = (id: (typeof SF_DRAFT_STATS)[number]) =>
+      player.stats[id] + (view.upgrades[id] ?? 0)
+    // Generalists diversify only after building a viable signature engine.
+    // Pending upgrades count so multiple choices in one round aren't wasted.
+    const evolving =
+      revision === 'tuned' &&
+      difficulty !== 'easy' &&
+      player.form < 3 &&
+      !SF_DRAFT_STATS.some((id) => effective(id) >= 5) &&
+      SF_DRAFT_STATS.filter((id) => effective(id) >= 4).length < 2
     const stat = [...SF_DRAFT_STATS]
-      .filter(
-        (id) => player.stats[id] + (view.upgrades[id] ?? 0) < SF_DRAFT_STAT_CAP,
-      )
-      .sort((a, b) => player.stats[a] - player.stats[b])[0]
+      .filter((id) => effective(id) < SF_DRAFT_STAT_CAP)
+      .sort((a, b) =>
+        revision === 'original'
+          ? player.stats[a] - player.stats[b]
+          : evolving
+            ? effective(b) - effective(a)
+            : effective(a) - effective(b),
+      )[0]
     if (stat) return { type: 'training', stat }
   }
   if (base.type === 'villain')
@@ -200,10 +254,44 @@ export function sfOpponentCommand(
       choice:
         personality === 'fame-rusher'
           ? 'hijack'
-          : personality === 'villain-hunter'
-            ? 'foil'
-            : base.choice,
+          : revision === 'tuned' &&
+              (personality === 'generalist' || personality === 'engine-builder')
+            ? player.morality > 0
+              ? 'hijack'
+              : 'foil'
+            : personality === 'villain-hunter'
+              ? 'foil'
+              : base.choice,
     }
+  if (
+    revision === 'tuned' &&
+    base.type === 'encounter' &&
+    (personality === 'generalist' || personality === 'engine-builder')
+  ) {
+    const offer = view.offers.find((item) => item.rewardId === base.rewardId)
+    if (offer && offer.family !== 'gear') {
+      const card = sfEncounterCard(offer.family, offer.card, view.edition)
+      if (card) {
+        const value = (option: 0 | 1) => {
+          const effect = card.choices[option].effect
+          if (player.credits + (effect.credits ?? 0) < 0) return -Infinity
+          const morality = Math.max(
+            -5,
+            Math.min(5, player.morality + (effect.morality ?? 0)),
+          )
+          return (
+            (effect.renown ?? 0) * 2 +
+            (effect.armor ?? 0) * (player.armor < 3 ? 1.5 : 0.5) +
+            (effect.credits ?? 0) * 0.5 +
+            (effect.stat ? 2 : 0) +
+            (effect.followup ? 1 : 0) -
+            Math.abs(morality) * (view.round >= 7 ? 4 : 1.5)
+          )
+        }
+        return { ...base, option: value(1) > value(0) ? 1 : 0 }
+      }
+    }
+  }
   if (
     base.type === 'encounter' &&
     (personality === 'fame-rusher' || personality === 'villain-hunter')
@@ -227,6 +315,7 @@ export function sfLiveOpponentCommand(
   seat: number,
   personality: SfCpuPersonality,
   difficulty: SfCpuDifficulty,
+  revision: SfCpuRevision = 'tuned',
 ): SfCityCommand | null {
   const player = view.seats[seat]
   if (
@@ -244,5 +333,38 @@ export function sfLiveOpponentCommand(
     )?.command
     if (optional) return optional
   }
-  return sfOpponentCommand(view, seat, personality, difficulty)
+  if (
+    revision === 'tuned' &&
+    player &&
+    view.phase === 'bid' &&
+    !view.sealed[seat] &&
+    !view.psychic.reading &&
+    difficulty !== 'easy'
+  ) {
+    // A visor is useful only to a bot actually interested in Night Patrol.
+    // Otherwise liquidate it, or another low-utility held gadget, for armor.
+    const visor = view.gadgetOptions.find(
+      (option) => option.id === 'gadget-telemetry-visor',
+    )
+    if (
+      visor &&
+      player.armor >= 3 &&
+      (personality === 'fame-rusher' || personality === 'specialist')
+    )
+      return visor.command
+    const gear = view.gear
+      .map((id) => SF_GADGET_DECK.find((card) => card.id === id))
+      .filter((card) => card !== undefined)
+    const redeem = gear.find(
+      (card) =>
+        (player.armor < 3 || (view.round >= 7 && player.armor < 6)) &&
+        (card.effect.trigger === 'patrol-preview' ||
+          card.effect.trigger === 'signature-win' ||
+          card.effect.trigger === 'armor-spent' ||
+          card.effect.trigger === 'armor-loss' ||
+          card.effect.trigger === 'patrol-loss'),
+    )
+    if (redeem) return { type: 'redeem', card: redeem.id }
+  }
+  return sfOpponentCommand(view, seat, personality, difficulty, revision)
 }

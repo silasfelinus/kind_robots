@@ -72,6 +72,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberFireflyCanopies.test.ts'
       - 'utils/scripts/savePlumberWindfallRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts'
+      - 'utils/scripts/savePlumberConservatoryRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberConservatory.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -181,3 +183,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberFireflyCanopies.test.ts
       - name: Verify 3-4 Windfall Ridge cart rides, lower track, trestle Gear and Orchard Takes Flight
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts
+      - name: Verify 3-4 Hanging Conservatory real-input clear and Overripe Baron
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberConservatory.test.ts

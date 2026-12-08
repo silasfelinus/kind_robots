@@ -113,6 +113,13 @@ export type WildwaterDef = {
   bloomPistons?: boolean
   barnacles?: { col: number; top: number; bottom: number }[]
   greenhouseSpin?: boolean
+  /**
+   * Greenhouse Spin's square room interior, `size` cells on a side from
+   * (`left`, `top`): the tap turns it 90 degrees clockwise, tiles, heroine and
+   * the planters hanging inside it, so they hang still as stairs; the Pearl
+   * (or a death) turns it back.
+   */
+  spin?: { left: number; top: number; size: number }
   /** A repeating downhill cascade of bouncing orchard fruit. */
   harvestWind?: { from: number; to: number; top: number; bottom: number }
   reverseLifts?: boolean
@@ -306,6 +313,13 @@ export type StageDef = {
    * instead proves the gear is out of plain reach.
    */
   canopyGear?: boolean
+  /**
+   * The Golden Gear crowns a roof lantern (3-4 Hanging Conservatory), seven
+   * rows above the roof walk: only a springfruit carried out of its potting
+   * nook and set down beside the lantern bounces her high enough. Exempt from
+   * the plain-move gear check, which instead proves it is out of plain reach.
+   */
+  roofLanternGear?: boolean
   /**
    * A run of sinking piers over open water: each pier (two tiles wide, its
    * left column listed) settles under her weight and bobs back up once she
@@ -501,6 +515,12 @@ export type StageDef = {
    * Real runs and the static reachability checks never get these ledges.
    */
   pilotLedges?: { row: number; from: number; to: number }[]
+  /**
+   * The attract demo and the clear-time pilot cannot carry springfruit, so
+   * on this stage they find its sluice gates already lifted (3-4's
+   * irrigation sluice). Real runs must weigh every scale plate as usual.
+   */
+  pilotSluiceOpen?: boolean
   /**
    * A hare hutch (3-1 Apricot Slope's Test): spring hares spawned between
    * columns `from` and `to` stay inside them, so a hare chasing her can never
@@ -2290,6 +2310,735 @@ const ROOTCELLAR_CELLARS = [
   '########################################################################..................................#####.................................................###############################################################################################################################################################################################################################################www##########################################################################################################..............................................................##################################################################################################################################################',
 ]
 
+/** The Gen-1 castle spine of 3-4, before the wings are let in. */
+const CONSERVATORY_SPINE: readonly string[] = [
+  '..............................................................................................................................................................................................................................................................................................................................................................................................................................................',
+  '....................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......................................................................................................................................................................................................................................................................................................................................................................................',
+  '....................B..................................B......................................................................................................................................................................................................................................................................................................................................................................................',
+  '....................B......................o.o.o.......B......................................................................................................................................................................................................................................................................................................................................................................................',
+  '....................B.................===========......B...............................................................................................................................................................*......................................................................................................................................................................................................................',
+  '....................B..................................B.............................................................................................................................................................====.....................................................................................................................................................................................................................',
+  '....................B..................................B.........................................................................................................................................................ooo..........................................................................................................................................................................................................................',
+  '....................B..................................B......................................................................................................................................................................................................................................................................................BBB...............................................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  '....................B..................................B.........................................................................................................................................................===..............................................................................................oooo........................BBB............................................................................................B',
+  '....................B..................................B......................................................................................................................................................................................................................................................................................BBB............................................................................................B',
+  '....................B..................................B....................................................................................................................................................................................................................................oooo..................====........ooo.............BBB............................................................................................B',
+  '....................B##E###############################B.........................................................................................................................................oooo................===..........................................oooo........................h...............................................BBB......................ooo...ooo.............................................................B',
+  '....................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................................................................................................................................................................................................................######.............................................BBB..................oo........................................................................B',
+  '.............................................................................................................................................................................ooo..................h...............................................................====.....................######..........................###########........ooo......................BBB...BBB.............................................................B',
+  '............................................................................................................................................................oooo................................BBBBBB...........===.............................ooo....................................############............l..........#####################################...BB..............#######...................................................B',
+  '.......................................................................................................oooo.....................oooo..................................................................................................oo...ooo..................................################################################################################...................#######...................................................B',
+  '..............................................................................ooo.................................................h.........................====............#########...................h........................................BBB.......................!....################################################################################...................#######...........................===..............===....B',
+  '.........................................................................oo.............................h......................######....................................###########################################################..BB...BBB........##########################################################################################################...................###########...............................................B',
+  '..............................ooo..................................ooo........BBB.....................BBBBBB...................######....................................###########################################################..................##########################################################################################################...................###########...............................................B',
+  '...................ooo..ooo..............................................BB.................................................############.............................###############################################################..................##########################################################################################################...................###########...............................................B',
+  '..@...........................BBB...............h..................BBB........................................h.............############.........K........l..........###############################################################..................##########################################################################################################...................###############............X...................M..........B',
+  '########D#######...BBB..BBB.........############################....................################################################################################################################################################..................##########################################################################################################...................###########################################################',
+  '################....................############################....................################################################################################################################################################..................##########################################################################################################...................###########################################################',
+  '################....................############################....................################################################################################################################################################..................##########################################################################################################...................###########################################################',
+]
+
+/**
+ * 3-4 Hanging Conservatory (GEN2-WORLDS 3-castle; the map's 3-4 node is
+ * Windfall Ridge). The Gen-1 castle spine climbs the orchard to its gate;
+ * at CONSERVATORY_WINGS_START a glasshouse climb of swinging planters is let
+ * in: the fern wing, the palm house mid (its roof lantern holds the Golden
+ * Gear) and the orchid gallery over a chasm. The square Greenhouse Spin room
+ * hangs over the first pit, and the Overripe Baron waits past the gate.
+ */
+export const CONSERVATORY_WINGS_START = 300
+export const CONSERVATORY_WINGS_LENGTH = 1850
+
+/** A column of the Gen-1 spine, in the expanded course. */
+export function conservatoryCol(col: number): number {
+  return col >= CONSERVATORY_WINGS_START ? col + CONSERVATORY_WINGS_LENGTH : col
+}
+
+const wing = (local: number) => CONSERVATORY_WINGS_START + local
+
+type PlanterDef = { col: number; row: number; direction: 1 | -1 }
+const planterRun = (
+  cells: readonly (readonly [number, number])[],
+  first: 1 | -1 = 1,
+): PlanterDef[] =>
+  cells.map(([local, row], index) => ({
+    col: wing(local),
+    row,
+    direction: index % 2 === 0 ? first : first === 1 ? -1 : 1,
+  }))
+
+/**
+ * Greenhouse Spin: a square glass room over the first pit, entered by the
+ * pipe at the start. Three planters swing from its trellis; the tap turns
+ * the room 90 degrees, so they hang still as a stair from the floor to the
+ * trellis, now a shelf, where the Pearl waits.
+ */
+export const CONSERVATORY_GREENHOUSE = {
+  left: 20,
+  right: 33,
+  roof: 0,
+  floor: 13,
+  bottom: 14,
+  entry: { col: 8, row: 21 },
+  exit: { col: 22, row: 13 },
+  spin: { left: 21, top: 1, size: 12 },
+  tap: { col: 25, row: 13 },
+  pearl: { col: 31, row: 4 },
+  trellis: { col: 24, top: 1, bottom: 3 },
+  planters: [
+    { col: 26, row: 8, direction: 1 },
+    { col: 24, row: 7, direction: -1 },
+    { col: 22, row: 7, direction: 1 },
+  ] as PlanterDef[],
+  stairs: [
+    { col: 27, row: 11 },
+    { col: 28, row: 9 },
+    { col: 28, row: 7 },
+  ],
+  shelf: { row: 4, from: 30, to: 32 },
+} as const
+
+/**
+ * The fern wing: an open glass hall over a bottomless fern well. From the
+ * checkpoint ledge four planters climb to a frond catwalk, five more swing
+ * across the hall to the landing over the east wall.
+ */
+export const CONSERVATORY_FERN_WING = {
+  ledge: { from: wing(0), to: wing(6), row: 15 },
+  checkpoint: { col: wing(6), row: 14 },
+  from: wing(7),
+  to: wing(96),
+  wall: { from: wing(97), to: wing(104), top: 6 },
+  climb: planterRun([
+    [9, 15],
+    [16, 12],
+    [23, 9],
+    [30, 6],
+  ]),
+  catwalk: { row: 5, from: wing(36), to: wing(46) },
+  span: planterRun([
+    [50, 6],
+    [57, 4],
+    [64, 6],
+    [71, 4],
+    [78, 6],
+  ]),
+  landing: { row: 5, from: wing(85), to: wing(96) },
+} as const
+
+/**
+ * The palm house, the mid: she drops through its west skylight to the
+ * checkpoint, then crosses the sunken bed on planters and two palm crowns to
+ * the east dais and door. A ladder climbs to its roof, where a lantern stands
+ * seven rows high with the Golden Gear on top; a springfruit waits in the
+ * potting nook at the roof's east end.
+ */
+export const CONSERVATORY_PALM_HOUSE = {
+  left: wing(105),
+  right: wing(215),
+  wall: wing(216),
+  skylight: { from: wing(105), to: wing(120) },
+  roof: 9,
+  floor: 21,
+  ladder: { col: wing(122), top: 9, bottom: 20 },
+  checkpoint: { col: wing(132), row: 20 },
+  bed: { from: wing(136), to: wing(198) },
+  crowns: [
+    { row: 17, from: wing(151), to: wing(158), trunk: wing(154) },
+    { row: 17, from: wing(182), to: wing(189), trunk: wing(185) },
+  ],
+  planters: planterRun([
+    [138, 19],
+    [145, 17],
+    [162, 18],
+    [169, 17],
+    [176, 18],
+    [192, 17],
+  ]),
+  dais: { from: wing(199), to: wing(215), top: 16 },
+  door: { top: 13, bottom: 15 },
+  lantern: { from: wing(160), to: wing(162), top: 1, bottom: 6 },
+  gear: { col: wing(161), row: 0 },
+  nook: { from: wing(204), to: wing(212), top: 7, bottom: 8 },
+  shed: { from: wing(204), to: wing(215), top: 1 },
+  fruit: { col: wing(210), row: 8 },
+} as const
+
+/**
+ * The orchid gallery: nineteen planters swing over a bottomless chasm, by
+ * way of a hanging potting bench and a high basket perch, to the far shore
+ * that rejoins the Gen-1 spine.
+ */
+export const CONSERVATORY_ORCHID_GALLERY = {
+  sill: { from: wing(217), to: wing(222), row: 16 },
+  from: wing(223),
+  to: wing(377),
+  bench: { from: wing(266), to: wing(276), row: 12 },
+  perch: { from: wing(320), to: wing(326), row: 7 },
+  shore: { from: wing(378), row: 15 },
+  planters: planterRun([
+    [225, 13],
+    [232, 11],
+    [239, 9],
+    [246, 11],
+    [253, 13],
+    [260, 11],
+    [280, 10],
+    [287, 8],
+    [294, 10],
+    [301, 12],
+    [308, 10],
+    [315, 8],
+    [330, 9],
+    [337, 11],
+    [344, 13],
+    [351, 11],
+    [358, 13],
+    [365, 14],
+    [372, 13],
+  ]),
+} as const
+
+type Bed = { from: number; to: number; top: number }
+const beds = (cells: readonly (readonly [number, number, number])[]): Bed[] =>
+  cells.map(([from, to, top]) => ({ from: wing(from), to: wing(to), top }))
+const spots = (
+  cells: readonly (readonly [number, number, string])[],
+): { col: number; row: number; tile: string }[] =>
+  cells.map(([local, row, tile]) => ({ col: wing(local), row, tile }))
+
+/**
+ * The potting terraces: past the gallery shore and the third checkpoint,
+ * stepped potting beds climb and fall over bottomless gaps, each bed worked
+ * by a pumpbug, cork crab or spring hare, with planters swinging across the
+ * wider gaps.
+ */
+export const CONSERVATORY_POTTING_TERRACES = {
+  checkpoint: { col: wing(403), row: 14 },
+  beds: beds([
+    [400, 409, 15],
+    [414, 425, 13],
+    [430, 441, 11],
+    [452, 463, 9],
+    [488, 499, 12],
+    [504, 515, 14],
+    [547, 589, 15],
+  ]),
+  benches: beds([
+    [559, 562, 13],
+    [569, 572, 11],
+  ]),
+  planters: planterRun([
+    [445, 10],
+    [467, 10],
+    [474, 12],
+    [481, 10],
+    [519, 13],
+    [526, 11],
+    [533, 13],
+    [540, 11],
+  ]),
+  foes: spots([
+    [420, 12, 'p'],
+    [436, 10, 'h'],
+    [458, 8, 'p'],
+    [494, 11, 'k'],
+    [510, 13, 'p'],
+    [554, 14, 'p'],
+    [566, 14, 'h'],
+    [580, 14, 'k'],
+  ]),
+} as const
+
+/**
+ * The trellis tower: she drops into a misting well and climbs a stair of
+ * planters up its west face to the trellis shelf, crosses the gapped roof
+ * girders past the bugs that patrol them, and swings back down on planters.
+ */
+export const CONSERVATORY_TRELLIS_TOWER = {
+  well: { from: wing(590), to: wing(603), floor: 21 },
+  climb: planterRun(
+    [
+      [594, 18],
+      [601, 15],
+      [608, 12],
+      [615, 9],
+      [622, 6],
+    ],
+    -1,
+  ),
+  shelf: { from: wing(629), to: wing(645), row: 4 },
+  girders: beds([
+    [646, 655, 4],
+    [660, 668, 4],
+    [673, 681, 4],
+    [686, 694, 4],
+  ]),
+  foes: spots([
+    [664, 3, 'p'],
+    [677, 3, 'k'],
+  ]),
+  descent: planterRun([
+    [698, 7],
+    [705, 10],
+  ]),
+} as const
+
+/**
+ * The mist house: brick islands over a bottomless mist bed, linked by
+ * rising-and-falling pistons and planters.
+ */
+export const CONSERVATORY_MIST_HOUSE = {
+  islands: beds([
+    [712, 727, 13],
+    [736, 743, 12],
+    [756, 763, 10],
+    [780, 787, 8],
+    [804, 811, 11],
+    [836, 851, 14],
+    [868, 904, 15],
+  ]),
+  pistons: spots([
+    [731, 12, 'P'],
+    [791, 9, 'P'],
+    [798, 11, 'P'],
+    [856, 13, 'P'],
+  ]),
+  planters: planterRun([
+    [747, 11],
+    [767, 11],
+    [774, 9],
+    [815, 12],
+    [822, 14],
+    [829, 12],
+    [860, 12],
+  ]),
+  foes: spots([
+    [720, 12, 'h'],
+    [740, 11, 'p'],
+    [784, 7, 'k'],
+    [844, 13, 'h'],
+    [878, 14, 'p'],
+    [890, 14, 'k'],
+  ]),
+} as const
+
+/**
+ * The vine gallery: eighteen planters over the vine chasm by way of a
+ * hanging basket and a potting bench, to the watering walk.
+ */
+export const CONSERVATORY_VINE_GALLERY = {
+  basket: { from: wing(950), to: wing(957), row: 9 },
+  bench: { from: wing(1003), to: wing(1012), row: 11 },
+  planters: planterRun([
+    [908, 13],
+    [915, 11],
+    [922, 9],
+    [929, 7],
+    [936, 9],
+    [943, 11],
+    [961, 10],
+    [968, 8],
+    [975, 6],
+    [982, 8],
+    [989, 10],
+    [996, 12],
+    [1016, 12],
+    [1023, 10],
+    [1030, 12],
+    [1037, 14],
+    [1044, 13],
+    [1051, 14],
+  ]),
+} as const
+
+/**
+ * The irrigation sluice: a sluice wall, floor to roof, closes the watering
+ * walk. Its gate lifts only while the scale plate before it is weighed down,
+ * so she climbs to the potting shelf, lifts the springfruit there, carries
+ * it to the plate and sets it down (GEN2-WORLDS 3-1/3-2's plates and
+ * springfruit, in glass).
+ */
+export const CONSERVATORY_SLUICE = {
+  shelf: { from: wing(1112), to: wing(1116), row: 12 },
+  fruit: { col: wing(1114), row: 11 },
+  plate: { col: wing(1142), row: 14 },
+  gate: { col: wing(1150), top: 8, bottom: 14 },
+  checkpoint: { col: wing(1170), row: 14 },
+} as const
+
+/**
+ * The palm spire: four planters climb from the watering walk to the palm
+ * canopy, and she crosses five crowns high and low, by planter between each,
+ * down to the misting benches.
+ */
+export const CONSERVATORY_PALM_SPIRE = {
+  walk: { from: wing(1058), to: wing(1189), top: 15 },
+  crowns: [
+    { from: wing(1220), to: wing(1228), row: 4, trunk: wing(1224) },
+    { from: wing(1239), to: wing(1247), row: 5, trunk: wing(1243) },
+    { from: wing(1265), to: wing(1273), row: 8, trunk: wing(1269) },
+    { from: wing(1291), to: wing(1299), row: 12, trunk: wing(1295) },
+    { from: wing(1331), to: wing(1340), row: 7, trunk: wing(1335) },
+  ],
+  planters: planterRun([
+    [1192, 13],
+    [1199, 10],
+    [1206, 7],
+    [1213, 5],
+    [1232, 6],
+    [1251, 7],
+    [1258, 9],
+    [1277, 10],
+    [1284, 12],
+    [1303, 14],
+    [1310, 12],
+    [1317, 10],
+    [1324, 8],
+    [1344, 9],
+    [1351, 11],
+    [1358, 13],
+    [1365, 14],
+  ]),
+  foes: spots([
+    [1224, 3, 'p'],
+    [1269, 7, 'k'],
+    [1295, 11, 'h'],
+    [1336, 6, 'p'],
+  ]),
+} as const
+
+/**
+ * The misting benches: the last glasshouse before the gate. Misting vents
+ * in the bench tops and the floor puff steam on a three-second cycle, so she
+ * times each crossing between puffs while planters link the high benches and
+ * the floor, down to the shore that rejoins the Gen-1 spine.
+ */
+export const CONSERVATORY_MISTING_BENCHES = {
+  benches: beds([
+    [1372, 1419, 15],
+    [1423, 1449, 12],
+    [1467, 1490, 7],
+    [1515, 1560, 15],
+    [1592, 1610, 6],
+    [1642, 1665, 15],
+    [1690, 1712, 6],
+    [1737, 1760, 12],
+  ]),
+  vents: spots([
+    [1388, 14, '^'],
+    [1404, 14, '^'],
+    [1433, 11, '^'],
+    [1442, 11, '^'],
+    [1474, 6, '^'],
+    [1484, 6, '^'],
+    [1524, 14, '^'],
+    [1534, 14, '^'],
+    [1544, 14, '^'],
+    [1650, 14, '^'],
+    [1658, 14, '^'],
+    [1697, 5, '^'],
+    [1705, 5, '^'],
+    [1744, 11, '^'],
+    [1752, 11, '^'],
+  ]),
+  planters: planterRun([
+    [1453, 10],
+    [1460, 8],
+    [1494, 9],
+    [1501, 11],
+    [1508, 13],
+    [1564, 13],
+    [1571, 11],
+    [1578, 9],
+    [1585, 7],
+    [1614, 8],
+    [1621, 10],
+    [1628, 12],
+    [1635, 14],
+    [1669, 13],
+    [1676, 10],
+    [1683, 8],
+    [1716, 8],
+    [1723, 11],
+    [1730, 13],
+    [1764, 13],
+    [1771, 14],
+  ]),
+  foes: spots([
+    [1446, 11, 'p'],
+    [1480, 6, 'k'],
+    [1552, 14, 'h'],
+    [1600, 5, 'p'],
+    [1709, 5, 'k'],
+    [1756, 11, 'p'],
+  ]),
+  shore: { from: wing(1778), row: 15 },
+} as const
+
+/**
+ * The Overripe Baron's arena. Phase two's seeds sprout at three spots, each
+ * a low leaf (row 18) and a high leaf (row 16); phase three's stem hangs
+ * from the roof, its tip out of jump reach from the floor.
+ */
+export const BARON_ARENA = {
+  gate: conservatoryCol(398),
+  checkpoint: conservatoryCol(390),
+  floorRow: 21,
+  sprouts: [conservatoryCol(404), conservatoryCol(413), conservatoryCol(422)],
+  lowLeaf: 18,
+  highLeaf: 16,
+  stem: { col: conservatoryCol(413), row: 9 },
+  juiceTicks: 70,
+} as const
+
+function conservatoryWingsRows(): string[][] {
+  const grid = Array.from({ length: 24 }, () =>
+    Array.from({ length: CONSERVATORY_WINGS_LENGTH }, () => '.'),
+  )
+  const put = (col: number, row: number, tile: string) => {
+    grid[row]![col - CONSERVATORY_WINGS_START] = tile
+  }
+  const paint = (
+    from: number,
+    to: number,
+    top: number,
+    bottom: number,
+    tile: string,
+  ) => {
+    for (let row = top; row <= bottom; row++)
+      for (let col = from; col <= to; col++) put(col, row, tile)
+  }
+  const fern = CONSERVATORY_FERN_WING
+  const palm = CONSERVATORY_PALM_HOUSE
+  const orchid = CONSERVATORY_ORCHID_GALLERY
+  // The fern wing: the checkpoint ledge, the well and the east wall.
+  paint(fern.ledge.from, fern.ledge.to, fern.ledge.row, 23, '#')
+  put(fern.checkpoint.col, fern.checkpoint.row, 'K')
+  paint(fern.wall.from, fern.wall.to, fern.wall.top, 23, '#')
+  for (const ledge of [fern.catwalk, fern.landing])
+    paint(ledge.from, ledge.to, ledge.row, ledge.row, '=')
+  put(wing(42), fern.catwalk.row - 1, 'l')
+  for (const planter of [...fern.climb, ...fern.span])
+    put(planter.col + 2, planter.row - 2, 'o')
+  for (const local of [37, 40, 45, 87, 90, 93])
+    put(wing(local), fern.catwalk.row - 1, 'o')
+  // The palm house: the roof past its skylight and the roof ladder, floors
+  // either side of the sunken bed, the palm crowns and trunks, the east dais
+  // and door.
+  paint(palm.skylight.to + 1, palm.right, palm.roof, palm.roof, 'B')
+  paint(palm.wall, palm.wall, 1, 23, 'B')
+  paint(palm.wall, palm.wall, palm.door.top, palm.door.bottom, '.')
+  paint(palm.left, palm.bed.from - 1, palm.floor, 23, '#')
+  paint(palm.dais.from, palm.dais.to, palm.dais.top, 23, '#')
+  paint(
+    palm.ladder.col,
+    palm.ladder.col,
+    palm.ladder.top,
+    palm.ladder.bottom,
+    '|',
+  )
+  // The roof cell east of the ladder is a one-way hatch lid, so she can
+  // climb through (her body overlaps it) and still walk on it.
+  put(palm.ladder.col + 1, palm.roof, '=')
+  put(palm.checkpoint.col, palm.checkpoint.row, 'K')
+  for (const crown of palm.crowns) {
+    paint(crown.from, crown.to, crown.row, crown.row, '=')
+    paint(crown.trunk, crown.trunk + 1, crown.row + 1, 23, 'B')
+  }
+  for (const local of [116, 126]) put(wing(local), palm.floor - 1, 'h')
+  for (const planter of palm.planters)
+    put(planter.col + 2, planter.row - 2, 'o')
+  for (const local of [204, 207, 210]) put(wing(local), palm.dais.top - 1, 'o')
+  // The roof: the lantern, its Gear, and the potting nook with its fruit.
+  paint(
+    palm.lantern.from,
+    palm.lantern.to,
+    palm.lantern.top,
+    palm.lantern.bottom,
+    'B',
+  )
+  put(palm.gear.col, palm.gear.row, '*')
+  paint(palm.shed.from, palm.shed.to, palm.shed.top, palm.nook.top - 1, 'B')
+  paint(palm.nook.to + 1, palm.shed.to, palm.nook.top, palm.nook.bottom, 'B')
+  put(palm.fruit.col, palm.fruit.row, 'x')
+  for (const local of [130, 140, 150, 180, 190])
+    put(wing(local), palm.roof - 1, 'o')
+  // The orchid gallery: the sill, the bench, the perch and the far shore.
+  paint(orchid.sill.from, orchid.sill.to, orchid.sill.row, 23, '#')
+  paint(
+    orchid.bench.from,
+    orchid.bench.to,
+    orchid.bench.row,
+    orchid.bench.row + 1,
+    'B',
+  )
+  paint(
+    orchid.perch.from,
+    orchid.perch.to,
+    orchid.perch.row,
+    orchid.perch.row,
+    '=',
+  )
+  paint(orchid.shore.from, wing(399), orchid.shore.row, 23, '#')
+  put(wing(271), orchid.bench.row - 1, 'l')
+  put(wing(386), orchid.shore.row - 2, '!')
+  for (const planter of orchid.planters)
+    put(planter.col + 2, planter.row - 2, 'o')
+  for (const col of [orchid.bench.from + 2, orchid.bench.to - 2])
+    put(col, orchid.bench.row - 1, 'o')
+  for (let col = orchid.perch.from + 1; col < orchid.perch.to; col += 2)
+    put(col, orchid.perch.row - 1, 'o')
+  const terraces = CONSERVATORY_POTTING_TERRACES
+  const tower = CONSERVATORY_TRELLIS_TOWER
+  const mist = CONSERVATORY_MIST_HOUSE
+  const vine = CONSERVATORY_VINE_GALLERY
+  // Beds and islands stand from their tops to the bottom of the course.
+  for (const bed of [...terraces.beds, ...mist.islands])
+    paint(bed.from, bed.to, bed.top, 23, '#')
+  for (const bench of terraces.benches)
+    paint(bench.from, bench.to, bench.top, terraces.beds[6]!.top - 1, 'B')
+  put(terraces.checkpoint.col, terraces.checkpoint.row, 'K')
+  // The trellis tower: the well floor, the shelf and the roof girders.
+  paint(tower.well.from, tower.well.to, tower.well.floor, 23, '#')
+  paint(tower.shelf.from, tower.shelf.to, tower.shelf.row, tower.shelf.row, '=')
+  for (const girder of tower.girders)
+    paint(girder.from, girder.to, girder.top, girder.top + 1, 'B')
+  // The vine gallery: the basket, the bench and the shore to the spine.
+  paint(vine.basket.from, vine.basket.to, vine.basket.row, vine.basket.row, '=')
+  paint(vine.bench.from, vine.bench.to, vine.bench.row, vine.bench.row + 1, 'B')
+  // The watering walk, its sluice, and the palm spire to the spine.
+  const sluice = CONSERVATORY_SLUICE
+  const spire = CONSERVATORY_PALM_SPIRE
+  paint(spire.walk.from, spire.walk.to, spire.walk.top, 23, '#')
+  paint(
+    sluice.shelf.from,
+    sluice.shelf.to,
+    sluice.shelf.row,
+    sluice.shelf.row,
+    '=',
+  )
+  put(sluice.fruit.col, sluice.fruit.row, 'x')
+  put(sluice.plate.col, sluice.plate.row, '_')
+  paint(sluice.gate.col, sluice.gate.col, 0, sluice.gate.top - 1, 'B')
+  paint(
+    sluice.gate.col,
+    sluice.gate.col,
+    sluice.gate.top,
+    sluice.gate.bottom,
+    'Z',
+  )
+  put(sluice.checkpoint.col, sluice.checkpoint.row, 'K')
+  for (const crown of spire.crowns) {
+    paint(crown.from, crown.to, crown.row, crown.row, '=')
+    paint(crown.trunk, crown.trunk + 1, crown.row + 1, 23, 'B')
+  }
+  const benches = CONSERVATORY_MISTING_BENCHES
+  for (const bench of benches.benches)
+    paint(bench.from, bench.to, bench.top, 23, '#')
+  paint(
+    benches.shore.from,
+    wing(CONSERVATORY_WINGS_LENGTH - 1),
+    benches.shore.row,
+    23,
+    '#',
+  )
+  put(wing(1007), vine.bench.row - 1, 'l')
+  for (const spot of [
+    ...terraces.foes,
+    ...tower.foes,
+    ...mist.pistons,
+    ...mist.foes,
+    ...spire.foes,
+    ...benches.vents,
+    ...benches.foes,
+  ])
+    put(spot.col, spot.row, spot.tile)
+  for (const planter of [
+    ...terraces.planters,
+    ...tower.climb,
+    ...tower.descent,
+    ...mist.planters,
+    ...vine.planters,
+    ...spire.planters,
+    ...benches.planters,
+  ])
+    put(planter.col + 2, planter.row - 2, 'o')
+  for (const local of [646, 650, 662, 666, 677, 690]) put(wing(local), 3, 'o')
+  for (const local of [952, 955, 1005, 1010]) put(wing(local), 8, 'o')
+  return grid
+}
+
+function hangingConservatoryRows(): string[] {
+  const room = CONSERVATORY_GREENHOUSE
+  const wings = conservatoryWingsRows()
+  return CONSERVATORY_SPINE.map((line, row) => {
+    const cells = [...line]
+    // The Gen-1 greenhouse room gives way to the square Greenhouse Spin room.
+    if (row <= 12) for (let col = 20; col <= 55; col++) cells[col] = '.'
+    if (row >= room.roof && row <= room.bottom)
+      for (let col = room.left; col <= room.right; col++) {
+        const edge =
+          row === room.roof ||
+          row === room.bottom ||
+          col === room.left ||
+          col === room.right
+        cells[col] = edge ? 'B' : row === room.floor ? '#' : '.'
+      }
+    if (row === room.floor) cells[room.exit.col] = 'E'
+    if (row >= room.trellis.top && row <= room.trellis.bottom)
+      cells[room.trellis.col] = 'B'
+    // Tokens trace the stair the spin hangs.
+    for (const [col, at] of [
+      [28, 10],
+      [30, 8],
+      [29, 6],
+    ] as const)
+      if (row === at) cells[col] = 'o'
+    // The Gear left its old ledge for the roof lantern; a token stays.
+    if (cells[215] === '*') cells[215] = 'o'
+    // The Baron's arena is bare floor: phase two's seeds grow its platforms.
+    if (row === 16)
+      for (const col of [405, 406, 407, 422, 423, 424]) cells[col] = '.'
+    if (row === BARON_ARENA.floorRow - 1) cells[390] = 'K'
+    return [
+      ...cells.slice(0, CONSERVATORY_WINGS_START),
+      ...wings[row]!,
+      ...cells.slice(CONSERVATORY_WINGS_START),
+    ].join('')
+  })
+}
+
+export const HANGING_CONSERVATORY: StageDef = {
+  code: '3-4',
+  name: 'Hanging Conservatory',
+  roofLanternGear: true,
+  pilotSluiceOpen: true,
+  planters: [
+    ...CONSERVATORY_GREENHOUSE.planters,
+    ...CONSERVATORY_FERN_WING.climb,
+    ...CONSERVATORY_FERN_WING.span,
+    ...CONSERVATORY_PALM_HOUSE.planters,
+    ...CONSERVATORY_ORCHID_GALLERY.planters,
+    ...CONSERVATORY_POTTING_TERRACES.planters,
+    ...CONSERVATORY_TRELLIS_TOWER.climb,
+    ...CONSERVATORY_TRELLIS_TOWER.descent,
+    ...CONSERVATORY_MIST_HOUSE.planters,
+    ...CONSERVATORY_VINE_GALLERY.planters,
+    ...CONSERVATORY_PALM_SPIRE.planters,
+    ...CONSERVATORY_MISTING_BENCHES.planters,
+  ].map((planter) => ({ ...planter })),
+  wildwater: {
+    name: 'Greenhouse Spin',
+    tap: { ...CONSERVATORY_GREENHOUSE.tap },
+    pearl: { ...CONSERVATORY_GREENHOUSE.pearl },
+    greenhouseSpin: true,
+    spin: { ...CONSERVATORY_GREENHOUSE.spin },
+    steps: [],
+  },
+  rows: hangingConservatoryRows(),
+}
+
 /**
  * Firefly Canopies' long expedition (GEN2-WORLDS 3-3), spliced into the Gen-1
  * spine at CANOPY_START, before its last clearing and goal. Dark groves, each
@@ -3031,47 +3780,7 @@ export const WORLD_THREE: StageDef[] = [
         line.slice(CANOPY_START),
     ),
   },
-  {
-    code: '3-4',
-    name: 'Hanging Conservatory',
-    planters: [
-      { col: 28, row: 8, direction: 1 },
-      { col: 34, row: 5, direction: -1 },
-    ],
-    wildwater: {
-      name: 'Greenhouse Spin',
-      tap: { col: 25, row: 11 },
-      pearl: { col: 46, row: 4 },
-      greenhouseSpin: true,
-      steps: [],
-    },
-    rows: [
-      '..............................................................................................................................................................................................................................................................................................................................................................................................................................................',
-      '....................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......................................................................................................................................................................................................................................................................................................................................................................................',
-      '....................B..................................B......................................................................................................................................................................................................................................................................................................................................................................................',
-      '....................B......................o.o.o.......B......................................................................................................................................................................................................................................................................................................................................................................................',
-      '....................B.................===========......B...............................................................................................................................................................*......................................................................................................................................................................................................................',
-      '....................B..................................B.............................................................................................................................................................====.....................................................................................................................................................................................................................',
-      '....................B..................................B.........................................................................................................................................................ooo..........................................................................................................................................................................................................................',
-      '....................B..................................B......................................................................................................................................................................................................................................................................................BBB...............................................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-      '....................B..................................B.........................................................................................................................................................===..............................................................................................oooo........................BBB............................................................................................B',
-      '....................B..................................B......................................................................................................................................................................................................................................................................................BBB............................................................................................B',
-      '....................B..................................B....................................................................................................................................................................................................................................oooo..................====........ooo.............BBB............................................................................................B',
-      '....................B##E###############################B.........................................................................................................................................oooo................===..........................................oooo........................h...............................................BBB......................ooo...ooo.............................................................B',
-      '....................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................................................................................................................................................................................................................######.............................................BBB..................oo........................................................................B',
-      '.............................................................................................................................................................................ooo..................h...............................................................====.....................######..........................###########........ooo......................BBB...BBB.............................................................B',
-      '............................................................................................................................................................oooo................................BBBBBB...........===.............................ooo....................................############............l..........#####################################...BB..............#######...................................................B',
-      '.......................................................................................................oooo.....................oooo..................................................................................................oo...ooo..................................################################################################################...................#######...................................................B',
-      '..............................................................................ooo.................................................h.........................====............#########...................h........................................BBB.......................!....################################################################################...................#######...........................===..............===....B',
-      '.........................................................................oo.............................h......................######....................................###########################################################..BB...BBB........##########################################################################################################...................###########...............................................B',
-      '..............................ooo..................................ooo........BBB.....................BBBBBB...................######....................................###########################################################..................##########################################################################################################...................###########...............................................B',
-      '...................ooo..ooo..............................................BB.................................................############.............................###############################################################..................##########################################################################################################...................###########...............................................B',
-      '..@...........................BBB...............h..................BBB........................................h.............############.........K........l..........###############################################################..................##########################################################################################################...................###############............X...................M..........B',
-      '########D#######...BBB..BBB.........############################....................################################################################################################################################################..................##########################################################################################################...................###########################################################',
-      '################....................############################....................################################################################################################################################################..................##########################################################################################################...................###########################################################',
-      '################....................############################....................################################################################################################################################################..................##########################################################################################################...................###########################################################',
-    ],
-  },
+  HANGING_CONSERVATORY,
 ]
 
 export const WORLD_FOUR: StageDef[] = [

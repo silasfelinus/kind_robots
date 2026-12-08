@@ -61,6 +61,7 @@ import {
   CAMPAIGN,
   BULWARK,
   drydockCol,
+  BARON_ARENA,
   WHARF_APPROACH_LENGTH,
   WHARF_CARGO_LENGTH,
   GEAR_COURSE_CODES,
@@ -550,6 +551,14 @@ const BOSS_KINDS: BossKind[] = [
 
 /** How far Lady Spigot's water jet reaches from her side. */
 const JET = 140
+/** A hanging planter's chain, from its anchor down to its deck. */
+const PLANTER_CHAIN = 48
+/** How long Greenhouse Spin takes to turn its room a quarter turn. */
+export const GREENHOUSE_TURN_TICKS = 48
+/** The Overripe Baron's seeds: flight time and the ticks a sprout takes to grow. */
+const BARON_SEED_FLIGHT = 40
+const BARON_SEED_GRAVITY = 0.3
+export const BARON_SPROUT_TICKS = 30
 
 /** Conveyor belt speed, and the push of a headwind gust in a wind corridor. */
 const BELT = 1.1
@@ -793,6 +802,9 @@ type Cargo = {
   pad: Platform | null
   timer: number
 }
+
+/** A seed the Overripe Baron spits in phase two, flying to its sprout spot. */
+type BaronSeed = { x: number; y: number; vx: number; vy: number; spot: number }
 
 type Boss = {
   kind: BossKind
@@ -1377,12 +1389,30 @@ export class PlumberRun implements ArcadeGameInstance {
   plates: { x: number; y: number; down: boolean }[] = []
   /** Sluice gates lift while every scale plate is down (and stay up over the heroine). */
   sluiceOpen = false
+  /** The pilot finds this stage's sluices lifted (StageDef.pilotSluiceOpen). */
+  private pilotSluice = false
   boss: Boss | null = null
   /** Ordered relief valves in Madame Pressure's final phase. */
   pressureRelief = 0
   private pressureRefill: Pickup | null = null
   captainPhase = 0
   private captainRefill: Pickup | null = null
+  /** The Overripe Baron's phase in the 3-4 arena (1 slam, 2 seeds, 3 soft). */
+  baronPhase = 0
+  baronSeeds: BaronSeed[] = []
+  /** Ticks each seed spot has grown; a full-grown spot stands as leaves. */
+  baronSprouts: number[] = []
+  /** Ticks left of phase two's juice flood over the arena floor. */
+  baronJuice = 0
+  /** Ticks of wobble-and-drip tell before each of the Baron's belly-slams. */
+  baronTells: number[] = []
+  private baronTellTicks = 0
+  private baronLeafCells = new Set<number>()
+  /** Greenhouse Spin has turned its room: the planters inside hang as stairs. */
+  greenhouseTurned = false
+  /** A quarter turn in progress: +1 to the stair side, -1 back again. */
+  greenhouseTurn: { dir: 1 | -1; ticks: number } | null = null
+  private turnedPlanters = new Map<Platform, { x: number; y: number }>()
   waves: Wave[] = []
   cargo: Cargo[] = []
   soot: Soot[] = []
@@ -2482,6 +2512,9 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.platforms = []
+    this.greenhouseTurned = false
+    this.greenhouseTurn = null
+    this.turnedPlanters.clear()
     for (const planter of def.planters ?? []) {
       const x = planter.col * TILE
       const y = planter.row * TILE
@@ -2635,6 +2668,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.valves = []
     this.plates = []
     this.sluiceOpen = false
+    this.pilotSluice = this.autopilot && def.pilotSluiceOpen === true
     this.waves = []
     this.cargo = []
     this.soot = []
@@ -2786,6 +2820,13 @@ export class PlumberRun implements ArcadeGameInstance {
     this.pressureRefill = null
     this.captainPhase = 0
     this.captainRefill = null
+    this.baronPhase = 0
+    this.baronSeeds = []
+    this.baronSprouts = BARON_ARENA.sprouts.map(() => 0)
+    this.baronJuice = 0
+    this.baronTells = []
+    this.baronTellTicks = 0
+    this.baronLeafCells.clear()
     this.bossLine = null
     this.locked = false
     let lift = 0
@@ -3918,6 +3959,10 @@ export class PlumberRun implements ArcadeGameInstance {
    */
   private weighPlates() {
     if (!this.plates.length) return
+    if (this.pilotSluice) {
+      this.sluiceOpen = true
+      return
+    }
     const hero = this.hero
     const feet = hero.y + TALL
     const gurgle = this.gurgle
@@ -4203,6 +4248,11 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private updatePlay(keys: InputFrame) {
+    if (this.greenhouseTurn) {
+      // The room turns around her; she hangs on until it settles.
+      if (--this.greenhouseTurn.ticks <= 0) this.greenhouseTurn = null
+      return
+    }
     if (this.upsideParlour) return this.updateCeilingLoop(keys)
     if (this.honeyRun) {
       this.updateHoneyRound()
@@ -4494,6 +4544,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.boss) this.updateBoss(prevBottom)
     this.updateBosunDrain()
     this.updateCaptainArena()
+    this.updateBaronArena()
     this.updateCheckpoints()
     if (this.fireflies.length) this.leadFireflies()
     if (hero.y > this.stage.rows * TILE + 40) return this.die()
@@ -6524,6 +6575,10 @@ export class PlumberRun implements ArcadeGameInstance {
       return true
     }
     this.wildwaterActive = true
+    if (wild.spin) {
+      this.turnGreenhouse(1)
+      this.greenhouseTurn = { dir: 1, ticks: GREENHOUSE_TURN_TICKS }
+    }
     for (const spot of wild.hares ?? []) {
       const x = spot.col * TILE + TILE / 2
       const y = (spot.row + 1) * TILE
@@ -6983,6 +7038,11 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    if (this.greenhouseTurned) {
+      const inside = this.turnGreenhouse(-1)
+      if (inside && this.mode === 'play')
+        this.greenhouseTurn = { dir: -1, ticks: GREENHOUSE_TURN_TICKS }
+    }
     if (this.fleetTick >= 0) {
       if (this.riding?.kind === 'ghost') {
         this.riding = null
@@ -7045,6 +7105,106 @@ export class PlumberRun implements ArcadeGameInstance {
       this.drainTicks = -1
     }
     this.wildwaterActive = false
+  }
+
+  /**
+   * Greenhouse Spin: turn the room's square interior a quarter turn, clockwise
+   * (dir 1) or back (dir -1), with its tiles, the heroine and the planters
+   * hanging inside it. Turned planters hang still at their new anchors.
+   * Returns whether she was inside the room.
+   */
+  private turnGreenhouse(dir: 1 | -1): boolean {
+    const spin = this.wildwater?.spin
+    if (!spin) return false
+    const { left, top, size } = spin
+    const cols = this.stage.cols
+    const before: number[] = []
+    for (let j = 0; j < size; j++)
+      for (let i = 0; i < size; i++)
+        before.push(this.solid[(top + j) * cols + left + i]!)
+    for (let j = 0; j < size; j++)
+      for (let i = 0; i < size; i++) {
+        const ti = dir === 1 ? size - 1 - j : j
+        const tj = dir === 1 ? i : size - 1 - i
+        this.solid[(top + tj) * cols + left + ti] = before[j * size + i]!
+      }
+    const room = {
+      left: left * TILE,
+      top: top * TILE,
+      right: (left + size) * TILE,
+      bottom: (top + size) * TILE,
+    }
+    const cx = (room.left + room.right) / 2
+    const cy = (room.top + room.bottom) / 2
+    const turn = (x: number, y: number) =>
+      dir === 1
+        ? { x: cx - (y - cy), y: cy + (x - cx) }
+        : { x: cx + (y - cy), y: cy - (x - cx) }
+    const within = (x: number, y: number) =>
+      x >= room.left && x <= room.right && y >= room.top && y <= room.bottom
+    if (dir === 1) {
+      for (const p of this.platforms) {
+        if (p.kind !== 'planter') continue
+        const anchorX = p.baseX + p.w / 2
+        const anchorY = p.baseY - PLANTER_CHAIN
+        if (!within(anchorX, anchorY)) continue
+        this.turnedPlanters.set(p, { x: p.baseX, y: p.baseY })
+        const anchor = turn(anchorX, anchorY)
+        p.baseX = anchor.x - p.w / 2
+        p.baseY = anchor.y + PLANTER_CHAIN
+      }
+    } else {
+      for (const [p, home] of this.turnedPlanters) {
+        p.baseX = home.x
+        p.baseY = home.y
+      }
+      this.turnedPlanters.clear()
+    }
+    this.greenhouseTurned = dir === 1
+    const hero = this.hero
+    const middle = hero.y + TALL / 2
+    if (!within(hero.x, middle)) return false
+    const moved = turn(hero.x, middle)
+    hero.x = moved.x
+    hero.y = moved.y - TALL / 2
+    hero.vx = hero.vy = 0
+    this.ground = false
+    this.riding = null
+    this.climbing = false
+    this.settleHeroInOpenAir()
+    return true
+  }
+
+  /** After the room turns, nudge her body clear of any wall it overlaps. */
+  private settleHeroInOpenAir() {
+    const hero = this.hero
+    const fits = (x: number, y: number) => {
+      for (
+        let row = Math.floor(y / TILE);
+        row <= Math.floor((y + TALL - 1) / TILE);
+        row++
+      )
+        for (
+          let col = Math.floor((x - HALF) / TILE);
+          col <= Math.floor((x + HALF - 1) / TILE);
+          col++
+        )
+          if (isWall(this.solidAt(col, row))) return false
+      return true
+    }
+    if (fits(hero.x, hero.y)) return
+    for (let reach = 1; reach <= TILE * 2; reach++)
+      for (const [dx, dy] of [
+        [reach, 0],
+        [-reach, 0],
+        [0, -reach],
+        [0, reach],
+      ] as const)
+        if (fits(hero.x + dx, hero.y + dy)) {
+          hero.x += dx
+          hero.y += dy
+          return
+        }
   }
 
   private collectWildPearl() {
@@ -8531,6 +8691,156 @@ export class PlumberRun implements ArcadeGameInstance {
     if (phase === 4 && this.captainRefill) this.captainRefill.taken = true
   }
 
+  private get baronArena(): boolean {
+    return (
+      this.stage.code === '3-4' &&
+      this.locked &&
+      !this.autopilot &&
+      this.boss?.kind === 'slam'
+    )
+  }
+
+  /** The Overripe Baron wobbles and drips; in phase two he spits seeds. */
+  private baronTell(boss: Boss) {
+    this.baronTellTicks = 0
+    this.sound.play('warn')
+    if (this.baronPhase === 2) this.spitBaronSeeds(boss)
+  }
+
+  /** A seed for each sprout spot not yet growing, lobbed to land on it. */
+  private spitBaronSeeds(boss: Boss) {
+    const arena = BARON_ARENA
+    const floor = arena.floorRow * TILE
+    const mouthY = boss.y - 50
+    const t = BARON_SEED_FLIGHT
+    arena.sprouts.forEach((col, spot) => {
+      if (this.baronSprouts[spot]) return
+      if (this.baronSeeds.some((seed) => seed.spot === spot)) return
+      const x = (col + 0.5) * TILE
+      this.baronSeeds.push({
+        x: boss.x,
+        y: mouthY,
+        vx: (x - boss.x) / t,
+        vy: (floor - mouthY - (BARON_SEED_GRAVITY * t * (t + 1)) / 2) / t,
+        spot,
+      })
+    })
+    if (this.baronSeeds.length) this.sound.play('shoot')
+  }
+
+  /** A sprout's leaf cells: a low leaf west of its stalk, a high leaf on top. */
+  baronLeaves(spot: number): { col: number; row: number }[] {
+    const arena = BARON_ARENA
+    const col = arena.sprouts[spot]!
+    return [
+      { col: col - 3, row: arena.lowLeaf },
+      { col: col - 2, row: arena.lowLeaf },
+      { col: col - 1, row: arena.highLeaf },
+      { col, row: arena.highLeaf },
+      { col: col + 1, row: arena.highLeaf },
+    ]
+  }
+
+  private wiltBaronSprouts() {
+    for (const cell of this.baronLeafCells)
+      if (this.solid[cell] === SOLID_LEDGE) this.solid[cell] = SOLID_EMPTY
+    this.baronLeafCells.clear()
+    this.baronSprouts = this.baronSprouts.map(() => 0)
+    this.baronSeeds = []
+  }
+
+  /**
+   * The 3-4 arena (GEN2-WORLDS 3-castle). Phase one is the belly-slam. In
+   * phase two each tell spits seeds that sprout as leaf platforms, and each
+   * slam floods the floor with juice she must ride out up a sprout. In phase
+   * three he goes soft: stomps only bounce her, and the fight ends when a
+   * bounce carries her to the stem hanging from the roof.
+   */
+  private updateBaronArena() {
+    const boss = this.boss
+    if (!this.baronArena || !boss) return
+    const arena = BARON_ARENA
+    const hero = this.hero
+    const phase = 4 - boss.hp
+    if (phase !== this.baronPhase) {
+      this.baronPhase = phase
+      if (phase === 2) {
+        this.sound.play('warn')
+        this.taunt('Seeds! Climb a sprout before the juice floods!')
+        // The first volley comes as he reels, so the sprouts stand before
+        // his next slam; each tell after that replants any spot left bare.
+        this.spitBaronSeeds(boss)
+      }
+      if (phase >= 3) {
+        this.wiltBaronSprouts()
+        this.baronJuice = 0
+        this.waves = []
+      }
+      if (phase === 3) {
+        this.sound.play('boom')
+        this.taunt('Too soft to squash! Bounce up to my stem!')
+      }
+    }
+    if (boss.state === 'tell') this.baronTellTicks++
+    const floor = arena.floorRow * TILE
+    for (const seed of this.baronSeeds) {
+      seed.vy += BARON_SEED_GRAVITY
+      seed.x += seed.vx
+      seed.y += seed.vy
+      if (
+        Math.abs(seed.x - hero.x) < HALF + 4 &&
+        seed.y > hero.y &&
+        seed.y < hero.y + TALL
+      )
+        this.hurt(seed.vx < 0 ? -1 : 1)
+      if (seed.y >= floor) {
+        seed.y = floor
+        this.baronSprouts[seed.spot] = Math.max(
+          1,
+          this.baronSprouts[seed.spot]!,
+        )
+      }
+    }
+    this.baronSeeds = this.baronSeeds.filter((seed) => seed.y < floor)
+    this.baronSprouts.forEach((grown, spot) => {
+      if (!grown || grown > BARON_SPROUT_TICKS) return
+      this.baronSprouts[spot] = grown + 1
+      if (grown + 1 <= BARON_SPROUT_TICKS) return
+      for (const { col, row } of this.baronLeaves(spot)) {
+        if (this.solidAt(col, row)) continue
+        this.setSolid(col, row, SOLID_LEDGE)
+        this.baronLeafCells.add(row * this.stage.cols + col)
+      }
+      playPlumberCue(this.sound, 'spring')
+    })
+    if (this.baronJuice > 0) {
+      this.baronJuice--
+      if (
+        this.ground &&
+        !this.riding &&
+        Math.abs(hero.y + TALL - floor) < 2 &&
+        hero.x > (arena.gate + 1) * TILE
+      )
+        this.hurt(hero.x < boss.x ? -1 : 1)
+    }
+    if (
+      phase === 3 &&
+      boss.state !== 'hurt' &&
+      boss.state !== 'defeat' &&
+      this.baronStemReached()
+    )
+      this.hitBoss(false, false, true)
+  }
+
+  /** Her body is up at the stem's tip, by the roof. */
+  baronStemReached(): boolean {
+    const { col, row } = BARON_ARENA.stem
+    return (
+      Math.abs(this.hero.x - (col + 0.5) * TILE) < HALF + 6 &&
+      this.hero.y < (row + 1) * TILE
+    )
+  }
+
   private get bosunArena(): boolean {
     return this.stage.code === '2-f' && this.locked && !this.autopilot
   }
@@ -8604,6 +8914,7 @@ export class PlumberRun implements ArcadeGameInstance {
           boss.timer = boss.kind === 'chime' ? 80 : 60
           if (boss.kind === 'flange' || this.captainArena)
             this.sound.play('warn')
+          if (this.baronArena) this.baronTell(boss)
           if (boss.kind === 'burrow')
             boss.x = Math.max(left, Math.min(right, hero.x))
           if (boss.kind === 'spigot') {
@@ -8650,10 +8961,14 @@ export class PlumberRun implements ArcadeGameInstance {
           if (boss.y >= boss.floor) {
             boss.y = boss.floor
             boss.vy = 0
-            this.waves.push(
-              { x: boss.x - 28, y: boss.y, dir: -1 },
-              { x: boss.x + 28, y: boss.y, dir: 1 },
-            )
+            // Phase two's slam floods the floor with juice instead.
+            if (this.baronArena && this.baronPhase === 2)
+              this.baronJuice = BARON_ARENA.juiceTicks
+            else
+              this.waves.push(
+                { x: boss.x - 28, y: boss.y, dir: -1 },
+                { x: boss.x + 28, y: boss.y, dir: 1 },
+              )
             this.sound.play('boom')
             boss.state = 'recover'
             boss.timer = 130
@@ -8746,7 +9061,12 @@ export class PlumberRun implements ArcadeGameInstance {
       Math.abs(boss.x - hero.x) < HALF + 18 &&
       hero.y + TALL > top &&
       hero.y < boss.y
-    if (!close) {
+    // Standing up on a high leaf, she is above the Baron's belly.
+    const leafHigh =
+      this.baronArena &&
+      this.ground &&
+      hero.y + TALL <= BARON_ARENA.highLeaf * TILE + 1
+    if (!close || leafHigh) {
       if (
         boss.kind === 'pressure' &&
         boss.state === 'burst' &&
@@ -8756,6 +9076,16 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     const stomp = hero.vy > 0.5 && prevBottom <= top + 12
+    if (stomp && this.baronArena && this.baronPhase === 3) {
+      // Soft and bouncy: no squash, but a springfruit-high bounce.
+      hero.y = top - TALL
+      hero.vy = SPRING
+      this.sprung = true
+      this.ground = false
+      this.riding = null
+      playPlumberCue(this.sound, 'spring')
+      return
+    }
     if (stomp && boss.state === 'recover' && boss.kind !== 'flange') {
       hero.vy = -7.2
       this.hitBoss()
@@ -8767,6 +9097,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private bossAttack(boss: Boss) {
     boss.state = 'burst'
+    if (this.baronArena) this.baronTells.push(this.baronTellTicks)
     if (boss.kind === 'flange') {
       boss.timer = boss.hp > 1 ? 24 : 16
       const dir = this.hero.x < boss.x ? -1 : 1
@@ -8952,8 +9283,10 @@ export class PlumberRun implements ArcadeGameInstance {
     hero.x = boss.x + (hero.x < boss.x ? -1 : 1) * (half + HALF - 3)
   }
 
-  private hitBoss(roller = false, crate = false) {
+  private hitBoss(roller = false, crate = false, stem = false) {
     const boss = this.boss!
+    // Soft in phase three, the Baron only falls to a plucked stem.
+    if (this.baronArena && this.baronPhase === 3 && !stem) return
     // Old Pulpjaw is hurt only through his release valve, by a rebound.
     if (
       this.pulpjawDef &&
@@ -9549,7 +9882,14 @@ export class PlumberRun implements ArcadeGameInstance {
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
     if (p.kind === 'planter') {
-      if (this.wildwaterActive && this.wildwater?.greenhouseSpin)
+      // The autopilot and attract demo ride the planters hanging still.
+      if (this.autopilot || this.turnedPlanters.has(p))
+        return { x: p.baseX, y: p.baseY }
+      if (
+        this.wildwaterActive &&
+        this.wildwater?.greenhouseSpin &&
+        !this.wildwater.spin
+      )
         return { x: p.baseX, y: p.baseY }
       const angle = p.sign * Math.sin((t * Math.PI * 2) / 180) * 0.55
       return {
@@ -11449,6 +11789,16 @@ export class PlumberRun implements ArcadeGameInstance {
         g.restore()
       }
     }
+    const turn = this.greenhouseTurn
+    const spin = this.wildwater?.spin
+    if (turn && spin) {
+      // Greenhouse Spin: the room's quarter turn plays out around its middle.
+      const cx = (spin.left + spin.size / 2) * TILE
+      const cy = (spin.top + spin.size / 2) * TILE
+      g.translate(cx, cy)
+      g.rotate(-turn.dir * (turn.ticks / GREENHOUSE_TURN_TICKS) * (Math.PI / 2))
+      g.translate(-cx, -cy)
+    }
     this.renderTiles(g)
     this.renderRootcellar(g)
     if (this.highContrast) this.renderContrastEdges(g)
@@ -12591,14 +12941,23 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (p.kind === 'planter') {
-        const fixed = this.wildwaterActive && this.wildwater?.greenhouseSpin
+        const fixed =
+          this.turnedPlanters.has(p) ||
+          (this.wildwaterActive &&
+            this.wildwater?.greenhouseSpin &&
+            !this.wildwater.spin)
         const center = p.x + p.w / 2
+        const anchorX = p.baseX + p.w / 2
+        const anchorY = p.baseY - PLANTER_CHAIN
         g.strokeStyle = '#e0c483'
         g.lineWidth = 2
         g.beginPath()
-        g.moveTo(p.baseX + p.w / 2, p.baseY - 48)
+        g.moveTo(anchorX, anchorY)
         g.lineTo(center, p.y)
         g.stroke()
+        // The iron hook it hangs from.
+        g.fillStyle = '#5d4a3a'
+        g.fillRect(anchorX - 5, anchorY - 3, 10, 4)
         g.fillStyle = fixed ? '#e8bd63' : '#aa684a'
         g.fillRect(p.x, p.y, p.w, 8)
         g.fillStyle = '#75ab53'
@@ -14343,9 +14702,94 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  /** The Baron's arena, drawn in code: stem, sprouts, seeds and juice. */
+  private renderBaronArena(g: CanvasRenderingContext2D, boss: Boss) {
+    const arena = BARON_ARENA
+    const floor = arena.floorRow * TILE
+    const labels = [
+      'BELLY-SLAM',
+      'BELLY-SLAM',
+      'SEEDS · SPROUTS',
+      'SOFT · STEM',
+    ]
+    this.text(
+      g,
+      labels[this.baronPhase] ?? 'BELLY-SLAM',
+      boss.home,
+      floor - 150,
+      10,
+      '#ffd98a',
+    )
+    const stemX = (arena.stem.col + 0.5) * TILE
+    const tip = (arena.stem.row + 1) * TILE
+    const ripe = this.baronPhase === 3
+    g.strokeStyle = ripe ? '#9be36a' : '#5f8a3c'
+    g.lineWidth = ripe ? 5 : 4
+    g.beginPath()
+    g.moveTo(stemX, (arena.stem.row - 1) * TILE)
+    g.quadraticCurveTo(stemX + 6, tip - 12, stemX, tip)
+    g.stroke()
+    if (ripe) {
+      const glow = 0.45 + 0.35 * Math.sin(this.tick / 6)
+      g.fillStyle = `rgba(255, 236, 140, ${glow})`
+      g.beginPath()
+      g.arc(stemX, tip, 9, 0, Math.PI * 2)
+      g.fill()
+      this.text(g, 'STEM', stemX, tip + 18, 9, '#fff1a8')
+    }
+    this.baronSprouts.forEach((grown, spot) => {
+      if (!grown) return
+      const col = arena.sprouts[spot]!
+      const x = (col + 0.5) * TILE
+      const top = arena.highLeaf * TILE
+      const height = (floor - top) * Math.min(1, grown / BARON_SPROUT_TICKS)
+      g.strokeStyle = '#4f9a3a'
+      g.lineWidth = 3
+      g.beginPath()
+      g.moveTo(x, floor)
+      g.lineTo(x, floor - height)
+      g.stroke()
+      if (grown <= BARON_SPROUT_TICKS) return
+      g.fillStyle = '#78c850'
+      for (const leaf of this.baronLeaves(spot)) {
+        g.beginPath()
+        g.ellipse(
+          (leaf.col + 0.5) * TILE,
+          leaf.row * TILE + 3,
+          10,
+          4,
+          leaf.col < col ? -0.25 : 0.25,
+          0,
+          Math.PI * 2,
+        )
+        g.fill()
+      }
+    })
+    g.fillStyle = '#7a4a26'
+    for (const seed of this.baronSeeds) {
+      g.beginPath()
+      g.ellipse(seed.x, seed.y, 4, 3, seed.vx * 0.3, 0, Math.PI * 2)
+      g.fill()
+    }
+    const juiceWarning = this.baronPhase === 2 && boss.state === 'tell'
+    if (this.baronJuice > 0 || juiceWarning) {
+      const left = (arena.gate + 1) * TILE
+      const right = (this.stage.cols - 1) * TILE
+      const depth = this.baronJuice > 0 ? 9 : 2
+      g.fillStyle =
+        this.baronJuice > 0
+          ? 'rgba(255, 150, 60, 0.7)'
+          : 'rgba(255, 150, 60, 0.4)'
+      g.fillRect(left, floor - depth, right - left, depth)
+      if (juiceWarning)
+        this.text(g, 'JUICE · CLIMB A SPROUT', boss.home, floor - 132, 9)
+    }
+  }
+
   private renderBoss(g: CanvasRenderingContext2D) {
     const boss = this.boss!
     if (this.pulpjawDef) return this.renderPulpjaw(g, boss)
+    if (this.baronArena && boss.hp > 0) this.renderBaronArena(g, boss)
     if (this.bosunArena && boss.state === 'recover') {
       this.text(g, 'PLUGGED DRAIN', boss.home, boss.floor - 86, 10, '#99f5ff')
       this.text(

@@ -4,6 +4,7 @@ import { climbLightsOn } from './savePlumberCanopiesRoute'
 import {
   CAMPAIGN,
   CANOPY_TREETOP,
+  CONSERVATORY_GREENHOUSE,
   COPPER_HOUSE_LENGTH,
   COPPER_HOUSE_START,
   DRIP_PARLOUR,
@@ -24,12 +25,17 @@ import {
   PLUMBER_WILDWATER_MUSIC,
   PLUMBER_WORLD_MUSIC,
 } from '../arcade/games/savePlumberMusic'
-import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import {
+  GREENHOUSE_TURN_TICKS,
+  HERO_TALL,
+  PlumberRun,
+} from '../arcade/games/savePlumberPreview'
 import {
   readPlumberFile,
   validPlumberCloudSave,
 } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { driveGreenhouseSpin } from './savePlumberConservatoryRoute'
 
 const def = CAMPAIGN[0]!
 const wild = def.wildwater!
@@ -775,47 +781,46 @@ console.log('Save the Plumber Firefly Canopies Lights On: OK')
 
 const conservatory = CAMPAIGN.find((course) => course.code === '3-4')!
 const spin = conservatory.wildwater!
+const glassRoom = CONSERVATORY_GREENHOUSE
 assert.equal(spin.name, 'Greenhouse Spin')
 assert.ok(WILDWATER_COURSE_CODES.includes('3-4'))
+assert.deepEqual(spin.spin, glassRoom.spin, 'the square room turns')
 const greenhouseRun = new PlumberRun(options, { customLevel: conservatory })
+greenhouseRun.mode = 'play'
 frame(greenhouseRun)
+const inRoom = (platform: { baseX: number }) =>
+  platform.baseX >= glassRoom.left * TILE &&
+  platform.baseX <= glassRoom.right * TILE
 const planters = greenhouseRun.platforms.filter(
-  (platform) => platform.kind === 'planter',
+  (platform) => platform.kind === 'planter' && inRoom(platform),
 )
-assert.equal(planters.length, 2)
+assert.equal(planters.length, 3)
 assert.notDeepEqual(
   greenhouseRun.platformAt(planters[0]!, 0),
   greenhouseRun.platformAt(planters[0]!, 45),
   'planters swing on their chains before the tap',
 )
-walkTo(greenhouseRun, 8)
-frame(greenhouseRun, [], ['down'])
-assert.ok(greenhouseRun.activePipeRoom)
-walkTo(greenhouseRun, spin.tap.col)
-frame(greenhouseRun, [], ['x'])
-assert.ok(greenhouseRun.wildwaterActive)
-for (const planter of planters) {
-  assert.deepEqual(greenhouseRun.platformAt(planter, 0), {
-    x: planter.baseX,
-    y: planter.baseY,
-  })
-  assert.deepEqual(
-    greenhouseRun.platformAt(planter, 45),
-    greenhouseRun.platformAt(planter, 0),
-    'the tap aligns the moving planters as stairs',
-  )
-}
-jumpTo(greenhouseRun, 29, 8)
-jumpTo(greenhouseRun, 35, 5)
-// Walk to the planter's far end before the short jump under the low roof.
-walkTo(greenhouseRun, 37)
-jumpTo(greenhouseRun, 39, 4)
-walkTo(greenhouseRun, spin.pearl.col)
-assert.ok(greenhouseRun.pearls.has('3-4'))
-assert.equal(greenhouseRun.wildwaterActive, false)
-assert.notDeepEqual(
-  greenhouseRun.platformAt(planters[0]!, 0),
-  greenhouseRun.platformAt(planters[0]!, 45),
+// The real-input route: tap, the quarter turn, the planter stair, the shelf
+// and the Pearl, the turn back and out of the pipe.
+const turn = driveGreenhouseSpin(greenhouseRun)
+assert.equal(turn.turnFrames, GREENHOUSE_TURN_TICKS, 'the turn plays out')
+assert.deepEqual(
+  turn.stairs,
+  glassRoom.stairs.map(({ col, row }) => ({ x: col, y: row })),
+  'the turned planters hang as a stair from the floor',
 )
+assert.equal(turn.ridden.size, 3, 'she climbs each stair planter')
+assert.equal(turn.shelfFeet, glassRoom.shelf.row * TILE, 'the trellis shelf')
+assert.ok(turn.pearl && greenhouseRun.pearls.has('3-4'))
+assert.equal(turn.returnTurnFrames, GREENHOUSE_TURN_TICKS, 'it turns back')
+assert.equal(greenhouseRun.wildwaterActive, false)
+assert.equal(greenhouseRun.greenhouseTurned, false)
+for (const planter of planters)
+  assert.notDeepEqual(
+    greenhouseRun.platformAt(planter, 0),
+    greenhouseRun.platformAt(planter, 45),
+    'back home, the planters swing again',
+  )
+assert.ok(turn.out, 'out of the pipe')
 assert.equal(greenhouseRun.deaths, 0)
 console.log('Save the Plumber Greenhouse Spin planters: OK')

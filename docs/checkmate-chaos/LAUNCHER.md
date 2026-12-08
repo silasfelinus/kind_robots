@@ -77,3 +77,14 @@ Shared uses the public three-card pool with canonical revisioned turns.
 All three reuse private friend invitations, CPU continuation and replay.
 Orthodox draw claims are offered only when the engine validates them.
 The public row is identical for both players and never contains future draws.
+
+### Draw agreement and in-app notices
+
+Two human participants can offer, accept or decline a draw during battle.
+Offers are revision-bound and expire on any accepted move. Agreement is an
+authoritative terminal envelope with both seat IDs and the final engine
+revision; replay retains the actual board history. CPU matches use ordinary
+engine draw rules. The existing notification inbox receives private invite,
+acceptance, turn, draw-offer and finish notices after committed transitions.
+No notification is sent on duplicate command retries. Delivery is best effort;
+reconnect and the match inbox remain authoritative.

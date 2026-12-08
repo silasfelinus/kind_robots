@@ -26,6 +26,8 @@ export interface OnlineMatch {
   record: RecordData | null
   resignedSeat: string | null
   deckSelections?: Record<string, DeckSelection>
+  drawOffer?: { seatId: string; revision: number }
+  agreedDraw?: { revision: number; offeredBy: string; acceptedBy: string }
 }
 export interface StoredOnlineMatch {
   revision: number
@@ -80,6 +82,13 @@ function requireRules(resolve: ResolveRules, match: OnlineMatch): Rules {
 }
 const RECAP_LIMIT = 12
 const REPLAY_LIMIT = 256
+
+export type ChessMatchNotice = {
+  userId: number
+  actorId: number
+  matchId: string
+  kind: 'invite' | 'accepted' | 'turn' | 'finished' | 'draw-offer'
+}
 
 type RecapEntry = {
   revision: number
@@ -184,7 +193,12 @@ function projection(
           : (game?.status ?? 'waiting'),
     board: game?.board ?? null,
     legalActions: match.status === 'playing' ? (game?.legalActions ?? []) : [],
-    result: game?.result ?? null,
+    result: match.agreedDraw
+      ? { kind: 'draw', reason: 'agreement' }
+      : (game?.result ?? null),
+    ...(match.game.startsWith('checkmate-chaos-')
+      ? { drawOffer: match.drawOffer ?? null }
+      : {}),
     resignedSeat: match.resignedSeat,
   }
 }
@@ -197,7 +211,34 @@ export function onlineMatchService(
   store: OnlineMatchStore,
   resolve: ResolveRules,
   resolveDeck?: (user: number, selection: DeckSelection) => Promise<string[]>,
+  notify?: (notice: ChessMatchNotice) => Promise<void>,
 ) {
+  async function notice(
+    match: OnlineMatch,
+    actor: number,
+    kind: ChessMatchNotice['kind'],
+    recipients?: readonly number[],
+  ) {
+    if (!notify || !match.game.startsWith('checkmate-chaos-')) return
+    for (const seat of match.config.seats) {
+      if (
+        seat.kind !== 'human' ||
+        seat.userId === actor ||
+        (recipients && !recipients.includes(seat.userId))
+      )
+        continue
+      try {
+        await notify({
+          userId: seat.userId,
+          actorId: actor,
+          matchId: match.id,
+          kind,
+        })
+      } catch {
+        // A committed match transition must not be retried for a failed alert.
+      }
+    }
+  }
   async function load(id: string, user: number) {
     const row = await store.get(id)
     if (!row || !member(row.match, user)) return fail('not-found')
@@ -259,6 +300,7 @@ export function onlineMatchService(
       resignedSeat: null,
     }
     await store.create(match)
+    await notice(match, owner, 'invite')
     return projection({ revision: 0, match }, owner, resolve)
   }
   async function get(id: string, user: number, since = 0) {
@@ -278,7 +320,9 @@ export function onlineMatchService(
     if (row.match.status !== 'lobby') return fail('not-ready')
     const next = structuredClone(row.match)
     next.accepted.push(user)
-    return projection(await commit(row, next), user, resolve)
+    const committed = await commit(row, next)
+    await notice(next, user, 'accepted', [next.owner])
+    return projection(committed, user, resolve)
   }
   async function selectDeck(
     id: string,
@@ -333,17 +377,40 @@ export function onlineMatchService(
     next.status = 'playing'
     await commit(row, next)
     await drainCpu(id)
+    await notifyActive(id, user)
     return get(id, user)
   }
   function afterMove(match: OnlineMatch, record: RecordData, rules: Rules) {
     return {
       ...match,
       record,
+      drawOffer: undefined,
       status:
         rules.terminalResult(record.state) === null
           ? ('playing' as const)
           : ('finished' as const),
     }
+  }
+  async function notifyActive(id: string, actor: number) {
+    if (!notify) return
+    const row = await store.get(id)
+    if (!row?.match.record || !row.match.game.startsWith('checkmate-chaos-'))
+      return
+    const match = row.match
+    if (match.status === 'finished') {
+      await notice(match, actor, 'finished')
+      return
+    }
+    if (match.status !== 'playing') return
+    const active = requireRules(resolve, match).activeSeats(match.record!.state)
+    await notice(
+      match,
+      actor,
+      'turn',
+      match.config.seats.flatMap((seat) =>
+        seat.kind === 'human' && active.includes(seat.id) ? [seat.userId] : [],
+      ),
+    )
   }
   async function command(
     id: string,
@@ -357,6 +424,7 @@ export function onlineMatchService(
       const match = row.match
       if (
         !match.record ||
+        match.agreedDraw ||
         (match.status !== 'playing' && match.status !== 'finished')
       )
         return fail('not-ready')
@@ -385,6 +453,7 @@ export function onlineMatchService(
         )
       ) {
         await drainCpu(id)
+        await notifyActive(id, user)
         return get(id, user, input.expectedRevision)
       }
     }
@@ -410,6 +479,59 @@ export function onlineMatchService(
       )
     }
   }
+  async function draw(
+    id: string,
+    user: number,
+    action: 'offer-draw' | 'accept-draw' | 'decline-draw',
+    expectedStorageRevision: number,
+  ) {
+    const row = await load(id, user)
+    const match = row.match
+    const seat = member(match, user)!
+    if (
+      !match.game.startsWith('checkmate-chaos-') ||
+      match.config.seats.length !== 2 ||
+      match.config.seats.some((entry) => entry.kind !== 'human') ||
+      !match.record
+    )
+      return fail('not-ready')
+    if (action === 'accept-draw' && match.agreedDraw?.acceptedBy === seat.id)
+      return projection(row, user, resolve)
+    if (match.status !== 'playing') return fail('not-ready')
+    if (row.revision !== expectedStorageRevision) return fail('conflict')
+    // A draft is not a battle. Only permit a draw after setup is complete.
+    const rules = requireRules(resolve, match)
+    const view = rules.playerView(match.record.state, seat.id) as {
+      phase?: string
+    }
+    if (view.phase !== 'battle') return fail('not-ready')
+    const next = structuredClone(match)
+    const offer = match.drawOffer
+    if (action === 'offer-draw') {
+      if (offer) return fail('not-ready')
+      next.drawOffer = { seatId: seat.id, revision: match.record.revision }
+    } else {
+      if (
+        !offer ||
+        offer.seatId === seat.id ||
+        offer.revision !== match.record.revision
+      )
+        return fail('not-ready')
+      delete next.drawOffer
+      if (action === 'accept-draw') {
+        next.agreedDraw = {
+          revision: match.record.revision,
+          offeredBy: offer.seatId,
+          acceptedBy: seat.id,
+        }
+        next.status = 'finished'
+      }
+    }
+    const committed = await commit(row, next)
+    if (action === 'offer-draw') await notice(next, user, 'draw-offer')
+    if (action === 'accept-draw') await notice(next, user, 'finished')
+    return projection(committed, user, resolve)
+  }
   async function resign(id: string, user: number) {
     const row = await load(id, user)
     if (row.match.status === 'resigned') return projection(row, user, resolve)
@@ -419,8 +541,11 @@ export function onlineMatchService(
       ...row.match,
       status: 'resigned',
       resignedSeat: member(row.match, user)!.id,
+      drawOffer: undefined,
     }
-    return projection(await commit(row, next), user, resolve)
+    const committed = await commit(row, next)
+    await notice(next, user, 'finished')
+    return projection(committed, user, resolve)
   }
   async function rematch(
     id: string,
@@ -450,6 +575,7 @@ export function onlineMatchService(
     start,
     command,
     drainCpu,
+    draw,
     resign,
     rematch,
   }

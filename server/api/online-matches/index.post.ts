@@ -39,6 +39,18 @@ export default defineEventHandler(async (event) => {
           success: true,
           data: await sharedOnlineMatches.accept(input.id, user),
         }
+      case 'offer-draw':
+      case 'accept-draw':
+      case 'decline-draw':
+        return {
+          success: true,
+          data: await sharedOnlineMatches.draw(
+            input.id,
+            user,
+            input.action,
+            input.expectedStorageRevision,
+          ),
+        }
       case 'select-deck':
         return {
           success: true,

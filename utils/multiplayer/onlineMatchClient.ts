@@ -15,6 +15,7 @@ export interface OnlineMatchSummary {
   resignedSeat: string | null
   deckSelection?: { kind: 'starter' | 'saved'; id: string } | null
   decksReady?: boolean
+  drawOffer?: { seatId: string; revision: number } | null
 }
 export interface OnlineRecapEntry {
   revision: number
@@ -35,6 +36,11 @@ export interface OnlineMatchView<B, C> extends OnlineMatchSummary {
 }
 type Friend = { id: number; username: string; avatarImage?: string | null }
 export type OnlineMatchRequest =
+  | {
+      action: 'offer-draw' | 'accept-draw' | 'decline-draw'
+      id: string
+      expectedStorageRevision: number
+    }
   | { action: 'create'; game: string; opponents: (number | 'cpu')[] }
   | {
       action: 'select-deck'
@@ -223,6 +229,14 @@ export function createOnlineMatchClient<B, C>(
   function create(opponents: (number | 'cpu')[]) {
     return send({ action: 'create', game, opponents })
   }
+  function draw(action: 'offer-draw' | 'accept-draw' | 'decline-draw') {
+    if (!current.value) return Promise.resolve(false)
+    return send({
+      action,
+      id: current.value.id,
+      expectedStorageRevision: current.value.storageRevision,
+    })
+  }
   function selectDeck(selection: { kind: 'starter' | 'saved'; id: string }) {
     if (!current.value) return Promise.resolve(false)
     return send({ action: 'select-deck', id: current.value.id, selection })
@@ -283,6 +297,7 @@ export function createOnlineMatchClient<B, C>(
     open,
     create,
     lifecycle,
+    draw,
     selectDeck,
     command,
     close,

@@ -1811,8 +1811,10 @@ function pushSaveStatus(instance: ArcadePlayableInstance | null) {
 /** Free a WebGL game's GPU, physics and audio resources (2D games hold none). */
 function retire(instance: ArcadePlayableInstance | null) {
   // Goals earned in a game left unfinished still count.
-  if (!isRainbowReplay.value && instance?.mastered?.length)
-    store.recordMastery(props.slug, instance.mastered)
+  if (
+    !isRainbowReplay.value && instance && instance !== demoGame &&
+    spectrumRunOwner === (useUserStore().authenticatedUserId ?? null) && instance.mastered?.length
+  ) store.recordMastery(props.slug, instance.mastered)
   if (
     !isRainbowReplay.value &&
     instance &&
@@ -3027,20 +3029,12 @@ const userForArcade = useUserStore()
 watch(
   () => [userForArcade.authenticatedUserId, userForArcade.token] as const,
   ([owner], [previousOwner]) => {
-    if (
-      props.slug !== 'superkate-spectrum' &&
-      props.slug !== 'save-the-plumber' &&
-      !campaignKeysFor(props.slug).length
-    )
-      return
     if (owner !== previousOwner) {
       releaseInterruptedInput()
       void boot()
-    } else if (props.slug === 'superkate-spectrum') {
-      void store.syncSuperkateCareer()
-    } else if (props.slug === 'save-the-plumber') {
-      store.retryPlumberCareer()
     } else {
+      if (props.slug === 'superkate-spectrum') void store.syncSuperkateCareer()
+      if (props.slug === 'save-the-plumber') store.retryPlumberCareer()
       void store.syncCampaignSlots(props.slug)
     }
   },

@@ -28,6 +28,7 @@
           type="button"
           class="sf-city-select"
           :aria-pressed="selected === location.id"
+          :disabled="readOnly"
           :aria-label="
             location.title +
             ', ' +
@@ -35,7 +36,10 @@
             ', ' +
             sfActivityCapacity(location.id, seats) +
             ' reward spaces' +
-            (incidentLane === location.id ? ', active Doom incident' : '')
+            (incidentLane === location.id ? ', active Doom incident' : '') +
+            (readTokens(location.id) === undefined
+              ? ''
+              : ', psychic read: ' + readTokens(location.id) + ' rival tokens')
           "
           @click="emit('select', location.id)"
         >
@@ -98,6 +102,14 @@
               >
             </span>
             <span
+              v-if="readTokens(location.id) !== undefined"
+              class="sf-city-psychic"
+              data-testid="superfamous-psychic-tokens"
+            >
+              <span aria-hidden="true">✦</span> Read:
+              {{ readTokens(location.id) }}
+            </span>
+            <span
               v-if="allocation(location.id)"
               :key="`${allocation(location.id)?.tokens ?? 0}:${allocation(location.id)?.armor ?? 0}`"
               class="sf-city-bid"
@@ -149,6 +161,8 @@ const props = defineProps<{
   selected: SfActivityId | null
   restoredLanes?: readonly SfActivityId[]
   reducedMotion?: boolean
+  readOnly?: boolean
+  psychicTokens?: readonly { id: SfActivityId; tokens: number }[]
   incidentLane?: SfActivityId
   overlays?: ReturnType<typeof sfVillainView>['overlays']
 }>()
@@ -162,6 +176,8 @@ function overlayArt(id: SfActivityId) {
     ? (artStore.formArt(item.npc, 2, 'villain').url ?? item.art)
     : artStore.src('card-threat-front')
 }
+const readTokens = (id: SfActivityId) =>
+  props.psychicTokens?.find((entry) => entry.id === id)?.tokens
 const allocation = (id: SfActivityId) =>
   props.allocations.find((entry) => entry.id === id)
 function threatIcon(id: SfActivityId): SfBoardArtKey {
@@ -179,6 +195,17 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.sf-city-psychic {
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+  padding: 0.1rem 0.3rem;
+  border: 1px solid #c7a3ff;
+  border-radius: 0.3rem;
+  background: #31204e;
+  color: #f5e9ff;
+  animation: sf-piece-place 420ms ease-out;
+}
 .sf-city-bid {
   animation: sf-piece-place 180ms ease-out;
 }
@@ -193,11 +220,12 @@ onMounted(() => {
     opacity: 1;
   }
 }
-[data-reduced-motion='true'] :is(.sf-city-bid, .is-restored) {
+[data-reduced-motion='true'] :is(.sf-city-bid, .sf-city-psychic, .is-restored) {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .sf-city-bid,
+  .sf-city-psychic,
   .sf-city-location.is-restored {
     animation: none;
   }

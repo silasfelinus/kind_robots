@@ -64,6 +64,10 @@ export type MazeRoom = {
    * direction once per visit, the first time she crosses it.
    */
   flips?: readonly number[]
+  /** Cider House: neither door leads on until the chipped haunt passes one. */
+  sealed?: true
+  /** Cider House Test: the chipped haunt never waits and the decoy trails it. */
+  chase?: true
 }
 
 export type WildwaterDef = {
@@ -367,8 +371,15 @@ export type StageDef = {
   wildwater?: WildwaterDef
   /** Connected Hush House rooms; their rising drips identify the forward door. */
   mazeRooms?: readonly MazeRoom[]
-  /** Cider House doors ferment when the chipped haunt reaches its door. */
+  /** Cider House doors ferment whenever a teacup haunt passes through one. */
   fermentDoors?: true
+  /**
+   * The chipped haunt's one detour per life (3-h Gear): in maze room `room`
+   * it first drifts down the pipe hatch at column `hatch`, which only carries
+   * her while its trail is fresh, and circles the attic Gear. It gives up and
+   * comes back out after `ticks` unless she follows it.
+   */
+  ciderDetour?: { room: number; hatch: number; ticks: number }
   /** Storm gusts rotate a lighthouse room's lens to illuminate its doors. */
   lighthouseLens?: true
   /** A roof hatch over a lens room that opens on the beam's nth turn. */
@@ -3189,39 +3200,204 @@ export const DRIP_PARLOUR: StageDef = {
   }),
 }
 
-/** The chipped cup crosses the next door at tick 96 of each visit cycle. */
-export const CIDER_DOOR_CYCLE = 360
+/** Ticks for the chipped cup to reach a compact room's door after she enters. */
 export const CIDER_GUIDE_CROSSING = 96
+/** Ticks for the decoy to scramble a compact room's other door. */
 export const CIDER_DECOY_CROSSING = 160
+/** Ticks for the chipped cup's dip down the attic hatch on its detour. */
+export const CIDER_HATCH_CROSSING = 60
+/** Gallery speeds (px per tick): the guide outpaces her, the decoy trails. */
+export const CIDER_GALLERY_SPEED = 3.6
+export const CIDER_DECOY_SPEED = 2.2
+/** The Test chase: the guide crosses each door this long after the last. */
+export const CIDER_CHASE_CROSSING = 75
+/** ...and the decoy scrambles the same door this long after the guide. */
+export const CIDER_CHASE_LAG = 45
 
-export function ciderDoorCue(room: MazeRoom, elapsed: number) {
-  const cycle = Math.floor(elapsed / CIDER_DOOR_CYCLE)
-  const phase = elapsed % CIDER_DOOR_CYCLE
-  const previous = hushDrip(room, cycle)
-  const next = hushDrip(room, cycle + 1)
-  return {
-    phase,
-    next,
-    forward: phase < CIDER_GUIDE_CROSSING ? previous : next,
-    decoyScrambled: phase >= CIDER_DECOY_CROSSING,
-  }
+/** A long Cider House gallery and the furniture she must clear along it. */
+export type CiderGallery = MazeRoom & {
+  /** Barrel stacks: room-relative column and height in tiles. */
+  barrels: readonly (readonly [number, 1 | 2 | 3])[]
+  /** Open mash vats: room-relative first column and width in tiles. */
+  vats?: readonly (readonly [number, number])[]
 }
+
+/**
+ * Three sealed galleries between the still passage and the Test. Neither
+ * door of a gallery leads on until the chipped cup flies its length and
+ * through the far door, and the decoy chases her down the gallery to
+ * scramble that door if she dawdles.
+ */
+export const CIDER_GALLERIES: readonly CiderGallery[] = [
+  {
+    name: 'Rack Cellar',
+    col: 168,
+    width: 350,
+    entry: 12,
+    drip: 'right',
+    sealed: true,
+    barrels: [
+      [30, 1],
+      [52, 2],
+      [71, 1],
+      [95, 2],
+      [118, 1],
+      [136, 1],
+      [160, 2],
+      [183, 1],
+      [205, 2],
+      [229, 1],
+      [247, 2],
+      [270, 1],
+      [292, 2],
+      [314, 1],
+    ],
+  },
+  {
+    name: 'Apple Loft',
+    col: 518,
+    width: 350,
+    entry: 338,
+    drip: 'left',
+    sealed: true,
+    barrels: [
+      [320, 1],
+      [298, 2],
+      [279, 3],
+      [255, 1],
+      [236, 2],
+      [212, 3],
+      [190, 1],
+      [171, 2],
+      [148, 3],
+      [126, 1],
+      [104, 2],
+      [83, 3],
+      [60, 1],
+      [38, 2],
+    ],
+  },
+  {
+    name: 'Press Gallery',
+    col: 868,
+    width: 350,
+    entry: 12,
+    drip: 'right',
+    sealed: true,
+    barrels: [
+      [56, 1],
+      [99, 2],
+      [143, 1],
+      [188, 2],
+      [232, 1],
+      [277, 2],
+      [318, 1],
+    ],
+    vats: [
+      [34, 2],
+      [77, 3],
+      [120, 2],
+      [166, 3],
+      [210, 2],
+      [255, 3],
+      [300, 2],
+    ],
+  },
+]
+
+/** The attic still: hatch, return pipe, mash vat, ladder, ledge and Gear. */
+export const CIDER_ATTIC = {
+  room: 3,
+  hatch: 81,
+  pipe: 147,
+  vat: { from: 150, to: 152 },
+  ladder: 155,
+  ledge: { row: 17, from: 156, to: 163 },
+  gear: { col: 159, row: 16 },
+} as const
 
 const CIDER_ROOMS: readonly MazeRoom[] = [
   { name: 'Orchard Vestibule', col: 0, drip: 'right' },
   { name: 'Fermentation Hall', col: 24, drip: 'left' },
   { name: 'Vat Room', col: 48, drip: 'right' },
   { name: 'Cider Still Passage', col: 72, drip: 'left' },
-  { name: 'Barrel Gallery', col: 96, drip: 'right' },
-  { name: 'Pressing Parlour', col: 120, drip: 'left' },
+  ...CIDER_GALLERIES,
+  // The Test: a six-door chase. The guide flies on without waiting and the
+  // decoy dives through each door after it, scrambling it two rooms back.
+  { name: 'Barrel Gallery', col: 96, drip: 'right', sealed: true, chase: true },
+  {
+    name: 'Pressing Parlour',
+    col: 120,
+    drip: 'left',
+    sealed: true,
+    chase: true,
+  },
+  { name: 'Cooperage', col: 1218, drip: 'left', sealed: true, chase: true },
+  {
+    name: 'Bottling Room',
+    col: 1242,
+    drip: 'right',
+    sealed: true,
+    chase: true,
+  },
+  {
+    name: 'Corking Closet',
+    col: 1266,
+    drip: 'left',
+    sealed: true,
+    chase: true,
+  },
+  { name: 'Tasting Room', col: 1290, drip: 'right', sealed: true, chase: true },
 ]
 
-/** Six fermenting doors, with a sealed attic still and a checkpoint at the vats. */
+function ciderCell(col: number, row: number): string {
+  const room = CIDER_ROOMS.find(
+    (each) => col >= each.col && col < each.col + hushRoomWidth(each),
+  )
+  const gallery = CIDER_GALLERIES.find((each) => each === room)
+  const local = room ? col - room.col : -1
+  const vat = gallery?.vats?.some(
+    ([from, width]) => local >= from && local < from + width,
+  )
+  if (row >= HUSH_FLOOR_ROW) return vat && row <= 22 ? 'w' : 'B'
+  if (row === 7) return 'B'
+  if (row < HUSH_CEILING_ROW) return '.'
+  if (!room)
+    return col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23
+      ? 'B'
+      : '.'
+  if (local === 0 || local === hushRoomWidth(room) - 1) return 'B'
+  if (!gallery) return '.'
+  for (const [at, tall] of gallery.barrels) {
+    if (local === at && row >= HUSH_FLOOR_ROW - tall) return 'B'
+    // A rack above each tall stack: reached only from the stack's top.
+    if (tall > 1 && local >= at - 2 && local <= at + 3) {
+      const rack = HUSH_FLOOR_ROW - tall - 4
+      if (row === rack) return '='
+      if (row === rack - 1 && (local - at) % 2 !== 0) return 'o'
+    }
+  }
+  const clear = (span: number) =>
+    gallery.barrels.every(([at]) => Math.abs(local - at) > span) &&
+    !(gallery.vats ?? []).some(
+      ([from, width]) => local >= from - span && local < from + width + span,
+    )
+  if (row === 20 && local > 20 && local < hushRoomWidth(room) - 20)
+    if (local % 17 === 0 && clear(2)) return 'o'
+  return '.'
+}
+
+/**
+ * Twelve fermenting rooms: four that teach the chipped guide, the sub-area
+ * attic still behind its one detour, three long galleries and the six-door
+ * chase Test before the normal exit. A checkpoint stands in the Vat Room.
+ */
 export const HOLLOW_CIDER_HOUSE: StageDef = {
   code: '3-h',
   name: 'Hollow Cider House',
   mazeRooms: CIDER_ROOMS,
   fermentDoors: true,
+  ciderDetour: { room: CIDER_ATTIC.room, hatch: CIDER_ATTIC.hatch, ticks: 300 },
   wildwater: {
     name: 'Bubbling Over',
     tap: { col: 52, row: HUSH_FLOOR_ROW },
@@ -3230,30 +3406,32 @@ export const HOLLOW_CIDER_HOUSE: StageDef = {
     bubbling: { from: 49, to: 70, top: 16, bottom: 20, rise: 90 },
   },
   rows: Array.from({ length: 24 }, (_, row) => {
-    const line: string[] = Array.from({ length: 168 }, (_, col) => {
-      if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
-      if (
-        row >= HUSH_CEILING_ROW &&
-        (col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23)
-      )
-        return 'B'
-      return '.'
-    })
+    const line: string[] = Array.from({ length: 1314 }, (_, col) =>
+      ciderCell(col, row),
+    )
     if (row === 20) {
       line[12] = '@'
       line[60] = 'K'
       for (const col of [8, 31, 56, 80, 103, 127]) line[col] = 'o'
+      for (const room of CIDER_ROOMS.slice(-4)) line[room.col + 9] = 'o'
     }
     if (row === HUSH_FLOOR_ROW) {
-      line[81] = 'D'
+      line[CIDER_ATTIC.hatch] = 'D'
       for (let col = 145; col < 167; col++) line[col] = '#'
-      line[147] = 'E'
+      line[CIDER_ATTIC.pipe] = 'E'
     }
-    if (row >= 17 && row <= 20) line[155] = '|'
-    if (row === 17) for (let col = 156; col <= 163; col++) line[col] = '='
-    if (row === 16) {
+    // The still's open mash vat: she jumps it on the way to the ladder.
+    if (row === HUSH_FLOOR_ROW || row === 22)
+      for (let col = CIDER_ATTIC.vat.from; col <= CIDER_ATTIC.vat.to; col++)
+        line[col] = 'w'
+    if (row >= CIDER_ATTIC.ledge.row && row <= 20)
+      line[CIDER_ATTIC.ladder] = '|'
+    if (row === CIDER_ATTIC.ledge.row)
+      for (let col = CIDER_ATTIC.ledge.from; col <= CIDER_ATTIC.ledge.to; col++)
+        line[col] = '='
+    if (row === CIDER_ATTIC.gear.row) {
       line[157] = 'o'
-      line[159] = '*'
+      line[CIDER_ATTIC.gear.col] = '*'
       line[162] = 'o'
     }
     return line.join('')

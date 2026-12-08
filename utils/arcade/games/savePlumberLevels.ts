@@ -120,6 +120,11 @@ export type WildwaterDef = {
   /** Roll the sealed Drydock hull; gravity reverses until its Pearl. */
   hullRoll?: boolean
   lightsOn?: boolean
+  /**
+   * Sleeping spring hares (3-3 Lights On): unseen in the dark, they wake on
+   * these cells when the lights come on and vanish again when they go out.
+   */
+  hares?: { col: number; row: number }[]
   lampOut?: { shades: { col: number; row: number }[] }
   tilt?: {
     ramps: { col: number; row: number }[]
@@ -498,7 +503,26 @@ export type StageDef = {
   /** Optional solid steps powered by a cleared Valve Chapel. */
   switchBlocks?: { chapel: string; row: number; from: number; to: number }[]
   chapelCache?: true
-  fireflies?: { col: number; row: number; count: 1 | 3 | 4; blue?: true }[]
+  fireflies?: {
+    col: number
+    row: number
+    count: 1 | 3 | 4
+    blue?: true
+    /**
+     * Cells the swarm flits on to, in order, each time she comes within
+     * three tiles of where it hovers (3-3's blue firefly leads to a secret).
+     */
+    trail?: { col: number; row: number }[]
+  }[]
+  /**
+   * Ziplines: a cable from `from` down to `to` (tile cells, where her hands
+   * hold). Walking or jumping into the handle at `from` hooks her on; she
+   * slides along it, speeding up downhill, and lets go at `to` or on A.
+   */
+  ziplines?: {
+    from: { col: number; row: number }
+    to: { col: number; row: number }
+  }[]
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
   /**
@@ -2196,6 +2220,515 @@ const ROOTCELLAR_CELLARS = [
   '########################################################################..................................#####.................................................###############################################################################################################################################################################################################################################www##########################################################################################################..............................................................##################################################################################################################################################',
 ]
 
+/**
+ * Firefly Canopies' long expedition (GEN2-WORLDS 3-3), spliced into the Gen-1
+ * spine at CANOPY_START, before its last clearing and goal. Dark groves, each
+ * a different mix of root steps, pits, canopy ledges, moss lanterns and spring
+ * hares, string together four set pieces: the dark canopy drop that hides the
+ * Golden Gear (a moss lantern's glow is the tell), the treehouse village whose
+ * houses are linked by ziplines over a ravine, the lantern bridge (the mid
+ * checkpoint) and the false-swarm crossing Test. Swarms of exactly three
+ * fireflies hover over every safe landing; a swarm of four marks a pit.
+ */
+export const CANOPY_START = 330
+const CANOPY_GROVE_WIDTH = 120
+type CanopyGrove = {
+  name: string
+  /** Floor row of each 24-column step. */
+  floors: readonly [number, number, number, number, number]
+  /** Pit width opening each step (the first never has one). */
+  gaps: readonly [0, number, number, number, number]
+  /** A one-way canopy ledge (step index) with a token row above it. */
+  ledge: number
+  /** Step whose head-high roots she crawls under, or -1. */
+  crawl: number
+  /** The gap a swarm of four hovers over. */
+  lure: number
+  foes: readonly { step: number; kind: 'l' | 'h' }[]
+}
+export const CANOPY_GROVES: readonly CanopyGrove[] = [
+  {
+    name: 'Glowworm hollow',
+    floors: [21, 19, 19, 17, 21],
+    gaps: [0, 3, 0, 4, 3],
+    ledge: 2,
+    crawl: -1,
+    lure: 1,
+    foes: [{ step: 2, kind: 'l' }],
+  },
+  {
+    name: 'Mossback roots',
+    floors: [21, 21, 18, 20, 21],
+    gaps: [0, 0, 3, 3, 0],
+    ledge: 1,
+    crawl: 4,
+    lure: 3,
+    foes: [{ step: 1, kind: 'l' }],
+  },
+  {
+    name: 'Hare warren',
+    floors: [21, 20, 18, 18, 21],
+    gaps: [0, 4, 0, 3, 4],
+    ledge: 3,
+    crawl: -1,
+    lure: 4,
+    foes: [{ step: 2, kind: 'h' }],
+  },
+  {
+    name: 'Lantern copse',
+    floors: [21, 19, 17, 19, 21],
+    gaps: [0, 3, 3, 3, 3],
+    ledge: 0,
+    crawl: -1,
+    lure: 2,
+    foes: [
+      { step: 1, kind: 'l' },
+      { step: 3, kind: 'l' },
+    ],
+  },
+  {
+    name: 'Rootknot steps',
+    floors: [21, 18, 18, 20, 21],
+    gaps: [0, 2, 4, 0, 3],
+    ledge: 3,
+    crawl: 0,
+    lure: 2,
+    foes: [{ step: 4, kind: 'h' }],
+  },
+  {
+    name: 'Owl hollow',
+    floors: [21, 20, 17, 17, 21],
+    gaps: [0, 3, 3, 0, 4],
+    ledge: 1,
+    crawl: 3,
+    lure: 4,
+    foes: [{ step: 3, kind: 'l' }],
+  },
+  {
+    name: 'Bramble dip',
+    floors: [21, 21, 19, 21, 19],
+    gaps: [0, 4, 0, 4, 3],
+    ledge: 2,
+    crawl: -1,
+    lure: 3,
+    foes: [{ step: 2, kind: 'h' }],
+  },
+  {
+    name: 'Sap terraces',
+    floors: [21, 19, 17, 18, 21],
+    gaps: [0, 0, 3, 3, 3],
+    ledge: 0,
+    crawl: 1,
+    lure: 2,
+    foes: [{ step: 4, kind: 'l' }],
+  },
+  {
+    name: 'Dewfall glade',
+    floors: [21, 18, 20, 18, 21],
+    gaps: [0, 3, 3, 3, 3],
+    ledge: 4,
+    crawl: -1,
+    lure: 1,
+    foes: [
+      { step: 2, kind: 'l' },
+      { step: 4, kind: 'h' },
+    ],
+  },
+  {
+    name: 'Last light',
+    floors: [21, 20, 19, 20, 21],
+    gaps: [0, 3, 0, 3, 0],
+    ledge: 2,
+    crawl: 3,
+    lure: 1,
+    foes: [{ step: 1, kind: 'l' }],
+  },
+  {
+    name: 'Glowcap shelf',
+    floors: [21, 18, 18, 21, 20],
+    gaps: [0, 3, 4, 3, 0],
+    ledge: 1,
+    crawl: -1,
+    lure: 3,
+    foes: [
+      { step: 2, kind: 'h' },
+      { step: 4, kind: 'l' },
+    ],
+  },
+  {
+    name: 'Spore stair',
+    floors: [21, 20, 19, 18, 21],
+    gaps: [0, 2, 2, 2, 4],
+    ledge: 4,
+    crawl: -1,
+    lure: 4,
+    foes: [{ step: 1, kind: 'l' }],
+  },
+  {
+    name: 'Fallen log',
+    floors: [21, 21, 21, 19, 21],
+    gaps: [0, 4, 4, 0, 3],
+    ledge: 1,
+    crawl: 3,
+    lure: 2,
+    foes: [{ step: 3, kind: 'h' }],
+  },
+  {
+    name: 'Moth hollow',
+    floors: [21, 19, 18, 20, 21],
+    gaps: [0, 3, 0, 3, 3],
+    ledge: 2,
+    crawl: 4,
+    lure: 1,
+    foes: [
+      { step: 2, kind: 'l' },
+      { step: 4, kind: 'h' },
+    ],
+  },
+]
+
+/** How many groves lead into each set piece, and out of the last. */
+const CANOPY_GROVE_RUNS = [3, 3, 5, 5] as const
+/** The dark canopy drop: a leaf deck over a ravine, holed twice. */
+const CANOPY_DROP_LOCAL = CANOPY_GROVE_RUNS[0] * CANOPY_GROVE_WIDTH
+const CANOPY_DROP_WIDTH = 60
+/** The treehouse village: six houses linked by ziplines over a ravine. */
+const VILLAGE_LOCAL =
+  CANOPY_DROP_LOCAL +
+  CANOPY_DROP_WIDTH +
+  CANOPY_GROVE_RUNS[1] * CANOPY_GROVE_WIDTH
+const HOUSE_LANDINGS = [19, 17, 15, 17, 15, 13] as const
+const HOUSE_SPAN = 32
+const VILLAGE_WIDTH = 12 + HOUSE_LANDINGS.length * HOUSE_SPAN + 26
+/** The lantern bridge, with the mid checkpoint on its middle tower. */
+const BRIDGE_LOCAL = VILLAGE_LOCAL + VILLAGE_WIDTH
+const BRIDGE_WIDTH = 100
+/** The false-swarm crossing Test. */
+const CROSSING_LOCAL =
+  BRIDGE_LOCAL + BRIDGE_WIDTH + CANOPY_GROVE_RUNS[2] * CANOPY_GROVE_WIDTH
+const CROSSING_WIDTH = 100
+export const CANOPY_LENGTH =
+  CROSSING_LOCAL + CROSSING_WIDTH + CANOPY_GROVE_RUNS[3] * CANOPY_GROVE_WIDTH
+
+/** A spine column once the expedition is spliced in. */
+export function canopyCol(col: number): number {
+  return col >= CANOPY_START ? col + CANOPY_LENGTH : col
+}
+
+const at = (local: number) => CANOPY_START + local
+
+/** The Golden Gear's ledge under the leaf deck (absolute columns). */
+export const CANOPY_DROP = {
+  deck: {
+    row: 15,
+    from: at(CANOPY_DROP_LOCAL + 8),
+    to: at(CANOPY_DROP_LOCAL + 53),
+  },
+  /** Fall through this hole holding right: the lantern ledge catches her. */
+  hole: { from: at(CANOPY_DROP_LOCAL + 22), to: at(CANOPY_DROP_LOCAL + 25) },
+  ledge: {
+    row: 21,
+    from: at(CANOPY_DROP_LOCAL + 26),
+    to: at(CANOPY_DROP_LOCAL + 31),
+  },
+  lantern: { col: at(CANOPY_DROP_LOCAL + 27), row: 20 },
+  gear: { col: at(CANOPY_DROP_LOCAL + 29), row: 20 },
+  /** The springstep at the ledge's end bounces her back up through this hole. */
+  spring: { col: at(CANOPY_DROP_LOCAL + 31), row: 20 },
+  exit: { from: at(CANOPY_DROP_LOCAL + 30), to: at(CANOPY_DROP_LOCAL + 32) },
+  ravine: { from: at(CANOPY_DROP_LOCAL + 6), to: at(CANOPY_DROP_LOCAL + 53) },
+} as const
+
+/** Each treehouse: landing deck, middle branch, top deck and zipline handle. */
+export const CANOPY_TREEHOUSES = HOUSE_LANDINGS.map((landing, index) => {
+  const base = VILLAGE_LOCAL + 12 + index * HOUSE_SPAN
+  return {
+    landing: { row: landing, from: at(base), to: at(base + 6) },
+    branch: { row: landing - 3, from: at(base + 5), to: at(base + 10) },
+    top: { row: landing - 6, from: at(base + 9), to: at(base + 14) },
+    trunk: { from: at(base + 2), to: at(base + 3) },
+    handle: { col: at(base + 14), row: landing - 8 },
+  }
+})
+export const CANOPY_VILLAGE = {
+  ravine: {
+    from: at(VILLAGE_LOCAL + 10),
+    to: at(VILLAGE_LOCAL + VILLAGE_WIDTH - 12),
+  },
+  farBank: at(VILLAGE_LOCAL + VILLAGE_WIDTH - 11),
+} as const
+export const CANOPY_ZIPLINES = CANOPY_TREEHOUSES.map((house, index) => {
+  const next = CANOPY_TREEHOUSES[index + 1]
+  return {
+    from: house.handle,
+    to: next
+      ? { col: next.landing.from + 1, row: next.landing.row - 2 }
+      : { col: CANOPY_VILLAGE.farBank + 2, row: 19 },
+  }
+})
+
+/** The lantern bridge: one-way planks over a chasm, broken twice. */
+export const LANTERN_BRIDGE = {
+  row: 17,
+  from: at(BRIDGE_LOCAL + 6),
+  to: at(BRIDGE_LOCAL + 93),
+  breaks: [
+    { from: at(BRIDGE_LOCAL + 20), to: at(BRIDGE_LOCAL + 22) },
+    { from: at(BRIDGE_LOCAL + 64), to: at(BRIDGE_LOCAL + 66) },
+  ],
+  tower: { from: at(BRIDGE_LOCAL + 42), to: at(BRIDGE_LOCAL + 48), top: 15 },
+  checkpoint: { col: at(BRIDGE_LOCAL + 45), row: 14 },
+  lanterns: [10, 26, 36, 54, 70, 86].map((offset) => ({
+    col: at(BRIDGE_LOCAL + offset),
+    row: 16,
+  })),
+} as const
+
+/**
+ * The false-swarm crossing: stepping stones over a dark chasm. A swarm of
+ * three hovers over every true stone; at each of three forks a swarm of four
+ * hovers where the rhythm says the next stone should be, over open air.
+ */
+const CROSSING_STONES = [
+  [10, 18],
+  [15, 16],
+  [20, 13],
+  [26, 14],
+  [31, 15],
+  [36, 15],
+  [41, 12],
+  [47, 13],
+  [52, 15],
+  [58, 14],
+  [63, 11],
+  [69, 13],
+  [75, 15],
+  [81, 17],
+  [87, 18],
+] as const
+/** Where each lure says the next stone stands: straight ahead, over the pit. */
+const CROSSING_LURES = [
+  [23, 16],
+  [44, 15],
+  [66, 14],
+] as const
+export const FALSE_SWARM_CROSSING = {
+  bank: 19,
+  from: at(CROSSING_LOCAL + 6),
+  to: at(CROSSING_LOCAL + 91),
+  farBank: at(CROSSING_LOCAL + 92),
+  stones: CROSSING_STONES.map(([col, row]) => ({
+    col: at(CROSSING_LOCAL + col),
+    row,
+  })),
+  lures: CROSSING_LURES.map(([col, row]) => ({
+    col: at(CROSSING_LOCAL + col),
+    row,
+  })),
+  checkpoint: { col: at(CROSSING_LOCAL + 5), row: 18 },
+} as const
+
+/**
+ * The treetop secret (GEN2-WORLDS 3-3, to sky-2): a single blue firefly by
+ * the path flits up the hidden branches and through the one gap in the leaf
+ * roof, off the top of the screen, to the Bypass Valve in the treetop.
+ */
+export const CANOPY_TREETOP = {
+  firefly: { col: 184, row: 15 },
+  trail: [
+    { col: 187, row: 12 },
+    { col: 191, row: 9 },
+    { col: 193, row: 6 },
+    { col: 195, row: 5 },
+    { col: 198, row: 2 },
+  ],
+  branches: [
+    { row: 14, from: 186, to: 188 },
+    { row: 11, from: 190, to: 193 },
+  ],
+  roof: { row: 8, from: 178, to: 206, gap: { from: 192, to: 194 } },
+  crown: { row: 5, from: 196, to: 200 },
+  valve: { col: 198, row: 4 },
+} as const
+
+/** Lights On wakes two sleeping spring hares in the sealed treehouse. */
+export const LIGHTS_ON_HARES = [
+  { col: 47, row: 9 },
+  { col: 51, row: 3 },
+] as const
+
+type Swarm = NonNullable<StageDef['fireflies']>[number]
+
+function buildCanopyExpedition() {
+  const width = CANOPY_LENGTH
+  const cells = Array.from({ length: 24 }, () =>
+    Array.from({ length: width }, () => '.'),
+  )
+  const fireflies: Swarm[] = []
+  const put = (col: number, row: number, ch: string) => {
+    if (col >= 0 && col < width && row >= 0 && row < 24) cells[row]![col] = ch
+  }
+  const fill = (
+    from: number,
+    to: number,
+    top: number,
+    bottom: number,
+    ch: string,
+  ) => {
+    for (let row = top; row <= bottom; row++)
+      for (let col = from; col <= to; col++) put(col, row, ch)
+  }
+  const swarm = (col: number, row: number, count: 3 | 4) =>
+    fireflies.push({ col: at(col), row, count })
+  const local = (col: number) => col - CANOPY_START
+
+  const grove = (start: number, def: CanopyGrove) => {
+    for (let step = 0; step < 5; step++) {
+      const from = start + step * 24
+      const floor = def.floors[step]!
+      const gap = def.gaps[step]!
+      fill(from + gap, from + 23, floor, 23, '#')
+      if (gap) {
+        const before = def.floors[step - 1]!
+        swarm(from + gap + 1, floor - 3, 3)
+        if (step === def.lure)
+          swarm(from + Math.floor(gap / 2), Math.max(floor, before) + 1, 4)
+        for (let col = from; col < from + gap; col++)
+          put(col, Math.min(floor, before) - 4, 'o')
+      }
+      if (step === def.ledge) {
+        fill(from + 8, from + 15, floor - 4, floor - 4, '=')
+        for (let col = from + 9; col <= from + 14; col++)
+          put(col, floor - 6, 'o')
+      }
+      if (step === def.crawl)
+        fill(from + 6, from + 17, floor - 2, floor - 2, 'B')
+      for (const foe of def.foes)
+        if (foe.step === step) put(from + 19, floor - 1, foe.kind)
+    }
+  }
+
+  let groveIndex = 0
+  const nextGroves = (start: number, count: number) => {
+    for (let i = 0; i < count; i++) {
+      const def = CANOPY_GROVES[groveIndex++ % CANOPY_GROVES.length]!
+      grove(start + i * CANOPY_GROVE_WIDTH, def)
+    }
+  }
+  nextGroves(0, CANOPY_GROVE_RUNS[0])
+
+  // The dark canopy drop: stairs up to a leaf deck spanning a ravine.
+  {
+    const d = CANOPY_DROP
+    const start = CANOPY_DROP_LOCAL
+    fill(start, start + 5, d.deck.row + 3, 23, '#')
+    fill(local(d.deck.from), local(d.deck.to), d.deck.row, d.deck.row, 'B')
+    fill(local(d.hole.from), local(d.hole.to), d.deck.row, d.deck.row, '.')
+    fill(local(d.exit.from), local(d.exit.to), d.deck.row, d.deck.row, '.')
+    fill(local(d.ledge.from), local(d.ledge.to), d.ledge.row, d.ledge.row, 'B')
+    put(local(d.lantern.col), d.lantern.row, '{')
+    put(local(d.gear.col), d.gear.row, '*')
+    put(local(d.spring.col), d.spring.row, 's')
+    fill(local(d.deck.to) + 1, start + CANOPY_DROP_WIDTH - 1, 21, 23, '#')
+    for (let col = local(d.deck.from) + 2; col < local(d.deck.to); col += 4)
+      if (col < local(d.hole.from) - 1 || col > local(d.exit.to) + 1)
+        put(col, d.deck.row - 2, 'o')
+    swarm(local(d.hole.from) - 4, d.deck.row - 3, 3)
+    swarm(local(d.exit.to) + 4, d.deck.row - 3, 3)
+  }
+  nextGroves(CANOPY_DROP_LOCAL + CANOPY_DROP_WIDTH, CANOPY_GROVE_RUNS[1])
+
+  // The treehouse village.
+  {
+    const start = VILLAGE_LOCAL
+    fill(start, start + 9, 21, 23, '#')
+    for (const house of CANOPY_TREEHOUSES) {
+      fill(
+        local(house.trunk.from),
+        local(house.trunk.to),
+        house.landing.row + 1,
+        23,
+        'B',
+      )
+      fill(
+        local(house.landing.from),
+        local(house.landing.to),
+        house.landing.row,
+        house.landing.row,
+        '=',
+      )
+      fill(
+        local(house.branch.from),
+        local(house.branch.to),
+        house.branch.row,
+        house.branch.row,
+        '=',
+      )
+      fill(
+        local(house.top.from),
+        local(house.top.to),
+        house.top.row,
+        house.top.row,
+        '=',
+      )
+      for (
+        let col = local(house.top.from);
+        col < local(house.top.to) - 1;
+        col++
+      )
+        put(col, house.top.row - 2, 'o')
+      swarm(local(house.handle.col), house.handle.row - 2, 3)
+    }
+    fill(local(CANOPY_VILLAGE.farBank), start + VILLAGE_WIDTH - 1, 21, 23, '#')
+  }
+
+  // The lantern bridge.
+  {
+    const b = LANTERN_BRIDGE
+    const start = BRIDGE_LOCAL
+    fill(start, start + 5, 21, 23, '#')
+    fill(local(b.from) - 1, local(b.from) - 1, b.row, 20, '#')
+    fill(local(b.from), local(b.to), b.row, b.row, '=')
+    for (const gap of b.breaks) {
+      fill(local(gap.from), local(gap.to), b.row, b.row, '.')
+      swarm(local(gap.to) + 2, b.row - 3, 3)
+      for (let col = local(gap.from); col <= local(gap.to); col++)
+        put(col, b.row - 4, 'o')
+    }
+    swarm(local(b.breaks[1]!.from) + 1, b.row + 3, 4)
+    for (const offset of [14, 30, 58, 78])
+      fill(start + offset, start + offset, b.row + 1, 23, 'B')
+    fill(local(b.tower.from), local(b.tower.to), b.tower.top, 23, 'B')
+    put(local(b.checkpoint.col), b.checkpoint.row, 'K')
+    for (const lamp of b.lanterns) put(local(lamp.col), lamp.row, '{')
+    put(start + 33, b.row - 1, 'l')
+    put(start + 74, b.row - 1, 'l')
+    fill(local(b.to) + 1, start + BRIDGE_WIDTH - 1, 21, 23, '#')
+    fill(local(b.to) + 1, local(b.to) + 1, b.row, 20, '#')
+  }
+  nextGroves(BRIDGE_LOCAL + BRIDGE_WIDTH, CANOPY_GROVE_RUNS[2])
+
+  // The false-swarm crossing Test.
+  {
+    const c = FALSE_SWARM_CROSSING
+    const start = CROSSING_LOCAL
+    fill(start, start + 5, c.bank, 23, '#')
+    fill(start, start, 21, 23, '#')
+    put(local(c.checkpoint.col), c.checkpoint.row, 'K')
+    for (const stone of c.stones) {
+      fill(local(stone.col), local(stone.col) + 1, stone.row, stone.row, 'B')
+      swarm(local(stone.col), stone.row - 3, 3)
+    }
+    for (const lure of c.lures) swarm(local(lure.col), lure.row - 2, 4)
+    fill(local(c.farBank), start + CROSSING_WIDTH - 1, c.bank, 23, '#')
+  }
+  nextGroves(CROSSING_LOCAL + CROSSING_WIDTH, CANOPY_GROVE_RUNS[3])
+
+  return { rows: cells.map((line) => line.join('')), fireflies }
+}
+
+export const CANOPY_EXPEDITION = buildCanopyExpedition()
+
 export const WORLD_THREE: StageDef[] = [
   {
     code: '3-1',
@@ -2363,7 +2896,7 @@ export const WORLD_THREE: StageDef[] = [
   {
     code: '3-3',
     name: 'Firefly Canopies',
-    secretExit: { col: 193, row: 4 },
+    secretExit: CANOPY_TREETOP.valve,
     dark: true,
     fireflies: [
       { col: 19, row: 17, count: 3 },
@@ -2371,8 +2904,15 @@ export const WORLD_THREE: StageDef[] = [
       { col: 29, row: 19, count: 3 },
       { col: 22, row: 22, count: 4 },
       { col: 35, row: 19, count: 3 },
-      { col: 193, row: 3, count: 1, blue: true },
+      {
+        ...CANOPY_TREETOP.firefly,
+        count: 1,
+        blue: true,
+        trail: [...CANOPY_TREETOP.trail],
+      },
+      ...CANOPY_EXPEDITION.fireflies,
     ],
+    ziplines: CANOPY_ZIPLINES,
     wildwater: {
       name: 'Lights On',
       tap: { col: 39, row: 10 },
@@ -2382,6 +2922,7 @@ export const WORLD_THREE: StageDef[] = [
         { row: 7, from: 42, to: 45 },
         { row: 4, from: 46, to: 52 },
       ],
+      hares: [...LIGHTS_ON_HARES],
     },
     switchBlocks: [
       { chapel: '3-c', row: 18, from: 5, to: 8 },
@@ -2393,17 +2934,17 @@ export const WORLD_THREE: StageDef[] = [
       '..................................B........................B........................................................................................................................................................................................................................................................................................................................',
       '..................................B........................B........................................................................................................................................................................................................................................................................................................................',
       '..................................B........................B........................................................................................................................................................................................................................................................................................................................',
-      '..................................B........................B......................................................................................................................................*..................................................................................................oooooo.........................................................................',
-      '..................................B........................B....................................................................................................................................====................................................................................................................................................................................',
-      '..................................B........................B................................................................................................................................ooo...................................................................................oooo..............########........................................................................',
-      '..................................B........................B........................................................................................................................................................................................................................................########........................................................................',
-      '..................................B........................B................................................................................................................................===..........................................................oooo.....................====..............########........................................................................',
+      '..................................B........................B.........................................................................................................................................................................................................................................oooooo.........................................................................',
+      '..................................B........................B........................................................................................................................................=====...........................................................................................................................................................................',
+      '..................................B........................B......................................................................................................................................................................................................................oooo..............########........................................................................',
+      '..................................B........................B.........................................................................................................................................o.o.o.o........................................................................................########........................................................................',
+      '..................................B........................B......................................................................................................................BBBBBBBBBBBBBB...BBBBBBBBBBBB..........................................oooo.....................====..............########........................................................................',
       '..................................B........................B........................................................................................................................................................................................................................................########........................................................................',
       '..................................B##E#####################B.............................................................................................................................................................................................====.......................................########........................................................................',
-      '..................................BBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................................................................===...............ooo...........oo..oo..ooo.........................................................########........................................................................',
+      '..................................BBBBBBBBBBBBBBBBBBBBBBBBBB..................................................................................................................................====................ooo...........oo..oo..ooo.........................................................########........................................................................',
       '...............................................................................................................................................................ooo..ooo.............................................................................................................................########........................................................................',
       '.............oooo...................................oooo........................................................................................................................................................................BB..BB..BBB.......................!..............h...............s..########........................................................................',
-      '.............................................................................oooo.........................................BBB.............................oo...BBB..BBB.....................===.................##############...............##########################################################################............................BBB..............................',
+      '.............................................................................oooo.........................................BBB.............................oo...BBB..BBB...................===...................##############...............##########################################################################............................BBB..............................',
       '...................................................######.....................................oooo........................BBB..............ooo..................................................................##############...............##########################################################################............................BBB..............................',
       '...................................................######....................====...............h.........................BBB.............................BB.....................####...................+..###################...............##########################################################################............................BBB..............................',
       '..................ooo..............................######....................................######.......................BBB....................................................#############################################...............###############################################################################.......................BBB..............................',
@@ -2413,7 +2954,12 @@ export const WORLD_THREE: StageDef[] = [
       '########D#######.............BB...#####################################################################################################################...................####################################################...............#######################################################################################################################################',
       '################..................#####################################################################################################################...................####################################################...............#######################################################################################################################################',
       '################..................#####################################################################################################################...................####################################################...............#######################################################################################################################################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, CANOPY_START) +
+        CANOPY_EXPEDITION.rows[row] +
+        line.slice(CANOPY_START),
+    ),
   },
   {
     code: '3-4',

@@ -88,6 +88,15 @@ try {
         game.modeMenu = 5
       })
       await tap('Space')
+      await page
+        .waitForFunction(
+          () =>
+            window.__hedgehogs.filter((e) => !e.demo).at(-1).game.medalPage ===
+            true,
+          null,
+          { timeout: 5000 },
+        )
+        .catch(() => {})
       assert.equal((await state()).medalPage, true)
       await snapshot('medals')
       await tap('ArrowDown')

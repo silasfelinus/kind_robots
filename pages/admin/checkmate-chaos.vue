@@ -77,9 +77,9 @@
           />
           <div class="flex flex-wrap items-center justify-center gap-2">
             <button
+              v-if="preview.game"
               type="button"
               class="btn btn-sm"
-              v-if="preview.game"
               @click="view = 'board'"
             >
               Continue

@@ -10,6 +10,7 @@
 <template>
   <main
     class="kr-surface flex h-full min-h-0 flex-col gap-2 overflow-hidden p-3"
+    data-layout="console-fixed"
   >
     <header-page-bar console-theme="slime-city">
       <div class="review-bar" data-testid="slime-review-bar">

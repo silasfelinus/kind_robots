@@ -57,25 +57,50 @@ function immediateMate(match: Match) {
   return null
 }
 
-function tacticalContinuation(run: SoloRun) {
+// Replay only legal player commands and the real deterministic opponent.
+function tacticalContinuation(
+  run: SoloRun,
+  preferred: ReturnType<typeof chooseConstructedCpuTurn>,
+) {
   const match = run.match!
   const view = constructedView(match, 1)
-  // Iron Oath's alternating destination rule makes an ordinary greedy
-  // checking line prone to stalemate. Probe a bounded set of legal checks
-  // against the exact opponent policy, then verify the next White mate.
-  let probes = 0
-  for (const candidate of legalVariantTurns(match.board, view.hand)) {
-    const next = resolveVariantTurn(match.board, candidate).state
-    if (!variantCheck(next.position, -1, next)) continue
+  const difficulty = runDifficulty(run)
+  const viable = new Map<string, Match | null>()
+  const probe = (candidate: NonNullable<typeof preferred>) => {
+    const key = JSON.stringify(candidate)
+    if (viable.has(key)) return viable.get(key) ?? null
     const after = applyConstructedTurn(match, candidate)
-    if (after.result) continue
-    if (++probes > 24) break
-    const reply = chooseConstructedCpuTurn(constructedView(after, -1), runDifficulty(run))
-    if (!reply) continue
-    const response = applyConstructedTurn(after, reply)
-    if (!response.result && immediateMate(response)) return candidate
+    const reply = after.result
+      ? null
+      : chooseConstructedCpuTurn(constructedView(after, -1), difficulty)
+    const response = reply ? applyConstructedTurn(after, reply) : null
+    // Reject lines that already terminate in a draw or opponent win.
+    const safe =
+      response &&
+      (!response.result ||
+        (response.result.kind === 'checkmate' && response.result.winner === 1))
+        ? response
+        : null
+    viable.set(key, safe)
+    return safe
   }
-  return null
+  let fallback: NonNullable<typeof preferred> | null = null
+  if (preferred && probe(preferred)) fallback = preferred
+  // A quiet move can force a mate on the next turn under alternating colors.
+  // Search checks and quiet moves separately so neither exhausts the budget.
+  for (const checking of [true, false]) {
+    let probes = 0
+    for (const candidate of legalVariantTurns(match.board, view.hand)) {
+      const next = resolveVariantTurn(match.board, candidate).state
+      if (variantCheck(next.position, -1, next) !== checking) continue
+      if (++probes > 32) break
+      const response = probe(candidate)
+      if (!response) continue
+      if (response.result || immediateMate(response)) return candidate
+      fallback ??= candidate
+    }
+  }
+  return fallback
 }
 
 function play(run: SoloRun): SoloRun {
@@ -85,18 +110,24 @@ function play(run: SoloRun): SoloRun {
   let turn
   if (seat === 1) {
     turn = immediateMate(match)
-    if (!turn && runView(run).encounter.id === 'iron-oath')
-      turn = tacticalContinuation(run)
     if (!turn) {
       const history = run.commands
         .filter((command) => command.kind === 'turn')
         .map((command) => command.turn)
       const cardAware = chooseConstructedCpuTurn(view, 'hard')
-      const advice = chooseChallengeAdviceTurn(match.board, history.slice(-match.board.ply))
-      const preferred = cardAware?.card ? cardAware : advice ?? cardAware
+      const advice = chooseChallengeAdviceTurn(
+        match.board,
+        history.slice(-match.board.ply),
+      )
+      const preferred = cardAware?.card ? cardAware : (advice ?? cardAware)
+      if (runView(run).encounter.id === 'iron-oath')
+        turn = tacticalContinuation(run, preferred)
       // Do not select a known terminal draw when a legal continuation exists.
       const alternatives = [preferred, advice, cardAware]
-      turn = alternatives.find(candidate => candidate && !applyConstructedTurn(match, candidate).result)
+      turn ??= alternatives.find(
+        (candidate) =>
+          candidate && !applyConstructedTurn(match, candidate).result,
+      )
       if (!turn) {
         for (const candidate of legalVariantTurns(match.board, view.hand)) {
           if (!applyConstructedTurn(match, candidate).result) {
@@ -154,7 +185,11 @@ for (let round = 0; round < 3; round++) {
   if (round === 0) run = applySoloRunCommand(run, { kind: 'route', route })
   assert.deepEqual(decodeRunSave(encodeRunSave(run)), run)
 }
-assert.equal(run.stage, 'victory', world.id + ' / ' + route + ' must reach and win the boss')
+assert.equal(
+  run.stage,
+  'victory',
+  world.id + ' / ' + route + ' must reach and win the boss',
+)
 assert.equal(run.round, 2)
 assert.deepEqual(replaySoloRun(config, run.commands), run)
 assert.deepEqual(retrySoloRun(run), root)

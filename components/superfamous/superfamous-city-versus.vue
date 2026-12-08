@@ -232,7 +232,11 @@
         <footer class="sf-tray shrink-0 space-y-1 p-2">
           <p v-if="selectedThreat" class="sf-t-xs">
             {{ selectedThreat.title }} ·
-            {{ selectedThreat.destroyed ? 'Restores next round.' : selectedThreat.effect ?? 'Occupied location.' }}
+            {{
+              selectedThreat.destroyed
+                ? 'Restores next round.'
+                : (selectedThreat.effect ?? 'Occupied location.')
+            }}
           </p>
           <div class="flex flex-wrap items-center gap-2">
             <span class="sf-caps">{{

@@ -280,7 +280,9 @@ export function sfResolveActivity(
   }
   const winner = clearers.find((entry) => entry.seat === clearer)
   const bonus =
-    counter && winner && counterMatches(counter, winner, valid.length, contested)
+    counter &&
+    winner &&
+    counterMatches(counter, winner, valid.length, contested)
       ? 1
       : 0
   const cleared =

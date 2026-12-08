@@ -120,7 +120,7 @@ const overlay = (id: SfActivityId) =>
 function overlayArt(id: SfActivityId) {
   const item = overlay(id)
   return item?.npc
-    ? artStore.formArt(item.npc, 2, 'villain').url ?? item.art
+    ? (artStore.formArt(item.npc, 2, 'villain').url ?? item.art)
     : artStore.src('card-threat-front')
 }
 const allocation = (id: SfActivityId) =>

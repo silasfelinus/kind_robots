@@ -9,6 +9,7 @@ import {
   constructedView,
 } from '../checkmateChaos/constructedMatch'
 import {
+  type SoloRunConfig,
   RUN_VERSION,
   RUN_STARTER,
   startSoloRun,
@@ -21,7 +22,7 @@ import {
 import { chooseConstructedCpuTurn } from '../checkmateChaos/cpu'
 
 for (const world of CAMPAIGNS) {
-  const config = {
+  const config: SoloRunConfig = {
     version: RUN_VERSION,
     catalogVersion: CATALOG_VERSION,
     worldId: world.id,

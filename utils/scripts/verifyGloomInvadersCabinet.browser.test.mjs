@@ -147,10 +147,17 @@ try {
       width,
       height,
       seats: 2,
+      storage: { 'kr-arcade-prefs': { players: { 'gloom-invaders': 2 } } },
     })
     try {
       await page.keyboard.press('Enter')
       await page.waitForFunction(() => window.__glooms?.some((e) => !e.demo))
+      assert.equal(
+        await page.evaluate(
+          () => window.__glooms.filter((e) => !e.demo).at(-1).game.seatCount,
+        ),
+        2,
+      )
       const canvas = page.locator('#cabinet canvas').first()
       const snapshot = async (name) => {
         await wait(80)

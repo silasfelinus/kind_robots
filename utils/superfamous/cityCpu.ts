@@ -232,7 +232,11 @@ export function sfOpponentCommand(
         switch (power.kind) {
           case 'stat': gain = player.stats[power.value] - stat; break
           case 'best': gain = best - power.value - stat; break
-          case 'rival': gain = Math.max(0, ...view.seats.filter((_, index) => index !== seat).flatMap((rival) => Object.values(rival.stats).map((value) => value - power.value))) - stat; break
+          case 'rival': {
+            const penalty = power.value
+            gain = Math.max(0, ...view.seats.filter((_, index) => index !== seat).flatMap((rival) => Object.values(rival.stats).map((value) => value - penalty))) - stat
+            break
+          }
           case 'lean': gain = bid.tokens === 1 ? power.value : 0; break
           case 'high-stakes': gain = bid.tokens >= 2 ? power.value : 0; break
           case 'armor-boost': gain = Math.min(bid.armor, power.value); break

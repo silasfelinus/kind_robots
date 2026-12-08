@@ -62,11 +62,18 @@ export function parseRadioTuning(raw: unknown): string | null {
     : null
 }
 
+/**
+ * With no station tuned, the dial rests on the chiptune loops or on silence.
+ * Silas, 2026-12-08 PT: "make sure that chiptunes is not the 'off' option,
+ * they are two different things".
+ */
+export type RadioIdle = 'chiptunes' | 'off'
+
 export type RadioAnnouncement = {
   /** Increments on every announcement so the same track can show again. */
   seq: number
-  /** 'track' when a station or skip starts something, 'off' for the chiptunes. */
-  kind: 'track' | 'off'
+  /** 'track' when a station or skip starts something, else the idle choice. */
+  kind: 'track' | RadioIdle
   station: string
   channel: string
   label: 'Song' | 'On air'
@@ -79,7 +86,18 @@ export function radioAnnouncement(
   seq: number,
   station: TunerStation | null,
   entry: TunerEntry | null,
+  idle: RadioIdle = 'off',
 ): RadioAnnouncement {
+  if ((!station || !entry) && idle === 'chiptunes')
+    return {
+      seq,
+      kind: 'chiptunes',
+      station: 'Slime City Radio',
+      channel: 'Chiptunes',
+      label: 'On air',
+      title: 'The Slime City chiptune loops',
+      artist: '',
+    }
   if (!station || !entry)
     return {
       seq,
@@ -87,7 +105,7 @@ export function radioAnnouncement(
       station: 'Slime City Radio',
       channel: 'Off',
       label: 'On air',
-      title: 'Back to the chiptunes',
+      title: 'Radio and music are off',
       artist: '',
     }
   return {

@@ -23,6 +23,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberOrchardGroves.test.ts'
+      - 'utils/scripts/savePlumberApricotRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGurgle.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBuoyGear.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberUnderPier.test.ts'
@@ -32,6 +34,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberTeacups.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBubblingOver.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberCiderHouse.test.ts'
+      - 'utils/scripts/savePlumberCiderHouseRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLowTide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberVentSlalom.test.ts'
@@ -48,6 +52,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCottage.test.ts'
+      - 'utils/scripts/savePlumberBeekeeperRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberBeekeeper.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberInventory.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRustValve.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberValveLock.test.ts'
@@ -57,6 +63,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberDrydock.test.ts'
       - 'utils/scripts/savePlumberLamplightRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts'
+      - 'utils/scripts/savePlumberWindfallRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts'
       - 'utils/scripts/savePlumberConservatoryRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberConservatory.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
@@ -102,6 +110,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts
       - name: Verify Apricot Slope spring-hare cliff chain
         run: npx tsx utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts
+      - name: Verify Apricot Slope orchard groves and connected real-input clear
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberOrchardGroves.test.ts
       - name: Verify Gurgle swimming, slurping and save isolation
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGurgle.test.ts
       - name: Verify Floating Wharves buoy-chain Gear
@@ -120,6 +130,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberTeacups.test.ts
       - name: Verify Hollow Cider House Bubbling Over cider float, launch and Pearl
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBubblingOver.test.ts
+      - name: Verify Hollow Cider House haunt travel, galleries, six-door chase and attic Gear
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberCiderHouse.test.ts
       - name: Verify Kelpglass Shallows real-input swim course
         run: npx tsx utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts
       - name: Verify Kelpglass Shallows Low Tide Wildwater drain, fish bounces and Pearl
@@ -138,6 +150,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts
       - name: Verify Tinker's Cottage uphill-pipe Tool Roll prize and restock
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCottage.test.ts
+      - name: Verify Beekeeper's Cottage honey-lantern catch, 1-ups, Tool Roll prize and restock
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberBeekeeper.test.ts
       - name: Verify Rainy Courtyard rust valve raises the gutter Gear route
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRustValve.test.ts
       - name: Verify Moonpool Locks valve-lock Gear drains only in moon order
@@ -154,5 +168,7 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldTwo.test.ts
       - name: Verify Upstream Sky sky-1 Lamplight Rapids real-input clear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts
+      - name: Verify 3-4 Windfall Ridge cart rides, lower track, trestle Gear and Orchard Takes Flight
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts
       - name: Verify 3-4 Hanging Conservatory real-input clear and Overripe Baron
         run: npx tsx utils/scripts/verifyCabinetSavePlumberConservatory.test.ts

@@ -29,6 +29,10 @@
 // his right shoulder, and never a smile.
 
 import { playEventCue } from '../eventCue'
+import {
+  readGhostRoadProgress,
+  type GhostRoadProgress,
+} from '../ghostTrail/bellRoad'
 import { drawText } from '../font'
 import {
   drawFlyingKasa,
@@ -311,6 +315,7 @@ export type GhostSave = {
   down?: string[]
   /** Crates of this act already broken (indices). */
   opened?: number[]
+  road?: GhostRoadProgress
 }
 
 /** The hardest New Game+ tier. */
@@ -339,6 +344,7 @@ export function readSave(raw: unknown): GhostSave | null {
   return {
     v: 1,
     act: r.act,
+    road: readGhostRoadProgress(r.act, r.road),
     score: r.score as number,
     lives: Math.max(1, r.lives as number),
     weapon: r.weapon as Weapon,
@@ -457,6 +463,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private continues = 0
   /** New Game+ tier (1 on a first run): tougher bosses and brisker foes. */
   private tier = 1
+  private road = readGhostRoadProgress(ACTS[0]!.id, null)
   /** A saved run offered on the opening card. */
   private offer: GhostSave | null = null
 
@@ -507,6 +514,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.foundSecrets = new Set(relicsIn(s.relics))
     this.rescued = new Set(s.relics.filter((id) => CAPTIVE_IDS.has(id)))
     this.tier = s.tier
+    this.road = readGhostRoadProgress(s.act, s.road)
     this.startAct(ACTS.findIndex((a) => a.id === s.act))
     // Back at the checkpoint, with what was already done there still done.
     for (const id of s.down ?? []) this.defeated.add(id)
@@ -551,6 +559,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.save = {
       v: 1,
       act: this.act.id,
+      road: {
+        ...this.road,
+        done: [...this.road.done],
+        secretExits: [...this.road.secretExits],
+      },
       score: this.score,
       lives: Math.max(1, this.lives),
       weapon: this.weapon,
@@ -799,6 +812,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     }
 
     this.actTick++
+    if (!this.demo) this.road.ticks++
     if (this.act.tide) {
       const warning = tideAt(this.act.tide, this.actTick).warning
       if (warning && !this.tideWarned) this.sfx('tide')
@@ -846,7 +860,8 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.over = true
     this.banner = { text: 'GAME OVER', ticks: 9999 }
     // The trail and relics wait for a later continue; the score does not.
-    if (this.save) this.save = { ...this.save, continued: true }
+    if (this.save)
+      this.save = { ...this.save, continued: true, road: { ...this.road } }
   }
 
   private moveCamera() {
@@ -1696,6 +1711,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private die(text: string) {
     if (this.dead > 0) return
     this.lives--
+    if (!this.demo) this.road.deaths++
     this.dead = DEATH_TICKS
     this.burst(this.x, this.y - 10, 14, '#a16207')
     if (this.poncho)
@@ -1734,6 +1750,8 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     const bonus = 2000 * this.act.stage + timeBonus
     this.addScore(bonus, this.x, this.y - 30)
     this.clear = CLEAR_TICKS
+    if (!this.demo && !this.road.done.includes(this.act.id))
+      this.road.done.push(this.act.id)
     this.foes = []
     this.bolts = []
     const last = this.actIndex + 1 >= ACTS.length
@@ -1756,6 +1774,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.save = {
         v: 1,
         act: ACTS[0]!.id,
+        road: {
+          done: [],
+          secretExits: [],
+          deaths: this.road.deaths,
+          ticks: this.road.ticks,
+        },
         score: 0,
         lives: START_LIVES,
         weapon: 'kunai',

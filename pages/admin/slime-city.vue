@@ -23,7 +23,7 @@
                dropdown menu if needed for space" and, on the title splash,
                "those links can be removed from the header" (its tiles already
                open VS, Journey, Tower and Collection). The header's title art
-               replaces the old SLIME CITY tab; MORE carries the way back. -->
+               replaces the old SLIME CITY tab; the title-screen link shares the row. -->
           <nav class="sc-nav" aria-label="Slime City modes">
             <div ref="tabRow" class="sc-tabs">
               <button
@@ -105,8 +105,16 @@
               >
                 ADMIN
               </NuxtLink>
+              <button
+                v-if="lab.view !== 'home'"
+                type="button"
+                data-testid="slime-home-tab"
+                @click="goTitleScreen"
+              >
+                ◀ TITLE SCREEN
+              </button>
             </div>
-            <div v-if="moreShown" ref="moreWrap" class="sc-more">
+            <div v-show="moreShown" ref="moreWrap" class="sc-more">
               <button
                 type="button"
                 class="sc-more-toggle"
@@ -136,16 +144,6 @@
                     @click="pickOverflow(tab.el)"
                   >
                     {{ tab.label }}
-                  </button>
-                </li>
-                <li v-if="lab.view !== 'home'" role="none">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    data-testid="slime-home-tab"
-                    @click="goTitleScreen"
-                  >
-                    ◀ TITLE SCREEN
                   </button>
                 </li>
               </ul>
@@ -1271,7 +1269,7 @@ const activeMode = computed(() => {
 /**
  * One-row mode tabs. Tabs that wrap past the first line are clipped, made inert
  * and listed under MORE, which clicks the real tab so every handler stays in
- * one place. MORE also holds the way back to the title screen.
+ * one place, including the title-screen link.
  */
 const tabRow = ref<HTMLElement | null>(null)
 const moreWrap = ref<HTMLElement | null>(null)
@@ -1283,20 +1281,24 @@ type OverflowTab = {
   el: HTMLElement
 }
 const overflowTabs = shallowRef<OverflowTab[]>([])
-const moreShown = computed(
-  () => lab.view !== 'home' || overflowTabs.value.length > 0,
-)
+const moreShown = computed(() => overflowTabs.value.length > 0)
 const moreHasActive = computed(() =>
   overflowTabs.value.some((tab) => tab.active),
 )
 function measureTabs(): void {
   const row = tabRow.value
-  if (!row) return
+  const more = moreWrap.value
+  if (!row || !more) return
   const tabs = Array.from(row.children) as HTMLElement[]
-  const firstTop = tabs[0]?.offsetTop ?? 0
+  const overflows = (tab: HTMLElement) =>
+    tab.offsetTop > (tabs[0]?.offsetTop ?? 0) + 4 ||
+    tab.getBoundingClientRect().right > row.getBoundingClientRect().right
+  more.style.display = 'none'
+  if (tabs.some(overflows)) more.style.display = ''
+  else moreOpen.value = false
   const hidden: OverflowTab[] = []
   for (const tab of tabs) {
-    const over = tab.offsetTop > firstTop + 4
+    const over = overflows(tab)
     tab.inert = over
     tab.toggleAttribute('data-overflow', over)
     if (over)
@@ -1317,12 +1319,20 @@ watch(
     if (!row || typeof ResizeObserver === 'undefined') return
     tabObserver = new ResizeObserver(() => measureTabs())
     tabObserver.observe(row)
+    if (row.parentElement) tabObserver.observe(row.parentElement)
     measureTabs()
   },
   { flush: 'post' },
 )
 watch(
-  () => [lab.view, activeMode.value, lab.journeyOpen, slimeBoardReady.value],
+  () => [
+    lab.view,
+    activeMode.value,
+    lab.journeyOpen,
+    slimeBoardReady.value,
+    userStore.isLoggedIn,
+    userStore.isAdmin,
+  ],
   () => {
     moreOpen.value = false
     void nextTick(measureTabs)
@@ -1718,12 +1728,12 @@ onUnmounted(() => {
 }
 .sc-nav {
   --sc-tab-h: 2rem;
-  flex: 0 1 auto;
+  flex: 1 1 0%;
   min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.3rem;
-  margin-inline: auto;
 }
 /* One row (Silas, 2026-12-07 PT: "one row, dropdown menu if needed for
    space"). Never scroll (Silas, 2026-11-02 and 2026-11-10): a tab that wraps

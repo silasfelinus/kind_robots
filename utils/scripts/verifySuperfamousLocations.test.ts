@@ -364,6 +364,18 @@ for (const count of [2, 3, 4]) {
   assert.ok(win.bonus[0]! > 0)
   assert.ok(win.bonus.slice(1).every((bonus) => bonus === 0))
 }
+// Alternative headless finale targets preserve contribution and pressure,
+// and never change historical default scoring.
+const targetFixture = sfNewVillain(4, players.slice(0, 4), () => 0.5)
+targetFixture.round = 8
+targetFixture.pressure = 2
+targetFixture.contribution = [4, 4, 4, 4]
+assert.equal(sfVillainFinale(targetFixture)?.threshold, 12)
+assert.equal(sfVillainFinale(targetFixture)?.stopped, true)
+assert.equal(sfVillainFinale(targetFixture, 4)?.threshold, 20)
+assert.equal(sfVillainFinale(targetFixture, 4)?.villainFirst, true)
+assert.equal(sfVillainFinale(targetFixture, 6)?.threshold, 28)
+assert.equal(sfVillainFinale(targetFixture, 6)?.total, 16)
 const twists = SF_NPC_DECK.map(({ signature }) => sfBossTwist(signature))
 assert.equal(twists.length, 48)
 assert.equal(new Set(twists.map(({ name }) => name)).size, 48)

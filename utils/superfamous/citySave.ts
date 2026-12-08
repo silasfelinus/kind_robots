@@ -10,7 +10,11 @@ import {
   type SfCityGame,
 } from './cityGame'
 import { sfHandCandidates, sfStarterDeal } from './starter'
-import { SF_DRAFT_STATS, sfDraftBidError, type SfDraftAllocation } from './draftMatch'
+import {
+  SF_DRAFT_STATS,
+  sfDraftBidError,
+  type SfDraftAllocation,
+} from './draftMatch'
 import { SF_DRAFT_ROLES, type SfRoleInvestment } from './draftCast'
 import { SF_NPC_DECK } from './deck'
 import { SF_ACTIVITY_BOARD, type SfActivityId } from './locations'
@@ -200,34 +204,81 @@ export function sfValidateCityDraft(
   game: SfCityGame | null,
   humans: number,
 ): SfCityDraft | undefined {
-  if (!game || !record(value) || game.match.phase !== 'bid' ||
-      sfCityView(game, null).psychic.reading ||
-      value.round !== game.match.round ||
-      !integer(value.seat, 0, humans - 1) ||
-      game.match.bids.findIndex((bid, seat) => seat < humans && bid === null) !== value.seat)
+  if (
+    !game ||
+    !record(value) ||
+    game.match.phase !== 'bid' ||
+    sfCityView(game, null).psychic.reading ||
+    value.round !== game.match.round ||
+    !integer(value.seat, 0, humans - 1) ||
+    game.match.bids.findIndex((bid, seat) => seat < humans && bid === null) !==
+      value.seat
+  )
     return undefined
-  const command = { type: 'seal', allocations: value.allocations, investment: value.investment }
-  if (!validCommand(command) || command.type !== 'seal' ||
-      !record(value.investment) ||
-      sfDraftBidError(game.match, value.seat, command.allocations, command.investment))
+  const command = {
+    type: 'seal',
+    allocations: value.allocations,
+    investment: value.investment,
+  }
+  if (
+    !validCommand(command) ||
+    command.type !== 'seal' ||
+    !record(value.investment) ||
+    sfDraftBidError(
+      game.match,
+      value.seat,
+      command.allocations,
+      command.investment,
+    )
+  )
     return undefined
   const view = sfCityView(game, value.seat)
   const lane = (input: unknown): SfActivityId | null =>
     SF_ACTIVITY_BOARD.find((item) => item.id === input)?.id ?? null
   const selected = lane(value.selected)
   const readLane = lane(value.readLane)
-  if ((value.selected !== null && selected === null) ||
-      (value.readLane !== null && readLane === null)) return undefined
+  if (
+    (value.selected !== null && selected === null) ||
+    (value.readLane !== null && readLane === null)
+  )
+    return undefined
   const readMode = value.readMode
-  if (readMode !== null && readMode !== 'ordinary' && readMode !== 'checkmate' && readMode !== 'fateweaver') return undefined
+  if (
+    readMode !== null &&
+    readMode !== 'ordinary' &&
+    readMode !== 'checkmate' &&
+    readMode !== 'fateweaver'
+  )
+    return undefined
   if (readMode === 'ordinary' && !view.psychic.option) return undefined
-  if ((readMode === 'checkmate' || readMode === 'fateweaver') && view.psychic.capstone?.id !== readMode) return undefined
-  if (value.readTarget !== null && (!integer(value.readTarget, 0, game.match.seats.length - 1) || value.readTarget === value.seat)) return undefined
-  if (readMode === 'fateweaver' && readLane && !view.psychic.capstone?.lanes.includes(readLane)) return undefined
+  if (
+    (readMode === 'checkmate' || readMode === 'fateweaver') &&
+    view.psychic.capstone?.id !== readMode
+  )
+    return undefined
+  if (
+    value.readTarget !== null &&
+    (!integer(value.readTarget, 0, game.match.seats.length - 1) ||
+      value.readTarget === value.seat)
+  )
+    return undefined
+  if (
+    readMode === 'fateweaver' &&
+    readLane &&
+    !view.psychic.capstone?.lanes.includes(readLane)
+  )
+    return undefined
   return {
     round: game.match.round,
     seat: value.seat,
-    allocations: command.allocations.map(({ id, tokens, armor, signature }) => ({ id, tokens, armor, ...(signature === undefined ? {} : { signature }) })),
+    allocations: command.allocations.map(
+      ({ id, tokens, armor, signature }) => ({
+        id,
+        tokens,
+        armor,
+        ...(signature === undefined ? {} : { signature }),
+      }),
+    ),
     investment: { ...command.investment },
     selected,
     readMode,

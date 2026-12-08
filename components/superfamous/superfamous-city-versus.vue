@@ -1215,17 +1215,28 @@ function next() {
 }
 function save() {
   if (storageWarning.value.includes('not been overwritten')) return
-  const draft = sfValidateCityDraft({
-    round: city.value?.match.round,
-    seat: active.value,
-    allocations: allocations.value,
-    investment: investment.value,
-    selected: selected.value,
-    readMode: readMode.value,
-    readTarget: readTarget.value,
-    readLane: readLane.value,
-  }, city.value, humanCount.value)
-  if (draft && (draft.allocations.length || Object.keys(draft.investment).length || draft.selected || draft.readMode)) journal.value.draft = draft
+  const draft = sfValidateCityDraft(
+    {
+      round: city.value?.match.round,
+      seat: active.value,
+      allocations: allocations.value,
+      investment: investment.value,
+      selected: selected.value,
+      readMode: readMode.value,
+      readTarget: readTarget.value,
+      readLane: readLane.value,
+    },
+    city.value,
+    humanCount.value,
+  )
+  if (
+    draft &&
+    (draft.allocations.length ||
+      Object.keys(draft.investment).length ||
+      draft.selected ||
+      draft.readMode)
+  )
+    journal.value.draft = draft
   else delete journal.value.draft
   try {
     localStorage.setItem(SF_CITY_SAVE_KEY, JSON.stringify(journal.value))
@@ -1234,9 +1245,13 @@ function save() {
     storageWarning.value = 'City progress could not be saved on this device.'
   }
 }
-watch([allocations, investment, selected, readMode, readTarget, readLane], () => {
-  if (loaded.value) save()
-}, { deep: true })
+watch(
+  [allocations, investment, selected, readMode, readTarget, readLane],
+  () => {
+    if (loaded.value) save()
+  },
+  { deep: true },
+)
 function apply(event: SfCityEvent): boolean {
   if (!city.value) return false
   const beforePressure = city.value.villain.pressure

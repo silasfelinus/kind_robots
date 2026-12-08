@@ -264,7 +264,11 @@ try {
             'none',
           )
           if (round === 1) {
-            await page.waitForFunction(({ key, player }) => JSON.parse(localStorage.getItem(key))?.draft?.seat === player, { key, player })
+            await page.waitForFunction(
+              ({ key, player }) =>
+                JSON.parse(localStorage.getItem(key))?.draft?.seat === player,
+              { key, player },
+            )
             const draftBefore = (await save()).draft
             assert.equal(draftBefore.allocations[0].tokens, 2)
             await page.reload()

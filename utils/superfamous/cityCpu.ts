@@ -206,7 +206,7 @@ export function sfOpponentCommand(
     const evolving = revision === 'tuned' && difficulty !== 'easy' && player.form < 3 && !SF_DRAFT_STATS.some((id) => effective(id) >= 5) && SF_DRAFT_STATS.filter((id) => effective(id) >= 4).length < 2
     const stat = [...SF_DRAFT_STATS]
       .filter((id) => effective(id) < SF_DRAFT_STAT_CAP)
-      .sort((a, b) => evolving ? effective(b) - effective(a) : effective(a) - effective(b))[0]
+      .sort((a, b) => revision === 'original' ? player.stats[a] - player.stats[b] : evolving ? effective(b) - effective(a) : effective(a) - effective(b))[0]
     if (stat) return { type: 'training', stat }
   }
   if (base.type === 'villain')

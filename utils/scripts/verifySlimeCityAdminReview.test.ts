@@ -76,6 +76,19 @@ const page = readFileSync('pages/admin/slime-city-review.vue', 'utf8')
 assert.match(page, /userStore.isLoggedIn && userStore.isAdmin/)
 assert.match(page, /type="checkbox"/)
 assert.match(page, /review.toggleCleared/)
+// Silas, 2026-12-08 PT: uncleared by default, one card per screen with no
+// scrolling list, and the filters in the page header.
+assert.match(page, /const status = ref<ReviewStatus>\('uncleared'\)/)
+assert.doesNotMatch(page, /overflow-y-auto|Show 16 more|PAGE_SIZE/)
+assert.match(
+  page,
+  /<header-page-bar[^>]*>[\s\S]*data-testid="slime-review-faction"[\s\S]*data-testid="slime-review-status"[\s\S]*<\/header-page-bar>/,
+)
+assert.match(
+  page,
+  /const card = computed\(\(\) => filtered\.value\[index\.value\]/,
+)
+assert.match(page, /\.review-cards \{[^}]*container-type: size;/)
 const store = readFileSync('stores/slimeCityAdminReview.ts', 'utf8')
 assert.match(store, /localStorage.setItem\(storageKey/)
 assert.match(store, /slime-city:review-cleared:v1:/)

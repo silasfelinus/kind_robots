@@ -4,7 +4,11 @@
     class="ccf"
     :class="[
       'lv-' + level,
-      { 'is-mythic': mythic, 'has-mode-toggle': artToggle },
+      {
+        'is-mythic': mythic,
+        'has-mode-toggle': artToggle,
+        'is-icon-mode': iconOnly,
+      },
     ]"
     :data-rarity="rarity"
   >
@@ -41,8 +45,17 @@
           :aria-label="plays + (plays === 1 ? ' play' : ' plays')"
           :title="plays + (plays === 1 ? ' play' : ' plays')"
         >
-          <i v-for="n in plays" :key="n" aria-hidden="true" />
+          <i v-if="plays === 2" class="ccf-cost-double" aria-hidden="true" />
+          <i v-else aria-hidden="true" />
         </span>
+        <span
+          class="ccf-level"
+          :aria-label="'Level ' + level + ' of ' + maxLevel"
+          ><span class="ccf-pips"
+            ><i v-for="n in maxLevel" :key="n" :class="{ on: n <= level }"
+          /></span>
+          <b>LV {{ level }}{{ preview ? ' · PREVIEW' : '' }}</b></span
+        >
         <SlimeCityArmorStat class="ccf-armor" :armor="balance.armor" />
       </span>
       <span v-else class="ccf-top">
@@ -51,14 +64,23 @@
           :aria-label="plays + (plays === 1 ? ' play' : ' plays')"
           :title="plays + (plays === 1 ? ' play' : ' plays')"
         >
-          <i v-for="n in plays" :key="n" aria-hidden="true" />
+          <i v-if="plays === 2" class="ccf-cost-double" aria-hidden="true" />
+          <i v-else aria-hidden="true" />
         </span>
+        <span
+          class="ccf-level"
+          :aria-label="'Level ' + level + ' of ' + maxLevel"
+          ><span class="ccf-pips"
+            ><i v-for="n in maxLevel" :key="n" :class="{ on: n <= level }"
+          /></span>
+          <b>LV {{ level }}{{ preview ? ' · PREVIEW' : '' }}</b></span
+        >
         <em class="ccf-badge">{{
           clashCardBadge(card, level, balanceVersion)
         }}</em>
       </span>
       <span
-        v-if="peekPowers && rules"
+        v-if="peekPowers && rules && !iconOnly"
         class="ccf-power-icons ccf-peek-powers"
         data-testid="clash-card-peek-powers"
       >
@@ -72,14 +94,16 @@
           >{{ power.glyphs }}</span
         >
       </span>
-      <strong class="ccf-name">{{ card.name }}</strong>
-      <span class="ccf-level" :aria-label="'Level ' + level + ' of ' + maxLevel"
-        ><i v-for="n in maxLevel" :key="n" :class="{ on: n <= level }" /><b
-          >LV {{ level }}{{ preview ? ' · PREVIEW' : '' }}</b
-        ></span
-      >
-      <em v-if="stageTitle && level > 1" class="ccf-stage">{{ stageTitle }}</em>
-      <em v-if="hasTap" class="ccf-tap" data-testid="clash-card-tap"
+      <strong class="ccf-name" :class="{ 'sr-only': iconOnly }">{{
+        card.name
+      }}</strong>
+      <em v-if="stageTitle && level > 1 && !iconOnly" class="ccf-stage">{{
+        stageTitle
+      }}</em>
+      <em
+        v-if="hasTap && !iconOnly"
+        class="ccf-tap"
+        data-testid="clash-card-tap"
         >↷ TAP ABILITY</em
       >
     </span>
@@ -88,8 +112,17 @@
       solid plate edged in the level color, one ability per line with its
       label ("Armor:", "Arrive:") picked out, at a larger size.
     -->
+    <!--
+      Silas, 2026-12-08 PT, on the evolutions inspector: "when we toggle the
+      card on the bottom right, we should be getting a true slimmed down card
+      with mostly numbers and items ... the icon mode is so more of the art
+      can be seen". Icon mode keeps the numbers (power, toughness, plays,
+      armor, level pips) and one small chip per ability over the full
+      painting: no name plate, stage title, tap banner, kind line or rules
+      plate. The name stays for screen readers.
+    -->
     <span class="ccf-rules">
-      <small
+      <small v-if="!iconOnly"
         >{{ kind
         }}<b v-if="mythic" class="ccf-mythic" data-testid="mythic-badge"
           >✦ MYTHIC</b
@@ -98,6 +131,22 @@
         ></small
       >
       <span v-if="iconOnly && rules" class="ccf-power-icons">
+        <span
+          v-if="mythic"
+          class="ccf-power-icon ccf-mythic-chip"
+          role="img"
+          aria-label="Mythic"
+          title="Mythic"
+          >✦</span
+        >
+        <span
+          v-if="fusionForm"
+          class="ccf-power-icon"
+          role="img"
+          :aria-label="'Fuses into ' + fusionForm"
+          :title="'Fuses into ' + fusionForm"
+          >⧉</span
+        >
         <span
           v-for="(power, i) in powerIcons"
           :key="i"
@@ -473,13 +522,24 @@ const kind = computed(() =>
   color: #fff3c4;
   text-shadow: 0 0 2cqw #ffd76a;
 }
+/*
+  Silas, 2026-12-08 PT: "Level should be on one or two rows between the play
+  and dmg stat at top." Pips over "LV n", centred between the play icon and
+  the stat beside it (armor on a fighter, the badge on a spell or trap).
+*/
 .ccf-level {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 1.4cqw;
-  padding: 1cqw 2.4cqw;
-  border-radius: 99px;
+  gap: 0.6cqw;
+  padding: 1cqw 2cqw;
+  border-radius: 2.4cqw;
   background: #071a20d9;
+  line-height: 1;
+}
+.ccf-pips {
+  display: flex;
+  gap: 1.4cqw;
 }
 .ccf-level i {
   width: 3.4cqw;
@@ -494,7 +554,8 @@ const kind = computed(() =>
   box-shadow: 0 0 2cqw var(--lv);
 }
 .ccf-level b {
-  font-size: 4.2cqw;
+  font-size: 4.6cqw;
+  white-space: nowrap;
   font-weight: 900;
   letter-spacing: 0.08em;
   color: var(--lv);
@@ -508,7 +569,7 @@ const kind = computed(() =>
   align-self: stretch;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: 2cqw;
 }
@@ -545,6 +606,10 @@ const kind = computed(() =>
   grid-area: 2 / 1;
   justify-self: start;
 }
+.ccf-fighter-stats .ccf-level {
+  grid-area: 2 / 1 / 3 / 3;
+  justify-self: center;
+}
 .ccf-armor {
   grid-area: 2 / 2;
   justify-self: end;
@@ -576,6 +641,31 @@ const kind = computed(() =>
   border-radius: 2cqw;
   background: linear-gradient(160deg, #e8ff9a, #8fc23a);
   box-shadow: 0 0 2cqw #c9ee5a99;
+}
+/*
+  Silas, 2026-12-08 PT: "The two play cards should have a different
+  two-stacked card single icon in a different color." One icon, two cards
+  fanned, in ember orange instead of two green pills.
+*/
+.ccf-cost i.ccf-cost-double {
+  position: relative;
+  margin-left: 2.4cqw;
+  border-color: #ffb347;
+  background: linear-gradient(160deg, #ffe0a3, #ff7a2f);
+  box-shadow: 0 0 2cqw #ff9a3c99;
+}
+.ccf-cost i.ccf-cost-double::before {
+  content: '';
+  position: absolute;
+  inset: -0.8cqw;
+  border: 0.8cqw solid #ffb347;
+  border-radius: 2cqw;
+  background: linear-gradient(160deg, #ffc46b, #d9541a);
+  transform: translate(-2.6cqw, -1.6cqw) rotate(-12deg);
+  z-index: -1;
+}
+.ccf-cost:has(.ccf-cost-double) {
+  isolation: isolate;
 }
 .ccf-badge {
   white-space: normal;
@@ -732,6 +822,39 @@ const kind = computed(() =>
   min-width: 0;
   padding: 0.6cqw 1.4cqw;
   font-size: 7cqw;
+}
+.ccf.is-icon-mode .ccf-head {
+  gap: 1cqw;
+}
+.ccf.is-icon-mode .ccf-level {
+  padding: 0.8cqw 1.8cqw;
+}
+.ccf.is-icon-mode .ccf-level b {
+  display: none;
+}
+.ccf.is-icon-mode .ccf-rules {
+  padding: 0 16cqw 3cqw 3.5cqw;
+  border-top: 0;
+  background: none;
+  pointer-events: none;
+}
+.ccf.is-icon-mode .ccf-power-icons {
+  gap: 1.4cqw;
+}
+.ccf.is-icon-mode .ccf-power-icon {
+  min-width: 10cqw;
+  padding: 0.8cqw 1.6cqw;
+  background: #071a20c7;
+  font-size: 7cqw;
+  box-shadow: 0 2px 6px #0009;
+  pointer-events: auto;
+}
+.ccf.is-icon-mode .ccf-mythic-chip {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+.ccf.is-icon-mode .ccf-art-toggle {
+  background: #04141ac7;
 }
 .ccf-art-toggle {
   position: absolute;

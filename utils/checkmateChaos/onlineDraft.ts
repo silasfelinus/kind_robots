@@ -23,7 +23,7 @@ import type { Color } from './effectSlots'
 
 export type OnlineDraftCommand =
   | { kind: 'pick'; instanceId: string; expectedCount: number }
-  | { kind: 'turn'; turn: ConstructedCommand }
+  | { kind: 'turn'; turn: ConstructedCommand & { expectedPly?: number } }
 
 type OnlineDraftState =
   | { phase: 'draft'; draft: DraftState; matchSeed: number }
@@ -44,10 +44,10 @@ function seat(side: Color): string {
 }
 
 // Compare complete canonical actions, including card instance and targets.
-function commandKey(value: unknown): string | null {
+export function commandKey(value: unknown): string | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const kind = (value as Record<string, unknown>).kind
-  if (kind !== 'pick' && kind !== 'turn') return null
+  if (kind !== 'pick' && kind !== 'turn' && kind !== 'claim-draw') return null
   try {
     return JSON.stringify(value, (_key, item: unknown) =>
       item && typeof item === 'object' && !Array.isArray(item)
@@ -209,5 +209,11 @@ export function isCheckmateDraftGame(game: unknown): boolean {
 export const ONLINE_CONSTRUCTED_RULES = rulesFor('constructed')
 
 export function isCheckmateOnlineGame(game: unknown): boolean {
-  return isCheckmateDraftGame(game) || game === ONLINE_CONSTRUCTED_RULES.game
+  return (
+    isCheckmateDraftGame(game) ||
+    game === ONLINE_CONSTRUCTED_RULES.game ||
+    game === 'checkmate-chaos-classic' ||
+    game === 'checkmate-chaos-960' ||
+    game === 'checkmate-chaos-shared'
+  )
 }

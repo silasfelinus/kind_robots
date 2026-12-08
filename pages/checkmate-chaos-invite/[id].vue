@@ -27,6 +27,7 @@
       :initial-match-id="verified.id"
       :compact="verified.game === 'checkmate-chaos-compact-draft'"
       :constructed="verified.game === 'checkmate-chaos-constructed'"
+      :public-mode="publicMode"
     />
     <div v-else class="grid flex-1 place-content-center gap-3 p-4 text-center">
       <p role="alert">No invitation available for this account.</p>
@@ -61,6 +62,13 @@ const loginLink = computed(() => ({
   path: '/login',
   query: { redirect: route.fullPath },
 }))
+const publicMode = computed(() => {
+  const game = verified.value?.game
+  if (game === 'checkmate-chaos-classic') return 'classic'
+  if (game === 'checkmate-chaos-960') return '960'
+  if (game === 'checkmate-chaos-shared') return 'shared'
+  return undefined
+})
 const checking = ref(false)
 const verified = ref<OnlineMatchSummary | null>(null)
 let generation = 0
@@ -92,7 +100,10 @@ async function verify() {
       match?.id === id &&
       (match.game === 'checkmate-chaos-draft' ||
         match.game === 'checkmate-chaos-compact-draft' ||
-        match.game === 'checkmate-chaos-constructed')
+        match.game === 'checkmate-chaos-constructed' ||
+        match.game === 'checkmate-chaos-classic' ||
+        match.game === 'checkmate-chaos-960' ||
+        match.game === 'checkmate-chaos-shared')
     )
       verified.value = match
   } finally {

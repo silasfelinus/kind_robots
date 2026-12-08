@@ -12,6 +12,9 @@ export type MatchRequest =
         | 'checkmate-chaos-draft'
         | 'checkmate-chaos-compact-draft'
         | 'checkmate-chaos-constructed'
+        | 'checkmate-chaos-classic'
+        | 'checkmate-chaos-960'
+        | 'checkmate-chaos-shared'
       opponents: (number | 'cpu')[]
     }
   | { action: 'select-deck'; id: string; selection: DeckSelection }
@@ -40,7 +43,10 @@ export function parseMatchRequest(body: unknown): MatchRequest | null {
         body.game !== 'game-of-captains' &&
         body.game !== 'checkmate-chaos-draft' &&
         body.game !== 'checkmate-chaos-compact-draft' &&
-        body.game !== 'checkmate-chaos-constructed') ||
+        body.game !== 'checkmate-chaos-constructed' &&
+        body.game !== 'checkmate-chaos-classic' &&
+        body.game !== 'checkmate-chaos-960' &&
+        body.game !== 'checkmate-chaos-shared') ||
       !Array.isArray(body.opponents) ||
       body.opponents.length < 1 ||
       body.opponents.length > 3 ||
@@ -54,7 +60,10 @@ export function parseMatchRequest(body: unknown): MatchRequest | null {
     if (
       (body.game === 'checkmate-chaos-draft' ||
         body.game === 'checkmate-chaos-compact-draft' ||
-        body.game === 'checkmate-chaos-constructed') &&
+        body.game === 'checkmate-chaos-constructed' ||
+        body.game === 'checkmate-chaos-classic' ||
+        body.game === 'checkmate-chaos-960' ||
+        body.game === 'checkmate-chaos-shared') &&
       (body.opponents.length !== 1 || body.opponents.includes(10))
     )
       return null

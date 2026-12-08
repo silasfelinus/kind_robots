@@ -69,3 +69,11 @@ The server resolves ownership again at start and retains a private deck
 snapshot for deterministic replay. The CPU uses Pawn Patrol. Existing match
 membership, revision checks, invitations, hand projections and art access
 apply. Rematches return to a fresh deck selection lobby.
+
+### Online public battle formats
+
+Classic and Chess960 use the orthodox engine and server-generated setup;
+Shared uses the public three-card pool with canonical revisioned turns.
+All three reuse private friend invitations, CPU continuation and replay.
+Orthodox draw claims are offered only when the engine validates them.
+The public row is identical for both players and never contains future draws.

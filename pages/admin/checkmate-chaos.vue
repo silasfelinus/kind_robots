@@ -320,7 +320,7 @@
         v-else-if="view === 'online-draft'"
         class="flex min-h-0 flex-1 flex-col"
       >
-        <div class="flex shrink-0 justify-center gap-2 p-2">
+        <div class="flex shrink-0 flex-wrap justify-center gap-2 p-2">
           <button
             type="button"
             class="btn btn-sm"
@@ -345,11 +345,36 @@
           >
             Saved deck
           </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="onlineMode === 'classic'"
+            @click="onlineMode = 'classic'"
+          >
+            Classic
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="onlineMode === '960'"
+            @click="onlineMode = '960'"
+          >
+            Chess960
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="onlineMode === 'shared'"
+            @click="onlineMode = 'shared'"
+          >
+            Shared
+          </button>
         </div>
         <CheckmateChaosOnlineDraft
           :key="onlineMode"
           :compact="onlineMode === 'compact'"
           :constructed="onlineMode === 'constructed'"
+          :public-mode="publicOnlineMode"
         />
       </section>
       <CheckmateChaosConstructedPreview v-else-if="view === 'constructed'" />
@@ -414,7 +439,16 @@ const story = useCheckmateChaosStoryStore()
 const art = useCheckmateChaosArtStore()
 const modeGroup = ref<'battles' | 'adventures'>('battles')
 const setupMode = ref<'classic' | '960'>('classic')
-const onlineMode = ref<'standard' | 'compact' | 'constructed'>('standard')
+const onlineMode = ref<
+  'standard' | 'compact' | 'constructed' | 'classic' | '960' | 'shared'
+>('standard')
+const publicOnlineMode = computed(() =>
+  onlineMode.value === 'classic' ||
+  onlineMode.value === '960' ||
+  onlineMode.value === 'shared'
+    ? onlineMode.value
+    : undefined,
+)
 const failedHero = ref('')
 const heroSource = computed(() => {
   const source = art.source('/images/checkmate-chaos/splash.webp')

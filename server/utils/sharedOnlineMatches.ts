@@ -21,6 +21,7 @@ import {
   ONLINE_CONSTRUCTED_RULES,
 } from '../../utils/checkmateChaos/onlineDraft'
 
+import { ONLINE_PUBLIC_RULES } from '../../utils/checkmateChaos/onlinePublic'
 import { resolveAccountDeck } from './checkmateChaosDeckSetup'
 
 type Row = { revision: number; payload: string }
@@ -127,7 +128,8 @@ const resolve: ResolveRules = (game, config) => {
             ? ONLINE_COMPACT_DRAFT_RULES
             : game === ONLINE_CONSTRUCTED_RULES.game
               ? ONLINE_CONSTRUCTED_RULES
-              : null
+              : (ONLINE_PUBLIC_RULES.find((entry) => entry.game === game) ??
+                null)
   return rules as ReturnType<ResolveRules>
 }
 export const sharedOnlineMatches = onlineMatchService(

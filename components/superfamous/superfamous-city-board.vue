@@ -4,13 +4,14 @@
       class="sf-city-grid"
       :style="{ backgroundImage: artStore.cssImage('board') }"
       aria-label="Seven city locations"
+      :data-reduced-motion="reducedMotion"
       data-testid="superfamous-city-board"
     >
       <article
         v-for="location in SF_ACTIVITY_BOARD"
         :key="location.id"
         class="sf-city-location"
-        :class="{ 'is-selected': selected === location.id }"
+        :class="{ 'is-selected': selected === location.id, 'is-restored': restoredLanes?.includes(location.id) }"
         :data-status="sfThreatStatus(threats[location.id])"
         :data-testid="'superfamous-location-' + location.id"
       >
@@ -74,8 +75,10 @@
               />
               {{ threats[location.id].count }} ·
               {{ sfThreatStatus(threats[location.id]) }}
+              <span v-if="threats[location.id].destroyed"> · Repairs next round</span>
+              <span v-else-if="restoredLanes?.includes(location.id)"> · Restored</span>
             </span>
-            <span v-if="allocation(location.id)" class="sf-city-bid">
+            <span v-if="allocation(location.id)" :key="allocation(location.id)?.tokens + ':' + allocation(location.id)?.armor" class="sf-city-bid">
               <img
                 v-if="artStore.src('piece-action')"
                 :src="artStore.src('piece-action') ?? undefined"
@@ -121,6 +124,8 @@ const props = defineProps<{
   seats: number
   allocations: readonly SfDraftAllocation[]
   selected: SfActivityId | null
+  restoredLanes?: readonly SfActivityId[]
+  reducedMotion?: boolean
   incidentLane?: SfActivityId
   overlays?: ReturnType<typeof sfVillainView>['overlays']
 }>()
@@ -151,6 +156,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.sf-city-bid { animation: sf-piece-place 180ms ease-out; }
+.sf-city-location.is-restored { animation: sf-piece-place 420ms ease-out; }
+@keyframes sf-piece-place { from { opacity: 0.65; } to { opacity: 1; } }
+[data-reduced-motion='true'] :is(.sf-city-bid, .is-restored) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sf-city-bid, .sf-city-location.is-restored { animation: none; } }
 .sf-city-shell {
   container-type: size;
   height: 100%;

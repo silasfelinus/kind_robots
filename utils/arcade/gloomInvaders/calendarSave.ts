@@ -6,6 +6,7 @@ export type GloomCalendarRun = {
   shed?: SeedShedProgress
   charms?: number
   leap?: number
+  medals?: number[]
 }
 
 export type SeedShedProgress = {
@@ -53,6 +54,13 @@ export function readGloomCalendarSave(raw: unknown): GloomCalendarSave | null {
   if (run.charms !== undefined && !whole(run.charms, 4095)) return null
   if (run.leap !== undefined && !whole(run.leap, 20)) return null
   if (run.wave === 37 && run.charms !== 4095) return null
+  if (
+    run.medals !== undefined &&
+    (!Array.isArray(run.medals) ||
+      run.medals.length !== 36 ||
+      !run.medals.every((m) => whole(m, 7)))
+  )
+    return null
   let shed: SeedShedProgress | undefined
   if (run.shed !== undefined) {
     if (!run.shed || typeof run.shed !== 'object' || Array.isArray(run.shed))
@@ -83,6 +91,9 @@ export function readGloomCalendarSave(raw: unknown): GloomCalendarSave | null {
       ...(shed ? { shed } : {}),
       ...(run.charms ? { charms: run.charms as number } : {}),
       ...(run.leap ? { leap: run.leap as number } : {}),
+      ...(Array.isArray(run.medals)
+        ? { medals: [...run.medals] as number[] }
+        : {}),
     },
   }
 }

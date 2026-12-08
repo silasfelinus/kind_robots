@@ -13,6 +13,7 @@ import {
   spectrumBoardKey,
   isBrickDailyBoard,
   isHedgeDailyBoard,
+  isGloomDailyBoard,
 } from './leaderboard'
 import { MASTERY_GOALS } from './pinball/rules/mastery'
 import { GARDEN_MASTERY } from './games/glitchGardenModes'
@@ -284,13 +285,14 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Gloom Invaders',
     riffsOn: 'Space Invaders',
     blurb:
-      'Rows of grumpy gloom clouds march down the sky. Shine sunbeams up at them to turn each one into a smiling rain cloud that waters the garden, and shelter under rainbow umbrellas that wear away. Each wave starts lower and marches faster, and a rainbow kite crosses the top for a mystery bonus.',
+      'Cheer clouds and grow a living garden through four seasons and four bosses. Play the Year of Weather, Endless or Daily Forecast, Classic Sky, or team up with a second Sunny.',
     howTo: [
       'LEFT/RIGHT  MOVE',
       'A OR UP  SUNBEAM',
-      'ONE BEAM AT A TIME',
-      'UMBRELLAS WEAR AWAY',
-      'KITE = MYSTERY BONUS',
+      'HOLD A THEN RELEASE  SUN LANCE',
+      'CHEER CLOUDS TO WATER THE GARDEN',
+      'TWO SEATS SHARE COVER AND GARDEN',
+      'DAILY FORECAST  THREE SEEDED FRONTS',
     ],
     width: 288,
     height: 384,
@@ -299,6 +301,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     accent: '#fde047',
     shelf: 'growing',
     controls: 'Move, shine',
+    maxPlayers: 2,
   },
   {
     slug: 'hedgehog-crossing',
@@ -1239,6 +1242,8 @@ export function findArcadeGame(slug: string): ArcadeGameMeta | undefined {
     return ARCADE_GAMES.find((g) => g.slug === 'brick-bloom')
   if (isHedgeDailyBoard(slug))
     return ARCADE_GAMES.find((g) => g.slug === 'hedgehog-crossing')
+  if (isGloomDailyBoard(slug))
+    return ARCADE_GAMES.find((g) => g.slug === 'gloom-invaders')
   const game =
     ARCADE_GAMES.find((g) => g.slug === slug) ??
     PREVIEW_GAMES.find((g) => g.slug === slug) ??
@@ -1258,6 +1263,7 @@ export function loadArcadeGame(slug: string): Promise<ArcadeGameModule> {
 export function isPlausibleScore(slug: string, score: unknown): boolean {
   if (isBrickDailyBoard(slug)) slug = 'brick-bloom'
   if (isHedgeDailyBoard(slug)) slug = 'hedgehog-crossing'
+  if (isGloomDailyBoard(slug)) slug = 'gloom-invaders'
   const game =
     ARCADE_GAMES.find((entry) => entry.slug === slug) ??
     LINKED_GAMES.find((entry) => entry.slug === slug) ??

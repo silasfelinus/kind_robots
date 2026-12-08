@@ -135,3 +135,11 @@ export function isHedgeDailyBoard(key: string): boolean {
   const prefix = 'hedgehog-crossing-daily-'
   return key.startsWith(prefix) && isBrickDailyDate(key.slice(prefix.length))
 }
+
+export function gloomDailyBoard(day: string): string {
+  return 'gloom-invaders-daily-' + day
+}
+export function isGloomDailyBoard(key: string): boolean {
+  const prefix = 'gloom-invaders-daily-'
+  return key.startsWith(prefix) && isBrickDailyDate(key.slice(prefix.length))
+}

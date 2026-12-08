@@ -7,7 +7,8 @@ const migrateIndex = prismaArgs.indexOf('migrate')
 const dbIndex = prismaArgs.indexOf('db')
 const requiresMigrationCredential =
   migrateIndex !== -1 ||
-  (dbIndex !== -1 && ['execute', 'push'].includes(prismaArgs[dbIndex + 1] ?? ''))
+  (dbIndex !== -1 &&
+    ['execute', 'push'].includes(prismaArgs[dbIndex + 1] ?? ''))
 
 // Same quote-stripping as shadowDatabaseUrl below, and for the same reason:
 // `docker run --env-file` is not a shell parser, so a quoted value in .env

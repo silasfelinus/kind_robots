@@ -23,13 +23,13 @@ No install required — the full site is live. Just sign in with email or Google
 
 ## Meet AMI
 
-**AMI** — the *Anti-Malaria Intelligence* — is the heart of the project. AMI sometimes appears as a friendly woman, but she is really a nonbinary hivemind of digital rainbow butterflies, created to fight malaria. AMI hosts the experience, guides creation, and keeps the mission front and center.
+**AMI** — the _Anti-Malaria Intelligence_ — is the heart of the project. AMI sometimes appears as a friendly woman, but she is really a nonbinary hivemind of digital rainbow butterflies, created to fight malaria. AMI hosts the experience, guides creation, and keeps the mission front and center.
 
 ---
 
 ## The Core Idea: Dreams
 
-Everything in Kind Robots starts with a **Dream** (the central model; a Dream is sometimes referred to as a *Pitch*). A Dream is a seed of an idea — it can be as specific or as broad as you like. From that seed, Kind Robots helps you grow a whole world of interconnected, AI-generated assets:
+Everything in Kind Robots starts with a **Dream** (the central model; a Dream is sometimes referred to as a _Pitch_). A Dream is a seed of an idea — it can be as specific or as broad as you like. From that seed, Kind Robots helps you grow a whole world of interconnected, AI-generated assets:
 
 - **Narrators** — a unique storyteller for your world, each with their own voice and a set of ~20 generated expressions.
 - **Pitch Sheets** — a structured summary of your world's premise.
@@ -182,14 +182,14 @@ Don't want to configure anything? Use the built-in default services. These run o
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | Nuxt 4 / Vue 3 |
-| Language | TypeScript |
-| State | Pinia 3 |
-| ORM / DB | Prisma + MySQL |
-| Styling | TailwindCSS + DaisyUI |
-| Content | Nuxt Content |
+| Layer       | Technology                                                           |
+| ----------- | -------------------------------------------------------------------- |
+| Framework   | Nuxt 4 / Vue 3                                                       |
+| Language    | TypeScript                                                           |
+| State       | Pinia 3                                                              |
+| ORM / DB    | Prisma + MySQL                                                       |
+| Styling     | TailwindCSS + DaisyUI                                                |
+| Content     | Nuxt Content                                                         |
 | AI backends | OpenAI, Anthropic (Claude), Stable Diffusion / ComfyUI (self-hosted) |
 
 **Architectural principles:** schema-as-truth, store-as-truth, the server owns authentication and authorization, and the frontend owns composition and UX gating. Each concern has a single owner.
@@ -208,7 +208,7 @@ These are goals, not current features:
 
 ## The Mission
 
-Kind Robots exists to encourage creativity with AI tools — and to turn that creativity into benefit for humanity. The clearest expression of that is our anti-malaria fundraiser, carried forward from its origins as *Save One Human*:
+Kind Robots exists to encourage creativity with AI tools — and to turn that creativity into benefit for humanity. The clearest expression of that is our anti-malaria fundraiser, carried forward from its origins as _Save One Human_:
 
 ### → [againstmalaria.com/amibot](https://againstmalaria.com/amibot)
 

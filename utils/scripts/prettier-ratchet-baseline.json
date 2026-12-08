@@ -1,7 +1,7 @@
 {
   "note": "Prettier RATCHET: this file may only ever shrink. --update refuses to record a larger count. See utils/scripts/verifyPrettierRatchet.ts.",
-  "recorded": "2026-12-05",
-  "total": 892,
+  "recorded": "2026-12-08",
+  "total": 885,
   "violations": {
     "components": [
       "components/academy/academy-style-detail.vue",
@@ -233,13 +233,7 @@
     ],
     "(root)": [
       "docker-compose.yml",
-      "inspect.mjs",
-      "kind_robots.code-workspace",
-      "migrationFix.md",
-      "prisma.config.ts",
-      "README.md",
-      "stats.html",
-      "test-pool.mjs"
+      "stats.html"
     ],
     "scripts": [
       "scripts/apply-character-voices.mjs",
@@ -296,7 +290,6 @@
       "server/api/art/collection/folder/[slug].get.ts",
       "server/api/art/collection/folder/[slug]/sync.post.ts",
       "server/api/art/collection/folders/sync.post.ts",
-      "server/api/art/enqueue.post.ts",
       "server/api/art/entities/[entityType]/[id].get.ts",
       "server/api/art/entities/[entityType]/[id]/history/[artImageId].delete.ts",
       "server/api/art/entities/[entityType]/[id]/replace.post.ts",

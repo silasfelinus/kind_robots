@@ -6,7 +6,7 @@ const pool = mariadb.createPool({
   password: process.env.P,
   database: 'kindblank_fresh',
   connectionLimit: 2,
-  ssl: { rejectUnauthorized: false } // == your reject=false config
+  ssl: { rejectUnauthorized: false }, // == your reject=false config
 })
 try {
   const c = await pool.getConnection()

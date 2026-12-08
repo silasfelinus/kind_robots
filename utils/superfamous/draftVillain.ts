@@ -16,7 +16,12 @@ import {
 import { sfFormArt } from './starter'
 import { sfBossTwist, sfBossTwistPressure } from './bossTwists'
 import { sfHenchmanCounter, sfHenchmanCounterText } from './henchmen'
-import { sfDoomEvent, sfResolveDoomEvent, type SfDoomEvent, type SfDoomReceipt } from './doomEvents'
+import {
+  sfDoomEvent,
+  sfResolveDoomEvent,
+  type SfDoomEvent,
+  type SfDoomReceipt,
+} from './doomEvents'
 
 export type SfVillainChoice = 'foil' | 'hijack'
 export type { SfSchemeId } from './deck'
@@ -150,7 +155,11 @@ export function sfVillainCounters(state: SfVillainState): SfThreatCounters {
   return counters
 }
 
-export function sfPrepareVillainIncident(state: SfVillainState, round: number, threats: Readonly<SfThreatBoard>) {
+export function sfPrepareVillainIncident(
+  state: SfVillainState,
+  round: number,
+  threats: Readonly<SfThreatBoard>,
+) {
   if (!state.doomEvents || round !== state.round + 1 || round > 8) return
   state.incident = sfDoomEvent(state.scheme, state.pressure, round, threats)
 }
@@ -210,9 +219,10 @@ export function sfRecordVillainRound(
   const twistPressure = state.personalSchemes
     ? sfBossTwistPressure(state.boss, outcomes)
     : 0
-  state.incidentResult = state.incident?.round === round
-    ? sfResolveDoomEvent(state.incident, outcomes)
-    : null
+  state.incidentResult =
+    state.incident?.round === round
+      ? sfResolveDoomEvent(state.incident, outcomes)
+      : null
   state.incident = null
   state.pressure = Math.max(
     0,
@@ -287,7 +297,9 @@ export function sfVillainView(state: SfVillainState) {
     pressure: state.pressure,
     contribution: [...state.contribution],
     incident: state.incident ? { ...state.incident } : null,
-    incidentResult: state.incidentResult ? { ...state.incidentResult, event: { ...state.incidentResult.event } } : null,
+    incidentResult: state.incidentResult
+      ? { ...state.incidentResult, event: { ...state.incidentResult.event } }
+      : null,
     overlays: Object.values(state.overlays).map((overlay) => ({
       ...overlay,
       effect:

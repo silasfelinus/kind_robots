@@ -553,15 +553,35 @@ for (const scheme of Object.keys(SF_SCHEMES) as SfSchemeId[]) {
     const incident = sfDoomEvent(scheme, pressure, 1, incidentBoard)!
     incidentNames.add(incident.title)
     assert.equal(incident.stage, pressure / 3)
-    const noClear = sfResolveActivityBoard(incidentBoard, 2, {}, (_lane, bid) => score(bid), first).outcomes
-    assert.equal(sfResolveDoomEvent(incident, noClear).pressureDelta, pressure ? 1 : 0)
-    const cleared = sfResolveActivityBoard(
-      incidentBoard, 2, { [incident.lane]: [entry(0)] }, (_lane, bid) => score(bid), first,
+    const noClear = sfResolveActivityBoard(
+      incidentBoard,
+      2,
+      {},
+      (_lane, bid) => score(bid),
+      first,
     ).outcomes
-    assert.equal(sfResolveDoomEvent(incident, cleared).pressureDelta, pressure >= 6 ? -2 : -1)
+    assert.equal(
+      sfResolveDoomEvent(incident, noClear).pressureDelta,
+      pressure ? 1 : 0,
+    )
+    const cleared = sfResolveActivityBoard(
+      incidentBoard,
+      2,
+      { [incident.lane]: [entry(0)] },
+      (_lane, bid) => score(bid),
+      first,
+    ).outcomes
+    assert.equal(
+      sfResolveDoomEvent(incident, cleared).pressureDelta,
+      pressure >= 6 ? -2 : -1,
+    )
     const other = SF_ACTIVITY_BOARD.find(({ id }) => id !== incident.lane)!.id
     const elsewhere = sfResolveActivityBoard(
-      incidentBoard, 2, { [other]: [entry(0)] }, (_lane, bid) => score(bid), first,
+      incidentBoard,
+      2,
+      { [other]: [entry(0)] },
+      (_lane, bid) => score(bid),
+      first,
     ).outcomes
     assert.equal(sfResolveDoomEvent(incident, elsewhere).pressureDelta, 0)
   }
@@ -572,12 +592,23 @@ const recoveryBoard = sfEmptyThreatBoard()
 recoveryBoard.patrol = { count: 5, warned: false, destroyed: true }
 recoveryBoard.villain.count = 1
 assert.equal(sfDoomEvent('chaos', 8, 1, recoveryBoard)?.lane, 'villain')
-const escalating = sfNewVillain(2, players.slice(0, 2), () => 0.5, true, true, true)
+const escalating = sfNewVillain(
+  2,
+  players.slice(0, 2),
+  () => 0.5,
+  true,
+  true,
+  true,
+)
 escalating.scheme = 'chaos'
 sfPrepareVillainIncident(escalating, 1, recoveryBoard)
 assert.equal(sfVillainView(escalating).incident?.lane, 'villain')
 const eventOutcomes = sfResolveActivityBoard(
-  recoveryBoard, 2, { villain: [entry(0)] }, (_lane, bid) => score(bid), first,
+  recoveryBoard,
+  2,
+  { villain: [entry(0)] },
+  (_lane, bid) => score(bid),
+  first,
 ).outcomes
 assert.ok(sfRecordVillainRound(escalating, 1, eventOutcomes))
 assert.equal(sfVillainView(escalating).incident, null)

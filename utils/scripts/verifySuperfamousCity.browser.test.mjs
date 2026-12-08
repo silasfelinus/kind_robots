@@ -227,7 +227,11 @@ try {
           await handoff()
           await inside(board, 'seven-location board')
           assert.equal(await board.locator('article').count(), 7)
-          if (round === 1) assert.equal(await board.getByTestId('superfamous-doom-incident').count(), 1)
+          if (round === 1)
+            assert.equal(
+              await board.getByTestId('superfamous-doom-incident').count(),
+              1,
+            )
           await inside(seal, 'seal bid')
           const location = page
             .getByTestId('superfamous-location-villain')

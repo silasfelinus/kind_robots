@@ -23,8 +23,14 @@
           </template>
           <p v-if="cityView.villain.incidentResult" class="sf-t-xs mt-2">
             {{ cityView.villain.incidentResult.event.title }} ·
-            {{ cityView.villain.incidentResult.cleared ? 'Countered' : 'Unresolved' }} ·
-            Doom modifier {{ cityView.villain.incidentResult.pressureDelta > 0 ? '+' : '' }}{{ cityView.villain.incidentResult.pressureDelta }}
+            {{
+              cityView.villain.incidentResult.cleared
+                ? 'Countered'
+                : 'Unresolved'
+            }}
+            · Doom modifier
+            {{ cityView.villain.incidentResult.pressureDelta > 0 ? '+' : ''
+            }}{{ cityView.villain.incidentResult.pressureDelta }}
           </p>
         </div>
       </details>
@@ -240,8 +246,15 @@
           />
         </div>
         <footer class="sf-tray shrink-0 space-y-1 p-2">
-          <p v-if="cityView.villain.incident && cityView.villain.incident.lane === selected" class="sf-t-xs">
-            {{ cityView.villain.incident?.title }} · {{ cityView.villain.incident?.text }}
+          <p
+            v-if="
+              cityView.villain.incident &&
+              cityView.villain.incident.lane === selected
+            "
+            class="sf-t-xs"
+          >
+            {{ cityView.villain.incident?.title }} ·
+            {{ cityView.villain.incident?.text }}
           </p>
           <p v-if="selectedThreat" class="sf-t-xs">
             {{ selectedThreat.title }} ·

@@ -486,7 +486,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     title: 'Station Sweep',
     riffsOn: 'Xenophobe',
     blurb:
-      'Mop, the station cleaning robot, sweeps a space station overrun by glitch critters, deck by deck. Egg sacs hatch rollers that bowl along the floor (crouch to sweep them), biters that spit, and ceiling crawlers that drop and cling until Mop jumps. Critters left alone grow big, and the station is on a clock. Ride the lifts between decks; clean every one before time runs out. Up to three can sweep on one device, split screen, each on a deck of their own.',
+      'Sweep six authored space stations in The Orbit Line, rescue crew, battle six Queens and fill the Terrarium. Upgrade eight tools at the Supply Locker and unlock Double Shift. Play ranked endless Night Shift, race the clock in Speed Clean, or compete in separate identical stations in two- or three-seat Sweep-Off.',
     howTo: [
       'LEFT/RIGHT  WALK',
       'DOWN  CROUCH, SWEEP LOW',
@@ -496,6 +496,8 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       'IN A LIFT UP OR DOWN RIDES',
       'CLEAN EVERY DECK IN TIME',
       'UP TO 3: SPLIT SCREEN',
+      'NIGHT SHIFT IS RANKED',
+      'SPEED CLEAN AND SWEEP-OFF',
     ],
     width: 320,
     height: 240,

@@ -49,6 +49,16 @@ try {
             path: path.join(shots, name + '-' + width + '-' + seats + '.png'),
           })
       }
+      await snapshot('shift-menu')
+      await page.evaluate(() => {
+        const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+        game.modeMenu.medals = true
+      })
+      await snapshot('station-medals')
+      await page.evaluate(() => {
+        const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+        game.selectMode('orbit')
+      })
       for (const station of [3, 4, 5, 6]) {
         const deckCount = await page.evaluate((station) => {
           const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
@@ -149,6 +159,15 @@ try {
           game.ending = { complete, ticks: 0 }
         }, complete)
         await snapshot(complete ? 'true-ending' : 'ending')
+      }
+      if (seats === 3) {
+        await page.evaluate(() => {
+          const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+          game.ending = null
+          game.over = false
+          game.selectMode('versus', 3)
+        })
+        await snapshot('sweep-off')
       }
       assert.deepEqual(errors, [])
     } finally {

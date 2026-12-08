@@ -21,6 +21,8 @@ export type StationSave = {
   species?: Partial<Record<Family, number>>
   cleared?: number
   shift?: number
+  /** Fastest 100% clean times in simulation ticks (zero = not yet earned). */
+  bestTimes?: number[]
 }
 
 const int = (v: unknown, lo: number, hi: number): number | null =>
@@ -62,6 +64,14 @@ export function readStationSave(raw: unknown): StationSave | null {
   const cleared = s.cleared === undefined ? 0 : int(s.cleared, 0, 63)
   const shift = s.shift === undefined ? 0 : int(s.shift, 0, 20)
   if (cleared === null || shift === null) return null
+  const bestTimes = s.bestTimes
+  if (
+    bestTimes !== undefined &&
+    (!Array.isArray(bestTimes) ||
+      bestTimes.length !== 6 ||
+      bestTimes.some((t) => int(t, 0, 60 * 60 * 24) === null))
+  )
+    return null
   return {
     v: 1,
     station,
@@ -73,6 +83,7 @@ export function readStationSave(raw: unknown): StationSave | null {
     ...(Object.keys(species).length ? { species } : {}),
     ...(cleared ? { cleared } : {}),
     ...(shift ? { shift } : {}),
+    ...(Array.isArray(bestTimes) ? { bestTimes: [...bestTimes] as number[] } : {}),
     ...(s.continued === true ? { continued: true } : {}),
   }
 }

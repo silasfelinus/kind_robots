@@ -1311,3 +1311,84 @@ console.log('verifyCabinetStationSweepRooms: ok')
     game.update(idle(), [frame('a'), idle(), idle()])
   assert.equal(p.mumblePhase, 4)
 }
+
+// Sweep-Off seats start on identical but independently mutable stations.
+{
+  type Race = Inner & {
+    level: number
+    over: boolean
+    challengeWon: boolean
+    elapsed: number
+    save: StationSave | null
+    checkClean(): void
+    use(d: number): void
+    selectMode(mode: string, station?: number): void
+    scoreBoard: string | null
+    races: Race[]
+    raceResult: { label: string } | null
+    bestTimes: number[]
+    launch(): void
+  }
+  const game = stationSweep.create({
+    rng: mulberry32(145),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    players: 3,
+    selectScreen: true,
+  }) as ArcadeGameInstance
+  const p = game as unknown as Race
+  game.render(g2d)
+  p.selectMode('versus', 3)
+  assert.equal(p.scoreBoard, null)
+  assert.equal(p.races.length, 3)
+  const [one, two, three] = p.races as [Race, Race, Race]
+  assert.deepEqual(one.decks, two.decks)
+  assert.notEqual(one.decks[0], two.decks[0])
+  const before = two.mops[0]!.x
+  game.update(idle(), [hold('right'), idle(), idle()])
+  assert.ok(one.mops[0]!.x > before)
+  assert.equal(two.mops[0]!.x, before)
+  const clear = (race: Race) => {
+    for (const d of race.decks) {
+      d.critters = []
+      d.sacs = []
+      d.bosses = []
+      d.goo = 0
+      d.clean = true
+    }
+    race.use(0)
+    race.checkClean()
+  }
+  for (const d of one.decks) {
+    d.critters = []
+    d.sacs = []
+    d.bosses = []
+    d.clean = true
+  }
+  one.decks[0]!.goo = 1
+  one.use(0)
+  one.checkClean()
+  assert.equal(one.challengeWon, false)
+  clear(one)
+  clear(three)
+  assert.equal(two.challengeWon, false)
+  game.update(idle(), [idle(), idle(), idle()])
+  assert.equal(p.raceResult?.label, 'PHOTO FINISH - TIE!')
+  game.render(g2d)
+  const { game: speed } = make(146)
+  const timed = speed as unknown as Race
+  timed.selectMode('speed', 1)
+  timed.elapsed = 600
+  clear(timed)
+  assert.equal(timed.bestTimes[0], 600)
+  assert.equal(readStationSave(timed.save)?.bestTimes?.[0], 600)
+  assert.equal(timed.scoreBoard, null)
+  const { game: night } = make(147)
+  const endless = night as unknown as Race
+  endless.selectMode('night')
+  assert.equal(endless.scoreBoard, 'station-sweep')
+  endless.startStation(6)
+  endless.launch()
+  assert.equal(endless.level, 7)
+}

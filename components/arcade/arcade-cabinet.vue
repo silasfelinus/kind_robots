@@ -828,7 +828,10 @@ import {
   type SpectrumRankedMode,
 } from '~/utils/arcade/leaderboard'
 import { masteryLine, masteryProgress } from '~/utils/arcade/mastery'
-import { ghostSlotSummary } from '~/utils/arcade/campaignCloudKeys'
+import {
+  campaignKeysFor,
+  ghostSlotSummary,
+} from '~/utils/arcade/campaignCloudKeys'
 import {
   ARCADE_COMMS,
   ARCADE_DIFFICULTIES,
@@ -1766,8 +1769,7 @@ function keepSave(instance: ArcadePlayableInstance | null) {
   if (
     (props.slug === 'superkate-spectrum' ||
       props.slug === 'save-the-plumber' ||
-      props.slug === 'rainbow-bullet-hell-space-princess' ||
-      props.slug === 'zuzu-ghost-trail') &&
+      campaignKeysFor(props.slug).length > 0) &&
     spectrumRunOwner !== (useUserStore().authenticatedUserId ?? null)
   )
     return
@@ -3028,8 +3030,7 @@ watch(
     if (
       props.slug !== 'superkate-spectrum' &&
       props.slug !== 'save-the-plumber' &&
-      props.slug !== 'rainbow-bullet-hell-space-princess' &&
-      props.slug !== 'zuzu-ghost-trail'
+      !campaignKeysFor(props.slug).length
     )
       return
     if (owner !== previousOwner) {

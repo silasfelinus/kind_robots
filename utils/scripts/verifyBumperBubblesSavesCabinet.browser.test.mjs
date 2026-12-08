@@ -61,8 +61,15 @@ function bubbles(page) {
 /** What the real store has written to localStorage for this cabinet (and the neighbour's save). */
 function stored(page) {
   return page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key) ?? '{}'),
-    SAVES_KEY,
+    ({ key, slug }) => {
+      const legacy = JSON.parse(localStorage.getItem(key) ?? '{}')
+      const copy = JSON.parse(
+        localStorage.getItem('kr-campaign-slot-guest-' + slug) ?? 'null',
+      )
+      if (!copy) throw new Error('Guest checkpoint was not migrated')
+      return { ...legacy, [slug]: copy.save }
+    },
+    { key: SAVES_KEY, slug: SLUG },
   )
 }
 
@@ -160,10 +167,13 @@ try {
     if (betweenTicks) {
       const before = await page.evaluate(() => {
         const game = window.__bubbles.filter((entry) => !entry.demo).at(-1).game
-        const saves = JSON.parse(localStorage.getItem('kr-arcade-saves'))
+        const copy = JSON.parse(
+          localStorage.getItem('kr-campaign-slot-guest-bumper-bubbles') ??
+            'null',
+        )
         game.takeCard()
         window.__app.unmount()
-        return saves['bumper-bubbles'].cards
+        return copy.save.cards
       })
       assert.deepEqual(before, [20, 40], 'not stored before the exit')
       await reopenCabinet(page, fixture, { slug: SLUG })
@@ -214,8 +224,10 @@ try {
         .game.startFloor(51),
     )
     await page.waitForFunction(() => {
-      const saves = JSON.parse(localStorage.getItem('kr-arcade-saves'))
-      return saves['bumper-bubbles'].wing === 6
+      const copy = JSON.parse(
+        localStorage.getItem('kr-campaign-slot-guest-bumper-bubbles') ?? 'null',
+      )
+      return copy?.save?.wing === 6
     })
     await stageThirdPantry(page)
     await page.evaluate(() => {

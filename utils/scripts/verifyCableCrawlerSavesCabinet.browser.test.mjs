@@ -93,10 +93,13 @@ function crawler(page) {
 }
 
 function stored(page) {
-  return page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key) ?? '{}')['cable-crawler'],
-    SAVES_KEY,
-  )
+  return page.evaluate((slug) => {
+    const copy = JSON.parse(
+      localStorage.getItem('kr-campaign-slot-guest-' + slug) ?? 'null',
+    )
+    if (!copy) throw new Error('Guest checkpoint was not migrated')
+    return copy.save
+  }, SLUG)
 }
 
 /** Run the game's own code on the newest real game (explicit staging). */

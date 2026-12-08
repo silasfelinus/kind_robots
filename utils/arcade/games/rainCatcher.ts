@@ -202,6 +202,24 @@ function readCheckpoint(raw: unknown): RainCheckpoint | null {
   }
 }
 
+/** Both a tour checkpoint and records-only saves must survive account sync. */
+export function readRainCloudSave(raw: unknown) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const record = raw as Record<string, unknown>
+  const checkpoint = readCheckpoint(raw)
+  if (!checkpoint && record.v !== 2) return null
+  const { medals, dailyDate, dailyBest } = readRainRecords(raw)
+  const records = {
+    ...(medals.some(Boolean) ? { medals } : {}),
+    ...(dailyDate ? { dailyDate, dailyBest } : {}),
+  }
+  return checkpoint
+    ? { ...checkpoint, ...records }
+    : Object.keys(records).length
+      ? { v: 2, ...records }
+      : null
+}
+
 export const RAIN_CURVES = {
   /** Hailstones per wave (not counting splits or the goose's drops). */
   hail: { start: 10, step: 3, limit: 40 },

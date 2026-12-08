@@ -1037,12 +1037,16 @@ function apply(event: SfCityEvent): boolean {
   const beforePhase = city.value.match.phase
   if (!sfApplyCityEvent(city.value, event)) return false
   if (event.type === 'resolve' && beforePhase !== city.value.match.phase) {
-    sound?.play(city.value.villain.pressure > beforePressure ? 'doom' : 'reveal')
+    sound?.play(
+      city.value.villain.pressure > beforePressure ? 'doom' : 'reveal',
+    )
   } else if (event.type === 'command' && event.seat < humanCount.value) {
     const command = event.command
     if (command.type === 'seal') sound?.play('bid-seal')
-    else if (command.type === 'recruit' && command.npc) sound?.play('npc-recruited')
-    else if (command.type === 'signature-borrow') sound?.play('power-discovered')
+    else if (command.type === 'recruit' && command.npc)
+      sound?.play('npc-recruited')
+    else if (command.type === 'signature-borrow')
+      sound?.play('power-discovered')
   }
   journal.value.events.push(JSON.parse(JSON.stringify(event)) as SfCityEvent)
   save()

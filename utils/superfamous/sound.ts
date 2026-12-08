@@ -46,7 +46,10 @@ export const SF_THEMES: Record<SfAudioMood, MusicLoop> = {
   finale: {
     bpm: 136,
     tracks: [
-      { steps: 'D2 . D2 A2 Bb1 . Bb1 F2 G2 . G2 D3 A2 . A2 E3', type: 'triangle' },
+      {
+        steps: 'D2 . D2 A2 Bb1 . Bb1 F2 G2 . G2 D3 A2 . A2 E3',
+        type: 'triangle',
+      },
       {
         steps: 'D4 F4 A4 . C5 Bb4 F4 . G4 Bb4 D5 . C#5 A4 E4 .',
         type: 'triangle',

@@ -607,10 +607,15 @@ for (const theme of Object.values(SF_THEMES)) {
   assert.equal(parsed.length, 16)
   assert.ok(parsed.notes.length > 12)
 }
-assert.equal(new Set(Object.values(SF_THEMES).map((theme) => JSON.stringify(theme))).size, 3)
+assert.equal(
+  new Set(Object.values(SF_THEMES).map((theme) => JSON.stringify(theme))).size,
+  3,
+)
 assert.deepEqual(
   Object.keys(SF_CUE_NOTES).sort(),
-  SF_SOUND_PLAN.filter((cue) => cue.kind === 'effect').map((cue) => cue.id).sort(),
+  SF_SOUND_PLAN.filter((cue) => cue.kind === 'effect')
+    .map((cue) => cue.id)
+    .sort(),
 )
 for (const notes of Object.values(SF_CUE_NOTES))
   assert.ok(notes.every((note) => noteFreq(note) !== null))

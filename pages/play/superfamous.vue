@@ -60,7 +60,9 @@ function syncAudio() {
 }
 watch(
   () => [store.settings.music, store.settings.effects],
-  () => { if (import.meta.client) syncAudio() },
+  () => {
+    if (import.meta.client) syncAudio()
+  },
 )
 const gameSaves = useGameSaveStore()
 const classic = useSuperfamousMatchStore()

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   KIND_RADIO_FAMILIES,
   KIND_RADIO_SPOTIFY_PLAYLIST,
@@ -18,7 +18,7 @@ import {
 import {
   isSpotifyPlaylistId,
   spotifyEmbedUrl,
-  spotifyFallbackCard,
+  spotifyCard,
 } from '../kindRadio/spotify'
 import { RADIO_STATIONS } from '../slimeCity/radio/stations'
 
@@ -163,9 +163,41 @@ assert.match(
   spotifyEmbedUrl(KIND_RADIO_SPOTIFY_PLAYLIST),
   /^https:\/\/open\.spotify\.com\/embed\/playlist\/4Y6iPSlNSUcaDG9sTOXyhJ\?/,
 )
+assert.deepEqual(
+  Object.keys(spotifyCard(KIND_RADIO_SPOTIFY_PLAYLIST)).sort(),
+  ['embedUrl', 'openUrl', 'playlist'],
+  'the Spotify station is the free embed only',
+)
 assert.equal(
-  spotifyFallbackCard(KIND_RADIO_SPOTIFY_PLAYLIST).apiConfigured,
-  false,
+  KIND_RADIO_STATIONS.filter((station) => station.source === 'spotify').length,
+  1,
+  'one Spotify station for now (Silas, 2026-12-08 PT)',
+)
+assert.ok(
+  !existsSync(
+    new URL('../../server/api/kind-radio/spotify.get.ts', import.meta.url),
+  ),
+  'no Spotify Web API route',
+)
+
+for (const route of [
+  '../../server/api/kind-radio/tune.get.ts',
+  '../../server/api/slime-radio/tune.get.ts',
+  '../../server/api/slime-radio/[id]/audio.get.ts',
+]) {
+  const source = readFileSync(new URL(route, import.meta.url), 'utf8')
+  assert.ok(
+    !/requireApiUser\(/.test(source),
+    `${route} plays for signed-out listeners`,
+  )
+}
+const audioRoute = readFileSync(
+  new URL('../../server/api/slime-radio/[id]/audio.get.ts', import.meta.url),
+  'utf8',
+)
+assert.ok(
+  !/sendRedirect/.test(audioRoute),
+  'songs stream from the server, not a private /images redirect',
 )
 
 const header = readFileSync(

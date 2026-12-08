@@ -164,7 +164,7 @@ for (const entry of entries) {
   const request = buildArcadeAudioEnqueueRequest(entry.owner, entry.cue)!
   assert.equal(request.engine, 'acestep')
   assert.equal(request.lyrics, '')
-  assert.equal(request.isPublic, false)
+  assert.equal(request.isPublic, true, 'songs are public (Silas, 2026-12-08)')
   assert.equal(request.designer, entry.jobKey)
   assert.equal(request.projectSlug, ARCADE_AUDIO_PROJECT_SLUG)
   assert.equal(request.promptString, entry.brief.prompt)

@@ -569,8 +569,14 @@ console.log(
   for (const game of MASTERY_GAMES) {
     const key = masteryCloudKey(game)!
     assert.ok(key.length <= 40 && isArcadeCloudKey(key))
-    assert.deepEqual(await parseArcadeCloudSave(key, { v: 1, goals: ['b', 'a', 'a'] }), { v: 1, goals: ['a', 'b'] })
-    assert.equal(await parseArcadeCloudSave(key, { v: 1, goals: ['not an id'] }), null)
+    assert.deepEqual(
+      await parseArcadeCloudSave(key, { v: 1, goals: ['b', 'a', 'a'] }),
+      { v: 1, goals: ['a', 'b'] },
+    )
+    assert.equal(
+      await parseArcadeCloudSave(key, { v: 1, goals: ['not an id'] }),
+      null,
+    )
   }
   assert.equal(isArcadeCloudKey('m-unknown'), false)
   assert.equal(CABINET_PROGRESS_KEYS.length, 27)
@@ -643,10 +649,16 @@ console.log(
   const second = rainbowSlotKey(1)!
   const mastery = masteryCloudKey('kind-pinball')!
   first.select('guest')
-  assert.deepEqual(first.load('guest', mastery, { v: 1, goals: ['guest-goal'] }), { v: 1, goals: ['guest-goal'] })
+  assert.deepEqual(
+    first.load('guest', mastery, { v: 1, goals: ['guest-goal'] }),
+    { v: 1, goals: ['guest-goal'] },
+  )
   assert.deepEqual(first.load('guest', key, { legacy: 1 }), { legacy: 1 })
   first.select('alice')
-  assert.equal(first.load('alice', mastery, { v: 1, goals: ['guest-goal'] }), undefined)
+  assert.equal(
+    first.load('alice', mastery, { v: 1, goals: ['guest-goal'] }),
+    undefined,
+  )
   first.record('alice', 'alice', mastery, { v: 1, goals: ['first-device'] })
   await first.sync('alice', 'alice', mastery)
   assert.equal(first.load('alice', key, { legacy: 1 }), undefined)
@@ -688,17 +700,29 @@ console.log(
   const device = make(new Map<string, unknown>())
   device.select('alice')
   await device.sync('alice', 'alice', mastery)
-  assert.deepEqual(device.load('alice', mastery), { v: 1, goals: ['first-device'] })
+  assert.deepEqual(device.load('alice', mastery), {
+    v: 1,
+    goals: ['first-device'],
+  })
   offline = true
-  device.record('alice', 'alice', mastery, { v: 1, goals: ['first-device', 'second-device'] })
+  device.record('alice', 'alice', mastery, {
+    v: 1,
+    goals: ['first-device', 'second-device'],
+  })
   await device.sync('alice', 'alice', mastery)
   offline = false
   now += 100
-  first.record('alice', 'alice', mastery, { v: 1, goals: ['first-device', 'third-goal'] })
+  first.record('alice', 'alice', mastery, {
+    v: 1,
+    goals: ['first-device', 'third-goal'],
+  })
   await first.sync('alice', 'alice', mastery)
   await device.sync('alice', 'alice', mastery)
   await first.sync('alice', 'alice', mastery)
-  const allGoals = { v: 1, goals: ['first-device', 'second-device', 'third-goal'] }
+  const allGoals = {
+    v: 1,
+    goals: ['first-device', 'second-device', 'third-goal'],
+  }
   assert.deepEqual(server.get('alice:' + mastery)?.save, allGoals)
   assert.deepEqual(first.load('alice', mastery), allGoals)
   for (const [slug, save] of [

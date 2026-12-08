@@ -71,7 +71,9 @@ export const MASTERY_GAMES = [
 ] as const
 
 export function masteryCloudKey(game: string): string | null {
-  return (MASTERY_GAMES as readonly string[]).includes(game) ? 'm-' + game : null
+  return (MASTERY_GAMES as readonly string[]).includes(game)
+    ? 'm-' + game
+    : null
 }
 const masteryKeys = MASTERY_GAMES.map((game) => masteryCloudKey(game)!)
 export function masteryGameForKey(key: string): string | null {

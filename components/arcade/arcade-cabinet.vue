@@ -1812,9 +1812,13 @@ function pushSaveStatus(instance: ArcadePlayableInstance | null) {
 function retire(instance: ArcadePlayableInstance | null) {
   // Goals earned in a game left unfinished still count.
   if (
-    !isRainbowReplay.value && instance && instance !== demoGame &&
-    spectrumRunOwner === (useUserStore().authenticatedUserId ?? null) && instance.mastered?.length
-  ) store.recordMastery(props.slug, instance.mastered)
+    !isRainbowReplay.value &&
+    instance &&
+    instance !== demoGame &&
+    spectrumRunOwner === (useUserStore().authenticatedUserId ?? null) &&
+    instance.mastered?.length
+  )
+    store.recordMastery(props.slug, instance.mastered)
   if (
     !isRainbowReplay.value &&
     instance &&

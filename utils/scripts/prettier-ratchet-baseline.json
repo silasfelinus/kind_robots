@@ -1,7 +1,7 @@
 {
   "note": "Prettier RATCHET: this file may only ever shrink. --update refuses to record a larger count. See utils/scripts/verifyPrettierRatchet.ts.",
-  "recorded": "2026-12-05",
-  "total": 892,
+  "recorded": "2026-12-08",
+  "total": 884,
   "violations": {
     "components": [
       "components/academy/academy-style-detail.vue",
@@ -231,16 +231,6 @@
       "cypress/support/api-auth.ts",
       "cypress/support/cypress-seed/api-seed-node.ts"
     ],
-    "(root)": [
-      "docker-compose.yml",
-      "inspect.mjs",
-      "kind_robots.code-workspace",
-      "migrationFix.md",
-      "prisma.config.ts",
-      "README.md",
-      "stats.html",
-      "test-pool.mjs"
-    ],
     "scripts": [
       "scripts/apply-character-voices.mjs",
       "scripts/check-deploy-noop.mjs",
@@ -296,7 +286,6 @@
       "server/api/art/collection/folder/[slug].get.ts",
       "server/api/art/collection/folder/[slug]/sync.post.ts",
       "server/api/art/collection/folders/sync.post.ts",
-      "server/api/art/enqueue.post.ts",
       "server/api/art/entities/[entityType]/[id].get.ts",
       "server/api/art/entities/[entityType]/[id]/history/[artImageId].delete.ts",
       "server/api/art/entities/[entityType]/[id]/replace.post.ts",
@@ -550,6 +539,9 @@
       "server/utils/suggest/suggestProviders.ts",
       "server/utils/syncFolderCollection.ts",
       "server/utils/userRoleWrites.ts"
+    ],
+    "(root)": [
+      "stats.html"
     ],
     "stores": [
       "stores/achievementStore.ts",

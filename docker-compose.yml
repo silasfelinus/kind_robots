@@ -37,7 +37,7 @@ services:
   migrate:
     image: *kind-robots-image
     container_name: kind-robots-migrate
-    restart: "no"
+    restart: 'no'
     env_file:
       - ${KIND_ROBOTS_ENV_FILE:-.env}
     environment:
@@ -45,7 +45,7 @@ services:
       # if it is unset rather than silently skipping migrations -- a deploy that
       # cannot migrate should stop, not quietly serve old schema.
       MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?set MIGRATION_DATABASE_URL to the kindrobot_migrate credential; see docs/runbooks/migration-credential-boundary.md}
-    command: ["node", "scripts/prisma-migrate-deploy.mjs"]
+    command: ['node', 'scripts/prisma-migrate-deploy.mjs']
     networks:
       - cafepurr
 
@@ -57,7 +57,7 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "${KIND_ROBOTS_PORT:-3009}:3000"
+      - '${KIND_ROBOTS_PORT:-3009}:3000'
     env_file:
       - ${KIND_ROBOTS_ENV_FILE:-.env}
     environment:

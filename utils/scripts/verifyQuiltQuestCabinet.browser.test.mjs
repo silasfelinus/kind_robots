@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
-import { bundleCabinetFixture, openCabinet, wait } from './arcadeCabinetFixture.mjs'
+import {
+  bundleCabinetFixture,
+  openCabinet,
+  wait,
+} from './arcadeCabinetFixture.mjs'
 
 const fixture = await bundleCabinetFixture({ realArcadeStore: true })
 const browser = await chromium.launch({
@@ -12,7 +16,11 @@ const browser = await chromium.launch({
 const shots = process.env.QUILT_SHOTS
 if (shots) mkdirSync(shots, { recursive: true })
 try {
-  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+  ]) {
     const { page, context, errors } = await openCabinet(browser, fixture, {
       slug: 'quilt-quest',
       width,
@@ -26,8 +34,19 @@ try {
       const snapshot = async (name) => {
         await wait(70)
         const rect = await canvas.boundingBox()
-        assert.ok(rect && rect.width > 0 && rect.height > 0 && rect.x >= -1 && rect.y >= -1 && rect.x + rect.width <= width + 1 && rect.y + rect.height <= height + 1)
-        if (shots) await canvas.screenshot({ path: path.join(shots, name + '-' + width + '.png') })
+        assert.ok(
+          rect &&
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.x >= -1 &&
+            rect.y >= -1 &&
+            rect.x + rect.width <= width + 1 &&
+            rect.y + rect.height <= height + 1,
+        )
+        if (shots)
+          await canvas.screenshot({
+            path: path.join(shots, name + '-' + width + '.png'),
+          })
       }
       await snapshot('mode-select')
       await page.evaluate(() => {

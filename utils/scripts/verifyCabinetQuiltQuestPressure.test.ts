@@ -885,7 +885,12 @@ console.log('quilt quest two-circle campaign, checkpoints and gallery: ok')
               const k = region[j]!
               const x = k % COLS
               const y = Math.floor(k / COLS)
-              for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+              for (const [dx, dy] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+              ] as const) {
                 if (g.cell(x + dx, y + dy) !== OPEN) continue
                 const next = idx(x + dx, y + dy)
                 if (seen.has(next)) continue
@@ -896,7 +901,9 @@ console.log('quilt quest two-circle campaign, checkpoints and gallery: ok')
             regions.push(region)
           }
           regions.sort((x, y) => x.length - y.length)
-          const pocket = regions.find((x) => x.length >= 5 && x.length * 100 < WRAP_SHARE * g.clothTotal)
+          const pocket = regions.find(
+            (x) => x.length >= 5 && x.length * 100 < WRAP_SHARE * g.clothTotal,
+          )
           const outside = regions.at(-1)
           if (!pocket || !outside || outside === pocket || outside.length < 100)
             continue

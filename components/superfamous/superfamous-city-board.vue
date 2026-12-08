@@ -43,6 +43,14 @@
               class="sf-deck-back"
             />
           </span>
+          <span v-if="overlay(location.id)" class="sf-city-occupant">
+            <img
+              v-if="overlayArt(location.id)"
+              :src="overlayArt(location.id) ?? undefined"
+              alt=""
+            />
+            <span>{{ overlay(location.id)?.title }}</span>
+          </span>
           <span class="sf-city-footer">
             <span
               >{{ location.stat }} ·
@@ -95,6 +103,7 @@ import {
 } from '~/utils/superfamous/locations'
 import type { SfDraftAllocation } from '~/utils/superfamous/draftMatch'
 import type { SfBoardArtKey } from '~/utils/superfamous/boardArt'
+import type { sfVillainView } from '~/utils/superfamous/draftVillain'
 import { sfLaneCardBack } from '~/utils/superfamous/cardArt'
 
 const props = defineProps<{
@@ -102,9 +111,18 @@ const props = defineProps<{
   seats: number
   allocations: readonly SfDraftAllocation[]
   selected: SfActivityId | null
+  overlays?: ReturnType<typeof sfVillainView>['overlays']
 }>()
 const emit = defineEmits<{ select: [id: SfActivityId] }>()
 const artStore = useSuperfamousArtStore()
+const overlay = (id: SfActivityId) =>
+  props.overlays?.find((item) => item.lane === id)
+function overlayArt(id: SfActivityId) {
+  const item = overlay(id)
+  return item?.npc
+    ? artStore.formArt(item.npc, 2, 'villain').url ?? item.art
+    : artStore.src('card-threat-front')
+}
 const allocation = (id: SfActivityId) =>
   props.allocations.find((entry) => entry.id === id)
 function threatIcon(id: SfActivityId): SfBoardArtKey {
@@ -221,6 +239,27 @@ onMounted(() => {
   width: 0.9em;
   height: 1.25em;
   object-fit: cover;
+}
+.sf-city-occupant {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.15rem;
+  background: rgb(10 6 18 / 0.78);
+  font-size: clamp(0.55rem, 1.2cqw, 0.75rem);
+}
+.sf-city-occupant img {
+  width: 1.8em;
+  height: 1.8em;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.sf-city-occupant span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sf-city-select:focus-visible {
   outline: 2px solid white;

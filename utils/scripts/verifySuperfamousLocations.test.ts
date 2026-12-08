@@ -4,6 +4,7 @@ import {
   sfRecordVillainRound,
   sfSyncVillainOverlays,
   sfVillainFinale,
+  sfVillainCounters,
   sfVillainReserved,
   sfVillainView,
 } from '../superfamous/draftVillain'
@@ -16,6 +17,7 @@ import {
 } from '../superfamous/deck'
 import assert from 'node:assert/strict'
 import { sfBossTwist, sfBossTwistPressure } from '../superfamous/bossTwists'
+import { sfHenchmanCounter, sfHenchmanCounterText } from '../superfamous/henchmen'
 import {
   SF_ACTIVITY_BOARD,
   SF_LAST_CALL_ARMOR,
@@ -28,6 +30,7 @@ import {
   type SfActivityEntry,
   type SfActivityId,
   type SfActivityOutcome,
+  type SfThreatCounter,
 } from '../superfamous/locations'
 
 const entry = (
@@ -437,4 +440,55 @@ assert.equal(oldBoss.pressure, 0)
 assert.equal(newBoss.pressure, 1)
 assert.ok(sfVillainView(newBoss).schemePlan.includes('Flashover'))
 assert.ok(!sfVillainView(oldBoss).schemePlan.includes('Flashover'))
+const crew = SF_NPC_DECK.map((npc) => sfHenchmanCounter(npc.signature, 'patrol'))
+assert.equal(new Set(crew).size, 8)
+for (const counter of crew) assert.ok(sfHenchmanCounterText(counter).includes('1 extra'))
+const occupied = { count: 5, warned: true, destroyed: false }
+const arm = { ...entry(0, 3, 2), armor: 1 }
+const cases: [SfThreatCounter, SfActivityEntry[], SfActivityEntry[]][] = [
+  ['commit', [entry(0, 2)], [entry(0)]],
+  ['armor', [arm], [entry(0, 3, 2)]],
+  ['attribute', [entry(0, 1, 2)], [entry(0, 1, 1)]],
+  ['solo', [entry(0, 3)], [entry(0, 3), entry(1)]],
+  ['clash', [entry(0, 3), entry(1)], [entry(0, 3)]],
+  ['backup', [entry(0, 3), entry(1)], [entry(0, 3)]],
+  ['precision', [entry(0)], [entry(0, 2)]],
+  ['unarmored', [entry(0)], [arm]],
+]
+for (const [counter, success, failure] of cases) {
+  const yes = sfResolveActivity('patrol', occupied, 2, success, score, first, counter)
+  const no = sfResolveActivity('patrol', occupied, 2, failure, score, first, counter)
+  assert.equal(yes.grants[0]?.cleared, 3)
+  assert.equal(yes.grants[0]?.renown, SF_THREAT_BOUNTY)
+  assert.equal(yes.grants[0]?.ordinary, true)
+  assert.equal(no.grants[0]?.cleared, 2)
+  assert.equal(no.grants[0]?.ordinary, false)
+  assert.equal(yes.threat.count, 2)
+  assert.equal(no.threat.count, 3)
+}
+const twoWinners = sfResolveActivity(
+  'patrol', occupied, 4, [entry(0, 3), entry(1)], score, first, 'backup',
+)
+assert.equal(twoWinners.grants.reduce((sum, grant) => sum + grant.cleared, 0), 3)
+assert.equal(twoWinners.grants.reduce((sum, grant) => sum + grant.renown, 0), 1)
+assert.ok(twoWinners.grants.every((grant) => grant.ordinary))
+const bypass = sfResolveActivity('patrol', occupied, 2, [entry(0, 3, 0, true)], score, first, 'commit')
+assert.equal(bypass.grants[0]?.cleared, 0)
+assert.equal(bypass.grants[0]?.renown, 0)
+const recovered = sfResolveActivity('patrol', { ...occupied, destroyed: true }, 2, [], score, first, 'solo')
+assert.equal(recovered.threat.count, 2)
+assert.equal(recovered.threat.destroyed, false)
+const oldCrew = sfNewVillain(2, players.slice(0, 2), () => 0.5, true)
+const newCrew = sfNewVillain(2, players.slice(0, 2), () => 0.5, true, true)
+const crewBoard = sfEmptyThreatBoard()
+crewBoard.patrol.count = 4
+sfSyncVillainOverlays(oldCrew, crewBoard, players.slice(0, 2), () => 0.1)
+sfSyncVillainOverlays(newCrew, crewBoard, players.slice(0, 2), () => 0.1)
+assert.deepEqual(sfVillainCounters(oldCrew), {})
+assert.deepEqual(sfVillainCounters(newCrew), { patrol: 'precision' })
+assert.equal(sfVillainView(oldCrew).overlays[0]?.effect, null)
+assert.ok(sfVillainView(newCrew).overlays[0]?.effect?.includes('exactly 1 token'))
+crewBoard.patrol.count = 2
+sfSyncVillainOverlays(newCrew, crewBoard, players.slice(0, 2), () => 0.1)
+assert.deepEqual(sfVillainCounters(newCrew), {})
 console.log('Superfamous independent antagonist and finale: OK')

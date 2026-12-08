@@ -9,6 +9,7 @@ import {
   type SfActivityReward,
   type SfDraftStat,
   type SfThreatBoard,
+  type SfThreatCounters,
 } from './locations'
 import {
   sfLastCallCard,
@@ -429,7 +430,10 @@ export function sfRunnerUpSeat(
 
 const clash = [0, 0, 1, 1, 2, 3] as const
 
-export function sfResolveDraftRound(match: SfDraftMatch): boolean {
+export function sfResolveDraftRound(
+  match: SfDraftMatch,
+  counters: SfThreatCounters = {},
+): boolean {
   if (match.phase !== 'bid' || match.bids.some((bid) => bid === null))
     return false
   const entries: Partial<Record<SfActivityId, SfActivityEntry[]>> = {}
@@ -508,6 +512,7 @@ export function sfResolveDraftRound(match: SfDraftMatch): boolean {
       return total
     },
     (seats) => seats[Math.floor(random(match) * seats.length)]!,
+    counters,
   )
   match.outcomes = resolution.outcomes
   match.threats = resolution.next

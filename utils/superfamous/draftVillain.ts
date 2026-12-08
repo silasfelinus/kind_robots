@@ -11,9 +11,11 @@ import {
   type SfActivityId,
   type SfActivityOutcome,
   type SfThreatBoard,
+  type SfThreatCounters,
 } from './locations'
 import { sfFormArt } from './starter'
 import { sfBossTwist, sfBossTwistPressure } from './bossTwists'
+import { sfHenchmanCounter, sfHenchmanCounterText } from './henchmen'
 
 export type SfVillainChoice = 'foil' | 'hijack'
 export type { SfSchemeId } from './deck'
@@ -46,6 +48,7 @@ export interface SfVillainOffer {
 export interface SfVillainState {
   boss: SignaturePowerId
   personalSchemes: boolean
+  crewCounters: boolean
   scheme: SfSchemeId
   round: number
   pressure: number
@@ -60,6 +63,7 @@ export function sfNewVillain(
   excluded: readonly SignaturePowerId[],
   random: () => number,
   personalSchemes = false,
+  crewCounters = false,
 ): SfVillainState {
   if (!Number.isInteger(seats) || seats < 2 || seats > 4)
     throw new Error('Invalid table size')
@@ -69,6 +73,7 @@ export function sfNewVillain(
   return {
     boss: boss.signature,
     personalSchemes,
+    crewCounters,
     scheme: boss.scheme.id as SfSchemeId,
     round: 0,
     pressure: 0,
@@ -126,6 +131,15 @@ export function sfSyncVillainOverlays(
       destroyed: threat.destroyed,
     }
   }
+}
+
+export function sfVillainCounters(state: SfVillainState): SfThreatCounters {
+  if (!state.crewCounters) return {}
+  const counters: SfThreatCounters = {}
+  for (const overlay of Object.values(state.overlays))
+    if (!overlay.destroyed)
+      counters[overlay.lane] = sfHenchmanCounter(overlay.npc, overlay.lane)
+  return counters
 }
 
 // The fixed lane resolver owns actual threat clearance and bounty awards.
@@ -254,6 +268,12 @@ export function sfVillainView(state: SfVillainState) {
       : npc.scheme.plan,
     pressure: state.pressure,
     contribution: [...state.contribution],
-    overlays: Object.values(state.overlays).map((overlay) => ({ ...overlay })),
+    overlays: Object.values(state.overlays).map((overlay) => ({
+      ...overlay,
+      effect:
+        state.crewCounters && !overlay.destroyed
+          ? sfHenchmanCounterText(sfHenchmanCounter(overlay.npc, overlay.lane))
+          : null,
+    })),
   }
 }

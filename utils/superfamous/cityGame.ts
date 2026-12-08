@@ -39,6 +39,7 @@ import {
   sfRecordVillainRound,
   sfSyncVillainOverlays,
   sfVillainFinale,
+  sfVillainCounters,
   sfVillainReserved,
   sfVillainView,
   type SfVillainChoice,
@@ -193,6 +194,7 @@ export function sfNewCityGame(
       return rng / 4294967296
     },
     edition >= 5,
+    edition >= 6,
   )
   const match = sfNewDraftMatch(
     seed,
@@ -252,7 +254,7 @@ export function sfCityResolve(game: SfCityGame): boolean {
     !sfApplyPsychicWindow(match, psychic)
   )
     return false
-  if (!sfResolveDraftRound(match)) return false
+  if (!sfResolveDraftRound(match, sfVillainCounters(villain))) return false
   sfResolveRelationships(match, game.relationships)
   game.news.push(sfNewsEdition(match))
   if (!sfRecordVillainRound(villain, match.round, match.outcomes))

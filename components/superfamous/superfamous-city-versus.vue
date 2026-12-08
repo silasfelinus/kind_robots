@@ -222,6 +222,7 @@
         <div class="min-h-0 flex-1">
           <superfamous-city-board
             :threats="city.match.threats"
+            :overlays="cityView.villain.overlays"
             :seats="cityView.seats.length"
             :allocations="allocations"
             :selected="selected"
@@ -229,6 +230,14 @@
           />
         </div>
         <footer class="sf-tray shrink-0 space-y-1 p-2">
+          <p v-if="selectedThreat" class="sf-t-xs">
+            {{ selectedThreat.title }} ·
+            {{
+              selectedThreat.destroyed
+                ? 'Restores next round.'
+                : (selectedThreat.effect ?? 'Occupied location.')
+            }}
+          </p>
           <div class="flex flex-wrap items-center gap-2">
             <span class="sf-caps">{{
               selected ? sfActivity(selected).title : 'Select a location'
@@ -760,6 +769,9 @@ watch(
     onCleanup(() => window.clearInterval(clock))
   },
   { immediate: true },
+)
+const selectedThreat = computed(() =>
+  cityView.value?.villain.overlays.find((item) => item.lane === selected.value),
 )
 const currentAllocation = computed(() =>
   allocations.value.find((entry) => entry.id === selected.value),

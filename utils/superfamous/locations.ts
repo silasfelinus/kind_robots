@@ -104,6 +104,55 @@ export interface SfActivityEntry {
   bypass: boolean
 }
 
+export type SfThreatCounter =
+  | 'commit'
+  | 'armor'
+  | 'attribute'
+  | 'solo'
+  | 'clash'
+  | 'backup'
+  | 'precision'
+  | 'unarmored'
+
+export type SfThreatCounters = Partial<Record<SfActivityId, SfThreatCounter>>
+
+export const SF_COUNTER_TEXT: Record<SfThreatCounter, string> = {
+  commit: 'winning clearer commits at least 2 tokens',
+  armor: 'winning clearer commits Plot Armor',
+  attribute: 'winning clearer has at least 2 in the location attribute',
+  solo: 'only one valid visitor attends',
+  clash: 'the location is contested',
+  backup: 'at least two valid visitors attend',
+  precision: 'winning clearer commits exactly 1 token',
+  unarmored: 'winning clearer commits no Plot Armor',
+}
+
+function counterMatches(
+  counter: SfThreatCounter,
+  clearer: SfActivityEntry,
+  visitors: number,
+  contested: boolean,
+): boolean {
+  switch (counter) {
+    case 'commit':
+      return clearer.tokens >= 2
+    case 'armor':
+      return clearer.armor > 0
+    case 'attribute':
+      return clearer.stat >= 2
+    case 'solo':
+      return visitors === 1
+    case 'clash':
+      return contested
+    case 'backup':
+      return visitors >= 2
+    case 'precision':
+      return clearer.tokens === 1
+    case 'unarmored':
+      return clearer.armor === 0
+  }
+}
+
 export interface SfActivityGrant {
   seat: number
   ordinary: boolean
@@ -134,6 +183,7 @@ export function sfResolveActivity(
   entries: readonly SfActivityEntry[],
   showdown: (entry: Readonly<SfActivityEntry>) => number,
   chooseBountyTie: (seats: readonly number[]) => number,
+  counter?: SfThreatCounter,
 ): SfActivityOutcome {
   if (!Number.isInteger(seats) || seats < 2 || seats > 4)
     throw new Error('Invalid player count')
@@ -228,7 +278,15 @@ export function sfResolveActivity(
       if (!top.includes(clearer)) throw new Error('Invalid bounty tie-break')
     }
   }
-  const cleared = clearer === null ? 0 : Math.min(SF_THREAT_CLEAR, threat.count)
+  const winner = clearers.find((entry) => entry.seat === clearer)
+  const bonus =
+    counter &&
+    winner &&
+    counterMatches(counter, winner, valid.length, contested)
+      ? 1
+      : 0
+  const cleared =
+    clearer === null ? 0 : Math.min(SF_THREAT_CLEAR + bonus, threat.count)
   const remaining = threat.count - cleared
   const grants = winners.map((seat): SfActivityGrant => {
     const entry = valid.find((candidate) => candidate.seat === seat)!
@@ -281,6 +339,7 @@ export function sfResolveActivityBoard(
   entries: Readonly<Partial<Record<SfActivityId, readonly SfActivityEntry[]>>>,
   showdown: (activity: SfActivity, entry: Readonly<SfActivityEntry>) => number,
   chooseBountyTie: (seats: readonly number[]) => number,
+  counters: SfThreatCounters = {},
 ): { outcomes: SfActivityOutcome[]; next: SfThreatBoard } {
   const outcomes = SF_ACTIVITY_BOARD.map((activity) =>
     sfResolveActivity(
@@ -290,6 +349,7 @@ export function sfResolveActivityBoard(
       entries[activity.id] ?? [],
       (entry) => showdown(activity, entry),
       chooseBountyTie,
+      counters[activity.id],
     ),
   )
   const next = Object.fromEntries(

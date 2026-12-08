@@ -52,21 +52,21 @@
             type="button"
             class="cxh-select"
             :tabindex="isOpen ? 0 : -1"
-          :aria-pressed="held === index"
-          :aria-label="
-            cardById(cardId).name +
-            '. ' +
-            (isFree(cardId) ? 'Free play. ' : '') +
-            clashCardText(
-              cardById(cardId),
-              clashLevel(game, me, cardId),
-              held === index ? choicePick : undefined,
-              game.balanceVersion ?? 1,
-            )
-          "
-          :data-testid="'clash-hand-' + index"
-          @pointerdown="grab($event, index)"
-          @click="tap(index)"
+            :aria-pressed="held === index"
+            :aria-label="
+              cardById(cardId).name +
+              '. ' +
+              (isFree(cardId) ? 'Free play. ' : '') +
+              clashCardText(
+                cardById(cardId),
+                clashLevel(game, me, cardId),
+                held === index ? choicePick : undefined,
+                game.balanceVersion ?? 1,
+              )
+            "
+            :data-testid="'clash-hand-' + index"
+            @pointerdown="grab($event, index)"
+            @click="tap(index)"
           />
           <SlimeCityClashCardFace
             :art-toggle="big === index && !drag?.moved"

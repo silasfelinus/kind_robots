@@ -2,7 +2,10 @@
 <template>
   <span
     class="ccf"
-    :class="['lv-' + level, { 'is-mythic': mythic, 'has-mode-toggle': artToggle }]"
+    :class="[
+      'lv-' + level,
+      { 'is-mythic': mythic, 'has-mode-toggle': artToggle },
+    ]"
     :data-rarity="rarity"
   >
     <SlimeCityArtwork
@@ -87,7 +90,8 @@
           role="img"
           :aria-label="power.description"
           :title="power.description"
-        >{{ power.glyphs }}</span>
+          >{{ power.glyphs }}</span
+        >
       </span>
       <span v-else-if="rules" class="ccf-text">
         <span
@@ -273,7 +277,10 @@ const ruleLines = computed(() =>
 const powerIcons = computed(() =>
   ruleLines.value.map((line) => ({
     description: line.map((part) => part.text).join(''),
-    glyphs: [...new Set(line.map((part) => part.entry?.icon).filter(Boolean))].join(' ') || '✦',
+    glyphs:
+      [...new Set(line.map((part) => part.entry?.icon).filter(Boolean))].join(
+        ' ',
+      ) || '✦',
   })),
 )
 const activeTerm = ref<ClashGlossaryEntry | null>(null)

@@ -11,10 +11,12 @@
  *
  * Slime City Radio rides the same switches: a tuned station replaces the
  * chiptune loops, ALL SOUND and MUSIC silence it too, and effects still play
- * over it. Songs and scenes stream as private blobs for signed-in players; the
- * audio element is primed on a tap so iPhone Safari lets later tracks play.
+ * over it. Songs and scenes stream for every player, signed in or not (Silas,
+ * 2026-12-08 PT); the audio element is primed on a tap so iPhone Safari lets
+ * later tracks play. With no station the dial rests on CHIPTUNES (the loops)
+ * or OFF (music off): two different choices.
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { createArcadeSound, type ArcadeSound } from '~/utils/arcade/sound'
 import { useUserStore } from '~/stores/userStore'
@@ -26,6 +28,7 @@ import {
   radioRotation,
   radioVolume,
   type RadioAnnouncement,
+  type RadioIdle,
   type TunerEntry,
   type TunerStation,
 } from '~/utils/slimeCity/radio/tuner'
@@ -107,7 +110,7 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   const radioStations = ref<TunerStation[]>([])
   const radioEntries = ref<TunerEntry[]>([])
   const nowPlaying = ref<TunerEntry | null>(null)
-  /** off, loading, playing, paused, or unavailable (signed out or no audio). */
+  /** off, loading, playing, paused, or unavailable (nothing on the air). */
   const radioStatus = ref<
     'off' | 'loading' | 'playing' | 'paused' | 'unavailable'
   >('off')
@@ -128,11 +131,11 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   let announceNext = false
   let announceSeq = 0
 
-  function announce(entry: TunerEntry | null): void {
+  function announce(entry: TunerEntry | null, idle: RadioIdle = 'off'): void {
     const station = entry
       ? (radioStations.value.find((item) => item.id === entry.station) ?? null)
       : null
-    announcement.value = radioAnnouncement(++announceSeq, station, entry)
+    announcement.value = radioAnnouncement(++announceSeq, station, entry, idle)
   }
 
   function load(): void {
@@ -360,8 +363,14 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     void playNextOnRadio()
   }
 
-  /** Tune the dial (null is the chiptune loops). Tuning in turns sound on. */
-  function tuneRadio(station: string | null): void {
+  /**
+   * Tune the dial. A station or CHIPTUNES turns sound and music on; OFF (no
+   * station, idle 'off') turns music off and leaves effects alone.
+   */
+  function tuneRadio(
+    station: string | null,
+    idle: RadioIdle = 'chiptunes',
+  ): void {
     radioStation.value = station
     writeTuning(station)
     radioIndex = -1
@@ -372,14 +381,20 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     radioAudio?.pause()
     radioStatus.value = station ? 'paused' : 'off'
     announceNext = Boolean(station)
-    if (!station) announce(null)
-    if (station) {
-      primeRadio()
+    if (!station) announce(null, idle)
+    if (station) primeRadio()
+    if (station || idle === 'chiptunes') {
       if (!sound.value) setSound(true)
       if (!music.value) setMusic(true)
-    }
+    } else if (music.value) setMusic(false)
     syncMusic()
   }
+
+  /** With no station tuned: are the chiptunes playing, or is it off? */
+  const radioIdle = computed<RadioIdle | null>(() => {
+    if (radioStation.value) return null
+    return sound.value && music.value ? 'chiptunes' : 'off'
+  })
 
   /** The radio panel opened: prime inside the tap, then fetch the dial. */
   async function openRadio(): Promise<boolean> {
@@ -512,6 +527,7 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
     nowPlaying,
     announcement,
     radioStatus,
+    radioIdle,
     tuneRadio,
     setBackgrounded,
     openRadio,

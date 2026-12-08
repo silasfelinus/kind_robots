@@ -2466,8 +2466,14 @@ assert.match(houseScreen, /world\.chooseHouse\(choice\.id\)/)
 assert.match(houseScreen, /memory-house-choice-column/)
 assert.match(
   consoleStage,
-  /<header-page-bar console-theme="memory-dungeon">[\s\S]*class="md-bar-actions"[\s\S]*data-testid="memory-enter-morrow-earth"[\s\S]*<\/header-page-bar>/,
+  /<header-page-bar console-theme="memory-dungeon">[\s\S]*class="md-bar-end"[\s\S]*data-testid="memory-world-travel-open"[\s\S]*<\/header-page-bar>/,
   'World One console controls live in the shared system bar, not a second header above the map',
+)
+// World exits open from one Travel sheet of painted doors (Silas, 2026-12-08
+// PT, phones: "as you decide"), not a hidden sideways-scrolling button row.
+assert.match(
+  consoleStage,
+  /data-testid="memory-world-travel"[\s\S]*data-testid="memory-enter-morrow-earth"/,
 )
 assert.match(
   sharedFlipCss,

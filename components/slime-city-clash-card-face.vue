@@ -57,6 +57,21 @@
           clashCardBadge(card, level, balanceVersion)
         }}</em>
       </span>
+      <span
+        v-if="peekPowers && rules"
+        class="ccf-power-icons ccf-peek-powers"
+        data-testid="clash-card-peek-powers"
+      >
+        <span
+          v-for="(power, i) in powerIcons"
+          :key="i"
+          class="ccf-power-icon"
+          role="img"
+          :aria-label="power.description"
+          :title="power.description"
+          >{{ power.glyphs }}</span
+        >
+      </span>
       <strong class="ccf-name">{{ card.name }}</strong>
       <span class="ccf-level" :aria-label="'Level ' + level + ' of ' + maxLevel"
         ><i v-for="n in maxLevel" :key="n" :class="{ on: n <= level }" /><b
@@ -198,6 +213,7 @@ const props = withDefaults(
     flavor?: boolean
     /** Offer a corner switch between rules text and power icons. */
     artToggle?: boolean
+    peekPowers?: boolean
   }>(),
   {
     note: '',
@@ -208,6 +224,7 @@ const props = withDefaults(
     pick: undefined,
     flavor: false,
     artToggle: false,
+    peekPowers: false,
   },
 )
 const iconOnly = ref(false)
@@ -706,6 +723,15 @@ const kind = computed(() =>
   font-size: 9cqw;
   font-weight: 900;
   line-height: 1.1;
+}
+.ccf-peek-powers {
+  max-width: 100%;
+  gap: 1cqw;
+}
+.ccf-peek-powers .ccf-power-icon {
+  min-width: 0;
+  padding: 0.6cqw 1.4cqw;
+  font-size: 7cqw;
 }
 .ccf-art-toggle {
   position: absolute;

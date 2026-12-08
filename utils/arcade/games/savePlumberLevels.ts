@@ -1861,7 +1861,7 @@ export const APRICOT_CROWN = {
   right: apricotCol(368),
   roof: 0,
   floor: 22,
-  fruits: [359, 360, 361].map(apricotCol),
+  fruits: [apricotCol(359), apricotCol(360), apricotCol(361)],
   low: { row: 16, from: apricotCol(363), to: apricotCol(367) },
   high: { row: 10, from: apricotCol(363), to: apricotCol(367) },
   /** Plate cells: each sits on the floor or a branch below it. */

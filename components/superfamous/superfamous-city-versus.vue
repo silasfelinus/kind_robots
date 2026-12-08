@@ -621,8 +621,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
+import { SF_AUDIO_KEY } from '~/utils/superfamous/sound'
 import { SF_PSYCHIC_READ_SECONDS } from '~/utils/superfamous/psychicRead'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
@@ -662,6 +663,7 @@ import { sfBiography } from '~/utils/superfamous/biographies'
 import { sfHandCandidates, sfStarterDeal } from '~/utils/superfamous/starter'
 
 const art = useSuperfamousArtStore()
+const sound = inject(SF_AUDIO_KEY, null)
 const props = defineProps<{ seats: number; humans: number }>()
 const emit = defineEmits<{ exit: [] }>()
 const journal = ref(
@@ -674,6 +676,10 @@ const picks = computed(() => journal.value.picks)
 const humanCount = computed(() => journal.value.humans)
 const seatCount = computed(() => journal.value.seats)
 const city = ref<SfCityGame | null>(null)
+watch(
+  () => city.value?.match.round ?? 0,
+  (round) => sound?.setMood(round === 8 ? 'finale' : 'table'),
+)
 const active = ref(0)
 const cover = ref(props.humans > 1)
 const storageWarning = ref('')
@@ -818,6 +824,7 @@ function change(tokens: number, armor: number) {
   }
   allocations.value = proposed
   warning.value = ''
+  sound?.play(armor ? 'plot-armor' : 'token-place')
 }
 function markSignature(id: NonNullable<SfDraftAllocation['signature']>) {
   if (!city.value || active.value < 0 || !currentAllocation.value) return
@@ -1025,7 +1032,18 @@ function save() {
   }
 }
 function apply(event: SfCityEvent): boolean {
-  if (!city.value || !sfApplyCityEvent(city.value, event)) return false
+  if (!city.value) return false
+  const beforePressure = city.value.villain.pressure
+  const beforePhase = city.value.match.phase
+  if (!sfApplyCityEvent(city.value, event)) return false
+  if (event.type === 'resolve' && beforePhase !== city.value.match.phase) {
+    sound?.play(city.value.villain.pressure > beforePressure ? 'doom' : 'reveal')
+  } else if (event.type === 'command' && event.seat < humanCount.value) {
+    const command = event.command
+    if (command.type === 'seal') sound?.play('bid-seal')
+    else if (command.type === 'recruit' && command.npc) sound?.play('npc-recruited')
+    else if (command.type === 'signature-borrow') sound?.play('power-discovered')
+  }
   journal.value.events.push(JSON.parse(JSON.stringify(event)) as SfCityEvent)
   save()
   return true

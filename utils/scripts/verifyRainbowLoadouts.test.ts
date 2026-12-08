@@ -522,13 +522,13 @@ console.log(
   let conflict = false
   let holdGet: (() => void) | null = null
   let pause = false
-  const make = () =>
+  const make = (deviceCache = cache) =>
     new CampaignSlotCloud({
       read(owner, key) {
-        return cache.get(owner + ':' + key)
+        return deviceCache.get(owner + ':' + key)
       },
       write(owner, key, copy) {
-        cache.set(owner + ':' + key, copy)
+        deviceCache.set(owner + ':' + key, copy)
       },
       async get(token, key) {
         if (offline) throw Error('offline')
@@ -598,14 +598,26 @@ console.log(
   await first.sync('alice', 'alice', hangarKey)
   first.record('alice', 'alice', otherHangar, { v: 1, medals: {}, upgrades: [] })
   await first.sync('alice', 'alice', otherHangar)
-  first.record('alice', 'alice', ghost, { act: '1a', tier: 2 })
+  const { ACTS } = await import('../arcade/ghostTrail/campaign')
+  const ghostSave = await parseArcadeCloudSave(ghost, {
+    v: 1,
+    act: ACTS[1]!.id,
+    score: 500,
+    lives: 3,
+    weapon: 'kunai',
+    relics: [],
+    continued: true,
+    tier: 2,
+  })
+  assert.ok(ghostSave)
+  first.record('alice', 'alice', ghost, ghostSave)
   await first.sync('alice', 'alice', ghost)
-  const device = make()
+  const device = make(new Map<string, unknown>())
   device.select('alice')
   await device.sync('alice', 'alice', hangarKey)
   await device.sync('alice', 'alice', ghost)
   assert.deepEqual(device.load('alice', hangarKey), hangar)
-  assert.deepEqual(device.load('alice', ghost), { act: '1a', tier: 2 })
+  assert.deepEqual(device.load('alice', ghost), ghostSave)
   await device.sync('alice', 'alice', key)
   assert.deepEqual(device.load('alice', key), { act: 1 })
   offline = true

@@ -75,12 +75,12 @@ const soloPositions: Readonly<Record<string, string>> = {
   'royal-shelter': '7k/pp6/5K2/3Q4/8/8/PP6/R7 w - - 0 1',
   'glitter-dare': 'r6k/pp6/5K2/3Q4/8/8/PP6/R5R1 w - - 0 1',
   'sugar-crown': 'r6k/p7/5K2/3Q4/8/8/P7/R5R1 w - - 0 1',
-  'ember-vigil': '7k/p1p5/5K2/4Q3/8/8/P1P5/R6R w - - 0 1',
-  'iron-oath': 'r6k/p1p5/5K2/4Q3/8/8/P1P5/R2B2R w - - 0 1',
-  'iron-judgment': 'r1b4k/p1p5/5K2/4Q3/8/8/P1P5/R2B2R w - - 0 1',
-  'house-insurance': '7k/1pp5/5K2/4Q3/8/8/1PP5/1R5R w - - 0 1',
-  'high-roller': 'r6k/1p6/5K2/3Q4/8/8/1P6/R6R w - - 0 1',
-  'final-spin': 'nr5k/1pp5/5K2/4Q3/8/8/1PP5/1R5R w - - 0 1',
+  'ember-vigil': '7k/p1p5/5K2/4Q3/8/8/P1P5/R5R1 w - - 0 1',
+  'iron-oath': 'r6k/p1p5/5K2/4Q3/8/8/P1P5/R2B2R1 w - - 0 1',
+  'iron-judgment': 'r1b4k/p1p5/5K2/4Q3/8/8/P1P5/R2B2R1 w - - 0 1',
+  'house-insurance': '7k/1pp5/5K2/4Q3/8/8/1PP5/1R4R1 w - - 0 1',
+  'high-roller': 'r6k/1p6/5K2/3Q4/8/8/1P6/R5R1 w - - 0 1',
+  'final-spin': 'nr5k/1pp5/5K2/4Q3/8/8/1PP5/1R4R1 w - - 0 1',
 }
 
 function soloEncounter(run: SoloRun, encounter: Encounter): Encounter {

@@ -124,6 +124,7 @@ export const COUCH_CONSEQUENCE_ART_IDS = {
   'consequences/warp-e7-lantern-inquiry-publish-unedited-testimony-failure': 286361,
   'consequences/warp-e7-lantern-inquiry-publish-unedited-testimony-success': 286360,
   // CURATION-REDO-3 keepers, curated 2026-12-08 PT.
+  'consequences/warp-e2-last-orders-open-pocket-rooms-failure': 287966,
   'consequences/warp-d2-concord-personhood-audit-the-index-failure': 287946,
   'consequences/warp-e2-last-orders-broker-neutral-exit-success': 287948,
   'consequences/warp-e3-floor-twelve-challenge-contract-failure': 287949,
@@ -134,9 +135,8 @@ export const COUCH_CONSEQUENCE_ART_IDS = {
   'consequences/warp-e9-tellurian-deposit-repair-roof-for-deposit-failure': 287937,
 } as const
 
-// Outcome keys whose render failed the 2026-12-07 PT curation. Each has a
-// CURATION-REDO-3 reroll queued in Conductor; until a keeper is wired the
-// consequence hand keeps its portrait/backdrop fallback.
-export const COUCH_CONSEQUENCE_ART_AWAITING_REDO: ReadonlySet<string> = new Set(
-  ['consequences/warp-e2-last-orders-open-pocket-rooms-failure'],
-)
+// Outcome keys whose render failed curation and still await a kept reroll;
+// the consequence hand keeps its portrait/backdrop fallback for them. All
+// CURATION-REDO-3 rerolls were kept and wired (2026-12-08 PT).
+export const COUCH_CONSEQUENCE_ART_AWAITING_REDO: ReadonlySet<string> =
+  new Set<string>()

@@ -146,7 +146,13 @@ export const sharedOnlineMatches = onlineMatchService(
       finished: 'Checkmate Chaos match ended',
       'draw-offer': 'Checkmate Chaos draw offered',
     }
-    await createNotification({ userId, actorId, type: 'SYSTEM', title: titles[kind], linkPath: '/checkmate-chaos-invite/' + encodeURIComponent(matchId) })
+    await createNotification({
+      userId,
+      actorId,
+      type: 'SYSTEM',
+      title: titles[kind],
+      linkPath: '/checkmate-chaos-invite/' + encodeURIComponent(matchId),
+    })
   },
 )
 

@@ -36,7 +36,11 @@ export interface OnlineMatchView<B, C> extends OnlineMatchSummary {
 }
 type Friend = { id: number; username: string; avatarImage?: string | null }
 export type OnlineMatchRequest =
-  | { action: 'offer-draw' | 'accept-draw' | 'decline-draw'; id: string; expectedStorageRevision: number }
+  | {
+      action: 'offer-draw' | 'accept-draw' | 'decline-draw'
+      id: string
+      expectedStorageRevision: number
+    }
   | { action: 'create'; game: string; opponents: (number | 'cpu')[] }
   | {
       action: 'select-deck'
@@ -227,7 +231,11 @@ export function createOnlineMatchClient<B, C>(
   }
   function draw(action: 'offer-draw' | 'accept-draw' | 'decline-draw') {
     if (!current.value) return Promise.resolve(false)
-    return send({ action, id: current.value.id, expectedStorageRevision: current.value.storageRevision })
+    return send({
+      action,
+      id: current.value.id,
+      expectedStorageRevision: current.value.storageRevision,
+    })
   }
   function selectDeck(selection: { kind: 'starter' | 'saved'; id: string }) {
     if (!current.value) return Promise.resolve(false)

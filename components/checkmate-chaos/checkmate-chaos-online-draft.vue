@@ -363,15 +363,47 @@
             {{ choice.label }}
           </button>
         </template>
-        <div v-if="current.seats.every((seat) => seat.kind === 'human')" class="flex flex-wrap gap-1" aria-label="Draw agreement">
+        <div
+          v-if="current.seats.every((seat) => seat.kind === 'human')"
+          class="flex flex-wrap gap-1"
+          aria-label="Draw agreement"
+        >
           <template v-if="current.drawOffer">
-            <p v-if="current.drawOffer.seatId === current.seatId" class="text-xs" role="status">Draw offered. Waiting for opponent.</p>
+            <p
+              v-if="current.drawOffer.seatId === current.seatId"
+              class="text-xs"
+              role="status"
+            >
+              Draw offered. Waiting for opponent.
+            </p>
             <template v-else>
-              <button type="button" class="btn btn-xs" :disabled="busy" @click="client.draw('accept-draw')">Accept draw</button>
-              <button type="button" class="btn btn-xs" :disabled="busy" @click="client.draw('decline-draw')">Decline draw</button>
+              <button
+                type="button"
+                class="btn btn-xs"
+                :disabled="busy"
+                @click="client.draw('accept-draw')"
+              >
+                Accept draw
+              </button>
+              <button
+                type="button"
+                class="btn btn-xs"
+                :disabled="busy"
+                @click="client.draw('decline-draw')"
+              >
+                Decline draw
+              </button>
             </template>
           </template>
-          <button v-else type="button" class="btn btn-xs" :disabled="busy" @click="client.draw('offer-draw')">Offer draw</button>
+          <button
+            v-else
+            type="button"
+            class="btn btn-xs"
+            :disabled="busy"
+            @click="client.draw('offer-draw')"
+          >
+            Offer draw
+          </button>
         </div>
         <details class="text-xs">
           <summary>Active effects</summary>
@@ -566,7 +598,11 @@ const resultText = computed(() => {
     return current.value.resignedSeat === current.value.seatId
       ? 'You resigned'
       : 'Opponent resigned'
-  if (current.value?.status === 'finished' && (current.value.result as { reason?: string } | null)?.reason === 'agreement') return 'Draw · agreement'
+  if (
+    current.value?.status === 'finished' &&
+    (current.value.result as { reason?: string } | null)?.reason === 'agreement'
+  )
+    return 'Draw · agreement'
   const result = battle.value?.result
   return result?.kind === 'checkmate'
     ? result.winner === color.value

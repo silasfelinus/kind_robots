@@ -193,7 +193,9 @@ function projection(
           : (game?.status ?? 'waiting'),
     board: game?.board ?? null,
     legalActions: match.status === 'playing' ? (game?.legalActions ?? []) : [],
-    result: match.agreedDraw ? { kind: 'draw', reason: 'agreement' } : (game?.result ?? null),
+    result: match.agreedDraw
+      ? { kind: 'draw', reason: 'agreement' }
+      : (game?.result ?? null),
     ...(match.game.startsWith('checkmate-chaos-')
       ? { drawOffer: match.drawOffer ?? null }
       : {}),
@@ -211,12 +213,27 @@ export function onlineMatchService(
   resolveDeck?: (user: number, selection: DeckSelection) => Promise<string[]>,
   notify?: (notice: ChessMatchNotice) => Promise<void>,
 ) {
-  async function notice(match: OnlineMatch, actor: number, kind: ChessMatchNotice['kind'], recipients?: readonly number[]) {
+  async function notice(
+    match: OnlineMatch,
+    actor: number,
+    kind: ChessMatchNotice['kind'],
+    recipients?: readonly number[],
+  ) {
     if (!notify || !match.game.startsWith('checkmate-chaos-')) return
     for (const seat of match.config.seats) {
-      if (seat.kind !== 'human' || seat.userId === actor || (recipients && !recipients.includes(seat.userId))) continue
+      if (
+        seat.kind !== 'human' ||
+        seat.userId === actor ||
+        (recipients && !recipients.includes(seat.userId))
+      )
+        continue
       try {
-        await notify({ userId: seat.userId, actorId: actor, matchId: match.id, kind })
+        await notify({
+          userId: seat.userId,
+          actorId: actor,
+          matchId: match.id,
+          kind,
+        })
       } catch {
         // A committed match transition must not be retried for a failed alert.
       }
@@ -377,7 +394,8 @@ export function onlineMatchService(
   async function notifyActive(id: string, actor: number) {
     if (!notify) return
     const row = await store.get(id)
-    if (!row?.match.record || !row.match.game.startsWith('checkmate-chaos-')) return
+    if (!row?.match.record || !row.match.game.startsWith('checkmate-chaos-'))
+      return
     const match = row.match
     if (match.status === 'finished') {
       await notice(match, actor, 'finished')
@@ -385,9 +403,14 @@ export function onlineMatchService(
     }
     if (match.status !== 'playing') return
     const active = requireRules(resolve, match).activeSeats(match.record!.state)
-    await notice(match, actor, 'turn', match.config.seats.flatMap((seat) =>
-      seat.kind === 'human' && active.includes(seat.id) ? [seat.userId] : [],
-    ))
+    await notice(
+      match,
+      actor,
+      'turn',
+      match.config.seats.flatMap((seat) =>
+        seat.kind === 'human' && active.includes(seat.id) ? [seat.userId] : [],
+      ),
+    )
   }
   async function command(
     id: string,
@@ -456,7 +479,12 @@ export function onlineMatchService(
       )
     }
   }
-  async function draw(id: string, user: number, action: 'offer-draw' | 'accept-draw' | 'decline-draw', expectedStorageRevision: number) {
+  async function draw(
+    id: string,
+    user: number,
+    action: 'offer-draw' | 'accept-draw' | 'decline-draw',
+    expectedStorageRevision: number,
+  ) {
     const row = await load(id, user)
     const match = row.match
     const seat = member(match, user)!
@@ -465,14 +493,17 @@ export function onlineMatchService(
       match.config.seats.length !== 2 ||
       match.config.seats.some((entry) => entry.kind !== 'human') ||
       !match.record
-    ) return fail('not-ready')
+    )
+      return fail('not-ready')
     if (action === 'accept-draw' && match.agreedDraw?.acceptedBy === seat.id)
       return projection(row, user, resolve)
     if (match.status !== 'playing') return fail('not-ready')
     if (row.revision !== expectedStorageRevision) return fail('conflict')
     // A draft is not a battle. Only permit a draw after setup is complete.
     const rules = requireRules(resolve, match)
-    const view = rules.playerView(match.record.state, seat.id) as { phase?: string }
+    const view = rules.playerView(match.record.state, seat.id) as {
+      phase?: string
+    }
     if (view.phase !== 'battle') return fail('not-ready')
     const next = structuredClone(match)
     const offer = match.drawOffer
@@ -480,11 +511,19 @@ export function onlineMatchService(
       if (offer) return fail('not-ready')
       next.drawOffer = { seatId: seat.id, revision: match.record.revision }
     } else {
-      if (!offer || offer.seatId === seat.id || offer.revision !== match.record.revision)
+      if (
+        !offer ||
+        offer.seatId === seat.id ||
+        offer.revision !== match.record.revision
+      )
         return fail('not-ready')
       delete next.drawOffer
       if (action === 'accept-draw') {
-        next.agreedDraw = { revision: match.record.revision, offeredBy: offer.seatId, acceptedBy: seat.id }
+        next.agreedDraw = {
+          revision: match.record.revision,
+          offeredBy: offer.seatId,
+          acceptedBy: seat.id,
+        }
         next.status = 'finished'
       }
     }

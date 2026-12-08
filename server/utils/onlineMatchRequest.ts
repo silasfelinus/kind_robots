@@ -17,7 +17,11 @@ export type MatchRequest =
         | 'checkmate-chaos-shared'
       opponents: (number | 'cpu')[]
     }
-  | { action: 'offer-draw' | 'accept-draw' | 'decline-draw'; id: string; expectedStorageRevision: number }
+  | {
+      action: 'offer-draw' | 'accept-draw' | 'decline-draw'
+      id: string
+      expectedStorageRevision: number
+    }
   | { action: 'select-deck'; id: string; selection: DeckSelection }
   | { action: 'accept' | 'start' | 'resign' | 'rematch'; id: string }
   | {
@@ -71,9 +75,23 @@ export function parseMatchRequest(body: unknown): MatchRequest | null {
     return { action: 'create', game: body.game, opponents: body.opponents }
   }
   if (!validId(body.id)) return null
-  if (body.action === 'offer-draw' || body.action === 'accept-draw' || body.action === 'decline-draw') {
-    if (!exact(body, ['action', 'id', 'expectedStorageRevision']) || typeof body.expectedStorageRevision !== 'number' || !Number.isSafeInteger(body.expectedStorageRevision) || body.expectedStorageRevision < 0) return null
-    return { action: body.action, id: body.id, expectedStorageRevision: body.expectedStorageRevision }
+  if (
+    body.action === 'offer-draw' ||
+    body.action === 'accept-draw' ||
+    body.action === 'decline-draw'
+  ) {
+    if (
+      !exact(body, ['action', 'id', 'expectedStorageRevision']) ||
+      typeof body.expectedStorageRevision !== 'number' ||
+      !Number.isSafeInteger(body.expectedStorageRevision) ||
+      body.expectedStorageRevision < 0
+    )
+      return null
+    return {
+      action: body.action,
+      id: body.id,
+      expectedStorageRevision: body.expectedStorageRevision,
+    }
   }
   if (body.action === 'select-deck') {
     if (

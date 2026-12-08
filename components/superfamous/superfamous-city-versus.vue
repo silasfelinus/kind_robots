@@ -203,61 +203,58 @@
           {{ award.title }} (+{{ award.renown }}) · {{ award.text }}
         </span>
       </div>
-      <div
-        v-if="cityView.psychic.reading"
-        class="sf-panel m-2 flex min-h-0 flex-1 flex-col gap-2 p-3"
-      >
-        <h2 class="sf-display sf-t-lg">Psychic read</h2>
-        <template v-if="cityView.psychic.read">
-          <p class="sf-caps">
-            {{ readSeconds }} seconds · original bid kept on timeout
-          </p>
-          <p>
-            <template v-if="cityView.psychic.read.capstone === 'fateweaver'">
-              Fateweaver: original sealed tokens of all rivals at the chosen
-              location.
-            </template>
-            <template v-else>
-              Original sealed tokens of
-              {{ name(cityView.psychic.read.target) }}.
-            </template>
-            Plot Armor and signature choices stay hidden.
-          </p>
-          <div class="grid grid-cols-2 gap-1">
-            <span v-for="lane in cityView.psychic.read.snapshot" :key="lane.id"
-              >{{ sfActivity(lane.id).title }}: {{ lane.tokens }}</span
-            >
-          </div>
-          <div
-            v-if="cityView.psychic.read.rivals.length"
-            class="flex flex-wrap gap-2"
-          >
-            <span
-              v-for="rival in cityView.psychic.read.rivals"
-              :key="rival.seat"
-            >
-              {{ name(rival.seat) }}: {{ rival.tokens }}
-            </span>
-          </div>
-          <label class="sf-t-sm"
-            >Move your tokens
-            <select v-model="readMove" class="select select-bordered w-full">
-              <option :value="null">Keep original bid</option>
-              <option
-                v-for="(move, i) in cityView.psychic.read.moves"
-                :key="i"
-                :value="move"
-              >
-                {{ move.tokens }} from {{ sfActivity(move.from).title }} to
-                {{ sfActivity(move.to).title }}
-              </option>
-            </select>
-          </label>
-          <button class="sf-marquee" type="button" @click="submitRead">
-            Seal adjustment
-          </button>
-        </template>
-      </div>
+      <template v-if="cityView.psychic.reading">
+        <div class="min-h-0 flex-1">
+          <superfamous-city-board
+            :threats="city.match.threats"
+            :overlays="cityView.villain.overlays"
+            :incident-lane="cityView.villain.incident?.lane"
+            :seats="cityView.seats.length"
+            :allocations="cityView.psychic.read ? (cityView.bids[active] ?? []) : []"
+            :selected="readMove?.to ?? null"
+            :psychic-tokens="cityView.psychic.read?.snapshot"
+            :reduced-motion="props.reducedMotion"
+            read-only
+          />
+        </div>
+        <footer class="sf-tray shrink-0 space-y-1 p-2" data-testid="superfamous-psychic-tray">
+          <h2 class="sf-display sf-t-sm">Psychic read</h2>
+          <template v-if="cityView.psychic.read">
+            <p class="sf-caps">
+              {{ readSeconds }} seconds · original bid kept on timeout
+            </p>
+            <p class="sf-t-xs">
+              <template v-if="cityView.psychic.read.capstone === 'fateweaver'">
+                Read markers: combined rival tokens at the chosen location.
+              </template>
+              <template v-else>
+                Read markers: original sealed tokens of {{ name(cityView.psychic.read.target) }}.
+              </template>
+              Your own bid is shown separately. Rival armor and signatures stay hidden.
+            </p>
+            <div v-if="cityView.psychic.read.rivals.length" class="flex flex-wrap gap-2 sf-t-xs">
+              <span v-for="rival in cityView.psychic.read.rivals" :key="rival.seat">
+                {{ name(rival.seat) }}: {{ rival.tokens }}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              <label class="sf-t-xs min-w-0 flex-1">
+                Move your tokens
+                <select v-model="readMove" class="select select-bordered select-sm w-full">
+                  <option :value="null">Keep original bid</option>
+                  <option v-for="(move, i) in cityView.psychic.read.moves" :key="i" :value="move">
+                    {{ move.tokens }} from {{ sfActivity(move.from).title }} to {{ sfActivity(move.to).title }}
+                  </option>
+                </select>
+              </label>
+              <button class="sf-marquee" type="button" @click="submitRead">
+                Seal adjustment
+              </button>
+            </div>
+          </template>
+          <p v-else class="sf-t-xs">Waiting for private adjustments to resolve.</p>
+        </footer>
+      </template>
       <template v-else-if="city.match.phase === 'bid' && active >= 0">
         <div
           v-for="challenge in cityView.relationships.challenges"

@@ -16,7 +16,11 @@ const entry = [
   "import { createPinia } from 'pinia'",
   "import City from '~/components/superfamous/superfamous-city-versus.vue'",
   "import Board from '~/components/superfamous/superfamous-city-board.vue'",
+  "import { sfStarterDeal, sfHandCandidates } from '~/utils/superfamous/starter'",
+  "import { sfNewCitySave, sfCityFromPicks, sfApplyCityEvent } from '~/utils/superfamous/citySave'",
+  "import { SF_DRAFT_STATS } from '~/utils/superfamous/draftMatch'",
   'const query = new URLSearchParams(location.search)',
+  "if (query.has('psychic')) { const seed = Array.from({length:1000}, (_,i)=>i).find(seed=>sfHandCandidates(sfStarterDeal(seed,2)[0]).includes('psychic-birthright')); const save = sfNewCitySave(seed,2,2); save.picks = ['psychic-birthright', sfHandCandidates(sfStarterDeal(seed,2)[1])[0]]; const game=sfCityFromPicks(save); const add=(event)=>{ if(!sfApplyCityEvent(game,event)) throw Error('Invalid psychic fixture '+JSON.stringify(event)); save.events.push(event) }; add({type:'command',seat:0,command:{type:'seal',allocations:[{id:'training',tokens:1,armor:0}]}}); add({type:'command',seat:1,command:{type:'seal',allocations:[]}}); add({type:'resolve'}); add({type:'command',seat:0,command:{type:'training',stat:SF_DRAFT_STATS.find(stat=>game.match.seats[0].stats[stat]===2)}}); add({type:'advance'}); add({type:'command',seat:0,command:{type:'seal',allocations:[{id:'training',tokens:1,armor:1}],readTarget:1}}); add({type:'command',seat:1,command:{type:'seal',allocations:[{id:'villain',tokens:1,armor:2}]}}); add({type:'resolve'}); localStorage.setItem('kr-superfamous-city-v2',JSON.stringify(save)) }",
   "const app = createApp({ render: () => h(City, { seats: Number(query.get('seats')), humans: Number(query.get('humans')), reducedMotion: true }) })",
   'app.use(createPinia())',
   "app.component('SuperfamousCityBoard', Board)",
@@ -340,6 +344,25 @@ try {
       )
       assert.deepEqual(errors, [])
       await page.screenshot({ path: path.join(out, width + '-final.png') })
+      // Force a real replayed psychic window instead of depending on a
+      // random identity or a CPU requesting one in the ordinary smoke game.
+      await page.goto('https://superfamous.test/?seats=2&humans=2&psychic=1')
+      await cover.waitFor()
+      assert.equal(await board.count(), 0)
+      assert.equal(await page.getByTestId('superfamous-psychic-tokens').count(), 0)
+      await handoff()
+      await inside(board, 'psychic board')
+      await inside(read, 'seal psychic adjustment')
+      assert.equal(await board.locator('article').count(), 7)
+      const marker = board.getByTestId('superfamous-psychic-tokens')
+      assert.equal(await marker.count(), 1)
+      assert.match(await marker.innerText(), /Read: 1/)
+      assert.equal(await page.getByTestId('superfamous-location-villain').locator('.sf-city-bid').count(), 0)
+      assert.equal(await page.getByTestId('superfamous-location-training').locator('.sf-city-bid').count(), 1)
+      assert.equal(await marker.evaluate(node=>getComputedStyle(node).animationName), 'none')
+      assert.deepEqual(errors, [])
+      await read.click()
+      assert.equal(await page.getByTestId('superfamous-psychic-tokens').count(), 0)
       results.push({
         width,
         height,

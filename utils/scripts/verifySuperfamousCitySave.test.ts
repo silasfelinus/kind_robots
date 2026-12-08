@@ -1,4 +1,11 @@
 import assert from 'node:assert/strict'
+import {
+  SF_ASYNC_TURN_MS,
+  sfAsyncExpire,
+  sfAsyncSubmit,
+  sfAsyncView,
+  sfNewAsyncMatch,
+} from '../../server/utils/superfamousAsync'
 import { sfCityCpuCommand, sfCityView } from '../superfamous/cityGame'
 import { sfHandCandidates, sfStarterDeal } from '../superfamous/starter'
 import { SF_DRAFT_STATS } from '../superfamous/draftMatch'
@@ -288,3 +295,116 @@ assert.equal(
   null,
 )
 console.log('Superfamous psychic timeout journal replay: OK')
+
+const accounts = [101, 202]
+const picks = [
+  'psychic-birthright' as const,
+  sfHandCandidates(sfStarterDeal(psychicSeed!, 2)[1]!)[0]!,
+]
+const initial = sfNewAsyncMatch(accounts, psychicSeed!, picks, 1000)!
+assert.ok(initial)
+assert.equal(sfNewAsyncMatch([101, 101], psychicSeed!, picks, 1000), null)
+assert.equal(sfAsyncView(initial, 303), null)
+assert.equal(sfAsyncView(initial, 101)?.seat, 0)
+const seal = {
+  type: 'seal',
+  allocations: [{ id: 'training', tokens: 1, armor: 0 }],
+}
+assert.equal(sfAsyncSubmit(initial, 303, 0, seal, 1001), null)
+assert.equal(sfAsyncSubmit(initial, 101, 1, seal, 1001), null)
+assert.equal(sfAsyncSubmit(initial, 101, 0, { type: 'resolve' }, 1001), null)
+assert.equal(
+  sfAsyncSubmit(initial, 101, 0, { type: 'read-timeout' }, 1001),
+  null,
+)
+assert.equal(sfAsyncSubmit(initial, 101, 0, seal, initial.deadline), null)
+assert.equal(sfAsyncExpire(initial, 0, initial.deadline - 1), null)
+const one = sfAsyncSubmit(initial, 101, 0, seal, 1001)!
+const otherBid = sfAsyncSubmit(
+  initial,
+  101,
+  0,
+  { type: 'seal', allocations: [{ id: 'patrol', tokens: 1, armor: 1 }] },
+  1001,
+)!
+assert.deepEqual(sfAsyncView(one, 202), sfAsyncView(otherBid, 202))
+assert.deepEqual(sfAsyncView(one, 202)?.game.bids, [null, null])
+assert.equal(sfAsyncView(one, 101)?.game.bids[0]?.[0]?.id, 'training')
+assert.equal(sfAsyncView(initial, 101)?.game.sealed[0], false)
+assert.equal(sfAsyncSubmit(one, 101, 1, seal, 1002), null)
+const privateView = sfAsyncView(one, 101)!
+for (const key of ['save', 'accounts', 'seed', 'events', 'rng'])
+  assert.equal(key in privateView || key in privateView.game, false)
+let online = sfAsyncExpire(one, one.revision, one.deadline)!
+assert.equal(sfAsyncView(online, 202)?.game.phase, 'reward')
+assert.equal(sfAsyncView(online, 202)?.game.bids[0]?.[0]?.id, 'training')
+assert.equal(online.deadline, one.deadline + SF_ASYNC_TURN_MS)
+assert.equal(
+  sfAsyncSubmit(online, 101, online.revision, { type: 'finish-rewards' }, 1002),
+  null,
+)
+const train = {
+  type: 'training',
+  stat: strongest,
+}
+online = sfAsyncSubmit(online, 101, online.revision, train, one.deadline + 1)!
+for (const account of accounts)
+  online = sfAsyncSubmit(
+    online,
+    account,
+    online.revision,
+    { type: 'finish-rewards' },
+    one.deadline + 2,
+  )!
+assert.equal(sfAsyncView(online, 101)?.game.round, 2)
+const readBid = {
+  ...seal,
+  readTarget: 1,
+}
+const noRead = sfAsyncSubmit(
+  online,
+  101,
+  online.revision,
+  seal,
+  one.deadline + 3,
+)!
+online = sfAsyncSubmit(online, 101, online.revision, readBid, one.deadline + 3)!
+assert.deepEqual(sfAsyncView(online, 202), sfAsyncView(noRead, 202))
+online = sfAsyncSubmit(
+  online,
+  202,
+  online.revision,
+  { type: 'seal', allocations: [{ id: 'training', tokens: 1, armor: 1 }] },
+  one.deadline + 4,
+)!
+assert.ok(sfAsyncView(online, 101)?.game.psychic.read)
+assert.equal(sfAsyncView(online, 202)?.game.psychic.read, null)
+assert.deepEqual(sfAsyncView(online, 101)?.game.psychic.read?.snapshot, [
+  { id: 'training', tokens: 1 },
+])
+assert.equal(sfAsyncView(online, 101)?.game.bids[1], null)
+assert.equal(
+  sfAsyncSubmit(
+    online,
+    202,
+    online.revision,
+    { type: 'read-adjust', move: null },
+    one.deadline + 5,
+  ),
+  null,
+)
+online = sfAsyncExpire(online, online.revision, online.deadline)!
+assert.equal(sfAsyncView(online, 101)?.game.phase, 'reward')
+assert.equal(sfAsyncView(online, 101)?.game.psychic.read, null)
+assert.deepEqual(
+  sfAsyncView(JSON.parse(JSON.stringify(online)), 101),
+  sfAsyncView(online, 101),
+)
+while (sfAsyncView(online, 101)?.game.phase !== 'done') {
+  const next = sfAsyncExpire(online, online.revision, online.deadline)
+  assert.ok(next)
+  online = next
+}
+assert.equal(sfAsyncView(online, 101)?.game.round, 8)
+assert.equal(sfAsyncExpire(online, online.revision, online.deadline), null)
+console.log('Superfamous async authority: OK')

@@ -92,7 +92,8 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   const radioStatus = computed(() => {
     if (radio.spotifyActive) return 'playing'
     if (radio.status === 'idle') return 'off'
-    if (radio.status === 'empty' || radio.status === 'error') return 'unavailable'
+    if (radio.status === 'empty' || radio.status === 'error')
+      return 'unavailable'
     return radio.status
   })
   const announcement = ref<RadioAnnouncement | null>(null)
@@ -103,7 +104,10 @@ export const useSlimeCitySoundStore = defineStore('slimeCitySound', () => {
   let resumeStation: string | null = null
   let announceSeq = 0
 
-  function announce(entry: typeof radio.nowPlaying, idle: RadioIdle = 'off'): void {
+  function announce(
+    entry: typeof radio.nowPlaying,
+    idle: RadioIdle = 'off',
+  ): void {
     const station = entry ? kindRadioStation(entry.station) : null
     announcement.value = radioAnnouncement(++announceSeq, station, entry, idle)
   }

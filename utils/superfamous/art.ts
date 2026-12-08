@@ -3,6 +3,12 @@ import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import type { SfFormId, SfSide } from './starter'
 
 import { SF_BOARD_ART_IDS, type SfBoardArtKey } from './boardArt'
+import {
+  SF_CARD_ART_IDS,
+  SF_TOKEN_ART_IDS,
+  type SfCardArtKey,
+  type SfTokenArtKey,
+} from './cardArt'
 
 export type SfFrontArtKey =
   | 'splash'
@@ -74,10 +80,17 @@ export function sfPilotFormArtKey(
 }
 
 export type SfArtKey =
-  SfFrontArtKey | SfBoardArtKey | SfEventArtKey | SfFormArtKey
+  | SfFrontArtKey
+  | SfBoardArtKey
+  | SfEventArtKey
+  | SfFormArtKey
+  | SfCardArtKey
+  | SfTokenArtKey
 export const SF_ART_IDS: Record<SfArtKey, number> = {
   ...SF_FRONT_ART_IDS,
   ...SF_BOARD_ART_IDS,
   ...SF_EVENT_ART_IDS,
   ...SF_FORM_ART_IDS,
+  ...SF_CARD_ART_IDS,
+  ...SF_TOKEN_ART_IDS,
 }

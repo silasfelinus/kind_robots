@@ -10,6 +10,7 @@ import {
   type SfArtKey,
 } from '~/utils/superfamous/art'
 import { SF_BOARD_ART_IDS } from '~/utils/superfamous/boardArt'
+import { SF_CARD_ART_IDS, sfTokenArtKey } from '~/utils/superfamous/cardArt'
 import {
   sfFormArt,
   type SfFormId,
@@ -97,16 +98,8 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
   }
 
   function load(
-    group: 'front' | 'board' | 'events' | 'forms' | 'all' = 'front',
+    group: 'front' | 'board' | 'events' | 'forms' | 'cards' | 'all' = 'front',
   ) {
-    if (!import.meta.client) return
-    const user = useUserStore()
-    const token = user.token || user.user?.token || ''
-    if (token !== tokenUsed) {
-      clear()
-      tokenUsed = token
-    }
-    if (!token) return
     const registry =
       group === 'front'
         ? SF_FRONT_ART_IDS
@@ -116,8 +109,26 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
             ? SF_EVENT_ART_IDS
             : group === 'forms'
               ? SF_FORM_ART_IDS
-              : SF_ART_IDS
-    for (const key of Object.keys(registry) as SfArtKey[]) {
+              : group === 'cards'
+                ? SF_CARD_ART_IDS
+                : SF_ART_IDS
+    loadKeys(Object.keys(registry) as SfArtKey[])
+  }
+
+  function loadTokens(identities: readonly SignaturePowerId[]) {
+    loadKeys(identities.map(sfTokenArtKey))
+  }
+
+  function loadKeys(keys: readonly SfArtKey[]) {
+    if (!import.meta.client) return
+    const user = useUserStore()
+    const token = user.token || user.user?.token || ''
+    if (token !== tokenUsed) {
+      clear()
+      tokenUsed = token
+    }
+    if (!token) return
+    for (const key of keys) {
       if (requested.has(key)) continue
       requested.add(key)
       remaining.push(key)
@@ -128,5 +139,5 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
     }
   }
 
-  return { images, src, formArt, cssImage, load, clear }
+  return { images, src, formArt, cssImage, load, loadTokens, clear }
 })

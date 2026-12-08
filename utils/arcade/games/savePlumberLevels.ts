@@ -112,6 +112,12 @@ export type WildwaterDef = {
    * swimmer (Tidecoat or Gurgle) may turn the tap.
    */
   tide?: { row: number; from: number; to: number }
+  /**
+   * Rapids Freeze: the river surface on `row`, across columns `from`..`to`,
+   * freezes to slick ice while Wildwater lasts, so she can slide the reach on
+   * foot. It thaws back to open water on the Pearl or a death.
+   */
+  freeze?: { row: number; from: number; to: number }
   /** Moonpool's water moves from the basin to a ceiling band of equal depth. */
   inversion?: {
     from: number
@@ -4397,8 +4403,7 @@ export const WINDFALL_RIDGE: StageDef = {
 // up three cascade terraces, 2-1's bobbing pier room crosses a westward
 // current, and a driftwood raft carries her up the last reach under diving
 // glass gulls to the dock at the top. First slice (t-089): the course spine.
-// Gurgle rapids, Cobalt rests, the Gear, "Rapids Freeze" and the
-// current-switch slalom Test are later slices.
+// Gurgle rapids and the current-switch slalom Test are later slices.
 export const LAMPLIGHT_NODE_ID = 'sky-1'
 const LAMPLIGHT_COLS = 252
 /** 2-1's pier room: two-tile piers over a channel with a westward current. */
@@ -4428,6 +4433,24 @@ function lamplightFloor(col: number): number | null {
   if (col >= 146 && col < LAMPLIGHT_RAFT.from) return 18
   return 21
 }
+/** Rapids Freeze: the tap on the west raft dock, the Pearl on the top dock. */
+export const LAMPLIGHT_FREEZE = {
+  tap: { col: 148, row: 18 },
+  pearl: { col: 228, row: 21 },
+} as const
+/** The summit Gear: two one-way ledges climb from the top cascade terrace. */
+export const LAMPLIGHT_GEAR = {
+  ledges: [
+    { row: 11, from: 44, to: 45 },
+    { row: 7, from: 49, to: 50 },
+  ],
+  gear: { col: 50, row: 3 },
+} as const
+/** Cobalt rests: 4-c's switch blocks stand over the reach once it is cleared. */
+export const LAMPLIGHT_COBALT_RESTS = [
+  { chapel: '4-c', row: 18, from: 186, to: 188 },
+  { chapel: '4-c', row: 18, from: 204, to: 206 },
+] as const
 const lamplightLine = (cols: number[], row: number, glyph: string) =>
   cols.map((col): [number, number, string] => [col, row, glyph])
 const LAMPLIGHT_ITEMS: [number, number, string][] = [
@@ -4437,6 +4460,14 @@ const LAMPLIGHT_ITEMS: [number, number, string][] = [
   [30, 18, 'o'],
   [38, 16, 'o'],
   ...lamplightLine([46, 47, 48, 49], 14, 'o'),
+  ...LAMPLIGHT_GEAR.ledges.flatMap(({ row, from, to }) =>
+    lamplightLine(
+      Array.from({ length: to - from + 1 }, (_, i) => from + i),
+      row,
+      '=',
+    ),
+  ),
+  [LAMPLIGHT_GEAR.gear.col, LAMPLIGHT_GEAR.gear.row, '*'],
   [57, 16, 'k'],
   [64, 18, 'o'],
   ...lamplightLine([...LAMPLIGHT_PIERS.cols], 18, 'o'),
@@ -4478,6 +4509,18 @@ export const LAMPLIGHT_RAPIDS: StageDef = {
     },
   },
   raftRide: { ...LAMPLIGHT_RAFT },
+  switchBlocks: LAMPLIGHT_COBALT_RESTS.map((rest) => ({ ...rest })),
+  wildwater: {
+    name: 'Rapids Freeze',
+    tap: { ...LAMPLIGHT_FREEZE.tap },
+    pearl: { ...LAMPLIGHT_FREEZE.pearl },
+    steps: [],
+    freeze: {
+      row: LAMPLIGHT_RAFT.row,
+      from: LAMPLIGHT_RAFT.from,
+      to: LAMPLIGHT_RAFT.to,
+    },
+  },
   rows: lamplightRows(),
 }
 
@@ -4534,6 +4577,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   BARNACLE_BULWARK.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
+  LAMPLIGHT_RAPIDS.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [
@@ -4547,6 +4591,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
   WINDFALL_RIDGE.code,
+  LAMPLIGHT_RAPIDS.code,
 ]
 
 export function stageWorld(code: string): number {

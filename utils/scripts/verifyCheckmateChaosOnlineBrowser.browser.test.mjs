@@ -309,7 +309,10 @@ try {
         await page.getByLabel('Opponent').selectOption('22')
         await page.getByRole('button', { name: 'Create private match' }).click()
         await page.getByText('Private invitation', { exact: true }).waitFor()
-        assert.equal(await page.getByRole('button', { name: 'Start battle' }).isDisabled(), true)
+        assert.equal(
+          await page.getByRole('button', { name: 'Start battle' }).isDisabled(),
+          true,
+        )
         await switchAccount(22, true)
         await page.getByRole('button', { name: 'Accept', exact: true }).click()
         await page.getByText('Black · Accepted', { exact: true }).waitFor()
@@ -325,15 +328,26 @@ try {
         assert.equal(white.board.match.hand.length, mode === 'shared' ? 3 : 0)
         const [from, to] = await page.evaluate(() => window.__nextMove(21))
         await move(from, to)
-        await page.getByText('White · Waiting for opponent', { exact: true }).waitFor()
-        await page.screenshot({ path: path.join(out, width + 'x' + height + '-' + mode + '-white.png') })
+        await page
+          .getByText('White · Waiting for opponent', { exact: true })
+          .waitFor()
+        await page.screenshot({
+          path: path.join(
+            out,
+            width + 'x' + height + '-' + mode + '-white.png',
+          ),
+        })
         await switchAccount(22, true)
         await fitBoard()
         if (mode === 'shared') await verifyArt(22)
         await page.getByText('Black · Your turn', { exact: true }).waitFor()
-        const [blackFrom, blackTo] = await page.evaluate(() => window.__nextMove(22))
+        const [blackFrom, blackTo] = await page.evaluate(() =>
+          window.__nextMove(22),
+        )
         await move(blackFrom, blackTo)
-        await page.getByText('Black · Waiting for opponent', { exact: true }).waitFor()
+        await page
+          .getByText('Black · Waiting for opponent', { exact: true })
+          .waitFor()
         await page.getByRole('button', { name: 'Offer draw' }).click()
         await page.getByText('Draw offered. Waiting for opponent.').waitFor()
         await switchAccount(21, true)
@@ -348,16 +362,37 @@ try {
         assert.deepEqual(final.result, { kind: 'draw', reason: 'agreement' })
         assert.equal(final.legalActions.length, 0)
         assert.deepEqual(
-          await page.evaluate(() => window.__notices.map(n => [n.userId, n.kind])),
-          [[22, 'invite'], [21, 'accepted'], [22, 'turn'], [21, 'turn'], [21, 'draw-offer'], [22, 'draw-offer'], [21, 'finished']],
+          await page.evaluate(() =>
+            window.__notices.map((n) => [n.userId, n.kind]),
+          ),
+          [
+            [22, 'invite'],
+            [21, 'accepted'],
+            [22, 'turn'],
+            [21, 'turn'],
+            [21, 'draw-offer'],
+            [22, 'draw-offer'],
+            [21, 'finished'],
+          ],
         )
-        await page.screenshot({ path: path.join(out, width + 'x' + height + '-' + mode + '-draw.png') })
+        await page.screenshot({
+          path: path.join(out, width + 'x' + height + '-' + mode + '-draw.png'),
+        })
         await page.getByRole('button', { name: 'Rematch' }).click()
         await page.getByText('Private invitation', { exact: true }).waitFor()
         await switchAccount(23, true)
-        await page.getByText('No invitation available for this account.').waitFor()
+        await page
+          .getByText('No invitation available for this account.')
+          .waitFor()
         assert.equal(await page.locator('aside img').count(), 0)
-        console.log(width + 'x' + height + ': ' + mode + ' friend battle, draw, notifications and rematch')
+        console.log(
+          width +
+            'x' +
+            height +
+            ': ' +
+            mode +
+            ' friend battle, draw, notifications and rematch',
+        )
       }
       assert.deepEqual(errors, [])
       results.push({

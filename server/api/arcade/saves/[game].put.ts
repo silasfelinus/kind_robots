@@ -8,11 +8,10 @@ import {
 import prisma from '~/server/utils/prisma'
 import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
-import { validSpectrumCloudSave } from '~/utils/arcade/superkateSpectrum/progress'
 import {
-  PLUMBER_SLUG,
-  validPlumberCloudSave,
-} from '~/utils/arcade/games/savePlumberSave'
+  isArcadeCloudKey,
+  parseArcadeCloudSave,
+} from '~/server/utils/arcadeSaveCodec'
 
 const MAX_BYTES = 8_192
 
@@ -20,10 +19,8 @@ export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const game = getRouterParam(event, 'game')
-    if (game !== 'superkate-spectrum' && game !== PLUMBER_SLUG)
+    if (!game || !isArcadeCloudKey(game))
       throw createError({ statusCode: 404, message: 'Unknown cloud cabinet.' })
-    const validSave =
-      game === PLUMBER_SLUG ? validPlumberCloudSave : validSpectrumCloudSave
     const { user } = await requireHumanApiUser(event)
     if (user.isGuest || user.id === 10)
       throw createError({ statusCode: 401, message: 'Sign in to sync Arcade.' })
@@ -32,14 +29,21 @@ export default defineEventHandler(async (event) => {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw))
       throw createError({ statusCode: 400, message: 'Invalid save request.' })
     const input = raw as { save?: unknown; expectedRevision?: unknown }
+    const rawPayload = JSON.stringify(input.save)
     if (
-      !validSave(input.save) ||
+      typeof rawPayload === 'string' &&
+      new TextEncoder().encode(rawPayload).byteLength > MAX_BYTES
+    )
+      throw createError({ statusCode: 413, message: 'Career save too large.' })
+    const save = await parseArcadeCloudSave(game, input.save)
+    if (
+      save === null ||
       (input.expectedRevision !== null &&
         (!Number.isSafeInteger(input.expectedRevision) ||
           (input.expectedRevision as number) < 0))
     )
       throw createError({ statusCode: 400, message: 'Invalid career save.' })
-    const payload = JSON.stringify(input.save)
+    const payload = JSON.stringify(save)
     if (new TextEncoder().encode(payload).byteLength > MAX_BYTES)
       throw createError({ statusCode: 413, message: 'Career save too large.' })
 

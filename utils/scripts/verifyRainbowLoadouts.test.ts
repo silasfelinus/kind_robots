@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict'
+import {
+  isArcadeCloudKey,
+  parseArcadeCloudSave,
+} from '../../server/utils/arcadeSaveCodec'
+import { rainbowSlotKey } from '../arcade/games/rainbowSaveSlots'
 import { findArcadeGame } from '../arcade/games'
 import {
   RAINBOW_DIFFICULTY_NAMES,
@@ -188,6 +193,31 @@ const saves: unknown[] = []
   assert.ok(
     allSaves.length > 40,
     `every section and boss checkpoint is kept too (${allSaves.length})`,
+  )
+  for (const slot of [0, 1, 2]) {
+    const key = rainbowSlotKey(slot)!
+    assert.ok(isArcadeCloudKey(key))
+    const stored = await parseArcadeCloudSave(key, allSaves[0])
+    assert.deepEqual(stored, readRainbowSave(allSaves[0], isRainbowCheckpoint))
+    assert.equal(await parseArcadeCloudSave(key, { v: 42 }), null)
+  }
+  assert.equal(isArcadeCloudKey('rainbow-bullet-hell-space-princess-s4'), false)
+  assert.equal(isArcadeCloudKey('zuzu-ghost-trail-s3'), true)
+  assert.equal(isArcadeCloudKey('zuzu-ghost-trail-s4'), false)
+  assert.equal(await parseArcadeCloudSave('zuzu-ghost-trail', {}), null)
+  assert.equal(
+    await parseArcadeCloudSave('zuzu-ghost-trail', {
+      v: 1,
+      weapon: 'toString',
+      relics: [],
+      score: 0,
+      lives: 3,
+    }),
+    null,
+  )
+  assert.equal(
+    await parseArcadeCloudSave(rainbowSlotKey(0)!, 'x'.repeat(8193)),
+    null,
   )
   // Every mid-Act save reads back as the checkpoint it was, Act I's sections included.
   for (const save of allSaves.slice(0, -1)) {

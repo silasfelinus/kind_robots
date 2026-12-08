@@ -3,6 +3,7 @@ import { requireAdminApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
 import {
+  assertRadioStudioStation,
   entryKind,
   readRadioEntryId,
   toRadioDto,
@@ -14,6 +15,8 @@ import {
   type RadioSegmentDoc,
   type RadioSongDoc,
 } from '@/utils/slimeCity/radio/doc'
+
+import { radioStudioProjectSlug } from '@/utils/kindRadio/studio'
 
 type EnqueueResponse = {
   success?: boolean
@@ -33,6 +36,7 @@ export default defineEventHandler(async (event) => {
       seed?: unknown
       force?: unknown
     }
+    assertRadioStudioStation(row.station)
     const kind = entryKind(row)
 
     if (kind === 'song') {
@@ -60,7 +64,10 @@ export default defineEventHandler(async (event) => {
           : row.audioJobId
             ? Math.floor(Math.random() * 2_147_483_647)
             : null
-      const request = buildRadioSongRequest(row.slug, row, doc, seed)
+      const request = {
+        ...buildRadioSongRequest(row.slug, row, doc, seed),
+        projectSlug: radioStudioProjectSlug(row.station),
+      }
       const response = await event.$fetch<EnqueueResponse, string>(
         '/api/art/enqueue',
         { method: 'POST', body: request },

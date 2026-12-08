@@ -7,7 +7,7 @@ import {
   refreshSongJobs,
   toRadioDto,
 } from '@/server/utils/slimeRadio'
-import { RADIO_STATIONS } from '@/utils/slimeCity/radio/stations'
+import { RADIO_STUDIO_STATIONS } from '@/utils/kindRadio/studio'
 import { RADIO_VOICES } from '@/utils/slimeCity/radio/voices'
 
 export default defineEventHandler(async (event) => {
@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
         segmentDurations: Object.fromEntries(
           durations.map((row) => [row.entryId, row.durationSec]),
         ),
-        stations: RADIO_STATIONS,
+        stations: RADIO_STUDIO_STATIONS,
         voices: RADIO_VOICES,
       },
     }

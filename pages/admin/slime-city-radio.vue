@@ -4,12 +4,9 @@
     data-layout="console-fixed"
     data-testid="slime-city-radio-admin"
   >
-    <header-page-bar console-theme="slime-city">
+    <header-page-bar>
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
-        <NuxtLink to="/admin/slime-city" class="btn btn-ghost btn-xs">
-          Slime City
-        </NuxtLink>
-        <strong class="truncate">SLIME CITY RADIO</strong>
+        <strong class="truncate">KIND RADIO STUDIO</strong>
         <span v-if="radio.entries.length" class="badge badge-outline">
           {{ radio.counts.songsReady }}/{{ radio.counts.songs }} songs ·
           {{ radio.counts.segmentsReady }}/{{ radio.counts.segments }} segments
@@ -40,28 +37,47 @@
       class="kr-panes gap-3 p-3 md:grid-cols-[minmax(16rem,22rem)_1fr]"
     >
       <aside class="kr-pane gap-2">
-        <div class="flex flex-wrap gap-1" role="tablist" aria-label="Stations">
-          <button
-            type="button"
-            class="btn btn-xs"
-            :class="radio.stationFilter === 'all' ? 'btn-primary' : 'btn-ghost'"
-            @click="radio.stationFilter = 'all'"
-          >
-            All
-          </button>
-          <button
-            v-for="station in radio.stations"
-            :key="station.id"
-            type="button"
-            class="btn btn-xs"
-            :class="
-              radio.stationFilter === station.id ? 'btn-primary' : 'btn-ghost'
-            "
-            :title="station.tagline"
-            @click="radio.stationFilter = station.id"
-          >
-            {{ station.name }}
-          </button>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex min-w-0 flex-col gap-1 text-xs">
+            World
+            <select
+              :value="radio.familyFilter"
+              class="select select-sm w-full"
+              data-testid="kind-radio-studio-family"
+              @change="
+                radio.setFamily(($event.target as HTMLSelectElement).value)
+              "
+            >
+              <option value="all">All worlds</option>
+              <option
+                v-for="family in radio.families"
+                :key="family.id"
+                :value="family.id"
+              >
+                {{ family.name }}
+              </option>
+            </select>
+          </label>
+          <label class="flex min-w-0 flex-col gap-1 text-xs">
+            Station
+            <select
+              :value="radio.stationFilter"
+              class="select select-sm w-full"
+              data-testid="kind-radio-studio-station"
+              @change="
+                radio.setStation(($event.target as HTMLSelectElement).value)
+              "
+            >
+              <option value="all">All stations</option>
+              <option
+                v-for="station in radio.familyStations"
+                :key="station.id"
+                :value="station.id"
+              >
+                {{ station.name }}
+              </option>
+            </select>
+          </label>
         </div>
         <div class="flex items-center gap-1">
           <div class="join">
@@ -104,6 +120,12 @@
         </label>
 
         <p v-if="radio.loading" class="text-sm" role="status">Tuning in…</p>
+        <p
+          v-if="!radio.loading && !radio.filtered.length"
+          class="text-xs opacity-70"
+        >
+          No entries in this selection. Add a song or scene to get started.
+        </p>
         <ul
           class="kr-pane-scroll space-y-1 pr-1"
           data-testid="slime-radio-list"
@@ -177,7 +199,7 @@
         <slime-radio-editor :entry="radio.selected" />
       </article>
       <p v-else class="grid place-items-center text-sm opacity-70">
-        Pick a song or scene.
+        Pick or create a song or scene.
       </p>
     </section>
   </main>

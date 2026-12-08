@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { CampaignSlotCloud, type SlotCopy } from '../../stores/helpers/campaignSlotCloud'
+import {
+  CampaignSlotCloud,
+  type SlotCopy,
+} from '../../stores/helpers/campaignSlotCloud'
 import {
   isArcadeCloudKey,
   parseArcadeCloudSave,
@@ -513,31 +516,46 @@ console.log(
   let conflict = false
   let holdGet: (() => void) | null = null
   let pause = false
-  const make = () => new CampaignSlotCloud({
-    read(owner, key) { return cache.get(owner + ':' + key) },
-    write(owner, key, copy) { cache.set(owner + ':' + key, copy) },
-    async get(token, key) {
-      if (offline) throw Error('offline')
-      if (pause) await new Promise<void>((resolve) => { holdGet = resolve })
-      return server.get(token + ':' + key) ?? null
-    },
-    async put(token, key, save, revision) {
-      if (offline) throw Error('offline')
-      const id = token + ':' + key
-      const remote = server.get(id)
-      if (conflict) {
-        conflict = false
-        server.set(id, { save: { newer: true }, revision: (remote?.revision ?? -1) + 1, updatedAt: new Date(++now).toISOString() })
-        throw { status: 409 }
-      }
-      if ((remote?.revision ?? null) !== revision) throw { status: 409 }
-      const ack = { revision: (revision ?? -1) + 1, updatedAt: new Date(++now).toISOString() }
-      server.set(id, { ...ack, save })
-      return ack
-    },
-    changed() {},
-    now: () => now,
-  })
+  const make = () =>
+    new CampaignSlotCloud({
+      read(owner, key) {
+        return cache.get(owner + ':' + key)
+      },
+      write(owner, key, copy) {
+        cache.set(owner + ':' + key, copy)
+      },
+      async get(token, key) {
+        if (offline) throw Error('offline')
+        if (pause)
+          await new Promise<void>((resolve) => {
+            holdGet = resolve
+          })
+        return server.get(token + ':' + key) ?? null
+      },
+      async put(token, key, save, revision) {
+        if (offline) throw Error('offline')
+        const id = token + ':' + key
+        const remote = server.get(id)
+        if (conflict) {
+          conflict = false
+          server.set(id, {
+            save: { newer: true },
+            revision: (remote?.revision ?? -1) + 1,
+            updatedAt: new Date(++now).toISOString(),
+          })
+          throw { status: 409 }
+        }
+        if ((remote?.revision ?? null) !== revision) throw { status: 409 }
+        const ack = {
+          revision: (revision ?? -1) + 1,
+          updatedAt: new Date(++now).toISOString(),
+        }
+        server.set(id, { ...ack, save })
+        return ack
+      },
+      changed() {},
+      now: () => now,
+    })
   const first = make()
   const key = rainbowSlotKey(0)!
   const second = rainbowSlotKey(1)!
@@ -582,4 +600,6 @@ console.log(
   first.select('guest')
   assert.deepEqual(first.load('guest', key), { legacy: 1 })
 }
-console.log('Rainbow and Ghost Trail: scoped checkpoint cloud reconciliation and erase tombstones')
+console.log(
+  'Rainbow and Ghost Trail: scoped checkpoint cloud reconciliation and erase tombstones',
+)

@@ -7,7 +7,12 @@ type Dependencies = {
   read(owner: string, key: string): unknown
   write(owner: string, key: string, copy: LocalCopy): void
   get(token: string, key: string): Promise<SlotCopy | null>
-  put(token: string, key: string, save: unknown, expectedRevision: number | null): Promise<Omit<SlotCopy, 'save'>>
+  put(
+    token: string,
+    key: string,
+    save: unknown,
+    expectedRevision: number | null,
+  ): Promise<Omit<SlotCopy, 'save'>>
   changed(key: string, save: unknown): void
   now(): number
 }
@@ -24,7 +29,9 @@ function validDate(value: unknown): value is string {
 function local(raw: unknown): LocalCopy | null {
   if (!raw || typeof raw !== 'object') return null
   const copy = raw as LocalCopy
-  return fits(copy.save) && validDate(copy.updatedAt) && typeof copy.dirty === 'boolean'
+  return fits(copy.save) &&
+    validDate(copy.updatedAt) &&
+    typeof copy.dirty === 'boolean'
     ? copy
     : null
 }
@@ -55,9 +62,11 @@ export class CampaignSlotCloud {
     if (!this.slots.has(key)) {
       const cached = local(this.deps.read(owner, key))
       // Old unscoped device saves remain guest saves. Never expose them to a different account.
-      const copy = cached ?? (owner === 'guest' && legacy != null && fits(legacy)
-        ? { save: legacy, updatedAt: new Date(0).toISOString(), dirty: true }
-        : null)
+      const copy =
+        cached ??
+        (owner === 'guest' && legacy != null && fits(legacy)
+          ? { save: legacy, updatedAt: new Date(0).toISOString(), dirty: true }
+          : null)
       if (copy) {
         this.slots.set(key, copy)
         this.deps.write(owner, key, copy)
@@ -70,7 +79,9 @@ export class CampaignSlotCloud {
     if (owner !== this.owner || !isCampaignCloudKey(key) || !fits(save)) return
     const prior = this.slots.get(key)
     if (prior && same(prior.save, save)) return
-    const updatedAt = new Date(Math.max(this.deps.now(), prior ? Date.parse(prior.updatedAt) + 1 : 0)).toISOString()
+    const updatedAt = new Date(
+      Math.max(this.deps.now(), prior ? Date.parse(prior.updatedAt) + 1 : 0),
+    ).toISOString()
     this.set(owner, key, { save, updatedAt, dirty: true })
     void this.sync(owner, token, key)
   }
@@ -82,7 +93,13 @@ export class CampaignSlotCloud {
   }
 
   async sync(owner: string, token: string | null, key: string) {
-    if (owner !== this.owner || owner === 'guest' || !token || !isCampaignCloudKey(key)) return
+    if (
+      owner !== this.owner ||
+      owner === 'guest' ||
+      !token ||
+      !isCampaignCloudKey(key)
+    )
+      return
     const active = this.jobs.get(key)
     if (active) return active
     const epoch = this.epoch
@@ -95,43 +112,87 @@ export class CampaignSlotCloud {
     }
   }
 
-  private async reconcile(owner: string, epoch: number, token: string, key: string) {
+  private async reconcile(
+    owner: string,
+    epoch: number,
+    token: string,
+    key: string,
+  ) {
     try {
       for (let attempt = 0; attempt < 5; attempt++) {
         if (epoch !== this.epoch) return
         const remote = await this.deps.get(token, key)
         if (epoch !== this.epoch) return
-        if (remote && (!fits(remote.save) || !validDate(remote.updatedAt) || !Number.isSafeInteger(remote.revision) || remote.revision < 0))
+        if (
+          remote &&
+          (!fits(remote.save) ||
+            !validDate(remote.updatedAt) ||
+            !Number.isSafeInteger(remote.revision) ||
+            remote.revision < 0)
+        )
           throw new Error('Invalid account slot')
         const device = this.slots.get(key)
-        if (remote && (!device || !device.dirty || Date.parse(remote.updatedAt) >= Date.parse(device.updatedAt))) {
-          this.set(owner, key, { save: remote.save, updatedAt: remote.updatedAt, dirty: false })
+        if (
+          remote &&
+          (!device ||
+            !device.dirty ||
+            Date.parse(remote.updatedAt) >= Date.parse(device.updatedAt))
+        ) {
+          this.set(owner, key, {
+            save: remote.save,
+            updatedAt: remote.updatedAt,
+            dirty: false,
+          })
           return
         }
         if (!device) return
         if (remote && same(remote.save, device.save)) {
-          this.set(owner, key, { ...device, updatedAt: remote.updatedAt, dirty: false })
+          this.set(owner, key, {
+            ...device,
+            updatedAt: remote.updatedAt,
+            dirty: false,
+          })
           return
         }
         try {
-          const ack = await this.deps.put(token, key, device.save, remote?.revision ?? null)
+          const ack = await this.deps.put(
+            token,
+            key,
+            device.save,
+            remote?.revision ?? null,
+          )
           if (epoch !== this.epoch) return
-          if (!validDate(ack.updatedAt) || !Number.isSafeInteger(ack.revision) || ack.revision < 0)
+          if (
+            !validDate(ack.updatedAt) ||
+            !Number.isSafeInteger(ack.revision) ||
+            ack.revision < 0
+          )
             throw new Error('Invalid account slot acknowledgment')
           // A local edit during upload must remain dirty and win over this older acknowledgment.
           const latest = this.slots.get(key)
           if (latest === device) {
-            this.set(owner, key, { ...device, updatedAt: ack.updatedAt, dirty: false })
+            this.set(owner, key, {
+              ...device,
+              updatedAt: ack.updatedAt,
+              dirty: false,
+            })
             return
           }
-          if (latest) this.set(owner, key, {
-            ...latest,
-            updatedAt: new Date(Math.max(Date.parse(latest.updatedAt), Date.parse(ack.updatedAt) + 1)).toISOString(),
-            dirty: true,
-          })
+          if (latest)
+            this.set(owner, key, {
+              ...latest,
+              updatedAt: new Date(
+                Math.max(
+                  Date.parse(latest.updatedAt),
+                  Date.parse(ack.updatedAt) + 1,
+                ),
+              ).toISOString(),
+              dirty: true,
+            })
         } catch (error) {
           const response = error as { status?: number; statusCode?: number }
-          if (response.status !== 409 && response.statusCode !== 409) throw error
+          if (response.status !== 409 && response.statusCode !== 409)
+            throw error
         }
       }
     } catch {

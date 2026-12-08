@@ -13,7 +13,10 @@ import { useUserStore } from '@/stores/userStore'
 import { performFetch } from './utils'
 import { useAchievementStore } from './achievementStore'
 import { CampaignSlotCloud, type SlotCopy } from './helpers/campaignSlotCloud'
-import { campaignKeysFor, isCampaignCloudKey } from '~/utils/arcade/campaignCloudKeys'
+import {
+  campaignKeysFor,
+  isCampaignCloudKey,
+} from '~/utils/arcade/campaignCloudKeys'
 import {
   PlumberCloud,
   type PlumberAccountCopy,
@@ -551,7 +554,9 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
   const campaignCloud = new CampaignSlotCloud({
     read(owner, key) {
       try {
-        return JSON.parse(localStorage.getItem(`kr-campaign-slot-${owner}-${key}`) ?? 'null')
+        return JSON.parse(
+          localStorage.getItem(`kr-campaign-slot-${owner}-${key}`) ?? 'null',
+        )
       } catch {
         return null
       }
@@ -560,19 +565,28 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       spectrumWrite(`kr-campaign-slot-${owner}-${key}`, JSON.stringify(copy))
     },
     async get(token, key) {
-      const reply = await $fetch<{ success: boolean; data: SlotCopy | null }, string>(
-        `/api/arcade/saves/${key}`,
-        { headers: { Authorization: `Bearer ${token}` }, timeout: 4000 },
-      )
+      const reply = await $fetch<
+        { success: boolean; data: SlotCopy | null },
+        string
+      >(`/api/arcade/saves/${key}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 4000,
+      })
       if (!reply.success) throw new Error('Could not read campaign slot')
       return reply.data
     },
     async put(token, key, save, expectedRevision) {
-      const reply = await $fetch<{ success: boolean; data: Omit<SlotCopy, 'save'> }, string>(
-        `/api/arcade/saves/${key}`,
-        { method: 'PUT', headers: { Authorization: `Bearer ${token}` }, timeout: 4000, body: { save, expectedRevision } },
-      )
-      if (!reply.success || !reply.data) throw new Error('Could not write campaign slot')
+      const reply = await $fetch<
+        { success: boolean; data: Omit<SlotCopy, 'save'> },
+        string
+      >(`/api/arcade/saves/${key}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 4000,
+        body: { save, expectedRevision },
+      })
+      if (!reply.success || !reply.data)
+        throw new Error('Could not write campaign slot')
       return reply.data
     },
     changed(key, save) {
@@ -625,7 +639,9 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
   function rainbowSlotSaves(): unknown[] {
     return Array.from({ length: RAINBOW_SLOT_COUNT }, (_, index) => {
       const key = rainbowSlotKey(index)
-      return key && campaignOwner === plumberOwner() ? campaignCopies.value[key] : undefined
+      return key && campaignOwner === plumberOwner()
+        ? campaignCopies.value[key]
+        : undefined
     })
   }
 
@@ -886,7 +902,12 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       const owner = userId ? String(userId) : 'guest'
       if (spectrumDeviceOwner !== owner) return
     }
-    if (import.meta.client && campaignKeysFor(game).length && campaignOwner !== plumberOwner()) return
+    if (
+      import.meta.client &&
+      campaignKeysFor(game).length &&
+      campaignOwner !== plumberOwner()
+    )
+      return
     if (game === RAINBOW_SAVE_GAME) {
       const previous = rainbowHangarForSlot()
       const next = awardRainbowHangarMedals(previous, save)
@@ -901,7 +922,12 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     if (import.meta.client && isCampaignCloudKey(key)) {
       if (campaignOwner !== plumberOwner()) return
       campaignCloud.load(campaignOwner, key, saves.value[key])
-      campaignCloud.record(campaignOwner, useUserStore().token ?? null, key, save)
+      campaignCloud.record(
+        campaignOwner,
+        useUserStore().token ?? null,
+        key,
+        save,
+      )
       return
     }
     const value =
@@ -936,7 +962,10 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       (_, index) => {
         const key = rainbowSlotKey(index)
         const hangar = readRainbowHangar(prefs.rainbowHangars?.[index])
-        return awardRainbowHangarMedals(hangar, key ? campaignCopies.value[key] : null)
+        return awardRainbowHangarMedals(
+          hangar,
+          key ? campaignCopies.value[key] : null,
+        )
       },
     )
     writePrefs({ ...prefs, rainbowHangars: rainbowHangars.value })

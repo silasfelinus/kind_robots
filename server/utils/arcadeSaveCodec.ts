@@ -6,7 +6,10 @@ import { validSpectrumCloudSave } from '../../utils/arcade/superkateSpectrum/pro
 import { rainbowSlotKey } from '../../utils/arcade/games/rainbowSaveSlots'
 import { MAX_SAVE_BYTES, serializedSaveBytes } from '../../utils/arcade/saves'
 
-import { GHOST_SAVE_GAME, isCampaignCloudKey } from '../../utils/arcade/campaignCloudKeys'
+import {
+  GHOST_SAVE_GAME,
+  isCampaignCloudKey,
+} from '../../utils/arcade/campaignCloudKeys'
 export { GHOST_SAVE_GAME, isCampaignCloudKey }
 
 const rainbowKeys = new Set([0, 1, 2].map(rainbowSlotKey))

@@ -48,10 +48,7 @@ const CHOICES: Record<string, readonly [string, string]> = {
     'Pay one Credit to settle the debt and free the other you',
     'Refuse and leave your double to the collectors',
   ],
-  'unknown-echo': [
-    'Preserve its testimony',
-    'Extract its remaining energy',
-  ],
+  'unknown-echo': ['Preserve its testimony', 'Extract its remaining energy'],
 }
 
 export function sfMoralEncounter(card: SfEncounter): SfEncounter {

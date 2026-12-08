@@ -168,7 +168,8 @@ try {
       const before = await page.evaluate(() => {
         const game = window.__bubbles.filter((entry) => !entry.demo).at(-1).game
         const copy = JSON.parse(
-          localStorage.getItem('kr-campaign-slot-guest-bumper-bubbles') ?? 'null',
+          localStorage.getItem('kr-campaign-slot-guest-bumper-bubbles') ??
+            'null',
         )
         game.takeCard()
         window.__app.unmount()
@@ -224,8 +225,8 @@ try {
     )
     await page.waitForFunction(() => {
       const copy = JSON.parse(
-          localStorage.getItem('kr-campaign-slot-guest-bumper-bubbles') ?? 'null',
-        )
+        localStorage.getItem('kr-campaign-slot-guest-bumper-bubbles') ?? 'null',
+      )
       return copy?.save?.wing === 6
     })
     await stageThirdPantry(page)

@@ -14,6 +14,10 @@ on:
       - 'components/narrative/kr-choice-hand.vue'
       - 'utils/checkmateChaos/**'
       - 'utils/scripts/verifyCheckmateChaosOnlineBrowser.browser.test.mjs'
+      - 'components/checkmate-chaos/checkmate-chaos-collection.vue'
+      - 'server/utils/checkmateChaosCollection.ts'
+      - 'server/utils/gameSaves.ts'
+      - 'utils/scripts/verifyCheckmateChaosCollectionBrowser.browser.test.mjs'
       - '.github/workflows/checkmate-chaos-online-browser.yml'
   workflow_dispatch:
 
@@ -43,11 +47,16 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Exercise online invitation and battle console in Chromium
         run: node utils/scripts/verifyCheckmateChaosOnlineBrowser.browser.test.mjs
+      - name: Exercise collection transaction recovery in Chromium
+        run: node utils/scripts/verifyCheckmateChaosCollectionBrowser.browser.test.mjs
       - name: Preserve screenshots and viewport results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: checkmate-online-viewport
-          path: test-results/checkmate-online/
+          path: |
+            test-results/checkmate-online/
+            test-results/checkmate-collection/*.png
+            test-results/checkmate-collection/results.json
           if-no-files-found: ignore
           retention-days: 7

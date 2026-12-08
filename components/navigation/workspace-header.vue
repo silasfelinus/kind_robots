@@ -91,6 +91,7 @@
           class="flex shrink-0 items-center gap-1 sm:gap-1.5"
           data-testid="header-page-tools"
         />
+        <kind-radio-dial v-if="!slimeCityStandalone" />
         <account-hub
           class="header-account shrink-0"
           :slime-city-standalone="slimeCityStandalone"

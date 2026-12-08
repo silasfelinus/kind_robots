@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import {
+  KIND_RADIO_FAMILIES,
+  KIND_RADIO_SPOTIFY_PLAYLIST,
+  KIND_RADIO_STATION_IDS,
+  KIND_RADIO_STATIONS,
+  kindRadioFamilyStations,
+} from '../kindRadio/stations'
+import {
+  emptyKindRadioPrefs,
+  kindRadioDefaultStation,
+  kindRadioFamilyForRoute,
+  parseKindRadioPrefs,
+  pinKindRadioStation,
+  rememberKindRadioStation,
+} from '../kindRadio/tuning'
+import {
+  isSpotifyPlaylistId,
+  spotifyEmbedUrl,
+  spotifyFallbackCard,
+} from '../kindRadio/spotify'
+import { RADIO_STATIONS } from '../slimeCity/radio/stations'
+
+assert.equal(
+  KIND_RADIO_STATION_IDS.size,
+  KIND_RADIO_STATIONS.length,
+  'station ids are unique',
+)
+for (const station of KIND_RADIO_STATIONS) {
+  assert.match(station.id, /^[a-z0-9-]{1,64}$/, `${station.id} id shape`)
+  assert.ok(
+    KIND_RADIO_FAMILIES.some((family) => family.id === station.family),
+    `${station.id} belongs to a known family`,
+  )
+  for (const field of ['dial', 'name', 'host', 'tagline', 'sound'] as const) {
+    assert.ok(station[field].trim(), `${station.id} has a ${field}`)
+  }
+  if (station.source === 'spotify') {
+    assert.ok(
+      station.spotifyPlaylist && isSpotifyPlaylistId(station.spotifyPlaylist),
+      `${station.id} names a Spotify playlist`,
+    )
+  }
+}
+
+const familyIds = new Set<string>()
+for (const family of KIND_RADIO_FAMILIES) {
+  assert.ok(!familyIds.has(family.id), `${family.id} family is unique`)
+  familyIds.add(family.id)
+  const stations = kindRadioFamilyStations(family.id)
+  assert.ok(stations.length > 0, `${family.id} has stations`)
+  assert.ok(
+    stations.some((station) => station.id === family.defaultStation),
+    `${family.id} default is one of its own stations`,
+  )
+}
+
+for (const station of RADIO_STATIONS) {
+  assert.equal(
+    KIND_RADIO_STATIONS.find((item) => item.id === station.id)?.family,
+    'slime-city',
+    `Slime City station ${station.id} keeps its id on Kind Radio`,
+  )
+}
+
+const familyCounts = Object.fromEntries(
+  KIND_RADIO_FAMILIES.map((family) => [
+    family.id,
+    kindRadioFamilyStations(family.id).length,
+  ]),
+)
+assert.ok(familyCounts.superfamous! >= 3, 'Superfamous has several stations')
+assert.equal(
+  familyCounts['checkmate-chaos'],
+  5,
+  'Checkmate Chaos has one station per style',
+)
+assert.ok(familyCounts.zuzu! >= 3, 'Zuzu games share one family')
+assert.ok(
+  kindRadioFamilyStations('house').some(
+    (station) =>
+      station.source === 'spotify' &&
+      station.spotifyPlaylist === KIND_RADIO_SPOTIFY_PLAYLIST,
+  ),
+  'the house family carries the Kind Robots Spotify playlist',
+)
+
+const routes: [string, Record<string, unknown>, string][] = [
+  ['/', {}, 'house'],
+  ['/art-archive.vue', {}, 'house'],
+  ['/play/slime-city', {}, 'slime-city'],
+  ['/play/slime-city-pvp', {}, 'slime-city'],
+  ['/play/monstrique', {}, 'monstrique'],
+  ['/admin/monstress-convention', {}, 'monstrique'],
+  ['/play/zuzu', {}, 'zuzu'],
+  ['/play/zuzu-showdown', {}, 'zuzu'],
+  ['/play/zuzu-ghost-trail', {}, 'zuzu'],
+  ['/admin/zuzu-lair', {}, 'zuzu'],
+  ['/play/arcade', {}, 'arcade'],
+  ['/play/arcade', { game: 'brick-bloom' }, 'arcade'],
+  ['/play/arcade', { game: 'zuzu-ghost-trail' }, 'zuzu'],
+  ['/play/save-the-plumber', {}, 'save-the-plumber'],
+  ['/play/rainbow-bullet-hell-space-princess', {}, 'space-princess'],
+  ['/play/game-of-captains', {}, 'space-couch'],
+  ['/play/superfamous', {}, 'superfamous'],
+  ['/admin/checkmate-chaos', {}, 'checkmate-chaos'],
+]
+for (const [path, query, family] of routes) {
+  assert.equal(
+    kindRadioFamilyForRoute(path, query),
+    family,
+    `${path} ${JSON.stringify(query)} -> ${family}`,
+  )
+}
+
+const fresh = emptyKindRadioPrefs()
+assert.equal(kindRadioDefaultStation('house', fresh), 'kind-fm')
+assert.equal(kindRadioDefaultStation('zuzu', fresh), 'kdst-dust-devil')
+assert.equal(kindRadioDefaultStation('unknown-family', fresh), 'kind-fm')
+
+const remembered = rememberKindRadioStation(fresh, 'zuzu', 'ronin-hour')
+assert.equal(kindRadioDefaultStation('zuzu', remembered), 'ronin-hour')
+assert.equal(
+  kindRadioDefaultStation('arcade', remembered),
+  'quarter-pocket',
+  'a remembered station stays in its own family',
+)
+assert.deepEqual(
+  rememberKindRadioStation(remembered, 'zuzu', 'kdst-dust-devil').families,
+  {},
+  'choosing the family default again clears the memory',
+)
+assert.equal(
+  rememberKindRadioStation(fresh, 'zuzu', 'not-a-station'),
+  fresh,
+  'unknown stations are never remembered',
+)
+
+const pinned = pinKindRadioStation(remembered, 'kind-spotify')
+assert.equal(kindRadioDefaultStation('zuzu', pinned), 'kind-spotify')
+assert.equal(kindRadioDefaultStation('monstrique', pinned), 'kind-spotify')
+assert.equal(
+  kindRadioDefaultStation('zuzu', pinKindRadioStation(pinned, null)),
+  'ronin-hour',
+  'clearing the pin restores the family memory',
+)
+
+const parsed = parseKindRadioPrefs({
+  everywhere: 'nope',
+  families: { zuzu: 'ronin-hour', arcade: 'bogus', nowhere: 'kind-fm' },
+  volume: 7,
+})
+assert.equal(parsed.everywhere, null)
+assert.deepEqual(parsed.families, { zuzu: 'ronin-hour' })
+assert.equal(parsed.volume, 1)
+assert.deepEqual(parseKindRadioPrefs('garbage'), emptyKindRadioPrefs())
+assert.deepEqual(parseKindRadioPrefs([1, 2]), emptyKindRadioPrefs())
+
+assert.ok(isSpotifyPlaylistId(KIND_RADIO_SPOTIFY_PLAYLIST))
+assert.ok(!isSpotifyPlaylistId('../../evil'))
+assert.match(
+  spotifyEmbedUrl(KIND_RADIO_SPOTIFY_PLAYLIST),
+  /^https:\/\/open\.spotify\.com\/embed\/playlist\/4Y6iPSlNSUcaDG9sTOXyhJ\?/,
+)
+assert.equal(
+  spotifyFallbackCard(KIND_RADIO_SPOTIFY_PLAYLIST).apiConfigured,
+  false,
+)
+
+const header = readFileSync(
+  new URL('../../components/navigation/workspace-header.vue', import.meta.url),
+  'utf8',
+)
+assert.match(
+  header,
+  /<kind-radio-dial v-if="!slimeCityStandalone" \/>/,
+  'the global header mounts the Kind Radio dial',
+)
+const slimeToggle = readFileSync(
+  new URL('../../components/slime-city-radio-toggle.vue', import.meta.url),
+  'utf8',
+)
+assert.match(slimeToggle, /kindRadio\.claimPage\(\)/)
+assert.match(slimeToggle, /kindRadio\.releasePage\(\)/)
+
+const dial = readFileSync(
+  new URL('../../components/kind-radio/kind-radio-dial.vue', import.meta.url),
+  'utf8',
+)
+assert.ok(
+  !/\$fetch|localStorage/.test(dial),
+  'the dial leaves I/O to the store',
+)
+
+console.log(
+  `Kind Radio: ${KIND_RADIO_STATIONS.length} stations in ${KIND_RADIO_FAMILIES.length} families verified.`,
+)

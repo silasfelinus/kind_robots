@@ -26,6 +26,7 @@ assert.deepEqual(
     'crystal-street-theme',
     'rainbow-princess-opening',
     'space-couch-opening',
+    'popsicle-all-day',
   ],
 )
 assert.equal(musicVideoSpecByKey('nope'), null)

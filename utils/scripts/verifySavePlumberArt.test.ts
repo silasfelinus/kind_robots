@@ -160,6 +160,20 @@ assert.equal(
 assert.equal(bluebellInteriorArt('3-1'), null)
 assert.equal(bluebellInteriorArt('3-2'), null)
 assert.equal(stagePlate(PLUMBER_ART.prop('cider-house-interior')), null)
+assert.equal(
+  bluebellInteriorArt('3-f'),
+  '/images/arcade/save-the-plumber/props/pressroom-keep-interior.webp',
+)
+assert.equal(stagePlate(PLUMBER_ART.prop('pressroom-keep-interior')), null)
+assert.equal(bluebellInteriorArt('3-4'), null)
+assert.equal(bluebellInteriorArt('3-windfall'), null)
+for (const pose of ['idle', 'tell'] as const) {
+  assert.equal(
+    PLUMBER_ART.boss('old-pulpjaw', pose),
+    `/images/arcade/save-the-plumber/bosses/old-pulpjaw-${pose}.webp`,
+  )
+  assert.equal(keyedSprite(PLUMBER_ART.boss('old-pulpjaw', pose)), null)
+}
 assert.deepEqual(MOONPOOL_ART, {
   masonry: '/images/arcade/save-the-plumber/tiles/moonpool-lock-masonry.webp',
   wheel: '/images/arcade/save-the-plumber/props/moonpool-lock-wheel.webp',

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { CAMPAIGNS } from '../checkmateChaos/campaigns'
 import { CATALOG_VERSION } from '../checkmateChaos/cards'
+import type { Color } from '../checkmateChaos/effectSlots'
 import {
   constructedView,
   applyConstructedTurn,
@@ -45,7 +46,7 @@ let run = root
 // configured CPU policy. Nothing bypasses constructed turn resolution.
 function play(run: SoloRun): SoloRun {
   const match = run.match!
-  const seat = match.board.position.t
+  const seat = match.board.position.t as Color
   const view = constructedView(match, seat)
   let turn
   if (seat === 1) {

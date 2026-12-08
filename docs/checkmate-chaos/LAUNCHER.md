@@ -50,3 +50,12 @@ preview. Settings uses the shared dashboard pin preference; the header only
 renders pins from the role-filtered visible navigation tabs. Online Draft
 is now an illustrated Battles choice. No Play promotion, production Project
 row write or public release; those remain separate from private preview work.
+
+## Invited-player card illustrations
+
+The online console loads card thumbnails through a separate authenticated
+match-art endpoint. Membership and the draft game identity are checked before
+any capabilities are minted. Only the 160 catalog card receipts are eligible;
+admin gallery access is unchanged. Inactive or mature rows are excluded.
+The match-specific client cache is invalidated on account or match changes,
+and refreshes on polling before capabilities expire. No public art release.

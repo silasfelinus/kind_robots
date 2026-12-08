@@ -15,12 +15,15 @@ tutorial:
   body: >-
     Choose Battles for Classic, Chess960, Constructed or Shared, then choose
     computer or local opposition. Constructed uses a private three-card hand;
-    Shared offers a public row. Choose Adventures for branching campaigns and
-    twelve tactical puzzles. Decks and Collection let you manage owned cards
-    and boosters. Online Battles opens private Standard or Compact drafts, or a saved-deck
-    Constructed match, with an accepted friend or CPU. Classic, Chess960 and Shared also support online battles. Settings control local board rotation and the
-    optional dashboard icon. Other network modes, persistent local match saves
-    and final delivery verification remain in development.
+    Shared offers a public row. Each battle setup has a Play a friend online
+    shortcut to its matching private lobby, including Standard or Compact draft
+    choices. Online Battles also opens any of these lobbies directly. Choose
+    Adventures for branching campaigns, twelve tactical puzzles, and seeded
+    solo roguelite runs with account save and restore. Decks and Collection
+    manage owned cards and boosters. Settings control local board rotation
+    and the optional dashboard icon. Live head-to-head presentation, shared
+    engagement, persistent local match saves and final delivery verification
+    remain in development.
   image: /images/chessweeper/ashen-checkmate.webp
 ---
 

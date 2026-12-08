@@ -381,6 +381,22 @@
         >
           Start match
         </button>
+        <button
+          type="button"
+          class="btn btn-outline w-full"
+          @click="
+            emit(
+              'online',
+              preview.mode === 'shared'
+                ? 'shared'
+                : preview.useDraft
+                  ? preview.draftFormat
+                  : 'constructed',
+            )
+          "
+        >
+          Play a friend online
+        </button>
         <p v-if="preview.message" role="alert" class="text-sm">
           {{ preview.message }}
         </p>
@@ -647,6 +663,10 @@ import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChao
 import { STARTER_DECKS, cardById } from '~/utils/checkmateChaos/cards'
 import { moveKey } from '~/utils/checkmateChaos/chess'
 import { squareName } from '~/utils/chessweeper/chessEngine'
+
+const emit = defineEmits<{
+  online: [mode: 'shared' | 'constructed' | 'standard' | 'compact']
+}>()
 
 const preview = useCheckmateChaosConstructedPreviewStore()
 const art = useCheckmateChaosArtStore()

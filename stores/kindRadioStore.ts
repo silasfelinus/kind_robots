@@ -30,6 +30,7 @@ import {
   rememberKindRadioStation,
   type KindRadioPrefs,
 } from '~/utils/kindRadio/tuning'
+import { kindRadioArtUrl, kindRadioWorldKey } from '~/utils/kindRadio/art'
 import {
   spotifyCard as spotifyEmbedCard,
   type KindRadioSpotifyCard,
@@ -59,6 +60,8 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   const pageClaims = ref(0)
   const spotifyActive = ref(false)
   const initialized = ref(false)
+  /** Painted art: art key (station id or world-<family>) to ArtImage id. */
+  const art = ref<Record<string, number>>({})
 
   let audio: HTMLAudioElement | null = null
   let audioUrl: string | null = null
@@ -66,6 +69,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   let turn = 0
   let failures = 0
   let entriesLoad: Promise<boolean> | null = null
+  let artLoad: Promise<void> | null = null
 
   const tuned = computed<KindRadioStation | null>(() =>
     kindRadioStation(tunedId.value),
@@ -129,6 +133,33 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     initialized.value = true
     prefs.value = readPrefs()
     tunedId.value = kindRadioDefaultStation(routeFamily.value, prefs.value)
+  }
+
+  /** Fetch the finished paintings; a render that lands later shows on reopen. */
+  function loadArt(force = false): Promise<void> {
+    if (force) artLoad = null
+    artLoad ??= performFetch<{ art: Record<string, number> }>(
+      '/api/kind-radio/art',
+      {},
+      1,
+      15_000,
+    ).then((response) => {
+      if (response.success && response.data?.art) art.value = response.data.art
+      else artLoad = null
+    })
+    return artLoad
+  }
+
+  /** The painted card for a station, or '' while it is still rendering. */
+  function stationArt(stationId: string | null | undefined): string {
+    return stationId ? kindRadioArtUrl(art.value[stationId]) : ''
+  }
+
+  /** The painted world banner for a family, or ''. */
+  function worldArt(familyId: string | null | undefined): string {
+    return familyId
+      ? kindRadioArtUrl(art.value[kindRadioWorldKey(familyId)])
+      : ''
   }
 
   /** The page changed: follow its family unless something is playing. */
@@ -410,7 +441,11 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     listening,
     hidden,
     spotifyCard,
+    art,
     initialize,
+    loadArt,
+    stationArt,
+    worldArt,
     followRoute,
     tune,
     resume,

@@ -363,18 +363,16 @@ assert.equal(
   new Set(twists.map(({ target, trigger }) => target + '/' + trigger)).size,
   48,
 )
-const quietOutcomes = SF_ACTIVITY_BOARD.map(
-  ({ id }): SfActivityOutcome => ({
-    id,
-    capacity: 1,
-    visited: true,
-    contested: false,
-    winners: [],
-    tied: [],
-    grants: [],
-    threat: { ...zero },
-  }),
-)
+const quietOutcomes = SF_ACTIVITY_BOARD.map(({ id }): SfActivityOutcome => ({
+  id,
+  capacity: 1,
+  visited: true,
+  contested: false,
+  winners: [],
+  tied: [],
+  grants: [],
+  threat: { ...zero },
+}))
 const positiveOutcome = (
   outcome: SfActivityOutcome,
   trigger: (typeof twists)[number]['trigger'],
@@ -405,23 +403,24 @@ const positiveOutcome = (
 for (const { signature } of SF_NPC_DECK) {
   const twist = sfBossTwist(signature)
   const quiet = quietOutcomes.map((outcome) =>
-    twist.trigger === 'denied'
-      ? { ...outcome, visited: false }
-      : outcome,
+    twist.trigger === 'denied' ? { ...outcome, visited: false } : outcome,
   )
   assert.equal(sfBossTwistPressure(signature, quiet), 0)
   const targets = quiet
     .filter((outcome) => twist.target === 'city' || outcome.id === twist.target)
     .slice(0, twist.target === 'city' ? 3 : 1)
   const active = quiet.map((outcome) =>
-    targets.includes(outcome) ? positiveOutcome(outcome, twist.trigger) : outcome,
+    targets.includes(outcome)
+      ? positiveOutcome(outcome, twist.trigger)
+      : outcome,
   )
   assert.equal(sfBossTwistPressure(signature, active), 1)
   if (twist.target === 'city')
     assert.equal(
-      sfBossTwistPressure(signature, active.map((outcome, index) =>
-        index === 0 ? quiet[0]! : outcome,
-      )),
+      sfBossTwistPressure(
+        signature,
+        active.map((outcome, index) => (index === 0 ? quiet[0]! : outcome)),
+      ),
       0,
     )
 }

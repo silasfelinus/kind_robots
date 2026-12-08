@@ -16,7 +16,13 @@
 //                      3  its head rises from the big machine, armoured: Steam Wand it, then sweep.
 
 export type BossKind =
-  'nestMother' | 'motherGloop' | 'kraken' | 'professorPuff' | 'cargoCrab'
+  | 'nestMother'
+  | 'motherGloop'
+  | 'kraken'
+  | 'professorPuff'
+  | 'cargoCrab'
+  | 'bigBouncy'
+  | 'queenMumble'
 
 export const BOSS_NAMES: Record<BossKind, string> = {
   nestMother: 'NEST MOTHER',
@@ -24,6 +30,8 @@ export const BOSS_NAMES: Record<BossKind, string> = {
   kraken: 'LAUNDRY KRAKEN',
   professorPuff: 'PROFESSOR PUFF',
   cargoCrab: 'CARGO CRAB',
+  bigBouncy: 'BIG BOUNCY',
+  queenMumble: 'QUEEN MUMBLE',
 }
 
 export const NEST_MOTHER = {
@@ -95,4 +103,19 @@ export const CARGO_CRAB = {
   phase3: 12,
   points: 30000,
   credits: 16,
+} as const
+
+export const BIG_BOUNCY = {
+  hp: 40,
+  splitAt: 24,
+  finalHp: 16,
+  points: 40000,
+  credits: 18,
+} as const
+
+export const QUEEN_MUMBLE = {
+  hp: 18,
+  crownHp: 30,
+  points: 60000,
+  credits: 25,
 } as const

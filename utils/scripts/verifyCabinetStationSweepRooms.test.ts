@@ -19,7 +19,12 @@ import {
   MOTHER_GLOOP,
   NEST_MOTHER,
 } from '../arcade/stationSweep/bosses'
-import { MIMIC, type Family } from '../arcade/stationSweep/critters'
+import {
+  FAMILY_NAMES,
+  FAMILIES,
+  MIMIC,
+  type Family,
+} from '../arcade/stationSweep/critters'
 import { emptyKit } from '../arcade/stationSweep/locker'
 import { readStationSave, type StationSave } from '../arcade/stationSweep/save'
 import {
@@ -29,6 +34,8 @@ import {
   LAUNDRY_MOON,
   STAR_OBSERVATORY,
   CARGO_DOCK,
+  ZERO_G_GYM,
+  THE_HIVE,
   ORBIT_LINE,
   ROOMS,
   ROOM_EXIT_X,
@@ -739,6 +746,8 @@ function critterAt(deck: Deck, kind: Family): Critter {
       hopper: 0,
       ventEel: 0,
       binRaider: 0,
+      tumbler: 0,
+      bounceBall: 0,
     },
   }
   const a = make(14, 1, resume)
@@ -1051,4 +1060,190 @@ console.log('verifyCabinetStationSweepRooms: ok')
     assert.equal(inner.decks[room]!.bosses.length, 0)
     game.render(g2d)
   }
+}
+
+// Gym gravity, equipment and Big Bouncy's three phases.
+{
+  assert.equal(ORBIT_LINE[4], ZERO_G_GYM)
+  assert.deepEqual(stationProblems(ZERO_G_GYM), [])
+  const { game, inner, me } = make(92, 5)
+  const probe = inner as unknown as {
+    use(i: number): void
+    gravity(d: Deck): number
+    move(m: Mop, input: InputFrame): void
+    strikeBoss(b: Boss, x: number, y: number, damage: number): void
+    updateBosses(): void
+    updateJob(): void
+    decks: Array<
+      Deck & { lowGravity: boolean; trampolines: number[]; rings: number[] }
+    >
+  }
+  place(inner, 0, 350)
+  probe.use(0)
+  const deck = probe.decks[0]!
+  assert.ok(deck.lowGravity && deck.trampolines.length && deck.rings.length)
+  inner.tick = 0
+  assert.ok(probe.gravity(deck) > 0 && probe.gravity(deck) < 0.25)
+  inner.tick = 300
+  assert.ok(probe.gravity(deck) < 0)
+  probe.move(me, idle())
+  assert.ok(me.y < FLOOR, 'the flipped gravity lifts Mop')
+  const room = roomOf(inner, 'boss')
+  place(inner, room, 200)
+  probe.use(room)
+  const boss = inner.decks[room]!.bosses[0]!
+  assert.equal(boss.kind, 'bigBouncy')
+  probe.strikeBoss(boss, boss.x, FLOOR - 40, 16)
+  assert.equal(boss.phase, 2)
+  assert.equal(inner.decks[room]!.critters.filter((c) => c.tag).length, 4)
+  inner.decks[room]!.critters = []
+  probe.updateBosses()
+  assert.equal(boss.phase, 3)
+  probe.strikeBoss(boss, boss.x, FLOOR - 40, 16)
+  assert.equal(inner.decks[room]!.bosses.length, 0)
+  for (const d of inner.decks) if (d.room?.kind !== 'boss') d.clean = true
+  inner.tick = 300
+  probe.updateJob()
+  assert.equal(inner.job?.state, 'done')
+  game.render(g2d)
+}
+
+// Queen Mumble's parts occupy all three corridor decks and swap before the crown.
+{
+  assert.equal(ORBIT_LINE[5], THE_HIVE)
+  assert.deepEqual(stationProblems(THE_HIVE), [])
+  const { game, inner } = make(96, 6)
+  const probe = inner as unknown as {
+    use(d: number): void
+    strikeBoss(b: Boss, x: number, y: number, damage: number): void
+    mumblePhase: number
+  }
+  const part = (d: number) =>
+    inner.decks[d]!.bosses.find((b) => b.kind === 'queenMumble')!
+  assert.deepEqual(
+    [0, 1, 2].map((d) => part(d).phase),
+    [1, 1, 1],
+  )
+  for (const d of [0, 1, 2]) {
+    const b = part(d)
+    probe.use(d)
+    probe.strikeBoss(b, b.x, FLOOR - 20, b.hp)
+  }
+  assert.equal(probe.mumblePhase, 2)
+  assert.deepEqual(
+    [0, 1, 2].map((d) => part(d).phase),
+    [2, 2, 2],
+  )
+  for (const d of [0, 1, 2]) {
+    const b = part(d)
+    probe.use(d)
+    probe.strikeBoss(b, b.x, FLOOR - 20, b.hp)
+  }
+  assert.equal(probe.mumblePhase, 3)
+  const crown = part(0)
+  assert.equal(crown.phase, 3)
+  probe.use(0)
+  probe.strikeBoss(crown, crown.x, FLOOR - 20, crown.hp)
+  assert.equal(probe.mumblePhase, 4)
+  assert.ok(
+    inner.decks.every((d) => d.bosses.every((b) => b.kind !== 'queenMumble')),
+  )
+  game.render(g2d)
+}
+
+// Script the entire campaign's completion transitions, then check both ending branches.
+{
+  const { game, inner } = make(109)
+  const p = inner as unknown as {
+    use(d: number): void
+    checkClean(): void
+    leaveStation(): void
+    launch(): void
+    clearedMask: number
+    species: Partial<Record<Family, number>>
+    ending: { complete: boolean } | null
+    terrarium: { page: number } | null
+    shift: number
+    finishOrbit(): void
+  }
+  for (let station = 1; station <= 6; station++) {
+    assert.equal(game.level, station)
+    for (const d of inner.decks) {
+      d.critters = []
+      d.sacs = []
+      d.bosses = []
+      d.clean = true
+      d.goo = 0
+    }
+    p.use(0)
+    p.checkClean()
+    p.leaveStation()
+    if (station < 6) p.launch()
+  }
+  assert.equal(p.clearedMask, 63)
+  assert.equal(p.ending?.complete, false)
+  game.render(g2d)
+  const save = readStationSave(game.save)
+  assert.equal(save?.station, 1)
+  assert.equal(save?.shift, 1)
+  const next = make(110, 1, save)
+  next.game.update(frame('a'))
+  assert.equal((next.inner as unknown as { shift: number }).shift, 1)
+  for (const f of FAMILY_NAMES)
+    p.species[f] = FAMILIES[f].grows === false ? 1 : 7
+  p.finishOrbit()
+  assert.equal(p.ending?.complete, true)
+  game.render(g2d)
+  p.ending = null
+  p.terrarium = { page: 0 }
+  for (let i = 0; i < FAMILY_NAMES.length; i++) {
+    game.render(g2d)
+    game.update(frame('right'))
+  }
+  assert.equal(p.terrarium?.page, 0)
+}
+
+// All three real seat inputs fire into their respective Hive decks, not one shared shot list.
+{
+  const game = stationSweep.create({
+    rng: mulberry32(111),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    players: 3,
+  }) as ArcadeGameInstance
+  const inner = game as unknown as Inner
+  const p = inner as unknown as { mumblePhase: number; use(d: number): void }
+  inner.startStation(6)
+  for (const phase of [1, 2]) {
+    for (let seat = 0; seat < 3; seat++) {
+      const d = inner.decks[seat]!
+      d.critters = []
+      d.sacs = []
+      const b = d.bosses.find((b) => b.kind === 'queenMumble')!
+      assert.equal(b.phase, phase)
+      b.hp = 1
+      const m = inner.mops[seat]!
+      m.deck = seat
+      m.x = b.x - 26
+      m.y = FLOOR
+      m.facing = 1
+      m.ride = null
+      m.onGround = true
+      m.health = 100
+    }
+    for (let i = 0; i < 8; i++) {
+      game.update(idle(), [frame('a'), frame('a'), frame('a')])
+      if (p.mumblePhase > phase) break
+    }
+    assert.equal(p.mumblePhase, phase + 1)
+    game.render(g2d)
+  }
+  const crown = inner.decks[0]!.bosses.find((b) => b.kind === 'queenMumble')!
+  crown.hp = 1
+  inner.mops[0]!.x = crown.x - 26
+  game.update(idle(), [frame('a'), idle(), idle()])
+  for (let i = 0; i < 8 && p.mumblePhase !== 4; i++)
+    game.update(idle(), [frame('a'), idle(), idle()])
+  assert.equal(p.mumblePhase, 4)
 }

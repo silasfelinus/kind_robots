@@ -27,6 +27,8 @@ export type Family =
   | 'hopper'
   | 'ventEel'
   | 'binRaider'
+  | 'tumbler'
+  | 'bounceBall'
 export type Stage = 0 | 1 | 2
 
 export const FAMILY_NAMES: readonly Family[] = [
@@ -40,6 +42,8 @@ export const FAMILY_NAMES: readonly Family[] = [
   'hopper',
   'ventEel',
   'binRaider',
+  'tumbler',
+  'bounceBall',
 ]
 
 export type StageDef = {
@@ -225,6 +229,30 @@ export const FAMILIES: Record<Family, FamilyDef> = {
     spark: RAMPS.rust[3],
     grows: false,
   },
+  tumbler: {
+    name: 'TUMBLER',
+    stages: [0, 1, 2].map(() =>
+      stage('TUMBLER', 3, 16, 9, 450, 4, 1, 9),
+    ) as unknown as FamilyDef['stages'],
+    does: 'FLOATS IN ARCS THROUGH THE GYM',
+    tell: 'SPINS BEFORE CHANGING COURSE',
+    answer: 'BUBBLE GRENADE, THEN SWEEP',
+    ramp: RAMPS.purple,
+    spark: RAMPS.purple[3],
+    grows: false,
+  },
+  bounceBall: {
+    name: 'BOUNCE-BALL',
+    stages: [0, 1, 2].map(() =>
+      stage('BOUNCE-BALL', 2, 17, 10, 450, 4, 1, 9),
+    ) as unknown as FamilyDef['stages'],
+    does: 'BOUNCES BETWEEN FLOOR AND CEILING',
+    tell: 'SQUASHES BEFORE EACH BOUNCE',
+    answer: 'SWEEP AT THE BOTTOM OF THE BOUNCE',
+    ramp: RAMPS.pink,
+    spark: RAMPS.pink[3],
+    grows: false,
+  },
 }
 
 /** A stage's numbers. */
@@ -269,6 +297,12 @@ export const FLOOR_HATCH: ReadonlyArray<{
     family: 'binRaider',
     from: 4,
     weight: { start: 0.65, step: 0, limit: 0.65 },
+  },
+  { family: 'tumbler', from: 5, weight: { start: 0.75, step: 0, limit: 0.75 } },
+  {
+    family: 'bounceBall',
+    from: 5,
+    weight: { start: 0.75, step: 0, limit: 0.75 },
   },
 ]
 

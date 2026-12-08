@@ -149,6 +149,16 @@ const SIZES: Record<Family, readonly [number, number][]> = {
     [18, 10],
     [18, 10],
   ],
+  tumbler: [
+    [16, 8],
+    [16, 8],
+    [16, 8],
+  ],
+  bounceBall: [
+    [16, 9],
+    [16, 9],
+    [16, 9],
+  ],
 }
 
 function roller(at: Stage, frame: number): string[] {
@@ -322,6 +332,8 @@ const ACCENTS: Record<Family, Ramp> = {
   hopper: RAMPS.leaf,
   ventEel: RAMPS.gold,
   binRaider: RAMPS.pink,
+  tumbler: RAMPS.gold,
+  bounceBall: RAMPS.sky,
 }
 
 /** A mimic crate: planks, a lid that lifts to show its teeth, and eyes when it blinks awake. */
@@ -382,8 +394,31 @@ function build(family: Family, at: Stage): CritterSprites {
     case 'lampMoth':
     case 'hopper':
     case 'ventEel':
-    case 'binRaider': {
+    case 'binRaider':
+    case 'tumbler':
+    case 'bounceBall': {
       const shapes: Record<typeof family, string[]> = {
+        tumbler: [
+          '.....bbbb.......',
+          '...bbbbbbbb.....',
+          '..bbccccbbbb....',
+          '.bbccddccbbbb...',
+          '.bbcdttdcbbbb...',
+          '..bbccccbbbbb...',
+          '...bbbbbbbb.....',
+          '.....bbbb.......',
+        ],
+        bounceBall: [
+          '.....bbbbbb.....',
+          '...bbbbbbbbbb...',
+          '..bbccccbbbbbb..',
+          '.bbccccbbttbbbb.',
+          '.bbccccbbbbbbbb.',
+          '.bbbbbbbbbbbbbb.',
+          '..bbbbbbbbbbbb..',
+          '...bbbbbbbbbb...',
+          '.....bbbbbb.....',
+        ],
         lampMoth: [
           '.bbb........bbb.',
           'bbbbbb....bbbbbb',

@@ -31,9 +31,16 @@ export type RoomKind =
 export type DoorKind = RoomKind | 'vent'
 /** A hazard a control room can switch off for the whole station. */
 export type Switchable = 'sprinklers' | 'conveyors' | 'steam' | 'lights'
-export type BossId = 'motherGloop' | 'kraken' | 'professorPuff' | 'cargoCrab'
-export type JobId = 'seedVault' | 'spinCycle' | 'lightsOn' | 'inventory'
-export type LookId = 'greenhouse' | 'laundry' | 'steel'
+export type BossId =
+  | 'motherGloop'
+  | 'kraken'
+  | 'professorPuff'
+  | 'cargoCrab'
+  | 'bigBouncy'
+  | 'queenMumble'
+export type JobId =
+  'seedVault' | 'spinCycle' | 'lightsOn' | 'inventory' | 'gymClass'
+export type LookId = 'greenhouse' | 'laundry' | 'steel' | 'gym' | 'hive'
 
 export type Door = {
   x: number
@@ -74,6 +81,9 @@ export type DeckPlan = {
   dark?: boolean
   airlocks?: number[]
   cargo?: number[]
+  lowGravity?: boolean
+  trampolines?: number[]
+  rings?: number[]
   craneHooks?: number[]
 }
 
@@ -181,6 +191,7 @@ export const JOBS: Record<JobId, { name: string; blurb: string }> = {
   },
   lightsOn: { name: 'LIGHTS ON', blurb: 'RESTORE LIGHTS ON EVERY DECK' },
   inventory: { name: 'INVENTORY', blurb: 'GUIDE THREE CRATES TO LIFTS' },
+  gymClass: { name: 'GYM CLASS', blurb: 'CLEAN THE GYM WHILE GRAVITY FLIPS' },
 }
 
 /** The goo's head start on the Seed Vault, in seconds. */
@@ -458,12 +469,137 @@ export const CARGO_DOCK: StationPlan = {
   ],
 }
 
+export const ZERO_G_GYM: StationPlan = {
+  name: 'ZERO-G GYM',
+  look: 'gym',
+  hatch: ['tumbler', 'bounceBall', 'hopper', 'roller'],
+  clockSecs: 360,
+  job: 'gymClass',
+  boss: 'bigBouncy',
+  shafts: [
+    { x: 180, top: 0, bottom: 2 },
+    { x: 1060, top: 0, bottom: 2 },
+  ],
+  decks: [
+    {
+      width: 1400,
+      lowGravity: true,
+      trampolines: [450, 900],
+      rings: [710, 1250],
+      doors: [
+        { x: 350, kind: 'closet', tool: 'bubble' },
+        { x: 650, kind: 'vent', to: 'down' },
+        { x: 1220, kind: 'cabin', crew: 'SPRING' },
+      ],
+      floorSacs: [330, 760, 1180],
+      ceilingSacs: [520],
+    },
+    {
+      width: 1500,
+      lowGravity: true,
+      trampolines: [410, 1220],
+      rings: [740, 1340],
+      doors: [
+        { x: 420, kind: 'nest', sacs: 3, mother: true },
+        { x: 860, kind: 'galley' },
+        { x: 1280, kind: 'lab' },
+      ],
+      floorSacs: [350, 900, 1380],
+      ceilingSacs: [560, 1130],
+    },
+    {
+      width: 1400,
+      lowGravity: true,
+      trampolines: [500, 930],
+      rings: [700, 1220],
+      doors: [
+        { x: 350, kind: 'closet', tool: 'zap' },
+        { x: 750, kind: 'galley' },
+        { x: 1250, kind: 'boss', boss: 'bigBouncy' },
+      ],
+      floorSacs: [330, 820, 1170],
+      ceilingSacs: [560],
+    },
+  ],
+}
+
+export const THE_HIVE: StationPlan = {
+  name: 'THE HIVE',
+  look: 'hive',
+  hatch: [
+    'roller',
+    'crawler',
+    'biter',
+    'puffer',
+    'gloop',
+    'mimic',
+    'lampMoth',
+    'hopper',
+    'ventEel',
+    'binRaider',
+    'tumbler',
+    'bounceBall',
+  ],
+  clockSecs: 450,
+  job: null,
+  boss: 'queenMumble',
+  shafts: [
+    { x: 180, top: 0, bottom: 2 },
+    { x: 1200, top: 0, bottom: 2 },
+  ],
+  decks: [
+    {
+      width: 1500,
+      sprinklers: [700],
+      vines: [[870, 960]],
+      dark: true,
+      doors: [
+        { x: 380, kind: 'closet', tool: 'foam' },
+        { x: 610, kind: 'vent', to: 'down' },
+        { x: 1050, kind: 'control', switches: 'lights' },
+      ],
+      floorSacs: [320, 820, 1350],
+      ceilingSacs: [510, 970],
+    },
+    {
+      width: 1500,
+      conveyors: [{ from: 500, to: 800, speed: 0.6 }],
+      steamVents: [940],
+      cargo: [1080],
+      craneHooks: [720],
+      doors: [
+        { x: 410, kind: 'nest', sacs: 3, mother: true },
+        { x: 850, kind: 'vent', to: 'down' },
+        { x: 1320, kind: 'closet', tool: 'vac' },
+      ],
+      floorSacs: [320, 760, 1380],
+      ceilingSacs: [560, 1030],
+    },
+    {
+      width: 1500,
+      airlocks: [1010],
+      lowGravity: true,
+      trampolines: [460],
+      rings: [760],
+      doors: [
+        { x: 390, kind: 'closet', tool: 'bubble' },
+        { x: 610, kind: 'cabin', crew: 'HONEY' },
+        { x: 1350, kind: 'boss', boss: 'queenMumble' },
+      ],
+      floorSacs: [310, 710, 1120],
+      ceilingSacs: [520, 980],
+    },
+  ],
+}
+
 /** The authored stations, in order round the Line. */
 export const ORBIT_LINE: readonly StationPlan[] = [
   GREENHOUSE_RING,
   LAUNDRY_MOON,
   STAR_OBSERVATORY,
   CARGO_DOCK,
+  ZERO_G_GYM,
+  THE_HIVE,
 ]
 
 /** A deck's lift shafts, and which way each runs from it. */
@@ -570,6 +706,13 @@ export function stationProblems(plan: StationPlan): string[] {
     plan.decks.reduce((n, d) => n + (d.cargo?.length ?? 0), 0) !== 3
   )
     problems.push(`${plan.name}: inventory needs three crates`)
+  if (
+    plan.job === 'gymClass' &&
+    plan.decks.some(
+      (d) => !d.lowGravity || !d.trampolines?.length || !d.rings?.length,
+    )
+  )
+    problems.push(`${plan.name}: missing gym equipment`)
   return problems
 }
 

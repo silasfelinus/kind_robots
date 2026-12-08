@@ -49,7 +49,7 @@ try {
             path: path.join(shots, name + '-' + width + '-' + seats + '.png'),
           })
       }
-      for (const station of [3, 4]) {
+      for (const station of [3, 4, 5, 6]) {
         const deckCount = await page.evaluate((station) => {
           const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
           game.startStation(station)
@@ -73,19 +73,37 @@ try {
           await snapshot('station-' + station + '-deck-' + deck)
         }
         for (const phase of [1, 2, 3]) {
-          await page.evaluate((phase) => {
-            const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
-            const deck = game.decks.findIndex((d) => d.room?.kind === 'boss')
-            const boss = game.decks[deck].bosses[0]
-            boss.phase = phase
-            boss.t = 10
-            const me = game.mops[0]
-            me.deck = deck
-            me.x = boss.x - 60
-            me.camX = Math.max(0, me.x - 150)
-            me.facing = 1
-            game.use(deck)
-          }, phase)
+          await page.evaluate(
+            ({ phase, station }) => {
+              const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+              if (station === 6) {
+                game.placeMumble(phase)
+                game.mops.forEach((me, i) => {
+                  const deck = phase === 3 ? 0 : i % 3
+                  const boss = game.decks[deck].bosses.find(
+                    (b) => b.kind === 'queenMumble',
+                  )
+                  me.deck = deck
+                  me.x = boss.x - 65
+                  me.y = 206
+                  me.camX = Math.max(0, me.x - 150)
+                  me.ride = null
+                })
+                return
+              }
+              const deck = game.decks.findIndex((d) => d.room?.kind === 'boss')
+              const boss = game.decks[deck].bosses[0]
+              boss.phase = phase
+              boss.t = 10
+              const me = game.mops[0]
+              me.deck = deck
+              me.x = boss.x - 60
+              me.camX = Math.max(0, me.x - 150)
+              me.facing = 1
+              game.use(deck)
+            },
+            { phase, station },
+          )
           await snapshot('station-' + station + '-queen-' + phase)
         }
         await page.evaluate(() => {
@@ -95,20 +113,42 @@ try {
           me.deck = 0
           me.x = deck.lifts.find((l) => l.down).x
           me.y = 206
+          me.vy = 0
           me.onGround = true
           me.camX = 0
           me.ride = null
+          game.tick = 0
           game.use(0)
         })
-        await page.keyboard.down('ArrowDown')
-        await wait(60)
-        await page.keyboard.up('ArrowDown')
+        const down = seats === 1 ? 'ArrowDown' : 'KeyS'
+        await page.keyboard.down(down)
+        await wait(40)
+        await page.keyboard.up(down)
         await page.waitForFunction(() =>
           Boolean(
             window.__sweeps.filter((e) => !e.demo).at(-1).game.mops[0].ride,
           ),
         )
         await snapshot('station-' + station + '-infestation-map')
+      }
+      await page.evaluate(() => {
+        const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+        game.terrarium = { page: 0 }
+      })
+      for (let i = 0; i < 12; i++) {
+        await page.evaluate((page) => {
+          const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+          game.terrarium.page = page
+        }, i)
+        await snapshot('terrarium-' + i)
+      }
+      for (const complete of [false, true]) {
+        await page.evaluate((complete) => {
+          const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+          game.terrarium = null
+          game.ending = { complete, ticks: 0 }
+        }, complete)
+        await snapshot(complete ? 'true-ending' : 'ending')
       }
       assert.deepEqual(errors, [])
     } finally {
@@ -119,5 +159,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Station Sweep: Observatory, Cargo Dock, Queens and ride map at three widths',
+  'Station Sweep: Observatory, Cargo, Gym, Hive, Queens, Terrarium and endings at three widths',
 )

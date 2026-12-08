@@ -22,7 +22,8 @@ const entry = [
   "import Story from '~/components/checkmate-chaos/checkmate-chaos-story-console.vue'",
   "import { createCollection } from '~/utils/checkmateChaos/collection'",
   "import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'",
-  "import { constructedTurns, applyConstructedTurn } from '~/utils/checkmateChaos/constructedMatch'",
+  "import { constructedTurns } from '~/utils/checkmateChaos/constructedMatch'",
+  "import { applySoloRunCommand } from '~/utils/checkmateChaos/roguelite'",
   "import { squareName } from '~/utils/chessweeper/chessEngine'",
   'const user = reactive({ authenticatedUserId: 21, isAdmin: true, async initialize() {} })',
   'window.__user = user',
@@ -40,7 +41,8 @@ const entry = [
   "app.component('HeaderPageBar', { setup: (_, { slots }) => () => h('header', { class: 'flex shrink-0 items-center p-2' }, slots.default?.()) })",
   "app.component('GameHeaderPin', { render: () => h('span', 'Header pin fixture') })",
   'const constructed = useCheckmateChaosConstructedPreviewStore(pinia)',
-  "window.__mate = () => { const match = constructed.match; const turn = [...constructedTurns(match)].find(t => !t.card && !t.discardIds?.length && applyConstructedTurn(match, t).result?.kind === 'checkmate'); if (!turn) throw Error('No opening mate'); return [squareName(turn.move.from), squareName(turn.move.to)] }",
+  "window.__mate = () => { const run = constructed.run; const turn = [...constructedTurns(run.match)].find(turn => !turn.card && !turn.discardIds?.length && applySoloRunCommand(run, { kind: 'turn', turn }).stage === 'reward'); if (!turn) throw Error('No opening mate that awards a reward'); return { from: squareName(turn.move.from), to: squareName(turn.move.to), pawn: turn.pawnSquare == null ? null : squareName(turn.pawnSquare) } }",
+  'window.__runStatus = () => ({ stage: constructed.run?.stage, ply: constructed.match?.board.ply, result: constructed.match?.result, message: constructed.message })',
   'window.__stage = () => constructed.run?.stage',
   "app.mount('#app')",
 ].join('\n')
@@ -269,8 +271,16 @@ try {
       await mode('roguelite').click()
       await button('Begin run').click()
       await boardFits('.constructed-board')
-      const [from, to] = await page.evaluate(() => window.__mate())
-      await move(from, to)
+      const { from, to, pawn } = await page.evaluate(() => window.__mate())
+      const board = page.locator('.constructed-board')
+      const square = (name) =>
+        board.getByRole('button', { name: new RegExp('^' + name + ' ') })
+      await square(from).click()
+      assert.match(await square(to).getAttribute('class'), /target-square/)
+      await square(to).click()
+      if (pawn) await square(pawn).click()
+      const runStatus = await page.evaluate(() => window.__runStatus())
+      assert.equal(runStatus.stage, 'reward', JSON.stringify(runStatus))
       await page.getByText('Battle won · choose one reward').waitFor()
       await button('Skip reward').click()
       await page.getByText('Choose your route', { exact: true }).waitFor()

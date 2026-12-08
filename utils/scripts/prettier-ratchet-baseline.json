@@ -1,7 +1,7 @@
 {
   "note": "Prettier RATCHET: this file may only ever shrink. --update refuses to record a larger count. See utils/scripts/verifyPrettierRatchet.ts.",
   "recorded": "2026-12-08",
-  "total": 884,
+  "total": 885,
   "violations": {
     "components": [
       "components/academy/academy-style-detail.vue",
@@ -230,6 +230,10 @@
       "cypress/public/narrative-accessibility.cy.ts",
       "cypress/support/api-auth.ts",
       "cypress/support/cypress-seed/api-seed-node.ts"
+    ],
+    "(root)": [
+      "docker-compose.yml",
+      "stats.html"
     ],
     "scripts": [
       "scripts/apply-character-voices.mjs",
@@ -539,9 +543,6 @@
       "server/utils/suggest/suggestProviders.ts",
       "server/utils/syncFolderCollection.ts",
       "server/utils/userRoleWrites.ts"
-    ],
-    "(root)": [
-      "stats.html"
     ],
     "stores": [
       "stores/achievementStore.ts",

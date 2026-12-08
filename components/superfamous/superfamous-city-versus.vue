@@ -791,7 +791,10 @@ function rolePortrait(id: SignaturePowerId) {
   return art.src(sfTokenArtKey(id)) ?? sfNpc(id).roles[0]?.art ?? null
 }
 watch(
-  () => cityView.value?.cast.flatMap((seat) => seat.roles.map((role) => role.npc)) ?? [],
+  () =>
+    cityView.value?.cast.flatMap((seat) =>
+      seat.roles.map((role) => role.npc),
+    ) ?? [],
   (identities) => art.loadTokens(identities),
   { immediate: true },
 )
@@ -1335,7 +1338,13 @@ const pending = computed<Pending | null>(() => {
       return {
         title: card.title,
         text: card.text,
-        art: card.art ?? art.src(offer.family === 'patrol' ? 'card-patrol-front' : 'card-unknown-front'),
+        art:
+          card.art ??
+          art.src(
+            offer.family === 'patrol'
+              ? 'card-patrol-front'
+              : 'card-unknown-front',
+          ),
         options: card.choices.map((choice, i) => ({
           label: choice.text,
           command: {

@@ -1,282 +1,327 @@
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-2" @keydown="onKey">
-    <div
-      class="flex shrink-0 flex-wrap items-stretch justify-between gap-2 text-xs"
-    >
-      <div
-        class="flex min-w-[11rem] flex-1 items-center gap-2 rounded-lg border border-[#8c4b3a] bg-[#2a1a1a]/85 px-3 py-2"
-      >
-        <div
-          v-if="enemyArtPaths.length"
-          class="relative aspect-video w-20 shrink-0 overflow-hidden rounded-md border border-[#8c4b3a] bg-[#35252b] sm:w-28 lg:w-40"
-          data-testid="memory-combat-enemy-plate"
-        >
-          <img
-            v-if="enemyArtPath"
-            :key="enemyArtPath"
-            :src="enemyArtPath"
-            :alt="'Illustration of ' + fight.enemy.name"
-            class="h-full w-full object-contain"
-            draggable="false"
-            @error="advanceEnemyArt($event)"
-          />
-          <span
-            v-else
-            class="flex h-full items-center justify-center text-xl text-[#e4cfa1]"
-            aria-hidden="true"
-            data-testid="memory-combat-enemy-art-fallback"
-            >⚔</span
-          >
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center justify-between gap-1 font-black">
-            <span>{{ fight.enemy.name }}</span>
-            <span v-if="fight.variant === 'rescue'"
-              >{{ (fight.enemy.maxHp - fight.enemy.hp) / 2 }}/{{
-                fight.enemy.maxHp / 2
-              }}
-              rescued</span
-            >
-            <span v-else>{{ fight.enemy.hp }}/{{ fight.enemy.maxHp }}</span>
-          </div>
+  <div class="md-combat flex min-h-0 flex-1 flex-col" @keydown="onKey">
+    <div class="md-combat-layout">
+      <div class="md-combat-side">
+        <div class="md-foe-row flex shrink-0 items-stretch gap-2">
           <div
-            class="mt-1 h-2 overflow-hidden rounded bg-[#4a2c26]"
-            role="meter"
-            :aria-valuenow="fight.enemy.hp"
-            :aria-valuemax="fight.enemy.maxHp"
-            aria-valuemin="0"
-            :aria-label="
-              fight.variant === 'rescue'
-                ? 'Bindings remaining'
-                : `${fight.enemy.name} health`
-            "
+            class="md-foe relative isolate min-w-0 flex-1 overflow-hidden rounded-xl"
+            data-testid="memory-combat-enemy-plate"
           >
-            <div
-              class="h-full bg-[#e0664f] motion-safe:transition-all"
-              :style="{
-                width: `${(100 * fight.enemy.hp) / fight.enemy.maxHp}%`,
-              }"
+            <img
+              v-if="enemyArtPath"
+              :key="enemyArtPath"
+              :src="enemyArtPath"
+              :alt="'Illustration of ' + fight.enemy.name"
+              class="absolute inset-0 -z-20 h-full w-full object-cover"
+              draggable="false"
+              @error="advanceEnemyArt($event)"
             />
-          </div>
-          <p class="mt-1 font-bold text-[#f3c9a8]">
-            ⚔ Strikes for {{ fight.enemy.attack }} in
-            <span class="text-base">{{ fight.enemy.beatsLeft }}</span>
-            {{ fight.enemy.beatsLeft === 1 ? 'action' : 'actions' }}
-          </p>
-          <p
-            v-if="fight.variant === 'rescue'"
-            class="text-xs text-[#f3c9a8]"
-            data-testid="memory-rescue-objective"
-          >
-            Match pairs to free witnesses. Bullseyes do not free extra
-            witnesses.
-          </p>
-          <p
-            v-if="fight.variant === 'seal'"
-            class="text-xs text-[#f3c9a8]"
-            aria-live="polite"
-            data-testid="memory-seal-telegraph"
-          >
-            <span v-if="fight.sealedColumn !== undefined"
-              >Column {{ columnName(fight.sealedColumn) }} sealed. Scout or aim
-              elsewhere.
-            </span>
-            <span v-if="nextSeal !== null"
-              >Next strike seals column {{ columnName(nextSeal) }}.</span
-            >
-          </p>
-        </div>
-      </div>
-      <div
-        class="flex items-center gap-3 rounded-lg border border-[#c4aa72] bg-[#172120]/85 px-3 py-2 font-bold"
-      >
-        <span :aria-label="`Health ${fight.playerHp}`"
-          >❤ {{ fight.playerHp }}</span
-        >
-        <span :aria-label="`Focus ${fight.focus}`">✦ {{ fight.focus }}</span>
-        <span :aria-label="`Guard ${fight.guard}`">🛡 {{ fight.guard }}</span>
-      </div>
-    </div>
-
-    <div
-      class="flex shrink-0 flex-wrap gap-1.5"
-      role="toolbar"
-      aria-label="Weapons"
-    >
-      <button
-        v-for="tool in tools"
-        :key="tool.id"
-        type="button"
-        class="flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-bold"
-        :class="
-          selected === tool.id
-            ? 'border-[#f2d68f] bg-[#5b4a26] text-[#fff4da]'
-            : 'border-[#7f6a45] bg-[#2b2a24] text-[#e8dcc0]'
-        "
-        :aria-pressed="selected === tool.id"
-        :disabled="tool.blocked !== null"
-        :title="tool.blocked ?? tool.hint"
-        @click="choose(tool.id)"
-      >
-        <span
-          class="grid gap-px"
-          :style="{
-            gridTemplateColumns: `repeat(${tool.icon.cols}, 0.4rem)`,
-          }"
-          aria-hidden="true"
-        >
-          <span
-            v-for="(on, k) in tool.icon.cells"
-            :key="k"
-            class="h-[0.4rem] w-[0.4rem] rounded-[1px]"
-            :class="on === 2 ? 'bg-[#f2d68f]' : on === 1 ? 'bg-[#c9b78f]' : ''"
-          />
-        </span>
-        <span>{{ tool.label }}</span>
-        <span v-if="tool.cost" class="font-normal opacity-80"
-          >✦{{ tool.cost }}</span
-        >
-        <span v-if="tool.cooling" class="font-normal opacity-80"
-          >⏳{{ tool.cooling }}</span
-        >
-      </button>
-      <button
-        v-if="rotations.length > 1"
-        type="button"
-        class="rounded-lg border border-[#7f6a45] bg-[#2b2a24] px-2 py-1.5 text-xs font-bold"
-        aria-keyshortcuts="R"
-        @click="rotate()"
-      >
-        ⟳ Rotate
-      </button>
-      <button
-        v-if="selected !== 'scout'"
-        type="button"
-        class="rounded-lg border border-[#f2d68f] bg-[#5b4a26] px-3 py-1.5 text-xs font-bold text-[#fff4da] disabled:opacity-50"
-        :disabled="
-          Boolean(previewProblem) || turnLocked || fight.outcome !== 'fighting'
-        "
-        data-testid="memory-combat-confirm-strike"
-        @click="commitStrike"
-      >
-        Confirm strike
-      </button>
-      <button
-        v-if="
-          !isDuel &&
-          world.activeReality === 'e01' &&
-          world.state.party.active &&
-          world.state.party.skills[world.state.waveIndex]
-        "
-        type="button"
-        class="rounded border border-[#9f875e] px-2 py-1 text-xs disabled:opacity-50"
-        :disabled="!world.planPartyAid(cellIndex(fight.cols, focus))"
-        @click="world.usePartyAid(cellIndex(fight.cols, focus))"
-      >
-        Companion clue · {{ cellName(focus) }}
-      </button>
-      <button
-        v-if="partyMove"
-        type="button"
-        class="rounded border border-[#9f875e] px-2 py-1 text-xs"
-        :aria-label="partyMove.label + '. ' + partyMove.preview"
-        :title="partyMove.preview"
-        data-testid="memory-party-move"
-        @click="confirmPartyMove"
-      >
-        {{ partyMove.label }}
-      </button>
-    </div>
-
-    <div
-      class="flex min-h-0 flex-1 items-center justify-center [container-type:size]"
-    >
-      <div
-        class="grid gap-1.5 sm:gap-2"
-        :style="{
-          aspectRatio: `${fight.cols} / ${fight.rows}`,
-          width: `min(100cqw, ${(100 * fight.cols) / fight.rows}cqh)`,
-          gridTemplateColumns: `repeat(${fight.cols}, minmax(0, 1fr))`,
-          gridTemplateRows: `repeat(${fight.rows}, minmax(0, 1fr))`,
-        }"
-        role="grid"
-        :aria-label="`${fight.rows} by ${fight.cols} memory board. Arrow keys move, Enter scouts or aims, R rotates, Escape returns to Scout. Confirm strike commits a weapon.`"
-      >
-        <div v-for="r in fight.rows" :key="r" role="row" class="contents">
-          <button
-            v-for="c in fight.cols"
-            :key="c"
-            :ref="(el) => setCellRef(el, r - 1, c - 1)"
-            type="button"
-            role="gridcell"
-            class="md-card-container relative aspect-square min-h-0 min-w-0 overflow-hidden rounded-lg border-2 shadow-lg focus-visible:outline-2 focus-visible:outline-white"
-            :class="cellClass(r - 1, c - 1)"
-            :tabindex="isFocus(r - 1, c - 1) ? 0 : -1"
-            :aria-label="cellLabel(r - 1, c - 1)"
-            :disabled="turnLocked || fight.outcome !== 'fighting'"
-            @mouseenter="aim(r - 1, c - 1)"
-            @focus="aim(r - 1, c - 1)"
-            @click="act(r - 1, c - 1)"
-          >
             <span
-              class="md-card-inner"
-              :class="{ flipped: faceUp(r - 1, c - 1) }"
+              v-else
+              class="md-foe-fallback absolute inset-0 -z-20 flex items-center justify-center"
+              aria-hidden="true"
+              data-testid="memory-combat-enemy-art-fallback"
+              >⚔</span
             >
-              <span
-                class="md-card-back bg-[#29384b] text-2xl text-[#dec28a]"
-                aria-hidden="true"
-                >✦</span
+            <div
+              class="md-foe-strike absolute right-2 top-2 flex flex-col items-center justify-center"
+              :aria-label="`${fight.enemy.name} strikes for ${fight.enemy.attack} in ${fight.enemy.beatsLeft} ${fight.enemy.beatsLeft === 1 ? 'action' : 'actions'}`"
+              role="img"
+            >
+              <span class="md-foe-beats">{{ fight.enemy.beatsLeft }}</span>
+              <span class="md-foe-attack">⚔ {{ fight.enemy.attack }}</span>
+            </div>
+            <div class="absolute inset-x-0 bottom-0 px-3 pb-2 pt-6">
+              <div class="flex items-end justify-between gap-2">
+                <span class="md-foe-name">{{ fight.enemy.name }}</span>
+                <span v-if="fight.variant === 'rescue'" class="md-foe-hp"
+                  >{{ (fight.enemy.maxHp - fight.enemy.hp) / 2 }}/{{
+                    fight.enemy.maxHp / 2
+                  }}
+                  rescued</span
+                >
+                <span v-else class="md-foe-hp"
+                  >{{ fight.enemy.hp }}/{{ fight.enemy.maxHp }}</span
+                >
+              </div>
+              <div
+                class="md-foe-bar mt-1"
+                role="meter"
+                :aria-valuenow="fight.enemy.hp"
+                :aria-valuemax="fight.enemy.maxHp"
+                aria-valuemin="0"
+                :aria-label="
+                  fight.variant === 'rescue'
+                    ? 'Bindings remaining'
+                    : `${fight.enemy.name} health`
+                "
               >
+                <div
+                  class="h-full motion-safe:transition-all"
+                  :style="{
+                    width: `${(100 * fight.enemy.hp) / fight.enemy.maxHp}%`,
+                  }"
+                />
+              </div>
+              <p
+                v-if="fight.variant === 'rescue'"
+                class="md-foe-rule"
+                data-testid="memory-rescue-objective"
+              >
+                Match pairs to free witnesses. Bullseyes do not free extra
+                witnesses.
+              </p>
+              <p
+                v-if="fight.variant === 'seal'"
+                class="md-foe-rule"
+                aria-live="polite"
+                data-testid="memory-seal-telegraph"
+              >
+                <span v-if="fight.sealedColumn !== undefined"
+                  >Column {{ columnName(fight.sealedColumn) }} sealed. Scout or
+                  aim elsewhere.
+                </span>
+                <span v-if="nextSeal !== null"
+                  >Next strike seals column {{ columnName(nextSeal) }}.</span
+                >
+              </p>
+            </div>
+          </div>
+          <div class="md-vitals flex shrink-0 flex-col justify-center gap-1.5">
+            <span
+              class="md-vital md-vital-heart"
+              role="img"
+              :aria-label="`Health ${fight.playerHp}`"
+              ><span aria-hidden="true">❤</span>{{ fight.playerHp }}</span
+            >
+            <span
+              class="md-vital md-vital-focus"
+              role="img"
+              :aria-label="`Focus ${fight.focus}`"
+              ><span aria-hidden="true">✦</span>{{ fight.focus }}</span
+            >
+            <span
+              class="md-vital md-vital-guard"
+              role="img"
+              :aria-label="`Guard ${fight.guard}`"
+              ><span aria-hidden="true">⛨</span>{{ fight.guard }}</span
+            >
+          </div>
+        </div>
+
+        <div
+          class="md-deck kr-scroll -mx-1 flex shrink-0 gap-1.5 overflow-x-auto px-1 pb-1 pt-1.5"
+          role="toolbar"
+          aria-label="Weapons"
+        >
+          <button
+            v-for="tool in tools"
+            :key="tool.id"
+            type="button"
+            class="md-weapon"
+            :class="{ 'md-weapon-on': selected === tool.id }"
+            :aria-pressed="selected === tool.id"
+            :disabled="tool.blocked !== null"
+            :title="tool.blocked ?? tool.hint"
+            @click="choose(tool.id)"
+          >
+            <span class="md-weapon-art">
               <img
-                class="md-card-front"
-                :src="imageAt(r - 1, c - 1)"
-                :class="cardAt(r - 1, c - 1)?.matched ? 'opacity-55' : ''"
+                v-if="!missingWeaponArt.has(tool.id)"
+                :src="weaponArt(tool.id)"
                 alt=""
                 draggable="false"
+                @error="missingWeaponArt.add(tool.id)"
               />
+              <span
+                class="md-weapon-shape grid gap-px"
+                :class="{
+                  'md-weapon-shape-only': missingWeaponArt.has(tool.id),
+                }"
+                :style="{
+                  gridTemplateColumns: `repeat(${tool.icon.cols}, var(--md-shape-cell))`,
+                }"
+                aria-hidden="true"
+              >
+                <span
+                  v-for="(on, k) in tool.icon.cells"
+                  :key="k"
+                  class="aspect-square w-[var(--md-shape-cell)] rounded-[1px]"
+                  :class="
+                    on === 2 ? 'bg-[#f2d68f]' : on === 1 ? 'bg-[#e9dcc0]' : ''
+                  "
+                />
+              </span>
+              <span v-if="tool.cost" class="md-weapon-cost"
+                >✦{{ tool.cost }}</span
+              >
+              <span v-if="tool.cooling" class="md-weapon-cooling"
+                >⏳{{ tool.cooling }}</span
+              >
             </span>
-            <span
-              v-if="fight.sealedColumn === c - 1"
-              class="pointer-events-none absolute left-0 top-0 rounded-br bg-[#702e20] px-1 text-[10px] font-bold text-white"
-              aria-hidden="true"
-              >SEALED</span
-            >
-            <span
-              v-if="bullseyeAt(r - 1, c - 1)"
-              class="pointer-events-none absolute inset-0 m-auto h-1/2 w-1/2 rounded-full border-4 border-[#f2d68f]"
-              aria-hidden="true"
-            />
+            <span class="md-weapon-name">{{ tool.label }}</span>
           </button>
         </div>
       </div>
-    </div>
+      <div class="md-combat-main">
+        <div
+          class="flex min-h-0 flex-1 items-center justify-center [container-type:size]"
+        >
+          <div
+            class="grid gap-1.5 sm:gap-2"
+            :style="{
+              aspectRatio: `${fight.cols} / ${fight.rows}`,
+              width: `min(100cqw, ${(100 * fight.cols) / fight.rows}cqh)`,
+              gridTemplateColumns: `repeat(${fight.cols}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${fight.rows}, minmax(0, 1fr))`,
+            }"
+            role="grid"
+            :aria-label="`${fight.rows} by ${fight.cols} memory board. Arrow keys move, Enter scouts or aims, R rotates, Escape returns to Scout. Strike commits a weapon.`"
+          >
+            <div v-for="r in fight.rows" :key="r" role="row" class="contents">
+              <button
+                v-for="c in fight.cols"
+                :key="c"
+                :ref="(el) => setCellRef(el, r - 1, c - 1)"
+                type="button"
+                role="gridcell"
+                class="md-card-container relative aspect-square min-h-0 min-w-0 overflow-hidden rounded-lg border-2 shadow-lg focus-visible:outline-2 focus-visible:outline-white"
+                :class="cellClass(r - 1, c - 1)"
+                :tabindex="isFocus(r - 1, c - 1) ? 0 : -1"
+                :aria-label="cellLabel(r - 1, c - 1)"
+                :disabled="turnLocked || fight.outcome !== 'fighting'"
+                @mouseenter="aim(r - 1, c - 1)"
+                @focus="aim(r - 1, c - 1)"
+                @click="act(r - 1, c - 1)"
+              >
+                <span
+                  class="md-card-inner"
+                  :class="{ flipped: faceUp(r - 1, c - 1) }"
+                >
+                  <span
+                    class="md-card-back bg-[#29384b] text-2xl text-[#dec28a]"
+                    aria-hidden="true"
+                    >✦<img
+                      :key="world.cardBack"
+                      :src="memoryCardBackPath(world.cardBack)"
+                      class="absolute inset-0 h-full w-full object-cover"
+                      alt=""
+                      draggable="false"
+                      @error="hideMissingMemoryCardBack"
+                  /></span>
+                  <img
+                    class="md-card-front"
+                    :src="imageAt(r - 1, c - 1)"
+                    :class="cardAt(r - 1, c - 1)?.matched ? 'opacity-55' : ''"
+                    alt=""
+                    draggable="false"
+                  />
+                </span>
+                <span
+                  v-if="fight.sealedColumn === c - 1"
+                  class="pointer-events-none absolute left-0 top-0 rounded-br bg-[#702e20] px-1 text-[10px] font-bold text-white"
+                  aria-hidden="true"
+                  >SEALED</span
+                >
+                <span
+                  v-if="bullseyeAt(r - 1, c - 1)"
+                  class="pointer-events-none absolute inset-0 m-auto h-1/2 w-1/2 rounded-full border-4 border-[#f2d68f]"
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          </div>
+        </div>
 
-    <p
-      class="shrink-0 rounded-lg bg-[#172120]/85 px-3 py-2 text-xs"
-      aria-live="polite"
-    >
-      <span
-        v-if="preview && selected !== 'scout'"
-        class="block"
-        data-testid="memory-combat-preview"
-      >
-        {{ WEAPONS[selected].name }}, rotation {{ rotation * 90 }}°:
-        {{ preview.mask.cells.map(cellName).join(', ') }}. Bullseye:
-        {{ preview.mask.bullseye.map(cellName).join(', ') || 'none' }}.
-      </span>
-      <span v-if="partyMove" class="block" data-testid="memory-party-preview">{{
-        partyMove.preview
-      }}</span>
-      <span v-if="previewProblem" class="font-bold text-[#f3a08f]">{{
-        previewProblem
-      }}</span>
-      <span v-else>{{ combatNote || hint }}</span>
-    </p>
+        <div class="md-combat-foot flex shrink-0 flex-wrap items-center gap-2">
+          <p
+            class="min-w-0 flex-1 basis-48 text-xs leading-snug"
+            aria-live="polite"
+          >
+            <span
+              v-if="preview && selected !== 'scout'"
+              class="block"
+              data-testid="memory-combat-preview"
+            >
+              {{ WEAPONS[selected].name }}, rotation {{ rotation * 90 }}°:
+              {{ preview.mask.cells.map(cellName).join(', ') }}. Bullseye:
+              {{ preview.mask.bullseye.map(cellName).join(', ') || 'none' }}.
+            </span>
+            <span
+              v-if="partyMove"
+              class="block"
+              data-testid="memory-party-preview"
+              >{{ partyMove.preview }}</span
+            >
+            <span v-if="previewProblem" class="font-bold text-[#f3a08f]">{{
+              previewProblem
+            }}</span>
+            <span v-else>{{ combatNote || hint }}</span>
+          </p>
+          <div class="flex shrink-0 items-center gap-2">
+            <button
+              v-if="
+                !isDuel &&
+                world.activeReality === 'e01' &&
+                world.state.party.active &&
+                world.state.party.skills[world.state.waveIndex]
+              "
+              type="button"
+              class="md-combat-aside"
+              :disabled="!world.planPartyAid(cellIndex(fight.cols, focus))"
+              @click="world.usePartyAid(cellIndex(fight.cols, focus))"
+            >
+              Companion clue · {{ cellName(focus) }}
+            </button>
+            <button
+              v-if="partyMove"
+              type="button"
+              class="md-combat-aside"
+              :aria-label="partyMove.label + '. ' + partyMove.preview"
+              :title="partyMove.preview"
+              data-testid="memory-party-move"
+              @click="confirmPartyMove"
+            >
+              {{ partyMove.label }}
+            </button>
+            <button
+              v-if="rotations.length > 1"
+              type="button"
+              class="md-combat-rotate"
+              aria-label="Rotate"
+              aria-keyshortcuts="R"
+              title="Rotate (R)"
+              @click="rotate()"
+            >
+              ⟳
+            </button>
+            <button
+              v-if="selected !== 'scout'"
+              type="button"
+              class="md-combat-strike"
+              :disabled="
+                Boolean(previewProblem) ||
+                turnLocked ||
+                fight.outcome !== 'fighting'
+              "
+              data-testid="memory-combat-confirm-strike"
+              @click="commitStrike"
+            >
+              Strike
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
+import {
+  hideMissingMemoryCardBack,
+  memoryCardBackPath,
+} from '~/utils/memoryDungeonCardArt'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 import {
   WEAPONS,
@@ -413,6 +458,9 @@ const tools = computed(() =>
   }),
 )
 
+const missingWeaponArt = reactive(new Set<ToolId>())
+const weaponArt = (id: ToolId) => `/memory-dungeon/weapons/${id}.webp`
+
 const rotations = computed(() =>
   selected.value === 'scout' ? [0] : [...WEAPONS[selected.value].rotations],
 )
@@ -431,7 +479,7 @@ const previewProblem = computed(() => {
 const hint = computed(() =>
   selected.value === 'scout'
     ? 'Scout: flip a card, then its partner. Every action is one beat of the enemy countdown.'
-    : `${WEAPONS[selected.value].name}: aim at ${cellName(focus.value)}, then Confirm strike. Pairs fully inside the shape hit.`,
+    : `${WEAPONS[selected.value].name}: aim at ${cellName(focus.value)}, then Strike. Pairs fully inside the shape hit.`,
 )
 
 function choose(id: ToolId) {
@@ -566,3 +614,353 @@ watch(tools, (list) => {
   if (current?.blocked) selected.value = 'scout'
 })
 </script>
+
+<style scoped>
+.md-combat {
+  container-type: inline-size;
+}
+
+.md-combat-layout,
+.md-combat-side,
+.md-combat-main {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.md-combat-layout {
+  flex: 1 1 0%;
+}
+
+.md-combat-side {
+  flex: none;
+}
+
+.md-combat-main {
+  flex: 1 1 0%;
+}
+
+@container (min-width: 44rem) {
+  .md-combat-layout {
+    display: grid;
+    grid-template-columns: clamp(15rem, 30cqw, 21rem) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .md-combat-side {
+    overflow-y: auto;
+  }
+
+  .md-combat-side .md-foe {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .md-foe-row {
+    flex-direction: column;
+  }
+
+  .md-vitals {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .md-deck {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow: visible;
+  }
+
+  .md-deck .md-weapon {
+    width: calc((100% - 1.5rem) / 4);
+  }
+}
+
+.md-foe {
+  height: clamp(5.75rem, 16dvh, 10rem);
+  border: 1px solid rgba(232, 160, 118, 0.55);
+  background: #2a1a1f;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.md-foe::after {
+  position: absolute;
+  z-index: -10;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 8, 10, 0) 30%,
+    rgba(12, 8, 10, 0.55) 62%,
+    rgba(12, 8, 10, 0.92)
+  );
+  content: '';
+}
+
+.md-foe-fallback {
+  background: radial-gradient(circle at 50% 40%, #5a3030, #1d1418 75%);
+  font-size: 3rem;
+  color: rgba(242, 214, 143, 0.55);
+}
+
+.md-foe-name {
+  min-width: 0;
+  font-family:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia,
+    serif;
+  font-size: clamp(0.95rem, 2.4vw, 1.3rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: #ffe9c4;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.md-foe-hp {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffd2bd;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+
+.md-foe-bar {
+  height: 0.55rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 210, 170, 0.6);
+  border-radius: 999px;
+  background: rgba(40, 14, 12, 0.85);
+}
+
+.md-foe-bar > div {
+  background: linear-gradient(180deg, #ff8a6b, #c2382a);
+  box-shadow: 0 0 8px rgba(255, 110, 80, 0.7);
+}
+
+.md-foe-rule {
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: #f8d3b6;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+
+.md-foe-strike {
+  width: 3.1rem;
+  height: 3.1rem;
+  border: 2px solid #f2b27a;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 35%, #a33a2a, #4a1410 80%);
+  box-shadow:
+    0 0 14px rgba(232, 96, 64, 0.65),
+    0 3px 8px rgba(0, 0, 0, 0.7);
+  color: #fff1dc;
+}
+
+.md-foe-beats {
+  font-family: Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.md-foe-attack {
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  opacity: 0.9;
+}
+
+.md-vital {
+  display: flex;
+  width: 3.4rem;
+  height: 2.05rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border: 1px solid rgba(242, 214, 143, 0.7);
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #3b3a36, #15171a 85%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.25),
+    0 3px 8px rgba(0, 0, 0, 0.5);
+  font-family: Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #fff3dc;
+}
+
+.md-vital > span {
+  font-size: 0.85rem;
+}
+
+.md-vital-heart > span {
+  color: #ff7a6b;
+}
+
+.md-vital-focus > span {
+  color: #f2d68f;
+}
+
+.md-vital-guard > span {
+  color: #9fd0e8;
+}
+
+.md-weapon {
+  --md-shape-cell: 0.32rem;
+  display: flex;
+  width: clamp(3.6rem, 13vw, 5.6rem);
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  border-radius: 0.65rem;
+  color: #eadcbd;
+  transition:
+    transform 140ms ease,
+    filter 140ms ease;
+}
+
+.md-weapon-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid #7f6a45;
+  border-radius: 0.6rem;
+  background: radial-gradient(circle at 50% 40%, #3a3226, #16140f 80%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.md-weapon-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.md-weapon-shape {
+  position: absolute;
+  bottom: 0.2rem;
+  left: 0.2rem;
+  padding: 0.15rem;
+  border-radius: 0.25rem;
+  background: rgba(10, 8, 6, 0.72);
+}
+
+.md-weapon-shape-only {
+  --md-shape-cell: 0.55rem;
+  top: 50%;
+  bottom: auto;
+  left: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+}
+
+.md-weapon-cost,
+.md-weapon-cooling {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: rgba(10, 8, 6, 0.78);
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #f2d68f;
+}
+
+.md-weapon-cooling {
+  top: auto;
+  right: 0.2rem;
+  bottom: 0.2rem;
+  color: #cfe3ff;
+}
+
+.md-weapon-name {
+  font-family: Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.md-weapon:hover:not(:disabled),
+.md-weapon:focus-visible {
+  transform: translateY(-2px);
+}
+
+.md-weapon-on {
+  transform: translateY(-4px);
+  color: #fff4da;
+}
+
+.md-weapon-on .md-weapon-art {
+  border-color: #f2d68f;
+  box-shadow:
+    0 0 0 2px rgba(242, 214, 143, 0.35),
+    0 0 18px rgba(242, 214, 143, 0.55);
+}
+
+.md-weapon:disabled {
+  filter: grayscale(0.85) brightness(0.6);
+}
+
+.md-combat-foot {
+  padding: 0.45rem 0.6rem;
+  border-top: 1px solid rgba(242, 214, 143, 0.25);
+  color: #eadcbd;
+}
+
+.md-combat-aside {
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border: 1px solid rgba(242, 214, 143, 0.5);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #eadcbd;
+}
+
+.md-combat-aside:disabled {
+  opacity: 0.45;
+}
+
+.md-combat-rotate {
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid #c4aa72;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #4a4232, #1d1b16 85%);
+  font-size: 1.3rem;
+  color: #f2d68f;
+}
+
+.md-combat-strike {
+  min-height: 2.6rem;
+  padding: 0 1.3rem;
+  border: 1px solid #ffd59a;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e9785d, #9c3523);
+  box-shadow: 0 0 16px rgba(233, 120, 93, 0.45);
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #fff4e2;
+}
+
+.md-combat-strike:disabled {
+  filter: grayscale(0.7);
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-weapon {
+    transition: none;
+  }
+}
+</style>

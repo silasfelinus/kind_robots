@@ -215,6 +215,19 @@ assert.match(
 assert.match(sublevel, /roomDuel\(props\.dungeon, sub\.ui\.title, sub\.room/)
 const board = read('components/memory-dungeon/combat-board.vue')
 assert.match(board, /source\?: 'briar' \| 'duel'/)
+// Silas, 2026-12-08 PT: no web-app chrome. Weapons are painted cards and the
+// foe's health and countdown sit on its portrait.
+assert.match(board, /\/memory-dungeon\/weapons\/\$\{id\}\.webp/)
+const plateMarkup = board.slice(
+  board.indexOf('data-testid="memory-combat-enemy-plate"'),
+  board.indexOf('md-vitals'),
+)
+assert.match(plateMarkup, /role="meter"/, 'health sits on the foe portrait')
+assert.match(plateMarkup, /md-foe-strike/, 'the countdown sits on the portrait')
+assert.ok(
+  !/class="btn\b|badge/.test(board),
+  'no form-control chrome on the board',
+)
 const gate = read('components/memory-dungeon/duel-gate.vue')
 assert.match(gate, /<memory-dungeon-combat-board source="duel" \/>/)
 assert.match(gate, /onMounted\(\(\) => duel\.hydrate\(\)\)/)

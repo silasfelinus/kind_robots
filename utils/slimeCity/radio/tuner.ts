@@ -15,6 +15,7 @@ export type TunerStation = {
 export type TunerEntry = {
   id: number
   kind: 'song' | 'segment'
+  segmentType?: string | null
   station: string
   title: string
   artist: string

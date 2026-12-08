@@ -29,6 +29,7 @@ export default defineEventHandler(async (event) => {
         id: row.id,
         kind: row.kind === 'song' ? 'song' : 'segment',
         station: row.station,
+        segmentType: row.segmentType,
         title: row.title,
         artist: row.artist,
         sortOrder: row.sortOrder,

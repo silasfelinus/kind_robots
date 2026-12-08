@@ -251,10 +251,18 @@
                     </span>
                     <span class="block truncate text-[0.65rem] opacity-90">
                       {{
-                        comingSoon(station.id)
-                          ? 'In the studio · coming soon'
+                        radio.entriesLoaded
+                          ? radioReadinessLabel(radio.stationReadiness[station.id])
                           : station.tagline
                       }}
+                    </span>
+                    <span
+                      v-if="radio.entriesLoaded && station.source === 'generated'"
+                      class="block text-[0.6rem] opacity-90"
+                      :title="stationNote(station.id, station.host)"
+                    >
+                      {{ radio.stationReadiness[station.id]?.songs ?? 0 }}/8 songs ·
+                      {{ radio.stationReadiness[station.id]?.segments ?? 0 }}/4 scenes
                     </span>
                   </span>
                 </button>
@@ -318,6 +326,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useKindRadioStore } from '~/stores/kindRadioStore'
+import { radioReadinessLabel } from '~/utils/kindRadio/readiness'
 
 const radio = useKindRadioStore()
 const route = useRoute()
@@ -345,7 +354,9 @@ const statusLine = computed(() => {
   if (radio.spotifyActive) return 'on Spotify'
   switch (radio.status) {
     case 'playing':
-      return 'on the air'
+      return radio.stationReadiness[radio.tunedId]?.state === 'ready'
+        ? 'on the air'
+        : 'preview rotation'
     case 'loading':
       return 'tuning in'
     case 'paused':
@@ -387,8 +398,11 @@ function comingSoon(stationId: string): boolean {
 }
 
 function stationNote(stationId: string, host: string): string {
-  if (comingSoon(stationId)) return 'In the studio · coming soon'
-  return `Host: ${host}`
+  const readiness = radio.stationReadiness[stationId]
+  if (!radio.entriesLoaded || !readiness) return `Host: ${host}`
+  const label = radioReadinessLabel(readiness)
+  if (readiness.state === 'embed') return label
+  return `${label}: ${readiness.songs}/8 songs, ${readiness.segments}/4 scenes, ${readiness.formats}/3 segment formats. Host: ${host}`
 }
 
 function placePanel(): void {

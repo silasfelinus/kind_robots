@@ -74,11 +74,19 @@
                 :key="station.id"
                 :value="station.id"
               >
-                {{ station.name }}
+                {{ station.name }} ({{ radio.stationReadiness[station.id]?.songs ?? 0 }}/8 · {{ radio.stationReadiness[station.id]?.segments ?? 0 }}/4)
               </option>
             </select>
           </label>
         </div>
+        <p
+          v-if="radio.stationFilter !== 'all'"
+          class="text-xs"
+          data-testid="kind-radio-studio-readiness"
+        >
+          {{ radioReadinessLabel(radio.stationReadiness[radio.stationFilter]) }} ·
+          {{ radio.stationReadiness[radio.stationFilter]?.formats ?? 0 }}/3 segment formats
+        </p>
         <div class="flex items-center gap-1">
           <div class="join">
             <button
@@ -209,6 +217,7 @@
 import { onMounted, onUnmounted } from 'vue'
 import { useSlimeCityRadioStore } from '~/stores/slimeCityRadioStore'
 import { useUserStore } from '~/stores/userStore'
+import { radioReadinessLabel } from '~/utils/kindRadio/readiness'
 
 const KINDS = [
   { value: 'all', label: 'All' },

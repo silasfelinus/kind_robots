@@ -21,6 +21,7 @@ import {
   spotifyCard,
 } from '../kindRadio/spotify'
 import { RADIO_STATIONS } from '../slimeCity/radio/stations'
+import { radioReadinessByStation, radioReadinessLabel } from '../kindRadio/readiness'
 import { RADIO_SEEDS } from '../slimeCity/radio/seeds'
 import {
   missingRadioStudioSeeds,
@@ -95,6 +96,46 @@ assert.deepEqual(
     (seed) => radioStudioStation(seed.station)?.family !== 'slime-city',
   ),
 )
+
+const emptyReadiness = radioReadinessByStation([])
+assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
+assert.equal(emptyReadiness['kind-fm']?.playable, false)
+assert.equal(emptyReadiness['kind-spotify']?.state, 'embed')
+assert.equal(emptyReadiness['kind-spotify']?.playable, true)
+const song = { station: 'kind-fm', kind: 'song' as const }
+const scene = { station: 'kind-fm', kind: 'segment' as const }
+const partialReadiness = radioReadinessByStation([song])
+assert.equal(partialReadiness['kind-fm']?.state, 'partial')
+assert.equal(partialReadiness['kind-fm']?.playable, false)
+assert.equal(
+  radioReadinessByStation([{ ...song, station: 'kslm' }]).kslm?.playable,
+  true,
+  'existing Slime City previews remain playable',
+)
+const eightSongs = Array.from({ length: 8 }, () => song)
+const fourScenes = ['dj', 'psa', 'talk', 'dj'].map((segmentType) => ({
+  ...scene,
+  segmentType,
+}))
+assert.equal(
+  radioReadinessByStation([...eightSongs, ...fourScenes.slice(0, 3)])['kind-fm']?.state,
+  'partial',
+)
+assert.equal(
+  radioReadinessByStation([...eightSongs, ...fourScenes.map((entry) => ({ ...entry, segmentType: 'dj' }))])['kind-fm']?.state,
+  'partial',
+  'three segment formats are required',
+)
+const ready = radioReadinessByStation([...eightSongs, ...fourScenes])
+assert.deepEqual(ready['kind-fm'], {
+  songs: 8,
+  segments: 4,
+  formats: 3,
+  state: 'ready',
+  playable: true,
+})
+assert.equal(radioReadinessLabel(ready['kind-fm']), 'Full rotation ready')
+assert.equal(ready['kslm']?.state, 'empty')
 
 const familyIds = new Set<string>()
 for (const family of KIND_RADIO_FAMILIES) {

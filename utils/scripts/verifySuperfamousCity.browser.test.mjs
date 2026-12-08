@@ -349,7 +349,10 @@ try {
       await page.goto('https://superfamous.test/?seats=2&humans=2&psychic=1')
       await cover.waitFor()
       assert.equal(await board.count(), 0)
-      assert.equal(await page.getByTestId('superfamous-psychic-tokens').count(), 0)
+      assert.equal(
+        await page.getByTestId('superfamous-psychic-tokens').count(),
+        0,
+      )
       await handoff()
       await inside(board, 'psychic board')
       await inside(read, 'seal psychic adjustment')
@@ -357,12 +360,30 @@ try {
       const marker = board.getByTestId('superfamous-psychic-tokens')
       assert.equal(await marker.count(), 1)
       assert.match(await marker.innerText(), /Read: 1/)
-      assert.equal(await page.getByTestId('superfamous-location-villain').locator('.sf-city-bid').count(), 0)
-      assert.equal(await page.getByTestId('superfamous-location-training').locator('.sf-city-bid').count(), 1)
-      assert.equal(await marker.evaluate(node=>getComputedStyle(node).animationName), 'none')
+      assert.equal(
+        await page
+          .getByTestId('superfamous-location-villain')
+          .locator('.sf-city-bid')
+          .count(),
+        0,
+      )
+      assert.equal(
+        await page
+          .getByTestId('superfamous-location-training')
+          .locator('.sf-city-bid')
+          .count(),
+        1,
+      )
+      assert.equal(
+        await marker.evaluate((node) => getComputedStyle(node).animationName),
+        'none',
+      )
       assert.deepEqual(errors, [])
       await read.click()
-      assert.equal(await page.getByTestId('superfamous-psychic-tokens').count(), 0)
+      assert.equal(
+        await page.getByTestId('superfamous-psychic-tokens').count(),
+        0,
+      )
       results.push({
         width,
         height,

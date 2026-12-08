@@ -210,14 +210,19 @@
             :overlays="cityView.villain.overlays"
             :incident-lane="cityView.villain.incident?.lane"
             :seats="cityView.seats.length"
-            :allocations="cityView.psychic.read ? (cityView.bids[active] ?? []) : []"
+            :allocations="
+              cityView.psychic.read ? (cityView.bids[active] ?? []) : []
+            "
             :selected="readMove?.to ?? null"
             :psychic-tokens="cityView.psychic.read?.snapshot"
             :reduced-motion="props.reducedMotion"
             read-only
           />
         </div>
-        <footer class="sf-tray shrink-0 space-y-1 p-2" data-testid="superfamous-psychic-tray">
+        <footer
+          class="sf-tray shrink-0 space-y-1 p-2"
+          data-testid="superfamous-psychic-tray"
+        >
           <h2 class="sf-display sf-t-sm">Psychic read</h2>
           <template v-if="cityView.psychic.read">
             <p class="sf-caps">
@@ -228,22 +233,38 @@
                 Read markers: combined rival tokens at the chosen location.
               </template>
               <template v-else>
-                Read markers: original sealed tokens of {{ name(cityView.psychic.read.target) }}.
+                Read markers: original sealed tokens of
+                {{ name(cityView.psychic.read.target) }}.
               </template>
-              Your own bid is shown separately. Rival armor and signatures stay hidden.
+              Your own bid is shown separately. Rival armor and signatures stay
+              hidden.
             </p>
-            <div v-if="cityView.psychic.read.rivals.length" class="flex flex-wrap gap-2 sf-t-xs">
-              <span v-for="rival in cityView.psychic.read.rivals" :key="rival.seat">
+            <div
+              v-if="cityView.psychic.read.rivals.length"
+              class="flex flex-wrap gap-2 sf-t-xs"
+            >
+              <span
+                v-for="rival in cityView.psychic.read.rivals"
+                :key="rival.seat"
+              >
                 {{ name(rival.seat) }}: {{ rival.tokens }}
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-1">
               <label class="sf-t-xs min-w-0 flex-1">
                 Move your tokens
-                <select v-model="readMove" class="select select-bordered select-sm w-full">
+                <select
+                  v-model="readMove"
+                  class="select select-bordered select-sm w-full"
+                >
                   <option :value="null">Keep original bid</option>
-                  <option v-for="(move, i) in cityView.psychic.read.moves" :key="i" :value="move">
-                    {{ move.tokens }} from {{ sfActivity(move.from).title }} to {{ sfActivity(move.to).title }}
+                  <option
+                    v-for="(move, i) in cityView.psychic.read.moves"
+                    :key="i"
+                    :value="move"
+                  >
+                    {{ move.tokens }} from {{ sfActivity(move.from).title }} to
+                    {{ sfActivity(move.to).title }}
                   </option>
                 </select>
               </label>
@@ -252,7 +273,9 @@
               </button>
             </div>
           </template>
-          <p v-else class="sf-t-xs">Waiting for private adjustments to resolve.</p>
+          <p v-else class="sf-t-xs">
+            Waiting for private adjustments to resolve.
+          </p>
         </footer>
       </template>
       <template v-else-if="city.match.phase === 'bid' && active >= 0">

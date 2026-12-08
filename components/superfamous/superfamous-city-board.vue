@@ -37,7 +37,9 @@
             sfActivityCapacity(location.id, seats) +
             ' reward spaces' +
             (incidentLane === location.id ? ', active Doom incident' : '') +
-            (readTokens(location.id) === undefined ? '' : ', psychic read: ' + readTokens(location.id) + ' rival tokens')
+            (readTokens(location.id) === undefined
+              ? ''
+              : ', psychic read: ' + readTokens(location.id) + ' rival tokens')
           "
           @click="emit('select', location.id)"
         >
@@ -99,8 +101,13 @@
                 · Restored</span
               >
             </span>
-            <span v-if="readTokens(location.id) !== undefined" class="sf-city-psychic" data-testid="superfamous-psychic-tokens">
-              <span aria-hidden="true">✦</span> Read: {{ readTokens(location.id) }}
+            <span
+              v-if="readTokens(location.id) !== undefined"
+              class="sf-city-psychic"
+              data-testid="superfamous-psychic-tokens"
+            >
+              <span aria-hidden="true">✦</span> Read:
+              {{ readTokens(location.id) }}
             </span>
             <span
               v-if="allocation(location.id)"
@@ -188,7 +195,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
- .sf-city-psychic {
+.sf-city-psychic {
   display: inline-flex;
   gap: 0.2rem;
   align-items: center;

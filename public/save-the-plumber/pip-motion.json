@@ -3,7 +3,7 @@
   "asset": "pip-motion.webp",
   "cell": 160,
   "cols": 12,
-  "rows": 9,
+  "rows": 12,
   "pivot": [80, 152],
   "clips": {
     "idle": {
@@ -33,10 +33,17 @@
       "fps": 16,
       "loop": false,
       "sourceImageIds": [279514]
+    },
+    "climb": {
+      "first": 101,
+      "count": 34,
+      "fps": 16,
+      "loop": true,
+      "sourceImageIds": [287957, 287958]
     }
   },
   "review": {
-    "note": "2026-12-07 conductor worker frame review: idle/run/jump/landing accepted; climb 279515 rejected (baked-in rope prop, enclosed white gaps)",
-    "omitted": ["climb"]
+    "note": "2026-12-08 conductor worker frame review: idle/run/jump/landing unchanged from 2026-12-07; climb now 287957+287958 (prop-free, alternating hand-over-hand, clean matte, no enclosed white); retired rope clip 279515 not used",
+    "omitted": []
   }
 }

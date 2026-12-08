@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   drawPipMotion,
   parsePipMotionManifest,
@@ -99,7 +100,7 @@ const manifest = {
       count: 24,
       fps: 16,
       loop: true,
-      sourceImageIds: [279515],
+      sourceImageIds: [287957, 287958],
     },
   },
 }
@@ -178,4 +179,37 @@ assert.equal(
   drawPipMotion({} as CanvasRenderingContext2D, pose, 0, 0, 36, false),
   false,
   'headless retains the existing fallback',
+)
+assert.equal(
+  parsePipMotionManifest({
+    ...manifest,
+    clips: {
+      ...manifest.clips,
+      climb: { ...manifest.clips.climb, sourceImageIds: [279515] },
+    },
+  }),
+  null,
+  'the retired rope-prop climb 279515 is rejected',
+)
+// The delivered atlas manifest must parse and animate climbing, not fall back.
+const shipped = parsePipMotionManifest(
+  JSON.parse(
+    readFileSync(
+      new URL('../../public/save-the-plumber/pip-motion.json', import.meta.url),
+      'utf8',
+    ),
+  ),
+)
+assert.ok(shipped, 'shipped pip-motion.json is a valid reviewed atlas')
+assert.deepEqual(Object.keys(shipped.clips), [
+  'idle',
+  'run',
+  'jump',
+  'landing',
+  'climb',
+])
+assert.notEqual(
+  pipMotionFrame(shipped, { ...pose, climbing: true, climbStride: 30 }),
+  null,
+  'shipped atlas animates the climb',
 )

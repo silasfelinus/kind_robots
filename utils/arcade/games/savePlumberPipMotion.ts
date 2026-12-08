@@ -12,7 +12,7 @@ const SOURCES = {
   run: [279511, 279512],
   jump: [279513],
   landing: [279514],
-  climb: [279515],
+  climb: [287957, 287958],
 } as const
 
 type Motion = keyof typeof SOURCES

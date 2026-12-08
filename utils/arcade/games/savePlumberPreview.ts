@@ -71,6 +71,16 @@ import {
   cottageRuns,
   type CottageRun,
   TINKERS_COTTAGE,
+  BEEKEEPERS_COTTAGE,
+  HONEY_CEILING_Y,
+  HONEY_FALL_SPEED,
+  HONEY_FLOOR_Y,
+  HONEY_ROUND_FRAMES,
+  HONEY_STRONG,
+  HONEY_VENT_X,
+  honeyLanterns,
+  honeyLives,
+  type HoneyLantern,
   optionalCourse,
   optionalCourseAtNode,
   hushRoomWidth,
@@ -90,8 +100,11 @@ import {
   enclosedPipeRooms,
   parseStage,
   isSlope,
+  railRowAt,
   slopeHeight,
   stageWorld,
+  type CartLine,
+  type CartSnag,
   type FruitPress,
   type PipeRoom,
   type Stage,
@@ -236,6 +249,10 @@ const PINNED = 45
  */
 const HALF = 9
 const TALL = 20
+/** The honey jar she holds over her head in the Beekeeper's Cottage. */
+const HONEY_JAR_TALL = 14
+/** How far off the jar's centre a falling honey lantern still drops in. */
+const HONEY_CATCH = 14
 /** Her sprite's height in pixels (before her roster scale). */
 const HERO_SPRITE = 36
 const START_LIVES = 3
@@ -391,6 +408,7 @@ type Platform = {
     | 'spout'
     | 'planter'
     | 'ghost'
+    | 'cart'
   x: number
   y: number
   w: number
@@ -400,6 +418,25 @@ type Platform = {
   phase?: number
   dx: number
   dy: number
+}
+
+/** A Windfall Ridge orchard cart and the state of its ride. */
+type OrchardCart = {
+  line: CartLine
+  deck: Platform
+  /** The deck's x when it stops at the end station. */
+  endX: number
+  launched: boolean
+  /** The switch to the lower track is thrown. */
+  switched: boolean
+  /** Ticks before the lever can be bonked again. */
+  leverRest: number
+  /** The route taken past the fork: null until the cart reaches it. */
+  lower: boolean | null
+  /** Seed sails are up (Orchard Takes Flight). */
+  flying: boolean
+  /** Lever bonks this ride, for the HUD and tests. */
+  bonks: number
 }
 
 type FoeKind =
@@ -563,6 +600,16 @@ const PIER_FREEBOARD = 4
 const PIER_DEPTH = 22
 /** A drifting ride raft's deck stands this far above the water it floats on. */
 const RAFT_FREEBOARD = 4
+/** Windfall Ridge's orchard cart is three tiles wide. */
+const CART_WIDTH = TILE * 3
+/** Orchard Takes Flight: lift-off, sail drift and duck-sink rates (px/tick). */
+const SAIL_LIFTOFF = 0.9
+const SAIL_RISE = 0.6
+/** A deck that sinks faster than 0.6 px/tick drops its rider; sails stay under. */
+const SAIL_SINK = 0.5
+const SAIL_GLIDE = 0.55
+/** How far a wall moss lantern lights the tunnel around it. */
+const SCONCE_GLOW = 76
 type GhostFleet = NonNullable<NonNullable<StageDef['wildwater']>['fleet']>
 /** Ghost Fleet Sails: how fast a ship sinks, and how far before it is gone. */
 const GHOST_SINK = 0.8
@@ -1046,6 +1093,28 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The stock on which Madame Pressure last re-pressurized a missed pick. */
   cottageRetry = 0
   private cottageNoticeUntil = 0
+  /** World 3 courses cleared when a Beekeeper's Cottage round last paid out. */
+  beekeeper = 0
+  honeyRun = false
+  /** The honey round under way in the Beekeeper's Cottage. */
+  honeyRound: {
+    frame: number
+    schedule: readonly HoneyLantern[]
+    next: number
+    falling: { x: number; y: number }[]
+    splats: { x: number; until: number }[]
+    caught: number
+    missed: number
+    /** Whether this round can pay: stocked, and room in the Tool Roll. */
+    paying: boolean
+  } | null = null
+  /** What the last honey round paid, for the results banner. */
+  honeyOutcome: {
+    caught: number
+    lives: number
+    item: PlumberTool | null
+    result: 'paid' | 'quiet' | 'full'
+  } | null = null
   secrets = new Set<string>()
   deaths = 0
   private playFrames = 0
@@ -1222,8 +1291,15 @@ export class PlumberRun implements ArcadeGameInstance {
     endX: number
     speed: number
     launched: boolean
-    cartEndY?: number
   } | null = null
+  /** Windfall Ridge's orchard carts, one per rail line. */
+  orchardCarts: OrchardCart[] = []
+  private snags: CartSnag[] = []
+  private mossSconces: NonNullable<StageDef['mossSconces']> = []
+  private darkZones: NonNullable<StageDef['darkZones']> = []
+  private storm = false
+  private cartLines: CartLine[] = []
+  private cartStations: NonNullable<StageDef['cartStations']> = []
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
   /**
@@ -1487,6 +1563,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.spareHeart = slot?.spareHeart === true
     this.cottage = slot?.cottage ?? 0
     this.cottageRetry = slot?.cottageRetry ?? 0
+    this.beekeeper = slot?.beekeeper ?? 0
     this.secrets = new Set(slot?.secrets ?? [])
     this.deaths = slot?.deaths ?? 0
     this.worldWatch = null
@@ -1544,6 +1621,7 @@ export class PlumberRun implements ArcadeGameInstance {
       ...(this.spareHeart ? { spareHeart: true as const } : {}),
       ...(this.cottage ? { cottage: this.cottage } : {}),
       ...(this.cottageRetry ? { cottageRetry: this.cottageRetry } : {}),
+      ...(this.beekeeper ? { beekeeper: this.beekeeper } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
       ...extra,
     }
@@ -1859,6 +1937,12 @@ export class PlumberRun implements ArcadeGameInstance {
       this.setMode('intro', 150)
       return
     }
+    if (node.id === BEEKEEPERS_COTTAGE.code) {
+      this.sound.play('level')
+      this.loadDef(BEEKEEPERS_COTTAGE)
+      this.setMode('intro', 150)
+      return
+    }
     const optional = optionalCourseAtNode(node.id)
     if (optional) {
       this.sound.play('level')
@@ -2080,8 +2164,10 @@ export class PlumberRun implements ArcadeGameInstance {
     const last = this.stageIndex + 1 >= CAMPAIGN.length
     if (this.autopilot)
       return this.beginDemoStage(last ? 0 : this.stageIndex + 1)
-    if (this.cottageRun) {
-      this.mapNodeId = TINKERS_COTTAGE.code
+    if (this.cottageRun || this.honeyRun) {
+      this.mapNodeId = (
+        this.honeyRun ? BEEKEEPERS_COTTAGE : TINKERS_COTTAGE
+      ).code
       return this.enterMap()
     }
     const node = stageNode(this.stage.code)
@@ -2148,6 +2234,21 @@ export class PlumberRun implements ArcadeGameInstance {
     this.chapelCacheRun = def.chapelCache === true
     this.cottageRun = def === TINKERS_COTTAGE
     this.cottageOutcome = null
+    this.honeyRun = def === BEEKEEPERS_COTTAGE
+    this.honeyOutcome = null
+    this.honeyRound = this.honeyRun
+      ? {
+          frame: 0,
+          schedule: honeyLanterns(this.worldThreeClears),
+          next: 0,
+          falling: [],
+          splats: [],
+          caught: 0,
+          missed: 0,
+          paying:
+            this.honeyStocked && this.toolRoll.length < TOOL_ROLL_CAPACITY,
+        }
+      : null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
     this.fermentDoors = def.fermentDoors === true
@@ -2261,7 +2362,8 @@ export class PlumberRun implements ArcadeGameInstance {
       })
     }
     this.raftRide = null
-    const ride = def.cartRide ?? def.raftRide
+    this.loadOrchardCarts(def)
+    const ride = def.raftRide
     if (ride && !this.autopilot) {
       const x = ride.from * TILE
       const y = ride.row * TILE - RAFT_FREEBOARD
@@ -2282,20 +2384,13 @@ export class PlumberRun implements ArcadeGameInstance {
         endX: (ride.to - 2) * TILE,
         speed: ride.speed,
         launched: false,
-        cartEndY: def.cartRide
-          ? def.cartRide.endRow * TILE - RAFT_FREEBOARD
-          : undefined,
       }
     } else if (ride) {
       // The autopilot and attract demo hop a line of fixed piers instead,
       // since they never wait aboard a moving deck.
       for (let col = ride.from + 2; col <= ride.to - 3; col += 4) {
         const x = col * TILE
-        const progress = (col - ride.from) / (ride.to - 2 - ride.from)
-        const row = def.cartRide
-          ? ride.row + (def.cartRide.endRow - ride.row) * progress
-          : ride.row
-        const y = row * TILE - RAFT_FREEBOARD
+        const y = ride.row * TILE - RAFT_FREEBOARD
         this.platforms.push({
           kind: 'pier',
           x,
@@ -3046,6 +3141,212 @@ export class PlumberRun implements ArcadeGameInstance {
     return null
   }
 
+  /**
+   * Windfall Ridge: a cart waits at each line's first rail point. The
+   * autopilot and attract demo hop fixed decks along the rails instead,
+   * since they never wait aboard a moving cart, and meet no snags.
+   */
+  private loadOrchardCarts(def: StageDef) {
+    this.orchardCarts = []
+    this.cartLines = def.cartLines ?? []
+    this.snags = this.autopilot ? [] : (def.snags ?? [])
+    this.mossSconces = def.mossSconces ?? []
+    this.darkZones = def.darkZones ?? []
+    this.storm = def.storm === true
+    this.cartStations = def.cartStations ?? []
+    for (const line of this.cartLines) {
+      const first = line.rails[0]!
+      const last = line.rails[line.rails.length - 1]!
+      if (this.autopilot) {
+        for (let col = first.col + 2; col <= last.col - 3; col += 4) {
+          const x = col * TILE
+          const y = railRowAt(line.rails, col + 1) * TILE
+          this.platforms.push({
+            kind: 'pier',
+            x,
+            y,
+            w: TILE * 2,
+            baseX: x,
+            baseY: y,
+            sign: 0,
+            dx: 0,
+            dy: 0,
+          })
+        }
+        continue
+      }
+      const x = first.col * TILE
+      const y = railRowAt(line.rails, first.col + 1.5) * TILE
+      const deck: Platform = {
+        kind: 'cart',
+        x,
+        y,
+        w: CART_WIDTH,
+        baseX: x,
+        baseY: y,
+        sign: 0,
+        dx: 0,
+        dy: 0,
+      }
+      this.platforms.push(deck)
+      this.orchardCarts.push({
+        line,
+        deck,
+        endX: last.col * TILE - CART_WIDTH,
+        launched: false,
+        switched: false,
+        leverRest: 0,
+        lower: null,
+        flying: false,
+        bonks: 0,
+      })
+    }
+  }
+
+  /** The deck's height on its rails (the lower track past a thrown switch). */
+  private cartRailY(cart: OrchardCart, x: number): number {
+    const col = (x + CART_WIDTH / 2) / TILE
+    const branch = cart.line.switch?.rails
+    const lower =
+      !!branch &&
+      cart.lower === true &&
+      col >= branch[0]!.col &&
+      col <= branch[branch.length - 1]!.col
+    return railRowAt(lower ? branch : cart.line.rails, col) * TILE
+  }
+
+  /**
+   * She sets a cart rolling by standing on it; from then on it runs to its
+   * end station whether or not she stays aboard. Boarded while Orchard
+   * Takes Flight runs, it raises seed sails for the whole ride.
+   */
+  private rollCart(cart: OrchardCart) {
+    const p = cart.deck
+    if (!cart.launched) {
+      if (this.riding !== p) return
+      cart.launched = true
+      const sails = this.wildwaterActive ? this.wildwater?.seedSails : undefined
+      cart.flying = !!sails && this.orchardCarts[sails.line] === cart
+      this.sound.play(cart.flying ? 'extra' : 'blip')
+    }
+    p.x = Math.min(cart.endX, p.x + cart.line.speed)
+    const fork = cart.line.switch?.rails[0]
+    if (fork && cart.lower === null && p.x + CART_WIDTH / 2 >= fork.col * TILE)
+      cart.lower = cart.switched
+    const rail = this.cartRailY(cart, p.x)
+    p.y = cart.flying ? this.sailCart(cart, rail) : rail
+  }
+
+  /**
+   * A seed-sailed cart lifts into its band, drifts up on the sails, sinks
+   * while its rider ducks, and from the landing column glides down to meet
+   * its rails at the end station.
+   */
+  private sailCart(cart: OrchardCart, rail: number): number {
+    const sails = this.wildwater?.seedSails
+    const p = cart.deck
+    if (!sails || p.x >= cart.endX) return rail
+    if (p.x + CART_WIDTH / 2 >= sails.landing * TILE) {
+      const ticks = Math.max(1, (cart.endX - p.x) / cart.line.speed)
+      return p.y + Math.min(SAIL_GLIDE, (rail - p.y) / ticks)
+    }
+    const top = sails.top * TILE
+    const bottom = sails.bottom * TILE
+    if (p.y > bottom) return Math.max(bottom, p.y - SAIL_LIFTOFF)
+    const sink = this.riding === p && this.ducking
+    return Math.max(
+      top,
+      Math.min(bottom, p.y + (sink ? SAIL_SINK : -SAIL_RISE)),
+    )
+  }
+
+  /** A snag's hurt box, by its rails at its column. */
+  snagBox(snag: CartSnag): { x0: number; x1: number; y0: number; y1: number } {
+    const line = this.cartLines[snag.line]!
+    const rails = snag.lower ? line.switch!.rails : line.rails
+    const deck = railRowAt(rails, snag.col + 0.5) * TILE
+    const x0 = snag.col * TILE + 3
+    return snag.kind === 'bough'
+      ? { x0, x1: x0 + 10, y0: deck - 14, y1: deck - 4 }
+      : { x0, x1: x0 + 10, y0: deck - 34, y1: deck - 16 }
+  }
+
+  /** This stage's storm snags (none for the autopilot). */
+  get cartSnags(): readonly CartSnag[] {
+    return this.snags
+  }
+
+  /** Storm clouds that hurt while a seed-sailed cart flies. */
+  get stormClouds(): { col: number; top: number; bottom: number }[] {
+    const sails = this.wildwater?.seedSails
+    if (!sails || !this.orchardCarts.some((cart) => cart.flying)) return []
+    return sails.clouds
+  }
+
+  /**
+   * Windfall Ridge each tick: a rising jump that bonks a switch lever's flag
+   * throws (or unthrows) the switch before its cart reaches the fork, and a
+   * storm snag or flying cloud that touches her hurts.
+   */
+  private updateOrchard() {
+    if (!this.cartLines.length) return
+    const hero = this.hero
+    const top = this.heroTop
+    const bottom = hero.y + TALL
+    const touches = (x0: number, x1: number, y0: number, y1: number) =>
+      hero.x + HALF > x0 && hero.x - HALF < x1 && bottom > y0 && top < y1
+    for (const cart of this.orchardCarts) {
+      if (cart.leverRest) cart.leverRest--
+      const lever = cart.line.switch?.lever
+      if (
+        !lever ||
+        hero.vy >= 0 ||
+        cart.leverRest ||
+        cart.lower !== null ||
+        !touches(
+          lever.col * TILE,
+          (lever.col + 1) * TILE,
+          lever.row * TILE,
+          (lever.row + 1) * TILE,
+        )
+      )
+        continue
+      cart.switched = !cart.switched
+      cart.leverRest = 20
+      cart.bonks++
+      hero.vy = 0.5
+      this.sound.play('pop')
+    }
+    for (const snag of this.snags) {
+      const box = this.snagBox(snag)
+      if (touches(box.x0, box.x1, box.y0, box.y1)) return this.hurt(-1)
+    }
+    for (const cloud of this.stormClouds)
+      if (
+        touches(
+          cloud.col * TILE,
+          (cloud.col + 2) * TILE,
+          cloud.top * TILE,
+          (cloud.bottom + 1) * TILE,
+        )
+      )
+        return this.hurt(-1)
+  }
+
+  /** Whether she stands inside one of the stage's dark tunnels. */
+  private inDarkZone(): boolean {
+    if (!this.darkZones.length) return false
+    const col = Math.floor(this.hero.x / TILE)
+    const row = Math.floor((this.hero.y + TALL / 2) / TILE)
+    return this.darkZones.some(
+      (zone) =>
+        col >= zone.from &&
+        col <= zone.to &&
+        row >= zone.top &&
+        row <= zone.bottom,
+    )
+  }
+
   private updatePlatforms() {
     const t = this.tick
     this.updateWaterspout()
@@ -3056,6 +3357,10 @@ export class PlumberRun implements ArcadeGameInstance {
       const oy = p.y
       if (p.kind === 'spout') this.moveSpoutDeck(p)
       if (p.kind === 'ghost' && fleet) this.sailGhostShip(p, fleet)
+      if (p.kind === 'cart') {
+        const cart = this.orchardCarts.find((c) => c.deck === p)
+        if (cart) this.rollCart(cart)
+      }
       if (p.kind === 'pier')
         p.y =
           this.riding === p && this.piersSink
@@ -3276,6 +3581,8 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private startBufferedJump() {
+    // A jump from a rolling orchard cart keeps the cart's speed.
+    if (this.riding?.kind === 'cart') this.hero.vx += this.riding.dx
     this.hero.vy = this.power === 'springstep' ? SPRING_JUMP : JUMP
     this.ground = false
     this.riding = null
@@ -3611,6 +3918,10 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private updatePlay(keys: InputFrame) {
     if (this.upsideParlour) return this.updateCeilingLoop(keys)
+    if (this.honeyRun) {
+      this.updateHoneyRound()
+      if (this.mode !== 'play') return
+    }
     this.updatePlatforms()
     this.updateLowTide()
     this.updateReservoir()
@@ -3873,6 +4184,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.collectWildPearl()
     this.collectTokens()
     this.collectPickups()
+    this.updateOrchard()
     this.updateKeys()
     this.updateFruits()
     this.updatePresses()
@@ -4567,11 +4879,96 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** World 1 courses cleared so far: each new one restocks the cottage. */
   get worldOneClears(): number {
+    return this.worldClears(1)
+  }
+
+  /** World 3 courses cleared so far: each new one restocks the beehives. */
+  get worldThreeClears(): number {
+    return this.worldClears(3)
+  }
+
+  private worldClears(world: number): number {
     const cleared = new Set([...this.done, ...this.secrets])
-    return worldMap(1).nodes.filter(
+    return worldMap(world).nodes.filter(
       (node) =>
         node.kind !== 'start' && node.kind !== 'bonus' && cleared.has(node.id),
     ).length
+  }
+
+  /** The beehives are full: a World 3 course cleared since the last paid round. */
+  get honeyStocked(): boolean {
+    return this.worldThreeClears > this.beekeeper
+  }
+
+  /**
+   * One frame of the honey round: lanterns drop from the hive vents on the
+   * seeded beat, a lantern that meets the jar over her head is caught, and one
+   * that reaches the floorboards splats. When the round's time is up and the
+   * last lantern has landed, it pays out and shows the results.
+   */
+  private updateHoneyRound() {
+    const round = this.honeyRound
+    if (!round) return
+    round.frame++
+    const due = round.schedule[round.next]
+    if (due && round.frame >= due.at) {
+      round.falling.push({ x: HONEY_VENT_X[due.vent]!, y: HONEY_CEILING_Y + 6 })
+      round.next++
+    }
+    const hero = this.hero
+    const mouth = hero.y - HONEY_JAR_TALL
+    round.falling = round.falling.filter((lantern) => {
+      lantern.y += HONEY_FALL_SPEED
+      const inJar =
+        Math.abs(lantern.x - hero.x) <= HONEY_CATCH &&
+        lantern.y >= mouth - 4 &&
+        lantern.y <= mouth + 8
+      if (inJar) {
+        round.caught++
+        this.sound.play('pickup')
+        return false
+      }
+      if (lantern.y + 5 < HONEY_FLOOR_Y) return true
+      round.missed++
+      round.splats.push({ x: lantern.x, until: this.tick + 40 })
+      return false
+    })
+    round.splats = round.splats.filter((splat) => splat.until > this.tick)
+    if (
+      round.frame >= HONEY_ROUND_FRAMES &&
+      round.next >= round.schedule.length &&
+      !round.falling.length
+    )
+      this.finishHoneyRound()
+  }
+
+  /** Pay the round (once per stock, as in Tinker's Cottage) and show it. */
+  private finishHoneyRound() {
+    const round = this.honeyRound!
+    const caught = round.caught
+    if (!round.paying) {
+      this.honeyOutcome = {
+        caught,
+        lives: 0,
+        item: null,
+        result: this.honeyStocked ? 'full' : 'quiet',
+      }
+      playPlumberCue(this.sound, 'portal')
+    } else {
+      const lives = honeyLives(caught)
+      const item: PlumberTool | null =
+        caught >= HONEY_STRONG && this.toolRoll.length < TOOL_ROLL_CAPACITY
+          ? 'spare-heart'
+          : null
+      this.lives = Math.min(99, this.lives + lives)
+      if (item) this.toolRoll.push(item)
+      this.beekeeper = this.worldThreeClears
+      this.honeyOutcome = { caught, lives, item, result: 'paid' }
+      if (lives || item) playPlumberCue(this.sound, 'extraLife')
+      else this.sound.play('warn')
+    }
+    this.clearExit = 'normal'
+    this.setMode('clear', 200)
   }
 
   /** The cottage has a prize waiting: a World 1 course cleared since her last pick. */
@@ -6954,7 +7351,10 @@ export class PlumberRun implements ArcadeGameInstance {
         if (!foe.carry && !foe.timer && Math.abs(dx) < 70 && dy > 20) {
           // A rider on a drifting deck is led by where the deck will carry
           // her by the time the dive arrives.
-          const drift = this.riding?.kind === 'drift' ? this.riding.dx : 0
+          const drift =
+            this.riding?.kind === 'drift' || this.riding?.kind === 'cart'
+              ? this.riding.dx
+              : 0
           const aim = dx + (drift * Math.hypot(dx, dy)) / 2.6
           const d = Math.hypot(aim, dy) || 1
           foe.state = 'swoop'
@@ -8091,6 +8491,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const optional = optionalCourse(this.stage.code)
     if (this.customLevel) this.loadDef(this.customLevel)
     else if (this.cottageRun) this.loadDef(TINKERS_COTTAGE)
+    else if (this.honeyRun) this.loadDef(BEEKEEPERS_COTTAGE)
     else if (optional)
       this.loadDef(
         (this.chapelCacheRun && chapelCacheCourse(this.stage.code)) || optional,
@@ -8600,20 +9001,15 @@ export class PlumberRun implements ArcadeGameInstance {
       p.kind === 'cargo' ||
       p.kind === 'pier' ||
       p.kind === 'spout' ||
-      p.kind === 'ghost'
+      p.kind === 'ghost' ||
+      p.kind === 'cart'
     )
       return { x: p.x, y: p.y }
-    if (p.kind === 'drift') {
-      const ride = this.raftRide
-      if (ride?.raft === p && ride.cartEndY !== undefined) {
-        const fraction = (p.x - p.baseX) / (ride.endX - p.baseX)
-        return { x: p.x, y: p.baseY + fraction * (ride.cartEndY - p.baseY) }
-      }
+    if (p.kind === 'drift')
       return {
         x: p.x,
         y: p.baseY + 2 * Math.sin((t * Math.PI * 2) / 150),
       }
-    }
     if (p.kind === 'raft')
       return {
         x: p.baseX,
@@ -8940,6 +9336,8 @@ export class PlumberRun implements ArcadeGameInstance {
         if (this.mode === 'intro') this.renderIntro(g)
         if (this.mode === 'clear' && this.cottageRun)
           this.renderBanner(g, ...this.cottageBanner())
+        else if (this.mode === 'clear' && this.honeyRun)
+          this.renderBanner(g, ...this.honeyBanner())
         else if (
           this.mode === 'play' &&
           this.cottageRun &&
@@ -9876,6 +10274,147 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  private honeyIntro(): string {
+    if (!this.honeyStocked) return 'THE HIVES ARE RESTING · CLEAR A NEW COURSE'
+    if (this.toolRoll.length >= TOOL_ROLL_CAPACITY)
+      return 'TOOL ROLL FULL · A PRACTICE ROUND'
+    return `CATCH HONEY LANTERNS · 1-UP PER 5 · ${HONEY_STRONG} FOR A SPARE HEART`
+  }
+
+  private honeyBanner(): [string, string] {
+    const outcome = this.honeyOutcome
+    const caught = outcome?.caught ?? 0
+    if (outcome?.result === 'full')
+      return [
+        `${caught} CAUGHT`,
+        'Tool roll full: a practice round. Use an item, then come back.',
+      ]
+    if (outcome?.result !== 'paid')
+      return [
+        `${caught} CAUGHT`,
+        'The hives are resting. Clear a new World 3 course to refill them.',
+      ]
+    const prizes = [
+      ...(outcome.lives ? [`1-UP ×${outcome.lives}`] : []),
+      ...(outcome.item ? ['SPARE HEART ADDED TO THE TOOL ROLL'] : []),
+    ]
+    return [
+      `${caught} CAUGHT!`,
+      prizes.length
+        ? prizes.join(' · ')
+        : 'Only sticky floorboards. Clear a new course to refill the hives.',
+    ]
+  }
+
+  /**
+   * The cottage's warm honey wash, the hive vents along the ceiling, the
+   * lanterns falling from them and the splats of missed ones (code-drawn
+   * until painted art arrives).
+   */
+  private renderHoneyCottage(g: CanvasRenderingContext2D) {
+    const round = this.honeyRound
+    g.save()
+    g.fillStyle = 'rgba(122, 74, 22, 0.42)'
+    g.fillRect(
+      TILE,
+      HONEY_CEILING_Y,
+      28 * TILE,
+      HONEY_FLOOR_Y - HONEY_CEILING_Y,
+    )
+    g.strokeStyle = 'rgba(255, 214, 120, 0.12)'
+    g.lineWidth = 1
+    for (let x = 2 * TILE; x < 29 * TILE; x += 2 * TILE) {
+      g.beginPath()
+      g.moveTo(x, HONEY_CEILING_Y)
+      g.lineTo(x, HONEY_FLOOR_Y)
+      g.stroke()
+    }
+    const next = round?.schedule[round.next]
+    HONEY_VENT_X.forEach((x, vent) => {
+      g.fillStyle = '#5a3a16'
+      g.fillRect(x - 14, HONEY_CEILING_Y - 2, 28, 10)
+      g.fillStyle = '#e8b04a'
+      for (let i = 0; i < 3; i++) {
+        const hx = x - 8 + i * 8
+        g.beginPath()
+        for (let k = 0; k < 6; k++) {
+          const a = (Math.PI / 3) * k
+          const px = hx + Math.cos(a) * 3.5
+          const py = HONEY_CEILING_Y + 3 + Math.sin(a) * 3.5
+          if (k) g.lineTo(px, py)
+          else g.moveTo(px, py)
+        }
+        g.closePath()
+        g.fill()
+      }
+      const warning =
+        round &&
+        next?.vent === vent &&
+        next.at - round.frame < 24 &&
+        Math.floor(this.tick / 4) % 2 === 0
+      if (warning) {
+        g.fillStyle = 'rgba(255, 236, 160, 0.9)'
+        g.fillRect(x - 2, HONEY_CEILING_Y + 9, 4, 4)
+      }
+    })
+    for (const lantern of round?.falling ?? [])
+      this.drawHoneyLantern(g, lantern.x, lantern.y)
+    for (const splat of round?.splats ?? []) {
+      const fade = Math.max(0, (splat.until - this.tick) / 40)
+      g.fillStyle = `rgba(232, 168, 52, ${0.85 * fade})`
+      g.beginPath()
+      g.ellipse(splat.x, HONEY_FLOOR_Y - 1, 10, 3, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillRect(splat.x - 13, HONEY_FLOOR_Y - 4, 3, 3)
+      g.fillRect(splat.x + 10, HONEY_FLOOR_Y - 5, 3, 3)
+    }
+    g.restore()
+  }
+
+  /** A honey lantern: a glowing amber drop in a little brass cage. */
+  private drawHoneyLantern(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = 'rgba(255, 210, 110, 0.28)'
+    g.beginPath()
+    g.arc(x, y, 10, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#f2a93b'
+    g.beginPath()
+    g.ellipse(x, y + 1, 5, 6, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#fff1b8'
+    g.fillRect(x - 2, y - 2, 2, 3)
+    g.strokeStyle = '#7a5a1e'
+    g.lineWidth = 1.5
+    g.beginPath()
+    g.moveTo(x - 5, y - 5)
+    g.lineTo(x + 5, y - 5)
+    g.moveTo(x, y - 5)
+    g.lineTo(x, y - 8)
+    g.stroke()
+  }
+
+  /** The jar she holds over her head for the whole round. */
+  private renderHoneyJar(g: CanvasRenderingContext2D) {
+    const x = this.hero.x
+    const bottom = this.hero.y - 1
+    const top = bottom - HONEY_JAR_TALL + 2
+    const fill = Math.min(1, (this.honeyRound?.caught ?? 0) / HONEY_STRONG)
+    g.save()
+    g.fillStyle = 'rgba(214, 240, 248, 0.45)'
+    g.fillRect(x - 9, top, 18, bottom - top)
+    if (fill > 0) {
+      const level = (bottom - top - 2) * fill
+      g.fillStyle = '#f2a93b'
+      g.fillRect(x - 8, bottom - 1 - level, 16, level)
+    }
+    g.strokeStyle = '#e9f6fa'
+    g.lineWidth = 1.5
+    g.strokeRect(x - 9, top, 18, bottom - top)
+    g.fillStyle = '#9a6a2a'
+    g.fillRect(x - 10, top - 2, 20, 2)
+    g.restore()
+  }
+
   private renderIntro(g: CanvasRenderingContext2D) {
     const vistaPath =
       !this.customLevel && !this.endless && !this.highContrast
@@ -9923,13 +10462,15 @@ export class PlumberRun implements ArcadeGameInstance {
             ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
             : this.cottageRun
               ? this.cottageIntro()
-              : this.chapelCacheRun
-                ? this.toolRoll.length < TOOL_ROLL_CAPACITY
-                  ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
-                  : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
-                : chapelCourse(this.stage.code)
-                  ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
-                  : `${this.displayName}  ×${this.lives}`,
+              : this.honeyRun
+                ? this.honeyIntro()
+                : this.chapelCacheRun
+                  ? this.toolRoll.length < TOOL_ROLL_CAPACITY
+                    ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
+                    : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
+                  : chapelCourse(this.stage.code)
+                    ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
+                    : `${this.displayName}  ×${this.lives}`,
       W / 2,
       172,
       12,
@@ -10270,7 +10811,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const max = Math.max(1, this.stage.cols * TILE - W)
     this.plate(
       g,
-      optionalCourse(this.stage.code) || this.cottageRun
+      optionalCourse(this.stage.code) || this.cottageRun || this.honeyRun
         ? `${this.world}-1`
         : this.stage.code,
       this.camera / max,
@@ -10299,6 +10840,7 @@ export class PlumberRun implements ArcadeGameInstance {
     g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
     if (this.cottageRun) this.renderCottagePipes(g)
     if (this.cottageRun && this.cottageKeeper) this.renderCottageKeeper(g)
+    if (this.honeyRun) this.renderHoneyCottage(g)
     if (this.stage.code === '2-1' && this.rainBarrel && !this.highContrast)
       drawSprite(
         g,
@@ -10415,6 +10957,7 @@ export class PlumberRun implements ArcadeGameInstance {
             ? 'cheer'
             : null,
       )
+    if (this.honeyRun) this.renderHoneyJar(g)
     this.renderSpecial(g, true)
     g.restore()
     if (this.stage.snow) {
@@ -10429,6 +10972,7 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(x, y, i % 5 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2)
       }
     }
+    if (this.storm && !this.inDarkZone()) this.renderRain(g)
     if (this.darknessActive) this.renderDark(g)
     this.renderFireflies(g)
     this.renderRoomMask(g)
@@ -10813,7 +11357,9 @@ export class PlumberRun implements ArcadeGameInstance {
   get darknessActive(): boolean {
     return (
       this.lampOutActive ||
-      (this.stage.dark && !(this.wildwaterActive && this.wildwater?.lightsOn))
+      (this.stage.dark &&
+        !(this.wildwaterActive && this.wildwater?.lightsOn)) ||
+      this.inDarkZone()
     )
   }
 
@@ -10893,6 +11439,13 @@ export class PlumberRun implements ArcadeGameInstance {
         light(foe.x - cam, foe.y - 12, foe.state === 'flat' ? 34 : 72, 0.95)
     for (const glow of this.lanternGlows())
       light(glow.x - cam, glow.y, glow.r, 1)
+    for (const sconce of this.mossSconces)
+      light(
+        (sconce.col + 0.5) * TILE - cam,
+        sconce.row * TILE + 8,
+        SCONCE_GLOW,
+        0.95,
+      )
     for (const token of this.tokensOnMap)
       if (!token.taken) light(token.x - cam, token.y, 16, 0.8)
     for (const flag of this.checkpoints)
@@ -11282,8 +11835,13 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderThings(g: CanvasRenderingContext2D) {
     const t = this.tick
+    this.renderOrchardTrack(g)
     for (const p of this.platforms) {
       if (p.kind === 'lantern' || p.kind === 'cargo') continue
+      if (p.kind === 'cart') {
+        this.renderOrchardCart(g, p)
+        continue
+      }
       if (p.kind === 'planter') {
         const fixed = this.wildwaterActive && this.wildwater?.greenhouseSpin
         const center = p.x + p.w / 2
@@ -11859,42 +12417,279 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  /**
+   * Windfall Ridge's rails on their trestles (and the lower track), the
+   * switch lever and fork sign, wall moss lanterns, storm snags and, while a
+   * cart flies, the storm clouds. All code-drawn.
+   */
+  private renderOrchardTrack(g: CanvasRenderingContext2D) {
+    if (!this.cartLines.length) return
+    const left = this.camera - TILE * 2
+    const right = this.camera + W + TILE * 2
+    const floor = this.stage.rows * TILE
+    for (const station of this.cartStations) {
+      const x0 = station.from * TILE
+      const x1 = (station.to + 1) * TILE
+      if (x1 < left || x0 > right) continue
+      const ground = station.row * TILE
+      const eaves = ground - TILE * 4
+      g.fillStyle = '#5a3d27'
+      for (const x of [x0 + 4, x1 - 8]) g.fillRect(x, eaves, 4, ground - eaves)
+      g.fillStyle = '#8c3b2e'
+      g.beginPath()
+      g.moveTo(x0 - 8, eaves)
+      g.lineTo((x0 + x1) / 2, eaves - 18)
+      g.lineTo(x1 + 8, eaves)
+      g.closePath()
+      g.fill()
+      g.fillStyle = '#b4553f'
+      g.fillRect(x0 - 8, eaves - 2, x1 - x0 + 16, 4)
+      this.text(g, station.name, (x0 + x1) / 2, eaves + 16, 10, '#ffe2a1')
+      g.fillStyle = '#9b573d'
+      g.fillRect(x0 + 12, ground - 10, 14, 10)
+      g.fillStyle = '#c0392b'
+      for (const dx of [16, 22]) {
+        g.beginPath()
+        g.arc(x0 + dx, ground - 11, 3, 0, Math.PI * 2)
+        g.fill()
+      }
+    }
+    const drawRails = (rails: CartLine['rails'], color: string) => {
+      g.strokeStyle = '#4a3423'
+      g.lineWidth = 3
+      for (let col = rails[0]!.col; col < rails[rails.length - 1]!.col; col++) {
+        const x = col * TILE + TILE / 2
+        if (x < left || x > right) continue
+        const y = railRowAt(rails, col + 0.5) * TILE + TILE
+        if (col % 3 === 0) {
+          let bottom = y
+          while (
+            bottom < floor &&
+            !this.solidAt(col, Math.floor(bottom / TILE))
+          )
+            bottom += TILE
+          g.beginPath()
+          g.moveTo(x, y)
+          g.lineTo(x, Math.min(floor, bottom))
+          g.stroke()
+        }
+        g.fillStyle = '#6d4c33'
+        g.fillRect(x - 5, y, 10, 3)
+      }
+      g.strokeStyle = color
+      g.lineWidth = 2
+      g.beginPath()
+      rails.forEach((point, i) => {
+        const y = point.row * TILE + TILE
+        if (i === 0) g.moveTo(point.col * TILE, y)
+        else g.lineTo(point.col * TILE, y)
+      })
+      g.stroke()
+    }
+    this.cartLines.forEach((line, index) => {
+      drawRails(line.rails, '#d9b27a')
+      const branch = line.switch
+      if (!branch) return
+      drawRails(branch.rails, '#9fc7a2')
+      const cart = this.orchardCarts[index]
+      const thrown = cart ? (cart.lower ?? cart.switched) : false
+      const lever = branch.lever
+      const lx = lever.col * TILE + TILE / 2
+      const ly = lever.row * TILE
+      const base = railRowAt(line.rails, lever.col + 0.5) * TILE + TILE
+      g.strokeStyle = '#3c3544'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(lx - 10, base)
+      g.lineTo(lx - 10, ly - 4)
+      g.lineTo(lx, ly - 4)
+      g.lineTo(lx, ly + 2)
+      g.stroke()
+      g.fillStyle = thrown ? '#7fd38f' : '#e2574c'
+      g.beginPath()
+      g.moveTo(lx - 6, ly + 2)
+      g.lineTo(lx + 6, ly + 2)
+      g.lineTo(lx + (thrown ? -2 : 2), ly + 14)
+      g.closePath()
+      g.fill()
+      g.fillStyle = '#fff4d5'
+      g.fillRect(lx - 1, ly + 4, 2, 6)
+      const fork = branch.rails[0]!
+      const fx = fork.col * TILE
+      const fy = fork.row * TILE - 30
+      g.fillStyle = '#5a3d27'
+      g.fillRect(fx - 1, fy, 2, 30)
+      this.text(g, thrown ? '▼' : '▶', fx, fy - 1, 12, '#ffe2a1')
+      if (!cart || cart.lower === null)
+        this.text(g, 'JUMP · LOWER TRACK', lx, ly - 10, 9, '#ffe2a1')
+    })
+    for (const sconce of this.mossSconces) {
+      const x = sconce.col * TILE + TILE / 2
+      if (x < left || x > right) continue
+      const y = sconce.row * TILE + 8
+      g.fillStyle = '#2d2a33'
+      g.fillRect(x - 1, y + 4, 2, 7)
+      g.fillRect(x - 5, y + 10, 10, 2)
+      g.fillStyle = 'rgba(152, 238, 122, 0.35)'
+      g.beginPath()
+      g.arc(x, y, 9, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = '#b9f48a'
+      g.beginPath()
+      g.ellipse(x, y, 4, 5, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = '#4c8a3c'
+      g.fillRect(x - 4, y - 6, 8, 2)
+    }
+    for (const snag of this.snags) {
+      const box = this.snagBox(snag)
+      if (box.x1 < left || box.x0 > right) continue
+      const cx = (box.x0 + box.x1) / 2
+      if (snag.kind === 'bough') {
+        g.fillStyle = '#6b4329'
+        g.fillRect(box.x0 - 4, box.y0 + 2, box.x1 - box.x0 + 8, 7)
+        g.fillStyle = '#a0704a'
+        g.fillRect(box.x0 - 4, box.y0 + 2, box.x1 - box.x0 + 8, 2)
+        g.fillStyle = '#58913f'
+        for (const dx of [-7, 0, 7]) {
+          g.beginPath()
+          g.ellipse(cx + dx, box.y0 + 1, 4, 3, dx / 10, 0, Math.PI * 2)
+          g.fill()
+        }
+      } else {
+        g.strokeStyle = '#6b4329'
+        g.lineWidth = 3
+        g.beginPath()
+        g.moveTo(cx - 8, box.y0 - 18)
+        g.quadraticCurveTo(cx + 4, box.y0, cx, box.y1 - 4)
+        g.stroke()
+        g.fillStyle = '#58913f'
+        for (const dy of [0, 7, 13]) {
+          g.beginPath()
+          g.ellipse(
+            cx + (dy % 2 ? 4 : -4),
+            box.y0 + dy,
+            5,
+            3,
+            0,
+            0,
+            Math.PI * 2,
+          )
+          g.fill()
+        }
+      }
+    }
+    for (const cloud of this.stormClouds) {
+      const x = cloud.col * TILE
+      const y = cloud.top * TILE
+      const w = TILE * 2
+      const h = (cloud.bottom + 1 - cloud.top) * TILE
+      g.fillStyle = 'rgba(62, 58, 84, 0.92)'
+      for (const [dx, dy, r] of [
+        [0.3, 0.45, 0.42],
+        [0.7, 0.4, 0.45],
+        [0.5, 0.7, 0.4],
+      ] as const) {
+        g.beginPath()
+        g.ellipse(x + w * dx, y + h * dy, w * r, h * 0.38, 0, 0, Math.PI * 2)
+        g.fill()
+      }
+      g.strokeStyle = this.tick % 30 < 15 ? '#ffe36b' : '#c9b04f'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(x + w * 0.55, y + h * 0.5)
+      g.lineTo(x + w * 0.4, y + h * 0.75)
+      g.lineTo(x + w * 0.55, y + h * 0.75)
+      g.lineTo(x + w * 0.42, y + h)
+      g.stroke()
+    }
+  }
+
+  /** An orchard cart: a fruit bin on two wheels, seed sails up in flight. */
+  private renderOrchardCart(g: CanvasRenderingContext2D, p: Platform) {
+    const cart = this.orchardCarts.find((c) => c.deck === p)
+    if (cart?.flying) {
+      const mast = p.x + p.w / 2
+      g.strokeStyle = '#6d4c33'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(mast, p.y)
+      g.lineTo(mast, p.y - 44)
+      g.stroke()
+      const sway = Math.sin(this.tick / 14) * 3
+      g.fillStyle = 'rgba(246, 240, 214, 0.85)'
+      for (const side of [-1, 1]) {
+        g.beginPath()
+        g.ellipse(
+          mast + side * 14 + sway,
+          p.y - 44,
+          16,
+          9,
+          side * 0.3,
+          0,
+          Math.PI * 2,
+        )
+        g.fill()
+      }
+      g.strokeStyle = 'rgba(246, 240, 214, 0.9)'
+      g.lineWidth = 1
+      for (let k = -3; k <= 3; k++) {
+        g.beginPath()
+        g.moveTo(mast, p.y - 30)
+        g.lineTo(mast + k * 9 + sway, p.y - 52)
+        g.stroke()
+      }
+    }
+    g.fillStyle = '#c0392b'
+    for (const [dx, dy] of [
+      [6, -3],
+      [12, -5],
+      [18, -3],
+    ] as const) {
+      g.beginPath()
+      g.arc(p.x + dx, p.y + dy, 3.5, 0, Math.PI * 2)
+      g.fill()
+    }
+    g.fillStyle = '#9b573d'
+    g.fillRect(p.x, p.y, p.w, 10)
+    g.fillStyle = '#e3ae62'
+    g.fillRect(p.x, p.y, p.w, 3)
+    g.fillStyle = '#6e3a28'
+    for (let k = 8; k < p.w; k += 10) g.fillRect(p.x + k, p.y + 3, 2, 7)
+    for (const offset of [9, p.w - 9]) {
+      g.fillStyle = '#3c3544'
+      g.beginPath()
+      g.arc(p.x + offset, p.y + 12, 5, 0, Math.PI * 2)
+      g.fill()
+      g.strokeStyle = '#e3ae62'
+      g.lineWidth = 1
+      const spin = p.x / 5
+      g.beginPath()
+      g.moveTo(p.x + offset - Math.cos(spin) * 4, p.y + 12 - Math.sin(spin) * 4)
+      g.lineTo(p.x + offset + Math.cos(spin) * 4, p.y + 12 + Math.sin(spin) * 4)
+      g.stroke()
+    }
+  }
+
+  /** Wind-driven rain over a storm course (screen space). */
+  private renderRain(g: CanvasRenderingContext2D) {
+    g.fillStyle = 'rgba(36, 44, 72, 0.26)'
+    g.fillRect(0, 0, W, H)
+    g.strokeStyle = 'rgba(190, 214, 236, 0.45)'
+    g.lineWidth = 1
+    g.beginPath()
+    for (let i = 0; i < 60; i++) {
+      const x = ((i * 97 + this.tick * 5) % (W + 40)) - 20
+      const y = ((i * 61 + this.tick * 9) % (H + 20)) - 10
+      g.moveTo(x, y)
+      g.lineTo(x - 4, y + 9)
+    }
+    g.stroke()
+  }
+
   private renderDriftRaft(g: CanvasRenderingContext2D, p: Platform) {
     const ride = this.raftRide
     const moving = ride?.raft === p && ride.launched && p.x < ride.endX
-    if (ride?.raft === p && ride.cartEndY !== undefined) {
-      // Rails and wheels show the direction of descent even in the dark.
-      g.strokeStyle = '#bc9164'
-      g.lineWidth = 3
-      g.beginPath()
-      g.moveTo(p.baseX, p.baseY + 12)
-      g.lineTo(ride.endX + p.w, ride.cartEndY + 12)
-      g.stroke()
-      g.fillStyle = '#9b573d'
-      g.fillRect(p.x, p.y, p.w, 8)
-      g.fillStyle = '#e3ae62'
-      g.fillRect(p.x, p.y, p.w, 3)
-      for (const offset of [9, p.w - 9]) {
-        g.fillStyle = '#3c3544'
-        g.beginPath()
-        g.arc(p.x + offset, p.y + 10, 6, 0, Math.PI * 2)
-        g.fill()
-        g.strokeStyle = '#e3ae62'
-        g.lineWidth = 1
-        const spin = p.x / 6
-        g.beginPath()
-        g.moveTo(
-          p.x + offset - Math.cos(spin) * 4,
-          p.y + 10 - Math.sin(spin) * 4,
-        )
-        g.lineTo(
-          p.x + offset + Math.cos(spin) * 4,
-          p.y + 10 + Math.sin(spin) * 4,
-        )
-        g.stroke()
-      }
-      return
-    }
     if (moving) {
       g.fillStyle = 'rgba(232, 248, 255, 0.75)'
       for (let k = 0; k < 4; k++) {
@@ -13275,6 +14070,15 @@ export class PlumberRun implements ArcadeGameInstance {
     // Endless zones hide no Golden Gear.
     if (!this.endless) this.drawCog(g, 244, 12, 6, 0, !this.gear?.taken)
     if (this.gearFlash) this.text(g, 'GOLDEN GEAR!', W / 2, 46, 18, '#ffd98a')
+    else if (this.honeyRound && this.mode === 'play')
+      this.text(
+        g,
+        `HONEY ${this.honeyRound.caught}  ·  ${Math.max(0, Math.ceil((HONEY_ROUND_FRAMES - this.honeyRound.frame) / 60))}s`,
+        W / 2,
+        46,
+        15,
+        '#ffd98a',
+      )
     else if (this.wildwaterActive && this.wildwater)
       this.text(g, this.wildwater.name.toUpperCase(), W / 2, 46, 15, '#99f5ff')
     if (this.bossLine && this.boss) {

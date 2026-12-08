@@ -20,6 +20,7 @@
  */
 import GEN2 from './savePlumberGen2Worlds.json'
 import {
+  BEEKEEPERS_COTTAGE_NODE_ID,
   CAMPAIGN,
   DRIP_PARLOUR,
   LIGHTHOUSE_HUSH,
@@ -273,6 +274,7 @@ export function nodeBuilt(node: MapNode | undefined): boolean {
     !!node?.stage ||
     !!optionalCourseAtNode(node?.id) ||
     node?.id === TINKERS_COTTAGE_NODE_ID ||
+    node?.id === BEEKEEPERS_COTTAGE_NODE_ID ||
     node?.id === '2-s'
   )
 }

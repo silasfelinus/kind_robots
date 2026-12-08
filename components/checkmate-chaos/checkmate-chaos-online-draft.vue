@@ -230,7 +230,7 @@
             @click="selectCard(card.instanceId)"
           >
             <img
-              :src="art.source(cardById(card.cardId)?.artPath ?? '')"
+              :src="cardArt(cardById(card.cardId)?.artPath ?? '')"
               alt=""
               class="aspect-[2/3] w-full object-cover"
             />{{ cardById(card.cardId)?.title }}
@@ -308,7 +308,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, onMounted } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
@@ -351,6 +351,17 @@ const client = createOnlineMatchClient<OnlineDraftView, OnlineDraftCommand>(
   request,
 )
 const { current, inbox, friends, busy, error } = client
+function cardArt(path: string) {
+  return art.matchSource(path, current.value?.id ?? '')
+}
+watch(
+  [account, current],
+  () => {
+    void art.loadMatch(account.value ? (current.value?.id ?? '') : '')
+  },
+  { flush: 'sync' },
+)
+onBeforeUnmount(() => art.clearMatch())
 const inviteLink = computed(() =>
   current.value && import.meta.client
     ? window.location.origin +
@@ -390,7 +401,7 @@ const draftChoices = computed(() =>
       return {
         id: option.instanceId,
         label: card.title,
-        image: art.source(card.artPath),
+        image: cardArt(card.artPath),
         chip: card.points + ' pts',
         hint: option.enabled ? card.rules : 'Cannot finish within budget',
         disabled: !option.enabled || !canAct.value,

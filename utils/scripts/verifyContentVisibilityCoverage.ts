@@ -138,12 +138,18 @@ const MATURITY_BUILDERS = FILTER_BUILDERS
  * isPublicDeepheartArt() checks the owner-approved gameplay ID manifest and
  * requires explicitly active, non-mature rows. verifyDeepheartBible.test.ts
  * pins the gate and its fail-closed cases; private repaint APIs stay separate.
+ * authorizedMatchCardReceipts() (server/utils/checkmateChaosArtReceipts.ts)
+ * is the Checkmate Chaos card-art rule: a signed-in, non-guest member of a
+ * Checkmate draft match gets only the fixed catalog card receipts, and the
+ * route still requires active, non-mature rows. Outsider, guest and
+ * wrong-game cases are pinned in verifyCheckmateChaosOnlineDraft.test.ts.
  */
 const OBJECT_CHECKS = [
   'canView',
   'canViewWithMaturity',
   'canReadArtImage',
   'isPublicDeepheartArt',
+  'authorizedMatchCardReceipts',
   'maturityAllowsRow',
   'viewerShowsMature',
   'effectiveShowMature',

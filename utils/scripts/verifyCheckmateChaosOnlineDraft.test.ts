@@ -13,6 +13,8 @@ import {
   type ResolveRules,
 } from '../../server/utils/onlineMatchService'
 import { parseMatchRequest } from '../../server/utils/onlineMatchRequest'
+import { authorizedMatchCardReceipts } from '../../server/utils/checkmateChaosArtReceipts'
+import { CARDS } from '../checkmateChaos/cards'
 
 const rows = new Map<string, StoredOnlineMatch>()
 const store: OnlineMatchStore = {
@@ -57,6 +59,27 @@ async function verify() {
       null,
     )
     await service.create(id, id, 21, [22], 42)
+    const receipts = await authorizedMatchCardReceipts(22, id, service.get)
+    assert.equal(receipts.length, CARDS.length)
+    assert.deepEqual(
+      new Set(receipts.map((receipt) => receipt.path)),
+      new Set(CARDS.map((card) => card.artPath)),
+    )
+    await assert.rejects(
+      authorizedMatchCardReceipts(23, id, service.get),
+      /not-found/,
+    )
+    await assert.rejects(
+      authorizedMatchCardReceipts(10, id, service.get),
+      /Sign in first/,
+    )
+    await assert.rejects(
+      authorizedMatchCardReceipts(22, id, async () => ({
+        id,
+        game: 'deepheart',
+      })),
+      /Match unavailable/,
+    )
     await assert.rejects(service.start(id, 21), /not-ready/)
     await service.accept(id, 22)
     const start = await service.start(id, 21)

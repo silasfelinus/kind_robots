@@ -1,3 +1,6 @@
+import { createError } from 'h3'
+import { isCheckmateDraftGame } from '../../utils/checkmateChaos/onlineDraft'
+
 export type ChaosArtReceipt = {
   path: string
   imageId: number
@@ -1087,5 +1090,23 @@ export function previewArtSources(
     CHAOS_ART_RECEIPTS.filter((receipt) => available.has(receipt.imageId)).map(
       (receipt) => [receipt.path, thumbnailUrl(receipt.imageId)],
     ),
+  )
+}
+
+export async function authorizedMatchCardReceipts(
+  userId: number,
+  matchId: string,
+  readMemberMatch: (
+    id: string,
+    userId: number,
+  ) => Promise<{ id: string; game: string }>,
+): Promise<readonly ChaosArtReceipt[]> {
+  if (!Number.isSafeInteger(userId) || userId <= 0 || userId === 10)
+    throw createError({ statusCode: 401, message: 'Sign in first' })
+  const match = await readMemberMatch(matchId, userId)
+  if (match.id !== matchId || !isCheckmateDraftGame(match.game))
+    throw createError({ statusCode: 404, message: 'Match unavailable' })
+  return CHAOS_ART_RECEIPTS.filter((receipt) =>
+    receipt.path.startsWith('/images/checkmate-chaos/cards/'),
   )
 }

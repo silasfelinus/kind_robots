@@ -7,6 +7,11 @@ on:
       - 'stores/checkmateChaosStory.ts'
       - 'utils/checkmateChaos/**'
       - 'utils/scripts/verifyCheckmateChaosStoryBrowser.browser.test.mjs'
+      - 'utils/scripts/verifyCheckmateChaosLauncher.browser.test.mjs'
+      - 'pages/admin/checkmate-chaos.vue'
+      - 'components/checkmate-chaos/**'
+      - 'stores/checkmateChaosConstructedPreview.ts'
+      - 'stores/checkmateChaosPreview.ts'
       - '.github/workflows/checkmate-chaos-story-browser.yml'
   workflow_dispatch:
 
@@ -36,11 +41,15 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Exercise story and puzzle console in Chromium
         run: node utils/scripts/verifyCheckmateChaosStoryBrowser.browser.test.mjs
+      - name: Exercise complete private launcher in Chromium
+        run: node utils/scripts/verifyCheckmateChaosLauncher.browser.test.mjs
       - name: Preserve screenshots and viewport results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: checkmate-story-viewport
-          path: test-results/checkmate-story/
+          path: |
+            test-results/checkmate-story/
+            test-results/checkmate-launcher/
           if-no-files-found: ignore
           retention-days: 7

@@ -1,3 +1,5 @@
+import { STARTER_DECKS } from '../../utils/checkmateChaos/cards'
+import type { DeckSelection } from './onlineMatchRequest'
 import {
   applyHumanCommand,
   applyNextCpuCommand,
@@ -23,6 +25,7 @@ export interface OnlineMatch {
   status: OnlineStatus
   record: RecordData | null
   resignedSeat: string | null
+  deckSelections?: Record<string, DeckSelection>
 }
 export interface StoredOnlineMatch {
   revision: number
@@ -156,6 +159,14 @@ function projection(
     seatId: seat.id,
     owner: match.owner === user,
     accepted: match.accepted.includes(user),
+    ...(match.game === 'checkmate-chaos-constructed'
+      ? {
+          deckSelection: match.deckSelections?.[seat.id] ?? null,
+          decksReady: match.config.seats.every(
+            (entry) => entry.kind === 'cpu' || Boolean(match.deckSelections?.[entry.id]),
+          ),
+        }
+      : {}),
     seats: match.config.seats.map((entry) => ({
       id: entry.id,
       kind: entry.kind,
@@ -184,6 +195,7 @@ function projection(
 export function onlineMatchService(
   store: OnlineMatchStore,
   resolve: ResolveRules,
+  resolveDeck?: (user: number, selection: DeckSelection) => Promise<string[]>,
 ) {
   async function load(id: string, user: number) {
     const row = await store.get(id)
@@ -206,6 +218,8 @@ export function onlineMatchService(
     if (
       !rules ||
       !validUser(owner) ||
+      (game === 'checkmate-chaos-constructed' &&
+        (!resolveDeck || owner === 10 || opponents.length !== 1 || opponents.includes(10))) ||
       opponents.length < 1 ||
       opponents.length > 3 ||
       opponents.some((user) => user !== 'cpu' && !validUser(user)) ||
@@ -264,6 +278,25 @@ export function onlineMatchService(
     next.accepted.push(user)
     return projection(await commit(row, next), user, resolve)
   }
+  async function selectDeck(id: string, user: number, selection: DeckSelection) {
+    const row = await load(id, user)
+    const match = row.match
+    const seat = member(match, user)!
+    if (
+      !resolveDeck ||
+      match.game !== 'checkmate-chaos-constructed' ||
+      match.status !== 'lobby' ||
+      !match.accepted.includes(user)
+    )
+      return fail('not-ready')
+    await resolveDeck(user, selection)
+    const next = structuredClone(match)
+    next.deckSelections = {
+      ...next.deckSelections,
+      [seat.id]: { kind: selection.kind, id: selection.id },
+    }
+    return projection(await commit(row, next), user, resolve)
+  }
   async function start(id: string, user: number) {
     const row = await load(id, user)
     const match = row.match
@@ -277,6 +310,19 @@ export function onlineMatchService(
     )
       return fail('not-ready')
     const next = structuredClone(match)
+    if (next.game === 'checkmate-chaos-constructed') {
+      if (!resolveDeck || next.config.seats.length !== 2)
+        return fail('not-ready')
+      const decks = await Promise.all(
+        next.config.seats.map(async (seat) => {
+          if (seat.kind === 'cpu') return [...STARTER_DECKS[1].cards]
+          const selection = next.deckSelections?.[seat.id]
+          if (!selection) return fail('not-ready')
+          return resolveDeck(seat.userId, selection)
+        }),
+      )
+      next.config.checkmateDecks = { 1: decks[0]!, [-1]: decks[1]! }
+    }
     next.record = createMatch(next.config, requireRules(resolve, next))
     next.status = 'playing'
     await commit(row, next)
@@ -394,6 +440,7 @@ export function onlineMatchService(
     get,
     list,
     accept,
+    selectDeck,
     start,
     command,
     drainCpu,

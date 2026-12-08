@@ -4,7 +4,7 @@ import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { sharedOnlineMatches } from '~/server/utils/sharedOnlineMatches'
 import { parseMatchRequest } from '~/server/utils/onlineMatchRequest'
 import { translateOnlineMatchError } from '~/server/utils/onlineMatchHttp'
-import { isCheckmateDraftGame } from '~/utils/checkmateChaos/onlineDraft'
+import { isCheckmateOnlineGame } from '~/utils/checkmateChaos/onlineDraft'
 
 export default defineEventHandler(async (event) => {
   const auth = await requireHumanApiUser(event)
@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
   try {
     switch (input.action) {
       case 'create':
-        if (isCheckmateDraftGame(input.game) && (!auth.isAdmin || user === 10))
+        if (isCheckmateOnlineGame(input.game) && (!auth.isAdmin || user === 10))
           throw createError({
             statusCode: 403,
             statusMessage: 'Private preview',
@@ -38,6 +38,15 @@ export default defineEventHandler(async (event) => {
         return {
           success: true,
           data: await sharedOnlineMatches.accept(input.id, user),
+        }
+      case 'select-deck':
+        return {
+          success: true,
+          data: await sharedOnlineMatches.selectDeck(
+            input.id,
+            user,
+            input.selection,
+          ),
         }
       case 'start':
         return {

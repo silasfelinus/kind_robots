@@ -18,7 +18,10 @@ import {
 import {
   ONLINE_DRAFT_RULES,
   ONLINE_COMPACT_DRAFT_RULES,
+  ONLINE_CONSTRUCTED_RULES,
 } from '../../utils/checkmateChaos/onlineDraft'
+
+import { resolveAccountDeck } from './checkmateChaosDeckSetup'
 
 type Row = { revision: number; payload: string }
 function decode(row: Row) {
@@ -122,10 +125,16 @@ const resolve: ResolveRules = (game, config) => {
           ? ONLINE_DRAFT_RULES
           : game === ONLINE_COMPACT_DRAFT_RULES.game
             ? ONLINE_COMPACT_DRAFT_RULES
-            : null
+            : game === ONLINE_CONSTRUCTED_RULES.game
+              ? ONLINE_CONSTRUCTED_RULES
+              : null
   return rules as ReturnType<ResolveRules>
 }
-export const sharedOnlineMatches = onlineMatchService(store, resolve)
+export const sharedOnlineMatches = onlineMatchService(
+  store,
+  resolve,
+  (user, selection) => resolveAccountDeck(prisma.arcadeCabinetSave, user, selection),
+)
 
 /** Existing accepted-friend directory, filtered by blocks and restrictions. */
 export async function listOnlineMatchFriends(userId: number) {

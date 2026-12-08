@@ -1,3 +1,7 @@
+import { deckIdValid } from '../../utils/checkmateChaos/deckBuilder'
+
+export type DeckSelection = { kind: 'starter' | 'saved'; id: string }
+
 /** Strict transport boundary: no client-owned seed, seat, state or identity. */
 export type MatchRequest =
   | {
@@ -7,8 +11,10 @@ export type MatchRequest =
         | 'deepheart'
         | 'checkmate-chaos-draft'
         | 'checkmate-chaos-compact-draft'
+        | 'checkmate-chaos-constructed'
       opponents: (number | 'cpu')[]
     }
+  | { action: 'select-deck'; id: string; selection: DeckSelection }
   | { action: 'accept' | 'start' | 'resign' | 'rematch'; id: string }
   | {
       action: 'command'
@@ -33,7 +39,8 @@ export function parseMatchRequest(body: unknown): MatchRequest | null {
       (body.game !== 'deepheart' &&
         body.game !== 'game-of-captains' &&
         body.game !== 'checkmate-chaos-draft' &&
-        body.game !== 'checkmate-chaos-compact-draft') ||
+        body.game !== 'checkmate-chaos-compact-draft' &&
+        body.game !== 'checkmate-chaos-constructed') ||
       !Array.isArray(body.opponents) ||
       body.opponents.length < 1 ||
       body.opponents.length > 3 ||
@@ -46,13 +53,29 @@ export function parseMatchRequest(body: unknown): MatchRequest | null {
       return null
     if (
       (body.game === 'checkmate-chaos-draft' ||
-        body.game === 'checkmate-chaos-compact-draft') &&
+        body.game === 'checkmate-chaos-compact-draft' ||
+        body.game === 'checkmate-chaos-constructed') &&
       (body.opponents.length !== 1 || body.opponents.includes(10))
     )
       return null
     return { action: 'create', game: body.game, opponents: body.opponents }
   }
   if (!validId(body.id)) return null
+  if (body.action === 'select-deck') {
+    if (
+      !exact(body, ['action', 'id', 'selection']) ||
+      !object(body.selection) ||
+      !exact(body.selection, ['kind', 'id']) ||
+      (body.selection.kind !== 'starter' && body.selection.kind !== 'saved') ||
+      !deckIdValid(body.selection.id)
+    )
+      return null
+    return {
+      action: 'select-deck',
+      id: body.id,
+      selection: { kind: body.selection.kind, id: body.selection.id },
+    }
+  }
   if (body.action === 'command') {
     if (
       !exact(body, [

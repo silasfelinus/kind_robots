@@ -86,10 +86,10 @@
         </p>
         <p class="opacity-70">{{ active.role.purpose }}</p>
         <p class="mt-1 text-sm">
-          <strong v-if="active.reinforced">Level 1:</strong> {{ tierText(1) }}
+          <strong v-if="hasTiers">Level 1:</strong> {{ tierText(1) }}
         </p>
         <p
-          v-if="active.reinforced"
+          v-if="hasTiers"
           class="mt-1 border-l-2 border-accent pl-2"
           :class="{ 'opacity-70': !isReinforced }"
           data-testid="superfamous-reinforced-effect"
@@ -97,7 +97,7 @@
           <span class="font-bold text-accent"> Level 2: </span>
           {{ tierText(2) }}
         </p>
-        <p v-if="active.reinforced" class="mt-1 border-l-2 border-accent pl-2">
+        <p v-if="hasTiers" class="mt-1 border-l-2 border-accent pl-2">
           <span class="font-bold text-accent">Level 3:</span>
           {{ tierText(3) }}
         </p>
@@ -224,8 +224,13 @@ function tierText(level: 1 | 2 | 3): string {
     return active.value.effect + ' ' + sfBossTwist(npc.value.signature).plan
   return 'Reserved concept; final Legacy slot count is not decided.'
 }
+const hasTiers = computed(
+  () =>
+    Boolean(active.value.reinforced) &&
+    active.value.role.id !== 'nemesis-partner',
+)
 const reviewDraft = computed(() =>
-  active.value.reinforced
+  hasTiers.value
     ? tierText(1) + '\nLevel 2: ' + tierText(2) + '\nLevel 3: ' + tierText(3)
     : tierText(1),
 )

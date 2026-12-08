@@ -3,7 +3,7 @@
     class="delve-console"
     :class="{
       'delve-setup': kind === 'setup',
-      'delve-complete': board?.result,
+      'delve-complete': board?.result || board?.classDraft,
     }"
     data-testid="dh-new-modes"
   >
@@ -193,6 +193,38 @@
             </button>
           </div>
         </div>
+        <div
+          v-else-if="board?.classDraft && onlineMatch?.status !== 'resigned'"
+          class="class-draft"
+          data-testid="dh-class-draft"
+        >
+          <header>
+            <h2>Choose your crew · {{ board.classDraft.picked.length }}/4</h2>
+            <p>{{ board.active === ownSeat ? 'Pick one delver per class' : 'Waiting for rivals' }}</p>
+          </header>
+          <div class="class-columns kr-scroll">
+            <section v-for="column in draftColumns" :key="column.crewClass" class="class-column">
+              <h3>{{ column.crewClass }}</h3>
+              <div v-if="column.picked" class="draft-delver">
+                <img :src="art(column.picked.artKey)" :alt="column.picked.name" />
+                <strong>{{ column.picked.name }} · Selected</strong>
+              </div>
+              <button
+                v-for="delver in column.options"
+                :key="delver.id"
+                class="draft-delver"
+                :disabled="busy || onlineBusy || board.active !== ownSeat"
+                @click="choose({ key: delver.id, title: delver.name, detail: '', command: { type: 'hero', id: delver.id } })"
+              >
+                <img :src="art(delver.artKey)" :alt="delver.name" />
+                <strong>{{ delver.name }}</strong>
+                <small>{{ delver.signature.name }} · {{ delver.signature.effects.map((effect) => '+' + effect.amount + ' ' + effect.resource).join(' · ') }}</small>
+                <small>{{ passiveText(delver.passive.key, delver.passive.amount) }}</small>
+              </button>
+            </section>
+          </div>
+          <p v-if="error || onlineError" role="alert">{{ error || onlineError }}</p>
+        </div>
         <div v-else-if="board" class="stage-focus competitive">
           <div v-if="!board.result" class="rival-strip">
             <div v-for="player in board.players" :key="player.id" class="rival">
@@ -336,7 +368,7 @@
         </div>
       </div>
     </div>
-    <div v-if="kind !== 'setup' && !board?.result" class="choice-deck">
+    <div v-if="kind !== 'setup' && !board?.result && (!board?.classDraft || onlineMatch?.status === 'resigned')" class="choice-deck">
       <div class="deck-controls">
         <template v-if="onlineMode && onlineMatch">
           <span
@@ -519,11 +551,12 @@ import { useOnlineGameMatch } from '~/stores/helpers/onlineGameMatch'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
 import {
   CREW_DELVERS,
-  COMPETITIVE_FAMILIES,
   DELVE_HEROES,
   DELVE_MONSTERS,
   trophyRenown,
 } from '~/utils/deepheart/deckbuilding/delveCatalog'
+import { V6_CREW, V6_STAPLES } from '~/utils/deepheart/deckbuilding/v6Catalog'
+import { V6_CLASSES, V6_PLAYABLE_FAMILIES } from '~/utils/deepheart/deckbuilding/v6Crew'
 import type { CardTier } from '~/utils/deepheart/deckbuilding/deckEngine'
 import { CHARACTERS, ROLES } from '~/utils/deepheart/roster'
 import {
@@ -658,6 +691,26 @@ function playAgain() {
   showDeck.value = false
   startCpu(count)
 }
+const draftColumns = computed(() => {
+  const draft = board.value?.classDraft
+  if (!draft) return []
+  return V6_CLASSES.map((crewClass) => {
+    const picked = V6_CREW.find(
+      (delver) => delver.crewClass === crewClass && draft.picked.includes(delver.id),
+    )
+    return {
+      crewClass,
+      picked,
+      options: picked ? [] : V6_CREW.filter(
+        (delver) => draft.offers[crewClass].includes(delver.id),
+      ),
+    }
+  })
+})
+function passiveText(key: string, amount: number) {
+  const [, kind, resource] = key.split('-')
+  return 'First ' + kind + ' each turn: +' + amount + ' ' + resource
+}
 const ownPlayer = computed(() =>
   board.value?.players.find((entry) => entry.id === ownSeat.value),
 )
@@ -684,7 +737,7 @@ const sceneArt = computed(() =>
   art(record.value || onlineBoard.value ? 'room:fight' : 'premise'),
 )
 const family = (id: string) =>
-  COMPETITIVE_FAMILIES.find((entry) => entry.id === id)!
+  V6_PLAYABLE_FAMILIES.find((entry) => entry.id === id)!
 const face = (id: string, tier: CardTier) => family(id).tiers[tier - 1]!
 const cardArt = (id: string, tier: CardTier) => art(face(id, tier).artKey)
 const effects = (id: string, tier: CardTier) =>
@@ -748,6 +801,17 @@ const choices = computed<Choice[]>(() => {
   if (!view) return []
   return view.legalActions.map((command) => {
     if (command.type === 'hero') {
+      if (view.board?.fourClassCrew) {
+        const delver = V6_CREW.find((entry) => entry.id === command.id)!
+        return {
+          key: command.id,
+          title: delver.name,
+          detail: delver.signature.name + ' · ' + V6_STAPLES[delver.crewClass].name,
+          image: art(delver.artKey),
+          portrait: true,
+          command,
+        }
+      }
       const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
       const crewDraft = !!view.board?.crewDraft
       const picked =
@@ -1050,6 +1114,64 @@ onMounted(async () => {
 .delve-setup,
 .delve-complete {
   grid-template-rows: minmax(0, 1fr);
+}
+.class-draft {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.4rem;
+}
+.class-draft header {
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
+}
+.class-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  overflow: auto;
+  min-height: 0;
+}
+.class-column {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.class-column h3 {
+  text-transform: capitalize;
+  text-align: center;
+  background: #160f1be8;
+  padding: 0.25rem;
+}
+.draft-delver {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border: 1px solid #bc9160;
+  border-radius: 0.4rem;
+  background: #160f1be8;
+  text-align: center;
+  font-size: 0.75rem;
+}
+.draft-delver img {
+  width: 100%;
+  height: clamp(4rem, 15cqh, 9rem);
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 0.25rem;
+}
+.draft-delver small {
+  font-size: 0.65rem;
+}
+.draft-delver:disabled {
+  opacity: 0.7;
+}
+@container (max-width: 520px) {
+  .class-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .results-panel {
   flex: 1;

@@ -113,7 +113,18 @@ export function locateCard(
   }
   return null
 }
-export function deckEngine(catalog: readonly CardFamily[]) {
+export function deckEngine(
+  catalog: readonly CardFamily[],
+  options: {
+    maxDeckSize?: number
+    extraFreeKinds?: readonly CardKind[]
+  } = {},
+) {
+  const capacity = options.maxDeckSize ?? MAX_DECK_SIZE
+  if (!integer(capacity, MAX_DECK_SIZE) || capacity < HAND_SIZE)
+    throw new Error('Invalid deck capacity.')
+  const playsFree = (kind: CardKind) =>
+    free(kind) || !!options.extraFreeKinds?.includes(kind)
   const families = new Map<string, CardFamily>()
   for (const family of structuredClone(catalog)) {
     if (
@@ -161,7 +172,7 @@ export function deckEngine(catalog: readonly CardFamily[]) {
         state.gold,
         state.xp,
       ].every((n) => integer(n)) ||
-      deckSize(state) > MAX_DECK_SIZE ||
+      deckSize(state) > capacity ||
       new Set(cards.map((card) => card.id)).size !== cards.length ||
       cards.length !== state.nextId - 1 ||
       cards.some((card) => {
@@ -182,7 +193,7 @@ export function deckEngine(catalog: readonly CardFamily[]) {
   }
   function acquire(state: DeckState, family: string): CardInstance {
     familyFor(family)
-    if (deckSize(state) >= MAX_DECK_SIZE)
+    if (deckSize(state) >= capacity)
       throw new Error('Deck capacity reached.')
     return { id: state.owner + '-' + state.nextId++, family, tier: 1 }
   }
@@ -195,7 +206,7 @@ export function deckEngine(catalog: readonly CardFamily[]) {
       !/^[a-zA-Z0-9_-]{1,64}$/.test(owner) ||
       !Number.isSafeInteger(seed) ||
       !startingFamilies.length ||
-      startingFamilies.length > MAX_DECK_SIZE
+      startingFamilies.length > capacity
     )
       throw new Error('Invalid starting deck.')
     const state: DeckState = {
@@ -234,7 +245,7 @@ export function deckEngine(catalog: readonly CardFamily[]) {
     return state.zones.hand
       .filter((card) => {
         const kind = familyFor(card.family).kind
-        return kind !== 'curse' && (free(kind) || state.actions > 0)
+        return kind !== 'curse' && (playsFree(kind) || state.actions > 0)
       })
       .map((card) => card.id)
   }
@@ -245,7 +256,7 @@ export function deckEngine(catalog: readonly CardFamily[]) {
       const index = state.zones.hand.findIndex((card) => card.id === id)
       const card = state.zones.hand.splice(index, 1)[0]!
       state.zones.played.push(card)
-      if (!free(familyFor(card.family).kind)) state.actions--
+      if (!playsFree(familyFor(card.family).kind)) state.actions--
       for (const effect of face(card).effects) {
         if (effect.resource === 'draw') drawIntoHand(state, effect.amount)
         else

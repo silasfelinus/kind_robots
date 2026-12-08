@@ -25,6 +25,19 @@ import {
   trophyRenown,
 } from './delveCatalog'
 
+import { V6_CONTENT_VERSION, V6_DECK_CAP } from './v6Catalog'
+import {
+  availableCrew,
+  dealClassOffers,
+  playV6CrewCard,
+  v6Deck,
+  v6Delver,
+  v6Starter,
+  V6_CLASSES,
+  V6_PLAYABLE_FAMILIES,
+  type ClassOffers,
+} from './v6Crew'
+
 const deck = deckEngine(COMPETITIVE_FAMILIES)
 const ROUNDS = 9
 export const COMPETITIVE_EXPANDED_CONTENT = 'delve-competitive-2'
@@ -42,7 +55,11 @@ export const COMPETITIVE_CREW_CONTENT = 'delve-competitive-4'
 export const COMPETITIVE_CURRENT_CONTENT = 'delve-competitive-5'
 /** Paid upgrade price in gold, by the card's current tier (plus one buy). */
 export const UPGRADE_GOLD = EVOLUTION_COST
-const CREW_CONTENTS = [COMPETITIVE_CREW_CONTENT, COMPETITIVE_CURRENT_CONTENT]
+const CREW_CONTENTS = [
+  COMPETITIVE_CREW_CONTENT,
+  COMPETITIVE_CURRENT_CONTENT,
+  V6_CONTENT_VERSION,
+]
 const MARKET_CONTENTS = [COMPETITIVE_MARKET_CONTENT, ...CREW_CONTENTS]
 const EXPANDED_CONTENTS = [COMPETITIVE_EXPANDED_CONTENT, ...MARKET_CONTENTS]
 type Player = {
@@ -66,6 +83,7 @@ export interface DelveState {
   expandedMarket?: true
   crewDraft?: true
   trophies?: true
+  classOffers?: ClassOffers[]
   draftPick?: number
   rng: number
   round: number
@@ -110,7 +128,7 @@ const crewDelver = (id: string) =>
 const trophy = (monsterId: string) =>
   DELVE_TROPHIES.find((entry) => entry.monster === monsterId)!
 const kindOf = (familyId: string) =>
-  COMPETITIVE_FAMILIES.find((entry) => entry.id === familyId)!.kind
+  V6_PLAYABLE_FAMILIES.find((entry) => entry.id === familyId)!.kind
 /** Rooms ask for at least one guard, so none is free to walk into. */
 const roomGuard = (id: string) => Math.max(1, room(id).guard)
 const ownedCards = (cards: DeckState) => [
@@ -198,7 +216,7 @@ function create(config: MatchConfig): DelveState {
     ...(CREW_CONTENTS.includes(config.contentVersion)
       ? { crewDraft: true as const }
       : {}),
-    ...(config.contentVersion === COMPETITIVE_CURRENT_CONTENT
+    ...([COMPETITIVE_CURRENT_CONTENT, V6_CONTENT_VERSION].includes(config.contentVersion)
       ? { trophies: true as const }
       : {}),
     ...(CREW_CONTENTS.includes(config.contentVersion) ? { draftPick: 0 } : {}),
@@ -217,7 +235,7 @@ function create(config: MatchConfig): DelveState {
       earnedXp: 0,
       wounds: 0,
       evolved: false,
-      ...(config.contentVersion === COMPETITIVE_CURRENT_CONTENT
+      ...([COMPETITIVE_CURRENT_CONTENT, V6_CONTENT_VERSION].includes(config.contentVersion)
         ? { upgrades: 0 }
         : {}),
     })),
@@ -236,6 +254,11 @@ function create(config: MatchConfig): DelveState {
     roomQueue: [],
     finalBossDefeated: false,
   }
+  if (config.contentVersion === V6_CONTENT_VERSION) {
+    state.classOffers = dealClassOffers(ids.length, (pool) => shuffle(state, pool))
+    startDepth(state)
+    return state
+  }
   state.heroes = shuffle(
     state,
     (state.crewDraft
@@ -253,12 +276,18 @@ function activeSeats(state: DelveState): string[] {
 }
 function legalActions(state: DelveState, actor: string): DelveCommand[] {
   if (state.finished || active(state).id !== actor) return []
-  if (state.draft) return state.heroes.map((id) => ({ type: 'hero', id }))
   const player = active(state)
+  if (state.draft) {
+    const offers = state.classOffers?.[state.order[state.turn]!]
+    const heroes = offers ? availableCrew(offers, player.crew ?? []) : state.heroes
+    return heroes.map((id) => ({ type: 'hero', id }))
+  }
+  const engine = state.classOffers ? v6Deck : deck
+  const capacity = state.classOffers ? V6_DECK_CAP : MAX_DECK_SIZE
   const cards = player.deck!
   if (cards.phase === 'play')
     return [
-      ...deck.playable(cards).map((id): DelveCommand => ({ type: 'play', id })),
+      ...engine.playable(cards).map((id): DelveCommand => ({ type: 'play', id })),
       { type: 'advance' },
     ]
   if (cards.phase === 'fight' && state.trophies)
@@ -266,7 +295,7 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
       ...state.monsters
         .filter(
           (entry) =>
-            cards.attack >= entry.hp && deckSize(cards) < MAX_DECK_SIZE,
+            cards.attack >= entry.hp && deckSize(cards) < capacity,
         )
         .map((entry): DelveCommand => ({ type: 'fight', id: entry.id })),
       ...state.rooms
@@ -286,7 +315,7 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
     ]
   }
   const actions: DelveCommand[] = [{ type: 'end' }]
-  if (cards.buys > 0 && deckSize(cards) < MAX_DECK_SIZE)
+  if (cards.buys > 0 && deckSize(cards) < capacity)
     for (const id of state.market)
       if (cards.gold >= family(id).cost && (state.stock[id] ?? 0) > 0)
         actions.push({ type: 'buy', id })
@@ -344,6 +373,27 @@ function apply(
   if (!command) throw new Error('Illegal delve command.')
   const state = structuredClone(previous)
   const player = active(state)
+  const engine = state.classOffers ? v6Deck : deck
+  if (command.type === 'hero' && state.classOffers) {
+    const delver = v6Delver(command.id)
+    const crew = (player.crew ??= [])
+    crew.push(delver.id)
+    player.hero ??= delver.id
+    if (crew.length === V6_CLASSES.length)
+      player.deck = engine.create(
+        player.id,
+        random(state, 2147483647),
+        v6Starter(crew),
+      )
+    const pick = (state.draftPick ?? 0) + 1
+    state.draftPick = pick
+    state.turn = pick % state.players.length
+    if (pick === V6_CLASSES.length * state.players.length) {
+      state.draft = false
+      state.round = 1
+    }
+    return state
+  }
   if (command.type === 'hero' && state.crewDraft) {
     const delver = crewDelver(command.id)
     const crew = (player.crew ??= [])
@@ -351,7 +401,7 @@ function apply(
     player.hero ??= delver.id
     state.heroes = state.heroes.filter((id) => id !== delver.id)
     if (crew.length === CREW_SIZE)
-      player.deck = deck.create(
+      player.deck = engine.create(
         player.id,
         random(state, 2147483647),
         crew.flatMap((id) => crewDelver(id).starter),
@@ -368,7 +418,7 @@ function apply(
   if (command.type === 'hero') {
     const hero = DELVE_HEROES.find((entry) => entry.id === command.id)!
     player.hero = hero.id
-    player.deck = deck.create(
+    player.deck = engine.create(
       player.id,
       random(state, 2147483647),
       hero.starter,
@@ -387,9 +437,9 @@ function apply(
     const target = state.monsters.find((entry) => entry.id === command.id)!
     const def = monster(target.id)
     const prize = trophy(def.id)
-    let next = deck.fight(cards, target.hp, 0)
-    next = deck.gain(next, trophyFamilyId(def.id))
-    player.deck = deck.reward(next, 0, Math.floor(def.loot / 2))
+    let next = engine.fight(cards, target.hp, 0)
+    next = engine.gain(next, trophyFamilyId(def.id))
+    player.deck = engine.reward(next, 0, Math.floor(def.loot / 2))
     if (prize.prize) player.upgrades = (player.upgrades ?? 0) + 1
     state.monsters = state.monsters.filter((entry) => entry.id !== target.id)
     fillMonsters(state)
@@ -398,8 +448,8 @@ function apply(
   }
   if (state.trophies && command.type === 'room') {
     const target = room(command.id)
-    const next = deck.fight(cards, 0, roomGuard(target.id))
-    player.deck = deck.reward(next, 0, target.loot + (target.heal > 0 ? 1 : 0))
+    const next = engine.fight(cards, 0, roomGuard(target.id))
+    player.deck = engine.reward(next, 0, target.loot + (target.heal > 0 ? 1 : 0))
     if (target.xp >= 3) player.upgrades = (player.upgrades ?? 0) + 1
     state.rooms = state.rooms.filter((id) => id !== target.id)
     if (state.roomQueue.length) state.rooms.push(state.roomQueue.shift()!)
@@ -409,21 +459,23 @@ function apply(
     const card = ownedCards(cards).find((entry) => entry.id === command.id)!
     const cost = upgradeCost(player, card.tier as 1 | 2)
     if (!cost.buys) player.upgrades = (player.upgrades ?? 0) - 1
-    player.deck = deck.upgrade(cards, command.id, cost)
+    player.deck = engine.upgrade(cards, command.id, cost)
     return state
   }
   switch (command.type) {
     case 'play':
-      player.deck = deck.play(cards, command.id)
+      player.deck = state.classOffers
+        ? playV6CrewCard(cards, command.id, player.crew ?? [])
+        : engine.play(cards, command.id)
       break
     case 'advance':
-      player.deck = deck.advance(cards)
+      player.deck = engine.advance(cards)
       break
     case 'fight': {
       const target = state.monsters.find((entry) => entry.id === command.id)!
       const def = monster(target.id)
       target.hp -= Math.max(1, cards.attack - Math.floor(player.wounds / 3))
-      player.deck = deck.advance(deck.fight(cards, cards.attack, cards.guard))
+      player.deck = engine.advance(engine.fight(cards, cards.attack, cards.guard))
       if (target.hp <= 0) {
         award(player, def.loot, def.xp)
         state.monsters = state.monsters.filter(
@@ -442,7 +494,7 @@ function apply(
     }
     case 'room': {
       const target = room(command.id)
-      player.deck = deck.advance(deck.fight(cards, 0, target.guard))
+      player.deck = engine.advance(engine.fight(cards, 0, target.guard))
       player.wounds = Math.max(0, player.wounds - target.heal)
       award(player, target.loot, target.xp)
       state.rooms = state.rooms.filter((id) => id !== target.id)
@@ -450,7 +502,7 @@ function apply(
       break
     }
     case 'buy':
-      player.deck = deck.buy(cards, command.id)
+      player.deck = engine.buy(cards, command.id)
       state.stock[command.id] = state.stock[command.id]! - 1
       if (state.stock[command.id] === 0) {
         state.market = state.market.filter((id) => id !== command.id)
@@ -458,11 +510,11 @@ function apply(
       }
       break
     case 'evolve':
-      player.deck = deck.evolve(cards, command.id)
+      player.deck = engine.evolve(cards, command.id)
       player.evolved = true
       break
     case 'end':
-      player.deck = deck.endTurn(cards)
+      player.deck = engine.endTurn(cards)
       player.evolved = false
       if (++state.turn === state.players.length) {
         state.turn = 0
@@ -571,7 +623,21 @@ function playerView(state: DelveState, actor: string) {
     active: activeSeats(state)[0] ?? null,
     crewDraft: !!state.crewDraft,
     trophies: !!state.trophies,
-    heroes: [...state.heroes],
+    heroes: state.classOffers
+      ? state.draft
+        ? availableCrew(
+            state.classOffers[state.players.indexOf(player)]!,
+            player.crew ?? [],
+          )
+        : []
+      : [...state.heroes],
+    classDraft: state.draft && state.classOffers
+      ? {
+          offers: structuredClone(state.classOffers[state.players.indexOf(player)]!),
+          picked: [...(player.crew ?? [])],
+        }
+      : null,
+    fourClassCrew: !!state.classOffers,
     market: state.market.map((id) => ({
       id,
       stock: state.stock[id]!,
@@ -632,6 +698,11 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
   const own = view.own
   const score = (action: DelveCommand): number => {
     if (action.type === 'hero') {
+      if (view.fourClassCrew)
+        return v6Delver(action.id).signature.effects.reduce(
+          (sum, effect) => sum + effect.amount,
+          0,
+        )
       const mine = view.players.find((entry) => entry.id === view.actor)?.crew
       const first = mine?.[0] ? crewDelver(mine[0]) : null
       return first && first.role !== crewDelver(action.id)?.role ? 2 : 1
@@ -639,7 +710,7 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
     if (!own) return 0
     if (action.type === 'play') {
       const card = own.hand.find((entry) => entry.id === action.id)!
-      const face = deck.face(card)
+      const face = (view.fourClassCrew ? v6Deck : deck).face(card)
       return (
         10 +
         face.effects.reduce(
@@ -749,6 +820,13 @@ export const DEEPHEART_CURRENT_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_R
     contentVersion: COMPETITIVE_CURRENT_CONTENT,
   }
 
+// The full v6 market and dungeon must land before this becomes the default.
+export const DEEPHEART_V6_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_RULES =
+  {
+    ...DEEPHEART_COMPETITIVE_RULES,
+    contentVersion: V6_CONTENT_VERSION,
+  }
+
 /** Resolve the exact saved catalog, or the current catalog for a new match. */
 export function competitiveRulesFor(
   config?: Pick<MatchConfig, 'game' | 'rulesVersion' | 'contentVersion'>,
@@ -772,5 +850,7 @@ export function competitiveRulesFor(
     return DEEPHEART_CREW_COMPETITIVE_RULES
   if (config.contentVersion === COMPETITIVE_CURRENT_CONTENT)
     return DEEPHEART_CURRENT_COMPETITIVE_RULES
+  if (config.contentVersion === V6_CONTENT_VERSION)
+    return DEEPHEART_V6_COMPETITIVE_RULES
   throw new Error('Incompatible competitive delve content.')
 }

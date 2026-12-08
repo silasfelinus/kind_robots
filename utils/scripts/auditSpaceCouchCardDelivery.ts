@@ -5,10 +5,9 @@ import { EXPEDITION_CARD_FACES } from '../gameOfCaptains/multiplayer/expeditionC
 const base = process.env.SPACE_COUCH_AUDIT_BASE || 'https://kindrobots.org'
 
 async function manifest(name: string): Promise<Record<string, string>> {
-  const response = await fetch(
-    new URL('/api/game-of-captains/' + name, base),
-    { signal: AbortSignal.timeout(30_000) },
-  )
+  const response = await fetch(new URL('/api/game-of-captains/' + name, base), {
+    signal: AbortSignal.timeout(30_000),
+  })
   assert.ok(response.ok, name + ': HTTP ' + response.status)
   const result = await response.json()
   assert.ok(result.success && result.data, name + ': missing manifest')
@@ -59,6 +58,8 @@ async function checkCards() {
 
 await Promise.all(Array.from({ length: 4 }, () => checkCards()))
 const total = EXPEDITION_CARD_FACES.length
-console.log(`Space Couch: ${total - failures.length}/${total} real card images decoded`)
+console.log(
+  `Space Couch: ${total - failures.length}/${total} real card images decoded`,
+)
 for (const failure of failures.sort()) console.error(failure)
 assert.equal(failures.length, 0, 'Undelivered Grand Tour artwork')

@@ -38,10 +38,12 @@
         aria-live="polite"
       >
         <span class="rounded border border-[#b49a68]/60 bg-[#17262a] px-2 py-1"
-          >♥ {{ board.hearts }} hearts</span
+          ><memory-dungeon-hud-icon name="heart" />
+          {{ board.hearts }} hearts</span
         >
         <span class="rounded border border-[#b49a68]/60 bg-[#17262a] px-2 py-1"
-          >⚒ {{ board.disarms }} disarms</span
+          ><memory-dungeon-hud-icon name="disarm" />
+          {{ board.disarms }} disarms</span
         >
         <span class="rounded border border-[#b49a68]/60 bg-[#17262a] px-2 py-1"
           >{{ revealedCount }}/{{ board.rows * board.cols }} exposed</span
@@ -225,6 +227,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import MemoryDungeonHudIcon from '~/components/memory-dungeon/hud-icon.vue'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 import { coordinate, describeCell } from '~/utils/memoryDungeon/minefield'
 import {

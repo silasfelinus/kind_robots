@@ -1,5 +1,6 @@
-import { createError, defineEventHandler, sendRedirect, setHeader } from 'h3'
-import { requireApiUser } from '@/server/utils/authGuard'
+import { createError, defineEventHandler, setHeader } from 'h3'
+import { readArtImageBytes } from '@/server/utils/artImageBytes'
+import { getOptionalApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
 import { readRadioEntryId } from '@/server/utils/slimeRadio'
@@ -14,9 +15,10 @@ const AUDIO_TYPES: Record<string, string> = {
 
 export default defineEventHandler(async (event) => {
   try {
-    // Admins hear anything in the studio; signed-in players hear only what is
-    // on the air (active and finished), the same set the tune endpoint lists.
-    const auth = await requireApiUser(event)
+    // Admins hear anything in the studio; everyone else, signed in or not
+    // (Silas, 2026-12-08 PT), hears only what is on the air: active and
+    // finished, the same set the tune endpoints list.
+    const auth = await getOptionalApiUser(event)
     const id = readRadioEntryId(event)
     const row = await prisma.slimeRadioEntry.findUnique({
       where: { id },
@@ -28,7 +30,7 @@ export default defineEventHandler(async (event) => {
       },
     })
     const onAir = row?.isActive === true && row.audioStatus === 'DONE'
-    if (!row || (!auth.isAdmin && !onAir)) {
+    if (!row || (!auth?.isAdmin && !onAir)) {
       throw createError({ statusCode: 404, message: 'Radio entry not found.' })
     }
 
@@ -55,15 +57,11 @@ export default defineEventHandler(async (event) => {
         message: 'This song has not been rendered yet.',
       })
     }
-    const image = await prisma.artImage.findUnique({
-      where: { id: row.audioArtImageId },
-      select: { imageData: true, imagePath: true, fileType: true },
-    })
-    if (!image) {
-      throw createError({ statusCode: 404, message: 'Song file not found.' })
-    }
-    if (!image.imageData) {
-      if (image.imagePath) return sendRedirect(event, image.imagePath, 302)
+    // Read the bytes wherever they live (database or offloaded file) instead of
+    // redirecting to the private /images path, which a signed-out listener
+    // cannot open.
+    const song = await readArtImageBytes(row.audioArtImageId)
+    if (!song) {
       throw createError({
         statusCode: 404,
         message: 'Song bytes are unavailable.',
@@ -72,9 +70,9 @@ export default defineEventHandler(async (event) => {
     setHeader(
       event,
       'Content-Type',
-      AUDIO_TYPES[String(image.fileType || '').toLowerCase()] || 'audio/mpeg',
+      AUDIO_TYPES[song.fileType.toLowerCase()] || 'audio/mpeg',
     )
-    return Buffer.from(image.imageData, 'base64')
+    return Buffer.from(song.base64, 'base64')
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

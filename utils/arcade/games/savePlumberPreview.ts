@@ -89,9 +89,13 @@ import {
   HUSH_FLOOR_ROW,
   hushDestination,
   hushDrip,
-  ciderDoorCue,
   CIDER_GUIDE_CROSSING,
   CIDER_DECOY_CROSSING,
+  CIDER_HATCH_CROSSING,
+  CIDER_GALLERY_SPEED,
+  CIDER_DECOY_SPEED,
+  CIDER_CHASE_CROSSING,
+  CIDER_CHASE_LAG,
   LIGHTHOUSE_LENS_OFFSET,
   enclosedPipeRooms,
   parseStage,
@@ -819,6 +823,34 @@ function drawBrassKey(g: CanvasRenderingContext2D, x: number, y: number) {
   g.fillRect(x + 6, y + 1, 1, 2)
 }
 
+/** A Hollow Cider House haunt's room while it is in the attic still. */
+export const CIDER_IN_ATTIC = -1
+/** ...and once the chipped guide has left the house by the normal exit. */
+export const CIDER_OUTSIDE = -2
+
+/**
+ * A teacup haunt travelling the Hollow Cider House (StageDef.fermentDoors):
+ * it drifts from (fromX, fromY) to (toX, toY) between ticks `start` and
+ * `end`, then passes through `goal` (a door, the attic hatch, or the Gear it
+ * circles). With no goal it hovers where it is, in maze room `room`.
+ */
+export type CiderHaunt = {
+  room: number
+  x: number
+  y: number
+  fromX: number
+  fromY: number
+  toX: number
+  toY: number
+  goal: 'left' | 'right' | 'hatch' | 'gear' | null
+  start: number
+  end: number
+  /** The decoy is chasing the guide's trail through the Test rooms. */
+  trail: boolean
+}
+
+type CiderDoors = { left: number | 'normal'; right: number | 'normal' }
+
 /** How close (px) an open tap must be before a teacup formation drifts to it. */
 const TEACUP_RANGE = 16 * TILE
 /** Teacups drift slowly: a formation crosses a tile in about 45 ticks. */
@@ -1245,6 +1277,19 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The lighthouse roof hatch stays open once the beam has turned enough. */
   lighthouseHatchOpen = false
   private ciderEnteredAt = 0
+  /** Hollow Cider House: where each room's two doors lead right now. */
+  private ciderDoors: CiderDoors[] = []
+  /** The chipped guide and the scrambling decoy as they travel the house. */
+  ciderHaunts: { chipped: CiderHaunt; decoy: CiderHaunt } | null = null
+  private ciderDetour: StageDef['ciderDetour'] = undefined
+  /** The attic hatch carries her only while the guide's detour is fresh. */
+  ciderHatchOpen = false
+  /** The guide has made its one detour this life. */
+  ciderDetourDone = false
+  /** She followed the guide down the hatch into the attic this life. */
+  ciderFollowedDetour = false
+  private ciderAtticSince = 0
+  private ciderScrambledAt = new Map<number, number>()
   private hushCrossed = new Set<number>()
   private hushLastX = 0
   private liftReverseAt: number | null = null
@@ -2106,6 +2151,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.lensStairUntil = 0
     this.lighthouseHatchOpen = false
     this.ciderEnteredAt = this.tick
+    this.loadCiderHaunts(def)
     this.fireflies = def.fireflies ?? []
     this.hushRoom = -1
     this.hushCrossed.clear()
@@ -3784,6 +3830,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.crackIce()
     this.trackHushFlips()
+    this.driftCiderHaunts()
     if (keys.pressed.down && this.ground && !climbed) {
       this.tryDoor()
       if (this.mode !== 'play') return
@@ -4661,6 +4708,14 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const door of doors) {
       if (feet !== door.row * TILE) continue
       if (Math.abs(hero.x - (door.col * TILE + TILE / 2)) > 10) continue
+      if (
+        this.ciderDetour?.hatch === door.col &&
+        door.row === HUSH_FLOOR_ROW &&
+        !this.ciderHatchOpen
+      ) {
+        this.sound.play('warn')
+        return
+      }
       const to = doors[door.to]!
       hero.x = to.col * TILE + TILE / 2
       hero.y = to.row * TILE - TALL
@@ -4686,19 +4741,330 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Which way the drips in a Hush House room rise right now. */
   hushDripNow(index: number): 'left' | 'right' {
     const room = this.mazeRooms![index]!
-    if (this.fermentDoors) return this.ciderCue(index).forward
+    if (this.fermentDoors) {
+      const chipped = this.ciderHaunts?.chipped
+      const heading =
+        chipped?.room === index &&
+        (chipped.goal === 'left' || chipped.goal === 'right')
+          ? chipped.goal
+          : room.drip
+      return this.ciderLive(index) ?? heading
+    }
     if (this.lighthouseLens)
       return hushDrip(room, index === this.hushRoom ? this.lensTurns + 1 : 1)
     return hushDrip(room, index === this.hushRoom ? this.hushCrossed.size : 0)
   }
 
+  /** The Cider House cue in a room: the live door and the haunts' doings. */
   ciderCue(index: number) {
-    return ciderDoorCue(
-      this.mazeRooms![index]!,
-      index === this.hushRoom
-        ? Math.max(0, this.tick - this.ciderEnteredAt)
-        : 0,
+    const chipped = this.ciderHaunts?.chipped
+    const goal = chipped?.room === index ? chipped.goal : null
+    return {
+      forward: this.hushDripNow(index),
+      live: this.ciderLive(index),
+      next: goal === 'left' || goal === 'right' ? goal : null,
+      decoyScrambled:
+        index === this.hushRoom &&
+        (this.ciderScrambledAt.get(index) ?? -1) >= this.ciderEnteredAt,
+    }
+  }
+
+  /** Where a Cider House room's door leads right now. */
+  ciderDoor(index: number, side: 'left' | 'right'): number | 'normal' {
+    return this.ciderDoors[index]![side]
+  }
+
+  /** The Cider House door that leads on right now, if either does. */
+  ciderLive(index: number): 'left' | 'right' | null {
+    const doors = this.ciderDoors[index]
+    if (!doors) return null
+    const on = (to: number | 'normal') => to === 'normal' || to === index + 1
+    if (on(doors.left)) return 'left'
+    return on(doors.right) ? 'right' : null
+  }
+
+  private loadCiderHaunts(def: StageDef) {
+    this.ciderDetour = def.ciderDetour
+    this.ciderHatchOpen = false
+    this.ciderDetourDone = false
+    this.ciderFollowedDetour = false
+    this.ciderAtticSince = 0
+    this.ciderScrambledAt.clear()
+    const rooms = def.mazeRooms ?? []
+    if (!this.fermentDoors || !rooms.length) {
+      this.ciderDoors = []
+      this.ciderHaunts = null
+      return
+    }
+    this.ciderDoors = rooms.map((room, index) => {
+      const back = Math.max(0, index - 1)
+      if (room.sealed) return { left: back, right: back }
+      const on = index + 1 < rooms.length ? index + 1 : 'normal'
+      return room.drip === 'left'
+        ? { left: on, right: back }
+        : { left: back, right: on }
+    })
+    const haunt = (decoy: boolean): CiderHaunt => {
+      const room = rooms[0]!
+      const x = (room.col + (room.entry ?? 12) + 0.5) * TILE
+      const y = (decoy ? 14.5 : 16) * TILE
+      return {
+        room: 0,
+        x,
+        y,
+        fromX: x,
+        fromY: y,
+        toX: x,
+        toY: y,
+        goal: null,
+        start: 0,
+        end: 0,
+        trail: false,
+      }
+    }
+    this.ciderHaunts = { chipped: haunt(false), decoy: haunt(true) }
+  }
+
+  private ciderHover(index: number, decoy: boolean) {
+    const room = this.mazeRooms![index]!
+    return {
+      x: (room.col + (room.entry ?? 12) + 0.5) * TILE,
+      y: (decoy ? 14.5 : 16) * TILE,
+    }
+  }
+
+  private ciderDoorPoint(index: number, side: 'left' | 'right') {
+    const room = this.mazeRooms![index]!
+    return {
+      x: (room.col + hushDoorOffset(room, side) + 0.5) * TILE,
+      y: HUSH_FLOOR_ROW * TILE - 22,
+    }
+  }
+
+  private ciderPlace(haunt: CiderHaunt, room: number, x: number, y: number) {
+    haunt.room = room
+    haunt.x = haunt.fromX = haunt.toX = x
+    haunt.y = haunt.fromY = haunt.toY = y
+    haunt.goal = null
+    haunt.trail = false
+  }
+
+  private ciderSend(
+    haunt: CiderHaunt,
+    goal: NonNullable<CiderHaunt['goal']>,
+    to: { x: number; y: number },
+    end: number,
+  ) {
+    haunt.fromX = haunt.x
+    haunt.fromY = haunt.y
+    haunt.toX = to.x
+    haunt.toY = to.y
+    haunt.goal = goal
+    haunt.start = this.tick
+    haunt.end = Math.max(this.tick + 1, Math.round(end))
+  }
+
+  /** The guide sets off from where it hovers in a room; the decoy reacts. */
+  private ciderLead(index: number) {
+    const { chipped, decoy } = this.ciderHaunts!
+    const room = this.mazeRooms![index]!
+    const detour = this.ciderDetour
+    if (detour && !this.ciderDetourDone && detour.room === index) {
+      this.ciderSend(
+        chipped,
+        'hatch',
+        { x: (detour.hatch + 0.5) * TILE, y: HUSH_FLOOR_ROW * TILE - 6 },
+        this.tick + CIDER_HATCH_CROSSING,
+      )
+      const hover = this.ciderHover(index, true)
+      this.ciderPlace(decoy, index, hover.x, hover.y)
+      return
+    }
+    const live = this.ciderLive(index)
+    const side = live ? (live === 'left' ? 'right' : 'left') : room.drip
+    const door = this.ciderDoorPoint(index, side)
+    const gallery = room.sealed && !room.chase
+    const ticks = room.chase
+      ? CIDER_CHASE_CROSSING
+      : gallery
+        ? Math.abs(door.x - chipped.x) / CIDER_GALLERY_SPEED
+        : CIDER_GUIDE_CROSSING
+    this.ciderSend(chipped, side, door, this.tick + ticks)
+    if (room.chase && decoy.trail && decoy.room === index - 1) return
+    const hover = this.ciderHover(index, true)
+    this.ciderPlace(decoy, index, hover.x, hover.y)
+    if (room.chase) {
+      decoy.trail = true
+      this.ciderSend(decoy, side, door, chipped.end + CIDER_CHASE_LAG)
+    } else if (gallery)
+      // It chases at its own pace, but never lands on the guide's heels:
+      // a near door stays lit as long as a compact room's would.
+      this.ciderSend(
+        decoy,
+        side,
+        door,
+        Math.max(
+          this.tick + Math.abs(door.x - decoy.x) / CIDER_DECOY_SPEED,
+          chipped.end + CIDER_DECOY_CROSSING - CIDER_GUIDE_CROSSING,
+        ),
+      )
+    else {
+      const other = side === 'left' ? 'right' : 'left'
+      this.ciderSend(
+        decoy,
+        other,
+        this.ciderDoorPoint(index, other),
+        chipped.start + CIDER_DECOY_CROSSING,
+      )
+    }
+  }
+
+  /** She has just come into room `index` (or the attic, -1). */
+  private ciderEnter(index: number) {
+    const haunts = this.ciderHaunts
+    if (!haunts) return
+    const chipped = haunts.chipped
+    if (index < 0) {
+      if (chipped.room === CIDER_IN_ATTIC) this.ciderFollowedDetour = true
+      return
+    }
+    if (chipped.room === CIDER_IN_ATTIC) return this.ciderLeaveAttic(index)
+    if (chipped.room !== index) {
+      // She strayed from it: the guide doubles back to lead her again.
+      const hover = this.ciderHover(index, false)
+      this.ciderPlace(chipped, index, hover.x, hover.y)
+      this.ciderLead(index)
+      return
+    }
+    if (chipped.goal === null) this.ciderLead(index)
+  }
+
+  /** The guide comes back out through the attic hatch, sealing it again. */
+  private ciderLeaveAttic(index: number) {
+    const detour = this.ciderDetour!
+    const chipped = this.ciderHaunts!.chipped
+    this.ciderHatchOpen = false
+    this.ciderDetourDone = true
+    if (index === detour.room)
+      this.ciderPlace(
+        chipped,
+        index,
+        (detour.hatch + 0.5) * TILE,
+        HUSH_FLOOR_ROW * TILE - 6,
+      )
+    else {
+      const hover = this.ciderHover(index, false)
+      this.ciderPlace(chipped, index, hover.x, hover.y)
+    }
+    this.ciderLead(index)
+  }
+
+  /** A haunt passes through the door it reached; the door ferments. */
+  private ciderArrive(haunt: CiderHaunt, decoy: boolean) {
+    const rooms = this.mazeRooms!
+    const index = haunt.room
+    const goal = haunt.goal
+    if (goal === 'gear') {
+      haunt.goal = null
+      return
+    }
+    if (goal === 'hatch') {
+      const detour = this.ciderDetour!
+      const hatch = this.stage.doors.find(
+        (door) => door.col === detour.hatch && door.row === HUSH_FLOOR_ROW,
+      )
+      const pipe = hatch ? this.stage.doors[hatch.to] : undefined
+      this.ciderHatchOpen = true
+      this.ciderAtticSince = this.tick
+      if (!pipe || !this.gear) {
+        this.ciderPlace(haunt, CIDER_IN_ATTIC, haunt.x, haunt.y)
+        return
+      }
+      this.ciderPlace(
+        haunt,
+        CIDER_IN_ATTIC,
+        (pipe.col + 0.5) * TILE,
+        pipe.row * TILE - 6,
+      )
+      this.ciderSend(
+        haunt,
+        'gear',
+        { x: this.gear.x - 18, y: this.gear.y - 20 },
+        this.tick + 90,
+      )
+      return
+    }
+    if (goal !== 'left' && goal !== 'right') return
+    const other = goal === 'left' ? 'right' : 'left'
+    if (decoy) {
+      const scrambled = Math.max(0, index - 2)
+      this.ciderDoors[index]![goal] = scrambled
+      this.ciderScrambledAt.set(index, this.tick)
+      const chipped = this.ciderHaunts!.chipped
+      const next = index + 1
+      if (
+        haunt.trail &&
+        rooms[index]!.chase &&
+        rooms[next]?.chase &&
+        chipped.room === next &&
+        (chipped.goal === 'left' || chipped.goal === 'right')
+      ) {
+        const hover = this.ciderHover(next, true)
+        this.ciderPlace(haunt, next, hover.x, hover.y)
+        haunt.trail = true
+        this.ciderSend(
+          haunt,
+          chipped.goal,
+          this.ciderDoorPoint(next, chipped.goal),
+          chipped.end + CIDER_CHASE_LAG,
+        )
+        return
+      }
+      const hover = this.ciderHover(scrambled, true)
+      this.ciderPlace(haunt, scrambled, hover.x, hover.y)
+      return
+    }
+    const to = index + 1 < rooms.length ? index + 1 : 'normal'
+    const doors = this.ciderDoors[index]!
+    doors[goal] = to
+    doors[other] = Math.max(0, index - 1)
+    if (index === this.hushRoom) this.sound.play('pop')
+    if (to === 'normal') {
+      this.ciderPlace(haunt, CIDER_OUTSIDE, haunt.x, haunt.y)
+      return
+    }
+    const hover = this.ciderHover(to, false)
+    this.ciderPlace(haunt, to, hover.x, hover.y)
+    if (rooms[index]!.chase && rooms[to]!.chase) this.ciderLead(to)
+  }
+
+  /** Move the Cider House haunts along their trips; doors ferment as they pass. */
+  private driftCiderHaunts() {
+    const haunts = this.ciderHaunts
+    if (!haunts) return
+    for (const [haunt, decoy] of [
+      [haunts.chipped, false],
+      [haunts.decoy, true],
+    ] as const) {
+      if (!haunt.goal) continue
+      if (this.tick >= haunt.end) {
+        haunt.x = haunt.toX
+        haunt.y = haunt.toY
+        this.ciderArrive(haunt, decoy)
+        continue
+      }
+      const t = (this.tick - haunt.start) / (haunt.end - haunt.start)
+      haunt.x = haunt.fromX + (haunt.toX - haunt.fromX) * t
+      haunt.y = haunt.fromY + (haunt.toY - haunt.fromY) * t
+    }
+    const detour = this.ciderDetour
+    if (
+      detour &&
+      haunts.chipped.room === CIDER_IN_ATTIC &&
+      this.hushRoom === detour.room &&
+      this.tick - this.ciderAtticSince >= detour.ticks
     )
+      this.ciderLeaveAttic(detour.room)
   }
 
   /** Reverse a room's drips the first time she crosses each of its flip lines. */
@@ -4713,6 +5079,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = x
+      this.ciderEnter(index)
       return
     }
     const room = this.mazeRooms[index]
@@ -4775,18 +5142,14 @@ export class PlumberRun implements ArcadeGameInstance {
         this.sound.play('warn')
         return true
       }
-      let destination = hushDestination(
-        rooms,
-        index,
-        side,
-        this.lighthouseLens ? room.drip : this.hushDripNow(index),
-      )
-      if (
-        this.fermentDoors &&
-        side !== this.hushDripNow(index) &&
-        this.ciderCue(index).decoyScrambled
-      )
-        destination = Math.max(0, index - 2)
+      const destination = this.fermentDoors
+        ? this.ciderDoor(index, side)
+        : hushDestination(
+            rooms,
+            index,
+            side,
+            this.lighthouseLens ? room.drip : this.hushDripNow(index),
+          )
       if (destination === 'normal' && !ceiling) {
         this.stageClear()
         return true
@@ -4804,6 +5167,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = this.hero.x
+      this.ciderEnter(this.hushRoom)
       this.jumpBuffer = 0
       this.grace = 0
       this.riding = null
@@ -9547,19 +9911,21 @@ export class PlumberRun implements ArcadeGameInstance {
       g,
       this.endless
         ? `${this.displayName}  ·  ONE LIFE  ·  HOW FAR CAN YOU RUN?`
-        : this.mazeRooms
-          ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
-          : this.cottageRun
-            ? this.cottageIntro()
-            : this.honeyRun
-              ? this.honeyIntro()
-              : this.chapelCacheRun
-                ? this.toolRoll.length < TOOL_ROLL_CAPACITY
-                  ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
-                  : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
-                : chapelCourse(this.stage.code)
-                  ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
-                  : `${this.displayName}  ×${this.lives}`,
+        : this.fermentDoors
+          ? 'FOLLOW THE CHIPPED CUP · DOWN AT A DOOR'
+          : this.mazeRooms
+            ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
+            : this.cottageRun
+              ? this.cottageIntro()
+              : this.honeyRun
+                ? this.honeyIntro()
+                : this.chapelCacheRun
+                  ? this.toolRoll.length < TOOL_ROLL_CAPACITY
+                    ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
+                    : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
+                  : chapelCourse(this.stage.code)
+                    ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
+                    : `${this.displayName}  ×${this.lives}`,
       W / 2,
       172,
       12,
@@ -10229,7 +10595,7 @@ export class PlumberRun implements ArcadeGameInstance {
           )
         }
       } else if (this.fermentDoors) {
-        this.renderCiderHaunts(g, index)
+        this.renderCiderCue(g, index, center)
       } else
         this.text(
           g,
@@ -10266,39 +10632,66 @@ export class PlumberRun implements ArcadeGameInstance {
         if (ceiling) g.restore()
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
         if (
-          (this.fermentDoors || this.lighthouseLens) &&
-          side === this.hushDripNow(index)
+          this.fermentDoors
+            ? side === this.ciderLive(index)
+            : this.lighthouseLens && side === this.hushDripNow(index)
         ) {
           g.fillStyle = '#f8c76f'
           g.fillRect(x - 12, y - 58, 24, 3)
         }
       }
     }
+    if (this.fermentDoors) this.renderCiderHaunts(g)
   }
 
-  private renderCiderHaunts(g: CanvasRenderingContext2D, index: number) {
+  private renderCiderCue(
+    g: CanvasRenderingContext2D,
+    index: number,
+    center: number,
+  ) {
     const room = this.mazeRooms![index]!
-    const cue = this.ciderCue(index)
-    const center = (room.col + 12.5) * TILE
-    const doorX = (side: 'left' | 'right') =>
-      (room.col + hushDoorOffset(room, side) + 0.5) * TILE
-    const other = cue.next === 'left' ? 'right' : 'left'
-    const progress = Math.min(1, cue.phase / CIDER_GUIDE_CROSSING)
-    const decoyProgress = Math.min(1, cue.phase / CIDER_DECOY_CROSSING)
-    const x = center + (doorX(cue.next) - center) * progress
-    const decoy = center + (doorX(other) - center) * decoyProgress
-    const y = 16 * TILE + Math.sin(this.tick / 12) * 2
-    drawTeacup(g, decoy, y - 25, other === 'left' ? -1 : 1, this.tick, 0.55)
-    drawTeacup(g, x, y, cue.next === 'left' ? -1 : 1, this.tick, 1)
-    // A missing chip in the golden rim distinguishes the real guide.
+    const cue = room.chase
+      ? 'CHASE THE CHIPPED CUP · BEAT THE DECOY'
+      : room.sealed
+        ? 'FOLLOW THE CHIPPED CUP · OUTRUN THE DECOY'
+        : 'FOLLOW THE CHIPPED CUP'
+    this.text(g, cue, center, 11 * TILE, 11, '#f8c76f')
+    const detour = this.ciderDetour
+    if (detour?.room === index)
+      this.text(
+        g,
+        this.ciderHatchOpen ? '↓ ATTIC STILL · OPEN' : '↓ ATTIC STILL',
+        (detour.hatch + 0.5) * TILE,
+        19 * TILE,
+        10,
+        this.ciderHatchOpen ? '#f8c76f' : undefined,
+      )
+  }
+
+  /** The two travelling cups; a chip in the golden rim marks the guide. */
+  private renderCiderHaunts(g: CanvasRenderingContext2D) {
+    const haunts = this.ciderHaunts
+    if (!haunts) return
+    const bob = Math.sin(this.tick / 12) * 2
+    const facing = (haunt: CiderHaunt) =>
+      haunt.goal && haunt.toX < haunt.x ? -1 : 1
+    const decoy = haunts.decoy
+    if (decoy.room >= 0)
+      drawTeacup(g, decoy.x, decoy.y + bob, facing(decoy), this.tick, 0.55)
+    const chipped = haunts.chipped
+    if (chipped.room === CIDER_OUTSIDE) return
+    let { x, y } = chipped
+    if (chipped.room === CIDER_IN_ATTIC && !chipped.goal && this.gear) {
+      x = this.gear.x + Math.cos(this.tick / 18) * 22
+      y = this.gear.y - 14 + Math.sin(this.tick / 18) * 10
+    }
+    y += bob
+    drawTeacup(g, x, y, facing(chipped), this.tick, 1)
     g.fillStyle = '#f8c76f'
     g.fillRect(x - 8, y - 15, 16, 2)
     g.fillStyle = '#3d3354'
     g.fillRect(x + 3, y - 15, 4, 3)
     this.text(g, 'CHIPPED CUP', x, y - 29, 9, '#f8c76f')
-    this.text(g, 'FOLLOW ITS LAST DOOR', center, 11 * TILE, 11, '#f8c76f')
-    if (index === 3)
-      this.text(g, '↓ ATTIC STILL', (room.col + 9.5) * TILE, 19 * TILE, 10)
   }
 
   /** Hide the surrounding course while a sealed chamber has the camera. */

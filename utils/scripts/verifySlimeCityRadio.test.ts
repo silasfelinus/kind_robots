@@ -74,7 +74,7 @@ for (const seed of songs) {
   const request = buildRadioSongRequest(seed.slug, seed, doc)
   assert.equal(request.engine, 'acestep')
   assert.equal(request.priority, RADIO_SONG_PRIORITY)
-  assert.equal(request.isPublic, false)
+  assert.equal(request.isPublic, true, 'songs are public (Silas, 2026-12-08)')
   assert.ok(
     request.durationSeconds >= ACESTEP_MIN_SECONDS &&
       request.durationSeconds <= ACESTEP_MAX_SECONDS,
@@ -256,6 +256,18 @@ assert.equal(
   'off',
   'turning it off says so',
 )
+const chip = radioAnnouncement(4, null, null, 'chiptunes')
+assert.equal(
+  chip.kind,
+  'chiptunes',
+  'chiptunes are not off (Silas, 2026-12-08)',
+)
+assert.equal(chip.channel, 'Chiptunes')
+assert.notEqual(
+  radioAnnouncement(5, null, null, 'off').title,
+  chip.title,
+  'off and chiptunes say different things',
+)
 const toggle = readFileSync('components/slime-city-radio-toggle.vue', 'utf8')
 assert.match(
   toggle,
@@ -271,8 +283,25 @@ assert.match(
 )
 assert.match(
   toggle,
-  /data-testid="slime-radio-off"/,
-  'the station list starts with stop',
+  /data-testid="slime-radio-off"[\s\S]*?@click="tune\(null, 'off'\)"/,
+  'the station list starts with off',
+)
+assert.match(
+  toggle,
+  /data-testid="slime-radio-chiptunes"[\s\S]*?@click="tune\(null, 'chiptunes'\)"/,
+  'chiptunes are their own choice, apart from off',
+)
+assert.doesNotMatch(toggle, /back to chiptunes|signed-in account/)
+const settings = readFileSync(
+  'components/slime-city-quick-settings.vue',
+  'utf8',
+)
+assert.match(settings, /data-testid="slime-settings-radio-chiptunes"/)
+assert.doesNotMatch(settings, /OFF · CHIPTUNES|signed-in account/)
+assert.match(
+  readFileSync('stores/slimeCitySound.ts', 'utf8'),
+  /else if \(music\.value\) setMusic\(false\)/,
+  'off silences the music; chiptunes keep it on',
 )
 assert.match(
   toggle,
@@ -299,7 +328,11 @@ assert.match(
   'settings lists the stations',
 )
 const tune = readFileSync('server/api/slime-radio/tune.get.ts', 'utf8')
-assert.match(tune, /requireApiUser/, 'the dial needs a signed-in player')
+assert.doesNotMatch(
+  tune,
+  /requireApiUser\(/,
+  'signed-out visitors hear the radio (Silas, 2026-12-08 PT)',
+)
 assert.match(tune, /isActive: true/, 'removed entries stay off the air')
 assert.match(
   tune,
@@ -309,7 +342,7 @@ assert.match(
 const listen = readFileSync('server/api/slime-radio/[id]/audio.get.ts', 'utf8')
 assert.match(
   listen,
-  /!auth\.isAdmin && !onAir/,
+  /!auth\?\.isAdmin && !onAir/,
   'players hear only what is on the air',
 )
 const soundStore = readFileSync('stores/slimeCitySound.ts', 'utf8')

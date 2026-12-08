@@ -31,6 +31,7 @@ import {
   type KindRadioPrefs,
 } from '~/utils/kindRadio/tuning'
 import { kindRadioArtUrl, kindRadioWorldKey } from '~/utils/kindRadio/art'
+import { radioReadinessByStation } from '~/utils/kindRadio/readiness'
 import {
   spotifyCard as spotifyEmbedCard,
   type KindRadioSpotifyCard,
@@ -79,14 +80,17 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     kindRadioStation(kindRadioDefaultStation(routeFamily.value, prefs.value)),
   )
   const pinnedId = computed(() => prefs.value.everywhere)
-  const onAir = computed(() => {
-    const ids = new Set(entries.value.map((entry) => entry.station))
-    return new Set(
-      KIND_RADIO_STATIONS.filter(
-        (station) => station.source !== 'generated' || ids.has(station.id),
-      ).map((station) => station.id),
-    )
-  })
+  const stationReadiness = computed(() =>
+    radioReadinessByStation(entries.value),
+  )
+  const onAir = computed(
+    () =>
+      new Set(
+        KIND_RADIO_STATIONS.filter(
+          (station) => stationReadiness.value[station.id]?.playable,
+        ).map((station) => station.id),
+      ),
+  )
   const families = computed(() => {
     const local = routeFamily.value
     return [...KIND_RADIO_FAMILIES]
@@ -257,6 +261,11 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
       return
     }
     if (current !== turn) return
+    if (!onAir.value.has(station.id)) {
+      status.value = 'empty'
+      nowPlaying.value = null
+      return
+    }
     const rotation = radioRotation(entries.value, station.id)
     if (!rotation.length) {
       status.value = 'empty'
@@ -436,6 +445,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     localStation,
     pinnedId,
     onAir,
+    stationReadiness,
     families,
     active,
     listening,

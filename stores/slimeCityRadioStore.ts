@@ -19,6 +19,7 @@ import {
   radioStudioStations,
 } from '~/utils/kindRadio/studio'
 import type { RadioVoiceCard } from '~/utils/slimeCity/radio/voices'
+import { radioReadinessByStation } from '~/utils/kindRadio/readiness'
 
 export type RadioEntry = {
   id: number
@@ -96,6 +97,13 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
   )
   const selected = computed(
     () => entries.value.find((entry) => entry.id === selectedId.value) ?? null,
+  )
+  const stationReadiness = computed(() =>
+    radioReadinessByStation(
+      entries.value.filter(
+        (entry) => entry.audioStatus === 'DONE' && entry.isActive,
+      ),
+    ),
   )
   const counts = computed(() => {
     const songs = entries.value.filter((entry) => entry.kind === 'song')
@@ -369,6 +377,7 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
     filtered,
     selected,
     counts,
+    stationReadiness,
     playlist,
     stationName,
     voiceName,

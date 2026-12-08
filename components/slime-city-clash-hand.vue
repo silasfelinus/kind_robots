@@ -33,8 +33,7 @@
         :data-id="cardId"
         :style="fanStyle(index)"
       >
-        <button
-          type="button"
+        <div
           class="cxh-card"
           :class="{
             big: big === index,
@@ -48,24 +47,29 @@
               ? { '--dx': drag.dx + 'px', '--dy': drag.dy + 'px' }
               : undefined
           "
-          :tabindex="isOpen ? 0 : -1"
-          :aria-pressed="held === index"
-          :aria-label="
-            cardById(cardId).name +
-            '. ' +
-            (isFree(cardId) ? 'Free play. ' : '') +
-            clashCardText(
-              cardById(cardId),
-              clashLevel(game, me, cardId),
-              held === index ? choicePick : undefined,
-              game.balanceVersion ?? 1,
-            )
-          "
-          :data-testid="'clash-hand-' + index"
-          @pointerdown="grab($event, index)"
-          @click="tap(index)"
         >
+          <button
+            type="button"
+            class="cxh-select"
+            :tabindex="isOpen ? 0 : -1"
+            :aria-pressed="held === index"
+            :aria-label="
+              cardById(cardId).name +
+              '. ' +
+              (isFree(cardId) ? 'Free play. ' : '') +
+              clashCardText(
+                cardById(cardId),
+                clashLevel(game, me, cardId),
+                held === index ? choicePick : undefined,
+                game.balanceVersion ?? 1,
+              )
+            "
+            :data-testid="'clash-hand-' + index"
+            @pointerdown="grab($event, index)"
+            @click="tap(index)"
+          />
           <SlimeCityClashCardFace
+            :art-toggle="big === index && !drag?.moved"
             :balance-version="game.balanceVersion ?? 1"
             :card-id="cardId"
             :glossary-interactive="big === index && !drag?.moved"
@@ -87,7 +91,7 @@
             data-testid="clash-free-play"
             >FREE</span
           >
-        </button>
+        </div>
       </div>
     </TransitionGroup>
 
@@ -136,6 +140,7 @@
         <SlimeCityClashCardFace
           :balance-version="game.balanceVersion ?? 1"
           :card-id="inspectCard.id"
+          art-toggle
           glossary-interactive
           :level="previewLevel ?? inspectCard.level"
           :pick="previewLevel ? undefined : inspectCard.pick"
@@ -631,6 +636,19 @@ function tap(index: number): void {
   cursor: pointer;
   touch-action: none;
 }
+.cxh-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.cxh-slot > .cxh-card > :deep(.ccf) {
+  pointer-events: none;
+}
 .cxh:not(.open) .cxh-card {
   --x: var(--icon-x);
   --y: 1.2rem;
@@ -640,7 +658,7 @@ function tap(index: number): void {
   pointer-events: none;
 }
 .cxh.open:not(.holding)
-  .cxh-card:not(.big):not(.dragging):is(:hover, :focus-visible) {
+  .cxh-card:not(.big):not(.dragging):is(:hover, :focus-within) {
   /* Lift a peeking card; a card already shown whole stays put. */
   --y: min(
     calc(var(--fan-W) * 0.3),

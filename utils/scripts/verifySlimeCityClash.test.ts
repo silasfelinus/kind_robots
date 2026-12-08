@@ -2998,9 +2998,11 @@ assert.equal(clashGlossaryParts('attacker')[0]?.entry, undefined)
 
 assert.match(
   hand,
-  /\.cxh\.open:not\(\.holding\)\s+\.cxh-card:not\(\.big\):not\(\.dragging\):is\(:hover,\s*:focus-visible\)/,
+  /\.cxh\.open:not\(\.holding\)\s+\.cxh-card:not\(\.big\):not\(\.dragging\):is\(:hover,\s*:focus-within\)/,
   'only an unselected hovered or keyboard-focused card lifts',
 )
+assert.match(hand, /<button\s+type="button"\s+class="cxh-select"/)
+assert.match(hand, /:art-toggle="big === index && !drag\?\.moved"/)
 
 assert.equal(clashSummoningSick({ fresh: true, keywords: [] }), true)
 assert.equal(clashSummoningSick({ fresh: true, keywords: ['ambush'] }), false)

@@ -483,10 +483,15 @@ const cardFace = readFileSync(
 )
 assert.match(cardFace, /v-if="artToggle"/)
 assert.match(cardFace, /data-testid="clash-card-art-toggle"/)
-assert.match(cardFace, /:aria-pressed="artOnly"/)
+assert.match(cardFace, /:aria-pressed="iconOnly"/)
+assert.match(cardFace, /v-if="iconOnly && rules" class="ccf-power-icons"/)
+assert.match(cardFace, /v-else-if="rules" class="ccf-text"/)
+assert.match(cardFace, /:title="power.description"/)
+assert.match(cardFace, /\.ccf-art-toggle \{[^}]*right:[^}]*bottom:/)
+assert.doesNotMatch(cardFace, /is-art-only/)
 assert.match(
-  cardFace,
-  /\.ccf\.is-art-only \.ccf-rules \{[^}]*translateY\(100%\)/,
+  readFileSync('components/slime-city-clash-hand.vue', 'utf8'),
+  /:art-toggle="big === index && !drag\?\.moved"/,
 )
 assert.match(slimeBoard, /<SlimeCityClashCardFace :card-id="id" art-toggle \/>/)
 assert.doesNotMatch(

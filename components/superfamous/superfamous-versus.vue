@@ -14,6 +14,7 @@
       {{ game.storageWarning }}
     </p>
     <superfamous-city-versus
+      :reduced-motion="store.settings.reducedMotion"
       v-if="cityMode"
       :seats="game.seatCount"
       :humans="game.humanCount"

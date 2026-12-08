@@ -16,6 +16,7 @@ import {
 import {
   CAMPAIGN,
   parseStage,
+  ROOTCELLAR,
   SOLID_SLUICE,
   STAGE_GLYPHS,
   TILE,
@@ -218,6 +219,7 @@ assert.ok(CARRY_LANTERN_GLOW > RESTING_LANTERN_GLOW)
 // 8. Rootcellar (3-2): the lantern waits beside the start, and she can carry
 // it down the weight-gated root tunnel, where it lights the dark room and
 // holds the plate so the sluice lifts. Her own springfruit stays in place.
+// The cellars east of the spine hang four more lanterns of their own.
 {
   const rootcellar = CAMPAIGN.find((stage) => stage.code === '3-2')!
   assert.equal(rootcellar.dark, true)
@@ -226,10 +228,19 @@ assert.ok(CARRY_LANTERN_GLOW > RESTING_LANTERN_GLOW)
   )
   assert.deepEqual(
     homes.map((spawn) => [spawn.col, spawn.row]),
-    [[6, 20]],
+    [
+      [6, 20],
+      [ROOTCELLAR.walk.lantern.col, ROOTCELLAR.walk.lantern.row],
+      [ROOTCELLAR.gate.lantern.col, ROOTCELLAR.gate.lantern.row],
+      [ROOTCELLAR.test.lantern.col, ROOTCELLAR.test.lantern.row],
+      [ROOTCELLAR.wake.lantern.col, ROOTCELLAR.wake.lantern.row],
+    ],
   )
   const run = labRun(rootcellar)
-  assert.equal(run.fruits.filter((f) => !f.lantern).length, 1)
+  const spineFruit = run.fruits.filter(
+    (f) => !f.lantern && f.homeX < ROOTCELLAR.spine * TILE,
+  )
+  assert.equal(spineFruit.length, 1)
   walkTo(run, 5)
   frame(run, [], ['x'])
   const carried = lantern(run)

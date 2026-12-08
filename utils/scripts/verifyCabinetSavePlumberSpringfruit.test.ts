@@ -20,6 +20,7 @@ import {
   APRICOT_CROWN,
   CAMPAIGN,
   enclosedPipeRooms,
+  ROOTCELLAR,
   SOLID_LADDER,
   SOLID_SLUICE,
   STAGE_GLYPHS,
@@ -263,7 +264,13 @@ const plainPeak = (() => {
   walkTo(run, 9)
   frame(run, [], ['down'])
   assert.ok(run.activePipeRoom)
-  assert.equal(run.fruits.filter((fruit) => !fruit.lantern).length, 1)
+  assert.equal(
+    run.fruits.filter(
+      (fruit) => !fruit.lantern && fruit.homeX < ROOTCELLAR.spine * TILE,
+    ).length,
+    1,
+    'one springfruit in the spine (the cellars grow their own)',
+  )
   assert.equal(run.solidAt(78, 7), SOLID_SLUICE)
   walkTo(run, 66)
   frame(run, [], ['x'])

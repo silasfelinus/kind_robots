@@ -31,6 +31,7 @@ import {
   RUSTBOLT_KEEP,
   PRESSROOM_KEEP,
   BARNACLE_BULWARK,
+  LAMPLIGHT_RAPIDS,
   SLUICEGATE_STEPS,
   SLUICE_APPROACH_END,
   SLUICE_ESCAPE_GATES,
@@ -184,6 +185,7 @@ assert.equal(
       RUSTBOLT_KEEP.code,
       PRESSROOM_KEEP.code,
       BARNACLE_BULWARK.code,
+      LAMPLIGHT_RAPIDS.code,
       '1-4',
       '2-2',
       '3-4',
@@ -1934,16 +1936,16 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
   function rest(ticks = 24) {
     for (let i = 0; i < ticks; i++) frame()
   }
-  function walk(col: number) {
+  function walkToCol(col: number) {
     walkLighthouse(run, col, frame, rest)
   }
   function door(room: number, side: 'left' | 'right') {
-    walk(rooms[room]!.col + hushDoorOffset(rooms[room]!, side))
+    walkToCol(rooms[room]!.col + hushDoorOffset(rooms[room]!, side))
     frame(['down'], ['down'])
     rest()
   }
   function stormLens(room: number) {
-    walk(rooms[room]!.col + 12)
+    walkToCol(rooms[room]!.col + 12)
     frame(['right'])
     rest()
     frame([], ['x'])
@@ -1954,7 +1956,7 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
     rest()
   }
   rest()
-  walk(10)
+  walkToCol(10)
   for (let index = 0; index < hatch.room; index++) {
     stormLens(index)
     door(index, rooms[index]!.drip)
@@ -1962,7 +1964,7 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
   assert.ok(lighthouseRoomContains(run, hatch.room))
   const floorY = run.hero.y
   // Sealed: the rungs end under the roof and she cannot get out.
-  walk(hatch.col)
+  walkToCol(hatch.col)
   climb(240)
   assert.ok(run.hero.y >= (hatch.row + 1) * TILE, 'hatch holds her inside')
   frame([], ['a'])
@@ -1976,12 +1978,12 @@ assert.ok(nodeReachable('2-4', { done: ['2-1', '2-2', '2-3', '2-h'] }))
   assert.equal(run.lighthouseHatchOpen, true)
   // Gallery doors still follow the beam: three turns lights the way onward.
   assert.equal(run.hushDripNow(hatch.room), gallery.drip)
-  walk(hatch.col)
+  walkToCol(hatch.col)
   climb(320)
   assert.ok(run.hero.y < hatch.row * TILE, 'stands on the lantern roof')
   assert.ok(run.ground)
   const tokens = run.tokens
-  walk(LIGHTHOUSE_HUSH.secretExit!.col)
+  walkToCol(LIGHTHOUSE_HUSH.secretExit!.col)
   assert.ok(run.tokens > tokens, 'gallery token trail')
   frame(['down'], ['down'])
   assert.equal(run.mode, 'clear', 'deliberate Bypass Valve clear')

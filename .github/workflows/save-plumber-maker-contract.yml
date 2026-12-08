@@ -55,6 +55,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberDownhill.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBulwark.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberDrydock.test.ts'
+      - 'utils/scripts/savePlumberLamplightRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -148,3 +150,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberDrydock.test.ts
       - name: Play the connected World 2 adventure and cross into World 3
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldTwo.test.ts
+      - name: Verify Upstream Sky sky-1 Lamplight Rapids real-input clear
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts

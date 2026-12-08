@@ -11,6 +11,7 @@ import {
   COMPETITIVE_CURRENT_CONTENT,
   DEEPHEART_CREW_COMPETITIVE_RULES as crew,
   DEEPHEART_CURRENT_COMPETITIVE_RULES as rules,
+  DEEPHEART_V6_COMPETITIVE_RULES as v6,
   UPGRADE_GOLD,
   competitiveRulesFor,
   deckRenown,
@@ -40,6 +41,12 @@ import {
   V6_MERCHANT,
   V6_STAPLES,
 } from '../deepheart/deckbuilding/v6Catalog'
+import {
+  playV6CrewCard,
+  v6Deck,
+  v6Delver,
+  V6_CLASSES,
+} from '../deepheart/deckbuilding/v6Crew'
 import { deepheartArtSrc } from '../deepheart/renderedArt'
 import {
   applyHumanCommand,
@@ -85,6 +92,84 @@ for (const layer of V6_DUNGEON) {
 }
 for (const encounter of V6_ENCOUNTERS) {
   assert.ok(deepheartArtSrc(encounter.artKey), encounter.id + ' art')
+}
+
+for (const seats of [2, 3, 4]) {
+  const config: MatchConfig = {
+    id: 'v6-draft-' + seats,
+    game: v6.game,
+    rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion,
+    seed: 912 + seats,
+    seats: Array.from({ length: seats }, (_, i) => ({
+      id: 'p' + i,
+      kind: 'cpu' as const,
+    })),
+  }
+  let state = v6.create(config)
+  assert.deepEqual(state, v6.create(config))
+  const allOffers = state.players.flatMap((player) =>
+    Object.values(v6.playerView(state, player.id).classDraft!.offers).flat(),
+  )
+  assert.equal(new Set(allOffers).size, allOffers.length)
+  for (const player of state.players) {
+    const view = v6.playerView(state, player.id)
+    for (const crewClass of V6_CLASSES) {
+      const offers = view.classDraft!.offers[crewClass]
+      assert.ok(offers.length >= 1 && offers.length <= 4)
+      assert.ok(offers.every((id) => v6Delver(id).crewClass === crewClass))
+    }
+    assert.ok(!JSON.stringify(view).includes('classOffers'))
+  }
+  while (state.draft) {
+    const actor = v6.activeSeats(state)[0]!
+    const legal = v6.legalActions(state, actor)
+    const view = v6.playerView(state, actor)
+    assert.ok(legal.length)
+    assert.ok(
+      legal.every(
+        (action) => action.type === 'hero' && view.heroes.includes(action.id),
+      ),
+    )
+    state = v6.apply(state, actor, v6.cpuChoice(view, legal))
+  }
+  assert.equal(
+    new Set(state.players.flatMap((player) => player.crew!)).size,
+    4 * seats,
+  )
+  for (const player of state.players) {
+    assert.equal(
+      new Set(player.crew!.map((id) => v6Delver(id).crewClass)).size,
+      4,
+    )
+    assert.equal(deckSize(player.deck!), 12)
+    assert.equal(player.deck!.zones.hand.length, 5)
+    assert.ok(
+      player.crew!.every((id) =>
+        DECK_ZONES.flatMap((zone) => player.deck!.zones[zone]).some(
+          (card) => card.family === v6Delver(id).signature.id,
+        ),
+      ),
+    )
+    let deck = player.deck!
+    for (let i = 0; i < 3; i++) deck = v6Deck.gain(deck, 'coin')
+    assert.equal(deckSize(deck), V6_DECK_CAP)
+    assert.throws(() => v6Deck.gain(deck, 'coin'), /capacity/)
+  }
+  assert.equal(competitiveRulesFor(config), v6)
+  assert.equal(v6.playerView(state, 'p0').classDraft, null)
+}
+
+{
+  let deck = v6Deck.create('passive', 12, ['v6-blade', 'v6-blade'])
+  deck = playV6CrewCard(deck, deck.zones.hand[0]!.id, ['brannoc'])
+  assert.equal(deck.attack, 4)
+  assert.equal(deck.actions, 1, 'v6 weapons do not consume actions')
+  deck = playV6CrewCard(deck, deck.zones.hand[0]!.id, ['brannoc'])
+  assert.equal(deck.attack, 7, 'crew passive triggers only on first weapon')
+  deck = v6Deck.endTurn(v6Deck.advance(v6Deck.advance(deck)))
+  deck = playV6CrewCard(deck, deck.zones.hand[0]!.id, ['brannoc'])
+  assert.equal(deck.attack, 4, 'crew passive resets each turn')
 }
 
 const engine = deckEngine(COMPETITIVE_FAMILIES)

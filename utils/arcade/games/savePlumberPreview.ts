@@ -396,6 +396,14 @@ type Mode =
 
 type Body = { x: number; y: number; vx: number; vy: number }
 
+type RaftRideState = {
+  raft: Platform
+  endX: number
+  speed: number
+  launched: boolean
+  cartEndY?: number
+}
+
 type Platform = {
   kind:
     | 'piston'
@@ -1416,20 +1424,21 @@ export class PlumberRun implements ArcadeGameInstance {
   seaCurrents: NonNullable<StageDef['currents']> = []
   /** Cells drawn as glass kelp rather than blocks. */
   private kelpCells = new Set<number>()
-  /** Floating Wharves' cross-current, live only where piers really sink. */
-  private pierCurrent: {
+  /** Floating Wharves' cross-currents, live only where piers really sink. */
+  private pierCurrents: {
     from: number
     to: number
     push: number
     row: number
-  } | null = null
-  /** Glassboat Boneyard's ride raft: where it docks, and whether it has cast off. */
-  raftRide: {
-    raft: Platform
-    endX: number
-    speed: number
-    launched: boolean
-  } | null = null
+  }[] = []
+  /**
+   * Glassboat Boneyard's ride raft: where it docks, and whether it has cast
+   * off. On a course with later raft legs this is the ride she is aboard, or
+   * else the next one whose far dock is still ahead of her.
+   */
+  raftRide: RaftRideState | null = null
+  /** Every drifting raft on the course: the `raftRide`, then any `raftLegs`. */
+  private raftRides: RaftRideState[] = []
   /** Windfall Ridge's orchard carts, one per rail line. */
   orchardCarts: OrchardCart[] = []
   private snags: CartSnag[] = []
@@ -2491,53 +2500,14 @@ export class PlumberRun implements ArcadeGameInstance {
     // The autopilot and attract demo ride the piers as fixed decks.
     const piers = def.sinkingPiers
     this.piersSink = !!piers && !this.autopilot
-    this.pierCurrent =
-      piers && this.piersSink ? { ...piers.current, row: piers.row } : null
-    for (const col of piers?.cols ?? []) {
-      const x = col * TILE
-      const y = piers!.row * TILE - PIER_FREEBOARD
-      this.platforms.push({
-        kind: 'pier',
-        x,
-        y,
-        w: TILE * 2,
-        baseX: x,
-        baseY: y,
-        sign: 0,
-        dx: 0,
-        dy: 0,
-      })
-    }
-    this.raftRide = null
-    this.loadOrchardCarts(def)
-    const ride = def.raftRide
-    if (ride && !this.autopilot) {
-      const x = ride.from * TILE
-      const y = ride.row * TILE - RAFT_FREEBOARD
-      const raft: Platform = {
-        kind: 'drift',
-        x,
-        y,
-        w: TILE * 3,
-        baseX: x,
-        baseY: y,
-        sign: 0,
-        dx: 0,
-        dy: 0,
-      }
-      this.platforms.push(raft)
-      this.raftRide = {
-        raft,
-        endX: (ride.to - 2) * TILE,
-        speed: ride.speed,
-        launched: false,
-      }
-    } else if (ride) {
-      // The autopilot and attract demo hop a line of fixed piers instead,
-      // since they never wait aboard a moving deck.
-      for (let col = ride.from + 2; col <= ride.to - 3; col += 4) {
+    const pierRooms = piers ? [piers, ...(piers.rooms ?? [])] : []
+    this.pierCurrents = this.piersSink
+      ? pierRooms.map((room) => ({ ...room.current, row: room.row }))
+      : []
+    for (const room of pierRooms) {
+      for (const col of room.cols) {
         const x = col * TILE
-        const y = ride.row * TILE - RAFT_FREEBOARD
+        const y = room.row * TILE - PIER_FREEBOARD
         this.platforms.push({
           kind: 'pier',
           x,
@@ -2551,6 +2521,60 @@ export class PlumberRun implements ArcadeGameInstance {
         })
       }
     }
+    this.raftRide = null
+    this.loadOrchardCarts(def)
+    this.raftRides = []
+    const firstRide = def.cartRide ?? def.raftRide
+    const rides = firstRide ? [firstRide, ...(def.raftLegs ?? [])] : []
+    rides.forEach((ride, index) => {
+      const cart = index === 0 ? def.cartRide : undefined
+      if (!this.autopilot) {
+        const x = ride.from * TILE
+        const y = ride.row * TILE - RAFT_FREEBOARD
+        const raft: Platform = {
+          kind: 'drift',
+          x,
+          y,
+          w: TILE * 3,
+          baseX: x,
+          baseY: y,
+          sign: 0,
+          dx: 0,
+          dy: 0,
+        }
+        this.platforms.push(raft)
+        this.raftRides.push({
+          raft,
+          endX: (ride.to - 2) * TILE,
+          speed: ride.speed,
+          launched: false,
+          cartEndY: cart ? cart.endRow * TILE - RAFT_FREEBOARD : undefined,
+        })
+        return
+      }
+      // The autopilot and attract demo hop a line of fixed piers instead,
+      // since they never wait aboard a moving deck.
+      for (let col = ride.from + 2; col <= ride.to - 3; col += 4) {
+        const x = col * TILE
+        const progress = (col - ride.from) / (ride.to - 2 - ride.from)
+        const row = cart
+          ? ride.row + (cart.endRow - ride.row) * progress
+          : ride.row
+        const y = row * TILE - RAFT_FREEBOARD
+        this.platforms.push({
+          kind: 'pier',
+          x,
+          y,
+          w: TILE * 2,
+          baseX: x,
+          baseY: y,
+          sign: 0,
+          dx: 0,
+          dy: 0,
+        })
+      }
+    })
+    this.raftRide = this.raftRides[0] ?? null
     this.foes = []
     this.heldRoller = null
     this.vents = []
@@ -3525,6 +3549,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private updatePlatforms() {
     const t = this.tick
+    if (this.raftRides.length > 1) this.raftRide = this.nextRaftRide()
     this.updateWaterspout()
     const fleet = this.wildwaterActive ? this.wildwater?.fleet : undefined
     if (fleet && this.fleetTick >= 0) this.fleetTick++
@@ -3542,8 +3567,9 @@ export class PlumberRun implements ArcadeGameInstance {
           this.riding === p && this.piersSink
             ? Math.min(p.baseY + PIER_DEPTH, p.y + PIER_SINK)
             : Math.max(p.baseY, p.y - PIER_RISE)
-      const ride = this.raftRide
-      if (ride?.raft === p) {
+      const ride =
+        p.kind === 'drift' ? this.raftRides.find((r) => r.raft === p) : null
+      if (ride) {
         // She casts off by standing on it; from then on it drifts to the
         // far dock whether or not she is still aboard.
         if (!ride.launched && this.riding === p) {
@@ -3561,6 +3587,16 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.waterspout)
       this.platforms = this.platforms.filter((p) => p.y < 1e8)
     if (fleet && this.fleetTick >= 0) this.updateGhostFleet(fleet)
+  }
+
+  /** The raft leg she is aboard, else the first whose far dock is ahead. */
+  private nextRaftRide(): RaftRideState {
+    const rides = this.raftRides
+    return (
+      rides.find((ride) => this.riding === ride.raft) ??
+      rides.find((ride) => this.hero.x < ride.endX + ride.raft.w + 2 * TILE) ??
+      rides[rides.length - 1]!
+    )
   }
 
   /**
@@ -3771,27 +3807,69 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** The wharf cross-current shoves a pier rider or a swimmer back west. */
   private currentPush(): number {
-    const current = this.pierCurrent
-    if (!current) return 0
     const col = Math.floor(this.hero.x / TILE)
-    if (col < current.from || col > current.to) return 0
+    const current = this.pierCurrents.find(
+      (room) => col >= room.from && col <= room.to,
+    )
+    if (!current) return 0
     const swimming = this.waterAt(this.hero.y + TALL - 2)
     return this.riding?.kind === 'pier' || swimming ? current.push : 0
   }
 
-  /** The river current a swimmer's body is in at (x, y), in pixels per tick. */
-  seaCurrentAt(x: number, y: number): number {
+  /**
+   * A switching current's white water still carries a mounted rider who
+   * bobs clear of it for a moment, so its sweep can take her over a falls.
+   */
+  private switchSprayPush(): number {
+    if (!this.mounted || this.ground) return 0
+    const river = this.seaCurrentRiver(this.hero.x, this.hero.y + TALL / 2)
+    return river?.flip ? this.livePush(river) : 0
+  }
+
+  /** The river whose rectangle holds the point (x, y), if any. */
+  private seaCurrentRiver(x: number, y: number) {
     const col = Math.floor(x / TILE)
     const row = Math.floor(y / TILE)
-    for (const river of this.seaCurrents)
-      if (
+    return this.seaCurrents.find(
+      (river) =>
         col >= river.from &&
         col <= river.to &&
         row >= river.top &&
-        row <= river.bottom
-      )
-        return river.push
-    return 0
+        row <= river.bottom,
+    )
+  }
+
+  /** A river's push right now: a switching current follows the course clock. */
+  private livePush(river: NonNullable<StageDef['currents']>[number]): number {
+    const flip = river.flip
+    if (!flip) return river.push
+    return Math.floor(this.tick / flip.every) % 2 ? flip.push : river.push
+  }
+
+  /** The river current a swimmer's body is in at (x, y), in pixels per tick. */
+  seaCurrentAt(x: number, y: number): number {
+    const river = this.seaCurrentRiver(x, y)
+    return river ? this.livePush(river) : 0
+  }
+
+  /**
+   * Ticks until the switching current at (x, y) next changes direction, as
+   * its flashing streaks show; Infinity where the water is steady.
+   */
+  seaCurrentSwitchIn(x: number, y: number): number {
+    const flip = this.seaCurrentRiver(x, y)?.flip
+    return flip ? flip.every - (this.tick % flip.every) : Infinity
+  }
+
+  /** A switching current's warning: a hiss when she is near as it turns. */
+  private warnCurrentSwitch() {
+    const col = this.hero.x / TILE
+    const near = this.seaCurrents.find(
+      (river) => river.flip && col >= river.from - 6 && col <= river.to + 6,
+    )
+    const flip = near?.flip
+    if (flip && this.tick % flip.every === flip.every - (flip.warn ?? 50))
+      this.sound.play('warn')
   }
 
   private openValveGate(x: number) {
@@ -4131,6 +4209,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.mode !== 'play') return
     }
     this.updatePlatforms()
+    if (this.seaCurrents.length) this.warnCurrentSwitch()
     this.updateLowTide()
     this.updateReservoir()
     if (this.lensStairUntil && this.tick >= this.lensStairUntil)
@@ -4231,7 +4310,8 @@ export class PlumberRun implements ArcadeGameInstance {
       const push =
         this.heroWindAt(hero.x, this.tick) +
         this.beltUnder(hero) +
-        this.currentPush()
+        this.currentPush() +
+        this.switchSprayPush()
       if (push) this.heroMoveX(push)
       if (runner && blocked && !this.specialTimer) {
         if (++this.pinned > PINNED) {
@@ -9492,11 +9572,17 @@ export class PlumberRun implements ArcadeGameInstance {
       p.kind === 'cart'
     )
       return { x: p.x, y: p.y }
-    if (p.kind === 'drift')
+    if (p.kind === 'drift') {
+      const ride = this.raftRides.find((r) => r.raft === p)
+      if (ride && ride.cartEndY !== undefined) {
+        const fraction = (p.x - p.baseX) / (ride.endX - p.baseX)
+        return { x: p.x, y: p.baseY + fraction * (ride.cartEndY - p.baseY) }
+      }
       return {
         x: p.x,
         y: p.baseY + 2 * Math.sin((t * Math.PI * 2) / 150),
       }
+    }
     if (p.kind === 'raft')
       return {
         x: p.baseX,
@@ -13013,18 +13099,52 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Silt streaks drifting along each underwater river current. */
   private renderSeaCurrents(g: CanvasRenderingContext2D) {
-    g.fillStyle = 'rgba(214, 244, 255, 0.55)'
     for (const river of this.seaCurrents) {
+      const push = this.livePush(river)
       const left = river.from * TILE
       const span = (river.to - river.from + 1) * TILE
       const height = river.bottom - river.top + 1
+      const flip = river.flip
+      const remaining = flip ? flip.every - (this.tick % flip.every) : Infinity
+      const warning = !!flip && remaining <= (flip.warn ?? 50)
+      const blink = warning && Math.floor(remaining / 8) % 2 === 0
+      g.fillStyle = blink
+        ? 'rgba(255, 196, 92, 0.85)'
+        : 'rgba(214, 244, 255, 0.55)'
       const streaks = Math.max(3, Math.round((span / TILE) * 0.6))
       for (let k = 0; k < streaks; k++) {
-        const run = (k * 53 + this.tick * Math.abs(river.push)) % span
-        const x = river.push > 0 ? left + run : left + span - run
+        const run = (k * 53 + this.tick * Math.abs(push)) % span
+        const x = push > 0 ? left + run : left + span - run
         const row = river.top + (k % height)
         g.fillRect(x, row * TILE + 4 + (k % 3) * 4, 6, 1)
       }
+      if (flip) this.renderSwitchArrows(g, river, push, warning, blink)
+    }
+  }
+
+  /**
+   * A switching current's telegraph: chevrons ride its surface pointing the
+   * way it runs now; as a switch nears they flash amber and point the coming
+   * way, so the flip is readable before it lands.
+   */
+  private renderSwitchArrows(
+    g: CanvasRenderingContext2D,
+    river: NonNullable<StageDef['currents']>[number],
+    push: number,
+    warning: boolean,
+    blink: boolean,
+  ) {
+    const next = warning ? -Math.sign(push) : Math.sign(push)
+    const y = (river.top + 1) * TILE - 3
+    g.fillStyle = blink ? '#ffc45c' : warning ? '#ffe9b0' : '#e8f8ff'
+    for (let col = river.from + 1; col < river.to; col += 4) {
+      const x = col * TILE + TILE / 2
+      g.beginPath()
+      g.moveTo(x + next * 5, y)
+      g.lineTo(x - next * 3, y - 4)
+      g.lineTo(x - next * 3, y + 4)
+      g.closePath()
+      g.fill()
     }
   }
 
@@ -13350,8 +13470,41 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private renderDriftRaft(g: CanvasRenderingContext2D, p: Platform) {
-    const ride = this.raftRide
-    const moving = ride?.raft === p && ride.launched && p.x < ride.endX
+    const ride = this.raftRides.find((r) => r.raft === p)
+    const moving = !!ride && ride.launched && p.x < ride.endX
+    if (ride && ride.cartEndY !== undefined) {
+      // Rails and wheels show the direction of descent even in the dark.
+      g.strokeStyle = '#bc9164'
+      g.lineWidth = 3
+      g.beginPath()
+      g.moveTo(p.baseX, p.baseY + 12)
+      g.lineTo(ride.endX + p.w, ride.cartEndY + 12)
+      g.stroke()
+      g.fillStyle = '#9b573d'
+      g.fillRect(p.x, p.y, p.w, 8)
+      g.fillStyle = '#e3ae62'
+      g.fillRect(p.x, p.y, p.w, 3)
+      for (const offset of [9, p.w - 9]) {
+        g.fillStyle = '#3c3544'
+        g.beginPath()
+        g.arc(p.x + offset, p.y + 10, 6, 0, Math.PI * 2)
+        g.fill()
+        g.strokeStyle = '#e3ae62'
+        g.lineWidth = 1
+        const spin = p.x / 6
+        g.beginPath()
+        g.moveTo(
+          p.x + offset - Math.cos(spin) * 4,
+          p.y + 10 - Math.sin(spin) * 4,
+        )
+        g.lineTo(
+          p.x + offset + Math.cos(spin) * 4,
+          p.y + 10 + Math.sin(spin) * 4,
+        )
+        g.stroke()
+      }
+      return
+    }
     if (moving) {
       g.fillStyle = 'rgba(232, 248, 255, 0.75)'
       for (let k = 0; k < 4; k++) {
@@ -13386,16 +13539,17 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Foam streaks racing west across the wharf channel's surface. */
   private renderCurrent(g: CanvasRenderingContext2D) {
     this.renderSeaCurrents(g)
-    const current = this.pierCurrent
-    if (!current) return
-    const left = current.from * TILE
-    const span = (current.to - current.from + 1) * TILE
-    g.fillStyle = 'rgba(214, 244, 255, 0.7)'
-    for (let k = 0; k < 9; k++) {
-      const run = (k * 41 + this.tick * Math.abs(current.push) * 2) % span
-      const x = left + span - run
-      const row = current.row + (k % 3)
-      g.fillRect(x, row * TILE + 3 + (k % 2) * 5, 7, 1)
+    for (const current of this.pierCurrents) {
+      const left = current.from * TILE
+      const span = (current.to - current.from + 1) * TILE
+      g.fillStyle = 'rgba(214, 244, 255, 0.7)'
+      const streaks = Math.max(9, Math.round(span / 46))
+      for (let k = 0; k < streaks; k++) {
+        const run = (k * 41 + this.tick * Math.abs(current.push) * 2) % span
+        const x = current.push < 0 ? left + span - run : left + run
+        const row = current.row + (k % 3)
+        g.fillRect(x, row * TILE + 3 + (k % 2) * 5, 7, 1)
+      }
     }
   }
 

@@ -316,6 +316,12 @@ export type StageDef = {
     row: number
     cols: number[]
     current: { from: number; to: number; push: number }
+    /** Later pier rooms on the same course, each with its own row and current. */
+    rooms?: {
+      row: number
+      cols: number[]
+      current: { from: number; to: number; push: number }
+    }[]
   }
   /**
    * Rectangles (inclusive tile bounds) whose empty cells are seawater, so an
@@ -339,6 +345,13 @@ export type StageDef = {
     bottom: number
     push: number
     blockedByChapel?: string
+    /**
+     * A switching current (sky-1's current-switch slalom): on the course
+     * clock it runs `push` for `every` ticks, then `flip.push` for `every`
+     * ticks, and so on. For the last `warn` ticks (default 50) before each
+     * switch its streaks flash amber and arrows point the coming way.
+     */
+    flip?: { push: number; every: number; warn?: number }
   }[]
   /**
    * A drifting raft ride over open water: a three-tile driftwood raft waits
@@ -347,6 +360,19 @@ export type StageDef = {
    * `to` + 1, the far dock. It never turns back, so she must stay aboard.
    */
   raftRide?: { row: number; from: number; to: number; speed: number }
+  /**
+   * Later driftwood reaches on a course with a `raftRide`: each has its own
+   * raft that waits at `from` and drifts east to its own far dock.
+   */
+  raftLegs?: { row: number; from: number; to: number; speed: number }[]
+  /** A boardable orchard cart follows a descending track to the depot. */
+  cartRide?: {
+    row: number
+    endRow: number
+    from: number
+    to: number
+    speed: number
+  }
   /**
    * Orchard carts on rails over open air (Windfall Ridge). Each cart waits
    * at its line's first rail point until she stands on it, then rolls east
@@ -6225,15 +6251,24 @@ export const WINDFALL_RIDGE: StageDef = {
 }
 
 // Upstream Sky sky-1 Lamplight Rapids (GEN2-WORLDS.md §5), the spout from
-// 2-h's lantern roof. Rising rapids ridden on driftwood: the river climbs east
-// up three cascade terraces, 2-1's bobbing pier room crosses a westward
-// current, and a driftwood raft carries her up the last reach under diving
-// glass gulls to the dock at the top. There Gurgle hatches from a rain barrel
-// and carries her up the Gurgle rapids: three pools, each a weir higher than
-// the last, against a westward current. The current-switch slalom Test is a
-// later slice.
+// 2-h's lantern roof. Rising rapids ridden on driftwood and Gurgle. The lower
+// river climbs east up three cascade terraces, 2-1's bobbing pier room
+// crosses a westward current, and a driftwood raft carries her up the first
+// reach under diving glass gulls. The upper river repeats the pattern higher
+// each time: a longer pier wharf with a Cobalt rest, a raft leg under lamp
+// gantries she must hop onto and off as the raft slides beneath, an eddy pier
+// room, and a raft leg through a gull rookery. At the barrel dock Gurgle
+// hatches and carries her up the Gurgle rapids, three pools each a weir higher
+// than the last against a westward current. Past the spillway the Lamplight
+// Flume teaches the current switch in the Turning Pool, and the Test, a
+// current-switch slalom, weaves her over posts and under low culverts while
+// the river turns from downstream to a sweeping upstream on a readable clock.
 export const LAMPLIGHT_NODE_ID = 'sky-1'
-const LAMPLIGHT_COLS = 340
+/**
+ * The Gurgle half (barrel dock, rapids and spillway) sits this many columns
+ * east of where the first slices built it, past the upper driftwood river.
+ */
+const LAMPLIGHT_SHIFT = 532
 /** 2-1's pier room: two-tile piers over a channel with a westward current. */
 export const LAMPLIGHT_PIERS = {
   water: [75, 100],
@@ -6246,62 +6281,362 @@ export const LAMPLIGHT_RAFT = {
   to: 223,
   speed: 0.9,
 } as const
-/** Terrace floors up and down the cascades; open water reaches have none. */
-function lamplightFloor(col: number): number | null {
-  if (col >= LAMPLIGHT_PIERS.water[0] && col <= LAMPLIGHT_PIERS.water[1])
-    return null
-  if (col >= LAMPLIGHT_RAFT.from && col <= LAMPLIGHT_RAFT.to) return null
-  if (col >= 27 && col <= 34) return 19
-  if (col >= 35 && col <= 42) return 17
-  if (col >= 43 && col <= 52) return 15
-  if (col >= 53 && col <= 60) return 17
-  if (col >= 61 && col <= 68) return 19
-  // The raft's west dock stands above the reach, so she drops onto the deck.
-  if (col >= 141 && col <= 145) return 19
-  if (col >= 146 && col < LAMPLIGHT_RAFT.from) return 18
-  const pool = lamplightPool(col)
-  if (pool) return pool.surface
-  const weir = LAMPLIGHT_GURGLE_RAPIDS.weirs.find(
-    (step) => col >= step.from && col <= step.to,
+const lamplightSpan = (from: number, to: number, step: number) =>
+  Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) =>
+    Math.round(from + i * step),
   )
-  if (weir) return weir.floor
-  // The spillway steps back down from the top weir to the goal bank.
-  if (col > LAMPLIGHT_GURGLE_RAPIDS.weirs[2].to) {
-    if (col <= 295) return 9
-    if (col <= 305) return 13
-    if (col <= 315) return 17
-  }
-  return 21
-}
 /**
- * The Gurgle rapids: past the top raft dock, Gurgle waits in a rain barrel
+ * The upper driftwood river, crossed on foot. Past the top raft dock's
+ * checkpoint, the wharf is a longer pier room against a stronger westward
+ * current, with a 4-c Cobalt rest between two piers. Two raft legs climb the
+ * river two rows at a time: each raft waits below a west dock two rows above
+ * its water and drifts east to its own far dock. Low lamp gantries (`spans`,
+ * two blocks two rows above the water) cross each leg at head height: she
+ * hops onto a gantry and drops back aboard once the raft slides out beneath
+ * it, or the gantry sweeps her into the river. Glass gulls dive at each leg,
+ * and 4-c Cobalt rests stand three rows above the water. Between the legs, the
+ * eddy pier room runs an eastward back-current.
+ */
+export const LAMPLIGHT_UPPER = {
+  checkpoint: { col: 236, row: 20 },
+  wharf: {
+    row: 21,
+    water: [240, 281],
+    cols: lamplightSpan(242, 278, 4),
+    push: -0.9,
+    cobalt: { from: 256, to: 257 },
+  },
+  legs: [
+    {
+      row: 19,
+      dock: 302,
+      from: 308,
+      to: 467,
+      speed: 0.9,
+      spans: [336, 368, 400, 432],
+      gulls: [322, 352, 384, 416, 448],
+      rests: [
+        { from: 350, to: 352 },
+        { from: 414, to: 416 },
+      ],
+    },
+    {
+      row: 17,
+      dock: 518,
+      from: 524,
+      to: 683,
+      speed: 0.9,
+      spans: [550, 582, 614, 646],
+      gulls: [536, 562, 574, 596, 626, 638, 662, 674],
+      rests: [
+        { from: 566, to: 568 },
+        { from: 630, to: 632 },
+      ],
+    },
+  ],
+  midCheckpoint: { col: 474, row: 18 },
+  eddy: {
+    row: 19,
+    water: [480, 505],
+    cols: lamplightSpan(482, 502, 4),
+    push: 0.8,
+  },
+} as const
+/**
+ * The Lantern Terraces: past the rookery leg's far dock the river falls in
+ * cascades from a high summit. She climbs terrace by terrace and leaps the
+ * narrow chutes of white water between them (`floor` null), then steps down
+ * to the barrel dock.
+ */
+export const LAMPLIGHT_TERRACES = (() => {
+  let col = LAMPLIGHT_UPPER.legs[1].to + 11
+  return (
+    [
+      [6, 15],
+      [6, 13],
+      [3, null],
+      [8, 11],
+      [6, 9],
+      [3, null],
+      [8, 11],
+      [6, 13],
+      [3, null],
+      [6, 15],
+      [6, 17],
+      [6, 19],
+    ] as const
+  ).map(([width, floor]) => {
+    const step = { from: col, to: col + width - 1, floor }
+    col += width
+    return step
+  })
+})()
+/** The chutes between terraces run white from this row down. */
+const LAMPLIGHT_TERRACE_WATER = 19
+/**
+ * The Gurgle rapids: past the upper river, Gurgle waits in a rain barrel
  * just before a checkpoint. Each pool's surface stands four tiles above the
  * last, behind a weir as high as the next pool, so only a mounted launch from
  * the waterline followed by a spout hop clears it; a westward current runs
  * through every pool. Without a swimmer the pools are deadly.
  */
 export const LAMPLIGHT_GURGLE_RAPIDS = {
-  barrel: { col: 236, row: 20 },
-  checkpoint: { col: 238, row: 20 },
+  barrel: { col: 236 + LAMPLIGHT_SHIFT, row: 20 },
+  checkpoint: { col: 238 + LAMPLIGHT_SHIFT, row: 20 },
   pools: [
-    { from: 241, to: 252, surface: 21 },
-    { from: 256, to: 267, surface: 17 },
-    { from: 271, to: 282, surface: 13 },
+    { from: 241 + LAMPLIGHT_SHIFT, to: 252 + LAMPLIGHT_SHIFT, surface: 21 },
+    { from: 256 + LAMPLIGHT_SHIFT, to: 267 + LAMPLIGHT_SHIFT, surface: 17 },
+    { from: 271 + LAMPLIGHT_SHIFT, to: 282 + LAMPLIGHT_SHIFT, surface: 13 },
   ],
   weirs: [
-    { from: 253, to: 255, floor: 17 },
-    { from: 268, to: 270, floor: 13 },
-    { from: 283, to: 285, floor: 9 },
+    { from: 253 + LAMPLIGHT_SHIFT, to: 255 + LAMPLIGHT_SHIFT, floor: 17 },
+    { from: 268 + LAMPLIGHT_SHIFT, to: 270 + LAMPLIGHT_SHIFT, floor: 13 },
+    { from: 283 + LAMPLIGHT_SHIFT, to: 285 + LAMPLIGHT_SHIFT, floor: 9 },
   ],
   push: -1,
-  goal: { col: 330, row: 20 },
+  /** The spillway steps down from the top weir to the flume bank. */
+  spillway: [
+    { to: 295 + LAMPLIGHT_SHIFT, floor: 9 },
+    { to: 305 + LAMPLIGHT_SHIFT, floor: 13 },
+    { to: 315 + LAMPLIGHT_SHIFT, floor: 17 },
+  ],
 } as const
-/** The bed under every rapids pool. */
+/** Lay out a climb of rapids pools east from `start`, then its spillway. */
+function lamplightStair(start: number, steps: readonly [number, number][]) {
+  const pools: { from: number; to: number; surface: number }[] = []
+  const weirs: { from: number; to: number; floor: number }[] = []
+  let col = start
+  for (const [surface, crest] of steps) {
+    pools.push({ from: col, to: col + 11, surface })
+    weirs.push({ from: col + 12, to: col + 16, floor: crest })
+    col += 17
+  }
+  const spillway = [9, 13, 17].map((floor, i) => ({
+    to: col + 8 * (i + 1) - 1,
+    floor,
+  }))
+  return { pools, weirs, spillway, end: col + 24 }
+}
+/**
+ * The Weir Stair: past the spillway landing, a second and higher Gurgle
+ * climb. Five pools, each against a westward current, behind weirs that
+ * alternate low (two rows: a launch) and tall (four rows: a launch and a
+ * spout hop), up to a crest five rows below the sky; then a long spillway
+ * down past cork crabs for Gurgle to slurp.
+ */
+export const LAMPLIGHT_WEIR_STAIR = {
+  ...lamplightStair(324 + LAMPLIGHT_SHIFT, [
+    [21, 19],
+    [19, 15],
+    [15, 13],
+    [13, 9],
+    [9, 5],
+  ]),
+  push: -1,
+}
+/** The bed under every rapids pool and flume reach. */
 const LAMPLIGHT_POOL_BED = 23
 function lamplightPool(col: number) {
-  return LAMPLIGHT_GURGLE_RAPIDS.pools.find(
+  return [...LAMPLIGHT_GURGLE_RAPIDS.pools, ...LAMPLIGHT_WEIR_STAIR.pools].find(
     (pool) => col >= pool.from && col <= pool.to,
   )
+}
+/** Where the Lamplight Flume begins, past the Weir Stair's spillway. */
+const LAMPLIGHT_FLUME_START = LAMPLIGHT_WEIR_STAIR.end + 8
+type LamplightFlumeSegment = {
+  kind: 'open' | 'culvert' | 'post'
+  from: number
+  to: number
+  /** A post's top row. */
+  top: number
+}
+/** Lay a flume reach out east from `start`: open water, culverts and posts. */
+function lamplightFlume(
+  start: number,
+  plan: readonly (
+    readonly ['open' | 'culvert', number] | readonly ['post', number, number]
+  )[],
+): LamplightFlumeSegment[] {
+  let col = start
+  return plan.map((step) => {
+    const [kind, width] = step
+    const top = step.length === 3 ? step[2] : 0
+    const segment = { kind, from: col, to: col + width - 1, top }
+    col += width
+    return segment
+  })
+}
+/** Each run of water between posts carries one switching current. */
+function lamplightStretches(segments: LamplightFlumeSegment[]) {
+  const stretches: { from: number; to: number }[] = []
+  for (const segment of segments) {
+    const last = stretches[stretches.length - 1]
+    if (segment.kind === 'post') continue
+    if (last && last.to === segment.from - 1) last.to = segment.to
+    else stretches.push({ from: segment.from, to: segment.to })
+  }
+  return stretches
+}
+const LAMPLIGHT_SLALOM_CULVERTS = [
+  18, 22, 20, 24, 18, 22, 20, 24, 18, 22, 20, 24,
+]
+const LAMPLIGHT_SLALOM_PLAN = [
+  ['open', 6] as const,
+  ...LAMPLIGHT_SLALOM_CULVERTS.flatMap((width, i) => [
+    ['culvert', width] as const,
+    ['open', 4] as const,
+    ...(i < LAMPLIGHT_SLALOM_CULVERTS.length - 1
+      ? [['post', 2, i % 2 ? 17 : 19] as const, ['open', 5] as const]
+      : []),
+  ]),
+]
+const LAMPLIGHT_TURNING = lamplightFlume(LAMPLIGHT_FLUME_START, [
+  ['open', 6],
+  ['culvert', 16],
+  ['open', 4],
+  ['post', 2, 19],
+  ['open', 5],
+  ['culvert', 18],
+  ['open', 4],
+  ['post', 2, 17],
+  ['open', 5],
+  ['culvert', 20],
+  ['open', 4],
+])
+const LAMPLIGHT_TURNING_END =
+  LAMPLIGHT_TURNING[LAMPLIGHT_TURNING.length - 1]!.to
+/**
+ * The Lamplight Flume: past the spillway the river runs through low stone
+ * culverts between posts. Every reach of flume water carries a switching
+ * current: downstream (east) for `every` ticks, then a sweeping upstream
+ * (west) stronger than Gurgle's stroke for `every` ticks, with flashing amber
+ * streaks and arrows `warn` ticks before each turn. A culvert's roof stands
+ * three rows above the surface, so a mounted swimmer fits under it but can't
+ * launch there; a low post (two rows above the water) takes a launch, a tall
+ * one (four rows) a launch and a spout hop. Each post's east face is the only
+ * shelter from the upstream sweep.
+ *
+ * The Turning Pool teaches it against a safe west bank. The slalom Test
+ * starts across the falls: its entry pool's west lip pours into a chasm, so
+ * the upstream sweep carries a rider caught there over the falls.
+ */
+export const LAMPLIGHT_FLUME = {
+  surface: 21,
+  roof: 18,
+  downstream: 1.4,
+  upstream: -4.4,
+  every: 150,
+  warn: 50,
+  turning: LAMPLIGHT_TURNING,
+  /** The Turning Pool's exit bank, with the checkpoint before the Test. */
+  bank: {
+    from: LAMPLIGHT_TURNING_END + 1,
+    to: LAMPLIGHT_TURNING_END + 15,
+    floor: 19,
+  },
+  checkpoint: { col: LAMPLIGHT_TURNING_END + 8, row: 18 },
+  falls: { from: LAMPLIGHT_TURNING_END + 16, to: LAMPLIGHT_TURNING_END + 18 },
+  slalom: lamplightFlume(LAMPLIGHT_TURNING_END + 19, LAMPLIGHT_SLALOM_PLAN),
+}
+const LAMPLIGHT_SLALOM_END =
+  LAMPLIGHT_FLUME.slalom[LAMPLIGHT_FLUME.slalom.length - 1]!.to
+/** The goal bank: a tall wall out of the last slalom reach, then the goal. */
+export const LAMPLIGHT_GOAL = {
+  bank: { from: LAMPLIGHT_SLALOM_END + 1, floor: 17 },
+  goal: { col: LAMPLIGHT_SLALOM_END + 9, row: 16 },
+} as const
+const LAMPLIGHT_COLS = LAMPLIGHT_GOAL.goal.col + 10
+/** Every flume reach's switching currents, Turning Pool first. */
+export const LAMPLIGHT_FLUME_CURRENTS = [
+  ...lamplightStretches(LAMPLIGHT_FLUME.turning),
+  // The slalom's first current runs on over the falls, so its sweep carries
+  // a rider who bobs off the lip out over the chasm.
+  ...lamplightStretches(LAMPLIGHT_FLUME.slalom).map((stretch, i) =>
+    i ? stretch : { ...stretch, from: LAMPLIGHT_FLUME.falls.from },
+  ),
+].map((stretch) => ({
+  ...stretch,
+  // A mounted swimmer's body rides a row above the waterline.
+  top: LAMPLIGHT_FLUME.surface - 1,
+  bottom: LAMPLIGHT_POOL_BED - 1,
+  push: LAMPLIGHT_FLUME.downstream,
+  flip: {
+    push: LAMPLIGHT_FLUME.upstream,
+    every: LAMPLIGHT_FLUME.every,
+    warn: LAMPLIGHT_FLUME.warn,
+  },
+}))
+function lamplightFlumeSegment(col: number) {
+  return [...LAMPLIGHT_FLUME.turning, ...LAMPLIGHT_FLUME.slalom].find(
+    (segment) => col >= segment.from && col <= segment.to,
+  )
+}
+type LamplightColumn = {
+  /** The top row of ground (or a pool's bed); null for open water or air. */
+  floor: number | null
+  /** The top row of water, which runs down to the floor. */
+  water?: number
+  /** Culvert roof: solid from the top of the stage down to this row. */
+  roof?: number
+}
+/** Terrace floors, water and roofs, column by column, west to east. */
+function lamplightColumn(col: number): LamplightColumn {
+  const { wharf, legs, eddy } = LAMPLIGHT_UPPER
+  const reaches: [number, number, number][] = [
+    [LAMPLIGHT_PIERS.water[0], LAMPLIGHT_PIERS.water[1], LAMPLIGHT_RAFT.row],
+    [LAMPLIGHT_RAFT.from, LAMPLIGHT_RAFT.to, LAMPLIGHT_RAFT.row],
+    [wharf.water[0], wharf.water[1], wharf.row],
+    [eddy.water[0], eddy.water[1], eddy.row],
+    ...legs.map((leg): [number, number, number] => [leg.from, leg.to, leg.row]),
+  ]
+  for (const [from, to, row] of reaches)
+    if (col >= from && col <= to) return { floor: null, water: row }
+  if (col >= 27 && col <= 34) return { floor: 19 }
+  if (col >= 35 && col <= 42) return { floor: 17 }
+  if (col >= 43 && col <= 52) return { floor: 15 }
+  if (col >= 53 && col <= 60) return { floor: 17 }
+  if (col >= 61 && col <= 68) return { floor: 19 }
+  // The raft's west dock stands above the reach, so she drops onto the deck.
+  if (col >= 141 && col <= 145) return { floor: 19 }
+  if (col >= 146 && col < LAMPLIGHT_RAFT.from) return { floor: 18 }
+  // Steps up to each raft leg's west dock, two rows above its water.
+  for (const leg of legs) {
+    if (col >= leg.dock && col < leg.from) return { floor: leg.row - 2 }
+    if (col >= leg.dock - 4 && col < leg.dock) return { floor: leg.row }
+    // Each far dock sits level with its raft's deck.
+    if (col > leg.to && col <= leg.to + 10) return { floor: leg.row }
+  }
+  if (col > legs[0].to && col < legs[1].dock - 4) return { floor: legs[0].row }
+  const terrace = LAMPLIGHT_TERRACES.find(
+    (step) => col >= step.from && col <= step.to,
+  )
+  if (terrace)
+    return terrace.floor === null
+      ? { floor: null, water: LAMPLIGHT_TERRACE_WATER }
+      : { floor: terrace.floor }
+  const pool = lamplightPool(col)
+  if (pool) return { floor: LAMPLIGHT_POOL_BED, water: pool.surface }
+  for (const climb of [LAMPLIGHT_GURGLE_RAPIDS, LAMPLIGHT_WEIR_STAIR]) {
+    const weir = climb.weirs.find((step) => col >= step.from && col <= step.to)
+    if (weir) return { floor: weir.floor }
+    const top = climb.weirs[climb.weirs.length - 1]!
+    const spill = climb.spillway.find((step) => col > top.to && col <= step.to)
+    if (spill) return { floor: spill.floor }
+  }
+  const segment = lamplightFlumeSegment(col)
+  if (segment?.kind === 'post') return { floor: segment.top }
+  if (segment)
+    return {
+      floor: LAMPLIGHT_POOL_BED,
+      water: LAMPLIGHT_FLUME.surface,
+      ...(segment.kind === 'culvert' ? { roof: LAMPLIGHT_FLUME.roof } : {}),
+    }
+  const { bank, falls } = LAMPLIGHT_FLUME
+  if (col >= bank.from && col <= bank.to) return { floor: bank.floor }
+  if (col >= falls.from && col <= falls.to) return { floor: null }
+  if (col >= LAMPLIGHT_GOAL.bank.from)
+    return { floor: LAMPLIGHT_GOAL.bank.floor }
+  return { floor: 21 }
 }
 /** Rapids Freeze: the tap on the west raft dock, the Pearl on the top dock. */
 export const LAMPLIGHT_FREEZE = {
@@ -6321,7 +6656,19 @@ export const LAMPLIGHT_COBALT_RESTS = [
   { chapel: '4-c', row: 18, from: 186, to: 188 },
   { chapel: '4-c', row: 18, from: 204, to: 206 },
 ] as const
-const lamplightLine = (cols: number[], row: number, glyph: string) =>
+/** The upper river's Cobalt rests: the wharf's and each raft leg's. */
+export const LAMPLIGHT_UPPER_COBALT = [
+  {
+    chapel: '4-c',
+    // A stone a row above the water, a step up from the piers either side.
+    row: LAMPLIGHT_UPPER.wharf.row - 1,
+    ...LAMPLIGHT_UPPER.wharf.cobalt,
+  },
+  ...LAMPLIGHT_UPPER.legs.flatMap((leg) =>
+    leg.rests.map((rest) => ({ chapel: '4-c', row: leg.row - 3, ...rest })),
+  ),
+]
+const lamplightLine = (cols: readonly number[], row: number, glyph: string) =>
   cols.map((col): [number, number, string] => [col, row, glyph])
 const LAMPLIGHT_ITEMS: [number, number, string][] = [
   [2, 20, '@'],
@@ -6352,6 +6699,34 @@ const LAMPLIGHT_ITEMS: [number, number, string][] = [
   ...lamplightLine([165, 177, 189, 201, 213], 13, 'u'),
   ...lamplightLine([161, 169, 185, 193, 209, 217], 17, 'o'),
   ...lamplightLine([230, 231, 232], 18, 'o'),
+  // The upper river: wharf, two raft legs and the eddy room.
+  [LAMPLIGHT_UPPER.checkpoint.col, LAMPLIGHT_UPPER.checkpoint.row, 'K'],
+  ...lamplightLine(LAMPLIGHT_UPPER.wharf.cols, 18, 'o'),
+  [262, 13, 'u'],
+  [286, 20, '+'],
+  [292, 20, 'k'],
+  ...LAMPLIGHT_UPPER.legs.flatMap((leg) => [
+    ...leg.spans.flatMap((col) => [
+      ...lamplightLine([col, col + 1], leg.row - 2, 'B'),
+      [col, leg.row - 3, 'o'] as [number, number, string],
+    ]),
+    ...lamplightLine(leg.gulls, leg.row - 8, 'u'),
+    ...lamplightLine(
+      leg.spans.map((col) => col + 16),
+      leg.row - 2,
+      'o',
+    ),
+  ]),
+  [LAMPLIGHT_UPPER.midCheckpoint.col, LAMPLIGHT_UPPER.midCheckpoint.row, 'K'],
+  ...lamplightLine(LAMPLIGHT_UPPER.eddy.cols, 16, 'o'),
+  [510, 18, '+'],
+  ...LAMPLIGHT_TERRACES.filter((step) => step.floor === 11).map(
+    (step): [number, number, string] => [step.from + 4, 10, 'k'],
+  ),
+  ...LAMPLIGHT_TERRACES.filter((step) => step.floor === 9).flatMap((step) =>
+    lamplightLine([step.from + 1, step.from + 3, step.from + 5], 6, 'o'),
+  ),
+  // The Gurgle half: barrel dock, rapids and spillway.
   [LAMPLIGHT_GURGLE_RAPIDS.checkpoint.col, 20, 'K'],
   ...LAMPLIGHT_GURGLE_RAPIDS.pools.flatMap((pool) =>
     lamplightLine(
@@ -6365,20 +6740,47 @@ const LAMPLIGHT_ITEMS: [number, number, string][] = [
     weir.floor - 3,
     'o',
   ]),
-  ...lamplightLine([290, 291, 292], 7, 'o'),
-  [300, 12, 'k'],
-  [310, 16, 'k'],
-  [320, 20, '+'],
-  [LAMPLIGHT_GURGLE_RAPIDS.goal.col, LAMPLIGHT_GURGLE_RAPIDS.goal.row, 'G'],
+  ...lamplightLine(
+    [290, 291, 292].map((col) => col + LAMPLIGHT_SHIFT),
+    7,
+    'o',
+  ),
+  [300 + LAMPLIGHT_SHIFT, 12, 'k'],
+  [310 + LAMPLIGHT_SHIFT, 16, 'k'],
+  [320 + LAMPLIGHT_SHIFT, 20, '+'],
+  ...LAMPLIGHT_WEIR_STAIR.pools.flatMap((pool) =>
+    lamplightLine(
+      [pool.from + 4, pool.from + 6, pool.from + 8],
+      pool.surface - 2,
+      'o',
+    ),
+  ),
+  ...LAMPLIGHT_WEIR_STAIR.spillway.map((step, i): [number, number, string] => [
+    step.to - 3,
+    8 + 4 * i,
+    'k',
+  ]),
+  // The flume: a lamplit coin line through every culvert.
+  ...[...LAMPLIGHT_FLUME.turning, ...LAMPLIGHT_FLUME.slalom]
+    .filter((segment) => segment.kind === 'culvert')
+    .flatMap((segment) =>
+      lamplightLine(
+        lamplightSpan(segment.from + 2, segment.to - 2, 4),
+        LAMPLIGHT_FLUME.surface - 1,
+        'o',
+      ),
+    ),
+  [LAMPLIGHT_FLUME.checkpoint.col, LAMPLIGHT_FLUME.checkpoint.row, 'K'],
+  [LAMPLIGHT_FLUME.bank.from + 3, LAMPLIGHT_FLUME.bank.floor - 1, '+'],
+  [LAMPLIGHT_GOAL.goal.col, LAMPLIGHT_GOAL.goal.row, 'G'],
 ]
 function lamplightRows(): string[] {
   const grid = Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: LAMPLIGHT_COLS }, (_, col): string => {
-      const floor = lamplightFloor(col)
-      if (floor === null) return row >= LAMPLIGHT_RAFT.row ? 'w' : '.'
-      if (lamplightPool(col))
-        return row >= LAMPLIGHT_POOL_BED ? '#' : row >= floor ? 'w' : '.'
-      return row >= floor ? '#' : '.'
+      const { floor, water, roof } = lamplightColumn(col)
+      if (roof !== undefined && row <= roof) return '#'
+      if (floor !== null && row >= floor) return '#'
+      return water !== undefined && row >= water ? 'w' : '.'
     }),
   )
   for (const [col, row, glyph] of LAMPLIGHT_ITEMS) grid[row]![col] = glyph
@@ -6396,18 +6798,41 @@ export const LAMPLIGHT_RAPIDS: StageDef = {
       to: LAMPLIGHT_PIERS.water[1],
       push: -0.6,
     },
+    rooms: [LAMPLIGHT_UPPER.wharf, LAMPLIGHT_UPPER.eddy].map((room) => ({
+      row: room.row,
+      cols: [...room.cols],
+      current: { from: room.water[0], to: room.water[1], push: room.push },
+    })),
   },
   raftRide: { ...LAMPLIGHT_RAFT },
-  gurgleBarrel: { ...LAMPLIGHT_GURGLE_RAPIDS.barrel },
-  currents: LAMPLIGHT_GURGLE_RAPIDS.pools.map((pool) => ({
-    from: pool.from,
-    to: pool.to,
-    // A mounted swimmer's body rides a row above the waterline.
-    top: pool.surface - 1,
-    bottom: LAMPLIGHT_POOL_BED - 1,
-    push: LAMPLIGHT_GURGLE_RAPIDS.push,
+  raftLegs: LAMPLIGHT_UPPER.legs.map(({ row, from, to, speed }) => ({
+    row,
+    from,
+    to,
+    speed,
   })),
-  switchBlocks: LAMPLIGHT_COBALT_RESTS.map((rest) => ({ ...rest })),
+  gurgleBarrel: { ...LAMPLIGHT_GURGLE_RAPIDS.barrel },
+  currents: [
+    ...LAMPLIGHT_GURGLE_RAPIDS.pools.map((pool) => ({
+      from: pool.from,
+      to: pool.to,
+      // A mounted swimmer's body rides a row above the waterline.
+      top: pool.surface - 1,
+      bottom: LAMPLIGHT_POOL_BED - 1,
+      push: LAMPLIGHT_GURGLE_RAPIDS.push,
+    })),
+    ...LAMPLIGHT_WEIR_STAIR.pools.map((pool) => ({
+      from: pool.from,
+      to: pool.to,
+      top: pool.surface - 1,
+      bottom: LAMPLIGHT_POOL_BED - 1,
+      push: LAMPLIGHT_WEIR_STAIR.push,
+    })),
+    ...LAMPLIGHT_FLUME_CURRENTS,
+  ],
+  switchBlocks: [...LAMPLIGHT_COBALT_RESTS, ...LAMPLIGHT_UPPER_COBALT].map(
+    (rest) => ({ ...rest }),
+  ),
   wildwater: {
     name: 'Rapids Freeze',
     tap: { ...LAMPLIGHT_FREEZE.tap },

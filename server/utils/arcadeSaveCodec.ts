@@ -9,6 +9,7 @@ import { MAX_SAVE_BYTES, serializedSaveBytes } from '../../utils/arcade/saves'
 import {
   GHOST_SAVE_GAME,
   isCampaignCloudKey,
+  isRainbowHangarKey,
 } from '../../utils/arcade/campaignCloudKeys'
 export { GHOST_SAVE_GAME, isCampaignCloudKey }
 
@@ -24,6 +25,7 @@ export function isArcadeCloudKey(game: string): boolean {
     game === PLUMBER_SLUG ||
     game === 'superkate-spectrum' ||
     rainbowKeys.has(game) ||
+    isRainbowHangarKey(game) ||
     ghostKeys.has(game)
   )
 }
@@ -38,6 +40,13 @@ export async function parseArcadeCloudSave(
   if (game === PLUMBER_SLUG) return validPlumberCloudSave(raw) ? raw : null
   if (game === 'superkate-spectrum')
     return validSpectrumCloudSave(raw) ? raw : null
+  if (isRainbowHangarKey(game)) {
+    if (!raw || typeof raw !== 'object' || (raw as { v?: unknown }).v !== 1)
+      return null
+    const { readRainbowHangar } =
+      await import('../../utils/arcade/games/rainbowHangar')
+    return readRainbowHangar(raw)
+  }
   if (rainbowKeys.has(game)) {
     const { readRainbowSave } =
       await import('../../utils/arcade/games/rainbowLoadouts')

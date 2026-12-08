@@ -1437,6 +1437,19 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'beaver-pond-dusk',
+    label: 'Beaver Pond Dusk',
+    reveal:
+      'A beaver family fells golden aspens and ferries branches home across a mirror-still pond',
+    icon: 'kind-icon:water',
+    tooltip:
+      'One beaver sits up and gnaws an aspen until the hourglass notch gives and it creaks over into the water; the family swims out trailing widening V-wakes, tows leafy branches back and dives at the lodge to stock the winter cache while stumps sprout new saplings under a rising moon 🦫 hover to make beavers stop and look, click the water for an alarm tail-slap that sends everyone diving, the bank to set a beaver on the nearest aspen (or topple a half-cut one) or the sky to send geese south',
+    color: '#e09a2c',
+    releasedAt: '2026-12-08T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

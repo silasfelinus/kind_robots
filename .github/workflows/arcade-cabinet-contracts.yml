@@ -17,6 +17,7 @@ on:
       - 'utils/scripts/verifyRainCatcher.test.ts'
       - 'utils/scripts/verifyCabinetStationSweepGrowUp.test.ts'
       - 'utils/scripts/verifyCabinetStationSweepRooms.test.ts'
+      - 'utils/scripts/verifyCabinetQuiltQuestPressure.test.ts'
       - 'utils/scripts/verifyCabinetPetalPostPrimrose.test.ts'
       - 'utils/scripts/verifyCabinetRoverRamble.test.ts'
       - 'utils/scripts/verifyRoverRambleRally.test.ts'
@@ -272,7 +273,7 @@ jobs:
           node utils/scripts/verifyStationSweepCabinet.browser.test.mjs
         env:
           STATION_SWEEP_SHOTS: cabinet-contract-shots/station-sweep
-      - name: Quilt Quest — boss captures and two circles at 390/768/1440
+      - name: Quilt Quest — boss captures and campaign at 390/768/1440
         if: always()
         run: |
           npx tsx utils/scripts/verifyCabinetQuiltQuestPressure.test.ts

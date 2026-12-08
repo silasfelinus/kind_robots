@@ -20,6 +20,13 @@ import {
   runRewardOptions,
 } from '../checkmateChaos/roguelite'
 import { chooseConstructedCpuTurn } from '../checkmateChaos/cpu'
+import {
+  decodeRunSave,
+  encodeRunSave,
+  runDeviceKey,
+  SOLO_RUN_SAVE_KEY,
+} from '../checkmateChaos/rogueliteSave'
+import { gameSaveBySlug, gameSaveOwnsKey } from '../gameSaves/registry'
 
 for (const world of CAMPAIGNS) {
   const config: SoloRunConfig = {
@@ -30,6 +37,36 @@ for (const world of CAMPAIGNS) {
   }
   const root = startSoloRun(config)
   assert.deepEqual(root, startSoloRun(config))
+  assert.deepEqual(decodeRunSave(encodeRunSave(root)), root)
+  assert.notEqual(runDeviceKey(21), runDeviceKey(22))
+  assert.throws(() => runDeviceKey(10))
+  assert.throws(() =>
+    decodeRunSave(
+      JSON.stringify({ config: { ...config, version: 99 }, commands: [] }),
+    ),
+  )
+  assert.throws(() =>
+    decodeRunSave(
+      JSON.stringify({
+        config,
+        commands: [{ kind: 'add', cardId: 'pawn-parade' }],
+      }),
+    ),
+  )
+  assert.deepEqual(
+    decodeRunSave(
+      JSON.stringify({
+        config,
+        commands: [],
+        deck: ['forged'],
+        stage: 'victory',
+      }),
+    ),
+    root,
+  )
+  assert.ok(
+    gameSaveOwnsKey(gameSaveBySlug('checkmate-chaos')!, SOLO_RUN_SAVE_KEY),
+  )
   assert.equal(root.deck.length, 8)
   assert.ok(isLegalRunDeck(root.deck))
   assert.throws(() =>
@@ -97,6 +134,7 @@ for (const world of CAMPAIGNS) {
       replaySoloRun(config, JSON.parse(JSON.stringify(run.commands))),
       run,
     )
+    assert.deepEqual(decodeRunSave(encodeRunSave(run)), run)
     if (run.stage === 'battle')
       run = applySoloRunCommand(run, { kind: 'abandon' })
     assert.equal(run.stage, 'defeat')

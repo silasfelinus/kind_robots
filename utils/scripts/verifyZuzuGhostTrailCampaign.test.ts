@@ -20,6 +20,11 @@ import {
   RESCUE_ENDING,
   STAGES,
 } from '../arcade/ghostTrail/campaign'
+import {
+  BELL_ROAD,
+  bellRoadGraph,
+  readGhostRoadProgress,
+} from '../arcade/ghostTrail/bellRoad'
 import { FOES } from '../arcade/ghostTrail/foes'
 import { BOSSES } from '../arcade/ghostTrail/bosses'
 import { groundAt, memberId } from '../arcade/ghostTrail/world'
@@ -786,4 +791,43 @@ for (const act of ACTS) {
 
 console.log(
   `Ghost Trail campaign passed: ${ACTS.length} acts, ${RELIC_COUNT} relics`,
+)
+
+// Bell Road reuses Plumber's graph rules: no skipping an uncleared act,
+// revisits remain possible, and old checkpoints retain the preceding clears.
+{
+  const nodes = BELL_ROAD.flatMap((map) => map.nodes)
+  assert.equal(nodes.filter((node) => node.stage).length, ACTS.length)
+  const progress = { done: [] as string[] }
+  for (const [i, act] of ACTS.entries()) {
+    assert.ok(bellRoadGraph.nodeReachable(act.id, progress), act.id)
+    const next = ACTS[i + 1]
+    if (next)
+      assert.equal(bellRoadGraph.nodeReachable(next.id, progress), false)
+    progress.done.push(act.id)
+    assert.ok(bellRoadGraph.nodeReachable(act.id, progress))
+  }
+  const first = BELL_ROAD[0]!.nodes[0]!
+  assert.equal(
+    bellRoadGraph.stepFrom(first.id, 'right', { done: [] })?.to.id,
+    ACTS[0]!.id,
+  )
+  const legacy = readGhostRoadProgress(ACTS[2]!.id, null)
+  assert.deepEqual(
+    legacy.done,
+    ACTS.slice(0, 2).map((act) => act.id),
+  )
+  assert.deepEqual(legacy.secretExits, [])
+  assert.equal(legacy.deaths, 0)
+  const restored = readGhostRoadProgress(ACTS[2]!.id, {
+    done: ['unknown'],
+    deaths: 3,
+    ticks: 120,
+  })
+  assert.deepEqual(restored.done, legacy.done)
+  assert.equal(restored.deaths, 3)
+  assert.equal(restored.ticks, 120)
+}
+console.log(
+  'Ghost Trail Bell Road: shared path locks, revisits and legacy progress',
 )

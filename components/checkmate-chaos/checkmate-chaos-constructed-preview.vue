@@ -558,7 +558,11 @@
             </button>
           </div>
           <template v-else>
-            <div v-if="preview.definition" class="flex items-start gap-2 rounded border border-base-content/20 p-2" aria-label="Selected card details">
+            <div
+              v-if="preview.definition"
+              class="flex items-start gap-2 rounded border border-base-content/20 p-2"
+              aria-label="Selected card details"
+            >
               <img
                 v-if="!missingArt.has(preview.definition.id)"
                 :src="art.source(preview.definition.artPath)"
@@ -567,9 +571,14 @@
                 @error="missingArt.add(preview.definition.id)"
               />
               <div class="min-w-0 text-xs">
-                <p class="font-bold">{{ preview.definition.title }} · {{ preview.definition.points }} pts</p>
+                <p class="font-bold">
+                  {{ preview.definition.title }} ·
+                  {{ preview.definition.points }} pts
+                </p>
                 <p>{{ preview.definition.rules }}</p>
-                <p class="capitalize opacity-70">{{ preview.definition.timing }}</p>
+                <p class="capitalize opacity-70">
+                  {{ preview.definition.timing }}
+                </p>
               </div>
             </div>
             <label

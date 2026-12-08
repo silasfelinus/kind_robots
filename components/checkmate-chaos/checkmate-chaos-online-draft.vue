@@ -279,7 +279,13 @@
         <div class="flex flex-wrap gap-2 text-xs" aria-label="Battle seats">
           <span v-for="seat in current.seats" :key="seat.id">
             {{ seat.id === 'seat-0' ? 'White' : 'Black' }} ·
-            {{ seat.id === current.seatId ? 'You' : seat.kind === 'cpu' ? 'Computer' : 'Friend' }}
+            {{
+              seat.id === current.seatId
+                ? 'You'
+                : seat.kind === 'cpu'
+                  ? 'Computer'
+                  : 'Friend'
+            }}
           </span>
         </div>
         <p v-if="!orthodox" class="text-xs">
@@ -303,10 +309,20 @@
             />{{ cardById(card.cardId)?.title }}
           </button>
         </div>
-        <div v-if="definition" class="flex items-start gap-2 rounded border p-2" aria-label="Selected card details">
-          <img :src="cardArt(definition.artPath)" :alt="definition.title" class="h-32 w-24 shrink-0 rounded object-contain" />
+        <div
+          v-if="definition"
+          class="flex items-start gap-2 rounded border p-2"
+          aria-label="Selected card details"
+        >
+          <img
+            :src="cardArt(definition.artPath)"
+            :alt="definition.title"
+            class="h-32 w-24 shrink-0 rounded object-contain"
+          />
           <div class="min-w-0 text-xs">
-            <p class="font-bold">{{ definition.title }} · {{ definition.points }} pts</p>
+            <p class="font-bold">
+              {{ definition.title }} · {{ definition.points }} pts
+            </p>
             <p>{{ definition.rules }}</p>
             <p class="capitalize opacity-70">{{ definition.timing }}</p>
           </div>
@@ -644,8 +660,10 @@ const definition = computed(() =>
 )
 function describePlay(play: CardPlay) {
   const effectName = (id: string) => {
-    const slot = battle.value?.board.slots.find(entry => entry.instanceId === id)
-    return slot ? cardById(slot.cardId)?.title ?? slot.cardId : 'effect'
+    const slot = battle.value?.board.slots.find(
+      (entry) => entry.instanceId === id,
+    )
+    return slot ? (cardById(slot.cardId)?.title ?? slot.cardId) : 'effect'
   }
   return (
     [

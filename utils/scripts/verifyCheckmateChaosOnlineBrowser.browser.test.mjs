@@ -277,8 +277,14 @@ try {
       await fitBoard()
       await verifyArt(21)
       await page.getByLabel('Battle seats').getByText('White · You').waitFor()
-      await page.getByTestId('chaos-effect-lanes').getByRole('region', { name: 'White effects' }).waitFor()
-      await page.getByTestId('chaos-effect-lanes').getByRole('region', { name: 'Black effects' }).waitFor()
+      await page
+        .getByTestId('chaos-effect-lanes')
+        .getByRole('region', { name: 'White effects' })
+        .waitFor()
+      await page
+        .getByTestId('chaos-effect-lanes')
+        .getByRole('region', { name: 'Black effects' })
+        .waitFor()
       await move('e2', 'e4')
       await page
         .getByText('White · Waiting for opponent', { exact: true })

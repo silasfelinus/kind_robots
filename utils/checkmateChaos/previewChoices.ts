@@ -14,8 +14,10 @@ function describe(play: CardPlay, state: VariantState): string {
     const slot = state.slots.find(
       (item) => item.instanceId === (play.retireId ?? play.replaceId),
     )
-    return (play.retireId ? 'Retire ' : 'Replace ') +
-      (slot ? cardById(slot.cardId)?.title ?? slot.cardId : 'effect')
+    return (
+      (play.retireId ? 'Retire ' : 'Replace ') +
+      (slot ? (cardById(slot.cardId)?.title ?? slot.cardId) : 'effect')
+    )
   }
   if (!play.targets) return 'Activate effect'
   return [

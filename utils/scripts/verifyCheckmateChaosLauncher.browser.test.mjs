@@ -326,7 +326,10 @@ try {
         await lanes.getByRole('region', { name: 'White effects' }).waitFor()
         await lanes.getByRole('region', { name: 'Black effects' }).waitFor()
         assert.equal(await lanes.getByText('No active effects').count(), 2)
-        const hand = page.getByLabel(id === 'shared' ? 'Public cards' : 'Private hand', { exact: true })
+        const hand = page.getByLabel(
+          id === 'shared' ? 'Public cards' : 'Private hand',
+          { exact: true },
+        )
         const card = hand.getByRole('button', { pressed: false }).first()
         await card.click()
         await page.getByLabel('Selected card details').waitFor()

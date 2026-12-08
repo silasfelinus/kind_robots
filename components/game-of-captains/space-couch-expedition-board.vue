@@ -1406,7 +1406,7 @@ button:disabled {
   box-sizing: border-box;
   width: 100%;
   min-height: 0;
-  padding-inline: max(1rem, 8%);
+  padding-inline: 0.5rem;
 }
 .tour-hand :deep(.krh-title strong),
 .tour-hand :deep(.krh-detail strong) {

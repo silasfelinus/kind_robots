@@ -40,7 +40,11 @@
   <div
     class="krh"
     :class="{ 'krh-tucked': tuck, 'krh-still': !animate }"
-    :style="{ '--count': choices.length, '--fit': fitFactor }"
+    :style="{
+      '--count': choices.length,
+      '--fit-span': fit.span,
+      '--fit-rot': fit.rot,
+    }"
     data-testid="kr-choice-hand"
   >
     <p v-if="question" class="krh-question">{{ question }}</p>
@@ -303,16 +307,31 @@ function ariaFor(choice: KrHandChoice): string {
 function overlapFor(n: number): number {
   return n <= 3 ? 0.04 : n === 4 ? -0.05 : n === 5 ? -0.14 : -0.24
 }
-const fitFactor = computed(() => {
+function spreadFor(n: number): number {
+  return n <= 3 ? 5 : n <= 5 ? 4 : 2.5
+}
+/**
+ * How many card widths the whole fan needs, so it fits the hand at rest and
+ * with an end card lifted. span: first to last card centre, plus one card.
+ * rot: how far an end card's top outer corner swings past its own edge. A
+ * 2:3 card turns about 50% 120%, 1.8 widths below its top, so a turn of a
+ * reaches 0.5 cos a + 1.8 sin a widths from its centre. The CSS adds the
+ * larger of rot and the lift's growth ((focus scale - 1) / 2) on each side.
+ */
+const fit = computed(() => {
   const n = Math.max(1, props.choices.length)
-  return (n * (1 + 2 * overlapFor(n))).toFixed(3)
+  const edge = (((n - 1) / 2) * spreadFor(n) * Math.PI) / 180
+  return {
+    span: ((n - 1) * (1 + 2 * overlapFor(n)) + 1).toFixed(3),
+    rot: (0.5 * Math.cos(edge) + 1.8 * Math.sin(edge) - 0.5).toFixed(3),
+  }
 })
 
 /** Fan like held cards: a gentle arc, centre card highest. */
 function fanStyle(index: number): Record<string, string> {
   const n = props.choices.length
   const offset = index - (n - 1) / 2
-  const spread = n <= 3 ? 5 : n <= 5 ? 4 : 2.5
+  const spread = spreadFor(n)
   return {
     // Not --rot itself: an inline --rot would outrank the lifted card's
     // --rot: 0deg and leave it tilted (and its text resampled).
@@ -376,6 +395,12 @@ function sparkleStyle(n: number): Record<string, string> {
   --band-ink: var(--hand-band-ink, var(--color-neutral-content, #f3e6c8));
   --tuck: var(--hand-tuck, 0);
   --focus-scale: var(--hand-focus-scale, 1.12);
+  /* Card widths the fan needs, turned end cards and a lifted card included
+     (see fit in the script). */
+  --fit: calc(
+    var(--fit-span, 2.4) + 2 *
+      max(var(--fit-rot, 0), (var(--focus-scale) - 1) / 2)
+  );
   /* The hand measures itself, so cards always fit its width without a
      scrollbar, and stay modest on short screens. */
   --card-w: min(
@@ -384,7 +409,7 @@ function sparkleStyle(n: number): Record<string, string> {
       min(var(--hand-card-cqw, 36cqw), var(--hand-card-vh, 18vh)),
       var(--hand-card-max, 9.25rem)
     ),
-    calc((100cqw - 2.25rem) / var(--fit, 2.4))
+    calc((100cqw - 0.75rem) / var(--fit))
   );
   --card-h: calc(var(--card-w) * 1.5);
   --peek: calc(var(--card-h) * 0.3 * var(--tuck));
@@ -461,7 +486,7 @@ function sparkleStyle(n: number): Record<string, string> {
   align-items: flex-start;
   justify-content: center;
   height: calc(var(--card-h) - var(--peek));
-  padding: 0.35rem 1rem calc(var(--card-w) * 0.16 * (1 - var(--tuck)));
+  padding: 0.35rem 0.25rem calc(var(--card-w) * 0.16 * (1 - var(--tuck)));
 }
 /* --k: how much larger than it looks at rest each card is drawn; see the
    header note on blur. 1 where zoom is unsupported (the old scaled lift). */

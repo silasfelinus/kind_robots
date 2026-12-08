@@ -84,8 +84,18 @@ assert.doesNotMatch(
 assert.match(hand, /container-type: inline-size/, 'cards size to the hand')
 assert.match(
   hand,
-  /calc\(\(100cqw - 2\.25rem\) \/ var\(--fit/,
+  /calc\(\(100cqw - 0\.75rem\) \/ var\(--fit\)\)/,
   'the fan never runs wider than the hand',
+)
+// The budget counts turned end cards and the lift, not just the overlap;
+// verifyKrChoiceHandGeometry.browser.test.mjs measures it in a browser.
+assert.match(
+  hand,
+  /--fit: calc\(\s*var\(--fit-span, 2\.4\) \+ 2 \*\s*max\(var\(--fit-rot, 0\), \(var\(--focus-scale\) - 1\) \/ 2\)/,
+)
+assert.match(
+  hand,
+  /0\.5 \* Math\.cos\(edge\) \+ 1\.8 \* Math\.sin\(edge\) - 0\.5/,
 )
 assert.doesNotMatch(
   hand,

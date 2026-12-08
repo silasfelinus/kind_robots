@@ -9,11 +9,7 @@ export const V6_HAND_SIZE = 5
 export type CrewClass = 'muscle' | 'magic' | 'support' | 'wildcard'
 export type V6CardKind = 'weapon' | 'coin' | 'spell' | 'gear' | 'magic-item'
 type PassiveTrigger =
-  | 'first-weapon'
-  | 'first-coin'
-  | 'first-spell'
-  | 'first-gear'
-  | 'first-trophy'
+  'first-weapon' | 'first-coin' | 'first-spell' | 'first-gear' | 'first-trophy'
 type PassiveResource = 'attack' | 'guard' | 'gold'
 type PassiveKey = `${PassiveTrigger}-${PassiveResource}`
 type MagicEffect =
@@ -82,10 +78,34 @@ function card(
 const face = (family: string) => 'deckbuilding/cards/' + family + '-1'
 
 export const V6_STAPLES: Readonly<Record<CrewClass, V6Card>> = {
-  muscle: card('v6-blade', 'Crew Blade', 'weapon', 2, face('strike'), 'attack', 3),
-  magic: card('v6-focus', 'Arcane Focus', 'spell', 2, face('focus'), 'attack', 2),
+  muscle: card(
+    'v6-blade',
+    'Crew Blade',
+    'weapon',
+    2,
+    face('strike'),
+    'attack',
+    3,
+  ),
+  magic: card(
+    'v6-focus',
+    'Arcane Focus',
+    'spell',
+    2,
+    face('focus'),
+    'attack',
+    2,
+  ),
   support: card('v6-purse', 'Crew Purse', 'coin', 2, face('coin'), 'gold', 1),
-  wildcard: card('v6-quick-scout', 'Quick Scout', 'spell', 2, face('scout'), 'draw', 1),
+  wildcard: card(
+    'v6-quick-scout',
+    'Quick Scout',
+    'spell',
+    2,
+    face('scout'),
+    'draw',
+    1,
+  ),
 }
 
 type SignatureRow = readonly [
@@ -99,7 +119,15 @@ type SignatureRow = readonly [
 ]
 
 const signatures: readonly SignatureRow[] = [
-  ['brannoc', 'Shield-Ring Bash', 'weapon', 'attack', 3, 'first-weapon-attack', 1],
+  [
+    'brannoc',
+    'Shield-Ring Bash',
+    'weapon',
+    'attack',
+    3,
+    'first-weapon-attack',
+    1,
+  ],
   ['oona', 'Tavern Door', 'gear', 'guard', 3, 'first-gear-guard', 1],
   ['grell', 'Hold the Line', 'weapon', 'attack', 4, 'first-weapon-attack', 1],
   ['corvin', 'Broken Oath', 'weapon', 'attack', 3, 'first-trophy-attack', 1],
@@ -117,7 +145,15 @@ const signatures: readonly SignatureRow[] = [
   ['moss', 'Mossward', 'spell', 'guard', 3, 'first-spell-guard', 1],
   ['yarrow', 'Thornweave', 'spell', 'attack', 4, 'first-spell-attack', 1],
   ['badger', 'Old Root Wisdom', 'spell', 'draw', 2, 'first-trophy-guard', 1],
-  ['quillon', 'Fairweather Formula', 'spell', 'actions', 2, 'first-spell-guard', 1],
+  [
+    'quillon',
+    'Fairweather Formula',
+    'spell',
+    'actions',
+    2,
+    'first-spell-guard',
+    1,
+  ],
   ['seraphine', 'Glass Prism', 'spell', 'draw', 2, 'first-gear-gold', 1],
   ['ember', 'Kett Spark', 'spell', 'attack', 5, 'first-spell-attack', 1],
   ['marisol', 'Vantreese Veil', 'spell', 'guard', 4, 'first-spell-guard', 1],
@@ -209,14 +245,34 @@ const merchantRows: readonly MerchantRow[] = [
   ['grave-lantern', 'Grave Lantern', 'gear', 3, 'lantern', 'attack', 2, 2, 1],
   ['old-buckler', 'Old Buckler', 'gear', 2, 'ward', 'guard', 2, 1, 1],
   ['tide-ward', 'Tide Ward', 'gear', 4, 'tideward', 'guard', 4, 2, 2],
-  ['drowned-harpoon', 'Drowned Harpoon', 'gear', 5, 'harpoon', 'attack', 4, 3, 2],
+  [
+    'drowned-harpoon',
+    'Drowned Harpoon',
+    'gear',
+    5,
+    'harpoon',
+    'attack',
+    4,
+    3,
+    2,
+  ],
   ['basalt-wall', 'Basalt Wall', 'gear', 5, 'basalt', 'guard', 5, 3, 3],
   ['heartstone', 'Heartstone', 'gear', 6, 'heart', 'attack', 4, 4, 3],
 ]
 
 export const V6_MERCHANT = merchantRows.map(
   ([id, name, kind, cost, family, resource, amount, burn, renown]) =>
-    card('v6-' + id, name, kind, cost, face(family), resource, amount, burn, renown),
+    card(
+      'v6-' + id,
+      name,
+      kind,
+      cost,
+      face(family),
+      resource,
+      amount,
+      burn,
+      renown,
+    ),
 )
 
 type MagicRow = readonly [string, string, string, MagicEffect, number, number]
@@ -246,31 +302,88 @@ export const V6_MAGIC_ITEMS: readonly V6Card[] = magicRows.map(
 )
 
 export const V6_ENCOUNTERS = [
-  { id: 'shrine', name: 'Forgotten Shrine', guard: 2, effect: 'trash', gold: 0, artKey: 'room:puzzle' },
-  { id: 'library', name: 'Buried Library', guard: 3, effect: 'upgrade', gold: 0, artKey: 'moment:puzzle-solved' },
-  { id: 'merchant', name: 'Travelling Merchant', guard: 2, effect: 'buy-magic', gold: 0, artKey: 'room:choice' },
-  { id: 'gamble', name: 'The Lich’s Wager', guard: 3, effect: 'curse-or-treasure', gold: 0, artKey: 'moment:lich-offer' },
-  { id: 'chest', name: 'Sealed Chest', guard: 3, effect: 'gold', gold: 3, artKey: 'room:treasure' },
-  { id: 'cache', name: 'Smuggler Cache', guard: 2, effect: 'gold', gold: 2, artKey: 'moment:treasure-hoard' },
-  { id: 'gate', name: 'Rune Gate', guard: 4, effect: 'upgrade', gold: 0, artKey: 'moment:keystone' },
-  { id: 'door', name: 'Weeping Door', guard: 3, effect: 'trash', gold: 0, artKey: 'moment:weeping-door' },
+  {
+    id: 'shrine',
+    name: 'Forgotten Shrine',
+    guard: 2,
+    effect: 'trash',
+    gold: 0,
+    artKey: 'room:puzzle',
+  },
+  {
+    id: 'library',
+    name: 'Buried Library',
+    guard: 3,
+    effect: 'upgrade',
+    gold: 0,
+    artKey: 'moment:puzzle-solved',
+  },
+  {
+    id: 'merchant',
+    name: 'Travelling Merchant',
+    guard: 2,
+    effect: 'buy-magic',
+    gold: 0,
+    artKey: 'room:choice',
+  },
+  {
+    id: 'gamble',
+    name: 'The Lich’s Wager',
+    guard: 3,
+    effect: 'curse-or-treasure',
+    gold: 0,
+    artKey: 'moment:lich-offer',
+  },
+  {
+    id: 'chest',
+    name: 'Sealed Chest',
+    guard: 3,
+    effect: 'gold',
+    gold: 3,
+    artKey: 'room:treasure',
+  },
+  {
+    id: 'cache',
+    name: 'Smuggler Cache',
+    guard: 2,
+    effect: 'gold',
+    gold: 2,
+    artKey: 'moment:treasure-hoard',
+  },
+  {
+    id: 'gate',
+    name: 'Rune Gate',
+    guard: 4,
+    effect: 'upgrade',
+    gold: 0,
+    artKey: 'moment:keystone',
+  },
+  {
+    id: 'door',
+    name: 'Weeping Door',
+    guard: 3,
+    effect: 'trash',
+    gold: 0,
+    artKey: 'moment:weeping-door',
+  },
 ] as const
 
 export const V6_DUNGEON = ([1, 2, 3] as const).map((layer) => {
-  const monsters = DELVE_MONSTERS.filter((monster) => monster.depth === layer)
-    .map((monster) => {
-      const trophy = DELVE_TROPHIES.find((entry) => entry.monster === monster.id)!
-      return {
-        id: monster.id,
-        name: monster.name,
-        artKey: trophy.artKey,
-        strength: trophy.strength,
-        renown: trophy.renown,
-        trophyId: trophy.id,
-        gold: monster.boss ? layer + 2 : layer,
-        boss: monster.boss,
-      }
-    })
+  const monsters = DELVE_MONSTERS.filter(
+    (monster) => monster.depth === layer,
+  ).map((monster) => {
+    const trophy = DELVE_TROPHIES.find((entry) => entry.monster === monster.id)!
+    return {
+      id: monster.id,
+      name: monster.name,
+      artKey: trophy.artKey,
+      strength: trophy.strength,
+      renown: trophy.renown,
+      trophyId: trophy.id,
+      gold: monster.boss ? layer + 2 : layer,
+      boss: monster.boss,
+    }
+  })
   return {
     layer,
     pileCount: 3,

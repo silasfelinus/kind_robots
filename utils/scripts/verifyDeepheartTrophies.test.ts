@@ -49,7 +49,6 @@ import {
   type MatchConfig,
 } from '../multiplayer/match'
 
-
 // The v6 content is separate from the active v5 engine until integration.
 assert.equal(V6_CREW.length, 50)
 assert.equal(new Set(V6_CREW.map((delver) => delver.id)).size, 50)
@@ -59,7 +58,9 @@ assert.equal(V6_DECK_CAP, 15)
 assert.equal(new Set(V6_CARDS.map((card) => card.id)).size, V6_CARDS.length)
 const v6Ids = new Set(V6_CARDS.map((card) => card.id))
 for (const crewClass of Object.keys(V6_STAPLES)) {
-  assert.ok(V6_CREW.filter((delver) => delver.crewClass === crewClass).length >= 4)
+  assert.ok(
+    V6_CREW.filter((delver) => delver.crewClass === crewClass).length >= 4,
+  )
 }
 for (const delver of V6_CREW) {
   assert.equal(delver.starter.length, 3)
@@ -75,7 +76,9 @@ for (const layer of V6_DUNGEON) {
   assert.equal(layer.pileCount, 3)
   assert.equal(layer.monsters.filter((monster) => monster.boss).length, 1)
   assert.ok(
-    layer.monsters.every((monster) => monster.strength > 0 && monster.renown > 0),
+    layer.monsters.every(
+      (monster) => monster.strength > 0 && monster.renown > 0,
+    ),
   )
   assert.ok(layer.monsters.every((monster) => deepheartArtSrc(monster.artKey)))
   assert.equal(layer.encounters.length, V6_ENCOUNTERS.length)

@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
-import { SF_CPU_DIFFICULTIES, SF_CPU_PERSONALITIES, sfCpuPersonality, sfOpponentCommand } from '../superfamous/cityCpu'
+import {
+  SF_CPU_DIFFICULTIES,
+  SF_CPU_PERSONALITIES,
+  sfCpuPersonality,
+  sfOpponentCommand,
+} from '../superfamous/cityCpu'
 import { SF_ROMANTIC_PAIRS } from '../superfamous/romanticPairs'
 import {
   sfDraftOpenRoles,
@@ -143,12 +148,32 @@ for (const seats of [2, 3, 4])
 for (const difficulty of SF_CPU_DIFFICULTIES) {
   for (const [index, personality] of SF_CPU_PERSONALITIES.entries()) {
     for (const seats of [2, 3, 4]) {
-      const roster = SF_NPC_DECK.slice(index * 4, index * 4 + seats).map((npc) => npc.signature)
+      const roster = SF_NPC_DECK.slice(index * 4, index * 4 + seats).map(
+        (npc) => npc.signature,
+      )
       const game = sfNewCityGame(712 + index, roster, undefined, {}, 8)
       const twin = sfNewCityGame(712 + index, roster, undefined, {}, 8)
-      assert.ok(sfCityCommand(game, 0, { type: 'seal', allocations: [{ id: 'patrol', tokens: 1, armor: 0 }] }))
-      assert.ok(sfCityCommand(twin, 0, { type: 'seal', allocations: [{ id: 'training', tokens: 1, armor: 0 }] }))
-      const command = (state: SfCityGame, seat: number) => sfOpponentCommand(sfCityView(state, seat), seat, seat === 1 ? personality.id : sfCpuPersonality(712 + index, seat, 0).id, difficulty)
+      assert.ok(
+        sfCityCommand(game, 0, {
+          type: 'seal',
+          allocations: [{ id: 'patrol', tokens: 1, armor: 0 }],
+        }),
+      )
+      assert.ok(
+        sfCityCommand(twin, 0, {
+          type: 'seal',
+          allocations: [{ id: 'training', tokens: 1, armor: 0 }],
+        }),
+      )
+      const command = (state: SfCityGame, seat: number) =>
+        sfOpponentCommand(
+          sfCityView(state, seat),
+          seat,
+          seat === 1
+            ? personality.id
+            : sfCpuPersonality(712 + index, seat, 0).id,
+          difficulty,
+        )
       assert.deepEqual(command(game, 1), command(twin, 1))
       while (game.match.phase !== 'done') {
         for (let seat = 0; seat < seats; seat++) {
@@ -160,7 +185,8 @@ for (const difficulty of SF_CPU_DIFFICULTIES) {
         if (sfCityView(game, null).psychic.reading) {
           for (let seat = 0; seat < seats; seat++) {
             const read = command(game, seat)
-            if (read) assert.ok(sfCityCommand(game, seat, read), JSON.stringify(read))
+            if (read)
+              assert.ok(sfCityCommand(game, seat, read), JSON.stringify(read))
           }
           assert.ok(sfCityResolve(game))
         }

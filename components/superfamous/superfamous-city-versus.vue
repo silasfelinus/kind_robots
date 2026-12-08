@@ -79,10 +79,23 @@
       </div>
     </div>
     <div v-else-if="!city" class="flex min-h-0 flex-1 flex-col p-2">
-      <label v-if="!picks.length && humanCount < seatCount" class="sf-rail shrink-0">
+      <label
+        v-if="!picks.length && humanCount < seatCount"
+        class="sf-rail shrink-0"
+      >
         CPU difficulty
-        <select v-model="journal.cpuDifficulty" class="select select-sm" aria-label="CPU difficulty">
-          <option v-for="difficulty in SF_CPU_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+        <select
+          v-model="journal.cpuDifficulty"
+          class="select select-sm"
+          aria-label="CPU difficulty"
+        >
+          <option
+            v-for="difficulty in SF_CPU_DIFFICULTIES"
+            :key="difficulty"
+            :value="difficulty"
+          >
+            {{ difficulty }}
+          </option>
         </select>
       </label>
       <h2 class="sf-display sf-t-lg shrink-0 text-center">
@@ -168,7 +181,12 @@
             </p>
             <p class="sf-t-xs">
               <span v-if="index < humanCount">Player {{ index + 1 }}</span>
-              <span v-else-if="journal.cpuDifficulty" :title="cpuPersonality(index).description">{{ cpuPersonality(index).name }} · {{ journal.cpuDifficulty }}</span>
+              <span
+                v-else-if="journal.cpuDifficulty"
+                :title="cpuPersonality(index).description"
+                >{{ cpuPersonality(index).name }} ·
+                {{ journal.cpuDifficulty }}</span
+              >
               <span v-else>CPU · Classic</span>
               {{ cityView.sealed[index] ? '· sealed' : '' }}
             </p>
@@ -701,7 +719,11 @@
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_AUDIO_KEY } from '~/utils/superfamous/sound'
-import { SF_CPU_DIFFICULTIES, sfCpuPersonality, sfOpponentCommand } from '~/utils/superfamous/cityCpu'
+import {
+  SF_CPU_DIFFICULTIES,
+  sfCpuPersonality,
+  sfOpponentCommand,
+} from '~/utils/superfamous/cityCpu'
 import { SF_PSYCHIC_READ_SECONDS } from '~/utils/superfamous/psychicRead'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
 import {
@@ -770,7 +792,8 @@ const hands = computed(() =>
 const picks = computed(() => journal.value.picks)
 const humanCount = computed(() => journal.value.humans)
 const seatCount = computed(() => journal.value.seats)
-const cpuPersonality = (seat: number) => sfCpuPersonality(journal.value.seed, seat, humanCount.value)
+const cpuPersonality = (seat: number) =>
+  sfCpuPersonality(journal.value.seed, seat, humanCount.value)
 const city = ref<SfCityGame | null>(null)
 watch(
   () => city.value?.match.round ?? 0,
@@ -994,9 +1017,16 @@ function cpu(seat: number) {
                 view.powerFace === 'hero'),
           )?.command
         : undefined
-    let cmd = optional ?? (journal.value.cpuDifficulty
-      ? sfOpponentCommand(view, seat, cpuPersonality(seat).id, journal.value.cpuDifficulty)
-      : sfCityCpuCommand(view, seat))
+    let cmd =
+      optional ??
+      (journal.value.cpuDifficulty
+        ? sfOpponentCommand(
+            view,
+            seat,
+            cpuPersonality(seat).id,
+            journal.value.cpuDifficulty,
+          )
+        : sfCityCpuCommand(view, seat))
     if (!cmd) return
     if (
       !journal.value.cpuDifficulty &&

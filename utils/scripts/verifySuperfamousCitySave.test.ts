@@ -42,7 +42,10 @@ for (const [version, seats] of [
 ] as const) {
   const save = sfNewCitySave(432, seats, 2)
   assert.equal(save.version, 8)
-  assert.equal(sfParseCitySave(JSON.stringify(save))?.save.cpuDifficulty, 'normal')
+  assert.equal(
+    sfParseCitySave(JSON.stringify(save))?.save.cpuDifficulty,
+    'normal',
+  )
   save.version = version
   const hands = sfStarterDeal(save.seed, seats)
   save.picks.push(sfHandCandidates(hands[0]!)[0]!)
@@ -145,11 +148,22 @@ assert.equal(
 assert.equal(sfParseCitySave('{broken'), null)
 for (const difficulty of ['easy', 'normal', 'hard'] as const) {
   const save = sfNewCitySave(7, 2, 1, difficulty)
-  assert.equal(sfParseCitySave(JSON.stringify(save))?.save.cpuDifficulty, difficulty)
+  assert.equal(
+    sfParseCitySave(JSON.stringify(save))?.save.cpuDifficulty,
+    difficulty,
+  )
   const { cpuDifficulty: _old, ...old } = save
-  assert.equal(sfParseCitySave(JSON.stringify(old))?.save.cpuDifficulty, undefined)
+  assert.equal(
+    sfParseCitySave(JSON.stringify(old))?.save.cpuDifficulty,
+    undefined,
+  )
 }
-assert.equal(sfParseCitySave(JSON.stringify({ ...sfNewCitySave(7, 2, 1), cpuDifficulty: 'cheat' })), null)
+assert.equal(
+  sfParseCitySave(
+    JSON.stringify({ ...sfNewCitySave(7, 2, 1), cpuDifficulty: 'cheat' }),
+  ),
+  null,
+)
 assert.equal(sfParseCitySave(JSON.stringify({ version: 1, seats: 100 })), null)
 console.log('Superfamous city save replay: OK')
 

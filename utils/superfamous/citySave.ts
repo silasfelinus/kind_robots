@@ -200,7 +200,10 @@ export function sfParseCitySave(
       !integer(value.seed, 0, 2147483647) ||
       !integer(value.seats, 2, 4) ||
       !integer(value.humans, 1, value.seats) ||
-      (value.cpuDifficulty !== undefined && !SF_CPU_DIFFICULTIES.some((difficulty) => difficulty === value.cpuDifficulty)) ||
+      (value.cpuDifficulty !== undefined &&
+        !SF_CPU_DIFFICULTIES.some(
+          (difficulty) => difficulty === value.cpuDifficulty,
+        )) ||
       !Array.isArray(value.picks) ||
       value.picks.length > value.humans ||
       !Array.isArray(value.events) ||
@@ -219,7 +222,9 @@ export function sfParseCitySave(
       seed: value.seed,
       seats: value.seats,
       humans: value.humans,
-      ...(value.cpuDifficulty === undefined ? {} : { cpuDifficulty: value.cpuDifficulty as SfCpuDifficulty }),
+      ...(value.cpuDifficulty === undefined
+        ? {}
+        : { cpuDifficulty: value.cpuDifficulty as SfCpuDifficulty }),
       picks: [...value.picks] as SignaturePowerId[],
       events: [],
     }

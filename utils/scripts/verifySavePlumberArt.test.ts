@@ -153,6 +153,13 @@ assert.equal(bluebellInteriorArt('1-f'), BLUEBELL_GEN2_ART.fortress.path)
 assert.equal(bluebellInteriorArt('1-4'), BLUEBELL_GEN2_ART.fortress.path)
 assert.equal(bluebellInteriorArt('1-1'), null)
 assert.equal(bluebellInteriorArt('2-h'), null)
+assert.equal(
+  bluebellInteriorArt('3-h'),
+  '/images/arcade/save-the-plumber/props/cider-house-interior.webp',
+)
+assert.equal(bluebellInteriorArt('3-1'), null)
+assert.equal(bluebellInteriorArt('3-2'), null)
+assert.equal(stagePlate(PLUMBER_ART.prop('cider-house-interior')), null)
 assert.deepEqual(MOONPOOL_ART, {
   masonry: '/images/arcade/save-the-plumber/tiles/moonpool-lock-masonry.webp',
   wheel: '/images/arcade/save-the-plumber/props/moonpool-lock-wheel.webp',

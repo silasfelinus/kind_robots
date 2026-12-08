@@ -18,6 +18,7 @@ import {
 } from '../arcade/games/savePlumberPreview'
 import {
   APRICOT_CROWN,
+  APRICOT_GROVE,
   CAMPAIGN,
   enclosedPipeRooms,
   SOLID_LADDER,
@@ -296,8 +297,8 @@ const plainPeak = (() => {
     .sort((a, b) => a.col - b.col)
   assert.deepEqual(
     homes.map((spawn) => spawn.col),
-    [60, 116, 166],
-    'three fruits on the hillside (the crown grows its own three)',
+    [60, 116, 166, ...[66, 395, 525].map((col) => APRICOT_GROVE.start + col)],
+    'three fruits on the hillside and three in the groves (the crown grows its own three)',
   )
   for (const { col, row } of homes)
     assert.equal(
@@ -307,7 +308,7 @@ const plainPeak = (() => {
     )
   const climb = (bounce: boolean) => {
     const run = labRun(apricot)
-    assert.equal(run.fruits.length, 6)
+    assert.equal(run.fruits.length, 9)
     if (!bounce) run.fruits.length = 0
     run.hero.x = 116 * TILE + TILE / 2
     run.hero.y = 17 * TILE - HERO_TALL - (bounce ? 48 : 0)
@@ -442,7 +443,7 @@ console.log('save-the-plumber springfruit ok')
   assert.ok(run.pearls.has('3-1'))
   assert.equal(run.wildwaterActive, false)
   assert.equal(run.springs.length, ordinarySprings)
-  assert.equal(run.fruits.length, 6, 'the ordinary orchard fruit survives')
+  assert.equal(run.fruits.length, 9, 'the ordinary orchard fruit survives')
   assert.equal(run.deaths, 0)
 }
 

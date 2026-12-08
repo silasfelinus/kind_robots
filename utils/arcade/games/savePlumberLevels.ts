@@ -1716,6 +1716,134 @@ export const WORLD_TWO: StageDef[] = [
 ]
 
 /**
+ * Apricot Slope's orchard groves (GEN2-WORLDS 3-1 length): six sectors spliced
+ * into the hilltop plateau between the stump pipe and the hare cliff, so the
+ * picker's ladder stays the midpoint of the first half and the hare cliff
+ * stays the Test at the end. Every sector starts and ends on the plateau's
+ * floor (row 17) and its required line is a plain-jump route; springfruit,
+ * ladders and hares only lift her to optional coin shelves and a heart.
+ */
+export const APRICOT_GROVE = {
+  start: 167,
+  length: 960,
+  floor: 17,
+  /** Checkpoints at the barn and in the low orchard (stage columns). */
+  checkpoints: [
+    { col: 167 + 330, row: 16 },
+    { col: 167 + 700, row: 20 },
+  ],
+} as const
+
+/** A column of the authored 3-1 spine after the grove splice. */
+export function apricotCol(col: number): number {
+  return col >= APRICOT_GROVE.start ? col + APRICOT_GROVE.length : col
+}
+
+interface GroveFloor {
+  floor: number | null
+  ramp?: '/' | '\\'
+}
+
+function groveFloor(col: number): GroveFloor {
+  const base = APRICOT_GROVE.floor
+  // Sector 0, terraced rows: three two-tile terraces, a slope down, two pits.
+  if (col >= 20 && col < 40) return { floor: 15 }
+  if (col >= 40 && col < 60) return { floor: 13 }
+  if (col >= 60 && col < 80) return { floor: 11 }
+  if (col >= 80 && col < 86) return { floor: 11 + (col - 80), ramp: '\\' }
+  if ((col >= 100 && col < 104) || (col >= 130 && col < 133))
+    return { floor: null }
+  // Sector 1, ladder grove: a raised orchard bank and a short pit.
+  if (col >= 240 && col < 280) return { floor: 14 }
+  if (col >= 295 && col < 299) return { floor: null }
+  // Sector 2, midway barn: a slope up to the barn plateau and back down.
+  if (col >= 360 && col < 364)
+    return { floor: base - 1 - (col - 360), ramp: '/' }
+  if (col >= 364 && col < 440) return { floor: 13 }
+  if (col >= 440 && col < 444) return { floor: 13 + (col - 440), ramp: '\\' }
+  // Sector 3, stepping stones: two wide pits crossed on floating blocks.
+  if ((col >= 500 && col < 514) || (col >= 540 && col < 554))
+    return { floor: null }
+  // Sector 4, low orchard: slope down to row 21 and back up.
+  if (col >= 650 && col < 654) return { floor: base + (col - 650), ramp: '\\' }
+  if (col >= 654 && col < 740) return { floor: 21 }
+  if (col >= 740 && col < 744) return { floor: 20 - (col - 740), ramp: '/' }
+  // Sector 5, ridge return: two hills and a last pit before the cliff run.
+  if (col >= 820 && col < 840) return { floor: 15 }
+  if (col >= 860 && col < 880) return { floor: 14 }
+  if (col >= 900 && col < 904) return { floor: null }
+  return { floor: base }
+}
+
+/** One row of the grove splice. */
+function orchardGroveRow(row: number): string {
+  const { length } = APRICOT_GROVE
+  // Optional extras, by column: [row, glyph].
+  const extras = new Map<string, string>()
+  const put = (col: number, r: number, glyph: string) =>
+    extras.set(`${col},${r}`, glyph)
+  const span = (r: number, from: number, to: number, glyph: string) => {
+    for (let col = from; col <= to; col++) put(col, r, glyph)
+  }
+  // Terraced rows: a hare on the middle terrace; a springfruit on the top
+  // terrace bounces her to a coin shelf nine tiles up.
+  put(50, 12, 'h')
+  put(66, 10, 'x')
+  span(2, 64, 70, '=')
+  span(1, 64, 70, 'o')
+  span(9, 22, 26, 'o')
+  put(118, 16, 'l')
+  // Ladder grove: a low bough of coins, then a picker's ladder to a canopy
+  // shelf, and a pumpbug patrolling the raised bank.
+  span(13, 180, 190, '=')
+  span(12, 181, 189, 'o')
+  span(8, 205, 225, '=')
+  span(7, 206, 224, 'o')
+  for (let r = 8; r <= 16; r++) put(212, r, '|')
+  put(260, 13, 'p')
+  span(10, 248, 252, 'o')
+  // Midway barn: two hares on the plateau and a springfruit that bounces her
+  // up to a heart on the barn's weathervane ledge.
+  put(380, 12, 'h')
+  put(412, 12, 'h')
+  put(395, 12, 'x')
+  span(4, 397, 401, '=')
+  put(399, 3, '+')
+  put(460, 16, 'l')
+  // Stepping stones: floating blocks over two pits, and a springfruit between
+  // them under a high coin arc.
+  span(16, 505, 508, 'B')
+  span(14, 545, 548, 'B')
+  put(525, 16, 'x')
+  span(7, 522, 528, 'o')
+  put(580, 16, 'h')
+  put(610, 16, 'p')
+  // Low orchard: hares among the windfall, a ladder to a coin bough.
+  put(680, 20, 'h')
+  put(725, 20, 'h')
+  span(13, 706, 718, '=')
+  span(12, 707, 717, 'o')
+  for (let r = 13; r <= 20; r++) put(712, r, '|')
+  // Ridge return: coins over each hill and a moss lantern on the far side.
+  span(12, 824, 835, 'o')
+  span(11, 864, 875, 'o')
+  put(890, 16, 'l')
+  for (const cp of APRICOT_GROVE.checkpoints)
+    put(cp.col - APRICOT_GROVE.start, cp.row, 'K')
+  return Array.from({ length }, (_, col) => {
+    const extra = extras.get(`${col},${row}`)
+    if (extra) return extra
+    const { floor, ramp } = groveFloor(col)
+    if (floor === null) return '.'
+    if (row === floor) return ramp ?? '#'
+    if (row > floor) return '#'
+    // Ground coins every eleven columns on open floor.
+    if (row === floor - 1 && !ramp && col % 11 === 5) return 'o'
+    return '.'
+  }).join('')
+}
+
+/**
  * Apricot Slope's canopy crown (GEN2-WORLDS 3-1 secret): a hilltop stump pipe
  * leads into a sealed crown past the flag. Three springfruit grow on its floor
  * and a scale plate waits on the floor, the low branch and the high branch;
@@ -1728,27 +1856,27 @@ export const WORLD_TWO: StageDef[] = [
  */
 export const APRICOT_CROWN = {
   entry: { col: 150, row: 17 },
-  exit: { col: 357, row: 22 },
-  left: 356,
-  right: 368,
+  exit: { col: apricotCol(357), row: 22 },
+  left: apricotCol(356),
+  right: apricotCol(368),
   roof: 0,
   floor: 22,
-  fruits: [359, 360, 361],
-  low: { row: 16, from: 363, to: 367 },
-  high: { row: 10, from: 363, to: 367 },
+  fruits: [359, 360, 361].map(apricotCol),
+  low: { row: 16, from: apricotCol(363), to: apricotCol(367) },
+  high: { row: 10, from: apricotCol(363), to: apricotCol(367) },
   /** Plate cells: each sits on the floor or a branch below it. */
   plates: [
-    { col: 363, row: 21 },
-    { col: 364, row: 15 },
-    { col: 365, row: 9 },
+    { col: apricotCol(363), row: 21 },
+    { col: apricotCol(364), row: 15 },
+    { col: apricotCol(365), row: 9 },
   ],
-  gear: { col: 367, row: 2 },
+  gear: { col: apricotCol(367), row: 2 },
   /** The nook's sluice cells (Z) beside and under the Gear. */
   sluice: [
-    { col: 366, row: 1 },
-    { col: 366, row: 2 },
-    { col: 366, row: 3 },
-    { col: 367, row: 3 },
+    { col: apricotCol(366), row: 1 },
+    { col: apricotCol(366), row: 2 },
+    { col: apricotCol(366), row: 3 },
+    { col: apricotCol(367), row: 3 },
   ],
 } as const
 
@@ -1766,22 +1894,26 @@ export const APRICOT_CROWN = {
  */
 export const APRICOT_HARE_CLIFF = {
   /** The landing past the gap, raised a tile, with its checkpoint. */
-  step: { from: 235, to: 237, top: 18 },
-  checkpoint: { col: 236, row: 17 },
+  step: { from: apricotCol(235), to: apricotCol(237), top: 18 },
+  checkpoint: { col: apricotCol(236), row: 17 },
   /** A walled basin at the shaft floor's level: no sill to jump from. */
-  pit: { from: 238, to: 243 },
+  pit: { from: apricotCol(238), to: apricotCol(243) },
   /** Full-height wall with a doorway at the basin floor (rows 18-22). */
-  wall: { col: 244, doorTop: 18 },
-  shaft: { from: 245, to: 250, floor: 23 },
-  ledge: { row: 14, from: 245, to: 250 },
+  wall: { col: apricotCol(244), doorTop: 18 },
+  shaft: { from: apricotCol(245), to: apricotCol(250), floor: 23 },
+  ledge: { row: 14, from: apricotCol(245), to: apricotCol(250) },
   hares: [
-    { col: 247, row: 22 },
-    { col: 248, row: 13 },
+    { col: apricotCol(247), row: 22 },
+    { col: apricotCol(248), row: 13 },
   ],
-  cliff: { from: 251, to: 255, top: 5 },
-  coins: { row: 4, from: 252, to: 254 },
+  cliff: { from: apricotCol(251), to: apricotCol(255), top: 5 },
+  coins: { row: 4, from: apricotCol(252), to: apricotCol(254) },
   /** The autopilot's plain staircase up the shaft (never in real runs). */
-  pilotLedges: [20, 17, 11, 8].map((row) => ({ row, from: 245, to: 250 })),
+  pilotLedges: [20, 17, 11, 8].map((row) => ({
+    row,
+    from: apricotCol(245),
+    to: apricotCol(250),
+  })),
 } as const
 
 export const WORLD_THREE: StageDef[] = [
@@ -1829,7 +1961,10 @@ export const WORLD_THREE: StageDef[] = [
       '#########################################................################################################################################################################################################################..................########################################################################################################################',
     ].map((line, row) => {
       const crown = APRICOT_CROWN
-      const cells = [...line]
+      const { start } = APRICOT_GROVE
+      const cells = [
+        ...(line.slice(0, start) + orchardGroveRow(row) + line.slice(start)),
+      ]
       // The old ledge-top Gear becomes coins; the Gear moves into the crown.
       if (row === 4) cells[155] = 'o'
       if (row === crown.entry.row) cells[crown.entry.col] = 'D'

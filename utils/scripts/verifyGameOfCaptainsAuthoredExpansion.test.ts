@@ -6,7 +6,10 @@ import {
   type ConsequenceRecord,
 } from '../gameOfCaptains/consequenceStories'
 import { ACT_ONE_EXPANDED_CONSEQUENCES } from '../gameOfCaptains/consequenceStoriesActOneExpansion'
-import { COUCH_CONSEQUENCE_ART_IDS } from '../gameOfCaptains/consequencePaintings'
+import {
+  COUCH_CONSEQUENCE_ART_AWAITING_REDO,
+  COUCH_CONSEQUENCE_ART_IDS,
+} from '../gameOfCaptains/consequencePaintings'
 import {
   nextDestination,
   restoreVoyage,
@@ -63,10 +66,12 @@ for (const [index, missionId] of destinations.entries()) {
       assert.ok(Object.keys(outcome.delta).length >= 2)
       assert.ok(!allOutcomes.has(outcome.narrative), 'unique written outcome')
       allOutcomes.add(outcome.narrative)
-      const key = 'consequences/' + episode.id + '-' + choice.id + '-' + variant
-      assert.ok(
-        !(key in COUCH_CONSEQUENCE_ART_IDS),
-        'unpainted new outcome must not masquerade as delivered art',
+      const key: string =
+        'consequences/' + episode.id + '-' + choice.id + '-' + variant
+      assert.equal(
+        key in COUCH_CONSEQUENCE_ART_IDS,
+        !COUCH_CONSEQUENCE_ART_AWAITING_REDO.has(key),
+        'curated outcome art is delivered unless awaiting its reroll',
       )
     }
     const result = resolveConsequence(run, choice.id)

@@ -23,7 +23,8 @@ import {
   type SfDraftStats,
   type SfDraftRules,
 } from './draftMatch'
-import type { SfDraftRole, SfRoleInvestment } from './draftCast'
+import type { SfDraftRole, SfRoleInvestment, SfRomanticPair } from './draftCast'
+import { SF_ROMANTIC_PAIRS } from './romanticPairs'
 import { sfEncounterCard, type SfContentEdition } from './draftContent'
 import { sfLastCallCard } from './lastCall'
 import {
@@ -170,10 +171,7 @@ export function sfCityStartingStats(id: SignaturePowerId): SfDraftStats {
 export function sfNewCityGame(
   seed: number,
   players: readonly SignaturePowerId[],
-  romanticPairs: readonly {
-    player: SignaturePowerId
-    npc: SignaturePowerId
-  }[] = [],
+  romanticPairs: readonly SfRomanticPair[] | undefined = undefined,
   rules: Partial<SfDraftRules> = {},
   edition: SfContentEdition = 1,
 ): SfCityGame {
@@ -194,7 +192,11 @@ export function sfNewCityGame(
   const match = sfNewDraftMatch(
     seed,
     players.map(sfCityStartingStats),
-    { players, reserved: [villain.boss], romanticPairs },
+    {
+      players,
+      reserved: [villain.boss],
+      romanticPairs: romanticPairs ?? (edition >= 4 ? SF_ROMANTIC_PAIRS : []),
+    },
     { runnerUpCredit: edition >= 3, ...rules },
     edition,
   )
@@ -206,7 +208,7 @@ export function sfNewCityGame(
     finale: null,
     powers: players.map(() => sfNewPowerUsage()),
     psychic: sfNewPsychicState(players.length),
-    relationships: sfNewRelationships(players.length),
+    relationships: sfNewRelationships(players.length, edition >= 4),
     news: [],
     awards: edition >= 3 ? sfDrawCityAwards(seed) : [],
     awardResults: [],

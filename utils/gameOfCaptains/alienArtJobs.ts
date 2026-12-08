@@ -88,6 +88,24 @@ export const COUCH_ALIEN_ART_JOB_IDS: Readonly<Record<string, number>> = {
   'aliens/milestone-12': 52953,
   'aliens/milestone-25': 52954,
   'aliens/milestone-50': 52955,
+  // Curated 2026-12-07 PT (t-049): COLLECTOR-CHOICE-OUTCOMES-ROUND-1 option plates.
+  'aliens/milestone-100-a': 62306,
+  'aliens/milestone-100-b': 62307,
+  'aliens/milestone-100-c': 62308,
+  'aliens/milestone-12-a': 62294,
+  'aliens/milestone-12-b': 62295,
+  'aliens/milestone-12-c': 62296,
+  'aliens/milestone-25-a': 62297,
+  'aliens/milestone-25-b': 62298,
+  'aliens/milestone-25-c': 62299,
+  'aliens/milestone-5-a': 62291,
+  'aliens/milestone-5-b': 62292,
+  'aliens/milestone-5-c': 62293,
+  'aliens/milestone-50-a': 62300,
+  'aliens/milestone-50-b': 62301,
+  'aliens/milestone-50-c': 62302,
+  'aliens/milestone-75-b': 62304,
+  'aliens/milestone-75-c': 62305,
 }
 
 // DONE replacement candidates from GAME-OF-CAPTAINS-CURATION-REDO-1.

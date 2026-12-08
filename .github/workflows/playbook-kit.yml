@@ -30,6 +30,7 @@ on:
       - 'content/channels/admin/playbook-kit.md'
       - 'utils/scripts/verifyPlaybookKit.test.ts'
       - 'utils/scripts/verifySpaceCouchKit.test.ts'
+      - 'utils/scripts/verifySpaceCouchGrandTour.test.ts'
       - 'stores/gameOfCaptainsStore.ts'
       - 'utils/achievements/catalog/main/game-of-captains.ts'
       - 'utils/scripts/verifySpaceCouchAchievements.test.ts'

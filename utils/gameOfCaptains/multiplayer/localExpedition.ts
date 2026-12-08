@@ -4,10 +4,16 @@ import {
   type MatchConfig,
   type MatchRecord,
 } from '../../multiplayer/match'
-import { expeditionRulesFor } from './expeditionMatch'
-import type { ExpeditionCommand, ExpeditionState } from './expeditionRules'
+import {
+  expeditionRulesFor,
+  type AnyExpeditionCommand,
+  type AnyExpeditionState,
+} from './expeditionMatch'
 
-export type LocalExpedition = MatchRecord<ExpeditionState, ExpeditionCommand>
+export type LocalExpedition = MatchRecord<
+  AnyExpeditionState,
+  AnyExpeditionCommand
+>
 export type LocalExpeditionMode = 'cpu' | 'hotseat'
 
 export function newLocalExpedition(

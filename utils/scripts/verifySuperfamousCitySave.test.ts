@@ -24,9 +24,12 @@ for (const [version, seats] of [
   [3, 2],
   [3, 3],
   [3, 4],
+  [4, 2],
+  [4, 3],
+  [4, 4],
 ] as const) {
   const save = sfNewCitySave(432, seats, 2)
-  assert.equal(save.version, 3)
+  assert.equal(save.version, 4)
   save.version = version
   const hands = sfStarterDeal(save.seed, seats)
   save.picks.push(sfHandCandidates(hands[0]!)[0]!)
@@ -41,8 +44,9 @@ for (const [version, seats] of [
     game.match.content.piles.unknown.draw.length,
     version === 1 ? 12 : 24,
   )
-  assert.equal(game.awards.length, version === 3 ? 3 : 0)
-  assert.equal(game.match.rules.runnerUpCredit, version === 3)
+  assert.equal(game.awards.length, version >= 3 ? 3 : 0)
+  assert.equal(game.match.rules.runnerUpCredit, version >= 3)
+  assert.equal(game.match.cast.romanticPairs.length, version >= 4 ? 96 : 0)
   const apply = (event: SfCityEvent) => {
     assert.ok(sfApplyCityEvent(game, event))
     save.events.push(event)
@@ -84,7 +88,7 @@ for (const [version, seats] of [
     }
   }
   assert.ok(game.finale)
-  assert.equal(game.awardResults.length, version === 3 ? 3 : 0)
+  assert.equal(game.awardResults.length, version >= 3 ? 3 : 0)
   assert.equal(sfParseCitySave(JSON.stringify({ ...save, version: 99 })), null)
   assert.equal(
     sfParseCitySave(

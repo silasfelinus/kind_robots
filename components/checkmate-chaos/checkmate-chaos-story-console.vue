@@ -5,7 +5,8 @@
   >
     <div
       v-if="play.stage !== 'play'"
-      class="kr-scroll flex min-h-0 flex-1 flex-col justify-center gap-3 overflow-y-auto p-2"
+      class="kr-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-2"
+      :class="play.stage === 'puzzles' ? 'justify-start' : 'justify-center'"
     >
       <p class="text-center text-xl font-bold">{{ selectionTitle }}</p>
       <p v-if="play.stage === 'pacts'" class="text-center text-sm">
@@ -13,7 +14,10 @@
       </p>
       <template v-if="play.stage === 'puzzles'">
         <KrChoiceHand
-          :choices="puzzleChoices"
+          v-for="(group, index) in puzzleHands"
+          :key="index"
+          class="shrink-0"
+          :choices="group"
           :animate="false"
           testid-prefix="chaos-puzzles"
           @play="choosePuzzle"
@@ -301,6 +305,12 @@ const puzzleChoices = computed(() => [
     hint: puzzle.prompt,
   })),
 ])
+const puzzleHands = computed(() => {
+  const choices = puzzleChoices.value
+  return Array.from({ length: Math.ceil(choices.length / 3) }, (_, index) =>
+    choices.slice(index * 3, index * 3 + 3),
+  )
+})
 const title = computed(() => {
   const challenge = play.current?.challenge
   return challenge?.kind === 'story'

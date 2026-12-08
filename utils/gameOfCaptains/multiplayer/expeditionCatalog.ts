@@ -7,6 +7,7 @@ import { CREW_PROFILES, type Skill as ClassicSkill } from '../crewAssignments'
 import { COUCH_EPISODE_ART_IDS } from '../episodePaintings'
 import { PLANET_CARDS } from '../episodeConsole'
 import { REDSHIRTS } from '../redshirts'
+import { COUCH_EXPEDITION_ART_IDS } from './expeditionPaintings'
 import { CAPTAINS } from '../rules'
 
 type Skill = 'science' | 'diplomacy' | 'engineering' | 'nerve'
@@ -585,14 +586,12 @@ const modules: Module[] = moduleRows.map(
     provenance: ['pocket-theater', 'war-room', 'infirmary'].includes(id)
       ? 'Classic pocket room remix'
       : 'Original multiplayer attachment',
-    art: {
-      kind: 'needed',
-      key: 'multiplayer/modules/' + id,
-      prompt:
-        'Original hand-painted colorful retro science-fiction game item, ' +
+    art: needed(
+      'multiplayer/modules/' + id,
+      'Original hand-painted colorful retro science-fiction game item, ' +
         prompt +
         ', isolated on a deep space background, no lettering or logos.',
-    },
+    ),
     skill,
     cost,
     bonus,
@@ -612,8 +611,13 @@ export const LEGACY_EXPEDITION_CATALOG = {
   aliens,
   modules,
 }
+// A curated render in COUCH_EXPEDITION_ART_IDS fills the slot; otherwise the
+// card stays an art gap with its commission prompt.
 function needed(key: string, prompt: string): Art {
-  return { kind: 'needed', key, prompt }
+  const artImageId = COUCH_EXPEDITION_ART_IDS[key]
+  return artImageId
+    ? { kind: 'existing-slot', key, artImageId }
+    : { kind: 'needed', key, prompt }
 }
 
 const newCaptains: Captain[] = [

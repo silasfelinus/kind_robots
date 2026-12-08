@@ -72,6 +72,29 @@ assert.equal(
   }),
   false,
 )
+assert.equal(
+  isGameShortcutTab({
+    route: '/admin/checkmate-chaos',
+    channelKey: 'admin',
+    navigation: true,
+  }),
+  true,
+)
+assert.equal(
+  isGameShortcutTab({
+    route: '/admin/checkmate-chaos',
+    channelKey: 'admin',
+    navigation: false,
+  }),
+  false,
+)
+assert.equal(reloadedPins.isPinned('/admin/checkmate-chaos'), false)
+reloadedPins.setPinned('/admin/checkmate-chaos', true)
+const chaosPins = useGameHeaderPinsStore(createPinia())
+chaosPins.hydrate()
+assert.equal(chaosPins.isPinned('/admin/checkmate-chaos'), true)
+chaosPins.setPinned('/admin/checkmate-chaos', false)
+assert.equal(chaosPins.isPinned('/admin/checkmate-chaos'), false)
 reloadedPins.setPinned('/admin/slime-city', true)
 assert.equal(reloadedPins.isPinned('/admin/slime-city'), false)
 

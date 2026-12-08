@@ -4,7 +4,13 @@ import { useAchievementStore } from './achievementStore'
 import { usePlaybookKitStore } from './playbookKitStore'
 import { useQuestStore } from './questStore'
 import { useUserStore } from './userStore'
-import { cpuMatchReceipt, onlineMatchReceipt, mergeMatchReceipts, readMatchReceipts, type MatchReceipt } from '~/utils/deepheart/matchRecords'
+import {
+  cpuMatchReceipt,
+  onlineMatchReceipt,
+  mergeMatchReceipts,
+  readMatchReceipts,
+  type MatchReceipt,
+} from '~/utils/deepheart/matchRecords'
 import {
   parseDeepheartModes,
   type DeepheartBackup,

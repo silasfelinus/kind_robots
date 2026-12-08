@@ -77,20 +77,33 @@
       </button>
     </div>
 
-    <dialog ref="recordDialog" class="record-dialog" data-testid="dh-record-dialog">
+    <dialog
+      ref="recordDialog"
+      class="record-dialog"
+      data-testid="dh-record-dialog"
+    >
       <header class="record-head">
         <h2>Match record</h2>
-        <button class="btn btn-sm" autofocus @click="recordDialog?.close()">Close</button>
+        <button class="btn btn-sm" autofocus @click="recordDialog?.close()">
+          Close
+        </button>
       </header>
       <div class="record-body kr-scroll">
         <p v-if="recordSyncing">Checking online results…</p>
-        <p v-else-if="recordError">Online results unavailable; saved records shown.</p>
+        <p v-else-if="recordError">
+          Online results unavailable; saved records shown.
+        </p>
         <article v-for="row in records" :key="row.bucket" class="record-row">
           <strong>{{ bucketLabel(row.bucket) }}</strong>
           <span>{{ recordLabel(row.stats) }}</span>
-          <small>Best renown {{ row.stats.bestRenown ?? '—' }} · Boss kills {{ row.stats.bossKills ?? '—' }}</small>
+          <small
+            >Best renown {{ row.stats.bestRenown ?? '—' }} · Boss kills
+            {{ row.stats.bossKills ?? '—' }}</small
+          >
         </article>
-        <small>Only completed matches with available records are counted.</small>
+        <small
+          >Only completed matches with available records are counted.</small
+        >
       </div>
     </dialog>
   </section>
@@ -99,7 +112,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { performFetch } from '~/stores/utils'
-import { RECORD_BUCKETS, bucketLabel, matchRecord, recordLabel } from '~/utils/deepheart/matchRecords'
+import {
+  RECORD_BUCKETS,
+  bucketLabel,
+  matchRecord,
+  recordLabel,
+} from '~/utils/deepheart/matchRecords'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { usePlaybookKitStore, type KitPane } from '~/stores/playbookKitStore'
 import { useUserStore } from '~/stores/userStore'
@@ -116,10 +134,16 @@ const user = useUserStore()
 const recordDialog = ref<HTMLDialogElement | null>(null)
 const recordSyncing = ref(false)
 const recordError = ref(false)
-const records = computed(() => RECORD_BUCKETS.map((bucket) => ({
-  bucket,
-  stats: matchRecord(dh.chronicle.matchReceipts, user.authenticatedUserId, bucket),
-})))
+const records = computed(() =>
+  RECORD_BUCKETS.map((bucket) => ({
+    bucket,
+    stats: matchRecord(
+      dh.chronicle.matchReceipts,
+      user.authenticatedUserId,
+      bucket,
+    ),
+  })),
+)
 async function openRecord() {
   recordDialog.value?.showModal()
   dh.load()
@@ -131,7 +155,8 @@ async function openRecord() {
     if (owner === null) return
     const response = await performFetch<unknown[]>('/api/online-matches')
     if (user.authenticatedUserId !== owner) return
-    if (!response.success || !Array.isArray(response.data)) throw new Error('Unavailable')
+    if (!response.success || !Array.isArray(response.data))
+      throw new Error('Unavailable')
     for (const row of response.data) dh.recordOnlineMatch(row)
   } catch {
     recordError.value = true
@@ -244,10 +269,26 @@ const adminTools = computed(() =>
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
 }
-.record-dialog::backdrop { background: #000b; }
-.record-head { display: flex; justify-content: space-between; align-items: center; }
-.record-body { min-height: 0; overflow: auto; display: grid; gap: 0.5rem; }
-.record-row { display: grid; gap: 0.2rem; padding: 0.65rem; border-bottom: 1px solid #765b42; }
+.record-dialog::backdrop {
+  background: #000b;
+}
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.record-body {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  gap: 0.5rem;
+}
+.record-row {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem;
+  border-bottom: 1px solid #765b42;
+}
 
 .dh-collections {
   display: grid;

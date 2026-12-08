@@ -29,7 +29,12 @@ import {
 import { DEEPHEART_ACHIEVEMENTS } from '../achievements/catalog/main/deepheart'
 import { DEEPHEART } from '../playbookKit/games/deepheart'
 import { deepheartArtSrc } from '../deepheart/renderedArt'
-import { cpuMatchReceipt, onlineMatchReceipt, mergeMatchReceipts, matchRecord } from '../deepheart/matchRecords'
+import {
+  cpuMatchReceipt,
+  onlineMatchReceipt,
+  mergeMatchReceipts,
+  matchRecord,
+} from '../deepheart/matchRecords'
 import { DEEPHEART_RULES_GUIDE } from '../deepheart/rulesGuide'
 import {
   applyHumanCommand,
@@ -276,7 +281,11 @@ console.log(
   const repeated = mergeMatchReceipts([receipt], [receipt])
   assert.equal(repeated.length, 1)
   assert.deepEqual(matchRecord(repeated, 7, 'online'), {
-    wins: 0, losses: 0, ties: 1, bestRenown: 13, bossKills: 2,
+    wins: 0,
+    losses: 0,
+    ties: 1,
+    bestRenown: 13,
+    bossKills: 2,
   })
   assert.equal(matchRecord(repeated, 8, 'online').ties, 0)
   assert.equal(onlineMatchReceipt({ ...summary, status: 'resigned' }, 7), null)

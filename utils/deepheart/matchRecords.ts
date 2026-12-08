@@ -48,7 +48,8 @@ export function readMatchReceipts(raw: unknown): MatchReceipt[] {
       !['win', 'loss', 'tie'].includes(String(row.outcome)) ||
       !(row.renown === null || count(row.renown)) ||
       !(row.bossKills === null || count(row.bossKills))
-    ) continue
+    )
+      continue
     const receipt: MatchReceipt = {
       id: row.id,
       owner: row.owner,
@@ -70,13 +71,18 @@ export function mergeMatchReceipts(current: unknown, incoming: unknown) {
 }
 
 /** Server-derived, terminal-only stats; no hidden cards or other accounts. */
-export function completedMatchStats(result: unknown, board: unknown, seatId: string) {
+export function completedMatchStats(
+  result: unknown,
+  board: unknown,
+  seatId: string,
+) {
   const winners = object(result).winners
   if (
     !Array.isArray(winners) ||
     !winners.length ||
     !winners.every((winner) => typeof winner === 'string')
-  ) return null
+  )
+    return null
   const scores = object(result).scores
   const score = Array.isArray(scores)
     ? scores.map(object).find((entry) => entry.id === seatId)
@@ -87,18 +93,22 @@ export function completedMatchStats(result: unknown, board: unknown, seatId: str
     ? crews.map(object).find((entry) => entry.id === seatId)
     : undefined
   const outcome: MatchOutcome = winners.includes(seatId)
-    ? winners.length > 1 ? 'tie' : 'win'
+    ? winners.length > 1
+      ? 'tie'
+      : 'win'
     : 'loss'
   return {
     outcome,
     renown: count(score.renown) ? score.renown : null,
-    bossKills: object(board).trophies && count(crew?.bossKills)
-      ? crew.bossKills
-      : null,
+    bossKills:
+      object(board).trophies && count(crew?.bossKills) ? crew.bossKills : null,
   }
 }
 
-export function cpuMatchReceipt(raw: unknown, owner: number): MatchReceipt | null {
+export function cpuMatchReceipt(
+  raw: unknown,
+  owner: number,
+): MatchReceipt | null {
   const record = raw as MatchRecord<DelveState, DelveCommand> | null
   if (!record?.config || !record.state?.finished || !idValid(record.config.id))
     return null
@@ -110,7 +120,8 @@ export function cpuMatchReceipt(raw: unknown, owner: number): MatchReceipt | nul
     seats[0].id !== 'human' ||
     seats[0].userId !== owner ||
     seats.slice(1).some((seat) => seat.kind !== 'cpu')
-  ) return null
+  )
+    return null
   try {
     const rules = competitiveRulesFor(record.config)
     const stats = completedMatchStats(
@@ -119,14 +130,22 @@ export function cpuMatchReceipt(raw: unknown, owner: number): MatchReceipt | nul
       'human',
     )
     return stats
-      ? { id: record.config.id, owner, bucket: ('cpu-' + seats.length) as RecordBucket, ...stats }
+      ? {
+          id: record.config.id,
+          owner,
+          bucket: ('cpu-' + seats.length) as RecordBucket,
+          ...stats,
+        }
       : null
   } catch {
     return null
   }
 }
 
-export function onlineMatchReceipt(raw: unknown, owner: number): MatchReceipt | null {
+export function onlineMatchReceipt(
+  raw: unknown,
+  owner: number,
+): MatchReceipt | null {
   const row = object(raw)
   if (
     row.game !== 'deepheart' ||
@@ -134,20 +153,31 @@ export function onlineMatchReceipt(raw: unknown, owner: number): MatchReceipt | 
     !idValid(row.id) ||
     typeof row.seatId !== 'string' ||
     !/^seat-[0-3]$/.test(row.seatId)
-  ) return null
-  const stats = row.completedStats ??
-    completedMatchStats(row.result, row.board, row.seatId)
-  return readMatchReceipts([
-    { ...object(stats), id: row.id, owner, bucket: 'online' },
-  ])[0] ?? null
+  )
+    return null
+  const stats =
+    row.completedStats ?? completedMatchStats(row.result, row.board, row.seatId)
+  return (
+    readMatchReceipts([
+      { ...object(stats), id: row.id, owner, bucket: 'online' },
+    ])[0] ?? null
+  )
 }
 
-export function matchRecord(raw: unknown, owner: number | null, bucket: RecordBucket) {
+export function matchRecord(
+  raw: unknown,
+  owner: number | null,
+  bucket: RecordBucket,
+) {
   const rows = readMatchReceipts(raw).filter(
     (receipt) => receipt.owner === owner && receipt.bucket === bucket,
   )
-  const renown = rows.flatMap((row) => row.renown === null ? [] : [row.renown])
-  const boss = rows.flatMap((row) => row.bossKills === null ? [] : [row.bossKills])
+  const renown = rows.flatMap((row) =>
+    row.renown === null ? [] : [row.renown],
+  )
+  const boss = rows.flatMap((row) =>
+    row.bossKills === null ? [] : [row.bossKills],
+  )
   return {
     wins: rows.filter((row) => row.outcome === 'win').length,
     losses: rows.filter((row) => row.outcome === 'loss').length,

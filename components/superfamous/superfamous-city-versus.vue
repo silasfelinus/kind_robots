@@ -1,6 +1,7 @@
 <template>
   <section
     class="@container relative flex h-full min-h-0 flex-col overflow-hidden"
+    :data-reduced-motion="props.reducedMotion"
     data-testid="superfamous-city-versus"
   >
     <header class="sf-rail shrink-0">
@@ -129,7 +130,11 @@
           v-for="(seat, index) in cityView.seats"
           :key="index"
           class="sf-seat flex min-w-0 items-center gap-1 p-1"
-          :class="{ 'is-turn': index === active }"
+          :class="{
+            'is-turn': index === active,
+            'sf-alignment-flip': alignmentChanges.includes(index),
+          }"
+          :data-alignment="seat.alignment"
         >
           <img
             v-if="portrait(index)"
@@ -148,6 +153,12 @@
             <p class="sf-t-xs truncate">
               ★ {{ seat.renown }} · Armor {{ seat.armor }} ·
               {{ seat.alignment }}
+              <span
+                v-if="alignmentChanges.includes(index)"
+                class="sf-alignment-label"
+              >
+                · New alignment!</span
+              >
             </p>
             <p class="sf-t-xs">
               {{ index < humanCount ? 'Player ' + (index + 1) : 'CPU' }}
@@ -242,6 +253,8 @@
             :seats="cityView.seats.length"
             :allocations="allocations"
             :selected="selected"
+            :restored-lanes="restoredLanes"
+            :reduced-motion="props.reducedMotion"
             @select="selected = $event"
           />
         </div>
@@ -452,6 +465,14 @@
       >
         <div class="sf-panel kr-pane-scroll min-w-0 p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>
+          <p
+            v-for="lane in clearedLanes"
+            :key="lane"
+            class="sf-t-xs sf-reveal-note"
+            role="status"
+          >
+            Threat repelled at {{ sfActivity(lane).title }}
+          </p>
           <p v-if="cityView.nextRoundBonus" class="sf-t-sm">
             All players receive one extra Action Token next round.
           </p>
@@ -696,7 +717,11 @@ import {
 } from '~/utils/superfamous/draftContent'
 import { sfLastCallCard } from '~/utils/superfamous/lastCall'
 import { sfNewsHeadline } from '~/utils/superfamous/cityNews'
-import { sfActivity, type SfActivityId } from '~/utils/superfamous/locations'
+import {
+  SF_ACTIVITY_BOARD,
+  sfActivity,
+  type SfActivityId,
+} from '~/utils/superfamous/locations'
 import {
   SF_CITY_SAVE_KEY,
   sfApplyCityEvent,
@@ -712,8 +737,20 @@ import { sfBiography } from '~/utils/superfamous/biographies'
 import { sfHandCandidates, sfStarterDeal } from '~/utils/superfamous/starter'
 
 const art = useSuperfamousArtStore()
+const alignmentChanges = ref<number[]>([])
+const restoredLanes = ref<SfActivityId[]>([])
+const clearedLanes = computed(
+  () =>
+    city.value?.match.outcomes
+      .filter((lane) => lane.grants.some((grant) => grant.cleared > 0))
+      .map((lane) => lane.id) ?? [],
+)
 const sound = inject(SF_AUDIO_KEY, null)
-const props = defineProps<{ seats: number; humans: number }>()
+const props = defineProps<{
+  seats: number
+  humans: number
+  reducedMotion?: boolean
+}>()
 const emit = defineEmits<{ exit: [] }>()
 const journal = ref(
   sfNewCitySave(Date.now() % 2147483647, props.seats, props.humans),
@@ -889,7 +926,8 @@ function change(tokens: number, armor: number) {
   }
   allocations.value = proposed
   warning.value = ''
-  sound?.play(armor ? 'plot-armor' : 'token-place')
+  // Local hotseat opponents can hear the same device; never leak private allocations.
+  if (humanCount.value === 1) sound?.play(armor ? 'plot-armor' : 'token-place')
 }
 function markSignature(id: NonNullable<SfDraftAllocation['signature']>) {
   if (!city.value || active.value < 0 || !currentAllocation.value) return
@@ -1100,19 +1138,38 @@ function apply(event: SfCityEvent): boolean {
   if (!city.value) return false
   const beforePressure = city.value.villain.pressure
   const beforePhase = city.value.match.phase
+  const beforeAlignment = city.value.match.seats.map((seat) => seat.alignment)
+  const beforeDestroyed = SF_ACTIVITY_BOARD.filter(
+    ({ id }) => city.value!.match.threats[id].destroyed,
+  ).map(({ id }) => id)
   if (!sfApplyCityEvent(city.value, event)) return false
+  if (event.type === 'advance') {
+    alignmentChanges.value = city.value.match.seats.flatMap((seat, index) =>
+      seat.alignment !== beforeAlignment[index] ? [index] : [],
+    )
+    if (alignmentChanges.value.length) sound?.play('headline')
+  }
+  if (event.type === 'resolve' && beforePhase !== city.value.match.phase)
+    restoredLanes.value = beforeDestroyed.filter(
+      (id) => !city.value!.match.threats[id].destroyed,
+    )
   if (event.type === 'resolve' && beforePhase !== city.value.match.phase) {
     sound?.play(
       city.value.villain.pressure > beforePressure ? 'doom' : 'reveal',
     )
+    if (city.value.match.outcomes.some((lane) => lane.contested))
+      sound?.play('showdown-hit')
   } else if (event.type === 'command' && event.seat < humanCount.value) {
     const command = event.command
     if (command.type === 'seal') sound?.play('bid-seal')
-    else if (command.type === 'recruit' && command.npc)
-      sound?.play('npc-recruited')
-    else if (command.type === 'signature-borrow')
-      sound?.play('power-discovered')
+    else if (humanCount.value === 1) {
+      if (command.type === 'recruit' && command.npc)
+        sound?.play('npc-recruited')
+      else if (command.type === 'signature-borrow')
+        sound?.play('power-discovered')
+    }
   }
+
   journal.value.events.push(JSON.parse(JSON.stringify(event)) as SfCityEvent)
   save()
   return true
@@ -1138,6 +1195,8 @@ function reset() {
     props.humans,
   )
   city.value = null
+  alignmentChanges.value = []
+  restoredLanes.value = []
   allocations.value = []
   investment.value = {}
   selected.value = null
@@ -1402,6 +1461,36 @@ const pending = computed<Pending | null>(() => {
 </script>
 
 <style scoped>
+.sf-seat[data-alignment='hero'] {
+  border-color: #f6d57b;
+}
+.sf-seat[data-alignment='villain'] {
+  border-color: #c28cff;
+}
+.sf-alignment-label {
+  font-weight: 800;
+}
+.sf-alignment-flip,
+.sf-reveal-note {
+  animation: sf-reveal-flash 420ms ease-out;
+}
+@keyframes sf-reveal-flash {
+  from {
+    outline: 2px solid #ffe6a6;
+  }
+  to {
+    outline: 2px solid transparent;
+  }
+}
+[data-reduced-motion='true'] :is(.sf-alignment-flip, .sf-reveal-note) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-alignment-flip,
+  .sf-reveal-note {
+    animation: none;
+  }
+}
 .sf-city-rewards :is(.sf-marquee, .sf-ghost) {
   max-width: 100%;
   white-space: normal;

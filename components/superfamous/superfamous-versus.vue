@@ -15,6 +15,7 @@
     </p>
     <superfamous-city-versus
       v-if="cityMode"
+      :reduced-motion="store.settings.reducedMotion"
       :seats="game.seatCount"
       :humans="game.humanCount"
       @exit="cityMode = false"

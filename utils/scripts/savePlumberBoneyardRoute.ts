@@ -1,4 +1,4 @@
-import { CAMPAIGN, TILE } from '../arcade/games/savePlumberLevels'
+import { TILE } from '../arcade/games/savePlumberLevels'
 import type { PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
 
@@ -6,8 +6,6 @@ import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
 // raft. The generic predictive pilot cannot wait aboard a drifting deck (cold
 // autopilot runs swap in fixed piers instead), so a live player route hands
 // over to real raft controls at the west dock.
-const def = CAMPAIGN.find((stage) => stage.code === '2-2')!
-const ride = def.raftRide!
 
 function frame(
   run: PlumberRun,
@@ -30,7 +28,8 @@ export function raftController(run: PlumberRun) {
   let hold = 0
   return function step(): boolean {
     const state = run.raftRide
-    if (!state || run.hero.x < (ride.from - 4) * TILE) return false
+    // The raft waits at its ride's `from` column on whichever course this is.
+    if (!state || run.hero.x < state.raft.baseX - 4 * TILE) return false
     const raft = state.raft
     const mid = raft.x + raft.w / 2
     const ashore = state.launched && raft.x >= state.endX

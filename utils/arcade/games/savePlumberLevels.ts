@@ -155,6 +155,12 @@ export type WildwaterDef = {
 export type StageDef = {
   code: string
   name: string
+  /**
+   * The campaign world whose palette, tiles, music and foes an Upstream Sky
+   * course (code `sky-N`, no world number of its own) borrows: the world its
+   * spout rises from.
+   */
+  hostWorld?: number
   rows: string[]
   secretExit?: { col: number; row: number }
   /**
@@ -4386,6 +4392,95 @@ export const WINDFALL_RIDGE: StageDef = {
   }),
 }
 
+// Upstream Sky sky-1 Lamplight Rapids (GEN2-WORLDS.md §5), the spout from
+// 2-h's lantern roof. Rising rapids ridden on driftwood: the river climbs east
+// up three cascade terraces, 2-1's bobbing pier room crosses a westward
+// current, and a driftwood raft carries her up the last reach under diving
+// glass gulls to the dock at the top. First slice (t-089): the course spine.
+// Gurgle rapids, Cobalt rests, the Gear, "Rapids Freeze" and the
+// current-switch slalom Test are later slices.
+export const LAMPLIGHT_NODE_ID = 'sky-1'
+const LAMPLIGHT_COLS = 252
+/** 2-1's pier room: two-tile piers over a channel with a westward current. */
+export const LAMPLIGHT_PIERS = {
+  water: [75, 100],
+  cols: [77, 81, 85, 89, 93, 97],
+} as const
+/** The driftwood reach: the raft waits at `from` and docks at `to` + 1. */
+export const LAMPLIGHT_RAFT = {
+  row: 21,
+  from: 153,
+  to: 223,
+  speed: 0.9,
+} as const
+/** Terrace floors up and down the cascades; open water reaches have none. */
+function lamplightFloor(col: number): number | null {
+  if (col >= LAMPLIGHT_PIERS.water[0] && col <= LAMPLIGHT_PIERS.water[1])
+    return null
+  if (col >= LAMPLIGHT_RAFT.from && col <= LAMPLIGHT_RAFT.to) return null
+  if (col >= 27 && col <= 34) return 19
+  if (col >= 35 && col <= 42) return 17
+  if (col >= 43 && col <= 52) return 15
+  if (col >= 53 && col <= 60) return 17
+  if (col >= 61 && col <= 68) return 19
+  // The raft's west dock stands above the reach, so she drops onto the deck.
+  if (col >= 141 && col <= 145) return 19
+  if (col >= 146 && col < LAMPLIGHT_RAFT.from) return 18
+  return 21
+}
+const lamplightLine = (cols: number[], row: number, glyph: string) =>
+  cols.map((col): [number, number, string] => [col, row, glyph])
+const LAMPLIGHT_ITEMS: [number, number, string][] = [
+  [2, 20, '@'],
+  ...lamplightLine([8, 9, 10, 11, 12], 18, 'o'),
+  [20, 20, 'k'],
+  [30, 18, 'o'],
+  [38, 16, 'o'],
+  ...lamplightLine([46, 47, 48, 49], 14, 'o'),
+  [57, 16, 'k'],
+  [64, 18, 'o'],
+  ...lamplightLine([...LAMPLIGHT_PIERS.cols], 18, 'o'),
+  [84, 23, 'm'],
+  [92, 23, 'm'],
+  [106, 20, 'K'],
+  ...lamplightLine([116, 117, 118, 119, 120, 121], 17, '='),
+  ...lamplightLine([117, 118, 119, 120], 16, 'o'),
+  [124, 20, '+'],
+  [132, 13, 'u'],
+  [140, 20, 'k'],
+  ...lamplightLine([165, 177, 189, 201, 213], 13, 'u'),
+  ...lamplightLine([161, 169, 185, 193, 209, 217], 17, 'o'),
+  ...lamplightLine([230, 231, 232], 18, 'o'),
+  [244, 20, 'G'],
+]
+function lamplightRows(): string[] {
+  const grid = Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: LAMPLIGHT_COLS }, (_, col): string => {
+      const floor = lamplightFloor(col)
+      if (floor === null) return row >= LAMPLIGHT_RAFT.row ? 'w' : '.'
+      return row >= floor ? '#' : '.'
+    }),
+  )
+  for (const [col, row, glyph] of LAMPLIGHT_ITEMS) grid[row]![col] = glyph
+  return grid.map((line) => line.join(''))
+}
+export const LAMPLIGHT_RAPIDS: StageDef = {
+  code: LAMPLIGHT_NODE_ID,
+  name: 'Lamplight Rapids',
+  hostWorld: 2,
+  sinkingPiers: {
+    row: 21,
+    cols: [...LAMPLIGHT_PIERS.cols],
+    current: {
+      from: LAMPLIGHT_PIERS.water[0],
+      to: LAMPLIGHT_PIERS.water[1],
+      push: -0.6,
+    },
+  },
+  raftRide: { ...LAMPLIGHT_RAFT },
+  rows: lamplightRows(),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
@@ -4400,6 +4495,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === RUSTBOLT_KEEP.code) return RUSTBOLT_KEEP
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
+  if (code === LAMPLIGHT_RAPIDS.code) return LAMPLIGHT_RAPIDS
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)
@@ -4558,6 +4654,8 @@ export type PipeRoom = {
 export type Stage = {
   code: string
   name: string
+  /** StageDef.hostWorld: the world an Upstream Sky course borrows. */
+  hostWorld?: number
   cols: number
   rows: number
   /** One SOLID_* per tile, row-major. */
@@ -4731,6 +4829,7 @@ export function parseStage(def: StageDef): Stage {
   return {
     code: def.code,
     name: def.name,
+    ...(def.hostWorld ? { hostWorld: def.hostWorld } : {}),
     cols,
     rows,
     solid,

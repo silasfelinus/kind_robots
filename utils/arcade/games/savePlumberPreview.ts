@@ -1382,7 +1382,7 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   get world(): number {
-    return stageWorld(this.stage.code)
+    return this.stage.hostWorld ?? stageWorld(this.stage.code)
   }
 
   get worldDef(): PlumberWorld {
@@ -9208,7 +9208,11 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(0, 86, W, 96)
     this.text(
       g,
-      this.endless ? 'ENDLESS RUN' : `WORLD ${this.stage.code}`,
+      this.endless
+        ? 'ENDLESS RUN'
+        : this.stage.code.startsWith('sky-')
+          ? `UPSTREAM SKY ${this.stage.code.slice(4)}`
+          : `WORLD ${this.stage.code}`,
       W / 2,
       118,
       18,

@@ -1,6 +1,7 @@
 // Run from the repository root: npx tsx utils/scripts/simulateSuperfamous.ts
 // Optional arguments: games-per-four-seat-variant, variant ID or all.
 // Third argument: content edition (1 = original, 2 = expanded, 3 = awards, 4 = romance, 5 = boss schemes, 6 = henchmen, 7 = moral encounters, 8 = Doom events).
+// Fourth argument: policy (experiment, easy, normal, hard); fifth: start seed.
 // Two/three-seat runs use a tenth of the four-seat sample (at least one).
 import {
   SF_EXPERIMENT_VARIANTS,
@@ -11,6 +12,9 @@ import {
 const games = Number(process.argv[2] ?? 10000)
 const requested = process.argv[3] ?? 'all'
 const edition = Number(process.argv[4] ?? 8)
+const policy = process.argv[5] ?? 'experiment'
+if (policy !== 'experiment' && policy !== 'easy' && policy !== 'normal' && policy !== 'hard') throw new Error('Unknown CPU policy: ' + policy)
+const startSeed = Number(process.argv[6] ?? 1)
 if (
   edition !== 1 &&
   edition !== 2 &&
@@ -29,7 +33,7 @@ if (!variants.length) throw new Error('Unknown variant: ' + requested)
 for (const variant of variants) {
   for (const seats of [2, 3, 4] as const) {
     const count = seats === 4 ? games : Math.max(1, Math.floor(games / 10))
-    const result = sfRunExperiment(count, seats, variant.rules, 1, edition)
+    const result = sfRunExperiment(count, seats, variant.rules, startSeed, edition, policy)
     console.log(
       JSON.stringify({
         variant: variant.id,

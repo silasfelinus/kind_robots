@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   simulate:
-    name: Balance ${{ matrix.variant }} (edition ${{ matrix.edition }})
+    name: Balance ${{ matrix.variant }} / ${{ matrix.policy }} (edition ${{ matrix.edition }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -29,16 +29,22 @@ jobs:
         include:
           - variant: baseline
             edition: 8
-          - variant: single-capacity
+            policy: normal
+          - variant: earned-growth
             edition: 8
-          - variant: double-capacity-four
+            policy: normal
+          - variant: training-fame
             edition: 8
-          - variant: per-seat-neglect
+            policy: normal
+          - variant: growth-and-training-fame
             edition: 8
-          - variant: two-locations
+            policy: normal
+          - variant: baseline
             edition: 8
-          - variant: four-locations
+            policy: easy
+          - variant: baseline
             edition: 8
+            policy: hard
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,17 +64,18 @@ jobs:
         env:
           VARIANT: ${{ matrix.variant }}
           EDITION: ${{ matrix.edition }}
+          POLICY: ${{ matrix.policy }}
         run: |
           set -euo pipefail
           mkdir -p balance-evidence
           printf '%s\n' "$GITHUB_SHA" > balance-evidence/commit.txt
-          npx --no-install tsx utils/scripts/simulateSuperfamous.ts 10000 "$VARIANT" "$EDITION" | tee balance-evidence/results.jsonl
+          npx --no-install tsx utils/scripts/simulateSuperfamous.ts 10000 "$VARIANT" "$EDITION" "$POLICY" | tee balance-evidence/results.jsonl
 
       - name: Upload raw evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: superfamous-${{ matrix.variant }}-edition-${{ matrix.edition }}
+          name: superfamous-${{ matrix.variant }}-${{ matrix.policy }}-edition-${{ matrix.edition }}
           path: balance-evidence/
           if-no-files-found: warn
           retention-days: 14

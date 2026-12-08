@@ -115,7 +115,7 @@ const page = readFileSync(
 )
 assert.match(
   store,
-  /game === RAINBOW_SAVE_GAME \? rainbowSlotKey\(rainbowSlot\.value\)/,
+  /game === RAINBOW_SAVE_GAME\s+\? rainbowSlotKey\(rainbowSlot\.value\)/,
 )
 assert.match(store, /rainbowSlot: rainbowSlot\.value/)
 assert.match(page, /aria-label="Campaign save slots"/)

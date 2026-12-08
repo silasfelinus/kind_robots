@@ -1,5 +1,5 @@
 // Save the Plumber's Golden Gears: one per leg, each one (and every power and
-// heart) reachable with plain moves (buoy-chain, waterspout, rust-valve, valve-lock and canopy gears: provably out of reach) (walk, run, jump, pipe doors; no specials
+// heart) reachable with plain moves (buoy-chain, waterspout, rust-valve, valve-lock, canopy and roof-lantern gears: provably out of reach) (walk, run, jump, pipe doors; no specials
 // or powers), higher each world, counted once and kept across runs in the
 // cabinet save.
 import assert from 'node:assert/strict'
@@ -157,17 +157,21 @@ CAMPAIGN.forEach((def, index) => {
   // verifyCabinetSavePlumberValveLock.test.ts plays that order.
   // A canopy Gear (3-1 Apricot Slope) tops a sealed crown of branches, each
   // above plain reach; verifyCabinetSavePlumberSpringfruit.test.ts climbs it
-  // with a chain of three springfruit.
+  // with a chain of three springfruit. A roof-lantern Gear (3-4 Hanging
+  // Conservatory) crowns a lantern seven rows above the roof walk;
+  // verifyCabinetSavePlumberConservatory.test.ts carries the nook's
+  // springfruit to the lantern and bounces up to it.
   if (
     def.buoyGear ||
     def.waterspout ||
     def.rustValve ||
     def.valveLock ||
-    def.canopyGear
+    def.canopyGear ||
+    def.roofLanternGear
   )
     assert.ok(
       !touched[gear.row * cols + gear.col],
-      `${def.code}'s ${def.buoyGear ? 'buoy-chain' : def.waterspout ? 'waterspout' : def.rustValve ? 'rust-valve' : def.valveLock ? 'valve-lock' : 'canopy'} Golden Gear is out of plain reach`,
+      `${def.code}'s ${def.buoyGear ? 'buoy-chain' : def.waterspout ? 'waterspout' : def.rustValve ? 'rust-valve' : def.valveLock ? 'valve-lock' : def.roofLanternGear ? 'roof-lantern' : 'canopy'} Golden Gear is out of plain reach`,
     )
   else
     assert.ok(

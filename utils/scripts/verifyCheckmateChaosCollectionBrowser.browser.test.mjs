@@ -123,7 +123,8 @@ mkdirSync(out, { recursive: true })
 const serverFile = path.resolve(out, 'collection-service.mjs')
 await build({
   stdin: {
-    contents: "export { executeCollectionCommand, loadCollection, collectionView, parseCollectionRequest } from './server/utils/checkmateChaosCollection'; export { COLLECTION_CARDS } from './utils/checkmateChaos/collection'",
+    contents:
+      "export { executeCollectionCommand, loadCollection, collectionView, parseCollectionRequest } from './server/utils/checkmateChaosCollection'; export { COLLECTION_CARDS } from './utils/checkmateChaos/collection'",
     resolveDir: root,
     loader: 'ts',
   },
@@ -131,14 +132,27 @@ await build({
   platform: 'node',
   format: 'esm',
   packages: 'external',
+  // Nuxt's generated tsconfig maps h3 to a path, which bypasses
+  // packages: 'external' and inlines CJS h3 into this ESM bundle.
+  external: ['h3'],
   outfile: serverFile,
 })
-const { executeCollectionCommand, loadCollection, collectionView, parseCollectionRequest, COLLECTION_CARDS } =
-  await import(new URL('file://' + serverFile).href)
+const {
+  executeCollectionCommand,
+  loadCollection,
+  collectionView,
+  parseCollectionRequest,
+  COLLECTION_CARDS,
+} = await import(new URL('file://' + serverFile).href)
 const browser = await chromium.launch({ args: ['--no-sandbox'] })
 const results = []
 try {
-  for (const [width, height] of [[390, 844], [844, 390], [768, 1024], [1440, 900]]) {
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+    [1440, 900],
+  ]) {
     const rows = new Map()
     const key = (user, slug) => user + ':' + slug
     const table = {
@@ -148,18 +162,30 @@ try {
       },
       async create({ data }) {
         const id = key(data.userId, data.gameSlug)
-        if (rows.has(id)) throw Object.assign(new Error('Duplicate'), { code: 'P2002' })
-        rows.set(id, { payload: data.payload, revision: 0, updatedAt: new Date() })
+        if (rows.has(id))
+          throw Object.assign(new Error('Duplicate'), { code: 'P2002' })
+        rows.set(id, {
+          payload: data.payload,
+          revision: 0,
+          updatedAt: new Date(),
+        })
       },
       async updateMany({ where, data }) {
         const id = key(where.userId, where.gameSlug)
         const row = rows.get(id)
         if (!row || row.revision !== where.revision) return { count: 0 }
-        rows.set(id, { payload: data.payload, revision: row.revision + 1, updatedAt: new Date() })
+        rows.set(id, {
+          payload: data.payload,
+          revision: row.revision + 1,
+          updatedAt: new Date(),
+        })
         return { count: 1 }
       },
     }
-    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
+    const context = await browser.newContext({
+      viewport: { width, height },
+      reducedMotion: 'reduce',
+    })
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
@@ -168,14 +194,34 @@ try {
     await page.route('https://checkmate.test/**', async (route) => {
       const request = route.request()
       const url = new URL(request.url())
-      if (request.resourceType() === 'document') return route.fulfill({ contentType: 'text/html', body: html })
-      if (request.resourceType() === 'image') return route.fulfill({ contentType: 'image/png', body: fixture })
+      if (request.resourceType() === 'document')
+        return route.fulfill({ contentType: 'text/html', body: html })
+      if (request.resourceType() === 'image')
+        return route.fulfill({ contentType: 'image/png', body: fixture })
       const user = Number(request.headers()['x-fixture-user'])
-      const reply = (payload) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(payload) })
-      if (url.pathname.endsWith('/preview-art')) return reply({ success: true, data: Object.fromEntries(COLLECTION_CARDS.map(card => [card.artPath, '/fixture-art/' + user + '/' + card.id + '.png'])) })
-      if (!url.pathname.endsWith('/collection')) return route.fulfill({ status: 404, body: '' })
+      const reply = (payload) =>
+        route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify(payload),
+        })
+      if (url.pathname.endsWith('/preview-art'))
+        return reply({
+          success: true,
+          data: Object.fromEntries(
+            COLLECTION_CARDS.map((card) => [
+              card.artPath,
+              '/fixture-art/' + user + '/' + card.id + '.png',
+            ]),
+          ),
+        })
+      if (!url.pathname.endsWith('/collection'))
+        return route.fulfill({ status: 404, body: '' })
       try {
-        if (request.method() !== 'POST') return reply({ success: true, data: collectionView(await loadCollection(table, user)) })
+        if (request.method() !== 'POST')
+          return reply({
+            success: true,
+            data: collectionView(await loadCollection(table, user)),
+          })
         const input = parseCollectionRequest(request.postDataJSON())
         requests.push({ user, input })
         const data = await executeCollectionCommand(table, user, input, () => 0)
@@ -187,7 +233,11 @@ try {
         }
         return reply({ success: true, data })
       } catch (error) {
-        return reply({ success: false, status: error.statusCode ?? 500, message: error.message })
+        return reply({
+          success: false,
+          status: error.statusCode ?? 500,
+          message: error.message,
+        })
       }
     })
     try {
@@ -196,7 +246,9 @@ try {
       await page.getByRole('button', { name: 'Packs', exact: true }).click()
       await page.getByRole('button', { name: /Open booster/ }).click()
       await page.getByRole('button', { name: 'Recover transaction' }).waitFor()
-      await page.getByText('Result uncertain. Retry the same request to recover it.').waitFor()
+      await page
+        .getByText('Result uncertain. Retry the same request to recover it.')
+        .waitFor()
       const committed = await loadCollection(table, 21)
       assert.equal(committed.state.coins, 0)
       assert.equal(committed.state.revision, 1)
@@ -205,12 +257,22 @@ try {
       const reveal = page.getByTestId('chaos-booster-reveal')
       await reveal.waitFor()
       assert.equal(await reveal.locator('article').count(), 5)
-      assert.equal(await reveal.getByText('New card', { exact: true }).count(), 1)
-      assert.equal(await reveal.getByText('Duplicate', { exact: true }).count(), 4)
+      assert.equal(
+        await reveal.getByText('New card', { exact: true }).count(),
+        1,
+      )
+      assert.equal(
+        await reveal.getByText('Duplicate', { exact: true }).count(),
+        4,
+      )
       assert.equal(requests[0].input.requestId, requests[1].input.requestId)
       assert.deepEqual(await loadCollection(table, 21), committed)
-      await page.screenshot({ path: path.join(out, width + 'x' + height + '-recovered.png') })
-      await page.getByRole('button', { name: 'Collection', exact: true }).click()
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-recovered.png'),
+      })
+      await page
+        .getByRole('button', { name: 'Collection', exact: true })
+        .click()
       await page.getByLabel('Filter ownership').selectOption('duplicates')
       const sell = page.getByRole('button', { name: /Sell 1/ }).first()
       await sell.click()
@@ -224,17 +286,33 @@ try {
       assert.equal((await loadCollection(table, 22)).state.revision, 0)
       await page.evaluate(() => window.__switch(10))
       await page.getByText('Sign in to collect cards.').waitFor()
-      assert.equal(await page.getByRole('button', { name: /Open booster/ }).isDisabled(), true)
+      assert.equal(
+        await page.getByRole('button', { name: /Open booster/ }).isDisabled(),
+        true,
+      )
       assert.equal(await reveal.count(), 0)
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true)
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+        true,
+      )
       assert.deepEqual(errors, [])
       results.push({ width, height, recovered: true, accountIsolation: true })
-      console.log(width + 'x' + height + ': real collection service, lost receipt recovery, duplicate sale and account isolation')
+      console.log(
+        width +
+          'x' +
+          height +
+          ': real collection service, lost receipt recovery, duplicate sale and account isolation',
+      )
     } finally {
       await context.close()
     }
   }
 } finally {
-  writeFileSync(path.join(out, 'results.json'), JSON.stringify(results, null, 2))
+  writeFileSync(
+    path.join(out, 'results.json'),
+    JSON.stringify(results, null, 2),
+  )
   await browser.close()
 }

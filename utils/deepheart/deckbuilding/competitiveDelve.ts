@@ -1,4 +1,4 @@
-import type { MatchConfig, MatchRules } from '../../multiplayer/match'
+import type { MatchConfig, MatchRules, MatchEvent, PublicActionRecap } from '../../multiplayer/match'
 import {
   deckEngine,
   deckSize,
@@ -685,6 +685,17 @@ function playerView(state: DelveState, actor: string) {
       deckCount: entry.deck ? deckSize(entry.deck) : 0,
       handCount: entry.deck?.zones.hand.length ?? 0,
       played: structuredClone(entry.deck?.zones.played ?? []),
+      publicTrophies: state.trophies && entry.deck
+        ? ownedCards(entry.deck).flatMap((card) => {
+            const prize = DELVE_TROPHIES.find((item) => item.id === card.family)
+            return prize ? [{
+              id: prize.monster,
+              name: monster(prize.monster).name,
+              renown: prize.renown,
+              artKey: prize.artKey,
+            }] : []
+          }).sort((a, b) => a.id.localeCompare(b.id))
+        : [],
     })),
     own: cards
       ? {
@@ -795,6 +806,31 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
   if (!legal.length) throw new Error('No legal delve action.')
   return [...legal].sort((a, b) => score(b) - score(a))[0]!
 }
+/** Only actions already public on the table; never raw hand instance IDs. */
+export function delvePublicAction(
+  after: DelveState,
+  event?: MatchEvent<DelveCommand>,
+): PublicActionRecap | null {
+  const command = event?.command
+  if (!command) return null
+  switch (command.type) {
+    case 'hero':
+      return { kind: 'draft', cardId: command.id }
+    case 'fight':
+      return after.trophies
+        ? { kind: 'defeat', cardId: command.id, renown: trophy(command.id).renown }
+        : { kind: 'attack', cardId: command.id }
+    case 'buy':
+      return { kind: 'buy', cardId: command.id }
+    case 'room':
+      return { kind: 'room', cardId: command.id }
+    case 'end':
+      return { kind: 'end' }
+    default:
+      return null
+  }
+}
+
 export const DEEPHEART_COMPETITIVE_RULES: MatchRules<
   DelveState,
   DelveCommand,
@@ -812,6 +848,7 @@ export const DEEPHEART_COMPETITIVE_RULES: MatchRules<
   playerView,
   terminalResult,
   cpuChoice,
+  publicActionRecap: delvePublicAction,
 }
 
 /** New matches opt in; legacy competitive-1 snapshots/replays retain their original pool. */

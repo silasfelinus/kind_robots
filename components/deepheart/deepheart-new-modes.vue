@@ -23,9 +23,10 @@
             How to play
           </button>
           <span>Versus</span>
-          <span v-if="board"
-            >Depth {{ board.depth }} · Round {{ board.round }}</span
-          >
+          <span v-if="board" class="turn-ribbon" data-testid="dh-turn-ribbon">
+            <template v-if="board.round">Round {{ board.round }}/9 · Layer {{ board.depth }} · </template>
+            {{ board.result ? 'Finished' : board.active ? recapName(board.active) + (board.active === ownSeat ? 'r turn' : '’s turn') : 'Drafting' }}
+          </span>
         </div>
         <div
           v-if="kind === 'setup'"
@@ -261,7 +262,14 @@
         </div>
         <div v-else-if="board" class="stage-focus competitive">
           <div v-if="!board.result" class="rival-strip">
-            <div v-for="player in board.players" :key="player.id" class="rival">
+            <button
+              v-for="player in board.players"
+              :key="player.id"
+              type="button"
+              class="rival"
+              :class="{ 'rival-active': board.active === player.id }"
+              @click="openRival(player.id)"
+            >
               <img
                 v-if="player.hero"
                 :src="art('cast:' + player.hero)"
@@ -274,7 +282,12 @@
                 · {{ player.score }}
                 {{ board.trophies ? 'renown' : 'pts' }}</span
               >
-            </div>
+            </button>
+          </div>
+          <div v-if="!board.result && rivalFeed.length" class="rival-feed" data-testid="dh-rival-feed" aria-live="polite">
+            <span v-for="entry in rivalFeed" :key="entry.revision">
+              {{ recapName(entry.seatId) }} {{ describeDelveAction(entry) }}
+            </span>
           </div>
           <div v-if="onlineMatch?.status === 'resigned'" class="opening">
             <h2>Match ended by resignation</h2>
@@ -542,6 +555,28 @@
         {{ error || onlineError }}
       </p>
     </div>
+    <dialog ref="rivalDialog" class="rival-dialog" aria-label="Rival crew">
+      <div v-if="selectedRival" class="rival-dialog-body kr-scroll">
+        <header>
+          <h2>{{ recapName(selectedRival.id) }} · {{ selectedRival.score }} {{ board?.trophies ? 'renown' : 'points' }}</h2>
+          <button class="btn btn-sm" autofocus @click="rivalDialog?.close()">Close</button>
+        </header>
+        <div class="rival-crew">
+          <figure v-for="id in selectedRival.crew" :key="id">
+            <img :src="art('cast:' + id)" :alt="CHARACTERS.find((entry) => entry.id === id)?.name ?? id" />
+            <figcaption>{{ CHARACTERS.find((entry) => entry.id === id)?.name ?? id }}</figcaption>
+          </figure>
+        </div>
+        <h3>Trophies</h3>
+        <div class="rival-trophies">
+          <figure v-for="(trophy, index) in selectedRival.publicTrophies" :key="trophy.id + '-' + index">
+            <img :src="art(trophy.artKey)" :alt="trophy.name" />
+            <figcaption>{{ trophy.name }} · {{ trophy.renown }}</figcaption>
+          </figure>
+          <p v-if="!selectedRival.publicTrophies.length">No trophies yet.</p>
+        </div>
+      </div>
+    </dialog>
     <DeepheartModeHelp
       v-if="helpOpen"
       :mode="kind === 'setup' ? 'cpu' : kind"
@@ -585,6 +620,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { describeDelveAction } from '~/utils/deepheart/turnRecap'
+import type { OnlineRecapEntry } from '~/utils/multiplayer/onlineMatchClient'
 import DeepheartModeHelp from './deepheart-mode-help.vue'
 import DeepheartSeatSplit, { type Seat } from './deepheart-seat-split.vue'
 import {
@@ -737,6 +774,24 @@ watch(
   },
   { immediate: true },
 )
+const rivalDialog = ref<HTMLDialogElement | null>(null)
+const rivalId = ref<string | null>(null)
+const selectedRival = computed(() => board.value?.players.find((player) => player.id === rivalId.value))
+function openRival(id: string) {
+  rivalId.value = id
+  rivalDialog.value?.showModal()
+}
+const localFeed = shallowRef<OnlineRecapEntry[]>([])
+const onlineFeed = shallowRef<OnlineRecapEntry[]>([])
+const meaningful = (entry: OnlineRecapEntry) =>
+  !!entry.outcome && !['end', 'draft'].includes(entry.outcome.kind)
+watch(() => onlineMatch.value?.id, () => { onlineFeed.value = [] })
+watch(online.recap, (entries) => {
+  const fresh = entries.filter((entry) => entry.seatId !== ownSeat.value && meaningful(entry))
+  if (fresh.length)
+    onlineFeed.value = [...new Map([...onlineFeed.value, ...fresh].map((entry) => [entry.revision, entry])).values()].slice(-3)
+})
+const rivalFeed = computed(() => onlineMode.value ? onlineFeed.value : localFeed.value.slice(-3))
 const resultRecord = computed(() => {
   if (!board.value?.result || playerId.value === null) return null
   const bucket: RecordBucket = onlineMode.value
@@ -1036,10 +1091,12 @@ function startCpu(count: number) {
     error.value = 'Sign in to start a competitive delve.'
     return
   }
+  localFeed.value = []
   record.value = newCpuMatch(count)
   save()
 }
 function restart() {
+  localFeed.value = []
   record.value = null
   page.value = 0
   showDeck.value = false
@@ -1050,6 +1107,11 @@ function cpuTurns() {
     const result = applyNextCpuCommand(record.value, activeRules.value)
     if (!result) return
     if (!result.ok) throw new Error(result.error)
+    const event = result.record.events.at(-1)
+    if (event) {
+      const entry = { revision: event.revision, seatId: event.seatId, outcome: activeRules.value.publicActionRecap?.(result.record.state, event) ?? null }
+      if (meaningful(entry)) localFeed.value = [...localFeed.value, entry].slice(-3)
+    }
     record.value = result.record
     save()
   }
@@ -1430,6 +1492,53 @@ onMounted(async () => {
 .competitive {
   align-items: stretch;
 }
+.turn-ribbon {
+  color: #ffe1a3;
+  font-weight: 700;
+}
+.rival-active {
+  outline: 1px solid #f4cc7d;
+}
+.rival-feed {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 0.7rem;
+  padding: 0.15rem;
+  background: #160f1bd9;
+  font-size: clamp(0.62rem, 1.5cqw, 0.8rem);
+}
+.rival-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(38rem, 94vw);
+  max-height: 85dvh;
+  padding: 0.75rem;
+  color: #fff3d6;
+  background: #160f1b;
+  border: 1px solid #bc9160;
+  border-radius: 0.75rem;
+}
+.rival-dialog::backdrop { background: #000b; }
+.rival-dialog-body { max-height: 80dvh; overflow: auto; }
+.rival-dialog-body header { display: flex; justify-content: space-between; align-items: center; }
+.rival-crew, .rival-trophies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+.rival-crew img, .rival-trophies img {
+  width: 100%;
+  max-height: 9rem;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 0.3rem;
+}
+.rival-dialog figcaption { font-size: 0.75rem; }
 .rival-strip {
   display: flex;
   gap: 0.4rem;

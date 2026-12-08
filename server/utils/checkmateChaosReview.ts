@@ -1,7 +1,13 @@
 import { createHash } from 'node:crypto'
-import { reviewInput, type ReviewReceipt } from '../../utils/checkmateChaos/adminReview'
+import {
+  reviewInput,
+  type ReviewReceipt,
+} from '../../utils/checkmateChaos/adminReview'
 
-export function reviewAllowed(auth: { isAdmin: boolean; user: { id: number; isGuest?: boolean | null } }) {
+export function reviewAllowed(auth: {
+  isAdmin: boolean
+  user: { id: number; isGuest?: boolean | null }
+}) {
   return auth.isAdmin && !auth.user.isGuest && auth.user.id !== 10
 }
 
@@ -15,7 +21,9 @@ export function reviewRecord(input: unknown, adminId: number) {
 
 export async function submitReview(
   record: NonNullable<ReturnType<typeof reviewRecord>>,
-  transaction: (record: NonNullable<ReturnType<typeof reviewRecord>>) => Promise<ReviewReceipt>,
+  transaction: (
+    record: NonNullable<ReturnType<typeof reviewRecord>>,
+  ) => Promise<ReviewReceipt>,
 ) {
   // Serializable read+insert transactions can lose a concurrent race. Retry
   // the whole operation, never merely the insert.
@@ -23,7 +31,8 @@ export async function submitReview(
     try {
       return await transaction(record)
     } catch (error) {
-      if (attempt >= 3 || (error as { code?: string })?.code !== 'P2034') throw error
+      if (attempt >= 3 || (error as { code?: string })?.code !== 'P2034')
+        throw error
     }
   }
 }

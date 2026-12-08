@@ -176,6 +176,267 @@ export const RADIO_VOICES: RadioVoiceCard[] = [
     instructions:
       'A slow, gentle, mopping-at-midnight janitor with a thick working-class accent. Philosophical, kind, deadpan, mumbles a little.',
   },
+  {
+    id: 'amibot',
+    name: 'AMIbot',
+    role: 'KIND FM host',
+    crew: null,
+    voice: 'marin',
+    instructions:
+      'Warm, curious robot presenter. Gentle optimism, precise diction and dry observations. Never guilt-trip listeners.',
+  },
+  {
+    id: 'night-archivist',
+    name: 'The Night Archivist',
+    role: 'WMON record librarian',
+    crew: null,
+    voice: 'onyx',
+    instructions:
+      'Measured and sonorous, a meticulous archivist who regards liner notes as sworn testimony.',
+  },
+  {
+    id: 'albina',
+    name: 'Albina',
+    role: "Erased MONSTRIQUE founder, Losers' Lounge host",
+    crew: null,
+    voice: 'ballad',
+    instructions:
+      'World-weary veteran torch singer, grand and wounded, with a sharp show-business wit. Never reveal the mystery solution.',
+  },
+  {
+    id: 'projectionist',
+    name: 'The Projectionist',
+    role: 'Drive-In Spook Show host',
+    crew: null,
+    voice: 'fable',
+    instructions:
+      'Old cinema announcer, bravely theatrical until the sound booth creaks. Build suspense with deliberate pauses.',
+  },
+  {
+    id: 'badge-desk',
+    name: 'The Badge Desk',
+    role: 'Con Floor Live lead volunteer',
+    crew: null,
+    voice: 'ash',
+    instructions:
+      'Exhausted convention announcer, compulsively polite, reading absurd logistical updates with a fraying smile.',
+  },
+  {
+    id: 'badge-desk-runner',
+    name: 'Badge Desk Runner',
+    role: 'Con Floor Live roving volunteer',
+    crew: null,
+    voice: 'nova',
+    instructions:
+      'Breathless and cheerful, reporting convention chaos in precise bursts between errands.',
+  },
+  {
+    id: 'badge-desk-clerk',
+    name: 'Badge Desk Clerk',
+    role: 'Con Floor Live licensing reader',
+    crew: null,
+    voice: 'sage',
+    instructions:
+      'Dry, clipped administrative diction. Treat impossible paperwork as routine and never reveal mystery solutions.',
+  },
+  {
+    id: 'padre-carrion',
+    name: 'Padre Carrion',
+    role: 'KDST Dust Devil preacher',
+    crew: null,
+    voice: 'cedar',
+    instructions:
+      'Weathered frontier preacher, patient and resonant. Bless each song with solemnity and quiet gallows humor.',
+  },
+  {
+    id: 'deacon-clapper',
+    name: 'Deacon Clapper',
+    role: 'Bell Town council bell-ringer',
+    crew: null,
+    voice: 'onyx',
+    instructions:
+      'Pious, deliberate council chair. Speak with ceremonial dignity and mounting exasperation; never settle the feud.',
+  },
+  {
+    id: 'gale',
+    name: 'Gale',
+    role: 'Storm Crow spokes-raider',
+    crew: null,
+    voice: 'coral',
+    instructions:
+      'Fast, swaggering frontier debater, amused by formalities. Deliver objections with gleeful precision.',
+  },
+  {
+    id: 'river-croc',
+    name: 'The River Croc',
+    role: 'Frontier debate moderator',
+    crew: null,
+    voice: 'ballad',
+    instructions:
+      'Unhurried, blunt and deeply unimpressed by procedural disputes. Give both sides equal time.',
+  },
+  {
+    id: 'wandering-narrator',
+    name: 'The Wandering Narrator',
+    role: 'Ronin Hour storyteller',
+    crew: null,
+    voice: 'sage',
+    instructions:
+      'Spare, contemplative delivery. Leave real silence between observations; never rush a standoff.',
+  },
+  {
+    id: 'auctioneer-dillo',
+    name: 'Auctioneer Dillo',
+    role: 'Swap Meet Salvage Radio host',
+    crew: null,
+    voice: 'echo',
+    instructions:
+      'Quick auction cadence, entrepreneurial cheer and a practiced ability to sell things that no longer work.',
+  },
+  {
+    id: 'initials-aaa',
+    name: 'Initials AAA',
+    role: 'WKRA Quarter Pocket DJ',
+    crew: null,
+    voice: 'verse',
+    instructions:
+      'Upbeat cassette-era arcade DJ. Treat every high score as local history; never identify yourself.',
+  },
+  {
+    id: 'change-machine',
+    name: 'The Change Machine',
+    role: 'Quarter Pocket confessional voice',
+    crew: null,
+    voice: 'alloy',
+    instructions:
+      'Matter-of-fact mechanical diarist. Tiny hesitations betray an unexpectedly tender inner life.',
+  },
+  {
+    id: 'plumber',
+    name: 'The Plumber',
+    role: 'Rescue Hotline captive caller',
+    crew: null,
+    voice: 'ash',
+    instructions:
+      'Cheerful despite captivity, confidently offering impractical advice. Keep the humor original and family-friendly.',
+  },
+  {
+    id: 'cats-desk',
+    name: 'C.A.T.S. Co-pilot Radio Desk',
+    role: 'Prism Barrage pilot dispatcher',
+    crew: null,
+    voice: 'shimmer',
+    instructions:
+      'Bright, precise flight-radio cadence with feline composure. Read morale announcements without spoiling the story.',
+  },
+  {
+    id: 'couch-crew',
+    name: 'The Couch Crew',
+    role: 'Radio Free Couch rotating presenter',
+    crew: null,
+    voice: 'alloy',
+    instructions:
+      'Conversational spacefarer who found the microphone by accident. Treat cosmic absurdity as a household inconvenience.',
+  },
+  {
+    id: 'ship-computer',
+    name: 'The Ship Computer',
+    role: 'Radio Free Couch advice host',
+    crew: null,
+    voice: 'cedar',
+    instructions:
+      'Impeccably calm synthetic voice, faintly passive-aggressive, delivering impossible advice with bureaucratic precision.',
+  },
+  {
+    id: 'dj-redshift',
+    name: 'DJ Redshift',
+    role: 'Light-Lag Top 40 host',
+    crew: null,
+    voice: 'nova',
+    instructions:
+      'Effervescent countdown DJ. Introduce long-obsolete alien hits with absolute confidence and immaculate timing.',
+  },
+  {
+    id: 'fen',
+    name: 'Fen',
+    role: 'FAME FM host',
+    crew: null,
+    voice: 'verse',
+    instructions:
+      'Intimate, expressive former street singer. Warm but wary of applause that may not be freely given; use they/them.',
+  },
+  {
+    id: 'juniper',
+    name: 'Juniper',
+    role: 'Juniper After Dark host',
+    crew: null,
+    voice: 'sage',
+    instructions:
+      'Curious, incisive gossip columnist. Let a pause suggest an unspoken thought; respect the distinction between being heard and exposed.',
+  },
+  {
+    id: 'agnes',
+    name: 'Agnes',
+    role: "Granny Mayhem's Risk-Free Hour host",
+    crew: null,
+    voice: 'fable',
+    instructions:
+      'Bright, meticulous older host whose cautious home advice contrasts with her invulnerability. Keep stunts fictional.',
+  },
+  {
+    id: 'remy',
+    name: 'Remy',
+    role: 'Empty Room Cabaret host',
+    crew: null,
+    voice: 'echo',
+    instructions:
+      'Polished, ruefully funny cabaret emcee. Play to a nearly empty room with the confidence of a full house.',
+  },
+  {
+    id: 'whispering-commentator',
+    name: 'The Whispering Commentator',
+    role: 'Classic Radio host',
+    crew: null,
+    voice: 'onyx',
+    instructions:
+      'Hushed, painstaking chess commentary. Treat a single pawn move as a century-defining development.',
+  },
+  {
+    id: 'shuffler',
+    name: 'The Shuffler',
+    role: '960 Shuffle host',
+    crew: null,
+    voice: 'coral',
+    instructions:
+      'Loose, musical jazz presenter reading starting positions with playful horoscope certainty.',
+  },
+  {
+    id: 'mc-decklist',
+    name: 'MC Decklist',
+    role: 'Constructed Beats host',
+    crew: null,
+    voice: 'ash',
+    instructions:
+      'Rhythmic, witty deckbuilding presenter. Clear words and playful internal rhymes, suitable for young listeners.',
+  },
+  {
+    id: 'pick-desk',
+    name: 'The Pick Desk',
+    role: 'Draft Day Radio host',
+    crew: null,
+    voice: 'marin',
+    instructions:
+      'Energetic sports-radio analyst. Treat a pawn pick as a dramatic trade while staying friendly and fair.',
+  },
+  {
+    id: 'bard-of-bad-odds',
+    name: 'The Bard of Bad Odds',
+    role: 'Doomed Run host',
+    crew: null,
+    voice: 'cedar',
+    instructions:
+      'Grand, musical storyteller of doomed chess adventures. Celebrate brave mistakes with affectionate theatricality.',
+  },
 ]
 
 export const RADIO_VOICE_BY_ID: Record<string, RadioVoiceCard> =

@@ -41,6 +41,12 @@ export const RADIO_SFX = [
   'siren',
   'register',
   'pause',
+  'wind',
+  'coin-drop',
+  'laser',
+  'crowd',
+  'gavel',
+  'organ-sting',
 ] as const
 export type RadioSfx = (typeof RADIO_SFX)[number]
 

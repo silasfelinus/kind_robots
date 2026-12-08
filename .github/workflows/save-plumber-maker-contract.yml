@@ -22,6 +22,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberPressroomKeep.test.ts'
+      - 'utils/scripts/savePlumberPressroomRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGurgle.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBuoyGear.test.ts'
@@ -98,6 +100,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts
       - name: Verify carryable moss lantern light, plates and Rootcellar tunnel
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts
+      - name: Verify Pressroom Keep presses, rebound Gear, Juice Flood, corridor and Old Pulpjaw
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberPressroomKeep.test.ts
       - name: Verify Apricot Slope spring-hare cliff chain
         run: npx tsx utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts
       - name: Verify Gurgle swimming, slurping and save isolation

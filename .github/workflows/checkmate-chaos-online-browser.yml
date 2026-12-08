@@ -1,0 +1,50 @@
+name: Checkmate Chaos online browser
+on:
+  pull_request:
+    paths:
+      - 'components/checkmate-chaos/checkmate-chaos-online-draft.vue'
+      - 'pages/checkmate-chaos-invite/**'
+      - 'stores/checkmateChaosArt.ts'
+      - 'stores/checkmateChaosCollection.ts'
+      - 'utils/multiplayer/**'
+      - 'server/utils/onlineMatch*.ts'
+      - 'components/narrative/kr-choice-hand.vue'
+      - 'utils/checkmateChaos/**'
+      - 'utils/scripts/verifyCheckmateChaosOnlineBrowser.browser.test.mjs'
+      - '.github/workflows/checkmate-chaos-online-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  checkmate-chaos-online-browser:
+    name: Checkmate Chaos online viewport matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Exercise online invitation and battle console in Chromium
+        run: node utils/scripts/verifyCheckmateChaosOnlineBrowser.browser.test.mjs
+      - name: Preserve screenshots and viewport results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkmate-online-viewport
+          path: test-results/checkmate-online/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -213,16 +213,17 @@
             </p>
           </div>
         </div>
-        <memory-dungeon-choice-hand
-          v-if="!sub.chosen"
-          class="shrink-0"
-          :choices="sub.hand"
-          :deal-key="sub.room.id"
-          :icon="symbolFor(sub.room.kind)"
-          palette="violet"
-          testid-prefix="memory-sublevel-choice"
-          @play="(choice) => sub.choose(choice.id)"
-        />
+        <memory-dungeon-duel-gate v-if="!sub.chosen" :request="roomFight">
+          <memory-dungeon-choice-hand
+            class="shrink-0"
+            :choices="sub.hand"
+            :deal-key="sub.room.id"
+            :icon="symbolFor(sub.room.kind)"
+            palette="violet"
+            testid-prefix="memory-sublevel-choice"
+            @play="(choice) => sub.choose(choice.id)"
+          />
+        </memory-dungeon-duel-gate>
       </section>
     </div>
   </section>
@@ -230,7 +231,9 @@
 
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
-import { onMounted, reactive } from 'vue'
+import MemoryDungeonDuelGate from '~/components/memory-dungeon/duel-gate.vue'
+import { computed, onMounted, reactive } from 'vue'
+import { roomDuel } from '~/utils/memoryDungeon/duelSites'
 import { HOSHIMORI_ATLAS_ART } from '~/utils/memoryDungeon/hoshimoriAtlas'
 import { dungeonRoomArtPath } from '~/utils/memoryDungeon/authoredDungeon/art'
 import { useMemorySublevelStore } from '~/stores/memorySublevelStore'
@@ -280,6 +283,10 @@ const sub =
                 : props.dungeon === 'brine-tunnel'
                   ? useMemoryBrineTunnelStore()
                   : useMemorySublevelStore()
+
+const roomFight = computed(() =>
+  roomDuel(props.dungeon, sub.ui.title, sub.room, [sub.roomArt]),
+)
 
 function symbolFor(kind: DungeonKind): string {
   return {

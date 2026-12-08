@@ -172,16 +172,21 @@
             </p>
             <p class="mt-1 text-sm">{{ chosenOutcome }}</p>
           </div>
-          <memory-dungeon-choice-hand
+          <memory-dungeon-duel-gate
             v-else-if="night.currentSite"
-            class="mt-3"
-            :choices="night.hand"
-            :deal-key="night.currentSite.key"
-            icon="🌙"
-            palette="theme"
-            testid-prefix="memory-hoshimori-night-choice"
-            @play="(choice) => night.act({ type: 'choose', id: choice.id })"
-          />
+            scroll
+            :request="siteDuel('e08', night.currentSite.key)"
+          >
+            <memory-dungeon-choice-hand
+              class="mt-3"
+              :choices="night.hand"
+              :deal-key="night.currentSite.key"
+              icon="🌙"
+              palette="theme"
+              testid-prefix="memory-hoshimori-night-choice"
+              @play="(choice) => night.act({ type: 'choose', id: choice.id })"
+            />
+          </memory-dungeon-duel-gate>
           <div
             v-if="night.progress.current === '4,2' && !night.progress.doorOpen"
             class="mt-3 rounded-xl border border-warning/40 p-3"
@@ -297,6 +302,8 @@
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
+import MemoryDungeonDuelGate from '~/components/memory-dungeon/duel-gate.vue'
+import { siteDuel } from '~/utils/memoryDungeon/duelSites'
 import { HOSHIMORI_ATLAS_ART } from '~/utils/memoryDungeon/hoshimoriAtlas'
 import { worldEvent } from '~/utils/memoryDungeon/overworldEventCatalog'
 import { useMemoryHoshimoriNightStore } from '~/stores/memoryHoshimoriNightStore'

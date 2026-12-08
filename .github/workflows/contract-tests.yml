@@ -75,6 +75,9 @@ jobs:
       - name: Memory Dungeon e09-e12 dungeons, entries, guardians, endings and restore
         run: npx tsx utils/scripts/verifyMemoryLateDungeons.test.ts
 
+      - name: Memory Dungeon e03-e12 memory duels, tiers, restore and stage gates
+        run: npx tsx utils/scripts/verifyMemoryDuels.test.ts
+
       - name: Memory Dungeon art requests, contract-safe prompts and art wiring
         run: npx tsx utils/scripts/verifyMemoryArtRequests.test.ts
 

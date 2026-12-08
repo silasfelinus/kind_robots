@@ -4,6 +4,7 @@
 // seeded player simulations showing that remembering card positions, not
 // revealing the widest shape, is what wins fights on 4x4, 4x6 and 6x6.
 import assert from 'node:assert/strict'
+import { duelTier } from '../memoryDungeon/duels'
 import {
   PAIRS_PER_STRIKE,
   WEAPONS,
@@ -613,6 +614,55 @@ for (const [roomId, room] of Object.entries(COMBAT_ROOMS)) {
   )
 }
 if (process.env.MD_COMBAT_STATS) console.log(JSON.stringify(roomStats))
+
+// 12. Memory duels after Briar (Silas, 2026-12-07 PT: worlds three to twelve
+// "should get combat") hold the same line at every world tier and stake.
+const duelStats: Record<string, Record<string, number>> = {}
+for (const world of [3, 5, 7, 9, 12])
+  for (const stakes of ['threat', 'guardian', 'climax'] as const) {
+    const tier = duelTier(world, stakes)
+    const label = `e${String(world).padStart(2, '0')}-${stakes}`
+    const setup: Setup = {
+      enemy: {
+        name: label,
+        hp: tier.hp,
+        attack: tier.attack,
+        every: tier.every,
+      },
+      playerHp: tier.playerHp,
+      focus: tier.focus,
+      loadout: tier.loadout,
+    }
+    duelStats[label] = {}
+    for (const player of PLAYERS) {
+      let win = 0
+      for (let seed = 1; seed <= SEEDS; seed++)
+        win += Number(play(player, seed, tier.rows, tier.cols, setup).won)
+      duelStats[label]![player.name] = win / SEEDS
+    }
+    const at = (n: string) => duelStats[label]![n]!
+    assert.ok(
+      at('memory') >= 0.95,
+      `${label}: remembering wins (${at('memory')})`,
+    )
+    assert.ok(
+      at('targeting') >= 0.95,
+      `${label}: aiming wins (${at('targeting')})`,
+    )
+    assert.ok(
+      at('memory-60') >= 0.6,
+      `${label}: partial memory mostly wins (${at('memory-60')})`,
+    )
+    assert.ok(
+      at('blind') <= 0.35,
+      `${label}: guessing mostly loses (${at('blind')})`,
+    )
+    assert.ok(
+      at('spray') <= 0.5,
+      `${label}: spraying shapes mostly loses (${at('spray')})`,
+    )
+  }
+if (process.env.MD_COMBAT_STATS) console.log(JSON.stringify(duelStats))
 
 console.log(
   'Memory Dungeon combat: masks, edges, costs, cap, tempo, replay and',

@@ -434,15 +434,19 @@
             testid-prefix="memory-earth-packet-choice"
             @play="(choice) => earth.choosePacket(choice.id)"
           />
-          <memory-dungeon-choice-hand
+          <memory-dungeon-duel-gate
             v-if="!packetOpen && !earth.chosen"
-            class="shrink-0"
-            :choices="earth.encounterChoices"
-            :deal-key="earth.current.id"
-            :icon="symbolFor(earth.current.kind)"
-            testid-prefix="memory-earth-choice"
-            @play="(choice) => earth.choose(choice.id)"
-          />
+            :request="siteDuel(earth.active, earth.current.key)"
+          >
+            <memory-dungeon-choice-hand
+              class="shrink-0"
+              :choices="earth.encounterChoices"
+              :deal-key="earth.current.id"
+              :icon="symbolFor(earth.current.kind)"
+              testid-prefix="memory-earth-choice"
+              @play="(choice) => earth.choose(choice.id)"
+            />
+          </memory-dungeon-duel-gate>
         </template>
       </section>
     </div>
@@ -472,6 +476,8 @@
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import MemoryDungeonDuelGate from '~/components/memory-dungeon/duel-gate.vue'
+import { siteDuel } from '~/utils/memoryDungeon/duelSites'
 import { earthPacketArtPath } from '~/utils/memoryDungeon/earthPackets'
 import { useMemoryEarthStore } from '~/stores/memoryEarthStore'
 import { useMemorySublevelStore } from '~/stores/memorySublevelStore'

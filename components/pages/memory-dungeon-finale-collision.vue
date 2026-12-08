@@ -298,17 +298,21 @@
           testid-prefix="memory-finale-last-choice"
           @play="(choice) => collision.conclude(choice.id)"
         />
-        <memory-dungeon-choice-hand
+        <memory-dungeon-duel-gate
           v-else-if="
             !collision.completed && !collision.chosen && collision.current
           "
-          class="shrink-0"
-          :choices="collision.current.choices"
-          :deal-key="collision.current.id"
-          icon="◈"
-          testid-prefix="memory-finale-collision-choice"
-          @play="(choice) => collision.choose(choice.id)"
-        />
+          :request="siteDuel(world, collision.current.key)"
+        >
+          <memory-dungeon-choice-hand
+            class="shrink-0"
+            :choices="collision.current.choices"
+            :deal-key="collision.current.id"
+            icon="◈"
+            testid-prefix="memory-finale-collision-choice"
+            @play="(choice) => collision.choose(choice.id)"
+          />
+        </memory-dungeon-duel-gate>
       </section>
     </div>
     <memory-dungeon-ending-gallery
@@ -322,6 +326,8 @@
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
+import MemoryDungeonDuelGate from '~/components/memory-dungeon/duel-gate.vue'
+import { siteDuel } from '~/utils/memoryDungeon/duelSites'
 import {
   useMemoryHoshimoriCollisionStore,
   useMemorySeaCollisionStore,

@@ -4402,10 +4402,12 @@ export const WINDFALL_RIDGE: StageDef = {
 // 2-h's lantern roof. Rising rapids ridden on driftwood: the river climbs east
 // up three cascade terraces, 2-1's bobbing pier room crosses a westward
 // current, and a driftwood raft carries her up the last reach under diving
-// glass gulls to the dock at the top. First slice (t-089): the course spine.
-// Gurgle rapids and the current-switch slalom Test are later slices.
+// glass gulls to the dock at the top. There Gurgle hatches from a rain barrel
+// and carries her up the Gurgle rapids: three pools, each a weir higher than
+// the last, against a westward current. The current-switch slalom Test is a
+// later slice.
 export const LAMPLIGHT_NODE_ID = 'sky-1'
-const LAMPLIGHT_COLS = 252
+const LAMPLIGHT_COLS = 340
 /** 2-1's pier room: two-tile piers over a channel with a westward current. */
 export const LAMPLIGHT_PIERS = {
   water: [75, 100],
@@ -4431,7 +4433,49 @@ function lamplightFloor(col: number): number | null {
   // The raft's west dock stands above the reach, so she drops onto the deck.
   if (col >= 141 && col <= 145) return 19
   if (col >= 146 && col < LAMPLIGHT_RAFT.from) return 18
+  const pool = lamplightPool(col)
+  if (pool) return pool.surface
+  const weir = LAMPLIGHT_GURGLE_RAPIDS.weirs.find(
+    (step) => col >= step.from && col <= step.to,
+  )
+  if (weir) return weir.floor
+  // The spillway steps back down from the top weir to the goal bank.
+  if (col > LAMPLIGHT_GURGLE_RAPIDS.weirs[2].to) {
+    if (col <= 295) return 9
+    if (col <= 305) return 13
+    if (col <= 315) return 17
+  }
   return 21
+}
+/**
+ * The Gurgle rapids: past the top raft dock, Gurgle waits in a rain barrel
+ * just before a checkpoint. Each pool's surface stands four tiles above the
+ * last, behind a weir as high as the next pool, so only a mounted launch from
+ * the waterline followed by a spout hop clears it; a westward current runs
+ * through every pool. Without a swimmer the pools are deadly.
+ */
+export const LAMPLIGHT_GURGLE_RAPIDS = {
+  barrel: { col: 236, row: 20 },
+  checkpoint: { col: 238, row: 20 },
+  pools: [
+    { from: 241, to: 252, surface: 21 },
+    { from: 256, to: 267, surface: 17 },
+    { from: 271, to: 282, surface: 13 },
+  ],
+  weirs: [
+    { from: 253, to: 255, floor: 17 },
+    { from: 268, to: 270, floor: 13 },
+    { from: 283, to: 285, floor: 9 },
+  ],
+  push: -1,
+  goal: { col: 330, row: 20 },
+} as const
+/** The bed under every rapids pool. */
+const LAMPLIGHT_POOL_BED = 23
+function lamplightPool(col: number) {
+  return LAMPLIGHT_GURGLE_RAPIDS.pools.find(
+    (pool) => col >= pool.from && col <= pool.to,
+  )
 }
 /** Rapids Freeze: the tap on the west raft dock, the Pearl on the top dock. */
 export const LAMPLIGHT_FREEZE = {
@@ -4482,13 +4526,32 @@ const LAMPLIGHT_ITEMS: [number, number, string][] = [
   ...lamplightLine([165, 177, 189, 201, 213], 13, 'u'),
   ...lamplightLine([161, 169, 185, 193, 209, 217], 17, 'o'),
   ...lamplightLine([230, 231, 232], 18, 'o'),
-  [244, 20, 'G'],
+  [LAMPLIGHT_GURGLE_RAPIDS.checkpoint.col, 20, 'K'],
+  ...LAMPLIGHT_GURGLE_RAPIDS.pools.flatMap((pool) =>
+    lamplightLine(
+      [pool.from + 4, pool.from + 6, pool.from + 8],
+      pool.surface - 2,
+      'o',
+    ),
+  ),
+  ...LAMPLIGHT_GURGLE_RAPIDS.weirs.map((weir): [number, number, string] => [
+    weir.from + 1,
+    weir.floor - 3,
+    'o',
+  ]),
+  ...lamplightLine([290, 291, 292], 7, 'o'),
+  [300, 12, 'k'],
+  [310, 16, 'k'],
+  [320, 20, '+'],
+  [LAMPLIGHT_GURGLE_RAPIDS.goal.col, LAMPLIGHT_GURGLE_RAPIDS.goal.row, 'G'],
 ]
 function lamplightRows(): string[] {
   const grid = Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: LAMPLIGHT_COLS }, (_, col): string => {
       const floor = lamplightFloor(col)
       if (floor === null) return row >= LAMPLIGHT_RAFT.row ? 'w' : '.'
+      if (lamplightPool(col))
+        return row >= LAMPLIGHT_POOL_BED ? '#' : row >= floor ? 'w' : '.'
       return row >= floor ? '#' : '.'
     }),
   )
@@ -4509,6 +4572,15 @@ export const LAMPLIGHT_RAPIDS: StageDef = {
     },
   },
   raftRide: { ...LAMPLIGHT_RAFT },
+  gurgleBarrel: { ...LAMPLIGHT_GURGLE_RAPIDS.barrel },
+  currents: LAMPLIGHT_GURGLE_RAPIDS.pools.map((pool) => ({
+    from: pool.from,
+    to: pool.to,
+    // A mounted swimmer's body rides a row above the waterline.
+    top: pool.surface - 1,
+    bottom: LAMPLIGHT_POOL_BED - 1,
+    push: LAMPLIGHT_GURGLE_RAPIDS.push,
+  })),
   switchBlocks: LAMPLIGHT_COBALT_RESTS.map((rest) => ({ ...rest })),
   wildwater: {
     name: 'Rapids Freeze',

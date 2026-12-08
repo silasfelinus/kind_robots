@@ -1004,6 +1004,8 @@ export class PlumberRun implements ArcadeGameInstance {
     hopped: boolean
     timer: number
     recovery: number
+    /** A puddle that dried up before she came back for him. */
+    strayed?: boolean
   } | null = null
   /** Compressed propellant is a pacing resource, never an oxygen/death timer. */
   airPressure = AIR_PRESSURE_CAPACITY
@@ -3314,6 +3316,7 @@ export class PlumberRun implements ArcadeGameInstance {
         this.sound.play('extra')
       } else if (gurgle.timer <= 0) {
         gurgle.state = 'parked'
+        gurgle.strayed = true
         gurgle.x = this.checkpoint.x
         gurgle.y = this.checkpoint.y + TALL
       }
@@ -3333,6 +3336,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!nearby || this.carrying || this.heldRoller) return false
       gurgle.state = 'mounted'
       gurgle.hopped = false
+      gurgle.strayed = false
       if (this.rainBarrel && !this.rainBarrel.hatched) {
         this.rainBarrel.hatched = true
         this.sound.play('extra')
@@ -6844,6 +6848,13 @@ export class PlumberRun implements ArcadeGameInstance {
       flag.reached = true
       if (this.stage.space) this.airPressure = AIR_PRESSURE_CAPACITY
       this.checkpoint = { x: flag.x, y: flag.y - TALL }
+      // A Gurgle who strayed from a dried puddle catches up at each new
+      // flag, so a one-way ride (a drifting raft) never strands her without
+      // him. One she parked on purpose stays where she left him.
+      if (this.gurgle?.state === 'parked' && this.gurgle.strayed) {
+        this.gurgle.x = flag.x
+        this.gurgle.y = flag.y
+      }
       this.score += 100
       playPlumberCue(this.sound, 'checkpoint')
     }

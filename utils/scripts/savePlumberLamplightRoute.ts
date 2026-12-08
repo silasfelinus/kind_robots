@@ -1,6 +1,7 @@
 import {
   LAMPLIGHT_FREEZE,
   LAMPLIGHT_GEAR,
+  LAMPLIGHT_GURGLE_RAPIDS,
   SOLID_ICE,
   TILE,
 } from '../arcade/games/savePlumberLevels'
@@ -95,13 +96,115 @@ export function crossRapidsFreeze(run: PlumberRun) {
   return { iceTicks }
 }
 
+/**
+ * Real Gurgle controls for the rapids: from the top dock she walks to Gurgle
+ * (in his barrel, or waiting at the checkpoint after a death), mounts with
+ * Down+X, swims each pool against the current, launches from the waterline
+ * at the weir and spout-hops over it, and on the spillway slurps each cork
+ * crab ahead with X. Returns false until she reaches the top dock.
+ */
+export function gurgleRapidsController(run: PlumberRun) {
+  const { barrel, pools } = LAMPLIGHT_GURGLE_RAPIDS
+  const stats = {
+    caughtUp: false,
+    hatched: false,
+    launches: 0,
+    spoutHops: 0,
+    slurped: 0,
+    swamTicks: 0,
+  }
+  let airborne = false
+  let leftBehind = false
+  function step(): boolean {
+    const gurgle = run.gurgle
+    if (!gurgle || run.hero.x < (barrel.col - 3) * TILE) return false
+    const held: ArcadeButton[] = []
+    const pressed: ArcadeButton[] = []
+    const feet = run.hero.y + HERO_TALL
+    if (gurgle.state !== 'mounted') {
+      // Walk to him, then mount; a puddled Gurgle re-forms while she waits.
+      // One left far behind catches up at the dock checkpoint.
+      const behind = gurgle.x < (barrel.col - 3) * TILE
+      const target = behind
+        ? (LAMPLIGHT_GURGLE_RAPIDS.checkpoint.col + 0.5) * TILE
+        : gurgle.x
+      if (behind) leftBehind = true
+      else if (leftBehind) stats.caughtUp = true
+      if (Math.abs(run.hero.x - target) > 2)
+        held.push(run.hero.x < target ? 'right' : 'left')
+      else if (gurgle.state === 'parked' && run.ground) {
+        held.push('down')
+        pressed.push('x')
+        if (run.rainBarrel && !run.rainBarrel.hatched) stats.hatched = true
+      }
+      frame(run, held, pressed)
+      return true
+    }
+    held.push('right')
+    const col = run.hero.x / TILE
+    const pool = pools.find(
+      (water) => col >= water.from - 0.5 && col <= water.to + 1,
+    )
+    const afloat = pool && Math.abs(feet - pool.surface * TILE) <= 3
+    if (afloat) stats.swamTicks++
+    if (pool && afloat && col > pool.to - 1.5) {
+      pressed.push('a')
+      airborne = true
+      stats.launches++
+    } else if (
+      airborne &&
+      !run.ground &&
+      run.hero.vy > -0.5 &&
+      gurgle.water &&
+      !gurgle.hopped
+    ) {
+      pressed.push('a')
+    }
+    if (airborne) held.push('a')
+    // Landing on a crest or splashing into the next pool ends the leap.
+    if (run.ground || (afloat && !pressed.length)) airborne = false
+    const crab = run.foes.find(
+      (foe) =>
+        foe.kind === 'cork-crab' &&
+        !foe.fade &&
+        foe.state !== 'gone' &&
+        foe.x > run.hero.x &&
+        foe.x - run.hero.x <= 40 &&
+        Math.abs(foe.y - feet) <= 20,
+    )
+    if (crab && run.ground && !pressed.length) {
+      held.length = 0
+      pressed.push('x')
+      stats.slurped++
+    }
+    const hopped = gurgle.hopped
+    frame(run, held, pressed)
+    if (!hopped && gurgle.hopped) stats.spoutHops++
+    return true
+  }
+  return Object.assign(step, { stats })
+}
+
+/** Pilot and raft controls up to the top dock, a few tiles short of Gurgle. */
+export function driveToTopDock(run: PlumberRun, limit = 30000) {
+  const pilot = run as unknown as { pilotInput(): InputFrame }
+  const raft = raftController(run)
+  const dock = (LAMPLIGHT_GURGLE_RAPIDS.barrel.col - 4) * TILE
+  for (let i = 0; i < limit && run.mode === 'play'; i++) {
+    if (run.hero.x >= dock) break
+    if (!raft()) run.update(pilot.pilotInput())
+  }
+}
+
 // Upstream Sky sky-1 Lamplight Rapids: the predictive pilot climbs the
 // cascades and crosses the sinking-pier room with live physics (current,
-// sinking decks, minnows), then real raft controls ride the driftwood reach
-// under the diving gulls to the top dock and the goal.
+// sinking decks, minnows), real raft controls ride the driftwood reach under
+// the diving gulls to the top dock, and real Gurgle controls climb the rapids
+// to the goal.
 export function driveLamplightMainRoute(run: PlumberRun, limit = 36000) {
   const pilot = run as unknown as { pilotInput(): InputFrame }
   const raft = raftController(run)
+  const rapids = gurgleRapidsController(run)
   let rodeRaft = false
   let sankPier = false
   for (let i = 0; i < limit; i++) {
@@ -114,7 +217,7 @@ export function driveLamplightMainRoute(run: PlumberRun, limit = 36000) {
     if (deck?.kind === 'pier' && deck.y > deck.baseY) sankPier = true
     if (deck && deck === run.raftRide?.raft && run.raftRide.launched)
       rodeRaft = true
-    if (!raft()) run.update(pilot.pilotInput())
+    if (!rapids() && !raft()) run.update(pilot.pilotInput())
   }
-  return { rodeRaft, sankPier }
+  return { rodeRaft, sankPier, ...rapids.stats }
 }

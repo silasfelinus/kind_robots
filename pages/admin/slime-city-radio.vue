@@ -74,7 +74,10 @@
                 :key="station.id"
                 :value="station.id"
               >
-                {{ station.name }} ({{ radio.stationReadiness[station.id]?.songs ?? 0 }}/8 · {{ radio.stationReadiness[station.id]?.segments ?? 0 }}/4)
+                {{ station.name }} ({{
+                  radio.stationReadiness[station.id]?.songs ?? 0
+                }}/8 ·
+                {{ radio.stationReadiness[station.id]?.segments ?? 0 }}/4)
               </option>
             </select>
           </label>
@@ -84,8 +87,9 @@
           class="text-xs"
           data-testid="kind-radio-studio-readiness"
         >
-          {{ radioReadinessLabel(radio.stationReadiness[radio.stationFilter]) }} ·
-          {{ radio.stationReadiness[radio.stationFilter]?.formats ?? 0 }}/3 segment formats
+          {{ radioReadinessLabel(radio.stationReadiness[radio.stationFilter]) }}
+          · {{ radio.stationReadiness[radio.stationFilter]?.formats ?? 0 }}/3
+          segment formats
         </p>
         <div class="flex items-center gap-1">
           <div class="join">

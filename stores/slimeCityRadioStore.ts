@@ -100,7 +100,9 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
   )
   const stationReadiness = computed(() =>
     radioReadinessByStation(
-      entries.value.filter((entry) => entry.audioStatus === 'DONE' && entry.isActive),
+      entries.value.filter(
+        (entry) => entry.audioStatus === 'DONE' && entry.isActive,
+      ),
     ),
   )
   const counts = computed(() => {

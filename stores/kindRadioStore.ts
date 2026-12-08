@@ -80,7 +80,9 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     kindRadioStation(kindRadioDefaultStation(routeFamily.value, prefs.value)),
   )
   const pinnedId = computed(() => prefs.value.everywhere)
-  const stationReadiness = computed(() => radioReadinessByStation(entries.value))
+  const stationReadiness = computed(() =>
+    radioReadinessByStation(entries.value),
+  )
   const onAir = computed(
     () =>
       new Set(

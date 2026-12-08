@@ -21,7 +21,10 @@ import {
   spotifyCard,
 } from '../kindRadio/spotify'
 import { RADIO_STATIONS } from '../slimeCity/radio/stations'
-import { radioReadinessByStation, radioReadinessLabel } from '../kindRadio/readiness'
+import {
+  radioReadinessByStation,
+  radioReadinessLabel,
+} from '../kindRadio/readiness'
 import { RADIO_SEEDS } from '../slimeCity/radio/seeds'
 import {
   missingRadioStudioSeeds,
@@ -118,11 +121,15 @@ const fourScenes = ['dj', 'psa', 'talk', 'dj'].map((segmentType) => ({
   segmentType,
 }))
 assert.equal(
-  radioReadinessByStation([...eightSongs, ...fourScenes.slice(0, 3)])['kind-fm']?.state,
+  radioReadinessByStation([...eightSongs, ...fourScenes.slice(0, 3)])['kind-fm']
+    ?.state,
   'partial',
 )
 assert.equal(
-  radioReadinessByStation([...eightSongs, ...fourScenes.map((entry) => ({ ...entry, segmentType: 'dj' }))])['kind-fm']?.state,
+  radioReadinessByStation([
+    ...eightSongs,
+    ...fourScenes.map((entry) => ({ ...entry, segmentType: 'dj' })),
+  ])['kind-fm']?.state,
   'partial',
   'three segment formats are required',
 )

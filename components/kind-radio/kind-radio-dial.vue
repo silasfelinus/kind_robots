@@ -252,17 +252,23 @@
                     <span class="block truncate text-[0.65rem] opacity-90">
                       {{
                         radio.entriesLoaded
-                          ? radioReadinessLabel(radio.stationReadiness[station.id])
+                          ? radioReadinessLabel(
+                              radio.stationReadiness[station.id],
+                            )
                           : station.tagline
                       }}
                     </span>
                     <span
-                      v-if="radio.entriesLoaded && station.source === 'generated'"
+                      v-if="
+                        radio.entriesLoaded && station.source === 'generated'
+                      "
                       class="block text-[0.6rem] opacity-90"
                       :title="stationNote(station.id, station.host)"
                     >
-                      {{ radio.stationReadiness[station.id]?.songs ?? 0 }}/8 songs ·
-                      {{ radio.stationReadiness[station.id]?.segments ?? 0 }}/4 scenes
+                      {{ radio.stationReadiness[station.id]?.songs ?? 0 }}/8
+                      songs ·
+                      {{ radio.stationReadiness[station.id]?.segments ?? 0 }}/4
+                      scenes
                     </span>
                   </span>
                 </button>

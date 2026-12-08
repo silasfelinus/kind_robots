@@ -17,6 +17,8 @@ const entry = [
   "import Hand from '~/components/narrative/kr-choice-hand.vue'",
   "import { onlineMatchService } from '~/server/utils/onlineMatchService'",
   "import { ONLINE_CONSTRUCTED_RULES as rules } from '~/utils/checkmateChaos/onlineDraft'",
+  "import { ONLINE_PUBLIC_RULES } from '~/utils/checkmateChaos/onlinePublic'",
+  "import { squareName } from '~/utils/chessweeper/chessEngine'",
   "import { CARDS, STARTER_DECKS } from '~/utils/checkmateChaos/cards'",
   "import { createCollection } from '~/utils/checkmateChaos/collection'",
   "import { savedDeckCards } from '~/utils/checkmateChaos/deckBuilder'",
@@ -26,14 +28,18 @@ const entry = [
   "const route = reactive({ params: { id: 'browser-match' }, fullPath: '/checkmate-chaos-invite/browser-match' })",
   'window.definePageMeta = () => {}; window.useHead = () => {}; window.useRoute = () => route',
   'const invited = ref(false)',
+  "const mode = new URLSearchParams(location.search).get('mode') || 'constructed'",
+  'const notices = []',
+  'window.__notices = notices',
   'window.__switch = (id, invite) => { user.authenticatedUserId = id; user.isAdmin = id === 21; invited.value = invite }',
   'const rows = new Map()',
   "const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list(userId) { return [...rows.values()].filter(row => row.match.config.seats.some(seat => seat.kind === 'human' && seat.userId === userId)).map(row => structuredClone(row)) } }",
   'const snapshots = { 21: { state: createCollection(), decks: { owner_preset: [...STARTER_DECKS[0].cards] }, claimedAwards: [] }, 22: { state: createCollection(), decks: { friend_preset: [...STARTER_DECKS[1].cards] }, claimedAwards: [] } }',
-  "const service = onlineMatchService(store, game => game === rules.game ? rules : null, async (id, selection) => { const snapshot = snapshots[id]; const cards = selection.kind === 'saved' && snapshot ? savedDeckCards(snapshot.state, snapshot.decks, selection.id) : selection.kind === 'starter' ? STARTER_DECKS.find(deck => deck.id === selection.id)?.cards : null; if (!cards) throw Error('Deck unavailable'); return [...cards] })",
+  "const service = onlineMatchService(store, game => [rules, ...ONLINE_PUBLIC_RULES].find(entry => entry.game === game) ?? null, async (id, selection) => { const snapshot = snapshots[id]; const cards = selection.kind === 'saved' && snapshot ? savedDeckCards(snapshot.state, snapshot.decks, selection.id) : selection.kind === 'starter' ? STARTER_DECKS.find(deck => deck.id === selection.id)?.cards : null; if (!cards) throw Error('Deck unavailable'); return [...cards] }, async notice => { notices.push(notice) })",
   "window.__readMatch = id => service.get('browser-match', id)",
-  "window.__request = async (url, options = {}) => { const actor = user.authenticatedUserId; const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return actor === 21 ? [{ id: 22, username: 'Friend' }] : []; if (parsed.pathname.endsWith('/collection')) return snapshots[actor]; if (parsed.pathname.endsWith('/preview-art')) { if (actor !== 21) throw Error('Forbidden'); return {} } if (parsed.pathname.endsWith('/match-art')) { await service.get(id, actor); return Object.fromEntries(CARDS.map(card => [card.artPath, '/fixture-art/' + actor + '/' + card.id + '.png'])) } if (!options.body) return id ? service.get(id, actor, Number(parsed.searchParams.get('since') ?? 0)) : service.list(actor); const body = parseMatchRequest(JSON.parse(options.body)); if (!body) throw Error('Bad request'); if (body.action === 'create') { if (actor !== 21) throw Error('Forbidden'); return service.create('browser-match', body.game, actor, body.opponents, 42) } if (body.action === 'select-deck') return service.selectDeck(body.id, actor, body.selection); if (body.action === 'accept') return service.accept(body.id, actor); if (body.action === 'start') return service.start(body.id, actor); if (body.action === 'command') return service.command(body.id, actor, body); throw Error('Unexpected action: ' + body.action) }",
-  "const app = createApp({ render: () => h('main', { class: 'flex h-full min-h-0 flex-col overflow-hidden' }, [invited.value ? h(Invite) : h(Online, { key: user.authenticatedUserId, constructed: true })]) })",
+  "window.__nextMove = async id => { const view = await service.get('browser-match', id); const action = view.legalActions.find(a => a.kind === 'turn' && !a.turn.card && !a.turn.discardIds?.length && !a.turn.move.castle && !a.turn.move.promotion); if (!action) throw Error('No ordinary legal move'); return [squareName(action.turn.move.from), squareName(action.turn.move.to)] }",
+  "window.__request = async (url, options = {}) => { const actor = user.authenticatedUserId; const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return actor === 21 ? [{ id: 22, username: 'Friend' }] : []; if (parsed.pathname.endsWith('/collection')) return snapshots[actor]; if (parsed.pathname.endsWith('/preview-art')) { if (actor !== 21) throw Error('Forbidden'); return {} } if (parsed.pathname.endsWith('/match-art')) { await service.get(id, actor); return Object.fromEntries(CARDS.map(card => [card.artPath, '/fixture-art/' + actor + '/' + card.id + '.png'])) } if (!options.body) return id ? service.get(id, actor, Number(parsed.searchParams.get('since') ?? 0)) : service.list(actor); const body = parseMatchRequest(JSON.parse(options.body)); if (!body) throw Error('Bad request'); if (body.action === 'create') { if (actor !== 21) throw Error('Forbidden'); return service.create('browser-match', body.game, actor, body.opponents, 42) } if (body.action === 'select-deck') return service.selectDeck(body.id, actor, body.selection); if (body.action === 'accept') return service.accept(body.id, actor); if (body.action === 'start') return service.start(body.id, actor); if (body.action === 'command') return service.command(body.id, actor, body); if (['offer-draw', 'accept-draw', 'decline-draw'].includes(body.action)) return service.draw(body.id, actor, body.action, body.expectedStorageRevision); if (body.action === 'rematch') return service.rematch(body.id, actor, 'browser-rematch', 43); throw Error('Unexpected action: ' + body.action) }",
+  "const app = createApp({ render: () => h('main', { class: 'flex h-full min-h-0 flex-col overflow-hidden' }, [invited.value ? h(Invite) : h(Online, { key: user.authenticatedUserId, constructed: mode === 'constructed', publicMode: mode === 'constructed' ? undefined : mode })]) })",
   'app.use(createPinia())',
   "app.component('KrChoiceHand', Hand)",
   "app.component('CheckmateChaosOnlineDraft', Online)",
@@ -297,6 +303,62 @@ try {
         .getByText('No invitation available for this account.')
         .waitFor()
       assert.equal(await page.locator('aside img').count(), 0)
+      const modes = ['classic', '960', 'shared']
+      for (const mode of modes) {
+        await page.goto('https://checkmate.test/?mode=' + mode)
+        await page.getByLabel('Opponent').selectOption('22')
+        await page.getByRole('button', { name: 'Create private match' }).click()
+        await page.getByText('Private invitation', { exact: true }).waitFor()
+        assert.equal(await page.getByRole('button', { name: 'Start battle' }).isDisabled(), true)
+        await switchAccount(22, true)
+        await page.getByRole('button', { name: 'Accept', exact: true }).click()
+        await page.getByText('Black · Accepted', { exact: true }).waitFor()
+        await switchAccount(21, true)
+        await page.getByRole('button', { name: 'Start battle' }).click()
+        await fitBoard()
+        if (mode === 'shared') await verifyArt(21)
+        else assert.equal(await page.locator('aside img').count(), 0)
+        const white = await page.evaluate(() => window.__readMatch(21))
+        const black = await page.evaluate(() => window.__readMatch(22))
+        assert.deepEqual(white.board, black.board)
+        assert.equal(white.board.mode, mode)
+        assert.equal(white.board.match.hand.length, mode === 'shared' ? 3 : 0)
+        const [from, to] = await page.evaluate(() => window.__nextMove(21))
+        await move(from, to)
+        await page.getByText('White · Waiting for opponent', { exact: true }).waitFor()
+        await page.screenshot({ path: path.join(out, width + 'x' + height + '-' + mode + '-white.png') })
+        await switchAccount(22, true)
+        await fitBoard()
+        if (mode === 'shared') await verifyArt(22)
+        await page.getByText('Black · Your turn', { exact: true }).waitFor()
+        const [blackFrom, blackTo] = await page.evaluate(() => window.__nextMove(22))
+        await move(blackFrom, blackTo)
+        await page.getByText('Black · Waiting for opponent', { exact: true }).waitFor()
+        await page.getByRole('button', { name: 'Offer draw' }).click()
+        await page.getByText('Draw offered. Waiting for opponent.').waitFor()
+        await switchAccount(21, true)
+        await page.getByRole('button', { name: 'Decline draw' }).click()
+        await page.getByRole('button', { name: 'Offer draw' }).click()
+        await page.getByText('Draw offered. Waiting for opponent.').waitFor()
+        await switchAccount(22, true)
+        await page.getByRole('button', { name: 'Accept draw' }).click()
+        await page.getByText('Draw · agreement', { exact: true }).waitFor()
+        const final = await page.evaluate(() => window.__readMatch(22))
+        assert.equal(final.revision, 2)
+        assert.deepEqual(final.result, { kind: 'draw', reason: 'agreement' })
+        assert.equal(final.legalActions.length, 0)
+        assert.deepEqual(
+          await page.evaluate(() => window.__notices.map(n => [n.userId, n.kind])),
+          [[22, 'invite'], [21, 'accepted'], [22, 'turn'], [21, 'turn'], [21, 'draw-offer'], [22, 'draw-offer'], [21, 'finished']],
+        )
+        await page.screenshot({ path: path.join(out, width + 'x' + height + '-' + mode + '-draw.png') })
+        await page.getByRole('button', { name: 'Rematch' }).click()
+        await page.getByText('Private invitation', { exact: true }).waitFor()
+        await switchAccount(23, true)
+        await page.getByText('No invitation available for this account.').waitFor()
+        assert.equal(await page.locator('aside img').count(), 0)
+        console.log(width + 'x' + height + ': ' + mode + ' friend battle, draw, notifications and rematch')
+      }
       assert.deepEqual(errors, [])
       results.push({
         width,
@@ -304,6 +366,9 @@ try {
         accepted: true,
         moves: 2,
         accountIsolation: true,
+        publicFormats: modes,
+        drawAgreement: true,
+        notificationRecipients: true,
       })
       console.log(
         width +

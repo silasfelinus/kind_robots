@@ -372,7 +372,8 @@ export function sfRunExperiment(
           if (!command) break
           if (
             command.type !== 'seal' &&
-            (policy === 'experiment' || !['power', 'gadget', 'redeem'].includes(command.type))
+            (policy === 'experiment' ||
+              !['power', 'gadget', 'redeem'].includes(command.type))
           )
             throw new Error('Unexpected pre-bid action: ' + seed)
           apply(seat, command)

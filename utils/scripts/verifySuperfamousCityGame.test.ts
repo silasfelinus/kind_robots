@@ -206,22 +206,55 @@ for (const difficulty of SF_CPU_DIFFICULTIES) {
   }
 }
 // The original policy remains available for matched-seed evidence.
-const progression = sfNewCityGame(741, ['alien-fire', 'magic-air'], undefined, {}, 8)
+const progression = sfNewCityGame(
+  741,
+  ['alien-fire', 'magic-air'],
+  undefined,
+  {},
+  8,
+)
 progression.match.phase = 'reward'
 progression.match.training[0] = 1
 const beforeUpgrade = sfCityView(progression, 0)
-const oldGrowth = sfOpponentCommand(beforeUpgrade, 0, 'generalist', 'normal', 'original')
-const newGrowth = sfOpponentCommand(beforeUpgrade, 0, 'generalist', 'normal', 'tuned')
+const oldGrowth = sfOpponentCommand(
+  beforeUpgrade,
+  0,
+  'generalist',
+  'normal',
+  'original',
+)
+const newGrowth = sfOpponentCommand(
+  beforeUpgrade,
+  0,
+  'generalist',
+  'normal',
+  'tuned',
+)
 assert.ok(oldGrowth?.type === 'training' && newGrowth?.type === 'training')
-assert.ok(beforeUpgrade.seats[0]!.stats[newGrowth.stat] > beforeUpgrade.seats[0]!.stats[oldGrowth.stat])
+assert.ok(
+  beforeUpgrade.seats[0]!.stats[newGrowth.stat] >
+    beforeUpgrade.seats[0]!.stats[oldGrowth.stat],
+)
 assert.ok(sfCityCommand(progression, 0, newGrowth))
 
-const gearGame = sfNewCityGame(742, ['alien-fire', 'magic-air'], undefined, {}, 8)
+const gearGame = sfNewCityGame(
+  742,
+  ['alien-fire', 'magic-air'],
+  undefined,
+  {},
+  8,
+)
 const visor = 'gadget-telemetry-visor'
-gearGame.match.content.piles.gear.draw = gearGame.match.content.piles.gear.draw.filter((id) => id !== visor)
+gearGame.match.content.piles.gear.draw =
+  gearGame.match.content.piles.gear.draw.filter((id) => id !== visor)
 gearGame.match.content.inventory[0]!.push(visor)
 gearGame.match.seats[0]!.armor = 1
-const liquidation = sfLiveOpponentCommand(sfCityView(gearGame, 0), 0, 'generalist', 'normal')
+const liquidation = sfLiveOpponentCommand(
+  sfCityView(gearGame, 0),
+  0,
+  'generalist',
+  'normal',
+)
 assert.deepEqual(liquidation, { type: 'redeem', card: visor })
 assert.ok(sfCityCommand(gearGame, 0, liquidation!))
 assert.ok(!gearGame.match.content.inventory[0]!.includes(visor))

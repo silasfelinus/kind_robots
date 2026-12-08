@@ -1322,6 +1322,12 @@ class GloomInvaders implements ArcadeGameInstance {
     const checkpoint = mode === 'calendar' ? this.save?.run : null
     this.menu = null
     this.mode = mode
+    this.dead = 0
+    this.tick = 0
+    this.cleared = 0
+    this.beamsShone = 0
+    this.fireCooldown = 0
+    this.pilotCharge = 0
     this.secondBeam = null
     this.secondCharge = 0
     this.px = this.coop ? W * 0.25 : W / 2
@@ -2044,6 +2050,7 @@ class GloomInvaders implements ArcadeGameInstance {
   }
 
   private invaded() {
+    this.frontHit = true
     this.lives--
     this.dead = DEATH_TICKS
     this.burst(this.px, PLAYER_Y, 16, '#94a3b8')
@@ -2532,11 +2539,16 @@ class GloomInvaders implements ArcadeGameInstance {
         (this.frontTicks <= 60 * 80 ? 4 : 0)
       const i = this.authoredWave - 1
       this.medals[i] = this.medals[i]! | mask
-      if (this.mode === 'calendar' && this.save)
-        this.save = {
-          ...this.save,
-          run: { ...this.save.run, medals: [...this.medals] },
+      if (!this.demo) {
+        // Forecast medals belong to the player, not to the active mode.
+        // Preserve the season checkpoint, or start a fresh calendar if none exists.
+        const run = this.save?.run ?? {
+          wave: 1 as const,
+          score: 0,
+          lives: START_LIVES,
         }
+        this.save = { v: 1, run: { ...run, medals: [...this.medals] } }
+      }
     }
     this.cleared++
     this.waveClear = WAVE_CLEAR_TICKS
@@ -3300,7 +3312,27 @@ class GloomInvaders implements ArcadeGameInstance {
       start: false,
     }
     const frame: InputFrame = { held, pressed: { ...held } }
-    if (this.seedShed || this.ending) {
+    if (this.seedShed) {
+      // Buy useful season upgrades with earned seeds rather than skipping the shop.
+      const shop = this.seedShed
+      const p = this.seedProgress
+      const priority = this.lives < 3 ? [3, 0, 2, 1] : [0, 2, 1, 3]
+      const wanted = priority.find((i) => {
+        const item = SEED_SHELF[i]!
+        const count =
+          item.key === 'life'
+            ? this.lives
+            : item.key === 'hint'
+              ? Number(p.hint)
+              : p[item.key]
+        return count < item.max && p.seeds >= item.cost
+      })
+      if (wanted === undefined) frame.pressed.start = true
+      else if (shop.cursor === wanted) frame.pressed.a = true
+      else frame.pressed[shop.cursor < wanted ? 'down' : 'up'] = true
+      return frame
+    }
+    if (this.ending) {
       frame.pressed.start = true
       return frame
     }
@@ -3359,9 +3391,12 @@ class GloomInvaders implements ArcadeGameInstance {
       }
       return frame
     }
-    const target = alive.reduce((a, b) =>
-      b.y > a.y || (b.y === a.y && this.rng() < 0.1) ? b : a,
-    )
+    // Keep a stable target near the player instead of changing the chosen
+    // cloud at random every frame when a whole row shares a height.
+    const target = alive.reduce((a, b) => {
+      const cost = (c: Cloud) => Math.abs(c.x + c.w / 2 - this.px) - c.y * 3
+      return cost(b) < cost(a) ? b : a
+    })
     const lead =
       this.front.formation.kind === 'grid' ? this.dir * STEP_X * 2 : 0
     const tx = target.x + target.w / 2 + lead
@@ -3372,7 +3407,12 @@ class GloomInvaders implements ArcadeGameInstance {
       const stack = alive.filter(
         (c) => Math.abs(c.x + c.w / 2 - this.px) < 10,
       ).length
-      if (stack >= 3 && this.rng() < 0.25) {
+      // A regular shot spends the umbrella before it can reach the cloud.
+      // Charge through our own cover instead of shooting it away.
+      const covered = Array.from({ length: UMB_ROWS }, (_, row) =>
+        this.umbrellaCell(this.px, UMBRELLA_Y + row * UMB_CELL),
+      ).some(Boolean)
+      if (covered || stack >= 3) {
         this.pilotCharge = this.lanceCharge + 3
         held.a = true
       } else {

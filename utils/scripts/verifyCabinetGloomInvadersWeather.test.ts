@@ -1467,6 +1467,60 @@ for (const wave of [19, 28]) {
   )
 }
 
+// An invasion loses Dry Feet just like a direct drop, and medals earned in a
+// forecast survive reopening the cabinet without overwriting calendar progress.
+{
+  type MedalGame = Game & {
+    invaded(): void
+    clearWave(): void
+    medals: number[]
+    frontHit: boolean
+    seedShed: { cursor: number; next: number; message: string } | null
+    seedProgress: { seeds: number; plots: number }
+  }
+  const game = open() as unknown as MedalGame
+  game.chooseMode('calendar')
+  game.startWave(10)
+  const checkpoint = game.save!.run.wave
+  game.chooseMode('endless')
+  game.invaded()
+  assert.equal(game.frontHit, true)
+  game.clearWave()
+  assert.equal(game.medals[0]! & 1, 0, 'invasions forfeit Dry Feet')
+  assert.equal(game.save!.run.wave, checkpoint)
+  game.startWave(2)
+  game.clearWave()
+  assert.ok(game.medals[1]! & 1)
+  const reopened = gloomInvaders.create({
+    rng: mulberry32(93),
+    sound: quiet,
+    demo: false,
+    hiScore: 0,
+    resume: game.save,
+  }) as unknown as MedalGame
+  assert.equal(reopened.level, checkpoint)
+  assert.deepEqual(reopened.medals, game.medals)
+  const fresh = open() as unknown as MedalGame
+  fresh.chooseMode('endless')
+  fresh.clearWave()
+  assert.equal(fresh.save?.run.wave, 1)
+  assert.ok(fresh.save?.run.medals?.[0])
+  const demo = open({ demo: true }) as unknown as MedalGame
+  demo.chooseMode('endless')
+  demo.clearWave()
+  assert.equal(demo.save, null)
+
+  game.chooseMode('calendar')
+  game.seedProgress.seeds = 55
+  game.seedShed = { cursor: 0, next: 19, message: 'TEST' }
+  const buy = game.demoInput()
+  assert.equal(buy.pressed.a, true, 'pilot spends earned seeds on upgrades')
+  game.update(buy)
+  assert.equal(game.seedProgress.plots, 1)
+  assert.equal(game.seedProgress.seeds, 0)
+  assert.equal(game.demoInput().pressed.start, true)
+}
+
 // Forecast seeds are independent of the cabinet's initial RNG; rank only solo forecasts.
 {
   type ForecastGame = Game & {

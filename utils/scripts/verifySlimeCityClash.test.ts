@@ -237,12 +237,22 @@ assert.match(
   /:src="pageTutorial\.image"[\s\S]*?v-if="tutorialLocation\?\.tab\?\.tabKey === 'slime-city'"[\s\S]*?data-testid="slime-alpha-notice"[\s\S]*?to="\/play\/slime-city-feedback"[\s\S]*?\{\{ pageTutorial\.title \}\}/,
 )
 // Silas, 2026-12-07 PT: the header's title art replaces the SLIME CITY tab;
-// MORE holds the way back to the title screen.
+// The title-screen action is a regular tab and MORE is only for overflow.
 assert.doesNotMatch(gamePage, /sc-logo-tab/)
 assert.match(
   gamePage,
-  /id="slime-more-menu"[\s\S]*?data-testid="slime-home-tab"[\s\S]*?@click="goTitleScreen"/,
+  /ref="tabRow"[\s\S]*?data-testid="slime-home-tab"[\s\S]*?@click="goTitleScreen"[\s\S]*?v-show="moreShown"/,
 )
+assert.match(
+  gamePage,
+  /const moreShown = computed\(\(\) => overflowTabs\.value\.length > 0\)/,
+)
+assert.match(
+  gamePage,
+  /more\.style\.display = 'none'\s+if \(tabs\.some\(overflows\)\) more\.style\.display = ''/,
+)
+assert.match(gamePage, /\.sc-nav \{[^}]*flex: 1 1 0%;/)
+assert.match(gamePage, /tabObserver\.observe\(row\.parentElement\)/)
 assert.match(gamePage, /console-theme="slime-city"/)
 assert.match(splash, /data-testid="slime-splash-decks"/)
 // Main-game standard (conductor slime-city t-063): Achievements stay one tap

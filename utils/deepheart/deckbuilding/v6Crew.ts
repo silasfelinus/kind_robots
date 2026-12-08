@@ -104,7 +104,9 @@ function toFamily(card: (typeof starters)[number]): CardFamily {
 
 export const V6_BASIC_SHOP = [V6_STAPLES.muscle.id, V6_STAPLES.support.id]
 export const v6Card = (id: string) =>
-  [...starters, ...V6_MERCHANT, ...V6_MAGIC_ITEMS].find((card) => card.id === id)
+  [...starters, ...V6_MERCHANT, ...V6_MAGIC_ITEMS].find(
+    (card) => card.id === id,
+  )
 
 export const V6_PLAYABLE_FAMILIES = [
   ...COMPETITIVE_FAMILIES,

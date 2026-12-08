@@ -157,14 +157,20 @@ for (const seats of [2, 3, 4]) {
     assert.throws(() => v6Deck.gain(deck, 'coin'), /capacity/)
   }
   assert.equal(state.market.length, 5)
-  assert.ok(state.market.every((id) => V6_MERCHANT.some((card) => card.id === id)))
+  assert.ok(
+    state.market.every((id) => V6_MERCHANT.some((card) => card.id === id)),
+  )
   assert.equal(v6.playerView(state, 'p0').market.length, 7)
   let turns = 0
   while (!v6.terminalResult(state)) {
     const actor = v6.activeSeats(state)[0]!
     const legal = v6.legalActions(state, actor)
     assert.ok(!legal.some((move) => move.type === 'advance'))
-    state = v6.apply(state, actor, v6.cpuChoice(v6.playerView(state, actor), legal))
+    state = v6.apply(
+      state,
+      actor,
+      v6.cpuChoice(v6.playerView(state, actor), legal),
+    )
     assert.ok(++turns < 3000)
   }
   assert.equal(competitiveRulesFor(config), v6)
@@ -184,7 +190,11 @@ for (const seats of [2, 3, 4]) {
 }
 
 {
-  let deck = v6Deck.create('merchant', 31, ['v6-purse', 'v6-blade', 'v6-old-buckler'])
+  let deck = v6Deck.create('merchant', 31, [
+    'v6-purse',
+    'v6-blade',
+    'v6-old-buckler',
+  ])
   deck = v6Deck.reward(deck, 0, 3)
   deck = v6Deck.buy(deck, 'v6-purse')
   assert.equal(deck.buys, 0)

@@ -5,7 +5,8 @@ on:
     paths:
       - 'utils/checkmateChaos/**'
       - 'server/utils/checkmateChaosReview.ts'
-      - 'server/api/checkmate-chaos/admin-review.*.ts'
+      - 'server/api/checkmate-chaos/admin-review.get.ts'
+      - 'server/api/checkmate-chaos/admin-review.post.ts'
       - 'utils/scripts/verifyCheckmateChaosReview.test.ts'
       - 'utils/chessweeper/chessEngine.ts'
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
@@ -42,7 +43,8 @@ on:
     paths:
       - 'utils/checkmateChaos/**'
       - 'server/utils/checkmateChaosReview.ts'
-      - 'server/api/checkmate-chaos/admin-review.*.ts'
+      - 'server/api/checkmate-chaos/admin-review.get.ts'
+      - 'server/api/checkmate-chaos/admin-review.post.ts'
       - 'utils/scripts/verifyCheckmateChaosReview.test.ts'
       - 'utils/chessweeper/chessEngine.ts'
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'

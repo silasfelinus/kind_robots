@@ -65,8 +65,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Pocket Full of Maybe',
     artist: 'The Soft Errors',
     genre: 'Bedroom electro',
-    styleTags: 'soft synth plucks, rubbery bass, gentle breakbeat, close double-tracked vocals, warm tape saturation',
-    pitch: 'A failed invention leaves its inventor with a pocket full of possibilities instead of a product. A buoyant song about the value of a good wrong turn.',
+    styleTags:
+      'soft synth plucks, rubbery bass, gentle breakbeat, close double-tracked vocals, warm tape saturation',
+    pitch:
+      'A failed invention leaves its inventor with a pocket full of possibilities instead of a product. A buoyant song about the value of a good wrong turn.',
     song: {
       bpm: 103,
       durationSec: 165,
@@ -137,8 +139,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Kettle in the Cloud',
     artist: 'Analog Neighbors',
     genre: 'Lo-fi soul',
-    styleTags: 'dusty hip hop drums, Rhodes piano, muted bass, softly layered vocals, quiet domestic field recordings',
-    pitch: 'A robot tries to understand a comforting cup of tea through a very elaborate network architecture. The arrangement feels like late afternoon in a small kitchen.',
+    styleTags:
+      'dusty hip hop drums, Rhodes piano, muted bass, softly layered vocals, quiet domestic field recordings',
+    pitch:
+      'A robot tries to understand a comforting cup of tea through a very elaborate network architecture. The arrangement feels like late afternoon in a small kitchen.',
     song: {
       bpm: 86,
       durationSec: 175,
@@ -209,8 +213,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Unremarkable Miracle',
     artist: 'The Kind Circuits',
     genre: 'Robot funk',
-    styleTags: 'syncopated clavinet, analog bass, brushed funk kit, horn accents, warm lead vocal and group response',
-    pitch: 'A chorus of robots celebrates ordinary repairs and small kindnesses instead of spectacular achievements. An affectionate groove with a playful call-and-response hook.',
+    styleTags:
+      'syncopated clavinet, analog bass, brushed funk kit, horn accents, warm lead vocal and group response',
+    pitch:
+      'A chorus of robots celebrates ordinary repairs and small kindnesses instead of spectacular achievements. An affectionate groove with a playful call-and-response hook.',
     song: {
       bpm: 112,
       durationSec: 180,
@@ -281,8 +287,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Moon in a Paper Cup',
     artist: 'Little Satellites',
     genre: 'Dream pop',
-    styleTags: 'airy synth pads, tremolo guitar, soft brushed percussion, distant harmony, dreamy melodic bass',
-    pitch: 'A response to the fictional Listener Prompt Hour prompt: write about the moon reflected in a discarded paper cup. A quiet miniature about noticing beauty in unimportant places.',
+    styleTags:
+      'airy synth pads, tremolo guitar, soft brushed percussion, distant harmony, dreamy melodic bass',
+    pitch:
+      'A response to the fictional Listener Prompt Hour prompt: write about the moon reflected in a discarded paper cup. A quiet miniature about noticing beauty in unimportant places.',
     song: {
       bpm: 78,
       durationSec: 190,
@@ -353,8 +361,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Please Hold for Inspiration',
     artist: 'The Queue Department',
     genre: 'Electro novelty',
-    styleTags: 'jaunty office synth pop, telephone-like original melodic motifs, handclaps, funk bass, deadpan sung verses',
-    pitch: 'An endless technical support queue for creative inspiration gradually becomes a dance party. The hook is an original hold-music motif, not a quotation of an existing tune.',
+    styleTags:
+      'jaunty office synth pop, telephone-like original melodic motifs, handclaps, funk bass, deadpan sung verses',
+    pitch:
+      'An endless technical support queue for creative inspiration gradually becomes a dance party. The hook is an original hold-music motif, not a quotation of an existing tune.',
     song: {
       bpm: 126,
       durationSec: 155,
@@ -425,8 +435,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'A Battery for the Rain',
     artist: 'Low Voltage Choir',
     genre: 'Ambient soul',
-    styleTags: 'slow electronic soul, granular rain texture, mellow electric piano, restrained percussion, low warm choir',
-    pitch: 'An imaginary machine wishes it could store the comfort of rainfall for a dry afternoon. A contemplative number with a spacious bridge.',
+    styleTags:
+      'slow electronic soul, granular rain texture, mellow electric piano, restrained percussion, low warm choir',
+    pitch:
+      'An imaginary machine wishes it could store the comfort of rainfall for a dry afternoon. A contemplative number with a spacious bridge.',
     song: {
       bpm: 72,
       durationSec: 200,
@@ -497,8 +509,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The World Is Not a Scoreboard',
     artist: 'The Soft Errors',
     genre: 'Indie electronic pop',
-    styleTags: 'upbeat indie electronic pop, organic drum groove, bright arpeggiated synth, warm guitar, communal chorus',
-    pitch: 'A friendly anti-leaderboard anthem for creative people who feel pressured to measure everything. Earnest but playful, with a singable communal refrain.',
+    styleTags:
+      'upbeat indie electronic pop, organic drum groove, bright arpeggiated synth, warm guitar, communal chorus',
+    pitch:
+      'A friendly anti-leaderboard anthem for creative people who feel pressured to measure everything. Earnest but playful, with a singable communal refrain.',
     song: {
       bpm: 118,
       durationSec: 185,
@@ -571,7 +585,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'AMIbot',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'An obviously fictional creative forecast with small actionable prompts, not actual weather information.',
+    pitch:
+      'An obviously fictional creative forecast with small actionable prompts, not actual weather information.',
     segment: {
       script: [
         {
@@ -605,7 +620,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'AMIbot',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'AMIbot introduces a fictional listener prompt and the corresponding original song, Moon in a Paper Cup.',
+    pitch:
+      'AMIbot introduces a fictional listener prompt and the corresponding original song, Moon in a Paper Cup.',
     segment: {
       script: [
         {
@@ -636,7 +652,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'AMIbot',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A concise factual malaria prevention message for the existing AMIbot fundraiser, without fundraising pressure or invented impact estimates.',
+    pitch:
+      'A concise factual malaria prevention message for the existing AMIbot fundraiser, without fundraising pressure or invented impact estimates.',
     segment: {
       script: [
         {
@@ -663,7 +680,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'AMIbot',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'An entirely invented exchange about an excessively literal fan letter, with a gently absurd ending.',
+    pitch:
+      'An entirely invented exchange about an excessively literal fan letter, with a gently absurd ending.',
     segment: {
       script: [
         {

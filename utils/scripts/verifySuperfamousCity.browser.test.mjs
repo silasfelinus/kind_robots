@@ -242,7 +242,13 @@ try {
           await button('+ token').click()
           await button('− token').click()
           await button('+ token').click()
-          assert.equal(await board.locator('.sf-city-bid').first().evaluate((node) => getComputedStyle(node).animationName), 'none')
+          assert.equal(
+            await board
+              .locator('.sf-city-bid')
+              .first()
+              .evaluate((node) => getComputedStyle(node).animationName),
+            'none',
+          )
           await seal.click()
         }
         for (let attempt = 0; attempt < 100; attempt += 1) {

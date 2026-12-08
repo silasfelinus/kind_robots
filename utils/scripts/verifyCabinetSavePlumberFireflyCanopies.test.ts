@@ -374,7 +374,7 @@ const pilot = (run: PlumberRun) =>
   assert.ok(lured.fell, 'the swarm of four leads into the pit')
   const lure = lured.hops.at(-1)!
   assert.equal(lure.count, 4)
-  assert.equal(lure.col, FALSE_SWARM_CROSSING.lures[0].col)
+  assert.equal(lure.col, FALSE_SWARM_CROSSING.lures[0]!.col)
   assert.ok(lured.hops.slice(0, -1).every((hop) => hop.count === 3))
   for (let i = 0; i < 200 && run.mode !== 'play'; i++) run.update(emptyInput())
   assert.equal(run.deaths, deaths + 1)

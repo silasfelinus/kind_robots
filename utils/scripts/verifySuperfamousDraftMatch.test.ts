@@ -650,9 +650,20 @@ for (const maxLocations of [2, 3, 4] as const) {
 // Earned growth is bounded to successful ordinary rewards at milestones;
 // Training still works every round and never receives a second growth point.
 for (const round of [1, 2, 3, 4, 6, 8]) {
-  const growth = sfNewDraftMatch(71, [stats, stats, stats], {}, { earnedGrowth: true, trainingFame: true })
+  const growth = sfNewDraftMatch(
+    71,
+    [stats, stats, stats],
+    {},
+    { earnedGrowth: true, trainingFame: true },
+  )
   growth.round = round
-  assert.equal(sfSealDraftBid(growth, 0, [entry('research'), { id: 'patrol', tokens: 1, armor: 0 }]), null)
+  assert.equal(
+    sfSealDraftBid(growth, 0, [
+      entry('research'),
+      { id: 'patrol', tokens: 1, armor: 0 },
+    ]),
+    null,
+  )
   assert.equal(sfSealDraftBid(growth, 1, [entry('training')]), null)
   assert.equal(sfSealDraftBid(growth, 2, []), null)
   assert.ok(sfResolveDraftRound(growth))
@@ -665,7 +676,12 @@ for (const round of [1, 2, 3, 4, 6, 8]) {
     assert.equal(sfChooseDraftTraining(growth, 0, 'guts'), false)
   }
 }
-const mature = sfNewDraftMatch(72, [{ ...stats, guts: 5 }, stats], {}, { earnedGrowth: true })
+const mature = sfNewDraftMatch(
+  72,
+  [{ ...stats, guts: 5 }, stats],
+  {},
+  { earnedGrowth: true },
+)
 mature.round = 2
 assert.equal(mature.seats[0]!.form, 3)
 assert.equal(sfSealDraftBid(mature, 0, [entry('research')]), null)

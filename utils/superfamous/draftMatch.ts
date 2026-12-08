@@ -212,8 +212,10 @@ export function sfNewDraftMatch(
       !['single', 'double-four'].includes(rules.capacityMode)) ||
     (rules.neglectMode !== undefined && rules.neglectMode !== 'per-seat') ||
     !['villain', 'seeded'].includes(rules.tieRule) ||
-    (rules.earnedGrowth !== undefined && typeof rules.earnedGrowth !== 'boolean') ||
-    (rules.trainingFame !== undefined && typeof rules.trainingFame !== 'boolean') ||
+    (rules.earnedGrowth !== undefined &&
+      typeof rules.earnedGrowth !== 'boolean') ||
+    (rules.trainingFame !== undefined &&
+      typeof rules.trainingFame !== 'boolean') ||
     [
       rules.clashDie,
       rules.refundUncontestedArmor,
@@ -547,7 +549,9 @@ export function sfResolveDraftRound(
       const seat = match.seats[grant.seat]!
       seat.renown += grant.renown
       if (grant.draw === 'training') {
-        if (SF_DRAFT_STATS.some((stat) => seat.stats[stat] < SF_DRAFT_STAT_CAP)) {
+        if (
+          SF_DRAFT_STATS.some((stat) => seat.stats[stat] < SF_DRAFT_STAT_CAP)
+        ) {
           match.training[grant.seat]! += 1
           if (match.rules.trainingFame) seat.renown += 1
         } else seat.renown += 1
@@ -571,10 +575,21 @@ export function sfResolveDraftRound(
       if (
         seat.form < 3 &&
         !match.training[index] &&
-        !match.outcomes.some((outcome) => outcome.id === 'training' && outcome.grants.some((grant) => grant.seat === index && grant.ordinary)) &&
-        match.outcomes.some((outcome) => outcome.grants.some((grant) => grant.seat === index && grant.ordinary)) &&
+        !match.outcomes.some(
+          (outcome) =>
+            outcome.id === 'training' &&
+            outcome.grants.some(
+              (grant) => grant.seat === index && grant.ordinary,
+            ),
+        ) &&
+        match.outcomes.some((outcome) =>
+          outcome.grants.some(
+            (grant) => grant.seat === index && grant.ordinary,
+          ),
+        ) &&
         SF_DRAFT_STATS.some((stat) => seat.stats[stat] < SF_DRAFT_STAT_CAP)
-      ) match.training[index] = 1
+      )
+        match.training[index] = 1
     }
   }
   for (const [index, bid] of match.bids.entries()) {

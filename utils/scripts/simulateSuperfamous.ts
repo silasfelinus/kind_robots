@@ -13,7 +13,13 @@ const games = Number(process.argv[2] ?? 10000)
 const requested = process.argv[3] ?? 'all'
 const edition = Number(process.argv[4] ?? 8)
 const policy = process.argv[5] ?? 'experiment'
-if (policy !== 'experiment' && policy !== 'easy' && policy !== 'normal' && policy !== 'hard') throw new Error('Unknown CPU policy: ' + policy)
+if (
+  policy !== 'experiment' &&
+  policy !== 'easy' &&
+  policy !== 'normal' &&
+  policy !== 'hard'
+)
+  throw new Error('Unknown CPU policy: ' + policy)
 const startSeed = Number(process.argv[6] ?? 1)
 if (
   edition !== 1 &&
@@ -33,7 +39,14 @@ if (!variants.length) throw new Error('Unknown variant: ' + requested)
 for (const variant of variants) {
   for (const seats of [2, 3, 4] as const) {
     const count = seats === 4 ? games : Math.max(1, Math.floor(games / 10))
-    const result = sfRunExperiment(count, seats, variant.rules, startSeed, edition, policy)
+    const result = sfRunExperiment(
+      count,
+      seats,
+      variant.rules,
+      startSeed,
+      edition,
+      policy,
+    )
     console.log(
       JSON.stringify({
         variant: variant.id,

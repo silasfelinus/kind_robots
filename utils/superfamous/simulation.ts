@@ -16,15 +16,19 @@ import {
   type SfDraftSeat,
 } from './draftMatch'
 import { sfEncounterCard, type SfContentEdition } from './draftContent'
-import { SF_CPU_DIFFICULTIES, sfLiveOpponentCommand, type SfCpuDifficulty } from './cityCpu'
-
-export type SfSimulationPolicy = 'experiment' | SfCpuDifficulty
+import {
+  SF_CPU_DIFFICULTIES,
+  sfLiveOpponentCommand,
+  type SfCpuDifficulty,
+} from './cityCpu'
 import {
   SF_ACTIVITY_BOARD,
   SF_OCCUPIED_AT,
   type SfDraftStat,
 } from './locations'
 import { sfStarterDeal, sfHandCandidates } from './starter'
+
+export type SfSimulationPolicy = 'experiment' | SfCpuDifficulty
 
 export const SF_BOT_STYLES = [
   'specialist',
@@ -51,7 +55,10 @@ export const SF_EXPERIMENT_VARIANTS = [
   { id: 'per-seat-neglect', rules: { neglectMode: 'per-seat' } },
   { id: 'earned-growth', rules: { earnedGrowth: true } },
   { id: 'training-fame', rules: { trainingFame: true } },
-  { id: 'growth-and-training-fame', rules: { earnedGrowth: true, trainingFame: true } },
+  {
+    id: 'growth-and-training-fame',
+    rules: { earnedGrowth: true, trainingFame: true },
+  },
 ] as const satisfies readonly { id: string; rules: Partial<SfDraftRules> }[]
 
 const statTotal = (seat: SfDraftSeat) =>
@@ -277,10 +284,13 @@ export function sfRunExperiment(
   const gearAcquired: Record<string, number> = {}
   const gearActivated: Record<string, number> = {}
   const gearRedeemed: Record<string, number> = {}
-  const add = (counts: Record<string, number>, id: string) => { counts[id] = (counts[id] ?? 0) + 1 }
-  const decide = (view: SfCityView, seat: number, style: SfBotStyle) => policy === 'experiment'
-    ? sfExperimentCommand(view, seat, style)
-    : sfLiveOpponentCommand(view, seat, style, policy)
+  const add = (counts: Record<string, number>, id: string) => {
+    counts[id] = (counts[id] ?? 0) + 1
+  }
+  const decide = (view: SfCityView, seat: number, style: SfBotStyle) =>
+    policy === 'experiment'
+      ? sfExperimentCommand(view, seat, style)
+      : sfLiveOpponentCommand(view, seat, style, policy)
   for (let index = 0; index < games; index += 1) {
     const seed = startSeed + index
     // Rotate the omitted style, then rotate seats independently each block
@@ -305,9 +315,12 @@ export function sfRunExperiment(
     const game = sfNewCityGame(seed, players, undefined, rules, edition)
     let leaders: number[] = []
     const apply = (seat: number, command: SfCityCommand) => {
-      const offer = command.type === 'encounter' || command.type === 'gear'
-        ? sfCityView(game, seat).offers.find((item) => item.rewardId === command.rewardId)
-        : undefined
+      const offer =
+        command.type === 'encounter' || command.type === 'gear'
+          ? sfCityView(game, seat).offers.find(
+              (item) => item.rewardId === command.rewardId,
+            )
+          : undefined
       if (!sfCityCommand(game, seat, command))
         throw new Error(
           'Invalid experiment command: seed ' +
@@ -326,10 +339,13 @@ export function sfRunExperiment(
       if (command.type === 'redeem') add(gearRedeemed, command.card)
       if (command.type === 'gear' && offer) add(gearAcquired, offer.card)
       if (command.type === 'encounter' && offer) {
-        const counts = cardChoices[offer.card] ??= [0, 0]
+        const counts = (cardChoices[offer.card] ??= [0, 0])
         counts[command.option] += 1
       }
-      if (command.type === 'seal') signatureBids += command.allocations.filter((bid) => bid.signature).length
+      if (command.type === 'seal')
+        signatureBids += command.allocations.filter(
+          (bid) => bid.signature,
+        ).length
       if (command.type === 'power') activePowerUses += 1
       if (command.type === 'training') trainingChoices += 1
     }
@@ -351,10 +367,16 @@ export function sfRunExperiment(
         for (let i = 0; i < 40; i += 1) {
           const command = decide(sfCityView(game, seat), seat, styles[seat]!)
           if (!command) break
-          if (command.type !== 'seal' && (policy === 'experiment' || command.type !== 'power'))
+          if (
+            command.type !== 'seal' &&
+            (policy === 'experiment' || command.type !== 'power')
+          )
             throw new Error('Unexpected pre-bid action: ' + seed)
           apply(seat, command)
-          if (command.type === 'seal') { sealed = true; break }
+          if (command.type === 'seal') {
+            sealed = true
+            break
+          }
         }
         if (!sealed) throw new Error('Missing sealed bid: ' + seed)
       }
@@ -362,11 +384,7 @@ export function sfRunExperiment(
       if (sfCityView(game, null).psychic.reading) {
         psychicWindows += 1
         for (let seat = 0; seat < seats; seat += 1) {
-          const command = decide(
-            sfCityView(game, seat),
-            seat,
-            styles[seat]!,
-          )
+          const command = decide(sfCityView(game, seat), seat, styles[seat]!)
           if (command) apply(seat, command)
         }
         if (!sfCityResolve(game))
@@ -403,11 +421,7 @@ export function sfRunExperiment(
       }
       for (let seat = 0; seat < seats; seat += 1) {
         for (let i = 0; i < 64; i += 1) {
-          const command = decide(
-            sfCityView(game, seat),
-            seat,
-            styles[seat]!,
-          )
+          const command = decide(sfCityView(game, seat), seat, styles[seat]!)
           if (!command) break
           apply(seat, command)
           if (i === 63)

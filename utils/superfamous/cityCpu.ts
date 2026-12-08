@@ -229,9 +229,18 @@ export function sfLiveOpponentCommand(
   difficulty: SfCpuDifficulty,
 ): SfCityCommand | null {
   const player = view.seats[seat]
-  if (player && view.phase === 'bid' && !view.sealed[seat] && !view.psychic.reading && difficulty !== 'easy' && (player.armor < 3 || player.credits > 2)) {
+  if (
+    player &&
+    view.phase === 'bid' &&
+    !view.sealed[seat] &&
+    !view.psychic.reading &&
+    difficulty !== 'easy' &&
+    (player.armor < 3 || player.credits > 2)
+  ) {
     const optional = view.powerOptions.find(
-      (option) => option.command.power === 'invisibility' || (option.command.power === 'salamander' && view.powerFace === 'hero'),
+      (option) =>
+        option.command.power === 'invisibility' ||
+        (option.command.power === 'salamander' && view.powerFace === 'hero'),
     )?.command
     if (optional) return optional
   }

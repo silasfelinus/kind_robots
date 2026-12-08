@@ -259,15 +259,19 @@
             Chronicle.
           </p>
         </div>
-        <memory-dungeon-choice-hand
+        <memory-dungeon-duel-gate
           v-if="collision.current && !collision.chosen && !collision.completed"
-          class="shrink-0"
-          :choices="collision.current.choices"
-          :deal-key="collision.current.id"
-          icon="◈"
-          testid-prefix="memory-briar-collision-choice"
-          @play="(choice) => collision.choose(choice.id)"
-        />
+          :request="siteDuel('e09', collision.current.key)"
+        >
+          <memory-dungeon-choice-hand
+            class="shrink-0"
+            :choices="collision.current.choices"
+            :deal-key="collision.current.id"
+            icon="◈"
+            testid-prefix="memory-briar-collision-choice"
+            @play="(choice) => collision.choose(choice.id)"
+          />
+        </memory-dungeon-duel-gate>
       </section>
     </div>
   </section>
@@ -276,6 +280,8 @@
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { onMounted, reactive } from 'vue'
+import MemoryDungeonDuelGate from '~/components/memory-dungeon/duel-gate.vue'
+import { siteDuel } from '~/utils/memoryDungeon/duelSites'
 import { useMemoryBriarCollisionStore } from '~/stores/memoryBriarCollisionStore'
 
 const emit = defineEmits<{ leave: []; dungeon: [] }>()

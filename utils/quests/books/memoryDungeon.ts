@@ -13,6 +13,14 @@ export const MEMORY_DUNGEON_QUESTS: QuestBook = {
       stars: 1,
     },
     {
+      id: 'daily-duel',
+      title: 'Stand Your Ground',
+      description: 'Win a memory duel beyond Briar.',
+      metric: 'duel-won',
+      target: 1,
+      stars: 1,
+    },
+    {
       id: 'daily-descent',
       title: 'Into the Dark',
       description: 'Begin a Classic Match expedition.',
@@ -55,6 +63,14 @@ export const MEMORY_DUNGEON_QUESTS: QuestBook = {
       stars: 3,
     },
     {
+      id: 'weekly-duel',
+      title: 'Memory Is the Blade',
+      description: 'Win five memory duels beyond Briar.',
+      metric: 'duel-won',
+      target: 5,
+      stars: 3,
+    },
+    {
       id: 'weekly-descent',
       title: 'Old Familiar Shadows',
       description: 'Begin four Classic expeditions.',
@@ -94,6 +110,14 @@ export const MEMORY_DUNGEON_QUESTS: QuestBook = {
       description: 'Make one hundred and fifty story choices in the campaign.',
       metric: 'story-choice',
       target: 150,
+      stars: 6,
+    },
+    {
+      id: 'ever-duel',
+      title: 'Every Foe Remembered',
+      description: 'Win forty memory duels beyond Briar.',
+      metric: 'duel-won',
+      target: 40,
       stars: 6,
     },
     {

@@ -154,9 +154,7 @@
         type="button"
         class="rounded-lg border border-[#f2d68f] bg-[#5b4a26] px-3 py-1.5 text-xs font-bold text-[#fff4da] disabled:opacity-50"
         :disabled="
-          Boolean(previewProblem) ||
-          world.turnLocked ||
-          fight.outcome !== 'fighting'
+          Boolean(previewProblem) || turnLocked || fight.outcome !== 'fighting'
         "
         data-testid="memory-combat-confirm-strike"
         @click="commitStrike"
@@ -165,6 +163,7 @@
       </button>
       <button
         v-if="
+          !isDuel &&
           world.activeReality === 'e01' &&
           world.state.party.active &&
           world.state.party.skills[world.state.waveIndex]
@@ -214,7 +213,7 @@
             :class="cellClass(r - 1, c - 1)"
             :tabindex="isFocus(r - 1, c - 1) ? 0 : -1"
             :aria-label="cellLabel(r - 1, c - 1)"
-            :disabled="world.turnLocked || fight.outcome !== 'fighting'"
+            :disabled="turnLocked || fight.outcome !== 'fighting'"
             @mouseenter="aim(r - 1, c - 1)"
             @focus="aim(r - 1, c - 1)"
             @click="act(r - 1, c - 1)"
@@ -271,7 +270,7 @@
       <span v-if="previewProblem" class="font-bold text-[#f3a08f]">{{
         previewProblem
       }}</span>
-      <span v-else>{{ world.combatNote || hint }}</span>
+      <span v-else>{{ combatNote || hint }}</span>
     </p>
   </div>
 </template>
@@ -294,15 +293,36 @@ import {
 } from '~/utils/memoryDungeon/combat'
 import { COMBAT_ROOMS, isCombatRoom } from '~/utils/memoryDungeon/rooms'
 import { memoryCombatArtPaths } from '~/utils/memoryDungeon/combatArt'
+import { useMemoryDuelStore } from '~/stores/memoryDuelStore'
 
 type ToolId = 'scout' | WeaponId
 
+const props = defineProps<{ source?: 'briar' | 'duel' }>()
 const world = useMemoryWorldStore()
-const fight = computed(() => world.state.combat!.state as CombatState)
-const enemyArtPaths = computed(() => memoryCombatArtPaths(world.state.roomId))
+const duel = useMemoryDuelStore()
+const isDuel = computed(() => props.source === 'duel')
+const fight = computed(
+  () => (isDuel.value ? duel.fight : world.state.combat?.state) as CombatState,
+)
+const turnLocked = computed(() =>
+  isDuel.value ? duel.turnLocked : world.turnLocked,
+)
+const combatNote = computed(() => (isDuel.value ? duel.note : world.combatNote))
+const combatShown = computed(() =>
+  isDuel.value ? duel.shown : world.combatShown,
+)
+const combatPick = computed(() => (isDuel.value ? duel.pick : world.combatPick))
+const fightKey = computed(() =>
+  isDuel.value ? (duel.active?.key ?? '') : world.state.roomId,
+)
+const enemyArtPaths = computed(() =>
+  isDuel.value
+    ? (duel.active?.foe.art ?? [])
+    : memoryCombatArtPaths(world.state.roomId),
+)
 const enemyArtIndex = ref(0)
 watch(
-  () => world.state.roomId,
+  fightKey,
   () => {
     enemyArtIndex.value = 0
   },
@@ -322,7 +342,9 @@ const selected = ref<ToolId>('scout')
 const rotation = ref(0)
 const focus = ref<Cell>({ row: 0, col: 0 })
 const cellRefs = new Map<string, HTMLButtonElement>()
-const partyMove = computed(() => world.planPartyMove(focus.value.row))
+const partyMove = computed(() =>
+  isDuel.value ? null : world.planPartyMove(focus.value.row),
+)
 function confirmPartyMove() {
   if (!partyMove.value) return
   world.usePartyMove(focus.value.row)
@@ -330,11 +352,12 @@ function confirmPartyMove() {
   rotation.value = 0
 }
 
-const loadout = computed<WeaponId[]>(() =>
-  isCombatRoom(world.state.roomId)
+const loadout = computed<WeaponId[]>(() => {
+  if (isDuel.value) return duel.active?.loadout ?? []
+  return isCombatRoom(world.state.roomId)
     ? COMBAT_ROOMS[world.state.roomId].loadout
-    : [],
-)
+    : []
+})
 
 function shapeIcon(id: ToolId) {
   if (id === 'scout') return { cols: 2, cells: [1, 0, 0, 1] }
@@ -429,14 +452,16 @@ function faceUp(row: number, col: number) {
   const i = cellIndex(fight.value.cols, { row, col })
   const card = fight.value.cards[i]
   if (!card || card.pair === null) return false
-  return card.matched || world.combatShown.includes(i) || world.combatPick === i
+  return card.matched || combatShown.value.includes(i) || combatPick.value === i
 }
 
 function imageAt(row: number, col: number) {
   const pair = cardAt(row, col)?.pair
   return pair === null || pair === undefined
     ? ''
-    : (world.state.combat?.images[pair] ?? '')
+    : ((isDuel.value ? duel.active?.images : world.state.combat?.images)?.[
+        pair
+      ] ?? '')
 }
 
 const inPreview = (row: number, col: number) =>
@@ -482,19 +507,23 @@ function aim(row: number, col: number) {
 
 function act(row: number, col: number) {
   focus.value = { row, col }
-  if (selected.value === 'scout') world.combatScout({ row, col })
+  if (selected.value !== 'scout') return
+  if (isDuel.value) duel.scoutCell({ row, col })
+  else world.combatScout({ row, col })
 }
 
 function commitStrike() {
   if (
     selected.value === 'scout' ||
-    world.turnLocked ||
+    turnLocked.value ||
     fight.value.outcome !== 'fighting'
   )
     return
   const placed = preview.value
   if (!placed || previewProblem.value) return
-  world.combatStrike(selected.value, placed.anchor, rotation.value)
+  if (isDuel.value)
+    duel.strikeWith(selected.value, placed.anchor, rotation.value)
+  else world.combatStrike(selected.value, placed.anchor, rotation.value)
   selected.value = 'scout'
   rotation.value = 0
 }

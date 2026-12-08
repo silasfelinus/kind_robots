@@ -251,15 +251,19 @@
               </button>
             </div>
           </div>
-          <memory-dungeon-choice-hand
+          <memory-dungeon-duel-gate
             v-if="!sea.chosen"
-            class="shrink-0"
-            :choices="sea.current.choices"
-            :deal-key="sea.current.id"
-            :icon="symbolFor(sea.current.kind)"
-            testid-prefix="memory-sea-choice"
-            @play="(choice) => sea.choose(choice.id)"
-          />
+            :request="siteDuel(sea.active, sea.current.key)"
+          >
+            <memory-dungeon-choice-hand
+              class="shrink-0"
+              :choices="sea.current.choices"
+              :deal-key="sea.current.id"
+              :icon="symbolFor(sea.current.kind)"
+              testid-prefix="memory-sea-choice"
+              @play="(choice) => sea.choose(choice.id)"
+            />
+          </memory-dungeon-duel-gate>
         </template>
       </section>
     </div>
@@ -289,6 +293,8 @@
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import { onMounted, reactive } from 'vue'
+import MemoryDungeonDuelGate from '~/components/memory-dungeon/duel-gate.vue'
+import { siteDuel } from '~/utils/memoryDungeon/duelSites'
 import { useMemorySeaStore } from '~/stores/memorySeaStore'
 import type { OverworldKind } from '~/utils/memoryDungeon/overworldEventCatalog'
 

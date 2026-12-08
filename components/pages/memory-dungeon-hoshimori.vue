@@ -325,15 +325,22 @@
               {{ selectedChoice.outcome }}
             </p>
           </template>
-          <memory-dungeon-choice-hand
+          <memory-dungeon-duel-gate
             v-else-if="hoshimori.currentSite"
-            :choices="handOf(hoshimori.currentSite.choices)"
-            :deal-key="hoshimori.currentSite.key"
-            icon="🏮"
-            palette="theme"
-            testid-prefix="memory-hoshimori-choice"
-            @play="(choice) => hoshimori.act({ type: 'choose', id: choice.id })"
-          />
+            scroll
+            :request="siteDuel('e07', hoshimori.currentSite.key)"
+          >
+            <memory-dungeon-choice-hand
+              :choices="handOf(hoshimori.currentSite.choices)"
+              :deal-key="hoshimori.currentSite.key"
+              icon="🏮"
+              palette="theme"
+              testid-prefix="memory-hoshimori-choice"
+              @play="
+                (choice) => hoshimori.act({ type: 'choose', id: choice.id })
+              "
+            />
+          </memory-dungeon-duel-gate>
 
           <p
             v-if="
@@ -579,6 +586,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import MemoryDungeonDuelGate from '~/components/memory-dungeon/duel-gate.vue'
+import { siteDuel } from '~/utils/memoryDungeon/duelSites'
 import { HOSHIMORI_ATLAS_ART } from '~/utils/memoryDungeon/hoshimoriAtlas'
 import { worldEvent } from '~/utils/memoryDungeon/overworldEventCatalog'
 import {

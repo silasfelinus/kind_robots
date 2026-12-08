@@ -547,21 +547,102 @@ sfSyncVillainOverlays(newCrew, crewBoard, players.slice(0, 2), () => 0.1)
 assert.deepEqual(sfVillainCounters(newCrew), {})
 // Experimental capacity and neglect options do not change the default.
 const capacityEntries = [entry(0, 3), entry(1)]
-const singleCapacity = sfResolveActivity('patrol', threatened, 4, capacityEntries, score, first, undefined, { capacityMode: 'single' })
+const singleCapacity = sfResolveActivity(
+  'patrol',
+  threatened,
+  4,
+  capacityEntries,
+  score,
+  first,
+  undefined,
+  { capacityMode: 'single' },
+)
 assert.equal(singleCapacity.contested, true)
 assert.equal(singleCapacity.grants.length, 1)
-const doubleCapacity = sfResolveActivity('research', threatened, 4, capacityEntries, score, first, undefined, { capacityMode: 'double-four' })
+const doubleCapacity = sfResolveActivity(
+  'research',
+  threatened,
+  4,
+  capacityEntries,
+  score,
+  first,
+  undefined,
+  { capacityMode: 'double-four' },
+)
 assert.equal(doubleCapacity.contested, false)
 assert.equal(doubleCapacity.grants.length, 2)
-assert.equal(doubleCapacity.grants.reduce((sum, grant) => sum + grant.renown, 0), 1)
-assert.equal(sfResolveActivity('research', zero, 2, capacityEntries, score, first, undefined, { capacityMode: 'double-four' }).capacity, 1)
-const perSeat = sfResolveActivity('research', zero, 4, [entry(0)], score, first, undefined, { neglectMode: 'per-seat' })
+assert.equal(
+  doubleCapacity.grants.reduce((sum, grant) => sum + grant.renown, 0),
+  1,
+)
+assert.equal(
+  sfResolveActivity(
+    'research',
+    zero,
+    2,
+    capacityEntries,
+    score,
+    first,
+    undefined,
+    { capacityMode: 'double-four' },
+  ).capacity,
+  1,
+)
+const perSeat = sfResolveActivity(
+  'research',
+  zero,
+  4,
+  [entry(0)],
+  score,
+  first,
+  undefined,
+  { neglectMode: 'per-seat' },
+)
 assert.equal(perSeat.threat.count, 3)
-assert.equal(sfResolveActivity('research', zero, 4, [entry(0)], score, first).threat.count, 0)
+assert.equal(
+  sfResolveActivity('research', zero, 4, [entry(0)], score, first).threat.count,
+  0,
+)
 const severeNeglect = { neglectMode: 'per-seat' } as const
-assert.equal(sfResolveActivity('villain', occupied, 4, [], score, first, undefined, severeNeglect).threat.destroyed, false)
-assert.equal(sfResolveActivity('patrol', occupied, 4, [], score, first, undefined, severeNeglect).threat.destroyed, true)
-assert.equal(sfResolveActivity('patrol', { ...occupied, destroyed: true }, 4, [], score, first, undefined, severeNeglect).threat.destroyed, false)
+assert.equal(
+  sfResolveActivity(
+    'villain',
+    occupied,
+    4,
+    [],
+    score,
+    first,
+    undefined,
+    severeNeglect,
+  ).threat.destroyed,
+  false,
+)
+assert.equal(
+  sfResolveActivity(
+    'patrol',
+    occupied,
+    4,
+    [],
+    score,
+    first,
+    undefined,
+    severeNeglect,
+  ).threat.destroyed,
+  true,
+)
+assert.equal(
+  sfResolveActivity(
+    'patrol',
+    { ...occupied, destroyed: true },
+    4,
+    [],
+    score,
+    first,
+    undefined,
+    severeNeglect,
+  ).threat.destroyed,
+  false,
+)
 const incidentBoard = sfEmptyThreatBoard()
 for (const { id } of SF_ACTIVITY_BOARD) incidentBoard[id].count = 2
 const incidentNames = new Set<string>()

@@ -206,7 +206,8 @@ export function sfNewDraftMatch(
   const rules = { ...SF_DRAFT_RULES, ...overrides }
   if (
     ![2, 3, 4].includes(rules.maxLocations) ||
-    (rules.capacityMode !== undefined && !['single', 'double-four'].includes(rules.capacityMode)) ||
+    (rules.capacityMode !== undefined &&
+      !['single', 'double-four'].includes(rules.capacityMode)) ||
     (rules.neglectMode !== undefined && rules.neglectMode !== 'per-seat') ||
     !['villain', 'seeded'].includes(rules.tieRule) ||
     [

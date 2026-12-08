@@ -211,11 +211,12 @@ export function sfResolveActivity(
       throw new Error('Invalid or duplicate activity entry')
     unique.add(entry.seat)
   }
-  const capacity = experiment.capacityMode === 'single'
-    ? 1
-    : experiment.capacityMode === 'double-four' && seats === 4
-      ? 2
-      : sfActivityCapacity(id, seats)
+  const capacity =
+    experiment.capacityMode === 'single'
+      ? 1
+      : experiment.capacityMode === 'double-four' && seats === 4
+        ? 2
+        : sfActivityCapacity(id, seats)
   const valid = entries.filter((entry) => !threat.destroyed || entry.bypass)
   const contested = valid.length > capacity
   const scored = valid.map((entry) => ({
@@ -322,9 +323,12 @@ export function sfResolveActivity(
   } else {
     const count = Math.min(
       SF_COLLAPSE_AT,
-      remaining + (experiment.neglectMode === 'per-seat'
-        ? seats - valid.length
-        : valid.length === 0 ? 1 : 0),
+      remaining +
+        (experiment.neglectMode === 'per-seat'
+          ? seats - valid.length
+          : valid.length === 0
+            ? 1
+            : 0),
     )
     const collapse =
       id !== 'villain' && count >= SF_COLLAPSE_AT && threat.warned

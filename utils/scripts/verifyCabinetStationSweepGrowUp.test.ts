@@ -823,8 +823,9 @@ function toLocker(seed: number) {
 // --- the table guide -----------------------------------------------------------------------------
 {
   const pages = stationSweep.guide!(new Set())
-  // Three critter families per page, then rooms, tools and locker pages.
-  assert.equal(pages.length, Math.ceil(FAMILY_NAMES.length / 3) + 3)
+  // A shift/modes page, three critter families per page, then rooms, tools and locker pages.
+  assert.equal(pages.length, 1 + Math.ceil(FAMILY_NAMES.length / 3) + 3)
+  assert.equal(pages[0]!.title, 'CHOOSE YOUR SHIFT')
   for (const f of FAMILY_NAMES)
     assert.ok(
       pages.some((p) => p.lines.includes(`  TELL: ${FAMILIES[f].tell}`)),

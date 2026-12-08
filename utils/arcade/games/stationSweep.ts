@@ -48,7 +48,7 @@
 // sits out until one is earned (back at the next station). The run ends when
 // no Mop is left sweeping.
 
-import { levelCurve } from '../curve'
+import { levelCurve, mulberry32 } from '../curve'
 import { drawText } from '../font'
 import {
   INK,
@@ -1285,6 +1285,15 @@ const LOB_GRAVITY = 0.06
 /** A deck keeps at most this many spore patches. */
 const MAX_SPORES = 8
 
+type SweepMode = 'orbit' | 'night' | 'speed' | 'versus'
+const SWEEP_MODES: readonly SweepMode[] = ['orbit', 'night', 'speed', 'versus']
+const SWEEP_NAMES = [
+  'THE ORBIT LINE',
+  'NIGHT SHIFT',
+  'SPEED CLEAN',
+  'SWEEP-OFF',
+]
+
 class StationSweep implements ArcadeGameInstance {
   score = 0
   level = 1
@@ -1296,6 +1305,17 @@ class StationSweep implements ArcadeGameInstance {
   private hiScore: number
 
   private tick = 0
+  private mode: SweepMode = 'orbit'
+  private modeMenu: {
+    cursor: number
+    station: number
+    medals: boolean
+  } | null = null
+  private bestTimes = new Array<number>(6).fill(0)
+  private elapsed = 0
+  private challengeWon = false
+  private races: StationSweep[] = []
+  private raceResult: { label: string; ticks: number } | null = null
   private mops: Mop[]
   /** Spare Mops, shared by the team. */
   private spares = START_LIVES - 1
@@ -1374,9 +1394,99 @@ class StationSweep implements ArcadeGameInstance {
     const stored = this.demo ? null : readStationSave(options.resume)
     if (stored) {
       this.species = { ...stored.species }
+      this.bestTimes = [...(stored.bestTimes ?? this.bestTimes)]
       if (stored.station > 1 || stored.shift) this.offer = stored
     }
     this.startStation(1)
+    if (stored && options.selectScreen) this.save = stored
+    if (options.selectScreen && !this.demo)
+      this.modeMenu = { cursor: 0, station: 1, medals: false }
+  }
+
+  get scoreBoard(): string | null {
+    return this.mode === 'night' ? 'station-sweep' : null
+  }
+
+  private get timed(): boolean {
+    return this.mode === 'speed'
+  }
+
+  selectMode(mode: SweepMode, station = 1) {
+    if (mode === 'versus' && this.mops.length < 2) {
+      this.sound.play('warn')
+      return
+    }
+    if (
+      !Number.isInteger(station) ||
+      station < 1 ||
+      station > ORBIT_LINE.length
+    )
+      return
+    this.modeMenu = null
+    this.mode = mode
+    if (mode === 'orbit') return
+    this.offer = null
+    this.elapsed = 0
+    if (mode === 'versus') {
+      const seed = Math.floor(this.rng() * 0x100000000)
+      this.level = station
+      this.races = this.mops.map(() => {
+        const race = new StationSweep({
+          rng: mulberry32(seed),
+          sound: this.sound,
+          demo: false,
+          hiScore: 0,
+          players: 1,
+        })
+        race.selectMode('speed', station)
+        return race
+      })
+      return
+    }
+    this.startStation(mode === 'speed' ? station : 1)
+  }
+
+  private updateModeMenu(input: InputFrame) {
+    const menu = this.modeMenu!
+    if (input.pressed.b) {
+      menu.medals = !menu.medals
+      return
+    }
+    if (menu.medals) return
+    if (input.pressed.up || input.pressed.down)
+      menu.cursor =
+        (menu.cursor + (input.pressed.down ? 1 : 3)) % SWEEP_MODES.length
+    else if (input.pressed.left || input.pressed.right)
+      menu.station =
+        ((menu.station - 1 + (input.pressed.right ? 1 : 5)) % 6) + 1
+    else if (input.pressed.a || input.pressed.start)
+      this.selectMode(SWEEP_MODES[menu.cursor]!, menu.station)
+  }
+
+  private updateRace(frames: InputFrame[]) {
+    if (this.raceResult) {
+      if (--this.raceResult.ticks <= 0) this.over = true
+      return
+    }
+    this.elapsed++
+    this.races.forEach((race, i) => {
+      if (!race.over && !race.challengeWon)
+        race.update(frames[i] ?? idleFrame())
+    })
+    const winners = this.races.flatMap((race, i) =>
+      race.challengeWon ? [i + 1] : [],
+    )
+    if (winners.length || this.races.every((race) => race.over)) {
+      this.raceResult = {
+        label: winners.length
+          ? winners.length === 1
+            ? `PLAYER ${winners[0]} WINS!`
+            : 'PHOTO FINISH - TIE!'
+          : 'NO CLEAN FINISH',
+        ticks: 180,
+      }
+      this.sound.play('level')
+    }
   }
 
   /** Mops still in play plus the spares behind them. */
@@ -1386,7 +1496,7 @@ class StationSweep implements ArcadeGameInstance {
 
   /** The sweep shift's tune, its alarm in the last seconds, and the locker's. */
   get music(): MusicLoop | null {
-    if (this.over || this.demo || this.offer) return null
+    if (this.over || this.demo || this.offer || this.modeMenu) return null
     if (this.terrarium || this.ending || this.locker) return LOCKER_MUSIC
     return this.clear === 0 && this.timer <= 60 * ALARM_SECS
       ? ALARM_MUSIC
@@ -1614,12 +1724,14 @@ class StationSweep implements ArcadeGameInstance {
       }
       this.placeMumble(1)
     }
-    for (const deck of this.decks) deck.clean = this.isClean(deck)
+    for (const deck of this.decks)
+      deck.clean = this.isClean(deck) && (!this.timed || deck.goo === 0)
   }
 
   private updateInfestation() {
     const before = this.decks.map((deck) => deck.goo)
     for (const deck of this.decks) {
+      if (this.timed && deck.clean) continue
       const neighbours = deck.room
         ? [deck.room.parent]
         : deck.doors.map((door) => (door.kind === 'vent' ? door.to : door.room))
@@ -1897,6 +2009,14 @@ class StationSweep implements ArcadeGameInstance {
     if (this.demo) this.use(this.mops[0]!.deck)
     const frames = this.demo ? [this.demoInput()] : (players ?? [input])
 
+    if (this.modeMenu) {
+      this.updateModeMenu(input)
+      return
+    }
+    if (this.mode === 'versus') {
+      this.updateRace(frames)
+      return
+    }
     if (this.ending) {
       const e = this.ending
       if (
@@ -1932,7 +2052,8 @@ class StationSweep implements ArcadeGameInstance {
     }
     // The clock runs while any Mop is out sweeping (not riding or rebooting).
     const sweeping = this.mops.some((m) => !m.out && m.dead === 0 && !m.ride)
-    if (sweeping && --this.timer <= 0) {
+    if (this.timed) this.elapsed++
+    if ((sweeping || this.timed) && --this.timer <= 0) {
       this.stationLost()
       return
     }
@@ -2007,7 +2128,7 @@ class StationSweep implements ArcadeGameInstance {
 
   /** Remember the run at this station's start (a real game only). */
   private keep() {
-    if (this.demo || this.offer) return
+    if (this.demo || this.offer || this.mode !== 'orbit') return
     this.save = {
       v: 1,
       station: this.level,
@@ -2021,12 +2142,14 @@ class StationSweep implements ArcadeGameInstance {
         : {}),
       ...(this.clearedMask ? { cleared: this.clearedMask } : {}),
       ...(this.shift ? { shift: this.shift } : {}),
+      bestTimes: [...this.bestTimes],
     }
   }
 
   /** The run is over: continuing will start the score and the spares afresh. */
   private markOver() {
-    if (this.save && !this.demo) this.save = { ...this.save, continued: true }
+    if (this.save && !this.demo && this.mode === 'orbit')
+      this.save = { ...this.save, continued: true }
   }
 
   private updateMop(m: Mop, controls: InputFrame) {
@@ -3413,6 +3536,11 @@ class StationSweep implements ArcadeGameInstance {
 
   /** The clock ran out: the station is lost, and a spare Mop with it. */
   private stationLost() {
+    if (this.timed) {
+      this.over = true
+      this.banner = { text: 'TIME UP', ticks: 9999 }
+      return
+    }
     const lead = this.mops.find((m) => !m.out)
     if (lead) this.burstOn(lead.deck, lead.x, lead.y - 10, 18, '#f87171')
     this.sound.play('die')
@@ -3472,7 +3600,8 @@ class StationSweep implements ArcadeGameInstance {
       !sacsLeft &&
       !this.critters.length &&
       !d.bosses.length &&
-      !partReturning
+      !partReturning &&
+      (!this.timed || d.goo === 0)
     ) {
       d.clean = true
       const bonus = (d.room ? 500 : 1000) * this.level
@@ -3489,6 +3618,24 @@ class StationSweep implements ArcadeGameInstance {
       }
     }
     if (this.critters.length || this.decks.some((k) => !k.clean)) return
+    if (this.timed) {
+      if (this.decks.some((k) => k.goo > 0)) return
+      this.challengeWon = true
+      const i = this.level - 1
+      const old = this.bestTimes[i] ?? 0
+      const time = Math.max(1, this.elapsed)
+      if (!old || time < old) this.bestTimes[i] = time
+      if (this.save && !this.demo)
+        this.save = { ...this.save, bestTimes: [...this.bestTimes] }
+      this.clear = CLEAR_TICKS
+      this.banner = {
+        text: '100% CLEAN!',
+        sub: `TIME ${Math.ceil(time / 60)} SECS`,
+        ticks: CLEAR_TICKS,
+      }
+      this.sound.play('level')
+      return
+    }
     const inPlay = this.mops.filter((o) => !o.out)
     const health =
       inPlay.reduce((sum, o) => sum + Math.max(0, o.health), 0) /
@@ -3501,7 +3648,7 @@ class StationSweep implements ArcadeGameInstance {
       Math.floor(this.timer / 60) * 10 * this.level
     this.addScore(bonus, at.x, at.y - 50)
     this.addCredits(CREDITS.station)
-    if (this.level <= ORBIT_LINE.length) {
+    if (this.mode === 'orbit' && this.level <= ORBIT_LINE.length) {
       this.clearedMask |= 1 << (this.level - 1)
       if (this.save && !this.demo)
         this.save = { ...this.save, cleared: this.clearedMask }
@@ -4366,7 +4513,12 @@ class StationSweep implements ArcadeGameInstance {
 
   /** Off the station: the attract demo flies straight on; a crew docks at the locker. */
   private leaveStation() {
+    if (this.timed) {
+      this.over = true
+      return
+    }
     if (
+      this.mode === 'orbit' &&
       !this.demo &&
       this.level <= ORBIT_LINE.length &&
       this.clearedMask === 63
@@ -4461,6 +4613,10 @@ class StationSweep implements ArcadeGameInstance {
 
   private launch() {
     this.locker = null
+    if (this.mode === 'night') {
+      this.startStation(this.level + 1)
+      return
+    }
     const missing = Array.from(
       { length: ORBIT_LINE.length },
       (_, i) => i + 1,
@@ -4498,6 +4654,7 @@ class StationSweep implements ArcadeGameInstance {
         swept: { ...this.swept },
         species: { ...this.species },
         shift: Math.min(20, this.shift + 1),
+        bestTimes: [...this.bestTimes],
       }
     this.sound.play('level')
   }
@@ -4842,6 +4999,14 @@ class StationSweep implements ArcadeGameInstance {
   render(g: CanvasRenderingContext2D) {
     g.fillStyle = INK
     g.fillRect(0, 0, W, H)
+    if (this.modeMenu) {
+      this.renderModeMenu(g)
+      return
+    }
+    if (this.mode === 'versus') {
+      this.renderRace(g)
+      return
+    }
     if (this.ending || this.terrarium) {
       this.renderTerrarium(g)
       return
@@ -4867,6 +5032,123 @@ class StationSweep implements ArcadeGameInstance {
     this.renderHud(g)
     if (this.level >= 3 && me.ride)
       this.renderRideMap(g, me, 44, 79, W - 88, 114)
+  }
+
+  private renderModeMenu(g: CanvasRenderingContext2D) {
+    const menu = this.modeMenu!
+    hudPanel(g, 12, 12, W - 24, H - 24, RAMPS.teal)
+    drawText(
+      g,
+      menu.medals ? 'STATION MEDALS' : 'CHOOSE YOUR SHIFT',
+      W / 2,
+      26,
+      {
+        scale: 2,
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
+    if (menu.medals) {
+      ORBIT_LINE.forEach((plan, i) => {
+        const y = 58 + i * 23
+        const ticks = this.bestTimes[i] ?? 0
+        const par = plan.clockSecs * 60
+        const medal = !ticks
+          ? '---'
+          : ticks <= par / 2
+            ? 'GOLD'
+            : ticks <= par * 0.75
+              ? 'SILVER'
+              : 'BRONZE'
+        drawText(g, plan.name, 24, y, { color: '#ffffff', outline: INK })
+        drawText(
+          g,
+          ticks ? `${medal} ${Math.ceil(ticks / 60)}S` : medal,
+          W - 24,
+          y,
+          {
+            align: 'right',
+            color: RAMPS.gold[3],
+            outline: INK,
+          },
+        )
+      })
+    } else {
+      SWEEP_NAMES.forEach((name, i) => {
+        const y = 57 + i * 30
+        const selected = menu.cursor === i
+        drawText(g, `${selected ? '> ' : ''}${name}`, W / 2, y, {
+          align: 'center',
+          color: selected ? '#ffffff' : RAMPS.steel[3],
+          outline: INK,
+          scale: 2,
+        })
+      })
+      drawText(g, `< ${ORBIT_LINE[menu.station - 1]!.name} >`, W / 2, 181, {
+        align: 'center',
+        color: RAMPS.teal[3],
+        outline: INK,
+      })
+      drawText(g, 'SWEEP-OFF REQUIRES 2-3 SEATS', W / 2, 197, {
+        align: 'center',
+        color: RAMPS.steel[3],
+        outline: INK,
+      })
+    }
+    drawText(g, menu.medals ? 'B BACK' : 'A PLAY   B MEDALS', W / 2, 216, {
+      align: 'center',
+      color: '#ffffff',
+      outline: INK,
+    })
+  }
+
+  private renderRace(g: CanvasRenderingContext2D) {
+    if (!this.races.length) return
+    const height = (H - SPLIT_HUD) / this.races.length
+    const scale = height / VIEW_SPAN
+    const viewW = W / scale
+    this.races.forEach((race, i) => {
+      const top = SPLIT_HUD + i * height
+      const m = race.mops[0]!
+      const width = race.decks[m.deck]!.width
+      const camX =
+        width <= viewW
+          ? (width - viewW) / 2
+          : Math.max(0, Math.min(width - viewW, m.x - viewW / 2))
+      g.save()
+      g.beginPath()
+      g.rect(0, top, W, height)
+      g.clip()
+      g.translate(0, top)
+      g.scale(scale, scale)
+      g.translate(-Math.round(camX), -VIEW_TOP)
+      race.renderWorld(g, m.deck, camX, viewW)
+      g.restore()
+      hudPanel(g, 2, top + 2, W - 4, 12, RAMPS.night)
+      drawText(
+        g,
+        `P${i + 1}   D${m.deck + 1}   ${race.cleanPercentage()}% GOO FREE   ${race.decks.filter((d) => d.clean).length}/${race.decks.length} DECKS`,
+        6,
+        top + 5,
+        {
+          color: SEAT_COLORS[i],
+          outline: INK,
+        },
+      )
+    })
+    hudPanel(g, 2, 2, W - 4, SPLIT_HUD - 4, RAMPS.teal)
+    drawText(
+      g,
+      this.raceResult?.label ?? `SWEEP-OFF   ${Math.floor(this.elapsed / 60)}S`,
+      W / 2,
+      7,
+      {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      },
+    )
   }
 
   /** Everything on one deck, in world coordinates; `camX`/`viewW` say what's in view. */
@@ -6723,6 +7005,19 @@ function chargeRamp(frac: number): Ramp {
 /** The table guide: the families and their stages, the tools, the bin and the locker. */
 function stationGuide(): ArcadeGuidePage[] {
   return [
+    {
+      title: 'CHOOSE YOUR SHIFT',
+      scale: 1,
+      lines: [
+        'ORBIT LINE: SIX STATIONS AND THE TERRARIUM.',
+        'NIGHT SHIFT: ENDLESS, RANKED SCORE.',
+        'SPEED CLEAN: CLEAR ALL DECKS AND MOP ALL GOO.',
+        'SWEEP-OFF: 2-3 SEATS, IDENTICAL SEPARATE WORLDS.',
+        'FIRST TO 100% CLEAN WINS THE RACE.',
+        'LEFT/RIGHT SELECT A STATION FOR SPEED OR RACE.',
+        'B OPENS THE SIX-STATION MEDAL BOARD.',
+      ],
+    },
     ...Array.from({ length: Math.ceil(FAMILY_NAMES.length / 3) }, (_, i) =>
       FAMILY_NAMES.slice(i * 3, i * 3 + 3),
     ).map((families, i) => ({

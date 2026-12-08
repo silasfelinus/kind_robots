@@ -1035,7 +1035,7 @@ console.log(
     g.sparks = []
     g.buttons = []
   }
-  const cut = (small: boolean, calm: boolean) => {
+  const cut = (small: boolean, calm: boolean, minimum = 5) => {
     for (const vertical of [false, true]) {
       const limit = vertical ? COLS : ROWS
       const length = vertical ? ROWS : COLS
@@ -1080,7 +1080,7 @@ console.log(
           regions.sort((x, y) => x.length - y.length)
           const pocket = regions.find(
             (x) =>
-              x.length >= 5 &&
+              x.length >= minimum &&
               (!small || x.length * 100 < WRAP_SHARE * g.clothTotal),
           )
           const outside = regions.at(-1)
@@ -1090,8 +1090,8 @@ console.log(
             const n = region[Math.floor(region.length / 2)]!
             place(foe, n % COLS, Math.floor(n / COLS))
           }
-          const target = g.tanglets[0]!
-          put(target, pocket)
+          const target = g.tanglets[0]
+          if (target) put(target, pocket)
           g.tanglets.slice(1).forEach((foe) => put(foe, outside))
           put(g.tangles[0]!, outside)
           if (calm) g.blockTicks = 120
@@ -1127,6 +1127,29 @@ console.log(
     'three cocoons and a calm-wind queen wrap finish Lace Loft',
   )
   assert.ok(g.save.completed & (1 << 23))
+
+  g.startLevel(30)
+  g.clear = 0
+  freeze()
+  cut(false, false, Math.ceil(g.clothTotal * 0.25))
+  assert.equal(g.bossPhase, 2, 'a large stitch enters the conveyor phase')
+  freeze()
+  cut(false, false, Math.max(5, Math.ceil(g.clothTotal * (0.5 - g.claimed / 100))))
+  assert.equal(g.bossPhase, 3, 'the second phase exposes the heart')
+  freeze()
+  cut(true, false)
+  assert.ok(g.clear > 0, 'a real heart wrap defeats the Unravel')
+
+  g.startLevel(31)
+  g.clear = 0
+  for (let phase = 1; phase <= 5; phase++) {
+    freeze()
+    assert.equal(g.bossPhase, phase)
+    cut(true, false)
+    assert.equal(g.bossPhase, phase + 1)
+  }
+  assert.ok(g.clear > 0, 'five real wraps finish the Grand Knot')
+  assert.ok(g.save.completed & (1 << 30))
 }
 console.log(
   'Quilt Quest: four Baron holes and four Matriarch captures through stitch input',

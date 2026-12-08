@@ -1014,7 +1014,7 @@ class QuiltQuest implements ArcadeGameInstance {
     this.movePlayer(controls)
     if (this.campaign && this.level === QUILT_STORY_END && !this.drawing && this.dead === 0 && this.clear === 0) {
       if (this.bossPhase === 1 && this.blockTicks % 240 === 0) this.shrinkFrame()
-      if (this.bossPhase === 2 && this.blockTicks % 24 === 0 && !Object.values(controls.held).some(Boolean)) this.conveyNeedle()
+      if (this.bossPhase === 2 && this.blockTicks % 24 === 0 && this.pausePin === 0) this.conveyNeedle()
     }
     if (this.dead > 0 || this.clear > 0) return
     this.updateFuse()
@@ -1528,6 +1528,7 @@ class QuiltQuest implements ArcadeGameInstance {
 
   /** A shrinking outer rim takes space, never an active stitch or an occupied foe cell. */
   private shrinkFrame() {
+    if (this.claimed >= 20) return
     const rim: number[] = []
     for (let r = 1; r < ROWS - 1; r++)
       for (let c = 1; c < COLS - 1; c++) {
@@ -1543,6 +1544,21 @@ class QuiltQuest implements ArcadeGameInstance {
       }
     if (!rim.length) return
     for (const i of rim) this.cells[i] = EDGE
+    const outer: number[] = []
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++) {
+        if (this.cell(c, r) !== EDGE || this.island[this.idx(c, r)]) continue
+        const outside = DIRS.some(([dx, dy]) => this.cell(c + dx, r + dy) === VOID)
+        const open = DIRS.some(([dx, dy]) => this.cell(c + dx, r + dy) === OPEN)
+        if (outside && !open) outer.push(this.idx(c, r))
+      }
+    for (const i of outer) this.cells[i] = VOID
+    if (this.cell(this.c, this.r) !== EDGE) {
+      const edge = this.nearestEdge(this.c, this.r)
+      this.c = edge.c
+      this.r = edge.r
+    }
+    for (const spark of this.sparks) if (this.cell(spark.c, spark.r) !== EDGE) this.relocateSpark(spark)
     this.patchCount++
     this.recount()
   }
@@ -2989,6 +3005,8 @@ class QuiltQuest implements ArcadeGameInstance {
               : '< WIND',
         ramp: RAMPS.teal,
       })
+    if (this.campaign && this.level === QUILT_STORY_END && this.bossPhase === 2)
+      chips.push({ text: Math.floor(this.blockTicks / 240) % 2 ? '< SEAMS' : 'SEAMS >', ramp: RAMPS.teal })
     if (this.doubleStitch) chips.push({ text: 'DOUBLE', ramp: RAMPS.gold })
     if (this.clinging) chips.push({ text: 'STATIC', ramp: RAMPS.steel })
     if (this.bossPhase > 0)

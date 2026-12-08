@@ -1,6 +1,7 @@
 <template>
   <div class="sc-radio" data-testid="slime-radio-toggle">
     <button
+      v-if="standalone"
       ref="dialButton"
       type="button"
       class="sc-radio-dial"
@@ -22,13 +23,13 @@
     </button>
     <Teleport to="body">
       <div
-        v-if="open"
+        v-if="standalone && open"
         class="sc-radio-scrim"
         aria-hidden="true"
         @click="open = false"
       />
       <div
-        v-if="open"
+        v-if="standalone && open"
         class="sc-radio-panel"
         :style="panelStyle"
         role="dialog"
@@ -139,8 +140,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useKindRadioStore } from '~/stores/kindRadioStore'
+import { computed, onUnmounted, ref, watch } from 'vue'
+import { useSlimeCityInstallStore } from '~/stores/slimeCityInstall'
+import {
+  isSlimeCityAppLaunch,
+  isSlimeCityInstallRoute,
+} from '~/utils/slimeCity/installIdentity'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import type {
   RadioAnnouncement,
@@ -155,6 +160,13 @@ const props = withDefaults(defineProps<{ header?: boolean }>(), {
 })
 const header = computed(() => props.header)
 const sound = useSlimeCitySoundStore()
+const route = useRoute()
+const install = useSlimeCityInstallStore()
+const standalone = computed(
+  () =>
+    isSlimeCityInstallRoute(route.path) &&
+    (install.active || isSlimeCityAppLaunch(route.path, route.query.app)),
+)
 
 /** Silas, 2026-12-01 PT: picking a channel shows a temporary now-playing card. */
 const NOW_PLAYING_MS = 5000
@@ -182,11 +194,8 @@ watch(
     }, NOW_PLAYING_MS)
   },
 )
-const kindRadio = useKindRadioStore()
-onMounted(() => kindRadio.claimPage())
 onUnmounted(() => {
   if (cardTimer) clearTimeout(cardTimer)
-  kindRadio.releasePage()
 })
 
 const open = ref(false)

@@ -365,13 +365,20 @@ const slimeToggle = readFileSync(
   new URL('../../components/slime-city-radio-toggle.vue', import.meta.url),
   'utf8',
 )
-assert.match(slimeToggle, /kindRadio\.claimPage\(\)/)
-assert.match(slimeToggle, /kindRadio\.releasePage\(\)/)
+assert.doesNotMatch(slimeToggle, /claimPage|releasePage/)
+assert.match(
+  slimeToggle,
+  /v-if="standalone"[\s\S]*?data-testid="slime-radio-dial"/,
+)
+assert.match(slimeToggle, /data-testid="slime-radio-now-playing"/)
 
 const dial = readFileSync(
   new URL('../../components/kind-radio/kind-radio-dial.vue', import.meta.url),
   'utf8',
 )
+assert.match(dial, /data-testid="kind-radio-slime-chiptunes"/)
+assert.match(dial, /data-testid="kind-radio-slime-off"/)
+assert.match(dial, /sound\.tuneRadio\(stationId\)/)
 assert.match(
   dial,
   /radio\.stationArt\(station\.id\)/,

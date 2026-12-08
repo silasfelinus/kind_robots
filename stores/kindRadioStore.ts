@@ -4,8 +4,8 @@
 // dial starts on the page's game-family station (or the listener's remembered
 // or pinned choice), never plays until the listener presses play, and keeps
 // playing across navigation. Generated stations play finished radio studio
-// entries; the Spotify station plays in Spotify's own embed. A page with its
-// own radio (Slime City) claims the airwaves and the global dial steps aside.
+// entries; the Spotify station plays in Spotify's own embed. Slime City
+// shares this player while retaining local synth and effects preferences.
 
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
@@ -60,7 +60,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   const entriesLoaded = ref(false)
   const nowPlaying = ref<TunerEntry | null>(null)
   const panelOpen = ref(false)
-  const pageClaims = ref(0)
+  const gameMuted = ref(false)
   const spotifyActive = ref(false)
   const initialized = ref(false)
   /** Painted art: art key (station id or world-<family>) to ArtImage id. */
@@ -107,7 +107,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     () => status.value === 'playing' || status.value === 'loading',
   )
   const listening = computed(() => active.value || spotifyActive.value)
-  const hidden = computed(() => pageClaims.value > 0)
   const spotifyCard = computed<KindRadioSpotifyCard | null>(() => {
     const station = tuned.value
     if (station?.source !== 'spotify' || !station.spotifyPlaylist) return null
@@ -184,7 +183,12 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   function followRoute(path: string, query: Record<string, unknown>): void {
     routeFamily.value = kindRadioFamilyForRoute(path, query)
     if (listening.value) return
-    tunedId.value = kindRadioDefaultStation(routeFamily.value, prefs.value)
+    const next = kindRadioDefaultStation(routeFamily.value, prefs.value)
+    if (next !== tunedId.value) {
+      stopAudio()
+      status.value = 'idle'
+      tunedId.value = next
+    }
   }
 
   function element(): HTMLAudioElement | null {
@@ -194,6 +198,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     if (audio) return audio
     const created = new Audio()
     created.preload = 'auto'
+    created.muted = gameMuted.value
     created.addEventListener('ended', () => {
       if (created.src.startsWith('data:')) return
       failures = 0
@@ -352,7 +357,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     )
     writePrefs()
     if (station.source === 'spotify') {
-      spotifyActive.value = true
+      spotifyActive.value = !gameMuted.value
       status.value = 'idle'
       return
     }
@@ -365,7 +370,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     const station = tuned.value
     if (!station) return
     if (station.source === 'spotify') {
-      spotifyActive.value = true
+      spotifyActive.value = !gameMuted.value
       return
     }
     if (audio && audioUrl && status.value === 'paused') {
@@ -431,15 +436,12 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     }
   }
 
-  /** A page with its own radio takes the airwaves while it is mounted. */
-  function claimPage(): void {
-    pageClaims.value += 1
-    panelOpen.value = false
-    if (listening.value) stop()
-  }
-
-  function releasePage(): void {
-    pageClaims.value = Math.max(0, pageClaims.value - 1)
+  /** Local game music/mute settings gate audio without changing radio volume. */
+  function setGameMuted(muted: boolean): void {
+    gameMuted.value = muted
+    if (audio) audio.muted = muted
+    // A third-party iframe cannot be reliably muted from our page.
+    if (muted && spotifyActive.value) stop()
   }
 
   function refreshEntries(): Promise<boolean> {
@@ -466,7 +468,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     families,
     active,
     listening,
-    hidden,
+    gameMuted,
     spotifyCard,
     art,
     initialize,
@@ -482,8 +484,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     stop,
     pinEverywhere,
     setVolume,
-    claimPage,
-    releasePage,
+    setGameMuted,
     refreshEntries,
   }
 })

@@ -153,7 +153,7 @@
             EFFECTS · {{ sound.effects ? 'ON' : 'OFF' }}
           </button>
         </fieldset>
-        <fieldset data-testid="slime-settings-radio">
+        <fieldset v-if="standalone" data-testid="slime-settings-radio">
           <legend>RADIO</legend>
           <button
             type="button"
@@ -277,6 +277,11 @@
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
+import { useSlimeCityInstallStore } from '~/stores/slimeCityInstall'
+import {
+  isSlimeCityAppLaunch,
+  isSlimeCityInstallRoute,
+} from '~/utils/slimeCity/installIdentity'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
 
@@ -290,6 +295,12 @@ const sound = useSlimeCitySoundStore()
 const coach = useSlimeCityTutorialStore()
 const route = useRoute()
 const inApp = Boolean(useRuntimeConfig().public.slimeCityApp)
+const install = useSlimeCityInstallStore()
+const standalone = computed(
+  () =>
+    isSlimeCityInstallRoute(route.path) &&
+    (install.active || isSlimeCityAppLaunch(route.path, route.query.app)),
+)
 const pvpRoute = computed(() => route.path === '/play/slime-city-pvp')
 const pvpBattle = computed(() => pvpRoute.value && !!pvp.duel?.board)
 /** A fight is on screen: a PvP board, or a Clash on the main game page. */
@@ -347,7 +358,7 @@ watch(open, (isOpen) => {
   if (isOpen) {
     placePanel()
     settingsPane.value = 'game'
-    void sound.loadRadio()
+    if (standalone.value) void sound.loadRadio()
   }
 })
 watch(

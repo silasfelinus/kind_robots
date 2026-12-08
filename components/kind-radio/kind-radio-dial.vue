@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!radio.hidden" class="kind-radio" data-testid="kind-radio">
+  <div class="kind-radio" data-testid="kind-radio">
     <button
       ref="dialButton"
       type="button"
@@ -17,7 +17,13 @@
       @click="togglePanel"
     >
       <Icon
-        name="kind-icon:boombox"
+        :name="
+          slimePage
+            ? sound.sound
+              ? 'kind-icon:volume-high'
+              : 'kind-icon:volume'
+            : 'kind-icon:boombox'
+        "
         class="h-5 w-5 xl:h-7 xl:w-7"
         :class="{ 'kind-radio-pulse': radio.listening }"
       />
@@ -83,7 +89,7 @@
               class="btn btn-circle btn-primary btn-sm"
               :aria-label="radio.listening ? 'Pause' : 'Play'"
               data-testid="kind-radio-play"
-              @click="radio.togglePlay()"
+              @click="togglePlayback"
             >
               <Icon
                 :name="radio.listening ? 'kind-icon:pause' : 'kind-icon:play'"
@@ -134,6 +140,40 @@
               @input="onVolume"
             />
           </label>
+        </div>
+
+        <div
+          v-if="slimePage"
+          class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 px-3 py-2"
+          data-testid="kind-radio-slime-controls"
+        >
+          <SlimeCitySoundToggle />
+          <button
+            type="button"
+            class="btn btn-xs"
+            :aria-pressed="sound.radioIdle === 'chiptunes'"
+            data-testid="kind-radio-slime-chiptunes"
+            @click="sound.tuneRadio(null, 'chiptunes')"
+          >
+            Chiptunes
+          </button>
+          <button
+            type="button"
+            class="btn btn-xs"
+            :aria-pressed="sound.radioIdle === 'off'"
+            data-testid="kind-radio-slime-off"
+            @click="sound.tuneRadio(null, 'off')"
+          >
+            Off
+          </button>
+          <button
+            type="button"
+            class="btn btn-xs"
+            :aria-pressed="sound.effects"
+            @click="sound.setEffects(!sound.effects)"
+          >
+            Effects {{ sound.effects ? 'on' : 'off' }}
+          </button>
         </div>
 
         <p
@@ -207,7 +247,7 @@
                   :aria-label="`${station.name}: ${station.tagline} ${stationNote(station.id, station.host)}`"
                   :title="station.sound"
                   :data-testid="`kind-radio-station-${station.id}`"
-                  @click="radio.tune(station.id)"
+                  @click="tuneStation(station.id)"
                 >
                   <img
                     v-if="radio.stationArt(station.id)"
@@ -332,10 +372,17 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useKindRadioStore } from '~/stores/kindRadioStore'
+import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import { radioReadinessLabel } from '~/utils/kindRadio/readiness'
 
 const radio = useKindRadioStore()
 const route = useRoute()
+const sound = useSlimeCitySoundStore()
+const slimePage = computed(() =>
+  ['/play/slime-city', '/play/slime-city-pvp', '/admin/slime-city'].includes(
+    route.path.replace(/\/+$/, ''),
+  ),
+)
 const dialButton = ref<HTMLButtonElement | null>(null)
 const panelStyle = ref<Record<string, string>>({})
 const openFamily = ref<string | null>(null)
@@ -398,6 +445,19 @@ const dialLabel = computed(() => {
   }
   return `Kind Radio: tuned to ${name}. Open the station list`
 })
+
+function tuneStation(stationId: string): void {
+  if (slimePage.value) sound.tuneRadio(stationId)
+  else radio.tune(stationId)
+}
+
+function togglePlayback(): void {
+  if (slimePage.value && !radio.listening) {
+    sound.setSound(true)
+    sound.setMusic(true)
+  }
+  radio.togglePlay()
+}
 
 function comingSoon(stationId: string): boolean {
   return radio.entriesLoaded && !radio.onAir.has(stationId)

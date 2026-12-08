@@ -141,6 +141,64 @@ export function sfxSamples(sfx: RadioSfx): Float32Array {
       out.set(ding, clunkLength)
       return out
     }
+    case 'wind':
+    case 'crowd':
+    case 'gavel': {
+      const seconds = sfx === 'wind' ? 2.4 : sfx === 'crowd' ? 1.8 : 0.3
+      const length = Math.round(seconds * RADIO_SAMPLE_RATE)
+      const out = new Float32Array(length)
+      const noise = seededNoise(sfx === 'wind' ? 23 : sfx === 'crowd' ? 31 : 43)
+      let low = 0
+      for (let i = 0; i < length; i++) {
+        const t = i / RADIO_SAMPLE_RATE
+        low = low * 0.92 + noise() * 0.08
+        const wave =
+          sfx === 'wind'
+            ? low * (0.6 + 0.3 * Math.sin(2 * Math.PI * 0.7 * t))
+            : sfx === 'crowd'
+              ? low * 0.45 + noise() * 0.12
+              : (noise() * 0.55 + Math.sin(2 * Math.PI * 180 * t) * 0.25) *
+                Math.exp(-18 * t)
+        out[i] = wave * envelope(i, length, 0.003, 0.12)
+      }
+      return out
+    }
+    case 'coin-drop':
+      return tones(
+        [
+          { freq: 1760, seconds: 0.09 },
+          { freq: 1320, seconds: 0.1 },
+          { freq: 2217, seconds: 0.28 },
+        ],
+        0.24,
+      )
+    case 'laser': {
+      const length = Math.round(0.45 * RADIO_SAMPLE_RATE)
+      const out = new Float32Array(length)
+      let phase = 0
+      for (let i = 0; i < length; i++) {
+        const freq = 2200 * Math.exp(-4 * (i / length)) + 100
+        phase += (2 * Math.PI * freq) / RADIO_SAMPLE_RATE
+        out[i] = Math.sin(phase) * 0.25 * envelope(i, length, 0.005, 0.08)
+      }
+      return out
+    }
+    case 'organ-sting': {
+      const length = Math.round(1.1 * RADIO_SAMPLE_RATE)
+      const out = new Float32Array(length)
+      for (let i = 0; i < length; i++) {
+        const t = i / RADIO_SAMPLE_RATE
+        const chord = [130.81, 155.56, 185].reduce(
+          (sum, freq) =>
+            sum +
+            Math.sin(2 * Math.PI * freq * t) +
+            0.35 * Math.sin(4 * Math.PI * freq * t),
+          0,
+        )
+        out[i] = chord * 0.12 * envelope(i, length, 0.02, 0.3)
+      }
+      return out
+    }
     case 'pause':
       return new Float32Array(Math.round(0.8 * RADIO_SAMPLE_RATE))
   }

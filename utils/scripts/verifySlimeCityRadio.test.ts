@@ -6,6 +6,7 @@ import {
   normalizeEntryFields,
   normalizeScript,
   RADIO_LIMITS,
+  RADIO_SFX,
   RADIO_SONG_PRIORITY,
   scriptCharacters,
   toAceLyrics,
@@ -14,11 +15,16 @@ import {
 } from '../slimeCity/radio/doc'
 import { RADIO_SEEDS } from '../slimeCity/radio/seeds'
 import { RADIO_STATION_IDS, RADIO_STATIONS } from '../slimeCity/radio/stations'
-import { RADIO_VOICE_BY_ID, RADIO_VOICES } from '../slimeCity/radio/voices'
+import {
+  RADIO_TTS_VOICES,
+  RADIO_VOICE_BY_ID,
+  RADIO_VOICES,
+} from '../slimeCity/radio/voices'
 import {
   assembleWav,
   RADIO_SAMPLE_RATE,
   sfxPcm,
+  sfxSamples,
   silence,
   wavDurationSeconds,
 } from '../slimeCity/radio/wav'
@@ -186,6 +192,54 @@ for (const sfx of [
   'pause',
 ] as const) {
   assert.ok(sfxPcm(sfx).length > 1000, `${sfx} has audio`)
+}
+
+for (const id of [
+  'amibot',
+  'night-archivist',
+  'albina',
+  'projectionist',
+  'badge-desk',
+  'badge-desk-runner',
+  'badge-desk-clerk',
+  'padre-carrion',
+  'deacon-clapper',
+  'gale',
+  'river-croc',
+  'wandering-narrator',
+  'auctioneer-dillo',
+  'initials-aaa',
+  'change-machine',
+  'plumber',
+  'cats-desk',
+  'couch-crew',
+  'ship-computer',
+  'dj-redshift',
+  'fen',
+  'juniper',
+  'agnes',
+  'remy',
+  'whispering-commentator',
+  'shuffler',
+  'mc-decklist',
+  'pick-desk',
+  'bard-of-bad-odds',
+]) {
+  const card = RADIO_VOICE_BY_ID[id]
+  assert.ok(card, `${id}: recurring Kind Radio host needs a voice card`)
+  assert.ok(RADIO_TTS_VOICES.includes(card.voice))
+  assert.ok(card.instructions.length > 40)
+  assert.deepEqual(normalizeScript([{ speaker: id, text: 'On air' }]), [
+    { speaker: id, text: 'On air' },
+  ])
+}
+for (const sfx of RADIO_SFX) {
+  const samples = sfxSamples(sfx)
+  assert.ok(samples.length > 0)
+  assert.ok(samples.every((sample) => Number.isFinite(sample)))
+  if (sfx !== 'pause') assert.ok(samples.some((sample) => sample !== 0))
+  assert.deepEqual(sfxPcm(sfx), sfxPcm(sfx), `${sfx}: deterministic audio`)
+  assert.deepEqual(normalizeScript([{ sfx }]), [{ sfx }])
 }
 
 // ---- in-game audio and radio control

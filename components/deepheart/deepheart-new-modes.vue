@@ -219,6 +219,7 @@
                 <img :src="art(delver.artKey)" :alt="delver.name" />
                 <strong>{{ delver.name }}</strong>
                 <small>{{ delver.signature.name }} · {{ delver.signature.effects.map((effect) => '+' + effect.amount + ' ' + effect.resource).join(' · ') }}</small>
+                <small>2 × {{ V6_STAPLES[delver.crewClass].name }}</small>
                 <small>{{ passiveText(delver.passive.key, delver.passive.amount) }}</small>
               </button>
             </section>
@@ -653,7 +654,7 @@ function recapArt(seatId: string) {
 function recapName(seatId: string) {
   if (seatId === ownSeat.value) return 'You'
   const hero = board.value?.players.find((player) => player.id === seatId)?.hero
-  return DELVE_HEROES.find((entry) => entry.id === hero)?.name ?? 'Rival'
+  return CHARACTERS.find((entry) => entry.id === hero)?.name ?? 'Rival'
 }
 watch(
   () => onlineMatch.value?.id,
@@ -734,7 +735,7 @@ function actionCue(command: string) {
   emit('cue', newDelveActionCue(command, outcome))
 }
 const sceneArt = computed(() =>
-  art(record.value || onlineBoard.value ? 'room:fight' : 'premise'),
+  art((record.value || onlineBoard.value) && !board.value?.classDraft ? 'room:fight' : 'premise'),
 )
 const family = (id: string) =>
   V6_PLAYABLE_FAMILIES.find((entry) => entry.id === id)!

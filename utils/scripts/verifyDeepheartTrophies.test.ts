@@ -41,6 +41,12 @@ import {
   V6_MERCHANT,
   V6_STAPLES,
 } from '../deepheart/deckbuilding/v6Catalog'
+import {
+  playV6CrewCard,
+  v6Deck,
+  v6Delver,
+  V6_CLASSES,
+} from '../deepheart/deckbuilding/v6Crew'
 import { deepheartArtSrc } from '../deepheart/renderedArt'
 import {
   applyHumanCommand,
@@ -87,8 +93,6 @@ for (const layer of V6_DUNGEON) {
 for (const encounter of V6_ENCOUNTERS) {
   assert.ok(deepheartArtSrc(encounter.artKey), encounter.id + ' art')
 }
-
-import { v6Deck, v6Delver, V6_CLASSES } from '../deepheart/deckbuilding/v6Crew'
 
 for (const seats of [2, 3, 4]) {
   const config: MatchConfig = {
@@ -144,6 +148,18 @@ for (const seats of [2, 3, 4]) {
   }
   assert.equal(competitiveRulesFor(config), v6)
   assert.equal(v6.playerView(state, 'p0').classDraft, null)
+}
+
+{
+  let deck = v6Deck.create('passive', 12, ['v6-blade', 'v6-blade'])
+  deck = playV6CrewCard(deck, deck.zones.hand[0]!.id, ['brannoc'])
+  assert.equal(deck.attack, 4)
+  assert.equal(deck.actions, 1, 'v6 weapons do not consume actions')
+  deck = playV6CrewCard(deck, deck.zones.hand[0]!.id, ['brannoc'])
+  assert.equal(deck.attack, 7, 'crew passive triggers only on first weapon')
+  deck = v6Deck.endTurn(v6Deck.advance(v6Deck.advance(deck)))
+  deck = playV6CrewCard(deck, deck.zones.hand[0]!.id, ['brannoc'])
+  assert.equal(deck.attack, 4, 'crew passive resets each turn')
 }
 
 const engine = deckEngine(COMPETITIVE_FAMILIES)

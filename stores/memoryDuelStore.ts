@@ -16,8 +16,13 @@ import {
   type DuelState,
 } from '~/utils/memoryDungeon/duels'
 import { useQuestStore } from '~/stores/questStore'
+import { useMemoryProfileStore } from '~/stores/memoryProfileStore'
+import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
 
 export const MEMORY_DUEL_STORAGE_KEY = 'memory-dungeon-duels-v1'
+
+/** Companion experience for a won duel, by what was at stake. */
+const DUEL_XP = { threat: 1, guardian: 2, climax: 3 } as const
 
 interface DuelSave {
   version: 1
@@ -93,6 +98,11 @@ export const useMemoryDuelStore = defineStore('memoryDuel', () => {
       restored && restored.combat.outcome === 'fighting' ? restored : null
   }
 
+  /** Rowan's chosen ally travels with him into every world's duels. */
+  function activeCompanion() {
+    return useMemoryWorldStore().state.party.active
+  }
+
   function isWon(key: string): boolean {
     return won.value.includes(key)
   }
@@ -106,7 +116,11 @@ export const useMemoryDuelStore = defineStore('memoryDuel', () => {
     if (isWon(request.key) || turnLocked.value) return
     if (active.value?.key === request.key) return
     epoch++
-    active.value = startDuel(request, Math.floor(Math.random() * 2 ** 31))
+    active.value = startDuel(
+      request,
+      Math.floor(Math.random() * 2 ** 31),
+      useMemoryProfileStore().tuning(activeCompanion()),
+    )
     shown.value = []
     pick.value = null
     lastResult.value = null
@@ -134,6 +148,10 @@ export const useMemoryDuelStore = defineStore('memoryDuel', () => {
       if (!won.value.includes(duel.key)) won.value = [...won.value, duel.key]
       note.value = `${duel.foe.name} gives way. The choice is yours now.`
       useQuestStore().record('memory-dungeon', 'duel-won')
+      useMemoryProfileStore().grantCompanionXp(
+        activeCompanion(),
+        DUEL_XP[duel.stakes],
+      )
     } else {
       losses.value = {
         ...losses.value,

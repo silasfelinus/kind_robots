@@ -221,6 +221,18 @@
                 {{ line }}
               </li>
             </ul>
+            <div
+              class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#87c6ae]/40 pt-3"
+            >
+              <memory-dungeon-new-game-plus
+                trigger-class="md-ngp-pill"
+                :show-hint="false"
+              />
+              <p class="text-xs text-[#d8ecd9]">
+                Other endings are still waiting. Begin again with your
+                companions' levels and one more keepsake.
+              </p>
+            </div>
           </div>
           <div
             v-else-if="collision.completed"
@@ -325,6 +337,7 @@
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
+import MemoryDungeonNewGamePlus from '~/components/memory-dungeon/new-game-plus.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import MemoryDungeonDuelGate from '~/components/memory-dungeon/duel-gate.vue'
 import { siteDuel } from '~/utils/memoryDungeon/duelSites'

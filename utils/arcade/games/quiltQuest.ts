@@ -1635,8 +1635,64 @@ class QuiltQuest implements ArcadeGameInstance {
     this.recount()
   }
 
+  /** Move a short section of a sewn seam across its cloth, retaining the two end joins.
+   * No active stitch, island, foe or button is consumed by the moving belt. */
   private conveyNeedle() {
     const sign = Math.floor(this.blockTicks / 240) % 2 ? -1 : 1
+    const destination = sign > 0 ? OPEN : FILLED
+    const source = sign > 0 ? FILLED : OPEN
+    const candidates: Array<{ c: number; r: number; dx: number; dy: number }> = []
+    for (let r = 2; r < ROWS - 2; r++)
+      for (let c = 2; c < COLS - 2; c++) {
+        if (this.cell(c, r) !== EDGE) continue
+        for (const [dx, dy] of DIRS) {
+          const segment = [-1, 0, 1].every((i) => {
+            const x = c - dy * i
+            const y = r + dx * i
+            return (
+              this.cell(x, y) === EDGE &&
+              this.cell(x + dx, y + dy) === destination &&
+              this.cell(x - dx, y - dy) === source &&
+              [0, 1, -1].every((j) => {
+                const n = this.idx(x + dx * j, y + dy * j)
+                return this.cloth[n] === 1 && !this.island[n]
+              })
+            )
+          })
+          if (!segment) continue
+          const near = (x: number, y: number) => Math.hypot(x - c, y - r) < 4
+          if (
+            [...this.tangles, ...this.tanglets].some((foe) => near(foe.x, foe.y)) ||
+            this.buttons.some((button) => near(button.c, button.r)) ||
+            this.sparks.some((spark) => near(spark.c, spark.r))
+          ) continue
+          candidates.push({ c, r, dx, dy })
+        }
+      }
+    candidates.sort((a, b) =>
+      Math.hypot(a.c - this.c, a.r - this.r) - Math.hypot(b.c - this.c, b.r - this.r),
+    )
+    const belt = candidates[0]
+    if (belt) {
+      const { c, r, dx, dy } = belt
+      const centre = this.idx(c, r)
+      this.cells[centre] = source
+      this.colors[centre] = source === FILLED
+        ? this.colors[this.idx(c - dx, r - dy)]!
+        : 0
+      for (const i of [-1, 0, 1]) {
+        const n = this.idx(c + dx - dy * i, r + dy + dx * i)
+        this.cells[n] = EDGE
+        this.colors[n] = 0
+      }
+      if (this.c === c && this.r === r) {
+        this.c += dx
+        this.r += dy
+      }
+      this.patchCount++
+      this.recount()
+    }
+    // Between moving segments the binding still carries the needle along the edge.
     const directions = sign > 0 ? DIRS : [...DIRS].reverse()
     const step = directions.find(
       ([dx, dy]) => this.cell(this.c + dx, this.r + dy) === EDGE,

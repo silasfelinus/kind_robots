@@ -1272,3 +1272,41 @@ console.log(
 console.log(
   'Quilt Quest: distinct endings, credits, persisted completion and Double Stitch restart',
 )
+
+{
+  type BeltProbe = Probe & {
+    startCampaign(): void
+    conveyNeedle(): void
+    blockTicks: number
+    bossPhase: number
+    colors: Uint8Array
+  }
+  const g = make(89) as BeltProbe
+  g.startCampaign()
+  g.startLevel(30)
+  g.bossPhase = 2
+  g.blockTicks = 24
+  g.sparks = []
+  g.buttons = []
+  g.tangles = []
+  g.tanglets = []
+  // Build a controlled straight section of interior seam on the authored star.
+  for (let r = 20; r <= 30; r++)
+    for (let c = 25; c <= 35; c++) {
+      const n = idx(c, r)
+      g.cloth[n] = 1
+      g.cells[n] = c < 30 ? FILLED : c === 30 ? EDGE : OPEN
+      g.colors[n] = c < 30 ? 1 : 0
+    }
+  g.c = 30
+  g.r = 25
+  const score = g.score
+  g.conveyNeedle()
+  assert.equal(g.cell(30, 25), FILLED, 'old seam centre moved')
+  assert.equal(g.cell(31, 25), EDGE, 'new seam is live')
+  assert.equal(g.cell(g.c, g.r), EDGE, 'needle remains on the joined belt')
+  assert.equal(g.score, score, 'moving cloth never awards points')
+  assert.equal(g.cell(30, 24), EDGE, 'first end join remains')
+  assert.equal(g.cell(30, 26), EDGE, 'second end join remains')
+}
+console.log('Quilt Quest: moving seam geometry, joined endpoints and safe needle carry')

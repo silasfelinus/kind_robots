@@ -326,7 +326,8 @@ export function readSave(raw: unknown): GhostSave | null {
   const act = ACTS.find((a) => a.id === r.act)
   if (!act) return null
   if (!count(r.score, 99_999_999) || !count(r.lives, 99)) return null
-  if (typeof r.weapon !== 'string' || !(r.weapon in WEAPONS)) return null
+  if (typeof r.weapon !== 'string' || !Object.hasOwn(WEAPONS, r.weapon))
+    return null
   if (!Array.isArray(r.relics)) return null
   const known = new Set(
     ACTS.flatMap((a) => [

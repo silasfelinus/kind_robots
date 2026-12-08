@@ -569,17 +569,46 @@ console.log(
     assert.deepEqual(campaignKeysFor(slug), [slug])
     assert.ok(isArcadeCloudKey(slug))
     assert.equal(await parseArcadeCloudSave(slug, { v: 999 }), null)
-    assert.equal(await parseArcadeCloudSave(slug, { v: 1, payload: 'x'.repeat(9000) }), null)
+    assert.equal(
+      await parseArcadeCloudSave(slug, { v: 1, payload: 'x'.repeat(9000) }),
+      null,
+    )
   }
-  for (const slug of ['kind-pinball', 'zuzu-pinball', 'crate-stack-shuffle', 'lamp-lighter-run', 'dune-digger-dash', 'not-a-cabinet']) {
+  for (const slug of [
+    'kind-pinball',
+    'zuzu-pinball',
+    'crate-stack-shuffle',
+    'lamp-lighter-run',
+    'dune-digger-dash',
+    'not-a-cabinet',
+  ]) {
     assert.deepEqual(campaignKeysFor(slug), [])
     assert.equal(isArcadeCloudKey(slug), false)
   }
-  const quilt = await parseArcadeCloudSave('quilt-quest', { v: 1, completed: 63, golden: 1, run: { level: 7, score: 12000, lives: 3, thimbles: 0, nextMult: 1 } })
+  const quilt = await parseArcadeCloudSave('quilt-quest', {
+    v: 1,
+    completed: 63,
+    golden: 1,
+    run: { level: 7, score: 12000, lives: 3, thimbles: 0, nextMult: 1 },
+  })
   assert.ok(quilt)
-  const rain = await parseArcadeCloudSave('rain-catcher', { v: 2, medals: [1, 0, 0, 0, 0, 0], dailyDate: '2026-12-08', dailyBest: 1200 })
-  assert.deepEqual(rain, { v: 2, medals: [1, 0, 0, 0, 0, 0], dailyDate: '2026-12-08', dailyBest: 1200 })
-  const garden = await parseArcadeCloudSave('glitch-garden', { v: 1, reached: 2, trowels: [] })
+  const rain = await parseArcadeCloudSave('rain-catcher', {
+    v: 2,
+    medals: [1, 0, 0, 0, 0, 0],
+    dailyDate: '2026-12-08',
+    dailyBest: 1200,
+  })
+  assert.deepEqual(rain, {
+    v: 2,
+    medals: [1, 0, 0, 0, 0, 0],
+    dailyDate: '2026-12-08',
+    dailyBest: 1200,
+  })
+  const garden = await parseArcadeCloudSave('glitch-garden', {
+    v: 1,
+    reached: 2,
+    trowels: [],
+  })
   assert.ok(garden)
   assert.equal(ghostSlotKey(0), 'zuzu-ghost-trail')
   assert.equal(ghostSlotKey(2), 'zuzu-ghost-trail-s3')
@@ -634,13 +663,21 @@ console.log(
   assert.ok(ghostSave)
   first.record('alice', 'alice', ghost, ghostSave)
   await first.sync('alice', 'alice', ghost)
-  for (const [slug, save] of [['quilt-quest', quilt], ['rain-catcher', rain], ['glitch-garden', garden]] as const) {
+  for (const [slug, save] of [
+    ['quilt-quest', quilt],
+    ['rain-catcher', rain],
+    ['glitch-garden', garden],
+  ] as const) {
     first.record('alice', 'alice', slug, save)
     await first.sync('alice', 'alice', slug)
   }
   const device = make(new Map<string, unknown>())
   device.select('alice')
-  for (const [slug, save] of [['quilt-quest', quilt], ['rain-catcher', rain], ['glitch-garden', garden]] as const) {
+  for (const [slug, save] of [
+    ['quilt-quest', quilt],
+    ['rain-catcher', rain],
+    ['glitch-garden', garden],
+  ] as const) {
     await device.sync('alice', 'alice', slug)
     assert.deepEqual(device.load('alice', slug), save)
   }

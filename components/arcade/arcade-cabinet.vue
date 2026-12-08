@@ -828,7 +828,10 @@ import {
   type SpectrumRankedMode,
 } from '~/utils/arcade/leaderboard'
 import { masteryLine, masteryProgress } from '~/utils/arcade/mastery'
-import { campaignKeysFor, ghostSlotSummary } from '~/utils/arcade/campaignCloudKeys'
+import {
+  campaignKeysFor,
+  ghostSlotSummary,
+} from '~/utils/arcade/campaignCloudKeys'
 import {
   ARCADE_COMMS,
   ARCADE_DIFFICULTIES,

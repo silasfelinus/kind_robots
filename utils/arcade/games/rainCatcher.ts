@@ -213,7 +213,11 @@ export function readRainCloudSave(raw: unknown) {
     ...(medals.some(Boolean) ? { medals } : {}),
     ...(dailyDate ? { dailyDate, dailyBest } : {}),
   }
-  return checkpoint ? { ...checkpoint, ...records } : Object.keys(records).length ? { v: 2, ...records } : null
+  return checkpoint
+    ? { ...checkpoint, ...records }
+    : Object.keys(records).length
+      ? { v: 2, ...records }
+      : null
 }
 
 export const RAIN_CURVES = {

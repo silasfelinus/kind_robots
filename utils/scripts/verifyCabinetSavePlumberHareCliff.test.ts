@@ -22,6 +22,7 @@ import {
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { climbApricotHareChain, shaftHares } from './savePlumberApricotRoute'
 
 const options = {
   rng: () => 0.5,
@@ -34,8 +35,6 @@ const apricot = CAMPAIGN[apricotIndex]!
 const FLOOR = CLIFF.shaft.floor * TILE
 const LEDGE = CLIFF.ledge.row * TILE
 const TOP = CLIFF.cliff.top * TILE
-/** Past this a basin hare sits too near the doorway to walk around. */
-const DOOR_EDGE = (CLIFF.wall.col - 1.6) * TILE
 
 function startRun(power: PlumberPower | null) {
   const run = new PlumberRun(options, { customLevel: apricot })
@@ -63,14 +62,6 @@ function place(run: PlumberRun, col: number, standRow: number) {
   run.hero.vy = 0
   for (let i = 0; i < 20; i++) frame(run)
   assert.ok(run.ground)
-}
-function shaftHares(run: PlumberRun) {
-  return run.foes.filter(
-    (foe) =>
-      foe.kind === 'spring-hare' &&
-      foe.x > CLIFF.step.to * TILE &&
-      foe.x < CLIFF.cliff.from * TILE,
-  )
 }
 /** Her highest feet (smallest y) over one full held jump straight up. */
 function jumpPeakFeet(run: PlumberRun) {
@@ -154,79 +145,12 @@ function jumpPeakFeet(run: PlumberRun) {
   )
 }
 
-/**
- * Real-input chain from the checkpoint: walk into the shaft, jump and steer
- * onto the hare of her tier, ride each bounce straight up through the ledge
- * and, from the second, steer onto the cliff top.
- */
-function climbChain(run: PlumberRun) {
-  place(run, CLIFF.checkpoint.col, CLIFF.checkpoint.row)
-  const hares = shaftHares(run)
-  assert.equal(hares.length, 2)
-  let bounces = 0
-  let sprung = false
-  for (let t = 0; t < 3000; t++) {
-    const hero = run.hero
-    if (run.ground && feet(run) === TOP) break
-    const tierFeet = feet(run) <= LEDGE ? LEDGE : FLOOR
-    const hare = hares.find(
-      (foe) => foe.state !== 'gone' && Math.abs(foe.y - tierFeet) < 72,
-    )
-    const held: ArcadeButton[] = []
-    const pressed: ArcadeButton[] = []
-    const inBasin = hero.x < CLIFF.shaft.from * TILE
-    const entering = hero.x < (CLIFF.shaft.from + 0.6) * TILE
-    const doorX = (CLIFF.shaft.from + 1) * TILE
-    // A hare tucked against the doorway is jumped from its left; one behind
-    // her is left behind (it follows her into the shaft).
-    const blocking = hare && hare.x > hero.x - 4 && hare.x > DOOR_EDGE
-    const gap = hare ? Math.abs(hare.x - hero.x) : Infinity
-    // Jump just after her hare lands: it rests a full second, longer than
-    // she is airborne, so she comes down on it.
-    const rested = hare && hare.vy === 0 && hare.timer > 48
-    if (run.ground && entering && !blocking) held.push('right')
-    else if (run.ground) {
-      // About to hop at her: step back so it lands short.
-      const winding = hare && hare.vy === 0 && hare.timer < 24 && gap < 64
-      if (rested && gap < 26) {
-        pressed.push('a')
-        held.push('a')
-      } else if (rested && gap > 22)
-        held.push(hare.x > hero.x ? 'right' : 'left')
-      else if (winding && !inBasin)
-        held.push(hare.x > hero.x ? 'left' : 'right')
-    } else {
-      held.push('a')
-      let target: number
-      if (sprung)
-        target =
-          feet(run) < LEDGE - 4
-            ? (CLIFF.cliff.from + 2) * TILE
-            : inBasin && blocking
-              ? hare.x - 30
-              : (CLIFF.shaft.from + 2) * TILE
-      else if (inBasin && blocking) target = hare.x - 30
-      else if (inBasin) target = doorX
-      else target = hare?.x ?? hero.x
-      if (Math.abs(target - hero.x) > 3)
-        held.push(target > hero.x ? 'right' : 'left')
-    }
-    const before = hero.vy
-    frame(run, held, pressed)
-    if (run.hero.vy < -10.5 && before >= 0) {
-      bounces++
-      sprung = true
-    }
-    if (run.ground) sprung = false
-  }
-  return bounces
-}
-
 // 3. The chain: with Springstep and without it (the shared moveset).
 for (const power of ['springstep', null] as const) {
   const run = startRun(power)
   const tokens = run.tokens
-  const bounces = climbChain(run)
+  place(run, CLIFF.checkpoint.col, CLIFF.checkpoint.row)
+  const { bounces } = climbApricotHareChain(run)
   assert.ok(run.ground, `${power ?? 'plain'}: she stands on the cliff`)
   assert.equal(feet(run), TOP, `${power ?? 'plain'}: hare chain tops the cliff`)
   assert.ok(bounces >= 2, `${power ?? 'plain'}: ${bounces} hare bounces`)
@@ -240,9 +164,13 @@ for (const power of ['springstep', null] as const) {
     'the Test checkpoint is reached',
   )
   // Over the cliff and down the far side, toward the goal.
-  for (let i = 0; i < 400 && run.hero.x < 263 * TILE; i++) frame(run, ['right'])
+  for (let i = 0; i < 400 && run.hero.x < (CLIFF.cliff.to + 8) * TILE; i++)
+    frame(run, ['right'])
   for (let i = 0; i < 60; i++) frame(run)
-  assert.ok(run.hero.x >= 262 * TILE, 'she carries on past the cliff')
+  assert.ok(
+    run.hero.x >= (CLIFF.cliff.to + 7) * TILE,
+    'she carries on past the cliff',
+  )
   assert.ok(run.ground)
   assert.ok(run.tokens >= tokens + 3, 'the cliff-top coins are collected')
   assert.equal(run.hearts, 3)

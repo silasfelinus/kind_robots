@@ -35,7 +35,36 @@ export const MEMORY_PROGRESS_KEYS = [
   'memoryDungeonHighScore',
   'memoryDungeonFinishedRunsV1',
   'memory-dungeon-duels-v1',
+  'memory-dungeon-profile-v1',
 ] as const
+
+/**
+ * What New Game+ carries into the next run (Silas, 2026-12-08 PT: "yes, new
+ * game +"): remembered endings and finished runs, collected gallery faces,
+ * medals and Earth photographs, deck and card-back choices, manual
+ * checkpoints, and the profile with companion levels. Everything else is the
+ * run itself and starts over.
+ */
+export const MEMORY_NEW_GAME_PLUS_KEEPS: readonly MemoryProgressKey[] = [
+  'memoryDungeonManualCheckpointsV1',
+  'memoryDungeonDeckChoiceV1',
+  'memoryDungeonCardBackV1',
+  'memoryDungeonRealmGalleryUnlocksV1',
+  'memoryDungeonAchievementsV1',
+  'memoryDungeonEarnedEndingsV1',
+  'memoryDungeonEarthUnlockArchiveV1',
+  'memoryDungeonHighScore',
+  'memoryDungeonFinishedRunsV1',
+  'memory-dungeon-profile-v1',
+]
+
+export type MemoryProgressKey = (typeof MEMORY_PROGRESS_KEYS)[number]
+
+/** The keys a New Game+ clears: every progress key it does not keep. */
+export const MEMORY_NEW_GAME_PLUS_CLEARS: readonly MemoryProgressKey[] =
+  MEMORY_PROGRESS_KEYS.filter(
+    (key) => !MEMORY_NEW_GAME_PLUS_KEEPS.includes(key),
+  )
 
 export const MEMORY_RESET_PHRASE = 'RESET'
 
@@ -51,10 +80,28 @@ export function resetMemoryProgress(
   confirmation: string,
 ): MemoryResetResult {
   if (confirmation !== MEMORY_RESET_PHRASE) return 'not-confirmed'
+  return removeProgressKeys(storage, MEMORY_PROGRESS_KEYS)
+}
+
+/**
+ * Clear the run for New Game+, keeping MEMORY_NEW_GAME_PLUS_KEEPS. Same
+ * snapshot-and-roll-back guarantee as a full reset; the caller bumps the
+ * profile's cycle and reloads the page.
+ */
+export function clearForNewGamePlus(
+  storage: ResetStorage | null,
+): MemoryResetResult {
+  return removeProgressKeys(storage, MEMORY_NEW_GAME_PLUS_CLEARS)
+}
+
+function removeProgressKeys(
+  storage: ResetStorage | null,
+  keys: readonly string[],
+): MemoryResetResult {
   if (!storage) return 'unavailable'
   const previous = new Map<string, string>()
   try {
-    for (const key of MEMORY_PROGRESS_KEYS) {
+    for (const key of keys) {
       const raw = storage.getItem(key)
       if (raw !== null) previous.set(key, raw)
     }
@@ -63,7 +110,7 @@ export function resetMemoryProgress(
   }
   try {
     for (const key of previous.keys()) storage.removeItem(key)
-    if (MEMORY_PROGRESS_KEYS.some((key) => storage.getItem(key) !== null))
+    if (keys.some((key) => storage.getItem(key) !== null))
       throw new Error('Local progress still exists')
     return 'reset'
   } catch {

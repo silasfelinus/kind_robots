@@ -15,7 +15,11 @@
 <template>
   <div
     class="cxh"
-    :class="{ open: isOpen, holding: big !== null || !!inspectCard }"
+    :class="{
+      open: isOpen,
+      holding: big !== null || !!inspectCard,
+      cycling: big !== null && cards.length > 1,
+    }"
     :style="{ '--fan-count': Math.max(1, cards.length) }"
     data-testid="clash-hand"
   >
@@ -74,6 +78,7 @@
             :card-id="cardId"
             :glossary-interactive="big === index && !drag?.moved"
             :pick="held === index ? choicePick : undefined"
+            :peek-powers="big !== index"
             :level="
               big === index && previewLevel
                 ? previewLevel
@@ -565,9 +570,12 @@ function tap(index: number): void {
     calc(var(--W) * 1.4),
     calc((100cqh - 6rem) * 2 / 3),
     90cqw,
+    calc(100cqw - 2 * var(--cycle-reserve, 0rem)),
     var(--selected-max-W, 100cqw)
   );
   --big-y: -0.5rem;
+  --cycle-width: clamp(2.75rem, 7cqmin, 3.5rem);
+  --held-edge: 0.6rem;
   /* A parent may raise the docked big card (and its tabs and Back) by this. */
   --dock-lift: 0rem;
   --rest: 1.4;
@@ -588,6 +596,10 @@ function tap(index: number): void {
   overflow: clip;
   pointer-events: none;
   z-index: 6;
+}
+.cxh.cycling {
+  --cycle-reserve: calc(var(--cycle-width) + 0.4rem);
+  --held-edge: calc(var(--cycle-reserve) + var(--held-reach, 0rem));
 }
 .cxh-fan {
   position: absolute;
@@ -897,13 +909,15 @@ function tap(index: number): void {
 */
 .cxh .cxh-card.big.held-dock:not(.dragging) {
   --x: calc(
-    50cqw - 0.6rem - var(--selected-W) / 2 + var(--held-reach, 0rem) +
+    50cqw - var(--held-edge) - var(--selected-W) / 2 + var(--held-reach, 0rem) +
       var(--shift, 0rem)
   );
   --y: calc(var(--selected-W) * 0.75 - 50cqh - var(--dock-lift, 0rem));
 }
 .cxh .cxh-levels.docked.held-dock {
-  right: calc(0.6rem + var(--selected-W) / 2 - var(--held-reach, 0rem));
+  right: calc(
+    var(--held-edge) + var(--selected-W) / 2 - var(--held-reach, 0rem)
+  );
 }
 .cxh .cxh-levels.docked.held-dock.dock-left {
   right: auto;
@@ -911,7 +925,9 @@ function tap(index: number): void {
 }
 .cxh-deselect {
   position: absolute;
-  right: calc(0.6rem + var(--selected-W) / 2);
+  right: calc(
+    var(--held-edge) + var(--selected-W) / 2 - var(--held-reach, 0rem)
+  );
   top: calc(50% - var(--dock-lift, 0rem) + var(--selected-W) * 0.75 + 0.4rem);
   transform: translateX(50%);
   z-index: 11;
@@ -924,42 +940,44 @@ function tap(index: number): void {
   pointer-events: auto;
   cursor: pointer;
 }
-/* Chevrons sit just inside the held card's left and right edges, centred
-   top to bottom, so they never fall off the board or over an alley. */
 .cxh-cycle {
   position: absolute;
   top: calc(50% - var(--dock-lift, 0rem));
   z-index: 11;
   display: grid;
   place-items: center;
-  width: clamp(2.5rem, 7cqmin, 3.5rem);
+  width: var(--cycle-width);
   height: clamp(3.5rem, 11cqmin, 5rem);
-  padding: 0 0 0.2rem;
-  border: 2px solid #b9f151;
-  border-radius: 0.8rem;
-  background: #061418e6;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #f8ffad;
   font-size: clamp(2rem, 6cqmin, 3rem);
   font-weight: 900;
   line-height: 1;
-  box-shadow: 0 6px 18px #000a;
+  text-shadow: 0 2px 4px #000;
   pointer-events: auto;
   cursor: pointer;
+  transform: translateY(-50%);
   animation: cxh-cycle-in 0.3s var(--ease) both;
 }
 .cxh-cycle.prev {
-  right: calc(0.6rem + var(--selected-W) - var(--held-reach, 0rem) - 0.35rem);
-  transform: translate(100%, -50%);
+  right: calc(
+    var(--held-edge) + var(--selected-W) - var(--held-reach, 0rem) + 0.2rem
+  );
 }
 .cxh-cycle.next {
-  right: calc(0.6rem - var(--held-reach, 0rem) + 0.35rem);
-  transform: translateY(-50%);
+  right: calc(
+    var(--held-edge) - var(--held-reach, 0rem) - var(--cycle-width) - 0.2rem
+  );
 }
 .cxh-cycle:hover,
 .cxh-cycle:focus-visible {
-  background: #b9f151;
-  color: #061418;
-  outline: none;
+  color: #fff;
+}
+.cxh-cycle:focus-visible {
+  outline: 2px solid #b9f151;
+  outline-offset: -2px;
 }
 @keyframes cxh-cycle-in {
   from {

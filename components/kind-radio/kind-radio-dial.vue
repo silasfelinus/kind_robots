@@ -40,26 +40,44 @@
         @keydown.esc="closePanel"
       >
         <header
-          class="flex items-center gap-3 border-b border-base-300 bg-base-200/70 p-3"
+          class="kr-hero relative flex shrink-0 items-end gap-3 overflow-hidden border-b border-base-300 p-3"
+          :class="{ 'kr-hero-art': tunedArt }"
+          data-testid="kind-radio-hero"
         >
+          <img
+            v-if="tunedArt"
+            :src="tunedArt"
+            alt=""
+            class="kr-hero-image absolute inset-0 h-full w-full object-cover"
+            data-testid="kind-radio-hero-art"
+          />
           <div
-            class="kind-radio-tile h-14 w-14 shrink-0 text-xs"
+            class="kind-radio-tile relative h-20 w-20 shrink-0 overflow-hidden text-xs shadow-lg"
             :data-family="radio.tuned?.family"
           >
-            <span>{{ radio.tuned?.dial }}</span>
+            <img
+              v-if="tunedArt"
+              :src="tunedArt"
+              alt=""
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+            <span v-else>{{ radio.tuned?.dial }}</span>
           </div>
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-bold uppercase tracking-widest opacity-60">
-              Kind Radio · {{ statusLine }}
+          <div class="relative min-w-0 flex-1">
+            <p class="text-xs font-bold uppercase tracking-widest opacity-75">
+              Kind Radio · {{ radio.tuned?.dial }} · {{ statusLine }}
             </p>
-            <p class="truncate font-black" data-testid="kind-radio-tuned">
+            <p
+              class="truncate text-lg font-black"
+              data-testid="kind-radio-tuned"
+            >
               {{ radio.tuned?.name }}
             </p>
-            <p class="truncate text-sm opacity-80">
+            <p class="truncate text-sm opacity-90">
               {{ nowLine }}
             </p>
           </div>
-          <div class="flex shrink-0 items-center gap-1">
+          <div class="relative flex shrink-0 items-center gap-1">
             <button
               type="button"
               class="btn btn-circle btn-primary btn-sm"
@@ -87,7 +105,7 @@
         </header>
 
         <div
-          class="flex flex-wrap items-center gap-2 border-b border-base-300 px-3 py-2 text-xs"
+          class="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-300 px-3 py-2 text-xs"
         >
           <span class="opacity-70">
             This page: <strong>{{ radio.localFamily?.name }}</strong>
@@ -136,62 +154,109 @@
             :data-testid="`kind-radio-family-${group.family.id}`"
           >
             <summary
-              class="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-3 py-2"
+              class="kr-world kind-radio-tile relative flex min-h-20 cursor-pointer list-none items-end gap-2 overflow-hidden rounded-2xl px-3 py-2 text-left"
+              :data-family="group.family.id"
+              :data-testid="`kind-radio-world-${group.family.id}`"
             >
-              <span class="font-bold">{{ group.family.name }}</span>
-              <span v-if="group.local" class="badge badge-primary badge-sm">
+              <img
+                v-if="radio.worldArt(group.family.id)"
+                :src="radio.worldArt(group.family.id)"
+                alt=""
+                loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover"
+              />
+              <span
+                class="kr-world-shade absolute inset-0"
+                aria-hidden="true"
+              />
+              <span class="relative min-w-0 flex-1">
+                <span class="block text-lg font-black leading-tight">
+                  {{ group.family.name }}
+                </span>
+                <span class="block truncate text-xs font-semibold opacity-90">
+                  {{ group.family.blurb }}
+                </span>
+              </span>
+              <span
+                v-if="group.local"
+                class="kr-chip relative shrink-0 rounded-full px-2 py-0.5 text-xs font-bold"
+              >
                 this page
               </span>
-              <span class="ml-auto text-xs opacity-60">
+              <span
+                class="kr-chip relative shrink-0 rounded-full px-2 py-0.5 text-xs font-bold"
+              >
                 {{ group.stations.length }}
               </span>
             </summary>
-            <p class="px-3 pb-2 text-xs opacity-70">{{ group.family.blurb }}</p>
-            <ul class="grid grid-cols-1 gap-2 px-2 pb-2 @md:grid-cols-2">
+            <ul class="grid grid-cols-2 gap-2 p-2 @md:grid-cols-3">
               <li v-for="station in group.stations" :key="station.id">
                 <button
                   type="button"
-                  class="flex w-full items-stretch gap-2 rounded-2xl border p-2 text-left transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-50"
-                  :class="
-                    station.id === radio.tunedId && radio.listening
-                      ? 'border-primary bg-primary/10'
-                      : 'border-base-300 bg-base-100'
-                  "
+                  class="kr-card kind-radio-tile relative block aspect-square w-full overflow-hidden rounded-2xl p-0 text-left transition disabled:cursor-not-allowed"
+                  :class="{
+                    'kr-card-on':
+                      station.id === radio.tunedId && radio.listening,
+                    'kr-card-soon': comingSoon(station.id),
+                  }"
+                  :data-family="station.family"
                   :disabled="comingSoon(station.id)"
                   :aria-pressed="
                     station.id === radio.tunedId && radio.listening
                   "
+                  :aria-label="`${station.name}: ${station.tagline} ${stationNote(station.id, station.host)}`"
                   :title="station.sound"
                   :data-testid="`kind-radio-station-${station.id}`"
                   @click="radio.tune(station.id)"
                 >
+                  <img
+                    v-if="radio.stationArt(station.id)"
+                    :src="radio.stationArt(station.id)"
+                    alt=""
+                    loading="lazy"
+                    class="absolute inset-0 h-full w-full object-cover"
+                    :data-testid="`kind-radio-art-${station.id}`"
+                  />
                   <span
-                    class="kind-radio-tile h-12 w-12 shrink-0 text-[0.6rem]"
-                    :data-family="station.family"
+                    v-else
+                    class="absolute inset-0 grid place-items-center text-xl font-black opacity-80"
+                    aria-hidden="true"
                   >
                     <Icon
                       v-if="station.source === 'spotify'"
                       name="kind-icon:spotify"
-                      class="h-6 w-6"
+                      class="h-10 w-10"
                     />
                     <span v-else>{{ station.dial }}</span>
                   </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block truncate text-sm font-bold">
-                      {{ station.name }}
-                    </span>
-                    <span class="block truncate text-xs opacity-70">
-                      {{ station.tagline }}
-                    </span>
-                    <span class="block truncate text-[0.65rem] opacity-60">
-                      {{ stationNote(station.id, station.host) }}
-                    </span>
+                  <span
+                    class="kr-card-shade absolute inset-0"
+                    aria-hidden="true"
+                  />
+                  <span
+                    class="kr-chip absolute left-2 top-2 rounded-full px-2 py-0.5 text-[0.6rem] font-black"
+                  >
+                    {{ station.dial }}
                   </span>
                   <Icon
                     v-if="radio.pinnedId === station.id"
                     name="kind-icon:pin"
-                    class="h-3 w-3 shrink-0 text-primary"
+                    class="kr-chip absolute right-2 top-2 h-5 w-5 rounded-full p-0.5"
                   />
+                  <span class="absolute inset-x-0 bottom-0 p-2">
+                    <span
+                      class="block truncate text-sm font-black leading-tight"
+                    >
+                      {{ station.name }}
+                    </span>
+                    <span class="block truncate text-[0.65rem] opacity-90">
+                      {{
+                        comingSoon(station.id)
+                          ? 'In the studio · coming soon'
+                          : station.tagline
+                      }}
+                    </span>
+                  </span>
                 </button>
               </li>
             </ul>
@@ -210,7 +275,7 @@
         <div class="flex items-center gap-2 px-2 py-1 text-xs">
           <Icon name="kind-icon:spotify" class="h-4 w-4 text-success" />
           <span class="min-w-0 flex-1 truncate font-bold">
-            {{ radio.spotifyCard.name || radio.tuned?.name }}
+            {{ radio.tuned?.name }}
           </span>
           <a
             :href="radio.spotifyCard.openUrl"
@@ -253,10 +318,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useKindRadioStore } from '~/stores/kindRadioStore'
-import { useUserStore } from '~/stores/userStore'
 
 const radio = useKindRadioStore()
-const userStore = useUserStore()
 const route = useRoute()
 const dialButton = ref<HTMLButtonElement | null>(null)
 const panelStyle = ref<Record<string, string>>({})
@@ -271,6 +334,8 @@ watch(
   () => route.fullPath,
   () => radio.followRoute(route.path, route.query),
 )
+
+const tunedArt = computed(() => radio.stationArt(radio.tunedId))
 
 const pinnedHere = computed(
   () => radio.pinnedId !== null && radio.pinnedId === radio.tunedId,
@@ -297,9 +362,6 @@ const nowLine = computed(() => {
 })
 
 const notice = computed(() => {
-  if (radio.status === 'signin') {
-    return 'Kind Radio originals need a signed-in account. The Spotify station plays for everyone.'
-  }
   if (radio.status === 'empty') {
     return `${radio.tuned?.name ?? 'This station'} is still in the studio. Try another station.`
   }
@@ -321,9 +383,7 @@ const dialLabel = computed(() => {
 })
 
 function comingSoon(stationId: string): boolean {
-  return (
-    userStore.isLoggedIn && radio.entriesLoaded && !radio.onAir.has(stationId)
-  )
+  return radio.entriesLoaded && !radio.onAir.has(stationId)
 }
 
 function stationNote(stationId: string, host: string): string {
@@ -356,6 +416,7 @@ function togglePanel(): void {
   placePanel()
   radio.panelOpen = true
   void radio.refreshEntries()
+  void radio.loadArt(true)
 }
 
 function closePanel(): void {
@@ -369,6 +430,89 @@ function onVolume(event: Event): void {
 </script>
 
 <style scoped>
+.kr-hero {
+  background: var(--color-base-200);
+}
+.kr-hero-art {
+  color: #fff;
+  min-height: 8.5rem;
+}
+.kr-hero-image {
+  filter: blur(2px) saturate(1.15);
+  transform: scale(1.08);
+}
+.kr-hero-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0.15) 0%,
+    rgb(0 0 0 / 0.7) 100%
+  );
+}
+.kr-hero-art > * {
+  z-index: 1;
+}
+.kr-hero-art :deep(.kind-radio-tile) {
+  outline: 2px solid rgb(255 255 255 / 0.7);
+}
+.kr-world.kind-radio-tile {
+  display: flex;
+  place-items: normal;
+  align-items: flex-end;
+  text-align: left;
+  line-height: 1.25;
+  padding: 0.6rem 0.75rem;
+  color: #fff;
+}
+.kr-world-shade,
+.kr-card-shade {
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0) 35%,
+    rgb(0 0 0 / 0.78) 100%
+  );
+}
+.kr-chip {
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+.kr-card.kind-radio-tile {
+  display: block;
+  padding: 0;
+  text-align: left;
+  line-height: 1.25;
+}
+.kr-card {
+  color: #fff;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+.kr-card img {
+  transition: transform 0.3s ease;
+}
+.kr-card:not(:disabled):hover img,
+.kr-card:not(:disabled):focus-visible img {
+  transform: scale(1.06);
+}
+.kr-card:not(:disabled):hover,
+.kr-card:focus-visible,
+.kr-card-on {
+  outline-color: var(--color-primary);
+}
+.kr-card-soon img {
+  filter: grayscale(0.7) brightness(0.75);
+}
+.kr-card-soon {
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kr-card img {
+    transition: none;
+  }
+}
 .kind-radio-tile {
   display: grid;
   place-items: center;

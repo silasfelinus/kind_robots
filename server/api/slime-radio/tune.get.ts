@@ -1,10 +1,10 @@
 // /server/api/slime-radio/tune.get.ts
 //
-// The in-game radio dial for signed-in players: the stations and every active
+// The in-game radio dial for every listener, signed in or not (Silas,
+// 2026-12-08 PT): the stations and every active
 // entry whose audio is finished. Drafts, removed entries and unrendered rows
 // stay in the admin studio. Audio is fetched per entry from [id]/audio.
 import { defineEventHandler, setHeader } from 'h3'
-import { requireApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
 import { refreshSongJobs } from '@/server/utils/slimeRadio'
@@ -13,7 +13,6 @@ import type { TunerEntry, TunerStation } from '@/utils/slimeCity/radio/tuner'
 
 export default defineEventHandler(async (event) => {
   try {
-    await requireApiUser(event)
     const rows = await refreshSongJobs(
       await prisma.slimeRadioEntry.findMany({
         where: { isActive: true },

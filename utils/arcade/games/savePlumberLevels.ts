@@ -50,6 +50,41 @@
 
 export const TILE = 16
 
+/** A rail point: a cart's deck rides on the top edge of `row` at `col`. */
+export type RailPoint = { col: number; row: number }
+
+export type CartLine = {
+  /** The rail polyline, west to east. */
+  rails: RailPoint[]
+  speed: number
+  /**
+   * A switch to a lower track: the lever's flag hangs over the line at
+   * `lever`, and a jump from the cart that bonks it throws the switch (a
+   * second bonk throws it back). A cart that reaches the fork, `rails[0]`,
+   * with the switch thrown follows these rails until they rejoin the line.
+   */
+  switch?: { lever: RailPoint; rails: RailPoint[] }
+}
+
+export type CartSnag = {
+  col: number
+  kind: 'bough' | 'hanging'
+  line: number
+  lower?: true
+}
+
+/** The rail's row at a (fractional) column, between the polyline's points. */
+export function railRowAt(rails: readonly RailPoint[], col: number): number {
+  if (col <= rails[0]!.col) return rails[0]!.row
+  for (let i = 1; i < rails.length; i++) {
+    const a = rails[i - 1]!
+    const b = rails[i]!
+    if (col <= b.col)
+      return a.row + ((b.row - a.row) * (col - a.col)) / (b.col - a.col)
+  }
+  return rails[rails.length - 1]!.row
+}
+
 export type MazeRoom = {
   name: string
   /** First column of a room; compact rooms retain their original layout. */
@@ -64,6 +99,10 @@ export type MazeRoom = {
    * direction once per visit, the first time she crosses it.
    */
   flips?: readonly number[]
+  /** Cider House: neither door leads on until the chipped haunt passes one. */
+  sealed?: true
+  /** Cider House Test: the chipped haunt never waits and the decoy trails it. */
+  chase?: true
 }
 
 export type WildwaterDef = {
@@ -162,6 +201,21 @@ export type WildwaterDef = {
     speed: number
     ships: { col: number; row: number; width: number; sinks: number }[]
   }
+  /**
+   * Orchard Takes Flight: a cart on line `line` boarded while Wildwater runs
+   * sprouts seed sails and flies instead of following its rails. It lifts to
+   * the band of deck rows `top`..`bottom`, drifts up on its sails and sinks
+   * while she ducks, and from column `landing` glides down to its end
+   * station. Storm `clouds` (inclusive tile rectangles two columns wide) hurt
+   * a rider who touches one.
+   */
+  seedSails?: {
+    line: number
+    top: number
+    bottom: number
+    landing: number
+    clouds: { col: number; top: number; bottom: number }[]
+  }
 }
 
 export type StageDef = {
@@ -254,14 +308,22 @@ export type StageDef = {
    * `to` + 1, the far dock. It never turns back, so she must stay aboard.
    */
   raftRide?: { row: number; from: number; to: number; speed: number }
-  /** A boardable orchard cart follows a descending track to the depot. */
-  cartRide?: {
-    row: number
-    endRow: number
-    from: number
-    to: number
-    speed: number
-  }
+  /**
+   * Orchard carts on rails over open air (Windfall Ridge). Each cart waits
+   * at its line's first rail point until she stands on it, then rolls east
+   * `speed` pixels per tick and stops with its right edge at the last point.
+   * Rails are not ground: a heroine who leaves the cart falls.
+   */
+  cartLines?: CartLine[]
+  /**
+   * Storm snags over a cart line, at tile column `col` on line `line` (on its
+   * lower track when `lower`). A bough lies across the rails at her shins and
+   * must be jumped; a hanging bough sweeps at head height and must be ducked.
+   * Either one hurts on contact.
+   */
+  snags?: CartSnag[]
+  /** Cart station sheds (scenery): a roof over `from`..`to` on ground `row`. */
+  cartStations?: { from: number; to: number; row: number; name: string }[]
   /**
    * A waterspout rising out of a lagoon across columns `from`..`to`: a
    * driftwood log rests ashore at `log`, X lifts it with free hands and X
@@ -413,8 +475,15 @@ export type StageDef = {
   wildwater?: WildwaterDef
   /** Connected Hush House rooms; their rising drips identify the forward door. */
   mazeRooms?: readonly MazeRoom[]
-  /** Cider House doors ferment when the chipped haunt reaches its door. */
+  /** Cider House doors ferment whenever a teacup haunt passes through one. */
   fermentDoors?: true
+  /**
+   * The chipped haunt's one detour per life (3-h Gear): in maze room `room`
+   * it first drifts down the pipe hatch at column `hatch`, which only carries
+   * her while its trail is fresh, and circles the attic Gear. It gives up and
+   * comes back out after `ticks` unless she follows it.
+   */
+  ciderDetour?: { room: number; hatch: number; ticks: number }
   /** Storm gusts rotate a lighthouse room's lens to illuminate its doors. */
   lighthouseLens?: true
   /** A roof hatch over a lens room that opens on the beam's nth turn. */
@@ -432,6 +501,15 @@ export type StageDef = {
   fireflies?: { col: number; row: number; count: 1 | 3 | 4; blue?: true }[]
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
+  /**
+   * Unlit only inside these tile rectangles (inclusive): the screen goes dark
+   * while the heroine is in one, as in Windfall Ridge's lantern tunnels.
+   */
+  darkZones?: { from: number; to: number; top: number; bottom: number }[]
+  /** Moss lanterns fixed to tunnel walls: each lights the dark around it. */
+  mossSconces?: { col: number; row: number }[]
+  /** Rain blows across the screen. */
+  storm?: true
   snow?: boolean
   /** Optional zero-gravity jetpack course, never applied to campaign stages. */
   space?: boolean
@@ -1762,6 +1840,134 @@ export const WORLD_TWO: StageDef[] = [
 ]
 
 /**
+ * Apricot Slope's orchard groves (GEN2-WORLDS 3-1 length): six sectors spliced
+ * into the hilltop plateau between the stump pipe and the hare cliff, so the
+ * picker's ladder stays the midpoint of the first half and the hare cliff
+ * stays the Test at the end. Every sector starts and ends on the plateau's
+ * floor (row 17) and its required line is a plain-jump route; springfruit,
+ * ladders and hares only lift her to optional coin shelves and a heart.
+ */
+export const APRICOT_GROVE = {
+  start: 167,
+  length: 960,
+  floor: 17,
+  /** Checkpoints at the barn and in the low orchard (stage columns). */
+  checkpoints: [
+    { col: 167 + 330, row: 16 },
+    { col: 167 + 700, row: 20 },
+  ],
+} as const
+
+/** A column of the authored 3-1 spine after the grove splice. */
+export function apricotCol(col: number): number {
+  return col >= APRICOT_GROVE.start ? col + APRICOT_GROVE.length : col
+}
+
+interface GroveFloor {
+  floor: number | null
+  ramp?: '/' | '\\'
+}
+
+function groveFloor(col: number): GroveFloor {
+  const base = APRICOT_GROVE.floor
+  // Sector 0, terraced rows: three two-tile terraces, a slope down, two pits.
+  if (col >= 20 && col < 40) return { floor: 15 }
+  if (col >= 40 && col < 60) return { floor: 13 }
+  if (col >= 60 && col < 80) return { floor: 11 }
+  if (col >= 80 && col < 86) return { floor: 11 + (col - 80), ramp: '\\' }
+  if ((col >= 100 && col < 104) || (col >= 130 && col < 133))
+    return { floor: null }
+  // Sector 1, ladder grove: a raised orchard bank and a short pit.
+  if (col >= 240 && col < 280) return { floor: 14 }
+  if (col >= 295 && col < 299) return { floor: null }
+  // Sector 2, midway barn: a slope up to the barn plateau and back down.
+  if (col >= 360 && col < 364)
+    return { floor: base - 1 - (col - 360), ramp: '/' }
+  if (col >= 364 && col < 440) return { floor: 13 }
+  if (col >= 440 && col < 444) return { floor: 13 + (col - 440), ramp: '\\' }
+  // Sector 3, stepping stones: two wide pits crossed on floating blocks.
+  if ((col >= 500 && col < 514) || (col >= 540 && col < 554))
+    return { floor: null }
+  // Sector 4, low orchard: slope down to row 21 and back up.
+  if (col >= 650 && col < 654) return { floor: base + (col - 650), ramp: '\\' }
+  if (col >= 654 && col < 740) return { floor: 21 }
+  if (col >= 740 && col < 744) return { floor: 20 - (col - 740), ramp: '/' }
+  // Sector 5, ridge return: two hills and a last pit before the cliff run.
+  if (col >= 820 && col < 840) return { floor: 15 }
+  if (col >= 860 && col < 880) return { floor: 14 }
+  if (col >= 900 && col < 904) return { floor: null }
+  return { floor: base }
+}
+
+/** One row of the grove splice. */
+function orchardGroveRow(row: number): string {
+  const { length } = APRICOT_GROVE
+  // Optional extras, by column: [row, glyph].
+  const extras = new Map<string, string>()
+  const put = (col: number, r: number, glyph: string) =>
+    extras.set(`${col},${r}`, glyph)
+  const span = (r: number, from: number, to: number, glyph: string) => {
+    for (let col = from; col <= to; col++) put(col, r, glyph)
+  }
+  // Terraced rows: a hare on the middle terrace; a springfruit on the top
+  // terrace bounces her to a coin shelf nine tiles up.
+  put(50, 12, 'h')
+  put(66, 10, 'x')
+  span(2, 64, 70, '=')
+  span(1, 64, 70, 'o')
+  span(9, 22, 26, 'o')
+  put(118, 16, 'l')
+  // Ladder grove: a low bough of coins, then a picker's ladder to a canopy
+  // shelf, and a pumpbug patrolling the raised bank.
+  span(13, 180, 190, '=')
+  span(12, 181, 189, 'o')
+  span(8, 205, 225, '=')
+  span(7, 206, 224, 'o')
+  for (let r = 8; r <= 16; r++) put(212, r, '|')
+  put(260, 13, 'p')
+  span(10, 248, 252, 'o')
+  // Midway barn: two hares on the plateau and a springfruit that bounces her
+  // up to a heart on the barn's weathervane ledge.
+  put(380, 12, 'h')
+  put(412, 12, 'h')
+  put(395, 12, 'x')
+  span(4, 397, 401, '=')
+  put(399, 3, '+')
+  put(460, 16, 'l')
+  // Stepping stones: floating blocks over two pits, and a springfruit between
+  // them under a high coin arc.
+  span(16, 505, 508, 'B')
+  span(14, 545, 548, 'B')
+  put(525, 16, 'x')
+  span(7, 522, 528, 'o')
+  put(580, 16, 'h')
+  put(610, 16, 'p')
+  // Low orchard: hares among the windfall, a ladder to a coin bough.
+  put(680, 20, 'h')
+  put(725, 20, 'h')
+  span(13, 706, 718, '=')
+  span(12, 707, 717, 'o')
+  for (let r = 13; r <= 20; r++) put(712, r, '|')
+  // Ridge return: coins over each hill and a moss lantern on the far side.
+  span(12, 824, 835, 'o')
+  span(11, 864, 875, 'o')
+  put(890, 16, 'l')
+  for (const cp of APRICOT_GROVE.checkpoints)
+    put(cp.col - APRICOT_GROVE.start, cp.row, 'K')
+  return Array.from({ length }, (_, col) => {
+    const extra = extras.get(`${col},${row}`)
+    if (extra) return extra
+    const { floor, ramp } = groveFloor(col)
+    if (floor === null) return '.'
+    if (row === floor) return ramp ?? '#'
+    if (row > floor) return '#'
+    // Ground coins every eleven columns on open floor.
+    if (row === floor - 1 && !ramp && col % 11 === 5) return 'o'
+    return '.'
+  }).join('')
+}
+
+/**
  * Apricot Slope's canopy crown (GEN2-WORLDS 3-1 secret): a hilltop stump pipe
  * leads into a sealed crown past the flag. Three springfruit grow on its floor
  * and a scale plate waits on the floor, the low branch and the high branch;
@@ -1774,27 +1980,27 @@ export const WORLD_TWO: StageDef[] = [
  */
 export const APRICOT_CROWN = {
   entry: { col: 150, row: 17 },
-  exit: { col: 357, row: 22 },
-  left: 356,
-  right: 368,
+  exit: { col: apricotCol(357), row: 22 },
+  left: apricotCol(356),
+  right: apricotCol(368),
   roof: 0,
   floor: 22,
-  fruits: [359, 360, 361],
-  low: { row: 16, from: 363, to: 367 },
-  high: { row: 10, from: 363, to: 367 },
+  fruits: [apricotCol(359), apricotCol(360), apricotCol(361)],
+  low: { row: 16, from: apricotCol(363), to: apricotCol(367) },
+  high: { row: 10, from: apricotCol(363), to: apricotCol(367) },
   /** Plate cells: each sits on the floor or a branch below it. */
   plates: [
-    { col: 363, row: 21 },
-    { col: 364, row: 15 },
-    { col: 365, row: 9 },
+    { col: apricotCol(363), row: 21 },
+    { col: apricotCol(364), row: 15 },
+    { col: apricotCol(365), row: 9 },
   ],
-  gear: { col: 367, row: 2 },
+  gear: { col: apricotCol(367), row: 2 },
   /** The nook's sluice cells (Z) beside and under the Gear. */
   sluice: [
-    { col: 366, row: 1 },
-    { col: 366, row: 2 },
-    { col: 366, row: 3 },
-    { col: 367, row: 3 },
+    { col: apricotCol(366), row: 1 },
+    { col: apricotCol(366), row: 2 },
+    { col: apricotCol(366), row: 3 },
+    { col: apricotCol(367), row: 3 },
   ],
 } as const
 
@@ -1812,22 +2018,26 @@ export const APRICOT_CROWN = {
  */
 export const APRICOT_HARE_CLIFF = {
   /** The landing past the gap, raised a tile, with its checkpoint. */
-  step: { from: 235, to: 237, top: 18 },
-  checkpoint: { col: 236, row: 17 },
+  step: { from: apricotCol(235), to: apricotCol(237), top: 18 },
+  checkpoint: { col: apricotCol(236), row: 17 },
   /** A walled basin at the shaft floor's level: no sill to jump from. */
-  pit: { from: 238, to: 243 },
+  pit: { from: apricotCol(238), to: apricotCol(243) },
   /** Full-height wall with a doorway at the basin floor (rows 18-22). */
-  wall: { col: 244, doorTop: 18 },
-  shaft: { from: 245, to: 250, floor: 23 },
-  ledge: { row: 14, from: 245, to: 250 },
+  wall: { col: apricotCol(244), doorTop: 18 },
+  shaft: { from: apricotCol(245), to: apricotCol(250), floor: 23 },
+  ledge: { row: 14, from: apricotCol(245), to: apricotCol(250) },
   hares: [
-    { col: 247, row: 22 },
-    { col: 248, row: 13 },
+    { col: apricotCol(247), row: 22 },
+    { col: apricotCol(248), row: 13 },
   ],
-  cliff: { from: 251, to: 255, top: 5 },
-  coins: { row: 4, from: 252, to: 254 },
+  cliff: { from: apricotCol(251), to: apricotCol(255), top: 5 },
+  coins: { row: 4, from: apricotCol(252), to: apricotCol(254) },
   /** The autopilot's plain staircase up the shaft (never in real runs). */
-  pilotLedges: [20, 17, 11, 8].map((row) => ({ row, from: 245, to: 250 })),
+  pilotLedges: [20, 17, 11, 8].map((row) => ({
+    row,
+    from: apricotCol(245),
+    to: apricotCol(250),
+  })),
 } as const
 
 /**
@@ -2031,7 +2241,10 @@ export const WORLD_THREE: StageDef[] = [
       '#########################################................################################################################################################################################################################..................########################################################################################################################',
     ].map((line, row) => {
       const crown = APRICOT_CROWN
-      const cells = [...line]
+      const { start } = APRICOT_GROVE
+      const cells = [
+        ...(line.slice(0, start) + orchardGroveRow(row) + line.slice(start)),
+      ]
       // The old ledge-top Gear becomes coins; the Gear moves into the crown.
       if (row === 4) cells[155] = 'o'
       if (row === crown.entry.row) cells[crown.entry.col] = 'D'
@@ -3261,6 +3474,75 @@ export const TINKERS_COTTAGE: StageDef = {
   }),
 }
 
+/**
+ * Beekeeper's Cottage (3-b, GEN2-WORLDS.md): reached from Apricot Slope. Hive
+ * vents in the cottage ceiling drop honey lanterns for one short round; she
+ * holds a jar over her head and catches the ones she stands under, and the
+ * rest splat harmlessly on the floorboards. Every five caught is a 1-up (up to
+ * three), and a strong round adds a Spare Heart to the Tool Roll. Like
+ * Tinker's Cottage it pays once per stock, refilled each time a new World 3
+ * course is cleared, and it never counts toward a world's stages.
+ */
+export const BEEKEEPERS_COTTAGE_NODE_ID = '3-b'
+/** The hive vents' centres (pixels), evenly spaced across the ceiling. */
+export const HONEY_VENT_X = [5, 10, 15, 20, 25].map((col) => col * TILE)
+/** The ceiling's underside, where lanterns leave the vents. */
+export const HONEY_CEILING_Y = 8 * TILE
+/** The floorboards' top, where a missed lantern splats. */
+export const HONEY_FLOOR_Y = 21 * TILE
+export const HONEY_ROUND_FRAMES = 1500
+export const HONEY_FALL_SPEED = 1.5
+export const HONEY_LIFE_EVERY = 5
+export const HONEY_LIFE_CAP = 3
+export const HONEY_STRONG = 16
+export type HoneyLantern = { at: number; vent: number }
+/**
+ * When and from which vent each lantern drops, seeded by the stock so a
+ * replay is identical. The beat tightens from 68 to 48 frames; a hop of two
+ * vents only follows a long beat, so a walking catcher can reach every one.
+ */
+export function honeyLanterns(seed: number): readonly HoneyLantern[] {
+  let state = (Math.imul(seed + 1, 2654435761) ^ 0x5bd1e995) >>> 0
+  const roll = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return state / 4294967296
+  }
+  const fall = Math.ceil((HONEY_FLOOR_Y - HONEY_CEILING_Y) / HONEY_FALL_SPEED)
+  const last = HONEY_VENT_X.length - 1
+  const out: HoneyLantern[] = []
+  let at = 45
+  let vent = 2
+  while (at + fall <= HONEY_ROUND_FRAMES - 20) {
+    out.push({ at, vent })
+    const gap = Math.round(68 - (20 * at) / HONEY_ROUND_FRAMES)
+    const step = gap >= 60 && roll() < 0.45 ? 2 : 1
+    let dir = roll() < 0.5 ? -1 : 1
+    if (vent + dir * step < 0 || vent + dir * step > last) dir = -dir
+    vent = Math.max(0, Math.min(last, vent + dir * step))
+    at += gap
+  }
+  return out
+}
+/** 1-ups for a round's catch: one per five, capped. */
+export function honeyLives(caught: number): number {
+  return Math.min(HONEY_LIFE_CAP, Math.floor(caught / HONEY_LIFE_EVERY))
+}
+export const BEEKEEPERS_COTTAGE: StageDef = {
+  code: BEEKEEPERS_COTTAGE_NODE_ID,
+  name: "Beekeeper's Cottage",
+  gurgleWaits: true,
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 30 }, () => '.')
+    if (row < 8 || row >= 21) line.fill('#')
+    else {
+      line[0] = 'B'
+      line[29] = 'B'
+    }
+    if (row === 20) line[15] = '@'
+    return line.join('')
+  }),
+}
+
 export const HUSH_ROOM_WIDTH = 24
 export const HUSH_FLOOR_ROW = 21
 export const HUSH_CEILING_ROW = 8
@@ -3412,39 +3694,204 @@ export const DRIP_PARLOUR: StageDef = {
   }),
 }
 
-/** The chipped cup crosses the next door at tick 96 of each visit cycle. */
-export const CIDER_DOOR_CYCLE = 360
+/** Ticks for the chipped cup to reach a compact room's door after she enters. */
 export const CIDER_GUIDE_CROSSING = 96
+/** Ticks for the decoy to scramble a compact room's other door. */
 export const CIDER_DECOY_CROSSING = 160
+/** Ticks for the chipped cup's dip down the attic hatch on its detour. */
+export const CIDER_HATCH_CROSSING = 60
+/** Gallery speeds (px per tick): the guide outpaces her, the decoy trails. */
+export const CIDER_GALLERY_SPEED = 3.6
+export const CIDER_DECOY_SPEED = 2.2
+/** The Test chase: the guide crosses each door this long after the last. */
+export const CIDER_CHASE_CROSSING = 75
+/** ...and the decoy scrambles the same door this long after the guide. */
+export const CIDER_CHASE_LAG = 45
 
-export function ciderDoorCue(room: MazeRoom, elapsed: number) {
-  const cycle = Math.floor(elapsed / CIDER_DOOR_CYCLE)
-  const phase = elapsed % CIDER_DOOR_CYCLE
-  const previous = hushDrip(room, cycle)
-  const next = hushDrip(room, cycle + 1)
-  return {
-    phase,
-    next,
-    forward: phase < CIDER_GUIDE_CROSSING ? previous : next,
-    decoyScrambled: phase >= CIDER_DECOY_CROSSING,
-  }
+/** A long Cider House gallery and the furniture she must clear along it. */
+export type CiderGallery = MazeRoom & {
+  /** Barrel stacks: room-relative column and height in tiles. */
+  barrels: readonly (readonly [number, 1 | 2 | 3])[]
+  /** Open mash vats: room-relative first column and width in tiles. */
+  vats?: readonly (readonly [number, number])[]
 }
+
+/**
+ * Three sealed galleries between the still passage and the Test. Neither
+ * door of a gallery leads on until the chipped cup flies its length and
+ * through the far door, and the decoy chases her down the gallery to
+ * scramble that door if she dawdles.
+ */
+export const CIDER_GALLERIES: readonly CiderGallery[] = [
+  {
+    name: 'Rack Cellar',
+    col: 168,
+    width: 350,
+    entry: 12,
+    drip: 'right',
+    sealed: true,
+    barrels: [
+      [30, 1],
+      [52, 2],
+      [71, 1],
+      [95, 2],
+      [118, 1],
+      [136, 1],
+      [160, 2],
+      [183, 1],
+      [205, 2],
+      [229, 1],
+      [247, 2],
+      [270, 1],
+      [292, 2],
+      [314, 1],
+    ],
+  },
+  {
+    name: 'Apple Loft',
+    col: 518,
+    width: 350,
+    entry: 338,
+    drip: 'left',
+    sealed: true,
+    barrels: [
+      [320, 1],
+      [298, 2],
+      [279, 3],
+      [255, 1],
+      [236, 2],
+      [212, 3],
+      [190, 1],
+      [171, 2],
+      [148, 3],
+      [126, 1],
+      [104, 2],
+      [83, 3],
+      [60, 1],
+      [38, 2],
+    ],
+  },
+  {
+    name: 'Press Gallery',
+    col: 868,
+    width: 350,
+    entry: 12,
+    drip: 'right',
+    sealed: true,
+    barrels: [
+      [56, 1],
+      [99, 2],
+      [143, 1],
+      [188, 2],
+      [232, 1],
+      [277, 2],
+      [318, 1],
+    ],
+    vats: [
+      [34, 2],
+      [77, 3],
+      [120, 2],
+      [166, 3],
+      [210, 2],
+      [255, 3],
+      [300, 2],
+    ],
+  },
+]
+
+/** The attic still: hatch, return pipe, mash vat, ladder, ledge and Gear. */
+export const CIDER_ATTIC = {
+  room: 3,
+  hatch: 81,
+  pipe: 147,
+  vat: { from: 150, to: 152 },
+  ladder: 155,
+  ledge: { row: 17, from: 156, to: 163 },
+  gear: { col: 159, row: 16 },
+} as const
 
 const CIDER_ROOMS: readonly MazeRoom[] = [
   { name: 'Orchard Vestibule', col: 0, drip: 'right' },
   { name: 'Fermentation Hall', col: 24, drip: 'left' },
   { name: 'Vat Room', col: 48, drip: 'right' },
   { name: 'Cider Still Passage', col: 72, drip: 'left' },
-  { name: 'Barrel Gallery', col: 96, drip: 'right' },
-  { name: 'Pressing Parlour', col: 120, drip: 'left' },
+  ...CIDER_GALLERIES,
+  // The Test: a six-door chase. The guide flies on without waiting and the
+  // decoy dives through each door after it, scrambling it two rooms back.
+  { name: 'Barrel Gallery', col: 96, drip: 'right', sealed: true, chase: true },
+  {
+    name: 'Pressing Parlour',
+    col: 120,
+    drip: 'left',
+    sealed: true,
+    chase: true,
+  },
+  { name: 'Cooperage', col: 1218, drip: 'left', sealed: true, chase: true },
+  {
+    name: 'Bottling Room',
+    col: 1242,
+    drip: 'right',
+    sealed: true,
+    chase: true,
+  },
+  {
+    name: 'Corking Closet',
+    col: 1266,
+    drip: 'left',
+    sealed: true,
+    chase: true,
+  },
+  { name: 'Tasting Room', col: 1290, drip: 'right', sealed: true, chase: true },
 ]
 
-/** Six fermenting doors, with a sealed attic still and a checkpoint at the vats. */
+function ciderCell(col: number, row: number): string {
+  const room = CIDER_ROOMS.find(
+    (each) => col >= each.col && col < each.col + hushRoomWidth(each),
+  )
+  const gallery = CIDER_GALLERIES.find((each) => each === room)
+  const local = room ? col - room.col : -1
+  const vat = gallery?.vats?.some(
+    ([from, width]) => local >= from && local < from + width,
+  )
+  if (row >= HUSH_FLOOR_ROW) return vat && row <= 22 ? 'w' : 'B'
+  if (row === 7) return 'B'
+  if (row < HUSH_CEILING_ROW) return '.'
+  if (!room)
+    return col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23
+      ? 'B'
+      : '.'
+  if (local === 0 || local === hushRoomWidth(room) - 1) return 'B'
+  if (!gallery) return '.'
+  for (const [at, tall] of gallery.barrels) {
+    if (local === at && row >= HUSH_FLOOR_ROW - tall) return 'B'
+    // A rack above each tall stack: reached only from the stack's top.
+    if (tall > 1 && local >= at - 2 && local <= at + 3) {
+      const rack = HUSH_FLOOR_ROW - tall - 4
+      if (row === rack) return '='
+      if (row === rack - 1 && (local - at) % 2 !== 0) return 'o'
+    }
+  }
+  const clear = (span: number) =>
+    gallery.barrels.every(([at]) => Math.abs(local - at) > span) &&
+    !(gallery.vats ?? []).some(
+      ([from, width]) => local >= from - span && local < from + width + span,
+    )
+  if (row === 20 && local > 20 && local < hushRoomWidth(room) - 20)
+    if (local % 17 === 0 && clear(2)) return 'o'
+  return '.'
+}
+
+/**
+ * Twelve fermenting rooms: four that teach the chipped guide, the sub-area
+ * attic still behind its one detour, three long galleries and the six-door
+ * chase Test before the normal exit. A checkpoint stands in the Vat Room.
+ */
 export const HOLLOW_CIDER_HOUSE: StageDef = {
   code: '3-h',
   name: 'Hollow Cider House',
   mazeRooms: CIDER_ROOMS,
   fermentDoors: true,
+  ciderDetour: { room: CIDER_ATTIC.room, hatch: CIDER_ATTIC.hatch, ticks: 300 },
   wildwater: {
     name: 'Bubbling Over',
     tap: { col: 52, row: HUSH_FLOOR_ROW },
@@ -3453,30 +3900,32 @@ export const HOLLOW_CIDER_HOUSE: StageDef = {
     bubbling: { from: 49, to: 70, top: 16, bottom: 20, rise: 90 },
   },
   rows: Array.from({ length: 24 }, (_, row) => {
-    const line: string[] = Array.from({ length: 168 }, (_, col) => {
-      if (row >= HUSH_FLOOR_ROW || row === 7) return 'B'
-      if (
-        row >= HUSH_CEILING_ROW &&
-        (col % HUSH_ROOM_WIDTH === 0 || col % HUSH_ROOM_WIDTH === 23)
-      )
-        return 'B'
-      return '.'
-    })
+    const line: string[] = Array.from({ length: 1314 }, (_, col) =>
+      ciderCell(col, row),
+    )
     if (row === 20) {
       line[12] = '@'
       line[60] = 'K'
       for (const col of [8, 31, 56, 80, 103, 127]) line[col] = 'o'
+      for (const room of CIDER_ROOMS.slice(-4)) line[room.col + 9] = 'o'
     }
     if (row === HUSH_FLOOR_ROW) {
-      line[81] = 'D'
+      line[CIDER_ATTIC.hatch] = 'D'
       for (let col = 145; col < 167; col++) line[col] = '#'
-      line[147] = 'E'
+      line[CIDER_ATTIC.pipe] = 'E'
     }
-    if (row >= 17 && row <= 20) line[155] = '|'
-    if (row === 17) for (let col = 156; col <= 163; col++) line[col] = '='
-    if (row === 16) {
+    // The still's open mash vat: she jumps it on the way to the ladder.
+    if (row === HUSH_FLOOR_ROW || row === 22)
+      for (let col = CIDER_ATTIC.vat.from; col <= CIDER_ATTIC.vat.to; col++)
+        line[col] = 'w'
+    if (row >= CIDER_ATTIC.ledge.row && row <= 20)
+      line[CIDER_ATTIC.ladder] = '|'
+    if (row === CIDER_ATTIC.ledge.row)
+      for (let col = CIDER_ATTIC.ledge.from; col <= CIDER_ATTIC.ledge.to; col++)
+        line[col] = '='
+    if (row === CIDER_ATTIC.gear.row) {
       line[157] = 'o'
-      line[159] = '*'
+      line[CIDER_ATTIC.gear.col] = '*'
       line[162] = 'o'
     }
     return line.join('')
@@ -4580,45 +5029,309 @@ export const KELPGLASS_SHALLOWS: StageDef = {
   }),
 }
 
-/** Windfall Ridge is a distinct Gen-2 level; 3-4 is still the legacy castle code. */
+// Windfall Ridge (GEN2-WORLDS.md 3-4), a distinct Gen-2 course played at map
+// node 3-4 (the code 3-4 is still the legacy castle). The world combined on
+// orchard carts that run downhill through a storm: she crosses the ridge-top
+// orchard on foot past spring hares and umbrella mites, boards the first
+// cart, hops storm-felled boughs and ducks hanging ones, rides through a
+// lantern tunnel whose wall moss lanterns light the next snag, and passes
+// under a broken trestle whose high track holds the Golden Gear. The depot
+// is the checkpoint. A second cart can be switched onto a lower track under
+// the orchard roots that rejoins the main line before the dark-tunnel jump
+// sequence (the Test); from the lower station she walks to the goal. The
+// depot's Wild Tap, Orchard Takes Flight, turns the second cart into a seed-
+// sailed flyer that floats over the storm to the Pearl.
+export const WINDFALL_NODE_ID = '3-4'
+const WINDFALL_COLS = 754
+/** The lower station, where the second cart stops and the walk home starts. */
+const WINDFALL_END = 642
+/** The first cart: ridge-top station, lantern tunnel, broken trestle, depot. */
+export const WINDFALL_RIDGE_LINE: CartLine = {
+  rails: [
+    { col: 130, row: 9 },
+    { col: 136, row: 9 },
+    { col: 154, row: 10 },
+    { col: 200, row: 12 },
+    { col: 234, row: 13 },
+    { col: 270, row: 13 },
+    { col: 280, row: 16 },
+    { col: 298, row: 18 },
+    { col: 316, row: 18 },
+  ],
+  speed: 1.15,
+}
+/** The second cart: depot, the lower-track switch, the Test tunnel. */
+export const WINDFALL_DOWN_LINE: CartLine = {
+  rails: [
+    { col: 356, row: 18 },
+    { col: 372, row: 18 },
+    { col: 384, row: 15 },
+    { col: 422, row: 14 },
+    { col: 446, row: 16 },
+    { col: 460, row: 18 },
+    { col: 482, row: 18 },
+    { col: 598, row: 19 },
+    { col: 620, row: 20 },
+    { col: WINDFALL_END, row: 20 },
+  ],
+  speed: 1.25,
+  switch: {
+    lever: { col: 367, row: 14 },
+    rails: [
+      { col: 372, row: 18 },
+      { col: 382, row: 21 },
+      { col: 450, row: 21 },
+      { col: 460, row: 18 },
+    ],
+  },
+}
+/** Rock-roofed lantern tunnels: dark inside, rails over a chasm. */
+export const WINDFALL_TUNNELS = [
+  { line: 0, from: 156, to: 200, roof: 0 },
+  { line: 1, from: 484, to: 596, roof: 4 },
+] as const
+/**
+ * The broken trestle: a high track whose west end is snapped off over the
+ * first line. Only a jump from the passing cart in the `window` columns
+ * reaches it; it runs east past the Gear and ends in a drop to the depot.
+ */
+export const WINDFALL_TRESTLE = {
+  ledge: { row: 9, from: 266, to: 322 },
+  gear: { col: 310, row: 8 },
+  window: { from: 260, to: 271 },
+} as const
+/** The cart depot, mid-course: checkpoint and the Wild Tap. */
+export const WINDFALL_DEPOT = {
+  from: 316,
+  to: 355,
+  row: 18,
+  checkpoint: { col: 322, row: 17 },
+  tap: { col: 344, row: 18 },
+} as const
+/** The Test: a dark-tunnel jump sequence, one wall lantern before each snag. */
+export const WINDFALL_TEST_SNAGS: readonly CartSnag[] = [
+  [492, 'bough'],
+  [500, 'bough'],
+  [508, 'hanging'],
+  [515, 'bough'],
+  [522, 'bough'],
+  [530, 'hanging'],
+  [538, 'bough'],
+  [546, 'hanging'],
+  [553, 'bough'],
+  [560, 'bough'],
+  [568, 'hanging'],
+  [576, 'bough'],
+  [584, 'hanging'],
+  [591, 'bough'],
+].map(([col, kind]) => ({
+  col: col as number,
+  kind: kind as CartSnag['kind'],
+  line: 1,
+}))
+/** The lower track runs dark under the orchard roots. */
+export const WINDFALL_LOWER_SNAGS: readonly CartSnag[] = [
+  { col: 394, kind: 'hanging', line: 1, lower: true },
+  { col: 412, kind: 'bough', line: 1, lower: true },
+  { col: 430, kind: 'hanging', line: 1, lower: true },
+]
+export const WINDFALL_SNAGS: readonly CartSnag[] = [
+  { col: 146, kind: 'bough', line: 0 },
+  { col: 164, kind: 'bough', line: 0 },
+  { col: 176, kind: 'bough', line: 0 },
+  { col: 186, kind: 'hanging', line: 0 },
+  { col: 194, kind: 'bough', line: 0 },
+  { col: 240, kind: 'bough', line: 0 },
+  { col: 252, kind: 'hanging', line: 0 },
+  { col: 394, kind: 'bough', line: 1 },
+  { col: 410, kind: 'bough', line: 1 },
+  { col: 432, kind: 'hanging', line: 1 },
+  ...WINDFALL_LOWER_SNAGS,
+  ...WINDFALL_TEST_SNAGS,
+]
+/** Snags inside a dark stretch each have a wall lantern three tiles west. */
+const WINDFALL_LIT_SNAGS = WINDFALL_SNAGS.filter(
+  (snag) =>
+    snag.lower ||
+    WINDFALL_TUNNELS.some(
+      (tunnel) =>
+        tunnel.line === snag.line &&
+        snag.col > tunnel.from &&
+        snag.col < tunnel.to,
+    ),
+)
+function windfallRails(line: number, lower?: true) {
+  const course = [WINDFALL_RIDGE_LINE, WINDFALL_DOWN_LINE][line]!
+  return lower ? course.switch!.rails : course.rails
+}
+export const WINDFALL_SCONCES = [
+  ...WINDFALL_LIT_SNAGS.map((snag) => ({
+    col: snag.col - 3,
+    row:
+      Math.round(railRowAt(windfallRails(snag.line, snag.lower), snag.col)) - 3,
+  })),
+  { col: 434, row: 18 },
+]
+/** Orchard Takes Flight: the depot's tap, the flying band and the Pearl. */
+export const WINDFALL_FLIGHT = {
+  tap: WINDFALL_DEPOT.tap,
+  pearl: { col: 578, row: 7 },
+  sails: {
+    line: 1,
+    top: 3,
+    bottom: 7,
+    landing: 598,
+    clouds: [
+      { col: 428, top: 5, bottom: 7 },
+      { col: 500, top: 1, bottom: 4 },
+      { col: 550, top: 5, bottom: 7 },
+    ],
+  },
+} as const
+/** The lower track's token trail and water heart. */
+export const WINDFALL_LOWER_HEART = { col: 438, row: 20 } as const
+export const WINDFALL_LOWER_TOKENS = Array.from(
+  { length: 22 },
+  (_, i) => 384 + i * 3,
+).filter(
+  (col) =>
+    col !== WINDFALL_LOWER_HEART.col &&
+    !WINDFALL_LOWER_SNAGS.some((snag) => snag.col === col),
+)
+export const WINDFALL_GOAL = { col: 746, row: 19 } as const
+
+/** Ground top row by column on foot, or null over open air. */
+function windfallFloor(col: number): number | null {
+  if (col <= 13) return 9
+  if (col <= 19) return 8
+  if (col <= 22) return null
+  if (col <= 31) return 8
+  if (col <= 41) return 6
+  if (col <= 47) return 7
+  if (col <= 51) return null
+  if (col <= 71) return 8
+  if (col <= 76) return null
+  if (col <= 84) return 8
+  if (col <= 88) return 6
+  if (col <= 92) return null
+  if (col <= 100) return 7
+  if (col <= 129) return 9
+  if (col >= WINDFALL_DEPOT.from && col <= WINDFALL_DEPOT.to)
+    return WINDFALL_DEPOT.row
+  const walk = col - WINDFALL_END
+  if (walk < 0) return null
+  if (walk <= 11) return 20
+  if (walk <= 19) return 18
+  if (walk <= 23) return null
+  if (walk <= 33) return 17
+  if (walk <= 41) return 19
+  if (walk <= 49) return 20
+  if (walk <= 53) return null
+  if (walk <= 61) return 18
+  if (walk <= 69) return 16
+  if (walk <= 73) return null
+  if (walk <= 89) return 18
+  return 20
+}
+
+function windfallRows(): string[] {
+  const grid = Array.from({ length: 24 }, () =>
+    Array.from({ length: WINDFALL_COLS }, () => '.'),
+  )
+  const put = (col: number, row: number, glyph: string) => {
+    grid[row]![col] = glyph
+  }
+  for (let col = 0; col < WINDFALL_COLS; col++) {
+    const top = windfallFloor(col)
+    if (top !== null) for (let row = top; row < 24; row++) put(col, row, '#')
+  }
+  for (const tunnel of WINDFALL_TUNNELS) {
+    const rails = windfallRails(tunnel.line)
+    for (let col = tunnel.from; col <= tunnel.to; col++) {
+      const high = Math.min(
+        ...[col - 1, col, col + 1, col + 2].map((c) => railRowAt(rails, c)),
+      )
+      const interior = Math.floor(high) - 6
+      const roof = tunnel.roof ? interior - tunnel.roof : 0
+      for (let row = roof; row < interior; row++) put(col, row, '#')
+    }
+  }
+  const { ledge, gear } = WINDFALL_TRESTLE
+  for (let col = ledge.from; col <= ledge.to; col++) put(col, ledge.row, '=')
+  put(gear.col, gear.row, '*')
+  for (const col of [274, 286, 298]) put(col, ledge.row - 1, 'o')
+  put(2, 8, '@')
+  for (const col of [6, 8, 10]) put(col, 8, 'o')
+  put(30, 7, 'h')
+  put(37, 5, 'n')
+  for (const col of [34, 36, 38]) put(col, 4, 'o')
+  put(58, 7, 'x')
+  for (let col = 56; col <= 61; col++) put(col, 3, '=')
+  for (const col of [57, 59, 61]) put(col, 2, 'o')
+  put(66, 7, 'n')
+  for (const col of [80, 86, 87]) put(col, windfallFloor(col)! - 1, 'o')
+  put(96, 6, 'h')
+  for (const col of [112, 114]) put(col, 8, 'o')
+  // Token trails on the open rails, at a rider's chest.
+  const ride = (line: CartLine, cols: number[]) => {
+    for (const col of cols)
+      put(col, Math.floor(railRowAt(line.rails, col + 0.5)) - 1, 'o')
+  }
+  ride(WINDFALL_RIDGE_LINE, [140, 142, 150, 206, 220, 234, 258])
+  ride(WINDFALL_DOWN_LINE, [388, 400, 416, 424, 440, 466, 470, 474, 478])
+  for (const col of WINDFALL_LOWER_TOKENS) put(col, 20, 'o')
+  put(WINDFALL_LOWER_HEART.col, WINDFALL_LOWER_HEART.row, '+')
+  put(214, 6, 'u')
+  put(228, 6, 'u')
+  put(WINDFALL_DEPOT.checkpoint.col, WINDFALL_DEPOT.checkpoint.row, 'K')
+  for (const col of [334, 336]) put(col, 17, 'o')
+  for (const walk of [4, 14, 16, 26, 28, 46, 56, 64, 66, 76, 84, 96]) {
+    const col = WINDFALL_END + walk
+    const top = windfallFloor(col)!
+    put(col, top - 1, 'o')
+  }
+  put(WINDFALL_END + 30, 16, 'h')
+  put(WINDFALL_END + 38, 18, 'n')
+  put(WINDFALL_END + 66, 15, 'h')
+  put(WINDFALL_END + 80, 17, 'n')
+  put(WINDFALL_END + 86, 17, 'n')
+  put(WINDFALL_GOAL.col, WINDFALL_GOAL.row, 'G')
+  return grid.map((line) => line.join(''))
+}
+
 export const WINDFALL_RIDGE: StageDef = {
   code: '3-windfall',
   name: 'Windfall Ridge',
-  dark: true,
-  cartRide: { row: 15, endRow: 21, from: 12, to: 50, speed: 1.2 },
-  fireflies: [
-    { col: 11, row: 14, count: 3 },
-    { col: 31, row: 13, count: 3 },
-    { col: 49, row: 19, count: 3 },
+  storm: true,
+  cartLines: [WINDFALL_RIDGE_LINE, WINDFALL_DOWN_LINE],
+  snags: [...WINDFALL_SNAGS],
+  mossSconces: WINDFALL_SCONCES,
+  cartStations: [
+    { from: 116, to: 128, row: 9, name: 'RIDGE STATION' },
+    { from: 318, to: 334, row: 18, name: 'WINDFALL DEPOT' },
+    {
+      from: WINDFALL_END + 1,
+      to: WINDFALL_END + 10,
+      row: 20,
+      name: 'ORCHARD GATE',
+    },
   ],
-  rows: Array.from({ length: 24 }, (_, row) => {
-    const line = Array.from({ length: 112 }, () => '.')
-    if (row >= 15) for (let col = 0; col < 12; col++) line[col] = '#'
-    if (row >= 21) for (let col = 48; col < 112; col++) line[col] = '#'
-    if (row === 14) {
-      line[2] = '@'
-      line[7] = 'o'
-      line[9] = 'o'
-    }
-    if (row === 15) for (let col = 29; col <= 35; col++) line[col] = '='
-    if (row === 14) {
-      line[30] = 'o'
-      line[32] = '*'
-      line[34] = 'o'
-    }
-    if (row === 20) {
-      line[52] = 'K'
-      line[59] = 'l'
-      line[75] = 'l'
-      line[91] = 'l'
-      line[108] = 'G'
-    }
-    if (row === 17)
-      for (const start of [61, 77, 93])
-        for (let col = start; col <= start + 4; col++) line[col] = '='
-    if (row === 16) for (const col of [62, 64, 78, 80, 94, 96]) line[col] = 'o'
-    return line.join('')
-  }),
+  darkZones: [
+    { from: 156, to: 200, top: 3, bottom: 23 },
+    { from: 376, to: 438, top: 15, bottom: 23 },
+    { from: 484, to: 596, top: 11, bottom: 23 },
+  ],
+  wildwater: {
+    name: 'Orchard Takes Flight',
+    tap: { ...WINDFALL_FLIGHT.tap },
+    pearl: { ...WINDFALL_FLIGHT.pearl },
+    steps: [],
+    seedSails: {
+      ...WINDFALL_FLIGHT.sails,
+      clouds: WINDFALL_FLIGHT.sails.clouds.map((cloud) => ({ ...cloud })),
+    },
+  },
+  rows: windfallRows(),
 }
 
 // Upstream Sky sky-1 Lamplight Rapids (GEN2-WORLDS.md §5), the spout from
@@ -4823,7 +5536,7 @@ export const LAMPLIGHT_RAPIDS: StageDef = {
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
   [KELPGLASS_NODE_ID, KELPGLASS_SHALLOWS],
-  ['3-4', WINDFALL_RIDGE],
+  [WINDFALL_NODE_ID, WINDFALL_RIDGE],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -4872,6 +5585,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   BARNACLE_BULWARK.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
+  WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
 ]
 

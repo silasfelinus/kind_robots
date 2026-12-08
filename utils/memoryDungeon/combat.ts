@@ -209,6 +209,8 @@ export type CombatAction =
 export type CombatHistory = {
   initialPlayerHp: number
   initialFocus: number
+  /** Guard banked before the first action (keepsakes, companion levels). Absent means 0. */
+  initialGuard?: number
   actions: CombatAction[]
 }
 
@@ -291,8 +293,11 @@ export function createCombat(options: {
   enemy: Omit<Enemy, 'maxHp' | 'beatsLeft'>
   playerHp?: number
   focus?: number
+  /** Guard banked before the first action, at most one. */
+  guard?: number
   variant?: CombatVariant
 }): CombatState {
+  const guard = Math.max(0, Math.min(MAX_GUARD, options.guard ?? 0))
   return {
     version: 1,
     seed: options.seed,
@@ -301,7 +306,7 @@ export function createCombat(options: {
     cards: createBoard(options.seed, options.rows, options.cols),
     playerHp: options.playerHp ?? 10,
     focus: options.focus ?? 3,
-    guard: 0,
+    guard,
     cooldowns: {},
     enemy: {
       ...options.enemy,
@@ -313,6 +318,7 @@ export function createCombat(options: {
     history: {
       initialPlayerHp: options.playerHp ?? 10,
       initialFocus: options.focus ?? 3,
+      ...(guard ? { initialGuard: guard } : {}),
       actions: [],
     },
     outcome: 'fighting',
@@ -831,6 +837,8 @@ export function restoreCombat(input: unknown): CombatState | null {
       Array.isArray(raw) ||
       !int(raw.initialPlayerHp, 1, 99) ||
       !int(raw.initialFocus, 0, 99) ||
+      (raw.initialGuard !== undefined &&
+        !int(raw.initialGuard, 0, MAX_GUARD)) ||
       !Array.isArray(raw.actions) ||
       raw.actions.length !== s.turn
     )
@@ -868,6 +876,7 @@ export function restoreCombat(input: unknown): CombatState | null {
     history = {
       initialPlayerHp: raw.initialPlayerHp!,
       initialFocus: raw.initialFocus!,
+      ...(raw.initialGuard ? { initialGuard: raw.initialGuard } : {}),
       actions,
     }
     let replay = createCombat({
@@ -877,6 +886,7 @@ export function restoreCombat(input: unknown): CombatState | null {
       enemy: { name: e.name, hp: e.maxHp, attack: e.attack, every: e.every },
       playerHp: history.initialPlayerHp,
       focus: history.initialFocus,
+      guard: history.initialGuard ?? 0,
       variant: s.variant,
     })
     for (const action of actions) {

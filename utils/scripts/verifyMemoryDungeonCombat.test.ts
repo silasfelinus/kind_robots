@@ -25,6 +25,7 @@ import {
   type WeaponId,
 } from '../memoryDungeon/combat'
 import { combatRoomBoard, COMBAT_ROOMS } from '../memoryDungeon/rooms'
+import { tuneFight, type CombatTuning } from '../memoryDungeon/profile'
 
 const key = (cells: Cell[]) =>
   cells
@@ -420,6 +421,7 @@ type Setup = {
   enemy: { name: string; hp: number; attack: number; every: number }
   playerHp: number
   focus: number
+  guard?: number
   loadout: WeaponId[]
   variant?: CombatVariant
 }
@@ -440,6 +442,7 @@ function play(
     enemy: setup?.enemy ?? { name: 'Archivist', ...ARCHIVIST(pairs) },
     playerHp: setup?.playerHp ?? 10,
     focus: setup?.focus,
+    guard: setup?.guard,
     variant: setup?.variant,
   })
   const rand = seededRandom(seed * 31 + 7)
@@ -663,6 +666,142 @@ for (const world of [3, 5, 7, 9, 12])
     )
   }
 if (process.env.MD_COMBAT_STATS) console.log(JSON.stringify(duelStats))
+
+// 13. Difficulty, keepsakes and companion levels (Silas, 2026-12-08 PT: "sure on
+// both", companions level up "yes") move the numbers without breaking the line.
+// Red Moon with no help still rewards memory; the Lantern Path with every
+// keepsake and a level-5 companion is the one place luck sometimes wins the
+// smallest fights. Memory stays the game at every setting.
+const tuningCases: [
+  string,
+  CombatTuning,
+  (at: (n: string) => number) => void,
+][] = [
+  [
+    'cruel-bare',
+    { difficulty: 'cruel', keepsakes: [], companionLevel: 1 },
+    (at) => {
+      assert.ok(
+        at('memory') >= 0.9,
+        `cruel: remembering wins (${at('memory')})`,
+      )
+      assert.ok(
+        at('targeting') >= 0.9,
+        `cruel: aiming wins (${at('targeting')})`,
+      )
+      assert.ok(at('blind') <= 0.2, `cruel: guessing loses (${at('blind')})`)
+    },
+  ],
+  [
+    'gentle-bare',
+    { difficulty: 'gentle', keepsakes: [], companionLevel: 1 },
+    (at) => {
+      assert.ok(
+        at('memory') >= 0.99,
+        `gentle: remembering wins (${at('memory')})`,
+      )
+      assert.ok(
+        at('blind') <= 0.5,
+        `gentle: guessing still mostly loses (${at('blind')})`,
+      )
+    },
+  ],
+  [
+    'fair-maxed',
+    {
+      difficulty: 'fair',
+      keepsakes: ['notebook', 'cardigan', 'thermos'],
+      companionLevel: 5,
+    },
+    (at) => {
+      assert.ok(
+        at('memory') >= 0.99,
+        `fair maxed: remembering wins (${at('memory')})`,
+      )
+      assert.ok(
+        at('blind') <= 0.5,
+        `fair maxed: guessing still mostly loses (${at('blind')})`,
+      )
+    },
+  ],
+  [
+    'gentle-maxed',
+    {
+      difficulty: 'gentle',
+      keepsakes: ['notebook', 'cardigan', 'thermos'],
+      companionLevel: 5,
+    },
+    (at) => {
+      assert.ok(
+        at('memory') >= 0.99,
+        `gentle: remembering wins (${at('memory')})`,
+      )
+      assert.ok(
+        at('memory-60') >= 0.9,
+        `gentle: partial memory wins (${at('memory-60')})`,
+      )
+      // The easiest combination there is (two New Game+ cycles, a level-5 ally,
+      // the Lantern Path): blind luck can take the smallest Briar fights, but
+      // never reliably.
+      assert.ok(
+        at('blind') <= 0.65,
+        `gentle maxed: guessing is a coin flip at best (${at('blind')})`,
+      )
+    },
+  ],
+]
+const tuningStats: Record<string, Record<string, number>> = {}
+const TUNING_SEEDS = 120
+for (const [name, tuning, check] of tuningCases) {
+  const setups: [string, number, number, Setup][] = [
+    ...Object.entries(COMBAT_ROOMS).map(([roomId, room]) => {
+      const { rows, cols } = combatRoomBoard(
+        roomId as keyof typeof COMBAT_ROOMS,
+      )
+      return [roomId, rows, cols, { ...room, ...tuneFight(room, tuning) }] as [
+        string,
+        number,
+        number,
+        Setup,
+      ]
+    }),
+    ...[3, 7, 12].flatMap((world) =>
+      (['threat', 'climax'] as const).map((stakes) => {
+        const tier = duelTier(world, stakes)
+        const base = {
+          enemy: {
+            name: `e${world}`,
+            hp: tier.hp,
+            attack: tier.attack,
+            every: tier.every,
+          },
+          playerHp: tier.playerHp,
+          focus: tier.focus,
+        }
+        return [
+          `e${world}-${stakes}`,
+          tier.rows,
+          tier.cols,
+          { ...tuneFight(base, tuning), loadout: tier.loadout },
+        ] as [string, number, number, Setup]
+      }),
+    ),
+  ]
+  for (const [label, rows, cols, setup] of setups) {
+    const key = `${name}:${label}`
+    tuningStats[key] = {}
+    for (const player of PLAYERS) {
+      let win = 0
+      for (let seed = 1; seed <= TUNING_SEEDS; seed++)
+        win += Number(play(player, seed, rows, cols, setup).won)
+      tuningStats[key]![player.name] = win / TUNING_SEEDS
+    }
+    if (process.env.MD_COMBAT_STATS)
+      console.log(key, JSON.stringify(tuningStats[key]))
+    check((n) => tuningStats[key]![n]!)
+  }
+}
+if (process.env.MD_COMBAT_STATS) console.log(JSON.stringify(tuningStats))
 
 console.log(
   'Memory Dungeon combat: masks, edges, costs, cap, tempo, replay and',

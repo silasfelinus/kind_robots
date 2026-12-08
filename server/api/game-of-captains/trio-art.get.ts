@@ -8,6 +8,7 @@ import {
 import { renderableArtPath } from '~/utils/artImageSrc'
 import { galleryThumbnailUrl } from '~/server/utils/artGalleryArchiveMedia'
 import { COUCH_TRIO_ART_IDS } from '~/utils/gameOfCaptains/trioPaintings'
+import { PUBLISHED_COUCH_ART_WHERE } from '~/server/utils/spaceCouchPublishedArt'
 
 // Fetch only the current crew combination's completed plates. Never make the
 // entire 1,100-image catalogue part of initial onboarding or expose unfiltered
@@ -28,7 +29,9 @@ export default defineEventHandler(async (event) => {
       where: {
         AND: [
           { id: { in: entries.map(([, id]) => id) } },
-          buildArtImageWhere(access),
+          // Curated game art is published to every player; the viewer rule
+          // still decides anything else.
+          { OR: [buildArtImageWhere(access), PUBLISHED_COUCH_ART_WHERE] },
         ],
       },
       select: { id: true, imagePath: true, path: true },

@@ -13,16 +13,16 @@ assert.equal(ALIEN_SPECIES.length, 101)
 const reviewHolds = Object.entries(COUCH_ALIEN_REDO_CANDIDATE_JOB_IDS)
 assert.equal(
   entries.length,
-  102,
-  'curated 81 species, four milestone paintings and 17 collector option plates',
+  103,
+  'curated 81 species, four milestone paintings and 18 collector option plates',
 )
 assert.equal(
   reviewHolds.length,
   22,
   '20 species and two milestones need visual curation',
 )
-assert.equal(new Set(entries.map(([key]) => key)).size, 102)
-assert.equal(new Set(entries.map(([, id]) => id)).size, 102)
+assert.equal(new Set(entries.map(([key]) => key)).size, 103)
+assert.equal(new Set(entries.map(([, id]) => id)).size, 103)
 assert.equal(new Set(reviewHolds.map(([, id]) => id)).size, 22)
 assert.equal(COUCH_ALIEN_REDO_CANDIDATES.length, 22)
 for (const [index, candidate] of COUCH_ALIEN_REDO_CANDIDATES.entries()) {
@@ -45,7 +45,7 @@ for (const [key, candidate] of reviewHolds) {
 for (const [key, jobId] of entries) {
   assert.ok(!originalRejects.has(jobId), `Rejected original served: ${key}`)
 }
-assert.equal(entries.length + reviewHolds.length, 124)
+assert.equal(entries.length + reviewHolds.length, 125)
 for (const species of ALIEN_SPECIES) {
   const id =
     COUCH_ALIEN_ART_JOB_IDS[species.artKey] ??
@@ -64,25 +64,25 @@ for (const threshold of [5, 12, 25, 50, 75, 100]) {
     key,
   )
 }
-// COLLECTOR-CHOICE-OUTCOMES-ROUND-1, curated 2026-12-07 PT: every option plate
-// is served except milestone-75-a, which awaits its CURATION-REDO-3 reroll.
-const OPTION_PLATE_REDO = new Set(['aliens/milestone-75-a'])
+// COLLECTOR-CHOICE-OUTCOMES-ROUND-1 (2026-12-07 PT) plus the CURATION-REDO-3
+// milestone-75-a reroll (2026-12-08 PT): every option plate is served.
 for (const incident of COLLECTOR_INCIDENTS)
   for (const option of incident.options) {
     const key = incident.illustrationKey + '-' + option.id
-    assert.equal(
-      key in COUCH_ALIEN_ART_JOB_IDS,
-      !OPTION_PLATE_REDO.has(key),
-      key,
-    )
+    assert.ok(key in COUCH_ALIEN_ART_JOB_IDS, key)
   }
-const route = readFileSync(
-  new URL(
-    '../../server/api/game-of-captains/alien-art.get.ts',
-    import.meta.url,
-  ),
-  'utf8',
-)
+const route =
+  readFileSync(
+    new URL(
+      '../../server/api/game-of-captains/alien-art.get.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  ) +
+  readFileSync(
+    new URL('../../server/utils/spaceCouchAlienArt.ts', import.meta.url),
+    'utf8',
+  )
 assert.match(route, /COUCH_ALIEN_ART_JOB_IDS/)
 assert.doesNotMatch(route, /COUCH_ALIEN_REDO_CANDIDATE_JOB_IDS/)
 assert.match(route, /status: 'DONE'/)

@@ -11,6 +11,7 @@ import {
 import { getImageStorageRoot } from '~/server/utils/imageStorageRoot'
 import prisma from '~/server/utils/prisma'
 import { isPublicDeepheartArt } from '~/utils/deepheart/renderedArt'
+import { isPublishedSpaceCouchArt } from '~/server/utils/spaceCouchPublishedArt'
 import {
   canReadArtImage,
   getMediaViewerAccessContext,
@@ -130,6 +131,8 @@ async function decide(
 ): Promise<ArtImageFileGate> {
   // The owner released Deepheart's exact approved, safe gameplay assets.
   if (image && isPublicDeepheartArt(image)) return 'public'
+  // And curated Space Couch game art (Silas, 2026-12-08).
+  if (image && (await isPublishedSpaceCouchArt(image))) return 'public'
   if (image && image.isPublic === true && image.isMature !== true) {
     return 'public'
   }

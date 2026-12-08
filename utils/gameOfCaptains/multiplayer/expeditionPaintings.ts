@@ -1,7 +1,7 @@
 // Conductor EXPEDITION-MODULES-ROUND-1 and EXPEDITION-EXPANSION-ROUND-1 keepers,
 // curated 2026-12-07 PT (t-056). Confirmed ArtImage IDs, not permission grants or
 // public URLs: the onboarding-art route serves them with viewer access filtering.
-// captains/pip and crew/lumen were rejected and await CURATION-REDO-3 rerolls.
+// captains/pip and crew/lumen come from CURATION-REDO-3 rerolls (2026-12-08 PT).
 export const COUCH_EXPEDITION_ART_IDS: Readonly<Record<string, number>> = {
   'multiplayer/captains/sable': 287812,
   'multiplayer/crew/brave': 287817,
@@ -21,4 +21,7 @@ export const COUCH_EXPEDITION_ART_IDS: Readonly<Record<string, number>> = {
   'multiplayer/modules/toolbox': 287174,
   'multiplayer/modules/translation-doily': 287819,
   'multiplayer/modules/war-room': 287168,
+  // CURATION-REDO-3 keepers, curated 2026-12-08 PT.
+  'multiplayer/captains/pip': 287951,
+  'multiplayer/crew/lumen': 287952,
 }

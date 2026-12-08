@@ -99,6 +99,8 @@ export const COUCH_ONBOARDING_ART_IDS = {
   'ship/shield-asteroid': 278540,
   // Curated 2026-12-07 PT (t-048): WILD-BREAK-REDO-1 keeper.
   'couchscope/wild-end/the-long-way-round': 271440,
+  // CURATION-REDO-3 keepers, curated 2026-12-08 PT.
+  'couchscope/wild-end/nothing-in-particular': 287943,
 } as const
 
 export type CouchOnboardingArtKey = keyof typeof COUCH_ONBOARDING_ART_IDS

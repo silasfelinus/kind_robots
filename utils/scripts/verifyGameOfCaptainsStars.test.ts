@@ -101,10 +101,10 @@ assert.equal(SPACE_COUCH_OPENING[0]?.key, 'opening/01-cold-open')
 assert.equal(SPACE_COUCH_OPENING.at(-1)?.key, 'opening/18-final-wide')
 assert.equal(
   Object.keys(COUCH_CONSEQUENCE_ART_IDS).length,
-  120,
-  'round-1 21 plus 99 curated 2026-12-07 PT outcome paintings are registered',
+  129,
+  'round-1 21 plus 108 curated outcome paintings (2026-12-07/08 PT) are registered',
 )
-assert.equal(COUCH_CONSEQUENCE_ART_AWAITING_REDO.size, 9)
+assert.equal(COUCH_CONSEQUENCE_ART_AWAITING_REDO.size, 0)
 for (const key of COUCH_CONSEQUENCE_ART_AWAITING_REDO)
   assert.ok(!(key in COUCH_CONSEQUENCE_ART_IDS), 'awaiting reroll: ' + key)
 assert.equal(
@@ -114,7 +114,7 @@ assert.equal(
     ...Object.values(COUCH_EXPRESSION_ART_IDS),
     ...Object.values(COUCH_CONSEQUENCE_ART_IDS),
   ]).size,
-  363,
+  373,
   'no two registered art keys collide across the four delivered batches',
 )
 for (const [missionId, episode] of Object.entries(CONSEQUENCE_STORIES)) {
@@ -207,7 +207,7 @@ assert.equal(
     ...Object.values(COUCH_VOYAGE_ART_IDS),
     ...Object.values(COUCH_EXPRESSION_ART_IDS),
   ]).size,
-  243,
+  244,
   'previously mapped painting IDs stay distinct from character expressions',
 )
 assert.equal(
@@ -235,12 +235,12 @@ assert.equal(
     ...Object.values(COUCH_ONBOARDING_ART_IDS),
     ...Object.values(COUCH_VOYAGE_ART_IDS),
   ]).size,
-  199,
+  200,
   'no two paintings overwrite the same ArtImage slot',
 )
 assert.equal(
   COUCH_ONBOARDING_ART_COUNT,
-  90,
+  91,
   'all painted onboarding images are linked',
 )
 assert.equal(
@@ -780,13 +780,18 @@ assert.ok(openingComponent.includes('@keydown.esc="emit(\'close\')"'))
 assert.ok(openingComponent.includes('failed.value[frame.value.key] = true'))
 assert.ok(openingComponent.includes("if (atEnd.value) emit('start')"))
 assert.ok(openingComponent.includes('(prefers-reduced-motion: reduce)'))
-const artEndpoint = readFileSync(
-  new URL(
-    '../../server/api/game-of-captains/onboarding-art.get.ts',
-    import.meta.url,
-  ),
-  'utf8',
-)
+const artEndpoint =
+  readFileSync(
+    new URL(
+      '../../server/api/game-of-captains/onboarding-art.get.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  ) +
+  readFileSync(
+    new URL('../../utils/gameOfCaptains/paintedArt.ts', import.meta.url),
+    'utf8',
+  )
 assert.ok(
   artEndpoint.includes('buildArtImageWhere(access)'),
   'private art must obey viewer access',

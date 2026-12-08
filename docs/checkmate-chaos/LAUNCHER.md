@@ -88,3 +88,14 @@ engine draw rules. The existing notification inbox receives private invite,
 acceptance, turn, draw-offer and finish notices after committed transitions.
 No notification is sent on duplicate command retries. Delivery is best effort;
 reconnect and the match inbox remain authoritative.
+
+### Solo roguelite engine
+
+A versioned seeded run begins with eight cards and a training endgame, then
+branches into one of the world's existing authored battles and escalates to
+its boss. Win a battle to add, remove, upgrade (higher point cost) or skip a
+run-only card reward. Deck limits are 6–15 cards, 30 points and two copies.
+Loss or abandoning ends the run; retry recreates the same seed and original
+inventory. The ordinary constructed validator remains unchanged. Replay
+uses the run configuration and commands; no permanent collection awards.
+Launcher, durable account save and full boss acceptance are separate work.

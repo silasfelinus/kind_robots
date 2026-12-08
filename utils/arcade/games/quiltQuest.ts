@@ -75,6 +75,8 @@ import {
   QUILT_CLEAR,
   QUILT_STORY_END,
   QUILT_CIRCLES,
+  GRAND_FABRICS,
+  quiltEnding,
   quiltNextCheckpoint,
   WORKROOM,
   emptyWorkroom,
@@ -471,6 +473,8 @@ class QuiltQuest implements ArcadeGameInstance {
   private campaign = false
   private doubleStitch = false
   private ending = false
+  private credits = false
+  private grandFabrics = new Uint8Array(COLS * ROWS)
   private menu: 'mode' | 'gallery' | 'workroom' | 'ending' | null = null
   private workroom = emptyWorkroom()
   private shopCursor = 0
@@ -587,8 +591,11 @@ class QuiltQuest implements ArcadeGameInstance {
     }
     if (this.menu === 'ending') {
       if (input.pressed.a || input.pressed.b || input.pressed.start) {
-        this.menu = null
-        this.over = true
+        if (!this.credits) this.credits = true
+        else {
+          this.menu = null
+          this.over = true
+        }
       }
       return
     }
@@ -636,6 +643,7 @@ class QuiltQuest implements ArcadeGameInstance {
     this.doubleStitch =
       previous?.doubleStitch === true || previous?.run.level === QUILT_CLEAR
     this.ending = false
+    this.credits = false
     this.saved = {
       v: 1,
       ...(this.doubleStitch ? { doubleStitch: true } : {}),
@@ -811,6 +819,7 @@ class QuiltQuest implements ArcadeGameInstance {
   private layCloth() {
     const { frame, picture } = this.block
     this.colors.fill(0)
+    this.grandFabrics.fill(0)
     this.island.fill(0)
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++)
@@ -1193,9 +1202,14 @@ class QuiltQuest implements ArcadeGameInstance {
         t.kind === 'hole' ||
         (size * 100 < WRAP_SHARE * this.clothTotal &&
           (t.kind !== 'matriarch' || this.windStrength === 0))
-      )
+      ) {
         wrapped.push(t)
-      else for (let i = 0; i < pocket.length; i++) if (pocket[i]) reach[i] = 1
+        if (t.kind === 'grand') {
+          const fabric = GRAND_FABRICS[t.colour ?? 0]! + 1
+          for (let i = 0; i < pocket.length; i++)
+            if (pocket[i]) this.grandFabrics[i] = fabric
+        }
+      } else for (let i = 0; i < pocket.length; i++) if (pocket[i]) reach[i] = 1
     }
     const patch = 1 + (this.patchCount++ % 254)
     let gained = 0
@@ -1390,8 +1404,9 @@ class QuiltQuest implements ArcadeGameInstance {
     const x = OX + c * CELL + 2
     const y = OY + r * CELL + 2
     this.addScore(Math.round(WRAP_POINTS * this.levelFactor), x, y - 10)
-    this.floaters.push({ x, y: y - 18, text: 'BOW!', life: 60 })
-    this.burst(x, y, 12, RAMPS.pink[3])
+    const fabric = t.kind === 'grand' ? FABRICS[GRAND_FABRICS[t.colour ?? 0]!]! : RAMPS.pink
+    this.floaters.push({ x, y: y - 18, text: t.kind === 'grand' ? 'COLOUR BOUND!' : 'BOW!', life: 60 })
+    this.burst(x, y, 12, fabric[3])
     this.sound.play('extra')
   }
 
@@ -2233,8 +2248,24 @@ class QuiltQuest implements ArcadeGameInstance {
       })
       return
     }
+    if (this.menu === 'ending' && this.credits) {
+      const truth = quiltEnding(this.saved?.completed ?? 0) === 'true'
+      drawText(g, truth ? 'THE ARCADE HALL' : 'THE SEWING CIRCLES', W / 2, 20, {
+        align: 'center', scale: 2, color: RAMPS.gold[4], outline: INK,
+      })
+      const lines = truth
+        ? ['THIRTY ONE PICTURES', 'FIVE GOLDEN THIMBLES', 'ONE HEIRLOOM', 'THE ROBOTS HANG YOUR QUILT', 'TRUE ENDING']
+        : ['FIVE CIRCLES COMPLETE', 'THE HEIRLOOM AWAITS ITS STAR', 'EARN ALL FIVE GOLD THIMBLES', 'TO OPEN THE SECRET FRAME']
+      lines.forEach((line, i) => drawText(g, line, W / 2, 58 + i * 19, {
+        align: 'center', color: i === lines.length - 1 ? RAMPS.gold[4] : RAMPS.cream[3],
+      }))
+      drawText(g, 'DOUBLE STITCH UNLOCKED', W / 2, H - 42, { align: 'center', color: RAMPS.teal[4] })
+      drawText(g, 'A FINISH', W / 2, H - 18, { align: 'center', color: RAMPS.gold[4] })
+      return
+    }
     if (this.menu === 'gallery' || this.menu === 'ending') {
-      drawText(g, this.ending ? 'THE HEIRLOOM' : 'HEIRLOOM GALLERY', W / 2, 9, {
+      const truth = quiltEnding(this.saved?.completed ?? 0) === 'true'
+      drawText(g, this.ending ? (truth ? 'TRUE HEIRLOOM' : 'QUILT COMPLETE') : 'HEIRLOOM GALLERY', W / 2, 9, {
         scale: 2,
         align: 'center',
         color: RAMPS.gold[4],
@@ -2256,7 +2287,7 @@ class QuiltQuest implements ArcadeGameInstance {
               g.fillRect(x + col / 2, y + row / 2, 1, 1)
             }
         } else {
-          drawText(g, '?', x + 15, y + 8, {
+          drawText(g, centre ? 'LOCK' : '?', x + 15, y + 8, {
             scale: 2,
             align: 'center',
             color: RAMPS.steel[3],
@@ -2273,7 +2304,7 @@ class QuiltQuest implements ArcadeGameInstance {
       }
       drawText(
         g,
-        this.ending ? 'A: DOUBLE STITCH UNLOCKED' : 'A/B BACK',
+        this.ending ? 'A: CREDITS' : 'A/B BACK',
         W / 2,
         H - 8,
         {
@@ -2722,7 +2753,9 @@ class QuiltQuest implements ArcadeGameInstance {
       return
     }
     const patch = this.colors[i]!
-    const ink = pictureInk(this.picture[i]!)
+    const picture = pictureInk(this.picture[i]!)
+    const grand = this.grandFabrics[i]!
+    const ink = grand ? { fabric: grand - 1, shade: picture?.shade ?? 2 } : picture
     const same = (dx: number, dy: number) => {
       const nx = x + dx
       const ny = y + dy

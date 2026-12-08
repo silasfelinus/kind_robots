@@ -20,6 +20,11 @@ export const QUILT_STORY_END = 30
 export const QUILT_CAMPAIGN_END = 31
 export const QUILT_CLEAR = 32
 export const QUILT_ALL_GOLD = 31
+export const GRAND_FABRICS = [0, 1, 2, 4, 5] as const
+
+export function quiltEnding(completed: number): 'true' | 'normal' {
+  return (completed & (1 << (QUILT_CAMPAIGN_END - 1))) !== 0 ? 'true' : 'normal'
+}
 
 function host(
   id: string,
@@ -529,7 +534,7 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
     return null
   if (run.level >= 7 && (s.completed & 63) !== 63) return null
   const required = 2 ** Math.min(run.level - 1, QUILT_STORY_END) - 1
-  if (run.level === 31 && s.golden !== QUILT_ALL_GOLD) return null
+  if ((run.level === 31 || quiltEnding(s.completed) === 'true') && s.golden !== QUILT_ALL_GOLD) return null
   if ((s.completed & required) !== required) return null
   const w = s.workroom as WorkroomSave | undefined
   if (

@@ -68,6 +68,20 @@ try {
         g.menu = 'gallery'
       })
       await snapshot('heirloom-gallery')
+      for (const truth of [false, true]) {
+        await page.evaluate((truth) => {
+          const g = window.__quilts.filter((e) => !e.demo).at(-1).game
+          g.saved = { v: 1, completed: 2 ** (truth ? 31 : 30) - 1, golden: truth ? 31 : 15, run: { level: 32, score: 12345, lives: 3, thimbles: 0, nextMult: 1 } }
+          g.menu = 'ending'
+          g.ending = true
+          g.credits = false
+        }, truth)
+        await snapshot(truth ? 'true-ending' : 'normal-ending')
+        await page.evaluate(() => {
+          window.__quilts.filter((e) => !e.demo).at(-1).game.credits = true
+        })
+        await snapshot(truth ? 'true-credits' : 'normal-credits')
+      }
       await page.evaluate(() => {
         const g = window.__quilts.filter((e) => !e.demo).at(-1).game
         g.menu = 'workroom'

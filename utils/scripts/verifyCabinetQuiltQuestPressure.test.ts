@@ -29,6 +29,8 @@ import {
 import {
   QUILT_CAMPAIGN_END,
   QUILT_CLEAR,
+  GRAND_FABRICS,
+  quiltEnding,
   quiltNextCheckpoint,
   type QuiltCampaignSave,
   campaignBlock,
@@ -1154,9 +1156,11 @@ console.log(
   }
   assert.ok(g.clear > 0, 'five real wraps finish the Grand Knot')
   assert.ok(g.save.completed & (1 << 30))
+  const fabrics = (g as BossProbe & { grandFabrics: Uint8Array }).grandFabrics
+  for (const fabric of GRAND_FABRICS) assert.ok(fabrics.includes(fabric + 1), 'each Grand Knot wrap binds its own fabric')
 }
 console.log(
-  'Quilt Quest: four Baron holes and four Matriarch captures through stitch input',
+  'Quilt Quest: Baron, Matriarch, Unravel and five coloured Grand Knot captures through stitch input',
 )
 
 {
@@ -1204,3 +1208,54 @@ console.log(
 console.log(
   'Quilt Quest: Starlight and secret frame checkpoint migration and unlock rules',
 )
+
+{
+  type EndingProbe = Probe & {
+    menu: string | null
+    credits: boolean
+    doubleStitch: boolean
+    save: QuiltCampaignSave
+    startCampaign(): void
+    quiltDone(split: boolean): void
+  }
+  const resume = (save: QuiltCampaignSave) => create({
+    rng: mulberry32(812), sound, demo: false, hiScore: 0, resume: save,
+  }) as unknown as EndingProbe
+  for (const trueEnding of [false, true]) {
+    const completed = 2 ** (trueEnding ? 30 : 24) - 1
+    const g = resume({
+      v: 1, completed, golden: trueEnding ? 31 : 15,
+      run: { ...newQuiltCheckpoint(), level: trueEnding ? 31 : 25 },
+    })
+    g.startCampaign()
+    if (!trueEnding) {
+      for (let level = 25; level < 30; level++) {
+        g.startLevel(level)
+        g.claimed = 85
+        g.quiltDone(false)
+      }
+      g.startLevel(30)
+    }
+    g.claimed = 85
+    g.quiltDone(false)
+    assert.equal(g.save.run.level, QUILT_CLEAR)
+    assert.equal(quiltEnding(g.save.completed), trueEnding ? 'true' : 'normal')
+    assert.ok(readQuiltCampaignSave(g.save))
+    for (let i = 0; i < 200 && g.menu !== 'ending'; i++) g.update(emptyInput())
+    assert.equal(g.menu, 'ending')
+    const accept = emptyInput()
+    accept.pressed.a = true
+    g.update(accept)
+    assert.equal(g.credits, true)
+    assert.equal(g.over, false)
+    g.update(accept)
+    assert.equal(g.over, true)
+    const next = resume(g.save)
+    next.startCampaign()
+    assert.equal(next.level, 1)
+    assert.equal(next.doubleStitch, true)
+    assert.equal(next.save.completed, g.save.completed)
+    assert.ok(next.clockMax < endlessBlock(1).clockTicks)
+  }
+}
+console.log('Quilt Quest: distinct endings, credits, persisted completion and Double Stitch restart')

@@ -50,6 +50,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCottage.test.ts'
+      - 'utils/scripts/savePlumberBeekeeperRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberBeekeeper.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberInventory.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRustValve.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberValveLock.test.ts'
@@ -142,6 +144,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts
       - name: Verify Tinker's Cottage uphill-pipe Tool Roll prize and restock
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCottage.test.ts
+      - name: Verify Beekeeper's Cottage honey-lantern catch, 1-ups, Tool Roll prize and restock
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberBeekeeper.test.ts
       - name: Verify Rainy Courtyard rust valve raises the gutter Gear route
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRustValve.test.ts
       - name: Verify Moonpool Locks valve-lock Gear drains only in moon order

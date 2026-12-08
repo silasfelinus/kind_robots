@@ -71,6 +71,16 @@ import {
   cottageRuns,
   type CottageRun,
   TINKERS_COTTAGE,
+  BEEKEEPERS_COTTAGE,
+  HONEY_CEILING_Y,
+  HONEY_FALL_SPEED,
+  HONEY_FLOOR_Y,
+  HONEY_ROUND_FRAMES,
+  HONEY_STRONG,
+  HONEY_VENT_X,
+  honeyLanterns,
+  honeyLives,
+  type HoneyLantern,
   optionalCourse,
   optionalCourseAtNode,
   hushRoomWidth,
@@ -238,6 +248,10 @@ const PINNED = 45
  */
 const HALF = 9
 const TALL = 20
+/** The honey jar she holds over her head in the Beekeeper's Cottage. */
+const HONEY_JAR_TALL = 14
+/** How far off the jar's centre a falling honey lantern still drops in. */
+const HONEY_CATCH = 14
 /** Her sprite's height in pixels (before her roster scale). */
 const HERO_SPRITE = 36
 const START_LIVES = 3
@@ -1026,6 +1040,28 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The stock on which Madame Pressure last re-pressurized a missed pick. */
   cottageRetry = 0
   private cottageNoticeUntil = 0
+  /** World 3 courses cleared when a Beekeeper's Cottage round last paid out. */
+  beekeeper = 0
+  honeyRun = false
+  /** The honey round under way in the Beekeeper's Cottage. */
+  honeyRound: {
+    frame: number
+    schedule: readonly HoneyLantern[]
+    next: number
+    falling: { x: number; y: number }[]
+    splats: { x: number; until: number }[]
+    caught: number
+    missed: number
+    /** Whether this round can pay: stocked, and room in the Tool Roll. */
+    paying: boolean
+  } | null = null
+  /** What the last honey round paid, for the results banner. */
+  honeyOutcome: {
+    caught: number
+    lives: number
+    item: PlumberTool | null
+    result: 'paid' | 'quiet' | 'full'
+  } | null = null
   secrets = new Set<string>()
   deaths = 0
   private playFrames = 0
@@ -1459,6 +1495,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.spareHeart = slot?.spareHeart === true
     this.cottage = slot?.cottage ?? 0
     this.cottageRetry = slot?.cottageRetry ?? 0
+    this.beekeeper = slot?.beekeeper ?? 0
     this.secrets = new Set(slot?.secrets ?? [])
     this.deaths = slot?.deaths ?? 0
     this.worldWatch = null
@@ -1516,6 +1553,7 @@ export class PlumberRun implements ArcadeGameInstance {
       ...(this.spareHeart ? { spareHeart: true as const } : {}),
       ...(this.cottage ? { cottage: this.cottage } : {}),
       ...(this.cottageRetry ? { cottageRetry: this.cottageRetry } : {}),
+      ...(this.beekeeper ? { beekeeper: this.beekeeper } : {}),
       ...(this.travelWithGurgle ? { gurgle: true as const } : {}),
       ...extra,
     }
@@ -1831,6 +1869,12 @@ export class PlumberRun implements ArcadeGameInstance {
       this.setMode('intro', 150)
       return
     }
+    if (node.id === BEEKEEPERS_COTTAGE.code) {
+      this.sound.play('level')
+      this.loadDef(BEEKEEPERS_COTTAGE)
+      this.setMode('intro', 150)
+      return
+    }
     const optional = optionalCourseAtNode(node.id)
     if (optional) {
       this.sound.play('level')
@@ -2052,8 +2096,10 @@ export class PlumberRun implements ArcadeGameInstance {
     const last = this.stageIndex + 1 >= CAMPAIGN.length
     if (this.autopilot)
       return this.beginDemoStage(last ? 0 : this.stageIndex + 1)
-    if (this.cottageRun) {
-      this.mapNodeId = TINKERS_COTTAGE.code
+    if (this.cottageRun || this.honeyRun) {
+      this.mapNodeId = (
+        this.honeyRun ? BEEKEEPERS_COTTAGE : TINKERS_COTTAGE
+      ).code
       return this.enterMap()
     }
     const node = stageNode(this.stage.code)
@@ -2120,6 +2166,21 @@ export class PlumberRun implements ArcadeGameInstance {
     this.chapelCacheRun = def.chapelCache === true
     this.cottageRun = def === TINKERS_COTTAGE
     this.cottageOutcome = null
+    this.honeyRun = def === BEEKEEPERS_COTTAGE
+    this.honeyOutcome = null
+    this.honeyRound = this.honeyRun
+      ? {
+          frame: 0,
+          schedule: honeyLanterns(this.worldThreeClears),
+          next: 0,
+          falling: [],
+          splats: [],
+          caught: 0,
+          missed: 0,
+          paying:
+            this.honeyStocked && this.toolRoll.length < TOOL_ROLL_CAPACITY,
+        }
+      : null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
     this.fermentDoors = def.fermentDoors === true
@@ -3780,6 +3841,10 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private updatePlay(keys: InputFrame) {
     if (this.upsideParlour) return this.updateCeilingLoop(keys)
+    if (this.honeyRun) {
+      this.updateHoneyRound()
+      if (this.mode !== 'play') return
+    }
     this.updatePlatforms()
     this.updateLowTide()
     this.updateReservoir()
@@ -4721,11 +4786,96 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** World 1 courses cleared so far: each new one restocks the cottage. */
   get worldOneClears(): number {
+    return this.worldClears(1)
+  }
+
+  /** World 3 courses cleared so far: each new one restocks the beehives. */
+  get worldThreeClears(): number {
+    return this.worldClears(3)
+  }
+
+  private worldClears(world: number): number {
     const cleared = new Set([...this.done, ...this.secrets])
-    return worldMap(1).nodes.filter(
+    return worldMap(world).nodes.filter(
       (node) =>
         node.kind !== 'start' && node.kind !== 'bonus' && cleared.has(node.id),
     ).length
+  }
+
+  /** The beehives are full: a World 3 course cleared since the last paid round. */
+  get honeyStocked(): boolean {
+    return this.worldThreeClears > this.beekeeper
+  }
+
+  /**
+   * One frame of the honey round: lanterns drop from the hive vents on the
+   * seeded beat, a lantern that meets the jar over her head is caught, and one
+   * that reaches the floorboards splats. When the round's time is up and the
+   * last lantern has landed, it pays out and shows the results.
+   */
+  private updateHoneyRound() {
+    const round = this.honeyRound
+    if (!round) return
+    round.frame++
+    const due = round.schedule[round.next]
+    if (due && round.frame >= due.at) {
+      round.falling.push({ x: HONEY_VENT_X[due.vent]!, y: HONEY_CEILING_Y + 6 })
+      round.next++
+    }
+    const hero = this.hero
+    const mouth = hero.y - HONEY_JAR_TALL
+    round.falling = round.falling.filter((lantern) => {
+      lantern.y += HONEY_FALL_SPEED
+      const inJar =
+        Math.abs(lantern.x - hero.x) <= HONEY_CATCH &&
+        lantern.y >= mouth - 4 &&
+        lantern.y <= mouth + 8
+      if (inJar) {
+        round.caught++
+        this.sound.play('pickup')
+        return false
+      }
+      if (lantern.y + 5 < HONEY_FLOOR_Y) return true
+      round.missed++
+      round.splats.push({ x: lantern.x, until: this.tick + 40 })
+      return false
+    })
+    round.splats = round.splats.filter((splat) => splat.until > this.tick)
+    if (
+      round.frame >= HONEY_ROUND_FRAMES &&
+      round.next >= round.schedule.length &&
+      !round.falling.length
+    )
+      this.finishHoneyRound()
+  }
+
+  /** Pay the round (once per stock, as in Tinker's Cottage) and show it. */
+  private finishHoneyRound() {
+    const round = this.honeyRound!
+    const caught = round.caught
+    if (!round.paying) {
+      this.honeyOutcome = {
+        caught,
+        lives: 0,
+        item: null,
+        result: this.honeyStocked ? 'full' : 'quiet',
+      }
+      playPlumberCue(this.sound, 'portal')
+    } else {
+      const lives = honeyLives(caught)
+      const item: PlumberTool | null =
+        caught >= HONEY_STRONG && this.toolRoll.length < TOOL_ROLL_CAPACITY
+          ? 'spare-heart'
+          : null
+      this.lives = Math.min(99, this.lives + lives)
+      if (item) this.toolRoll.push(item)
+      this.beekeeper = this.worldThreeClears
+      this.honeyOutcome = { caught, lives, item, result: 'paid' }
+      if (lives || item) playPlumberCue(this.sound, 'extraLife')
+      else this.sound.play('warn')
+    }
+    this.clearExit = 'normal'
+    this.setMode('clear', 200)
   }
 
   /** The cottage has a prize waiting: a World 1 course cleared since her last pick. */
@@ -8041,6 +8191,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const optional = optionalCourse(this.stage.code)
     if (this.customLevel) this.loadDef(this.customLevel)
     else if (this.cottageRun) this.loadDef(TINKERS_COTTAGE)
+    else if (this.honeyRun) this.loadDef(BEEKEEPERS_COTTAGE)
     else if (optional)
       this.loadDef(
         (this.chapelCacheRun && chapelCacheCourse(this.stage.code)) || optional,
@@ -8885,6 +9036,8 @@ export class PlumberRun implements ArcadeGameInstance {
         if (this.mode === 'intro') this.renderIntro(g)
         if (this.mode === 'clear' && this.cottageRun)
           this.renderBanner(g, ...this.cottageBanner())
+        else if (this.mode === 'clear' && this.honeyRun)
+          this.renderBanner(g, ...this.honeyBanner())
         else if (
           this.mode === 'play' &&
           this.cottageRun &&
@@ -9821,6 +9974,147 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  private honeyIntro(): string {
+    if (!this.honeyStocked) return 'THE HIVES ARE RESTING · CLEAR A NEW COURSE'
+    if (this.toolRoll.length >= TOOL_ROLL_CAPACITY)
+      return 'TOOL ROLL FULL · A PRACTICE ROUND'
+    return `CATCH HONEY LANTERNS · 1-UP PER 5 · ${HONEY_STRONG} FOR A SPARE HEART`
+  }
+
+  private honeyBanner(): [string, string] {
+    const outcome = this.honeyOutcome
+    const caught = outcome?.caught ?? 0
+    if (outcome?.result === 'full')
+      return [
+        `${caught} CAUGHT`,
+        'Tool roll full: a practice round. Use an item, then come back.',
+      ]
+    if (outcome?.result !== 'paid')
+      return [
+        `${caught} CAUGHT`,
+        'The hives are resting. Clear a new World 3 course to refill them.',
+      ]
+    const prizes = [
+      ...(outcome.lives ? [`1-UP ×${outcome.lives}`] : []),
+      ...(outcome.item ? ['SPARE HEART ADDED TO THE TOOL ROLL'] : []),
+    ]
+    return [
+      `${caught} CAUGHT!`,
+      prizes.length
+        ? prizes.join(' · ')
+        : 'Only sticky floorboards. Clear a new course to refill the hives.',
+    ]
+  }
+
+  /**
+   * The cottage's warm honey wash, the hive vents along the ceiling, the
+   * lanterns falling from them and the splats of missed ones (code-drawn
+   * until painted art arrives).
+   */
+  private renderHoneyCottage(g: CanvasRenderingContext2D) {
+    const round = this.honeyRound
+    g.save()
+    g.fillStyle = 'rgba(122, 74, 22, 0.42)'
+    g.fillRect(
+      TILE,
+      HONEY_CEILING_Y,
+      28 * TILE,
+      HONEY_FLOOR_Y - HONEY_CEILING_Y,
+    )
+    g.strokeStyle = 'rgba(255, 214, 120, 0.12)'
+    g.lineWidth = 1
+    for (let x = 2 * TILE; x < 29 * TILE; x += 2 * TILE) {
+      g.beginPath()
+      g.moveTo(x, HONEY_CEILING_Y)
+      g.lineTo(x, HONEY_FLOOR_Y)
+      g.stroke()
+    }
+    const next = round?.schedule[round.next]
+    HONEY_VENT_X.forEach((x, vent) => {
+      g.fillStyle = '#5a3a16'
+      g.fillRect(x - 14, HONEY_CEILING_Y - 2, 28, 10)
+      g.fillStyle = '#e8b04a'
+      for (let i = 0; i < 3; i++) {
+        const hx = x - 8 + i * 8
+        g.beginPath()
+        for (let k = 0; k < 6; k++) {
+          const a = (Math.PI / 3) * k
+          const px = hx + Math.cos(a) * 3.5
+          const py = HONEY_CEILING_Y + 3 + Math.sin(a) * 3.5
+          if (k) g.lineTo(px, py)
+          else g.moveTo(px, py)
+        }
+        g.closePath()
+        g.fill()
+      }
+      const warning =
+        round &&
+        next?.vent === vent &&
+        next.at - round.frame < 24 &&
+        Math.floor(this.tick / 4) % 2 === 0
+      if (warning) {
+        g.fillStyle = 'rgba(255, 236, 160, 0.9)'
+        g.fillRect(x - 2, HONEY_CEILING_Y + 9, 4, 4)
+      }
+    })
+    for (const lantern of round?.falling ?? [])
+      this.drawHoneyLantern(g, lantern.x, lantern.y)
+    for (const splat of round?.splats ?? []) {
+      const fade = Math.max(0, (splat.until - this.tick) / 40)
+      g.fillStyle = `rgba(232, 168, 52, ${0.85 * fade})`
+      g.beginPath()
+      g.ellipse(splat.x, HONEY_FLOOR_Y - 1, 10, 3, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillRect(splat.x - 13, HONEY_FLOOR_Y - 4, 3, 3)
+      g.fillRect(splat.x + 10, HONEY_FLOOR_Y - 5, 3, 3)
+    }
+    g.restore()
+  }
+
+  /** A honey lantern: a glowing amber drop in a little brass cage. */
+  private drawHoneyLantern(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = 'rgba(255, 210, 110, 0.28)'
+    g.beginPath()
+    g.arc(x, y, 10, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#f2a93b'
+    g.beginPath()
+    g.ellipse(x, y + 1, 5, 6, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#fff1b8'
+    g.fillRect(x - 2, y - 2, 2, 3)
+    g.strokeStyle = '#7a5a1e'
+    g.lineWidth = 1.5
+    g.beginPath()
+    g.moveTo(x - 5, y - 5)
+    g.lineTo(x + 5, y - 5)
+    g.moveTo(x, y - 5)
+    g.lineTo(x, y - 8)
+    g.stroke()
+  }
+
+  /** The jar she holds over her head for the whole round. */
+  private renderHoneyJar(g: CanvasRenderingContext2D) {
+    const x = this.hero.x
+    const bottom = this.hero.y - 1
+    const top = bottom - HONEY_JAR_TALL + 2
+    const fill = Math.min(1, (this.honeyRound?.caught ?? 0) / HONEY_STRONG)
+    g.save()
+    g.fillStyle = 'rgba(214, 240, 248, 0.45)'
+    g.fillRect(x - 9, top, 18, bottom - top)
+    if (fill > 0) {
+      const level = (bottom - top - 2) * fill
+      g.fillStyle = '#f2a93b'
+      g.fillRect(x - 8, bottom - 1 - level, 16, level)
+    }
+    g.strokeStyle = '#e9f6fa'
+    g.lineWidth = 1.5
+    g.strokeRect(x - 9, top, 18, bottom - top)
+    g.fillStyle = '#9a6a2a'
+    g.fillRect(x - 10, top - 2, 20, 2)
+    g.restore()
+  }
+
   private renderIntro(g: CanvasRenderingContext2D) {
     const vistaPath =
       !this.customLevel && !this.endless && !this.highContrast
@@ -9868,13 +10162,15 @@ export class PlumberRun implements ArcadeGameInstance {
             ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
             : this.cottageRun
               ? this.cottageIntro()
-              : this.chapelCacheRun
-                ? this.toolRoll.length < TOOL_ROLL_CAPACITY
-                  ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
-                  : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
-                : chapelCourse(this.stage.code)
-                  ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
-                  : `${this.displayName}  ×${this.lives}`,
+              : this.honeyRun
+                ? this.honeyIntro()
+                : this.chapelCacheRun
+                  ? this.toolRoll.length < TOOL_ROLL_CAPACITY
+                    ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
+                    : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
+                  : chapelCourse(this.stage.code)
+                    ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
+                    : `${this.displayName}  ×${this.lives}`,
       W / 2,
       172,
       12,
@@ -10215,7 +10511,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const max = Math.max(1, this.stage.cols * TILE - W)
     this.plate(
       g,
-      optionalCourse(this.stage.code) || this.cottageRun
+      optionalCourse(this.stage.code) || this.cottageRun || this.honeyRun
         ? `${this.world}-1`
         : this.stage.code,
       this.camera / max,
@@ -10244,6 +10540,7 @@ export class PlumberRun implements ArcadeGameInstance {
     g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
     if (this.cottageRun) this.renderCottagePipes(g)
     if (this.cottageRun && this.cottageKeeper) this.renderCottageKeeper(g)
+    if (this.honeyRun) this.renderHoneyCottage(g)
     if (this.stage.code === '2-1' && this.rainBarrel && !this.highContrast)
       drawSprite(
         g,
@@ -10359,6 +10656,7 @@ export class PlumberRun implements ArcadeGameInstance {
             ? 'cheer'
             : null,
       )
+    if (this.honeyRun) this.renderHoneyJar(g)
     this.renderSpecial(g, true)
     g.restore()
     if (this.stage.snow) {
@@ -13273,6 +13571,15 @@ export class PlumberRun implements ArcadeGameInstance {
     // Endless zones hide no Golden Gear.
     if (!this.endless) this.drawCog(g, 244, 12, 6, 0, !this.gear?.taken)
     if (this.gearFlash) this.text(g, 'GOLDEN GEAR!', W / 2, 46, 18, '#ffd98a')
+    else if (this.honeyRound && this.mode === 'play')
+      this.text(
+        g,
+        `HONEY ${this.honeyRound.caught}  ·  ${Math.max(0, Math.ceil((HONEY_ROUND_FRAMES - this.honeyRound.frame) / 60))}s`,
+        W / 2,
+        46,
+        15,
+        '#ffd98a',
+      )
     else if (this.wildwaterActive && this.wildwater)
       this.text(g, this.wildwater.name.toUpperCase(), W / 2, 46, 15, '#99f5ff')
     if (this.bossLine && this.boss) {

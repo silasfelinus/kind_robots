@@ -3116,6 +3116,75 @@ export const TINKERS_COTTAGE: StageDef = {
   }),
 }
 
+/**
+ * Beekeeper's Cottage (3-b, GEN2-WORLDS.md): reached from Apricot Slope. Hive
+ * vents in the cottage ceiling drop honey lanterns for one short round; she
+ * holds a jar over her head and catches the ones she stands under, and the
+ * rest splat harmlessly on the floorboards. Every five caught is a 1-up (up to
+ * three), and a strong round adds a Spare Heart to the Tool Roll. Like
+ * Tinker's Cottage it pays once per stock, refilled each time a new World 3
+ * course is cleared, and it never counts toward a world's stages.
+ */
+export const BEEKEEPERS_COTTAGE_NODE_ID = '3-b'
+/** The hive vents' centres (pixels), evenly spaced across the ceiling. */
+export const HONEY_VENT_X = [5, 10, 15, 20, 25].map((col) => col * TILE)
+/** The ceiling's underside, where lanterns leave the vents. */
+export const HONEY_CEILING_Y = 8 * TILE
+/** The floorboards' top, where a missed lantern splats. */
+export const HONEY_FLOOR_Y = 21 * TILE
+export const HONEY_ROUND_FRAMES = 1500
+export const HONEY_FALL_SPEED = 1.5
+export const HONEY_LIFE_EVERY = 5
+export const HONEY_LIFE_CAP = 3
+export const HONEY_STRONG = 16
+export type HoneyLantern = { at: number; vent: number }
+/**
+ * When and from which vent each lantern drops, seeded by the stock so a
+ * replay is identical. The beat tightens from 68 to 48 frames; a hop of two
+ * vents only follows a long beat, so a walking catcher can reach every one.
+ */
+export function honeyLanterns(seed: number): readonly HoneyLantern[] {
+  let state = (Math.imul(seed + 1, 2654435761) ^ 0x5bd1e995) >>> 0
+  const roll = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return state / 4294967296
+  }
+  const fall = Math.ceil((HONEY_FLOOR_Y - HONEY_CEILING_Y) / HONEY_FALL_SPEED)
+  const last = HONEY_VENT_X.length - 1
+  const out: HoneyLantern[] = []
+  let at = 45
+  let vent = 2
+  while (at + fall <= HONEY_ROUND_FRAMES - 20) {
+    out.push({ at, vent })
+    const gap = Math.round(68 - (20 * at) / HONEY_ROUND_FRAMES)
+    const step = gap >= 60 && roll() < 0.45 ? 2 : 1
+    let dir = roll() < 0.5 ? -1 : 1
+    if (vent + dir * step < 0 || vent + dir * step > last) dir = -dir
+    vent = Math.max(0, Math.min(last, vent + dir * step))
+    at += gap
+  }
+  return out
+}
+/** 1-ups for a round's catch: one per five, capped. */
+export function honeyLives(caught: number): number {
+  return Math.min(HONEY_LIFE_CAP, Math.floor(caught / HONEY_LIFE_EVERY))
+}
+export const BEEKEEPERS_COTTAGE: StageDef = {
+  code: BEEKEEPERS_COTTAGE_NODE_ID,
+  name: "Beekeeper's Cottage",
+  gurgleWaits: true,
+  rows: Array.from({ length: 24 }, (_, row) => {
+    const line = Array.from({ length: 30 }, () => '.')
+    if (row < 8 || row >= 21) line.fill('#')
+    else {
+      line[0] = 'B'
+      line[29] = 'B'
+    }
+    if (row === 20) line[15] = '@'
+    return line.join('')
+  }),
+}
+
 export const HUSH_ROOM_WIDTH = 24
 export const HUSH_FLOOR_ROW = 21
 export const HUSH_CEILING_ROW = 8

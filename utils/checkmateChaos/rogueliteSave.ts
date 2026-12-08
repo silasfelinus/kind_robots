@@ -35,18 +35,24 @@ export function decodeRunSave(text: string): SoloRun {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))
     throw new Error('Invalid run save')
   const config = raw.config
-  if (!config || config.version !== RUN_VERSION ||
+  if (
+    !config ||
+    config.version !== RUN_VERSION ||
     config.catalogVersion !== CATALOG_VERSION ||
     typeof config.worldId !== 'string' ||
     !Number.isSafeInteger(config.seed) ||
     !Array.isArray(raw.commands) ||
-    raw.commands.length > 400)
+    raw.commands.length > 400
+  )
     throw new Error('Incompatible run save')
   const commands = raw.commands as SoloRunCommand[]
-  return replaySoloRun({
-    version: RUN_VERSION,
-    catalogVersion: CATALOG_VERSION,
-    worldId: config.worldId,
-    seed: config.seed,
-  }, commands)
+  return replaySoloRun(
+    {
+      version: RUN_VERSION,
+      catalogVersion: CATALOG_VERSION,
+      worldId: config.worldId,
+      seed: config.seed,
+    },
+    commands,
+  )
 }

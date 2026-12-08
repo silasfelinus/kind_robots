@@ -8,12 +8,33 @@
       class="flex shrink-0 flex-wrap items-center gap-1 text-xs"
       aria-label="Run saves"
     >
-      <button v-if="!preview.runSaveBusy" type="button" class="btn btn-xs" @click="preview.readRunSave()">Check account run</button>
-      <button v-if="preview.runSaveRead && preview.run && !preview.runSaveBusy" type="button" class="btn btn-xs" @click="preview.saveRunNow()">
+      <button
+        v-if="!preview.runSaveBusy"
+        type="button"
+        class="btn btn-xs"
+        @click="preview.readRunSave()"
+      >
+        Check account run
+      </button>
+      <button
+        v-if="preview.runSaveRead && preview.run && !preview.runSaveBusy"
+        type="button"
+        class="btn btn-xs"
+        @click="preview.saveRunNow()"
+      >
         {{ preview.remoteRun ? 'Replace account run' : 'Save run to account' }}
       </button>
-      <button v-if="preview.runSaveRead && preview.remoteRun && !preview.runSaveBusy" type="button" class="btn btn-xs" @click="preview.useAccountRun()">Use account run</button>
-      <p role="status">{{ preview.runSaveBusy ? 'Checking save…' : preview.runSaveMessage }}</p>
+      <button
+        v-if="preview.runSaveRead && preview.remoteRun && !preview.runSaveBusy"
+        type="button"
+        class="btn btn-xs"
+        @click="preview.useAccountRun()"
+      >
+        Use account run
+      </button>
+      <p role="status">
+        {{ preview.runSaveBusy ? 'Checking save…' : preview.runSaveMessage }}
+      </p>
     </div>
     <div
       v-if="preview.mode === 'roguelite' && !preview.run"

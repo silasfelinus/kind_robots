@@ -7,23 +7,8 @@ import {
 } from '~/server/utils/artImageAccess'
 import { renderableArtPath } from '~/utils/artImageSrc'
 import { galleryThumbnailUrl } from '~/server/utils/artGalleryArchiveMedia'
-import { COUCH_ONBOARDING_ART_IDS } from '~/utils/gameOfCaptains/onboardingArt'
-import { COUCH_VOYAGE_ART_IDS } from '~/utils/gameOfCaptains/voyagePaintings'
-import { COUCH_EXPRESSION_ART_IDS } from '~/utils/gameOfCaptains/expressionPaintings'
-import { COUCH_CONSEQUENCE_ART_IDS } from '~/utils/gameOfCaptains/consequencePaintings'
-import { COUCH_CASINO_EPISODE_ART_IDS } from '~/utils/gameOfCaptains/casinoEpisodePaintings'
-import { COUCH_EPISODE_ART_IDS } from '~/utils/gameOfCaptains/episodePaintings'
-import { COUCH_EXPEDITION_ART_IDS } from '~/utils/gameOfCaptains/multiplayer/expeditionPaintings'
-
-const PAINTED_ART_IDS = {
-  ...COUCH_ONBOARDING_ART_IDS,
-  ...COUCH_VOYAGE_ART_IDS,
-  ...COUCH_EXPRESSION_ART_IDS,
-  ...COUCH_CONSEQUENCE_ART_IDS,
-  ...COUCH_CASINO_EPISODE_ART_IDS,
-  ...COUCH_EPISODE_ART_IDS,
-  ...COUCH_EXPEDITION_ART_IDS,
-}
+import { COUCH_PAINTED_ART_IDS as PAINTED_ART_IDS } from '~/utils/gameOfCaptains/paintedArt'
+import { PUBLISHED_COUCH_ART_WHERE } from '~/server/utils/spaceCouchPublishedArt'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -32,7 +17,9 @@ export default defineEventHandler(async (event) => {
       where: {
         AND: [
           { id: { in: Object.values(PAINTED_ART_IDS) } },
-          buildArtImageWhere(access),
+          // Curated game art is published to every player; the viewer rule
+          // still decides anything else.
+          { OR: [buildArtImageWhere(access), PUBLISHED_COUCH_ART_WHERE] },
         ],
       },
       select: { id: true, imagePath: true, path: true },

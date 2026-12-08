@@ -10,6 +10,11 @@ on:
       - 'components/playbook/playbook-run-review.vue'
       - 'utils/scripts/verifyPlaybookRunReview.test.ts'
       - 'utils/gameOfCaptains/**'
+      - 'server/api/game-of-captains/**'
+      - 'server/utils/spaceCouchPublishedArt.ts'
+      - 'server/utils/spaceCouchAlienArt.ts'
+      - 'server/routes/images/**'
+      - 'utils/scripts/verifySpaceCouchPublishedArt.test.ts'
       - 'stores/cometAcademyStore.ts'
       - 'stores/gameOfCaptainsStore.ts'
       - 'pages/play/comet-city-academy.vue'
@@ -101,3 +106,5 @@ jobs:
         run: npx tsx utils/scripts/verifyGameOfCaptainsCharacters.test.ts
       - name: Space Couch alien render job provenance and viewer gate
         run: npx tsx utils/scripts/verifyGameOfCaptainsAlienArtJobs.test.ts
+      - name: Space Couch curated art published to every player
+        run: npx tsx utils/scripts/verifySpaceCouchPublishedArt.test.ts

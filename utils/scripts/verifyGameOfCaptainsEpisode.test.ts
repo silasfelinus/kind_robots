@@ -277,13 +277,18 @@ for (const outcome of [
     undefined,
     'rejected renders are never exposed while their reroll is pending',
   )
-const authorizedEpisodeArt = readFileSync(
-  new URL(
-    '../../server/api/game-of-captains/onboarding-art.get.ts',
-    import.meta.url,
-  ),
-  'utf8',
-)
+const authorizedEpisodeArt =
+  readFileSync(
+    new URL(
+      '../../server/api/game-of-captains/onboarding-art.get.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  ) +
+  readFileSync(
+    new URL('../../utils/gameOfCaptains/paintedArt.ts', import.meta.url),
+    'utf8',
+  )
 assert.match(authorizedEpisodeArt, /COUCH_CASINO_EPISODE_ART_IDS/)
 assert.match(authorizedEpisodeArt, /\.\.\.COUCH_EPISODE_ART_IDS/)
 // t-009: curated planet, Serendipity, constellation and nemesis paintings.

@@ -138,6 +138,10 @@ const MATURITY_BUILDERS = FILTER_BUILDERS
  * isPublicDeepheartArt() checks the owner-approved gameplay ID manifest and
  * requires explicitly active, non-mature rows. verifyDeepheartBible.test.ts
  * pins the gate and its fail-closed cases; private repaint APIs stay separate.
+ * isPublishedSpaceCouchArt() (server/utils/spaceCouchPublishedArt.ts) is the
+ * same rule for curated Space Couch game art (Silas, 2026-12-08): only IDs in
+ * the game's curated runtime maps, explicitly active and non-mature.
+ * verifySpaceCouchPublishedArt.test.ts pins it.
  * authorizedMatchCardReceipts() (server/utils/checkmateChaosArtReceipts.ts)
  * is the Checkmate Chaos card-art rule: a signed-in, non-guest member of a
  * Checkmate draft match gets only the fixed catalog card receipts, and the
@@ -149,6 +153,7 @@ const OBJECT_CHECKS = [
   'canViewWithMaturity',
   'canReadArtImage',
   'isPublicDeepheartArt',
+  'isPublishedSpaceCouchArt',
   'authorizedMatchCardReceipts',
   'maturityAllowsRow',
   'viewerShowsMature',
@@ -165,6 +170,7 @@ const MATURITY_CHECKS = [
   'canViewWithMaturity',
   'canReadArtImage',
   'isPublicDeepheartArt',
+  'isPublishedSpaceCouchArt',
   'maturityAllowsRow',
   'viewerShowsMature',
   'effectiveShowMature',

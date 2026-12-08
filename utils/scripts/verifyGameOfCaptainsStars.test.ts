@@ -780,13 +780,18 @@ assert.ok(openingComponent.includes('@keydown.esc="emit(\'close\')"'))
 assert.ok(openingComponent.includes('failed.value[frame.value.key] = true'))
 assert.ok(openingComponent.includes("if (atEnd.value) emit('start')"))
 assert.ok(openingComponent.includes('(prefers-reduced-motion: reduce)'))
-const artEndpoint = readFileSync(
-  new URL(
-    '../../server/api/game-of-captains/onboarding-art.get.ts',
-    import.meta.url,
-  ),
-  'utf8',
-)
+const artEndpoint =
+  readFileSync(
+    new URL(
+      '../../server/api/game-of-captains/onboarding-art.get.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  ) +
+  readFileSync(
+    new URL('../../utils/gameOfCaptains/paintedArt.ts', import.meta.url),
+    'utf8',
+  )
 assert.ok(
   artEndpoint.includes('buildArtImageWhere(access)'),
   'private art must obey viewer access',

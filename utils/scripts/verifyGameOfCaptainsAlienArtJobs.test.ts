@@ -76,13 +76,18 @@ for (const incident of COLLECTOR_INCIDENTS)
       key,
     )
   }
-const route = readFileSync(
-  new URL(
-    '../../server/api/game-of-captains/alien-art.get.ts',
-    import.meta.url,
-  ),
-  'utf8',
-)
+const route =
+  readFileSync(
+    new URL(
+      '../../server/api/game-of-captains/alien-art.get.ts',
+      import.meta.url,
+    ),
+    'utf8',
+  ) +
+  readFileSync(
+    new URL('../../server/utils/spaceCouchAlienArt.ts', import.meta.url),
+    'utf8',
+  )
 assert.match(route, /COUCH_ALIEN_ART_JOB_IDS/)
 assert.doesNotMatch(route, /COUCH_ALIEN_REDO_CANDIDATE_JOB_IDS/)
 assert.match(route, /status: 'DONE'/)

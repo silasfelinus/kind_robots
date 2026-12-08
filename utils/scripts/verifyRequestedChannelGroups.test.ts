@@ -281,4 +281,7 @@ const kindRadioStudio = nav('admin/slime-city-radio')
 assert.match(kindRadioStudio, /\nlabel: Kind Radio Studio\n/)
 assert.match(kindRadioStudio, /\nroute: \/admin\/slime-city-radio\n/)
 assert.match(kindRadioStudio, /\nrequiredRole: ADMIN\n/)
-assert.doesNotMatch(kindRadioStudio, /\n(?:parentTabKey: retired|navigation: false)\n/)
+assert.doesNotMatch(
+  kindRadioStudio,
+  /\n(?:parentTabKey: retired|navigation: false)\n/,
+)

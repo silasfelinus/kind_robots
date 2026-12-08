@@ -89,10 +89,10 @@ for (const station of RADIO_STUDIO_STATIONS) {
     `${station.id}: every hosted station resolves its canon voices`,
   )
 }
-assert.deepEqual(
-  radioStudioHostIds('bell-town-vs-storm-crows', RADIO_VOICES),
-  ['deacon-clapper', 'gale'],
-)
+assert.deepEqual(radioStudioHostIds('bell-town-vs-storm-crows', RADIO_VOICES), [
+  'deacon-clapper',
+  'gale',
+])
 assert.deepEqual(radioStudioHostIds('clog-radio', RADIO_VOICES), ['plumber'])
 assert.deepEqual(radioStudioHostIds('kind-spotify', RADIO_VOICES), [])
 assert.deepEqual(radioStudioHostIds('missing-station', RADIO_VOICES), [])

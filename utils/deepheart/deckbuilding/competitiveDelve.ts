@@ -612,6 +612,7 @@ function finishedDelveDetails(state: DelveState) {
           .filter((entry) => entry.depth === depth && !entry.boss)
           .reduce((sum, entry) => sum + entry.renown, 0),
       })),
+      bossKills: trophies.filter((entry) => entry.boss).length,
       bossRenown: trophies
         .filter((entry) => entry.boss)
         .reduce((sum, entry) => sum + entry.renown, 0),

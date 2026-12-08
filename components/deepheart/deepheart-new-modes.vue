@@ -350,6 +350,13 @@
               </article>
             </div>
             <footer class="result-actions">
+              <span
+                v-if="resultRecord"
+                class="result-record"
+                data-testid="dh-result-record"
+              >
+                Record: {{ recordLabel(resultRecord) }}
+              </span>
               <button
                 v-if="onlineMode"
                 class="btn btn-primary"
@@ -587,6 +594,11 @@ import {
   type DeepheartCue,
 } from '~/utils/deepheart/sound'
 import { useDeepheartStore } from '~/stores/deepheartStore'
+import {
+  matchRecord,
+  recordLabel,
+  type RecordBucket,
+} from '~/utils/deepheart/matchRecords'
 import { useUserStore } from '~/stores/userStore'
 import { useOnlineGameMatch } from '~/stores/helpers/onlineGameMatch'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
@@ -718,6 +730,20 @@ const board = computed(() =>
           ?.board ?? null)
       : null,
 )
+watch(
+  onlineMatch,
+  (match) => {
+    if (match?.status === 'finished') store.recordOnlineMatch(match)
+  },
+  { immediate: true },
+)
+const resultRecord = computed(() => {
+  if (!board.value?.result || playerId.value === null) return null
+  const bucket: RecordBucket = onlineMode.value
+    ? 'online'
+    : (('cpu-' + (record.value?.config.seats.length ?? 2)) as RecordBucket)
+  return matchRecord(store.chronicle.matchReceipts, playerId.value, bucket)
+})
 const resultHeadline = computed(() => {
   const result = board.value?.result
   if (!result) return ''
@@ -1310,7 +1336,12 @@ onMounted(async () => {
   background: #160f1be8;
   padding: 0 0.2rem;
 }
+.result-record {
+  align-self: center;
+  font-size: 0.8rem;
+}
 .result-actions {
+  flex-wrap: wrap;
   display: flex;
   justify-content: center;
   gap: 0.5rem;

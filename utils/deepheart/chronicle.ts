@@ -3,6 +3,7 @@ import { CHARACTERS } from './roster'
 import { CUSTOM_HERO_ID } from './types'
 import type { EndingId, HeroSetup, RunState, Value } from './types'
 import type { VersusLedger } from './versusProgress'
+import { readMatchReceipts, type MatchReceipt } from './matchRecords'
 
 // The chronicle is everything that outlives a single delve: one page per
 // finished run, everyone the player has delved with, support scenes seen,
@@ -44,6 +45,7 @@ export type Chronicle = {
   lastHero: HeroSetup | null
   /** What Versus has proven across matches (deepheart/t-032). */
   versus?: VersusLedger
+  matchReceipts?: MatchReceipt[]
 }
 
 export type SaveSlot = {
@@ -87,6 +89,9 @@ export function decodeChronicle(text: string | null): Chronicle | null {
     return {
       ...base,
       ...raw,
+      ...(raw.matchReceipts !== undefined
+        ? { matchReceipts: readMatchReceipts(raw.matchReceipts) }
+        : {}),
       runs: Array.isArray(raw.runs) ? (raw.runs as RunPage[]) : [],
       met: Array.isArray(raw.met) ? (raw.met as string[]) : [],
       supports: Array.isArray(raw.supports) ? (raw.supports as string[]) : [],

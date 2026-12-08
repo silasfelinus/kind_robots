@@ -76,11 +76,48 @@
         </span>
       </button>
     </div>
+
+    <dialog
+      ref="recordDialog"
+      class="record-dialog"
+      data-testid="dh-record-dialog"
+    >
+      <header class="record-head">
+        <h2>Match record</h2>
+        <button class="btn btn-sm" autofocus @click="recordDialog?.close()">
+          Close
+        </button>
+      </header>
+      <div class="record-body kr-scroll">
+        <p v-if="recordSyncing">Checking online results…</p>
+        <p v-else-if="recordError">
+          Online results unavailable; saved records shown.
+        </p>
+        <article v-for="row in records" :key="row.bucket" class="record-row">
+          <strong>{{ bucketLabel(row.bucket) }}</strong>
+          <span>{{ recordLabel(row.stats) }}</span>
+          <small
+            >Best renown {{ row.stats.bestRenown ?? '—' }} · Boss kills
+            {{ row.stats.bossKills ?? '—' }}</small
+          >
+        </article>
+        <small
+          >Only completed matches with available records are counted.</small
+        >
+      </div>
+    </dialog>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { performFetch } from '~/stores/utils'
+import {
+  RECORD_BUCKETS,
+  bucketLabel,
+  matchRecord,
+  recordLabel,
+} from '~/utils/deepheart/matchRecords'
 import { useDeepheartStore } from '~/stores/deepheartStore'
 import { usePlaybookKitStore, type KitPane } from '~/stores/playbookKitStore'
 import { useUserStore } from '~/stores/userStore'
@@ -94,6 +131,39 @@ const props = defineProps<{ admin?: boolean }>()
 const dh = useDeepheartStore()
 const kit = usePlaybookKitStore()
 const user = useUserStore()
+const recordDialog = ref<HTMLDialogElement | null>(null)
+const recordSyncing = ref(false)
+const recordError = ref(false)
+const records = computed(() =>
+  RECORD_BUCKETS.map((bucket) => ({
+    bucket,
+    stats: matchRecord(
+      dh.chronicle.matchReceipts,
+      user.authenticatedUserId,
+      bucket,
+    ),
+  })),
+)
+async function openRecord() {
+  recordDialog.value?.showModal()
+  dh.load()
+  recordSyncing.value = true
+  recordError.value = false
+  try {
+    await user.initialize()
+    const owner = user.authenticatedUserId
+    if (owner === null) return
+    const response = await performFetch<unknown[]>('/api/online-matches')
+    if (user.authenticatedUserId !== owner) return
+    if (!response.success || !Array.isArray(response.data))
+      throw new Error('Unavailable')
+    for (const row of response.data) dh.recordOnlineMatch(row)
+  } catch {
+    recordError.value = true
+  } finally {
+    recordSyncing.value = false
+  }
+}
 
 // Silas, 2026-12-07 PT: "There are still references to classic solo in
 // quests, et al." Endings, secrets and the run chronicle are earned only in
@@ -106,6 +176,13 @@ const tiles = computed(() => {
   const pane = (id: KitPane) => () => kit.openPane(id)
   const moments = visibleMoments(spec, kit.settings).map((m) => m.id)
   return [
+    {
+      id: 'record',
+      label: 'Match record',
+      art: art('moment:empty-throne'),
+      count: 'Wins, losses and renown',
+      open: openRecord,
+    },
     {
       id: 'scrapbook',
       label: 'Scrapbook',
@@ -176,6 +253,43 @@ const adminTools = computed(() =>
 </script>
 
 <style scoped>
+.record-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(36rem, 94vw);
+  max-height: 82dvh;
+  color: #fff3d6;
+  background: #160f1b;
+  border: 1px solid #bc9160;
+  border-radius: 0.8rem;
+  padding: 0.75rem;
+}
+.record-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.record-dialog::backdrop {
+  background: #000b;
+}
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.record-body {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  gap: 0.5rem;
+}
+.record-row {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem;
+  border-bottom: 1px solid #765b42;
+}
+
 .dh-collections {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);

@@ -129,7 +129,10 @@ export function sfOpponentCommand(
           // three open, but make late training compete with earning fame.
           if (lane.id === 'training' && player.form === 2 && view.round >= 5)
             score -= 3
-        } else if (lane.id === 'training' && (player.form >= 2 || view.round >= 5))
+        } else if (
+          lane.id === 'training' &&
+          (player.form >= 2 || view.round >= 5)
+        )
           score -= 5
         if (
           lane.id === 'research' &&
@@ -142,7 +145,14 @@ export function sfOpponentCommand(
           lane.id === 'patrol' ||
           lane.id === 'unknown'
         )
-          score += revision === 'balanced' ? (player.form >= 2 && view.round >= 5 ? 4 : 1) : view.round >= 4 ? 5 : 2
+          score +=
+            revision === 'balanced'
+              ? player.form >= 2 && view.round >= 5
+                ? 4
+                : 1
+              : view.round >= 4
+                ? 5
+                : 2
         if (lane.id === 'last-call' && player.armor < 3) score += 4
         if (lane.id === 'networking' && roles.length < 2 && view.round <= 4)
           score += 2
@@ -214,7 +224,9 @@ export function sfOpponentCommand(
       (revision === 'competitive' || revision === 'balanced') &&
       difficulty !== 'easy' &&
       personality === 'engine-builder'
-    const spendArmor = engine ? Math.min(player.armor, revision === 'balanced' ? 3 : 4) : armor
+    const spendArmor = engine
+      ? Math.min(player.armor, revision === 'balanced' ? 3 : 4)
+      : armor
     const allocations: SfDraftAllocation[] = selected.map((lane, index) => ({
       id: lane.id,
       tokens:
@@ -355,7 +367,11 @@ export function sfOpponentCommand(
   ) {
     if (base.type === 'training' && player.form >= 2) {
       const rizz = player.stats.rizz + (view.upgrades.rizz ?? 0)
-      if (rizz < 3 && (view.cast[seat]?.roles.length ?? 0) > 0 && (revision !== 'balanced' || player.form === 3))
+      if (
+        rizz < 3 &&
+        (view.cast[seat]?.roles.length ?? 0) > 0 &&
+        (revision !== 'balanced' || player.form === 3)
+      )
         return { type: 'training', stat: 'rizz' }
       const stat = [...SF_DRAFT_STATS]
         .filter(
@@ -366,7 +382,11 @@ export function sfOpponentCommand(
           const value = (id: (typeof SF_DRAFT_STATS)[number]) =>
             player.stats[id] +
             (view.upgrades[id] ?? 0) +
-            (id === 'strength' || id === 'agility' || id === 'occult' ? (revision === 'balanced' && player.form < 3 ? 0 : 2) : 0)
+            (id === 'strength' || id === 'agility' || id === 'occult'
+              ? revision === 'balanced' && player.form < 3
+                ? 0
+                : 2
+              : 0)
           return value(b) - value(a)
         })[0]
       if (stat) return { type: 'training', stat }

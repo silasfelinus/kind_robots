@@ -57,6 +57,9 @@ jobs:
       - name: Browser-only pages leave the server build and keep server share cards
         run: npx tsx utils/scripts/verifyClientOnlyPages.test.ts
 
+      - name: Kind Radio dial contract
+        run: npx tsx utils/scripts/verifyKindRadio.test.ts
+
       - name: Solitaire engine contract
         run: npm run test:solitaire-engine
 

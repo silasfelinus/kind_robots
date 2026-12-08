@@ -128,7 +128,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useKindRadioStore } from '~/stores/kindRadioStore'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
 import type { RadioAnnouncement } from '~/utils/slimeCity/radio/tuner'
 
@@ -167,8 +168,11 @@ watch(
     }, NOW_PLAYING_MS)
   },
 )
+const kindRadio = useKindRadioStore()
+onMounted(() => kindRadio.claimPage())
 onUnmounted(() => {
   if (cardTimer) clearTimeout(cardTimer)
+  kindRadio.releasePage()
 })
 
 const open = ref(false)

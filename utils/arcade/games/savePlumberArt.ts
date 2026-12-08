@@ -52,6 +52,7 @@ export function bluebellInteriorArt(code: string): string | null {
   if (code === '1-c') return BLUEBELL_GEN2_ART.chapel.path
   if (code === '2-f') return PLUMBER_ART.prop('bulwark-interior')
   if (code === '3-h') return PLUMBER_ART.prop('cider-house-interior')
+  if (code === '3-f') return PLUMBER_ART.prop('pressroom-keep-interior')
   return null
 }
 

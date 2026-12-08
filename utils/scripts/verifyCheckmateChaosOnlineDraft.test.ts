@@ -314,6 +314,39 @@ async function verify() {
     assert.equal(after.revision, 2)
     assert.equal(after.turn, 'your-turn')
   }
+  const notices: { userId: number; kind: string; matchId: string }[] = []
+  const agreements = onlineMatchService(store, resolve, undefined, async (notice) => {
+    notices.push(notice)
+  })
+  const classic = ONLINE_PUBLIC_RULES.find((rules) => rules.game === 'checkmate-chaos-classic')!
+  const id = 'mutual-draw'
+  await agreements.create(id, classic.game, 21, [22], 77)
+  await agreements.accept(id, 22)
+  let snapshot = await agreements.start(id, 21)
+  assert.deepEqual(notices.map(({ userId, kind }) => [userId, kind]), [[22, 'invite'], [21, 'accepted']])
+  snapshot = await agreements.draw(id, 21, 'offer-draw', snapshot.storageRevision)
+  await assert.rejects(agreements.draw(id, 23, 'accept-draw', snapshot.storageRevision), /not-found/)
+  await assert.rejects(agreements.draw(id, 21, 'accept-draw', snapshot.storageRevision), /not-ready/)
+  const offered = snapshot.storageRevision
+  snapshot = await agreements.draw(id, 22, 'decline-draw', offered)
+  await assert.rejects(agreements.draw(id, 22, 'accept-draw', offered), /conflict/)
+  snapshot = await agreements.draw(id, 21, 'offer-draw', snapshot.storageRevision)
+  const move = { expectedRevision: snapshot.revision, requestId: 'move-after-offer', command: snapshot.legalActions[0] }
+  snapshot = await agreements.command(id, 21, move)
+  assert.equal(snapshot.drawOffer, null)
+  await agreements.command(id, 21, move)
+  assert.equal(notices.filter((n) => n.kind === 'turn').length, 1)
+  snapshot = await agreements.draw(id, 22, 'offer-draw', snapshot.storageRevision)
+  const accepted = await agreements.draw(id, 21, 'accept-draw', snapshot.storageRevision)
+  assert.equal(accepted.status, 'finished')
+  assert.deepEqual(accepted.result, { kind: 'draw', reason: 'agreement' })
+  assert.equal(accepted.legalActions.length, 0)
+  assert.deepEqual(await agreements.draw(id, 21, 'accept-draw', snapshot.storageRevision), accepted)
+  assert.equal(notices.filter((n) => n.kind === 'finished').length, 1)
+  await assert.rejects(agreements.command(id, 22, { expectedRevision: 1, requestId: 'after-draw', command: {} }), /not-ready/)
+  const record = rows.get(id)!.match
+  assert.deepEqual(record.agreedDraw, { revision: 1, offeredBy: 'seat-1', acceptedBy: 'seat-0' })
+  assert.deepEqual(replayMatch(record.record!.config, classic, record.record!.events as MatchEvent<OnlineCheckmateCommand>[]).state, record.record!.state)
   console.log(
     'Checkmate Chaos online drafts: invite, private picks, CAS, replay, battle and CPU.',
   )

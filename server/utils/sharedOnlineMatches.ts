@@ -1,4 +1,5 @@
 import prisma from './prisma'
+import { createNotification } from './notify'
 import {
   onlineMatchService,
   OnlineMatchError,
@@ -137,6 +138,16 @@ export const sharedOnlineMatches = onlineMatchService(
   resolve,
   (user, selection) =>
     resolveAccountDeck(prisma.arcadeCabinetSave, user, selection),
+  async ({ userId, actorId, matchId, kind }) => {
+    const titles = {
+      invite: 'Checkmate Chaos invitation',
+      accepted: 'Checkmate Chaos invitation accepted',
+      turn: 'Your turn in Checkmate Chaos',
+      finished: 'Checkmate Chaos match ended',
+      'draw-offer': 'Checkmate Chaos draw offered',
+    }
+    await createNotification({ userId, actorId, type: 'SYSTEM', title: titles[kind], linkPath: '/checkmate-chaos-invite/' + encodeURIComponent(matchId) })
+  },
 )
 
 /** Existing accepted-friend directory, filtered by blocks and restrictions. */

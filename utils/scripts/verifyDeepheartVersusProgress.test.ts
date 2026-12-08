@@ -29,6 +29,7 @@ import {
 import { DEEPHEART_ACHIEVEMENTS } from '../achievements/catalog/main/deepheart'
 import { DEEPHEART } from '../playbookKit/games/deepheart'
 import { deepheartArtSrc } from '../deepheart/renderedArt'
+import { cpuMatchReceipt, onlineMatchReceipt, mergeMatchReceipts, matchRecord } from '../deepheart/matchRecords'
 import { DEEPHEART_RULES_GUIDE } from '../deepheart/rulesGuide'
 import {
   applyHumanCommand,
@@ -82,6 +83,16 @@ function play(
   const save = (next: Local) => {
     const previous = saved
     saved = structuredClone(next)
+    const receipt = cpuMatchReceipt(saved, 7)
+    if (receipt) {
+      const receipts = mergeMatchReceipts([receipt], [receipt])
+      assert.equal(receipts.length, 1)
+      assert.equal(cpuMatchReceipt(saved, 8), null)
+      const stats = matchRecord(receipts, 7, receipt.bucket)
+      assert.equal(stats.wins + stats.losses + stats.ties, 1)
+      assert.equal(stats.bestRenown, receipt.renown)
+      assert.equal(stats.bossKills, receipt.bossKills)
+    }
     const delta = versusProgress(previous, saved)
     for (const [metric, amount] of versusQuestMetrics(delta)) {
       assert.ok(amount > 0, metric)
@@ -251,4 +262,22 @@ console.log(
     assert.equal(entry.image, deepheartArtSrc(section.artKey), section.key)
     assert.doesNotMatch(section.body, /\bxp\b|solo|classic/i, section.key)
   })
+}
+
+{
+  const summary = {
+    game: 'deepheart',
+    id: 'online-tied-match',
+    status: 'finished',
+    seatId: 'seat-0',
+    completedStats: { outcome: 'tie', renown: 13, bossKills: 2 },
+  }
+  const receipt = onlineMatchReceipt(summary, 7)!
+  const repeated = mergeMatchReceipts([receipt], [receipt])
+  assert.equal(repeated.length, 1)
+  assert.deepEqual(matchRecord(repeated, 7, 'online'), {
+    wins: 0, losses: 0, ties: 1, bestRenown: 13, bossKills: 2,
+  })
+  assert.equal(matchRecord(repeated, 8, 'online').ties, 0)
+  assert.equal(onlineMatchReceipt({ ...summary, status: 'resigned' }, 7), null)
 }

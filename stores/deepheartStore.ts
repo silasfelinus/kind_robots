@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import { useAchievementStore } from './achievementStore'
 import { usePlaybookKitStore } from './playbookKitStore'
 import { useQuestStore } from './questStore'
+import { useUserStore } from './userStore'
+import { cpuMatchReceipt, onlineMatchReceipt, mergeMatchReceipts, readMatchReceipts, type MatchReceipt } from '~/utils/deepheart/matchRecords'
 import {
   parseDeepheartModes,
   type DeepheartBackup,
@@ -135,6 +137,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
 
   const kit = () => usePlaybookKitStore()
   const quests = useQuestStore()
+  const user = useUserStore()
   const romanceOn = computed(() => kit().settings.romance !== 'off')
 
   // ── Persistence ───────────────────────────────────────────────────────
@@ -193,6 +196,8 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     for (const [metric, amount] of versusQuestMetrics(delta))
       quests.record(QUEST_GAME, metric, amount)
     load()
+    if (user.authenticatedUserId !== null)
+      addMatchReceipt(cpuMatchReceipt(state, user.authenticatedUserId))
     const ledger = recordVersusLedger(
       readVersusLedger(chronicle.value.versus),
       delta,
@@ -236,8 +241,25 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     }
   }
 
+  function addMatchReceipt(receipt: MatchReceipt | null) {
+    if (!receipt) return
+    load()
+    if (heldChronicle.value) return
+    const next = mergeMatchReceipts(chronicle.value.matchReceipts, [receipt])
+    if (JSON.stringify(next) === JSON.stringify(chronicle.value.matchReceipts))
+      return
+    chronicle.value = { ...chronicle.value, matchReceipts: next }
+    persistChronicle()
+  }
+
+  function recordOnlineMatch(row: unknown) {
+    const owner = user.authenticatedUserId
+    if (owner !== null) addMatchReceipt(onlineMatchReceipt(row, owner))
+  }
+
   function recordOnlineQuestOutcomes(rows: unknown[]) {
     for (const row of rows) {
+      recordOnlineMatch(row)
       const credit = deepheartOnlineQuestCredit(row)
       if (!credit) continue
       quests.recordReceipt(QUEST_GAME, credit.receipt, credit.metrics)
@@ -654,7 +676,12 @@ export const useDeepheartStore = defineStore('deepheart', () => {
       kit: kitSave,
       kind: 'deepheart',
       version: 1,
-      chronicle: chronicle.value,
+      chronicle: {
+        ...chronicle.value,
+        matchReceipts: readMatchReceipts(chronicle.value.matchReceipts).filter(
+          (receipt) => owner === undefined || receipt.owner === owner,
+        ),
+      },
       saves: saves.value,
       quests: quests.snapshot(QUEST_GAME),
       modes,
@@ -677,7 +704,16 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     }
     if (backup.kit && !kit().restoreAccount('deepheart', backup.kit))
       return false
-    chronicle.value = clone(backup.chronicle)
+    const existingReceipts = readMatchReceipts(chronicle.value.matchReceipts)
+    chronicle.value = clone({
+      ...backup.chronicle,
+      matchReceipts: mergeMatchReceipts(
+        existingReceipts,
+        readMatchReceipts(backup.chronicle.matchReceipts).filter(
+          (receipt) => owner === undefined || receipt.owner === owner,
+        ),
+      ),
+    })
     saves.value = clone(backup.saves)
     if (backup.quests) quests.restore(QUEST_GAME, backup.quests)
     if (chronicle.value.lastHero) {
@@ -765,6 +801,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
     readModeSave,
     writeModeSave,
     recordOnlineQuestOutcomes,
+    recordOnlineMatch,
     newGame,
     continueRun,
     saveTo,

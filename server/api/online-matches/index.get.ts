@@ -4,6 +4,7 @@ import { sharedOnlineMatches } from '~/server/utils/sharedOnlineMatches'
 import { parseMatchQuery } from '~/server/utils/onlineMatchRequest'
 import { translateOnlineMatchError } from '~/server/utils/onlineMatchHttp'
 import { deepheartOnlineOutcome } from '~/utils/deepheart/onlineQuestOutcome'
+import { completedMatchStats } from '~/utils/deepheart/matchRecords'
 
 export default defineEventHandler(async (event) => {
   const auth = await requireHumanApiUser(event)
@@ -31,7 +32,13 @@ export default defineEventHandler(async (event) => {
       data: matches.map(({ board, legalActions, result, ...summary }) => ({
         ...summary,
         ...(summary.game === 'deepheart'
-          ? { completedOutcome: deepheartOnlineOutcome({ ...summary, result }) }
+          ? {
+              completedOutcome: deepheartOnlineOutcome({ ...summary, result }),
+              completedStats:
+                summary.status === 'finished'
+                  ? completedMatchStats(result, board, summary.seatId)
+                  : null,
+            }
           : {}),
       })),
     }

@@ -42,7 +42,8 @@ export type ArtImageSource = {
 }
 
 const VIDEO_FILETYPES = new Set(['mp4', 'webm', 'mov', 'ogv', 'm4v'])
-const AUDIO_FILETYPES = new Set([
+/** Audio ArtImage file types: songs are public, so still-image feeds skip these. */
+export const AUDIO_FILE_TYPES = [
   'mp3',
   'wav',
   'ogg',
@@ -50,7 +51,8 @@ const AUDIO_FILETYPES = new Set([
   'flac',
   'm4a',
   'aac',
-])
+]
+const AUDIO_FILETYPES = new Set(AUDIO_FILE_TYPES)
 const AUDIO_MIME_BY_TYPE: Record<string, string> = {
   mp3: 'audio/mpeg',
   wav: 'audio/wav',

@@ -41,7 +41,7 @@ export type ArcadeAudioEnqueueRequest = {
   durationSeconds: number
   bpm: number | null
   seed: number
-  isPublic: false
+  isPublic: true
   designer: string
   projectSlug: string
 }
@@ -94,7 +94,7 @@ export function buildArcadeAudioEnqueueRequest(
     ),
     bpm: brief.bpm ?? null,
     seed: arcadeAudioSeed(jobKey),
-    isPublic: false,
+    isPublic: true,
     designer: jobKey,
     projectSlug: ARCADE_AUDIO_PROJECT_SLUG,
   }

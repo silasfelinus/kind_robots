@@ -43,7 +43,12 @@ import {
 } from '../comfy/ltx/utils/imageToVideoWorkflow'
 import { normalizeVideoOutputFormat } from '../comfy/utils/videoOutput'
 import { applyVideoLoraChain } from '../comfy/utils/videoLoraChain'
-import { effectiveWanMode, validateVideoModelSelection, type VideoModelPaths, type WanVideoMode } from '~/utils/videoModelResources'
+import {
+  effectiveWanMode,
+  validateVideoModelSelection,
+  type VideoModelPaths,
+  type WanVideoMode,
+} from '~/utils/videoModelResources'
 import { effectiveShowMature } from '~/server/utils/contentAccess'
 import {
   applyVideoImageFit,
@@ -260,12 +265,14 @@ const SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]*$/
 const DEFAULT_ENQUEUE_PRIORITY = 100
 const DEFAULT_ENQUEUE_ENGINE: EnqueueEngine = 'krea2'
 
-function resourcePreviewAttemptFingerprint(metadata: {
-  entityType: string
-  entityId: number
-  field: string
-  mode: string
-} | null): string | null {
+function resourcePreviewAttemptFingerprint(
+  metadata: {
+    entityType: string
+    entityId: number
+    field: string
+    mode: string
+  } | null,
+): string | null {
   if (
     metadata?.entityType !== 'resource' ||
     metadata.mode !== 'recreate' ||
@@ -308,7 +315,10 @@ function narrativeRequest(
     product !== 'taskmaster' &&
     product !== 'davinci'
   ) {
-    throw createError({ statusCode: 400, message: 'Invalid narrative product.' })
+    throw createError({
+      statusCode: 400,
+      message: 'Invalid narrative product.',
+    })
   }
   if (!sessionId || sessionId.length > 160 || !beatId || beatId.length > 160) {
     throw createError({
@@ -317,7 +327,10 @@ function narrativeRequest(
     })
   }
   if (!allowedMoments.has(moment)) {
-    throw createError({ statusCode: 400, message: 'Invalid narrative art moment.' })
+    throw createError({
+      statusCode: 400,
+      message: 'Invalid narrative art moment.',
+    })
   }
 
   const expectedKey = [product, sessionId, beatId, moment].join(':')
@@ -597,19 +610,30 @@ export default defineEventHandler(async (event) => {
         (value): value is number => value !== null && value !== undefined,
       )
       if (ids.some((value) => !Number.isInteger(value) || value < 1)) {
-        throw createError({ statusCode: 400, message: 'Invalid video model Resource ID.' })
+        throw createError({
+          statusCode: 400,
+          message: 'Invalid video model Resource ID.',
+        })
       }
       const modelResources = ids.length
         ? await prisma.resource.findMany({
             where: {
               id: { in: ids },
               isActive: true,
-              OR: isAdmin ? undefined : [{ isPublic: true }, { userId: gate.user.id }],
+              OR: isAdmin
+                ? undefined
+                : [{ isPublic: true }, { userId: gate.user.id }],
             },
             select: {
-              id: true, name: true, localPath: true, resourceType: true,
-              supportedServer: true, generation: true, description: true,
-              isActive: true, isMature: true,
+              id: true,
+              name: true,
+              localPath: true,
+              resourceType: true,
+              supportedServer: true,
+              generation: true,
+              description: true,
+              isActive: true,
+              isMature: true,
             },
           })
         : []
@@ -627,7 +651,10 @@ export default defineEventHandler(async (event) => {
       } catch (error) {
         throw createError({
           statusCode: 400,
-          message: error instanceof Error ? error.message : 'Invalid video checkpoint selection.',
+          message:
+            error instanceof Error
+              ? error.message
+              : 'Invalid video checkpoint selection.',
         })
       }
       // Account consent and restrictive CHILD roles remain authoritative even
@@ -779,9 +806,10 @@ export default defineEventHandler(async (event) => {
           engine,
           steps: resolvedBody.steps ?? null,
           cfg: resolvedBody.cfg ?? null,
-        }).map(
-          (violation): PromptWarning => ({ ...violation, scope: 'render' }),
-        ),
+        }).map((violation): PromptWarning => ({
+          ...violation,
+          scope: 'render',
+        })),
       )
     }
 
@@ -827,7 +855,10 @@ export default defineEventHandler(async (event) => {
       checkpointName: resolvedBody.checkpoint?.trim() || null,
       loraNames: resolvedLora.resourceNames,
       ...(VIDEO_ENGINES.has(engine) && resolvedBody.videoLowCheckpointResourceId
-        ? { videoLowCheckpointResourceId: resolvedBody.videoLowCheckpointResourceId }
+        ? {
+            videoLowCheckpointResourceId:
+              resolvedBody.videoLowCheckpointResourceId,
+          }
         : {}),
     }
     if (
@@ -1233,7 +1264,8 @@ function buildVideoJobPayload(
   if (body.negativePrompt == null) {
     throw createError({
       statusCode: 400,
-      message: 'Video generation requires explicit "negativePrompt" (empty is allowed).',
+      message:
+        'Video generation requires explicit "negativePrompt" (empty is allowed).',
     })
   }
 
@@ -1252,10 +1284,14 @@ function buildVideoJobPayload(
     lastImageName = last.name
     images.push(last)
   }
-  if (!firstImageName && !(isWan && body.videoWanMode === 'ti2v' && !lastImageName)) {
+  if (
+    !firstImageName &&
+    !(isWan && body.videoWanMode === 'ti2v' && !lastImageName)
+  ) {
     throw createError({
       statusCode: 400,
-      message: 'Select a first image, or choose WAN TI2V for prompt-only video.',
+      message:
+        'Select a first image, or choose WAN TI2V for prompt-only video.',
     })
   }
 
@@ -1385,13 +1421,15 @@ function assertPlainAudioRequest(body: ArtEnqueueRequest | null): void {
   if (facetIds.length || body?.basePromptString?.trim()) {
     throw createError({
       statusCode: 400,
-      message: 'Song generation does not take Facets; put the style in promptString.',
+      message:
+        'Song generation does not take Facets; put the style in promptString.',
     })
   }
   if (body?.entityArt || body?.narrativeContext || body?.brainstormContext) {
     throw createError({
       statusCode: 400,
-      message: 'Song generation does not take entity, narrative or brainstorm context.',
+      message:
+        'Song generation does not take entity, narrative or brainstorm context.',
     })
   }
 }
@@ -1475,8 +1513,10 @@ function buildAudioJobPayload(ctx: {
         instrumental: !lyrics.trim(),
         format: 'mp3',
       },
-      // Songs are private and never join a collection (t-020 save-generated).
-      save: { ...save, isPublic: false, artCollectionIds: [] },
+      // Songs follow the request's visibility, public by default (Silas,
+      // 2026-12-08 PT: "Songs should all be public"), and never join a
+      // collection. Mature songs stay private (resolveMaturityPrivacy).
+      save: { ...save, artCollectionIds: [] },
     },
   }
 }

@@ -74,7 +74,7 @@ for (const seed of songs) {
   const request = buildRadioSongRequest(seed.slug, seed, doc)
   assert.equal(request.engine, 'acestep')
   assert.equal(request.priority, RADIO_SONG_PRIORITY)
-  assert.equal(request.isPublic, false)
+  assert.equal(request.isPublic, true, 'songs are public (Silas, 2026-12-08)')
   assert.ok(
     request.durationSeconds >= ACESTEP_MIN_SECONDS &&
       request.durationSeconds <= ACESTEP_MAX_SECONDS,

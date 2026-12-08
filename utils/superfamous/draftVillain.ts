@@ -16,6 +16,7 @@ import {
 import { sfFormArt } from './starter'
 import { sfBossTwist, sfBossTwistPressure } from './bossTwists'
 import { sfHenchmanCounter, sfHenchmanCounterText } from './henchmen'
+import { sfDoomEvent, sfResolveDoomEvent, type SfDoomEvent, type SfDoomReceipt } from './doomEvents'
 
 export type SfVillainChoice = 'foil' | 'hijack'
 export type { SfSchemeId } from './deck'
@@ -49,6 +50,9 @@ export interface SfVillainState {
   boss: SignaturePowerId
   personalSchemes: boolean
   crewCounters: boolean
+  doomEvents: boolean
+  incident: SfDoomEvent | null
+  incidentResult: SfDoomReceipt | null
   scheme: SfSchemeId
   round: number
   pressure: number
@@ -64,6 +68,7 @@ export function sfNewVillain(
   random: () => number,
   personalSchemes = false,
   crewCounters = false,
+  doomEvents = false,
 ): SfVillainState {
   if (!Number.isInteger(seats) || seats < 2 || seats > 4)
     throw new Error('Invalid table size')
@@ -74,6 +79,9 @@ export function sfNewVillain(
     boss: boss.signature,
     personalSchemes,
     crewCounters,
+    doomEvents,
+    incident: null,
+    incidentResult: null,
     scheme: boss.scheme.id as SfSchemeId,
     round: 0,
     pressure: 0,
@@ -142,6 +150,11 @@ export function sfVillainCounters(state: SfVillainState): SfThreatCounters {
   return counters
 }
 
+export function sfPrepareVillainIncident(state: SfVillainState, round: number, threats: Readonly<SfThreatBoard>) {
+  if (!state.doomEvents || round !== state.round + 1 || round > 8) return
+  state.incident = sfDoomEvent(state.scheme, state.pressure, round, threats)
+}
+
 // The fixed lane resolver owns actual threat clearance and bounty awards.
 // This layer consumes its authoritative outcomes once per round, without
 // awarding a second bounty or changing commitments after bids are sealed.
@@ -197,6 +210,10 @@ export function sfRecordVillainRound(
   const twistPressure = state.personalSchemes
     ? sfBossTwistPressure(state.boss, outcomes)
     : 0
+  state.incidentResult = state.incident?.round === round
+    ? sfResolveDoomEvent(state.incident, outcomes)
+    : null
+  state.incident = null
   state.pressure = Math.max(
     0,
     Math.min(
@@ -204,7 +221,8 @@ export function sfRecordVillainRound(
       state.pressure +
         (occupied > 0 ? 1 : 0) +
         extraPressure +
-        twistPressure -
+        twistPressure +
+        (state.incidentResult?.pressureDelta ?? 0) -
         Math.min(2, cleared),
     ),
   )
@@ -268,6 +286,8 @@ export function sfVillainView(state: SfVillainState) {
       : npc.scheme.plan,
     pressure: state.pressure,
     contribution: [...state.contribution],
+    incident: state.incident ? { ...state.incident } : null,
+    incidentResult: state.incidentResult ? { ...state.incidentResult, event: { ...state.incidentResult.event } } : null,
     overlays: Object.values(state.overlays).map((overlay) => ({
       ...overlay,
       effect:

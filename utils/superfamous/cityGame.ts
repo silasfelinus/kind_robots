@@ -40,6 +40,7 @@ import {
   sfSyncVillainOverlays,
   sfVillainFinale,
   sfVillainCounters,
+  sfPrepareVillainIncident,
   sfVillainReserved,
   sfVillainView,
   type SfVillainChoice,
@@ -195,6 +196,7 @@ export function sfNewCityGame(
     },
     edition >= 5,
     edition >= 6,
+    edition >= 8,
   )
   const match = sfNewDraftMatch(
     seed,
@@ -208,6 +210,7 @@ export function sfNewCityGame(
     edition,
   )
   match.threats.villain.count = 1
+  sfPrepareVillainIncident(villain, match.round, match.threats)
   return {
     ruleset: 'city-v2',
     match,
@@ -281,6 +284,8 @@ export function sfCityReadTimeout(
 export function sfCityAdvance(game: SfCityGame): boolean {
   if (!sfAdvanceDraftRound(game.match)) return false
   syncCrew(game)
+  if (game.match.phase !== 'done')
+    sfPrepareVillainIncident(game.villain, game.match.round, game.match.threats)
   sfAdvancePowerFaces(game)
   sfResetPsychicRound(game.psychic)
   sfAdvanceRelationships(game.match, game.relationships)

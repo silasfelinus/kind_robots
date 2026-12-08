@@ -375,4 +375,5 @@ for (const variant of SF_EXPERIMENT_VARIANTS) {
   assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 5).edition, 5)
   assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 6).edition, 6)
   assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 7).edition, 7)
+  assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 8).edition, 8)
 }

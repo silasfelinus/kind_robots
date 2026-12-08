@@ -36,6 +36,7 @@
               alt=""
             />
             <span>{{ location.title }}</span>
+            <span v-if="incidentLane === location.id" class="sf-t-xs" title="Active Doom incident">⚠</span>
             <img
               v-if="artStore.src(deckBack(location.id))"
               :src="artStore.src(deckBack(location.id)) ?? undefined"
@@ -111,6 +112,7 @@ const props = defineProps<{
   seats: number
   allocations: readonly SfDraftAllocation[]
   selected: SfActivityId | null
+  incidentLane?: SfActivityId
   overlays?: ReturnType<typeof sfVillainView>['overlays']
 }>()
 const emit = defineEmits<{ select: [id: SfActivityId] }>()

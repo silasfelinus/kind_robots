@@ -1304,6 +1304,7 @@ function reset() {
   investment.value = {}
   selected.value = null
   pass(0)
+  storageWarning.value = ''
   save()
 }
 onMounted(() => {

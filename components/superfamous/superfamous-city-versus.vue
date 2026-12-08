@@ -1,7 +1,7 @@
 <template>
   <section
     class="@container relative flex h-full min-h-0 flex-col overflow-hidden"
-    :data-reduced-motion="settings.reducedMotion"
+    :data-reduced-motion="props.reducedMotion"
     data-testid="superfamous-city-versus"
   >
     <header class="sf-rail shrink-0">
@@ -246,7 +246,7 @@
             :allocations="allocations"
             :selected="selected"
             :restored-lanes="restoredLanes"
-            :reduced-motion="settings.reducedMotion"
+            :reduced-motion="props.reducedMotion"
             @select="selected = $event"
           />
         </div>
@@ -679,7 +679,6 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
-import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { SF_AUDIO_KEY } from '~/utils/superfamous/sound'
 import { SF_PSYCHIC_READ_SECONDS } from '~/utils/superfamous/psychicRead'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
@@ -721,12 +720,11 @@ import { sfBiography } from '~/utils/superfamous/biographies'
 import { sfHandCandidates, sfStarterDeal } from '~/utils/superfamous/starter'
 
 const art = useSuperfamousArtStore()
-const { settings } = useSuperfamousStore()
 const alignmentChanges = ref<number[]>([])
 const restoredLanes = ref<SfActivityId[]>([])
 const clearedLanes = computed(() => city.value?.match.outcomes.filter((lane) => lane.grants.some((grant) => grant.cleared > 0)).map((lane) => lane.id) ?? [])
 const sound = inject(SF_AUDIO_KEY, null)
-const props = defineProps<{ seats: number; humans: number }>()
+const props = defineProps<{ seats: number; humans: number; reducedMotion?: boolean }>()
 const emit = defineEmits<{ exit: [] }>()
 const journal = ref(
   sfNewCitySave(Date.now() % 2147483647, props.seats, props.humans),

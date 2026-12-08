@@ -14,8 +14,13 @@ import { performFetch } from './utils'
 import { useAchievementStore } from './achievementStore'
 import { CampaignSlotCloud, type SlotCopy } from './helpers/campaignSlotCloud'
 import {
+  CAMPAIGN_SLOT_COUNT,
+  GHOST_SAVE_GAME,
   campaignKeysFor,
+  ghostSlotKey,
   isCampaignCloudKey,
+  isRainbowHangarKey,
+  rainbowHangarKey,
 } from '~/utils/arcade/campaignCloudKeys'
 import {
   PlumberCloud,
@@ -65,7 +70,6 @@ import {
 import {
   RAINBOW_SAVE_GAME,
   RAINBOW_SLOT_COUNT,
-  eraseRainbowSlot,
   rainbowSlotKey,
 } from '~/utils/arcade/games/rainbowSaveSlots'
 import type { RainbowMedal } from '~/utils/arcade/games/rainbowLoadouts'
@@ -165,6 +169,7 @@ type ArcadePrefs = {
   /** Selected Rainbow campaign slot; slot one keeps the original save key. */
   rainbowSlot?: number
   rainbowHangars?: RainbowHangar[]
+  ghostSlot?: number
   /** Games whose opening this device has watched or skipped, by slug. */
   openings?: Record<string, boolean>
 }
@@ -422,9 +427,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
   let spectrumDirty = false
   let spectrumSession = 0
   const rainbowSlot = ref(0)
-  const rainbowHangars = ref<RainbowHangar[]>(
-    Array.from({ length: RAINBOW_SLOT_COUNT }, emptyRainbowHangar),
-  )
+  const ghostSlot = ref(0)
   /** Scores waiting in this browser to reach the global board. */
   const pendingCount = ref(0)
   const hallOfFame = ref<HallOfFameEntry[]>([])
@@ -607,7 +610,12 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
 
   function loadCampaignKey(key: string) {
     const owner = selectCampaignOwner()
-    const save = campaignCloud.load(owner, key, saves.value[key])
+    const hangarSlot = [0, 1, 2].find((slot) => rainbowHangarKey(slot) === key)
+    const legacy =
+      isRainbowHangarKey(key) && hangarSlot !== undefined
+        ? readPrefs().rainbowHangars?.[hangarSlot]
+        : saves.value[key]
+    const save = campaignCloud.load(owner, key, legacy)
     campaignCopies.value = withSave(campaignCopies.value, key, save)
   }
 
@@ -628,7 +636,11 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
         ? plumberFile.value
         : undefined
     const key =
-      game === RAINBOW_SAVE_GAME ? rainbowSlotKey(rainbowSlot.value) : game
+      game === RAINBOW_SAVE_GAME
+        ? rainbowSlotKey(rainbowSlot.value)
+        : game === GHOST_SAVE_GAME
+          ? ghostSlotKey(ghostSlot.value)
+          : game
     if (key && isCampaignCloudKey(key) && import.meta.client) {
       if (campaignOwner !== plumberOwner()) return undefined
       return campaignCopies.value[key]
@@ -655,19 +667,43 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
 
   /** Erase the chosen slot's flight log: its checkpoint and its Hangar. Earned feats stay with the player. */
   function eraseRainbowFlightLog() {
-    const erased = eraseRainbowSlot(
-      saves.value,
-      rainbowHangars.value,
-      rainbowSlot.value,
-      emptyRainbowHangar,
-    )
     recordSave(RAINBOW_SAVE_GAME, null)
-    rainbowHangars.value = erased.hangars
+    recordRainbowHangar(null)
+  }
+
+  function ghostSlotSaves(): unknown[] {
+    return Array.from({ length: CAMPAIGN_SLOT_COUNT }, (_, index) => {
+      const key = ghostSlotKey(index)
+      return key && campaignOwner === plumberOwner()
+        ? campaignCopies.value[key]
+        : undefined
+    })
+  }
+
+  function setGhostSlot(slot: number) {
+    if (!ghostSlotKey(slot)) return
+    ghostSlot.value = slot
     savePreferences()
   }
 
+  function recordRainbowHangar(save: RainbowHangar | null) {
+    const key = rainbowHangarKey(rainbowSlot.value)
+    if (!import.meta.client || !key || campaignOwner !== plumberOwner()) return
+    loadCampaignKey(key)
+    campaignCloud.record(
+      campaignOwner,
+      useUserStore().token ?? null,
+      key,
+      save,
+    )
+  }
+
   function rainbowHangarForSlot(): RainbowHangar {
-    return rainbowHangars.value[rainbowSlot.value]!
+    if (campaignOwner !== plumberOwner()) return emptyRainbowHangar()
+    const key = rainbowHangarKey(rainbowSlot.value)!
+    const hangar = readRainbowHangar(campaignCopies.value[key])
+    const checkpoint = rainbowSlotKey(rainbowSlot.value)!
+    return awardRainbowHangarMedals(hangar, campaignCopies.value[checkpoint])
   }
 
   function rainbowHangarBonuses() {
@@ -682,8 +718,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
   /** Set or clear this slot's call sign; returns the call sign kept ('' for none). */
   function setRainbowCallSign(raw: unknown): string {
     const next = withRainbowCallSign(rainbowHangarForSlot(), raw)
-    rainbowHangars.value[rainbowSlot.value] = next
-    savePreferences()
+    recordRainbowHangar(next)
     return next.callSign ?? ''
   }
 
@@ -692,8 +727,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     const previous = rainbowHangarForSlot()
     const next = withRainbowPaint(previous, pilot, scheme)
     if (next === previous) return false
-    rainbowHangars.value[rainbowSlot.value] = next
-    savePreferences()
+    recordRainbowHangar(next)
     return true
   }
 
@@ -701,8 +735,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     const previous = rainbowHangarForSlot()
     const next = purchaseRainbowHangarUpgrade(previous, upgrade)
     if (next === previous) return false
-    rainbowHangars.value[rainbowSlot.value] = next
-    savePreferences()
+    recordRainbowHangar(next)
     return true
   }
 
@@ -720,8 +753,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       medals: { [act]: medal },
     })
     if (next === previous) return false
-    rainbowHangars.value[rainbowSlot.value] = next
-    savePreferences()
+    recordRainbowHangar(next)
     return true
   }
 
@@ -912,12 +944,15 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       const previous = rainbowHangarForSlot()
       const next = awardRainbowHangarMedals(previous, save)
       if (next !== previous) {
-        rainbowHangars.value[rainbowSlot.value] = next
-        savePreferences()
+        recordRainbowHangar(next)
       }
     }
     const key =
-      game === RAINBOW_SAVE_GAME ? rainbowSlotKey(rainbowSlot.value) : game
+      game === RAINBOW_SAVE_GAME
+        ? rainbowSlotKey(rainbowSlot.value)
+        : game === GHOST_SAVE_GAME
+          ? ghostSlotKey(ghostSlot.value)
+          : game
     if (!key) return
     if (import.meta.client && isCampaignCloudKey(key)) {
       if (campaignOwner !== plumberOwner()) return
@@ -957,18 +992,9 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       campaignKeysFor(RAINBOW_SAVE_GAME).forEach(loadCampaignKey)
     }
     const prefs = readPrefs()
-    rainbowHangars.value = Array.from(
-      { length: RAINBOW_SLOT_COUNT },
-      (_, index) => {
-        const key = rainbowSlotKey(index)
-        const hangar = readRainbowHangar(prefs.rainbowHangars?.[index])
-        return awardRainbowHangarMedals(
-          hangar,
-          key ? campaignCopies.value[key] : null,
-        )
-      },
-    )
-    writePrefs({ ...prefs, rainbowHangars: rainbowHangars.value })
+    ghostSlot.value = ghostSlotKey(prefs.ghostSlot ?? 0)
+      ? (prefs.ghostSlot ?? 0)
+      : 0
     rainbowSlot.value =
       Number.isInteger(prefs.rainbowSlot) &&
       prefs.rainbowSlot! >= 0 &&
@@ -1032,7 +1058,8 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       difficulties: difficulties.value,
       openings: readPrefs().openings,
       rainbowSlot: rainbowSlot.value,
-      rainbowHangars: rainbowHangars.value,
+      rainbowHangars: readPrefs().rainbowHangars,
+      ghostSlot: ghostSlot.value,
     })
   }
 
@@ -1285,6 +1312,9 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     retryPlumberCareer,
     rainbowSlot,
     rainbowSlotSaves,
+    ghostSlot,
+    ghostSlotSaves,
+    setGhostSlot,
     eraseRainbowFlightLog,
     setRainbowSlot,
     rainbowHangarForSlot,

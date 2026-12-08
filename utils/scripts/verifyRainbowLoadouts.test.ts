@@ -8,6 +8,12 @@ import {
   parseArcadeCloudSave,
 } from '../../server/utils/arcadeSaveCodec'
 import { rainbowSlotKey } from '../arcade/games/rainbowSaveSlots'
+import {
+  campaignKeysFor,
+  ghostSlotKey,
+  ghostSlotSummary,
+  rainbowHangarKey,
+} from '../arcade/campaignCloudKeys'
 import { findArcadeGame } from '../arcade/games'
 import {
   RAINBOW_DIFFICULTY_NAMES,
@@ -557,6 +563,26 @@ console.log(
       now: () => now,
     })
   const first = make()
+  assert.equal(ghostSlotKey(0), 'zuzu-ghost-trail')
+  assert.equal(ghostSlotKey(2), 'zuzu-ghost-trail-s3')
+  assert.equal(ghostSlotKey(3), null)
+  assert.equal(ghostSlotSummary(null), 'New trail')
+  assert.equal(ghostSlotSummary({ act: '1a', tier: 2 }), '1A · Tier 2')
+  assert.equal(campaignKeysFor('zuzu-ghost-trail').length, 3)
+  assert.equal(campaignKeysFor('rainbow-bullet-hell-space-princess').length, 6)
+  const hangarKey = rainbowHangarKey(0)!
+  const otherHangar = rainbowHangarKey(1)!
+  const ghost = ghostSlotKey(2)!
+  const hangar = {
+    v: 1,
+    medals: { 1: 'gold', 2: 'silver' },
+    upgrades: ['shield'],
+    callSign: 'NOVA',
+  }
+  assert.ok(isArcadeCloudKey(hangarKey))
+  assert.equal(isArcadeCloudKey('rainbow-hangar-s4'), false)
+  assert.deepEqual(await parseArcadeCloudSave(hangarKey, hangar), hangar)
+  assert.equal(await parseArcadeCloudSave(hangarKey, { v: 42 }), null)
   const key = rainbowSlotKey(0)!
   const second = rainbowSlotKey(1)!
   first.select('guest')
@@ -568,8 +594,18 @@ console.log(
   assert.deepEqual(server.get('alice:' + key)?.save, { act: 1 })
   first.record('alice', 'alice', second, { act: 2 })
   await first.sync('alice', 'alice', second)
+  first.record('alice', 'alice', hangarKey, hangar)
+  await first.sync('alice', 'alice', hangarKey)
+  first.record('alice', 'alice', otherHangar, { v: 1, medals: {}, upgrades: [] })
+  await first.sync('alice', 'alice', otherHangar)
+  first.record('alice', 'alice', ghost, { act: '1a', tier: 2 })
+  await first.sync('alice', 'alice', ghost)
   const device = make()
   device.select('alice')
+  await device.sync('alice', 'alice', hangarKey)
+  await device.sync('alice', 'alice', ghost)
+  assert.deepEqual(device.load('alice', hangarKey), hangar)
+  assert.deepEqual(device.load('alice', ghost), { act: '1a', tier: 2 })
   await device.sync('alice', 'alice', key)
   assert.deepEqual(device.load('alice', key), { act: 1 })
   offline = true
@@ -585,6 +621,8 @@ console.log(
   assert.deepEqual(server.get('alice:' + second)?.save, { act: 2 })
   first.select('bob')
   assert.equal(first.load('bob', key), undefined)
+  assert.equal(first.load('bob', hangarKey, hangar), undefined)
+  assert.equal(first.load('bob', ghost), undefined)
   pause = true
   const pending = first.sync('bob', 'bob', key)
   first.select('alice')
@@ -597,6 +635,11 @@ console.log(
   first.record('alice', 'alice', key, { old: true })
   await first.sync('alice', 'alice', key)
   assert.deepEqual(first.load('alice', key), { newer: true })
+  device.record('alice', 'alice', hangarKey, null)
+  await device.sync('alice', 'alice', hangarKey)
+  assert.equal(server.get('alice:' + hangarKey)?.save, null)
+  assert.ok(server.get('alice:' + otherHangar)?.save)
+  assert.ok(server.get('alice:' + ghost)?.save)
   first.select('guest')
   assert.deepEqual(first.load('guest', key), { legacy: 1 })
 }

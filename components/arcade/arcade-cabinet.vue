@@ -485,6 +485,26 @@
           · P pauses · gamepads work too
         </p>
         <div class="cabinet-switches">
+          <label
+            v-if="props.slug === 'zuzu-ghost-trail' && choosingPlayers"
+            class="flex items-center gap-1 text-xs"
+          >
+            Trail slot
+            <select
+              class="select select-xs"
+              aria-label="Ghost Trail campaign save slot"
+              :value="store.ghostSlot"
+              @change="chooseGhostSlot"
+            >
+              <option
+                v-for="(save, index) in store.ghostSlotSaves()"
+                :key="index"
+                :value="index"
+              >
+                {{ index + 1 }} · {{ ghostSlotSummary(save) }}
+              </option>
+            </select>
+          </label>
           <button
             type="button"
             class="cabinet-switch cabinet-start"
@@ -805,6 +825,7 @@ import {
   type SpectrumRankedMode,
 } from '~/utils/arcade/leaderboard'
 import { masteryLine, masteryProgress } from '~/utils/arcade/mastery'
+import { ghostSlotSummary } from '~/utils/arcade/campaignCloudKeys'
 import {
   ARCADE_COMMS,
   ARCADE_DIFFICULTIES,
@@ -1858,6 +1879,13 @@ function enterPhase(next: ArcadePhase) {
     retire(game)
     game = null
   }
+}
+
+function chooseGhostSlot(event: Event) {
+  if (!ATTRACT_PHASES.includes(machine.phase)) return
+  retire(game)
+  game = null
+  store.setGhostSlot(Number((event.target as HTMLSelectElement).value))
 }
 
 function startGame() {

@@ -5,8 +5,11 @@ import {
   BLUEBELL_KEEPER_KEYS,
   BONEYARD_DELIVERY_ART,
   BULWARK_DELIVERY_ART,
+  DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   KELPGLASS_DELIVERY_ART,
+  LIGHTHOUSE_DELIVERY_ART,
+  MOONPOOL_DELIVERY_ART,
   PLUMBER_DELIVERY_ART,
   WHARVES_MARKET_ART,
   UPSTREAM_SKY_DELIVERY_ART,
@@ -407,16 +410,21 @@ assert.deepEqual(BONEYARD_ART, {
 })
 for (const src of Object.values(BONEYARD_ART))
   assert.equal(stagePlate(src), null, 'headless: painted hull fallback')
-// Only the reviewed hull planks are a keeper; nest and ghost hull await redo.
+// Hull planks plus the reviewed nest and ghost hull redos (2026-12-07 PT) land
+// on the runtime slots the course loads; the rejected first renders do not.
 assert.deepEqual(BONEYARD_DELIVERY_ART, {
   boneyardHull: { path: BONEYARD_ART.hull, job: 80990, image: 285736 },
+  boneyardNest: { path: BONEYARD_ART.nest, job: 81362, image: 286618 },
+  boneyardGhostHull: {
+    path: BONEYARD_ART.ghostHull,
+    job: 81363,
+    image: 286619,
+  },
 })
-for (const src of [BONEYARD_ART.nest, BONEYARD_ART.ghostHull])
+for (const rejected of [80991, 80992])
   assert.ok(
-    !Object.values(PLUMBER_DELIVERY_ART).some(
-      (art) => (art.path as string) === src,
-    ),
-    'unreviewed Boneyard art is not a delivery keeper',
+    !Object.values(PLUMBER_DELIVERY_ART).some((art) => art.job === rejected),
+    'rejected Boneyard renders are never delivery keepers',
   )
 assert.ok(!parsePlumberKeeperKeys(undefined).includes('boneyardHull'))
 assert.deepEqual(parsePlumberKeeperKeys(['boneyardHull']), ['boneyardHull'])
@@ -616,6 +624,47 @@ for (const art of Object.values(BULWARK_DELIVERY_ART))
     1,
     'each Bulwark slot has exactly one reviewed delivery keeper',
   )
+// Lighthouse, Moonpool and Drydock keepers (reviewed 2026-12-07 PT) land
+// exactly on the runtime paths each course loads, stay opt-in, and each slot
+// has exactly one keeper.
+assert.deepEqual(LIGHTHOUSE_DELIVERY_ART, {
+  lighthouseInterior: {
+    path: LIGHTHOUSE_ART.interior,
+    job: 81552,
+    image: 286963,
+  },
+  lighthouseLens: { path: LIGHTHOUSE_ART.lens, job: 81553, image: 286964 },
+})
+assert.deepEqual(MOONPOOL_DELIVERY_ART, {
+  moonpoolMasonry: { path: MOONPOOL_ART.masonry, job: 81554, image: 286965 },
+  moonpoolWheel: { path: MOONPOOL_ART.wheel, job: 81555, image: 286966 },
+})
+assert.deepEqual(DRYDOCK_DELIVERY_ART, {
+  drydockHull: { path: DRYDOCK_ART.hull, job: 81594, image: 286971 },
+  drydockRoll: { path: DRYDOCK_ART.roll, job: 81595, image: 286972 },
+})
+for (const table of [
+  BONEYARD_DELIVERY_ART,
+  LIGHTHOUSE_DELIVERY_ART,
+  MOONPOOL_DELIVERY_ART,
+  DRYDOCK_DELIVERY_ART,
+]) {
+  for (const [key, art] of Object.entries(table)) {
+    assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+    assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+    assert.equal(
+      Object.values(PLUMBER_DELIVERY_ART).filter(
+        (a) => (a.path as string) === art.path,
+      ).length,
+      1,
+      `each ${key} slot has exactly one reviewed delivery keeper`,
+    )
+  }
+}
+assert.equal(
+  plumberKeeperShareRelative(DRYDOCK_DELIVERY_ART.drydockRoll),
+  'arcade/save-the-plumber/props/drydock-hull-roll-interior.webp',
+)
 assert.deepEqual(DRYDOCK_ART, {
   hull: '/images/arcade/save-the-plumber/tiles/drydock-hull-timbers.webp',
   roll: '/images/arcade/save-the-plumber/props/drydock-hull-roll-interior.webp',

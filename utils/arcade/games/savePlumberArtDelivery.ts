@@ -88,15 +88,25 @@ export const WHARVES_MARKET_ART = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
-// Glassboat Boneyard 2-3 hull material (Conductor GLASSBOAT-BONEYARD ledger,
-// reviewed 2026-12-05 PT). Only the beached hull planks were kept; the nest
-// wicker and ghost hull renders were sent back for a redo and keep their
-// code-fill fallbacks until a reviewed keeper is pinned here. Opt-in.
+// Glassboat Boneyard 2-3 materials (Conductor GLASSBOAT-BONEYARD ledger). The
+// hull planks were kept 2026-12-05 PT; the first nest wicker and ghost hull
+// renders were rejected, and their redos (81362/81363) were kept 2026-12-07 PT
+// for the same runtime slots. Opt-in.
 export const BONEYARD_DELIVERY_ART = {
   boneyardHull: {
     path: `${ROOT}/tiles/boneyard-hull-planks.webp`,
     job: 80990,
     image: 285736,
+  },
+  boneyardNest: {
+    path: `${ROOT}/tiles/boneyard-nest-wicker.webp`,
+    job: 81362,
+    image: 286618,
+  },
+  boneyardGhostHull: {
+    path: `${ROOT}/tiles/boneyard-ghost-hull.webp`,
+    job: 81363,
+    image: 286619,
   },
 } as const satisfies Record<string, PlumberKeeper>
 
@@ -147,6 +157,50 @@ export const BULWARK_DELIVERY_ART = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Lighthouse Hush 2-h interior and Fresnel lens, Moonpool Locks 2-4 masonry
+// and valve wheel, and Tidal Drydock 2-castle hull timbers and Hull Roll
+// chamber (Conductor LIGHTHOUSE-HUSH, MOONPOOL-LOCKS and TIDAL-DRYDOCK
+// ledgers, reviewed 2026-12-07 PT; all six kept). Opt-in like the other Gen-2
+// course keys so the default background delivery set is unchanged.
+export const LIGHTHOUSE_DELIVERY_ART = {
+  lighthouseInterior: {
+    path: `${ROOT}/props/lighthouse-hush-interior.webp`,
+    job: 81552,
+    image: 286963,
+  },
+  lighthouseLens: {
+    path: `${ROOT}/props/lighthouse-fresnel-lens.webp`,
+    job: 81553,
+    image: 286964,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+export const MOONPOOL_DELIVERY_ART = {
+  moonpoolMasonry: {
+    path: `${ROOT}/tiles/moonpool-lock-masonry.webp`,
+    job: 81554,
+    image: 286965,
+  },
+  moonpoolWheel: {
+    path: `${ROOT}/props/moonpool-lock-wheel.webp`,
+    job: 81555,
+    image: 286966,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
+export const DRYDOCK_DELIVERY_ART = {
+  drydockHull: {
+    path: `${ROOT}/tiles/drydock-hull-timbers.webp`,
+    job: 81594,
+    image: 286971,
+  },
+  drydockRoll: {
+    path: `${ROOT}/props/drydock-hull-roll-interior.webp`,
+    job: 81595,
+    image: 286972,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // The Upstream Sky special zone (Conductor GEN2-ROUND-1 gen2-type-upstream-sky,
 // Krea 2 kept 2026-11-02 PT). Painted behind the secret world's overworld map;
 // opt-in like the other later keys so the default background set is unchanged.
@@ -165,6 +219,9 @@ export const PLUMBER_DELIVERY_ART = {
   ...BONEYARD_DELIVERY_ART,
   ...KELPGLASS_DELIVERY_ART,
   ...BULWARK_DELIVERY_ART,
+  ...LIGHTHOUSE_DELIVERY_ART,
+  ...MOONPOOL_DELIVERY_ART,
+  ...DRYDOCK_DELIVERY_ART,
   ...UPSTREAM_SKY_DELIVERY_ART,
 } as const
 

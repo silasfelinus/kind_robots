@@ -129,7 +129,7 @@ const search = ref('')
 const filter = ref('all')
 const selected = ref<string | null>(COLLECTION_CARDS[0]?.id ?? null)
 const key = computed(() => selected.value ?? 'general')
-const drafts = reactive<Record<string, string>>({})
+const drafts = ref<Record<string, string>>({})
 const missing = reactive(new Set<string>())
 const lastReceipt = ref<number | null>(null)
 const active = computed(() =>
@@ -155,14 +155,18 @@ function advance() {
 async function submit() {
   const target = selected.value
   const draftKey = key.value
-  const note = drafts[draftKey]?.trim()
+  const note = drafts.value[draftKey]?.trim()
   if (!note) return
   const next =
     visible.value[visible.value.findIndex((card) => card.id === target) + 1]?.id
   const receipt = await review.submit(target, note)
   if (!receipt) return
   lastReceipt.value = receipt.id
-  if (drafts[draftKey]?.trim() === note) delete drafts[draftKey]
+  if (drafts.value[draftKey]?.trim() === note) {
+    drafts.value = Object.fromEntries(
+      Object.entries(drafts.value).filter(([id]) => id !== draftKey),
+    )
+  }
   if (selected.value === target && target !== null)
     selected.value =
       next ?? visible.value.find((card) => card.id !== target)?.id ?? null
@@ -176,7 +180,7 @@ function load() {
 watch(
   () => [user.authenticatedUserId, user.isAdmin],
   () => {
-    for (const id of Object.keys(drafts)) delete drafts[id]
+    drafts.value = {}
     lastReceipt.value = null
     load()
   },

@@ -20,6 +20,7 @@ const entry = [
   "import { EARTH_PHOTOS } from '@/utils/memoryDungeon/chronicle'",
   "import { memoryAchievementGallery } from '@/utils/memoryDungeon/achievements'",
   "import { MEMORY_PROGRESS_KEYS } from '@/utils/memoryDungeon/resetProgress'",
+  "import { MEMORY_PROFILE_KEY } from '@/utils/memoryDungeon/profile'",
   "import { realmGallery } from '@/utils/memoryDungeon/realmGallery'",
   'const pinia = createPinia()',
   'setActivePinia(pinia)',
@@ -41,6 +42,7 @@ const entry = [
   'window.__quality = {',
   '  snapshot() { return JSON.parse(JSON.stringify({campaign:world.campaign,save:world.state,slots:world.saveSlots,unlocked:world.unlockedRealms,photos:world.earthPhotos.map(p=>p.id),medals:world.briarAchievements.filter(m=>m.earned).map(m=>m.id),endings:world.endingGallery,display:settings.display})) },',
   '  keys() { return Object.fromEntries(MEMORY_PROGRESS_KEYS.map(k=>[k,localStorage.getItem(k)])) },',
+  '  profileKey: MEMORY_PROFILE_KEY,',
   '  photoTitle: EARTH_PHOTOS[0].title,',
   '  hiddenPhoto: EARTH_PHOTOS[23].title,',
   '  hiddenCard: realmGallery(12)[0].title,',
@@ -444,6 +446,8 @@ try {
       assert.equal(after.medals.length, 0)
       assert.equal(after.endings.length, 0)
       assert.deepEqual(after.display, finalPrefs)
+      const resetKeys = Object.entries(await keys()).slice(12)
+      assert.ok(resetKeys.every(([, value]) => value === null))
       await page.getByRole('button', { name: /Begin the tale/ }).click()
       // A fresh run opens character creation (Silas, 2026-12-08 PT).
       const creation = page.getByTestId('memory-character-creation')
@@ -476,11 +480,15 @@ try {
         await page.evaluate(() => localStorage.getItem('other-game-progress')),
         'preserve',
       )
-      assert.ok(
-        Object.entries(await keys())
-          .slice(12)
-          .every(([, value]) => value === null),
-      )
+      const profileKey = await page.evaluate(() => window.__quality.profileKey)
+      const reloadedKeys = await keys()
+      const profile = JSON.parse(reloadedKeys[profileKey])
+      assert.equal(profile.created, true)
+      assert.equal(profile.difficulty, 'gentle')
+      assert.deepEqual(profile.keepsakes, ['notebook'])
+      for (const [key] of resetKeys) {
+        if (key !== profileKey) assert.equal(reloadedKeys[key], null, key)
+      }
       await journalButton.click()
       await bookButton.click()
       await tab('decks').click()

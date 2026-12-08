@@ -15,7 +15,7 @@ import { SF_RELATIONSHIPS } from './cityRelationships'
 
 export const SF_CPU_DIFFICULTIES = ['easy', 'normal', 'hard'] as const
 export type SfCpuDifficulty = (typeof SF_CPU_DIFFICULTIES)[number]
-export type SfCpuRevision = 'original' | 'tuned' | 'competitive'
+export type SfCpuRevision = 'original' | 'tuned' | 'competitive' | 'balanced'
 export const SF_CPU_PERSONALITIES = [
   {
     id: 'specialist',
@@ -64,7 +64,7 @@ export function sfOpponentCommand(
   seat: number,
   personality: SfCpuPersonality,
   difficulty: SfCpuDifficulty,
-  revision: SfCpuRevision = 'competitive',
+  revision: SfCpuRevision = 'balanced',
 ): SfCityCommand | null {
   const base = sfCityCpuCommand(view, seat)
   const player = view.seats[seat]
@@ -117,14 +117,19 @@ export function sfOpponentCommand(
       }
       if (lane.id === 'last-call' && player.armor < 2) score += 4
       if (
-        revision === 'competitive' &&
+        (revision === 'competitive' || revision === 'balanced') &&
         difficulty !== 'easy' &&
         personality === 'engine-builder'
       ) {
         const roles = view.cast[seat]?.roles ?? []
         // Convert the engine into ordinary rewards and headlines instead of
         // hoarding more gear or training beyond a usable power.
-        if (lane.id === 'training' && (player.form >= 2 || view.round >= 5))
+        if (revision === 'balanced') {
+          // Develop a real engine before cashing in. Keep the path to form
+          // three open, but make late training compete with earning fame.
+          if (lane.id === 'training' && player.form === 2 && view.round >= 5)
+            score -= 3
+        } else if (lane.id === 'training' && (player.form >= 2 || view.round >= 5))
           score -= 5
         if (
           lane.id === 'research' &&
@@ -137,7 +142,7 @@ export function sfOpponentCommand(
           lane.id === 'patrol' ||
           lane.id === 'unknown'
         )
-          score += view.round >= 4 ? 5 : 2
+          score += revision === 'balanced' ? (player.form >= 2 && view.round >= 5 ? 4 : 1) : view.round >= 4 ? 5 : 2
         if (lane.id === 'last-call' && player.armor < 3) score += 4
         if (lane.id === 'networking' && roles.length < 2 && view.round <= 4)
           score += 2
@@ -206,10 +211,10 @@ export function sfOpponentCommand(
             : 1
           : 0
     const engine =
-      revision === 'competitive' &&
+      (revision === 'competitive' || revision === 'balanced') &&
       difficulty !== 'easy' &&
       personality === 'engine-builder'
-    const spendArmor = engine ? Math.min(player.armor, 4) : armor
+    const spendArmor = engine ? Math.min(player.armor, revision === 'balanced' ? 3 : 4) : armor
     const allocations: SfDraftAllocation[] = selected.map((lane, index) => ({
       id: lane.id,
       tokens:
@@ -344,13 +349,13 @@ export function sfOpponentCommand(
     return result
   }
   if (
-    revision === 'competitive' &&
+    (revision === 'competitive' || revision === 'balanced') &&
     difficulty !== 'easy' &&
     personality === 'engine-builder'
   ) {
     if (base.type === 'training' && player.form >= 2) {
       const rizz = player.stats.rizz + (view.upgrades.rizz ?? 0)
-      if (rizz < 3 && (view.cast[seat]?.roles.length ?? 0) > 0)
+      if (rizz < 3 && (view.cast[seat]?.roles.length ?? 0) > 0 && (revision !== 'balanced' || player.form === 3))
         return { type: 'training', stat: 'rizz' }
       const stat = [...SF_DRAFT_STATS]
         .filter(
@@ -361,7 +366,7 @@ export function sfOpponentCommand(
           const value = (id: (typeof SF_DRAFT_STATS)[number]) =>
             player.stats[id] +
             (view.upgrades[id] ?? 0) +
-            (id === 'strength' || id === 'agility' || id === 'occult' ? 2 : 0)
+            (id === 'strength' || id === 'agility' || id === 'occult' ? (revision === 'balanced' && player.form < 3 ? 0 : 2) : 0)
           return value(b) - value(a)
         })[0]
       if (stat) return { type: 'training', stat }
@@ -395,7 +400,7 @@ export function sfOpponentCommand(
     }
   }
   if (
-    revision === 'competitive' &&
+    (revision === 'competitive' || revision === 'balanced') &&
     difficulty !== 'easy' &&
     base.type === 'last-call' &&
     (personality === 'generalist' || personality === 'engine-builder')
@@ -493,7 +498,7 @@ export function sfLiveOpponentCommand(
   seat: number,
   personality: SfCpuPersonality,
   difficulty: SfCpuDifficulty,
-  revision: SfCpuRevision = 'competitive',
+  revision: SfCpuRevision = 'balanced',
 ): SfCityCommand | null {
   const player = view.seats[seat]
   if (

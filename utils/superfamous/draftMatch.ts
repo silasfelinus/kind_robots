@@ -10,6 +10,7 @@ import {
   type SfDraftStat,
   type SfThreatBoard,
   type SfThreatCounters,
+  type SfBoardExperiment,
 } from './locations'
 import {
   sfLastCallCard,
@@ -82,7 +83,7 @@ export const SF_DRAFT_STATS = [
 
 // Explicit headless comparison switches. The production defaults reproduce
 // the current seven-location resolver, including existing command journals.
-export interface SfDraftRules {
+export interface SfDraftRules extends SfBoardExperiment {
   maxLocations: 2 | 3 | 4
   clashDie: boolean
   refundUncontestedArmor: boolean
@@ -205,6 +206,9 @@ export function sfNewDraftMatch(
   const rules = { ...SF_DRAFT_RULES, ...overrides }
   if (
     ![2, 3, 4].includes(rules.maxLocations) ||
+    (rules.capacityMode !== undefined &&
+      !['single', 'double-four'].includes(rules.capacityMode)) ||
+    (rules.neglectMode !== undefined && rules.neglectMode !== 'per-seat') ||
     !['villain', 'seeded'].includes(rules.tieRule) ||
     [
       rules.clashDie,
@@ -513,6 +517,7 @@ export function sfResolveDraftRound(
     },
     (seats) => seats[Math.floor(random(match) * seats.length)]!,
     counters,
+    match.rules,
   )
   match.outcomes = resolution.outcomes
   match.threats = resolution.next

@@ -43,6 +43,9 @@ export const SF_EXPERIMENT_VARIANTS = [
   { id: 'grudges', rules: { grudges: true } },
   { id: 'runner-up-credit', rules: { runnerUpCredit: true } },
   { id: 'no-runner-up-credit', rules: { runnerUpCredit: false } },
+  { id: 'single-capacity', rules: { capacityMode: 'single' } },
+  { id: 'double-capacity-four', rules: { capacityMode: 'double-four' } },
+  { id: 'per-seat-neglect', rules: { neglectMode: 'per-seat' } },
 ] as const satisfies readonly { id: string; rules: Partial<SfDraftRules> }[]
 
 const statTotal = (seat: SfDraftSeat) =>

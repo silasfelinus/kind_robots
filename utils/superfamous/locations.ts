@@ -116,6 +116,12 @@ export type SfThreatCounter =
 
 export type SfThreatCounters = Partial<Record<SfActivityId, SfThreatCounter>>
 
+// Headless comparisons only; omitted options retain the live board rules.
+export interface SfBoardExperiment {
+  capacityMode?: 'single' | 'double-four'
+  neglectMode?: 'per-seat'
+}
+
 export const SF_COUNTER_TEXT: Record<SfThreatCounter, string> = {
   commit: 'winning clearer commits at least 2 tokens',
   armor: 'winning clearer commits Plot Armor',
@@ -184,6 +190,7 @@ export function sfResolveActivity(
   showdown: (entry: Readonly<SfActivityEntry>) => number,
   chooseBountyTie: (seats: readonly number[]) => number,
   counter?: SfThreatCounter,
+  experiment: SfBoardExperiment = {},
 ): SfActivityOutcome {
   if (!Number.isInteger(seats) || seats < 2 || seats > 4)
     throw new Error('Invalid player count')
@@ -204,7 +211,12 @@ export function sfResolveActivity(
       throw new Error('Invalid or duplicate activity entry')
     unique.add(entry.seat)
   }
-  const capacity = sfActivityCapacity(id, seats)
+  const capacity =
+    experiment.capacityMode === 'single'
+      ? 1
+      : experiment.capacityMode === 'double-four' && seats === 4
+        ? 2
+        : sfActivityCapacity(id, seats)
   const valid = entries.filter((entry) => !threat.destroyed || entry.bypass)
   const contested = valid.length > capacity
   const scored = valid.map((entry) => ({
@@ -311,7 +323,12 @@ export function sfResolveActivity(
   } else {
     const count = Math.min(
       SF_COLLAPSE_AT,
-      remaining + (valid.length === 0 ? 1 : 0),
+      remaining +
+        (experiment.neglectMode === 'per-seat'
+          ? seats - valid.length
+          : valid.length === 0
+            ? 1
+            : 0),
     )
     const collapse =
       id !== 'villain' && count >= SF_COLLAPSE_AT && threat.warned
@@ -340,6 +357,7 @@ export function sfResolveActivityBoard(
   showdown: (activity: SfActivity, entry: Readonly<SfActivityEntry>) => number,
   chooseBountyTie: (seats: readonly number[]) => number,
   counters: SfThreatCounters = {},
+  experiment: SfBoardExperiment = {},
 ): { outcomes: SfActivityOutcome[]; next: SfThreatBoard } {
   const outcomes = SF_ACTIVITY_BOARD.map((activity) =>
     sfResolveActivity(
@@ -350,6 +368,7 @@ export function sfResolveActivityBoard(
       (entry) => showdown(activity, entry),
       chooseBountyTie,
       counters[activity.id],
+      experiment,
     ),
   )
   const next = Object.fromEntries(

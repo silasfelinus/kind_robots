@@ -128,7 +128,8 @@ const resolve: ResolveRules = (game, config) => {
             ? ONLINE_COMPACT_DRAFT_RULES
             : game === ONLINE_CONSTRUCTED_RULES.game
               ? ONLINE_CONSTRUCTED_RULES
-              : (ONLINE_PUBLIC_RULES.find((entry) => entry.game === game) ?? null)
+              : (ONLINE_PUBLIC_RULES.find((entry) => entry.game === game) ??
+                null)
   return rules as ReturnType<ResolveRules>
 }
 export const sharedOnlineMatches = onlineMatchService(

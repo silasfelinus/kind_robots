@@ -13,9 +13,9 @@
               ? 'Shared row'
               : constructed
                 ? 'Constructed battle'
-          : compact
-            ? 'Compact draft'
-            : 'Standard draft'
+                : compact
+                  ? 'Compact draft'
+                  : 'Standard draft'
       }}</b>
       <button
         class="btn btn-xs"
@@ -169,7 +169,9 @@
         "
         @click="client.lifecycle('start')"
       >
-        {{ props.constructed || props.publicMode ? 'Start battle' : 'Start draft' }}
+        {{
+          props.constructed || props.publicMode ? 'Start battle' : 'Start draft'
+        }}
       </button>
       <button type="button" class="btn" :disabled="busy" @click="resign">
         Leave invitation
@@ -297,7 +299,12 @@
         </div>
         <p v-if="definition" class="text-xs">{{ definition.rules }}</p>
         <template v-if="canAct">
-          <button v-if="!orthodox" type="button" class="btn btn-xs" @click="selectCard('')">
+          <button
+            v-if="!orthodox"
+            type="button"
+            class="btn btn-xs"
+            @click="selectCard('')"
+          >
             Move without card
           </button>
           <label v-if="selectedCard" class="flex flex-col text-xs">
@@ -313,7 +320,10 @@
               </option>
             </select>
           </label>
-          <div v-else-if="!props.publicMode" class="flex flex-wrap gap-2 text-xs">
+          <div
+            v-else-if="!props.publicMode"
+            class="flex flex-wrap gap-2 text-xs"
+          >
             <label v-for="card in battle.hand" :key="card.instanceId">
               <input
                 v-model="discards"
@@ -336,7 +346,11 @@
             :disabled="busy"
             @click="client.command(claim)"
           >
-            {{ claim.intendedMove ? 'Claim draw after selected move' : 'Claim draw' }}
+            {{
+              claim.intendedMove
+                ? 'Claim draw after selected move'
+                : 'Claim draw'
+            }}
           </button>
           <button
             v-for="choice in finalChoices"
@@ -410,10 +424,10 @@ const account = computed(() =>
 const game = props.publicMode
   ? 'checkmate-chaos-' + props.publicMode
   : props.constructed
-  ? 'checkmate-chaos-constructed'
-  : props.compact
-    ? 'checkmate-chaos-compact-draft'
-    : 'checkmate-chaos-draft'
+    ? 'checkmate-chaos-constructed'
+    : props.compact
+      ? 'checkmate-chaos-compact-draft'
+      : 'checkmate-chaos-draft'
 async function request<T>(url: string, body?: OnlineMatchRequest): Promise<T> {
   const result = await performFetch<T>(
     url,
@@ -425,12 +439,10 @@ async function request<T>(url: string, body?: OnlineMatchRequest): Promise<T> {
     throw new Error(result.message || 'Match unavailable')
   return result.data
 }
-const client = createOnlineMatchClient<OnlineCheckmateView, OnlineCheckmateCommand>(
-  game,
-  account,
-  async () => {},
-  request,
-)
+const client = createOnlineMatchClient<
+  OnlineCheckmateView,
+  OnlineCheckmateCommand
+>(game, account, async () => {}, request)
 const { current, inbox, friends, busy, error } = client
 const collection = useCheckmateChaosCollectionStore()
 const deckChoice = ref('')
@@ -551,7 +563,9 @@ const resultText = computed(() => {
       : 'Defeat'
     : 'Draw · ' + (result?.kind === 'draw' ? result.reason : 'Match complete')
 })
-const orthodox = computed(() => props.publicMode === 'classic' || props.publicMode === '960')
+const orthodox = computed(
+  () => props.publicMode === 'classic' || props.publicMode === '960',
+)
 const selectedCard = ref('')
 const planKey = ref('')
 const discards = ref<string[]>([])
@@ -565,7 +579,9 @@ const actions = computed(() =>
 )
 const drawClaims = computed(() =>
   (current.value?.legalActions ?? []).filter(
-    (action): action is Extract<OnlineCheckmateCommand, { kind: 'claim-draw' }> =>
+    (
+      action,
+    ): action is Extract<OnlineCheckmateCommand, { kind: 'claim-draw' }> =>
       action.kind === 'claim-draw' &&
       (!action.intendedMove ||
         (action.intendedMove.from === origin.value &&

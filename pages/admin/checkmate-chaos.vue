@@ -345,9 +345,30 @@
           >
             Saved deck
           </button>
-          <button type="button" class="btn btn-sm" :aria-pressed="onlineMode === 'classic'" @click="onlineMode = 'classic'">Classic</button>
-          <button type="button" class="btn btn-sm" :aria-pressed="onlineMode === '960'" @click="onlineMode = '960'">Chess960</button>
-          <button type="button" class="btn btn-sm" :aria-pressed="onlineMode === 'shared'" @click="onlineMode = 'shared'">Shared</button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="onlineMode === 'classic'"
+            @click="onlineMode = 'classic'"
+          >
+            Classic
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="onlineMode === '960'"
+            @click="onlineMode = '960'"
+          >
+            Chess960
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="onlineMode === 'shared'"
+            @click="onlineMode = 'shared'"
+          >
+            Shared
+          </button>
         </div>
         <CheckmateChaosOnlineDraft
           :key="onlineMode"
@@ -418,9 +439,13 @@ const story = useCheckmateChaosStoryStore()
 const art = useCheckmateChaosArtStore()
 const modeGroup = ref<'battles' | 'adventures'>('battles')
 const setupMode = ref<'classic' | '960'>('classic')
-const onlineMode = ref<'standard' | 'compact' | 'constructed' | 'classic' | '960' | 'shared'>('standard')
+const onlineMode = ref<
+  'standard' | 'compact' | 'constructed' | 'classic' | '960' | 'shared'
+>('standard')
 const publicOnlineMode = computed(() =>
-  onlineMode.value === 'classic' || onlineMode.value === '960' || onlineMode.value === 'shared'
+  onlineMode.value === 'classic' ||
+  onlineMode.value === '960' ||
+  onlineMode.value === 'shared'
     ? onlineMode.value
     : undefined,
 )

@@ -6,7 +6,11 @@ import {
   type OnlineDraftView,
   type OnlineDraftCommand,
 } from '../checkmateChaos/onlineDraft'
-import { ONLINE_PUBLIC_RULES, type OnlineCheckmateCommand, type OnlinePublicBattleView } from '../checkmateChaos/onlinePublic'
+import {
+  ONLINE_PUBLIC_RULES,
+  type OnlineCheckmateCommand,
+  type OnlinePublicBattleView,
+} from '../checkmateChaos/onlinePublic'
 import { replayMatch, type MatchEvent } from '../multiplayer/match'
 import {
   onlineMatchService,
@@ -258,8 +262,13 @@ async function verify() {
   )
   for (const rules of ONLINE_PUBLIC_RULES) {
     const id = rules.game
-    assert.ok(parseMatchRequest({ action: 'create', game: id, opponents: [22] }))
-    assert.equal(parseMatchRequest({ action: 'create', game: id, opponents: [10] }), null)
+    assert.ok(
+      parseMatchRequest({ action: 'create', game: id, opponents: [22] }),
+    )
+    assert.equal(
+      parseMatchRequest({ action: 'create', game: id, opponents: [10] }),
+      null,
+    )
     await service.create(id, id, 21, [22], 42)
     await service.accept(id, 22)
     const first = await service.start(id, 21)
@@ -282,7 +291,11 @@ async function verify() {
     assert.equal(waiting.turn, 'your-turn')
     const record = rows.get(id)!.match.record!
     assert.deepEqual(
-      replayMatch(record.config, rules, record.events as MatchEvent<OnlineCheckmateCommand>[]).state,
+      replayMatch(
+        record.config,
+        rules,
+        record.events as MatchEvent<OnlineCheckmateCommand>[],
+      ).state,
       record.state,
     )
     await assert.rejects(service.get(id, 23), /not-found/)

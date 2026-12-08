@@ -12329,6 +12329,18 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     const spans = this.wildwater?.rootsWake
     if (!spans) return
+    const rootTexture =
+      this.wildwaterActive &&
+      !this.highContrast &&
+      !this.customLevel &&
+      !this.endless &&
+      this.stage.code === '3-2'
+        ? tilePattern(
+            g,
+            '/images/arcade/save-the-plumber/tiles/rootcellar-roots.webp',
+            TILE,
+          )
+        : null
     for (const span of spans)
       for (let col = span.from; col <= span.to; col++) {
         const x = col * TILE
@@ -12336,7 +12348,12 @@ export class PlumberRun implements ArcadeGameInstance {
         const y = span.row * TILE
         const cell = span.row * this.stage.cols + col
         if (this.wildwaterActive && this.wildwaterCells.has(cell)) {
-          if (
+          if (rootTexture) {
+            g.fillStyle = rootTexture
+            g.fillRect(x, y, TILE, 5)
+            g.fillStyle = '#b8e07a'
+            g.fillRect(x, y, TILE, 2)
+          } else if (
             !drawSprite(g, PLUMBER_ART.prop('wake-root'), x + 8, y + TILE, 16)
           )
             drawWakeRoot(g, x, y, col)

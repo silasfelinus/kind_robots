@@ -15,6 +15,7 @@ import { SF_NPC_DECK } from './deck'
 import { SF_ACTIVITY_BOARD } from './locations'
 import { SF_LIVE_POWERS } from './cityPowers'
 import { SF_CONTENT_EDITION, type SfContentEdition } from './draftContent'
+import { SF_CPU_DIFFICULTIES, type SfCpuDifficulty } from './cityCpu'
 
 export const SF_CITY_SAVE_KEY = 'kr-superfamous-city-v2'
 export const SF_CITY_SAVE_VERSION = SF_CONTENT_EDITION
@@ -31,6 +32,7 @@ export interface SfCitySave {
   seed: number
   seats: number
   humans: number
+  cpuDifficulty?: SfCpuDifficulty
   picks: SignaturePowerId[]
   events: SfCityEvent[]
 }
@@ -39,12 +41,14 @@ export function sfNewCitySave(
   seed: number,
   seats: number,
   humans: number,
+  cpuDifficulty: SfCpuDifficulty = 'normal',
 ): SfCitySave {
   return {
     version: SF_CITY_SAVE_VERSION,
     seed,
     seats,
     humans,
+    cpuDifficulty,
     picks: [],
     events: [],
   }
@@ -196,6 +200,7 @@ export function sfParseCitySave(
       !integer(value.seed, 0, 2147483647) ||
       !integer(value.seats, 2, 4) ||
       !integer(value.humans, 1, value.seats) ||
+      (value.cpuDifficulty !== undefined && !SF_CPU_DIFFICULTIES.some((difficulty) => difficulty === value.cpuDifficulty)) ||
       !Array.isArray(value.picks) ||
       value.picks.length > value.humans ||
       !Array.isArray(value.events) ||
@@ -214,6 +219,7 @@ export function sfParseCitySave(
       seed: value.seed,
       seats: value.seats,
       humans: value.humans,
+      ...(value.cpuDifficulty === undefined ? {} : { cpuDifficulty: value.cpuDifficulty as SfCpuDifficulty }),
       picks: [...value.picks] as SignaturePowerId[],
       events: [],
     }

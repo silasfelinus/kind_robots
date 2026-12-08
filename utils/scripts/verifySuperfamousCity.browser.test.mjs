@@ -174,6 +174,7 @@ try {
             key,
             JSON.stringify({
               version: 8,
+              cpuDifficulty: 'normal',
               seed: 432,
               seats,
               humans,
@@ -293,6 +294,7 @@ try {
       const journal = await save()
       assert.equal(journal.picks.length, humans)
       assert.equal(journal.version, 8)
+      assert.equal(journal.cpuDifficulty, 'normal')
       assert.equal(
         journal.events.filter((event) => event.type === 'advance').length,
         8,

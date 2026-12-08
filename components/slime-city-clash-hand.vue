@@ -909,8 +909,7 @@ function tap(index: number): void {
 */
 .cxh .cxh-card.big.held-dock:not(.dragging) {
   --x: calc(
-    50cqw - var(--held-edge) - var(--selected-W) / 2 +
-      var(--held-reach, 0rem) +
+    50cqw - var(--held-edge) - var(--selected-W) / 2 + var(--held-reach, 0rem) +
       var(--shift, 0rem)
   );
   --y: calc(var(--selected-W) * 0.75 - 50cqh - var(--dock-lift, 0rem));

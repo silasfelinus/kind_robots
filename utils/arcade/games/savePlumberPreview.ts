@@ -105,6 +105,7 @@ import {
   stageWorld,
   type CartLine,
   type CartSnag,
+  type FruitPress,
   type PipeRoom,
   type Stage,
   type StageDef,
@@ -544,6 +545,54 @@ const JET = 140
 
 /** Conveyor belt speed, and the push of a headwind gust in a wind corridor. */
 const BELT = 1.1
+/** Fruit press cycle (ticks): drips gather, then the plate slams, holds and lifts. */
+export const PRESS_TELL = 48
+export const PRESS_SLAM = 10
+export const PRESS_HOLD = 30
+export const PRESS_LIFT = 36
+export const PRESS_CYCLE = PRESS_TELL + PRESS_SLAM + PRESS_HOLD + PRESS_LIFT
+/** How long a pressed springfruit keeps its rebound (ticks). */
+export const PRESS_CHARGE = 420
+/** A pressed springfruit's rebound launch: far above a plain bounce (SPRING). */
+export const PRESS_REBOUND = -15.6
+/** Juice Flood: her top walking speed while wading, and her slide while clinging. */
+export const JUICE_WALK = 1.4
+const JUICE_SLIDE = 0.45
+/** Old Pulpjaw: drip tell, floor hold, lift speed and slam fall (ticks, px). */
+export const PULPJAW_TELL = 64
+export const PULPJAW_HOLD = 50
+const PULPJAW_LIFT = 4
+const PULPJAW_FALL = 1.1
+/** How tall his press head stands above his plate; the valve tops it. */
+export const PULPJAW_HEAD = 40
+
+export type PressState = 'up' | 'tell' | 'slam' | 'hold' | 'lift'
+
+/** Where a fruit press's plate is at `tick`: its phase and its underside (px). */
+export function pressPlate(
+  press: FruitPress,
+  tick: number,
+): { state: PressState; bottom: number } {
+  const rest = press.top * TILE
+  const floor = press.bed * TILE
+  const t =
+    (((tick + (press.phase ?? 0)) % press.period) + press.period) % press.period
+  let k = t - (press.period - PRESS_CYCLE)
+  if (k < 0) return { state: 'up', bottom: rest }
+  if (k < PRESS_TELL) return { state: 'tell', bottom: rest }
+  k -= PRESS_TELL
+  if (k < PRESS_SLAM) {
+    const fall = (k + 1) / PRESS_SLAM
+    return { state: 'slam', bottom: rest + (floor - rest) * fall * fall }
+  }
+  k -= PRESS_SLAM
+  if (k < PRESS_HOLD) return { state: 'hold', bottom: floor }
+  k -= PRESS_HOLD
+  return {
+    state: 'lift',
+    bottom: floor - ((floor - rest) * (k + 1)) / PRESS_LIFT,
+  }
+}
 /** How fast a sinking pier settles under her, and how fast it bobs back up. */
 const PIER_SINK = 0.2
 const PIER_RISE = 0.5
@@ -697,6 +746,10 @@ export type Springfruit = {
   homeY: number
   state: 'resting' | 'held' | 'flying'
   squash: number
+  /** Ticks left on a press's charge: landing on it rebounds her (3-f). */
+  pressed?: number
+  /** 1 + the index of the press that pressed it, until it squirts out. */
+  squirt?: number
   /**
    * A carryable moss lantern (GEN2-WORLDS.md 3-2 Rootcellar: "combine
    * carrying with light"). It is lifted, tossed, set down, weighs a plate and
@@ -1334,6 +1387,21 @@ export class PlumberRun implements ArcadeGameInstance {
   heldFruit: Springfruit | null = null
   /** Padlocked bolts opened on this stage. */
   boltsOpened = 0
+  /** Fruit presses on this stage and each plate's underside this tick (px). */
+  presses: FruitPress[] = []
+  pressBottoms: number[] = []
+  private pressPropped: boolean[] = []
+  /** Pressed-fruit rebounds, slams a held fruit propped, and fruit pressed this visit. */
+  pressRebounds = 0
+  pressProps = 0
+  fruitsPressed = 0
+  /** She is riding a pressed fruit's rebound (cleared when she lands). */
+  rebounding = false
+  /** Juice Flood: when it began, and whether she clings to a wall in it. */
+  private juiceStartedAt = 0
+  clinging = false
+  /** Old Pulpjaw's arena, if this stage holds it. */
+  private pulpjawDef: StageDef['pulpjaw']
   gusts: Gust[] = []
   /** Crates in flight from the Pocket Lift. */
   thrown: Soot[] = []
@@ -2554,6 +2622,15 @@ export class PlumberRun implements ArcadeGameInstance {
     this.boltsOpened = 0
     this.gear = null
     this.gearPress = def.gearPress
+    this.presses = def.presses ?? []
+    this.pressBottoms = this.presses.map((press) => press.top * TILE)
+    this.pressPropped = this.presses.map(() => false)
+    this.pressRebounds = 0
+    this.pressProps = 0
+    this.fruitsPressed = 0
+    this.rebounding = false
+    this.clinging = false
+    this.pulpjawDef = def.pulpjaw
     this.slopeRush = def.slopeRush
     let rushers = 0
     this.rustValve = def.rustValve
@@ -4145,8 +4222,12 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!this.stage.space && keys.pressed.y) this.useSpecial()
       if (!this.stage.space) this.driveSpecial(keys)
       if (this.ground) this.stride += Math.abs(hero.vx) * 0.17
+      const juice = this.inJuice()
+      if (juice) hero.vx = Math.max(-JUICE_WALK, Math.min(JUICE_WALK, hero.vx))
       const blocked = this.heroMoveX(hero.vx)
       if (blocked) hero.vx = 0
+      // Juice Flood: pressing into a wall while wading in juice clings to it.
+      this.clinging = juice && !this.ground && move !== 0 && blocked
       const push =
         this.heroWindAt(hero.x, this.tick) +
         this.beltUnder(hero) +
@@ -4161,6 +4242,7 @@ export class PlumberRun implements ArcadeGameInstance {
       } else this.pinned = 0
       if (this.ground) this.grace = 7
       else if (this.grace) this.grace--
+      if (this.clinging) this.grace = 7
       const jumpDown = !this.stage.space && (keys.pressed.a || keys.pressed.up)
       this.jumpHeld = !this.stage.space && (keys.held.a || keys.held.up)
       if (this.mounted && this.ground) this.gurgle!.hopped = false
@@ -4195,6 +4277,7 @@ export class PlumberRun implements ArcadeGameInstance {
           sailing ? SAIL_FALL : floating ? 4 : 9,
           hero.vy + GRAVITY * (floating || sailing ? FLOAT : 1),
         )
+      if (this.clinging) hero.vy = Math.min(hero.vy, JUICE_SLIDE)
       const cider = this.ciderUnderHero()
       if (cider !== null) {
         const sink = hero.y + TALL - cider - CIDER_FLOAT
@@ -4263,6 +4346,7 @@ export class PlumberRun implements ArcadeGameInstance {
         )
           this.ballastLands()
       } else if (this.landed) this.landed--
+      if (this.ground) this.rebounding = false
       this.updateSprings(prevBottom)
       if (this.ground && !wasGround && this.jumpBuffer) this.startBufferedJump()
     }
@@ -4312,6 +4396,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateOrchard()
     this.updateKeys()
     this.updateFruits()
+    this.updatePresses()
+    if (this.mode !== 'play') return
     this.updateRootcellar()
     this.revealBypassValve()
     this.collectAirCanisters()
@@ -5038,7 +5124,7 @@ export class PlumberRun implements ArcadeGameInstance {
         H,
       )
     const max = Math.max(0, this.stage.rows * TILE - H)
-    if (this.locked) return max
+    if (this.locked && !this.pulpjawDef) return max
     return Math.max(0, Math.min(max, this.hero.y + TALL / 2 - H * 0.55))
   }
 
@@ -5080,12 +5166,19 @@ export class PlumberRun implements ArcadeGameInstance {
       if (Math.abs(hero.x - fruit.x) > 11) continue
       const top = fruit.y - 10
       if (prevBottom > top + 1 || hero.y + TALL < top) continue
+      const charged = (fruit.pressed ?? 0) > 0
       hero.y = top - TALL
-      hero.vy = SPRING
+      hero.vy = charged ? PRESS_REBOUND : SPRING
       this.sprung = true
       this.ground = false
       this.riding = null
       fruit.squash = 12
+      this.rebounding = charged
+      if (charged) {
+        fruit.pressed = 0
+        this.pressRebounds++
+        this.sound.play('extra')
+      }
       playPlumberCue(this.sound, 'spring')
       return
     }
@@ -6104,6 +6197,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const hero = this.hero
     for (const fruit of this.fruits) {
       if (fruit.squash) fruit.squash--
+      if (fruit.pressed) fruit.pressed--
       if (fruit.state === 'held') {
         fruit.x = hero.x
         fruit.y = hero.y - 2
@@ -6436,6 +6530,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (wild.reverseLifts) this.liftReverseAt = this.tick
     if (wild.bubbling) this.ciderStartedAt = this.tick
+    if (wild.juiceFlood) this.juiceStartedAt = this.tick
     if (wild.tilt) {
       for (const { col, row } of wild.tilt.ramps)
         this.addWildwaterTile(col, row, SOLID_SLOPE_UP)
@@ -6656,6 +6751,95 @@ export class PlumberRun implements ArcadeGameInstance {
     const { x, y } = this.hero
     if (x < cider.from * TILE || x >= (cider.to + 1) * TILE) return null
     return y + TALL >= surface + CIDER_FLOAT - CIDER_BAND ? surface : null
+  }
+
+  /** Juice Flood: the juice's current surface in pixels, while it lasts. */
+  juiceSurface(): number | null {
+    const juice = this.wildwaterActive ? this.wildwater?.juiceFlood : undefined
+    if (!juice) return null
+    const filled = Math.min(1, (this.tick - this.juiceStartedAt) / juice.rise)
+    const floor = (juice.bottom + 1) * TILE
+    return floor - (floor - juice.top * TILE) * filled
+  }
+
+  /** Whether she is wading in Juice Flood juice (feet below its surface). */
+  inJuice(): boolean {
+    const surface = this.juiceSurface()
+    const juice = this.wildwater?.juiceFlood
+    if (surface === null || !juice) return false
+    const { x, y } = this.hero
+    return (
+      x >= juice.from * TILE &&
+      x < (juice.to + 1) * TILE &&
+      y + TALL > surface + 4 &&
+      y < (juice.bottom + 1) * TILE
+    )
+  }
+
+  /**
+   * Fruit presses (3-f Pressroom Keep): each plate follows its fixed cycle.
+   * A slam crushes a heroine caught under the plate unless she holds a
+   * springfruit overhead, which props it; a resting springfruit it lands on
+   * is pressed and squirts out to the press's side as the plate lifts.
+   */
+  private updatePresses() {
+    const hero = this.hero
+    this.presses.forEach((press, index) => {
+      const plate = pressPlate(press, this.tick)
+      const left = press.col * TILE
+      const right = (press.col + press.width) * TILE
+      const rest = press.top * TILE
+      let bottom = plate.bottom
+      if (plate.state === 'lift' || plate.state === 'up')
+        for (const fruit of this.fruits) {
+          if (fruit.squirt !== index + 1) continue
+          this.squirtFruit(fruit, press.squirt ?? 1, (press.width * TILE) / 2)
+        }
+      if (plate.state === 'slam' || plate.state === 'hold')
+        for (const fruit of this.fruits) {
+          if (fruit.state !== 'resting' || fruit.lantern) continue
+          if (fruit.x < left - 1 || fruit.x > right + 1) continue
+          if (fruit.y <= rest || bottom < fruit.y - 10) continue
+          if (fruit.squirt === index + 1) continue
+          fruit.pressed = PRESS_CHARGE
+          fruit.squirt = index + 1
+          fruit.squash = 12
+          this.fruitsPressed++
+          this.sound.play('pop')
+        }
+      if (plate.state === 'up' || plate.state === 'tell')
+        this.pressPropped[index] = false
+      else if (
+        this.mode === 'play' &&
+        hero.x + HALF - 3 > left &&
+        hero.x - HALF + 3 < right &&
+        hero.y + TALL > rest &&
+        hero.y < bottom
+      ) {
+        if (this.heldFruit) {
+          bottom = Math.max(rest, Math.min(bottom, hero.y - 12))
+          if (plate.state !== 'lift' && !this.pressPropped[index]) {
+            this.pressPropped[index] = true
+            this.pressProps++
+            this.sound.play('pop')
+          }
+        } else if (bottom > hero.y + 4) {
+          this.sound.play('boom')
+          this.die()
+        }
+      }
+      this.pressBottoms[index] = bottom
+    })
+  }
+
+  /** A pressed springfruit pops out from under a plate `half` px wide. */
+  private squirtFruit(fruit: Springfruit, dir: number, half: number) {
+    fruit.squirt = undefined
+    if (fruit.state !== 'resting') return
+    fruit.state = 'flying'
+    fruit.vx = dir * Math.max(4.5, (half + 20) / 12)
+    fruit.vy = -2.6
+    this.sound.play('shoot')
   }
 
   private addWildwaterTile(col: number, row: number, solid: number) {
@@ -8300,6 +8484,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.bossLine && --this.bossLine.timer <= 0) this.bossLine = null
     const hero = this.hero
     boss.timer--
+    if (this.pulpjawDef) return this.updatePulpjaw(boss, prevBottom)
     const left = ((this.stage.gate ?? 0) + 3) * TILE
     const right = (this.stage.cols - 2) * TILE
     if (
@@ -8578,8 +8763,123 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  /**
+   * Old Pulpjaw (GEN2-WORLDS.md 3-f mid-boss), a living press. He drifts over
+   * her at hover height; drips gather under his plate (the tell) and he slams
+   * to the floor, hurting her if she is under it and pressing any springfruit
+   * there. As he lifts, a pressed fruit squirts out toward her, and only its
+   * rebound carries her up onto the release valve on his crown, the one place
+   * he can be hurt. A plain landing on his crown just bounces off.
+   */
+  private updatePulpjaw(boss: Boss, prevBottom: number) {
+    const arena = this.pulpjawDef!
+    const hero = this.hero
+    const half = (arena.width * TILE) / 2
+    const hover = arena.hover * TILE
+    const left = ((this.stage.gate ?? 0) + 1) * TILE + half
+    const right = (this.stage.cols - 1) * TILE - half
+    switch (boss.state) {
+      case 'wait':
+        return
+      case 'walk': {
+        // He lifts straight up off the floor before he drifts after her.
+        const lifting = boss.y > hover
+        boss.y = Math.max(hover, boss.y - PULPJAW_LIFT)
+        boss.dir = hero.x < boss.x ? -1 : 1
+        const step = Math.max(
+          -boss.speed,
+          Math.min(boss.speed, hero.x - boss.x),
+        )
+        if (!lifting) boss.x = Math.max(left, Math.min(right, boss.x + step))
+        if (boss.timer <= 0 && boss.y <= hover) {
+          boss.state = 'tell'
+          boss.timer = PULPJAW_TELL
+          this.sound.play('warn')
+        }
+        break
+      }
+      case 'tell':
+        if (boss.timer % 16 === 0) this.sound.play('blip')
+        if (boss.timer <= 0) {
+          boss.state = 'burst'
+          boss.vy = 0
+        }
+        break
+      case 'burst':
+        boss.vy += PULPJAW_FALL
+        boss.y = Math.min(boss.floor, boss.y + boss.vy)
+        if (boss.y >= boss.floor) {
+          boss.vy = 0
+          boss.state = 'recover'
+          boss.timer = PULPJAW_HOLD
+          this.sound.play('boom')
+          for (const fruit of this.fruits) {
+            if (fruit.state !== 'resting' || fruit.lantern) continue
+            if (Math.abs(fruit.x - boss.x) > half - 2) continue
+            if (Math.abs(fruit.y - boss.floor) > 4) continue
+            fruit.pressed = PRESS_CHARGE
+            fruit.squirt = -1
+            fruit.squash = 12
+            this.fruitsPressed++
+          }
+        }
+        break
+      case 'recover':
+        if (boss.timer <= 0) {
+          const dir = hero.x < boss.x ? -1 : 1
+          for (const fruit of this.fruits)
+            if (fruit.squirt === -1) this.squirtFruit(fruit, dir, half)
+          boss.state = 'walk'
+          boss.timer = 110
+        }
+        break
+      case 'hurt':
+        boss.y = Math.max(hover, boss.y - PULPJAW_LIFT)
+        if (boss.timer <= 0) {
+          boss.state = boss.hp > 0 ? 'walk' : 'defeat'
+          boss.timer = boss.hp > 0 ? 90 : 170
+        }
+        return
+      case 'defeat':
+        if (boss.timer <= 0) this.stageClear()
+        return
+    }
+    if (Math.abs(hero.x - boss.x) >= half + HALF - 3) return
+    const crown = boss.y - PULPJAW_HEAD
+    if (hero.vy >= 0 && prevBottom <= crown + 6 && hero.y + TALL >= crown) {
+      hero.y = crown - TALL
+      if (this.rebounding && Math.abs(hero.x - boss.x) < half) {
+        hero.vy = -7.2
+        this.hitBoss()
+        this.rebounding = false
+        return
+      }
+      hero.vy = -6
+      hero.vx = hero.x < boss.x ? -2.5 : 2.5
+      this.sound.play('pop')
+      return
+    }
+    if (hero.y + TALL <= crown || hero.y >= boss.y) return
+    if (boss.state === 'burst' && hero.y < boss.y) {
+      this.hurt(hero.x < boss.x ? -1 : 1)
+      return
+    }
+    if (hero.vy < 0 && hero.y > boss.y - 14) {
+      hero.y = boss.y
+      hero.vy = 0.5
+      return
+    }
+    hero.x = boss.x + (hero.x < boss.x ? -1 : 1) * (half + HALF - 3)
+  }
+
   private hitBoss(roller = false, crate = false) {
     const boss = this.boss!
+    // Old Pulpjaw is hurt only through his release valve, by a rebound.
+    if (
+      this.pulpjawDef &&
+      (!this.rebounding || boss.state === 'hurt' || boss.state === 'defeat')
+    )
+      return
     if (boss.kind === 'flange' && !roller) return
     if (this.bosunArena && (!crate || boss.state !== 'recover')) return
     if (this.pressureCastle && boss.hp === 1 && this.pressureRelief < 3) return
@@ -11068,6 +11368,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.stage.space) this.renderSpaceFeatures(g)
     this.renderThings(g)
+    this.renderPresses(g)
     this.renderWildwater(g)
     this.renderCurrent(g)
     this.renderHushDoors(g)
@@ -13145,6 +13446,44 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(g, 'WILD TAP · X', x, y - 30, 10, '#99f5ff')
       return
     }
+    const juice = this.juiceSurface()
+    if (wild.juiceFlood && juice !== null) {
+      const { from, to, bottom } = wild.juiceFlood
+      const left = from * TILE
+      const right = (to + 1) * TILE
+      const floor = (bottom + 1) * TILE
+      g.fillStyle = 'rgba(214, 112, 44, 0.5)'
+      g.fillRect(left, juice, right - left, floor - juice)
+      g.fillStyle = 'rgba(255, 196, 120, 0.7)'
+      for (let k = 0; k < 18; k++) {
+        const span = Math.max(1, floor - juice)
+        const sink = (k * 37 + this.tick * 0.5) % span
+        const bx = left + ((k * 61) % (right - left))
+        g.fillRect(bx, juice + sink, 3, 3)
+      }
+      g.strokeStyle = '#ffc27a'
+      g.lineWidth = 3
+      g.beginPath()
+      for (let x = left; x <= right; x += 4) {
+        const wave = juice + Math.sin(x / 9 + this.tick / 14) * 1.2
+        if (x === left) g.moveTo(x, wave)
+        else g.lineTo(x, wave)
+      }
+      g.stroke()
+      if (this.clinging) {
+        g.fillStyle = 'rgba(255, 196, 120, 0.8)'
+        g.fillRect(this.hero.x - HALF - 2, this.hero.y + 4, 4, TALL - 6)
+        g.fillRect(this.hero.x + HALF - 2, this.hero.y + 4, 4, TALL - 6)
+      }
+      this.text(
+        g,
+        'STICKY JUICE · CLING TO WALLS',
+        (left + right) / 2,
+        Math.max(juice + 16, floor - 48),
+        10,
+        '#ffd59a',
+      )
+    }
     if (wild.inversion) {
       const { from, to, top, depth } = wild.inversion
       const y = (top + depth) * TILE
@@ -13358,6 +13697,50 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  /**
+   * Fruit presses: an iron plate on a screw that retracts into its housing.
+   * While a slam gathers, juice beads and drips under the plate (the tell).
+   */
+  private renderPresses(g: CanvasRenderingContext2D) {
+    this.presses.forEach((press, index) => {
+      const plate = pressPlate(press, this.tick)
+      const bottom = this.pressBottoms[index] ?? plate.bottom
+      const left = press.col * TILE
+      const width = press.width * TILE
+      const rest = press.top * TILE
+      const mid = left + width / 2
+      g.fillStyle = 'rgba(120, 52, 30, 0.45)'
+      g.fillRect(left + 2, press.bed * TILE - 3, width - 4, 3)
+      g.fillStyle = '#5b4636'
+      g.fillRect(mid - 4, rest - TILE, 8, bottom - rest + TILE - 10)
+      g.fillStyle = '#8d877d'
+      for (let y = rest - TILE + 4; y < bottom - 12; y += 6)
+        g.fillRect(mid - 4, y, 8, 2)
+      const warm = plate.state === 'tell' || plate.state === 'slam'
+      g.fillStyle = warm ? '#b0603a' : '#6e6a64'
+      g.fillRect(left + 1, bottom - 12, width - 2, 12)
+      g.fillStyle = '#3d3a37'
+      g.fillRect(left + 1, bottom - 2, width - 2, 2)
+      g.fillStyle = '#c7b9a4'
+      for (let x = left + 6; x < left + width - 4; x += 10)
+        g.fillRect(x, bottom - 9, 3, 3)
+      if (plate.state !== 'tell') return
+      const cycle =
+        (((this.tick + (press.phase ?? 0)) % press.period) + press.period) %
+        press.period
+      const gather = (cycle - (press.period - PRESS_CYCLE)) / PRESS_TELL
+      g.fillStyle = '#f4bb61'
+      for (let x = left + 5; x < left + width - 3; x += 9) {
+        g.beginPath()
+        g.arc(x, bottom + 2, 1.5 + gather * 2, 0, Math.PI * 2)
+        g.fill()
+        const fall =
+          (this.tick * 3 + x * 7) % Math.max(12, press.bed * TILE - bottom)
+        g.fillRect(x - 1, bottom + 4 + fall, 2, 5)
+      }
+    })
+  }
+
   private renderGear(g: CanvasRenderingContext2D) {
     const gear = this.gear
     if (!gear) return
@@ -13477,7 +13860,25 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         continue
       }
-      const squash = fruit.squash ? 0.72 : 1
+      const squash = fruit.pressed ? 0.55 : fruit.squash ? 0.72 : 1
+      if (fruit.pressed) {
+        const pulse = 0.35 + Math.sin(t / 5) * 0.15
+        g.fillStyle = `rgba(255, 196, 92, ${pulse})`
+        g.beginPath()
+        g.ellipse(fruit.x, fruit.y - 5, 16, 9, 0, 0, Math.PI * 2)
+        g.fill()
+        g.strokeStyle = '#ffd56b'
+        g.lineWidth = 2
+        g.beginPath()
+        g.arc(
+          fruit.x,
+          fruit.y - 6,
+          13,
+          -Math.PI / 2,
+          -Math.PI / 2 + (Math.PI * 2 * fruit.pressed) / PRESS_CHARGE,
+        )
+        g.stroke()
+      }
       if (
         !drawSprite(g, PLUMBER_ART.prop('springfruit'), fruit.x, fruit.y, 18, {
           squash,
@@ -13790,6 +14191,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderBoss(g: CanvasRenderingContext2D) {
     const boss = this.boss!
+    if (this.pulpjawDef) return this.renderPulpjaw(g, boss)
     if (this.bosunArena && boss.state === 'recover') {
       this.text(g, 'PLUGGED DRAIN', boss.home, boss.floor - 86, 10, '#99f5ff')
       this.text(
@@ -14211,6 +14613,103 @@ export class PlumberRun implements ArcadeGameInstance {
       )
       g.fill()
     }
+  }
+
+  /** Old Pulpjaw: a press head on a screw, his plate, drips and crown valve. */
+  private renderPulpjaw(g: CanvasRenderingContext2D, boss: Boss) {
+    if (boss.state === 'defeat' && this.tick % 8 < 4) return
+    const half = (this.pulpjawDef!.width * TILE) / 2
+    const crown = boss.y - PULPJAW_HEAD
+    const blink = boss.state === 'hurt' && this.tick % 6 < 3
+    g.fillStyle = '#4a3a2c'
+    g.fillRect(boss.x - 5, 0, 10, crown)
+    g.fillStyle = '#9b927f'
+    for (
+      let y = (this.tick * (boss.state === 'burst' ? 6 : 1)) % 8;
+      y < crown;
+      y += 8
+    )
+      g.fillRect(boss.x - 5, y, 10, 2)
+    if (boss.state === 'tell') {
+      const gather = 1 - boss.timer / PULPJAW_TELL
+      g.fillStyle = 'rgba(214, 112, 44, 0.55)'
+      g.beginPath()
+      g.ellipse(
+        boss.x,
+        boss.floor - 1,
+        half * gather,
+        3 + gather * 2,
+        0,
+        0,
+        Math.PI * 2,
+      )
+      g.fill()
+      g.fillStyle = '#f4bb61'
+      for (let i = 0; i < 6; i++) {
+        const x = boss.x - half + 6 + (i * (half * 2 - 12)) / 5
+        g.beginPath()
+        g.arc(x, boss.y + 2, 1.5 + gather * 2.5, 0, Math.PI * 2)
+        g.fill()
+        const fall =
+          (this.tick * 4 + i * 23) % Math.max(10, boss.floor - boss.y)
+        g.fillRect(x - 1, boss.y + 4 + fall, 2, 6)
+      }
+    }
+    g.globalAlpha = blink ? 0.5 : 1
+    if (
+      !drawSprite(
+        g,
+        PLUMBER_ART.boss(
+          'old-pulpjaw',
+          boss.state === 'tell' ? 'tell' : 'idle',
+        ),
+        boss.x,
+        boss.y - 10,
+        PULPJAW_HEAD + 6,
+        { flipX: boss.dir < 0 },
+      )
+    ) {
+      g.fillStyle = '#8a5a34'
+      g.fillRect(boss.x - half + 6, crown, half * 2 - 12, PULPJAW_HEAD - 10)
+      g.fillStyle = '#5c3b22'
+      g.fillRect(boss.x - half + 6, crown + 8, half * 2 - 12, 3)
+      g.fillRect(boss.x - half + 6, crown + 20, half * 2 - 12, 3)
+      g.fillStyle = boss.state === 'tell' ? '#ffcf6b' : '#f3ead2'
+      g.fillRect(boss.x - 14, crown + 12, 7, 6)
+      g.fillRect(boss.x + 7, crown + 12, 7, 6)
+      g.fillStyle = '#2a1a10'
+      g.fillRect(boss.x - 12 + boss.dir * 2, crown + 14, 3, 3)
+      g.fillRect(boss.x + 9 + boss.dir * 2, crown + 14, 3, 3)
+      g.fillStyle = '#3b2414'
+      g.fillRect(boss.x - 12, crown + 24, 24, 4)
+    }
+    g.fillStyle = '#5f5b55'
+    g.fillRect(boss.x - half, boss.y - 10, half * 2, 10)
+    g.fillStyle = '#2f2c29'
+    g.fillRect(boss.x - half, boss.y - 2, half * 2, 2)
+    g.globalAlpha = 1
+    const ready = this.rebounding
+    g.strokeStyle = ready ? '#7cf0b4' : '#e2574a'
+    g.lineWidth = 3
+    g.beginPath()
+    g.arc(boss.x, crown - 4, 7, 0, Math.PI * 2)
+    g.stroke()
+    for (let k = 0; k < 4; k++) {
+      const a = k * (Math.PI / 2) + this.tick / 20
+      g.beginPath()
+      g.moveTo(boss.x, crown - 4)
+      g.lineTo(boss.x + Math.cos(a) * 7, crown - 4 + Math.sin(a) * 7)
+      g.stroke()
+    }
+    if (boss.hp > 0 && this.locked)
+      this.text(
+        g,
+        'RELEASE VALVE',
+        boss.x,
+        crown - 18,
+        9,
+        ready ? '#7cf0b4' : '#ffd59a',
+      )
   }
 
   private renderHud(g: CanvasRenderingContext2D) {

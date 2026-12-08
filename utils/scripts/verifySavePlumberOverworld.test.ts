@@ -1835,8 +1835,8 @@ assert.ok(nodeBuilt(mapNode('3-4')))
 /** Pressroom Keep is an actual fortress, not a skipped map placeholder. */
 {
   const stage = parseStage(PRESSROOM_KEEP)
-  assert.equal(stage.cols, 200)
-  assert.equal(stage.gate, 150)
+  assert.equal(stage.cols, 532)
+  assert.equal(stage.gate, 500)
   assert.equal(stage.doors.length, 2)
   assert.equal(stage.spawns.filter((spawn) => spawn.kind === 'boss').length, 1)
   assert.ok(nodeBuilt(mapNode('3-f')))
@@ -1870,7 +1870,7 @@ assert.ok(nodeBuilt(mapNode('3-4')))
   press(pressroom, 'a')
   assert.equal(pressroom.stage.code, '3-f')
   assert.equal(pressroom.mode, 'play')
-  assert.equal(pressroom.keys.length, 2)
+  assert.equal(pressroom.keys.length, 4)
   assert.equal(pressroom.solidAt(48, 20), SOLID_LOCK)
   assert.equal(pressroom.solidAt(124, 20), SOLID_LOCK)
   const fruit = pressroom.fruits.find(
@@ -1878,17 +1878,12 @@ assert.ok(nodeBuilt(mapNode('3-4')))
   )!
   const home = fruit.x
   for (let i = 0; i < 60; i++) pressroom.update(emptyInput())
-  assert.ok(fruit.x > home + TILE, 'the bottling belt transports fruit')
-  const right = emptyInput()
-  right.held.right = true
-  for (let i = 0; i < 3000 && !pressroom.locked; i++) pressroom.update(right)
-  assert.equal(pressroom.mode, 'play')
-  assert.ok(pressroom.locked)
-  assert.equal(pressroom.boltsOpened, 2)
-  assert.ok(pressroom.checkpoints[0]?.reached)
+  assert.ok(fruit.x > home + TILE, 'the key hall belt transports fruit')
   assert.equal(pressroom.boss?.name, 'Old Pulpjaw')
   assert.equal(pressroom.boss?.hp, 3)
   assert.ok(!nodeReachable('3-4', pressroom.progress))
+  // The full real-input clear, Gear and respawn replays live in
+  // verifyCabinetSavePlumberPressroomKeep.test.ts.
 }
 
 assert.ok(nodeBuilt(mapNode('3-h')))

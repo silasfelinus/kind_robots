@@ -154,6 +154,19 @@ export type WildwaterDef = {
    * leaves (never from under her feet). They wither on the Pearl or a death.
    */
   rootsWake?: { row: number; from: number; to: number }[]
+  /**
+   * Juice Flood (GEN2-WORLDS.md 3-f Pressroom Keep): sticky juice fills
+   * columns `from`..`to` from row `bottom` up to row `top` over `rise` ticks.
+   * Wading in it slows her walk, and while in it she clings to any wall she
+   * presses against and can hop up it. It drains on the Pearl or a death.
+   */
+  juiceFlood?: {
+    from: number
+    to: number
+    top: number
+    bottom: number
+    rise: number
+  }
   /** Spillway sheets that run upward while Wildwater lasts and carry her. */
   escalators?: { col: number; width: number; top: number; bottom: number }[]
   /**
@@ -221,6 +234,27 @@ export type WildwaterDef = {
     landing: number
     clouds: { col: number; top: number; bottom: number }[]
   }
+}
+
+/**
+ * A fruit press (GEN2-WORLDS.md 3-f Pressroom Keep). Its plate spans `width`
+ * tiles from column `col`, rests with its underside at the top of row `top`
+ * and, every `period` ticks (offset by `phase`), drips while it gathers
+ * (the tell), slams down onto the floor whose top is row `bed`, holds and
+ * lifts again. A plate that comes down on her crushes her, unless she holds
+ * a springfruit overhead: the fruit props the plate. A resting springfruit it
+ * lands on is pressed and squirts out to the `squirt` side (default east)
+ * as the plate lifts; for a while that pressed fruit rebounds her far higher
+ * than a plain bounce.
+ */
+export type FruitPress = {
+  col: number
+  width: number
+  top: number
+  bed: number
+  period: number
+  phase?: number
+  squirt?: 1 | -1
 }
 
 export type StageDef = {
@@ -350,6 +384,16 @@ export type StageDef = {
   /** Suspended planters swing in arcs until Greenhouse Spin aligns them. */
   planters?: { col: number; row: number; direction: 1 | -1 }[]
   gearPress?: { period: number; open: number }
+  /** Fruit presses (3-f Pressroom Keep); see FruitPress. */
+  presses?: FruitPress[]
+  /**
+   * Old Pulpjaw's arena (3-f Pressroom Keep mid-boss): he is a living press
+   * whose plate, `width` tiles wide, hovers with its underside on row `hover`
+   * and slams to the arena floor after drips gather under it. Only the
+   * rebound of a springfruit he has pressed carries her up to the release
+   * valve on his crown, the one place he can be hurt.
+   */
+  pulpjaw?: { hover: number; width: number }
   /** Authored piston phase offsets in ticks, keyed by spawn column. */
   pistonPhases?: Record<number, number>
   /** Final dam escape: a rising reservoir and individually linked gates. */
@@ -4754,70 +4798,370 @@ export const RUSTBOLT_KEEP: StageDef = {
   }),
 }
 
-/** The Orchard fortress: fruit conveyors, two locked presses and a pulp drain. */
+/** Pressroom Keep's fruit press beside the rebound wall (3-f Press gallery). */
+export const PRESSROOM_WALL_PRESS: FruitPress = {
+  col: 137,
+  width: 3,
+  top: 16,
+  bed: 21,
+  period: 150,
+}
+/** The press-gallery rebound wall: too tall for a plain springfruit bounce. */
+export const PRESSROOM_REBOUND_WALL = { from: 143, to: 144, top: 8 }
+/** A press over the high road: cross between its slams. */
+export const PRESSROOM_HIGH_ROAD_PRESS: FruitPress = {
+  col: 156,
+  width: 2,
+  top: 4,
+  bed: 8,
+  period: 140,
+  phase: 70,
+}
+/** The press beside the chimney whose bed holds the Golden Gear. */
+export const PRESSROOM_GEAR_PRESS: FruitPress = {
+  col: 173,
+  width: 2,
+  top: 16,
+  bed: 21,
+  period: 140,
+  phase: 40,
+}
+/**
+ * The press-bed Gear (3-f secret): it sits at the top of a sealed chimney
+ * over the low passage, far above a plain springfruit bounce; only the
+ * rebound of a fruit the chimney press has pressed reaches it.
+ */
+export const PRESSROOM_GEAR = {
+  gear: { col: 178, row: 4 },
+  chimney: { from: 176, to: 179, top: 3, bottom: 18 },
+}
+export const PRESSROOM_CHECKPOINT = { col: 186, row: 20 }
+/**
+ * The bottling line (3-f mid): a conveyor carries springfruit west, against
+ * her, under four bottling presses and drops them into the pulp pit, where
+ * they grow back at the hopper. At its east end the capping press presses
+ * the fruit whose rebound reaches the key gantry.
+ */
+export const PRESSROOM_BOTTLING = {
+  pit: { from: 190, to: 191 },
+  belt: { from: 192, to: 250 },
+  presses: [196, 205, 214, 223, 232, 241].map((col, i): FruitPress => ({
+    col,
+    width: 2,
+    top: 16,
+    bed: 21,
+    period: 150,
+    phase: i * 31,
+    squirt: -1,
+  })),
+  cap: { col: 252, width: 3, top: 16, bed: 21, period: 150 } as FruitPress,
+  gantry: { row: 7, from: 257, to: 272 },
+  key: { col: 266, row: 6 },
+  bolt: 280,
+}
+/** The vat hall where the Juice Flood Wildwater rises. */
+export const PRESSROOM_VAT_HALL = {
+  from: 281,
+  to: 344,
+  ceiling: 3,
+  tap: { col: 285, row: 21 },
+  pearl: { col: 348, row: 6 },
+  wall: { from: 345, to: 350, top: 6, door: 18 },
+  /**
+   * A fruit belt feeding the foot of the tall middle vat: a plain
+   * springfruit bounce clears it (or, in the flood, a cling up its face).
+   */
+  feeder: { from: 300, to: 309 },
+  vats: [
+    { from: 295, to: 298, top: 18 },
+    { from: 310, to: 313, top: 12 },
+    { from: 326, to: 329, top: 18 },
+  ],
+}
+/**
+ * The crusher corridor (3-f Test): a low hall of crushers that slam in a
+ * ripple, longer than a sprint between slams, over two pulp pits and a
+ * backward belt. Only a springfruit carried overhead props each plate.
+ */
+/**
+ * The pressing floor: lure the floor press with one fruit while carrying a
+ * second, ride the rebound up to the loft (beyond a plain bounce), set the
+ * carried fruit down there and bounce from it to the key shelf under the
+ * roof (beyond the rebound alone), then drop to the fourth bolt.
+ */
+export const PRESSROOM_PRESSING_FLOOR = {
+  press: {
+    col: 362,
+    width: 2,
+    top: 15,
+    bed: 21,
+    period: 150,
+  } as FruitPress,
+  fruit: 363,
+  spare: 357,
+  loft: { row: 9, from: 365, to: 386 },
+  shelf: { row: 2, from: 379, to: 400 },
+  key: { col: 396, row: 1 },
+  bolt: 410,
+}
+/**
+ * The pulp pit: a gap no running jump spans, with a low press bed in the
+ * middle too deep to jump out of. Toss a fruit down onto the bed between
+ * slams and bounce off it to the far rim; a slam presses the fruit and
+ * squirts it into the pit, and a heroine on the bed is crushed.
+ */
+export const PRESSROOM_PULP_PIT = {
+  rim: 14,
+  near: { from: 418, to: 425 },
+  pit: { from: 426, to: 441 },
+  bed: { from: 432, to: 433, top: 20 },
+  far: { from: 442, to: 451 },
+  fruit: [423, 425],
+  press: {
+    col: 432,
+    width: 2,
+    top: 11,
+    bed: 20,
+    period: 160,
+  } as FruitPress,
+}
+const CORRIDOR_AT = 462
+export const PRESSROOM_CORRIDOR = {
+  fruit: [CORRIDOR_AT - 5, CORRIDOR_AT - 3],
+  ceiling: 17,
+  from: CORRIDOR_AT,
+  to: CORRIDOR_AT + 31,
+  pits: [
+    { from: CORRIDOR_AT + 8, to: CORRIDOR_AT + 9 },
+    { from: CORRIDOR_AT + 22, to: CORRIDOR_AT + 23 },
+  ],
+  belt: { from: CORRIDOR_AT + 14, to: CORRIDOR_AT + 19 },
+  presses: Array.from({ length: 16 }, (_, i): FruitPress => ({
+    col: CORRIDOR_AT + i * 2,
+    width: 2,
+    top: 18,
+    bed: 21,
+    period: 132,
+    phase: (i % 2) * 6,
+  })),
+}
+/** Old Pulpjaw's arena: the boss gate, his start and the fruit he presses. */
+export const PRESSROOM_ARENA = {
+  gate: CORRIDOR_AT + 38,
+  boss: CORRIDOR_AT + 62,
+  fruit: [CORRIDOR_AT + 46, CORRIDOR_AT + 54],
+  wall: CORRIDOR_AT + 69,
+  hover: 11,
+  width: 4,
+}
+
+function pressroomRows(): string[] {
+  const cols = PRESSROOM_ARENA.wall + 1
+  const grid = Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: cols }, (): string => (row >= 21 ? '#' : '.')),
+  )
+  const put = (col: number, row: number, ch: string) => {
+    grid[row]![col] = ch
+  }
+  const fill = (
+    from: number,
+    to: number,
+    top: number,
+    bottom: number,
+    ch: string,
+  ) => {
+    for (let row = top; row <= bottom; row++)
+      for (let col = from; col <= to; col++) put(col, row, ch)
+  }
+  // Gatehouse: the first key, the fruit conveyor and the pulp drain pipe.
+  put(2, 20, '@')
+  put(8, 20, '0')
+  put(23, 20, 'x')
+  put(14, 21, 'D')
+  fill(20, 39, 21, 21, '>')
+  // Sealed pulp drain (the sub): a fruit bounce to its token ledge.
+  fill(12, 41, 1, 12, 'B')
+  fill(13, 40, 2, 10, '.')
+  fill(13, 40, 11, 11, '#')
+  put(15, 11, 'E')
+  put(28, 10, 'x')
+  fill(29, 36, 4, 4, '=')
+  for (const col of [31, 33, 35]) put(col, 3, 'o')
+  for (const col of [18, 21, 24]) put(col, 10, 'o')
+  // Key hall: the second key between two fruit belts.
+  put(74, 20, '0')
+  put(85, 20, 'x')
+  put(105, 20, 'x')
+  fill(82, 97, 21, 21, '>')
+  fill(101, 116, 21, 21, '<')
+  for (const start of [28, 88, 108]) {
+    fill(start, start + 4, 17, 17, '=')
+    put(start + 1, 16, 'o')
+    put(start + 3, 16, 'o')
+  }
+  for (const start of [34, 94, 114]) {
+    fill(start, start + 3, 14, 14, '=')
+    put(start + 1, 13, 'o')
+    put(start + 2, 13, 'o')
+  }
+  // Press gallery: a belt feeds the wall press; its pressed fruit squirts
+  // to the foot of the rebound wall and the high road runs over the hall.
+  put(130, 20, 'x')
+  fill(128, 136, 21, 21, '>')
+  const wall = PRESSROOM_WALL_PRESS
+  fill(wall.col, wall.col + wall.width - 1, wall.top - 1, wall.top - 1, 'B')
+  const rebound = PRESSROOM_REBOUND_WALL
+  fill(rebound.from, rebound.to, rebound.top, 20, 'B')
+  fill(rebound.to + 1, 166, rebound.top, rebound.top, 'B')
+  for (let col = 148; col <= 164; col += 4) put(col, rebound.top - 1, 'o')
+  const road = PRESSROOM_HIGH_ROAD_PRESS
+  fill(road.col, road.col + road.width - 1, road.top - 1, road.top - 1, 'B')
+  fill(150, 151, 17, 17, '=')
+  fill(157, 158, 14, 14, '=')
+  // The press-bed chimney over the low passage, and its press.
+  const gear = PRESSROOM_GEAR
+  const chimney = gear.chimney
+  fill(chimney.from - 1, chimney.to + 1, chimney.top - 1, chimney.top - 1, 'B')
+  fill(chimney.from - 1, chimney.from - 1, chimney.top, chimney.bottom, 'B')
+  fill(chimney.to + 1, chimney.to + 1, chimney.top, chimney.bottom, 'B')
+  put(gear.gear.col, gear.gear.row, '*')
+  const gearPress = PRESSROOM_GEAR_PRESS
+  fill(
+    gearPress.col,
+    gearPress.col + gearPress.width - 1,
+    gearPress.top - 1,
+    gearPress.top - 1,
+    'B',
+  )
+  put(gearPress.col + 1, 20, 'x')
+  // Bottling line (mid): checkpoint, pulp pit, the westward fruit belt,
+  // four bottling presses, the capping press and the key gantry.
+  const line = PRESSROOM_BOTTLING
+  put(PRESSROOM_CHECKPOINT.col, PRESSROOM_CHECKPOINT.row, 'K')
+  fill(line.pit.from, line.pit.to, 21, 23, '.')
+  fill(line.belt.from, line.belt.to, 21, 21, '<')
+  for (const col of [226, 238, 248]) put(col, 20, 'x')
+  for (const press of [...line.presses, line.cap])
+    fill(
+      press.col,
+      press.col + press.width - 1,
+      press.top - 1,
+      press.top - 1,
+      'B',
+    )
+  put(line.cap.col + 1, 20, 'x')
+  fill(line.gantry.from, line.gantry.to, line.gantry.row, line.gantry.row, '=')
+  put(line.key.col, line.key.row, '0')
+  for (const col of [260, 263, 269]) put(col, line.gantry.row - 1, 'o')
+  for (const col of [201, 210, 219, 228, 237, 246]) put(col, 14, 'o')
+  // Vat hall (Juice Flood): low vats on the floor and the tall pearl wall.
+  const hall = PRESSROOM_VAT_HALL
+  fill(hall.from, hall.wall.to, hall.ceiling, hall.ceiling, 'B')
+  for (const vat of hall.vats) {
+    fill(vat.from, vat.to, vat.top, 20, 'B')
+    put(vat.from + 1, vat.top - 1, 'o')
+    put(vat.to - 1, vat.top - 1, 'o')
+  }
+  fill(hall.wall.from, hall.wall.to, hall.wall.top, hall.wall.door - 1, 'B')
+  fill(hall.feeder.from, hall.feeder.to, 21, 21, '>')
+  put(hall.feeder.from + 1, 20, 'x')
+  put(320, 20, 'p')
+  // Pressing floor: the floor press, its fruit, the spare, loft and shelf.
+  const floor = PRESSROOM_PRESSING_FLOOR
+  fill(
+    floor.press.col,
+    floor.press.col + floor.press.width - 1,
+    floor.press.top - 1,
+    floor.press.top - 1,
+    'B',
+  )
+  put(floor.fruit, 20, 'x')
+  put(floor.spare, 20, 'x')
+  fill(floor.loft.from, floor.loft.to, floor.loft.row, floor.loft.row, '=')
+  fill(floor.shelf.from, floor.shelf.to, floor.shelf.row, floor.shelf.row, '=')
+  put(floor.key.col, floor.key.row, '0')
+  for (const col of [369, 373, 377]) put(col, floor.loft.row - 1, 'o')
+  for (const col of [384, 388, 392]) put(col, floor.shelf.row - 1, 'o')
+  fill(floor.bolt, floor.bolt, 0, 20, '[')
+  // Pulp pit: stairs up to the near rim, the deep pit and its press bed.
+  const pulp = PRESSROOM_PULP_PIT
+  fill(413, 414, 18, 20, 'B')
+  fill(415, 417, 16, 20, 'B')
+  fill(pulp.near.from, pulp.near.to, pulp.rim, 23, 'B')
+  fill(pulp.pit.from, pulp.pit.to, pulp.rim, 23, '.')
+  fill(pulp.bed.from, pulp.bed.to, pulp.bed.top, 23, 'B')
+  fill(pulp.far.from, pulp.far.to, pulp.rim, 23, 'B')
+  fill(pulp.far.to + 1, pulp.far.to + 2, 17, 20, 'B')
+  for (const col of pulp.fruit) put(col, pulp.rim - 1, 'x')
+  fill(
+    pulp.press.col,
+    pulp.press.col + pulp.press.width - 1,
+    pulp.press.top - 1,
+    pulp.press.top - 1,
+    'B',
+  )
+  for (const col of [428, 430, 437, 439]) put(col, 9, 'o')
+  // Crusher corridor (Test): two fruit, a low ceiling, pits and a belt.
+  const corridor = PRESSROOM_CORRIDOR
+  for (const col of corridor.fruit) put(col, 20, 'x')
+  fill(
+    corridor.from - 2,
+    corridor.to + 2,
+    corridor.ceiling,
+    corridor.ceiling,
+    'B',
+  )
+  fill(corridor.from - 2, corridor.to + 2, 0, corridor.ceiling - 1, 'B')
+  for (const pit of corridor.pits) fill(pit.from, pit.to, 21, 23, '.')
+  fill(corridor.belt.from, corridor.belt.to, 21, 21, '<')
+  // Bolts, the boss gate, Old Pulpjaw and his arena's fruit.
+  fill(48, 48, 0, 20, '[')
+  fill(124, 124, 0, 20, '[')
+  fill(line.bolt, line.bolt, 0, 20, '[')
+  const arena = PRESSROOM_ARENA
+  put(arena.gate, 20, 'X')
+  put(arena.boss, 20, 'M')
+  for (const col of arena.fruit) put(col, 20, 'x')
+  fill(arena.wall, arena.wall, 0, 20, 'B')
+  return grid.map((line) => line.join(''))
+}
+
+/**
+ * Pressroom Keep (GEN2-WORLDS.md 3-f), the Orchard fortress: fruit presses,
+ * conveyors of springfruit and key doors. A pressed fruit rebounds her over
+ * the press-gallery wall, up the chimney to the press-bed Gear and onto the
+ * bottling line's key gantry; the Juice Flood fills the vat hall; a carried
+ * fruit props the crusher corridor's plates; and Old Pulpjaw falls only to
+ * the rebound of fruit he has pressed himself.
+ */
 export const PRESSROOM_KEEP: StageDef = {
   code: '3-f',
   name: 'Pressroom Keep',
-  gearPress: { period: 180, open: 90 },
-  rows: Array.from({ length: 24 }, (_, row) => {
-    const line = Array.from({ length: 200 }, () => '.')
-    if (row >= 21) line.fill('#')
-    else {
-      line[48] = '['
-      line[124] = '['
-      line[199] = 'B'
-    }
-    if (row === 20) {
-      line[2] = '@'
-      line[8] = '0'
-      line[23] = 'x'
-      line[56] = 'K'
-      line[74] = '0'
-      line[85] = 'x'
-      line[105] = 'x'
-      line[150] = 'X'
-      line[160] = 'x'
-      line[175] = 'x'
-      line[188] = 'M'
-    }
-    if (row === 21) {
-      line[14] = 'D'
-      for (let col = 20; col <= 39; col++) line[col] = '>'
-      for (let col = 82; col <= 97; col++) line[col] = '>'
-      for (let col = 101; col <= 116; col++) line[col] = '<'
-    }
-    if (row === 17) {
-      for (const start of [28, 88, 108, 136])
-        for (let col = start; col <= start + 4; col++) line[col] = '='
-    }
-    if (row === 16)
-      for (const col of [29, 31, 89, 91, 109, 111, 137, 139]) line[col] = 'o'
-    if (row === 14) {
-      for (const start of [34, 94, 114, 142])
-        for (let col = start; col <= start + 3; col++) line[col] = '='
-    }
-    if (row === 13)
-      for (const col of [35, 36, 95, 96, 115, 116, 143, 144]) line[col] = 'o'
-    // Sealed pulp drain: a fruit launch reaches the high press bed.
-    if (row >= 1 && row <= 12) {
-      line[12] = 'B'
-      line[41] = 'B'
-      if (row === 1 || row === 12)
-        for (let col = 12; col <= 41; col++) line[col] = 'B'
-      if (row === 11) {
-        for (let col = 13; col <= 40; col++) line[col] = '#'
-        line[15] = 'E'
-      }
-      if (row === 10) line[28] = 'x'
-      if (row === 4) for (let col = 29; col <= 36; col++) line[col] = '='
-      if (row === 3) {
-        line[31] = 'o'
-        line[33] = '*'
-        line[35] = 'o'
-      }
-    }
-    return line.join('')
-  }),
+  presses: [
+    PRESSROOM_WALL_PRESS,
+    PRESSROOM_HIGH_ROAD_PRESS,
+    PRESSROOM_GEAR_PRESS,
+    ...PRESSROOM_BOTTLING.presses,
+    PRESSROOM_BOTTLING.cap,
+    PRESSROOM_PRESSING_FLOOR.press,
+    PRESSROOM_PULP_PIT.press,
+    ...PRESSROOM_CORRIDOR.presses,
+  ],
+  pulpjaw: { hover: PRESSROOM_ARENA.hover, width: PRESSROOM_ARENA.width },
+  wildwater: {
+    name: 'Juice Flood',
+    tap: { ...PRESSROOM_VAT_HALL.tap },
+    pearl: { ...PRESSROOM_VAT_HALL.pearl },
+    steps: [],
+    juiceFlood: {
+      from: PRESSROOM_VAT_HALL.from,
+      to: PRESSROOM_VAT_HALL.to,
+      top: PRESSROOM_VAT_HALL.ceiling + 1,
+      bottom: 20,
+      rise: 300,
+    },
+  },
+  rows: pressroomRows(),
 }
 
 /**

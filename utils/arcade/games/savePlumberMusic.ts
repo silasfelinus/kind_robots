@@ -227,6 +227,13 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 220, to: 110, dur: 0.36, type: 'sine', vol: 0.065, at: 0.26 },
     ],
   },
+  hareThump: {
+    fallback: 'pop',
+    notes: [
+      { freq: 96, to: 58, dur: 0.12, type: 'triangle', vol: 0.09 },
+      { freq: 180, dur: 0.05, noise: true, vol: 0.05 },
+    ],
+  },
   extraLife: {
     fallback: 'level',
     notes: [

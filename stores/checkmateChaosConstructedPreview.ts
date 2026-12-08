@@ -726,7 +726,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         if (mode.value === 'roguelite') {
           applyRun({
             kind: 'turn',
-            turn: { ...turn, discardIds: discarded.value },
+            turn: { ...turn, discardIds: [...discarded.value] },
           })
           return
         }

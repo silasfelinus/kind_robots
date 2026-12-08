@@ -6,6 +6,7 @@ on:
       - 'utils/arcade/games/savePlumberLevels.ts'
       - 'utils/arcade/games/savePlumberPreview.ts'
       - 'utils/arcade/games/savePlumberWorlds.ts'
+      - 'utils/arcade/games/savePlumberMusic.ts'
       - 'utils/arcade/games/savePlumberOverworld.ts'
       - 'utils/arcade/games/savePlumberSave.ts'
       - 'utils/arcade/games/savePlumberGen2Worlds.json'
@@ -22,6 +23,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts'
+      - 'utils/scripts/savePlumberRootcellarRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberRootcellar.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberPressroomKeep.test.ts'
       - 'utils/scripts/savePlumberPressroomRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHareCliff.test.ts'
@@ -108,6 +111,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts
       - name: Verify carryable moss lantern light, plates and Rootcellar tunnel
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts
+      - name: Verify 3-2 Rootcellar cellars, hare Gear, Test and Roots Wake real-input route
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberRootcellar.test.ts
       - name: Verify Pressroom Keep presses, rebound Gear, Juice Flood, corridor and Old Pulpjaw
         run: npx tsx utils/scripts/verifyCabinetSavePlumberPressroomKeep.test.ts
       - name: Verify Apricot Slope spring-hare cliff chain

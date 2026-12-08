@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict'
 import {
+  sfLegacyChoose,
+  sfLegacyEvent,
+  sfLegacyView,
+  sfNewLegacyRun,
+  type SfLegacyNodeId,
+  type SfLegacyRun,
+} from '../superfamous/legacyRun'
+import {
   SF_CPU_DIFFICULTIES,
   SF_CPU_PERSONALITIES,
   sfCpuPersonality,
@@ -756,3 +764,72 @@ for (const contested of [false, true]) {
   )
 }
 console.log('Superfamous nemesis final showdown cash-in: OK')
+
+function playLegacyChapter(run: SfLegacyRun) {
+  const game = run.game
+  while (game.match.phase !== 'done') {
+    for (let seat = 0; seat < 2; seat++) {
+      const command = sfCityCpuCommand(sfCityView(game, seat), seat)!
+      assert.ok(sfLegacyEvent(run, { type: 'command', seat, command }))
+    }
+    assert.ok(sfLegacyEvent(run, { type: 'resolve' }))
+    if (sfCityView(game, null).psychic.reading) {
+      for (let seat = 0; seat < 2; seat++) {
+        const command = sfCityCpuCommand(sfCityView(game, seat), seat)
+        if (command)
+          assert.ok(sfLegacyEvent(run, { type: 'command', seat, command }))
+      }
+      assert.ok(sfLegacyEvent(run, { type: 'resolve' }))
+    }
+    for (let seat = 0; seat < 2; seat++) {
+      for (let step = 0; step < 40; step++) {
+        const command = sfCityCpuCommand(sfCityView(game, seat), seat)
+        if (!command) break
+        assert.ok(sfLegacyEvent(run, { type: 'command', seat, command }))
+      }
+    }
+    assert.ok(sfLegacyEvent(run, { type: 'advance' }))
+    verifyCast(game)
+  }
+}
+
+const legacyHero = SF_NPC_DECK[0]!.signature
+for (const middle of ['spotlight', 'underworld'] as const) {
+  for (const final of ['last-stand', 'reckoning'] as const) {
+    const run = sfNewLegacyRun(432, legacyHero)
+    assert.equal(sfLegacyChoose(run, middle), false)
+    assert.equal(sfLegacyView(run).choices.length, 0)
+    for (const next of [middle, final] satisfies SfLegacyNodeId[]) {
+      playLegacyChapter(run)
+      const previous = structuredClone(run.game.match.seats[0]!)
+      const roles = structuredClone(run.game.match.cast.roles[0]!)
+      const signatures = structuredClone(
+        run.game.match.signatureSlots.active[0]!,
+      )
+      assert.equal(sfLegacyView(run).choices.length, 2)
+      assert.equal(sfLegacyChoose(run, 'opening'), false)
+      assert.ok(sfLegacyChoose(run, next))
+      assert.deepEqual(run.game.match.seats[0]!.stats, previous.stats)
+      assert.equal(run.game.match.seats[0]!.morality, previous.morality)
+      assert.equal(run.game.match.seats[0]!.form, previous.form)
+      assert.deepEqual(run.game.match.cast.roles[0], roles)
+      assert.deepEqual(run.game.match.signatureSlots.active[0], signatures)
+      verifyCast(run.game)
+      assert.equal(run.game.match.seats[0]!.renown, 0)
+      assert.equal(run.game.match.seats[0]!.armor, 3)
+    }
+    playLegacyChapter(run)
+    assert.equal(run.chapters.length, 3)
+    assert.equal(new Set(run.chapters.map((chapter) => chapter.boss)).size, 3)
+    assert.ok(run.ending)
+    assert.equal(sfLegacyView(run).choices.length, 0)
+    assert.equal(sfLegacyChoose(run, final), false)
+    assert.equal(sfLegacyEvent(run, { type: 'advance' }), false)
+    assert.equal(sfNewLegacyRun(432, legacyHero).chapters.length, 0)
+    assert.deepEqual(
+      sfNewLegacyRun(432, legacyHero),
+      sfNewLegacyRun(432, legacyHero),
+    )
+  }
+}
+console.log('Superfamous Legacy branching run: OK')

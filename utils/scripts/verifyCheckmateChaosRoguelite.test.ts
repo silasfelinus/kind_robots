@@ -1,20 +1,52 @@
 import assert from 'node:assert/strict'
 import { CAMPAIGNS } from '../checkmateChaos/campaigns'
 import { CATALOG_VERSION, STARTER_DECKS } from '../checkmateChaos/cards'
-import { constructedTurns, applyConstructedTurn, createConstructedMatch, isLegalRunDeck } from '../checkmateChaos/constructedMatch'
-import { RUN_VERSION, RUN_STARTER, startSoloRun, applySoloRunCommand, replaySoloRun, retrySoloRun, runView, runRewardOptions } from '../checkmateChaos/roguelite'
+import {
+  constructedTurns,
+  applyConstructedTurn,
+  createConstructedMatch,
+  isLegalRunDeck,
+  constructedView,
+} from '../checkmateChaos/constructedMatch'
+import {
+  RUN_VERSION,
+  RUN_STARTER,
+  startSoloRun,
+  applySoloRunCommand,
+  replaySoloRun,
+  retrySoloRun,
+  runView,
+  runRewardOptions,
+} from '../checkmateChaos/roguelite'
 import { chooseConstructedCpuTurn } from '../checkmateChaos/cpu'
-import { constructedView } from '../checkmateChaos/constructedMatch'
 
 for (const world of CAMPAIGNS) {
-  const config = { version: RUN_VERSION, catalogVersion: CATALOG_VERSION, worldId: world.id, seed: 843 }
+  const config = {
+    version: RUN_VERSION,
+    catalogVersion: CATALOG_VERSION,
+    worldId: world.id,
+    seed: 843,
+  }
   const root = startSoloRun(config)
   assert.deepEqual(root, startSoloRun(config))
   assert.equal(root.deck.length, 8)
   assert.ok(isLegalRunDeck(root.deck))
-  assert.throws(() => createConstructedMatch({ version: 1, catalogVersion: CATALOG_VERSION, seed: 843, scenario: null, initialFen: world.chapters[0].fen, decks: { 1: root.deck, [-1]: STARTER_DECKS[0].cards } }))
-  assert.throws(() => applySoloRunCommand(root, { kind: 'add', cardId: 'pawn-parade' }))
-  assert.throws(() => applySoloRunCommand(root, { kind: 'route', route: 'bold' }))
+  assert.throws(() =>
+    createConstructedMatch({
+      version: 1,
+      catalogVersion: CATALOG_VERSION,
+      seed: 843,
+      scenario: null,
+      initialFen: world.chapters[0].fen,
+      decks: { 1: root.deck, [-1]: STARTER_DECKS[0].cards },
+    }),
+  )
+  assert.throws(() =>
+    applySoloRunCommand(root, { kind: 'add', cardId: 'pawn-parade' }),
+  )
+  assert.throws(() =>
+    applySoloRunCommand(root, { kind: 'route', route: 'bold' }),
+  )
   assert.ok(!('zones' in runView(root).battle!))
   const mate = [...constructedTurns(root.match!)].find((turn) => {
     if (turn.card || turn.discardIds?.length) return false
@@ -27,7 +59,9 @@ for (const world of CAMPAIGNS) {
   assert.deepEqual(runRewardOptions(won), runRewardOptions(won))
   const offers = runRewardOptions(won)
   assert.equal(offers.length, 3)
-  assert.throws(() => applySoloRunCommand(won, { kind: 'add', cardId: 'forged' }))
+  assert.throws(() =>
+    applySoloRunCommand(won, { kind: 'add', cardId: 'forged' }),
+  )
   const added = applySoloRunCommand(won, { kind: 'add', cardId: offers[0]! })
   assert.equal(added.deck.length, 9)
   const removed = applySoloRunCommand(won, { kind: 'remove', index: 0 })
@@ -39,19 +73,31 @@ for (const world of CAMPAIGNS) {
     let run = applySoloRunCommand(added, { kind: 'route', route })
     assert.equal(run.round, 1)
     assert.equal(run.stage, 'battle')
-    assert.equal(runView(run).encounter.id, world.chapters[route === 'safe' ? 2 : 3].id)
+    assert.equal(
+      runView(run).encounter.id,
+      world.chapters[route === 'safe' ? 2 : 3].id,
+    )
     assert.equal(runView(run).difficulty, route === 'safe' ? 'normal' : 'hard')
     assert.deepEqual(run.deck, added.deck)
-    const turn = [...constructedTurns(run.match!)].find((turn) => !turn.card && !turn.discardIds?.length)
+    const turn = [...constructedTurns(run.match!)].find(
+      (turn) => !turn.card && !turn.discardIds?.length,
+    )
     assert.ok(turn)
     run = applySoloRunCommand(run, { kind: 'turn', turn })
     if (run.stage === 'battle') {
-      const cpu = chooseConstructedCpuTurn(constructedView(run.match!, -1), 'easy')
+      const cpu = chooseConstructedCpuTurn(
+        constructedView(run.match!, -1),
+        'easy',
+      )
       assert.ok(cpu)
       run = applySoloRunCommand(run, { kind: 'turn', turn: cpu })
     }
-    assert.deepEqual(replaySoloRun(config, JSON.parse(JSON.stringify(run.commands))), run)
-    if (run.stage === 'battle') run = applySoloRunCommand(run, { kind: 'abandon' })
+    assert.deepEqual(
+      replaySoloRun(config, JSON.parse(JSON.stringify(run.commands))),
+      run,
+    )
+    if (run.stage === 'battle')
+      run = applySoloRunCommand(run, { kind: 'abandon' })
     assert.equal(run.stage, 'defeat')
     assert.deepEqual(retrySoloRun(run), root)
     assert.throws(() => applySoloRunCommand(run, { kind: 'skip-reward' }))
@@ -59,4 +105,6 @@ for (const world of CAMPAIGNS) {
   assert.deepEqual(root.deck, RUN_STARTER)
 }
 assert.equal(isLegalRunDeck(Array(6).fill('pawn-parade')), false)
-console.log('Solo roguelite: seeded runs, three opening victories, six branches, reward choices, CPU turns, replay and retry passed.')
+console.log(
+  'Solo roguelite: seeded runs, three opening victories, six branches, reward choices, CPU turns, replay and retry passed.',
+)

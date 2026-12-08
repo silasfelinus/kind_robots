@@ -109,7 +109,10 @@ export function createConstructedMatch(
   return initializeBattle(config)
 }
 
-type BattleSetup = Pick<ConstructedConfig, 'initialFen' | 'seed' | 'scenario' | 'decks'>
+type BattleSetup = Pick<
+  ConstructedConfig,
+  'initialFen' | 'seed' | 'scenario' | 'decks'
+>
 
 function initializeBattle(config: BattleSetup): ConstructedMatch {
   const board = createVariantState(parseFen(config.initialFen), config.scenario)
@@ -132,14 +135,24 @@ function initializeBattle(config: BattleSetup): ConstructedMatch {
 // entry point for owned decks, online battles, or constructed match requests.
 export function isLegalRunDeck(ids: readonly string[]): boolean {
   const cost = deckCost(ids)
-  return ids.length >= 6 && ids.length <= 15 && cost !== null && cost <= 30 &&
+  return (
+    ids.length >= 6 &&
+    ids.length <= 15 &&
+    cost !== null &&
+    cost <= 30 &&
     ids.every((id) => ids.filter((other) => other === id).length <= 2)
+  )
 }
 
 export function createSoloRunBattle(config: BattleSetup): ConstructedMatch {
-  if (!Number.isSafeInteger(config.seed) ||
-      ![null, 'alternate-destination', 'pawn-after-move'].includes(config.scenario) ||
-      !isLegalRunDeck(config.decks[1]) || !isLegalRunDeck(config.decks[-1]))
+  if (
+    !Number.isSafeInteger(config.seed) ||
+    ![null, 'alternate-destination', 'pawn-after-move'].includes(
+      config.scenario,
+    ) ||
+    !isLegalRunDeck(config.decks[1]) ||
+    !isLegalRunDeck(config.decks[-1])
+  )
     throw new Error('Invalid solo battle configuration')
   return initializeBattle(config)
 }

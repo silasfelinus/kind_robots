@@ -4,7 +4,11 @@
     class="ccf"
     :class="[
       'lv-' + level,
-      { 'is-mythic': mythic, 'has-mode-toggle': artToggle },
+      {
+        'is-mythic': mythic,
+        'has-mode-toggle': artToggle,
+        'is-icon-mode': iconOnly,
+      },
     ]"
     :data-rarity="rarity"
   >
@@ -58,7 +62,7 @@
         }}</em>
       </span>
       <span
-        v-if="peekPowers && rules"
+        v-if="peekPowers && rules && !iconOnly"
         class="ccf-power-icons ccf-peek-powers"
         data-testid="clash-card-peek-powers"
       >
@@ -72,14 +76,21 @@
           >{{ power.glyphs }}</span
         >
       </span>
-      <strong class="ccf-name">{{ card.name }}</strong>
+      <strong class="ccf-name" :class="{ 'sr-only': iconOnly }">{{
+        card.name
+      }}</strong>
       <span class="ccf-level" :aria-label="'Level ' + level + ' of ' + maxLevel"
         ><i v-for="n in maxLevel" :key="n" :class="{ on: n <= level }" /><b
           >LV {{ level }}{{ preview ? ' · PREVIEW' : '' }}</b
         ></span
       >
-      <em v-if="stageTitle && level > 1" class="ccf-stage">{{ stageTitle }}</em>
-      <em v-if="hasTap" class="ccf-tap" data-testid="clash-card-tap"
+      <em v-if="stageTitle && level > 1 && !iconOnly" class="ccf-stage">{{
+        stageTitle
+      }}</em>
+      <em
+        v-if="hasTap && !iconOnly"
+        class="ccf-tap"
+        data-testid="clash-card-tap"
         >↷ TAP ABILITY</em
       >
     </span>
@@ -88,8 +99,17 @@
       solid plate edged in the level color, one ability per line with its
       label ("Armor:", "Arrive:") picked out, at a larger size.
     -->
+    <!--
+      Silas, 2026-12-08 PT, on the evolutions inspector: "when we toggle the
+      card on the bottom right, we should be getting a true slimmed down card
+      with mostly numbers and items ... the icon mode is so more of the art
+      can be seen". Icon mode keeps the numbers (power, toughness, plays,
+      armor, level pips) and one small chip per ability over the full
+      painting: no name plate, stage title, tap banner, kind line or rules
+      plate. The name stays for screen readers.
+    -->
     <span class="ccf-rules">
-      <small
+      <small v-if="!iconOnly"
         >{{ kind
         }}<b v-if="mythic" class="ccf-mythic" data-testid="mythic-badge"
           >✦ MYTHIC</b
@@ -98,6 +118,22 @@
         ></small
       >
       <span v-if="iconOnly && rules" class="ccf-power-icons">
+        <span
+          v-if="mythic"
+          class="ccf-power-icon ccf-mythic-chip"
+          role="img"
+          aria-label="Mythic"
+          title="Mythic"
+          >✦</span
+        >
+        <span
+          v-if="fusionForm"
+          class="ccf-power-icon"
+          role="img"
+          :aria-label="'Fuses into ' + fusionForm"
+          :title="'Fuses into ' + fusionForm"
+          >⧉</span
+        >
         <span
           v-for="(power, i) in powerIcons"
           :key="i"
@@ -732,6 +768,39 @@ const kind = computed(() =>
   min-width: 0;
   padding: 0.6cqw 1.4cqw;
   font-size: 7cqw;
+}
+.ccf.is-icon-mode .ccf-head {
+  gap: 1cqw;
+}
+.ccf.is-icon-mode .ccf-level {
+  padding: 0.8cqw 1.8cqw;
+}
+.ccf.is-icon-mode .ccf-level b {
+  display: none;
+}
+.ccf.is-icon-mode .ccf-rules {
+  padding: 0 16cqw 3cqw 3.5cqw;
+  border-top: 0;
+  background: none;
+  pointer-events: none;
+}
+.ccf.is-icon-mode .ccf-power-icons {
+  gap: 1.4cqw;
+}
+.ccf.is-icon-mode .ccf-power-icon {
+  min-width: 10cqw;
+  padding: 0.8cqw 1.6cqw;
+  background: #071a20c7;
+  font-size: 7cqw;
+  box-shadow: 0 2px 6px #0009;
+  pointer-events: auto;
+}
+.ccf.is-icon-mode .ccf-mythic-chip {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+.ccf.is-icon-mode .ccf-art-toggle {
+  background: #04141ac7;
 }
 .ccf-art-toggle {
   position: absolute;

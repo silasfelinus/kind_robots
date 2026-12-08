@@ -445,7 +445,7 @@ assert.match(hand, /\.cxh\.cycling \{[^}]*--cycle-reserve:/s)
 assert.match(hand, /:peek-powers="big !== index"/)
 assert.match(
   cardFace,
-  /v-if="peekPowers && rules"\s+class="ccf-power-icons ccf-peek-powers"/,
+  /v-if="peekPowers && rules && !iconOnly"\s+class="ccf-power-icons ccf-peek-powers"/,
 )
 assert.match(hand, /emit\('pick', \(big\.value \+ step \+ n\) % n\)/)
 assert.match(hand, /'ArrowLeft'\) cycle\(-1\)/)

@@ -489,6 +489,18 @@ assert.match(cardFace, /v-else-if="rules" class="ccf-text"/)
 assert.match(cardFace, /:title="power.description"/)
 assert.match(cardFace, /\.ccf-art-toggle \{[^}]*right:[^}]*bottom:/)
 assert.doesNotMatch(cardFace, /is-art-only/)
+// Silas, 2026-12-08 PT: icon mode is a true slim card, numbers and ability
+// chips over the full painting, with no name plate, stage title, tap banner,
+// kind line or rules plate.
+assert.match(cardFace, /'is-icon-mode': iconOnly/)
+assert.match(cardFace, /class="ccf-name" :class="\{ 'sr-only': iconOnly \}"/)
+assert.match(cardFace, /v-if="stageTitle && level > 1 && !iconOnly"/)
+assert.match(cardFace, /v-if="hasTap && !iconOnly"/)
+assert.match(cardFace, /<small v-if="!iconOnly"/)
+assert.match(
+  cardFace,
+  /\.ccf\.is-icon-mode \.ccf-rules \{[^}]*background: none;/,
+)
 assert.match(
   readFileSync('components/slime-city-clash-hand.vue', 'utf8'),
   /:art-toggle="big === index && !drag\?\.moved"/,

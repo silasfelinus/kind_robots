@@ -219,7 +219,10 @@ export function onlineMatchService(
       !rules ||
       !validUser(owner) ||
       (game === 'checkmate-chaos-constructed' &&
-        (!resolveDeck || owner === 10 || opponents.length !== 1 || opponents.includes(10))) ||
+        (!resolveDeck ||
+          owner === 10 ||
+          opponents.length !== 1 ||
+          opponents.includes(10))) ||
       opponents.length < 1 ||
       opponents.length > 3 ||
       opponents.some((user) => user !== 'cpu' && !validUser(user)) ||

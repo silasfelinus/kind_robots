@@ -4,7 +4,7 @@
     data-testid="chaos-online-draft"
   >
     <header class="flex shrink-0 flex-wrap items-center gap-2">
-      <b>{{ compact ? 'Compact' : 'Standard' }} online draft</b>
+      <b>{{ constructed ? 'Constructed battle' : compact ? 'Compact draft' : 'Standard draft' }}</b>
       <button
         class="btn btn-xs"
         type="button"

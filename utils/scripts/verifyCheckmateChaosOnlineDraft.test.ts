@@ -184,8 +184,9 @@ async function verify() {
     assert.equal(board.draft.otherReady, true)
     assert.equal(board.draft.picks.length, 0)
   }
+  let savedAvailable = true
   const selections = onlineMatchService(store, resolve, async (user, selection) => {
-    if (selection.kind === 'saved' && user === 21 && selection.id === 'mine')
+    if (savedAvailable && selection.kind === 'saved' && user === 21 && selection.id === 'mine')
       return [...STARTER_DECKS[0].cards]
     const starter = STARTER_DECKS.find((deck) => deck.id === selection.id)
     if (selection.kind !== 'starter' || !starter) throw new Error('Deck unavailable')
@@ -212,6 +213,10 @@ async function verify() {
   await selections.selectDeck('saved-match', 22, {
     kind: 'starter', id: STARTER_DECKS[1].id,
   })
+  savedAvailable = false
+  await assert.rejects(selections.start('saved-match', 21), /Deck unavailable/)
+  assert.equal((await selections.get('saved-match', 21)).status, 'lobby')
+  savedAvailable = true
   const started = await selections.start('saved-match', 21)
   assert.equal((started.board as OnlineDraftView).phase, 'battle')
   assert.equal(started.turn, 'your-turn')

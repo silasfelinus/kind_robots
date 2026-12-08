@@ -32,7 +32,8 @@
           class="h-16 w-12 rounded object-cover"
         />
         <span
-          >Move {{ entry.revision }} · {{ seatName(entry.seatId) }} {{ describeDelveAction(entry) }}</span
+          >Move {{ entry.revision }} · {{ seatName(entry.seatId) }}
+          {{ describeDelveAction(entry) }}</span
         >
       </div>
       <p class="text-xs opacity-75">

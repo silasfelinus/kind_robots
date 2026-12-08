@@ -24,8 +24,17 @@
           </button>
           <span>Versus</span>
           <span v-if="board" class="turn-ribbon" data-testid="dh-turn-ribbon">
-            <template v-if="board.round">Round {{ board.round }}/9 · Layer {{ board.depth }} · </template>
-            {{ board.result ? 'Finished' : board.active ? recapName(board.active) + (board.active === ownSeat ? 'r turn' : '’s turn') : 'Drafting' }}
+            <template v-if="board.round"
+              >Round {{ board.round }}/9 · Layer {{ board.depth }} ·
+            </template>
+            {{
+              board.result
+                ? 'Finished'
+                : board.active
+                  ? recapName(board.active) +
+                    (board.active === ownSeat ? 'r turn' : '’s turn')
+                  : 'Drafting'
+            }}
           </span>
         </div>
         <div
@@ -284,7 +293,12 @@
               >
             </button>
           </div>
-          <div v-if="!board.result && rivalFeed.length" class="rival-feed" data-testid="dh-rival-feed" aria-live="polite">
+          <div
+            v-if="!board.result && rivalFeed.length"
+            class="rival-feed"
+            data-testid="dh-rival-feed"
+            aria-live="polite"
+          >
             <span v-for="entry in rivalFeed" :key="entry.revision">
               {{ recapName(entry.seatId) }} {{ describeDelveAction(entry) }}
             </span>
@@ -760,7 +774,9 @@ watch(
   { immediate: true },
 )
 const rivalId = ref<string | null>(null)
-const selectedRival = computed(() => board.value?.players.find((player) => player.id === rivalId.value))
+const selectedRival = computed(() =>
+  board.value?.players.find((player) => player.id === rivalId.value),
+)
 function openRival(id: string) {
   rivalId.value = id
 }
@@ -768,13 +784,26 @@ const localFeed = shallowRef<OnlineRecapEntry[]>([])
 const onlineFeed = shallowRef<OnlineRecapEntry[]>([])
 const meaningful = (entry: OnlineRecapEntry) =>
   !!entry.outcome && !['end', 'draft'].includes(entry.outcome.kind)
-watch(() => onlineMatch.value?.id, () => { onlineFeed.value = [] })
+watch(
+  () => onlineMatch.value?.id,
+  () => {
+    onlineFeed.value = []
+  },
+)
 watch(online.recap, (entries) => {
-  const fresh = entries.filter((entry) => entry.seatId !== ownSeat.value && meaningful(entry))
+  const fresh = entries.filter(
+    (entry) => entry.seatId !== ownSeat.value && meaningful(entry),
+  )
   if (fresh.length)
-    onlineFeed.value = [...new Map([...onlineFeed.value, ...fresh].map((entry) => [entry.revision, entry])).values()].slice(-3)
+    onlineFeed.value = [
+      ...new Map(
+        [...onlineFeed.value, ...fresh].map((entry) => [entry.revision, entry]),
+      ).values(),
+    ].slice(-3)
 })
-const rivalFeed = computed(() => onlineMode.value ? onlineFeed.value : localFeed.value.slice(-3))
+const rivalFeed = computed(() =>
+  onlineMode.value ? onlineFeed.value : localFeed.value.slice(-3),
+)
 const resultRecord = computed(() => {
   if (!board.value?.result || playerId.value === null) return null
   const bucket: RecordBucket = onlineMode.value
@@ -1092,8 +1121,15 @@ function cpuTurns() {
     if (!result.ok) throw new Error(result.error)
     const event = result.record.events.at(-1)
     if (event) {
-      const entry = { revision: event.revision, seatId: event.seatId, outcome: activeRules.value.publicActionRecap?.(result.record.state, event) ?? null }
-      if (meaningful(entry)) localFeed.value = [...localFeed.value, entry].slice(-3)
+      const entry = {
+        revision: event.revision,
+        seatId: event.seatId,
+        outcome:
+          activeRules.value.publicActionRecap?.(result.record.state, event) ??
+          null,
+      }
+      if (meaningful(entry))
+        localFeed.value = [...localFeed.value, entry].slice(-3)
     }
     record.value = result.record
     save()

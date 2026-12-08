@@ -112,7 +112,8 @@ function publicRecap(record: RecordData, rules: Rules, since: number) {
   if (
     !recent.length ||
     !rules.publicActionRecap ||
-    record.events.length > (record.config.game === 'deepheart' ? 1500 : REPLAY_LIMIT)
+    record.events.length >
+      (record.config.game === 'deepheart' ? 1500 : REPLAY_LIMIT)
   )
     return entries
 

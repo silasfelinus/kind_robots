@@ -1,4 +1,9 @@
-import type { MatchConfig, MatchRules, MatchEvent, PublicActionRecap } from '../../multiplayer/match'
+import type {
+  MatchConfig,
+  MatchRules,
+  MatchEvent,
+  PublicActionRecap,
+} from '../../multiplayer/match'
 import {
   deckEngine,
   deckSize,
@@ -685,17 +690,26 @@ function playerView(state: DelveState, actor: string) {
       deckCount: entry.deck ? deckSize(entry.deck) : 0,
       handCount: entry.deck?.zones.hand.length ?? 0,
       played: structuredClone(entry.deck?.zones.played ?? []),
-      publicTrophies: state.trophies && entry.deck
-        ? ownedCards(entry.deck).flatMap((card) => {
-            const prize = DELVE_TROPHIES.find((item) => item.id === card.family)
-            return prize ? [{
-              id: prize.monster,
-              name: monster(prize.monster).name,
-              renown: prize.renown,
-              artKey: prize.artKey,
-            }] : []
-          }).sort((a, b) => a.id.localeCompare(b.id))
-        : [],
+      publicTrophies:
+        state.trophies && entry.deck
+          ? ownedCards(entry.deck)
+              .flatMap((card) => {
+                const prize = DELVE_TROPHIES.find(
+                  (item) => item.id === card.family,
+                )
+                return prize
+                  ? [
+                      {
+                        id: prize.monster,
+                        name: monster(prize.monster).name,
+                        renown: prize.renown,
+                        artKey: prize.artKey,
+                      },
+                    ]
+                  : []
+              })
+              .sort((a, b) => a.id.localeCompare(b.id))
+          : [],
     })),
     own: cards
       ? {
@@ -818,7 +832,11 @@ export function delvePublicAction(
       return { kind: 'draft', cardId: command.id }
     case 'fight':
       return after.trophies
-        ? { kind: 'defeat', cardId: command.id, renown: trophy(command.id).renown }
+        ? {
+            kind: 'defeat',
+            cardId: command.id,
+            renown: trophy(command.id).renown,
+          }
         : { kind: 'attack', cardId: command.id }
     case 'buy':
       return { kind: 'buy', cardId: command.id }

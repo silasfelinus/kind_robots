@@ -21,25 +21,25 @@ const entry = [
   "import { createCollection } from '~/utils/checkmateChaos/collection'",
   "import { savedDeckCards } from '~/utils/checkmateChaos/deckBuilder'",
   "import { parseMatchRequest } from '~/server/utils/onlineMatchRequest'",
-  "const user = reactive({ authenticatedUserId: 21, isAdmin: true, async initialize() {} })",
-  "window.__user = user",
+  'const user = reactive({ authenticatedUserId: 21, isAdmin: true, async initialize() {} })',
+  'window.__user = user',
   "const route = reactive({ params: { id: 'browser-match' }, fullPath: '/checkmate-chaos-invite/browser-match' })",
-  "window.definePageMeta = () => {}; window.useHead = () => {}; window.useRoute = () => route",
-  "const invited = ref(false)",
-  "window.__switch = (id, invite) => { user.authenticatedUserId = id; user.isAdmin = id === 21; invited.value = invite }",
-  "const rows = new Map()",
+  'window.definePageMeta = () => {}; window.useHead = () => {}; window.useRoute = () => route',
+  'const invited = ref(false)',
+  'window.__switch = (id, invite) => { user.authenticatedUserId = id; user.isAdmin = id === 21; invited.value = invite }',
+  'const rows = new Map()',
   "const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list(userId) { return [...rows.values()].filter(row => row.match.config.seats.some(seat => seat.kind === 'human' && seat.userId === userId)).map(row => structuredClone(row)) } }",
-  "const snapshots = { 21: { state: createCollection(), decks: { owner_preset: [...STARTER_DECKS[0].cards] }, claimedAwards: [] }, 22: { state: createCollection(), decks: { friend_preset: [...STARTER_DECKS[1].cards] }, claimedAwards: [] } }",
+  'const snapshots = { 21: { state: createCollection(), decks: { owner_preset: [...STARTER_DECKS[0].cards] }, claimedAwards: [] }, 22: { state: createCollection(), decks: { friend_preset: [...STARTER_DECKS[1].cards] }, claimedAwards: [] } }',
   "const service = onlineMatchService(store, game => game === rules.game ? rules : null, async (id, selection) => { const snapshot = snapshots[id]; const cards = selection.kind === 'saved' && snapshot ? savedDeckCards(snapshot.state, snapshot.decks, selection.id) : selection.kind === 'starter' ? STARTER_DECKS.find(deck => deck.id === selection.id)?.cards : null; if (!cards) throw Error('Deck unavailable'); return [...cards] })",
   "window.__readMatch = id => service.get('browser-match', id)",
   "window.__request = async (url, options = {}) => { const actor = user.authenticatedUserId; const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return actor === 21 ? [{ id: 22, username: 'Friend' }] : []; if (parsed.pathname.endsWith('/collection')) return snapshots[actor]; if (parsed.pathname.endsWith('/preview-art')) { if (actor !== 21) throw Error('Forbidden'); return {} } if (parsed.pathname.endsWith('/match-art')) { await service.get(id, actor); return Object.fromEntries(CARDS.map(card => [card.artPath, '/fixture-art/' + actor + '/' + card.id + '.png'])) } if (!options.body) return id ? service.get(id, actor, Number(parsed.searchParams.get('since') ?? 0)) : service.list(actor); const body = parseMatchRequest(JSON.parse(options.body)); if (!body) throw Error('Bad request'); if (body.action === 'create') { if (actor !== 21) throw Error('Forbidden'); return service.create('browser-match', body.game, actor, body.opponents, 42) } if (body.action === 'select-deck') return service.selectDeck(body.id, actor, body.selection); if (body.action === 'accept') return service.accept(body.id, actor); if (body.action === 'start') return service.start(body.id, actor); if (body.action === 'command') return service.command(body.id, actor, body); throw Error('Unexpected action: ' + body.action) }",
   "const app = createApp({ render: () => h('main', { class: 'flex h-full min-h-0 flex-col overflow-hidden' }, [invited.value ? h(Invite) : h(Online, { key: user.authenticatedUserId, constructed: true })]) })",
-  "app.use(createPinia())",
+  'app.use(createPinia())',
   "app.component('KrChoiceHand', Hand)",
   "app.component('CheckmateChaosOnlineDraft', Online)",
   "app.component('HeaderPageBar', { setup: (_, { slots }) => () => h('header', slots.default?.()) })",
   "app.component('NuxtLink', { setup: (_, { slots }) => () => h('a', slots.default?.()) })",
-  "app.mount('#app')"
+  "app.mount('#app')",
 ].join('\n')
 
 const scopedStyles = []
@@ -124,7 +124,7 @@ const css = await postcss([tailwindcss()]).process(
   '@import "tailwindcss" source(none);\n' +
     '@source "./components/checkmate-chaos/checkmate-chaos-online-draft.vue";\n' +
     '@source "./components/narrative/kr-choice-hand.vue";\n' +
-    '@source "./pages/checkmate-chaos-invite/[id].vue";\n' +
+    '@source "./pages/checkmate-chaos-invite";\n' +
     '@plugin "daisyui";\n',
   { from: path.join(root, 'checkmate-online-browser.css') },
 )
@@ -200,22 +200,32 @@ try {
       await page.getByText('Selected: ' + id, { exact: false }).waitFor()
     }
     async function move(from, to) {
-      await page.getByRole('button', { name: new RegExp('^' + from + ' ') }).click()
-      await page.getByRole('button', { name: new RegExp('^' + to + ' ') }).click()
-      await page.getByRole('button', { name: 'Confirm ' + from + ' → ' + to }).click()
+      await page
+        .getByRole('button', { name: new RegExp('^' + from + ' ') })
+        .click()
+      await page
+        .getByRole('button', { name: new RegExp('^' + to + ' ') })
+        .click()
+      await page
+        .getByRole('button', { name: 'Confirm ' + from + ' → ' + to })
+        .click()
     }
     async function verifyArt(actor) {
       const cards = page.locator('aside img')
-      await page.waitForFunction(
-        (actor) => {
-          const cards = [...document.querySelectorAll('aside img')]
-          return cards.length === 3 && cards.every(
-            (img) => img.getAttribute('src')?.startsWith('/fixture-art/' + actor + '/') &&
-              img.complete && img.naturalWidth > 0,
+      await page.waitForFunction((actor) => {
+        const cards = [...document.querySelectorAll('aside img')]
+        return (
+          cards.length === 3 &&
+          cards.every(
+            (img) =>
+              img
+                .getAttribute('src')
+                ?.startsWith('/fixture-art/' + actor + '/') &&
+              img.complete &&
+              img.naturalWidth > 0,
           )
-        },
-        actor,
-      )
+        )
+      }, actor)
       assert.equal(await cards.count(), 3)
     }
     try {
@@ -224,45 +234,83 @@ try {
       await page.getByRole('button', { name: 'Create private match' }).click()
       await page.getByText('Private invitation', { exact: true }).waitFor()
       assert.ok(
-        (await page.getByLabel('Invitation link', { exact: false }).inputValue())
-          .endsWith('/checkmate-chaos-invite/browser-match'),
+        (
+          await page
+            .getByLabel('Invitation link', { exact: false })
+            .inputValue()
+        ).endsWith('/checkmate-chaos-invite/browser-match'),
       )
       await selectDeck('owner_preset')
-      assert.equal(await page.getByRole('button', { name: 'Start battle' }).isDisabled(), true)
+      assert.equal(
+        await page.getByRole('button', { name: 'Start battle' }).isDisabled(),
+        true,
+      )
       await switchAccount(10, true)
-      await page.getByText('Sign in with the account that received this invitation.').waitFor()
+      await page
+        .getByText('Sign in with the account that received this invitation.')
+        .waitFor()
       await switchAccount(23, true)
-      await page.getByText('No invitation available for this account.').waitFor()
+      await page
+        .getByText('No invitation available for this account.')
+        .waitFor()
       await switchAccount(22, true)
       await page.getByRole('button', { name: 'Accept', exact: true }).click()
       await selectDeck('friend_preset')
-      assert.equal(await page.getByText('Selected: owner_preset', { exact: false }).count(), 0)
+      assert.equal(
+        await page
+          .getByText('Selected: owner_preset', { exact: false })
+          .count(),
+        0,
+      )
       await page.getByText('Both decks ready', { exact: false }).waitFor()
-      await page.screenshot({ path: path.join(out, width + 'x' + height + '-friend-lobby.png') })
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-friend-lobby.png'),
+      })
       await switchAccount(21, true)
       await page.getByRole('button', { name: 'Start battle' }).click()
       await fitBoard()
       await verifyArt(21)
       await move('e2', 'e4')
-      await page.getByText('White · Waiting for opponent', { exact: true }).waitFor()
-      await page.screenshot({ path: path.join(out, width + 'x' + height + '-white.png') })
+      await page
+        .getByText('White · Waiting for opponent', { exact: true })
+        .waitFor()
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-white.png'),
+      })
       await switchAccount(22, true)
       await fitBoard()
       await verifyArt(22)
       await page.getByText('Black · Your turn', { exact: true }).waitFor()
       await move('e7', 'e5')
-      await page.getByText('Black · Waiting for opponent', { exact: true }).waitFor()
+      await page
+        .getByText('Black · Waiting for opponent', { exact: true })
+        .waitFor()
       const view = await page.evaluate(() => window.__readMatch(22))
       assert.equal(view.revision, 2)
       assert.equal(view.board.phase, 'battle')
       assert.equal(view.board.match.hand.length, 3)
-      await page.screenshot({ path: path.join(out, width + 'x' + height + '-black.png') })
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-black.png'),
+      })
       await switchAccount(23, true)
-      await page.getByText('No invitation available for this account.').waitFor()
+      await page
+        .getByText('No invitation available for this account.')
+        .waitFor()
       assert.equal(await page.locator('aside img').count(), 0)
       assert.deepEqual(errors, [])
-      results.push({ width, height, accepted: true, moves: 2, accountIsolation: true })
-      console.log(width + 'x' + height + ': constructed invite, saved decks, both seats, art and account isolation')
+      results.push({
+        width,
+        height,
+        accepted: true,
+        moves: 2,
+        accountIsolation: true,
+      })
+      console.log(
+        width +
+          'x' +
+          height +
+          ': constructed invite, saved decks, both seats, art and account isolation',
+      )
     } finally {
       await context.close()
     }

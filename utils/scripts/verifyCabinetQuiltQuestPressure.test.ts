@@ -1074,7 +1074,9 @@ console.log(
           }
           regions.sort((x, y) => x.length - y.length)
           const pocket = regions.find(
-            (x) => x.length >= 5 && (!small || x.length * 100 < WRAP_SHARE * g.clothTotal),
+            (x) =>
+              x.length >= 5 &&
+              (!small || x.length * 100 < WRAP_SHARE * g.clothTotal),
           )
           const outside = regions.at(-1)
           if (!pocket || !outside || outside === pocket || outside.length < 100)
@@ -1115,7 +1117,12 @@ console.log(
     cut(true, phase === 4)
     if (phase < 4) assert.equal(g.bossPhase, phase + 1)
   }
-  assert.ok(g.clear > 0, 'three cocoons and a calm-wind queen wrap finish Lace Loft')
+  assert.ok(
+    g.clear > 0,
+    'three cocoons and a calm-wind queen wrap finish Lace Loft',
+  )
   assert.ok(g.save.completed & (1 << 23))
 }
-console.log('Quilt Quest: four Baron holes and four Matriarch captures through stitch input')
+console.log(
+  'Quilt Quest: four Baron holes and four Matriarch captures through stitch input',
+)

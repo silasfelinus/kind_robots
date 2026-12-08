@@ -165,6 +165,32 @@ assert.equal(
   null,
 )
 assert.equal(sfParseCitySave(JSON.stringify({ version: 1, seats: 100 })), null)
+// A partial bid survives a reload without being submitted, and malformed
+// UI state does not corrupt accepted journal actions.
+const draftSave = sfNewCitySave(432, 3, 2)
+draftSave.picks = sfStarterDeal(draftSave.seed, 3).slice(0, 2).map((hand) => sfHandCandidates(hand)[0]!)
+const draft = {
+  round: 1, seat: 0, allocations: [{ id: 'villain' as const, tokens: 1, armor: 1 }],
+  investment: {}, selected: 'villain' as const, readMode: null, readTarget: null, readLane: null,
+}
+draftSave.draft = draft
+const restoredDraft = sfParseCitySave(JSON.stringify(draftSave))!
+assert.deepEqual(restoredDraft.save.draft, draft)
+assert.deepEqual(restoredDraft.game?.match.bids, [null, null, null])
+for (const invalid of [
+  { ...draft, seat: 1 }, { ...draft, seat: 2 }, { ...draft, round: 2 },
+  { ...draft, allocations: [{ id: 'villain', tokens: 99, armor: 0 }] },
+  { ...draft, readMode: 'ordinary', readTarget: 0 },
+  { ...draft, selected: 'bogus' },
+]) {
+  const parsed = sfParseCitySave(JSON.stringify({ ...draftSave, draft: invalid }))
+  assert.ok(parsed)
+  assert.equal(parsed.save.draft, undefined)
+}
+draftSave.events.push({ type: 'command', seat: 0, command: { type: 'seal', allocations: draft.allocations } })
+assert.equal(sfParseCitySave(JSON.stringify(draftSave))?.save.draft, undefined)
+draftSave.draft = { ...draft, seat: 1 }
+assert.equal(sfParseCitySave(JSON.stringify(draftSave))?.save.draft?.seat, 1)
 console.log('Superfamous city save replay: OK')
 
 // Replay a real psychic read timeout from an earned form, without editing the

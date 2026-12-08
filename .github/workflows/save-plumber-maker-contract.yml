@@ -57,6 +57,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberDrydock.test.ts'
       - 'utils/scripts/savePlumberLamplightRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts'
+      - 'utils/scripts/savePlumberWindfallRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -152,3 +154,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberWorldTwo.test.ts
       - name: Verify Upstream Sky sky-1 Lamplight Rapids real-input clear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts
+      - name: Verify 3-4 Windfall Ridge cart rides, lower track, trestle Gear and Orchard Takes Flight
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts

@@ -50,6 +50,41 @@
 
 export const TILE = 16
 
+/** A rail point: a cart's deck rides on the top edge of `row` at `col`. */
+export type RailPoint = { col: number; row: number }
+
+export type CartLine = {
+  /** The rail polyline, west to east. */
+  rails: RailPoint[]
+  speed: number
+  /**
+   * A switch to a lower track: the lever's flag hangs over the line at
+   * `lever`, and a jump from the cart that bonks it throws the switch (a
+   * second bonk throws it back). A cart that reaches the fork, `rails[0]`,
+   * with the switch thrown follows these rails until they rejoin the line.
+   */
+  switch?: { lever: RailPoint; rails: RailPoint[] }
+}
+
+export type CartSnag = {
+  col: number
+  kind: 'bough' | 'hanging'
+  line: number
+  lower?: true
+}
+
+/** The rail's row at a (fractional) column, between the polyline's points. */
+export function railRowAt(rails: readonly RailPoint[], col: number): number {
+  if (col <= rails[0]!.col) return rails[0]!.row
+  for (let i = 1; i < rails.length; i++) {
+    const a = rails[i - 1]!
+    const b = rails[i]!
+    if (col <= b.col)
+      return a.row + ((b.row - a.row) * (col - a.col)) / (b.col - a.col)
+  }
+  return rails[rails.length - 1]!.row
+}
+
 export type MazeRoom = {
   name: string
   /** First column of a room; compact rooms retain their original layout. */
@@ -156,6 +191,21 @@ export type WildwaterDef = {
     speed: number
     ships: { col: number; row: number; width: number; sinks: number }[]
   }
+  /**
+   * Orchard Takes Flight: a cart on line `line` boarded while Wildwater runs
+   * sprouts seed sails and flies instead of following its rails. It lifts to
+   * the band of deck rows `top`..`bottom`, drifts up on its sails and sinks
+   * while she ducks, and from column `landing` glides down to its end
+   * station. Storm `clouds` (inclusive tile rectangles two columns wide) hurt
+   * a rider who touches one.
+   */
+  seedSails?: {
+    line: number
+    top: number
+    bottom: number
+    landing: number
+    clouds: { col: number; top: number; bottom: number }[]
+  }
 }
 
 export type StageDef = {
@@ -248,14 +298,22 @@ export type StageDef = {
    * `to` + 1, the far dock. It never turns back, so she must stay aboard.
    */
   raftRide?: { row: number; from: number; to: number; speed: number }
-  /** A boardable orchard cart follows a descending track to the depot. */
-  cartRide?: {
-    row: number
-    endRow: number
-    from: number
-    to: number
-    speed: number
-  }
+  /**
+   * Orchard carts on rails over open air (Windfall Ridge). Each cart waits
+   * at its line's first rail point until she stands on it, then rolls east
+   * `speed` pixels per tick and stops with its right edge at the last point.
+   * Rails are not ground: a heroine who leaves the cart falls.
+   */
+  cartLines?: CartLine[]
+  /**
+   * Storm snags over a cart line, at tile column `col` on line `line` (on its
+   * lower track when `lower`). A bough lies across the rails at her shins and
+   * must be jumped; a hanging bough sweeps at head height and must be ducked.
+   * Either one hurts on contact.
+   */
+  snags?: CartSnag[]
+  /** Cart station sheds (scenery): a roof over `from`..`to` on ground `row`. */
+  cartStations?: { from: number; to: number; row: number; name: string }[]
   /**
    * A waterspout rising out of a lagoon across columns `from`..`to`: a
    * driftwood log rests ashore at `log`, X lifts it with free hands and X
@@ -386,6 +444,15 @@ export type StageDef = {
   fireflies?: { col: number; row: number; count: 1 | 3 | 4; blue?: true }[]
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
+  /**
+   * Unlit only inside these tile rectangles (inclusive): the screen goes dark
+   * while the heroine is in one, as in Windfall Ridge's lantern tunnels.
+   */
+  darkZones?: { from: number; to: number; top: number; bottom: number }[]
+  /** Moss lanterns fixed to tunnel walls: each lights the dark around it. */
+  mossSconces?: { col: number; row: number }[]
+  /** Rain blows across the screen. */
+  storm?: true
   snow?: boolean
   /** Optional zero-gravity jetpack course, never applied to campaign stages. */
   space?: boolean
@@ -4357,45 +4424,309 @@ export const KELPGLASS_SHALLOWS: StageDef = {
   }),
 }
 
-/** Windfall Ridge is a distinct Gen-2 level; 3-4 is still the legacy castle code. */
+// Windfall Ridge (GEN2-WORLDS.md 3-4), a distinct Gen-2 course played at map
+// node 3-4 (the code 3-4 is still the legacy castle). The world combined on
+// orchard carts that run downhill through a storm: she crosses the ridge-top
+// orchard on foot past spring hares and umbrella mites, boards the first
+// cart, hops storm-felled boughs and ducks hanging ones, rides through a
+// lantern tunnel whose wall moss lanterns light the next snag, and passes
+// under a broken trestle whose high track holds the Golden Gear. The depot
+// is the checkpoint. A second cart can be switched onto a lower track under
+// the orchard roots that rejoins the main line before the dark-tunnel jump
+// sequence (the Test); from the lower station she walks to the goal. The
+// depot's Wild Tap, Orchard Takes Flight, turns the second cart into a seed-
+// sailed flyer that floats over the storm to the Pearl.
+export const WINDFALL_NODE_ID = '3-4'
+const WINDFALL_COLS = 754
+/** The lower station, where the second cart stops and the walk home starts. */
+const WINDFALL_END = 642
+/** The first cart: ridge-top station, lantern tunnel, broken trestle, depot. */
+export const WINDFALL_RIDGE_LINE: CartLine = {
+  rails: [
+    { col: 130, row: 9 },
+    { col: 136, row: 9 },
+    { col: 154, row: 10 },
+    { col: 200, row: 12 },
+    { col: 234, row: 13 },
+    { col: 270, row: 13 },
+    { col: 280, row: 16 },
+    { col: 298, row: 18 },
+    { col: 316, row: 18 },
+  ],
+  speed: 1.15,
+}
+/** The second cart: depot, the lower-track switch, the Test tunnel. */
+export const WINDFALL_DOWN_LINE: CartLine = {
+  rails: [
+    { col: 356, row: 18 },
+    { col: 372, row: 18 },
+    { col: 384, row: 15 },
+    { col: 422, row: 14 },
+    { col: 446, row: 16 },
+    { col: 460, row: 18 },
+    { col: 482, row: 18 },
+    { col: 598, row: 19 },
+    { col: 620, row: 20 },
+    { col: WINDFALL_END, row: 20 },
+  ],
+  speed: 1.25,
+  switch: {
+    lever: { col: 367, row: 14 },
+    rails: [
+      { col: 372, row: 18 },
+      { col: 382, row: 21 },
+      { col: 450, row: 21 },
+      { col: 460, row: 18 },
+    ],
+  },
+}
+/** Rock-roofed lantern tunnels: dark inside, rails over a chasm. */
+export const WINDFALL_TUNNELS = [
+  { line: 0, from: 156, to: 200, roof: 0 },
+  { line: 1, from: 484, to: 596, roof: 4 },
+] as const
+/**
+ * The broken trestle: a high track whose west end is snapped off over the
+ * first line. Only a jump from the passing cart in the `window` columns
+ * reaches it; it runs east past the Gear and ends in a drop to the depot.
+ */
+export const WINDFALL_TRESTLE = {
+  ledge: { row: 9, from: 266, to: 322 },
+  gear: { col: 310, row: 8 },
+  window: { from: 260, to: 271 },
+} as const
+/** The cart depot, mid-course: checkpoint and the Wild Tap. */
+export const WINDFALL_DEPOT = {
+  from: 316,
+  to: 355,
+  row: 18,
+  checkpoint: { col: 322, row: 17 },
+  tap: { col: 344, row: 18 },
+} as const
+/** The Test: a dark-tunnel jump sequence, one wall lantern before each snag. */
+export const WINDFALL_TEST_SNAGS: readonly CartSnag[] = [
+  [492, 'bough'],
+  [500, 'bough'],
+  [508, 'hanging'],
+  [515, 'bough'],
+  [522, 'bough'],
+  [530, 'hanging'],
+  [538, 'bough'],
+  [546, 'hanging'],
+  [553, 'bough'],
+  [560, 'bough'],
+  [568, 'hanging'],
+  [576, 'bough'],
+  [584, 'hanging'],
+  [591, 'bough'],
+].map(([col, kind]) => ({
+  col: col as number,
+  kind: kind as CartSnag['kind'],
+  line: 1,
+}))
+/** The lower track runs dark under the orchard roots. */
+export const WINDFALL_LOWER_SNAGS: readonly CartSnag[] = [
+  { col: 394, kind: 'hanging', line: 1, lower: true },
+  { col: 412, kind: 'bough', line: 1, lower: true },
+  { col: 430, kind: 'hanging', line: 1, lower: true },
+]
+export const WINDFALL_SNAGS: readonly CartSnag[] = [
+  { col: 146, kind: 'bough', line: 0 },
+  { col: 164, kind: 'bough', line: 0 },
+  { col: 176, kind: 'bough', line: 0 },
+  { col: 186, kind: 'hanging', line: 0 },
+  { col: 194, kind: 'bough', line: 0 },
+  { col: 240, kind: 'bough', line: 0 },
+  { col: 252, kind: 'hanging', line: 0 },
+  { col: 394, kind: 'bough', line: 1 },
+  { col: 410, kind: 'bough', line: 1 },
+  { col: 432, kind: 'hanging', line: 1 },
+  ...WINDFALL_LOWER_SNAGS,
+  ...WINDFALL_TEST_SNAGS,
+]
+/** Snags inside a dark stretch each have a wall lantern three tiles west. */
+const WINDFALL_LIT_SNAGS = WINDFALL_SNAGS.filter(
+  (snag) =>
+    snag.lower ||
+    WINDFALL_TUNNELS.some(
+      (tunnel) =>
+        tunnel.line === snag.line &&
+        snag.col > tunnel.from &&
+        snag.col < tunnel.to,
+    ),
+)
+function windfallRails(line: number, lower?: true) {
+  const course = [WINDFALL_RIDGE_LINE, WINDFALL_DOWN_LINE][line]!
+  return lower ? course.switch!.rails : course.rails
+}
+export const WINDFALL_SCONCES = [
+  ...WINDFALL_LIT_SNAGS.map((snag) => ({
+    col: snag.col - 3,
+    row:
+      Math.round(railRowAt(windfallRails(snag.line, snag.lower), snag.col)) - 3,
+  })),
+  { col: 434, row: 18 },
+]
+/** Orchard Takes Flight: the depot's tap, the flying band and the Pearl. */
+export const WINDFALL_FLIGHT = {
+  tap: WINDFALL_DEPOT.tap,
+  pearl: { col: 578, row: 7 },
+  sails: {
+    line: 1,
+    top: 3,
+    bottom: 7,
+    landing: 598,
+    clouds: [
+      { col: 428, top: 5, bottom: 7 },
+      { col: 500, top: 1, bottom: 4 },
+      { col: 550, top: 5, bottom: 7 },
+    ],
+  },
+} as const
+/** The lower track's token trail and water heart. */
+export const WINDFALL_LOWER_HEART = { col: 438, row: 20 } as const
+export const WINDFALL_LOWER_TOKENS = Array.from(
+  { length: 22 },
+  (_, i) => 384 + i * 3,
+).filter(
+  (col) =>
+    col !== WINDFALL_LOWER_HEART.col &&
+    !WINDFALL_LOWER_SNAGS.some((snag) => snag.col === col),
+)
+export const WINDFALL_GOAL = { col: 746, row: 19 } as const
+
+/** Ground top row by column on foot, or null over open air. */
+function windfallFloor(col: number): number | null {
+  if (col <= 13) return 9
+  if (col <= 19) return 8
+  if (col <= 22) return null
+  if (col <= 31) return 8
+  if (col <= 41) return 6
+  if (col <= 47) return 7
+  if (col <= 51) return null
+  if (col <= 71) return 8
+  if (col <= 76) return null
+  if (col <= 84) return 8
+  if (col <= 88) return 6
+  if (col <= 92) return null
+  if (col <= 100) return 7
+  if (col <= 129) return 9
+  if (col >= WINDFALL_DEPOT.from && col <= WINDFALL_DEPOT.to)
+    return WINDFALL_DEPOT.row
+  const walk = col - WINDFALL_END
+  if (walk < 0) return null
+  if (walk <= 11) return 20
+  if (walk <= 19) return 18
+  if (walk <= 23) return null
+  if (walk <= 33) return 17
+  if (walk <= 41) return 19
+  if (walk <= 49) return 20
+  if (walk <= 53) return null
+  if (walk <= 61) return 18
+  if (walk <= 69) return 16
+  if (walk <= 73) return null
+  if (walk <= 89) return 18
+  return 20
+}
+
+function windfallRows(): string[] {
+  const grid = Array.from({ length: 24 }, () =>
+    Array.from({ length: WINDFALL_COLS }, () => '.'),
+  )
+  const put = (col: number, row: number, glyph: string) => {
+    grid[row]![col] = glyph
+  }
+  for (let col = 0; col < WINDFALL_COLS; col++) {
+    const top = windfallFloor(col)
+    if (top !== null) for (let row = top; row < 24; row++) put(col, row, '#')
+  }
+  for (const tunnel of WINDFALL_TUNNELS) {
+    const rails = windfallRails(tunnel.line)
+    for (let col = tunnel.from; col <= tunnel.to; col++) {
+      const high = Math.min(
+        ...[col - 1, col, col + 1, col + 2].map((c) => railRowAt(rails, c)),
+      )
+      const interior = Math.floor(high) - 6
+      const roof = tunnel.roof ? interior - tunnel.roof : 0
+      for (let row = roof; row < interior; row++) put(col, row, '#')
+    }
+  }
+  const { ledge, gear } = WINDFALL_TRESTLE
+  for (let col = ledge.from; col <= ledge.to; col++) put(col, ledge.row, '=')
+  put(gear.col, gear.row, '*')
+  for (const col of [274, 286, 298]) put(col, ledge.row - 1, 'o')
+  put(2, 8, '@')
+  for (const col of [6, 8, 10]) put(col, 8, 'o')
+  put(30, 7, 'h')
+  put(37, 5, 'n')
+  for (const col of [34, 36, 38]) put(col, 4, 'o')
+  put(58, 7, 'x')
+  for (let col = 56; col <= 61; col++) put(col, 3, '=')
+  for (const col of [57, 59, 61]) put(col, 2, 'o')
+  put(66, 7, 'n')
+  for (const col of [80, 86, 87]) put(col, windfallFloor(col)! - 1, 'o')
+  put(96, 6, 'h')
+  for (const col of [112, 114]) put(col, 8, 'o')
+  // Token trails on the open rails, at a rider's chest.
+  const ride = (line: CartLine, cols: number[]) => {
+    for (const col of cols)
+      put(col, Math.floor(railRowAt(line.rails, col + 0.5)) - 1, 'o')
+  }
+  ride(WINDFALL_RIDGE_LINE, [140, 142, 150, 206, 220, 234, 258])
+  ride(WINDFALL_DOWN_LINE, [388, 400, 416, 424, 440, 466, 470, 474, 478])
+  for (const col of WINDFALL_LOWER_TOKENS) put(col, 20, 'o')
+  put(WINDFALL_LOWER_HEART.col, WINDFALL_LOWER_HEART.row, '+')
+  put(214, 6, 'u')
+  put(228, 6, 'u')
+  put(WINDFALL_DEPOT.checkpoint.col, WINDFALL_DEPOT.checkpoint.row, 'K')
+  for (const col of [334, 336]) put(col, 17, 'o')
+  for (const walk of [4, 14, 16, 26, 28, 46, 56, 64, 66, 76, 84, 96]) {
+    const col = WINDFALL_END + walk
+    const top = windfallFloor(col)!
+    put(col, top - 1, 'o')
+  }
+  put(WINDFALL_END + 30, 16, 'h')
+  put(WINDFALL_END + 38, 18, 'n')
+  put(WINDFALL_END + 66, 15, 'h')
+  put(WINDFALL_END + 80, 17, 'n')
+  put(WINDFALL_END + 86, 17, 'n')
+  put(WINDFALL_GOAL.col, WINDFALL_GOAL.row, 'G')
+  return grid.map((line) => line.join(''))
+}
+
 export const WINDFALL_RIDGE: StageDef = {
   code: '3-windfall',
   name: 'Windfall Ridge',
-  dark: true,
-  cartRide: { row: 15, endRow: 21, from: 12, to: 50, speed: 1.2 },
-  fireflies: [
-    { col: 11, row: 14, count: 3 },
-    { col: 31, row: 13, count: 3 },
-    { col: 49, row: 19, count: 3 },
+  storm: true,
+  cartLines: [WINDFALL_RIDGE_LINE, WINDFALL_DOWN_LINE],
+  snags: [...WINDFALL_SNAGS],
+  mossSconces: WINDFALL_SCONCES,
+  cartStations: [
+    { from: 116, to: 128, row: 9, name: 'RIDGE STATION' },
+    { from: 318, to: 334, row: 18, name: 'WINDFALL DEPOT' },
+    {
+      from: WINDFALL_END + 1,
+      to: WINDFALL_END + 10,
+      row: 20,
+      name: 'ORCHARD GATE',
+    },
   ],
-  rows: Array.from({ length: 24 }, (_, row) => {
-    const line = Array.from({ length: 112 }, () => '.')
-    if (row >= 15) for (let col = 0; col < 12; col++) line[col] = '#'
-    if (row >= 21) for (let col = 48; col < 112; col++) line[col] = '#'
-    if (row === 14) {
-      line[2] = '@'
-      line[7] = 'o'
-      line[9] = 'o'
-    }
-    if (row === 15) for (let col = 29; col <= 35; col++) line[col] = '='
-    if (row === 14) {
-      line[30] = 'o'
-      line[32] = '*'
-      line[34] = 'o'
-    }
-    if (row === 20) {
-      line[52] = 'K'
-      line[59] = 'l'
-      line[75] = 'l'
-      line[91] = 'l'
-      line[108] = 'G'
-    }
-    if (row === 17)
-      for (const start of [61, 77, 93])
-        for (let col = start; col <= start + 4; col++) line[col] = '='
-    if (row === 16) for (const col of [62, 64, 78, 80, 94, 96]) line[col] = 'o'
-    return line.join('')
-  }),
+  darkZones: [
+    { from: 156, to: 200, top: 3, bottom: 23 },
+    { from: 376, to: 438, top: 15, bottom: 23 },
+    { from: 484, to: 596, top: 11, bottom: 23 },
+  ],
+  wildwater: {
+    name: 'Orchard Takes Flight',
+    tap: { ...WINDFALL_FLIGHT.tap },
+    pearl: { ...WINDFALL_FLIGHT.pearl },
+    steps: [],
+    seedSails: {
+      ...WINDFALL_FLIGHT.sails,
+      clouds: WINDFALL_FLIGHT.sails.clouds.map((cloud) => ({ ...cloud })),
+    },
+  },
+  rows: windfallRows(),
 }
 
 // Upstream Sky sky-1 Lamplight Rapids (GEN2-WORLDS.md §5), the spout from
@@ -4600,7 +4931,7 @@ export const LAMPLIGHT_RAPIDS: StageDef = {
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
   [KELPGLASS_NODE_ID, KELPGLASS_SHALLOWS],
-  ['3-4', WINDFALL_RIDGE],
+  [WINDFALL_NODE_ID, WINDFALL_RIDGE],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -4649,6 +4980,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   BARNACLE_BULWARK.code,
   SLUICEGATE_STEPS.code,
   KELPGLASS_SHALLOWS.code,
+  WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
 ]
 

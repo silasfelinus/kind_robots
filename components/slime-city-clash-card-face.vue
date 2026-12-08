@@ -2,7 +2,7 @@
 <template>
   <span
     class="ccf"
-    :class="['lv-' + level, { 'is-mythic': mythic, 'is-art-only': artOnly }]"
+    :class="['lv-' + level, { 'is-mythic': mythic, 'has-mode-toggle': artToggle }]"
     :data-rarity="rarity"
   >
     <SlimeCityArtwork
@@ -71,30 +71,6 @@
       label ("Armor:", "Arrive:") picked out, at a larger size.
     -->
     <span class="ccf-rules">
-      <!--
-        Silas, 2026-12-07 PT (iPad, pack reveal): "We should have the ability
-        to view the card without text by clicking a small chevron toggle."
-        A tab on the rules plate's top edge slides the plate off the bottom
-        and fades the header, leaving the art; the tab rides down with the
-        plate and stays on the bottom edge to bring the text back.
-      -->
-      <button
-        v-if="artToggle"
-        type="button"
-        class="ccf-art-toggle"
-        :aria-pressed="artOnly"
-        :aria-label="
-          artOnly ? 'Show card text' : 'Hide card text to see the art'
-        "
-        :title="artOnly ? 'Show card text' : 'Hide card text'"
-        data-testid="clash-card-art-toggle"
-        @pointerdown.stop
-        @click.stop="artOnly = !artOnly"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 9.5l6 6 6-6" />
-        </svg>
-      </button>
       <small
         >{{ kind
         }}<b v-if="mythic" class="ccf-mythic" data-testid="mythic-badge"
@@ -103,7 +79,17 @@
           >⧉ FUSES INTO {{ fusionForm }}</b
         ></small
       >
-      <span v-if="rules" class="ccf-text">
+      <span v-if="iconOnly && rules" class="ccf-power-icons">
+        <span
+          v-for="(power, i) in powerIcons"
+          :key="i"
+          class="ccf-power-icon"
+          role="img"
+          :aria-label="power.description"
+          :title="power.description"
+        >{{ power.glyphs }}</span>
+      </span>
+      <span v-else-if="rules" class="ccf-text">
         <span
           v-for="(line, i) in ruleLines"
           :key="i"
@@ -132,8 +118,21 @@
           </template>
         </span>
       </span>
-      <span v-if="note" class="ccf-text ccf-note">{{ note }}</span>
+      <span v-if="note && !iconOnly" class="ccf-text ccf-note">{{ note }}</span>
     </span>
+    <button
+      v-if="artToggle"
+      type="button"
+      class="ccf-art-toggle"
+      :aria-pressed="iconOnly"
+      :aria-label="iconOnly ? 'Show card text' : 'Show power icons'"
+      :title="iconOnly ? 'Show card text' : 'Show power icons'"
+      data-testid="clash-card-art-toggle"
+      @pointerdown.stop
+      @click.stop="iconOnly = !iconOnly"
+    >
+      <span aria-hidden="true">{{ iconOnly ? '≡' : '✦' }}</span>
+    </button>
     <span
       v-if="glossaryInteractive && activeTerm"
       class="ccf-glossary"
@@ -193,7 +192,7 @@ const props = withDefaults(
      * for it (the collection inspector); cards in play show rules alone.
      */
     flavor?: boolean
-    /** Offer a chevron tab that hides the text to show the art alone. */
+    /** Offer a corner switch between rules text and power icons. */
     artToggle?: boolean
   }>(),
   {
@@ -207,7 +206,7 @@ const props = withDefaults(
     artToggle: false,
   },
 )
-const artOnly = ref(false)
+const iconOnly = ref(false)
 const maxLevel = CLASH_MAX_LEVEL
 const lab = useSlimeCityStore()
 const card = computed(() => cardById(props.cardId))
@@ -271,6 +270,12 @@ const ruleLines = computed(() =>
       ]
     }),
 )
+const powerIcons = computed(() =>
+  ruleLines.value.map((line) => ({
+    description: line.map((part) => part.text).join(''),
+    glyphs: [...new Set(line.map((part) => part.entry?.icon).filter(Boolean))].join(' ') || '✦',
+  })),
+)
 const activeTerm = ref<ClashGlossaryEntry | null>(null)
 const lockedTerm = ref(false)
 function clearTerm() {
@@ -302,10 +307,10 @@ watch(
 watch(
   () => [props.cardId, props.artToggle],
   () => {
-    artOnly.value = false
+    iconOnly.value = false
   },
 )
-watch(artOnly, (hidden) => {
+watch(iconOnly, (hidden) => {
   if (hidden) clearTerm()
 })
 const plays = computed(() => clashPlayCost(card.value))
@@ -674,68 +679,49 @@ const kind = computed(() =>
   line-height: 1.3;
   color: #a9c4ba;
 }
+.ccf.has-mode-toggle .ccf-rules {
+  padding-bottom: max(10cqw, 2rem);
+}
+.ccf-power-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.8cqw;
+}
+.ccf-power-icon {
+  display: inline-grid;
+  place-items: center;
+  min-width: 12cqw;
+  padding: 1cqw 2cqw;
+  border: 1px solid var(--lv);
+  border-radius: 2cqw;
+  background: #071a20;
+  color: var(--lv);
+  font-size: 9cqw;
+  font-weight: 900;
+  line-height: 1.1;
+}
 .ccf-art-toggle {
   position: absolute;
-  top: 0;
-  right: 5cqw;
-  z-index: 1;
+  right: 2cqw;
+  bottom: 2cqw;
+  z-index: 4;
   display: grid;
   place-items: center;
-  width: max(1.9rem, 15cqw);
-  height: max(1.25rem, 9cqw);
+  width: max(1.75rem, 10cqw);
+  height: max(1.75rem, 10cqw);
   padding: 0;
-  border: 0.8cqw solid var(--lv);
-  border-bottom: 0;
-  border-radius: 2.6cqw 2.6cqw 0 0;
+  border: 1px solid var(--lv);
+  border-radius: 2cqw;
   background: #04141af2;
   color: var(--lv);
+  font-size: max(1rem, 7cqw);
+  font-weight: 900;
   cursor: pointer;
-  transform: translateY(-100%);
   pointer-events: auto;
-}
-/* A finger-sized hit area around the small tab. */
-.ccf-art-toggle::before {
-  content: '';
-  position: absolute;
-  inset: -0.55rem -0.45rem 0;
-}
-.ccf-art-toggle svg {
-  width: 70%;
-  height: 90%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.3s ease;
 }
 .ccf-art-toggle:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
-}
-.ccf.is-art-only .ccf-rules {
-  transform: translateY(100%);
-  transition:
-    opacity 0.3s ease,
-    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.ccf.is-art-only .ccf-art-toggle svg {
-  transform: rotate(180deg);
-}
-.ccf.is-art-only .ccf-head {
-  opacity: 0;
-  transform: translateY(-1.5rem);
-  pointer-events: none;
-}
-.ccf.is-art-only .ccf-glossary {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ccf-head,
-  .ccf-art-toggle svg,
-  .ccf.is-art-only .ccf-rules {
-    transition-duration: 0.12s;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ccf,

@@ -282,17 +282,27 @@ function adviceCandidates(board: VariantState, actor: Color): RankedTurn[] {
   const bestByMove = new Map<string, RankedTurn>()
   for (const turn of turnsAfterCard(board)) {
     const next = resolveVariantTurn(board, turn).state
-    const mate =
-      variantCheck(next.position, next.position.t as Color, next) &&
-      variantOutcome(next, [])?.kind === 'checkmate'
+    const outcome = variantOutcome(next, [])
     const candidate = {
       turn,
       board: next,
-      score: mate ? 1000000 : adviceScore(next, actor),
+      score:
+        outcome?.kind === 'checkmate'
+          ? 1000000
+          : outcome?.kind === 'draw'
+            ? 0
+            : adviceScore(next, actor),
     }
     const key = moveKey(turn.move)
     const previous = bestByMove.get(key)
-    if (!previous || candidate.score > previous.score)
+    const previousDraw =
+      previous && variantOutcome(previous.board, [])?.kind === 'draw'
+    const draw = outcome?.kind === 'draw'
+    if (
+      !previous ||
+      (previousDraw && !draw) ||
+      (Boolean(previousDraw) === draw && candidate.score > previous.score)
+    )
       bestByMove.set(key, candidate)
   }
   return [...bestByMove.values()].sort((a, b) => b.score - a.score)
@@ -303,9 +313,15 @@ export function chooseChallengeAdviceTurn(
   history: readonly VariantTurn[],
 ): VariantTurn | null {
   const actor = board.position.t as Color
-  const ranked = adviceCandidates(board, actor)
-  if (!ranked.length) return null
-  if (ranked[0]!.score === 1000000) return ranked[0]!.turn
+  const candidates = adviceCandidates(board, actor)
+  if (!candidates.length) return null
+  if (candidates[0]!.score === 1000000) return candidates[0]!.turn
+  // A drawn campaign battle is a failed objective. Avoid immediate draws
+  // whenever a non-terminal legal move is available.
+  const ongoing = candidates.filter(
+    (candidate) => !variantOutcome(candidate.board, []),
+  )
+  const ranked = ongoing.length ? ongoing : candidates
   const recent = history.filter((_, index) => index % 2 === 0).slice(-6)
   let best = ranked[0]!
   let bestScore = -Infinity

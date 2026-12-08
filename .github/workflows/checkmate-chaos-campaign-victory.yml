@@ -1,0 +1,38 @@
+name: Checkmate Chaos campaign victory
+on:
+  pull_request:
+    paths:
+      - 'utils/checkmateChaos/cpu.ts'
+      - 'utils/checkmateChaos/campaigns.ts'
+      - 'utils/checkmateChaos/challengePlay.ts'
+      - 'utils/scripts/verifyCheckmateChaosCampaignVictory.test.ts'
+      - '.github/workflows/checkmate-chaos-campaign-victory.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: campaign-victory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  victory:
+    name: Campaign victory witnesses (${{ matrix.world }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [sugarbomb-kingdom, ashen-checkmate, jackpot-apocalypse]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Play actual authored opponents and verify replay
+        run: npx tsx utils/scripts/verifyCheckmateChaosCampaignVictory.test.ts ${{ matrix.world }}

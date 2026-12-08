@@ -8,10 +8,15 @@
       <span v-if="city"
         >Round {{ city.match.round }}/8 · {{ city.match.phase }}</span
       >
-      <span v-if="city" class="sf-caps"
-        >{{ cityView?.villain.title }} · Doom
-        {{ cityView?.villain.pressure }}</span
-      >
+      <details v-if="cityView" class="relative min-w-0">
+        <summary class="sf-caps cursor-pointer truncate">
+          {{ cityView.villain.title }} · Doom {{ cityView.villain.pressure }}
+        </summary>
+        <div class="sf-panel absolute top-full left-0 z-30 w-64 max-w-[80vw] p-2">
+          <p class="sf-display">{{ cityView.villain.scheme }}</p>
+          <p class="sf-t-xs">{{ cityView.villain.schemePlan }}</p>
+        </div>
+      </details>
       <button
         class="sf-ghost ml-auto"
         type="button"

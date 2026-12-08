@@ -185,10 +185,15 @@ export function sfNewCityGame(
   )
     throw new Error('Invalid city game setup')
   let rng = seed >>> 0
-  const villain = sfNewVillain(players.length, players, () => {
-    rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
-    return rng / 4294967296
-  })
+  const villain = sfNewVillain(
+    players.length,
+    players,
+    () => {
+      rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0
+      return rng / 4294967296
+    },
+    edition >= 5,
+  )
   const match = sfNewDraftMatch(
     seed,
     players.map(sfCityStartingStats),

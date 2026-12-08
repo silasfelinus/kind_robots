@@ -13,6 +13,7 @@ import {
   type SfThreatBoard,
 } from './locations'
 import { sfFormArt } from './starter'
+import { sfBossTwist, sfBossTwistPressure } from './bossTwists'
 
 export type SfVillainChoice = 'foil' | 'hijack'
 export type { SfSchemeId } from './deck'
@@ -44,6 +45,7 @@ export interface SfVillainOffer {
 
 export interface SfVillainState {
   boss: SignaturePowerId
+  personalSchemes: boolean
   scheme: SfSchemeId
   round: number
   pressure: number
@@ -57,6 +59,7 @@ export function sfNewVillain(
   seats: number,
   excluded: readonly SignaturePowerId[],
   random: () => number,
+  personalSchemes = false,
 ): SfVillainState {
   if (!Number.isInteger(seats) || seats < 2 || seats > 4)
     throw new Error('Invalid table size')
@@ -65,6 +68,7 @@ export function sfNewVillain(
   if (!boss) throw new Error('No eligible Grand Villain')
   return {
     boss: boss.signature,
+    personalSchemes,
     scheme: boss.scheme.id as SfSchemeId,
     round: 0,
     pressure: 0,
@@ -176,13 +180,17 @@ export function sfRecordVillainRound(
     contested: outcomes.filter((outcome) => outcome.contested).length,
     cleared,
   })
+  const twistPressure = state.personalSchemes
+    ? sfBossTwistPressure(state.boss, outcomes)
+    : 0
   state.pressure = Math.max(
     0,
     Math.min(
       8,
       state.pressure +
         (occupied > 0 ? 1 : 0) +
-        extraPressure -
+        extraPressure +
+        twistPressure -
         Math.min(2, cleared),
     ),
   )
@@ -241,7 +249,9 @@ export function sfVillainView(state: SfVillainState) {
     form: 3 as const,
     art: sfFormArt(state.boss, 3, 'villain').url,
     scheme: npc.scheme.name,
-    schemePlan: npc.scheme.plan,
+    schemePlan: state.personalSchemes
+      ? `${npc.scheme.plan} ${sfBossTwist(state.boss).plan}`
+      : npc.scheme.plan,
     pressure: state.pressure,
     contribution: [...state.contribution],
     overlays: Object.values(state.overlays).map((overlay) => ({ ...overlay })),

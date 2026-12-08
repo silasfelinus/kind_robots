@@ -15,6 +15,7 @@ import {
   type SfSchemeId,
 } from '../superfamous/deck'
 import assert from 'node:assert/strict'
+import { sfBossTwist, sfBossTwistPressure } from '../superfamous/bossTwists'
 import {
   SF_ACTIVITY_BOARD,
   SF_LAST_CALL_ARMOR,
@@ -26,6 +27,7 @@ import {
   sfThreatStatus,
   type SfActivityEntry,
   type SfActivityId,
+  type SfActivityOutcome,
 } from '../superfamous/locations'
 
 const entry = (
@@ -354,4 +356,86 @@ for (const count of [2, 3, 4]) {
   assert.ok(win.bonus[0]! > 0)
   assert.ok(win.bonus.slice(1).every((bonus) => bonus === 0))
 }
+const twists = SF_NPC_DECK.map(({ signature }) => sfBossTwist(signature))
+assert.equal(twists.length, 48)
+assert.equal(new Set(twists.map(({ name }) => name)).size, 48)
+assert.equal(
+  new Set(twists.map(({ target, trigger }) => target + '/' + trigger)).size,
+  48,
+)
+const quietOutcomes = SF_ACTIVITY_BOARD.map(
+  ({ id }): SfActivityOutcome => ({
+    id,
+    capacity: 1,
+    visited: true,
+    contested: false,
+    winners: [],
+    tied: [],
+    grants: [],
+    threat: { ...zero },
+  }),
+)
+const positiveOutcome = (
+  outcome: SfActivityOutcome,
+  trigger: (typeof twists)[number]['trigger'],
+): SfActivityOutcome => {
+  const grant = {
+    seat: 0,
+    ordinary: true,
+    renown: 0,
+    cleared: 0,
+    armor: 0,
+    draw: null,
+  }
+  switch (trigger) {
+    case 'neglected':
+      return { ...outcome, visited: false }
+    case 'occupied':
+      return { ...outcome, threat: { ...zero, count: 3 } }
+    case 'denied':
+      return { ...outcome, visited: true, grants: [] }
+    case 'unresolved':
+      return { ...outcome, threat: { ...zero, count: 1 } }
+    case 'contested':
+      return { ...outcome, contested: true }
+    case 'distracted':
+      return { ...outcome, grants: [grant] }
+  }
+}
+for (const { signature } of SF_NPC_DECK) {
+  const twist = sfBossTwist(signature)
+  const quiet = quietOutcomes.map((outcome) =>
+    twist.trigger === 'denied'
+      ? { ...outcome, visited: false }
+      : outcome,
+  )
+  assert.equal(sfBossTwistPressure(signature, quiet), 0)
+  const targets = quiet
+    .filter((outcome) => twist.target === 'city' || outcome.id === twist.target)
+    .slice(0, twist.target === 'city' ? 3 : 1)
+  const active = quiet.map((outcome) =>
+    targets.includes(outcome) ? positiveOutcome(outcome, twist.trigger) : outcome,
+  )
+  assert.equal(sfBossTwistPressure(signature, active), 1)
+  if (twist.target === 'city')
+    assert.equal(
+      sfBossTwistPressure(signature, active.map((outcome, index) =>
+        index === 0 ? quiet[0]! : outcome,
+      )),
+      0,
+    )
+}
+const oldBoss = sfNewVillain(2, players.slice(0, 2), () => 0.5)
+const newBoss = sfNewVillain(2, players.slice(0, 2), () => 0.5, true)
+oldBoss.boss = newBoss.boss = 'accident-fire'
+oldBoss.scheme = newBoss.scheme = 'chaos'
+const missedPatrol = quietOutcomes.map((outcome) =>
+  outcome.id === 'patrol' ? { ...outcome, visited: false } : outcome,
+)
+assert.ok(sfRecordVillainRound(oldBoss, 1, missedPatrol))
+assert.ok(sfRecordVillainRound(newBoss, 1, missedPatrol))
+assert.equal(oldBoss.pressure, 0)
+assert.equal(newBoss.pressure, 1)
+assert.ok(sfVillainView(newBoss).schemePlan.includes('Flashover'))
+assert.ok(!sfVillainView(oldBoss).schemePlan.includes('Flashover'))
 console.log('Superfamous independent antagonist and finale: OK')

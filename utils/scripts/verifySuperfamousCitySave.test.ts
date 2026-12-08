@@ -27,9 +27,12 @@ for (const [version, seats] of [
   [4, 2],
   [4, 3],
   [4, 4],
+  [5, 2],
+  [5, 3],
+  [5, 4],
 ] as const) {
   const save = sfNewCitySave(432, seats, 2)
-  assert.equal(save.version, 4)
+  assert.equal(save.version, 5)
   save.version = version
   const hands = sfStarterDeal(save.seed, seats)
   save.picks.push(sfHandCandidates(hands[0]!)[0]!)
@@ -44,6 +47,7 @@ for (const [version, seats] of [
     game.match.content.piles.unknown.draw.length,
     version === 1 ? 12 : 24,
   )
+  assert.equal(game.villain.personalSchemes, version >= 5)
   assert.equal(game.awards.length, version >= 3 ? 3 : 0)
   assert.equal(game.match.rules.runnerUpCredit, version >= 3)
   assert.equal(game.match.cast.romanticPairs.length, version >= 4 ? 96 : 0)

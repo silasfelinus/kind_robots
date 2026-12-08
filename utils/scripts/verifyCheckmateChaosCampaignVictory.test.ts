@@ -53,11 +53,19 @@ for (const world of worlds) {
       replayChallenge('story', encounter.id, state.history),
       state,
     )
-    if (encounter.id === 'royal-shelter')
+    if (
+      [
+        'royal-shelter',
+        'ember-vigil',
+        'iron-judgment',
+        'house-insurance',
+        'final-spin',
+      ].includes(encounter.id)
+    )
       assert.equal(
         state.result.outcome,
         'success',
-        'Existing victory witness must remain reachable',
+        encounter.id + ': existing victory witness must remain reachable',
       )
     battles.set(encounter.id, state)
     console.log(

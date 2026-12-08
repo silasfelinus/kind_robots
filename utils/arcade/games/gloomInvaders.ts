@@ -150,7 +150,8 @@ export const SWOOP_TICKS = 140
 /** Where a bean vine's leafy canopy hangs (between the umbrellas and Sunny). */
 const VINE_Y = PLAYER_Y - 20
 
-export type GloomMode = 'weather' | 'classic' | 'calendar' | 'endless' | 'daily' | 'coop'
+export type GloomMode =
+  'weather' | 'classic' | 'calendar' | 'endless' | 'daily' | 'coop'
 export const GLOOM_MODES: readonly GloomMode[] = [
   'weather',
   'classic',
@@ -1244,11 +1245,17 @@ class GloomInvaders implements ArcadeGameInstance {
   }
 
   private get authored(): boolean {
-    return this.mode === 'calendar' || this.mode === 'endless' || this.mode === 'daily' || this.mode === 'coop'
+    return (
+      this.mode === 'calendar' ||
+      this.mode === 'endless' ||
+      this.mode === 'daily' ||
+      this.mode === 'coop'
+    )
   }
 
   private get authoredWave(): number {
-    if (this.mode === 'daily') return this.dailyMonth * 3 + ((this.level - 1) % 3) + 1
+    if (this.mode === 'daily')
+      return this.dailyMonth * 3 + ((this.level - 1) % 3) + 1
     return this.mode === 'calendar' ? this.level : ((this.level - 1) % 36) + 1
   }
 
@@ -1259,15 +1266,14 @@ class GloomInvaders implements ArcadeGameInstance {
   /** The heartbeat, quickening with the march (Weather only; Classic Sky keeps its blips). */
   get music(): MusicLoop | null {
     if (!this.weather || this.menu || this.over) return null
-    const loops =
-      this.authored
-        ? [
-            HEARTBEAT_LOOPS,
-            SUMMER_HEARTBEAT_LOOPS,
-            AUTUMN_HEARTBEAT_LOOPS,
-            WINTER_HEARTBEAT_LOOPS,
-          ][this.front.season]!
-        : HEARTBEAT_LOOPS
+    const loops = this.authored
+      ? [
+          HEARTBEAT_LOOPS,
+          SUMMER_HEARTBEAT_LOOPS,
+          AUTUMN_HEARTBEAT_LOOPS,
+          WINTER_HEARTBEAT_LOOPS,
+        ][this.front.season]!
+      : HEARTBEAT_LOOPS
     return loops[heartbeatTier(this.stepEvery)] ?? null
   }
 
@@ -1282,9 +1288,12 @@ class GloomInvaders implements ArcadeGameInstance {
   private updateMenu(input: InputFrame) {
     const m = this.menu!
     if (this.medalBoard) {
-      if (input.pressed.b || input.pressed.a || input.pressed.start) this.medalBoard = false
-      else if (input.pressed.right || input.pressed.down) this.medalSeason = (this.medalSeason + 1) % 4
-      else if (input.pressed.left || input.pressed.up) this.medalSeason = (this.medalSeason + 3) % 4
+      if (input.pressed.b || input.pressed.a || input.pressed.start)
+        this.medalBoard = false
+      else if (input.pressed.right || input.pressed.down)
+        this.medalSeason = (this.medalSeason + 1) % 4
+      else if (input.pressed.left || input.pressed.up)
+        this.medalSeason = (this.medalSeason + 3) % 4
       return
     }
     if (input.pressed.b) {
@@ -1356,12 +1365,11 @@ class GloomInvaders implements ArcadeGameInstance {
     this.scarecrow = this.authored && this.authoredWave === 23 ? 3 : 0
     if (this.authored && this.authoredWave === 32) this.snow.fill(2)
     this.picnicHearts = PICNIC_HEARTS
-    this.front =
-      this.authored
-        ? calendarFront(this.authoredWave)
-        : this.weather
-          ? weatherFront(wave)
-          : CLASSIC_FRONT
+    this.front = this.authored
+      ? calendarFront(this.authoredWave)
+      : this.weather
+        ? weatherFront(wave)
+        : CLASSIC_FRONT
     if (
       this.mode === 'calendar' &&
       (wave === 1 || wave === 10 || wave === 19 || wave === 28 || wave === 37)
@@ -1565,13 +1573,24 @@ class GloomInvaders implements ArcadeGameInstance {
     const speed = PLAYER_SPEED * (this.snow[plotIndex(this.px)]! > 0 ? 0.6 : 1)
     if (input.held.left) this.px -= speed
     if (input.held.right) this.px += speed
-    this.px = Math.max(PLAYER_HALF + 4, Math.min(this.coop ? W / 2 - PLAYER_HALF : W - PLAYER_HALF - 4, this.px))
+    this.px = Math.max(
+      PLAYER_HALF + 4,
+      Math.min(this.coop ? W / 2 - PLAYER_HALF : W - PLAYER_HALF - 4, this.px),
+    )
   }
 
   private updateSecond(input: InputFrame) {
-    const speed = PLAYER_SPEED * (this.snow[plotIndex(this.secondX)]! > 0 ? 0.6 : 1)
-    this.secondX = Math.max(W / 2 + PLAYER_HALF, Math.min(W - PLAYER_HALF - 4,
-      this.secondX + (input.held.right ? speed : 0) - (input.held.left ? speed : 0)))
+    const speed =
+      PLAYER_SPEED * (this.snow[plotIndex(this.secondX)]! > 0 ? 0.6 : 1)
+    this.secondX = Math.max(
+      W / 2 + PLAYER_HALF,
+      Math.min(
+        W - PLAYER_HALF - 4,
+        this.secondX +
+          (input.held.right ? speed : 0) -
+          (input.held.left ? speed : 0),
+      ),
+    )
     const pressed = input.pressed.a || input.pressed.up
     const held = input.held.a || input.held.up
     if (pressed) {
@@ -1580,14 +1599,22 @@ class GloomInvaders implements ArcadeGameInstance {
     } else if (held && !this.secondBeam) {
       this.secondCharge = Math.min(LANCE_CHARGE, this.secondCharge + 1)
     } else if (!held) {
-      if (this.secondCharge >= LANCE_CHARGE && !this.secondBeam) this.shineSecond(true)
+      if (this.secondCharge >= LANCE_CHARGE && !this.secondBeam)
+        this.shineSecond(true)
       this.secondCharge = 0
     }
   }
 
   private shineSecond(lance: boolean) {
-    this.secondBeam = { x: this.secondX, y: PLAYER_Y - 10, half: lance ? LANCE_HALF : 0,
-      pierce: lance, helper: false, seat: 1, hit: lance ? new Set() : undefined }
+    this.secondBeam = {
+      x: this.secondX,
+      y: PLAYER_Y - 10,
+      half: lance ? LANCE_HALF : 0,
+      pierce: lance,
+      helper: false,
+      seat: 1,
+      hit: lance ? new Set() : undefined,
+    }
     const i = plotIndex(this.secondX)
     if (this.snow[i]! > 0) this.snow[i]!--
     this.beamsShone++
@@ -1693,7 +1720,8 @@ class GloomInvaders implements ArcadeGameInstance {
     if (this.extraBeam && !this.advanceBeam(this.extraBeam)) {
       this.extraBeam = null
     }
-    if (this.secondBeam && !this.advanceBeam(this.secondBeam)) this.secondBeam = null
+    if (this.secondBeam && !this.advanceBeam(this.secondBeam))
+      this.secondBeam = null
     this.helperBeams = this.helperBeams.filter((b) => this.advanceBeam(b))
   }
 
@@ -1832,7 +1860,14 @@ class GloomInvaders implements ArcadeGameInstance {
     if (!this.weather) return
     if (swooping) this.floatText('DOUBLE!', cx, cloud.y - 8)
     this.strikes = this.strikes.filter((s) => s.source !== cloud || s.tell <= 0)
-    const waterX = this.coop && seat !== undefined ? plotCenter(seat === 1 ? Math.max(6, plotIndex(cx)) : Math.min(5, plotIndex(cx))) : cx
+    const waterX =
+      this.coop && seat !== undefined
+        ? plotCenter(
+            seat === 1
+              ? Math.max(6, plotIndex(cx))
+              : Math.min(5, plotIndex(cx)),
+          )
+        : cx
     this.water(waterX)
     if (this.authored && this.authoredWave === 5) {
       this.rainbowCheers++
@@ -2090,7 +2125,9 @@ class GloomInvaders implements ArcadeGameInstance {
     const cx = diving.x + diving.w / 2
     const cy = diving.y + diving.h / 2
     if (
-      (Math.abs(cx - this.px) < diving.w / 2 + PLAYER_HALF - 2 || (this.coop && Math.abs(cx - this.secondX) < diving.w / 2 + PLAYER_HALF - 2)) &&
+      (Math.abs(cx - this.px) < diving.w / 2 + PLAYER_HALF - 2 ||
+        (this.coop &&
+          Math.abs(cx - this.secondX) < diving.w / 2 + PLAYER_HALF - 2)) &&
       Math.abs(cy - PLAYER_Y) < diving.h / 2 + 5
     ) {
       diving.dive = null
@@ -2173,7 +2210,8 @@ class GloomInvaders implements ArcadeGameInstance {
     }
     if (this.weather && this.vineCatch(drop.x, drop.y + 3)) return false
     if (
-      (Math.abs(drop.x - this.px) < PLAYER_HALF || (this.coop && Math.abs(drop.x - this.secondX) < PLAYER_HALF)) &&
+      (Math.abs(drop.x - this.px) < PLAYER_HALF ||
+        (this.coop && Math.abs(drop.x - this.secondX) < PLAYER_HALF)) &&
       drop.y + 3 > PLAYER_Y - 6 &&
       drop.y < PLAYER_Y + 6
     ) {
@@ -2338,7 +2376,11 @@ class GloomInvaders implements ArcadeGameInstance {
     }
     s.stopY = GROUND_Y
     this.landed(s.x)
-    if (Math.abs(s.x - this.px) < STRIKE_HALF + PLAYER_HALF || (this.coop && Math.abs(s.x - this.secondX) < STRIKE_HALF + PLAYER_HALF)) this.playerHit()
+    if (
+      Math.abs(s.x - this.px) < STRIKE_HALF + PLAYER_HALF ||
+      (this.coop && Math.abs(s.x - this.secondX) < STRIKE_HALF + PLAYER_HALF)
+    )
+      this.playerHit()
   }
 
   private playerHit() {
@@ -2484,10 +2526,17 @@ class GloomInvaders implements ArcadeGameInstance {
     this.secondBeam = null
     this.secondCharge = 0
     if (this.authored && this.authoredWave <= 36) {
-      const mask = (this.frontHit ? 0 : 1) | (this.wateredThisFront.size === PLOTS ? 2 : 0) | (this.frontTicks <= 60 * 80 ? 4 : 0)
+      const mask =
+        (this.frontHit ? 0 : 1) |
+        (this.wateredThisFront.size === PLOTS ? 2 : 0) |
+        (this.frontTicks <= 60 * 80 ? 4 : 0)
       const i = this.authoredWave - 1
       this.medals[i] = this.medals[i]! | mask
-      if (this.mode === 'calendar' && this.save) this.save = { ...this.save, run: { ...this.save.run, medals: [...this.medals] } }
+      if (this.mode === 'calendar' && this.save)
+        this.save = {
+          ...this.save,
+          run: { ...this.save.run, medals: [...this.medals] },
+        }
     }
     this.cleared++
     this.waveClear = WAVE_CLEAR_TICKS
@@ -2916,7 +2965,7 @@ class GloomInvaders implements ArcadeGameInstance {
           lives: START_LIVES,
           shed: { ...this.seedProgress },
           leap: Math.min(20, this.leap + 1),
-        ...(this.medals.some(Boolean) ? { medals: [...this.medals] } : {}),
+          ...(this.medals.some(Boolean) ? { medals: [...this.medals] } : {}),
         },
       }
     playEventCue(this.sound, 'victory')
@@ -3403,13 +3452,27 @@ class GloomInvaders implements ArcadeGameInstance {
       this.renderSunny(g, this.px, PLAYER_Y)
       if (this.coop) {
         this.renderSunny(g, this.secondX, PLAYER_Y)
-        drawText(g, 'P2', this.secondX, PLAYER_Y + 13, { align: 'center', color: RAMPS.sky[4], outline: INK })
-        drawText(g, 'P1', this.px, PLAYER_Y + 13, { align: 'center', color: RAMPS.gold[4], outline: INK })
+        drawText(g, 'P2', this.secondX, PLAYER_Y + 13, {
+          align: 'center',
+          color: RAMPS.sky[4],
+          outline: INK,
+        })
+        drawText(g, 'P1', this.px, PLAYER_Y + 13, {
+          align: 'center',
+          color: RAMPS.gold[4],
+          outline: INK,
+        })
         g.fillStyle = RAMPS.sky[3]
         g.fillRect(W / 2 - 1, GROUND_Y - 8, 2, 10)
       }
     }
-    if (this.secondBeam) this.renderBeam(g, this.secondBeam.x, this.secondBeam.y, this.secondBeam.half)
+    if (this.secondBeam)
+      this.renderBeam(
+        g,
+        this.secondBeam.x,
+        this.secondBeam.y,
+        this.secondBeam.half,
+      )
     for (const p of this.particles) {
       g.globalAlpha = Math.max(0, Math.min(1, p.life / 30))
       g.fillStyle = INK
@@ -4170,8 +4233,7 @@ class GloomInvaders implements ArcadeGameInstance {
         })
       }
     }
-    const wave =
-      this.authored ? this.front.name : `WAVE ${this.level}`
+    const wave = this.authored ? this.front.name : `WAVE ${this.level}`
     const waveW = measureText(wave) + 12
     hudPanel(g, W - 4 - waveW, GROUND_Y + 4, waveW, 12, RAMPS.leaf)
     drawText(g, wave, W - 10, GROUND_Y + 7, {
@@ -4202,18 +4264,39 @@ class GloomInvaders implements ArcadeGameInstance {
     g.fillStyle = INK
     g.fillRect(0, 0, W, H)
     hudPanel(g, 12, 32, W - 24, 312, RAMPS.leaf)
-    drawText(g, seasons[this.medalSeason]! + ' MEDALS', W / 2, 48, { scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK })
-    drawText(g, 'DRY FEET   FULL BLOOM   CLEAR SKIES', W / 2, 78, { align: 'center', color: RAMPS.cream[4], outline: INK })
+    drawText(g, seasons[this.medalSeason]! + ' MEDALS', W / 2, 48, {
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
+    })
+    drawText(g, 'DRY FEET   FULL BLOOM   CLEAR SKIES', W / 2, 78, {
+      align: 'center',
+      color: RAMPS.cream[4],
+      outline: INK,
+    })
     for (let i = 0; i < 9; i++) {
       const n = this.medalSeason * 9 + i
       const y = 100 + i * 22
-      drawText(g, calendarFront(n + 1).id.toUpperCase().replace('-FRONT-', ' '), 22, y, { color: '#ffffff', outline: INK })
+      drawText(
+        g,
+        calendarFront(n + 1)
+          .id.toUpperCase()
+          .replace('-FRONT-', ' '),
+        22,
+        y,
+        { color: '#ffffff', outline: INK },
+      )
       for (const [j, bit] of [1, 2, 4].entries()) {
         const earned = (this.medals[n]! & bit) !== 0
         shadedOrb(g, 170 + j * 32, y + 4, 6, earned ? RAMPS.gold : RAMPS.steel)
       }
     }
-    drawText(g, 'LEFT/RIGHT SEASON  B BACK', W / 2, 316, { align: 'center', color: RAMPS.sky[4], outline: INK })
+    drawText(g, 'LEFT/RIGHT SEASON  B BACK', W / 2, 316, {
+      align: 'center',
+      color: RAMPS.sky[4],
+      outline: INK,
+    })
   }
 
   private renderMenu(g: CanvasRenderingContext2D, m: { cursor: number }) {
@@ -4237,11 +4320,19 @@ class GloomInvaders implements ArcadeGameInstance {
         color: on ? '#ffffff' : RAMPS.steel[3],
         outline: INK,
       })
-      drawText(g, mode === 'coop' && this.seatCount < 2 ? 'ADD A SECOND SEAT FIRST' : MODE_BLURBS[mode], W / 2, y + 16, {
-        align: 'center',
-        color: RAMPS.teal[3],
-        outline: INK,
-      })
+      drawText(
+        g,
+        mode === 'coop' && this.seatCount < 2
+          ? 'ADD A SECOND SEAT FIRST'
+          : MODE_BLURBS[mode],
+        W / 2,
+        y + 16,
+        {
+          align: 'center',
+          color: RAMPS.teal[3],
+          outline: INK,
+        },
+      )
     })
     drawText(g, 'UP/DOWN  A: PLAY  B: MEDALS', W / 2, 327, {
       align: 'center',

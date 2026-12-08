@@ -137,9 +137,16 @@ try {
       await context.close()
     }
   }
-  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1440, 900],
+  ]) {
     const { page, context, errors } = await openCabinet(browser, fixture, {
-      slug: 'gloom-invaders', width, height, seats: 2,
+      slug: 'gloom-invaders',
+      width,
+      height,
+      seats: 2,
     })
     try {
       await page.keyboard.press('Enter')
@@ -148,10 +155,19 @@ try {
       const snapshot = async (name) => {
         await wait(80)
         const rect = await canvas.boundingBox()
-        assert.ok(rect && rect.width > 0 && rect.height > 0 &&
-          rect.x >= -1 && rect.y >= -1 &&
-          rect.x + rect.width <= width + 1 && rect.y + rect.height <= height + 1)
-        if (shots) await canvas.screenshot({ path: path.join(shots, name + '-' + width + '.png') })
+        assert.ok(
+          rect &&
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.x >= -1 &&
+            rect.y >= -1 &&
+            rect.x + rect.width <= width + 1 &&
+            rect.y + rect.height <= height + 1,
+        )
+        if (shots)
+          await canvas.screenshot({
+            path: path.join(shots, name + '-' + width + '.png'),
+          })
       }
       const tap = async (key) => {
         await page.keyboard.down(key)
@@ -164,23 +180,42 @@ try {
         game.menu = { cursor: 3 }
       })
       await tap('KeyF')
-      await page.waitForFunction(() => window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'endless')
-      assert.equal(await page.evaluate(() => window.__glooms.filter((e) => !e.demo).at(-1).game.scoreBoard), 'gloom-invaders')
+      await page.waitForFunction(
+        () =>
+          window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'endless',
+      )
+      assert.equal(
+        await page.evaluate(
+          () => window.__glooms.filter((e) => !e.demo).at(-1).game.scoreBoard,
+        ),
+        'gloom-invaders',
+      )
       await snapshot('endless')
       await page.evaluate(() => {
         const game = window.__glooms.filter((e) => !e.demo).at(-1).game
         game.menu = { cursor: 4 }
       })
       await tap('KeyF')
-      await page.waitForFunction(() => window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'daily')
-      assert.match(await page.evaluate(() => window.__glooms.filter((e) => !e.demo).at(-1).game.scoreBoard), /^gloom-invaders-daily-\d{4}-\d{2}-\d{2}$/)
+      await page.waitForFunction(
+        () =>
+          window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'daily',
+      )
+      assert.match(
+        await page.evaluate(
+          () => window.__glooms.filter((e) => !e.demo).at(-1).game.scoreBoard,
+        ),
+        /^gloom-invaders-daily-\d{4}-\d{2}-\d{2}$/,
+      )
       await snapshot('daily')
       await page.evaluate(() => {
         const game = window.__glooms.filter((e) => !e.demo).at(-1).game
         game.menu = { cursor: 5 }
       })
       await tap('KeyF')
-      await page.waitForFunction(() => window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'coop')
+      await page.waitForFunction(
+        () =>
+          window.__glooms.filter((e) => !e.demo).at(-1).game.mode === 'coop',
+      )
       const before = await page.evaluate(() => {
         const game = window.__glooms.filter((e) => !e.demo).at(-1).game
         return { x: game.secondX, p1: game.px, shots: game.beamsShone }
@@ -200,7 +235,9 @@ try {
         game.menu = { cursor: 0 }
       })
       await tap('KeyG')
-      await page.waitForFunction(() => window.__glooms.filter((e) => !e.demo).at(-1).game.medalBoard)
+      await page.waitForFunction(
+        () => window.__glooms.filter((e) => !e.demo).at(-1).game.medalBoard,
+      )
       for (let i = 0; i < 4; i++) {
         await snapshot('medals-' + i)
         await tap('KeyD')

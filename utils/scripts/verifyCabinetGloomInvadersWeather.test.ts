@@ -1469,21 +1469,32 @@ for (const wave of [19, 28]) {
 
 // Forecast seeds are independent of the cabinet's initial RNG; rank only solo forecasts.
 {
-  type ForecastGame = Game & { secondX: number; secondBeam: unknown; clearWave(): void; medals: number[]; frontHit: boolean; wateredThisFront: Set<number>; frontTicks: number }
+  type ForecastGame = Game & {
+    secondX: number
+    secondBeam: unknown
+    clearWave(): void
+    medals: number[]
+    frontHit: boolean
+    wateredThisFront: Set<number>
+    frontTicks: number
+  }
   const one = open({ seed: 10 }) as unknown as ForecastGame
   const two = open({ seed: 20 }) as unknown as ForecastGame
   one.chooseMode('daily', '2026-12-07')
   two.chooseMode('daily', '2026-12-07')
   assert.equal(one.scoreBoard, 'gloom-invaders-daily-2026-12-07')
   assert.equal(two.scoreBoard, one.scoreBoard)
-  for (let i = 0; i < 180; i++) { one.update(frame()); two.update(frame()) }
+  for (let i = 0; i < 180; i++) {
+    one.update(frame())
+    two.update(frame())
+  }
   assert.deepEqual(one.clouds, two.clouds)
   assert.deepEqual(one.drops, two.drops)
   one.chooseMode('endless')
   assert.equal(one.scoreBoard, 'gloom-invaders')
   one.startWave(37)
   one.frontHit = false
-  one.wateredThisFront = new Set(Array.from({length: 11}, (_, i) => i))
+  one.wateredThisFront = new Set(Array.from({ length: 11 }, (_, i) => i))
   one.frontTicks = 100
   one.clearWave()
   assert.equal(one.medals[0], 7)

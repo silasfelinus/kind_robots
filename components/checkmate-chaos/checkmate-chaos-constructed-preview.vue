@@ -3,61 +3,195 @@
     class="flex min-h-0 flex-1 flex-col gap-2 p-2"
     data-testid="chaos-constructed-preview"
   >
-    <div v-if="preview.mode === 'roguelite' && !preview.run" class="kr-scroll grid min-h-0 flex-1 place-items-center overflow-y-auto">
+    <div
+      v-if="preview.mode === 'roguelite' && !preview.run"
+      class="kr-scroll grid min-h-0 flex-1 place-items-center overflow-y-auto"
+    >
       <div class="w-full max-w-xl space-y-3 rounded-xl bg-base-200 p-3">
         <p class="text-xl font-bold">Solo roguelite</p>
-        <p class="text-sm">Eight cards. Three battles. Choose your route and build your deck.</p>
+        <p class="text-sm">
+          Eight cards. Three battles. Choose your route and build your deck.
+        </p>
         <div class="grid grid-cols-3 gap-2">
-          <button v-for="world in CAMPAIGNS" :key="world.id" type="button" class="overflow-hidden rounded-lg border text-left" :class="{ 'ring-2 ring-primary': preview.runWorld === world.id }" :aria-pressed="preview.runWorld === world.id" @click="preview.runWorld = world.id">
-            <img :src="art.source(world.art)" alt="" class="aspect-video w-full object-cover" />
+          <button
+            v-for="world in CAMPAIGNS"
+            :key="world.id"
+            type="button"
+            class="overflow-hidden rounded-lg border text-left"
+            :class="{ 'ring-2 ring-primary': preview.runWorld === world.id }"
+            :aria-pressed="preview.runWorld === world.id"
+            @click="preview.runWorld = world.id"
+          >
+            <img
+              :src="art.source(world.art)"
+              alt=""
+              class="aspect-video w-full object-cover"
+            />
             <span class="block p-1 text-xs font-bold">{{ world.title }}</span>
           </button>
         </div>
-        <label class="flex items-center justify-between gap-2">Run seed <input v-model.number="preview.runSeed" type="number" class="input input-bordered w-40" /></label>
-        <button type="button" class="btn btn-primary w-full" @click="preview.start()">Begin run</button>
+        <label class="flex items-center justify-between gap-2"
+          >Run seed
+          <input
+            v-model.number="preview.runSeed"
+            type="number"
+            class="input input-bordered w-40"
+        /></label>
+        <button
+          type="button"
+          class="btn btn-primary w-full"
+          @click="preview.start()"
+        >
+          Begin run
+        </button>
         <p v-if="preview.message" role="alert">{{ preview.message }}</p>
       </div>
     </div>
-    <div v-else-if="preview.mode === 'roguelite' && preview.runProjection && preview.runProjection.stage !== 'battle'" class="kr-scroll grid min-h-0 flex-1 place-items-center overflow-y-auto">
+    <div
+      v-else-if="
+        preview.mode === 'roguelite' &&
+        preview.runProjection &&
+        preview.runProjection.stage !== 'battle'
+      "
+      class="kr-scroll grid min-h-0 flex-1 place-items-center overflow-y-auto"
+    >
       <div class="w-full max-w-2xl space-y-3 rounded-xl bg-base-200 p-3">
-        <img :src="art.source(preview.runProjection.encounter.art)" alt="" class="max-h-32 w-full rounded-lg object-cover" />
+        <img
+          :src="art.source(preview.runProjection.encounter.art)"
+          alt=""
+          class="max-h-32 w-full rounded-lg object-cover"
+        />
         <template v-if="preview.runProjection.stage === 'reward'">
           <p class="text-xl font-bold">Battle won · choose one reward</p>
           <div class="grid grid-cols-3 gap-2">
-            <div v-for="id in preview.runProjection.rewardOptions" :key="id" class="space-y-1 rounded-lg bg-base-300 p-1">
-              <img :src="art.source(cardById(id)?.artPath ?? '')" alt="" class="aspect-[2/3] max-h-24 w-full object-contain" />
-              <p class="text-xs font-bold">{{ cardById(id)?.title }} · {{ cardById(id)?.points }} pts</p>
+            <div
+              v-for="id in preview.runProjection.rewardOptions"
+              :key="id"
+              class="space-y-1 rounded-lg bg-base-300 p-1"
+            >
+              <img
+                :src="art.source(cardById(id)?.artPath ?? '')"
+                alt=""
+                class="aspect-[2/3] max-h-24 w-full object-contain"
+              />
+              <p class="text-xs font-bold">
+                {{ cardById(id)?.title }} · {{ cardById(id)?.points }} pts
+              </p>
               <p class="text-xs">{{ cardById(id)?.rules }}</p>
-              <button type="button" class="btn btn-xs w-full" :disabled="!preview.canRunReward({kind:'add', cardId:id})" @click="preview.runAction({kind:'add',cardId:id})">Add card</button>
-              <button v-if="upgradeIndex !== null" type="button" class="btn btn-xs w-full" :disabled="!preview.canRunReward({kind:'upgrade', index:upgradeIndex, cardId:id})" @click="preview.runAction({kind:'upgrade', index:upgradeIndex, cardId:id})">Upgrade selected</button>
+              <button
+                type="button"
+                class="btn btn-xs w-full"
+                :disabled="!preview.canRunReward({ kind: 'add', cardId: id })"
+                @click="preview.runAction({ kind: 'add', cardId: id })"
+              >
+                Add card
+              </button>
+              <button
+                v-if="upgradeIndex !== null"
+                type="button"
+                class="btn btn-xs w-full"
+                :disabled="
+                  !preview.canRunReward({
+                    kind: 'upgrade',
+                    index: upgradeIndex,
+                    cardId: id,
+                  })
+                "
+                @click="
+                  preview.runAction({
+                    kind: 'upgrade',
+                    index: upgradeIndex,
+                    cardId: id,
+                  })
+                "
+              >
+                Upgrade selected
+              </button>
             </div>
           </div>
-          <label class="flex flex-col gap-1 text-xs">Remove or upgrade a card
-            <select v-model="upgradeIndex" class="select select-sm select-bordered">
+          <label class="flex flex-col gap-1 text-xs"
+            >Remove or upgrade a card
+            <select
+              v-model="upgradeIndex"
+              class="select select-sm select-bordered"
+            >
               <option :value="null">Choose a run card</option>
-              <option v-for="(id,index) in preview.runProjection.deck" :key="index" :value="index">{{ cardById(id)?.title }}</option>
+              <option
+                v-for="(id, index) in preview.runProjection.deck"
+                :key="index"
+                :value="index"
+              >
+                {{ cardById(id)?.title }}
+              </option>
             </select>
           </label>
-          <button v-if="upgradeIndex !== null" type="button" class="btn btn-sm" :disabled="!preview.canRunReward({kind:'remove',index:upgradeIndex})" @click="preview.runAction({kind:'remove',index:upgradeIndex})">Remove selected</button>
-          <button type="button" class="btn btn-sm" @click="preview.runAction({kind:'skip-reward'})">Skip reward</button>
+          <button
+            v-if="upgradeIndex !== null"
+            type="button"
+            class="btn btn-sm"
+            :disabled="
+              !preview.canRunReward({ kind: 'remove', index: upgradeIndex })
+            "
+            @click="preview.runAction({ kind: 'remove', index: upgradeIndex })"
+          >
+            Remove selected
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            @click="preview.runAction({ kind: 'skip-reward' })"
+          >
+            Skip reward
+          </button>
         </template>
         <template v-else-if="preview.runProjection.stage === 'route'">
           <p class="text-xl font-bold">Choose your route</p>
           <div class="grid grid-cols-2 gap-2">
-            <button v-for="(route,index) in routes" :key="route" type="button" class="overflow-hidden rounded-lg border bg-base-300 text-left" @click="preview.runAction({kind:'route',route})">
-              <img :src="art.source(runWorld?.chapters[index+2]?.art ?? '')" alt="" class="aspect-video w-full object-cover" />
-              <span class="block p-2 font-bold">{{ runWorld?.chapters[index+2]?.title }}</span>
-              <span class="block px-2 pb-2 text-xs">{{ route === 'safe' ? 'Normal CPU' : 'Hard CPU' }}</span>
+            <button
+              v-for="(route, index) in routes"
+              :key="route"
+              type="button"
+              class="overflow-hidden rounded-lg border bg-base-300 text-left"
+              @click="preview.runAction({ kind: 'route', route })"
+            >
+              <img
+                :src="art.source(runWorld?.chapters[index + 2]?.art ?? '')"
+                alt=""
+                class="aspect-video w-full object-cover"
+              />
+              <span class="block p-2 font-bold">{{
+                runWorld?.chapters[index + 2]?.title
+              }}</span>
+              <span class="block px-2 pb-2 text-xs">{{
+                route === 'safe' ? 'Normal CPU' : 'Hard CPU'
+              }}</span>
             </button>
           </div>
         </template>
         <template v-else>
-          <p class="text-2xl font-bold">{{ preview.runProjection.stage === 'victory' ? 'Run victorious!' : 'Run ended' }}</p>
+          <p class="text-2xl font-bold">
+            {{
+              preview.runProjection.stage === 'victory'
+                ? 'Run victorious!'
+                : 'Run ended'
+            }}
+          </p>
           <p>{{ preview.runProjection.ending }}</p>
-          <button type="button" class="btn btn-primary" @click="preview.retryRun()">Retry same seed</button>
-          <button type="button" class="btn" @click="preview.newRunSetup()">New run</button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            @click="preview.retryRun()"
+          >
+            Retry same seed
+          </button>
+          <button type="button" class="btn" @click="preview.newRunSetup()">
+            New run
+          </button>
         </template>
-        <p class="text-xs">{{ preview.runProjection.deck.length }} run cards · no permanent collection rewards</p>
+        <p class="text-xs">
+          {{ preview.runProjection.deck.length }} run cards · no permanent
+          collection rewards
+        </p>
         <p v-if="preview.message" role="alert">{{ preview.message }}</p>
       </div>
     </div>
@@ -260,9 +394,16 @@
       </div>
       <div class="kr-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div v-if="preview.mode === 'roguelite' && preview.runProjection" class="text-xs">
-            Round {{ preview.runProjection.round + 1 }}/3 · {{ preview.runProjection.encounter.title }} · {{ preview.runProjection.difficulty }}
-            <p v-if="preview.runProjection.encounter.scenario">Scenario: {{ preview.runProjection.encounter.scenario }}</p>
+          <div
+            v-if="preview.mode === 'roguelite' && preview.runProjection"
+            class="text-xs"
+          >
+            Round {{ preview.runProjection.round + 1 }}/3 ·
+            {{ preview.runProjection.encounter.title }} ·
+            {{ preview.runProjection.difficulty }}
+            <p v-if="preview.runProjection.encounter.scenario">
+              Scenario: {{ preview.runProjection.encounter.scenario }}
+            </p>
           </div>
           <p class="font-bold" role="status">{{ resultLabel }}</p>
           <label
@@ -316,7 +457,9 @@
                   <div class="relative aspect-[2/3] max-h-24 bg-base-300">
                     <img
                       v-if="!missingArt.has(instance.cardId)"
-                      :src="art.source(cardById(instance.cardId)?.artPath ?? '')"
+                      :src="
+                        art.source(cardById(instance.cardId)?.artPath ?? '')
+                      "
                       alt=""
                       class="h-full w-full object-cover"
                       @error="missingArt.add(instance.cardId)"
@@ -437,8 +580,20 @@
         <p v-if="preview.message" role="alert" class="text-sm">
           {{ preview.message }}
         </p>
-        <button v-if="preview.mode === 'roguelite'" type="button" class="btn btn-sm" @click="preview.runAction({kind:'abandon'})">Abandon run</button>
-        <button v-else type="button" class="btn btn-sm" @click="preview.reset()">
+        <button
+          v-if="preview.mode === 'roguelite'"
+          type="button"
+          class="btn btn-sm"
+          @click="preview.runAction({ kind: 'abandon' })"
+        >
+          Abandon run
+        </button>
+        <button
+          v-else
+          type="button"
+          class="btn btn-sm"
+          @click="preview.reset()"
+        >
           New match setup
         </button>
       </div>
@@ -460,8 +615,15 @@ const preview = useCheckmateChaosConstructedPreviewStore()
 const art = useCheckmateChaosArtStore()
 const routes = ['safe', 'bold'] as const
 const upgradeIndex = ref<number | null>(null)
-const runWorld = computed(() => CAMPAIGNS.find(world => world.id === preview.run?.config.worldId))
-watch(() => preview.runProjection?.stage, () => { upgradeIndex.value = null })
+const runWorld = computed(() =>
+  CAMPAIGNS.find((world) => world.id === preview.run?.config.worldId),
+)
+watch(
+  () => preview.runProjection?.stage,
+  () => {
+    upgradeIndex.value = null
+  },
+)
 onMounted(() => void art.load())
 const collection = useCheckmateChaosCollectionStore()
 onMounted(() => collection.load())

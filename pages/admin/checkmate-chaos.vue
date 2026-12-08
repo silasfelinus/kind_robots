@@ -116,8 +116,8 @@
                 : constructed.mode === 'roguelite'
                   ? 'Continue solo run'
                   : constructed.mode === 'shared'
-                  ? 'Shared'
-                  : 'Constructed'
+                    ? 'Shared'
+                    : 'Constructed'
             }}
           </button>
           <div class="flex flex-wrap justify-center gap-2">
@@ -604,7 +604,11 @@ function chooseMode(choice: { id: string }) {
     openStory(choice.id)
     return
   }
-  if (choice.id === 'constructed' || choice.id === 'shared' || choice.id === 'roguelite') {
+  if (
+    choice.id === 'constructed' ||
+    choice.id === 'shared' ||
+    choice.id === 'roguelite'
+  ) {
     constructed.openMode(choice.id)
     view.value = 'constructed'
     return

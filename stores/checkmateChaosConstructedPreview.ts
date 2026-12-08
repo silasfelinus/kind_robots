@@ -1,7 +1,16 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import { CAMPAIGNS } from '~/utils/checkmateChaos/campaigns'
-import { RUN_VERSION, startSoloRun, applySoloRunCommand, retrySoloRun, runView, runDifficulty, type SoloRun, type SoloRunCommand } from '~/utils/checkmateChaos/roguelite'
+import {
+  RUN_VERSION,
+  startSoloRun,
+  applySoloRunCommand,
+  retrySoloRun,
+  runView,
+  runDifficulty,
+  type SoloRun,
+  type SoloRunCommand,
+} from '~/utils/checkmateChaos/roguelite'
 import { isLegalRunDeck } from '~/utils/checkmateChaos/constructedMatch'
 import { defineStore } from 'pinia'
 import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
@@ -61,13 +70,21 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     const run = shallowRef<SoloRun | null>(null)
     const runWorld = ref(CAMPAIGNS[0]!.id)
     const runSeed = ref(843)
-    const runProjection = computed(() => run.value ? runView(run.value) : null)
-    const runBattle = computed(() => mode.value !== 'roguelite' || run.value?.stage === 'battle')
+    const runProjection = computed(() =>
+      run.value ? runView(run.value) : null,
+    )
+    const runBattle = computed(
+      () => mode.value !== 'roguelite' || run.value?.stage === 'battle',
+    )
     const user = useUserStore()
-    watch(() => user.authenticatedUserId, () => {
-      if (mode.value === 'roguelite') reset()
-      run.value = null
-    }, { flush: 'sync' })
+    watch(
+      () => user.authenticatedUserId,
+      () => {
+        if (mode.value === 'roguelite') reset()
+        run.value = null
+      },
+      { flush: 'sync' },
+    )
     const opponent = ref<'local' | 'cpu'>('local')
     const difficulty = ref<CpuDifficulty>('normal')
     const cpuBusy = ref(false)
@@ -133,7 +150,13 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       choiceIndex.value === null ? undefined : choices.value[choiceIndex.value],
     )
     const turns = computed<VariantTurn[]>(() => {
-      if (!match.value || !runBattle.value || match.value.result || handoff.value || cpuTurn.value)
+      if (
+        !match.value ||
+        !runBattle.value ||
+        match.value.result ||
+        handoff.value ||
+        cpuTurn.value
+      )
         return []
       if (selectedCard.value) return choice.value?.turns ?? []
       return [...legalVariantTurns(match.value.board, [])]
@@ -234,7 +257,8 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
           'zones' in current &&
           reply.command
         ) {
-          if (mode.value === 'roguelite') applyRun({ kind: 'turn', turn: reply.command })
+          if (mode.value === 'roguelite')
+            applyRun({ kind: 'turn', turn: reply.command })
           else match.value = applyConstructedTurn(current, reply.command)
         } else {
           message.value =
@@ -273,7 +297,14 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     function startRun() {
       cancelCpu()
       try {
-        adoptRun(startSoloRun({ version: RUN_VERSION, catalogVersion: CATALOG_VERSION, worldId: runWorld.value, seed: runSeed.value }))
+        adoptRun(
+          startSoloRun({
+            version: RUN_VERSION,
+            catalogVersion: CATALOG_VERSION,
+            worldId: runWorld.value,
+            seed: runSeed.value,
+          }),
+        )
       } catch {
         message.value = 'Choose a valid world and integer seed.'
       }
@@ -297,11 +328,20 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     function retryRun() {
       if (!run.value) return
       cancelCpu()
-      try { adoptRun(retrySoloRun(run.value)) } catch { message.value = 'Finish or abandon this run first.' }
+      try {
+        adoptRun(retrySoloRun(run.value))
+      } catch {
+        message.value = 'Finish or abandon this run first.'
+      }
     }
 
     function newRunSetup() {
-      if (run.value && run.value.stage !== 'victory' && run.value.stage !== 'defeat') return
+      if (
+        run.value &&
+        run.value.stage !== 'victory' &&
+        run.value.stage !== 'defeat'
+      )
+        return
       reset()
       run.value = null
     }
@@ -309,17 +349,35 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     function canRunReward(command: SoloRunCommand) {
       const current = run.value
       if (!current || current.stage !== 'reward') return false
-      if (command.kind === 'add') return isLegalRunDeck([...current.deck, command.cardId])
-      if (command.kind === 'remove') return current.deck.length > 6 && command.index >= 0 && command.index < current.deck.length
+      if (command.kind === 'add')
+        return isLegalRunDeck([...current.deck, command.cardId])
+      if (command.kind === 'remove')
+        return (
+          current.deck.length > 6 &&
+          command.index >= 0 &&
+          command.index < current.deck.length
+        )
       if (command.kind === 'upgrade') {
         const old = current.deck[command.index]
-        return Boolean(old && (cardById(command.cardId)?.points ?? 0) > (cardById(old)?.points ?? Infinity) && isLegalRunDeck(current.deck.map((id, i) => i === command.index ? command.cardId : id)))
+        return Boolean(
+          old &&
+          (cardById(command.cardId)?.points ?? 0) >
+            (cardById(old)?.points ?? Infinity) &&
+          isLegalRunDeck(
+            current.deck.map((id, i) =>
+              i === command.index ? command.cardId : id,
+            ),
+          ),
+        )
       }
       return false
     }
 
     function start() {
-      if (mode.value === 'roguelite') { startRun(); return }
+      if (mode.value === 'roguelite') {
+        startRun()
+        return
+      }
       if (mode.value === 'constructed' && useDraft.value) {
         if (
           !Number.isSafeInteger(draftSeed.value) ||
@@ -473,12 +531,21 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function commit(turn: VariantTurn) {
-      if (!match.value || !runBattle.value || handoff.value || match.value.result || cpuTurn.value)
+      if (
+        !match.value ||
+        !runBattle.value ||
+        handoff.value ||
+        match.value.result ||
+        cpuTurn.value
+      )
         return
       try {
         const current = match.value
         if (mode.value === 'roguelite') {
-          applyRun({ kind: 'turn', turn: { ...turn, discardIds: discarded.value } })
+          applyRun({
+            kind: 'turn',
+            turn: { ...turn, discardIds: discarded.value },
+          })
           return
         }
         match.value =
@@ -516,7 +583,13 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     }
 
     function selectSquare(square: number) {
-      if (!match.value || !runBattle.value || handoff.value || match.value.result || cpuTurn.value)
+      if (
+        !match.value ||
+        !runBattle.value ||
+        handoff.value ||
+        match.value.result ||
+        cpuTurn.value
+      )
         return
       if (placementMove.value) {
         const turn = placements.value.find((item) => item.pawnSquare === square)

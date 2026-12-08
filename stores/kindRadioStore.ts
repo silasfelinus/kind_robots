@@ -25,6 +25,7 @@ import {
   KIND_RADIO_KEY,
   kindRadioDefaultStation,
   kindRadioFamilyForRoute,
+  migrateSlimeRadioTuning,
   parseKindRadioPrefs,
   pinKindRadioStation,
   rememberKindRadioStation,
@@ -39,6 +40,7 @@ import {
   nextRadioIndex,
   radioRotation,
   radioVolume,
+  RADIO_TUNER_KEY,
   type TunerEntry,
 } from '~/utils/slimeCity/radio/tuner'
 
@@ -132,6 +134,18 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     if (initialized.value || typeof window === 'undefined') return
     initialized.value = true
     prefs.value = readPrefs()
+    if (!prefs.value.slimeTuningImported) {
+      let legacy: unknown = null
+      try {
+        legacy = JSON.parse(
+          window.localStorage.getItem(RADIO_TUNER_KEY) ?? 'null',
+        )
+      } catch {
+        // An unreadable old dial must not erase newer preferences.
+      }
+      prefs.value = migrateSlimeRadioTuning(prefs.value, legacy)
+      writePrefs()
+    }
     tunedId.value = kindRadioDefaultStation(routeFamily.value, prefs.value)
   }
 
@@ -346,9 +360,10 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
       return
     }
     if (audio && audioUrl && status.value === 'paused') {
+      const current = ++turn
       void audio.play().then(
         () => {
-          status.value = 'playing'
+          if (current === turn) status.value = 'playing'
         },
         () => undefined,
       )
@@ -360,7 +375,9 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   }
 
   function pause(): void {
-    audio?.pause()
+    turn += 1
+    if (status.value === 'loading') stopAudio()
+    else audio?.pause()
     if (status.value === 'playing' || status.value === 'loading') {
       status.value = 'paused'
     }

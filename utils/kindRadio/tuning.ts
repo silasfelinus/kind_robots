@@ -9,7 +9,9 @@ import {
   KIND_RADIO_FAMILIES,
   KIND_RADIO_STATION_IDS,
   kindRadioFamily,
+  kindRadioStation,
 } from './stations'
+import { parseRadioTuning } from '../slimeCity/radio/tuner'
 
 export const KIND_RADIO_KEY = 'kr-kind-radio-v1'
 export const KIND_RADIO_HOUSE = 'house'
@@ -18,6 +20,7 @@ export type KindRadioPrefs = {
   everywhere: string | null
   families: Record<string, string>
   volume: number
+  slimeTuningImported?: true
 }
 
 export function emptyKindRadioPrefs(): KindRadioPrefs {
@@ -36,6 +39,7 @@ export function parseKindRadioPrefs(raw: unknown): KindRadioPrefs {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return prefs
   const record = raw as Record<string, unknown>
   prefs.everywhere = knownStation(record.everywhere)
+  if (record.slimeTuningImported === true) prefs.slimeTuningImported = true
   const families = record.families
   if (families && typeof families === 'object' && !Array.isArray(families)) {
     for (const [family, station] of Object.entries(families)) {
@@ -48,6 +52,26 @@ export function parseKindRadioPrefs(raw: unknown): KindRadioPrefs {
     prefs.volume = Math.min(1, Math.max(0, volume))
   }
   return prefs
+}
+
+export function migrateSlimeRadioTuning(
+  prefs: KindRadioPrefs,
+  legacy: unknown,
+): KindRadioPrefs {
+  if (prefs.slimeTuningImported) return prefs
+  const station = parseRadioTuning(legacy)
+  const migrated: KindRadioPrefs = { ...prefs, slimeTuningImported: true }
+  if (
+    !station ||
+    prefs.families['slime-city'] ||
+    kindRadioStation(station)?.family !== 'slime-city'
+  ) {
+    return migrated
+  }
+  return {
+    ...migrated,
+    families: { ...prefs.families, 'slime-city': station },
+  }
 }
 
 function routeMatches(

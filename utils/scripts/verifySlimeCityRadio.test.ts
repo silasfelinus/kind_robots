@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  emptyKindRadioPrefs,
+  kindRadioDefaultStation,
+  migrateSlimeRadioTuning,
+  parseKindRadioPrefs,
+  rememberKindRadioStation,
+} from '../kindRadio/tuning'
+import {
   buildRadioSongRequest,
   normalizeDoc,
   normalizeEntryFields,
@@ -240,6 +247,44 @@ for (const sfx of RADIO_SFX) {
   if (sfx !== 'pause') assert.ok(samples.some((sample) => sample !== 0))
   assert.deepEqual(sfxPcm(sfx), sfxPcm(sfx), `${sfx}: deterministic audio`)
   assert.deepEqual(normalizeScript([{ sfx }]), [{ sfx }])
+}
+
+const legacyMigrated = migrateSlimeRadioTuning(emptyKindRadioPrefs(), {
+  station: 'purr-fm',
+})
+assert.equal(kindRadioDefaultStation('slime-city', legacyMigrated), 'purr-fm')
+assert.equal(kindRadioDefaultStation('house', legacyMigrated), 'kind-fm')
+assert.equal(legacyMigrated.slimeTuningImported, true)
+assert.deepEqual(
+  parseKindRadioPrefs(JSON.parse(JSON.stringify(legacyMigrated))),
+  legacyMigrated,
+)
+assert.equal(
+  migrateSlimeRadioTuning(legacyMigrated, { station: 'kslm' }),
+  legacyMigrated,
+  'legacy preferences are imported only once',
+)
+const explicit = rememberKindRadioStation(
+  emptyKindRadioPrefs(),
+  'slime-city',
+  'ronin-hour',
+)
+assert.equal(
+  kindRadioDefaultStation(
+    'slime-city',
+    migrateSlimeRadioTuning(explicit, { station: 'purr-fm' }),
+  ),
+  'ronin-hour',
+  'a newer explicit family choice wins',
+)
+for (const station of ['kind-spotify', 'missing-station', null]) {
+  assert.equal(
+    kindRadioDefaultStation(
+      'slime-city',
+      migrateSlimeRadioTuning(emptyKindRadioPrefs(), { station }),
+    ),
+    'kslm',
+  )
 }
 
 // ---- in-game audio and radio control

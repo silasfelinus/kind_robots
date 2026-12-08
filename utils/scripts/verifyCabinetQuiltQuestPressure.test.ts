@@ -407,7 +407,11 @@ for (const wild of [true, false]) {
   assert.equal(
     h.clear,
     0,
-    JSON.stringify({ banner: h.banner?.text, claimed: h.claimed, twins: pair.map((t) => [t.x, t.y]) }),
+    JSON.stringify({
+      banner: h.banner?.text,
+      claimed: h.claimed,
+      twins: pair.map((t) => [t.x, t.y]),
+    }),
   )
   assert.equal(h.nextMult, 1)
   assert.equal(h.cell(40, 15), OPEN)

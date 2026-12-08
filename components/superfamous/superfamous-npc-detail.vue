@@ -212,10 +212,10 @@ const isReinforced = computed(
     store.selectedReinforced &&
     store.selectedSlot?.role === active.value.role.id,
 )
-function tierText(level: 1 | 2 | 3) {
+function tierText(level: 1 | 2 | 3): string {
   const role = active.value.role.id
   if (role === 'sidekick' || role === 'love' || role === 'nemesis')
-    return sfRelationshipText(npc.value.signature, role, level, true)
+    return sfRelationshipText(npc.value.signature, role, level, true) ?? 'Effect unavailable.'
   if (role === 'team') return sfLegacyTeamText(npc.value.signature, level)
   if (role === 'grand-villain')
     return active.value.effect + ' ' + sfBossTwist(npc.value.signature).plan

@@ -12,6 +12,7 @@ import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { matureHiddenFrom } from '~/server/utils/artImageAccess'
 import { isMaturityRestricted } from '~/server/utils/contentAccess'
+import { isPublishedSpaceCouchArt } from '~/server/utils/spaceCouchPublishedArt'
 import { validateApiKey } from '~/server/utils/validateKey'
 import { userIsAdmin } from '../../../../utils/authUser'
 
@@ -61,7 +62,9 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: 'Art image not found.' })
     }
 
-    let mayView = image.isPublic === true && image.isMature !== true
+    const publishedGameArt = await isPublishedSpaceCouchArt(image)
+    let mayView =
+      publishedGameArt || (image.isPublic === true && image.isMature !== true)
     if (!mayView && getHeader(event, 'authorization')?.startsWith('Bearer ')) {
       try {
         const auth = await validateApiKey(event)

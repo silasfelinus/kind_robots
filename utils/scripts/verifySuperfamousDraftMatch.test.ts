@@ -647,4 +647,45 @@ for (const maxLocations of [2, 3, 4] as const) {
   assert.equal(cmd.allocations.length, maxLocations)
   assert.ok(sfCityCommand(city, 0, cmd))
 }
+// Earned growth is bounded to successful ordinary rewards at milestones;
+// Training still works every round and never receives a second growth point.
+for (const round of [1, 2, 3, 4, 6, 8]) {
+  const growth = sfNewDraftMatch(
+    71,
+    [stats, stats, stats],
+    {},
+    { earnedGrowth: true, trainingFame: true },
+  )
+  growth.round = round
+  assert.equal(
+    sfSealDraftBid(growth, 0, [
+      entry('research'),
+      { id: 'patrol', tokens: 1, armor: 0 },
+    ]),
+    null,
+  )
+  assert.equal(sfSealDraftBid(growth, 1, [entry('training')]), null)
+  assert.equal(sfSealDraftBid(growth, 2, []), null)
+  assert.ok(sfResolveDraftRound(growth))
+  assert.equal(growth.training[0], [2, 4, 6].includes(round) ? 1 : 0)
+  assert.equal(growth.training[1], 1)
+  assert.equal(growth.training[2], 0)
+  assert.equal(growth.seats[1]!.renown, 1)
+  if (growth.training[0]) {
+    assert.ok(sfChooseDraftTraining(growth, 0, 'guts'))
+    assert.equal(sfChooseDraftTraining(growth, 0, 'guts'), false)
+  }
+}
+const mature = sfNewDraftMatch(
+  72,
+  [{ ...stats, guts: 5 }, stats],
+  {},
+  { earnedGrowth: true },
+)
+mature.round = 2
+assert.equal(mature.seats[0]!.form, 3)
+assert.equal(sfSealDraftBid(mature, 0, [entry('research')]), null)
+assert.equal(sfSealDraftBid(mature, 1, []), null)
+assert.ok(sfResolveDraftRound(mature))
+assert.equal(mature.training[0], 0)
 console.log('Superfamous deterministic rule comparisons: OK')

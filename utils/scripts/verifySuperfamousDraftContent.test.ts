@@ -364,6 +364,36 @@ for (const variant of SF_EXPERIMENT_VARIANTS) {
 }
 for (const seats of [2, 3] as const)
   assert.equal(sfRunExperiment(2, seats).games, 2)
+for (const policy of ['easy', 'normal', 'hard'] as const) {
+  for (const seats of [2, 3, 4] as const) {
+    const sample = sfRunExperiment(
+      2,
+      seats,
+      { earnedGrowth: true, trainingFame: true },
+      101,
+      8,
+      policy,
+    )
+    assert.equal(sample.policy, policy)
+    assert.deepEqual(
+      sample,
+      sfRunExperiment(
+        2,
+        seats,
+        { earnedGrowth: true, trainingFame: true },
+        101,
+        8,
+        policy,
+      ),
+    )
+    assert.ok(sample.trainingChoices > 0)
+    assert.ok(
+      Object.values(sample.cardChoices)
+        .flat()
+        .every((count) => count > 0 || count === 0),
+    )
+  }
+}
 console.log('Superfamous five-style simulation and rule variant smoke: OK')
 
 assert.equal(sfRunExperiment(2, 4, {}, 101, 2).edition, 2)

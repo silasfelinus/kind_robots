@@ -722,7 +722,7 @@ import { SF_AUDIO_KEY } from '~/utils/superfamous/sound'
 import {
   SF_CPU_DIFFICULTIES,
   sfCpuPersonality,
-  sfOpponentCommand,
+  sfLiveOpponentCommand,
 } from '~/utils/superfamous/cityCpu'
 import { SF_PSYCHIC_READ_SECONDS } from '~/utils/superfamous/psychicRead'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
@@ -1008,7 +1008,7 @@ function cpu(seat: number) {
     const view = sfCityView(city.value, seat)
     const optional =
       view.phase === 'bid' &&
-      journal.value.cpuDifficulty !== 'easy' &&
+      !journal.value.cpuDifficulty &&
       (view.seats[seat]!.armor < 3 || view.seats[seat]!.credits > 2)
         ? view.powerOptions.find(
             (option) =>
@@ -1020,7 +1020,7 @@ function cpu(seat: number) {
     let cmd =
       optional ??
       (journal.value.cpuDifficulty
-        ? sfOpponentCommand(
+        ? sfLiveOpponentCommand(
             view,
             seat,
             cpuPersonality(seat).id,

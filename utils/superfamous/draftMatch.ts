@@ -91,6 +91,8 @@ export interface SfDraftRules extends SfBoardExperiment {
   tieRule: 'villain' | 'seeded'
   grudges: boolean
   runnerUpCredit: boolean
+  earnedGrowth?: boolean
+  trainingFame?: boolean
 }
 
 export const SF_DRAFT_RULES: Readonly<SfDraftRules> = {
@@ -210,6 +212,10 @@ export function sfNewDraftMatch(
       !['single', 'double-four'].includes(rules.capacityMode)) ||
     (rules.neglectMode !== undefined && rules.neglectMode !== 'per-seat') ||
     !['villain', 'seeded'].includes(rules.tieRule) ||
+    (rules.earnedGrowth !== undefined &&
+      typeof rules.earnedGrowth !== 'boolean') ||
+    (rules.trainingFame !== undefined &&
+      typeof rules.trainingFame !== 'boolean') ||
     [
       rules.clashDie,
       rules.refundUncontestedArmor,
@@ -543,9 +549,12 @@ export function sfResolveDraftRound(
       const seat = match.seats[grant.seat]!
       seat.renown += grant.renown
       if (grant.draw === 'training') {
-        if (SF_DRAFT_STATS.some((stat) => seat.stats[stat] < SF_DRAFT_STAT_CAP))
+        if (
+          SF_DRAFT_STATS.some((stat) => seat.stats[stat] < SF_DRAFT_STAT_CAP)
+        ) {
           match.training[grant.seat]! += 1
-        else seat.renown += 1
+          if (match.rules.trainingFame) seat.renown += 1
+        } else seat.renown += 1
       } else if (grant.draw && grant.draw !== 'last-call')
         queueReward(match, grant.seat, grant.draw, outcome.id)
     }
@@ -556,6 +565,31 @@ export function sfResolveDraftRound(
       )
       if (previousTop !== match.lastCall.deck[0])
         for (const preview of match.content.previews) delete preview.lastCall
+    }
+  }
+  // Experimental earned growth: at most one discretionary advancement on
+  // rounds 2, 4 and 6, earned through an actual ordinary reward. A Training
+  // winner already has an upgrade; no double credit or automatic free stat.
+  if (match.rules.earnedGrowth && [2, 4, 6].includes(match.round)) {
+    for (const [index, seat] of match.seats.entries()) {
+      if (
+        seat.form < 3 &&
+        !match.training[index] &&
+        !match.outcomes.some(
+          (outcome) =>
+            outcome.id === 'training' &&
+            outcome.grants.some(
+              (grant) => grant.seat === index && grant.ordinary,
+            ),
+        ) &&
+        match.outcomes.some((outcome) =>
+          outcome.grants.some(
+            (grant) => grant.seat === index && grant.ordinary,
+          ),
+        ) &&
+        SF_DRAFT_STATS.some((stat) => seat.stats[stat] < SF_DRAFT_STAT_CAP)
+      )
+        match.training[index] = 1
     }
   }
   for (const [index, bid] of match.bids.entries()) {

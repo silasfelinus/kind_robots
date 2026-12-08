@@ -3,6 +3,7 @@ import { cardById } from './cards'
 import {
   applyUnchecked,
   legalMoves,
+  moveKey,
   type Game,
   type Move,
   type Position,
@@ -246,6 +247,89 @@ export function chooseChallengeCpuTurn(
     { board, cards: [], mode: 'constructed', cardlessOpponent: true },
     difficulty,
   )
+}
+
+// Campaign advice has complete public information. Rank every underlying move
+// before considering a bounded set of replies; pawn placements must not crowd
+// all later moves out of the ordinary CPU's prefix sample.
+function adviceScore(board: VariantState, seat: Color): number {
+  const position = board.position
+  let material = 0
+  let nonPawn = 0
+  for (const piece of position.b) {
+    const kind = piece.toLowerCase()
+    const value = values[kind] ?? 0
+    material += seat * (colorOf(piece) || 0) * value
+    if (kind !== 'p') nonPawn += value
+  }
+  const own = position.b.indexOf(seat === 1 ? 'K' : 'k')
+  const enemy = position.b.indexOf(seat === 1 ? 'k' : 'K')
+  const distance = Math.max(
+    Math.abs((own & 7) - (enemy & 7)),
+    Math.abs((own >> 4) - (enemy >> 4)),
+  )
+  const edge = (square: number) =>
+    Math.min(square & 7, 7 - (square & 7), square >> 4, 7 - (square >> 4))
+  const conversion =
+    nonPawn <= 1800 && Math.abs(material) >= 400
+      ? Math.sign(material) *
+        (100 - distance * 12 - edge(material > 0 ? enemy : own) * 24)
+      : 0
+  return variantScore(board, seat) + conversion
+}
+
+function adviceCandidates(board: VariantState, actor: Color): RankedTurn[] {
+  const bestByMove = new Map<string, RankedTurn>()
+  for (const turn of turnsAfterCard(board)) {
+    const next = resolveVariantTurn(board, turn).state
+    const mate =
+      variantCheck(next.position, next.position.t as Color, next) &&
+      variantOutcome(next, [])?.kind === 'checkmate'
+    const candidate = {
+      turn,
+      board: next,
+      score: mate ? 1000000 : adviceScore(next, actor),
+    }
+    const key = moveKey(turn.move)
+    const previous = bestByMove.get(key)
+    if (!previous || candidate.score > previous.score)
+      bestByMove.set(key, candidate)
+  }
+  return [...bestByMove.values()].sort((a, b) => b.score - a.score)
+}
+
+export function chooseChallengeAdviceTurn(
+  board: VariantState,
+  history: readonly VariantTurn[],
+): VariantTurn | null {
+  const actor = board.position.t as Color
+  const ranked = adviceCandidates(board, actor)
+  if (!ranked.length) return null
+  if (ranked[0]!.score === 1000000) return ranked[0]!.turn
+  const recent = history.filter((_, index) => index % 2 === 0).slice(-6)
+  let best = ranked[0]!
+  let bestScore = -Infinity
+  const beam = board.scenario === 'pawn-after-move' ? 3 : 6
+  for (const candidate of ranked.slice(0, beam)) {
+    const replies = adviceCandidates(candidate.board, -actor as Color)
+    const worst = !replies.length
+      ? 0
+      : replies[0]!.score === 1000000
+        ? -1000000
+        : -replies[0]!.score
+    const repeated = recent.filter(
+      ({ move }) =>
+        moveKey(move) === moveKey(candidate.turn.move) ||
+        (move.from === candidate.turn.move.to &&
+          move.to === candidate.turn.move.from),
+    ).length
+    const score = candidate.score * 0.25 + worst * 0.75 - repeated * 20
+    if (score > bestScore) {
+      best = candidate
+      bestScore = score
+    }
+  }
+  return best.turn
 }
 
 export function chooseConstructedCpuTurn(

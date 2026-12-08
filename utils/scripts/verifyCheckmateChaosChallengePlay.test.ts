@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { CAMPAIGNS, PUZZLES } from '../checkmateChaos/campaigns'
 import { CARD_PUZZLES } from '../checkmateChaos/campaignExtras'
 import {
+  chooseChallengeAdviceTurn,
   chooseChallengeCpuTurn,
   chooseVariantCpuTurn,
 } from '../checkmateChaos/cpu'
@@ -170,3 +171,30 @@ for (const difficulty of ['easy', 'normal', 'hard'] as const) {
     'success',
   )
 }
+
+// Exercise the new public-information advice against the real authored CPU
+// on every opposing turn, rather than substituting easy self-play after turn 2.
+let advised = startEncounter('royal-shelter')
+while (!advised.result) {
+  const turn =
+    advised.board.position.t === advised.player
+      ? challengeAdvice(advised)
+      : challengeCpuTurn(advised)
+  assert.ok(turn)
+  advised = applyChallengeTurn(advised, turn)
+}
+assert.deepEqual(
+  replayChallenge('story', 'royal-shelter', advised.history),
+  advised,
+)
+console.log(
+  'Authored CPU vs campaign advice:',
+  advised.board.ply,
+  advised.result,
+)
+const exactAdvice = chooseChallengeAdviceTurn(matingPosition.board, [])
+assert.ok(exactAdvice)
+assert.equal(
+  applyChallengeTurn(matingPosition, exactAdvice).result?.outcome,
+  'success',
+)

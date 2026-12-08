@@ -24,7 +24,7 @@ import {
   type VariantState,
   type VariantTurn,
 } from './variantTurns'
-import { chooseChallengeCpuTurn } from './cpu'
+import { chooseChallengeAdviceTurn, chooseChallengeCpuTurn } from './cpu'
 
 type Challenge =
   | { kind: 'story'; encounter: Encounter }
@@ -196,7 +196,7 @@ export function challengeAdvice(state: ChallengeState): VariantTurn | null {
     state.challenge.kind === 'story' &&
     state.challenge.encounter.objective.kind === 'checkmate'
   ) {
-    return chooseChallengeCpuTurn(state.board, 'easy')
+    return chooseChallengeAdviceTurn(state.board, state.history)
   }
   return challengeHint(state)
 }

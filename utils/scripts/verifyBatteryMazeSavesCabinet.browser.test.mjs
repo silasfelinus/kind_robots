@@ -96,8 +96,15 @@ function maze(page) {
 /** What the real store has written to localStorage. */
 function stored(page) {
   return page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key) ?? '{}'),
-    SAVES_KEY,
+    ({ key, slug }) => {
+      const legacy = JSON.parse(localStorage.getItem(key) ?? '{}')
+      const copy = JSON.parse(
+        localStorage.getItem('kr-campaign-slot-guest-' + slug) ?? 'null',
+      )
+      if (!copy) throw new Error('Guest checkpoint was not migrated')
+      return { ...legacy, [slug]: copy.save }
+    },
+    { key: SAVES_KEY, slug: SLUG },
   )
 }
 

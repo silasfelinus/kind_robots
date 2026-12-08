@@ -26,6 +26,7 @@ import {
   radioReadinessLabel,
 } from '../kindRadio/readiness'
 import { RADIO_SEEDS } from '../slimeCity/radio/seeds'
+import { RADIO_VOICES } from '../slimeCity/radio/voices'
 import {
   missingRadioStudioSeeds,
   RADIO_STUDIO_SEEDS_BY_FAMILY,
@@ -33,6 +34,7 @@ import {
 import {
   RADIO_STUDIO_STATIONS,
   radioStudioDefaultStation,
+  radioStudioHostIds,
   radioStudioProjectSlug,
   radioStudioStation,
   radioStudioStations,
@@ -75,6 +77,25 @@ assert.equal(radioStudioDefaultStation('unknown', 'all'), null)
 assert.equal(radioStudioStations('slime-city').length, 6)
 assert.equal(radioStudioProjectSlug('kslm'), 'slime-city')
 assert.equal(radioStudioProjectSlug('kind-fm'), 'kind-radio')
+for (const station of RADIO_STUDIO_STATIONS) {
+  const ids = radioStudioHostIds(station.id, RADIO_VOICES)
+  assert.equal(
+    ids.length,
+    station.id === 'attract-mode'
+      ? 0
+      : station.id === 'bell-town-vs-storm-crows'
+        ? 2
+        : 1,
+    `${station.id}: every hosted station resolves its canon voices`,
+  )
+}
+assert.deepEqual(
+  radioStudioHostIds('bell-town-vs-storm-crows', RADIO_VOICES),
+  ['deacon-clapper', 'gale'],
+)
+assert.deepEqual(radioStudioHostIds('clog-radio', RADIO_VOICES), ['plumber'])
+assert.deepEqual(radioStudioHostIds('kind-spotify', RADIO_VOICES), [])
+assert.deepEqual(radioStudioHostIds('missing-station', RADIO_VOICES), [])
 assert.deepEqual(RADIO_STUDIO_SEEDS_BY_FAMILY['slime-city'], RADIO_SEEDS)
 const studioSeeds = missingRadioStudioSeeds(new Set())
 assert.equal(

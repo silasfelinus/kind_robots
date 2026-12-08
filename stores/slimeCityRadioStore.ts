@@ -15,6 +15,7 @@ import {
 } from '~/utils/kindRadio/stations'
 import {
   radioStudioDefaultStation,
+  radioStudioHostIds,
   radioStudioStation,
   radioStudioStations,
 } from '~/utils/kindRadio/studio'
@@ -227,8 +228,7 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
     }
     const stationInfo = radioStudioStation(station)
     const stationName = stationInfo?.name ?? station
-    const host = voices.value.find((card) => card.name === stationInfo?.host)
-    const speaker = host?.id ?? (station === 'kslm' ? 'mother-static' : '')
+    const [speaker] = radioStudioHostIds(station, voices.value)
     const doc: RadioEntryDoc =
       kind === 'song'
         ? {

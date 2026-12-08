@@ -1,3 +1,4 @@
+import type { RadioVoiceCard } from '../slimeCity/radio/voices'
 import type { KindRadioStation } from './stations'
 import { KIND_RADIO_FAMILIES, KIND_RADIO_STATIONS } from './stations'
 
@@ -33,4 +34,23 @@ export function radioStudioProjectSlug(station: string): string {
   return radioStudioStation(station)?.family === 'slime-city'
     ? 'slime-city'
     : 'kind-radio'
+}
+
+/** Host labels are editorial copy; composite and hostless stations are explicit. */
+export function radioStudioHostIds(
+  stationId: string,
+  voices: readonly Pick<RadioVoiceCard, 'id' | 'name'>[],
+): string[] {
+  const station = radioStudioStation(stationId)
+  if (!station || stationId === 'attract-mode') return []
+  const names =
+    stationId === 'bell-town-vs-storm-crows'
+      ? ['Deacon Clapper', 'Gale']
+      : stationId === 'clog-radio'
+        ? ['The Plumber']
+        : [station.host]
+  return names.flatMap((name) => {
+    const voice = voices.find((card) => card.name === name)
+    return voice ? [voice.id] : []
+  })
 }

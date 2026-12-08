@@ -77,9 +77,9 @@
           />
           <div class="flex flex-wrap items-center justify-center gap-2">
             <button
+              v-if="preview.game"
               type="button"
               class="btn btn-sm"
-              :disabled="!preview.game"
               @click="view = 'board'"
             >
               Continue
@@ -114,7 +114,7 @@
               constructed.draft
                 ? 'draft'
                 : constructed.mode === 'roguelite'
-                  ? 'Continue solo run'
+                  ? 'solo run'
                   : constructed.mode === 'shared'
                     ? 'Shared'
                     : 'Constructed'
@@ -220,7 +220,7 @@
             {{ preview.mode === '960' ? 'Chess960' : 'Classic' }}
           </button>
           <p class="text-xs opacity-70">
-            Online friend matches are not available in this private build.
+            For private friend matches, choose Online battles from the launcher.
           </p>
         </div>
       </section>
@@ -536,7 +536,7 @@ const allModeChoices = [
   {
     id: 'roguelite',
     label: 'Solo roguelite',
-    artPath: '/images/checkmate-chaos/encounters/sugar-crown.webp',
+    artPath: '/images/checkmate-chaos/encounters/royal-shelter.webp',
     fallback: '/images/chessweeper/sugarbomb-kingdom.webp',
     hint: 'Build a run deck · branching bosses',
   },

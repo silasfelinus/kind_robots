@@ -1,9 +1,5 @@
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
-import {
-  sfCityView,
-  sfNewCityGame,
-  type SfCityGame,
-} from './cityGame'
+import { sfCityView, sfNewCityGame, type SfCityGame } from './cityGame'
 import { sfApplyCityEvent, type SfCityEvent } from './citySave'
 import { sfAdvanceRelationships } from './cityRelationships'
 import { SF_NPC_DECK } from './deck'
@@ -55,7 +51,8 @@ export const SF_LEGACY_NODES = [
 
 export type SfLegacyNodeId = (typeof SF_LEGACY_NODES)[number]['id']
 type Node = (typeof SF_LEGACY_NODES)[number]
-export type SfLegacyEnding = 'city-lost' | 'hero-icon' | 'villain-icon' | 'wild-card'
+export type SfLegacyEnding =
+  'city-lost' | 'hero-icon' | 'villain-icon' | 'wild-card'
 export interface SfLegacyReceipt {
   node: SfLegacyNodeId
   boss: SignaturePowerId
@@ -123,7 +120,9 @@ function chapterGame(
       }
       game.match.cast.roles[0] = structuredClone(old.match.cast.roles[0]!)
       const held = new Set(roles.map((role) => role.npc))
-      game.match.cast.deck = game.match.cast.deck.filter((npc) => !held.has(npc))
+      game.match.cast.deck = game.match.cast.deck.filter(
+        (npc) => !held.has(npc),
+      )
       sfAdvanceRelationships(game.match, game.relationships)
     }
     return game
@@ -131,7 +130,10 @@ function chapterGame(
   throw new Error('No eligible Legacy antagonist')
 }
 
-export function sfNewLegacyRun(seed: number, hero: SignaturePowerId): SfLegacyRun {
+export function sfNewLegacyRun(
+  seed: number,
+  hero: SignaturePowerId,
+): SfLegacyRun {
   if (
     !Number.isSafeInteger(seed) ||
     seed < 0 ||
@@ -179,7 +181,10 @@ export function sfLegacyEvent(run: SfLegacyRun, event: SfCityEvent): boolean {
   return true
 }
 
-export function sfLegacyChoose(run: SfLegacyRun, next: SfLegacyNodeId): boolean {
+export function sfLegacyChoose(
+  run: SfLegacyRun,
+  next: SfLegacyNodeId,
+): boolean {
   const options: readonly SfLegacyNodeId[] = nodeFor(run.node).next
   if (
     run.ending ||

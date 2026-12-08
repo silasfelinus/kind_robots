@@ -803,7 +803,9 @@ for (const middle of ['spotlight', 'underworld'] as const) {
       playLegacyChapter(run)
       const previous = structuredClone(run.game.match.seats[0]!)
       const roles = structuredClone(run.game.match.cast.roles[0]!)
-      const signatures = structuredClone(run.game.match.signatureSlots.active[0]!)
+      const signatures = structuredClone(
+        run.game.match.signatureSlots.active[0]!,
+      )
       assert.equal(sfLegacyView(run).choices.length, 2)
       assert.equal(sfLegacyChoose(run, 'opening'), false)
       assert.ok(sfLegacyChoose(run, next))

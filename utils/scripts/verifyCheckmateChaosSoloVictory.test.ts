@@ -68,7 +68,10 @@ function play(run: SoloRun): SoloRun {
       const cardAware = chooseConstructedCpuTurn(view, 'hard')
       turn = cardAware?.card
         ? cardAware
-        : chooseChallengeAdviceTurn(match.board, history.slice(-match.board.ply)) ?? cardAware
+        : (chooseChallengeAdviceTurn(
+            match.board,
+            history.slice(-match.board.ply),
+          ) ?? cardAware)
     }
   } else turn = chooseConstructedCpuTurn(view, runDifficulty(run))
   assert.ok(turn, 'live match has a legal turn')

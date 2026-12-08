@@ -90,7 +90,8 @@ function soloEncounter(run: SoloRun, encounter: Encounter): Encounter {
   return {
     ...encounter,
     fen,
-    opening: 'Break the opposing defenses with your evolving deck. ' +
+    opening:
+      'Break the opposing defenses with your evolving deck. ' +
       (encounter.scenario === 'alternate-destination'
         ? 'Alternate destination colors.'
         : encounter.scenario === 'pawn-after-move'
@@ -114,7 +115,8 @@ export function runEncounter(run: SoloRun): Encounter {
     }
   if (run.round === 1 && run.route)
     return soloEncounter(run, chosen.chapters[run.route === 'safe' ? 2 : 3])
-  if (run.round === 2 && run.route) return soloEncounter(run, chosen.chapters[4])
+  if (run.round === 2 && run.route)
+    return soloEncounter(run, chosen.chapters[4])
   throw new Error('Invalid run route')
 }
 
@@ -138,16 +140,30 @@ function roundSeed(run: SoloRun) {
 function beginBattle(run: SoloRun): SoloRun {
   const encounter = runEncounter(run)
   const legacyEnemy = STARTER_DECKS[run.round % STARTER_DECKS.length]!.cards
-  const defense = ['pawn-guard', 'rook-guard', 'bishop-guard', 'knight-guard', 'side-step', 'backstep']
+  const defense = [
+    'pawn-guard',
+    'rook-guard',
+    'bishop-guard',
+    'knight-guard',
+    'side-step',
+    'backstep',
+  ]
   // Avoid the recycling reinforcement swarm that overwhelmed every V1 route.
   // The CPU still plays real legal cards, with escalating options/difficulty.
-  const enemy = run.config.version === 1 || run.round === 0
-    ? legacyEnemy.slice(0, run.round === 0 ? 6 : run.round === 1 ? 12 : 15)
-    : run.round === 2
-      ? [...defense, 'pawn-parade', 'clear-the-air', 'court-dance', 'horse-trade']
-      : run.route === 'bold'
-        ? [...defense, 'pawn-parade', 'clear-the-air']
-        : defense
+  const enemy =
+    run.config.version === 1 || run.round === 0
+      ? legacyEnemy.slice(0, run.round === 0 ? 6 : run.round === 1 ? 12 : 15)
+      : run.round === 2
+        ? [
+            ...defense,
+            'pawn-parade',
+            'clear-the-air',
+            'court-dance',
+            'horse-trade',
+          ]
+        : run.route === 'bold'
+          ? [...defense, 'pawn-parade', 'clear-the-air']
+          : defense
   const match = createSoloRunBattle({
     initialFen: encounter.fen,
     scenario: encounter.scenario ?? null,

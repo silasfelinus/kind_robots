@@ -318,7 +318,14 @@
             <button
               class="sf-ghost"
               type="button"
-              :disabled="!selected || left <= 0"
+              :disabled="
+                !selected ||
+                left <= 0 ||
+                (!currentAllocation &&
+                  allocations.length >= cityView.rules.maxLocations) ||
+                (city.match.threats[selected]?.destroyed &&
+                  !cityView.seats[active]?.accessOverride)
+              "
               @click="change(1, 0)"
             >
               + token
@@ -340,7 +347,11 @@
               + armor
             </button>
             <span class="sf-t-xs"
-              >{{ left }} tokens · {{ armorLeft }} armor left</span
+              >{{ left }} tokens · {{ armorLeft }} armor left ·
+              {{ allocations.length }}/{{
+                cityView.rules.maxLocations
+              }}
+              locations</span
             >
             <button
               v-for="power in cityView.bidPowers.filter(
@@ -443,25 +454,53 @@
             >
               {{ option.title }} · {{ option.label }}
             </button>
-            <button
-              v-for="option in cityView.gadgetOptions"
-              :key="'use-' + option.id"
-              class="sf-ghost sf-t-xs"
-              type="button"
-              :title="option.ability"
-              @click="act(option.command)"
+            <details
+              v-if="cityView.gear.length"
+              class="relative"
+              data-testid="superfamous-support-market"
             >
-              Use {{ option.title }}
-            </button>
-            <button
-              v-for="id in cityView.gear"
-              :key="id"
-              class="sf-ghost sf-t-xs"
-              type="button"
-              @click="act({ type: 'redeem', card: id })"
-            >
-              Redeem {{ gadgetName(id) }} · +{{ gadgetRedemption(id) }} Armor
-            </button>
+              <summary class="sf-ghost sf-t-xs cursor-pointer">
+                Gadgets · {{ cityView.gear.length }}
+              </summary>
+              <div
+                class="sf-panel absolute bottom-full left-0 z-30 w-64 max-w-[85vw] max-h-[45vh] overflow-y-auto p-2"
+                aria-label="Your gadgets"
+              >
+                <p class="sf-t-xs">
+                  Use the ability or redeem the card for armor. Either action
+                  consumes it.
+                </p>
+                <article
+                  v-for="id in cityView.gear"
+                  :key="id"
+                  class="border-t border-current/20 py-1"
+                >
+                  <p class="sf-display sf-t-sm">{{ gadgetName(id) }}</p>
+                  <p class="sf-t-xs">{{ gadgetAbility(id) }}</p>
+                  <div class="flex flex-wrap gap-1">
+                    <button
+                      class="sf-ghost sf-t-xs"
+                      type="button"
+                      :disabled="
+                        !cityView.gadgetOptions.some(
+                          (option) => option.id === id,
+                        )
+                      "
+                      @click="act({ type: 'gadget', card: id })"
+                    >
+                      Use ability
+                    </button>
+                    <button
+                      class="sf-ghost sf-t-xs"
+                      type="button"
+                      @click="act({ type: 'redeem', card: id })"
+                    >
+                      Redeem · +{{ gadgetRedemption(id) }} Armor
+                    </button>
+                  </div>
+                </article>
+              </div>
+            </details>
             <button
               v-for="role in cityView.cast[active]?.roles"
               :key="role.role"
@@ -886,6 +925,9 @@ const gadgetRedemption = (id: string) =>
   SF_GADGET_DECK.find((card) => card.id === id)?.redemption ?? 0
 const gadgetName = (id: string) =>
   SF_GADGET_DECK.find((card) => card.id === id)?.title ?? id
+const gadgetAbility = (id: string) =>
+  SF_GADGET_DECK.find((card) => card.id === id)?.ability ??
+  'Ability unavailable.'
 function name(index: number) {
   const id = cityView.value?.cast[index]?.player
   return id ? sfNpc(id).alias : 'Player ' + (index + 1)

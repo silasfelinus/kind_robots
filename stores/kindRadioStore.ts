@@ -30,8 +30,9 @@ import {
   rememberKindRadioStation,
   type KindRadioPrefs,
 } from '~/utils/kindRadio/tuning'
+import { kindRadioArtUrl, kindRadioWorldKey } from '~/utils/kindRadio/art'
 import {
-  spotifyFallbackCard,
+  spotifyCard as spotifyEmbedCard,
   type KindRadioSpotifyCard,
 } from '~/utils/kindRadio/spotify'
 import {
@@ -42,7 +43,7 @@ import {
 } from '~/utils/slimeCity/radio/tuner'
 
 export type KindRadioStatus =
-  'idle' | 'loading' | 'playing' | 'paused' | 'signin' | 'empty' | 'error'
+  'idle' | 'loading' | 'playing' | 'paused' | 'empty' | 'error'
 
 const SILENT_WAV =
   'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
@@ -57,9 +58,10 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   const nowPlaying = ref<TunerEntry | null>(null)
   const panelOpen = ref(false)
   const pageClaims = ref(0)
-  const spotifyCards = ref<Record<string, KindRadioSpotifyCard>>({})
   const spotifyActive = ref(false)
   const initialized = ref(false)
+  /** Painted art: art key (station id or world-<family>) to ArtImage id. */
+  const art = ref<Record<string, number>>({})
 
   let audio: HTMLAudioElement | null = null
   let audioUrl: string | null = null
@@ -67,6 +69,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   let turn = 0
   let failures = 0
   let entriesLoad: Promise<boolean> | null = null
+  let artLoad: Promise<void> | null = null
 
   const tuned = computed<KindRadioStation | null>(() =>
     kindRadioStation(tunedId.value),
@@ -102,10 +105,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   const spotifyCard = computed<KindRadioSpotifyCard | null>(() => {
     const station = tuned.value
     if (station?.source !== 'spotify' || !station.spotifyPlaylist) return null
-    return (
-      spotifyCards.value[station.id] ??
-      spotifyFallbackCard(station.spotifyPlaylist)
-    )
+    return spotifyEmbedCard(station.spotifyPlaylist)
   })
 
   function readPrefs(): KindRadioPrefs {
@@ -133,6 +133,33 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     initialized.value = true
     prefs.value = readPrefs()
     tunedId.value = kindRadioDefaultStation(routeFamily.value, prefs.value)
+  }
+
+  /** Fetch the finished paintings; a render that lands later shows on reopen. */
+  function loadArt(force = false): Promise<void> {
+    if (force) artLoad = null
+    artLoad ??= performFetch<{ art: Record<string, number> }>(
+      '/api/kind-radio/art',
+      {},
+      1,
+      15_000,
+    ).then((response) => {
+      if (response.success && response.data?.art) art.value = response.data.art
+      else artLoad = null
+    })
+    return artLoad
+  }
+
+  /** The painted card for a station, or '' while it is still rendering. */
+  function stationArt(stationId: string | null | undefined): string {
+    return stationId ? kindRadioArtUrl(art.value[stationId]) : ''
+  }
+
+  /** The painted world banner for a family, or ''. */
+  function worldArt(familyId: string | null | undefined): string {
+    return familyId
+      ? kindRadioArtUrl(art.value[kindRadioWorldKey(familyId)])
+      : ''
   }
 
   /** The page changed: follow its family unless something is playing. */
@@ -182,8 +209,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   }
 
   function loadEntries(): Promise<boolean> {
-    const user = useUserStore()
-    if (!user.isLoggedIn) return Promise.resolve(false)
     entriesLoad ??= performFetch<{ entries: TunerEntry[] }>(
       '/api/kind-radio/tune',
       {},
@@ -201,18 +226,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
       return true
     })
     return entriesLoad
-  }
-
-  async function loadSpotify(station: KindRadioStation): Promise<void> {
-    if (spotifyCards.value[station.id]) return
-    const response = await performFetch<KindRadioSpotifyCard>(
-      `/api/kind-radio/spotify?station=${encodeURIComponent(station.id)}`,
-      {},
-      1,
-      10_000,
-    )
-    if (!response.success || !response.data) return
-    spotifyCards.value = { ...spotifyCards.value, [station.id]: response.data }
   }
 
   function setMediaSession(entry: TunerEntry): void {
@@ -238,10 +251,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     const current = ++turn
     const station = tuned.value
     if (!station || station.source !== 'generated') return
-    if (!useUserStore().isLoggedIn) {
-      status.value = 'signin'
-      return
-    }
     status.value = 'loading'
     if (!(await loadEntries())) {
       if (current === turn) status.value = 'error'
@@ -322,7 +331,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     if (station.source === 'spotify') {
       spotifyActive.value = true
       status.value = 'idle'
-      void loadSpotify(station)
       return
     }
     spotifyActive.value = false
@@ -335,7 +343,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     if (!station) return
     if (station.source === 'spotify') {
       spotifyActive.value = true
-      void loadSpotify(station)
       return
     }
     if (audio && audioUrl && status.value === 'paused') {
@@ -434,7 +441,11 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     listening,
     hidden,
     spotifyCard,
+    art,
     initialize,
+    loadArt,
+    stationArt,
+    worldArt,
     followRoute,
     tune,
     resume,

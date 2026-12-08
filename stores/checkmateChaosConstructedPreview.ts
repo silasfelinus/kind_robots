@@ -1,5 +1,19 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
+import { performFetch } from '~/stores/utils'
+import {
+  SOLO_RUN_SAVE_KEY,
+  runDeviceKey,
+  encodeRunSave,
+  decodeRunSave,
+} from '~/utils/checkmateChaos/rogueliteSave'
+import { gameSaveBySlug } from '~/utils/gameSaves/registry'
+import {
+  GAME_SAVE_KIND,
+  GAME_SAVE_VERSION,
+  parseGameSave,
+  type GameSaveEnvelope,
+} from '~/utils/gameSaves/envelope'
 import { CAMPAIGNS } from '~/utils/checkmateChaos/campaigns'
 import {
   RUN_VERSION,
@@ -77,11 +91,30 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       () => mode.value !== 'roguelite' || run.value?.stage === 'battle',
     )
     const user = useUserStore()
+    const runAccount = computed(() => {
+      const id = user.authenticatedUserId
+      return typeof id === 'number' && id > 0 && id !== 10 ? id : null
+    })
+    const runSaveBusy = ref(false)
+    const runSaveRead = ref(false)
+    const runSaveMessage = ref('')
+    const remoteRun = shallowRef<SoloRun | null>(null)
+    const runRevision = ref<number | null>(null)
+    let runSaveEnvelope: GameSaveEnvelope | null = null
+    let runSaveGeneration = 0
     watch(
       () => user.authenticatedUserId,
       () => {
+        runSaveGeneration++
         if (mode.value === 'roguelite') reset()
         run.value = null
+        remoteRun.value = null
+        runSaveEnvelope = null
+        runRevision.value = null
+        runSaveRead.value = false
+        runSaveBusy.value = false
+        runSaveMessage.value = ''
+        if (mode.value === 'roguelite' && import.meta.client) restoreDeviceRun()
       },
       { flush: 'sync' },
     )
@@ -285,13 +318,157 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       handoff.value = false
     }
 
+    function persistDeviceRun() {
+      if (!import.meta.client || runAccount.value === null) return
+      try {
+        const key = runDeviceKey(runAccount.value)
+        if (run.value) localStorage.setItem(key, encodeRunSave(run.value))
+        else localStorage.removeItem(key)
+      } catch {
+        runSaveMessage.value =
+          'Device checkpoint unavailable. Save to your account.'
+      }
+    }
+
+    function restoreDeviceRun() {
+      if (!import.meta.client || run.value || runAccount.value === null) return
+      try {
+        const text = localStorage.getItem(runDeviceKey(runAccount.value))
+        if (text) adoptRun(decodeRunSave(text))
+      } catch {
+        runSaveMessage.value =
+          'Device checkpoint is incompatible. Check your account copy.'
+      }
+    }
+
+    async function readRunSave() {
+      if (!import.meta.client || runAccount.value === null || runSaveBusy.value)
+        return
+      const generation = runSaveGeneration
+      const spec = gameSaveBySlug('checkmate-chaos')!
+      runSaveBusy.value = true
+      runSaveRead.value = false
+      remoteRun.value = null
+      runSaveEnvelope = null
+      try {
+        const reply = await performFetch<{
+          save: unknown
+          revision: number | null
+        }>('/api/game-saves/checkmate-chaos', { cache: 'no-store' })
+        if (generation !== runSaveGeneration) return
+        if (!reply.success || !reply.data)
+          throw new Error('Account save unavailable')
+        const envelope = reply.data.save
+          ? parseGameSave(spec, reply.data.save)
+          : null
+        const revision = reply.data.revision
+        if (
+          !(
+            revision === null ||
+            (Number.isSafeInteger(revision) && revision >= 0)
+          ) ||
+          Boolean(envelope) !== (revision !== null)
+        )
+          throw new Error('Invalid account revision')
+        const text = envelope?.data[SOLO_RUN_SAVE_KEY]
+        const restored = text ? decodeRunSave(text) : null
+        runSaveEnvelope = envelope
+        runRevision.value = revision
+        remoteRun.value = restored
+        runSaveRead.value = true
+        runSaveMessage.value = restored
+          ? 'Account run available. Choose which copy to keep.'
+          : 'No account run yet.'
+        if (restored && !run.value && mode.value === 'roguelite') {
+          adoptRun(restored)
+          runSaveMessage.value = 'Account run restored.'
+        }
+      } catch {
+        if (generation === runSaveGeneration)
+          runSaveMessage.value =
+            'Account run unavailable or incompatible. Device progress unchanged.'
+      } finally {
+        if (generation === runSaveGeneration) runSaveBusy.value = false
+      }
+    }
+
+    async function saveRunNow() {
+      const current = run.value
+      if (
+        !current ||
+        !runSaveRead.value ||
+        runSaveBusy.value ||
+        runAccount.value === null
+      )
+        return
+      const generation = runSaveGeneration
+      runSaveBusy.value = true
+      try {
+        const save = parseGameSave(gameSaveBySlug('checkmate-chaos')!, {
+          kind: GAME_SAVE_KIND,
+          version: GAME_SAVE_VERSION,
+          game: 'checkmate-chaos',
+          savedAt: new Date().toISOString(),
+          data: {
+            ...runSaveEnvelope?.data,
+            [SOLO_RUN_SAVE_KEY]: encodeRunSave(current),
+          },
+        })
+        const reply = await performFetch<{ revision: number }>(
+          '/api/game-saves/checkmate-chaos',
+          {
+            method: 'PUT',
+            body: JSON.stringify({ save, expectedRevision: runRevision.value }),
+          },
+        )
+        if (generation !== runSaveGeneration) return
+        if (reply.status === 409) {
+          runSaveRead.value = false
+          remoteRun.value = null
+          runSaveMessage.value =
+            'Another device saved first. Check the account copy before replacing it.'
+          return
+        }
+        if (!reply.success || !Number.isSafeInteger(reply.data?.revision))
+          throw new Error('Account save unavailable')
+        runSaveEnvelope = save
+        runRevision.value = reply.data!.revision
+        remoteRun.value = current
+        runSaveMessage.value = 'Run saved to your account.'
+      } catch {
+        if (generation === runSaveGeneration) {
+          runSaveRead.value = false
+          runSaveMessage.value =
+            'Save not confirmed. Device progress unchanged; check the account again.'
+        }
+      } finally {
+        if (generation === runSaveGeneration) runSaveBusy.value = false
+      }
+    }
+
+    function useAccountRun() {
+      if (
+        !remoteRun.value ||
+        !runSaveRead.value ||
+        runSaveBusy.value ||
+        mode.value !== 'roguelite'
+      )
+        return
+      cancelCpu()
+      adoptRun(remoteRun.value)
+      runSaveMessage.value = 'Account run restored.'
+    }
+
     function adoptRun(next: SoloRun) {
       run.value = next
       match.value = next.match
       opponent.value = 'cpu'
       difficulty.value = runDifficulty(next)
       handoff.value = false
+      runWorld.value = next.config.worldId
+      runSeed.value = next.config.seed
       clearSelection()
+      persistDeviceRun()
     }
 
     function startRun() {
@@ -344,6 +521,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         return
       reset()
       run.value = null
+      persistDeviceRun()
     }
 
     function canRunReward(command: SoloRunCommand) {
@@ -488,7 +666,11 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     function openMode(next: 'constructed' | 'shared' | 'roguelite') {
       if (mode.value !== next) reset()
       mode.value = next
-      if (next === 'roguelite' && run.value) adoptRun(run.value)
+      if (next === 'roguelite') {
+        if (run.value) adoptRun(run.value)
+        else restoreDeviceRun()
+        if (!runSaveRead.value) void readRunSave()
+      }
     }
 
     function chooseCard(id: string) {
@@ -619,6 +801,14 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       runWorld,
       runSeed,
       runProjection,
+      runAccount,
+      runSaveBusy,
+      runSaveRead,
+      runSaveMessage,
+      remoteRun,
+      readRunSave,
+      saveRunNow,
+      useAccountRun,
       runAction,
       retryRun,
       newRunSetup,

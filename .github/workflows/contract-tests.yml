@@ -66,6 +66,9 @@ jobs:
       - name: Memory Dungeon first overworld reachability and save contract
         run: npx tsx utils/scripts/verifyMemoryWorld.test.ts
 
+      - name: Memory Dungeon profile, difficulty, companion levels and New Game+ contract
+        run: npx tsx utils/scripts/verifyMemoryProfile.test.ts
+
       - name: Memory Dungeon Reimaginer reality and finale route contract
         run: npx tsx utils/scripts/verifyMemoryReimaginer.test.ts
 

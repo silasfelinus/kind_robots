@@ -160,7 +160,7 @@ const doc = normalizeMusicVideoDoc({
   assert.equal(request.durationSeconds, 90)
   assert.equal(request.bpm, 110)
   assert.equal(request.seed, 7)
-  assert.equal(request.isPublic, false)
+  assert.equal(request.isPublic, true, 'songs are public (Silas, 2026-12-08)')
 
   const instrumental = normalizeMusicVideoDoc({
     ...doc,
@@ -203,7 +203,7 @@ console.log(
     engine: 'acestep',
     media: 'audio',
     save: {
-      isPublic: false,
+      isPublic: true,
       isMature: false,
       designer: 'Music Video',
       artCollectionIds: [],

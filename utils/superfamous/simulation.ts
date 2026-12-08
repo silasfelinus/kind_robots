@@ -56,6 +56,8 @@ export const SF_EXPERIMENT_VARIANTS = [
   { id: 'per-seat-neglect', rules: { neglectMode: 'per-seat' } },
   { id: 'earned-growth', rules: { earnedGrowth: true } },
   { id: 'training-fame', rules: { trainingFame: true } },
+  { id: 'finale-target-four', rules: { finaleTarget: 4 } },
+  { id: 'finale-target-six', rules: { finaleTarget: 6 } },
   {
     id: 'growth-and-training-fame',
     rules: { earnedGrowth: true, trainingFame: true },
@@ -219,7 +221,7 @@ export function sfRunExperiment(
   startSeed = 1,
   edition: SfContentEdition = 1,
   policy: SfSimulationPolicy = 'experiment',
-  revision: SfCpuRevision = 'tuned',
+  revision: SfCpuRevision = 'competitive',
 ) {
   if (
     !Number.isSafeInteger(games) ||
@@ -231,7 +233,7 @@ export function sfRunExperiment(
     ![2, 3, 4].includes(seats) ||
     ![1, 2, 3, 4, 5, 6, 7, 8].includes(edition) ||
     (policy !== 'experiment' && !SF_CPU_DIFFICULTIES.includes(policy)) ||
-    !['original', 'tuned'].includes(revision)
+    !['original', 'tuned', 'competitive'].includes(revision)
   )
     throw new Error('Invalid experiment configuration')
   const appearances = counter(SF_BOT_STYLES)
@@ -269,6 +271,9 @@ export function sfRunExperiment(
   let contestedClaims = 0
   let comebackWins = 0
   let villainWins = 0
+  let finaleContribution = 0
+  let finaleThreshold = 0
+  const finalPressure = Array.from({ length: 9 }, () => 0)
   let emptyRounds = 0
   let noConflictRounds = 0
   let psychicWindows = 0
@@ -474,6 +479,9 @@ export function sfRunExperiment(
     for (const stat of highest) leadingAttributes[stat] += 1 / highest.length
     if (!leaders.includes(winner)) comebackWins += 1
     if (game.finale.villainFirst) villainWins += 1
+    finaleContribution += game.finale.total
+    finaleThreshold += game.finale.threshold
+    finalPressure[game.villain.pressure]! += 1
     for (let seat = 0; seat < seats; seat += 1) {
       const player = game.match.seats[seat]!
       if (player.form >= 2) formTwo[styles[seat]!] += 1
@@ -514,6 +522,9 @@ export function sfRunExperiment(
     contestedClaims,
     comebackWins,
     villainWins,
+    finaleContribution,
+    finaleThreshold,
+    finalPressure,
     emptyRounds,
     noConflictRounds,
     psychicWindows,

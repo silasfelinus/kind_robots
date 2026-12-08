@@ -26,9 +26,7 @@ export interface SfAsyncMatch {
 }
 
 function phase(game: SfCityGame) {
-  return sfCityView(game, null).psychic.reading
-    ? 'read'
-    : game.match.phase
+  return sfCityView(game, null).psychic.reading ? 'read' : game.match.phase
 }
 
 function restore(match: SfAsyncMatch) {
@@ -169,10 +167,7 @@ export function sfAsyncSubmit(
     next = sfParseCitySave(
       JSON.stringify({
         ...current.save,
-        events: [
-          ...current.save.events,
-          { type: 'command', seat, command },
-        ],
+        events: [...current.save.events, { type: 'command', seat, command }],
       }),
     )
   } catch {

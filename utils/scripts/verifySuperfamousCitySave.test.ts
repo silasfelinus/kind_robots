@@ -313,7 +313,10 @@ const seal = {
 assert.equal(sfAsyncSubmit(initial, 303, 0, seal, 1001), null)
 assert.equal(sfAsyncSubmit(initial, 101, 1, seal, 1001), null)
 assert.equal(sfAsyncSubmit(initial, 101, 0, { type: 'resolve' }, 1001), null)
-assert.equal(sfAsyncSubmit(initial, 101, 0, { type: 'read-timeout' }, 1001), null)
+assert.equal(
+  sfAsyncSubmit(initial, 101, 0, { type: 'read-timeout' }, 1001),
+  null,
+)
 assert.equal(sfAsyncSubmit(initial, 101, 0, seal, initial.deadline), null)
 assert.equal(sfAsyncExpire(initial, 0, initial.deadline - 1), null)
 const one = sfAsyncSubmit(initial, 101, 0, seal, 1001)!
@@ -358,7 +361,13 @@ const readBid = {
   ...seal,
   readTarget: 1,
 }
-const noRead = sfAsyncSubmit(online, 101, online.revision, seal, one.deadline + 3)!
+const noRead = sfAsyncSubmit(
+  online,
+  101,
+  online.revision,
+  seal,
+  one.deadline + 3,
+)!
 online = sfAsyncSubmit(online, 101, online.revision, readBid, one.deadline + 3)!
 assert.deepEqual(sfAsyncView(online, 202), sfAsyncView(noRead, 202))
 online = sfAsyncSubmit(
@@ -375,7 +384,13 @@ assert.deepEqual(sfAsyncView(online, 101)?.game.psychic.read?.snapshot, [
 ])
 assert.equal(sfAsyncView(online, 101)?.game.bids[1], null)
 assert.equal(
-  sfAsyncSubmit(online, 202, online.revision, { type: 'read-adjust', move: null }, one.deadline + 5),
+  sfAsyncSubmit(
+    online,
+    202,
+    online.revision,
+    { type: 'read-adjust', move: null },
+    one.deadline + 5,
+  ),
   null,
 )
 online = sfAsyncExpire(online, online.revision, online.deadline)!

@@ -49,7 +49,7 @@ try {
             path: path.join(shots, name + '-' + width + '-' + seats + '.png'),
           })
       }
-      for (const station of [3, 4, 5]) {
+      for (const station of [3, 4, 5, 6]) {
         const deckCount = await page.evaluate((station) => {
           const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
           game.startStation(station)
@@ -73,8 +73,21 @@ try {
           await snapshot('station-' + station + '-deck-' + deck)
         }
         for (const phase of [1, 2, 3]) {
-          await page.evaluate((phase) => {
+          await page.evaluate(({ phase, station }) => {
             const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+            if (station === 6) {
+              game.placeMumble(phase)
+              game.mops.forEach((me, i) => {
+                const deck = phase === 3 ? 0 : i % 3
+                const boss = game.decks[deck].bosses.find((b) => b.kind === 'queenMumble')
+                me.deck = deck
+                me.x = boss.x - 65
+                me.y = 206
+                me.camX = Math.max(0, me.x - 150)
+                me.ride = null
+              })
+              return
+            }
             const deck = game.decks.findIndex((d) => d.room?.kind === 'boss')
             const boss = game.decks[deck].bosses[0]
             boss.phase = phase
@@ -85,7 +98,7 @@ try {
             me.camX = Math.max(0, me.x - 150)
             me.facing = 1
             game.use(deck)
-          }, phase)
+          }, { phase, station })
           await snapshot('station-' + station + '-queen-' + phase)
         }
         await page.evaluate(() => {
@@ -111,6 +124,25 @@ try {
           ),
         )
         await snapshot('station-' + station + '-infestation-map')
+      }
+      await page.evaluate(() => {
+        const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+        game.terrarium = { page: 0 }
+      })
+      for (let i = 0; i < 12; i++) {
+        await page.evaluate((page) => {
+          const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+          game.terrarium.page = page
+        }, i)
+        await snapshot('terrarium-' + i)
+      }
+      for (const complete of [false, true]) {
+        await page.evaluate((complete) => {
+          const game = window.__sweeps.filter((e) => !e.demo).at(-1).game
+          game.terrarium = null
+          game.ending = { complete, ticks: 0 }
+        }, complete)
+        await snapshot(complete ? 'true-ending' : 'ending')
       }
       assert.deepEqual(errors, [])
     } finally {

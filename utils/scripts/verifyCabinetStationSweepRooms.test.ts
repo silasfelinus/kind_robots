@@ -19,7 +19,7 @@ import {
   MOTHER_GLOOP,
   NEST_MOTHER,
 } from '../arcade/stationSweep/bosses'
-import { MIMIC, type Family } from '../arcade/stationSweep/critters'
+import { FAMILY_NAMES, FAMILIES, MIMIC, type Family } from '../arcade/stationSweep/critters'
 import { emptyKit } from '../arcade/stationSweep/locker'
 import { readStationSave, type StationSave } from '../arcade/stationSweep/save'
 import {
@@ -1135,4 +1135,55 @@ console.log('verifyCabinetStationSweepRooms: ok')
   assert.equal(probe.mumblePhase, 4)
   assert.ok(inner.decks.every((d) => d.bosses.every((b) => b.kind !== 'queenMumble')))
   game.render(g2d)
+}
+
+// Script the entire campaign's completion transitions, then check both ending branches.
+{
+  const { game, inner } = make(109)
+  const p = inner as unknown as {
+    use(d: number): void
+    checkClean(): void
+    leaveStation(): void
+    launch(): void
+    clearedMask: number
+    species: Partial<Record<Family, number>>
+    ending: { complete: boolean } | null
+    terrarium: { page: number } | null
+    shift: number
+    finishOrbit(): void
+  }
+  for (let station = 1; station <= 6; station++) {
+    assert.equal(game.level, station)
+    for (const d of inner.decks) {
+      d.critters = []
+      d.sacs = []
+      d.bosses = []
+      d.clean = true
+      d.goo = 0
+    }
+    p.use(0)
+    p.checkClean()
+    p.leaveStation()
+    if (station < 6) p.launch()
+  }
+  assert.equal(p.clearedMask, 63)
+  assert.equal(p.ending?.complete, false)
+  game.render(g2d)
+  const save = readStationSave(game.save)
+  assert.equal(save?.station, 1)
+  assert.equal(save?.shift, 1)
+  const next = make(110, 1, save)
+  next.game.update(frame('a'))
+  assert.equal((next.inner as unknown as { shift: number }).shift, 1)
+  for (const f of FAMILY_NAMES) p.species[f] = FAMILIES[f].grows === false ? 1 : 7
+  p.finishOrbit()
+  assert.equal(p.ending?.complete, true)
+  game.render(g2d)
+  p.ending = null
+  p.terrarium = { page: 0 }
+  for (let i = 0; i < FAMILY_NAMES.length; i++) {
+    game.render(g2d)
+    game.update(frame('right'))
+  }
+  assert.equal(p.terrarium?.page, 0)
 }

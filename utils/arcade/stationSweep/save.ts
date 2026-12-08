@@ -18,6 +18,9 @@ export type StationSave = {
   swept: Record<Family, number>
   /** The run ended: continuing starts the score and the spares afresh. */
   continued?: boolean
+  species?: Partial<Record<Family, number>>
+  cleared?: number
+  shift?: number
 }
 
 const int = (v: unknown, lo: number, hi: number): number | null =>
@@ -44,6 +47,20 @@ export function readStationSave(raw: unknown): StationSave | null {
   const w = (s.swept ?? {}) as Record<string, unknown>
   const swept = {} as Record<Family, number>
   for (const f of FAMILY_NAMES) swept[f] = int(w[f], 0, 99_999) ?? 0
+  const species: Partial<Record<Family, number>> = {}
+  if (s.species !== undefined) {
+    if (!s.species || typeof s.species !== 'object' || Array.isArray(s.species)) return null
+    const entries = s.species as Record<string, unknown>
+    for (const f of FAMILY_NAMES) {
+      if (entries[f] === undefined) continue
+      const mask = int(entries[f], 0, 7)
+      if (mask === null) return null
+      species[f] = mask
+    }
+  }
+  const cleared = s.cleared === undefined ? 0 : int(s.cleared, 0, 63)
+  const shift = s.shift === undefined ? 0 : int(s.shift, 0, 20)
+  if (cleared === null || shift === null) return null
   return {
     v: 1,
     station,
@@ -52,6 +69,9 @@ export function readStationSave(raw: unknown): StationSave | null {
     credits,
     kit,
     swept,
+    ...(Object.keys(species).length ? { species } : {}),
+    ...(cleared ? { cleared } : {}),
+    ...(shift ? { shift } : {}),
     ...(s.continued === true ? { continued: true } : {}),
   }
 }

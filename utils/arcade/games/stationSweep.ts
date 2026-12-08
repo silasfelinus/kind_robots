@@ -1341,6 +1341,11 @@ class StationSweep implements ArcadeGameInstance {
   }
   private stationSwept = 0
   private mumblePhase = 0
+  private species: Partial<Record<Family, number>> = {}
+  private clearedMask = 0
+  private shift = 0
+  private terrarium: { page: number } | null = null
+  private ending: { complete: boolean; ticks: number } | null = null
 
   /** The station being swept, as laid out: its corridors come first in `decks`, then its rooms. */
   private plan: StationPlan = GREENHOUSE_RING
@@ -1366,7 +1371,10 @@ class StationSweep implements ArcadeGameInstance {
       : Math.max(1, Math.min(MAX_PLAYERS, Math.round(options.players ?? 1)))
     this.mops = Array.from({ length: seats }, (_, seat) => newMop(seat))
     const stored = this.demo ? null : readStationSave(options.resume)
-    if (stored && stored.station > 1) this.offer = stored
+    if (stored) {
+      this.species = { ...stored.species }
+      if (stored.station > 1 || stored.shift) this.offer = stored
+    }
     this.startStation(1)
   }
 
@@ -1378,7 +1386,7 @@ class StationSweep implements ArcadeGameInstance {
   /** The sweep shift's tune, its alarm in the last seconds, and the locker's. */
   get music(): MusicLoop | null {
     if (this.over || this.demo || this.offer) return null
-    if (this.locker) return LOCKER_MUSIC
+    if (this.terrarium || this.ending || this.locker) return LOCKER_MUSIC
     return this.clear === 0 && this.timer <= 60 * ALARM_SECS
       ? ALARM_MUSIC
       : STATION_MUSIC
@@ -1527,7 +1535,7 @@ class StationSweep implements ArcadeGameInstance {
     }
     this.startTool = null
     this.stationSwept = 0
-    this.timer = 60 * (this.plan.clockSecs + this.extraClock)
+    this.timer = 60 * (Math.max(90, this.plan.clockSecs - this.shift * 12) + this.extraClock)
     this.extraClock = 0
     this.off = new Set()
     const job = this.plan.job
@@ -1744,7 +1752,7 @@ class StationSweep implements ArcadeGameInstance {
 
   /** Critters toughen per station, about as fast as they did per deck before lifts. */
   private get heat(): number {
-    return 1 + (this.level - 1) * 3
+    return 1 + (this.level - 1) * 3 + this.shift * 3
   }
 
   private atLift(m: Mop): Lift | undefined {
@@ -1870,6 +1878,17 @@ class StationSweep implements ArcadeGameInstance {
     if (this.demo) this.use(this.mops[0]!.deck)
     const frames = this.demo ? [this.demoInput()] : (players ?? [input])
 
+    if (this.ending) {
+      const e = this.ending
+      if (++e.ticks >= 900 || frames.some((f) => f.pressed.a || f.pressed.start || f.pressed.b)) this.over = true
+      return
+    }
+    if (this.terrarium) {
+      if (frames.some((f) => f.pressed.b || f.pressed.start)) this.terrarium = null
+      else if (frames.some((f) => f.pressed.right || f.pressed.a || f.pressed.down)) this.terrarium.page = (this.terrarium.page + 1) % FAMILY_NAMES.length
+      else if (frames.some((f) => f.pressed.left || f.pressed.up)) this.terrarium.page = (this.terrarium.page + FAMILY_NAMES.length - 1) % FAMILY_NAMES.length
+      return
+    }
     if (this.offer) {
       this.updateOffer(frames)
       return
@@ -1947,6 +1966,9 @@ class StationSweep implements ArcadeGameInstance {
     this.credits = s.credits
     this.kit = { ...s.kit }
     this.swept = { ...s.swept }
+    this.species = { ...s.species }
+    this.clearedMask = s.cleared ?? 0
+    this.shift = s.shift ?? 0
     this.nextExtra = EXTRA_EVERY
     while (this.nextExtra <= this.score)
       this.nextExtra = this.nextExtra * 2 + EXTRA_EVERY
@@ -1964,6 +1986,9 @@ class StationSweep implements ArcadeGameInstance {
       credits: this.credits,
       kit: { ...this.kit },
       swept: { ...this.swept },
+      ...(Object.keys(this.species).length ? { species: { ...this.species } } : {}),
+      ...(this.clearedMask ? { cleared: this.clearedMask } : {}),
+      ...(this.shift ? { shift: this.shift } : {}),
     }
   }
 
@@ -2486,6 +2511,10 @@ class StationSweep implements ArcadeGameInstance {
       return
     }
     this.swept[c.kind]++
+    if (!this.demo) {
+      this.species[c.kind] = (this.species[c.kind] ?? 0) | (1 << (FAMILIES[c.kind].grows === false ? 0 : c.stage))
+      if (this.save) this.save = { ...this.save, species: { ...this.species } }
+    }
     this.stationSwept++
     const m = this.mops[owner]
     if (m) this.binIt(m, def, c.x, c.y - def.hitH - 14)
@@ -3421,6 +3450,7 @@ class StationSweep implements ArcadeGameInstance {
       Math.floor(this.timer / 60) * 10 * this.level
     this.addScore(bonus, at.x, at.y - 50)
     this.addCredits(CREDITS.station)
+    if (this.level <= ORBIT_LINE.length) this.clearedMask |= 1 << (this.level - 1)
     this.emptyAllBins()
     for (const dx of [-80, -40, 0, 40, 80])
       this.sparkle(at.x + dx, at.y - 40, 14)
@@ -4215,6 +4245,10 @@ class StationSweep implements ArcadeGameInstance {
 
   /** Off the station: the attract demo flies straight on; a crew docks at the locker. */
   private leaveStation() {
+    if (!this.demo && this.level === ORBIT_LINE.length && this.clearedMask === 63) {
+      this.finishOrbit()
+      return
+    }
     if (this.demo) {
       this.startStation(this.level + 1)
       return
@@ -4238,6 +4272,10 @@ class StationSweep implements ArcadeGameInstance {
     if (l.ticks < LOCKER.doors) return
     const pressed = (b: 'up' | 'down' | 'a' | 'b' | 'start') =>
       frames.some((f) => f.pressed[b])
+    if (frames.some((f) => f.pressed.right)) {
+      this.terrarium = { page: 0 }
+      return
+    }
     const n = LOCKER_ITEMS.length
     if (pressed('up')) {
       l.cursor = (l.cursor + n - 1) % n
@@ -4298,7 +4336,23 @@ class StationSweep implements ArcadeGameInstance {
 
   private launch() {
     this.locker = null
-    this.startStation(this.level + 1)
+    const missing = Array.from({ length: ORBIT_LINE.length }, (_, i) => i + 1).find((i) => !(this.clearedMask & (1 << (i - 1))))
+    this.startStation(this.level === ORBIT_LINE.length && missing ? missing : this.level + 1)
+  }
+
+  private familyComplete(f: Family): boolean {
+    return ((this.species[f] ?? 0) & (FAMILIES[f].grows === false ? 1 : 7)) === (FAMILIES[f].grows === false ? 1 : 7)
+  }
+
+  private finishOrbit() {
+    this.ending = { complete: FAMILY_NAMES.every((f) => this.familyComplete(f)), ticks: 0 }
+    this.banner = null
+    if (this.save) this.save = {
+      v: 1, station: 1, score: 0, spares: START_LIVES - 1, credits: Math.min(9999, this.credits),
+      kit: { ...this.kit }, swept: { ...this.swept }, species: { ...this.species },
+      shift: Math.min(20, this.shift + 1),
+    }
+    this.sound.play('level')
   }
 
   // --- scoring and effects ----------------------------------------------------
@@ -4478,6 +4532,7 @@ class StationSweep implements ArcadeGameInstance {
         }
         if (b.phase !== 3 || b.stun > 0) targets.push({ x: b.x, low: false })
       }
+      if (b.kind === 'queenMumble') targets.push({ x: b.x, low: false })
       if (b.kind === 'bigBouncy' && b.phase !== 2) {
         targets.push({ x: b.x, low: false })
         if (this.bouncyY(b) < me.y - 25 && me.onGround) frame.pressed.up = true
@@ -4640,6 +4695,10 @@ class StationSweep implements ArcadeGameInstance {
   render(g: CanvasRenderingContext2D) {
     g.fillStyle = INK
     g.fillRect(0, 0, W, H)
+    if (this.ending || this.terrarium) {
+      this.renderTerrarium(g)
+      return
+    }
     if (this.offer) {
       this.renderOffer(g, this.offer)
       return
@@ -5091,7 +5150,7 @@ class StationSweep implements ArcadeGameInstance {
     )
     drawText(
       g,
-      o.continued ? 'A FRESH SHIFT: SCORE FROM 0' : `SCORE ${o.score}`,
+      o.shift ? `DOUBLE SHIFT +${o.shift}` : o.continued ? 'A FRESH SHIFT: SCORE FROM 0' : `SCORE ${o.score}`,
       W / 2,
       106,
       { align: 'center', color: RAMPS.gold[3], outline: INK },
@@ -6192,6 +6251,44 @@ class StationSweep implements ArcadeGameInstance {
   }
 
   /** The Supply Locker: a shelf of upgrades, the crew's credits, and the critter count. */
+  private renderTerrarium(g: CanvasRenderingContext2D) {
+    bandedGradient(g, 0, 0, W, H, [RAMPS.night[1], RAMPS.teal[1], RAMPS.leaf[2], RAMPS.night[1]], 8)
+    const e = this.ending
+    drawText(g, e ? (e.complete ? 'THE DOME OPENS!' : 'THE ORBIT LINE CLEARED!') : 'CRITTER TERRARIUM', W / 2, 14, { align: 'center', scale: 2, color: RAMPS.gold[4], outline: INK })
+    const count = FAMILY_NAMES.filter((f) => this.familyComplete(f)).length
+    drawText(g, `SPECIES MEDALS ${count}/${FAMILY_NAMES.length}`, W / 2, 34, { align: 'center', color: RAMPS.cream[4], outline: INK })
+    if (e) {
+      for (const [i, f] of FAMILY_NAMES.entries()) {
+        const x = 44 + i % 6 * 46
+        const y = 96 + Math.floor(i / 6) * 49
+        if (!(this.species[f] ?? 0)) continue
+        shadedOrb(g, x, y - 8, 19, RAMPS.teal)
+        drawSprite(g, CRITTER_SPRITES[f][0].walk[Math.floor(this.tick / 12) % 2]!, x, y, { anchor: 'feet' })
+      }
+      drawText(g, 'QUEEN MUMBLE HAS A HOME!', W / 2, 162, { align: 'center', color: '#ffffff', outline: INK })
+      drawText(g, 'MOP, SQUEEGEE & DUSTY', W / 2, 176, { align: 'center', color: RAMPS.gold[4], outline: INK })
+      drawText(g, 'A KIND ROBOTS ARCADE GAME', W / 2, 188, { align: 'center', color: '#ffffff', outline: INK })
+      drawText(g, 'DOUBLE SHIFT UNLOCKED', W / 2, 208, { align: 'center', color: RAMPS.gold[4], outline: INK })
+      drawText(g, 'A: FINISH', W / 2, 226, { align: 'center', color: '#ffffff', outline: INK })
+      return
+    }
+    const page = this.terrarium!.page
+    const f = FAMILY_NAMES[page]!
+    const def = FAMILIES[f]
+    hudPanel(g, 12, 48, W - 24, 166, RAMPS.teal)
+    drawText(g, def.name, W / 2, 59, { scale: 2, align: 'center', color: def.spark, outline: INK })
+    const stages = def.grows === false ? [0] as const : [0, 1, 2] as const
+    for (const [i, stage] of stages.entries()) {
+      const x = stages.length === 1 ? W / 2 : 70 + i * 90
+      const found = ((this.species[f] ?? 0) & (1 << stage)) !== 0
+      shadedOrb(g, x, 120, 27, found ? RAMPS.teal : RAMPS.steel)
+      if (found) drawSprite(g, CRITTER_SPRITES[f][stage].walk[Math.floor(this.tick / 12) % 2]!, x, 133, { anchor: 'feet' })
+      drawText(g, found ? stageDef(f, stage).name : 'UNDISCOVERED', x, 154, { align: 'center', color: '#ffffff', outline: INK })
+    }
+    drawText(g, this.familyComplete(f) ? 'FAMILY MEDAL EARNED!' : 'SWEEP EVERY LIFE STAGE', W / 2, 183, { align: 'center', color: RAMPS.gold[4], outline: INK })
+    drawText(g, `${page + 1}/${FAMILY_NAMES.length}  LEFT/RIGHT PAGE  B BACK`, W / 2, 226, { align: 'center', color: '#ffffff', outline: INK })
+  }
+
   private renderLocker(g: CanvasRenderingContext2D, l: Locker) {
     bandedGradient(
       g,
@@ -6294,7 +6391,7 @@ class StationSweep implements ArcadeGameInstance {
     drawText(g, item.blurb, 12, 203, { color: '#ffffff', outline: INK })
     drawText(g, l.note, 12, 214, { color: RAMPS.gold[3], outline: INK })
     const left = Math.ceil((LOCKER.wait - l.ticks) / 60)
-    drawText(g, 'UP/DOWN PICK  A BUY  B LAUNCH', 12, 225, {
+    drawText(g, 'UP/DOWN BUY  A  RIGHT BOOK  B GO', 12, 225, {
       color: RAMPS.steel[3],
       outline: INK,
     })

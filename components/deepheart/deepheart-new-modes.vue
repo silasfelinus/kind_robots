@@ -1,7 +1,10 @@
 <template>
   <section
     class="delve-console"
-    :class="{ 'delve-setup': kind === 'setup' }"
+    :class="{
+      'delve-setup': kind === 'setup',
+      'delve-complete': board?.result,
+    }"
     data-testid="dh-new-modes"
   >
     <div class="delve-stage">
@@ -191,7 +194,7 @@
           </div>
         </div>
         <div v-else-if="board" class="stage-focus competitive">
-          <div class="rival-strip">
+          <div v-if="!board.result" class="rival-strip">
             <div v-for="player in board.players" :key="player.id" class="rival">
               <img
                 v-if="player.hero"
@@ -210,29 +213,90 @@
           <div v-if="onlineMatch?.status === 'resigned'" class="opening">
             <h2>Match ended by resignation</h2>
           </div>
-          <div v-else-if="board.result" class="opening">
-            <h2>
-              {{
-                board.result.winners.includes(ownSeat ?? '')
-                  ? 'Victory'
-                  : 'The rivals prevail'
-              }}
-            </h2>
-            <p>
-              {{
-                board.result.scores
-                  .map(
-                    (score) =>
-                      (score.id === ownSeat
-                        ? 'You'
-                        : 'Rival ' + score.id.slice(-1)) +
-                      ': ' +
-                      score.score +
-                      (board?.trophies ? ' renown' : ''),
-                  )
-                  .join(' · ')
-              }}
-            </p>
+          <div
+            v-else-if="board.result"
+            class="results-panel"
+            data-testid="dh-results"
+          >
+            <header class="results-title">
+              <h2>{{ resultHeadline }}</h2>
+              <p v-if="board.resultDetails">
+                {{
+                  board.resultDetails.reason === 'hollow-king'
+                    ? 'The Hollow King fell'
+                    : 'The lanterns burned out'
+                }}
+                · Round {{ board.resultDetails.round }}
+              </p>
+            </header>
+            <div class="podium kr-scroll">
+              <article
+                v-for="score in board.result.scores"
+                :key="score.id"
+                class="podium-seat"
+                :class="{
+                  'podium-winner': board.result.winners.includes(score.id),
+                }"
+              >
+                <div class="podium-portraits">
+                  <img
+                    v-for="hero in resultCrew(score.id)"
+                    :key="hero"
+                    :src="art('cast:' + hero)"
+                    :alt="
+                      CHARACTERS.find((character) => character.id === hero)
+                        ?.name ?? hero
+                    "
+                  />
+                </div>
+                <strong>{{ recapName(score.id) }}</strong>
+                <span v-if="board.result.winners.includes(score.id)">
+                  {{
+                    board.result.winners.length > 1 ? 'Joint winner' : 'Winner'
+                  }}
+                </span>
+                <b class="podium-score"
+                  >{{ score.score }} {{ board.trophies ? 'renown' : 'pts' }}</b
+                >
+                <template v-if="board.trophies && resultDetail(score.id)">
+                  <div class="renown-breakdown">
+                    <span
+                      v-for="layer in resultDetail(score.id)?.layers"
+                      :key="layer.depth"
+                      >L{{ layer.depth }} · {{ layer.renown }}</span
+                    >
+                    <span
+                      >Bosses · {{ resultDetail(score.id)?.bossRenown }}</span
+                    >
+                  </div>
+                  <div class="result-highlights">
+                    <span
+                      v-for="(trophy, index) in resultDetail(score.id)
+                        ?.highlights"
+                      :key="trophy.id + '-' + index"
+                      :title="trophy.name + ' · ' + trophy.renown + ' renown'"
+                    >
+                      <img :src="art(trophy.artKey)" :alt="trophy.name" />
+                      <small>+{{ trophy.renown }}</small>
+                    </span>
+                  </div>
+                </template>
+              </article>
+            </div>
+            <footer class="result-actions">
+              <button
+                v-if="onlineMode"
+                class="btn btn-primary"
+                :disabled="onlineBusy"
+                @click="online.lifecycle('rematch')"
+              >
+                Rematch
+              </button>
+              <button v-else class="btn btn-primary" @click="playAgain">
+                Play again
+              </button>
+              <button class="btn" @click="emit('back')">Back</button>
+            </footer>
           </div>
           <div v-else class="monster-row">
             <div
@@ -254,7 +318,11 @@
             </div>
           </div>
         </div>
-        <div v-if="board?.own" class="meters" data-testid="dh-versus-meters">
+        <div
+          v-if="board?.own && !board.result"
+          class="meters"
+          data-testid="dh-versus-meters"
+        >
           {{ board.own.phase }} · Actions {{ board.own.actions }} · Attack
           {{ board.own.attack }} · Guard {{ board.own.guard }} · Gold
           {{ board.own.gold }}
@@ -268,7 +336,7 @@
         </div>
       </div>
     </div>
-    <div v-if="kind !== 'setup'" class="choice-deck">
+    <div v-if="kind !== 'setup' && !board?.result" class="choice-deck">
       <div class="deck-controls">
         <template v-if="onlineMode && onlineMatch">
           <span
@@ -573,6 +641,23 @@ const board = computed(() =>
           ?.board ?? null)
       : null,
 )
+const resultHeadline = computed(() => {
+  const result = board.value?.result
+  if (!result) return ''
+  if (!result.winners.includes(ownSeat.value ?? '')) return 'The rivals prevail'
+  return result.winners.length > 1 ? 'A shared victory' : 'Victory'
+})
+const resultCrew = (id: string) =>
+  board.value?.players.find((player) => player.id === id)?.crew ?? []
+const resultDetail = (id: string) =>
+  board.value?.resultDetails?.crews.find((entry) => entry.id === id)
+function playAgain() {
+  const count = record.value?.config.seats.length
+  if (!count) return
+  page.value = 0
+  showDeck.value = false
+  startCpu(count)
+}
 const ownPlayer = computed(() =>
   board.value?.players.find((entry) => entry.id === ownSeat.value),
 )
@@ -962,9 +1047,101 @@ onMounted(async () => {
   border-radius: 0.8rem;
   overflow: clip;
 }
-.delve-setup {
+.delve-setup,
+.delve-complete {
   grid-template-rows: minmax(0, 1fr);
 }
+.results-panel {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.45rem;
+}
+.results-title {
+  text-align: center;
+  text-shadow: 0 2px 6px #000;
+}
+.results-title h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(1.25rem, 4cqw, 2.5rem);
+}
+.podium {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  align-content: safe center;
+  gap: 0.5rem;
+}
+.podium-seat {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid #765b42;
+  border-radius: 0.65rem;
+  background: #160f1be8;
+  text-align: center;
+}
+.podium-winner {
+  border-color: #f4cc7d;
+}
+.podium-portraits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2rem, 1fr));
+  gap: 0.2rem;
+}
+.podium-portraits img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  max-height: 23cqh;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 0.25rem;
+}
+.podium-score {
+  color: #f4cc7d;
+  font-size: clamp(1rem, 3cqw, 1.65rem);
+}
+.renown-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+}
+.result-highlights {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.result-highlights span {
+  position: relative;
+  min-width: 0;
+  width: 2.75rem;
+}
+.result-highlights img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.2rem;
+}
+.result-highlights small {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #160f1be8;
+  padding: 0 0.2rem;
+}
+.result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
 .delve-stage {
   position: relative;
   min-height: 0;

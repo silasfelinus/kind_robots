@@ -516,6 +516,50 @@ function terminalResult(state: DelveState) {
       .map((entry) => entry.id),
   }
 }
+function finishedDelveDetails(state: DelveState) {
+  if (!state.finished) return null
+  const crews = state.players.map((player) => {
+    const trophies =
+      state.trophies && player.deck
+        ? ownedCards(player.deck).flatMap((card) => {
+            const entry = DELVE_TROPHIES.find((item) => item.id === card.family)
+            if (!entry) return []
+            const enemy = monster(entry.monster)
+            return [
+              {
+                id: entry.monster,
+                name: enemy.name,
+                depth: enemy.depth,
+                boss: enemy.boss,
+                renown: entry.renown,
+                artKey: entry.artKey,
+              },
+            ]
+          })
+        : []
+    return {
+      id: player.id,
+      layers: [1, 2, 3].map((depth) => ({
+        depth,
+        renown: trophies
+          .filter((entry) => entry.depth === depth && !entry.boss)
+          .reduce((sum, entry) => sum + entry.renown, 0),
+      })),
+      bossRenown: trophies
+        .filter((entry) => entry.boss)
+        .reduce((sum, entry) => sum + entry.renown, 0),
+      highlights: [...trophies]
+        .sort((a, b) => b.renown - a.renown || a.id.localeCompare(b.id))
+        .slice(0, 3),
+    }
+  })
+  return {
+    reason: state.finalBossDefeated ? 'hollow-king' : 'round-cap',
+    round: state.round,
+    crews,
+  }
+}
+
 function playerView(state: DelveState, actor: string) {
   const player = state.players.find((entry) => entry.id === actor)
   if (!player) throw new Error('Unknown delver.')
@@ -579,6 +623,7 @@ function playerView(state: DelveState, actor: string) {
         }
       : null,
     result: terminalResult(state),
+    resultDetails: finishedDelveDetails(state),
   }
 }
 type View = ReturnType<typeof playerView>

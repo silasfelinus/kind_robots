@@ -129,6 +129,41 @@ assert.deepEqual(
 )
 assert.deepEqual(replayMatch(compatibilityConfig, rules, mixed.events), mixed)
 
+// Results are public only after a match ends; hidden decks stay private.
+{
+  const config = {
+    ...compatibilityConfig,
+    contentVersion: current.contentVersion,
+  }
+  let state = current.create(config)
+  assert.equal(current.playerView(state, 'p0').resultDetails, null)
+  let moves = 0
+  while (!current.terminalResult(state)) {
+    const actor = current.activeSeats(state)[0]!
+    const view = current.playerView(state, actor)
+    const legal = current.legalActions(state, actor)
+    state = current.apply(state, actor, current.cpuChoice(view, legal))
+    assert.ok(++moves < 1500)
+  }
+  const view = current.playerView(state, 'p0')
+  const details = view.resultDetails!
+  assert.ok(details)
+  assert.equal(details.round, state.round)
+  assert.equal(
+    details.reason,
+    state.finalBossDefeated ? 'hollow-king' : 'round-cap',
+  )
+  for (const crew of details.crews) {
+    const score = view.result!.scores.find((entry) => entry.id === crew.id)!
+    assert.equal(
+      crew.layers.reduce((sum, layer) => sum + layer.renown, crew.bossRenown),
+      score.score,
+    )
+    assert.ok(crew.highlights.length <= 3)
+  }
+  assert.deepEqual(current.playerView(state, 'p1').resultDetails, details)
+}
+
 const actions = new Set<string>()
 const winners = new Set<string>()
 for (const count of [2, 3, 4]) {

@@ -31,7 +31,7 @@ import {
   type KindRadioPrefs,
 } from '~/utils/kindRadio/tuning'
 import {
-  spotifyFallbackCard,
+  spotifyCard as spotifyEmbedCard,
   type KindRadioSpotifyCard,
 } from '~/utils/kindRadio/spotify'
 import {
@@ -42,7 +42,7 @@ import {
 } from '~/utils/slimeCity/radio/tuner'
 
 export type KindRadioStatus =
-  'idle' | 'loading' | 'playing' | 'paused' | 'signin' | 'empty' | 'error'
+  'idle' | 'loading' | 'playing' | 'paused' | 'empty' | 'error'
 
 const SILENT_WAV =
   'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
@@ -57,7 +57,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   const nowPlaying = ref<TunerEntry | null>(null)
   const panelOpen = ref(false)
   const pageClaims = ref(0)
-  const spotifyCards = ref<Record<string, KindRadioSpotifyCard>>({})
   const spotifyActive = ref(false)
   const initialized = ref(false)
 
@@ -102,10 +101,7 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   const spotifyCard = computed<KindRadioSpotifyCard | null>(() => {
     const station = tuned.value
     if (station?.source !== 'spotify' || !station.spotifyPlaylist) return null
-    return (
-      spotifyCards.value[station.id] ??
-      spotifyFallbackCard(station.spotifyPlaylist)
-    )
+    return spotifyEmbedCard(station.spotifyPlaylist)
   })
 
   function readPrefs(): KindRadioPrefs {
@@ -182,8 +178,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
   }
 
   function loadEntries(): Promise<boolean> {
-    const user = useUserStore()
-    if (!user.isLoggedIn) return Promise.resolve(false)
     entriesLoad ??= performFetch<{ entries: TunerEntry[] }>(
       '/api/kind-radio/tune',
       {},
@@ -201,18 +195,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
       return true
     })
     return entriesLoad
-  }
-
-  async function loadSpotify(station: KindRadioStation): Promise<void> {
-    if (spotifyCards.value[station.id]) return
-    const response = await performFetch<KindRadioSpotifyCard>(
-      `/api/kind-radio/spotify?station=${encodeURIComponent(station.id)}`,
-      {},
-      1,
-      10_000,
-    )
-    if (!response.success || !response.data) return
-    spotifyCards.value = { ...spotifyCards.value, [station.id]: response.data }
   }
 
   function setMediaSession(entry: TunerEntry): void {
@@ -238,10 +220,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     const current = ++turn
     const station = tuned.value
     if (!station || station.source !== 'generated') return
-    if (!useUserStore().isLoggedIn) {
-      status.value = 'signin'
-      return
-    }
     status.value = 'loading'
     if (!(await loadEntries())) {
       if (current === turn) status.value = 'error'
@@ -322,7 +300,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     if (station.source === 'spotify') {
       spotifyActive.value = true
       status.value = 'idle'
-      void loadSpotify(station)
       return
     }
     spotifyActive.value = false
@@ -335,7 +312,6 @@ export const useKindRadioStore = defineStore('kindRadio', () => {
     if (!station) return
     if (station.source === 'spotify') {
       spotifyActive.value = true
-      void loadSpotify(station)
       return
     }
     if (audio && audioUrl && status.value === 'paused') {

@@ -210,7 +210,7 @@
         <div class="flex items-center gap-2 px-2 py-1 text-xs">
           <Icon name="kind-icon:spotify" class="h-4 w-4 text-success" />
           <span class="min-w-0 flex-1 truncate font-bold">
-            {{ radio.spotifyCard.name || radio.tuned?.name }}
+            {{ radio.tuned?.name }}
           </span>
           <a
             :href="radio.spotifyCard.openUrl"
@@ -253,10 +253,8 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useKindRadioStore } from '~/stores/kindRadioStore'
-import { useUserStore } from '~/stores/userStore'
 
 const radio = useKindRadioStore()
-const userStore = useUserStore()
 const route = useRoute()
 const dialButton = ref<HTMLButtonElement | null>(null)
 const panelStyle = ref<Record<string, string>>({})
@@ -297,9 +295,6 @@ const nowLine = computed(() => {
 })
 
 const notice = computed(() => {
-  if (radio.status === 'signin') {
-    return 'Kind Radio originals need a signed-in account. The Spotify station plays for everyone.'
-  }
   if (radio.status === 'empty') {
     return `${radio.tuned?.name ?? 'This station'} is still in the studio. Try another station.`
   }
@@ -321,9 +316,7 @@ const dialLabel = computed(() => {
 })
 
 function comingSoon(stationId: string): boolean {
-  return (
-    userStore.isLoggedIn && radio.entriesLoaded && !radio.onAir.has(stationId)
-  )
+  return radio.entriesLoaded && !radio.onAir.has(stationId)
 }
 
 function stationNote(stationId: string, host: string): string {

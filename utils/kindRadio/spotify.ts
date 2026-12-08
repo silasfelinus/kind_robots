@@ -1,16 +1,14 @@
 // /utils/kindRadio/spotify.ts
 //
-// Spotify stations play in Spotify's own embed player, which needs no
+// Spotify stations play in Spotify's own free embed player, which needs no
 // credentials and lets a listener with a Spotify login hear full tracks.
+// Silas, 2026-12-08 PT: keep only this free embed; no Spotify API, account
+// connect or per-family playlists for now.
 
 export type KindRadioSpotifyCard = {
   playlist: string
   embedUrl: string
   openUrl: string
-  apiConfigured: boolean
-  name: string | null
-  image: string | null
-  tracks: number | null
 }
 
 const PLAYLIST_ID = /^[A-Za-z0-9]{10,40}$/
@@ -27,14 +25,10 @@ export function spotifyOpenUrl(playlist: string): string {
   return `https://open.spotify.com/playlist/${playlist}`
 }
 
-export function spotifyFallbackCard(playlist: string): KindRadioSpotifyCard {
+export function spotifyCard(playlist: string): KindRadioSpotifyCard {
   return {
     playlist,
     embedUrl: spotifyEmbedUrl(playlist),
     openUrl: spotifyOpenUrl(playlist),
-    apiConfigured: false,
-    name: null,
-    image: null,
-    tracks: null,
   }
 }

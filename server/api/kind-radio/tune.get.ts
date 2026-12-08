@@ -1,11 +1,11 @@
 // /server/api/kind-radio/tune.get.ts
 //
-// The Kind Radio dial for signed-in listeners: every finished entry on a
+// The Kind Radio dial for every listener, signed in or not (Silas,
+// 2026-12-08 PT): every finished entry on a
 // generated station in the registry. Entries are radio studio rows
 // (SlimeRadioEntry); audio is fetched per entry from
 // /api/slime-radio/[id]/audio. Embed stations need no entries.
 import { defineEventHandler, setHeader } from 'h3'
-import { requireApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
 import { refreshSongJobs } from '@/server/utils/slimeRadio'
@@ -14,7 +14,6 @@ import type { TunerEntry } from '@/utils/slimeCity/radio/tuner'
 
 export default defineEventHandler(async (event) => {
   try {
-    await requireApiUser(event)
     const rows = await refreshSongJobs(
       await prisma.slimeRadioEntry.findMany({
         where: {

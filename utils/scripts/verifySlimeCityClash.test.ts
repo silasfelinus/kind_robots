@@ -3168,10 +3168,32 @@ for (const [id, extra] of [
 
 {
   const face = readFileSync('components/slime-city-clash-card-face.vue', 'utf8')
+  // Silas, 2026-12-08 PT: a two-play card shows one stacked-cards icon in
+  // its own colour, not two pills; the level sits between play and stat.
   assert.equal(
-    [...face.matchAll(/<i v-for="n in plays" :key="n" aria-hidden="true" \/>/g)]
-      .length,
+    [
+      ...face.matchAll(
+        /<i v-if="plays === 2" class="ccf-cost-double" aria-hidden="true" \/>\s*<i v-else aria-hidden="true" \/>/g,
+      ),
+    ].length,
     2,
+  )
+  assert.doesNotMatch(face, /v-for="n in plays"/)
+  assert.match(
+    face,
+    /\.ccf-cost i\.ccf-cost-double \{[^}]*border-color: #ffb347;/,
+  )
+  assert.match(
+    face,
+    /<\/span>\s*<span\s+class="ccf-level"[\s\S]*?<\/span\s*>\s*<SlimeCityArmorStat/,
+  )
+  assert.match(
+    face,
+    /<\/span>\s*<span\s+class="ccf-level"[\s\S]*?<\/span\s*>\s*<em class="ccf-badge">/,
+  )
+  assert.match(
+    face,
+    /\.ccf-fighter-stats \.ccf-level \{\s*grid-area: 2 \/ 1 \/ 3 \/ 3;/,
   )
   assert.doesNotMatch(face, /\{\{ plays \}\} PLAY/)
   assert.match(face, /\.ccf-cost i \{[\s\S]*?width: 8cqw;/)

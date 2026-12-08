@@ -94,6 +94,9 @@
             <button type="button" class="btn btn-sm" @click="view = 'decks'">
               Decks
             </button>
+            <button type="button" class="btn btn-sm" @click="view = 'review'">
+              Card review
+            </button>
           </div>
           <button
             v-if="constructed.run && constructed.mode !== 'roguelite'"
@@ -395,6 +398,7 @@
         v-else-if="view === 'constructed'"
         @online="openOnline"
       />
+      <CheckmateChaosCardReview v-else-if="view === 'review'" />
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
       <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
@@ -489,6 +493,7 @@ const view = ref<
   | 'setup'
   | 'board'
   | 'collection'
+  | 'review'
   | 'constructed'
   | 'online-draft'
   | 'decks'

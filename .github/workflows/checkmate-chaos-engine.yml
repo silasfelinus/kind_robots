@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'utils/checkmateChaos/**'
+      - 'server/utils/checkmateChaosReview.ts'
+      - 'server/api/checkmate-chaos/admin-review.*.ts'
+      - 'utils/scripts/verifyCheckmateChaosReview.test.ts'
       - 'utils/chessweeper/chessEngine.ts'
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
@@ -38,6 +41,9 @@ on:
     branches: [main]
     paths:
       - 'utils/checkmateChaos/**'
+      - 'server/utils/checkmateChaosReview.ts'
+      - 'server/api/checkmate-chaos/admin-review.*.ts'
+      - 'utils/scripts/verifyCheckmateChaosReview.test.ts'
       - 'utils/chessweeper/chessEngine.ts'
       - 'utils/scripts/verifyCheckmateChaosChess.test.ts'
       - 'utils/scripts/verifyCheckmateChaosCards.test.ts'
@@ -95,6 +101,8 @@ jobs:
         run: npm run test:checkmate-chaos
       - name: Card catalog and starter deck fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosCards.test.ts
+      - name: Private card review fixtures
+        run: npx tsx utils/scripts/verifyCheckmateChaosReview.test.ts
       - name: Collection and booster fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosCollection.test.ts
       - name: Campaign content fixtures

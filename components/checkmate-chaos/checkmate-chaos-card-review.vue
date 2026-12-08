@@ -1,5 +1,5 @@
 <template>
-  <section v-if="user.isAdmin" class="kr-scroll min-h-0 flex-1 space-y-2 overflow-y-auto p-3" data-testid="chaos-card-review">
+  <section v-if="user.isAdmin" class="@container kr-scroll min-h-0 flex-1 space-y-2 overflow-y-auto p-3" data-testid="chaos-card-review">
     <div class="flex flex-wrap items-center gap-2">
       <label>Search <input v-model="search" class="input input-sm" /></label>
       <label>Review <select v-model="filter" class="select select-sm">
@@ -11,14 +11,14 @@
       <button v-if="!review.busy" type="button" class="btn btn-sm" @click="review.load()">Refresh status</button>
       <span>{{ reviewedCount }}/{{ COLLECTION_CARDS.length }} reviewed</span>
     </div>
-    <div class="grid gap-3 md:grid-cols-[minmax(12rem,1fr)_minmax(0,2fr)]">
-      <div class="kr-scroll max-h-44 space-y-1 overflow-y-auto md:max-h-[60vh]">
+    <div class="grid gap-3 @md:grid-cols-[minmax(12rem,1fr)_minmax(0,2fr)]">
+      <div class="order-2 space-y-1 @md:order-1">
         <button v-for="card in visible" :key="card.id" type="button" class="btn btn-sm w-full justify-start" :class="selected === card.id ? 'btn-primary' : 'btn-ghost'" @click="selected = card.id">
           {{ card.title }} {{ review.receipts[card.id] ? '✓' : '' }}
         </button>
         <p v-if="!visible.length">No matching cards.</p>
       </div>
-      <div class="space-y-2">
+      <div class="order-1 space-y-2 @md:order-2">
         <div v-if="active" class="flex items-start gap-3">
           <img v-if="!missing.has(active.id)" :src="art.source(active.artPath)" :alt="active.title" class="w-36 max-w-[40%] rounded object-contain" @error="missing.add(active.id)" />
           <div class="min-w-0">

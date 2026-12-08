@@ -396,7 +396,7 @@
           class="meters"
           data-testid="dh-versus-meters"
         >
-          {{ board.own.phase }} · Actions {{ board.own.actions }} · Attack
+          {{ board.fourClassCrew ? 'Free turn order' : board.own.phase }} · Actions {{ board.own.actions }} · Attack
           {{ board.own.attack }} · Guard {{ board.own.guard }} · Gold
           {{ board.own.gold }}
           <template v-if="board.trophies">
@@ -611,6 +611,7 @@ import {
 import { V6_CREW, V6_STAPLES } from '~/utils/deepheart/deckbuilding/v6Catalog'
 import {
   V6_CLASSES,
+  v6Card,
   V6_PLAYABLE_FAMILIES,
 } from '~/utils/deepheart/deckbuilding/v6Crew'
 import type { CardTier } from '~/utils/deepheart/deckbuilding/deckEngine'
@@ -906,6 +907,16 @@ const choices = computed<Choice[]>(() => {
         command,
       }
     }
+    if (command.type === 'trash' || command.type === 'burn') {
+      const card = collection.value.find((entry) => entry.id === command.id)!
+      return cardChoice(
+        command, card.family, card.tier,
+        command.type === 'burn' ? 'Burn ' : 'Trash ',
+        command.type === 'burn'
+          ? '+' + (v6Card(card.family)?.burnGold ?? 0) + ' gold · permanently remove'
+          : 'Pay 1 gold · permanently remove',
+      )
+    }
     if (command.type === 'play' || command.type === 'evolve') {
       const card = collection.value.find((entry) => entry.id === command.id)!
       const trophies = !!view.board?.trophies
@@ -941,7 +952,7 @@ const choices = computed<Choice[]>(() => {
         command.id,
         1,
         'Buy ',
-        family(command.id).cost + ' gold · ' + effects(command.id, 1),
+        family(command.id).cost + ' gold · ' + effects(command.id, 1) + ((v6Card(command.id)?.renown ?? 0) ? ' · ' + v6Card(command.id)!.renown + ' renown' : ''),
       )
     if (command.type === 'fight') {
       const target = view.board?.monsters.find(

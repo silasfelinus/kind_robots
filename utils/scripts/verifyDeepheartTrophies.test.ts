@@ -156,6 +156,17 @@ for (const seats of [2, 3, 4]) {
     assert.equal(deckSize(deck), V6_DECK_CAP)
     assert.throws(() => v6Deck.gain(deck, 'coin'), /capacity/)
   }
+  assert.equal(state.market.length, 5)
+  assert.ok(state.market.every((id) => V6_MERCHANT.some((card) => card.id === id)))
+  assert.equal(v6.playerView(state, 'p0').market.length, 7)
+  let turns = 0
+  while (!v6.terminalResult(state)) {
+    const actor = v6.activeSeats(state)[0]!
+    const legal = v6.legalActions(state, actor)
+    assert.ok(!legal.some((move) => move.type === 'advance'))
+    state = v6.apply(state, actor, v6.cpuChoice(v6.playerView(state, actor), legal))
+    assert.ok(++turns < 3000)
+  }
   assert.equal(competitiveRulesFor(config), v6)
   assert.equal(v6.playerView(state, 'p0').classDraft, null)
 }
@@ -170,6 +181,26 @@ for (const seats of [2, 3, 4]) {
   deck = v6Deck.endTurn(v6Deck.advance(v6Deck.advance(deck)))
   deck = playV6CrewCard(deck, deck.zones.hand[0]!.id, ['brannoc'])
   assert.equal(deck.attack, 4, 'crew passive resets each turn')
+}
+
+{
+  let deck = v6Deck.create('merchant', 31, ['v6-purse', 'v6-blade', 'v6-old-buckler'])
+  deck = v6Deck.reward(deck, 0, 3)
+  deck = v6Deck.buy(deck, 'v6-purse')
+  assert.equal(deck.buys, 0)
+  assert.equal(deck.gold, 1)
+  assert.throws(() => v6Deck.buy(deck, 'v6-blade'), /Cannot buy/)
+  const blade = deck.zones.hand.find((card) => card.family === 'v6-blade')!
+  deck = v6Deck.play(deck, blade.id)
+  deck = v6Deck.fight(deck, 3, 0)
+  assert.equal(deck.attack, 0)
+  const gear = deck.zones.hand.find((card) => card.family === 'v6-old-buckler')!
+  assert.equal(deckRenown(deck), 1)
+  deck = v6Deck.remove(deck, gear.id)
+  assert.equal(deckRenown(deck), 0)
+  assert.equal(deckSize(deck), 3)
+  deck = v6Deck.endTurn(deck)
+  assert.equal(deck.buys, 1)
 }
 
 const engine = deckEngine(COMPETITIVE_FAMILIES)

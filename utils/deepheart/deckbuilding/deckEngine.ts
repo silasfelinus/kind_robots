@@ -118,6 +118,7 @@ export function deckEngine(
   options: {
     maxDeckSize?: number
     extraFreeKinds?: readonly CardKind[]
+    freeOrder?: boolean
   } = {},
 ) {
   const capacity = options.maxDeckSize ?? MAX_DECK_SIZE
@@ -240,7 +241,7 @@ export function deckEngine(
     return next
   }
   function playable(state: DeckState): string[] {
-    if (state.phase !== 'play') return []
+    if (!options.freeOrder && state.phase !== 'play') return []
     return state.zones.hand
       .filter((card) => {
         const kind = familyFor(card.family).kind
@@ -280,7 +281,7 @@ export function deckEngine(
   ): DeckState {
     return change(previous, (state) => {
       if (
-        state.phase !== 'fight' ||
+        (!options.freeOrder && state.phase !== 'fight') ||
         !integer(attack) ||
         !integer(guard) ||
         attack > state.attack ||
@@ -302,7 +303,7 @@ export function deckEngine(
     return change(previous, (state) => {
       const definition = familyFor(family)
       if (
-        state.phase !== 'buy' ||
+        (!options.freeOrder && state.phase !== 'buy') ||
         state.buys < 1 ||
         state.gold < definition.cost
       )
@@ -339,7 +340,7 @@ export function deckEngine(
     return change(previous, (state) => {
       const located = locateCard(state, id)
       if (
-        state.phase !== 'buy' ||
+        (!options.freeOrder && state.phase !== 'buy') ||
         !located ||
         located.zone === 'removed' ||
         located.card.tier === 3 ||
@@ -368,7 +369,7 @@ export function deckEngine(
   }
   function endTurn(previous: DeckState): DeckState {
     return change(previous, (state) => {
-      if (state.phase !== 'buy')
+      if (!options.freeOrder && state.phase !== 'buy')
         throw new Error('Finish combat and buying first.')
       state.zones.discard.push(...state.zones.hand, ...state.zones.played)
       state.zones.hand = []

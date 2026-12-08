@@ -79,24 +79,24 @@
               </p>
               <p class="text-xs">{{ cardById(id)?.rules }}</p>
               <button
+                v-if="preview.canRunReward({ kind: 'add', cardId: id })"
                 type="button"
                 class="btn btn-xs w-full"
-                :disabled="!preview.canRunReward({ kind: 'add', cardId: id })"
                 @click="preview.runAction({ kind: 'add', cardId: id })"
               >
                 Add card
               </button>
               <button
-                v-if="upgradeIndex !== null"
-                type="button"
-                class="btn btn-xs w-full"
-                :disabled="
-                  !preview.canRunReward({
+                v-if="
+                  upgradeIndex !== null &&
+                  preview.canRunReward({
                     kind: 'upgrade',
                     index: upgradeIndex,
                     cardId: id,
                   })
                 "
+                type="button"
+                class="btn btn-xs w-full"
                 @click="
                   preview.runAction({
                     kind: 'upgrade',
@@ -126,16 +126,20 @@
             </select>
           </label>
           <button
-            v-if="upgradeIndex !== null"
+            v-if="
+              upgradeIndex !== null &&
+              preview.canRunReward({ kind: 'remove', index: upgradeIndex })
+            "
             type="button"
             class="btn btn-sm"
-            :disabled="
-              !preview.canRunReward({ kind: 'remove', index: upgradeIndex })
-            "
             @click="preview.runAction({ kind: 'remove', index: upgradeIndex })"
           >
             Remove selected
           </button>
+          <p class="text-xs opacity-70">
+            Only legal deck changes are offered. Keep 6–15 cards, at most 30
+            points and two copies of each card.
+          </p>
           <button
             type="button"
             class="btn btn-sm"

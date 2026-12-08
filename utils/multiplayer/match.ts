@@ -8,6 +8,7 @@ export interface MatchConfig {
   rulesVersion: string
   contentVersion: string
   seats: MatchSeat[]
+  checkmateDecks?: { 1: readonly string[]; [-1]: readonly string[] }
 }
 
 export interface MatchCommand<C> {

@@ -4,7 +4,13 @@
     data-testid="chaos-online-draft"
   >
     <header class="flex shrink-0 flex-wrap items-center gap-2">
-      <b>{{ compact ? 'Compact' : 'Standard' }} online draft</b>
+      <b>{{
+        constructed
+          ? 'Constructed battle'
+          : compact
+            ? 'Compact draft'
+            : 'Standard draft'
+      }}</b>
       <button
         class="btn btn-xs"
         type="button"
@@ -67,7 +73,7 @@
     </div>
     <div
       v-else-if="current.status === 'lobby'"
-      class="grid flex-1 place-content-center gap-2 text-center"
+      class="kr-scroll grid min-h-0 flex-1 content-start justify-items-center gap-2 overflow-y-auto p-2 text-center"
     >
       <h3 class="text-xl font-bold">Private invitation</h3>
       <label
@@ -104,14 +110,60 @@
       >
         Accept
       </button>
+      <div
+        v-if="props.constructed && current.accepted"
+        class="space-y-2 rounded-xl bg-base-200 p-3"
+      >
+        <label class="flex flex-col gap-1 text-left">
+          Your deck
+          <select v-model="deckChoice" class="select select-sm select-bordered">
+            <option value="">Choose a deck</option>
+            <option
+              v-for="deck in deckOptions"
+              :key="deck.value"
+              :value="deck.value"
+            >
+              {{ deck.label }}
+            </option>
+          </select>
+        </label>
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="busy || !deckChoice"
+          @click="lockDeck"
+        >
+          Confirm deck
+        </button>
+        <p class="text-xs" role="status">
+          {{
+            current.deckSelection
+              ? 'Selected: ' + current.deckSelection.id
+              : 'Choose a deck to join the battle.'
+          }}
+          · {{ current.decksReady ? 'Both decks ready' : 'Waiting for decks' }}
+        </p>
+        <button
+          type="button"
+          class="btn btn-xs"
+          :disabled="collection.busy"
+          @click="collection.load()"
+        >
+          Refresh saved decks
+        </button>
+      </div>
       <button
         v-if="current.owner"
         type="button"
         class="btn btn-primary"
-        :disabled="busy || !current.seats.every((seat) => seat.accepted)"
+        :disabled="
+          busy ||
+          !current.seats.every((seat) => seat.accepted) ||
+          (props.constructed && !current.decksReady)
+        "
         @click="client.lifecycle('start')"
       >
-        Start draft
+        {{ props.constructed ? 'Start battle' : 'Start draft' }}
       </button>
       <button type="button" class="btn" :disabled="busy" @click="resign">
         Leave invitation
@@ -320,19 +372,27 @@ import type {
   OnlineDraftView,
   OnlineDraftCommand,
 } from '~/utils/checkmateChaos/onlineDraft'
-import { cardById, deckCost } from '~/utils/checkmateChaos/cards'
+import { cardById, deckCost, STARTER_DECKS } from '~/utils/checkmateChaos/cards'
+import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
+import { savedDeckCards } from '~/utils/checkmateChaos/deckBuilder'
 import { prepareCard, type CardPlay } from '~/utils/checkmateChaos/variantTurns'
 import { squareName } from '~/utils/chessweeper/chessEngine'
 
-const props = defineProps<{ compact?: boolean; initialMatchId?: string }>()
+const props = defineProps<{
+  compact?: boolean
+  constructed?: boolean
+  initialMatchId?: string
+}>()
 const user = useUserStore()
 const art = useCheckmateChaosArtStore()
 const account = computed(() =>
   user.authenticatedUserId === 10 ? null : (user.authenticatedUserId ?? null),
 )
-const game = props.compact
-  ? 'checkmate-chaos-compact-draft'
-  : 'checkmate-chaos-draft'
+const game = props.constructed
+  ? 'checkmate-chaos-constructed'
+  : props.compact
+    ? 'checkmate-chaos-compact-draft'
+    : 'checkmate-chaos-draft'
 async function request<T>(url: string, body?: OnlineMatchRequest): Promise<T> {
   const result = await performFetch<T>(
     url,
@@ -351,6 +411,40 @@ const client = createOnlineMatchClient<OnlineDraftView, OnlineDraftCommand>(
   request,
 )
 const { current, inbox, friends, busy, error } = client
+const collection = useCheckmateChaosCollectionStore()
+const deckChoice = ref('')
+const deckOptions = computed(() => {
+  const snapshot = collection.snapshot
+  const starters = STARTER_DECKS.map((deck) => ({
+    value: 'starter:' + deck.id,
+    label: deck.title + ' (starter)',
+    selection: { kind: 'starter' as const, id: deck.id },
+  }))
+  const saved = snapshot
+    ? Object.keys(snapshot.decks)
+        .filter((id) => savedDeckCards(snapshot.state, snapshot.decks, id))
+        .map((id) => ({
+          value: 'saved:' + id,
+          label: id + ' (saved)',
+          selection: { kind: 'saved' as const, id },
+        }))
+    : []
+  return [...starters, ...saved]
+})
+function lockDeck() {
+  const option = deckOptions.value.find(
+    (deck) => deck.value === deckChoice.value,
+  )
+  if (option) void client.selectDeck(option.selection)
+}
+watch(
+  [account, () => current.value?.id],
+  () => {
+    deckChoice.value = ''
+    if (props.constructed && account.value) void collection.load()
+  },
+  { immediate: true },
+)
 function cardArt(path: string) {
   return art.matchSource(path, current.value?.id ?? '')
 }

@@ -1,5 +1,5 @@
 import { createError } from 'h3'
-import { isCheckmateDraftGame } from '../../utils/checkmateChaos/onlineDraft'
+import { isCheckmateOnlineGame } from '../../utils/checkmateChaos/onlineDraft'
 
 export type ChaosArtReceipt = {
   path: string
@@ -1104,7 +1104,7 @@ export async function authorizedMatchCardReceipts(
   if (!Number.isSafeInteger(userId) || userId <= 0 || userId === 10)
     throw createError({ statusCode: 401, message: 'Sign in first' })
   const match = await readMemberMatch(matchId, userId)
-  if (match.id !== matchId || !isCheckmateDraftGame(match.game))
+  if (match.id !== matchId || !isCheckmateOnlineGame(match.game))
     throw createError({ statusCode: 404, message: 'Match unavailable' })
   return CHAOS_ART_RECEIPTS.filter((receipt) =>
     receipt.path.startsWith('/images/checkmate-chaos/cards/'),

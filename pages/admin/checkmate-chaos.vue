@@ -324,23 +324,32 @@
           <button
             type="button"
             class="btn btn-sm"
-            :aria-pressed="!compactOnline"
-            @click="compactOnline = false"
+            :aria-pressed="onlineMode === 'standard'"
+            @click="onlineMode = 'standard'"
           >
             Standard
           </button>
           <button
             type="button"
             class="btn btn-sm"
-            :aria-pressed="compactOnline"
-            @click="compactOnline = true"
+            :aria-pressed="onlineMode === 'compact'"
+            @click="onlineMode = 'compact'"
           >
             Compact
           </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :aria-pressed="onlineMode === 'constructed'"
+            @click="onlineMode = 'constructed'"
+          >
+            Saved deck
+          </button>
         </div>
         <CheckmateChaosOnlineDraft
-          :key="String(compactOnline)"
-          :compact="compactOnline"
+          :key="onlineMode"
+          :compact="onlineMode === 'compact'"
+          :constructed="onlineMode === 'constructed'"
         />
       </section>
       <CheckmateChaosConstructedPreview v-else-if="view === 'constructed'" />
@@ -405,7 +414,7 @@ const story = useCheckmateChaosStoryStore()
 const art = useCheckmateChaosArtStore()
 const modeGroup = ref<'battles' | 'adventures'>('battles')
 const setupMode = ref<'classic' | '960'>('classic')
-const compactOnline = ref(false)
+const onlineMode = ref<'standard' | 'compact' | 'constructed'>('standard')
 const failedHero = ref('')
 const heroSource = computed(() => {
   const source = art.source('/images/checkmate-chaos/splash.webp')
@@ -475,10 +484,10 @@ const allModeChoices = [
   },
   {
     id: 'online-draft',
-    label: 'Online draft',
+    label: 'Online battles',
     artPath: '/images/checkmate-chaos/mode-constructed.webp',
     fallback: '/images/chessweeper/jackpot-apocalypse.webp',
-    hint: 'Private draft · friend or CPU',
+    hint: 'Saved deck or draft · friend or CPU',
   },
   {
     id: 'story',

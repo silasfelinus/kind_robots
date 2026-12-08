@@ -62,7 +62,7 @@ function commandKey(value: unknown): string | null {
 }
 
 function rulesFor(
-  format: DeckFormat,
+  format: DeckFormat | 'constructed',
 ): MatchRules<
   OnlineDraftState,
   OnlineDraftCommand,
@@ -71,10 +71,12 @@ function rulesFor(
 > {
   return {
     game:
-      format === 'standard'
-        ? 'checkmate-chaos-draft'
-        : 'checkmate-chaos-compact-draft',
-    rulesVersion: 'draft-1',
+      format === 'constructed'
+        ? 'checkmate-chaos-constructed'
+        : format === 'standard'
+          ? 'checkmate-chaos-draft'
+          : 'checkmate-chaos-compact-draft',
+    rulesVersion: format === 'constructed' ? 'constructed-1' : 'draft-1',
     contentVersion: String(CATALOG_VERSION),
     create(config) {
       if (
@@ -86,6 +88,20 @@ function rulesFor(
         )
       )
         throw new Error('Two authenticated chess seats required')
+      if (format === 'constructed') {
+        if (!config.checkmateDecks) throw new Error('Decks required')
+        return {
+          phase: 'battle',
+          match: createConstructedMatch({
+            version: 1,
+            catalogVersion: CATALOG_VERSION,
+            initialFen: toFen(initialPosition('classic')),
+            seed: config.seed,
+            scenario: null,
+            decks: config.checkmateDecks,
+          }),
+        }
+      }
       return {
         phase: 'draft',
         draft: createDraft(config.seed ^ 0x243f6a88, format),
@@ -188,4 +204,10 @@ export function isCheckmateDraftGame(game: unknown): boolean {
   return (
     game === ONLINE_DRAFT_RULES.game || game === ONLINE_COMPACT_DRAFT_RULES.game
   )
+}
+
+export const ONLINE_CONSTRUCTED_RULES = rulesFor('constructed')
+
+export function isCheckmateOnlineGame(game: unknown): boolean {
+  return isCheckmateDraftGame(game) || game === ONLINE_CONSTRUCTED_RULES.game
 }

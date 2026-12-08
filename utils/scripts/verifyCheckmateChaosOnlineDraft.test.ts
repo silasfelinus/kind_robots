@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   ONLINE_DRAFT_RULES,
   ONLINE_COMPACT_DRAFT_RULES,
+  ONLINE_CONSTRUCTED_RULES,
   type OnlineDraftView,
   type OnlineDraftCommand,
 } from '../checkmateChaos/onlineDraft'
@@ -14,7 +15,7 @@ import {
 } from '../../server/utils/onlineMatchService'
 import { parseMatchRequest } from '../../server/utils/onlineMatchRequest'
 import { authorizedMatchCardReceipts } from '../../server/utils/checkmateChaosArtReceipts'
-import { CARDS } from '../checkmateChaos/cards'
+import { CARDS, STARTER_DECKS } from '../checkmateChaos/cards'
 
 const rows = new Map<string, StoredOnlineMatch>()
 const store: OnlineMatchStore = {
@@ -40,8 +41,9 @@ const store: OnlineMatchStore = {
 }
 const rulesList = [ONLINE_DRAFT_RULES, ONLINE_COMPACT_DRAFT_RULES]
 const resolve: ResolveRules = (game) =>
-  (rulesList.find((rules) => rules.game === game) ??
-    null) as ReturnType<ResolveRules>
+  ([...rulesList, ONLINE_CONSTRUCTED_RULES].find(
+    (rules) => rules.game === game,
+  ) ?? null) as ReturnType<ResolveRules>
 
 async function verify() {
   for (const rules of rulesList) {
@@ -183,6 +185,76 @@ async function verify() {
     assert.equal(board.draft.otherReady, true)
     assert.equal(board.draft.picks.length, 0)
   }
+  let savedAvailable = true
+  const selections = onlineMatchService(
+    store,
+    resolve,
+    async (user, selection) => {
+      if (
+        savedAvailable &&
+        selection.kind === 'saved' &&
+        user === 21 &&
+        selection.id === 'mine'
+      )
+        return [...STARTER_DECKS[0].cards]
+      const starter = STARTER_DECKS.find((deck) => deck.id === selection.id)
+      if (selection.kind !== 'starter' || !starter)
+        throw new Error('Deck unavailable')
+      return [...starter.cards]
+    },
+  )
+  const game = ONLINE_CONSTRUCTED_RULES.game
+  assert.ok(parseMatchRequest({ action: 'create', game, opponents: [22] }))
+  assert.equal(
+    parseMatchRequest({
+      action: 'select-deck',
+      id: 'saved-match',
+      selection: { kind: 'saved', id: 'mine', cards: [] },
+    }),
+    null,
+  )
+  const selection = { kind: 'saved', id: 'mine' } as const
+  await selections.create('saved-match', game, 21, [22], 99)
+  await assert.rejects(
+    selections.selectDeck('saved-match', 23, selection),
+    /not-found/,
+  )
+  await assert.rejects(
+    selections.selectDeck('saved-match', 22, selection),
+    /not-ready/,
+  )
+  await selections.accept('saved-match', 22)
+  await assert.rejects(
+    selections.selectDeck('saved-match', 22, selection),
+    /Deck unavailable/,
+  )
+  await selections.selectDeck('saved-match', 21, selection)
+  const invited = await selections.get('saved-match', 22)
+  assert.equal(invited.deckSelection, null)
+  assert.equal(invited.decksReady, false)
+  assert.ok(!JSON.stringify(invited).includes('mine'))
+  await assert.rejects(selections.start('saved-match', 21), /not-ready/)
+  await selections.selectDeck('saved-match', 22, {
+    kind: 'starter',
+    id: STARTER_DECKS[1].id,
+  })
+  savedAvailable = false
+  await assert.rejects(selections.start('saved-match', 21), /Deck unavailable/)
+  assert.equal((await selections.get('saved-match', 21)).status, 'lobby')
+  savedAvailable = true
+  const started = await selections.start('saved-match', 21)
+  assert.equal((started.board as OnlineDraftView).phase, 'battle')
+  assert.equal(started.turn, 'your-turn')
+  assert.ok(!JSON.stringify(started).includes('checkmateDecks'))
+  await assert.rejects(
+    selections.selectDeck('saved-match', 21, selection),
+    /not-ready/,
+  )
+  const savedRecord = rows.get('saved-match')!.match.record!
+  assert.deepEqual(
+    replayMatch(savedRecord.config, ONLINE_CONSTRUCTED_RULES, []).state,
+    savedRecord.state,
+  )
   console.log(
     'Checkmate Chaos online drafts: invite, private picks, CAS, replay, battle and CPU.',
   )

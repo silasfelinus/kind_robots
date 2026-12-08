@@ -26,6 +26,7 @@
       :key="account + ':' + verified.id"
       :initial-match-id="verified.id"
       :compact="verified.game === 'checkmate-chaos-compact-draft'"
+      :constructed="verified.game === 'checkmate-chaos-constructed'"
     />
     <div v-else class="grid flex-1 place-content-center gap-3 p-4 text-center">
       <p role="alert">No invitation available for this account.</p>
@@ -90,7 +91,8 @@ async function verify() {
       response.success &&
       match?.id === id &&
       (match.game === 'checkmate-chaos-draft' ||
-        match.game === 'checkmate-chaos-compact-draft')
+        match.game === 'checkmate-chaos-compact-draft' ||
+        match.game === 'checkmate-chaos-constructed')
     )
       verified.value = match
   } finally {

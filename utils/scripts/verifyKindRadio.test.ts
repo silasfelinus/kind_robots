@@ -121,6 +121,27 @@ assert.deepEqual(
   ),
 )
 
+const houseSeeds = RADIO_STUDIO_SEEDS_BY_FAMILY.house ?? []
+assert.equal(houseSeeds.filter((entry) => entry.kind === 'song').length, 8)
+const houseScenes = houseSeeds.filter((entry) => entry.kind === 'segment')
+assert.equal(houseScenes.length, 4)
+assert.equal(new Set(houseScenes.map((entry) => entry.segmentType)).size, 4)
+for (const entry of houseSeeds) {
+  assert.equal(entry.station, 'kind-fm')
+  assert.ok(entry.title && entry.pitch && entry.artist)
+  if (entry.kind === 'song') {
+    assert.ok(entry.song && entry.song.lyrics.length >= 4)
+    assert.ok(entry.styleTags)
+  } else {
+    assert.ok(entry.segment && entry.segment.script.length >= 3)
+    for (const line of entry.segment.script) {
+      if ('speaker' in line) {
+        assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+      }
+    }
+  }
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

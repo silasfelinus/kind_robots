@@ -135,3 +135,8 @@ policy, checkmate, scenario and reward rules remain unchanged. V1 checkpoints
 still replay with their original positions and deck setup. The six-route matrix
 uses the player's actual card hand as well as ordinary tactical advice. Results
 remain diagnostic until full victories are verified.
+
+The solo victory regression now requires every route to reach and defeat its
+boss. Its offline player witness avoids known terminal draws and probes a
+bounded two-turn tactical continuation in Iron Oath against the unchanged
+CPU policy. No production rules or existing journals are modified by this test.

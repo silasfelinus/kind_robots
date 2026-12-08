@@ -12,6 +12,7 @@ import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
 import gloomInvaders, {
   DIVE_TELL,
+  calendarPressure,
   LANCE_CHARGE,
   SWOOP_TICKS,
   swoopPoint,
@@ -1183,6 +1184,28 @@ for (let wave = 1; wave <= 18; wave++) {
   assert.equal(state.rainbowArc, null)
 }
 
+// The authored campaign advances pressure per month, while ranked modes retain
+// their arcade curve and the classic last-cloud hurry.
+{
+  assert.deepEqual([1, 3, 4, 9, 19, 36].map(calendarPressure), [1, 1, 2, 3, 7, 12])
+  type PacingProbe = Game & { pressureLevel: number; stepTimer: number; march(): void }
+  const calendar = open() as unknown as PacingProbe
+  calendar.chooseMode('calendar')
+  calendar.startWave(9)
+  assert.equal(calendar.pressureLevel, 3)
+  calendar.clouds.slice(1).forEach((c) => { c.alive = false })
+  calendar.stepTimer = 1
+  calendar.march()
+  assert.equal(calendar.stepTimer, 3)
+  calendar.chooseMode('endless')
+  calendar.startWave(9)
+  assert.equal(calendar.pressureLevel, 9)
+  calendar.clouds.slice(1).forEach((c) => { c.alive = false })
+  calendar.stepTimer = 1
+  calendar.march()
+  assert.equal(calendar.stepTimer, 1)
+}
+
 // Calendar pilot starts at the first front and never uses staged wave transitions.
 // Record its actual progression and elapsed simulated time; a loss is legitimate.
 {
@@ -1190,15 +1213,19 @@ for (let wave = 1; wave <= 18; wave++) {
     const game = open({ seed })
     game.chooseMode('calendar')
     let ticks = 0
+    const losses: Array<{ level: number; reason: string; tick: number }> = []
+    let lives = game.lives
     while (!game.over && game.level <= 18 && ticks < 60 * 60 * 40) {
       game.update(game.demoInput())
       ticks++
+      if (game.lives < lives) losses.push({ level: game.level, reason: (game as unknown as { banner: { text: string } | null }).banner?.text ?? 'hit', tick: ticks })
+      lives = game.lives
     }
     assert.ok(
       game.over || game.level === 19,
       'the continuous pilot must end or finish the half-year',
     )
-    return { level: game.level, over: game.over, score: game.score, ticks }
+    return { level: game.level, over: game.over, score: game.score, ticks, losses }
   }
   const result = run(17)
   assert.deepEqual(run(17), result, 'calendar pilot replay is deterministic')

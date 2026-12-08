@@ -8,8 +8,13 @@ import {
   endlessBlock,
 } from './quiltQuestBlocks'
 
-export const QUILT_CIRCLES = ['PATCHWORK PARLOUR', 'HOOP STUDIO'] as const
-export const QUILT_CAMPAIGN_END = 12
+export const QUILT_CIRCLES = [
+  'PATCHWORK PARLOUR',
+  'HOOP STUDIO',
+  'BUTTON BOX',
+  'LACE LOFT',
+] as const
+export const QUILT_CAMPAIGN_END = 24
 
 function host(
   id: string,
@@ -167,31 +172,198 @@ const HOSTS = [
   ]),
 ] as const
 
+const FRIENDS = [
+  host('clockwork-cat', 'CLOCKWORK CAT', 'rust', 'teal', [
+    {
+      kind: 'poly',
+      points: [
+        [16, 16],
+        [15, 5],
+        [25, 14],
+        [35, 14],
+        [45, 5],
+        [44, 16],
+      ],
+      fabric: 'rust',
+      outline: true,
+    },
+  ]),
+  host('garden-bot', 'GARDEN BOT', 'leaf', 'pink', [
+    { kind: 'line', from: [30, 10], to: [30, 2], width: 2, fabric: 'leaf' },
+    { kind: 'ellipse', cx: 36, cy: 6, rx: 6, ry: 3, fabric: 'leaf' },
+  ]),
+  host('music-bot', 'MUSIC BOT', 'teal', 'gold', [
+    {
+      kind: 'rect',
+      x: 11,
+      y: 15,
+      w: 7,
+      h: 19,
+      fabric: 'purple',
+      outline: true,
+    },
+    {
+      kind: 'rect',
+      x: 42,
+      y: 15,
+      w: 7,
+      h: 19,
+      fabric: 'purple',
+      outline: true,
+    },
+  ]),
+  host('moon-bot', 'MOON BOT', 'purple', 'teal', [
+    { kind: 'ellipse', cx: 13, cy: 12, rx: 7, ry: 7, fabric: 'gold' },
+  ]),
+  host('post-bot', 'POST BOT', 'pink', 'leaf', [
+    { kind: 'rect', x: 19, y: 36, w: 22, h: 10, fabric: 'gold', outline: true },
+  ]),
+  host('button-baron', 'BUTTON BARON', 'gold', 'purple', [
+    {
+      kind: 'ellipse',
+      cx: 30,
+      cy: 26,
+      rx: 21,
+      ry: 19,
+      fabric: 'gold',
+      outline: true,
+    },
+    {
+      kind: 'dots',
+      points: [
+        [24, 20],
+        [36, 20],
+        [24, 32],
+        [36, 32],
+      ],
+      fabric: 'ink',
+    },
+  ]),
+] as const
+
+const SEASONS = [
+  host('spring-lace', 'SPRING BLOSSOM', 'pink', 'leaf', [
+    { kind: 'ellipse', cx: 30, cy: 8, rx: 8, ry: 5, fabric: 'pink' },
+  ]),
+  host('summer-lace', 'SUMMER SUN', 'gold', 'teal', [
+    { kind: 'line', from: [8, 7], to: [18, 14], width: 4, fabric: 'gold' },
+    { kind: 'line', from: [42, 14], to: [52, 7], width: 4, fabric: 'gold' },
+  ]),
+  host('autumn-lace', 'AUTUMN LEAF', 'rust', 'gold', [
+    {
+      kind: 'poly',
+      points: [
+        [30, 3],
+        [48, 18],
+        [30, 43],
+        [12, 18],
+      ],
+      fabric: 'rust',
+      outline: true,
+    },
+  ]),
+  host('winter-lace', 'WINTER STAR', 'teal', 'purple', [
+    { kind: 'line', from: [7, 6], to: [53, 44], width: 2, fabric: 'teal' },
+    { kind: 'line', from: [53, 6], to: [7, 44], width: 2, fabric: 'teal' },
+  ]),
+  host('wind-lace', 'WINDOW WIND', 'leaf', 'teal', [
+    { kind: 'line', from: [5, 12], to: [56, 12], width: 3, fabric: 'leaf' },
+    { kind: 'line', from: [5, 40], to: [56, 40], width: 3, fabric: 'leaf' },
+  ]),
+  host('moth-matriarch', 'MOTH MATRIARCH', 'purple', 'pink', [
+    {
+      kind: 'ellipse',
+      cx: 13,
+      cy: 23,
+      rx: 10,
+      ry: 12,
+      fabric: 'gold',
+      outline: true,
+    },
+    {
+      kind: 'ellipse',
+      cx: 47,
+      cy: 23,
+      rx: 10,
+      ry: 12,
+      fabric: 'gold',
+      outline: true,
+    },
+  ]),
+] as const
+
+export const WORKROOM = [
+  { name: 'STARTING THIMBLE', cost: 2, max: 1 },
+  { name: 'LONGER FUSE', cost: 2, max: 3 },
+  { name: 'FASTER NEEDLE', cost: 3, max: 3 },
+  { name: 'BIGGER CLOCK', cost: 2, max: 3 },
+  { name: 'PICTURE PEEK', cost: 3, max: 1 },
+] as const
+export type WorkroomSave = { buttons: number; upgrades: number[] }
+export const emptyWorkroom = (): WorkroomSave => ({
+  buttons: 0,
+  upgrades: [0, 0, 0, 0, 0],
+})
+
 export type CampaignBlock = QuiltBlock & {
-  circle: 0 | 1
+  circle: 0 | 1 | 2 | 3
   bobbins: number
   pincushions: number
-  boss: 'mama' | 'wyrm' | null
+  beetles: number
+  fluff: number
+  moths: number
+  serpents: number
+  wind: boolean
+  lace: readonly { c: number; r: number; radius: number }[]
+  boss: 'mama' | 'wyrm' | 'baron' | 'matriarch' | null
 }
 
 export function campaignBlock(level: number): CampaignBlock | null {
   if (!Number.isInteger(level) || level < 1 || level > QUILT_CAMPAIGN_END)
     return null
-  const circle = level <= 6 ? 0 : 1
+  const circle = Math.floor((level - 1) / 6) as CampaignBlock['circle']
   const slot = (level - 1) % 6
-  const boss = slot === 5 ? (circle === 0 ? 'mama' : 'wyrm') : null
+  const boss =
+    slot === 5
+      ? (['mama', 'wyrm', 'baron', 'matriarch'] as const)[circle]
+      : null
   const block = endlessBlock(level)
   const twins = !boss && (slot === 3 || slot === 4)
+  const frame =
+    QUILT_FRAMES[
+      circle === 0
+        ? slot % 2
+        : circle === 1
+          ? slot % 2
+            ? 4
+            : 2
+          : circle === 2
+            ? 3
+            : 5
+    ]!
   return {
     ...block,
     circle,
-    picture: circle === 0 ? QUILT_PICTURES[slot]! : HOSTS[slot]!,
-    frame: QUILT_FRAMES[circle === 0 ? slot % 2 : slot % 2 ? 4 : 2]!,
+    picture: [QUILT_PICTURES, HOSTS, FRIENDS, SEASONS][circle]![slot]!,
+    frame,
     tangles: twins ? 2 : 1,
     twins,
     tanglets: circle === 0 && slot >= 2 && !boss ? 1 : 0,
     bobbins: circle === 1 && !boss ? Math.min(2, 1 + Math.floor(slot / 3)) : 0,
     pincushions: circle === 1 && slot >= 1 && !boss ? 1 : 0,
+    beetles: circle === 2 && !boss ? 1 : 0,
+    fluff: circle === 2 && slot >= 1 && !boss ? 1 : 0,
+    moths: circle === 3 && !boss ? 1 : 0,
+    serpents: circle === 3 && slot >= 1 && !boss ? 1 : 0,
+    wind: circle === 3,
+    lace:
+      circle === 3
+        ? [
+            { c: 22, r: 19, radius: 2 },
+            { c: 38, r: 19, radius: 2 },
+            { c: 30, r: 37, radius: 2 },
+          ]
+        : [],
     wildSparks: circle === 0 && slot < 2 ? 0 : 1,
     unlock: null,
     heat: 0,
@@ -200,7 +372,7 @@ export function campaignBlock(level: number): CampaignBlock | null {
 }
 
 export type QuiltCheckpoint = {
-  level: 1 | 7 | 13
+  level: 1 | 7 | 13 | 19 | 25
   score: number
   lives: number
   thimbles: number
@@ -212,6 +384,7 @@ export type QuiltCampaignSave = {
   completed: number
   golden: number
   run: QuiltCheckpoint
+  workroom?: WorkroomSave
 }
 
 export const newQuiltCheckpoint = (): QuiltCheckpoint => ({
@@ -229,8 +402,8 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
     typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max
   if (
     s.v !== 1 ||
-    !integer(s.completed, 0, 4095) ||
-    !integer(s.golden, 0, 3) ||
+    !integer(s.completed, 0, 16777215) ||
+    !integer(s.golden, 0, 15) ||
     !s.run ||
     typeof s.run !== 'object' ||
     Array.isArray(s.run)
@@ -238,7 +411,11 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
     return null
   const run = s.run as Record<string, unknown>
   if (
-    (run.level !== 1 && run.level !== 7 && run.level !== 13) ||
+    (run.level !== 1 &&
+      run.level !== 7 &&
+      run.level !== 13 &&
+      run.level !== 19 &&
+      run.level !== 25) ||
     !integer(run.score, 0, 10_000_000) ||
     !integer(run.lives, 1, 401) ||
     !integer(run.thimbles, 0, 2) ||
@@ -246,11 +423,24 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
   )
     return null
   if (run.level >= 7 && (s.completed & 63) !== 63) return null
-  if (run.level === 13 && s.completed !== 4095) return null
+  const required = (1 << (run.level - 1)) - 1
+  if ((s.completed & required) !== required) return null
+  const w = s.workroom as WorkroomSave | undefined
+  if (
+    w &&
+    (!integer(w.buttons, 0, 999) ||
+      !Array.isArray(w.upgrades) ||
+      w.upgrades.length !== WORKROOM.length ||
+      w.upgrades.some((n, i) => !integer(n, 0, WORKROOM[i]!.max)))
+  )
+    return null
   return {
     v: 1,
     completed: s.completed,
     golden: s.golden,
+    ...(w
+      ? { workroom: { buttons: w.buttons, upgrades: [...w.upgrades] } }
+      : {}),
     run: {
       level: run.level,
       score: run.score,

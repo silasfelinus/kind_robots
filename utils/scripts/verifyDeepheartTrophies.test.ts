@@ -30,6 +30,16 @@ import {
   deckEngine,
   deckSize,
 } from '../deepheart/deckbuilding/deckEngine'
+import {
+  V6_CARDS,
+  V6_CREW,
+  V6_DECK_CAP,
+  V6_DUNGEON,
+  V6_ENCOUNTERS,
+  V6_MAGIC_ITEMS,
+  V6_MERCHANT,
+  V6_STAPLES,
+} from '../deepheart/deckbuilding/v6Catalog'
 import { deepheartArtSrc } from '../deepheart/renderedArt'
 import {
   applyHumanCommand,
@@ -38,6 +48,44 @@ import {
   replayMatch,
   type MatchConfig,
 } from '../multiplayer/match'
+
+// The v6 content is separate from the active v5 engine until integration.
+assert.equal(V6_CREW.length, 50)
+assert.equal(new Set(V6_CREW.map((delver) => delver.id)).size, 50)
+assert.equal(V6_MERCHANT.length, 20)
+assert.equal(V6_MAGIC_ITEMS.length, 8)
+assert.equal(V6_DECK_CAP, 15)
+assert.equal(new Set(V6_CARDS.map((card) => card.id)).size, V6_CARDS.length)
+const v6Ids = new Set(V6_CARDS.map((card) => card.id))
+for (const crewClass of Object.keys(V6_STAPLES)) {
+  assert.ok(
+    V6_CREW.filter((delver) => delver.crewClass === crewClass).length >= 4,
+  )
+}
+for (const delver of V6_CREW) {
+  assert.equal(delver.starter.length, 3)
+  assert.ok(delver.starter.every((id) => v6Ids.has(id)))
+  assert.ok(delver.passive.amount > 0)
+}
+for (const card of V6_CARDS) {
+  assert.ok(deepheartArtSrc(card.artKey), card.id + ' art')
+  assert.ok(card.effects.length || card.magic, card.id + ' effect')
+  assert.ok(card.cost >= 0 && card.renown >= 0 && card.burnGold >= 0)
+}
+for (const layer of V6_DUNGEON) {
+  assert.equal(layer.pileCount, 3)
+  assert.equal(layer.monsters.filter((monster) => monster.boss).length, 1)
+  assert.ok(
+    layer.monsters.every(
+      (monster) => monster.strength > 0 && monster.renown > 0,
+    ),
+  )
+  assert.ok(layer.monsters.every((monster) => deepheartArtSrc(monster.artKey)))
+  assert.equal(layer.encounters.length, V6_ENCOUNTERS.length)
+}
+for (const encounter of V6_ENCOUNTERS) {
+  assert.ok(deepheartArtSrc(encounter.artKey), encounter.id + ' art')
+}
 
 const engine = deckEngine(COMPETITIVE_FAMILIES)
 

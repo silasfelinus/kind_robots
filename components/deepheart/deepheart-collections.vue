@@ -40,23 +40,6 @@
       </DeepheartQuestMenu>
     </div>
 
-    <dialog ref="recordDialog" class="record-dialog" data-testid="dh-record-dialog">
-      <header class="record-head">
-        <h2>Match record</h2>
-        <button class="btn btn-sm" autofocus @click="recordDialog?.close()">Close</button>
-      </header>
-      <div class="record-body kr-scroll">
-        <p v-if="recordSyncing">Checking online results…</p>
-        <p v-else-if="recordError">Online results unavailable; saved records shown.</p>
-        <article v-for="row in records" :key="row.bucket" class="record-row">
-          <strong>{{ bucketLabel(row.bucket) }}</strong>
-          <span>{{ recordLabel(row.stats) }}</span>
-          <small>Best renown {{ row.stats.bestRenown ?? '—' }} · Boss kills {{ row.stats.bossKills ?? '—' }}</small>
-        </article>
-        <small>Only completed matches with available records are counted.</small>
-      </div>
-    </dialog>
-
     <!--
       Silas, 2026-12-06 PT: "Art bible should be a conditional link to admin,
       only shown if I am admin. It should include more than art portal
@@ -93,6 +76,23 @@
         </span>
       </button>
     </div>
+
+    <dialog ref="recordDialog" class="record-dialog" data-testid="dh-record-dialog">
+      <header class="record-head">
+        <h2>Match record</h2>
+        <button class="btn btn-sm" autofocus @click="recordDialog?.close()">Close</button>
+      </header>
+      <div class="record-body kr-scroll">
+        <p v-if="recordSyncing">Checking online results…</p>
+        <p v-else-if="recordError">Online results unavailable; saved records shown.</p>
+        <article v-for="row in records" :key="row.bucket" class="record-row">
+          <strong>{{ bucketLabel(row.bucket) }}</strong>
+          <span>{{ recordLabel(row.stats) }}</span>
+          <small>Best renown {{ row.stats.bestRenown ?? '—' }} · Boss kills {{ row.stats.bossKills ?? '—' }}</small>
+        </article>
+        <small>Only completed matches with available records are counted.</small>
+      </div>
+    </dialog>
   </section>
 </template>
 

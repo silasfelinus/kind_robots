@@ -447,14 +447,21 @@ assert.match(
 const soundStore = readFileSync('stores/slimeCitySound.ts', 'utf8')
 assert.match(
   soundStore,
-  /!radioOn\(\) \? scene\.value/,
+  /!radioOn\(\)[\s\S]*?scene\.value/,
   'a tuned station replaces the chiptunes',
 )
 assert.match(
   soundStore,
-  /sound\.value && music\.value && radioOn\(\)/,
+  /radio\.setGameMuted\(!sound\.value \|\| !music\.value \|\| backgrounded\)/,
   'mute and music silence the radio',
 )
+
+assert.doesNotMatch(soundStore, /new Audio\(|claimPage|releasePage/)
+assert.match(soundStore, /const radio = useKindRadioStore\(\)/)
+assert.match(soundStore, /if \(station\) radio\.tune\(station\)/)
+assert.match(soundStore, /radio\.setGameMuted\(false\)/)
+assert.match(soundStore, /radio\.followRoute\('\/play\/slime-city', \{\}\)/)
+assert.match(settings, /v-if="standalone" data-testid="slime-settings-radio"/)
 
 console.log(
   `slime city radio ok: ${songs.length} songs, ${segments.length} segments, ${RADIO_VOICES.length} voice cards`,

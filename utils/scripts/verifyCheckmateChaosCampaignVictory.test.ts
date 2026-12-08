@@ -53,20 +53,11 @@ for (const world of worlds) {
       replayChallenge('story', encounter.id, state.history),
       state,
     )
-    if (
-      [
-        'royal-shelter',
-        'ember-vigil',
-        'iron-judgment',
-        'house-insurance',
-        'final-spin',
-      ].includes(encounter.id)
+    assert.equal(
+      state.result.outcome,
+      'success',
+      encounter.id + ': existing victory witness must remain reachable',
     )
-      assert.equal(
-        state.result.outcome,
-        'success',
-        encounter.id + ': existing victory witness must remain reachable',
-      )
     battles.set(encounter.id, state)
     console.log(
       'CAMPAIGN_VICTORY ' +
@@ -96,6 +87,7 @@ for (const world of worlds) {
       if (run.encounter.result?.outcome !== 'success') break
       run = advanceStory(run)
     }
+    assert.equal(storyEnding(run)?.outcome, 'victory', world.id + ':' + pact.id)
     console.log(
       'CAMPAIGN_ROUTE ' +
         JSON.stringify({

@@ -56,7 +56,7 @@ export type SongEnqueueRequest = {
   bpm: number | null
   seed: number | null
   language: string | null
-  isPublic: false
+  isPublic: true
   designer: string
   projectSlug: string
 }
@@ -86,7 +86,7 @@ export function buildSongEnqueueRequest(
     bpm: doc.settings.bpm ?? null,
     seed,
     language: doc.settings.language?.trim() || null,
-    isPublic: false,
+    isPublic: true,
     designer: 'Music Video',
     projectSlug: options.projectSlug,
   }

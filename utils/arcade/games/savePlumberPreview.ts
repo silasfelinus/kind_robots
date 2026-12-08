@@ -79,15 +79,22 @@ import {
   HUSH_FLOOR_ROW,
   hushDestination,
   hushDrip,
-  ciderDoorCue,
   CIDER_GUIDE_CROSSING,
   CIDER_DECOY_CROSSING,
+  CIDER_HATCH_CROSSING,
+  CIDER_GALLERY_SPEED,
+  CIDER_DECOY_SPEED,
+  CIDER_CHASE_CROSSING,
+  CIDER_CHASE_LAG,
   LIGHTHOUSE_LENS_OFFSET,
   enclosedPipeRooms,
   parseStage,
   isSlope,
+  railRowAt,
   slopeHeight,
   stageWorld,
+  type CartLine,
+  type CartSnag,
   type PipeRoom,
   type Stage,
   type StageDef,
@@ -386,6 +393,7 @@ type Platform = {
     | 'spout'
     | 'planter'
     | 'ghost'
+    | 'cart'
   x: number
   y: number
   w: number
@@ -395,6 +403,25 @@ type Platform = {
   phase?: number
   dx: number
   dy: number
+}
+
+/** A Windfall Ridge orchard cart and the state of its ride. */
+type OrchardCart = {
+  line: CartLine
+  deck: Platform
+  /** The deck's x when it stops at the end station. */
+  endX: number
+  launched: boolean
+  /** The switch to the lower track is thrown. */
+  switched: boolean
+  /** Ticks before the lever can be bonked again. */
+  leverRest: number
+  /** The route taken past the fork: null until the cart reaches it. */
+  lower: boolean | null
+  /** Seed sails are up (Orchard Takes Flight). */
+  flying: boolean
+  /** Lever bonks this ride, for the HUD and tests. */
+  bonks: number
 }
 
 type FoeKind =
@@ -510,6 +537,16 @@ const PIER_FREEBOARD = 4
 const PIER_DEPTH = 22
 /** A drifting ride raft's deck stands this far above the water it floats on. */
 const RAFT_FREEBOARD = 4
+/** Windfall Ridge's orchard cart is three tiles wide. */
+const CART_WIDTH = TILE * 3
+/** Orchard Takes Flight: lift-off, sail drift and duck-sink rates (px/tick). */
+const SAIL_LIFTOFF = 0.9
+const SAIL_RISE = 0.6
+/** A deck that sinks faster than 0.6 px/tick drops its rider; sails stay under. */
+const SAIL_SINK = 0.5
+const SAIL_GLIDE = 0.55
+/** How far a wall moss lantern lights the tunnel around it. */
+const SCONCE_GLOW = 76
 type GhostFleet = NonNullable<NonNullable<StageDef['wildwater']>['fleet']>
 /** Ghost Fleet Sails: how fast a ship sinks, and how far before it is gone. */
 const GHOST_SINK = 0.8
@@ -810,6 +847,34 @@ function drawBrassKey(g: CanvasRenderingContext2D, x: number, y: number) {
   g.fillRect(x + 3, y + 1, 2, 3)
   g.fillRect(x + 6, y + 1, 1, 2)
 }
+
+/** A Hollow Cider House haunt's room while it is in the attic still. */
+export const CIDER_IN_ATTIC = -1
+/** ...and once the chipped guide has left the house by the normal exit. */
+export const CIDER_OUTSIDE = -2
+
+/**
+ * A teacup haunt travelling the Hollow Cider House (StageDef.fermentDoors):
+ * it drifts from (fromX, fromY) to (toX, toY) between ticks `start` and
+ * `end`, then passes through `goal` (a door, the attic hatch, or the Gear it
+ * circles). With no goal it hovers where it is, in maze room `room`.
+ */
+export type CiderHaunt = {
+  room: number
+  x: number
+  y: number
+  fromX: number
+  fromY: number
+  toX: number
+  toY: number
+  goal: 'left' | 'right' | 'hatch' | 'gear' | null
+  start: number
+  end: number
+  /** The decoy is chasing the guide's trail through the Test rooms. */
+  trail: boolean
+}
+
+type CiderDoors = { left: number | 'normal'; right: number | 'normal' }
 
 /** How close (px) an open tap must be before a teacup formation drifts to it. */
 const TEACUP_RANGE = 16 * TILE
@@ -1136,8 +1201,15 @@ export class PlumberRun implements ArcadeGameInstance {
     endX: number
     speed: number
     launched: boolean
-    cartEndY?: number
   } | null = null
+  /** Windfall Ridge's orchard carts, one per rail line. */
+  orchardCarts: OrchardCart[] = []
+  private snags: CartSnag[] = []
+  private mossSconces: NonNullable<StageDef['mossSconces']> = []
+  private darkZones: NonNullable<StageDef['darkZones']> = []
+  private storm = false
+  private cartLines: CartLine[] = []
+  private cartStations: NonNullable<StageDef['cartStations']> = []
   private wildwaterSpent = false
   private wildwater: StageDef['wildwater']
   /**
@@ -1223,6 +1295,19 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The lighthouse roof hatch stays open once the beam has turned enough. */
   lighthouseHatchOpen = false
   private ciderEnteredAt = 0
+  /** Hollow Cider House: where each room's two doors lead right now. */
+  private ciderDoors: CiderDoors[] = []
+  /** The chipped guide and the scrambling decoy as they travel the house. */
+  ciderHaunts: { chipped: CiderHaunt; decoy: CiderHaunt } | null = null
+  private ciderDetour: StageDef['ciderDetour'] = undefined
+  /** The attic hatch carries her only while the guide's detour is fresh. */
+  ciderHatchOpen = false
+  /** The guide has made its one detour this life. */
+  ciderDetourDone = false
+  /** She followed the guide down the hatch into the attic this life. */
+  ciderFollowedDetour = false
+  private ciderAtticSince = 0
+  private ciderScrambledAt = new Map<number, number>()
   private hushCrossed = new Set<number>()
   private hushLastX = 0
   private liftReverseAt: number | null = null
@@ -2059,6 +2144,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.lensStairUntil = 0
     this.lighthouseHatchOpen = false
     this.ciderEnteredAt = this.tick
+    this.loadCiderHaunts(def)
     this.fireflies = def.fireflies ?? []
     this.fireflySteps = this.fireflies.map(() => 0)
     this.fireflyGlide = this.fireflies.map((swarm) => ({
@@ -2170,7 +2256,8 @@ export class PlumberRun implements ArcadeGameInstance {
       })
     }
     this.raftRide = null
-    const ride = def.cartRide ?? def.raftRide
+    this.loadOrchardCarts(def)
+    const ride = def.raftRide
     if (ride && !this.autopilot) {
       const x = ride.from * TILE
       const y = ride.row * TILE - RAFT_FREEBOARD
@@ -2191,20 +2278,13 @@ export class PlumberRun implements ArcadeGameInstance {
         endX: (ride.to - 2) * TILE,
         speed: ride.speed,
         launched: false,
-        cartEndY: def.cartRide
-          ? def.cartRide.endRow * TILE - RAFT_FREEBOARD
-          : undefined,
       }
     } else if (ride) {
       // The autopilot and attract demo hop a line of fixed piers instead,
       // since they never wait aboard a moving deck.
       for (let col = ride.from + 2; col <= ride.to - 3; col += 4) {
         const x = col * TILE
-        const progress = (col - ride.from) / (ride.to - 2 - ride.from)
-        const row = def.cartRide
-          ? ride.row + (def.cartRide.endRow - ride.row) * progress
-          : ride.row
-        const y = row * TILE - RAFT_FREEBOARD
+        const y = ride.row * TILE - RAFT_FREEBOARD
         this.platforms.push({
           kind: 'pier',
           x,
@@ -2947,6 +3027,212 @@ export class PlumberRun implements ArcadeGameInstance {
     return null
   }
 
+  /**
+   * Windfall Ridge: a cart waits at each line's first rail point. The
+   * autopilot and attract demo hop fixed decks along the rails instead,
+   * since they never wait aboard a moving cart, and meet no snags.
+   */
+  private loadOrchardCarts(def: StageDef) {
+    this.orchardCarts = []
+    this.cartLines = def.cartLines ?? []
+    this.snags = this.autopilot ? [] : (def.snags ?? [])
+    this.mossSconces = def.mossSconces ?? []
+    this.darkZones = def.darkZones ?? []
+    this.storm = def.storm === true
+    this.cartStations = def.cartStations ?? []
+    for (const line of this.cartLines) {
+      const first = line.rails[0]!
+      const last = line.rails[line.rails.length - 1]!
+      if (this.autopilot) {
+        for (let col = first.col + 2; col <= last.col - 3; col += 4) {
+          const x = col * TILE
+          const y = railRowAt(line.rails, col + 1) * TILE
+          this.platforms.push({
+            kind: 'pier',
+            x,
+            y,
+            w: TILE * 2,
+            baseX: x,
+            baseY: y,
+            sign: 0,
+            dx: 0,
+            dy: 0,
+          })
+        }
+        continue
+      }
+      const x = first.col * TILE
+      const y = railRowAt(line.rails, first.col + 1.5) * TILE
+      const deck: Platform = {
+        kind: 'cart',
+        x,
+        y,
+        w: CART_WIDTH,
+        baseX: x,
+        baseY: y,
+        sign: 0,
+        dx: 0,
+        dy: 0,
+      }
+      this.platforms.push(deck)
+      this.orchardCarts.push({
+        line,
+        deck,
+        endX: last.col * TILE - CART_WIDTH,
+        launched: false,
+        switched: false,
+        leverRest: 0,
+        lower: null,
+        flying: false,
+        bonks: 0,
+      })
+    }
+  }
+
+  /** The deck's height on its rails (the lower track past a thrown switch). */
+  private cartRailY(cart: OrchardCart, x: number): number {
+    const col = (x + CART_WIDTH / 2) / TILE
+    const branch = cart.line.switch?.rails
+    const lower =
+      !!branch &&
+      cart.lower === true &&
+      col >= branch[0]!.col &&
+      col <= branch[branch.length - 1]!.col
+    return railRowAt(lower ? branch : cart.line.rails, col) * TILE
+  }
+
+  /**
+   * She sets a cart rolling by standing on it; from then on it runs to its
+   * end station whether or not she stays aboard. Boarded while Orchard
+   * Takes Flight runs, it raises seed sails for the whole ride.
+   */
+  private rollCart(cart: OrchardCart) {
+    const p = cart.deck
+    if (!cart.launched) {
+      if (this.riding !== p) return
+      cart.launched = true
+      const sails = this.wildwaterActive ? this.wildwater?.seedSails : undefined
+      cart.flying = !!sails && this.orchardCarts[sails.line] === cart
+      this.sound.play(cart.flying ? 'extra' : 'blip')
+    }
+    p.x = Math.min(cart.endX, p.x + cart.line.speed)
+    const fork = cart.line.switch?.rails[0]
+    if (fork && cart.lower === null && p.x + CART_WIDTH / 2 >= fork.col * TILE)
+      cart.lower = cart.switched
+    const rail = this.cartRailY(cart, p.x)
+    p.y = cart.flying ? this.sailCart(cart, rail) : rail
+  }
+
+  /**
+   * A seed-sailed cart lifts into its band, drifts up on the sails, sinks
+   * while its rider ducks, and from the landing column glides down to meet
+   * its rails at the end station.
+   */
+  private sailCart(cart: OrchardCart, rail: number): number {
+    const sails = this.wildwater?.seedSails
+    const p = cart.deck
+    if (!sails || p.x >= cart.endX) return rail
+    if (p.x + CART_WIDTH / 2 >= sails.landing * TILE) {
+      const ticks = Math.max(1, (cart.endX - p.x) / cart.line.speed)
+      return p.y + Math.min(SAIL_GLIDE, (rail - p.y) / ticks)
+    }
+    const top = sails.top * TILE
+    const bottom = sails.bottom * TILE
+    if (p.y > bottom) return Math.max(bottom, p.y - SAIL_LIFTOFF)
+    const sink = this.riding === p && this.ducking
+    return Math.max(
+      top,
+      Math.min(bottom, p.y + (sink ? SAIL_SINK : -SAIL_RISE)),
+    )
+  }
+
+  /** A snag's hurt box, by its rails at its column. */
+  snagBox(snag: CartSnag): { x0: number; x1: number; y0: number; y1: number } {
+    const line = this.cartLines[snag.line]!
+    const rails = snag.lower ? line.switch!.rails : line.rails
+    const deck = railRowAt(rails, snag.col + 0.5) * TILE
+    const x0 = snag.col * TILE + 3
+    return snag.kind === 'bough'
+      ? { x0, x1: x0 + 10, y0: deck - 14, y1: deck - 4 }
+      : { x0, x1: x0 + 10, y0: deck - 34, y1: deck - 16 }
+  }
+
+  /** This stage's storm snags (none for the autopilot). */
+  get cartSnags(): readonly CartSnag[] {
+    return this.snags
+  }
+
+  /** Storm clouds that hurt while a seed-sailed cart flies. */
+  get stormClouds(): { col: number; top: number; bottom: number }[] {
+    const sails = this.wildwater?.seedSails
+    if (!sails || !this.orchardCarts.some((cart) => cart.flying)) return []
+    return sails.clouds
+  }
+
+  /**
+   * Windfall Ridge each tick: a rising jump that bonks a switch lever's flag
+   * throws (or unthrows) the switch before its cart reaches the fork, and a
+   * storm snag or flying cloud that touches her hurts.
+   */
+  private updateOrchard() {
+    if (!this.cartLines.length) return
+    const hero = this.hero
+    const top = this.heroTop
+    const bottom = hero.y + TALL
+    const touches = (x0: number, x1: number, y0: number, y1: number) =>
+      hero.x + HALF > x0 && hero.x - HALF < x1 && bottom > y0 && top < y1
+    for (const cart of this.orchardCarts) {
+      if (cart.leverRest) cart.leverRest--
+      const lever = cart.line.switch?.lever
+      if (
+        !lever ||
+        hero.vy >= 0 ||
+        cart.leverRest ||
+        cart.lower !== null ||
+        !touches(
+          lever.col * TILE,
+          (lever.col + 1) * TILE,
+          lever.row * TILE,
+          (lever.row + 1) * TILE,
+        )
+      )
+        continue
+      cart.switched = !cart.switched
+      cart.leverRest = 20
+      cart.bonks++
+      hero.vy = 0.5
+      this.sound.play('pop')
+    }
+    for (const snag of this.snags) {
+      const box = this.snagBox(snag)
+      if (touches(box.x0, box.x1, box.y0, box.y1)) return this.hurt(-1)
+    }
+    for (const cloud of this.stormClouds)
+      if (
+        touches(
+          cloud.col * TILE,
+          (cloud.col + 2) * TILE,
+          cloud.top * TILE,
+          (cloud.bottom + 1) * TILE,
+        )
+      )
+        return this.hurt(-1)
+  }
+
+  /** Whether she stands inside one of the stage's dark tunnels. */
+  private inDarkZone(): boolean {
+    if (!this.darkZones.length) return false
+    const col = Math.floor(this.hero.x / TILE)
+    const row = Math.floor((this.hero.y + TALL / 2) / TILE)
+    return this.darkZones.some(
+      (zone) =>
+        col >= zone.from &&
+        col <= zone.to &&
+        row >= zone.top &&
+        row <= zone.bottom,
+    )
+  }
+
   private updatePlatforms() {
     const t = this.tick
     this.updateWaterspout()
@@ -2957,6 +3243,10 @@ export class PlumberRun implements ArcadeGameInstance {
       const oy = p.y
       if (p.kind === 'spout') this.moveSpoutDeck(p)
       if (p.kind === 'ghost' && fleet) this.sailGhostShip(p, fleet)
+      if (p.kind === 'cart') {
+        const cart = this.orchardCarts.find((c) => c.deck === p)
+        if (cart) this.rollCart(cart)
+      }
       if (p.kind === 'pier')
         p.y =
           this.riding === p && this.piersSink
@@ -3177,6 +3467,8 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private startBufferedJump() {
+    // A jump from a rolling orchard cart keeps the cart's speed.
+    if (this.riding?.kind === 'cart') this.hero.vx += this.riding.dx
     this.hero.vy = this.power === 'springstep' ? SPRING_JUMP : JUMP
     this.ground = false
     this.riding = null
@@ -3744,6 +4036,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.crackIce()
     this.trackHushFlips()
+    this.driftCiderHaunts()
     if (keys.pressed.down && this.ground && !climbed) {
       this.tryDoor()
       if (this.mode !== 'play') return
@@ -3767,6 +4060,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.collectWildPearl()
     this.collectTokens()
     this.collectPickups()
+    this.updateOrchard()
     this.updateKeys()
     this.updateFruits()
     this.revealBypassValve()
@@ -4633,6 +4927,14 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const door of doors) {
       if (feet !== door.row * TILE) continue
       if (Math.abs(hero.x - (door.col * TILE + TILE / 2)) > 10) continue
+      if (
+        this.ciderDetour?.hatch === door.col &&
+        door.row === HUSH_FLOOR_ROW &&
+        !this.ciderHatchOpen
+      ) {
+        this.sound.play('warn')
+        return
+      }
       const to = doors[door.to]!
       hero.x = to.col * TILE + TILE / 2
       hero.y = to.row * TILE - TALL
@@ -4658,19 +4960,330 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Which way the drips in a Hush House room rise right now. */
   hushDripNow(index: number): 'left' | 'right' {
     const room = this.mazeRooms![index]!
-    if (this.fermentDoors) return this.ciderCue(index).forward
+    if (this.fermentDoors) {
+      const chipped = this.ciderHaunts?.chipped
+      const heading =
+        chipped?.room === index &&
+        (chipped.goal === 'left' || chipped.goal === 'right')
+          ? chipped.goal
+          : room.drip
+      return this.ciderLive(index) ?? heading
+    }
     if (this.lighthouseLens)
       return hushDrip(room, index === this.hushRoom ? this.lensTurns + 1 : 1)
     return hushDrip(room, index === this.hushRoom ? this.hushCrossed.size : 0)
   }
 
+  /** The Cider House cue in a room: the live door and the haunts' doings. */
   ciderCue(index: number) {
-    return ciderDoorCue(
-      this.mazeRooms![index]!,
-      index === this.hushRoom
-        ? Math.max(0, this.tick - this.ciderEnteredAt)
-        : 0,
+    const chipped = this.ciderHaunts?.chipped
+    const goal = chipped?.room === index ? chipped.goal : null
+    return {
+      forward: this.hushDripNow(index),
+      live: this.ciderLive(index),
+      next: goal === 'left' || goal === 'right' ? goal : null,
+      decoyScrambled:
+        index === this.hushRoom &&
+        (this.ciderScrambledAt.get(index) ?? -1) >= this.ciderEnteredAt,
+    }
+  }
+
+  /** Where a Cider House room's door leads right now. */
+  ciderDoor(index: number, side: 'left' | 'right'): number | 'normal' {
+    return this.ciderDoors[index]![side]
+  }
+
+  /** The Cider House door that leads on right now, if either does. */
+  ciderLive(index: number): 'left' | 'right' | null {
+    const doors = this.ciderDoors[index]
+    if (!doors) return null
+    const on = (to: number | 'normal') => to === 'normal' || to === index + 1
+    if (on(doors.left)) return 'left'
+    return on(doors.right) ? 'right' : null
+  }
+
+  private loadCiderHaunts(def: StageDef) {
+    this.ciderDetour = def.ciderDetour
+    this.ciderHatchOpen = false
+    this.ciderDetourDone = false
+    this.ciderFollowedDetour = false
+    this.ciderAtticSince = 0
+    this.ciderScrambledAt.clear()
+    const rooms = def.mazeRooms ?? []
+    if (!this.fermentDoors || !rooms.length) {
+      this.ciderDoors = []
+      this.ciderHaunts = null
+      return
+    }
+    this.ciderDoors = rooms.map((room, index) => {
+      const back = Math.max(0, index - 1)
+      if (room.sealed) return { left: back, right: back }
+      const on = index + 1 < rooms.length ? index + 1 : 'normal'
+      return room.drip === 'left'
+        ? { left: on, right: back }
+        : { left: back, right: on }
+    })
+    const haunt = (decoy: boolean): CiderHaunt => {
+      const room = rooms[0]!
+      const x = (room.col + (room.entry ?? 12) + 0.5) * TILE
+      const y = (decoy ? 14.5 : 16) * TILE
+      return {
+        room: 0,
+        x,
+        y,
+        fromX: x,
+        fromY: y,
+        toX: x,
+        toY: y,
+        goal: null,
+        start: 0,
+        end: 0,
+        trail: false,
+      }
+    }
+    this.ciderHaunts = { chipped: haunt(false), decoy: haunt(true) }
+  }
+
+  private ciderHover(index: number, decoy: boolean) {
+    const room = this.mazeRooms![index]!
+    return {
+      x: (room.col + (room.entry ?? 12) + 0.5) * TILE,
+      y: (decoy ? 14.5 : 16) * TILE,
+    }
+  }
+
+  private ciderDoorPoint(index: number, side: 'left' | 'right') {
+    const room = this.mazeRooms![index]!
+    return {
+      x: (room.col + hushDoorOffset(room, side) + 0.5) * TILE,
+      y: HUSH_FLOOR_ROW * TILE - 22,
+    }
+  }
+
+  private ciderPlace(haunt: CiderHaunt, room: number, x: number, y: number) {
+    haunt.room = room
+    haunt.x = haunt.fromX = haunt.toX = x
+    haunt.y = haunt.fromY = haunt.toY = y
+    haunt.goal = null
+    haunt.trail = false
+  }
+
+  private ciderSend(
+    haunt: CiderHaunt,
+    goal: NonNullable<CiderHaunt['goal']>,
+    to: { x: number; y: number },
+    end: number,
+  ) {
+    haunt.fromX = haunt.x
+    haunt.fromY = haunt.y
+    haunt.toX = to.x
+    haunt.toY = to.y
+    haunt.goal = goal
+    haunt.start = this.tick
+    haunt.end = Math.max(this.tick + 1, Math.round(end))
+  }
+
+  /** The guide sets off from where it hovers in a room; the decoy reacts. */
+  private ciderLead(index: number) {
+    const { chipped, decoy } = this.ciderHaunts!
+    const room = this.mazeRooms![index]!
+    const detour = this.ciderDetour
+    if (detour && !this.ciderDetourDone && detour.room === index) {
+      this.ciderSend(
+        chipped,
+        'hatch',
+        { x: (detour.hatch + 0.5) * TILE, y: HUSH_FLOOR_ROW * TILE - 6 },
+        this.tick + CIDER_HATCH_CROSSING,
+      )
+      const hover = this.ciderHover(index, true)
+      this.ciderPlace(decoy, index, hover.x, hover.y)
+      return
+    }
+    const live = this.ciderLive(index)
+    const side = live ? (live === 'left' ? 'right' : 'left') : room.drip
+    const door = this.ciderDoorPoint(index, side)
+    const gallery = room.sealed && !room.chase
+    const ticks = room.chase
+      ? CIDER_CHASE_CROSSING
+      : gallery
+        ? Math.abs(door.x - chipped.x) / CIDER_GALLERY_SPEED
+        : CIDER_GUIDE_CROSSING
+    this.ciderSend(chipped, side, door, this.tick + ticks)
+    if (room.chase && decoy.trail && decoy.room === index - 1) return
+    const hover = this.ciderHover(index, true)
+    this.ciderPlace(decoy, index, hover.x, hover.y)
+    if (room.chase) {
+      decoy.trail = true
+      this.ciderSend(decoy, side, door, chipped.end + CIDER_CHASE_LAG)
+    } else if (gallery)
+      // It chases at its own pace, but never lands on the guide's heels:
+      // a near door stays lit as long as a compact room's would.
+      this.ciderSend(
+        decoy,
+        side,
+        door,
+        Math.max(
+          this.tick + Math.abs(door.x - decoy.x) / CIDER_DECOY_SPEED,
+          chipped.end + CIDER_DECOY_CROSSING - CIDER_GUIDE_CROSSING,
+        ),
+      )
+    else {
+      const other = side === 'left' ? 'right' : 'left'
+      this.ciderSend(
+        decoy,
+        other,
+        this.ciderDoorPoint(index, other),
+        chipped.start + CIDER_DECOY_CROSSING,
+      )
+    }
+  }
+
+  /** She has just come into room `index` (or the attic, -1). */
+  private ciderEnter(index: number) {
+    const haunts = this.ciderHaunts
+    if (!haunts) return
+    const chipped = haunts.chipped
+    if (index < 0) {
+      if (chipped.room === CIDER_IN_ATTIC) this.ciderFollowedDetour = true
+      return
+    }
+    if (chipped.room === CIDER_IN_ATTIC) return this.ciderLeaveAttic(index)
+    if (chipped.room !== index) {
+      // She strayed from it: the guide doubles back to lead her again.
+      const hover = this.ciderHover(index, false)
+      this.ciderPlace(chipped, index, hover.x, hover.y)
+      this.ciderLead(index)
+      return
+    }
+    if (chipped.goal === null) this.ciderLead(index)
+  }
+
+  /** The guide comes back out through the attic hatch, sealing it again. */
+  private ciderLeaveAttic(index: number) {
+    const detour = this.ciderDetour!
+    const chipped = this.ciderHaunts!.chipped
+    this.ciderHatchOpen = false
+    this.ciderDetourDone = true
+    if (index === detour.room)
+      this.ciderPlace(
+        chipped,
+        index,
+        (detour.hatch + 0.5) * TILE,
+        HUSH_FLOOR_ROW * TILE - 6,
+      )
+    else {
+      const hover = this.ciderHover(index, false)
+      this.ciderPlace(chipped, index, hover.x, hover.y)
+    }
+    this.ciderLead(index)
+  }
+
+  /** A haunt passes through the door it reached; the door ferments. */
+  private ciderArrive(haunt: CiderHaunt, decoy: boolean) {
+    const rooms = this.mazeRooms!
+    const index = haunt.room
+    const goal = haunt.goal
+    if (goal === 'gear') {
+      haunt.goal = null
+      return
+    }
+    if (goal === 'hatch') {
+      const detour = this.ciderDetour!
+      const hatch = this.stage.doors.find(
+        (door) => door.col === detour.hatch && door.row === HUSH_FLOOR_ROW,
+      )
+      const pipe = hatch ? this.stage.doors[hatch.to] : undefined
+      this.ciderHatchOpen = true
+      this.ciderAtticSince = this.tick
+      if (!pipe || !this.gear) {
+        this.ciderPlace(haunt, CIDER_IN_ATTIC, haunt.x, haunt.y)
+        return
+      }
+      this.ciderPlace(
+        haunt,
+        CIDER_IN_ATTIC,
+        (pipe.col + 0.5) * TILE,
+        pipe.row * TILE - 6,
+      )
+      this.ciderSend(
+        haunt,
+        'gear',
+        { x: this.gear.x - 18, y: this.gear.y - 20 },
+        this.tick + 90,
+      )
+      return
+    }
+    if (goal !== 'left' && goal !== 'right') return
+    const other = goal === 'left' ? 'right' : 'left'
+    if (decoy) {
+      const scrambled = Math.max(0, index - 2)
+      this.ciderDoors[index]![goal] = scrambled
+      this.ciderScrambledAt.set(index, this.tick)
+      const chipped = this.ciderHaunts!.chipped
+      const next = index + 1
+      if (
+        haunt.trail &&
+        rooms[index]!.chase &&
+        rooms[next]?.chase &&
+        chipped.room === next &&
+        (chipped.goal === 'left' || chipped.goal === 'right')
+      ) {
+        const hover = this.ciderHover(next, true)
+        this.ciderPlace(haunt, next, hover.x, hover.y)
+        haunt.trail = true
+        this.ciderSend(
+          haunt,
+          chipped.goal,
+          this.ciderDoorPoint(next, chipped.goal),
+          chipped.end + CIDER_CHASE_LAG,
+        )
+        return
+      }
+      const hover = this.ciderHover(scrambled, true)
+      this.ciderPlace(haunt, scrambled, hover.x, hover.y)
+      return
+    }
+    const to = index + 1 < rooms.length ? index + 1 : 'normal'
+    const doors = this.ciderDoors[index]!
+    doors[goal] = to
+    doors[other] = Math.max(0, index - 1)
+    if (index === this.hushRoom) this.sound.play('pop')
+    if (to === 'normal') {
+      this.ciderPlace(haunt, CIDER_OUTSIDE, haunt.x, haunt.y)
+      return
+    }
+    const hover = this.ciderHover(to, false)
+    this.ciderPlace(haunt, to, hover.x, hover.y)
+    if (rooms[index]!.chase && rooms[to]!.chase) this.ciderLead(to)
+  }
+
+  /** Move the Cider House haunts along their trips; doors ferment as they pass. */
+  private driftCiderHaunts() {
+    const haunts = this.ciderHaunts
+    if (!haunts) return
+    for (const [haunt, decoy] of [
+      [haunts.chipped, false],
+      [haunts.decoy, true],
+    ] as const) {
+      if (!haunt.goal) continue
+      if (this.tick >= haunt.end) {
+        haunt.x = haunt.toX
+        haunt.y = haunt.toY
+        this.ciderArrive(haunt, decoy)
+        continue
+      }
+      const t = (this.tick - haunt.start) / (haunt.end - haunt.start)
+      haunt.x = haunt.fromX + (haunt.toX - haunt.fromX) * t
+      haunt.y = haunt.fromY + (haunt.toY - haunt.fromY) * t
+    }
+    const detour = this.ciderDetour
+    if (
+      detour &&
+      haunts.chipped.room === CIDER_IN_ATTIC &&
+      this.hushRoom === detour.room &&
+      this.tick - this.ciderAtticSince >= detour.ticks
     )
+      this.ciderLeaveAttic(detour.room)
   }
 
   /** Reverse a room's drips the first time she crosses each of its flip lines. */
@@ -4685,6 +5298,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = x
+      this.ciderEnter(index)
       return
     }
     const room = this.mazeRooms[index]
@@ -4747,18 +5361,14 @@ export class PlumberRun implements ArcadeGameInstance {
         this.sound.play('warn')
         return true
       }
-      let destination = hushDestination(
-        rooms,
-        index,
-        side,
-        this.lighthouseLens ? room.drip : this.hushDripNow(index),
-      )
-      if (
-        this.fermentDoors &&
-        side !== this.hushDripNow(index) &&
-        this.ciderCue(index).decoyScrambled
-      )
-        destination = Math.max(0, index - 2)
+      const destination = this.fermentDoors
+        ? this.ciderDoor(index, side)
+        : hushDestination(
+            rooms,
+            index,
+            side,
+            this.lighthouseLens ? room.drip : this.hushDripNow(index),
+          )
       if (destination === 'normal' && !ceiling) {
         this.stageClear()
         return true
@@ -4776,6 +5386,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.ciderEnteredAt = this.tick
       this.hushCrossed.clear()
       this.hushLastX = this.hero.x
+      this.ciderEnter(this.hushRoom)
       this.jumpBuffer = 0
       this.grace = 0
       this.riding = null
@@ -6555,7 +7166,10 @@ export class PlumberRun implements ArcadeGameInstance {
         if (!foe.carry && !foe.timer && Math.abs(dx) < 70 && dy > 20) {
           // A rider on a drifting deck is led by where the deck will carry
           // her by the time the dive arrives.
-          const drift = this.riding?.kind === 'drift' ? this.riding.dx : 0
+          const drift =
+            this.riding?.kind === 'drift' || this.riding?.kind === 'cart'
+              ? this.riding.dx
+              : 0
           const aim = dx + (drift * Math.hypot(dx, dy)) / 2.6
           const d = Math.hypot(aim, dy) || 1
           foe.state = 'swoop'
@@ -8090,20 +8704,15 @@ export class PlumberRun implements ArcadeGameInstance {
       p.kind === 'cargo' ||
       p.kind === 'pier' ||
       p.kind === 'spout' ||
-      p.kind === 'ghost'
+      p.kind === 'ghost' ||
+      p.kind === 'cart'
     )
       return { x: p.x, y: p.y }
-    if (p.kind === 'drift') {
-      const ride = this.raftRide
-      if (ride?.raft === p && ride.cartEndY !== undefined) {
-        const fraction = (p.x - p.baseX) / (ride.endX - p.baseX)
-        return { x: p.x, y: p.baseY + fraction * (ride.cartEndY - p.baseY) }
-      }
+    if (p.kind === 'drift')
       return {
         x: p.x,
         y: p.baseY + 2 * Math.sin((t * Math.PI * 2) / 150),
       }
-    }
     if (p.kind === 'raft')
       return {
         x: p.baseX,
@@ -9407,17 +10016,19 @@ export class PlumberRun implements ArcadeGameInstance {
       g,
       this.endless
         ? `${this.displayName}  ·  ONE LIFE  ·  HOW FAR CAN YOU RUN?`
-        : this.mazeRooms
-          ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
-          : this.cottageRun
-            ? this.cottageIntro()
-            : this.chapelCacheRun
-              ? this.toolRoll.length < TOOL_ROLL_CAPACITY
-                ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
-                : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
-              : chapelCourse(this.stage.code)
-                ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
-                : `${this.displayName}  ×${this.lives}`,
+        : this.fermentDoors
+          ? 'FOLLOW THE CHIPPED CUP · DOWN AT A DOOR'
+          : this.mazeRooms
+            ? 'FOLLOW THE RISING DRIPS · DOWN AT A DOOR'
+            : this.cottageRun
+              ? this.cottageIntro()
+              : this.chapelCacheRun
+                ? this.toolRoll.length < TOOL_ROLL_CAPACITY
+                  ? `CACHE: 20 TOKENS, 1-UP, ${this.chapelCacheVial().toUpperCase()} VIAL`
+                  : 'TOOL ROLL FULL · USE A VIAL ON THE MAP'
+                : chapelCourse(this.stage.code)
+                  ? 'REACH THE VALVE TO SOLIDIFY SWITCH BLOCKS'
+                  : `${this.displayName}  ×${this.lives}`,
       W / 2,
       172,
       12,
@@ -9917,6 +10528,7 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(x, y, i % 5 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2)
       }
     }
+    if (this.storm && !this.inDarkZone()) this.renderRain(g)
     if (this.darknessActive) this.renderDark(g)
     this.renderFireflies(g)
     this.renderRoomMask(g)
@@ -10086,7 +10698,7 @@ export class PlumberRun implements ArcadeGameInstance {
           )
         }
       } else if (this.fermentDoors) {
-        this.renderCiderHaunts(g, index)
+        this.renderCiderCue(g, index, center)
       } else
         this.text(
           g,
@@ -10123,39 +10735,66 @@ export class PlumberRun implements ArcadeGameInstance {
         if (ceiling) g.restore()
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
         if (
-          (this.fermentDoors || this.lighthouseLens) &&
-          side === this.hushDripNow(index)
+          this.fermentDoors
+            ? side === this.ciderLive(index)
+            : this.lighthouseLens && side === this.hushDripNow(index)
         ) {
           g.fillStyle = '#f8c76f'
           g.fillRect(x - 12, y - 58, 24, 3)
         }
       }
     }
+    if (this.fermentDoors) this.renderCiderHaunts(g)
   }
 
-  private renderCiderHaunts(g: CanvasRenderingContext2D, index: number) {
+  private renderCiderCue(
+    g: CanvasRenderingContext2D,
+    index: number,
+    center: number,
+  ) {
     const room = this.mazeRooms![index]!
-    const cue = this.ciderCue(index)
-    const center = (room.col + 12.5) * TILE
-    const doorX = (side: 'left' | 'right') =>
-      (room.col + hushDoorOffset(room, side) + 0.5) * TILE
-    const other = cue.next === 'left' ? 'right' : 'left'
-    const progress = Math.min(1, cue.phase / CIDER_GUIDE_CROSSING)
-    const decoyProgress = Math.min(1, cue.phase / CIDER_DECOY_CROSSING)
-    const x = center + (doorX(cue.next) - center) * progress
-    const decoy = center + (doorX(other) - center) * decoyProgress
-    const y = 16 * TILE + Math.sin(this.tick / 12) * 2
-    drawTeacup(g, decoy, y - 25, other === 'left' ? -1 : 1, this.tick, 0.55)
-    drawTeacup(g, x, y, cue.next === 'left' ? -1 : 1, this.tick, 1)
-    // A missing chip in the golden rim distinguishes the real guide.
+    const cue = room.chase
+      ? 'CHASE THE CHIPPED CUP · BEAT THE DECOY'
+      : room.sealed
+        ? 'FOLLOW THE CHIPPED CUP · OUTRUN THE DECOY'
+        : 'FOLLOW THE CHIPPED CUP'
+    this.text(g, cue, center, 11 * TILE, 11, '#f8c76f')
+    const detour = this.ciderDetour
+    if (detour?.room === index)
+      this.text(
+        g,
+        this.ciderHatchOpen ? '↓ ATTIC STILL · OPEN' : '↓ ATTIC STILL',
+        (detour.hatch + 0.5) * TILE,
+        19 * TILE,
+        10,
+        this.ciderHatchOpen ? '#f8c76f' : undefined,
+      )
+  }
+
+  /** The two travelling cups; a chip in the golden rim marks the guide. */
+  private renderCiderHaunts(g: CanvasRenderingContext2D) {
+    const haunts = this.ciderHaunts
+    if (!haunts) return
+    const bob = Math.sin(this.tick / 12) * 2
+    const facing = (haunt: CiderHaunt) =>
+      haunt.goal && haunt.toX < haunt.x ? -1 : 1
+    const decoy = haunts.decoy
+    if (decoy.room >= 0)
+      drawTeacup(g, decoy.x, decoy.y + bob, facing(decoy), this.tick, 0.55)
+    const chipped = haunts.chipped
+    if (chipped.room === CIDER_OUTSIDE) return
+    let { x, y } = chipped
+    if (chipped.room === CIDER_IN_ATTIC && !chipped.goal && this.gear) {
+      x = this.gear.x + Math.cos(this.tick / 18) * 22
+      y = this.gear.y - 14 + Math.sin(this.tick / 18) * 10
+    }
+    y += bob
+    drawTeacup(g, x, y, facing(chipped), this.tick, 1)
     g.fillStyle = '#f8c76f'
     g.fillRect(x - 8, y - 15, 16, 2)
     g.fillStyle = '#3d3354'
     g.fillRect(x + 3, y - 15, 4, 3)
     this.text(g, 'CHIPPED CUP', x, y - 29, 9, '#f8c76f')
-    this.text(g, 'FOLLOW ITS LAST DOOR', center, 11 * TILE, 11, '#f8c76f')
-    if (index === 3)
-      this.text(g, '↓ ATTIC STILL', (room.col + 9.5) * TILE, 19 * TILE, 10)
   }
 
   /** Hide the surrounding course while a sealed chamber has the camera. */
@@ -10274,7 +10913,9 @@ export class PlumberRun implements ArcadeGameInstance {
   get darknessActive(): boolean {
     return (
       this.lampOutActive ||
-      (this.stage.dark && !(this.wildwaterActive && this.wildwater?.lightsOn))
+      (this.stage.dark &&
+        !(this.wildwaterActive && this.wildwater?.lightsOn)) ||
+      this.inDarkZone()
     )
   }
 
@@ -10395,6 +11036,13 @@ export class PlumberRun implements ArcadeGameInstance {
         light(foe.x - cam, foe.y - 12, foe.state === 'flat' ? 34 : 72, 0.95)
     for (const glow of this.lanternGlows())
       light(glow.x - cam, glow.y, glow.r, 1)
+    for (const sconce of this.mossSconces)
+      light(
+        (sconce.col + 0.5) * TILE - cam,
+        sconce.row * TILE + 8,
+        SCONCE_GLOW,
+        0.95,
+      )
     for (const token of this.tokensOnMap)
       if (!token.taken) light(token.x - cam, token.y, 16, 0.8)
     for (const flag of this.checkpoints)
@@ -10784,8 +11432,13 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderThings(g: CanvasRenderingContext2D) {
     const t = this.tick
+    this.renderOrchardTrack(g)
     for (const p of this.platforms) {
       if (p.kind === 'lantern' || p.kind === 'cargo') continue
+      if (p.kind === 'cart') {
+        this.renderOrchardCart(g, p)
+        continue
+      }
       if (p.kind === 'planter') {
         const fixed = this.wildwaterActive && this.wildwater?.greenhouseSpin
         const center = p.x + p.w / 2
@@ -11361,42 +12014,279 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  /**
+   * Windfall Ridge's rails on their trestles (and the lower track), the
+   * switch lever and fork sign, wall moss lanterns, storm snags and, while a
+   * cart flies, the storm clouds. All code-drawn.
+   */
+  private renderOrchardTrack(g: CanvasRenderingContext2D) {
+    if (!this.cartLines.length) return
+    const left = this.camera - TILE * 2
+    const right = this.camera + W + TILE * 2
+    const floor = this.stage.rows * TILE
+    for (const station of this.cartStations) {
+      const x0 = station.from * TILE
+      const x1 = (station.to + 1) * TILE
+      if (x1 < left || x0 > right) continue
+      const ground = station.row * TILE
+      const eaves = ground - TILE * 4
+      g.fillStyle = '#5a3d27'
+      for (const x of [x0 + 4, x1 - 8]) g.fillRect(x, eaves, 4, ground - eaves)
+      g.fillStyle = '#8c3b2e'
+      g.beginPath()
+      g.moveTo(x0 - 8, eaves)
+      g.lineTo((x0 + x1) / 2, eaves - 18)
+      g.lineTo(x1 + 8, eaves)
+      g.closePath()
+      g.fill()
+      g.fillStyle = '#b4553f'
+      g.fillRect(x0 - 8, eaves - 2, x1 - x0 + 16, 4)
+      this.text(g, station.name, (x0 + x1) / 2, eaves + 16, 10, '#ffe2a1')
+      g.fillStyle = '#9b573d'
+      g.fillRect(x0 + 12, ground - 10, 14, 10)
+      g.fillStyle = '#c0392b'
+      for (const dx of [16, 22]) {
+        g.beginPath()
+        g.arc(x0 + dx, ground - 11, 3, 0, Math.PI * 2)
+        g.fill()
+      }
+    }
+    const drawRails = (rails: CartLine['rails'], color: string) => {
+      g.strokeStyle = '#4a3423'
+      g.lineWidth = 3
+      for (let col = rails[0]!.col; col < rails[rails.length - 1]!.col; col++) {
+        const x = col * TILE + TILE / 2
+        if (x < left || x > right) continue
+        const y = railRowAt(rails, col + 0.5) * TILE + TILE
+        if (col % 3 === 0) {
+          let bottom = y
+          while (
+            bottom < floor &&
+            !this.solidAt(col, Math.floor(bottom / TILE))
+          )
+            bottom += TILE
+          g.beginPath()
+          g.moveTo(x, y)
+          g.lineTo(x, Math.min(floor, bottom))
+          g.stroke()
+        }
+        g.fillStyle = '#6d4c33'
+        g.fillRect(x - 5, y, 10, 3)
+      }
+      g.strokeStyle = color
+      g.lineWidth = 2
+      g.beginPath()
+      rails.forEach((point, i) => {
+        const y = point.row * TILE + TILE
+        if (i === 0) g.moveTo(point.col * TILE, y)
+        else g.lineTo(point.col * TILE, y)
+      })
+      g.stroke()
+    }
+    this.cartLines.forEach((line, index) => {
+      drawRails(line.rails, '#d9b27a')
+      const branch = line.switch
+      if (!branch) return
+      drawRails(branch.rails, '#9fc7a2')
+      const cart = this.orchardCarts[index]
+      const thrown = cart ? (cart.lower ?? cart.switched) : false
+      const lever = branch.lever
+      const lx = lever.col * TILE + TILE / 2
+      const ly = lever.row * TILE
+      const base = railRowAt(line.rails, lever.col + 0.5) * TILE + TILE
+      g.strokeStyle = '#3c3544'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(lx - 10, base)
+      g.lineTo(lx - 10, ly - 4)
+      g.lineTo(lx, ly - 4)
+      g.lineTo(lx, ly + 2)
+      g.stroke()
+      g.fillStyle = thrown ? '#7fd38f' : '#e2574c'
+      g.beginPath()
+      g.moveTo(lx - 6, ly + 2)
+      g.lineTo(lx + 6, ly + 2)
+      g.lineTo(lx + (thrown ? -2 : 2), ly + 14)
+      g.closePath()
+      g.fill()
+      g.fillStyle = '#fff4d5'
+      g.fillRect(lx - 1, ly + 4, 2, 6)
+      const fork = branch.rails[0]!
+      const fx = fork.col * TILE
+      const fy = fork.row * TILE - 30
+      g.fillStyle = '#5a3d27'
+      g.fillRect(fx - 1, fy, 2, 30)
+      this.text(g, thrown ? '▼' : '▶', fx, fy - 1, 12, '#ffe2a1')
+      if (!cart || cart.lower === null)
+        this.text(g, 'JUMP · LOWER TRACK', lx, ly - 10, 9, '#ffe2a1')
+    })
+    for (const sconce of this.mossSconces) {
+      const x = sconce.col * TILE + TILE / 2
+      if (x < left || x > right) continue
+      const y = sconce.row * TILE + 8
+      g.fillStyle = '#2d2a33'
+      g.fillRect(x - 1, y + 4, 2, 7)
+      g.fillRect(x - 5, y + 10, 10, 2)
+      g.fillStyle = 'rgba(152, 238, 122, 0.35)'
+      g.beginPath()
+      g.arc(x, y, 9, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = '#b9f48a'
+      g.beginPath()
+      g.ellipse(x, y, 4, 5, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = '#4c8a3c'
+      g.fillRect(x - 4, y - 6, 8, 2)
+    }
+    for (const snag of this.snags) {
+      const box = this.snagBox(snag)
+      if (box.x1 < left || box.x0 > right) continue
+      const cx = (box.x0 + box.x1) / 2
+      if (snag.kind === 'bough') {
+        g.fillStyle = '#6b4329'
+        g.fillRect(box.x0 - 4, box.y0 + 2, box.x1 - box.x0 + 8, 7)
+        g.fillStyle = '#a0704a'
+        g.fillRect(box.x0 - 4, box.y0 + 2, box.x1 - box.x0 + 8, 2)
+        g.fillStyle = '#58913f'
+        for (const dx of [-7, 0, 7]) {
+          g.beginPath()
+          g.ellipse(cx + dx, box.y0 + 1, 4, 3, dx / 10, 0, Math.PI * 2)
+          g.fill()
+        }
+      } else {
+        g.strokeStyle = '#6b4329'
+        g.lineWidth = 3
+        g.beginPath()
+        g.moveTo(cx - 8, box.y0 - 18)
+        g.quadraticCurveTo(cx + 4, box.y0, cx, box.y1 - 4)
+        g.stroke()
+        g.fillStyle = '#58913f'
+        for (const dy of [0, 7, 13]) {
+          g.beginPath()
+          g.ellipse(
+            cx + (dy % 2 ? 4 : -4),
+            box.y0 + dy,
+            5,
+            3,
+            0,
+            0,
+            Math.PI * 2,
+          )
+          g.fill()
+        }
+      }
+    }
+    for (const cloud of this.stormClouds) {
+      const x = cloud.col * TILE
+      const y = cloud.top * TILE
+      const w = TILE * 2
+      const h = (cloud.bottom + 1 - cloud.top) * TILE
+      g.fillStyle = 'rgba(62, 58, 84, 0.92)'
+      for (const [dx, dy, r] of [
+        [0.3, 0.45, 0.42],
+        [0.7, 0.4, 0.45],
+        [0.5, 0.7, 0.4],
+      ] as const) {
+        g.beginPath()
+        g.ellipse(x + w * dx, y + h * dy, w * r, h * 0.38, 0, 0, Math.PI * 2)
+        g.fill()
+      }
+      g.strokeStyle = this.tick % 30 < 15 ? '#ffe36b' : '#c9b04f'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(x + w * 0.55, y + h * 0.5)
+      g.lineTo(x + w * 0.4, y + h * 0.75)
+      g.lineTo(x + w * 0.55, y + h * 0.75)
+      g.lineTo(x + w * 0.42, y + h)
+      g.stroke()
+    }
+  }
+
+  /** An orchard cart: a fruit bin on two wheels, seed sails up in flight. */
+  private renderOrchardCart(g: CanvasRenderingContext2D, p: Platform) {
+    const cart = this.orchardCarts.find((c) => c.deck === p)
+    if (cart?.flying) {
+      const mast = p.x + p.w / 2
+      g.strokeStyle = '#6d4c33'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(mast, p.y)
+      g.lineTo(mast, p.y - 44)
+      g.stroke()
+      const sway = Math.sin(this.tick / 14) * 3
+      g.fillStyle = 'rgba(246, 240, 214, 0.85)'
+      for (const side of [-1, 1]) {
+        g.beginPath()
+        g.ellipse(
+          mast + side * 14 + sway,
+          p.y - 44,
+          16,
+          9,
+          side * 0.3,
+          0,
+          Math.PI * 2,
+        )
+        g.fill()
+      }
+      g.strokeStyle = 'rgba(246, 240, 214, 0.9)'
+      g.lineWidth = 1
+      for (let k = -3; k <= 3; k++) {
+        g.beginPath()
+        g.moveTo(mast, p.y - 30)
+        g.lineTo(mast + k * 9 + sway, p.y - 52)
+        g.stroke()
+      }
+    }
+    g.fillStyle = '#c0392b'
+    for (const [dx, dy] of [
+      [6, -3],
+      [12, -5],
+      [18, -3],
+    ] as const) {
+      g.beginPath()
+      g.arc(p.x + dx, p.y + dy, 3.5, 0, Math.PI * 2)
+      g.fill()
+    }
+    g.fillStyle = '#9b573d'
+    g.fillRect(p.x, p.y, p.w, 10)
+    g.fillStyle = '#e3ae62'
+    g.fillRect(p.x, p.y, p.w, 3)
+    g.fillStyle = '#6e3a28'
+    for (let k = 8; k < p.w; k += 10) g.fillRect(p.x + k, p.y + 3, 2, 7)
+    for (const offset of [9, p.w - 9]) {
+      g.fillStyle = '#3c3544'
+      g.beginPath()
+      g.arc(p.x + offset, p.y + 12, 5, 0, Math.PI * 2)
+      g.fill()
+      g.strokeStyle = '#e3ae62'
+      g.lineWidth = 1
+      const spin = p.x / 5
+      g.beginPath()
+      g.moveTo(p.x + offset - Math.cos(spin) * 4, p.y + 12 - Math.sin(spin) * 4)
+      g.lineTo(p.x + offset + Math.cos(spin) * 4, p.y + 12 + Math.sin(spin) * 4)
+      g.stroke()
+    }
+  }
+
+  /** Wind-driven rain over a storm course (screen space). */
+  private renderRain(g: CanvasRenderingContext2D) {
+    g.fillStyle = 'rgba(36, 44, 72, 0.26)'
+    g.fillRect(0, 0, W, H)
+    g.strokeStyle = 'rgba(190, 214, 236, 0.45)'
+    g.lineWidth = 1
+    g.beginPath()
+    for (let i = 0; i < 60; i++) {
+      const x = ((i * 97 + this.tick * 5) % (W + 40)) - 20
+      const y = ((i * 61 + this.tick * 9) % (H + 20)) - 10
+      g.moveTo(x, y)
+      g.lineTo(x - 4, y + 9)
+    }
+    g.stroke()
+  }
+
   private renderDriftRaft(g: CanvasRenderingContext2D, p: Platform) {
     const ride = this.raftRide
     const moving = ride?.raft === p && ride.launched && p.x < ride.endX
-    if (ride?.raft === p && ride.cartEndY !== undefined) {
-      // Rails and wheels show the direction of descent even in the dark.
-      g.strokeStyle = '#bc9164'
-      g.lineWidth = 3
-      g.beginPath()
-      g.moveTo(p.baseX, p.baseY + 12)
-      g.lineTo(ride.endX + p.w, ride.cartEndY + 12)
-      g.stroke()
-      g.fillStyle = '#9b573d'
-      g.fillRect(p.x, p.y, p.w, 8)
-      g.fillStyle = '#e3ae62'
-      g.fillRect(p.x, p.y, p.w, 3)
-      for (const offset of [9, p.w - 9]) {
-        g.fillStyle = '#3c3544'
-        g.beginPath()
-        g.arc(p.x + offset, p.y + 10, 6, 0, Math.PI * 2)
-        g.fill()
-        g.strokeStyle = '#e3ae62'
-        g.lineWidth = 1
-        const spin = p.x / 6
-        g.beginPath()
-        g.moveTo(
-          p.x + offset - Math.cos(spin) * 4,
-          p.y + 10 - Math.sin(spin) * 4,
-        )
-        g.lineTo(
-          p.x + offset + Math.cos(spin) * 4,
-          p.y + 10 + Math.sin(spin) * 4,
-        )
-        g.stroke()
-      }
-      return
-    }
     if (moving) {
       g.fillStyle = 'rgba(232, 248, 255, 0.75)'
       for (let k = 0; k < 4; k++) {

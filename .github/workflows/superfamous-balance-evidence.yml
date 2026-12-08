@@ -30,32 +30,27 @@ jobs:
           - variant: baseline
             edition: 8
             policy: normal
-            revision: original
+            revision: tuned
             seed: 1
           - variant: baseline
             edition: 8
             policy: normal
-            revision: tuned
+            revision: competitive
+            seed: 1
+          - variant: finale-target-four
+            edition: 8
+            policy: normal
+            revision: competitive
+            seed: 1
+          - variant: finale-target-six
+            edition: 8
+            policy: normal
+            revision: competitive
             seed: 1
           - variant: baseline
             edition: 8
             policy: hard
-            revision: tuned
-            seed: 1
-          - variant: baseline
-            edition: 8
-            policy: normal
-            revision: original
-            seed: 10001
-          - variant: baseline
-            edition: 8
-            policy: normal
-            revision: tuned
-            seed: 10001
-          - variant: baseline
-            edition: 8
-            policy: hard
-            revision: original
+            revision: competitive
             seed: 1
     steps:
       - uses: actions/checkout@v4

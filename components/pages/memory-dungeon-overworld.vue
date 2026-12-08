@@ -35,89 +35,9 @@
           class="md-bar-chip"
           :aria-label="`${world.state.hearts} hearts`"
         >
-          ❤️ {{ world.state.hearts }}
+          <memory-dungeon-hud-icon name="heart" /> {{ world.state.hearts }}
         </span>
         <div class="md-bar-actions">
-          <button
-            v-if="world.canEnterDarkBriar && world.activeReality === 'e01'"
-            type="button"
-            class="btn btn-sm btn-soft btn-secondary"
-            @click="world.enterDarkBriar()"
-          >
-            The reflection
-          </button>
-          <button
-            v-if="world.campaign.completed.includes('e02')"
-            type="button"
-            class="btn btn-sm btn-soft btn-info"
-            data-testid="memory-enter-morrow-earth"
-            @click="emit('earth')"
-          >
-            Morrow's Earth
-          </button>
-          <button
-            v-if="world.campaign.completed.includes('e04')"
-            type="button"
-            class="btn btn-sm btn-soft btn-secondary"
-            data-testid="memory-enter-scylla-sea"
-            @click="emit('sea')"
-          >
-            Scylla’s past
-          </button>
-          <button
-            v-if="world.campaign.completed.includes('e06')"
-            type="button"
-            class="btn btn-sm btn-soft btn-warning"
-            data-testid="memory-enter-hoshimori"
-            @click="emit('hoshimori')"
-          >
-            Lantern Village
-          </button>
-          <button
-            v-if="world.campaign.completed.includes('e07')"
-            type="button"
-            class="btn btn-sm btn-soft btn-error"
-            data-testid="memory-enter-hoshimori-night"
-            @click="emit('hoshimori-night')"
-          >
-            The Shut Doors
-          </button>
-          <button
-            v-if="world.campaign.completed.includes('e08')"
-            type="button"
-            class="btn btn-sm btn-soft btn-success"
-            data-testid="memory-enter-briar-collision"
-            @click="emit('collision')"
-          >
-            Pip’s broken forest
-          </button>
-          <button
-            v-if="world.campaign.completed.includes('e09')"
-            type="button"
-            class="btn btn-sm btn-soft btn-accent"
-            data-testid="memory-enter-earth-collision"
-            @click="emit('earth-collision')"
-          >
-            Morrow's broken city
-          </button>
-          <button
-            v-if="world.campaign.completed.includes('e10')"
-            type="button"
-            class="btn btn-sm btn-soft btn-info"
-            data-testid="memory-enter-sea-collision"
-            @click="emit('sea-collision')"
-          >
-            Char's sea crossing
-          </button>
-          <button
-            v-if="world.campaign.completed.includes('e11')"
-            type="button"
-            class="btn btn-sm btn-soft btn-warning"
-            data-testid="memory-enter-last-road"
-            @click="emit('last-road')"
-          >
-            Vesper's last road
-          </button>
           <button
             ref="chronicleTrigger"
             type="button"
@@ -149,6 +69,19 @@
           </button>
         </div>
         <div class="md-bar-end">
+          <button
+            v-if="travelDoors.length"
+            ref="travelTrigger"
+            type="button"
+            class="md-travel-open"
+            data-testid="memory-world-travel-open"
+            aria-haspopup="dialog"
+            :aria-expanded="travelOpen"
+            @click="travelOpen = true"
+          >
+            <memory-dungeon-hud-icon name="compass" />
+            <span>Travel</span>
+          </button>
           <memory-dungeon-scrapbook />
           <button
             ref="settingsTrigger"
@@ -261,32 +194,16 @@
           <legend class="px-2 text-sm font-bold">Expedition party</legend>
           <p class="text-xs">
             One active ally, two earned relics, and one chosen technique per
-            revealed wave. Change equipment between fights.
+            revealed wave. Your ally gains experience from every fight you win
+            together, here and in every later world.
           </p>
-          <div class="mt-2 grid gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              class="btn btn-sm"
-              :disabled="!world.canEditParty"
-              :aria-pressed="world.state.party.active === null"
-              @click="world.selectCompanion(null)"
-            >
-              Travel alone
-            </button>
-            <button
-              v-for="ally in world.partyOffers.companions"
-              :key="ally.id"
-              type="button"
-              class="rounded border border-[#9f875e] p-2 text-left text-xs"
-              :disabled="!world.canEditParty"
-              :aria-pressed="world.state.party.active === ally.id"
-              @click="world.selectCompanion(ally.id)"
-            >
-              <strong>{{ ally.name }}</strong> · Trust {{ ally.trust }} · Debt
-              {{ ally.debt }}
-              <span v-if="world.state.party.active === ally.id"> · Active</span>
-            </button>
-          </div>
+          <memory-dungeon-companion-roster
+            class="mt-2"
+            :allies="world.partyOffers.companions"
+            :active="world.state.party.active"
+            :disabled="!world.canEditParty"
+            @select="world.selectCompanion"
+          />
           <p v-if="!world.partyOffers.companions.length" class="mt-1 text-xs">
             Meet people and resolve their stories to recruit them.
           </p>
@@ -567,7 +484,10 @@
                     class="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-[#162522]/75 px-0.5 text-[clamp(11px,1.7vw,24px)] leading-tight shadow-lg"
                     :title="sites[tile.key]?.name"
                   >
-                    {{ siteSymbol(sites[tile.key]?.kind) }}
+                    <memory-dungeon-hud-icon
+                      v-if="siteIcon(sites[tile.key]?.kind)"
+                      :name="siteIcon(sites[tile.key]?.kind)!"
+                    />
                   </span>
                   <span
                     class="md-progress-mark absolute right-0.5 top-0 z-20 text-[clamp(11px,1.4vw,16px)] font-black leading-tight"
@@ -591,8 +511,8 @@
                     v-if="world.state.player === tile.key"
                     class="absolute bottom-0.5 left-1/2 z-20 -translate-x-1/2 rounded-full bg-[#f3d177] px-1 text-[clamp(10px,1.5vw,18px)] leading-tight text-[#1b2c22] shadow"
                     aria-hidden="true"
-                    >🧭</span
-                  >
+                    ><memory-dungeon-hud-icon name="compass"
+                  /></span>
                 </button>
                 <div
                   v-else-if="crossMapKeys.includes(tile.key)"
@@ -615,8 +535,8 @@
                     <span
                       class="absolute bottom-0 right-0 rounded bg-[#201a2f] px-0.5 text-[11px]"
                       aria-hidden="true"
-                      >🔒</span
-                    >
+                      ><memory-dungeon-hud-icon name="sealed"
+                    /></span>
                   </button>
                   <span
                     v-else
@@ -826,7 +746,7 @@
                   :disabled="world.state.wildflowers < 1"
                   @click="world.buyLantern()"
                 >
-                  Buy Lantern (1 🌼)
+                  Buy Lantern (1 <memory-dungeon-hud-icon name="wildflower" />)
                 </button>
                 <button
                   v-if="
@@ -910,14 +830,14 @@
                     class="md-btn"
                     @click="world.enterRune('leaf')"
                   >
-                    🍃 Leaf
+                    <memory-dungeon-hud-icon name="leaf" /> Leaf
                   </button>
                   <button
                     type="button"
                     class="md-btn"
                     @click="world.enterRune('sun')"
                   >
-                    ☀️ Sun
+                    <memory-dungeon-hud-icon name="sun" /> Sun
                   </button>
                   <span class="w-full text-xs"
                     >{{ world.runeInput.length }}/3 runes</span
@@ -993,10 +913,17 @@
           <div
             class="md-encounter-inventory mt-auto flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#bda47b] pt-2 text-sm font-semibold"
           >
-            <span>🌼 {{ world.state.wildflowers }}</span>
-            <span>🏮 {{ world.state.lanterns }}</span>
-            <span
-              >🔔 {{ world.hasChime ? 'Chime found' : 'Chime missing' }}</span
+            <span :aria-label="`${world.state.wildflowers} wildflowers`"
+              ><memory-dungeon-hud-icon name="wildflower" />
+              {{ world.state.wildflowers }}</span
+            >
+            <span :aria-label="`${world.state.lanterns} lanterns`"
+              ><memory-dungeon-hud-icon name="lantern" />
+              {{ world.state.lanterns }}</span
+            >
+            <span :class="{ 'opacity-60': !world.hasChime }"
+              ><memory-dungeon-hud-icon name="chime" />
+              {{ world.hasChime ? 'Chime found' : 'Chime missing' }}</span
             >
           </div>
         </aside>
@@ -1024,7 +951,9 @@
             :disabled="world.turnLocked"
             @click="world.peekPair()"
           >
-            🏮 Peek ({{ world.state.lanterns }})
+            <memory-dungeon-hud-icon name="lantern" /> Peek ({{
+              world.state.lanterns
+            }})
           </button>
           <button
             type="button"
@@ -1125,6 +1054,110 @@
         </div>
       </div>
     </div>
+    <div
+      v-if="travelOpen"
+      class="absolute inset-0 z-50 flex items-center justify-center bg-[#0b1617]/90 p-3 backdrop-blur-sm"
+      @click.self="closeTravel"
+      @keydown.esc.prevent.stop="closeTravel"
+      @keydown="trapMemoryDialogTab($event, travelDialog)"
+    >
+      <div
+        ref="travelDialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="memory-travel-title"
+        tabindex="-1"
+        data-testid="memory-world-travel"
+        class="md-travel max-h-full w-full max-w-4xl overflow-y-auto overscroll-contain"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="memory-travel-title" class="md-travel-title">
+            <memory-dungeon-hud-icon name="compass" /> Where to, Rowan?
+          </h2>
+          <button type="button" class="md-travel-close" @click="closeTravel">
+            Stay here
+          </button>
+        </div>
+        <p class="md-travel-lead">
+          Every door you have opened stays open. More appear as you finish each
+          world.
+        </p>
+        <div class="md-travel-grid">
+          <memory-dungeon-travel-door
+            v-if="world.canEnterDarkBriar && world.activeReality === 'e01'"
+            id="reflection"
+            data-testid="memory-enter-dark-briar"
+            :done="world.campaign.completed.includes('e02')"
+            :next="nextDoor === 'reflection'"
+            @go="travel(() => world.enterDarkBriar())"
+          />
+          <memory-dungeon-travel-door
+            v-if="world.campaign.completed.includes('e02')"
+            id="earth"
+            data-testid="memory-enter-morrow-earth"
+            :done="world.campaign.completed.includes('e04')"
+            :next="nextDoor === 'earth'"
+            @go="travel(() => emit('earth'))"
+          />
+          <memory-dungeon-travel-door
+            v-if="world.campaign.completed.includes('e04')"
+            id="sea"
+            data-testid="memory-enter-scylla-sea"
+            :done="world.campaign.completed.includes('e06')"
+            :next="nextDoor === 'sea'"
+            @go="travel(() => emit('sea'))"
+          />
+          <memory-dungeon-travel-door
+            v-if="world.campaign.completed.includes('e06')"
+            id="hoshimori"
+            data-testid="memory-enter-hoshimori"
+            :done="world.campaign.completed.includes('e07')"
+            :next="nextDoor === 'hoshimori'"
+            @go="travel(() => emit('hoshimori'))"
+          />
+          <memory-dungeon-travel-door
+            v-if="world.campaign.completed.includes('e07')"
+            id="hoshimori-night"
+            data-testid="memory-enter-hoshimori-night"
+            :done="world.campaign.completed.includes('e08')"
+            :next="nextDoor === 'hoshimori-night'"
+            @go="travel(() => emit('hoshimori-night'))"
+          />
+          <memory-dungeon-travel-door
+            v-if="world.campaign.completed.includes('e08')"
+            id="collision"
+            data-testid="memory-enter-briar-collision"
+            :done="world.campaign.completed.includes('e09')"
+            :next="nextDoor === 'collision'"
+            @go="travel(() => emit('collision'))"
+          />
+          <memory-dungeon-travel-door
+            v-if="world.campaign.completed.includes('e09')"
+            id="earth-collision"
+            data-testid="memory-enter-earth-collision"
+            :done="world.campaign.completed.includes('e10')"
+            :next="nextDoor === 'earth-collision'"
+            @go="travel(() => emit('earth-collision'))"
+          />
+          <memory-dungeon-travel-door
+            v-if="world.campaign.completed.includes('e10')"
+            id="sea-collision"
+            data-testid="memory-enter-sea-collision"
+            :done="world.campaign.completed.includes('e11')"
+            :next="nextDoor === 'sea-collision'"
+            @go="travel(() => emit('sea-collision'))"
+          />
+          <memory-dungeon-travel-door
+            v-if="world.campaign.completed.includes('e11')"
+            id="last-road"
+            data-testid="memory-enter-last-road"
+            :done="world.campaign.completed.includes('e12')"
+            :next="nextDoor === 'last-road'"
+            @go="travel(() => emit('last-road'))"
+          />
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -1170,6 +1203,11 @@ import MemoryDungeonScrapbook from '~/components/memory-dungeon/scrapbook.vue'
 import MemoryDungeonQuestLog from '~/components/memory-dungeon/quest-log.vue'
 import MemoryDungeonDarkBriarStage from '~/components/memory-dungeon/dark-briar-stage.vue'
 import MemoryDungeonActionBeacon from '~/components/memory-dungeon/action-beacon.vue'
+import MemoryDungeonCompanionRoster from '~/components/memory-dungeon/companion-roster.vue'
+import MemoryDungeonTravelDoor from '~/components/memory-dungeon/travel-door.vue'
+import MemoryDungeonHudIcon from '~/components/memory-dungeon/hud-icon.vue'
+import type { TravelDoorId } from '~/utils/memoryDungeon/worldTravel'
+import type { MemoryHudIcon } from '~/utils/memoryDungeon/hudIcons'
 
 const emit = defineEmits<{
   leave: []
@@ -1183,6 +1221,67 @@ const emit = defineEmits<{
   'last-road': []
 }>()
 const world = useMemoryWorldStore()
+const travelOpen = ref(false)
+const travelTrigger = ref<HTMLButtonElement | null>(null)
+const travelDialog = ref<HTMLElement | null>(null)
+/** Doors in story order, each with the world whose ending finishes it. */
+const TRAVEL_ORDER: [TravelDoorId, string][] = [
+  ['reflection', 'e02'],
+  ['earth', 'e04'],
+  ['sea', 'e06'],
+  ['hoshimori', 'e07'],
+  ['hoshimori-night', 'e08'],
+  ['collision', 'e09'],
+  ['earth-collision', 'e10'],
+  ['sea-collision', 'e11'],
+  ['last-road', 'e12'],
+]
+const TRAVEL_UNLOCK: Record<TravelDoorId, string> = {
+  reflection: '',
+  earth: 'e02',
+  sea: 'e04',
+  hoshimori: 'e06',
+  'hoshimori-night': 'e07',
+  collision: 'e08',
+  'earth-collision': 'e09',
+  'sea-collision': 'e10',
+  'last-road': 'e11',
+}
+const travelDoors = computed(() =>
+  TRAVEL_ORDER.filter(([id]) =>
+    id === 'reflection'
+      ? world.canEnterDarkBriar && world.activeReality === 'e01'
+      : world.campaign.completed.includes(
+          TRAVEL_UNLOCK[id] as (typeof world.campaign.completed)[number],
+        ),
+  ),
+)
+/** The furthest open door whose world is not finished yet. */
+const nextDoor = computed<TravelDoorId | null>(() => {
+  const open = travelDoors.value.filter(
+    ([, finish]) =>
+      !world.campaign.completed.includes(
+        finish as (typeof world.campaign.completed)[number],
+      ),
+  )
+  return open.at(-1)?.[0] ?? null
+})
+watch(travelOpen, async (open, wasOpen) => {
+  if (open) {
+    await nextTick()
+    travelDialog.value?.focus()
+  } else if (wasOpen) {
+    await nextTick()
+    travelTrigger.value?.focus()
+  }
+})
+function closeTravel(): void {
+  travelOpen.value = false
+}
+function travel(go: () => void): void {
+  travelOpen.value = false
+  go()
+}
 const chronicleOpen = ref(false)
 const questsOpen = ref(false)
 const chronicleTrigger = ref<HTMLButtonElement | null>(null)
@@ -1233,8 +1332,12 @@ const sceneHand = computed<MemoryHandChoice[]>(() =>
 )
 function costLabel(choice: BriarSceneChoice): string | undefined {
   const parts = [
-    choice.cost?.wildflowers ? `${choice.cost.wildflowers} 🌼` : '',
-    choice.cost?.lanterns ? `${choice.cost.lanterns} 🏮` : '',
+    choice.cost?.wildflowers
+      ? `${choice.cost.wildflowers} wildflower${choice.cost.wildflowers === 1 ? '' : 's'}`
+      : '',
+    choice.cost?.lanterns
+      ? `${choice.cost.lanterns} lantern${choice.cost.lanterns === 1 ? '' : 's'}`
+      : '',
   ].filter(Boolean)
   return parts.length ? `Costs ${parts.join(' · ')}` : undefined
 }
@@ -1347,6 +1450,11 @@ function restart(): void {
   }
 }
 
+/** The painted map marker for a site; story sites carry none. */
+function siteIcon(kind: BriarSiteKind | undefined): MemoryHudIcon | null {
+  return kind && kind !== 'story' ? kind : null
+}
+
 function siteSymbol(kind: BriarSiteKind | undefined): string {
   const icons: Record<BriarSiteKind, string> = {
     camp: '⛺',
@@ -1371,6 +1479,50 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.md-travel {
+  border: 2px solid #c9a569;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 50% 0%, #26302c, #0f1517 70%);
+  padding: 1rem;
+  color: #fff1d2;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+
+.md-travel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  font-weight: 900;
+}
+
+.md-travel-title :deep(.md-hud-icon) {
+  width: 2rem;
+  height: 2rem;
+}
+
+.md-travel-close {
+  min-height: 2.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-variant-caps: all-small-caps;
+  color: #dcc290;
+}
+
+.md-travel-lead {
+  margin: 0.25rem 0 0.8rem;
+  font-family: Georgia, serif;
+  font-size: 0.9rem;
+  color: #e9d6ae;
+}
+
+.md-travel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
 /* A named game-stage container, not the browser viewport, determines whether
    map + encounter can share a full-height landscape console screen. */
 .md-map-stage {

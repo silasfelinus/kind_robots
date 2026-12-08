@@ -157,11 +157,19 @@
           <legend>RADIO</legend>
           <button
             type="button"
-            :aria-pressed="!sound.radioStation"
+            :aria-pressed="sound.radioIdle === 'off'"
             data-testid="slime-settings-radio-off"
-            @click="sound.tuneRadio(null)"
+            @click="sound.tuneRadio(null, 'off')"
           >
-            OFF · CHIPTUNES
+            OFF
+          </button>
+          <button
+            type="button"
+            :aria-pressed="sound.radioIdle === 'chiptunes'"
+            data-testid="slime-settings-radio-chiptunes"
+            @click="sound.tuneRadio(null, 'chiptunes')"
+          >
+            CHIPTUNES
           </button>
           <button
             v-for="station in onAirStations"
@@ -183,7 +191,7 @@
             NEXT · {{ sound.nowPlaying.title.toUpperCase() }}
           </button>
           <p v-if="sound.radioStatus === 'unavailable'" role="status">
-            Slime City Radio needs a signed-in account.
+            Slime City Radio is off the air right now.
           </p>
         </fieldset>
       </div>

@@ -312,7 +312,7 @@ export type RadioSongEnqueueRequest = {
   keyscale: string | null
   seed: number
   language: 'en'
-  isPublic: false
+  isPublic: true
   designer: string
   projectSlug: string
   priority: number
@@ -336,7 +336,7 @@ export function buildRadioSongRequest(
         ? seed
         : radioSeed(RADIO_SONG_DESIGNER_PREFIX + slug),
     language: 'en',
-    isPublic: false,
+    isPublic: true,
     designer: RADIO_SONG_DESIGNER_PREFIX + slug,
     projectSlug: RADIO_SONG_PROJECT_SLUG,
     priority: RADIO_SONG_PRIORITY,

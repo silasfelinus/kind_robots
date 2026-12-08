@@ -93,6 +93,7 @@ export interface SfDraftRules extends SfBoardExperiment {
   runnerUpCredit: boolean
   earnedGrowth?: boolean
   trainingFame?: boolean
+  finaleTarget?: 4 | 6
 }
 
 export const SF_DRAFT_RULES: Readonly<SfDraftRules> = {
@@ -212,6 +213,8 @@ export function sfNewDraftMatch(
       !['single', 'double-four'].includes(rules.capacityMode)) ||
     (rules.neglectMode !== undefined && rules.neglectMode !== 'per-seat') ||
     !['villain', 'seeded'].includes(rules.tieRule) ||
+    (rules.finaleTarget !== undefined &&
+      ![4, 6].includes(rules.finaleTarget)) ||
     (rules.earnedGrowth !== undefined &&
       typeof rules.earnedGrowth !== 'boolean') ||
     (rules.trainingFame !== undefined &&

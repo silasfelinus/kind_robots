@@ -102,7 +102,7 @@ async function main() {
       durationSeconds: brief.seconds,
       bpm: brief.bpm,
       seed: arcadeAudioSeed(jobKey),
-      isPublic: false,
+      isPublic: true,
       designer: jobKey,
       projectSlug: ARCADE_AUDIO_PROJECT_SLUG,
     }

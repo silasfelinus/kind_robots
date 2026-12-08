@@ -32,6 +32,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberWorldOneRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberTeacups.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBubblingOver.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberCiderHouse.test.ts'
+      - 'utils/scripts/savePlumberCiderHouseRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLowTide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberVentSlalom.test.ts'
@@ -59,6 +61,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts'
       - 'utils/scripts/savePlumberCanopiesRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberFireflyCanopies.test.ts'
+      - 'utils/scripts/savePlumberWindfallRoute.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts'
       - '.github/workflows/save-plumber-maker-contract.yml'
 permissions:
   contents: read
@@ -120,6 +124,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberTeacups.test.ts
       - name: Verify Hollow Cider House Bubbling Over cider float, launch and Pearl
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBubblingOver.test.ts
+      - name: Verify Hollow Cider House haunt travel, galleries, six-door chase and attic Gear
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberCiderHouse.test.ts
       - name: Verify Kelpglass Shallows real-input swim course
         run: npx tsx utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts
       - name: Verify Kelpglass Shallows Low Tide Wildwater drain, fish bounces and Pearl
@@ -156,3 +162,5 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLamplightRapids.test.ts
       - name: Verify Firefly Canopies ziplines, false-swarm Test, canopy-drop Gear, Lights On hares and treetop secret
         run: npx tsx utils/scripts/verifyCabinetSavePlumberFireflyCanopies.test.ts
+      - name: Verify 3-4 Windfall Ridge cart rides, lower track, trestle Gear and Orchard Takes Flight
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberWindfallRidge.test.ts

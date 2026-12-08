@@ -106,6 +106,8 @@ export const COUCH_ALIEN_ART_JOB_IDS: Readonly<Record<string, number>> = {
   'aliens/milestone-50-c': 62302,
   'aliens/milestone-75-b': 62304,
   'aliens/milestone-75-c': 62305,
+  // CURATION-REDO-3 keepers, curated 2026-12-08 PT.
+  'aliens/milestone-75-a': 81835,
 }
 
 // DONE replacement candidates from GAME-OF-CAPTAINS-CURATION-REDO-1.

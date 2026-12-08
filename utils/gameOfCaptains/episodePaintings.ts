@@ -3,9 +3,9 @@
 // EPISODE-CHOICE-OUTCOMES-ROUND-1 and EPISODE-FAILURES-ROUND-2: the reveal plus
 // a success and a failure for each choice on planet, Serendipity,
 // constellation and nemesis cards (game-of-captains t-009). Visually curated
-// 2026-11-22 PT; EPISODE-REDO-1 re-renders replace 21 earlier rejects and
-// 2 still-rejected cells are left out so the episode
-// backdrop stands in until their re-render is kept. The onboarding-art API
+// 2026-11-22 PT; EPISODE-REDO-1 re-renders replace 21 earlier rejects, and
+// CURATION-REDO-3 (2026-12-08 PT) supplies the last 2 cells that had stayed
+// on the episode backdrop. The onboarding-art API
 // resolves these with viewer-specific access filtering.
 export const COUCH_EPISODE_ART_IDS: Readonly<Record<string, number>> = {
   'episode/bunny-court-ask-failure': 276643,
@@ -972,4 +972,7 @@ export const COUCH_EPISODE_ART_IDS: Readonly<Record<string, number>> = {
   'episode/upholsterer-seam-override-failure': 276699,
   'episode/upholsterer-seam-override-success': 278575,
   'episode/upholsterer-seam-reveal': 276956,
+  // CURATION-REDO-3 keepers, curated 2026-12-08 PT.
+  'episode/planet-the-union-of-unpaid-suns-override-success': 287945,
+  'episode/serendipity-haunt-2-document-failure': 287944,
 }

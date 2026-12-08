@@ -22,7 +22,7 @@ assert.deepEqual(
 )
 assert.equal(EXPEDITION_CARD_FACES.length, 129)
 assert.equal(new Set(EXPEDITION_CARD_FACES.map((card) => card.id)).size, 129)
-assert.equal(EXPEDITION_ART_GAPS.length, 2)
+assert.equal(EXPEDITION_ART_GAPS.length, 0)
 for (const card of EXPEDITION_CARD_FACES) {
   assert.match(card.id, /^[a-z0-9-]+$/)
   assert.ok(card.name && card.flavor && card.rules && card.provenance)

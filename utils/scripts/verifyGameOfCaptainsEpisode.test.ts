@@ -245,9 +245,9 @@ assert.equal(
   'existing v1 saves keep their casino painting after reload',
 )
 assert.equal(seenCasinoPaintings.size, 16)
-// 87 earlier casino plates plus 20 CASINO-ART-GAPS-ROUND-2 keepers curated
-// 2026-12-07 PT; the five gift-shop outcomes await CURATION-REDO-3 rerolls.
-assert.equal(Object.keys(COUCH_CASINO_EPISODE_ART_IDS).length, 107)
+// 87 earlier casino plates, 20 CASINO-ART-GAPS-ROUND-2 keepers (2026-12-07 PT)
+// and the five gift-shop outcomes from CURATION-REDO-3 (2026-12-08 PT).
+assert.equal(Object.keys(COUCH_CASINO_EPISODE_ART_IDS).length, 112)
 assert.equal(
   COUCH_CASINO_EPISODE_ART_IDS[
     episodeRevealArtKey('casino-the-unauthorized-itch')
@@ -272,10 +272,10 @@ for (const outcome of [
   'override-success',
   'override-failure',
 ])
-  assert.equal(
-    COUCH_CASINO_EPISODE_ART_IDS['episode/casino-the-gift-shop-' + outcome],
-    undefined,
-    'rejected renders are never exposed while their reroll is pending',
+  assert.ok(
+    COUCH_CASINO_EPISODE_ART_IDS['episode/casino-the-gift-shop-' + outcome]! >
+      287900,
+    'gift-shop outcomes use their curated CURATION-REDO-3 rerolls',
   )
 const authorizedEpisodeArt =
   readFileSync(

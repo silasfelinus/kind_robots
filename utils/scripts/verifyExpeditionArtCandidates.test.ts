@@ -10,15 +10,12 @@ import {
 } from '../gameOfCaptains/multiplayer/expeditionArtCandidates'
 
 // The inventory keeps all twenty commissioned slots: curated keepers now
-// resolve as existing slots, and the remaining gaps await rerolls.
+// resolve as existing slots (Pip and Lumen from CURATION-REDO-3), so no gaps remain.
 const delivered = Object.keys(COUCH_EXPEDITION_ART_IDS)
 const gaps = EXPEDITION_ART_GAPS.flatMap((card) =>
   card.art.kind === 'needed' ? [card.art.key] : [],
 )
-assert.deepEqual(gaps.sort(), [
-  'multiplayer/captains/pip',
-  'multiplayer/crew/lumen',
-])
+assert.deepEqual(gaps, [])
 assert.deepEqual(
   Object.keys(EXPEDITION_CANDIDATE_JOBS).sort(),
   [...delivered, ...gaps].sort(),

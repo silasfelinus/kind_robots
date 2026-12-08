@@ -112,4 +112,10 @@ export const COUCH_CASINO_EPISODE_ART_IDS: Readonly<Record<string, number>> = {
   'episode/casino-the-comedy-club-reveal': 277114,
   'episode/casino-the-gift-shop-ask-failure': 277109,
   'episode/casino-the-gift-shop-reveal': 277107,
+  // CURATION-REDO-3 keepers, curated 2026-12-08 PT.
+  'episode/casino-the-gift-shop-ask-success': 287938,
+  'episode/casino-the-gift-shop-document-failure': 287940,
+  'episode/casino-the-gift-shop-document-success': 287939,
+  'episode/casino-the-gift-shop-override-failure': 287954,
+  'episode/casino-the-gift-shop-override-success': 287941,
 }

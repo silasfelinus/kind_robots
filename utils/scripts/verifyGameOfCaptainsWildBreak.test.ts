@@ -214,9 +214,9 @@ console.log(
 )
 
 // Curated WILD-BREAK-ROUND-1 plates: every scene and every ending points at a
-// DONE ArtImage. WILD-BREAK-REDO-1 delivered the-long-way-round (2026-12-07 PT);
-// nothing-in-particular awaits its CURATION-REDO-3 reroll and falls back to the office.
-const WILD_REDO = new Set(['nothing-in-particular'])
+// DONE ArtImage. WILD-BREAK-REDO-1 delivered the-long-way-round (2026-12-07 PT)
+// and CURATION-REDO-3 delivered nothing-in-particular (2026-12-08 PT).
+const WILD_REDO = new Set<string>()
 for (const scene of WILD_BREAK_SCENES)
   assert.ok(
     wildBreakSceneArtKey(scene.id) in COUCH_ONBOARDING_ART_IDS,

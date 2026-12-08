@@ -1,0 +1,36 @@
+name: Space Couch Live Card Art Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/space-couch-art-delivery.yml'
+      - 'utils/scripts/auditSpaceCouchCardDelivery.ts'
+      - 'utils/gameOfCaptains/multiplayer/expeditionCatalog.ts'
+      - 'utils/gameOfCaptains/multiplayer/expeditionPaintings.ts'
+      - 'server/api/game-of-captains/**'
+      - 'server/api/art/images/**'
+  schedule:
+    - cron: '17 17 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Decode every live Grand Tour card
+        run: npx --no-install tsx utils/scripts/auditSpaceCouchCardDelivery.ts

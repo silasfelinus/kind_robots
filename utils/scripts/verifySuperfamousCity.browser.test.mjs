@@ -228,6 +228,9 @@ try {
           await handoff()
           await inside(board, 'seven-location board')
           assert.equal(await board.locator('article').count(), 7)
+          const capacities = await board.getByTestId('superfamous-reward-spaces').evaluateAll((nodes) => nodes.map((node) => node.querySelectorAll('.sf-city-space').length))
+          assert.deepEqual(capacities, seats === 4 ? [2, 2, 2, 2, 1, 1, 2] : [1, 1, 1, 1, 1, 1, 1])
+          for (const card of await board.locator('article').all()) await inside(card, 'location card')
           if (round === 1)
             assert.equal(
               await board.getByTestId('superfamous-doom-incident').count(),

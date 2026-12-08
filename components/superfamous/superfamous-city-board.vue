@@ -32,6 +32,7 @@
             location.title +
             ', ' +
             sfThreatStatus(threats[location.id]) +
+            ', ' + sfActivityCapacity(location.id, seats) + ' reward spaces' +
             (incidentLane === location.id ? ', active Doom incident' : '')
           "
           @click="emit('select', location.id)"
@@ -66,10 +67,10 @@
             <span>{{ overlay(location.id)?.title }}</span>
           </span>
           <span class="sf-city-footer">
-            <span
-              >{{ location.stat }} ·
-              {{ sfActivityCapacity(location.id, seats) }} seat(s)</span
-            >
+            <span class="sf-city-capacity" :aria-label="`${sfActivityCapacity(location.id, seats)} reward spaces`" data-testid="superfamous-reward-spaces">
+              <span>{{ location.stat }}</span>
+              <span v-for="space in sfActivityCapacity(location.id, seats)" :key="space" class="sf-city-space" aria-hidden="true" />
+            </span>
             <span class="sf-city-threat">
               <img
                 v-if="artStore.src(threatIcon(location.id))"
@@ -266,8 +267,22 @@ onMounted(() => {
   font-size: clamp(0.6rem, 1.25cqw, 0.82rem);
   text-transform: capitalize;
 }
-.sf-city-footer > span:first-child {
+ .sf-city-footer > span:first-child {
   width: 100%;
+}
+.sf-city-capacity {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.sf-city-capacity > span:first-child { margin-right: auto; }
+.sf-city-space {
+  width: 0.75em;
+  height: 0.75em;
+  flex-shrink: 0;
+  border: 1px solid #f3d997;
+  border-radius: 50%;
+  background: rgb(15 10 25 / 0.75);
 }
 .sf-city-threat,
 .sf-city-bid {

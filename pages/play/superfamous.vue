@@ -7,6 +7,8 @@
     data-layout="console-fixed"
     data-testid="superfamous"
     aria-label="Superfamous"
+    @pointerdown.capture="sound.unlock()"
+    @keydown.capture="sound.unlock()"
   >
     <header-page-bar>
       <div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
@@ -41,15 +43,27 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
 import { useGameSaveStore } from '~/stores/gameSaveStore'
 import { useUserStore } from '~/stores/userStore'
 import { SF_MENU, SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
+import { SF_AUDIO_KEY, SuperfamousSound } from '~/utils/superfamous/sound'
 
 const store = useSuperfamousStore()
+const sound = new SuperfamousSound()
+provide(SF_AUDIO_KEY, sound)
+function syncAudio() {
+  sound.configure(store.settings, document.visibilityState === 'hidden')
+}
+watch(
+  () => [store.settings.music, store.settings.effects],
+  () => {
+    if (import.meta.client) syncAudio()
+  },
+)
 const gameSaves = useGameSaveStore()
 const classic = useSuperfamousMatchStore()
 const ready = ref(false)
@@ -74,13 +88,18 @@ watch(
 watch(
   () => store.screen,
   (screen) => {
+    sound.setMood(screen === 'versus' ? 'table' : 'title')
     if (screen === 'versus') artStore.load('board')
   },
 )
 onMounted(async () => {
+  document.addEventListener('visibilitychange', syncAudio)
+  syncAudio()
   await gameSaves.prepare('superfamous')
   if (!alive) return
   store.load(true)
+  syncAudio()
+  sound.setMood(store.screen === 'versus' ? 'table' : 'title')
   classic.load(true)
   ready.value = true
   gameSaves.watch('superfamous')
@@ -89,6 +108,8 @@ onMounted(async () => {
 })
 onUnmounted(() => {
   alive = false
+  document.removeEventListener('visibilitychange', syncAudio)
+  sound.dispose()
   gameSaves.unwatch('superfamous')
   artStore.clear()
   void gameSaves.autosave('superfamous')

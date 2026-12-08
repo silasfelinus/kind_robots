@@ -33,8 +33,8 @@
           />
         </label>
         <p class="text-xs opacity-75">
-          The soundtrack is still being made. These levels are saved now and
-          apply once it lands.
+          Original score and tabletop cues. Audio starts after a tap or key
+          press, and pauses when this tab is hidden.
         </p>
       </div>
 
@@ -98,7 +98,7 @@
     </p>
 
     <div class="border border-base-300 bg-base-100 p-4">
-      <h2 class="text-lg font-black">Planned soundtrack</h2>
+      <h2 class="text-lg font-black">Soundtrack and cues</h2>
       <ul class="mt-2 grid gap-1 text-xs @min-[40rem]:grid-cols-2">
         <li v-for="cue in cues" :key="cue.id" class="flex items-center gap-2">
           <span

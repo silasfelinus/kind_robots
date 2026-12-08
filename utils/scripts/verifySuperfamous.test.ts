@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { parseLoop, noteFreq } from '../arcade/sound'
+import { SF_THEMES, SF_CUE_NOTES, SuperfamousSound } from '../superfamous/sound'
 import { readFileSync } from 'node:fs'
 import {
   parseSfProfile,
@@ -599,3 +601,27 @@ assert.ok(
     '<superfamous-city-board',
   ),
 )
+
+for (const theme of Object.values(SF_THEMES)) {
+  const parsed = parseLoop(theme)
+  assert.equal(parsed.length, 16)
+  assert.ok(parsed.notes.length > 12)
+}
+assert.equal(
+  new Set(Object.values(SF_THEMES).map((theme) => JSON.stringify(theme))).size,
+  3,
+)
+assert.deepEqual(
+  Object.keys(SF_CUE_NOTES).sort(),
+  SF_SOUND_PLAN.filter((cue) => cue.kind === 'effect')
+    .map((cue) => cue.id)
+    .sort(),
+)
+for (const notes of Object.values(SF_CUE_NOTES))
+  assert.ok(notes.every((note) => noteFreq(note) !== null))
+const silentAudio = new SuperfamousSound()
+silentAudio.configure({ music: 0, effects: 100 }, false)
+silentAudio.setMood('finale')
+silentAudio.unlock()
+silentAudio.play('doom')
+silentAudio.dispose()

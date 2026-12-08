@@ -18,7 +18,10 @@ import {
   type ConstructedCommand,
   type ConstructedConfig,
 } from '../checkmateChaos/constructedMatch'
-import { chooseConstructedCpuTurn, chooseVariantCpuTurn } from '../checkmateChaos/cpu'
+import {
+  chooseConstructedCpuTurn,
+  chooseVariantCpuTurn,
+} from '../checkmateChaos/cpu'
 import type { Color } from '../checkmateChaos/effectSlots'
 import {
   applySharedTurn,
@@ -48,7 +51,9 @@ function archetype(prefer: (card: CardDefinition) => boolean) {
     if (selected.length === limits.size) break
     const remaining = limits.size - selected.length - 1
     const used = new Set([...selected.map((item) => item.id), card.id])
-    const filler = cheap.filter((item) => !used.has(item.id)).slice(0, remaining)
+    const filler = cheap
+      .filter((item) => !used.has(item.id))
+      .slice(0, remaining)
     const minimum =
       selected.reduce((sum, item) => sum + item.points, 0) +
       card.points +
@@ -57,25 +62,47 @@ function archetype(prefer: (card: CardDefinition) => boolean) {
       selected.push(card)
   }
   const ids = selected.map((card) => card.id)
-  assert.ok(isLegalDeck(ids), 'archetype must obey real constructed constraints')
-  assert.ok(selected.filter(prefer).length >= 8, 'archetype must have a distinct majority')
+  assert.ok(
+    isLegalDeck(ids),
+    'archetype must obey real constructed constraints',
+  )
+  assert.ok(
+    selected.filter(prefer).length >= 8,
+    'archetype must have a distinct majority',
+  )
   return ids
 }
 
 const decks = [
   ...STARTER_DECKS.map((deck) => ({ name: deck.id, cards: deck.cards })),
-  { name: 'instant-toolbox', cards: archetype((card) => card.timing === 'instant') },
-  { name: 'persistent-rules', cards: archetype((card) => card.timing !== 'instant') },
+  {
+    name: 'instant-toolbox',
+    cards: archetype((card) => card.timing === 'instant'),
+  },
+  {
+    name: 'persistent-rules',
+    cards: archetype((card) => card.timing !== 'instant'),
+  },
 ]
-assert.equal(new Set(decks.map((deck) => [...deck.cards].sort().join(','))).size, decks.length)
+assert.equal(
+  new Set(decks.map((deck) => [...deck.cards].sort().join(','))).size,
+  decks.length,
+)
 for (const deck of decks) assert.ok(isLegalDeck(deck.cards))
 
 // Test invalid requests that individually satisfy the other deck constraints.
-const expensive = [...CARDS].sort((a, b) => -order(a, b)).slice(0, limits.size).map((card) => card.id)
+const expensive = [...CARDS]
+  .sort((a, b) => -order(a, b))
+  .slice(0, limits.size)
+  .map((card) => card.id)
 assert.equal(new Set(expensive).size, limits.size)
 assert.ok(deckCost(expensive)! > limits.points)
 assert.equal(isLegalDeck(expensive), false)
-const overCopies = [...cheap.slice(0, limits.size - 2).map((card) => card.id), cheap[0]!.id, cheap[0]!.id]
+const overCopies = [
+  ...cheap.slice(0, limits.size - 2).map((card) => card.id),
+  cheap[0]!.id,
+  cheap[0]!.id,
+]
 assert.equal(overCopies.length, limits.size)
 assert.ok(deckCost(overCopies)! <= limits.points)
 assert.equal(isLegalDeck(overCopies), false)
@@ -87,8 +114,20 @@ const duplicateCompact = [...compact.slice(0, -1), compact[0]!]
 assert.ok(deckCost(duplicateCompact)! <= DECK_FORMATS.compact.points)
 assert.equal(isLegalDeck(duplicateCompact, 'compact'), false)
 
-type Stats = { turns: number; cardPlays: number; pointsPlayed: number; skipped: number; discarded: number }
-const stats = (): Stats => ({ turns: 0, cardPlays: 0, pointsPlayed: 0, skipped: 0, discarded: 0 })
+type Stats = {
+  turns: number
+  cardPlays: number
+  pointsPlayed: number
+  skipped: number
+  discarded: number
+}
+const stats = (): Stats => ({
+  turns: 0,
+  cardPlays: 0,
+  pointsPlayed: 0,
+  skipped: 0,
+  discarded: 0,
+})
 function tally(bucket: Stats, command: ConstructedCommand) {
   bucket.turns++
   if (command.card) {
@@ -99,11 +138,20 @@ function tally(bucket: Stats, command: ConstructedCommand) {
 }
 function material(board: readonly string[]) {
   const value: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 }
-  return board.reduce((sum, piece) =>
-    sum + (value[piece.toLowerCase()] ?? 0) * (piece === piece.toUpperCase() ? 1 : -1), 0)
+  return board.reduce(
+    (sum, piece) =>
+      sum +
+      (value[piece.toLowerCase()] ?? 0) *
+        (piece === piece.toUpperCase() ? 1 : -1),
+    0,
+  )
 }
 const results: Record<string, unknown>[] = []
-function probeConstructed(a: typeof decks[number], b: typeof decks[number], seed: number) {
+function probeConstructed(
+  a: (typeof decks)[number],
+  b: (typeof decks)[number],
+  seed: number,
+) {
   const config: ConstructedConfig = {
     version: 1,
     catalogVersion: CATALOG_VERSION,
@@ -124,8 +172,12 @@ function probeConstructed(a: typeof decks[number], b: typeof decks[number], seed
     match = applyConstructedTurn(match, command)
     log.push(command)
     const instances = [
-      ...match.zones[1].hand, ...match.zones[1].deck, ...match.zones[1].discard,
-      ...match.zones[-1].hand, ...match.zones[-1].deck, ...match.zones[-1].discard,
+      ...match.zones[1].hand,
+      ...match.zones[1].deck,
+      ...match.zones[1].discard,
+      ...match.zones[-1].hand,
+      ...match.zones[-1].deck,
+      ...match.zones[-1].discard,
       ...match.board.slots,
     ].map((card) => card.instanceId)
     assert.equal(instances.length, limits.size * 2)
@@ -134,11 +186,17 @@ function probeConstructed(a: typeof decks[number], b: typeof decks[number], seed
   }
   assert.deepEqual(replayConstructed(config, log), match)
   results.push({
-    format: 'constructed', seed, white: a.name, black: b.name,
-    whiteCost: deckCost(a.cards), blackCost: deckCost(b.cards),
-    plies: log.length, result: match.result ?? 'bounded',
+    format: 'constructed',
+    seed,
+    white: a.name,
+    black: b.name,
+    whiteCost: deckCost(a.cards),
+    blackCost: deckCost(b.cards),
+    plies: log.length,
+    result: match.result ?? 'bounded',
     whiteMaterialLead: material(match.board.position.b),
-    whiteStats: counts[1], blackStats: counts[-1],
+    whiteStats: counts[1],
+    blackStats: counts[-1],
   })
 }
 for (let index = 0; index < decks.length; index++) {
@@ -150,8 +208,12 @@ for (let index = 0; index < decks.length; index++) {
 
 function probeShared(cardSide: Color, seed: number) {
   const config: SharedConfig = {
-    version: 1, catalogVersion: CATALOG_VERSION, poolVersion: SHARED_POOL_VERSION,
-    initialFen: fen, seed, scenario: null,
+    version: 1,
+    catalogVersion: CATALOG_VERSION,
+    poolVersion: SHARED_POOL_VERSION,
+    initialFen: fen,
+    seed,
+    scenario: null,
   }
   let match = createSharedMatch(config)
   const log: SharedCommand[] = []
@@ -164,12 +226,14 @@ function probeShared(cardSide: Color, seed: number) {
     // move exists, so it never concedes merely because of the test policy.
     const observation = {
       board: view.board,
-      cards: view.row.flatMap((card) => card ? [card] : []),
+      cards: view.row.flatMap((card) => (card ? [card] : [])),
       mode: 'shared' as const,
       finished: false,
     }
     const chosen =
-      (actor === cardSide ? null : chooseVariantCpuTurn({ ...observation, cards: [] }, 'easy')) ??
+      (actor === cardSide
+        ? null
+        : chooseVariantCpuTurn({ ...observation, cards: [] }, 'easy')) ??
       chooseVariantCpuTurn(observation, 'easy')
     assert.ok(chosen)
     const command = { ...chosen, expectedPly: view.revision }
@@ -178,22 +242,31 @@ function probeShared(cardSide: Color, seed: number) {
     match = applySharedTurn(match, command)
     log.push(command)
     for (let i = 0; i < 3; i++) {
-      if (!command.card || previous.row[i]?.instanceId !== command.card.instanceId)
+      if (
+        !command.card ||
+        previous.row[i]?.instanceId !== command.card.instanceId
+      )
         assert.deepEqual(match.row[i], previous.row[i])
     }
     const instances = [
-      ...match.row.flatMap((card) => card ? [card] : []),
-      ...match.pile.deck, ...match.pile.discard, ...match.board.slots,
+      ...match.row.flatMap((card) => (card ? [card] : [])),
+      ...match.pile.deck,
+      ...match.pile.discard,
+      ...match.board.slots,
     ].map((card) => card.instanceId)
     assert.equal(instances.length, SHARED_POOL.length)
     assert.equal(new Set(instances).size, instances.length)
   }
   assert.deepEqual(replayShared(config, log), match)
   results.push({
-    format: 'shared', seed, cardSide, plies: log.length,
+    format: 'shared',
+    seed,
+    cardSide,
+    plies: log.length,
     result: match.result ?? 'bounded',
     whiteMaterialLead: material(match.board.position.b),
-    whiteStats: counts[1], blackStats: counts[-1],
+    whiteStats: counts[1],
+    blackStats: counts[-1],
   })
 }
 for (const seed of [317, 829]) {
@@ -202,4 +275,6 @@ for (const seed of [317, 829]) {
 }
 assert.equal(results.length, 12)
 for (const row of results) console.log('BALANCE ' + JSON.stringify(row))
-console.log('12 mirrored balance probes; no card cost changes inferred from short samples.')
+console.log(
+  '12 mirrored balance probes; no card cost changes inferred from short samples.',
+)

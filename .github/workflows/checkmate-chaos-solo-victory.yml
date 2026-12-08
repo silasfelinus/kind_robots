@@ -1,0 +1,37 @@
+name: Checkmate Chaos solo victory
+on:
+  pull_request:
+    paths:
+      - 'utils/checkmateChaos/**'
+      - 'utils/scripts/verifyCheckmateChaosSoloVictory.test.ts'
+      - '.github/workflows/checkmate-chaos-solo-victory.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: solo-victory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  solo:
+    name: Solo run (${{ matrix.world }} / ${{ matrix.route }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        world: [sugarbomb-kingdom, ashen-checkmate, jackpot-apocalypse]
+        route: [safe, bold]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Play actual card-aware CPU and verify checkpoints
+        run: npx tsx utils/scripts/verifyCheckmateChaosSoloVictory.test.ts ${{ matrix.world }} ${{ matrix.route }}

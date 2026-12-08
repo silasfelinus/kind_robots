@@ -596,7 +596,11 @@ console.log(
   await first.sync('alice', 'alice', second)
   first.record('alice', 'alice', hangarKey, hangar)
   await first.sync('alice', 'alice', hangarKey)
-  first.record('alice', 'alice', otherHangar, { v: 1, medals: {}, upgrades: [] })
+  first.record('alice', 'alice', otherHangar, {
+    v: 1,
+    medals: {},
+    upgrades: [],
+  })
   await first.sync('alice', 'alice', otherHangar)
   const { ACTS } = await import('../arcade/ghostTrail/campaign')
   const ghostSave = await parseArcadeCloudSave(ghost, {

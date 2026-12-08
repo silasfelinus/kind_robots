@@ -691,12 +691,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     const key = rainbowHangarKey(rainbowSlot.value)
     if (!import.meta.client || !key || campaignOwner !== plumberOwner()) return
     loadCampaignKey(key)
-    campaignCloud.record(
-      campaignOwner,
-      useUserStore().token ?? null,
-      key,
-      save,
-    )
+    campaignCloud.record(campaignOwner, useUserStore().token ?? null, key, save)
   }
 
   function rainbowHangarForSlot(): RainbowHangar {

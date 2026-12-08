@@ -106,3 +106,10 @@ The run controls show the current encounter, reward choices and route, with
 retry and new-run actions on the ending screen. In-session continuation is
 retained across other modes, cleared on account switch; durable account save
 and complete boss/device acceptance remain.
+
+Solo runs now checkpoint each accepted command to an account-scoped device key.
+The shared account-save endpoint provides explicit cross-device save/restore
+with revision CAS, preserving other envelope keys. Check the account before
+replacing its copy; a concurrent write requires a fresh read. Only versioned
+seed/config and legal command history are persisted. Restoring never trusts a
+supplied board or economy; no permanent rewards are granted.

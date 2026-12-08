@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { isArcadeCloudKey, parseArcadeCloudSave } from '../../server/utils/arcadeSaveCodec'
+import {
+  isArcadeCloudKey,
+  parseArcadeCloudSave,
+} from '../../server/utils/arcadeSaveCodec'
 import { rainbowSlotKey } from '../arcade/games/rainbowSaveSlots'
 import { findArcadeGame } from '../arcade/games'
 import {

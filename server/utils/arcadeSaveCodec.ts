@@ -31,23 +31,18 @@ export async function parseArcadeCloudSave(
 ): Promise<unknown | null> {
   const bytes = serializedSaveBytes(raw)
   if (bytes === null || bytes > MAX_SAVE_BYTES) return null
-  if (game === PLUMBER_SLUG)
-    return validPlumberCloudSave(raw) ? raw : null
+  if (game === PLUMBER_SLUG) return validPlumberCloudSave(raw) ? raw : null
   if (game === 'superkate-spectrum')
     return validSpectrumCloudSave(raw) ? raw : null
   if (rainbowKeys.has(game)) {
-    const { readRainbowSave } = await import(
-      '../../utils/arcade/games/rainbowLoadouts'
-    )
-    const { isRainbowCheckpoint } = await import(
-      '../../utils/arcade/games/rainbowPrincessPreview'
-    )
+    const { readRainbowSave } =
+      await import('../../utils/arcade/games/rainbowLoadouts')
+    const { isRainbowCheckpoint } =
+      await import('../../utils/arcade/games/rainbowPrincessPreview')
     return readRainbowSave(raw, isRainbowCheckpoint)
   }
   if (ghostKeys.has(game)) {
-    const { readSave } = await import(
-      '../../utils/arcade/games/zuzuGhostTrail'
-    )
+    const { readSave } = await import('../../utils/arcade/games/zuzuGhostTrail')
     return readSave(raw)
   }
   return null

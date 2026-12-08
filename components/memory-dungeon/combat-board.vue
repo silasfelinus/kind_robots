@@ -235,7 +235,7 @@
 
         <div class="md-combat-foot flex shrink-0 flex-wrap items-center gap-2">
           <p
-            class="min-w-0 flex-1 basis-48 text-xs leading-snug"
+            class="min-w-0 flex-1 basis-32 text-xs leading-snug"
             aria-live="polite"
           >
             <span
@@ -678,7 +678,7 @@ watch(tools, (list) => {
 }
 
 .md-foe {
-  height: clamp(5.75rem, 16dvh, 10rem);
+  height: clamp(5rem, 13dvh, 10rem);
   border: 1px solid rgba(232, 160, 118, 0.55);
   background: #2a1a1f;
   box-shadow:

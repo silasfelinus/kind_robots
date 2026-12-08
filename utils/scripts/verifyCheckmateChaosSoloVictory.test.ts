@@ -1,23 +1,42 @@
 import assert from 'node:assert/strict'
 import { CAMPAIGNS } from '../checkmateChaos/campaigns'
 import { CATALOG_VERSION } from '../checkmateChaos/cards'
-import { constructedView, applyConstructedTurn } from '../checkmateChaos/constructedMatch'
-import { chooseConstructedCpuTurn, chooseChallengeAdviceTurn } from '../checkmateChaos/cpu'
+import {
+  constructedView,
+  applyConstructedTurn,
+} from '../checkmateChaos/constructedMatch'
+import {
+  chooseConstructedCpuTurn,
+  chooseChallengeAdviceTurn,
+} from '../checkmateChaos/cpu'
 import { legalVariantTurns } from '../checkmateChaos/legalTurns'
 import { resolveVariantTurn } from '../checkmateChaos/variantTurns'
 import { variantCheck } from '../checkmateChaos/variantMoves'
 import {
-  RUN_VERSION, startSoloRun, applySoloRunCommand, runDifficulty, runRewardOptions,
-  runView, replaySoloRun, retrySoloRun, type SoloRun, type SoloRunConfig,
+  RUN_VERSION,
+  startSoloRun,
+  applySoloRunCommand,
+  runDifficulty,
+  runRewardOptions,
+  runView,
+  replaySoloRun,
+  retrySoloRun,
+  type SoloRun,
+  type SoloRunConfig,
 } from '../checkmateChaos/roguelite'
 import { decodeRunSave, encodeRunSave } from '../checkmateChaos/rogueliteSave'
 
 const worldId = process.argv[2]
 const route = process.argv[3]
 assert.ok(route === 'safe' || route === 'bold')
-const world = CAMPAIGNS.find(entry => entry.id === worldId)
+const world = CAMPAIGNS.find((entry) => entry.id === worldId)
 assert.ok(world)
-const config: SoloRunConfig = { version: RUN_VERSION, catalogVersion: CATALOG_VERSION, worldId: world.id, seed: 843 }
+const config: SoloRunConfig = {
+  version: RUN_VERSION,
+  catalogVersion: CATALOG_VERSION,
+  worldId: world.id,
+  seed: 843,
+}
 const root = startSoloRun(config)
 let run = root
 
@@ -42,8 +61,14 @@ function play(run: SoloRun): SoloRun {
       }
     }
     if (!turn) {
-      const history = run.commands.filter(command => command.kind === 'turn').map(command => command.turn)
-      turn = chooseChallengeAdviceTurn(match.board, history.slice(-match.board.ply)) ?? chooseConstructedCpuTurn(view, 'hard')
+      const history = run.commands
+        .filter((command) => command.kind === 'turn')
+        .map((command) => command.turn)
+      turn =
+        chooseChallengeAdviceTurn(
+          match.board,
+          history.slice(-match.board.ply),
+        ) ?? chooseConstructedCpuTurn(view, 'hard')
     }
   } else turn = chooseConstructedCpuTurn(view, runDifficulty(run))
   assert.ok(turn, 'live match has a legal turn')
@@ -60,11 +85,19 @@ for (let round = 0; round < 3; round++) {
     assert.ok(run.match!.board.ply <= encounter.maxPlies)
   }
   assert.deepEqual(decodeRunSave(encodeRunSave(run)), run)
-  console.log('SOLO_BATTLE ' + JSON.stringify({
-    world: world.id, route, round, encounter: encounter.id,
-    plies: run.match!.board.ply, stage: run.stage, result: run.match!.result,
-    ms: Math.round(performance.now() - started),
-  }))
+  console.log(
+    'SOLO_BATTLE ' +
+      JSON.stringify({
+        world: world.id,
+        route,
+        round,
+        encounter: encounter.id,
+        plies: run.match!.board.ply,
+        stage: run.stage,
+        result: run.match!.result,
+        ms: Math.round(performance.now() - started),
+      }),
+  )
   if (run.stage === 'defeat' || run.stage === 'victory') break
   assert.equal(run.stage, 'reward')
   const offers = runRewardOptions(run)
@@ -75,7 +108,9 @@ for (let round = 0; round < 3; round++) {
       run = applySoloRunCommand(run, { kind: 'add', cardId })
       rewarded = true
       break
-    } catch { /* A reward may only be legal as an upgrade. */ }
+    } catch {
+      /* A reward may only be legal as an upgrade. */
+    }
   }
   if (rewarded) assert.equal(run.deck.length, before + 1)
   else run = applySoloRunCommand(run, { kind: 'skip-reward' })
@@ -87,4 +122,13 @@ assert.deepEqual(replaySoloRun(config, run.commands), run)
 assert.deepEqual(retrySoloRun(run), root)
 assert.throws(() => applySoloRunCommand(run, { kind: 'abandon' }))
 assert.ok(runView(run).ending)
-console.log('SOLO_ROUTE ' + JSON.stringify({ world: world.id, route, stage: run.stage, round: run.round, commands: run.commands.length }))
+console.log(
+  'SOLO_ROUTE ' +
+    JSON.stringify({
+      world: world.id,
+      route,
+      stage: run.stage,
+      round: run.round,
+      commands: run.commands.length,
+    }),
+)

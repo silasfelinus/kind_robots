@@ -149,7 +149,8 @@ const fixture = Buffer.from(
 // isolated in-memory table. The fixture supplies authentication only.
 const serviceBundle = await build({
   stdin: {
-    contents: "export { readAccountSave, writeAccountSave } from './server/utils/gameSaves'; export { parseGameSave } from './utils/gameSaves/envelope'; export { gameSaveBySlug, gameSaveAccountSlug } from './utils/gameSaves/registry'",
+    contents:
+      "export { readAccountSave, writeAccountSave } from './server/utils/gameSaves'; export { parseGameSave } from './utils/gameSaves/envelope'; export { gameSaveBySlug, gameSaveAccountSlug } from './utils/gameSaves/registry'",
     resolveDir: root,
     loader: 'ts',
   },
@@ -158,8 +159,16 @@ const serviceBundle = await build({
   format: 'esm',
   write: false,
 })
-const { readAccountSave, writeAccountSave, parseGameSave, gameSaveBySlug, gameSaveAccountSlug } =
-  await import('data:text/javascript;base64,' + Buffer.from(serviceBundle.outputFiles[0].text).toString('base64'))
+const {
+  readAccountSave,
+  writeAccountSave,
+  parseGameSave,
+  gameSaveBySlug,
+  gameSaveAccountSlug,
+} = await import(
+  'data:text/javascript;base64,' +
+    Buffer.from(serviceBundle.outputFiles[0].text).toString('base64')
+)
 const spec = gameSaveBySlug('checkmate-chaos')
 const slug = gameSaveAccountSlug(spec.slug)
 
@@ -190,37 +199,65 @@ try {
       },
       async create({ data }) {
         const key = rowKey(data.userId, data.gameSlug)
-        if (rows.has(key)) throw Object.assign(Error('Duplicate'), { code: 'P2002' })
-        rows.set(key, { payload: data.payload, revision: 0, updatedAt: new Date() })
+        if (rows.has(key))
+          throw Object.assign(Error('Duplicate'), { code: 'P2002' })
+        rows.set(key, {
+          payload: data.payload,
+          revision: 0,
+          updatedAt: new Date(),
+        })
       },
       async updateMany({ where, data }) {
         const key = rowKey(where.userId, where.gameSlug)
         const row = rows.get(key)
         if (!row || row.revision !== where.revision) return { count: 0 }
-        rows.set(key, { payload: data.payload, revision: row.revision + data.revision.increment, updatedAt: new Date() })
+        rows.set(key, {
+          payload: data.payload,
+          revision: row.revision + data.revision.increment,
+          updatedAt: new Date(),
+        })
         return { count: 1 }
       },
     }
-    await page.route('https://checkmate.test/**', async route => {
+    await page.route('https://checkmate.test/**', async (route) => {
       const request = route.request()
       if (new URL(request.url()).pathname === '/fixture-save') {
         const actor = Number(request.headers()['x-fixture-user'])
-        const respond = (status, data) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
-        if (![21, 22].includes(actor)) return respond(401, { message: 'Sign in first' })
+        const respond = (status, data) =>
+          route.fulfill({
+            status,
+            contentType: 'application/json',
+            body: JSON.stringify(data),
+          })
+        if (![21, 22].includes(actor))
+          return respond(401, { message: 'Sign in first' })
         if (request.method() === 'PUT') {
           const { save, expectedRevision } = request.postDataJSON()
           const payload = JSON.stringify(parseGameSave(spec, save))
-          const written = await writeAccountSave(table, actor, slug, payload, expectedRevision)
-          return written.ok ? respond(200, { revision: written.revision }) : respond(409, { message: 'Conflict' })
+          const written = await writeAccountSave(
+            table,
+            actor,
+            slug,
+            payload,
+            expectedRevision,
+          )
+          return written.ok
+            ? respond(200, { revision: written.revision })
+            : respond(409, { message: 'Conflict' })
         }
         const row = await readAccountSave(table, actor, slug)
-        return respond(200, { save: row ? JSON.parse(row.payload) : null, revision: row?.revision ?? null })
+        return respond(200, {
+          save: row ? JSON.parse(row.payload) : null,
+          revision: row?.revision ?? null,
+        })
       }
-      return route.fulfill(request.resourceType() === 'document'
-        ? { contentType: 'text/html', body: html }
-        : request.resourceType() === 'image'
-          ? { contentType: 'image/png', body: fixture }
-          : { status: 404, body: '' })
+      return route.fulfill(
+        request.resourceType() === 'document'
+          ? { contentType: 'text/html', body: html }
+          : request.resourceType() === 'image'
+            ? { contentType: 'image/png', body: fixture }
+            : { status: 404, body: '' },
+      )
     })
     const button = (name) => page.getByRole('button', { name, exact: true })
     const mode = (id) => page.getByTestId('chaos-mode-' + id)
@@ -344,7 +381,9 @@ try {
       // Commit through the real store and shared CAS, reload from the
       // account-scoped local checkpoint, then simulate a fresh device.
       await button('Save run to account').click()
-      await page.getByText('Run saved to your account.', { exact: true }).waitFor()
+      await page
+        .getByText('Run saved to your account.', { exact: true })
+        .waitFor()
       const saved = await readAccountSave(table, 21, slug)
       assert.ok(saved)
       assert.equal(saved.revision, 0)
@@ -355,23 +394,45 @@ try {
       await button('Adventures').click()
       await mode('roguelite').click()
       await page.getByText('Choose your route', { exact: true }).waitFor()
-      assert.equal(await page.evaluate(() => localStorage.getItem('kr-checkmate-chaos-run-v1:21')), savedText)
+      assert.equal(
+        await page.evaluate(() =>
+          localStorage.getItem('kr-checkmate-chaos-run-v1:21'),
+        ),
+        savedText,
+      )
       // Another device wins the CAS race; a stale replace must be refused.
       await button('Replace account run').waitFor()
-      assert.deepEqual(await writeAccountSave(table, 21, slug, saved.payload, 0), { ok: true, revision: 1 })
+      assert.deepEqual(
+        await writeAccountSave(table, 21, slug, saved.payload, 0),
+        { ok: true, revision: 1 },
+      )
       await button('Replace account run').click()
-      await page.getByText('Another device saved first. Check the account copy before replacing it.', { exact: true }).waitFor()
+      await page
+        .getByText(
+          'Another device saved first. Check the account copy before replacing it.',
+          { exact: true },
+        )
+        .waitFor()
       assert.equal((await readAccountSave(table, 21, slug)).revision, 1)
       // No local checkpoint: the authenticated account copy restores the route.
-      await page.evaluate(() => localStorage.removeItem('kr-checkmate-chaos-run-v1:21'))
+      await page.evaluate(() =>
+        localStorage.removeItem('kr-checkmate-chaos-run-v1:21'),
+      )
       await page.reload()
       await button('Adventures').click()
       await mode('roguelite').click()
       await page.getByText('Account run restored.', { exact: true }).waitFor()
       await page.getByText('Choose your route', { exact: true }).waitFor()
-      assert.equal(await page.evaluate(() => localStorage.getItem('kr-checkmate-chaos-run-v1:21')), savedText)
+      assert.equal(
+        await page.evaluate(() =>
+          localStorage.getItem('kr-checkmate-chaos-run-v1:21'),
+        ),
+        savedText,
+      )
       // A different administrator must never see the first player's run.
-      await page.evaluate(() => { window.__user.authenticatedUserId = 22 })
+      await page.evaluate(() => {
+        window.__user.authenticatedUserId = 22
+      })
       await button('Begin run').waitFor()
       await button('Check account run').click()
       await page.getByText('No account run yet.', { exact: true }).waitFor()

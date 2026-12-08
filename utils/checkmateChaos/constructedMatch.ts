@@ -1,6 +1,7 @@
 import {
   CATALOG_VERSION,
   cardById,
+  deckCost,
   isLegalDeck,
   type DeckFormat,
 } from './cards'
@@ -105,6 +106,15 @@ export function createConstructedMatch(
   ) {
     throw new Error('Invalid constructed match configuration')
   }
+  return initializeBattle(config)
+}
+
+type BattleSetup = Pick<
+  ConstructedConfig,
+  'initialFen' | 'seed' | 'scenario' | 'decks'
+>
+
+function initializeBattle(config: BattleSetup): ConstructedMatch {
   const board = createVariantState(parseFen(config.initialFen), config.scenario)
   return adjudicate({
     board,
@@ -119,6 +129,32 @@ export function createConstructedMatch(
     history: [],
     result: null,
   })
+}
+
+// Solo runs have their own deliberately smaller inventory. Never use this
+// entry point for owned decks, online battles, or constructed match requests.
+export function isLegalRunDeck(ids: readonly string[]): boolean {
+  const cost = deckCost(ids)
+  return (
+    ids.length >= 6 &&
+    ids.length <= 15 &&
+    cost !== null &&
+    cost <= 30 &&
+    ids.every((id) => ids.filter((other) => other === id).length <= 2)
+  )
+}
+
+export function createSoloRunBattle(config: BattleSetup): ConstructedMatch {
+  if (
+    !Number.isSafeInteger(config.seed) ||
+    ![null, 'alternate-destination', 'pawn-after-move'].includes(
+      config.scenario,
+    ) ||
+    !isLegalRunDeck(config.decks[1]) ||
+    !isLegalRunDeck(config.decks[-1])
+  )
+    throw new Error('Invalid solo battle configuration')
+  return initializeBattle(config)
 }
 
 export function applyConstructedTurn(

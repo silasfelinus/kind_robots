@@ -4,6 +4,7 @@ import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import {
   isArcadeCloudKey,
+  isCampaignCloudKey,
   parseArcadeCloudSave,
 } from '~/server/utils/arcadeSaveCodec'
 
@@ -22,8 +23,9 @@ export default defineEventHandler(async (event) => {
       select: { payload: true, revision: true, updatedAt: true },
     })
     if (!row) return { success: true, data: null }
-    const value = await parseArcadeCloudSave(game, JSON.parse(row.payload))
-    if (value === null)
+    const raw: unknown = JSON.parse(row.payload)
+    const value = await parseArcadeCloudSave(game, raw)
+    if (value === null && !(raw === null && isCampaignCloudKey(game)))
       throw createError({
         statusCode: 500,
         message: 'Account save needs repair. Your device copy is safe.',

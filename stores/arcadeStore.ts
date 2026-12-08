@@ -12,6 +12,11 @@ import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from './utils'
 import { useAchievementStore } from './achievementStore'
+import { CampaignSlotCloud, type SlotCopy } from './helpers/campaignSlotCloud'
+import {
+  campaignKeysFor,
+  isCampaignCloudKey,
+} from '~/utils/arcade/campaignCloudKeys'
 import {
   PlumberCloud,
   type PlumberAccountCopy,
@@ -544,6 +549,78 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     await awardFeats(game, masteryFor(game))
   }
 
+  const campaignCopies = shallowRef<SaveRecord>({})
+  let campaignOwner: string | null = null
+  const campaignCloud = new CampaignSlotCloud({
+    read(owner, key) {
+      try {
+        return JSON.parse(
+          localStorage.getItem(`kr-campaign-slot-${owner}-${key}`) ?? 'null',
+        )
+      } catch {
+        return null
+      }
+    },
+    write(owner, key, copy) {
+      spectrumWrite(`kr-campaign-slot-${owner}-${key}`, JSON.stringify(copy))
+    },
+    async get(token, key) {
+      const reply = await $fetch<
+        { success: boolean; data: SlotCopy | null },
+        string
+      >(`/api/arcade/saves/${key}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 4000,
+      })
+      if (!reply.success) throw new Error('Could not read campaign slot')
+      return reply.data
+    },
+    async put(token, key, save, expectedRevision) {
+      const reply = await $fetch<
+        { success: boolean; data: Omit<SlotCopy, 'save'> },
+        string
+      >(`/api/arcade/saves/${key}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 4000,
+        body: { save, expectedRevision },
+      })
+      if (!reply.success || !reply.data)
+        throw new Error('Could not write campaign slot')
+      return reply.data
+    },
+    changed(key, save) {
+      campaignCopies.value = withSave(campaignCopies.value, key, save)
+    },
+    now: () => Date.now(),
+  })
+
+  function selectCampaignOwner() {
+    const owner = plumberOwner()
+    if (campaignOwner !== owner) {
+      campaignOwner = owner
+      campaignCloud.select(owner)
+      campaignCopies.value = {}
+    }
+    return owner
+  }
+
+  function loadCampaignKey(key: string) {
+    const owner = selectCampaignOwner()
+    const save = campaignCloud.load(owner, key, saves.value[key])
+    campaignCopies.value = withSave(campaignCopies.value, key, save)
+  }
+
+  async function syncCampaignSlots(game: string) {
+    if (!import.meta.client) return
+    const keys = campaignKeysFor(game)
+    if (!keys.length) return
+    const owner = selectCampaignOwner()
+    keys.forEach(loadCampaignKey)
+    const token = useUserStore().token ?? null
+    await Promise.all(keys.map((key) => campaignCloud.sync(owner, token, key)))
+  }
+
   /** A game's saved progress on this device, if any. */
   function saveFor(game: string): unknown {
     if (game === PLUMBER_SLUG)
@@ -552,13 +629,19 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
         : undefined
     const key =
       game === RAINBOW_SAVE_GAME ? rainbowSlotKey(rainbowSlot.value) : game
+    if (key && isCampaignCloudKey(key) && import.meta.client) {
+      if (campaignOwner !== plumberOwner()) return undefined
+      return campaignCopies.value[key]
+    }
     return key ? saves.value[key] : undefined
   }
 
   function rainbowSlotSaves(): unknown[] {
     return Array.from({ length: RAINBOW_SLOT_COUNT }, (_, index) => {
       const key = rainbowSlotKey(index)
-      return key ? saves.value[key] : undefined
+      return key && campaignOwner === plumberOwner()
+        ? campaignCopies.value[key]
+        : undefined
     })
   }
 
@@ -578,8 +661,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       rainbowSlot.value,
       emptyRainbowHangar,
     )
-    saves.value = erased.saves
-    writeSaves(erased.saves)
+    recordSave(RAINBOW_SAVE_GAME, null)
     rainbowHangars.value = erased.hangars
     savePreferences()
   }
@@ -820,6 +902,12 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       const owner = userId ? String(userId) : 'guest'
       if (spectrumDeviceOwner !== owner) return
     }
+    if (
+      import.meta.client &&
+      campaignKeysFor(game).length &&
+      campaignOwner !== plumberOwner()
+    )
+      return
     if (game === RAINBOW_SAVE_GAME) {
       const previous = rainbowHangarForSlot()
       const next = awardRainbowHangarMedals(previous, save)
@@ -831,6 +919,17 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     const key =
       game === RAINBOW_SAVE_GAME ? rainbowSlotKey(rainbowSlot.value) : game
     if (!key) return
+    if (import.meta.client && isCampaignCloudKey(key)) {
+      if (campaignOwner !== plumberOwner()) return
+      campaignCloud.load(campaignOwner, key, saves.value[key])
+      campaignCloud.record(
+        campaignOwner,
+        useUserStore().token ?? null,
+        key,
+        save,
+      )
+      return
+    }
     const value =
       game === SPECTRUM_SLUG && save !== null
         ? mergeSpectrumSaves(
@@ -853,13 +952,20 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     mastery.value = readMastery()
     saves.value = readSaves()
     selectPlumberOwner()
+    if (import.meta.client) {
+      selectCampaignOwner()
+      campaignKeysFor(RAINBOW_SAVE_GAME).forEach(loadCampaignKey)
+    }
     const prefs = readPrefs()
     rainbowHangars.value = Array.from(
       { length: RAINBOW_SLOT_COUNT },
       (_, index) => {
         const key = rainbowSlotKey(index)
         const hangar = readRainbowHangar(prefs.rainbowHangars?.[index])
-        return awardRainbowHangarMedals(hangar, key ? saves.value[key] : null)
+        return awardRainbowHangarMedals(
+          hangar,
+          key ? campaignCopies.value[key] : null,
+        )
       },
     )
     writePrefs({ ...prefs, rainbowHangars: rainbowHangars.value })
@@ -1175,6 +1281,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     importPlumberGuest,
     resolvePlumberConflict,
     syncPlumberCareer,
+    syncCampaignSlots,
     retryPlumberCareer,
     rainbowSlot,
     rainbowSlotSaves,

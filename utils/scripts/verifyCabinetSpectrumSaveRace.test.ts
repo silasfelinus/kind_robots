@@ -70,6 +70,8 @@ const context = vm.createContext({
   SPECTRUM_OWNER: 'owner',
   SPECTRUM_SCOPED: (id: string) => 'scope-' + id,
   RAINBOW_SAVE_GAME: 'rainbow',
+  campaignKeysFor: () => [],
+  isCampaignCloudKey: () => false,
   spectrumRead: (key: string) => cache.get(key) ?? null,
   spectrumWrite: (key: string, value: string) => cache.set(key, value),
   saves,

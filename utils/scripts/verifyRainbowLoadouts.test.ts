@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import {
+  CampaignSlotCloud,
+  type SlotCopy,
+} from '../../stores/helpers/campaignSlotCloud'
+import {
   isArcadeCloudKey,
   parseArcadeCloudSave,
 } from '../../server/utils/arcadeSaveCodec'
@@ -500,4 +504,102 @@ for (const [index, act] of [
 
 console.log(
   `rainbow loadouts: ok (needle/thread/link/arc, pierce and glance, ${RAINBOW_MASTERY.length}-rung ladder, gold medals and saves at every checkpoint, mid-Act continue/new menu, recovery cache)`,
+)
+
+// Cross-device checkpoint reconciliation, using the same revision and timestamp
+// protocol as the real account endpoint. A tombstone is never a missing row.
+{
+  const cache = new Map<string, unknown>()
+  const server = new Map<string, SlotCopy>()
+  let now = 1000
+  let offline = false
+  let conflict = false
+  let holdGet: (() => void) | null = null
+  let pause = false
+  const make = () =>
+    new CampaignSlotCloud({
+      read(owner, key) {
+        return cache.get(owner + ':' + key)
+      },
+      write(owner, key, copy) {
+        cache.set(owner + ':' + key, copy)
+      },
+      async get(token, key) {
+        if (offline) throw Error('offline')
+        if (pause)
+          await new Promise<void>((resolve) => {
+            holdGet = resolve
+          })
+        return server.get(token + ':' + key) ?? null
+      },
+      async put(token, key, save, revision) {
+        if (offline) throw Error('offline')
+        const id = token + ':' + key
+        const remote = server.get(id)
+        if (conflict) {
+          conflict = false
+          server.set(id, {
+            save: { newer: true },
+            revision: (remote?.revision ?? -1) + 1,
+            updatedAt: new Date(++now).toISOString(),
+          })
+          throw { status: 409 }
+        }
+        if ((remote?.revision ?? null) !== revision) throw { status: 409 }
+        const ack = {
+          revision: (revision ?? -1) + 1,
+          updatedAt: new Date(++now).toISOString(),
+        }
+        server.set(id, { ...ack, save })
+        return ack
+      },
+      changed() {},
+      now: () => now,
+    })
+  const first = make()
+  const key = rainbowSlotKey(0)!
+  const second = rainbowSlotKey(1)!
+  first.select('guest')
+  assert.deepEqual(first.load('guest', key, { legacy: 1 }), { legacy: 1 })
+  first.select('alice')
+  assert.equal(first.load('alice', key, { legacy: 1 }), undefined)
+  first.record('alice', 'alice', key, { act: 1 })
+  await first.sync('alice', 'alice', key)
+  assert.deepEqual(server.get('alice:' + key)?.save, { act: 1 })
+  first.record('alice', 'alice', second, { act: 2 })
+  await first.sync('alice', 'alice', second)
+  const device = make()
+  device.select('alice')
+  await device.sync('alice', 'alice', key)
+  assert.deepEqual(device.load('alice', key), { act: 1 })
+  offline = true
+  now += 50
+  device.record('alice', 'alice', key, null)
+  await device.sync('alice', 'alice', key)
+  assert.equal(device.load('alice', key), undefined)
+  offline = false
+  await device.sync('alice', 'alice', key)
+  assert.equal(server.get('alice:' + key)?.save, null)
+  await first.sync('alice', 'alice', key)
+  assert.equal(first.load('alice', key), undefined)
+  assert.deepEqual(server.get('alice:' + second)?.save, { act: 2 })
+  first.select('bob')
+  assert.equal(first.load('bob', key), undefined)
+  pause = true
+  const pending = first.sync('bob', 'bob', key)
+  first.select('alice')
+  pause = false
+  ;(holdGet as (() => void) | null)?.()
+  await pending
+  assert.equal(first.load('alice', key), undefined)
+  now += 50
+  conflict = true
+  first.record('alice', 'alice', key, { old: true })
+  await first.sync('alice', 'alice', key)
+  assert.deepEqual(first.load('alice', key), { newer: true })
+  first.select('guest')
+  assert.deepEqual(first.load('guest', key), { legacy: 1 })
+}
+console.log(
+  'Rainbow and Ghost Trail: scoped checkpoint cloud reconciliation and erase tombstones',
 )

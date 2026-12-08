@@ -7,6 +7,7 @@ import {
   type FinishedRun,
 } from '~/utils/memoryDungeon/finishedRuns'
 import { useQuestStore } from './questStore'
+import { useMemoryProfileStore } from './memoryProfileStore'
 import { defineStore } from 'pinia'
 import {
   availableParty,
@@ -2589,6 +2590,7 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
           roomId,
           Math.floor(Math.random() * 2 ** 31),
           [...new Set(paths)],
+          useMemoryProfileStore().tuning(state.value.party.active),
         )
         state.value.roomMisses = 0
         firstCard.value = null
@@ -2724,8 +2726,13 @@ export const useMemoryWorldStore = defineStore('memoryWorld', () => {
     const combat = state.value.combat
     if (!combat || next === combat.state) return
     const events = next.log.slice(combat.state.log.length)
+    const wonNow =
+      combat.state.outcome === 'fighting' && next.outcome === 'victory'
     combat.state = next
     state.value.attempts += 1
+    // The active companion fought beside Rowan: one experience per won fight.
+    if (wonNow)
+      useMemoryProfileStore().grantCompanionXp(state.value.party.active, 1)
     const revealed = events.flatMap((e) =>
       e.type === 'reveal' ? e.cells.map((c) => cellIndex(next.cols, c)) : [],
     )

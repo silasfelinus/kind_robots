@@ -221,6 +221,34 @@
 .md-bar-actions > :first-child {
   margin-inline-start: auto;
 }
+/* World travel (Silas, 2026-12-08 PT): one painted door-sheet trigger in
+   place of a sideways row of world buttons, so phones see every exit. */
+.md-travel-open {
+  display: inline-flex;
+  flex: none;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.75rem 0.15rem 0.2rem;
+  border: 1px solid #c9a569;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, #3a3328, #17150f 85%);
+  font-family: Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #f3d48d;
+  box-shadow: 0 0 10px rgba(255, 196, 102, 0.25);
+}
+.md-travel-open:hover,
+.md-travel-open:focus-visible {
+  border-color: #f3d48d;
+  box-shadow: 0 0 16px rgba(255, 196, 102, 0.45);
+}
+.md-travel-open .md-hud-icon {
+  width: 1.65rem;
+  height: 1.65rem;
+}
 .md-bar-end {
   display: flex;
   flex: none;

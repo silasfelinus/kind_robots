@@ -10,16 +10,18 @@
           {{ sub.ui.title }}
         </h2>
         <span class="md-bar-chip" :title="'Torch charge'">
-          🔦 {{ sub.progress.battery }}/{{ sub.batteryMax }}
+          <memory-dungeon-hud-icon name="battery" />
+          {{ sub.progress.battery }}/{{ sub.batteryMax }}
         </span>
         <span class="md-bar-chip" title="Evidence">
-          ◎ {{ sub.progress.evidence }}
+          <memory-dungeon-hud-icon name="evidence" />
+          {{ sub.progress.evidence }}
         </span>
         <span class="md-bar-chip" title="Trust">
-          ✦ {{ sub.progress.trust }}
+          <memory-dungeon-hud-icon name="trust" /> {{ sub.progress.trust }}
         </span>
         <span class="md-bar-chip" title="Danger">
-          ✕ {{ sub.progress.danger }}
+          <memory-dungeon-hud-icon name="danger" /> {{ sub.progress.danger }}
         </span>
         <div class="md-bar-end">
           <memory-dungeon-stage-settings />
@@ -232,6 +234,7 @@
 <script setup lang="ts">
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonDuelGate from '~/components/memory-dungeon/duel-gate.vue'
+import MemoryDungeonHudIcon from '~/components/memory-dungeon/hud-icon.vue'
 import { computed, onMounted, reactive } from 'vue'
 import { roomDuel } from '~/utils/memoryDungeon/duelSites'
 import { HOSHIMORI_ATLAS_ART } from '~/utils/memoryDungeon/hoshimoriAtlas'

@@ -445,6 +445,17 @@ try {
       assert.equal(after.endings.length, 0)
       assert.deepEqual(after.display, finalPrefs)
       await page.getByRole('button', { name: /Begin the tale/ }).click()
+      // A fresh run opens character creation (Silas, 2026-12-08 PT).
+      const creation = page.getByTestId('memory-character-creation')
+      await creation.waitFor()
+      assert.equal(
+        await page.getByTestId('memory-creation-begin').isDisabled(),
+        true,
+        'a keepsake is required',
+      )
+      await page.getByTestId('memory-keepsake-notebook').click()
+      await page.getByTestId('memory-difficulty-gentle').click()
+      await page.getByTestId('memory-creation-begin').click()
       const intro = page.getByTestId('memory-dungeon-intro')
       await intro.waitFor()
       const pause = page.getByTestId('memory-intro-pause')

@@ -21,15 +21,19 @@
               class="md-foe-fallback absolute inset-0 -z-20 flex items-center justify-center"
               aria-hidden="true"
               data-testid="memory-combat-enemy-art-fallback"
-              >⚔</span
-            >
+              ><memory-dungeon-hud-icon name="enemy"
+            /></span>
             <div
               class="md-foe-strike absolute right-2 top-2 flex flex-col items-center justify-center"
               :aria-label="`${fight.enemy.name} strikes for ${fight.enemy.attack} in ${fight.enemy.beatsLeft} ${fight.enemy.beatsLeft === 1 ? 'action' : 'actions'}`"
               role="img"
             >
               <span class="md-foe-beats">{{ fight.enemy.beatsLeft }}</span>
-              <span class="md-foe-attack">⚔ {{ fight.enemy.attack }}</span>
+              <span class="md-foe-attack"
+                ><memory-dungeon-hud-icon name="strike" />{{
+                  fight.enemy.attack
+                }}</span
+              >
             </div>
             <div class="absolute inset-x-0 bottom-0 px-3 pb-2 pt-6">
               <div class="flex items-end justify-between gap-2">
@@ -92,22 +96,50 @@
               class="md-vital md-vital-heart"
               role="img"
               :aria-label="`Health ${fight.playerHp}`"
-              ><span aria-hidden="true">❤</span>{{ fight.playerHp }}</span
+              ><memory-dungeon-hud-icon name="heart" />{{
+                fight.playerHp
+              }}</span
             >
             <span
               class="md-vital md-vital-focus"
               role="img"
               :aria-label="`Focus ${fight.focus}`"
-              ><span aria-hidden="true">✦</span>{{ fight.focus }}</span
+              ><memory-dungeon-hud-icon name="focus" />{{ fight.focus }}</span
             >
             <span
               class="md-vital md-vital-guard"
               role="img"
               :aria-label="`Guard ${fight.guard}`"
-              ><span aria-hidden="true">⛨</span>{{ fight.guard }}</span
+              ><memory-dungeon-hud-icon name="guard" />{{ fight.guard }}</span
             >
+            <span
+              v-if="ally"
+              class="md-vital md-vital-ally"
+              role="img"
+              :aria-label="`${ally.name}, level ${ally.level}`"
+              data-testid="memory-combat-ally"
+            >
+              <img
+                :src="`/memory-dungeon/companions/${ally.id}.webp`"
+                alt=""
+                class="md-ally-face"
+                @error="
+                  ($event.target as HTMLImageElement).style.visibility =
+                    'hidden'
+                "
+              /><span class="md-ally-lv">{{ ally.level }}</span>
+            </span>
           </div>
         </div>
+
+        <p
+          v-if="levelUpNote"
+          class="md-levelup"
+          role="status"
+          data-testid="memory-combat-level-up"
+        >
+          {{ levelUpNote }}
+        </p>
 
         <div
           class="md-deck kr-scroll -mx-1 flex shrink-0 gap-1.5 overflow-x-auto px-1 pb-1 pt-1.5"
@@ -153,10 +185,12 @@
                 />
               </span>
               <span v-if="tool.cost" class="md-weapon-cost"
-                >✦{{ tool.cost }}</span
+                ><memory-dungeon-hud-icon name="focus" />{{ tool.cost }}</span
               >
               <span v-if="tool.cooling" class="md-weapon-cooling"
-                >⏳{{ tool.cooling }}</span
+                ><memory-dungeon-hud-icon name="cooldown" />{{
+                  tool.cooling
+                }}</span
               >
             </span>
             <span class="md-weapon-name">{{ tool.label }}</span>
@@ -323,6 +357,9 @@ import {
   memoryCardBackPath,
 } from '~/utils/memoryDungeonCardArt'
 import { useMemoryWorldStore } from '~/stores/memoryWorldStore'
+import { useMemoryProfileStore } from '~/stores/memoryProfileStore'
+import MemoryDungeonHudIcon from '~/components/memory-dungeon/hud-icon.vue'
+import { COMPANION_PERKS } from '~/utils/memoryDungeon/profile'
 import {
   WEAPONS,
   cellName,
@@ -346,6 +383,33 @@ const props = defineProps<{ source?: 'briar' | 'duel' }>()
 const world = useMemoryWorldStore()
 const duel = useMemoryDuelStore()
 const isDuel = computed(() => props.source === 'duel')
+const profile = useMemoryProfileStore()
+const COMPANION_NAMES: Record<string, string> = {
+  pip: 'Pip',
+  knight: 'The Brass Knight',
+  vesper: 'Vesper',
+  scylla: 'Scylla',
+  char: 'Char',
+  oren: 'Oren',
+}
+/** Shown after the win that raised the ally's level. */
+const levelUpNote = computed(() => {
+  const up = profile.levelUp
+  if (!up || !ally.value || up.companion !== ally.value.id) return ''
+  if (fight.value.outcome !== 'victory') return ''
+  const perk = COMPANION_PERKS[up.level]
+  return `${ally.value.name} reached level ${up.level}!${perk ? ` ${perk}.` : ''}`
+})
+/** The ally fighting beside Rowan, with the level that tunes this fight. */
+const ally = computed(() => {
+  const id = world.state.party.active
+  if (!id) return null
+  return {
+    id,
+    name: COMPANION_NAMES[id] ?? id,
+    level: profile.levelFor(id),
+  }
+})
 const fight = computed(
   () => (isDuel.value ? duel.fight : world.state.combat?.state) as CombatState,
 )
@@ -807,6 +871,51 @@ watch(tools, (list) => {
 
 .md-vital-guard > span {
   color: #9fd0e8;
+}
+
+.md-levelup {
+  margin: 0.4rem 0 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #f3d48d;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, #4a3c22, #1b160d 85%);
+  font-family: Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #f3d48d;
+  text-align: center;
+  box-shadow: 0 0 18px rgba(255, 196, 102, 0.4);
+}
+
+.md-vital-ally {
+  position: relative;
+  justify-content: flex-start;
+  padding: 0 0.3rem 0 0;
+  overflow: visible;
+}
+
+.md-ally-face {
+  width: 2.05rem;
+  height: 2.05rem;
+  margin-left: -1px;
+  border: 1px solid rgba(242, 214, 143, 0.85);
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.md-vital-ally > .md-ally-lv {
+  margin-left: auto;
+  font-family: Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #f3d48d;
+}
+
+.md-vital-ally > .md-ally-lv::before {
+  content: 'Lv ';
+  font-size: 0.55rem;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
 }
 
 .md-weapon {

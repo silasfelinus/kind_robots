@@ -75,7 +75,10 @@ export function readRadioEntryId(event: H3Event): number {
 
 export function assertRadioStudioStation(station: string): void {
   if (!radioStudioStation(station)) {
-    throw createError({ statusCode: 400, message: 'Unknown generated radio station.' })
+    throw createError({
+      statusCode: 400,
+      message: 'Unknown generated radio station.',
+    })
   }
 }
 

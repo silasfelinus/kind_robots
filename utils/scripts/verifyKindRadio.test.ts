@@ -22,8 +22,17 @@ import {
 } from '../kindRadio/spotify'
 import { RADIO_STATIONS } from '../slimeCity/radio/stations'
 import { RADIO_SEEDS } from '../slimeCity/radio/seeds'
-import { missingRadioStudioSeeds, RADIO_STUDIO_SEEDS_BY_FAMILY } from '../kindRadio/seeds'
-import { RADIO_STUDIO_STATIONS, radioStudioDefaultStation, radioStudioProjectSlug, radioStudioStation, radioStudioStations } from '../kindRadio/studio'
+import {
+  missingRadioStudioSeeds,
+  RADIO_STUDIO_SEEDS_BY_FAMILY,
+} from '../kindRadio/seeds'
+import {
+  RADIO_STUDIO_STATIONS,
+  radioStudioDefaultStation,
+  radioStudioProjectSlug,
+  radioStudioStation,
+  radioStudioStations,
+} from '../kindRadio/studio'
 import {
   KIND_RADIO_ART_JOBS,
   kindRadioArtUrl,
@@ -64,7 +73,10 @@ assert.equal(radioStudioProjectSlug('kslm'), 'slime-city')
 assert.equal(radioStudioProjectSlug('kind-fm'), 'kind-radio')
 assert.deepEqual(RADIO_STUDIO_SEEDS_BY_FAMILY['slime-city'], RADIO_SEEDS)
 const studioSeeds = missingRadioStudioSeeds(new Set())
-assert.equal(new Set(studioSeeds.map((seed) => seed.slug)).size, studioSeeds.length)
+assert.equal(
+  new Set(studioSeeds.map((seed) => seed.slug)).size,
+  studioSeeds.length,
+)
 for (const family of KIND_RADIO_FAMILIES) {
   const seeds = RADIO_STUDIO_SEEDS_BY_FAMILY[family.id] ?? []
   assert.ok(seeds.length, `${family.id}: missing seed catalog`)
@@ -79,7 +91,9 @@ assert.deepEqual(
 )
 assert.deepEqual(
   missingRadioStudioSeeds(new Set(RADIO_SEEDS.map((seed) => seed.slug))),
-  studioSeeds.filter((seed) => radioStudioStation(seed.station)?.family !== 'slime-city'),
+  studioSeeds.filter(
+    (seed) => radioStudioStation(seed.station)?.family !== 'slime-city',
+  ),
 )
 
 const familyIds = new Set<string>()

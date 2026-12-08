@@ -9,7 +9,10 @@ import type {
   RadioScriptLine,
   RadioSegmentType,
 } from '~/utils/slimeCity/radio/doc'
-import { KIND_RADIO_FAMILIES, type KindRadioStation } from '~/utils/kindRadio/stations'
+import {
+  KIND_RADIO_FAMILIES,
+  type KindRadioStation,
+} from '~/utils/kindRadio/stations'
 import {
   radioStudioDefaultStation,
   radioStudioStation,
@@ -79,7 +82,9 @@ export const useSlimeCityRadioStore = defineStore('slimeCityRadio', () => {
 
   const families = KIND_RADIO_FAMILIES
   const familyStations = computed(() => radioStudioStations(familyFilter.value))
-  const familyStationIds = computed(() => new Set(familyStations.value.map((station) => station.id)))
+  const familyStationIds = computed(
+    () => new Set(familyStations.value.map((station) => station.id)),
+  )
   const filtered = computed(() =>
     entries.value.filter(
       (entry) =>

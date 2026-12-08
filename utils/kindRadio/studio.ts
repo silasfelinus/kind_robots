@@ -25,9 +25,7 @@ export function radioStudioDefaultStation(
     (item) => item.id === family,
   )?.defaultStation
   return (
-    options.find((item) => item.id === preferred)?.id ??
-    options[0]?.id ??
-    null
+    options.find((item) => item.id === preferred)?.id ?? options[0]?.id ?? null
   )
 }
 

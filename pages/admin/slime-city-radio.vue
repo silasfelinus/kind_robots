@@ -44,7 +44,9 @@
               :value="radio.familyFilter"
               class="select select-sm w-full"
               data-testid="kind-radio-studio-family"
-              @change="radio.setFamily(($event.target as HTMLSelectElement).value)"
+              @change="
+                radio.setFamily(($event.target as HTMLSelectElement).value)
+              "
             >
               <option value="all">All worlds</option>
               <option
@@ -62,7 +64,9 @@
               :value="radio.stationFilter"
               class="select select-sm w-full"
               data-testid="kind-radio-studio-station"
-              @change="radio.setStation(($event.target as HTMLSelectElement).value)"
+              @change="
+                radio.setStation(($event.target as HTMLSelectElement).value)
+              "
             >
               <option value="all">All stations</option>
               <option
@@ -116,7 +120,10 @@
         </label>
 
         <p v-if="radio.loading" class="text-sm" role="status">Tuning in…</p>
-        <p v-if="!radio.loading && !radio.filtered.length" class="text-xs opacity-70">
+        <p
+          v-if="!radio.loading && !radio.filtered.length"
+          class="text-xs opacity-70"
+        >
           No entries in this selection. Add a song or scene to get started.
         </p>
         <ul

@@ -54,7 +54,7 @@
           <button
             type="button"
             data-testid="slime-radio-stop"
-            @click="tune(null)"
+            @click="tune(null, 'off')"
           >
             <Icon name="kind-icon:stop" class="sc-radio-icon" />
             STOP
@@ -64,12 +64,23 @@
           <li>
             <button
               type="button"
-              :aria-pressed="!station"
+              :aria-pressed="sound.radioIdle === 'off'"
               data-testid="slime-radio-off"
-              @click="tune(null)"
+              @click="tune(null, 'off')"
             >
               <span class="sc-radio-panel-dial">OFF</span>
-              Stop · back to chiptunes
+              Radio and music off
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              :aria-pressed="sound.radioIdle === 'chiptunes'"
+              data-testid="slime-radio-chiptunes"
+              @click="tune(null, 'chiptunes')"
+            >
+              <span class="sc-radio-panel-dial">CHIPTUNES</span>
+              The Slime City loops
             </button>
           </li>
           <li v-for="item in onAir" :key="item.id">
@@ -86,7 +97,7 @@
           </li>
         </ul>
         <p v-if="unavailable" class="sc-radio-panel-note" role="status">
-          Slime City Radio needs a signed-in account.
+          Slime City Radio is off the air right now.
         </p>
         <p v-else-if="loading" class="sc-radio-panel-note" role="status">
           Tuning in…
@@ -131,7 +142,10 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useKindRadioStore } from '~/stores/kindRadioStore'
 import { useSlimeCitySoundStore } from '~/stores/slimeCitySound'
-import type { RadioAnnouncement } from '~/utils/slimeCity/radio/tuner'
+import type {
+  RadioAnnouncement,
+  RadioIdle,
+} from '~/utils/slimeCity/radio/tuner'
 
 /** `header`: a bare icon in the site header's right-hand cluster (Silas,
  * 2026-12-07 PT: "Icons for settings and radio should be with the other icons
@@ -218,8 +232,8 @@ function closePanel(): void {
   dialButton.value?.focus()
 }
 
-function tune(id: string | null): void {
-  sound.tuneRadio(id)
+function tune(id: string | null, idle: RadioIdle = 'chiptunes'): void {
+  sound.tuneRadio(id, idle)
   open.value = false
 }
 

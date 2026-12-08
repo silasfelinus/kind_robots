@@ -1011,3 +1011,118 @@ console.log('Quilt Quest: real Mama split and four Hoop Wyrm wrap captures')
 console.log(
   'Quilt Quest: Button Box and Lace Loft boards, Workroom and legacy save',
 )
+
+// The two new bosses must be winnable by the ordinary stitch input path.
+// Freeze foe positions only, as in the earlier Mama/Wyrm acceptance probe.
+{
+  type BossProbe = Probe & {
+    campaign: boolean
+    bossPhase: number
+    blockTicks: number
+    save: QuiltCampaignSave
+    startCampaign(): void
+  }
+  const g = make(129) as BossProbe
+  g.startCampaign()
+  const freeze = () => {
+    g.banner = null
+    g.pausePin = 1000
+    g.sparks = []
+    g.buttons = []
+  }
+  const cut = (small: boolean, calm: boolean) => {
+    for (const vertical of [false, true]) {
+      const limit = vertical ? COLS : ROWS
+      const length = vertical ? ROWS : COLS
+      for (let fixed = 0; fixed < limit; fixed++) {
+        const at = (n: number): [number, number] =>
+          vertical ? [fixed, n] : [n, fixed]
+        for (let start = 0; start < length - 2; start++) {
+          if (g.cell(...at(start)) !== EDGE) continue
+          let end = start + 1
+          const wall = new Set<number>()
+          while (end < length && g.cell(...at(end)) === OPEN) {
+            wall.add(idx(...at(end)))
+            end++
+          }
+          if (!wall.size || g.cell(...at(end)) !== EDGE) continue
+          if (calm && wall.size > 22) continue
+          const seen = new Set(wall)
+          const regions: number[][] = []
+          for (let n = 0; n < g.cells.length; n++) {
+            if (g.cells[n] !== OPEN || seen.has(n)) continue
+            const region = [n]
+            seen.add(n)
+            for (let j = 0; j < region.length; j++) {
+              const k = region[j]!
+              const x = k % COLS
+              const y = Math.floor(k / COLS)
+              for (const [dx, dy] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+              ] as const) {
+                if (g.cell(x + dx, y + dy) !== OPEN) continue
+                const next = idx(x + dx, y + dy)
+                if (seen.has(next)) continue
+                seen.add(next)
+                region.push(next)
+              }
+            }
+            regions.push(region)
+          }
+          regions.sort((x, y) => x.length - y.length)
+          const pocket = regions.find(
+            (x) =>
+              x.length >= 5 &&
+              (!small || x.length * 100 < WRAP_SHARE * g.clothTotal),
+          )
+          const outside = regions.at(-1)
+          if (!pocket || !outside || outside === pocket || outside.length < 100)
+            continue
+          const put = (foe: Tangle, region: number[]) => {
+            const n = region[Math.floor(region.length / 2)]!
+            place(foe, n % COLS, Math.floor(n / COLS))
+          }
+          const target = g.tanglets[0]!
+          put(target, pocket)
+          g.tanglets.slice(1).forEach((foe) => put(foe, outside))
+          put(g.tangles[0]!, outside)
+          if (calm) g.blockTicks = 120
+          stitch(g, at(start), [[vertical ? 'down' : 'right', end]])
+          return
+        }
+      }
+    }
+    assert.fail('no legal boss pocket remains in the authored frame')
+  }
+
+  g.startLevel(18)
+  for (let phase = 1; phase <= 4; phase++) {
+    freeze()
+    assert.equal(g.bossPhase, phase)
+    assert.equal(g.tanglets.length, 5 - phase)
+    cut(false, false)
+    assert.equal(g.tanglets.length, 4 - phase)
+  }
+  assert.ok(g.clear > 0, 'four closed holes defeat the Button Baron')
+  assert.ok(g.save.completed & (1 << 17))
+  g.startLevel(24)
+  g.clear = 0
+  for (let phase = 1; phase <= 4; phase++) {
+    freeze()
+    assert.equal(g.bossPhase, phase)
+    assert.equal(g.tanglets.length, 1)
+    cut(true, phase === 4)
+    if (phase < 4) assert.equal(g.bossPhase, phase + 1)
+  }
+  assert.ok(
+    g.clear > 0,
+    'three cocoons and a calm-wind queen wrap finish Lace Loft',
+  )
+  assert.ok(g.save.completed & (1 << 23))
+}
+console.log(
+  'Quilt Quest: four Baron holes and four Matriarch captures through stitch input',
+)

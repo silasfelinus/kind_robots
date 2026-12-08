@@ -1,0 +1,35 @@
+name: Ghost Trail Campaign Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'utils/arcade/ghostTrail/**'
+      - 'utils/arcade/games/zuzuGhostTrail.ts'
+      - 'utils/arcade/overworldGraph.ts'
+      - 'utils/scripts/verifyZuzuGhostTrailCampaign.test.ts'
+      - '.github/workflows/ghost-trail-campaign-contract.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghost-trail-campaign-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  campaign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Ghost Trail campaign, Bell Road and migration
+        run: npx tsx utils/scripts/verifyZuzuGhostTrailCampaign.test.ts

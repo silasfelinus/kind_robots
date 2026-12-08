@@ -13,6 +13,12 @@ import {
   type WeaponId,
 } from './combat'
 import { realmGallery } from './realmGallery'
+import {
+  NEUTRAL_TUNING,
+  restoreTuning,
+  tuneFight,
+  type CombatTuning,
+} from './profile'
 import { DESIGNED_DUNGEON_ART } from '../memoryDungeonDeck'
 
 export type DuelStakes = 'threat' | 'guardian' | 'climax'
@@ -37,6 +43,8 @@ export interface DuelState extends DuelRequest {
   combat: CombatState
   images: string[]
   loadout: WeaponId[]
+  /** Difficulty, keepsakes and companion level that tuned this duel; absent on older saves. */
+  tuning?: CombatTuning
 }
 
 interface DuelTier {
@@ -130,20 +138,33 @@ export function duelFaces(
   return shuffled.slice(0, pairs)
 }
 
-export function startDuel(request: DuelRequest, seed: number): DuelState {
+export function startDuel(
+  request: DuelRequest,
+  seed: number,
+  tuning: CombatTuning = NEUTRAL_TUNING,
+): DuelState {
   const tier = duelTier(request.world, request.stakes)
+  const tuned = tuneFight(
+    {
+      enemy: {
+        name: request.foe.name,
+        hp: tier.hp,
+        attack: tier.attack,
+        every: tier.every,
+      },
+      playerHp: tier.playerHp,
+      focus: tier.focus,
+    },
+    tuning,
+  )
   const combat = createCombat({
     seed,
     rows: tier.rows,
     cols: tier.cols,
-    enemy: {
-      name: request.foe.name,
-      hp: tier.hp,
-      attack: tier.attack,
-      every: tier.every,
-    },
-    playerHp: tier.playerHp,
-    focus: tier.focus,
+    enemy: tuned.enemy,
+    playerHp: tuned.playerHp,
+    focus: tuned.focus,
+    guard: tuned.guard,
   })
   return {
     ...request,
@@ -155,6 +176,7 @@ export function startDuel(request: DuelRequest, seed: number): DuelState {
       duelPairs(request.world, request.stakes),
     ),
     loadout: tier.loadout,
+    tuning: { ...tuning, keepsakes: [...tuning.keepsakes] },
   }
 }
 
@@ -183,6 +205,8 @@ export function restoreDuel(input: unknown): DuelState | null {
     return null
   const combat = restoreCombat(saved.combat)
   if (!combat) return null
+  const tuning = restoreTuning(saved.tuning)
+  if (!tuning) return null
   const tier = duelTier(saved.world as number, saved.stakes as DuelStakes)
   if (combat.rows !== tier.rows || combat.cols !== tier.cols) return null
   if (
@@ -199,5 +223,6 @@ export function restoreDuel(input: unknown): DuelState | null {
     combat,
     images: [...saved.images],
     loadout: tier.loadout,
+    tuning,
   }
 }

@@ -11,6 +11,12 @@ import {
   type CombatVariant,
   type WeaponId,
 } from './combat'
+import {
+  NEUTRAL_TUNING,
+  restoreTuning,
+  tuneFight,
+  type CombatTuning,
+} from './profile'
 
 export type CombatRoomId =
   | 'vault-2'
@@ -190,24 +196,49 @@ export function isCombatRoom(
 export type BriarCombat = {
   state: CombatState
   images: string[]
+  /** Difficulty, keepsakes and companion level that tuned this fight; absent on older saves. */
+  tuning?: CombatTuning
+}
+
+/** The room's numbers after difficulty, keepsakes and companion level. */
+export function tunedCombatRoom(roomId: CombatRoomId, tuning: CombatTuning) {
+  const room = COMBAT_ROOMS[roomId]
+  return tuneFight(
+    { enemy: room.enemy, playerHp: room.playerHp, focus: room.focus },
+    tuning,
+  )
+}
+
+function isNeutralTuning(tuning: CombatTuning) {
+  return (
+    tuning.difficulty === 'fair' &&
+    !tuning.keepsakes.length &&
+    tuning.companionLevel === 1
+  )
 }
 
 export function startCombatRoom(
   roomId: CombatRoomId,
   seed: number,
   images: string[],
+  tuning: CombatTuning = NEUTRAL_TUNING,
 ): BriarCombat {
   const room = COMBAT_ROOMS[roomId]
+  const tuned = tunedCombatRoom(roomId, tuning)
   return {
     state: createCombat({
       seed,
       ...combatRoomBoard(roomId),
-      enemy: room.enemy,
-      playerHp: room.playerHp,
-      focus: room.focus,
+      enemy: tuned.enemy,
+      playerHp: tuned.playerHp,
+      focus: tuned.focus,
+      guard: tuned.guard,
       variant: room.variant,
     }),
     images: images.slice(0, combatRoomPairs(roomId)),
+    ...(isNeutralTuning(tuning)
+      ? {}
+      : { tuning: { ...tuning, keepsakes: [...tuning.keepsakes] } }),
   }
 }
 
@@ -220,9 +251,12 @@ export function restoreBriarCombat(
   const saved = input as Partial<BriarCombat>
   const state = restoreCombat(saved.state)
   if (!state || !Array.isArray(saved.images)) return null
+  const tuning = restoreTuning(saved.tuning)
+  if (!tuning) return null
   if (roomId) {
-    const room = COMBAT_ROOMS[roomId]
-    if (!room) return null
+    const base = COMBAT_ROOMS[roomId]
+    if (!base) return null
+    const room = { ...base, ...tunedCombatRoom(roomId, tuning) }
     const board = combatRoomBoard(roomId)
     const legacyGuard =
       roomId === 'twinned-guard' &&
@@ -245,6 +279,7 @@ export function restoreBriarCombat(
       (state.history !== undefined &&
         (state.history.initialPlayerHp !== playerHp ||
           state.history.initialFocus !== room.focus ||
+          (state.history.initialGuard ?? 0) !== room.guard ||
           state.history.actions.some(
             (action) =>
               action.type === 'strike' &&
@@ -258,5 +293,9 @@ export function restoreBriarCombat(
   )
   const pairs = state.cards.filter((c) => c.pair !== null).length / 2
   if (images.length < pairs) return null
-  return { state, images: images.slice(0, pairs) }
+  return {
+    state,
+    images: images.slice(0, pairs),
+    ...(isNeutralTuning(tuning) ? {} : { tuning }),
+  }
 }

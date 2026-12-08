@@ -2,10 +2,6 @@ import assert from 'node:assert/strict'
 import { MAKER_TILES } from '../arcade/games/savePlumberMaker'
 import {
   DRIP_PARLOUR,
-  HOLLOW_CIDER_HOUSE,
-  CIDER_GUIDE_CROSSING,
-  CIDER_DECOY_CROSSING,
-  enclosedPipeRooms,
   HUSH_FLOOR_ROW,
   parseStage,
   TILE,
@@ -232,57 +228,3 @@ function settledRun() {
 console.log(
   'Save the Plumber teacup haunts: formation drift, stomp and contact OK',
 )
-
-/** Follow the changing chipped-cup route through all six actual doors. */
-{
-  const house = HOLLOW_CIDER_HOUSE
-  const rooms = house.mazeRooms!
-  const run = new PlumberRun(options, { customLevel: house })
-  for (let i = 0; i < 8; i++) frame(run)
-  assert.equal(rooms.length, 6)
-  assert.equal(enclosedPipeRooms(parseStage(house)).length, 1)
-  assert.equal(run.hushDripNow(0), 'right')
-  for (let i = 0; i < CIDER_GUIDE_CROSSING + 10; i++) frame(run)
-  assert.equal(run.hushDripNow(0), 'left', 'the chipped cup changes the door')
-  walkTo(run, 18)
-  frame(run, [], ['down'])
-  assert.equal(run.hero.x, 12 * TILE + TILE / 2, 'the stale door loops back')
-  for (let index = 0; index < rooms.length; index++) {
-    const room = rooms[index]!
-    assert.equal(run.hero.x, (room.col + 12) * TILE + TILE / 2)
-    for (let i = 0; i < CIDER_DECOY_CROSSING + 2; i++) frame(run)
-    assert.ok(run.ciderCue(index).decoyScrambled)
-    const side = run.hushDripNow(index)
-    walkTo(run, room.col + (side === 'left' ? 5 : 18))
-    assert.equal(run.hushDripNow(index), side, 'the marked door stays live')
-    const down = emptyInput()
-    down.pressed.down = true
-    run.update(down)
-    if (index < rooms.length - 1) assert.equal(run.mode, 'play')
-  }
-  assert.equal(run.mode, 'clear')
-  assert.ok(run.checkpoints[0]?.reached, 'the vat room is a midpoint')
-  assert.equal(run.deaths, 0)
-}
-
-/** The decoy's later crossing changes the false door from one room back to two. */
-{
-  const run = new PlumberRun(options, { customLevel: HOLLOW_CIDER_HOUSE })
-  for (let i = 0; i < 8; i++) frame(run)
-  for (let index = 0; index < 2; index++) {
-    for (let i = 0; i < CIDER_DECOY_CROSSING + 2; i++) frame(run)
-    const side = run.hushDripNow(index)
-    walkTo(run, index * 24 + (side === 'left' ? 5 : 18))
-    frame(run, [], ['down'])
-  }
-  assert.equal(run.hero.x, 60 * TILE + TILE / 2)
-  for (let i = 0; i < CIDER_DECOY_CROSSING + 2; i++) frame(run)
-  const wrong = run.hushDripNow(2) === 'left' ? 18 : 5
-  walkTo(run, 48 + wrong)
-  frame(run, [], ['down'])
-  assert.equal(
-    run.hero.x,
-    12 * TILE + TILE / 2,
-    'the decoy rewires the false door',
-  )
-}

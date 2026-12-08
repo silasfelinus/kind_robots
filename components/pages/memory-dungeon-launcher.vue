@@ -146,6 +146,11 @@
         </button>
       </section>
     </div>
+    <memory-dungeon-character-creation
+      v-else-if="creationOpen"
+      @done="startIntro"
+      @back="creationOpen = false"
+    />
     <div
       v-else
       class="md-title-screen relative z-10 min-h-0 flex-1"
@@ -187,6 +192,13 @@
             survive.
           </p>
           <p class="md-title-place">Briar Marches · The House That Remembers</p>
+          <p
+            v-if="profile.profile.cycle"
+            class="md-title-place"
+            data-testid="memory-title-cycle"
+          >
+            New Game+ {{ profile.profile.cycle }}
+          </p>
         </header>
 
         <nav
@@ -206,6 +218,7 @@
               <span>{{ hasExistingSave ? 'Continue' : 'Begin the tale' }}</span>
               <small v-if="hasExistingSave">{{ continuePlace }}</small>
             </button>
+            <memory-dungeon-new-game-plus v-if="world.endingGallery.length" />
             <button
               type="button"
               class="md-title-item"
@@ -322,6 +335,14 @@
             Close
           </button>
         </div>
+        <section class="mt-3" aria-label="Difficulty">
+          <h3 class="font-serif text-lg font-bold">Difficulty</h3>
+          <p class="mb-2 text-xs text-[#d8c39b]">
+            Applies from your next fight. A fight already underway keeps its
+            own.
+          </p>
+          <memory-dungeon-difficulty-cards class="max-w-md" />
+        </section>
         <section class="mt-3" aria-label="Card art">
           <h3 class="font-serif text-lg font-bold">Card art</h3>
           <p class="mb-2 text-xs text-[#d8c39b]">
@@ -381,6 +402,10 @@ import KrQuestBoard from '~/components/quests/kr-quest-board.vue'
 import MemoryDungeonScrapbook from '~/components/memory-dungeon/scrapbook.vue'
 import MemoryDungeonChronicleTrigger from '~/components/memory-dungeon/chronicle-trigger.vue'
 import MemoryDungeonEndingGallery from '~/components/memory-dungeon/ending-gallery.vue'
+import MemoryDungeonCharacterCreation from '~/components/memory-dungeon/character-creation.vue'
+import MemoryDungeonDifficultyCards from '~/components/memory-dungeon/difficulty-cards.vue'
+import MemoryDungeonNewGamePlus from '~/components/memory-dungeon/new-game-plus.vue'
+import { useMemoryProfileStore } from '~/stores/memoryProfileStore'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useMemoryDisplayStore } from '~/stores/memoryDisplayStore'
 import { memoryReadingDelay } from '~/utils/memoryDungeon/displaySettings'
@@ -406,6 +431,7 @@ import type { DifficultyOption } from '~/stores/memoryStore'
 defineProps<{ error?: string }>()
 const emit = defineEmits<{ explore: [stage: MemoryResumeStage]; classic: [] }>()
 const world = useMemoryWorldStore()
+const profile = useMemoryProfileStore()
 const memoryStore = useMemoryStore()
 const userStore = useUserStore()
 const TITLE_FALLBACK = '/memory-dungeon/front/hero.webp'
@@ -503,6 +529,7 @@ watch(settingsOpen, async (open, wasOpen) => {
   else if (wasOpen) settingsTrigger.value?.focus()
 })
 const prologueOpen = ref(false)
+const creationOpen = ref(false)
 const introStep = ref<number | null>(null)
 const display = useMemoryDisplayStore()
 const introPaused = ref(false)
@@ -542,6 +569,16 @@ function beginAdventure(): void {
     emit('explore', memoryResumeStage(world.campaign.completed))
     return
   }
+  // A new run (or a New Game+) starts with character creation.
+  if (!profile.profile.created) {
+    creationOpen.value = true
+    return
+  }
+  startIntro()
+}
+
+function startIntro(): void {
+  creationOpen.value = false
   introArtFailed.value = false
   introPaused.value = false
   introStep.value = 0
@@ -587,6 +624,7 @@ function finishPrologue(choice: BriarPrologueChoice): void {
 onMounted(() => {
   display.hydrate()
   world.hydrate()
+  profile.hydrate()
 })
 </script>
 

@@ -1,6 +1,7 @@
 import { defineEventHandler, getQuery } from 'h3'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '~/server/utils/prisma'
+import { AUDIO_FILE_TYPES } from '~/utils/artImageSource'
 import {
   buildArtImageWhere,
   getArtImageAccessContext,
@@ -43,6 +44,8 @@ export default defineEventHandler(async (event) => {
       mode === 'generated' ? { userId: access.userId! } : { isPublic: true },
       { isActive: true },
       { isMature: mature },
+      // Songs are public ArtImages too; a memory card needs a picture.
+      { NOT: { fileType: { in: AUDIO_FILE_TYPES } } },
     ],
   }
   const count = await prisma.artImage.count({ where })

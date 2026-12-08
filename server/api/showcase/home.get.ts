@@ -20,6 +20,7 @@ import { defineEventHandler, setHeader } from 'h3'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
+import { AUDIO_FILE_TYPES } from '@/utils/artImageSource'
 import { PROJECT_PLACEMENTS, placementLiveUrl } from '@/utils/projectPlacements'
 import { readConductorProjection } from '@/server/utils/conductorProjectionDb'
 import { parseConductorProjectOverrides } from '@/server/utils/conductorProjectRegistry'
@@ -677,7 +678,8 @@ async function loadArtRail(): Promise<ShowcaseCard[]> {
       isActive: true,
       isPublic: true,
       isMature: false,
-      NOT: { fileType: { in: VIDEO_FILE_TYPES } },
+      // Songs are public too; the art rail is stills only.
+      NOT: { fileType: { in: [...VIDEO_FILE_TYPES, ...AUDIO_FILE_TYPES] } },
     },
     orderBy: { createdAt: 'desc' },
     take: ART_RAIL_LIMIT,

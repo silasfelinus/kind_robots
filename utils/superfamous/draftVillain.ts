@@ -265,11 +265,14 @@ export interface SfVillainFinale {
 
 // Provisional cooperative finale from actual contributions over eight rounds.
 // No additional allocation phase or hidden bid access.
-export function sfVillainFinale(state: SfVillainState): SfVillainFinale | null {
+export function sfVillainFinale(
+  state: SfVillainState,
+  baseTarget = 2,
+): SfVillainFinale | null {
   if (state.round !== 8 || state.offers.some((offer) => offer.choice === null))
     return null
   const threshold =
-    state.contribution.length * (2 + Math.floor(state.pressure / 2))
+    state.contribution.length * (baseTarget + Math.floor(state.pressure / 2))
   const total = state.contribution.reduce((sum, points) => sum + points, 0)
   const stopped = total >= threshold
   return {

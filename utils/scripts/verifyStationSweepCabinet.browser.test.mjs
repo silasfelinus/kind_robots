@@ -95,9 +95,11 @@ try {
           me.deck = 0
           me.x = deck.lifts.find((l) => l.down).x
           me.y = 206
+          me.vy = 0
           me.onGround = true
           me.camX = 0
           me.ride = null
+          game.tick = 0
           game.use(0)
         })
         await page.keyboard.down('ArrowDown')

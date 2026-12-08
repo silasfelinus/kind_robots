@@ -188,7 +188,7 @@ export function applySoloRunCommand(
 ): SoloRun {
   if (run.stage === 'victory' || run.stage === 'defeat')
     throw new Error('Run ended')
-  let next = run
+  let next: SoloRun
   if (command.kind === 'abandon') {
     next = { ...run, stage: 'defeat' }
   } else if (run.stage === 'battle' && command.kind === 'turn' && run.match) {

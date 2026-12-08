@@ -25,7 +25,7 @@
           class="sf-city-select"
           :aria-pressed="selected === location.id"
           :aria-label="
-            location.title + ', ' + sfThreatStatus(threats[location.id])
+            location.title + ', ' + sfThreatStatus(threats[location.id]) + (incidentLane === location.id ? ', active Doom incident' : '')
           "
           @click="emit('select', location.id)"
         >
@@ -36,7 +36,7 @@
               alt=""
             />
             <span>{{ location.title }}</span>
-            <span v-if="incidentLane === location.id" class="sf-t-xs" title="Active Doom incident">⚠</span>
+            <span v-if="incidentLane === location.id" class="sf-t-xs" title="Active Doom incident" data-testid="superfamous-doom-incident">⚠</span>
             <img
               v-if="artStore.src(deckBack(location.id))"
               :src="artStore.src(deckBack(location.id)) ?? undefined"

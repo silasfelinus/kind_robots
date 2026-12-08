@@ -38,6 +38,8 @@ for (const world of CAMPAIGNS) {
   const root = startSoloRun(config)
   assert.deepEqual(root, startSoloRun(config))
   assert.deepEqual(decodeRunSave(encodeRunSave(root)), root)
+  const legacy = startSoloRun({ ...config, version: 1 })
+  assert.deepEqual(decodeRunSave(encodeRunSave(legacy)), legacy)
   assert.notEqual(runDeviceKey(21), runDeviceKey(22))
   assert.throws(() => runDeviceKey(10))
   assert.throws(() =>
@@ -117,6 +119,12 @@ for (const world of CAMPAIGNS) {
     )
     assert.equal(runView(run).difficulty, route === 'safe' ? 'normal' : 'hard')
     assert.deepEqual(run.deck, added.deck)
+    assert.notEqual(runView(run).encounter.fen, world.chapters[route === 'safe' ? 2 : 3].fen)
+    assert.ok(isLegalRunDeck(run.match!.zones[-1].hand.concat(run.match!.zones[-1].deck).map(card => card.cardId)))
+    const legacyMate = applySoloRunCommand(legacy, { kind: 'turn', turn: mate })
+    const legacyRoute = applySoloRunCommand(applySoloRunCommand(legacyMate, { kind: 'skip-reward' }), { kind: 'route', route })
+    assert.equal(runView(legacyRoute).encounter.fen, world.chapters[route === 'safe' ? 2 : 3].fen)
+    assert.deepEqual(decodeRunSave(encodeRunSave(legacyRoute)), legacyRoute)
     const turn = [...constructedTurns(run.match!)].find(
       (turn) => !turn.card && !turn.discardIds?.length,
     )

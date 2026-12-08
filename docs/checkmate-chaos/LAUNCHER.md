@@ -127,3 +127,11 @@ the corresponding feature tasks: t-026 (live head-to-head), t-018 (scrapbook
 and achievements), t-017 (global saves/settings), t-020/t-021 (delivered art,
 full device QA), and t-022 (approved Project row and Play/public promotion).
 These obligations remain open; no release or human approval is implied.
+
+Solo journal V2 separates the card-aware asymmetric encounter positions and
+opponent decks from the cardless campaign. Defensive opponent decks escalate
+from six to eight/ten cards without repeated reinforcement swarms; real CPU
+policy, checkmate, scenario and reward rules remain unchanged. V1 checkpoints
+still replay with their original positions and deck setup. The six-route matrix
+uses the player's actual card hand as well as ordinary tactical advice. Results
+remain diagnostic until full victories are verified.

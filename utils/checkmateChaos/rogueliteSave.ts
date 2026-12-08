@@ -37,7 +37,7 @@ export function decodeRunSave(text: string): SoloRun {
   const config = raw.config
   if (
     !config ||
-    config.version !== RUN_VERSION ||
+    (config.version !== 1 && config.version !== RUN_VERSION) ||
     config.catalogVersion !== CATALOG_VERSION ||
     typeof config.worldId !== 'string' ||
     !Number.isSafeInteger(config.seed) ||
@@ -48,7 +48,7 @@ export function decodeRunSave(text: string): SoloRun {
   const commands = raw.commands as SoloRunCommand[]
   return replaySoloRun(
     {
-      version: RUN_VERSION,
+      version: config.version,
       catalogVersion: CATALOG_VERSION,
       worldId: config.worldId,
       seed: config.seed,

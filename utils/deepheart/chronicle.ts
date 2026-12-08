@@ -89,7 +89,9 @@ export function decodeChronicle(text: string | null): Chronicle | null {
     return {
       ...base,
       ...raw,
-      matchReceipts: readMatchReceipts(raw.matchReceipts),
+      ...(raw.matchReceipts !== undefined
+        ? { matchReceipts: readMatchReceipts(raw.matchReceipts) }
+        : {}),
       runs: Array.isArray(raw.runs) ? (raw.runs as RunPage[]) : [],
       met: Array.isArray(raw.met) ? (raw.met as string[]) : [],
       supports: Array.isArray(raw.supports) ? (raw.supports as string[]) : [],

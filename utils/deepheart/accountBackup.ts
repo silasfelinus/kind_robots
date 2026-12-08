@@ -227,9 +227,10 @@ export function parseDeepheartBackup(
   const saves = decodeSaves(JSON.stringify(raw.saves))
   if (!chronicle || !saves)
     throw new Error('Unsupported Deepheart save version.')
-  chronicle.matchReceipts = readMatchReceipts(chronicle.matchReceipts).filter(
-    (receipt) => owner === undefined || receipt.owner === owner,
-  )
+  if (chronicle.matchReceipts !== undefined)
+    chronicle.matchReceipts = readMatchReceipts(chronicle.matchReceipts).filter(
+      (receipt) => owner === undefined || receipt.owner === owner,
+    )
   const quests =
     object(raw.quests) && raw.quests.version === 1
       ? readQuestState(raw.quests, new Date())

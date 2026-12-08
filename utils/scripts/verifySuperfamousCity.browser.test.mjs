@@ -17,7 +17,7 @@ const entry = [
   "import City from '~/components/superfamous/superfamous-city-versus.vue'",
   "import Board from '~/components/superfamous/superfamous-city-board.vue'",
   'const query = new URLSearchParams(location.search)',
-  "const app = createApp({ render: () => h(City, { seats: Number(query.get('seats')), humans: Number(query.get('humans')) }) })",
+  "const app = createApp({ render: () => h(City, { seats: Number(query.get('seats')), humans: Number(query.get('humans')), reducedMotion: true }) })",
   'app.use(createPinia())',
   "app.component('SuperfamousCityBoard', Board)",
   "app.mount('#app')",
@@ -242,6 +242,7 @@ try {
           await button('+ token').click()
           await button('− token').click()
           await button('+ token').click()
+          assert.equal(await board.locator('.sf-city-bid').first().evaluate((node) => getComputedStyle(node).animationName), 'none')
           await seal.click()
         }
         for (let attempt = 0; attempt < 100; attempt += 1) {

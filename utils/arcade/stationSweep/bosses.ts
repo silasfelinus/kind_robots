@@ -22,6 +22,7 @@ export type BossKind =
   | 'professorPuff'
   | 'cargoCrab'
   | 'bigBouncy'
+  | 'queenMumble'
 
 export const BOSS_NAMES: Record<BossKind, string> = {
   nestMother: 'NEST MOTHER',
@@ -30,6 +31,7 @@ export const BOSS_NAMES: Record<BossKind, string> = {
   professorPuff: 'PROFESSOR PUFF',
   cargoCrab: 'CARGO CRAB',
   bigBouncy: 'BIG BOUNCY',
+  queenMumble: 'QUEEN MUMBLE',
 }
 
 export const NEST_MOTHER = {
@@ -110,3 +112,5 @@ export const BIG_BOUNCY = {
   points: 40000,
   credits: 18,
 } as const
+
+export const QUEEN_MUMBLE = { hp: 18, crownHp: 30, points: 60000, credits: 25 } as const

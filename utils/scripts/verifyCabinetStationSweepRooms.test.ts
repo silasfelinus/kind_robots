@@ -30,6 +30,7 @@ import {
   STAR_OBSERVATORY,
   CARGO_DOCK,
   ZERO_G_GYM,
+  THE_HIVE,
   ORBIT_LINE,
   ROOMS,
   ROOM_EXIT_X,
@@ -1099,5 +1100,39 @@ console.log('verifyCabinetStationSweepRooms: ok')
   inner.tick = 300
   probe.updateJob()
   assert.equal(inner.job?.state, 'done')
+  game.render(g2d)
+}
+
+// Queen Mumble's parts occupy all three corridor decks and swap before the crown.
+{
+  assert.equal(ORBIT_LINE[5], THE_HIVE)
+  assert.deepEqual(stationProblems(THE_HIVE), [])
+  const { game, inner } = make(96, 6)
+  const probe = inner as unknown as {
+    use(d: number): void
+    strikeBoss(b: Boss, x: number, y: number, damage: number): void
+    mumblePhase: number
+  }
+  const part = (d: number) => inner.decks[d]!.bosses.find((b) => b.kind === 'queenMumble')!
+  assert.deepEqual([0, 1, 2].map((d) => part(d).phase), [1, 1, 1])
+  for (const d of [0, 1, 2]) {
+    const b = part(d)
+    probe.use(d)
+    probe.strikeBoss(b, b.x, FLOOR - 20, b.hp)
+  }
+  assert.equal(probe.mumblePhase, 2)
+  assert.deepEqual([0, 1, 2].map((d) => part(d).phase), [2, 2, 2])
+  for (const d of [0, 1, 2]) {
+    const b = part(d)
+    probe.use(d)
+    probe.strikeBoss(b, b.x, FLOOR - 20, b.hp)
+  }
+  assert.equal(probe.mumblePhase, 3)
+  const crown = part(0)
+  assert.equal(crown.phase, 3)
+  probe.use(0)
+  probe.strikeBoss(crown, crown.x, FLOOR - 20, crown.hp)
+  assert.equal(probe.mumblePhase, 4)
+  assert.ok(inner.decks.every((d) => d.bosses.every((b) => b.kind !== 'queenMumble')))
   game.render(g2d)
 }

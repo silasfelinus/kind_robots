@@ -146,6 +146,7 @@ import {
   PROFESSOR_PUFF,
   CARGO_CRAB,
   BIG_BOUNCY,
+  QUEEN_MUMBLE,
   type BossKind,
 } from '../stationSweep/bosses'
 import {
@@ -574,7 +575,9 @@ function newBoss(kind: BossKind, x: number): Boss {
             ? CARGO_CRAB.hp
             : kind === 'bigBouncy'
               ? BIG_BOUNCY.hp
-              : KRAKEN.hp
+              : kind === 'queenMumble'
+                ? QUEEN_MUMBLE.hp
+                : KRAKEN.hp
   return {
     kind,
     x,
@@ -1337,6 +1340,7 @@ class StationSweep implements ArcadeGameInstance {
     bounceBall: 0,
   }
   private stationSwept = 0
+  private mumblePhase = 0
 
   /** The station being swept, as laid out: its corridors come first in `decks`, then its rooms. */
   private plan: StationPlan = GREENHOUSE_RING
@@ -1486,6 +1490,7 @@ class StationSweep implements ArcadeGameInstance {
 
   private startStation(station: number) {
     this.level = station
+    this.mumblePhase = 0
     this.plan = ORBIT_LINE[station - 1] ?? endlessStation(station, this.rng)
     this.buildDecks()
     this.use(0)
@@ -1580,6 +1585,15 @@ class StationSweep implements ArcadeGameInstance {
         this.decks.push(this.buildRoom(door, d, room))
         this.decks[d]!.doors.push({ x: door.x, kind: door.kind, room, to: -1 })
       }
+    if (plan.look === 'hive') {
+      for (const d of this.decks) d.goo = 45
+      for (let i = 0; i < FAMILY_NAMES.length; i++) {
+        const deck = this.decks[i % this.corridors]!
+        const kind = FAMILY_NAMES[i]!
+        deck.critters.push(newCritter(kind, FAMILIES[kind].grows === false ? 0 : 2, 360 + Math.floor(i / this.corridors) * 185, FLOOR))
+      }
+      this.placeMumble(1)
+    }
     for (const deck of this.decks) deck.clean = this.isClean(deck)
   }
 
@@ -1692,7 +1706,7 @@ class StationSweep implements ArcadeGameInstance {
         break
       case 'boss': {
         const boss = door.boss ?? 'motherGloop'
-        deck.bosses.push(
+        if (boss !== 'queenMumble') deck.bosses.push(
           newBoss(boss, boss === 'kraken' ? KRAKEN.bigMachine : 300),
         )
         if (boss === 'bigBouncy') {
@@ -1740,7 +1754,7 @@ class StationSweep implements ArcadeGameInstance {
   /** Off through a lift, a doorway or a vent, to come out at `x` on deck `to`. */
   private ride(m: Mop, to: number, x: number, via: Ride['via']) {
     const total =
-      via === 'lift' ? RIDE_TICKS : via === 'door' ? DOOR_TICKS : VENT_TICKS
+      via === 'lift' ? (this.mumblePhase > 0 && this.mumblePhase < 4 ? 16 : RIDE_TICKS) : via === 'door' ? DOOR_TICKS : VENT_TICKS
     m.ride = { to, t: total, total, x, via }
     m.crouch = false
     m.slide = 0
@@ -2593,7 +2607,7 @@ class StationSweep implements ArcadeGameInstance {
   private hatch(sac: Sac) {
     const speed = levelCurve(this.heat, SWEEP_CURVES.critterSpeed)
     if (sac.ceiling) {
-      const c = newCritter('crawler', 0, sac.x, CEILING + 8)
+      const c = newCritter('crawler', this.plan.look === 'hive' ? 2 : 0, sac.x, CEILING + 8)
       c.vx = 0.4 * speed
       c.onCeiling = true
       c.canCling = true
@@ -2602,7 +2616,7 @@ class StationSweep implements ArcadeGameInstance {
       const kind = pickFloorFamily(this.level, this.rng(), this.plan.hatch)
       const prey = this.nearest(sac.x)
       const dir = prey && prey.x < sac.x ? -1 : 1
-      const c = newCritter(kind, 0, sac.x + dir * 8, FLOOR)
+      const c = newCritter(kind, this.plan.look === 'hive' && FAMILIES[kind].grows !== false ? 2 : 0, sac.x + dir * 8, FLOOR)
       if (kind === 'roller') c.vx = dir * speed
       c.face = dir
       this.critters.push(c)
@@ -3674,6 +3688,7 @@ class StationSweep implements ArcadeGameInstance {
       else if (b.kind === 'motherGloop') this.updateMotherGloop(b, mops)
       else if (b.kind === 'kraken') this.updateKraken(b, mops)
       else if (b.kind === 'bigBouncy') this.updateBigBouncy(b, mops)
+      else if (b.kind === 'queenMumble') this.updateMumble(b, mops)
       else this.updateOrbitQueen(b, mops)
     }
   }
@@ -3700,6 +3715,52 @@ class StationSweep implements ArcadeGameInstance {
     for (const m of mops)
       if (Math.hypot(m.x - b.x, m.y - 13 - y) < 31 && b.t % 16 === 0)
         this.damage(m, 9)
+  }
+
+  private placeMumble(phase: number) {
+    this.mumblePhase = phase
+    for (const d of this.decks) d.bosses = d.bosses.filter((b) => b.kind !== 'queenMumble')
+    const decks = phase === 3 ? [0] : phase === 1 ? [0, 1, 2] : [2, 0, 1]
+    decks.forEach((index, part) => {
+      const d = this.decks[index]!
+      const b = newBoss('queenMumble', phase === 3 ? 620 : 480 + part * 210)
+      b.phase = phase
+      b.head = part
+      if (phase === 3) b.hp = b.maxHp = QUEEN_MUMBLE.crownHp
+      d.bosses.push(b)
+      d.clean = false
+    })
+    this.banner = {
+      text: phase === 1 ? 'QUEEN MUMBLE' : phase === 2 ? 'PARTS SWAP DECKS!' : 'SWEEP HER CROWN!',
+      sub: phase === 3 ? 'HOLD THE TOP DECK' : 'THREE DECKS - ONE QUEEN',
+      ticks: 160,
+    }
+  }
+
+  private updateMumble(b: Boss, mops: Mop[]) {
+    if (b.t % 150 === 110) b.tell = 40
+    if (b.tell > 0 && --b.tell === 0) {
+      for (const m of mops) {
+        if (Math.abs(m.x - b.x) < 110 && !m.crouch) this.damage(m, 8)
+      }
+      this.addSpore(b.x, 28)
+    }
+  }
+
+  private sweepMumble(b: Boss, damage: number) {
+    if (damage <= 0 || b.hp <= 0) return
+    b.hp -= damage
+    b.flash = 6
+    if (b.hp > 0) return
+    if (this.mumblePhase === 3) {
+      this.mumblePhase = 4
+      this.bossSwept(b)
+      return
+    }
+    this.cur.bosses = this.cur.bosses.filter((o) => o !== b)
+    this.burst(b.x, FLOOR - 28, 18, RAMPS.gold[3])
+    if (!this.decks.some((d) => d.bosses.some((o) => o.kind === 'queenMumble')))
+      this.placeMumble(this.mumblePhase + 1)
   }
 
   private telescopeX(deck: Deck) {
@@ -3903,6 +3964,8 @@ class StationSweep implements ArcadeGameInstance {
           y >= FLOOR - MOTHER_GLOOP.hitH
         )
           return b
+      } else if (b.kind === 'queenMumble') {
+        if (Math.abs(x - b.x) < 33 && y >= FLOOR - 45) return b
       } else if (b.kind === 'bigBouncy') {
         if (b.phase !== 2 && Math.hypot(x - b.x, y - this.bouncyY(b)) < 24)
           return b
@@ -3931,6 +3994,10 @@ class StationSweep implements ArcadeGameInstance {
 
   /** A beam on a boss: the Kraken's head clangs off unless steam has softened it. */
   private strikeBoss(b: Boss, x: number, y: number, damage: number, vx = 0) {
+    if (b.kind === 'queenMumble') {
+      this.sweepMumble(b, damage)
+      return
+    }
     if (b.kind === 'bigBouncy') {
       if (b.phase === 2 || damage <= 0) return
       b.hp -= damage
@@ -4113,7 +4180,9 @@ class StationSweep implements ArcadeGameInstance {
               ? CARGO_CRAB
               : b.kind === 'bigBouncy'
                 ? BIG_BOUNCY
-                : KRAKEN
+                : b.kind === 'queenMumble'
+                  ? QUEEN_MUMBLE
+                  : KRAKEN
     this.addScore(def.points * this.level, at, FLOOR - 60)
     this.addCredits(def.credits)
     for (const dx of [-30, 0, 30]) this.sparkle(at + dx, FLOOR - 30, 16)
@@ -4878,7 +4947,9 @@ class StationSweep implements ArcadeGameInstance {
     const look = set[theme]!
     return {
       look:
-        this.plan.look === 'gym'
+        this.plan.look === 'hive'
+          ? { ...look, trim: RAMPS.gold, floor: shade(RAMPS.leaf, RAMPS.night[0], 0.5), planet: RAMPS.pink }
+          : this.plan.look === 'gym'
           ? {
               ...look,
               trim: RAMPS.pink,
@@ -4909,6 +4980,21 @@ class StationSweep implements ArcadeGameInstance {
       const size = b.phase === 1 ? 1 : b.phase === 2 ? 0.35 : 0.7
       const bulge = b.tell > 0 ? 1 - b.tell / MOTHER_GLOOP.slopTell : 0
       drawMotherGloop(g, b.x, size, bulge, flash, this.tick)
+      return
+    }
+    if (b.kind === 'queenMumble') {
+      const y = FLOOR - 28
+      const ramp = flash ? RAMPS.cream : [RAMPS.gold, RAMPS.pink, RAMPS.purple][b.head % 3]!
+      glow(g, b.x, y, 48, ramp[3], b.tell ? 0.85 : 0.45)
+      shadedOrb(g, b.x, y, 27, ramp)
+      shadedOrb(g, b.x - 9, y - 6, 5, RAMPS.cream)
+      shadedOrb(g, b.x + 9, y - 6, 5, RAMPS.cream)
+      g.fillStyle = INK
+      g.fillRect(b.x - 10, y - 6, 3, 3)
+      g.fillRect(b.x + 8, y - 6, 3, 3)
+      g.fillRect(b.x - 8, y + 9, 16, 2)
+      drawText(g, b.phase === 3 ? 'CROWN' : ['HEAD', 'BELLY', 'TAIL'][b.head % 3]!, b.x, y - 39, { align: 'center', color: RAMPS.gold[4], outline: INK })
+      if (b.phase === 3) for (let i = -1; i <= 1; i++) shadedOrb(g, b.x + i * 12, y - 27, 5, RAMPS.gold)
       return
     }
     if (b.kind === 'bigBouncy') {

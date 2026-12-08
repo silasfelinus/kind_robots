@@ -37,8 +37,15 @@ function host(
       {
         kind: 'dots',
         points: [
-          [26, 23], [34, 23], [27, 29], [28, 30], [29, 30],
-          [30, 30], [31, 30], [32, 30], [33, 29],
+          [26, 23],
+          [34, 23],
+          [27, 29],
+          [28, 30],
+          [29, 30],
+          [30, 30],
+          [31, 30],
+          [32, 30],
+          [33, 29],
         ],
         fabric: 'ink',
       },
@@ -63,7 +70,11 @@ const HOSTS = [
   host('needle-host', 'NEEDLE BOT', 'teal', 'purple', [
     {
       kind: 'poly',
-      points: [[30, 4], [23, 17], [37, 17]],
+      points: [
+        [30, 4],
+        [23, 17],
+        [37, 17],
+      ],
       fabric: 'teal',
       outline: true,
     },
@@ -71,7 +82,15 @@ const HOSTS = [
     { kind: 'ellipse', cx: 30, cy: 37, rx: 5, ry: 3, fabric: 'gold' },
   ]),
   host('rescue-host', 'RESCUE ROBOT', 'purple', 'gold', [
-    { kind: 'rect', x: 13, y: 14, w: 34, h: 23, fabric: 'purple', outline: true },
+    {
+      kind: 'rect',
+      x: 13,
+      y: 14,
+      w: 34,
+      h: 23,
+      fabric: 'purple',
+      outline: true,
+    },
     { kind: 'line', from: [30, 14], to: [30, 6], width: 2, fabric: 'rust' },
     { kind: 'ellipse', cx: 30, cy: 6, rx: 3, ry: 3, fabric: 'pink' },
     { kind: 'rect', x: 7, y: 21, w: 6, h: 9, fabric: 'gold', outline: true },
@@ -80,14 +99,23 @@ const HOSTS = [
   host('post-host', 'PETAL COURIER', 'pink', 'leaf', [
     {
       kind: 'poly',
-      points: [[12, 20], [17, 9], [43, 9], [49, 20]],
+      points: [
+        [12, 20],
+        [17, 9],
+        [43, 9],
+        [49, 20],
+      ],
       fabric: 'gold',
       outline: true,
     },
     { kind: 'rect', x: 20, y: 35, w: 20, h: 11, fabric: 'rust', outline: true },
     {
       kind: 'poly',
-      points: [[20, 35], [30, 42], [40, 35]],
+      points: [
+        [20, 35],
+        [30, 42],
+        [40, 35],
+      ],
       fabric: 'gold',
       outline: true,
     },
@@ -98,17 +126,41 @@ const HOSTS = [
     { kind: 'rect', x: 37, y: 42, w: 13, h: 5, fabric: 'gold', outline: true },
   ]),
   host('hoop-wyrm', 'HOOP WYRM', 'rust', 'teal', [
-    { kind: 'ellipse', cx: 13, cy: 34, rx: 8, ry: 6, fabric: 'rust', outline: true },
-    { kind: 'ellipse', cx: 9, cy: 42, rx: 5, ry: 4, fabric: 'pink', outline: true },
+    {
+      kind: 'ellipse',
+      cx: 13,
+      cy: 34,
+      rx: 8,
+      ry: 6,
+      fabric: 'rust',
+      outline: true,
+    },
+    {
+      kind: 'ellipse',
+      cx: 9,
+      cy: 42,
+      rx: 5,
+      ry: 4,
+      fabric: 'pink',
+      outline: true,
+    },
     {
       kind: 'poly',
-      points: [[17, 15], [15, 5], [25, 14]],
+      points: [
+        [17, 15],
+        [15, 5],
+        [25, 14],
+      ],
       fabric: 'gold',
       outline: true,
     },
     {
       kind: 'poly',
-      points: [[35, 14], [45, 5], [43, 15]],
+      points: [
+        [35, 14],
+        [45, 5],
+        [43, 15],
+      ],
       fabric: 'gold',
       outline: true,
     },

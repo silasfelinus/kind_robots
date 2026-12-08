@@ -653,21 +653,23 @@ class QuiltQuest implements ArcadeGameInstance {
     this.resetPlayer()
     const unlock = this.block.unlock
     this.banner = {
-      text: authored?.boss === 'mama'
-        ? 'MAMA TANGLE'
-        : authored?.boss === 'wyrm'
-          ? 'HOOP WYRM'
-          : authored
-            ? QUILT_CIRCLES[authored.circle]
-            : `QUILT ${level}`,
+      text:
+        authored?.boss === 'mama'
+          ? 'MAMA TANGLE'
+          : authored?.boss === 'wyrm'
+            ? 'HOOP WYRM'
+            : authored
+              ? QUILT_CIRCLES[authored.circle]
+              : `QUILT ${level}`,
       sub: `CLAIM ${Math.round(this.target)} PERCENT${this.mult > 1 ? `  X${this.mult}` : ''}`,
-      sub2: authored?.boss === 'wyrm'
-        ? 'WRAP TAIL THEN HEAD'
-        : authored?.boss === 'mama'
-          ? 'UNWIND THEN SPLIT'
-          : unlock
-            ? `NEW ${unlock.name}: ${unlock.tip}`
-            : this.block.frame.name,
+      sub2:
+        authored?.boss === 'wyrm'
+          ? 'WRAP TAIL THEN HEAD'
+          : authored?.boss === 'mama'
+            ? 'UNWIND THEN SPLIT'
+            : unlock
+              ? `NEW ${unlock.name}: ${unlock.tip}`
+              : this.block.frame.name,
       ticks: unlock ? 160 : 100,
     }
   }
@@ -1079,7 +1081,11 @@ class QuiltQuest implements ArcadeGameInstance {
         this.bossPhase = 2
         this.spawnSmall('bobbin')
         this.spawnSmall('bobbin')
-        this.banner = { text: 'MAMA UNWINDS', sub: 'TANGLETS ESCAPE', ticks: 100 }
+        this.banner = {
+          text: 'MAMA UNWINDS',
+          sub: 'TANGLETS ESCAPE',
+          ticks: 100,
+        }
       }
       if (this.bossPhase === 2 && this.claimed >= 40) {
         this.bossPhase = 3
@@ -1093,7 +1099,11 @@ class QuiltQuest implements ArcadeGameInstance {
           twin: true,
           trail: [],
         })
-        this.banner = { text: 'SPLIT MAMA!', sub: 'SEW BETWEEN THE HALVES', ticks: 100 }
+        this.banner = {
+          text: 'SPLIT MAMA!',
+          sub: 'SEW BETWEEN THE HALVES',
+          ticks: 100,
+        }
       } else if (this.bossPhase === 3 && split) this.quiltDone(true)
     } else if (boss === 'wyrm') {
       if (wrapped.some((t) => t.kind === 'wyrm')) {
@@ -1241,7 +1251,8 @@ class QuiltQuest implements ArcadeGameInstance {
     if (this.campaign && this.saved) {
       const completed = this.saved.completed | (1 << (this.level - 1))
       const circle = this.level <= 6 ? 0 : 1
-      const golden = this.saved.golden |
+      const golden =
+        this.saved.golden |
         (this.claimed >= 90 && !this.snapped ? 1 << circle : 0)
       const next = this.level === 6 ? 7 : this.level === 12 ? 13 : null
       this.saved = {
@@ -1306,9 +1317,13 @@ class QuiltQuest implements ArcadeGameInstance {
     for (const t of [...this.tangles, ...this.tanglets]) {
       if (t.kind === 'pincushion') {
         const beat = this.tick % 150
-        if (this.drawing && beat === 0 && this.trail.some((p) =>
-          p.c === Math.round(t.x) || p.r === Math.round(t.y),
-        )) {
+        if (
+          this.drawing &&
+          beat === 0 &&
+          this.trail.some(
+            (p) => p.c === Math.round(t.x) || p.r === Math.round(t.y),
+          )
+        ) {
           this.snap('PINCUSHION VOLLEY')
           return
         }
@@ -1729,7 +1744,10 @@ class QuiltQuest implements ArcadeGameInstance {
     g.fillRect(0, 0, W, H)
     if (this.menu === 'gallery') {
       drawText(g, 'HEIRLOOM GALLERY', W / 2, 9, {
-        scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK,
+        scale: 2,
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
       })
       for (let i = 0; i < QUILT_CAMPAIGN_END; i++) {
         const x = 18 + (i % 6) * 38
@@ -1747,43 +1765,63 @@ class QuiltQuest implements ArcadeGameInstance {
             }
         } else {
           drawText(g, '?', x + 15, y + 8, {
-            scale: 2, align: 'center', color: RAMPS.steel[3],
+            scale: 2,
+            align: 'center',
+            color: RAMPS.steel[3],
           })
         }
         drawText(g, String(i + 1), x + 15, y + 31, {
-          align: 'center', color: earned ? RAMPS.gold[4] : RAMPS.steel[3],
+          align: 'center',
+          color: earned ? RAMPS.gold[4] : RAMPS.steel[3],
         })
       }
       QUILT_CIRCLES.forEach((name, i) => {
         const gold = ((this.saved?.golden ?? 0) & (1 << i)) !== 0
         drawText(g, name + (gold ? '  GOLD' : ''), W / 2, 30 + i * 72, {
-          align: 'center', color: RAMPS.gold[4],
+          align: 'center',
+          color: RAMPS.gold[4],
         })
       })
       drawText(g, 'A/B BACK', W / 2, H - 22, {
-        align: 'center', color: RAMPS.teal[4],
+        align: 'center',
+        color: RAMPS.teal[4],
       })
       return
     }
     drawText(g, 'QUILT QUEST', W / 2, 25, {
-      scale: 2, align: 'center', color: RAMPS.gold[4], outline: INK,
+      scale: 2,
+      align: 'center',
+      color: RAMPS.gold[4],
+      outline: INK,
     })
-    const entries = ['ENDLESS QUILTING', 'THE HEIRLOOM QUILT', 'HEIRLOOM GALLERY']
+    const entries = [
+      'ENDLESS QUILTING',
+      'THE HEIRLOOM QUILT',
+      'HEIRLOOM GALLERY',
+    ]
     entries.forEach((name, i) => {
       const y = 60 + i * 40
       hudPanel(g, 12, y, W - 24, 34)
       drawText(g, (i === this.cursor ? '> ' : '') + name, W / 2, y + 8, {
-        align: 'center', color: i === this.cursor ? RAMPS.gold[4] : RAMPS.steel[3],
+        align: 'center',
+        color: i === this.cursor ? RAMPS.gold[4] : RAMPS.steel[3],
       })
-      const detail = i === 0 ? 'RANKED ENDLESS' : i === 1
-        ? this.saved?.run.level === 7 ? 'CONTINUE HOOP STUDIO' : 'START PATCHWORK PARLOUR'
-        : 'VIEW FINISHED BLOCKS'
+      const detail =
+        i === 0
+          ? 'RANKED ENDLESS'
+          : i === 1
+            ? this.saved?.run.level === 7
+              ? 'CONTINUE HOOP STUDIO'
+              : 'START PATCHWORK PARLOUR'
+            : 'VIEW FINISHED BLOCKS'
       drawText(g, detail, W / 2, y + 20, {
-        align: 'center', color: RAMPS.teal[3],
+        align: 'center',
+        color: RAMPS.teal[3],
       })
     })
     drawText(g, 'UP/DOWN  A SELECT', W / 2, H - 16, {
-      align: 'center', color: RAMPS.teal[4],
+      align: 'center',
+      color: RAMPS.teal[4],
     })
   }
 
@@ -1879,13 +1917,14 @@ class QuiltQuest implements ArcadeGameInstance {
 
   /** A tanglet: a little ball of yarn with two dot eyes and a short loose end. */
   private renderTanglet(g: CanvasRenderingContext2D, t: Tangle, n: number) {
-    const ramp = t.kind === 'pincushion'
-      ? RAMPS.rust
-      : t.kind === 'bobbin'
-        ? RAMPS.gold
-        : t.kind === 'wyrm'
-          ? RAMPS.leaf
-          : YARN[(n + 2) % YARN.length]!
+    const ramp =
+      t.kind === 'pincushion'
+        ? RAMPS.rust
+        : t.kind === 'bobbin'
+          ? RAMPS.gold
+          : t.kind === 'wyrm'
+            ? RAMPS.leaf
+            : YARN[(n + 2) % YARN.length]!
     const x = OX + t.x * CELL + 2
     const y = OY + t.y * CELL + 2
     if (t.kind === 'pincushion' && this.tick % 150 >= 120) {
@@ -2489,10 +2528,11 @@ class QuiltQuest implements ArcadeGameInstance {
   /** Chips along the bottom of the cloth: the multiplier, thimbles and running power-ups. */
   private renderStatus(g: CanvasRenderingContext2D) {
     const chips: Array<{ text: string; ramp: Ramp }> = []
-    if (this.bossPhase > 0) chips.push({
-      text: `PHASE ${this.bossPhase}`,
-      ramp: RAMPS.rust,
-    })
+    if (this.bossPhase > 0)
+      chips.push({
+        text: `PHASE ${this.bossPhase}`,
+        ramp: RAMPS.rust,
+      })
     if (this.mult > 1) chips.push({ text: `X${this.mult}`, ramp: RAMPS.gold })
     if (this.thimbles > 0)
       chips.push({

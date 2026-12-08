@@ -714,13 +714,23 @@ for (const seed of [1, 2, 3]) {
 console.log('quilt quest pressure and pictures: ok')
 
 {
-  const blocks = Array.from({ length: QUILT_CAMPAIGN_END }, (_, i) => campaignBlock(i + 1)!)
+  const blocks = Array.from({ length: QUILT_CAMPAIGN_END }, (_, i) =>
+    campaignBlock(i + 1)!,
+  )
   assert.equal(new Set(blocks.map((b) => b.picture.id)).size, 12)
-  assert.deepEqual(blocks.slice(0, 6).map((b) => b.circle), Array(6).fill(0))
-  assert.deepEqual(blocks.slice(6).map((b) => b.circle), Array(6).fill(1))
+  assert.deepEqual(
+    blocks.slice(0, 6).map((b) => b.circle),
+    Array(6).fill(0),
+  )
+  assert.deepEqual(
+    blocks.slice(6).map((b) => b.circle),
+    Array(6).fill(1),
+  )
   assert.equal(blocks[5]!.boss, 'mama')
   assert.equal(blocks[11]!.boss, 'wyrm')
-  assert.ok(blocks.slice(6).every((b) => ['hoop', 'oval'].includes(b.frame.shape)))
+  assert.ok(
+    blocks.slice(6).every((b) => ['hoop', 'oval'].includes(b.frame.shape)),
+  )
   assert.equal(campaignBlock(13), null)
   for (const b of blocks) {
     const picture = paintPicture(b.picture)
@@ -769,7 +779,10 @@ console.log('quilt quest pressure and pictures: ok')
   const first = readQuiltCampaignSave(g.save)
   assert.ok(first)
   assert.equal(readQuiltCampaignSave({ ...first, completed: 4096 }), null)
-  assert.equal(readQuiltCampaignSave({ ...first, run: { ...first.run, level: 7 } }), null)
+  assert.equal(
+    readQuiltCampaignSave({ ...first, run: { ...first.run, level: 7 } }),
+    null,
+  )
   for (let level = 2; level <= 6; level++) {
     g.startLevel(level)
     g.claimed = 85

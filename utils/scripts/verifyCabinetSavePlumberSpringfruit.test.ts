@@ -623,9 +623,12 @@ console.log('save-the-plumber picker ladder ok')
   for (const z of crown.sluice)
     assert.equal(run.solidAt(z.col, z.row), SOLID_SLUICE)
   const platesDown = () => run.plates.filter((plate) => plate.down).length
+  const [firstFruitCol, , thirdFruitCol] = crown.fruits
+  assert.ok(typeof firstFruitCol === 'number', 'the first fruit has a column')
+  assert.ok(typeof thirdFruitCol === 'number', 'the third fruit has a column')
 
   // 1. Throw the first fruit east: it lands on the floor plate.
-  lift(first, crown.fruits[0] - 1, 'right')
+  lift(first, firstFruitCol - 1, 'right')
   frame(run, [], ['x'])
   settle(run, 60)
   assert.equal(first.state, 'resting')
@@ -638,7 +641,7 @@ console.log('save-the-plumber picker ladder ok')
   assert.equal(platesDown(), 1, 'the thrown fruit weighs the floor plate')
 
   // 2. Carry the second up on the first bounce and set it on the low branch.
-  lift(second, crown.fruits[0], 'right')
+  lift(second, firstFruitCol, 'right')
   assert.equal(climb([first]), 1)
   assert.equal(feetRow(), crown.low.row, 'one bounce lands on the low branch')
   setDown()
@@ -654,7 +657,7 @@ console.log('save-the-plumber picker ladder ok')
   }
   settle(run, 20)
   assert.equal(feetRow(), crown.floor)
-  lift(third, crown.fruits[2] + 1, 'left')
+  lift(third, thirdFruitCol + 1, 'left')
   assert.equal(climb([first, second]), 2)
   assert.equal(feetRow(), crown.high.row, 'two bounces reach the high branch')
   assert.equal(run.gear?.taken, false)

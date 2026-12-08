@@ -84,7 +84,7 @@ export type QuiltPicture = {
   id: string
   /** Shown when the block is finished. */
   name: string
-  theme: 'flowers-and-fruit'
+  theme: 'flowers-and-fruit' | 'arcade-hosts'
   /** The background, in even bands from the top. */
   sky: { fabric: FabricName; shades: readonly Shade[] }
   shapes: readonly PictureShape[]

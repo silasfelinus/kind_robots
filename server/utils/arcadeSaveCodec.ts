@@ -9,6 +9,8 @@ import { MAX_SAVE_BYTES, serializedSaveBytes } from '../../utils/arcade/saves'
 import {
   GHOST_SAVE_GAME,
   isCampaignCloudKey,
+  isCabinetProgressKey,
+  type CabinetProgressKey,
   isRainbowHangarKey,
 } from '../../utils/arcade/campaignCloudKeys'
 export { GHOST_SAVE_GAME, isCampaignCloudKey }
@@ -24,10 +26,69 @@ export function isArcadeCloudKey(game: string): boolean {
   return (
     game === PLUMBER_SLUG ||
     game === 'superkate-spectrum' ||
-    rainbowKeys.has(game) ||
-    isRainbowHangarKey(game) ||
-    ghostKeys.has(game)
+    isCampaignCloudKey(game)
   )
+}
+
+/** Keep dispatch exhaustive: a listed cabinet cannot silently omit its native validator. */
+const cabinetReaders: Record<CabinetProgressKey, (raw: unknown) => Promise<unknown>> = {
+  'butterfly-blaster': async (raw) =>
+    (await import('../../utils/arcade/games/butterflyBlaster')).readBlasterSave(raw),
+  'battery-maze': async (raw) =>
+    (await import('../../utils/arcade/games/batteryMaze')).readBatterySave(raw),
+  'rescue-rally': async (raw) =>
+    (await import('../../utils/arcade/games/rescueRally')).readSave(raw),
+  'sink-suds': async (raw) =>
+    (await import('../../utils/arcade/games/sinkSuds')).readSudsSave(raw),
+  'pipe-pals': async (raw) =>
+    (await import('../../utils/arcade/games/pipePals')).readPipeSave(raw),
+  'butterfly-joust': async (raw) =>
+    (await import('../../utils/arcade/butterflyJoust/campaign')).readJoustSave(raw),
+  'gloom-invaders': async (raw) =>
+    (await import('../../utils/arcade/gloomInvaders/calendarSave')).readGloomCalendarSave(raw),
+  'hedgehog-crossing': async (raw) =>
+    (await import('../../utils/arcade/hedgehogCrossing/journey')).readHedgeSave(raw),
+  'ribbon-riders': async (raw) =>
+    (await import('../../utils/arcade/ribbonRiders/festival')).readFestivalSave(raw),
+  'burrow-buddy': async (raw) =>
+    (await import('../../utils/arcade/burrowBuddy/progression')).readBurrowSave(raw),
+  'repair-rampage': async (raw) =>
+    (await import('../../utils/arcade/repairRampage/tour')).readRepairSave(raw),
+  'kindness-gauntlet': async (raw) =>
+    (await import('../../utils/arcade/games/kindnessGauntlet')).readGauntletSave(raw),
+  'prize-show-panic': async (raw) =>
+    (await import('../../utils/arcade/games/prizeShowPanic')).readSave(raw),
+  'station-sweep': async (raw) =>
+    (await import('../../utils/arcade/stationSweep/save')).readStationSave(raw),
+  'rain-catcher': async (raw) =>
+    (await import('../../utils/arcade/games/rainCatcher')).readRainCloudSave(raw),
+  'brick-bloom': async (raw) =>
+    (await import('../../utils/arcade/brickBloom/bench')).readBloomSave(raw),
+  'seed-lander': async (raw) => {
+    const { readLanderSave } = await import('../../utils/arcade/seedLander/campaign')
+    const { VAULT_INDEX, MISSIONS_PER_ISLAND } = await import('../../utils/arcade/seedLander/islands')
+    return readLanderSave(raw, VAULT_INDEX + 1, MISSIONS_PER_ISLAND)
+  },
+  'pixel-hop': async (raw) =>
+    (await import('../../utils/arcade/games/pixelHopPlanets')).readHopSave(raw),
+  'glitch-garden': async (raw) =>
+    (await import('../../utils/arcade/games/glitchGardenSave')).readGardenSave(raw),
+  'quilt-quest': async (raw) =>
+    (await import('../../utils/arcade/games/quiltQuestCampaign')).readQuiltCampaignSave(raw),
+  'cocoa-counter': async (raw) =>
+    (await import('../../utils/arcade/cocoaCounter/rules')).readCocoaSave(raw),
+  'seed-burst': async (raw) =>
+    (await import('../../utils/arcade/seedBurst/save')).readSeedSave(raw),
+  'lantern-swarm': async (raw) =>
+    (await import('../../utils/arcade/lanternSwarm/festival')).readLanternSave(raw),
+  'rover-ramble': async (raw) =>
+    (await import('../../utils/arcade/roverRamble/train')).readRallySave(raw),
+  'cable-crawler': async (raw) =>
+    (await import('../../utils/arcade/cableCrawler/save')).readCableSave(raw),
+  'petal-post': async (raw) =>
+    (await import('../../utils/arcade/games/petalPostDepot')).readPetalSave(raw),
+  'bumper-bubbles': async (raw) =>
+    (await import('../../utils/arcade/games/bumperBubbles')).readBumperSave(raw),
 }
 
 /** Only canonical, bounded cabinet payloads can become account saves. */
@@ -57,6 +118,15 @@ export async function parseArcadeCloudSave(
   if (ghostKeys.has(game)) {
     const { readSave } = await import('../../utils/arcade/games/zuzuGhostTrail')
     return readSave(raw)
+  }
+  if (isCabinetProgressKey(game)) {
+    try {
+      const value = await cabinetReaders[game](raw)
+      const canonicalBytes = serializedSaveBytes(value)
+      return canonicalBytes !== null && canonicalBytes <= MAX_SAVE_BYTES ? value : null
+    } catch {
+      return null
+    }
   }
   return null
 }

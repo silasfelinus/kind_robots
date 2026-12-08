@@ -18,7 +18,48 @@ export function rainbowHangarKey(slot: number): string | null {
 const rainbowKeys = [0, 1, 2].map((slot) => rainbowSlotKey(slot)!)
 const hangarKeys = [0, 1, 2].map((slot) => rainbowHangarKey(slot)!)
 const ghostKeys = [0, 1, 2].map((slot) => ghostSlotKey(slot)!)
-export const CAMPAIGN_CLOUD_KEYS = [...rainbowKeys, ...hangarKeys, ...ghostKeys]
+/** The finite cabinet catalog's existing single-record progress formats. */
+export const CABINET_PROGRESS_KEYS = [
+  'butterfly-blaster',
+  'battery-maze',
+  'rescue-rally',
+  'sink-suds',
+  'pipe-pals',
+  'butterfly-joust',
+  'gloom-invaders',
+  'hedgehog-crossing',
+  'ribbon-riders',
+  'burrow-buddy',
+  'repair-rampage',
+  'kindness-gauntlet',
+  'prize-show-panic',
+  'station-sweep',
+  'rain-catcher',
+  'brick-bloom',
+  'seed-lander',
+  'pixel-hop',
+  'glitch-garden',
+  'quilt-quest',
+  'cocoa-counter',
+  'seed-burst',
+  'lantern-swarm',
+  'rover-ramble',
+  'cable-crawler',
+  'petal-post',
+  'bumper-bubbles',
+] as const
+export type CabinetProgressKey = (typeof CABINET_PROGRESS_KEYS)[number]
+
+export function isCabinetProgressKey(key: string): key is CabinetProgressKey {
+  return (CABINET_PROGRESS_KEYS as readonly string[]).includes(key)
+}
+
+export const CAMPAIGN_CLOUD_KEYS = [
+  ...rainbowKeys,
+  ...hangarKeys,
+  ...ghostKeys,
+  ...CABINET_PROGRESS_KEYS,
+]
 
 export function isCampaignCloudKey(key: string): boolean {
   return CAMPAIGN_CLOUD_KEYS.includes(key)
@@ -33,7 +74,9 @@ export function campaignKeysFor(game: string): string[] {
     ? [...rainbowKeys, ...hangarKeys]
     : game === GHOST_SAVE_GAME
       ? [...ghostKeys]
-      : []
+      : isCabinetProgressKey(game)
+        ? [game]
+        : []
 }
 
 export function ghostSlotSummary(raw: unknown): string {

@@ -430,6 +430,13 @@ assert.match(
 // Silas, 2026-12-07 PT: chevrons either side of the held card loop the hand.
 assert.match(hand, /data-testid="clash-hand-prev"\s*@click="cycle\(-1\)"/)
 assert.match(hand, /data-testid="clash-hand-next"\s*@click="cycle\(1\)"/)
+assert.match(hand, /\.cxh-cycle \{[^}]*background: transparent;/s)
+assert.match(hand, /\.cxh\.cycling \{[^}]*--cycle-reserve:/s)
+assert.match(hand, /:peek-powers="big !== index"/)
+assert.match(
+  cardFace,
+  /v-if="peekPowers && rules"\s+class="ccf-power-icons ccf-peek-powers"/,
+)
 assert.match(hand, /emit\('pick', \(big\.value \+ step \+ n\) % n\)/)
 assert.match(hand, /'ArrowLeft'\) cycle\(-1\)/)
 assert.match(hand, /\.cxh-card \{[^}]*border-radius: 0;/s)

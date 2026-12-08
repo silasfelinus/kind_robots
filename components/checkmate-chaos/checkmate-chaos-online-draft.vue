@@ -5,8 +5,14 @@
   >
     <header class="flex shrink-0 flex-wrap items-center gap-2">
       <b>{{
-        constructed
-          ? 'Constructed battle'
+        publicMode === 'classic'
+          ? 'Classic'
+          : publicMode === '960'
+            ? 'Chess960'
+            : publicMode === 'shared'
+              ? 'Shared row'
+              : constructed
+                ? 'Constructed battle'
           : compact
             ? 'Compact draft'
             : 'Standard draft'
@@ -163,7 +169,7 @@
         "
         @click="client.lifecycle('start')"
       >
-        {{ props.constructed ? 'Start battle' : 'Start draft' }}
+        {{ props.constructed || props.publicMode ? 'Start battle' : 'Start draft' }}
       </button>
       <button type="button" class="btn" :disabled="busy" @click="resign">
         Leave invitation
@@ -268,10 +274,11 @@
         <p class="font-bold" role="status">
           {{ sideName }} · {{ canAct ? 'Your turn' : 'Waiting for opponent' }}
         </p>
-        <p class="text-xs">
-          Private hand · {{ battle.counts[color].deck }} cards in deck
+        <p v-if="!orthodox" class="text-xs">
+          {{ props.publicMode === 'shared' ? 'Public row' : 'Private hand' }} ·
+          {{ battle.counts[color].deck }} cards in deck
         </p>
-        <div class="grid grid-cols-3 gap-1">
+        <div v-if="!orthodox" class="grid grid-cols-3 gap-1">
           <button
             v-for="card in battle.hand"
             :key="card.instanceId"
@@ -290,7 +297,7 @@
         </div>
         <p v-if="definition" class="text-xs">{{ definition.rules }}</p>
         <template v-if="canAct">
-          <button type="button" class="btn btn-xs" @click="selectCard('')">
+          <button v-if="!orthodox" type="button" class="btn btn-xs" @click="selectCard('')">
             Move without card
           </button>
           <label v-if="selectedCard" class="flex flex-col text-xs">
@@ -306,7 +313,7 @@
               </option>
             </select>
           </label>
-          <div v-else class="flex flex-wrap gap-2 text-xs">
+          <div v-else-if="!props.publicMode" class="flex flex-wrap gap-2 text-xs">
             <label v-for="card in battle.hand" :key="card.instanceId">
               <input
                 v-model="discards"
@@ -321,6 +328,16 @@
           <p class="text-xs">
             Select a piece, destination, then confirm the turn.
           </p>
+          <button
+            v-for="(claim, index) in drawClaims"
+            :key="'claim-' + index"
+            type="button"
+            class="btn btn-sm"
+            :disabled="busy"
+            @click="client.command(claim)"
+          >
+            {{ claim.intendedMove ? 'Claim draw after selected move' : 'Claim draw' }}
+          </button>
           <button
             v-for="choice in finalChoices"
             :key="choice.index"
@@ -369,9 +386,10 @@ import {
   type OnlineMatchRequest,
 } from '~/utils/multiplayer/onlineMatchClient'
 import type {
-  OnlineDraftView,
-  OnlineDraftCommand,
-} from '~/utils/checkmateChaos/onlineDraft'
+  OnlineCheckmateView,
+  OnlineCheckmateCommand,
+  OnlinePublicMode,
+} from '~/utils/checkmateChaos/onlinePublic'
 import { cardById, deckCost, STARTER_DECKS } from '~/utils/checkmateChaos/cards'
 import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
 import { savedDeckCards } from '~/utils/checkmateChaos/deckBuilder'
@@ -381,6 +399,7 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 const props = defineProps<{
   compact?: boolean
   constructed?: boolean
+  publicMode?: OnlinePublicMode
   initialMatchId?: string
 }>()
 const user = useUserStore()
@@ -388,7 +407,9 @@ const art = useCheckmateChaosArtStore()
 const account = computed(() =>
   user.authenticatedUserId === 10 ? null : (user.authenticatedUserId ?? null),
 )
-const game = props.constructed
+const game = props.publicMode
+  ? 'checkmate-chaos-' + props.publicMode
+  : props.constructed
   ? 'checkmate-chaos-constructed'
   : props.compact
     ? 'checkmate-chaos-compact-draft'
@@ -404,7 +425,7 @@ async function request<T>(url: string, body?: OnlineMatchRequest): Promise<T> {
     throw new Error(result.message || 'Match unavailable')
   return result.data
 }
-const client = createOnlineMatchClient<OnlineDraftView, OnlineDraftCommand>(
+const client = createOnlineMatchClient<OnlineCheckmateView, OnlineCheckmateCommand>(
   game,
   account,
   async () => {},
@@ -451,7 +472,8 @@ function cardArt(path: string) {
 watch(
   [account, current],
   () => {
-    void art.loadMatch(account.value ? (current.value?.id ?? '') : '')
+    if (props.publicMode !== 'classic' && props.publicMode !== '960')
+      void art.loadMatch(account.value ? (current.value?.id ?? '') : '')
   },
   { flush: 'sync' },
 )
@@ -527,8 +549,9 @@ const resultText = computed(() => {
     ? result.winner === color.value
       ? 'Victory!'
       : 'Defeat'
-    : 'Draw · ' + (result?.reason ?? 'Match complete')
+    : 'Draw · ' + (result?.kind === 'draw' ? result.reason : 'Match complete')
 })
+const orthodox = computed(() => props.publicMode === 'classic' || props.publicMode === '960')
 const selectedCard = ref('')
 const planKey = ref('')
 const discards = ref<string[]>([])
@@ -536,8 +559,17 @@ const origin = ref<number | null>(null)
 const destination = ref<number | null>(null)
 const actions = computed(() =>
   (current.value?.legalActions ?? []).filter(
-    (action): action is Extract<OnlineDraftCommand, { kind: 'turn' }> =>
+    (action): action is Extract<OnlineCheckmateCommand, { kind: 'turn' }> =>
       action.kind === 'turn',
+  ),
+)
+const drawClaims = computed(() =>
+  (current.value?.legalActions ?? []).filter(
+    (action): action is Extract<OnlineCheckmateCommand, { kind: 'claim-draw' }> =>
+      action.kind === 'claim-draw' &&
+      (!action.intendedMove ||
+        (action.intendedMove.from === origin.value &&
+          action.intendedMove.to === destination.value)),
   ),
 )
 const definition = computed(() =>

@@ -1341,6 +1341,7 @@ class StationSweep implements ArcadeGameInstance {
   }
   private stationSwept = 0
   private mumblePhase = 0
+  private mumbleDown: Array<{ deck: number; boss: Boss; until: number }> = []
   private species: Partial<Record<Family, number>> = {}
   private clearedMask = 0
   private shift = 0
@@ -1499,6 +1500,7 @@ class StationSweep implements ArcadeGameInstance {
   private startStation(station: number) {
     this.level = station
     this.mumblePhase = 0
+    this.mumbleDown = []
     this.clear = 0
     this.plan = ORBIT_LINE[station - 1] ?? endlessStation(station, this.rng)
     this.buildDecks()
@@ -1935,6 +1937,7 @@ class StationSweep implements ArcadeGameInstance {
       return
     }
 
+    this.updateMumbleRegrowth()
     for (const m of this.mops) this.updateMop(m, frames[m.seat] ?? idleFrame())
     this.updateCrew()
     this.updateCargo()
@@ -3463,7 +3466,14 @@ class StationSweep implements ArcadeGameInstance {
     )
     const m = this.here()[0]
     const at = m ?? { x: this.deckW / 2, y: FLOOR }
-    if (!d.clean && !sacsLeft && !this.critters.length && !d.bosses.length) {
+    const partReturning = this.mumbleDown.some((p) => p.deck === this.curIndex)
+    if (
+      !d.clean &&
+      !sacsLeft &&
+      !this.critters.length &&
+      !d.bosses.length &&
+      !partReturning
+    ) {
       d.clean = true
       const bonus = (d.room ? 500 : 1000) * this.level
       this.addScore(bonus, at.x, at.y - 40)
@@ -3794,6 +3804,7 @@ class StationSweep implements ArcadeGameInstance {
 
   private placeMumble(phase: number) {
     this.mumblePhase = phase
+    this.mumbleDown = []
     for (const d of this.decks)
       d.bosses = d.bosses.filter((b) => b.kind !== 'queenMumble')
     const decks = phase === 3 ? [0] : phase === 1 ? [0, 1, 2] : [2, 0, 1]
@@ -3818,13 +3829,62 @@ class StationSweep implements ArcadeGameInstance {
     }
   }
 
+  private updateMumbleRegrowth() {
+    for (const part of this.mumbleDown.filter((p) => p.until <= this.tick)) {
+      const d = this.decks[part.deck]!
+      const b = part.boss
+      b.hp = b.maxHp
+      b.t = 0
+      b.tell = 0
+      b.flash = 0
+      d.bosses.push(b)
+      d.clean = false
+      this.banner = {
+        text: 'MUMBLE REGROWS!',
+        sub: 'SWEEP ALL THREE WITHIN 20 SECONDS',
+        ticks: 100,
+      }
+      this.sound.play('warn')
+    }
+    this.mumbleDown = this.mumbleDown.filter((p) => p.until > this.tick)
+  }
+
   private updateMumble(b: Boss, mops: Mop[]) {
-    if (b.t % 150 === 110) b.tell = 40
-    if (b.tell > 0 && --b.tell === 0) {
+    if (b.t % 150 === 110) {
+      b.tell = 40
+      this.sound.play('warn')
+    }
+    if (b.tell <= 0 || --b.tell > 0) return
+    if (b.phase === 3) {
       for (const m of mops) {
         if (Math.abs(m.x - b.x) < 110 && !m.crouch) this.damage(m, 8)
       }
       this.addSpore(b.x, 28)
+    } else if (b.head === 0) {
+      const target = this.nearest(b.x)
+      const dir = Math.sign((target?.x ?? b.x - 1) - b.x) || -1
+      for (const y of [FLOOR - 16, FLOOR - 25])
+        this.spits.push({
+          x: b.x,
+          y,
+          vx: dir * 2.8,
+          vy: 0,
+          life: 120,
+          lob: false,
+        })
+    } else if (b.head === 1) {
+      const live = this.sacs.filter((s) => s.hp > 0 && s.hatches > 0)
+      if (live.length < NEST_MOTHER.maxSacs) {
+        const sac = this.sac(Math.max(20, b.x - 45), false)
+        sac.timer = 90
+        this.sacs.push(sac)
+        this.cur.clean = false
+      }
+    } else {
+      for (const m of mops)
+        if (Math.abs(m.x - b.x) < 105 && m.y > FLOOR - 20)
+          this.damage(m, 12)
+      this.burst(b.x, FLOOR - 4, 12, RAMPS.purple[3])
     }
   }
 
@@ -3839,9 +3899,20 @@ class StationSweep implements ArcadeGameInstance {
       return
     }
     this.cur.bosses = this.cur.bosses.filter((o) => o !== b)
+    this.mumbleDown.push({
+      deck: this.curIndex,
+      boss: b,
+      until: this.tick + 20 * 60,
+    })
     this.burst(b.x, FLOOR - 28, 18, RAMPS.gold[3])
     if (!this.decks.some((d) => d.bosses.some((o) => o.kind === 'queenMumble')))
       this.placeMumble(this.mumblePhase + 1)
+    else
+      this.banner = {
+        text: 'PART SWEPT!',
+        sub: '20 SECONDS BEFORE IT REGROWS',
+        ticks: 100,
+      }
   }
 
   private telescopeX(deck: Deck) {
@@ -4896,6 +4967,15 @@ class StationSweep implements ArcadeGameInstance {
       else drawJar(g, j.x, this.tick)
     }
     for (const b of d.bosses) this.renderBoss(g, b)
+    for (const part of this.mumbleDown) {
+      if (part.deck !== deck || !inView(part.boss.x)) continue
+      const seconds = Math.max(0, Math.ceil((part.until - this.tick) / 60))
+      drawText(g, `REGROWS IN ${seconds}`, part.boss.x, FLOOR - 45, {
+        align: 'center',
+        color: RAMPS.gold[4],
+        outline: INK,
+      })
+    }
     for (const s of this.spores) if (inView(s.x)) this.renderSpore(g, s)
     for (const sac of this.sacs) if (inView(sac.x)) this.renderSac(g, sac)
     for (const k of this.kits) if (inView(k.x)) this.renderKit(g, k)
@@ -5145,6 +5225,14 @@ class StationSweep implements ArcadeGameInstance {
         y - 39,
         { align: 'center', color: RAMPS.gold[4], outline: INK },
       )
+      if (b.tell > 0)
+        drawText(
+          g,
+          b.phase === 3 ? 'SHAKE!' : ['SPIT!', 'EGGS!', 'JUMP!'][b.head]!,
+          b.x,
+          y + 31,
+          { align: 'center', color: RAMPS.gold[4], outline: INK },
+        )
       if (b.phase === 3)
         for (let i = -1; i <= 1; i++)
           shadedOrb(g, b.x + i * 12, y - 27, 5, RAMPS.gold)

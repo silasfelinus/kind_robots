@@ -1151,6 +1151,70 @@ console.log('verifyCabinetStationSweepRooms: ok')
   game.render(g2d)
 }
 
+// The three attacks have different counters, and an unattended part regrows
+// after exactly twenty simulation seconds, without awarding a false deck clear.
+{
+  const { game, inner, me } = make(112, 6)
+  const p = inner as unknown as {
+    use(d: number): void
+    strikeBoss(b: Boss, x: number, y: number, damage: number): void
+    updateMumble(b: Boss, mops: Mop[]): void
+    updateMumbleRegrowth(): void
+    checkClean(): void
+    mumblePhase: number
+  }
+  const part = (d: number) =>
+    inner.decks[d]!.bosses.find((b) => b.kind === 'queenMumble')!
+  for (const d of [0, 1, 2]) {
+    const b = part(d)
+    place(inner, d, b.x - 40)
+    p.use(d)
+    b.tell = 1
+    p.updateMumble(b, [me])
+    if (d === 0) assert.equal(inner.decks[d]!.spits.length, 2)
+    if (d === 1) assert.equal(inner.decks[d]!.sacs.length, 1)
+    if (d === 2) {
+      assert.ok(me.health < 100)
+      me.health = 100
+      me.y = FLOOR - 35
+      b.tell = 1
+      p.updateMumble(b, [me])
+      assert.equal(me.health, 100, 'jump clears the tail sweep')
+    }
+  }
+  place(inner, 0, part(0).x)
+  p.use(0)
+  const head = part(0)
+  p.strikeBoss(head, head.x, FLOOR - 20, head.hp)
+  p.checkClean()
+  assert.equal(inner.decks[0]!.clean, false)
+  place(inner, 1, part(1).x)
+  p.use(1)
+  inner.tick += 1199
+  p.updateMumbleRegrowth()
+  assert.equal(part(0), undefined)
+  inner.tick++
+  p.updateMumbleRegrowth()
+  assert.equal(part(0).hp, part(0).maxHp)
+  assert.equal(p.mumblePhase, 1)
+  game.render(g2d)
+  for (const d of [0, 1, 2]) {
+    const b = part(d)
+    p.use(d)
+    p.strikeBoss(b, b.x, FLOOR - 20, b.hp)
+  }
+  assert.equal(p.mumblePhase, 2)
+  inner.tick += 1200
+  p.updateMumbleRegrowth()
+  assert.equal(p.mumblePhase, 2)
+  assert.equal(
+    inner.decks.flatMap((d) => d.bosses).filter((b) => b.kind === 'queenMumble')
+      .length,
+    3,
+    'old timers cannot revive parts after a phase transition',
+  )
+}
+
 // Script the entire campaign's completion transitions, then check both ending branches.
 {
   const { game, inner } = make(109)

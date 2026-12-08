@@ -6,6 +6,8 @@ import {
   KELP_BELL,
   KELP_WRECK,
   KELPGLASS_SHALLOWS,
+  CANOPY_TREEHOUSES,
+  LANTERN_BRIDGE,
   TILE,
   chapelCourse,
 } from './savePlumberLevels'
@@ -94,6 +96,33 @@ const GEN2_VISTA_STAGES: Record<string, string> = {
   '6-1': BLUEBELL_GEN2_ART.vista6.path,
   '7-1': BLUEBELL_GEN2_ART.vista7.path,
   '8-1': BLUEBELL_GEN2_ART.vista8.path,
+}
+
+export const CANOPY_ART = {
+  planks: `${ROOT}/tiles/canopy-treehouse-planks.webp`,
+} as const
+
+/** Only the authored wooden decks and intact bridge planks receive this art. */
+export function isCanopyPlankCell(
+  code: string,
+  col: number,
+  row: number,
+): boolean {
+  if (code !== '3-3') return false
+  if (
+    CANOPY_TREEHOUSES.some((house) =>
+      [house.landing, house.branch, house.top].some(
+        (deck) => row === deck.row && col >= deck.from && col <= deck.to,
+      ),
+    )
+  )
+    return true
+  return (
+    row === LANTERN_BRIDGE.row &&
+    col >= LANTERN_BRIDGE.from &&
+    col <= LANTERN_BRIDGE.to &&
+    !LANTERN_BRIDGE.breaks.some((gap) => col >= gap.from && col <= gap.to)
+  )
 }
 
 // Kelpglass Shallows (2-2) painted cues from the Conductor KELPGLASS-SHALLOWS

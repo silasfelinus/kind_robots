@@ -5,7 +5,7 @@ tabKey: slime-city-radio
 label: Kind Radio Studio
 title: Kind Radio Studio
 subtitle: Songs, commercials, news and skits across ten worlds
-summary: 'Edit and render original Kind Radio programming.'
+summary: 'Edit and render Kind Radio shows.'
 description: Admin studio for Kind Radio. Each song and each scene is its own entry, with a pitch, lyrics or script, genre and generated audio.
 icon: kind-icon:boombox
 titleArt: /title-art/admin-slime-city-radio.webp

@@ -14,6 +14,7 @@
     <SpaceCouchExpeditionBoard
       v-if="expeditionOpen"
       @close="expeditionOpen = false"
+      @cue="playExpeditionCues"
     />
     <section
       v-if="atTitle && !expeditionOpen"
@@ -72,6 +73,14 @@
           </button>
           <button
             type="button"
+            data-testid="space-couch-expedition-launch"
+            @click="expeditionOpen = true"
+          >
+            GRAND TOUR · VERSUS <span>🛋</span
+            ><small>Race rival couches: CPU, pass &amp; play or online</small>
+          </button>
+          <button
+            type="button"
             data-testid="space-couch-main-settings"
             @click="titlePanel = 'settings'"
           >
@@ -92,14 +101,6 @@
           </button>
         </nav>
         <div v-if="titlePanel === 'home'" class="cap-menu-extras">
-          <button
-            type="button"
-            class="cap-menu-back"
-            data-testid="space-couch-expedition-launch"
-            @click="expeditionOpen = true"
-          >
-            EXPEDITION · CPU / PASS &amp; PLAY
-          </button>
           <NuxtLink
             v-if="reviewUser.isAdmin"
             to="/admin/game-of-captains"
@@ -2124,7 +2125,11 @@ import SpaceCouchCrewBoard from '~/components/gameOfCaptains/crew-board.vue'
 import SpaceCouchSoundMixer from '~/components/gameOfCaptains/sound-mixer.vue'
 import SpaceCouchCaptainGallery from '~/components/gameOfCaptains/captain-gallery.vue'
 import { useSpaceCouchSoundStore } from '~/stores/spaceCouchSoundStore'
-import { couchCuesFor, couchMoodFor } from '~/utils/gameOfCaptains/sound'
+import {
+  couchCuesFor,
+  couchMoodFor,
+  type CouchCue,
+} from '~/utils/gameOfCaptains/sound'
 import {
   starSignFor,
   type StarAssessment,
@@ -2746,10 +2751,18 @@ watch(
   { immediate: true },
 )
 watch(
-  () => (atTitle.value ? 'title' : couchMoodFor(store.run)),
+  () =>
+    expeditionOpen.value
+      ? 'away'
+      : atTitle.value
+        ? 'title'
+        : couchMoodFor(store.run),
   (mood) => sound.setMood(mood),
   { immediate: true },
 )
+function playExpeditionCues(cues: CouchCue[]) {
+  if (kit.settings.sound !== 'off') sound.play(cues)
+}
 function onSoundVisibility() {
   sound.setHidden(document.visibilityState === 'hidden')
 }

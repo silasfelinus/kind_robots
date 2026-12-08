@@ -4,7 +4,12 @@ import {
   sfDraftTokens,
   type SfDraftMatch,
 } from './draftMatch'
-import { SF_DRAFT_ROLES, sfDraftRoleLabel, type SfDraftRole } from './draftCast'
+import {
+  SF_DRAFT_ROLES,
+  sfDraftRoleLabel,
+  sfDraftRomanticPair,
+  type SfDraftRole,
+} from './draftCast'
 import { sfActivity, type SfActivityId } from './locations'
 import { sfNpc } from './deck'
 
@@ -959,16 +964,22 @@ type Challenge = {
   lane: SfActivityId
   level: number
   round: number
+  finale?: true
 }
 export interface SfRelationshipState {
+  finalShowdown?: true
   active: ActiveRow[]
   used: Partial<Record<SfDraftRole, number>>[]
   passed: number[]
   challenges: Challenge[]
   receipts: { npc: SignaturePowerId; seat: number; renown: number }[]
 }
-export function sfNewRelationships(seats: number): SfRelationshipState {
+export function sfNewRelationships(
+  seats: number,
+  finalShowdown = false,
+): SfRelationshipState {
   return {
+    ...(finalShowdown ? { finalShowdown: true as const } : {}),
     active: Array.from({ length: seats }, () => ({})),
     used: Array.from({ length: seats }, () => ({})),
     passed: Array.from({ length: seats }, () => 0),
@@ -1013,6 +1024,7 @@ export function sfRelationshipText(
   npc: SignaturePowerId,
   role: SfDraftRole,
   level: 1 | 2 | 3,
+  finalShowdown = false,
 ) {
   const def = profile(npc)
   if (!def) return null
@@ -1023,7 +1035,10 @@ export function sfRelationshipText(
       sfActivity(def.nemesis.lane).title +
       '. Every winner there gains ' +
       level +
-      ' Renown (including rivals). In round eight, every winner gains one extra Renown.'
+      ' Renown (including rivals).' +
+      (finalShowdown
+        ? ' Save this single use until round seven to announce a final showdown: only contested winners receive the bounty, plus one extra Renown.'
+        : ' In round eight, every winner gains one extra Renown.')
     )
   const effect = def[role]
   const resource = {
@@ -1132,17 +1147,33 @@ export function sfRelationshipOptions(
         return []
     } else if (used === match.round || !eligible(match, seat, def[role]))
       return []
+    const pair =
+      role === 'love'
+        ? sfDraftRomanticPair(match.cast, seat, active.npc)
+        : undefined
+    const bonus = pair?.bonus
+    const extra = bonus
+      ? ` ${pair.title}: gain 1 ${bonus === 'armor' ? 'Plot Armor' : bonus === 'credits' ? 'Credit' : 'Renown'} as well.`
+      : ''
+    const finale =
+      role === 'nemesis' && state.finalShowdown && match.round === 7
     const command: SfRelationshipCommand = { type: 'relationship', role }
     return [
       {
         role,
         npc: active.npc,
-        title: sfNpc(active.npc).alias,
+        title: sfNpc(active.npc).alias + (finale ? ' · Final showdown' : ''),
         label: sfDraftRoleLabel(
           role,
           match.seats[seat]!.alignment === 'villain',
         ),
-        text: sfRelationshipText(active.npc, role, active.level)!,
+        text:
+          sfRelationshipText(
+            active.npc,
+            role,
+            active.level,
+            state.finalShowdown,
+          )! + extra,
         command,
       },
     ]
@@ -1171,9 +1202,17 @@ export function sfUseRelationship(
       ...def.nemesis,
       level: active.level,
       round: match.round + 1,
+      ...(state.finalShowdown && match.round === 7
+        ? { finale: true as const }
+        : {}),
     })
   } else {
     match.seats[seat]![def[command.role].gain] += active.level
+    const pair =
+      command.role === 'love'
+        ? sfDraftRomanticPair(match.cast, seat, active.npc)
+        : undefined
+    if (pair?.bonus) match.seats[seat]![pair.bonus] += 1
   }
   state.used[seat]![command.role] = match.round
   return true
@@ -1209,6 +1248,8 @@ export function sfResolveRelationships(
     (entry) => entry.round === match.round,
   )) {
     const outcome = match.outcomes.find((lane) => lane.id === challenge.lane)
+    // A cash-in must be a genuine final-round contest, not a free lane bonus.
+    if (challenge.finale && !outcome?.contested) continue
     for (const seat of outcome?.winners ?? []) {
       const renown = challenge.level + (match.round === 8 ? 1 : 0)
       match.seats[seat]!.renown += renown

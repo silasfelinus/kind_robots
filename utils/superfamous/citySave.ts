@@ -156,7 +156,7 @@ export function sfCityFromPicks(save: SfCitySave): SfCityGame | null {
   const players = [...save.picks]
   for (let seat = save.humans; seat < save.seats; seat += 1)
     players.push(sfHandCandidates(hands[seat]!)[0]!)
-  return sfNewCityGame(save.seed, players, [], {}, save.version)
+  return sfNewCityGame(save.seed, players, undefined, {}, save.version)
 }
 
 export function sfApplyCityEvent(
@@ -187,6 +187,7 @@ export function sfParseCitySave(
       !record(value) ||
       (value.version !== 1 &&
         value.version !== 2 &&
+        value.version !== 3 &&
         value.version !== SF_CITY_SAVE_VERSION) ||
       !integer(value.seed, 0, 2147483647) ||
       !integer(value.seats, 2, 4) ||

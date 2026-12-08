@@ -8,7 +8,8 @@ function isGameRoute(route: string): boolean {
   return (
     /^\/play\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(route) ||
     route === '/brainstorm' ||
-    route === '/button'
+    route === '/button' ||
+    route === '/admin/checkmate-chaos'
   )
 }
 
@@ -20,7 +21,8 @@ export function isGameShortcutTab(
     isGameRoute(tab.route) &&
     (tab.channelKey === 'arcade' ||
       tab.route === '/brainstorm' ||
-      tab.route === '/button')
+      tab.route === '/button' ||
+      (tab.channelKey === 'admin' && tab.route === '/admin/checkmate-chaos'))
   )
 }
 

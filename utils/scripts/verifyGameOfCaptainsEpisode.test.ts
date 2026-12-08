@@ -245,7 +245,9 @@ assert.equal(
   'existing v1 saves keep their casino painting after reload',
 )
 assert.equal(seenCasinoPaintings.size, 16)
-assert.equal(Object.keys(COUCH_CASINO_EPISODE_ART_IDS).length, 87)
+// 87 earlier casino plates plus 20 CASINO-ART-GAPS-ROUND-2 keepers curated
+// 2026-12-07 PT; the five gift-shop outcomes await CURATION-REDO-3 rerolls.
+assert.equal(Object.keys(COUCH_CASINO_EPISODE_ART_IDS).length, 107)
 assert.equal(
   COUCH_CASINO_EPISODE_ART_IDS[
     episodeRevealArtKey('casino-the-unauthorized-itch')
@@ -260,9 +262,21 @@ assert.equal(
 )
 assert.equal(
   COUCH_CASINO_EPISODE_ART_IDS['episode/casino-all-you-can-eat-ask-success'],
-  undefined,
-  'pending renders are never exposed as completed art',
+  277122,
+  'curated CASINO-ART-GAPS-ROUND-2 keeper is delivered',
 )
+for (const outcome of [
+  'ask-success',
+  'document-success',
+  'document-failure',
+  'override-success',
+  'override-failure',
+])
+  assert.equal(
+    COUCH_CASINO_EPISODE_ART_IDS['episode/casino-the-gift-shop-' + outcome],
+    undefined,
+    'rejected renders are never exposed while their reroll is pending',
+  )
 const authorizedEpisodeArt = readFileSync(
   new URL(
     '../../server/api/game-of-captains/onboarding-art.get.ts',

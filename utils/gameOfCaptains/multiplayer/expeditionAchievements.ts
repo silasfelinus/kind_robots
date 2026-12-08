@@ -1,5 +1,5 @@
 import type { LocalExpedition } from './localExpedition'
-import { SPACE_COUCH_RULES } from './expeditionMatch'
+import { expeditionRulesFor } from './expeditionMatch'
 
 /** Only the single-human CPU mode can identify the local account's player.
  * Never reward the logged-in account for a different hotseat participant.
@@ -27,8 +27,9 @@ export function expeditionAchievements(
     codes.push('game-of-captains-expedition-capacity')
   if (previous.modules.length < 2 && current.modules.length === 2)
     codes.push('game-of-captains-expedition-modules')
-  const result = SPACE_COUCH_RULES.terminalResult(after.state)
-  if (result && !SPACE_COUCH_RULES.terminalResult(before.state)) {
+  const rules = expeditionRulesFor(after.config)
+  const result = rules.terminalResult(after.state)
+  if (result && !rules.terminalResult(before.state)) {
     codes.push('game-of-captains-expedition-finish')
     if (result.winners.includes(id))
       codes.push('game-of-captains-expedition-win')

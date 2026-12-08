@@ -1,0 +1,24 @@
+// Conductor EXPEDITION-MODULES-ROUND-1 and EXPEDITION-EXPANSION-ROUND-1 keepers,
+// curated 2026-12-07 PT (t-056). Confirmed ArtImage IDs, not permission grants or
+// public URLs: the onboarding-art route serves them with viewer access filtering.
+// captains/pip and crew/lumen were rejected and await CURATION-REDO-3 rerolls.
+export const COUCH_EXPEDITION_ART_IDS: Readonly<Record<string, number>> = {
+  'multiplayer/captains/sable': 287812,
+  'multiplayer/crew/brave': 287817,
+  'multiplayer/crew/echo': 287814,
+  'multiplayer/crew/mirth': 287815,
+  'multiplayer/modules/broadcast-aerial': 287176,
+  'multiplayer/modules/diplomatic-ottoman': 287172,
+  'multiplayer/modules/emergency-blanket': 287173,
+  'multiplayer/modules/gravity-casters': 287820,
+  'multiplayer/modules/infirmary': 287169,
+  'multiplayer/modules/panic-pillow': 287821,
+  'multiplayer/modules/pocket-theater': 287167,
+  'multiplayer/modules/probability-cupholder': 287171,
+  'multiplayer/modules/shield-booster': 287170,
+  'multiplayer/modules/spectral-kettle': 287818,
+  'multiplayer/modules/star-chart': 287175,
+  'multiplayer/modules/toolbox': 287174,
+  'multiplayer/modules/translation-doily': 287819,
+  'multiplayer/modules/war-room': 287168,
+}

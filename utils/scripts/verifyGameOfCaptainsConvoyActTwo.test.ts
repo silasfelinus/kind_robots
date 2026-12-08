@@ -6,7 +6,10 @@ import {
   type ConsequenceRecord,
 } from '../gameOfCaptains/consequenceStories'
 import { CONVOY_AND_ACT_TWO_CASES } from '../gameOfCaptains/consequenceStoriesConvoyAndActTwo'
-import { COUCH_CONSEQUENCE_ART_IDS } from '../gameOfCaptains/consequencePaintings'
+import {
+  COUCH_CONSEQUENCE_ART_AWAITING_REDO,
+  COUCH_CONSEQUENCE_ART_IDS,
+} from '../gameOfCaptains/consequencePaintings'
 import {
   nextDestination,
   restoreVoyage,
@@ -61,10 +64,12 @@ for (const [idx, missionId] of ids.entries()) {
         'distinct authored aftermath',
       )
       narrativeLines.add(outcome.narrative)
-      const key = 'consequences/' + episode.id + '-' + choice.id + '-' + variant
-      assert.ok(
-        !(key in COUCH_CONSEQUENCE_ART_IDS),
-        'art pending, not delivered',
+      const key: string =
+        'consequences/' + episode.id + '-' + choice.id + '-' + variant
+      assert.equal(
+        key in COUCH_CONSEQUENCE_ART_IDS,
+        !COUCH_CONSEQUENCE_ART_AWAITING_REDO.has(key),
+        'curated outcome art is delivered unless awaiting its reroll',
       )
     }
     const after = resolveConsequence(raw, choice.id)

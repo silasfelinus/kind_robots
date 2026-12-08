@@ -164,6 +164,45 @@ async function routeFixture(page) {
     return route.fulfill({ status: 404, body: '' })
   })
 }
+const tile = (page, name) =>
+  page.locator('.tour-mode').filter({ hasText: name })
+const draft = (page) =>
+  page.locator('[data-testid^=space-couch-expedition-draft-]')
+const saveKey = 'space-couch-local-expedition-v1'
+
+/** Take one legal turn on the Grand Tour board, whatever the phase. */
+async function takeTurn(page) {
+  const results = page.locator('[data-testid=space-couch-expedition-results]')
+  if (await results.count()) return 'finished'
+  if (await draft(page).count()) {
+    await draft(page).first().click()
+    return 'draft'
+  }
+  const destination = page.locator(
+    '[data-testid=space-couch-expedition-destination]:not([disabled])',
+  )
+  if (await destination.count()) {
+    const seat = page.locator(
+      '[data-testid=space-couch-expedition-seat]:not([disabled])',
+    )
+    if (await seat.count()) await seat.first().click()
+    await destination.first().click()
+    const approach = page.locator(
+      '[data-testid=space-couch-expedition-approach]',
+    )
+    await approach.first().waitFor()
+    await approach.first().click()
+    return 'encounter'
+  }
+  const ship = page.locator('[data-testid=space-couch-expedition-ship]')
+  if (await ship.count()) {
+    // The last chip is "Done outfitting".
+    await ship.last().click()
+    return 'outfit'
+  }
+  return null
+}
+
 try {
   for (const [width, height] of [
     [390, 844],
@@ -180,8 +219,9 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
     await routeFixture(page)
     const button = (name) => page.getByRole('button', { name, exact: true })
-    const card = () => page.locator('.krh-card').first()
     async function inside(locator, label) {
+      // A pointer left over a lifted hand card makes it bob; park it.
+      await page.mouse.move(1, height - 1)
       await locator.waitFor({ state: 'visible' })
       await locator.scrollIntoViewIfNeeded()
       const box = await locator.boundingBox()
@@ -200,99 +240,153 @@ try {
           JSON.stringify(box),
       )
     }
+    const events = () =>
+      page.evaluate(
+        (key) =>
+          JSON.parse(localStorage.getItem(key) ?? '{}').events?.length ?? 0,
+        saveKey,
+      )
     try {
       await page.goto('https://space-couch.test/')
-      await inside(button('Versus CPU'), 'CPU launcher')
-      await inside(button('Pass & play'), 'hotseat launcher')
-      await inside(button('Online expedition'), 'online launcher')
-      await button('4 couches').click()
-      await button('Versus CPU').click()
-      await inside(card(), 'local captain card')
-      const firstCaptain = await card().getAttribute('data-testid')
-      await button('Next choices').click()
-      await page.waitForFunction(
-        (previous) =>
-          document.querySelector('.krh-card')?.getAttribute('data-testid') !==
-          previous,
-        firstCaptain,
-      )
-      await inside(card(), 'next captain page')
-      assert.notEqual(await card().getAttribute('data-testid'), firstCaptain)
-      await button('Previous choices').click()
-      await page.waitForFunction(
-        (expected) =>
-          document.querySelector('.krh-card')?.getAttribute('data-testid') ===
-          expected,
-        firstCaptain,
-      )
-      assert.equal(await card().getAttribute('data-testid'), firstCaptain)
-      for (const choice of await page.locator('.krh-card').all())
+      await inside(tile(page, 'Versus CPU'), 'CPU launcher')
+      await inside(tile(page, 'Pass & play'), 'hotseat launcher')
+      await inside(tile(page, 'Online'), 'online launcher')
+      await page
+        .locator('.tour-couch-count')
+        .filter({ hasText: '4 couches' })
+        .click()
+      await tile(page, 'Versus CPU').click()
+      // Each couch is dealt two captains to draft from.
+      await inside(draft(page).first(), 'captain draft')
+      assert.equal(await draft(page).count(), 2)
+      for (const choice of await draft(page).all())
         await inside(choice, 'visible captain choice')
-      await card().click()
-      await page.waitForFunction(() => {
-        const raw = localStorage.getItem('space-couch-local-expedition-v1')
-        // The save stores config + events; revision is replayed from events.
-        return raw && JSON.parse(raw).events?.length > 0
+      await draft(page).first().click()
+      await page.waitForFunction(
+        (key) =>
+          JSON.parse(localStorage.getItem(key) ?? '{}').events?.length > 0,
+        saveKey,
+      )
+      // First destination: pick crew, a destination and an approach.
+      const destination = page.locator(
+        '[data-testid=space-couch-expedition-destination]',
+      )
+      await inside(destination.first(), 'destination card')
+      await inside(
+        page.locator('[data-testid=space-couch-expedition-seat]').first(),
+        'couch seat',
+      )
+      await destination.first().click()
+      const approach = page.locator(
+        '[data-testid=space-couch-expedition-approach]',
+      )
+      for (const option of await approach.all())
+        await inside(option, 'approach option')
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-approach.png'),
       })
-      await inside(card(), 'local legal choice')
+      await approach.first().click()
+      await page
+        .locator('[data-testid^=space-couch-expedition-market-]')
+        .first()
+        .waitFor()
+      await inside(
+        page.locator('[data-testid^=space-couch-expedition-market-]').first(),
+        'outfitting market',
+      )
+      await inside(
+        page.locator('[data-testid=space-couch-expedition-ship]').last(),
+        'done outfitting',
+      )
       await page.screenshot({
         path: path.join(out, width + 'x' + height + '-cpu.png'),
       })
-      const saved = await page.evaluate(() =>
-        localStorage.getItem('space-couch-local-expedition-v1'),
+      const saved = await page.evaluate(
+        (key) => localStorage.getItem(key),
+        saveKey,
       )
       await page.reload()
-      await inside(card(), 'local resumed choice')
+      await inside(
+        page.locator('[data-testid=space-couch-expedition-ship]').last(),
+        'resumed outfitting',
+      )
       assert.equal(
-        await page.evaluate(() =>
-          localStorage.getItem('space-couch-local-expedition-v1'),
-        ),
+        await page.evaluate((key) => localStorage.getItem(key), saveKey),
         saved,
       )
-      await button('New match').click()
-      await button('2 couches').click()
-      await button('Pass & play').click()
-      await inside(button('Reveal my board'), 'private handoff')
-      assert.equal(await page.locator('.krh-card').count(), 0)
-      await button('Reveal my board').click()
-      await inside(card(), 'hotseat draft')
-      await card().click()
-      await button('Reveal my board').waitFor()
-      assert.equal(await page.locator('.krh-card').count(), 0)
+      // Play the CPU match to the podium.
+      for (let turn = 0; turn < 60; turn++) {
+        const before = await events()
+        const step = await takeTurn(page)
+        if (step === 'finished') break
+        assert.ok(step, 'no legal control on the board')
+        await page.waitForFunction(
+          ([key, n]) =>
+            (JSON.parse(localStorage.getItem(key) ?? '{}').events?.length ??
+              0) > n ||
+            !!document.querySelector(
+              '[data-testid=space-couch-expedition-results]',
+            ),
+          [saveKey, before],
+        )
+      }
+      await inside(
+        page.locator('[data-testid=space-couch-expedition-results]'),
+        'podium',
+      )
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-results.png'),
+      })
+      await button('New expedition').click()
+      await page
+        .locator('.tour-couch-count')
+        .filter({ hasText: '2 couches' })
+        .click()
+      await tile(page, 'Pass & play').click()
+      await inside(button('Reveal my couch'), 'private handoff')
+      assert.equal(await draft(page).count(), 0)
+      await button('Reveal my couch').click()
+      await inside(draft(page).first(), 'hotseat draft')
+      await draft(page).first().click()
+      await button('Reveal my couch').waitFor()
+      assert.equal(await draft(page).count(), 0)
       await page.screenshot({
         path: path.join(out, width + 'x' + height + '-handoff.png'),
       })
 
-      // New page with no device-local expedition, so online launcher is visible.
-      await page.evaluate(() =>
-        localStorage.removeItem('space-couch-local-expedition-v1'),
-      )
+      await page.evaluate((key) => localStorage.removeItem(key), saveKey)
       await page.reload()
-      await button('Online expedition').click()
+      await tile(page, 'Online').click()
       await inside(button('Create expedition'), 'create online')
       await button('Create expedition').click()
       await inside(button('Launch expedition'), 'start online')
       await button('Launch expedition').click()
-      await inside(card(), 'online draft')
-      await card().click()
-      await page.locator('.expedition-recap').waitFor()
-      await inside(button('Refresh turn'), 'refresh online')
-      await inside(card(), 'online legal choice')
+      await inside(draft(page).first(), 'online draft')
+      await draft(page).first().click()
+      await page
+        .locator('[data-testid=space-couch-expedition-destination]')
+        .first()
+        .waitFor()
+      await page.locator('.tour-dispatch-item').last().waitFor()
       await page.screenshot({
         path: path.join(out, width + 'x' + height + '-online.png'),
       })
-      await button('Turn inbox').click()
+      await button('Galactic turn inbox').click()
       await page
-        .getByRole('button', { name: /2 couches.*browser-/ })
+        .locator('.tour-inbox-row')
+        .filter({ hasText: '2 couches' })
         .first()
         .click()
-      await inside(card(), 'online resumed choice')
+      await inside(
+        page
+          .locator('[data-testid=space-couch-expedition-destination]')
+          .first(),
+        'online resumed',
+      )
       await button('Resign').click()
       await inside(button('Confirm resignation'), 'resign confirm')
       await button('Confirm resignation').click()
-      await page
-        .getByText('This expedition has ended by resignation.')
-        .waitFor()
+      await page.getByText('This expedition ended by resignation.').waitFor()
       await button('Rematch').click()
       await inside(button('Launch expedition'), 'rematch lobby')
       assert.deepEqual(errors, [])
@@ -331,17 +425,31 @@ try {
       await routeFixture(page)
       await page.goto('https://space-couch.test/?user=' + user)
       const button = (name) => page.getByRole('button', { name, exact: true })
-      await button('Online expedition').click()
-      await button('Refresh matches and friends').waitFor()
+      await tile(page, 'Online').click()
+      await button('Create expedition').waitFor()
       return await action(page, button)
     } finally {
       await context.close()
     }
   }
+  const open = (page) =>
+    page
+      .locator('.tour-inbox-row')
+      .filter({ hasText: '3 couches' })
+      .first()
+      .click()
   try {
     const id = await player(1, async (page, button) => {
-      await page.getByLabel('Couches').selectOption('3')
-      await page.getByLabel('Rival 2').selectOption('2')
+      await page
+        .locator('.tour-seat-picker')
+        .filter({ hasText: 'Couches' })
+        .getByRole('button', { name: '3', exact: true })
+        .click()
+      await page
+        .locator('.tour-seat-picker')
+        .filter({ hasText: 'Rival 2' })
+        .getByRole('button', { name: 'Fixture friend', exact: true })
+        .click()
       await button('Create expedition').click()
       await page.getByText('2/3 seats ready').waitFor()
       const rows = await transport(1, endpoint)
@@ -349,11 +457,6 @@ try {
       assert.equal(rows[0].status, 'lobby')
       return rows[0].id
     })
-    const open = (page) =>
-      page
-        .getByRole('button', { name: /3 couches.*browser-/ })
-        .first()
-        .click()
     await player(2, async (page, button) => {
       await open(page)
       await button('Accept invitation').click()
@@ -362,33 +465,30 @@ try {
     await player(1, async (page, button) => {
       await open(page)
       await button('Launch expedition').click()
-      await page.locator('.krh-card').first().waitFor()
+      await draft(page).first().waitFor()
     })
     let view = await get(1, id)
     let turns = 0
     let sawRecap = false
+    let sawClue = false
     while (view.status === 'playing') {
-      assert.ok(++turns <= 26)
+      assert.ok(++turns <= 120, 'mixed match did not finish')
       const user = view.board.active === 'seat-0' ? 1 : 2
       assert.ok(['seat-0', 'seat-2'].includes(view.board.active))
       const before = view.revision
-      await player(user, async (page, button) => {
+      await player(user, async (page) => {
         await open(page)
-        await page.locator('.expedition-table').waitFor()
+        await page.locator('.tour-stage').waitFor()
         const current = await get(user, id)
         assert.equal(current.turn, 'your-turn')
         assert.equal(current.board.viewer, current.seatId)
-        const clue = page.locator('.expedition-clue').filter({
-          hasText: 'Secret alien clue:',
-        })
-        if (current.board.alienClue)
-          assert.ok(
-            (await clue.textContent()).includes(current.board.alienClue),
-          )
-        if (await page.locator('.expedition-recap').count()) sawRecap = true
-        const cards = page.locator('.krh-card')
-        if (current.board.phase === 'outfit') await button('Ship').click()
-        await cards.first().click()
+        if (current.board.alienHint) {
+          const clue = await page.locator('.tour-clue').textContent()
+          assert.ok(clue.includes(current.board.alienHint))
+          sawClue = true
+        }
+        if (await page.locator('.tour-dispatch-item').count()) sawRecap = true
+        assert.ok(await takeTurn(page), 'no legal control for ' + user)
         // Wait for the committed revision before destroying the session.
         let after = await get(user, id)
         for (let retry = 0; retry < 100 && after.revision === before; retry++) {
@@ -399,14 +499,14 @@ try {
       })
       view = await get(1, id)
     }
-    assert.equal(turns, 26)
     assert.equal(view.status, 'finished')
-    assert.equal(view.revision, 39)
-    assert.ok(sawRecap && view.result.winners.length)
+    assert.ok(sawRecap && sawClue && view.result.winners.length)
     for (const user of [1, 2]) {
       await player(user, async (page, button) => {
         await open(page)
-        await page.getByText('Expedition complete').waitFor()
+        await page
+          .locator('[data-testid=space-couch-expedition-results]')
+          .waitFor()
         await button('Rematch').waitFor()
         await page.screenshot({
           path: path.join(out, 'mixed-result-' + user + '.png'),
@@ -421,7 +521,7 @@ try {
     assert.deepEqual(errors, [])
     results.push({ mixedHuman: true, turns, revision: view.revision })
     console.log(
-      'Space Couch mixed-human browser: 26 isolated human turns, 39 total moves and rematch passed.',
+      `Space Couch mixed-human browser: ${turns} isolated human turns, ${view.revision} total moves and rematch passed.`,
     )
   } finally {
     await serviceContext.close()
@@ -434,5 +534,5 @@ try {
   await browser.close()
 }
 console.log(
-  'Space Couch viewport acceptance: local CPU, private hotseat and online lifecycle at four sizes.',
+  'Space Couch Grand Tour viewport acceptance: local CPU to the podium, private hotseat and online lifecycle at four sizes.',
 )

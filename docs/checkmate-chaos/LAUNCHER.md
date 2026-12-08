@@ -42,3 +42,11 @@ bounded control region. Settings exposes both existing local board rotation
 preferences and manual art refresh. Update the admin tab guide to reflect
 merged modes. No new art requests, public launch or project-row mutations.
 Full visual device QA and live/async launch routes remain outstanding.
+
+## Private project placement and dashboard shortcut
+
+The canonical project placement points to the existing role-protected Admin
+preview. Settings uses the shared dashboard pin preference; the header only
+renders pins from the role-filtered visible navigation tabs. Online Draft
+is now an illustrated Battles choice. No Play promotion, production Project
+row write or public release; those remain separate from private preview work.

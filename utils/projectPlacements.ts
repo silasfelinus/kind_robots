@@ -37,6 +37,11 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     tabKey: 'hybridizer',
     route: '/play/hybridizer',
   },
+  'checkmate-chaos': {
+    channelKey: 'admin',
+    tabKey: 'checkmate-chaos',
+    route: '/admin/checkmate-chaos',
+  },
   chessweeper: {
     channelKey: 'arcade',
     tabKey: 'chessweeper',

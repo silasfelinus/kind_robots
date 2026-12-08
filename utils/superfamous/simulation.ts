@@ -210,7 +210,7 @@ export function sfRunExperiment(
     startSeed < 1 ||
     !Number.isSafeInteger(startSeed + games - 1) ||
     ![2, 3, 4].includes(seats) ||
-    ![1, 2, 3].includes(edition)
+    ![1, 2, 3, 4].includes(edition)
   )
     throw new Error('Invalid experiment configuration')
   const appearances = counter(SF_BOT_STYLES)
@@ -280,7 +280,7 @@ export function sfRunExperiment(
         )[0]!
       return options[(seed + seat * 3) % options.length]!
     })
-    const game = sfNewCityGame(seed, players, [], rules, edition)
+    const game = sfNewCityGame(seed, players, undefined, rules, edition)
     let leaders: number[] = []
     const apply = (seat: number, command: SfCityCommand) => {
       if (!sfCityCommand(game, seat, command))

@@ -17,8 +17,10 @@ tutorial:
     computer or local opposition. Constructed uses a private three-card hand;
     Shared offers a public row. Choose Adventures for branching campaigns and
     twelve tactical puzzles. Decks and Collection let you manage owned cards
-    and boosters. Settings control local board rotation. Online friend matches,
-    persistent match saves and final delivery verification remain in development.
+    and boosters. Online Draft opens private Standard or Compact matches with
+    an accepted friend or CPU. Settings control local board rotation and the
+    optional dashboard icon. Other network modes, persistent local match saves
+    and final delivery verification remain in development.
   image: /images/chessweeper/ashen-checkmate.webp
 ---
 

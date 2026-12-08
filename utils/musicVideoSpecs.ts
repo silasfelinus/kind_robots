@@ -1792,6 +1792,273 @@ const spaceCouchOpening: MusicVideoSpec = {
   ],
 }
 
+/*
+ * Popsicle (All Day). Silas, 2026-12-08: "a music video ... sfw, but
+ * tittilating ... suggestive but reclaiming camp kind of way, with curvy, body
+ * positive adult models in skimpy outfits eating popsicles, and a written pop
+ * song about all she wants to do all day is suck on her popsicle ... and then
+ * later they want to do all day is suck on their popsicles." Every person on
+ * screen is an adult and says so in the prompt (Krea 2 ignores negatives);
+ * the camera keeps their faces, laughing at the lens, in on the joke. 120 BPM,
+ * 136 s = 272 beats; a two-bar line per scene, eight bars on the outro.
+ */
+const LOLLY =
+  'Lolly, a curvy plus-size adult woman in her thirties with a big glossy 1960s bouffant dyed in cherry-red and pink rainbow stripes, white cat-eye sunglasses, bright red lipstick and a retro high-waisted cherry-print bikini'
+const POP_CREW =
+  'a joyful crowd of curvy and plus-size adults in their twenties to fifties of every skin tone, size and gender, rainbow-dyed hair in every colour, retro high-waisted swimsuits, cutoff shorts and roller skates, each holding a bright popsicle'
+const HOUSECOAT =
+  'a disapproving older adult neighbour woman with pink foam hair curlers, a quilted lilac housecoat and fuzzy slippers'
+const POP_TRUCK =
+  'a kitschy pastel pink and mint ice cream truck shaped like a giant popsicle, chrome trim and a striped awning'
+const POPSICLE_CHORUS = [
+  'All I wanna do all day',
+  'Is suck on my popsicle, suck on my popsicle',
+  "Let it melt, let it drip, let 'em stare, let 'em say",
+  "Just suckin' on my popsicle all day long",
+]
+
+const popsicleAllDay: MusicVideoSpec = {
+  key: 'popsicle-all-day',
+  title: 'Popsicle (All Day)',
+  summary:
+    '136 s camp bubblegum pop, 120 BPM, 27 scenes, curvy adult cast in retro swimwear, 7 hero shots, Krea 2. SFW and suggestive.',
+  pitch:
+    "A campy, body-positive bubblegum pop video, suggestive and SFW, in on its own joke. A sweltering pastel cul-de-sac, a giant popsicle-shaped ice cream truck, lawn sprinklers and inflatable pool toys, shot like a 1960s Technicolor beach-party movie. Lolly, a curvy plus-size woman with rainbow-striped bouffant hair and a cherry-print bikini, wants nothing in the world but to suck on her popsicle all day, and she knows exactly how it sounds. Every grown woman on the block flaunts her curves in retro swimwear and cutoffs, laughing straight down the lens, owning the gaze rather than being looked at: hips, cleavage and drips are all part of the joke, always with a face attached. Each person's hair matches her popsicle flavour. A disapproving neighbour in hair curlers spies through her blinds and, by the last chorus, has joined the party. At the bridge the pronoun turns from she to they and the whole neighbourhood of every size, shade and gender spills into the street for a popsicle block party. The chorus is a sticky, shouted sing-along hook with handclaps and cowbell.",
+  settings: {
+    durationSec: 136,
+    aspect: '16:9',
+    bpm: 120,
+    vocal: 'female',
+    genre:
+      'campy bubblegum pop, 60s girl-group harmonies, handclaps, cowbell break, bouncy bass, sassy lead vocal and shouted gang chorus',
+    mood: 'cheeky, flirty, sticky-sweet, sunny, playful, confident',
+    heroShots: 7,
+    styleBible:
+      'glossy 1960s Technicolor beach-party film look, sun-drenched pastel suburban cul-de-sac in midsummer, saturated candy palette of cherry red, lime green, grape purple, peach and bubblegum pink, kitschy retro props, inflatable pool toys and lawn sprinklers, warm golden sunlight with lens flare and heat shimmer, playful camp energy, confident joyful adult women laughing at the camera, full of personality',
+    bannedTerms: ['nude', 'naked', 'topless', 'nsfw', 'explicit', 'lingerie'],
+  },
+  sections: [
+    section('intro', 'intro', ["Mmm, it's cherry", 'Ooh, it is hot out here']),
+    section('v1', 'verse', [
+      "Sun's out, ninety-three, asphalt shimmering",
+      'Got my cutoffs on and my thighs are glimmering',
+      "Mama said a lady doesn't make a scene",
+      'Mama never had a cherry-lime machine',
+    ]),
+    section('pre1', 'pre-chorus', [
+      'Ice cream truck is singing my name',
+      "Every lick's a little bit of a game",
+    ]),
+    section('c1', 'chorus', POPSICLE_CHORUS),
+    section('v2', 'verse', [
+      'Got a sticky little sugar on my fingertips',
+      'Got a rainbow running down to my rainbow hips',
+      'Brain freeze, knees weak, sweet-tooth queen',
+      'The cutest thing that you have ever seen',
+    ]),
+    section('pre2', 'pre-chorus', [
+      "Don't you tell me how to take up space",
+      'I got raspberry all over my face',
+    ]),
+    section('c2', 'chorus', POPSICLE_CHORUS),
+    section('b1', 'bridge', [
+      'And they all wanna do all day',
+      'Is suck on their popsicles, suck on their popsicles',
+      'Every size, every shade, every flavour, every way',
+      "They're just suckin' on their popsicles all day long",
+    ]),
+    section('b2', 'bridge', [
+      'Grape! Lime! Cherry! Peach!',
+      "Every body's a body on the beach!",
+    ]),
+    section('c3', 'chorus', [
+      'All we wanna do all day',
+      'Is suck on our popsicles, suck on our popsicles',
+      "Let it melt, let it drip, let 'em stare, let 'em say",
+      "We're just suckin' on our popsicles all day long",
+    ]),
+    section('outro', 'outro', ['Mmm, all day']),
+  ],
+  scenes: [
+    {
+      beats: 8,
+      prompt: `${POP_TRUCK} rolling slowly down a sweltering pastel cul-de-sac, heat shimmer rising off the street, pink flamingo lawn ornaments, a sprinkler arcing over a green lawn, a cloud of cold mist pouring out of its open freezer hatch`,
+      lyrics: ['intro:0'],
+      motionPrompt:
+        'The popsicle truck rolls slowly toward the camera through the heat shimmer as cold mist spills from its freezer hatch and the lawn sprinkler sweeps across the frame.',
+    },
+    {
+      beats: 8,
+      prompt: `${LOLLY} lounging on a striped vinyl lawn chair on a green lawn, fanning herself with a paper fan, sunglasses slipping down her nose, one eyebrow raised at the camera, a sweating glass of pink lemonade beside her`,
+      lyrics: ['intro:1'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 8,
+      prompt: `${LOLLY} strutting down the middle of a pastel suburban street in the blazing sun, hips swinging, heat shimmer rising around her ankles, pastel houses and palm trees on both sides`,
+      lyrics: ['v1:0'],
+      kenBurns: 'pan-right',
+    },
+    {
+      beats: 8,
+      prompt:
+        'Lolly, a curvy plus-size adult woman with a rainbow-striped bouffant, in frayed denim cutoff shorts and a knotted cherry-print top, glistening with suntan oil, striking a hand-on-hip pose and laughing at the camera beside a bright red convertible',
+      lyrics: ['v1:1'],
+      kenBurns: 'zoom-out',
+    },
+    {
+      beats: 8,
+      prompt: `${HOUSECOAT} peering out through bent pink venetian blinds of a pastel house window, eyes wide and lips pursed in scandalised disapproval`,
+      lyrics: ['v1:2'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 8,
+      prompt:
+        'a gleaming chrome retro ice cream freezer chest flung open on a sunny porch, frosty cold mist billowing out, rows of bright popsicles in cherry red, lime green, grape purple and peach glowing inside like jewels',
+      lyrics: ['v1:3'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 8,
+      prompt: `${POP_TRUCK} parked at the curb, a grinning moustached adult ice cream man in a white paper hat leaning out of the service window and holding out a cherry popsicle, musical notes and sparkles floating from the chrome loudspeaker`,
+      lyrics: ['pre1:0'],
+      kenBurns: 'pan-left',
+    },
+    {
+      beats: 8,
+      prompt: `close view of ${LOLLY} lowering her sunglasses with one finger and giving the camera a slow cheeky wink, a cherry red popsicle in her other hand`,
+      lyrics: ['pre1:1'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 8,
+      prompt: `${LOLLY} taking a big playful lick of a glistening cherry red popsicle and bursting into laughter, eyes sparkling at the camera, the pastel street and ice cream truck behind her`,
+      lyrics: ['c1:0'],
+      motionPrompt:
+        'Lolly takes a long slow lick of the cherry popsicle, catches the camera watching and bursts out laughing, her rainbow bouffant bouncing.',
+    },
+    {
+      beats: 8,
+      prompt: `${LOLLY} lounging in a giant inflatable pink flamingo pool float in a turquoise backyard pool, sucking on a cherry popsicle with her cheeks puckered and eyes rolled up in bliss, sparkling water`,
+      lyrics: ['c1:1'],
+      kenBurns: 'zoom-out',
+    },
+    {
+      beats: 8,
+      prompt:
+        'a curvy plus-size adult woman with a rainbow-striped bouffant and a cherry-print bikini, a ribbon of melting cherry popsicle juice running down her wrist and forearm, glancing over her shoulder at the camera with a teasing smile, three neighbours across the fence staring with their jaws dropped',
+      lyrics: ['c1:2'],
+      kenBurns: 'pan-right',
+    },
+    {
+      beats: 8,
+      prompt: `${LOLLY} sprawled on a striped beach towel on a sunny lawn, licking a cherry popsicle with a satisfied grin, a lawn sprinkler arcing glittering droplets over her`,
+      lyrics: ['c1:3'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 8,
+      prompt:
+        'close view of a curvy adult woman sucking sticky pink sugar off her fingertips with a mischievous grin, red lipstick, a half-eaten cherry popsicle in her other hand, sunlit bokeh behind her',
+      lyrics: ['v2:0'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 8,
+      prompt:
+        'a curvy plus-size adult woman with long rainbow-dyed hair in a rainbow-striped high-waisted retro swimsuit, laughing and swaying her wide hips to the music on a sunny driveway, a rainbow popsicle melting in her hand, rainbow drips',
+      lyrics: ['v2:1'],
+      kenBurns: 'pan-left',
+    },
+    {
+      beats: 8,
+      prompt: `${LOLLY} mid brain freeze, squeezing her eyes shut and clutching her forehead with a grape purple popsicle in her mouth, frosty ice crystals and comic snowflakes bursting from her head, wobbly knees, a sunny pastel street behind her`,
+      lyrics: ['v2:2'],
+      motionPrompt:
+        'Lolly bites the grape popsicle, freezes in a full-body brain freeze as frosty crystals burst from her head, then shakes it off and grins at the camera.',
+    },
+    {
+      beats: 8,
+      prompt: `${LOLLY} on a candy-pink porch swing striking a pin-up pose, blowing a kiss to the camera, a peach popsicle in her hand, heart-shaped sparkles in the warm air`,
+      lyrics: ['v2:3'],
+      kenBurns: 'zoom-out',
+    },
+    {
+      beats: 8,
+      prompt:
+        'a confident fat adult woman in her forties with a lime green bob and a lime green retro one-piece swimsuit, arms flung wide and taking up the whole sidewalk, chin up, a lime popsicle raised like a torch, pastel houses behind her',
+      lyrics: ['pre2:0'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 8,
+      prompt: `close view of ${LOLLY} with bright raspberry popsicle juice smeared across her cheeks, chin and red lips, laughing helplessly at the camera, a dripping raspberry popsicle in her hand`,
+      lyrics: ['pre2:1'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 16,
+      prompt:
+        'three curvy adult women in retro high-waisted bikinis with cherry red, lime green and grape purple dyed bouffants, each sucking a popsicle in her own colour, lined up hip to hip on the hood of a pink convertible, laughing at the camera, sunny pastel street',
+      lyrics: ['c2:0', 'c2:1'],
+      kenBurns: 'pan-right',
+    },
+    {
+      beats: 16,
+      prompt: `slow-motion close view of a dripping cherry popsicle melting in the summer heat, held by ${LOLLY}, a glistening red drop falling past her laughing lips toward the camera, golden sunlight`,
+      lyrics: ['c2:2', 'c2:3'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 16,
+      prompt: `${POP_CREW} pouring out of every front door of a pastel cul-de-sac into the sunny street for a block party, ${LOLLY} leading them at the front, a giant popsicle-shaped ice cream truck handing out popsicles, bunting and balloons`,
+      lyrics: ['b1:0', 'b1:1'],
+      motionPrompt:
+        'Front doors fly open all down the street and the whole neighbourhood pours out into the sun, grabbing popsicles from the truck as Lolly struts at the front.',
+    },
+    {
+      beats: 16,
+      prompt: `wide view of ${POP_CREW} lounging and dancing on beach towels and inflatable pool toys across a sunny street, everyone sucking on popsicles and laughing at the camera, a giant rainbow arching overhead`,
+      lyrics: ['b1:2', 'b1:3'],
+      kenBurns: 'pan-left',
+    },
+    {
+      beats: 8,
+      prompt:
+        'four curvy adult women in retro swimsuits with grape purple, lime green, cherry red and peach dyed hair dancing through the spray of a lawn sprinkler, each throwing a matching popsicle up in the air, glittering water droplets frozen mid-air',
+      lyrics: ['b2:0'],
+      motionPrompt:
+        'The four women spin through the sprinkler spray on the beat, flinging their popsicles high and catching them as the water glitters around them.',
+    },
+    {
+      beats: 8,
+      prompt: `${POP_CREW} posing together on a sunny sandy beach in the middle of the cul-de-sac, hips cocked and popsicles raised in a toast, beach umbrellas and a bright blue sky`,
+      lyrics: ['b2:1'],
+      kenBurns: 'zoom-out',
+    },
+    {
+      beats: 16,
+      prompt: `${LOLLY} standing on the roof of the popsicle-shaped ice cream truck like a stage, a cherry popsicle raised high, ${POP_CREW} singing around her in the street with their popsicles in the air, confetti and sparkles`,
+      lyrics: ['c3:0', 'c3:1'],
+      kenBurns: 'zoom-in',
+    },
+    {
+      beats: 16,
+      prompt: `${HOUSECOAT} bursting out of her front door with her curlers flying, her housecoat flung open over a vintage polka-dot swimsuit, grabbing a grape popsicle and joining a cheering crowd of curvy adult neighbours in retro swimwear`,
+      lyrics: ['c3:2', 'c3:3'],
+      motionPrompt:
+        'The disapproving neighbour flings open her front door, tosses her housecoat aside to reveal a polka-dot swimsuit, snatches a grape popsicle and dives into the cheering crowd.',
+    },
+    {
+      prompt: `${LOLLY} lying back on a giant inflatable cherry popsicle pool float in a turquoise pool at golden hour sunset, eyes closed in bliss, one last cherry popsicle at her lips, the neighbourhood crowd waving from the pool edge`,
+      lyrics: ['outro:0'],
+      motionPrompt:
+        'Lolly drifts across the sunset pool on the popsicle float, takes one last slow lick, opens her eyes and winks at the camera as the light fades.',
+    },
+  ],
+}
+
 export const MUSIC_VIDEO_SPECS: readonly MusicVideoSpec[] = [
   kindRobotsTheme,
   kindRobotsThemeClassic,
@@ -1801,6 +2068,7 @@ export const MUSIC_VIDEO_SPECS: readonly MusicVideoSpec[] = [
   crystalStreetTheme,
   rainbowPrincessOpening,
   spaceCouchOpening,
+  popsicleAllDay,
 ]
 
 export function musicVideoSpecByKey(key: string): MusicVideoSpec | null {

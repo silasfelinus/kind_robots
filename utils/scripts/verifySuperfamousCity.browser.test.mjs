@@ -173,7 +173,7 @@ try {
           localStorage.setItem(
             key,
             JSON.stringify({
-              version: 3,
+              version: 8,
               seed: 432,
               seats,
               humans,
@@ -227,6 +227,11 @@ try {
           await handoff()
           await inside(board, 'seven-location board')
           assert.equal(await board.locator('article').count(), 7)
+          if (round === 1)
+            assert.equal(
+              await board.getByTestId('superfamous-doom-incident').count(),
+              1,
+            )
           await inside(seal, 'seal bid')
           const location = page
             .getByTestId('superfamous-location-villain')
@@ -280,6 +285,7 @@ try {
       assert.equal(await page.getByText('The fame awards').count(), 1)
       const journal = await save()
       assert.equal(journal.picks.length, humans)
+      assert.equal(journal.version, 8)
       assert.equal(
         journal.events.filter((event) => event.type === 'advance').length,
         8,

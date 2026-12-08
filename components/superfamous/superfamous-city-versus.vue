@@ -798,6 +798,7 @@ import {
   sfCityFromPicks,
   sfNewCitySave,
   sfParseCitySave,
+  sfValidateCityDraft,
   type SfCityEvent,
 } from '~/utils/superfamous/citySave'
 import { sfRelationshipText } from '~/utils/superfamous/cityRelationships'
@@ -1213,6 +1214,30 @@ function next() {
   if (city.value.match.phase === 'bid') pass(0)
 }
 function save() {
+  if (storageWarning.value.includes('not been overwritten')) return
+  const draft = sfValidateCityDraft(
+    {
+      round: city.value?.match.round,
+      seat: active.value,
+      allocations: allocations.value,
+      investment: investment.value,
+      selected: selected.value,
+      readMode: readMode.value,
+      readTarget: readTarget.value,
+      readLane: readLane.value,
+    },
+    city.value,
+    humanCount.value,
+  )
+  if (
+    draft &&
+    (draft.allocations.length ||
+      Object.keys(draft.investment).length ||
+      draft.selected ||
+      draft.readMode)
+  )
+    journal.value.draft = draft
+  else delete journal.value.draft
   try {
     localStorage.setItem(SF_CITY_SAVE_KEY, JSON.stringify(journal.value))
     storageWarning.value = ''
@@ -1220,6 +1245,13 @@ function save() {
     storageWarning.value = 'City progress could not be saved on this device.'
   }
 }
+watch(
+  [allocations, investment, selected, readMode, readTarget, readLane],
+  () => {
+    if (loaded.value) save()
+  },
+  { deep: true },
+)
 function apply(event: SfCityEvent): boolean {
   if (!city.value) return false
   const beforePressure = city.value.villain.pressure
@@ -1287,6 +1319,7 @@ function reset() {
   investment.value = {}
   selected.value = null
   pass(0)
+  storageWarning.value = ''
   save()
 }
 onMounted(() => {
@@ -1298,6 +1331,7 @@ onMounted(() => {
     if (restored) {
       journal.value = restored.save
       city.value = restored.game
+      const draft = restored.save.draft
       if (!city.value) pass(picks.value.length)
       else if (city.value.psychic.snapshot && !city.value.psychic.applied)
         seekRead()
@@ -1305,8 +1339,17 @@ onMounted(() => {
         const nextSeat = city.value.match.bids.findIndex(
           (bid, seat) => seat < humanCount.value && bid === null,
         )
-        if (nextSeat >= 0) pass(nextSeat)
-        else {
+        if (nextSeat >= 0) {
+          pass(nextSeat)
+          if (draft?.seat === nextSeat) {
+            allocations.value = draft.allocations
+            investment.value = draft.investment
+            selected.value = draft.selected
+            readMode.value = draft.readMode
+            readTarget.value = draft.readTarget
+            readLane.value = draft.readLane
+          }
+        } else {
           for (let seat = humanCount.value; seat < seatCount.value; seat += 1)
             cpu(seat)
           if (apply({ type: 'resolve' })) {

@@ -263,7 +263,27 @@ try {
               .evaluate((node) => getComputedStyle(node).animationName),
             'none',
           )
+          if (round === 1) {
+            await page.waitForFunction(
+              ({ key, player }) =>
+                JSON.parse(localStorage.getItem(key))?.draft?.seat === player,
+              { key, player },
+            )
+            const draftBefore = (await save()).draft
+            assert.equal(draftBefore.allocations[0].tokens, 2)
+            await page.reload()
+            if (humans > 1) {
+              await cover.waitFor()
+              assert.equal(await board.count(), 0)
+            }
+            await handoff()
+            await inside(seal, 'resumed unsealed bid')
+            assert.deepEqual((await save()).draft, draftBefore)
+            assert.equal(await board.locator('.sf-city-bid').count(), 1)
+            assert.equal(await board.locator('.is-selected').count(), 1)
+          }
           await seal.click()
+          assert.equal((await save()).draft, undefined)
         }
         for (let attempt = 0; attempt < 100; attempt += 1) {
           await handoff()

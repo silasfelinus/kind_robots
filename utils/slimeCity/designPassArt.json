@@ -1,7 +1,7 @@
 {
   "source": "conductor projects/slime-city/art/DESIGN-PASS-CHARACTERS-ROUND-1.yaml",
   "note": "2026-12-02 PT design pass: these reviewed named-character paintings supersede earlier curated keepers at the same slot.",
-  "repaints": "2026-12-07 PT: Hookmother Gristle L2/L3 (s2-exchange-invisible-lien@2/@3) repainted from 284267/284268 to 287680/287683 (conductor HOOKMOTHER-REPAINT-2026-12-07.yaml) after Silas: \"some weird effect on image 2 ... version three looks underwhelming.\"",
+  "repaints": "2026-12-07 PT: Hookmother Gristle L2/L3 (s2-exchange-invisible-lien@2/@3) repainted from 284267/284268 to 287680/287683 (conductor HOOKMOTHER-REPAINT-2026-12-07.yaml) after Silas: \"some weird effect on image 2 ... version three looks underwhelming.\" 2026-12-08 PT: Hettie Forelock L2/L3 (riot-panto-front@2/@3) repainted from 284257/284258 to 288355/288356 (conductor HETTIE-REPAINT-2026-12-08.yaml) after Silas: \"Nettie's art gets less impressive by evol 3.\"",
   "supersedes": {
     "slime-city/cards/s3-catgirls-suture-line": 284125,
     "slime-city/evolutions/s3-catgirls-suture-line@2": 284126,
@@ -125,8 +125,8 @@
     "slime-city/evolutions/s2-riot-radioactive-parade-float@2": 284254,
     "slime-city/evolutions/s2-riot-radioactive-parade-float@3": 284255,
     "slime-city/cards/riot-panto-front": 284256,
-    "slime-city/evolutions/riot-panto-front@2": 284257,
-    "slime-city/evolutions/riot-panto-front@3": 284258,
+    "slime-city/evolutions/riot-panto-front@2": 288355,
+    "slime-city/evolutions/riot-panto-front@3": 288356,
     "slime-city/cards/riot-panto-rear": 284259,
     "slime-city/evolutions/riot-panto-rear@2": 284260,
     "slime-city/evolutions/riot-panto-rear@3": 284261,

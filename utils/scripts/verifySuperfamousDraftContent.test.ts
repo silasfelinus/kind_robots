@@ -51,6 +51,23 @@ assert.equal(SF_EXPANDED_PATROL_DECK.length, 48)
 assert.equal(SF_EXPANDED_UNKNOWN_DECK.length, 24)
 const expanded = [...SF_EXPANDED_PATROL_DECK, ...SF_EXPANDED_UNKNOWN_DECK]
 assert.equal(new Set(expanded.map((card) => card.id)).size, 72)
+for (const [family, deck] of [
+  ['patrol', SF_EXPANDED_PATROL_DECK],
+  ['unknown', SF_EXPANDED_UNKNOWN_DECK],
+] as const) {
+  for (const card of deck) {
+    const latest = sfEncounterCard(family, card.id, 7)!
+    assert.equal(latest.id, card.id)
+    assert.equal(latest.choices[0].effect.morality, 1, card.id)
+    assert.equal(latest.choices[1].effect.morality, -1, card.id)
+    for (const [index, choice] of latest.choices.entries()) {
+      const { morality: _current, ...currentResources } = choice.effect
+      const { morality: _old, ...oldResources } = card.choices[index]!.effect
+      assert.deepEqual(currentResources, oldResources, card.id)
+    }
+    assert.equal(sfEncounterCard(family, card.id, 6), card)
+  }
+}
 const legacy = sfNewContentState(2, () => 0.5, 1)
 const current = sfNewContentState(2, () => 0.5, 2)
 assert.equal(legacy.piles.patrol.draw.length, 24)
@@ -101,6 +118,16 @@ function draft(
   assert.ok(sfResolveDraftRound(game))
 }
 
+for (const option of [0, 1] as const) {
+  const latest = sfNewDraftMatch(92, [stats, stats], {}, {}, 7)
+  top(latest, 'unknown', 'unknown-reflection')
+  draft(latest, 'unknown', 'training')
+  assert.equal(sfDraftView(latest, 0).edition, 7)
+  const reward = latest.rewards.find((entry) => entry.kind === 'unknown')!
+  assert.ok(sfChooseDraftEncounter(latest, 0, reward.id, option))
+  assert.equal(latest.seats[0]!.morality, option === 0 ? 1 : -1)
+  assert.equal(sfChooseDraftEncounter(latest, 0, reward.id, option), false)
+}
 const game = make()
 top(game, 'unknown', 'unknown-city-of-tomorrow')
 top(game, 'gear', 'gadget-backup-suit')
@@ -347,4 +374,5 @@ for (const variant of SF_EXPERIMENT_VARIANTS) {
   assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 4).edition, 4)
   assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 5).edition, 5)
   assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 6).edition, 6)
+  assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 7).edition, 7)
 }

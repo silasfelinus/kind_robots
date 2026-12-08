@@ -643,7 +643,7 @@ export function sfCityCpuCommand(
   }
   const offer = view.offers.find((item) => item.rewardId === reward.id)
   if (offer && offer.family !== 'gear') {
-    const card = sfEncounterCard(offer.family, offer.card)
+    const card = sfEncounterCard(offer.family, offer.card, view.edition)
     if (!card) return null
     const preferred = player.morality < 0 ? 1 : 0
     const effect = card.choices[preferred].effect

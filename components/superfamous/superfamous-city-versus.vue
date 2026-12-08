@@ -395,7 +395,7 @@
               type="button"
               @click="act({ type: 'redeem', card: id })"
             >
-              Redeem {{ gadgetName(id) }}
+              Redeem {{ gadgetName(id) }} · +{{ gadgetRedemption(id) }} Armor
             </button>
             <button
               v-for="role in cityView.cast[active]?.roles"
@@ -786,6 +786,8 @@ const armorLeft = computed(
     (cityView.value?.seats[active.value]?.armor ?? 0) -
     allocations.value.reduce((sum, entry) => sum + entry.armor, 0),
 )
+const gadgetRedemption = (id: string) =>
+  SF_GADGET_DECK.find((card) => card.id === id)?.redemption ?? 0
 const gadgetName = (id: string) =>
   SF_GADGET_DECK.find((card) => card.id === id)?.title ?? id
 function name(index: number) {
@@ -1345,7 +1347,7 @@ const pending = computed<Pending | null>(() => {
     }
   }
   if (offer) {
-    const card = sfEncounterCard(offer.family, offer.card)
+    const card = sfEncounterCard(offer.family, offer.card, view.edition)
     if (card)
       return {
         title: card.title,
@@ -1358,7 +1360,9 @@ const pending = computed<Pending | null>(() => {
               : 'card-unknown-front',
           ),
         options: card.choices.map((choice, i) => ({
-          label: choice.text,
+          label:
+            (view.edition >= 7 ? (i === 0 ? 'Heroic · ' : 'Ruthless · ') : '') +
+            choice.text,
           command: {
             type: 'encounter',
             rewardId: reward.id,

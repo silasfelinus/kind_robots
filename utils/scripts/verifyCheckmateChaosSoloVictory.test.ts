@@ -41,9 +41,9 @@ const config: SoloRunConfig = {
 const root = startSoloRun(config)
 let run = root
 
-// Use public-board tactical advice for White, falling back to its actual
-// private hand if no ordinary move exists. Black always uses its actual
-// configured CPU policy. Nothing bypasses constructed turn resolution.
+// White uses its actual hand for immediate tactical mates and useful cards,
+// then ordinary endgame advice. Black uses its actual configured CPU policy.
+// Nothing bypasses constructed turn resolution.
 function play(run: SoloRun): SoloRun {
   const match = run.match!
   const seat = match.board.position.t as Color
@@ -52,7 +52,7 @@ function play(run: SoloRun): SoloRun {
   if (seat === 1) {
     // Verify any immediate ordinary mate against the full authoritative
     // opponent hand; this is an offline acceptance witness, not CPU input.
-    for (const candidate of legalVariantTurns(match.board, [])) {
+    for (const candidate of legalVariantTurns(match.board, view.hand)) {
       const next = resolveVariantTurn(match.board, candidate).state
       if (!variantCheck(next.position, -1, next)) continue
       const result = applyConstructedTurn(match, candidate).result
@@ -65,11 +65,13 @@ function play(run: SoloRun): SoloRun {
       const history = run.commands
         .filter((command) => command.kind === 'turn')
         .map((command) => command.turn)
-      turn =
-        chooseChallengeAdviceTurn(
-          match.board,
-          history.slice(-match.board.ply),
-        ) ?? chooseConstructedCpuTurn(view, 'hard')
+      const cardAware = chooseConstructedCpuTurn(view, 'hard')
+      turn = cardAware?.card
+        ? cardAware
+        : (chooseChallengeAdviceTurn(
+            match.board,
+            history.slice(-match.board.ply),
+          ) ?? cardAware)
     }
   } else turn = chooseConstructedCpuTurn(view, runDifficulty(run))
   assert.ok(turn, 'live match has a legal turn')

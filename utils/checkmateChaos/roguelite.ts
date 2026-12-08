@@ -11,7 +11,8 @@ import {
 } from './constructedMatch'
 import type { CpuDifficulty } from './cpu'
 
-export const RUN_VERSION = 1
+export const RUN_VERSION = 2
+export type RunVersion = 1 | typeof RUN_VERSION
 export const RUN_STARTER = [
   'pawn-parade',
   'horse-trade',
@@ -36,7 +37,7 @@ type RunCommand =
 
 export type SoloRunCommand = RunCommand
 export type SoloRunConfig = {
-  version: typeof RUN_VERSION
+  version: RunVersion
   catalogVersion: typeof CATALOG_VERSION
   seed: number
   worldId: string
@@ -55,7 +56,7 @@ function world(config: SoloRunConfig) {
   const chosen = CAMPAIGNS.find((entry) => entry.id === config.worldId)
   if (
     !chosen ||
-    config.version !== RUN_VERSION ||
+    (config.version !== 1 && config.version !== RUN_VERSION) ||
     config.catalogVersion !== CATALOG_VERSION ||
     !Number.isSafeInteger(config.seed)
   )
@@ -66,6 +67,38 @@ function world(config: SoloRunConfig) {
 // Three encounters: a common training endgame, one of two authored battles,
 // then the world's boss. Use the authored battle scenarios only on those rounds.
 const trainingFen = '7k/8/5KQ1/8/8/8/8/8 w - - 0 1'
+
+// Card-aware solo battles have a different material economy than the
+// cardless story. Author their positions separately, retaining each scenario,
+// title, reward pool and turn limit. V1 is kept for existing saved journals.
+const soloPositions: Readonly<Record<string, string>> = {
+  'royal-shelter': '7k/pp6/5K2/3Q4/8/8/PP6/R7 w - - 0 1',
+  'glitter-dare': 'r6k/pp6/5K2/3Q4/8/8/PP6/R5R1 w - - 0 1',
+  'sugar-crown': 'r6k/p7/5K2/3Q4/8/8/P7/R5R1 w - - 0 1',
+  'ember-vigil': '7k/p1p5/5K2/4Q3/8/8/P1P5/R5R1 w - - 0 1',
+  'iron-oath': 'r6k/p1p5/5K2/4Q3/8/8/P1P5/R2B2R1 w - - 0 1',
+  'iron-judgment': 'r1b4k/p1p5/5K2/4Q3/8/8/P1P5/R2B2R1 w - - 0 1',
+  'house-insurance': '7k/1pp5/5K2/4Q3/8/8/1PP5/1R4R1 w - - 0 1',
+  'high-roller': 'r6k/1p6/5K2/3Q4/8/8/1P6/R5R1 w - - 0 1',
+  'final-spin': 'nr5k/1pp5/5K2/4Q3/8/8/1PP5/1R4R1 w - - 0 1',
+}
+
+function soloEncounter(run: SoloRun, encounter: Encounter): Encounter {
+  if (run.config.version === 1) return encounter
+  const fen = soloPositions[encounter.id]
+  if (!fen) throw new Error('Missing solo battle position')
+  return {
+    ...encounter,
+    fen,
+    opening:
+      'Break the opposing defenses with your evolving deck. ' +
+      (encounter.scenario === 'alternate-destination'
+        ? 'Alternate destination colors.'
+        : encounter.scenario === 'pawn-after-move'
+          ? 'Leave room for after-move pawn placement.'
+          : 'Use your material advantage without letting the king escape.'),
+  }
+}
 export function runEncounter(run: SoloRun): Encounter {
   const chosen = world(run.config)
   if (run.round === 0)
@@ -81,8 +114,9 @@ export function runEncounter(run: SoloRun): Encounter {
       opening: 'Begin with a small deck and a favorable endgame.',
     }
   if (run.round === 1 && run.route)
-    return chosen.chapters[run.route === 'safe' ? 2 : 3]
-  if (run.round === 2 && run.route) return chosen.chapters[4]
+    return soloEncounter(run, chosen.chapters[run.route === 'safe' ? 2 : 3])
+  if (run.round === 2 && run.route)
+    return soloEncounter(run, chosen.chapters[4])
   throw new Error('Invalid run route')
 }
 
@@ -105,14 +139,38 @@ function roundSeed(run: SoloRun) {
 
 function beginBattle(run: SoloRun): SoloRun {
   const encounter = runEncounter(run)
-  const enemy = STARTER_DECKS[run.round % STARTER_DECKS.length]!.cards
+  const legacyEnemy = STARTER_DECKS[run.round % STARTER_DECKS.length]!.cards
+  const defense = [
+    'pawn-guard',
+    'rook-guard',
+    'bishop-guard',
+    'knight-guard',
+    'side-step',
+    'backstep',
+  ]
+  // Avoid the recycling reinforcement swarm that overwhelmed every V1 route.
+  // The CPU still plays real legal cards, with escalating options/difficulty.
+  const enemy =
+    run.config.version === 1 || run.round === 0
+      ? legacyEnemy.slice(0, run.round === 0 ? 6 : run.round === 1 ? 12 : 15)
+      : run.round === 2
+        ? [
+            ...defense,
+            'pawn-parade',
+            'clear-the-air',
+            'court-dance',
+            'horse-trade',
+          ]
+        : run.route === 'bold'
+          ? [...defense, 'pawn-parade', 'clear-the-air']
+          : defense
   const match = createSoloRunBattle({
     initialFen: encounter.fen,
     scenario: encounter.scenario ?? null,
     seed: roundSeed(run),
     decks: {
       1: run.deck,
-      [-1]: enemy.slice(0, run.round === 0 ? 6 : run.round === 1 ? 12 : 15),
+      [-1]: enemy,
     },
   })
   if (match.result) throw new Error('Run encounter starts terminal')

@@ -76,4 +76,6 @@ try {
 } finally {
   await browser.close()
 }
-console.log('Quilt Quest: twenty-four authored blocks and gallery at three widths')
+console.log(
+  'Quilt Quest: twenty-four authored blocks and gallery at three widths',
+)

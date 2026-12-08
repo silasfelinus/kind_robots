@@ -633,7 +633,8 @@ class QuiltQuest implements ArcadeGameInstance {
       previous && previous.run.level !== QUILT_CLEAR
         ? previous.run
         : newQuiltCheckpoint()
-    this.doubleStitch = previous?.doubleStitch === true || previous?.run.level === QUILT_CLEAR
+    this.doubleStitch =
+      previous?.doubleStitch === true || previous?.run.level === QUILT_CLEAR
     this.ending = false
     this.saved = {
       v: 1,
@@ -662,7 +663,10 @@ class QuiltQuest implements ArcadeGameInstance {
   }
 
   private get target(): number {
-    return Math.min(90, levelCurve(this.level, QUILT_CURVES.target) + (this.doubleStitch ? 5 : 0))
+    return Math.min(
+      90,
+      levelCurve(this.level, QUILT_CURVES.target) + (this.doubleStitch ? 5 : 0),
+    )
   }
 
   // --- levels --------------------------------------------------------------------
@@ -692,7 +696,9 @@ class QuiltQuest implements ArcadeGameInstance {
     this.magnet = 0
     this.bows = []
     this.tangles = []
-    const speed = levelCurve(level, QUILT_CURVES.tangleSpeed) * (this.doubleStitch ? 1.2 : 1)
+    const speed =
+      levelCurve(level, QUILT_CURVES.tangleSpeed) *
+      (this.doubleStitch ? 1.2 : 1)
     for (let i = 0; i < this.block.tangles; i++) {
       const at = this.spawnPoint(20, 16)
       const a = this.rng() * Math.PI * 2
@@ -705,7 +711,9 @@ class QuiltQuest implements ArcadeGameInstance {
       })
     }
     this.tanglets = []
-    const small = levelCurve(level, QUILT_CURVES.tangletSpeed) * (this.doubleStitch ? 1.2 : 1)
+    const small =
+      levelCurve(level, QUILT_CURVES.tangletSpeed) *
+      (this.doubleStitch ? 1.2 : 1)
     for (let i = 0; i < this.block.tanglets; i++) {
       const at = this.spawnPoint(44, 34)
       const a = this.rng() * Math.PI * 2
@@ -774,7 +782,7 @@ class QuiltQuest implements ArcadeGameInstance {
                     ? 'THE GRAND KNOT'
                     : authored
                       ? QUILT_CIRCLES[authored.circle]
-                  : `QUILT ${level}`,
+                      : `QUILT ${level}`,
       sub: `CLAIM ${Math.round(this.target)} PERCENT${this.mult > 1 ? `  X${this.mult}` : ''}`,
       sub2:
         authored?.boss === 'wyrm'
@@ -791,7 +799,7 @@ class QuiltQuest implements ArcadeGameInstance {
                     ? 'WRAP ALL FIVE COLOURS'
                     : unlock
                       ? `NEW ${unlock.name}: ${unlock.tip}`
-                  : this.block.frame.name,
+                      : this.block.frame.name,
       ticks: unlock ? 160 : 100,
     }
   }
@@ -1012,9 +1020,21 @@ class QuiltQuest implements ArcadeGameInstance {
     this.blockTicks++
     this.tickPowers()
     this.movePlayer(controls)
-    if (this.campaign && this.level === QUILT_STORY_END && !this.drawing && this.dead === 0 && this.clear === 0) {
-      if (this.bossPhase === 1 && this.blockTicks % 240 === 0) this.shrinkFrame()
-      if (this.bossPhase === 2 && this.blockTicks % 24 === 0 && this.pausePin === 0) this.conveyNeedle()
+    if (
+      this.campaign &&
+      this.level === QUILT_STORY_END &&
+      !this.drawing &&
+      this.dead === 0 &&
+      this.clear === 0
+    ) {
+      if (this.bossPhase === 1 && this.blockTicks % 240 === 0)
+        this.shrinkFrame()
+      if (
+        this.bossPhase === 2 &&
+        this.blockTicks % 24 === 0 &&
+        this.pausePin === 0
+      )
+        this.conveyNeedle()
     }
     if (this.dead > 0 || this.clear > 0) return
     this.updateFuse()
@@ -1303,15 +1323,36 @@ class QuiltQuest implements ArcadeGameInstance {
     } else if (boss === 'unravel') {
       if (this.bossPhase === 1 && this.claimed >= 25) {
         this.bossPhase = 2
-        this.banner = { text: 'MOVING SEAMS', sub: 'WATCH YOUR FOOTING', ticks: 100 }
+        this.banner = {
+          text: 'MOVING SEAMS',
+          sub: 'WATCH YOUR FOOTING',
+          ticks: 100,
+        }
       } else if (this.bossPhase === 2 && this.claimed >= 50) {
         this.bossPhase = 3
         this.spawnSmall('heart')
-        for (const kind of ['bobbin', 'pincushion', 'beetle', 'fluff', 'moth', 'serpent'] as const) this.spawnSmall(kind)
-        this.banner = { text: 'WRAP THE HEART', sub: 'A POCKET UNDER 3 PERCENT', ticks: 100 }
-      } else if (this.bossPhase === 3 && wrapped.some((t) => t.kind === 'heart')) this.quiltDone(false)
+        for (const kind of [
+          'bobbin',
+          'pincushion',
+          'beetle',
+          'fluff',
+          'moth',
+          'serpent',
+        ] as const)
+          this.spawnSmall(kind)
+        this.banner = {
+          text: 'WRAP THE HEART',
+          sub: 'A POCKET UNDER 3 PERCENT',
+          ticks: 100,
+        }
+      } else if (
+        this.bossPhase === 3 &&
+        wrapped.some((t) => t.kind === 'heart')
+      )
+        this.quiltDone(false)
     } else if (boss === 'grand') {
-      this.bossPhase = 6 - this.tanglets.filter((t) => t.kind === 'grand').length
+      this.bossPhase =
+        6 - this.tanglets.filter((t) => t.kind === 'grand').length
       if (this.bossPhase === 6) this.quiltDone(false)
     } else if (split) this.quiltDone(true)
     else if (this.claimed >= this.target) this.quiltDone(false)
@@ -1533,13 +1574,20 @@ class QuiltQuest implements ArcadeGameInstance {
     for (let r = 1; r < ROWS - 1; r++)
       for (let c = 1; c < COLS - 1; c++) {
         if (this.cell(c, r) !== OPEN) continue
-        if (![...DIRS].some(([dx, dy]) =>
-          this.cell(c + dx, r + dy) === EDGE &&
-          this.cell(c + 2 * dx, r + 2 * dy) === VOID
-        )) continue
-        if ([...this.tangles, ...this.tanglets].some((t) =>
-          Math.hypot(t.x - c, t.y - r) < 3
-        )) continue
+        if (
+          ![...DIRS].some(
+            ([dx, dy]) =>
+              this.cell(c + dx, r + dy) === EDGE &&
+              this.cell(c + 2 * dx, r + 2 * dy) === VOID,
+          )
+        )
+          continue
+        if (
+          [...this.tangles, ...this.tanglets].some(
+            (t) => Math.hypot(t.x - c, t.y - r) < 3,
+          )
+        )
+          continue
         rim.push(this.idx(c, r))
       }
     if (!rim.length) return
@@ -1548,7 +1596,9 @@ class QuiltQuest implements ArcadeGameInstance {
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++) {
         if (this.cell(c, r) !== EDGE || this.island[this.idx(c, r)]) continue
-        const outside = DIRS.some(([dx, dy]) => this.cell(c + dx, r + dy) === VOID)
+        const outside = DIRS.some(
+          ([dx, dy]) => this.cell(c + dx, r + dy) === VOID,
+        )
         const open = DIRS.some(([dx, dy]) => this.cell(c + dx, r + dy) === OPEN)
         if (outside && !open) outer.push(this.idx(c, r))
       }
@@ -1558,7 +1608,8 @@ class QuiltQuest implements ArcadeGameInstance {
       this.c = edge.c
       this.r = edge.r
     }
-    for (const spark of this.sparks) if (this.cell(spark.c, spark.r) !== EDGE) this.relocateSpark(spark)
+    for (const spark of this.sparks)
+      if (this.cell(spark.c, spark.r) !== EDGE) this.relocateSpark(spark)
     this.patchCount++
     this.recount()
   }
@@ -1566,7 +1617,9 @@ class QuiltQuest implements ArcadeGameInstance {
   private conveyNeedle() {
     const sign = Math.floor(this.blockTicks / 240) % 2 ? -1 : 1
     const directions = sign > 0 ? DIRS : [...DIRS].reverse()
-    const step = directions.find(([dx, dy]) => this.cell(this.c + dx, this.r + dy) === EDGE)
+    const step = directions.find(
+      ([dx, dy]) => this.cell(this.c + dx, this.r + dy) === EDGE,
+    )
     if (step) {
       this.c += step[0]
       this.r += step[1]
@@ -1575,7 +1628,8 @@ class QuiltQuest implements ArcadeGameInstance {
 
   /** The Starlight pair briefly becomes a wrappable Knot before bursting apart. */
   private updateKnot() {
-    if (!this.campaign || this.level < 25 || this.level >= QUILT_STORY_END) return
+    if (!this.campaign || this.level < 25 || this.level >= QUILT_STORY_END)
+      return
     const knot = this.tanglets.find((t) => t.kind === 'knot')
     if (knot && this.blockTicks - (knot.born ?? 0) >= 150) {
       this.tanglets = this.tanglets.filter((t) => t !== knot)
@@ -1584,17 +1638,31 @@ class QuiltQuest implements ArcadeGameInstance {
         { x: knot.x, y: knot.y, vx: speed, vy: 0.1, trail: [] },
         { x: knot.x, y: knot.y, vx: -speed, vy: -0.1, trail: [] },
       ]
-    } else if (!knot && this.tangles.length === 2 && this.blockTicks % 360 === 0) {
+    } else if (
+      !knot &&
+      this.tangles.length === 2 &&
+      this.blockTicks % 360 === 0
+    ) {
       const first = this.tangles[0]!
       const second = this.tangles[1]!
       const reach = this.flood(this.foeSeeds(first))
       if (!this.foeSeeds(second).some((i) => reach[i])) return
       this.tangles = []
       this.tanglets.push({
-        x: first.x, y: first.y, vx: first.vx * 0.4, vy: first.vy * 0.4,
-        trail: [], small: true, kind: 'knot', born: this.blockTicks,
+        x: first.x,
+        y: first.y,
+        vx: first.vx * 0.4,
+        vy: first.vy * 0.4,
+        trail: [],
+        small: true,
+        kind: 'knot',
+        born: this.blockTicks,
       })
-      this.banner = { text: 'THE KNOT', sub: 'WRAP BEFORE IT BURSTS', ticks: 100 }
+      this.banner = {
+        text: 'THE KNOT',
+        sub: 'WRAP BEFORE IT BURSTS',
+        ticks: 100,
+      }
     }
   }
 
@@ -2203,10 +2271,16 @@ class QuiltQuest implements ArcadeGameInstance {
         if (((this.saved?.golden ?? 0) & (1 << i)) !== 0)
           drawText(g, '*', 8, 35 + i * 34, { color: RAMPS.gold[4] })
       }
-      drawText(g, this.ending ? 'A: DOUBLE STITCH UNLOCKED' : 'A/B BACK', W / 2, H - 8, {
-        align: 'center',
-        color: RAMPS.teal[4],
-      })
+      drawText(
+        g,
+        this.ending ? 'A: DOUBLE STITCH UNLOCKED' : 'A/B BACK',
+        W / 2,
+        H - 8,
+        {
+          align: 'center',
+          color: RAMPS.teal[4],
+        },
+      )
       return
     }
     drawText(g, 'QUILT QUEST', W / 2, 25, {
@@ -2233,7 +2307,9 @@ class QuiltQuest implements ArcadeGameInstance {
           : i === 1
             ? this.saved && this.saved.run.level <= QUILT_CAMPAIGN_END
               ? QUILT_CIRCLES[Math.floor((this.saved.run.level - 1) / 6)]!
-              : this.saved?.run.level === QUILT_CLEAR ? 'DOUBLE STITCH' : 'START PATCHWORK PARLOUR'
+              : this.saved?.run.level === QUILT_CLEAR
+                ? 'DOUBLE STITCH'
+                : 'START PATCHWORK PARLOUR'
             : 'VIEW FINISHED BLOCKS'
       drawText(g, detail, W / 2, y + 20, {
         align: 'center',
@@ -2339,14 +2415,17 @@ class QuiltQuest implements ArcadeGameInstance {
   /** A tanglet: a little ball of yarn with two dot eyes and a short loose end. */
   private renderTanglet(g: CanvasRenderingContext2D, t: Tangle, n: number) {
     const ramp =
-      t.kind === 'grand' ? [RAMPS.pink, RAMPS.gold, RAMPS.teal, RAMPS.leaf, RAMPS.rust][t.colour ?? 0]! :
-      t.kind === 'pincushion'
-        ? RAMPS.rust
-        : t.kind === 'bobbin'
-          ? RAMPS.gold
-          : t.kind === 'wyrm'
-            ? RAMPS.leaf
-            : YARN[(n + 2) % YARN.length]!
+      t.kind === 'grand'
+        ? [RAMPS.pink, RAMPS.gold, RAMPS.teal, RAMPS.leaf, RAMPS.rust][
+            t.colour ?? 0
+          ]!
+        : t.kind === 'pincushion'
+          ? RAMPS.rust
+          : t.kind === 'bobbin'
+            ? RAMPS.gold
+            : t.kind === 'wyrm'
+              ? RAMPS.leaf
+              : YARN[(n + 2) % YARN.length]!
     const x = OX + t.x * CELL + 2
     const y = OY + t.y * CELL + 2
     if (
@@ -2355,19 +2434,34 @@ class QuiltQuest implements ArcadeGameInstance {
       t.kind === 'moth' ||
       t.kind === 'cocoon' ||
       t.kind === 'matriarch' ||
-      t.kind === 'hole' || t.kind === 'knot' || t.kind === 'heart' || t.kind === 'grand'
+      t.kind === 'hole' ||
+      t.kind === 'knot' ||
+      t.kind === 'heart' ||
+      t.kind === 'grand'
     ) {
       const special =
-        t.kind === 'grand' ? ramp : t.kind === 'heart' ? RAMPS.pink : t.kind === 'knot' ? RAMPS.purple :
-        t.kind === 'beetle'
-          ? RAMPS.gold
-          : t.kind === 'fluff'
-            ? RAMPS.steel
-            : t.kind === 'hole'
-              ? RAMPS.rust
-              : RAMPS.pink
-      shadedOrb(g, x, y, t.kind === 'matriarch' || t.kind === 'knot' ? 7 : 4, special)
-      if (t.kind === 'knot') glow(g, x, y, 10, special[4], 0.35 + 0.25 * Math.sin(this.tick / 8))
+        t.kind === 'grand'
+          ? ramp
+          : t.kind === 'heart'
+            ? RAMPS.pink
+            : t.kind === 'knot'
+              ? RAMPS.purple
+              : t.kind === 'beetle'
+                ? RAMPS.gold
+                : t.kind === 'fluff'
+                  ? RAMPS.steel
+                  : t.kind === 'hole'
+                    ? RAMPS.rust
+                    : RAMPS.pink
+      shadedOrb(
+        g,
+        x,
+        y,
+        t.kind === 'matriarch' || t.kind === 'knot' ? 7 : 4,
+        special,
+      )
+      if (t.kind === 'knot')
+        glow(g, x, y, 10, special[4], 0.35 + 0.25 * Math.sin(this.tick / 8))
       if (t.kind === 'moth' || t.kind === 'matriarch') {
         shadedOrb(g, x - 5, y, 3, special)
         shadedOrb(g, x + 5, y, 3, special)
@@ -3006,7 +3100,10 @@ class QuiltQuest implements ArcadeGameInstance {
         ramp: RAMPS.teal,
       })
     if (this.campaign && this.level === QUILT_STORY_END && this.bossPhase === 2)
-      chips.push({ text: Math.floor(this.blockTicks / 240) % 2 ? '< SEAMS' : 'SEAMS >', ramp: RAMPS.teal })
+      chips.push({
+        text: Math.floor(this.blockTicks / 240) % 2 ? '< SEAMS' : 'SEAMS >',
+        ramp: RAMPS.teal,
+      })
     if (this.doubleStitch) chips.push({ text: 'DOUBLE', ramp: RAMPS.gold })
     if (this.clinging) chips.push({ text: 'STATIC', ramp: RAMPS.steel })
     if (this.bossPhase > 0)

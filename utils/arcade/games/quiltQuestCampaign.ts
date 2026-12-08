@@ -307,8 +307,24 @@ const NIGHT = [
     { kind: 'ellipse', cx: 45, cy: 9, rx: 6, ry: 6, fabric: 'gold' },
   ]),
   host('attic-saturn', 'RINGED PLANET', 'rust', 'purple', [
-    { kind: 'ellipse', cx: 30, cy: 27, rx: 27, ry: 7, fabric: 'gold', outline: true },
-    { kind: 'ellipse', cx: 30, cy: 23, rx: 13, ry: 13, fabric: 'rust', outline: true },
+    {
+      kind: 'ellipse',
+      cx: 30,
+      cy: 27,
+      rx: 27,
+      ry: 7,
+      fabric: 'gold',
+      outline: true,
+    },
+    {
+      kind: 'ellipse',
+      cx: 30,
+      cy: 23,
+      rx: 13,
+      ry: 13,
+      fabric: 'rust',
+      outline: true,
+    },
   ]),
   host('attic-aurora', 'AURORA', 'leaf', 'purple', [
     { kind: 'line', from: [4, 8], to: [55, 19], width: 8, fabric: 'teal' },
@@ -316,10 +332,27 @@ const NIGHT = [
   ]),
   host('attic-constellation', 'NEEDLE STARS', 'gold', 'purple', [
     { kind: 'line', from: [8, 35], to: [50, 12], width: 2, fabric: 'gold' },
-    { kind: 'dots', points: [[8, 35], [20, 28], [36, 19], [50, 12]], fabric: 'gold' },
+    {
+      kind: 'dots',
+      points: [
+        [8, 35],
+        [20, 28],
+        [36, 19],
+        [50, 12],
+      ],
+      fabric: 'gold',
+    },
   ]),
   host('attic-unravel', 'THE UNRAVEL', 'pink', 'purple', [
-    { kind: 'ellipse', cx: 30, cy: 25, rx: 22, ry: 18, fabric: 'rust', outline: true },
+    {
+      kind: 'ellipse',
+      cx: 30,
+      cy: 25,
+      rx: 22,
+      ry: 18,
+      fabric: 'rust',
+      outline: true,
+    },
     { kind: 'line', from: [12, 9], to: [47, 40], width: 3, fabric: 'gold' },
     { kind: 'line', from: [47, 9], to: [12, 40], width: 3, fabric: 'teal' },
   ]),
@@ -329,8 +362,8 @@ const CENTREPIECE = host('heirloom-centre', 'THE HEIRLOOM', 'gold', 'purple', [
   ...(['pink', 'gold', 'teal', 'leaf', 'rust'] as const).map(
     (fabric, i): PictureShape => ({
       kind: 'ellipse',
-      cx: 30 + Math.cos(i * Math.PI * 2 / 5) * 18,
-      cy: 25 + Math.sin(i * Math.PI * 2 / 5) * 17,
+      cx: 30 + Math.cos((i * Math.PI * 2) / 5) * 18,
+      cy: 25 + Math.sin((i * Math.PI * 2) / 5) * 17,
       rx: 8,
       ry: 8,
       fabric,
@@ -397,17 +430,33 @@ export function campaignBlock(level: number): CampaignBlock | null {
   return {
     ...block,
     circle,
-    picture: [QUILT_PICTURES, HOSTS, FRIENDS, SEASONS, NIGHT, [CENTREPIECE]][circle]![slot]!,
+    picture: [QUILT_PICTURES, HOSTS, FRIENDS, SEASONS, NIGHT, [CENTREPIECE]][
+      circle
+    ]![slot]!,
     frame,
     tangles: circle === 4 && !boss ? 2 : twins ? 2 : 1,
     twins: circle < 4 && twins,
     tanglets: circle === 0 && slot >= 2 && !boss ? 1 : 0,
-    bobbins: circle === 1 && !boss ? Math.min(2, 1 + Math.floor(slot / 3)) : circle >= 4 && !boss && slot === 0 ? 1 : 0,
-    pincushions: (circle === 1 && slot >= 1 && !boss) || (circle === 4 && slot === 1) ? 1 : 0,
+    bobbins:
+      circle === 1 && !boss
+        ? Math.min(2, 1 + Math.floor(slot / 3))
+        : circle >= 4 && !boss && slot === 0
+          ? 1
+          : 0,
+    pincushions:
+      (circle === 1 && slot >= 1 && !boss) || (circle === 4 && slot === 1)
+        ? 1
+        : 0,
     beetles: (circle === 2 && !boss) || (circle === 4 && slot === 2) ? 1 : 0,
-    fluff: (circle === 2 && slot >= 1 && !boss) || (circle === 4 && slot === 2) ? 1 : 0,
+    fluff:
+      (circle === 2 && slot >= 1 && !boss) || (circle === 4 && slot === 2)
+        ? 1
+        : 0,
     moths: (circle === 3 && !boss) || (circle === 4 && slot === 3) ? 1 : 0,
-    serpents: (circle === 3 && slot >= 1 && !boss) || (circle === 4 && slot === 4) ? 1 : 0,
+    serpents:
+      (circle === 3 && slot >= 1 && !boss) || (circle === 4 && slot === 4)
+        ? 1
+        : 0,
     wind: circle === 3 || circle === 5 || (circle === 4 && slot === 4),
     lace:
       circle === 3 || circle === 5
@@ -479,7 +528,7 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
   )
     return null
   if (run.level >= 7 && (s.completed & 63) !== 63) return null
-  const required = 2 ** (Math.min(run.level - 1, QUILT_STORY_END)) - 1
+  const required = 2 ** Math.min(run.level - 1, QUILT_STORY_END) - 1
   if (run.level === 31 && s.golden !== QUILT_ALL_GOLD) return null
   if ((s.completed & required) !== required) return null
   const w = s.workroom as WorkroomSave | undefined
@@ -510,9 +559,12 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
 }
 
 /** The secret frame opens only when the fifth circle is finished and all gold thimbles are earned. */
-export function quiltNextCheckpoint(level: number, golden: number): QuiltCheckpoint['level'] | null {
+export function quiltNextCheckpoint(
+  level: number,
+  golden: number,
+): QuiltCheckpoint['level'] | null {
   if (level === QUILT_CAMPAIGN_END) return QUILT_CLEAR
   if (level === QUILT_STORY_END)
     return golden === QUILT_ALL_GOLD ? 31 : QUILT_CLEAR
-  return level % 6 === 0 ? (level + 1) as QuiltCheckpoint['level'] : null
+  return level % 6 === 0 ? ((level + 1) as QuiltCheckpoint['level']) : null
 }

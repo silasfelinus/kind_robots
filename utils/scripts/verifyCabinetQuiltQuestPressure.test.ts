@@ -1134,7 +1134,11 @@ console.log(
   cut(false, false, Math.ceil(g.clothTotal * 0.25))
   assert.equal(g.bossPhase, 2, 'a large stitch enters the conveyor phase')
   freeze()
-  cut(false, false, Math.max(5, Math.ceil(g.clothTotal * (0.5 - g.claimed / 100))))
+  cut(
+    false,
+    false,
+    Math.max(5, Math.ceil(g.clothTotal * (0.5 - g.claimed / 100))),
+  )
   assert.equal(g.bossPhase, 3, 'the second phase exposes the heart')
   freeze()
   cut(true, false)
@@ -1161,10 +1165,42 @@ console.log(
   assert.equal(quiltNextCheckpoint(30, 31), 31)
   assert.equal(quiltNextCheckpoint(31, 31), QUILT_CLEAR)
   const checkpoint = { ...newQuiltCheckpoint(), level: 25 }
-  assert.ok(readQuiltCampaignSave({ v: 1, completed: 2 ** 24 - 1, golden: 15, run: checkpoint }))
+  assert.ok(
+    readQuiltCampaignSave({
+      v: 1,
+      completed: 2 ** 24 - 1,
+      golden: 15,
+      run: checkpoint,
+    }),
+  )
   const secret = { ...checkpoint, level: 31 }
-  assert.equal(readQuiltCampaignSave({ v: 1, completed: 2 ** 30 - 1, golden: 15, run: secret }), null)
-  assert.ok(readQuiltCampaignSave({ v: 1, completed: 2 ** 30 - 1, golden: 31, run: secret }))
-  assert.ok(readQuiltCampaignSave({ v: 1, completed: 2 ** 31 - 1, golden: 31, run: { ...secret, level: QUILT_CLEAR }, doubleStitch: true }))
+  assert.equal(
+    readQuiltCampaignSave({
+      v: 1,
+      completed: 2 ** 30 - 1,
+      golden: 15,
+      run: secret,
+    }),
+    null,
+  )
+  assert.ok(
+    readQuiltCampaignSave({
+      v: 1,
+      completed: 2 ** 30 - 1,
+      golden: 31,
+      run: secret,
+    }),
+  )
+  assert.ok(
+    readQuiltCampaignSave({
+      v: 1,
+      completed: 2 ** 31 - 1,
+      golden: 31,
+      run: { ...secret, level: QUILT_CLEAR },
+      doubleStitch: true,
+    }),
+  )
 }
-console.log('Quilt Quest: Starlight and secret frame checkpoint migration and unlock rules')
+console.log(
+  'Quilt Quest: Starlight and secret frame checkpoint migration and unlock rules',
+)

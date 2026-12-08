@@ -90,9 +90,7 @@ export function createOverworldGraph(
       const u = path.unlock
       if (!u || cleared(u.node, u.exit, progress)) return true
       return (
-        u.exit === 'normal' &&
-        !built(NODES.get(u.node)) &&
-        reached.has(u.node)
+        u.exit === 'normal' && !built(NODES.get(u.node)) && reached.has(u.node)
       )
     }
     // A path opens once its condition holds and the player can stand at one end of it.
@@ -116,10 +114,7 @@ export function createOverworldGraph(
   }
 
   /** Paths that `after` opens and `before` did not: the ones to draw being revealed. */
-  function newlyOpened(
-    before: MapProgress,
-    after: MapProgress,
-  ): MapPath[] {
+  function newlyOpened(before: MapProgress, after: MapProgress): MapPath[] {
     const was = new Set(openPaths(before))
     return openPaths(after).filter((p) => !was.has(p))
   }

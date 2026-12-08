@@ -1,4 +1,9 @@
-import { createOverworldGraph, type MapNode, type MapPath, type WorldMap } from '../overworldGraph'
+import {
+  createOverworldGraph,
+  type MapNode,
+  type MapPath,
+  type WorldMap,
+} from '../overworldGraph'
 import { ACTS, STAGES } from './campaign'
 
 /** Bell Road initially links the existing authored acts. Later region content
@@ -69,7 +74,13 @@ const bounded = (value: unknown) =>
     : 0
 const ids = (value: unknown) =>
   Array.isArray(value)
-    ? [...new Set(value.filter((id): id is string => typeof id === 'string' && actIds.has(id)))]
+    ? [
+        ...new Set(
+          value.filter(
+            (id): id is string => typeof id === 'string' && actIds.has(id),
+          ),
+        ),
+      ]
     : []
 
 /** V1 saves contain an act/checkpoint, not a clear ledger. Infer only the

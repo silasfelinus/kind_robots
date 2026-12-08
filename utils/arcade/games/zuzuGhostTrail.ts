@@ -29,7 +29,10 @@
 // his right shoulder, and never a smile.
 
 import { playEventCue } from '../eventCue'
-import { readGhostRoadProgress, type GhostRoadProgress } from '../ghostTrail/bellRoad'
+import {
+  readGhostRoadProgress,
+  type GhostRoadProgress,
+} from '../ghostTrail/bellRoad'
 import { drawText } from '../font'
 import {
   drawFlyingKasa,
@@ -556,7 +559,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.save = {
       v: 1,
       act: this.act.id,
-      road: { ...this.road, done: [...this.road.done], secretExits: [...this.road.secretExits] },
+      road: {
+        ...this.road,
+        done: [...this.road.done],
+        secretExits: [...this.road.secretExits],
+      },
       score: this.score,
       lives: Math.max(1, this.lives),
       weapon: this.weapon,
@@ -853,7 +860,8 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.over = true
     this.banner = { text: 'GAME OVER', ticks: 9999 }
     // The trail and relics wait for a later continue; the score does not.
-    if (this.save) this.save = { ...this.save, continued: true, road: { ...this.road } }
+    if (this.save)
+      this.save = { ...this.save, continued: true, road: { ...this.road } }
   }
 
   private moveCamera() {
@@ -1766,7 +1774,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.save = {
         v: 1,
         act: ACTS[0]!.id,
-        road: { done: [], secretExits: [], deaths: this.road.deaths, ticks: this.road.ticks },
+        road: {
+          done: [],
+          secretExits: [],
+          deaths: this.road.deaths,
+          ticks: this.road.ticks,
+        },
         score: 0,
         lives: START_LIVES,
         weapon: 'kunai',

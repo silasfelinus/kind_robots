@@ -276,6 +276,18 @@
         <p class="font-bold" role="status">
           {{ sideName }} · {{ canAct ? 'Your turn' : 'Waiting for opponent' }}
         </p>
+        <div class="flex flex-wrap gap-2 text-xs" aria-label="Battle seats">
+          <span v-for="seat in current.seats" :key="seat.id">
+            {{ seat.id === 'seat-0' ? 'White' : 'Black' }} ·
+            {{
+              seat.id === current.seatId
+                ? 'You'
+                : seat.kind === 'cpu'
+                  ? 'Computer'
+                  : 'Friend'
+            }}
+          </span>
+        </div>
         <p v-if="!orthodox" class="text-xs">
           {{ props.publicMode === 'shared' ? 'Public row' : 'Private hand' }} ·
           {{ battle.counts[color].deck }} cards in deck
@@ -297,7 +309,24 @@
             />{{ cardById(card.cardId)?.title }}
           </button>
         </div>
-        <p v-if="definition" class="text-xs">{{ definition.rules }}</p>
+        <div
+          v-if="definition"
+          class="flex items-start gap-2 rounded border p-2"
+          aria-label="Selected card details"
+        >
+          <img
+            :src="cardArt(definition.artPath)"
+            :alt="definition.title"
+            class="h-32 w-24 shrink-0 rounded object-contain"
+          />
+          <div class="min-w-0 text-xs">
+            <p class="font-bold">
+              {{ definition.title }} · {{ definition.points }} pts
+            </p>
+            <p>{{ definition.rules }}</p>
+            <p class="capitalize opacity-70">{{ definition.timing }}</p>
+          </div>
+        </div>
         <template v-if="canAct">
           <button
             v-if="!orthodox"
@@ -405,20 +434,7 @@
             Offer draw
           </button>
         </div>
-        <details class="text-xs">
-          <summary>Active effects</summary>
-          <p v-for="slot in battle.board.slots" :key="slot.instanceId">
-            {{ slot.owner === 1 ? 'White' : 'Black' }}:
-            {{ cardById(slot.cardId)?.title }} ·
-            {{
-              slot.expiresPly === null
-                ? 'Continuous'
-                : Math.max(0, slot.expiresPly - battle.board.ply) +
-                  ' half-moves'
-            }}
-          </p>
-          <p v-if="!battle.board.slots.length">None</p>
-        </details>
+        <CheckmateChaosEffectLanes v-if="!orthodox" :board="battle.board" />
         <button
           type="button"
           class="btn btn-xs"
@@ -434,6 +450,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
 import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
@@ -642,11 +659,18 @@ const definition = computed(() =>
   ),
 )
 function describePlay(play: CardPlay) {
+  const effectName = (id: string) => {
+    const slot = battle.value?.board.slots.find(
+      (entry) => entry.instanceId === id,
+    )
+    return slot ? (cardById(slot.cardId)?.title ?? slot.cardId) : 'effect'
+  }
   return (
     [
       play.targets?.squares?.map(squareName).join(', '),
-      play.replaceId ? 'Replace ' + play.replaceId : '',
-      play.retireId ? 'Retire ' + play.retireId : '',
+      play.targets?.transformTo?.toUpperCase(),
+      play.replaceId ? 'Replace ' + effectName(play.replaceId) : '',
+      play.retireId ? 'Retire ' + effectName(play.retireId) : '',
     ]
       .filter(Boolean)
       .join(' · ') || 'Play card'

@@ -454,9 +454,6 @@
             Round {{ preview.runProjection.round + 1 }}/3 ·
             {{ preview.runProjection.encounter.title }} ·
             {{ preview.runProjection.difficulty }}
-            <p v-if="preview.runProjection.encounter.scenario">
-              Scenario: {{ preview.runProjection.encounter.scenario }}
-            </p>
           </div>
           <p class="font-bold" role="status">{{ resultLabel }}</p>
           <label
@@ -470,20 +467,10 @@
             Auto-rotate</label
           >
         </div>
-        <div
-          v-if="preview.match.board.slots.length"
-          class="flex flex-wrap gap-1"
-          aria-label="Active effects"
-        >
-          <span
-            v-for="slot in preview.match.board.slots"
-            :key="slot.instanceId"
-            class="badge badge-outline badge-sm"
-          >
-            {{ slot.owner === 1 ? 'White' : 'Black' }} ·
-            {{ cardById(slot.cardId)?.title }}
-          </span>
-        </div>
+        <CheckmateChaosEffectLanes
+          :board="preview.match.board"
+          :black-label="preview.opponent === 'cpu' ? 'Black · CPU' : 'Black'"
+        />
         <template v-if="!preview.match.result">
           <div
             class="grid grid-cols-3 gap-2"
@@ -500,6 +487,7 @@
                 <button
                   type="button"
                   :disabled="preview.cpuTurn"
+                  :aria-pressed="preview.selectedCard === instance.instanceId"
                   class="overflow-hidden rounded-lg border border-base-content/20 bg-base-200 text-left"
                   :class="{
                     'ring-2 ring-primary':
@@ -570,9 +558,29 @@
             </button>
           </div>
           <template v-else>
-            <p v-if="preview.definition" class="text-sm">
-              {{ preview.definition.rules }}
-            </p>
+            <div
+              v-if="preview.definition"
+              class="flex items-start gap-2 rounded border border-base-content/20 p-2"
+              aria-label="Selected card details"
+            >
+              <img
+                v-if="!missingArt.has(preview.definition.id)"
+                :src="art.source(preview.definition.artPath)"
+                :alt="preview.definition.title"
+                class="h-32 w-24 shrink-0 rounded object-contain"
+                @error="missingArt.add(preview.definition.id)"
+              />
+              <div class="min-w-0 text-xs">
+                <p class="font-bold">
+                  {{ preview.definition.title }} ·
+                  {{ preview.definition.points }} pts
+                </p>
+                <p>{{ preview.definition.rules }}</p>
+                <p class="capitalize opacity-70">
+                  {{ preview.definition.timing }}
+                </p>
+              </div>
+            </div>
             <label
               v-if="preview.choices.length > 1"
               class="flex flex-col gap-1 text-xs"
@@ -656,6 +664,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch, onBeforeUnmount, onMounted } from 'vue'
+import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
 import { CAMPAIGNS } from '~/utils/checkmateChaos/campaigns'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'

@@ -22,7 +22,11 @@ if (
   throw new Error('Unknown CPU policy: ' + policy)
 const startSeed = Number(process.argv[6] ?? 1)
 const revision = process.argv[7] ?? 'competitive'
-if (revision !== 'original' && revision !== 'tuned' && revision !== 'competitive')
+if (
+  revision !== 'original' &&
+  revision !== 'tuned' &&
+  revision !== 'competitive'
+)
   throw new Error('Unknown CPU revision: ' + revision)
 if (
   edition !== 1 &&

@@ -213,7 +213,8 @@ export function sfNewDraftMatch(
       !['single', 'double-four'].includes(rules.capacityMode)) ||
     (rules.neglectMode !== undefined && rules.neglectMode !== 'per-seat') ||
     !['villain', 'seeded'].includes(rules.tieRule) ||
-    (rules.finaleTarget !== undefined && ![4, 6].includes(rules.finaleTarget)) ||
+    (rules.finaleTarget !== undefined &&
+      ![4, 6].includes(rules.finaleTarget)) ||
     (rules.earnedGrowth !== undefined &&
       typeof rules.earnedGrowth !== 'boolean') ||
     (rules.trainingFame !== undefined &&

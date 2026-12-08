@@ -116,16 +116,31 @@ export function sfOpponentCommand(
           )
       }
       if (lane.id === 'last-call' && player.armor < 2) score += 4
-      if (revision === 'competitive' && difficulty !== 'easy' && personality === 'engine-builder') {
+      if (
+        revision === 'competitive' &&
+        difficulty !== 'easy' &&
+        personality === 'engine-builder'
+      ) {
         const roles = view.cast[seat]?.roles ?? []
         // Convert the engine into ordinary rewards and headlines instead of
         // hoarding more gear or training beyond a usable power.
-        if (lane.id === 'training' && (player.form >= 2 || view.round >= 5)) score -= 5
-        if (lane.id === 'research' && (view.round >= 5 || view.gear.length >= 2)) score -= 4
+        if (lane.id === 'training' && (player.form >= 2 || view.round >= 5))
+          score -= 5
+        if (
+          lane.id === 'research' &&
+          (view.round >= 5 || view.gear.length >= 2)
+        )
+          score -= 4
         if (lane.id === 'networking' && roles.length >= 3) score -= 5
-        if (lane.id === 'villain' || lane.id === 'patrol' || lane.id === 'unknown') score += view.round >= 4 ? 5 : 2
+        if (
+          lane.id === 'villain' ||
+          lane.id === 'patrol' ||
+          lane.id === 'unknown'
+        )
+          score += view.round >= 4 ? 5 : 2
         if (lane.id === 'last-call' && player.armor < 3) score += 4
-        if (lane.id === 'networking' && roles.length < 2 && view.round <= 4) score += 2
+        if (lane.id === 'networking' && roles.length < 2 && view.round <= 4)
+          score += 2
         score += view.bidPowers.some((power) => power.lane === lane.id) ? 1 : 0
       }
       if (personality === 'specialist' && player.stats[lane.stat] === best)
@@ -190,7 +205,10 @@ export function sfOpponentCommand(
             ? 2
             : 1
           : 0
-    const engine = revision === 'competitive' && difficulty !== 'easy' && personality === 'engine-builder'
+    const engine =
+      revision === 'competitive' &&
+      difficulty !== 'easy' &&
+      personality === 'engine-builder'
     const spendArmor = engine ? Math.min(player.armor, 4) : armor
     const allocations: SfDraftAllocation[] = selected.map((lane, index) => ({
       id: lane.id,
@@ -201,7 +219,12 @@ export function sfOpponentCommand(
           : index === 0
             ? spend - selected.length + 1
             : 1,
-      armor: engine ? Math.floor(spendArmor / selected.length) + (index < spendArmor % selected.length ? 1 : 0) : index === 0 ? armor : 0,
+      armor: engine
+        ? Math.floor(spendArmor / selected.length) +
+          (index < spendArmor % selected.length ? 1 : 0)
+        : index === 0
+          ? armor
+          : 0,
     }))
     // Preserve a verified signature selection only when its allocation and
     // split context are unchanged. Other powers remain available on later rounds.
@@ -227,29 +250,69 @@ export function sfOpponentCommand(
       const value = (power: SfCityView['bidPowers'][number]) => {
         const bid = allocations.find((item) => item.id === power.lane)
         if (!bid) return -Infinity
-        const stat = player.stats[SF_ACTIVITY_BOARD.find((lane) => lane.id === bid.id)!.stat]
+        const stat =
+          player.stats[
+            SF_ACTIVITY_BOARD.find((lane) => lane.id === bid.id)!.stat
+          ]
         let gain: number
         switch (power.kind) {
-          case 'stat': gain = player.stats[power.value] - stat; break
-          case 'best': gain = best - power.value - stat; break
+          case 'stat':
+            gain = player.stats[power.value] - stat
+            break
+          case 'best':
+            gain = best - power.value - stat
+            break
           case 'rival': {
             const penalty = power.value
-            gain = Math.max(0, ...view.seats.filter((_, index) => index !== seat).flatMap((rival) => Object.values(rival.stats).map((value) => value - penalty))) - stat
+            gain =
+              Math.max(
+                0,
+                ...view.seats
+                  .filter((_, index) => index !== seat)
+                  .flatMap((rival) =>
+                    Object.values(rival.stats).map((value) => value - penalty),
+                  ),
+              ) - stat
             break
           }
-          case 'lean': gain = bid.tokens === 1 ? power.value : 0; break
-          case 'high-stakes': gain = bid.tokens >= 2 ? power.value : 0; break
-          case 'armor-boost': gain = Math.min(bid.armor, power.value); break
-          case 'unarmored': gain = bid.armor === 0 ? power.value : 0; break
-          case 'split': gain = allocations.length >= 2 ? power.value : 0; break
+          case 'lean':
+            gain = bid.tokens === 1 ? power.value : 0
+            break
+          case 'high-stakes':
+            gain = bid.tokens >= 2 ? power.value : 0
+            break
+          case 'armor-boost':
+            gain = Math.min(bid.armor, power.value)
+            break
+          case 'unarmored':
+            gain = bid.armor === 0 ? power.value : 0
+            break
+          case 'split':
+            gain = allocations.length >= 2 ? power.value : 0
+            break
           case 'sidekick':
-          case 'nemesis': gain = view.cast[seat]?.roles.some((role) => role.role === power.kind) ? power.value : 0; break
-          case 'threat': gain = Math.min(power.value, view.threats[power.lane]?.count ?? 0); break
-          case 'floor': gain = power.value / 2; break
+          case 'nemesis':
+            gain = view.cast[seat]?.roles.some(
+              (role) => role.role === power.kind,
+            )
+              ? power.value
+              : 0
+            break
+          case 'threat':
+            gain = Math.min(power.value, view.threats[power.lane]?.count ?? 0)
+            break
+          case 'floor':
+            gain = power.value / 2
+            break
           case 'reroll':
-          case 'double-roll': gain = 0.75; break
-          case 'crowd': gain = Math.min(1, power.value); break
-          default: gain = power.value
+          case 'double-roll':
+            gain = 0.75
+            break
+          case 'crowd':
+            gain = Math.min(1, power.value)
+            break
+          default:
+            gain = power.value
         }
         return gain - (player.credits < 3 ? power.cost * 0.5 : 0)
       }
@@ -280,32 +343,66 @@ export function sfOpponentCommand(
     }
     return result
   }
-  if (revision === 'competitive' && difficulty !== 'easy' && personality === 'engine-builder') {
+  if (
+    revision === 'competitive' &&
+    difficulty !== 'easy' &&
+    personality === 'engine-builder'
+  ) {
     if (base.type === 'training' && player.form >= 2) {
       const rizz = player.stats.rizz + (view.upgrades.rizz ?? 0)
       if (rizz < 3 && (view.cast[seat]?.roles.length ?? 0) > 0)
         return { type: 'training', stat: 'rizz' }
-      const stat = [...SF_DRAFT_STATS].filter((id) => player.stats[id] + (view.upgrades[id] ?? 0) < SF_DRAFT_STAT_CAP).sort((a, b) => {
-        const value = (id: (typeof SF_DRAFT_STATS)[number]) => player.stats[id] + (view.upgrades[id] ?? 0) + (id === 'strength' || id === 'agility' || id === 'occult' ? 2 : 0)
-        return value(b) - value(a)
-      })[0]
+      const stat = [...SF_DRAFT_STATS]
+        .filter(
+          (id) =>
+            player.stats[id] + (view.upgrades[id] ?? 0) < SF_DRAFT_STAT_CAP,
+        )
+        .sort((a, b) => {
+          const value = (id: (typeof SF_DRAFT_STATS)[number]) =>
+            player.stats[id] +
+            (view.upgrades[id] ?? 0) +
+            (id === 'strength' || id === 'agility' || id === 'occult' ? 2 : 0)
+          return value(b) - value(a)
+        })[0]
       if (stat) return { type: 'training', stat }
     }
     if (base.type === 'recruit') {
-      const offer = view.recruitment.find((item) => item.rewardId === base.rewardId)
-      const options = offer?.cards.flatMap((card) => card.roles.map((role) => {
-        const profile = SF_RELATIONSHIPS.find((item) => item.npc === card.npc)
-        const support = role === 'sidekick' || role === 'love' ? profile?.[role] : undefined
-        const value = support ? (support.gain === 'renown' ? 5 : support.gain === 'armor' ? 2 : 1) + (support.lane === 'any' ? 2 : 0) : 1
-        return { npc: card.npc, role, value }
-      })) ?? []
+      const offer = view.recruitment.find(
+        (item) => item.rewardId === base.rewardId,
+      )
+      const options =
+        offer?.cards.flatMap((card) =>
+          card.roles.map((role) => {
+            const profile = SF_RELATIONSHIPS.find(
+              (item) => item.npc === card.npc,
+            )
+            const support =
+              role === 'sidekick' || role === 'love'
+                ? profile?.[role]
+                : undefined
+            const value = support
+              ? (support.gain === 'renown'
+                  ? 5
+                  : support.gain === 'armor'
+                    ? 2
+                    : 1) + (support.lane === 'any' ? 2 : 0)
+              : 1
+            return { npc: card.npc, role, value }
+          }),
+        ) ?? []
       const pick = options.sort((a, b) => b.value - a.value)[0]
       if (pick) return { ...base, npc: pick.npc, role: pick.role }
     }
   }
-  if (revision === 'competitive' && difficulty !== 'easy' && base.type === 'last-call' && (personality === 'generalist' || personality === 'engine-builder')) {
+  if (
+    revision === 'competitive' &&
+    difficulty !== 'easy' &&
+    base.type === 'last-call' &&
+    (personality === 'generalist' || personality === 'engine-builder')
+  ) {
     const card = sfLastCallCard(base.card)
-    if (card.effect === 'morality' || card.effect === 'donate') return { ...base, accepted: base.accepted && player.morality < 0 }
+    if (card.effect === 'morality' || card.effect === 'donate')
+      return { ...base, accepted: base.accepted && player.morality < 0 }
   }
   if (base.type === 'training' && personality === 'generalist') {
     const effective = (id: (typeof SF_DRAFT_STATS)[number]) =>

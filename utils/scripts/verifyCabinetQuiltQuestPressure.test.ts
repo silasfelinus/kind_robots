@@ -26,6 +26,13 @@ import {
   pickPowerUp,
   pictureInk,
 } from '../arcade/games/quiltQuestBlocks'
+import {
+  QUILT_CAMPAIGN_END,
+  type QuiltCampaignSave,
+  campaignBlock,
+  newQuiltCheckpoint,
+  readQuiltCampaignSave,
+} from '../arcade/games/quiltQuestCampaign'
 import { RAMPS } from '../arcade/snes'
 import { type InputFrame, emptyInput } from '../arcade/types'
 
@@ -705,3 +712,97 @@ for (const seed of [1, 2, 3]) {
 }
 
 console.log('quilt quest pressure and pictures: ok')
+
+{
+  const blocks = Array.from({ length: QUILT_CAMPAIGN_END }, (_, i) => campaignBlock(i + 1)!)
+  assert.equal(new Set(blocks.map((b) => b.picture.id)).size, 12)
+  assert.deepEqual(blocks.slice(0, 6).map((b) => b.circle), Array(6).fill(0))
+  assert.deepEqual(blocks.slice(6).map((b) => b.circle), Array(6).fill(1))
+  assert.equal(blocks[5]!.boss, 'mama')
+  assert.equal(blocks[11]!.boss, 'wyrm')
+  assert.ok(blocks.slice(6).every((b) => ['hoop', 'oval'].includes(b.frame.shape)))
+  assert.equal(campaignBlock(13), null)
+  for (const b of blocks) {
+    const picture = paintPicture(b.picture)
+    assert.equal(picture.length, COLS * ROWS)
+    assert.ok(picture.every((cell) => cell > 0))
+  }
+
+  type CampaignProbe = Probe & {
+    campaign: boolean
+    menu: string | null
+    save: QuiltCampaignSave
+    bossPhase: number
+    snapped: boolean
+    scoreBoard: string | null
+    quiltDone(split: boolean): void
+  }
+  const resume = (saved?: unknown) =>
+    create({
+      rng: mulberry32(81),
+      sound,
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume: saved,
+    }) as unknown as CampaignProbe
+  const open = (g: CampaignProbe) => {
+    const down = emptyInput()
+    down.pressed.down = true
+    g.update(down)
+    const play = emptyInput()
+    play.pressed.a = true
+    g.update(play)
+  }
+  const g = resume()
+  assert.equal(g.menu, 'mode')
+  open(g)
+  assert.equal(g.campaign, true)
+  assert.equal(g.scoreBoard, null)
+  assert.equal(g.level, 1)
+  assert.deepEqual(g.save.run, newQuiltCheckpoint())
+  g.claimed = 91
+  g.quiltDone(false)
+  assert.equal(g.save.completed, 1)
+  assert.equal(g.save.golden, 1)
+  assert.equal(g.save.run.level, 1)
+  const first = readQuiltCampaignSave(g.save)
+  assert.ok(first)
+  assert.equal(readQuiltCampaignSave({ ...first, completed: 4096 }), null)
+  assert.equal(readQuiltCampaignSave({ ...first, run: { ...first.run, level: 7 } }), null)
+  for (let level = 2; level <= 6; level++) {
+    g.startLevel(level)
+    g.claimed = 85
+    g.quiltDone(level === 6)
+  }
+  assert.equal(g.save.completed, 63)
+  assert.equal(g.save.run.level, 7)
+  const continued = resume(g.save)
+  open(continued)
+  assert.equal(continued.level, 7)
+  assert.equal(continued.score, g.score)
+  assert.equal(continued.lives, g.lives)
+  assert.equal(continued.block.frame.shape, 'hoop')
+  assert.equal(continued.tanglets.length, 1)
+  continued.startLevel(8)
+  assert.equal(continued.tanglets.length, 2)
+  continued.startLevel(12)
+  assert.equal(continued.bossPhase, 1)
+  assert.equal(continued.tanglets.length, 1)
+  for (let level = 7; level <= 12; level++) {
+    continued.startLevel(level)
+    continued.claimed = 91
+    continued.snapped = true
+    continued.quiltDone(false)
+  }
+  assert.equal(continued.save.completed, 4095)
+  assert.equal(continued.save.golden, 1, 'snaps disqualify golden thimbles')
+  assert.equal(continued.save.run.level, 13)
+  assert.ok(readQuiltCampaignSave(continued.save))
+  const replay = resume(continued.save)
+  open(replay)
+  assert.equal(replay.level, 1)
+  assert.equal(replay.save.completed, 4095, 'gallery survives a replay')
+}
+
+console.log('quilt quest two-circle campaign, checkpoints and gallery: ok')

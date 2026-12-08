@@ -13,6 +13,8 @@ export interface OnlineMatchSummary {
   seats: { id: string; kind: 'human' | 'cpu'; accepted: boolean }[]
   missedActions: number
   resignedSeat: string | null
+  deckSelection?: { kind: 'starter' | 'saved'; id: string } | null
+  decksReady?: boolean
 }
 export interface OnlineRecapEntry {
   revision: number
@@ -34,6 +36,11 @@ export interface OnlineMatchView<B, C> extends OnlineMatchSummary {
 type Friend = { id: number; username: string; avatarImage?: string | null }
 export type OnlineMatchRequest =
   | { action: 'create'; game: string; opponents: (number | 'cpu')[] }
+  | {
+      action: 'select-deck'
+      id: string
+      selection: { kind: 'starter' | 'saved'; id: string }
+    }
   | { action: 'accept' | 'start' | 'resign' | 'rematch'; id: string }
   | {
       action: 'command'
@@ -216,6 +223,10 @@ export function createOnlineMatchClient<B, C>(
   function create(opponents: (number | 'cpu')[]) {
     return send({ action: 'create', game, opponents })
   }
+  function selectDeck(selection: { kind: 'starter' | 'saved'; id: string }) {
+    if (!current.value) return Promise.resolve(false)
+    return send({ action: 'select-deck', id: current.value.id, selection })
+  }
   function lifecycle(action: 'accept' | 'start' | 'resign' | 'rematch') {
     if (!current.value) return Promise.resolve(false)
     return send({ action, id: current.value.id })
@@ -272,6 +283,7 @@ export function createOnlineMatchClient<B, C>(
     open,
     create,
     lifecycle,
+    selectDeck,
     command,
     close,
   }

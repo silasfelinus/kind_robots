@@ -59,3 +59,13 @@ any capabilities are minted. Only the 160 catalog card receipts are eligible;
 admin gallery access is unchanged. Inactive or mature rows are excluded.
 The match-specific client cache is invalidated on account or match changes,
 and refreshes on polling before capabilities expire. No public art release.
+
+### Online Constructed lobby
+
+Online Battles offers a saved-deck mode alongside both draft formats. Each
+accepted participant confirms a starter or owned preset independently. Only
+that participant sees their selection; the lobby exposes shared readiness.
+The server resolves ownership again at start and retains a private deck
+snapshot for deterministic replay. The CPU uses Pawn Patrol. Existing match
+membership, revision checks, invitations, hand projections and art access
+apply. Rematches return to a fresh deck selection lobby.

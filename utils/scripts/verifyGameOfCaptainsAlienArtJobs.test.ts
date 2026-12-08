@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { ALIEN_SPECIES } from '../gameOfCaptains/alienSpecies'
+import { COLLECTOR_INCIDENTS } from '../gameOfCaptains/alienMilestones'
 import {
   COUCH_ALIEN_ART_JOB_IDS,
   COUCH_ALIEN_REDO_CANDIDATE_JOB_IDS,
@@ -12,16 +13,16 @@ assert.equal(ALIEN_SPECIES.length, 101)
 const reviewHolds = Object.entries(COUCH_ALIEN_REDO_CANDIDATE_JOB_IDS)
 assert.equal(
   entries.length,
-  85,
-  'curated 81 species and four milestone paintings',
+  102,
+  'curated 81 species, four milestone paintings and 17 collector option plates',
 )
 assert.equal(
   reviewHolds.length,
   22,
   '20 species and two milestones need visual curation',
 )
-assert.equal(new Set(entries.map(([key]) => key)).size, 85)
-assert.equal(new Set(entries.map(([, id]) => id)).size, 85)
+assert.equal(new Set(entries.map(([key]) => key)).size, 102)
+assert.equal(new Set(entries.map(([, id]) => id)).size, 102)
 assert.equal(new Set(reviewHolds.map(([, id]) => id)).size, 22)
 assert.equal(COUCH_ALIEN_REDO_CANDIDATES.length, 22)
 for (const [index, candidate] of COUCH_ALIEN_REDO_CANDIDATES.entries()) {
@@ -44,7 +45,7 @@ for (const [key, candidate] of reviewHolds) {
 for (const [key, jobId] of entries) {
   assert.ok(!originalRejects.has(jobId), `Rejected original served: ${key}`)
 }
-assert.equal(entries.length + reviewHolds.length, 107)
+assert.equal(entries.length + reviewHolds.length, 124)
 for (const species of ALIEN_SPECIES) {
   const id =
     COUCH_ALIEN_ART_JOB_IDS[species.artKey] ??
@@ -63,6 +64,18 @@ for (const threshold of [5, 12, 25, 50, 75, 100]) {
     key,
   )
 }
+// COLLECTOR-CHOICE-OUTCOMES-ROUND-1, curated 2026-12-07 PT: every option plate
+// is served except milestone-75-a, which awaits its CURATION-REDO-3 reroll.
+const OPTION_PLATE_REDO = new Set(['aliens/milestone-75-a'])
+for (const incident of COLLECTOR_INCIDENTS)
+  for (const option of incident.options) {
+    const key = incident.illustrationKey + '-' + option.id
+    assert.equal(
+      key in COUCH_ALIEN_ART_JOB_IDS,
+      !OPTION_PLATE_REDO.has(key),
+      key,
+    )
+  }
 const route = readFileSync(
   new URL(
     '../../server/api/game-of-captains/alien-art.get.ts',

@@ -213,9 +213,10 @@ console.log(
   'Space Couch wild break: 13 scenes, 32 reachable endings, unsigned launch, save and finale coda verified',
 )
 
-// Curated WILD-BREAK-ROUND-1 plates: every scene and all but the two
-// redo endings point at a DONE ArtImage; the redos fall back to the office.
-const WILD_REDO = new Set(['the-long-way-round', 'nothing-in-particular'])
+// Curated WILD-BREAK-ROUND-1 plates: every scene and every ending points at a
+// DONE ArtImage. WILD-BREAK-REDO-1 delivered the-long-way-round (2026-12-07 PT);
+// nothing-in-particular awaits its CURATION-REDO-3 reroll and falls back to the office.
+const WILD_REDO = new Set(['nothing-in-particular'])
 for (const scene of WILD_BREAK_SCENES)
   assert.ok(
     wildBreakSceneArtKey(scene.id) in COUCH_ONBOARDING_ART_IDS,

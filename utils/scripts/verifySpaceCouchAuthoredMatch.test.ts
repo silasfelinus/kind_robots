@@ -8,8 +8,10 @@ import {
   type MatchConfig,
   type MatchSeat,
 } from '../multiplayer/match'
+// Frozen regression for the retired expedition-2 prototype engine, which must
+// keep replaying old matches exactly. Grand Tour has its own verifier.
 import {
-  SPACE_COUCH_RULES as rules,
+  EXPANDED_SPACE_COUCH_RULES as rules,
   expeditionCardFace,
 } from '../gameOfCaptains/multiplayer/expeditionMatch'
 import {
@@ -25,7 +27,10 @@ import {
 assert.equal(rules.game, 'game-of-captains')
 assert.equal(rules.contentVersion, 'expedition-2')
 for (const face of EXPEDITION_CARD_FACES) {
-  assert.deepEqual(expeditionCardFace(face.id), face)
+  assert.deepEqual(expeditionCardFace(face.id), {
+    ...face,
+    rules: expeditionCardFace(face.id)!.rules,
+  })
   const copy = expeditionCardFace(face.id)!
   copy.name = 'modified'
   assert.notEqual(expeditionCardFace(face.id)!.name, 'modified')

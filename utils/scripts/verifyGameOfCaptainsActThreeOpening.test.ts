@@ -7,7 +7,10 @@ import {
 } from '../gameOfCaptains/consequenceStories'
 import { ACT_THREE_OPENING_CASES } from '../gameOfCaptains/consequenceStoriesActThreeOpening'
 import { ACT_THREE_MIDDLE_CASES } from '../gameOfCaptains/consequenceStoriesActThreeMiddle'
-import { COUCH_CONSEQUENCE_ART_IDS } from '../gameOfCaptains/consequencePaintings'
+import {
+  COUCH_CONSEQUENCE_ART_AWAITING_REDO,
+  COUCH_CONSEQUENCE_ART_IDS,
+} from '../gameOfCaptains/consequencePaintings'
 import {
   nextDestination,
   restoreVoyage,
@@ -64,11 +67,12 @@ for (const [index, missionId] of ids.entries()) {
         'unique story for every result',
       )
       narratives.add(outcome.narrative)
-      const artKey =
+      const artKey: string =
         'consequences/' + scene.id + '-' + choice.id + '-' + outcomeKey
-      assert.ok(
-        !(artKey in COUCH_CONSEQUENCE_ART_IDS),
-        'unrendered art cannot claim a delivered ID',
+      assert.equal(
+        artKey in COUCH_CONSEQUENCE_ART_IDS,
+        !COUCH_CONSEQUENCE_ART_AWAITING_REDO.has(artKey),
+        'curated outcome art is delivered unless awaiting its reroll',
       )
     }
     const after = resolveConsequence(before, choice.id)
@@ -232,7 +236,10 @@ for (const [missionIndex, missionId] of middleIds.entries()) {
       assert.ok(!middleNarratives.has(outcome.narrative))
       middleNarratives.add(outcome.narrative)
       const key = 'consequences/' + story.id + '-' + choice.id + '-' + variant
-      assert.ok(!(key in COUCH_CONSEQUENCE_ART_IDS))
+      assert.equal(
+        key in COUCH_CONSEQUENCE_ART_IDS,
+        !COUCH_CONSEQUENCE_ART_AWAITING_REDO.has(key),
+      )
     }
     const after = resolveConsequence(before, choice.id)
     assert.equal(after.phase, 'debrief')

@@ -5745,7 +5745,7 @@ class StationSweep implements ArcadeGameInstance {
     )
     const t = rider?.ride ? rider.ride.t : 0
     const open = rider
-      ? Math.max(0, Math.min(1, Math.abs(t - m.ride!.total / 2) / Math.max(2, m.ride!.total / 5) - 1))
+      ? Math.max(0, Math.min(1, Math.abs(t - rider.ride!.total / 2) / Math.max(2, rider.ride!.total / 5) - 1))
       : 0
     const gap = Math.round(open * 12)
     // The shaft's housing: a dark recess under a hazard-striped lintel.

@@ -113,3 +113,17 @@ with revision CAS, preserving other envelope keys. Check the account before
 replacing its copy; a concurrent write requires a fresh read. Only versioned
 seed/config and legal command history are persisted. Restoring never trusts a
 supplied board or economy; no permanent rewards are granted.
+
+### Direct friend-lobby entry
+
+Classic and Chess960 setup now opens the same online lobby with the selected
+format preselected. Constructed and Shared setup offers the equivalent action;
+optional Standard and Compact draft choices are preserved. This does not start
+or replace a local match, send an invitation, or change public visibility.
+
+The private launcher foundation is now implemented and has four-viewport
+Chromium evidence from #6859. Remaining cross-cutting acceptance belongs to
+the corresponding feature tasks: t-026 (live head-to-head), t-018 (scrapbook
+and achievements), t-017 (global saves/settings), t-020/t-021 (delivered art,
+full device QA), and t-022 (approved Project row and Play/public promotion).
+These obligations remain open; no release or human approval is implied.

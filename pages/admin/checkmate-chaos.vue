@@ -219,9 +219,13 @@
             Resume existing
             {{ preview.mode === '960' ? 'Chess960' : 'Classic' }}
           </button>
-          <p class="text-xs opacity-70">
-            For private friend matches, choose Online battles from the launcher.
-          </p>
+          <button
+            type="button"
+            class="btn btn-outline w-full"
+            @click="openOnline(setupMode)"
+          >
+            Play a friend online
+          </button>
         </div>
       </section>
       <section
@@ -387,7 +391,10 @@
           :public-mode="publicOnlineMode"
         />
       </section>
-      <CheckmateChaosConstructedPreview v-else-if="view === 'constructed'" />
+      <CheckmateChaosConstructedPreview
+        v-else-if="view === 'constructed'"
+        @online="openOnline"
+      />
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
       <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
@@ -595,6 +602,11 @@ function openStory(mode: 'story' | 'puzzles', resume = false) {
   story.open(mode, resume)
   view.value = 'story'
 }
+function openOnline(mode: typeof onlineMode.value) {
+  onlineMode.value = mode
+  view.value = 'online-draft'
+}
+
 function chooseMode(choice: { id: string }) {
   if (choice.id === 'online-draft') {
     view.value = 'online-draft'

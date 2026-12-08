@@ -83,9 +83,9 @@ const face = (family: string) => 'deckbuilding/cards/' + family + '-1'
 
 export const V6_STAPLES: Readonly<Record<CrewClass, V6Card>> = {
   muscle: card('v6-blade', 'Crew Blade', 'weapon', 2, face('strike'), 'attack', 3),
-  magic: card('v6-focus', 'Arcane Focus', 'spell', 2, face('focus'), 'actions', 1),
+  magic: card('v6-focus', 'Arcane Focus', 'spell', 2, face('focus'), 'attack', 2),
   support: card('v6-purse', 'Crew Purse', 'coin', 2, face('coin'), 'gold', 1),
-  wildcard: card('v6-scout', 'Quick Scout', 'spell', 2, face('scout'), 'draw', 1),
+  wildcard: card('v6-quick-scout', 'Quick Scout', 'spell', 2, face('scout'), 'draw', 1),
 }
 
 type SignatureRow = readonly [

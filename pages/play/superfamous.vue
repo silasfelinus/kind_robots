@@ -58,6 +58,7 @@
       >
         <GameAchievementStrip game="superfamous" layout="icons" />
       </div>
+      <superfamous-scrapbook v-else-if="store.screen === 'scrapbook'" />
       <superfamous-plan v-else />
     </div>
   </main>

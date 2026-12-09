@@ -171,3 +171,8 @@ assert.equal(boardStyle(settings)['--chaos-light'], '#ffffff')
 assert.equal(pieceLabel('k', { k: '♚' }, settings), 'k')
 assert.notEqual(settingsDeviceKey(21), settingsDeviceKey(22))
 assert.equal(settingsDeviceKey(10), settingsDeviceKey(null))
+
+assert.equal(settings.music, true)
+assert.equal(settings.effects, true)
+assert.equal(parseChaosSettings({ version: 1, music: false }).music, false)
+assert.equal(parseChaosSettings({ version: 1, effects: false }).effects, false)

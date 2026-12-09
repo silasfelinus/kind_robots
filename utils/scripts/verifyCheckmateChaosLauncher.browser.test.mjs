@@ -23,6 +23,7 @@ const entry = [
   "import CardReview from '~/components/checkmate-chaos/checkmate-chaos-card-review.vue'",
   "import { createCollection } from '~/utils/checkmateChaos/collection'",
   "import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'",
+  "import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'",
   "import { STARTER_DECKS } from '~/utils/checkmateChaos/cards'",
   "import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'",
   "import { constructedTurns } from '~/utils/checkmateChaos/constructedMatch'",
@@ -48,6 +49,8 @@ const entry = [
   "app.component('GameHeaderPin', { render: () => h('span', 'Header pin fixture') })",
   'const constructed = useCheckmateChaosConstructedPreviewStore(pinia)',
   'const classic = useCheckmateChaosPreviewStore(pinia)',
+  'const sound = useCheckmateChaosSoundStore(pinia)',
+  'window.__musicActive = () => sound.musicActive',
   "if (guestFixture) { constructed.restoreLocal(); classic.restoreLocal(); window.__guestMode = mode => constructed.openMode(mode); window.__guestStarter = () => { constructed.savedWhiteDeck = 'foreign'; constructed.savedBlackDeck = 'foreign'; constructed.useDraft = true }; window.__guestClassic = mode => { classic.start(mode); classic.select(100); classic.select(68); return classic.handoff }; window.__guestClassicState = () => ({ mode: classic.mode, handoff: classic.handoff, turn: classic.game?.position.t }); window.__guestDecks = () => STARTER_DECKS.map(deck => deck.cards) }",
   "window.__mate = () => { const run = constructed.run; const turn = [...constructedTurns(run.match)].find(turn => !turn.card && !turn.discardIds?.length && applySoloRunCommand(run, { kind: 'turn', turn }).stage === 'reward'); if (!turn) throw Error('No opening mate that awards a reward'); return { from: squareName(turn.move.from), to: squareName(turn.move.to), pawn: turn.pawnSquare == null ? null : squareName(turn.pawnSquare) } }",
   'window.__runStatus = () => ({ stage: constructed.run?.stage, ply: constructed.match?.board.ply, result: constructed.match?.result, message: constructed.message })',
@@ -573,6 +576,9 @@ try {
       await page.getByLabel('Piece style').selectOption('letters')
       await page.getByLabel('Show square coordinates').uncheck()
       await page.getByLabel('Larger pieces').check()
+      await page.getByLabel('Music', { exact: true }).uncheck()
+      await page.getByLabel('Sound effects').uncheck()
+      assert.equal(await page.evaluate(() => window.__musicActive()), false)
       await page.reload()
       await button('Settings').click()
       assert.equal(await page.getByLabel('Board skin').inputValue(), 'contrast')
@@ -582,7 +588,15 @@ try {
         false,
       )
       assert.equal(await page.getByLabel('Larger pieces').isChecked(), true)
+      assert.equal(
+        await page.getByLabel('Music', { exact: true }).isChecked(),
+        false,
+      )
+      assert.equal(await page.getByLabel('Sound effects').isChecked(), false)
+      await page.getByLabel('Music', { exact: true }).check()
+      await page.getByLabel('Sound effects').check()
       await back()
+      assert.equal(await page.evaluate(() => window.__musicActive()), true)
       await button('Continue').click()
       await boardFits('.chaos-board')
       const styledBoard = page.locator('.chaos-board')
@@ -684,6 +698,8 @@ try {
       await back()
       await button('Settings').click()
       await page.getByLabel('Board skin').selectOption('jackpot')
+      await page.getByLabel('Music', { exact: true }).uncheck()
+      await page.getByLabel('Sound effects').uncheck()
       await button('Check account progress').click()
       await page
         .getByText('Local matches and settings saved to account.', {
@@ -717,6 +733,11 @@ try {
       await button('Continue').waitFor()
       await button('Settings').click()
       assert.equal(await page.getByLabel('Board skin').inputValue(), 'jackpot')
+      assert.equal(
+        await page.getByLabel('Music', { exact: true }).isChecked(),
+        false,
+      )
+      assert.equal(await page.getByLabel('Sound effects').isChecked(), false)
       await back()
       await button('Adventures').click()
       await mode('roguelite').click()

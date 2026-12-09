@@ -136,7 +136,8 @@ export async function parseArcadeCloudSave(
     return validSpectrumCloudSave(raw) ? raw : null
   const preference = cabinetPreferenceField(game)
   if (preference) {
-    const { readCabinetPreference } = await import('../../utils/arcade/cabinetPreferences')
+    const { readCabinetPreference } =
+      await import('../../utils/arcade/cabinetPreferences')
     return readCabinetPreference(preference, raw)
   }
   if (masteryGameForKey(game)) {

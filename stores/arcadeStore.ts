@@ -1091,7 +1091,11 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     return readCabinetPreference(field, campaignCopies.value[key])?.value
   }
 
-  function recordAccountPreference(game: string, field: CabinetPreferenceField, value: unknown): boolean {
+  function recordAccountPreference(
+    game: string,
+    field: CabinetPreferenceField,
+    value: unknown,
+  ): boolean {
     const key = cabinetPreferenceKey(game, field)
     if (!import.meta.client || plumberOwner() === 'guest' || !key) return false
     const owner = selectCampaignOwner()
@@ -1104,7 +1108,11 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
 
   /** Whether this player has already watched (or skipped) a game's opening. */
   function openingSeen(game: string): boolean {
-    if (import.meta.client && plumberOwner() !== 'guest' && cabinetPreferenceKey(game, 'opening'))
+    if (
+      import.meta.client &&
+      plumberOwner() !== 'guest' &&
+      cabinetPreferenceKey(game, 'opening')
+    )
       return accountPreference(game, 'opening') === true
     return readPrefs().openings?.[game] === true
   }
@@ -1128,9 +1136,15 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
 
   /** The difficulty to start this cabinet's next game at: the last choice, else normal. */
   function difficultyFor(game: string): ArcadeDifficulty {
-    if (import.meta.client && plumberOwner() !== 'guest' && cabinetPreferenceKey(game, 'difficulty')) {
+    if (
+      import.meta.client &&
+      plumberOwner() !== 'guest' &&
+      cabinetPreferenceKey(game, 'difficulty')
+    ) {
       const value = accountPreference(game, 'difficulty')
-      return ARCADE_DIFFICULTIES.includes(value as ArcadeDifficulty) ? value as ArcadeDifficulty : 'normal'
+      return ARCADE_DIFFICULTIES.includes(value as ArcadeDifficulty)
+        ? (value as ArcadeDifficulty)
+        : 'normal'
     }
     return difficulties.value[game] ?? 'normal'
   }
@@ -1217,7 +1231,11 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
 
   /** The style a cabinet draws in: its own override, else the player's arcade-wide choice. */
   function styleFor(game: string): RenderStyle {
-    if (import.meta.client && plumberOwner() !== 'guest' && cabinetPreferenceKey(game, 'style')) {
+    if (
+      import.meta.client &&
+      plumberOwner() !== 'guest' &&
+      cabinetPreferenceKey(game, 'style')
+    ) {
       const value = accountPreference(game, 'style')
       return isRenderStyle(value) ? value : renderStyle.value
     }

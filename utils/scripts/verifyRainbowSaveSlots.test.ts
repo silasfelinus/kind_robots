@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { sanitizeSaves, withSave } from '../arcade/saves'
-import { CABINET_PREFERENCE_FIELDS, MASTERY_GAMES, cabinetPreferenceKey, cabinetPreferenceField, isCampaignCloudKey } from '../arcade/campaignCloudKeys'
+import {
+  CABINET_PREFERENCE_FIELDS,
+  MASTERY_GAMES,
+  cabinetPreferenceKey,
+  cabinetPreferenceField,
+  isCampaignCloudKey,
+} from '../arcade/campaignCloudKeys'
 import { readCabinetPreference } from '../arcade/cabinetPreferences'
 import { parseArcadeCloudSave } from '../../server/utils/arcadeSaveCodec'
-import { CampaignSlotCloud, type SlotCopy } from '../../stores/helpers/campaignSlotCloud'
+import {
+  CampaignSlotCloud,
+  type SlotCopy,
+} from '../../stores/helpers/campaignSlotCloud'
 import {
   RAINBOW_SAVE_GAME,
   RAINBOW_SLOT_COUNT,
@@ -143,7 +152,11 @@ console.log(
 )
 
 async function verifyPreferences() {
-  const keys = MASTERY_GAMES.flatMap((game) => CABINET_PREFERENCE_FIELDS.map((field) => cabinetPreferenceKey(game, field)!))
+  const keys = MASTERY_GAMES.flatMap((game) =>
+    CABINET_PREFERENCE_FIELDS.map((field) =>
+      cabinetPreferenceKey(game, field)!,
+    ),
+  )
   assert.equal(new Set(keys).size, keys.length)
   for (const key of keys) {
     assert.ok(key.length <= 40 && isCampaignCloudKey(key))
@@ -156,21 +169,36 @@ async function verifyPreferences() {
   const difficulty = cabinetPreferenceKey('quilt-quest', 'difficulty')!
   const style = cabinetPreferenceKey('quilt-quest', 'style')!
   const opening = cabinetPreferenceKey('quilt-quest', 'opening')!
-  assert.deepEqual(await parseArcadeCloudSave(difficulty, { v: 1, value: 'hard' }), { v: 1, value: 'hard' })
-  assert.deepEqual(await parseArcadeCloudSave(style, { v: 1, value: null }), { v: 1, value: null })
-  assert.equal(await parseArcadeCloudSave(opening, { v: 1, value: 'true' }), null)
+  assert.deepEqual(
+    await parseArcadeCloudSave(difficulty, { v: 1, value: 'hard' }),
+    { v: 1, value: 'hard' },
+  )
+  assert.deepEqual(await parseArcadeCloudSave(style, { v: 1, value: null }), {
+    v: 1,
+    value: null,
+  })
+  assert.equal(
+    await parseArcadeCloudSave(opening, { v: 1, value: 'true' }),
+    null,
+  )
   const remote = new Map<string, SlotCopy>()
   let tick = 1000
   const device = () => {
     const cache = new Map<string, unknown>()
     return new CampaignSlotCloud({
       read: (owner, key) => cache.get(owner + ':' + key),
-      write: (owner, key, copy) => { cache.set(owner + ':' + key, copy) },
+      write: (owner, key, copy) => {
+        cache.set(owner + ':' + key, copy)
+      },
       get: async (token, key) => remote.get(token + ':' + key) ?? null,
       put: async (token, key, save, revision) => {
         const id = token + ':' + key
         assert.equal(revision, remote.get(id)?.revision ?? null)
-        const copy = { save, revision: (revision ?? 0) + 1, updatedAt: new Date(++tick).toISOString() }
+        const copy = {
+          save,
+          revision: (revision ?? 0) + 1,
+          updatedAt: new Date(++tick).toISOString(),
+        }
         remote.set(id, copy)
         return copy
       },
@@ -178,7 +206,8 @@ async function verifyPreferences() {
       now: () => ++tick,
     })
   }
-  const first = device(), second = device()
+  const first = device(),
+    second = device()
   first.select('alice')
   first.record('alice', 'alice', difficulty, { v: 1, value: 'hard' })
   await first.sync('alice', 'alice', difficulty)
@@ -202,7 +231,9 @@ async function verifyPreferences() {
   await second.sync('alice', 'alice', style)
   await first.sync('alice', 'alice', style)
   assert.deepEqual(first.load('alice', style), { v: 1, value: null })
-  console.log('Arcade preferences: allowlisted independent records, two-device restoration and account isolation')
+  console.log(
+    'Arcade preferences: allowlisted independent records, two-device restoration and account isolation',
+  )
 }
 void verifyPreferences().catch((error) => {
   console.error(error)

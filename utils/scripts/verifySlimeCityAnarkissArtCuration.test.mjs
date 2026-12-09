@@ -110,7 +110,8 @@ test('ANARKISS round 3 redesign is curated per slot against the current art', ()
       assert.ok(
         wiredAt(entry.asset, entry.currentImageId) ||
           wiredAt(entry.asset, designPass[entry.asset]),
-        entry.asset + ' must keep its current painting (or its design-pass repaint)',
+        entry.asset +
+          ' must keep its current painting (or its design-pass repaint)',
       )
       assert.ok(
         !manifest.includes(': ' + entry.imageId + ','),
@@ -140,7 +141,8 @@ test('ANARKISS round 5 palettes are curated per slot against the live art', () =
       assert.ok(
         wiredAt(entry.asset, entry.currentImageId) ||
           wiredAt(entry.asset, designPass[entry.asset]),
-        entry.asset + ' must keep its live painting (or its design-pass repaint)',
+        entry.asset +
+          ' must keep its live painting (or its design-pass repaint)',
       )
       assert.ok(
         !manifest.includes(': ' + entry.imageId + ','),

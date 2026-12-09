@@ -62,8 +62,20 @@ export type CartLine = {
    * `lever`, and a jump from the cart that bonks it throws the switch (a
    * second bonk throws it back). A cart that reaches the fork, `rails[0]`,
    * with the switch thrown follows these rails until they rejoin the line.
+   * A `weighed` fork (Cottongear Coaster) has no lever: a cart that reaches
+   * it carrying a rider in Ballast Boots takes the lower track, and one that
+   * rides light (empty, or a rider without the boots or in the air) stays on
+   * the line.
    */
-  switch?: { lever: RailPoint; rails: RailPoint[] }
+  switch?: { lever?: RailPoint; weighed?: true; rails: RailPoint[] }
+  /**
+   * More weighed forks along the line (Cottongear Coaster's five-fork Test),
+   * west to east, each a lower track that leaves the line at `rails[0]` and
+   * rejoins it at its last point. Each is decided on its own as the cart
+   * reaches it: a booted rider aboard drops it onto the lower track, and a
+   * rider in the air (or no boots, or no rider) keeps it on the line.
+   */
+  forks?: { rails: RailPoint[] }[]
 }
 
 export type CartSnag = {
@@ -71,6 +83,8 @@ export type CartSnag = {
   kind: 'bough' | 'hanging'
   line: number
   lower?: true
+  /** On the lower track of the line's weighed fork `fork` (`forks` index). */
+  fork?: number
 }
 
 /** The rail's row at a (fractional) column, between the polyline's points. */
@@ -2326,6 +2340,176 @@ const ROOTCELLAR_CELLARS = [
   '########################################################################..................................#####.................................................###############################################################################################################################################################################################################################################www##########################################################################################################..............................................................##################################################################################################################################################',
 ]
 
+/**
+ * 4-3 Cottongear Coaster's yard (GEN2-WORLDS.md 4-3), east of the Gen-1 spine
+ * (stage code 4-2, map node 4-3). Ballast Boots wait on a prize shelf over
+ * the midway. The Cotton Line's fork is weighed, not switched: a car that
+ * reaches it carrying a booted rider drops onto the lower track through the
+ * roofed maintenance tunnel, and a car that rides light climbs to the broken
+ * loop, whose snapped-off upper rail holds the Golden Gear over the apex.
+ * Cottongear Station is the mid checkpoint; the Sugar Line runs on to the
+ * goal valve.
+ */
+export const COTTONGEAR_SPINE = 379
+const cotton = (local: number) => COTTONGEAR_SPINE + local
+const COTTONGEAR_YARD_COLS = 330
+const COTTONGEAR_FLOOR = 21
+/** The prize shelf: a one-way shelf over the midway holding the boots. */
+export const COTTONGEAR_SHELF = {
+  from: cotton(10),
+  to: cotton(13),
+  row: 18,
+  boots: { col: cotton(11), row: 17 },
+} as const
+/** The Cotton Line: boarding, the weighed fork, the broken loop, station. */
+export const COTTONGEAR_LINE: CartLine = {
+  rails: [
+    { col: cotton(40), row: 21 },
+    { col: cotton(46), row: 21 },
+    { col: cotton(66), row: 15 },
+    { col: cotton(80), row: 15 },
+    { col: cotton(92), row: 10 },
+    { col: cotton(100), row: 7 },
+    { col: cotton(108), row: 7 },
+    { col: cotton(116), row: 10 },
+    { col: cotton(128), row: 11 },
+    { col: cotton(140), row: 11 },
+    { col: cotton(150), row: 21 },
+    { col: cotton(158), row: 21 },
+  ],
+  speed: 1.2,
+  switch: {
+    weighed: true,
+    rails: [
+      { col: cotton(80), row: 15 },
+      { col: cotton(88), row: 19 },
+      { col: cotton(140), row: 19 },
+      { col: cotton(150), row: 21 },
+    ],
+  },
+}
+/**
+ * The five-fork Test (GEN2-WORLDS.md 4-3): five weighed forks along the Sugar
+ * Line's high run, taken at speed. Each fork's sign points at its clear
+ * track; a snag waits on the other. `heavy` forks are cleared by sitting the
+ * car down in Ballast Boots (a hanging bough sweeps the line above); light
+ * forks by jumping as the car reaches the fork, so it rides the line over a
+ * bough lying across the lower track.
+ */
+export const COTTONGEAR_FORK_TEST = {
+  forks: [206, 222, 238, 254, 270].map(cotton),
+  heavy: [true, false, true, true, false],
+  line: 13,
+  low: 17,
+} as const
+const sugarFork = (col: number) => ({
+  rails: [
+    { col, row: COTTONGEAR_FORK_TEST.line },
+    { col: col + 3, row: COTTONGEAR_FORK_TEST.low },
+    { col: col + 10, row: COTTONGEAR_FORK_TEST.low },
+    { col: col + 13, row: COTTONGEAR_FORK_TEST.line },
+  ],
+})
+/** The Sugar Line: Cottongear Station, the five-fork Test, the goal. */
+export const COTTONGEAR_SUGAR_LINE: CartLine = {
+  rails: [
+    { col: cotton(190), row: 21 },
+    { col: cotton(196), row: 21 },
+    { col: cotton(204), row: COTTONGEAR_FORK_TEST.line },
+    { col: cotton(288), row: COTTONGEAR_FORK_TEST.line },
+    { col: cotton(296), row: 21 },
+    { col: cotton(300), row: 21 },
+  ],
+  speed: 1.7,
+  forks: COTTONGEAR_FORK_TEST.forks.map(sugarFork),
+}
+/** The Test's snags: on the line over heavy forks, low under light ones. */
+export const COTTONGEAR_FORK_SNAGS: readonly CartSnag[] =
+  COTTONGEAR_FORK_TEST.forks.map((col, fork) =>
+    COTTONGEAR_FORK_TEST.heavy[fork]
+      ? { col: col + 6, kind: 'hanging' as const, line: 1 }
+      : { col: col + 6, kind: 'bough' as const, line: 1, fork },
+  )
+/** The maintenance tunnel: a roof over the lower track, tokens and a heart. */
+export const COTTONGEAR_TUNNEL = {
+  from: cotton(90),
+  to: cotton(138),
+  roof: [14, 15],
+  tokens: [94, 100, 106, 112, 118, 124, 130].map(cotton),
+  heart: { col: cotton(115), row: 18 },
+} as const
+/**
+ * The broken loop: its upper rail snapped off west of the apex. A jump from
+ * a light car at the apex (`window`) lands on it; it runs east past the
+ * Golden Gear and ends in a drop to the station.
+ */
+export const COTTONGEAR_LOOP = {
+  ledge: { row: 3, from: cotton(102), to: cotton(162) },
+  gear: { col: cotton(106), row: 2 },
+  window: { from: cotton(98), to: cotton(110) },
+} as const
+/** Cottongear Station, mid-course: the checkpoint between the two lines. */
+export const COTTONGEAR_STATION = {
+  from: cotton(158),
+  to: cotton(189),
+  checkpoint: { col: cotton(166), row: 20 },
+  /** Ballast Boots for the Test, on the platform before the Sugar Line. */
+  boots: { col: cotton(186), row: 20 },
+} as const
+export const COTTONGEAR_GOAL = { col: cotton(322), row: 20 } as const
+
+/** Ground under the yard: the midway, the station and the goal platform. */
+function cottongearFloor(col: number): number | null {
+  if (col < cotton(40)) return COTTONGEAR_FLOOR
+  if (col >= COTTONGEAR_STATION.from && col <= COTTONGEAR_STATION.to)
+    return COTTONGEAR_FLOOR
+  if (col >= cotton(300)) return COTTONGEAR_FLOOR
+  return null
+}
+
+function cottongearYardRows(): string[] {
+  const grid = Array.from({ length: 24 }, () =>
+    Array.from({ length: COTTONGEAR_YARD_COLS }, () => '.'),
+  )
+  const put = (col: number, row: number, glyph: string) => {
+    grid[row]![col - COTTONGEAR_SPINE] = glyph
+  }
+  for (let col = cotton(0); col < cotton(COTTONGEAR_YARD_COLS); col++) {
+    const top = cottongearFloor(col)
+    if (top !== null) for (let row = top; row < 24; row++) put(col, row, '#')
+  }
+  const shelf = COTTONGEAR_SHELF
+  for (let col = shelf.from; col <= shelf.to; col++) put(col, shelf.row, '=')
+  put(shelf.boots.col, shelf.boots.row, '5')
+  for (const col of [4, 8, 16, 20, 24, 30, 34].map(cotton)) put(col, 19, 'o')
+  const tunnel = COTTONGEAR_TUNNEL
+  for (let col = tunnel.from; col <= tunnel.to; col++)
+    for (const row of tunnel.roof) put(col, row, '#')
+  for (const col of tunnel.tokens) put(col, 18, 'o')
+  put(tunnel.heart.col, tunnel.heart.row, '+')
+  const { ledge, gear } = COTTONGEAR_LOOP
+  for (let col = ledge.from; col <= ledge.to; col++) put(col, ledge.row, '=')
+  put(gear.col, gear.row, '*')
+  for (const col of [116, 128, 140, 152].map(cotton))
+    put(col, ledge.row - 1, 'o')
+  // Token trails on the open rails, at a rider's chest.
+  const ride = (line: CartLine, cols: number[]) => {
+    for (const col of cols)
+      put(col, Math.floor(railRowAt(line.rails, col + 0.5)) - 1, 'o')
+  }
+  ride(COTTONGEAR_LINE, [50, 56, 62, 70, 76, 120, 132].map(cotton))
+  ride(COTTONGEAR_SUGAR_LINE, [198, 202, 286, 290].map(cotton))
+  const station = COTTONGEAR_STATION
+  put(station.checkpoint.col, station.checkpoint.row, 'K')
+  put(station.boots.col, station.boots.row, '5')
+  for (const col of [176, 180, 184].map(cotton)) put(col, 19, 'o')
+  for (const col of [306, 310, 314].map(cotton)) put(col, 19, 'o')
+  put(COTTONGEAR_GOAL.col, COTTONGEAR_GOAL.row, 'G')
+  return grid.map((line) => line.join(''))
+}
+
+const COTTONGEAR_YARD = cottongearYardRows()
+
 /** The Gen-1 castle spine of 3-4, before the wings are let in. */
 const CONSERVATORY_SPINE: readonly string[] = [
   '..............................................................................................................................................................................................................................................................................................................................................................................................................................................',
@@ -3894,6 +4078,16 @@ export const WORLD_FOUR: StageDef[] = [
     code: '4-2',
     name: 'Cottongear Coaster',
     autoScroll: { from: 310, to: 364, speed: 1.15 },
+    cartLines: [COTTONGEAR_LINE, COTTONGEAR_SUGAR_LINE],
+    snags: [...COTTONGEAR_FORK_SNAGS],
+    cartStations: [
+      {
+        from: cotton(160),
+        to: cotton(174),
+        row: 21,
+        name: 'COTTONGEAR STATION',
+      },
+    ],
     rows: [
       '...........................................................................................................................................................................................................................................................................................................................................................................................',
       '...........................................................................................................................................................................................................................................................................................................................................................................................',
@@ -3903,7 +4097,7 @@ export const WORLD_FOUR: StageDef[] = [
       '...........................................................................................................................................................................................................................................................................................................................................................................................',
       '...........................................................................................................................................................................................................................................................................................................................................................................................',
       '...........................................................................................................................................................................................................................................................................................................................................................................................',
-      '.........................................................................................................................................................................................................*...............................................................................................................oooo..............................................................',
+      '.........................................................................................................................................................................................................o...............................................................................................................oooo..............................................................',
       '.......................................................................................................................................................................................................====..................oooo.......................................................................ooo................................................................................',
       '...................................................................................................................................................................................................ooo...................................................................................................................====..............................................................',
       '.............................................................................................................................................................................................................................====..........................................................................................................................................................',
@@ -3915,11 +4109,11 @@ export const WORLD_FOUR: StageDef[] = [
       '...................##############.........................................................r........K.......................BBB..................ooo............................................................................j.......................######................############..........#################################################################.......................',
       '...............######################..................................##################################..................BBB........................BB...BBB.....................................===.................BBBBBBBBBBBBBBB.............====######................############......#####################################################################.......................',
       '...............######################..........########..P...P..#########################################..................BBB..................BBB.......................#>>>>>>>>>>#.............................===.................................######........###################################################################################################...................',
-      '..@.........#########################..r.......########.........#########################################..r...............ooo............................................############........................................j........................######..r.....###################################################################################################..............G....',
+      '..@.........#########################..r.......########.........#########################################..r...............ooo............................................############........................................j........................######..r.....###################################################################################################...................',
       '#######################################################.........#############################################################################...................###########################################################################################################################################################################################################################',
       '#######################################################.........#############################################################################...................###########################################################################################################################################################################################################################',
       '#######################################################.........#############################################################################...................###########################################################################################################################################################################################################################',
-    ],
+    ].map((line, row) => line + COTTONGEAR_YARD[row]!),
   },
   {
     code: '4-3',
@@ -7626,11 +7820,133 @@ export const LAMPLIGHT_RAPIDS: StageDef = {
   rows: lamplightRows(),
 }
 
+// Gen-2 node 4-2 is a new fairground course (GEN2-WORLDS.md 4-2), distinct
+// from the Gen-1 stage code 4-2 (Cottongear Coaster, now node 4-3).
+export const STRONGMAN_NODE_ID = '4-2'
+const STRONGMAN_COLS = 340
+const STRONGMAN_FLOOR = 21
+/** Ballast Boots wait on the midway's first stall. */
+export const STRONGMAN_BOOTS = { col: 12, row: 20 } as const
+/** The midway belts: west-running conveyors the boots stride straight across. */
+export const STRONGMAN_BELTS = [
+  { from: 30, to: 69, dir: '<' },
+  { from: 226, to: 249, dir: '<' },
+  { from: 256, to: 275, dir: '>' },
+] as const
+/**
+ * The strongman stage: a raised boardwalk whose cracked boards break under a
+ * Ballast Boots slam, dropping her into the under-stage basement. Its east
+ * end climbs back up through a one-way hatch, so the basement is optional.
+ */
+export const STRONGMAN_STAGE = {
+  left: 90,
+  right: 170,
+  deck: 15,
+  cracked: [110, 111, 112],
+  steps: [
+    { from: 84, to: 85, top: 19 },
+    { from: 87, to: 88, top: 17 },
+  ],
+  basement: { from: 92, to: 168, top: 16, bottom: 20 },
+  stairs: [
+    { from: 160, to: 161, top: 20 },
+    { from: 163, to: 164, top: 19 },
+  ],
+  hatch: [162, 163, 164, 165, 166],
+} as const
+/** The weigh-in tent: the mid checkpoint under a striped canvas roof. */
+export const STRONGMAN_TENT = {
+  from: 192,
+  to: 212,
+  roof: 14,
+  checkpoint: 202,
+} as const
+/**
+ * The tallest high-striker: its bell tops a mast too high for a plain jump.
+ * Springstep from the Thermos at its foot banks the boots in the reserve and
+ * clears the last leap to the Golden Gear.
+ */
+export const STRONGMAN_STRIKER = {
+  springstep: 277,
+  low: { from: 280, to: 282, row: 17 },
+  high: { from: 287, to: 289, row: 13 },
+  mast: { cols: [294, 295], top: 7, bottom: 16 },
+  gear: { col: 294, row: 6 },
+} as const
+const STRONGMAN_GOLEMS = [78, 180, 240, 262] as const
+
+function strongmanRows(): string[] {
+  const grid: string[][] = Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: STRONGMAN_COLS }, () =>
+      row >= STRONGMAN_FLOOR ? '#' : '.',
+    ),
+  )
+  const put = (col: number, row: number, glyph: string) => {
+    grid[row]![col] = glyph
+  }
+  const fill = (
+    from: number,
+    to: number,
+    top: number,
+    bottom: number,
+    glyph: string,
+  ) => {
+    for (let row = top; row <= bottom; row++)
+      for (let col = from; col <= to; col++) put(col, row, glyph)
+  }
+  for (const belt of STRONGMAN_BELTS)
+    fill(belt.from, belt.to, STRONGMAN_FLOOR, STRONGMAN_FLOOR, belt.dir)
+  const stage = STRONGMAN_STAGE
+  for (const step of stage.steps) fill(step.from, step.to, step.top, 20, '#')
+  fill(stage.left, stage.right, stage.deck, 20, '#')
+  const { basement } = stage
+  fill(basement.from, basement.to, basement.top, basement.bottom, '.')
+  for (const stair of stage.stairs)
+    fill(stair.from, stair.to, stair.top, basement.bottom, '#')
+  for (const col of stage.cracked) put(col, stage.deck, 'c')
+  for (const col of stage.hatch) put(col, stage.deck, '=')
+  for (let col = basement.from + 2; col < stage.stairs[0].from; col += 3)
+    put(col, 19, 'o')
+  put(140, 20, '+')
+  const tent = STRONGMAN_TENT
+  fill(tent.from, tent.to, tent.roof, tent.roof, 'B')
+  for (let col = tent.from + 3; col < tent.to - 2; col += 4) put(col, 18, 'o')
+  put(tent.checkpoint, 20, 'K')
+  const striker = STRONGMAN_STRIKER
+  fill(striker.low.from, striker.low.to, striker.low.row, striker.low.row, '=')
+  fill(
+    striker.high.from,
+    striker.high.to,
+    striker.high.row,
+    striker.high.row,
+    '=',
+  )
+  for (const col of striker.mast.cols)
+    fill(col, col, striker.mast.top, striker.mast.bottom, 'B')
+  put(striker.springstep, 20, '1')
+  put(striker.gear.col, striker.gear.row, '*')
+  for (let col = 36; col <= 64; col += 4) put(col, 18, 'o')
+  for (let col = 96; col <= 160; col += 8) put(col, 13, 'o')
+  for (const col of STRONGMAN_GOLEMS) put(col, 20, 'j')
+  for (let col = 8; col <= 11; col++) put(col, 17, 'o')
+  put(2, 20, '@')
+  put(STRONGMAN_BOOTS.col, STRONGMAN_BOOTS.row, '5')
+  put(STRONGMAN_COLS - 5, 20, 'G')
+  return grid.map((line) => line.join(''))
+}
+
+export const STRONGMAN_ALLEY: StageDef = {
+  code: '4-alley',
+  name: 'Strongman Alley',
+  rows: strongmanRows(),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
   [KELPGLASS_NODE_ID, KELPGLASS_SHALLOWS],
   [WINDFALL_NODE_ID, WINDFALL_RIDGE],
+  [STRONGMAN_NODE_ID, STRONGMAN_ALLEY],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -7695,6 +8011,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   KELPGLASS_SHALLOWS.code,
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
+  STRONGMAN_ALLEY.code,
 ]
 
 export function stageWorld(code: string): number {

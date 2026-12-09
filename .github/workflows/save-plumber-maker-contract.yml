@@ -42,6 +42,8 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberCiderHouse.test.ts'
       - 'utils/scripts/savePlumberCiderHouseRoute.ts'
       - 'utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberStrongmanAlley.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberCottongear.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberLowTide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberVentSlalom.test.ts'
       - 'utils/scripts/savePlumberVentSlalomRoute.ts'
@@ -147,6 +149,10 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCiderHouse.test.ts
       - name: Verify Kelpglass Shallows real-input swim course
         run: npx tsx utils/scripts/verifyCabinetSavePlumberKelpglass.test.ts
+      - name: Verify Strongman Alley Ballast Boots belts, basement and striker Gear
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberStrongmanAlley.test.ts
+      - name: Verify Cottongear Coaster weighed fork, maintenance tunnel and loop Gear
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberCottongear.test.ts
       - name: Verify Kelpglass Shallows Low Tide Wildwater drain, fish bounces and Pearl
         run: npx tsx utils/scripts/verifyCabinetSavePlumberLowTide.test.ts
       - name: Verify Kelpglass Shallows cork-crab vent current slalom Test

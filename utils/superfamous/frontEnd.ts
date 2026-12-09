@@ -53,7 +53,7 @@ export const SF_MENU: SfMenuEntry[] = [
     title: 'Daily Quests',
     blurb: 'Daily, weekly and evergreen',
     icon: 'kind-icon:calendar',
-    state: 'planned',
+    state: 'ready',
   },
   {
     id: 'achievements',

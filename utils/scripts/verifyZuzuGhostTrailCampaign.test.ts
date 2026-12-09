@@ -915,6 +915,60 @@ console.log(
   assert.equal(reload.over, false)
   assert.equal(reload.score, 1234)
   assert.equal(reload.save?.act, ACTS[1]!.id)
+  press(reload, 'left')
+  const cursorSave = readSave(reload.save)!
+  assert.equal(cursorSave.road?.cursor, ACTS[0]!.id)
+  assert.equal(cursorSave.act, ACTS[1]!.id)
+  const cursorReload = mapRun(cursorSave)
+  for (let i = 0; i < 25; i++) cursorReload.update(emptyInput())
+  press(cursorReload, 'a')
+  assert.equal(cursorReload.roadNode, ACTS[0]!.id)
+  assert.equal(cursorReload.save?.score, 1234)
+  assert.equal(
+    readSave({
+      ...cursorSave,
+      road: { ...cursorSave.road, cursor: BELL_SPECIAL_ID },
+    })?.road?.cursor,
+    undefined,
+  )
+
+  const final = ACTS.at(-1)!
+  const finish = mapRun({
+    ...cursorSave,
+    act: final.id,
+    road: {
+      done: ACTS.slice(0, -1).map((act) => act.id),
+      secretExits: [],
+      deaths: 3,
+      ticks: 120,
+    },
+  })
+  for (let i = 0; i < 25; i++) finish.update(emptyInput())
+  press(finish, 'a')
+  finish.road.done.push(final.id)
+  finish.advance()
+  const completed = readSave(finish.save)!
+  assert.equal(completed.act, final.id)
+  assert.ok(completed.road?.done.includes(final.id))
+  assert.equal(completed.tier, 1)
+  const explore = mapRun(completed)
+  for (let i = 0; i < 25; i++) explore.update(emptyInput())
+  press(explore, 'a')
+  assert.equal(explore.roadNode, final.id)
+  press(explore, 'start')
+  assert.equal(explore.roadNode, BELL_ROAD[0]!.nodes[0]!.id)
+  press(explore, 'right')
+  press(explore, 'a')
+  assert.equal(explore.scoreBoard, null)
+  explore.gameOver()
+  assert.equal(explore.save?.act, final.id)
+  assert.ok(explore.save?.road?.done.includes(final.id))
+  const nextTier = mapRun(explore.save)
+  for (let i = 0; i < 25; i++) nextTier.update(emptyInput())
+  press(nextTier, 'b')
+  assert.equal(nextTier.save?.tier, 2)
+  assert.equal(nextTier.save?.act, ACTS[0]!.id)
+  assert.deepEqual(nextTier.save?.road?.done, [])
 }
 console.log(
   'Ghost Trail: interactive Bell Road locks, revisits, frontier save and reload',

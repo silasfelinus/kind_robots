@@ -1,3 +1,4 @@
+import type { PublicMove } from './publicMoveLog'
 import type { MatchRules } from '../multiplayer/match'
 import { CATALOG_VERSION } from './cards'
 import {
@@ -45,6 +46,7 @@ export type OnlinePublicBattleView = {
   mode: OnlinePublicMode
   match: {
     board: VariantState
+    publicMoves?: PublicMove[]
     hand: CardInstance[]
     counts: Record<Color, { hand: number; deck: number }>
     result: PublicResult | null
@@ -162,6 +164,7 @@ function publicRulesFor(
         mode: state.mode,
         match: {
           board,
+          publicMoves: state.mode === 'shared' ? shared?.publicMoves ?? [] : (state.chess.publicMoves ?? []).map(move => ({ ...move })),
           hand,
           counts: { 1: { ...count }, [-1]: { ...count } },
           result:
@@ -183,6 +186,7 @@ function publicRulesFor(
                 deckCount: view.match.counts[1].deck,
                 discard: [],
                 revision: view.match.board.ply,
+                publicMoves: view.match.publicMoves ?? [],
               },
               'normal',
             )

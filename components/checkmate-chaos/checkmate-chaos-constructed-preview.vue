@@ -467,6 +467,7 @@
             Auto-rotate</label
           >
         </div>
+        <CheckmateChaosMoveLog :moves="preview.match.publicMoves" />
         <CheckmateChaosEffectLanes
           :board="preview.match.board"
           :black-label="preview.opponent === 'cpu' ? 'Black · CPU' : 'Black'"
@@ -664,6 +665,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch, onBeforeUnmount, onMounted } from 'vue'
+import CheckmateChaosMoveLog from './checkmate-chaos-move-log.vue'
 import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
 import { CAMPAIGNS } from '~/utils/checkmateChaos/campaigns'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'

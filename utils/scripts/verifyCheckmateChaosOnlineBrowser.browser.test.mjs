@@ -286,6 +286,10 @@ try {
         .getByRole('region', { name: 'Black effects' })
         .waitFor()
       await move('e2', 'e4')
+      await page.getByTestId('chaos-move-history').getByText('Move history · 1').waitFor()
+      await page.getByTestId('chaos-move-history').locator('summary').click()
+      await page.getByTestId('chaos-move-history').getByText('e2 → e4', { exact: false }).waitFor()
+      await page.getByTestId('chaos-move-history').locator('summary').click()
       await page
         .getByText('White · Waiting for opponent', { exact: true })
         .waitFor()
@@ -296,7 +300,9 @@ try {
       await fitBoard()
       await verifyArt(22)
       await page.getByText('Black · Your turn', { exact: true }).waitFor()
+      await page.getByTestId('chaos-move-history').getByText('Move history · 1').waitFor()
       await move('e7', 'e5')
+      await page.getByTestId('chaos-move-history').getByText('Move history · 2').waitFor()
       await page
         .getByText('Black · Waiting for opponent', { exact: true })
         .waitFor()

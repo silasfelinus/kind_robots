@@ -1,13 +1,13 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import type { SignaturePowerId } from '~/utils/cometAcademy/specialPowers'
-import { sfValidateCityDraft } from '~/utils/superfamous/citySave'
 import { sfNewLegacyRun, sfLegacyView } from '~/utils/superfamous/legacyRun'
 import {
   SF_LEGACY_SAVE_KEY,
   sfAppendLegacySave,
   sfNewLegacySave,
   sfParseLegacySave,
+  sfValidateLegacyDraft,
   type SfLegacySave,
 } from '~/utils/superfamous/legacySave'
 import type { SfLegacyRun } from '~/utils/superfamous/legacyRun'
@@ -89,7 +89,7 @@ export const useSuperfamousLegacyStore = defineStore(
 
     function saveDraft(value: unknown) {
       if (!journal.value || !run.value || unreadable.value) return false
-      const draft = sfValidateCityDraft(value, run.value.game, 1)
+      const draft = sfValidateLegacyDraft(value, run.value)
       if (!draft && value !== null) return false
       if (draft) journal.value = { ...journal.value, draft }
       else {

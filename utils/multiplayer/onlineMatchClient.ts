@@ -184,14 +184,18 @@ export function createOnlineMatchClient<B, C>(
   function restartPolling() {
     if (timer) clearInterval(timer)
     if (!initialized || disposed) return
-    timer = setInterval(() => {
-      void refresh()
-    }, options.live?.value ? 1500 : 6000)
+    timer = setInterval(
+      () => {
+        void refresh()
+      },
+      options.live?.value ? 1500 : 6000,
+    )
   }
-  if (options.live) watch(options.live, () => {
-    restartPolling()
-    void refresh()
-  })
+  if (options.live)
+    watch(options.live, () => {
+      restartPolling()
+      void refresh()
+    })
   function onReturn() {
     if (options.live?.value && initialized && !disposed) void refresh()
   }

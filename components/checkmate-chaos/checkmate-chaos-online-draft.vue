@@ -38,8 +38,19 @@
         <input v-model="live" type="checkbox" class="checkbox checkbox-xs" />
         Live head-to-head
       </label>
-      <span v-if="live && account" class="text-xs" role="status" data-testid="chaos-live-connection">
-        {{ connection === 'connected' ? 'Server connected' : connection === 'reconnecting' ? 'Reconnecting to server…' : 'Checking connection…' }}
+      <span
+        v-if="live && account"
+        class="text-xs"
+        role="status"
+        data-testid="chaos-live-connection"
+      >
+        {{
+          connection === 'connected'
+            ? 'Server connected'
+            : connection === 'reconnecting'
+              ? 'Reconnecting to server…'
+              : 'Checking connection…'
+        }}
       </span>
       <span v-if="busy" role="status">Contacting server…</span>
     </header>
@@ -70,7 +81,10 @@
       >
         Create private match
       </button>
-      <p class="text-xs">Live play checks for committed turns every 1.5 seconds. Turn it off to continue asynchronously; the same match and invitation remain valid.</p>
+      <p class="text-xs">
+        Live play checks for committed turns every 1.5 seconds. Turn it off to
+        continue asynchronously; the same match and invitation remain valid.
+      </p>
       <h3 class="font-bold">Your matches</h3>
       <p v-if="!inbox.length">No matches in this format yet.</p>
       <button

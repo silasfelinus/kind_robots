@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto'
 import { createError } from 'h3'
 import type prisma from './prisma'
-type ReviewDb = typeof prisma
 import {
   reviewInput,
   reviewReceipts,
   REVIEW_PREFIX,
   type ReviewReceipt,
 } from '../../utils/checkmateChaos/adminReview'
+type ReviewDb = typeof prisma
 
 export function reviewAllowed(auth: {
   isAdmin: boolean

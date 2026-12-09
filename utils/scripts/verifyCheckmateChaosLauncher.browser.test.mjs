@@ -159,7 +159,9 @@ const serviceBundle = await build({
   bundle: true,
   platform: 'node',
   format: 'esm',
-  banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(process.cwd() + '/package.json');" },
+  banner: {
+    js: "import { createRequire } from 'node:module'; const require = createRequire(process.cwd() + '/package.json');",
+  },
   write: false,
 })
 const {

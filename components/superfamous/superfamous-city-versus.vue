@@ -914,6 +914,7 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
+import { useQuestStore } from '~/stores/questStore'
 import { useSuperfamousLegacyStore } from '~/stores/superfamousLegacyStore'
 import KrChoiceHand from '~/components/narrative/kr-choice-hand.vue'
 import { SF_LEGACY_NODES } from '~/utils/superfamous/legacyRun'
@@ -985,6 +986,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ exit: [] }>()
 const legacyStore = useSuperfamousLegacyStore()
+const quests = useQuestStore()
 const legacyView = computed(() => (props.legacy ? legacyStore.view : null))
 const showTeam = ref(false)
 const showPower = ref(false)
@@ -1564,6 +1566,23 @@ function apply(event: SfCityEvent): boolean {
   if (!props.legacy)
     journal.value.events.push(JSON.parse(JSON.stringify(event)) as SfCityEvent)
   save()
+  // Only accepted live actions count, never replay or CPU commands.
+  if (event.type === 'command' && event.seat === 0) {
+    if (event.command.type === 'seal')
+      quests.record('superfamous', 'bid-sealed')
+    if (event.command.type === 'recruit' && event.command.npc)
+      quests.record('superfamous', 'npc-recruited')
+  }
+  if (event.type === 'advance') {
+    quests.record('superfamous', 'round-completed')
+    if (city.value.match.phase === 'done') {
+      quests.record('superfamous', 'act-completed')
+      if (city.value.finale?.stopped)
+        quests.record('superfamous', 'villain-stopped')
+      if (props.legacy && legacyView.value?.ending)
+        quests.record('superfamous', 'career-completed')
+    }
+  }
   return true
 }
 function leave() {

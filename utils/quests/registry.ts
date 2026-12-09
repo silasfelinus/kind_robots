@@ -9,6 +9,7 @@ import { PROM_QUESTS } from './books/cometCityAcademy'
 import { TACTICS_QUESTS } from './books/everyVillainTactics'
 import { TAROT_QUESTS } from './books/tarotStudio'
 import { SPACE_COUCH_QUESTS } from './books/gameOfCaptains'
+import { SUPERFAMOUS_QUESTS } from './books/superfamous'
 import type { QuestBook } from './types'
 
 const books: QuestBook[] = [
@@ -18,6 +19,7 @@ const books: QuestBook[] = [
   TAROT_QUESTS,
   SPACE_COUCH_QUESTS,
   DEEPHEART_QUESTS,
+  SUPERFAMOUS_QUESTS,
 ]
 
 export const QUEST_BOOKS: Readonly<Record<string, QuestBook>> =

@@ -3033,6 +3033,7 @@ const userForArcade = useUserStore()
 watch(
   () => [userForArcade.authenticatedUserId, userForArcade.token] as const,
   ([owner], [previousOwner]) => {
+    void store.flushPending()
     if (owner !== previousOwner) {
       releaseInterruptedInput()
       void boot()

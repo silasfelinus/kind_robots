@@ -187,7 +187,9 @@ import {
   initialsFromUsername,
   MAX_PENDING_SCORES,
   PENDING_FLUSH_BATCH,
+  pendingScoreStorageKey,
   sanitizePending,
+  scoreAccountMatches,
   shouldRetryScore,
   type PendingArcadeScore,
 } from '../arcade/leaderboard'
@@ -693,6 +695,16 @@ function scriptedInput(tick: number): InputFrame {
   }
   // The flush batch stays under the server's 6-per-minute rate limit.
   assert.ok(PENDING_FLUSH_BATCH < 6)
+  assert.equal(pendingScoreStorageKey(null), 'kr-arcade-pending')
+  assert.notEqual(pendingScoreStorageKey(21), pendingScoreStorageKey(null))
+  assert.notEqual(pendingScoreStorageKey(21), pendingScoreStorageKey(22))
+  assert.equal(scoreAccountMatches(undefined, 21), true)
+  assert.equal(scoreAccountMatches(null, null), true)
+  assert.equal(scoreAccountMatches(null, 21), false)
+  assert.equal(scoreAccountMatches(21, null), false)
+  assert.equal(scoreAccountMatches(21, 22), false)
+  assert.equal(scoreAccountMatches(21, 21), true)
+  assert.equal(scoreAccountMatches('21', 21), false)
 
   const row = (id: number): PendingArcadeScore => ({
     id,

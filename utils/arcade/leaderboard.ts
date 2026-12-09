@@ -27,7 +27,22 @@ export type HallOfFameEntry = {
   plays: number
 }
 
-/** Most pending scores kept per browser; the oldest drop off first. */
+/** Unowned legacy scores stay guest-only; never attribute them to an account. */
+export function pendingScoreStorageKey(owner: number | null): string {
+  return owner === null
+    ? 'kr-arcade-pending'
+    : `kr-arcade-pending-${owner}`
+}
+
+/** An optional expectation guards attribution, never grants identity. */
+export function scoreAccountMatches(
+  expected: unknown,
+  authenticated: number | null,
+): boolean {
+  return expected === undefined || expected === authenticated
+}
+
+/** Most pending scores kept per player on a device; the oldest drop off first. */
 export const MAX_PENDING_SCORES = 25
 
 /** Uploads per flush: stays under the server's 6-per-minute rate limit. */

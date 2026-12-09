@@ -97,8 +97,7 @@ function drivePressroom(run: PlumberRun) {
   pressroom.enterArena(run)
   assert.equal(run.boss?.name, 'Old Pulpjaw')
   assert.equal(pressroom.fightPulpjaw(run).valveHits, 3)
-  for (let i = 0; i < 400 && run.mode === 'play'; i++)
-    pressroom.frame(run)
+  for (let i = 0; i < 400 && run.mode === 'play'; i++) pressroom.frame(run)
 }
 
 let run = resumeAdventure({

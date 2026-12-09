@@ -5,16 +5,20 @@ export const encounterId = (id: string) => 'encounter:' + id
 export const encounterFor = (id: string) =>
   V6_ENCOUNTERS.find((entry) => encounterId(entry.id) === id)
 
-/** Three independent piles per layer, with its boss buried in one. */
+/** Seed a match-sized selection from the full bestiary, not the entire catalog. */
 export function seedDungeon(
   shuffle: (ids: string[]) => string[],
+  seats: number,
 ): DungeonLayer[] {
+  if (!Number.isInteger(seats) || seats < 2 || seats > 4)
+    throw new Error('Invalid dungeon seat count.')
   return V6_DUNGEON.map((layer) => {
     const boss = layer.monsters.find((entry) => entry.boss)!
-    const cards = shuffle([
-      ...layer.monsters.filter((entry) => !entry.boss).map((entry) => entry.id),
-      ...layer.encounters.map(encounterId),
-    ])
+    const monsters = shuffle(
+      layer.monsters.filter((entry) => !entry.boss).map((entry) => entry.id),
+    ).slice(0, seats + 1)
+    const encounters = shuffle(layer.encounters.map(encounterId)).slice(0, 2)
+    const cards = shuffle([...monsters, ...encounters])
     const piles: DungeonLayer = [[], [], []]
     cards.forEach((id, index) => piles[index % 3]!.push(id))
     const pile = piles[Number(shuffle(['0', '1', '2'])[0])]!

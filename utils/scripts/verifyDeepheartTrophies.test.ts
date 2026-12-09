@@ -170,11 +170,31 @@ for (const seats of [2, 3, 4]) {
     const boss = V6_DUNGEON[index]!.monsters.find((enemy) => enemy.boss)!
     const pile = piles.find((cards) => cards.includes(boss.id))!
     assert.ok(pile.indexOf(boss.id) >= Math.floor(pile.length / 2))
-    assert.equal(
-      new Set(piles.flat()).size,
-      V6_DUNGEON[index]!.monsters.length + V6_ENCOUNTERS.length,
+    const cards = piles.flat()
+    const encounters = cards.filter((id) => id.startsWith('encounter:'))
+    const monsters = cards.filter((id) => !id.startsWith('encounter:'))
+    assert.equal(cards.length, seats + 4)
+    assert.equal(new Set(cards).size, cards.length)
+    assert.equal(encounters.length, 2)
+    assert.equal(monsters.length, seats + 2)
+    assert.ok(
+      encounters.every((id) =>
+        V6_ENCOUNTERS.some((encounter) => id === 'encounter:' + encounter.id),
+      ),
     )
+    assert.ok(
+      monsters.every((id) =>
+        V6_DUNGEON[index]!.monsters.some((enemy) => enemy.id === id),
+      ),
+    )
+    assert.ok(piles.every((cards) => cards.length > 0))
+    assert.ok(piles.some((cards) => !cards[0]!.startsWith('encounter:')))
   }
+  assert.deepEqual(v6.create(config).dungeonLayers, state.dungeonLayers)
+  assert.notDeepEqual(
+    v6.create({ ...config, seed: config.seed + 1 }).dungeonLayers,
+    state.dungeonLayers,
+  )
   assert.ok(
     !JSON.stringify(v6.playerView(state, 'p0')).includes('dungeonLayers'),
   )
@@ -368,6 +388,32 @@ for (const seats of [2, 3, 4]) {
   assert.equal(updated.deck!.attack, 2)
   assert.equal(updated.deck!.zones.hand.length, 6)
   assert.equal(updated.freeTrash, 1)
+
+  // A full deck can pay to retire an owned card outside the hand.
+  state = dungeonRewardFixture(config)
+  const capped = state.players.find((player) => player.id === actor)!
+  capped.deck = v6Deck.create(actor, 5, Array(15).fill('v6-blade'))
+  capped.deck = v6Deck.grant(capped.deck, [
+    { resource: 'gold', amount: 3 },
+    { resource: 'attack', amount: enemy.hp },
+  ])
+  const buried = capped.deck.zones.draw[0]!
+  assert.ok(
+    !v6.legalActions(state, actor).some((action) => action.type === 'fight'),
+  )
+  move({ type: 'trash', id: buried.id })
+  const freed = state.players.find((player) => player.id === actor)!.deck!
+  assert.equal(deckSize(freed), 14)
+  assert.equal(freed.gold, 2)
+  assert.ok(freed.zones.removed.some((card) => card.id === buried.id))
+  assert.ok(
+    !v6.legalActions(state, actor).some((action) => action.type === 'trash'),
+  )
+  move({ type: 'fight', id: enemy.id })
+  assert.equal(
+    deckSize(state.players.find((player) => player.id === actor)!.deck!),
+    15,
+  )
 
   // A full deck can use an already-earned spell trash to make room for a prize.
   state = dungeonRewardFixture(config)

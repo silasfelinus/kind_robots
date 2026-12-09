@@ -340,7 +340,10 @@ function create(config: MatchConfig): DelveState {
       0,
       rare,
     )
-    state.dungeonLayers = seedDungeon((ids) => shuffle(state, ids))
+    state.dungeonLayers = seedDungeon(
+      (pool) => shuffle(state, pool),
+      ids.length,
+    )
     fillMarket(state)
     startDepth(state)
     return state
@@ -378,6 +381,14 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
       .playable(cards)
       .map((id) => ({ type: 'play', id }))
     const size = deckSize(cards)
+    const trashTargets = size >= capacity ? ownedCards(cards) : cards.zones.hand
+    const canTrash =
+      size > 1 &&
+      ((!player.trashedThisTurn && cards.gold >= 1) ||
+        (player.freeTrash ?? 0) > 0)
+    const trashActions: DelveCommand[] = canTrash
+      ? trashTargets.map((card) => ({ type: 'trash', id: card.id }))
+      : []
     if (player.magicOffer?.length) {
       const rewards: DelveCommand[] =
         size < capacity && cards.gold >= (player.magicPrice ?? 0)
@@ -389,14 +400,8 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
           rewards.push({ type: 'spell-trash', id: card.id })
         if (size > 1 && (v6Card(card.family)?.burnGold ?? 0) > 0)
           rewards.push({ type: 'burn', id: card.id })
-        if (
-          size > 1 &&
-          ((!player.trashedThisTurn && cards.gold >= 1) ||
-            (player.freeTrash ?? 0) > 0)
-        )
-          rewards.push({ type: 'trash', id: card.id })
       }
-      return [...rewards, { type: 'decline-magic' }]
+      return [...rewards, ...trashActions, { type: 'decline-magic' }]
     }
     if (size > 1 && cards.spellTrash)
       for (const card of cards.zones.hand)
@@ -424,16 +429,11 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
     }
     if (size > 1) {
       for (const card of cards.zones.hand) {
-        if (
-          (!player.trashedThisTurn && cards.gold >= 1) ||
-          (player.freeTrash ?? 0) > 0
-        )
-          actions.push({ type: 'trash', id: card.id })
         if ((v6Card(card.family)?.burnGold ?? 0) > 0)
           actions.push({ type: 'burn', id: card.id })
       }
     }
-    return [...actions, { type: 'end' }]
+    return [...actions, ...trashActions, { type: 'end' }]
   }
   if (cards.phase === 'play')
     return [
@@ -614,7 +614,7 @@ function apply(
     state.classOffers &&
     (command.type === 'trash' || command.type === 'burn')
   ) {
-    const card = cards.zones.hand.find((entry) => entry.id === command.id)!
+    const card = ownedCards(cards).find((entry) => entry.id === command.id)!
     const next = engine.remove(cards, command.id)
     if (command.type === 'trash') {
       if ((player.freeTrash ?? 0) > 0)
@@ -1077,7 +1077,7 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
           : -1
     }
     if (action.type === 'trash' || action.type === 'burn') {
-      const card = own.hand.find((entry) => entry.id === action.id)!
+      const card = own.collection.find((entry) => entry.id === action.id)!
       const size = own.collection.length
       const definition = v6Card(card.family)
       const strength = v6Deck

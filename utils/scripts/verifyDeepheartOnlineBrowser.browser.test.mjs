@@ -22,7 +22,7 @@ const entry = [
   "import { DEEPHEART_COMPETITIVE_RULES, DEEPHEART_V6_COMPETITIVE_RULES } from '~/utils/deepheart/deckbuilding/competitiveDelve'",
   "import { dungeonRewardFixture } from '~/utils/scripts/deepheartDungeonFixture'",
   "import { v6Deck } from '~/utils/deepheart/deckbuilding/v6Crew'",
-  "function merchantFixture(config) { const state = dungeonRewardFixture(config); const actor = DEEPHEART_V6_COMPETITIVE_RULES.activeSeats(state)[0]; const player = state.players.find(entry => entry.id === actor); state.stock[state.market[0]] = 1; player.deck = v6Deck.create(actor, config.seed, ['v6-blade', 'v6-purse', 'v6-ash-oracle', 'v6-rune-scribe', 'v6-old-buckler']); player.deck = v6Deck.grant(player.deck, [{ resource: 'gold', amount: 15 }, { resource: 'buys', amount: 1 }]); return state }",
+  "function merchantFixture(config) { const state = dungeonRewardFixture(config); const actor = DEEPHEART_V6_COMPETITIVE_RULES.activeSeats(state)[0]; const player = state.players.find(entry => entry.id === actor); state.stock[state.market[0]] = 1; player.deck = v6Deck.create(actor, config.seed, location.search.includes('full=1') ? Array(15).fill('v6-blade') : ['v6-blade', 'v6-purse', 'v6-ash-oracle', 'v6-rune-scribe', 'v6-old-buckler']); player.deck = v6Deck.grant(player.deck, [{ resource: 'gold', amount: 15 }, { resource: 'buys', amount: 1 }]); return state }",
   "const rules = location.search.includes('merchant=1') ? { ...DEEPHEART_V6_COMPETITIVE_RULES, create: merchantFixture } : location.search.includes('reward=1') ? { ...DEEPHEART_V6_COMPETITIVE_RULES, create: dungeonRewardFixture } : location.search.includes('v6=1') ? DEEPHEART_V6_COMPETITIVE_RULES : DEEPHEART_COMPETITIVE_RULES",
   'const rows = new Map()',
   'const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list() { return [...rows.values()].map(row => structuredClone(row)) } }',
@@ -377,6 +377,29 @@ try {
       )
       await page.screenshot({
         path: path.join(out, width + '-merchant-actions.png'),
+      })
+      await page.goto('https://deepheart.test/?v6=1&merchant=1&full=1')
+      await page.getByRole('button', { name: 'Create expedition' }).click()
+      await page.getByRole('button', { name: 'Start match' }).click()
+      await deckCount(15)
+      assert.equal(await basic.isDisabled(), true)
+      const manage = page.getByTestId('dh-deck-manage')
+      await inside(manage, 'full deck management')
+      assert.equal(await manage.locator('option').count(), 16)
+      await manage.selectOption({ index: 15 })
+      const retire = shopActions.getByRole('button', {
+        name: 'Trash selected 1g',
+      })
+      await inside(retire, 'full deck paid retirement')
+      await retire.click()
+      await deckCount(14)
+      assert.equal(await gold(), 14)
+      await basic.click()
+      await deckCount(15)
+      assert.equal(await basic.isDisabled(), true)
+      assert.equal(await retire.count(), 0)
+      await page.screenshot({
+        path: path.join(out, width + '-full-deck.png'),
       })
       await page.goto('https://deepheart.test/?v6=1&reward=1')
       await page.getByRole('button', { name: 'Create expedition' }).click()

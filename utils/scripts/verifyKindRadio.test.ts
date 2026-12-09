@@ -540,6 +540,35 @@ for (const speaker of ['agnes', 'juniper', 'remy']) {
   assert.ok(grannySpeakers.has(speaker))
 }
 
+const cabaret = (RADIO_STUDIO_SEEDS_BY_FAMILY.superfamous ?? []).filter(
+  (entry) => entry.station === 'empty-room-cabaret',
+)
+assert.equal(cabaret.filter((entry) => entry.kind === 'song').length, 8)
+const cabaretScenes = cabaret.filter((entry) => entry.kind === 'segment')
+assert.equal(cabaretScenes.length, 6)
+assert.equal(new Set(cabaretScenes.map((entry) => entry.segmentType)).size, 4)
+const cabaretSpeakers = new Set<string>()
+for (const entry of cabaretScenes) {
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      cabaretSpeakers.add(line.speaker)
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+for (const speaker of ['remy', 'fen', 'agnes', 'juniper']) {
+  assert.ok(cabaretSpeakers.has(speaker))
+}
+for (const station of radioStudioStations('superfamous')) {
+  const rotation = (RADIO_STUDIO_SEEDS_BY_FAMILY.superfamous ?? []).filter(
+    (entry) => entry.station === station.id,
+  )
+  assert.ok(rotation.filter((entry) => entry.kind === 'song').length >= 8)
+  const scenes = rotation.filter((entry) => entry.kind === 'segment')
+  assert.ok(scenes.length >= 4)
+  assert.ok(new Set(scenes.map((entry) => entry.segmentType)).size >= 3)
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

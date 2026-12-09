@@ -52,6 +52,12 @@
               : 'Checking connection…'
         }}
       </span>
+      <span
+        v-if="live && current && (current.status === 'playing' || current.status === 'lobby') && current.seats.some(seat => seat.id !== current.seatId && seat.kind === 'human')"
+        class="text-xs"
+        role="status"
+        data-testid="chaos-peer-presence"
+      >{{ connection !== 'connected' || !current.presence ? 'Opponent presence unknown' : current.presence.some(seat => seat.recent) ? 'Opponent active recently' : 'Opponent not seen recently' }}</span>
       <span v-if="busy" role="status">Contacting server…</span>
     </header>
     <p v-if="error" role="alert" class="text-sm text-warning">{{ error }}</p>

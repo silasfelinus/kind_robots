@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createError } from 'h3'
-import type { PrismaClient } from '../../prisma/generated/prisma/client'
+import type prisma from './prisma'
+type ReviewDb = typeof prisma
 import {
   reviewInput,
   reviewReceipts,
@@ -52,7 +53,7 @@ function requireReviewAdmin(auth: ReviewActor) {
 }
 
 export async function listCardReviews(
-  db: Pick<PrismaClient, 'todo'>,
+  db: Pick<ReviewDb, 'todo'>,
   auth: ReviewActor,
 ) {
   requireReviewAdmin(auth)
@@ -68,7 +69,7 @@ export async function listCardReviews(
 }
 
 export async function writeCardReview(
-  db: Pick<PrismaClient, '$transaction'>,
+  db: Pick<ReviewDb, '$transaction'>,
   auth: ReviewActor,
   input: unknown,
 ) {

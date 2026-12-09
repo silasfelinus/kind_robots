@@ -595,16 +595,28 @@ try {
               )
             }
           }
-          await page.getByTestId('chaos-peer-presence').getByText('Opponent active recently').waitFor({ timeout: 10000 })
-          await peer.getByTestId('chaos-peer-presence').getByText('Opponent active recently').waitFor({ timeout: 10000 })
+          await page
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent active recently')
+            .waitFor({ timeout: 10000 })
+          await peer
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent active recently')
+            .waitFor({ timeout: 10000 })
           disconnected = true
           await peer
             .getByTestId('chaos-live-connection')
             .getByText('Reconnecting to server…')
             .waitFor({ timeout: 10000 })
-          await peer.getByTestId('chaos-peer-presence').getByText('Opponent presence unknown').waitFor()
+          await peer
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent presence unknown')
+            .waitFor()
           await page.evaluate(() => window.__advancePresence(16000))
-          await page.getByTestId('chaos-peer-presence').getByText('Opponent not seen recently').waitFor({ timeout: 10000 })
+          await page
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent not seen recently')
+            .waitFor({ timeout: 10000 })
           if (liveMode === 'classic') await move('e2', 'e4')
           else {
             // Submit a legal played-card command through the real service while
@@ -654,7 +666,10 @@ try {
               .waitFor({ timeout: 10000 })
           }
           disconnected = false
-          await page.getByTestId('chaos-peer-presence').getByText('Opponent active recently').waitFor({ timeout: 10000 })
+          await page
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent active recently')
+            .waitFor({ timeout: 10000 })
           await peer
             .getByText('Black · Your turn', { exact: true })
             .waitFor({ timeout: 10000 })

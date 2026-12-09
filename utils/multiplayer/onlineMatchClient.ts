@@ -89,9 +89,12 @@ export function createOnlineMatchClient<B, C>(
         Math.max(0, combined.length - 12) +
         Math.max(0, next.revision - since - entries.length)
     }
-    current.value = next.presence === undefined && prior?.id === next.id && next.status === 'playing'
-      ? { ...next, presence: prior.presence }
-      : next
+    current.value =
+      next.presence === undefined &&
+      prior?.id === next.id &&
+      next.status === 'playing'
+        ? { ...next, presence: prior.presence }
+        : next
   }
   const error = ref('')
   const busy = ref(false)
@@ -223,7 +226,10 @@ export function createOnlineMatchClient<B, C>(
     error.value = ''
     try {
       const next = await request<OnlineMatchView<B, C>>(
-        path + '?id=' + encodeURIComponent(id) + (options.live?.value ? '&live=1' : ''),
+        path +
+          '?id=' +
+          encodeURIComponent(id) +
+          (options.live?.value ? '&live=1' : ''),
       )
       if (same(owner, epoch) && next.game === game) {
         adopt(next)

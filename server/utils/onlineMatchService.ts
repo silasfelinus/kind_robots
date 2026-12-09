@@ -232,10 +232,12 @@ export function onlineMatchService(
       if (oldest !== undefined) leases.delete(oldest)
     }
     leases.set(ownKey, time + leaseMs)
-    return match.config.seats.filter(other => other.id !== seat.id && other.kind === 'human').map(other => ({
-      seatId: other.id,
-      recent: (leases.get(match.id + ':' + other.id) ?? 0) > time,
-    }))
+    return match.config.seats
+      .filter((other) => other.id !== seat.id && other.kind === 'human')
+      .map((other) => ({
+        seatId: other.id,
+        recent: (leases.get(match.id + ':' + other.id) ?? 0) > time,
+      }))
   }
   async function notice(
     match: OnlineMatch,
@@ -331,8 +333,11 @@ export function onlineMatchService(
     if (!Number.isSafeInteger(since) || since < 0) return fail('invalid')
     const row = await load(id, user)
     const view = projection(row, user, resolve, since)
-    if (live && row.match.game.startsWith('checkmate-chaos-') &&
-        (row.match.status === 'lobby' || row.match.status === 'playing'))
+    if (
+      live &&
+      row.match.game.startsWith('checkmate-chaos-') &&
+      (row.match.status === 'lobby' || row.match.status === 'playing')
+    )
       return { ...view, presence: livePresence(row.match, user) }
     return view
   }

@@ -102,6 +102,7 @@ export type DelveCommand =
   | { type: 'hero' | 'play' | 'fight' | 'room' | 'buy' | 'evolve'; id: string }
   | { type: 'trash' | 'burn' | 'magic'; id: string }
   | { type: 'decline-magic' }
+  | { type: 'spell-trash'; id: string }
   | { type: 'advance' | 'end' }
 export interface DelveState {
   expandedContent?: true
@@ -394,6 +395,9 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
       }
       return [...rewards, { type: 'decline-magic' }]
     }
+    if (size > 1 && cards.spellTrash)
+      for (const card of cards.zones.hand)
+        actions.push({ type: 'spell-trash', id: card.id })
     if (size < capacity) {
       for (const entry of state.monsters)
         if (cards.attack >= entry.hp)
@@ -504,6 +508,7 @@ function commandKey(input: unknown): string | null {
     'room',
     'buy',
     'evolve',
+    'spell-trash',
     'trash',
     'burn',
     'magic',
@@ -596,6 +601,10 @@ function apply(
     }
     delete player.magicOffer
     delete player.magicPrice
+    return state
+  }
+  if (command.type === 'spell-trash') {
+    player.deck = engine.spellTrash(cards, command.id)
     return state
   }
   if (
@@ -996,6 +1005,8 @@ function playerView(state: DelveState, actor: string) {
           freeTrash: player.freeTrash ?? 0,
           magicOffer: [...(player.magicOffer ?? [])],
           magicPrice: player.magicPrice ?? 0,
+          spellTrash: cards.spellTrash ?? 0,
+          spellRepeat: cards.spellRepeat ?? 0,
           attack: cards.attack,
           guard: cards.guard,
           gold: cards.gold,
@@ -1036,6 +1047,20 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
     if (!own) return 0
     if (action.type === 'magic') return 100 + (v6Card(action.id)?.renown ?? 0)
     if (action.type === 'decline-magic') return -0.5
+    if (action.type === 'spell-trash') {
+      const card = own.hand.find((entry) => entry.id === action.id)!
+      const strength = v6Deck
+        .face(card)
+        .effects.reduce((sum, effect) => sum + effect.amount, 0)
+      return kindOf(card.family) === 'curse'
+        ? 60
+        : own.collection.length >= V6_DECK_CAP &&
+            !trophyRenown(card.family) &&
+            !v6Card(card.family)?.renown &&
+            strength <= 3
+          ? 48 - strength
+          : -1
+    }
     if (action.type === 'trash' || action.type === 'burn') {
       const card = own.hand.find((entry) => entry.id === action.id)!
       const size = own.collection.length

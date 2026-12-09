@@ -643,7 +643,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         scenario: null,
       }
       if (mode.value === 'shared') {
-        const sharedConfig = { ...config, poolVersion: SHARED_POOL_VERSION }
+        const sharedConfig = { ...config, poolVersion: SHARED_POOL_VERSION as typeof SHARED_POOL_VERSION }
         match.value = createSharedMatch(sharedConfig)
         if (opponent.value === 'local') localJournal = { version: 1, mode: 'shared', config: sharedConfig, commands: [] }
       } else {

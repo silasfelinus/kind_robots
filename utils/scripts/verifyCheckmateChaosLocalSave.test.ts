@@ -12,13 +12,13 @@ for (const mode of ['classic', '960'] as const) {
   assert.deepEqual(decodeLocal(encodeLocal(saved)).game, playMove(createGame(position), move))
   assert.equal(decodeLocal(encodeLocal(saved)).handoff, true)
 }
-const config = { version: 1 as const, catalogVersion: CATALOG_VERSION, initialFen: toFen(initialPosition('classic')), seed: 123, scenario: null }
+const config = { version: 1 as const, catalogVersion: CATALOG_VERSION as typeof CATALOG_VERSION, initialFen: toFen(initialPosition('classic')), seed: 123, scenario: null }
 const constructed = { ...config, decks: { 1: STARTER_DECKS[0]!.cards, [-1]: STARTER_DECKS[1]!.cards } }
 const root = createConstructedMatch(constructed)
 const command = [...constructedTurns(root)][0]!
 const saved: LocalCheckpoint = { journal: { version: 1, mode: 'constructed', config: constructed, commands: [command] }, handoff: true, rotate: false }
 assert.deepEqual(decodeLocal(encodeLocal(saved)).game, applyConstructedTurn(root, command))
-const sharedConfig = { ...config, poolVersion: SHARED_POOL_VERSION }
+const sharedConfig = { ...config, poolVersion: SHARED_POOL_VERSION as typeof SHARED_POOL_VERSION }
 const shared = createSharedMatch(sharedConfig)
 const turn = [...sharedTurns(shared)][0]!
 assert.deepEqual(decodeLocal(encodeLocal({ journal: { version: 1, mode: 'shared', config: sharedConfig, commands: [turn] }, handoff: false, rotate: true })).game, applySharedTurn(shared, turn))

@@ -4,7 +4,10 @@
 // breaks the strongman stage's cracked boards into the under-stage basement,
 // a one-way hatch lets her climb back out, the weigh-in tent holds the mid
 // checkpoint, and the Golden Gear tops the tallest high-striker, reachable
-// only after Springstep banks the boots in the reserve. Every beat is driven
+// only after Springstep banks the boots in the reserve. Seesaws (second
+// slice): a boots landing on a plank's raised end flips it, and the golem
+// catapult Test tosses a gasket golem that comes back down as the
+// counterweight and launches her to the prize ledge. Every beat is driven
 // by real held inputs through run.update(); the map entry is a real A press.
 import assert from 'node:assert/strict'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
@@ -19,6 +22,7 @@ import {
   STRONGMAN_BOOTS,
   STRONGMAN_NODE_ID,
   STRONGMAN_PRACTICE_STRIKER,
+  STRONGMAN_SEESAW,
   STRONGMAN_STAGE,
   STRONGMAN_STRIKER,
   STRONGMAN_TENT,
@@ -67,7 +71,26 @@ const count = (kind: string) =>
 assert.equal(count('goal'), 1)
 assert.equal(count('gear'), 1)
 assert.equal(count('checkpoint'), 1)
-assert.equal(count('power-ballast'), 2, 'boots at the midway and past the tent')
+assert.equal(
+  count('power-ballast'),
+  3,
+  'boots at the midway, past the tent and before the seesaw',
+)
+assert.equal(def.seesaws?.length, 1)
+{
+  const seesaw = STRONGMAN_SEESAW
+  const high = seesaw.row - seesaw.lift
+  for (let col = seesaw.pivot - seesaw.arm; col < seesaw.pivot; col++)
+    assert.equal(at(col, high), SOLID_LEDGE, 'the west end starts raised')
+  for (let col = seesaw.pivot + 1; col <= seesaw.pivot + seesaw.arm; col++)
+    assert.equal(at(col, seesaw.row), SOLID_LEDGE, 'the east end starts down')
+  assert.ok(
+    stage.spawns.some(
+      (spawn) => spawn.kind === 'gasket-golem' && spawn.col === seesaw.golem,
+    ),
+    'a golem rests on the low end',
+  )
+}
 assert.equal(def.strikers?.length, 2)
 for (
   let col = STRONGMAN_STRIKER.high.from;
@@ -244,7 +267,73 @@ function climbStriker(level: StageDef, ring = true) {
   assert.ok(!run.gears.has(def.code))
 }
 
-// 5. Map entry and a full clear: A on node 4-2 opens the course; the
+// 5. The golem catapult: a boots landing on the raised west end tosses the
+//    golem, which lands on the raised east end and launches her to the prize.
+function catapult(level: StageDef) {
+  const run = freshRun(level)
+  const seesaw = STRONGMAN_SEESAW
+  pilotUntil(run, () => heroCol(run) >= STRONGMAN_STRIKER.springstep + 2)
+  walkTo(run, seesaw.boots + 2)
+  assert.ok(
+    jumpTo(run, seesaw.block.from + 1, seesaw.block.top),
+    'onto the hopping block',
+  )
+  const plank = run.seesaws[0]!
+  // A boots landing flips the plank under her before jumpTo settles.
+  const landed =
+    jumpTo(run, seesaw.pivot - 1.5, seesaw.row - seesaw.lift) ||
+    (plank.flips > 0 && heroCol(run) < seesaw.pivot)
+  const flipsAfterLanding = plank.flips
+  let peak = feetRow(run)
+  for (let i = 0; i < 160 && run.mode === 'play'; i++) {
+    frame(run)
+    peak = Math.min(peak, feetRow(run))
+  }
+  return { run, plank, landed, flipsAfterLanding, peak }
+}
+{
+  const { run, plank, landed, flipsAfterLanding, peak } = catapult(def)
+  assert.ok(landed, 'a boots hop lands on the raised west end')
+  assert.equal(flipsAfterLanding, 1, 'the boots landing flips the plank')
+  assert.equal(plank.flips, 2, 'the tossed golem lands and flips it back')
+  assert.equal(plank.down, 'right', 'the golem holds the east end down')
+  assert.equal(run.seesawLaunches, 1, 'the golem launched her')
+  assert.ok(run.ground, 'she lands after the launch')
+  assert.equal(
+    feetRow(run),
+    STRONGMAN_SEESAW.prize.row,
+    'the launch reaches the prize ledge',
+  )
+  assert.ok(peak < STRONGMAN_SEESAW.prize.row)
+  const golem = (
+    run as unknown as { foes: { kind: string; x: number; fade: number }[] }
+  ).foes.find(
+    (foe) =>
+      foe.kind === 'gasket-golem' &&
+      Math.abs(foe.x / TILE - STRONGMAN_SEESAW.golem) < 3,
+  )
+  assert.ok(golem && !golem.fade, 'the counterweight golem is still in play')
+}
+{
+  // Without the seesaw's boots stall she still wears Springstep: too light.
+  const level: StageDef = {
+    ...def,
+    rows: def.rows.map((line, row) =>
+      row === 20
+        ? line.slice(0, STRONGMAN_SEESAW.boots) +
+          '.' +
+          line.slice(STRONGMAN_SEESAW.boots + 1)
+        : line,
+    ),
+  }
+  const { run, plank, landed } = catapult(level)
+  assert.notEqual(run.power, 'ballast')
+  assert.ok(landed, 'she can stand on the raised end')
+  assert.equal(plank.flips, 0, 'a light landing leaves the plank alone')
+  assert.equal(run.seesawLaunches, 0)
+}
+
+// 6. Map entry and a full clear: A on node 4-2 opens the course; the
 //    predictive pilot plays it through to the goal valve with real frames.
 {
   const file = readPlumberFile({

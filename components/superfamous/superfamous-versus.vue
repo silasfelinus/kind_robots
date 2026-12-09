@@ -13,8 +13,9 @@
     >
       {{ game.storageWarning }}
     </p>
+    <superfamous-online-lobby v-if="onlineMode && !props.legacy" :initial-match="props.matchId" :reduced-motion="store.settings.reducedMotion" @exit="onlineMode = false" />
     <superfamous-city-versus
-      v-if="cityMode || props.legacy"
+      v-else-if="cityMode || props.legacy"
       :legacy="props.legacy"
       :reduced-motion="store.settings.reducedMotion"
       :seats="game.seatCount"
@@ -31,6 +32,7 @@
         >
           Play / resume city board
         </button>
+        <button class="sf-ghost" type="button" data-testid="superfamous-online-start" @click="onlineMode = true">Online challenges</button>
         <span class="sf-t-xs"
           >City rules · resume your saved match or select seats below for a new
           game</span
@@ -45,6 +47,7 @@
         <button type="button" class="sf-ghost" @click="cityMode = true">
           Play / resume city board
         </button>
+        <button class="sf-ghost" type="button" data-testid="superfamous-online-start" @click="onlineMode = true">Online challenges</button>
         <span class="sf-t-xs">Your original match stays saved separately.</span>
       </div>
       <superfamous-match-seats />
@@ -78,15 +81,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 
-const props = defineProps<{ legacy?: boolean }>()
+const props = defineProps<{ legacy?: boolean; matchId?: string }>()
 const game = useSuperfamousMatchStore()
 const cityMode = ref(false)
+const onlineMode = ref(Boolean(props.matchId))
+watch(() => props.matchId, (id) => { if (id) onlineMode.value = true })
 const store = useSuperfamousStore()
 const artStore = useSuperfamousArtStore()
 function exitCity() {

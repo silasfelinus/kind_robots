@@ -36,7 +36,7 @@
       <superfamous-title v-else-if="store.screen === 'title'" />
       <superfamous-deck v-else-if="store.screen === 'deck'" />
       <superfamous-settings v-else-if="store.screen === 'settings'" />
-      <superfamous-versus v-else-if="store.screen === 'versus'" key="versus" />
+      <superfamous-versus v-else-if="store.screen === 'versus'" key="versus" :match-id="matchId" />
       <superfamous-versus
         v-else-if="store.screen === 'legacy'"
         key="legacy"
@@ -58,6 +58,9 @@ import { SF_MENU, SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 import { SF_AUDIO_KEY, SuperfamousSound } from '~/utils/superfamous/sound'
 
 const store = useSuperfamousStore()
+const route = useRoute()
+const matchId = computed(() => typeof route.query.match === 'string' && /^[a-z0-9-]{36}$/i.test(route.query.match) ? route.query.match : undefined)
+watch(matchId, (id) => { if (id) store.open('versus') })
 const sound = new SuperfamousSound()
 provide(SF_AUDIO_KEY, sound)
 function syncAudio() {
@@ -106,6 +109,7 @@ onMounted(async () => {
   await gameSaves.prepare('superfamous')
   if (!alive) return
   store.load(true)
+  if (matchId.value) store.open('versus')
   syncAudio()
   sound.setMood(
     store.screen === 'versus' || store.screen === 'legacy' ? 'table' : 'title',

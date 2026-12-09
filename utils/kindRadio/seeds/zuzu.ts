@@ -65,8 +65,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'A Mile of Nothing',
     artist: 'The Dry Wells',
     genre: 'Desert western rock',
-    styleTags: 'baritone guitar, distant trumpet, sparse brushed snare, whistled melody, weary low lead',
-    pitch: 'A lonely frontier traveler measures the road in shade rather than miles.',
+    styleTags:
+      'baritone guitar, distant trumpet, sparse brushed snare, whistled melody, weary low lead',
+    pitch:
+      'A lonely frontier traveler measures the road in shade rather than miles.',
     song: {
       bpm: 96,
       durationSec: 205,
@@ -119,8 +121,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Hollow Bell Waltz',
     artist: 'The Dust Choir',
     genre: 'Haunted frontier waltz',
-    styleTags: 'slow 3/4 western waltz, harmonica, bowed bass, distant bells, tremolo guitar, restrained group vocals',
-    pitch: 'A haunted waltz inspired by the unsettled landscape and the sound of Hollow Bell; no fixed ending or story revelations.',
+    styleTags:
+      'slow 3/4 western waltz, harmonica, bowed bass, distant bells, tremolo guitar, restrained group vocals',
+    pitch:
+      'A haunted waltz inspired by the unsettled landscape and the sound of Hollow Bell; no fixed ending or story revelations.',
     song: {
       bpm: 84,
       durationSec: 230,
@@ -173,8 +177,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Shade Collectors',
     artist: 'Copper Sky Band',
     genre: 'Fuzz surf',
-    styleTags: 'driving fuzz surf guitar, dry toms, surf bass, handclaps, sardonic melodic vocal, spring reverb',
-    pitch: 'A pair of fictional merchants try to sell a patch of shade that refuses to stay put.',
+    styleTags:
+      'driving fuzz surf guitar, dry toms, surf bass, handclaps, sardonic melodic vocal, spring reverb',
+    pitch:
+      'A pair of fictional merchants try to sell a patch of shade that refuses to stay put.',
     song: {
       bpm: 148,
       durationSec: 180,
@@ -227,8 +233,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Boots at the Crossing',
     artist: 'The Trail Lanterns',
     genre: 'Harmonica dirge',
-    styleTags: 'slow harmonica, fingerpicked acoustic guitar, low upright bass, footstep percussion, rough warm vocal',
-    pitch: 'A quiet ballad about strangers leaving worn boots beside a crossing for the next person who needs them.',
+    styleTags:
+      'slow harmonica, fingerpicked acoustic guitar, low upright bass, footstep percussion, rough warm vocal',
+    pitch:
+      'A quiet ballad about strangers leaving worn boots beside a crossing for the next person who needs them.',
     song: {
       bpm: 72,
       durationSec: 210,
@@ -281,8 +289,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Mesa Has No Clock',
     artist: 'The Noonless Three',
     genre: 'Desert doom',
-    styleTags: 'heavy slow desert rock, sustained fuzz guitar, floor toms, low trumpet drone, gravelly vocal',
-    pitch: "A heavy slow song about a frontier clockmaker discovering that the mesa doesn't recognize office hours.",
+    styleTags:
+      'heavy slow desert rock, sustained fuzz guitar, floor toms, low trumpet drone, gravelly vocal',
+    pitch:
+      "A heavy slow song about a frontier clockmaker discovering that the mesa doesn't recognize office hours.",
     song: {
       bpm: 66,
       durationSec: 255,
@@ -335,8 +345,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Crows Owe Me a Feather',
     artist: 'The Toll Road Troubadours',
     genre: 'Whistled western shuffle',
-    styleTags: 'whistling lead, bright acoustic strum, shuffle drums, twang guitar, jaunty trumpet, sly vocal',
-    pitch: 'A fictional toll-road misunderstanding leaves a traveler with an unpaid invoice. It does not determine faction guilt.',
+    styleTags:
+      'whistling lead, bright acoustic strum, shuffle drums, twang guitar, jaunty trumpet, sly vocal',
+    pitch:
+      'A fictional toll-road misunderstanding leaves a traveler with an unpaid invoice. It does not determine faction guilt.',
     song: {
       bpm: 120,
       durationSec: 195,
@@ -389,8 +401,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Lantern on the Long Road',
     artist: 'Copper Sky Band',
     genre: 'Western trumpet ballad',
-    styleTags: 'lonely trumpet, baritone guitar, brushed snare, warm low strings, soft duet vocals, expansive reverb',
-    pitch: "An original closing ballad about a light left for travelers, fitting the world's merciful as well as dangerous frontier.",
+    styleTags:
+      'lonely trumpet, baritone guitar, brushed snare, warm low strings, soft duet vocals, expansive reverb',
+    pitch:
+      "An original closing ballad about a light left for travelers, fitting the world's merciful as well as dangerous frontier.",
     song: {
       bpm: 88,
       durationSec: 240,
@@ -445,7 +459,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Padre Carrion',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: "Padre Carrion's brief sermon about shared shade and frontier generosity, with no claim about named characters' secrets.",
+    pitch:
+      "Padre Carrion's brief sermon about shared shade and frontier generosity, with no claim about named characters' secrets.",
     segment: {
       script: [
         {
@@ -479,7 +494,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Padre Carrion',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional local bulletin about a missing wanted poster, not a real accusation or named canon event.',
+    pitch:
+      'Fictional local bulletin about a missing wanted poster, not a real accusation or named canon event.',
     segment: {
       script: [
         {
@@ -513,7 +529,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Padre Carrion',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A fictional, non-actionable in-world ration bulletin. No real water safety guidance or asserted faction victory.',
+    pitch:
+      'A fictional, non-actionable in-world ration bulletin. No real water safety guidance or asserted faction victory.',
     segment: {
       script: [
         {

@@ -191,10 +191,7 @@ const dustDevil = (RADIO_STUDIO_SEEDS_BY_FAMILY.zuzu ?? []).filter(
 assert.equal(dustDevil.filter((entry) => entry.kind === 'song').length, 8)
 const dustDevilScenes = dustDevil.filter((entry) => entry.kind === 'segment')
 assert.equal(dustDevilScenes.length, 4)
-assert.equal(
-  new Set(dustDevilScenes.map((entry) => entry.segmentType)).size,
-  3,
-)
+assert.equal(new Set(dustDevilScenes.map((entry) => entry.segmentType)).size, 3)
 for (const entry of dustDevilScenes) {
   assert.ok(
     entry.segment?.script.some(

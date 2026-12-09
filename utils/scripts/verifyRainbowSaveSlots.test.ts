@@ -184,13 +184,38 @@ async function verifyPreferences() {
     null,
   )
   const showdown = {
-    v: 1, renderStyle: 'pixel', easySpecials: true, mode: 'arcade', cpuLevel: 'hard',
-    fighters: ['zuzu', 'coyote-vagrant'], dummy: 'block', infiniteMeter: false, infiniteHealth: true,
+    v: 1,
+    renderStyle: 'pixel',
+    easySpecials: true,
+    mode: 'arcade',
+    cpuLevel: 'hard',
+    fighters: ['zuzu', 'coyote-vagrant'],
+    dummy: 'block',
+    infiniteMeter: false,
+    infiniteHealth: true,
   }
   assert.ok(campaignKeysFor('zuzu-showdown').includes(SHOWDOWN_PREFS_KEY))
-  assert.deepEqual(await parseArcadeCloudSave(SHOWDOWN_PREFS_KEY, { ...showdown, muted: true }), showdown)
-  assert.equal(await parseArcadeCloudSave(SHOWDOWN_PREFS_KEY, { ...showdown, fighters: ['unknown', 'zuzu'] }), null)
-  assert.equal(await parseArcadeCloudSave(SHOWDOWN_PREFS_KEY, { ...showdown, cpuLevel: 'invalid' }), null)
+  assert.deepEqual(
+    await parseArcadeCloudSave(SHOWDOWN_PREFS_KEY, {
+      ...showdown,
+      muted: true,
+    }),
+    showdown,
+  )
+  assert.equal(
+    await parseArcadeCloudSave(SHOWDOWN_PREFS_KEY, {
+      ...showdown,
+      fighters: ['unknown', 'zuzu'],
+    }),
+    null,
+  )
+  assert.equal(
+    await parseArcadeCloudSave(SHOWDOWN_PREFS_KEY, {
+      ...showdown,
+      cpuLevel: 'invalid',
+    }),
+    null,
+  )
   const remote = new Map<string, SlotCopy>()
   let tick = 1000
   const device = () => {

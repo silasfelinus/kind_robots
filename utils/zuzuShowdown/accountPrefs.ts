@@ -18,7 +18,9 @@ export type ShowdownAccountPrefs = {
 }
 
 /** Account preferences are deliberately separate from audio, CRT and debug controls. */
-export function readShowdownAccountPrefs(raw: unknown): ShowdownAccountPrefs | null {
+export function readShowdownAccountPrefs(
+  raw: unknown,
+): ShowdownAccountPrefs | null {
   if (!raw || typeof raw !== 'object') return null
   const p = raw as Partial<ShowdownAccountPrefs>
   if (
@@ -33,7 +35,8 @@ export function readShowdownAccountPrefs(raw: unknown): ShowdownAccountPrefs | n
     typeof p.easySpecials !== 'boolean' ||
     typeof p.infiniteMeter !== 'boolean' ||
     typeof p.infiniteHealth !== 'boolean'
-  ) return null
+  )
+    return null
   return {
     v: 1,
     renderStyle: p.renderStyle,

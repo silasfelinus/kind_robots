@@ -136,7 +136,8 @@ export async function parseArcadeCloudSave(
   if (game === 'superkate-spectrum')
     return validSpectrumCloudSave(raw) ? raw : null
   if (game === SHOWDOWN_PREFS_KEY) {
-    const { readShowdownAccountPrefs } = await import('../../utils/zuzuShowdown/accountPrefs')
+    const { readShowdownAccountPrefs } =
+      await import('../../utils/zuzuShowdown/accountPrefs')
     return readShowdownAccountPrefs(raw)
   }
   const preference = cabinetPreferenceField(game)

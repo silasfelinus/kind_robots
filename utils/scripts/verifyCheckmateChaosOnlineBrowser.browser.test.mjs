@@ -457,7 +457,7 @@ try {
       // Independent browser context, same real authoritative match service.
       // No manual Refresh: invitation acceptance, moves and reconnect must
       // arrive through the live polling loop.
-      for (const liveMode of ['classic', 'constructed', 'shared']) {
+      for (const liveMode of ['classic', '960', 'constructed', 'shared']) {
         await page.goto('https://checkmate.test/?mode=' + liveMode)
         await page.getByLabel('Opponent').selectOption('22')
         await page.getByRole('button', { name: 'Create private match' }).click()
@@ -469,6 +469,8 @@ try {
         })
         const peer = await peerContext.newPage()
         let disconnected = false
+        let loseCommandReply = false
+        let lostCommandReply = false
         try {
           await peer.route('https://checkmate.test/**', async (route) => {
             const req = route.request()
@@ -493,6 +495,21 @@ try {
                 },
                 input,
               )
+              if (
+                loseCommandReply &&
+                result.ok &&
+                input.options.body &&
+                JSON.parse(input.options.body).action === 'command'
+              ) {
+                loseCommandReply = false
+                lostCommandReply = true
+                disconnected = true
+                return route.fulfill({
+                  status: 503,
+                  contentType: 'application/json',
+                  body: JSON.stringify({ message: 'Committed reply lost' }),
+                })
+              }
               return route.fulfill({
                 status: result.ok ? 200 : 403,
                 contentType: 'application/json',
@@ -549,7 +566,7 @@ try {
             beforeWhite.board.match.board,
             beforeBlack.board.match.board,
           )
-          if (liveMode !== 'classic') {
+          if (liveMode === 'constructed' || liveMode === 'shared') {
             const whiteHand = beforeWhite.board.match.hand
             const blackHand = beforeBlack.board.match.hand
             assert.equal(whiteHand.length, 3)
@@ -617,7 +634,8 @@ try {
             .getByTestId('chaos-peer-presence')
             .getByText('Opponent not seen recently')
             .waitFor({ timeout: 10000 })
-          if (liveMode === 'classic') await move('e2', 'e4')
+          if (liveMode === 'classic' || liveMode === '960')
+            await move('e2', 'e4')
           else {
             // Submit a legal played-card command through the real service while
             // the other browser is disconnected. Race an exact retry against
@@ -695,9 +713,19 @@ try {
           await peer
             .getByRole('button', { name: new RegExp('^' + to + ' ') })
             .click()
+          loseCommandReply = true
           await peer
             .getByRole('button', { name: 'Confirm ' + from + ' → ' + to })
             .click()
+          await peer
+            .getByTestId('chaos-live-connection')
+            .getByText('Reconnecting to server…')
+            .waitFor({ timeout: 10000 })
+          assert.equal(lostCommandReply, true)
+          disconnected = false
+          await peer
+            .getByText('Black · Waiting for opponent', { exact: true })
+            .waitFor({ timeout: 10000 })
           await page
             .getByText('White · Your turn', { exact: true })
             .waitFor({ timeout: 10000 })
@@ -734,6 +762,7 @@ try {
         drawAgreement: true,
         notificationRecipients: true,
         independentLiveBrowsers: true,
+        lostCommittedReplyRecovery: true,
       })
       console.log(
         width +

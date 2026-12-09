@@ -1,4 +1,6 @@
 import prisma from './prisma'
+import { SF_ONLINE_GAME } from './superfamousOnlineLobby'
+import { expireSuperfamousMatch } from './superfamousOnlineService'
 import { createNotification } from './notify'
 import {
   onlineMatchService,
@@ -88,15 +90,15 @@ const store: OnlineMatchStore = {
     })
   },
   async get(id) {
-    const row = await prisma.asyncGameMatch.findUnique({
-      where: { id },
+    const row = await prisma.asyncGameMatch.findFirst({
+      where: { id, game: { not: SF_ONLINE_GAME } },
       select: { revision: true, payload: true },
     })
     return row ? decode(row) : null
   },
   async compareAndSwap(id, revision, match) {
     const result = await prisma.asyncGameMatch.updateMany({
-      where: { id, revision },
+      where: { id, revision, game: { not: SF_ONLINE_GAME } },
       data: {
         revision: { increment: 1 },
         payload: JSON.stringify(match),
@@ -107,7 +109,7 @@ const store: OnlineMatchStore = {
   },
   async list(userId) {
     const rows = await prisma.asyncGameMatch.findMany({
-      where: { Members: { some: { userId } } },
+      where: { game: { not: SF_ONLINE_GAME }, Members: { some: { userId } } },
       orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
       select: { revision: true, payload: true },
       take: 100,
@@ -190,12 +192,13 @@ export async function recoverOnlineMatchCpu(
   const rows = await prisma.asyncGameMatch.findMany({
     where: { status: 'playing', ...(cursor ? { id: { gt: cursor } } : {}) },
     orderBy: { id: 'asc' },
-    select: { id: true },
+    select: { id: true, game: true },
     take: 20,
   })
   for (const row of rows) {
     try {
-      await sharedOnlineMatches.drainCpu(row.id, 16)
+      if (row.game === SF_ONLINE_GAME) await expireSuperfamousMatch(row.id)
+      else await sharedOnlineMatches.drainCpu(row.id, 16)
     } catch {
       console.warn('[online-matches] match recovery deferred')
     }

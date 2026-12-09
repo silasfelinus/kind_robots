@@ -120,6 +120,14 @@ function choose(
         return own.collection.length === V6_DECK_CAP && style !== 'gear'
           ? 70
           : -10
+      // A noncombat specialist keeps its economy and retires unused weapons.
+      if (style === 'gear') {
+        if (v6Card(family)?.kind === 'coin') return -10
+        return own.collection.length === V6_DECK_CAP &&
+          v6Card(family)?.kind === 'weapon'
+          ? 65 - power
+          : -10
+      }
       return (style === 'thin' || own.collection.length === V6_DECK_CAP) &&
         power <= 3
         ? 65 - power
@@ -134,7 +142,15 @@ function choose(
     if (is(action, 'evolve'))
       return style === 'thin' ? 24 + (card?.tier ?? 0) : 4
     if (is(action, 'buy')) {
-      if (style === 'gear') return renown(id) ? 20 + renown(id) * 4 : -10
+      if (style === 'gear') {
+        const coins = own.collection.filter(
+          (entry) => v6Card(entry.family)?.kind === 'coin',
+        ).length
+        // Invest in income before pursuing the noncombat scoring route.
+        if (v6Card(id)?.kind === 'coin' && state.round <= 4 && coins < 5)
+          return (coins < 3 ? 40 : 15) + cardValue(id, 'gold')
+        return renown(id) ? 20 + renown(id) * 4 : -10
+      }
       if (style === 'thin') return cost(id) >= 5 ? 10 + cost(id) : -10
       if (style === 'engine' && state.round <= 4)
         return (

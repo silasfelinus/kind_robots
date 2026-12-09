@@ -340,6 +340,16 @@ function create(config: MatchConfig): DelveState {
       0,
       rare,
     )
+    // A random kingdom still needs viable routes to gold and gear.
+    // Keep the remaining two slots and all later refills fully seeded.
+    const takeMarket = (predicate: (id: string) => boolean) =>
+      state.marketQueue.splice(state.marketQueue.findIndex(predicate), 1)[0]!
+    const affordableGear = takeMarket(
+      (id) => v6Card(id)?.kind === 'gear' && family(id).cost <= 3,
+    )
+    const gear = takeMarket((id) => v6Card(id)?.kind === 'gear')
+    const coin = takeMarket((id) => v6Card(id)?.kind === 'coin')
+    state.marketQueue.unshift(affordableGear, gear, coin)
     state.dungeonLayers = seedDungeon(
       (pool) => shuffle(state, pool),
       ids.length,

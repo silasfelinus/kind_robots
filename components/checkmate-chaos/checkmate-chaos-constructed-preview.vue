@@ -540,11 +540,7 @@
               </div>
             </div>
           </div>
-          <div
-            v-if="preview.cpuTurn"
-            class="flex flex-col gap-2"
-            role="status"
-          >
+          <div v-if="preview.cpuTurn" class="flex flex-col gap-2" role="status">
             <p>
               {{ preview.cpuBusy ? 'Computer thinking…' : 'Computer turn' }}
             </p>
@@ -607,54 +603,54 @@
             </div>
           </template>
         </template>
-      <div
-        class="kr-scroll battle-detail flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto"
-        aria-label="Battle details"
-      >
-        <template v-if="!preview.match.result && !preview.cpuTurn">
-          <p v-if="preview.placementMove" class="text-sm font-bold">
-            Choose a highlighted pawn placement.
-          </p>
-          <p
-            v-else-if="preview.selectedCard && preview.choiceIndex === null"
-            class="text-xs"
-          >
-            Choose a legal card target, or skip.
-          </p>
-          <p v-else class="text-xs">Select a piece, then its destination.</p>
-        </template>
         <div
-          v-if="preview.definition"
-          class="flex items-start gap-2 rounded border border-base-content/20 p-2"
-          aria-label="Selected card details"
+          class="kr-scroll battle-detail flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto"
+          aria-label="Battle details"
         >
-          <img
-            v-if="!missingArt.has(preview.definition.id)"
-            :src="art.source(preview.definition.artPath)"
-            :alt="preview.definition.title"
-            class="h-32 w-24 shrink-0 rounded object-contain"
-            @error="missingArt.add(preview.definition.id)"
-          />
-          <div class="min-w-0 text-xs">
-            <p class="font-bold">
-              {{ preview.definition.title }} ·
-              {{ preview.definition.points }} pts
+          <template v-if="!preview.match.result && !preview.cpuTurn">
+            <p v-if="preview.placementMove" class="text-sm font-bold">
+              Choose a highlighted pawn placement.
             </p>
-            <p>{{ preview.definition.rules }}</p>
-            <p class="capitalize opacity-70">
-              {{ preview.definition.timing }}
+            <p
+              v-else-if="preview.selectedCard && preview.choiceIndex === null"
+              class="text-xs"
+            >
+              Choose a legal card target, or skip.
             </p>
+            <p v-else class="text-xs">Select a piece, then its destination.</p>
+          </template>
+          <div
+            v-if="preview.definition"
+            class="flex items-start gap-2 rounded border border-base-content/20 p-2"
+            aria-label="Selected card details"
+          >
+            <img
+              v-if="!missingArt.has(preview.definition.id)"
+              :src="art.source(preview.definition.artPath)"
+              :alt="preview.definition.title"
+              class="h-32 w-24 shrink-0 rounded object-contain"
+              @error="missingArt.add(preview.definition.id)"
+            />
+            <div class="min-w-0 text-xs">
+              <p class="font-bold">
+                {{ preview.definition.title }} ·
+                {{ preview.definition.points }} pts
+              </p>
+              <p>{{ preview.definition.rules }}</p>
+              <p class="capitalize opacity-70">
+                {{ preview.definition.timing }}
+              </p>
+            </div>
           </div>
+          <CheckmateChaosMoveLog :moves="preview.match.publicMoves" />
+          <CheckmateChaosEffectLanes
+            :board="preview.match.board"
+            :black-label="preview.opponent === 'cpu' ? 'Black · CPU' : 'Black'"
+          />
+          <p v-if="preview.message" role="alert" class="text-sm">
+            {{ preview.message }}
+          </p>
         </div>
-        <CheckmateChaosMoveLog :moves="preview.match.publicMoves" />
-        <CheckmateChaosEffectLanes
-          :board="preview.match.board"
-          :black-label="preview.opponent === 'cpu' ? 'Black · CPU' : 'Black'"
-        />
-        <p v-if="preview.message" role="alert" class="text-sm">
-          {{ preview.message }}
-        </p>
-      </div>
         <button
           v-if="preview.mode === 'roguelite'"
           type="button"

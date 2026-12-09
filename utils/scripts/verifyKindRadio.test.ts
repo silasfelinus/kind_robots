@@ -322,6 +322,27 @@ for (const speaker of ['badge-desk', 'badge-desk-runner', 'badge-desk-clerk']) {
   assert.ok(conFloorSpeakers.has(speaker))
 }
 
+const ronin = (RADIO_STUDIO_SEEDS_BY_FAMILY.zuzu ?? []).filter(
+  (entry) => entry.station === 'ronin-hour',
+)
+assert.equal(ronin.filter((entry) => entry.kind === 'song').length, 8)
+const roninScenes = ronin.filter((entry) => entry.kind === 'segment')
+assert.equal(roninScenes.length, 5)
+assert.equal(new Set(roninScenes.map((entry) => entry.segmentType)).size, 3)
+const standoff = roninScenes.filter((entry) => entry.slug.includes('standoff-part-'))
+assert.deepEqual(standoff.map((entry) => entry.sortOrder), [40, 41, 42])
+for (const entry of standoff) {
+  assert.equal(
+    entry.segment?.script.filter((line) => 'sfx' in line && line.sfx === 'long-wind').length,
+    7,
+  )
+  assert.equal(
+    entry.segment?.script.filter((line) => 'speaker' in line).length,
+    1,
+  )
+}
+assert.deepEqual(standoff[2]?.segment?.script.at(-1), { sfx: 'chime' })
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

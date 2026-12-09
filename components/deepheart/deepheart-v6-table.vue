@@ -14,7 +14,10 @@
         >
           <img v-if="pile.art" :src="pile.art" alt="" />
           <span class="pile-count">{{ pile.count }} left</span>
-          <span class="plate"><strong>{{ pile.name }}</strong><small>{{ pile.detail }}</small></span>
+          <span class="plate"
+            ><strong>{{ pile.name }}</strong
+            ><small>{{ pile.detail }}</small></span
+          >
         </button>
       </div>
     </section>
@@ -33,55 +36,146 @@
         >
           <img :src="image(item.id, 1)" alt="" />
           <span class="pile-count">{{ item.cost }}g</span>
-          <span class="plate"><strong>{{ name(item.id) }}</strong><small>{{ item.stock === null ? 'Basic ∞' : item.stock + ' left' }}</small></span>
+          <span class="plate"
+            ><strong>{{ name(item.id) }}</strong
+            ><small>{{
+              item.stock === null ? 'Basic ∞' : item.stock + ' left'
+            }}</small></span
+          >
         </button>
       </div>
     </section>
     <section class="table-zone hand-zone" data-testid="dh-mode-choices">
       <header class="hand-heading">
         <h3>Your hand · {{ board.own?.collection.length ?? 0 }}/15 cards</h3>
-        <span>Draw {{ board.own?.drawCount ?? 0 }} · Discard {{ board.own?.discardCount ?? 0 }}</span>
+        <span
+          >Draw {{ board.own?.drawCount ?? 0 }} · Discard
+          {{ board.own?.discardCount ?? 0 }}</span
+        >
       </header>
-      <div class="hand-row" data-testid="dh-hand-row" :style="{ '--cards': Math.max(1, Math.min(8, board.own?.hand.length ?? 0)) }">
+      <div
+        class="hand-row"
+        data-testid="dh-hand-row"
+        :style="{
+          '--cards': Math.max(1, Math.min(8, board.own?.hand.length ?? 0)),
+        }"
+      >
         <button
           v-for="card in board.own?.hand ?? []"
           :key="card.id"
           type="button"
           class="table-card hand-card"
-          :class="{ selected: selected === card.id, playable: legal('play', card.id) }"
+          :class="{
+            selected: selected === card.id,
+            playable: legal('play', card.id),
+          }"
           :aria-label="name(card.family, card.tier)"
           :aria-pressed="selected === card.id"
           @click="selected = card.id"
         >
           <img :src="image(card.family, card.tier)" alt="" />
-          <span class="plate"><strong>{{ name(card.family, card.tier) }}</strong><small>{{ details(card.family, card.tier) }}</small></span>
+          <span class="plate"
+            ><strong>{{ name(card.family, card.tier) }}</strong
+            ><small>{{ details(card.family, card.tier) }}</small></span
+          >
         </button>
         <p v-if="!board.own?.hand.length">No cards in hand.</p>
       </div>
       <div class="action-strip" data-testid="dh-v6-actions">
         <template v-if="board.own?.magicOffer.length">
           <strong>Choose a magic reward</strong>
-          <button v-for="id in board.own.magicOffer" :key="id" type="button" :disabled="disabled || !legal('magic', id)" :title="details(id, 1)" @click="send('magic', id)">{{ name(id) }} · {{ board.own.magicPrice ? board.own.magicPrice + 'g' : 'Free' }}</button>
-          <button type="button" :disabled="disabled || !legal('decline-magic')" @click="send('decline-magic')">Decline</button>
+          <button
+            v-for="id in board.own.magicOffer"
+            :key="id"
+            type="button"
+            :disabled="disabled || !legal('magic', id)"
+            :title="details(id, 1)"
+            @click="send('magic', id)"
+          >
+            {{ name(id) }} ·
+            {{ board.own.magicPrice ? board.own.magicPrice + 'g' : 'Free' }}
+          </button>
+          <button
+            type="button"
+            :disabled="disabled || !legal('decline-magic')"
+            @click="send('decline-magic')"
+          >
+            Decline
+          </button>
         </template>
         <template v-if="chosen">
-          <span class="selection-label">{{ name(chosen.family, chosen.tier) }}</span>
-          <button v-if="legal('play', chosen.id)" type="button" :disabled="disabled" @click="send('play', chosen.id)">Play</button>
-          <button v-if="legal('burn', chosen.id)" type="button" :disabled="disabled" @click="send('burn', chosen.id)">Burn +{{ v6Card(chosen.family)?.burnGold }}g</button>
-          <button v-if="legal('trash', chosen.id)" type="button" :disabled="disabled" @click="send('trash', chosen.id)">{{ board.own?.freeTrash ? 'Free trash' : 'Trash 1g' }}</button>
-          <button v-if="legal('spell-trash', chosen.id)" type="button" :disabled="disabled" @click="send('spell-trash', chosen.id)">Spell trash</button>
-          <button v-if="legal('evolve', chosen.id)" type="button" :disabled="disabled" @click="send('evolve', chosen.id)">Upgrade</button>
-          <button type="button" @click="emit('inspect', chosen.family)">Card details</button>
+          <span class="selection-label">{{
+            name(chosen.family, chosen.tier)
+          }}</span>
+          <button
+            v-if="legal('play', chosen.id)"
+            type="button"
+            :disabled="disabled"
+            @click="send('play', chosen.id)"
+          >
+            Play
+          </button>
+          <button
+            v-if="legal('burn', chosen.id)"
+            type="button"
+            :disabled="disabled"
+            @click="send('burn', chosen.id)"
+          >
+            Burn +{{ v6Card(chosen.family)?.burnGold }}g
+          </button>
+          <button
+            v-if="legal('trash', chosen.id)"
+            type="button"
+            :disabled="disabled"
+            @click="send('trash', chosen.id)"
+          >
+            {{ board.own?.freeTrash ? 'Free trash' : 'Trash 1g' }}
+          </button>
+          <button
+            v-if="legal('spell-trash', chosen.id)"
+            type="button"
+            :disabled="disabled"
+            @click="send('spell-trash', chosen.id)"
+          >
+            Spell trash
+          </button>
+          <button
+            v-if="legal('evolve', chosen.id)"
+            type="button"
+            :disabled="disabled"
+            @click="send('evolve', chosen.id)"
+          >
+            Upgrade
+          </button>
+          <button type="button" @click="emit('inspect', chosen.family)">
+            Card details
+          </button>
         </template>
         <label v-if="upgrades.length" class="upgrade-label">
           Upgrade deck
           <select v-model="upgrade">
             <option value="">Choose card</option>
-            <option v-for="card in upgrades" :key="card.id" :value="card.id">{{ name(card.family, card.tier) }}</option>
+            <option v-for="card in upgrades" :key="card.id" :value="card.id">
+              {{ name(card.family, card.tier) }}
+            </option>
           </select>
         </label>
-        <button v-if="upgrade && legal('evolve', upgrade)" type="button" :disabled="disabled" @click="send('evolve', upgrade)">Upgrade selected</button>
-        <button class="end-turn" type="button" :disabled="disabled || !legal('end')" @click="send('end')">End turn</button>
+        <button
+          v-if="upgrade && legal('evolve', upgrade)"
+          type="button"
+          :disabled="disabled"
+          @click="send('evolve', upgrade)"
+        >
+          Upgrade selected
+        </button>
+        <button
+          class="end-turn"
+          type="button"
+          :disabled="disabled || !legal('end')"
+          @click="send('end')"
+        >
+          End turn
+        </button>
       </div>
     </section>
   </div>
@@ -89,50 +183,108 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import type { DelveCommand, competitiveRulesFor } from '~/utils/deepheart/deckbuilding/competitiveDelve'
+import type {
+  DelveCommand,
+  competitiveRulesFor,
+} from '~/utils/deepheart/deckbuilding/competitiveDelve'
 import type { CardTier } from '~/utils/deepheart/deckbuilding/deckEngine'
-import { V6_PLAYABLE_FAMILIES, v6Card } from '~/utils/deepheart/deckbuilding/v6Crew'
+import {
+  V6_PLAYABLE_FAMILIES,
+  v6Card,
+} from '~/utils/deepheart/deckbuilding/v6Crew'
 import { v6SpecialText } from '~/utils/deepheart/deckbuilding/v6Catalog'
 import { deepheartArtSrc as art } from '~/utils/deepheart/renderedArt'
 import { trophyRenown } from '~/utils/deepheart/deckbuilding/delveCatalog'
 
 type Board = ReturnType<ReturnType<typeof competitiveRulesFor>['playerView']>
-const props = defineProps<{ board: Board; commands: DelveCommand[]; disabled: boolean }>()
-const emit = defineEmits<{ command: [command: DelveCommand]; inspect: [family: string] }>()
+const props = defineProps<{
+  board: Board
+  commands: DelveCommand[]
+  disabled: boolean
+}>()
+const emit = defineEmits<{
+  command: [command: DelveCommand]
+  inspect: [family: string]
+}>()
 const selected = ref<string | null>(null)
 const upgrade = ref('')
-const chosen = computed(() => props.board.own?.hand.find((card) => card.id === selected.value))
-watch(chosen, (card) => { if (!card) selected.value = null })
-const upgrades = computed(() => props.board.own?.collection.filter((card) => legal('evolve', card.id)) ?? [])
-watch(upgrades, (cards) => { if (!cards.some((card) => card.id === upgrade.value)) upgrade.value = '' })
-const legal = (type: DelveCommand['type'], id?: string) => props.commands.some((command) => command.type === type && (id === undefined ? !('id' in command) : 'id' in command && command.id === id))
+const chosen = computed(() =>
+  props.board.own?.hand.find((card) => card.id === selected.value),
+)
+watch(chosen, (card) => {
+  if (!card) selected.value = null
+})
+const upgrades = computed(
+  () =>
+    props.board.own?.collection.filter((card) => legal('evolve', card.id)) ??
+    [],
+)
+watch(upgrades, (cards) => {
+  if (!cards.some((card) => card.id === upgrade.value)) upgrade.value = ''
+})
+const legal = (type: DelveCommand['type'], id?: string) =>
+  props.commands.some(
+    (command) =>
+      command.type === type &&
+      (id === undefined
+        ? !('id' in command)
+        : 'id' in command && command.id === id),
+  )
 function send(type: DelveCommand['type'], id?: string) {
-  const command = props.commands.find((command) => command.type === type && (id === undefined ? !('id' in command) : 'id' in command && command.id === id))
+  const command = props.commands.find(
+    (command) =>
+      command.type === type &&
+      (id === undefined
+        ? !('id' in command)
+        : 'id' in command && command.id === id),
+  )
   if (command && !props.disabled) emit('command', command)
 }
-const face = (id: string, tier: CardTier) => V6_PLAYABLE_FAMILIES.find((family) => family.id === id)?.tiers[tier - 1]
+const face = (id: string, tier: CardTier) =>
+  V6_PLAYABLE_FAMILIES.find((family) => family.id === id)?.tiers[tier - 1]
 const name = (id: string, tier: CardTier = 1) => face(id, tier)?.name ?? id
-const image = (id: string, tier: CardTier) => art(face(id, tier)?.artKey ?? 'deckbuilding/cards/player-back')
+const image = (id: string, tier: CardTier) =>
+  art(face(id, tier)?.artKey ?? 'deckbuilding/cards/player-back')
 function details(id: string, tier: CardTier) {
   const definition = v6Card(id)
   return [
-    ...(face(id, tier)?.effects.map((effect) => '+' + effect.amount + ' ' + effect.resource) ?? []),
+    ...(face(id, tier)?.effects.map(
+      (effect) => '+' + effect.amount + ' ' + effect.resource,
+    ) ?? []),
     v6SpecialText(definition),
     definition?.magic?.effect.replaceAll('-', ' '),
-    definition?.renown ? definition.renown + ' renown' : trophyRenown(id) ? trophyRenown(id) + ' renown' : '',
-  ].filter(Boolean).join(' · ')
+    definition?.renown
+      ? definition.renown + ' renown'
+      : trophyRenown(id)
+        ? trophyRenown(id) + ' renown'
+        : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
-const dungeon = computed(() => (props.board.dungeonFronts ?? []).map((pile) => {
-  const enemy = props.board.monsters.find((enemy) => enemy.id === pile.id)
-  const room = props.board.rooms.find((room) => room.id === pile.id)
-  return {
-    ...pile,
-    type: enemy ? 'fight' as const : 'room' as const,
-    name: enemy?.name ?? room?.name ?? 'Cleared',
-    detail: enemy ? enemy.hp + ' attack · ' + enemy.renown + ' renown' : room ? room.guard + ' guard · ' + ('effect' in room ? room.effect.replaceAll('-', ' ') : 'explore') : 'Empty pile',
-    art: enemy ? art('enemy:' + enemy.id) ?? art('boss-plate:' + enemy.id) : room && 'artKey' in room ? art(room.artKey) : undefined,
-  }
-}))
+const dungeon = computed(() =>
+  (props.board.dungeonFronts ?? []).map((pile) => {
+    const enemy = props.board.monsters.find((enemy) => enemy.id === pile.id)
+    const room = props.board.rooms.find((room) => room.id === pile.id)
+    return {
+      ...pile,
+      type: enemy ? ('fight' as const) : ('room' as const),
+      name: enemy?.name ?? room?.name ?? 'Cleared',
+      detail: enemy
+        ? enemy.hp + ' attack · ' + enemy.renown + ' renown'
+        : room
+          ? room.guard +
+            ' guard · ' +
+            ('effect' in room ? room.effect.replaceAll('-', ' ') : 'explore')
+          : 'Empty pile',
+      art: enemy
+        ? (art('enemy:' + enemy.id) ?? art('boss-plate:' + enemy.id))
+        : room && 'artKey' in room
+          ? art(room.artKey)
+          : undefined,
+    }
+  }),
+)
 </script>
 
 <style scoped>
@@ -158,16 +310,25 @@ const dungeon = computed(() => (props.board.dungeonFronts ?? []).map((pile) => {
   font-weight: 700;
   color: #ffe1a3;
 }
-.pile-row, .merchant-row, .hand-row {
+.pile-row,
+.merchant-row,
+.hand-row {
   display: grid;
   min-height: 0;
   min-width: 0;
   gap: 0.2rem;
   justify-items: center;
 }
-.pile-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.merchant-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.hand-row { grid-template-columns: repeat(var(--cards), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.pile-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.merchant-row {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.hand-row {
+  grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
 .table-card {
   position: relative;
   width: 100%;
@@ -181,9 +342,19 @@ const dungeon = computed(() => (props.board.dungeonFronts ?? []).map((pile) => {
   border-radius: 0.25rem;
   text-align: center;
 }
-.table-card:disabled { cursor: default; border-color: #5f4b40; }
-.table-card:disabled img { opacity: 0.65; }
-.table-card img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.table-card:disabled {
+  cursor: default;
+  border-color: #5f4b40;
+}
+.table-card:disabled img {
+  opacity: 0.65;
+}
+.table-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
 .plate {
   position: absolute;
   inset: auto 0 0;
@@ -194,7 +365,10 @@ const dungeon = computed(() => (props.board.dungeonFronts ?? []).map((pile) => {
   font-size: clamp(0.54rem, 1.25cqw, 0.76rem);
   overflow-wrap: anywhere;
 }
-.plate small { font-size: inherit; opacity: 0.9; }
+.plate small {
+  font-size: inherit;
+  opacity: 0.9;
+}
 .pile-count {
   position: absolute;
   top: 0;
@@ -203,10 +377,23 @@ const dungeon = computed(() => (props.board.dungeonFronts ?? []).map((pile) => {
   background: #170f1ce8;
   font-size: clamp(0.55rem, 1.3cqw, 0.8rem);
 }
-.hand-zone { grid-template-rows: auto minmax(0, 1fr) auto; }
-.hand-heading { display: flex; justify-content: space-between; gap: 0.3rem; align-items: center; font-size: clamp(0.6rem, 1.4cqw, 0.85rem); }
-.hand-card.playable { border-color: #eed094; }
-.hand-card.selected { outline: 2px solid #ffdf93; outline-offset: -2px; }
+.hand-zone {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.hand-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.3rem;
+  align-items: center;
+  font-size: clamp(0.6rem, 1.4cqw, 0.85rem);
+}
+.hand-card.playable {
+  border-color: #eed094;
+}
+.hand-card.selected {
+  outline: 2px solid #ffdf93;
+  outline-offset: -2px;
+}
 .action-strip {
   display: flex;
   flex-wrap: wrap;
@@ -214,21 +401,42 @@ const dungeon = computed(() => (props.board.dungeonFronts ?? []).map((pile) => {
   gap: 0.2rem;
   font-size: clamp(0.63rem, 1.4cqw, 0.85rem);
 }
-.action-strip button, .action-strip select {
+.action-strip button,
+.action-strip select {
   background: #30232e;
   border: 1px solid #95734d;
   color: #fff3d6;
   border-radius: 0.25rem;
   padding: 0.25rem 0.4rem;
 }
-.action-strip button:disabled { opacity: 0.45; }
-.action-strip .end-turn { margin-left: auto; background: #6d4b24; font-weight: 700; }
-.upgrade-label { display: flex; gap: 0.2rem; align-items: center; }
-.upgrade-label select { max-width: 9rem; }
+.action-strip button:disabled {
+  opacity: 0.45;
+}
+.action-strip .end-turn {
+  margin-left: auto;
+  background: #6d4b24;
+  font-weight: 700;
+}
+.upgrade-label {
+  display: flex;
+  gap: 0.2rem;
+  align-items: center;
+}
+.upgrade-label select {
+  max-width: 9rem;
+}
 @container (max-width: 520px) {
-  .merchant-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .merchant-row .plate small { display: none; }
-  .hand-row { grid-template-columns: repeat(min(5, var(--cards)), minmax(0, 1fr)); }
-  .hand-card .plate small { display: none; }
+  .merchant-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .merchant-row .plate small {
+    display: none;
+  }
+  .hand-row {
+    grid-template-columns: repeat(min(5, var(--cards)), minmax(0, 1fr));
+  }
+  .hand-card .plate small {
+    display: none;
+  }
 }
 </style>

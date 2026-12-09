@@ -515,29 +515,29 @@
           </template>
         </template>
         <template v-if="!board?.fourClassCrew">
-        <button class="btn btn-xs" :disabled="page === 0" @click="page--">
-          ◀
-        </button>
-        <span>{{ page + 1 }}/{{ pageCount }}</span>
-        <button
-          class="btn btn-xs"
-          :disabled="page + 1 >= pageCount"
-          @click="page++"
-        >
-          ▶
-        </button>
-        <button
-          v-if="record || onlineBoard"
-          class="btn btn-xs btn-ghost"
-          @click="showDeck = !showDeck"
-        >
-          <img
-            :src="art('deckbuilding/cards/player-back')"
-            alt=""
-            class="h-6 w-4 rounded-sm object-cover"
-          />
-          {{ showDeck ? 'Actions' : 'Deck / tiers' }}
-        </button>
+          <button class="btn btn-xs" :disabled="page === 0" @click="page--">
+            ◀
+          </button>
+          <span>{{ page + 1 }}/{{ pageCount }}</span>
+          <button
+            class="btn btn-xs"
+            :disabled="page + 1 >= pageCount"
+            @click="page++"
+          >
+            ▶
+          </button>
+          <button
+            v-if="record || onlineBoard"
+            class="btn btn-xs btn-ghost"
+            @click="showDeck = !showDeck"
+          >
+            <img
+              :src="art('deckbuilding/cards/player-back')"
+              alt=""
+              class="h-6 w-4 rounded-sm object-cover"
+            />
+            {{ showDeck ? 'Actions' : 'Deck / tiers' }}
+          </button>
         </template>
         <button
           v-if="finished && !onlineMode"
@@ -565,7 +565,11 @@
           >
         </button>
       </div>
-      <div v-else-if="!board?.fourClassCrew" class="deck-gallery" data-testid="dh-mode-choices">
+      <div
+        v-else-if="!board?.fourClassCrew"
+        class="deck-gallery"
+        data-testid="dh-mode-choices"
+      >
         <button
           v-for="choice in visibleChoices"
           :key="choice.key"
@@ -1147,9 +1151,13 @@ const choices = computed<Choice[]>(() => {
     }
   })
 })
-const tableCommands = computed(() => choices.value.flatMap((choice) => choice.command ? [choice.command] : []))
+const tableCommands = computed(() =>
+  choices.value.flatMap((choice) => (choice.command ? [choice.command] : [])),
+)
 function chooseTableCommand(command: DelveCommand) {
-  const choice = choices.value.find((entry) => JSON.stringify(entry.command) === JSON.stringify(command))
+  const choice = choices.value.find(
+    (entry) => JSON.stringify(entry.command) === JSON.stringify(command),
+  )
   if (choice) void choose(choice)
 }
 const pageCount = computed(() =>
@@ -1370,7 +1378,10 @@ onMounted(async () => {
 .delve-v6 {
   grid-template-rows: minmax(0, 1fr) auto;
 }
-.v6-controls { grid-template-rows: auto; padding: 0.15rem; }
+.v6-controls {
+  grid-template-rows: auto;
+  padding: 0.15rem;
+}
 .delve-setup,
 .delve-complete {
   grid-template-rows: minmax(0, 1fr);

@@ -2,6 +2,9 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { requireSuperfamousPlayer } from '~/server/utils/superfamousOnlineHttp'
 import {
   createSuperfamousLobby,
+  createSuperfamousOpen,
+  joinSuperfamousOpen,
+  rematchSuperfamous,
   updateSuperfamousMatch,
   type SfOnlineAction,
 } from '~/server/utils/superfamousOnlineService'
@@ -13,6 +16,14 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Invalid match request.' })
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return invalid()
+  if (body.action === 'create-open') {
+    if (Object.keys(body).length !== 2 || typeof body.seats !== 'number')
+      return invalid()
+    return {
+      success: true,
+      data: await createSuperfamousOpen(account, body.seats),
+    }
+  }
   if (body.action === 'create') {
     if (
       Object.keys(body).length !== 2 ||
@@ -35,6 +46,16 @@ export default defineEventHandler(async (event) => {
     body.revision < 0
   )
     return invalid()
+  if (body.action === 'join-open' || body.action === 'rematch') {
+    if (Object.keys(body).length !== 3) return invalid()
+    return {
+      success: true,
+      data:
+        body.action === 'join-open'
+          ? await joinSuperfamousOpen(body.id, account, body.revision)
+          : await rematchSuperfamous(body.id, account, body.revision),
+    }
+  }
   let action: SfOnlineAction
   if (
     body.action === 'accept' ||

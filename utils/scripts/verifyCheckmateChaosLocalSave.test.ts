@@ -25,6 +25,14 @@ import {
   type LocalCheckpoint,
 } from '../checkmateChaos/localMatchSave'
 
+import {
+  parseChaosSettings,
+  DEFAULT_CHAOS_SETTINGS,
+  settingsDeviceKey,
+  boardStyle,
+  pieceLabel,
+} from '../checkmateChaos/settings'
+
 for (const mode of ['classic', '960'] as const) {
   const position = initialPosition(mode, 123)
   const move = legalMoves(position)[0]!
@@ -113,14 +121,6 @@ assert.throws(() =>
 console.log(
   'Local match journal: four mode replay, handoff, privacy scopes and invalid command rejection passed.',
 )
-
-import {
-  parseChaosSettings,
-  DEFAULT_CHAOS_SETTINGS,
-  settingsDeviceKey,
-  boardStyle,
-  pieceLabel,
-} from '../checkmateChaos/settings'
 assert.deepEqual(
   parseChaosSettings({ version: 99, board: 'contrast' }),
   DEFAULT_CHAOS_SETTINGS,

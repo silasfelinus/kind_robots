@@ -879,19 +879,19 @@ function finishedDelveDetails(state: DelveState) {
       })),
       gearRenown:
         player.deck && state.classOffers
-          ? ownedCards(player.deck).reduce(
-              (sum, card) => {
-                const definition = v6Card(card.family)
-                return sum + (definition?.kind === 'gear' ? definition.renown : 0)
-              },
-              0,
-            )
+          ? ownedCards(player.deck).reduce((sum, card) => {
+              const definition = v6Card(card.family)
+              return sum + (definition?.kind === 'gear' ? definition.renown : 0)
+            }, 0)
           : 0,
       magicRenown:
         player.deck && state.classOffers
           ? ownedCards(player.deck).reduce((sum, card) => {
               const definition = v6Card(card.family)
-              return sum + (definition?.kind === 'magic-item' ? definition.renown : 0)
+              return (
+                sum +
+                (definition?.kind === 'magic-item' ? definition.renown : 0)
+              )
             }, 0)
           : 0,
       bossKills: trophies.filter((entry) => entry.boss).length,

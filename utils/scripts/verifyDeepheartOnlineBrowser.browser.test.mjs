@@ -280,7 +280,10 @@ try {
       assert.equal(await result.getByTestId('dh-magic-renown').count(), 2)
       const record = result.getByTestId('dh-result-record')
       await inside(record, 'terminal match record')
-      assert.match(await record.textContent(), /(?:1 W · 0 L · 0 T|0 W · 1 L · 0 T|0 W · 0 L · 1 T)/)
+      assert.match(
+        await record.textContent(),
+        /(?:1 W · 0 L · 0 T|0 W · 1 L · 0 T|0 W · 0 L · 1 T)/,
+      )
       await inside(result.getByRole('button', { name: 'Rematch' }), 'rematch')
       await inside(result.getByRole('button', { name: 'Back' }), 'results back')
       await page.screenshot({ path: path.join(out, width + '-v6-results.png') })

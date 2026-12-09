@@ -1,7 +1,12 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
-import { decodeLocal, encodeLocal, localMatchKey, type LocalJournal } from '~/utils/checkmateChaos/localMatchSave'
+import {
+  decodeLocal,
+  encodeLocal,
+  localMatchKey,
+  type LocalJournal,
+} from '~/utils/checkmateChaos/localMatchSave'
 import { requestCpuTurn } from '~/utils/checkmateChaos/cpuWorkerClient'
 import type { CpuDifficulty } from '~/utils/checkmateChaos/cpu'
 import {
@@ -43,14 +48,33 @@ export const useCheckmateChaosPreviewStore = defineStore(
     let journal: Extract<LocalJournal, { replay: unknown }> | null = null
     let restoring = false
     function saveLocal() {
-      if (!import.meta.client || restoring || activeOpponent.value !== 'local' || !journal) return
-      try { localStorage.setItem(localMatchKey(user.authenticatedUserId, 'chess'), encodeLocal({ journal, handoff: handoff.value, rotate: rotate.value })) } catch { cpuError.value = 'Local checkpoint unavailable.' }
+      if (
+        !import.meta.client ||
+        restoring ||
+        activeOpponent.value !== 'local' ||
+        !journal
+      )
+        return
+      try {
+        localStorage.setItem(
+          localMatchKey(user.authenticatedUserId, 'chess'),
+          encodeLocal({
+            journal,
+            handoff: handoff.value,
+            rotate: rotate.value,
+          }),
+        )
+      } catch {
+        cpuError.value = 'Local checkpoint unavailable.'
+      }
     }
     function restoreLocal() {
       if (!import.meta.client) return
       restoring = true
       try {
-        const raw = localStorage.getItem(localMatchKey(user.authenticatedUserId, 'chess'))
+        const raw = localStorage.getItem(
+          localMatchKey(user.authenticatedUserId, 'chess'),
+        )
         if (!raw) return
         const saved = decodeLocal(raw)
         if (!('replay' in saved.journal) || !('position' in saved.game)) return
@@ -63,22 +87,37 @@ export const useCheckmateChaosPreviewStore = defineStore(
         rotate.value = saved.rotate
         selected.value = null
         pending.value = []
-      } catch { cpuError.value = 'Local checkpoint incompatible.' } finally { restoring = false }
+      } catch {
+        cpuError.value = 'Local checkpoint incompatible.'
+      } finally {
+        restoring = false
+      }
     }
     function recordLocal(command: ChessCommand) {
-      if (journal) journal = { ...journal, replay: { ...journal.replay, commands: [...journal.replay.commands, command] } }
+      if (journal)
+        journal = {
+          ...journal,
+          replay: {
+            ...journal.replay,
+            commands: [...journal.replay.commands, command],
+          },
+        }
       saveLocal()
     }
     watch([handoff, rotate], saveLocal, { flush: 'post' })
-    watch(() => user.authenticatedUserId, () => {
-      cancelCpu()
-      journal = null
-      game.value = null
-      selected.value = null
-      pending.value = []
-      handoff.value = false
-      restoreLocal()
-    }, { flush: 'sync' })
+    watch(
+      () => user.authenticatedUserId,
+      () => {
+        cancelCpu()
+        journal = null
+        game.value = null
+        selected.value = null
+        pending.value = []
+        handoff.value = false
+        restoreLocal()
+      },
+      { flush: 'sync' },
+    )
     const moves = computed(() =>
       game.value && !game.value.result && !cpuTurn.value
         ? legalMoves(game.value.position)
@@ -146,7 +185,18 @@ export const useCheckmateChaosPreviewStore = defineStore(
       activeOpponent.value = opponent.value
       mode.value = next
       game.value = createGame(initialPosition(next, seed.value))
-      journal = activeOpponent.value === 'local' ? { version: 1, mode: next, replay: { version: 1, initialFen: toFen(game.value.position), commands: [] } } : null
+      journal =
+        activeOpponent.value === 'local'
+          ? {
+              version: 1,
+              mode: next,
+              replay: {
+                version: 1,
+                initialFen: toFen(game.value.position),
+                commands: [],
+              },
+            }
+          : null
       selected.value = null
       pending.value = []
       handoff.value = false
@@ -180,7 +230,10 @@ export const useCheckmateChaosPreviewStore = defineStore(
     function resign() {
       if (!game.value || game.value.result || handoff.value || cpuTurn.value)
         return
-      const command = { kind: 'resign' as const, color: game.value.position.t === 1 ? 1 as const : -1 as const }
+      const command = {
+        kind: 'resign' as const,
+        color: game.value.position.t === 1 ? (1 as const) : (-1 as const),
+      }
       game.value = applyChessCommand(game.value, command)
       recordLocal(command)
       pending.value = []

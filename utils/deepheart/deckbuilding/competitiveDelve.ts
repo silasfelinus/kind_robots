@@ -247,9 +247,12 @@ function refreshV6Market(state: DelveState) {
   if (!state.catchUpMarket) return
   // Shuffle only unsold finite stock, never manufacture cards or replenish
   // depleted stock. Basic purchases remain available throughout.
-  state.marketQueue = shuffle(state, [...new Set([...state.market, ...state.marketQueue])].filter(
-    (id) => (state.stock[id] ?? 0) > 0,
-  ))
+  state.marketQueue = shuffle(
+    state,
+    [...new Set([...state.market, ...state.marketQueue])].filter(
+      (id) => (state.stock[id] ?? 0) > 0,
+    ),
+  )
   state.market = []
   fillMarket(state)
   delete state.merchantPriority
@@ -259,7 +262,10 @@ function refreshV6Market(state: DelveState) {
   if (scores.every((score) => score === lowest)) return
   // Break a tie among trailing crews in upcoming turn order, starting
   // with the current actor, without changing or granting extra turns.
-  const upcoming = [...state.order.slice(state.turn), ...state.order.slice(0, state.turn)]
+  const upcoming = [
+    ...state.order.slice(state.turn),
+    ...state.order.slice(0, state.turn),
+  ]
   const first = upcoming.find((index) => scores[index] === lowest)!
   state.merchantPriority = state.players[first]!.id
 }
@@ -485,8 +491,11 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
         for (const id of [...state.market, ...V6_BASIC_SHOP])
           if (
             cards.gold >= family(id).cost &&
-            (!state.merchantPriority || state.merchantPriority === actor || V6_BASIC_SHOP.includes(id))
-          ) actions.push({ type: 'buy', id })
+            (!state.merchantPriority ||
+              state.merchantPriority === actor ||
+              V6_BASIC_SHOP.includes(id))
+          )
+            actions.push({ type: 'buy', id })
     }
     for (const id of state.rooms)
       if (cards.guard >= encounterGuard(state, id))

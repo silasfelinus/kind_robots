@@ -25,7 +25,12 @@
       <h3>
         Merchant · buy with gold
         <small v-if="board.merchantPriority" data-testid="dh-merchant-priority">
-          · {{ board.merchantPriority === board.actor ? 'Your first pick' : 'Trailing crew has first pick' }}
+          ·
+          {{
+            board.merchantPriority === board.actor
+              ? 'Your first pick'
+              : 'Trailing crew has first pick'
+          }}
         </small>
       </h3>
       <div class="merchant-row">

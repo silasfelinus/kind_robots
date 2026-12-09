@@ -453,6 +453,8 @@ type OrchardCart = {
   leverRest: number
   /** The route taken past the fork: null until the cart reaches it. */
   lower: boolean | null
+  /** The route taken past each of the line's `forks`, null until reached. */
+  forkRoutes: (boolean | null)[]
   /** Seed sails are up (Orchard Takes Flight). */
   flying: boolean
   /** Lever bonks this ride, for the HUD and tests. */
@@ -3457,6 +3459,7 @@ export class PlumberRun implements ArcadeGameInstance {
         switched: false,
         leverRest: 0,
         lower: null,
+        forkRoutes: (line.forks ?? []).map(() => null),
         flying: false,
         bonks: 0,
       })
@@ -3472,7 +3475,14 @@ export class PlumberRun implements ArcadeGameInstance {
       cart.lower === true &&
       col >= branch[0]!.col &&
       col <= branch[branch.length - 1]!.col
-    return railRowAt(lower ? branch : cart.line.rails, col) * TILE
+    if (lower) return railRowAt(branch, col) * TILE
+    const fork = (cart.line.forks ?? []).find(
+      (f, i) =>
+        cart.forkRoutes[i] === true &&
+        col >= f.rails[0]!.col &&
+        col <= f.rails[f.rails.length - 1]!.col,
+    )
+    return railRowAt(fork ? fork.rails : cart.line.rails, col) * TILE
   }
 
   /**
@@ -3495,6 +3505,13 @@ export class PlumberRun implements ArcadeGameInstance {
       cart.lower = cart.line.switch!.weighed
         ? this.weighsCart(cart)
         : cart.switched
+    cart.line.forks?.forEach((f, i) => {
+      if (
+        cart.forkRoutes[i] === null &&
+        p.x + CART_WIDTH / 2 >= f.rails[0]!.col * TILE
+      )
+        cart.forkRoutes[i] = this.weighsCart(cart)
+    })
     const rail = this.cartRailY(cart, p.x)
     p.y = cart.flying ? this.sailCart(cart, rail) : rail
   }
@@ -3530,7 +3547,12 @@ export class PlumberRun implements ArcadeGameInstance {
   /** A snag's hurt box, by its rails at its column. */
   snagBox(snag: CartSnag): { x0: number; x1: number; y0: number; y1: number } {
     const line = this.cartLines[snag.line]!
-    const rails = snag.lower ? line.switch!.rails : line.rails
+    const rails =
+      snag.fork !== undefined
+        ? line.forks![snag.fork]!.rails
+        : snag.lower
+          ? line.switch!.rails
+          : line.rails
     const deck = railRowAt(rails, snag.col + 0.5) * TILE
     const x0 = snag.col * TILE + 3
     return snag.kind === 'bough'
@@ -13787,6 +13809,32 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.cartLines.forEach((line, index) => {
       drawRails(line.rails, '#d9b27a')
+      line.forks?.forEach((fork, i) => {
+        drawRails(fork.rails, '#9fc7a2')
+        // The fork sign points at the clear track: a snag lies on the other.
+        const clearLow = !this.snags.some(
+          (snag) => snag.line === index && snag.fork === i,
+        )
+        const route = this.orchardCarts[index]?.forkRoutes[i] ?? null
+        const start = fork.rails[0]!
+        const fx = start.col * TILE
+        const fy = start.row * TILE - 30
+        if (fx < left || fx > right) return
+        g.fillStyle = '#5a3d27'
+        g.fillRect(fx - 1, fy, 2, 30)
+        g.fillStyle = route === null ? '#ffe2a1' : '#9fc7a2'
+        g.fillRect(fx - 9, fy - 14, 18, 14)
+        this.text(
+          g,
+          clearLow ? '▼' : '▲',
+          fx,
+          fy - 2,
+          12,
+          route === null ? '#5a3d27' : '#2f4d33',
+        )
+        if (route === null && i === 0)
+          this.text(g, 'SIT HEAVY ▼ · JUMP LIGHT ▲', fx, fy - 18, 9, '#ffe2a1')
+      })
       const branch = line.switch
       if (!branch) return
       drawRails(branch.rails, '#9fc7a2')

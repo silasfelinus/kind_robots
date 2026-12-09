@@ -68,6 +68,14 @@ export type CartLine = {
    * the line.
    */
   switch?: { lever?: RailPoint; weighed?: true; rails: RailPoint[] }
+  /**
+   * More weighed forks along the line (Cottongear Coaster's five-fork Test),
+   * west to east, each a lower track that leaves the line at `rails[0]` and
+   * rejoins it at its last point. Each is decided on its own as the cart
+   * reaches it: a booted rider aboard drops it onto the lower track, and a
+   * rider in the air (or no boots, or no rider) keeps it on the line.
+   */
+  forks?: { rails: RailPoint[] }[]
 }
 
 export type CartSnag = {
@@ -75,6 +83,8 @@ export type CartSnag = {
   kind: 'bough' | 'hanging'
   line: number
   lower?: true
+  /** On the lower track of the line's weighed fork `fork` (`forks` index). */
+  fork?: number
 }
 
 /** The rail's row at a (fractional) column, between the polyline's points. */
@@ -2377,21 +2387,48 @@ export const COTTONGEAR_LINE: CartLine = {
     ],
   },
 }
-/** The Sugar Line: Cottongear Station to the goal platform. */
+/**
+ * The five-fork Test (GEN2-WORLDS.md 4-3): five weighed forks along the Sugar
+ * Line's high run, taken at speed. Each fork's sign points at its clear
+ * track; a snag waits on the other. `heavy` forks are cleared by sitting the
+ * car down in Ballast Boots (a hanging bough sweeps the line above); light
+ * forks by jumping as the car reaches the fork, so it rides the line over a
+ * bough lying across the lower track.
+ */
+export const COTTONGEAR_FORK_TEST = {
+  forks: [206, 222, 238, 254, 270].map(cotton),
+  heavy: [true, false, true, true, false],
+  line: 13,
+  low: 17,
+} as const
+const sugarFork = (col: number) => ({
+  rails: [
+    { col, row: COTTONGEAR_FORK_TEST.line },
+    { col: col + 3, row: COTTONGEAR_FORK_TEST.low },
+    { col: col + 10, row: COTTONGEAR_FORK_TEST.low },
+    { col: col + 13, row: COTTONGEAR_FORK_TEST.line },
+  ],
+})
+/** The Sugar Line: Cottongear Station, the five-fork Test, the goal. */
 export const COTTONGEAR_SUGAR_LINE: CartLine = {
   rails: [
     { col: cotton(190), row: 21 },
     { col: cotton(196), row: 21 },
-    { col: cotton(214), row: 13 },
-    { col: cotton(232), row: 13 },
-    { col: cotton(244), row: 17 },
-    { col: cotton(262), row: 9 },
-    { col: cotton(276), row: 9 },
-    { col: cotton(292), row: 21 },
+    { col: cotton(204), row: COTTONGEAR_FORK_TEST.line },
+    { col: cotton(288), row: COTTONGEAR_FORK_TEST.line },
+    { col: cotton(296), row: 21 },
     { col: cotton(300), row: 21 },
   ],
-  speed: 1.3,
+  speed: 1.7,
+  forks: COTTONGEAR_FORK_TEST.forks.map(sugarFork),
 }
+/** The Test's snags: on the line over heavy forks, low under light ones. */
+export const COTTONGEAR_FORK_SNAGS: readonly CartSnag[] =
+  COTTONGEAR_FORK_TEST.forks.map((col, fork) =>
+    COTTONGEAR_FORK_TEST.heavy[fork]
+      ? { col: col + 6, kind: 'hanging' as const, line: 1 }
+      : { col: col + 6, kind: 'bough' as const, line: 1, fork },
+  )
 /** The maintenance tunnel: a roof over the lower track, tokens and a heart. */
 export const COTTONGEAR_TUNNEL = {
   from: cotton(90),
@@ -2415,6 +2452,8 @@ export const COTTONGEAR_STATION = {
   from: cotton(158),
   to: cotton(189),
   checkpoint: { col: cotton(166), row: 20 },
+  /** Ballast Boots for the Test, on the platform before the Sugar Line. */
+  boots: { col: cotton(186), row: 20 },
 } as const
 export const COTTONGEAR_GOAL = { col: cotton(322), row: 20 } as const
 
@@ -2458,9 +2497,10 @@ function cottongearYardRows(): string[] {
       put(col, Math.floor(railRowAt(line.rails, col + 0.5)) - 1, 'o')
   }
   ride(COTTONGEAR_LINE, [50, 56, 62, 70, 76, 120, 132].map(cotton))
-  ride(COTTONGEAR_SUGAR_LINE, [204, 220, 226, 252, 266, 270, 284].map(cotton))
+  ride(COTTONGEAR_SUGAR_LINE, [198, 202, 286, 290].map(cotton))
   const station = COTTONGEAR_STATION
   put(station.checkpoint.col, station.checkpoint.row, 'K')
+  put(station.boots.col, station.boots.row, '5')
   for (const col of [176, 180, 184].map(cotton)) put(col, 19, 'o')
   for (const col of [306, 310, 314].map(cotton)) put(col, 19, 'o')
   put(COTTONGEAR_GOAL.col, COTTONGEAR_GOAL.row, 'G')
@@ -4037,6 +4077,7 @@ export const WORLD_FOUR: StageDef[] = [
     name: 'Cottongear Coaster',
     autoScroll: { from: 310, to: 364, speed: 1.15 },
     cartLines: [COTTONGEAR_LINE, COTTONGEAR_SUGAR_LINE],
+    snags: [...COTTONGEAR_FORK_SNAGS],
     cartStations: [
       {
         from: cotton(160),

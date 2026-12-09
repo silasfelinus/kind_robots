@@ -520,6 +520,26 @@ assert.ok(
   ),
 )
 
+const grannyRadio = (RADIO_STUDIO_SEEDS_BY_FAMILY.superfamous ?? []).filter(
+  (entry) => entry.station === 'granny-mayhem',
+)
+assert.equal(grannyRadio.filter((entry) => entry.kind === 'song').length, 8)
+const grannyScenes = grannyRadio.filter((entry) => entry.kind === 'segment')
+assert.equal(grannyScenes.length, 6)
+assert.equal(new Set(grannyScenes.map((entry) => entry.segmentType)).size, 5)
+const grannySpeakers = new Set<string>()
+for (const entry of grannyScenes) {
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      grannySpeakers.add(line.speaker)
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+for (const speaker of ['agnes', 'juniper', 'remy']) {
+  assert.ok(grannySpeakers.has(speaker))
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

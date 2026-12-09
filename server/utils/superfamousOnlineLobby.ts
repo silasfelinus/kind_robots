@@ -1,5 +1,8 @@
 import type { SignaturePowerId } from '../../utils/cometAcademy/specialPowers'
-import { sfHandCandidates, sfStarterDeal } from '../../utils/superfamous/starter'
+import {
+  sfHandCandidates,
+  sfStarterDeal,
+} from '../../utils/superfamous/starter'
 import {
   sfAsyncExpire,
   sfAsyncSubmit,
@@ -54,7 +57,9 @@ export function sfOnlineLobby(
 }
 
 function candidates(record: SfOnlineRecord, seat: number) {
-  return sfHandCandidates(sfStarterDeal(record.seed, record.accounts.length)[seat]!)
+  return sfHandCandidates(
+    sfStarterDeal(record.seed, record.accounts.length)[seat]!,
+  )
 }
 
 export function sfOnlineProjection(record: SfOnlineRecord, account: number) {
@@ -131,7 +136,10 @@ export function sfOnlineStart(
   return match ? { ...record, match, status: 'playing' } : null
 }
 
-function afterMatch(record: SfOnlineRecord, match: SfAsyncMatch): SfOnlineRecord {
+function afterMatch(
+  record: SfOnlineRecord,
+  match: SfAsyncMatch,
+): SfOnlineRecord {
   return {
     ...record,
     match,

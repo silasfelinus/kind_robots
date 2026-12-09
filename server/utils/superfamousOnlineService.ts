@@ -57,7 +57,10 @@ async function commit(row: Row, next: SfOnlineRecord) {
   return { id: row.id, revision: row.revision + 1, payload }
 }
 
-export async function createSuperfamousLobby(owner: number, opponents: number[]) {
+export async function createSuperfamousLobby(
+  owner: number,
+  opponents: number[],
+) {
   const record = sfOnlineLobby(owner, opponents, randomInt(1, 0x7fffffff))
   if (!record) return fail(400, 'Choose one to three distinct friends.')
   const id = randomUUID()
@@ -97,7 +100,8 @@ export async function createSuperfamousLobby(owner: number, opponents: number[])
         Members: { some: { userId: owner } },
       },
     })
-    if (active >= 12) return fail(429, 'Finish a match before starting another.')
+    if (active >= 12)
+      return fail(429, 'Finish a match before starting another.')
     await tx.asyncGameMatch.create({
       data: {
         id,

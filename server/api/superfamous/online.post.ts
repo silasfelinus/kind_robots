@@ -36,15 +36,24 @@ export default defineEventHandler(async (event) => {
   )
     return invalid()
   let action: SfOnlineAction
-  if (body.action === 'accept' || body.action === 'start' || body.action === 'resign') {
+  if (
+    body.action === 'accept' ||
+    body.action === 'start' ||
+    body.action === 'resign'
+  ) {
     if (Object.keys(body).length !== 3) return invalid()
     action = { type: body.action }
   } else if (body.action === 'pick' && Object.keys(body).length === 4) {
-    if (typeof body.pick !== 'string' || body.pick.length > 100) return invalid()
+    if (typeof body.pick !== 'string' || body.pick.length > 100)
+      return invalid()
     action = { type: 'pick', pick: body.pick }
   } else if (body.action === 'command' && Object.keys(body).length === 4) {
-    if (!body.command || typeof body.command !== 'object' ||
-      Array.isArray(body.command) || JSON.stringify(body.command).length > 4096)
+    if (
+      !body.command ||
+      typeof body.command !== 'object' ||
+      Array.isArray(body.command) ||
+      JSON.stringify(body.command).length > 4096
+    )
       return invalid()
     action = { type: 'command', command: body.command }
   } else return invalid()

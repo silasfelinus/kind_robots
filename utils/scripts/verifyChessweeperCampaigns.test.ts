@@ -241,3 +241,41 @@ assert.ok(html.includes('href="/chessweeper/campaign.css"'))
 }
 
 console.log('chessweeper three-world campaign chapters: ok')
+
+ // Account bridge waits for an authenticated host snapshot, ignores other
+ // windows/origins/sessions, and never reads shared localStorage or forwards a token.
+{
+  const script = readFileSync(new URL('../../public/chessweeper/account-bridge.js', import.meta.url), 'utf8')
+  type Message = { type: string; session: string; key?: string; save?: unknown; copies?: Record<string, unknown> }
+  const messages: Message[] = []
+  const host = { postMessage: (message: Message) => messages.push(message) }
+  let receive: ((event: { source: unknown; origin: string; data: Message }) => void) | undefined
+  const frame: Record<string, unknown> = {
+    parent: host,
+    addEventListener: (_name: string, fn: typeof receive) => { receive = fn },
+  }
+  runInNewContext(script, { window: frame, location: { origin: 'https://example.test', search: '?accountSession=abc' }, URLSearchParams })
+  const bridge = frame.__chessweeperAccount as {
+    whenReady(boot: () => void): void
+    readProfile(): { saves: Record<string, unknown>; achievements?: string[] }
+    writeProfile(profile: Record<string, unknown>): void
+    readCampaign(): unknown
+  }
+  let booted = 0
+  bridge.whenReady(() => booted++)
+  assert.equal(booted, 0)
+  assert.equal(messages[0]?.type, 'chessweeper:account-ready')
+  const init = { type: 'chessweeper:account-init', session: 'abc', copies: { 'chessweeper-profile': { achievements: ['first'] }, 'chessweeper-run-sugar': { version: 1 }, 'chessweeper-campaign': { v: 1, worlds: {} } } }
+  receive?.({ source: {}, origin: 'https://example.test', data: init })
+  receive?.({ source: host, origin: 'https://wrong.test', data: init })
+  receive?.({ source: host, origin: 'https://example.test', data: { ...init, session: 'wrong' } })
+  assert.equal(booted, 0)
+  receive?.({ source: host, origin: 'https://example.test', data: init })
+  assert.equal(booted, 1)
+  assert.equal(bridge.readProfile().achievements?.[0], 'first')
+  assert.equal(JSON.stringify(bridge.readProfile().saves.sugar), '{"version":1}')
+  bridge.writeProfile({ records: {}, endings: [], achievements: ['first'], visited: [], runs: 0, history: [], saves: {} })
+  assert.ok(messages.some((message) => message.key === 'chessweeper-run-sugar' && message.save === null))
+  assert.ok(!messages.some((message) => message.key === 'chessweeper-run-ashen'))
+  assert.ok(!messages.some((message) => 'token' in message))
+}

@@ -225,6 +225,23 @@ async function verifyPreferences() {
   assert.deepEqual(await parseArcadeCloudSave(CHESSWEEPER_CAMPAIGN, classicCampaign), classicCampaign)
   assert.equal(await parseArcadeCloudSave('chessweeper-run-sugar', { version: 1, savedAt: 1, state: {} }), null)
   assert.equal(await parseArcadeCloudSave('chessweeper-run-unknown', {}), null)
+  const board = Array(128).fill('.')
+  board[4] = 'k'
+  board[116] = 'K'
+  const squares = Array.from({ length: 128 }, (_, i) => i).filter((i) => !(i & 0x88))
+  const classicRun = {
+    version: 1, savedAt: 100, state: {
+      seed: 0xffffffff, rngState: 123, turns: 2, score: -10, humanActions: 1, dashCooldown: 0, sugar: 0, freeze: 0, multiplier: 1, wager: 0, wagerTicks: 0,
+      dashArmed: false, dashReady: true, lastStandUsed: false, firstProbeUsed: false,
+      chess: { b: board, t: 1, c: 0, ep: -1, half: 1, full: 2 },
+      mines: { $set: [32] }, shown: { $set: [0] }, flags: { $set: [] }, exploded: { $set: [] },
+      counts: Object.fromEntries(squares.map((i) => [i, 0])), hp: { '1': 3, '-1': 3 },
+      discs: Array.from({ length: 4 }, (_, i) => ({ id: i + 1, x: i, y: 2, dx: 1, dy: -1, active: i < 2 })),
+      mode: 'move', selected: -1, protectedAt: -1, promotion: null, last: null, busy: false, over: false, ended: '', feed: ['Ready'],
+    },
+  }
+  assert.deepEqual(await parseArcadeCloudSave('chessweeper-run-sugar', classicRun), classicRun)
+  assert.equal(await parseArcadeCloudSave('chessweeper-run-sugar', { ...classicRun, state: { ...classicRun.state, mines: { $set: [8] } } }), null)
   const remote = new Map<string, SlotCopy>()
   let tick = 1000
   const device = () => {
@@ -278,6 +295,19 @@ async function verifyPreferences() {
   await second.sync('alice', 'alice', CHESSWEEPER_CAMPAIGN)
   assert.deepEqual(second.load('alice', CHESSWEEPER_PROFILE), classicProfile)
   assert.deepEqual(second.load('alice', CHESSWEEPER_CAMPAIGN), classicCampaign)
+  first.record('alice', 'alice', 'chessweeper-run-sugar', classicRun)
+  await first.sync('alice', 'alice', 'chessweeper-run-sugar')
+  await second.sync('alice', 'alice', 'chessweeper-run-sugar')
+  assert.deepEqual(second.load('alice', 'chessweeper-run-sugar'), classicRun)
+  assert.equal(second.load('alice', 'chessweeper-run-ashen'), undefined)
+  second.record('alice', null, CHESSWEEPER_PROFILE, { ...classicProfile, endings: ['ashen:arena'], achievements: ['winner'], visited: ['ashen'] })
+  await second.sync('alice', 'alice', CHESSWEEPER_PROFILE)
+  await first.sync('alice', 'alice', CHESSWEEPER_PROFILE)
+  assert.deepEqual((first.load('alice', CHESSWEEPER_PROFILE) as typeof classicProfile).endings, ['ashen:arena', 'sugar:mate'])
+  second.record('alice', 'alice', 'chessweeper-run-sugar', null)
+  await second.sync('alice', 'alice', 'chessweeper-run-sugar')
+  await first.sync('alice', 'alice', 'chessweeper-run-sugar')
+  assert.equal(first.load('alice', 'chessweeper-run-sugar'), undefined)
   second.select('bob')
   await second.sync('bob', 'bob', CHESSWEEPER_PROFILE)
   assert.equal(second.load('bob', CHESSWEEPER_PROFILE), undefined)

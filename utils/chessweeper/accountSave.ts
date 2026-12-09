@@ -85,7 +85,7 @@ function checkpoint(p: Obj) {
   }
   const numbers: Obj = {}
   for (const field of ['seed','rngState','dashCooldown','turns','score','humanActions','sugar','freeze','multiplier','wager','wagerTicks']) {
-    if (!integer(s[field], 0, field === 'seed' || field === 'rngState' ? 0xffffffff : 99999999)) return null
+    if (!integer(s[field], field === 'score' ? -99999999 : 0, field === 'seed' || field === 'rngState' ? 0xffffffff : 99999999)) return null
     numbers[field] = s[field]
   }
   const booleans: Obj = {}
@@ -115,4 +115,32 @@ export function readChessweeperCloudSave(key: string, raw: unknown): unknown | n
   const saved = checkpoint(p)
   const size = serializedSaveBytes(saved)
   return size !== null && size <= MAX_SAVE_BYTES ? saved : null
+}
+
+/** Permanent unlocks survive independent offline runs. The newer copy supplies the
+ * risk contract; counters use max rather than double-counting shared history. */
+export function mergeChessweeperArchive(key: string, older: unknown, newer: unknown): unknown | null {
+  const a = obj(older), b = obj(newer)
+  if (!a || !b || a.v !== 1 || b.v !== 1) return null
+  if (key === CHESSWEEPER_PROFILE) {
+    const left = profile(a), right = profile(b)
+    const records = Object.fromEntries(CHESSWEEPER_WORLDS.flatMap((world) => {
+      const l = obj(left.records[world]), r = obj(right.records[world])
+      if (!l && !r) return []
+      return [[world, { best: Math.max(n(l?.best), n(r?.best)), wins: Math.max(n(l?.wins), n(r?.wins)), runs: Math.max(n(l?.runs), n(r?.runs)) }]]
+    }))
+    const history = [...new Map([...left.history, ...right.history].map((row) => [JSON.stringify(row), row])).values()]
+      .sort((l, r) => r.at - l.at).slice(0, 12)
+    return profile({ v: 1, records, endings: [...left.endings, ...right.endings].sort(), achievements: [...left.achievements, ...right.achievements].sort(), visited: [...left.visited, ...right.visited].sort(), runs: Math.max(left.runs, right.runs), history })
+  }
+  if (key === CHESSWEEPER_CAMPAIGN) {
+    const left = campaign(a), right = campaign(b)
+    const worlds = Object.fromEntries(CHESSWEEPER_WORLDS.flatMap((world) => {
+      const l = obj(left.worlds[world]), r = obj(right.worlds[world])
+      if (!l && !r) return []
+      return [[world, { chapter: Math.max(n(l?.chapter, 3), n(r?.chapter, 3)), cleared: l?.cleared === true || r?.cleared === true, mastery: n(l?.mastery, 15) | n(r?.mastery, 15), pact: (r ?? l)?.pact === 1 ? 1 : 0, best: Math.max(n(l?.best), n(r?.best)) }]]
+    }))
+    return campaign({ v: 1, worlds })
+  }
+  return null
 }

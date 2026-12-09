@@ -4,6 +4,7 @@ import {
   masteryGameForKey,
 } from '../../utils/arcade/campaignCloudKeys'
 import { unionMasteryCloud } from '../../utils/arcade/mastery'
+import { CHESSWEEPER_PROFILE, CHESSWEEPER_CAMPAIGN, mergeChessweeperArchive } from '../../utils/chessweeper/accountSave'
 
 export type SlotCopy = { save: unknown; updatedAt: string; revision: number }
 type LocalCopy = { save: unknown; updatedAt: string; dirty: boolean }
@@ -136,10 +137,14 @@ export class CampaignSlotCloud {
         )
           throw new Error('Invalid account slot')
         let device = this.slots.get(key)
-        const permanent = masteryGameForKey(key) !== null
+        const chessArchive = key === CHESSWEEPER_PROFILE || key === CHESSWEEPER_CAMPAIGN
+        const permanent = masteryGameForKey(key) !== null || chessArchive
         if (permanent && remote && device) {
-          const merged = unionMasteryCloud(remote.save, device.save)
-          if (!merged) throw new Error('Invalid or oversized mastery union')
+          const remoteNewer = !device.dirty || Date.parse(remote.updatedAt) >= Date.parse(device.updatedAt)
+          const merged = chessArchive
+            ? mergeChessweeperArchive(key, remoteNewer ? device.save : remote.save, remoteNewer ? remote.save : device.save)
+            : unionMasteryCloud(remote.save, device.save)
+          if (!merged || !fits(merged)) throw new Error('Invalid or oversized permanent record union')
           if (same(remote.save, merged)) {
             this.set(owner, key, {
               save: merged,

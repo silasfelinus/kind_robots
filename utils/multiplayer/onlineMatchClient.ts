@@ -65,6 +65,7 @@ export function createOnlineMatchClient<B, C>(
   account: Readonly<Ref<number | null>>,
   initializeAccount: () => Promise<unknown>,
   request: <T>(url: string, body?: OnlineMatchRequest) => Promise<T>,
+  options: { live?: Readonly<Ref<boolean>> } = {},
 ) {
   const current = shallowRef<OnlineMatchView<B, C> | null>(null)
   const inbox = ref<OnlineMatchSummary[]>([])
@@ -91,6 +92,7 @@ export function createOnlineMatchClient<B, C>(
   }
   const error = ref('')
   const busy = ref(false)
+  const connection = ref<'checking' | 'connected' | 'reconnecting'>('checking')
   let generation = 0
   let timer: ReturnType<typeof setInterval> | null = null
   let pollToken: symbol | null = null
@@ -112,6 +114,7 @@ export function createOnlineMatchClient<B, C>(
     pending = null
     busy.value = false
     error.value = ''
+    connection.value = 'checking'
   }
   watch(
     account,
@@ -156,28 +159,55 @@ export function createOnlineMatchClient<B, C>(
           next.storageRevision >= current.value.storageRevision
         ) {
           adopt(next)
+          connection.value = 'connected'
+          // Do not erase an uncertain command's error before the caller
+          // can retry it; successful polling still restores connectivity.
+          if (!pending) error.value = ''
         }
       } else {
         const rows = await request<OnlineMatchSummary[]>(path)
-        if (same(id, epoch))
+        if (same(id, epoch)) {
           inbox.value = rows.filter((row) => row.game === game)
+          connection.value = 'connected'
+        }
       }
     } catch (cause) {
-      if (same(id, epoch))
+      if (same(id, epoch)) {
+        connection.value = 'reconnecting'
         error.value =
           cause instanceof Error ? cause.message : 'Unable to refresh matches.'
+      }
     } finally {
       if (pollToken === token) pollToken = null
     }
   }
+  function restartPolling() {
+    if (timer) clearInterval(timer)
+    if (!initialized || disposed) return
+    timer = setInterval(
+      () => {
+        void refresh()
+      },
+      options.live?.value ? 1500 : 6000,
+    )
+  }
+  if (options.live)
+    watch(options.live, () => {
+      restartPolling()
+      void refresh()
+    })
+  function onReturn() {
+    if (options.live?.value && initialized && !disposed) void refresh()
+  }
   async function initialize() {
     await initializeAccount()
     if (disposed) return
+    if (!initialized && options.live && typeof window !== 'undefined') {
+      window.addEventListener('online', onReturn)
+      window.addEventListener('focus', onReturn)
+    }
     initialized = true
-    if (!timer)
-      timer = setInterval(() => {
-        void refresh()
-      }, 6000)
+    restartPolling()
     await refresh()
   }
   async function open(id: string) {
@@ -193,6 +223,7 @@ export function createOnlineMatchClient<B, C>(
       )
       if (same(owner, epoch) && next.game === game) {
         adopt(next)
+        connection.value = 'connected'
         pending = null
       }
     } catch (cause) {
@@ -214,6 +245,7 @@ export function createOnlineMatchClient<B, C>(
       const next = await request<OnlineMatchView<B, C>>(path, body)
       if (!same(owner, epoch) || next.game !== game) return false
       adopt(next)
+      connection.value = 'connected'
       pending = null
       return true
     } catch (cause) {
@@ -282,6 +314,10 @@ export function createOnlineMatchClient<B, C>(
     disposed = true
     clear()
     if (timer) clearInterval(timer)
+    if (options.live && typeof window !== 'undefined') {
+      window.removeEventListener('online', onReturn)
+      window.removeEventListener('focus', onReturn)
+    }
   })
   return {
     account,
@@ -293,6 +329,7 @@ export function createOnlineMatchClient<B, C>(
     dismissRecap,
     error,
     busy,
+    connection,
     initialize,
     refresh,
     open,

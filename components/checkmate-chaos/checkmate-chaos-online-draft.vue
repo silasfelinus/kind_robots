@@ -34,6 +34,24 @@
       >
         Inbox
       </button>
+      <label class="flex items-center gap-1 text-xs">
+        <input v-model="live" type="checkbox" class="checkbox checkbox-xs" />
+        Live head-to-head
+      </label>
+      <span
+        v-if="live && account"
+        class="text-xs"
+        role="status"
+        data-testid="chaos-live-connection"
+      >
+        {{
+          connection === 'connected'
+            ? 'Server connected'
+            : connection === 'reconnecting'
+              ? 'Reconnecting to server…'
+              : 'Checking connection…'
+        }}
+      </span>
       <span v-if="busy" role="status">Contacting server…</span>
     </header>
     <p v-if="error" role="alert" class="text-sm text-warning">{{ error }}</p>
@@ -63,6 +81,10 @@
       >
         Create private match
       </button>
+      <p class="text-xs">
+        Live play checks for committed turns every 1.5 seconds. Turn it off to
+        continue asynchronously; the same match and invitation remain valid.
+      </p>
       <h3 class="font-bold">Your matches</h3>
       <p v-if="!inbox.length">No matches in this format yet.</p>
       <button
@@ -517,11 +539,12 @@ async function request<T>(url: string, body?: OnlineMatchRequest): Promise<T> {
     throw new Error(result.message || 'Match unavailable')
   return result.data
 }
+const live = ref(true)
 const client = createOnlineMatchClient<
   OnlineCheckmateView,
   OnlineCheckmateCommand
->(game, account, async () => {}, request)
-const { current, inbox, friends, busy, error } = client
+>(game, account, async () => {}, request, { live })
+const { current, inbox, friends, busy, error, connection } = client
 const collection = useCheckmateChaosCollectionStore()
 const deckChoice = ref('')
 const deckOptions = computed(() => {

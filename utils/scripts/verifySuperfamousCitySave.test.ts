@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
-import { sfOnlineConfirmedAction, sfOnlineDossier, sfOnlineProgress } from '../superfamous/onlineProgress'
+import {
+  sfOnlineConfirmedAction,
+  sfOnlineDossier,
+  sfOnlineProgress,
+} from '../superfamous/onlineProgress'
 import { sfReadScrapbook } from '../superfamous/scrapbook'
 import {
   sfOnlineCanBid,
@@ -537,7 +541,12 @@ assert.equal('candidates' in sfSummarizeOnline(clientView), false)
 assert.equal(sfOnlineReward(clientView.game!.game, 99), null)
 console.log('Superfamous online client projections: OK')
 
-const finishedView = { ...clientView, status: 'finished' as const, seat: 1, game: sfAsyncView(online, 202)! }
+const finishedView = {
+  ...clientView,
+  status: 'finished' as const,
+  seat: 1,
+  game: sfAsyncView(online, 202)!,
+}
 const onlinePage = sfOnlineDossier(finishedView)
 assert.ok(onlinePage)
 assert.equal(onlinePage.identity, picks[1])
@@ -547,9 +556,18 @@ assert.equal(sfOnlineDossier({ ...finishedView, status: 'resigned' }), null)
 assert.equal(sfOnlineDossier({ ...finishedView, seat: 0 }), null)
 const onlineProgress = sfOnlineProgress(finishedView)
 assert.equal(onlineProgress.receipts.length, 8)
-assert.equal(new Set(onlineProgress.receipts.map((receipt) => receipt.id)).size, 8)
+assert.equal(
+  new Set(onlineProgress.receipts.map((receipt) => receipt.id)).size,
+  8,
+)
 assert.ok(onlineProgress.receipts[7]?.metrics.includes('act-completed'))
 assert.deepEqual(sfOnlineProgress(finishedView), onlineProgress)
-assert.deepEqual(sfOnlineConfirmedAction({ type: 'seal', allocations: [] }).metrics, ['bid-sealed'])
-assert.deepEqual(sfOnlineConfirmedAction({ type: 'finish-rewards' }).metrics, [])
+assert.deepEqual(
+  sfOnlineConfirmedAction({ type: 'seal', allocations: [] }).metrics,
+  ['bid-sealed'],
+)
+assert.deepEqual(
+  sfOnlineConfirmedAction({ type: 'finish-rewards' }).metrics,
+  [],
+)
 console.log('Superfamous online dossier and progress receipts: OK')

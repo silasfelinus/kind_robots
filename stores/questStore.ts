@@ -91,7 +91,9 @@ export const useQuestStore = defineStore('quests', () => {
       // Historical receipts are lifetime-only; a newly observed transition
       // can also count in the current day/week without bumping lifetime twice.
       if (observedNow) {
-        for (const metric of new Set(metrics.filter((metric) => allowed.has(metric)))) {
+        for (const metric of new Set(
+          metrics.filter((metric) => allowed.has(metric)),
+        )) {
           const bumped = recordQuestMetric(next, metric, 1, new Date())
           next = { ...bumped, evergreen: next.evergreen }
         }

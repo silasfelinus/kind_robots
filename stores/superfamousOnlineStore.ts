@@ -2,7 +2,11 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useQuestStore } from './questStore'
 import { useAchievementStore } from './achievementStore'
-import { sfOnlineConfirmedAction, sfOnlineDossier, sfOnlineProgress } from '~/utils/superfamous/onlineProgress'
+import {
+  sfOnlineConfirmedAction,
+  sfOnlineDossier,
+  sfOnlineProgress,
+} from '~/utils/superfamous/onlineProgress'
 import { sfArchivePage } from '~/utils/superfamous/scrapbook'
 import { useUserStore } from './userStore'
 import { performFetch, handleError } from './utils'
@@ -73,7 +77,9 @@ export const useSuperfamousOnlineStore = defineStore(
       for (const code of codes) {
         if (offeredCodes.has(code)) continue
         offeredCodes.add(code)
-        void useAchievementStore().rewardAchievementByCode(code).catch(() => offeredCodes.delete(code))
+        void useAchievementStore()
+          .rewardAchievementByCode(code)
+          .catch(() => offeredCodes.delete(code))
       }
     }
     function apply(view: SfOnlineView, command?: SfOnlineCommand) {
@@ -81,16 +87,26 @@ export const useSuperfamousOnlineStore = defineStore(
       const quests = useQuestStore()
       if (command) {
         const action = sfOnlineConfirmedAction(command)
-        for (const metric of action.metrics) quests.record('superfamous', metric)
+        for (const metric of action.metrics)
+          quests.record('superfamous', metric)
         award(action.codes)
       }
       const progress = sfOnlineProgress(view)
-      const previousCompleted = previous?.id === view.id ? sfOnlineProgress(previous).receipts.length : progress.receipts.length
+      const previousCompleted =
+        previous?.id === view.id
+          ? sfOnlineProgress(previous).receipts.length
+          : progress.receipts.length
       for (const [index, receipt] of progress.receipts.entries()) {
-        quests.recordReceipt('superfamous', receipt.id, receipt.metrics, index >= previousCompleted)
+        quests.recordReceipt(
+          'superfamous',
+          receipt.id,
+          receipt.metrics,
+          index >= previousCompleted,
+        )
       }
       award(progress.codes)
-      if (!sfArchivePage(sfOnlineDossier(view))) notice.value = 'Finished match dossier could not be saved.'
+      if (!sfArchivePage(sfOnlineDossier(view)))
+        notice.value = 'Finished match dossier could not be saved.'
       refreshId = view.id
       selected.value = view
       matches.value = [
@@ -149,7 +165,12 @@ export const useSuperfamousOnlineStore = defineStore(
         })
         if (!current()) return
         if (result.success && sfOnlineId(result.data?.id) && result.data)
-          apply(result.data, body.action === 'command' ? body.command as SfOnlineCommand : undefined)
+          apply(
+            result.data,
+            body.action === 'command'
+              ? (body.command as SfOnlineCommand)
+              : undefined,
+          )
         else {
           if (result.status === 403 || result.status === 404) {
             refreshId = null

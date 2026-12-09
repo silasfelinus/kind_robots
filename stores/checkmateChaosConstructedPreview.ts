@@ -2,6 +2,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import {
   decodeLocal,
   resignLocal,
+  guestJournalAllowed,
   encodeLocal,
   localMatchKey,
   type LocalJournal,
@@ -116,6 +117,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         const wasRun = mode.value === 'roguelite'
         savedWhiteDeck.value = ''
         savedBlackDeck.value = ''
+        useDraft.value = false
         reset()
         if (!wasRun) restoreLocal()
         run.value = null
@@ -184,6 +186,8 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
           (next && saved.journal.mode !== next)
         )
           return
+        if (runAccount.value === null && !guestJournalAllowed(saved.journal))
+          throw Error('Guest checkpoint must use starter decks')
         localJournal = saved.journal
         localResigned.value = saved.resigned
         mode.value = saved.journal.mode
@@ -680,6 +684,11 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       if (mode.value === 'roguelite') {
         startRun()
         return
+      }
+      if (runAccount.value === null) {
+        savedWhiteDeck.value = ''
+        savedBlackDeck.value = ''
+        useDraft.value = false
       }
       if (mode.value === 'constructed' && useDraft.value) {
         if (

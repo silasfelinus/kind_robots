@@ -22,15 +22,19 @@ const entry = [
   "import Story from '~/components/checkmate-chaos/checkmate-chaos-story-console.vue'",
   "import CardReview from '~/components/checkmate-chaos/checkmate-chaos-card-review.vue'",
   "import { createCollection } from '~/utils/checkmateChaos/collection'",
+  "import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'",
+  "import { STARTER_DECKS } from '~/utils/checkmateChaos/cards'",
   "import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'",
   "import { constructedTurns } from '~/utils/checkmateChaos/constructedMatch'",
   "import { applySoloRunCommand } from '~/utils/checkmateChaos/roguelite'",
   "import { squareName } from '~/utils/chessweeper/chessEngine'",
-  'const user = reactive({ authenticatedUserId: 21, isAdmin: true, async initialize() {} })',
+  "const guestFixture = new URLSearchParams(location.search).has('guest-fixture')",
+  'const user = reactive({ authenticatedUserId: guestFixture ? 10 : 21, isAdmin: !guestFixture, async initialize() {} })',
   'window.__user = user',
-  "window.__request = async (url, options = {}) => { if (url.endsWith('/preview-art')) return {}; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.endsWith('/admin-review')) { const response = await fetch('/fixture-review', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
+  "window.__guestRequests = []",
+  "window.__request = async (url, options = {}) => { if (guestFixture) window.__guestRequests.push(url); if (url.endsWith('/preview-art')) return {}; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.endsWith('/admin-review')) { const response = await fetch('/fixture-review', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
   'const pinia = createPinia()',
-  'const app = createApp(Launcher)',
+  "const app = createApp(guestFixture ? { render: () => h('main', { class: 'flex h-full min-h-0 flex-col overflow-hidden' }, [h(Constructed)]) } : Launcher)",
   'app.use(pinia)',
   "app.component('KrChoiceHand', Hand)",
   "app.component('CheckmateChaosConstructedPreview', Constructed)",
@@ -43,6 +47,8 @@ const entry = [
   "app.component('HeaderPageBar', { setup: (_, { slots }) => () => h('header', { class: 'flex shrink-0 items-center p-2' }, slots.default?.()) })",
   "app.component('GameHeaderPin', { render: () => h('span', 'Header pin fixture') })",
   'const constructed = useCheckmateChaosConstructedPreviewStore(pinia)',
+  'const classic = useCheckmateChaosPreviewStore(pinia)',
+  "if (guestFixture) { constructed.restoreLocal(); classic.restoreLocal(); window.__guestMode = mode => constructed.openMode(mode); window.__guestStarter = () => { constructed.savedWhiteDeck = 'foreign'; constructed.savedBlackDeck = 'foreign'; constructed.useDraft = true }; window.__guestClassic = mode => { classic.start(mode); classic.select(100); classic.select(68); return classic.handoff }; window.__guestClassicState = () => ({ mode: classic.mode, handoff: classic.handoff, turn: classic.game?.position.t }); window.__guestDecks = () => STARTER_DECKS.map(deck => deck.cards) }",
   "window.__mate = () => { const run = constructed.run; const turn = [...constructedTurns(run.match)].find(turn => !turn.card && !turn.discardIds?.length && applySoloRunCommand(run, { kind: 'turn', turn }).stage === 'reward'); if (!turn) throw Error('No opening mate that awards a reward'); return { from: squareName(turn.move.from), to: squareName(turn.move.to), pawn: turn.pawnSquare == null ? null : squareName(turn.pawnSquare) } }",
   'window.__runStatus = () => ({ stage: constructed.run?.stage, ply: constructed.match?.board.ply, result: constructed.match?.result, message: constructed.message })',
   'window.__stage = () => constructed.run?.stage',
@@ -689,6 +695,44 @@ try {
       })
       await page.getByText('Administrator access required.').waitFor()
       assert.equal(await mode('roguelite').count(), 0)
+      // Mount the actual local component as a guest in the fixture, without
+      // exposing the private production launcher or bypassing its admin gate.
+      await page.evaluate(() => localStorage.setItem('kr-checkmate-local-v1:21:cards', 'account-only sentinel'))
+      await page.goto('https://checkmate.test/?guest-fixture=1')
+      await page.getByText('Guest practice · starter decks only; no account rewards.').waitFor()
+      assert.equal(await page.getByLabel('White saved deck').count(), 0)
+      assert.equal(await page.getByLabel('Black saved deck').count(), 0)
+      assert.equal(await page.getByLabel('Draft from identical private pools').count(), 0)
+      assert.equal(await button('Play a friend online').count(), 0)
+      await page.evaluate(() => window.__guestStarter())
+      await button('Start match').click()
+      await boardFits('.constructed-board')
+      await move('e2', 'e4')
+      const handoff = page.getByTestId('chaos-private-handoff')
+      await handoff.waitFor()
+      assert.equal(await page.getByTestId('chaos-primary-hand').count(), 0)
+      assert.equal(await handoff.getByRole('button', { name: 'Ready' }).evaluate(el => document.activeElement === el), true)
+      const guestSave = await page.evaluate(() => JSON.parse(localStorage.getItem('kr-checkmate-local-v1:guest:cards')))
+      assert.deepEqual(Object.values(guestSave.journal.config.decks), await page.evaluate(() => window.__guestDecks()))
+      await page.reload()
+      await handoff.waitFor()
+      assert.equal(await page.getByTestId('chaos-primary-hand').count(), 0)
+      await button('Ready').click()
+      await boardFits('.constructed-board')
+      await page.evaluate(() => window.__guestMode('shared'))
+      await button('Start match').click()
+      await move('e2', 'e4')
+      await page.reload()
+      await boardFits('.constructed-board')
+      assert.equal(await page.getByLabel('Public cards', { exact: true }).count(), 1)
+      assert.equal(await page.evaluate(() => localStorage.getItem('kr-checkmate-local-v1:21:cards')), 'account-only sentinel')
+      assert.ok(await page.evaluate(() => window.__guestRequests.every(url => !url.includes('/collection') && !url.includes('/game-saves/') && !url.includes('/online-matches'))))
+      for (const format of ['classic', '960']) {
+        assert.equal(await page.evaluate(mode => window.__guestClassic(mode), format), true)
+        await page.reload()
+        assert.deepEqual(await page.evaluate(() => window.__guestClassicState()), { mode: format, handoff: true, turn: -1 })
+      }
+      console.log(width + 'x' + height + ': guest starter isolation, focused concealed handoff, four-format resume, no account mutation')
       assert.deepEqual(errors, [])
       assert.ok(
         await page.evaluate(
@@ -704,6 +748,7 @@ try {
         accountSaveRestoreAndConflict: true,
         adminGuard: true,
         cardReviewAcceptance: true,
+        guestLocalAcceptance: true,
       })
       console.log(
         width +

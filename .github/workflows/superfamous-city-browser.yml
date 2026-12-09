@@ -7,6 +7,10 @@ on:
       - 'stores/superfamousArtStore.ts'
       - 'assets/css/superfamous-table.css'
       - 'utils/scripts/verifySuperfamousCity.browser.test.mjs'
+      - 'utils/scripts/verifySuperfamousOnline.browser.test.mjs'
+      - 'components/superfamous/superfamous-online-*.vue'
+      - 'stores/superfamousOnlineStore.ts'
+      - 'server/utils/superfamousAsync.ts'
       - '.github/workflows/superfamous-city-browser.yml'
   workflow_dispatch:
 
@@ -36,6 +40,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Exercise actual City Versus board
         run: node utils/scripts/verifySuperfamousCity.browser.test.mjs
+      - name: Exercise two-account online flow
+        run: node utils/scripts/verifySuperfamousOnline.browser.test.mjs
       - name: Preserve screenshots and viewport results
         if: always()
         uses: actions/upload-artifact@v4

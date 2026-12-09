@@ -460,7 +460,9 @@ const open = sfOnlineOpen(101, 3, 42, 1000)!
 assert.equal(sfOnlineProjection(open, 101)?.candidates.length, 0)
 assert.equal(sfOnlineProjection(open, 202), null)
 assert.deepEqual(sfOnlineOpenSummary(open, 202, 1001), {
-  seats: 3, joined: 1, expiresAt: open.openUntil,
+  seats: 3,
+  joined: 1,
+  expiresAt: open.openUntil,
 })
 assert.equal(sfOnlineOpenSummary(open, 101, 1001), null)
 assert.equal(sfOnlineJoin(open, 101, 1001), null)

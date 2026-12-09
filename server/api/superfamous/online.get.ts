@@ -9,7 +9,8 @@ import {
 export default defineEventHandler(async (event) => {
   const account = await requireSuperfamousPlayer(event)
   const { id, open } = getQuery(event)
-  if (open === '1' && id === undefined) return { success: true, data: await listSuperfamousOpen(account) }
+  if (open === '1' && id === undefined)
+    return { success: true, data: await listSuperfamousOpen(account) }
   if (
     id !== undefined &&
     (typeof id !== 'string' || !/^[a-z0-9-]{36}$/i.test(id))

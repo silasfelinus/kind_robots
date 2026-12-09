@@ -63,10 +63,22 @@ async function commit(row: Row, next: SfOnlineRecord) {
   return { id: row.id, revision: row.revision + 1, payload }
 }
 
-async function notice(record: SfOnlineRecord, id: string, actor: number | null, title: string, recipients = record.accounts) {
+async function notice(
+  record: SfOnlineRecord,
+  id: string,
+  actor: number | null,
+  title: string,
+  recipients = record.accounts,
+) {
   for (const userId of recipients) {
     if (userId <= 0 || userId === actor) continue
-    await createNotification({ userId, actorId: actor, type: 'SYSTEM', title, linkPath: '/play/superfamous?match=' + encodeURIComponent(id) })
+    await createNotification({
+      userId,
+      actorId: actor,
+      type: 'SYSTEM',
+      title,
+      linkPath: '/play/superfamous?match=' + encodeURIComponent(id),
+    })
   }
 }
 
@@ -80,38 +92,77 @@ async function insertLobby(record: SfOnlineRecord, requireFriends: boolean) {
     for (const account of accounts)
       await tx.$queryRaw`SELECT id FROM User WHERE id = ${account} FOR UPDATE`
     const allowed = await tx.user.count({
-      where: { id: { in: accounts }, isActive: true, isGuest: false, isRestricted: false },
+      where: {
+        id: { in: accounts },
+        isActive: true,
+        isGuest: false,
+        isRestricted: false,
+      },
     })
     const friends = requireFriends
       ? await tx.userRelation.count({
-          where: { userId: owner, relatedUserId: { in: opponents }, type: 'FRIEND', status: 'ACCEPTED' },
+          where: {
+            userId: owner,
+            relatedUserId: { in: opponents },
+            type: 'FRIEND',
+            status: 'ACCEPTED',
+          },
         })
       : opponents.length
     const blocked = await tx.userRelation.count({
-      where: { type: 'BLOCK', userId: { in: accounts }, relatedUserId: { in: accounts } },
+      where: {
+        type: 'BLOCK',
+        userId: { in: accounts },
+        relatedUserId: { in: accounts },
+      },
     })
     if (allowed !== accounts.length || friends !== opponents.length || blocked)
       return fail(403, 'These players cannot join the same match.')
     const active = await tx.asyncGameMatch.count({
-      where: { OR: [{ status: { in: ['lobby', 'playing'] } }, { status: 'open', createdAt: { gt: new Date(Date.now() - SF_OPEN_INVITE_MS) } }], Members: { some: { userId: owner } } },
+      where: {
+        OR: [
+          { status: { in: ['lobby', 'playing'] } },
+          {
+            status: 'open',
+            createdAt: { gt: new Date(Date.now() - SF_OPEN_INVITE_MS) },
+          },
+        ],
+        Members: { some: { userId: owner } },
+      },
     })
-    if (active >= 12) return fail(429, 'Finish a match before starting another.')
+    if (active >= 12)
+      return fail(429, 'Finish a match before starting another.')
     await tx.asyncGameMatch.create({
-      data: { id, game: SF_ONLINE_GAME, status: record.status, payload, Members: { create: accounts.map((userId) => ({ userId })) } },
+      data: {
+        id,
+        game: SF_ONLINE_GAME,
+        status: record.status,
+        payload,
+        Members: { create: accounts.map((userId) => ({ userId })) },
+      },
     })
   })
-  if (opponents.length) await notice(record, id, owner, 'Superfamous challenge', opponents)
+  if (opponents.length)
+    await notice(record, id, owner, 'Superfamous challenge', opponents)
   return project({ id, revision: 0, payload }, owner)
 }
 
-export async function createSuperfamousLobby(owner: number, opponents: number[]) {
+export async function createSuperfamousLobby(
+  owner: number,
+  opponents: number[],
+) {
   const record = sfOnlineLobby(owner, opponents, randomInt(1, 0x7fffffff))
   if (!record) return fail(400, 'Choose one to three distinct friends.')
   return insertLobby(record, true)
 }
 
 export async function createSuperfamousOpen(owner: number, seats: number) {
-  const record = sfOnlineOpen(owner, seats, randomInt(1, 0x7fffffff), Date.now())
+  const record = sfOnlineOpen(
+    owner,
+    seats,
+    randomInt(1, 0x7fffffff),
+    Date.now(),
+  )
   if (!record) return fail(400, 'Choose two to four players.')
   return insertLobby(record, false)
 }
@@ -119,32 +170,51 @@ export async function createSuperfamousOpen(owner: number, seats: number) {
 export async function listSuperfamousOpen(account: number) {
   const now = Date.now()
   const rows = await prisma.asyncGameMatch.findMany({
-    where: { game: SF_ONLINE_GAME, status: 'open', createdAt: { gte: new Date(now - SF_OPEN_INVITE_MS) }, Members: { none: { userId: account } } },
+    where: {
+      game: SF_ONLINE_GAME,
+      status: 'open',
+      createdAt: { gte: new Date(now - SF_OPEN_INVITE_MS) },
+      Members: { none: { userId: account } },
+    },
     orderBy: { createdAt: 'desc' },
     select: { id: true, revision: true, payload: true },
     take: 100,
   })
   const blocked = await prisma.userRelation.findMany({
-    where: { type: 'BLOCK', OR: [{ userId: account }, { relatedUserId: account }] },
+    where: {
+      type: 'BLOCK',
+      OR: [{ userId: account }, { relatedUserId: account }],
+    },
     select: { userId: true, relatedUserId: true },
   })
-  const excluded = new Set(blocked.map((row) => row.userId === account ? row.relatedUserId : row.userId))
-  return rows.flatMap((row) => {
-    const record = decode(row)
-    if (record.accounts.some((id) => excluded.has(id))) return []
-    const summary = sfOnlineOpenSummary(record, account, now)
-    return summary ? [{ id: row.id, revision: row.revision, ...summary }] : []
-  }).slice(0, 40)
+  const excluded = new Set(
+    blocked.map((row) =>
+      row.userId === account ? row.relatedUserId : row.userId,
+    ),
+  )
+  return rows
+    .flatMap((row) => {
+      const record = decode(row)
+      if (record.accounts.some((id) => excluded.has(id))) return []
+      const summary = sfOnlineOpenSummary(record, account, now)
+      return summary ? [{ id: row.id, revision: row.revision, ...summary }] : []
+    })
+    .slice(0, 40)
 }
 
-export async function joinSuperfamousOpen(id: string, account: number, revision: number) {
+export async function joinSuperfamousOpen(
+  id: string,
+  account: number,
+  revision: number,
+) {
   const joined = await prisma.$transaction(async (tx) => {
     const row = await tx.asyncGameMatch.findFirst({
       where: { id, game: SF_ONLINE_GAME, status: 'open' },
       select: { id: true, revision: true, payload: true },
     })
     if (!row) return fail(404, 'Open match not found.')
-    if (row.revision !== revision) return fail(409, 'Match changed. Refresh and retry.')
+    if (row.revision !== revision)
+      return fail(409, 'Match changed. Refresh and retry.')
     const record = decode(row)
     const next = sfOnlineJoin(record, account, Date.now())
     if (!next) return fail(409, 'This challenge is unavailable.')
@@ -152,14 +222,33 @@ export async function joinSuperfamousOpen(id: string, account: number, revision:
     for (const userId of accounts)
       await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`
     const allowed = await tx.user.count({
-      where: { id: { in: accounts }, isActive: true, isGuest: false, isRestricted: false },
+      where: {
+        id: { in: accounts },
+        isActive: true,
+        isGuest: false,
+        isRestricted: false,
+      },
     })
     const blocked = await tx.userRelation.count({
-      where: { type: 'BLOCK', userId: { in: accounts }, relatedUserId: { in: accounts } },
+      where: {
+        type: 'BLOCK',
+        userId: { in: accounts },
+        relatedUserId: { in: accounts },
+      },
     })
-    if (allowed !== accounts.length || blocked) return fail(404, 'Open match not found.')
+    if (allowed !== accounts.length || blocked)
+      return fail(404, 'Open match not found.')
     const active = await tx.asyncGameMatch.count({
-      where: { OR: [{ status: { in: ['lobby', 'playing'] } }, { status: 'open', createdAt: { gt: new Date(Date.now() - SF_OPEN_INVITE_MS) } }], Members: { some: { userId: account } } },
+      where: {
+        OR: [
+          { status: { in: ['lobby', 'playing'] } },
+          {
+            status: 'open',
+            createdAt: { gt: new Date(Date.now() - SF_OPEN_INVITE_MS) },
+          },
+        ],
+        Members: { some: { userId: account } },
+      },
     })
     if (active >= 12) return fail(429, 'Finish a match before joining another.')
     const payload = JSON.stringify(next)
@@ -167,17 +256,30 @@ export async function joinSuperfamousOpen(id: string, account: number, revision:
       where: { id, game: SF_ONLINE_GAME, revision, status: 'open' },
       data: { payload, status: next.status, revision: { increment: 1 } },
     })
-    if (changed.count !== 1) return fail(409, 'Match changed. Refresh and retry.')
-    await tx.asyncGameMatchMember.create({ data: { matchId: id, userId: account } })
+    if (changed.count !== 1)
+      return fail(409, 'Match changed. Refresh and retry.')
+    await tx.asyncGameMatchMember.create({
+      data: { matchId: id, userId: account },
+    })
     return { id, revision: revision + 1, payload }
   })
-  await notice(decode(joined), id, account, 'A player joined your Superfamous challenge')
+  await notice(
+    decode(joined),
+    id,
+    account,
+    'A player joined your Superfamous challenge',
+  )
   return project(joined, account)
 }
 
-export async function rematchSuperfamous(id: string, account: number, revision: number) {
+export async function rematchSuperfamous(
+  id: string,
+  account: number,
+  revision: number,
+) {
   const row = await load(id, account)
-  if (row.revision !== revision) return fail(409, 'Match changed. Refresh and retry.')
+  if (row.revision !== revision)
+    return fail(409, 'Match changed. Refresh and retry.')
   const next = sfOnlineRematch(decode(row), account, randomInt(1, 0x7fffffff))
   if (!next) return fail(409, 'Rematch is not available.')
   return insertLobby(next, false)
@@ -189,7 +291,14 @@ export async function getSuperfamousMatch(id: string, account: number) {
   if (expired) {
     try {
       row = await commit(row, expired)
-      await notice(expired, id, null, expired.status === 'finished' ? 'Superfamous match ended' : 'Your Superfamous turn deadline advanced')
+      await notice(
+        expired,
+        id,
+        null,
+        expired.status === 'finished'
+          ? 'Superfamous match ended'
+          : 'Your Superfamous turn deadline advanced',
+      )
     } catch {
       row = await load(id, account)
     }
@@ -240,7 +349,14 @@ export async function updateSuperfamousMatch(
   const expired = sfOnlineExpire(record, now)
   if (expired) {
     await commit(row, expired)
-    await notice(expired, id, null, expired.status === 'finished' ? 'Superfamous match ended' : 'Your Superfamous turn deadline advanced')
+    await notice(
+      expired,
+      id,
+      null,
+      expired.status === 'finished'
+        ? 'Superfamous match ended'
+        : 'Your Superfamous turn deadline advanced',
+    )
     return fail(409, 'Turn expired. Refresh the match.')
   }
   const next =
@@ -257,10 +373,20 @@ export async function updateSuperfamousMatch(
               : null
   if (!next) return fail(409, 'That action is not available.')
   const committed = await commit(row, next)
-  if (action.type === 'accept') await notice(next, id, account, 'Superfamous challenge accepted', [next.owner])
-  else if (action.type === 'start') await notice(next, id, account, 'Your Superfamous match has started')
-  else if (next.status === 'finished' || next.status === 'resigned') await notice(next, id, account, 'Superfamous match ended')
-  else if (record.match && next.match && record.match.deadline !== next.match.deadline) await notice(next, id, account, 'New phase in Superfamous')
+  if (action.type === 'accept')
+    await notice(next, id, account, 'Superfamous challenge accepted', [
+      next.owner,
+    ])
+  else if (action.type === 'start')
+    await notice(next, id, account, 'Your Superfamous match has started')
+  else if (next.status === 'finished' || next.status === 'resigned')
+    await notice(next, id, account, 'Superfamous match ended')
+  else if (
+    record.match &&
+    next.match &&
+    record.match.deadline !== next.match.deadline
+  )
+    await notice(next, id, account, 'New phase in Superfamous')
   return project(committed, account)
 }
 
@@ -273,6 +399,13 @@ export async function expireSuperfamousMatch(id: string) {
   const next = sfOnlineExpire(decode(row), Date.now())
   if (next) {
     await commit(row, next)
-    await notice(next, id, null, next.status === 'finished' ? 'Superfamous match ended' : 'Your Superfamous turn deadline advanced')
+    await notice(
+      next,
+      id,
+      null,
+      next.status === 'finished'
+        ? 'Superfamous match ended'
+        : 'Your Superfamous turn deadline advanced',
+    )
   }
 }

@@ -17,8 +17,12 @@ export default defineEventHandler(async (event) => {
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return invalid()
   if (body.action === 'create-open') {
-    if (Object.keys(body).length !== 2 || typeof body.seats !== 'number') return invalid()
-    return { success: true, data: await createSuperfamousOpen(account, body.seats) }
+    if (Object.keys(body).length !== 2 || typeof body.seats !== 'number')
+      return invalid()
+    return {
+      success: true,
+      data: await createSuperfamousOpen(account, body.seats),
+    }
   }
   if (body.action === 'create') {
     if (
@@ -44,7 +48,13 @@ export default defineEventHandler(async (event) => {
     return invalid()
   if (body.action === 'join-open' || body.action === 'rematch') {
     if (Object.keys(body).length !== 3) return invalid()
-    return { success: true, data: body.action === 'join-open' ? await joinSuperfamousOpen(body.id, account, body.revision) : await rematchSuperfamous(body.id, account, body.revision) }
+    return {
+      success: true,
+      data:
+        body.action === 'join-open'
+          ? await joinSuperfamousOpen(body.id, account, body.revision)
+          : await rematchSuperfamous(body.id, account, body.revision),
+    }
   }
   let action: SfOnlineAction
   if (

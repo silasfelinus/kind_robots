@@ -65,8 +65,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Initials in the Glass',
     artist: 'The Mall After Midnight',
     genre: 'Cassette new wave',
-    styleTags: 'bright analog synth, pulsing bass, gated drums, angular guitar, layered vocals',
-    pitch: 'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
+    styleTags:
+      'bright analog synth, pulsing bass, gated drums, angular guitar, layered vocals',
+    pitch:
+      'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
     song: {
       bpm: 132,
       durationSec: 210,
@@ -119,8 +121,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Carpet Comet',
     artist: 'The Laser Carpets',
     genre: 'Arcade synth funk',
-    styleTags: 'FM bass, funky electric guitar, drum machine, bright bleeps, playful vocal',
-    pitch: 'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
+    styleTags:
+      'FM bass, funky electric guitar, drum machine, bright bleeps, playful vocal',
+    pitch:
+      'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
     song: {
       bpm: 124,
       durationSec: 200,
@@ -173,8 +177,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'My Heart Takes Tokens',
     artist: 'The Change Returns',
     genre: 'Electronic love ballad',
-    styleTags: 'warm FM electric piano, analog pads, soft gated snare, chorus guitar, tender vocal',
-    pitch: 'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
+    styleTags:
+      'warm FM electric piano, analog pads, soft gated snare, chorus guitar, tender vocal',
+    pitch:
+      'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
     song: {
       bpm: 88,
       durationSec: 235,
@@ -227,8 +233,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Food Court Finale',
     artist: 'Pizza Planetarium',
     genre: 'Arcade power rock',
-    styleTags: 'arena rock guitars, FM lead, huge gated snare, driving bass, enthusiastic chorus',
-    pitch: 'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
+    styleTags:
+      'arena rock guitars, FM lead, huge gated snare, driving bass, enthusiastic chorus',
+    pitch:
+      'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
     song: {
       bpm: 144,
       durationSec: 205,
@@ -281,8 +289,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Pixel Prom',
     artist: 'The Eight-Bit Valentines',
     genre: 'Chiptune pop',
-    styleTags: 'original square-wave melody, arpeggiated synth, punchy drums, upbeat duet',
-    pitch: 'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
+    styleTags:
+      'original square-wave melody, arpeggiated synth, punchy drums, upbeat duet',
+    pitch:
+      'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
     song: {
       bpm: 138,
       durationSec: 195,
@@ -335,8 +345,10 @@ export const seeds: RadioEntrySeed[] = [
     title: "Don't Unplug the Moon",
     artist: 'The Power Strips',
     genre: 'Cassette arena ballad',
-    styleTags: 'electric piano, sustained guitar, big toms, shimmering synth, soaring original chorus',
-    pitch: 'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
+    styleTags:
+      'electric piano, sustained guitar, big toms, shimmering synth, soaring original chorus',
+    pitch:
+      'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
     song: {
       bpm: 92,
       durationSec: 250,
@@ -389,8 +401,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Continue Is a Verb',
     artist: 'The Spare Lives',
     genre: 'Synth punk',
-    styleTags: 'upbeat new wave guitar, square-wave bass, tight live drums, chantable original chorus',
-    pitch: 'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
+    styleTags:
+      'upbeat new wave guitar, square-wave bass, tight live drums, chantable original chorus',
+    pitch:
+      'An original mall-arcade radio song with period-inspired sounds and no borrowed game melody; celebrate the friendships and little rituals of the arcade.',
     song: {
       bpm: 156,
       durationSec: 180,
@@ -445,7 +459,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Initials AAA',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A fictional local arcade scoreboard announcement, not a claim about live player data.',
+    pitch:
+      'A fictional local arcade scoreboard announcement, not a claim about live player data.',
     segment: {
       script: [
         {
@@ -533,7 +548,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Initials AAA',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A comic sensory forecast for a fictional arcade, not a real weather report.',
+    pitch:
+      'A comic sensory forecast for a fictional arcade, not a real weather report.',
     segment: {
       script: [
         {
@@ -560,7 +576,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Initials AAA',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Generic helpful arcade advice from a fictional long-time player, not game-specific exploits.',
+    pitch:
+      'Generic helpful arcade advice from a fictional long-time player, not game-specific exploits.',
     segment: {
       script: [
         {

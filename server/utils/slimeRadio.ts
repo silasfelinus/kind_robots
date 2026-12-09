@@ -293,7 +293,7 @@ export async function voiceSegment(
 ): Promise<number> {
   assertSegmentVoiceable(doc)
   const hasSpeech = doc.script.some((line) => 'speaker' in line)
-  const apiKey = hasSpeech ? getRuntimeOpenAiKey(useRuntimeConfig()) : null
+  const apiKey = hasSpeech ? getRuntimeOpenAiKey(useRuntimeConfig()) : ''
   if (hasSpeech) {
     assertProviderApiKey({
       apiKey,
@@ -304,7 +304,7 @@ export async function voiceSegment(
 
   const clips = await mapLimited(doc.script, TTS_CONCURRENCY, (line) =>
     'speaker' in line
-      ? speakLine(apiKey as string, line)
+      ? speakLine(apiKey, line)
       : Promise.resolve(sfxPcm(line.sfx)),
   )
   const parts: Uint8Array[] = [silence(0.2)]

@@ -1180,6 +1180,11 @@ console.log(
   guest.startAct(ACTS.indexOf(hotel))
   skipCard(guest)
   guest.invuln = 99999
+  // Isolate the actual gate collision from the unrelated checkout ambush.
+  for (const encounter of hotel.encounters)
+    encounter.squad.forEach((_, index) =>
+      guest.defeated.add(memberId(hotel, encounter, index)),
+    )
   guest.camX = hotel.length - 120
   guest.x = hotel.length - 5
   guest.update(emptyInput())

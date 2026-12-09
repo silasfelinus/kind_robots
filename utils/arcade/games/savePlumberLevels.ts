@@ -619,6 +619,8 @@ export type StageDef = {
     travel: number
     decks: { col: number; w: number }[]
     bandstand?: number
+    /** Float indices with optional reward compartments beneath their decks. */
+    interiors?: number[]
   }
   /**
    * Fairground high-strikers: a Ballast Boots landing on the pad (`row` is the
@@ -4030,6 +4032,7 @@ export const PARADE_FLOATS: NonNullable<StageDef['paradeFloats']> = {
   travel: PARADE_START + PARADE_DOCK + PARADE_STREET_WIDTH - PARADE_LAST_EDGE,
   decks: PARADE_DECKS,
   bandstand: 2,
+  interiors: [1, 3],
 }
 
 export const PARADE_SCROLL: NonNullable<StageDef['autoScroll']> = {

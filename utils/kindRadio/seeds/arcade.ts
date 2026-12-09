@@ -1,4 +1,5 @@
 import type { RadioEntrySeed } from '../../slimeCity/radio/doc'
+import { attractSeeds } from './arcade-attract'
 
 export const seeds: RadioEntrySeed[] = [
   {
@@ -621,4 +622,5 @@ export const seeds: RadioEntrySeed[] = [
       ],
     },
   },
+  ...attractSeeds,
 ]

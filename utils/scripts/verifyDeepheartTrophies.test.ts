@@ -158,9 +158,25 @@ for (const seats of [2, 3, 4]) {
   }
   assert.equal(state.market.length, 5)
   assert.ok(
-    state.market.every((id) => V6_MERCHANT.some((card) => card.id === id)),
+    state.market.every((id) =>
+      [...V6_MERCHANT, ...V6_MAGIC_ITEMS].some((card) => card.id === id),
+    ),
   )
   assert.equal(v6.playerView(state, 'p0').market.length, 7)
+  assert.equal(state.dungeonLayers?.length, 3)
+  for (const [index, piles] of state.dungeonLayers!.entries()) {
+    assert.equal(piles.length, 3)
+    const boss = V6_DUNGEON[index]!.monsters.find((enemy) => enemy.boss)!
+    const pile = piles.find((cards) => cards.includes(boss.id))!
+    assert.ok(pile.indexOf(boss.id) >= Math.floor(pile.length / 2))
+    assert.equal(
+      new Set(piles.flat()).size,
+      V6_DUNGEON[index]!.monsters.length + V6_ENCOUNTERS.length,
+    )
+  }
+  assert.ok(
+    !JSON.stringify(v6.playerView(state, 'p0')).includes('dungeonLayers'),
+  )
   let turns = 0
   while (!v6.terminalResult(state)) {
     const actor = v6.activeSeats(state)[0]!
@@ -211,6 +227,48 @@ for (const seats of [2, 3, 4]) {
   assert.equal(deckSize(deck), 3)
   deck = v6Deck.endTurn(deck)
   assert.equal(deck.buys, 1)
+}
+
+{
+  let deck = v6Deck.create('spell', 16, [
+    'v6-ash-oracle',
+    'v6-blade',
+    'v6-purse',
+    'v6-rune-scribe',
+    'wound',
+  ])
+  const play = (family: string) => {
+    const card = deck.zones.hand.find((entry) => entry.family === family)!
+    deck = playV6CrewCard(deck, card.id, [])
+  }
+  play('v6-ash-oracle')
+  assert.equal(deck.spellRepeat, 1)
+  play('v6-blade')
+  assert.equal(deck.attack, 6, 'double the printed weapon attack once')
+  assert.equal(deck.spellRepeat, 0)
+  play('v6-purse')
+  assert.equal(deck.gold, 1, 'no second repeat')
+  play('v6-rune-scribe')
+  assert.equal(deck.spellTrash, 1)
+  const curse = deck.zones.hand.find((card) => card.family === 'wound')!
+  deck = v6Deck.spellTrash(deck, curse.id)
+  assert.equal(deck.gold, 1, 'spell trash costs no gold')
+  assert.equal(deckSize(deck), 4)
+  assert.equal(deck.spellTrash, 0)
+  assert.throws(() => v6Deck.spellTrash(deck, curse.id), /No spell trash/)
+  deck = v6Deck.endTurn(deck)
+  assert.equal(deck.spellRepeat, 0)
+  assert.equal(deck.spellTrash, 0)
+}
+{
+  let deck = v6Deck.create('expire', 3, ['v6-ash-oracle', 'v6-blade'])
+  deck = playV6CrewCard(
+    deck,
+    deck.zones.hand.find((card) => card.family === 'v6-ash-oracle')!.id,
+    [],
+  )
+  deck = v6Deck.endTurn(deck)
+  assert.equal(deck.spellRepeat, 0, 'unused charge expires')
 }
 
 const engine = deckEngine(COMPETITIVE_FAMILIES)

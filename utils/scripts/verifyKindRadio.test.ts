@@ -165,6 +165,26 @@ for (const entry of decadeScenes) {
   )
 }
 
+const couchRotation = (
+  RADIO_STUDIO_SEEDS_BY_FAMILY['space-couch'] ?? []
+).filter((entry) => entry.station === 'radio-free-couch')
+assert.equal(couchRotation.filter((entry) => entry.kind === 'song').length, 8)
+const couchScenes = couchRotation.filter((entry) => entry.kind === 'segment')
+assert.equal(couchScenes.length, 5)
+assert.equal(new Set(couchScenes.map((entry) => entry.segmentType)).size, 4)
+assert.equal(
+  couchScenes.filter((entry) => entry.slug.includes('bureaucracy-')).length,
+  2,
+)
+for (const entry of couchScenes) {
+  assert.ok(entry.segment?.script.length)
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+
 const lounge = (RADIO_STUDIO_SEEDS_BY_FAMILY.monstrique ?? []).filter(
   (entry) => entry.station === 'monstrique-losers-lounge',
 )

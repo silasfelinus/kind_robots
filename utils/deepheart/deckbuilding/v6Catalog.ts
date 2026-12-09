@@ -31,6 +31,7 @@ export interface V6Card {
   effects: readonly { resource: Resource; amount: number }[]
   burnGold: number
   renown: number
+  spell?: 'repeat' | 'trash'
   magic?: { effect: MagicEffect; amount: number }
 }
 
@@ -260,9 +261,9 @@ const merchantRows: readonly MerchantRow[] = [
   ['heartstone', 'Heartstone', 'gear', 6, 'heart', 'attack', 4, 4, 3],
 ]
 
-export const V6_MERCHANT = merchantRows.map(
-  ([id, name, kind, cost, family, resource, amount, burn, renown]) =>
-    card(
+export const V6_MERCHANT: V6Card[] = merchantRows.map(
+  ([id, name, kind, cost, family, resource, amount, burn, renown]) => ({
+    ...card(
       'v6-' + id,
       name,
       kind,
@@ -273,7 +274,17 @@ export const V6_MERCHANT = merchantRows.map(
       burn,
       renown,
     ),
+    ...(id === 'ash-oracle' ? { spell: 'repeat' as const } : {}),
+    ...(id === 'rune-scribe' ? { spell: 'trash' as const } : {}),
+  }),
 )
+
+export function v6SpecialText(card: V6Card | undefined): string {
+  if (card?.spell === 'repeat') return 'Repeat the next played card this turn'
+  if (card?.spell === 'trash')
+    return 'Trash one card from hand for free this turn'
+  return ''
+}
 
 type MagicRow = readonly [string, string, string, MagicEffect, number, number]
 const magicRows: readonly MagicRow[] = [

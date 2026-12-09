@@ -3,7 +3,6 @@ import { sfCityView, sfNewCityGame, type SfCityGame } from './cityGame'
 import { sfApplyCityEvent, type SfCityEvent } from './citySave'
 import { sfAdvanceRelationships } from './cityRelationships'
 import { SF_NPC_DECK } from './deck'
-import { SF_CONTENT_EDITION } from './draftContent'
 import { sfPrepareVillainIncident } from './draftVillain'
 
 export const SF_LEGACY_NODES = [
@@ -101,7 +100,7 @@ function chapterGame(
       [hero, rival],
       undefined,
       { finaleTarget: node.target },
-      SF_CONTENT_EDITION,
+      8, // Legacy v1 must replay against its original content edition.
     )
     if (unavailable.has(game.villain.boss)) continue
     game.villain.pressure = node.pressure

@@ -143,3 +143,11 @@ export function isGloomDailyBoard(key: string): boolean {
   const prefix = 'gloom-invaders-daily-'
   return key.startsWith(prefix) && isBrickDailyDate(key.slice(prefix.length))
 }
+
+export function quiltDailyBoard(day: string): string {
+  return 'quilt-quest-daily-' + day
+}
+export function isQuiltDailyBoard(key: string): boolean {
+  const prefix = 'quilt-quest-daily-'
+  return key.startsWith(prefix) && isBrickDailyDate(key.slice(prefix.length))
+}

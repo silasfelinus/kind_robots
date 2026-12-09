@@ -29,8 +29,19 @@ import {
   trophyRenown,
 } from './delveCatalog'
 
-import { V6_CONTENT_VERSION, V6_DECK_CAP, V6_MERCHANT, V6_MAGIC_ITEMS, V6_DUNGEON } from './v6Catalog'
-import { seedDungeon, dungeonFront, encounterFor, type DungeonLayer } from './v6Dungeon'
+import {
+  V6_CONTENT_VERSION,
+  V6_DECK_CAP,
+  V6_MERCHANT,
+  V6_MAGIC_ITEMS,
+  V6_DUNGEON,
+} from './v6Catalog'
+import {
+  seedDungeon,
+  dungeonFront,
+  encounterFor,
+  type DungeonLayer,
+} from './v6Dungeon'
 import {
   availableCrew,
   dealClassOffers,
@@ -191,9 +202,9 @@ function refreshDungeon(state: DelveState) {
   const piles = state.dungeonLayers?.[state.depth - 1]
   if (!piles) return
   const fronts = dungeonFront(piles)
-  state.monsters = fronts.filter((id) => !encounterFor(id)).map(
-    (id) => ({ id, hp: strength(state, id) }),
-  )
+  state.monsters = fronts
+    .filter((id) => !encounterFor(id))
+    .map((id) => ({ id, hp: strength(state, id) }))
   state.rooms = fronts.filter((id) => !!encounterFor(id))
 }
 function consumeDungeon(state: DelveState, id: string) {
@@ -208,7 +219,10 @@ function consumeDungeon(state: DelveState, id: string) {
   refreshDungeon(state)
 }
 function magicOffer(state: DelveState, player: Player, price: number) {
-  player.magicOffer = shuffle(state, V6_MAGIC_ITEMS.map((item) => item.id)).slice(0, 2)
+  player.magicOffer = shuffle(
+    state,
+    V6_MAGIC_ITEMS.map((item) => item.id),
+  ).slice(0, 2)
   player.magicPrice = price
 }
 function startDepth(state: DelveState) {
@@ -315,9 +329,16 @@ function create(config: MatchConfig): DelveState {
       state,
       V6_MERCHANT.map((card) => card.id),
     )
-    const rare = shuffle(state, V6_MAGIC_ITEMS.map((item) => item.id))[0]!
+    const rare = shuffle(
+      state,
+      V6_MAGIC_ITEMS.map((item) => item.id),
+    )[0]!
     state.stock[rare] = 1
-    state.marketQueue.splice(random(state, state.marketQueue.length + 1), 0, rare)
+    state.marketQueue.splice(
+      random(state, state.marketQueue.length + 1),
+      0,
+      rare,
+    )
     state.dungeonLayers = seedDungeon((ids) => shuffle(state, ids))
     fillMarket(state)
     startDepth(state)
@@ -357,13 +378,18 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
       .map((id) => ({ type: 'play', id }))
     const size = deckSize(cards)
     if (player.magicOffer?.length) {
-      const rewards: DelveCommand[] = size < capacity && cards.gold >= (player.magicPrice ?? 0)
-        ? player.magicOffer.map((id) => ({ type: 'magic', id }))
-        : []
+      const rewards: DelveCommand[] =
+        size < capacity && cards.gold >= (player.magicPrice ?? 0)
+          ? player.magicOffer.map((id) => ({ type: 'magic', id }))
+          : []
       for (const card of cards.zones.hand) {
         if (size > 1 && (v6Card(card.family)?.burnGold ?? 0) > 0)
           rewards.push({ type: 'burn', id: card.id })
-        if (size > 1 && ((!player.trashedThisTurn && cards.gold >= 1) || (player.freeTrash ?? 0) > 0))
+        if (
+          size > 1 &&
+          ((!player.trashedThisTurn && cards.gold >= 1) ||
+            (player.freeTrash ?? 0) > 0)
+        )
           rewards.push({ type: 'trash', id: card.id })
       }
       return [...rewards, { type: 'decline-magic' }]
@@ -377,7 +403,8 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
           if (cards.gold >= family(id).cost) actions.push({ type: 'buy', id })
     }
     for (const id of state.rooms)
-      if (cards.guard >= (encounterFor(id)?.guard ?? roomGuard(id))) actions.push({ type: 'room', id })
+      if (cards.guard >= (encounterFor(id)?.guard ?? roomGuard(id)))
+        actions.push({ type: 'room', id })
     for (const card of ownedCards(cards)) {
       if (
         card.tier !== 3 &&
@@ -390,7 +417,10 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
     }
     if (size > 1) {
       for (const card of cards.zones.hand) {
-        if ((!player.trashedThisTurn && cards.gold >= 1) || (player.freeTrash ?? 0) > 0)
+        if (
+          (!player.trashedThisTurn && cards.gold >= 1) ||
+          (player.freeTrash ?? 0) > 0
+        )
           actions.push({ type: 'trash', id: card.id })
         if ((v6Card(card.family)?.burnGold ?? 0) > 0)
           actions.push({ type: 'burn', id: card.id })
@@ -461,7 +491,11 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
 function commandKey(input: unknown): string | null {
   if (!input || typeof input !== 'object') return null
   const value = input as Record<string, unknown>
-  if (value.type === 'advance' || value.type === 'end' || value.type === 'decline-magic')
+  if (
+    value.type === 'advance' ||
+    value.type === 'end' ||
+    value.type === 'decline-magic'
+  )
     return Object.keys(value).length === 1 ? String(value.type) : null
   return [
     'hero',
@@ -571,7 +605,8 @@ function apply(
     const card = cards.zones.hand.find((entry) => entry.id === command.id)!
     const next = engine.remove(cards, command.id)
     if (command.type === 'trash') {
-      if ((player.freeTrash ?? 0) > 0) player.freeTrash = (player.freeTrash ?? 0) - 1
+      if ((player.freeTrash ?? 0) > 0)
+        player.freeTrash = (player.freeTrash ?? 0) - 1
       else {
         next.gold--
         player.trashedThisTurn = true
@@ -589,8 +624,16 @@ function apply(
     const prize = trophy(def.id)
     let next = engine.fight(cards, target.hp, 0)
     next = engine.gain(next, trophyFamilyId(def.id))
-    const v6Enemy = state.dungeonLayers ? V6_DUNGEON[state.depth - 1]?.monsters.find((entry) => entry.id === def.id) : undefined
-    player.deck = engine.reward(next, 0, v6Enemy?.gold ?? Math.floor(def.loot / 2))
+    const v6Enemy = state.dungeonLayers
+      ? V6_DUNGEON[state.depth - 1]?.monsters.find(
+          (entry) => entry.id === def.id,
+        )
+      : undefined
+    player.deck = engine.reward(
+      next,
+      0,
+      v6Enemy?.gold ?? Math.floor(def.loot / 2),
+    )
     if (prize.prize) player.upgrades = (player.upgrades ?? 0) + 1
     if (state.dungeonLayers) {
       consumeDungeon(state, target.id)
@@ -652,8 +695,13 @@ function apply(
       player.deck = state.classOffers
         ? playV6CrewCard(cards, command.id, player.crew ?? [])
         : engine.play(cards, command.id)
-      if (state.dungeonLayers && !player.mirrored &&
-        ownedCards(cards).some((card) => v6Card(card.family)?.magic?.effect === 'double-next-weapon')) {
+      if (
+        state.dungeonLayers &&
+        !player.mirrored &&
+        ownedCards(cards).some(
+          (card) => v6Card(card.family)?.magic?.effect === 'double-next-weapon',
+        )
+      ) {
         const played = cards.zones.hand.find((card) => card.id === command.id)!
         if (v6Card(played.family)?.kind === 'weapon') {
           player.deck = engine.grant(player.deck, engine.face(played).effects)
@@ -727,14 +775,21 @@ function apply(
             'action-at-turn-start': 'actions',
             'attack-at-turn-start': 'attack',
           } as const
-          if (magic.effect === 'free-trash-per-turn') player.freeTrash += magic.amount
+          if (magic.effect === 'free-trash-per-turn')
+            player.freeTrash += magic.amount
           else if (magic.effect !== 'double-next-weapon')
-            player.deck = engine.grant(player.deck, [{ resource: resources[magic.effect], amount: magic.amount }])
+            player.deck = engine.grant(player.deck, [
+              { resource: resources[magic.effect], amount: magic.amount },
+            ])
         }
       }
       if (++state.turn === state.players.length) {
         state.turn = 0
-        if (state.round === ROUNDS || state.finalBossDefeated || state.dungeonEmpty) {
+        if (
+          state.round === ROUNDS ||
+          state.finalBossDefeated ||
+          state.dungeonEmpty
+        ) {
           state.finished = true
           break
         }
@@ -830,7 +885,11 @@ function finishedDelveDetails(state: DelveState) {
     }
   })
   return {
-    reason: state.finalBossDefeated ? 'hollow-king' : state.dungeonEmpty ? 'dungeon-empty' : 'round-cap',
+    reason: state.finalBossDefeated
+      ? 'hollow-king'
+      : state.dungeonEmpty
+        ? 'dungeon-empty'
+        : 'round-cap',
     round: state.round,
     crews,
   }
@@ -891,10 +950,12 @@ function playerView(state: DelveState, actor: string) {
         ? { ...encounter, id, loot: encounter.gold, xp: 0, heal: 0 }
         : room(id)
     }),
-    dungeonFronts: state.dungeonLayers ? state.dungeonLayers[state.depth - 1]!.map((pile) => ({
-      id: pile[0] ?? null,
-      count: pile.length,
-    })) : null,
+    dungeonFronts: state.dungeonLayers
+      ? state.dungeonLayers[state.depth - 1]!.map((pile) => ({
+          id: pile[0] ?? null,
+          count: pile.length,
+        }))
+      : null,
     players: state.players.map((entry) => ({
       id: entry.id,
       hero: entry.hero,

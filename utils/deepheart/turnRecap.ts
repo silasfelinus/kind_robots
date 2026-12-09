@@ -40,7 +40,9 @@ export function describeDelveAction(entry: OnlineRecapEntry): string {
     case 'room':
       return (
         'explored ' +
-        (encounterFor(id ?? '')?.name ?? EXPANDED_DELVE_ROOMS.find((room) => room.id === id)?.name ?? 'a room')
+        (encounterFor(id ?? '')?.name ??
+          EXPANDED_DELVE_ROOMS.find((room) => room.id === id)?.name ??
+          'a room')
       )
     case 'end':
       return 'ended their turn'

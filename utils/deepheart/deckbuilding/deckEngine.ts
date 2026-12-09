@@ -265,7 +265,10 @@ export function deckEngine(
     })
   }
   /** Trusted mode bonus, such as an owned magic item at the start of a turn. */
-  function grant(previous: DeckState, bonuses: readonly CardEffect[]): DeckState {
+  function grant(
+    previous: DeckState,
+    bonuses: readonly CardEffect[],
+  ): DeckState {
     return change(previous, (state) => {
       for (const bonus of bonuses) {
         if (!effects.includes(bonus.resource) || !integer(bonus.amount, 20))

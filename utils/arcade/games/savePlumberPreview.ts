@@ -14289,8 +14289,7 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(p.x, p.y + 40, p.w, 4)
         g.fillRect(x - 7, p.y + 6, 2, 34)
         g.fillRect(x + 5, p.y + 6, 2, 34)
-        for (let y = p.y + 12; y < p.y + 40; y += 6)
-          g.fillRect(x - 5, y, 10, 2)
+        for (let y = p.y + 12; y < p.y + 40; y += 6) g.fillRect(x - 5, y, 10, 2)
         for (const [i, offset] of [16, p.w - 16].entries()) {
           if (this.paradeInteriorLoot.has(index * 2 + i)) continue
           g.fillStyle = '#ffdc70'

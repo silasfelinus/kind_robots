@@ -30,10 +30,13 @@
 
 import { playEventCue } from '../eventCue'
 import {
+  BELL_ROAD,
+  bellRoadGraph,
   readGhostRoadProgress,
   type GhostRoadProgress,
 } from '../ghostTrail/bellRoad'
 import { drawText } from '../font'
+import type { MapDirection } from '../overworldGraph'
 import {
   drawFlyingKasa,
   drawFlyingPoncho,
@@ -466,12 +469,17 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private road = readGhostRoadProgress(ACTS[0]!.id, null)
   /** A saved run offered on the opening card. */
   private offer: GhostSave | null = null
+  private readonly mapEnabled: boolean
+  private roadNode: string | null = null
+  private revisitAnchor: GhostSave | null = null
+  private revisitDefeated: Set<string> | null = null
 
   constructor(options: ArcadeGameOptions) {
     this.rng = options.rng
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
+    this.mapEnabled = !this.demo && options.selectScreen === true
     this.startAct(0)
     const offer = this.demo ? null : readSave(options.resume)
     const fresh =
@@ -499,10 +507,76 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
           `${relicsIn(offer.relics).length}/${RELIC_COUNT} RELICS FOUND`,
           '',
           'A: CONTINUE     B: NEW RUN',
+          ...(this.mapEnabled ? ['UP: BELL ROAD MAP'] : []),
         ],
         then: 'choose',
       })
+    } else if (this.mapEnabled) this.showRoad(this.act.id)
+  }
+
+  get menuOpen(): boolean {
+    return this.roadNode !== null || this.card?.then === 'choose'
+  }
+
+  get scoreBoard(): string | null {
+    return this.revisitAnchor ? null : 'zuzu-ghost-trail'
+  }
+
+  private get mapProgress() {
+    return { done: this.road.done, secrets: this.road.secretExits }
+  }
+
+  private showRoad(id: string) {
+    this.card = null
+    this.offer = null
+    this.roadNode = bellRoadGraph.nodeReachable(id, this.mapProgress) ? id : ACTS[0]!.id
+  }
+
+  private updateRoad(input: InputFrame) {
+    const id = this.roadNode!
+    const dirs: MapDirection[] = ['left', 'right', 'up', 'down']
+    const dir = dirs.find((direction) => input.pressed[direction])
+    if (dir) {
+      const step = bellRoadGraph.stepFrom(id, dir, this.mapProgress)
+      if (step) {
+        this.roadNode = step.to.id
+        this.sound.play('blip')
+      }
+      return
     }
+    if (!input.pressed.a && !input.pressed.start && !input.pressed.b) return
+    const selected = input.pressed.b ? this.save?.act ?? this.act.id : id
+    const index = ACTS.findIndex((act) => act.id === selected)
+    if (index < 0 || !bellRoadGraph.nodeReachable(selected, this.mapProgress)) return
+    this.roadNode = null
+    if (this.save?.act === selected && !this.road.done.includes(selected)) {
+      this.resumeFrom(this.save)
+      return
+    }
+    if (this.road.done.includes(selected) && this.save) {
+      this.revisitAnchor = this.save
+      this.revisitDefeated = new Set(this.defeated)
+      // A revisit is an exploration run; never farm score or overwrite the frontier.
+      this.score = 0
+      this.lives = START_LIVES
+      this.nextExtra = EXTRA_EVERY
+      this.defeated = new Set([...this.defeated].filter((id) => !id.startsWith(selected + '/')))
+    }
+    this.startAct(index)
+  }
+
+  private returnFromRevisit() {
+    const anchor = this.revisitAnchor
+    if (!anchor) return
+    this.keep()
+    const kept = this.save ?? anchor
+    this.revisitAnchor = null
+    this.defeated = this.revisitDefeated ?? new Set()
+    this.revisitDefeated = null
+    this.dead = 0
+    this.clear = 0
+    this.resumeFrom(kept)
+    this.showRoad(kept.act)
   }
 
   /** Pick the saved run back up at the start of its act. */
@@ -555,6 +629,14 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   /** Remember the run as it stands at this checkpoint (a real game only; demos never save). */
   private keep() {
     if (this.demo) return
+    if (this.revisitAnchor) {
+      this.save = {
+        ...this.revisitAnchor,
+        relics: [...this.foundSecrets, ...this.rescued],
+        road: { ...this.road, done: [...this.road.done], secretExits: [...this.road.secretExits] },
+      }
+      return
+    }
     const prefix = `${this.act.id}/`
     this.save = {
       v: 1,
@@ -671,8 +753,10 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private closeCard() {
     const then = this.card?.then
     this.card = null
-    if (then === 'next') this.startAct(this.actIndex + 1)
-    else if (then === 'end') this.over = true
+    if (then === 'next') {
+      this.startAct(this.actIndex + 1)
+      if (this.mapEnabled) this.showRoad(this.act.id)
+    } else if (then === 'end') this.over = true
   }
 
   // --- the world's surfaces ---------------------------------------------------------
@@ -750,6 +834,10 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (this.banner && --this.banner.ticks <= 0) this.banner = null
     if (this.over) return
     const controls = this.demo ? this.demoInput() : input
+    if (this.roadNode !== null) {
+      this.updateRoad(controls)
+      return
+    }
 
     if (this.card?.then === 'revive') {
       const c = this.card
@@ -774,7 +862,14 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       if (this.card.age < 20) return
       if ((controls.pressed.a || controls.pressed.start) && this.offer)
         this.resumeFrom(this.offer)
-      else if (controls.pressed.b) this.startAct(0)
+      else if (this.mapEnabled && controls.pressed.up && this.offer) {
+        this.resumeFrom(this.offer)
+        this.showRoad(this.act.id)
+      } else if (controls.pressed.b) {
+        this.offer = null
+        this.startAct(0)
+        if (this.mapEnabled) this.showRoad(this.act.id)
+      }
       return
     }
     if (this.card) {
@@ -857,6 +952,10 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   }
 
   private gameOver() {
+    if (this.revisitAnchor) {
+      this.returnFromRevisit()
+      return
+    }
     this.over = true
     this.banner = { text: 'GAME OVER', ticks: 9999 }
     // The trail and relics wait for a later continue; the score does not.
@@ -1734,6 +1833,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       if (Math.abs(this.x - s.x) >= 12 || Math.abs(this.y - 14 - s.y) >= 13)
         continue
       this.foundSecrets.add(s.id)
+      if (this.revisitAnchor) this.keep()
       this.addScore(800, s.x, s.y)
       this.banner = {
         text: s.name,
@@ -1766,6 +1866,10 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
 
   /** After the clear interlude: the next act, a stage's closing page, or the ending. */
   private advance() {
+    if (this.revisitAnchor) {
+      this.returnFromRevisit()
+      return
+    }
     const next = ACTS[this.actIndex + 1]
     const stage = stageInfo(this.act.stage)
     if (!next) {
@@ -1823,13 +1927,16 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         lines: stage.outro,
         then: 'next',
       })
-    else this.startAct(this.actIndex + 1)
+    else {
+      this.startAct(this.actIndex + 1)
+      if (this.mapEnabled) this.showRoad(this.act.id)
+    }
   }
 
   // --- scoring and effects ----------------------------------------------------
 
   private addScore(points: number, x: number, y: number) {
-    if (this.demo) return
+    if (this.demo || this.revisitAnchor) return
     this.score += points
     this.floaters.push({ x, y, text: String(points), life: 40 })
     if (this.score >= this.nextExtra) {
@@ -2385,7 +2492,67 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
 
   // --- render -------------------------------------------------------------------
 
+  private renderRoad(g: CanvasRenderingContext2D) {
+    const map = BELL_ROAD.find((entry) => entry.nodes.some((node) => node.id === this.roadNode))
+    if (!map) return
+    const selected = map.nodes.find((node) => node.id === this.roadNode)!
+    g.fillStyle = '#111827'
+    g.fillRect(0, 0, W, H)
+    g.fillStyle = '#252f42'
+    g.fillRect(8, 46, W - 16, 146)
+    g.fillStyle = '#3f4658'
+    for (let x = 12; x < W - 12; x += 18) {
+      const y = 61 + ((x * 17 + map.world * 23) % 27)
+      g.fillRect(x, y, 3, 3)
+    }
+    drawText(g, 'BELL ROAD', W / 2, 9, { align: 'center', scale: 2, color: '#f5c56b' })
+    drawText(g, map.name, W / 2, 28, { align: 'center', color: '#dbeafe' })
+    const open = new Set(bellRoadGraph.openPaths(this.mapProgress))
+    for (const path of map.paths) {
+      const from = map.nodes.find((node) => node.id === path.from)
+      const to = map.nodes.find((node) => node.id === path.to)
+      if (!from) continue
+      g.strokeStyle = open.has(path) ? '#e6bd79' : '#566071'
+      g.lineWidth = open.has(path) ? 3 : 1
+      g.beginPath()
+      g.moveTo(from.x, from.y)
+      g.lineTo(to?.x ?? W - 12, to?.y ?? from.y)
+      g.stroke()
+    }
+    if (map.world > 1) {
+      g.fillStyle = '#e6bd79'
+      g.fillRect(12, map.nodes[0]!.y - 1, 16, 3)
+      drawText(g, '<', 10, map.nodes[0]!.y - 13, { color: '#f5c56b' })
+    }
+    for (const node of map.nodes) {
+      const reachable = bellRoadGraph.nodeReachable(node.id, this.mapProgress)
+      const done = this.road.done.includes(node.id)
+      g.fillStyle = !reachable ? '#485264' : done ? '#6fc9a1' : '#f5c56b'
+      const size = node.kind === 'castle' ? 14 : 10
+      g.fillRect(node.x - size / 2, node.y - size / 2, size, size)
+      g.fillStyle = '#111827'
+      g.fillRect(node.x - size / 2 + 2, node.y - size / 2 + 2, size - 4, size - 4)
+      drawText(g, node.kind === 'start' ? 'ROAD' : node.stage!.toUpperCase(), node.x, node.y + 12, { align: 'center', color: reachable ? '#f5e3c2' : '#64748b' })
+      if (node.id === selected.id) {
+        g.strokeStyle = '#ffffff'
+        g.lineWidth = 2
+        g.strokeRect(node.x - 12, node.y - 12, 24, 24)
+        drawZuzuPortrait(g, node.x - 9, node.y - 36, 18, 21, true)
+      }
+    }
+    const act = ACTS.find((entry) => entry.id === selected.id)
+    drawText(g, act?.actName ?? 'TRAILHEAD', W / 2, 194, { align: 'center', color: '#f5c56b' })
+    const detail = selected.kind === 'start' ? 'FOLLOW THE ROAD' : this.road.done.includes(selected.id) ? 'CLEARED - A REVISIT' : 'A ENTER ACT'
+    drawText(g, detail, W / 2, 206, { align: 'center', color: '#dbeafe' })
+    drawText(g, 'ARROWS WALK   B RESUME', W / 2, 218, { align: 'center', color: '#6fc9a1' })
+    drawText(g, 'RELICS ' + this.foundSecrets.size + '/' + RELIC_COUNT + '   DEATHS ' + this.road.deaths, W / 2, 230, { align: 'center', color: '#dbeafe' })
+  }
+
   render(g: CanvasRenderingContext2D) {
+    if (this.roadNode !== null) {
+      this.renderRoad(g)
+      return
+    }
     const camX = Math.round(this.camX)
     const theme = this.act.theme
     const key = ART_KEY[theme]

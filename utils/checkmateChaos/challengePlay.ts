@@ -228,6 +228,7 @@ export type StoryRun = {
   pact: string
   chapter: number
   completed: readonly string[]
+  completedTurns: readonly (readonly VariantTurn[])[]
   encounter: ChallengeState
   ending: EndingOutcome | null
 }
@@ -242,6 +243,7 @@ export function startStory(worldId: string, pact: string): StoryRun {
     pact,
     chapter: 0,
     completed: [],
+    completedTurns: [],
     encounter: startEncounter(route[0]!.id),
     ending: null,
   }
@@ -259,10 +261,12 @@ export function advanceStory(run: StoryRun): StoryRun {
   const route = campaignRoute(world, run.pact)
   const completed = [...run.completed, route[run.chapter]!.id]
   const next = route[run.chapter + 1]
-  if (!next) return { ...run, completed, ending: 'victory' }
+  const completedTurns = [...run.completedTurns, run.encounter.history]
+  if (!next) return { ...run, completed, completedTurns, ending: 'victory' }
   return {
     ...run,
     completed,
+    completedTurns,
     chapter: run.chapter + 1,
     encounter: startEncounter(next.id),
   }

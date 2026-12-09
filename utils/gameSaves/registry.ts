@@ -45,6 +45,7 @@ const specs: GameSaveSpec[] = [
       'kr-checkmate-local-chess-v1',
       'kr-checkmate-local-cards-v1',
       'kr-checkmate-settings-v1',
+      'kr-checkmate-story-v1',
     ],
   },
   {

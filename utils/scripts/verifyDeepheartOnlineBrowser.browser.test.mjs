@@ -284,7 +284,10 @@ try {
       for (const crewButton of await crewButtons.all()) {
         await inside(crewButton, 'crew score')
         assert.match(await crewButton.innerText(), /renown/)
-        assert.equal(await crewButton.locator('img').count(), 4)
+        const portraits = crewButton.locator('img')
+        assert.equal(await portraits.count(), 4)
+        for (const portrait of await portraits.all())
+          await inside(portrait, 'visible crew portrait')
       }
       assert.equal(await standings.locator('[aria-current="true"]').count(), 1)
       const boardBox = await page.getByTestId('dh-v6-table').boundingBox()

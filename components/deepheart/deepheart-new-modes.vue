@@ -1659,7 +1659,7 @@ onMounted(async () => {
   width: 100%;
   min-width: 0;
 }
-.crew-portraits img {
+.delve-v6 .crew-portraits img {
   display: block;
   width: 100%;
   height: clamp(1rem, 3.8cqh, 2.4rem);
@@ -1950,7 +1950,7 @@ onMounted(async () => {
   .card-label {
     padding: 0.12rem;
   }
-  .rival img {
+  .rival > img {
     display: none;
   }
 }

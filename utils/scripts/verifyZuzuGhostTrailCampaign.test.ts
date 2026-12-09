@@ -833,7 +833,9 @@ console.log(
 )
 
 {
-  type MapRun = Run & {
+  type MapRun = Omit<Run, 'score'> & {
+    score: number
+    save: ReturnType<typeof readSave>
     roadNode: string | null
     road: ReturnType<typeof readGhostRoadProgress>
     revisitAnchor: unknown

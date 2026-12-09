@@ -5218,7 +5218,7 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private beltUnder(body: Body): number {
-    if (!this.ground || this.riding) return 0
+    if (!this.ground || this.riding || this.power === 'ballast') return 0
     const s = this.solidAt(
       Math.floor(body.x / TILE),
       Math.floor((body.y + TALL + 1) / TILE),

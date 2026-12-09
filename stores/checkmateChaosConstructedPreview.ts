@@ -389,7 +389,15 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
 
     function resignLocalMatch() {
       const current = match.value
-      if (!current || current.result || handoff.value || opponent.value !== 'local' || !localJournal || mode.value === 'roguelite') return
+      if (
+        !current ||
+        current.result ||
+        handoff.value ||
+        opponent.value !== 'local' ||
+        !localJournal ||
+        mode.value === 'roguelite'
+      )
+        return
       const actor = side.value
       match.value = resignLocal(current, actor)
       localResigned.value = actor
@@ -400,7 +408,13 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     function rematchLocal() {
       const current = match.value
       const journal = localJournal
-      if (!current?.result || !journal || opponent.value !== 'local' || mode.value === 'roguelite') return
+      if (
+        !current?.result ||
+        !journal ||
+        opponent.value !== 'local' ||
+        mode.value === 'roguelite'
+      )
+        return
       const seed = Math.floor(Math.random() * 0x100000000)
       reset()
       if (journal.mode === 'constructed') {
@@ -417,8 +431,14 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
 
     function forgetLocal() {
       if (mode.value !== 'roguelite' && import.meta.client) {
-        try { localStorage.removeItem(localMatchKey(user.authenticatedUserId, 'cards')) }
-        catch { message.value = 'Unable to remove checkpoint.'; return }
+        try {
+          localStorage.removeItem(
+            localMatchKey(user.authenticatedUserId, 'cards'),
+          )
+        } catch {
+          message.value = 'Unable to remove checkpoint.'
+          return
+        }
       }
       reset()
     }

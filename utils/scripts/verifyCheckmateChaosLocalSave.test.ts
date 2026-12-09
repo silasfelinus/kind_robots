@@ -97,10 +97,18 @@ assert.deepEqual(
 )
 const after = applyConstructedTurn(root, command)
 const resigned = after.board.position.t as 1 | -1
-const terminal = decodeLocal(encodeLocal({ ...saved, handoff: false, resigned })).game
+const terminal = decodeLocal(
+  encodeLocal({ ...saved, handoff: false, resigned }),
+).game
 assert.deepEqual(terminal.result, { kind: 'resignation', winner: -resigned })
-assert.throws(() => decodeLocal(encodeLocal({ ...saved, handoff: true, resigned })))
-assert.throws(() => decodeLocal(encodeLocal({ ...saved, handoff: false, resigned: -resigned as 1 | -1 })))
+assert.throws(() =>
+  decodeLocal(encodeLocal({ ...saved, handoff: true, resigned })),
+)
+assert.throws(() =>
+  decodeLocal(
+    encodeLocal({ ...saved, handoff: false, resigned: -resigned as 1 | -1 }),
+  ),
+)
 assert.notEqual(localMatchKey(21, 'cards'), localMatchKey(22, 'cards'))
 assert.equal(localMatchKey(10, 'cards'), localMatchKey(null, 'cards'))
 assert.throws(() =>

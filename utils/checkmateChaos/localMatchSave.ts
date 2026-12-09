@@ -60,9 +60,16 @@ export function replayLocal(journal: LocalJournal) {
       throw Error('Unsupported local mode')
   }
 }
-export function resignLocal<T extends ConstructedMatch | SharedMatch>(game: T, side: 1 | -1): T {
-  if (game.result || game.board.position.t !== side) throw Error('Invalid local resignation')
-  return { ...game, result: { kind: 'resignation', winner: side === 1 ? -1 : 1 } }
+export function resignLocal<T extends ConstructedMatch | SharedMatch>(
+  game: T,
+  side: 1 | -1,
+): T {
+  if (game.result || game.board.position.t !== side)
+    throw Error('Invalid local resignation')
+  return {
+    ...game,
+    result: { kind: 'resignation', winner: side === 1 ? -1 : 1 },
+  }
 }
 export function encodeLocal(checkpoint: LocalCheckpoint) {
   const text = JSON.stringify(checkpoint)
@@ -86,7 +93,11 @@ export function decodeLocal(text: string) {
     throw Error('Invalid local journal')
   let game = replayLocal(journal)
   if (saved.resigned !== undefined) {
-    if (!('board' in game) || ![1, -1].includes(saved.resigned) || saved.handoff)
+    if (
+      !('board' in game) ||
+      ![1, -1].includes(saved.resigned) ||
+      saved.handoff
+    )
       throw Error('Invalid local resignation')
     game = resignLocal(game, saved.resigned)
   }

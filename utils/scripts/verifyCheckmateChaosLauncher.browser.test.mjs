@@ -441,19 +441,25 @@ try {
           await boardFits('.constructed-board')
           await page.getByTestId('chaos-primary-hand').waitFor()
         }
-        page.once('dialog', dialog => dialog.accept())
+        page.once('dialog', (dialog) => dialog.accept())
         await button('Resign').click()
-        await page.getByText('White wins · resignation', { exact: true }).waitFor()
+        await page
+          .getByText('White wins · resignation', { exact: true })
+          .waitFor()
         await page.reload()
-        await button(id === 'shared' ? 'Continue Shared' : 'Continue Constructed').click()
-        await page.getByText('White wins · resignation', { exact: true }).waitFor()
+        await button(
+          id === 'shared' ? 'Continue Shared' : 'Continue Constructed',
+        ).click()
+        await page
+          .getByText('White wins · resignation', { exact: true })
+          .waitFor()
         await button('Rematch').click()
         await page.getByText('White to move', { exact: true }).waitFor()
         await boardFits('.constructed-board')
-        page.once('dialog', dialog => dialog.dismiss())
+        page.once('dialog', (dialog) => dialog.dismiss())
         await button('New match setup').click()
         await boardFits('.constructed-board')
-        page.once('dialog', dialog => dialog.accept())
+        page.once('dialog', (dialog) => dialog.accept())
         await button('New match setup').click()
         await button('Start match').waitFor()
         await back()

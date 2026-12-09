@@ -83,11 +83,19 @@ export const useSuperfamousLegacyStore = defineStore(
       return true
     }
 
+    function snapshot() {
+      return run.value ? structuredClone(run.value.game) : null
+    }
+
     function saveDraft(value: unknown) {
       if (!journal.value || !run.value || unreadable.value) return false
       const draft = sfValidateCityDraft(value, run.value.game, 1)
-      if (!draft) return false
-      journal.value = { ...journal.value, draft }
+      if (!draft && value !== null) return false
+      if (draft) journal.value = { ...journal.value, draft }
+      else {
+        const { draft: _draft, ...accepted } = journal.value
+        journal.value = accepted
+      }
       persist()
       return true
     }
@@ -117,6 +125,7 @@ export const useSuperfamousLegacyStore = defineStore(
       start,
       apply,
       saveDraft,
+      snapshot,
       reset,
     }
   },

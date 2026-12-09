@@ -127,6 +127,11 @@ assert.match(hand, /--rot: var\(--fan-rot, 0deg\);/)
 
 const adopters: Array<[game: string, file: string, pattern: RegExp]> = [
   [
+    'Superfamous Legacy',
+    'components/superfamous/superfamous-city-versus.vue',
+    /<KrChoiceHand[\s\S]*?testid-prefix="superfamous-legacy-choice"/,
+  ],
+  [
     'Game of Captains',
     'components/game-of-captains/space-couch-expedition-board.vue',
     /<KrChoiceHand[\s\S]*?testid-prefix="space-couch-expedition-draft"[\s\S]*?<KrChoiceHand[\s\S]*?testid-prefix="space-couch-expedition-market"/,

@@ -1,7 +1,7 @@
 import type { GameAchievementDef } from '../../gameAchievements'
 
 const STYLE =
-  'Original painted comic-book award emblem, elegant Hollywood publicity poster design, rich inked outlines, jewel tones and warm gold, centred square composition, no lettering, no existing franchise characters or logos.'
+  'Original painted comic-book award emblem, elegant Art Deco Hollywood glamour, rich inked outlines, jewel tones and warm gold, centred square composition, original costumed personalities, clean dark background.'
 
 export const SUPERFAMOUS_ACHIEVEMENTS: GameAchievementDef[] = [
   {

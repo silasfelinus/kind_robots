@@ -309,7 +309,10 @@ try {
           .getByRole('heading', { name: 'Your hand · ' + count + '/15 cards' })
           .waitFor()
       const playCard = async (name, action) => {
-        await shopHand.getByRole('button', { name, exact: true }).first().click()
+        await shopHand
+          .getByRole('button', { name, exact: true })
+          .first()
+          .click()
         const control = shopActions.getByRole('button', { name: action })
         await inside(control, name + ' ' + action)
         await control.click()

@@ -18,13 +18,12 @@ export function quiltMedals(
 export function dailyQuiltPlan(day: string) {
   const seed = Number(day.replaceAll('-', '')) >>> 0
   const rng = mulberry32(seed)
-  const difficulty = 3 + Math.floor(rng() * 7)
+  const difficulty = 3 + Math.floor(rng() * 19)
   return {
     day,
     seed,
     block: {
       ...endlessBlock(difficulty),
-      quilt: 1,
       frame: QUILT_FRAMES[Math.floor(rng() * QUILT_FRAMES.length)]!,
       picture: QUILT_PICTURES[Math.floor(rng() * QUILT_PICTURES.length)]!,
       unlock: null,
@@ -79,6 +78,7 @@ export const QUILT_MASTERY = [
     title: 'Twenty Quilts',
     hint: 'Finish twenty Endless quilts',
   },
+  { id: 'full-roster', title: 'Full Spool', hint: 'Finish an Endless quilt after meeting the entire foe roster' },
   {
     id: 'all-medals',
     title: 'Master Quilter',

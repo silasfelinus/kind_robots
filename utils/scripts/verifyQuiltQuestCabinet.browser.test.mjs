@@ -110,6 +110,17 @@ try {
         g.startDaily('2026-12-08')
       })
       await snapshot('daily-quilt')
+      for (const level of [9, 11, 13, 15, 17, 19, 21, 27]) {
+        await page.evaluate((level) => {
+          const game = window.__quilts.filter((e) => !e.demo).at(-1).game
+          game.dailyDay = null
+          game.dailyBlock = null
+          game.startLevel(level)
+          game.pausePin = 1000
+          game.banner = null
+        }, level)
+        await snapshot('endless-' + level)
+      }
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

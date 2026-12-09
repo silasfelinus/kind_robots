@@ -59,6 +59,7 @@ type Tangle = {
   trail: Array<{ x: number; y: number }>
   small?: boolean
   twin?: boolean
+  kind?: string
 }
 type Spark = {
   c: number
@@ -241,16 +242,10 @@ function stitch(
     [19, 'serpent'],
   ] as const) {
     g.startLevel(level - 1)
-    assert.ok(
-      !g.tanglets.some(
-        (foe) => (foe as Tangle & { kind?: string }).kind === kind,
-      ),
-    )
+    assert.ok(!g.tanglets.some((foe) => foe.kind === kind))
     g.startLevel(level)
     assert.ok(
-      g.tanglets.some(
-        (foe) => (foe as Tangle & { kind?: string }).kind === kind,
-      ),
+      g.tanglets.some((foe) => foe.kind === kind),
       kind,
     )
     assert.ok(g.banner?.sub2?.includes(endlessBlock(level).unlock!.name))
@@ -258,7 +253,6 @@ function stitch(
   const knot = g as Probe & {
     blockTicks: number
     updateKnot(): void
-    tanglets: Array<Tangle & { kind?: string }>
   }
   knot.startLevel(27)
   assert.equal(knot.tangles.length, 3)

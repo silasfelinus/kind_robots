@@ -5,7 +5,12 @@ import {
   type WorldMap,
 } from '../overworldGraph'
 import { ACTS, RELIC_COUNT, STAGES } from './campaign'
-import { BELL_ROOMS, BELL_SHRINES, BELL_SPECIAL_ID, shrineForSource } from './bellShrines'
+import {
+  BELL_ROOMS,
+  BELL_SHRINES,
+  BELL_SPECIAL_ID,
+  shrineForSource,
+} from './bellShrines'
 
 /** Bell Road initially links the existing authored acts. Later region content
  * can add branches and secret exits without changing the traversal rules. */
@@ -37,7 +42,9 @@ const regions: WorldMap[] = STAGES.map((stage) => {
     to: act.id,
     unlock: i === 0 ? null : { node: nodes[i]!.id, exit: 'normal' },
   }))
-  for (const shrine of BELL_ROOMS.filter((entry) => entry.act.stage === stage.stage)) {
+  for (const shrine of BELL_ROOMS.filter(
+    (entry) => entry.act.stage === stage.stage,
+  )) {
     const source = nodes.find((node) => node.id === shrine.source)!
     nodes.push({
       id: shrine.act.id,

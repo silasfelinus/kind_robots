@@ -85,7 +85,11 @@ const GULCH_ROOMS: BellShrine[] = [
       actName: 'THE HOTEL ATTIC',
       theme: 'town',
       length: 1680,
-      ground: [[0, 520], [564, 1140], [1184, 1760]],
+      ground: [
+        [0, 520],
+        [564, 1140],
+        [1184, 1760],
+      ],
       ledges: [
         { x: 430, y: 172, w: 84 },
         { x: 526, y: 140, w: 88 },
@@ -94,17 +98,45 @@ const GULCH_ROOMS: BellShrine[] = [
         { x: 1156, y: 140, w: 84 },
       ],
       blocks: [{ x: 740, w: 24, h: 22, look: 'crate' }],
-      crates: [{ x: 120, holds: 'poncho' }, { x: 960, holds: 'heart' }],
+      crates: [
+        { x: 120, holds: 'poncho' },
+        { x: 960, holds: 'heart' },
+      ],
       encounters: [
-        { id: 'dust', at: 160, squad: [{ kind: 'spirit', x: 320 }, { kind: 'crow', x: 400, y: 118 }] },
-        { id: 'trunks', at: 650, squad: [{ kind: 'ghoul', x: 850 }, { kind: 'spirit', x: 920, delay: 50 }] },
-        { id: 'last-guest', at: 1280, squad: [{ kind: 'crow', x: 1500, y: 120 }, { kind: 'hyena', x: 1570 }] },
+        {
+          id: 'dust',
+          at: 160,
+          squad: [
+            { kind: 'spirit', x: 320 },
+            { kind: 'crow', x: 400, y: 118 },
+          ],
+        },
+        {
+          id: 'trunks',
+          at: 650,
+          squad: [
+            { kind: 'ghoul', x: 850 },
+            { kind: 'spirit', x: 920, delay: 50 },
+          ],
+        },
+        {
+          id: 'last-guest',
+          at: 1280,
+          squad: [
+            { kind: 'crow', x: 1500, y: 120 },
+            { kind: 'hyena', x: 1570 },
+          ],
+        },
       ],
       checkpoints: [40, 880],
       secrets: [],
       ambient: [],
       seconds: 180,
-      intro: ['THE GUESTBOOK OPENS THE ATTIC.', 'CROSS THE TRUNKS OF THE DEAD.', 'RETURN TO YOUR MAIN TRAIL.'],
+      intro: [
+        'THE GUESTBOOK OPENS THE ATTIC.',
+        'CROSS THE TRUNKS OF THE DEAD.',
+        'RETURN TO YOUR MAIN TRAIL.',
+      ],
     },
   },
   {
@@ -118,7 +150,12 @@ const GULCH_ROOMS: BellShrine[] = [
       actName: 'THE NAMELESS CRYPT',
       theme: 'town',
       length: 1840,
-      ground: [[0, 440], [484, 1000], [1044, 1460], [1504, 1920]],
+      ground: [
+        [0, 440],
+        [484, 1000],
+        [1044, 1460],
+        [1504, 1920],
+      ],
       ledges: [
         { x: 365, y: 174, w: 84 },
         { x: 458, y: 142, w: 84 },
@@ -127,19 +164,58 @@ const GULCH_ROOMS: BellShrine[] = [
         { x: 1380, y: 172, w: 84 },
         { x: 1470, y: 140, w: 84 },
       ],
-      blocks: [{ x: 650, w: 25, h: 18, look: 'grave' }, { x: 1250, w: 24, h: 26, look: 'pillar' }],
-      crates: [{ x: 100, holds: 'poncho' }, { x: 900, holds: 'gear' }, { x: 1680, holds: 'heart' }],
+      blocks: [
+        { x: 650, w: 25, h: 18, look: 'grave' },
+        { x: 1250, w: 24, h: 26, look: 'pillar' },
+      ],
+      crates: [
+        { x: 100, holds: 'poncho' },
+        { x: 900, holds: 'gear' },
+        { x: 1680, holds: 'heart' },
+      ],
       encounters: [
-        { id: 'nameless', at: 140, squad: [{ kind: 'ghoul', x: 280 }, { kind: 'spirit', x: 360 }] },
-        { id: 'watch', at: 560, squad: [{ kind: 'ghoul', x: 820 }, { kind: 'spirit', x: 890, delay: 60 }] },
-        { id: 'bell', at: 1110, squad: [{ kind: 'gunslinger', x: 1300 }, { kind: 'crow', x: 1390, y: 110 }] },
-        { id: 'end', at: 1560, squad: [{ kind: 'hyena', x: 1730 }, { kind: 'spirit', x: 1790, delay: 35 }] },
+        {
+          id: 'nameless',
+          at: 140,
+          squad: [
+            { kind: 'ghoul', x: 280 },
+            { kind: 'spirit', x: 360 },
+          ],
+        },
+        {
+          id: 'watch',
+          at: 560,
+          squad: [
+            { kind: 'ghoul', x: 820 },
+            { kind: 'spirit', x: 890, delay: 60 },
+          ],
+        },
+        {
+          id: 'bell',
+          at: 1110,
+          squad: [
+            { kind: 'gunslinger', x: 1300 },
+            { kind: 'crow', x: 1390, y: 110 },
+          ],
+        },
+        {
+          id: 'end',
+          at: 1560,
+          squad: [
+            { kind: 'hyena', x: 1730 },
+            { kind: 'spirit', x: 1790, delay: 35 },
+          ],
+        },
       ],
       checkpoints: [40, 920],
       secrets: [],
       ambient: [],
       seconds: 180,
-      intro: ['THE GRAVE BELL OPENS THE CRYPT.', 'THE NAMELESS DEAD STAND WATCH.', 'CROSS AND RETURN TO BOOT HILL.'],
+      intro: [
+        'THE GRAVE BELL OPENS THE CRYPT.',
+        'THE NAMELESS DEAD STAND WATCH.',
+        'CROSS AND RETURN TO BOOT HILL.',
+      ],
     },
   },
 ]

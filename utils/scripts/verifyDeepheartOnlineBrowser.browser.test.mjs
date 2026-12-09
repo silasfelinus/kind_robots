@@ -309,7 +309,7 @@ try {
           .getByRole('heading', { name: 'Your hand · ' + count + '/15 cards' })
           .waitFor()
       const playCard = async (name, action) => {
-        await shopHand.getByRole('button', { name, exact: true }).click()
+        await shopHand.getByRole('button', { name, exact: true }).first().click()
         const control = shopActions.getByRole('button', { name: action })
         await inside(control, name + ' ' + action)
         await control.click()
@@ -353,7 +353,7 @@ try {
       await playCard('Crew Blade', 'Trash 1g')
       await deckCount(5)
       assert.equal(await gold(), beforeTrash - 1)
-      await shopHand.getByRole('button', { name: 'Crew Purse' }).click()
+      await shopHand.getByRole('button', { name: 'Crew Purse' }).first().click()
       assert.equal(
         await shopActions.getByRole('button', { name: 'Trash 1g' }).count(),
         0,

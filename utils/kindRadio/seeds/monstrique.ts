@@ -65,8 +65,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Moonburn at the Drive-In',
     artist: 'Draculina, Roxie Lupin, Laguna Brine, Cleo Pappatra',
     genre: 'surf guitar and girl-group harmony',
-    styleTags: 'spring reverb guitar, handclaps, upright bass, four-part girl-group vocals, bright surf drums',
-    pitch: 'An original fictional 1964 Beach Hex era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
+    styleTags:
+      'spring reverb guitar, handclaps, upright bass, four-part girl-group vocals, bright surf drums',
+    pitch:
+      'An original fictional 1964 Beach Hex era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
     song: {
       bpm: 138,
       durationSec: 190,
@@ -119,8 +121,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Velvet Receipt',
     artist: 'Draculina, Roxie Lupin, Francesca Stein, Cleo Pappatra',
     genre: 'psychedelic glam prog',
-    styleTags: 'fuzz guitar, swirling organ, melodic bass, live glam drums, theatrical female quartet, extended instrumental bridge',
-    pitch: 'An original fictional 1974 Velvet Crypt era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
+    styleTags:
+      'fuzz guitar, swirling organ, melodic bass, live glam drums, theatrical female quartet, extended instrumental bridge',
+    pitch:
+      'An original fictional 1974 Velvet Crypt era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
     song: {
       bpm: 108,
       durationSec: 240,
@@ -173,8 +177,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Chrome at Midnight',
     artist: 'Draculina, Roxie Lupin, Francesca Stein, Dr. Vespa Vane',
     genre: 'arena synth pop',
-    styleTags: 'gated drums, huge analog synth chords, electric bass, laser-like original synth sweeps, soaring four-part chorus',
-    pitch: 'An original fictional 1986 Night Creatures era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
+    styleTags:
+      'gated drums, huge analog synth chords, electric bass, laser-like original synth sweeps, soaring four-part chorus',
+    pitch:
+      'An original fictional 1986 Night Creatures era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
     song: {
       bpm: 124,
       durationSec: 190,
@@ -227,8 +233,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Motel Ceiling',
     artist: 'Roxie Lupin, Francesca Stein, Dr. Vespa Vane, Blobzo',
     genre: 'alternative grunge',
-    styleTags: 'distorted alternative guitar, dry live drums, restrained verse vocals, loud quartet chorus, noisy feedback tail',
-    pitch: 'An original fictional 1994 Silver Bite era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
+    styleTags:
+      'distorted alternative guitar, dry live drums, restrained verse vocals, loud quartet chorus, noisy feedback tail',
+    pitch:
+      'An original fictional 1994 Silver Bite era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
     song: {
       bpm: 96,
       durationSec: 190,
@@ -281,8 +289,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Curtain Has a Pulse',
     artist: 'Draculina, Roxie Lupin, Blobzo, Cleo Pappatra',
     genre: 'operatic goth emo',
-    styleTags: 'dramatic piano, distorted emo guitars, pipe organ, theatrical strings, pounding drums, layered operatic female quartet',
-    pitch: 'An original fictional 2006 Back From the Grave era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
+    styleTags:
+      'dramatic piano, distorted emo guitars, pipe organ, theatrical strings, pounding drums, layered operatic female quartet',
+    pitch:
+      'An original fictional 2006 Back From the Grave era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
     song: {
       bpm: 148,
       durationSec: 190,
@@ -335,8 +345,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Four Beats to the Moon',
     artist: 'Draculina, Roxie Lupin, Laguna (billed), Siobhan MacRae',
     genre: 'precision idol pop',
-    styleTags: 'bright idol pop, precise electronic drums, sparkling arpeggios, four distinct female vocal parts, synchronized chorus',
-    pitch: 'An original fictional 2017 Blood Moon era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
+    styleTags:
+      'bright idol pop, precise electronic drums, sparkling arpeggios, four distinct female vocal parts, synchronized chorus',
+    pitch:
+      'An original fictional 2017 Blood Moon era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
     song: {
       bpm: 132,
       durationSec: 190,
@@ -387,10 +399,13 @@ export const seeds: RadioEntrySeed[] = [
     station: 'monstrique-decades',
     sortOrder: 70,
     title: 'The Last Encore Is Never Last',
-    artist: 'Draculina, Laguna (billed), Cleo Pappatra, younger Pack recruit (unnamed)',
+    artist:
+      'Draculina, Laguna (billed), Cleo Pappatra, younger Pack recruit (unnamed)',
     genre: 'prestige legacy pop',
-    styleTags: 'polished legacy-tour pop, orchestral strings, modern bass, warm guitar, layered mature female quartet, wide concert production',
-    pitch: 'An original fictional 2024 Six Decades of Screams era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
+    styleTags:
+      'polished legacy-tour pop, orchestral strings, modern bass, warm guitar, layered mature female quartet, wide concert production',
+    pitch:
+      'An original fictional 2024 Six Decades of Screams era recording performed by the canon billed quartet. A period-styled single for the MONSTRIQUE archive. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
     song: {
       bpm: 110,
       durationSec: 190,
@@ -443,8 +458,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Skeletons at the Snack Bar',
     artist: 'Draculina, Roxie Lupin, Laguna Brine, Cleo Pappatra',
     genre: 'surf novelty',
-    styleTags: 'fast surf guitar, bouncing bass, brushed snare, handclaps, four-part female doo-wop harmonies',
-    pitch: 'An original fictional 1964 Beach Hex era recording performed by the canon billed quartet. A playful drive-in concession novelty. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
+    styleTags:
+      'fast surf guitar, bouncing bass, brushed snare, handclaps, four-part female doo-wop harmonies',
+    pitch:
+      'An original fictional 1964 Beach Hex era recording performed by the canon billed quartet. A playful drive-in concession novelty. The billed credits follow the public era ledger, not later reissues. No mystery revelations.',
     song: {
       bpm: 152,
       durationSec: 190,
@@ -499,7 +516,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Night Archivist',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A station identification and introduction to the seven public album eras.',
+    pitch:
+      'A station identification and introduction to the seven public album eras.',
     segment: {
       script: [
         {
@@ -529,7 +547,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Night Archivist',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'An entirely fictional period concession and toothpaste spot, not a real product claim.',
+    pitch:
+      'An entirely fictional period concession and toothpaste spot, not a real product claim.',
     segment: {
       script: [
         {
@@ -589,7 +608,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Night Archivist',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'The archivist discusses how public lineups change without revealing hidden identities or case evidence.',
+    pitch:
+      'The archivist discusses how public lineups change without revealing hidden identities or case evidence.',
     segment: {
       script: [
         {

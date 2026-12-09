@@ -158,9 +158,11 @@ for (const entry of decadeSongs) {
   assert.ok(entry.song?.lyrics.length)
 }
 for (const entry of decadeScenes) {
-  assert.ok(entry.segment?.script.some(
-    (line) => 'speaker' in line && line.speaker === 'night-archivist',
-  ))
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'night-archivist',
+    ),
+  )
 }
 
 const emptyReadiness = radioReadinessByStation([])

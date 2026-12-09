@@ -11,6 +11,7 @@ import {
   isCampaignCloudKey,
 } from '../arcade/campaignCloudKeys'
 import { readCabinetPreference } from '../arcade/cabinetPreferences'
+import { CHESSWEEPER_KEYS, CHESSWEEPER_PROFILE, CHESSWEEPER_CAMPAIGN } from '../chessweeper/accountSave'
 import { parseArcadeCloudSave } from '../../server/utils/arcadeSaveCodec'
 import {
   CampaignSlotCloud,
@@ -216,6 +217,14 @@ async function verifyPreferences() {
     }),
     null,
   )
+  assert.deepEqual(campaignKeysFor('chessweeper-triple'), CHESSWEEPER_KEYS)
+  const classicProfile = { v: 1, records: {}, endings: ['sugar:mate'], achievements: ['first'], visited: ['sugar'], runs: 1, history: [] }
+  assert.deepEqual(await parseArcadeCloudSave(CHESSWEEPER_PROFILE, { ...classicProfile, achievements: ['first', 'bogus'], settings: { sound: false } }), classicProfile)
+  assert.equal(await parseArcadeCloudSave(CHESSWEEPER_PROFILE, { v: 2 }), null)
+  const classicCampaign = { v: 1, worlds: { sugar: { chapter: 2, cleared: false, mastery: 3, pact: 1, best: 500 } } }
+  assert.deepEqual(await parseArcadeCloudSave(CHESSWEEPER_CAMPAIGN, classicCampaign), classicCampaign)
+  assert.equal(await parseArcadeCloudSave('chessweeper-run-sugar', { version: 1, savedAt: 1, state: {} }), null)
+  assert.equal(await parseArcadeCloudSave('chessweeper-run-unknown', {}), null)
   const remote = new Map<string, SlotCopy>()
   let tick = 1000
   const device = () => {
@@ -261,7 +270,17 @@ async function verifyPreferences() {
   await first.sync('alice', 'alice', SHOWDOWN_PREFS_KEY)
   await second.sync('alice', 'alice', SHOWDOWN_PREFS_KEY)
   assert.deepEqual(second.load('alice', SHOWDOWN_PREFS_KEY), showdown)
+  first.record('alice', 'alice', CHESSWEEPER_PROFILE, classicProfile)
+  first.record('alice', 'alice', CHESSWEEPER_CAMPAIGN, classicCampaign)
+  await first.sync('alice', 'alice', CHESSWEEPER_PROFILE)
+  await first.sync('alice', 'alice', CHESSWEEPER_CAMPAIGN)
+  await second.sync('alice', 'alice', CHESSWEEPER_PROFILE)
+  await second.sync('alice', 'alice', CHESSWEEPER_CAMPAIGN)
+  assert.deepEqual(second.load('alice', CHESSWEEPER_PROFILE), classicProfile)
+  assert.deepEqual(second.load('alice', CHESSWEEPER_CAMPAIGN), classicCampaign)
   second.select('bob')
+  await second.sync('bob', 'bob', CHESSWEEPER_PROFILE)
+  assert.equal(second.load('bob', CHESSWEEPER_PROFILE), undefined)
   await second.sync('bob', 'bob', SHOWDOWN_PREFS_KEY)
   assert.equal(second.load('bob', SHOWDOWN_PREFS_KEY), undefined)
   await second.sync('bob', 'bob', style)

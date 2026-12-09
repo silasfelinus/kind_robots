@@ -4,6 +4,7 @@ import {
   readGhostRoadProgress,
 } from './ghostTrail/bellRoad'
 import { ACTS } from './ghostTrail/campaign'
+import { CHESSWEEPER_KEYS } from '../chessweeper/accountSave'
 
 export const GHOST_SAVE_GAME = 'zuzu-ghost-trail'
 export const SHOWDOWN_PREFS_KEY = 'showdown-prefs'
@@ -128,6 +129,7 @@ export const CAMPAIGN_CLOUD_KEYS = [
   ...masteryKeys,
   ...preferenceKeys,
   SHOWDOWN_PREFS_KEY,
+  ...CHESSWEEPER_KEYS,
 ]
 
 export function isCampaignCloudKey(key: string): boolean {
@@ -145,9 +147,11 @@ export function campaignKeysFor(game: string): string[] {
       ? [...ghostKeys]
       : game === 'zuzu-showdown'
         ? [SHOWDOWN_PREFS_KEY]
-        : isCabinetProgressKey(game)
-          ? [game]
-          : []
+        : game === 'chessweeper-triple'
+          ? [...CHESSWEEPER_KEYS]
+          : isCabinetProgressKey(game)
+            ? [game]
+            : []
 }
 
 export function ghostSlotSummary(raw: unknown): string {

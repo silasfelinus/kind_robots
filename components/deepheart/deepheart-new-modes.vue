@@ -271,17 +271,32 @@
           </p>
         </div>
         <div v-else-if="board" class="stage-focus competitive">
-          <div v-if="!board.result" class="rival-strip">
+          <div
+            v-if="!board.result"
+            class="rival-strip"
+            data-testid="dh-rival-strip"
+            aria-label="Crew standings"
+          >
             <button
               v-for="player in board.players"
               :key="player.id"
               type="button"
               class="rival"
               :class="{ 'rival-active': board.active === player.id }"
+              :aria-label="recapName(player.id) + ' · ' + player.score + (board.trophies ? ' renown' : ' points')"
+              :aria-current="board.active === player.id ? 'true' : undefined"
               @click="openRival(player.id)"
             >
+              <span v-if="board.fourClassCrew" class="crew-portraits">
+                <img
+                  v-for="id in player.crew"
+                  :key="id"
+                  :src="art('cast:' + id)"
+                  alt=""
+                />
+              </span>
               <img
-                v-if="player.hero"
+                v-else-if="player.hero"
                 :src="art('cast:' + player.hero)"
                 alt=""
               />
@@ -1622,6 +1637,68 @@ onMounted(async () => {
 }
 .competitive {
   align-items: stretch;
+}
+.delve-v6 .rival {
+  min-width: 0;
+  justify-content: center;
+  border: 1px solid #765b42;
+  border-radius: 0.3rem;
+  padding: 0.2rem;
+  line-height: 1.2;
+}
+.delve-v6 .rival-strip {
+  gap: 0.25rem;
+}
+.delve-v6 .rival-strip > button {
+  flex: 1;
+}
+.crew-portraits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.1rem;
+  width: 100%;
+  min-width: 0;
+}
+.crew-portraits img {
+  display: block;
+  width: 100%;
+  height: clamp(1rem, 3.8cqh, 2.4rem);
+  object-fit: cover;
+  object-position: center 20%;
+}
+@container (min-width: 660px) {
+  .delve-v6 .competitive {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(7rem, 16cqw, 12rem);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.35rem;
+    justify-content: stretch;
+    align-items: stretch;
+  }
+  .delve-v6 .competitive > :deep(.delve-table),
+  .delve-v6 .competitive > .opening {
+    grid-area: 1 / 1;
+  }
+  .delve-v6 .rival-strip {
+    grid-area: 1 / 2;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-self: stretch;
+  }
+  .delve-v6 .rival-strip > button {
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .delve-v6 .rival-feed {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+}
+@container (max-width: 659px) {
+  .delve-v6 .rival-strip > button {
+    flex-direction: column;
+    font-size: 0.65rem;
+  }
 }
 .turn-ribbon {
   color: #ffe1a3;

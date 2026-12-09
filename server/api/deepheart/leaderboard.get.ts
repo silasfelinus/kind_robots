@@ -25,10 +25,16 @@ export default defineEventHandler(async (event) => {
     !Number.isSafeInteger(skip) ||
     skip < 0
   )
-    throw createError({ statusCode: 400, statusMessage: 'Invalid leaderboard query' })
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Invalid leaderboard query',
+    })
 
   const blocked = await prisma.userRelation.findMany({
-    where: { type: 'BLOCK', OR: [{ userId: user.id }, { relatedUserId: user.id }] },
+    where: {
+      type: 'BLOCK',
+      OR: [{ userId: user.id }, { relatedUserId: user.id }],
+    },
     select: { userId: true, relatedUserId: true },
   })
   const excluded = blocked.map((row) =>
@@ -36,7 +42,10 @@ export default defineEventHandler(async (event) => {
   )
   const friends =
     scope === 'friends'
-      ? [user.id, ...(await listOnlineMatchFriends(user.id)).map((entry) => entry.id)]
+      ? [
+          user.id,
+          ...(await listOnlineMatchFriends(user.id)).map((entry) => entry.id),
+        ]
       : undefined
   const totals: Parameters<typeof deepheartLeaderboardTally>[0] = new Map()
   let cursor: string | undefined

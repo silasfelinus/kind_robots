@@ -7,7 +7,10 @@
  */
 import assert from 'node:assert/strict'
 import { dungeonRewardFixture } from './deepheartDungeonFixture'
-import { deepheartLeaderboardTally, rankDeepheartLeaderboard } from '../../server/utils/deepheartLeaderboard'
+import {
+  deepheartLeaderboardTally,
+  rankDeepheartLeaderboard,
+} from '../../server/utils/deepheartLeaderboard'
 import type { OnlineMatch } from '../../server/utils/onlineMatchService'
 import {
   COMPETITIVE_CREW_CONTENT,
@@ -479,19 +482,41 @@ for (const seats of [2, 3, 4]) {
   }
   const totals: Parameters<typeof deepheartLeaderboardTally>[0] = new Map()
   deepheartLeaderboardTally(totals, match, new Set([1, 2]))
-  deepheartLeaderboardTally(totals, { ...match, status: 'resigned' }, new Set([1, 2]))
+  deepheartLeaderboardTally(
+    totals,
+    { ...match, status: 'resigned' },
+    new Set([1, 2]),
+  )
   deepheartLeaderboardTally(totals, match, new Set())
-  const names = new Map([[1, 'Winner'], [2, 'Rival']])
-  const ranked = rankDeepheartLeaderboard(totals, names, 'wins', 0, 20)
-  assert.deepEqual(ranked.data.map((row) => [row.username, row.wins, row.losses, row.bestRenown]), [
-    ['Winner', 1, 0, 3],
-    ['Rival', 0, 1, 0],
+  const names = new Map([
+    [1, 'Winner'],
+    [2, 'Rival'],
   ])
+  const ranked = rankDeepheartLeaderboard(totals, names, 'wins', 0, 20)
+  assert.deepEqual(
+    ranked.data.map((row) => [
+      row.username,
+      row.wins,
+      row.losses,
+      row.bestRenown,
+    ]),
+    [
+      ['Winner', 1, 0, 3],
+      ['Rival', 0, 1, 0],
+    ],
+  )
   assert.equal(ranked.data[0]!.winRate, 1)
   assert.equal(ranked.data[1]!.winRate, 0)
   assert.ok(ranked.data.every((row) => !('id' in row)))
-  assert.equal(rankDeepheartLeaderboard(totals, new Map([[2, 'Rival']]), 'winRate', 0, 20).total, 1)
-  assert.equal(rankDeepheartLeaderboard(totals, names, 'bestRenown', 1, 1).data[0]!.rank, 2)
+  assert.equal(
+    rankDeepheartLeaderboard(totals, new Map([[2, 'Rival']]), 'winRate', 0, 20)
+      .total,
+    1,
+  )
+  assert.equal(
+    rankDeepheartLeaderboard(totals, names, 'bestRenown', 1, 1).data[0]!.rank,
+    2,
+  )
 }
 
 const engine = deckEngine(COMPETITIVE_FAMILIES)

@@ -88,10 +88,12 @@ export function rankDeepheartLeaderboard(
       a.id - b.id,
   )
   return {
-    data: entries.slice(skip, skip + take).map(({ id: _id, ...row }, index) => ({
-      rank: skip + index + 1,
-      ...row,
-    })),
+    data: entries
+      .slice(skip, skip + take)
+      .map(({ id: _id, ...row }, index) => ({
+        rank: skip + index + 1,
+        ...row,
+      })),
     total: entries.length,
     skip,
     take,

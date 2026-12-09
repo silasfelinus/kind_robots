@@ -18,6 +18,10 @@ import {
   lighthouseInteriorArt,
   WINDFALL_ART,
   windfallBackdropArt,
+  LAMPLIGHT_ART,
+  lamplightBackdropArt,
+  lamplightGantrySpans,
+  isLamplightCulvertCell,
   keyedSprite,
   PLUMBER_ART,
   drawSprite,
@@ -11812,6 +11816,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.camera / max,
       !this.customLevel && !this.endless && !this.highContrast
         ? (windfallBackdropArt(this.stage.code) ??
+            lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
             bluebellInteriorArt(this.stage.code))
         : null,
@@ -11883,6 +11888,7 @@ export class PlumberRun implements ArcadeGameInstance {
       g.translate(-cx, -cy)
     }
     this.renderTiles(g)
+    this.renderLamplightGantries(g)
     this.renderRootcellar(g)
     if (this.highContrast) this.renderContrastEdges(g)
     if (this.stage.space) this.renderSpaceFeatures(g)
@@ -12644,6 +12650,27 @@ export class PlumberRun implements ArcadeGameInstance {
     g.drawImage(shade, 0, 0)
   }
 
+  private renderLamplightGantries(g: CanvasRenderingContext2D) {
+    if (this.highContrast || this.customLevel || this.endless) return
+    const spans = lamplightGantrySpans(this.stage.code)
+    if (!spans.length) return
+    const sprite = keyedSprite(LAMPLIGHT_ART.gantry)
+    if (!sprite) return
+    const scale = Math.min(
+      (2 * TILE) / sprite.width,
+      (TILE - 2) / sprite.height,
+    )
+    const w = sprite.width * scale
+    const h = sprite.height * scale
+    for (const { col, row } of spans) {
+      const x = col * TILE
+      const y = row * TILE
+      if (x + 2 * TILE < this.camera || x > this.camera + W) continue
+      if (y + TILE < this.cameraY || y > this.cameraY + H) continue
+      g.drawImage(sprite.canvas, x + TILE - w / 2, y + 2, w, h)
+    }
+  }
+
   private renderTiles(g: CanvasRenderingContext2D) {
     const first = Math.max(0, Math.floor(this.camera / TILE))
     const last = Math.min(this.stage.cols - 1, first + Math.ceil(W / TILE) + 1)
@@ -12683,6 +12710,13 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.endless &&
       this.stage.code === '3-3'
         ? tilePattern(g, CANOPY_ART.planks, TILE)
+        : null
+    const culvert =
+      !this.highContrast &&
+      !this.customLevel &&
+      !this.endless &&
+      this.stage.code === 'sky-1'
+        ? tilePattern(g, LAMPLIGHT_ART.culvert, TILE)
         : null
     const moonpool =
       !this.highContrast && this.stage.code === '2-3'
@@ -12798,7 +12832,10 @@ export class PlumberRun implements ArcadeGameInstance {
           g.lineTo(x + TILE, rightY)
           g.stroke()
         } else if (s === SOLID_GROUND) {
-          g.fillStyle = ground ?? '#2f6f68'
+          g.fillStyle =
+            culvert && isLamplightCulvertCell(this.stage.code, col, row)
+              ? culvert
+              : (ground ?? '#2f6f68')
           g.fillRect(x, y, TILE, TILE)
           if (above !== SOLID_GROUND) {
             g.fillStyle = '#c7a473'

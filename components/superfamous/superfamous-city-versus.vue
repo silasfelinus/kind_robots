@@ -893,8 +893,8 @@ const props = defineProps<{
   legacy?: boolean
 }>()
 const emit = defineEmits<{ exit: [] }>()
-const legacy = useSuperfamousLegacyStore()
-const legacyView = computed(() => (props.legacy ? legacy.view : null))
+const legacyStore = useSuperfamousLegacyStore()
+const legacyView = computed(() => (props.legacy ? legacyStore.view : null))
 const legacyChoices = computed(() =>
   (legacyView.value?.choices ?? []).map((choice) => ({
     id: choice.id,
@@ -1071,9 +1071,9 @@ function pick(id: SignaturePowerId) {
   )
     return
   if (props.legacy) {
-    if (!legacy.start(journal.value.seed, id)) return
+    if (!legacyStore.start(journal.value.seed, id)) return
     journal.value.picks = [id]
-    city.value = legacy.snapshot()
+    city.value = legacyStore.snapshot()
     pass(0)
     return
   }
@@ -1340,8 +1340,8 @@ function save() {
     humanCount.value,
   )
   if (props.legacy) {
-    legacy.saveDraft(draft ? JSON.parse(JSON.stringify(draft)) : null)
-    storageWarning.value = legacy.warning
+    legacyStore.saveDraft(draft ? JSON.parse(JSON.stringify(draft)) : null)
+    storageWarning.value = legacyStore.warning
     return
   }
   if (
@@ -1376,8 +1376,8 @@ function apply(event: SfCityEvent): boolean {
     ({ id }) => city.value!.match.threats[id].destroyed,
   ).map(({ id }) => id)
   if (props.legacy) {
-    if (!legacy.apply(JSON.parse(JSON.stringify(event)))) return false
-    city.value = legacy.snapshot()
+    if (!legacyStore.apply(JSON.parse(JSON.stringify(event)))) return false
+    city.value = legacyStore.snapshot()
     if (!city.value) return false
   } else if (!sfApplyCityEvent(city.value, event)) return false
   if (event.type === 'advance') {
@@ -1425,17 +1425,17 @@ function chooseChapter(id: string) {
   if (
     !props.legacy ||
     !node ||
-    !legacy.apply({ type: 'chapter', node: node.id })
+    !legacyStore.apply({ type: 'chapter', node: node.id })
   )
     return
-  city.value = legacy.snapshot()
+  city.value = legacyStore.snapshot()
   alignmentChanges.value = []
   restoredLanes.value = []
   allocations.value = []
   investment.value = {}
   selected.value = null
   pass(0)
-  storageWarning.value = legacy.warning
+  storageWarning.value = legacyStore.warning
 }
 function reset() {
   if (
@@ -1446,7 +1446,7 @@ function reset() {
     )
   )
     return
-  if (props.legacy && !legacy.reset(true)) return
+  if (props.legacy && !legacyStore.reset(true)) return
   journal.value = sfNewCitySave(
     Date.now() % 2147483647,
     props.legacy ? 2 : props.seats,
@@ -1467,18 +1467,18 @@ onMounted(() => {
   art.load('cards')
   try {
     const raw = props.legacy ? null : localStorage.getItem(SF_CITY_SAVE_KEY)
-    if (props.legacy) legacy.load(true)
+    if (props.legacy) legacyStore.load(true)
     const restored = sfParseCitySave(raw)
-    if (restored || (props.legacy && legacy.journal)) {
-      if (props.legacy && legacy.journal) {
-        journal.value = sfNewCitySave(legacy.journal.seed, 2, 1)
-        journal.value.picks = [legacy.journal.hero]
-        city.value = legacy.snapshot()
+    if (restored || (props.legacy && legacyStore.journal)) {
+      if (props.legacy && legacyStore.journal) {
+        journal.value = sfNewCitySave(legacyStore.journal.seed, 2, 1)
+        journal.value.picks = [legacyStore.journal.hero]
+        city.value = legacyStore.snapshot()
       } else if (restored) {
         journal.value = restored.save
         city.value = restored.game
       }
-      const draft = props.legacy ? legacy.journal?.draft : restored?.save.draft
+      const draft = props.legacy ? legacyStore.journal?.draft : restored?.save.draft
       if (!city.value) pass(picks.value.length)
       else if (city.value.psychic.snapshot && !city.value.psychic.applied)
         seekRead()
@@ -1510,7 +1510,7 @@ onMounted(() => {
         active.value = -1
         seekReward()
       } else pass(-1)
-    } else if (props.legacy && legacy.unreadable) {
+    } else if (props.legacy && legacyStore.unreadable) {
       storageWarning.value =
         'Legacy save could not be replayed. It has not been overwritten.'
     } else if (raw)

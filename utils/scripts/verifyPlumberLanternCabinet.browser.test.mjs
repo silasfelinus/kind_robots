@@ -90,8 +90,7 @@ try {
         window.__lanternDraws = {}
         const proto = CanvasRenderingContext2D.prototype
         function record(ctx, name, x, y, w, h) {
-          if (!names.includes(name) || !ctx.canvas.closest('#cabinet'))
-            return
+          if (!names.includes(name) || !ctx.canvas.closest('#cabinet')) return
           const m = ctx.getTransform()
           const a = new DOMPoint(x, y).matrixTransform(m)
           const b = new DOMPoint(x + w, y + h).matrixTransform(m)
@@ -149,55 +148,55 @@ try {
         ['3-3', '3-3', 'canopy-treehouse-planks'],
       ]
       for (const [node, code, name] of scenes) {
-        await page.evaluate(({ node, code, name }) => {
-          const game = window.__plumbers.filter((e) => !e.demo).at(-1).game
-          game.mode = 'map'
-          game.mapNodeId = node
-          game.mapWalk = null
-          game.mapRevealTimer = 0
-          game.updateMap({ pressed: { a: true }, held: {} })
-          if (game.stage.code !== code)
-            throw new Error('Incorrect visual fixture stage: ' + node)
-          game.mode = 'play'
-          // Stage only the camera and relevant visual state, not gameplay.
-          game.update = () => {}
-          game.highContrast = false
-          game.foes = []
-          const focus = (x, y) => {
-            game.hero.x = x
-            game.hero.y = y
-          }
-          if (name.startsWith('old-pulpjaw')) {
-            if (!game.boss) throw new Error('Missing Pulpjaw')
-            game.boss.state = name.endsWith('tell') ? 'tell' : 'idle'
-            focus(game.boss.x, game.boss.y - 20)
-          } else if (name === 'windfall-fruit-cart') {
-            const cart = game.orchardCarts[0]?.deck
-            if (!cart) throw new Error('Missing orchard cart')
-            focus(cart.x + cart.w / 2, cart.y - 20)
-          } else if (name === 'carry-lantern') {
-            const lantern = game.fruits.find((fruit) => fruit.lantern)
-            if (!lantern) throw new Error('Missing carry lantern')
-            focus(lantern.x, lantern.y - 20)
-          } else if (name === 'rootcellar-roots') {
-            const span = game.wildwater?.rootsWake?.[0]
-            if (!span) throw new Error('Missing Roots Wake span')
-            game.wildwaterActive = true
-            game.wildwaterCells.add(span.row * game.stage.cols + span.from)
-            focus(span.from * 16 + 8, span.row * 16 - 20)
-          } else if (name === 'canopy-treehouse-planks') {
-            const handle = game.stage.ziplines?.[0]?.from
-            if (!handle) throw new Error('Missing treehouse zipline')
-            focus((handle.col - 2) * 16 + 8, (handle.row + 2) * 16 - 20)
-          }
-          game.camera = game.cameraTarget()
-          game.cameraY = game.cameraTargetY()
-          window.__lanternDraws = {}
-        }, { node, code, name })
-        await page.waitForFunction(
-          (name) => window.__lanternDraws[name],
-          name,
+        await page.evaluate(
+          ({ node, code, name }) => {
+            const game = window.__plumbers.filter((e) => !e.demo).at(-1).game
+            game.mode = 'map'
+            game.mapNodeId = node
+            game.mapWalk = null
+            game.mapRevealTimer = 0
+            game.updateMap({ pressed: { a: true }, held: {} })
+            if (game.stage.code !== code)
+              throw new Error('Incorrect visual fixture stage: ' + node)
+            game.mode = 'play'
+            // Stage only the camera and relevant visual state, not gameplay.
+            game.update = () => {}
+            game.highContrast = false
+            game.foes = []
+            const focus = (x, y) => {
+              game.hero.x = x
+              game.hero.y = y
+            }
+            if (name.startsWith('old-pulpjaw')) {
+              if (!game.boss) throw new Error('Missing Pulpjaw')
+              game.boss.state = name.endsWith('tell') ? 'tell' : 'idle'
+              focus(game.boss.x, game.boss.y - 20)
+            } else if (name === 'windfall-fruit-cart') {
+              const cart = game.orchardCarts[0]?.deck
+              if (!cart) throw new Error('Missing orchard cart')
+              focus(cart.x + cart.w / 2, cart.y - 20)
+            } else if (name === 'carry-lantern') {
+              const lantern = game.fruits.find((fruit) => fruit.lantern)
+              if (!lantern) throw new Error('Missing carry lantern')
+              focus(lantern.x, lantern.y - 20)
+            } else if (name === 'rootcellar-roots') {
+              const span = game.wildwater?.rootsWake?.[0]
+              if (!span) throw new Error('Missing Roots Wake span')
+              game.wildwaterActive = true
+              game.wildwaterCells.add(span.row * game.stage.cols + span.from)
+              focus(span.from * 16 + 8, span.row * 16 - 20)
+            } else if (name === 'canopy-treehouse-planks') {
+              const handle = game.stage.ziplines?.[0]?.from
+              if (!handle) throw new Error('Missing treehouse zipline')
+              focus((handle.col - 2) * 16 + 8, (handle.row + 2) * 16 - 20)
+            }
+            game.camera = game.cameraTarget()
+            game.cameraY = game.cameraTargetY()
+            window.__lanternDraws = {}
+          },
+          { node, code, name },
         )
+        await page.waitForFunction((name) => window.__lanternDraws[name], name)
         const shot = await page.locator('#cabinet canvas').screenshot()
         const sha = createHash('sha256').update(shot).digest('hex')
         console.log(

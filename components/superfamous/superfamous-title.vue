@@ -60,6 +60,14 @@
           </button>
           <button
             type="button"
+            data-testid="superfamous-open-quests"
+            @click="store.open('quests')"
+          >
+            <Icon name="kind-icon:calendar" class="size-5 shrink-0" />
+            <span>Quests</span>
+          </button>
+          <button
+            type="button"
             data-testid="superfamous-open-achievements"
             @click="store.open('achievements')"
           >
@@ -173,7 +181,7 @@ const splashArt = computed(
 }
 .sf-launcher-secondary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   font-size: clamp(0.78rem, 2.4cqw, 1rem);
 }

@@ -46,6 +46,12 @@
         key="legacy"
         legacy
       />
+      <div
+        v-else-if="store.screen === 'quests'"
+        class="kr-scroll h-full min-h-0 overflow-y-auto p-3"
+      >
+        <kr-quest-board game="superfamous" />
+      </div>
       <superfamous-plan v-else />
     </div>
   </main>
@@ -56,6 +62,7 @@ import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
+import { useQuestStore } from '~/stores/questStore'
 import { useGameSaveStore } from '~/stores/gameSaveStore'
 import { useUserStore } from '~/stores/userStore'
 import { SF_MENU, SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
@@ -120,6 +127,7 @@ onMounted(async () => {
   await gameSaves.prepare('superfamous')
   if (!alive) return
   store.load(true)
+  quests.load('superfamous')
   if (matchId.value) store.open('versus')
   syncAudio()
   sound.setMood(

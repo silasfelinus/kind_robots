@@ -635,3 +635,23 @@ assert.ok(
     '<KrQuestBoard game="memory-dungeon" />',
   ),
 )
+
+const sfBook = questBookBySlug('superfamous')!
+assert.ok(sfBook)
+let sfState = emptyQuestState(noon)
+for (const metric of [
+  'bid-sealed',
+  'round-completed',
+  'npc-recruited',
+  'act-completed',
+  'career-completed',
+  'villain-stopped',
+])
+  sfState = recordQuestMetric(sfState, metric, 20, noon)
+const sfRows = questBoard(sfBook, sfState, noon)
+assert.ok(sfRows.every((row) => row.complete))
+const sfClaim = claimQuest(sfBook, sfState, 'ever-career', noon)
+assert.equal(sfClaim.stars, 6)
+assert.equal(claimQuest(sfBook, sfClaim.state, 'ever-career', noon).stars, 0)
+assert.deepEqual(readQuestState(JSON.stringify(sfClaim.state), noon), sfClaim.state)
+console.log('Superfamous shared quest book: OK')

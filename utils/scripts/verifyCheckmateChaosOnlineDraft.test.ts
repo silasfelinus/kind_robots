@@ -480,9 +480,9 @@ async function verify() {
     const current = await session.get(id, 21)
     assert.equal(current.revision, 2)
     assert.deepEqual(
-      observed.filter((notice) => notice.kind === 'turn').map(
-        (notice) => notice.userId,
-      ),
+      observed
+        .filter((notice) => notice.kind === 'turn')
+        .map((notice) => notice.userId),
       [22, 21],
     )
     assert.equal(
@@ -504,7 +504,10 @@ async function verify() {
     await session.draw(id, 22, 'accept-draw', offered.storageRevision)
     assert.equal(terminal.status, 'finished')
     assert.deepEqual((await session.get(id, 21)).result, terminal.result)
-    assert.equal(observed.filter((notice) => notice.kind === 'finished').length, 1)
+    assert.equal(
+      observed.filter((notice) => notice.kind === 'finished').length,
+      1,
+    )
   }
   console.log(
     'Checkmate Chaos online drafts: invite, private picks, CAS, replay, battle and CPU.',

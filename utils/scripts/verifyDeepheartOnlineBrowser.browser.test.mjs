@@ -20,7 +20,8 @@ const entry = [
   "import Recap from '~/components/deepheart/deepheart-online-recap.vue'",
   "import { onlineMatchService } from '~/server/utils/onlineMatchService'",
   "import { DEEPHEART_COMPETITIVE_RULES, DEEPHEART_V6_COMPETITIVE_RULES } from '~/utils/deepheart/deckbuilding/competitiveDelve'",
-  "const rules = location.search.includes('v6=1') ? DEEPHEART_V6_COMPETITIVE_RULES : DEEPHEART_COMPETITIVE_RULES",
+  "import { dungeonRewardFixture } from '~/utils/scripts/deepheartDungeonFixture'",
+  "const rules = location.search.includes('reward=1') ? { ...DEEPHEART_V6_COMPETITIVE_RULES, create: dungeonRewardFixture } : location.search.includes('v6=1') ? DEEPHEART_V6_COMPETITIVE_RULES : DEEPHEART_COMPETITIVE_RULES",
   'const rows = new Map()',
   'const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list() { return [...rows.values()].map(row => structuredClone(row)) } }',
   'const service = onlineMatchService(store, () => rules)',
@@ -292,6 +293,22 @@ try {
         'end turn',
       )
       await page.screenshot({ path: path.join(out, width + '-v6-board.png') })
+      await page.goto('https://deepheart.test/?v6=1&reward=1')
+      await page.getByRole('button', { name: 'Create expedition' }).click()
+      await page.getByRole('button', { name: 'Start match' }).click()
+      const piles = page.getByTestId('dh-dungeon-piles')
+      await inside(piles, 'boss pile')
+      const boss = piles.getByRole('button').filter({ hasText: '1 left' })
+      assert.equal(await boss.isEnabled(), true)
+      await boss.click()
+      const rewards = page.getByTestId('dh-magic-rewards')
+      await inside(rewards, 'two boss magic rewards')
+      assert.equal(await rewards.getByRole('button').count(), 2)
+      assert.equal(await page.getByRole('button', { name: 'End turn', exact: true }).isDisabled(), true)
+      await page.screenshot({ path: path.join(out, width + '-magic-rewards.png') })
+      await rewards.getByRole('button').first().click()
+      await rewards.waitFor({ state: 'hidden' })
+      await page.getByTestId('dh-turn-ribbon').getByText(/Layer 2/).waitFor()
       await page.goto('https://deepheart.test/?v6=1&results=1')
       await page.getByRole('button', { name: 'Create expedition' }).click()
       await page.getByRole('button', { name: 'Start match' }).click()

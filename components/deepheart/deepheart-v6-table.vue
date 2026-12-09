@@ -84,6 +84,7 @@
       <div class="action-strip" data-testid="dh-v6-actions">
         <template v-if="board.own?.magicOffer.length">
           <strong>Choose a magic reward</strong>
+          <div class="magic-reward-row" data-testid="dh-magic-rewards">
           <button
             v-for="id in board.own.magicOffer"
             :key="id"
@@ -94,7 +95,9 @@
           >
             {{ name(id) }} ·
             {{ board.own.magicPrice ? board.own.magicPrice + 'g' : 'Free' }}
+            <small>{{ details(id, 1) }}</small>
           </button>
+          </div>
           <button
             type="button"
             :disabled="disabled || !legal('decline-magic')"
@@ -410,6 +413,13 @@ const dungeon = computed(() =>
   border-radius: 0.25rem;
   padding: 0.25rem 0.4rem;
 }
+.magic-reward-row {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 0.25rem;
+}
+.magic-reward-row button { flex: 1; min-width: 0; }
+.magic-reward-row small { display: block; font-size: 0.85em; }
 .action-strip button:disabled {
   opacity: 0.45;
 }

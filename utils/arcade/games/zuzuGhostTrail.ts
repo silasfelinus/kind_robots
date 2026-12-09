@@ -510,7 +510,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         this.mapEnabled && offer.road?.done.includes(ACTS.at(-1)!.id)
       this.showCard({
         kind: 'title',
-        heading: completed ? 'THE TRAIL IS CLEARED' : fresh && plus ? plus : 'CONTINUE?',
+        heading: completed
+          ? 'THE TRAIL IS CLEARED'
+          : fresh && plus
+            ? plus
+            : 'CONTINUE?',
         sub: fresh ? 'THE DEAD STIR AGAIN, STRONGER' : 'THE TRAIL REMEMBERS',
         lines: [
           ...(plus && !fresh ? [plus] : []),
@@ -571,7 +575,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     // Map travel must not rewrite the saved checkpoint, score or continue flag.
     this.save = {
       ...this.save,
-      road: { ...this.road, done: [...this.road.done], secretExits: [...this.road.secretExits] },
+      road: {
+        ...this.road,
+        done: [...this.road.done],
+        secretExits: [...this.road.secretExits],
+      },
     }
   }
 
@@ -936,10 +944,15 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.card.age++
       if (this.card.age < 20) return
       const offer = this.offer
-      const completed = this.mapEnabled && offer?.road?.done.includes(ACTS.at(-1)!.id)
-      if (offer && this.mapEnabled &&
-        (controls.pressed.up || ((completed || offer.road?.cursor) &&
-          (controls.pressed.a || controls.pressed.start)))) {
+      const completed =
+        this.mapEnabled && offer?.road?.done.includes(ACTS.at(-1)!.id)
+      if (
+        offer &&
+        this.mapEnabled &&
+        (controls.pressed.up ||
+          ((completed || offer.road?.cursor) &&
+            (controls.pressed.a || controls.pressed.start)))
+      ) {
         this.resumeFrom(offer)
         this.showRoad(offer.road?.cursor ?? this.act.id)
       } else if ((controls.pressed.a || controls.pressed.start) && offer) {
@@ -1995,22 +2008,23 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         this.keep()
         this.road.cursor = this.act.id
         if (this.save) this.save = { ...this.save, road: { ...this.road } }
-      } else this.save = {
-        v: 1,
-        act: ACTS[0]!.id,
-        road: {
-          done: [],
-          secretExits: [],
-          deaths: this.road.deaths,
-          ticks: this.road.ticks,
-        },
-        score: 0,
-        lives: START_LIVES,
-        weapon: 'kunai',
-        relics: [],
-        continued: false,
-        tier: Math.min(MAX_TIER, this.tier + 1),
-      }
+      } else
+        this.save = {
+          v: 1,
+          act: ACTS[0]!.id,
+          road: {
+            done: [],
+            secretExits: [],
+            deaths: this.road.deaths,
+            ticks: this.road.ticks,
+          },
+          score: 0,
+          lives: START_LIVES,
+          weapon: 'kunai',
+          relics: [],
+          continued: false,
+          tier: Math.min(MAX_TIER, this.tier + 1),
+        }
       const all = this.foundSecrets.size >= RELIC_COUNT
       this.showCard({
         kind: 'credits',

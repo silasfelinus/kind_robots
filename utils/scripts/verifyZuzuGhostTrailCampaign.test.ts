@@ -924,16 +924,24 @@ console.log(
   press(cursorReload, 'a')
   assert.equal(cursorReload.roadNode, ACTS[0]!.id)
   assert.equal(cursorReload.save?.score, 1234)
-  assert.equal(readSave({
-    ...cursorSave,
-    road: { ...cursorSave.road, cursor: BELL_SPECIAL_ID },
-  })?.road?.cursor, undefined)
+  assert.equal(
+    readSave({
+      ...cursorSave,
+      road: { ...cursorSave.road, cursor: BELL_SPECIAL_ID },
+    })?.road?.cursor,
+    undefined,
+  )
 
   const final = ACTS.at(-1)!
   const finish = mapRun({
     ...cursorSave,
     act: final.id,
-    road: { done: ACTS.slice(0, -1).map((act) => act.id), secretExits: [], deaths: 3, ticks: 120 },
+    road: {
+      done: ACTS.slice(0, -1).map((act) => act.id),
+      secretExits: [],
+      deaths: 3,
+      ticks: 120,
+    },
   })
   for (let i = 0; i < 25; i++) finish.update(emptyInput())
   press(finish, 'a')

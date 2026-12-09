@@ -653,5 +653,8 @@ assert.ok(sfRows.every((row) => row.complete))
 const sfClaim = claimQuest(sfBook, sfState, 'ever-career', noon)
 assert.equal(sfClaim.stars, 6)
 assert.equal(claimQuest(sfBook, sfClaim.state, 'ever-career', noon).stars, 0)
-assert.deepEqual(readQuestState(JSON.stringify(sfClaim.state), noon), sfClaim.state)
+assert.deepEqual(
+  readQuestState(JSON.stringify(sfClaim.state), noon),
+  sfClaim.state,
+)
 console.log('Superfamous shared quest book: OK')

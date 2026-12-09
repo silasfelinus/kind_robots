@@ -1568,7 +1568,8 @@ function apply(event: SfCityEvent): boolean {
   save()
   // Only accepted live actions count, never replay or CPU commands.
   if (event.type === 'command' && event.seat === 0) {
-    if (event.command.type === 'seal') quests.record('superfamous', 'bid-sealed')
+    if (event.command.type === 'seal')
+      quests.record('superfamous', 'bid-sealed')
     if (event.command.type === 'recruit' && event.command.npc)
       quests.record('superfamous', 'npc-recruited')
   }

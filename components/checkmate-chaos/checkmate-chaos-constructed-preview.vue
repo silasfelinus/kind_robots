@@ -418,7 +418,8 @@
       <div class="constructed-board-wrap">
         <div
           v-if="preview.position"
-          class="constructed-board" :style="settings.style"
+          class="constructed-board"
+          :style="settings.style"
           aria-label="Chess board"
         >
           <button
@@ -437,8 +438,12 @@
             :disabled="preview.cpuTurn || Boolean(preview.match.result)"
             @click="preview.selectSquare(square)"
           >
-            <span>{{ settings.piece(preview.position.b[square] ?? '.', glyphs) }}</span>
-            <small v-if="settings.preferences.coordinates">{{ squareName(square) }}</small>
+            <span>{{
+              settings.piece(preview.position.b[square] ?? '.', glyphs)
+            }}</span>
+            <small v-if="settings.preferences.coordinates">{{
+              squareName(square)
+            }}</small>
           </button>
         </div>
       </div>
@@ -809,7 +814,10 @@ function selectOption(event: Event) {
   color: var(--chaos-ink, #171221);
   background: var(--chaos-light, #eedcb9);
   font-family: 'Arial Unicode MS', serif;
-  font-size: min(calc(var(--chaos-piece-size, 9) * 1cqw), calc(var(--chaos-piece-size, 9) * 1cqh));
+  font-size: min(
+    calc(var(--chaos-piece-size, 9) * 1cqw),
+    calc(var(--chaos-piece-size, 9) * 1cqh)
+  );
   line-height: 1;
 }
 .constructed-square.dark-square {

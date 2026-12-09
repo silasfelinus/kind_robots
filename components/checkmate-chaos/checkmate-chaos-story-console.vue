@@ -65,7 +65,11 @@
       class="story-layout min-h-0 flex-1"
     >
       <div class="story-board-wrap">
-        <div class="story-board" :style="settings.style" aria-label="Chess challenge board">
+        <div
+          class="story-board"
+          :style="settings.style"
+          aria-label="Chess challenge board"
+        >
           <button
             v-for="square in play.squares"
             :key="square"
@@ -82,8 +86,12 @@
             :disabled="play.cpuTurn || Boolean(play.current.result)"
             @click="play.selectSquare(square)"
           >
-            <span>{{ settings.piece(play.position.b[square] ?? '.', glyphs) }}</span>
-            <small v-if="settings.preferences.coordinates">{{ squareName(square) }}</small>
+            <span>{{
+              settings.piece(play.position.b[square] ?? '.', glyphs)
+            }}</span>
+            <small v-if="settings.preferences.coordinates">{{
+              squareName(square)
+            }}</small>
           </button>
         </div>
       </div>
@@ -437,7 +445,10 @@ onBeforeUnmount(() => play.cancelCpu())
   color: var(--chaos-ink, #171221);
   background: var(--chaos-light, #eedcb9);
   font-family: 'Arial Unicode MS', serif;
-  font-size: min(calc(var(--chaos-piece-size, 9) * 1cqw), calc(var(--chaos-piece-size, 9) * 1cqh));
+  font-size: min(
+    calc(var(--chaos-piece-size, 9) * 1cqw),
+    calc(var(--chaos-piece-size, 9) * 1cqh)
+  );
   line-height: 1;
 }
 .story-dark {

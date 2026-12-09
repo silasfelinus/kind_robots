@@ -550,13 +550,21 @@ try {
       await button('Settings').click()
       assert.equal(await page.getByLabel('Board skin').inputValue(), 'contrast')
       assert.equal(await page.getByLabel('Piece style').inputValue(), 'letters')
-      assert.equal(await page.getByLabel('Show square coordinates').isChecked(), false)
+      assert.equal(
+        await page.getByLabel('Show square coordinates').isChecked(),
+        false,
+      )
       assert.equal(await page.getByLabel('Larger pieces').isChecked(), true)
       await back()
       await button('Continue').click()
       await boardFits('.chaos-board')
       const styledBoard = page.locator('.chaos-board')
-      assert.equal(await styledBoard.evaluate(el => el.style.getPropertyValue('--chaos-light')), '#ffffff')
+      assert.equal(
+        await styledBoard.evaluate((el) =>
+          el.style.getPropertyValue('--chaos-light'),
+        ),
+        '#ffffff',
+      )
       assert.equal(await styledBoard.locator('small').count(), 0)
       await back()
       await button('Settings').click()

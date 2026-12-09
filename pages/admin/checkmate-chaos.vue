@@ -246,7 +246,12 @@
               Ready
             </button>
           </div>
-          <div v-else class="chaos-board" :style="settings.style" aria-label="Chess board">
+          <div
+            v-else
+            class="chaos-board"
+            :style="settings.style"
+            aria-label="Chess board"
+          >
             <button
               v-for="square in preview.squares"
               :key="square"
@@ -263,8 +268,12 @@
               :disabled="preview.cpuTurn || Boolean(preview.game.result)"
               @click="preview.select(square)"
             >
-              <span>{{ settings.piece(preview.game.position.b[square] ?? '.', glyphs) }}</span>
-              <small v-if="settings.preferences.coordinates">{{ squareName(square) }}</small>
+              <span>{{
+                settings.piece(preview.game.position.b[square] ?? '.', glyphs)
+              }}</span>
+              <small v-if="settings.preferences.coordinates">{{
+                squareName(square)
+              }}</small>
             </button>
           </div>
         </div>
@@ -414,7 +423,11 @@
           <GameHeaderPin />
           <label class="flex items-center justify-between gap-2">
             Board skin
-            <select v-model="settings.preferences.board" class="select select-sm" @change="settings.save()">
+            <select
+              v-model="settings.preferences.board"
+              class="select select-sm"
+              @change="settings.save()"
+            >
               <option value="ashen">Ashen</option>
               <option value="sugarbomb">Sugarbomb</option>
               <option value="jackpot">Jackpot</option>
@@ -423,18 +436,34 @@
           </label>
           <label class="flex items-center justify-between gap-2">
             Piece style
-            <select v-model="settings.preferences.pieces" class="select select-sm" @change="settings.save()">
+            <select
+              v-model="settings.preferences.pieces"
+              class="select select-sm"
+              @change="settings.save()"
+            >
               <option value="classic">Chess symbols</option>
-              <option value="letters">Letter notation (uppercase White, lowercase Black)</option>
+              <option value="letters">
+                Letter notation (uppercase White, lowercase Black)
+              </option>
             </select>
           </label>
           <label class="flex items-center justify-between gap-2">
             Show square coordinates
-            <input v-model="settings.preferences.coordinates" type="checkbox" class="toggle" @change="settings.save()" />
+            <input
+              v-model="settings.preferences.coordinates"
+              type="checkbox"
+              class="toggle"
+              @change="settings.save()"
+            />
           </label>
           <label class="flex items-center justify-between gap-2">
             Larger pieces
-            <input v-model="settings.preferences.largePieces" type="checkbox" class="toggle" @change="settings.save()" />
+            <input
+              v-model="settings.preferences.largePieces"
+              type="checkbox"
+              class="toggle"
+              @change="settings.save()"
+            />
           </label>
           <label class="flex items-center justify-between gap-2">
             Rotate Classic / Chess960 boards
@@ -767,7 +796,10 @@ function squareLabel(square: number) {
   color: var(--chaos-ink, #171221);
   background: var(--chaos-light, #eedcb9);
   font-family: 'Arial Unicode MS', serif;
-  font-size: min(calc(var(--chaos-piece-size, 9) * 1cqw), calc(var(--chaos-piece-size, 9) * 1cqh));
+  font-size: min(
+    calc(var(--chaos-piece-size, 9) * 1cqw),
+    calc(var(--chaos-piece-size, 9) * 1cqh)
+  );
   line-height: 1;
 }
 .chaos-square.chaos-dark {

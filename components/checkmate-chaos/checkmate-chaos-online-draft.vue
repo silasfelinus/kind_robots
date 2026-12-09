@@ -274,7 +274,11 @@
     </div>
     <div v-else-if="battle && position" class="online-layout min-h-0 flex-1">
       <div class="board-wrap">
-        <div class="board" :style="settings.style" aria-label="Online chess board">
+        <div
+          class="board"
+          :style="settings.style"
+          aria-label="Online chess board"
+        >
           <button
             v-for="square in squares"
             :key="square"
@@ -290,7 +294,9 @@
             @click="selectSquare(square)"
           >
             {{ settings.piece(position.b[square] ?? '.', glyphs)
-            }}<small v-if="settings.preferences.coordinates">{{ squareName(square) }}</small>
+            }}<small v-if="settings.preferences.coordinates">{{
+              squareName(square)
+            }}</small>
           </button>
         </div>
       </div>
@@ -897,7 +903,10 @@ onMounted(async () => {
   place-items: center;
   color: var(--chaos-ink, #171221);
   background: var(--chaos-light, #eedcb9);
-  font-size: min(calc(var(--chaos-piece-size, 9) * 1cqw), calc(var(--chaos-piece-size, 9) * 1cqh));
+  font-size: min(
+    calc(var(--chaos-piece-size, 9) * 1cqw),
+    calc(var(--chaos-piece-size, 9) * 1cqh)
+  );
   line-height: 1;
 }
 .square.dark {

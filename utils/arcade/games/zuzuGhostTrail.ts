@@ -31,6 +31,7 @@
 import { playEventCue } from '../eventCue'
 import {
   BELL_ROAD,
+  bellRoadCompletion,
   bellRoadGraph,
   readGhostRoadProgress,
   type GhostRoadProgress,
@@ -2549,6 +2550,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     )
     if (!map) return
     const selected = map.nodes.find((node) => node.id === this.roadNode)!
+    const completion = bellRoadCompletion(this.road, [...this.foundSecrets])
     g.fillStyle = '#111827'
     g.fillRect(0, 0, W, H)
     g.fillStyle = '#252f42'
@@ -2564,6 +2566,13 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       color: '#f5c56b',
     })
     drawText(g, map.name, W / 2, 28, { align: 'center', color: '#dbeafe' })
+    drawText(
+      g,
+      `ACTS ${completion.acts}/${ACTS.length}   ${completion.percent}% COMPLETE`,
+      W / 2,
+      38,
+      { align: 'center', color: '#6fc9a1' },
+    )
     const open = new Set(bellRoadGraph.openPaths(this.mapProgress))
     for (const path of map.paths) {
       const from = map.nodes.find((node) => node.id === path.from)
@@ -2627,6 +2636,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         node.y + 12,
         { align: 'center', color: reachable ? '#f5e3c2' : '#64748b' },
       )
+      if (done) drawText(g, '+', node.x - 14, node.y - 8, { color: '#6fc9a1' })
       if (this.road.secretExits.includes(node.id))
         drawText(g, '*', node.x + 9, node.y - 8, { color: '#f5c56b' })
       if (node.id === selected.id) {
@@ -2651,21 +2661,20 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
             : selected.kind === 'special'
               ? 'A ENTER SECRET ROAD'
               : 'A ENTER ACT'
-    drawText(g, detail, W / 2, 206, { align: 'center', color: '#dbeafe' })
+    const relicDetail = act?.secrets.length
+      ? `  ${act.secrets.filter((s) => this.foundSecrets.has(s.id)).length}/${act.secrets.length} RELICS`
+      : ''
+    drawText(g, detail + relicDetail, W / 2, 206, {
+      align: 'center',
+      color: '#dbeafe',
+    })
     drawText(g, 'ARROWS WALK   B RESUME', W / 2, 218, {
       align: 'center',
       color: '#6fc9a1',
     })
     drawText(
       g,
-      'RELICS ' +
-        this.foundSecrets.size +
-        '/' +
-        RELIC_COUNT +
-        '   SHRINES ' +
-        BELL_SHRINES.filter((s) => this.road.done.includes(s.act.id)).length +
-        '/' +
-        BELL_SHRINES.length,
+      `RELICS ${completion.relics}/${RELIC_COUNT}  EXITS ${completion.secrets}/${BELL_SHRINES.length}  SHRINES ${completion.shrines}/${BELL_SHRINES.length}`,
       W / 2,
       230,
       { align: 'center', color: '#dbeafe' },

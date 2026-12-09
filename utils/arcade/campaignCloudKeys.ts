@@ -1,4 +1,9 @@
 import { RAINBOW_SAVE_GAME, rainbowSlotKey } from './games/rainbowSaveSlots'
+import {
+  bellRoadCompletion,
+  readGhostRoadProgress,
+} from './ghostTrail/bellRoad'
+import { ACTS } from './ghostTrail/campaign'
 
 export const GHOST_SAVE_GAME = 'zuzu-ghost-trail'
 export const CAMPAIGN_SLOT_COUNT = 3
@@ -143,8 +148,18 @@ export function campaignKeysFor(game: string): string[] {
 
 export function ghostSlotSummary(raw: unknown): string {
   if (!raw || typeof raw !== 'object') return 'New trail'
-  const save = raw as { act?: unknown; tier?: unknown }
-  if (typeof save.act !== 'string') return 'New trail'
+  const save = raw as {
+    act?: unknown
+    tier?: unknown
+    road?: unknown
+    relics?: unknown
+  }
+  if (typeof save.act !== 'string' || !ACTS.some((a) => a.id === save.act))
+    return 'New trail'
   const tier = typeof save.tier === 'number' ? save.tier : 1
-  return `${save.act.toUpperCase()} · Tier ${tier}`
+  const completion = bellRoadCompletion(
+    readGhostRoadProgress(save.act, save.road),
+    Array.isArray(save.relics) ? save.relics : [],
+  )
+  return `${save.act.toUpperCase()} · T${tier} · ${completion.percent}%`
 }

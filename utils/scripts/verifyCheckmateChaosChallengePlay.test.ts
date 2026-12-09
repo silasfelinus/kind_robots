@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
-import { TUTORIAL_LESSONS, tutorialPractice, tutorialTurnLabel } from '../checkmateChaos/tutorial'
+import {
+  TUTORIAL_LESSONS,
+  tutorialPractice,
+  tutorialTurnLabel,
+} from '../checkmateChaos/tutorial'
 import {
   decodeStoryCheckpoint,
   encodeStoryCheckpoint,
@@ -261,7 +265,9 @@ const training = tutorialPractice()
 assert.equal(training.choices.length, 3)
 assert.equal(new Set(training.choices.map(tutorialTurnLabel)).size, 3)
 assert.deepEqual(
-  training.choices.map((turn) => applyChallengeTurn(training.state, turn).result?.outcome),
+  training.choices.map(
+    (turn) => applyChallengeTurn(training.state, turn).result?.outcome,
+  ),
   ['failure', 'success', 'failure'],
 )
 assert.equal(training.state.result, null)

@@ -5,12 +5,23 @@
   >
     <div class="flex shrink-0 items-center justify-between gap-2">
       <p class="font-bold">Learn Checkmate Chaos</p>
-      <p class="text-xs" role="status">{{ Math.min(step + 1, total) }} / {{ total }}</p>
+      <p class="text-xs" role="status">
+        {{ Math.min(step + 1, total) }} / {{ total }}
+      </p>
     </div>
-    <progress class="progress progress-primary w-full" :value="step" :max="total" aria-label="Tutorial progress" />
+    <progress
+      class="progress progress-primary w-full"
+      :value="step"
+      :max="total"
+      aria-label="Tutorial progress"
+    />
     <div v-if="lesson" class="tutorial-layout min-h-0 flex-1">
       <div class="min-h-0 overflow-hidden rounded-xl bg-base-300">
-        <img :src="art.source(lesson.art)" alt="" class="h-full w-full object-cover" />
+        <img
+          :src="art.source(lesson.art)"
+          alt=""
+          class="h-full w-full object-cover"
+        />
       </div>
       <div class="kr-scroll min-h-0 space-y-3 overflow-y-auto">
         <h2 class="text-xl font-bold">{{ lesson.title }}</h2>
@@ -27,28 +38,57 @@
         >
           {{ choice }}
         </button>
-        <p v-if="feedback" role="status" class="text-sm" :class="correct ? 'text-success' : 'text-warning'">{{ feedback }}</p>
+        <p
+          v-if="feedback"
+          role="status"
+          class="text-sm"
+          :class="correct ? 'text-success' : 'text-warning'"
+        >
+          {{ feedback }}
+        </p>
       </div>
     </div>
     <div v-else-if="step < total" class="tutorial-layout min-h-0 flex-1">
       <div class="tutorial-board-wrap">
-        <div class="tutorial-board" :style="settings.style" aria-label="Tutorial practice board">
+        <div
+          class="tutorial-board"
+          :style="settings.style"
+          aria-label="Tutorial practice board"
+        >
           <span
             v-for="square in squares"
             :key="square"
             :class="{ dark: ((square >> 4) + (square & 7)) % 2 === 1 }"
-            :aria-label="squareName(square) + ' ' + (practiceState.board.position.b[square] ?? '.')"
+            :aria-label="
+              squareName(square) +
+              ' ' +
+              (practiceState.board.position.b[square] ?? '.')
+            "
           >
-            {{ settings.piece(practiceState.board.position.b[square] ?? '.', glyphs) }}
+            {{
+              settings.piece(
+                practiceState.board.position.b[square] ?? '.',
+                glyphs,
+              )
+            }}
           </span>
         </div>
       </div>
       <div class="kr-scroll min-h-0 space-y-2 overflow-y-auto">
         <h2 class="text-xl font-bold">Try a real card turn</h2>
-        <p class="text-sm">Turn the bishop on d4 into a knight and capture the rook on f5. Which complete turn solves the puzzle?</p>
+        <p class="text-sm">
+          Turn the bishop on d4 into a knight and capture the rook on f5. Which
+          complete turn solves the puzzle?
+        </p>
         <div class="flex items-center gap-2">
-          <img :src="art.source(cardArt)" alt="" class="aspect-[2/3] w-14 rounded object-cover" />
-          <p class="text-sm"><strong>Change of Plans</strong><br />{{ cardRules }}</p>
+          <img
+            :src="art.source(cardArt)"
+            alt=""
+            class="aspect-[2/3] w-14 rounded object-cover"
+          />
+          <p class="text-sm">
+            <strong>Change of Plans</strong><br />{{ cardRules }}
+          </p>
         </div>
         <button
           v-for="(turn, index) in practice.choices"
@@ -61,18 +101,49 @@
         >
           {{ tutorialTurnLabel(turn) }}
         </button>
-        <p v-if="feedback" role="status" class="text-sm" :class="correct ? 'text-success' : 'text-warning'">{{ feedback }}</p>
+        <p
+          v-if="feedback"
+          role="status"
+          class="text-sm"
+          :class="correct ? 'text-success' : 'text-warning'"
+        >
+          {{ feedback }}
+        </p>
       </div>
     </div>
-    <div v-else class="grid min-h-0 flex-1 place-content-center gap-3 text-center">
+    <div
+      v-else
+      class="grid min-h-0 flex-1 place-content-center gap-3 text-center"
+    >
       <h2 class="text-2xl font-bold">Ready for chaos!</h2>
-      <p>You completed the practice course. Try Shared, a starter Constructed deck, or tactical puzzles next.</p>
-      <button type="button" class="btn btn-primary" @click="$emit('done')">Return to launcher</button>
-      <button type="button" class="btn btn-outline" @click="restart">Practice again</button>
+      <p>
+        You completed the practice course. Try Shared, a starter Constructed
+        deck, or tactical puzzles next.
+      </p>
+      <button type="button" class="btn btn-primary" @click="$emit('done')">
+        Return to launcher
+      </button>
+      <button type="button" class="btn btn-outline" @click="restart">
+        Practice again
+      </button>
     </div>
     <div v-if="step < total" class="flex shrink-0 justify-between gap-2">
-      <button type="button" class="btn btn-sm" :disabled="step === 0" @click="previous">Previous</button>
-      <button type="button" class="btn btn-primary btn-sm" :disabled="!correct" @click="next">{{ step + 1 === total ? 'Finish tutorial' : 'Next lesson' }}</button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        :disabled="step === 0"
+        @click="previous"
+      >
+        Previous
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        :disabled="!correct"
+        @click="next"
+      >
+        {{ step + 1 === total ? 'Finish tutorial' : 'Next lesson' }}
+      </button>
     </div>
   </section>
 </template>
@@ -108,8 +179,19 @@ const squares = Array.from({ length: 128 }, (_, index) => index).filter(
   (square) => !(square & 0x88),
 )
 const glyphs: Record<string, string> = {
-  K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
-  k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟', '.': '',
+  K: '♔',
+  Q: '♕',
+  R: '♖',
+  B: '♗',
+  N: '♘',
+  P: '♙',
+  k: '♚',
+  q: '♛',
+  r: '♜',
+  b: '♝',
+  n: '♞',
+  p: '♟',
+  '.': '',
 }
 function answer(index: number) {
   if (!lesson.value) return

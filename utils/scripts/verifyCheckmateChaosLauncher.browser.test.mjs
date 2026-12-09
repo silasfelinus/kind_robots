@@ -622,7 +622,9 @@ try {
         await page.getByTestId('tutorial-answer-' + index).click()
         await button('Next lesson').click()
       }
-      await page.getByRole('heading', { name: 'Try a real card turn' }).waitFor()
+      await page
+        .getByRole('heading', { name: 'Try a real card turn' })
+        .waitFor()
       await page.getByTestId('tutorial-answer-0').click()
       assert.equal(await button('Finish tutorial').isDisabled(), true)
       await page.getByTestId('tutorial-answer-1').click()

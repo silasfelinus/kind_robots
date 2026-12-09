@@ -19,7 +19,8 @@ const entry = [
   "import Board from '~/components/deepheart/deepheart-new-modes.vue'",
   "import Recap from '~/components/deepheart/deepheart-online-recap.vue'",
   "import { onlineMatchService } from '~/server/utils/onlineMatchService'",
-  "import { DEEPHEART_COMPETITIVE_RULES as rules } from '~/utils/deepheart/deckbuilding/competitiveDelve'",
+  "import { DEEPHEART_COMPETITIVE_RULES, DEEPHEART_V6_COMPETITIVE_RULES } from '~/utils/deepheart/deckbuilding/competitiveDelve'",
+  "const rules = location.search.includes('v6=1') ? DEEPHEART_V6_COMPETITIVE_RULES : DEEPHEART_COMPETITIVE_RULES",
   'const rows = new Map()',
   'const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list() { return [...rows.values()].map(row => structuredClone(row)) } }',
   'const service = onlineMatchService(store, () => rules)',
@@ -212,6 +213,12 @@ try {
       await start.click()
       const choices = page.getByTestId('dh-mode-choices').getByRole('button')
       await inside(choices.first(), 'hero draft card')
+      await inside(page.getByTestId('dh-turn-ribbon'), 'turn ribbon')
+      await page.locator('.rival').first().click()
+      const rivalDialog = page.getByRole('dialog', { name: 'Rival crew' })
+      await inside(rivalDialog, 'rival crew dialog')
+      await rivalDialog.getByRole('button', { name: 'Close' }).click()
+      await rivalDialog.waitFor({ state: 'hidden' })
       await choices.first().click()
       const catchup = page.getByTestId('dh-online-recap')
       await inside(catchup, 'catch-up button')
@@ -238,6 +245,30 @@ try {
       await page.screenshot({ path: path.join(out, width + '-tiers.png') })
       await tiers.getByRole('button', { name: 'Close' }).click()
       await tiers.waitFor({ state: 'hidden' })
+      // The legacy online fixture above intentionally exercises v1. Exercise
+      // the opt-in v6 draft separately before switching new matches to v6.
+      await page.goto('https://deepheart.test/?v6=1')
+      await page.getByRole('button', { name: 'Create expedition' }).click()
+      await page.getByRole('button', { name: 'Start match' }).click()
+      const draft = page.getByTestId('dh-class-draft')
+      await inside(draft, 'v6 crew draft')
+      assert.equal(await draft.locator('.class-column').count(), 4)
+      await page.screenshot({ path: path.join(out, width + '-v6-draft.png') })
+      for (const crewClass of ['muscle', 'magic', 'support', 'wildcard']) {
+        const column = draft.locator('.class-column').filter({
+          has: page.getByRole('heading', { name: crewClass, exact: true }),
+        })
+        const offer = column.getByRole('button').first()
+        await offer.scrollIntoViewIfNeeded()
+        await inside(offer, 'v6 ' + crewClass + ' offer')
+        await offer.click()
+        if (crewClass !== 'wildcard') {
+          await column.getByText('Selected', { exact: false }).waitFor()
+        }
+      }
+      await draft.waitFor({ state: 'hidden' })
+      await inside(page.getByTestId('dh-mode-choices'), 'v6 starter hand')
+      await page.screenshot({ path: path.join(out, width + '-v6-board.png') })
       await page.goto('https://deepheart.test/?ledger=1')
       const openLedger = page.getByTestId('dh-quests')
       const ledger = page.getByTestId('dh-quest-dialog')

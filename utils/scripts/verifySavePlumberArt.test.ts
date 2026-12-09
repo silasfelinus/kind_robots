@@ -24,6 +24,8 @@ import {
   isDrydockHullCell,
   BLUEBELL_GEN2_ART,
   KELPGLASS_ART,
+  CANOPY_ART,
+  isCanopyPlankCell,
   MOONPOOL_ART,
   LIGHTHOUSE_ART,
   WINDFALL_ART,
@@ -52,6 +54,8 @@ import {
   KELP_BELL,
   KELP_WRECK,
   KELPGLASS_SHALLOWS,
+  CANOPY_TREEHOUSES,
+  LANTERN_BRIDGE,
   TILE,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
@@ -705,6 +709,28 @@ assert.deepEqual(drydockRollInterior(), {
   h: 8 * TILE,
 })
 assert.equal(stagePlate(DRYDOCK_ART.roll), null)
+
+assert.equal(
+  CANOPY_ART.planks,
+  '/images/arcade/save-the-plumber/tiles/canopy-treehouse-planks.webp',
+)
+for (const house of CANOPY_TREEHOUSES) {
+  for (const deck of [house.landing, house.branch, house.top]) {
+    assert.equal(isCanopyPlankCell('3-3', deck.from, deck.row), true)
+    assert.equal(isCanopyPlankCell('3-3', deck.to, deck.row), true)
+    assert.equal(isCanopyPlankCell('3-2', deck.from, deck.row), false)
+  }
+}
+for (const gap of LANTERN_BRIDGE.breaks) {
+  assert.equal(isCanopyPlankCell('3-3', gap.from, LANTERN_BRIDGE.row), false)
+  assert.equal(isCanopyPlankCell('3-3', gap.to, LANTERN_BRIDGE.row), false)
+}
+assert.equal(
+  isCanopyPlankCell('3-3', LANTERN_BRIDGE.from, LANTERN_BRIDGE.row),
+  true,
+)
+assert.equal(isCanopyPlankCell('3-3', 0, 0), false)
+assert.equal(stagePlate(CANOPY_ART.planks), null)
 
 // The Upstream Sky keeper: exact pinned Krea 2 source, opt-in delivery key.
 assert.deepEqual(UPSTREAM_SKY_DELIVERY_ART, {

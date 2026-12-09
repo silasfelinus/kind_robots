@@ -25,6 +25,7 @@ export interface OnlineRecapEntry {
     cardId?: string
     success?: boolean
     revealedCardId?: string
+    renown?: number
   } | null
 }
 export interface OnlineMatchView<B, C> extends OnlineMatchSummary {

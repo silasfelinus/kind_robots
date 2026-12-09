@@ -112,7 +112,8 @@ function publicRecap(record: RecordData, rules: Rules, since: number) {
   if (
     !recent.length ||
     !rules.publicActionRecap ||
-    record.events.length > REPLAY_LIMIT
+    record.events.length >
+      (record.config.game === 'deepheart' ? 1500 : REPLAY_LIMIT)
   )
     return entries
 
@@ -126,7 +127,7 @@ function publicRecap(record: RecordData, rules: Rules, since: number) {
       if (event.revision !== index + 1) return entries
       state = rules.apply(state, event.seatId, event.command)
       if (wanted.has(event.revision)) {
-        outcomes.set(event.revision, rules.publicActionRecap(state))
+        outcomes.set(event.revision, rules.publicActionRecap(state, event))
       }
     }
     return entries.map((entry) => ({

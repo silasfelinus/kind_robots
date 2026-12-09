@@ -87,16 +87,22 @@ try {
         game.startMode('journey')
         game.modeMenu = 5
       })
-      await tap('Space')
-      await page
-        .waitForFunction(
-          () =>
-            window.__hedgehogs.filter((e) => !e.demo).at(-1).game.medalPage ===
-            true,
-          null,
-          { timeout: 5000 },
-        )
-        .catch(() => {})
+      // A short key press can land entirely between frames on a loaded CI runner.
+      // Retry only while the intended menu item is still selected.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const current = await state()
+        if (current.medalPage) break
+        assert.equal(current.cursor, 5, 'medal board remains selected')
+        await tap('Space')
+        await page
+          .waitForFunction(
+            () =>
+              window.__hedgehogs.filter((e) => !e.demo).at(-1).game.medalPage,
+            null,
+            { timeout: 1000 },
+          )
+          .catch(() => {})
+      }
       assert.equal((await state()).medalPage, true)
       await snapshot('medals')
       await tap('ArrowDown')

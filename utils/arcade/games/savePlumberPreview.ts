@@ -11,6 +11,8 @@ import {
   drydockRollInterior,
   isDrydockHullCell,
   KELPGLASS_ART,
+  CANOPY_ART,
+  isCanopyPlankCell,
   MOONPOOL_ART,
   LIGHTHOUSE_ART,
   lighthouseInteriorArt,
@@ -12598,6 +12600,13 @@ export class PlumberRun implements ArcadeGameInstance {
       this.stage.code === '2-4'
         ? tilePattern(g, DRYDOCK_ART.hull, 32)
         : null
+    const canopyPlanks =
+      !this.highContrast &&
+      !this.customLevel &&
+      !this.endless &&
+      this.stage.code === '3-3'
+        ? tilePattern(g, CANOPY_ART.planks, TILE)
+        : null
     const moonpool =
       !this.highContrast && this.stage.code === '2-3'
         ? tilePattern(g, MOONPOOL_ART.masonry, 32)
@@ -12852,7 +12861,10 @@ export class PlumberRun implements ArcadeGameInstance {
             g.fillRect(x + 2, y + 1, TILE - 4, 1)
             continue
           }
-          g.fillStyle = ledge ?? '#c99a52'
+          g.fillStyle =
+            (canopyPlanks && isCanopyPlankCell(this.stage.code, col, row)
+              ? canopyPlanks
+              : ledge) ?? '#c99a52'
           g.fillRect(x, y, TILE, 7)
           g.fillStyle = '#7a5a2f'
           g.fillRect(x, y + 6, TILE, 2)

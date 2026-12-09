@@ -15,6 +15,36 @@ export type MasteryRecord = Record<string, string[]>
 
 const ID = /^[a-z0-9-]{1,40}$/
 
+export type MasteryCloudSave = { v: 1; goals: string[] }
+
+/** Canonical bounded per-cabinet goal set, not a score or achievement grant. */
+export function readMasteryCloud(raw: unknown): MasteryCloudSave | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const value = raw as Record<string, unknown>
+  if (
+    value.v !== 1 ||
+    !Array.isArray(value.goals) ||
+    value.goals.length > 128 ||
+    !value.goals.every((id) => typeof id === 'string' && ID.test(id))
+  )
+    return null
+  return { v: 1, goals: [...new Set<string>(value.goals)].sort() }
+}
+
+/** Monotonic goals must union across devices, never use last-write-wins. */
+export function unionMasteryCloud(
+  a: unknown,
+  b: unknown,
+): MasteryCloudSave | null {
+  const left = readMasteryCloud(a)
+  const right = readMasteryCloud(b)
+  if (!left && !right) return null
+  return readMasteryCloud({
+    v: 1,
+    goals: [...new Set([...(left?.goals ?? []), ...(right?.goals ?? [])])],
+  })
+}
+
 /** Whatever was stored, reduced to slugs mapped to lists of goal ids. */
 export function sanitizeMastery(raw: unknown): MasteryRecord {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}

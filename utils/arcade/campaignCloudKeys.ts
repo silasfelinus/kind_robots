@@ -54,11 +54,38 @@ export function isCabinetProgressKey(key: string): key is CabinetProgressKey {
   return (CABINET_PROGRESS_KEYS as readonly string[]).includes(key)
 }
 
+/** Permanent mastery for the fixed catalog, including cabinets without campaign saves. */
+export const MASTERY_GAMES = [
+  ...CABINET_PROGRESS_KEYS,
+  'kind-pinball',
+  'zuzu-pinball',
+  'crate-stack-shuffle',
+  'lamp-lighter-run',
+  'dune-digger-dash',
+  'superkate-spectrum',
+  'save-the-plumber',
+  RAINBOW_SAVE_GAME,
+  GHOST_SAVE_GAME,
+  'chessweeper-triple',
+  'zuzu-showdown',
+] as const
+
+export function masteryCloudKey(game: string): string | null {
+  return (MASTERY_GAMES as readonly string[]).includes(game)
+    ? 'm-' + game
+    : null
+}
+const masteryKeys = MASTERY_GAMES.map((game) => masteryCloudKey(game)!)
+export function masteryGameForKey(key: string): string | null {
+  return masteryKeys.includes(key) ? key.slice(2) : null
+}
+
 export const CAMPAIGN_CLOUD_KEYS = [
   ...rainbowKeys,
   ...hangarKeys,
   ...ghostKeys,
   ...CABINET_PROGRESS_KEYS,
+  ...masteryKeys,
 ]
 
 export function isCampaignCloudKey(key: string): boolean {

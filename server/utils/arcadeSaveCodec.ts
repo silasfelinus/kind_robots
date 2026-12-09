@@ -12,6 +12,7 @@ import {
   isCabinetProgressKey,
   type CabinetProgressKey,
   isRainbowHangarKey,
+  masteryGameForKey,
 } from '../../utils/arcade/campaignCloudKeys'
 export { GHOST_SAVE_GAME, isCampaignCloudKey }
 
@@ -132,6 +133,10 @@ export async function parseArcadeCloudSave(
   if (game === PLUMBER_SLUG) return validPlumberCloudSave(raw) ? raw : null
   if (game === 'superkate-spectrum')
     return validSpectrumCloudSave(raw) ? raw : null
+  if (masteryGameForKey(game)) {
+    const { readMasteryCloud } = await import('../../utils/arcade/mastery')
+    return readMasteryCloud(raw)
+  }
   if (isRainbowHangarKey(game)) {
     if (!raw || typeof raw !== 'object' || (raw as { v?: unknown }).v !== 1)
       return null

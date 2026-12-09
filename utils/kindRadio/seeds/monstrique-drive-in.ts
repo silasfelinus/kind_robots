@@ -9,7 +9,8 @@ export const driveInSeeds: RadioEntrySeed[] = [
     title: 'The Crypt Has a Concession Stand',
     artist: 'The Starlite Stiffs',
     genre: 'Drive-in concession jingle',
-    styleTags: 'bright 1960s doo-wop, upright bass, finger snaps, organ, playful harmony',
+    styleTags:
+      'bright 1960s doo-wop, upright bass, finger snaps, organ, playful harmony',
     pitch: 'An original concession jingle for the imaginary Starlite crypt.',
     song: {
       bpm: 134,
@@ -63,8 +64,10 @@ export const driveInSeeds: RadioEntrySeed[] = [
     title: 'The Organist Is Missing',
     artist: 'The Unpaid Orchestra',
     genre: 'Silent-film novelty swing',
-    styleTags: 'theatre organ, brushed snare, walking bass, muted brass, vintage ensemble vocal',
-    pitch: "The cinema's organist disappears but the accompaniment continues, inconveniently.",
+    styleTags:
+      'theatre organ, brushed snare, walking bass, muted brass, vintage ensemble vocal',
+    pitch:
+      "The cinema's organist disappears but the accompaniment continues, inconveniently.",
     song: {
       bpm: 112,
       durationSec: 155,
@@ -117,8 +120,10 @@ export const driveInSeeds: RadioEntrySeed[] = [
     title: 'The Monster in Row Seven',
     artist: 'Moonlit Matinee',
     genre: 'Monster surf pop',
-    styleTags: 'spring reverb guitars, surf drums, tubular bells, retro group vocals',
-    pitch: 'An affectionate song about a monster who attends every matinee and always pays for a ticket.',
+    styleTags:
+      'spring reverb guitars, surf drums, tubular bells, retro group vocals',
+    pitch:
+      'An affectionate song about a monster who attends every matinee and always pays for a ticket.',
     song: {
       bpm: 145,
       durationSec: 170,
@@ -171,8 +176,10 @@ export const driveInSeeds: RadioEntrySeed[] = [
     title: "The Reel That Wouldn't End",
     artist: 'The Midnight Splicers',
     genre: 'Spooky psychedelic pop',
-    styleTags: 'fuzz guitar, vintage organ, tape flutter, drums, eerie layered chorus',
-    pitch: 'A fictional endlessly looping film reel turns into a psych-pop dance.',
+    styleTags:
+      'fuzz guitar, vintage organ, tape flutter, drums, eerie layered chorus',
+    pitch:
+      'A fictional endlessly looping film reel turns into a psych-pop dance.',
     song: {
       bpm: 108,
       durationSec: 205,
@@ -225,8 +232,10 @@ export const driveInSeeds: RadioEntrySeed[] = [
     title: 'No Refunds After Moonrise',
     artist: 'The Box Office Banshees',
     genre: 'Theatrical horror swing',
-    styleTags: 'swing drums, clarinet, trombone, upright bass, spirited female ensemble',
-    pitch: 'A satire of cinema refund policy, with theatrical supernatural imagery.',
+    styleTags:
+      'swing drums, clarinet, trombone, upright bass, spirited female ensemble',
+    pitch:
+      'A satire of cinema refund policy, with theatrical supernatural imagery.',
     song: {
       bpm: 126,
       durationSec: 180,
@@ -279,8 +288,10 @@ export const driveInSeeds: RadioEntrySeed[] = [
     title: 'The Double Feature Blues',
     artist: 'The Closing Credits',
     genre: 'Noir blues',
-    styleTags: 'muted trumpet, slow shuffle, piano, smoky female vocal, upright bass',
-    pitch: 'A blues about a late-night moviegoer unwilling to leave a comfortable imaginary world.',
+    styleTags:
+      'muted trumpet, slow shuffle, piano, smoky female vocal, upright bass',
+    pitch:
+      'A blues about a late-night moviegoer unwilling to leave a comfortable imaginary world.',
     song: {
       bpm: 74,
       durationSec: 205,
@@ -333,8 +344,10 @@ export const driveInSeeds: RadioEntrySeed[] = [
     title: 'The Last Popcorn on Earth',
     artist: 'The Kernel Club',
     genre: 'Atomic-age novelty rock',
-    styleTags: 'rockabilly guitar, piano, handclaps, snare, theatrical lead vocal',
-    pitch: 'A trailer-like novelty song for an absurd fictional science-fiction B-movie.',
+    styleTags:
+      'rockabilly guitar, piano, handclaps, snare, theatrical lead vocal',
+    pitch:
+      'A trailer-like novelty song for an absurd fictional science-fiction B-movie.',
     song: {
       bpm: 152,
       durationSec: 155,
@@ -387,7 +400,8 @@ export const driveInSeeds: RadioEntrySeed[] = [
     title: 'Goodnight, Starlite',
     artist: 'The Closing Credits',
     genre: 'Dreamy closing credits ballad',
-    styleTags: 'warm brushed drums, tremolo guitar, soft strings, close harmony, gentle piano',
+    styleTags:
+      'warm brushed drums, tremolo guitar, soft strings, close harmony, gentle piano',
     pitch: 'An affectionate closing song for the fictional Starlite Drive-In.',
     song: {
       bpm: 82,
@@ -443,7 +457,8 @@ export const driveInSeeds: RadioEntrySeed[] = [
     artist: 'The Projectionist',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: "Episode one of an invented radio serial starring Francesca Stein as a fictional scientist and Cleo Pappatra as a fictional curator; unrelated to the game's case.",
+    pitch:
+      "Episode one of an invented radio serial starring Francesca Stein as a fictional scientist and Cleo Pappatra as a fictional curator; unrelated to the game's case.",
     segment: {
       script: [
         {
@@ -493,7 +508,8 @@ export const driveInSeeds: RadioEntrySeed[] = [
     artist: 'The Projectionist',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Episode two, fictional screen adventure with Vespa joining Francesca and Cleo.',
+    pitch:
+      'Episode two, fictional screen adventure with Vespa joining Francesca and Cleo.',
     segment: {
       script: [
         {
@@ -546,7 +562,8 @@ export const driveInSeeds: RadioEntrySeed[] = [
     artist: 'The Projectionist',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Episode three; continues the original serial, resolves the immediate predicament but leaves a comic cliffhanger.',
+    pitch:
+      'Episode three; continues the original serial, resolves the immediate predicament but leaves a comic cliffhanger.',
     segment: {
       script: [
         {
@@ -602,7 +619,8 @@ export const driveInSeeds: RadioEntrySeed[] = [
     artist: 'The Projectionist',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Original fake trailer for a never-finished MONSTRIQUE film, announced as fictional.',
+    pitch:
+      'Original fake trailer for a never-finished MONSTRIQUE film, announced as fictional.',
     segment: {
       script: [
         {
@@ -636,7 +654,8 @@ export const driveInSeeds: RadioEntrySeed[] = [
     artist: 'The Projectionist',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'An imaginary concession advertisement with original wordplay, no borrowed jingle.',
+    pitch:
+      'An imaginary concession advertisement with original wordplay, no borrowed jingle.',
     segment: {
       script: [
         {

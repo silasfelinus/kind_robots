@@ -443,22 +443,28 @@ export const RADIO_VOICES: RadioVoiceCard[] = [
     role: 'MONSTRIQUE independent science-cinema performer',
     crew: null,
     voice: 'coral',
-    instructions: 'Quick, precise, delighted by impossible theatrical machinery. A confident adult scientist with dry timing; perform the fictional movie roles without revealing game clues.',
-  },  {
+    instructions:
+      'Quick, precise, delighted by impossible theatrical machinery. A confident adult scientist with dry timing; perform the fictional movie roles without revealing game clues.',
+  },
+  {
     id: 'radio-cleo',
     name: 'Cleo Pappatra',
     role: 'MONSTRIQUE couture icon and screen actress',
     crew: null,
     voice: 'sage',
-    instructions: 'Regal, composed, wry adult stage performer. Give each line the authority of a veteran who has seen every trend twice.',
-  },  {
+    instructions:
+      'Regal, composed, wry adult stage performer. Give each line the authority of a veteran who has seen every trend twice.',
+  },
+  {
     id: 'radio-vespa',
     name: 'Dr. Vespa Vane',
     role: 'MONSTRIQUE late-night personality and actress',
     crew: null,
     voice: 'marin',
-    instructions: 'Bright, incisive adult broadcaster with a polished comedic cadence. Treat the absurd as a subject worthy of a professional interview.',
-  },]
+    instructions:
+      'Bright, incisive adult broadcaster with a polished comedic cadence. Treat the absurd as a subject worthy of a professional interview.',
+  },
+]
 
 export const RADIO_VOICE_BY_ID: Record<string, RadioVoiceCard> =
   Object.fromEntries(RADIO_VOICES.map((card) => [card.id, card]))

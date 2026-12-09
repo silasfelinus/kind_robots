@@ -262,9 +262,11 @@ assert.equal(
   3,
 )
 for (const entry of driveInScenes) {
-  assert.ok(entry.segment?.script.some(
-    (line) => 'speaker' in line && line.speaker === 'projectionist',
-  ))
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'projectionist',
+    ),
+  )
   for (const line of entry.segment?.script ?? []) {
     if ('speaker' in line) {
       assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))

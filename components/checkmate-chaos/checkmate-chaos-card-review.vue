@@ -8,7 +8,7 @@
       <label>Search <input v-model="search" class="input input-sm" /></label>
       <label
         >Review
-        <select v-model="filter" class="select select-sm">
+        <select v-model="filter" class="select select-sm" aria-label="Review">
           <option value="all">All cards</option>
           <option value="pending">Unreviewed</option>
           <option value="reviewed">Reviewed</option>

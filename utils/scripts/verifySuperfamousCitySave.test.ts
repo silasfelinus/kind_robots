@@ -3,6 +3,10 @@ import {
   sfOnlineAccept,
   sfOnlineCommand,
   sfOnlineLobby,
+  sfOnlineOpen,
+  sfOnlineJoin,
+  sfOnlineOpenSummary,
+  sfOnlineRematch,
   sfOnlinePick,
   sfOnlineProjection,
   sfOnlineRemoveMember,
@@ -451,3 +455,32 @@ assert.equal(sfOnlineProjection(anonymized, 101), null)
 assert.equal(sfOnlineProjection(anonymized, 202)?.seat, 1)
 assert.equal(sfOnlineProjection(anonymized, 0), null)
 console.log('Superfamous online lobby: OK')
+
+const open = sfOnlineOpen(101, 3, 42, 1000)!
+assert.equal(sfOnlineProjection(open, 101)?.candidates.length, 0)
+assert.equal(sfOnlineProjection(open, 202), null)
+assert.deepEqual(sfOnlineOpenSummary(open, 202, 1001), {
+  seats: 3,
+  joined: 1,
+  expiresAt: open.openUntil,
+})
+assert.equal(sfOnlineOpenSummary(open, 101, 1001), null)
+assert.equal(sfOnlineJoin(open, 101, 1001), null)
+assert.equal(sfOnlineJoin(open, 202, open.openUntil!), null)
+const joinedOpen = sfOnlineJoin(open, 202, 1001)!
+assert.equal(joinedOpen.status, 'open')
+assert.equal(sfOnlineProjection(joinedOpen, 202)?.candidates.length, 0)
+const fullOpen = sfOnlineJoin(joinedOpen, 303, 1002)!
+assert.equal(fullOpen.status, 'lobby')
+assert.equal(sfOnlineJoin(fullOpen, 404, 1003), null)
+assert.equal(sfOnlineOpenSummary(fullOpen, 404, 1003), null)
+assert.equal(sfOnlineProjection(fullOpen, 303)?.candidates.length, 6)
+assert.equal(sfOnlineRematch(fullOpen, 101, 50), null)
+assert.equal(sfOnlineRematch(resignedLobby, 404, 50), null)
+const rematchLobby = sfOnlineRematch(resignedLobby, 202, 50)!
+assert.deepEqual(rematchLobby.accounts, [202, 101, 303])
+assert.deepEqual(rematchLobby.accepted, [202])
+assert.deepEqual(rematchLobby.picks, [null, null, null])
+assert.equal(rematchLobby.match, null)
+assert.equal(sfOnlineRematch(anonymized, 202, 50), null)
+console.log('Superfamous open challenges and rematch: OK')

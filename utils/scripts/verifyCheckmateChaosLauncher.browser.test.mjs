@@ -20,6 +20,7 @@ const entry = [
   "import Collection from '~/components/checkmate-chaos/checkmate-chaos-collection.vue'",
   "import Decks from '~/components/checkmate-chaos/checkmate-chaos-deck-builder.vue'",
   "import Story from '~/components/checkmate-chaos/checkmate-chaos-story-console.vue'",
+  "import CardReview from '~/components/checkmate-chaos/checkmate-chaos-card-review.vue'",
   "import { createCollection } from '~/utils/checkmateChaos/collection'",
   "import { useCheckmateChaosConstructedPreviewStore } from '~/stores/checkmateChaosConstructedPreview'",
   "import { constructedTurns } from '~/utils/checkmateChaos/constructedMatch'",
@@ -27,7 +28,7 @@ const entry = [
   "import { squareName } from '~/utils/chessweeper/chessEngine'",
   'const user = reactive({ authenticatedUserId: 21, isAdmin: true, async initialize() {} })',
   'window.__user = user',
-  "window.__request = async (url, options = {}) => { if (url.endsWith('/preview-art')) return {}; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
+  "window.__request = async (url, options = {}) => { if (url.endsWith('/preview-art')) return {}; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.endsWith('/admin-review')) { const response = await fetch('/fixture-review', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
   'const pinia = createPinia()',
   'const app = createApp(Launcher)',
   'app.use(pinia)',
@@ -38,6 +39,7 @@ const entry = [
   "app.component('CheckmateChaosCollection', Collection)",
   "app.component('CheckmateChaosDeckBuilder', Decks)",
   "app.component('CheckmateChaosStoryConsole', Story)",
+  "app.component('CheckmateChaosCardReview', CardReview)",
   "app.component('HeaderPageBar', { setup: (_, { slots }) => () => h('header', { class: 'flex shrink-0 items-center p-2' }, slots.default?.()) })",
   "app.component('GameHeaderPin', { render: () => h('span', 'Header pin fixture') })",
   'const constructed = useCheckmateChaosConstructedPreviewStore(pinia)',
@@ -150,13 +152,16 @@ const fixture = Buffer.from(
 const serviceBundle = await build({
   stdin: {
     contents:
-      "export { readAccountSave, writeAccountSave } from './server/utils/gameSaves'; export { parseGameSave } from './utils/gameSaves/envelope'; export { gameSaveBySlug, gameSaveAccountSlug } from './utils/gameSaves/registry'",
+      "export { readAccountSave, writeAccountSave } from './server/utils/gameSaves'; export { parseGameSave } from './utils/gameSaves/envelope'; export { gameSaveBySlug, gameSaveAccountSlug } from './utils/gameSaves/registry'; export { listCardReviews, writeCardReview } from './server/utils/checkmateChaosReview'",
     resolveDir: root,
     loader: 'ts',
   },
   bundle: true,
   platform: 'node',
   format: 'esm',
+  banner: {
+    js: "import { createRequire } from 'node:module'; const require = createRequire(process.cwd() + '/package.json');",
+  },
   write: false,
 })
 const {
@@ -165,6 +170,8 @@ const {
   parseGameSave,
   gameSaveBySlug,
   gameSaveAccountSlug,
+  listCardReviews,
+  writeCardReview,
 } = await import(
   'data:text/javascript;base64,' +
     Buffer.from(serviceBundle.outputFiles[0].text).toString('base64')
@@ -219,8 +226,88 @@ try {
         return { count: 1 }
       },
     }
+    // Real production review service, isolated serializable table and
+    // explicit fake identities. No production Todo or credentials are used.
+    const reviewRows = [
+      {
+        id: 99,
+        userId: 22,
+        category: 'AGENT',
+        title: '[Checkmate Chaos review] pawn-parade · unrelated account',
+        status: 'OPEN',
+      },
+    ]
+    let reviewConflict = true
+    const reviewDb = {
+      todo: {
+        async findMany({ where }) {
+          assert.equal(where.userId, 1)
+          return reviewRows.filter(
+            (row) =>
+              row.userId === where.userId &&
+              row.category === where.category &&
+              row.title.startsWith(where.title.startsWith),
+          )
+        },
+        async findFirst({ where }) {
+          assert.equal(where.userId, 1)
+          return (
+            reviewRows.find(
+              (row) =>
+                row.userId === where.userId &&
+                row.category === where.category &&
+                row.title === where.title,
+            ) ?? null
+          )
+        },
+        async create({ data }) {
+          assert.equal(data.userId, 1)
+          assert.equal(data.category, 'AGENT')
+          const row = { ...data, id: reviewRows.length + 100 }
+          reviewRows.push(row)
+          return { id: row.id, status: row.status }
+        },
+      },
+      user: {
+        async findUnique({ where }) {
+          return where.id === 1 ? { id: 1, isActive: true } : null
+        },
+      },
+      async $transaction(operation, options) {
+        assert.equal(options.isolationLevel, 'Serializable')
+        if (reviewConflict) {
+          reviewConflict = false
+          throw Object.assign(Error('Fixture conflict'), { code: 'P2034' })
+        }
+        return operation(reviewDb)
+      },
+    }
     await page.route('https://checkmate.test/**', async (route) => {
       const request = route.request()
+      if (new URL(request.url()).pathname === '/fixture-review') {
+        const id = Number(request.headers()['x-fixture-user'])
+        const auth = {
+          isAdmin: id === 21 || id === 22,
+          user: { id, isGuest: id === 10 },
+        }
+        const respond = (status, data) =>
+          route.fulfill({
+            status,
+            contentType: 'application/json',
+            body: JSON.stringify(data),
+          })
+        try {
+          const result =
+            request.method() === 'POST'
+              ? await writeCardReview(reviewDb, auth, request.postDataJSON())
+              : await listCardReviews(reviewDb, auth)
+          return respond(200, result)
+        } catch (error) {
+          return respond(error.statusCode ?? 500, {
+            message: error.statusMessage ?? error.message,
+          })
+        }
+      }
       if (new URL(request.url()).pathname === '/fixture-save') {
         const actor = Number(request.headers()['x-fixture-user'])
         const respond = (status, data) =>
@@ -358,6 +445,81 @@ try {
       await button('Decks').click()
       await page.getByTestId('chaos-deck-builder').waitFor()
       await back()
+      await button('Card review').click()
+      const review = page.getByTestId('chaos-card-review')
+      await review.waitFor()
+      await review.getByText('0/160 reviewed').waitFor()
+      await review.getByLabel('Search').fill('Pawn Parade')
+      await review
+        .getByRole('button', { name: 'Pawn Parade', exact: true })
+        .click()
+      await review.getByText(/Owned:.*Starter:/).waitFor()
+      await review
+        .getByLabel('Private note to Conductor')
+        .fill('Fixture card balance note')
+      await button('Submit and continue').click()
+      await review.getByText('Review queued · Todo #101').waitFor()
+      assert.equal(reviewRows.length, 2)
+      assert.match(reviewRows[1].description, /Card ID: pawn-parade/)
+      // Same note retry returns the original receipt, not a second Todo.
+      await review
+        .getByRole('button', { name: 'Pawn Parade ✓', exact: true })
+        .click()
+      await review
+        .getByLabel('Private note to Conductor')
+        .fill('Fixture card balance note')
+      await button('Submit and continue').click()
+      await review.getByText('Review queued · Todo #101').waitFor()
+      assert.equal(reviewRows.length, 2)
+      await review.getByLabel('Review', { exact: true }).selectOption('pending')
+      assert.equal(
+        await review
+          .getByRole('button', { name: 'Pawn Parade ✓', exact: true })
+          .count(),
+        0,
+      )
+      await review
+        .getByLabel('Review', { exact: true })
+        .selectOption('reviewed')
+      await review
+        .getByRole('button', { name: 'Pawn Parade ✓', exact: true })
+        .waitFor()
+      await review.getByRole('button', { name: 'General feedback' }).click()
+      await review
+        .getByLabel('Private note to Conductor')
+        .fill('Fixture general feedback')
+      await button('Submit and continue').click()
+      await review.getByText('Review queued · Todo #102').waitFor()
+      assert.equal(reviewRows.length, 3)
+      reviewRows[1].status = 'DONE'
+      await back()
+      await button('Card review').click()
+      await review.getByText('1/160 reviewed').waitFor()
+      await review.getByLabel('Search').fill('Pawn Parade')
+      await review
+        .getByRole('button', { name: 'Pawn Parade ✓', exact: true })
+        .click()
+      await review.getByText('Todo #101 · DONE').waitFor()
+      // Check actual service authorization without touching production.
+      const denied = await page.evaluate(async () => {
+        const headers = {
+          'content-type': 'application/json',
+          'x-fixture-user': '23',
+        }
+        const read = await fetch('/fixture-review', { headers })
+        const write = await fetch('/fixture-review', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ cardId: null, note: 'Forbidden' }),
+        })
+        return [read.status, write.status]
+      })
+      assert.deepEqual(denied, [403, 403])
+      assert.equal(reviewRows.length, 3)
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-card-review.png'),
+      })
+      await back()
       await button('Settings').click()
       await page.getByText('Local play settings').waitFor()
       await back()
@@ -470,12 +632,13 @@ try {
         rogueliteRewardResume: true,
         accountSaveRestoreAndConflict: true,
         adminGuard: true,
+        cardReviewAcceptance: true,
       })
       console.log(
         width +
           'x' +
           height +
-          ': eight launcher modes, classic resume, solo reward route resume, account CAS conflict/restore/isolation, admin guard',
+          ': eight launcher modes, classic resume, solo reward route resume, account CAS conflict/restore/isolation, card review service/receipt/dedup/authorization, admin guard',
       )
     } finally {
       await context.close()

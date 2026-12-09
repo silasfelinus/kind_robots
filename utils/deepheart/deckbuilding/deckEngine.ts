@@ -57,6 +57,8 @@ export interface DeckState {
   guard: number
   gold: number
   xp: number
+  spellRepeat?: number
+  spellTrash?: number
 }
 const effects: readonly Resource[] = [
   'attack',
@@ -119,6 +121,7 @@ export function deckEngine(
     maxDeckSize?: number
     extraFreeKinds?: readonly CardKind[]
     freeOrder?: boolean
+    spellEffects?: Readonly<Record<string, 'repeat' | 'trash'>>
   } = {},
 ) {
   const capacity = options.maxDeckSize ?? MAX_DECK_SIZE
@@ -158,6 +161,10 @@ export function deckEngine(
     const cards = DECK_ZONES.flatMap((zone) => state.zones[zone])
     if (
       state.version !== DECK_RULES_VERSION ||
+      (state.spellRepeat !== undefined &&
+        (!options.spellEffects || !integer(state.spellRepeat, 1))) ||
+      (state.spellTrash !== undefined &&
+        (!options.spellEffects || !integer(state.spellTrash))) ||
       !/^[a-zA-Z0-9_-]{1,64}$/.test(state.owner) ||
       !Number.isSafeInteger(state.rng) ||
       !Number.isSafeInteger(state.nextId) ||
@@ -257,10 +264,35 @@ export function deckEngine(
       const card = state.zones.hand.splice(index, 1)[0]!
       state.zones.played.push(card)
       if (!playsFree(familyFor(card.family).kind)) state.actions--
-      for (const effect of face(card).effects) {
-        if (effect.resource === 'draw') drawIntoHand(state, effect.amount)
-        else
-          state[effect.resource] = clamp(state[effect.resource] + effect.amount)
+      const special = options.spellEffects?.[card.family]
+      const copies = options.spellEffects && state.spellRepeat ? 2 : 1
+      if (copies === 2) state.spellRepeat = 0
+      for (let copy = 0; copy < copies; copy++) {
+        for (const effect of face(card).effects) {
+          if (effect.resource === 'draw') drawIntoHand(state, effect.amount)
+          else
+            state[effect.resource] = clamp(
+              state[effect.resource] + effect.amount,
+            )
+        }
+        if (special === 'trash')
+          state.spellTrash = clamp((state.spellTrash ?? 0) + 1)
+      }
+      // Repeating an Oracle refreshes one charge rather than recursively doubling.
+      if (special === 'repeat') state.spellRepeat = 1
+    })
+  }
+  /** Trusted mode bonus, such as an owned magic item at the start of a turn. */
+  function grant(
+    previous: DeckState,
+    bonuses: readonly CardEffect[],
+  ): DeckState {
+    return change(previous, (state) => {
+      for (const bonus of bonuses) {
+        if (!effects.includes(bonus.resource) || !integer(bonus.amount, 20))
+          throw new Error('Invalid effect.')
+        if (bonus.resource === 'draw') drawIntoHand(state, bonus.amount)
+        else state[bonus.resource] = clamp(state[bonus.resource] + bonus.amount)
       }
     })
   }
@@ -367,6 +399,18 @@ export function deckEngine(
       state.zones.removed.push(located.card)
     })
   }
+  function spellTrash(previous: DeckState, id: string): DeckState {
+    if (
+      !options.spellEffects ||
+      !previous.spellTrash ||
+      !previous.zones.hand.some((card) => card.id === id)
+    )
+      throw new Error('No spell trash available.')
+    const next = remove(previous, id)
+    next.spellTrash = (next.spellTrash ?? 0) - 1
+    assertValid(next)
+    return next
+  }
   function endTurn(previous: DeckState): DeckState {
     return change(previous, (state) => {
       if (!options.freeOrder && state.phase !== 'buy')
@@ -381,6 +425,10 @@ export function deckEngine(
       state.attack = 0
       state.guard = 0
       state.gold = 0
+      if (options.spellEffects) {
+        state.spellRepeat = 0
+        state.spellTrash = 0
+      }
       drawIntoHand(state, HAND_SIZE)
     })
   }
@@ -391,6 +439,7 @@ export function deckEngine(
     playable,
     play,
     advance,
+    grant,
     fight,
     reward,
     buy,
@@ -398,6 +447,7 @@ export function deckEngine(
     evolve,
     upgrade,
     remove,
+    spellTrash,
     endTurn,
   }
 }

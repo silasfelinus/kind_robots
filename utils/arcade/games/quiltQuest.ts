@@ -22,7 +22,9 @@
 // in shapes with pre-sewn islands; and Endless Quilting meets a new foe every two quilts, then
 // keeps heating up. The content lives in quiltQuestBlocks.ts.
 
-import { levelCurve } from '../curve'
+import { levelCurve, mulberry32 } from '../curve'
+import { dailyQuiltPlan, quiltMedals, QUILT_MEDALS } from './quiltQuestModes'
+import { brickDailyDate, quiltDailyBoard } from '../leaderboard'
 import { drawText, measureText } from '../font'
 import {
   INK,
@@ -471,11 +473,17 @@ class QuiltQuest implements ArcadeGameInstance {
   private hiScore: number
 
   private campaign = false
+  private dailyDay: string | null = null
+  private dailyBlock: QuiltBlock | null = null
+  private medalPage = 0
+  private earned = new Set<string>()
+  private newGoals = new Set<string>()
   private doubleStitch = false
   private ending = false
   private credits = false
   private grandFabrics = new Uint8Array(COLS * ROWS)
-  private menu: 'mode' | 'gallery' | 'workroom' | 'ending' | null = null
+  private menu: 'mode' | 'gallery' | 'workroom' | 'ending' | 'medals' | null =
+    null
   private workroom = emptyWorkroom()
   private shopCursor = 0
   private shopNext = 0
@@ -563,6 +571,7 @@ class QuiltQuest implements ArcadeGameInstance {
     this.demo = options.demo
     this.hiScore = options.hiScore
     this.saved = readQuiltCampaignSave(options.resume)
+    this.earned = new Set(options.mastery ?? [])
     this.startLevel(1)
     if (!this.demo && options.selectScreen) this.menu = 'mode'
   }
@@ -572,7 +581,41 @@ class QuiltQuest implements ArcadeGameInstance {
   }
 
   get scoreBoard(): string | null {
-    return this.campaign ? null : 'quilt-quest'
+    return this.campaign
+      ? null
+      : this.dailyDay
+        ? quiltDailyBoard(this.dailyDay)
+        : 'quilt-quest'
+  }
+
+  get menuOpen(): boolean {
+    return this.menu !== null
+  }
+
+  get mastered(): string[] {
+    return [...this.newGoals]
+  }
+
+  private earn(id: string) {
+    if (this.demo || this.earned.has(id)) return
+    this.earned.add(id)
+    this.newGoals.add(id)
+  }
+
+  private startDaily(day = brickDailyDate()) {
+    const plan = dailyQuiltPlan(day)
+    this.dailyDay = day
+    this.dailyBlock = plan.block
+    this.campaign = false
+    this.doubleStitch = false
+    this.rng = mulberry32(plan.seed)
+    this.score = 0
+    this.lives = START_LIVES
+    this.nextExtra = EXTRA_EVERY
+    this.thimbles = 0
+    this.nextMult = 1
+    this.menu = null
+    this.startLevel(1)
   }
 
   private updateMenu(input: InputFrame) {
@@ -604,13 +647,26 @@ class QuiltQuest implements ArcadeGameInstance {
         this.menu = 'mode'
       return
     }
+    if (this.menu === 'medals') {
+      if (input.pressed.b || input.pressed.a || input.pressed.start)
+        this.menu = 'mode'
+      else if (input.pressed.down || input.pressed.right)
+        this.medalPage = (this.medalPage + 1) % 6
+      else if (input.pressed.up || input.pressed.left)
+        this.medalPage = (this.medalPage + 5) % 6
+      return
+    }
     if (input.pressed.down || input.pressed.right)
-      this.cursor = (this.cursor + 1) % 3
+      this.cursor = (this.cursor + 1) % 5
     else if (input.pressed.up || input.pressed.left)
-      this.cursor = (this.cursor + 2) % 3
+      this.cursor = (this.cursor + 4) % 5
     else if (input.pressed.a || input.pressed.start) {
       if (this.cursor === 2) this.menu = 'gallery'
-      else {
+      else if (this.cursor === 3) this.startDaily()
+      else if (this.cursor === 4) {
+        this.medalPage = 0
+        this.menu = 'medals'
+      } else {
         this.menu = null
         if (this.cursor === 1) this.startCampaign()
       }
@@ -635,6 +691,8 @@ class QuiltQuest implements ArcadeGameInstance {
 
   private startCampaign() {
     this.campaign = true
+    this.dailyDay = null
+    this.dailyBlock = null
     const previous = this.saved
     const run =
       previous && previous.run.level !== QUILT_CLEAR
@@ -649,6 +707,7 @@ class QuiltQuest implements ArcadeGameInstance {
       ...(this.doubleStitch ? { doubleStitch: true } : {}),
       completed: previous?.completed ?? 0,
       golden: previous?.golden ?? 0,
+      ...(previous?.medals ? { medals: [...previous.medals] } : {}),
       ...(previous?.workroom ? { workroom: previous.workroom } : {}),
       run,
     }
@@ -682,7 +741,7 @@ class QuiltQuest implements ArcadeGameInstance {
   private startLevel(level: number) {
     this.level = level
     const authored = this.campaign ? campaignBlock(level) : null
-    this.block = authored ?? endlessBlock(level)
+    this.block = authored ?? this.dailyBlock ?? endlessBlock(level)
     this.bossPhase = authored?.boss ? 1 : 0
     this.blockTicks = 0
     this.clinging = false
@@ -1005,6 +1064,10 @@ class QuiltQuest implements ArcadeGameInstance {
     const controls = this.demo ? this.demoInput() : input
     if (this.clear > 0) {
       if (--this.clear === 0) {
+        if (this.dailyDay) {
+          this.over = true
+          return
+        }
         if (this.campaign && this.saved?.run.level === QUILT_CLEAR) {
           this.ending = true
           this.menu = 'ending'
@@ -1510,6 +1573,21 @@ class QuiltQuest implements ArcadeGameInstance {
       ticks: CLEAR_TICKS,
     }
     this.sound.play('level')
+    const medals = quiltMedals(
+      this.claimed,
+      this.snapped,
+      this.blockTicks,
+      this.clockMax,
+    )
+    this.earn('first-block')
+    if (medals & QUILT_MEDALS.over90) this.earn('over-ninety')
+    if (medals & QUILT_MEDALS.clean) this.earn('no-snap')
+    if (medals & QUILT_MEDALS.swift) this.earn('swift-stitch')
+    if (this.dailyDay) this.earn('daily-quilt')
+    if (!this.dailyDay && !this.campaign && this.level >= 10)
+      this.earn('endless-ten')
+    if (!this.dailyDay && !this.campaign && this.level >= 20)
+      this.earn('endless-twenty')
     if (this.campaign && this.saved) {
       const completed = this.saved.completed | (1 << (this.level - 1))
       const circle = Math.floor((this.level - 1) / 6)
@@ -1517,11 +1595,20 @@ class QuiltQuest implements ArcadeGameInstance {
         this.saved.golden |
         (circle < 5 && this.claimed >= 90 && !this.snapped ? 1 << circle : 0)
       const next = quiltNextCheckpoint(this.level, golden)
+      const records = [
+        ...(this.saved.medals ?? Array<number>(QUILT_CAMPAIGN_END).fill(0)),
+      ]
+      records[this.level - 1] = (records[this.level - 1] ?? 0) | medals
+      if (golden === 31) this.earn('all-gold')
+      if (this.level >= QUILT_STORY_END) this.earn('heirloom')
+      if (this.level === QUILT_CAMPAIGN_END) this.earn('grand-knot')
+      if (records.every((bits) => bits === 7)) this.earn('all-medals')
       this.saved = {
         v: 1,
         ...(this.doubleStitch ? { doubleStitch: true } : {}),
         completed,
         golden,
+        medals: records,
         workroom: this.workroom,
         run: next
           ? {
@@ -2408,7 +2495,40 @@ class QuiltQuest implements ArcadeGameInstance {
       })
       return
     }
-    drawText(g, 'QUILT QUEST', W / 2, 25, {
+    if (this.menu === 'medals') {
+      drawText(g, 'MEDAL BOARD', W / 2, 12, {
+        scale: 2,
+        align: 'center',
+        color: RAMPS.gold[4],
+      })
+      drawText(g, QUILT_CIRCLES[this.medalPage]!, W / 2, 34, {
+        align: 'center',
+        color: RAMPS.teal[4],
+      })
+      const first = this.medalPage * 6 + 1
+      for (
+        let level = first;
+        level <= Math.min(first + 5, QUILT_CAMPAIGN_END);
+        level++
+      ) {
+        const y = 54 + (level - first) * 24
+        const bits = this.saved?.medals?.[level - 1] ?? 0
+        hudPanel(g, 8, y, W - 16, 22)
+        drawText(g, campaignBlock(level)!.picture.name, 13, y + 3, {
+          color: RAMPS.cream[4],
+        })
+        for (const [i, label] of ['90%', 'CLEAN', 'SWIFT'].entries())
+          drawText(g, label, 19 + i * 81, y + 13, {
+            color: bits & (1 << i) ? RAMPS.gold[4] : RAMPS.steel[2],
+          })
+      }
+      drawText(g, 'ARROWS PAGE  A/B BACK', W / 2, H - 14, {
+        align: 'center',
+        color: RAMPS.teal[4],
+      })
+      return
+    }
+    drawText(g, 'QUILT QUEST', W / 2, 14, {
       scale: 2,
       align: 'center',
       color: RAMPS.gold[4],
@@ -2418,10 +2538,12 @@ class QuiltQuest implements ArcadeGameInstance {
       'ENDLESS QUILTING',
       'THE HEIRLOOM QUILT',
       'HEIRLOOM GALLERY',
+      'DAILY QUILT',
+      'MEDAL BOARD',
     ]
     entries.forEach((name, i) => {
-      const y = 60 + i * 40
-      hudPanel(g, 12, y, W - 24, 34)
+      const y = 38 + i * 35
+      hudPanel(g, 12, y, W - 24, 31)
       drawText(g, (i === this.cursor ? '> ' : '') + name, W / 2, y + 8, {
         align: 'center',
         color: i === this.cursor ? RAMPS.gold[4] : RAMPS.steel[3],
@@ -2435,7 +2557,11 @@ class QuiltQuest implements ArcadeGameInstance {
               : this.saved?.run.level === QUILT_CLEAR
                 ? 'DOUBLE STITCH'
                 : 'START PATCHWORK PARLOUR'
-            : 'VIEW FINISHED BLOCKS'
+            : i === 2
+              ? 'VIEW FINISHED BLOCKS'
+              : i === 3
+                ? brickDailyDate() + ' UTC'
+                : '90% / CLEAN / SWIFT'
       drawText(g, detail, W / 2, y + 20, {
         align: 'center',
         color: RAMPS.teal[3],
@@ -3176,7 +3302,7 @@ class QuiltQuest implements ArcadeGameInstance {
       color: RAMPS.pink[3],
       outline: INK,
     })
-    drawText(g, `QUILT ${this.level}`, 178, 15, {
+    drawText(g, this.dailyDay ? 'DAILY' : `QUILT ${this.level}`, 178, 15, {
       color: RAMPS.teal[3],
       outline: INK,
     })

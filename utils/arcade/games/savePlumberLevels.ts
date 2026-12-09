@@ -7624,11 +7624,133 @@ export const LAMPLIGHT_RAPIDS: StageDef = {
   rows: lamplightRows(),
 }
 
+// Gen-2 node 4-2 is a new fairground course (GEN2-WORLDS.md 4-2), distinct
+// from the Gen-1 stage code 4-2 (Cottongear Coaster, now node 4-3).
+export const STRONGMAN_NODE_ID = '4-2'
+const STRONGMAN_COLS = 340
+const STRONGMAN_FLOOR = 21
+/** Ballast Boots wait on the midway's first stall. */
+export const STRONGMAN_BOOTS = { col: 12, row: 20 } as const
+/** The midway belts: west-running conveyors the boots stride straight across. */
+export const STRONGMAN_BELTS = [
+  { from: 30, to: 69, dir: '<' },
+  { from: 226, to: 249, dir: '<' },
+  { from: 256, to: 275, dir: '>' },
+] as const
+/**
+ * The strongman stage: a raised boardwalk whose cracked boards break under a
+ * Ballast Boots slam, dropping her into the under-stage basement. Its east
+ * end climbs back up through a one-way hatch, so the basement is optional.
+ */
+export const STRONGMAN_STAGE = {
+  left: 90,
+  right: 170,
+  deck: 15,
+  cracked: [110, 111, 112],
+  steps: [
+    { from: 84, to: 85, top: 19 },
+    { from: 87, to: 88, top: 17 },
+  ],
+  basement: { from: 92, to: 168, top: 16, bottom: 20 },
+  stairs: [
+    { from: 160, to: 161, top: 20 },
+    { from: 163, to: 164, top: 19 },
+  ],
+  hatch: [162, 163, 164, 165, 166],
+} as const
+/** The weigh-in tent: the mid checkpoint under a striped canvas roof. */
+export const STRONGMAN_TENT = {
+  from: 192,
+  to: 212,
+  roof: 14,
+  checkpoint: 202,
+} as const
+/**
+ * The tallest high-striker: its bell tops a mast too high for a plain jump.
+ * Springstep from the Thermos at its foot banks the boots in the reserve and
+ * clears the last leap to the Golden Gear.
+ */
+export const STRONGMAN_STRIKER = {
+  springstep: 277,
+  low: { from: 280, to: 282, row: 17 },
+  high: { from: 287, to: 289, row: 13 },
+  mast: { cols: [294, 295], top: 7, bottom: 16 },
+  gear: { col: 294, row: 6 },
+} as const
+const STRONGMAN_GOLEMS = [78, 180, 240, 262] as const
+
+function strongmanRows(): string[] {
+  const grid = Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: STRONGMAN_COLS }, () =>
+      row >= STRONGMAN_FLOOR ? '#' : '.',
+    ),
+  )
+  const put = (col: number, row: number, glyph: string) => {
+    grid[row]![col] = glyph
+  }
+  const fill = (
+    from: number,
+    to: number,
+    top: number,
+    bottom: number,
+    glyph: string,
+  ) => {
+    for (let row = top; row <= bottom; row++)
+      for (let col = from; col <= to; col++) put(col, row, glyph)
+  }
+  for (const belt of STRONGMAN_BELTS)
+    fill(belt.from, belt.to, STRONGMAN_FLOOR, STRONGMAN_FLOOR, belt.dir)
+  const stage = STRONGMAN_STAGE
+  for (const step of stage.steps) fill(step.from, step.to, step.top, 20, '#')
+  fill(stage.left, stage.right, stage.deck, 20, '#')
+  const { basement } = stage
+  fill(basement.from, basement.to, basement.top, basement.bottom, '.')
+  for (const stair of stage.stairs)
+    fill(stair.from, stair.to, stair.top, basement.bottom, '#')
+  for (const col of stage.cracked) put(col, stage.deck, 'c')
+  for (const col of stage.hatch) put(col, stage.deck, '=')
+  for (let col = basement.from + 2; col < stage.stairs[0].from; col += 3)
+    put(col, 19, 'o')
+  put(140, 20, '+')
+  const tent = STRONGMAN_TENT
+  fill(tent.from, tent.to, tent.roof, tent.roof, 'B')
+  for (let col = tent.from + 3; col < tent.to - 2; col += 4) put(col, 18, 'o')
+  put(tent.checkpoint, 20, 'K')
+  const striker = STRONGMAN_STRIKER
+  fill(striker.low.from, striker.low.to, striker.low.row, striker.low.row, '=')
+  fill(
+    striker.high.from,
+    striker.high.to,
+    striker.high.row,
+    striker.high.row,
+    '=',
+  )
+  for (const col of striker.mast.cols)
+    fill(col, col, striker.mast.top, striker.mast.bottom, 'B')
+  put(striker.springstep, 20, '1')
+  put(striker.gear.col, striker.gear.row, '*')
+  for (let col = 36; col <= 64; col += 4) put(col, 18, 'o')
+  for (let col = 96; col <= 160; col += 8) put(col, 13, 'o')
+  for (const col of STRONGMAN_GOLEMS) put(col, 20, 'j')
+  for (let col = 8; col <= 11; col++) put(col, 17, 'o')
+  put(2, 20, '@')
+  put(STRONGMAN_BOOTS.col, STRONGMAN_BOOTS.row, '5')
+  put(STRONGMAN_COLS - 5, 20, 'G')
+  return grid.map((line) => line.join(''))
+}
+
+export const STRONGMAN_ALLEY: StageDef = {
+  code: '4-alley',
+  name: 'Strongman Alley',
+  rows: strongmanRows(),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
   [KELPGLASS_NODE_ID, KELPGLASS_SHALLOWS],
   [WINDFALL_NODE_ID, WINDFALL_RIDGE],
+  [STRONGMAN_NODE_ID, STRONGMAN_ALLEY],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -7693,6 +7815,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   KELPGLASS_SHALLOWS.code,
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
+  STRONGMAN_ALLEY.code,
 ]
 
 export function stageWorld(code: string): number {

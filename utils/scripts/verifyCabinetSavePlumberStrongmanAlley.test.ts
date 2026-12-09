@@ -1,0 +1,224 @@
+// Save the Plumber Gen-2 4-2 Strongman Alley (conductor save-the-plumber
+// t-049), first slice: the new fairground course at map node 4-2 introduces
+// Ballast Boots. Belts cannot push her while she wears them, a boots slam
+// breaks the strongman stage's cracked boards into the under-stage basement,
+// a one-way hatch lets her climb back out, the weigh-in tent holds the mid
+// checkpoint, and the Golden Gear tops the tallest high-striker, reachable
+// only after Springstep banks the boots in the reserve. Every beat is driven
+// by real held inputs through run.update(); the map entry is a real A press.
+import assert from 'node:assert/strict'
+import { PlumberRun } from '../arcade/games/savePlumberPreview'
+import {
+  CAMPAIGN,
+  GEAR_COURSE_CODES,
+  SOLID_BELT_LEFT,
+  SOLID_CRATE,
+  SOLID_LEDGE,
+  STRONGMAN_ALLEY,
+  STRONGMAN_BELTS,
+  STRONGMAN_BOOTS,
+  STRONGMAN_NODE_ID,
+  STRONGMAN_STAGE,
+  STRONGMAN_STRIKER,
+  STRONGMAN_TENT,
+  TILE,
+  optionalCourse,
+  optionalCourseAtNode,
+  parseStage,
+  type StageDef,
+} from '../arcade/games/savePlumberLevels'
+import { nodeBuilt, stageNode } from '../arcade/games/savePlumberOverworld'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import { emptyInput } from '../arcade/types'
+import {
+  feetRow,
+  frame,
+  heroCol,
+  jumpTo,
+  pilotUntil,
+  walkTo,
+} from './savePlumberCanopiesRoute'
+
+const def = STRONGMAN_ALLEY
+const options = {
+  rng: () => 0.5,
+  sound: { play() {} },
+  demo: false,
+  hiScore: 0,
+}
+
+// Wiring: node 4-2 plays the new course; the Gen-1 code 4-2 stays Cottongear.
+assert.equal(optionalCourseAtNode(STRONGMAN_NODE_ID), def)
+assert.equal(optionalCourse('4-2'), undefined)
+assert.equal(optionalCourse(def.code), def)
+assert.equal(stageNode(def.code)?.id, STRONGMAN_NODE_ID)
+assert.equal(stageNode('4-2')?.id, '4-3')
+assert.ok(nodeBuilt(stageNode(def.code)))
+assert.ok(GEAR_COURSE_CODES.includes(def.code))
+
+// Layout: boots first, belts, cracked boards over a basement, tent, striker.
+const stage = parseStage(def)
+const at = (col: number, row: number) => stage.solid[row * stage.cols + col]
+const count = (kind: string) =>
+  stage.spawns.filter((spawn) => spawn.kind === kind).length
+assert.equal(count('goal'), 1)
+assert.equal(count('gear'), 1)
+assert.equal(count('checkpoint'), 1)
+assert.equal(count('power-ballast'), 1)
+assert.equal(count('power-springstep'), 1)
+assert.ok(count('gasket-golem') >= 4)
+const boots = stage.spawns.find((spawn) => spawn.kind === 'power-ballast')!
+assert.ok(
+  boots.col < STRONGMAN_BELTS[0].from,
+  'the boots come before the first belt',
+)
+for (const col of STRONGMAN_STAGE.cracked)
+  assert.equal(at(col, STRONGMAN_STAGE.deck), SOLID_CRATE, 'cracked board')
+for (const col of STRONGMAN_STAGE.hatch)
+  assert.equal(at(col, STRONGMAN_STAGE.deck), SOLID_LEDGE, 'one-way hatch')
+assert.equal(at(130, 18), 0, 'the basement is hollow')
+assert.equal(
+  stage.spawns.find((spawn) => spawn.kind === 'checkpoint')!.col,
+  STRONGMAN_TENT.checkpoint,
+)
+
+function freshRun(level: StageDef = def) {
+  const run = new PlumberRun(options, { customLevel: level })
+  for (let i = 0; i < 70; i++) run.update(emptyInput())
+  assert.equal(run.mode, 'play')
+  return run
+}
+function without(glyph: string): StageDef {
+  return { ...def, rows: def.rows.map((line) => line.replaceAll(glyph, '.')) }
+}
+function holdStill(run: PlumberRun, frames: number) {
+  for (let i = 0; i < frames && run.mode === 'play'; i++) frame(run)
+}
+
+// 1. The boots: walking the first stall picks them up.
+const booted = freshRun()
+walkTo(booted, STRONGMAN_BOOTS.col + 3)
+assert.equal(booted.power, 'ballast', 'Ballast Boots picked up on foot')
+
+// 2. Belts cannot push her in the boots; without them the belt carries her.
+{
+  const beltCol = STRONGMAN_BELTS[0].from + 10
+  assert.equal(at(beltCol, 21), SOLID_BELT_LEFT)
+  walkTo(booted, beltCol)
+  const x = booted.hero.x
+  holdStill(booted, 90)
+  assert.ok(Math.abs(booted.hero.x - x) < 1, 'the boots plant her on a belt')
+
+  const bare = freshRun(without('5'))
+  walkTo(bare, beltCol)
+  assert.equal(bare.power, null)
+  const start = bare.hero.x
+  holdStill(bare, 90)
+  assert.ok(
+    start - bare.hero.x > 3 * TILE,
+    'a bare heroine rides the belt west',
+  )
+}
+
+// 3. The strongman stage: a slam breaks the cracked boards into the basement.
+{
+  const run = freshRun()
+  pilotUntil(run, () => heroCol(run) >= STRONGMAN_STAGE.left + 4)
+  walkTo(run, STRONGMAN_STAGE.cracked[1] + 0.5)
+  assert.equal(feetRow(run), STRONGMAN_STAGE.deck, 'on the deck')
+  assert.equal(run.power, 'ballast')
+  // Walking over the cracked boards does nothing.
+  assert.equal(
+    run.solidAt(STRONGMAN_STAGE.cracked[1], STRONGMAN_STAGE.deck),
+    SOLID_CRATE,
+  )
+  frame(run, ['a'], ['a'])
+  for (let i = 0; i < 80 && !(i > 2 && run.ground); i++)
+    frame(run, run.hero.vy > 0 ? ['down'] : ['a'])
+  for (let i = 0; i < 60 && run.mode === 'play'; i++) frame(run)
+  assert.equal(
+    run.solidAt(STRONGMAN_STAGE.cracked[1], STRONGMAN_STAGE.deck),
+    0,
+    'the slam breaks the cracked board',
+  )
+  assert.equal(feetRow(run), 21, 'she drops into the basement')
+  const tokens = run.tokens
+  walkTo(run, STRONGMAN_STAGE.stairs[0].from - 1)
+  assert.ok(run.tokens > tokens, 'basement tokens collected on foot')
+  for (const stair of STRONGMAN_STAGE.stairs)
+    assert.ok(jumpTo(run, stair.from + 1, stair.top), 'basement stair')
+  assert.ok(
+    jumpTo(run, STRONGMAN_STAGE.stairs[1].from + 1, STRONGMAN_STAGE.deck),
+    'up through the hatch onto the deck',
+  )
+  assert.equal(run.mode, 'play')
+}
+
+// 4. The tallest high-striker: Springstep banks the boots and reaches the Gear.
+function climbStriker(level: StageDef) {
+  const run = freshRun(level)
+  const striker = STRONGMAN_STRIKER
+  pilotUntil(run, () => heroCol(run) >= striker.springstep - 6)
+  walkTo(run, striker.springstep + 0.5)
+  const low = jumpTo(run, striker.low.from + 1.5, striker.low.row)
+  const high = low && jumpTo(run, striker.high.from + 1.5, striker.high.row)
+  const topped = high && jumpTo(run, striker.mast.cols[0] + 1, striker.mast.top)
+  return { run, low, high, topped }
+}
+{
+  const { run, low, high, topped } = climbStriker(def)
+  assert.equal(run.reserve, 'ballast', 'the boots wait in the reserve')
+  assert.equal(run.power, 'springstep', 'Springstep poured from the Thermos')
+  assert.ok(low && high, 'striker ledges')
+  assert.ok(topped, 'Springstep clears the striker mast')
+  for (let i = 0; i < 10; i++) frame(run)
+  assert.ok(run.gears.has(def.code), 'the Golden Gear tops the striker')
+}
+{
+  const { run, low, topped } = climbStriker(without('1'))
+  assert.equal(run.power, 'ballast')
+  assert.ok(low, 'the boots still climb the low ledge')
+  assert.ok(!topped, 'the boots alone cannot reach the striker bell')
+  assert.ok(!run.gears.has(def.code))
+}
+
+// 5. Map entry and a full clear: A on node 4-2 opens the course; the
+//    predictive pilot plays it through to the goal valve with real frames.
+{
+  const file = readPlumberFile({
+    v: 3,
+    active: 0,
+    slots: [
+      {
+        heroine: 3,
+        stage: CAMPAIGN.findIndex((course) => course.code === '4-2'),
+        node: STRONGMAN_NODE_ID,
+        score: 0,
+        lives: 3,
+        tokens: 0,
+      },
+    ],
+  })
+  const run = new PlumberRun({ ...options, resume: file })
+  frame(run, [], ['start'])
+  for (let i = 0; i < 6 && run.mode !== 'play'; i++) {
+    frame(run, [], ['a'])
+    for (let t = 0; t < 240 && run.mode !== 'play'; t++) frame(run)
+  }
+  assert.equal(run.mode, 'play')
+  assert.equal(run.stage.code, def.code, 'node 4-2 plays Strongman Alley')
+  let ticks = 0
+  const pilot = run as unknown as {
+    pilotInput(): ReturnType<typeof emptyInput>
+  }
+  while (run.mode === 'play' && ticks < 60 * 300) {
+    run.update(pilot.pilotInput())
+    ticks++
+  }
+  assert.ok(run.cleared.includes(def.code), 'Strongman Alley cleared')
+  console.log(
+    `Strongman Alley expert route: ${(ticks / 60).toFixed(2)} s, ${stage.cols} columns`,
+  )
+}
+
+console.log('Save the Plumber Strongman Alley: all checks passed')

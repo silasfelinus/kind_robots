@@ -277,6 +277,38 @@ try {
       await inside(page.getByTestId('dh-dungeon-piles'), 'three dungeon piles')
       await inside(page.getByTestId('dh-market-row'), 'permanent merchant')
       await inside(page.getByTestId('dh-hand-row'), 'unpaged hand')
+      const standings = page.getByTestId('dh-rival-strip')
+      await inside(standings, 'crew standings')
+      const crewButtons = standings.getByRole('button')
+      assert.equal(await crewButtons.count(), 2)
+      for (const crewButton of await crewButtons.all()) {
+        await inside(crewButton, 'crew score')
+        assert.match(await crewButton.innerText(), /renown/)
+        const portraits = crewButton.locator('img')
+        assert.equal(await portraits.count(), 4)
+        for (const portrait of await portraits.all())
+          await inside(portrait, 'visible crew portrait')
+      }
+      assert.equal(await standings.locator('[aria-current="true"]').count(), 1)
+      const boardBox = await page.getByTestId('dh-v6-table').boundingBox()
+      const railBox = await standings.boundingBox()
+      assert.ok(boardBox && railBox)
+      if (width >= 660) {
+        assert.ok(
+          railBox.x >= boardBox.x + boardBox.width - 1,
+          'crew rail must sit beside the table',
+        )
+      } else {
+        assert.ok(
+          railBox.y + railBox.height <= boardBox.y + 1,
+          'compact crew strip must not overlap table',
+        )
+      }
+      await crewButtons.last().click()
+      const crewDialog = page.getByRole('dialog', { name: 'Rival crew' })
+      await inside(crewDialog, 'rival crew details')
+      await crewDialog.getByRole('button', { name: 'Close' }).click()
+      await crewDialog.waitFor({ state: 'hidden' })
       assert.equal(
         await page.getByTestId('dh-dungeon-piles').getByRole('button').count(),
         3,

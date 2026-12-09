@@ -493,6 +493,7 @@ export type QuiltCampaignSave = {
   run: QuiltCheckpoint
   workroom?: WorkroomSave
   doubleStitch?: boolean
+  medals?: number[]
 }
 
 export const newQuiltCheckpoint = (): QuiltCheckpoint => ({
@@ -549,9 +550,12 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
       w.upgrades.some((n, i) => !integer(n, 0, WORKROOM[i]!.max)))
   )
     return null
+  const medals = s.medals
+  if (medals !== undefined && (!Array.isArray(medals) || medals.length !== QUILT_CAMPAIGN_END || !medals.every((n) => integer(n, 0, 7)))) return null
   return {
     v: 1,
     completed: s.completed,
+    ...(Array.isArray(medals) ? { medals: [...medals] } : {}),
     golden: s.golden,
     ...(s.doubleStitch === true ? { doubleStitch: true } : {}),
     ...(w

@@ -14,9 +14,11 @@ import {
   isBrickDailyBoard,
   isHedgeDailyBoard,
   isGloomDailyBoard,
+  isQuiltDailyBoard,
 } from './leaderboard'
 import { MASTERY_GOALS } from './pinball/rules/mastery'
 import { GARDEN_MASTERY } from './games/glitchGardenModes'
+import { QUILT_MASTERY } from './games/quiltQuestModes'
 import { HOP_MASTERY } from './games/pixelHopModes'
 import {
   RAINBOW_DIFFICULTY_NAMES,
@@ -687,6 +689,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     accent: '#f9a8d4',
     shelf: 'growing',
     controls: 'Move, stitch',
+    mastery: QUILT_MASTERY
   },
   {
     slug: 'cocoa-counter',
@@ -1247,6 +1250,7 @@ export function findArcadeGame(slug: string): ArcadeGameMeta | undefined {
     return ARCADE_GAMES.find((g) => g.slug === 'hedgehog-crossing')
   if (isGloomDailyBoard(slug))
     return ARCADE_GAMES.find((g) => g.slug === 'gloom-invaders')
+  if (isQuiltDailyBoard(slug)) return ARCADE_GAMES.find((g) => g.slug === 'quilt-quest')
   const game =
     ARCADE_GAMES.find((g) => g.slug === slug) ??
     PREVIEW_GAMES.find((g) => g.slug === slug) ??
@@ -1267,6 +1271,7 @@ export function isPlausibleScore(slug: string, score: unknown): boolean {
   if (isBrickDailyBoard(slug)) slug = 'brick-bloom'
   if (isHedgeDailyBoard(slug)) slug = 'hedgehog-crossing'
   if (isGloomDailyBoard(slug)) slug = 'gloom-invaders'
+  if (isQuiltDailyBoard(slug)) slug = 'quilt-quest'
   const game =
     ARCADE_GAMES.find((entry) => entry.slug === slug) ??
     LINKED_GAMES.find((entry) => entry.slug === slug) ??

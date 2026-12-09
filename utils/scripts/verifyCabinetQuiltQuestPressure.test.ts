@@ -6,7 +6,8 @@
 //   npx tsx utils/scripts/verifyCabinetQuiltQuestPressure.test.ts
 import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
-import { ARCADE_GAMES } from '../arcade/games'
+import { ARCADE_GAMES, findArcadeGame, isPlausibleScore } from '../arcade/games'
+import { dailyQuiltPlan, quiltMedals } from '../arcade/games/quiltQuestModes'
 import { create } from '../arcade/games/quiltQuest'
 import {
   ENDLESS_LADDER,
@@ -1312,3 +1313,55 @@ console.log(
 console.log(
   'Quilt Quest: moving seam geometry, joined endpoints and safe needle carry',
 )
+
+{
+  type ModesProbe = Probe & {
+    startDaily(day: string): void
+    startCampaign(): void
+    quiltDone(split: boolean): void
+    save: QuiltCampaignSave | undefined
+    scoreBoard: string | null
+    mastered: string[]
+    blockTicks: number
+    snapped: boolean
+  }
+  const day = '2026-12-08'
+  assert.deepEqual(dailyQuiltPlan(day), dailyQuiltPlan(day))
+  assert.notEqual(dailyQuiltPlan(day).seed, dailyQuiltPlan('2026-12-09').seed)
+  assert.equal(quiltMedals(90, false, 100, 101), 7)
+  assert.equal(quiltMedals(89, true, 102, 101), 0)
+  const first = make(1) as ModesProbe
+  const second = make(99) as ModesProbe
+  first.startDaily(day)
+  second.startDaily(day)
+  assert.deepEqual(first.block, second.block)
+  assert.deepEqual(first.tangles, second.tangles)
+  assert.deepEqual(first.buttons, second.buttons)
+  assert.equal(first.scoreBoard, 'quilt-quest-daily-' + day)
+  assert.equal(findArcadeGame(first.scoreBoard!)?.slug, 'quilt-quest')
+  assert.equal(isPlausibleScore(first.scoreBoard!, 1000), true)
+  assert.equal(isPlausibleScore('quilt-quest-daily-2026-02-30', 1000), false)
+  first.claimed = 95
+  first.quiltDone(false)
+  assert.ok(first.mastered.includes('daily-quilt'))
+  assert.equal(first.save, undefined, 'daily never writes campaign checkpoint')
+  for (let i = 0; i < 200 && !first.over; i++) first.update(emptyInput())
+  assert.equal(first.over, true, 'one-block daily finishes')
+  assert.equal(first.level, 1)
+  const campaign = make(42) as ModesProbe
+  campaign.startCampaign()
+  campaign.claimed = 90
+  campaign.blockTicks = 1
+  campaign.quiltDone(false)
+  assert.equal(campaign.save?.medals?.[0], 7)
+  assert.ok(readQuiltCampaignSave(campaign.save))
+  const resumed = create({ rng: mulberry32(43), sound, demo: false, hiScore: 0, resume: campaign.save }) as unknown as ModesProbe
+  resumed.startCampaign()
+  assert.equal(resumed.save?.medals?.[0], 7)
+  resumed.claimed = 75
+  resumed.snapped = true
+  resumed.blockTicks = resumed.clockMax + 10
+  resumed.quiltDone(false)
+  assert.equal(resumed.save?.medals?.[0], 7, 'replay cannot remove earned medals')
+}
+console.log('Quilt Quest: deterministic Daily Quilt, ranked board, mastery and persistent medal union')

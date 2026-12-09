@@ -4,6 +4,7 @@ import prisma from './prisma'
 import { createNotification } from './notify'
 import {
   SF_ONLINE_GAME,
+  SF_OPEN_INVITE_MS,
   sfOnlineAccept,
   sfOnlineCommand,
   sfOnlineExpire,
@@ -92,7 +93,7 @@ async function insertLobby(record: SfOnlineRecord, requireFriends: boolean) {
     if (allowed !== accounts.length || friends !== opponents.length || blocked)
       return fail(403, 'These players cannot join the same match.')
     const active = await tx.asyncGameMatch.count({
-      where: { status: { in: ['open', 'lobby', 'playing'] }, Members: { some: { userId: owner } } },
+      where: { OR: [{ status: { in: ['lobby', 'playing'] } }, { status: 'open', createdAt: { gt: new Date(Date.now() - SF_OPEN_INVITE_MS) } }], Members: { some: { userId: owner } } },
     })
     if (active >= 12) return fail(429, 'Finish a match before starting another.')
     await tx.asyncGameMatch.create({
@@ -118,7 +119,7 @@ export async function createSuperfamousOpen(owner: number, seats: number) {
 export async function listSuperfamousOpen(account: number) {
   const now = Date.now()
   const rows = await prisma.asyncGameMatch.findMany({
-    where: { game: SF_ONLINE_GAME, status: 'open', createdAt: { gte: new Date(now - 7 * 86400000) }, Members: { none: { userId: account } } },
+    where: { game: SF_ONLINE_GAME, status: 'open', createdAt: { gte: new Date(now - SF_OPEN_INVITE_MS) }, Members: { none: { userId: account } } },
     orderBy: { createdAt: 'desc' },
     select: { id: true, revision: true, payload: true },
     take: 100,
@@ -158,7 +159,7 @@ export async function joinSuperfamousOpen(id: string, account: number, revision:
     })
     if (allowed !== accounts.length || blocked) return fail(404, 'Open match not found.')
     const active = await tx.asyncGameMatch.count({
-      where: { status: { in: ['open', 'lobby', 'playing'] }, Members: { some: { userId: account } } },
+      where: { OR: [{ status: { in: ['lobby', 'playing'] } }, { status: 'open', createdAt: { gt: new Date(Date.now() - SF_OPEN_INVITE_MS) } }], Members: { some: { userId: account } } },
     })
     if (active >= 12) return fail(429, 'Finish a match before joining another.')
     const payload = JSON.stringify(next)
@@ -188,6 +189,7 @@ export async function getSuperfamousMatch(id: string, account: number) {
   if (expired) {
     try {
       row = await commit(row, expired)
+      await notice(expired, id, null, expired.status === 'finished' ? 'Superfamous match ended' : 'Your Superfamous turn deadline advanced')
     } catch {
       row = await load(id, account)
     }
@@ -238,6 +240,7 @@ export async function updateSuperfamousMatch(
   const expired = sfOnlineExpire(record, now)
   if (expired) {
     await commit(row, expired)
+    await notice(expired, id, null, expired.status === 'finished' ? 'Superfamous match ended' : 'Your Superfamous turn deadline advanced')
     return fail(409, 'Turn expired. Refresh the match.')
   }
   const next =

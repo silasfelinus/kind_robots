@@ -60,7 +60,7 @@ export const SF_MENU: SfMenuEntry[] = [
     title: 'Achievements',
     blurb: 'Twelve ways to be remembered',
     icon: 'kind-icon:trophy',
-    state: 'planned',
+    state: 'ready',
   },
   {
     id: 'scrapbook',

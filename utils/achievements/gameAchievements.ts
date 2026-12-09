@@ -35,6 +35,7 @@ export type AchievementSectionKey =
   | 'deepheart'
   | 'bespoke-abode'
   | 'tarot-studio'
+  | 'superfamous'
 
 export type AchievementSection = {
   key: AchievementSectionKey
@@ -87,6 +88,7 @@ export const ACHIEVEMENT_SECTIONS: readonly AchievementSection[] = [
   { key: 'deepheart', label: 'Deepheart', icon: 'kind-icon:dungeon' },
   { key: 'bespoke-abode', label: 'Bespoke Abode', icon: 'kind-icon:home' },
   { key: 'tarot-studio', label: 'Kind Tarot', icon: 'kind-icon:cards' },
+  { key: 'superfamous', label: 'Superfamous', icon: 'kind-icon:star' },
 ]
 
 export type GameAchievementRule =
@@ -176,6 +178,14 @@ const OTHER_GAMES: AchievementGame[] = [
 ]
 
 const MAIN_GAMES: AchievementGame[] = [
+  {
+    key: 'superfamous',
+    title: 'Superfamous',
+    section: 'superfamous',
+    route: '/play/superfamous',
+    arcade: false,
+    main: true,
+  },
   {
     key: 'slime-city',
     title: 'Slime City',

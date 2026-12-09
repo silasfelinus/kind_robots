@@ -52,6 +52,12 @@
       >
         <kr-quest-board game="superfamous" />
       </div>
+      <div
+        v-else-if="store.screen === 'achievements'"
+        class="kr-scroll h-full min-h-0 overflow-y-auto p-3"
+      >
+        <GameAchievementStrip game="superfamous" layout="icons" />
+      </div>
       <superfamous-plan v-else />
     </div>
   </main>

@@ -21,6 +21,7 @@ import { RULER_HOOKED_ACHIEVEMENTS } from './ruler-hooked'
 import { SAVE_THE_PLUMBER_ACHIEVEMENTS } from './save-the-plumber'
 import { SHIFTING_DESKS_ACHIEVEMENTS } from './shifting-desks'
 import { SLIME_CITY_ACHIEVEMENTS } from './slime-city'
+import { SUPERFAMOUS_ACHIEVEMENTS } from './superfamous'
 import { TAROT_STUDIO_ACHIEVEMENTS } from './tarot-studio'
 import { WEIRD_HUMBOLDT_ACHIEVEMENTS } from './weird-humboldt'
 import { ZUZU_GAMEBOOK_ACHIEVEMENTS } from './zuzu-gamebook'
@@ -46,4 +47,5 @@ export const MAIN_GAME_ACHIEVEMENT_DEFS: GameAchievementDef[] = [
   ...MONSTRESS_CONVENTION_ACHIEVEMENTS,
   ...DEEPHEART_ACHIEVEMENTS,
   ...BESPOKE_ABODE_ACHIEVEMENTS,
+  ...SUPERFAMOUS_ACHIEVEMENTS,
 ]

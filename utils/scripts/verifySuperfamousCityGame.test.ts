@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { sfAchievementCodes } from '../superfamous/achievementAwards'
+import { achievementsForGame } from '../achievements/gameAchievements'
 import {
   SF_LEGACY_SAVE_KEY,
   sfNewLegacySave,
@@ -1034,3 +1036,27 @@ assert.ok(sfLegacyDiscoverPower(unlocked, offered[0]!.identity, 3))
 assert.deepEqual(sfLegacyPowerCandidates(unlocked), [])
 assert.equal(sfLegacyDiscoverPower(unlocked, offered[0]!.identity, 3), false)
 console.log('Superfamous Legacy inter-act power discovery: OK')
+
+const badgeGame = sfNewCityGame(432, SF_NPC_DECK.slice(0, 2).map((npc) => npc.signature))
+const seal = { type: 'seal' as const, allocations: [] }
+assert.deepEqual(sfAchievementCodes(badgeGame, { type: 'command', seat: 0, command: seal }, 'bid', false, false), ['superfamous-sealed'])
+assert.deepEqual(sfAchievementCodes(badgeGame, { type: 'command', seat: 1, command: seal }, 'bid', false, false), [])
+const badgePlayer = badgeGame.match.seats[0]!
+badgePlayer.form = 3
+badgePlayer.stats.strength = 5
+badgePlayer.renown = 100
+badgePlayer.morality = 5
+badgeGame.match.phase = 'done'
+badgeGame.finale = { stopped: true, threshold: 4, total: 4, bonus: [3, 1], villainFirst: false }
+badgeGame.villain.contribution = [3, 1]
+const earned = sfAchievementCodes(badgeGame, { type: 'advance' }, 'reward', false, false)
+assert.deepEqual(new Set(earned), new Set(['superfamous-third-form', 'superfamous-self-made', 'superfamous-first-win', 'superfamous-saint', 'superfamous-contribution']))
+badgePlayer.morality = -5
+assert.ok(sfAchievementCodes(badgeGame, { type: 'advance' }, 'reward', true, true).includes('superfamous-menace'))
+assert.ok(sfAchievementCodes(badgeGame, { type: 'advance' }, 'reward', true, true).includes('superfamous-legacy'))
+assert.ok(!sfAchievementCodes(badgeGame, { type: 'advance' }, 'reward', true, true).includes('superfamous-self-made'))
+badgeGame.finale.stopped = false
+assert.ok(sfAchievementCodes(badgeGame, { type: 'advance' }, 'reward', false, false).includes('superfamous-city-lost'))
+assert.ok(!sfAchievementCodes(badgeGame, { type: 'advance' }, 'reward', false, false).includes('superfamous-first-win'))
+assert.equal(achievementsForGame('superfamous').length, 12)
+console.log('Superfamous achievement outcome awards: OK')

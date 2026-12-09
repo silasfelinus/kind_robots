@@ -914,6 +914,8 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
+import { useAchievementStore } from '~/stores/achievementStore'
+import { sfAchievementCodes } from '~/utils/superfamous/achievementAwards'
 import { useQuestStore } from '~/stores/questStore'
 import { useSuperfamousLegacyStore } from '~/stores/superfamousLegacyStore'
 import KrChoiceHand from '~/components/narrative/kr-choice-hand.vue'
@@ -1582,6 +1584,18 @@ function apply(event: SfCityEvent): boolean {
       if (props.legacy && legacyView.value?.ending)
         quests.record('superfamous', 'career-completed')
     }
+  }
+  const codes = sfAchievementCodes(
+    city.value,
+    event,
+    beforePhase,
+    Boolean(props.legacy),
+    Boolean(legacyView.value?.ending),
+  )
+  if (codes.length) {
+    const achievements = useAchievementStore()
+    for (const code of codes)
+      void achievements.rewardAchievementByCode(code).catch(() => undefined)
   }
   return true
 }

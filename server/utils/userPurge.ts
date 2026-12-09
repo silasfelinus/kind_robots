@@ -2,6 +2,7 @@
 import prisma from './prisma'
 import type { OnlineMatch } from './onlineMatchService'
 import { removeOnlineMatchMember } from './onlineMatchMemberRemoval'
+import { SF_ONLINE_GAME, sfOnlineRemoveMember, type SfOnlineRecord } from './superfamousOnlineLobby'
 
 export type UserPurgeCounts = Record<string, number>
 
@@ -23,13 +24,12 @@ export async function deleteUserWithOwnedData(
       await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`
       const matches = await tx.asyncGameMatch.findMany({
         where: { Members: { some: { userId } } },
-        select: { id: true, revision: true, payload: true },
+        select: { id: true, game: true, revision: true, payload: true },
       })
       for (const row of matches) {
-        const next = removeOnlineMatchMember(
-          JSON.parse(row.payload) as OnlineMatch,
-          userId,
-        )
+        const next = row.game === SF_ONLINE_GAME
+          ? sfOnlineRemoveMember(JSON.parse(row.payload) as SfOnlineRecord, userId)
+          : removeOnlineMatchMember(JSON.parse(row.payload) as OnlineMatch, userId)
         const where = { id: row.id, revision: row.revision }
         const result = next
           ? await tx.asyncGameMatch.updateMany({

@@ -14,11 +14,12 @@
       {{ game.storageWarning }}
     </p>
     <superfamous-city-versus
-      v-if="cityMode"
+      v-if="cityMode || props.legacy"
+      :legacy="props.legacy"
       :reduced-motion="store.settings.reducedMotion"
       :seats="game.seatCount"
       :humans="game.humanCount"
-      @exit="cityMode = false"
+      @exit="exitCity"
     />
     <template v-else-if="!game.match">
       <div class="sf-rail shrink-0">
@@ -83,10 +84,15 @@ import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 
+const props = defineProps<{ legacy?: boolean }>()
 const game = useSuperfamousMatchStore()
 const cityMode = ref(false)
 const store = useSuperfamousStore()
 const artStore = useSuperfamousArtStore()
+function exitCity() {
+  if (props.legacy) store.open('title')
+  else cityMode.value = false
+}
 const artClasses = computed(() => ({
   'sf-has-board': Boolean(artStore.src('board')),
   'sf-has-action': Boolean(artStore.src('piece-action')),

@@ -39,7 +39,7 @@ export const SF_MENU: SfMenuEntry[] = [
     title: 'Legacy',
     blurb: 'One long career, start to finale',
     icon: 'kind-icon:map',
-    state: 'planned',
+    state: 'preview',
   },
   {
     id: 'deck',

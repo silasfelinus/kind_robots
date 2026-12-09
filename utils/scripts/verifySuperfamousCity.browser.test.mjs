@@ -20,8 +20,12 @@ const entry = [
   "import { sfNewCitySave, sfCityFromPicks, sfApplyCityEvent } from '~/utils/superfamous/citySave'",
   "import { SF_DRAFT_STATS } from '~/utils/superfamous/draftMatch'",
   'const query = new URLSearchParams(location.search)',
+  "import { sfNewLegacyRun, sfLegacyEvent } from '~/utils/superfamous/legacyRun'",
+  "import { sfNewLegacySave } from '~/utils/superfamous/legacySave'",
+  "import { sfCityCpuCommand, sfCityView } from '~/utils/superfamous/cityGame'",
+  "if (query.has('legacy-fixture') && !localStorage.getItem('kr-superfamous-legacy-v1')) { const save=sfNewLegacySave(432,'tech-fire'); const run=sfNewLegacyRun(save.seed,save.hero); const add=(event)=>{if(!sfLegacyEvent(run,event)) throw Error('Invalid Legacy fixture '+JSON.stringify(event)); save.events.push(event)}; while(run.game.match.phase!=='done'){for(let seat=0;seat<2;seat++)add({type:'command',seat,command:sfCityCpuCommand(sfCityView(run.game,seat),seat)});add({type:'resolve'});if(sfCityView(run.game,null).psychic.reading){for(let seat=0;seat<2;seat++){const command=sfCityCpuCommand(sfCityView(run.game,seat),seat);if(command)add({type:'command',seat,command})}add({type:'resolve'})}for(let seat=0;seat<2;seat++){for(let i=0;i<40;i++){const command=sfCityCpuCommand(sfCityView(run.game,seat),seat);if(!command)break;add({type:'command',seat,command})}}add({type:'advance'})}localStorage.setItem('kr-superfamous-legacy-v1',JSON.stringify(save)) }",
   "if (query.has('psychic')) { const seed = Array.from({length:1000}, (_,i)=>i).find(seed=>sfHandCandidates(sfStarterDeal(seed,2)[0]).includes('psychic-birthright')); const save = sfNewCitySave(seed,2,2); save.picks = ['psychic-birthright', sfHandCandidates(sfStarterDeal(seed,2)[1])[0]]; const game=sfCityFromPicks(save); const add=(event)=>{ if(!sfApplyCityEvent(game,event)) throw Error('Invalid psychic fixture '+JSON.stringify(event)); save.events.push(event) }; add({type:'command',seat:0,command:{type:'seal',allocations:[{id:'training',tokens:1,armor:0}]}}); add({type:'command',seat:1,command:{type:'seal',allocations:[]}}); add({type:'resolve'}); add({type:'command',seat:0,command:{type:'training',stat:SF_DRAFT_STATS.find(stat=>game.match.seats[0].stats[stat]===2)}}); add({type:'advance'}); add({type:'command',seat:0,command:{type:'seal',allocations:[{id:'training',tokens:1,armor:1}],readTarget:1}}); add({type:'command',seat:1,command:{type:'seal',allocations:[{id:'villain',tokens:1,armor:2}]}}); add({type:'resolve'}); localStorage.setItem('kr-superfamous-city-v2',JSON.stringify(save)) }",
-  "const app = createApp({ render: () => h(City, { seats: Number(query.get('seats')), humans: Number(query.get('humans')), reducedMotion: true }) })",
+  "const app = createApp({ render: () => h(City, { seats: Number(query.get('seats')), humans: Number(query.get('humans')), reducedMotion: true, legacy: query.has('legacy-fixture') }) })",
   'app.use(createPinia())',
   "app.component('SuperfamousCityBoard', Board)",
   "app.mount('#app')",
@@ -384,6 +388,17 @@ try {
         await page.getByTestId('superfamous-psychic-tokens').count(),
         0,
       )
+      const standardBefore = await save()
+      await page.goto('https://superfamous.test/?seats=2&humans=1&legacy-fixture=1')
+      const branch = page.getByTestId('superfamous-legacy-choice-spotlight')
+      await inside(branch, 'Legacy chapter choice')
+      await branch.click()
+      await inside(seal, 'Legacy second act bid')
+      await page.reload()
+      await inside(seal, 'Legacy resumed second act')
+      assert.match(await page.getByTestId('superfamous-city-versus').innerText(), /Act 2\/3/)
+      assert.deepEqual(await save(), standardBefore)
+      assert.deepEqual(errors, [])
       results.push({
         width,
         height,

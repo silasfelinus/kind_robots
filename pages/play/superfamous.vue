@@ -63,11 +63,13 @@ import { useSuperfamousStore } from '~/stores/superfamousStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { useSuperfamousMatchStore } from '~/stores/superfamousMatchStore'
 import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 import { useUserStore } from '~/stores/userStore'
 import { SF_MENU, SF_TEXT_SCALE } from '~/utils/superfamous/frontEnd'
 import { SF_AUDIO_KEY, SuperfamousSound } from '~/utils/superfamous/sound'
 
 const store = useSuperfamousStore()
+const quests = useQuestStore()
 const route = useRoute()
 const matchId = computed(() =>
   typeof route.query.match === 'string' &&

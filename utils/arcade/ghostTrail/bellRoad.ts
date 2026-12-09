@@ -5,11 +5,11 @@ import {
   type WorldMap,
 } from '../overworldGraph'
 import { ACTS, STAGES } from './campaign'
-import { BELL_SHRINES, shrineForSource } from './bellShrines'
+import { BELL_SHRINES, BELL_SPECIAL_ID, shrineForSource } from './bellShrines'
 
 /** Bell Road initially links the existing authored acts. Later region content
  * can add branches and secret exits without changing the traversal rules. */
-export const BELL_ROAD: WorldMap[] = STAGES.map((stage) => {
+const regions: WorldMap[] = STAGES.map((stage) => {
   const acts = ACTS.filter((act) => act.stage === stage.stage)
   const root: MapNode = {
     id: 'bell-road-' + stage.stage,
@@ -74,6 +74,41 @@ export const BELL_ROAD: WorldMap[] = STAGES.map((stage) => {
   }
 })
 
+const lastShrine = BELL_SHRINES.at(-1)!
+regions.at(-1)!.paths.push({
+  from: lastShrine.act.id,
+  to: BELL_SPECIAL_ID,
+  unlock: { node: lastShrine.act.id, exit: 'normal' },
+  requires: BELL_SHRINES.flatMap((shrine) => [
+    { node: shrine.source, exit: 'secret' as const },
+    { node: shrine.act.id, exit: 'normal' as const },
+  ]),
+  warp: 'up',
+})
+
+export const BELL_ROAD: WorldMap[] = [
+  ...regions,
+  {
+    world: STAGES.length + 1,
+    name: 'THE HUSH BETWEEN BELLS',
+    special: true,
+    plate: null,
+    clip: null,
+    nodes: [
+      {
+        id: BELL_SPECIAL_ID,
+        kind: 'special',
+        world: STAGES.length + 1,
+        name: 'LANTERN BETWEEN WORLDS',
+        stage: BELL_SPECIAL_ID,
+        x: 160,
+        y: 118,
+      },
+    ],
+    paths: [],
+  },
+]
+
 export const bellRoadGraph = createOverworldGraph(
   BELL_ROAD,
   'bell-road-1',
@@ -90,6 +125,7 @@ export type GhostRoadProgress = {
 const actIds = new Set([
   ...ACTS.map((act) => act.id),
   ...BELL_SHRINES.map((entry) => entry.act.id),
+  BELL_SPECIAL_ID,
 ])
 const secretSources = new Set(BELL_SHRINES.map((entry) => entry.source))
 const bounded = (value: unknown) =>

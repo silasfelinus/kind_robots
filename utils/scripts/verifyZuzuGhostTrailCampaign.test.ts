@@ -25,6 +25,7 @@ import {
   bellRoadGraph,
   readGhostRoadProgress,
 } from '../arcade/ghostTrail/bellRoad'
+import { BELL_SHRINES, BELL_SPECIAL_ID } from '../arcade/ghostTrail/bellShrines'
 import { FOES } from '../arcade/ghostTrail/foes'
 import { BOSSES } from '../arcade/ghostTrail/bosses'
 import { groundAt, memberId } from '../arcade/ghostTrail/world'
@@ -798,7 +799,7 @@ console.log(
 {
   const nodes = BELL_ROAD.flatMap((map) => map.nodes)
   assert.equal(
-    nodes.filter((node) => node.stage && node.kind !== 'bonus').length,
+    nodes.filter((node) => node.stage && node.kind !== 'bonus' && node.kind !== 'special').length,
     ACTS.length,
   )
   assert.equal(nodes.filter((node) => node.kind === 'bonus').length, 6)
@@ -998,7 +999,7 @@ console.log(
       .secretExits.length,
     0,
   )
-  for (const map of BELL_ROAD) {
+  for (const map of BELL_ROAD.filter((entry) => !entry.special)) {
     const secret = map.nodes.find((node) => node.secretExit)!
     const bonus = map.nodes.find((node) => node.kind === 'bonus')!
     assert.ok(secret && bonus, 'every region has a secret route')
@@ -1013,7 +1014,59 @@ console.log(
       true,
     )
   }
+
+  const shrineIds = BELL_SHRINES.map((entry) => entry.act.id)
+  const sources = BELL_SHRINES.map((entry) => entry.source)
+  const main = ACTS.map((act) => act.id)
+  const full = { done: [...main, ...shrineIds], secrets: sources }
+  assert.equal(
+    bellRoadGraph.nodeReachable(BELL_SPECIAL_ID, { done: main }),
+    false,
+  )
+  for (const id of shrineIds) {
+    assert.equal(
+      bellRoadGraph.nodeReachable(BELL_SPECIAL_ID, {
+        ...full,
+        done: full.done.filter((entry) => entry !== id),
+      }),
+      false,
+    )
+  }
+  assert.equal(
+    bellRoadGraph.nodeReachable(BELL_SPECIAL_ID, {
+      ...full,
+      secrets: sources.slice(0, -1),
+    }),
+    false,
+  )
+  assert.equal(bellRoadGraph.nodeReachable(BELL_SPECIAL_ID, full), true)
+  assert.equal(
+    bellRoadGraph.stepFrom(shrineIds.at(-1)!, 'up', full)?.to.id,
+    BELL_SPECIAL_ID,
+  )
+  assert.equal(
+    bellRoadGraph.stepFrom(BELL_SPECIAL_ID, 'down', full)?.to.id,
+    shrineIds.at(-1),
+  )
+  const frontier = ACTS.at(-1)!
+  const special = make({
+    ...game.save,
+    act: frontier.id,
+    road: { done: full.done, secretExits: sources, deaths: 0, ticks: 0 },
+  })
+  press(special, 'up')
+  special.roadNode = shrineIds.at(-1)!
+  press(special, 'up')
+  assert.equal(special.roadNode, BELL_SPECIAL_ID)
+  press(special, 'a')
+  assert.equal(special.act.id, BELL_SPECIAL_ID)
+  assert.ok(special.revisitAnchor)
+  assert.equal(special.scoreBoard, null)
+  special.actClear()
+  special.advance()
+  assert.equal(special.save?.act, frontier.id)
+  assert.ok(readSave(special.save)?.road?.done.includes(BELL_SPECIAL_ID))
 }
 console.log(
-  'Ghost Trail: six hidden shrine routes, relic-key exit, distinct clear flag and protected frontier',
+  'Ghost Trail: six hidden shrine routes, secret world, distinct clear flags and protected frontier',
 )

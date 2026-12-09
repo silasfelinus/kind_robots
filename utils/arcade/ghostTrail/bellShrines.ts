@@ -76,3 +76,79 @@ export const shrineForSource = (id: string) =>
   BELL_SHRINES.find((shrine) => shrine.source === id)
 export const shrineForNode = (id: string) =>
   BELL_SHRINES.find((shrine) => shrine.act.id === id)
+
+export const BELL_SPECIAL_ID = 'lantern-between-worlds'
+
+export const BELL_SPECIAL_ACT: Act = {
+  id: BELL_SPECIAL_ID,
+  stage: 6,
+  act: 0,
+  stageName: 'THE HUSH BETWEEN BELLS',
+  actName: 'LANTERN BETWEEN WORLDS',
+  theme: 'abbey',
+  length: 1840,
+  ground: [
+    [0, 380],
+    [428, 830],
+    [880, 1320],
+    [1370, 1920],
+  ],
+  ledges: [
+    { x: 335, y: 170, w: 64 },
+    { x: 390, y: 145, w: 70 },
+    { x: 780, y: 160, w: 70 },
+    { x: 835, y: 140, w: 78 },
+    { x: 1270, y: 165, w: 80 },
+    { x: 1330, y: 140, w: 80 },
+  ],
+  blocks: [
+    { x: 620, w: 30, h: 24, look: 'pillar' },
+    { x: 1120, w: 28, h: 18, look: 'stone' },
+    { x: 1580, w: 30, h: 24, look: 'pillar' },
+  ],
+  crates: [
+    { x: 120, holds: 'poncho' },
+    { x: 980, holds: 'heart' },
+    { x: 1500, holds: 'poncho' },
+  ],
+  encounters: [
+    {
+      id: 'first-bell',
+      at: 160,
+      squad: [{ kind: 'spirit', x: 260 }, { kind: 'hyena', x: 320 }],
+    },
+    {
+      id: 'second-bell',
+      at: 490,
+      squad: [{ kind: 'harpy', x: 680 }, { kind: 'imp', x: 730 }],
+    },
+    {
+      id: 'third-bell',
+      at: 910,
+      squad: [{ kind: 'drowned', x: 1100 }, { kind: 'shade', x: 1200 }],
+    },
+    {
+      id: 'last-bell',
+      at: 1410,
+      squad: [
+        { kind: 'shade', x: 1560 },
+        { kind: 'harpy', x: 1680, delay: 40 },
+        { kind: 'spirit', x: 1750, delay: 75 },
+      ],
+    },
+  ],
+  checkpoints: [40, 950],
+  secrets: [],
+  ambient: [],
+  seconds: 180,
+  intro: [
+    'SIX SHRINES RING AS ONE.',
+    'CROSS THE ROAD BETWEEN WORLDS.',
+    'THE TRAIL WILL REMEMBER.',
+  ],
+}
+
+export const optionalBellRoomForNode = (id: string) =>
+  id === BELL_SPECIAL_ID
+    ? { source: BELL_SHRINES.at(-1)!.source, act: BELL_SPECIAL_ACT }
+    : shrineForNode(id)

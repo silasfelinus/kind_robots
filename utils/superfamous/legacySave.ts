@@ -1,5 +1,6 @@
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import { SF_NPC_DECK } from './deck'
+import { SF_POWER_LEVELS, type SfPowerLevel } from './powers'
 import {
   sfParseCityEvent,
   sfValidateCityDraft,
@@ -12,6 +13,7 @@ import {
   sfLegacyEvent,
   sfNewLegacyRun,
   sfLegacyRecruitTeam,
+  sfLegacyDiscoverPower,
   sfLegacyInvestTeam,
   sfLegacyTeamBudget,
   type SfLegacyNodeId,
@@ -27,6 +29,7 @@ export type SfLegacySaveEvent =
   | { type: 'chapter'; node: SfLegacyNodeId }
   | { type: 'team-recruit'; npc: SignaturePowerId }
   | { type: 'team-invest' }
+  | { type: 'power-discover'; identity: SignaturePowerId; tier: SfPowerLevel }
 
 export interface SfLegacySave {
   version: 1
@@ -58,6 +61,13 @@ export function sfParseLegacyEvent(value: unknown): SfLegacySaveEvent | null {
       ? { type: 'team-recruit', npc: npc.signature }
       : null
   }
+  if (object(value) && value.type === 'power-discover') {
+    const npc = SF_NPC_DECK.find((entry) => entry.signature === value.identity)
+    const tier = SF_POWER_LEVELS.find((level) => level === value.tier)
+    return npc && tier && Object.keys(value).length === 3
+      ? { type: 'power-discover', identity: npc.signature, tier }
+      : null
+  }
   if (object(value) && value.type === 'team-invest')
     return Object.keys(value).length === 1 ? { type: 'team-invest' } : null
   return sfParseCityEvent(value, 2)
@@ -69,6 +79,8 @@ export function sfApplyLegacySaveEvent(
 ) {
   if (event.type === 'team-recruit') return sfLegacyRecruitTeam(run, event.npc)
   if (event.type === 'team-invest') return sfLegacyInvestTeam(run)
+  if (event.type === 'power-discover')
+    return sfLegacyDiscoverPower(run, event.identity, event.tier)
   return event.type === 'chapter'
     ? sfLegacyChoose(run, event.node)
     : sfLegacyEvent(run, event)

@@ -698,20 +698,38 @@
           <p class="sf-caps">
             Choose the next act · your powers and cast carry forward
           </p>
-          <button
-            v-if="legacyView.teamCandidates.length"
-            class="sf-ghost self-center"
-            type="button"
-            @click="showTeam = !showTeam"
-          >
-            {{
-              showTeam
-                ? 'Back to chapter choices'
-                : 'Recruit a Super Team member'
-            }}
-          </button>
+          <div class="flex flex-wrap justify-center gap-1">
+            <button
+              v-if="legacyView.teamCandidates.length"
+              class="sf-ghost self-center"
+              type="button"
+              @click="toggleLegacyTeam"
+            >
+              {{
+                showTeam
+                  ? 'Back to chapter choices'
+                  : 'Recruit a Super Team member'
+              }}
+            </button>
+            <button
+              v-if="legacyView.powerCandidates.length"
+              class="sf-ghost"
+              type="button"
+              @click="toggleLegacyPower"
+            >
+              {{ showPower ? 'Back to chapter choices' : 'Discover a power' }}
+            </button>
+          </div>
           <KrChoiceHand
-            v-if="showTeam && legacyView.teamCandidates.length"
+            v-if="showPower && legacyView.powerCandidates.length"
+            :choices="legacyPowerChoices"
+            :deal-key="legacyView.node + '-power'"
+            :animate="!props.reducedMotion"
+            testid-prefix="superfamous-legacy-power"
+            @play="discoverLegacyPower($event.id)"
+          />
+          <KrChoiceHand
+            v-else-if="showTeam && legacyView.teamCandidates.length"
             :choices="teamChoices"
             :deal-key="legacyView.node + '-team'"
             :animate="!props.reducedMotion"
@@ -969,6 +987,16 @@ const emit = defineEmits<{ exit: [] }>()
 const legacyStore = useSuperfamousLegacyStore()
 const legacyView = computed(() => (props.legacy ? legacyStore.view : null))
 const showTeam = ref(false)
+const showPower = ref(false)
+const legacyPowerChoices = computed(() =>
+  (legacyView.value?.powerCandidates ?? []).map((choice) => ({
+    id: choice.identity,
+    label: choice.title,
+    chip: 'Tier ' + choice.tier,
+    image: art.formArt(choice.identity, choice.tier, 'hero').url,
+    details: [choice.text, 'Replaces the native signature at this tier.'],
+  })),
+)
 const teamChoices = computed(() =>
   (legacyView.value?.teamCandidates ?? []).map(({ npc, text }) => ({
     id: npc,
@@ -1228,6 +1256,30 @@ function investTeam() {
   if (legacyStore.apply({ type: 'team-invest' })) {
     city.value = legacyStore.snapshot()
     save()
+  }
+}
+function toggleLegacyTeam() {
+  showTeam.value = !showTeam.value
+  showPower.value = false
+}
+function toggleLegacyPower() {
+  showPower.value = !showPower.value
+  showTeam.value = false
+}
+function discoverLegacyPower(id: string) {
+  const choice = legacyView.value?.powerCandidates.find(
+    (entry) => entry.identity === id,
+  )
+  if (!choice) return
+  if (
+    legacyStore.apply({
+      type: 'power-discover',
+      identity: choice.identity,
+      tier: choice.tier,
+    })
+  ) {
+    city.value = legacyStore.snapshot()
+    showPower.value = false
   }
 }
 function recruitTeam(id: string) {
@@ -1524,6 +1576,7 @@ function leave() {
 }
 function chooseChapter(id: string) {
   showTeam.value = false
+  showPower.value = false
   const node = SF_LEGACY_NODES.find((entry) => entry.id === id)
   if (
     !props.legacy ||

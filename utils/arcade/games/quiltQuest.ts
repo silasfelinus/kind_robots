@@ -487,6 +487,11 @@ class QuiltQuest implements ArcadeGameInstance {
   private campaign = false
   private readonly seats: number
   private coop = false
+  private war = false
+  private warTicks = 0
+  private warOwners = new Uint8Array(COLS * ROWS)
+  private warCounts = [0, 0]
+  private warWinner: 0 | 1 | 2 | null = null
   private partnerActive = false
   private partner: NeedleState | null = null
   private relays = 0
@@ -626,6 +631,7 @@ class QuiltQuest implements ArcadeGameInstance {
   }
 
   private startDaily(day = brickDailyDate()) {
+    this.war = false
     this.coop = false
     this.partner = null
     const plan = dailyQuiltPlan(day)
@@ -681,7 +687,7 @@ class QuiltQuest implements ArcadeGameInstance {
         this.medalPage = (this.medalPage + 5) % 6
       return
     }
-    const count = this.seats === 2 ? 6 : 5
+    const count = this.seats === 2 ? 7 : 5
     if (input.pressed.down || input.pressed.right)
       this.cursor = (this.cursor + 1) % count
     else if (input.pressed.up || input.pressed.left)
@@ -690,6 +696,7 @@ class QuiltQuest implements ArcadeGameInstance {
       if (this.cursor === 2) this.menu = 'gallery'
       else if (this.cursor === 3) this.startDaily()
       else if (this.cursor === 5 && this.seats === 2) this.startCoop()
+      else if (this.cursor === 6 && this.seats === 2) this.startWar()
       else if (this.cursor === 4) {
         this.medalPage = 0
         this.menu = 'medals'
@@ -717,6 +724,7 @@ class QuiltQuest implements ArcadeGameInstance {
   }
 
   private startCampaign() {
+    this.war = false
     this.coop = false
     this.partner = null
     this.campaign = true
@@ -1091,8 +1099,23 @@ class QuiltQuest implements ArcadeGameInstance {
     }
   }
 
+  private startWar() {
+    if (this.seats !== 2) return
+    this.startCoop()
+    this.war = true
+    this.warTicks = 120 * 60
+    this.warCounts = [0, 0]
+    this.warOwners.fill(0)
+    this.warWinner = null
+    // In War, tangles are the only opposing hazard; no shared power-ups or sparks.
+    this.buttons = []
+    this.sparks = []
+    this.banner = { text: 'QUILT WAR', sub: 'MOST CLOTH WINS', sub2: 'HERD TANGLES, NOT NEEDLES', ticks: 120 }
+  }
+
   private startCoop() {
     if (this.seats !== 2) return
+    this.war = false
     this.coop = true
     this.campaign = false
     this.dailyDay = null
@@ -1168,7 +1191,7 @@ class QuiltQuest implements ArcadeGameInstance {
     const controls = this.demo ? this.demoInput() : input
     if (this.clear > 0) {
       if (--this.clear === 0) {
-        if (this.dailyDay) {
+        if (this.dailyDay || this.war) {
           this.over = true
           return
         }
@@ -1194,10 +1217,22 @@ class QuiltQuest implements ArcadeGameInstance {
       return
     }
     this.blockTicks++
+    if (this.war && --this.warTicks <= 0) {
+      this.finishWar()
+      return
+    }
     this.tickPowers()
-    this.movePlayer(controls)
-    if (this.coop && players?.[1] && !this.dead && !this.clear)
-      this.withPartner(() => this.movePlayer(players[1]!))
+    const second = () => {
+      if (this.coop && players?.[1] && !this.dead && !this.clear)
+        this.withPartner(() => this.movePlayer(players[1]!))
+    }
+    if (this.war && this.tick % 2 === 0) {
+      second()
+      if (!this.clear) this.movePlayer(controls)
+    } else {
+      this.movePlayer(controls)
+      second()
+    }
     if (
       this.campaign &&
       this.level === QUILT_STORY_END &&
@@ -1218,13 +1253,13 @@ class QuiltQuest implements ArcadeGameInstance {
     this.updateFuse()
     if (this.coop && !this.dead) this.withPartner(() => this.updateFuse())
     if (this.dead > 0) return
-    this.updateClock()
+    if (!this.war) this.updateClock()
     // A Pause Pin holds every foe still.
     if (this.pausePin > 0) return
     this.updateKnot()
     const hazards = () => {
       this.moveTangles()
-      if (!this.dead) this.moveSparks()
+      if (!this.dead && !this.war) this.moveSparks()
     }
     if (this.coop && !this.drawing && this.partner?.drawing)
       this.withPartner(hazards)
@@ -1277,7 +1312,7 @@ class QuiltQuest implements ArcadeGameInstance {
     }
     if (next === OPEN) this.stepInto(nc, nr)
     else if (next === EDGE) this.closeStitch(nc, nr)
-    else if (next === TRAIL && this.coop) this.relay(nc, nr)
+    else if (next === TRAIL && this.coop && !this.war) this.relay(nc, nr)
   }
 
   /** Joining the other needle's thread completes one continuous edge-to-edge seam. */
@@ -1385,7 +1420,8 @@ class QuiltQuest implements ArcadeGameInstance {
     const featureHidden = this.featureCells.every(unrevealed)
     for (const t of this.trail) this.cells[this.idx(t.c, t.r)] = EDGE
     // Everything the big tangles can still reach stays open.
-    const reach = this.flood(this.tangles.flatMap((t) => this.foeSeeds(t)))
+    const rivalSeeds = this.war ? unfinished.map((point) => this.idx(point.c, point.r)) : []
+    const reach = this.flood([...this.tangles.flatMap((t) => this.foeSeeds(t)), ...rivalSeeds])
     const twins = this.tangles.filter((t) => t.twin)
     let split = false
     if (twins.length === 2) {
@@ -1458,6 +1494,15 @@ class QuiltQuest implements ArcadeGameInstance {
         }
       }
     const before = this.claimed
+    if (this.war) {
+      const owner = this.partnerActive ? 2 : 1
+      for (let i = 0; i < this.cells.length; i++) {
+        if (this.cloth[i] && !this.warOwners[i] && (this.cells[i] === FILLED || this.cells[i] === EDGE)) {
+          this.warOwners[i] = owner
+          this.warCounts[owner - 1]!++
+        }
+      }
+    }
     this.recount()
     const cx = OX + this.c * CELL
     const cy = OY + this.r * CELL
@@ -1577,6 +1622,8 @@ class QuiltQuest implements ArcadeGameInstance {
       this.bossPhase =
         6 - this.tanglets.filter((t) => t.kind === 'grand').length
       if (this.bossPhase === 6) this.quiltDone(false)
+    } else if (this.war) {
+      if (this.claimed >= this.target) this.finishWar()
     } else if (split) this.quiltDone(true)
     else if (this.claimed >= this.target) this.quiltDone(false)
     else if (this.claimed - before >= 15)
@@ -1726,6 +1773,30 @@ class QuiltQuest implements ArcadeGameInstance {
   }
 
   /** The quilt is done: by reaching the target, or at once by splitting the twins apart. */
+  private finishWar() {
+    if (this.warWinner !== null) return
+    this.warWinner = this.warCounts[0]! === this.warCounts[1]! ? 0 : this.warCounts[0]! > this.warCounts[1]! ? 1 : 2
+    const clean = () => {
+      for (const point of this.trail) if (this.cell(point.c, point.r) === TRAIL) this.cells[this.idx(point.c, point.r)] = OPEN
+      const at = this.nearestEdge(this.c, this.r)
+      this.c = at.c
+      this.r = at.r
+      this.drawing = false
+      this.trail = []
+      this.fuse = -1
+    }
+    clean()
+    this.withPartner(clean)
+    this.clear = CLEAR_TICKS
+    this.banner = { text: this.warWinner === 0 ? 'DRAW!' : 'PLAYER ' + this.warWinner + ' WINS!', sub: 'P1 ' + this.warShare(0) + '%  P2 ' + this.warShare(1) + '%', ticks: CLEAR_TICKS }
+    this.earn('quilt-war')
+    this.sound.play('level')
+  }
+
+  private warShare(seat: number) {
+    return Math.floor(this.warCounts[seat]! * 100 / this.clothTotal)
+  }
+
   private quiltDone(split: boolean) {
     const over = Math.max(0, Math.floor(this.claimed - this.target))
     const bonus = Math.round((1000 * this.level + over * 1000) * this.mult)
@@ -2103,6 +2174,21 @@ class QuiltQuest implements ArcadeGameInstance {
         t.vx = Math.cos(angle) * speed
         t.vy = Math.sin(angle) * speed
       }
+      // A needle near a tangle can herd it away, but touching a rival thread never attacks it.
+      if (this.war && !t.small) {
+        const needles = [{ c: this.c, r: this.r }, ...(this.partner ? [this.partner] : [])]
+        for (const needle of needles) {
+          const dx = t.x - needle.c, dy = t.y - needle.r
+          const distance = Math.hypot(dx, dy)
+          if (distance > 0.1 && distance < 8) {
+            const speed = Math.max(0.25, Math.hypot(t.vx, t.vy))
+            const vx = t.vx + dx / distance * 0.12, vy = t.vy + dy / distance * 0.12
+            const length = Math.hypot(vx, vy) || 1
+            t.vx = vx / length * speed
+            t.vy = vy / length * speed
+          }
+        }
+      }
       // Wander a little (tanglets fidget more).
       if (this.rng() < (t.small ? 0.04 : 0.02)) {
         const a = Math.atan2(t.vy, t.vx) + (this.rng() - 0.5) * 1.2
@@ -2142,6 +2228,13 @@ class QuiltQuest implements ArcadeGameInstance {
       ) {
         this.snap('YARN SERPENT SWEEP')
         return
+      }
+      // In War, only the touched needle loses its thread, never the rival's.
+      if (this.war) {
+        const touches = (points: ReadonlyArray<{ c: number; r: number }>) => points.slice(1).some((point) => Math.abs(point.c - t.x) <= (t.small ? 1 : 2) && Math.abs(point.r - t.y) <= (t.small ? 1 : 2))
+        if (this.drawing && touches(this.trail)) this.snap('TANGLE SNAGGED THREAD')
+        if (this.partner?.drawing && touches(this.partner.trail)) this.withPartner(() => this.snap('TANGLE SNAGGED THREAD'))
+        continue
       }
       // Brushing the thread snaps it (a tanglet has to touch it).
       if (this.drawing) {
@@ -2258,6 +2351,22 @@ class QuiltQuest implements ArcadeGameInstance {
 
   private snap(why: string) {
     this.snapped = true
+    if (this.war) {
+      const start = this.trail[0]
+      for (const point of this.trail) if (this.cell(point.c, point.r) === TRAIL) this.cells[this.idx(point.c, point.r)] = OPEN
+      const at = this.nearestEdge(start?.c ?? this.c, start?.r ?? this.r)
+      this.c = at.c
+      this.r = at.r
+      this.trail = []
+      this.drawing = false
+      this.clinging = false
+      this.fuse = -1
+      this.still = 0
+      this.moveTimer = 90
+      this.banner = { text: 'P' + (this.partnerActive ? '2' : '1') + ' THREAD SNAPPED', sub: why, ticks: 60 }
+      this.sound.play('die')
+      return
+    }
     // A thimble forgives the snap: the thread is lost, the needle isn't.
     const saved = this.thimbles > 0
     if (saved) this.thimbles--
@@ -2746,12 +2855,12 @@ class QuiltQuest implements ArcadeGameInstance {
       'HEIRLOOM GALLERY',
       'DAILY QUILT',
       'MEDAL BOARD',
-      ...(this.seats === 2 ? ['TWO NEEDLES CO-OP'] : []),
+      ...(this.seats === 2 ? ['TWO NEEDLES CO-OP', 'QUILT WAR'] : []),
     ]
     entries.forEach((name, i) => {
-      const y = 38 + i * (this.seats === 2 ? 29 : 35)
-      hudPanel(g, 12, y, W - 24, this.seats === 2 ? 27 : 31)
-      drawText(g, (i === this.cursor ? '> ' : '') + name, W / 2, y + 8, {
+      const y = 34 + i * (this.seats === 2 ? 26 : 35)
+      hudPanel(g, 12, y, W - 24, this.seats === 2 ? 24 : 31)
+      drawText(g, (i === this.cursor ? '> ' : '') + name, W / 2, y + 5, {
         align: 'center',
         color: i === this.cursor ? RAMPS.gold[4] : RAMPS.steel[3],
       })
@@ -2770,8 +2879,8 @@ class QuiltQuest implements ArcadeGameInstance {
                 ? brickDailyDate() + ' UTC'
                 : i === 4
                   ? '90% / CLEAN / SWIFT'
-                  : 'JOIN THREADS FOR A BONUS'
-      drawText(g, detail, W / 2, y + 17, {
+                  : i === 5 ? 'JOIN THREADS FOR A BONUS' : 'MOST CLOTH WINS'
+      drawText(g, detail, W / 2, y + 15, {
         align: 'center',
         color: RAMPS.teal[3],
       })
@@ -3184,6 +3293,15 @@ class QuiltQuest implements ArcadeGameInstance {
     const patch = this.colors[i]!
     const picture = pictureInk(this.picture[i]!)
     const grand = this.grandFabrics[i]!
+    const owner = this.war ? this.warOwners[i] : 0
+    if (owner) {
+      const ramp = owner === 1 ? RAMPS.gold : RAMPS.teal
+      k.fillStyle = ramp[picture?.shade ?? 2]
+      k.fillRect(px, py, CELL, CELL)
+      k.fillStyle = ramp[4]
+      if (owner === 1 ? (x + y) % 2 === 0 : x % 2 === 0) k.fillRect(px + 1, py + 1, 2, 1)
+      return
+    }
     const ink = grand
       ? { fabric: grand - 1, shade: picture?.shade ?? 2 }
       : picture
@@ -3455,7 +3573,7 @@ class QuiltQuest implements ArcadeGameInstance {
 
   private renderHud(g: CanvasRenderingContext2D) {
     hudPanel(g, 3, 2, 80, 22)
-    drawText(g, String(this.score).padStart(6, '0'), 8, 6, {
+    drawText(g, this.war ? 'P1 ' + this.warShare(0) + '%' : String(this.score).padStart(6, '0'), 8, 6, {
       scale: 2,
       color: RAMPS.gold[3],
       shadow: INK,
@@ -3516,16 +3634,16 @@ class QuiltQuest implements ArcadeGameInstance {
       },
     )
     hudPanel(g, 173, 2, 80, 22)
-    drawText(g, `HI ${Math.max(this.hiScore, this.score)}`, W - 8, 5, {
+    drawText(g, this.war ? 'P2 ' + this.warShare(1) + '%' : `HI ${Math.max(this.hiScore, this.score)}`, W - 8, 5, {
       align: 'right',
       color: RAMPS.pink[3],
       outline: INK,
     })
-    drawText(g, this.dailyDay ? 'DAILY' : `QUILT ${this.level}`, 178, 15, {
+    drawText(g, this.war ? Math.ceil(this.warTicks / 60) + 'S LEFT' : this.dailyDay ? 'DAILY' : `QUILT ${this.level}`, 178, 15, {
       color: RAMPS.teal[3],
       outline: INK,
     })
-    for (let i = 0; i < Math.min(this.lives - 1, 4); i++)
+    for (let i = 0; !this.war && i < Math.min(this.lives - 1, 4); i++)
       drawSprite(g, SPARE_NEEDLE, W - 14 - i * 7, 14, { anchor: 'topleft' })
     this.renderStatus(g)
     if (this.banner) {
@@ -3563,7 +3681,8 @@ class QuiltQuest implements ArcadeGameInstance {
   /** Chips along the bottom of the cloth: the multiplier, thimbles and running power-ups. */
   private renderStatus(g: CanvasRenderingContext2D) {
     const chips: Array<{ text: string; ramp: Ramp }> = []
-    if (this.coop)
+    if (this.war) chips.push({ text: 'QUILT WAR', ramp: RAMPS.teal })
+    else if (this.coop)
       chips.push({ text: 'CO-OP R' + this.relays, ramp: RAMPS.teal })
     if (this.campaign && campaignBlock(this.level)?.wind)
       chips.push({

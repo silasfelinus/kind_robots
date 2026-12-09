@@ -119,12 +119,14 @@ try {
       width,
       height,
       seats: 2,
+      storage: { 'kr-arcade-prefs': { players: { 'quilt-quest': 2 } } },
     })
     try {
       await coop.page.keyboard.press('Enter')
       await coop.page.waitForFunction(() =>
         window.__quilts?.some((e) => !e.demo),
       )
+      await coop.page.waitForFunction(() => window.__quilts.filter((e) => !e.demo).at(-1).game.seats === 2)
       await coop.page.evaluate(() => {
         const game = window.__quilts.filter((e) => !e.demo).at(-1).game
         game.startCoop()
@@ -150,6 +152,13 @@ try {
         await canvas.screenshot({
           path: path.join(shots, 'two-needles-' + width + '.png'),
         })
+      await coop.page.evaluate(() => {
+        const game = window.__quilts.filter((e) => !e.demo).at(-1).game
+        game.startWar()
+        game.banner = null
+      })
+      assert.equal(await coop.page.evaluate(() => window.__quilts.filter((e) => !e.demo).at(-1).game.war), true)
+      if (shots) await canvas.screenshot({ path: path.join(shots, 'quilt-war-' + width + '.png') })
       assert.deepEqual(coop.errors, [])
     } finally {
       await coop.context.close()

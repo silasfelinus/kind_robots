@@ -5,8 +5,11 @@
 // different channels from each other". utils/channelLauncher.ts holds the
 // rules; this checks them and that channel-select.vue renders through them.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
-import { resolveNavigationArtwork } from '../navigationArtworkFallback.js'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import {
+  CHANNEL_ARTWORK_FALLBACKS,
+  resolveNavigationArtwork,
+} from '../navigationArtworkFallback.js'
 
 import {
   channelAtScroll,
@@ -197,6 +200,58 @@ assert.equal(
   ),
   '',
 )
+
+// Every repo-owned launcher image must ship in public/. /images/** is
+// git-ignored and served from the media host, /api/** is generated at runtime
+// and absolute URLs are remote, so those are out of scope for this file check.
+function channelContentFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = `${dir}/${entry.name}`
+    if (entry.isDirectory()) return channelContentFiles(path)
+    return entry.name.endsWith('.md') ? [path] : []
+  })
+}
+function isRepoOwnedArtwork(path: string): boolean {
+  return (
+    path.startsWith('/') &&
+    !path.startsWith('//') &&
+    !path.startsWith('/images/') &&
+    !path.startsWith('/api/')
+  )
+}
+assert.equal(isRepoOwnedArtwork('/arcade/link-preview.webp'), true)
+assert.equal(isRepoOwnedArtwork('/images/botcafe.webp'), false)
+assert.equal(isRepoOwnedArtwork('/api/deepheart/art/1'), false)
+assert.equal(isRepoOwnedArtwork('https://example.com/a.webp'), false)
+
+const missingArtwork: string[] = []
+let checkedArtwork = 0
+for (const file of channelContentFiles('content/channels')) {
+  const source = readFileSync(file, 'utf8')
+  for (const match of source.matchAll(
+    /^\s*(?:image|titleArt):\s*['"]?([^'"\s#]+)['"]?\s*$/gm,
+  )) {
+    const path = match[1]!
+    if (!isRepoOwnedArtwork(path)) continue
+    checkedArtwork += 1
+    if (!existsSync(`public${path}`)) missingArtwork.push(`${file}: ${path}`)
+  }
+}
+assert.ok(checkedArtwork > 0, 'channel content declares repo-owned artwork')
+assert.deepEqual(
+  missingArtwork,
+  [],
+  'every repo-owned channel image/titleArt path resolves to a public/ file',
+)
+for (const fallback of Object.values(CHANNEL_ARTWORK_FALLBACKS).concat(
+  '/arcade/link-preview.webp',
+)) {
+  if (!isRepoOwnedArtwork(fallback)) continue
+  assert.ok(
+    existsSync(`public${fallback}`),
+    `navigation fallback ${fallback} resolves to a public/ file`,
+  )
+}
 
 const launcher = readFileSync(
   'components/navigation/channel-select.vue',

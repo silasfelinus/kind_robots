@@ -9,6 +9,8 @@ import {
 import { gameSaveBySlug } from '../gameSaves/registry'
 import {
   sfLegacyChoose,
+  sfLegacyDiscoverPower,
+  sfLegacyPowerCandidates,
   sfLegacyChapterStory,
   sfLegacyEvent,
   sfLegacyView,
@@ -987,3 +989,48 @@ assert.ok(
 )
 assert.equal(sfNewLegacyRun(432, legacyHero).team, undefined)
 console.log('Superfamous Legacy team reservation, progression and replay: OK')
+
+const powerRun = sfNewLegacyRun(432, legacyHero)
+const powerSave = sfNewLegacySave(432, legacyHero)
+assert.deepEqual(sfLegacyPowerCandidates(powerRun), [])
+assert.equal(sfLegacyDiscoverPower(powerRun, legacyHero, 3), false)
+playLegacyChapter(powerRun, powerSave)
+const offers = sfLegacyPowerCandidates(powerRun)
+if (offers.length) {
+  const choice = offers[0]!
+  const discovered = sfAppendLegacySave(powerSave, powerRun, {
+    type: 'power-discover',
+    identity: choice.identity,
+    tier: choice.tier,
+  })!
+  assert.ok(discovered)
+  assert.deepEqual(sfLegacyPowerCandidates(discovered.run), [])
+  assert.equal(
+    sfAppendLegacySave(discovered.save, discovered.run, {
+      type: 'power-discover',
+      identity: choice.identity,
+      tier: choice.tier,
+    }),
+    null,
+  )
+  const next = sfAppendLegacySave(discovered.save, discovered.run, {
+    type: 'chapter',
+    node: 'spotlight',
+  })!
+  assert.equal(
+    next.run.game.match.signatureSlots.active[0]?.[choice.tier],
+    choice.identity,
+  )
+  assert.deepEqual(sfParseLegacySave(JSON.stringify(next.save))?.run, next.run)
+}
+const unlocked = structuredClone(powerRun)
+unlocked.game.match.seats[0]!.form = 3
+unlocked.game.match.signatureSlots.active[0] = {}
+const offered = sfLegacyPowerCandidates(unlocked)
+assert.ok(offered.length > 0 && offered.length <= 3)
+assert.ok(offered.every((choice) => choice.tier === 3))
+assert.equal(sfLegacyDiscoverPower(unlocked, legacyHero, 3), false)
+assert.ok(sfLegacyDiscoverPower(unlocked, offered[0]!.identity, 3))
+assert.deepEqual(sfLegacyPowerCandidates(unlocked), [])
+assert.equal(sfLegacyDiscoverPower(unlocked, offered[0]!.identity, 3), false)
+console.log('Superfamous Legacy inter-act power discovery: OK')

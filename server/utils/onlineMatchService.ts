@@ -213,7 +213,32 @@ export function onlineMatchService(
   resolve: ResolveRules,
   resolveDeck?: (user: number, selection: DeckSelection) => Promise<string[]>,
   notify?: (notice: ChessMatchNotice) => Promise<void>,
+  now: () => number = Date.now,
 ) {
+  // Ephemeral, process-local presence is deliberately separate from the
+  // durable match/CAS revision. Missing evidence means "not seen recently",
+  // not proof that a player is offline (restart, background tab or other node).
+  const leases = new Map<string, number>()
+  const leaseMs = 15000
+  const maxLeases = 8192
+  function livePresence(match: OnlineMatch, user: number) {
+    const seat = member(match, user)!
+    const time = now()
+    for (const [key, expires] of leases) if (expires <= time) leases.delete(key)
+    const ownKey = match.id + ':' + seat.id
+    leases.delete(ownKey)
+    if (leases.size >= maxLeases) {
+      const oldest = leases.keys().next().value
+      if (oldest !== undefined) leases.delete(oldest)
+    }
+    leases.set(ownKey, time + leaseMs)
+    return match.config.seats
+      .filter((other) => other.id !== seat.id && other.kind === 'human')
+      .map((other) => ({
+        seatId: other.id,
+        recent: (leases.get(match.id + ':' + other.id) ?? 0) > time,
+      }))
+  }
   async function notice(
     match: OnlineMatch,
     actor: number,
@@ -304,9 +329,17 @@ export function onlineMatchService(
     await notice(match, owner, 'invite')
     return projection({ revision: 0, match }, owner, resolve)
   }
-  async function get(id: string, user: number, since = 0) {
+  async function get(id: string, user: number, since = 0, live = false) {
     if (!Number.isSafeInteger(since) || since < 0) return fail('invalid')
-    return projection(await load(id, user), user, resolve, since)
+    const row = await load(id, user)
+    const view = projection(row, user, resolve, since)
+    if (
+      live &&
+      row.match.game.startsWith('checkmate-chaos-') &&
+      (row.match.status === 'lobby' || row.match.status === 'playing')
+    )
+      return { ...view, presence: livePresence(row.match, user) }
+    return view
   }
   async function list(user: number) {
     return (await store.list(user))

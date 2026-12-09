@@ -4,6 +4,8 @@ import { sfApplyCityEvent, type SfCityEvent } from './citySave'
 import { sfAdvanceRelationships } from './cityRelationships'
 import { SF_NPC_DECK, sfNpc } from './deck'
 import { sfPrepareVillainIncident } from './draftVillain'
+import { sfExecutableSignatures } from './signatureDiscovery'
+import { sfPowerLine, type SfPowerLevel } from './powers'
 import {
   SF_DRAFT_ROLES,
   sfDraftInvestmentError,
@@ -86,6 +88,7 @@ export interface SfLegacyRun {
   chapters: SfLegacyReceipt[]
   game: SfCityGame
   ending: SfLegacyEnding | null
+  discoveryNode?: SfLegacyNodeId
   team?: SfLegacyTeamMember
   teamUsed?: SfLegacyTeamUsage
   teamReceipt?: {
@@ -177,6 +180,56 @@ export function sfNewLegacyRun(
     game: chapterGame(seed, hero, nodeFor('opening')),
     ending: null,
   }
+}
+
+export function sfLegacyPowerCandidates(run: SfLegacyRun) {
+  const { match } = run.game
+  if (
+    run.ending ||
+    match.phase !== 'done' ||
+    !nodeFor(run.node).next.length ||
+    run.discoveryNode === run.node
+  )
+    return []
+  const player = match.seats[0]!
+  const tier = ([3, 2] as const).find(
+    (level) => level <= player.form && !match.signatureSlots.active[0]?.[level],
+  )
+  if (!tier) return []
+  const executable = sfExecutableSignatures()
+  return match.cast.deck
+    .filter(
+      (identity) =>
+        executable.some(
+          (entry) => entry.identity === identity && entry.tier === tier,
+        ) && !match.signatureSlots.active.some((row) => row[tier] === identity),
+    )
+    .slice(0, 3)
+    .map((identity) => {
+      const power = sfPowerLine(identity)[tier - 1]!
+      return {
+        identity,
+        tier,
+        title: power.name,
+        text: power[match.bidFaces[0] ?? 'hero'],
+      }
+    })
+}
+
+export function sfLegacyDiscoverPower(
+  run: SfLegacyRun,
+  identity: SignaturePowerId,
+  tier: SfPowerLevel,
+): boolean {
+  if (
+    !sfLegacyPowerCandidates(run).some(
+      (choice) => choice.identity === identity && choice.tier === tier,
+    )
+  )
+    return false
+  run.game.match.signatureSlots.active[0]![tier] = identity
+  run.discoveryNode = run.node
+  return true
 }
 
 function reserveTeam(game: SfCityGame, npc: SignaturePowerId) {
@@ -373,6 +426,7 @@ export function sfLegacyView(run: SfLegacyRun) {
           ),
         }
       : null,
+    powerCandidates: sfLegacyPowerCandidates(run),
     teamBudget: sfLegacyTeamBudget(run),
     teamCandidates: sfLegacyTeamCandidates(run).map((npc) => ({
       npc,

@@ -97,7 +97,7 @@ export const V6_STAPLES: Readonly<Record<CrewClass, V6Card>> = {
     'attack',
     2,
   ),
-  support: card('v6-purse', 'Crew Purse', 'coin', 2, face('coin'), 'gold', 1),
+  support: card('v6-purse', 'Crew Purse', 'coin', 2, face('coin'), 'gold', 2),
   wildcard: card(
     'v6-quick-scout',
     'Quick Scout',
@@ -243,9 +243,9 @@ const merchantRows: readonly MerchantRow[] = [
   ['siren-song', 'Siren Song', 'spell', 4, 'song', 'attack', 4, 0, 0],
   ['oath', 'Oath of Return', 'spell', 3, 'oath', 'guard', 4, 0, 0],
   ['steady-breath', 'Steady Breath', 'spell', 2, 'focus', 'actions', 2, 0, 0],
-  ['grave-lantern', 'Grave Lantern', 'gear', 3, 'lantern', 'attack', 2, 2, 1],
-  ['old-buckler', 'Old Buckler', 'gear', 2, 'ward', 'guard', 2, 1, 1],
-  ['tide-ward', 'Tide Ward', 'gear', 4, 'tideward', 'guard', 4, 2, 2],
+  ['grave-lantern', 'Grave Lantern', 'gear', 3, 'lantern', 'attack', 2, 2, 2],
+  ['old-buckler', 'Old Buckler', 'gear', 2, 'ward', 'guard', 2, 1, 2],
+  ['tide-ward', 'Tide Ward', 'gear', 4, 'tideward', 'guard', 4, 2, 3],
   [
     'drowned-harpoon',
     'Drowned Harpoon',
@@ -255,10 +255,10 @@ const merchantRows: readonly MerchantRow[] = [
     'attack',
     4,
     3,
-    2,
+    3,
   ],
-  ['basalt-wall', 'Basalt Wall', 'gear', 5, 'basalt', 'guard', 5, 3, 3],
-  ['heartstone', 'Heartstone', 'gear', 6, 'heart', 'attack', 4, 4, 3],
+  ['basalt-wall', 'Basalt Wall', 'gear', 5, 'basalt', 'guard', 5, 3, 4],
+  ['heartstone', 'Heartstone', 'gear', 6, 'heart', 'attack', 4, 4, 4],
 ]
 
 export const V6_MERCHANT: V6Card[] = merchantRows.map(

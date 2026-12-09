@@ -9,8 +9,10 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     title: 'One Microphone, Two Opinions',
     artist: 'The Unfinished Minutes',
     genre: 'Frontier skiffle',
-    styleTags: 'jaunty acoustic guitar, washboard, upright bass, harmonica, two alternating singers',
-    pitch: 'A comic theme for the dueling talk hosts; both singers have equal time.',
+    styleTags:
+      'jaunty acoustic guitar, washboard, upright bass, harmonica, two alternating singers',
+    pitch:
+      'A comic theme for the dueling talk hosts; both singers have equal time.',
     song: {
       bpm: 116,
       durationSec: 195,
@@ -63,8 +65,10 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     title: 'The Clapper Caper',
     artist: 'The Missing Parts',
     genre: 'Western surf shuffle',
-    styleTags: 'twang guitar, spring reverb, brushed snare, comedic brass, group chorus',
-    pitch: 'An unresolved fictional missing-bell-clapper mystery; does not attribute guilt.',
+    styleTags:
+      'twang guitar, spring reverb, brushed snare, comedic brass, group chorus',
+    pitch:
+      'An unresolved fictional missing-bell-clapper mystery; does not attribute guilt.',
     song: {
       bpm: 128,
       durationSec: 190,
@@ -117,8 +121,10 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     title: 'Receipt for the Road',
     artist: 'The Dustbound Accountants',
     genre: 'Dusty honky-tonk',
-    styleTags: 'honky-tonk piano, acoustic strum, upright bass, twang guitar, wry duet',
-    pitch: 'A traveling merchant asks for a receipt while rival authorities dispute road fees.',
+    styleTags:
+      'honky-tonk piano, acoustic strum, upright bass, twang guitar, wry duet',
+    pitch:
+      'A traveling merchant asks for a receipt while rival authorities dispute road fees.',
     song: {
       bpm: 108,
       durationSec: 205,
@@ -171,8 +177,10 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     title: "The Water Doesn't Vote",
     artist: 'The Common Wells',
     genre: 'Frontier folk ballad',
-    styleTags: 'acoustic fingerpicking, harmonica, gentle bass, hand percussion, warm alternating vocals',
-    pitch: 'A neutral folk song about sharing scarce water without endorsing either faction.',
+    styleTags:
+      'acoustic fingerpicking, harmonica, gentle bass, hand percussion, warm alternating vocals',
+    pitch:
+      'A neutral folk song about sharing scarce water without endorsing either faction.',
     song: {
       bpm: 84,
       durationSec: 240,
@@ -225,8 +233,10 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     title: 'The Pie Committee',
     artist: 'The Half-Baked Deputies',
     genre: 'Frontier jug band',
-    styleTags: 'jug-band bass, spoons, banjo, fiddle, comedic group singing, stomping percussion',
-    pitch: 'A fictional charity-bake-sale song focused on pastry judging rather than violence.',
+    styleTags:
+      'jug-band bass, spoons, banjo, fiddle, comedic group singing, stomping percussion',
+    pitch:
+      'A fictional charity-bake-sale song focused on pastry judging rather than violence.',
     song: {
       bpm: 142,
       durationSec: 175,
@@ -279,8 +289,10 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     title: 'Apology in Triplicate',
     artist: 'The Carbon Copies',
     genre: 'Western swing',
-    styleTags: 'swing fiddle, piano, steel guitar, upright bass, brushed drum kit, alternating vocals',
-    pitch: 'A duet of meticulously qualified apologies that never resolves the feud.',
+    styleTags:
+      'swing fiddle, piano, steel guitar, upright bass, brushed drum kit, alternating vocals',
+    pitch:
+      'A duet of meticulously qualified apologies that never resolves the feud.',
     song: {
       bpm: 132,
       durationSec: 190,
@@ -333,8 +345,10 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     title: "The Moderator's Lunch",
     artist: 'Croc and the Spare Spoons',
     genre: 'Swamp funk',
-    styleTags: 'swampy electric guitar, low bass, shuffling drums, warm brass, laid-back comic vocal',
-    pitch: 'An original fictional house band number about the missing debate notes; not a plot event.',
+    styleTags:
+      'swampy electric guitar, low bass, shuffling drums, warm brass, laid-back comic vocal',
+    pitch:
+      'An original fictional house band number about the missing debate notes; not a plot event.',
     song: {
       bpm: 98,
       durationSec: 215,
@@ -387,8 +401,10 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     title: 'Leave Room for the Other Chair',
     artist: 'The Common Wells',
     genre: 'Western closing hymn',
-    styleTags: 'slow acoustic guitar, muted trumpet, soft harmonica, balanced duet and understated harmony',
-    pitch: 'A quiet closing song about coexisting with disagreement, not a treaty or faction victory.',
+    styleTags:
+      'slow acoustic guitar, muted trumpet, soft harmonica, balanced duet and understated harmony',
+    pitch:
+      'A quiet closing song about coexisting with disagreement, not a treaty or faction victory.',
     song: {
       bpm: 76,
       durationSec: 245,
@@ -443,7 +459,8 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     artist: 'Deacon Clapper & Gale',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Both hosts offer mutually incompatible explanations for the missing bell clapper; no outcome is canonical.',
+    pitch:
+      'Both hosts offer mutually incompatible explanations for the missing bell clapper; no outcome is canonical.',
     segment: {
       script: [
         {
@@ -505,7 +522,8 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     artist: 'Deacon Clapper & Gale',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A toll-road debate with competing definitions of fees; neither host wins.',
+    pitch:
+      'A toll-road debate with competing definitions of fees; neither host wins.',
     segment: {
       script: [
         {
@@ -571,7 +589,8 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     artist: 'Deacon Clapper & Gale',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Both speakers debate an invented ration ledger; neither has authority to change real or game water supplies.',
+    pitch:
+      'Both speakers debate an invented ration ledger; neither has authority to change real or game water supplies.',
     segment: {
       script: [
         {
@@ -633,7 +652,8 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     artist: 'Deacon Clapper & Gale',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A retrospective fictional charity event report. The off-screen incident is alluded to, not dramatized or resolved.',
+    pitch:
+      'A retrospective fictional charity event report. The off-screen incident is alluded to, not dramatized or resolved.',
     segment: {
       script: [
         {
@@ -695,7 +715,8 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     artist: 'Deacon Clapper & Gale',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A joint apology to listeners becomes a semantic argument; no canonical reconciliation.',
+    pitch:
+      'A joint apology to listeners becomes a semantic argument; no canonical reconciliation.',
     segment: {
       script: [
         {
@@ -757,7 +778,8 @@ export const bellTownSeeds: RadioEntrySeed[] = [
     artist: 'Deacon Clapper & Gale',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'River Croc moderates a fictional season finale; the notes disappear and neither side wins.',
+    pitch:
+      'River Croc moderates a fictional season finale; the notes disappear and neither side wins.',
     segment: {
       script: [
         {

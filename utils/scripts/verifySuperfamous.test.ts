@@ -222,7 +222,9 @@ for (const entry of SF_MENU) {
   if (entry.id === 'deck' || entry.id === 'settings') continue
   assert.equal(
     entry.state,
-    entry.id === 'versus' || entry.id === 'quests'
+    entry.id === 'versus' ||
+      entry.id === 'quests' ||
+      entry.id === 'achievements'
       ? 'ready'
       : entry.id === 'legacy'
         ? 'preview'

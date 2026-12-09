@@ -81,6 +81,15 @@ const bundle = await build({
             }
           },
         )
+        builder.onResolve({ filter: /^~\/stores\/achievementStore$/ }, () => ({
+          path: 'achievements',
+          namespace: 'city-awards',
+        }))
+        builder.onLoad({ filter: /.*/, namespace: 'city-awards' }, () => ({
+          contents:
+            'export function useAchievementStore() { return { rewardAchievementByCode: async () => {} } }',
+          loader: 'ts',
+        }))
         builder.onResolve({ filter: /^\.\/userStore$/ }, ({ importer }) =>
           importer.endsWith('/stores/superfamousArtStore.ts')
             ? { path: 'user', namespace: 'city-fixture' }

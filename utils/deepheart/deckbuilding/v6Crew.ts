@@ -118,6 +118,7 @@ export const V6_PLAYABLE_FAMILIES = [
 export const v6Deck = deckEngine(V6_PLAYABLE_FAMILIES, {
   maxDeckSize: V6_DECK_CAP,
   freeOrder: true,
+  spellEffects: Object.fromEntries(V6_MERCHANT.flatMap((card) => card.spell ? [[card.id, card.spell]] : [])),
   extraFreeKinds: ['attack', 'equipment', 'defense'],
 })
 

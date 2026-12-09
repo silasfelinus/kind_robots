@@ -318,7 +318,10 @@ try {
         await control.click()
       }
       const gold = async () =>
-        Number((await shopMeters.innerText()).match(/Gold\s+(\d+)/)[1])
+        Number(
+          (await shopMeters.innerText()).match(/Gold\s+(\d+)/)?.[1] ??
+            Number.NaN,
+        )
 
       await deckCount(5)
       assert.equal(await marketCards.count(), 7)

@@ -414,6 +414,101 @@ async function verify() {
     ).state,
     record.record!.state,
   )
+  // The same persisted match must survive live polling, an uncertain
+  // response and a server restart without duplicate moves or notices.
+  for (const rules of [ONLINE_CONSTRUCTED_RULES, ...ONLINE_PUBLIC_RULES]) {
+    const id = 'parity-' + rules.game
+    const observed: { userId: number; kind: string }[] = []
+    const makeService = () =>
+      onlineMatchService(
+        store,
+        resolve,
+        async (_user, selection) => {
+          const deck = STARTER_DECKS.find((item) => item.id === selection.id)
+          if (!deck) throw Error('Unknown starter')
+          return [...deck.cards]
+        },
+        async (notice) => {
+          observed.push(notice)
+        },
+      )
+    let session = makeService()
+    await session.create(id, rules.game, 21, [22], 42)
+    await session.accept(id, 22)
+    if (rules.game === ONLINE_CONSTRUCTED_RULES.game) {
+      for (const [index, actor] of [21, 22].entries())
+        await session.selectDeck(id, actor, {
+          kind: 'starter',
+          id: STARTER_DECKS[index]!.id,
+        })
+    }
+    await session.start(id, 21)
+    const start = await session.get(id, 21)
+    const live = await session.get(id, 21, 0, true)
+    assert.deepEqual(live.board, start.board)
+    assert.equal(live.revision, start.revision)
+    assert.equal(live.storageRevision, start.storageRevision)
+    await assert.rejects(session.get(id, 23, 0, true), /not-found/)
+    const input = {
+      expectedRevision: start.revision,
+      requestId: 'uncertain',
+      command: start.legalActions[0],
+    }
+    await session.command(id, 21, input)
+    session = makeService()
+    const retry = await session.command(id, 21, input)
+    assert.equal(retry.revision, 1)
+    await assert.rejects(
+      session.command(id, 21, { ...input, requestId: 'stale' }),
+      /conflict/,
+    )
+    const peer = await session.get(id, 22, 0, true)
+    assert.equal(peer.turn, 'your-turn')
+    assert.equal(peer.revision, retry.revision)
+    const next = {
+      expectedRevision: peer.revision,
+      requestId: 'peer-move',
+      command: peer.legalActions[0],
+    }
+    const race = await Promise.allSettled([
+      session.command(id, 22, next),
+      session.command(id, 22, next),
+      session.command(id, 22, { ...next, requestId: 'competing' }),
+    ])
+    assert.ok(race.some((entry) => entry.status === 'fulfilled'))
+    assert.ok(race.some((entry) => entry.status === 'rejected'))
+    const current = await session.get(id, 21)
+    assert.equal(current.revision, 2)
+    assert.deepEqual(
+      observed
+        .filter((notice) => notice.kind === 'turn')
+        .map((notice) => notice.userId),
+      [22, 21],
+    )
+    assert.equal(
+      (await session.get(id, 21, 0, true)).storageRevision,
+      current.storageRevision,
+    )
+    const offered = await session.draw(
+      id,
+      21,
+      'offer-draw',
+      current.storageRevision,
+    )
+    const terminal = await session.draw(
+      id,
+      22,
+      'accept-draw',
+      offered.storageRevision,
+    )
+    await session.draw(id, 22, 'accept-draw', offered.storageRevision)
+    assert.equal(terminal.status, 'finished')
+    assert.deepEqual((await session.get(id, 21)).result, terminal.result)
+    assert.equal(
+      observed.filter((notice) => notice.kind === 'finished').length,
+      1,
+    )
+  }
   console.log(
     'Checkmate Chaos online drafts: invite, private picks, CAS, replay, battle and CPU.',
   )

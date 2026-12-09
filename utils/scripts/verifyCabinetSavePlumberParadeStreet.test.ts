@@ -281,12 +281,16 @@ function ride(run: PlumberRun, stopAtBandstand = false, stopAtFloat = -1) {
     ride(run, false, index)
     const deck = run.paradeFloats[index]!
     assert.equal(run.riding, deck)
-    for (let i = 0; i < 40; i++) {
+    // The leading deck can be ahead of the forced-scroll movement cap.
+    // Walk toward its hatch until the camera actually permits entry.
+    for (let i = 0; i < 240 && !run.paradeInterior; i++) {
+      assert.equal(run.mode, 'play', 'alive while approaching the hatch')
+      assert.equal(run.riding, deck, 'stay aboard while approaching the hatch')
       const delta = deck.x + deck.w / 2 - run.hero.x
-      frame(run, delta > 4 ? ['right'] : delta < -4 ? ['left'] : [])
+      if (Math.abs(delta) <= 8 && run.ground) frame(run, [], ['down'])
+      else frame(run, delta > 0 ? ['right'] : ['left'])
     }
-    frame(run, [], ['down'])
-    assert.equal(run.paradeInterior?.index, index)
+    assert.equal(run.paradeInterior?.index, index, 'enter the moving hatch')
     assert.equal(run.riding, null)
     const start = run.paradeRolled
     const rail = run.scrollRail!

@@ -158,9 +158,18 @@ for (const seats of [2, 3, 4]) {
   }
   assert.equal(state.market.length, 5)
   assert.ok(
-    state.market.every((id) => V6_MERCHANT.some((card) => card.id === id)),
+    state.market.every((id) => [...V6_MERCHANT, ...V6_MAGIC_ITEMS].some((card) => card.id === id)),
   )
   assert.equal(v6.playerView(state, 'p0').market.length, 7)
+  assert.equal(state.dungeonLayers?.length, 3)
+  for (const [index, piles] of state.dungeonLayers!.entries()) {
+    assert.equal(piles.length, 3)
+    const boss = V6_DUNGEON[index]!.monsters.find((enemy) => enemy.boss)!
+    const pile = piles.find((cards) => cards.includes(boss.id))!
+    assert.ok(pile.indexOf(boss.id) >= Math.floor(pile.length / 2))
+    assert.equal(new Set(piles.flat()).size, V6_DUNGEON[index]!.monsters.length + V6_ENCOUNTERS.length)
+  }
+  assert.ok(!JSON.stringify(v6.playerView(state, 'p0')).includes('dungeonLayers'))
   let turns = 0
   while (!v6.terminalResult(state)) {
     const actor = v6.activeSeats(state)[0]!

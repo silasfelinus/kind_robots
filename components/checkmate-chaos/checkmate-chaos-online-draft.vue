@@ -274,7 +274,7 @@
     </div>
     <div v-else-if="battle && position" class="online-layout min-h-0 flex-1">
       <div class="board-wrap">
-        <div class="board" aria-label="Online chess board">
+        <div class="board" :style="settings.style" aria-label="Online chess board">
           <button
             v-for="square in squares"
             :key="square"
@@ -289,8 +289,8 @@
             :disabled="!canAct"
             @click="selectSquare(square)"
           >
-            {{ glyphs[position.b[square] ?? '.']
-            }}<small>{{ squareName(square) }}</small>
+            {{ settings.piece(position.b[square] ?? '.', glyphs)
+            }}<small v-if="settings.preferences.coordinates">{{ squareName(square) }}</small>
           </button>
         </div>
       </div>
@@ -489,6 +489,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import CheckmateChaosMoveLog from './checkmate-chaos-move-log.vue'
 import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
@@ -517,6 +518,7 @@ const props = defineProps<{
   initialMatchId?: string
 }>()
 const user = useUserStore()
+const settings = useCheckmateChaosSettingsStore()
 const art = useCheckmateChaosArtStore()
 const account = computed(() =>
   user.authenticatedUserId === 10 ? null : (user.authenticatedUserId ?? null),
@@ -887,25 +889,25 @@ onMounted(async () => {
   aspect-ratio: 1;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(8, minmax(0, 1fr));
-  border: 3px solid #b68f53;
+  border: 3px solid var(--chaos-edge, #b68f53);
 }
 .square {
   position: relative;
   display: grid;
   place-items: center;
-  color: #171221;
-  background: #eedcb9;
-  font-size: min(9cqw, 9cqh);
+  color: var(--chaos-ink, #171221);
+  background: var(--chaos-light, #eedcb9);
+  font-size: min(calc(var(--chaos-piece-size, 9) * 1cqw), calc(var(--chaos-piece-size, 9) * 1cqh));
   line-height: 1;
 }
 .square.dark {
-  background: #9a7d88;
+  background: var(--chaos-dark, #9a7d88);
 }
 .square.selected {
-  box-shadow: inset 0 0 0 4px #f3c44d;
+  box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);
 }
 .square.target {
-  box-shadow: inset 0 0 0 3px #288b70;
+  box-shadow: inset 0 0 0 3px var(--chaos-target, #288b70);
 }
 .square small {
   position: absolute;

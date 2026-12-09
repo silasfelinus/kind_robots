@@ -418,7 +418,7 @@
       <div class="constructed-board-wrap">
         <div
           v-if="preview.position"
-          class="constructed-board"
+          class="constructed-board" :style="settings.style"
           aria-label="Chess board"
         >
           <button
@@ -437,8 +437,8 @@
             :disabled="preview.cpuTurn || Boolean(preview.match.result)"
             @click="preview.selectSquare(square)"
           >
-            <span>{{ glyphs[preview.position.b[square] ?? '.'] }}</span>
-            <small>{{ squareName(square) }}</small>
+            <span>{{ settings.piece(preview.position.b[square] ?? '.', glyphs) }}</span>
+            <small v-if="settings.preferences.coordinates">{{ squareName(square) }}</small>
           </button>
         </div>
       </div>
@@ -673,6 +673,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { computed, reactive, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import CheckmateChaosMoveLog from './checkmate-chaos-move-log.vue'
 import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
@@ -689,6 +690,7 @@ const emit = defineEmits<{
 }>()
 
 const preview = useCheckmateChaosConstructedPreviewStore()
+const settings = useCheckmateChaosSettingsStore()
 const art = useCheckmateChaosArtStore()
 const routes = ['safe', 'bold'] as const
 const upgradeIndex = ref<number | null>(null)
@@ -798,26 +800,26 @@ function selectOption(event: Event) {
   aspect-ratio: 1;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(8, minmax(0, 1fr));
-  border: 3px solid #b68f53;
+  border: 3px solid var(--chaos-edge, #b68f53);
 }
 .constructed-square {
   position: relative;
   display: grid;
   place-items: center;
-  color: #171221;
-  background: #eedcb9;
+  color: var(--chaos-ink, #171221);
+  background: var(--chaos-light, #eedcb9);
   font-family: 'Arial Unicode MS', serif;
-  font-size: min(9cqw, 9cqh);
+  font-size: min(calc(var(--chaos-piece-size, 9) * 1cqw), calc(var(--chaos-piece-size, 9) * 1cqh));
   line-height: 1;
 }
 .constructed-square.dark-square {
-  background: #9a7d88;
+  background: var(--chaos-dark, #9a7d88);
 }
 .constructed-square.selected-square {
-  box-shadow: inset 0 0 0 4px #f3c44d;
+  box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);
 }
 .constructed-square.target-square {
-  box-shadow: inset 0 0 0 3px #288b70;
+  box-shadow: inset 0 0 0 3px var(--chaos-target, #288b70);
 }
 .constructed-square small {
   position: absolute;

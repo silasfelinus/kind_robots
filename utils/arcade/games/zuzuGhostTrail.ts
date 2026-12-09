@@ -37,7 +37,12 @@ import {
 } from '../ghostTrail/bellRoad'
 import { drawText } from '../font'
 import type { MapDirection } from '../overworldGraph'
-import { shrineForNode, shrineForSource } from '../ghostTrail/bellShrines'
+import {
+  BELL_SHRINES,
+  BELL_SPECIAL_ID,
+  optionalBellRoomForNode,
+  shrineForSource,
+} from '../ghostTrail/bellShrines'
 import {
   drawFlyingKasa,
   drawFlyingPoncho,
@@ -549,7 +554,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     }
     if (!input.pressed.a && !input.pressed.start && !input.pressed.b) return
     const selected = input.pressed.b ? (this.save?.act ?? this.act.id) : id
-    const shrine = shrineForNode(selected)
+    const shrine = optionalBellRoomForNode(selected)
     const index = ACTS.findIndex(
       (act) => act.id === (shrine?.source ?? selected),
     )
@@ -1896,11 +1901,14 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     const last = this.actIndex + 1 >= ACTS.length
     const stageDone = last || ACTS[this.actIndex + 1]!.stage !== this.act.stage
     this.banner = {
-      text: shrineForNode(this.act.id)
-        ? 'SHRINE CLEARED'
-        : stageDone
-          ? 'STAGE CLEARED'
-          : 'ACT CLEARED',
+      text:
+        this.act.id === BELL_SPECIAL_ID
+          ? 'SECRET ROAD CLEARED'
+          : optionalBellRoomForNode(this.act.id)
+            ? 'SHRINE CLEARED'
+            : stageDone
+              ? 'STAGE CLEARED'
+              : 'ACT CLEARED',
       sub: `BONUS ${bonus}`,
       ticks: CLEAR_TICKS,
     }
@@ -2560,15 +2568,29 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     for (const path of map.paths) {
       const from = map.nodes.find((node) => node.id === path.from)
       const to = map.nodes.find((node) => node.id === path.to)
-      if (!from || (path.unlock?.exit === 'secret' && !open.has(path))) continue
+      if (
+        !from ||
+        ((path.unlock?.exit === 'secret' || path.requires) && !open.has(path))
+      )
+        continue
       g.strokeStyle = open.has(path) ? '#e6bd79' : '#566071'
       g.lineWidth = open.has(path) ? 3 : 1
       g.beginPath()
       g.moveTo(from.x, from.y)
-      g.lineTo(to?.x ?? W - 12, to?.y ?? from.y)
+      g.lineTo(
+        to?.x ?? (path.warp === 'up' ? from.x : W - 12),
+        to?.y ?? (path.warp === 'up' ? 48 : from.y),
+      )
       g.stroke()
+      if (path.warp === 'up')
+        drawText(g, '↑', from.x, 48, { align: 'center', color: '#f5c56b' })
     }
-    if (map.world > 1) {
+    if (map.special) {
+      drawText(g, 'DOWN TO ABBESS SHRINE', W / 2, 172, {
+        align: 'center',
+        color: '#f5c56b',
+      })
+    } else if (map.world > 1) {
       g.fillStyle = '#e6bd79'
       g.fillRect(12, map.nodes[0]!.y - 1, 16, 3)
       drawText(g, '<', 10, map.nodes[0]!.y - 13, { color: '#f5c56b' })
@@ -2576,9 +2598,14 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     for (const node of map.nodes) {
       const reachable = bellRoadGraph.nodeReachable(node.id, this.mapProgress)
       const done = this.road.done.includes(node.id)
-      if (shrineForNode(node.id) && !reachable) continue
+      if (optionalBellRoomForNode(node.id) && !reachable) continue
       g.fillStyle = !reachable ? '#485264' : done ? '#6fc9a1' : '#f5c56b'
-      const size = node.kind === 'castle' ? 14 : node.kind === 'bonus' ? 12 : 10
+      const size =
+        node.kind === 'castle' || node.kind === 'special'
+          ? 14
+          : node.kind === 'bonus'
+            ? 12
+            : 10
       g.fillRect(node.x - size / 2, node.y - size / 2, size, size)
       g.fillStyle = '#111827'
       g.fillRect(
@@ -2593,7 +2620,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
           ? 'ROAD'
           : node.kind === 'bonus'
             ? 'SHRINE'
-            : node.stage!.toUpperCase(),
+            : node.kind === 'special'
+              ? 'LANTERN'
+              : node.stage!.toUpperCase(),
         node.x,
         node.y + 12,
         { align: 'center', color: reachable ? '#f5e3c2' : '#64748b' },
@@ -2619,7 +2648,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
           ? 'CLEARED - A REVISIT'
           : selected.kind === 'bonus'
             ? 'A ENTER SECRET SHRINE'
-            : 'A ENTER ACT'
+            : selected.kind === 'special'
+              ? 'A ENTER SECRET ROAD'
+              : 'A ENTER ACT'
     drawText(g, detail, W / 2, 206, { align: 'center', color: '#dbeafe' })
     drawText(g, 'ARROWS WALK   B RESUME', W / 2, 218, {
       align: 'center',
@@ -2631,8 +2662,10 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         this.foundSecrets.size +
         '/' +
         RELIC_COUNT +
-        '   DEATHS ' +
-        this.road.deaths,
+        '   SHRINES ' +
+        BELL_SHRINES.filter((s) => this.road.done.includes(s.act.id)).length +
+        '/' +
+        BELL_SHRINES.length,
       W / 2,
       230,
       { align: 'center', color: '#dbeafe' },

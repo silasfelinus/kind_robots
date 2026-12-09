@@ -29,6 +29,7 @@ export type MapPath = {
   to: string
   /** What opens it: clearing `node` by `exit`. Null paths are always open. */
   unlock: { node: string; exit: StageExit } | null
+  requires?: readonly { node: string; exit: StageExit }[]
   /** Leaves this world's map for `to` on another one, heading `dir`. */
   warp?: MapDirection
 }
@@ -87,6 +88,8 @@ export function createOverworldGraph(
       ...(progress.secrets ?? []),
     ])
     const unlocked = (path: MapPath) => {
+      if (path.requires?.some((r) => !cleared(r.node, r.exit, progress)))
+        return false
       const u = path.unlock
       if (!u || cleared(u.node, u.exit, progress)) return true
       return (

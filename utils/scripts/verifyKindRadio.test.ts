@@ -235,6 +235,21 @@ for (const entry of lightLagScenes) {
   }
 }
 
+const dustDevil = (RADIO_STUDIO_SEEDS_BY_FAMILY.zuzu ?? []).filter(
+  (entry) => entry.station === 'kdst-dust-devil',
+)
+assert.equal(dustDevil.filter((entry) => entry.kind === 'song').length, 8)
+const dustDevilScenes = dustDevil.filter((entry) => entry.kind === 'segment')
+assert.equal(dustDevilScenes.length, 4)
+assert.equal(new Set(dustDevilScenes.map((entry) => entry.segmentType)).size, 3)
+for (const entry of dustDevilScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'padre-carrion',
+    ),
+  )
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

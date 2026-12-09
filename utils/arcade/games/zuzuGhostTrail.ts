@@ -37,6 +37,7 @@ import {
 } from '../ghostTrail/bellRoad'
 import { drawText } from '../font'
 import type { MapDirection } from '../overworldGraph'
+import { shrineForNode, shrineForSource } from '../ghostTrail/bellShrines'
 import {
   drawFlyingKasa,
   drawFlyingPoncho,
@@ -548,7 +549,8 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     }
     if (!input.pressed.a && !input.pressed.start && !input.pressed.b) return
     const selected = input.pressed.b ? (this.save?.act ?? this.act.id) : id
-    const index = ACTS.findIndex((act) => act.id === selected)
+    const shrine = shrineForNode(selected)
+    const index = ACTS.findIndex((act) => act.id === (shrine?.source ?? selected))
     if (index < 0 || !bellRoadGraph.nodeReachable(selected, this.mapProgress))
       return
     this.roadNode = null
@@ -556,7 +558,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.resumeFrom(this.save)
       return
     }
-    if (this.road.done.includes(selected) && this.save) {
+    if ((shrine || this.road.done.includes(selected)) && this.save) {
       this.revisitAnchor = this.save
       this.revisitDefeated = new Set(this.defeated)
       // A revisit is an exploration run; never farm score or overwrite the frontier.
@@ -567,7 +569,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         [...this.defeated].filter((id) => !id.startsWith(selected + '/')),
       )
     }
-    this.startAct(index)
+    this.startAct(index, shrine?.act)
   }
 
   private returnFromRevisit() {
@@ -685,9 +687,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     )
   }
 
-  private startAct(index: number) {
+  private startAct(index: number, optionalAct?: Act) {
     this.actIndex = index
-    this.act = ACTS[index]!
+    this.act = optionalAct ?? ACTS[index]!
     this.terrain = terrainOf(this.act)
     this.level = this.act.stage
     this.actTick = 0
@@ -701,7 +703,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.showCard({
       kind: 'title',
       heading: this.act.stageName,
-      sub: `STAGE ${this.act.stage}  -  ACT ${this.act.act}: ${this.act.actName}`,
+      sub: optionalAct ? this.act.actName : `STAGE ${this.act.stage}  -  ACT ${this.act.act}: ${this.act.actName}`,
       lines: this.act.intro,
       then: 'play',
     })
@@ -934,6 +936,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.move(controls)
     if (this.dead > 0) return
     this.collectSecret()
+    if (controls.pressed.up && this.enterSecretExit()) return
     if (controls.pressed.a || (controls.held.a && this.throwCooldown === 0))
       this.throw()
     this.springEncounters()
@@ -1854,6 +1857,21 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     }
   }
 
+  /** A relic is a key, not the exit itself: climb back to the relic's hiding place
+   * and press UP at the revealed bell door. The normal frontier is preserved. */
+  private enterSecretExit(): boolean {
+    if (!this.mapEnabled || this.demo) return false
+    const shrine = shrineForSource(this.act.id)
+    const relic = this.act.secrets.find((entry) => entry.id === shrine?.relic)
+    if (!shrine || !relic || !this.foundSecrets.has(relic.id) || Math.abs(this.x - relic.x) >= 16 || Math.abs(this.y - 14 - relic.y) >= 18) return false
+    if (!this.road.secretExits.includes(this.act.id)) this.road.secretExits.push(this.act.id)
+    this.keep()
+    if (this.revisitAnchor) this.returnFromRevisit()
+    this.showRoad(shrine.act.id)
+    this.sound.play('extra')
+    return true
+  }
+
   private actClear() {
     const timeBonus = Math.floor(this.timer / 60) * 50
     const bonus = 2000 * this.act.stage + timeBonus
@@ -1866,7 +1884,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     const last = this.actIndex + 1 >= ACTS.length
     const stageDone = last || ACTS[this.actIndex + 1]!.stage !== this.act.stage
     this.banner = {
-      text: stageDone ? 'STAGE CLEARED' : 'ACT CLEARED',
+      text: shrineForNode(this.act.id) ? 'SHRINE CLEARED' : stageDone ? 'STAGE CLEARED' : 'ACT CLEARED',
       sub: `BONUS ${bonus}`,
       ticks: CLEAR_TICKS,
     }
@@ -2526,7 +2544,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     for (const path of map.paths) {
       const from = map.nodes.find((node) => node.id === path.from)
       const to = map.nodes.find((node) => node.id === path.to)
-      if (!from) continue
+      if (!from || (path.unlock?.exit === 'secret' && !open.has(path))) continue
       g.strokeStyle = open.has(path) ? '#e6bd79' : '#566071'
       g.lineWidth = open.has(path) ? 3 : 1
       g.beginPath()
@@ -2542,8 +2560,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     for (const node of map.nodes) {
       const reachable = bellRoadGraph.nodeReachable(node.id, this.mapProgress)
       const done = this.road.done.includes(node.id)
+      if (shrineForNode(node.id) && !reachable) continue
       g.fillStyle = !reachable ? '#485264' : done ? '#6fc9a1' : '#f5c56b'
-      const size = node.kind === 'castle' ? 14 : 10
+      const size = node.kind === 'castle' ? 14 : node.kind === 'bonus' ? 12 : 10
       g.fillRect(node.x - size / 2, node.y - size / 2, size, size)
       g.fillStyle = '#111827'
       g.fillRect(
@@ -2554,11 +2573,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       )
       drawText(
         g,
-        node.kind === 'start' ? 'ROAD' : node.stage!.toUpperCase(),
+        node.kind === 'start' ? 'ROAD' : node.kind === 'bonus' ? 'SHRINE' : node.stage!.toUpperCase(),
         node.x,
         node.y + 12,
         { align: 'center', color: reachable ? '#f5e3c2' : '#64748b' },
       )
+      if (this.road.secretExits.includes(node.id)) drawText(g, '*', node.x + 9, node.y - 8, { color: '#f5c56b' })
       if (node.id === selected.id) {
         g.strokeStyle = '#ffffff'
         g.lineWidth = 2
@@ -2567,7 +2587,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       }
     }
     const act = ACTS.find((entry) => entry.id === selected.id)
-    drawText(g, act?.actName ?? 'TRAILHEAD', W / 2, 194, {
+    drawText(g, act?.actName ?? selected.name, W / 2, 194, {
       align: 'center',
       color: '#f5c56b',
     })
@@ -2576,7 +2596,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         ? 'FOLLOW THE ROAD'
         : this.road.done.includes(selected.id)
           ? 'CLEARED - A REVISIT'
-          : 'A ENTER ACT'
+          : selected.kind === 'bonus' ? 'A ENTER SECRET SHRINE' : 'A ENTER ACT'
     drawText(g, detail, W / 2, 206, { align: 'center', color: '#dbeafe' })
     drawText(g, 'ARROWS WALK   B RESUME', W / 2, 218, {
       align: 'center',
@@ -2680,8 +2700,16 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
           drawCheckpoint(g, key, c, this.checkpoint >= c, this.tick),
         )
     for (const c of this.crates) if (!c.open) drawCrate(g, c.x, GROUND_Y)
-    for (const s of this.act.secrets)
+    for (const s of this.act.secrets) {
       if (!this.foundSecrets.has(s.id)) drawSecret(g, s.x, s.y, this.tick)
+      else if (this.mapEnabled && shrineForSource(this.act.id)?.relic === s.id) {
+        g.fillStyle = '#162235'
+        g.fillRect(s.x - 9, s.y - 12, 18, 26)
+        g.strokeStyle = '#f5c56b'
+        g.strokeRect(s.x - 9, s.y - 12, 18, 26)
+        drawText(g, 'UP', s.x, s.y - 22, { align: 'center', color: '#f5c56b' })
+      }
+    }
     for (const p of this.pickups) drawPickup(g, p, this.tick)
     for (const f of this.foes) this.renderFoe(g, f)
     if (this.boss) this.renderBoss(g, this.boss)

@@ -5,6 +5,7 @@ import {
   type WorldMap,
 } from '../overworldGraph'
 import { ACTS, STAGES } from './campaign'
+import { BELL_SHRINES, shrineForSource } from './bellShrines'
 
 /** Bell Road initially links the existing authored acts. Later region content
  * can add branches and secret exits without changing the traversal rules. */
@@ -26,6 +27,7 @@ export const BELL_ROAD: WorldMap[] = STAGES.map((stage) => {
       world: stage.stage,
       name: act.actName,
       stage: act.id,
+      secretExit: !!shrineForSource(act.id),
       x: 85 + i * (190 / Math.max(1, acts.length - 1)),
       y: i % 2 === 0 ? 118 : 160,
     })),
@@ -35,6 +37,12 @@ export const BELL_ROAD: WorldMap[] = STAGES.map((stage) => {
     to: act.id,
     unlock: i === 0 ? null : { node: nodes[i]!.id, exit: 'normal' },
   }))
+  const shrine = BELL_SHRINES.find((entry) => entry.act.stage === stage.stage)
+  if (shrine) {
+    const source = nodes.find((node) => node.id === shrine.source)!
+    nodes.push({ id: shrine.act.id, kind: 'bonus', world: stage.stage, name: shrine.act.actName, stage: shrine.act.id, x: source.x, y: 66 })
+    paths.push({ from: shrine.source, to: shrine.act.id, unlock: { node: shrine.source, exit: 'secret' } })
+  }
   const last = acts.at(-1)
   if (last && stage.stage < STAGES.length)
     paths.push({
@@ -67,7 +75,8 @@ export type GhostRoadProgress = {
   ticks: number
 }
 
-const actIds = new Set(ACTS.map((act) => act.id))
+const actIds = new Set([...ACTS.map((act) => act.id), ...BELL_SHRINES.map((entry) => entry.act.id)])
+const secretSources = new Set(BELL_SHRINES.map((entry) => entry.source))
 const bounded = (value: unknown) =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
     ? value
@@ -96,7 +105,7 @@ export function readGhostRoadProgress(
   const p = raw as Record<string, unknown>
   return {
     done: [...new Set([...legacy, ...ids(p.done)])],
-    secretExits: ids(p.secretExits),
+    secretExits: ids(p.secretExits).filter((id) => secretSources.has(id)),
     deaths: bounded(p.deaths),
     ticks: bounded(p.ticks),
   }

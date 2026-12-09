@@ -57,13 +57,60 @@ export const SF_EVENT_ART_IDS = {
 } as const
 
 export type SfEventArtKey = keyof typeof SF_EVENT_ART_IDS
-// Existing completed, private Backdraft pilot receipts. Shared first and
-// second forms, divergent third form; no new art jobs.
+// Private completed Backdraft pilot and INTERMEDIATE-FORMS-ROUND-1 receipts.
+// Second forms share art across alignments; only the pilot has new final forms.
 export const SF_FORM_ART_IDS = {
   'form-accident-fire-1': 285731,
   'form-accident-fire-2': 285732,
   'form-accident-fire-3-hero': 285733,
   'form-accident-fire-3-villain': 285734,
+  'form-accident-air-2': 288307,
+  'form-accident-earth-2': 288308,
+  'form-accident-water-2': 288309,
+  'form-accident-discipline-2': 288310,
+  'form-accident-genius-2': 288311,
+  'form-accident-birthright-2': 288312,
+  'form-accident-social-2': 288313,
+  'form-mutant-fire-2': 288314,
+  'form-mutant-air-2': 288315,
+  'form-mutant-earth-2': 288316,
+  'form-mutant-water-2': 288317,
+  'form-mutant-discipline-2': 288318,
+  'form-mutant-genius-2': 288349,
+  'form-mutant-birthright-2': 288319,
+  'form-mutant-social-2': 288320,
+  'form-tech-fire-2': 288321,
+  'form-tech-air-2': 288322,
+  'form-tech-earth-2': 288323,
+  'form-tech-water-2': 288324,
+  'form-tech-discipline-2': 288325,
+  'form-tech-genius-2': 288326,
+  'form-tech-birthright-2': 288327,
+  'form-tech-social-2': 288328,
+  'form-magic-fire-2': 288350,
+  'form-magic-air-2': 288329,
+  'form-magic-earth-2': 288351,
+  'form-magic-water-2': 288330,
+  'form-magic-discipline-2': 288331,
+  'form-magic-genius-2': 288332,
+  'form-magic-birthright-2': 288333,
+  'form-magic-social-2': 288334,
+  'form-alien-fire-2': 288335,
+  'form-alien-air-2': 288336,
+  'form-alien-earth-2': 288337,
+  'form-alien-water-2': 288338,
+  'form-alien-discipline-2': 288352,
+  'form-alien-genius-2': 288339,
+  'form-alien-birthright-2': 288340,
+  'form-alien-social-2': 288353,
+  'form-psychic-fire-2': 288341,
+  'form-psychic-air-2': 288342,
+  'form-psychic-earth-2': 288343,
+  'form-psychic-water-2': 288344,
+  'form-psychic-discipline-2': 288345,
+  'form-psychic-genius-2': 288346,
+  'form-psychic-birthright-2': 288347,
+  'form-psychic-social-2': 288348,
 } as const
 
 export type SfFormArtKey = keyof typeof SF_FORM_ART_IDS
@@ -73,10 +120,14 @@ export function sfPilotFormArtKey(
   form: SfFormId,
   side: SfSide,
 ): SfFormArtKey | null {
+  if (form === 2) {
+    const key = `form-${identity}-2` as SfFormArtKey
+    return Object.hasOwn(SF_FORM_ART_IDS, key) ? key : null
+  }
   if (identity !== 'accident-fire') return null
   return form === 3
     ? `form-accident-fire-3-${side}`
-    : `form-accident-fire-${form}`
+    : 'form-accident-fire-1'
 }
 
 export type SfArtKey =

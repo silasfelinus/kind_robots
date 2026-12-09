@@ -641,8 +641,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Spotlight Is Mine',
     artist: 'Albina',
     genre: '1963 roadshow torch song',
-    styleTags: 'vintage theatrical jazz, brushed kit, upright bass, muted trumpet, intimate dramatic alto',
-    pitch: 'A roadshow-era torch number about a performer demanding one more spotlight. The stage history remains an ambiguous reminiscence, never a clue or proof.',
+    styleTags:
+      'vintage theatrical jazz, brushed kit, upright bass, muted trumpet, intimate dramatic alto',
+    pitch:
+      'A roadshow-era torch number about a performer demanding one more spotlight. The stage history remains an ambiguous reminiscence, never a clue or proof.',
     song: {
       bpm: 70,
       durationSec: 220,
@@ -695,8 +697,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'A Very Small Explosion',
     artist: 'Francesca Stein',
     genre: '1960s science novelty',
-    styleTags: 'retro novelty pop, upright bass, vibraphone, springy organ, hand percussion, clever theatrical vocal',
-    pitch: "A novelty number from Francesca's independent science-cinema repertoire; the experiment is a theatrical prop, not a real procedure.",
+    styleTags:
+      'retro novelty pop, upright bass, vibraphone, springy organ, hand percussion, clever theatrical vocal',
+    pitch:
+      "A novelty number from Francesca's independent science-cinema repertoire; the experiment is a theatrical prop, not a real procedure.",
     song: {
       bpm: 128,
       durationSec: 165,
@@ -749,8 +753,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'River Without a Frame',
     artist: 'Laguna Brine',
     genre: 'Bayou experimental film score',
-    styleTags: 'slow swamp blues, tremolo guitar, bowed bass, field-recording water textures, sparse wordless vocal harmonies',
-    pitch: 'A spare vocal score by the real Laguna in her independent bayou career; never confuses her with the later billed Laguna.',
+    styleTags:
+      'slow swamp blues, tremolo guitar, bowed bass, field-recording water textures, sparse wordless vocal harmonies',
+    pitch:
+      'A spare vocal score by the real Laguna in her independent bayou career; never confuses her with the later billed Laguna.',
     song: {
       bpm: 68,
       durationSec: 250,
@@ -803,8 +809,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Good Evening, Insomniacs',
     artist: 'Dr. Vespa Vane',
     genre: 'Late-night television theme',
-    styleTags: 'bright brass, jazzy electric piano, walking bass, television studio drums, playful sophisticated female vocal',
-    pitch: "Vespa's independent late-night theme welcomes eccentric guests and makes fun of show-business vanity.",
+    styleTags:
+      'bright brass, jazzy electric piano, walking bass, television studio drums, playful sophisticated female vocal',
+    pitch:
+      "Vespa's independent late-night theme welcomes eccentric guests and makes fun of show-business vanity.",
     song: {
       bpm: 116,
       durationSec: 180,
@@ -857,8 +865,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Commercially Unviable',
     artist: 'Blobzo',
     genre: 'Slime noise-pop',
-    styleTags: 'fuzz bass, rubbery synth, crunchy drums, distorted melodic guitar, exuberant layered vocal',
-    pitch: "Blobzo turns an executive's dismissive phrase into an exuberant independent noise-pop anthem. The joke targets the executives, not her body.",
+    styleTags:
+      'fuzz bass, rubbery synth, crunchy drums, distorted melodic guitar, exuberant layered vocal',
+    pitch:
+      "Blobzo turns an executive's dismissive phrase into an exuberant independent noise-pop anthem. The joke targets the executives, not her body.",
     song: {
       bpm: 146,
       durationSec: 185,
@@ -911,8 +921,10 @@ export const seeds: RadioEntrySeed[] = [
     title: "Split the Moon (Siobhan's Mix)",
     artist: 'Siobhan MacRae',
     genre: 'Pack garage demo',
-    styleTags: 'raw garage punk pop, rattling live drums, bright gritty guitars, exuberant Scottish-accented adult female vocal',
-    pitch: "One interpretation of an original co-written Pack demo, billed here under Siobhan's disputed credit. Same lyrics as Nyx's alternate mix; no resolution of the dispute.",
+    styleTags:
+      'raw garage punk pop, rattling live drums, bright gritty guitars, exuberant Scottish-accented adult female vocal',
+    pitch:
+      "One interpretation of an original co-written Pack demo, billed here under Siobhan's disputed credit. Same lyrics as Nyx's alternate mix; no resolution of the dispute.",
     song: {
       bpm: 152,
       durationSec: 175,
@@ -965,8 +977,10 @@ export const seeds: RadioEntrySeed[] = [
     title: "Split the Moon (Nyx's Mix)",
     artist: 'Nyx Sable',
     genre: 'Pack garage demo',
-    styleTags: 'minimal post-punk guitar, tight garage drums, angular bass, cool precise female lead, spare harmonies',
-    pitch: "A second interpretation of the same co-written Pack demo, billed here under Nyx's disputed credit. Alternate arrangement, identical lyrics. Neither credit is adjudicated.",
+    styleTags:
+      'minimal post-punk guitar, tight garage drums, angular bass, cool precise female lead, spare harmonies',
+    pitch:
+      "A second interpretation of the same co-written Pack demo, billed here under Nyx's disputed credit. Alternate arrangement, identical lyrics. Neither credit is adjudicated.",
     song: {
       bpm: 144,
       durationSec: 180,
@@ -1021,7 +1035,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Albina',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Albina welcomes the listener from a dramatically underfunded dressing room.',
+    pitch:
+      'Albina welcomes the listener from a dramatically underfunded dressing room.',
     segment: {
       script: [
         {
@@ -1055,7 +1070,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Albina',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional advertisement for reusable applause, with the joke aimed at the economics of fame.',
+    pitch:
+      'Fictional advertisement for reusable applause, with the joke aimed at the economics of fame.',
     segment: {
       script: [
         {
@@ -1085,7 +1101,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Albina',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Albina introduces both versions of the Pack demo without deciding which singer deserves solo credit.',
+    pitch:
+      'Albina introduces both versions of the Pack demo without deciding which singer deserves solo credit.',
     segment: {
       script: [
         {
@@ -1115,7 +1132,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Albina',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: "Albina's monologue gives the faded star dignity without revealing hidden evidence.",
+    pitch:
+      "Albina's monologue gives the faded star dignity without revealing hidden evidence.",
     segment: {
       script: [
         {

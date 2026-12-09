@@ -177,16 +177,18 @@ const packMixes = loungeSongs.filter((entry) =>
   entry.slug.includes('split-the-moon-'),
 )
 assert.equal(packMixes.length, 2)
-assert.deepEqual(packMixes.map((entry) => entry.artist), [
-  'Siobhan MacRae',
-  'Nyx Sable',
-])
+assert.deepEqual(
+  packMixes.map((entry) => entry.artist),
+  ['Siobhan MacRae', 'Nyx Sable'],
+)
 assert.deepEqual(packMixes[0]?.song?.lyrics, packMixes[1]?.song?.lyrics)
 assert.notEqual(packMixes[0]?.styleTags, packMixes[1]?.styleTags)
 for (const entry of loungeScenes) {
-  assert.ok(entry.segment?.script.some(
-    (line) => 'speaker' in line && line.speaker === 'albina',
-  ))
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'albina',
+    ),
+  )
 }
 
 const emptyReadiness = radioReadinessByStation([])

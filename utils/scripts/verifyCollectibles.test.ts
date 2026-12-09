@@ -191,6 +191,8 @@ assert.deepEqual(parseBonusState('{"day":"2026-11-27","tasks":["chat",4]}'), {
 
 // --- Group chat helpers ---
 assert.ok(chatRoomBySlug('tarot'))
+assert.equal(chatRoomBySlug('superfamous')?.projectSlug, 'superfamous')
+assert.equal(chatRoomBySlug('superfamous')?.title, 'The Last Call')
 assert.equal(
   new Set(CHAT_ROOMS.map((room) => room.slug)).size,
   CHAT_ROOMS.length,

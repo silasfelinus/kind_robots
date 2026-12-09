@@ -37,7 +37,11 @@
       <superfamous-deck v-else-if="store.screen === 'deck'" />
       <superfamous-settings v-else-if="store.screen === 'settings'" />
       <superfamous-versus v-else-if="store.screen === 'versus'" key="versus" />
-      <superfamous-versus v-else-if="store.screen === 'legacy'" key="legacy" legacy />
+      <superfamous-versus
+        v-else-if="store.screen === 'legacy'"
+        key="legacy"
+        legacy
+      />
       <superfamous-plan v-else />
     </div>
   </main>
@@ -83,13 +87,16 @@ watch(
   () => userStore.token || userStore.user?.token || '',
   () => {
     artStore.load()
-    if ((store.screen === 'versus' || store.screen === 'legacy')) artStore.load('board')
+    if (store.screen === 'versus' || store.screen === 'legacy')
+      artStore.load('board')
   },
 )
 watch(
   () => store.screen,
   (screen) => {
-    sound.setMood(screen === 'versus' || screen === 'legacy' ? 'table' : 'title')
+    sound.setMood(
+      screen === 'versus' || screen === 'legacy' ? 'table' : 'title',
+    )
     if (screen === 'versus' || screen === 'legacy') artStore.load('board')
   },
 )
@@ -100,12 +107,15 @@ onMounted(async () => {
   if (!alive) return
   store.load(true)
   syncAudio()
-  sound.setMood((store.screen === 'versus' || store.screen === 'legacy') ? 'table' : 'title')
+  sound.setMood(
+    store.screen === 'versus' || store.screen === 'legacy' ? 'table' : 'title',
+  )
   classic.load(true)
   ready.value = true
   gameSaves.watch('superfamous')
   artStore.load()
-  if ((store.screen === 'versus' || store.screen === 'legacy')) artStore.load('board')
+  if (store.screen === 'versus' || store.screen === 'legacy')
+    artStore.load('board')
 })
 onUnmounted(() => {
   alive = false

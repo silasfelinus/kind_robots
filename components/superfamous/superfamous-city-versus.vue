@@ -5,8 +5,12 @@
     data-testid="superfamous-city-versus"
   >
     <header class="sf-rail shrink-0">
-      <span class="sf-display">{{ props.legacy ? 'Legacy' : 'City Versus' }}</span>
-      <span v-if="legacyView" class="sf-t-xs">Act {{ legacyView.chapter }}/3 · {{ legacyView.title }}</span>
+      <span class="sf-display">{{
+        props.legacy ? 'Legacy' : 'City Versus'
+      }}</span>
+      <span v-if="legacyView" class="sf-t-xs"
+        >Act {{ legacyView.chapter }}/3 · {{ legacyView.title }}</span
+      >
       <span v-if="city"
         >Round {{ city.match.round }}/8 · {{ city.match.phase }}</span
       >
@@ -69,7 +73,10 @@
       v-else-if="storageWarning.includes('not been overwritten')"
       class="grid min-h-0 flex-1 place-items-center p-4 text-center"
     >
-      <p>Use {{ props.legacy ? 'New career' : 'New match' }} to replace this unreadable save, or Leave to keep it.</p>
+      <p>
+        Use {{ props.legacy ? 'New career' : 'New match' }} to replace this
+        unreadable save, or Leave to keep it.
+      </p>
     </div>
     <div v-else-if="cover" class="grid min-h-0 flex-1 place-items-center p-3">
       <div class="sf-curtain p-6 text-center">
@@ -100,7 +107,11 @@
         </select>
       </label>
       <h2 class="sf-display sf-t-lg shrink-0 text-center">
-        {{ props.legacy ? 'Choose your career identity' : 'Choose your identity · Player ' + (picks.length + 1) }}
+        {{
+          props.legacy
+            ? 'Choose your career identity'
+            : 'Choose your identity · Player ' + (picks.length + 1)
+        }}
       </h2>
       <div class="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-2">
         <article
@@ -643,8 +654,14 @@
             cityView.finale.threshold
           }}
         </p>
-        <div v-if="legacyView?.choices.length" class="flex min-h-0 w-full flex-1 flex-col justify-center" data-testid="superfamous-legacy-branch">
-          <p class="sf-caps">Choose the next act · your powers and cast carry forward</p>
+        <div
+          v-if="legacyView?.choices.length"
+          class="flex min-h-0 w-full flex-1 flex-col justify-center"
+          data-testid="superfamous-legacy-branch"
+        >
+          <p class="sf-caps">
+            Choose the next act · your powers and cast carry forward
+          </p>
           <KrChoiceHand
             :choices="legacyChoices"
             :deal-key="legacyView.node"
@@ -652,13 +669,24 @@
             testid-prefix="superfamous-legacy-choice"
             @play="chooseChapter($event.id)"
           />
-          <p class="sf-t-xs">This chapter: {{ cityView.seats[0]?.renown }} Renown</p>
+          <p class="sf-t-xs">
+            This chapter: {{ cityView.seats[0]?.renown }} Renown
+          </p>
         </div>
         <div v-else class="kr-pane-scroll @container min-h-0 w-full flex-1 p-2">
-          <section v-if="legacyView?.ending" class="sf-panel mb-2 p-2" data-testid="superfamous-legacy-ending">
+          <section
+            v-if="legacyView?.ending"
+            class="sf-panel mb-2 p-2"
+            data-testid="superfamous-legacy-ending"
+          >
             <h3 class="sf-display sf-t-lg">{{ endingLabel }}</h3>
-            <p v-for="receipt in legacyView.chapters" :key="receipt.node" class="sf-t-sm">
-              {{ sfNpc(receipt.boss).alias }} · {{ receipt.renown }} Renown · {{ receipt.stopped ? 'Defeated' : 'Victorious' }}
+            <p
+              v-for="receipt in legacyView.chapters"
+              :key="receipt.node"
+              class="sf-t-sm"
+            >
+              {{ sfNpc(receipt.boss).alias }} · {{ receipt.renown }} Renown ·
+              {{ receipt.stopped ? 'Defeated' : 'Victorious' }}
             </p>
           </section>
           <div
@@ -866,18 +894,40 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ exit: [] }>()
 const legacy = useSuperfamousLegacyStore()
-const legacyView = computed(() => props.legacy ? legacy.view : null)
-const legacyChoices = computed(() => (legacyView.value?.choices ?? []).map((choice) => ({
-  id: choice.id,
-  label: choice.title,
-  chip: 'Doom ' + choice.pressure,
-  hint: 'Next chapter',
-  image: art.src(choice.id === 'spotlight' ? 'location-networking' : choice.id === 'underworld' ? 'location-last-call' : choice.id === 'last-stand' ? 'location-patrol' : 'location-villain'),
-  icon: '★',
-})))
-const endingLabel = computed(() => ({ 'city-lost': 'The city falls', 'hero-icon': 'Heroic icon', 'villain-icon': 'Infamous icon', 'wild-card': 'Wild card' })[legacyView.value?.ending ?? 'wild-card'])
+const legacyView = computed(() => (props.legacy ? legacy.view : null))
+const legacyChoices = computed(() =>
+  (legacyView.value?.choices ?? []).map((choice) => ({
+    id: choice.id,
+    label: choice.title,
+    chip: 'Doom ' + choice.pressure,
+    hint: 'Next chapter',
+    image: art.src(
+      choice.id === 'spotlight'
+        ? 'location-networking'
+        : choice.id === 'underworld'
+          ? 'location-last-call'
+          : choice.id === 'last-stand'
+            ? 'location-patrol'
+            : 'location-villain',
+    ),
+    icon: '★',
+  })),
+)
+const endingLabel = computed(
+  () =>
+    ({
+      'city-lost': 'The city falls',
+      'hero-icon': 'Heroic icon',
+      'villain-icon': 'Infamous icon',
+      'wild-card': 'Wild card',
+    })[legacyView.value?.ending ?? 'wild-card'],
+)
 const journal = ref(
-  sfNewCitySave(Date.now() % 2147483647, props.legacy ? 2 : props.seats, props.legacy ? 1 : props.humans),
+  sfNewCitySave(
+    Date.now() % 2147483647,
+    props.legacy ? 2 : props.seats,
+    props.legacy ? 1 : props.humans,
+  ),
 )
 const hands = computed(() =>
   sfStarterDeal(journal.value.seed, journal.value.seats),
@@ -1372,7 +1422,12 @@ function leave() {
 }
 function chooseChapter(id: string) {
   const node = SF_LEGACY_NODES.find((entry) => entry.id === id)
-  if (!props.legacy || !node || !legacy.apply({ type: 'chapter', node: node.id })) return
+  if (
+    !props.legacy ||
+    !node ||
+    !legacy.apply({ type: 'chapter', node: node.id })
+  )
+    return
   city.value = legacy.snapshot()
   alignmentChanges.value = []
   restoredLanes.value = []
@@ -1384,10 +1439,13 @@ function chooseChapter(id: string) {
 }
 function reset() {
   if (
-    !window.confirm(props.legacy
-      ? 'Start a new Legacy career? Your previous career will be replaced.'
-      : 'Start a new city match? Your previous city progress will be replaced.')
-  ) return
+    !window.confirm(
+      props.legacy
+        ? 'Start a new Legacy career? Your previous career will be replaced.'
+        : 'Start a new city match? Your previous city progress will be replaced.',
+    )
+  )
+    return
   if (props.legacy && !legacy.reset(true)) return
   journal.value = sfNewCitySave(
     Date.now() % 2147483647,
@@ -1453,7 +1511,8 @@ onMounted(() => {
         seekReward()
       } else pass(-1)
     } else if (props.legacy && legacy.unreadable) {
-      storageWarning.value = 'Legacy save could not be replayed. It has not been overwritten.'
+      storageWarning.value =
+        'Legacy save could not be replayed. It has not been overwritten.'
     } else if (raw)
       storageWarning.value =
         'City save could not be replayed. It has not been overwritten. Start a new match only if you choose.'

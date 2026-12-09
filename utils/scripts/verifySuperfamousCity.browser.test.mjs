@@ -389,14 +389,19 @@ try {
         0,
       )
       const standardBefore = await save()
-      await page.goto('https://superfamous.test/?seats=2&humans=1&legacy-fixture=1')
+      await page.goto(
+        'https://superfamous.test/?seats=2&humans=1&legacy-fixture=1',
+      )
       const branch = page.getByTestId('superfamous-legacy-choice-spotlight')
       await inside(branch, 'Legacy chapter choice')
       await branch.click()
       await inside(seal, 'Legacy second act bid')
       await page.reload()
       await inside(seal, 'Legacy resumed second act')
-      assert.match(await page.getByTestId('superfamous-city-versus').innerText(), /Act 2\/3/)
+      assert.match(
+        await page.getByTestId('superfamous-city-versus').innerText(),
+        /Act 2\/3/,
+      )
       assert.deepEqual(await save(), standardBefore)
       assert.deepEqual(errors, [])
       results.push({

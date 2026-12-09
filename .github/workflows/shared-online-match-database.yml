@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/shared-online-match-database.yml'
       - 'server/api/online-matches/**'
+      - 'server/api/deepheart/leaderboard.get.ts'
+      - 'server/utils/deepheartLeaderboard.ts'
       - 'server/utils/onlineMatchHttp.ts'
       - 'server/utils/onlineMatchRequest.ts'
       - 'server/utils/authGuard.ts'

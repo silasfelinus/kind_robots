@@ -33,7 +33,7 @@ const entry = [
   "const ledgerMode = location.search.includes('ledger=1')",
   "if (ledgerMode) window.__matchRequest = async () => [1,2,3].map(n => ({ id: 'ledger-win-' + n, game: 'deepheart', status: 'finished', seatId: 'seat-0', completedOutcome: 'win' })).concat([{ id: 'ledger-resign', game: 'deepheart', status: 'resigned', seatId: 'seat-0', completedOutcome: 'win' }])",
   "const routeMode = new URLSearchParams(location.search).get('mode')",
-  "if (routeMode === 'leaderboard') window.__matchRequest = async (url) => { const query = new URL(url, location.origin).searchParams; if (query.get('scope') === 'friends') return []; return [{ rank: 1, username: query.get('metric') === 'bestRenown' ? 'Treasure keeper' : 'Lantern bearer', wins: 3, losses: 1, ties: 0, winRate: 0.75, bestRenown: 18 }] }",
+  "if (routeMode === 'leaderboard') window.__matchRequest = async (url) => { const query = new URL(url, location.origin).searchParams; if (query.get('scope') === 'friends') return { data: [], meta: { total: 0 } }; const skip = Number(query.get('skip')); const take = Number(query.get('take')); return { data: Array.from({ length: Math.min(take, 12 - skip) }, (_, i) => ({ rank: skip + i + 1, username: skip + i === 0 ? (query.get('metric') === 'bestRenown' ? 'Treasure keeper' : 'Lantern bearer') : 'Delver ' + (skip + i + 1), wins: 3, losses: 1, ties: 0, winRate: 0.75, bestRenown: 18 })), meta: { total: 12 } } }",
   "if (routeMode === 'review') window.__matchRequest = async (url, options) => { if (!url.endsWith('/admin-review')) throw Error('Unexpected review request'); window.__reviewNote = JSON.parse(options.body); return { id: 12345 } }",
   "const app = createApp({ render: () => ledgerMode ? h(Ledger) : routeMode === 'review' || routeMode === 'nonadmin' ? h(Review) : routeMode === 'title' ? h(Title) : routeMode === 'leaderboard' ? h(Leaderboard) : h(Board, { mode: routeMode === 'versus' || routeMode === 'cpu' ? routeMode : 'online' }) })",
   "app.component('HeaderPageBar', { setup: (_, { slots }) => () => h('header', slots.default?.()) })",
@@ -113,7 +113,7 @@ const bundle = await build({
                 ? 'export function usePlaybookKitStore() { return { openPane() {} } }'
                 : name.endsWith('/deepheartStore')
                   ? "import { useQuestStore } from '~/stores/questStore'; import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'; import { onlineMatchReceipt, mergeMatchReceipts } from '~/utils/deepheart/matchRecords'; import { reactive } from 'vue'; const chronicle = reactive({ delves: 0, endings: [], met: [], matchReceipts: [] }); export function useDeepheartStore() { return { canContinue: false, autosave: null, chronicle, recordOnlineMatch(row) { const receipt = onlineMatchReceipt(row, 1); if (receipt) chronicle.matchReceipts = mergeMatchReceipts(chronicle.matchReceipts, [receipt]) }, readModeSave(mode) { return localStorage.getItem('deepheart-new-mode-v1-' + mode) }, writeModeSave(mode, value) { localStorage.setItem('deepheart-new-mode-v1-' + mode, JSON.stringify(value)) }, recordOnlineQuestOutcomes(rows) { for (const row of rows) { const credit = deepheartOnlineQuestCredit(row); if (credit) useQuestStore().recordReceipt('deepheart', credit.receipt, credit.metrics) } } } }"
-                  : 'export async function performFetch(url, options = {}) { try { return { success: true, data: await window.__matchRequest(url, options) } } catch (error) { return { success: false, message: error.message } } }',
+                  : 'export async function performFetch(url, options = {}) { try { const result = await window.__matchRequest(url, options); return { success: true, data: result?.data ?? result, meta: result?.meta } } catch (error) { return { success: false, message: error.message } } }',
             loader: 'ts',
             resolveDir: root,
           }),
@@ -548,6 +548,17 @@ try {
       await leaderboard.getByLabel('Rank by').selectOption('bestRenown')
       await leaderboard.getByText('Treasure keeper').waitFor()
       assert.match(await leaderboard.innerText(), /75.0%/)
+      const nextRank = leaderboard.getByRole('button', { name: 'Next' })
+      const previousRank = leaderboard.getByRole('button', { name: 'Previous' })
+      await inside(nextRank, 'leaderboard next page')
+      assert.equal(await previousRank.isDisabled(), true)
+      await nextRank.click()
+      await leaderboard.getByText('Delver 11', { exact: true }).waitFor()
+      assert.equal(await leaderboard.getByTestId('dh-rank-row').count(), 2)
+      assert.equal(await nextRank.isDisabled(), true)
+      await previousRank.click()
+      await leaderboard.getByText('Treasure keeper', { exact: true }).waitFor()
+      assert.equal(await leaderboard.getByTestId('dh-rank-row').count(), 10)
       await page.screenshot({
         path: path.join(out, width + '-leaderboard.png'),
       })

@@ -831,3 +831,83 @@ console.log(
 console.log(
   'Ghost Trail Bell Road: shared path locks, revisits and legacy progress',
 )
+
+{
+  type MapRun = Omit<Run, 'score'> & {
+    score: number
+    save: ReturnType<typeof readSave>
+    roadNode: string | null
+    road: ReturnType<typeof readGhostRoadProgress>
+    revisitAnchor: unknown
+    scoreBoard: string | null
+    menuOpen: boolean
+    advance(): void
+    gameOver(): void
+    keep(): void
+  }
+  const mapRun = (resume?: unknown) =>
+    create({
+      rng: mulberry32(73),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume,
+    }) as MapRun
+  const press = (
+    run: MapRun,
+    button: keyof ReturnType<typeof emptyInput>['pressed'],
+  ) => {
+    const input = emptyInput()
+    input.pressed[button] = true
+    run.update(input)
+  }
+  const game = mapRun()
+  assert.equal(game.roadNode, ACTS[0]!.id)
+  assert.equal(game.menuOpen, true)
+  press(game, 'right')
+  assert.equal(game.roadNode, ACTS[0]!.id, 'uncleared next act is locked')
+  press(game, 'a')
+  assert.equal(game.roadNode, null)
+  assert.equal(game.act.id, ACTS[0]!.id)
+  game.road.done.push(ACTS[0]!.id)
+  game.score = 1234
+  game.advance()
+  assert.equal(game.roadNode, ACTS[1]!.id)
+  assert.equal(game.save?.act, ACTS[1]!.id)
+  press(game, 'left')
+  assert.equal(game.roadNode, ACTS[0]!.id)
+  press(game, 'a')
+  assert.ok(game.revisitAnchor)
+  assert.equal(game.scoreBoard, null)
+  assert.equal(
+    game.save?.act,
+    ACTS[1]!.id,
+    'revisit does not overwrite frontier',
+  )
+  assert.equal(game.score, 0)
+  game.keep()
+  game.advance()
+  assert.equal(game.roadNode, ACTS[1]!.id, 'revisit returns to frontier')
+  assert.equal(game.score, 1234)
+  assert.equal(game.revisitAnchor, null)
+  assert.equal(game.save?.act, ACTS[1]!.id)
+  const reload = mapRun(game.save)
+  for (let i = 0; i < 25; i++) reload.update(emptyInput())
+  press(reload, 'up')
+  assert.equal(reload.roadNode, ACTS[1]!.id)
+  press(reload, 'left')
+  press(reload, 'a')
+  reload.gameOver()
+  assert.equal(
+    reload.roadNode,
+    ACTS[1]!.id,
+    'failed revisit also returns to frontier',
+  )
+  assert.equal(reload.over, false)
+  assert.equal(reload.score, 1234)
+  assert.equal(reload.save?.act, ACTS[1]!.id)
+}
+console.log(
+  'Ghost Trail: interactive Bell Road locks, revisits, frontier save and reload',
+)

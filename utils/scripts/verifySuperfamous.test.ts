@@ -222,7 +222,11 @@ for (const entry of SF_MENU) {
   if (entry.id === 'deck' || entry.id === 'settings') continue
   assert.equal(
     entry.state,
-    entry.id === 'versus' ? 'ready' : entry.id === 'legacy' ? 'preview' : 'planned',
+    entry.id === 'versus'
+      ? 'ready'
+      : entry.id === 'legacy'
+        ? 'preview'
+        : 'planned',
   )
   assert.ok(SF_PLANS[entry.id].items.length >= 4, entry.id)
   assert.ok(`menu-${entry.id}` in SF_FRONT_ART_IDS)

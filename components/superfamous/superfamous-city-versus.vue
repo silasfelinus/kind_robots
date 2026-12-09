@@ -1478,7 +1478,9 @@ onMounted(() => {
         journal.value = restored.save
         city.value = restored.game
       }
-      const draft = props.legacy ? legacyStore.journal?.draft : restored?.save.draft
+      const draft = props.legacy
+        ? legacyStore.journal?.draft
+        : restored?.save.draft
       if (!city.value) pass(picks.value.length)
       else if (city.value.psychic.snapshot && !city.value.psychic.applied)
         seekRead()

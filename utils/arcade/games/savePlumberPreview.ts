@@ -227,6 +227,10 @@ const TIDE_KICK_SPEED = 5.4
 const TIDE_KICK_TICKS = 8
 const TIDE_KICK_COOLDOWN = 36
 const SPRING = -12.2
+/** A seesaw flipped under her throws her this hard (about 13 tiles high). */
+const SEESAW_LAUNCH = -13.6
+/** A seesaw flipped under a gasket golem tosses it straight up this hard. */
+const SEESAW_TOSS = -9
 /** Low Tide drains its basin in two seconds at 60 Hz. */
 const LOW_TIDE_TICKS = 120
 const RUN = 2.85
@@ -501,6 +505,8 @@ type Foe = Body & {
    * open tap. `homeX`/`homeY` hold its drift anchor; `y` adds the bob.
    */
   teacup?: { dx: number; dy: number; phase: number }
+  /** A gasket golem a seesaw tossed: it holds still in the air, then lands heavy. */
+  tossed?: boolean
   /**
    * A downhill rusher (StageDef.slopeRush): waits `delay` ticks after she
    * reaches the hill, then walks at `speed`, which builds on a ramp.
@@ -1404,6 +1410,18 @@ export class PlumberRun implements ArcadeGameInstance {
     reveal?: { from: number; to: number; row: number }
     rang: number
   }[] = []
+  /** Fairground seesaws; `flips` counts how often each plank has flipped. */
+  seesaws: {
+    pivot: number
+    arm: number
+    row: number
+    lift: number
+    down: 'left' | 'right'
+    flips: number
+    flipped: number
+  }[] = []
+  /** Times a seesaw launched the heroine this visit. */
+  seesawLaunches = 0
   /** Scale plates: each is down while Ballast Boots, a parked Gurgle, a set-down crate or a resting springfruit weighs it. */
   plates: { x: number; y: number; down: boolean }[] = []
   /** Sluice gates lift while every scale plate is down (and stay up over the heroine). */
@@ -2785,6 +2803,12 @@ export class PlumberRun implements ArcadeGameInstance {
       reveal: striker.reveal && { ...striker.reveal },
       rang: 0,
     }))
+    this.seesaws = (def.seesaws ?? []).map((seesaw) => ({
+      ...seesaw,
+      flips: 0,
+      flipped: 0,
+    }))
+    for (const seesaw of this.seesaws) this.layPlank(seesaw)
     this.hareHutch = def.hareHutch
       ? {
           left: def.hareHutch.from * TILE,
@@ -4609,8 +4633,10 @@ export class PlumberRun implements ArcadeGameInstance {
           landingSpeed >= BALLAST_SLAM
         )
           this.ballastLands()
-        if (this.power === 'ballast' && landingSpeed >= BALLAST_SLAM)
+        if (this.power === 'ballast' && landingSpeed >= BALLAST_SLAM) {
           this.ringStriker()
+          this.seesawLanding(hero.x, hero.y + TALL)
+        }
       } else if (this.landed) this.landed--
       if (this.ground) this.rebounding = false
       this.updateSprings(prevBottom)
@@ -5237,6 +5263,78 @@ export class PlumberRun implements ArcadeGameInstance {
           if (!this.solidAt(c, reveal.row))
             this.setSolid(c, reveal.row, SOLID_LEDGE)
       this.sound.play('extra')
+    }
+  }
+
+  /** The board cells of each end of a seesaw, with the rows they sit on. */
+  private seesawEnds(seesaw: PlumberRun['seesaws'][number]) {
+    const high = seesaw.row - seesaw.lift
+    return {
+      left: {
+        from: seesaw.pivot - seesaw.arm,
+        to: seesaw.pivot - 1,
+        row: seesaw.down === 'left' ? seesaw.row : high,
+      },
+      right: {
+        from: seesaw.pivot + 1,
+        to: seesaw.pivot + seesaw.arm,
+        row: seesaw.down === 'right' ? seesaw.row : high,
+      },
+    }
+  }
+
+  /** Lays (or, with `value` 0, lifts) a seesaw's one-way boards. */
+  private layPlank(seesaw: PlumberRun['seesaws'][number], value = SOLID_LEDGE) {
+    const ends = this.seesawEnds(seesaw)
+    for (const end of [ends.left, ends.right])
+      for (let col = end.from; col <= end.to; col++)
+        this.setSolid(col, end.row, value)
+  }
+
+  /**
+   * A heavy landing with feet at (`x`, `feetY`): on the raised end of a
+   * seesaw it flips the plank, launching the heroine or tossing a golem that
+   * stands on the other end.
+   */
+  private seesawLanding(x: number, feetY: number) {
+    const col = Math.floor(x / TILE)
+    const row = Math.floor((feetY + 2) / TILE)
+    for (const seesaw of this.seesaws) {
+      const ends = this.seesawEnds(seesaw)
+      const raised = seesaw.down === 'left' ? ends.right : ends.left
+      const other = seesaw.down === 'left' ? ends.left : ends.right
+      if (row !== raised.row || col < raised.from || col > raised.to) continue
+      this.layPlank(seesaw, 0)
+      seesaw.down = seesaw.down === 'left' ? 'right' : 'left'
+      seesaw.flips++
+      seesaw.flipped = this.tick || 1
+      this.layPlank(seesaw)
+      const on = (bx: number, by: number) => {
+        const c = Math.floor(bx / TILE)
+        return (
+          c >= other.from &&
+          c <= other.to &&
+          Math.floor((by + 2) / TILE) === other.row
+        )
+      }
+      const hero = this.hero
+      if (this.ground && on(hero.x, hero.y + TALL)) {
+        hero.vy = SEESAW_LAUNCH
+        this.sprung = true
+        this.ground = false
+        this.riding = null
+        this.seesawLaunches++
+        playPlumberCue(this.sound, 'spring')
+      }
+      for (const foe of this.foes) {
+        if (foe.state === 'gone' || foe.fade || foe.vy !== 0) continue
+        if (!on(foe.x, foe.y)) continue
+        foe.vy = foe.kind === 'gasket-golem' ? SEESAW_TOSS : SEESAW_LAUNCH
+        foe.tossed = foe.kind === 'gasket-golem'
+        if (!foe.tossed) this.defeat(foe, true, 200)
+      }
+      this.sound.play('boom')
+      return
     }
   }
 
@@ -8310,14 +8408,18 @@ export class PlumberRun implements ArcadeGameInstance {
         if (foe.vy === 0 && foe.timer % 90 === 0) foe.vy = -4
         this.walkFoe(foe, 0, false)
         return
-      case 'gasket-golem':
+      case 'gasket-golem': {
+        const falling = foe.vy
         if (foe.state === 'stunned') {
           if (--foe.timer <= 0) foe.state = 'walk'
           this.walkFoe(foe, 0, true)
-          return
+        } else this.walkFoe(foe, foe.tossed ? 0 : 0.45, true)
+        if (foe.tossed && falling > 0 && foe.vy === 0) {
+          foe.tossed = false
+          this.seesawLanding(foe.x, foe.y)
         }
-        this.walkFoe(foe, 0.45, true)
         return
+      }
       case 'umbrella-mite':
         this.walkFoe(foe, 0.7, false, 1.1)
         return
@@ -13491,6 +13593,40 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillRect(plate.x - 8, plate.y - 2, 16, 2)
       g.fillStyle = plate.down ? '#8ad66b' : '#d9a640'
       g.fillRect(plate.x - 7, plate.y - 5 + sink, 14, 3)
+    }
+    for (const seesaw of this.seesaws) {
+      const ends = this.seesawEnds(seesaw)
+      const x0 = ends.left.from * TILE
+      const x1 = (ends.right.to + 1) * TILE
+      const y0 = ends.left.row * TILE
+      const y1 = ends.right.row * TILE
+      const px = (seesaw.pivot + 0.5) * TILE
+      const py = (y0 + y1) / 2
+      const ground = (seesaw.row + 1) * TILE
+      g.fillStyle = '#3b2a4a'
+      g.beginPath()
+      g.moveTo(px, py + 2)
+      g.lineTo(px - 9, ground)
+      g.lineTo(px + 9, ground)
+      g.closePath()
+      g.fill()
+      g.strokeStyle = '#c0392b'
+      g.lineWidth = 5
+      g.beginPath()
+      g.moveTo(x0, y0 + 3)
+      g.lineTo(x1, y1 + 3)
+      g.stroke()
+      g.strokeStyle = '#f1e3c6'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(x0, y0 + 1)
+      g.lineTo(x1, y1 + 1)
+      g.stroke()
+      g.lineWidth = 1
+      g.fillStyle = '#d9a640'
+      g.beginPath()
+      g.arc(px, py + 2, 3, 0, Math.PI * 2)
+      g.fill()
     }
     for (const striker of this.strikers) {
       const left = striker.pad.from * TILE

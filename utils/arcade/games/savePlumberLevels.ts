@@ -632,6 +632,20 @@ export type StageDef = {
     bell: { col: number; row: number }
     reveal?: { from: number; to: number; row: number }
   }[]
+  /**
+   * Fairground seesaws: a plank of one-way boards `arm` tiles either side of
+   * the fulcrum column `pivot`. The `down` end's boards sit on tile row
+   * `row`, the other end's `lift` rows higher. A heavy landing on the raised
+   * end (Ballast Boots, or a tossed gasket golem coming back down) flips the
+   * plank and launches whatever stands on the other end.
+   */
+  seesaws?: {
+    pivot: number
+    arm: number
+    row: number
+    lift: number
+    down: 'left' | 'right'
+  }[]
   /** Optional solid steps powered by a cleared Valve Chapel. */
   switchBlocks?: { chapel: string; row: number; from: number; to: number }[]
   chapelCache?: true
@@ -7894,6 +7908,25 @@ export const STRONGMAN_PRACTICE_STRIKER = {
   pad: { from: 20, to: 22, row: STRONGMAN_FLOOR },
   bell: { col: 21, row: 12 },
 } as const
+/**
+ * The golem catapult (the course's Test): a gasket golem rests on the low
+ * east end of a seesaw. Fresh boots wait on the stall before it (Springstep
+ * from the high-striker climb is still on). A Ballast Boots landing on the raised west end tosses
+ * the golem straight up; it comes back down on the east end, now raised, and
+ * its weight flips the plank again, launching her from the west end up to
+ * the prize ledge above the hopping block.
+ */
+export const STRONGMAN_SEESAW = {
+  pivot: 314,
+  arm: 3,
+  row: 20,
+  lift: 2,
+  down: 'right',
+  boots: 300,
+  block: { from: 305, to: 306, top: 17 },
+  golem: 316,
+  prize: { from: 307, to: 313, row: 8 },
+} as const
 /** A second pair of boots past the tent, for a run resumed at the checkpoint. */
 export const STRONGMAN_TENT_BOOTS = { col: 218, row: 20 } as const
 const STRONGMAN_GOLEMS = [78, 180, 240, 262] as const
@@ -7941,6 +7974,18 @@ function strongmanRows(): string[] {
     fill(col, col, striker.mast.top, striker.mast.bottom, 'B')
   put(striker.springstep, 20, '1')
   put(striker.gear.col, striker.gear.row, '*')
+  const seesaw = STRONGMAN_SEESAW
+  fill(seesaw.block.from, seesaw.block.to, seesaw.block.top, 20, '#')
+  const prize = seesaw.prize
+  fill(prize.from, prize.to, prize.row, prize.row, '=')
+  for (let col = prize.from; col <= prize.to; col += 2)
+    put(col, prize.row - 1, 'o')
+  // The plank at rest (the engine relays it as it flips): west end raised.
+  const high = seesaw.row - seesaw.lift
+  fill(seesaw.pivot - seesaw.arm, seesaw.pivot - 1, high, high, '=')
+  fill(seesaw.pivot + 1, seesaw.pivot + seesaw.arm, seesaw.row, seesaw.row, '=')
+  put(seesaw.golem, seesaw.row - 1, 'j')
+  put(seesaw.boots, 20, '5')
   for (let col = 36; col <= 64; col += 4) put(col, 18, 'o')
   for (let col = 96; col <= 160; col += 8) put(col, 13, 'o')
   for (const col of STRONGMAN_GOLEMS) put(col, 20, 'j')
@@ -7964,6 +8009,15 @@ export const STRONGMAN_ALLEY: StageDef = {
       pad: { ...STRONGMAN_STRIKER.pad },
       bell: { ...STRONGMAN_STRIKER.bell },
       reveal: { ...STRONGMAN_STRIKER.high },
+    },
+  ],
+  seesaws: [
+    {
+      pivot: STRONGMAN_SEESAW.pivot,
+      arm: STRONGMAN_SEESAW.arm,
+      row: STRONGMAN_SEESAW.row,
+      lift: STRONGMAN_SEESAW.lift,
+      down: STRONGMAN_SEESAW.down,
     },
   ],
   rows: strongmanRows(),

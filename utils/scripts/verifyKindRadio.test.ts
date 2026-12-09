@@ -453,6 +453,27 @@ assert.ok(
   ),
 )
 
+const juniperRadio = (RADIO_STUDIO_SEEDS_BY_FAMILY.superfamous ?? []).filter(
+  (entry) => entry.station === 'juniper-after-dark',
+)
+assert.equal(juniperRadio.filter((entry) => entry.kind === 'song').length, 8)
+const juniperScenes = juniperRadio.filter((entry) => entry.kind === 'segment')
+assert.equal(juniperScenes.length, 6)
+assert.equal(new Set(juniperScenes.map((entry) => entry.segmentType)).size, 4)
+assert.equal(juniperScenes.filter((entry) => entry.segmentType === 'talk').length, 3)
+const juniperSpeakers = new Set<string>()
+for (const entry of juniperScenes) {
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      juniperSpeakers.add(line.speaker)
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+for (const speaker of ['juniper', 'fen', 'remy', 'agnes']) {
+  assert.ok(juniperSpeakers.has(speaker))
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

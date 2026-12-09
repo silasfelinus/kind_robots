@@ -12,5 +12,7 @@ export const CHECKMATE_CHAOS_ACHIEVEMENTS: GameAchievementDef[] =
     subtleHint: 'Build a collection of curious chess magic.',
     icon: 'kind-icon:cards',
     rule: { kind: 'event' },
-    artPrompt: award.art + '. Original square painted comic-fantasy medal, dramatic dark checkerboard background, gold border, jewel tones, no lettering.',
+    artPrompt:
+      award.art +
+      '. Original square painted comic-fantasy medal, dramatic dark checkerboard background, gold border, jewel tones, no lettering.',
   }))

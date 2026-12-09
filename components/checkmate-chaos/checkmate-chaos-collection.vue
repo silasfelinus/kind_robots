@@ -65,9 +65,12 @@
       data-testid="chaos-achievements"
     >
       <p class="mb-2 text-sm" role="status">
-        {{ collection.snapshot?.claimedAwards.length ?? 0 }} / {{ COLLECTION_AWARDS.length }} claimed
+        {{ collection.snapshot?.claimedAwards.length ?? 0 }} /
+        {{ COLLECTION_AWARDS.length }} claimed
       </p>
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3">
+      <div
+        class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3"
+      >
         <article
           v-for="award in COLLECTION_AWARDS"
           :key="award.id"
@@ -75,7 +78,9 @@
           :data-testid="'chaos-award-' + award.id"
         >
           <div class="flex items-center gap-2">
-            <span aria-hidden="true" class="text-2xl">{{ ['♙', '♞', '♛'][award.tier - 1] }}</span>
+            <span aria-hidden="true" class="text-2xl">{{
+              ['♙', '♞', '♛'][award.tier - 1]
+            }}</span>
             <h2 class="font-bold">{{ award.title }}</h2>
           </div>
           <p class="text-sm">{{ award.description }}</p>
@@ -84,9 +89,15 @@
             class="btn btn-sm mt-auto"
             :class="{ 'btn-primary': canClaim(award.id) }"
             :disabled="locked || !canClaim(award.id)"
-            @click="collection.submit({ kind: 'claim-award', awardId: award.id })"
+            @click="
+              collection.submit({ kind: 'claim-award', awardId: award.id })
+            "
           >
-            {{ collection.snapshot?.claimedAwards.includes(award.id) ? 'Claimed' : '+' + award.coins + ' coins' }}
+            {{
+              collection.snapshot?.claimedAwards.includes(award.id)
+                ? 'Claimed'
+                : '+' + award.coins + ' coins'
+            }}
           </button>
         </article>
       </div>
@@ -305,7 +316,9 @@ function canClaim(id: CollectionAwardId) {
     collectionAwardEligible(snapshot.state, id, snapshot.decks),
   )
 }
-const props = defineProps<{ initialPane?: 'collection' | 'packs' | 'achievements' }>()
+const props = defineProps<{
+  initialPane?: 'collection' | 'packs' | 'achievements'
+}>()
 const pane = ref(props.initialPane ?? 'collection')
 watch(
   () => collection.revealRequestId,

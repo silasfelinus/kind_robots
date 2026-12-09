@@ -1,4 +1,8 @@
-import { COLLECTION_CARDS, ownsLegalDeck, type CollectionState } from './collection'
+import {
+  COLLECTION_CARDS,
+  ownsLegalDeck,
+  type CollectionState,
+} from './collection'
 
 export const COLLECTION_AWARDS = [
   {
@@ -138,9 +142,15 @@ export function collectionAwardEligible(
     case 'complete-catalog':
       return owned.length === COLLECTION_CARDS.length
     case 'first-deck':
-      return Object.values(decks).filter((cards) => ownsLegalDeck(state, cards)).length >= 1
+      return (
+        Object.values(decks).filter((cards) => ownsLegalDeck(state, cards))
+          .length >= 1
+      )
     case 'three-decks':
-      return Object.values(decks).filter((cards) => ownsLegalDeck(state, cards)).length >= 3
+      return (
+        Object.values(decks).filter((cards) => ownsLegalDeck(state, cards))
+          .length >= 3
+      )
     default:
       return false
   }
@@ -153,7 +163,11 @@ export function claimCollectionAward(
   decks: Decks = {},
 ): { state: CollectionState; claimed: CollectionAwardId[]; coins: number } {
   const award = collectionAward(id)
-  if (!award || claimed.includes(id) || !collectionAwardEligible(state, id, decks)) {
+  if (
+    !award ||
+    claimed.includes(id) ||
+    !collectionAwardEligible(state, id, decks)
+  ) {
     throw new Error('Collection award unavailable')
   }
   const coins = state.coins + award.coins

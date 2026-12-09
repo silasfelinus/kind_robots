@@ -274,6 +274,34 @@ for (const entry of driveInScenes) {
   }
 }
 
+const bellTown = (RADIO_STUDIO_SEEDS_BY_FAMILY.zuzu ?? []).filter(
+  (entry) => entry.station === 'bell-town-vs-storm-crows',
+)
+assert.equal(bellTown.filter((entry) => entry.kind === 'song').length, 8)
+const bellTownScenes = bellTown.filter((entry) => entry.kind === 'segment')
+assert.equal(bellTownScenes.length, 8)
+assert.equal(new Set(bellTownScenes.map((entry) => entry.segmentType)).size, 3)
+const bellTownEpisodes = bellTownScenes.filter((entry) =>
+  entry.slug.includes('episode-'),
+)
+assert.equal(bellTownEpisodes.length, 6)
+for (const entry of bellTownEpisodes) {
+  for (const speaker of ['deacon-clapper', 'gale']) {
+    assert.ok(
+      entry.segment?.script.some(
+        (line) => 'speaker' in line && line.speaker === speaker,
+      ),
+    )
+  }
+}
+for (const entry of bellTownScenes) {
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

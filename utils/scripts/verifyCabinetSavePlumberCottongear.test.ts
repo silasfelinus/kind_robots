@@ -97,7 +97,8 @@ COTTONGEAR_SUGAR_LINE.forks!.forEach((fork, i) => {
   assert.equal(fork.rails[0]!.row, test.line)
   assert.ok(fork.rails.some((point) => point.row === test.low))
   const snags = COTTONGEAR_FORK_SNAGS.filter(
-    (snag) => snag.col > fork.rails[0]!.col && snag.col < fork.rails.at(-1)!.col,
+    (snag) =>
+      snag.col > fork.rails[0]!.col && snag.col < fork.rails.at(-1)!.col,
   )
   assert.equal(snags.length, 1, `one snag at fork ${i}`)
   assert.equal(snags[0]!.fork === i, !test.heavy[i], `fork ${i} snag side`)
@@ -181,10 +182,15 @@ function forkTest(run: PlumberRun, plan: readonly boolean[], forks = 5) {
     const next = cart.forkRoutes.findIndex((route) => route === null)
     if (next >= 0 && next < plan.length && !plan[next]) {
       const fork = COTTONGEAR_FORK_TEST.forks[next]!
-      if (run.riding === cart.deck && center >= fork - 0.6 && center < fork)
-        pressed.push('a'), (hold = 10)
+      if (run.riding === cart.deck && center >= fork - 0.6 && center < fork) {
+        pressed.push('a')
+        hold = 10
+      }
     }
-    if (hold > 0) held.push('a'), hold--
+    if (hold > 0) {
+      held.push('a')
+      hold--
+    }
     frame(run, held, pressed)
     if (run.immune > immune) stats.hits++
     immune = run.immune
@@ -193,9 +199,7 @@ function forkTest(run: PlumberRun, plan: readonly boolean[], forks = 5) {
       stats.maxLowFeet = Math.max(stats.maxLowFeet, feetRow(run))
     }
   }
-  stats.routes = cart.forkRoutes
-    .slice(0, forks)
-    .map((route) => route === true)
+  stats.routes = cart.forkRoutes.slice(0, forks).map((route) => route === true)
   if (run.riding === cart.deck && run.mode === 'play') {
     for (let i = 0; i < 2000 && cart.deck.x < cart.endX; i++)
       frame(run, run.hero.x < cart.deck.x + 6 ? ['right'] : [])

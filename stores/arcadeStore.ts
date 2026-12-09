@@ -470,7 +470,10 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
             }),
           },
         )
-        if (!res.success && (res.status === 401 || shouldRetryScore(res.status)))
+        if (
+          !res.success &&
+          (res.status === 401 || shouldRetryScore(res.status))
+        )
           break
         writePending(
           owner,

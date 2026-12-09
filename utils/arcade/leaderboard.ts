@@ -29,9 +29,7 @@ export type HallOfFameEntry = {
 
 /** Unowned legacy scores stay guest-only; never attribute them to an account. */
 export function pendingScoreStorageKey(owner: number | null): string {
-  return owner === null
-    ? 'kr-arcade-pending'
-    : `kr-arcade-pending-${owner}`
+  return owner === null ? 'kr-arcade-pending' : `kr-arcade-pending-${owner}`
 }
 
 /** An optional expectation guards attribution, never grants identity. */

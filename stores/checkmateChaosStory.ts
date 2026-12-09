@@ -1,5 +1,11 @@
-import { computed, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
+import { useUserStore } from '~/stores/userStore'
+import {
+  decodeStoryCheckpoint,
+  encodeStoryCheckpoint,
+  storyDeviceKey,
+} from '~/utils/checkmateChaos/storySave'
 import { CAMPAIGNS } from '~/utils/checkmateChaos/campaigns'
 import { cardById } from '~/utils/checkmateChaos/cards'
 import { moveKey, type Move } from '~/utils/checkmateChaos/chess'
@@ -30,6 +36,7 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 export const useCheckmateChaosStoryStore = defineStore(
   'checkmate-chaos-story',
   () => {
+    const user = useUserStore()
     const mode = ref<'story' | 'puzzles'>('story')
     const stage = ref<'worlds' | 'pacts' | 'puzzles' | 'play'>('worlds')
     const worldId = ref('')
@@ -138,6 +145,48 @@ export const useCheckmateChaosStoryStore = defineStore(
       cpuBusy.value = false
       search?.cancel()
     }
+
+    let restoring = false
+    function loadCheckpoint() {
+      if (!import.meta.client) return
+      restoring = true
+      cancelCpu()
+      clearSelection()
+      stage.value = mode.value === 'story' ? 'worlds' : 'puzzles'
+      worldId.value = ''
+      story.value = null
+      puzzle.value = null
+      try {
+        const raw = localStorage.getItem(
+          storyDeviceKey(user.authenticatedUserId),
+        )
+        if (raw) {
+          const saved = decodeStoryCheckpoint(raw)
+          story.value = saved.story
+          puzzle.value = saved.puzzle
+        }
+      } catch {
+        message.value = 'Saved adventure unavailable. Start a new one.'
+      } finally {
+        restoring = false
+      }
+    }
+
+    function saveCheckpoint() {
+      if (!import.meta.client || restoring) return
+      try {
+        localStorage.setItem(
+          storyDeviceKey(user.authenticatedUserId),
+          encodeStoryCheckpoint({ story: story.value, puzzle: puzzle.value }),
+        )
+      } catch {
+        message.value = 'Unable to save this adventure on this device.'
+      }
+    }
+
+    watch([story, puzzle], saveCheckpoint, { flush: 'sync' })
+    watch(() => user.authenticatedUserId, loadCheckpoint, { flush: 'sync' })
+    loadCheckpoint()
 
     function open(next: 'story' | 'puzzles', resume = false) {
       cancelCpu()

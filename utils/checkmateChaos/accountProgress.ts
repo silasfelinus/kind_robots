@@ -1,5 +1,11 @@
 import { decodeLocal, localMatchKey } from './localMatchSave'
 import {
+  decodeStoryCheckpoint,
+  encodeStoryCheckpoint,
+  STORY_SAVE_KEY,
+  storyDeviceKey,
+} from './storySave'
+import {
   CHAOS_SETTINGS_KEY,
   parseChaosSettings,
   settingsDeviceKey,
@@ -16,6 +22,7 @@ const KEYS = [
   LOCAL_CHESS_ACCOUNT_KEY,
   LOCAL_CARDS_ACCOUNT_KEY,
   CHAOS_SETTINGS_KEY,
+  STORY_SAVE_KEY,
 ] as const
 export type ProgressData = Record<string, string>
 
@@ -26,6 +33,7 @@ function deviceKeys(account: number) {
     localMatchKey(account, 'chess'),
     localMatchKey(account, 'cards'),
     settingsDeviceKey(account),
+    storyDeviceKey(account),
   ]
 }
 
@@ -38,6 +46,8 @@ export function accountProgress(data: ProgressData): ProgressData {
       const settings = JSON.parse(raw)
       if (settings?.version !== 1) throw Error('Unsupported settings')
       result[key] = JSON.stringify(parseChaosSettings(settings))
+    } else if (key === STORY_SAVE_KEY) {
+      result[key] = encodeStoryCheckpoint(decodeStoryCheckpoint(raw))
     } else {
       const saved = decodeLocal(raw)
       if ((key === LOCAL_CHESS_ACCOUNT_KEY) !== 'replay' in saved.journal)

@@ -1,4 +1,15 @@
 import assert from 'node:assert/strict'
+import {
+  decodeStoryCheckpoint,
+  encodeStoryCheckpoint,
+  STORY_SAVE_KEY,
+  storyDeviceKey,
+} from '../checkmateChaos/storySave'
+import {
+  accountProgress,
+  deviceProgress,
+  restoreProgress,
+} from '../checkmateChaos/accountProgress'
 import { CAMPAIGNS, PUZZLES } from '../checkmateChaos/campaigns'
 import { CARD_PUZZLES } from '../checkmateChaos/campaignExtras'
 import {
@@ -198,3 +209,39 @@ assert.equal(
   applyChallengeTurn(matingPosition, exactAdvice).result?.outcome,
   'success',
 )
+
+const campaign = CAMPAIGNS[0]!
+let checkpointRun = startStory(campaign.id, campaign.pacts[0]!.id)
+for (let chapter = 0; chapter < 2; chapter++) {
+  const hint = challengeHint(checkpointRun.encounter)
+  assert.ok(hint)
+  checkpointRun = advanceStory(playStoryTurn(checkpointRun, hint))
+}
+const battleMove = challengeAdvice(checkpointRun.encounter)
+assert.ok(battleMove)
+checkpointRun = playStoryTurn(checkpointRun, battleMove)
+const puzzleStart = startCardPuzzle(CARD_PUZZLES[0]!.id)
+const puzzleHint = challengeHint(puzzleStart)
+assert.ok(puzzleHint)
+const puzzleSolved = applyChallengeTurn(puzzleStart, puzzleHint)
+const checkpoint = { story: checkpointRun, puzzle: puzzleSolved }
+const encoded = encodeStoryCheckpoint(checkpoint)
+assert.deepEqual(decodeStoryCheckpoint(encoded), checkpoint)
+const tampered = JSON.parse(encoded)
+tampered.story.completed[0] = []
+assert.throws(() => decodeStoryCheckpoint(JSON.stringify(tampered)))
+tampered.story.ending = 'victory'
+assert.throws(() => decodeStoryCheckpoint(JSON.stringify(tampered)))
+const memory = new Map<string, string>()
+const storage = {
+  getItem: (key: string) => memory.get(key) ?? null,
+  setItem: (key: string, value: string) => { memory.set(key, value) },
+  removeItem: (key: string) => { memory.delete(key) },
+}
+const data = accountProgress({ [STORY_SAVE_KEY]: encoded })
+restoreProgress(storage, 21, data)
+assert.deepEqual(deviceProgress(storage, 21), data)
+assert.deepEqual(deviceProgress(storage, 22), {})
+assert.equal(memory.get(storyDeviceKey(21)), encoded)
+assert.notEqual(storyDeviceKey(21), storyDeviceKey(null))
+assert.equal(storyDeviceKey(10), storyDeviceKey(null))

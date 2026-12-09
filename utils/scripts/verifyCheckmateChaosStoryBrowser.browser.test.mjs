@@ -26,6 +26,8 @@ const entry = [
   "window.__puzzles = [...PUZZLES.map(p => 'story:' + p.id), ...CARD_PUZZLES.map(p => 'card:' + p.id)]",
   'window.__worlds = CAMPAIGNS.map(w => ({ id: w.id, pacts: w.pacts.map(p => p.id) }))',
   "if (location.search.includes('puzzles')) story.open('puzzles')",
+  "if (location.search.includes('resume-puzzle')) story.open('puzzles', true)",
+  "if (location.search.includes('resume-story')) story.open('story', true)",
   "app.mount('#app')",
 ].join('\n')
 
@@ -221,10 +223,14 @@ try {
         await page.getByTestId('chaos-puzzles-' + id).click()
         await fitBoard()
         await solve()
-        if (id === ids[0])
+        if (id === ids[0]) {
           await page.screenshot({
             path: path.join(out, width + 'x' + height + '-solved.png'),
           })
+          await page.goto('https://checkmate.test/?resume-puzzle')
+          await page.getByText('Solved!', { exact: true }).waitFor()
+          await fitBoard()
+        }
         await page.getByRole('button', { name: 'More puzzles' }).click()
       }
       await page.goto('https://checkmate.test/')
@@ -245,6 +251,13 @@ try {
             await page.evaluate(() => window.__story.story.chapter),
             2,
           )
+          await page.goto('https://checkmate.test/?resume-story')
+          await page.getByRole('button', { name: 'Suggest move' }).waitFor()
+          assert.equal(
+            await page.evaluate(() => window.__story.story.chapter),
+            2,
+          )
+          await fitBoard()
           await page.screenshot({
             path: path.join(out, width + 'x' + height + '-' + pact + '.png'),
           })

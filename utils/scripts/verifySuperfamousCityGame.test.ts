@@ -896,3 +896,76 @@ assert.deepEqual(
   freshRun,
 )
 console.log('Superfamous Legacy save replay and account registry: OK')
+
+const teamRun = sfNewLegacyRun(432, legacyHero)
+const teamSave = sfNewLegacySave(432, legacyHero)
+assert.equal(
+  sfAppendLegacySave(teamSave, teamRun, { type: 'team-invest' }),
+  null,
+)
+playLegacyChapter(teamRun, teamSave)
+const teamOffer = sfLegacyView(teamRun).teamCandidates
+assert.equal(teamOffer.length, 3)
+const member = teamOffer[0]!.npc
+const recruited = sfAppendLegacySave(teamSave, teamRun, {
+  type: 'team-recruit',
+  npc: member,
+})!
+assert.ok(recruited)
+assert.equal(teamRun.team, undefined)
+assert.equal(recruited.run.team?.npc, member)
+verifyCast(recruited.run.game)
+assert.equal(
+  sfAppendLegacySave(recruited.save, recruited.run, {
+    type: 'team-recruit',
+    npc: teamOffer[1]!.npc,
+  }),
+  null,
+)
+const actTwo = sfAppendLegacySave(recruited.save, recruited.run, {
+  type: 'chapter',
+  node: 'spotlight',
+})!
+assert.ok(actTwo)
+assert.equal(actTwo.run.team?.npc, member)
+assert.ok(actTwo.run.game.match.cast.reserved.includes(member))
+assert.ok(!actTwo.run.game.match.cast.deck.includes(member))
+assert.ok(!actTwo.run.game.match.cast.players.includes(member))
+verifyCast(actTwo.run.game)
+assert.deepEqual(
+  sfParseLegacySave(JSON.stringify(actTwo.save))?.run,
+  actTwo.run,
+)
+const budget = sfLegacyView(actTwo.run).teamBudget
+const upgraded = sfAppendLegacySave(actTwo.save, actTwo.run, {
+  type: 'team-invest',
+})
+if (budget > 0) {
+  assert.ok(upgraded)
+  assert.equal(upgraded.run.team?.points, 1)
+  assert.equal(sfLegacyView(upgraded.run).teamBudget, budget - 1)
+  assert.deepEqual(
+    sfParseLegacySave(JSON.stringify(upgraded.save))?.run,
+    upgraded.run,
+  )
+} else assert.equal(upgraded, null)
+playLegacyChapter(actTwo.run, actTwo.save)
+assert.deepEqual(
+  sfParseLegacySave(JSON.stringify(actTwo.save))?.run,
+  actTwo.run,
+)
+assert.ok(actTwo.run.game.match.cast.reserved.includes(member))
+const actThree = sfAppendLegacySave(actTwo.save, actTwo.run, {
+  type: 'chapter',
+  node: 'reckoning',
+})!
+assert.ok(actThree)
+verifyCast(actThree.run.game)
+playLegacyChapter(actThree.run, actThree.save)
+assert.deepEqual(
+  sfParseLegacySave(JSON.stringify(actThree.save))?.run,
+  actThree.run,
+)
+assert.ok(actThree.run.ending)
+assert.equal(sfNewLegacyRun(432, legacyHero).team, undefined)
+console.log('Superfamous Legacy team reservation, progression and replay: OK')

@@ -4,6 +4,13 @@ import { sfApplyCityEvent, type SfCityEvent } from './citySave'
 import { sfAdvanceRelationships } from './cityRelationships'
 import { SF_NPC_DECK } from './deck'
 import { sfPrepareVillainIncident } from './draftVillain'
+import { sfDraftInvestmentError } from './draftCast'
+import {
+  sfClaimLegacyTeamReward,
+  sfLegacyTeamText,
+  type SfLegacyTeamMember,
+  type SfLegacyTeamUsage,
+} from './legacyTeam'
 
 export const SF_LEGACY_NODES = [
   {
@@ -67,6 +74,13 @@ export interface SfLegacyRun {
   chapters: SfLegacyReceipt[]
   game: SfCityGame
   ending: SfLegacyEnding | null
+  team?: SfLegacyTeamMember
+  teamUsed?: SfLegacyTeamUsage
+  teamReceipt?: {
+    round: number
+    resource: 'armor' | 'credits' | 'renown'
+    amount: number
+  }
 }
 
 const nodeFor = (id: SfLegacyNodeId) =>
@@ -82,6 +96,7 @@ function chapterGame(
   const roles = old ? Object.values(old.match.cast.roles[0]!) : []
   const unavailable = new Set([
     hero,
+    ...(prior?.team ? [prior.team.npc] : []),
     ...roles.map((role) => role.npc),
     ...(prior?.chapters.map((chapter) => chapter.boss) ?? []),
     ...(old ? [old.villain.boss] : []),
@@ -122,6 +137,7 @@ function chapterGame(
       game.match.cast.deck = game.match.cast.deck.filter(
         (npc) => !held.has(npc),
       )
+      if (prior?.team) reserveTeam(game, prior.team.npc)
       sfAdvanceRelationships(game.match, game.relationships)
     }
     return game
@@ -151,6 +167,61 @@ export function sfNewLegacyRun(
   }
 }
 
+function reserveTeam(game: SfCityGame, npc: SignaturePowerId) {
+  game.legacyReserve = [npc]
+  game.match.cast.reserved.push(npc)
+  game.match.cast.deck = game.match.cast.deck.filter((id) => id !== npc)
+}
+
+export function sfLegacyTeamCandidates(run: SfLegacyRun): SignaturePowerId[] {
+  if (
+    run.team ||
+    run.ending ||
+    run.game.match.phase !== 'done' ||
+    !nodeFor(run.node).next.length
+  )
+    return []
+  const bosses = new Set(run.chapters.map((entry) => entry.boss))
+  // The exhausted chapter's remaining deck is already shuffled and excludes its cast.
+  return run.game.match.cast.deck.filter((npc) => !bosses.has(npc)).slice(0, 3)
+}
+
+export function sfLegacyRecruitTeam(
+  run: SfLegacyRun,
+  npc: SignaturePowerId,
+): boolean {
+  if (!sfLegacyTeamCandidates(run).includes(npc)) return false
+  run.team = { npc, points: 0 }
+  reserveTeam(run.game, npc)
+  return true
+}
+
+export function sfLegacyTeamBudget(run: SfLegacyRun): number {
+  return Math.max(
+    0,
+    run.game.match.seats[0]!.stats.rizz -
+      Object.values(run.game.match.cast.roles[0]!).reduce(
+        (sum, role) => sum + role.points,
+        0,
+      ) -
+      (run.team?.points ?? 0),
+  )
+}
+
+export function sfLegacyInvestTeam(run: SfLegacyRun): boolean {
+  if (
+    !run.team ||
+    run.ending ||
+    run.game.match.phase !== 'bid' ||
+    run.game.match.bids[0] !== null ||
+    run.team.points >= 6 ||
+    sfLegacyTeamBudget(run) < 1
+  )
+    return false
+  run.team.points++
+  return true
+}
+
 function receipt(run: SfLegacyRun): SfLegacyReceipt {
   const player = run.game.match.seats[0]!
   return {
@@ -171,7 +242,39 @@ function endingFor(last: SfLegacyReceipt): SfLegacyEnding {
 
 export function sfLegacyEvent(run: SfLegacyRun, event: SfCityEvent): boolean {
   if (run.ending || run.game.match.phase === 'done') return false
+  if (
+    run.team &&
+    event.type === 'command' &&
+    event.seat === 0 &&
+    event.command.type === 'seal' &&
+    sfDraftInvestmentError(
+      run.game.match.cast,
+      0,
+      run.game.match.seats[0]!.stats.rizz - run.team.points,
+      event.command.investment ?? {},
+    )
+  )
+    return false
   if (!sfApplyCityEvent(run.game, event)) return false
+  if (
+    run.team &&
+    event.type === 'resolve' &&
+    run.game.match.phase === 'reward'
+  ) {
+    const used = (run.teamUsed ??= {})
+    const reward = sfClaimLegacyTeamReward(
+      [run.team],
+      used,
+      run.team.npc,
+      run.game.match.round,
+      0,
+      run.game.match.outcomes,
+    )
+    if (reward) {
+      run.game.match.seats[0]![reward.resource] += reward.amount
+      run.teamReceipt = { round: run.game.match.round, ...reward }
+    }
+  }
   if (run.game.finale && nodeFor(run.node).chapter === 3) {
     const last = receipt(run)
     run.chapters.push(last)
@@ -196,6 +299,8 @@ export function sfLegacyChoose(
   run.chapters.push(receipt(run))
   run.node = next
   run.game = game
+  if (run.team) run.teamUsed = {}
+  delete run.teamReceipt
   return true
 }
 
@@ -208,6 +313,25 @@ export function sfLegacyView(run: SfLegacyRun) {
     title: node.title,
     chapters: run.chapters.map((entry) => ({ ...entry })),
     ending: run.ending,
+    team: run.team
+      ? {
+          ...run.team,
+          label:
+            run.game.match.seats[0]!.alignment === 'villain'
+              ? 'Syndicate'
+              : 'Super Team',
+          text: sfLegacyTeamText(
+            run.team.npc,
+            run.team.points >= 6 ? 3 : run.team.points >= 3 ? 2 : 1,
+          ),
+        }
+      : null,
+    teamBudget: sfLegacyTeamBudget(run),
+    teamCandidates: sfLegacyTeamCandidates(run).map((npc) => ({
+      npc,
+      text: sfLegacyTeamText(npc, 1),
+    })),
+    teamReceipt: run.teamReceipt ? { ...run.teamReceipt } : null,
     choices:
       run.game.finale && !run.ending
         ? node.next.map((id) => {

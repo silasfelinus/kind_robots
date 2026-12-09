@@ -61,6 +61,8 @@ function walk(run: PlumberRun, destination: string) {
   assert.equal(run.mapNodeId, destination)
 }
 
+const modeOf = (run: PlumberRun): string => run.mode
+
 // The existing course drivers supply real button frames, not injected clears.
 function driveCanopies(run: PlumberRun) {
   pilotUntil(
@@ -76,8 +78,10 @@ function driveCanopies(run: PlumberRun) {
   assert.ok(!crossing.fell)
   const pilot = run as unknown as { pilotInput(): InputFrame }
   for (let i = 0; i < 40000; i++) {
-    if (run.mode === 'clear' || run.mode === 'over') break
-    run.update(run.mode === 'play' ? pilot.pilotInput() : emptyInput())
+    // Read through modeOf so the earlier 'play' assertion does not narrow it.
+    const mode = modeOf(run)
+    if (mode === 'clear' || mode === 'over') break
+    run.update(mode === 'play' ? pilot.pilotInput() : emptyInput())
   }
 }
 

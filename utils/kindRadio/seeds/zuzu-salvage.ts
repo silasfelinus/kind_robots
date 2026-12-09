@@ -9,8 +9,10 @@ export const salvageSeeds: RadioEntrySeed[] = [
     title: 'Secondhand Sunshine',
     artist: 'The Brass Receipts',
     genre: 'Vintage swing',
-    styleTags: 'warm brass, clarinet, upright bass, brushed snare, cheery crooner, swinging piano',
-    pitch: 'An imaginary pre-fall swing record rediscovered in a salvaged phonograph cabinet.',
+    styleTags:
+      'warm brass, clarinet, upright bass, brushed snare, cheery crooner, swinging piano',
+    pitch:
+      'An imaginary pre-fall swing record rediscovered in a salvaged phonograph cabinet.',
     song: {
       bpm: 116,
       durationSec: 225,
@@ -63,8 +65,10 @@ export const salvageSeeds: RadioEntrySeed[] = [
     title: 'Everything Must Go',
     artist: 'The Final Markdown',
     genre: 'Jump blues',
-    styleTags: 'jump blues horns, boogie piano, walking bass, snappy drums, cheerful call and response',
-    pitch: 'A fictional auction-floor anthem about reusing objects and never quite selling the shop.',
+    styleTags:
+      'jump blues horns, boogie piano, walking bass, snappy drums, cheerful call and response',
+    pitch:
+      'A fictional auction-floor anthem about reusing objects and never quite selling the shop.',
     song: {
       bpm: 146,
       durationSec: 200,
@@ -117,8 +121,10 @@ export const salvageSeeds: RadioEntrySeed[] = [
     title: 'The Moon Is Not Included',
     artist: 'The Velvet Appraisers',
     genre: 'Vintage crooner foxtrot',
-    styleTags: 'muted trumpet, strings, upright bass, soft piano, smooth crooner lead',
-    pitch: 'A nostalgic fictional auction record about buying a window, not the view.',
+    styleTags:
+      'muted trumpet, strings, upright bass, soft piano, smooth crooner lead',
+    pitch:
+      'A nostalgic fictional auction record about buying a window, not the view.',
     song: {
       bpm: 96,
       durationSec: 235,
@@ -171,8 +177,10 @@ export const salvageSeeds: RadioEntrySeed[] = [
     title: 'Chew the Impossible',
     artist: 'The Jingle Relics',
     genre: 'Apocalypse novelty swing',
-    styleTags: 'vibraphone, ukulele, upright bass, toy percussion, absurd harmony vocals',
-    pitch: 'A deliberately impossible fictional radiation-flavored gum jingle; no actual hazardous product or consumption advice.',
+    styleTags:
+      'vibraphone, ukulele, upright bass, toy percussion, absurd harmony vocals',
+    pitch:
+      'A deliberately impossible fictional radiation-flavored gum jingle; no actual hazardous product or consumption advice.',
     song: {
       bpm: 128,
       durationSec: 120,
@@ -225,8 +233,10 @@ export const salvageSeeds: RadioEntrySeed[] = [
     title: 'The Lonely Lot Number',
     artist: 'The Velvet Appraisers',
     genre: 'Noir crooner ballad',
-    styleTags: 'brushed kit, lounge piano, muted trumpet, upright bass, intimate crooner',
-    pitch: 'A rediscovered fictional ballad about an overlooked item finding a home.',
+    styleTags:
+      'brushed kit, lounge piano, muted trumpet, upright bass, intimate crooner',
+    pitch:
+      'A rediscovered fictional ballad about an overlooked item finding a home.',
     song: {
       bpm: 76,
       durationSec: 245,
@@ -279,8 +289,10 @@ export const salvageSeeds: RadioEntrySeed[] = [
     title: 'A Spare Part for Your Heart',
     artist: 'The Brass Receipts',
     genre: 'Big band swing',
-    styleTags: 'swing brass, saxophone, lively walking bass, brushed drums, group refrain',
-    pitch: 'An original retro dance tune about fixing things together rather than promising miraculous repairs.',
+    styleTags:
+      'swing brass, saxophone, lively walking bass, brushed drums, group refrain',
+    pitch:
+      'An original retro dance tune about fixing things together rather than promising miraculous repairs.',
     song: {
       bpm: 132,
       durationSec: 220,
@@ -334,7 +346,8 @@ export const salvageSeeds: RadioEntrySeed[] = [
     artist: 'The Final Markdown',
     genre: 'Desert western swing',
     styleTags: 'steel guitar, fiddle, clarinet, swing drums, warm duet',
-    pitch: 'A frontier swing number in which the auctioneer discovers nobody can own the sunset.',
+    pitch:
+      'A frontier swing number in which the auctioneer discovers nobody can own the sunset.',
     song: {
       bpm: 108,
       durationSec: 230,
@@ -387,8 +400,10 @@ export const salvageSeeds: RadioEntrySeed[] = [
     title: 'The Last Crate at Closing',
     artist: 'The Jingle Relics',
     genre: 'Warm closing-time swing ballad',
-    styleTags: 'slow jazz piano, upright bass, brushes, soft sax, wistful close harmonies',
-    pitch: 'A closing song for a market whose tomorrow is never certain but whose people still look after one another.',
+    styleTags:
+      'slow jazz piano, upright bass, brushes, soft sax, wistful close harmonies',
+    pitch:
+      'A closing song for a market whose tomorrow is never certain but whose people still look after one another.',
     song: {
       bpm: 82,
       durationSec: 245,
@@ -443,7 +458,8 @@ export const salvageSeeds: RadioEntrySeed[] = [
     artist: 'Auctioneer Dillo',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Auctioneer Dillo introduces a fictional salvaged record; no real payment or bidding.',
+    pitch:
+      'Auctioneer Dillo introduces a fictional salvaged record; no real payment or bidding.',
     segment: {
       script: [
         {
@@ -473,7 +489,8 @@ export const salvageSeeds: RadioEntrySeed[] = [
     artist: 'Auctioneer Dillo',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'An imaginary novelty gum advertisement, explicitly not a real product or something to eat.',
+    pitch:
+      'An imaginary novelty gum advertisement, explicitly not a real product or something to eat.',
     segment: {
       script: [
         {
@@ -503,7 +520,8 @@ export const salvageSeeds: RadioEntrySeed[] = [
     artist: 'Auctioneer Dillo',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Absurd fictional wardrobe advertisement, not safety equipment or a protection claim.',
+    pitch:
+      'Absurd fictional wardrobe advertisement, not safety equipment or a protection claim.',
     segment: {
       script: [
         {
@@ -533,7 +551,8 @@ export const salvageSeeds: RadioEntrySeed[] = [
     artist: 'Auctioneer Dillo',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional salvage board notices about harmless missing property; no violence or canon outcomes.',
+    pitch:
+      'Fictional salvage board notices about harmless missing property; no violence or canon outcomes.',
     segment: {
       script: [
         {
@@ -563,7 +582,8 @@ export const salvageSeeds: RadioEntrySeed[] = [
     artist: 'Auctioneer Dillo',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional frontier weather and hazards, clearly imaginary and not real travel advice.',
+    pitch:
+      'Fictional frontier weather and hazards, clearly imaginary and not real travel advice.',
     segment: {
       script: [
         {

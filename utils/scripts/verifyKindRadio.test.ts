@@ -394,7 +394,9 @@ for (const station of radioStudioStations('zuzu')) {
   assert.ok(rotation.filter((entry) => entry.kind === 'segment').length >= 4)
   assert.ok(
     new Set(
-      rotation.filter((entry) => entry.kind === 'segment').map((entry) => entry.segmentType),
+      rotation
+        .filter((entry) => entry.kind === 'segment')
+        .map((entry) => entry.segmentType),
     ).size >= 3,
   )
 }

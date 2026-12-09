@@ -801,8 +801,12 @@ class QuiltQuest implements ArcadeGameInstance {
     this.bows = []
     this.tangles = []
     const speed =
-      levelCurve(level, QUILT_CURVES.tangleSpeed) *
-      (this.doubleStitch ? 1.2 : 1)
+      levelCurve(
+        this.dailyBlock ? this.dailyBlock.quilt : level,
+        QUILT_CURVES.tangleSpeed,
+      ) *
+      (this.doubleStitch ? 1.2 : 1) *
+      (!this.campaign ? 1 + Math.min(0.5, this.block.heat * 0.03) : 1)
     for (let i = 0; i < this.block.tangles; i++) {
       const at = this.spawnPoint(20, 16)
       const a = this.rng() * Math.PI * 2
@@ -867,6 +871,8 @@ class QuiltQuest implements ArcadeGameInstance {
         }
       }
     }
+    if (!authored)
+      for (const kind of this.block.extraFoes ?? []) this.spawnSmall(kind)
     this.hideButtons()
     this.resetPlayer()
     const unlock = this.block.unlock
@@ -1858,6 +1864,8 @@ class QuiltQuest implements ArcadeGameInstance {
       this.earn('endless-ten')
     if (!this.coop && !this.dailyDay && !this.campaign && this.level >= 20)
       this.earn('endless-twenty')
+    if (!this.coop && !this.dailyDay && !this.campaign && this.level >= 21)
+      this.earn('full-roster')
     if (this.campaign && this.saved) {
       const completed = this.saved.completed | (1 << (this.level - 1))
       const circle = Math.floor((this.level - 1) / 6)
@@ -1940,7 +1948,12 @@ class QuiltQuest implements ArcadeGameInstance {
   }
 
   private get windStrength(): number {
-    if (!this.campaign || !campaignBlock(this.level)?.wind) return 0
+    if (
+      this.campaign
+        ? !campaignBlock(this.level)?.wind
+        : !this.block.extraFoes?.includes('moth')
+    )
+      return 0
     const cycle = this.blockTicks % 360
     return cycle < 120 ? 0.09 : cycle < 180 ? 0 : cycle < 300 ? -0.09 : 0
   }
@@ -2067,26 +2080,44 @@ class QuiltQuest implements ArcadeGameInstance {
 
   /** The Starlight pair briefly becomes a wrappable Knot before bursting apart. */
   private updateKnot() {
-    if (!this.campaign || this.level < 25 || this.level >= QUILT_STORY_END)
+    if (
+      this.campaign
+        ? this.level < 25 || this.level >= QUILT_STORY_END
+        : !this.block.knot
+    )
       return
     const knot = this.tanglets.find((t) => t.kind === 'knot')
     if (knot && this.blockTicks - (knot.born ?? 0) >= 150) {
       this.tanglets = this.tanglets.filter((t) => t !== knot)
       const speed = this.doubleStitch ? 0.9 : 0.75
-      this.tangles = [
-        { x: knot.x, y: knot.y, vx: speed, vy: 0.1, trail: [] },
-        { x: knot.x, y: knot.y, vx: -speed, vy: -0.1, trail: [] },
-      ]
+      this.tangles.push(
+        {
+          x: knot.x,
+          y: knot.y,
+          vx: speed,
+          vy: 0.1,
+          trail: [],
+          twin: !this.campaign && this.block.twins,
+        },
+        {
+          x: knot.x,
+          y: knot.y,
+          vx: -speed,
+          vy: -0.1,
+          trail: [],
+          twin: !this.campaign && this.block.twins,
+        },
+      )
     } else if (
       !knot &&
-      this.tangles.length === 2 &&
+      this.tangles.length >= 2 &&
       this.blockTicks % 360 === 0
     ) {
       const first = this.tangles[0]!
       const second = this.tangles[1]!
       const reach = this.flood(this.foeSeeds(first))
       if (!this.foeSeeds(second).some((i) => reach[i])) return
-      this.tangles = []
+      this.tangles.splice(0, 2)
       this.tanglets.push({
         x: first.x,
         y: first.y,
@@ -3760,7 +3791,11 @@ class QuiltQuest implements ArcadeGameInstance {
     if (this.war) chips.push({ text: 'QUILT WAR', ramp: RAMPS.teal })
     else if (this.coop)
       chips.push({ text: 'CO-OP R' + this.relays, ramp: RAMPS.teal })
-    if (this.campaign && campaignBlock(this.level)?.wind)
+    if (
+      this.campaign
+        ? campaignBlock(this.level)?.wind
+        : this.block.extraFoes?.includes('moth')
+    )
       chips.push({
         text:
           this.windStrength === 0

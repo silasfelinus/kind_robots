@@ -59,6 +59,7 @@ type Tangle = {
   trail: Array<{ x: number; y: number }>
   small?: boolean
   twin?: boolean
+  kind?: string
 }
 type Spark = {
   c: number
@@ -187,7 +188,11 @@ function stitch(
 {
   assert.ok(ARCADE_GAMES.some((m) => m.slug === 'quilt-quest'))
   const quilts = ENDLESS_LADDER.map((s) => s.quilt)
-  assert.deepEqual(quilts, [1, 3, 5, 7], 'a new foe every two quilts')
+  assert.deepEqual(
+    quilts,
+    [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21],
+    'a new foe every two quilts',
+  )
   const b1 = endlessBlock(1)
   assert.equal(b1.tangles, 1)
   assert.equal(b1.twins, false)
@@ -200,13 +205,13 @@ function stitch(
   assert.equal(endlessBlock(5).tangles, 2)
   assert.equal(endlessBlock(7).wildSparks, 1, 'a wildfire spark from quilt 7')
   // Past the old quilt-9 plateau the cloth keeps heating up.
-  const late = [9, 11, 13, 15, 17, 21].map(endlessBlock)
+  const late = [21, 23, 25, 27, 29, 31].map((level) => endlessBlock(level))
   for (let i = 1; i < late.length; i++)
     assert.ok(late[i]!.heat > late[i - 1]!.heat, 'heat rises every two quilts')
-  assert.ok(endlessBlock(17).clockTicks < endlessBlock(9).clockTicks)
-  assert.ok(endlessBlock(17).tanglets > endlessBlock(9).tanglets)
-  assert.ok(endlessBlock(15).tangles > endlessBlock(9).tangles)
-  assert.ok(endlessBlock(13).wildSparks > endlessBlock(9).wildSparks)
+  assert.ok(endlessBlock(31).clockTicks < endlessBlock(21).clockTicks)
+  assert.ok(endlessBlock(31).tanglets > endlessBlock(21).tanglets)
+  assert.ok(endlessBlock(27).tangles > endlessBlock(21).tangles)
+  assert.ok(endlessBlock(25).wildSparks > endlessBlock(21).wildSparks)
   // Pictures and frames rotate through the pool.
   const pics = new Set(
     [1, 2, 3, 4, 5, 6].map((q) => endlessBlock(q).picture.id),
@@ -228,6 +233,53 @@ function stitch(
   )
   g.startLevel(7)
   assert.equal(g.sparks.filter((s) => s.ember && s.wild).length, 1)
+  for (const [level, kind] of [
+    [9, 'bobbin'],
+    [11, 'pincushion'],
+    [13, 'beetle'],
+    [15, 'fluff'],
+    [17, 'moth'],
+    [19, 'serpent'],
+  ] as const) {
+    g.startLevel(level - 1)
+    assert.ok(!g.tanglets.some((foe) => foe.kind === kind))
+    g.startLevel(level)
+    assert.ok(
+      g.tanglets.some((foe) => foe.kind === kind),
+      kind,
+    )
+    assert.ok(g.banner?.sub2?.includes(endlessBlock(level).unlock!.name))
+  }
+  const knot = g as Probe & {
+    blockTicks: number
+    updateKnot(): void
+  }
+  knot.startLevel(27)
+  assert.equal(knot.tangles.length, 3)
+  // Bring the merging pair together in known open cloth, and retain the third foe.
+  const open = knot.cells.findIndex((value) => value === OPEN)
+  place(knot.tangles[0]!, open % COLS, Math.floor(open / COLS))
+  place(knot.tangles[1]!, open % COLS, Math.floor(open / COLS))
+  const third = knot.tangles[2]!
+  knot.blockTicks = 360
+  knot.updateKnot()
+  assert.equal(knot.tangles.length, 1)
+  assert.equal(knot.tangles[0], third)
+  assert.ok(knot.tanglets.some((foe) => foe.kind === 'knot'))
+  knot.blockTicks = 510
+  knot.updateKnot()
+  assert.equal(knot.tangles.length, 3)
+  assert.ok(knot.tangles.includes(third))
+  assert.equal(knot.tangles.filter((foe) => foe.twin).length, 2)
+  assert.ok(!knot.tanglets.some((foe) => foe.kind === 'knot'))
+  assert.equal(
+    campaignBlock(25)?.extraFoes,
+    undefined,
+    'authored enemy mix unchanged',
+  )
+  console.log(
+    'Quilt Quest: complete Endless roster, two-quilt cadence and three-tangle Knot merge/split',
+  )
 }
 
 // --- the pictures: authored 61 x 51, sewn in the six fabric ramps ---------------------------------

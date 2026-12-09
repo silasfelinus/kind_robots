@@ -937,7 +937,10 @@ export const WRAP_POINTS = 1000
 
 // --- Endless Quilting's ladder ----------------------------------------------------------------------
 
-export type LadderFoe = 'tangle' | 'tanglet' | 'twins' | 'wildfire'
+export type EndlessSmallFoe =
+  'bobbin' | 'pincushion' | 'beetle' | 'fluff' | 'moth' | 'serpent'
+export type LadderFoe =
+  'tangle' | 'tanglet' | 'twins' | 'wildfire' | EndlessSmallFoe | 'knot'
 
 /** A new foe every two quilts; once the roster is out, every two quilts the cloth heats up. */
 export const ENDLESS_LADDER: ReadonlyArray<{
@@ -965,6 +968,13 @@ export const ENDLESS_LADDER: ReadonlyArray<{
     name: 'WILDFIRE SPARK',
     tip: 'IT RUNS ONTO THREAD',
   },
+  { quilt: 9, foe: 'bobbin', name: 'BOBBIN', tip: 'WRAP THE FAST FOE' },
+  { quilt: 11, foe: 'pincushion', name: 'PINCUSHION', tip: 'TIME THE VOLLEY' },
+  { quilt: 13, foe: 'beetle', name: 'BUTTON BEETLE', tip: 'WATCH THE SEAMS' },
+  { quilt: 15, foe: 'fluff', name: 'STATIC FLUFF', tip: 'REACH AN EDGE' },
+  { quilt: 17, foe: 'moth', name: 'CLOTH MOTH', tip: 'WRAP BEFORE IT BITES' },
+  { quilt: 19, foe: 'serpent', name: 'YARN SERPENT', tip: 'WATCH THE LUNGE' },
+  { quilt: 21, foe: 'knot', name: 'THE KNOT', tip: 'WRAP BEFORE IT BURSTS' },
 ]
 
 /** Ticks of stitch clock: 30 s at quilt 1, a second less each quilt, never under 20 s. */
@@ -991,16 +1001,33 @@ export type QuiltBlock = {
   heat: number
   /** The foe met for the first time on this quilt. */
   unlock: LadderStep | null
+  /** Non-campaign roster; authored blocks override these with their own foe mix. */
+  extraFoes?: readonly EndlessSmallFoe[]
+  knot?: boolean
 }
 
 const unlocked = (quilt: number, foe: LadderFoe) =>
   ENDLESS_LADDER.some((s) => s.foe === foe && quilt >= s.quilt)
 
 /** Endless Quilting's block for a quilt number: its content and foe mix, no dice. */
-export function endlessBlock(quilt: number): QuiltBlock {
+export function endlessBlock(
+  quilt: number,
+  legacyCampaignPace = false,
+): QuiltBlock {
   const q = Math.max(1, Math.floor(quilt))
   const last = ENDLESS_LADDER[ENDLESS_LADDER.length - 1]!.quilt
-  const heat = Math.max(0, Math.floor((q - last) / 2))
+  const heat = Math.max(
+    0,
+    Math.floor((q - (legacyCampaignPace ? 7 : last)) / 2),
+  )
+  const extras: EndlessSmallFoe[] = [
+    'bobbin',
+    'pincushion',
+    'beetle',
+    'fluff',
+    'moth',
+    'serpent',
+  ]
   const twins = unlocked(q, 'twins')
   const frame =
     q <= 2
@@ -1026,5 +1053,11 @@ export function endlessBlock(quilt: number): QuiltBlock {
     clockTicks: Math.max(STITCH_CLOCK_FLOOR, clock - heat * 60),
     heat,
     unlock: ENDLESS_LADDER.find((s) => s.quilt === q) ?? null,
+    ...(legacyCampaignPace
+      ? {}
+      : {
+          extraFoes: extras.filter((kind) => unlocked(q, kind)),
+          knot: unlocked(q, 'knot'),
+        }),
   }
 }

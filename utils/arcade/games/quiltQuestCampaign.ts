@@ -414,7 +414,8 @@ export function campaignBlock(level: number): CampaignBlock | null {
       : slot === 5
         ? (['mama', 'wyrm', 'baron', 'matriarch', 'unravel'] as const)[circle]!
         : null
-  const block = endlessBlock(level)
+  // Preserve authored story timing while Endless gains a longer foe ladder.
+  const block = endlessBlock(level, true)
   const twins = !boss && (slot === 3 || slot === 4)
   const frame =
     QUILT_FRAMES[

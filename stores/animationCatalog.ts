@@ -1450,6 +1450,19 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'onsen-snow-monkeys',
+    label: 'Onsen Snow Monkeys',
+    reveal:
+      'Red-faced snow monkeys soak in a steaming mountain hot spring while snow falls at blue hour',
+    icon: 'kind-icon:snowflake',
+    tooltip:
+      'Steam rolls off a turquoise pool and melts the falling snow; the monkeys bob with eyes shut, slowly growing little snow caps until one ducks under to rinse, while others hop out onto the stone rim to groom, shake off a burst of powder and splash back in by a glowing stone lantern 🐒 hover to make monkeys open their eyes and peer at you, click the water to make them blink and duck, the bank to call a monkey up onto the rim (or a sitter back in) or the sky for a snow squall',
+    color: '#4fb0b2',
+    releasedAt: '2026-12-09T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

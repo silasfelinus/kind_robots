@@ -524,7 +524,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
           ...(completed
             ? ['A OR UP: EXPLORE BELL ROAD', 'B: START NEW GAME+ (RESET SLOT)']
             : [
-                'A: CONTINUE     B: NEW RUN',
+                this.mapEnabled && offer.road?.cursor
+                  ? 'A: BELL ROAD    B: NEW RUN'
+                  : 'A: CONTINUE     B: NEW RUN',
                 ...(this.mapEnabled ? ['UP: BELL ROAD MAP'] : []),
               ]),
         ],
@@ -699,6 +701,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         relics: [...this.foundSecrets, ...this.rescued],
         road: {
           ...this.road,
+          ...(this.revisitAnchor.road?.cursor
+            ? { cursor: this.revisitAnchor.road.cursor }
+            : {}),
           done: [...this.road.done],
           secretExits: [...this.road.secretExits],
         },

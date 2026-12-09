@@ -198,14 +198,18 @@ function fillMarket(state: DelveState) {
 /** Trophy content measures a monster by its trophy strength. */
 const strength = (state: DelveState, id: string) =>
   state.combatTuning
-    ? (V6_DUNGEON[state.depth - 1]?.monsters.find((entry) => entry.id === id)?.strength ??
-      trophy(id).strength)
-    : state.trophies ? trophy(id).strength : monster(id).hp
+    ? (V6_DUNGEON[state.depth - 1]?.monsters.find((entry) => entry.id === id)
+        ?.strength ?? trophy(id).strength)
+    : state.trophies
+      ? trophy(id).strength
+      : monster(id).hp
 
 function encounterGuard(state: DelveState, id: string) {
   const encounter = encounterFor(id)
   return encounter
-    ? state.combatTuning ? encounter.guard : encounter.legacyGuard
+    ? state.combatTuning
+      ? encounter.guard
+      : encounter.legacyGuard
     : roomGuard(id)
 }
 function fillMonsters(state: DelveState) {
@@ -1013,7 +1017,14 @@ function playerView(state: DelveState, actor: string) {
     rooms: state.rooms.map((id) => {
       const encounter = encounterFor(id)
       return state.dungeonLayers && encounter
-        ? { ...encounter, id, guard: encounterGuard(state, id), loot: encounter.gold, xp: 0, heal: 0 }
+        ? {
+            ...encounter,
+            id,
+            guard: encounterGuard(state, id),
+            loot: encounter.gold,
+            xp: 0,
+            heal: 0,
+          }
         : room(id)
     }),
     dungeonFronts: state.dungeonLayers

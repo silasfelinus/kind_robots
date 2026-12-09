@@ -1,4 +1,7 @@
-import type { RadioEntrySeed, RadioSegmentType } from '../../slimeCity/radio/doc'
+import type {
+  RadioEntrySeed,
+  RadioSegmentType,
+} from '../../slimeCity/radio/doc'
 
 /** Finite commissioned themes for the hall at the time of this catalog. */
 export const ATTRACT_THEMES = [
@@ -8,8 +11,7 @@ export const ATTRACT_THEMES = [
     cabinet: "Superkate's Spectrum",
     bpm: 126,
     keyscale: 'C major',
-    tags:
-      'bubbly arpeggios, iridescent FM bells, bouncing bass, gentle snare',
+    tags: 'bubbly arpeggios, iridescent FM bells, bouncing bass, gentle snare',
   },
   {
     slug: 'butterfly-blaster',
@@ -17,8 +19,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Butterfly Blaster',
     bpm: 132,
     keyscale: 'G major',
-    tags:
-      'twinkling arpeggios, soft square bass, sparkling leads',
+    tags: 'twinkling arpeggios, soft square bass, sparkling leads',
   },
   {
     slug: 'battery-maze',
@@ -26,8 +27,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Battery Maze',
     bpm: 120,
     keyscale: 'D major',
-    tags:
-      'nimble pulse melody, syncopated beeps, warm FM bass',
+    tags: 'nimble pulse melody, syncopated beeps, warm FM bass',
   },
   {
     slug: 'rescue-rally',
@@ -35,8 +35,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Rescue Rally',
     bpm: 142,
     keyscale: 'A major',
-    tags:
-      'driving square leads, snappy percussion, bright brass synth',
+    tags: 'driving square leads, snappy percussion, bright brass synth',
   },
   {
     slug: 'sink-suds',
@@ -44,8 +43,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Sink Suds',
     bpm: 106,
     keyscale: 'F major',
-    tags:
-      'rounded sine bass, bubbly FM keys, drifting liquid arpeggios',
+    tags: 'rounded sine bass, bubbly FM keys, drifting liquid arpeggios',
   },
   {
     slug: 'pipe-pals',
@@ -53,8 +51,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Pipe Pals',
     bpm: 124,
     keyscale: 'G major',
-    tags:
-      'bouncy square-wave counterpoint, pipe-like FM organ, springy percussion',
+    tags: 'bouncy square-wave counterpoint, pipe-like FM organ, springy percussion',
   },
   {
     slug: 'butterfly-joust',
@@ -62,8 +59,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Butterfly Joust',
     bpm: 130,
     keyscale: 'D minor',
-    tags:
-      'bright pulse fanfare, lilting triplets, sweeping arpeggios',
+    tags: 'bright pulse fanfare, lilting triplets, sweeping arpeggios',
   },
   {
     slug: 'kind-pinball',
@@ -71,8 +67,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Kind Pinball',
     bpm: 138,
     keyscale: 'E minor',
-    tags:
-      'electromechanical percussion, rolling synth bass, FM bell flourishes',
+    tags: 'electromechanical percussion, rolling synth bass, FM bell flourishes',
   },
   {
     slug: 'gloom-invaders',
@@ -80,8 +75,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Gloom Invaders',
     bpm: 138,
     keyscale: 'C major',
-    tags:
-      'rain shaker, marching analog bass, glass arpeggios',
+    tags: 'rain shaker, marching analog bass, glass arpeggios',
   },
   {
     slug: 'hedgehog-crossing',
@@ -89,8 +83,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Hedgehog Crossing',
     bpm: 110,
     keyscale: 'F major',
-    tags:
-      'gentle triangle melody, hopping bass, woodblock rhythm',
+    tags: 'gentle triangle melody, hopping bass, woodblock rhythm',
   },
   {
     slug: 'ribbon-riders',
@@ -98,8 +91,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Ribbon Riders',
     bpm: 148,
     keyscale: 'A minor',
-    tags:
-      'neon pulse ostinato, arpeggiator, motoric drum machine',
+    tags: 'neon pulse ostinato, arpeggiator, motoric drum machine',
   },
   {
     slug: 'burrow-buddy',
@@ -107,8 +99,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Burrow Buddy',
     bpm: 114,
     keyscale: 'Bb major',
-    tags:
-      'earthy FM marimba, plucked synth, warm bouncing bass',
+    tags: 'earthy FM marimba, plucked synth, warm bouncing bass',
   },
   {
     slug: 'repair-rampage',
@@ -116,8 +107,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Repair Rampage',
     bpm: 128,
     keyscale: 'D major',
-    tags:
-      'mechanical rhythm, synth brass, jaunty pulse lead',
+    tags: 'mechanical rhythm, synth brass, jaunty pulse lead',
   },
   {
     slug: 'kindness-gauntlet',
@@ -125,8 +115,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Kindness Gauntlet',
     bpm: 120,
     keyscale: 'G minor',
-    tags:
-      'harp-like FM arpeggios, soft brass, hand drum pulses',
+    tags: 'harp-like FM arpeggios, soft brass, hand drum pulses',
   },
   {
     slug: 'prize-show-panic',
@@ -134,8 +123,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Prize Show Panic',
     bpm: 148,
     keyscale: 'C major',
-    tags:
-      'slap-style synth bass, disco stabs, game-show percussion',
+    tags: 'slap-style synth bass, disco stabs, game-show percussion',
   },
   {
     slug: 'station-sweep',
@@ -143,8 +131,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Station Sweep',
     bpm: 112,
     keyscale: 'A major',
-    tags:
-      'clean staccato FM plucks, steady rail rhythm, bell motifs',
+    tags: 'clean staccato FM plucks, steady rail rhythm, bell motifs',
   },
   {
     slug: 'rain-catcher',
@@ -152,8 +139,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Rain Catcher',
     bpm: 102,
     keyscale: 'Eb major',
-    tags:
-      'glassy droplets, soft triangle bass, calm percussion',
+    tags: 'glassy droplets, soft triangle bass, calm percussion',
   },
   {
     slug: 'brick-bloom',
@@ -161,8 +147,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Brick Bloom',
     bpm: 116,
     keyscale: 'F major',
-    tags:
-      'FM marimba, bubbly synth, springy bass, light shaker',
+    tags: 'FM marimba, bubbly synth, springy bass, light shaker',
   },
   {
     slug: 'seed-lander',
@@ -170,8 +155,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Seed Lander',
     bpm: 94,
     keyscale: 'D minor',
-    tags:
-      'floating synth pads, soft pulse leads, gentle landing cadence',
+    tags: 'floating synth pads, soft pulse leads, gentle landing cadence',
   },
   {
     slug: 'pixel-hop',
@@ -179,8 +163,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Pixel Hop',
     bpm: 140,
     keyscale: 'C major',
-    tags:
-      'crisp square-wave lead, nimble octave bass, punchy snare',
+    tags: 'crisp square-wave lead, nimble octave bass, punchy snare',
   },
   {
     slug: 'glitch-garden',
@@ -188,8 +171,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Glitch Garden',
     bpm: 124,
     keyscale: 'E major',
-    tags:
-      'glitch percussion, bright FM chimes, evolving melodic synth',
+    tags: 'glitch percussion, bright FM chimes, evolving melodic synth',
   },
   {
     slug: 'quilt-quest',
@@ -197,8 +179,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Quilt Quest',
     bpm: 108,
     keyscale: 'Bb major',
-    tags:
-      'interlocking pulse melodies, warm FM piano, soft drums',
+    tags: 'interlocking pulse melodies, warm FM piano, soft drums',
   },
   {
     slug: 'cocoa-counter',
@@ -206,8 +187,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Cocoa Counter',
     bpm: 118,
     keyscale: 'F major',
-    tags:
-      'rounded bass, busy mallet synth, playful syncopation',
+    tags: 'rounded bass, busy mallet synth, playful syncopation',
   },
   {
     slug: 'seed-burst',
@@ -215,8 +195,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Seed Burst',
     bpm: 134,
     keyscale: 'G major',
-    tags:
-      'springy square melody, quick marimba synth, bright percussion',
+    tags: 'springy square melody, quick marimba synth, bright percussion',
   },
   {
     slug: 'lantern-swarm',
@@ -224,8 +203,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Lantern Swarm',
     bpm: 128,
     keyscale: 'A minor',
-    tags:
-      'flickering arpeggios, warm pads, steady pulse bass',
+    tags: 'flickering arpeggios, warm pads, steady pulse bass',
   },
   {
     slug: 'rover-ramble',
@@ -233,8 +211,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Rover Ramble',
     bpm: 120,
     keyscale: 'E minor',
-    tags:
-      'desert-like FM plucks, robotic percussion, forward synth bass',
+    tags: 'desert-like FM plucks, robotic percussion, forward synth bass',
   },
   {
     slug: 'cable-crawler',
@@ -242,8 +219,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Cable Crawler',
     bpm: 126,
     keyscale: 'D minor',
-    tags:
-      'interlocking electrical bleeps, wiry bass, precise percussion',
+    tags: 'interlocking electrical bleeps, wiry bass, precise percussion',
   },
   {
     slug: 'petal-post',
@@ -251,8 +227,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Petal Post',
     bpm: 110,
     keyscale: 'C major',
-    tags:
-      'cheerful bell melody, soft pulse bass, delicate percussion',
+    tags: 'cheerful bell melody, soft pulse bass, delicate percussion',
   },
   {
     slug: 'bumper-bubbles',
@@ -260,8 +235,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Bumper Bubbles',
     bpm: 132,
     keyscale: 'G major',
-    tags:
-      'round FM pops, lively pulse lead, spring percussion',
+    tags: 'round FM pops, lively pulse lead, spring percussion',
   },
   {
     slug: 'crate-stack-shuffle',
@@ -269,8 +243,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Crate Stack Shuffle',
     bpm: 116,
     keyscale: 'A minor',
-    tags:
-      'syncopated staccato plucks, chunky FM bass, crisp snare',
+    tags: 'syncopated staccato plucks, chunky FM bass, crisp snare',
   },
   {
     slug: 'lamp-lighter-run',
@@ -278,8 +251,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Lamp Lighter Run',
     bpm: 136,
     keyscale: 'D major',
-    tags:
-      'cascading square leads, warm bells, brisk running rhythm',
+    tags: 'cascading square leads, warm bells, brisk running rhythm',
   },
   {
     slug: 'dune-digger-dash',
@@ -287,8 +259,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Dune Digger Dash',
     bpm: 132,
     keyscale: 'E minor',
-    tags:
-      'dry FM percussion, shifting bass, desert-inspired melodic synth',
+    tags: 'dry FM percussion, shifting bass, desert-inspired melodic synth',
   },
   {
     slug: 'zuzu-pinball',
@@ -296,8 +267,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Zuzu: The Last Bell',
     bpm: 110,
     keyscale: 'D minor',
-    tags:
-      'bell-like FM tones, sparse taiko-like synth percussion, metallic pulses',
+    tags: 'bell-like FM tones, sparse taiko-like synth percussion, metallic pulses',
   },
   {
     slug: 'chessweeper-triple',
@@ -305,8 +275,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Chessweeper: Triple Threat',
     bpm: 116,
     keyscale: 'C minor',
-    tags:
-      'precise syncopated FM patterns, ticking percussion, measured pulse melody',
+    tags: 'precise syncopated FM patterns, ticking percussion, measured pulse melody',
   },
   {
     slug: 'zuzu-showdown',
@@ -314,8 +283,7 @@ export const ATTRACT_THEMES = [
     cabinet: 'Zuzu Showdown',
     bpm: 124,
     keyscale: 'A minor',
-    tags:
-      'koto-like FM plucks, breakbeat snare, windswept lead',
+    tags: 'koto-like FM plucks, breakbeat snare, windswept lead',
   },
 ] as const
 
@@ -353,7 +321,8 @@ export const attractSeeds: RadioEntrySeed[] = ATTRACT_THEMES.flatMap(
       artist: 'Attract Mode',
       genre: 'Procedural sound-only bumper',
       styleTags: '',
-      pitch: 'A short original coin-drop interlude between consecutive cabinet themes. No host or spoken words.',
+      pitch:
+        'A short original coin-drop interlude between consecutive cabinet themes. No host or spoken words.',
       segment: { script: [{ sfx: 'coin-drop' }] },
     },
   ],

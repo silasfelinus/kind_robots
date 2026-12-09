@@ -179,9 +179,17 @@ const instrumentalRequest = buildRadioSongRequest(
   instrumental,
 )
 assert.equal(instrumentalRequest.lyrics, '')
-assert.equal((normalizeDoc('song', { instrumental: 'true' }) as RadioSongDoc).instrumental, undefined)
-assert.deepEqual(normalizeScript([{ sfx: 'coin-drop' }]), [{ sfx: 'coin-drop' }])
-const renderRoute = readFileSync('server/api/slime-radio/[id]/render.post.ts', 'utf8')
+assert.equal(
+  (normalizeDoc('song', { instrumental: 'true' }) as RadioSongDoc).instrumental,
+  undefined,
+)
+assert.deepEqual(normalizeScript([{ sfx: 'coin-drop' }]), [
+  { sfx: 'coin-drop' },
+])
+const renderRoute = readFileSync(
+  'server/api/slime-radio/[id]/render.post.ts',
+  'utf8',
+)
 assert.match(renderRoute, /!doc\.lyrics\.length && doc\.instrumental !== true/)
 const segmentRenderer = readFileSync('server/utils/slimeRadio.ts', 'utf8')
 assert.match(segmentRenderer, /if \(!doc\.script\.length\)/)

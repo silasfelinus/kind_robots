@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict'
 import {
+  sfOnlineAccept,
+  sfOnlineCommand,
+  sfOnlineLobby,
+  sfOnlinePick,
+  sfOnlineProjection,
+  sfOnlineRemoveMember,
+  sfOnlineResign,
+  sfOnlineStart,
+} from '../../server/utils/superfamousOnlineLobby'
+import {
   SF_ASYNC_TURN_MS,
   sfAsyncExpire,
   sfAsyncSubmit,
@@ -408,3 +418,36 @@ while (sfAsyncView(online, 101)?.game.phase !== 'done') {
 assert.equal(sfAsyncView(online, 101)?.game.round, 8)
 assert.equal(sfAsyncExpire(online, online.revision, online.deadline), null)
 console.log('Superfamous async authority: OK')
+
+let lobby = sfOnlineLobby(101, [202, 303], 432)!
+assert.equal(sfOnlineLobby(101, [101], 432), null)
+assert.equal(sfOnlineProjection(lobby, 404), null)
+assert.equal(sfOnlineProjection(lobby, 202)?.candidates.length, 0)
+assert.equal(sfOnlineStart(lobby, 101, 1000), null)
+assert.equal(sfOnlineAccept(lobby, 404), null)
+for (const account of [202, 303]) lobby = sfOnlineAccept(lobby, account)!
+for (const account of [101, 202, 303]) {
+  const choices = sfOnlineProjection(lobby, account)!.candidates
+  assert.equal(choices.length, 6)
+  assert.equal(sfOnlinePick(lobby, account, 'invalid'), null)
+  lobby = sfOnlinePick(lobby, account, choices[0])!
+}
+assert.equal(sfOnlineStart(lobby, 202, 1000), null)
+lobby = sfOnlineStart(lobby, 101, 1000)!
+assert.equal(lobby.status, 'playing')
+assert.equal(sfOnlineProjection(lobby, 202)?.candidates.length, 0)
+const sealedLobby = sfOnlineCommand(lobby, 101, seal, 1001)!
+assert.equal(sfOnlineProjection(sealedLobby, 202)?.game?.game.bids[0], null)
+assert.equal(sfOnlineCommand(lobby, 404, seal, 1001), null)
+const resignedLobby = sfOnlineResign(sealedLobby, 202)!
+assert.equal(resignedLobby.status, 'resigned')
+assert.equal(sfOnlineCommand(resignedLobby, 101, seal, 1002), null)
+const anonymized = sfOnlineRemoveMember(sealedLobby, 101)!
+assert.equal(anonymized.status, 'resigned')
+assert.equal(anonymized.owner, 202)
+assert.deepEqual(anonymized.accounts, [0, 202, 303])
+assert.deepEqual(anonymized.match?.accounts, [0, 202, 303])
+assert.equal(sfOnlineProjection(anonymized, 101), null)
+assert.equal(sfOnlineProjection(anonymized, 202)?.seat, 1)
+assert.equal(sfOnlineProjection(anonymized, 0), null)
+console.log('Superfamous online lobby: OK')

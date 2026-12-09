@@ -13,7 +13,6 @@ import {
 } from './deckEngine'
 import {
   DELVE_CONTENT_VERSION,
-  DELVE_FAMILIES,
   COMPETITIVE_DELVE_HEROES,
   CREW_DELVERS,
   CREW_SIZE,
@@ -30,7 +29,7 @@ import {
   trophyRenown,
 } from './delveCatalog'
 
-import { V6_CONTENT_VERSION, V6_DECK_CAP } from './v6Catalog'
+import { V6_CONTENT_VERSION, V6_DECK_CAP, V6_MERCHANT } from './v6Catalog'
 import {
   availableCrew,
   dealClassOffers,
@@ -39,6 +38,8 @@ import {
   v6Delver,
   v6Starter,
   V6_CLASSES,
+  V6_BASIC_SHOP,
+  v6Card,
   V6_PLAYABLE_FAMILIES,
   type ClassOffers,
 } from './v6Crew'
@@ -78,10 +79,12 @@ type Player = {
   evolved: boolean
   /** Free upgrades won as prizes (trophy content only). */
   upgrades?: number
+  trashedThisTurn?: boolean
 }
 type Monster = { id: string; hp: number }
 export type DelveCommand =
   | { type: 'hero' | 'play' | 'fight' | 'room' | 'buy' | 'evolve'; id: string }
+  | { type: 'trash' | 'burn'; id: string }
   | { type: 'advance' | 'end' }
 export interface DelveState {
   expandedContent?: true
@@ -127,7 +130,8 @@ function shuffle(state: DelveState, values: string[]) {
 const monster = (id: string) => DELVE_MONSTERS.find((entry) => entry.id === id)!
 const room = (id: string) =>
   EXPANDED_DELVE_ROOMS.find((entry) => entry.id === id)!
-const family = (id: string) => DELVE_FAMILIES.find((entry) => entry.id === id)!
+const family = (id: string) =>
+  V6_PLAYABLE_FAMILIES.find((entry) => entry.id === id)!
 const crewDelver = (id: string) =>
   CREW_DELVERS.find((entry) => entry.id === id)!
 const trophy = (monsterId: string) =>
@@ -146,7 +150,8 @@ const ownedCards = (cards: DeckState) => [
 export function deckRenown(cards: DeckState | null): number {
   return cards
     ? ownedCards(cards).reduce(
-        (sum, card) => sum + trophyRenown(card.family),
+        (sum, card) =>
+          sum + trophyRenown(card.family) + (v6Card(card.family)?.renown ?? 0),
         0,
       )
     : 0
@@ -175,17 +180,19 @@ function fillMonsters(state: DelveState) {
   }
 }
 function startDepth(state: DelveState) {
-  state.marketQueue = shuffle(
-    state,
-    (state.expandedMarket ? EXPANDED_DELVE_MARKET : DELVE_MARKET)
-      .filter(
-        (entry) =>
-          entry.depth <= state.depth && (state.stock[entry.id] ?? 0) > 0,
-      )
-      .map((entry) => entry.id),
-  )
-  state.market = []
-  fillMarket(state)
+  if (!state.classOffers) {
+    state.marketQueue = shuffle(
+      state,
+      (state.expandedMarket ? EXPANDED_DELVE_MARKET : DELVE_MARKET)
+        .filter(
+          (entry) =>
+            entry.depth <= state.depth && (state.stock[entry.id] ?? 0) > 0,
+        )
+        .map((entry) => entry.id),
+    )
+    state.market = []
+    fillMarket(state)
+  }
   const pool = state.expandedContent
     ? DELVE_MONSTERS
     : COMPETITIVE_DELVE_MONSTERS
@@ -267,6 +274,12 @@ function create(config: MatchConfig): DelveState {
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
     )
+    state.stock = Object.fromEntries(V6_MERCHANT.map((card) => [card.id, 2]))
+    state.marketQueue = shuffle(
+      state,
+      V6_MERCHANT.map((card) => card.id),
+    )
+    fillMarket(state)
     startDepth(state)
     return state
   }
@@ -298,6 +311,41 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
   const engine = state.classOffers ? v6Deck : deck
   const capacity = state.classOffers ? V6_DECK_CAP : MAX_DECK_SIZE
   const cards = player.deck!
+  if (state.classOffers) {
+    const actions: DelveCommand[] = engine
+      .playable(cards)
+      .map((id) => ({ type: 'play', id }))
+    const size = deckSize(cards)
+    if (size < capacity) {
+      for (const entry of state.monsters)
+        if (cards.attack >= entry.hp)
+          actions.push({ type: 'fight', id: entry.id })
+      if (cards.buys > 0)
+        for (const id of [...state.market, ...V6_BASIC_SHOP])
+          if (cards.gold >= family(id).cost) actions.push({ type: 'buy', id })
+    }
+    for (const id of state.rooms)
+      if (cards.guard >= roomGuard(id)) actions.push({ type: 'room', id })
+    for (const card of ownedCards(cards)) {
+      if (
+        card.tier !== 3 &&
+        !['trophy', 'curse'].includes(kindOf(card.family))
+      ) {
+        const cost = upgradeCost(player, card.tier)
+        if (cards.gold >= cost.gold && cards.buys >= cost.buys)
+          actions.push({ type: 'evolve', id: card.id })
+      }
+    }
+    if (size > 1) {
+      for (const card of cards.zones.hand) {
+        if (!player.trashedThisTurn && cards.gold >= 1)
+          actions.push({ type: 'trash', id: card.id })
+        if ((v6Card(card.family)?.burnGold ?? 0) > 0)
+          actions.push({ type: 'burn', id: card.id })
+      }
+    }
+    return [...actions, { type: 'end' }]
+  }
   if (cards.phase === 'play')
     return [
       ...engine
@@ -363,9 +411,16 @@ function commandKey(input: unknown): string | null {
   const value = input as Record<string, unknown>
   if (value.type === 'advance' || value.type === 'end')
     return Object.keys(value).length === 1 ? String(value.type) : null
-  return ['hero', 'play', 'fight', 'room', 'buy', 'evolve'].includes(
-    String(value.type),
-  ) &&
+  return [
+    'hero',
+    'play',
+    'fight',
+    'room',
+    'buy',
+    'evolve',
+    'trash',
+    'burn',
+  ].includes(String(value.type)) &&
     Object.keys(value).length === 2 &&
     typeof value.id === 'string'
     ? JSON.stringify([value.type, value.id])
@@ -446,6 +501,21 @@ function apply(
     return state
   }
   const cards = player.deck!
+  if (
+    state.classOffers &&
+    (command.type === 'trash' || command.type === 'burn')
+  ) {
+    const card = cards.zones.hand.find((entry) => entry.id === command.id)!
+    const next = engine.remove(cards, command.id)
+    if (command.type === 'trash') {
+      next.gold--
+      player.trashedThisTurn = true
+      player.deck = next
+    } else {
+      player.deck = engine.reward(next, 0, v6Card(card.family)!.burnGold)
+    }
+    return state
+  }
   if (state.trophies && command.type === 'fight') {
     // Automatic by numbers: legality already checked attack >= strength.
     const target = state.monsters.find((entry) => entry.id === command.id)!
@@ -523,6 +593,7 @@ function apply(
     }
     case 'buy':
       player.deck = engine.buy(cards, command.id)
+      if (state.classOffers && V6_BASIC_SHOP.includes(command.id)) break
       state.stock[command.id] = state.stock[command.id]! - 1
       if (state.stock[command.id] === 0) {
         state.market = state.market.filter((id) => id !== command.id)
@@ -536,6 +607,7 @@ function apply(
     case 'end':
       player.deck = engine.endTurn(cards)
       player.evolved = false
+      if (state.classOffers) player.trashedThisTurn = false
       if (++state.turn === state.players.length) {
         state.turn = 0
         if (state.round === ROUNDS || state.finalBossDefeated) {
@@ -617,6 +689,13 @@ function finishedDelveDetails(state: DelveState) {
           .filter((entry) => entry.depth === depth && !entry.boss)
           .reduce((sum, entry) => sum + entry.renown, 0),
       })),
+      gearRenown:
+        player.deck && state.classOffers
+          ? ownedCards(player.deck).reduce(
+              (sum, card) => sum + (v6Card(card.family)?.renown ?? 0),
+              0,
+            )
+          : 0,
       bossKills: trophies.filter((entry) => entry.boss).length,
       bossRenown: trophies
         .filter((entry) => entry.boss)
@@ -662,11 +741,16 @@ function playerView(state: DelveState, actor: string) {
           }
         : null,
     fourClassCrew: !!state.classOffers,
-    market: state.market.map((id) => ({
-      id,
-      stock: state.stock[id]!,
-      cost: family(id).cost,
-    })),
+    market: [...state.market, ...(state.classOffers ? V6_BASIC_SHOP : [])].map(
+      (id) => ({
+        id,
+        stock:
+          state.classOffers && V6_BASIC_SHOP.includes(id)
+            ? null
+            : state.stock[id]!,
+        cost: family(id).cost,
+      }),
+    ),
     monsters: state.monsters.map((entry) => ({
       ...monster(entry.id),
       hp: entry.hp,
@@ -714,6 +798,7 @@ function playerView(state: DelveState, actor: string) {
     own: cards
       ? {
           phase: cards.phase,
+          trashedThisTurn: !!player.trashedThisTurn,
           attack: cards.attack,
           guard: cards.guard,
           gold: cards.gold,
@@ -752,6 +837,22 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
       return first && first.role !== crewDelver(action.id)?.role ? 2 : 1
     }
     if (!own) return 0
+    if (action.type === 'trash' || action.type === 'burn') {
+      const card = own.hand.find((entry) => entry.id === action.id)!
+      const size = own.collection.length
+      const definition = v6Card(card.family)
+      const strength = v6Deck
+        .face(card)
+        .effects.reduce((sum, effect) => sum + effect.amount, 0)
+      if (action.type === 'burn')
+        return size >= V6_DECK_CAP && (definition?.renown ?? 0) <= 1 ? 50 : -1
+      return size >= V6_DECK_CAP &&
+        kindOf(card.family) !== 'trophy' &&
+        (definition?.renown ?? 0) === 0 &&
+        strength <= 3
+        ? 45 - strength
+        : -1
+    }
     if (action.type === 'play') {
       const card = own.hand.find((entry) => entry.id === action.id)!
       const face = (view.fourClassCrew ? v6Deck : deck).face(card)
@@ -810,7 +911,11 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
         )
       )
     }
-    if (action.type === 'buy') return 2 + family(action.id).cost
+    if (action.type === 'buy') {
+      if (view.fourClassCrew && own.collection.length >= V6_DECK_CAP - 1)
+        return (v6Card(action.id)?.renown ?? 0) > 0 ? 7 : -1
+      return 2 + family(action.id).cost + (v6Card(action.id)?.renown ?? 0)
+    }
     if (action.type === 'evolve')
       return (
         10 + (own.collection.find((entry) => entry.id === action.id)?.tier ?? 0)

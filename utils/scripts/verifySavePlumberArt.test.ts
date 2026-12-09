@@ -7,6 +7,7 @@ import {
   BULWARK_DELIVERY_ART,
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
+  LANTERN_ORCHARD_DELIVERY_CANDIDATES,
   KELPGLASS_DELIVERY_ART,
   LIGHTHOUSE_DELIVERY_ART,
   MOONPOOL_DELIVERY_ART,
@@ -761,6 +762,65 @@ assert.equal(windfallBackdropArt('3-4'), null, 'castle keeps its own plate')
 assert.equal(windfallBackdropArt('3-f'), null)
 assert.equal(stagePlate(WINDFALL_ART.storm), null)
 assert.equal(keyedSprite(WINDFALL_ART.cart), null)
+
+// Rendered World 3 candidates are pinned but never included by default.
+assert.deepEqual(LANTERN_ORCHARD_DELIVERY_CANDIDATES, {
+  ciderHouseInterior: {
+    path: '/images/arcade/save-the-plumber/props/cider-house-interior.webp',
+    job: 81945,
+    image: 288164,
+  },
+  pressroomInterior: {
+    path: '/images/arcade/save-the-plumber/props/pressroom-keep-interior.webp',
+    job: 81946,
+    image: 288165,
+  },
+  pulpjawIdle: {
+    path: '/images/arcade/save-the-plumber/bosses/old-pulpjaw-idle.webp',
+    job: 81947,
+    image: 288166,
+  },
+  pulpjawTell: {
+    path: '/images/arcade/save-the-plumber/bosses/old-pulpjaw-tell.webp',
+    job: 81948,
+    image: 288167,
+  },
+  windfallStorm: {
+    path: '/images/arcade/save-the-plumber/props/windfall-ridge-storm.webp',
+    job: 81949,
+    image: 288168,
+  },
+  windfallCart: {
+    path: '/images/arcade/save-the-plumber/props/windfall-fruit-cart.webp',
+    job: 81950,
+    image: 288169,
+  },
+  carryLantern: {
+    path: '/images/arcade/save-the-plumber/props/carry-lantern.webp',
+    job: 81951,
+    image: 288170,
+  },
+  rootcellarRoots: {
+    path: '/images/arcade/save-the-plumber/tiles/rootcellar-roots.webp',
+    job: 81952,
+    image: 288171,
+  },
+  canopyPlanks: {
+    path: '/images/arcade/save-the-plumber/tiles/canopy-treehouse-planks.webp',
+    job: 81953,
+    image: 288172,
+  },
+})
+for (const [key, candidate] of Object.entries(
+  LANTERN_ORCHARD_DELIVERY_CANDIDATES,
+)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+}
 
 console.log(
   'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',

@@ -282,6 +282,20 @@ export function deckEngine(
       if (special === 'repeat') state.spellRepeat = 1
     })
   }
+  /** Trusted mode bonus, such as an owned magic item at the start of a turn. */
+  function grant(
+    previous: DeckState,
+    bonuses: readonly CardEffect[],
+  ): DeckState {
+    return change(previous, (state) => {
+      for (const bonus of bonuses) {
+        if (!effects.includes(bonus.resource) || !integer(bonus.amount, 20))
+          throw new Error('Invalid effect.')
+        if (bonus.resource === 'draw') drawIntoHand(state, bonus.amount)
+        else state[bonus.resource] = clamp(state[bonus.resource] + bonus.amount)
+      }
+    })
+  }
   function advance(previous: DeckState): DeckState {
     return change(previous, (state) => {
       if (state.phase === 'play') state.phase = 'fight'
@@ -425,6 +439,7 @@ export function deckEngine(
     playable,
     play,
     advance,
+    grant,
     fight,
     reward,
     buy,

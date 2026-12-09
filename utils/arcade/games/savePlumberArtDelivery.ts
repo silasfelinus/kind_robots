@@ -212,6 +212,56 @@ export const UPSTREAM_SKY_DELIVERY_ART = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Lantern Orchard round 1 rendered candidates (not a keeper approval).
+// Explicit opt-in only; actual writes still require admin curation.
+export const LANTERN_ORCHARD_DELIVERY_CANDIDATES = {
+  ciderHouseInterior: {
+    path: `${ROOT}/props/cider-house-interior.webp`,
+    job: 81945,
+    image: 288164,
+  },
+  pressroomInterior: {
+    path: `${ROOT}/props/pressroom-keep-interior.webp`,
+    job: 81946,
+    image: 288165,
+  },
+  pulpjawIdle: {
+    path: `${ROOT}/bosses/old-pulpjaw-idle.webp`,
+    job: 81947,
+    image: 288166,
+  },
+  pulpjawTell: {
+    path: `${ROOT}/bosses/old-pulpjaw-tell.webp`,
+    job: 81948,
+    image: 288167,
+  },
+  windfallStorm: {
+    path: `${ROOT}/props/windfall-ridge-storm.webp`,
+    job: 81949,
+    image: 288168,
+  },
+  windfallCart: {
+    path: `${ROOT}/props/windfall-fruit-cart.webp`,
+    job: 81950,
+    image: 288169,
+  },
+  carryLantern: {
+    path: `${ROOT}/props/carry-lantern.webp`,
+    job: 81951,
+    image: 288170,
+  },
+  rootcellarRoots: {
+    path: `${ROOT}/tiles/rootcellar-roots.webp`,
+    job: 81952,
+    image: 288171,
+  },
+  canopyPlanks: {
+    path: `${ROOT}/tiles/canopy-treehouse-planks.webp`,
+    job: 81953,
+    image: 288172,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -223,6 +273,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...MOONPOOL_DELIVERY_ART,
   ...DRYDOCK_DELIVERY_ART,
   ...UPSTREAM_SKY_DELIVERY_ART,
+  ...LANTERN_ORCHARD_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

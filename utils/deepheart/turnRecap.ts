@@ -1,3 +1,4 @@
+import { encounterFor } from './deckbuilding/v6Dungeon'
 import type { OnlineRecapEntry } from '../multiplayer/onlineMatchClient'
 import { CHARACTERS } from './roster'
 import {
@@ -39,7 +40,9 @@ export function describeDelveAction(entry: OnlineRecapEntry): string {
     case 'room':
       return (
         'explored ' +
-        (EXPANDED_DELVE_ROOMS.find((room) => room.id === id)?.name ?? 'a room')
+        (encounterFor(id ?? '')?.name ??
+          EXPANDED_DELVE_ROOMS.find((room) => room.id === id)?.name ??
+          'a room')
       )
     case 'end':
       return 'ended their turn'

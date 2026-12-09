@@ -76,8 +76,10 @@ export function mergeProgress(
   envelope: GameSaveEnvelope | null,
   source: ProgressData,
 ) {
-  const data = { ...envelope?.data }
-  for (const key of KEYS) delete data[key]
+  const owned = new Set<string>(KEYS)
+  const data = Object.fromEntries(
+    Object.entries(envelope?.data ?? {}).filter(([key]) => !owned.has(key)),
+  )
   return { ...data, ...accountProgress(source) }
 }
 

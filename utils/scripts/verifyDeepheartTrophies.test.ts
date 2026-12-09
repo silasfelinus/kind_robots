@@ -310,33 +310,54 @@ for (const seats of [2, 3, 4]) {
     rulesVersion: v6.rulesVersion,
     contentVersion: v6.contentVersion,
     seed: 72,
-    seats: [{ id: 'p0', kind: 'cpu' }, { id: 'p1', kind: 'cpu' }],
+    seats: [
+      { id: 'p0', kind: 'cpu' },
+      { id: 'p1', kind: 'cpu' },
+    ],
   }
   let state = dungeonRewardFixture(config)
   const actor = v6.activeSeats(state)[0]!
   const enemy = state.monsters[0]!
   const rival = state.players.find((player) => player.id !== actor)!.id
-  const move = (command: DelveCommand) => { state = v6.apply(state, actor, command) }
+  const move = (command: DelveCommand) => {
+    state = v6.apply(state, actor, command)
+  }
   assert.equal(state.depth, 1)
   move({ type: 'fight', id: enemy.id })
-  assert.equal(state.depth, 2, 'exhausting the final pile opens the next layer immediately')
+  assert.equal(
+    state.depth,
+    2,
+    'exhausting the final pile opens the next layer immediately',
+  )
   const offer = v6.playerView(state, actor).own!.magicOffer
   assert.equal(new Set(offer).size, 2)
   assert.equal(v6.playerView(state, rival).own!.magicOffer.length, 0)
-  assert.ok(!v6.legalActions(state, actor).some((action) => action.type === 'end'))
-  assert.throws(() => v6.apply(state, actor, { type: 'magic', id: 'forged' }), /Illegal/)
+  assert.ok(
+    !v6.legalActions(state, actor).some((action) => action.type === 'end'),
+  )
+  assert.throws(
+    () => v6.apply(state, actor, { type: 'magic', id: 'forged' }),
+    /Illegal/,
+  )
   const selected = offer[0]!
-  const before = deckRenown(state.players.find((player) => player.id === actor)!.deck)
+  const before = deckRenown(
+    state.players.find((player) => player.id === actor)!.deck,
+  )
   move({ type: 'magic', id: selected })
   assert.equal(v6.playerView(state, actor).own!.magicOffer.length, 0)
-  assert.equal(deckRenown(state.players.find((player) => player.id === actor)!.deck),
-    before + V6_MAGIC_ITEMS.find((item) => item.id === selected)!.renown)
+  assert.equal(
+    deckRenown(state.players.find((player) => player.id === actor)!.deck),
+    before + V6_MAGIC_ITEMS.find((item) => item.id === selected)!.renown,
+  )
 
   // All eight relics have observable effects, not just final-score text.
   const relicState = dungeonRewardFixture(config)
   const owner = relicState.players.find((player) => player.id === actor)!
   owner.deck = v6Deck.create(actor, 71, [
-    ...V6_MAGIC_ITEMS.map((item) => item.id), 'v6-blade', 'v6-blade', 'v6-blade',
+    ...V6_MAGIC_ITEMS.map((item) => item.id),
+    'v6-blade',
+    'v6-blade',
+    'v6-blade',
   ])
   const next = v6.apply(relicState, actor, { type: 'end' })
   const updated = next.players.find((player) => player.id === actor)!
@@ -352,18 +373,32 @@ for (const seats of [2, 3, 4]) {
   state = dungeonRewardFixture(config)
   const full = state.players.find((player) => player.id === actor)!
   full.deck = v6Deck.create(actor, 5, Array(14).fill('v6-blade'))
-  full.deck = v6Deck.grant(full.deck, [{ resource: 'attack', amount: enemy.hp }])
+  full.deck = v6Deck.grant(full.deck, [
+    { resource: 'attack', amount: enemy.hp },
+  ])
   full.deck.spellTrash = 1
   move({ type: 'fight', id: enemy.id })
-  assert.equal(deckSize(state.players.find((player) => player.id === actor)!.deck!), 15)
-  assert.ok(!v6.legalActions(state, actor).some((action) => action.type === 'magic'))
-  const trash = v6.legalActions(state, actor).find((action) => action.type === 'spell-trash')!
+  assert.equal(
+    deckSize(state.players.find((player) => player.id === actor)!.deck!),
+    15,
+  )
+  assert.ok(
+    !v6.legalActions(state, actor).some((action) => action.type === 'magic'),
+  )
+  const trash = v6
+    .legalActions(state, actor)
+    .find((action) => action.type === 'spell-trash')!
   assert.ok(trash)
   move(trash)
-  const reward = v6.legalActions(state, actor).find((action) => action.type === 'magic')!
+  const reward = v6
+    .legalActions(state, actor)
+    .find((action) => action.type === 'magic')!
   assert.ok(reward)
   move(reward)
-  assert.equal(deckSize(state.players.find((player) => player.id === actor)!.deck!), 15)
+  assert.equal(
+    deckSize(state.players.find((player) => player.id === actor)!.deck!),
+    15,
+  )
 }
 
 const engine = deckEngine(COMPETITIVE_FAMILIES)

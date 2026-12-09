@@ -304,11 +304,21 @@ try {
       const rewards = page.getByTestId('dh-magic-rewards')
       await inside(rewards, 'two boss magic rewards')
       assert.equal(await rewards.getByRole('button').count(), 2)
-      assert.equal(await page.getByRole('button', { name: 'End turn', exact: true }).isDisabled(), true)
-      await page.screenshot({ path: path.join(out, width + '-magic-rewards.png') })
+      assert.equal(
+        await page
+          .getByRole('button', { name: 'End turn', exact: true })
+          .isDisabled(),
+        true,
+      )
+      await page.screenshot({
+        path: path.join(out, width + '-magic-rewards.png'),
+      })
       await rewards.getByRole('button').first().click()
       await rewards.waitFor({ state: 'hidden' })
-      await page.getByTestId('dh-turn-ribbon').getByText(/Layer 2/).waitFor()
+      await page
+        .getByTestId('dh-turn-ribbon')
+        .getByText(/Layer 2/)
+        .waitFor()
       await page.goto('https://deepheart.test/?v6=1&results=1')
       await page.getByRole('button', { name: 'Create expedition' }).click()
       await page.getByRole('button', { name: 'Start match' }).click()

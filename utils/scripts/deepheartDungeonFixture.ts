@@ -9,7 +9,11 @@ export function dungeonRewardFixture(config: MatchConfig) {
   while (state.draft) {
     const actor = rules.activeSeats(state)[0]!
     const legal = rules.legalActions(state, actor)
-    state = rules.apply(state, actor, rules.cpuChoice(rules.playerView(state, actor), legal))
+    state = rules.apply(
+      state,
+      actor,
+      rules.cpuChoice(rules.playerView(state, actor), legal),
+    )
   }
   const actor = rules.activeSeats(state)[0]!
   const player = state.players.find((entry) => entry.id === actor)!
@@ -18,8 +22,14 @@ export function dungeonRewardFixture(config: MatchConfig) {
   state.monsters = [{ id: boss.id, hp: boss.strength }]
   state.rooms = []
   player.deck = v6Deck.create(actor, config.seed, [
-    'v6-blade', 'v6-purse', 'v6-rune-scribe', 'wound', 'v6-old-buckler',
+    'v6-blade',
+    'v6-purse',
+    'v6-rune-scribe',
+    'wound',
+    'v6-old-buckler',
   ])
-  player.deck = v6Deck.grant(player.deck, [{ resource: 'attack', amount: boss.strength }])
+  player.deck = v6Deck.grant(player.deck, [
+    { resource: 'attack', amount: boss.strength },
+  ])
   return state
 }

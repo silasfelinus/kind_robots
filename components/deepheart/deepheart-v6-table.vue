@@ -85,18 +85,18 @@
         <template v-if="board.own?.magicOffer.length">
           <strong>Choose a magic reward</strong>
           <div class="magic-reward-row" data-testid="dh-magic-rewards">
-          <button
-            v-for="id in board.own.magicOffer"
-            :key="id"
-            type="button"
-            :disabled="disabled || !legal('magic', id)"
-            :title="details(id, 1)"
-            @click="send('magic', id)"
-          >
-            {{ name(id) }} ·
-            {{ board.own.magicPrice ? board.own.magicPrice + 'g' : 'Free' }}
-            <small>{{ details(id, 1) }}</small>
-          </button>
+            <button
+              v-for="id in board.own.magicOffer"
+              :key="id"
+              type="button"
+              :disabled="disabled || !legal('magic', id)"
+              :title="details(id, 1)"
+              @click="send('magic', id)"
+            >
+              {{ name(id) }} ·
+              {{ board.own.magicPrice ? board.own.magicPrice + 'g' : 'Free' }}
+              <small>{{ details(id, 1) }}</small>
+            </button>
           </div>
           <button
             type="button"
@@ -418,8 +418,14 @@ const dungeon = computed(() =>
   flex: 1 1 100%;
   gap: 0.25rem;
 }
-.magic-reward-row button { flex: 1; min-width: 0; }
-.magic-reward-row small { display: block; font-size: 0.85em; }
+.magic-reward-row button {
+  flex: 1;
+  min-width: 0;
+}
+.magic-reward-row small {
+  display: block;
+  font-size: 0.85em;
+}
 .action-strip button:disabled {
   opacity: 0.45;
 }

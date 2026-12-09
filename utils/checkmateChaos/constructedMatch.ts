@@ -212,7 +212,17 @@ export function applyConstructedTurn(
     })
   }
   zones[actor] = refillHand(zones[actor])
-  return adjudicate({ ...match, board: resolved.state, zones, publicMoves: appendPublicMove(match.publicMoves, resolved.state.ply, actor, command) })
+  return adjudicate({
+    ...match,
+    board: resolved.state,
+    zones,
+    publicMoves: appendPublicMove(
+      match.publicMoves,
+      resolved.state.ply,
+      actor,
+      command,
+    ),
+  })
 }
 
 // This view deliberately excludes server history, deck order and RNG.
@@ -220,7 +230,8 @@ export function constructedView(match: ConstructedMatch, seat: Color) {
   if (seat !== 1 && seat !== -1) throw new Error('Invalid seat')
   return {
     board: structuredClone(match.board),
-    publicMoves: (match.publicMoves ?? []).map(move => ({ ...move })) as PublicMove[] | undefined,
+    publicMoves: (match.publicMoves ?? []).map((move) => ({ ...move })) as
+      PublicMove[] | undefined,
     result: match.result ? { ...match.result } : null,
     hand: match.zones[seat].hand.map((card) => ({ ...card })),
     counts: {

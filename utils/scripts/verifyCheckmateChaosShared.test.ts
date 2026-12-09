@@ -61,7 +61,9 @@ const skipped = applySharedTurn(root, skip)
 assert.equal(skipped.board.position.t, -1)
 assert.deepEqual(skipped.row, root.row)
 assert.equal(sharedView(skipped).publicMoves?.length, 1)
-assert.ok(!JSON.stringify(sharedView(skipped).publicMoves).includes('instanceId'))
+assert.ok(
+  !JSON.stringify(sharedView(skipped).publicMoves).includes('instanceId'),
+)
 assert.deepEqual(skipped.pile, root.pile)
 assert.throws(() => applySharedTurn(skipped, skip))
 const invalidDiscard = { ...skip, discardIds: [] }

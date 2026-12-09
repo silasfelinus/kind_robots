@@ -164,7 +164,10 @@ function publicRulesFor(
         mode: state.mode,
         match: {
           board,
-          publicMoves: state.mode === 'shared' ? shared?.publicMoves ?? [] : (state.chess.publicMoves ?? []).map(move => ({ ...move })),
+          publicMoves:
+            state.mode === 'shared'
+              ? (shared?.publicMoves ?? [])
+              : (state.chess.publicMoves ?? []).map((move) => ({ ...move })),
           hand,
           counts: { 1: { ...count }, [-1]: { ...count } },
           result:

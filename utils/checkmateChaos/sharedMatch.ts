@@ -197,7 +197,18 @@ export function applySharedTurn(
     row[index] = drawn.card
     pile = drawn.pile
   }
-  return adjudicate({ ...match, board: resolved.state, row, pile, publicMoves: appendPublicMove(match.publicMoves, resolved.state.ply, match.board.position.t as 1 | -1, command) })
+  return adjudicate({
+    ...match,
+    board: resolved.state,
+    row,
+    pile,
+    publicMoves: appendPublicMove(
+      match.publicMoves,
+      resolved.state.ply,
+      match.board.position.t as 1 | -1,
+      command,
+    ),
+  })
 }
 
 export function* sharedTurns(match: SharedMatch): Generator<SharedCommand> {
@@ -212,7 +223,8 @@ export function* sharedTurns(match: SharedMatch): Generator<SharedCommand> {
 export function sharedView(match: SharedMatch) {
   return {
     board: structuredClone(match.board),
-    publicMoves: (match.publicMoves ?? []).map(move => ({ ...move })) as PublicMove[] | undefined,
+    publicMoves: (match.publicMoves ?? []).map((move) => ({ ...move })) as
+      PublicMove[] | undefined,
     result: match.result ? { ...match.result } : null,
     row: match.row.map((card) => (card ? { ...card } : null)),
     deckCount: match.pile.deck.length,

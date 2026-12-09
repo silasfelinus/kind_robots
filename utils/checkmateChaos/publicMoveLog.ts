@@ -20,14 +20,23 @@ export function appendPublicMove(
 ): PublicMove[] {
   const move = turn.move
   const notation = move.castle
-    ? move.castle === 'king' ? 'O-O' : 'O-O-O'
-    : squareName(move.from) + ' → ' + squareName(move.to) +
+    ? move.castle === 'king'
+      ? 'O-O'
+      : 'O-O-O'
+    : squareName(move.from) +
+      ' → ' +
+      squareName(move.to) +
       (move.promotion ? '=' + move.promotion.toUpperCase() : '')
-  return [...(previous ?? []), {
-    ply,
-    side,
-    notation,
-    ...(turn.card ? { cardId: turn.card.cardId } : {}),
-    ...(turn.pawnSquare !== undefined ? { pawnSquare: squareName(turn.pawnSquare) } : {}),
-  }].slice(-200)
+  return [
+    ...(previous ?? []),
+    {
+      ply,
+      side,
+      notation,
+      ...(turn.card ? { cardId: turn.card.cardId } : {}),
+      ...(turn.pawnSquare !== undefined
+        ? { pawnSquare: squareName(turn.pawnSquare) }
+        : {}),
+    },
+  ].slice(-200)
 }

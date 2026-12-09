@@ -66,8 +66,13 @@ assert.equal(next.zones[1].deck.length, 9)
 assert.equal(next.zones[1].discard.length, 3)
 assert.deepEqual(next.zones[-1], root.zones[-1])
 assert.equal(next.publicMoves?.length, 1)
-assert.deepEqual(constructedView(next, 1).publicMoves, constructedView(next, -1).publicMoves)
-assert.ok(!JSON.stringify(constructedView(next, -1).publicMoves).includes('instanceId'))
+assert.deepEqual(
+  constructedView(next, 1).publicMoves,
+  constructedView(next, -1).publicMoves,
+)
+assert.ok(
+  !JSON.stringify(constructedView(next, -1).publicMoves).includes('instanceId'),
+)
 assert.deepEqual(
   next,
   applyConstructedTurn(root, {

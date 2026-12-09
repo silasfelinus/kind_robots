@@ -109,6 +109,8 @@ export interface SfCityGame {
   news: SfNewsEdition[]
   awards: SfCityAwardId[]
   awardResults: SfCityAwardResult[]
+  // Legacy-only allied identities are reserved alongside villain crew.
+  legacyReserve?: SignaturePowerId[]
 }
 
 export type SfCityCommand =
@@ -230,6 +232,7 @@ export function sfNewCityGame(
 function syncCrew(game: SfCityGame) {
   const { match, villain } = game
   const held = [
+    ...(game.legacyReserve ?? []),
     ...match.cast.players.filter((id): id is SignaturePowerId => id !== null),
     ...match.cast.roles.flatMap((roles) =>
       Object.values(roles).map((role) => role.npc),
@@ -237,7 +240,7 @@ function syncCrew(game: SfCityGame) {
   ]
   const previous = match.cast.reserved
   sfSyncVillainOverlays(villain, match.threats, held, () => nextRandom(match))
-  const reserved = sfVillainReserved(villain)
+  const reserved = [...sfVillainReserved(villain), ...(game.legacyReserve ?? [])]
   match.cast.reserved = reserved
   match.cast.deck = [
     ...match.cast.deck.filter((id) => !reserved.includes(id)),

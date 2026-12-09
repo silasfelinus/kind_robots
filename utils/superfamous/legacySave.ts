@@ -11,6 +11,8 @@ import {
   sfLegacyChoose,
   sfLegacyEvent,
   sfNewLegacyRun,
+  sfLegacyRecruitTeam,
+  sfLegacyInvestTeam,
   type SfLegacyNodeId,
   type SfLegacyRun,
 } from './legacyRun'
@@ -20,7 +22,7 @@ export const SF_LEGACY_MAX_BYTES = 128 * 1024
 const MAX_EVENTS = 3072
 
 export type SfLegacySaveEvent =
-  SfCityEvent | { type: 'chapter'; node: SfLegacyNodeId }
+  SfCityEvent | { type: 'chapter'; node: SfLegacyNodeId } | { type: 'team-recruit'; npc: SignaturePowerId } | { type: 'team-invest' }
 
 export interface SfLegacySave {
   version: 1
@@ -46,6 +48,11 @@ export function sfParseLegacyEvent(value: unknown): SfLegacySaveEvent | null {
     const node = SF_LEGACY_NODES.find((entry) => entry.id === value.node)
     return node ? { type: 'chapter', node: node.id } : null
   }
+  if (object(value) && value.type === 'team-recruit') {
+    const npc = SF_NPC_DECK.find((entry) => entry.signature === value.npc)
+    return npc && Object.keys(value).length === 2 ? { type: 'team-recruit', npc: npc.signature } : null
+  }
+  if (object(value) && value.type === 'team-invest') return Object.keys(value).length === 1 ? { type: 'team-invest' } : null
   return sfParseCityEvent(value, 2)
 }
 
@@ -53,6 +60,8 @@ export function sfApplyLegacySaveEvent(
   run: SfLegacyRun,
   event: SfLegacySaveEvent,
 ) {
+  if (event.type === 'team-recruit') return sfLegacyRecruitTeam(run, event.npc)
+  if (event.type === 'team-invest') return sfLegacyInvestTeam(run)
   return event.type === 'chapter'
     ? sfLegacyChoose(run, event.node)
     : sfLegacyEvent(run, event)

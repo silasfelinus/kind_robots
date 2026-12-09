@@ -20,6 +20,8 @@ import {
   ghostSlotKey,
   isCampaignCloudKey,
   isRainbowHangarKey,
+  masteryCloudKey,
+  masteryGameForKey,
   rainbowHangarKey,
 } from '~/utils/arcade/campaignCloudKeys'
 import {
@@ -52,6 +54,7 @@ import {
 import {
   MASTERY_KEY,
   mergeMastery,
+  readMasteryCloud,
   sanitizeMastery,
   type MasteryRecord,
 } from '~/utils/arcade/mastery'
@@ -251,14 +254,6 @@ function writeSaves(record: SaveRecord) {
     localStorage.setItem(SAVES_KEY, JSON.stringify(record))
   } catch {
     // Blocked storage: progress lasts for this visit only.
-  }
-}
-
-function writeMastery(record: MasteryRecord) {
-  try {
-    localStorage.setItem(MASTERY_KEY, JSON.stringify(record))
-  } catch {
-    // Blocked storage: the goals count for this visit only.
   }
 }
 
@@ -496,15 +491,21 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
 
   /** The mastery goals this player has earned at a cabinet. */
   function masteryFor(game: string): string[] {
+    if (import.meta.client && campaignOwner !== plumberOwner()) return []
     return mastery.value[game] ?? []
   }
 
   /** Keep the goals a game just earned (stores own persistence). */
   function recordMastery(game: string, ids: readonly string[]) {
+    if (!import.meta.client || campaignOwner !== plumberOwner()) return
+    const key = masteryCloudKey(game)
+    if (!key) return
+    loadCampaignKey(key)
     const next = mergeMastery(mastery.value, game, ids)
     if (next === mastery.value) return
-    mastery.value = next
-    writeMastery(next)
+    const save = readMasteryCloud({ v: 1, goals: next[game] })
+    if (!save) return
+    campaignCloud.record(campaignOwner, useUserStore().token ?? null, key, save)
   }
 
   /**
@@ -595,6 +596,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     },
     changed(key, save) {
       campaignCopies.value = withSave(campaignCopies.value, key, save)
+      applyMasteryCopy(key, save)
     },
     now: () => Date.now(),
   })
@@ -605,24 +607,37 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       campaignOwner = owner
       campaignCloud.select(owner)
       campaignCopies.value = {}
+      mastery.value = owner === 'guest' ? readMastery() : {}
     }
     return owner
+  }
+
+  function applyMasteryCopy(key: string, save: unknown) {
+    const game = masteryGameForKey(key)
+    if (!game) return
+    const goals = readMasteryCloud(save)?.goals ?? []
+    mastery.value = { ...mastery.value, [game]: goals }
   }
 
   function loadCampaignKey(key: string) {
     const owner = selectCampaignOwner()
     const hangarSlot = [0, 1, 2].find((slot) => rainbowHangarKey(slot) === key)
-    const legacy =
-      isRainbowHangarKey(key) && hangarSlot !== undefined
+    const masteryGame = masteryGameForKey(key)
+    const legacy = masteryGame
+      ? readMasteryCloud({ v: 1, goals: readMastery()[masteryGame] ?? [] })
+      : isRainbowHangarKey(key) && hangarSlot !== undefined
         ? readPrefs().rainbowHangars?.[hangarSlot]
         : saves.value[key]
     const save = campaignCloud.load(owner, key, legacy)
     campaignCopies.value = withSave(campaignCopies.value, key, save)
+    applyMasteryCopy(key, save)
   }
 
   async function syncCampaignSlots(game: string) {
     if (!import.meta.client) return
     const keys = campaignKeysFor(game)
+    const masteryKey = masteryCloudKey(game)
+    if (masteryKey) keys.push(masteryKey)
     if (!keys.length) return
     const owner = selectCampaignOwner()
     keys.forEach(loadCampaignKey)
@@ -983,7 +998,6 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
   }
 
   function loadPreferences(prefersReducedMotion: boolean) {
-    mastery.value = readMastery()
     saves.value = readSaves()
     selectPlumberOwner()
     if (import.meta.client) {

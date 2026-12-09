@@ -1,5 +1,9 @@
 import { MAX_SAVE_BYTES, serializedSaveBytes } from '../../utils/arcade/saves'
-import { isCampaignCloudKey } from '../../utils/arcade/campaignCloudKeys'
+import {
+  isCampaignCloudKey,
+  masteryGameForKey,
+} from '../../utils/arcade/campaignCloudKeys'
+import { unionMasteryCloud } from '../../utils/arcade/mastery'
 
 export type SlotCopy = { save: unknown; updatedAt: string; revision: number }
 type LocalCopy = { save: unknown; updatedAt: string; dirty: boolean }
@@ -131,9 +135,31 @@ export class CampaignSlotCloud {
             remote.revision < 0)
         )
           throw new Error('Invalid account slot')
-        const device = this.slots.get(key)
+        let device = this.slots.get(key)
+        const permanent = masteryGameForKey(key) !== null
+        if (permanent && remote && device) {
+          const merged = unionMasteryCloud(remote.save, device.save)
+          if (!merged) throw new Error('Invalid or oversized mastery union')
+          if (same(remote.save, merged)) {
+            this.set(owner, key, {
+              save: merged,
+              updatedAt: remote.updatedAt,
+              dirty: false,
+            })
+            return
+          }
+          if (!same(device.save, merged)) {
+            this.set(owner, key, {
+              save: merged,
+              updatedAt: device.updatedAt,
+              dirty: true,
+            })
+            device = this.slots.get(key)
+          }
+        }
         if (
           remote &&
+          (!permanent || !device) &&
           (!device ||
             !device.dirty ||
             Date.parse(remote.updatedAt) >= Date.parse(device.updatedAt))

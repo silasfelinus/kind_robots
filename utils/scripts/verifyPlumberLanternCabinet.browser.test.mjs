@@ -186,7 +186,7 @@ try {
               game.wildwaterCells.add(span.row * game.stage.cols + span.from)
               focus(span.from * 16 + 8, span.row * 16 - 20)
             } else if (name === 'canopy-treehouse-planks') {
-              const handle = game.stage.ziplines?.[0]?.from
+              const handle = game.ziplines?.[0]?.from
               if (!handle) throw new Error('Missing treehouse zipline')
               focus((handle.col - 2) * 16 + 8, (handle.row + 2) * 16 - 20)
             }

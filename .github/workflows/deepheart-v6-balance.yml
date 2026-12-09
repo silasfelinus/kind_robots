@@ -1,0 +1,64 @@
+name: Deepheart v6 balance comparison
+on:
+  pull_request:
+    paths:
+      - 'utils/deepheart/deckbuilding/**'
+      - 'utils/scripts/deepheartV6Playtest.ts'
+      - '.github/workflows/deepheart-v6-balance.yml'
+  workflow_dispatch:
+    inputs:
+      matches_per_pair:
+        description: Even number of matches per style pairing
+        default: '40'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deepheart-v6-balance-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: Deepheart balance format ${{ matrix.format }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [A, B, C, D]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Compare seven CPU strategies
+        env:
+          MATCHES_PER_PAIR: ${{ inputs.matches_per_pair || '20' }}
+          CREW_FORMAT: ${{ matrix.format }}
+          REPORT_DIR: test-results/deepheart-balance
+        run: |
+          set -o pipefail
+          mkdir -p "$REPORT_DIR"
+          npx tsx utils/scripts/deepheartV6Playtest.ts "$MATCHES_PER_PAIR" "$CREW_FORMAT" | tee "$REPORT_DIR/format-$CREW_FORMAT.txt"
+          {
+            echo "## Deepheart v6 format $CREW_FORMAT"
+            echo '~~~text'
+            cat "$REPORT_DIR/format-$CREW_FORMAT.txt"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve comparison report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deepheart-v6-balance-${{ matrix.format }}
+          path: test-results/deepheart-balance/
+          if-no-files-found: ignore
+          retention-days: 14

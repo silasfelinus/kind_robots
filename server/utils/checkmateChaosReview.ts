@@ -45,38 +45,69 @@ type ReviewActor = Parameters<typeof reviewAllowed>[0]
 
 function requireReviewAdmin(auth: ReviewActor) {
   if (!reviewAllowed(auth))
-    throw createError({ statusCode: 403, statusMessage: 'Admin access required.' })
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Admin access required.',
+    })
 }
 
-export async function listCardReviews(db: Pick<PrismaClient, 'todo'>, auth: ReviewActor) {
+export async function listCardReviews(
+  db: Pick<PrismaClient, 'todo'>,
+  auth: ReviewActor,
+) {
   requireReviewAdmin(auth)
   const rows = await db.todo.findMany({
-    where: { userId: 1, category: 'AGENT', title: { startsWith: REVIEW_PREFIX } },
+    where: {
+      userId: 1,
+      category: 'AGENT',
+      title: { startsWith: REVIEW_PREFIX },
+    },
     select: { id: true, title: true, status: true },
   })
   return reviewReceipts(rows)
 }
 
-export async function writeCardReview(db: Pick<PrismaClient, '$transaction'>, auth: ReviewActor, input: unknown) {
+export async function writeCardReview(
+  db: Pick<PrismaClient, '$transaction'>,
+  auth: ReviewActor,
+  input: unknown,
+) {
   requireReviewAdmin(auth)
   const record = reviewRecord(input, auth.user.id)
   if (!record)
-    throw createError({ statusCode: 400, statusMessage: 'Choose a valid card and enter a note.' })
-  return submitReview(record, entry => db.$transaction(async tx => {
-    const owner = await tx.user.findUnique({
-      where: { id: 1 },
-      select: { id: true, isActive: true },
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Choose a valid card and enter a note.',
     })
-    if (!owner?.isActive)
-      throw createError({ statusCode: 503, statusMessage: 'Conductor account unavailable.' })
-    const existing = await tx.todo.findFirst({
-      where: { userId: owner.id, category: 'AGENT', title: entry.title },
-      select: { id: true, status: true },
-    })
-    if (existing) return existing
-    return tx.todo.create({
-      data: { ...entry, userId: owner.id, category: 'AGENT', priority: 'NORMAL', status: 'OPEN' },
-      select: { id: true, status: true },
-    })
-  }, { isolationLevel: 'Serializable' }))
+  return submitReview(record, (entry) =>
+    db.$transaction(
+      async (tx) => {
+        const owner = await tx.user.findUnique({
+          where: { id: 1 },
+          select: { id: true, isActive: true },
+        })
+        if (!owner?.isActive)
+          throw createError({
+            statusCode: 503,
+            statusMessage: 'Conductor account unavailable.',
+          })
+        const existing = await tx.todo.findFirst({
+          where: { userId: owner.id, category: 'AGENT', title: entry.title },
+          select: { id: true, status: true },
+        })
+        if (existing) return existing
+        return tx.todo.create({
+          data: {
+            ...entry,
+            userId: owner.id,
+            category: 'AGENT',
+            priority: 'NORMAL',
+            status: 'OPEN',
+          },
+          select: { id: true, status: true },
+        })
+      },
+      { isolationLevel: 'Serializable' },
+    ),
+  )
 }

@@ -225,17 +225,37 @@ try {
     }
     // Real production review service, isolated serializable table and
     // explicit fake identities. No production Todo or credentials are used.
-    const reviewRows = [{ id: 99, userId: 22, category: 'AGENT', title: '[Checkmate Chaos review] pawn-parade · unrelated account', status: 'OPEN' }]
+    const reviewRows = [
+      {
+        id: 99,
+        userId: 22,
+        category: 'AGENT',
+        title: '[Checkmate Chaos review] pawn-parade · unrelated account',
+        status: 'OPEN',
+      },
+    ]
     let reviewConflict = true
     const reviewDb = {
       todo: {
         async findMany({ where }) {
           assert.equal(where.userId, 1)
-          return reviewRows.filter(row => row.userId === where.userId && row.category === where.category && row.title.startsWith(where.title.startsWith))
+          return reviewRows.filter(
+            (row) =>
+              row.userId === where.userId &&
+              row.category === where.category &&
+              row.title.startsWith(where.title.startsWith),
+          )
         },
         async findFirst({ where }) {
           assert.equal(where.userId, 1)
-          return reviewRows.find(row => row.userId === where.userId && row.category === where.category && row.title === where.title) ?? null
+          return (
+            reviewRows.find(
+              (row) =>
+                row.userId === where.userId &&
+                row.category === where.category &&
+                row.title === where.title,
+            ) ?? null
+          )
         },
         async create({ data }) {
           assert.equal(data.userId, 1)
@@ -245,7 +265,11 @@ try {
           return { id: row.id, status: row.status }
         },
       },
-      user: { async findUnique({ where }) { return where.id === 1 ? { id: 1, isActive: true } : null } },
+      user: {
+        async findUnique({ where }) {
+          return where.id === 1 ? { id: 1, isActive: true } : null
+        },
+      },
       async $transaction(operation, options) {
         assert.equal(options.isolationLevel, 'Serializable')
         if (reviewConflict) {
@@ -259,15 +283,26 @@ try {
       const request = route.request()
       if (new URL(request.url()).pathname === '/fixture-review') {
         const id = Number(request.headers()['x-fixture-user'])
-        const auth = { isAdmin: id === 21 || id === 22, user: { id, isGuest: id === 10 } }
-        const respond = (status, data) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
+        const auth = {
+          isAdmin: id === 21 || id === 22,
+          user: { id, isGuest: id === 10 },
+        }
+        const respond = (status, data) =>
+          route.fulfill({
+            status,
+            contentType: 'application/json',
+            body: JSON.stringify(data),
+          })
         try {
-          const result = request.method() === 'POST'
-            ? await writeCardReview(reviewDb, auth, request.postDataJSON())
-            : await listCardReviews(reviewDb, auth)
+          const result =
+            request.method() === 'POST'
+              ? await writeCardReview(reviewDb, auth, request.postDataJSON())
+              : await listCardReviews(reviewDb, auth)
           return respond(200, result)
         } catch (error) {
-          return respond(error.statusCode ?? 500, { message: error.statusMessage ?? error.message })
+          return respond(error.statusCode ?? 500, {
+            message: error.statusMessage ?? error.message,
+          })
         }
       }
       if (new URL(request.url()).pathname === '/fixture-save') {
@@ -412,25 +447,44 @@ try {
       await review.waitFor()
       await review.getByText('0/160 reviewed').waitFor()
       await review.getByLabel('Search').fill('Pawn Parade')
-      await review.getByRole('button', { name: 'Pawn Parade', exact: true }).click()
+      await review
+        .getByRole('button', { name: 'Pawn Parade', exact: true })
+        .click()
       await review.getByText(/Owned:.*Starter:/).waitFor()
-      await review.getByLabel('Private note to Conductor').fill('Fixture card balance note')
+      await review
+        .getByLabel('Private note to Conductor')
+        .fill('Fixture card balance note')
       await button('Submit and continue').click()
       await review.getByText('Review queued · Todo #101').waitFor()
       assert.equal(reviewRows.length, 2)
       assert.match(reviewRows[1].description, /Card ID: pawn-parade/)
       // Same note retry returns the original receipt, not a second Todo.
-      await review.getByRole('button', { name: 'Pawn Parade ✓', exact: true }).click()
-      await review.getByLabel('Private note to Conductor').fill('Fixture card balance note')
+      await review
+        .getByRole('button', { name: 'Pawn Parade ✓', exact: true })
+        .click()
+      await review
+        .getByLabel('Private note to Conductor')
+        .fill('Fixture card balance note')
       await button('Submit and continue').click()
       await review.getByText('Review queued · Todo #101').waitFor()
       assert.equal(reviewRows.length, 2)
       await review.getByLabel('Review', { exact: true }).selectOption('pending')
-      assert.equal(await review.getByRole('button', { name: 'Pawn Parade ✓', exact: true }).count(), 0)
-      await review.getByLabel('Review', { exact: true }).selectOption('reviewed')
-      await review.getByRole('button', { name: 'Pawn Parade ✓', exact: true }).waitFor()
+      assert.equal(
+        await review
+          .getByRole('button', { name: 'Pawn Parade ✓', exact: true })
+          .count(),
+        0,
+      )
+      await review
+        .getByLabel('Review', { exact: true })
+        .selectOption('reviewed')
+      await review
+        .getByRole('button', { name: 'Pawn Parade ✓', exact: true })
+        .waitFor()
       await review.getByRole('button', { name: 'General feedback' }).click()
-      await review.getByLabel('Private note to Conductor').fill('Fixture general feedback')
+      await review
+        .getByLabel('Private note to Conductor')
+        .fill('Fixture general feedback')
       await button('Submit and continue').click()
       await review.getByText('Review queued · Todo #102').waitFor()
       assert.equal(reviewRows.length, 3)
@@ -439,18 +493,29 @@ try {
       await button('Card review').click()
       await review.getByText('1/160 reviewed').waitFor()
       await review.getByLabel('Search').fill('Pawn Parade')
-      await review.getByRole('button', { name: 'Pawn Parade ✓', exact: true }).click()
+      await review
+        .getByRole('button', { name: 'Pawn Parade ✓', exact: true })
+        .click()
       await review.getByText('Todo #101 · DONE').waitFor()
       // Check actual service authorization without touching production.
       const denied = await page.evaluate(async () => {
-        const headers = { 'content-type': 'application/json', 'x-fixture-user': '23' }
+        const headers = {
+          'content-type': 'application/json',
+          'x-fixture-user': '23',
+        }
         const read = await fetch('/fixture-review', { headers })
-        const write = await fetch('/fixture-review', { method: 'POST', headers, body: JSON.stringify({ cardId: null, note: 'Forbidden' }) })
+        const write = await fetch('/fixture-review', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ cardId: null, note: 'Forbidden' }),
+        })
         return [read.status, write.status]
       })
       assert.deepEqual(denied, [403, 403])
       assert.equal(reviewRows.length, 3)
-      await page.screenshot({ path: path.join(out, width + 'x' + height + '-card-review.png') })
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-card-review.png'),
+      })
       await back()
       await button('Settings').click()
       await page.getByText('Local play settings').waitFor()

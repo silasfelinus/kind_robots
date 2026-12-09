@@ -1148,6 +1148,7 @@ class QuiltQuest implements ArcadeGameInstance {
     this.trail = []
     this.fuse = -1
     this.still = 0
+    this.moveTimer = 0
     this.plan = []
     this.resetPartner(fresh)
     // A fresh needle gets a full stitch clock, and the flares burn out.

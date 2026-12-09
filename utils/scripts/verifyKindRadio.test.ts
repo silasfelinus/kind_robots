@@ -477,6 +477,36 @@ for (const speaker of ['juniper', 'fen', 'remy', 'agnes']) {
   assert.ok(juniperSpeakers.has(speaker))
 }
 
+const clog = (RADIO_STUDIO_SEEDS_BY_FAMILY['save-the-plumber'] ?? []).filter(
+  (entry) => entry.station === 'clog-radio',
+)
+const clogSongs = clog.filter((entry) => entry.kind === 'song')
+const clogScenes = clog.filter((entry) => entry.kind === 'segment')
+assert.equal(clogSongs.length, 9)
+assert.equal(clogScenes.length, 6)
+assert.equal(new Set(clogScenes.map((entry) => entry.segmentType)).size, 4)
+for (const world of [
+  'Bluebell Pipeworks',
+  'Tideglass Marina',
+  'Lantern Orchard',
+  'Clockwork Fair',
+  'Cloudrail Commons',
+  'Crystal Underworks',
+  'Night Market Rooftops',
+  'Stardrain Citadel',
+]) {
+  assert.ok(clogSongs.some((entry) => entry.title === world && entry.pitch.includes(world)))
+}
+assert.equal(clogScenes.filter((entry) => entry.slug.includes('hotline-')).length, 3)
+for (const entry of clogScenes) {
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+assert.ok(clogScenes.some((entry) => entry.segment?.script.some((line) => 'speaker' in line && line.speaker === 'plumber-heroine')))
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

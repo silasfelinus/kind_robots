@@ -9,8 +9,10 @@ export const remySeeds: RadioEntrySeed[] = [
     title: 'The Curtain Has a Back',
     artist: 'Remy',
     genre: 'Theatrical jazz cabaret',
-    styleTags: 'brushed drums, upright bass, expressive piano, smoky clarinet, theatrical crooning',
-    pitch: "Remy's discovery of the world's backstage, without revealing any future bargain.",
+    styleTags:
+      'brushed drums, upright bass, expressive piano, smoky clarinet, theatrical crooning',
+    pitch:
+      "Remy's discovery of the world's backstage, without revealing any future bargain.",
     song: {
       bpm: 94,
       durationSec: 290,
@@ -63,8 +65,10 @@ export const remySeeds: RadioEntrySeed[] = [
     title: 'The Bill That Never Came',
     artist: 'Remy',
     genre: 'Villain lounge blues',
-    styleTags: 'noir jazz piano, muted trumpet, languid upright bass, low theatrical vocal',
-    pitch: "A rueful song about Remy's unresolved debt to the stranger who granted him powers.",
+    styleTags:
+      'noir jazz piano, muted trumpet, languid upright bass, low theatrical vocal',
+    pitch:
+      "A rueful song about Remy's unresolved debt to the stranger who granted him powers.",
     song: {
       bpm: 78,
       durationSec: 285,
@@ -117,7 +121,8 @@ export const remySeeds: RadioEntrySeed[] = [
     title: 'One Ticket to Tuesday',
     artist: 'The Unoccupied Seats',
     genre: 'Swing cabaret',
-    styleTags: 'jaunty piano, swing brushes, acoustic bass, clarinet, jaunty ensemble vocal',
+    styleTags:
+      'jaunty piano, swing brushes, acoustic bass, clarinet, jaunty ensemble vocal',
     pitch: 'A comic booking-office number for an empty cabaret.',
     song: {
       bpm: 116,
@@ -171,8 +176,10 @@ export const remySeeds: RadioEntrySeed[] = [
     title: 'No Applause Required',
     artist: 'Remy and Fen',
     genre: 'Intimate torch duet',
-    styleTags: 'warm electric piano, double bass, gentle strings, brushed drums, contrasting intimate vocals',
-    pitch: 'Fen and Remy reflect on the difference between genuine appreciation and magically guaranteed applause.',
+    styleTags:
+      'warm electric piano, double bass, gentle strings, brushed drums, contrasting intimate vocals',
+    pitch:
+      'Fen and Remy reflect on the difference between genuine appreciation and magically guaranteed applause.',
     song: {
       bpm: 76,
       durationSec: 290,
@@ -225,8 +232,10 @@ export const remySeeds: RadioEntrySeed[] = [
     title: "The Villain's Second Act",
     artist: 'The Unoccupied Seats',
     genre: 'Noir cocktail swing',
-    styleTags: 'chromatic jazz piano, muted brass, swinging bass, brush kit, sly lead vocal',
-    pitch: "An original villain-lounge satire about an unnamed dramatic antagonist, without assigning Remy's alignment.",
+    styleTags:
+      'chromatic jazz piano, muted brass, swinging bass, brush kit, sly lead vocal',
+    pitch:
+      "An original villain-lounge satire about an unnamed dramatic antagonist, without assigning Remy's alignment.",
     song: {
       bpm: 106,
       durationSec: 280,
@@ -279,8 +288,10 @@ export const remySeeds: RadioEntrySeed[] = [
     title: 'The Handkerchief Remains',
     artist: 'The Unoccupied Seats',
     genre: 'Magic novelty jazz',
-    styleTags: 'ragtime piano, playful clarinet, upright bass, brushed snare, dry comic vocal',
-    pitch: 'A radio magic act in song: the audience cannot see the trick and the performer cannot find his prop.',
+    styleTags:
+      'ragtime piano, playful clarinet, upright bass, brushed snare, dry comic vocal',
+    pitch:
+      'A radio magic act in song: the audience cannot see the trick and the performer cannot find his prop.',
     song: {
       bpm: 120,
       durationSec: 270,
@@ -333,8 +344,10 @@ export const remySeeds: RadioEntrySeed[] = [
     title: 'Every Chair a Story',
     artist: 'Remy',
     genre: 'Closing cabaret ballad',
-    styleTags: 'solo piano, tender string quartet, warm bass, sparse drums, intimate crooner',
-    pitch: 'A closing number that honors people normally treated as background characters, neutral about campaign outcomes.',
+    styleTags:
+      'solo piano, tender string quartet, warm bass, sparse drums, intimate crooner',
+    pitch:
+      'A closing number that honors people normally treated as background characters, neutral about campaign outcomes.',
     song: {
       bpm: 72,
       durationSec: 295,
@@ -423,7 +436,8 @@ export const remySeeds: RadioEntrySeed[] = [
     artist: 'Remy',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fen guest spot consistent with their anxiety about compulsory applause.',
+    pitch:
+      'Fen guest spot consistent with their anxiety about compulsory applause.',
     segment: {
       script: [
         {
@@ -491,7 +505,8 @@ export const remySeeds: RadioEntrySeed[] = [
     artist: 'Remy',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: "Juniper and Remy discuss a column without revealing private thoughts or the bargain's outcome.",
+    pitch:
+      "Juniper and Remy discuss a column without revealing private thoughts or the bargain's outcome.",
     segment: {
       script: [
         {
@@ -523,7 +538,8 @@ export const remySeeds: RadioEntrySeed[] = [
     artist: 'Remy',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A completely fictional cabaret sponsor advertises imaginary reserved seats.',
+    pitch:
+      'A completely fictional cabaret sponsor advertises imaginary reserved seats.',
     segment: {
       script: [
         {

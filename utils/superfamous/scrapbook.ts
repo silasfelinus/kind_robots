@@ -8,7 +8,7 @@ export const SF_SCRAPBOOK_KEY = 'kr-superfamous-scrapbook-v1'
 export const SF_SCRAPBOOK_LIMIT = 40
 export interface SfScrapbookPage {
   id: string
-  mode: 'city' | 'legacy'
+  mode: 'city' | 'legacy' | 'online'
   identity: SignaturePowerId
   form: 1 | 2 | 3
   face: 'hero' | 'villain'
@@ -89,9 +89,9 @@ export function sfReadScrapbook(raw: unknown): SfScrapbookPage[] {
     const p = item as Record<string, unknown>
     if (
       typeof p.id !== 'string' ||
-      !/^(city|legacy):\d+:[a-z-]+$/.test(p.id) ||
+      !/^((city|legacy):\d+|online:[a-z0-9-]{36}):[a-z-]+$/i.test(p.id) ||
       pages.some((page) => page.id === p.id) ||
-      (p.mode !== 'city' && p.mode !== 'legacy') ||
+      (p.mode !== 'city' && p.mode !== 'legacy' && p.mode !== 'online') ||
       !validId(p.identity) ||
       !p.id.startsWith(p.mode + ':') ||
       !p.id.endsWith(':' + p.identity) ||

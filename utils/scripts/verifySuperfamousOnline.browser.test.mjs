@@ -74,6 +74,7 @@ const bundle = await build({
             }
           },
         )
+        builder.onResolve({ filter: /^\.\/achievementStore$/ }, () => ({ path: 'achievement', namespace: 'online-fixture' }))
         builder.onResolve({ filter: /^\.\/userStore$/ }, () => ({
           path: 'user',
           namespace: 'online-fixture',
@@ -87,7 +88,9 @@ const bundle = await build({
           { filter: /.*/, namespace: 'online-fixture' },
           ({ path }) => ({
             contents:
-              path === 'user'
+              path === 'achievement'
+                ? "export function useAchievementStore() { return { rewardAchievementByCode: async () => {} } }"
+                : path === 'user'
                 ? "export function useUserStore() { return { authenticatedUserId: Number(new URLSearchParams(location.search).get('account')), token: 'fixture-only' } }"
                 : "export async function performFetch(url, options) { const response = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', 'X-Fixture-Account': new URLSearchParams(location.search).get('account') } }); return { status: response.status, success: response.ok, data: await response.json() } }; export function handleError() {}",
             loader: 'ts',

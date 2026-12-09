@@ -1,5 +1,9 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
+import { useQuestStore } from './questStore'
+import { useAchievementStore } from './achievementStore'
+import { sfOnlineConfirmedAction, sfOnlineDossier, sfOnlineProgress } from '~/utils/superfamous/onlineProgress'
+import { sfArchivePage } from '~/utils/superfamous/scrapbook'
 import { useUserStore } from './userStore'
 import { performFetch, handleError } from './utils'
 import {
@@ -29,9 +33,11 @@ export const useSuperfamousOnlineStore = defineStore(
     const needsRefresh = ref(false)
     let epoch = 0
     let refreshId: string | null = null
+    const offeredCodes = new Set<string>()
 
     function clear() {
       epoch++
+      offeredCodes.clear()
       refreshId = null
       matches.value = []
       challenges.value = []
@@ -63,7 +69,28 @@ export const useSuperfamousOnlineStore = defineStore(
       }
     }
 
-    function apply(view: SfOnlineView) {
+    function award(codes: readonly string[]) {
+      for (const code of codes) {
+        if (offeredCodes.has(code)) continue
+        offeredCodes.add(code)
+        void useAchievementStore().rewardAchievementByCode(code).catch(() => offeredCodes.delete(code))
+      }
+    }
+    function apply(view: SfOnlineView, command?: SfOnlineCommand) {
+      const previous = selected.value
+      const quests = useQuestStore()
+      if (command) {
+        const action = sfOnlineConfirmedAction(command)
+        for (const metric of action.metrics) quests.record('superfamous', metric)
+        award(action.codes)
+      }
+      const progress = sfOnlineProgress(view)
+      const previousCompleted = previous?.id === view.id ? sfOnlineProgress(previous).receipts.length : progress.receipts.length
+      for (const [index, receipt] of progress.receipts.entries()) {
+        quests.recordReceipt('superfamous', receipt.id, receipt.metrics, index >= previousCompleted)
+      }
+      award(progress.codes)
+      if (!sfArchivePage(sfOnlineDossier(view))) notice.value = 'Finished match dossier could not be saved.'
       refreshId = view.id
       selected.value = view
       matches.value = [
@@ -122,7 +149,7 @@ export const useSuperfamousOnlineStore = defineStore(
         })
         if (!current()) return
         if (result.success && sfOnlineId(result.data?.id) && result.data)
-          apply(result.data)
+          apply(result.data, body.action === 'command' ? body.command as SfOnlineCommand : undefined)
         else {
           if (result.status === 403 || result.status === 404) {
             refreshId = null

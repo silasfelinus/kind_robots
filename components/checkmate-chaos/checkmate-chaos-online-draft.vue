@@ -321,7 +321,7 @@
           </label>
           <div
             v-if="finalChoices.length"
-            class="confirm-actions kr-scroll flex min-h-0 shrink-0 flex-wrap gap-1 overflow-y-auto"
+            class="flex shrink-0 flex-wrap gap-1"
             data-testid="chaos-confirm-actions"
           >
             <button
@@ -843,18 +843,12 @@ onMounted(async () => {
   min-width: 0;
   line-height: 1.1;
 }
-.confirm-actions {
-  max-height: 5rem;
-}
 .battle-detail {
   overscroll-behavior: contain;
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .hand-art {
     height: 2rem;
-  }
-  .confirm-actions {
-    max-height: 3rem;
   }
 }
 .board-wrap {

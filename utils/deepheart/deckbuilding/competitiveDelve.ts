@@ -383,7 +383,10 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
         size < capacity && cards.gold >= (player.magicPrice ?? 0)
           ? player.magicOffer.map((id) => ({ type: 'magic', id }))
           : []
+      rewards.push(...actions)
       for (const card of cards.zones.hand) {
+        if (size > 1 && cards.spellTrash)
+          rewards.push({ type: 'spell-trash', id: card.id })
         if (size > 1 && (v6Card(card.family)?.burnGold ?? 0) > 0)
           rewards.push({ type: 'burn', id: card.id })
         if (

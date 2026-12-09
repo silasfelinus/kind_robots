@@ -34,6 +34,11 @@ export function dailyQuiltPlan(day: string) {
 
 export const QUILT_MASTERY = [
   {
+    id: 'quilt-war',
+    title: 'Quilt War',
+    hint: 'Finish a competitive two-needle match',
+  },
+  {
     id: 'two-needles',
     title: 'Two Needles',
     hint: 'Finish a quilt together in co-op',

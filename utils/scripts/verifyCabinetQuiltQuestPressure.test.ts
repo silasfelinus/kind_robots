@@ -1445,3 +1445,83 @@ console.log(
 console.log(
   'Quilt Quest: two independent needles, genuine relay claim and shared life',
 )
+
+{
+  type WarProbe = Probe & {
+    partner: {
+      c: number
+      r: number
+      drawing: boolean
+      trail: Array<{ c: number; r: number }>
+      moveTimer: number
+    }
+    war: boolean
+    warCounts: number[]
+    warOwners: Uint8Array
+    warTicks: number
+    warWinner: number | null
+    relays: number
+    scoreBoard: string | null
+    mastered: string[]
+    startWar(): void
+    moveTangles(): void
+    update(input: InputFrame, players?: InputFrame[]): void
+  }
+  const game = create({
+    rng: mulberry32(19),
+    sound,
+    demo: false,
+    hiScore: 0,
+    players: 2,
+  }) as unknown as WarProbe
+  game.startWar()
+  assert.ok(game.war)
+  assert.equal(game.scoreBoard, null)
+  game.pausePin = 10000
+  for (const foe of game.tangles) place(foe, 30, 12)
+  game.c = 0
+  game.r = 25
+  game.partner.c = COLS - 1
+  game.partner.r = 25
+  const right = hold('right'),
+    left = hold('left')
+  for (let i = 0; i < 95; i++) game.update(right, [right, left])
+  assert.ok(
+    game.drawing && game.partner.drawing,
+    'rival contact cannot snap or relay',
+  )
+  assert.equal(game.relays, 0)
+  assert.deepEqual(game.warCounts, [0, 0])
+  const rival = game.partner.trail.slice()
+  const foe = game.tangles[0]!
+  place(foe, game.c - 2, game.r)
+  game.moveTangles()
+  assert.equal(game.drawing, false, 'tangle can snap a thread')
+  assert.deepEqual(
+    game.partner.trail,
+    rival,
+    'only touched needle loses its thread',
+  )
+  assert.equal(game.lives, 3)
+  // Restart and claim a real horizontal patch with P1 while P2 rests.
+  game.startWar()
+  game.pausePin = 10000
+  for (const foe of game.tangles) place(foe, 30, 12)
+  game.c = 0
+  game.r = 25
+  for (let i = 0; i < 160 && !game.warCounts[0]; i++)
+    game.update(right, [right, emptyInput()])
+  assert.ok(game.warCounts[0]! > 0)
+  assert.equal(game.warCounts[1], 0)
+  assert.ok(game.warOwners.includes(1))
+  game.warTicks = 1
+  game.update(emptyInput())
+  assert.equal(game.warWinner, 1)
+  assert.ok(game.mastered.includes('quilt-war'))
+  assert.equal(game.scoreBoard, null)
+  for (let i = 0; i < 200 && !game.over; i++) game.update(emptyInput())
+  assert.equal(game.over, true)
+}
+console.log(
+  'Quilt Quest: competitive cloth ownership, contact immunity, tangle-only rival snap and timed winner',
+)

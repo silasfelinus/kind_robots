@@ -274,6 +274,7 @@
             {{ preview.activeOpponent === 'cpu' ? 'CPU' : 'Local' }}
           </p>
           <p class="text-2xl font-bold" role="status">{{ resultLabel }}</p>
+          <CheckmateChaosMoveLog :moves="preview.game.publicMoves" />
           <div v-if="preview.cpuTurn" class="flex flex-col gap-1" role="status">
             <p>
               {{

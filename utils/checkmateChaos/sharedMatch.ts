@@ -1,3 +1,4 @@
+import { appendPublicMove, type PublicMove } from './publicMoveLog'
 import { CATALOG_VERSION, cardById } from './cards'
 import { appendDiscard, createPile, drawOne, type CardPile } from './cardZones'
 import { parseFen, toFen } from './chess'
@@ -84,6 +85,7 @@ export type SharedMatch = {
   row: SharedRow
   pile: CardPile
   history: string[]
+  publicMoves?: PublicMove[]
   result: SharedOutcome | null
 }
 
@@ -153,6 +155,7 @@ export function createSharedMatch(config: SharedConfig): SharedMatch {
     row,
     pile,
     history: [],
+    publicMoves: [],
     result: null,
   })
 }
@@ -194,7 +197,18 @@ export function applySharedTurn(
     row[index] = drawn.card
     pile = drawn.pile
   }
-  return adjudicate({ ...match, board: resolved.state, row, pile })
+  return adjudicate({
+    ...match,
+    board: resolved.state,
+    row,
+    pile,
+    publicMoves: appendPublicMove(
+      match.publicMoves,
+      resolved.state.ply,
+      match.board.position.t as 1 | -1,
+      command,
+    ),
+  })
 }
 
 export function* sharedTurns(match: SharedMatch): Generator<SharedCommand> {
@@ -209,6 +223,8 @@ export function* sharedTurns(match: SharedMatch): Generator<SharedCommand> {
 export function sharedView(match: SharedMatch) {
   return {
     board: structuredClone(match.board),
+    publicMoves: (match.publicMoves ?? []).map((move) => ({ ...move })) as
+      PublicMove[] | undefined,
     result: match.result ? { ...match.result } : null,
     row: match.row.map((card) => (card ? { ...card } : null)),
     deckCount: match.pile.deck.length,

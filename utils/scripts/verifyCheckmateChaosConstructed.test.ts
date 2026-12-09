@@ -53,6 +53,7 @@ const view = constructedView(root, 1)
 assert.equal(view.hand.length, 3)
 assert.ok(!('zones' in view))
 assert.ok(!('history' in view))
+assert.deepEqual(view.publicMoves, [])
 assert.ok(!JSON.stringify(view).includes(root.zones[-1].deck[0]!.instanceId))
 
 const before = JSON.stringify(root)
@@ -64,6 +65,14 @@ assert.equal(next.zones[1].hand.length, 3)
 assert.equal(next.zones[1].deck.length, 9)
 assert.equal(next.zones[1].discard.length, 3)
 assert.deepEqual(next.zones[-1], root.zones[-1])
+assert.equal(next.publicMoves?.length, 1)
+assert.deepEqual(
+  constructedView(next, 1).publicMoves,
+  constructedView(next, -1).publicMoves,
+)
+assert.ok(
+  !JSON.stringify(constructedView(next, -1).publicMoves).includes('instanceId'),
+)
 assert.deepEqual(
   next,
   applyConstructedTurn(root, {

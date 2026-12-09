@@ -434,6 +434,7 @@
             Offer draw
           </button>
         </div>
+        <CheckmateChaosMoveLog :moves="battle.publicMoves" />
         <CheckmateChaosEffectLanes v-if="!orthodox" :board="battle.board" />
         <button
           type="button"
@@ -450,6 +451,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import CheckmateChaosMoveLog from './checkmate-chaos-move-log.vue'
 import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
 import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'

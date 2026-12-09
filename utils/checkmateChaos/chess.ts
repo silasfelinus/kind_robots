@@ -11,6 +11,8 @@ import {
   type ChessPosition,
 } from '../chessweeper/chessEngine'
 
+import { appendPublicMove, type PublicMove } from './publicMoveLog'
+
 export type CastleSide = 'king' | 'queen'
 export type CastleRight = {
   color: number
@@ -324,6 +326,7 @@ export type GameResult =
 export type Game = {
   position: Position
   history: string[]
+  publicMoves?: PublicMove[]
   result: GameResult | null
 }
 
@@ -379,14 +382,29 @@ function automaticResult(pos: Position, history: string[]): GameResult | null {
 
 export function createGame(position: Position): Game {
   const history = [repetitionKey(position)]
-  return { position, history, result: automaticResult(position, history) }
+  return {
+    position,
+    history,
+    publicMoves: [],
+    result: automaticResult(position, history),
+  }
 }
 
 export function playMove(game: Game, move: Move): Game {
   if (game.result) throw new Error('Game is finished')
   const position = applyMove(game.position, move)
   const history = [...game.history, repetitionKey(position)]
-  return { position, history, result: automaticResult(position, history) }
+  return {
+    position,
+    history,
+    publicMoves: appendPublicMove(
+      game.publicMoves,
+      history.length - 1,
+      game.position.t as 1 | -1,
+      { move },
+    ),
+    result: automaticResult(position, history),
+  }
 }
 
 export function canClaimDraw(game: Game, intendedMove?: Move): boolean {

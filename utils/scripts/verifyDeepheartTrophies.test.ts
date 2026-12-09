@@ -170,11 +170,31 @@ for (const seats of [2, 3, 4]) {
     const boss = V6_DUNGEON[index]!.monsters.find((enemy) => enemy.boss)!
     const pile = piles.find((cards) => cards.includes(boss.id))!
     assert.ok(pile.indexOf(boss.id) >= Math.floor(pile.length / 2))
-    assert.equal(
-      new Set(piles.flat()).size,
-      V6_DUNGEON[index]!.monsters.length + V6_ENCOUNTERS.length,
+    const cards = piles.flat()
+    const encounters = cards.filter((id) => id.startsWith('encounter:'))
+    const monsters = cards.filter((id) => !id.startsWith('encounter:'))
+    assert.equal(cards.length, seats + 4)
+    assert.equal(new Set(cards).size, cards.length)
+    assert.equal(encounters.length, 2)
+    assert.equal(monsters.length, seats + 2)
+    assert.ok(
+      encounters.every((id) =>
+        V6_ENCOUNTERS.some((encounter) => id === 'encounter:' + encounter.id),
+      ),
     )
+    assert.ok(
+      monsters.every((id) =>
+        V6_DUNGEON[index]!.monsters.some((enemy) => enemy.id === id),
+      ),
+    )
+    assert.ok(piles.every((cards) => cards.length > 0))
+    assert.ok(piles.some((cards) => !cards[0]!.startsWith('encounter:')))
   }
+  assert.deepEqual(v6.create(config).dungeonLayers, state.dungeonLayers)
+  assert.notDeepEqual(
+    v6.create({ ...config, seed: config.seed + 1 }).dungeonLayers,
+    state.dungeonLayers,
+  )
   assert.ok(
     !JSON.stringify(v6.playerView(state, 'p0')).includes('dungeonLayers'),
   )

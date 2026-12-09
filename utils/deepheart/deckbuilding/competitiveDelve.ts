@@ -340,7 +340,7 @@ function create(config: MatchConfig): DelveState {
       0,
       rare,
     )
-    state.dungeonLayers = seedDungeon((ids) => shuffle(state, ids))
+    state.dungeonLayers = seedDungeon((pool) => shuffle(state, pool), ids.length)
     fillMarket(state)
     startDepth(state)
     return state

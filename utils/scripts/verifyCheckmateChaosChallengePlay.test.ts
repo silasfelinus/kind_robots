@@ -234,9 +234,17 @@ tampered.story.ending = 'victory'
 assert.throws(() => decodeStoryCheckpoint(JSON.stringify(tampered)))
 const memory = new Map<string, string>()
 const storage = {
+  get length() {
+    return memory.size
+  },
+  key: (index: number) => [...memory.keys()][index] ?? null,
   getItem: (key: string) => memory.get(key) ?? null,
-  setItem: (key: string, value: string) => { memory.set(key, value) },
-  removeItem: (key: string) => { memory.delete(key) },
+  setItem: (key: string, value: string) => {
+    memory.set(key, value)
+  },
+  removeItem: (key: string) => {
+    memory.delete(key)
+  },
 }
 const data = accountProgress({ [STORY_SAVE_KEY]: encoded })
 restoreProgress(storage, 21, data)

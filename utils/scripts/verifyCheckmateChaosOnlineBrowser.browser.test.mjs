@@ -455,10 +455,12 @@ try {
       // Independent browser context, same real authoritative match service.
       // No manual Refresh: invitation acceptance, moves and reconnect must
       // arrive through the live polling loop.
-      await page.goto('https://checkmate.test/?mode=classic')
+      for (const liveMode of ['classic', 'constructed', 'shared']) {
+      await page.goto('https://checkmate.test/?mode=' + liveMode)
       await page.getByLabel('Opponent').selectOption('22')
       await page.getByRole('button', { name: 'Create private match' }).click()
       await page.getByText('Private invitation', { exact: true }).waitFor()
+      if (liveMode === 'constructed') await selectDeck('owner_preset')
       const peerContext = await browser.newContext({
         viewport: { width, height },
         reducedMotion: 'reduce',
@@ -503,8 +505,13 @@ try {
                 : { status: 404, body: '' },
           )
         })
-        await peer.goto('https://checkmate.test/?mode=classic&peer=1')
+        await peer.goto('https://checkmate.test/?mode=' + liveMode + '&peer=1')
         await peer.getByRole('button', { name: 'Accept', exact: true }).click()
+        if (liveMode === 'constructed') {
+          await peer.getByLabel('Your deck').selectOption('saved:friend_preset')
+          await peer.getByRole('button', { name: 'Confirm deck' }).click()
+          await peer.getByText('Selected: friend_preset', { exact: false }).waitFor()
+        }
         await page
           .getByText('Black · Accepted', { exact: true })
           .waitFor({ timeout: 10000 })
@@ -526,12 +533,52 @@ try {
             .getAttribute('aria-label'),
           /^h1 /,
         )
+        const beforeWhite = await page.evaluate(() => window.__readMatch(21))
+        const beforeBlack = await page.evaluate(() => window.__readMatch(22))
+        assert.deepEqual(beforeWhite.board.match.board, beforeBlack.board.match.board)
+        if (liveMode !== 'classic') {
+          const whiteHand = beforeWhite.board.match.hand
+          const blackHand = beforeBlack.board.match.hand
+          assert.equal(whiteHand.length, 3)
+          assert.equal(blackHand.length, 3)
+          if (liveMode === 'shared') assert.deepEqual(whiteHand, blackHand)
+          else {
+            assert.notDeepEqual(whiteHand, blackHand)
+            assert.ok(blackHand.every(card => !JSON.stringify(beforeWhite.board.match.hand).includes(card.instanceId)))
+            assert.ok(whiteHand.every(card => !JSON.stringify(beforeBlack.board.match.hand).includes(card.instanceId)))
+          }
+          assert.equal(beforeBlack.legalActions.length, 0)
+          for (const [browserPage, hand] of [[page, whiteHand], [peer, blackHand]]) {
+            await browserPage.waitForFunction(ids => [...document.querySelectorAll('[data-testid="chaos-primary-hand"] img')].map(img => img.getAttribute('src')).every((src, i) => src?.endsWith('/' + ids[i] + '.png')) && document.querySelectorAll('[data-testid="chaos-primary-hand"] img').length === ids.length, hand.map(card => card.cardId))
+          }
+        }
         disconnected = true
         await peer
           .getByTestId('chaos-live-connection')
           .getByText('Reconnecting to server…')
           .waitFor({ timeout: 10000 })
-        await move('e2', 'e4')
+        if (liveMode === 'classic') await move('e2', 'e4')
+        else {
+          // Submit a legal played-card command through the real service while
+          // the other browser is disconnected. Race an exact retry against
+          // another request at the same revision; at most one ply may commit.
+          const race = await page.evaluate(async () => {
+            const view = await window.__readMatch(21)
+            const action = view.legalActions.find(a => a.kind === 'turn' && a.turn.card)
+            if (!action) throw Error('Expected at least one opening card turn')
+            const body = { action: 'command', id: view.id, expectedRevision: view.revision, requestId: crypto.randomUUID(), command: action }
+            const competing = { ...body, requestId: crypto.randomUUID() }
+            const submit = body => window.__requestAs(21, '/api/online-matches', { body: JSON.stringify(body) })
+            const outcomes = await Promise.allSettled([submit(body), submit(body), submit(competing)])
+            return { outcomes: outcomes.map(o => o.status), card: action.turn.card, view: await window.__readMatch(21) }
+          })
+          assert.ok(race.outcomes.includes('fulfilled'))
+          assert.ok(race.outcomes.includes('rejected'))
+          assert.equal(race.view.revision, 1)
+          assert.equal(race.view.board.match.publicMoves.length, 1)
+          assert.ok(!race.view.board.match.hand.some(card => card.instanceId === race.card.instanceId))
+          await page.getByText('White · Waiting for opponent', { exact: true }).waitFor({ timeout: 10000 })
+        }
         disconnected = false
         await peer
           .getByText('Black · Your turn', { exact: true })
@@ -540,9 +587,14 @@ try {
           .getByTestId('chaos-live-connection')
           .getByText('Server connected')
           .waitFor()
-        await peer.getByRole('button', { name: /^e7 / }).click()
-        await peer.getByRole('button', { name: /^e5 / }).click()
-        await peer.getByRole('button', { name: 'Confirm e7 → e5' }).click()
+        const afterWhite = await page.evaluate(() => window.__readMatch(21))
+        const afterBlack = await page.evaluate(() => window.__readMatch(22))
+        assert.deepEqual(afterWhite.board.match.board, afterBlack.board.match.board)
+        if (liveMode === 'shared') assert.deepEqual(afterWhite.board.match.hand, afterBlack.board.match.hand)
+        const [from, to] = await page.evaluate(() => window.__nextMove(22))
+        await peer.getByRole('button', { name: new RegExp('^' + from + ' ') }).click()
+        await peer.getByRole('button', { name: new RegExp('^' + to + ' ') }).click()
+        await peer.getByRole('button', { name: 'Confirm ' + from + ' → ' + to }).click()
         await page
           .getByText('White · Your turn', { exact: true })
           .waitFor({ timeout: 10000 })
@@ -560,10 +612,11 @@ try {
           width +
             'x' +
             height +
-            ': independent live browsers, automatic revision polling, mirrored board, disconnect/reconnect and final draw',
+            ': independent live ' + liveMode + ' browsers, mirrored board, reconnect, terminal draw and card-race acceptance where applicable',
         )
       } finally {
         await peerContext.close()
+      }
       }
       assert.deepEqual(errors, [])
       results.push({

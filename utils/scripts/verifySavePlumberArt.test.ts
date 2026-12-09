@@ -8,6 +8,7 @@ import {
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   LANTERN_ORCHARD_DELIVERY_CANDIDATES,
+  LAMPLIGHT_DELIVERY_CANDIDATES,
   KELPGLASS_DELIVERY_ART,
   LIGHTHOUSE_DELIVERY_ART,
   MOONPOOL_DELIVERY_ART,
@@ -30,6 +31,10 @@ import {
   MOONPOOL_ART,
   LIGHTHOUSE_ART,
   WINDFALL_ART,
+  LAMPLIGHT_ART,
+  lamplightBackdropArt,
+  lamplightGantrySpans,
+  isLamplightCulvertCell,
   windfallBackdropArt,
   lighthouseInteriorArt,
   bluebellInteriorArt,
@@ -57,6 +62,8 @@ import {
   KELPGLASS_SHALLOWS,
   CANOPY_TREEHOUSES,
   LANTERN_BRIDGE,
+  LAMPLIGHT_FLUME,
+  LAMPLIGHT_UPPER,
   TILE,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
@@ -820,6 +827,48 @@ for (const [key, candidate] of Object.entries(
     plumberKeeperShareRelative(candidate),
     candidate.path.slice('/images/'.length),
   )
+}
+
+assert.deepEqual(LAMPLIGHT_DELIVERY_CANDIDATES, {
+  lamplightGantry: { path: LAMPLIGHT_ART.gantry, job: 82098, image: 288396 },
+  lamplightCulvert: { path: LAMPLIGHT_ART.culvert, job: 82099, image: 288397 },
+  lamplightFlume: { path: LAMPLIGHT_ART.flume, job: 82100, image: 288398 },
+})
+for (const [key, candidate] of Object.entries(LAMPLIGHT_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+}
+assert.equal(lamplightBackdropArt('sky-1'), LAMPLIGHT_ART.flume)
+assert.equal(lamplightBackdropArt('sky-2'), null)
+assert.equal(stagePlate(LAMPLIGHT_ART.flume), null)
+assert.equal(stagePlate(LAMPLIGHT_ART.culvert), null)
+assert.equal(keyedSprite(LAMPLIGHT_ART.gantry), null)
+assert.deepEqual(
+  lamplightGantrySpans('sky-1'),
+  LAMPLIGHT_UPPER.legs.flatMap((leg) =>
+    leg.spans.map((col) => ({ col, row: leg.row - 2 })),
+  ),
+)
+assert.deepEqual(lamplightGantrySpans('2-1'), [])
+for (const segment of [...LAMPLIGHT_FLUME.turning, ...LAMPLIGHT_FLUME.slalom]) {
+  for (const col of [segment.from, segment.to]) {
+    assert.equal(
+      isLamplightCulvertCell('sky-1', col, LAMPLIGHT_FLUME.roof),
+      segment.kind === 'culvert',
+    )
+    assert.equal(
+      isLamplightCulvertCell('sky-1', col, LAMPLIGHT_FLUME.roof + 1),
+      false,
+    )
+    assert.equal(
+      isLamplightCulvertCell('2-1', col, LAMPLIGHT_FLUME.roof),
+      false,
+    )
+  }
 }
 
 console.log(

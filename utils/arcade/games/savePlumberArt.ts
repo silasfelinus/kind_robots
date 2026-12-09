@@ -8,6 +8,9 @@ import {
   KELPGLASS_SHALLOWS,
   CANOPY_TREEHOUSES,
   LANTERN_BRIDGE,
+  LAMPLIGHT_FLUME,
+  LAMPLIGHT_NODE_ID,
+  LAMPLIGHT_UPPER,
   TILE,
   chapelCourse,
 } from './savePlumberLevels'
@@ -19,6 +22,7 @@ import {
 import {
   BLUEBELL_GEN2_ART,
   FOREMAN_DELIVERY_CANDIDATES,
+  LAMPLIGHT_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
 
 const ROOT = '/images/arcade/save-the-plumber'
@@ -46,6 +50,46 @@ export const WINDFALL_ART = {
 
 export function windfallBackdropArt(code: string): string | null {
   return code === '3-windfall' ? WINDFALL_ART.storm : null
+}
+
+export const LAMPLIGHT_ART = {
+  gantry: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightGantry.path,
+  culvert: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightCulvert.path,
+  flume: LAMPLIGHT_DELIVERY_CANDIDATES.lamplightFlume.path,
+} as const
+
+export function lamplightBackdropArt(code: string): string | null {
+  return code === LAMPLIGHT_NODE_ID ? LAMPLIGHT_ART.flume : null
+}
+
+/** The gantry decoration stays inside the two authored collision blocks. */
+export function lamplightGantrySpans(code: string) {
+  return code === LAMPLIGHT_NODE_ID
+    ? LAMPLIGHT_UPPER.legs.flatMap((leg) =>
+        leg.spans.map((col) => ({ col, row: leg.row - 2 })),
+      )
+    : []
+}
+
+const lamplightCulverts = [
+  ...LAMPLIGHT_FLUME.turning,
+  ...LAMPLIGHT_FLUME.slalom,
+].filter((segment) => segment.kind === 'culvert')
+
+/** Only the low culvert's solid roof, never its open swimming corridor. */
+export function isLamplightCulvertCell(
+  code: string,
+  col: number,
+  row: number,
+): boolean {
+  return (
+    code === LAMPLIGHT_NODE_ID &&
+    row >= 0 &&
+    row <= LAMPLIGHT_FLUME.roof &&
+    lamplightCulverts.some(
+      (segment) => col >= segment.from && col <= segment.to,
+    )
+  )
 }
 
 export const LIGHTHOUSE_ART = {

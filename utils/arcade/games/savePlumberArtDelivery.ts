@@ -262,6 +262,25 @@ export const LANTERN_ORCHARD_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Rendered Lamplight Rapids candidates, not yet reviewed or installed.
+export const LAMPLIGHT_DELIVERY_CANDIDATES = {
+  lamplightGantry: {
+    path: `${ROOT}/props/lamplight-gantry.webp`,
+    job: 82098,
+    image: 288396,
+  },
+  lamplightCulvert: {
+    path: `${ROOT}/tiles/lamplight-culvert.webp`,
+    job: 82099,
+    image: 288397,
+  },
+  lamplightFlume: {
+    path: `${ROOT}/props/lamplight-flume.webp`,
+    job: 82100,
+    image: 288398,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -274,6 +293,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...DRYDOCK_DELIVERY_ART,
   ...UPSTREAM_SKY_DELIVERY_ART,
   ...LANTERN_ORCHARD_DELIVERY_CANDIDATES,
+  ...LAMPLIGHT_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

@@ -120,6 +120,7 @@ export type GhostRoadProgress = {
   secretExits: string[]
   deaths: number
   ticks: number
+  cursor?: string
 }
 
 const actIds = new Set([
@@ -154,11 +155,19 @@ export function readGhostRoadProgress(
   if (!raw || typeof raw !== 'object')
     return { done: legacy, secretExits: [], deaths: 0, ticks: 0 }
   const p = raw as Record<string, unknown>
+  const done = [...new Set([...legacy, ...ids(p.done)])]
+  const secretExits = ids(p.secretExits).filter((id) => secretSources.has(id))
+  const cursor =
+    typeof p.cursor === 'string' &&
+    bellRoadGraph.nodeReachable(p.cursor, { done, secrets: secretExits })
+      ? p.cursor
+      : undefined
   return {
-    done: [...new Set([...legacy, ...ids(p.done)])],
-    secretExits: ids(p.secretExits).filter((id) => secretSources.has(id)),
+    done,
+    secretExits,
     deaths: bounded(p.deaths),
     ticks: bounded(p.ticks),
+    ...(cursor ? { cursor } : {}),
   }
 }
 

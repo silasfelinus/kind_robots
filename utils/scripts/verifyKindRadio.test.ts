@@ -401,6 +401,26 @@ for (const station of radioStudioStations('zuzu')) {
   )
 }
 
+const fameFm = (RADIO_STUDIO_SEEDS_BY_FAMILY.superfamous ?? []).filter(
+  (entry) => entry.station === 'fame-fm',
+)
+assert.equal(fameFm.filter((entry) => entry.kind === 'song').length, 8)
+const fameScenes = fameFm.filter((entry) => entry.kind === 'segment')
+assert.equal(fameScenes.length, 5)
+assert.equal(new Set(fameScenes.map((entry) => entry.segmentType)).size, 5)
+const fameSpeakers = new Set<string>()
+for (const entry of fameScenes) {
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      fameSpeakers.add(line.speaker)
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+for (const speaker of ['fen', 'juniper', 'remy']) {
+  assert.ok(fameSpeakers.has(speaker))
+}
+
 const attract = (RADIO_STUDIO_SEEDS_BY_FAMILY.arcade ?? [])
   .filter((entry) => entry.station === 'attract-mode')
   .sort((a, b) => a.sortOrder - b.sortOrder)

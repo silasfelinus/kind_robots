@@ -39,6 +39,7 @@ export type ConstructedCommand = VariantTurn & {
 
 export type ConstructedOutcome =
   | VariantOutcome
+  | { kind: 'resignation'; winner: Color }
   | {
       kind: 'draw'
       reason: 'fivefold'

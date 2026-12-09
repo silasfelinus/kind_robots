@@ -659,14 +659,23 @@
         >
           Abandon run
         </button>
-        <button
-          v-else
-          type="button"
-          class="btn btn-sm"
-          @click="preview.reset()"
-        >
-          New match setup
-        </button>
+        <div v-else class="flex shrink-0 flex-wrap gap-1">
+          <button
+            v-if="preview.opponent === 'local' && !preview.match.result"
+            type="button"
+            class="btn btn-xs btn-outline"
+            @click="resignLocal"
+          >Resign</button>
+          <button
+            v-if="preview.opponent === 'local' && preview.match.result"
+            type="button"
+            class="btn btn-xs btn-primary"
+            @click="preview.rematchLocal()"
+          >Rematch</button>
+          <button type="button" class="btn btn-xs" @click="newMatchSetup">
+            New match setup
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -734,7 +743,7 @@ const resultLabel = computed(() => {
   if (!result) return side.value + ' to move'
   return result.kind === 'draw'
     ? 'Draw · ' + result.reason
-    : (result.winner === 1 ? 'White' : 'Black') + ' wins'
+    : (result.winner === 1 ? 'White' : 'Black') + ' wins' + (result.kind === 'resignation' ? ' · resignation' : '')
 })
 const glyphs: Record<string, string> = {
   K: '♔',
@@ -750,6 +759,12 @@ const glyphs: Record<string, string> = {
   n: '♞',
   p: '♟',
   '.': '',
+}
+function resignLocal() {
+  if (window.confirm('Resign this match?')) preview.resignLocalMatch()
+}
+function newMatchSetup() {
+  if (preview.match?.result || window.confirm('Replace this match and its local checkpoint?')) preview.forgetLocal()
 }
 function selectOption(event: Event) {
   const value = (event.target as HTMLSelectElement).value

@@ -9,7 +9,8 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     title: 'Badge of Honor',
     artist: 'The Lanyards',
     genre: 'Convention power pop',
-    styleTags: 'bright electric guitar, punchy drums, bouncy bass, group harmonies, energetic vocal',
+    styleTags:
+      'bright electric guitar, punchy drums, bouncy bass, group harmonies, energetic vocal',
     pitch: 'The volunteer crew celebrates a weekend of small acts of kindness.',
     song: {
       bpm: 126,
@@ -63,7 +64,8 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     title: 'The Line Has a Line',
     artist: 'Queue Department',
     genre: 'Electro swing',
-    styleTags: 'swing clarinet, upright bass, electronic drums, playful group vocal',
+    styleTags:
+      'swing clarinet, upright bass, electronic drums, playful group vocal',
     pitch: 'A logistical comedy about queues with their own queues.',
     song: {
       bpm: 118,
@@ -117,8 +119,10 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     title: 'Autograph in Silver',
     artist: 'The Photocard Club',
     genre: 'Nostalgic synth pop',
-    styleTags: 'warm analog synth, gated drum machine, electric piano, layered female vocal',
-    pitch: 'A fan treasures a signed sleeve rather than the price of a collectible.',
+    styleTags:
+      'warm analog synth, gated drum machine, electric piano, layered female vocal',
+    pitch:
+      'A fan treasures a signed sleeve rather than the price of a collectible.',
     song: {
       bpm: 104,
       durationSec: 210,
@@ -171,8 +175,10 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     title: 'Cape in the Elevator',
     artist: 'The Costume Emergency',
     genre: 'Glam dance rock',
-    styleTags: 'glam guitar, stomping kit, disco bass, bright synth brass, cheeky lead',
-    pitch: 'A costume malfunction is solved with ordinary courtesy; no body jokes.',
+    styleTags:
+      'glam guitar, stomping kit, disco bass, bright synth brass, cheeky lead',
+    pitch:
+      'A costume malfunction is solved with ordinary courtesy; no body jokes.',
     song: {
       bpm: 136,
       durationSec: 180,
@@ -225,7 +231,8 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     title: 'The Missing Tentacle',
     artist: 'Lost Property Orchestra',
     genre: 'Novelty lounge jazz',
-    styleTags: 'vibraphone, brushed snare, walking bass, muted trumpet, dry ensemble vocal',
+    styleTags:
+      'vibraphone, brushed snare, walking bass, muted trumpet, dry ensemble vocal',
     pitch: 'A lost costume prop is cataloged with bureaucratic care.',
     song: {
       bpm: 100,
@@ -279,7 +286,8 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     title: 'Panel at Midnight',
     artist: 'Hall C House Band',
     genre: 'Cabaret jazz',
-    styleTags: 'theater piano, upright bass, brushed drums, warm brass and theatrical solo',
+    styleTags:
+      'theater piano, upright bass, brushed drums, warm brass and theatrical solo',
     pitch: 'A midnight panel about the craft of film sound turns into a song.',
     song: {
       bpm: 92,
@@ -333,8 +341,10 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     title: 'Fine Print Disco',
     artist: 'The Licensing Annex',
     genre: 'Disco funk',
-    styleTags: 'four-on-the-floor, funky clavinet, brass stabs, smooth disco strings, deadpan vocal',
-    pitch: "A fictional licensing office's fine print becomes an absurd disco anthem.",
+    styleTags:
+      'four-on-the-floor, funky clavinet, brass stabs, smooth disco strings, deadpan vocal',
+    pitch:
+      "A fictional licensing office's fine print becomes an absurd disco anthem.",
     song: {
       bpm: 120,
       durationSec: 200,
@@ -387,8 +397,10 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     title: 'Last Call for Hall C',
     artist: 'The Lanyards',
     genre: 'Warm convention closing anthem',
-    styleTags: 'warm guitar, piano, light drums, spacious harmonized chorus, gentle build',
-    pitch: 'A closing anthem for convention guests and the volunteers who help them.',
+    styleTags:
+      'warm guitar, piano, light drums, spacious harmonized chorus, gentle build',
+    pitch:
+      'A closing anthem for convention guests and the volunteers who help them.',
     song: {
       bpm: 88,
       durationSec: 245,
@@ -443,7 +455,8 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     artist: 'The Badge Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A fictional convention panel on movie Foley with an existing performer voice.',
+    pitch:
+      'A fictional convention panel on movie Foley with an existing performer voice.',
     segment: {
       script: [
         {
@@ -485,7 +498,8 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     artist: 'The Badge Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional autograph-line logistics, no secrets about character histories.',
+    pitch:
+      'Fictional autograph-line logistics, no secrets about character histories.',
     segment: {
       script: [
         {
@@ -561,7 +575,8 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     artist: 'The Badge Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Lost costume accessories, not actual body parts; absurd administrative humor.',
+    pitch:
+      'Lost costume accessories, not actual body parts; absurd administrative humor.',
     segment: {
       script: [
         {
@@ -599,7 +614,8 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     artist: 'The Badge Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A fictional caller discussion about public album editions; no hidden evidence or answers.',
+    pitch:
+      'A fictional caller discussion about public album editions; no hidden evidence or answers.',
     segment: {
       script: [
         {
@@ -637,7 +653,8 @@ export const conFloorSeeds: RadioEntrySeed[] = [
     artist: 'The Badge Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional licensing-office notice parody, no case evidence or actual legal advice.',
+    pitch:
+      'Fictional licensing-office notice parody, no case evidence or actual legal advice.',
     segment: {
       script: [
         {

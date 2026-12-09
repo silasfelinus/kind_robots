@@ -393,6 +393,10 @@ try {
       await button('Start match').click()
       await boardFits('.chaos-board')
       await move('e2', 'e4')
+      await page.reload()
+      await button('Continue').click()
+      await page.getByText('Pass to Black', { exact: true }).waitFor()
+      assert.equal(await page.locator('.chaos-board').count(), 0)
       await button('Ready').click()
       await boardFits('.chaos-board')
       await back()
@@ -421,6 +425,22 @@ try {
         await card.click()
         await page.getByLabel('Selected card details').waitFor()
         await button('Skip card / clear selection').click()
+        await move('e2', 'e4')
+        if (id === 'constructed') {
+          await page.getByTestId('chaos-private-handoff').waitFor()
+          assert.equal(await page.getByTestId('chaos-primary-hand').count(), 0)
+          await page.reload()
+          await button('Continue Constructed').click()
+          await page.getByTestId('chaos-private-handoff').waitFor()
+          assert.equal(await page.getByTestId('chaos-primary-hand').count(), 0)
+          await button('Ready').click()
+          await boardFits('.constructed-board')
+        } else {
+          await page.reload()
+          await button('Continue Shared').click()
+          await boardFits('.constructed-board')
+          await page.getByTestId('chaos-primary-hand').waitFor()
+        }
         await back()
       }
       await mode('online-draft').click()

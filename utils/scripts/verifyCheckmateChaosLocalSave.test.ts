@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import {
+  initialPosition,
+  toFen,
+  createGame,
+  legalMoves,
+  playMove,
+} from '../checkmateChaos/chess'
+import { CATALOG_VERSION, STARTER_DECKS } from '../checkmateChaos/cards'
+import {
+  createConstructedMatch,
+  constructedTurns,
+  applyConstructedTurn,
+} from '../checkmateChaos/constructedMatch'
+import {
+  createSharedMatch,
+  sharedTurns,
+  applySharedTurn,
+  SHARED_POOL_VERSION,
+} from '../checkmateChaos/sharedMatch'
+import {
+  decodeLocal,
+  encodeLocal,
+  localMatchKey,
+  type LocalCheckpoint,
+} from '../checkmateChaos/localMatchSave'
+
+for (const mode of ['classic', '960'] as const) {
+  const position = initialPosition(mode, 123)
+  const move = legalMoves(position)[0]!
+  const saved: LocalCheckpoint = {
+    journal: {
+      version: 1,
+      mode,
+      replay: {
+        version: 1,
+        initialFen: toFen(position),
+        commands: [{ kind: 'move', move }],
+      },
+    },
+    handoff: true,
+    rotate: true,
+  }
+  assert.deepEqual(
+    decodeLocal(encodeLocal(saved)).game,
+    playMove(createGame(position), move),
+  )
+  assert.equal(decodeLocal(encodeLocal(saved)).handoff, true)
+}
+const config = {
+  version: 1 as const,
+  catalogVersion: CATALOG_VERSION as typeof CATALOG_VERSION,
+  initialFen: toFen(initialPosition('classic')),
+  seed: 123,
+  scenario: null,
+}
+const constructed = {
+  ...config,
+  decks: { 1: STARTER_DECKS[0]!.cards, [-1]: STARTER_DECKS[1]!.cards },
+}
+const root = createConstructedMatch(constructed)
+const command = [...constructedTurns(root)][0]!
+const saved: LocalCheckpoint = {
+  journal: {
+    version: 1,
+    mode: 'constructed',
+    config: constructed,
+    commands: [command],
+  },
+  handoff: true,
+  rotate: false,
+}
+assert.deepEqual(
+  decodeLocal(encodeLocal(saved)).game,
+  applyConstructedTurn(root, command),
+)
+const sharedConfig = {
+  ...config,
+  poolVersion: SHARED_POOL_VERSION as typeof SHARED_POOL_VERSION,
+}
+const shared = createSharedMatch(sharedConfig)
+const turn = [...sharedTurns(shared)][0]!
+assert.deepEqual(
+  decodeLocal(
+    encodeLocal({
+      journal: {
+        version: 1,
+        mode: 'shared',
+        config: sharedConfig,
+        commands: [turn],
+      },
+      handoff: false,
+      rotate: true,
+    }),
+  ).game,
+  applySharedTurn(shared, turn),
+)
+assert.notEqual(localMatchKey(21, 'cards'), localMatchKey(22, 'cards'))
+assert.equal(localMatchKey(10, 'cards'), localMatchKey(null, 'cards'))
+assert.throws(() =>
+  decodeLocal(
+    JSON.stringify({ ...saved, journal: { ...saved.journal, version: 99 } }),
+  ),
+)
+assert.throws(() =>
+  decodeLocal(
+    JSON.stringify({
+      ...saved,
+      journal: { ...saved.journal, commands: [{ move: { from: -1, to: -1 } }] },
+    }),
+  ),
+)
+console.log(
+  'Local match journal: four mode replay, handoff, privacy scopes and invalid command rejection passed.',
+)

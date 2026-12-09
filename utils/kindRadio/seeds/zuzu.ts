@@ -1,6 +1,7 @@
 import type { RadioEntrySeed } from '../../slimeCity/radio/doc'
 import { bellTownSeeds } from './zuzu-bell-town'
 import { roninSeeds } from './zuzu-ronin'
+import { salvageSeeds } from './zuzu-salvage'
 
 export const seeds: RadioEntrySeed[] = [
   {
@@ -585,4 +586,5 @@ export const seeds: RadioEntrySeed[] = [
   },
   ...bellTownSeeds,
   ...roninSeeds,
+  ...salvageSeeds,
 ]

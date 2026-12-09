@@ -372,6 +372,33 @@ for (const entry of quarterScenes) {
   }
 }
 
+const salvage = (RADIO_STUDIO_SEEDS_BY_FAMILY.zuzu ?? []).filter(
+  (entry) => entry.station === 'swap-meet-salvage',
+)
+assert.equal(salvage.filter((entry) => entry.kind === 'song').length, 8)
+const salvageScenes = salvage.filter((entry) => entry.kind === 'segment')
+assert.equal(salvageScenes.length, 6)
+assert.equal(new Set(salvageScenes.map((entry) => entry.segmentType)).size, 5)
+for (const entry of salvageScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'auctioneer-dillo',
+    ),
+  )
+}
+for (const station of radioStudioStations('zuzu')) {
+  const rotation = (RADIO_STUDIO_SEEDS_BY_FAMILY.zuzu ?? []).filter(
+    (entry) => entry.station === station.id,
+  )
+  assert.ok(rotation.filter((entry) => entry.kind === 'song').length >= 8)
+  assert.ok(rotation.filter((entry) => entry.kind === 'segment').length >= 4)
+  assert.ok(
+    new Set(
+      rotation.filter((entry) => entry.kind === 'segment').map((entry) => entry.segmentType),
+    ).size >= 3,
+  )
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

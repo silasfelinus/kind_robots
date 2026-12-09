@@ -26,7 +26,11 @@ import {
   bellRoadGraph,
   readGhostRoadProgress,
 } from '../arcade/ghostTrail/bellRoad'
-import { BELL_ROOMS, BELL_SHRINES, BELL_SPECIAL_ID } from '../arcade/ghostTrail/bellShrines'
+import {
+  BELL_ROOMS,
+  BELL_SHRINES,
+  BELL_SPECIAL_ID,
+} from '../arcade/ghostTrail/bellShrines'
 import { FOES } from '../arcade/ghostTrail/foes'
 import { BOSSES } from '../arcade/ghostTrail/bosses'
 import { groundAt, memberId } from '../arcade/ghostTrail/world'
@@ -805,7 +809,12 @@ console.log(
     ).length,
     ACTS.length,
   )
-  assert.equal(nodes.filter((node) => node.kind === 'bonus').length, 6)
+  // Six bell shrines plus the extra regional rooms (Silver Gulch hotel attic, crypt).
+  assert.equal(BELL_SHRINES.length, 6)
+  assert.equal(
+    nodes.filter((node) => node.kind === 'bonus').length,
+    BELL_ROOMS.length,
+  )
   const progress = { done: [] as string[] }
   for (const [i, act] of ACTS.entries()) {
     assert.ok(bellRoadGraph.nodeReachable(act.id, progress), act.id)
@@ -1161,17 +1170,24 @@ console.log(
   assert.equal(bellRoadCompletion(full, allRelics).relics, RELIC_COUNT)
 }
 
- // Gen-2 Silver Gulch: four main levels, three side rooms, a keyed haunted-house
- // exit, and the Marshal relocated to the last level without changing old save IDs.
+// Gen-2 Silver Gulch: four main levels, three side rooms, a keyed haunted-house
+// exit, and the Marshal relocated to the last level without changing old save IDs.
 {
   const region = ACTS.filter((act) => act.stage === 1)
-  assert.deepEqual(region.map((act) => act.id), ['s1a1', 's1a2', 's1a3', 's1a4'])
+  assert.deepEqual(
+    region.map((act) => act.id),
+    ['s1a1', 's1a2', 's1a3', 's1a4'],
+  )
   assert.equal(region.filter((act) => act.boss === 'marshal').length, 1)
   assert.equal(region.at(-1)?.boss, 'marshal')
   assert.equal(BELL_ROAD[0]?.nodes.length, 8)
   for (const act of region) {
     assert.ok(act.seconds >= 180 && act.seconds <= 360)
-    assert.ok(act.checkpoints.some((x) => x > act.length * 0.35 && x < act.length * 0.65))
+    assert.ok(
+      act.checkpoints.some(
+        (x) => x > act.length * 0.35 && x < act.length * 0.65,
+      ),
+    )
     assert.ok(act.secrets.length > 0)
   }
   const hotel = region[2]!
@@ -1206,14 +1222,33 @@ console.log(
   for (const room of BELL_ROOMS.filter((entry) => entry.act.stage === 1)) {
     const source = region.find((act) => act.id === room.source)!
     assert.ok(source.secrets.some((secret) => secret.id === room.relic))
-    assert.equal(bellRoadGraph.nodeReachable(room.act.id, { done: region.map((act) => act.id) }), false)
-    assert.equal(bellRoadGraph.nodeReachable(room.act.id, { done: [], secrets: [source.id] }), true)
+    assert.equal(
+      bellRoadGraph.nodeReachable(room.act.id, {
+        done: region.map((act) => act.id),
+      }),
+      false,
+    )
+    assert.equal(
+      bellRoadGraph.nodeReachable(room.act.id, {
+        done: [],
+        secrets: [source.id],
+      }),
+      true,
+    )
     assert.ok(room.act.checkpoints.every((x) => groundAt(room.act, x + 4)))
   }
   const oldCourthouse = readSave({
-    v: 1, act: 's1a2', score: 12345, lives: 3, weapon: 'kunai',
+    v: 1,
+    act: 's1a2',
+    score: 12345,
+    lives: 3,
+    weapon: 'kunai',
     relics: ['s1a1-tin-star', 's1a2-piano-key'],
-    checkpoint: 6620, continued: false, tier: 1, opened: [0], down: ['s1a2/welcome/0'],
+    checkpoint: 6620,
+    continued: false,
+    tier: 1,
+    opened: [0],
+    down: ['s1a2/welcome/0'],
   })
   assert.equal(oldCourthouse?.checkpoint, 6620)
   assert.equal(oldCourthouse?.score, 12345)

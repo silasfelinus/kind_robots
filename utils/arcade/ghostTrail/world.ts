@@ -162,6 +162,8 @@ export type Act = {
   seconds: number
   /** The act ends at a boss (arena at the end) or simply at its exit. */
   boss?: BossId
+  /** A haunted-house exit stays barred until this collectible is found. */
+  exitRelic?: string
   /** Pre-written text shown on the act's title card. */
   intro: string[]
   /** A climb: the view scrolls up with Zuzu, and the tower's walls replace the far town. */

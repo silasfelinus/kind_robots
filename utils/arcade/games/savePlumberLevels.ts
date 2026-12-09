@@ -590,6 +590,21 @@ export type StageDef = {
   }
   /** A forced-scroll stretch, in tile columns, with speed in pixels per tick. */
   autoScroll?: { from: number; to: number; speed: number }
+  /**
+   * A parade of conveyor floats over an open street (GEN2-WORLDS.md 4-1
+   * Parade Street). Each float's deck, `w` tiles wide, starts with its left
+   * edge at column `col` with its top at row `row`. The whole parade waits
+   * until the course's forced scroll begins (or she steps aboard), then rolls
+   * east `speed` pixels per tick, slower than the scroll, until it has
+   * travelled `travel` tiles. Falling between floats drops her into the
+   * street, so she hops forward from float to float to keep up.
+   */
+  paradeFloats?: {
+    row: number
+    speed: number
+    travel: number
+    decks: { col: number; w: number }[]
+  }
   /** Optional solid steps powered by a cleared Valve Chapel. */
   switchBlocks?: { chapel: string; row: number; from: number; to: number }[]
   chapelCache?: true
@@ -3783,10 +3798,58 @@ export const WORLD_THREE: StageDef[] = [
   HANGING_CONSERVATORY,
 ]
 
+/**
+ * Parade Street's parade (GEN2-WORLDS.md 4-1: "Introduce auto-scroll on
+ * conveyor floats"): a west reviewing stand, an open street the parade rolls
+ * down under a forced scroll, and an east stand before the goal valve.
+ */
+export const PARADE_START = 388
+const PARADE_DOCK = 5
+export const PARADE_STREET_WIDTH = 62
+export const PARADE_LENGTH = PARADE_DOCK * 2 + PARADE_STREET_WIDTH
+const PARADE_FLOOR = 21
+/** Float decks: five tiles wide with a two-tile hop between them. */
+const PARADE_DECK = 5
+const PARADE_HOP = 2
+const PARADE_FLOAT_COUNT = 5
+
+function buildParadeStreet(): string[] {
+  return Array.from({ length: 24 }, (_, row) => {
+    if (row < PARADE_FLOOR) return '.'.repeat(PARADE_LENGTH)
+    const dock = '#'.repeat(PARADE_DOCK)
+    return dock + '.'.repeat(PARADE_STREET_WIDTH) + dock
+  })
+}
+
+const PARADE_DECKS = Array.from({ length: PARADE_FLOAT_COUNT }, (_, k) => ({
+  col: PARADE_START + PARADE_DOCK + k * (PARADE_DECK + PARADE_HOP),
+  w: PARADE_DECK,
+}))
+const PARADE_LAST_EDGE =
+  PARADE_DECKS[PARADE_DECKS.length - 1]!.col + PARADE_DECK
+
+export const PARADE_FLOATS: NonNullable<StageDef['paradeFloats']> = {
+  row: PARADE_FLOOR,
+  speed: 0.5,
+  // The lead float pulls up flush against the east stand.
+  travel: PARADE_START + PARADE_DOCK + PARADE_STREET_WIDTH - PARADE_LAST_EDGE,
+  decks: PARADE_DECKS,
+}
+
+export const PARADE_SCROLL: NonNullable<StageDef['autoScroll']> = {
+  from: PARADE_START + 2,
+  to: PARADE_START + PARADE_LENGTH - 2,
+  speed: 1,
+}
+
+const PARADE_STREET = buildParadeStreet()
+
 export const WORLD_FOUR: StageDef[] = [
   {
     code: '4-1',
     name: 'Parade Street',
+    autoScroll: PARADE_SCROLL,
+    paradeFloats: PARADE_FLOATS,
     switchBlocks: [
       { chapel: '4-c', row: 17, from: 9, to: 12 },
       { chapel: '3-c', row: 18, from: 5, to: 8 },
@@ -3818,7 +3881,12 @@ export const WORLD_FOUR: StageDef[] = [
       '###################################################################################################################################...........###############################################################..................#####################################################################################..................###########################################################################',
       '###################################################################################################################################...........###############################################################..................#####################################################################################..................###########################################################################',
       '###################################################################################################################################...........###############################################################..................#####################################################################################..................###########################################################################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, PARADE_START) +
+        PARADE_STREET[row] +
+        line.slice(PARADE_START),
+    ),
   },
   {
     code: '4-2',

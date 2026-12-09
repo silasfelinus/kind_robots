@@ -1,0 +1,252 @@
+import assert from 'node:assert/strict'
+import {
+  CAMPAIGN,
+  PARADE_FLOATS,
+  PARADE_LENGTH,
+  PARADE_SCROLL,
+  PARADE_START,
+  PARADE_STREET_WIDTH,
+  TILE,
+  parseStage,
+} from '../arcade/games/savePlumberLevels'
+import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { measureClearTime } from './reportSavePlumberClearTimes'
+
+// Parade Street (GEN2-WORLDS.md 4-1, Gen-1 stage 4-1): "Introduce auto-scroll
+// on conveyor floats." The last street before the goal valve is open: a
+// parade of conveyor floats rolls down it under a forced scroll, slower than
+// the scroll, so she hops forward float to float to keep up. Played with
+// real input from the west reviewing stand.
+const index = CAMPAIGN.findIndex((stage) => stage.code === '4-1')
+const def = CAMPAIGN[index]!
+assert.equal(def.name, 'Parade Street')
+assert.equal(def.autoScroll, PARADE_SCROLL, '4-1 runs a forced scroll')
+assert.equal(def.paradeFloats, PARADE_FLOATS, '4-1 has the parade')
+assert.equal(
+  CAMPAIGN.filter((stage) => stage.paradeFloats).length,
+  1,
+  'only Parade Street has parade floats',
+)
+const stage = parseStage(def)
+const floor = PARADE_FLOATS.row
+const westDock = PARADE_START + 5
+const eastDock = westDock + PARADE_STREET_WIDTH
+const at = (col: number, row: number) => stage.solid[row * stage.cols + col]
+for (let col = PARADE_START; col < westDock; col++)
+  assert.ok(at(col, floor), `west stand at col ${col}`)
+for (let col = westDock; col < eastDock; col++)
+  for (let row = 0; row < stage.rows; row++)
+    assert.equal(at(col, row), 0, `the street is open at ${col},${row}`)
+for (let col = eastDock; col < PARADE_START + PARADE_LENGTH; col++)
+  assert.ok(at(col, floor), `east stand at col ${col}`)
+assert.ok(PARADE_SCROLL.from > PARADE_START && PARADE_SCROLL.from < westDock)
+assert.ok(PARADE_SCROLL.to >= eastDock, 'the scroll runs the whole street')
+assert.ok(
+  PARADE_FLOATS.speed < PARADE_SCROLL.speed,
+  'the parade is slower than the scroll',
+)
+const decks = PARADE_FLOATS.decks
+assert.equal(decks[0]!.col, westDock, 'the first float waits at the stand')
+for (let k = 1; k < decks.length; k++) {
+  const gap = decks[k]!.col - (decks[k - 1]!.col + decks[k - 1]!.w)
+  assert.ok(gap >= 2 && gap <= 3, `a hop between floats ${k - 1} and ${k}`)
+}
+const last = decks[decks.length - 1]!
+assert.equal(
+  last.col + last.w + PARADE_FLOATS.travel,
+  eastDock,
+  'the lead float pulls up flush against the east stand',
+)
+const goal = stage.spawns.find((spawn) => spawn.kind === 'goal')
+assert.ok(goal && goal.col > eastDock, 'the goal valve is past the parade')
+
+const options = {
+  rng: () => 0.5,
+  sound: { play() {} },
+  demo: false,
+  hiScore: 0,
+}
+function frame(
+  run: PlumberRun,
+  held: ArcadeButton[] = [],
+  pressed: ArcadeButton[] = [],
+) {
+  const input = emptyInput()
+  for (const key of held) input.held[key] = true
+  for (const key of pressed) input.pressed[key] = true
+  run.update(input)
+}
+/** Stand on the west reviewing stand, the parade still waiting. */
+function onStand() {
+  const run = new PlumberRun(options, { customLevel: def })
+  frame(run)
+  run.foes = run.foes.filter((foe) => foe.x > eastDock * TILE)
+  run.hero = {
+    x: (PARADE_START + 1) * TILE,
+    y: floor * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  for (let i = 0; i < 20; i++) frame(run)
+  assert.equal(run.mode, 'play')
+  assert.equal(run.ground, true)
+  assert.equal(run.scrollRail, null, 'no scroll before the street')
+  return run
+}
+/** A canvas that records every fill colour the frame uses. */
+function paint(run: PlumberRun): Set<string> {
+  const styles = new Set<string>()
+  const g = new Proxy(
+    {},
+    {
+      get(_target, key) {
+        if (key === 'measureText') return () => ({ width: 10 })
+        if (key === 'createLinearGradient' || key === 'createRadialGradient')
+          return () => ({ addColorStop() {} })
+        return () => {}
+      },
+      set(_target, key, value) {
+        if (key === 'fillStyle') styles.add(String(value))
+        return true
+      },
+    },
+  ) as unknown as CanvasRenderingContext2D
+  run.render(g)
+  return styles
+}
+
+/**
+ * Hop the parade with real input: keep to the middle of the float she is
+ * on, jump for the next float once it is ahead, and walk off the lead float
+ * onto the east stand once it has pulled up. Returns each float she landed on.
+ */
+function ride(run: PlumberRun) {
+  const floats = run.paradeFloats
+  const landed: number[] = []
+  let hold = 0
+  let tick = 0
+  for (; tick < 3000 && !run.cleared.length; tick++) {
+    assert.equal(run.mode, 'play', `still on parade at tick ${tick}`)
+    const on = run.riding ? floats.indexOf(run.riding) : -1
+    if (on >= 0 && landed[landed.length - 1] !== on) landed.push(on)
+    const held: ArcadeButton[] = []
+    const pressed: ArcadeButton[] = []
+    const arrived = run.paradeRolled >= PARADE_FLOATS.travel * TILE
+    const next = on >= 0 ? floats[on + 1] : undefined
+    if (on < 0) held.push('right')
+    else if (next) {
+      held.push('right')
+      const deck = floats[on]!
+      if (run.ground && run.hero.x > deck.x + deck.w - 10) {
+        pressed.push('a')
+        hold = 10
+      }
+    } else if (arrived) held.push('right')
+    else {
+      const deck = floats[on]!
+      const mid = deck.x + deck.w / 2
+      if (run.hero.x < mid - 4) held.push('right')
+      else if (run.hero.x > mid + 4) held.push('left')
+    }
+    if (hold > 0) {
+      held.push('a')
+      hold--
+    }
+    frame(run, held, pressed)
+  }
+  return { landed, tick }
+}
+
+// The parade waits at the stand until the street's forced scroll begins.
+{
+  const run = onStand()
+  for (let i = 0; i < 120; i++) frame(run)
+  assert.equal(run.paradeRolling, false, 'the parade waits for her')
+  assert.equal(run.paradeFloats.length, decks.length)
+  assert.equal(run.paradeFloats[0]!.x, decks[0]!.col * TILE)
+  const styles = paint(run)
+  assert.ok(styles.has('#e0566b'), 'float bunting is drawn')
+  assert.ok(styles.has('#3d3a4a'), 'a conveyor deck is drawn')
+}
+
+// Stepping toward the street starts the scroll; the parade rolls east,
+// slower than the scroll, and carries a rider along with it.
+{
+  const run = onStand()
+  for (let i = 0; i < 400 && run.riding !== run.paradeFloats[0]; i++)
+    frame(run, ['right'])
+  assert.notEqual(run.scrollRail, null, 'the forced scroll is running')
+  assert.equal(run.paradeRolling, true, 'the parade rolls with the scroll')
+  assert.equal(run.riding, run.paradeFloats[0], 'she steps onto a float')
+  // Let her running stride settle before measuring the ride.
+  for (let i = 0; i < 30; i++) frame(run)
+  const x = run.hero.x
+  const rail = run.scrollRail!
+  for (let i = 0; i < 60; i++) frame(run)
+  assert.equal(run.riding, run.paradeFloats[0], 'she stays aboard')
+  assert.ok(
+    Math.abs(run.hero.x - x - 60 * PARADE_FLOATS.speed) < 1,
+    'the float carries her',
+  )
+  assert.ok(
+    Math.abs(run.scrollRail! - rail - 60 * PARADE_SCROLL.speed) < 1,
+    'the screen scrolls faster than the parade',
+  )
+}
+
+// Riding one float and never hopping forward, the scroll's trailing edge
+// catches her: the parade alone is too slow.
+{
+  const run = onStand()
+  for (let i = 0; i < 400 && run.riding !== run.paradeFloats[0]; i++)
+    frame(run, ['right'])
+  const deaths = run.deaths
+  for (let i = 0; i < 2400 && run.mode === 'play'; i++) {
+    const deck = run.paradeFloats[0]!
+    const mid = deck.x + deck.w / 2
+    frame(
+      run,
+      run.hero.x < mid ? ['right'] : run.hero.x > mid + 8 ? ['left'] : [],
+    )
+  }
+  assert.equal(run.mode, 'dying', 'left behind by the scroll')
+  const respawned = () => (run.mode as string) === 'play'
+  for (let i = 0; i < 400 && !respawned(); i++) frame(run)
+  assert.ok(respawned(), 'she respawns')
+  assert.equal(run.deaths, deaths + 1)
+  assert.equal(run.paradeRolling, false, 'the parade is back at the stand')
+  assert.equal(run.paradeFloats[0]!.x, run.paradeFloats[0]!.baseX)
+}
+
+// Hopping float to float with real input she keeps ahead of the scroll,
+// steps off the lead float at the east stand, and reaches the goal valve.
+{
+  const run = onStand()
+  const result = ride(run)
+  assert.deepEqual(
+    result.landed,
+    decks.map((_, k) => k),
+    'she rides every float in turn',
+  )
+  assert.equal(run.deaths, 0, 'no deaths on the parade')
+  assert.deepEqual(run.cleared, ['4-1'], 'the goal is beyond the east stand')
+  assert.ok(
+    run.paradeRolled >= PARADE_FLOATS.travel * TILE,
+    'the lead float pulled up at the east stand',
+  )
+  assert.ok(result.tick > 60 * 15, 'a parade of more than fifteen seconds')
+  console.log(
+    `  parade: stand to goal in ${result.tick} ticks (${(result.tick / 60).toFixed(1)} s)`,
+  )
+}
+
+// The autopilot and attract demo hop a fixed line of floats down the whole
+// street, and the full course still clears.
+{
+  const time = measureClearTime(index)
+  assert.ok(time.cleared, `4-1 autopilot clears (${JSON.stringify(time)})`)
+  console.log(`  4-1 autopilot clear: ${(time.ticks / 60).toFixed(1)} s`)
+}
+
+console.log('Save the Plumber Parade Street floats: ok')

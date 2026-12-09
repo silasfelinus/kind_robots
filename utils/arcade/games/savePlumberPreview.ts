@@ -424,6 +424,7 @@ type Platform = {
     | 'planter'
     | 'ghost'
     | 'cart'
+    | 'float'
   x: number
   y: number
   w: number
@@ -1476,6 +1477,14 @@ export class PlumberRun implements ArcadeGameInstance {
   private raftRides: RaftRideState[] = []
   /** Windfall Ridge's orchard carts, one per rail line. */
   orchardCarts: OrchardCart[] = []
+  /**
+   * Parade Street's conveyor floats (GEN2-WORLDS.md 4-1) and how far the
+   * parade has rolled, in pixels; it starts rolling with the forced scroll.
+   */
+  paradeFloats: Platform[] = []
+  paradeRolled = 0
+  paradeRolling = false
+  private paradeDef: StageDef['paradeFloats']
   private snags: CartSnag[] = []
   private mossSconces: NonNullable<StageDef['mossSconces']> = []
   private darkZones: NonNullable<StageDef['darkZones']> = []
@@ -2613,6 +2622,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     })
     this.raftRide = this.raftRides[0] ?? null
+    this.loadParadeFloats(def)
     this.foes = []
     this.heldRoller = null
     this.vents = []
@@ -3593,8 +3603,72 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
+  /**
+   * Parade Street's floats: a convoy of decks that each start where the
+   * course places them. The autopilot and attract demo, which never wait
+   * aboard a moving deck, hop a fixed line of floats down the whole street.
+   */
+  private loadParadeFloats(def: StageDef) {
+    const parade = def.paradeFloats
+    this.paradeDef = parade
+    this.paradeFloats = []
+    this.paradeRolled = 0
+    this.paradeRolling = false
+    if (!parade || !parade.decks.length) return
+    const y = parade.row * TILE
+    const add = (col: number, w: number) => {
+      const x = col * TILE
+      const deck: Platform = {
+        kind: 'float',
+        x,
+        y,
+        w: w * TILE,
+        baseX: x,
+        baseY: y,
+        sign: 0,
+        dx: 0,
+        dy: 0,
+      }
+      this.platforms.push(deck)
+      this.paradeFloats.push(deck)
+    }
+    if (!this.autopilot) {
+      for (const deck of parade.decks) add(deck.col, deck.w)
+      return
+    }
+    const first = parade.decks[0]!
+    const stride = parade.decks[1] ? parade.decks[1].col - first.col : first.w
+    const last = parade.decks[parade.decks.length - 1]!
+    const end = last.col + last.w + parade.travel
+    for (let col = first.col; col + first.w <= end; col += stride)
+      add(col, first.w)
+  }
+
+  /**
+   * The parade rolls east with the forced scroll until it has arrived; the
+   * platform pass moves each float so she rides along with it.
+   */
+  private rollParade() {
+    const parade = this.paradeDef
+    if (!parade || !this.paradeFloats.length || this.autopilot) return
+    if (
+      !this.paradeRolling &&
+      (this.scrollRail !== null ||
+        (this.riding !== null && this.paradeFloats.includes(this.riding)))
+    ) {
+      this.paradeRolling = true
+      this.sound.play('blip')
+    }
+    if (!this.paradeRolling) return
+    this.paradeRolled = Math.min(
+      parade.travel * TILE,
+      this.paradeRolled + parade.speed,
+    )
+  }
+
   private updatePlatforms() {
     const t = this.tick
+    this.rollParade()
     if (this.raftRides.length > 1) this.raftRide = this.nextRaftRide()
     this.updateWaterspout()
     const fleet = this.wildwaterActive ? this.wildwater?.fleet : undefined
@@ -3604,6 +3678,8 @@ export class PlumberRun implements ArcadeGameInstance {
       const oy = p.y
       if (p.kind === 'spout') this.moveSpoutDeck(p)
       if (p.kind === 'ghost' && fleet) this.sailGhostShip(p, fleet)
+      if (p.kind === 'float' && !this.autopilot)
+        p.x = p.baseX + this.paradeRolled
       if (p.kind === 'cart') {
         const cart = this.orchardCarts.find((c) => c.deck === p)
         if (cart) this.rollCart(cart)
@@ -9914,7 +9990,8 @@ export class PlumberRun implements ArcadeGameInstance {
       p.kind === 'pier' ||
       p.kind === 'spout' ||
       p.kind === 'ghost' ||
-      p.kind === 'cart'
+      p.kind === 'cart' ||
+      p.kind === 'float'
     )
       return { x: p.x, y: p.y }
     if (p.kind === 'drift') {
@@ -13038,6 +13115,10 @@ export class PlumberRun implements ArcadeGameInstance {
         this.renderDriftRaft(g, p)
         continue
       }
+      if (p.kind === 'float') {
+        this.renderParadeFloat(g, p)
+        continue
+      }
       if (p.kind === 'ghost') {
         this.renderGhostShip(g, p)
         continue
@@ -13874,6 +13955,62 @@ export class PlumberRun implements ArcadeGameInstance {
       g.lineTo(x - 4, y + 9)
     }
     g.stroke()
+  }
+
+  /**
+   * A parade float: a striped conveyor deck that runs while the parade
+   * rolls, a scalloped bunting skirt, and wheels turning with its travel.
+   */
+  private renderParadeFloat(g: CanvasRenderingContext2D, p: Platform) {
+    const index = Math.max(0, this.paradeFloats.indexOf(p))
+    const colors = ['#e0566b', '#f2b33d', '#4fb0c6', '#8c6bd6', '#5fbf73']
+    const color = colors[index % colors.length]!
+    // Bunting skirt down to the wheels.
+    g.fillStyle = color
+    g.fillRect(p.x, p.y + 6, p.w, 14)
+    g.fillStyle = '#fff3d6'
+    for (let k = 0; k + 8 <= p.w; k += 8) {
+      g.beginPath()
+      g.moveTo(p.x + k, p.y + 6)
+      g.lineTo(p.x + k + 8, p.y + 6)
+      g.lineTo(p.x + k + 4, p.y + 12)
+      g.closePath()
+      g.fill()
+    }
+    // Conveyor deck: treads slide along while the parade is moving.
+    g.fillStyle = '#3d3a4a'
+    g.fillRect(p.x, p.y, p.w, 6)
+    g.fillStyle = '#9a96ad'
+    const run = this.paradeRolling ? Math.floor(this.paradeRolled * 2) % 6 : 0
+    for (let k = 1 + run; k < p.w - 2; k += 6)
+      g.fillRect(p.x + k, p.y + 1, 3, 3)
+    g.fillStyle = '#f7e2a1'
+    g.fillRect(p.x, p.y, p.w, 1)
+    for (const offset of [10, p.w - 10]) {
+      g.fillStyle = '#2c2833'
+      g.beginPath()
+      g.arc(p.x + offset, p.y + 22, 6, 0, Math.PI * 2)
+      g.fill()
+      g.strokeStyle = '#f7e2a1'
+      g.lineWidth = 1
+      const spin = p.x / 6
+      g.beginPath()
+      g.moveTo(p.x + offset - Math.cos(spin) * 4, p.y + 22 - Math.sin(spin) * 4)
+      g.lineTo(p.x + offset + Math.cos(spin) * 4, p.y + 22 + Math.sin(spin) * 4)
+      g.stroke()
+    }
+    // A pennant pole at the float's tail.
+    const pole = p.x + 4
+    g.fillStyle = '#5a4632'
+    g.fillRect(pole, p.y - 24, 2, 24)
+    const flap = this.paradeRolling ? Math.sin(this.tick / 5) * 2 : 0
+    g.fillStyle = color
+    g.beginPath()
+    g.moveTo(pole + 2, p.y - 24)
+    g.lineTo(pole + 14 + flap, p.y - 20)
+    g.lineTo(pole + 2, p.y - 16)
+    g.closePath()
+    g.fill()
   }
 
   private renderDriftRaft(g: CanvasRenderingContext2D, p: Platform) {

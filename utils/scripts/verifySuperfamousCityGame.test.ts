@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict'
 import {
+  SF_LEGACY_SAVE_KEY,
+  sfNewLegacySave,
+  sfParseLegacySave,
+  sfAppendLegacySave,
+  type SfLegacySave,
+} from '../superfamous/legacySave'
+import { gameSaveBySlug } from '../gameSaves/registry'
+import {
   sfLegacyChoose,
   sfLegacyEvent,
   sfLegacyView,
@@ -765,30 +773,34 @@ for (const contested of [false, true]) {
 }
 console.log('Superfamous nemesis final showdown cash-in: OK')
 
-function playLegacyChapter(run: SfLegacyRun) {
+function playLegacyChapter(run: SfLegacyRun, save?: SfLegacySave) {
+  const apply = (event: Parameters<typeof sfLegacyEvent>[1]) => {
+    assert.ok(sfLegacyEvent(run, event))
+    save?.events.push(event)
+  }
   const game = run.game
   while (game.match.phase !== 'done') {
     for (let seat = 0; seat < 2; seat++) {
       const command = sfCityCpuCommand(sfCityView(game, seat), seat)!
-      assert.ok(sfLegacyEvent(run, { type: 'command', seat, command }))
+      apply({ type: 'command', seat, command })
     }
-    assert.ok(sfLegacyEvent(run, { type: 'resolve' }))
+    apply({ type: 'resolve' })
     if (sfCityView(game, null).psychic.reading) {
       for (let seat = 0; seat < 2; seat++) {
         const command = sfCityCpuCommand(sfCityView(game, seat), seat)
         if (command)
-          assert.ok(sfLegacyEvent(run, { type: 'command', seat, command }))
+          apply({ type: 'command', seat, command })
       }
-      assert.ok(sfLegacyEvent(run, { type: 'resolve' }))
+      apply({ type: 'resolve' })
     }
     for (let seat = 0; seat < 2; seat++) {
       for (let step = 0; step < 40; step++) {
         const command = sfCityCpuCommand(sfCityView(game, seat), seat)
         if (!command) break
-        assert.ok(sfLegacyEvent(run, { type: 'command', seat, command }))
+        apply({ type: 'command', seat, command })
       }
     }
-    assert.ok(sfLegacyEvent(run, { type: 'advance' }))
+    apply({ type: 'advance' })
     verifyCast(game)
   }
 }
@@ -797,10 +809,11 @@ const legacyHero = SF_NPC_DECK[0]!.signature
 for (const middle of ['spotlight', 'underworld'] as const) {
   for (const final of ['last-stand', 'reckoning'] as const) {
     const run = sfNewLegacyRun(432, legacyHero)
+    const save = sfNewLegacySave(432, legacyHero)
     assert.equal(sfLegacyChoose(run, middle), false)
     assert.equal(sfLegacyView(run).choices.length, 0)
     for (const next of [middle, final] satisfies SfLegacyNodeId[]) {
-      playLegacyChapter(run)
+      playLegacyChapter(run, save)
       const previous = structuredClone(run.game.match.seats[0]!)
       const roles = structuredClone(run.game.match.cast.roles[0]!)
       const signatures = structuredClone(
@@ -809,6 +822,8 @@ for (const middle of ['spotlight', 'underworld'] as const) {
       assert.equal(sfLegacyView(run).choices.length, 2)
       assert.equal(sfLegacyChoose(run, 'opening'), false)
       assert.ok(sfLegacyChoose(run, next))
+      save.events.push({ type: 'chapter', node: next })
+      assert.deepEqual(sfParseLegacySave(JSON.stringify(save))?.run, run)
       assert.deepEqual(run.game.match.seats[0]!.stats, previous.stats)
       assert.equal(run.game.match.seats[0]!.morality, previous.morality)
       assert.equal(run.game.match.seats[0]!.form, previous.form)
@@ -818,7 +833,8 @@ for (const middle of ['spotlight', 'underworld'] as const) {
       assert.equal(run.game.match.seats[0]!.renown, 0)
       assert.equal(run.game.match.seats[0]!.armor, 3)
     }
-    playLegacyChapter(run)
+    playLegacyChapter(run, save)
+    assert.deepEqual(sfParseLegacySave(JSON.stringify(save))?.run, run)
     assert.equal(run.chapters.length, 3)
     assert.equal(new Set(run.chapters.map((chapter) => chapter.boss)).size, 3)
     assert.ok(run.ending)
@@ -833,3 +849,33 @@ for (const middle of ['spotlight', 'underworld'] as const) {
   }
 }
 console.log('Superfamous Legacy branching run: OK')
+
+assert.ok(gameSaveBySlug('superfamous')?.keys.includes(SF_LEGACY_SAVE_KEY))
+const fresh = sfNewLegacySave(432, legacyHero)
+const freshRun = sfNewLegacyRun(432, legacyHero)
+const partial = sfAppendLegacySave(fresh, freshRun, {
+  type: 'command',
+  seat: 0,
+  command: { type: 'seal', allocations: [{ id: 'training', tokens: 1, armor: 0 }] },
+})!
+assert.ok(partial)
+assert.deepEqual(sfParseLegacySave(JSON.stringify(partial.save))?.run, partial.run)
+assert.equal(fresh.events.length, 0)
+assert.equal(freshRun.game.match.bids[0], null)
+for (const event of [
+  { type: 'chapter', node: 'reckoning' },
+  { type: 'command', seat: 9, command: { type: 'seal', allocations: [] } },
+  { type: 'advance' },
+  { type: 'command', seat: 0, command: { type: 'seal', allocations: null } },
+]) {
+  assert.equal(sfAppendLegacySave(fresh, freshRun, event), null)
+  assert.equal(sfParseLegacySave(JSON.stringify({ ...fresh, events: [event] })), null)
+}
+assert.equal(sfParseLegacySave(JSON.stringify({ ...fresh, version: 99 })), null)
+assert.equal(sfParseLegacySave(JSON.stringify({ ...fresh, hero: 'bogus' })), null)
+assert.equal(sfParseLegacySave('{broken'), null)
+assert.deepEqual(
+  sfParseLegacySave(JSON.stringify({ ...fresh, draft: { seat: 1 }, run: { ending: 'hero-icon' } }))?.run,
+  freshRun,
+)
+console.log('Superfamous Legacy save replay and account registry: OK')

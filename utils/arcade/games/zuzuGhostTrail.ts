@@ -550,7 +550,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (!input.pressed.a && !input.pressed.start && !input.pressed.b) return
     const selected = input.pressed.b ? (this.save?.act ?? this.act.id) : id
     const shrine = shrineForNode(selected)
-    const index = ACTS.findIndex((act) => act.id === (shrine?.source ?? selected))
+    const index = ACTS.findIndex(
+      (act) => act.id === (shrine?.source ?? selected),
+    )
     if (index < 0 || !bellRoadGraph.nodeReachable(selected, this.mapProgress))
       return
     this.roadNode = null
@@ -703,7 +705,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.showCard({
       kind: 'title',
       heading: this.act.stageName,
-      sub: optionalAct ? this.act.actName : `STAGE ${this.act.stage}  -  ACT ${this.act.act}: ${this.act.actName}`,
+      sub: optionalAct
+        ? this.act.actName
+        : `STAGE ${this.act.stage}  -  ACT ${this.act.act}: ${this.act.actName}`,
       lines: this.act.intro,
       then: 'play',
     })
@@ -1863,8 +1867,16 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (!this.mapEnabled || this.demo) return false
     const shrine = shrineForSource(this.act.id)
     const relic = this.act.secrets.find((entry) => entry.id === shrine?.relic)
-    if (!shrine || !relic || !this.foundSecrets.has(relic.id) || Math.abs(this.x - relic.x) >= 16 || Math.abs(this.y - 14 - relic.y) >= 18) return false
-    if (!this.road.secretExits.includes(this.act.id)) this.road.secretExits.push(this.act.id)
+    if (
+      !shrine ||
+      !relic ||
+      !this.foundSecrets.has(relic.id) ||
+      Math.abs(this.x - relic.x) >= 16 ||
+      Math.abs(this.y - 14 - relic.y) >= 18
+    )
+      return false
+    if (!this.road.secretExits.includes(this.act.id))
+      this.road.secretExits.push(this.act.id)
     this.keep()
     if (this.revisitAnchor) this.returnFromRevisit()
     this.showRoad(shrine.act.id)
@@ -1884,7 +1896,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     const last = this.actIndex + 1 >= ACTS.length
     const stageDone = last || ACTS[this.actIndex + 1]!.stage !== this.act.stage
     this.banner = {
-      text: shrineForNode(this.act.id) ? 'SHRINE CLEARED' : stageDone ? 'STAGE CLEARED' : 'ACT CLEARED',
+      text: shrineForNode(this.act.id)
+        ? 'SHRINE CLEARED'
+        : stageDone
+          ? 'STAGE CLEARED'
+          : 'ACT CLEARED',
       sub: `BONUS ${bonus}`,
       ticks: CLEAR_TICKS,
     }
@@ -2573,12 +2589,17 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       )
       drawText(
         g,
-        node.kind === 'start' ? 'ROAD' : node.kind === 'bonus' ? 'SHRINE' : node.stage!.toUpperCase(),
+        node.kind === 'start'
+          ? 'ROAD'
+          : node.kind === 'bonus'
+            ? 'SHRINE'
+            : node.stage!.toUpperCase(),
         node.x,
         node.y + 12,
         { align: 'center', color: reachable ? '#f5e3c2' : '#64748b' },
       )
-      if (this.road.secretExits.includes(node.id)) drawText(g, '*', node.x + 9, node.y - 8, { color: '#f5c56b' })
+      if (this.road.secretExits.includes(node.id))
+        drawText(g, '*', node.x + 9, node.y - 8, { color: '#f5c56b' })
       if (node.id === selected.id) {
         g.strokeStyle = '#ffffff'
         g.lineWidth = 2
@@ -2596,7 +2617,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         ? 'FOLLOW THE ROAD'
         : this.road.done.includes(selected.id)
           ? 'CLEARED - A REVISIT'
-          : selected.kind === 'bonus' ? 'A ENTER SECRET SHRINE' : 'A ENTER ACT'
+          : selected.kind === 'bonus'
+            ? 'A ENTER SECRET SHRINE'
+            : 'A ENTER ACT'
     drawText(g, detail, W / 2, 206, { align: 'center', color: '#dbeafe' })
     drawText(g, 'ARROWS WALK   B RESUME', W / 2, 218, {
       align: 'center',
@@ -2702,7 +2725,10 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     for (const c of this.crates) if (!c.open) drawCrate(g, c.x, GROUND_Y)
     for (const s of this.act.secrets) {
       if (!this.foundSecrets.has(s.id)) drawSecret(g, s.x, s.y, this.tick)
-      else if (this.mapEnabled && shrineForSource(this.act.id)?.relic === s.id) {
+      else if (
+        this.mapEnabled &&
+        shrineForSource(this.act.id)?.relic === s.id
+      ) {
         g.fillStyle = '#162235'
         g.fillRect(s.x - 9, s.y - 12, 18, 26)
         g.strokeStyle = '#f5c56b'

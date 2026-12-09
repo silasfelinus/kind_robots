@@ -797,7 +797,10 @@ console.log(
 // revisits remain possible, and old checkpoints retain the preceding clears.
 {
   const nodes = BELL_ROAD.flatMap((map) => map.nodes)
-  assert.equal(nodes.filter((node) => node.stage && node.kind !== 'bonus').length, ACTS.length)
+  assert.equal(
+    nodes.filter((node) => node.stage && node.kind !== 'bonus').length,
+    ACTS.length,
+  )
   assert.equal(nodes.filter((node) => node.kind === 'bonus').length, 6)
   const progress = { done: [] as string[] }
   for (const [i, act] of ACTS.entries()) {
@@ -929,8 +932,19 @@ console.log(
     x: number
     y: number
   }
-  const make = (resume?: unknown) => create({ rng: mulberry32(81), sound: { play() {} }, demo: false, hiScore: 0, selectScreen: true, resume }) as ShrineRun
-  const press = (game: ShrineRun, key: keyof ReturnType<typeof emptyInput>['pressed']) => {
+  const make = (resume?: unknown) =>
+    create({
+      rng: mulberry32(81),
+      sound: { play() {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume,
+    }) as ShrineRun
+  const press = (
+    game: ShrineRun,
+    key: keyof ReturnType<typeof emptyInput>['pressed'],
+  ) => {
     const input = emptyInput()
     input.pressed[key] = true
     game.update(input)
@@ -949,10 +963,23 @@ console.log(
   game.score = 888
   assert.equal(game.enterSecretExit(), true)
   assert.equal(game.roadNode, branch)
-  assert.equal(game.save?.act, source.id, 'secret exit leaves normal frontier untouched')
+  assert.equal(
+    game.save?.act,
+    source.id,
+    'secret exit leaves normal frontier untouched',
+  )
   assert.deepEqual(game.save?.road?.secretExits, [source.id])
-  assert.equal(bellRoadGraph.nodeReachable(branch, { done: [], secrets: [source.id] }), true)
-  assert.equal(bellRoadGraph.nodeReachable(ACTS[1]!.id, { done: [], secrets: [source.id] }), false)
+  assert.equal(
+    bellRoadGraph.nodeReachable(branch, { done: [], secrets: [source.id] }),
+    true,
+  )
+  assert.equal(
+    bellRoadGraph.nodeReachable(ACTS[1]!.id, {
+      done: [],
+      secrets: [source.id],
+    }),
+    false,
+  )
   press(game, 'a')
   assert.equal(game.act.id, branch)
   assert.ok(game.revisitAnchor)
@@ -966,13 +993,27 @@ console.log(
   const reload = readSave(game.save)
   assert.ok(reload?.road?.done.includes(branch))
   assert.ok(reload?.road?.secretExits.includes(source.id))
-  assert.equal(readGhostRoadProgress(source.id, { secretExits: ['shrine-1', 'fake'] }).secretExits.length, 0)
+  assert.equal(
+    readGhostRoadProgress(source.id, { secretExits: ['shrine-1', 'fake'] })
+      .secretExits.length,
+    0,
+  )
   for (const map of BELL_ROAD) {
     const secret = map.nodes.find((node) => node.secretExit)!
     const bonus = map.nodes.find((node) => node.kind === 'bonus')!
     assert.ok(secret && bonus, 'every region has a secret route')
-    assert.equal(bellRoadGraph.nodeReachable(bonus.id, { done: ACTS.map((act) => act.id) }), false)
-    assert.equal(bellRoadGraph.nodeReachable(bonus.id, { done: [], secrets: [secret.id] }), true)
+    assert.equal(
+      bellRoadGraph.nodeReachable(bonus.id, {
+        done: ACTS.map((act) => act.id),
+      }),
+      false,
+    )
+    assert.equal(
+      bellRoadGraph.nodeReachable(bonus.id, { done: [], secrets: [secret.id] }),
+      true,
+    )
   }
 }
-console.log('Ghost Trail: six hidden shrine routes, relic-key exit, distinct clear flag and protected frontier')
+console.log(
+  'Ghost Trail: six hidden shrine routes, relic-key exit, distinct clear flag and protected frontier',
+)

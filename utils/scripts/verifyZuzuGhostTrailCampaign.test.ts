@@ -799,7 +799,9 @@ console.log(
 {
   const nodes = BELL_ROAD.flatMap((map) => map.nodes)
   assert.equal(
-    nodes.filter((node) => node.stage && node.kind !== 'bonus' && node.kind !== 'special').length,
+    nodes.filter(
+      (node) => node.stage && node.kind !== 'bonus' && node.kind !== 'special',
+    ).length,
     ACTS.length,
   )
   assert.equal(nodes.filter((node) => node.kind === 'bonus').length, 6)

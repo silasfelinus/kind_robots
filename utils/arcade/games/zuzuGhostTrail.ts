@@ -1901,13 +1901,14 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     const last = this.actIndex + 1 >= ACTS.length
     const stageDone = last || ACTS[this.actIndex + 1]!.stage !== this.act.stage
     this.banner = {
-      text: this.act.id === BELL_SPECIAL_ID
-        ? 'SECRET ROAD CLEARED'
-        : optionalBellRoomForNode(this.act.id)
-          ? 'SHRINE CLEARED'
-          : stageDone
-            ? 'STAGE CLEARED'
-            : 'ACT CLEARED',
+      text:
+        this.act.id === BELL_SPECIAL_ID
+          ? 'SECRET ROAD CLEARED'
+          : optionalBellRoomForNode(this.act.id)
+            ? 'SHRINE CLEARED'
+            : stageDone
+              ? 'STAGE CLEARED'
+              : 'ACT CLEARED',
       sub: `BONUS ${bonus}`,
       ticks: CLEAR_TICKS,
     }

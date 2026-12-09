@@ -115,17 +115,26 @@ export const BELL_SPECIAL_ACT: Act = {
     {
       id: 'first-bell',
       at: 160,
-      squad: [{ kind: 'spirit', x: 260 }, { kind: 'hyena', x: 320 }],
+      squad: [
+        { kind: 'spirit', x: 260 },
+        { kind: 'hyena', x: 320 },
+      ],
     },
     {
       id: 'second-bell',
       at: 490,
-      squad: [{ kind: 'harpy', x: 680 }, { kind: 'imp', x: 730 }],
+      squad: [
+        { kind: 'harpy', x: 680 },
+        { kind: 'imp', x: 730 },
+      ],
     },
     {
       id: 'third-bell',
       at: 910,
-      squad: [{ kind: 'drowned', x: 1100 }, { kind: 'shade', x: 1200 }],
+      squad: [
+        { kind: 'drowned', x: 1100 },
+        { kind: 'shade', x: 1200 },
+      ],
     },
     {
       id: 'last-bell',

@@ -1588,12 +1588,18 @@ function apply(event: SfCityEvent): boolean {
   }
   if (event.type === 'advance' && city.value.match.phase === 'done') {
     const seed = props.legacy ? legacyStore.journal?.seed : journal.value.seed
-    if (seed !== undefined && !sfArchivePage(sfScrapbookPage(
-      city.value,
-      seed,
-      props.legacy ? legacyView.value : null,
-    )))
-      storageWarning.value = 'Career finished, but its scrapbook page could not be saved.'
+    if (
+      seed !== undefined &&
+      !sfArchivePage(
+        sfScrapbookPage(
+          city.value,
+          seed,
+          props.legacy ? legacyView.value : null,
+        ),
+      )
+    )
+      storageWarning.value =
+        'Career finished, but its scrapbook page could not be saved.'
   }
   const codes = sfAchievementCodes(
     city.value,

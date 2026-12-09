@@ -225,7 +225,7 @@ for (const entry of SF_MENU) {
     entry.id === 'versus' ||
       entry.id === 'quests' ||
       entry.id === 'achievements' ||
-    entry.id === 'scrapbook'
+      entry.id === 'scrapbook'
       ? 'ready'
       : entry.id === 'legacy'
         ? 'preview'

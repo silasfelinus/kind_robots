@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
-import { sfScrapbookPage, sfAddScrapbookPage, sfReadScrapbook, SF_SCRAPBOOK_KEY } from '../superfamous/scrapbook'
+import {
+  sfScrapbookPage,
+  sfAddScrapbookPage,
+  sfReadScrapbook,
+  SF_SCRAPBOOK_KEY,
+} from '../superfamous/scrapbook'
 import { sfAchievementCodes } from '../superfamous/achievementAwards'
 import { achievementsForGame } from '../achievements/gameAchievements'
 import {
@@ -1144,7 +1149,10 @@ assert.ok(
 assert.equal(achievementsForGame('superfamous').length, 12)
 console.log('Superfamous achievement outcome awards: OK')
 
-const unfinished = sfNewCityGame(432, SF_NPC_DECK.slice(0, 2).map((npc) => npc.signature))
+const unfinished = sfNewCityGame(
+  432,
+  SF_NPC_DECK.slice(0, 2).map((npc) => npc.signature),
+)
 assert.equal(sfScrapbookPage(unfinished, 432), null)
 const collected = sfScrapbookPage(badgeGame, 432)
 assert.ok(collected)
@@ -1154,6 +1162,11 @@ assert.deepEqual(collected.villains, [badgeGame.villain.boss])
 const collection = sfAddScrapbookPage([], collected)
 assert.deepEqual(sfAddScrapbookPage(collection, collected), collection)
 assert.deepEqual(sfReadScrapbook(JSON.stringify(collection)), collection)
-assert.deepEqual(sfReadScrapbook([{ ...collected, identity: 'unknown' }, ...collection]), collection)
+assert.deepEqual(
+  sfReadScrapbook([{ ...collected, identity: 'unknown' }, ...collection]),
+  collection,
+)
 assert.ok(gameSaveBySlug('superfamous')?.keys.includes(SF_SCRAPBOOK_KEY))
-console.log('Superfamous scrapbook: outcome, deduplication, validation and save registration OK')
+console.log(
+  'Superfamous scrapbook: outcome, deduplication, validation and save registration OK',
+)

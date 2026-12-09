@@ -74,7 +74,11 @@
             <Icon name="kind-icon:trophy" class="size-5 shrink-0" />
             <span>Achievements</span>
           </button>
-          <button type="button" data-testid="superfamous-open-scrapbook" @click="store.open('scrapbook')">
+          <button
+            type="button"
+            data-testid="superfamous-open-scrapbook"
+            @click="store.open('scrapbook')"
+          >
             <Icon name="kind-icon:book" class="size-5 shrink-0" />
             <span>Scrapbook</span>
           </button>

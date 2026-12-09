@@ -272,8 +272,18 @@ const chosen = ref<number[]>([])
 const seatCount = ref(2)
 const blocked = computed(() => online.busy || online.needsRefresh)
 function refresh() {
-  return online.selected ? online.open(online.selected.id) : online.inbox()
+  return online.refresh()
 }
+function refreshWhenVisible() {
+  if (
+    online.signedIn &&
+    !online.busy &&
+    document.visibilityState === 'visible' &&
+    navigator.onLine
+  )
+    void online.refresh()
+}
+let refreshTimer: number | undefined
 function resign() {
   if (window.confirm('Withdraw from this challenge?'))
     void online.lobby('resign')
@@ -290,6 +300,14 @@ onMounted(() => {
   online.clear()
   art.load('forms')
   initial()
+  refreshTimer = window.setInterval(refreshWhenVisible, 15_000)
+  document.addEventListener('visibilitychange', refreshWhenVisible)
+  window.addEventListener('online', refreshWhenVisible)
 })
-onUnmounted(() => online.clear())
+onUnmounted(() => {
+  window.clearInterval(refreshTimer)
+  document.removeEventListener('visibilitychange', refreshWhenVisible)
+  window.removeEventListener('online', refreshWhenVisible)
+  online.clear()
+})
 </script>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   sfOnlineCanBid,
+  sfOnlineDraftKey,
   sfOnlineChangeBid,
   sfSummarizeOnline,
   sfOnlineId,
@@ -510,6 +511,24 @@ const clientSealed = {
   ...sfOnlineProjection(sealedLobby, 101)!,
 }
 assert.equal(sfOnlineCanBid(clientSealed), false)
+const opponentBefore = {
+  id: clientView.id,
+  revision: 0,
+  ...sfOnlineProjection(lobby, 202)!,
+}
+const opponentAfter = {
+  id: clientView.id,
+  revision: 1,
+  ...sfOnlineProjection(sealedLobby, 202)!,
+}
+assert.ok(sfOnlineCanBid(opponentAfter))
+assert.equal(sfOnlineDraftKey(opponentBefore), sfOnlineDraftKey(opponentAfter))
+assert.notEqual(sfOnlineDraftKey(clientView), sfOnlineDraftKey(clientSealed))
+assert.notEqual(sfOnlineDraftKey(clientView), sfOnlineDraftKey(opponentBefore))
+assert.notEqual(
+  sfOnlineDraftKey(clientView),
+  sfOnlineDraftKey({ ...clientView, status: 'resigned' }),
+)
 assert.equal(sfOnlineChangeBid(clientSealed, [], 'training', 1, 0), null)
 assert.equal('game' in sfSummarizeOnline(clientView), false)
 assert.equal('candidates' in sfSummarizeOnline(clientView), false)

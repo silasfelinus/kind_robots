@@ -335,6 +335,7 @@ import type { SfRoleInvestment } from '~/utils/superfamous/draftCast'
 import type { SfReadMove } from '~/utils/superfamous/psychicRead'
 import {
   sfOnlineCanBid,
+  sfOnlineDraftKey,
   sfOnlineChangeBid,
   type SfOnlineView,
   type SfOnlineCommand,
@@ -397,13 +398,7 @@ function portrait(index: number) {
     : null
 }
 watch(
-  () =>
-    [
-      match.value.id,
-      view.value.round,
-      view.value.phase,
-      view.value.sealed[match.value.seat],
-    ].join(':'),
+  () => sfOnlineDraftKey(match.value),
   () => {
     allocations.value = []
     investment.value = {}

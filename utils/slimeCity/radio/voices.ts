@@ -321,6 +321,15 @@ export const RADIO_VOICES: RadioVoiceCard[] = [
       'Cheerful despite captivity, confidently offering impractical advice. Keep the humor original and family-friendly.',
   },
   {
+    id: 'plumber-heroine',
+    name: 'The Rescue Hotline Caller',
+    role: 'Save the Plumber heroine, unnamed across randomized saves',
+    crew: null,
+    voice: 'coral',
+    instructions:
+      'Resourceful young adult, affectionate but focused and dryly amused. Keep her unnamed; she makes her own decisions and is doing the rescuing.',
+  },
+  {
     id: 'cats-desk',
     name: 'C.A.T.S. Co-pilot Radio Desk',
     role: 'Prism Barrage pilot dispatcher',

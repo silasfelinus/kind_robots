@@ -65,8 +65,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Applause Is Not a Vote',
     artist: 'Fen',
     genre: 'Soul-pop anthem',
-    styleTags: 'warm electric piano, live drums, pulsing bass, expressive androgynous lead, restrained strings',
-    pitch: 'Fen reflects on their involuntary emotional influence and the difference between freely offered applause and fame.',
+    styleTags:
+      'warm electric piano, live drums, pulsing bass, expressive androgynous lead, restrained strings',
+    pitch:
+      'Fen reflects on their involuntary emotional influence and the difference between freely offered applause and fame.',
     song: {
       bpm: 96,
       durationSec: 240,
@@ -119,7 +121,8 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Headline in the Rain',
     artist: 'The Civic Signals',
     genre: 'Bright synth rock',
-    styleTags: 'bright synth bass, rhythmic guitar, strong live drums, warm group chorus',
+    styleTags:
+      'bright synth bass, rhythmic guitar, strong live drums, warm group chorus',
     pitch: 'A hero anthem about helping someone when no camera is watching.',
     song: {
       bpm: 122,
@@ -174,7 +177,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Costume Budget',
     genre: 'Funk pop',
     styleTags: 'syncopated bass, clavinet, brass, playful guitar and vocal',
-    pitch: 'A comic hero wardrobe anthem about impractical costumes and the mundane work of public service.',
+    pitch:
+      'A comic hero wardrobe anthem about impractical costumes and the mundane work of public service.',
     song: {
       bpm: 118,
       durationSec: 210,
@@ -227,8 +231,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Camera Loves a Corner',
     artist: 'The Civic Signals',
     genre: 'New-wave dance pop',
-    styleTags: 'angular synths, new wave guitar, drum machine, tight bass, satirical lead',
-    pitch: 'Media satire about staging heroic entrances for cameras, without asserting a particular session outcome.',
+    styleTags:
+      'angular synths, new wave guitar, drum machine, tight bass, satirical lead',
+    pitch:
+      'Media satire about staging heroic entrances for cameras, without asserting a particular session outcome.',
     song: {
       bpm: 132,
       durationSec: 205,
@@ -281,8 +287,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Sponsor Breaks',
     artist: 'The Press Kit',
     genre: 'Corporate disco satire',
-    styleTags: 'disco strings, funky bass, rhythmic electric guitar, vocoder accents, dry lead',
-    pitch: 'An original song about sponsor copy colliding with ordinary hero work; no endorsement of Sterling Dynamics.',
+    styleTags:
+      'disco strings, funky bass, rhythmic electric guitar, vocoder accents, dry lead',
+    pitch:
+      'An original song about sponsor copy colliding with ordinary hero work; no endorsement of Sterling Dynamics.',
     song: {
       bpm: 120,
       durationSec: 215,
@@ -335,8 +343,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Fame Is a Moving Target',
     artist: 'The Press Kit',
     genre: 'Arena electro-rock',
-    styleTags: 'energetic drums, electric guitar, melodic synth, soaring chorus',
-    pitch: 'A playful anthem about changing fame rankings and avoiding the trap of equating celebrity with worth.',
+    styleTags:
+      'energetic drums, electric guitar, melodic synth, soaring chorus',
+    pitch:
+      'A playful anthem about changing fame rankings and avoiding the trap of equating celebrity with worth.',
     song: {
       bpm: 142,
       durationSec: 240,
@@ -389,8 +399,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Tower After Hours',
     artist: 'Fen',
     genre: 'Intimate late-night soul',
-    styleTags: 'solo electric piano, gentle brushed drums, soft bass, intimate androgynous vocal',
-    pitch: 'Fen remembers their pre-power street performances and hopes to recover the freedom of ordinary musical connection.',
+    styleTags:
+      'solo electric piano, gentle brushed drums, soft bass, intimate androgynous vocal',
+    pitch:
+      'Fen remembers their pre-power street performances and hopes to recover the freedom of ordinary musical connection.',
     song: {
       bpm: 78,
       durationSec: 250,
@@ -443,7 +455,8 @@ export const seeds: RadioEntrySeed[] = [
     title: 'More Than the Marquee',
     artist: 'The Civic Signals',
     genre: 'Warm pop rock',
-    styleTags: 'warm acoustic guitar, piano, live drums, bass, inclusive group harmonies',
+    styleTags:
+      'warm acoustic guitar, piano, live drums, bass, inclusive group harmonies',
     pitch: 'A closing anthem affirming that a person is more than publicity.',
     song: {
       bpm: 102,
@@ -499,7 +512,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Fen',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fen reads a fictional publicity chart, expressly distinct from live game scores.',
+    pitch:
+      'Fen reads a fictional publicity chart, expressly distinct from live game scores.',
     segment: {
       script: [
         {
@@ -526,7 +540,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Fen',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: "Fictional sponsor read for Bart's family corporation, with understated skepticism rather than a real product claim.",
+    pitch:
+      "Fictional sponsor read for Bart's family corporation, with understated skepticism rather than a real product claim.",
     segment: {
       script: [
         {
@@ -556,7 +571,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Fen',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A fictional lighthearted disaster crossing, guest Juniper comments without exposing private thoughts.',
+    pitch:
+      'A fictional lighthearted disaster crossing, guest Juniper comments without exposing private thoughts.',
     segment: {
       script: [
         {
@@ -587,7 +603,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Fen',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Canon Remy guest spot, discussing their empty cabaret and the ambiguity of manufactured acclaim.',
+    pitch:
+      'Canon Remy guest spot, discussing their empty cabaret and the ambiguity of manufactured acclaim.',
     segment: {
       script: [
         {
@@ -621,7 +638,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'Fen',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A short station identity from Fen; no implied use of emotional powers on the listener.',
+    pitch:
+      'A short station identity from Fen; no implied use of emotional powers on the listener.',
     segment: {
       script: [
         {

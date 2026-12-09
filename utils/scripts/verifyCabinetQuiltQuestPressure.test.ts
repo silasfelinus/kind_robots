@@ -1412,6 +1412,9 @@ console.log(
   assert.equal(game.cell(game.partner.c, game.partner.r), EDGE)
   game.sparks = []
   game.tanglets = []
+  // No loose power-up buttons: a claimed thimble would forgive the shared snap.
+  game.buttons = []
+  game.thimbles = 0
   game.pausePin = 2000
   for (const foe of game.tangles) place(foe, 30, 12)
   game.c = 0

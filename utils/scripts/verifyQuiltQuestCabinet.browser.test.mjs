@@ -99,6 +99,17 @@ try {
         g.workroom.buttons = 5
       })
       await snapshot('workroom')
+      await page.evaluate(() => {
+        const g = window.__quilts.filter((e) => !e.demo).at(-1).game
+        g.menu = 'medals'
+        g.medalPage = 0
+      })
+      await snapshot('medal-board')
+      await page.evaluate(() => {
+        const g = window.__quilts.filter((e) => !e.demo).at(-1).game
+        g.startDaily('2026-12-08')
+      })
+      await snapshot('daily-quilt')
       assert.deepEqual(errors, [])
     } finally {
       await context.close()

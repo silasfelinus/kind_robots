@@ -40,6 +40,7 @@ export interface PublicActionRecap {
   cardId?: string
   success?: boolean
   revealedCardId?: string
+  renown?: number
 }
 
 export interface MatchRules<S, C, V, R> {
@@ -54,7 +55,7 @@ export interface MatchRules<S, C, V, R> {
   playerView(state: S, seatId: string): V
   terminalResult(state: S): R | null
   cpuChoice(view: V, legal: readonly C[]): C
-  publicActionRecap?(after: S): PublicActionRecap | null
+  publicActionRecap?(after: S, event?: MatchEvent<C>): PublicActionRecap | null
 }
 
 export type MatchError =

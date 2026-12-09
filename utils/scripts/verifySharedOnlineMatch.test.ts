@@ -211,7 +211,7 @@ async function main() {
       assert.equal(second.recap[0]!.outcome?.kind, 'captain')
       assert.ok(second.recap[0]!.outcome?.cardId?.startsWith('captain-'))
     } else {
-      assert.ok(second.recap.every((entry) => entry.outcome === null))
+      assert.ok(second.recap.every((entry) => entry.outcome?.kind === 'draft'))
     }
     for (const entry of second.recap) {
       assert.deepEqual(Object.keys(entry).sort(), [

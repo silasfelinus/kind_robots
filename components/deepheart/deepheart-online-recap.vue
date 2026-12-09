@@ -32,7 +32,8 @@
           class="h-16 w-12 rounded object-cover"
         />
         <span
-          >Move {{ entry.revision }} · {{ seatName(entry.seatId) }} acted</span
+          >Move {{ entry.revision }} · {{ seatName(entry.seatId) }}
+          {{ describeDelveAction(entry) }}</span
         >
       </div>
       <p class="text-xs opacity-75">
@@ -44,6 +45,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { describeDelveAction } from '~/utils/deepheart/turnRecap'
 import type { OnlineRecapEntry } from '~/utils/multiplayer/onlineMatchClient'
 
 const props = defineProps<{

@@ -565,3 +565,15 @@ assert.equal(Object.keys(marketStart.state.stock).length, 23)
 console.log(
   'Deepheart: crew-of-two snake draft, 10-card crew decks and delve-competitive-3 legacy verified.',
 )
+
+import { FORMATS, simulateV6, runV6Playtest } from './deepheartV6Simulation'
+
+for (const format of FORMATS) {
+  const sample = simulateV6(format, ['cpu', 'gear'], 1138)
+  assert.deepEqual(sample, simulateV6(format, ['cpu', 'gear'], 1138))
+  assert.deepEqual(sample.starterSizes, Array(2).fill(format === 'C' ? 10 : 12))
+  assert.deepEqual(sample.starterCrewSizes, Array(2).fill(format === 'C' ? 2 : format === 'D' ? 3 : 4))
+  assert.ok(sample.moves > 0 && sample.turns > 0 && sample.winners.length > 0)
+}
+// Small paired baseline in CI. The CLI runs a larger comparison independently.
+console.log('V6 balance smoke:', JSON.stringify(runV6Playtest('A', 2)))

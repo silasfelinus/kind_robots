@@ -78,7 +78,9 @@ export type SharedRow = [
 export type SharedCommand = VariantTurn & { expectedPly: number }
 
 export type SharedOutcome =
-  VariantOutcome | { kind: 'draw'; reason: 'fivefold' }
+  | VariantOutcome
+  | { kind: 'resignation'; winner: 1 | -1 }
+  | { kind: 'draw'; reason: 'fivefold' }
 
 export type SharedMatch = {
   board: VariantState

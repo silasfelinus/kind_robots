@@ -1,6 +1,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import {
   decodeLocal,
+  resignLocal,
   encodeLocal,
   localMatchKey,
   type LocalJournal,
@@ -113,6 +114,8 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       () => {
         runSaveGeneration++
         const wasRun = mode.value === 'roguelite'
+        savedWhiteDeck.value = ''
+        savedBlackDeck.value = ''
         reset()
         if (!wasRun) restoreLocal()
         run.value = null
@@ -140,6 +143,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       ),
     )
     const handoff = ref(false)
+    const localResigned = ref<Color | undefined>(undefined)
     let localJournal: Extract<LocalJournal, { config: unknown }> | null = null
     let restoringLocal = false
     function saveLocal() {
@@ -158,6 +162,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
             journal: localJournal,
             handoff: handoff.value,
             rotate: rotate.value,
+            resigned: localResigned.value,
           }),
         )
       } catch {
@@ -180,6 +185,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         )
           return
         localJournal = saved.journal
+        localResigned.value = saved.resigned
         mode.value = saved.journal.mode
         opponent.value = 'local'
         match.value = saved.game
@@ -374,10 +380,67 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       clearSelection()
       match.value = null
       localJournal = null
+      localResigned.value = undefined
       draft.value = null
       draftHandoff.value = false
       draftSeat.value = 1
       handoff.value = false
+    }
+
+    function resignLocalMatch() {
+      const current = match.value
+      if (
+        !current ||
+        current.result ||
+        handoff.value ||
+        opponent.value !== 'local' ||
+        !localJournal ||
+        mode.value === 'roguelite'
+      )
+        return
+      const actor = side.value
+      match.value = resignLocal(current, actor)
+      localResigned.value = actor
+      clearSelection()
+      saveLocal()
+    }
+
+    function rematchLocal() {
+      const current = match.value
+      const journal = localJournal
+      if (
+        !current?.result ||
+        !journal ||
+        opponent.value !== 'local' ||
+        mode.value === 'roguelite'
+      )
+        return
+      const seed = Math.floor(Math.random() * 0x100000000)
+      reset()
+      if (journal.mode === 'constructed') {
+        const config = { ...journal.config, seed }
+        match.value = createConstructedMatch(config)
+        localJournal = { ...journal, config, commands: [] }
+      } else {
+        const config = { ...journal.config, seed }
+        match.value = createSharedMatch(config)
+        localJournal = { ...journal, config, commands: [] }
+      }
+      saveLocal()
+    }
+
+    function forgetLocal() {
+      if (mode.value !== 'roguelite' && import.meta.client) {
+        try {
+          localStorage.removeItem(
+            localMatchKey(user.authenticatedUserId, 'cards'),
+          )
+        } catch {
+          message.value = 'Unable to remove checkpoint.'
+          return
+        }
+      }
+      reset()
     }
 
     function persistDeviceRun() {
@@ -957,6 +1020,9 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       targets,
       origins,
       reset,
+      forgetLocal,
+      resignLocalMatch,
+      rematchLocal,
       restoreLocal,
       start,
       clearSelection,

@@ -312,7 +312,8 @@ export const V6_MAGIC_ITEMS: readonly V6Card[] = magicRows.map(
   }),
 )
 
-export const V6_ENCOUNTERS = [
+// Keep the original printed encounter requirements for saved preview matches.
+const encounterRows = [
   {
     id: 'shrine',
     name: 'Forgotten Shrine',
@@ -379,6 +380,12 @@ export const V6_ENCOUNTERS = [
   },
 ] as const
 
+export const V6_ENCOUNTERS = encounterRows.map((encounter) => ({
+  ...encounter,
+  guard: encounter.guard - 1,
+  legacyGuard: encounter.guard,
+}))
+
 export const V6_DUNGEON = ([1, 2, 3] as const).map((layer) => {
   const monsters = DELVE_MONSTERS.filter(
     (monster) => monster.depth === layer,
@@ -388,7 +395,11 @@ export const V6_DUNGEON = ([1, 2, 3] as const).map((layer) => {
       id: monster.id,
       name: monster.name,
       artKey: trophy.artKey,
-      strength: trophy.strength,
+      // v6 has a much smaller deck and only nine rounds. Preserve the
+      // original trophy catalog for v1-v5; tune the preview's combat costs.
+      strength: monster.boss
+        ? [8, 11, 14][layer - 1]!
+        : Math.max(2, Math.round(trophy.strength * 0.7)),
       renown: trophy.renown,
       trophyId: trophy.id,
       gold: monster.boss ? layer + 2 : layer,

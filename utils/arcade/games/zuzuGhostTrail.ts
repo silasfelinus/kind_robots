@@ -37,7 +37,7 @@ import {
   type GhostRoadProgress,
 } from '../ghostTrail/bellRoad'
 import { drawText } from '../font'
-import type { MapDirection } from '../overworldGraph'
+import type { MapDirection, MapPath } from '../overworldGraph'
 import {
   BELL_SHRINES,
   BELL_SPECIAL_ID,
@@ -478,6 +478,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private offer: GhostSave | null = null
   private readonly mapEnabled: boolean
   private roadNode: string | null = null
+  private roadSeen: Set<MapPath> | null = null
+  private roadReveal = new Set<MapPath>()
+  private roadRevealTick = 0
   private revisitAnchor: GhostSave | null = null
   private revisitDefeated: Set<string> | null = null
 
@@ -493,6 +496,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       offer &&
       offer.act === ACTS[0]!.id &&
       !offer.relics.length &&
+      !offer.road?.cursor &&
+      !offer.road?.done.length &&
+      !offer.road?.secretExits.length &&
       (offer.checkpoint ?? 40) <= 40
     if (offer && (!fresh || offer.tier > 1)) {
       this.offer = offer
@@ -500,9 +506,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.save = offer
       const act = ACTS.find((a) => a.id === offer.act)!
       const plus = offer.tier > 1 ? `NEW GAME+ ${offer.tier - 1}` : null
+      const completed =
+        this.mapEnabled && offer.road?.done.includes(ACTS.at(-1)!.id)
       this.showCard({
         kind: 'title',
-        heading: fresh && plus ? plus : 'CONTINUE?',
+        heading: completed ? 'THE TRAIL IS CLEARED' : fresh && plus ? plus : 'CONTINUE?',
         sub: fresh ? 'THE DEAD STIR AGAIN, STRONGER' : 'THE TRAIL REMEMBERS',
         lines: [
           ...(plus && !fresh ? [plus] : []),
@@ -513,8 +521,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
             : `SCORE ${offer.score}  LIVES ${offer.lives}`,
           `${relicsIn(offer.relics).length}/${RELIC_COUNT} RELICS FOUND`,
           '',
-          'A: CONTINUE     B: NEW RUN',
-          ...(this.mapEnabled ? ['UP: BELL ROAD MAP'] : []),
+          ...(completed
+            ? ['A OR UP: EXPLORE BELL ROAD', 'B: START NEW GAME+ (RESET SLOT)']
+            : [
+                'A: CONTINUE     B: NEW RUN',
+                ...(this.mapEnabled ? ['UP: BELL ROAD MAP'] : []),
+              ]),
         ],
         then: 'choose',
       })
@@ -539,6 +551,39 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.roadNode = bellRoadGraph.nodeReachable(id, this.mapProgress)
       ? id
       : ACTS[0]!.id
+    const paths = new Set(bellRoadGraph.openPaths(this.mapProgress))
+    if (this.roadSeen) {
+      const opened = [...paths].filter((path) => !this.roadSeen!.has(path))
+      if (opened.length) {
+        this.roadReveal = new Set(opened)
+        this.roadRevealTick = this.tick
+      }
+    }
+    this.roadSeen = paths
+    this.persistRoadCursor()
+  }
+
+  private persistRoadCursor() {
+    if (!this.roadNode || !this.save || this.demo) return
+    this.road.cursor = this.roadNode
+    // Map travel must not rewrite the saved checkpoint, score or continue flag.
+    this.save = {
+      ...this.save,
+      road: { ...this.road, done: [...this.road.done], secretExits: [...this.road.secretExits] },
+    }
+  }
+
+  private cycleRoadWorld() {
+    const maps = BELL_ROAD.filter((map) =>
+      bellRoadGraph.nodeReachable(map.nodes[0]!.id, this.mapProgress),
+    )
+    if (maps.length < 2) return false
+    const current = maps.findIndex((map) =>
+      map.nodes.some((node) => node.id === this.roadNode),
+    )
+    this.showRoad(maps[(current + 1) % maps.length]!.nodes[0]!.id)
+    this.sound.play('blip')
+    return true
   }
 
   private updateRoad(input: InputFrame) {
@@ -549,10 +594,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       const step = bellRoadGraph.stepFrom(id, dir, this.mapProgress)
       if (step) {
         this.roadNode = step.to.id
+        this.persistRoadCursor()
         this.sound.play('blip')
       }
       return
     }
+    if (input.pressed.start && this.cycleRoadWorld()) return
     if (!input.pressed.a && !input.pressed.start && !input.pressed.b) return
     const selected = input.pressed.b ? (this.save?.act ?? this.act.id) : id
     const shrine = optionalBellRoomForNode(selected)
@@ -562,6 +609,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (index < 0 || !bellRoadGraph.nodeReachable(selected, this.mapProgress))
       return
     this.roadNode = null
+    delete this.road.cursor
     if (this.save?.act === selected && !this.road.done.includes(selected)) {
       this.resumeFrom(this.save)
       return
@@ -604,6 +652,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.rescued = new Set(s.relics.filter((id) => CAPTIVE_IDS.has(id)))
     this.tier = s.tier
     this.road = readGhostRoadProgress(s.act, s.road)
+    delete this.road.cursor
     this.startAct(ACTS.findIndex((a) => a.id === s.act))
     // Back at the checkpoint, with what was already done there still done.
     for (const id of s.down ?? []) this.defeated.add(id)
@@ -881,13 +930,22 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (this.card?.then === 'choose') {
       this.card.age++
       if (this.card.age < 20) return
-      if ((controls.pressed.a || controls.pressed.start) && this.offer)
-        this.resumeFrom(this.offer)
-      else if (this.mapEnabled && controls.pressed.up && this.offer) {
-        this.resumeFrom(this.offer)
-        this.showRoad(this.act.id)
+      const offer = this.offer
+      const completed = this.mapEnabled && offer?.road?.done.includes(ACTS.at(-1)!.id)
+      if (offer && this.mapEnabled &&
+        (controls.pressed.up || ((completed || offer.road?.cursor) &&
+          (controls.pressed.a || controls.pressed.start)))) {
+        this.resumeFrom(offer)
+        this.showRoad(offer.road?.cursor ?? this.act.id)
+      } else if ((controls.pressed.a || controls.pressed.start) && offer) {
+        this.resumeFrom(offer)
+        this.offer = null
       } else if (controls.pressed.b) {
         this.offer = null
+        if (completed && offer) this.tier = Math.min(MAX_TIER, offer.tier + 1)
+        this.road = readGhostRoadProgress(ACTS[0]!.id, null)
+        this.roadSeen = null
+        this.roadReveal.clear()
         this.startAct(0)
         if (this.mapEnabled) this.showRoad(this.act.id)
       }
@@ -1926,8 +1984,13 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     const stage = stageInfo(this.act.stage)
     if (!next) {
       this.won = true
-      // The clear unlocks the next New Game+ tier: a fresh run, harder, relics to find again.
-      this.save = {
+      // The cabinet preserves the completed map. New Game+ is an explicit reset.
+      // Non-map callers retain the legacy automatic New Game+ offer.
+      if (this.mapEnabled) {
+        this.keep()
+        this.road.cursor = this.act.id
+        if (this.save) this.save = { ...this.save, road: { ...this.road } }
+      } else this.save = {
         v: 1,
         act: ACTS[0]!.id,
         road: {
@@ -2586,10 +2649,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       g.lineWidth = open.has(path) ? 3 : 1
       g.beginPath()
       g.moveTo(from.x, from.y)
-      g.lineTo(
-        to?.x ?? (path.warp === 'up' ? from.x : W - 12),
-        to?.y ?? (path.warp === 'up' ? 48 : from.y),
-      )
+      const tx = to?.x ?? (path.warp === 'up' ? from.x : W - 12)
+      const ty = to?.y ?? (path.warp === 'up' ? 48 : from.y)
+      const reveal = this.roadReveal.has(path)
+        ? Math.min(1, (this.tick - this.roadRevealTick) / 36)
+        : 1
+      g.lineTo(from.x + (tx - from.x) * reveal, from.y + (ty - from.y) * reveal)
       g.stroke()
       if (path.warp === 'up')
         drawText(g, '↑', from.x, 48, { align: 'center', color: '#f5c56b' })
@@ -2668,7 +2733,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       align: 'center',
       color: '#dbeafe',
     })
-    drawText(g, 'ARROWS WALK   B RESUME', W / 2, 218, {
+    drawText(g, 'ARROWS WALK  B RESUME  START WORLD', W / 2, 218, {
       align: 'center',
       color: '#6fc9a1',
     })

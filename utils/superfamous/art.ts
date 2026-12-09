@@ -125,9 +125,7 @@ export function sfPilotFormArtKey(
     return Object.hasOwn(SF_FORM_ART_IDS, key) ? key : null
   }
   if (identity !== 'accident-fire') return null
-  return form === 3
-    ? `form-accident-fire-3-${side}`
-    : 'form-accident-fire-1'
+  return form === 3 ? `form-accident-fire-3-${side}` : 'form-accident-fire-1'
 }
 
 export type SfArtKey =

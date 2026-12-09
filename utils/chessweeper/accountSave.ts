@@ -74,7 +74,7 @@ function profile(p: Obj) {
       if (
         !row ||
         !endings.has(String(row.world) + ':' + String(row.ending)) ||
-        !['win', 'loss'].includes(String(row.type)) ||
+        !['win', 'loss', 'draw'].includes(String(row.type)) ||
         !integer(row.at, 0, Number.MAX_SAFE_INTEGER)
       )
         return []

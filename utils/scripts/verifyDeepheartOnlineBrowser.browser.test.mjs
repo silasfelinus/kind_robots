@@ -21,7 +21,9 @@ const entry = [
   "import { onlineMatchService } from '~/server/utils/onlineMatchService'",
   "import { DEEPHEART_COMPETITIVE_RULES, DEEPHEART_V6_COMPETITIVE_RULES } from '~/utils/deepheart/deckbuilding/competitiveDelve'",
   "import { dungeonRewardFixture } from '~/utils/scripts/deepheartDungeonFixture'",
-  "const rules = location.search.includes('reward=1') ? { ...DEEPHEART_V6_COMPETITIVE_RULES, create: dungeonRewardFixture } : location.search.includes('v6=1') ? DEEPHEART_V6_COMPETITIVE_RULES : DEEPHEART_COMPETITIVE_RULES",
+  "import { v6Deck } from '~/utils/deepheart/deckbuilding/v6Crew'",
+  "function merchantFixture(config) { const state = dungeonRewardFixture(config); const actor = DEEPHEART_V6_COMPETITIVE_RULES.activeSeats(state)[0]; const player = state.players.find(entry => entry.id === actor); state.stock[state.market[0]] = 1; player.deck = v6Deck.create(actor, config.seed, ['v6-blade', 'v6-purse', 'v6-ash-oracle', 'v6-rune-scribe', 'v6-old-buckler']); player.deck = v6Deck.grant(player.deck, [{ resource: 'gold', amount: 15 }, { resource: 'buys', amount: 1 }]); return state }",
+  "const rules = location.search.includes('merchant=1') ? { ...DEEPHEART_V6_COMPETITIVE_RULES, create: merchantFixture } : location.search.includes('reward=1') ? { ...DEEPHEART_V6_COMPETITIVE_RULES, create: dungeonRewardFixture } : location.search.includes('v6=1') ? DEEPHEART_V6_COMPETITIVE_RULES : DEEPHEART_COMPETITIVE_RULES",
   'const rows = new Map()',
   'const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list() { return [...rows.values()].map(row => structuredClone(row)) } }',
   'const service = onlineMatchService(store, () => rules)',
@@ -293,6 +295,83 @@ try {
         'end turn',
       )
       await page.screenshot({ path: path.join(out, width + '-v6-board.png') })
+      await page.goto('https://deepheart.test/?v6=1&merchant=1')
+      await page.getByRole('button', { name: 'Create expedition' }).click()
+      await page.getByRole('button', { name: 'Start match' }).click()
+      const market = page.getByTestId('dh-market-row')
+      const marketCards = market.getByRole('button')
+      const shopHand = page.getByTestId('dh-hand-row')
+      const shopActions = page.getByTestId('dh-v6-actions')
+      const shopMeters = page.getByTestId('dh-versus-meters')
+      const deckCount = (count) =>
+        page
+          .getByTestId('dh-v6-table')
+          .getByRole('heading', { name: 'Your hand · ' + count + '/15 cards' })
+          .waitFor()
+      const playCard = async (name, action) => {
+        await shopHand.getByRole('button', { name, exact: true }).click()
+        const control = shopActions.getByRole('button', { name: action })
+        await inside(control, name + ' ' + action)
+        await control.click()
+      }
+      const gold = async () =>
+        Number((await shopMeters.innerText()).match(/Gold\s+(\d+)/)[1])
+
+      await deckCount(5)
+      assert.equal(await marketCards.count(), 7)
+      for (const card of await marketCards.all()) {
+        await inside(card, 'merchant card')
+        assert.match(await card.innerText(), /\d+g/)
+      }
+      const finite = marketCards.first()
+      const finiteLabel = await finite.getAttribute('aria-label')
+      const basic = market.getByRole('button', {
+        name: 'Buy Crew Blade · 2 gold',
+        exact: true,
+      })
+      assert.ok(finiteLabel)
+      assert.equal(await finite.isEnabled(), true)
+      await page.screenshot({ path: path.join(out, width + '-merchant.png') })
+      await finite.click()
+      await deckCount(6)
+      await market
+        .getByRole('button', { name: finiteLabel, exact: true })
+        .waitFor({ state: 'hidden' })
+      assert.equal(await marketCards.count(), 7)
+      await basic.click()
+      await deckCount(7)
+      assert.equal(await basic.isDisabled(), true)
+      assert.match(await shopMeters.innerText(), /Buys 0/)
+
+      await playCard('Ash Oracle', 'Play')
+      await playCard('Rune Scribe', 'Play')
+      const beforeBurn = await gold()
+      await playCard('Old Buckler', 'Burn +1g')
+      await deckCount(6)
+      assert.equal(await gold(), beforeBurn + 1)
+      const beforeTrash = await gold()
+      await playCard('Crew Blade', 'Trash 1g')
+      await deckCount(5)
+      assert.equal(await gold(), beforeTrash - 1)
+      await shopHand.getByRole('button', { name: 'Crew Purse' }).click()
+      assert.equal(
+        await shopActions.getByRole('button', { name: 'Trash 1g' }).count(),
+        0,
+      )
+      const spellTrash = shopActions.getByRole('button', {
+        name: 'Spell trash',
+      })
+      await inside(spellTrash, 'free spell trash')
+      await spellTrash.click()
+      await deckCount(4)
+      assert.equal(await gold(), beforeTrash - 1)
+      await inside(
+        shopActions.getByRole('button', { name: 'End turn', exact: true }),
+        'merchant end turn',
+      )
+      await page.screenshot({
+        path: path.join(out, width + '-merchant-actions.png'),
+      })
       await page.goto('https://deepheart.test/?v6=1&reward=1')
       await page.getByRole('button', { name: 'Create expedition' }).click()
       await page.getByRole('button', { name: 'Start match' }).click()

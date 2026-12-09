@@ -15,7 +15,7 @@ export interface SfDiscoveryChoice {
   source: string
   text: string
 }
-function liveSlots() {
+export function sfExecutableSignatures() {
   const entries = [
     ...SF_LIVE_POWERS.map(({ identity, level }) => ({ identity, tier: level })),
     ...SF_BID_POWERS.map(({ identity, tier }) => ({ identity, tier })),
@@ -48,7 +48,7 @@ export function sfDiscoveryOptions(
   // Offer all currently executable eligible signatures. No random draw
   // changes the match RNG, and adding more implemented powers later does
   // not remove the eligibility of choices already recorded in a journal.
-  return liveSlots()
+  return sfExecutableSignatures()
     .filter(({ identity, tier }) =>
       sfCanBorrowSignature(match, seat, identity, tier),
     )

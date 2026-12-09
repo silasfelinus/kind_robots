@@ -246,7 +246,12 @@
               Ready
             </button>
           </div>
-          <div v-else class="chaos-board" aria-label="Chess board">
+          <div
+            v-else
+            class="chaos-board"
+            :style="settings.style"
+            aria-label="Chess board"
+          >
             <button
               v-for="square in preview.squares"
               :key="square"
@@ -263,8 +268,12 @@
               :disabled="preview.cpuTurn || Boolean(preview.game.result)"
               @click="preview.select(square)"
             >
-              <span>{{ glyphs[preview.game.position.b[square] ?? '.'] }}</span>
-              <small>{{ squareName(square) }}</small>
+              <span>{{
+                settings.piece(preview.game.position.b[square] ?? '.', glyphs)
+              }}</span>
+              <small v-if="settings.preferences.coordinates">{{
+                squareName(square)
+              }}</small>
             </button>
           </div>
         </div>
@@ -413,6 +422,50 @@
           <p class="text-lg font-bold">Local play settings</p>
           <GameHeaderPin />
           <label class="flex items-center justify-between gap-2">
+            Board skin
+            <select
+              v-model="settings.preferences.board"
+              class="select select-sm"
+              @change="settings.save()"
+            >
+              <option value="ashen">Ashen</option>
+              <option value="sugarbomb">Sugarbomb</option>
+              <option value="jackpot">Jackpot</option>
+              <option value="contrast">High contrast</option>
+            </select>
+          </label>
+          <label class="flex items-center justify-between gap-2">
+            Piece style
+            <select
+              v-model="settings.preferences.pieces"
+              class="select select-sm"
+              @change="settings.save()"
+            >
+              <option value="classic">Chess symbols</option>
+              <option value="letters">
+                Letter notation (uppercase White, lowercase Black)
+              </option>
+            </select>
+          </label>
+          <label class="flex items-center justify-between gap-2">
+            Show square coordinates
+            <input
+              v-model="settings.preferences.coordinates"
+              type="checkbox"
+              class="toggle"
+              @change="settings.save()"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-2">
+            Larger pieces
+            <input
+              v-model="settings.preferences.largePieces"
+              type="checkbox"
+              class="toggle"
+              @change="settings.save()"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-2">
             Rotate Classic / Chess960 boards
             <input v-model="preview.rotate" type="checkbox" class="toggle" />
           </label>
@@ -445,6 +498,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { computed, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
@@ -455,6 +509,7 @@ import { moveKey } from '~/utils/checkmateChaos/chess'
 import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const user = useUserStore()
+const settings = useCheckmateChaosSettingsStore()
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
 const story = useCheckmateChaosStoryStore()
@@ -725,7 +780,7 @@ function squareLabel(square: number) {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(8, minmax(0, 1fr));
-  border: 3px solid #b68f53;
+  border: 3px solid var(--chaos-edge, #b68f53);
   box-shadow: 0 0 30px #0008;
 }
 .chaos-handoff {
@@ -738,20 +793,23 @@ function squareLabel(square: number) {
   position: relative;
   display: grid;
   place-items: center;
-  color: #171221;
-  background: #eedcb9;
+  color: var(--chaos-ink, #171221);
+  background: var(--chaos-light, #eedcb9);
   font-family: 'Arial Unicode MS', serif;
-  font-size: min(9cqw, 9cqh);
+  font-size: min(
+    calc(var(--chaos-piece-size, 9) * 1cqw),
+    calc(var(--chaos-piece-size, 9) * 1cqh)
+  );
   line-height: 1;
 }
 .chaos-square.chaos-dark {
-  background: #9a7d88;
+  background: var(--chaos-dark, #9a7d88);
 }
 .chaos-square.chaos-selected {
-  box-shadow: inset 0 0 0 4px #f3c44d;
+  box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);
 }
 .chaos-square.chaos-target {
-  box-shadow: inset 0 0 0 3px #288b70;
+  box-shadow: inset 0 0 0 3px var(--chaos-target, #288b70);
 }
 .chaos-square small {
   position: absolute;

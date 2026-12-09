@@ -65,7 +65,11 @@
       class="story-layout min-h-0 flex-1"
     >
       <div class="story-board-wrap">
-        <div class="story-board" aria-label="Chess challenge board">
+        <div
+          class="story-board"
+          :style="settings.style"
+          aria-label="Chess challenge board"
+        >
           <button
             v-for="square in play.squares"
             :key="square"
@@ -82,8 +86,12 @@
             :disabled="play.cpuTurn || Boolean(play.current.result)"
             @click="play.selectSquare(square)"
           >
-            <span>{{ glyphs[play.position.b[square] ?? '.'] }}</span>
-            <small>{{ squareName(square) }}</small>
+            <span>{{
+              settings.piece(play.position.b[square] ?? '.', glyphs)
+            }}</span>
+            <small v-if="settings.preferences.coordinates">{{
+              squareName(square)
+            }}</small>
           </button>
         </div>
       </div>
@@ -256,6 +264,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
@@ -266,6 +275,7 @@ import { moveKey } from '~/utils/checkmateChaos/chess'
 import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const play = useCheckmateChaosStoryStore()
+const settings = useCheckmateChaosSettingsStore()
 const art = useCheckmateChaosArtStore()
 const encounterArt = (id: string) =>
   art.source('/images/checkmate-chaos/encounters/' + id + '.webp')
@@ -426,26 +436,29 @@ onBeforeUnmount(() => play.cancelCpu())
   aspect-ratio: 1;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(8, minmax(0, 1fr));
-  border: 3px solid #b68f53;
+  border: 3px solid var(--chaos-edge, #b68f53);
 }
 .story-square {
   position: relative;
   display: grid;
   place-items: center;
-  color: #171221;
-  background: #eedcb9;
+  color: var(--chaos-ink, #171221);
+  background: var(--chaos-light, #eedcb9);
   font-family: 'Arial Unicode MS', serif;
-  font-size: min(9cqw, 9cqh);
+  font-size: min(
+    calc(var(--chaos-piece-size, 9) * 1cqw),
+    calc(var(--chaos-piece-size, 9) * 1cqh)
+  );
   line-height: 1;
 }
 .story-dark {
-  background: #9a7d88;
+  background: var(--chaos-dark, #9a7d88);
 }
 .story-selected {
-  box-shadow: inset 0 0 0 4px #f3c44d;
+  box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);
 }
 .story-target {
-  box-shadow: inset 0 0 0 3px #288b70;
+  box-shadow: inset 0 0 0 3px var(--chaos-target, #288b70);
 }
 .story-square small {
   position: absolute;

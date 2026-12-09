@@ -89,6 +89,15 @@ const bundle = await build({
           loader: 'ts',
         }))
         builder.onResolve(
+          { filter: /^~\/stores\/userStore$/ },
+          ({ path: name }) => ({ path: name, namespace: 'guest-fixture' }),
+        )
+        builder.onLoad({ filter: /.*/, namespace: 'guest-fixture' }, () => ({
+          contents:
+            'export function useUserStore() { return { authenticatedUserId: null } }',
+          loader: 'ts',
+        }))
+        builder.onResolve(
           { filter: /^[@~]\// },
           ({ path: name, kind, importer }) =>
             builder.resolve('./' + name.slice(2), {

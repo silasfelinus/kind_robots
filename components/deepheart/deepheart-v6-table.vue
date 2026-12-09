@@ -177,7 +177,9 @@
           :disabled="disabled"
           @click="send('trash', upgrade)"
         >
-          {{ board.own?.freeTrash ? 'Free trash selected' : 'Trash selected 1g' }}
+          {{
+            board.own?.freeTrash ? 'Free trash selected' : 'Trash selected 1g'
+          }}
         </button>
         <button
           class="end-turn"
@@ -230,8 +232,7 @@ const manageCards = computed(
   () =>
     props.board.own?.collection.filter(
       (card) =>
-        legal('evolve', card.id) ||
-        (fullDeck.value && legal('trash', card.id)),
+        legal('evolve', card.id) || (fullDeck.value && legal('trash', card.id)),
     ) ?? [],
 )
 watch(manageCards, (cards) => {

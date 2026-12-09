@@ -381,8 +381,7 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
       .playable(cards)
       .map((id) => ({ type: 'play', id }))
     const size = deckSize(cards)
-    const trashTargets =
-      size >= capacity ? ownedCards(cards) : cards.zones.hand
+    const trashTargets = size >= capacity ? ownedCards(cards) : cards.zones.hand
     const canTrash =
       size > 1 &&
       ((!player.trashedThisTurn && cards.gold >= 1) ||

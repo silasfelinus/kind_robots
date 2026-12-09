@@ -97,7 +97,7 @@ const LAYOUT: Record<string, [number, number]> = {
   // World 3: Lantern Orchard
   'w3-start': [80, 222],
   '3-1': [110, 160],
-  '3-b': [185, 135],
+  '3-b': [135, 85],
   '3-2': [180, 205],
   '3-c': [440, 140],
   '3-h': [230, 165],

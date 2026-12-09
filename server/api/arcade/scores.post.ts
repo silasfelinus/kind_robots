@@ -10,6 +10,7 @@ import { createError, defineEventHandler, getRequestIP, readBody } from 'h3'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { getOptionalApiUser } from '../../utils/authGuard'
+import { scoreAccountMatches } from '~/utils/arcade/leaderboard'
 import {
   enforceArcadeScoreRateLimit,
   parseArcadeSubmission,
@@ -19,7 +20,8 @@ import {
 export default defineEventHandler(async (event) => {
   let response
   try {
-    const parsed = parseArcadeSubmission(await readBody(event))
+    const body = await readBody<{ expectedAccountId?: unknown }>(event)
+    const parsed = parseArcadeSubmission(body)
     if (!parsed.ok) {
       throw createError({ statusCode: 400, message: parsed.message })
     }
@@ -27,6 +29,12 @@ export default defineEventHandler(async (event) => {
       getRequestIP(event, { xForwardedFor: true }) || 'unknown',
     )
     const auth = await getOptionalApiUser(event).catch(() => null)
+    if (!scoreAccountMatches(body?.expectedAccountId, auth?.user.id ?? null)) {
+      throw createError({
+        statusCode: 401,
+        message: 'Refresh the original player account before uploading.',
+      })
+    }
     const { game, initials, score, level } = parsed.value
     const row = await prisma.arcadeScore.create({
       data: {

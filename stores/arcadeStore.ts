@@ -41,6 +41,7 @@ import {
 import {
   enqueuePending,
   PENDING_FLUSH_BATCH,
+  pendingScoreStorageKey,
   sanitizePending,
   shouldRetryScore,
   type HallOfFameEntry,
@@ -124,7 +125,6 @@ const DEFAULT_RENDER_STYLE: RenderStyle = 'hd'
 const BOARD_SIZE = 10
 const LOCAL_KEY = (game: string) => `kr-arcade-local-${game}`
 const PREFS_KEY = 'kr-arcade-prefs'
-const PENDING_KEY = 'kr-arcade-pending'
 const SPECTRUM_SLUG = 'superkate-spectrum'
 const SPECTRUM_OWNER = 'kr-arcade-spectrum-owner'
 const SPECTRUM_SCOPED = (owner: string) => `kr-spectrum-save-${owner}`
@@ -216,22 +216,33 @@ function writeLocal(game: string, rows: ArcadeBoardEntry[]) {
   }
 }
 
-function readPending(): PendingArcadeScore[] {
+function readPending(owner: number | null): PendingArcadeScore[] {
   try {
     return sanitizePending(
-      JSON.parse(localStorage.getItem(PENDING_KEY) ?? '[]'),
+      JSON.parse(localStorage.getItem(pendingScoreStorageKey(owner)) ?? '[]'),
     )
   } catch {
     return []
   }
 }
 
-function writePending(rows: PendingArcadeScore[]) {
+function writePending(owner: number | null, rows: PendingArcadeScore[]) {
+  const key = pendingScoreStorageKey(owner)
   try {
-    if (rows.length) localStorage.setItem(PENDING_KEY, JSON.stringify(rows))
-    else localStorage.removeItem(PENDING_KEY)
+    if (rows.length) localStorage.setItem(key, JSON.stringify(rows))
+    else localStorage.removeItem(key)
   } catch {
     // Blocked storage: the score stays on this visit's board only.
+  }
+}
+
+function scoreRequestOwner() {
+  const user = useUserStore()
+  const owner = user.authenticatedUserId ?? null
+  const token = owner === null ? '' : user.token || user.user?.token || ''
+  return {
+    owner,
+    headers: { Authorization: token ? `Bearer ${token}` : '' },
   }
 }
 
@@ -431,37 +442,48 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
   /** Scores waiting in this browser to reach the global board. */
   const pendingCount = ref(0)
   const hallOfFame = ref<HallOfFameEntry[]>([])
-  let flushing = false
+  const flushing = new Set<number | null>()
 
   /**
-   * Upload scores that could not reach the server earlier. Stops at the first
-   * one the server still can't take; drops any it rejects outright.
+   * Upload only the current player's queue. Retain scores when credentials
+   * need refreshing, and never write an old snapshot over a new submission.
    */
   async function flushPending() {
-    if (flushing) return
-    flushing = true
+    const { owner, headers } = scoreRequestOwner()
+    pendingCount.value = readPending(owner).length
+    if (flushing.has(owner)) return
+    flushing.add(owner)
     try {
-      let queue = readPending()
-      for (const entry of queue.slice(0, PENDING_FLUSH_BATCH)) {
+      for (const entry of readPending(owner).slice(0, PENDING_FLUSH_BATCH)) {
+        if (scoreRequestOwner().owner !== owner) break
         const res = await performFetch<{ id: number; rank: number }>(
           '/api/arcade/scores',
           {
             method: 'POST',
+            headers,
             body: JSON.stringify({
               game: entry.game,
               initials: entry.initials,
               score: entry.score,
               level: entry.level,
+              expectedAccountId: owner,
             }),
           },
         )
-        if (!res.success && shouldRetryScore(res.status)) break
-        queue = queue.filter((row) => row.id !== entry.id)
-        writePending(queue)
+        if (
+          !res.success &&
+          (res.status === 401 || shouldRetryScore(res.status))
+        )
+          break
+        writePending(
+          owner,
+          readPending(owner).filter((row) => row.id !== entry.id),
+        )
       }
-      pendingCount.value = queue.length
     } finally {
-      flushing = false
+      flushing.delete(owner)
+      if (scoreRequestOwner().owner === owner)
+        pendingCount.value = readPending(owner).length
     }
   }
 
@@ -1057,7 +1079,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       for (const [game, level] of Object.entries(prefs.difficulties))
         if (ARCADE_DIFFICULTIES.includes(level))
           difficulties.value[game] = level
-    pendingCount.value = readPending().length
+    pendingCount.value = readPending(scoreRequestOwner().owner).length
     if (pendingCount.value) void flushPending()
   }
 
@@ -1294,26 +1316,33 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     score: number
     level: number
   }) {
+    const { owner, headers } = scoreRequestOwner()
     const createdAt = new Date().toISOString()
     const res = await performFetch<{ id: number; rank: number }>(
       '/api/arcade/scores',
-      { method: 'POST', body: JSON.stringify(entry) },
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ ...entry, expectedAccountId: owner }),
+      },
     )
     if (res.success && res.data) {
       lastSubmittedId.value = res.data.id
-      if (pendingCount.value) void flushPending()
+      if (scoreRequestOwner().owner === owner && readPending(owner).length)
+        void flushPending()
     } else {
       // Keep it locally (negative ids never collide with server rows), and
       // queue it for the global board unless the server rejected it outright.
       const id = -Date.now()
-      if (shouldRetryScore(res.status)) {
-        const queue = enqueuePending(readPending(), {
+      if (res.status === 401 || shouldRetryScore(res.status)) {
+        const queue = enqueuePending(readPending(owner), {
           id,
           createdAt,
           ...entry,
         })
-        writePending(queue)
-        pendingCount.value = queue.length
+        writePending(owner, queue)
+        if (scoreRequestOwner().owner === owner)
+          pendingCount.value = queue.length
       }
       writeLocal(
         entry.game,

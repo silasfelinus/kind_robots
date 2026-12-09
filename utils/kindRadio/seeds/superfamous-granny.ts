@@ -9,8 +9,10 @@ export const grannySeeds: RadioEntrySeed[] = [
     title: 'Tea Before the Tremor',
     artist: 'Agnes and the Quiet Hours',
     genre: 'Easy listening bossa nova',
-    styleTags: 'soft nylon guitar, upright bass, brushed percussion, gentle flute, mature warm vocal',
-    pitch: "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
+    styleTags:
+      'soft nylon guitar, upright bass, brushed percussion, gentle flute, mature warm vocal',
+    pitch:
+      "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
     song: {
       bpm: 92,
       durationSec: 250,
@@ -63,8 +65,10 @@ export const grannySeeds: RadioEntrySeed[] = [
     title: 'A Very Sensible Hat',
     artist: 'The Safety Committee',
     genre: 'Lounge swing',
-    styleTags: 'brush drums, muted trumpet, jaunty piano, upright bass, light ensemble vocals',
-    pitch: "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
+    styleTags:
+      'brush drums, muted trumpet, jaunty piano, upright bass, light ensemble vocals',
+    pitch:
+      "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
     song: {
       bpm: 108,
       durationSec: 250,
@@ -117,8 +121,10 @@ export const grannySeeds: RadioEntrySeed[] = [
     title: 'Knit One, Purl Two',
     artist: 'The Stitch Society',
     genre: 'Gentle chamber pop',
-    styleTags: 'pizzicato strings, warm piano, mellow clarinet, delicate brushes, close harmonies',
-    pitch: "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
+    styleTags:
+      'pizzicato strings, warm piano, mellow clarinet, delicate brushes, close harmonies',
+    pitch:
+      "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
     song: {
       bpm: 84,
       durationSec: 250,
@@ -171,8 +177,10 @@ export const grannySeeds: RadioEntrySeed[] = [
     title: 'Do Not Disturb the Biscuits',
     artist: 'The Safety Committee',
     genre: 'Novelty swing',
-    styleTags: 'vibraphone, walking bass, playful clarinet, brushed drums, deadpan lead',
-    pitch: "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
+    styleTags:
+      'vibraphone, walking bass, playful clarinet, brushed drums, deadpan lead',
+    pitch:
+      "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
     song: {
       bpm: 112,
       durationSec: 250,
@@ -225,8 +233,10 @@ export const grannySeeds: RadioEntrySeed[] = [
     title: 'The Years I Kept',
     artist: 'Agnes',
     genre: 'Orchestral easy listening ballad',
-    styleTags: 'soft strings, piano, restrained brass, brushed snare, expressive mature vocal',
-    pitch: "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
+    styleTags:
+      'soft strings, piano, restrained brass, brushed snare, expressive mature vocal',
+    pitch:
+      "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
     song: {
       bpm: 76,
       durationSec: 250,
@@ -279,8 +289,10 @@ export const grannySeeds: RadioEntrySeed[] = [
     title: 'Emergency Cardigan',
     artist: 'The Stitch Society',
     genre: 'Retro soft pop',
-    styleTags: 'warm organ, light electric guitar, soft bass, brushed percussion, cheerful duet',
-    pitch: "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
+    styleTags:
+      'warm organ, light electric guitar, soft bass, brushed percussion, cheerful duet',
+    pitch:
+      "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
     song: {
       bpm: 100,
       durationSec: 250,
@@ -333,8 +345,10 @@ export const grannySeeds: RadioEntrySeed[] = [
     title: 'The Rug Remains',
     artist: 'The Quiet Hours',
     genre: 'Light instrumental-led jazz pop',
-    styleTags: 'mellow electric piano, jazz guitar, upright bass, brushed drums, sparse vocal',
-    pitch: "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
+    styleTags:
+      'mellow electric piano, jazz guitar, upright bass, brushed drums, sparse vocal',
+    pitch:
+      "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
     song: {
       bpm: 94,
       durationSec: 250,
@@ -387,8 +401,10 @@ export const grannySeeds: RadioEntrySeed[] = [
     title: 'Nothing Wrong With Rest',
     artist: 'Agnes and the Quiet Hours',
     genre: 'Warm closing-time ballad',
-    styleTags: 'gentle piano, soft strings, brushed percussion, warm layered vocals',
-    pitch: "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
+    styleTags:
+      'gentle piano, soft strings, brushed percussion, warm layered vocals',
+    pitch:
+      "Original Risk-Free Hour easy-listening programming: ordinary domestic comforts meet Agnes's fictional invulnerability, with warm humor and no dangerous stunt instructions.",
     song: {
       bpm: 72,
       durationSec: 250,
@@ -443,7 +459,8 @@ export const grannySeeds: RadioEntrySeed[] = [
     artist: 'Agnes',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Ordinary safe housekeeping advice; fictional invulnerability is not shared by listeners.',
+    pitch:
+      'Ordinary safe housekeeping advice; fictional invulnerability is not shared by listeners.',
     segment: {
       script: [
         {
@@ -506,7 +523,8 @@ export const grannySeeds: RadioEntrySeed[] = [
     artist: 'Agnes',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Imaginary minor studio catastrophe; no real emergency or claim of invulnerability for others.',
+    pitch:
+      'Imaginary minor studio catastrophe; no real emergency or claim of invulnerability for others.',
     segment: {
       script: [
         {
@@ -540,7 +558,8 @@ export const grannySeeds: RadioEntrySeed[] = [
     artist: 'Agnes',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Remy and Agnes discuss a safe hobby without committing to a hero or villain outcome.',
+    pitch:
+      'Remy and Agnes discuss a safe hobby without committing to a hero or villain outcome.',
     segment: {
       script: [
         {
@@ -572,7 +591,8 @@ export const grannySeeds: RadioEntrySeed[] = [
     artist: 'Agnes',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional clothing advertisement, not a product offer or protective equipment.',
+    pitch:
+      'Fictional clothing advertisement, not a product offer or protective equipment.',
     segment: {
       script: [
         {

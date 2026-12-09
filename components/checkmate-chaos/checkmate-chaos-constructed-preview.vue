@@ -263,7 +263,10 @@
           Three public cards. Play one or skip.
         </p>
         <template v-else>
-          <label v-if="preview.runAccount !== null" class="flex items-center gap-2">
+          <label
+            v-if="preview.runAccount !== null"
+            class="flex items-center gap-2"
+          >
             <input
               v-model="preview.useDraft"
               type="checkbox"
@@ -300,8 +303,17 @@
             />
           </label>
           <template v-else>
-            <p class="text-sm opacity-70">{{ preview.runAccount === null ? 'Guest practice · starter decks only; no account rewards.' : 'Choose saved or starter decks.' }}</p>
-            <label v-if="preview.runAccount !== null" class="flex items-center justify-between gap-2">
+            <p class="text-sm opacity-70">
+              {{
+                preview.runAccount === null
+                  ? 'Guest practice · starter decks only; no account rewards.'
+                  : 'Choose saved or starter decks.'
+              }}
+            </p>
+            <label
+              v-if="preview.runAccount !== null"
+              class="flex items-center justify-between gap-2"
+            >
               White saved deck
               <select
                 v-model="preview.savedWhiteDeck"
@@ -408,9 +420,9 @@
       <p class="text-xl font-bold">Pass to {{ side }}</p>
       <p class="text-sm">The next hand stays hidden until you are ready.</p>
       <button
+        ref="handoffReady"
         type="button"
         class="btn btn-primary"
-        ref="handoffReady"
         @click="preview.handoff = false"
       >
         Ready
@@ -712,7 +724,7 @@ const emit = defineEmits<{
 const preview = useCheckmateChaosConstructedPreviewStore()
 const settings = useCheckmateChaosSettingsStore()
 const handoffReady = ref<HTMLButtonElement | null>(null)
-watch(handoffReady, button => button?.focus(), { flush: 'post' })
+watch(handoffReady, (button) => button?.focus(), { flush: 'post' })
 const art = useCheckmateChaosArtStore()
 const routes = ['safe', 'bold'] as const
 const upgradeIndex = ref<number | null>(null)

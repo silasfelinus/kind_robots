@@ -119,7 +119,21 @@ assert.throws(() =>
   ),
 )
 assert.ok(guestJournalAllowed(saved.journal))
-assert.equal(guestJournalAllowed({ version: 1, mode: 'constructed', config: { ...constructed, decks: { 1: [...constructed.decks[1]].reverse(), [-1]: constructed.decks[-1] } }, commands: [] }), false)
+assert.equal(
+  guestJournalAllowed({
+    version: 1,
+    mode: 'constructed',
+    config: {
+      ...constructed,
+      decks: {
+        1: [...constructed.decks[1]].reverse(),
+        [-1]: constructed.decks[-1],
+      },
+    },
+    commands: [],
+  }),
+  false,
+)
 assert.notEqual(localMatchKey(21, 'cards'), localMatchKey(22, 'cards'))
 assert.equal(localMatchKey(10, 'cards'), localMatchKey(null, 'cards'))
 assert.throws(() =>

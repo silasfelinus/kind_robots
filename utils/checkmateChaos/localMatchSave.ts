@@ -49,9 +49,13 @@ export function localMatchKey(
 
 export function guestJournalAllowed(journal: LocalJournal) {
   if (journal.mode !== 'constructed') return true
-  return ([1, -1] as const).every(side => STARTER_DECKS.some(deck =>
-    JSON.stringify(deck.cards) === JSON.stringify(journal.config.decks[side])
-  ))
+  return ([1, -1] as const).every((side) =>
+    STARTER_DECKS.some(
+      (deck) =>
+        JSON.stringify(deck.cards) ===
+        JSON.stringify(journal.config.decks[side]),
+    ),
+  )
 }
 export function replayLocal(journal: LocalJournal) {
   if (journal.version !== 1) throw Error('Unsupported local version')

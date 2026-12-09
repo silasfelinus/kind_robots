@@ -31,7 +31,7 @@ const entry = [
   "const guestFixture = new URLSearchParams(location.search).has('guest-fixture')",
   'const user = reactive({ authenticatedUserId: guestFixture ? 10 : 21, isAdmin: !guestFixture, async initialize() {} })',
   'window.__user = user',
-  "window.__guestRequests = []",
+  'window.__guestRequests = []',
   "window.__request = async (url, options = {}) => { if (guestFixture) window.__guestRequests.push(url); if (url.endsWith('/preview-art')) return {}; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.endsWith('/admin-review')) { const response = await fetch('/fixture-review', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
   'const pinia = createPinia()',
   "const app = createApp(guestFixture ? { render: () => h('main', { class: 'flex h-full min-h-0 flex-col overflow-hidden' }, [h(Constructed)]) } : Launcher)",
@@ -697,12 +697,22 @@ try {
       assert.equal(await mode('roguelite').count(), 0)
       // Mount the actual local component as a guest in the fixture, without
       // exposing the private production launcher or bypassing its admin gate.
-      await page.evaluate(() => localStorage.setItem('kr-checkmate-local-v1:21:cards', 'account-only sentinel'))
+      await page.evaluate(() =>
+        localStorage.setItem(
+          'kr-checkmate-local-v1:21:cards',
+          'account-only sentinel',
+        ),
+      )
       await page.goto('https://checkmate.test/?guest-fixture=1')
-      await page.getByText('Guest practice · starter decks only; no account rewards.').waitFor()
+      await page
+        .getByText('Guest practice · starter decks only; no account rewards.')
+        .waitFor()
       assert.equal(await page.getByLabel('White saved deck').count(), 0)
       assert.equal(await page.getByLabel('Black saved deck').count(), 0)
-      assert.equal(await page.getByLabel('Draft from identical private pools').count(), 0)
+      assert.equal(
+        await page.getByLabel('Draft from identical private pools').count(),
+        0,
+      )
       assert.equal(await button('Play a friend online').count(), 0)
       await page.evaluate(() => window.__guestStarter())
       await button('Start match').click()
@@ -711,9 +721,19 @@ try {
       const handoff = page.getByTestId('chaos-private-handoff')
       await handoff.waitFor()
       assert.equal(await page.getByTestId('chaos-primary-hand').count(), 0)
-      assert.equal(await handoff.getByRole('button', { name: 'Ready' }).evaluate(el => document.activeElement === el), true)
-      const guestSave = await page.evaluate(() => JSON.parse(localStorage.getItem('kr-checkmate-local-v1:guest:cards')))
-      assert.deepEqual(Object.values(guestSave.journal.config.decks), await page.evaluate(() => window.__guestDecks()))
+      assert.equal(
+        await handoff
+          .getByRole('button', { name: 'Ready' })
+          .evaluate((el) => document.activeElement === el),
+        true,
+      )
+      const guestSave = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem('kr-checkmate-local-v1:guest:cards')),
+      )
+      assert.deepEqual(
+        Object.values(guestSave.journal.config.decks),
+        await page.evaluate(() => window.__guestDecks()),
+      )
       await page.reload()
       await handoff.waitFor()
       assert.equal(await page.getByTestId('chaos-primary-hand').count(), 0)
@@ -724,15 +744,43 @@ try {
       await move('e2', 'e4')
       await page.reload()
       await boardFits('.constructed-board')
-      assert.equal(await page.getByLabel('Public cards', { exact: true }).count(), 1)
-      assert.equal(await page.evaluate(() => localStorage.getItem('kr-checkmate-local-v1:21:cards')), 'account-only sentinel')
-      assert.ok(await page.evaluate(() => window.__guestRequests.every(url => !url.includes('/collection') && !url.includes('/game-saves/') && !url.includes('/online-matches'))))
+      assert.equal(
+        await page.getByLabel('Public cards', { exact: true }).count(),
+        1,
+      )
+      assert.equal(
+        await page.evaluate(() =>
+          localStorage.getItem('kr-checkmate-local-v1:21:cards'),
+        ),
+        'account-only sentinel',
+      )
+      assert.ok(
+        await page.evaluate(() =>
+          window.__guestRequests.every(
+            (url) =>
+              !url.includes('/collection') &&
+              !url.includes('/game-saves/') &&
+              !url.includes('/online-matches'),
+          ),
+        ),
+      )
       for (const format of ['classic', '960']) {
-        assert.equal(await page.evaluate(mode => window.__guestClassic(mode), format), true)
+        assert.equal(
+          await page.evaluate((mode) => window.__guestClassic(mode), format),
+          true,
+        )
         await page.reload()
-        assert.deepEqual(await page.evaluate(() => window.__guestClassicState()), { mode: format, handoff: true, turn: -1 })
+        assert.deepEqual(
+          await page.evaluate(() => window.__guestClassicState()),
+          { mode: format, handoff: true, turn: -1 },
+        )
       }
-      console.log(width + 'x' + height + ': guest starter isolation, focused concealed handoff, four-format resume, no account mutation')
+      console.log(
+        width +
+          'x' +
+          height +
+          ': guest starter isolation, focused concealed handoff, four-format resume, no account mutation',
+      )
       assert.deepEqual(errors, [])
       assert.ok(
         await page.evaluate(

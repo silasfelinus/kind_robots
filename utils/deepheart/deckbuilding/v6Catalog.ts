@@ -281,7 +281,8 @@ export const V6_MERCHANT: V6Card[] = merchantRows.map(
 
 export function v6SpecialText(card: V6Card | undefined): string {
   if (card?.spell === 'repeat') return 'Repeat the next played card this turn'
-  if (card?.spell === 'trash') return 'Trash one card from hand for free this turn'
+  if (card?.spell === 'trash')
+    return 'Trash one card from hand for free this turn'
   return ''
 }
 

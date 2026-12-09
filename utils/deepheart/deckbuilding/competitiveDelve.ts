@@ -850,8 +850,17 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
     if (!own) return 0
     if (action.type === 'spell-trash') {
       const card = own.hand.find((entry) => entry.id === action.id)!
-      const strength = v6Deck.face(card).effects.reduce((sum, effect) => sum + effect.amount, 0)
-      return kindOf(card.family) === 'curse' ? 60 : own.collection.length >= V6_DECK_CAP && !trophyRenown(card.family) && !(v6Card(card.family)?.renown) && strength <= 3 ? 48 - strength : -1
+      const strength = v6Deck
+        .face(card)
+        .effects.reduce((sum, effect) => sum + effect.amount, 0)
+      return kindOf(card.family) === 'curse'
+        ? 60
+        : own.collection.length >= V6_DECK_CAP &&
+            !trophyRenown(card.family) &&
+            !v6Card(card.family)?.renown &&
+            strength <= 3
+          ? 48 - strength
+          : -1
     }
     if (action.type === 'trash' || action.type === 'burn') {
       const card = own.hand.find((entry) => entry.id === action.id)!

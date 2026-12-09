@@ -214,7 +214,13 @@ for (const seats of [2, 3, 4]) {
 }
 
 {
-  let deck = v6Deck.create('spell', 16, ['v6-ash-oracle', 'v6-blade', 'v6-purse', 'v6-rune-scribe', 'wound'])
+  let deck = v6Deck.create('spell', 16, [
+    'v6-ash-oracle',
+    'v6-blade',
+    'v6-purse',
+    'v6-rune-scribe',
+    'wound',
+  ])
   const play = (family: string) => {
     const card = deck.zones.hand.find((entry) => entry.family === family)!
     deck = playV6CrewCard(deck, card.id, [])
@@ -240,7 +246,11 @@ for (const seats of [2, 3, 4]) {
 }
 {
   let deck = v6Deck.create('expire', 3, ['v6-ash-oracle', 'v6-blade'])
-  deck = playV6CrewCard(deck, deck.zones.hand.find((card) => card.family === 'v6-ash-oracle')!.id, [])
+  deck = playV6CrewCard(
+    deck,
+    deck.zones.hand.find((card) => card.family === 'v6-ash-oracle')!.id,
+    [],
+  )
   deck = v6Deck.endTurn(deck)
   assert.equal(deck.spellRepeat, 0, 'unused charge expires')
 }

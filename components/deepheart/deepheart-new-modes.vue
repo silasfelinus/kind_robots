@@ -645,7 +645,11 @@ import {
   DELVE_MONSTERS,
   trophyRenown,
 } from '~/utils/deepheart/deckbuilding/delveCatalog'
-import { V6_CREW, V6_STAPLES, v6SpecialText } from '~/utils/deepheart/deckbuilding/v6Catalog'
+import {
+  V6_CREW,
+  V6_STAPLES,
+  v6SpecialText,
+} from '~/utils/deepheart/deckbuilding/v6Catalog'
 import {
   V6_CLASSES,
   v6Card,
@@ -887,7 +891,14 @@ const family = (id: string) =>
 const face = (id: string, tier: CardTier) => family(id).tiers[tier - 1]!
 const cardArt = (id: string, tier: CardTier) => art(face(id, tier).artKey)
 const effects = (id: string, tier: CardTier) =>
-  [...face(id, tier).effects.map((effect) => '+' + effect.amount + ' ' + effect.resource), v6SpecialText(v6Card(id))].filter(Boolean).join(' · ') || 'No effect'
+  [
+    ...face(id, tier).effects.map(
+      (effect) => '+' + effect.amount + ' ' + effect.resource,
+    ),
+    v6SpecialText(v6Card(id)),
+  ]
+    .filter(Boolean)
+    .join(' · ') || 'No effect'
 const monsterName = (id: string) =>
   DELVE_MONSTERS.find((entry) => entry.id === id)?.name ?? id
 const enemyImage = (id: string) => art('enemy:' + id) ?? art('boss-plate:' + id)
@@ -975,7 +986,13 @@ const choices = computed<Choice[]>(() => {
     }
     if (command.type === 'spell-trash') {
       const card = collection.value.find((entry) => entry.id === command.id)!
-      return cardChoice(command, card.family, card.tier, 'Spell trash ', 'Free · permanently remove')
+      return cardChoice(
+        command,
+        card.family,
+        card.tier,
+        'Spell trash ',
+        'Free · permanently remove',
+      )
     }
     if (command.type === 'trash' || command.type === 'burn') {
       const card = collection.value.find((entry) => entry.id === command.id)!

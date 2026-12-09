@@ -161,8 +161,10 @@ export function deckEngine(
     const cards = DECK_ZONES.flatMap((zone) => state.zones[zone])
     if (
       state.version !== DECK_RULES_VERSION ||
-      (state.spellRepeat !== undefined && (!options.spellEffects || !integer(state.spellRepeat, 1))) ||
-      (state.spellTrash !== undefined && (!options.spellEffects || !integer(state.spellTrash))) ||
+      (state.spellRepeat !== undefined &&
+        (!options.spellEffects || !integer(state.spellRepeat, 1))) ||
+      (state.spellTrash !== undefined &&
+        (!options.spellEffects || !integer(state.spellTrash))) ||
       !/^[a-zA-Z0-9_-]{1,64}$/.test(state.owner) ||
       !Number.isSafeInteger(state.rng) ||
       !Number.isSafeInteger(state.nextId) ||
@@ -269,7 +271,9 @@ export function deckEngine(
         for (const effect of face(card).effects) {
           if (effect.resource === 'draw') drawIntoHand(state, effect.amount)
           else
-            state[effect.resource] = clamp(state[effect.resource] + effect.amount)
+            state[effect.resource] = clamp(
+              state[effect.resource] + effect.amount,
+            )
         }
         if (special === 'trash')
           state.spellTrash = clamp((state.spellTrash ?? 0) + 1)
@@ -382,8 +386,11 @@ export function deckEngine(
     })
   }
   function spellTrash(previous: DeckState, id: string): DeckState {
-    if (!options.spellEffects || !previous.spellTrash ||
-      !previous.zones.hand.some((card) => card.id === id))
+    if (
+      !options.spellEffects ||
+      !previous.spellTrash ||
+      !previous.zones.hand.some((card) => card.id === id)
+    )
       throw new Error('No spell trash available.')
     const next = remove(previous, id)
     next.spellTrash = (next.spellTrash ?? 0) - 1

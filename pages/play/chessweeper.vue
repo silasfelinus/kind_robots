@@ -57,7 +57,10 @@
 </template>
 
 <script setup lang="ts">
-import { CHESSWEEPER_KEYS, readChessweeperCloudSave } from '~/utils/chessweeper/accountSave'
+import {
+  CHESSWEEPER_KEYS,
+  readChessweeperCloudSave,
+} from '~/utils/chessweeper/accountSave'
 import { useArcadeStore } from '~/stores/arcadeStore'
 import { useUserStore } from '~/stores/userStore'
 
@@ -72,7 +75,10 @@ let frameOwner: string | null = null
 const classic = computed(() => route.query.mode === 'classic')
 const frameSrc = computed(() =>
   classic.value
-    ? '/chessweeper/index.html?embedded=1' + (session.value ? '&accountSession=' + encodeURIComponent(session.value) : '')
+    ? '/chessweeper/index.html?embedded=1' +
+      (session.value
+        ? '&accountSession=' + encodeURIComponent(session.value)
+        : '')
     : '/chessweeper/triple.html',
 )
 const gameFrame = ref<HTMLIFrameElement | null>(null)
@@ -88,7 +94,8 @@ async function prepareFrame() {
   const current = owner()
   if (classic.value && current !== 'guest') {
     await arcade.syncCampaignSlots('chessweeper-triple')
-    if (!mounted || generation !== frameGeneration.value || current !== owner()) return
+    if (!mounted || generation !== frameGeneration.value || current !== owner())
+      return
     session.value = crypto.randomUUID()
     frameOwner = current
   }
@@ -97,13 +104,18 @@ async function prepareFrame() {
 
 function accountMessage(event: MessageEvent) {
   if (
-    !session.value || !frameOwner || frameOwner !== owner() ||
+    !session.value ||
+    !frameOwner ||
+    frameOwner !== owner() ||
     event.origin !== window.location.origin ||
     event.source !== gameFrame.value?.contentWindow ||
     event.data?.session !== session.value
-  ) return
+  )
+    return
   if (event.data.type === 'chessweeper:account-ready') {
-    const copies = Object.fromEntries(CHESSWEEPER_KEYS.map((key) => [key, arcade.saveFor(key) ?? null]))
+    const copies = Object.fromEntries(
+      CHESSWEEPER_KEYS.map((key) => [key, arcade.saveFor(key) ?? null]),
+    )
     gameFrame.value?.contentWindow?.postMessage(
       { type: 'chessweeper:account-init', session: session.value, copies },
       window.location.origin,
@@ -112,7 +124,10 @@ function accountMessage(event: MessageEvent) {
     const key = event.data.key
     if (typeof key !== 'string' || !CHESSWEEPER_KEYS.includes(key)) return
     const raw = event.data.save
-    const save = raw === null && key.startsWith('chessweeper-run-') ? null : readChessweeperCloudSave(key, raw)
+    const save =
+      raw === null && key.startsWith('chessweeper-run-')
+        ? null
+        : readChessweeperCloudSave(key, raw)
     if (save !== null || (raw === null && key.startsWith('chessweeper-run-')))
       arcade.recordSave(key, save)
   }
@@ -123,7 +138,9 @@ function reconnect() {
     void arcade.syncCampaignSlots('chessweeper-triple')
 }
 
-watch([classic, () => user.authenticatedUserId], () => void prepareFrame(), { flush: 'sync' })
+watch([classic, () => user.authenticatedUserId], () => void prepareFrame(), {
+  flush: 'sync',
+})
 watch(() => user.token, reconnect)
 onMounted(() => {
   mounted = true

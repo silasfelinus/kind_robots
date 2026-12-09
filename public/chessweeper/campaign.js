@@ -181,7 +181,9 @@
   let archive = {}
   function load() {
     try {
-      const stored = account ? account.readCampaign() : JSON.parse(localStorage.getItem(KEY) || '{}')
+      const stored = account
+        ? account.readCampaign()
+        : JSON.parse(localStorage.getItem(KEY) || '{}')
       if (
         stored.v === 1 &&
         stored.worlds &&

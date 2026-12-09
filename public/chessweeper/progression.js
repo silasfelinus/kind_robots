@@ -101,8 +101,12 @@
   }
   function read() {
     try {
-      const raw = account ? account.readProfile() : JSON.parse(localStorage.getItem(KEY) || '{}')
-      const deviceSettings = account ? JSON.parse(localStorage.getItem(KEY + ':device-settings') || '{}') : raw.settings
+      const raw = account
+        ? account.readProfile()
+        : JSON.parse(localStorage.getItem(KEY) || '{}')
+      const deviceSettings = account
+        ? JSON.parse(localStorage.getItem(KEY + ':device-settings') || '{}')
+        : raw.settings
       return {
         records:
           raw.records && typeof raw.records === 'object' ? raw.records : {},
@@ -148,7 +152,10 @@
     try {
       if (account) {
         account.writeProfile(profile)
-        localStorage.setItem(KEY + ':device-settings', JSON.stringify(profile.settings))
+        localStorage.setItem(
+          KEY + ':device-settings',
+          JSON.stringify(profile.settings),
+        )
       } else localStorage.setItem(KEY, JSON.stringify(profile))
     } catch {}
   }
@@ -541,7 +548,9 @@
   function transferCode() {
     let campaign = {}
     try {
-      campaign = account ? account.readCampaign() : JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || '{}')
+      campaign = account
+        ? account.readCampaign()
+        : JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || '{}')
     } catch {}
     const payload = {
       v: 1,
@@ -601,7 +610,9 @@
     )
     let campaign = {}
     try {
-      const stored = account ? account.readCampaign() : JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || '{}')
+      const stored = account
+        ? account.readCampaign()
+        : JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || '{}')
       if (stored.v === 1 && stored.worlds) campaign = stored.worlds
     } catch {}
     for (const world of Object.keys(NAMES)) {
@@ -628,7 +639,11 @@
     }
     try {
       if (account) account.writeCampaign({ v: 1, worlds: campaign })
-      else localStorage.setItem(CAMPAIGN_KEY, JSON.stringify({ v: 1, worlds: campaign }))
+      else
+        localStorage.setItem(
+          CAMPAIGN_KEY,
+          JSON.stringify({ v: 1, worlds: campaign }),
+        )
     } catch {}
     write()
     if (profile.endings.length >= 4) award('collector')

@@ -135,8 +135,10 @@ export async function parseArcadeCloudSave(
   if (game === PLUMBER_SLUG) return validPlumberCloudSave(raw) ? raw : null
   if (game === 'superkate-spectrum')
     return validSpectrumCloudSave(raw) ? raw : null
-  const { CHESSWEEPER_KEYS, readChessweeperCloudSave } = await import('../../utils/chessweeper/accountSave')
-  if (CHESSWEEPER_KEYS.includes(game)) return readChessweeperCloudSave(game, raw)
+  const { CHESSWEEPER_KEYS, readChessweeperCloudSave } =
+    await import('../../utils/chessweeper/accountSave')
+  if (CHESSWEEPER_KEYS.includes(game))
+    return readChessweeperCloudSave(game, raw)
   if (game === SHOWDOWN_PREFS_KEY) {
     const { readShowdownAccountPrefs } =
       await import('../../utils/zuzuShowdown/accountPrefs')

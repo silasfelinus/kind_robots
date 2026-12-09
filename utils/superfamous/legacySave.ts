@@ -13,6 +13,7 @@ import {
   sfNewLegacyRun,
   sfLegacyRecruitTeam,
   sfLegacyInvestTeam,
+  sfLegacyTeamBudget,
   type SfLegacyNodeId,
   type SfLegacyRun,
 } from './legacyRun'
@@ -73,6 +74,14 @@ export function sfApplyLegacySaveEvent(
     : sfLegacyEvent(run, event)
 }
 
+// Legacy investments share the lifetime Rizz budget with the team. A stale
+// draft must never make an otherwise valid career unreadable.
+export function sfValidateLegacyDraft(value: unknown, run: SfLegacyRun): SfCityDraft | undefined {
+  const draft = sfValidateCityDraft(value, run.game, 1)
+  if (!draft || (run.team && Object.values(draft.investment).reduce((sum, points) => sum + (points ?? 0), 0) > sfLegacyTeamBudget(run))) return undefined
+  return draft
+}
+
 // A Legacy run uses a fixed content edition and a seed plus accepted actions.
 // Reconstruct chapter receipts, stats and relationships instead of importing
 // any caller-supplied game state. Standard and predecessor keys remain intact.
@@ -103,7 +112,7 @@ export function sfParseLegacySave(raw: string | null): {
       if (!event || !sfApplyLegacySaveEvent(run, event)) return null
       save.events.push(event)
     }
-    const draft = sfValidateCityDraft(value.draft, run.game, 1)
+    const draft = sfValidateLegacyDraft(value.draft, run)
     if (draft) save.draft = draft
     return { save, run }
   } catch {

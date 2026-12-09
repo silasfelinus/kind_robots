@@ -31,6 +31,10 @@ import {
 } from '../gameSaves/registry'
 import { questStorageKey } from '../quests/registry'
 import { MEMORY_PROGRESS_KEYS } from '../memoryDungeon/resetProgress'
+import { SF_CITY_SAVE_KEY, sfNewCitySave, sfParseCitySave } from '../superfamous/citySave'
+import { SF_LEGACY_SAVE_KEY, sfNewLegacySave, sfParseLegacySave } from '../superfamous/legacySave'
+import { sfStarterDeal, sfHandCandidates } from '../superfamous/starter'
+import { parseSfSettings } from '../superfamous/frontEnd'
 
 function memoryStorage(seed: Record<string, string> = {}): KeyedStorage & {
   dump(): Record<string, string>
@@ -322,6 +326,54 @@ void (async () => {
     'only a duplicate row is a conflict; other failures surface',
   )
 
+  // Superfamous uses actual replayable City and Legacy journals, not dummy
+  // payloads. Exercise the account row, a second device and stale revision.
+  const sf = gameSaveBySlug('superfamous')!
+  const sfSlug = gameSaveAccountSlug(sf.slug)
+  const citySave = sfNewCitySave(432, 2, 1)
+  citySave.picks = [sfHandCandidates(sfStarterDeal(432, 2)[0]!)[0]!]
+  citySave.draft = { round: 1, seat: 0, allocations: [{ id: 'training', tokens: 1, armor: 0 }], investment: {}, selected: 'training', readMode: null, readTarget: null, readLane: null }
+  const legacySave = sfNewLegacySave(432, citySave.picks[0]!)
+  legacySave.events.push({ type: 'command', seat: 0, command: { type: 'seal', allocations: [{ id: 'training', tokens: 1, armor: 0 }] } })
+  const cityBefore = sfParseCitySave(JSON.stringify(citySave))
+  const legacyBefore = sfParseLegacySave(JSON.stringify(legacySave))
+  assert.ok(cityBefore?.game && cityBefore.save.draft)
+  assert.ok(legacyBefore?.run.game.match.bids[0])
+  const settingsKey = 'kr-superfamous-settings-v1'
+  const settings = { music: 15, effects: 35, textSize: 'large', reducedMotion: true, highContrast: true }
+  const originalDevice = memoryStorage({
+    [SF_CITY_SAVE_KEY]: JSON.stringify(citySave),
+    [SF_LEGACY_SAVE_KEY]: JSON.stringify(legacySave),
+    [settingsKey]: JSON.stringify(settings),
+    'comet-city-academy-slice-v1': 'predecessor',
+    token: 'never exported',
+  })
+  const original = snapshotGameSave(sf, originalDevice, NOW)
+  assert.deepEqual(Object.keys(original.data).sort(), [SF_CITY_SAVE_KEY, SF_LEGACY_SAVE_KEY, settingsKey].sort())
+  assert.equal(chooseGameSync({ local: original, remote: null, remoteRevision: null, mark: null }), 'upload')
+  assert.deepEqual(await writeAccountSave(table, 7, sfSlug, JSON.stringify(original), null), { ok: true, revision: 0 })
+  const row = (await readAccountSave(table, 7, sfSlug))!
+  assert.equal(await readAccountSave(table, 8, sfSlug), null)
+  const account = parseGameSave(sf, row.payload)
+  const secondDevice = memoryStorage({ 'comet-city-academy-slice-v1': 'other predecessor', token: 'other token' })
+  assert.equal(chooseGameSync({ local: snapshotGameSave(sf, secondDevice, NOW), remote: account, remoteRevision: row.revision, mark: null }), 'adopt')
+  restoreGameSave(sf, secondDevice, account)
+  assert.deepEqual(sfParseCitySave(secondDevice.getItem(SF_CITY_SAVE_KEY)), cityBefore)
+  assert.deepEqual(sfParseLegacySave(secondDevice.getItem(SF_LEGACY_SAVE_KEY)), legacyBefore)
+  assert.deepEqual(parseSfSettings(secondDevice.getItem(settingsKey)), settings)
+  assert.equal(secondDevice.getItem('comet-city-academy-slice-v1'), 'other predecessor')
+  assert.equal(secondDevice.getItem('token'), 'other token')
+  const sfMark = { user: 7, revision: row.revision, digest: gameSaveDigest(account) }
+  secondDevice.setItem(settingsKey, JSON.stringify({ ...settings, music: 20 }))
+  const newer = snapshotGameSave(sf, secondDevice, NOW)
+  assert.deepEqual(await writeAccountSave(table, 7, sfSlug, JSON.stringify(newer), 0), { ok: true, revision: 1 })
+  originalDevice.setItem(settingsKey, JSON.stringify({ ...settings, effects: 45 }))
+  const divergent = snapshotGameSave(sf, originalDevice, NOW)
+  assert.equal(chooseGameSync({ local: divergent, remote: newer, remoteRevision: 1, mark: sfMark }), 'conflict')
+  assert.deepEqual(await writeAccountSave(table, 7, sfSlug, JSON.stringify(divergent), 0), { ok: false, reason: 'conflict' })
+  assert.equal((await readAccountSave(table, 7, sfSlug))!.payload, JSON.stringify(newer))
+  console.log('Superfamous cross-device journals and settings: OK')
+
   // --- The routes use the shared pieces and the store owns the browser side.
   const read = (path: string) =>
     readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
@@ -346,6 +398,12 @@ void (async () => {
     /choice === 'conflict'[\s\S]{0,200}restoreGameSave/,
     'a conflict never restores on its own',
   )
+  const sfPage = read('pages/play/superfamous.vue')
+  assert.ok(sfPage.indexOf("await gameSaves.prepare('superfamous')") < sfPage.indexOf('store.load(true)'))
+  assert.ok(sfPage.includes("gameSaves.watch('superfamous')"))
+  assert.ok(sfPage.includes("gameSaves.unwatch('superfamous')"))
+  assert.ok(read('components/superfamous/superfamous-settings.vue').includes('<kr-save-panel game="superfamous" />'))
+  assert.ok(read('components/superfamous/superfamous-city-versus.vue').includes('legacyStore.load(true)'))
   const panel = read('components/saves/kr-save-panel.vue')
   assert.match(panel, /saves\.resolve\(props\.game, 'device'\)/)
   assert.match(panel, /saves\.resolve\(props\.game, 'account'\)/)

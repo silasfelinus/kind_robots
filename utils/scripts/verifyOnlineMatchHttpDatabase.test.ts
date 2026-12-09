@@ -80,7 +80,8 @@ async function main() {
     await once(server, 'listening')
     const address = server.address()
     assert.ok(address && typeof address !== 'string')
-    const url = 'http://127.0.0.1:' + address.port + '/api/online-matches'
+    const port = address.port
+    const url = 'http://127.0.0.1:' + port + '/api/online-matches'
 
     async function request<T>(
       token: string | null,
@@ -596,7 +597,7 @@ async function main() {
 
     type Rank = { rank: number; username: string; wins: number; losses: number; ties: number; matches: number; winRate: number; bestRenown: number }
     async function rankings(token: string | null, status: number, query = '') {
-      const response = await fetch('http://127.0.0.1:' + address.port + '/api/deepheart/leaderboard' + query, {
+      const response = await fetch('http://127.0.0.1:' + port + '/api/deepheart/leaderboard' + query, {
         headers: token ? { authorization: 'Bearer ' + token } : {},
       })
       assert.equal(response.status, status, query)

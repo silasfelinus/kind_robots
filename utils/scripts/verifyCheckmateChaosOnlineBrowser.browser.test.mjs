@@ -31,15 +31,17 @@ const entry = [
   'const invited = ref(peer)',
   "const mode = new URLSearchParams(location.search).get('mode') || 'constructed'",
   'const notices = []',
+  'let presenceClock = Date.now()',
+  'window.__advancePresence = ms => { presenceClock += ms }',
   'window.__notices = notices',
   'window.__switch = (id, invite) => { user.authenticatedUserId = id; user.isAdmin = id === 21; invited.value = invite }',
   'const rows = new Map()',
   "const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list(userId) { return [...rows.values()].filter(row => row.match.config.seats.some(seat => seat.kind === 'human' && seat.userId === userId)).map(row => structuredClone(row)) } }",
   'const snapshots = { 21: { state: createCollection(), decks: { owner_preset: [...STARTER_DECKS[0].cards] }, claimedAwards: [] }, 22: { state: createCollection(), decks: { friend_preset: [...STARTER_DECKS[1].cards] }, claimedAwards: [] } }',
-  "const service = onlineMatchService(store, game => [rules, ...ONLINE_PUBLIC_RULES].find(entry => entry.game === game) ?? null, async (id, selection) => { const snapshot = snapshots[id]; const cards = selection.kind === 'saved' && snapshot ? savedDeckCards(snapshot.state, snapshot.decks, selection.id) : selection.kind === 'starter' ? STARTER_DECKS.find(deck => deck.id === selection.id)?.cards : null; if (!cards) throw Error('Deck unavailable'); return [...cards] }, async notice => { notices.push(notice) })",
+  "const service = onlineMatchService(store, game => [rules, ...ONLINE_PUBLIC_RULES].find(entry => entry.game === game) ?? null, async (id, selection) => { const snapshot = snapshots[id]; const cards = selection.kind === 'saved' && snapshot ? savedDeckCards(snapshot.state, snapshot.decks, selection.id) : selection.kind === 'starter' ? STARTER_DECKS.find(deck => deck.id === selection.id)?.cards : null; if (!cards) throw Error('Deck unavailable'); return [...cards] }, async notice => { notices.push(notice) }, () => presenceClock)",
   "window.__readMatch = id => service.get('browser-match', id)",
   "window.__nextMove = async id => { const view = await service.get('browser-match', id); const action = view.legalActions.find(a => a.kind === 'turn' && !a.turn.card && !a.turn.discardIds?.length && !a.turn.move.castle && !a.turn.move.promotion); if (!action) throw Error('No ordinary legal move'); return [squareName(action.turn.move.from), squareName(action.turn.move.to)] }",
-  "window.__requestAs = async (actor, url, options = {}) => { const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return actor === 21 ? [{ id: 22, username: 'Friend' }] : []; if (parsed.pathname.endsWith('/collection')) return snapshots[actor]; if (parsed.pathname.endsWith('/preview-art')) { if (actor !== 21) throw Error('Forbidden'); return {} } if (parsed.pathname.endsWith('/match-art')) { await service.get(id, actor); return Object.fromEntries(CARDS.map(card => [card.artPath, '/fixture-art/' + actor + '/' + card.id + '.png'])) } if (!options.body) return id ? service.get(id, actor, Number(parsed.searchParams.get('since') ?? 0)) : service.list(actor); const body = parseMatchRequest(JSON.parse(options.body)); if (!body) throw Error('Bad request'); if (body.action === 'create') { if (actor !== 21) throw Error('Forbidden'); return service.create('browser-match', body.game, actor, body.opponents, 42) } if (body.action === 'select-deck') return service.selectDeck(body.id, actor, body.selection); if (body.action === 'accept') return service.accept(body.id, actor); if (body.action === 'start') return service.start(body.id, actor); if (body.action === 'command') return service.command(body.id, actor, body); if (['offer-draw', 'accept-draw', 'decline-draw'].includes(body.action)) return service.draw(body.id, actor, body.action, body.expectedStorageRevision); if (body.action === 'rematch') return service.rematch(body.id, actor, 'browser-rematch', 43); throw Error('Unexpected action: ' + body.action) }",
+  "window.__requestAs = async (actor, url, options = {}) => { const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return actor === 21 ? [{ id: 22, username: 'Friend' }] : []; if (parsed.pathname.endsWith('/collection')) return snapshots[actor]; if (parsed.pathname.endsWith('/preview-art')) { if (actor !== 21) throw Error('Forbidden'); return {} } if (parsed.pathname.endsWith('/match-art')) { await service.get(id, actor); return Object.fromEntries(CARDS.map(card => [card.artPath, '/fixture-art/' + actor + '/' + card.id + '.png'])) } if (!options.body) return id ? service.get(id, actor, Number(parsed.searchParams.get('since') ?? 0), parsed.searchParams.get('live') === '1') : service.list(actor); const body = parseMatchRequest(JSON.parse(options.body)); if (!body) throw Error('Bad request'); if (body.action === 'create') { if (actor !== 21) throw Error('Forbidden'); return service.create('browser-match', body.game, actor, body.opponents, 42) } if (body.action === 'select-deck') return service.selectDeck(body.id, actor, body.selection); if (body.action === 'accept') return service.accept(body.id, actor); if (body.action === 'start') return service.start(body.id, actor); if (body.action === 'command') return service.command(body.id, actor, body); if (['offer-draw', 'accept-draw', 'decline-draw'].includes(body.action)) return service.draw(body.id, actor, body.action, body.expectedStorageRevision); if (body.action === 'rematch') return service.rematch(body.id, actor, 'browser-rematch', 43); throw Error('Unexpected action: ' + body.action) }",
   "window.__request = async (url, options = {}) => { if (!peer) return window.__requestAs(user.authenticatedUserId, url, options); const response = await fetch('/peer-relay', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ actor: user.authenticatedUserId, url, options }) }); const body = await response.json(); if (!response.ok) throw Error(body.message); return body }",
   "const app = createApp({ render: () => h('main', { class: 'flex h-full min-h-0 flex-col overflow-hidden' }, [invited.value ? h(Invite) : h(Online, { key: user.authenticatedUserId, constructed: mode === 'constructed', publicMode: mode === 'constructed' ? undefined : mode })]) })",
   'app.use(createPinia())',
@@ -593,10 +595,27 @@ try {
               )
             }
           }
+          await page
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent active recently')
+            .waitFor({ timeout: 10000 })
+          await peer
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent active recently')
+            .waitFor({ timeout: 10000 })
           disconnected = true
           await peer
             .getByTestId('chaos-live-connection')
             .getByText('Reconnecting to server…')
+            .waitFor({ timeout: 10000 })
+          await peer
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent presence unknown')
+            .waitFor()
+          await page.evaluate(() => window.__advancePresence(16000))
+          await page
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent not seen recently')
             .waitFor({ timeout: 10000 })
           if (liveMode === 'classic') await move('e2', 'e4')
           else {
@@ -647,6 +666,10 @@ try {
               .waitFor({ timeout: 10000 })
           }
           disconnected = false
+          await page
+            .getByTestId('chaos-peer-presence')
+            .getByText('Opponent active recently')
+            .waitFor({ timeout: 10000 })
           await peer
             .getByText('Black · Your turn', { exact: true })
             .waitFor({ timeout: 10000 })

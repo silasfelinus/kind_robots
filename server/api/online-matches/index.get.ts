@@ -1,4 +1,4 @@
-import { createError, defineEventHandler, getQuery } from 'h3'
+import { createError, defineEventHandler, getQuery, setHeader } from 'h3'
 import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { sharedOnlineMatches } from '~/server/utils/sharedOnlineMatches'
 import { parseMatchQuery } from '~/server/utils/onlineMatchRequest'
@@ -7,6 +7,7 @@ import { deepheartOnlineOutcome } from '~/utils/deepheart/onlineQuestOutcome'
 import { completedMatchStats } from '~/utils/deepheart/matchRecords'
 
 export default defineEventHandler(async (event) => {
+  setHeader(event, 'Cache-Control', 'private, no-store')
   const auth = await requireHumanApiUser(event)
   const query = getQuery(event)
   try {
@@ -23,6 +24,7 @@ export default defineEventHandler(async (event) => {
           input.id,
           auth.user.id,
           input.since,
+          query.live === '1',
         ),
       }
     }

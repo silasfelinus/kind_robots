@@ -165,6 +165,30 @@ for (const entry of decadeScenes) {
   )
 }
 
+const lounge = (RADIO_STUDIO_SEEDS_BY_FAMILY.monstrique ?? []).filter(
+  (entry) => entry.station === 'monstrique-losers-lounge',
+)
+const loungeSongs = lounge.filter((entry) => entry.kind === 'song')
+assert.equal(loungeSongs.length, 8)
+const loungeScenes = lounge.filter((entry) => entry.kind === 'segment')
+assert.equal(loungeScenes.length, 4)
+assert.equal(new Set(loungeScenes.map((entry) => entry.segmentType)).size, 4)
+const packMixes = loungeSongs.filter((entry) =>
+  entry.slug.includes('split-the-moon-'),
+)
+assert.equal(packMixes.length, 2)
+assert.deepEqual(packMixes.map((entry) => entry.artist), [
+  'Siobhan MacRae',
+  'Nyx Sable',
+])
+assert.deepEqual(packMixes[0]?.song?.lyrics, packMixes[1]?.song?.lyrics)
+assert.notEqual(packMixes[0]?.styleTags, packMixes[1]?.styleTags)
+for (const entry of loungeScenes) {
+  assert.ok(entry.segment?.script.some(
+    (line) => 'speaker' in line && line.speaker === 'albina',
+  ))
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

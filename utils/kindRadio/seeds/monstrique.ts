@@ -633,4 +633,507 @@ export const seeds: RadioEntrySeed[] = [
       ],
     },
   },
+  {
+    slug: 'kind-radio-monstrique-the-spotlight-is-mine',
+    kind: 'song',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 20,
+    title: 'The Spotlight Is Mine',
+    artist: 'Albina',
+    genre: '1963 roadshow torch song',
+    styleTags: 'vintage theatrical jazz, brushed kit, upright bass, muted trumpet, intimate dramatic alto',
+    pitch: 'A roadshow-era torch number about a performer demanding one more spotlight. The stage history remains an ambiguous reminiscence, never a clue or proof.',
+    song: {
+      bpm: 70,
+      durationSec: 220,
+      keyscale: 'F minor',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'The velvet has a memory',
+            'The footlights know my shoes',
+            'The house has made its mind up',
+            'But I have not agreed to lose',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'The spotlight is mine for a minute',
+            "I won't ask the clock for a year",
+            'Give me a song with a little room in it',
+            'And I will make someone appear',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The mirror needs a silver coat',
+            'The chair has lost its spring',
+            'The ceiling drips a counterpoint',
+            'And darling, I can sing',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'The spotlight is mine for a minute',
+            "I won't ask the clock for a year",
+            'Give me a song with a little room in it',
+            'And I will make someone appear',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-a-very-small-explosion',
+    kind: 'song',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 30,
+    title: 'A Very Small Explosion',
+    artist: 'Francesca Stein',
+    genre: '1960s science novelty',
+    styleTags: 'retro novelty pop, upright bass, vibraphone, springy organ, hand percussion, clever theatrical vocal',
+    pitch: "A novelty number from Francesca's independent science-cinema repertoire; the experiment is a theatrical prop, not a real procedure.",
+    song: {
+      bpm: 128,
+      durationSec: 165,
+      keyscale: 'C major',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'The prop department sent a note',
+            'The moon has lost its silver coat',
+            'I built a star from painted tin',
+            'It blinked at me and let me in',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'A very small explosion',
+            'Of glitter in the air',
+            'A spectacular commotion',
+            'With a budget we can bear',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The director wants a bigger sky',
+            'The producer wants to know the price',
+            'I told them all to close their eyes',
+            'And drew a moon that looked quite nice',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'A very small explosion',
+            'Of glitter in the air',
+            'A spectacular commotion',
+            'With a budget we can bear',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-river-without-a-frame',
+    kind: 'song',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 40,
+    title: 'River Without a Frame',
+    artist: 'Laguna Brine',
+    genre: 'Bayou experimental film score',
+    styleTags: 'slow swamp blues, tremolo guitar, bowed bass, field-recording water textures, sparse wordless vocal harmonies',
+    pitch: 'A spare vocal score by the real Laguna in her independent bayou career; never confuses her with the later billed Laguna.',
+    song: {
+      bpm: 68,
+      durationSec: 250,
+      keyscale: 'D minor',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'A ripple takes the evening light',
+            'The reeds are black against the white',
+            'No camera tells the river where',
+            'To put the rain or leave the air',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'River without a frame',
+            'Keep the evening still',
+            'No one gets to own your name',
+            'No one tells the water where to spill',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The boat has found a place to rest',
+            'The heron knows the channel best',
+            'The credits fade across the screen',
+            'The river keeps the in-between',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'River without a frame',
+            'Keep the evening still',
+            'No one gets to own your name',
+            'No one tells the water where to spill',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-good-evening-insomniacs',
+    kind: 'song',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 50,
+    title: 'Good Evening, Insomniacs',
+    artist: 'Dr. Vespa Vane',
+    genre: 'Late-night television theme',
+    styleTags: 'bright brass, jazzy electric piano, walking bass, television studio drums, playful sophisticated female vocal',
+    pitch: "Vespa's independent late-night theme welcomes eccentric guests and makes fun of show-business vanity.",
+    song: {
+      bpm: 116,
+      durationSec: 180,
+      keyscale: 'Bb major',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'The orchestra is on its feet',
+            'The cue cards have a missing sheet',
+            'Our first guest has a grand new plan',
+            'To sell the moon a ceiling fan',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Good evening, insomniacs',
+            'We have some minor breaking facts',
+            'The stars are out, the desk is lit',
+            'And no one knows when we should quit',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The second guest has brought a pie',
+            'The sponsor needs to know exactly why',
+            'The camera rolls, the coffee steams',
+            'We interrupt your regularly scheduled dreams',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Good evening, insomniacs',
+            'We have some minor breaking facts',
+            'The stars are out, the desk is lit',
+            'And no one knows when we should quit',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-commercially-unviable',
+    kind: 'song',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 60,
+    title: 'Commercially Unviable',
+    artist: 'Blobzo',
+    genre: 'Slime noise-pop',
+    styleTags: 'fuzz bass, rubbery synth, crunchy drums, distorted melodic guitar, exuberant layered vocal',
+    pitch: "Blobzo turns an executive's dismissive phrase into an exuberant independent noise-pop anthem. The joke targets the executives, not her body.",
+    song: {
+      bpm: 146,
+      durationSec: 185,
+      keyscale: 'A minor',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'They gave me seven charts to read',
+            'A demographic I should feed',
+            "I brought a tune that wouldn't fit",
+            'They put a little warning next to it',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Commercially unviable',
+            'Emotionally reliable',
+            'Turn up the sound until the floor',
+            'Asks what the charts are even for',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'I made a record in my room',
+            'The bass refused to stay in tune',
+            'A hundred people sang along',
+            'And none of them had bought the boardroom song',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Commercially unviable',
+            'Emotionally reliable',
+            'Turn up the sound until the floor',
+            'Asks what the charts are even for',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-split-the-moon-siobhan',
+    kind: 'song',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 70,
+    title: "Split the Moon (Siobhan's Mix)",
+    artist: 'Siobhan MacRae',
+    genre: 'Pack garage demo',
+    styleTags: 'raw garage punk pop, rattling live drums, bright gritty guitars, exuberant Scottish-accented adult female vocal',
+    pitch: "One interpretation of an original co-written Pack demo, billed here under Siobhan's disputed credit. Same lyrics as Nyx's alternate mix; no resolution of the dispute.",
+    song: {
+      bpm: 152,
+      durationSec: 175,
+      keyscale: 'G major',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'We wrote a tune on borrowed time',
+            'You took the beat, I took the rhyme',
+            'The room was cold, the amp was warm',
+            'We made a little indoor storm',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Split the moon in two tonight',
+            "You take the dark, I'll take the light",
+            'But when we sing the final line',
+            'The whole damn sky is yours and mine',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The sleeve has room for only one',
+            'The song has room for everyone',
+            'We left the tape beside the door',
+            'And both came back to ask for more',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Split the moon in two tonight',
+            "You take the dark, I'll take the light",
+            'But when we sing the final line',
+            'The whole damn sky is yours and mine',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-split-the-moon-nyx',
+    kind: 'song',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 80,
+    title: "Split the Moon (Nyx's Mix)",
+    artist: 'Nyx Sable',
+    genre: 'Pack garage demo',
+    styleTags: 'minimal post-punk guitar, tight garage drums, angular bass, cool precise female lead, spare harmonies',
+    pitch: "A second interpretation of the same co-written Pack demo, billed here under Nyx's disputed credit. Alternate arrangement, identical lyrics. Neither credit is adjudicated.",
+    song: {
+      bpm: 144,
+      durationSec: 180,
+      keyscale: 'G major',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'We wrote a tune on borrowed time',
+            'You took the beat, I took the rhyme',
+            'The room was cold, the amp was warm',
+            'We made a little indoor storm',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Split the moon in two tonight',
+            "You take the dark, I'll take the light",
+            'But when we sing the final line',
+            'The whole damn sky is yours and mine',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The sleeve has room for only one',
+            'The song has room for everyone',
+            'We left the tape beside the door',
+            'And both came back to ask for more',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Split the moon in two tonight',
+            "You take the dark, I'll take the light",
+            'But when we sing the final line',
+            'The whole damn sky is yours and mine',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-lounge-welcome',
+    kind: 'segment',
+    segmentType: 'station-id',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 5,
+    title: "Welcome to the Losers' Lounge",
+    artist: 'Albina',
+    genre: 'Spoken radio',
+    styleTags: '',
+    pitch: 'Albina welcomes the listener from a dramatically underfunded dressing room.',
+    segment: {
+      script: [
+        {
+          sfx: 'crowd',
+        },
+        {
+          speaker: 'albina',
+          text: "Darlings, welcome to thirteen FM, the Losers' Lounge. The applause is prerecorded, but my appreciation is entirely live.",
+        },
+        {
+          speaker: 'albina',
+          text: 'Our green room is a slightly different shade of green than advertised. The pianist is a pipe that makes a lovely B flat when the upstairs bath drains. We have made do with considerably less.',
+        },
+        {
+          sfx: 'chime',
+        },
+        {
+          speaker: 'albina',
+          text: 'Tonight, the songs belong to the people who sang them. Pull up a chair.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-lounge-sponsor',
+    kind: 'segment',
+    segmentType: 'commercial',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 25,
+    title: 'Advertisement: Second-Hand Ovations',
+    artist: 'Albina',
+    genre: 'Spoken radio',
+    styleTags: '',
+    pitch: 'Fictional advertisement for reusable applause, with the joke aimed at the economics of fame.',
+    segment: {
+      script: [
+        {
+          sfx: 'register',
+        },
+        {
+          speaker: 'albina',
+          text: 'This imaginary commercial is brought to you by Second-Hand Ovations. Why pay for a full audience when you can buy an applause recording that has already enjoyed a successful career?',
+        },
+        {
+          sfx: 'crowd',
+        },
+        {
+          speaker: 'albina',
+          text: 'Our deluxe package includes an encore, one standing ovation, and a mysterious person coughing during your best note. We cannot guarantee that the applause belongs to your performance.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-lounge-doubles',
+    kind: 'segment',
+    segmentType: 'dj',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 65,
+    title: 'Two Credits, One Tape',
+    artist: 'Albina',
+    genre: 'Spoken radio',
+    styleTags: '',
+    pitch: 'Albina introduces both versions of the Pack demo without deciding which singer deserves solo credit.',
+    segment: {
+      script: [
+        {
+          sfx: 'static',
+        },
+        {
+          speaker: 'albina',
+          text: 'We have two versions of Split the Moon, a song associated with Siobhan MacRae and Nyx Sable. The credits on our copies disagree. Fortunately, the speakers do not require a verdict.',
+        },
+        {
+          speaker: 'albina',
+          text: 'You will hear each arrangement, and you are welcome to like both. I have survived enough record executives to know that a song is often larger than the name printed on its sleeve.',
+        },
+        {
+          sfx: 'sting',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-monstrique-lounge-after-hours',
+    kind: 'segment',
+    segmentType: 'talk',
+    station: 'monstrique-losers-lounge',
+    sortOrder: 85,
+    title: 'After Hours: An Empty Chair',
+    artist: 'Albina',
+    genre: 'Spoken radio',
+    styleTags: '',
+    pitch: "Albina's monologue gives the faded star dignity without revealing hidden evidence.",
+    segment: {
+      script: [
+        {
+          sfx: 'pause',
+        },
+        {
+          speaker: 'albina',
+          text: 'An empty chair is a terrible critic, darling. It never applauds, never asks for an autograph, and never tells you that your second verse is too long.',
+        },
+        {
+          speaker: 'albina',
+          text: 'But every night I put one beside the mirror, because somebody might come in. Perhaps they will want a song. Perhaps they will only want to sit somewhere for a while.',
+        },
+        {
+          speaker: 'albina',
+          text: "There is room for both. You are listening to the Losers' Lounge. Stay as long as you like.",
+        },
+      ],
+    },
+  },
 ]

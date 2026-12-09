@@ -460,7 +460,10 @@ assert.equal(juniperRadio.filter((entry) => entry.kind === 'song').length, 8)
 const juniperScenes = juniperRadio.filter((entry) => entry.kind === 'segment')
 assert.equal(juniperScenes.length, 6)
 assert.equal(new Set(juniperScenes.map((entry) => entry.segmentType)).size, 4)
-assert.equal(juniperScenes.filter((entry) => entry.segmentType === 'talk').length, 3)
+assert.equal(
+  juniperScenes.filter((entry) => entry.segmentType === 'talk').length,
+  3,
+)
 const juniperSpeakers = new Set<string>()
 for (const entry of juniperScenes) {
   for (const line of entry.segment?.script ?? []) {

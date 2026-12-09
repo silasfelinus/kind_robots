@@ -9,8 +9,10 @@ export const juniperSeeds: RadioEntrySeed[] = [
     title: 'The Space Between Balloons',
     artist: 'Juniper',
     genre: 'Nocturnal trip hop',
-    styleTags: 'muted keys, brushed breakbeats, rounded bass, soft saxophone, intimate vocal',
-    pitch: 'Juniper reflects on the boundary between hearing a secret and earning permission to share it.',
+    styleTags:
+      'muted keys, brushed breakbeats, rounded bass, soft saxophone, intimate vocal',
+    pitch:
+      'Juniper reflects on the boundary between hearing a secret and earning permission to share it.',
     song: {
       bpm: 86,
       durationSec: 245,
@@ -63,8 +65,10 @@ export const juniperSeeds: RadioEntrySeed[] = [
     title: 'Off the Record',
     artist: 'The Midnight Margins',
     genre: 'Downtempo soul',
-    styleTags: 'warm electric piano, gentle kick and snare, soft trumpet, subdued harmony vocals',
-    pitch: 'A fictional interview becomes a warm song about respecting off-the-record conversation.',
+    styleTags:
+      'warm electric piano, gentle kick and snare, soft trumpet, subdued harmony vocals',
+    pitch:
+      'A fictional interview becomes a warm song about respecting off-the-record conversation.',
     song: {
       bpm: 92,
       durationSec: 235,
@@ -117,8 +121,10 @@ export const juniperSeeds: RadioEntrySeed[] = [
     title: 'The Secret Has a Secret',
     artist: 'The Speech Bubbles',
     genre: 'Dark jazz-pop',
-    styleTags: 'plucked bass, smoky clarinet, minor-key electric piano, light drums, sly vocal',
-    pitch: "An allegory for Juniper's increasingly hungry speech-balloon creature, without fixing any future game outcome.",
+    styleTags:
+      'plucked bass, smoky clarinet, minor-key electric piano, light drums, sly vocal',
+    pitch:
+      "An allegory for Juniper's increasingly hungry speech-balloon creature, without fixing any future game outcome.",
     song: {
       bpm: 108,
       durationSec: 225,
@@ -171,8 +177,10 @@ export const juniperSeeds: RadioEntrySeed[] = [
     title: 'Wrong Number, Right Question',
     artist: 'The Midnight Margins',
     genre: 'Late-night funk',
-    styleTags: 'rubbery bass, electric piano, quiet guitar, tight brushed rhythm, playful lead',
-    pitch: 'A caller dials a fictional late-night station seeking the wrong advice and finds room for a better question.',
+    styleTags:
+      'rubbery bass, electric piano, quiet guitar, tight brushed rhythm, playful lead',
+    pitch:
+      'A caller dials a fictional late-night station seeking the wrong advice and finds room for a better question.',
     song: {
       bpm: 112,
       durationSec: 215,
@@ -225,8 +233,10 @@ export const juniperSeeds: RadioEntrySeed[] = [
     title: 'After the Headline',
     artist: 'The Midnight Margins',
     genre: 'Noir soul ballad',
-    styleTags: 'warm saxophone, piano, upright bass, slow brushed drums, expressive vocal',
-    pitch: 'A song about the ordinary person left behind after a news story fades.',
+    styleTags:
+      'warm saxophone, piano, upright bass, slow brushed drums, expressive vocal',
+    pitch:
+      'A song about the ordinary person left behind after a news story fades.',
     song: {
       bpm: 76,
       durationSec: 250,
@@ -279,7 +289,8 @@ export const juniperSeeds: RadioEntrySeed[] = [
     title: "The Thought I Didn't Finish",
     artist: 'Juniper',
     genre: 'Minimal electronic ballad',
-    styleTags: 'soft analog pad, sparse electric piano, subdued percussion, delicate lead',
+    styleTags:
+      'soft analog pad, sparse electric piano, subdued percussion, delicate lead',
     pitch: "Juniper chooses not to complete another person's unspoken thought.",
     song: {
       bpm: 80,
@@ -333,8 +344,10 @@ export const juniperSeeds: RadioEntrySeed[] = [
     title: 'Static on the Party Line',
     artist: 'The Speech Bubbles',
     genre: 'Retro electronic jazz',
-    styleTags: 'FM keys, syncopated drum machine, soft static textures, warm bass, light duet',
-    pitch: 'Comic telephone interference transforms a rumor into harmless nonsense.',
+    styleTags:
+      'FM keys, syncopated drum machine, soft static textures, warm bass, light duet',
+    pitch:
+      'Comic telephone interference transforms a rumor into harmless nonsense.',
     song: {
       bpm: 118,
       durationSec: 210,
@@ -387,8 +400,10 @@ export const juniperSeeds: RadioEntrySeed[] = [
     title: 'The City Whispers Goodnight',
     artist: 'The Midnight Margins',
     genre: 'Closing-time ambient soul',
-    styleTags: 'soft Rhodes, distant sax, warm sustained bass, minimal drums, hushed group harmony',
-    pitch: 'A nighttime sign-off that allows listeners to leave with their own thoughts.',
+    styleTags:
+      'soft Rhodes, distant sax, warm sustained bass, minimal drums, hushed group harmony',
+    pitch:
+      'A nighttime sign-off that allows listeners to leave with their own thoughts.',
     song: {
       bpm: 72,
       durationSec: 260,
@@ -443,7 +458,8 @@ export const juniperSeeds: RadioEntrySeed[] = [
     artist: 'Juniper',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fen calls in about their emotional powers; Juniper offers a question rather than revealing any private thought.',
+    pitch:
+      'Fen calls in about their emotional powers; Juniper offers a question rather than revealing any private thought.',
     segment: {
       script: [
         {
@@ -485,7 +501,8 @@ export const juniperSeeds: RadioEntrySeed[] = [
     artist: 'Juniper',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Remy phones in from their cabaret; no secret contract outcome disclosed.',
+    pitch:
+      'Remy phones in from their cabaret; no secret contract outcome disclosed.',
     segment: {
       script: [
         {
@@ -524,7 +541,8 @@ export const juniperSeeds: RadioEntrySeed[] = [
     artist: 'Juniper',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Agnes calls in about her contrast between her former caution and invulnerability; no dangerous stunt suggestions.',
+    pitch:
+      'Agnes calls in about her contrast between her former caution and invulnerability; no dangerous stunt suggestions.',
     segment: {
       script: [
         {
@@ -563,7 +581,8 @@ export const juniperSeeds: RadioEntrySeed[] = [
     artist: 'Juniper',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A fictional rumor correction, not actual game scores or story events.',
+    pitch:
+      'A fictional rumor correction, not actual game scores or story events.',
     segment: {
       script: [
         {
@@ -590,7 +609,8 @@ export const juniperSeeds: RadioEntrySeed[] = [
     artist: 'Juniper',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Juniper describes a curious speech-balloon creature demanding secrets; no new canon outcome.',
+    pitch:
+      'Juniper describes a curious speech-balloon creature demanding secrets; no new canon outcome.',
     segment: {
       script: [
         {
@@ -624,7 +644,8 @@ export const juniperSeeds: RadioEntrySeed[] = [
     artist: 'Juniper',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Station identification with an invitation to keep private things private.',
+    pitch:
+      'Station identification with an invitation to keep private things private.',
     segment: {
       script: [
         {

@@ -10,6 +10,8 @@ import {
   V6_CREW,
   V6_DECK_CAP,
   V6_STAPLES,
+  V6_MERCHANT,
+  V6_MAGIC_ITEMS,
   type CrewClass,
   type V6CardKind,
 } from './v6Catalog'
@@ -81,7 +83,9 @@ const starters = [
   ...V6_CREW.map((delver) => delver.signature),
 ]
 
-export const V6_STARTER_FAMILIES: CardFamily[] = starters.map((card) => {
+export const V6_STARTER_FAMILIES: CardFamily[] = starters.map(toFamily)
+
+function toFamily(card: (typeof starters)[number]): CardFamily {
   const tier = (level: number) => ({
     name: card.name + (level === 1 ? '' : level === 2 ? ' II' : ' III'),
     artKey: card.artKey,
@@ -96,15 +100,24 @@ export const V6_STARTER_FAMILIES: CardFamily[] = starters.map((card) => {
     cost: card.cost,
     tiers: [tier(1), tier(2), tier(3)],
   }
-})
+}
+
+export const V6_BASIC_SHOP = [V6_STAPLES.muscle.id, V6_STAPLES.support.id]
+export const v6Card = (id: string) =>
+  [...starters, ...V6_MERCHANT, ...V6_MAGIC_ITEMS].find(
+    (card) => card.id === id,
+  )
 
 export const V6_PLAYABLE_FAMILIES = [
   ...COMPETITIVE_FAMILIES,
   ...V6_STARTER_FAMILIES,
+  ...V6_MERCHANT.map(toFamily),
+  ...V6_MAGIC_ITEMS.map(toFamily),
 ]
 
 export const v6Deck = deckEngine(V6_PLAYABLE_FAMILIES, {
   maxDeckSize: V6_DECK_CAP,
+  freeOrder: true,
   extraFreeKinds: ['attack', 'equipment', 'defense'],
 })
 

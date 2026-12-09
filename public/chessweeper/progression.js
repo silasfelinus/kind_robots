@@ -1,5 +1,6 @@
 /* Chessweeper cabinet profile: local-device progress, endings, archive and settings. */
-;(() => {
+;(window.__chessweeperAccount?.whenReady || ((boot) => boot()))(() => {
+  const account = window.__chessweeperAccount
   const engine = window.__fusionTest
   if (!engine) return
   const KEY = 'kindrobots:chessweeper:profile:v1'
@@ -100,7 +101,12 @@
   }
   function read() {
     try {
-      const raw = JSON.parse(localStorage.getItem(KEY) || '{}')
+      const raw = account
+        ? account.readProfile()
+        : JSON.parse(localStorage.getItem(KEY) || '{}')
+      const deviceSettings = account
+        ? JSON.parse(localStorage.getItem(KEY + ':device-settings') || '{}')
+        : raw.settings
       return {
         records:
           raw.records && typeof raw.records === 'object' ? raw.records : {},
@@ -108,7 +114,7 @@
         achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
         visited: Array.isArray(raw.visited) ? raw.visited : [],
         runs: Number(raw.runs) || 0,
-        settings: { ...DEFAULTS, ...(raw.settings || {}) },
+        settings: { ...DEFAULTS, ...(deviceSettings || {}) },
         saves: raw.saves && typeof raw.saves === 'object' ? raw.saves : {},
         history: Array.isArray(raw.history) ? raw.history.slice(0, 12) : [],
       }
@@ -144,7 +150,13 @@
   let saveSignature = ''
   const write = () => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(profile))
+      if (account) {
+        account.writeProfile(profile)
+        localStorage.setItem(
+          KEY + ':device-settings',
+          JSON.stringify(profile.settings),
+        )
+      } else localStorage.setItem(KEY, JSON.stringify(profile))
     } catch {}
   }
   function tone(frequency = 600) {
@@ -529,14 +541,16 @@
     }
     return html
   }
-  // Transfer code: progress is device-local for guests and signed-in players
-  // alike. The code carries the cabinet profile and campaign archive, and an
+  // Transfer codes remain available for guests and explicit account imports.
+  // The code carries the cabinet profile and campaign archive, and an
   // import merges (never discards) what the receiving device already has.
   const CAMPAIGN_KEY = 'kindrobots:chessweeper:campaign:v1'
   function transferCode() {
     let campaign = {}
     try {
-      campaign = JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || '{}')
+      campaign = account
+        ? account.readCampaign()
+        : JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || '{}')
     } catch {}
     const payload = {
       v: 1,
@@ -596,7 +610,9 @@
     )
     let campaign = {}
     try {
-      const stored = JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || '{}')
+      const stored = account
+        ? account.readCampaign()
+        : JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || '{}')
       if (stored.v === 1 && stored.worlds) campaign = stored.worlds
     } catch {}
     for (const world of Object.keys(NAMES)) {
@@ -622,10 +638,12 @@
       }
     }
     try {
-      localStorage.setItem(
-        CAMPAIGN_KEY,
-        JSON.stringify({ v: 1, worlds: campaign }),
-      )
+      if (account) account.writeCampaign({ v: 1, worlds: campaign })
+      else
+        localStorage.setItem(
+          CAMPAIGN_KEY,
+          JSON.stringify({ v: 1, worlds: campaign }),
+        )
     } catch {}
     write()
     if (profile.endings.length >= 4) award('collector')
@@ -641,7 +659,7 @@
       profile.achievements.length +
       ' / ' +
       ACHIEVEMENTS.length +
-      ' achievements earned. Unlocks persist across all three worlds on this browser.</p><div class="meta-grid">'
+      ' achievements earned. Unlocks persist across all three worlds.</p><div class="meta-grid">'
     for (const a of ACHIEVEMENTS)
       html += card(a[3], a[1], a[2], profile.achievements.includes(a[0]))
     return html + '</div>'
@@ -680,7 +698,9 @@
     }
     return (
       html +
-      '<p class="meta-warning">Saving: Chessweeper keeps your scrapbook, achievements, campaign chapters and the current run on this device, whether you play as a guest or signed in to Kind Robots. It is not attached to your account, and clearing browser data erases it. Use a transfer code to carry progress to another device.</p>' +
+      (account
+        ? '<p class="meta-warning">Saving: your scrapbook, achievements, campaign chapters and resumable battles sync with your Kind Robots account. Audio and accessibility settings stay on this device.</p>'
+        : '<p class="meta-warning">Saving: guest progress stays in this browser. Use a transfer code to carry progress to another device or explicitly import it into your account.</p>') +
       '<section class="meta-transfer" aria-label="Transfer progress"><h3>Transfer progress</h3>' +
       '<textarea id="meta-transfer-code" aria-label="Transfer code" spellcheck="false" placeholder="Paste a CW1 transfer code here to merge it into this device."></textarea>' +
       '<div class="meta-transfer-actions"><button type="button" data-transfer="export">Create transfer code</button><button type="button" data-transfer="import">Merge pasted code</button></div>' +
@@ -916,4 +936,4 @@
     document.documentElement.classList.add('meta-embedded')
   applySettings()
   sync()
-})()
+})

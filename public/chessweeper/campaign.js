@@ -1,4 +1,5 @@
-;(() => {
+;(window.__chessweeperAccount?.whenReady || ((boot) => boot()))(() => {
+  const account = window.__chessweeperAccount
   const engine = window.__fusionTest
   if (!engine) return
   const KEY = 'kindrobots:chessweeper:campaign:v1'
@@ -180,7 +181,9 @@
   let archive = {}
   function load() {
     try {
-      const stored = JSON.parse(localStorage.getItem(KEY) || '{}')
+      const stored = account
+        ? account.readCampaign()
+        : JSON.parse(localStorage.getItem(KEY) || '{}')
       if (
         stored.v === 1 &&
         stored.worlds &&
@@ -211,7 +214,8 @@
   }
   const save = () => {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ v: 1, worlds: archive }))
+      if (account) account.writeCampaign({ v: 1, worlds: archive })
+      else localStorage.setItem(KEY, JSON.stringify({ v: 1, worlds: archive }))
     } catch {}
   }
   const panel = document.createElement('section')
@@ -366,4 +370,4 @@
     pact: (w, index) => pactFor(w)[index]?.slice(0, 2) || null,
   }
   sync()
-})()
+})

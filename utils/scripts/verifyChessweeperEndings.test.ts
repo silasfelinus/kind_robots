@@ -136,9 +136,14 @@ for (const id of [
   assert.ok(progression.includes(`'${id}'`), `achievement ${id} defined`)
 assert.ok(progression.includes('CW1.'), 'device transfer codes')
 assert.ok(
-  progression.includes('whether you play as a guest or signed in'),
-  'explicit guest/device save semantics',
+  progression.includes('guest progress stays in this browser') &&
+    progression.includes('sync with your Kind Robots account') &&
+    progression.includes('explicitly import it into your account'),
+  'explicit guest/account save semantics and deliberate import',
 )
+assert.ok(at('account-bridge.js') < progressionAt)
+assert.ok(progression.includes('account.writeProfile(profile)'))
+assert.ok(campaign.includes('account.writeCampaign'))
 
 // Phone layout: the operations console survives the campaign panel prepend.
 assert.ok(page.includes('class="box ops"'))

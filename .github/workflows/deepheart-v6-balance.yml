@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - 'utils/deepheart/deckbuilding/**'
-      - 'utils/scripts/deepheartV6*.ts'
+      - 'utils/scripts/deepheartV6Playtest.ts'
       - '.github/workflows/deepheart-v6-balance.yml'
   workflow_dispatch:
     inputs:
@@ -43,14 +43,15 @@ jobs:
         env:
           MATCHES_PER_PAIR: ${{ inputs.matches_per_pair || '20' }}
           CREW_FORMAT: ${{ matrix.format }}
+          REPORT_DIR: test-results/deepheart-balance
         run: |
           set -o pipefail
-          mkdir -p test-results/deepheart-balance
-          npx tsx utils/scripts/deepheartV6Playtest.ts "$MATCHES_PER_PAIR" "$CREW_FORMAT" | tee "test-results/deepheart-balance/format-$CREW_FORMAT.txt"
+          mkdir -p "$REPORT_DIR"
+          npx tsx utils/scripts/deepheartV6Playtest.ts "$MATCHES_PER_PAIR" "$CREW_FORMAT" | tee "$REPORT_DIR/format-$CREW_FORMAT.txt"
           {
             echo "## Deepheart v6 format $CREW_FORMAT"
             echo '~~~text'
-            cat "test-results/deepheart-balance/format-$CREW_FORMAT.txt"
+            cat "$REPORT_DIR/format-$CREW_FORMAT.txt"
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve comparison report

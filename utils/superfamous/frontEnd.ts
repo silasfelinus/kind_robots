@@ -67,7 +67,7 @@ export const SF_MENU: SfMenuEntry[] = [
     title: 'Scrapbook',
     blurb: 'Dossiers of finished heroes',
     icon: 'kind-icon:book',
-    state: 'planned',
+    state: 'ready',
   },
   {
     id: 'settings',

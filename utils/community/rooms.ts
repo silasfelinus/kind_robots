@@ -13,6 +13,13 @@ export type ChatRoomSpec = {
 
 export const CHAT_ROOMS: ChatRoomSpec[] = [
   {
+    slug: 'superfamous',
+    projectSlug: 'superfamous',
+    title: 'The Last Call',
+    welcome:
+      'Trade career headlines, discuss finished matches and find rivals. Keep sealed bids private and the banter kind.',
+  },
+  {
     slug: 'tarot',
     projectSlug: 'tarot-studio',
     title: 'Tarot Circle',

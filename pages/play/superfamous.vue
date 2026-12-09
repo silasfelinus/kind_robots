@@ -18,6 +18,16 @@
           {{ current.title }}
         </span>
         <button
+          v-if="store.screen === 'title' && ready && !saveConflict"
+          type="button"
+          class="btn btn-ghost btn-xs ml-auto shrink-0"
+          data-testid="superfamous-chat-toggle"
+          :aria-expanded="chatOpen"
+          @click="chatOpen = !chatOpen"
+        >
+          {{ chatOpen ? 'Title' : 'The Last Call' }}
+        </button>
+        <button
           v-if="store.screen !== 'title'"
           type="button"
           class="btn btn-ghost btn-xs ml-auto"
@@ -33,6 +43,13 @@
         Loading saved progress…
       </div>
       <kr-save-panel v-else-if="saveConflict" game="superfamous" />
+      <section
+        v-else-if="store.screen === 'title' && chatOpen"
+        class="flex h-full min-h-0 flex-col overflow-hidden p-2 sm:p-3"
+        aria-label="The Last Call group chat"
+      >
+        <kr-group-chat room="superfamous" />
+      </section>
       <superfamous-title v-else-if="store.screen === 'title'" />
       <superfamous-deck v-else-if="store.screen === 'deck'" />
       <superfamous-settings v-else-if="store.screen === 'settings'" />
@@ -58,6 +75,7 @@
       >
         <GameAchievementStrip game="superfamous" layout="icons" />
       </div>
+      <superfamous-scrapbook v-else-if="store.screen === 'scrapbook'" />
       <superfamous-plan v-else />
     </div>
   </main>
@@ -100,6 +118,7 @@ watch(
 const gameSaves = useGameSaveStore()
 const classic = useSuperfamousMatchStore()
 const ready = ref(false)
+const chatOpen = ref(false)
 const saveConflict = computed(
   () => gameSaves.statusFor('superfamous').phase === 'conflict',
 )
@@ -122,6 +141,7 @@ watch(
 watch(
   () => store.screen,
   (screen) => {
+    if (screen !== 'title') chatOpen.value = false
     sound.setMood(
       screen === 'versus' || screen === 'legacy' ? 'table' : 'title',
     )

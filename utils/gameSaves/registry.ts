@@ -86,6 +86,7 @@ const specs: GameSaveSpec[] = [
       'kr-superfamous-match-v1',
       'kr-superfamous-city-v2',
       'kr-superfamous-legacy-v1',
+      'kr-superfamous-scrapbook-v1',
       questStorageKey('superfamous'),
     ],
   },

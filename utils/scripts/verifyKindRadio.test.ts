@@ -350,6 +350,28 @@ for (const entry of standoff) {
 }
 assert.deepEqual(standoff[2]?.segment?.script.at(-1), { sfx: 'chime' })
 
+const quarterPocket = (RADIO_STUDIO_SEEDS_BY_FAMILY.arcade ?? []).filter(
+  (entry) => entry.station === 'quarter-pocket',
+)
+assert.equal(quarterPocket.filter((entry) => entry.kind === 'song').length, 8)
+const quarterScenes = quarterPocket.filter((entry) => entry.kind === 'segment')
+assert.equal(quarterScenes.length, 6)
+assert.equal(new Set(quarterScenes.map((entry) => entry.segmentType)).size, 5)
+assert.ok(
+  quarterScenes.some((entry) =>
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'change-machine',
+    ),
+  ),
+)
+for (const entry of quarterScenes) {
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

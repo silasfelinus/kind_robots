@@ -680,6 +680,47 @@ try {
         ),
         savedText,
       )
+      // Shared account row: save the local subset without replacing the solo run.
+      await back()
+      await button('Settings').click()
+      await page.getByLabel('Board skin').selectOption('jackpot')
+      await button('Check account progress').click()
+      await page
+        .getByText('Local matches and settings saved to account.', {
+          exact: true,
+        })
+        .waitFor()
+      const combined = JSON.parse(
+        (await readAccountSave(table, 21, slug)).payload,
+      )
+      assert.equal(combined.data['kr-checkmate-chaos-run-v1'], savedText)
+      assert.equal(
+        JSON.parse(combined.data['kr-checkmate-settings-v1']).board,
+        'jackpot',
+      )
+      assert.ok(combined.data['kr-checkmate-local-chess-v1'])
+      assert.ok(!Object.keys(combined.data).some((key) => key.endsWith(':21')))
+      await page.evaluate(() => {
+        localStorage.removeItem('kr-checkmate-local-v1:21:chess')
+        localStorage.removeItem('kr-checkmate-local-v1:21:cards')
+        localStorage.removeItem('kr-checkmate-settings-v1:21')
+        localStorage.removeItem('kr-checkmate-progress-mark-v1:21')
+      })
+      await page.reload()
+      await button('Settings').click()
+      await button('Check account progress').click()
+      await page
+        .getByText('Different account progress. Choose which copy to keep.')
+        .waitFor()
+      page.once('dialog', (dialog) => dialog.accept())
+      await button('Use account matches and settings').click()
+      await button('Continue').waitFor()
+      await button('Settings').click()
+      assert.equal(await page.getByLabel('Board skin').inputValue(), 'jackpot')
+      await back()
+      await button('Adventures').click()
+      await mode('roguelite').click()
+      await page.getByText('Choose your route', { exact: true }).waitFor()
       // A different administrator must never see the first player's run.
       await page.evaluate(() => {
         window.__user.authenticatedUserId = 22

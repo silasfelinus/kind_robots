@@ -39,7 +39,13 @@ const specs: GameSaveSpec[] = [
   {
     slug: 'checkmate-chaos',
     title: 'Checkmate Chaos',
-    keys: [SOLO_RUN_SAVE_KEY, questStorageKey('checkmate-chaos')],
+    keys: [
+      SOLO_RUN_SAVE_KEY,
+      questStorageKey('checkmate-chaos'),
+      'kr-checkmate-local-chess-v1',
+      'kr-checkmate-local-cards-v1',
+      'kr-checkmate-settings-v1',
+    ],
   },
   {
     slug: 'memory-dungeon',

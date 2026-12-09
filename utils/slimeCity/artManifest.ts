@@ -395,7 +395,7 @@ export const SLIME_CITY_ART = {
     // SLIME-CITY-CURATION-REDO-4.yaml): adult fairy medic and lizard paymaster re-renders.
     's3-bloodfairies-festival-triage': 272504,
     's3-ironjaw-bonus-plate': 272505,
-    'riot-panto-front': 284256,
+    'riot-panto-front': 288383,
     'riot-panto-rear': 284259,
     'riot-panto-warhorse': 284262,
     // Lost & Found clerks redo 2026-12-07 PT (Conductor LOST-AND-FOUND-CLERKS-2026-12-06
@@ -1437,8 +1437,8 @@ export const SLIME_CITY_ART = {
     'merc-discount-angel@3': 276421,
     'merc-union-owl@2': 276422,
     'merc-union-owl@3': 276423,
-    'riot-panto-front@2': 284257,
-    'riot-panto-front@3': 284258,
+    'riot-panto-front@2': 288388,
+    'riot-panto-front@3': 288389,
     'riot-panto-rear@2': 284260,
     'riot-panto-rear@3': 284261,
     'merc-colossus-umbrella-desk@2': 287396,

@@ -257,6 +257,8 @@
     "test:zuzu-showdown-boss": "tsx utils/scripts/verifyZuzuShowdownBoss.test.ts",
     "test:zuzu-showdown-sprites": "tsx utils/scripts/verifyZuzuShowdownSprites.test.ts",
     "test:zuzu-showdown-cpu": "tsx utils/scripts/verifyZuzuShowdownCpu.test.ts",
+    "test:zuzu-showdown-round-robin": "tsx utils/scripts/verifyZuzuShowdownRoundRobin.test.ts",
+    "showdown:round-robin": "tsx utils/scripts/zuzuShowdownRoundRobin.ts",
     "test:zuzu-showdown-screens": "tsx utils/scripts/verifyZuzuShowdownScreens.test.ts",
     "test:zuzu-showdown-stages": "tsx utils/scripts/verifyZuzuShowdownStages.test.ts",
     "test:zuzu-showdown-training": "tsx utils/scripts/verifyZuzuShowdownTraining.test.ts",

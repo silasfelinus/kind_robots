@@ -394,6 +394,9 @@ jobs:
       - name: Zuzu Showdown CPU opponent
         run: npm run test:zuzu-showdown-cpu
 
+      - name: Zuzu Showdown balance round robin
+        run: npm run test:zuzu-showdown-round-robin
+
       - name: Zuzu Showdown taunt screens
         run: npm run test:zuzu-showdown-screens
 

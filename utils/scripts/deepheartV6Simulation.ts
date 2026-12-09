@@ -285,6 +285,7 @@ export function simulateV6(
     moves,
     king: state.finalBossDefeated,
     round: state.round,
+    finalDepth: state.depth,
     marginRatio: average(
       result.scores[0]!.score - result.scores[1]!.score,
       result.scores[0]!.score,
@@ -310,7 +311,9 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
     deadGold = 0,
     firstBuy = 0,
     bought = 0,
-    margins = 0
+    margins = 0,
+    reachedDepthTwo = 0,
+    reachedDepthThree = 0
   for (let a = 0; a < STYLES.length; a++) {
     for (let b = a + 1; b < STYLES.length; b++) {
       for (let n = 0; n < perPair; n++) {
@@ -319,6 +322,8 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
         const result = simulateV6(format, names, 1000 + Math.floor(n / 2) * 31)
         matches++
         king += Number(result.king)
+        reachedDepthTwo += Number(result.finalDepth >= 2)
+        reachedDepthThree += Number(result.finalDepth >= 3)
         leadChanges += result.leadChanges
         turns += result.turns
         deadFights += result.deadFights
@@ -357,6 +362,8 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
     deadFightRate: average(deadFights, turns),
     meaningfulTurnRate: average(meaningful, turns),
     kingRate: average(king, matches),
+    reachedDepthTwoRate: average(reachedDepthTwo, matches),
+    reachedDepthThreeRate: average(reachedDepthThree, matches),
     openingNoAttack: average(deadAttack, matches * 2),
     openingNoGold: average(deadGold, matches * 2),
     firstBuyRound: bought ? average(firstBuy, bought) : null,

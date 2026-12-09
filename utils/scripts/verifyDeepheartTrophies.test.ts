@@ -98,7 +98,10 @@ for (const layer of V6_DUNGEON) {
 }
 for (const encounter of V6_ENCOUNTERS) {
   assert.ok(deepheartArtSrc(encounter.artKey), encounter.id + ' art')
+  assert.equal(encounter.guard, encounter.legacyGuard - 1)
+  assert.ok(encounter.guard > 0)
 }
+assert.deepEqual(V6_DUNGEON.map((layer) => layer.monsters.find((entry) => entry.boss)!.strength), [8, 11, 14])
 
 for (const seats of [2, 3, 4]) {
   const config: MatchConfig = {
@@ -114,6 +117,10 @@ for (const seats of [2, 3, 4]) {
   }
   let state = v6.create(config)
   assert.deepEqual(state, v6.create(config))
+  assert.equal(state.combatTuning, true)
+  for (const entry of state.monsters) {
+    assert.equal(entry.hp, V6_DUNGEON[0]!.monsters.find((enemy) => enemy.id === entry.id)!.strength)
+  }
   const allOffers = state.players.flatMap((player) =>
     Object.values(v6.playerView(state, player.id).classDraft!.offers).flat(),
   )
@@ -526,6 +533,40 @@ for (const seats of [2, 3, 4]) {
     rankDeepheartLeaderboard(totals, names, 'bestRenown', 1, 1).data[0]!.rank,
     2,
   )
+}
+
+// Encounter costs must match the visible board and spend only the revised guard.
+{
+  const config: MatchConfig = {
+    id: 'combat-cost-fixture',
+    game: v6.game,
+    rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion,
+    seed: 81,
+    seats: [{ id: 'p0', kind: 'cpu' }, { id: 'p1', kind: 'cpu' }],
+  }
+  const state = dungeonRewardFixture(config)
+  const actor = v6.activeSeats(state)[0]!
+  const player = state.players.find((entry) => entry.id === actor)!
+  state.dungeonLayers![0] = [['encounter:cache'], [], []]
+  state.monsters = []
+  state.rooms = ['encounter:cache']
+  player.deck = { ...player.deck!, guard: 1, gold: 0 }
+  assert.equal(v6.playerView(state, actor).rooms[0]!.guard, 1)
+  const command = { type: 'room', id: 'encounter:cache' } as const
+  const legacy = structuredClone(state)
+  delete legacy.combatTuning
+  assert.equal(v6.playerView(legacy, actor).rooms[0]!.guard, 2)
+  assert.ok(!v6.legalActions(legacy, actor).some((entry) => entry.type === 'room'))
+  assert.ok(v6.legalActions(state, actor).some((entry) => entry.type === 'room'))
+  const next = v6.apply(state, actor, command)
+  const deck = next.players.find((entry) => entry.id === actor)!.deck!
+  assert.equal(deck.guard, 0)
+  assert.equal(deck.gold, 2)
+  assert.equal(next.depth, 2)
+  for (const entry of next.monsters) {
+    assert.equal(entry.hp, V6_DUNGEON[1]!.monsters.find((enemy) => enemy.id === entry.id)!.strength)
+  }
 }
 
 // Ripening only credits a monster exposed for a complete round.

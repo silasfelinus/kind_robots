@@ -115,6 +115,8 @@ export interface DelveState {
   dungeonEmpty?: boolean
   /** Bonuses for monsters that were face-up at the start of this round. */
   ripening?: Record<string, number>
+  /** New v6 previews use the revised combat costs; old snapshots do not. */
+  combatTuning?: true
   draftPick?: number
   rng: number
   round: number
@@ -195,7 +197,17 @@ function fillMarket(state: DelveState) {
 }
 /** Trophy content measures a monster by its trophy strength. */
 const strength = (state: DelveState, id: string) =>
-  state.trophies ? trophy(id).strength : monster(id).hp
+  state.combatTuning
+    ? (V6_DUNGEON[state.depth - 1]?.monsters.find((entry) => entry.id === id)?.strength ??
+      trophy(id).strength)
+    : state.trophies ? trophy(id).strength : monster(id).hp
+
+function encounterGuard(state: DelveState, id: string) {
+  const encounter = encounterFor(id)
+  return encounter
+    ? state.combatTuning ? encounter.guard : encounter.legacyGuard
+    : roomGuard(id)
+}
 function fillMonsters(state: DelveState) {
   while (state.monsters.length < 3 && state.monsterQueue.length) {
     const id = state.monsterQueue.shift()!
@@ -338,6 +350,7 @@ function create(config: MatchConfig): DelveState {
     finalBossDefeated: false,
   }
   if (config.contentVersion === V6_CONTENT_VERSION) {
+    state.combatTuning = true
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
     )
@@ -442,7 +455,7 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
           if (cards.gold >= family(id).cost) actions.push({ type: 'buy', id })
     }
     for (const id of state.rooms)
-      if (cards.guard >= (encounterFor(id)?.guard ?? roomGuard(id)))
+      if (cards.guard >= encounterGuard(state, id))
         actions.push({ type: 'room', id })
     for (const card of ownedCards(cards)) {
       if (
@@ -689,7 +702,7 @@ function apply(
   }
   if (state.dungeonLayers && command.type === 'room') {
     const encounter = encounterFor(command.id)!
-    let next = engine.fight(cards, 0, encounter.guard)
+    let next = engine.fight(cards, 0, encounterGuard(state, command.id))
     switch (encounter.effect) {
       case 'trash':
         player.freeTrash = (player.freeTrash ?? 0) + 1
@@ -1000,7 +1013,7 @@ function playerView(state: DelveState, actor: string) {
     rooms: state.rooms.map((id) => {
       const encounter = encounterFor(id)
       return state.dungeonLayers && encounter
-        ? { ...encounter, id, loot: encounter.gold, xp: 0, heal: 0 }
+        ? { ...encounter, id, guard: encounterGuard(state, id), loot: encounter.gold, xp: 0, heal: 0 }
         : room(id)
     }),
     dungeonFronts: state.dungeonLayers

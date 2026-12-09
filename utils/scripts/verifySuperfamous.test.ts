@@ -242,7 +242,7 @@ assert.equal(Object.keys(SF_BOARD_ART_IDS).length, 28)
 assert.equal(Object.keys(SF_EVENT_ART_IDS).length, 16)
 assert.equal(Object.keys(SF_CARD_ART_IDS).length, 16)
 assert.equal(Object.keys(SF_TOKEN_ART_IDS).length, 48)
-assert.equal(new Set(Object.values(SF_ART_IDS)).size, 125)
+assert.equal(new Set(Object.values(SF_ART_IDS)).size, 172)
 assert.equal(SF_CARD_ART_IDS['card-last-call-back'], 286162)
 assert.equal(SF_TOKEN_ART_IDS['token-psychic-social'], 286214)
 for (const npc of SF_NPC_DECK)
@@ -254,9 +254,18 @@ assert.equal(
 for (const { id } of SF_ACTIVITY_BOARD)
   assert.equal(sfLaneCardBack(id, true), 'card-threat-back')
 assert.deepEqual(
-  Object.values(SF_FORM_ART_IDS),
+  Object.values(SF_FORM_ART_IDS).slice(0, 4),
   [285731, 285732, 285733, 285734],
 )
+assert.equal(Object.keys(SF_FORM_ART_IDS).length, 51)
+for (const npc of SF_NPC_DECK) {
+  const key = sfPilotFormArtKey(npc.signature, 2, 'hero')
+  assert.ok(key, npc.signature)
+  assert.equal(key, sfPilotFormArtKey(npc.signature, 2, 'villain'))
+  assert.ok(SF_FORM_ART_IDS[key])
+}
+assert.equal(SF_FORM_ART_IDS['form-accident-air-2'], 288307)
+assert.equal(SF_FORM_ART_IDS['form-psychic-social-2'], 288348)
 for (const side of ['hero', 'villain'] as const) {
   assert.equal(
     sfPilotFormArtKey('accident-fire', 1, side),

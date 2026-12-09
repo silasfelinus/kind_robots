@@ -212,9 +212,14 @@ try {
       await page
         .getByRole('button', { name: new RegExp('^' + to + ' ') })
         .click()
-      await page
-        .getByRole('button', { name: 'Confirm ' + from + ' → ' + to })
-        .click()
+      const confirm = page.getByRole('button', { name: 'Confirm ' + from + ' → ' + to })
+      await confirm.waitFor()
+      assert.ok(await confirm.evaluate(el => {
+        const rect = el.getBoundingClientRect()
+        const parent = el.closest('[data-testid="chaos-confirm-actions"]').getBoundingClientRect()
+        return rect.top >= parent.top - 1 && rect.bottom <= parent.bottom + 1 && rect.bottom <= innerHeight + 1
+      }), 'turn confirmation is visible without scrolling')
+      await confirm.click()
     }
     async function verifyArt(actor) {
       const cards = page.locator('aside img')
@@ -233,6 +238,12 @@ try {
         )
       }, actor)
       assert.equal(await cards.count(), 3)
+      const hand = page.getByTestId('chaos-primary-hand')
+      assert.ok(await hand.evaluate(el => {
+        const rect = el.getBoundingClientRect()
+        const parent = el.parentElement.getBoundingClientRect()
+        return rect.top >= parent.top - 1 && rect.bottom <= parent.bottom + 1 && rect.bottom <= innerHeight + 1
+      }), 'all three cards visible without scrolling')
     }
     try {
       await page.goto('https://checkmate.test/')

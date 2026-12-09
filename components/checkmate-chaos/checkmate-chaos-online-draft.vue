@@ -272,27 +272,11 @@
           </button>
         </div>
       </div>
-      <aside class="kr-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">
-        <p class="font-bold" role="status">
+      <aside class="battle-console">
+        <p class="shrink-0 text-sm font-bold" role="status">
           {{ sideName }} · {{ canAct ? 'Your turn' : 'Waiting for opponent' }}
         </p>
-        <div class="flex flex-wrap gap-2 text-xs" aria-label="Battle seats">
-          <span v-for="seat in current.seats" :key="seat.id">
-            {{ seat.id === 'seat-0' ? 'White' : 'Black' }} ·
-            {{
-              seat.id === current.seatId
-                ? 'You'
-                : seat.kind === 'cpu'
-                  ? 'Computer'
-                  : 'Friend'
-            }}
-          </span>
-        </div>
-        <p v-if="!orthodox" class="text-xs">
-          {{ props.publicMode === 'shared' ? 'Public row' : 'Private hand' }} ·
-          {{ battle.counts[color].deck }} cards in deck
-        </p>
-        <div v-if="!orthodox" class="grid grid-cols-3 gap-1">
+        <div v-if="!orthodox" class="battle-hand grid shrink-0 grid-cols-3 gap-1" data-testid="chaos-primary-hand">
           <button
             v-for="card in battle.hand"
             :key="card.instanceId"
@@ -305,27 +289,9 @@
             <img
               :src="cardArt(cardById(card.cardId)?.artPath ?? '')"
               alt=""
-              class="aspect-[2/3] w-full object-cover"
+              class="hand-art w-full object-cover"
             />{{ cardById(card.cardId)?.title }}
           </button>
-        </div>
-        <div
-          v-if="definition"
-          class="flex items-start gap-2 rounded border p-2"
-          aria-label="Selected card details"
-        >
-          <img
-            :src="cardArt(definition.artPath)"
-            :alt="definition.title"
-            class="h-32 w-24 shrink-0 rounded object-contain"
-          />
-          <div class="min-w-0 text-xs">
-            <p class="font-bold">
-              {{ definition.title }} · {{ definition.points }} pts
-            </p>
-            <p>{{ definition.rules }}</p>
-            <p class="capitalize opacity-70">{{ definition.timing }}</p>
-          </div>
         </div>
         <template v-if="canAct">
           <button
@@ -349,8 +315,57 @@
               </option>
             </select>
           </label>
+          <div v-if="finalChoices.length" class="confirm-actions kr-scroll flex min-h-0 shrink-0 flex-wrap gap-1 overflow-y-auto" data-testid="chaos-confirm-actions">
+          <button
+            v-for="choice in finalChoices"
+            :key="choice.index"
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="busy"
+            @click="client.command(choice.command)"
+          >
+            {{ choice.label }}
+          </button>
+          </div>
+        </template>
+        <div class="kr-scroll battle-detail flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" aria-label="Battle details">
+        <div class="flex flex-wrap gap-2 text-xs" aria-label="Battle seats">
+          <span v-for="seat in current.seats" :key="seat.id">
+            {{ seat.id === 'seat-0' ? 'White' : 'Black' }} ·
+            {{
+              seat.id === current.seatId
+                ? 'You'
+                : seat.kind === 'cpu'
+                  ? 'Computer'
+                  : 'Friend'
+            }}
+          </span>
+        </div>
+        <p v-if="!orthodox" class="text-xs">
+          {{ props.publicMode === 'shared' ? 'Public row' : 'Private hand' }} ·
+          {{ battle.counts[color].deck }} cards in deck
+        </p>
+        <div
+          v-if="definition"
+          class="flex items-start gap-2 rounded border p-2"
+          aria-label="Selected card details"
+        >
+          <img
+            :src="cardArt(definition.artPath)"
+            :alt="definition.title"
+            class="h-32 w-24 shrink-0 rounded object-contain"
+          />
+          <div class="min-w-0 text-xs">
+            <p class="font-bold">
+              {{ definition.title }} · {{ definition.points }} pts
+            </p>
+            <p>{{ definition.rules }}</p>
+            <p class="capitalize opacity-70">{{ definition.timing }}</p>
+          </div>
+        </div>
+        <template v-if="canAct">
           <div
-            v-else-if="!props.publicMode"
+            v-if="!selectedCard && !props.publicMode"
             class="flex flex-wrap gap-2 text-xs"
           >
             <label v-for="card in battle.hand" :key="card.instanceId">
@@ -380,16 +395,6 @@
                 ? 'Claim draw after selected move'
                 : 'Claim draw'
             }}
-          </button>
-          <button
-            v-for="choice in finalChoices"
-            :key="choice.index"
-            type="button"
-            class="btn btn-primary btn-sm"
-            :disabled="busy"
-            @click="client.command(choice.command)"
-          >
-            {{ choice.label }}
           </button>
         </template>
         <div
@@ -444,6 +449,7 @@
         >
           Resign
         </button>
+        </div>
       </aside>
     </div>
   </section>
@@ -810,6 +816,35 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(12rem, 22rem);
   gap: 0.75rem;
+}
+.battle-console {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow: hidden;
+}
+.hand-art {
+  height: clamp(2rem, 10vh, 5.5rem);
+}
+.battle-hand button {
+  min-width: 0;
+  line-height: 1.1;
+}
+.confirm-actions {
+  max-height: 5rem;
+}
+.battle-detail {
+  overscroll-behavior: contain;
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .hand-art {
+    height: 2rem;
+  }
+  .confirm-actions {
+    max-height: 3rem;
+  }
 }
 .board-wrap {
   display: grid;

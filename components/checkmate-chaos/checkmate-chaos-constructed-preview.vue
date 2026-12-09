@@ -397,6 +397,47 @@
         >
           Play a friend online
         </button>
+        <div class="kr-scroll battle-detail flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" aria-label="Battle details">
+          <template v-if="!preview.match.result && !preview.cpuTurn">
+            <p v-if="preview.placementMove" class="text-sm font-bold">
+              Choose a highlighted pawn placement.
+            </p>
+            <p
+              v-else-if="preview.selectedCard && preview.choiceIndex === null"
+              class="text-xs"
+            >
+              Choose a legal card target, or skip.
+            </p>
+            <p v-else class="text-xs">Select a piece, then its destination.</p>
+          </template>
+            <div
+              v-if="preview.definition"
+              class="flex items-start gap-2 rounded border border-base-content/20 p-2"
+              aria-label="Selected card details"
+            >
+              <img
+                v-if="!missingArt.has(preview.definition.id)"
+                :src="art.source(preview.definition.artPath)"
+                :alt="preview.definition.title"
+                class="h-32 w-24 shrink-0 rounded object-contain"
+                @error="missingArt.add(preview.definition.id)"
+              />
+              <div class="min-w-0 text-xs">
+                <p class="font-bold">
+                  {{ preview.definition.title }} ·
+                  {{ preview.definition.points }} pts
+                </p>
+                <p>{{ preview.definition.rules }}</p>
+                <p class="capitalize opacity-70">
+                  {{ preview.definition.timing }}
+                </p>
+              </div>
+            </div>
+        <CheckmateChaosMoveLog :moves="preview.match.publicMoves" />
+        <CheckmateChaosEffectLanes
+          :board="preview.match.board"
+          :black-label="preview.opponent === 'cpu' ? 'Black · CPU' : 'Black'"
+        />
         <p v-if="preview.message" role="alert" class="text-sm">
           {{ preview.message }}
         </p>
@@ -445,8 +486,8 @@
           </button>
         </div>
       </div>
-      <div class="kr-scroll flex min-h-0 flex-col gap-2 overflow-y-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="battle-console">
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-1 text-xs">
           <div
             v-if="preview.mode === 'roguelite' && preview.runProjection"
             class="text-xs"
@@ -467,14 +508,10 @@
             Auto-rotate</label
           >
         </div>
-        <CheckmateChaosMoveLog :moves="preview.match.publicMoves" />
-        <CheckmateChaosEffectLanes
-          :board="preview.match.board"
-          :black-label="preview.opponent === 'cpu' ? 'Black · CPU' : 'Black'"
-        />
         <template v-if="!preview.match.result">
           <div
-            class="grid grid-cols-3 gap-2"
+            class="battle-hand grid shrink-0 grid-cols-3 gap-1"
+            data-testid="chaos-primary-hand"
             :aria-label="
               preview.mode === 'shared' ? 'Public cards' : 'Private hand'
             "
@@ -496,7 +533,7 @@
                   }"
                   @click="preview.chooseCard(instance.instanceId)"
                 >
-                  <div class="relative aspect-[2/3] max-h-24 bg-base-300">
+                  <div class="hand-art relative bg-base-300">
                     <img
                       v-if="!missingArt.has(instance.cardId)"
                       :src="
@@ -512,7 +549,7 @@
                       >Art pending</span
                     >
                   </div>
-                  <span class="block p-1 text-xs font-bold">{{
+                  <span class="block p-1 text-xs font-bold leading-tight">{{
                     cardById(instance.cardId)?.title
                   }}</span>
                 </button>
@@ -559,28 +596,14 @@
             </button>
           </div>
           <template v-else>
-            <div
-              v-if="preview.definition"
-              class="flex items-start gap-2 rounded border border-base-content/20 p-2"
-              aria-label="Selected card details"
+            <div class="primary-actions flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              class="btn btn-xs btn-outline"
+              @click="preview.clearSelection()"
             >
-              <img
-                v-if="!missingArt.has(preview.definition.id)"
-                :src="art.source(preview.definition.artPath)"
-                :alt="preview.definition.title"
-                class="h-32 w-24 shrink-0 rounded object-contain"
-                @error="missingArt.add(preview.definition.id)"
-              />
-              <div class="min-w-0 text-xs">
-                <p class="font-bold">
-                  {{ preview.definition.title }} ·
-                  {{ preview.definition.points }} pts
-                </p>
-                <p>{{ preview.definition.rules }}</p>
-                <p class="capitalize opacity-70">
-                  {{ preview.definition.timing }}
-                </p>
-              </div>
+              Skip card / clear selection
+            </button>
             </div>
             <label
               v-if="preview.choices.length > 1"
@@ -620,23 +643,6 @@
                 }}
               </button>
             </div>
-            <p v-if="preview.placementMove" class="text-sm font-bold">
-              Choose a highlighted pawn placement.
-            </p>
-            <p
-              v-else-if="preview.selectedCard && preview.choiceIndex === null"
-              class="text-xs"
-            >
-              Choose a legal card target, or skip.
-            </p>
-            <p v-else class="text-xs">Select a piece, then its destination.</p>
-            <button
-              type="button"
-              class="btn btn-sm btn-outline"
-              @click="preview.clearSelection()"
-            >
-              Skip card / clear selection
-            </button>
           </template>
         </template>
         <p v-if="preview.message" role="alert" class="text-sm">
@@ -658,6 +664,7 @@
         >
           New match setup
         </button>
+        </div>
       </div>
     </div>
   </section>
@@ -753,6 +760,28 @@ function selectOption(event: Event) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(14rem, 24rem);
   gap: 0.75rem;
+}
+.battle-console {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow: hidden;
+}
+.hand-art {
+  height: clamp(2rem, 10vh, 5.5rem);
+}
+.battle-hand button {
+  min-width: 0;
+}
+.battle-detail {
+  overscroll-behavior: contain;
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .hand-art {
+    height: 2rem;
+  }
 }
 .constructed-board-wrap {
   display: grid;

@@ -1,5 +1,6 @@
 import type { RadioEntrySeed } from '../../slimeCity/radio/doc'
 import { driveInSeeds } from './monstrique-drive-in'
+import { conFloorSeeds } from './monstrique-con-floor'
 
 export const seeds: RadioEntrySeed[] = [
   {
@@ -1156,4 +1157,5 @@ export const seeds: RadioEntrySeed[] = [
     },
   },
   ...driveInSeeds,
+  ...conFloorSeeds,
 ]

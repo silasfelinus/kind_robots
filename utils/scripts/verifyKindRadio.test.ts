@@ -302,6 +302,26 @@ for (const entry of bellTownScenes) {
   }
 }
 
+const conFloor = (RADIO_STUDIO_SEEDS_BY_FAMILY.monstrique ?? []).filter(
+  (entry) => entry.station === 'monstrique-con-floor',
+)
+assert.equal(conFloor.filter((entry) => entry.kind === 'song').length, 8)
+const conFloorScenes = conFloor.filter((entry) => entry.kind === 'segment')
+assert.equal(conFloorScenes.length, 6)
+assert.equal(new Set(conFloorScenes.map((entry) => entry.segmentType)).size, 4)
+const conFloorSpeakers = new Set<string>()
+for (const entry of conFloorScenes) {
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      conFloorSpeakers.add(line.speaker)
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+for (const speaker of ['badge-desk', 'badge-desk-runner', 'badge-desk-clerk']) {
+  assert.ok(conFloorSpeakers.has(speaker))
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

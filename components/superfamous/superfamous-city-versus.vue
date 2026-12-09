@@ -699,26 +699,32 @@
             Choose the next act · your powers and cast carry forward
           </p>
           <div class="flex flex-wrap justify-center gap-1">
-          <button
-            v-if="legacyView.teamCandidates.length"
-            class="sf-ghost self-center"
-            type="button"
-            @click="showTeam = !showTeam; showPower = false"
-          >
-            {{
-              showTeam
-                ? 'Back to chapter choices'
-                : 'Recruit a Super Team member'
-            }}
-          </button>
-          <button
-            v-if="legacyView.powerCandidates.length"
-            class="sf-ghost"
-            type="button"
-            @click="showPower = !showPower; showTeam = false"
-          >
-            {{ showPower ? 'Back to chapter choices' : 'Discover a power' }}
-          </button>
+            <button
+              v-if="legacyView.teamCandidates.length"
+              class="sf-ghost self-center"
+              type="button"
+              @click="
+                showTeam = !showTeam
+                showPower = false
+              "
+            >
+              {{
+                showTeam
+                  ? 'Back to chapter choices'
+                  : 'Recruit a Super Team member'
+              }}
+            </button>
+            <button
+              v-if="legacyView.powerCandidates.length"
+              class="sf-ghost"
+              type="button"
+              @click="
+                showPower = !showPower
+                showTeam = false
+              "
+            >
+              {{ showPower ? 'Back to chapter choices' : 'Discover a power' }}
+            </button>
           </div>
           <KrChoiceHand
             v-if="showPower && legacyView.powerCandidates.length"

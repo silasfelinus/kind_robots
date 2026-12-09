@@ -202,8 +202,7 @@ export function sfLegacyPowerCandidates(run: SfLegacyRun) {
       (identity) =>
         executable.some(
           (entry) => entry.identity === identity && entry.tier === tier,
-        ) &&
-        !match.signatureSlots.active.some((row) => row[tier] === identity),
+        ) && !match.signatureSlots.active.some((row) => row[tier] === identity),
     )
     .slice(0, 3)
     .map((identity) => {

@@ -552,7 +552,10 @@ const moraleHour = prismScenes.filter((entry) =>
   entry.slug.startsWith('kind-radio-prism-morale-'),
 )
 assert.equal(moraleHour.length, 3)
-assert.deepEqual(moraleHour.map((entry) => entry.sortOrder), [35, 45, 65])
+assert.deepEqual(
+  moraleHour.map((entry) => entry.sortOrder),
+  [35, 45, 65],
+)
 for (const entry of prismScenes) {
   assert.ok(
     entry.segment?.script.some(
@@ -560,7 +563,9 @@ for (const entry of prismScenes) {
     ),
   )
 }
-const pilotShoutout = prismScenes.find((entry) => entry.slug.endsWith('-shoutouts'))
+const pilotShoutout = prismScenes.find((entry) =>
+  entry.slug.endsWith('-shoutouts'),
+)
 const pilotScript = JSON.stringify(pilotShoutout?.segment?.script)
 for (const name of [
   'Maribel Rowan',

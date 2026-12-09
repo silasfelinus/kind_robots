@@ -65,8 +65,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Petal Wing Frequency',
     artist: "Maribel's Signal Club",
     genre: 'Eurobeat',
-    styleTags: 'racing eurobeat bass, bright piano stabs, sparkling leads, energetic vocal',
-    pitch: 'Maribel Rowan and Biscuit inspire a radio-tinkerer anthem about answering distress signals and accepting help.',
+    styleTags:
+      'racing eurobeat bass, bright piano stabs, sparkling leads, energetic vocal',
+    pitch:
+      'Maribel Rowan and Biscuit inspire a radio-tinkerer anthem about answering distress signals and accepting help.',
     song: {
       bpm: 164,
       durationSec: 280,
@@ -119,8 +121,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Whisker Navigation',
     artist: 'The Prism Cartographers',
     genre: 'Happy hardcore',
-    styleTags: 'fast piano chords, buoyant kick, high bright synths, melodic vocal',
-    pitch: 'Azure Lin and Comet inspire a star-chart dance tune about listening beyond the shortest route.',
+    styleTags:
+      'fast piano chords, buoyant kick, high bright synths, melodic vocal',
+    pitch:
+      'Azure Lin and Comet inspire a star-chart dance tune about listening beyond the shortest route.',
     song: {
       bpm: 174,
       durationSec: 275,
@@ -173,8 +177,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Halo Harbor',
     artist: 'The Golden Rings',
     genre: 'Sparkle trance',
-    styleTags: 'arpeggiated trance synths, warm piano, broad pads, driving kick, soaring harmonies',
-    pitch: "Solenne Adisa and Butter inspire a team-protection anthem, without deciding the story's outcome.",
+    styleTags:
+      'arpeggiated trance synths, warm piano, broad pads, driving kick, soaring harmonies',
+    pitch:
+      "Solenne Adisa and Butter inspire a team-protection anthem, without deciding the story's outcome.",
     song: {
       bpm: 148,
       durationSec: 280,
@@ -227,8 +233,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Glitch on Keytar',
     artist: "Vivi's Street Orchestra",
     genre: 'Punk J-core',
-    styleTags: 'distorted keytar riffs, rapid electronic drums, crunchy bass, bright melodic punk vocal',
-    pitch: 'Vivi Reyes and Glitch inspire a street-orchestra banger about sharing credit.',
+    styleTags:
+      'distorted keytar riffs, rapid electronic drums, crunchy bass, bright melodic punk vocal',
+    pitch:
+      'Vivi Reyes and Glitch inspire a street-orchestra banger about sharing credit.',
     song: {
       bpm: 180,
       durationSec: 270,
@@ -281,8 +289,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Pastel Afterburner',
     artist: 'The Prism Patrol',
     genre: 'High-energy eurobeat',
-    styleTags: 'fast rolling bass, octave piano, sweeping synth brass, crisp drums, bright vocal',
-    pitch: 'An original kinetic dodging anthem, all imagery and no plot revelations.',
+    styleTags:
+      'fast rolling bass, octave piano, sweeping synth brass, crisp drums, bright vocal',
+    pitch:
+      'An original kinetic dodging anthem, all imagery and no plot revelations.',
     song: {
       bpm: 172,
       durationSec: 275,
@@ -335,8 +345,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Postcard from Seven Colors',
     artist: 'The Candy Comets',
     genre: 'Happy hardcore pop',
-    styleTags: 'candy-bright synths, rapid kick, chiptune flourishes, warm group harmonies',
-    pitch: 'A bright morale anthem whose postcard imagery leaves room for individual perspectives.',
+    styleTags:
+      'candy-bright synths, rapid kick, chiptune flourishes, warm group harmonies',
+    pitch:
+      'A bright morale anthem whose postcard imagery leaves room for individual perspectives.',
     song: {
       bpm: 170,
       durationSec: 285,
@@ -389,8 +401,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Listen Between the Beats',
     artist: 'The Prism Patrol',
     genre: 'Euphoric sparkle trance',
-    styleTags: 'layered arpeggios, luminous pads, piano, trance kick, soaring gentle vocal',
-    pitch: 'A finale-neutral song about hearing other voices beneath the official broadcast.',
+    styleTags:
+      'layered arpeggios, luminous pads, piano, trance kick, soaring gentle vocal',
+    pitch:
+      'A finale-neutral song about hearing other voices beneath the official broadcast.',
     song: {
       bpm: 152,
       durationSec: 290,
@@ -445,7 +459,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'C.A.T.S. Co-pilot Radio Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: "Canon pilot and cat pairs, no assertions about a live player's save.",
+    pitch:
+      "Canon pilot and cat pairs, no assertions about a live player's save.",
     segment: {
       script: [
         {
@@ -475,7 +490,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'C.A.T.S. Co-pilot Radio Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Imaginary flight forecast for the fictional universe, not live game data.',
+    pitch:
+      'Imaginary flight forecast for the fictional universe, not live game data.',
     segment: {
       script: [
         {
@@ -505,7 +521,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'C.A.T.S. Co-pilot Radio Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'First fictional prerecorded morale instalment, confidently upbeat with a small ambiguity.',
+    pitch:
+      'First fictional prerecorded morale instalment, confidently upbeat with a small ambiguity.',
     segment: {
       script: [
         {
@@ -535,7 +552,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'C.A.T.S. Co-pilot Radio Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Second fictional prerecorded instalment, slightly more uneasy; no revelation of the plot turn.',
+    pitch:
+      'Second fictional prerecorded instalment, slightly more uneasy; no revelation of the plot turn.',
     segment: {
       script: [
         {
@@ -565,7 +583,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'C.A.T.S. Co-pilot Radio Desk',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Third fictional prerecorded instalment, unresolved oddities only; no allegiance choice or ending.',
+    pitch:
+      'Third fictional prerecorded instalment, unresolved oddities only; no allegiance choice or ending.',
     segment: {
       script: [
         {

@@ -514,6 +514,7 @@
 
 <script setup lang="ts">
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
+import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import CheckmateChaosMoveLog from './checkmate-chaos-move-log.vue'
 import CheckmateChaosEffectLanes from './checkmate-chaos-effect-lanes.vue'
@@ -543,6 +544,7 @@ const props = defineProps<{
 }>()
 const user = useUserStore()
 const settings = useCheckmateChaosSettingsStore()
+const sound = useCheckmateChaosSoundStore()
 const art = useCheckmateChaosArtStore()
 const account = computed(() =>
   user.authenticatedUserId === 10 ? null : (user.authenticatedUserId ?? null),
@@ -633,6 +635,19 @@ const draft = computed(() =>
 )
 const battle = computed(() =>
   current.value?.board?.phase === 'battle' ? current.value.board.match : null,
+)
+watch(
+  [() => current.value?.id, () => battle.value?.board.ply],
+  ([id, ply], [previousId, previousPly]) => {
+    if (
+      id &&
+      id === previousId &&
+      ply !== undefined &&
+      previousPly !== undefined &&
+      ply > previousPly
+    )
+      sound.move()
+  },
 )
 const color = computed<1 | -1>(() =>
   current.value?.seatId === 'seat-1' ? -1 : 1,

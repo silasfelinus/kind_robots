@@ -505,6 +505,24 @@
             />
           </label>
           <label class="flex items-center justify-between gap-2">
+            Music
+            <input
+              v-model="settings.preferences.music"
+              type="checkbox"
+              class="toggle"
+              @change="settings.save()"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-2">
+            Sound effects
+            <input
+              v-model="settings.preferences.effects"
+              type="checkbox"
+              class="toggle"
+              @change="settings.save()"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-2">
             Rotate Classic / Chess960 boards
             <input v-model="preview.rotate" type="checkbox" class="toggle" />
           </label>
@@ -539,6 +557,7 @@
 <script setup lang="ts">
 import { useCheckmateChaosAccountProgressStore } from '~/stores/checkmateChaosAccountProgress'
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
+import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'
 import { computed, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
@@ -550,6 +569,7 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 
 const user = useUserStore()
 const settings = useCheckmateChaosSettingsStore()
+const sound = useCheckmateChaosSoundStore()
 const progress = useCheckmateChaosAccountProgressStore()
 let progressTimer: ReturnType<typeof setInterval> | null = null
 function restoreAccountProgress() {
@@ -590,15 +610,20 @@ onMounted(() => {
   preview.restoreLocal()
   constructed.restoreLocal()
   void art.load()
+  if (user.isAdmin) sound.attach()
   progressTimer = setInterval(() => void progress.reconcile('auto'), 45000)
 })
 onBeforeUnmount(() => {
   if (progressTimer) clearInterval(progressTimer)
+  sound.detach()
 })
 watch(
   () => user.isAdmin,
   (allowed) => {
-    if (allowed) void art.load()
+    if (allowed) {
+      void art.load()
+      sound.attach()
+    } else sound.detach()
   },
 )
 const view = ref<
@@ -613,6 +638,52 @@ const view = ref<
   | 'story'
   | 'settings'
 >('home')
+watch(
+  view,
+  (next) =>
+    sound.setScene(
+      ['board', 'constructed', 'online-draft', 'story'].includes(next)
+        ? 'battle'
+        : 'menu',
+    ),
+  { immediate: true },
+)
+watch(
+  () => preview.game?.history.length,
+  (next, prior) => {
+    if (
+      view.value === 'board' &&
+      next !== undefined &&
+      prior !== undefined &&
+      next > prior
+    )
+      sound.move()
+  },
+)
+watch(
+  () => constructed.match?.board.ply,
+  (next, prior) => {
+    if (
+      view.value === 'constructed' &&
+      next !== undefined &&
+      prior !== undefined &&
+      next > prior
+    )
+      sound.move()
+  },
+)
+watch(
+  () => story.current?.board.ply,
+  (next, prior) => {
+    if (
+      view.value === 'story' &&
+      next !== undefined &&
+      prior !== undefined &&
+      next > prior
+    )
+      sound.move()
+  },
+)
 watch(
   () => user.isAdmin && view.value === 'board' && preview.cpuTurn,
   (active) => {

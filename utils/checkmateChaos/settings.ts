@@ -40,6 +40,8 @@ export type ChaosSettings = {
   pieces: 'classic' | 'letters'
   coordinates: boolean
   largePieces: boolean
+  music: boolean
+  effects: boolean
 }
 export const DEFAULT_CHAOS_SETTINGS: ChaosSettings = {
   version: 1,
@@ -47,6 +49,8 @@ export const DEFAULT_CHAOS_SETTINGS: ChaosSettings = {
   pieces: 'classic',
   coordinates: true,
   largePieces: false,
+  music: true,
+  effects: true,
 }
 export function parseChaosSettings(raw: unknown): ChaosSettings {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_CHAOS_SETTINGS }
@@ -61,6 +65,8 @@ export function parseChaosSettings(raw: unknown): ChaosSettings {
     pieces: value.pieces === 'letters' ? 'letters' : 'classic',
     coordinates: value.coordinates !== false,
     largePieces: value.largePieces === true,
+    music: value.music !== false,
+    effects: value.effects !== false,
   }
 }
 export function settingsDeviceKey(account: number | null | undefined) {

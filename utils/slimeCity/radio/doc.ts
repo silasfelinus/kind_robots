@@ -42,6 +42,7 @@ export const RADIO_SFX = [
   'register',
   'pause',
   'wind',
+  'long-wind',
   'coin-drop',
   'laser',
   'crowd',

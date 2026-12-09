@@ -249,6 +249,11 @@ for (const sfx of RADIO_SFX) {
   assert.deepEqual(normalizeScript([{ sfx }]), [{ sfx }])
 }
 
+// A single bounded 30-second wind cue can be used in long-form radio plays.
+// Seven cues fit comfortably within the renderer's existing 15 MiB WAV cap.
+assert.equal(sfxPcm('long-wind').length, 30 * RADIO_SAMPLE_RATE * 2)
+assert.ok(7 * sfxPcm('long-wind').length < 15 * 1024 * 1024)
+
 const legacyMigrated = migrateSlimeRadioTuning(emptyKindRadioPrefs(), {
   station: 'purr-fm',
 })

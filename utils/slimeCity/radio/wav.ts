@@ -141,24 +141,32 @@ export function sfxSamples(sfx: RadioSfx): Float32Array {
       out.set(ding, clunkLength)
       return out
     }
+    case 'long-wind':
     case 'wind':
     case 'crowd':
     case 'gavel': {
-      const seconds = sfx === 'wind' ? 2.4 : sfx === 'crowd' ? 1.8 : 0.3
+      const isWind = sfx === 'wind' || sfx === 'long-wind'
+      const seconds =
+        sfx === 'long-wind'
+          ? 30
+          : sfx === 'wind'
+            ? 2.4
+            : sfx === 'crowd'
+              ? 1.8
+              : 0.3
       const length = Math.round(seconds * RADIO_SAMPLE_RATE)
       const out = new Float32Array(length)
-      const noise = seededNoise(sfx === 'wind' ? 23 : sfx === 'crowd' ? 31 : 43)
+      const noise = seededNoise(isWind ? 23 : sfx === 'crowd' ? 31 : 43)
       let low = 0
       for (let i = 0; i < length; i++) {
         const t = i / RADIO_SAMPLE_RATE
         low = low * 0.92 + noise() * 0.08
-        const wave =
-          sfx === 'wind'
-            ? low * (0.6 + 0.3 * Math.sin(2 * Math.PI * 0.7 * t))
-            : sfx === 'crowd'
-              ? low * 0.45 + noise() * 0.12
-              : (noise() * 0.55 + Math.sin(2 * Math.PI * 180 * t) * 0.25) *
-                Math.exp(-18 * t)
+        const wave = isWind
+          ? low * (0.6 + 0.3 * Math.sin(2 * Math.PI * 0.7 * t))
+          : sfx === 'crowd'
+            ? low * 0.45 + noise() * 0.12
+            : (noise() * 0.55 + Math.sin(2 * Math.PI * 180 * t) * 0.25) *
+              Math.exp(-18 * t)
         out[i] = wave * envelope(i, length, 0.003, 0.12)
       }
       return out

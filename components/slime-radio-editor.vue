@@ -112,7 +112,20 @@
           />
         </label>
       </div>
-      <div class="flex flex-col gap-2" data-testid="slime-radio-lyrics">
+      <label class="flex items-center gap-2 text-sm">
+        <input
+          v-model="songDoc.instrumental"
+          type="checkbox"
+          class="checkbox checkbox-sm"
+          data-testid="slime-radio-instrumental"
+        />
+        Instrumental (no vocals)
+      </label>
+      <div
+        v-if="!songDoc.instrumental"
+        class="flex flex-col gap-2"
+        data-testid="slime-radio-lyrics"
+      >
         <div class="flex items-center gap-2">
           <strong class="text-sm">Lyrics</strong>
           <button

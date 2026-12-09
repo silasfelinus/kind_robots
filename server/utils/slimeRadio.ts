@@ -263,10 +263,10 @@ async function mapLimited<T, R>(
 
 export function assertSegmentVoiceable(doc: RadioSegmentDoc): void {
   const spoken = doc.script.filter((line) => 'speaker' in line)
-  if (!spoken.length) {
+  if (!doc.script.length) {
     throw createError({
       statusCode: 400,
-      message: 'Write at least one spoken line first.',
+      message: 'Add at least one spoken line or sound effect first.',
     })
   }
   const unknown = spoken.find(
@@ -292,16 +292,19 @@ export async function voiceSegment(
   doc: RadioSegmentDoc,
 ): Promise<number> {
   assertSegmentVoiceable(doc)
-  const apiKey = getRuntimeOpenAiKey(useRuntimeConfig())
-  assertProviderApiKey({
-    apiKey,
-    providerLabel: 'OpenAI',
-    expectedPrefix: 'sk-',
-  })
+  const hasSpeech = doc.script.some((line) => 'speaker' in line)
+  const apiKey = hasSpeech ? getRuntimeOpenAiKey(useRuntimeConfig()) : ''
+  if (hasSpeech) {
+    assertProviderApiKey({
+      apiKey,
+      providerLabel: 'OpenAI',
+      expectedPrefix: 'sk-',
+    })
+  }
 
   const clips = await mapLimited(doc.script, TTS_CONCURRENCY, (line) =>
     'speaker' in line
-      ? speakLine(apiKey as string, line)
+      ? speakLine(apiKey, line)
       : Promise.resolve(sfxPcm(line.sfx)),
   )
   const parts: Uint8Array[] = [silence(0.2)]

@@ -166,6 +166,35 @@ assert.equal(
   '[Verse 1]\na\n\n[Chorus]\nb\n\n[Verse 2]\nc',
 )
 
+const instrumental = normalizeDoc('song', {
+  instrumental: true,
+  lyrics: [{ kind: 'verse', lines: ['Retained draft lyrics'] }],
+  durationSec: 70,
+}) as RadioSongDoc
+assert.equal(instrumental.instrumental, true)
+assert.equal(instrumental.lyrics.length, 1)
+const instrumentalRequest = buildRadioSongRequest(
+  'attract-test',
+  { genre: 'chiptune', styleTags: 'instrumental, no vocals' },
+  instrumental,
+)
+assert.equal(instrumentalRequest.lyrics, '')
+assert.equal(
+  (normalizeDoc('song', { instrumental: 'true' }) as RadioSongDoc).instrumental,
+  undefined,
+)
+assert.deepEqual(normalizeScript([{ sfx: 'coin-drop' }]), [
+  { sfx: 'coin-drop' },
+])
+const renderRoute = readFileSync(
+  'server/api/slime-radio/[id]/render.post.ts',
+  'utf8',
+)
+assert.match(renderRoute, /!doc\.lyrics\.length && doc\.instrumental !== true/)
+const segmentRenderer = readFileSync('server/utils/slimeRadio.ts', 'utf8')
+assert.match(segmentRenderer, /if \(!doc\.script\.length\)/)
+assert.match(segmentRenderer, /const apiKey = hasSpeech \? getRuntimeOpenAiKey/)
+
 const fields = normalizeEntryFields({
   kind: 'segment',
   segmentType: 'bogus',

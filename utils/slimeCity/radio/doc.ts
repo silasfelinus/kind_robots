@@ -66,6 +66,7 @@ export type RadioScriptLine =
   { speaker: string; text: string; direction?: string } | { sfx: RadioSfx }
 
 export type RadioSongDoc = {
+  instrumental?: boolean
   lyrics: RadioLyricSection[]
   bpm: number | null
   durationSec: number
@@ -190,6 +191,7 @@ export function normalizeSongDoc(raw: unknown): RadioSongDoc {
   const value = (raw ?? {}) as Partial<Record<keyof RadioSongDoc, unknown>>
   const keyscale = text(value.keyscale, 16)
   return {
+    ...(value.instrumental === true ? { instrumental: true } : {}),
     lyrics: normalizeLyrics(value.lyrics),
     bpm: clampInt(value.bpm, 40, 220),
     durationSec:
@@ -334,7 +336,7 @@ export function buildRadioSongRequest(
   return {
     engine: 'acestep',
     promptString: songStyleTags(fields),
-    lyrics: toAceLyrics(doc.lyrics),
+    lyrics: doc.instrumental === true ? '' : toAceLyrics(doc.lyrics),
     durationSeconds: doc.durationSec,
     bpm: doc.bpm,
     keyscale: doc.keyscale,

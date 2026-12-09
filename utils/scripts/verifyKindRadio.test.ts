@@ -421,6 +421,38 @@ for (const speaker of ['fen', 'juniper', 'remy']) {
   assert.ok(fameSpeakers.has(speaker))
 }
 
+const attract = (RADIO_STUDIO_SEEDS_BY_FAMILY.arcade ?? [])
+  .filter((entry) => entry.station === 'attract-mode')
+  .sort((a, b) => a.sortOrder - b.sortOrder)
+const attractSongs = attract.filter((entry) => entry.kind === 'song')
+const attractBumpers = attract.filter((entry) => entry.kind === 'segment')
+assert.equal(attractSongs.length, 35)
+assert.equal(attractBumpers.length, attractSongs.length)
+assert.equal(new Set(attractBumpers.map((entry) => entry.segmentType)).size, 3)
+assert.ok(
+  attractSongs.reduce(
+    (sum, entry) => sum + (entry.song?.durationSec ?? 0),
+    0,
+  ) >= 2400,
+)
+for (let i = 0; i < attract.length; i += 2) {
+  assert.equal(attract[i]?.kind, 'song')
+  assert.equal(attract[i]?.song?.instrumental, true)
+  assert.deepEqual(attract[i]?.song?.lyrics, [])
+  assert.deepEqual(attract[i + 1]?.segment?.script, [{ sfx: 'coin-drop' }])
+}
+assert.ok(
+  !attractSongs.some((entry) => entry.slug.endsWith('zuzu-ghost-trail')),
+)
+assert.ok(
+  !attractSongs.some((entry) => entry.slug.endsWith('save-the-plumber')),
+)
+assert.ok(
+  !attractSongs.some((entry) =>
+    entry.slug.endsWith('rainbow-bullet-hell-space-princess'),
+  ),
+)
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

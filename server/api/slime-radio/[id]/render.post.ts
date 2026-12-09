@@ -53,8 +53,11 @@ export default defineEventHandler(async (event) => {
         }
       }
       const doc = parseStoredDoc('song', row.doc) as RadioSongDoc
-      if (!doc.lyrics.length) {
-        throw createError({ statusCode: 400, message: 'Write lyrics first.' })
+      if (!doc.lyrics.length && doc.instrumental !== true) {
+        throw createError({
+          statusCode: 400,
+          message: 'Write lyrics first or select Instrumental.',
+        })
       }
       const seed =
         typeof body.seed === 'number' &&

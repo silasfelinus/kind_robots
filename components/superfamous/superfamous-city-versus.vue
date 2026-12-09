@@ -703,10 +703,7 @@
               v-if="legacyView.teamCandidates.length"
               class="sf-ghost self-center"
               type="button"
-              @click="
-                showTeam = !showTeam
-                showPower = false
-              "
+              @click="toggleLegacyTeam"
             >
               {{
                 showTeam
@@ -718,10 +715,7 @@
               v-if="legacyView.powerCandidates.length"
               class="sf-ghost"
               type="button"
-              @click="
-                showPower = !showPower
-                showTeam = false
-              "
+              @click="toggleLegacyPower"
             >
               {{ showPower ? 'Back to chapter choices' : 'Discover a power' }}
             </button>
@@ -1263,6 +1257,14 @@ function investTeam() {
     city.value = legacyStore.snapshot()
     save()
   }
+}
+function toggleLegacyTeam() {
+  showTeam.value = !showTeam.value
+  showPower.value = false
+}
+function toggleLegacyPower() {
+  showPower.value = !showPower.value
+  showTeam.value = false
 }
 function discoverLegacyPower(id: string) {
   const choice = legacyView.value?.powerCandidates.find(

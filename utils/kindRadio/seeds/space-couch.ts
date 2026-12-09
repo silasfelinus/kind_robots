@@ -725,4 +725,548 @@ export const seeds: RadioEntrySeed[] = [
       ],
     },
   },
+  {
+    slug: 'kind-radio-lightlag-methane-valentine',
+    kind: 'song',
+    station: 'light-lag-40',
+    sortOrder: 20,
+    title: 'Methane Valentine',
+    artist: 'The Blue Vapors',
+    genre: 'Methane balladry',
+    styleTags:
+      'slow liquid synth soul, warm bass, glassy electric piano, airy lead vocal, stacked distant harmonies',
+    pitch:
+      'A fictional gas-giant love song, recorded forty years ago. The band later became a celebrated weather pattern.',
+    song: {
+      bpm: 78,
+      durationSec: 210,
+      keyscale: 'Eb major',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'Your name was written in the haze',
+            'It changed its shape for forty days',
+            'I kept a cloud beside my bed',
+            'And every evening turned it red',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Methane valentine',
+            'In a sky that has no ground',
+            'I would send you all my heart',
+            'If I knew where it was found',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The radio beneath the storm',
+            'Was keeping all our memories warm',
+            'And when the atmosphere grew thin',
+            'I heard your song come back again',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Methane valentine',
+            'In a sky that has no ground',
+            'I would send you all my heart',
+            'If I knew where it was found',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-nine-throats-one-chorus',
+    kind: 'song',
+    station: 'light-lag-40',
+    sortOrder: 30,
+    title: 'Nine Throats, One Chorus',
+    artist: 'Vox Multiplex',
+    genre: 'Alien choral pop',
+    styleTags:
+      'nine layered contrasting vocal registers, hand percussion, deep resonant synth bass, modal choral harmony, playful rhythmic vocal breaks',
+    pitch:
+      "A single nine-throated alien performs every part of a choir, including the conductor's complaints.",
+    song: {
+      bpm: 102,
+      durationSec: 200,
+      keyscale: 'D minor',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'The first voice asked to take the lead',
+            'The second had a different need',
+            'The third arrived at half past four',
+            'The fourth was singing through the door',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Nine throats, one chorus',
+            'Sing the whole thing back to us',
+            'Every voice can have a turn',
+            'Even when we have to learn',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The fifth and sixth agreed to hum',
+            'The seventh played a little drum',
+            'The eighth made room for number nine',
+            'And suddenly the song was fine',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Nine throats, one chorus',
+            'Sing the whole thing back to us',
+            'Every voice can have a turn',
+            'Even when we have to learn',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-your-orbit-or-mine',
+    kind: 'song',
+    station: 'light-lag-40',
+    sortOrder: 40,
+    title: 'Your Orbit or Mine',
+    artist: 'The Ellipticals',
+    genre: 'Keplerian disco',
+    styleTags:
+      'four-on-the-floor, funky bass, bright analog synth, disco strings, playful duet, bright guitar chops',
+    pitch:
+      'A dance craze in which two partners negotiate different orbital periods without leaving the dance floor.',
+    song: {
+      bpm: 122,
+      durationSec: 190,
+      keyscale: 'A minor',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'You came around a little late',
+            'I was already at the gate',
+            'You took the longer way through space',
+            'I kept a light on at our place',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Your orbit or mine',
+            'We can take our own sweet time',
+            'When the planets finally meet',
+            'We will find another beat',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'We never had to move as one',
+            'We only had to share a sun',
+            'And every time you came in view',
+            'I found a brand-new dance with you',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Your orbit or mine',
+            'We can take our own sweet time',
+            'When the planets finally meet',
+            'We will find another beat',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-the-moon-went-platinum',
+    kind: 'song',
+    station: 'light-lag-40',
+    sortOrder: 50,
+    title: 'The Moon Went Platinum',
+    artist: 'The Silver Satellites',
+    genre: 'Orbital glam pop',
+    styleTags:
+      'glam guitar riffs, theatrical stacked vocals, huge claps, bright synth chords, stadium drums',
+    pitch:
+      'A fictional moon becomes a platinum-selling recording artist without ever leaving orbit.',
+    song: {
+      bpm: 132,
+      durationSec: 205,
+      keyscale: 'G major',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'They sent a trophy to the moon',
+            'It sent a picture back in June',
+            'A tiny plaque upon a rock',
+            'The evening news was quite a shock',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'The moon went platinum',
+            'And never learned a second tune',
+            'A million copies of the night',
+            'A million little borrowed lights',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The agents tried to book a show',
+            'It had a schedule of its own',
+            'The moon declined the afterparty',
+            'And left them standing quite alone',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'The moon went platinum',
+            'And never learned a second tune',
+            'A million copies of the night',
+            'A million little borrowed lights',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-the-signal-wore-a-crown',
+    kind: 'song',
+    station: 'light-lag-40',
+    sortOrder: 60,
+    title: 'The Signal Wore a Crown',
+    artist: 'Emperor Static',
+    genre: 'Alien new wave',
+    styleTags:
+      'punchy new wave bass, dry drum machine, syncopated synth, deadpan lead, angular guitar, group refrain',
+    pitch:
+      'A forgotten new-wave vocalist accidentally becomes the ceremonial monarch of a relay antenna network.',
+    song: {
+      bpm: 128,
+      durationSec: 180,
+      keyscale: 'E minor',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'I bought a suit of shiny wire',
+            'The transmitter began to fire',
+            'The dial said seven hundred three',
+            'A little crowd appeared for me',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'The signal wore a crown',
+            'The signal wandered out of town',
+            'The empire sang a single note',
+            'And gave the rest of us a vote',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The palace had a folding chair',
+            "The royal budget wasn't there",
+            'I left a note beside the mic',
+            'And let the people play what they liked',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'The signal wore a crown',
+            'The signal wandered out of town',
+            'The empire sang a single note',
+            'And gave the rest of us a vote',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-a-song-for-an-empty-frequency',
+    kind: 'song',
+    station: 'light-lag-40',
+    sortOrder: 70,
+    title: 'A Song for an Empty Frequency',
+    artist: 'The Quiet Transmission',
+    genre: 'Deep-space ambient pop',
+    styleTags:
+      'ambient analog pads, delicate sequencer, soft piano, understated drum pulses, intimate vocal',
+    pitch:
+      'A radio signal crosses immense distance seeking a listener; bittersweet, warm, and entirely original.',
+    song: {
+      bpm: 74,
+      durationSec: 245,
+      keyscale: 'B minor',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'I sent a tune across the dark',
+            'A tiny pulse, a little spark',
+            'No other sound was on the line',
+            'But somewhere else there might be time',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'A song for an empty frequency',
+            'A voice in the space between',
+            'If no one hears it for forty years',
+            'It still was something meant to be',
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The lights went out along the shore',
+            'I did not need to send much more',
+            'The signal had a place to go',
+            'And someone there might never know',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'A song for an empty frequency',
+            'A voice in the space between',
+            'If no one hears it for forty years',
+            'It still was something meant to be',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-number-two-forever',
+    kind: 'song',
+    station: 'light-lag-40',
+    sortOrder: 80,
+    title: 'Number Two Forever',
+    artist: 'The Almosts',
+    genre: 'Interstellar power pop',
+    styleTags:
+      'crunchy pop guitars, energetic live drums, synth hook, warm harmonized vocals, triumphant chorus',
+    pitch:
+      'The permanent runner-up of a fictional alien pop chart celebrates not having to win. The station never reaches number one.',
+    song: {
+      bpm: 144,
+      durationSec: 195,
+      keyscale: 'C major',
+      lyrics: [
+        {
+          kind: 'verse',
+          lines: [
+            'We bought a cake with one less flame',
+            'We left a space above our name',
+            'The chart came out at half past two',
+            'And there was something we could do',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Number two forever',
+            "We're happy where we are",
+            'We never need to be the sun',
+            "To be somebody's favorite star",
+          ],
+        },
+        {
+          kind: 'verse',
+          lines: [
+            'The signal took a longer route',
+            'The final number flickered out',
+            'We played the chorus one more time',
+            'And everything was doing fine',
+          ],
+        },
+        {
+          kind: 'chorus',
+          lines: [
+            'Number two forever',
+            "We're happy where we are",
+            'We never need to be the sun',
+            "To be somebody's favorite star",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-redshift-countdown-open',
+    kind: 'segment',
+    segmentType: 'dj',
+    station: 'light-lag-40',
+    sortOrder: 5,
+    title: 'Light-Lag Countdown: Numbers Forty to Thirty-Three',
+    artist: 'DJ Redshift',
+    genre: 'Spoken radio',
+    styleTags: '',
+    pitch:
+      'Redshift opens the delayed fictional chart; the songs are old news to their home civilization.',
+    segment: {
+      script: [
+        {
+          sfx: 'static',
+        },
+        {
+          speaker: 'dj-redshift',
+          text: "Light-Lag Top Forty, bringing you the freshest hits available to a receiver with forty light-years of very inconvenient distance. At number forty: The Late Arrivals with Last Year's Gravity. Their home planet has since discontinued that gravity.",
+        },
+        {
+          speaker: 'couch-crew',
+          text: 'Can we request something new?',
+        },
+        {
+          speaker: 'dj-redshift',
+          text: 'Absolutely. We will pencil you in for four decades from Thursday. Meanwhile, please enjoy the next eight entries in our countdown.',
+        },
+        {
+          sfx: 'sting',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-redshift-where-are-they',
+    kind: 'segment',
+    segmentType: 'news',
+    station: 'light-lag-40',
+    sortOrder: 25,
+    title: 'Where Are They Now? The Blue Vapors',
+    artist: 'DJ Redshift',
+    genre: 'Spoken radio',
+    styleTags: '',
+    pitch:
+      'Fictional artist updates: impossible transformations and showbusiness bureaucracy, not factual science.',
+    segment: {
+      script: [
+        {
+          sfx: 'bleep',
+        },
+        {
+          speaker: 'dj-redshift',
+          text: 'In entirely fictional celebrity news, The Blue Vapors are now a weather pattern. Their latest tour dates are listed under seasonal rainfall.',
+        },
+        {
+          speaker: 'dj-redshift',
+          text: 'Vox Multiplex remains one performer, despite a nine-way dispute about vocal credits. The Ellipticals have announced a reunion, provisionally scheduled for their next orbital conjunction.',
+        },
+        {
+          speaker: 'couch-crew',
+          text: "So they aren't coming into the studio?",
+        },
+        {
+          speaker: 'dj-redshift',
+          text: 'Not unless we install a very ambitious window.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-redshift-sponsor',
+    kind: 'segment',
+    segmentType: 'commercial',
+    station: 'light-lag-40',
+    sortOrder: 45,
+    title: 'Advertisement: Retroactive Tour Insurance',
+    artist: 'DJ Redshift',
+    genre: 'Spoken radio',
+    styleTags: '',
+    pitch:
+      'An invented interstellar travel insurance commercial, with deliberately absurd terms.',
+    segment: {
+      script: [
+        {
+          sfx: 'register',
+        },
+        {
+          speaker: 'dj-redshift',
+          text: "Today's imaginary sponsor is Retroactive Tour Insurance. Why insure the future when you can buy a policy for the tour you already missed?",
+        },
+        {
+          speaker: 'dj-redshift',
+          text: 'Our cover includes canceled concerts that took place, lost luggage you never owned, and one complimentary explanation for every light-year of delay. Terms are available in an envelope that has not yet arrived.',
+        },
+        {
+          sfx: 'chime',
+        },
+        {
+          speaker: 'dj-redshift',
+          text: 'Retroactive Tour Insurance. Yesterday is our problem tomorrow.',
+        },
+      ],
+    },
+  },
+  {
+    slug: 'kind-radio-lightlag-redshift-countdown-end',
+    kind: 'segment',
+    segmentType: 'skit',
+    station: 'light-lag-40',
+    sortOrder: 95,
+    title: 'Light-Lag Countdown: And at Number One...',
+    artist: 'DJ Redshift',
+    genre: 'Spoken radio',
+    styleTags: '',
+    pitch:
+      "The countdown approaches the top slot but the signal cuts out, maintaining the station's running joke.",
+    segment: {
+      script: [
+        {
+          sfx: 'sting',
+        },
+        {
+          speaker: 'dj-redshift',
+          text: 'At number two, The Almosts with Number Two Forever. Forty years at the same chart position, and frankly, a very comfortable place to be.',
+        },
+        {
+          speaker: 'couch-crew',
+          text: 'And number one?',
+        },
+        {
+          speaker: 'dj-redshift',
+          text: 'The moment has arrived. The artist at number one is...',
+        },
+        {
+          sfx: 'static',
+        },
+        {
+          sfx: 'pause',
+        },
+        {
+          speaker: 'couch-crew',
+          text: "We've lost the signal again.",
+        },
+        {
+          speaker: 'dj-redshift',
+          text: 'Join us next time for the same thrilling conclusion, give or take forty years.',
+        },
+      ],
+    },
+  },
 ]

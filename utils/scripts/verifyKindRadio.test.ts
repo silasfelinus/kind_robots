@@ -211,6 +211,30 @@ for (const entry of loungeScenes) {
   )
 }
 
+const lightLag = (RADIO_STUDIO_SEEDS_BY_FAMILY['space-couch'] ?? []).filter(
+  (entry) => entry.station === 'light-lag-40',
+)
+assert.equal(lightLag.filter((entry) => entry.kind === 'song').length, 8)
+const lightLagScenes = lightLag.filter((entry) => entry.kind === 'segment')
+assert.equal(lightLagScenes.length, 4)
+assert.equal(new Set(lightLagScenes.map((entry) => entry.segmentType)).size, 4)
+assert.equal(
+  lightLagScenes.filter((entry) => entry.slug.includes('countdown-')).length,
+  2,
+)
+for (const entry of lightLagScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'dj-redshift',
+    ),
+  )
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+
 const dustDevil = (RADIO_STUDIO_SEEDS_BY_FAMILY.zuzu ?? []).filter(
   (entry) => entry.station === 'kdst-dust-devil',
 )

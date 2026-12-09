@@ -117,7 +117,8 @@ for (let col = fork.col + 8; col < rejoin.col - 12; col++)
       4,
     'the lower track runs well below the main line',
   )
-assert.ok(branch.lever.col < fork.col && branch.lever.col > WINDFALL_DEPOT.to)
+const switchLever = branch.lever!
+assert.ok(switchLever.col < fork.col && switchLever.col > WINDFALL_DEPOT.to)
 for (const col of WINDFALL_LOWER_TOKENS) assert.equal(def.rows[20]![col], 'o')
 assert.equal(def.rows[WINDFALL_LOWER_HEART.row]![WINDFALL_LOWER_HEART.col], '+')
 
@@ -492,7 +493,7 @@ console.log(
   const twice = enterFromNode()
   driveWindfallUntil(twice, () => twice.orchardCarts[1]!.launched)
   const cart = twice.orchardCarts[1]!
-  const lever = branch.lever
+  const lever = branch.lever!
   const leverX = (lever.col + 0.5) * TILE
   let jumps = 0
   for (let i = 0; i < 2000 && cart.lower === null; i++) {

@@ -3492,9 +3492,16 @@ export class PlumberRun implements ArcadeGameInstance {
     p.x = Math.min(cart.endX, p.x + cart.line.speed)
     const fork = cart.line.switch?.rails[0]
     if (fork && cart.lower === null && p.x + CART_WIDTH / 2 >= fork.col * TILE)
-      cart.lower = cart.switched
+      cart.lower = cart.line.switch!.weighed
+        ? this.weighsCart(cart)
+        : cart.switched
     const rail = this.cartRailY(cart, p.x)
     p.y = cart.flying ? this.sailCart(cart, rail) : rail
+  }
+
+  /** A weighed fork: the cart rides heavy under a rider in Ballast Boots. */
+  private weighsCart(cart: OrchardCart): boolean {
+    return this.riding === cart.deck && this.power === 'ballast'
   }
 
   /**
@@ -13784,6 +13791,18 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!branch) return
       drawRails(branch.rails, '#9fc7a2')
       const cart = this.orchardCarts[index]
+      if (!branch.lever) {
+        const heavy = cart ? (cart.lower ?? this.weighsCart(cart)) : false
+        const fork = branch.rails[0]!
+        const fx = fork.col * TILE
+        const fy = fork.row * TILE - 30
+        g.fillStyle = '#5a3d27'
+        g.fillRect(fx - 1, fy, 2, 30)
+        this.text(g, heavy ? '▼' : '▲', fx, fy - 1, 12, '#ffe2a1')
+        if (!cart || cart.lower === null)
+          this.text(g, 'BOOTS ▼ · LIGHT ▲', fx, fy - 14, 9, '#ffe2a1')
+        return
+      }
       const thrown = cart ? (cart.lower ?? cart.switched) : false
       const lever = branch.lever
       const lx = lever.col * TILE + TILE / 2

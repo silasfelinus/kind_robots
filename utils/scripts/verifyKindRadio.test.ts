@@ -329,11 +329,18 @@ assert.equal(ronin.filter((entry) => entry.kind === 'song').length, 8)
 const roninScenes = ronin.filter((entry) => entry.kind === 'segment')
 assert.equal(roninScenes.length, 5)
 assert.equal(new Set(roninScenes.map((entry) => entry.segmentType)).size, 3)
-const standoff = roninScenes.filter((entry) => entry.slug.includes('standoff-part-'))
-assert.deepEqual(standoff.map((entry) => entry.sortOrder), [40, 41, 42])
+const standoff = roninScenes.filter((entry) =>
+  entry.slug.includes('standoff-part-'),
+)
+assert.deepEqual(
+  standoff.map((entry) => entry.sortOrder),
+  [40, 41, 42],
+)
 for (const entry of standoff) {
   assert.equal(
-    entry.segment?.script.filter((line) => 'sfx' in line && line.sfx === 'long-wind').length,
+    entry.segment?.script.filter(
+      (line) => 'sfx' in line && line.sfx === 'long-wind',
+    ).length,
     7,
   )
   assert.equal(

@@ -9,8 +9,10 @@ export const roninSeeds: RadioEntrySeed[] = [
     title: 'The Road Bows First',
     artist: 'The Reed and the Spur',
     genre: 'Shakuhachi western ballad',
-    styleTags: 'breathy shakuhachi, sparse koto, baritone guitar, gentle taiko, soft restrained vocal',
-    pitch: 'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
+    styleTags:
+      'breathy shakuhachi, sparse koto, baritone guitar, gentle taiko, soft restrained vocal',
+    pitch:
+      'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
     song: {
       bpm: 72,
       durationSec: 245,
@@ -63,8 +65,10 @@ export const roninSeeds: RadioEntrySeed[] = [
     title: 'Sand on the String',
     artist: 'The Quiet Crossing',
     genre: 'Koto and desert blues',
-    styleTags: 'plucked koto, slow baritone guitar, brushes, muted harmonica, whispered melody',
-    pitch: 'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
+    styleTags:
+      'plucked koto, slow baritone guitar, brushes, muted harmonica, whispered melody',
+    pitch:
+      'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
     song: {
       bpm: 80,
       durationSec: 230,
@@ -117,8 +121,10 @@ export const roninSeeds: RadioEntrySeed[] = [
     title: 'The Canteen and the Moon',
     artist: 'The Reed and the Spur',
     genre: 'Frontier flute folk',
-    styleTags: 'solo shakuhachi, acoustic guitar, airy harmonica, soft low vocals',
-    pitch: 'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
+    styleTags:
+      'solo shakuhachi, acoustic guitar, airy harmonica, soft low vocals',
+    pitch:
+      'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
     song: {
       bpm: 76,
       durationSec: 225,
@@ -171,8 +177,10 @@ export const roninSeeds: RadioEntrySeed[] = [
     title: 'Seven Empty Steps',
     artist: 'The Still Footfalls',
     genre: 'Minimal taiko western',
-    styleTags: 'sparse low taiko, wood percussion, tremolo guitar, single low vocal, long instrumental spaces',
-    pitch: 'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
+    styleTags:
+      'sparse low taiko, wood percussion, tremolo guitar, single low vocal, long instrumental spaces',
+    pitch:
+      'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
     song: {
       bpm: 66,
       durationSec: 255,
@@ -225,8 +233,10 @@ export const roninSeeds: RadioEntrySeed[] = [
     title: 'A Bell Across the Water',
     artist: 'The Quiet Crossing',
     genre: 'Haunted koto folk',
-    styleTags: 'koto harmonics, distant bell, baritone guitar, bowed bass, restrained low duet',
-    pitch: 'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
+    styleTags:
+      'koto harmonics, distant bell, baritone guitar, bowed bass, restrained low duet',
+    pitch:
+      'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
     song: {
       bpm: 68,
       durationSec: 240,
@@ -279,8 +289,10 @@ export const roninSeeds: RadioEntrySeed[] = [
     title: 'The Sword Stays Sheathed',
     artist: 'The Still Footfalls',
     genre: 'Slow frontier instrumental-led ballad',
-    styleTags: 'muted taiko, shakuhachi, tremolo guitar, long instrumental interludes, sparse low lead',
-    pitch: 'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
+    styleTags:
+      'muted taiko, shakuhachi, tremolo guitar, long instrumental interludes, sparse low lead',
+    pitch:
+      'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
     song: {
       bpm: 70,
       durationSec: 250,
@@ -333,8 +345,10 @@ export const roninSeeds: RadioEntrySeed[] = [
     title: 'A Haiku for the Rain',
     artist: 'The Paper Lanterns',
     genre: 'Pastoral Japanese-western fusion',
-    styleTags: 'gentle koto, fingerpicked acoustic guitar, soft rain texture, airy flute, hushed vocal',
-    pitch: 'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
+    styleTags:
+      'gentle koto, fingerpicked acoustic guitar, soft rain texture, airy flute, hushed vocal',
+    pitch:
+      'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
     song: {
       bpm: 86,
       durationSec: 215,
@@ -387,8 +401,10 @@ export const roninSeeds: RadioEntrySeed[] = [
     title: 'Morning Without a Name',
     artist: 'The Paper Lanterns',
     genre: 'Meditative closing song',
-    styleTags: 'slow shakuhachi, koto, warm baritone guitar, minimal brush drums, quiet harmony',
-    pitch: 'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
+    styleTags:
+      'slow shakuhachi, koto, warm baritone guitar, minimal brush drums, quiet harmony',
+    pitch:
+      'An original, spare frontier composition for the Ronin Hour; let the breath and space between instruments matter as much as the melody.',
     song: {
       bpm: 74,
       durationSec: 240,
@@ -473,7 +489,8 @@ export const roninSeeds: RadioEntrySeed[] = [
     artist: 'The Wandering Narrator',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Part one of a single continuous fictional standoff, divided into three adjacent tracks to fit the existing PCM storage cap. Mostly wind.',
+    pitch:
+      'Part one of a single continuous fictional standoff, divided into three adjacent tracks to fit the existing PCM storage cap. Mostly wind.',
     segment: {
       script: [
         {
@@ -514,7 +531,8 @@ export const roninSeeds: RadioEntrySeed[] = [
     artist: 'The Wandering Narrator',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Part two of the continuous standoff. No fight and no resolved game event.',
+    pitch:
+      'Part two of the continuous standoff. No fight and no resolved game event.',
     segment: {
       script: [
         {
@@ -555,7 +573,8 @@ export const roninSeeds: RadioEntrySeed[] = [
     artist: 'The Wandering Narrator',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Part three of the continuous standoff, ending with one bell tone and no spoken conclusion.',
+    pitch:
+      'Part three of the continuous standoff, ending with one bell tone and no spoken conclusion.',
     segment: {
       script: [
         {

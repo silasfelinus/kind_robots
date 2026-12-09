@@ -7680,7 +7680,7 @@ export const STRONGMAN_STRIKER = {
 const STRONGMAN_GOLEMS = [78, 180, 240, 262] as const
 
 function strongmanRows(): string[] {
-  const grid = Array.from({ length: 24 }, (_, row) =>
+  const grid: string[][] = Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: STRONGMAN_COLS }, () =>
       row >= STRONGMAN_FLOOR ? '#' : '.',
     ),

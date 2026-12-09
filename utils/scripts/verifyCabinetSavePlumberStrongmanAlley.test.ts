@@ -39,6 +39,8 @@ import {
   walkTo,
 } from './savePlumberCanopiesRoute'
 
+// Read through modeOf so earlier mode checks do not narrow run.mode.
+const modeOf = (run: PlumberRun): string => run.mode
 const def = STRONGMAN_ALLEY
 const options = {
   rng: () => 0.5,
@@ -201,9 +203,9 @@ function climbStriker(level: StageDef) {
   })
   const run = new PlumberRun({ ...options, resume: file })
   frame(run, [], ['start'])
-  for (let i = 0; i < 6 && run.mode !== 'play'; i++) {
+  for (let i = 0; i < 6 && modeOf(run) !== 'play'; i++) {
     frame(run, [], ['a'])
-    for (let t = 0; t < 240 && run.mode !== 'play'; t++) frame(run)
+    for (let t = 0; t < 240 && modeOf(run) !== 'play'; t++) frame(run)
   }
   assert.equal(run.mode, 'play')
   assert.equal(run.stage.code, def.code, 'node 4-2 plays Strongman Alley')
@@ -211,7 +213,7 @@ function climbStriker(level: StageDef) {
   const pilot = run as unknown as {
     pilotInput(): ReturnType<typeof emptyInput>
   }
-  while (run.mode === 'play' && ticks < 60 * 300) {
+  while (modeOf(run) === 'play' && ticks < 60 * 300) {
     run.update(pilot.pilotInput())
     ticks++
   }

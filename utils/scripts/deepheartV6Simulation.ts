@@ -138,7 +138,11 @@ function choose(
       const target = view.monsters.find((monster) => monster.id === id)!
       if (id === 'king' && state.round < 9 && style !== 'biggest') {
         const mine = view.players.find((entry) => entry.id === actor)!.score
-        const rival = Math.max(...view.players.filter((entry) => entry.id !== actor).map((entry) => entry.score))
+        const rival = Math.max(
+          ...view.players
+            .filter((entry) => entry.id !== actor)
+            .map((entry) => entry.score),
+        )
         if (mine + (target.renown ?? 0) < rival) return -10
       }
       return 30 + (style === 'biggest' ? target.hp : (target.renown ?? 0) * 4)

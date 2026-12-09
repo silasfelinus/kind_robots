@@ -372,9 +372,7 @@ function create(config: MatchConfig): DelveState {
     )
     fillMarket(state)
     startDepth(state)
-    state.ripening = Object.fromEntries(
-      state.monsters.map(({ id }) => [id, 0]),
-    )
+    state.ripening = Object.fromEntries(state.monsters.map(({ id }) => [id, 0]))
     return state
   }
   state.heroes = shuffle(
@@ -666,7 +664,8 @@ function apply(
     let next = engine.fight(cards, target.hp, 0)
     next = engine.gain(next, trophyFamilyId(def.id))
     const bonus = state.ripening?.[def.id] ?? 0
-    if (bonus) next.zones.discard[next.zones.discard.length - 1]!.renownBonus = bonus
+    if (bonus)
+      next.zones.discard[next.zones.discard.length - 1]!.renownBonus = bonus
     const v6Enemy = state.dungeonLayers
       ? V6_DUNGEON[state.depth - 1]?.monsters.find(
           (entry) => entry.id === def.id,
@@ -1145,8 +1144,14 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
     if (action.type === 'fight' && view.trophies) {
       const target = view.monsters.find((entry) => entry.id === action.id)!
       if (view.fourClassCrew && target.id === 'king' && view.round < ROUNDS) {
-        const mine = view.players.find((entry) => entry.id === view.actor)!.score
-        const rival = Math.max(...view.players.filter((entry) => entry.id !== view.actor).map((entry) => entry.score))
+        const mine = view.players.find(
+          (entry) => entry.id === view.actor,
+        )!.score
+        const rival = Math.max(
+          ...view.players
+            .filter((entry) => entry.id !== view.actor)
+            .map((entry) => entry.score),
+        )
         if (mine + (target.renown ?? 0) < rival) return -1
       }
       return (
@@ -1214,7 +1219,9 @@ export function delvePublicAction(
     case 'hero':
       return { kind: 'draft', cardId: command.id }
     case 'fight': {
-      const cards = after.players.find((entry) => entry.id === event?.seatId)?.deck
+      const cards = after.players.find(
+        (entry) => entry.id === event?.seatId,
+      )?.deck
       const gained = cards?.zones.discard.findLast(
         (card) => card.family === trophyFamilyId(command.id),
       )
@@ -1222,7 +1229,9 @@ export function delvePublicAction(
         ? {
             kind: 'defeat',
             cardId: command.id,
-            renown: gained ? trophyCardRenown(gained) : trophy(command.id).renown,
+            renown: gained
+              ? trophyCardRenown(gained)
+              : trophy(command.id).renown,
           }
         : { kind: 'attack', cardId: command.id }
     }

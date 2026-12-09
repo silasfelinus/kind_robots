@@ -76,7 +76,9 @@
           <img :src="image(card.family, card.tier)" alt="" />
           <span class="plate"
             ><strong>{{ name(card.family, card.tier) }}</strong
-            ><small>{{ details(card.family, card.tier, card.renownBonus) }}</small></span
+            ><small>{{
+              details(card.family, card.tier, card.renownBonus)
+            }}</small></span
           >
         </button>
         <p v-if="!board.own?.hand.length">No cards in hand.</p>

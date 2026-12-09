@@ -536,7 +536,10 @@ for (const seats of [2, 3, 4]) {
     rulesVersion: v6.rulesVersion,
     contentVersion: v6.contentVersion,
     seed: 72,
-    seats: [{ id: 'p0', kind: 'cpu' }, { id: 'p1', kind: 'cpu' }],
+    seats: [
+      { id: 'p0', kind: 'cpu' },
+      { id: 'p1', kind: 'cpu' },
+    ],
   }
   let state = dungeonRewardFixture(config)
   const id = state.monsters[0]!.id
@@ -558,15 +561,42 @@ for (const seats of [2, 3, 4]) {
   const before = deckRenown(owner.deck)
   state = v6.apply(state, actor, { type: 'fight', id })
   const after = state.players.find((player) => player.id === actor)!.deck!
-  const gained = after.zones.discard.find((card) => card.family === trophyFamilyId(id))!
+  const gained = after.zones.discard.find(
+    (card) => card.family === trophyFamilyId(id),
+  )!
   assert.equal(gained.renownBonus, 2)
   assert.equal(deckRenown(after), before + base + 2)
-  assert.equal(v6.playerView(state, actor).players.find((player) => player.id === actor)!.publicTrophies[0]!.renown, base + 2)
-  assert.equal(v6.publicActionRecap!(state, { revision: 1, seatId: actor, requestId: 'ripened', command: { type: 'fight', id } })!.renown, base + 2)
+  assert.equal(
+    v6.playerView(state, actor).players.find((player) => player.id === actor)!
+      .publicTrophies[0]!.renown,
+    base + 2,
+  )
+  assert.equal(
+    v6.publicActionRecap!(state, {
+      revision: 1,
+      seatId: actor,
+      requestId: 'ripened',
+      command: { type: 'fight', id },
+    })!.renown,
+    base + 2,
+  )
   const terminal = { ...state, finished: true }
-  assert.equal(v6.playerView(terminal, actor).resultDetails!.crews.find((entry) => entry.id === actor)!.bossRenown, base + 2)
+  assert.equal(
+    v6
+      .playerView(terminal, actor)
+      .resultDetails!.crews.find((entry) => entry.id === actor)!.bossRenown,
+    base + 2,
+  )
   assert.equal(deckRenown(v6Deck.remove(after, gained.id)), before)
-  assert.ok(state.monsters.every((monster) => v6.playerView(state, actor).monsters.find((entry) => entry.id === monster.id)!.renown === DELVE_TROPHIES.find((entry) => entry.monster === monster.id)!.renown))
+  assert.ok(
+    state.monsters.every(
+      (monster) =>
+        v6
+          .playerView(state, actor)
+          .monsters.find((entry) => entry.id === monster.id)!.renown ===
+        DELVE_TROPHIES.find((entry) => entry.monster === monster.id)!.renown,
+    ),
+  )
 }
 
 const engine = deckEngine(COMPETITIVE_FAMILIES)

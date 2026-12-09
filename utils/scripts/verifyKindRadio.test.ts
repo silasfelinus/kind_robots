@@ -142,6 +142,29 @@ for (const entry of houseSeeds) {
   }
 }
 
+const decades = (RADIO_STUDIO_SEEDS_BY_FAMILY.monstrique ?? []).filter(
+  (entry) => entry.station === 'monstrique-decades',
+)
+const decadeSongs = decades.filter((entry) => entry.kind === 'song')
+assert.equal(decadeSongs.length, 8)
+const decadeScenes = decades.filter((entry) => entry.kind === 'segment')
+assert.equal(decadeScenes.length, 4)
+assert.equal(new Set(decadeScenes.map((entry) => entry.segmentType)).size, 3)
+for (const year of [1964, 1974, 1986, 1994, 2006, 2017, 2024]) {
+  assert.ok(decadeSongs.some((entry) => entry.pitch.includes(String(year))))
+}
+for (const entry of decadeSongs) {
+  assert.equal(entry.artist.split(', ').length, 4)
+  assert.ok(entry.song?.lyrics.length)
+}
+for (const entry of decadeScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'night-archivist',
+    ),
+  )
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

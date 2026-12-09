@@ -250,6 +250,28 @@ for (const entry of dustDevilScenes) {
   )
 }
 
+const driveIn = (RADIO_STUDIO_SEEDS_BY_FAMILY.monstrique ?? []).filter(
+  (entry) => entry.station === 'monstrique-drive-in',
+)
+assert.equal(driveIn.filter((entry) => entry.kind === 'song').length, 8)
+const driveInScenes = driveIn.filter((entry) => entry.kind === 'segment')
+assert.equal(driveInScenes.length, 5)
+assert.equal(new Set(driveInScenes.map((entry) => entry.segmentType)).size, 3)
+assert.equal(
+  driveInScenes.filter((entry) => entry.slug.includes('reel-thirteen-')).length,
+  3,
+)
+for (const entry of driveInScenes) {
+  assert.ok(entry.segment?.script.some(
+    (line) => 'speaker' in line && line.speaker === 'projectionist',
+  ))
+  for (const line of entry.segment?.script ?? []) {
+    if ('speaker' in line) {
+      assert.ok(RADIO_VOICES.some((voice) => voice.id === line.speaker))
+    }
+  }
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

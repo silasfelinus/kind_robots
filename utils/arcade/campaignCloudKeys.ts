@@ -1,5 +1,8 @@
 import { RAINBOW_SAVE_GAME, rainbowSlotKey } from './games/rainbowSaveSlots'
-import { bellRoadCompletion, readGhostRoadProgress } from './ghostTrail/bellRoad'
+import {
+  bellRoadCompletion,
+  readGhostRoadProgress,
+} from './ghostTrail/bellRoad'
 import { ACTS } from './ghostTrail/campaign'
 
 export const GHOST_SAVE_GAME = 'zuzu-ghost-trail'

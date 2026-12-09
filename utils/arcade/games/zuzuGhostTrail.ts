@@ -2636,8 +2636,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         node.y + 12,
         { align: 'center', color: reachable ? '#f5e3c2' : '#64748b' },
       )
-      if (done)
-        drawText(g, '+', node.x - 14, node.y - 8, { color: '#6fc9a1' })
+      if (done) drawText(g, '+', node.x - 14, node.y - 8, { color: '#6fc9a1' })
       if (this.road.secretExits.includes(node.id))
         drawText(g, '*', node.x + 9, node.y - 8, { color: '#f5c56b' })
       if (node.id === selected.id) {

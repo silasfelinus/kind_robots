@@ -154,11 +154,11 @@
             Card details
           </button>
         </template>
-        <label v-if="upgrades.length" class="upgrade-label">
-          Upgrade deck
-          <select v-model="upgrade">
+        <label v-if="manageCards.length" class="upgrade-label">
+          {{ fullDeck ? 'Manage deck' : 'Upgrade deck' }}
+          <select v-model="upgrade" data-testid="dh-deck-manage">
             <option value="">Choose card</option>
-            <option v-for="card in upgrades" :key="card.id" :value="card.id">
+            <option v-for="card in manageCards" :key="card.id" :value="card.id">
               {{ name(card.family, card.tier) }}
             </option>
           </select>
@@ -170,6 +170,14 @@
           @click="send('evolve', upgrade)"
         >
           Upgrade selected
+        </button>
+        <button
+          v-if="fullDeck && upgrade && legal('trash', upgrade)"
+          type="button"
+          :disabled="disabled"
+          @click="send('trash', upgrade)"
+        >
+          {{ board.own?.freeTrash ? 'Free trash selected' : 'Trash selected 1g' }}
         </button>
         <button
           class="end-turn"
@@ -217,12 +225,16 @@ const chosen = computed(() =>
 watch(chosen, (card) => {
   if (!card) selected.value = null
 })
-const upgrades = computed(
+const fullDeck = computed(() => (props.board.own?.collection.length ?? 0) >= 15)
+const manageCards = computed(
   () =>
-    props.board.own?.collection.filter((card) => legal('evolve', card.id)) ??
-    [],
+    props.board.own?.collection.filter(
+      (card) =>
+        legal('evolve', card.id) ||
+        (fullDeck.value && legal('trash', card.id)),
+    ) ?? [],
 )
-watch(upgrades, (cards) => {
+watch(manageCards, (cards) => {
   if (!cards.some((card) => card.id === upgrade.value)) upgrade.value = ''
 })
 function legal(type: DelveCommand['type'], id?: string) {

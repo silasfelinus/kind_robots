@@ -121,7 +121,7 @@ function paint(run: PlumberRun): Set<string> {
  * on, jump for the next float once it is ahead, and walk off the lead float
  * onto the east stand once it has pulled up. Returns each float she landed on.
  */
-function ride(run: PlumberRun, stopAtBandstand = false) {
+function ride(run: PlumberRun, stopAtBandstand = false, stopAtFloat = -1) {
   const floats = run.paradeFloats
   const landed: number[] = []
   let hold = 0
@@ -131,6 +131,7 @@ function ride(run: PlumberRun, stopAtBandstand = false) {
     const on = run.riding ? floats.indexOf(run.riding) : -1
     if (on >= 0 && landed[landed.length - 1] !== on) landed.push(on)
     if (stopAtBandstand && run.paradeCheckpoint !== null) break
+    if (on === stopAtFloat && on >= 0) break
     const held: ArcadeButton[] = []
     const pressed: ArcadeButton[] = []
     const arrived = run.paradeRolled >= PARADE_FLOATS.travel * TILE
@@ -270,6 +271,41 @@ function ride(run: PlumberRun, stopAtBandstand = false) {
   ride(run)
   assert.deepEqual(run.cleared, ['4-1'], 'respawn can reach the goal')
   assert.equal(run.deaths, deaths + 1)
+}
+
+// Two optional compartments move with their floats and the forced scroll.
+{
+  const run = onStand()
+  assert.deepEqual(PARADE_FLOATS.interiors, [1, 3])
+  for (const index of PARADE_FLOATS.interiors!) {
+    ride(run, false, index)
+    const deck = run.paradeFloats[index]!
+    assert.equal(run.riding, deck)
+    for (let i = 0; i < 40; i++) {
+      const delta = deck.x + deck.w / 2 - run.hero.x
+      frame(run, delta > 4 ? ['right'] : delta < -4 ? ['left'] : [])
+    }
+    frame(run, [], ['down'])
+    assert.equal(run.paradeInterior?.index, index)
+    assert.equal(run.riding, null)
+    const start = run.paradeRolled
+    const rail = run.scrollRail!
+    const score = run.score
+    for (let i = 0; i < 16; i++) frame(run, ['left'])
+    for (let i = 0; i < 32; i++) frame(run, ['right'])
+    assert.equal(run.score, score + 100, 'both compartment tokens collected')
+    assert.ok(run.paradeRolled > start, 'the room rides along')
+    assert.ok(run.scrollRail! > rail, 'the scroll does not pause inside')
+    assert.equal(run.hero.x, deck.x + run.paradeInterior!.offset)
+    assert.ok(paint(run).has('#38283d'), 'the cutaway is drawn')
+    for (let i = 0; i < 13; i++) frame(run, ['left'])
+    frame(run, [], ['up'])
+    assert.equal(run.paradeInterior, null)
+    assert.equal(run.riding, deck, 'the hatch returns to the same moving deck')
+  }
+  ride(run)
+  assert.deepEqual(run.cleared, ['4-1'])
+  assert.equal(run.deaths, 0)
 }
 
 // The autopilot and attract demo hop a fixed line of floats down the whole

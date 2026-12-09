@@ -1498,6 +1498,8 @@ export class PlumberRun implements ArcadeGameInstance {
   paradeRolled = 0
   paradeRolling = false
   paradeCheckpoint: number | null = null
+  paradeInterior: { index: number; offset: number } | null = null
+  private paradeInteriorLoot = new Set<number>()
   private paradeDef: StageDef['paradeFloats']
   private snags: CartSnag[] = []
   private mossSconces: NonNullable<StageDef['mossSconces']> = []
@@ -3662,6 +3664,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.paradeRolled = 0
     this.paradeRolling = false
     this.paradeCheckpoint = null
+    this.paradeInterior = null
+    this.paradeInteriorLoot = new Set<number>()
     if (!parade || !parade.decks.length) return
     const y = parade.row * TILE
     const add = (col: number, w: number) => {
@@ -4388,6 +4392,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.mode !== 'play') return
     }
     this.updatePlatforms()
+    if (this.paradeInterior) return this.updateParadeInterior(keys)
     if (this.seaCurrents.length) this.warnCurrentSwitch()
     this.updateLowTide()
     this.updateReservoir()
@@ -4633,7 +4638,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.driftCiderHaunts()
     if (keys.pressed.down && this.ground && !climbed) {
       this.tryDoor()
-      if (this.mode !== 'play') return
+      if (this.mode !== 'play' || this.paradeInterior) return
     }
     const usedTap =
       keys.pressed.x &&
@@ -5629,7 +5634,64 @@ export class PlumberRun implements ArcadeGameInstance {
     this.setMode('clear', this.cottageOutcome === 'won' ? 150 : 110)
   }
 
+  /** The hatch travels with its float, not with a fixed map column. */
+  private tryParadeInterior(): boolean {
+    if (!this.riding || this.autopilot) return false
+    const index = this.paradeFloats.indexOf(this.riding)
+    if (!this.paradeDef?.interiors?.includes(index)) return false
+    const deck = this.riding
+    if (Math.abs(this.hero.x - deck.x - deck.w / 2) > 14) return false
+    this.paradeInterior = { index, offset: deck.w / 2 }
+    this.hero.x = deck.x + deck.w / 2
+    this.hero.y = deck.y + 40 - TALL
+    this.hero.vx = this.hero.vy = 0
+    this.riding = null
+    this.ducking = this.duckHeld = false
+    this.jumpBuffer = this.grace = 0
+    playPlumberCue(this.sound, 'portal')
+    return true
+  }
+
+  /** Walk a compact cutaway room in deck-local coordinates. The scroll
+   * never stops, and lingering inside can still cost a life. */
+  private updateParadeInterior(keys: InputFrame) {
+    const room = this.paradeInterior!
+    const deck = this.paradeFloats[room.index]!
+    const move = Number(keys.held.right) - Number(keys.held.left)
+    room.offset = Math.max(
+      HALF,
+      Math.min(deck.w - HALF, room.offset + move * 1.8),
+    )
+    if (move) this.facing = move > 0 ? 1 : -1
+    this.hero.x = deck.x + room.offset
+    this.hero.y = deck.y + 40 - TALL
+    this.hero.vx = this.hero.vy = 0
+    this.ground = true
+    this.stride += Math.abs(move) * 0.3
+    for (const [i, x] of [16, deck.w - 16].entries()) {
+      const key = room.index * 2 + i
+      if (this.paradeInteriorLoot.has(key) || Math.abs(room.offset - x) > 8)
+        continue
+      this.paradeInteriorLoot.add(key)
+      this.score += 50
+      if (!this.gainTokens(1)) playPlumberCue(this.sound, 'token')
+    }
+    if (keys.pressed.up && Math.abs(room.offset - deck.w / 2) <= 14) {
+      this.paradeInterior = null
+      this.hero.x = deck.x + deck.w / 2
+      this.hero.y = deck.y - TALL
+      this.riding = deck
+      playPlumberCue(this.sound, 'portal')
+    }
+    this.updateAutoScroll()
+    if (this.mode !== 'play') return
+    if (this.scrollRail !== null) this.camera = this.scrollRail
+    else this.camera += (this.cameraTarget() - this.camera) * 0.2
+    this.cameraY += (this.cameraTargetY() - this.cameraY) * 0.14
+  }
+
   private tryDoor() {
+    if (this.tryParadeInterior()) return
     if (this.cottageRun) return this.tryCottagePipe()
     if (this.tryHushDoor()) return
     const hero = this.hero
@@ -9559,6 +9621,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const flags = this.checkpoints.map((f) => f.reached)
     const stageCheckpoint = this.checkpoint
     const paradeCheckpoint = this.paradeCheckpoint
+    const paradeInteriorLoot = this.paradeInteriorLoot
     // An unhatched Gurgle waits in its barrel; she does not gain a companion
     // for the first half by dying before the fish market.
     const hatched = this.rainBarrel?.hatched ?? true
@@ -9575,6 +9638,7 @@ export class PlumberRun implements ArcadeGameInstance {
       f.reached = flags[i] ?? false
     })
     this.checkpoint = stageCheckpoint
+    this.paradeInteriorLoot = paradeInteriorLoot
     if (paradeCheckpoint !== null && this.bandstandFloat) {
       this.paradeCheckpoint = paradeCheckpoint
       this.paradeRolled = paradeCheckpoint
@@ -14214,6 +14278,29 @@ export class PlumberRun implements ArcadeGameInstance {
     g.lineTo(pole + 2, p.y - 16)
     g.closePath()
     g.fill()
+    if (!this.autopilot && this.paradeDef?.interiors?.includes(index)) {
+      const x = p.x + p.w / 2
+      g.fillStyle = '#5b3829'
+      g.fillRect(x - 10, p.y - 4, 20, 4)
+      if (this.paradeInterior?.index === index) {
+        g.fillStyle = '#38283d'
+        g.fillRect(p.x, p.y + 6, p.w, 38)
+        g.fillStyle = '#d7aa64'
+        g.fillRect(p.x, p.y + 40, p.w, 4)
+        g.fillRect(x - 7, p.y + 6, 2, 34)
+        g.fillRect(x + 5, p.y + 6, 2, 34)
+        for (let y = p.y + 12; y < p.y + 40; y += 6)
+          g.fillRect(x - 5, y, 10, 2)
+        for (const [i, offset] of [16, p.w - 16].entries()) {
+          if (this.paradeInteriorLoot.has(index * 2 + i)) continue
+          g.fillStyle = '#ffdc70'
+          g.fillRect(p.x + offset - 4, p.y + 24, 8, 10)
+        }
+        this.text(g, '↑ DECK', x, p.y - 8, 9)
+      } else {
+        this.text(g, '↓ HATCH', x, p.y - 8, 9)
+      }
+    }
     if (p === this.bandstandFloat) {
       const x = p.x + p.w / 2
       const reached = this.paradeCheckpoint !== null

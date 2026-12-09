@@ -25,8 +25,11 @@ for (const [i, name] of names.entries()) {
     const bytes = Buffer.from(await response.arrayBuffer())
     assert.equal((await sharp(bytes).metadata()).format, 'webp', name)
     images.set(name, bytes)
-    console.log(name + ' live media sha256=' +
-      createHash('sha256').update(bytes).digest('hex'))
+    console.log(
+      name +
+        ' live media sha256=' +
+        createHash('sha256').update(bytes).digest('hex'),
+    )
   } else {
     const w = 128
     const h = 96

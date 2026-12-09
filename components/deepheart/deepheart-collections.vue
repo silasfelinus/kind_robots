@@ -31,6 +31,7 @@
           <small v-if="tile.count">{{ tile.count }}</small>
         </span>
       </button>
+      <DeepheartLeaderboard />
       <DeepheartQuestMenu button-class="dh-col-tile">
         <img :src="art('moment:lantern-seed')" alt="" loading="lazy" />
         <span class="dh-col-label">
@@ -111,6 +112,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import DeepheartLeaderboard from './deepheart-leaderboard.vue'
 import { performFetch } from '~/stores/utils'
 import {
   RECORD_BUCKETS,

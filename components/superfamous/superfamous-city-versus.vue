@@ -11,8 +11,23 @@
       <span v-if="legacyView" class="sf-t-xs"
         >Act {{ legacyView.chapter }}/3 · {{ legacyView.title }}</span
       >
-      <span v-if="legacyView?.team" class="sf-t-xs" :title="legacyView.team.text">{{ legacyView.team.label }}: {{ sfNpc(legacyView.team.npc).alias }} {{ legacyView.team.points }}/6</span>
-      <span v-if="legacyView?.teamReceipt && city?.match.phase === 'reward' && legacyView.teamReceipt.round === city.match.round" class="sf-t-xs">Team bonus +{{ legacyView.teamReceipt.amount }} {{ legacyView.teamReceipt.resource }}</span>
+      <span
+        v-if="legacyView?.team"
+        class="sf-t-xs"
+        :title="legacyView.team.text"
+        >{{ legacyView.team.label }}: {{ sfNpc(legacyView.team.npc).alias }}
+        {{ legacyView.team.points }}/6</span
+      >
+      <span
+        v-if="
+          legacyView?.teamReceipt &&
+          city?.match.phase === 'reward' &&
+          legacyView.teamReceipt.round === city.match.round
+        "
+        class="sf-t-xs"
+        >Team bonus +{{ legacyView.teamReceipt.amount }}
+        {{ legacyView.teamReceipt.resource }}</span
+      >
       <span v-if="city"
         >Round {{ city.match.round }}/8 · {{ city.match.phase }}</span
       >
@@ -535,7 +550,25 @@
                 </article>
               </div>
             </details>
-            <button v-if="legacyView?.team && active === 0" class="sf-ghost sf-t-xs" type="button" :title="legacyView.team.text" :disabled="legacyView.team.points >= 6 || legacyView.teamBudget <= Object.values(investment).reduce((sum, n) => sum + (n ?? 0), 0)" @click="investTeam">{{ legacyView.team.label }} · {{ sfNpc(legacyView.team.npc).alias }} {{ legacyView.team.points }}/6 +</button>
+            <button
+              v-if="legacyView?.team && active === 0"
+              class="sf-ghost sf-t-xs"
+              type="button"
+              :title="legacyView.team.text"
+              :disabled="
+                legacyView.team.points >= 6 ||
+                legacyView.teamBudget <=
+                  Object.values(investment).reduce(
+                    (sum, n) => sum + (n ?? 0),
+                    0,
+                  )
+              "
+              @click="investTeam"
+            >
+              {{ legacyView.team.label }} ·
+              {{ sfNpc(legacyView.team.npc).alias }}
+              {{ legacyView.team.points }}/6 +
+            </button>
             <button
               v-for="role in cityView.cast[active]?.roles"
               :key="role.role"
@@ -665,9 +698,28 @@
           <p class="sf-caps">
             Choose the next act · your powers and cast carry forward
           </p>
-          <button v-if="legacyView.teamCandidates.length" class="sf-ghost self-center" type="button" @click="showTeam = !showTeam">{{ showTeam ? 'Back to chapter choices' : 'Recruit a Super Team member' }}</button>
-          <KrChoiceHand v-if="showTeam && legacyView.teamCandidates.length" :choices="teamChoices" :deal-key="legacyView.node + '-team'" :animate="!props.reducedMotion" testid-prefix="superfamous-legacy-team" @play="recruitTeam($event.id)" />
-          <KrChoiceHand v-else
+          <button
+            v-if="legacyView.teamCandidates.length"
+            class="sf-ghost self-center"
+            type="button"
+            @click="showTeam = !showTeam"
+          >
+            {{
+              showTeam
+                ? 'Back to chapter choices'
+                : 'Recruit a Super Team member'
+            }}
+          </button>
+          <KrChoiceHand
+            v-if="showTeam && legacyView.teamCandidates.length"
+            :choices="teamChoices"
+            :deal-key="legacyView.node + '-team'"
+            :animate="!props.reducedMotion"
+            testid-prefix="superfamous-legacy-team"
+            @play="recruitTeam($event.id)"
+          />
+          <KrChoiceHand
+            v-else
             :choices="legacyChoices"
             :deal-key="legacyView.node"
             :animate="!props.reducedMotion"
@@ -901,7 +953,14 @@ const emit = defineEmits<{ exit: [] }>()
 const legacyStore = useSuperfamousLegacyStore()
 const legacyView = computed(() => (props.legacy ? legacyStore.view : null))
 const showTeam = ref(false)
-const teamChoices = computed(() => (legacyView.value?.teamCandidates ?? []).map(({ npc, text }) => ({ id: npc, label: sfNpc(npc).alias, image: art.formArt(npc, 1, 'hero').url, details: [text] })))
+const teamChoices = computed(() =>
+  (legacyView.value?.teamCandidates ?? []).map(({ npc, text }) => ({
+    id: npc,
+    label: sfNpc(npc).alias,
+    image: art.formArt(npc, 1, 'hero').url,
+    details: [text],
+  })),
+)
 const legacyChoices = computed(() =>
   (legacyView.value?.choices ?? []).map((choice) => ({
     id: choice.id,
@@ -1143,11 +1202,22 @@ function markSignature(id: NonNullable<SfDraftAllocation['signature']>) {
   warning.value = ''
 }
 function investTeam() {
-  if (!legacyView.value?.team || legacyView.value.teamBudget <= Object.values(investment.value).reduce((sum, n) => sum + (n ?? 0), 0)) return
-  if (legacyStore.apply({ type: 'team-invest' })) { city.value = legacyStore.snapshot(); save() }
+  if (
+    !legacyView.value?.team ||
+    legacyView.value.teamBudget <=
+      Object.values(investment.value).reduce((sum, n) => sum + (n ?? 0), 0)
+  )
+    return
+  if (legacyStore.apply({ type: 'team-invest' })) {
+    city.value = legacyStore.snapshot()
+    save()
+  }
 }
 function recruitTeam(id: string) {
-  if (legacyStore.apply({ type: 'team-recruit', npc: id })) { city.value = legacyStore.snapshot(); showTeam.value = false }
+  if (legacyStore.apply({ type: 'team-recruit', npc: id })) {
+    city.value = legacyStore.snapshot()
+    showTeam.value = false
+  }
 }
 function invest(role: SfDraftRole) {
   if (!city.value || active.value < 0) return
@@ -1155,12 +1225,13 @@ function invest(role: SfDraftRole) {
     ...investment.value,
     [role]: (investment.value[role] ?? 0) + 1,
   }
-  const error = (legacyView.value?.team && Object.values(proposed).reduce((sum, n) => sum + (n ?? 0), 0) > legacyView.value.teamBudget ? 'Not enough Rizz after team investment.' : null) ?? sfDraftBidError(
-    city.value.match,
-    active.value,
-    allocations.value,
-    proposed,
-  )
+  const error =
+    (legacyView.value?.team &&
+    Object.values(proposed).reduce((sum, n) => sum + (n ?? 0), 0) >
+      legacyView.value.teamBudget
+      ? 'Not enough Rizz after team investment.'
+      : null) ??
+    sfDraftBidError(city.value.match, active.value, allocations.value, proposed)
   if (error) {
     investment.value = {}
     warning.value = error + ' Pending investments cleared.'

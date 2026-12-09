@@ -240,7 +240,10 @@ function syncCrew(game: SfCityGame) {
   ]
   const previous = match.cast.reserved
   sfSyncVillainOverlays(villain, match.threats, held, () => nextRandom(match))
-  const reserved = [...sfVillainReserved(villain), ...(game.legacyReserve ?? [])]
+  const reserved = [
+    ...sfVillainReserved(villain),
+    ...(game.legacyReserve ?? []),
+  ]
   match.cast.reserved = reserved
   match.cast.deck = [
     ...match.cast.deck.filter((id) => !reserved.includes(id)),

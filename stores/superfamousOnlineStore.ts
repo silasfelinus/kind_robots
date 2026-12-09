@@ -127,5 +127,5 @@ export const useSuperfamousOnlineStore = defineStore('superfamousOnline', () => 
     needsRefresh.value = false
     void inbox()
   }
-  return { signedIn, matches, challenges, friends, selected, busy, notice, needsRefresh, clear, inbox, open, create, createOpen, join, lobby, pick, command, close }
+  return { owner, signedIn, matches, challenges, friends, selected, busy, notice, needsRefresh, clear, inbox, open, create, createOpen, join, lobby, pick, command, close }
 })

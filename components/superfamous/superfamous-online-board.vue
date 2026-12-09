@@ -23,7 +23,7 @@
     </div>
     <template v-else>
       <div class="min-h-0 flex-1">
-        <superfamous-city-board :threats="view.threats" :seats="view.seats.length" :overlays="view.villain.overlays" :incident-lane="view.villain.incident?.lane" :allocations="canBid ? allocations : view.bids[match.seat] ?? []" :selected="selected" :read-only="!canBid || blocked" :psychic-tokens="view.psychic.read?.snapshot" :reduced-motion="props.reducedMotion" @select="selected = $event" />
+        <superfamous-city-board :threats="threats" :seats="view.seats.length" :overlays="view.villain.overlays" :incident-lane="view.villain.incident?.lane" :allocations="canBid ? allocations : view.bids[match.seat] ?? []" :selected="selected" :read-only="!canBid || blocked" :psychic-tokens="view.psychic.read?.snapshot" :reduced-motion="props.reducedMotion" @select="selected = $event" />
       </div>
       <footer class="sf-tray shrink-0 space-y-1 p-2">
         <template v-if="canBid">
@@ -37,7 +37,8 @@
           </div>
           <div class="flex flex-wrap gap-1">
             <button v-for="power in view.bidPowers.filter(p => p.lane === selected)" :key="power.id" class="sf-ghost" type="button" :disabled="blocked || !allocations.some(bid => bid.id === selected)" @click="mark(power.id)">{{ power.id }}</button>
-            <button v-for="power in view.powerOptions" :key="power.id" class="sf-ghost" type="button" :disabled="blocked" @click="send(power.command)">{{ power.title }}</button>
+            <button v-for="(power, i) in view.powerOptions" :key="i" class="sf-ghost" type="button" :disabled="blocked" @click="send(power.command)">{{ power.title }} · {{ power.label }}</button>
+            <button v-for="gadget in view.gadgetOptions" :key="gadget.title" type="button" class="sf-ghost" :disabled="blocked" @click="send(gadget.command)">{{ gadget.title }} · {{ gadget.ability }}</button>
             <button v-for="role in view.cast[match.seat]?.roles" :key="role.role" class="sf-ghost" type="button" :disabled="blocked || role.points + (investment[role.role] ?? 0) >= 6 || rizzLeft <= 0" @click="investment[role.role] = (investment[role.role] ?? 0) + 1">Invest {{ role.label }} ({{ investment[role.role] ?? 0 }})</button>
             <button v-if="Object.keys(investment).length" type="button" class="sf-ghost" :disabled="blocked" @click="investment = {}">Clear investments</button>
           </div>
@@ -54,6 +55,7 @@
         <template v-else-if="view.phase === 'reward' && !match.game?.ready[match.seat]">
           <div class="kr-pane-scroll max-h-40 space-y-1">
             <p class="sf-display">{{ reward?.title ?? 'All mandatory rewards resolved' }}</p>
+            <img v-if="reward?.art" :src="reward.art" alt="" class="float-left mr-2 aspect-[2/3] w-16 object-cover" />
             <p v-if="reward" class="sf-t-xs">{{ reward.text }}</p>
             <button v-for="(option,i) in reward?.options ?? []" :key="i" type="button" class="sf-ghost mr-1" :disabled="blocked" @click="send(option.command)">{{ option.label }}</button>
           </div>
@@ -71,7 +73,7 @@ import { computed, ref, watch } from 'vue'
 import { useSuperfamousOnlineStore } from '~/stores/superfamousOnlineStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { sfNpc } from '~/utils/superfamous/deck'
-import { sfActivity, type SfActivityId } from '~/utils/superfamous/locations'
+import { sfActivity, type SfActivityId, type SfThreatBoard } from '~/utils/superfamous/locations'
 import type { SfDraftAllocation } from '~/utils/superfamous/draftMatch'
 import type { SfRoleInvestment } from '~/utils/superfamous/draftCast'
 import type { SfReadMove } from '~/utils/superfamous/psychicRead'
@@ -83,6 +85,7 @@ const online = useSuperfamousOnlineStore()
 const art = useSuperfamousArtStore()
 const match = computed(() => props.match)
 const view = computed(() => match.value.game!.game)
+const threats = computed(() => view.value.threats as SfThreatBoard)
 const player = computed(() => view.value.seats[match.value.seat]!)
 const blocked = computed(() => online.busy || online.needsRefresh)
 const canBid = computed(() => sfOnlineCanBid(match.value))
@@ -107,7 +110,7 @@ function portrait(index: number) {
   const seat = view.value.seats[index]
   return id && seat ? art.formArt(id, seat.form, seat.alignment === 'villain' ? 'villain' : 'hero').url : null
 }
-watch(() => [match.value.id, view.value.round, view.value.phase, view.value.sealed[match.value.seat]], () => {
+watch(() => [match.value.id, view.value.round, view.value.phase, view.value.sealed[match.value.seat]].join(':'), () => {
   allocations.value = []
   investment.value = {}
   selected.value = null

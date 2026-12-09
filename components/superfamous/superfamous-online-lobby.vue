@@ -9,7 +9,7 @@
     <div v-if="!online.signedIn" class="grid min-h-0 flex-1 place-items-center p-3 text-center">
       Sign in to challenge other players. Local and Legacy games are still available offline.
     </div>
-    <superfamous-online-board v-else-if="online.selected?.game && online.selected.status !== 'resigned'" :match="online.selected" :reduced-motion="props.reducedMotion" />
+    <superfamous-online-board v-else-if="online.selected?.game && online.selected.status !== 'resigned'" :key="online.selected.id" :match="online.selected" :reduced-motion="props.reducedMotion" />
     <template v-else-if="online.selected">
       <div class="sf-rail shrink-0">
         <span>{{ online.selected.status }} · Seat {{ online.selected.seat + 1 }}</span>
@@ -97,7 +97,7 @@ function initial() {
   if (sfOnlineId(props.initialMatch)) void online.open(props.initialMatch)
   else void online.inbox()
 }
-watch(() => online.signedIn, initial)
+watch(() => online.owner, initial)
 watch(() => props.initialMatch, initial)
 onMounted(() => {
   online.clear()

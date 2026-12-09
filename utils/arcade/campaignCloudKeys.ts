@@ -6,6 +6,7 @@ import {
 import { ACTS } from './ghostTrail/campaign'
 
 export const GHOST_SAVE_GAME = 'zuzu-ghost-trail'
+export const SHOWDOWN_PREFS_KEY = 'showdown-prefs'
 export const CAMPAIGN_SLOT_COUNT = 3
 
 export function ghostSlotKey(slot: number): string | null {
@@ -126,6 +127,7 @@ export const CAMPAIGN_CLOUD_KEYS = [
   ...CABINET_PROGRESS_KEYS,
   ...masteryKeys,
   ...preferenceKeys,
+  SHOWDOWN_PREFS_KEY,
 ]
 
 export function isCampaignCloudKey(key: string): boolean {
@@ -141,9 +143,11 @@ export function campaignKeysFor(game: string): string[] {
     ? [...rainbowKeys, ...hangarKeys]
     : game === GHOST_SAVE_GAME
       ? [...ghostKeys]
-      : isCabinetProgressKey(game)
-        ? [game]
-        : []
+      : game === 'zuzu-showdown'
+        ? [SHOWDOWN_PREFS_KEY]
+        : isCabinetProgressKey(game)
+          ? [game]
+          : []
 }
 
 export function ghostSlotSummary(raw: unknown): string {

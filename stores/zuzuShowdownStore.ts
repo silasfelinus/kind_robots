@@ -5,8 +5,15 @@
 // hitbox overlay, the match mode, the CPU's level and Training's settings. Remembered per browser; the match itself
 // lives in the pure sim (utils/zuzuShowdown).
 
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
+import { useArcadeStore } from './arcadeStore'
+import { useUserStore } from './userStore'
+import { SHOWDOWN_PREFS_KEY } from '../utils/arcade/campaignCloudKeys'
+import {
+  readShowdownAccountPrefs,
+  type ShowdownMode,
+} from '../utils/zuzuShowdown/accountPrefs'
 import { isRenderStyle, type RenderStyle } from '~/utils/arcade/display'
 import { DEFAULT_FIGHTERS, FIGHTERS } from '~/utils/zuzuShowdown/fighters'
 import { CPU_LEVELS, type CpuLevel } from '~/utils/zuzuShowdown/cpu'
@@ -15,13 +22,12 @@ import {
   type DummyMode,
   type TrainingPlace,
 } from '~/utils/zuzuShowdown/training'
+export type { ShowdownMode } from '../utils/zuzuShowdown/accountPrefs'
 
 /**
  * P2 is a CPU opponent, a second player, or the training dummy; or Arcade (t-021), where P1 climbs a
  * ladder of CPU fights that starts at the CPU's level.
  */
-export type ShowdownMode = 'cpu' | 'versus' | 'dummy' | 'arcade'
-
 type ShowdownPrefs = {
   /** PREFS_VERSION when written; older saves predate today's defaults. */
   version?: number
@@ -64,6 +70,10 @@ function writePrefs(prefs: ShowdownPrefs) {
 }
 
 export const useZuzuShowdownStore = defineStore('zuzuShowdownStore', () => {
+  const arcade = useArcadeStore()
+  const user = useUserStore()
+  let deviceOptions: { reducedMotion: boolean; coarsePointer: boolean } | null =
+    null
   const muted = ref(false)
   const renderStyle = ref<RenderStyle>('hd')
   const crt = ref(false)
@@ -87,15 +97,22 @@ export const useZuzuShowdownStore = defineStore('zuzuShowdownStore', () => {
     reducedMotion: boolean
     coarsePointer: boolean
   }) {
+    deviceOptions = options
     const prefs = readPrefs()
     reducedMotion.value = options.reducedMotion
-    const current = prefs.version === PREFS_VERSION
-    muted.value = current ? (prefs.muted ?? false) : false
-    renderStyle.value =
-      current && isRenderStyle(prefs.renderStyle) ? prefs.renderStyle : 'hd'
+    muted.value =
+      prefs.version === PREFS_VERSION ? (prefs.muted ?? false) : false
     crt.value = prefs.crt ?? !options.reducedMotion
-    easySpecials.value = prefs.easySpecials ?? options.coarsePointer
     showBoxes.value = prefs.showBoxes === true
+    refreshAccountPreferences()
+  }
+
+  function applyGameplayPrefs(prefs: ShowdownPrefs, coarsePointer: boolean) {
+    renderStyle.value =
+      prefs.version === PREFS_VERSION && isRenderStyle(prefs.renderStyle)
+        ? prefs.renderStyle
+        : 'hd'
+    easySpecials.value = prefs.easySpecials ?? coarsePointer
     mode.value =
       prefs.mode === 'versus' ||
       prefs.mode === 'dummy' ||
@@ -114,27 +131,81 @@ export const useZuzuShowdownStore = defineStore('zuzuShowdownStore', () => {
       typeof slug === 'string' && FIGHTERS.some((f) => f.slug === slug)
         ? slug
         : fallback
-    fighters.value = [
+    const next: [string, string] = [
       known(prefs.fighters?.[0], DEFAULT_FIGHTERS[0]),
       known(prefs.fighters?.[1], DEFAULT_FIGHTERS[1]),
     ]
+    if (next[0] !== fighters.value[0] || next[1] !== fighters.value[1])
+      fighters.value = next
+  }
+
+  function applyAccountCopy(raw: unknown) {
+    if (!deviceOptions || !user.authenticatedUserId) return
+    const prefs = readShowdownAccountPrefs(raw)
+    applyGameplayPrefs(
+      prefs ? { ...prefs, version: PREFS_VERSION } : {},
+      deviceOptions.coarsePointer,
+    )
+  }
+
+  function refreshAccountPreferences() {
+    if (!deviceOptions) return
+    if (!user.authenticatedUserId) {
+      applyGameplayPrefs(readPrefs(), deviceOptions.coarsePointer)
+      return
+    }
+    // The existing cloud store synchronously loads the owner-scoped cache before its first await.
+    const sync = arcade.syncCampaignSlots('zuzu-showdown')
+    applyAccountCopy(arcade.saveFor(SHOWDOWN_PREFS_KEY))
+    void sync
+  }
+
+  watch(() => user.authenticatedUserId, refreshAccountPreferences, {
+    flush: 'sync',
+  })
+  watch(
+    () => user.token,
+    () => {
+      if (deviceOptions && user.authenticatedUserId)
+        void arcade.syncCampaignSlots('zuzu-showdown')
+    },
+  )
+  watch(() => arcade.saveFor(SHOWDOWN_PREFS_KEY), applyAccountCopy)
+
+  function syncPreferences() {
+    if (deviceOptions && user.authenticatedUserId)
+      void arcade.syncCampaignSlots('zuzu-showdown')
+  }
+
+  function stopPreferences() {
+    deviceOptions = null
   }
 
   function save() {
-    writePrefs({
+    const device = {
       version: PREFS_VERSION,
       muted: muted.value,
-      renderStyle: renderStyle.value,
       crt: crt.value,
-      easySpecials: easySpecials.value,
       showBoxes: showBoxes.value,
+    }
+    const gameplay = {
+      renderStyle: renderStyle.value,
+      easySpecials: easySpecials.value,
       mode: mode.value,
       cpuLevel: cpuLevel.value,
-      fighters: fighters.value,
+      fighters: [...fighters.value],
       dummy: dummy.value,
       infiniteMeter: infiniteMeter.value,
       infiniteHealth: infiniteHealth.value,
-    })
+    }
+    if (!user.authenticatedUserId) {
+      writePrefs({ ...device, ...gameplay, fighters: fighters.value })
+      return
+    }
+    // Never copy signed-in gameplay into the shared browser's guest preferences.
+    writePrefs({ ...readPrefs(), ...device })
+    const prefs = readShowdownAccountPrefs({ v: 1, ...gameplay })
+    if (deviceOptions && prefs) arcade.recordSave(SHOWDOWN_PREFS_KEY, prefs)
   }
 
   function setMuted(value: boolean) {
@@ -218,6 +289,8 @@ export const useZuzuShowdownStore = defineStore('zuzuShowdownStore', () => {
     infiniteHealth,
     reset,
     loadPreferences,
+    syncPreferences,
+    stopPreferences,
     setFighter,
     setMuted,
     setRenderStyle,

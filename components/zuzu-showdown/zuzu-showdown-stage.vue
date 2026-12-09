@@ -1352,6 +1352,7 @@ onMounted(() => {
   document.addEventListener('fullscreenchange', syncFullscreen)
   zoom = zoomTarget(match, roster)
   store.loadPreferences({ reducedMotion: reduced, coarsePointer: coarse })
+  window.addEventListener('online', store.syncPreferences)
   applyKeyMaps()
   sound = createArcadeSoundtrack(createArcadeSound(store.muted), {
     game: 'zuzu-showdown',
@@ -1374,6 +1375,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener('online', store.syncPreferences)
+  store.stopPreferences()
   loop?.stop()
   resizer?.disconnect()
   p1.detach()

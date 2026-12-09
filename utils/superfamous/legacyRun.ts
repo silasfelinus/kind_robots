@@ -2,9 +2,14 @@ import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import { sfCityView, sfNewCityGame, type SfCityGame } from './cityGame'
 import { sfApplyCityEvent, type SfCityEvent } from './citySave'
 import { sfAdvanceRelationships } from './cityRelationships'
-import { SF_NPC_DECK } from './deck'
+import { SF_NPC_DECK, sfNpc } from './deck'
 import { sfPrepareVillainIncident } from './draftVillain'
-import { sfDraftInvestmentError } from './draftCast'
+import {
+  SF_DRAFT_ROLES,
+  sfDraftInvestmentError,
+  sfDraftRoleLabel,
+  sfDraftRomanticPair,
+} from './draftCast'
 import {
   sfClaimLegacyTeamReward,
   sfLegacyTeamText,
@@ -16,6 +21,7 @@ export const SF_LEGACY_NODES = [
   {
     id: 'opening',
     title: 'The First Headline',
+    teaser: 'Make a name before the city makes one for you.',
     chapter: 1,
     pressure: 0,
     target: 4,
@@ -24,6 +30,7 @@ export const SF_LEGACY_NODES = [
   {
     id: 'spotlight',
     title: 'A City Watching',
+    teaser: 'Fight for the spotlight while a new antagonist takes aim.',
     chapter: 2,
     pressure: 1,
     target: 4,
@@ -32,6 +39,7 @@ export const SF_LEGACY_NODES = [
   {
     id: 'underworld',
     title: 'The Underground Press',
+    teaser: 'Trade the red carpet for backroom deals and greater Doom.',
     chapter: 2,
     pressure: 2,
     target: 4,
@@ -40,6 +48,7 @@ export const SF_LEGACY_NODES = [
   {
     id: 'last-stand',
     title: 'The Last Stand',
+    teaser: 'Put your reputation on the line in a citywide showdown.',
     chapter: 3,
     pressure: 2,
     target: 6,
@@ -48,6 +57,7 @@ export const SF_LEGACY_NODES = [
   {
     id: 'reckoning',
     title: 'The Reckoning',
+    teaser: 'Face the most dangerous antagonist of your career.',
     chapter: 3,
     pressure: 3,
     target: 6,
@@ -65,6 +75,8 @@ export interface SfLegacyReceipt {
   renown: number
   stopped: boolean
   morality: number
+  headline: string
+  relationships: string[]
 }
 export interface SfLegacyRun {
   version: 1
@@ -222,6 +234,36 @@ export function sfLegacyInvestTeam(run: SfLegacyRun): boolean {
   return true
 }
 
+export function sfLegacyChapterStory(run: SfLegacyRun) {
+  const { match, villain, finale } = run.game
+  const player = match.seats[0]!
+  const name = sfNpc(run.hero).alias
+  const boss = sfNpc(villain.boss).alias
+  const relationships = SF_DRAFT_ROLES.flatMap((role) => {
+    const member = match.cast.roles[0]?.[role]
+    if (!member) return []
+    const label = sfDraftRoleLabel(role, player.alignment === 'villain')
+    const tier = member.points >= 6 ? 3 : member.points >= 3 ? 2 : 1
+    const alias = sfNpc(member.npc).alias
+    const pair =
+      role === 'love'
+        ? sfDraftRomanticPair(match.cast, 0, member.npc)
+        : undefined
+    return [
+      `${label}: ${alias} · Level ${tier}${pair?.title ? ' · ' + pair.title : ''}`,
+    ]
+  })
+  if (run.team) {
+    const label = player.alignment === 'villain' ? 'Syndicate' : 'Super Team'
+    const tier = run.team.points >= 6 ? 3 : run.team.points >= 3 ? 2 : 1
+    relationships.push(`${label}: ${sfNpc(run.team.npc).alias} · Level ${tier}`)
+  }
+  const headline = finale?.stopped
+    ? `${name} makes headlines as ${boss} falls.`
+    : `${boss} takes the city; ${name}'s reputation is on the line.`
+  return { headline, relationships }
+}
+
 function receipt(run: SfLegacyRun): SfLegacyReceipt {
   const player = run.game.match.seats[0]!
   return {
@@ -230,6 +272,7 @@ function receipt(run: SfLegacyRun): SfLegacyReceipt {
     renown: player.renown,
     stopped: run.game.finale!.stopped,
     morality: player.morality,
+    ...sfLegacyChapterStory(run),
   }
 }
 
@@ -311,7 +354,11 @@ export function sfLegacyView(run: SfLegacyRun) {
     node: run.node,
     chapter: node.chapter,
     title: node.title,
-    chapters: run.chapters.map((entry) => ({ ...entry })),
+    chapters: run.chapters.map((entry) => ({
+      ...entry,
+      relationships: [...entry.relationships],
+    })),
+    interlude: run.game.finale ? sfLegacyChapterStory(run) : null,
     ending: run.ending,
     team: run.team
       ? {
@@ -336,7 +383,12 @@ export function sfLegacyView(run: SfLegacyRun) {
       run.game.finale && !run.ending
         ? node.next.map((id) => {
             const next = nodeFor(id)
-            return { id, title: next.title, pressure: next.pressure }
+            return {
+              id,
+              title: next.title,
+              pressure: next.pressure,
+              teaser: next.teaser,
+            }
           })
         : [],
     game: sfCityView(run.game, 0),

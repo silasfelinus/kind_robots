@@ -9,6 +9,7 @@ import {
 import { gameSaveBySlug } from '../gameSaves/registry'
 import {
   sfLegacyChoose,
+  sfLegacyChapterStory,
   sfLegacyEvent,
   sfLegacyView,
   sfNewLegacyRun,
@@ -819,9 +820,15 @@ for (const middle of ['spotlight', 'underworld'] as const) {
         run.game.match.signatureSlots.active[0]!,
       )
       assert.equal(sfLegacyView(run).choices.length, 2)
+      assert.ok(sfLegacyView(run).choices.every((choice) => choice.teaser))
+      const story = sfLegacyChapterStory(run)
+      assert.ok(story.headline.includes(SF_NPC_DECK[0]!.alias))
+      assert.deepEqual(sfLegacyView(run).interlude, story)
       assert.equal(sfLegacyChoose(run, 'opening'), false)
       assert.ok(sfLegacyChoose(run, next))
       save.events.push({ type: 'chapter', node: next })
+      assert.equal(run.chapters.at(-1)?.headline, story.headline)
+      assert.deepEqual(run.chapters.at(-1)?.relationships, story.relationships)
       assert.deepEqual(sfParseLegacySave(JSON.stringify(save))?.run, run)
       assert.deepEqual(run.game.match.seats[0]!.stats, previous.stats)
       assert.equal(run.game.match.seats[0]!.morality, previous.morality)
@@ -835,6 +842,12 @@ for (const middle of ['spotlight', 'underworld'] as const) {
     playLegacyChapter(run, save)
     assert.deepEqual(sfParseLegacySave(JSON.stringify(save))?.run, run)
     assert.equal(run.chapters.length, 3)
+    assert.ok(run.chapters.every((chapter) => chapter.headline.length > 0))
+    const chapterView = sfLegacyView(run).chapters
+    chapterView[0]!.relationships.push('not a real relationship')
+    assert.ok(
+      !run.chapters[0]!.relationships.includes('not a real relationship'),
+    )
     assert.equal(new Set(run.chapters.map((chapter) => chapter.boss)).size, 3)
     assert.ok(run.ending)
     assert.equal(sfLegacyView(run).choices.length, 0)
@@ -967,5 +980,10 @@ assert.deepEqual(
   actThree.run,
 )
 assert.ok(actThree.run.ending)
+assert.ok(
+  actThree.run.chapters[2]!.relationships.some((line) =>
+    line.includes(SF_NPC_DECK.find((npc) => npc.signature === member)!.alias),
+  ),
+)
 assert.equal(sfNewLegacyRun(432, legacyHero).team, undefined)
 console.log('Superfamous Legacy team reservation, progression and replay: OK')

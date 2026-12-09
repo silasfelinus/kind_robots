@@ -689,7 +689,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     accent: '#f9a8d4',
     shelf: 'growing',
     controls: 'Move, stitch',
-    mastery: QUILT_MASTERY
+    mastery: QUILT_MASTERY,
   },
   {
     slug: 'cocoa-counter',
@@ -1250,7 +1250,8 @@ export function findArcadeGame(slug: string): ArcadeGameMeta | undefined {
     return ARCADE_GAMES.find((g) => g.slug === 'hedgehog-crossing')
   if (isGloomDailyBoard(slug))
     return ARCADE_GAMES.find((g) => g.slug === 'gloom-invaders')
-  if (isQuiltDailyBoard(slug)) return ARCADE_GAMES.find((g) => g.slug === 'quilt-quest')
+  if (isQuiltDailyBoard(slug))
+    return ARCADE_GAMES.find((g) => g.slug === 'quilt-quest')
   const game =
     ARCADE_GAMES.find((g) => g.slug === slug) ??
     PREVIEW_GAMES.find((g) => g.slug === slug) ??

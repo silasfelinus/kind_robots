@@ -1355,13 +1355,25 @@ console.log(
   campaign.quiltDone(false)
   assert.equal(campaign.save?.medals?.[0], 7)
   assert.ok(readQuiltCampaignSave(campaign.save))
-  const resumed = create({ rng: mulberry32(43), sound, demo: false, hiScore: 0, resume: campaign.save }) as unknown as ModesProbe
+  const resumed = create({
+    rng: mulberry32(43),
+    sound,
+    demo: false,
+    hiScore: 0,
+    resume: campaign.save,
+  }) as unknown as ModesProbe
   resumed.startCampaign()
   assert.equal(resumed.save?.medals?.[0], 7)
   resumed.claimed = 75
   resumed.snapped = true
   resumed.blockTicks = resumed.clockMax + 10
   resumed.quiltDone(false)
-  assert.equal(resumed.save?.medals?.[0], 7, 'replay cannot remove earned medals')
+  assert.equal(
+    resumed.save?.medals?.[0],
+    7,
+    'replay cannot remove earned medals',
+  )
 }
-console.log('Quilt Quest: deterministic Daily Quilt, ranked board, mastery and persistent medal union')
+console.log(
+  'Quilt Quest: deterministic Daily Quilt, ranked board, mastery and persistent medal union',
+)

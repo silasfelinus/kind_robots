@@ -551,7 +551,13 @@ export function readQuiltCampaignSave(raw: unknown): QuiltCampaignSave | null {
   )
     return null
   const medals = s.medals
-  if (medals !== undefined && (!Array.isArray(medals) || medals.length !== QUILT_CAMPAIGN_END || !medals.every((n) => integer(n, 0, 7)))) return null
+  if (
+    medals !== undefined &&
+    (!Array.isArray(medals) ||
+      medals.length !== QUILT_CAMPAIGN_END ||
+      !medals.every((n) => integer(n, 0, 7)))
+  )
+    return null
   return {
     v: 1,
     completed: s.completed,

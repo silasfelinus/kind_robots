@@ -20,6 +20,14 @@
       >
         Packs
       </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        :class="{ 'btn-primary': pane === 'achievements' }"
+        @click="pane = 'achievements'"
+      >
+        Achievements
+      </button>
       <span v-if="collection.snapshot" class="badge badge-lg badge-outline"
         >{{ collection.coins }} coins</span
       >
@@ -51,32 +59,39 @@
         Recover transaction
       </button>
     </div>
-    <div v-if="collection.snapshot" class="flex shrink-0 flex-wrap gap-2">
-      <button
-        v-for="award in COLLECTION_AWARDS"
-        :key="award.id"
-        type="button"
-        class="btn btn-xs btn-outline"
-        :disabled="locked || !canClaim(award.id)"
-        @click="collection.submit({ kind: 'claim-award', awardId: award.id })"
-      >
-        {{ award.title }} ·
-        {{
-          collection.snapshot.claimedAwards.includes(award.id)
-            ? 'Claimed'
-            : '+' + award.coins + ' coins'
-        }}
-        <span
-          v-if="
-            !canClaim(award.id) &&
-            !collection.snapshot.claimedAwards.includes(award.id)
-          "
-          class="opacity-70"
-          >({{ award.description }})</span
+    <div
+      v-if="pane === 'achievements'"
+      class="kr-scroll min-h-0 flex-1 overflow-y-auto"
+      data-testid="chaos-achievements"
+    >
+      <p class="mb-2 text-sm" role="status">
+        {{ collection.snapshot?.claimedAwards.length ?? 0 }} / {{ COLLECTION_AWARDS.length }} claimed
+      </p>
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3">
+        <article
+          v-for="award in COLLECTION_AWARDS"
+          :key="award.id"
+          class="flex flex-col gap-2 rounded-xl border border-base-content/20 bg-base-200 p-3"
+          :data-testid="'chaos-award-' + award.id"
         >
-      </button>
+          <div class="flex items-center gap-2">
+            <span aria-hidden="true" class="text-2xl">{{ ['♙', '♞', '♛'][award.tier - 1] }}</span>
+            <h2 class="font-bold">{{ award.title }}</h2>
+          </div>
+          <p class="text-sm">{{ award.description }}</p>
+          <button
+            type="button"
+            class="btn btn-sm mt-auto"
+            :class="{ 'btn-primary': canClaim(award.id) }"
+            :disabled="locked || !canClaim(award.id)"
+            @click="collection.submit({ kind: 'claim-award', awardId: award.id })"
+          >
+            {{ collection.snapshot?.claimedAwards.includes(award.id) ? 'Claimed' : '+' + award.coins + ' coins' }}
+          </button>
+        </article>
+      </div>
     </div>
-    <template v-if="pane === 'collection'">
+    <template v-else-if="pane === 'collection'">
       <div class="flex shrink-0 flex-wrap items-center gap-2">
         <input
           v-model="search"
@@ -287,10 +302,11 @@ function canClaim(id: CollectionAwardId) {
   return Boolean(
     snapshot &&
     !snapshot.claimedAwards.includes(id) &&
-    collectionAwardEligible(snapshot.state, id),
+    collectionAwardEligible(snapshot.state, id, snapshot.decks),
   )
 }
-const pane = ref<'collection' | 'packs'>('collection')
+const props = defineProps<{ initialPane?: 'collection' | 'packs' | 'achievements' }>()
+const pane = ref(props.initialPane ?? 'collection')
 watch(
   () => collection.revealRequestId,
   (id) => {

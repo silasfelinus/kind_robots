@@ -6,6 +6,7 @@
 // listed in utils/scripts/mainGameAchievementRatchet.json until it gets there.
 
 import type { GameAchievementDef } from '../../gameAchievements'
+import { CHECKMATE_CHAOS_ACHIEVEMENTS } from './checkmate-chaos'
 import { BESPOKE_ABODE_ACHIEVEMENTS } from './bespoke-abode'
 import { COMET_CITY_ACADEMY_ACHIEVEMENTS } from './comet-city-academy'
 import { CRYSTAL_STREET_ACHIEVEMENTS } from './crystal-street'
@@ -28,6 +29,7 @@ import { ZUZU_GAMEBOOK_ACHIEVEMENTS } from './zuzu-gamebook'
 import { ZUZU_SHIFTING_LANDS_ACHIEVEMENTS } from './zuzu-shifting-lands'
 
 export const MAIN_GAME_ACHIEVEMENT_DEFS: GameAchievementDef[] = [
+  ...CHECKMATE_CHAOS_ACHIEVEMENTS,
   ...SLIME_CITY_ACHIEVEMENTS,
   ...WEIRD_HUMBOLDT_ACHIEVEMENTS,
   ...ZUZU_GAMEBOOK_ACHIEVEMENTS,

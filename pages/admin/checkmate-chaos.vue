@@ -649,23 +649,38 @@ watch(
   { immediate: true },
 )
 watch(
-  () => preview.game?.publicMoves?.length,
+  () => preview.game?.history.length,
   (next, prior) => {
-    if (view.value === 'board' && next !== undefined && prior !== undefined && next > prior)
+    if (
+      view.value === 'board' &&
+      next !== undefined &&
+      prior !== undefined &&
+      next > prior
+    )
       sound.move()
   },
 )
 watch(
   () => constructed.match?.board.ply,
   (next, prior) => {
-    if (view.value === 'constructed' && next !== undefined && prior !== undefined && next > prior)
+    if (
+      view.value === 'constructed' &&
+      next !== undefined &&
+      prior !== undefined &&
+      next > prior
+    )
       sound.move()
   },
 )
 watch(
   () => story.current?.board.ply,
   (next, prior) => {
-    if (view.value === 'story' && next !== undefined && prior !== undefined && next > prior)
+    if (
+      view.value === 'story' &&
+      next !== undefined &&
+      prior !== undefined &&
+      next > prior
+    )
       sound.move()
   },
 )

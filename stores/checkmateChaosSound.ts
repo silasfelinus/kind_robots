@@ -19,6 +19,7 @@ export const useCheckmateChaosSoundStore = defineStore(
     let engine: ArcadeSound | null = null
     let playing: Scene | null = null
     let hidden = false
+    let resumeOnVisible = false
 
     function sync() {
       if (!attached.value) return
@@ -47,9 +48,13 @@ export const useCheckmateChaosSoundStore = defineStore(
 
     function visibility() {
       hidden = document.hidden
+      const context = engine?.context()
       if (hidden) {
-        const context = engine?.context()
-        if (context?.state === 'running') void context.suspend()
+        resumeOnVisible = context?.state === 'running'
+        if (resumeOnVisible) void context?.suspend().catch(() => undefined)
+      } else if (resumeOnVisible) {
+        resumeOnVisible = false
+        void context?.resume().catch(() => undefined)
       }
       sync()
     }
@@ -73,6 +78,7 @@ export const useCheckmateChaosSoundStore = defineStore(
       engine?.dispose()
       engine = null
       playing = null
+      resumeOnVisible = false
       musicActive.value = false
       radio.setGameMuted(false)
     }

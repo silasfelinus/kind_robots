@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { parseLoop } from '../arcade/sound'
+import { CHAOS_MUSIC, CHAOS_MOVE } from '../checkmateChaos/sound'
 import {
   initialPosition,
   toFen,
@@ -176,3 +178,10 @@ assert.equal(settings.music, true)
 assert.equal(settings.effects, true)
 assert.equal(parseChaosSettings({ version: 1, music: false }).music, false)
 assert.equal(parseChaosSettings({ version: 1, effects: false }).effects, false)
+
+for (const loop of Object.values(CHAOS_MUSIC)) {
+  const parsed = parseLoop(loop)
+  assert.equal(parsed.length, 16)
+  assert.ok(parsed.notes.length > 0)
+}
+assert.ok(CHAOS_MOVE.every((note) => note.dur > 0 && note.dur < 0.2))

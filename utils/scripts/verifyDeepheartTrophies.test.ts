@@ -191,6 +191,24 @@ for (const seats of [2, 3, 4]) {
   }
   assert.equal(competitiveRulesFor(config), v6)
   assert.equal(v6.playerView(state, 'p0').classDraft, null)
+  const terminal = v6.terminalResult(state)!
+  const details = v6.playerView(state, 'p0').resultDetails!
+  for (const score of terminal.scores) {
+    const detail = details.crews.find((entry) => entry.id === score.id)!
+    assert.equal(score.score, detail.layers.reduce((sum, layer) => sum + layer.renown, 0) +
+      detail.bossRenown + detail.gearRenown + detail.magicRenown)
+  }
+  // Exercise each separate scoring bucket with a deterministic terminal fixture.
+  const terminalFixture = structuredClone(state)
+  terminalFixture.players[0]!.deck = v6Deck.create('p0', 43, [
+    'v6-old-buckler', 'v6-magic-dawn-beacon', trophyFamilyId('warden'),
+  ])
+  const breakdown = v6.playerView(terminalFixture, 'p0').resultDetails!.crews.find((entry) => entry.id === 'p0')!
+  assert.equal(breakdown.gearRenown, 1)
+  assert.equal(breakdown.magicRenown, 3)
+  assert.ok(breakdown.bossRenown > 0)
+  assert.equal(v6.terminalResult(terminalFixture)!.scores.find((score) => score.id === 'p0')!.score,
+    breakdown.gearRenown + breakdown.magicRenown + breakdown.bossRenown)
 }
 
 {

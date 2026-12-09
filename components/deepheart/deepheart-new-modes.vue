@@ -363,6 +363,10 @@
                     <span
                       >Bosses · {{ resultDetail(score.id)?.bossRenown }}</span
                     >
+                    <template v-if="board.fourClassCrew">
+                      <span data-testid="dh-gear-renown">Gear · {{ resultDetail(score.id)?.gearRenown }}</span>
+                      <span data-testid="dh-magic-renown">Magic · {{ resultDetail(score.id)?.magicRenown }}</span>
+                    </template>
                   </div>
                   <div class="result-highlights">
                     <span

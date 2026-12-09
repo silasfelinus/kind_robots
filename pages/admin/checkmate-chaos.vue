@@ -421,15 +421,44 @@
         >
           <p class="text-lg font-bold">Local play settings</p>
           <GameHeaderPin />
-          <section v-if="progress.account !== null" aria-label="Account progress" class="space-y-2 rounded border border-base-content/20 p-2">
+          <section
+            v-if="progress.account !== null"
+            aria-label="Account progress"
+            class="space-y-2 rounded border border-base-content/20 p-2"
+          >
             <p class="font-bold">Cross-device local matches and settings</p>
             <p class="text-xs" role="status">{{ progress.message }}</p>
-            <button class="btn btn-sm" type="button" :disabled="progress.busy" @click="progress.reconcile('check')">Check account progress</button>
+            <button
+              class="btn btn-sm"
+              type="button"
+              :disabled="progress.busy"
+              @click="progress.reconcile('check')"
+            >
+              Check account progress
+            </button>
             <div v-if="progress.choice" class="flex flex-wrap gap-1">
-              <button class="btn btn-sm" type="button" :disabled="progress.busy" @click="progress.reconcile('device')">Keep device matches and settings</button>
-              <button class="btn btn-sm" type="button" :disabled="progress.busy" @click="restoreAccountProgress">Use account matches and settings</button>
+              <button
+                class="btn btn-sm"
+                type="button"
+                :disabled="progress.busy"
+                @click="progress.reconcile('device')"
+              >
+                Keep device matches and settings
+              </button>
+              <button
+                class="btn btn-sm"
+                type="button"
+                :disabled="progress.busy"
+                @click="restoreAccountProgress"
+              >
+                Use account matches and settings
+              </button>
             </div>
-            <p class="text-xs opacity-70">After the first successful sync, local matches and settings autosave. Solo runs keep their existing account controls; collection and currency stay server-owned.</p>
+            <p class="text-xs opacity-70">
+              After the first successful sync, local matches and settings
+              autosave. Solo runs keep their existing account controls;
+              collection and currency stay server-owned.
+            </p>
           </section>
           <label class="flex items-center justify-between gap-2">
             Board skin
@@ -524,7 +553,13 @@ const settings = useCheckmateChaosSettingsStore()
 const progress = useCheckmateChaosAccountProgressStore()
 let progressTimer: ReturnType<typeof setInterval> | null = null
 function restoreAccountProgress() {
-  if (window.confirm('Replace local matches and settings with the account copy?') && progress.useAccount()) window.location.reload()
+  if (
+    window.confirm(
+      'Replace local matches and settings with the account copy?',
+    ) &&
+    progress.useAccount()
+  )
+    window.location.reload()
 }
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
@@ -557,7 +592,9 @@ onMounted(() => {
   void art.load()
   progressTimer = setInterval(() => void progress.reconcile('auto'), 45000)
 })
-onBeforeUnmount(() => { if (progressTimer) clearInterval(progressTimer) })
+onBeforeUnmount(() => {
+  if (progressTimer) clearInterval(progressTimer)
+})
 watch(
   () => user.isAdmin,
   (allowed) => {

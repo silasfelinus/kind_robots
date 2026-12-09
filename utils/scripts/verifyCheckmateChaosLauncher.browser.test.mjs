@@ -679,12 +679,21 @@ try {
       await button('Settings').click()
       await page.getByLabel('Board skin').selectOption('jackpot')
       await button('Check account progress').click()
-      await page.getByText('Local matches and settings saved to account.', { exact: true }).waitFor()
-      const combined = JSON.parse((await readAccountSave(table, 21, slug)).payload)
+      await page
+        .getByText('Local matches and settings saved to account.', {
+          exact: true,
+        })
+        .waitFor()
+      const combined = JSON.parse(
+        (await readAccountSave(table, 21, slug)).payload,
+      )
       assert.equal(combined.data['kr-checkmate-chaos-run-v1'], savedText)
-      assert.equal(JSON.parse(combined.data['kr-checkmate-settings-v1']).board, 'jackpot')
+      assert.equal(
+        JSON.parse(combined.data['kr-checkmate-settings-v1']).board,
+        'jackpot',
+      )
       assert.ok(combined.data['kr-checkmate-local-chess-v1'])
-      assert.ok(!Object.keys(combined.data).some(key => key.endsWith(':21')))
+      assert.ok(!Object.keys(combined.data).some((key) => key.endsWith(':21')))
       await page.evaluate(() => {
         localStorage.removeItem('kr-checkmate-local-v1:21:chess')
         localStorage.removeItem('kr-checkmate-local-v1:21:cards')
@@ -694,8 +703,10 @@ try {
       await page.reload()
       await button('Settings').click()
       await button('Check account progress').click()
-      await page.getByText('Different account progress. Choose which copy to keep.').waitFor()
-      page.once('dialog', dialog => dialog.accept())
+      await page
+        .getByText('Different account progress. Choose which copy to keep.')
+        .waitFor()
+      page.once('dialog', (dialog) => dialog.accept())
       await button('Use account matches and settings').click()
       await button('Continue').waitFor()
       await button('Settings').click()

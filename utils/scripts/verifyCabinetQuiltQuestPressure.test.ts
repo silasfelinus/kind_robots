@@ -187,7 +187,11 @@ function stitch(
 {
   assert.ok(ARCADE_GAMES.some((m) => m.slug === 'quilt-quest'))
   const quilts = ENDLESS_LADDER.map((s) => s.quilt)
-  assert.deepEqual(quilts, [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21], 'a new foe every two quilts')
+  assert.deepEqual(
+    quilts,
+    [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21],
+    'a new foe every two quilts',
+  )
   const b1 = endlessBlock(1)
   assert.equal(b1.tangles, 1)
   assert.equal(b1.twins, false)
@@ -228,14 +232,34 @@ function stitch(
   )
   g.startLevel(7)
   assert.equal(g.sparks.filter((s) => s.ember && s.wild).length, 1)
-  for (const [level, kind] of [[9, 'bobbin'], [11, 'pincushion'], [13, 'beetle'], [15, 'fluff'], [17, 'moth'], [19, 'serpent']] as const) {
+  for (const [level, kind] of [
+    [9, 'bobbin'],
+    [11, 'pincushion'],
+    [13, 'beetle'],
+    [15, 'fluff'],
+    [17, 'moth'],
+    [19, 'serpent'],
+  ] as const) {
     g.startLevel(level - 1)
-    assert.ok(!g.tanglets.some((foe) => (foe as Tangle & { kind?: string }).kind === kind))
+    assert.ok(
+      !g.tanglets.some(
+        (foe) => (foe as Tangle & { kind?: string }).kind === kind,
+      ),
+    )
     g.startLevel(level)
-    assert.ok(g.tanglets.some((foe) => (foe as Tangle & { kind?: string }).kind === kind), kind)
+    assert.ok(
+      g.tanglets.some(
+        (foe) => (foe as Tangle & { kind?: string }).kind === kind,
+      ),
+      kind,
+    )
     assert.ok(g.banner?.sub2?.includes(endlessBlock(level).unlock!.name))
   }
-  const knot = g as Probe & { blockTicks: number; updateKnot(): void; tanglets: Array<Tangle & { kind?: string }> }
+  const knot = g as Probe & {
+    blockTicks: number
+    updateKnot(): void
+    tanglets: Array<Tangle & { kind?: string }>
+  }
   knot.startLevel(27)
   assert.equal(knot.tangles.length, 3)
   // Bring the merging pair together in known open cloth, and retain the third foe.
@@ -254,8 +278,14 @@ function stitch(
   assert.ok(knot.tangles.includes(third))
   assert.equal(knot.tangles.filter((foe) => foe.twin).length, 2)
   assert.ok(!knot.tanglets.some((foe) => foe.kind === 'knot'))
-  assert.equal(campaignBlock(25)?.extraFoes, undefined, 'authored enemy mix unchanged')
-  console.log('Quilt Quest: complete Endless roster, two-quilt cadence and three-tangle Knot merge/split')
+  assert.equal(
+    campaignBlock(25)?.extraFoes,
+    undefined,
+    'authored enemy mix unchanged',
+  )
+  console.log(
+    'Quilt Quest: complete Endless roster, two-quilt cadence and three-tangle Knot merge/split',
+  )
 }
 
 // --- the pictures: authored 61 x 51, sewn in the six fabric ramps ---------------------------------

@@ -78,7 +78,11 @@ export const QUILT_MASTERY = [
     title: 'Twenty Quilts',
     hint: 'Finish twenty Endless quilts',
   },
-  { id: 'full-roster', title: 'Full Spool', hint: 'Finish an Endless quilt after meeting the entire foe roster' },
+  {
+    id: 'full-roster',
+    title: 'Full Spool',
+    hint: 'Finish an Endless quilt after meeting the entire foe roster',
+  },
   {
     id: 'all-medals',
     title: 'Master Quilter',

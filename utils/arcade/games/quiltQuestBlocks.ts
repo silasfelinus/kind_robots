@@ -937,8 +937,10 @@ export const WRAP_POINTS = 1000
 
 // --- Endless Quilting's ladder ----------------------------------------------------------------------
 
-export type EndlessSmallFoe = 'bobbin' | 'pincushion' | 'beetle' | 'fluff' | 'moth' | 'serpent'
-export type LadderFoe = 'tangle' | 'tanglet' | 'twins' | 'wildfire' | EndlessSmallFoe | 'knot'
+export type EndlessSmallFoe =
+  'bobbin' | 'pincushion' | 'beetle' | 'fluff' | 'moth' | 'serpent'
+export type LadderFoe =
+  'tangle' | 'tanglet' | 'twins' | 'wildfire' | EndlessSmallFoe | 'knot'
 
 /** A new foe every two quilts; once the roster is out, every two quilts the cloth heats up. */
 export const ENDLESS_LADDER: ReadonlyArray<{
@@ -1008,11 +1010,24 @@ const unlocked = (quilt: number, foe: LadderFoe) =>
   ENDLESS_LADDER.some((s) => s.foe === foe && quilt >= s.quilt)
 
 /** Endless Quilting's block for a quilt number: its content and foe mix, no dice. */
-export function endlessBlock(quilt: number, legacyCampaignPace = false): QuiltBlock {
+export function endlessBlock(
+  quilt: number,
+  legacyCampaignPace = false,
+): QuiltBlock {
   const q = Math.max(1, Math.floor(quilt))
   const last = ENDLESS_LADDER[ENDLESS_LADDER.length - 1]!.quilt
-  const heat = Math.max(0, Math.floor((q - (legacyCampaignPace ? 7 : last)) / 2))
-  const extras: EndlessSmallFoe[] = ['bobbin', 'pincushion', 'beetle', 'fluff', 'moth', 'serpent']
+  const heat = Math.max(
+    0,
+    Math.floor((q - (legacyCampaignPace ? 7 : last)) / 2),
+  )
+  const extras: EndlessSmallFoe[] = [
+    'bobbin',
+    'pincushion',
+    'beetle',
+    'fluff',
+    'moth',
+    'serpent',
+  ]
   const twins = unlocked(q, 'twins')
   const frame =
     q <= 2
@@ -1038,9 +1053,11 @@ export function endlessBlock(quilt: number, legacyCampaignPace = false): QuiltBl
     clockTicks: Math.max(STITCH_CLOCK_FLOOR, clock - heat * 60),
     heat,
     unlock: ENDLESS_LADDER.find((s) => s.quilt === q) ?? null,
-    ...(legacyCampaignPace ? {} : {
-      extraFoes: extras.filter((kind) => unlocked(q, kind)),
-      knot: unlocked(q, 'knot'),
-    }),
+    ...(legacyCampaignPace
+      ? {}
+      : {
+          extraFoes: extras.filter((kind) => unlocked(q, kind)),
+          knot: unlocked(q, 'knot'),
+        }),
   }
 }

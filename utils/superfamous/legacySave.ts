@@ -76,9 +76,20 @@ export function sfApplyLegacySaveEvent(
 
 // Legacy investments share the lifetime Rizz budget with the team. A stale
 // draft must never make an otherwise valid career unreadable.
-export function sfValidateLegacyDraft(value: unknown, run: SfLegacyRun): SfCityDraft | undefined {
+export function sfValidateLegacyDraft(
+  value: unknown,
+  run: SfLegacyRun,
+): SfCityDraft | undefined {
   const draft = sfValidateCityDraft(value, run.game, 1)
-  if (!draft || (run.team && Object.values(draft.investment).reduce((sum, points) => sum + (points ?? 0), 0) > sfLegacyTeamBudget(run))) return undefined
+  if (
+    !draft ||
+    (run.team &&
+      Object.values(draft.investment).reduce(
+        (sum, points) => sum + (points ?? 0),
+        0,
+      ) > sfLegacyTeamBudget(run))
+  )
+    return undefined
   return draft
 }
 

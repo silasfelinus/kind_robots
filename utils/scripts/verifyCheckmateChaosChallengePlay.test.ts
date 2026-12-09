@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { TUTORIAL_LESSONS, tutorialPractice, tutorialTurnLabel } from '../checkmateChaos/tutorial'
 import {
   decodeStoryCheckpoint,
   encodeStoryCheckpoint,
@@ -253,3 +254,14 @@ assert.deepEqual(deviceProgress(storage, 22), {})
 assert.equal(memory.get(storyDeviceKey(21)), encoded)
 assert.notEqual(storyDeviceKey(21), storyDeviceKey(null))
 assert.equal(storyDeviceKey(10), storyDeviceKey(null))
+
+assert.equal(new Set(TUTORIAL_LESSONS.map((lesson) => lesson.id)).size, 7)
+assert.ok(TUTORIAL_LESSONS.every((lesson) => lesson.choices[lesson.answer]))
+const training = tutorialPractice()
+assert.equal(training.choices.length, 3)
+assert.equal(new Set(training.choices.map(tutorialTurnLabel)).size, 3)
+assert.deepEqual(
+  training.choices.map((turn) => applyChallengeTurn(training.state, turn).result?.outcome),
+  ['failure', 'success', 'failure'],
+)
+assert.equal(training.state.result, null)

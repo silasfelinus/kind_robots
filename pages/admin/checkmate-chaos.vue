@@ -64,6 +64,9 @@
             >
               Adventures
             </button>
+            <button type="button" class="btn btn-sm" @click="view = 'tutorial'">
+              Tutorial
+            </button>
             <button type="button" class="btn btn-sm" @click="view = 'settings'">
               Settings
             </button>
@@ -412,6 +415,10 @@
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
       <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
+      <CheckmateChaosTutorial
+        v-else-if="view === 'tutorial'"
+        @done="view = 'home'"
+      />
       <section
         v-else-if="view === 'settings'"
         class="kr-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
@@ -555,6 +562,7 @@
 </template>
 
 <script setup lang="ts">
+import CheckmateChaosTutorial from '~/components/checkmate-chaos/checkmate-chaos-tutorial.vue'
 import { useCheckmateChaosAccountProgressStore } from '~/stores/checkmateChaosAccountProgress'
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'
@@ -637,6 +645,7 @@ const view = ref<
   | 'decks'
   | 'story'
   | 'settings'
+  | 'tutorial'
 >('home')
 watch(
   view,

@@ -4,7 +4,7 @@ import {
   type MapPath,
   type WorldMap,
 } from '../overworldGraph'
-import { ACTS, STAGES } from './campaign'
+import { ACTS, RELIC_COUNT, STAGES } from './campaign'
 import { BELL_SHRINES, BELL_SPECIAL_ID, shrineForSource } from './bellShrines'
 
 /** Bell Road initially links the existing authored acts. Later region content
@@ -159,5 +159,32 @@ export function readGhostRoadProgress(
     secretExits: ids(p.secretExits).filter((id) => secretSources.has(id)),
     deaths: bounded(p.deaths),
     ticks: bounded(p.ticks),
+  }
+}
+
+export function bellRoadCompletion(
+  progress: Pick<GhostRoadProgress, 'done' | 'secretExits'>,
+  relics: readonly unknown[],
+) {
+  const done = new Set(progress.done)
+  const exits = new Set(progress.secretExits)
+  const found = new Set(relics)
+  const acts = ACTS.filter((act) => done.has(act.id)).length
+  const shrines = BELL_SHRINES.filter((s) => done.has(s.act.id)).length
+  const secrets = BELL_SHRINES.filter((s) => exits.has(s.source)).length
+  const collected = ACTS.reduce(
+    (n, act) => n + act.secrets.filter((s) => found.has(s.id)).length,
+    0,
+  )
+  const special = done.has(BELL_SPECIAL_ID) ? 1 : 0
+  const total = ACTS.length + RELIC_COUNT + BELL_SHRINES.length * 2 + 1
+  const earned = acts + shrines + secrets + collected + special
+  return {
+    acts,
+    shrines,
+    secrets,
+    relics: collected,
+    special,
+    percent: Math.floor((earned / total) * 100),
   }
 }

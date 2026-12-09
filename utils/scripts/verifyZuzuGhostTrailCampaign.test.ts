@@ -22,6 +22,7 @@ import {
 } from '../arcade/ghostTrail/campaign'
 import {
   BELL_ROAD,
+  bellRoadCompletion,
   bellRoadGraph,
   readGhostRoadProgress,
 } from '../arcade/ghostTrail/bellRoad'
@@ -1078,3 +1079,30 @@ console.log(
 console.log(
   'Ghost Trail: six hidden shrine routes, secret world, distinct clear flags and protected frontier',
 )
+
+{
+  const allRelics = ACTS.flatMap((act) => act.secrets.map((s) => s.id))
+  const allClears = [
+    ...ACTS.map((act) => act.id),
+    ...BELL_SHRINES.map((entry) => entry.act.id),
+    BELL_SPECIAL_ID,
+  ]
+  const allExits = BELL_SHRINES.map((entry) => entry.source)
+  assert.equal(bellRoadCompletion({ done: [], secretExits: [] }, []).percent, 0)
+  const full = { done: allClears, secretExits: allExits }
+  assert.equal(bellRoadCompletion(full, allRelics).percent, 100)
+  assert.ok(
+    bellRoadCompletion(
+      { ...full, done: allClears.filter((id) => id !== BELL_SPECIAL_ID) },
+      allRelics,
+    ).percent < 100,
+  )
+  assert.equal(
+    bellRoadCompletion(
+      { done: ['fake', allClears[0]!, allClears[0]!], secretExits: ['fake'] },
+      ['fake', allRelics[0]!, allRelics[0]!],
+    ).acts,
+    1,
+  )
+  assert.equal(bellRoadCompletion(full, allRelics).relics, RELIC_COUNT)
+}

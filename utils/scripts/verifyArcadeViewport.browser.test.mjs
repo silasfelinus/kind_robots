@@ -29,7 +29,10 @@ const cases = [
   { slug: RAINBOW, width: 360, height: 640, touch: true },
   { slug: RAINBOW, width: 390, height: 844, touch: true },
   { slug: RAINBOW, width: 844, height: 390, touch: true },
+  { slug: GHOST, width: 390, height: 844, touch: true },
+  { slug: GHOST, width: 844, height: 390, touch: true },
   { slug: GHOST, width: 768, height: 1024, touch: true },
+  { slug: GHOST, width: 1440, height: 900, touch: false },
   { slug: RAIN, width: 390, height: 844, touch: true },
   { slug: RAIN, width: 667, height: 375, touch: true },
   { slug: HEDGEHOG, width: 390, height: 844, touch: true },
@@ -79,6 +82,26 @@ try {
           const box = canvas?.getBoundingClientRect()
           return box && box.width > 0 && box.height > 0 && canvas.width > 0
         })
+        if (testCase.slug === GHOST) {
+          await page.keyboard.press('Enter')
+          await page.waitForFunction(() =>
+            (window.__ghosts ?? []).some(
+              (entry) => !entry.demo && entry.game.roadNode === 's1a1',
+            ),
+          )
+          await page.keyboard.press('ArrowLeft')
+          await page.waitForFunction(() =>
+            window.__ghosts.some(
+              (entry) => !entry.demo && entry.game.roadNode === 'bell-road-1',
+            ),
+          )
+          await page.keyboard.press('ArrowRight')
+          await page.waitForFunction(() =>
+            window.__ghosts.some(
+              (entry) => !entry.demo && entry.game.roadNode === 's1a1',
+            ),
+          )
+        }
         if (testCase.slug === BRICK) {
           await page.keyboard.press('Enter')
           await page.waitForFunction(() =>

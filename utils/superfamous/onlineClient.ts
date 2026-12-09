@@ -65,6 +65,21 @@ export function sfSummarizeOnline(view: SfOnlineView): SfOnlineSummary {
   }
 }
 
+// A newer server revision can merely mean that another player sealed.
+// Only reset local selections when the player's actual decision window changes.
+export function sfOnlineDraftKey(view: SfOnlineView): string {
+  const game = view.game?.game
+  return [
+    view.id,
+    view.seat,
+    view.status,
+    game?.round,
+    game?.phase,
+    game?.sealed[view.seat],
+    game?.psychic.reading,
+  ].join(':')
+}
+
 export function sfOnlineCanBid(view: SfOnlineView | null): boolean {
   const game = view?.game?.game
   return (

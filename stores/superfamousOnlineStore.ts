@@ -28,9 +28,11 @@ export const useSuperfamousOnlineStore = defineStore(
     const notice = ref('')
     const needsRefresh = ref(false)
     let epoch = 0
+    let refreshId: string | null = null
 
     function clear() {
       epoch++
+      refreshId = null
       matches.value = []
       challenges.value = []
       friends.value = []
@@ -52,6 +54,7 @@ export const useSuperfamousOnlineStore = defineStore(
         await work(current)
       } catch (error) {
         if (current()) {
+          needsRefresh.value = true
           handleError(error, 'Superfamous online')
           notice.value = 'Connection interrupted. Refresh to resume.'
         }
@@ -61,6 +64,7 @@ export const useSuperfamousOnlineStore = defineStore(
     }
 
     function apply(view: SfOnlineView) {
+      refreshId = view.id
       selected.value = view
       matches.value = [
         sfSummarizeOnline(view),
@@ -90,6 +94,7 @@ export const useSuperfamousOnlineStore = defineStore(
     async function open(id: string) {
       if (!sfOnlineId(id)) return
       await run(async (current) => {
+        refreshId = id
         if (selected.value?.id !== id) selected.value = null
         const result = await performFetch<SfOnlineView>(
           endpoint + '?id=' + encodeURIComponent(id),
@@ -97,8 +102,10 @@ export const useSuperfamousOnlineStore = defineStore(
         if (!current()) return
         if (result.success && result.data?.id === id) apply(result.data)
         else {
-          if (result.status === 403 || result.status === 404)
+          if (result.status === 403 || result.status === 404) {
+            refreshId = null
             selected.value = null
+          }
           needsRefresh.value = true
           notice.value = 'Match unavailable. Refresh or return to your inbox.'
         }
@@ -117,8 +124,10 @@ export const useSuperfamousOnlineStore = defineStore(
         if (result.success && sfOnlineId(result.data?.id) && result.data)
           apply(result.data)
         else {
-          if (result.status === 403 || result.status === 404)
+          if (result.status === 403 || result.status === 404) {
+            refreshId = null
             selected.value = null
+          }
           notice.value = 'Action not confirmed. Refresh before trying again.'
         }
       })
@@ -155,8 +164,12 @@ export const useSuperfamousOnlineStore = defineStore(
       if (view?.status === 'playing' && view.revision === revision)
         return mutate({ action: 'command', id: view.id, revision, command })
     }
+    function refresh() {
+      return refreshId ? open(refreshId) : inbox()
+    }
     function close() {
       if (busy.value) return
+      refreshId = null
       selected.value = null
       needsRefresh.value = false
       void inbox()
@@ -174,6 +187,7 @@ export const useSuperfamousOnlineStore = defineStore(
       clear,
       inbox,
       open,
+      refresh,
       create,
       createOpen,
       join,

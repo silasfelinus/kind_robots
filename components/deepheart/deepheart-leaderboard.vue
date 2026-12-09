@@ -14,7 +14,12 @@
   <dialog ref="dialog" class="leaderboard" data-testid="dh-leaderboard">
     <header class="heading">
       <h2>Hall of Renown</h2>
-      <button type="button" class="btn btn-sm" autofocus @click="dialog?.close()">
+      <button
+        type="button"
+        class="btn btn-sm"
+        autofocus
+        @click="dialog?.close()"
+      >
         Close
       </button>
     </header>
@@ -53,7 +58,9 @@
         <strong class="rank">{{ row.rank }}.</strong>
         <div class="player">
           <strong>{{ row.username }}</strong>
-          <small>{{ row.wins }} W · {{ row.losses }} L · {{ row.ties }} T</small>
+          <small
+            >{{ row.wins }} W · {{ row.losses }} L · {{ row.ties }} T</small
+          >
         </div>
         <span>{{ (row.winRate * 100).toFixed(1) }}%</span>
         <span>{{ row.bestRenown ?? '—' }} renown</span>
@@ -61,15 +68,28 @@
     </div>
     <footer>
       <div class="pages">
-        <button type="button" class="btn btn-sm" :disabled="loading || skip === 0" @click="page(-1)">
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="loading || skip === 0"
+          @click="page(-1)"
+        >
           Previous
         </button>
         <span>Page {{ skip / take + 1 }}</span>
-        <button type="button" class="btn btn-sm" :disabled="loading || !hasNext" @click="page(1)">
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="loading || !hasNext"
+          @click="page(1)"
+        >
           Next
         </button>
       </div>
-      <small>Verified online matches only. Local CPU results stay in Match record.</small>
+      <small
+        >Verified online matches only. Local CPU results stay in Match
+        record.</small
+      >
     </footer>
   </dialog>
 </template>

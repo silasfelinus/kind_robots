@@ -516,9 +516,13 @@ try {
       await leaderboard.getByLabel('Rank by').selectOption('bestRenown')
       await leaderboard.getByText('Treasure keeper').waitFor()
       assert.match(await leaderboard.innerText(), /75.0%/)
-      await page.screenshot({ path: path.join(out, width + '-leaderboard.png') })
+      await page.screenshot({
+        path: path.join(out, width + '-leaderboard.png'),
+      })
       await leaderboard.getByLabel('Players').selectOption('friends')
-      await leaderboard.getByText('No completed online matches in this view.').waitFor()
+      await leaderboard
+        .getByText('No completed online matches in this view.')
+        .waitFor()
       await leaderboard.getByRole('button', { name: 'Close' }).click()
       await leaderboard.waitFor({ state: 'hidden' })
       await page.goto('https://deepheart.test/?mode=title')

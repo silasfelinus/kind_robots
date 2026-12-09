@@ -223,8 +223,8 @@ for (const entry of SF_MENU) {
   assert.equal(
     entry.state,
     entry.id === 'versus' ||
-    entry.id === 'quests' ||
-    entry.id === 'achievements'
+      entry.id === 'quests' ||
+      entry.id === 'achievements'
       ? 'ready'
       : entry.id === 'legacy'
         ? 'preview'

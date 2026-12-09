@@ -18,6 +18,7 @@ import {
   STRONGMAN_BELTS,
   STRONGMAN_BOOTS,
   STRONGMAN_NODE_ID,
+  STRONGMAN_PRACTICE_STRIKER,
   STRONGMAN_STAGE,
   STRONGMAN_STRIKER,
   STRONGMAN_TENT,
@@ -66,10 +67,28 @@ const count = (kind: string) =>
 assert.equal(count('goal'), 1)
 assert.equal(count('gear'), 1)
 assert.equal(count('checkpoint'), 1)
-assert.equal(count('power-ballast'), 1)
+assert.equal(count('power-ballast'), 2, 'boots at the midway and past the tent')
+assert.equal(def.strikers?.length, 2)
+for (
+  let col = STRONGMAN_STRIKER.high.from;
+  col <= STRONGMAN_STRIKER.high.to;
+  col++
+)
+  assert.equal(
+    at(col, STRONGMAN_STRIKER.high.row),
+    0,
+    'high ledge waits for the bell',
+  )
+assert.ok(
+  STRONGMAN_STRIKER.pad.to < STRONGMAN_STRIKER.springstep,
+  'the striker pad comes before the Thermos',
+)
 assert.equal(count('power-springstep'), 1)
 assert.ok(count('gasket-golem') >= 4)
-const boots = stage.spawns.find((spawn) => spawn.kind === 'power-ballast')!
+const boots = stage.spawns.find(
+  (spawn) =>
+    spawn.kind === 'power-ballast' && spawn.col === STRONGMAN_BOOTS.col,
+)!
 assert.ok(
   boots.col < STRONGMAN_BELTS[0].from,
   'the boots come before the first belt',
@@ -97,10 +116,35 @@ function holdStill(run: PlumberRun, frames: number) {
   for (let i = 0; i < frames && run.mode === 'play'; i++) frame(run)
 }
 
-// 1. The boots: walking the first stall picks them up.
+function hop(run: PlumberRun) {
+  frame(run, ['a'], ['a'])
+  for (let i = 0; i < 80 && run.mode === 'play' && !(i > 2 && run.ground); i++)
+    frame(run, ['a'])
+  for (let i = 0; i < 4; i++) frame(run)
+}
+
+// 1. The boots: walking the first stall picks them up, and a boots landing on
+//    the practice striker's pad rings its bell.
 const booted = freshRun()
 walkTo(booted, STRONGMAN_BOOTS.col + 3)
 assert.equal(booted.power, 'ballast', 'Ballast Boots picked up on foot')
+{
+  const practice = STRONGMAN_PRACTICE_STRIKER
+  walkTo(booted, practice.pad.from + 1.5)
+  assert.equal(booted.strikers[0]!.rang, 0, 'walking onto the pad is silent')
+  const score = booted.score
+  hop(booted)
+  assert.ok(booted.strikers[0]!.rang > 0, 'a boots landing rings the bell')
+  assert.ok(booted.score >= score + 300)
+  const rang = booted.strikers[0]!.rang
+  hop(booted)
+  assert.equal(booted.strikers[0]!.rang, rang, 'a bell rings once')
+
+  const bare = freshRun(without('5'))
+  walkTo(bare, practice.pad.from + 1.5)
+  hop(bare)
+  assert.equal(bare.strikers[0]!.rang, 0, 'without the boots she is too light')
+}
 
 // 2. Belts cannot push her in the boots; without them the belt carries her.
 {
@@ -157,10 +201,20 @@ assert.equal(booted.power, 'ballast', 'Ballast Boots picked up on foot')
 }
 
 // 4. The tallest high-striker: Springstep banks the boots and reaches the Gear.
-function climbStriker(level: StageDef) {
+function climbStriker(level: StageDef, ring = true) {
   const run = freshRun(level)
   const striker = STRONGMAN_STRIKER
-  pilotUntil(run, () => heroCol(run) >= striker.springstep - 6)
+  pilotUntil(run, () => heroCol(run) >= striker.pad.from - 8)
+  walkTo(run, striker.pad.from + 1.5)
+  if (ring) hop(run)
+  const bell = run.strikers[1]!
+  assert.equal(bell.rang > 0, ring && run.power === 'ballast')
+  for (let col = striker.high.from; col <= striker.high.to; col++)
+    assert.equal(
+      run.solidAt(col, striker.high.row) === SOLID_LEDGE,
+      bell.rang > 0,
+      'the bell raises the high ledge',
+    )
   walkTo(run, striker.springstep + 0.5)
   const low = jumpTo(run, striker.low.from + 1.5, striker.low.row)
   const high = low && jumpTo(run, striker.high.from + 1.5, striker.high.row)
@@ -181,6 +235,12 @@ function climbStriker(level: StageDef) {
   assert.equal(run.power, 'ballast')
   assert.ok(low, 'the boots still climb the low ledge')
   assert.ok(!topped, 'the boots alone cannot reach the striker bell')
+  assert.ok(!run.gears.has(def.code))
+}
+{
+  const { run, high, topped } = climbStriker(def, false)
+  assert.equal(run.power, 'springstep')
+  assert.ok(!high && !topped, 'an unrung striker keeps the high ledge down')
   assert.ok(!run.gears.has(def.code))
 }
 

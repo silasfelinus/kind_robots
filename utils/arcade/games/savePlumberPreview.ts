@@ -1397,6 +1397,13 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.clearExit
   }
   valves: { x: number; y: number; open: boolean }[] = []
+  /** Fairground high-strikers; `rang` is the tick the bell rang (0: not yet). */
+  strikers: {
+    pad: { from: number; to: number; row: number }
+    bell: { col: number; row: number }
+    reveal?: { from: number; to: number; row: number }
+    rang: number
+  }[] = []
   /** Scale plates: each is down while Ballast Boots, a parked Gurgle, a set-down crate or a resting springfruit weighs it. */
   plates: { x: number; y: number; down: boolean }[] = []
   /** Sluice gates lift while every scale plate is down (and stay up over the heroine). */
@@ -2769,6 +2776,12 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const lock of this.tideLocks?.locks ?? [])
       for (let row = lock.gate.from; row <= lock.gate.to; row++)
         this.setSolid(lock.gate.col, row, SOLID_GATE)
+    this.strikers = (def.strikers ?? []).map((striker) => ({
+      pad: { ...striker.pad },
+      bell: { ...striker.bell },
+      reveal: striker.reveal && { ...striker.reveal },
+      rang: 0,
+    }))
     this.hareHutch = def.hareHutch
       ? {
           left: def.hareHutch.from * TILE,
@@ -4589,6 +4602,8 @@ export class PlumberRun implements ArcadeGameInstance {
           landingSpeed >= BALLAST_SLAM
         )
           this.ballastLands()
+        if (this.power === 'ballast' && landingSpeed >= BALLAST_SLAM)
+          this.ringStriker()
       } else if (this.landed) this.landed--
       if (this.ground) this.rebounding = false
       this.updateSprings(prevBottom)
@@ -5195,6 +5210,27 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.sound.play('boom')
+  }
+
+  /** A Ballast Boots landing on a high-striker pad rings its bell. */
+  private ringStriker() {
+    const hero = this.hero
+    const col = Math.floor(hero.x / TILE)
+    const row = Math.floor((hero.y + TALL + 2) / TILE)
+    for (const striker of this.strikers) {
+      const { pad } = striker
+      if (striker.rang || row !== pad.row || col < pad.from || col > pad.to)
+        continue
+      striker.rang = this.tick || 1
+      this.score += 300
+      this.gainTokens(2)
+      const reveal = striker.reveal
+      if (reveal)
+        for (let c = reveal.from; c <= reveal.to; c++)
+          if (!this.solidAt(c, reveal.row))
+            this.setSolid(c, reveal.row, SOLID_LEDGE)
+      this.sound.play('extra')
+    }
   }
 
   /** A charge breaks the crate in front of the heroine. */
@@ -13355,6 +13391,33 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillRect(plate.x - 8, plate.y - 2, 16, 2)
       g.fillStyle = plate.down ? '#8ad66b' : '#d9a640'
       g.fillRect(plate.x - 7, plate.y - 5 + sink, 14, 3)
+    }
+    for (const striker of this.strikers) {
+      const left = striker.pad.from * TILE
+      const width = (striker.pad.to - striker.pad.from + 1) * TILE
+      const base = striker.pad.row * TILE
+      const mastX = (striker.bell.col + 0.5) * TILE
+      const bellY = (striker.bell.row + 1) * TILE
+      const since = striker.rang ? this.tick - striker.rang : -1
+      g.fillStyle = '#3b2a4a'
+      g.fillRect(left, base - 3, width, 3)
+      g.fillStyle = striker.rang ? '#8ad66b' : '#e8705f'
+      g.fillRect(left + 2, base - 5, width - 4, 2)
+      g.fillStyle = '#f1e3c6'
+      g.fillRect(mastX - 2, bellY, 4, base - 5 - bellY)
+      g.fillStyle = '#c0392b'
+      for (let y = bellY + 6; y < base - 8; y += 12)
+        g.fillRect(mastX - 2, y, 4, 5)
+      const rise = since < 0 ? 0 : Math.min(1, since / 18)
+      const puckY = base - 10 - rise * (base - 16 - bellY)
+      g.fillStyle = '#d9a640'
+      g.fillRect(mastX - 4, puckY, 8, 4)
+      const shake = since >= 18 && since < 60 ? Math.sin(since) * 2 : 0
+      g.fillStyle = striker.rang ? '#ffd76a' : '#b8913a'
+      g.beginPath()
+      g.arc(mastX + shake, bellY, 6, Math.PI, 0)
+      g.fill()
+      g.fillRect(mastX - 7 + shake, bellY, 14, 2)
     }
     for (const valve of this.valves) {
       const turn = valve.open ? 0.8 : 0

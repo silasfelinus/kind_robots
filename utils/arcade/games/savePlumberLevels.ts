@@ -619,6 +619,16 @@ export type StageDef = {
     travel: number
     decks: { col: number; w: number }[]
   }
+  /**
+   * Fairground high-strikers: a Ballast Boots landing on the pad (`row` is the
+   * solid row underfoot) sends the puck up to ring the bell. A striker with
+   * `reveal` raises that ledge row once rung.
+   */
+  strikers?: {
+    pad: { from: number; to: number; row: number }
+    bell: { col: number; row: number }
+    reveal?: { from: number; to: number; row: number }
+  }[]
   /** Optional solid steps powered by a cleared Valve Chapel. */
   switchBlocks?: { chapel: string; row: number; from: number; to: number }[]
   chapelCache?: true
@@ -7861,16 +7871,26 @@ export const STRONGMAN_TENT = {
 } as const
 /**
  * The tallest high-striker: its bell tops a mast too high for a plain jump.
- * Springstep from the Thermos at its foot banks the boots in the reserve and
- * clears the last leap to the Golden Gear.
+ * A Ballast Boots landing on its pad rings the bell and raises the high
+ * ledge; Springstep from the Thermos beyond it then banks the boots in the
+ * reserve and clears the last leap to the Golden Gear.
  */
 export const STRONGMAN_STRIKER = {
+  pad: { from: 270, to: 272, row: STRONGMAN_FLOOR },
+  bell: { col: 271, row: 9 },
   springstep: 277,
   low: { from: 280, to: 282, row: 17 },
   high: { from: 287, to: 289, row: 13 },
   mast: { cols: [294, 295], top: 7, bottom: 16 },
   gear: { col: 294, row: 6 },
 } as const
+/** The midway's practice striker: the boots' first bell, before the belts. */
+export const STRONGMAN_PRACTICE_STRIKER = {
+  pad: { from: 20, to: 22, row: STRONGMAN_FLOOR },
+  bell: { col: 21, row: 12 },
+} as const
+/** A second pair of boots past the tent, for a run resumed at the checkpoint. */
+export const STRONGMAN_TENT_BOOTS = { col: 218, row: 20 } as const
 const STRONGMAN_GOLEMS = [78, 180, 240, 262] as const
 
 function strongmanRows(): string[] {
@@ -7912,13 +7932,6 @@ function strongmanRows(): string[] {
   put(tent.checkpoint, 20, 'K')
   const striker = STRONGMAN_STRIKER
   fill(striker.low.from, striker.low.to, striker.low.row, striker.low.row, '=')
-  fill(
-    striker.high.from,
-    striker.high.to,
-    striker.high.row,
-    striker.high.row,
-    '=',
-  )
   for (const col of striker.mast.cols)
     fill(col, col, striker.mast.top, striker.mast.bottom, 'B')
   put(striker.springstep, 20, '1')
@@ -7929,6 +7942,7 @@ function strongmanRows(): string[] {
   for (let col = 8; col <= 11; col++) put(col, 17, 'o')
   put(2, 20, '@')
   put(STRONGMAN_BOOTS.col, STRONGMAN_BOOTS.row, '5')
+  put(STRONGMAN_TENT_BOOTS.col, STRONGMAN_TENT_BOOTS.row, '5')
   put(STRONGMAN_COLS - 5, 20, 'G')
   return grid.map((line) => line.join(''))
 }
@@ -7936,6 +7950,17 @@ function strongmanRows(): string[] {
 export const STRONGMAN_ALLEY: StageDef = {
   code: '4-alley',
   name: 'Strongman Alley',
+  strikers: [
+    {
+      pad: { ...STRONGMAN_PRACTICE_STRIKER.pad },
+      bell: { ...STRONGMAN_PRACTICE_STRIKER.bell },
+    },
+    {
+      pad: { ...STRONGMAN_STRIKER.pad },
+      bell: { ...STRONGMAN_STRIKER.bell },
+      reveal: { ...STRONGMAN_STRIKER.high },
+    },
+  ],
   rows: strongmanRows(),
 }
 

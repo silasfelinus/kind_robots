@@ -1380,7 +1380,12 @@ console.log(
 
 {
   type CoopProbe = Probe & {
-    partner: { c: number; r: number; drawing: boolean; trail: Array<{ c: number; r: number }> } | null
+    partner: {
+      c: number
+      r: number
+      drawing: boolean
+      trail: Array<{ c: number; r: number }>
+    } | null
     coop: boolean
     relays: number
     mastered: string[]
@@ -1390,7 +1395,14 @@ console.log(
     snap(why: string): void
     update(input: InputFrame, players?: InputFrame[]): void
   }
-  const game = create({ rng: mulberry32(8), sound, demo: false, hiScore: 0, players: 2, selectScreen: true }) as unknown as CoopProbe
+  const game = create({
+    rng: mulberry32(8),
+    sound,
+    demo: false,
+    hiScore: 0,
+    players: 2,
+    selectScreen: true,
+  }) as unknown as CoopProbe
   const choose = emptyInput()
   choose.pressed.a = true
   game.update(choose)
@@ -1408,7 +1420,8 @@ console.log(
   game.partner.r = 25
   const right = hold('right')
   const left = hold('left')
-  for (let i = 0; i < 180 && game.relays === 0; i++) game.update(right, [right, left])
+  for (let i = 0; i < 180 && game.relays === 0; i++)
+    game.update(right, [right, left])
   assert.equal(game.relays, 1, 'two real inputs join into one relay')
   assert.ok(game.claimed > 35, 'both threads together claim a real patch')
   assert.ok(game.mastered.includes('relay-stitch'))
@@ -1420,6 +1433,12 @@ console.log(
   const lives = game.lives
   game.snap('TEST SHARED LIFE')
   assert.equal(game.lives, lives - 1)
-  assert.equal(game.cells.includes(3), false, 'no orphan threads after shared snap')
+  assert.equal(
+    game.cells.includes(3),
+    false,
+    'no orphan threads after shared snap',
+  )
 }
-console.log('Quilt Quest: two independent needles, genuine relay claim and shared life')
+console.log(
+  'Quilt Quest: two independent needles, genuine relay claim and shared life',
+)

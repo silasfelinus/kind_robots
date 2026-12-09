@@ -114,23 +114,46 @@ try {
     } finally {
       await context.close()
     }
-    const coop = await openCabinet(browser, fixture, { slug: 'quilt-quest', width, height, seats: 2 })
+    const coop = await openCabinet(browser, fixture, {
+      slug: 'quilt-quest',
+      width,
+      height,
+      seats: 2,
+    })
     try {
       await coop.page.keyboard.press('Enter')
-      await coop.page.waitForFunction(() => window.__quilts?.some((e) => !e.demo))
+      await coop.page.waitForFunction(() =>
+        window.__quilts?.some((e) => !e.demo),
+      )
       await coop.page.evaluate(() => {
         const game = window.__quilts.filter((e) => !e.demo).at(-1).game
         game.startCoop()
         game.pausePin = 1000
         game.banner = null
       })
-      assert.equal(await coop.page.evaluate(() => !!window.__quilts.filter((e) => !e.demo).at(-1).game.partner), true)
+      assert.equal(
+        await coop.page.evaluate(
+          () => !!window.__quilts.filter((e) => !e.demo).at(-1).game.partner,
+        ),
+        true,
+      )
       const canvas = coop.page.locator('#cabinet canvas').first()
       const rect = await canvas.boundingBox()
-      assert.ok(rect && rect.x >= -1 && rect.y >= -1 && rect.x + rect.width <= width + 1 && rect.y + rect.height <= height + 1)
-      if (shots) await canvas.screenshot({ path: path.join(shots, 'two-needles-' + width + '.png') })
+      assert.ok(
+        rect &&
+          rect.x >= -1 &&
+          rect.y >= -1 &&
+          rect.x + rect.width <= width + 1 &&
+          rect.y + rect.height <= height + 1,
+      )
+      if (shots)
+        await canvas.screenshot({
+          path: path.join(shots, 'two-needles-' + width + '.png'),
+        })
       assert.deepEqual(coop.errors, [])
-    } finally { await coop.context.close() }
+    } finally {
+      await coop.context.close()
+    }
   }
 } finally {
   await browser.close()

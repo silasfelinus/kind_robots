@@ -587,7 +587,9 @@ class QuiltQuest implements ArcadeGameInstance {
     this.sound = options.sound
     this.demo = options.demo
     this.hiScore = options.hiScore
-    this.seats = options.demo ? 1 : Math.min(2, Math.max(1, options.players ?? 1))
+    this.seats = options.demo
+      ? 1
+      : Math.min(2, Math.max(1, options.players ?? 1))
     this.saved = readQuiltCampaignSave(options.resume)
     this.earned = new Set(options.mastery ?? [])
     this.startLevel(1)
@@ -1038,8 +1040,14 @@ class QuiltQuest implements ArcadeGameInstance {
   private swapNeedles() {
     const partner = this.partner!
     this.partner = {
-      c: this.c, r: this.r, moveTimer: this.moveTimer, drawing: this.drawing,
-      slow: this.slow, trail: this.trail, still: this.still, fuse: this.fuse,
+      c: this.c,
+      r: this.r,
+      moveTimer: this.moveTimer,
+      drawing: this.drawing,
+      slow: this.slow,
+      trail: this.trail,
+      still: this.still,
+      fuse: this.fuse,
       clinging: this.clinging,
     }
     this.c = partner.c
@@ -1057,14 +1065,30 @@ class QuiltQuest implements ArcadeGameInstance {
   private withPartner(run: () => void) {
     if (!this.partner) return
     this.swapNeedles()
-    try { run() } finally { this.swapNeedles() }
+    try {
+      run()
+    } finally {
+      this.swapNeedles()
+    }
   }
 
   private resetPartner(fresh: boolean) {
     if (!this.coop) return
     const old = this.partner
-    const at = this.nearestEdge(fresh ? COLS - 1 : old?.c ?? COLS - 1, fresh ? Math.floor(ROWS / 2) : old?.r ?? Math.floor(ROWS / 2))
-    this.partner = { ...at, drawing: false, slow: false, moveTimer: 0, trail: [], still: 0, fuse: -1, clinging: false }
+    const at = this.nearestEdge(
+      fresh ? COLS - 1 : (old?.c ?? COLS - 1),
+      fresh ? Math.floor(ROWS / 2) : (old?.r ?? Math.floor(ROWS / 2)),
+    )
+    this.partner = {
+      ...at,
+      drawing: false,
+      slow: false,
+      moveTimer: 0,
+      trail: [],
+      still: 0,
+      fuse: -1,
+      clinging: false,
+    }
   }
 
   private startCoop() {
@@ -1202,7 +1226,8 @@ class QuiltQuest implements ArcadeGameInstance {
       this.moveTangles()
       if (!this.dead) this.moveSparks()
     }
-    if (this.coop && !this.drawing && this.partner?.drawing) this.withPartner(hazards)
+    if (this.coop && !this.drawing && this.partner?.drawing)
+      this.withPartner(hazards)
     else hazards()
   }
 
@@ -1259,12 +1284,15 @@ class QuiltQuest implements ArcadeGameInstance {
   private relay(c: number, r: number) {
     const other = this.partner
     if (!other?.drawing) return
-    const join = other.trail.findIndex((point, i) => i > 0 && point.c === c && point.r === r)
+    const join = other.trail.findIndex(
+      (point, i) => i > 0 && point.c === c && point.r === r,
+    )
     if (join < 1) return
     const start = other.trail[0]!
     if (this.cell(start.c, start.r) !== EDGE) return
     for (const point of other.trail.slice(join + 1))
-      if (this.cell(point.c, point.r) === TRAIL) this.cells[this.idx(point.c, point.r)] = OPEN
+      if (this.cell(point.c, point.r) === TRAIL)
+        this.cells[this.idx(point.c, point.r)] = OPEN
     this.trail.push(...other.trail.slice(1, join + 1).reverse())
     other.trail = []
     other.drawing = false
@@ -1277,7 +1305,8 @@ class QuiltQuest implements ArcadeGameInstance {
     this.relays++
     this.earn('relay-stitch')
     this.addScore(1000, OX + c * CELL, OY + r * CELL)
-    if (!this.clear) this.banner = { text: 'RELAY STITCH!', sub: 'TEAM BONUS 1000', ticks: 90 }
+    if (!this.clear)
+      this.banner = { text: 'RELAY STITCH!', sub: 'TEAM BONUS 1000', ticks: 90 }
   }
 
   private windTimer(ticks: number) {
@@ -1349,7 +1378,8 @@ class QuiltQuest implements ArcadeGameInstance {
     // An unfinished partner thread is not a wall for this claim's flood fill.
     const unfinished = this.partner?.drawing ? this.partner.trail.slice(1) : []
     for (const point of unfinished)
-      if (this.cell(point.c, point.r) === TRAIL) this.cells[this.idx(point.c, point.r)] = OPEN
+      if (this.cell(point.c, point.r) === TRAIL)
+        this.cells[this.idx(point.c, point.r)] = OPEN
     const unrevealed = (i: number) =>
       this.cells[i] === OPEN || this.cells[i] === TRAIL
     const featureHidden = this.featureCells.every(unrevealed)
@@ -1569,12 +1599,25 @@ class QuiltQuest implements ArcadeGameInstance {
     const other = this.partner
     if (other) {
       const start = other.trail[0]
-      if (other.drawing && !this.clear && start && this.cell(start.c, start.r) === EDGE && unfinished.every((point) => this.cell(point.c, point.r) === OPEN)) {
-        for (const point of unfinished) this.cells[this.idx(point.c, point.r)] = TRAIL
+      if (
+        other.drawing &&
+        !this.clear &&
+        start &&
+        this.cell(start.c, start.r) === EDGE &&
+        unfinished.every((point) => this.cell(point.c, point.r) === OPEN)
+      ) {
+        for (const point of unfinished)
+          this.cells[this.idx(point.c, point.r)] = TRAIL
       } else {
         // A teammate's completed patch may cover this thread; return safely without costing a life.
         const at = this.nearestEdge(other.c, other.r)
-        Object.assign(other, at, { drawing: false, trail: [], fuse: -1, still: 0, clinging: false })
+        Object.assign(other, at, {
+          drawing: false,
+          trail: [],
+          fuse: -1,
+          still: 0,
+          clinging: false,
+        })
       }
     }
   }
@@ -1677,7 +1720,8 @@ class QuiltQuest implements ArcadeGameInstance {
   private recount() {
     let filled = 0
     for (let i = 0; i < this.cells.length; i++)
-      if (this.cloth[i] && this.cells[i] !== OPEN && this.cells[i] !== TRAIL) filled++
+      if (this.cloth[i] && this.cells[i] !== OPEN && this.cells[i] !== TRAIL)
+        filled++
     this.claimed = (filled / this.clothTotal) * 100
   }
 
@@ -2183,8 +2227,13 @@ class QuiltQuest implements ArcadeGameInstance {
         s.r += dr
         break
       }
-      if ((!this.drawing && s.c === this.c && s.r === this.r) ||
-        (this.partner && !this.partner.drawing && s.c === this.partner.c && s.r === this.partner.r)) {
+      if (
+        (!this.drawing && s.c === this.c && s.r === this.r) ||
+        (this.partner &&
+          !this.partner.drawing &&
+          s.c === this.partner.c &&
+          s.r === this.partner.r)
+      ) {
         this.snap('BONKED BY A SPARK')
         return
       }
@@ -2196,7 +2245,14 @@ class QuiltQuest implements ArcadeGameInstance {
       }
       const other = this.partner
       const otherStart = other?.trail[0]
-      if (other?.drawing && otherStart && s.c === otherStart.c && s.r === otherStart.r && other.fuse < 0) other.fuse = 0
+      if (
+        other?.drawing &&
+        otherStart &&
+        s.c === otherStart.c &&
+        s.r === otherStart.r &&
+        other.fuse < 0
+      )
+        other.fuse = 0
     }
   }
 
@@ -2219,8 +2275,12 @@ class QuiltQuest implements ArcadeGameInstance {
     const other = this.partner
     if (other) {
       for (const point of other.trail)
-        if (this.cell(point.c, point.r) === TRAIL) this.cells[this.idx(point.c, point.r)] = OPEN
-      if (other.trail[0]) { other.c = other.trail[0].c; other.r = other.trail[0].r }
+        if (this.cell(point.c, point.r) === TRAIL)
+          this.cells[this.idx(point.c, point.r)] = OPEN
+      if (other.trail[0]) {
+        other.c = other.trail[0].c
+        other.r = other.trail[0].r
+      }
       other.trail = []
       other.drawing = false
       other.fuse = -1
@@ -2708,7 +2768,9 @@ class QuiltQuest implements ArcadeGameInstance {
               ? 'VIEW FINISHED BLOCKS'
               : i === 3
                 ? brickDailyDate() + ' UTC'
-                : i === 4 ? '90% / CLEAN / SWIFT' : 'JOIN THREADS FOR A BONUS'
+                : i === 4
+                  ? '90% / CLEAN / SWIFT'
+                  : 'JOIN THREADS FOR A BONUS'
       drawText(g, detail, W / 2, y + 17, {
         align: 'center',
         color: RAMPS.teal[3],
@@ -3258,7 +3320,11 @@ class QuiltQuest implements ArcadeGameInstance {
   /** The thread being stitched: an inked, glowing cord with stitches marching along it. */
   private renderThread(g: CanvasRenderingContext2D) {
     if (!this.drawing || this.trail.length < 2) return
-    const ramp = this.partnerActive ? RAMPS.teal : this.slow ? RAMPS.pink : RAMPS.gold
+    const ramp = this.partnerActive
+      ? RAMPS.teal
+      : this.slow
+        ? RAMPS.pink
+        : RAMPS.gold
     const pts = this.trail.map((t) => ({
       x: OX + t.c * CELL + 2,
       y: OY + t.r * CELL + 2,
@@ -3379,7 +3445,12 @@ class QuiltQuest implements ArcadeGameInstance {
     if (this.treadle > 0) glow(g, x, y, 10, RAMPS.gold[4], 0.3)
     dropShadow(g, x + 2, y + 8, 4, 1.5, 0.4)
     drawSprite(g, frames[blink]!, x, y + bob)
-    if (this.coop) drawText(g, this.partnerActive ? '2' : '1', x, y - 15, { align: 'center', color: this.partnerActive ? RAMPS.teal[4] : RAMPS.gold[4], outline: INK })
+    if (this.coop)
+      drawText(g, this.partnerActive ? '2' : '1', x, y - 15, {
+        align: 'center',
+        color: this.partnerActive ? RAMPS.teal[4] : RAMPS.gold[4],
+        outline: INK,
+      })
   }
 
   private renderHud(g: CanvasRenderingContext2D) {
@@ -3492,7 +3563,8 @@ class QuiltQuest implements ArcadeGameInstance {
   /** Chips along the bottom of the cloth: the multiplier, thimbles and running power-ups. */
   private renderStatus(g: CanvasRenderingContext2D) {
     const chips: Array<{ text: string; ramp: Ramp }> = []
-    if (this.coop) chips.push({ text: 'CO-OP R' + this.relays, ramp: RAMPS.teal })
+    if (this.coop)
+      chips.push({ text: 'CO-OP R' + this.relays, ramp: RAMPS.teal })
     if (this.campaign && campaignBlock(this.level)?.wind)
       chips.push({
         text:

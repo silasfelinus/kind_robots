@@ -481,6 +481,8 @@ function refreshArt() {
   void art.load(true)
 }
 onMounted(() => {
+  preview.restoreLocal()
+  constructed.restoreLocal()
   void art.load()
 })
 watch(

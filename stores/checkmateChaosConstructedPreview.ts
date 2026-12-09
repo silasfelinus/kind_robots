@@ -1,4 +1,5 @@
 import { computed, ref, shallowRef, watch } from 'vue'
+import { decodeLocal, encodeLocal, localMatchKey, type LocalJournal } from '~/utils/checkmateChaos/localMatchSave'
 import { useUserStore } from '~/stores/userStore'
 import { performFetch } from '~/stores/utils'
 import {
@@ -106,7 +107,9 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       () => user.authenticatedUserId,
       () => {
         runSaveGeneration++
-        if (mode.value === 'roguelite') reset()
+        const wasRun = mode.value === 'roguelite'
+        reset()
+        if (!wasRun) restoreLocal()
         run.value = null
         remoteRun.value = null
         runSaveEnvelope = null
@@ -132,7 +135,31 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       ),
     )
     const handoff = ref(false)
+    let localJournal: Extract<LocalJournal, { config: unknown }> | null = null
+    let restoringLocal = false
+    function saveLocal() {
+      if (!import.meta.client || restoringLocal || opponent.value !== 'local' || !localJournal || mode.value === 'roguelite') return
+      try { localStorage.setItem(localMatchKey(user.authenticatedUserId, 'cards'), encodeLocal({ journal: localJournal, handoff: handoff.value, rotate: rotate.value })) } catch { message.value = 'Local checkpoint unavailable.' }
+    }
+    function restoreLocal(next?: 'constructed' | 'shared') {
+      if (!import.meta.client) return
+      restoringLocal = true
+      try {
+        const raw = localStorage.getItem(localMatchKey(user.authenticatedUserId, 'cards'))
+        if (!raw) return
+        const saved = decodeLocal(raw)
+        if (!('config' in saved.journal) || !('board' in saved.game) || (next && saved.journal.mode !== next)) return
+        localJournal = saved.journal
+        mode.value = saved.journal.mode
+        opponent.value = 'local'
+        match.value = saved.game
+        handoff.value = saved.handoff && !saved.game.result
+        rotate.value = saved.rotate
+        clearSelection()
+      } catch { message.value = 'Local checkpoint incompatible.' } finally { restoringLocal = false }
+    }
     const rotate = ref(true)
+    watch([handoff, rotate], saveLocal, { flush: 'post' })
     const collection = useCheckmateChaosCollectionStore()
     const savedWhiteDeck = ref('')
     const savedBlackDeck = ref('')
@@ -312,6 +339,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       cancelCpu()
       clearSelection()
       match.value = null
+      localJournal = null
       draft.value = null
       draftHandoff.value = false
       draftSeat.value = 1
@@ -614,16 +642,16 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
         seed: Math.floor(Math.random() * 0x100000000),
         scenario: null,
       }
-      match.value =
-        mode.value === 'shared'
-          ? createSharedMatch({ ...config, poolVersion: SHARED_POOL_VERSION })
-          : createConstructedMatch({
-              ...config,
-              decks: {
-                1: custom ?? white.cards,
-                [-1]: blackCustom ?? black.cards,
-              },
-            })
+      if (mode.value === 'shared') {
+        const sharedConfig = { ...config, poolVersion: SHARED_POOL_VERSION }
+        match.value = createSharedMatch(sharedConfig)
+        if (opponent.value === 'local') localJournal = { version: 1, mode: 'shared', config: sharedConfig, commands: [] }
+      } else {
+        const constructedConfig = { ...config, decks: { 1: custom ?? white.cards, [-1]: blackCustom ?? black.cards } }
+        match.value = createConstructedMatch(constructedConfig)
+        if (opponent.value === 'local') localJournal = { version: 1, mode: 'constructed', config: constructedConfig, commands: [] }
+      }
+      saveLocal()
     }
 
     function pickDraft(instanceId: string) {
@@ -640,17 +668,14 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
           if (color === 1 && opponent.value === 'cpu')
             next = completeCpuDraft(next, -1)
           if (draftView(next, 1).ready && draftView(next, -1).ready) {
-            match.value = createConstructedMatch(
-              draftedMatchConfig(
-                next,
-                toFen(initialPosition('classic')),
-                Math.floor(Math.random() * 0x100000000),
-              ),
-            )
+            const config = draftedMatchConfig(next, toFen(initialPosition('classic')), Math.floor(Math.random() * 0x100000000))
+            match.value = createConstructedMatch(config)
+            if (opponent.value === 'local') localJournal = { version: 1, mode: 'constructed', config, commands: [] }
             draft.value = null
             draftHandoff.value = false
             clearSelection()
             handoff.value = opponent.value === 'local'
+            saveLocal()
             return
           }
           draftSeat.value = -1
@@ -666,6 +691,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
     function openMode(next: 'constructed' | 'shared' | 'roguelite') {
       if (mode.value !== next) reset()
       mode.value = next
+      if (next !== 'roguelite' && !match.value && !draft.value) restoreLocal(next)
       if (next === 'roguelite') {
         if (run.value) adoptRun(run.value)
         else restoreDeviceRun()
@@ -740,11 +766,16 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
                 ...turn,
                 discardIds: discarded.value,
               })
+        if (localJournal?.mode === 'shared' && 'row' in current)
+          localJournal = { ...localJournal, commands: [...localJournal.commands, { ...turn, expectedPly: current.board.ply }] }
+        else if (localJournal?.mode === 'constructed' && 'zones' in current)
+          localJournal = { ...localJournal, commands: [...localJournal.commands, { ...turn, discardIds: [...discarded.value] }] }
         clearSelection()
         handoff.value =
           mode.value === 'constructed' &&
           opponent.value === 'local' &&
           !match.value.result
+        saveLocal()
       } catch {
         message.value = 'That complete turn was rejected. Choose again.'
         clearMove()
@@ -851,6 +882,7 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       targets,
       origins,
       reset,
+      restoreLocal,
       start,
       clearSelection,
       chooseCard,

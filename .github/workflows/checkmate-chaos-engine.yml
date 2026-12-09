@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'utils/checkmateChaos/**'
+      - 'utils/scripts/verifyCheckmateChaosLocalSave.test.ts'
       - 'server/utils/checkmateChaosReview.ts'
       - 'server/api/checkmate-chaos/admin-review.get.ts'
       - 'server/api/checkmate-chaos/admin-review.post.ts'
@@ -42,6 +43,7 @@ on:
     branches: [main]
     paths:
       - 'utils/checkmateChaos/**'
+      - 'utils/scripts/verifyCheckmateChaosLocalSave.test.ts'
       - 'server/utils/checkmateChaosReview.ts'
       - 'server/api/checkmate-chaos/admin-review.get.ts'
       - 'server/api/checkmate-chaos/admin-review.post.ts'
@@ -101,6 +103,8 @@ jobs:
           CYPRESS_INSTALL_BINARY: '0'
       - name: Classic and Chess960 fixtures
         run: npm run test:checkmate-chaos
+      - name: Local match journal fixtures
+        run: npx tsx utils/scripts/verifyCheckmateChaosLocalSave.test.ts
       - name: Card catalog and starter deck fixtures
         run: npx tsx utils/scripts/verifyCheckmateChaosCards.test.ts
       - name: Private card review fixtures

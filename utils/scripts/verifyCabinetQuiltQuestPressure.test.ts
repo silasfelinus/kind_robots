@@ -1377,3 +1377,49 @@ console.log(
 console.log(
   'Quilt Quest: deterministic Daily Quilt, ranked board, mastery and persistent medal union',
 )
+
+{
+  type CoopProbe = Probe & {
+    partner: { c: number; r: number; drawing: boolean; trail: Array<{ c: number; r: number }> } | null
+    coop: boolean
+    relays: number
+    mastered: string[]
+    scoreBoard: string | null
+    save: QuiltCampaignSave | undefined
+    startCoop(): void
+    snap(why: string): void
+    update(input: InputFrame, players?: InputFrame[]): void
+  }
+  const game = create({ rng: mulberry32(8), sound, demo: false, hiScore: 0, players: 2, selectScreen: true }) as unknown as CoopProbe
+  const choose = emptyInput()
+  choose.pressed.a = true
+  game.update(choose)
+  assert.equal(game.coop, true)
+  assert.equal(game.scoreBoard, null)
+  assert.ok(game.partner)
+  assert.equal(game.cell(game.partner.c, game.partner.r), EDGE)
+  game.sparks = []
+  game.tanglets = []
+  game.pausePin = 2000
+  for (const foe of game.tangles) place(foe, 30, 12)
+  game.c = 0
+  game.r = 25
+  game.partner.c = COLS - 1
+  game.partner.r = 25
+  const right = hold('right')
+  const left = hold('left')
+  for (let i = 0; i < 180 && game.relays === 0; i++) game.update(right, [right, left])
+  assert.equal(game.relays, 1, 'two real inputs join into one relay')
+  assert.ok(game.claimed > 35, 'both threads together claim a real patch')
+  assert.ok(game.mastered.includes('relay-stitch'))
+  assert.equal(game.drawing, false)
+  assert.equal(game.partner.drawing, false)
+  assert.equal(game.cell(game.c, game.r), EDGE)
+  assert.equal(game.cell(game.partner.c, game.partner.r), EDGE)
+  assert.equal(game.save, undefined, 'co-op leaves campaign alone')
+  const lives = game.lives
+  game.snap('TEST SHARED LIFE')
+  assert.equal(game.lives, lives - 1)
+  assert.equal(game.cells.includes(3), false, 'no orphan threads after shared snap')
+}
+console.log('Quilt Quest: two independent needles, genuine relay claim and shared life')

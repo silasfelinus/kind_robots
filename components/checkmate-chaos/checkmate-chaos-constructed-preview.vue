@@ -263,7 +263,10 @@
           Three public cards. Play one or skip.
         </p>
         <template v-else>
-          <label class="flex items-center gap-2">
+          <label
+            v-if="preview.runAccount !== null"
+            class="flex items-center gap-2"
+          >
             <input
               v-model="preview.useDraft"
               type="checkbox"
@@ -300,8 +303,17 @@
             />
           </label>
           <template v-else>
-            <p class="text-sm opacity-70">Choose saved or starter decks.</p>
-            <label class="flex items-center justify-between gap-2">
+            <p class="text-sm opacity-70">
+              {{
+                preview.runAccount === null
+                  ? 'Guest practice · starter decks only; no account rewards.'
+                  : 'Choose saved or starter decks.'
+              }}
+            </p>
+            <label
+              v-if="preview.runAccount !== null"
+              class="flex items-center justify-between gap-2"
+            >
               White saved deck
               <select
                 v-model="preview.savedWhiteDeck"
@@ -336,7 +348,7 @@
               </select>
             </label>
             <label
-              v-if="preview.opponent === 'local'"
+              v-if="preview.opponent === 'local' && preview.runAccount !== null"
               class="flex items-center justify-between gap-2"
             >
               Black saved deck
@@ -382,6 +394,7 @@
           Start match
         </button>
         <button
+          v-if="preview.runAccount !== null"
           type="button"
           class="btn btn-outline w-full"
           @click="
@@ -407,6 +420,7 @@
       <p class="text-xl font-bold">Pass to {{ side }}</p>
       <p class="text-sm">The next hand stays hidden until you are ready.</p>
       <button
+        ref="handoffReady"
         type="button"
         class="btn btn-primary"
         @click="preview.handoff = false"
@@ -709,6 +723,8 @@ const emit = defineEmits<{
 
 const preview = useCheckmateChaosConstructedPreviewStore()
 const settings = useCheckmateChaosSettingsStore()
+const handoffReady = ref<HTMLButtonElement | null>(null)
+watch(handoffReady, (button) => button?.focus(), { flush: 'post' })
 const art = useCheckmateChaosArtStore()
 const routes = ['safe', 'bold'] as const
 const upgradeIndex = ref<number | null>(null)

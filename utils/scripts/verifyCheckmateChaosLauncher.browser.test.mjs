@@ -614,6 +614,23 @@ try {
       await page.getByLabel('Show square coordinates').check()
       await page.getByLabel('Larger pieces').uncheck()
       await back()
+      await button('Tutorial').click()
+      await page.getByTestId('chaos-tutorial').waitFor()
+      await page.getByTestId('tutorial-answer-0').click()
+      assert.equal(await button('Next lesson').isDisabled(), true)
+      for (const index of [1, 0, 2, 0, 1, 2, 0]) {
+        await page.getByTestId('tutorial-answer-' + index).click()
+        await button('Next lesson').click()
+      }
+      await page
+        .getByRole('heading', { name: 'Try a real card turn' })
+        .waitFor()
+      await page.getByTestId('tutorial-answer-0').click()
+      assert.equal(await button('Finish tutorial').isDisabled(), true)
+      await page.getByTestId('tutorial-answer-1').click()
+      await button('Finish tutorial').click()
+      await page.getByText('Ready for chaos!').waitFor()
+      await button('Return to launcher').click()
       await button('Adventures').click()
       for (const id of ['story', 'puzzles']) {
         await mode(id).click()

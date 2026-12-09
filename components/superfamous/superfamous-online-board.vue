@@ -60,10 +60,7 @@
         </div>
       </div>
     </div>
-    <div
-      v-if="match.status === 'finished'"
-      class="kr-scroll p-3"
-    >
+    <div v-if="match.status === 'finished'" class="kr-scroll p-3">
       <h2 class="sf-display sf-t-xl">
         {{ view.finale?.stopped ? 'City saved' : 'Grand Villain wins' }}
       </h2>

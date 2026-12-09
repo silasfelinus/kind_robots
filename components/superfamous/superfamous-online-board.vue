@@ -62,7 +62,7 @@
     </div>
     <div
       v-if="match.status === 'finished'"
-      class="kr-pane-scroll min-h-0 flex-1 p-3"
+      class="kr-scroll p-3"
     >
       <h2 class="sf-display sf-t-xl">
         {{ view.finale?.stopped ? 'City saved' : 'Grand Villain wins' }}
@@ -280,7 +280,7 @@
         <template
           v-else-if="view.phase === 'reward' && !match.game?.ready[match.seat]"
         >
-          <div class="kr-pane-scroll max-h-40 space-y-1">
+          <div class="max-h-40 overflow-y-auto overscroll-contain space-y-1">
             <p class="sf-display">
               {{ reward?.title ?? 'All mandatory rewards resolved' }}
             </p>

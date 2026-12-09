@@ -191,7 +191,7 @@
           Invite {{ chosen.length || '' }} friends
         </button>
       </div>
-      <div class="kr-pane-scroll grid min-h-0 flex-1 gap-2 p-2 @container">
+      <div class="kr-scroll grid gap-2 p-2 @container">
         <section class="sf-panel p-2">
           <h2 class="sf-display">Your matches</h2>
           <p v-if="!online.matches.length" class="sf-t-xs">No matches yet.</p>

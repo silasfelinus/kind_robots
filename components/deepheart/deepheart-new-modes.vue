@@ -317,7 +317,9 @@
                 {{
                   board.resultDetails.reason === 'hollow-king'
                     ? 'The Hollow King fell'
-                    : 'The lanterns burned out'
+                    : board.resultDetails.reason === 'dungeon-empty'
+                      ? 'Dungeon cleared'
+                      : 'The lanterns burned out'
                 }}
                 · Round {{ board.resultDetails.round }}
               </p>
@@ -979,7 +981,7 @@ const choices = computed<Choice[]>(() => {
       const item = v6Card(command.id)!
       return cardChoice(command, item.id, 1, 'Claim ', 
         (view.board?.own?.magicPrice ? view.board.own.magicPrice + ' gold · ' : 'Boss reward · ') +
-        item.renown + ' renown')
+        (item.magic?.effect.replaceAll('-', ' ') ?? '') + ' · ' + item.renown + ' renown')
     }
     if (command.type === 'decline-magic')
       return { key: command.type, title: 'Decline magic item', detail: 'Keep your current deck', command }

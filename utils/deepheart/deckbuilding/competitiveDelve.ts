@@ -84,6 +84,7 @@ type Player = {
   freeTrash?: number
   magicOffer?: string[]
   magicPrice?: number
+  mirrored?: boolean
 }
 type Monster = { id: string; hp: number }
 export type DelveCommand =
@@ -651,6 +652,14 @@ function apply(
       player.deck = state.classOffers
         ? playV6CrewCard(cards, command.id, player.crew ?? [])
         : engine.play(cards, command.id)
+      if (state.dungeonLayers && !player.mirrored &&
+        ownedCards(cards).some((card) => v6Card(card.family)?.magic?.effect === 'double-next-weapon')) {
+        const played = cards.zones.hand.find((card) => card.id === command.id)!
+        if (v6Card(played.family)?.kind === 'weapon') {
+          player.deck = engine.grant(player.deck, engine.face(played).effects)
+          player.mirrored = true
+        }
+      }
       break
     case 'advance':
       player.deck = engine.advance(cards)
@@ -706,6 +715,22 @@ function apply(
       if (state.classOffers) {
         player.trashedThisTurn = false
         player.freeTrash = 0
+        player.mirrored = false
+        for (const card of ownedCards(player.deck)) {
+          const magic = v6Card(card.family)?.magic
+          if (!magic) continue
+          const resources = {
+            'draw-at-turn-start': 'draw',
+            'extra-buy-at-turn-start': 'buys',
+            'guard-at-turn-start': 'guard',
+            'gold-at-turn-start': 'gold',
+            'action-at-turn-start': 'actions',
+            'attack-at-turn-start': 'attack',
+          } as const
+          if (magic.effect === 'free-trash-per-turn') player.freeTrash += magic.amount
+          else if (magic.effect !== 'double-next-weapon')
+            player.deck = engine.grant(player.deck, [{ resource: resources[magic.effect], amount: magic.amount }])
+        }
       }
       if (++state.turn === state.players.length) {
         state.turn = 0

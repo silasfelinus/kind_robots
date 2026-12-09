@@ -733,8 +733,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Methane Valentine',
     artist: 'The Blue Vapors',
     genre: 'Methane balladry',
-    styleTags: 'slow liquid synth soul, warm bass, glassy electric piano, airy lead vocal, stacked distant harmonies',
-    pitch: 'A fictional gas-giant love song, recorded forty years ago. The band later became a celebrated weather pattern.',
+    styleTags:
+      'slow liquid synth soul, warm bass, glassy electric piano, airy lead vocal, stacked distant harmonies',
+    pitch:
+      'A fictional gas-giant love song, recorded forty years ago. The band later became a celebrated weather pattern.',
     song: {
       bpm: 78,
       durationSec: 210,
@@ -787,8 +789,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Nine Throats, One Chorus',
     artist: 'Vox Multiplex',
     genre: 'Alien choral pop',
-    styleTags: 'nine layered contrasting vocal registers, hand percussion, deep resonant synth bass, modal choral harmony, playful rhythmic vocal breaks',
-    pitch: "A single nine-throated alien performs every part of a choir, including the conductor's complaints.",
+    styleTags:
+      'nine layered contrasting vocal registers, hand percussion, deep resonant synth bass, modal choral harmony, playful rhythmic vocal breaks',
+    pitch:
+      "A single nine-throated alien performs every part of a choir, including the conductor's complaints.",
     song: {
       bpm: 102,
       durationSec: 200,
@@ -841,8 +845,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Your Orbit or Mine',
     artist: 'The Ellipticals',
     genre: 'Keplerian disco',
-    styleTags: 'four-on-the-floor, funky bass, bright analog synth, disco strings, playful duet, bright guitar chops',
-    pitch: 'A dance craze in which two partners negotiate different orbital periods without leaving the dance floor.',
+    styleTags:
+      'four-on-the-floor, funky bass, bright analog synth, disco strings, playful duet, bright guitar chops',
+    pitch:
+      'A dance craze in which two partners negotiate different orbital periods without leaving the dance floor.',
     song: {
       bpm: 122,
       durationSec: 190,
@@ -895,8 +901,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Moon Went Platinum',
     artist: 'The Silver Satellites',
     genre: 'Orbital glam pop',
-    styleTags: 'glam guitar riffs, theatrical stacked vocals, huge claps, bright synth chords, stadium drums',
-    pitch: 'A fictional moon becomes a platinum-selling recording artist without ever leaving orbit.',
+    styleTags:
+      'glam guitar riffs, theatrical stacked vocals, huge claps, bright synth chords, stadium drums',
+    pitch:
+      'A fictional moon becomes a platinum-selling recording artist without ever leaving orbit.',
     song: {
       bpm: 132,
       durationSec: 205,
@@ -949,8 +957,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Signal Wore a Crown',
     artist: 'Emperor Static',
     genre: 'Alien new wave',
-    styleTags: 'punchy new wave bass, dry drum machine, syncopated synth, deadpan lead, angular guitar, group refrain',
-    pitch: 'A forgotten new-wave vocalist accidentally becomes the ceremonial monarch of a relay antenna network.',
+    styleTags:
+      'punchy new wave bass, dry drum machine, syncopated synth, deadpan lead, angular guitar, group refrain',
+    pitch:
+      'A forgotten new-wave vocalist accidentally becomes the ceremonial monarch of a relay antenna network.',
     song: {
       bpm: 128,
       durationSec: 180,
@@ -1003,8 +1013,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'A Song for an Empty Frequency',
     artist: 'The Quiet Transmission',
     genre: 'Deep-space ambient pop',
-    styleTags: 'ambient analog pads, delicate sequencer, soft piano, understated drum pulses, intimate vocal',
-    pitch: 'A radio signal crosses immense distance seeking a listener; bittersweet, warm, and entirely original.',
+    styleTags:
+      'ambient analog pads, delicate sequencer, soft piano, understated drum pulses, intimate vocal',
+    pitch:
+      'A radio signal crosses immense distance seeking a listener; bittersweet, warm, and entirely original.',
     song: {
       bpm: 74,
       durationSec: 245,
@@ -1057,8 +1069,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Number Two Forever',
     artist: 'The Almosts',
     genre: 'Interstellar power pop',
-    styleTags: 'crunchy pop guitars, energetic live drums, synth hook, warm harmonized vocals, triumphant chorus',
-    pitch: 'The permanent runner-up of a fictional alien pop chart celebrates not having to win. The station never reaches number one.',
+    styleTags:
+      'crunchy pop guitars, energetic live drums, synth hook, warm harmonized vocals, triumphant chorus',
+    pitch:
+      'The permanent runner-up of a fictional alien pop chart celebrates not having to win. The station never reaches number one.',
     song: {
       bpm: 144,
       durationSec: 195,
@@ -1113,7 +1127,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'DJ Redshift',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Redshift opens the delayed fictional chart; the songs are old news to their home civilization.',
+    pitch:
+      'Redshift opens the delayed fictional chart; the songs are old news to their home civilization.',
     segment: {
       script: [
         {
@@ -1147,7 +1162,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'DJ Redshift',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional artist updates: impossible transformations and showbusiness bureaucracy, not factual science.',
+    pitch:
+      'Fictional artist updates: impossible transformations and showbusiness bureaucracy, not factual science.',
     segment: {
       script: [
         {
@@ -1182,7 +1198,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'DJ Redshift',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'An invented interstellar travel insurance commercial, with deliberately absurd terms.',
+    pitch:
+      'An invented interstellar travel insurance commercial, with deliberately absurd terms.',
     segment: {
       script: [
         {
@@ -1216,7 +1233,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'DJ Redshift',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: "The countdown approaches the top slot but the signal cuts out, maintaining the station's running joke.",
+    pitch:
+      "The countdown approaches the top slot but the signal cuts out, maintaining the station's running joke.",
     segment: {
       script: [
         {

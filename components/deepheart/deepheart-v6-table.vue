@@ -22,7 +22,12 @@
       </div>
     </section>
     <section class="table-zone merchant-zone" data-testid="dh-market-row">
-      <h3>Merchant · buy with gold</h3>
+      <h3>
+        Merchant · buy with gold
+        <small v-if="board.merchantPriority" data-testid="dh-merchant-priority">
+          · {{ board.merchantPriority === board.actor ? 'Your first pick' : 'Trailing crew has first pick' }}
+        </small>
+      </h3>
       <div class="merchant-row">
         <button
           v-for="item in board.market"

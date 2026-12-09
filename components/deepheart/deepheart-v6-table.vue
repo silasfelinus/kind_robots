@@ -45,7 +45,7 @@
         </button>
       </div>
     </section>
-    <section class="table-zone hand-zone" data-testid="dh-mode-choices">
+    <section class="table-zone hand-zone">
       <header class="hand-heading">
         <h3>Your hand · {{ board.own?.collection.length ?? 0 }}/15 cards</h3>
         <span
@@ -222,14 +222,15 @@ const upgrades = computed(
 watch(upgrades, (cards) => {
   if (!cards.some((card) => card.id === upgrade.value)) upgrade.value = ''
 })
-const legal = (type: DelveCommand['type'], id?: string) =>
-  props.commands.some(
+function legal(type: DelveCommand['type'], id?: string) {
+  return props.commands.some(
     (command) =>
       command.type === type &&
       (id === undefined
         ? !('id' in command)
         : 'id' in command && command.id === id),
   )
+}
 function send(type: DelveCommand['type'], id?: string) {
   const command = props.commands.find(
     (command) =>

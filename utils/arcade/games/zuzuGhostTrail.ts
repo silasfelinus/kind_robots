@@ -2580,9 +2580,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         to?.x ?? (path.warp === 'up' ? from.x : W - 12),
         to?.y ?? (path.warp === 'up' ? 48 : from.y),
       )
-      if (path.warp === 'up')
-        drawText(g, '^', from.x, 48, { align: 'center', color: '#f5c56b' })
       g.stroke()
+      if (path.warp === 'up')
+        drawText(g, '↑', from.x, 48, { align: 'center', color: '#f5c56b' })
     }
     if (map.special) {
       drawText(g, 'DOWN TO ABBESS SHRINE', W / 2, 172, {

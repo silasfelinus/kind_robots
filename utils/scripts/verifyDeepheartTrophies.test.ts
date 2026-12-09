@@ -587,6 +587,73 @@ for (const seats of [2, 3, 4]) {
   }
 }
 
+// Refresh at a layer boundary, offer the trailing crew first access,
+// preserve finite stock, and release priority on a purchase or end turn.
+{
+  const config: MatchConfig = {
+    id: 'merchant-priority-fixture',
+    game: v6.game,
+    rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion,
+    seed: 91,
+    seats: [
+      { id: 'p0', kind: 'cpu' },
+      { id: 'p1', kind: 'cpu' },
+    ],
+  }
+  const state = dungeonRewardFixture(config)
+  const actor = v6.activeSeats(state)[0]!
+  const leading = state.players.find((entry) => entry.id === actor)!
+  const trailing = state.players.find((entry) => entry.id !== actor)!
+  leading.deck = v6Deck.create(actor, 1, ['v6-old-buckler', 'v6-blade'])
+  leading.deck = v6Deck.grant(leading.deck, [
+    { resource: 'attack', amount: state.monsters[0]!.hp },
+    { resource: 'gold', amount: 9 },
+  ])
+  trailing.deck = v6Deck.create(trailing.id, 2, ['v6-blade', 'v6-purse'])
+  trailing.deck = v6Deck.grant(trailing.deck, [{ resource: 'gold', amount: 9 }])
+  const priorStock = structuredClone(state.stock)
+  const id = state.monsters[0]!.id
+  let next = v6.apply(state, actor, { type: 'fight', id })
+  assert.equal(next.depth, 2)
+  assert.equal(next.merchantPriority, trailing.id)
+  assert.equal(v6.playerView(next, actor).merchantPriority, trailing.id)
+  assert.deepEqual(next.stock, priorStock)
+  assert.equal(
+    new Set([...next.market, ...next.marketQueue]).size,
+    next.market.length + next.marketQueue.length,
+  )
+  assert.ok(next.market.every((item) => next.stock[item]! > 0))
+  next = v6.apply(next, actor, { type: 'decline-magic' })
+  assert.ok(
+    !v6
+      .legalActions(next, actor)
+      .some((move) => move.type === 'buy' && next.market.includes(move.id)),
+  )
+  assert.ok(
+    v6
+      .legalActions(next, actor)
+      .some((move) => move.type === 'buy' && move.id === 'v6-purse'),
+  )
+  next = v6.apply(next, actor, { type: 'end' })
+  assert.equal(v6.activeSeats(next)[0], trailing.id)
+  const buy = v6
+    .legalActions(next, trailing.id)
+    .find((move) => move.type === 'buy' && next.market.includes(move.id))
+  assert.ok(buy)
+  const afterBuy = v6.apply(next, trailing.id, buy)
+  assert.equal(afterBuy.merchantPriority, undefined)
+  assert.equal(
+    v6.apply(next, trailing.id, { type: 'end' }).merchantPriority,
+    undefined,
+  )
+  const legacy = structuredClone(state)
+  delete legacy.catchUpMarket
+  const old = v6.apply(legacy, actor, { type: 'fight', id })
+  assert.equal(old.merchantPriority, undefined)
+  assert.deepEqual(old.market, state.market)
+}
+
 // Ripening only credits a monster exposed for a complete round.
 {
   const config: MatchConfig = {

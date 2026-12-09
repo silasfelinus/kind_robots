@@ -117,6 +117,9 @@ export interface DelveState {
   ripening?: Record<string, number>
   /** New v6 previews use the revised combat costs; old snapshots do not. */
   combatTuning?: true
+  /** At each new layer, the trailing crew gets first choice of refreshed stock. */
+  catchUpMarket?: true
+  merchantPriority?: string
   draftPick?: number
   rng: number
   round: number
@@ -240,6 +243,32 @@ function ripenDungeon(state: DelveState) {
     ]),
   )
 }
+function refreshV6Market(state: DelveState) {
+  if (!state.catchUpMarket) return
+  // Shuffle only unsold finite stock, never manufacture cards or replenish
+  // depleted stock. Basic purchases remain available throughout.
+  state.marketQueue = shuffle(
+    state,
+    [...new Set([...state.market, ...state.marketQueue])].filter(
+      (id) => (state.stock[id] ?? 0) > 0,
+    ),
+  )
+  state.market = []
+  fillMarket(state)
+  delete state.merchantPriority
+  if (!state.market.length) return
+  const scores = state.players.map((player) => deckRenown(player.deck))
+  const lowest = Math.min(...scores)
+  if (scores.every((score) => score === lowest)) return
+  // Break a tie among trailing crews in upcoming turn order, starting
+  // with the current actor, without changing or granting extra turns.
+  const upcoming = [
+    ...state.order.slice(state.turn),
+    ...state.order.slice(0, state.turn),
+  ]
+  const first = upcoming.find((index) => scores[index] === lowest)!
+  state.merchantPriority = state.players[first]!.id
+}
 function consumeDungeon(state: DelveState, id: string) {
   const piles = state.dungeonLayers![state.depth - 1]!
   const pile = piles.find((entry) => entry[0] === id)
@@ -247,7 +276,10 @@ function consumeDungeon(state: DelveState, id: string) {
   pile.shift()
   if (piles.every((entry) => !entry.length)) {
     if (state.depth === 3) state.dungeonEmpty = true
-    else state.depth++
+    else {
+      state.depth++
+      refreshV6Market(state)
+    }
   }
   refreshDungeon(state)
 }
@@ -355,6 +387,7 @@ function create(config: MatchConfig): DelveState {
   }
   if (config.contentVersion === V6_CONTENT_VERSION) {
     state.combatTuning = true
+    state.catchUpMarket = true
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
     )
@@ -456,7 +489,13 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
           actions.push({ type: 'fight', id: entry.id })
       if (cards.buys > 0)
         for (const id of [...state.market, ...V6_BASIC_SHOP])
-          if (cards.gold >= family(id).cost) actions.push({ type: 'buy', id })
+          if (
+            cards.gold >= family(id).cost &&
+            (!state.merchantPriority ||
+              state.merchantPriority === actor ||
+              V6_BASIC_SHOP.includes(id))
+          )
+            actions.push({ type: 'buy', id })
     }
     for (const id of state.rooms)
       if (cards.guard >= encounterGuard(state, id))
@@ -806,6 +845,7 @@ function apply(
     case 'buy':
       player.deck = engine.buy(cards, command.id)
       if (state.classOffers && V6_BASIC_SHOP.includes(command.id)) break
+      if (state.merchantPriority === actor) delete state.merchantPriority
       state.stock[command.id] = state.stock[command.id]! - 1
       if (state.stock[command.id] === 0) {
         state.market = state.market.filter((id) => id !== command.id)
@@ -817,6 +857,7 @@ function apply(
       player.evolved = true
       break
     case 'end':
+      if (state.merchantPriority === actor) delete state.merchantPriority
       player.deck = engine.endTurn(cards)
       player.evolved = false
       if (state.classOffers) {
@@ -994,6 +1035,7 @@ function playerView(state: DelveState, actor: string) {
           }
         : null,
     fourClassCrew: !!state.classOffers,
+    merchantPriority: state.merchantPriority ?? null,
     market: [...state.market, ...(state.classOffers ? V6_BASIC_SHOP : [])].map(
       (id) => ({
         id,

@@ -13,6 +13,7 @@ const entry = [
   "import { createApp, h } from 'vue'",
   "import Review from '~/pages/admin/deepheart/deck-review.vue'",
   "import Title from '~/components/deepheart/deepheart-title.vue'",
+  "import Leaderboard from '~/components/deepheart/deepheart-leaderboard.vue'",
   "import { createPinia } from 'pinia'",
   "import Ledger from '~/components/deepheart/deepheart-quest-menu.vue'",
   "import QuestBoard from '~/components/quests/kr-quest-board.vue'",
@@ -32,8 +33,9 @@ const entry = [
   "const ledgerMode = location.search.includes('ledger=1')",
   "if (ledgerMode) window.__matchRequest = async () => [1,2,3].map(n => ({ id: 'ledger-win-' + n, game: 'deepheart', status: 'finished', seatId: 'seat-0', completedOutcome: 'win' })).concat([{ id: 'ledger-resign', game: 'deepheart', status: 'resigned', seatId: 'seat-0', completedOutcome: 'win' }])",
   "const routeMode = new URLSearchParams(location.search).get('mode')",
+  "if (routeMode === 'leaderboard') window.__matchRequest = async (url) => { const query = new URL(url, location.origin).searchParams; if (query.get('scope') === 'friends') return []; return [{ rank: 1, username: query.get('metric') === 'bestRenown' ? 'Treasure keeper' : 'Lantern bearer', wins: 3, losses: 1, ties: 0, winRate: 0.75, bestRenown: 18 }] }",
   "if (routeMode === 'review') window.__matchRequest = async (url, options) => { if (!url.endsWith('/admin-review')) throw Error('Unexpected review request'); window.__reviewNote = JSON.parse(options.body); return { id: 12345 } }",
-  "const app = createApp({ render: () => ledgerMode ? h(Ledger) : routeMode === 'review' || routeMode === 'nonadmin' ? h(Review) : routeMode === 'title' ? h(Title) : h(Board, { mode: routeMode === 'versus' || routeMode === 'cpu' ? routeMode : 'online' }) })",
+  "const app = createApp({ render: () => ledgerMode ? h(Ledger) : routeMode === 'review' || routeMode === 'nonadmin' ? h(Review) : routeMode === 'title' ? h(Title) : routeMode === 'leaderboard' ? h(Leaderboard) : h(Board, { mode: routeMode === 'versus' || routeMode === 'cpu' ? routeMode : 'online' }) })",
   "app.component('HeaderPageBar', { setup: (_, { slots }) => () => h('header', slots.default?.()) })",
   "app.component('NuxtLink', { props: ['to'], setup: (props, { slots }) => () => h('a', { href: props.to }, slots.default?.()) })",
   "app.component('PlaybookKitArt', () => h('div', { style: 'height:100%;width:100%;background:#292032' }))",
@@ -505,6 +507,20 @@ try {
       assert.equal(await claim.isDisabled(), true)
       await page.getByTestId('dh-quest-close').click()
       await ledger.waitFor({ state: 'hidden' })
+      await page.goto('https://deepheart.test/?mode=leaderboard')
+      await page.getByTestId('dh-col-leaderboard').click()
+      const leaderboard = page.getByTestId('dh-leaderboard')
+      await leaderboard.getByText('Lantern bearer').waitFor()
+      await inside(leaderboard.getByLabel('Players'), 'leaderboard scope')
+      await inside(leaderboard.getByLabel('Rank by'), 'leaderboard metric')
+      await leaderboard.getByLabel('Rank by').selectOption('bestRenown')
+      await leaderboard.getByText('Treasure keeper').waitFor()
+      assert.match(await leaderboard.innerText(), /75.0%/)
+      await page.screenshot({ path: path.join(out, width + '-leaderboard.png') })
+      await leaderboard.getByLabel('Players').selectOption('friends')
+      await leaderboard.getByText('No completed online matches in this view.').waitFor()
+      await leaderboard.getByRole('button', { name: 'Close' }).click()
+      await leaderboard.waitFor({ state: 'hidden' })
       await page.goto('https://deepheart.test/?mode=title')
       for (const id of ['dh-versus', 'dh-collections', 'dh-admin'])
         await inside(page.getByTestId(id), 'title ' + id)

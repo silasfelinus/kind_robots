@@ -1488,6 +1488,7 @@ export class PlumberRun implements ArcadeGameInstance {
   paradeFloats: Platform[] = []
   paradeRolled = 0
   paradeRolling = false
+  paradeCheckpoint: number | null = null
   private paradeDef: StageDef['paradeFloats']
   private snags: CartSnag[] = []
   private mossSconces: NonNullable<StageDef['mossSconces']> = []
@@ -3618,6 +3619,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.paradeFloats = []
     this.paradeRolled = 0
     this.paradeRolling = false
+    this.paradeCheckpoint = null
     if (!parade || !parade.decks.length) return
     const y = parade.row * TILE
     const add = (col: number, w: number) => {
@@ -8585,6 +8587,12 @@ export class PlumberRun implements ArcadeGameInstance {
     }
   }
 
+  private get bandstandFloat(): Platform | undefined {
+    const index = this.paradeDef?.bandstand
+    if (index === undefined || this.autopilot) return undefined
+    return this.paradeFloats[index]
+  }
+
   private updateCheckpoints() {
     for (const flag of this.checkpoints) {
       if (flag.reached) continue
@@ -8603,12 +8611,27 @@ export class PlumberRun implements ArcadeGameInstance {
       flag.reached = true
       if (this.stage.space) this.airPressure = AIR_PRESSURE_CAPACITY
       this.checkpoint = { x: flag.x, y: flag.y - TALL }
+      this.paradeCheckpoint = null
       // A Gurgle who strayed from a dried puddle catches up at each new
       // flag, so a one-way ride (a drifting raft) never strands her without
       // him. One she parked on purpose stays where she left him.
       if (this.gurgle?.state === 'parked' && this.gurgle.strayed) {
         this.gurgle.x = flag.x
         this.gurgle.y = flag.y
+      }
+      this.score += 100
+      playPlumberCue(this.sound, 'checkpoint')
+    }
+    const bandstand = this.bandstandFloat
+    if (
+      bandstand &&
+      this.riding === bandstand &&
+      this.paradeCheckpoint === null
+    ) {
+      this.paradeCheckpoint = this.paradeRolled
+      this.checkpoint = {
+        x: bandstand.x + bandstand.w / 2,
+        y: bandstand.y - TALL,
       }
       this.score += 100
       playPlumberCue(this.sound, 'checkpoint')
@@ -9470,6 +9493,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     const flags = this.checkpoints.map((f) => f.reached)
     const stageCheckpoint = this.checkpoint
+    const paradeCheckpoint = this.paradeCheckpoint
     // An unhatched Gurgle waits in its barrel; she does not gain a companion
     // for the first half by dying before the fish market.
     const hatched = this.rainBarrel?.hatched ?? true
@@ -9486,6 +9510,14 @@ export class PlumberRun implements ArcadeGameInstance {
       f.reached = flags[i] ?? false
     })
     this.checkpoint = stageCheckpoint
+    if (paradeCheckpoint !== null && this.bandstandFloat) {
+      this.paradeCheckpoint = paradeCheckpoint
+      this.paradeRolled = paradeCheckpoint
+      this.paradeRolling = true
+      for (const deck of this.paradeFloats) {
+        deck.x = deck.baseX + paradeCheckpoint
+      }
+    }
     if (this.rainBarrel) this.rainBarrel.hatched = hatched
     if (this.gurgle && hatched) {
       this.gurgle.state = 'parked'
@@ -9493,6 +9525,10 @@ export class PlumberRun implements ArcadeGameInstance {
       this.gurgle.y = stageCheckpoint.y + TALL
     }
     this.placeHero()
+    if (this.paradeCheckpoint !== null && this.bandstandFloat) {
+      this.riding = this.bandstandFloat
+      this.ground = true
+    }
     this.setMode('play')
   }
 
@@ -14048,6 +14084,25 @@ export class PlumberRun implements ArcadeGameInstance {
     g.lineTo(pole + 2, p.y - 16)
     g.closePath()
     g.fill()
+    if (p === this.bandstandFloat) {
+      const x = p.x + p.w / 2
+      const reached = this.paradeCheckpoint !== null
+      const drawn = drawSprite(
+        g,
+        PLUMBER_ART.prop('checkpoint-pennant'),
+        x,
+        p.y,
+        reached ? 34 : 28,
+        { alpha: reached ? 1 : 0.7 },
+      )
+      if (!drawn) {
+        g.fillStyle = '#fff4dc'
+        g.fillRect(x - 1, p.y - 30, 3, 30)
+        g.fillStyle = reached ? '#8ad66b' : '#e6798b'
+        g.fillRect(x + 2, p.y - 30, 12, 8)
+      }
+      this.text(g, 'BANDSTAND', x, p.y - 35, 9, '#fff4dc')
+    }
   }
 
   private renderDriftRaft(g: CanvasRenderingContext2D, p: Platform) {

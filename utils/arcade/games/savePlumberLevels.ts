@@ -604,6 +604,7 @@ export type StageDef = {
     speed: number
     travel: number
     decks: { col: number; w: number }[]
+    bandstand?: number
   }
   /** Optional solid steps powered by a cleared Valve Chapel. */
   switchBlocks?: { chapel: string; row: number; from: number; to: number }[]
@@ -3834,6 +3835,7 @@ export const PARADE_FLOATS: NonNullable<StageDef['paradeFloats']> = {
   // The lead float pulls up flush against the east stand.
   travel: PARADE_START + PARADE_DOCK + PARADE_STREET_WIDTH - PARADE_LAST_EDGE,
   decks: PARADE_DECKS,
+  bandstand: 2,
 }
 
 export const PARADE_SCROLL: NonNullable<StageDef['autoScroll']> = {

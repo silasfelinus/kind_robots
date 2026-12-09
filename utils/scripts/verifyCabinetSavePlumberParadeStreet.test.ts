@@ -121,7 +121,7 @@ function paint(run: PlumberRun): Set<string> {
  * on, jump for the next float once it is ahead, and walk off the lead float
  * onto the east stand once it has pulled up. Returns each float she landed on.
  */
-function ride(run: PlumberRun) {
+function ride(run: PlumberRun, stopAtBandstand = false) {
   const floats = run.paradeFloats
   const landed: number[] = []
   let hold = 0
@@ -130,6 +130,7 @@ function ride(run: PlumberRun) {
     assert.equal(run.mode, 'play', `still on parade at tick ${tick}`)
     const on = run.riding ? floats.indexOf(run.riding) : -1
     if (on >= 0 && landed[landed.length - 1] !== on) landed.push(on)
+    if (stopAtBandstand && run.paradeCheckpoint !== null) break
     const held: ArcadeButton[] = []
     const pressed: ArcadeButton[] = []
     const arrived = run.paradeRolled >= PARADE_FLOATS.travel * TILE
@@ -239,6 +240,36 @@ function ride(run: PlumberRun) {
   console.log(
     `  parade: stand to goal in ${result.tick} ticks (${(result.tick / 60).toFixed(1)} s)`,
   )
+}
+
+// The moving bandstand is a checkpoint, including after a fall.
+{
+  const run = onStand()
+  ride(run, true)
+  const index = PARADE_FLOATS.bandstand!
+  const saved = run.paradeCheckpoint
+  assert.notEqual(saved, null, 'boarding the bandstand saves the parade')
+  assert.equal(run.riding, run.paradeFloats[index])
+  assert.ok(saved! > 0, 'the checkpoint moves with the parade')
+  const deaths = run.deaths
+  for (let i = 0; i < 2400 && run.mode === 'play'; i++) {
+    frame(run, ['left'])
+  }
+  assert.equal(run.mode, 'dying', 'walking off the bandstand is fatal')
+  const respawned = () => (run.mode as string) === 'play'
+  for (let i = 0; i < 400 && !respawned(); i++) frame(run)
+  assert.ok(respawned(), 'she respawns at the bandstand')
+  assert.equal(run.deaths, deaths + 1)
+  assert.equal(run.paradeCheckpoint, saved)
+  assert.equal(run.paradeRolled, saved)
+  assert.equal(run.riding, run.paradeFloats[index])
+  for (const deck of run.paradeFloats) {
+    assert.equal(deck.x, deck.baseX + saved!)
+  }
+  assert.equal(run.hero.x, run.riding!.x + run.riding!.w / 2)
+  ride(run)
+  assert.deepEqual(run.cleared, ['4-1'], 'respawn can reach the goal')
+  assert.equal(run.deaths, deaths + 1)
 }
 
 // The autopilot and attract demo hop a fixed line of floats down the whole

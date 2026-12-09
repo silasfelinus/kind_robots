@@ -1052,9 +1052,15 @@ console.log(
   const special = make({
     ...game.save,
     act: frontier.id,
-    road: { done: full.done, secretExits: sources, deaths: 0, ticks: 0 },
+    road: {
+      done: full.done.filter((id) => id !== frontier.id),
+      secretExits: sources,
+      deaths: 0,
+      ticks: 0,
+    },
   })
-  press(special, 'up')
+  for (let i = 0; i < 20; i++) press(special, 'up')
+  assert.equal(special.roadNode, frontier.id)
   special.roadNode = shrineIds.at(-1)!
   press(special, 'up')
   assert.equal(special.roadNode, BELL_SPECIAL_ID)

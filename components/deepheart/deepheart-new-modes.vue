@@ -283,7 +283,12 @@
               type="button"
               class="rival"
               :class="{ 'rival-active': board.active === player.id }"
-              :aria-label="recapName(player.id) + ' · ' + player.score + (board.trophies ? ' renown' : ' points')"
+              :aria-label="
+                recapName(player.id) +
+                ' · ' +
+                player.score +
+                (board.trophies ? ' renown' : ' points')
+              "
               :aria-current="board.active === player.id ? 'true' : undefined"
               @click="openRival(player.id)"
             >

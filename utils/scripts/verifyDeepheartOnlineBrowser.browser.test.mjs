@@ -294,9 +294,15 @@ try {
       const railBox = await standings.boundingBox()
       assert.ok(boardBox && railBox)
       if (width >= 660) {
-        assert.ok(railBox.x >= boardBox.x + boardBox.width - 1, 'crew rail must sit beside the table')
+        assert.ok(
+          railBox.x >= boardBox.x + boardBox.width - 1,
+          'crew rail must sit beside the table',
+        )
       } else {
-        assert.ok(railBox.y + railBox.height <= boardBox.y + 1, 'compact crew strip must not overlap table')
+        assert.ok(
+          railBox.y + railBox.height <= boardBox.y + 1,
+          'compact crew strip must not overlap table',
+        )
       }
       await crewButtons.last().click()
       const crewDialog = page.getByRole('dialog', { name: 'Rival crew' })

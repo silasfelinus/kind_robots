@@ -4,6 +4,7 @@
     :class="{
       'delve-setup': kind === 'setup',
       'delve-complete': board?.result || board?.classDraft,
+      'delve-v6': board?.fourClassCrew && !board.classDraft && !board.result,
     }"
     data-testid="dh-new-modes"
   >
@@ -408,6 +409,14 @@
               <button class="btn" @click="emit('back')">Back</button>
             </footer>
           </div>
+          <DeepheartV6Table
+            v-else-if="board.fourClassCrew"
+            :board="board"
+            :commands="tableCommands"
+            :disabled="busy || onlineBusy"
+            @command="chooseTableCommand"
+            @inspect="inspect = $event"
+          />
           <div v-else class="monster-row">
             <div
               v-for="enemy in board.monsters"
@@ -454,6 +463,7 @@
         (!board?.classDraft || onlineMatch?.status === 'resigned')
       "
       class="choice-deck"
+      :class="{ 'v6-controls': board?.fourClassCrew }"
     >
       <div class="deck-controls">
         <template v-if="onlineMode && onlineMatch">
@@ -504,6 +514,7 @@
             </button>
           </template>
         </template>
+        <template v-if="!board?.fourClassCrew">
         <button class="btn btn-xs" :disabled="page === 0" @click="page--">
           ◀
         </button>
@@ -527,6 +538,7 @@
           />
           {{ showDeck ? 'Actions' : 'Deck / tiers' }}
         </button>
+        </template>
         <button
           v-if="finished && !onlineMode"
           class="btn btn-sm btn-primary"
@@ -535,7 +547,7 @@
           New run
         </button>
       </div>
-      <div v-if="showDeck" class="deck-gallery">
+      <div v-if="!board?.fourClassCrew && showDeck" class="deck-gallery">
         <button
           v-for="card in visibleCollection"
           :key="card.id"
@@ -553,7 +565,7 @@
           >
         </button>
       </div>
-      <div v-else class="deck-gallery" data-testid="dh-mode-choices">
+      <div v-else-if="!board?.fourClassCrew" class="deck-gallery" data-testid="dh-mode-choices">
         <button
           v-for="choice in visibleChoices"
           :key="choice.key"
@@ -634,6 +646,7 @@ import type { OnlineRecapEntry } from '~/utils/multiplayer/onlineMatchClient'
 import DeepheartModeHelp from './deepheart-mode-help.vue'
 import DeepheartRivalDialog from './deepheart-rival-dialog.vue'
 import DeepheartSeatSplit, { type Seat } from './deepheart-seat-split.vue'
+import DeepheartV6Table from './deepheart-v6-table.vue'
 import {
   newDelveAudioMood,
   newDelveActionCue,
@@ -1134,6 +1147,11 @@ const choices = computed<Choice[]>(() => {
     }
   })
 })
+const tableCommands = computed(() => choices.value.flatMap((choice) => choice.command ? [choice.command] : []))
+function chooseTableCommand(command: DelveCommand) {
+  const choice = choices.value.find((entry) => JSON.stringify(entry.command) === JSON.stringify(command))
+  if (choice) void choose(choice)
+}
 const pageCount = computed(() =>
   Math.max(
     1,
@@ -1349,6 +1367,10 @@ onMounted(async () => {
   border-radius: 0.8rem;
   overflow: clip;
 }
+.delve-v6 {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.v6-controls { grid-template-rows: auto; padding: 0.15rem; }
 .delve-setup,
 .delve-complete {
   grid-template-rows: minmax(0, 1fr);

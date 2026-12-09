@@ -1024,6 +1024,8 @@ function playerView(state: DelveState, actor: string) {
           buys: cards.buys,
           xp: cards.xp,
           hand: structuredClone(cards.zones.hand),
+          drawCount: cards.zones.draw.length,
+          discardCount: cards.zones.discard.length,
           // Evolution can choose a copy from any active zone without exposing draw order.
           collection: [
             ...cards.zones.hand,

@@ -355,11 +355,23 @@ async function main() {
       'Space Couch: authenticated 2/3/4-seat complete matches, CPU parity, private projections, reconnect, results and rematch verified.',
     )
     const rules = competitiveRulesFor()
-    const expected = new Map<string, { wins: number; losses: number; ties: number; bestRenown: number }>()
-    function tally(label: string, seat: string, result: NonNullable<ReturnType<typeof rules.terminalResult>>) {
+    const expected = new Map<
+      string,
+      { wins: number; losses: number; ties: number; bestRenown: number }
+    >()
+    function tally(
+      label: string,
+      seat: string,
+      result: NonNullable<ReturnType<typeof rules.terminalResult>>,
+    ) {
       const username = 'online-http-' + label + '-' + run
       const score = result.scores.find((entry) => entry.id === seat)!
-      const row = expected.get(username) ?? { wins: 0, losses: 0, ties: 0, bestRenown: 0 }
+      const row = expected.get(username) ?? {
+        wins: 0,
+        losses: 0,
+        ties: 0,
+        bestRenown: 0,
+      }
       if (!result.winners.includes(seat)) row.losses++
       else if (result.winners.length > 1) row.ties++
       else row.wins++
@@ -573,11 +585,14 @@ async function main() {
     // A non-friend completes an actual server-hosted CPU match. Unlike a
     // device-only CPU save, this has server-owned, persisted terminal evidence.
     const outsiderMatch = await request<DeepheartView>(outsider.token, 200, {
-      action: 'create', game: rules.game, opponents: ['cpu'],
+      action: 'create',
+      game: rules.game,
+      opponents: ['cpu'],
     })
     matchIds.push(outsiderMatch.id)
     let outsiderView = await request<DeepheartView>(outsider.token, 200, {
-      action: 'start', id: outsiderMatch.id,
+      action: 'start',
+      id: outsiderMatch.id,
     })
     let outsiderMoves = 0
     while (outsiderView.status === 'playing') {
@@ -595,16 +610,38 @@ async function main() {
     assert.ok(outsiderView.result)
     tally('outsider', 'seat-0', outsiderView.result)
 
-    type Rank = { rank: number; username: string; wins: number; losses: number; ties: number; matches: number; winRate: number; bestRenown: number }
+    type Rank = {
+      rank: number
+      username: string
+      wins: number
+      losses: number
+      ties: number
+      matches: number
+      winRate: number
+      bestRenown: number
+    }
     async function rankings(token: string | null, status: number, query = '') {
-      const response = await fetch('http://127.0.0.1:' + port + '/api/deepheart/leaderboard' + query, {
-        headers: token ? { authorization: 'Bearer ' + token } : {},
-      })
+      const response = await fetch(
+        'http://127.0.0.1:' + port + '/api/deepheart/leaderboard' + query,
+        {
+          headers: token ? { authorization: 'Bearer ' + token } : {},
+        },
+      )
       assert.equal(response.status, status, query)
-      return await response.json() as { success: boolean; data: Rank[]; meta: { total: number; skip: number; take: number } }
+      return (await response.json()) as {
+        success: boolean
+        data: Rank[]
+        meta: { total: number; skip: number; take: number }
+      }
     }
     await rankings(null, 401)
-    for (const query of ['?scope=unknown', '?metric=unknown', '?take=0', '?take=51', '?skip=-1'])
+    for (const query of [
+      '?scope=unknown',
+      '?metric=unknown',
+      '?take=0',
+      '?take=51',
+      '?skip=-1',
+    ])
       await rankings(host.token, 400, query)
 
     const all = await rankings(host.token, 200)
@@ -613,18 +650,46 @@ async function main() {
     for (const row of all.data) {
       const tally = expected.get(row.username)!
       assert.ok(tally)
-      assert.deepEqual({ wins: row.wins, losses: row.losses, ties: row.ties, bestRenown: row.bestRenown }, tally)
+      assert.deepEqual(
+        {
+          wins: row.wins,
+          losses: row.losses,
+          ties: row.ties,
+          bestRenown: row.bestRenown,
+        },
+        tally,
+      )
       assert.equal(row.matches, tally.wins + tally.losses + tally.ties)
       assert.equal(row.winRate, tally.wins / row.matches)
-      assert.deepEqual(Object.keys(row).sort(), ['rank', 'username', 'wins', 'losses', 'ties', 'matches', 'winRate', 'bestRenown'].sort())
+      assert.deepEqual(
+        Object.keys(row).sort(),
+        [
+          'rank',
+          'username',
+          'wins',
+          'losses',
+          'ties',
+          'matches',
+          'winRate',
+          'bestRenown',
+        ].sort(),
+      )
     }
     for (const metric of ['wins', 'winRate', 'bestRenown'] as const) {
       const full = await rankings(host.token, 200, '?metric=' + metric)
       assert.equal(full.data.length, 3)
-      assert.ok(full.data.every((row, i) => i === 0 || full.data[i - 1]![metric] >= row[metric]))
+      assert.ok(
+        full.data.every(
+          (row, i) => i === 0 || full.data[i - 1]![metric] >= row[metric],
+        ),
+      )
       const paged: Rank[] = []
       for (let skip = 0; skip < 3; skip++) {
-        const page = await rankings(host.token, 200, '?metric=' + metric + '&take=1&skip=' + skip)
+        const page = await rankings(
+          host.token,
+          200,
+          '?metric=' + metric + '&take=1&skip=' + skip,
+        )
         assert.deepEqual(page.meta, { total: 3, skip, take: 1 })
         assert.equal(page.data[0]!.rank, skip + 1)
         paged.push(...page.data)
@@ -632,16 +697,37 @@ async function main() {
       assert.deepEqual(paged, full.data)
     }
     const friendsRank = await rankings(host.token, 200, '?scope=friends')
-    assert.deepEqual(new Set(friendsRank.data.map((row) => row.username)), new Set(['online-http-host-' + run, 'online-http-guest-' + run]))
+    assert.deepEqual(
+      new Set(friendsRank.data.map((row) => row.username)),
+      new Set(['online-http-host-' + run, 'online-http-guest-' + run]),
+    )
     const loneFriends = await rankings(outsider.token, 200, '?scope=friends')
-    assert.deepEqual(loneFriends.data.map((row) => row.username), ['online-http-outsider-' + run])
-    await prisma.user.update({ where: { id: outsider.id }, data: { isRestricted: true } })
+    assert.deepEqual(
+      loneFriends.data.map((row) => row.username),
+      ['online-http-outsider-' + run],
+    )
+    await prisma.user.update({
+      where: { id: outsider.id },
+      data: { isRestricted: true },
+    })
     assert.equal((await rankings(host.token, 200)).meta.total, 2)
-    await prisma.user.update({ where: { id: outsider.id }, data: { isRestricted: false } })
-    await prisma.userRelation.create({ data: { userId: outsider.id, relatedUserId: host.id, type: 'BLOCK', status: 'ACCEPTED' } })
+    await prisma.user.update({
+      where: { id: outsider.id },
+      data: { isRestricted: false },
+    })
+    await prisma.userRelation.create({
+      data: {
+        userId: outsider.id,
+        relatedUserId: host.id,
+        type: 'BLOCK',
+        status: 'ACCEPTED',
+      },
+    })
     assert.equal((await rankings(host.token, 200)).meta.total, 2)
     assert.equal((await rankings(outsider.token, 200)).meta.total, 2)
-    console.log('Deepheart leaderboard: authenticated real terminal results, all rankings, pagination, friend scope, exclusions and public field projection verified.')
+    console.log(
+      'Deepheart leaderboard: authenticated real terminal results, all rankings, pagination, friend scope, exclusions and public field projection verified.',
+    )
     console.log('Authenticated mixed-seat HTTP lifecycle verified.')
   } finally {
     server.close()

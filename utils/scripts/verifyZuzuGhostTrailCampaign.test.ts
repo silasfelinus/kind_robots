@@ -843,15 +843,19 @@ console.log(
     gameOver(): void
     keep(): void
   }
-  const mapRun = (resume?: unknown) => create({
-    rng: mulberry32(73),
-    sound: { play: () => {} },
-    demo: false,
-    hiScore: 0,
-    selectScreen: true,
-    resume,
-  }) as MapRun
-  const press = (run: MapRun, button: keyof ReturnType<typeof emptyInput>['pressed']) => {
+  const mapRun = (resume?: unknown) =>
+    create({
+      rng: mulberry32(73),
+      sound: { play: () => {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume,
+    }) as MapRun
+  const press = (
+    run: MapRun,
+    button: keyof ReturnType<typeof emptyInput>['pressed'],
+  ) => {
     const input = emptyInput()
     input.pressed[button] = true
     run.update(input)
@@ -874,7 +878,11 @@ console.log(
   press(game, 'a')
   assert.ok(game.revisitAnchor)
   assert.equal(game.scoreBoard, null)
-  assert.equal(game.save?.act, ACTS[1]!.id, 'revisit does not overwrite frontier')
+  assert.equal(
+    game.save?.act,
+    ACTS[1]!.id,
+    'revisit does not overwrite frontier',
+  )
   assert.equal(game.score, 0)
   game.keep()
   game.advance()
@@ -889,9 +897,15 @@ console.log(
   press(reload, 'left')
   press(reload, 'a')
   reload.gameOver()
-  assert.equal(reload.roadNode, ACTS[1]!.id, 'failed revisit also returns to frontier')
+  assert.equal(
+    reload.roadNode,
+    ACTS[1]!.id,
+    'failed revisit also returns to frontier',
+  )
   assert.equal(reload.over, false)
   assert.equal(reload.score, 1234)
   assert.equal(reload.save?.act, ACTS[1]!.id)
 }
-console.log('Ghost Trail: interactive Bell Road locks, revisits, frontier save and reload')
+console.log(
+  'Ghost Trail: interactive Bell Road locks, revisits, frontier save and reload',
+)

@@ -529,7 +529,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private showRoad(id: string) {
     this.card = null
     this.offer = null
-    this.roadNode = bellRoadGraph.nodeReachable(id, this.mapProgress) ? id : ACTS[0]!.id
+    this.roadNode = bellRoadGraph.nodeReachable(id, this.mapProgress)
+      ? id
+      : ACTS[0]!.id
   }
 
   private updateRoad(input: InputFrame) {
@@ -545,9 +547,10 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       return
     }
     if (!input.pressed.a && !input.pressed.start && !input.pressed.b) return
-    const selected = input.pressed.b ? this.save?.act ?? this.act.id : id
+    const selected = input.pressed.b ? (this.save?.act ?? this.act.id) : id
     const index = ACTS.findIndex((act) => act.id === selected)
-    if (index < 0 || !bellRoadGraph.nodeReachable(selected, this.mapProgress)) return
+    if (index < 0 || !bellRoadGraph.nodeReachable(selected, this.mapProgress))
+      return
     this.roadNode = null
     if (this.save?.act === selected && !this.road.done.includes(selected)) {
       this.resumeFrom(this.save)
@@ -560,7 +563,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.score = 0
       this.lives = START_LIVES
       this.nextExtra = EXTRA_EVERY
-      this.defeated = new Set([...this.defeated].filter((id) => !id.startsWith(selected + '/')))
+      this.defeated = new Set(
+        [...this.defeated].filter((id) => !id.startsWith(selected + '/')),
+      )
     }
     this.startAct(index)
   }
@@ -633,7 +638,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.save = {
         ...this.revisitAnchor,
         relics: [...this.foundSecrets, ...this.rescued],
-        road: { ...this.road, done: [...this.road.done], secretExits: [...this.road.secretExits] },
+        road: {
+          ...this.road,
+          done: [...this.road.done],
+          secretExits: [...this.road.secretExits],
+        },
       }
       return
     }
@@ -2493,7 +2502,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   // --- render -------------------------------------------------------------------
 
   private renderRoad(g: CanvasRenderingContext2D) {
-    const map = BELL_ROAD.find((entry) => entry.nodes.some((node) => node.id === this.roadNode))
+    const map = BELL_ROAD.find((entry) =>
+      entry.nodes.some((node) => node.id === this.roadNode),
+    )
     if (!map) return
     const selected = map.nodes.find((node) => node.id === this.roadNode)!
     g.fillStyle = '#111827'
@@ -2505,7 +2516,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       const y = 61 + ((x * 17 + map.world * 23) % 27)
       g.fillRect(x, y, 3, 3)
     }
-    drawText(g, 'BELL ROAD', W / 2, 9, { align: 'center', scale: 2, color: '#f5c56b' })
+    drawText(g, 'BELL ROAD', W / 2, 9, {
+      align: 'center',
+      scale: 2,
+      color: '#f5c56b',
+    })
     drawText(g, map.name, W / 2, 28, { align: 'center', color: '#dbeafe' })
     const open = new Set(bellRoadGraph.openPaths(this.mapProgress))
     for (const path of map.paths) {
@@ -2531,8 +2546,19 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       const size = node.kind === 'castle' ? 14 : 10
       g.fillRect(node.x - size / 2, node.y - size / 2, size, size)
       g.fillStyle = '#111827'
-      g.fillRect(node.x - size / 2 + 2, node.y - size / 2 + 2, size - 4, size - 4)
-      drawText(g, node.kind === 'start' ? 'ROAD' : node.stage!.toUpperCase(), node.x, node.y + 12, { align: 'center', color: reachable ? '#f5e3c2' : '#64748b' })
+      g.fillRect(
+        node.x - size / 2 + 2,
+        node.y - size / 2 + 2,
+        size - 4,
+        size - 4,
+      )
+      drawText(
+        g,
+        node.kind === 'start' ? 'ROAD' : node.stage!.toUpperCase(),
+        node.x,
+        node.y + 12,
+        { align: 'center', color: reachable ? '#f5e3c2' : '#64748b' },
+      )
       if (node.id === selected.id) {
         g.strokeStyle = '#ffffff'
         g.lineWidth = 2
@@ -2541,11 +2567,33 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       }
     }
     const act = ACTS.find((entry) => entry.id === selected.id)
-    drawText(g, act?.actName ?? 'TRAILHEAD', W / 2, 194, { align: 'center', color: '#f5c56b' })
-    const detail = selected.kind === 'start' ? 'FOLLOW THE ROAD' : this.road.done.includes(selected.id) ? 'CLEARED - A REVISIT' : 'A ENTER ACT'
+    drawText(g, act?.actName ?? 'TRAILHEAD', W / 2, 194, {
+      align: 'center',
+      color: '#f5c56b',
+    })
+    const detail =
+      selected.kind === 'start'
+        ? 'FOLLOW THE ROAD'
+        : this.road.done.includes(selected.id)
+          ? 'CLEARED - A REVISIT'
+          : 'A ENTER ACT'
     drawText(g, detail, W / 2, 206, { align: 'center', color: '#dbeafe' })
-    drawText(g, 'ARROWS WALK   B RESUME', W / 2, 218, { align: 'center', color: '#6fc9a1' })
-    drawText(g, 'RELICS ' + this.foundSecrets.size + '/' + RELIC_COUNT + '   DEATHS ' + this.road.deaths, W / 2, 230, { align: 'center', color: '#dbeafe' })
+    drawText(g, 'ARROWS WALK   B RESUME', W / 2, 218, {
+      align: 'center',
+      color: '#6fc9a1',
+    })
+    drawText(
+      g,
+      'RELICS ' +
+        this.foundSecrets.size +
+        '/' +
+        RELIC_COUNT +
+        '   DEATHS ' +
+        this.road.deaths,
+      W / 2,
+      230,
+      { align: 'center', color: '#dbeafe' },
+    )
   }
 
   render(g: CanvasRenderingContext2D) {

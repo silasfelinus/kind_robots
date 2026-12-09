@@ -171,6 +171,28 @@ function validCommand(value: unknown): value is SfCityCommand {
   }
 }
 
+// Shared validation for Standard and Legacy journals; never trust imported
+// state, seat indices, or unchecked command payloads.
+export function sfParseCityEvent(
+  event: unknown,
+  seats: number,
+): SfCityEvent | null {
+  if (!record(event)) return null
+  if (event.type === 'command') {
+    if (!integer(event.seat, 0, seats - 1) || !validCommand(event.command))
+      return null
+    return { type: 'command', seat: event.seat, command: event.command }
+  }
+  if (event.type === 'read-timeout') {
+    if (!integer(event.round, 1, 8) || !integer(event.seat, 0, seats - 1))
+      return null
+    return { type: 'read-timeout', round: event.round, seat: event.seat }
+  }
+  if (event.type === 'resolve' || event.type === 'advance')
+    return { type: event.type }
+  return null
+}
+
 export function sfCityFromPicks(save: SfCitySave): SfCityGame | null {
   if (save.picks.length !== save.humans) return null
   const hands = sfStarterDeal(save.seed, save.seats)
@@ -338,29 +360,8 @@ export function sfParseCitySave(
     }
     const game = sfCityFromPicks(save)
     for (const event of value.events) {
-      if (!game || !record(event)) return null
-      let checked: SfCityEvent
-      if (event.type === 'command') {
-        if (
-          !integer(event.seat, 0, save.seats - 1) ||
-          !validCommand(event.command)
-        )
-          return null
-        checked = { type: 'command', seat: event.seat, command: event.command }
-      } else if (event.type === 'read-timeout') {
-        if (
-          !integer(event.round, 1, 8) ||
-          !integer(event.seat, 0, save.seats - 1)
-        )
-          return null
-        checked = {
-          type: 'read-timeout',
-          round: event.round,
-          seat: event.seat,
-        }
-      } else if (event.type === 'resolve' || event.type === 'advance') {
-        checked = { type: event.type }
-      } else return null
+      const checked = sfParseCityEvent(event, save.seats)
+      if (!game || !checked) return null
       if (!sfApplyCityEvent(game, checked)) return null
       save.events.push(checked)
     }

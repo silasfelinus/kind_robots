@@ -268,7 +268,7 @@ try {
         }
       }
       await draft.waitFor({ state: 'hidden' })
-      await inside(page.getByTestId('dh-mode-choices'), 'v6 starter hand')
+      assert.equal(await page.getByTestId('dh-mode-choices').count(), 0)
       await inside(page.getByTestId('dh-dungeon-piles'), 'three dungeon piles')
       await inside(page.getByTestId('dh-market-row'), 'permanent merchant')
       await inside(page.getByTestId('dh-hand-row'), 'unpaged hand')

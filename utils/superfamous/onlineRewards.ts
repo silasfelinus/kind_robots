@@ -12,7 +12,10 @@ type Pending = {
   art?: string | null
   options: Option[]
 }
-export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null {
+export function sfOnlineReward(
+  view: SfCityView,
+  viewer: number,
+): Pending | null {
   const seat = view.seats[viewer]
   if (!view || !seat) return null
   const visit = view.lastCall[0]
@@ -21,7 +24,7 @@ export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null
     return {
       title: card.title,
       text: card.text + ' ' + card.result,
-            options: [
+      options: [
         {
           label: 'Accept',
           command: { type: 'last-call', card: card.id, accepted: true },
@@ -36,7 +39,7 @@ export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null
   if (view.training)
     return {
       title: 'Training Montage',
-            text: 'Choose an attribute to improve at the end of the round.',
+      text: 'Choose an attribute to improve at the end of the round.',
       options: SF_DRAFT_STATS.filter(
         (stat) =>
           seat.stats[stat] + (view.upgrades[stat] ?? 0) < SF_DRAFT_STAT_CAP,
@@ -47,7 +50,7 @@ export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null
     if (!view.powerOptions.length && view.relationships.options.length)
       return {
         title: 'Your relationships',
-                text: 'Use an eligible relationship ability or continue to the next round.',
+        text: 'Use an eligible relationship ability or continue to the next round.',
         options: [
           ...view.relationships.options.map((option) => ({
             label: option.label + ' · ' + option.title + ': ' + option.text,
@@ -63,7 +66,7 @@ export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null
       if (!view.gadgetOptions.length) return null
       return {
         title: 'Gadgets',
-                text: 'Use a gadget once, or retain it for a future round or Armor redemption.',
+        text: 'Use a gadget once, or retain it for a future round or Armor redemption.',
         options: [
           ...view.gadgetOptions.map((option) => ({
             label: option.title + ' · ' + option.ability,
@@ -75,7 +78,7 @@ export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null
     }
     return {
       title: 'Signature power',
-            text: 'Use an eligible power from this round, or keep it for later.',
+      text: 'Use an eligible power from this round, or keep it for later.',
       options: [
         ...view.powerOptions.map((option) => ({
           label: option.title + ' · ' + option.label,
@@ -107,7 +110,7 @@ export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null
       []
     return {
       title: 'Signature discovery',
-            text: 'Borrow an uncast character’s signature at an unlocked tier. It replaces your native power of that tier after this round. Each tier can be replaced once.',
+      text: 'Borrow an uncast character’s signature at an unlocked tier. It replaces your native power of that tier after this round. Each tier can be replaced once.',
       options: [
         ...choices.map((choice) => ({
           label:
@@ -143,12 +146,8 @@ export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null
             ' · ' +
             role +
             ' · ' +
-            (sfRelationshipText(
-              npc,
-              role,
-              1,
-              undefined,
-            ) ?? 'Ability pending implementation') +
+            (sfRelationshipText(npc, role, 1, undefined) ??
+              'Ability pending implementation') +
             (role === 'love' && romance
               ? ' Both are open to this: ' + romance
               : ''),
@@ -161,7 +160,7 @@ export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null
     })
     return {
       title: 'Meet the cast',
-            text: 'Recruit one available character into an open compatible role.',
+      text: 'Recruit one available character into an open compatible role.',
       options,
     }
   }
@@ -170,7 +169,7 @@ export function sfOnlineReward(view: SfCityView, viewer: number): Pending | null
     const card = SF_GADGET_DECK.find((entry) => entry.id === offer.card)
     return {
       title: card?.title ?? 'Gadget',
-            text:
+      text:
         (card?.text ?? '') +
         ' ' +
         (card?.ability ?? '') +

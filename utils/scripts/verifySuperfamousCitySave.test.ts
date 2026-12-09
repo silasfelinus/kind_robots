@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
-import { sfOnlineCanBid, sfOnlineChangeBid, sfSummarizeOnline, sfOnlineId } from '../superfamous/onlineClient'
+import {
+  sfOnlineCanBid,
+  sfOnlineChangeBid,
+  sfSummarizeOnline,
+  sfOnlineId,
+} from '../superfamous/onlineClient'
 import { sfOnlineReward } from '../superfamous/onlineRewards'
 import {
   sfOnlineAccept,
@@ -487,7 +492,11 @@ assert.equal(rematchLobby.match, null)
 assert.equal(sfOnlineRematch(anonymized, 202, 50), null)
 console.log('Superfamous open challenges and rematch: OK')
 
-const clientView = { id: '00000000-0000-4000-8000-000000000001', revision: 0, ...sfOnlineProjection(lobby, 101)! }
+const clientView = {
+  id: '00000000-0000-4000-8000-000000000001',
+  revision: 0,
+  ...sfOnlineProjection(lobby, 101)!,
+}
 assert.ok(sfOnlineId(clientView.id))
 assert.equal(sfOnlineId('wrong'), false)
 assert.ok(sfOnlineCanBid(clientView))
@@ -495,7 +504,11 @@ const clientBid = sfOnlineChangeBid(clientView, [], 'training', 1, 0)!
 assert.deepEqual(clientBid, [{ id: 'training', tokens: 1, armor: 0 }])
 assert.equal(sfOnlineChangeBid(clientView, clientBid, 'training', 100, 0), null)
 assert.equal(sfOnlineChangeBid(clientView, [], 'training', 0, 1), null)
-const clientSealed = { id: clientView.id, revision: 1, ...sfOnlineProjection(sealedLobby, 101)! }
+const clientSealed = {
+  id: clientView.id,
+  revision: 1,
+  ...sfOnlineProjection(sealedLobby, 101)!,
+}
 assert.equal(sfOnlineCanBid(clientSealed), false)
 assert.equal(sfOnlineChangeBid(clientSealed, [], 'training', 1, 0), null)
 assert.equal('game' in sfSummarizeOnline(clientView), false)

@@ -8,6 +8,7 @@ import { MAX_SAVE_BYTES, serializedSaveBytes } from '../../utils/arcade/saves'
 
 import {
   GHOST_SAVE_GAME,
+  SHOWDOWN_PREFS_KEY,
   isCampaignCloudKey,
   isCabinetProgressKey,
   type CabinetProgressKey,
@@ -134,6 +135,10 @@ export async function parseArcadeCloudSave(
   if (game === PLUMBER_SLUG) return validPlumberCloudSave(raw) ? raw : null
   if (game === 'superkate-spectrum')
     return validSpectrumCloudSave(raw) ? raw : null
+  if (game === SHOWDOWN_PREFS_KEY) {
+    const { readShowdownAccountPrefs } = await import('../../utils/zuzuShowdown/accountPrefs')
+    return readShowdownAccountPrefs(raw)
+  }
   const preference = cabinetPreferenceField(game)
   if (preference) {
     const { readCabinetPreference } =

@@ -4,6 +4,8 @@ import { sanitizeSaves, withSave } from '../arcade/saves'
 import {
   CABINET_PREFERENCE_FIELDS,
   MASTERY_GAMES,
+  SHOWDOWN_PREFS_KEY,
+  campaignKeysFor,
   cabinetPreferenceKey,
   cabinetPreferenceField,
   isCampaignCloudKey,
@@ -181,6 +183,14 @@ async function verifyPreferences() {
     await parseArcadeCloudSave(opening, { v: 1, value: 'true' }),
     null,
   )
+  const showdown = {
+    v: 1, renderStyle: 'pixel', easySpecials: true, mode: 'arcade', cpuLevel: 'hard',
+    fighters: ['zuzu', 'coyote-vagrant'], dummy: 'block', infiniteMeter: false, infiniteHealth: true,
+  }
+  assert.ok(campaignKeysFor('zuzu-showdown').includes(SHOWDOWN_PREFS_KEY))
+  assert.deepEqual(await parseArcadeCloudSave(SHOWDOWN_PREFS_KEY, { ...showdown, muted: true }), showdown)
+  assert.equal(await parseArcadeCloudSave(SHOWDOWN_PREFS_KEY, { ...showdown, fighters: ['unknown', 'zuzu'] }), null)
+  assert.equal(await parseArcadeCloudSave(SHOWDOWN_PREFS_KEY, { ...showdown, cpuLevel: 'invalid' }), null)
   const remote = new Map<string, SlotCopy>()
   let tick = 1000
   const device = () => {
@@ -222,7 +232,13 @@ async function verifyPreferences() {
   assert.deepEqual(second.load('alice', opening), { v: 1, value: true })
   await first.sync('alice', 'alice', style)
   assert.deepEqual(first.load('alice', style), { v: 1, value: 'hd' })
+  first.record('alice', 'alice', SHOWDOWN_PREFS_KEY, showdown)
+  await first.sync('alice', 'alice', SHOWDOWN_PREFS_KEY)
+  await second.sync('alice', 'alice', SHOWDOWN_PREFS_KEY)
+  assert.deepEqual(second.load('alice', SHOWDOWN_PREFS_KEY), showdown)
   second.select('bob')
+  await second.sync('bob', 'bob', SHOWDOWN_PREFS_KEY)
+  assert.equal(second.load('bob', SHOWDOWN_PREFS_KEY), undefined)
   await second.sync('bob', 'bob', style)
   assert.equal(second.load('bob', style), undefined)
   second.select('alice')

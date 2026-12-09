@@ -65,8 +65,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Bluebell Pipeworks',
     artist: 'The Valve Quartet',
     genre: 'Garden platformer pop',
-    styleTags: 'pizzicato strings, bright marimba, springy bass, light drums, melodic vocal',
-    pitch: 'Bluebell Pipeworks: garden valves, rising pistons, copper greenhouses and the first uphill river.',
+    styleTags:
+      'pizzicato strings, bright marimba, springy bass, light drums, melodic vocal',
+    pitch:
+      'Bluebell Pipeworks: garden valves, rising pistons, copper greenhouses and the first uphill river.',
     song: {
       bpm: 132,
       durationSec: 260,
@@ -119,8 +121,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Tideglass Marina',
     artist: 'The Wharfside Signals',
     genre: 'Nautical synth swing',
-    styleTags: 'swinging bass, accordion-like synth, brushed drums, glass bells, buoyant vocal',
-    pitch: 'Tideglass Marina: bobbing piers, driftwood, moonpool locks and reversed harbor currents.',
+    styleTags:
+      'swinging bass, accordion-like synth, brushed drums, glass bells, buoyant vocal',
+    pitch:
+      'Tideglass Marina: bobbing piers, driftwood, moonpool locks and reversed harbor currents.',
     song: {
       bpm: 118,
       durationSec: 265,
@@ -173,8 +177,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Lantern Orchard',
     artist: 'The Springfruit Singers',
     genre: 'Bouncing chamber pop',
-    styleTags: 'plucked strings, glockenspiel, woodwind, playful hand drums, airy group vocal',
-    pitch: 'Lantern Orchard: bouncing fruit, glowing branches, dark paths and fireflies.',
+    styleTags:
+      'plucked strings, glockenspiel, woodwind, playful hand drums, airy group vocal',
+    pitch:
+      'Lantern Orchard: bouncing fruit, glowing branches, dark paths and fireflies.',
     song: {
       bpm: 142,
       durationSec: 255,
@@ -227,8 +233,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Clockwork Fair',
     artist: 'The Cottongear Orchestra',
     genre: 'Mechanical carnival pop',
-    styleTags: 'calliope-like FM synth, ticking percussion, brass stabs, nimble bass, theatrical vocal',
-    pitch: 'Clockwork Fair: moving floats, coasters, the mirror ticket hall and the great wheel.',
+    styleTags:
+      'calliope-like FM synth, ticking percussion, brass stabs, nimble bass, theatrical vocal',
+    pitch:
+      'Clockwork Fair: moving floats, coasters, the mirror ticket hall and the great wheel.',
     song: {
       bpm: 150,
       durationSec: 260,
@@ -281,8 +289,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Cloudrail Commons',
     artist: 'The High Station Choir',
     genre: 'Airborne electro folk',
-    styleTags: 'airy pads, soft flute, buoyant acoustic guitar, rolling synth bass, open harmonies',
-    pitch: 'Cloudrail Commons: lifts, airships, wind corridors and a suspended town.',
+    styleTags:
+      'airy pads, soft flute, buoyant acoustic guitar, rolling synth bass, open harmonies',
+    pitch:
+      'Cloudrail Commons: lifts, airships, wind corridors and a suspended town.',
     song: {
       bpm: 116,
       durationSec: 265,
@@ -335,8 +345,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Crystal Underworks',
     artist: 'The Echo Sluice Ensemble',
     genre: 'Subterranean synth pop',
-    styleTags: 'crystalline FM keys, echoing percussion, deep warm bass, delicate vocal, shimmering pads',
-    pitch: 'Crystal Underworks: reflected light, lit bridges, echo gates and deep caverns.',
+    styleTags:
+      'crystalline FM keys, echoing percussion, deep warm bass, delicate vocal, shimmering pads',
+    pitch:
+      'Crystal Underworks: reflected light, lit bridges, echo gates and deep caverns.',
     song: {
       bpm: 104,
       durationSec: 270,
@@ -389,8 +401,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Night Market Rooftops',
     artist: 'The Tea-Kettle Knights',
     genre: 'Neon city pop',
-    styleTags: 'syncopated bass, bright FM piano, shuffling drums, brass synth, lively vocal',
-    pitch: "Night Market Rooftops: midnight lanterns, rooftop pursuit and the bazaar's branching routes.",
+    styleTags:
+      'syncopated bass, bright FM piano, shuffling drums, brass synth, lively vocal',
+    pitch:
+      "Night Market Rooftops: midnight lanterns, rooftop pursuit and the bazaar's branching routes.",
     song: {
       bpm: 138,
       durationSec: 260,
@@ -443,8 +457,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Stardrain Citadel',
     artist: 'The Rescue Hotline Band',
     genre: 'Symphonic platformer pop',
-    styleTags: 'orchestral synth brass, bright strings, driving drums, soaring vocal harmonies, returning water motif',
-    pitch: 'Stardrain Citadel: the final sky-pump and all earlier mechanics, without revealing the resolution or secret exits.',
+    styleTags:
+      'orchestral synth brass, bright strings, driving drums, soaring vocal harmonies, returning water motif',
+    pitch:
+      'Stardrain Citadel: the final sky-pump and all earlier mechanics, without revealing the resolution or secret exits.',
     song: {
       bpm: 146,
       durationSec: 275,
@@ -499,7 +515,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Rescue Hotline',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: "Teo's well-meant but impractical advice, with the unnamed heroine retaining agency.",
+    pitch:
+      "Teo's well-meant but impractical advice, with the unnamed heroine retaining agency.",
     segment: {
       script: [
         {
@@ -537,7 +554,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Rescue Hotline',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A second recurring call from captivity; humorous fictional advice, no actual gameplay instructions.',
+    pitch:
+      'A second recurring call from captivity; humorous fictional advice, no actual gameplay instructions.',
     segment: {
       script: [
         {
@@ -575,7 +593,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Rescue Hotline',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Teo remains active inside the machine, but the heroine is doing the rescuing.',
+    pitch:
+      'Teo remains active inside the machine, but the heroine is doing the rescuing.',
     segment: {
       script: [
         {
@@ -647,7 +666,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Rescue Hotline',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional costume commercial; not actual protective equipment or safety advice.',
+    pitch:
+      'Fictional costume commercial; not actual protective equipment or safety advice.',
     segment: {
       script: [
         {

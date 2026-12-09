@@ -495,9 +495,16 @@ for (const world of [
   'Night Market Rooftops',
   'Stardrain Citadel',
 ]) {
-  assert.ok(clogSongs.some((entry) => entry.title === world && entry.pitch.includes(world)))
+  assert.ok(
+    clogSongs.some(
+      (entry) => entry.title === world && entry.pitch.includes(world),
+    ),
+  )
 }
-assert.equal(clogScenes.filter((entry) => entry.slug.includes('hotline-')).length, 3)
+assert.equal(
+  clogScenes.filter((entry) => entry.slug.includes('hotline-')).length,
+  3,
+)
 for (const entry of clogScenes) {
   for (const line of entry.segment?.script ?? []) {
     if ('speaker' in line) {
@@ -505,7 +512,13 @@ for (const entry of clogScenes) {
     }
   }
 }
-assert.ok(clogScenes.some((entry) => entry.segment?.script.some((line) => 'speaker' in line && line.speaker === 'plumber-heroine')))
+assert.ok(
+  clogScenes.some((entry) =>
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'plumber-heroine',
+    ),
+  ),
+)
 
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')

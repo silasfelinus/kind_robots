@@ -25,6 +25,7 @@ const entry = [
   'const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list() { return [...rows.values()].map(row => structuredClone(row)) } }',
   'const service = onlineMatchService(store, () => rules)',
   "window.__matchRequest = async (url, options) => { const parsed = new URL(url, location.origin); const id = parsed.searchParams.get('id'); if (parsed.pathname.endsWith('/friends')) return []; if (!options.body) return id ? service.get(id, 1, Number(parsed.searchParams.get('since') ?? 0)) : service.list(1); const body = JSON.parse(options.body); if (body.action === 'create') return service.create('browser-match', body.game, 1, body.opponents, 42); if (body.action === 'start') return service.start(body.id, 1); if (body.action === 'command') return service.command(body.id, 1, body); throw Error('Unexpected action: ' + body.action) }",
+  "if (location.search.includes('results=1')) { const request = window.__matchRequest; window.__matchRequest = async (url, options) => { const response = await request(url, options); if (!options.body || JSON.parse(options.body).action !== 'start') return response; let view = response; let count = 0; while (view.status !== 'finished') { if (++count > 1500) throw Error('Terminal fixture did not finish'); const command = rules.cpuChoice(view.board, view.legalActions); view = await service.command(view.id, 1, { expectedRevision: view.revision, requestId: 'finish-' + count, command }); } return view } }",
   "const ledgerMode = location.search.includes('ledger=1')",
   "if (ledgerMode) window.__matchRequest = async () => [1,2,3].map(n => ({ id: 'ledger-win-' + n, game: 'deepheart', status: 'finished', seatId: 'seat-0', completedOutcome: 'win' })).concat([{ id: 'ledger-resign', game: 'deepheart', status: 'resigned', seatId: 'seat-0', completedOutcome: 'win' }])",
   "const routeMode = new URLSearchParams(location.search).get('mode')",
@@ -106,7 +107,7 @@ const bundle = await build({
               : name.endsWith('/playbookKitStore')
                 ? 'export function usePlaybookKitStore() { return { openPane() {} } }'
                 : name.endsWith('/deepheartStore')
-                  ? "import { useQuestStore } from '~/stores/questStore'; import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'; export function useDeepheartStore() { return { canContinue: false, autosave: null, chronicle: { delves: 0, endings: [], met: [] }, readModeSave(mode) { return localStorage.getItem('deepheart-new-mode-v1-' + mode) }, writeModeSave(mode, value) { localStorage.setItem('deepheart-new-mode-v1-' + mode, JSON.stringify(value)) }, recordOnlineQuestOutcomes(rows) { for (const row of rows) { const credit = deepheartOnlineQuestCredit(row); if (credit) useQuestStore().recordReceipt('deepheart', credit.receipt, credit.metrics) } } } }"
+                  ? "import { useQuestStore } from '~/stores/questStore'; import { deepheartOnlineQuestCredit } from '~/utils/deepheart/onlineQuestOutcome'; import { onlineMatchReceipt, mergeMatchReceipts } from '~/utils/deepheart/matchRecords'; import { reactive } from 'vue'; const chronicle = reactive({ delves: 0, endings: [], met: [], matchReceipts: [] }); export function useDeepheartStore() { return { canContinue: false, autosave: null, chronicle, recordOnlineMatch(row) { const receipt = onlineMatchReceipt(row, 1); if (receipt) chronicle.matchReceipts = mergeMatchReceipts(chronicle.matchReceipts, [receipt]) }, readModeSave(mode) { return localStorage.getItem('deepheart-new-mode-v1-' + mode) }, writeModeSave(mode, value) { localStorage.setItem('deepheart-new-mode-v1-' + mode, JSON.stringify(value)) }, recordOnlineQuestOutcomes(rows) { for (const row of rows) { const credit = deepheartOnlineQuestCredit(row); if (credit) useQuestStore().recordReceipt('deepheart', credit.receipt, credit.metrics) } } } }"
                   : 'export async function performFetch(url, options = {}) { try { return { success: true, data: await window.__matchRequest(url, options) } } catch (error) { return { success: false, message: error.message } } }',
             loader: 'ts',
             resolveDir: root,
@@ -269,6 +270,23 @@ try {
       await draft.waitFor({ state: 'hidden' })
       await inside(page.getByTestId('dh-mode-choices'), 'v6 starter hand')
       await page.screenshot({ path: path.join(out, width + '-v6-board.png') })
+      await page.goto('https://deepheart.test/?v6=1&results=1')
+      await page.getByRole('button', { name: 'Create expedition' }).click()
+      await page.getByRole('button', { name: 'Start match' }).click()
+      const result = page.getByTestId('dh-results')
+      await inside(result, 'v6 terminal results')
+      assert.equal(await result.locator('.podium-seat').count(), 2)
+      assert.equal(await result.getByTestId('dh-gear-renown').count(), 2)
+      assert.equal(await result.getByTestId('dh-magic-renown').count(), 2)
+      const record = result.getByTestId('dh-result-record')
+      await inside(record, 'terminal match record')
+      assert.match(
+        await record.textContent(),
+        /(?:1 W · 0 L · 0 T|0 W · 1 L · 0 T|0 W · 0 L · 1 T)/,
+      )
+      await inside(result.getByRole('button', { name: 'Rematch' }), 'rematch')
+      await inside(result.getByRole('button', { name: 'Back' }), 'results back')
+      await page.screenshot({ path: path.join(out, width + '-v6-results.png') })
       await page.goto('https://deepheart.test/?ledger=1')
       const openLedger = page.getByTestId('dh-quests')
       const ledger = page.getByTestId('dh-quest-dialog')

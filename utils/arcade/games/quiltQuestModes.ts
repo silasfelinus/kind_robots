@@ -33,6 +33,16 @@ export function dailyQuiltPlan(day: string) {
 }
 
 export const QUILT_MASTERY = [
+  {
+    id: 'two-needles',
+    title: 'Two Needles',
+    hint: 'Finish a quilt together in co-op',
+  },
+  {
+    id: 'relay-stitch',
+    title: 'Relay Stitch',
+    hint: 'Join a partner thread into a complete seam',
+  },
   { id: 'first-block', title: 'First Block', hint: 'Finish a quilt' },
   {
     id: 'over-ninety',

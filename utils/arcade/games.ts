@@ -681,6 +681,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
       'REACH AN EDGE',
       'MIND THE TANGLE',
       'DONT STOP MIDWAY',
+      'CO-OP: JOIN THREADS',
     ],
     width: 256,
     height: 240,
@@ -690,6 +691,7 @@ export const ARCADE_GAMES: ArcadeGameMeta[] = [
     shelf: 'growing',
     controls: 'Move, stitch',
     mastery: QUILT_MASTERY,
+    maxPlayers: 2,
   },
   {
     slug: 'cocoa-counter',

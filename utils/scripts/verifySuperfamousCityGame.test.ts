@@ -788,8 +788,7 @@ function playLegacyChapter(run: SfLegacyRun, save?: SfLegacySave) {
     if (sfCityView(game, null).psychic.reading) {
       for (let seat = 0; seat < 2; seat++) {
         const command = sfCityCpuCommand(sfCityView(game, seat), seat)
-        if (command)
-          apply({ type: 'command', seat, command })
+        if (command) apply({ type: 'command', seat, command })
       }
       apply({ type: 'resolve' })
     }
@@ -856,10 +855,16 @@ const freshRun = sfNewLegacyRun(432, legacyHero)
 const partial = sfAppendLegacySave(fresh, freshRun, {
   type: 'command',
   seat: 0,
-  command: { type: 'seal', allocations: [{ id: 'training', tokens: 1, armor: 0 }] },
+  command: {
+    type: 'seal',
+    allocations: [{ id: 'training', tokens: 1, armor: 0 }],
+  },
 })!
 assert.ok(partial)
-assert.deepEqual(sfParseLegacySave(JSON.stringify(partial.save))?.run, partial.run)
+assert.deepEqual(
+  sfParseLegacySave(JSON.stringify(partial.save))?.run,
+  partial.run,
+)
 assert.equal(fresh.events.length, 0)
 assert.equal(freshRun.game.match.bids[0], null)
 for (const event of [
@@ -869,13 +874,25 @@ for (const event of [
   { type: 'command', seat: 0, command: { type: 'seal', allocations: null } },
 ]) {
   assert.equal(sfAppendLegacySave(fresh, freshRun, event), null)
-  assert.equal(sfParseLegacySave(JSON.stringify({ ...fresh, events: [event] })), null)
+  assert.equal(
+    sfParseLegacySave(JSON.stringify({ ...fresh, events: [event] })),
+    null,
+  )
 }
 assert.equal(sfParseLegacySave(JSON.stringify({ ...fresh, version: 99 })), null)
-assert.equal(sfParseLegacySave(JSON.stringify({ ...fresh, hero: 'bogus' })), null)
+assert.equal(
+  sfParseLegacySave(JSON.stringify({ ...fresh, hero: 'bogus' })),
+  null,
+)
 assert.equal(sfParseLegacySave('{broken'), null)
 assert.deepEqual(
-  sfParseLegacySave(JSON.stringify({ ...fresh, draft: { seat: 1 }, run: { ending: 'hero-icon' } }))?.run,
+  sfParseLegacySave(
+    JSON.stringify({
+      ...fresh,
+      draft: { seat: 1 },
+      run: { ending: 'hero-icon' },
+    }),
+  )?.run,
   freshRun,
 )
 console.log('Superfamous Legacy save replay and account registry: OK')

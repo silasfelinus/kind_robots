@@ -20,8 +20,7 @@ export const SF_LEGACY_MAX_BYTES = 128 * 1024
 const MAX_EVENTS = 3072
 
 export type SfLegacySaveEvent =
-  | SfCityEvent
-  | { type: 'chapter'; node: SfLegacyNodeId }
+  SfCityEvent | { type: 'chapter'; node: SfLegacyNodeId }
 
 export interface SfLegacySave {
   version: 1

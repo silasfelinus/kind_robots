@@ -76,7 +76,7 @@
           <img :src="image(card.family, card.tier)" alt="" />
           <span class="plate"
             ><strong>{{ name(card.family, card.tier) }}</strong
-            ><small>{{ details(card.family, card.tier) }}</small></span
+            ><small>{{ details(card.family, card.tier, card.renownBonus) }}</small></span
           >
         </button>
         <p v-if="!board.own?.hand.length">No cards in hand.</p>
@@ -262,7 +262,7 @@ const face = (id: string, tier: CardTier) =>
 const name = (id: string, tier: CardTier = 1) => face(id, tier)?.name ?? id
 const image = (id: string, tier: CardTier) =>
   art(face(id, tier)?.artKey ?? 'deckbuilding/cards/player-back')
-function details(id: string, tier: CardTier) {
+function details(id: string, tier: CardTier, renownBonus = 0) {
   const definition = v6Card(id)
   return [
     ...(face(id, tier)?.effects.map(
@@ -273,7 +273,7 @@ function details(id: string, tier: CardTier) {
     definition?.renown
       ? definition.renown + ' renown'
       : trophyRenown(id)
-        ? trophyRenown(id) + ' renown'
+        ? trophyRenown(id) + renownBonus + ' renown'
         : '',
   ]
     .filter(Boolean)

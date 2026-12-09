@@ -29,6 +29,8 @@ export interface CardInstance {
   id: string
   family: string
   tier: CardTier
+  /** Permanent bonus earned by defeating a ripened v6 monster. */
+  renownBonus?: number
 }
 export type Zone = 'draw' | 'hand' | 'played' | 'discard' | 'removed'
 export const DECK_ZONES: readonly Zone[] = [
@@ -193,7 +195,12 @@ export function deckEngine(
           serial < 1 ||
           serial >= state.nextId ||
           !families.has(card.family) ||
-          ![1, 2, 3].includes(card.tier)
+          ![1, 2, 3].includes(card.tier) ||
+          (card.renownBonus !== undefined &&
+            (families.get(card.family)?.kind !== 'trophy' ||
+              !Number.isInteger(card.renownBonus) ||
+              card.renownBonus < 0 ||
+              card.renownBonus > 2))
         )
       })
     )

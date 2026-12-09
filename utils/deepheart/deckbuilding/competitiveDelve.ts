@@ -27,6 +27,7 @@ import {
   EXPANDED_DELVE_ROOMS,
   trophyFamilyId,
   trophyRenown,
+  trophyCardRenown,
 } from './delveCatalog'
 
 import {
@@ -112,6 +113,8 @@ export interface DelveState {
   classOffers?: ClassOffers[]
   dungeonLayers?: DungeonLayer[]
   dungeonEmpty?: boolean
+  /** Bonuses for monsters that were face-up at the start of this round. */
+  ripening?: Record<string, number>
   draftPick?: number
   rng: number
   round: number
@@ -171,7 +174,7 @@ export function deckRenown(cards: DeckState | null): number {
   return cards
     ? ownedCards(cards).reduce(
         (sum, card) =>
-          sum + trophyRenown(card.family) + (v6Card(card.family)?.renown ?? 0),
+          sum + trophyCardRenown(card) + (v6Card(card.family)?.renown ?? 0),
         0,
       )
     : 0
@@ -207,6 +210,19 @@ function refreshDungeon(state: DelveState) {
     .filter((id) => !encounterFor(id))
     .map((id) => ({ id, hp: strength(state, id) }))
   state.rooms = fronts.filter((id) => !!encounterFor(id))
+}
+function monsterRenown(state: DelveState, id: string) {
+  return trophy(id).renown + (state.ripening?.[id] ?? 0)
+}
+function ripenDungeon(state: DelveState) {
+  if (!state.ripening) return
+  const previous = state.ripening
+  state.ripening = Object.fromEntries(
+    state.monsters.map(({ id }) => [
+      id,
+      previous[id] === undefined ? 0 : Math.min(2, previous[id] + 1),
+    ]),
+  )
 }
 function consumeDungeon(state: DelveState, id: string) {
   const piles = state.dungeonLayers![state.depth - 1]!
@@ -356,6 +372,9 @@ function create(config: MatchConfig): DelveState {
     )
     fillMarket(state)
     startDepth(state)
+    state.ripening = Object.fromEntries(
+      state.monsters.map(({ id }) => [id, 0]),
+    )
     return state
   }
   state.heroes = shuffle(
@@ -646,6 +665,8 @@ function apply(
     const prize = trophy(def.id)
     let next = engine.fight(cards, target.hp, 0)
     next = engine.gain(next, trophyFamilyId(def.id))
+    const bonus = state.ripening?.[def.id] ?? 0
+    if (bonus) next.zones.discard[next.zones.discard.length - 1]!.renownBonus = bonus
     const v6Enemy = state.dungeonLayers
       ? V6_DUNGEON[state.depth - 1]?.monsters.find(
           (entry) => entry.id === def.id,
@@ -816,6 +837,7 @@ function apply(
           break
         }
         state.round++
+        ripenDungeon(state)
         state.order.push(state.order.shift()!)
         const depth = Math.ceil(state.round / 3)
         if (!state.dungeonLayers && depth !== state.depth) {
@@ -876,7 +898,7 @@ function finishedDelveDetails(state: DelveState) {
                 name: enemy.name,
                 depth: enemy.depth,
                 boss: enemy.boss,
-                renown: entry.renown,
+                renown: trophyCardRenown(card),
                 artKey: entry.artKey,
               },
             ]
@@ -971,7 +993,7 @@ function playerView(state: DelveState, actor: string) {
       hp: entry.hp,
       ...(state.trophies
         ? {
-            renown: trophy(entry.id).renown,
+            renown: monsterRenown(state, entry.id),
             prize: trophy(entry.id).prize,
           }
         : {}),
@@ -1012,7 +1034,7 @@ function playerView(state: DelveState, actor: string) {
                       {
                         id: prize.monster,
                         name: monster(prize.monster).name,
-                        renown: prize.renown,
+                        renown: trophyCardRenown(card),
                         artKey: prize.artKey,
                       },
                     ]
@@ -1122,6 +1144,11 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
     }
     if (action.type === 'fight' && view.trophies) {
       const target = view.monsters.find((entry) => entry.id === action.id)!
+      if (view.fourClassCrew && target.id === 'king' && view.round < ROUNDS) {
+        const mine = view.players.find((entry) => entry.id === view.actor)!.score
+        const rival = Math.max(...view.players.filter((entry) => entry.id !== view.actor).map((entry) => entry.score))
+        if (mine + (target.renown ?? 0) < rival) return -1
+      }
       return (
         20 + (target.renown ?? 0) * 6 + target.loot + (target.prize ? 4 : 0)
       )
@@ -1186,14 +1213,19 @@ export function delvePublicAction(
   switch (command.type) {
     case 'hero':
       return { kind: 'draft', cardId: command.id }
-    case 'fight':
+    case 'fight': {
+      const cards = after.players.find((entry) => entry.id === event?.seatId)?.deck
+      const gained = cards?.zones.discard.findLast(
+        (card) => card.family === trophyFamilyId(command.id),
+      )
       return after.trophies
         ? {
             kind: 'defeat',
             cardId: command.id,
-            renown: trophy(command.id).renown,
+            renown: gained ? trophyCardRenown(gained) : trophy(command.id).renown,
           }
         : { kind: 'attack', cardId: command.id }
+    }
     case 'buy':
       return { kind: 'buy', cardId: command.id }
     case 'room':

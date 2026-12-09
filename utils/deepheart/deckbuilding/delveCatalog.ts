@@ -2,6 +2,7 @@ import { ENEMIES } from '../dungeon'
 import { CHARACTERS } from '../roster'
 import type {
   CardFamily,
+  CardInstance,
   CardFace,
   CardKind,
   CardEffect,
@@ -650,3 +651,7 @@ export const COMPETITIVE_FAMILIES: CardFamily[] = [
 ]
 export const trophyRenown = (familyId: string) =>
   DELVE_TROPHIES.find((trophy) => trophy.id === familyId)?.renown ?? 0
+
+/** The bonus belongs to the acquired copy, not the shared catalog. */
+export const trophyCardRenown = (card: Pick<CardInstance, 'family' | 'renownBonus'>) =>
+  trophyRenown(card.family) + (card.renownBonus ?? 0)

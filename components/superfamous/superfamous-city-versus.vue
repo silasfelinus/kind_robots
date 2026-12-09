@@ -727,7 +727,8 @@
             @play="chooseChapter($event.id)"
           />
           <p class="sf-t-xs">
-            This chapter: {{ cityView.seats[0]?.renown }} Renown
+            {{ legacyView.interlude?.headline }} ·
+            {{ cityView.seats[0]?.renown }} Renown
           </p>
         </div>
         <div v-else class="kr-pane-scroll @container min-h-0 w-full flex-1 p-2">
@@ -737,14 +738,29 @@
             data-testid="superfamous-legacy-ending"
           >
             <h3 class="sf-display sf-t-lg">{{ endingLabel }}</h3>
-            <p
+            <article
               v-for="receipt in legacyView.chapters"
               :key="receipt.node"
-              class="sf-t-sm"
+              class="flex gap-2 border-t border-current/15 py-2 text-left"
             >
-              {{ sfNpc(receipt.boss).alias }} · {{ receipt.renown }} Renown ·
-              {{ receipt.stopped ? 'Defeated' : 'Victorious' }}
-            </p>
+              <img
+                v-if="art.formArt(receipt.boss, 1, 'villain').url"
+                :src="art.formArt(receipt.boss, 1, 'villain').url!"
+                alt=""
+                class="aspect-[2/3] w-12 shrink-0 object-cover"
+              />
+              <div class="min-w-0">
+                <h4 class="sf-display">{{ receipt.headline }}</h4>
+                <p class="sf-t-xs">{{ receipt.renown }} Renown</p>
+                <p
+                  v-for="relationship in receipt.relationships"
+                  :key="relationship"
+                  class="sf-t-xs"
+                >
+                  {{ relationship }}
+                </p>
+              </div>
+            </article>
           </section>
           <div
             v-if="cityView.awards.length"
@@ -967,6 +983,7 @@ const legacyChoices = computed(() =>
     label: choice.title,
     chip: 'Doom ' + choice.pressure,
     hint: 'Next chapter',
+    details: [choice.teaser],
     image: art.src(
       choice.id === 'spotlight'
         ? 'location-networking'

@@ -25,10 +25,7 @@ export const useCheckmateChaosSoundStore = defineStore(
       if (!attached.value) return
       radio.setGameMuted(!settings.preferences.music || hidden)
       const next =
-        engine &&
-        !hidden &&
-        settings.preferences.music &&
-        !radio.listening
+        engine && !hidden && settings.preferences.music && !radio.listening
           ? scene.value
           : null
       if (next === playing) return
@@ -64,7 +61,10 @@ export const useCheckmateChaosSoundStore = defineStore(
       hidden = document.hidden
       attached.value = true
       for (const gesture of GESTURES)
-        window.addEventListener(gesture, unlock, { capture: true, passive: true })
+        window.addEventListener(gesture, unlock, {
+          capture: true,
+          passive: true,
+        })
       document.addEventListener('visibilitychange', visibility)
       sync()
     }
@@ -93,10 +93,7 @@ export const useCheckmateChaosSoundStore = defineStore(
         engine?.playNotes(CHAOS_MOVE)
     }
 
-    watch(
-      () => [settings.preferences.music, radio.listening],
-      sync,
-    )
+    watch(() => [settings.preferences.music, radio.listening], sync)
     return { attach, detach, setScene, move, musicActive }
   },
 )

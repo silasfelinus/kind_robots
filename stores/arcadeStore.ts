@@ -15,6 +15,9 @@ import { useAchievementStore } from './achievementStore'
 import { CampaignSlotCloud, type SlotCopy } from './helpers/campaignSlotCloud'
 import {
   CAMPAIGN_SLOT_COUNT,
+  CABINET_PREFERENCE_FIELDS,
+  cabinetPreferenceKey,
+  type CabinetPreferenceField,
   GHOST_SAVE_GAME,
   campaignKeysFor,
   ghostSlotKey,
@@ -44,6 +47,7 @@ import {
   type PendingArcadeScore,
 } from '~/utils/arcade/leaderboard'
 import { isRenderStyle, type RenderStyle } from '~/utils/arcade/display'
+import { readCabinetPreference } from '~/utils/arcade/cabinetPreferences'
 import { clampVolume } from '~/utils/arcade/sound'
 import {
   sanitizeKeyRemap,
@@ -638,6 +642,10 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     const keys = campaignKeysFor(game)
     const masteryKey = masteryCloudKey(game)
     if (masteryKey) keys.push(masteryKey)
+    for (const field of CABINET_PREFERENCE_FIELDS) {
+      const key = cabinetPreferenceKey(game, field)
+      if (key && plumberOwner() !== 'guest') keys.push(key)
+    }
     if (!keys.length) return
     const owner = selectCampaignOwner()
     keys.forEach(loadCampaignKey)
@@ -1076,13 +1084,34 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     })
   }
 
-  /** Whether this device has already watched (or skipped) a game's opening. */
+  /** Signed-in preferences belong to the account; hardware controls remain device-local. */
+  function accountPreference(game: string, field: CabinetPreferenceField) {
+    const key = cabinetPreferenceKey(game, field)
+    if (!key || campaignOwner !== plumberOwner()) return undefined
+    return readCabinetPreference(field, campaignCopies.value[key])?.value
+  }
+
+  function recordAccountPreference(game: string, field: CabinetPreferenceField, value: unknown): boolean {
+    const key = cabinetPreferenceKey(game, field)
+    if (!import.meta.client || plumberOwner() === 'guest' || !key) return false
+    const owner = selectCampaignOwner()
+    const save = readCabinetPreference(field, { v: 1, value })
+    if (!save) return true
+    loadCampaignKey(key)
+    campaignCloud.record(owner, useUserStore().token ?? null, key, save)
+    return true
+  }
+
+  /** Whether this player has already watched (or skipped) a game's opening. */
   function openingSeen(game: string): boolean {
+    if (import.meta.client && plumberOwner() !== 'guest' && cabinetPreferenceKey(game, 'opening'))
+      return accountPreference(game, 'opening') === true
     return readPrefs().openings?.[game] === true
   }
 
   /** Remember that a game's opening was watched or skipped, so it is offered rather than shown next time. */
   function markOpeningSeen(game: string) {
+    if (recordAccountPreference(game, 'opening', true)) return
     const prefs = readPrefs()
     writePrefs({ ...prefs, openings: { ...prefs.openings, [game]: true } })
   }
@@ -1099,10 +1128,15 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
 
   /** The difficulty to start this cabinet's next game at: the last choice, else normal. */
   function difficultyFor(game: string): ArcadeDifficulty {
+    if (import.meta.client && plumberOwner() !== 'guest' && cabinetPreferenceKey(game, 'difficulty')) {
+      const value = accountPreference(game, 'difficulty')
+      return ARCADE_DIFFICULTIES.includes(value as ArcadeDifficulty) ? value as ArcadeDifficulty : 'normal'
+    }
     return difficulties.value[game] ?? 'normal'
   }
 
   function setDifficulty(game: string, level: ArcadeDifficulty) {
+    if (recordAccountPreference(game, 'difficulty', level)) return
     difficulties.value = { ...difficulties.value, [game]: level }
     savePreferences()
   }
@@ -1183,6 +1217,10 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
 
   /** The style a cabinet draws in: its own override, else the player's arcade-wide choice. */
   function styleFor(game: string): RenderStyle {
+    if (import.meta.client && plumberOwner() !== 'guest' && cabinetPreferenceKey(game, 'style')) {
+      const value = accountPreference(game, 'style')
+      return isRenderStyle(value) ? value : renderStyle.value
+    }
     return gameStyles.value[game] ?? renderStyle.value
   }
 
@@ -1193,6 +1231,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
 
   /** Override one cabinet's style; `null` returns it to the arcade-wide choice. */
   function setGameStyle(game: string, value: RenderStyle | null) {
+    if (recordAccountPreference(game, 'style', value)) return
     const next = Object.fromEntries(
       Object.entries(gameStyles.value).filter(([slug]) => slug !== game),
     ) as Record<string, RenderStyle>

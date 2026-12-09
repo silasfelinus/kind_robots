@@ -80,12 +80,35 @@ export function masteryGameForKey(key: string): string | null {
   return masteryKeys.includes(key) ? key.slice(2) : null
 }
 
+export const CABINET_PREFERENCE_FIELDS = ['difficulty', 'style', 'opening'] as const
+export type CabinetPreferenceField = (typeof CABINET_PREFERENCE_FIELDS)[number]
+const preferencePrefixes: Record<CabinetPreferenceField, string> = {
+  difficulty: 'pd-',
+  style: 'ps-',
+  opening: 'po-',
+}
+export function cabinetPreferenceKey(game: string, field: CabinetPreferenceField): string | null {
+  return (MASTERY_GAMES as readonly string[]).includes(game)
+    ? preferencePrefixes[field] + game
+    : null
+}
+export function cabinetPreferenceField(key: string): CabinetPreferenceField | null {
+  return CABINET_PREFERENCE_FIELDS.find((field) =>
+    key.startsWith(preferencePrefixes[field]) &&
+    cabinetPreferenceKey(key.slice(3), field) === key,
+  ) ?? null
+}
+const preferenceKeys = MASTERY_GAMES.flatMap((game) =>
+  CABINET_PREFERENCE_FIELDS.map((field) => cabinetPreferenceKey(game, field)!),
+)
+
 export const CAMPAIGN_CLOUD_KEYS = [
   ...rainbowKeys,
   ...hangarKeys,
   ...ghostKeys,
   ...CABINET_PROGRESS_KEYS,
   ...masteryKeys,
+  ...preferenceKeys,
 ]
 
 export function isCampaignCloudKey(key: string): boolean {

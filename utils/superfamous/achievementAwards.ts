@@ -30,7 +30,8 @@ export function sfAchievementCodes(
         lane.contested &&
         lane.winners.includes(0) &&
         match.showings.some(
-          (showing) => showing.id === lane.id && showing.seat === 0 && showing.armor > 0,
+          (showing) =>
+            showing.id === lane.id && showing.seat === 0 && showing.armor > 0,
         ),
     )
   )
@@ -42,14 +43,19 @@ export function sfAchievementCodes(
   if (match.phase !== 'done' || !finale) return codes
   if (!finale.stopped) codes.push('superfamous-city-lost')
   else {
-    const won = match.seats.slice(1).every((rival) => player.renown > rival.renown)
+    const won = match.seats
+      .slice(1)
+      .every((rival) => player.renown > rival.renown)
     if (won) {
       codes.push('superfamous-first-win')
       if (player.morality === 5) codes.push('superfamous-saint')
       if (player.morality === -5) codes.push('superfamous-menace')
     }
     const contribution = villain.contribution[0] ?? 0
-    if (contribution > 0 && villain.contribution.slice(1).every((n) => contribution > n))
+    if (
+      contribution > 0 &&
+      villain.contribution.slice(1).every((n) => contribution > n)
+    )
       codes.push('superfamous-contribution')
   }
   if (legacy && careerFinished) codes.push('superfamous-legacy')

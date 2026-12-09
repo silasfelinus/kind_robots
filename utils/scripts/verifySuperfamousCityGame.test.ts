@@ -845,7 +845,9 @@ for (const middle of ['spotlight', 'underworld'] as const) {
     assert.ok(run.chapters.every((chapter) => chapter.headline.length > 0))
     const chapterView = sfLegacyView(run).chapters
     chapterView[0]!.relationships.push('not a real relationship')
-    assert.ok(!run.chapters[0]!.relationships.includes('not a real relationship'))
+    assert.ok(
+      !run.chapters[0]!.relationships.includes('not a real relationship'),
+    )
     assert.equal(new Set(run.chapters.map((chapter) => chapter.boss)).size, 3)
     assert.ok(run.ending)
     assert.equal(sfLegacyView(run).choices.length, 0)

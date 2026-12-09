@@ -457,28 +457,43 @@ const THE_LAST_GUEST: Act = {
       id: 'desk',
       at: 320,
       title: 'NO VACANCY',
-      squad: [{ kind: 'spirit', x: 490 }, { kind: 'ghoul', x: 580, delay: 40 }],
+      squad: [
+        { kind: 'spirit', x: 490 },
+        { kind: 'ghoul', x: 580, delay: 40 },
+      ],
     },
     {
       id: 'upper-hall',
       at: 940,
-      squad: [{ kind: 'crow', x: 1240, y: 88 }, { kind: 'spirit', x: 1310, y: 110 }],
+      squad: [
+        { kind: 'crow', x: 1240, y: 88 },
+        { kind: 'spirit', x: 1310, y: 110 },
+      ],
     },
     {
       id: 'room-service',
       at: 1570,
-      squad: [{ kind: 'gunslinger', x: 1840 }, { kind: 'ghoul', x: 1920, delay: 55 }],
+      squad: [
+        { kind: 'gunslinger', x: 1840 },
+        { kind: 'ghoul', x: 1920, delay: 55 },
+      ],
     },
     {
       id: 'laundry',
       at: 2240,
-      squad: [{ kind: 'hyena', x: 2520 }, { kind: 'spirit', x: 2600, delay: 50 }],
+      squad: [
+        { kind: 'hyena', x: 2520 },
+        { kind: 'spirit', x: 2600, delay: 50 },
+      ],
     },
     {
       id: 'attic',
       at: 2960,
       title: 'SOMETHING UPSTAIRS',
-      squad: [{ kind: 'crow', x: 3260, y: 95 }, { kind: 'crow', x: 3410, y: 115, delay: 50 }],
+      squad: [
+        { kind: 'crow', x: 3260, y: 95 },
+        { kind: 'crow', x: 3410, y: 115, delay: 50 },
+      ],
     },
     {
       id: 'checkout',
@@ -558,28 +573,43 @@ const BOOT_HILL: Act = {
       id: 'grave-watch',
       at: 260,
       title: 'BOOT HILL',
-      squad: [{ kind: 'ghoul', x: 490 }, { kind: 'spirit', x: 570, delay: 50 }],
+      squad: [
+        { kind: 'ghoul', x: 490 },
+        { kind: 'spirit', x: 570, delay: 50 },
+      ],
     },
     {
       id: 'crypt-roof',
       at: 1040,
-      squad: [{ kind: 'crow', x: 1320, y: 92 }, { kind: 'gunslinger', x: 1390 }],
+      squad: [
+        { kind: 'crow', x: 1320, y: 92 },
+        { kind: 'gunslinger', x: 1390 },
+      ],
     },
     {
       id: 'pack',
       at: 1700,
-      squad: [{ kind: 'hyena', x: 1920 }, { kind: 'hyena', x: 1980, delay: 45 }],
+      squad: [
+        { kind: 'hyena', x: 1920 },
+        { kind: 'hyena', x: 1980, delay: 45 },
+      ],
     },
     {
       id: 'bell-crypt',
       at: 2440,
       title: 'THE UNMARKED GRAVE',
-      squad: [{ kind: 'spirit', x: 2680 }, { kind: 'crow', x: 2790, y: 92 }],
+      squad: [
+        { kind: 'spirit', x: 2680 },
+        { kind: 'crow', x: 2790, y: 92 },
+      ],
     },
     {
       id: 'deputies',
       at: 3100,
-      squad: [{ kind: 'gunslinger', x: 3370 }, { kind: 'ghoul', x: 3420, delay: 40 }],
+      squad: [
+        { kind: 'gunslinger', x: 3370 },
+        { kind: 'ghoul', x: 3420, delay: 40 },
+      ],
     },
     {
       id: 'last-stand',
@@ -595,7 +625,10 @@ const BOOT_HILL: Act = {
     {
       id: 'sunset',
       at: 4440,
-      squad: [{ kind: 'hyena', x: 4640 }, { kind: 'crow', x: 4730, y: 120 }],
+      squad: [
+        { kind: 'hyena', x: 4640 },
+        { kind: 'crow', x: 4730, y: 120 },
+      ],
     },
   ],
   checkpoints: [40, 1120, 2360, 3510, 4710],

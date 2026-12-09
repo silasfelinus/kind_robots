@@ -746,7 +746,10 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   }
 
   private get exitOpen() {
-    return this.bossDone && (!this.act.exitRelic || this.foundSecrets.has(this.act.exitRelic))
+    return (
+      this.bossDone &&
+      (!this.act.exitRelic || this.foundSecrets.has(this.act.exitRelic))
+    )
   }
 
   private get arenaL() {

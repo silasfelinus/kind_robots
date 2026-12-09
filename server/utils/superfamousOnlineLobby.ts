@@ -12,7 +12,7 @@ import {
 } from './superfamousAsync'
 
 export const SF_ONLINE_GAME = 'superfamous'
-export type SfOnlineStatus = 'lobby' | 'playing' | 'finished' | 'resigned'
+export type SfOnlineStatus = 'open' | 'lobby' | 'playing' | 'finished' | 'resigned'
 export interface SfOnlineRecord {
   version: 1
   owner: number
@@ -23,6 +23,8 @@ export interface SfOnlineRecord {
   match: SfAsyncMatch | null
   status: SfOnlineStatus
   resignedSeat: number | null
+  openSeats?: number
+  openUntil?: number
 }
 
 const validAccount = (id: number) => Number.isSafeInteger(id) && id > 0
@@ -56,6 +58,29 @@ export function sfOnlineLobby(
   }
 }
 
+export const SF_OPEN_INVITE_MS = 7 * 24 * 60 * 60 * 1000
+
+export function sfOnlineOpen(owner: number, seats: number, seed: number, now: number): SfOnlineRecord | null {
+  if (!validAccount(owner) || !Number.isSafeInteger(seats) || seats < 2 || seats > 4 || !Number.isSafeInteger(seed) || seed < 0 || seed > 2147483647 || !Number.isSafeInteger(now) || now < 0) return null
+  return { version: 1, owner, accounts: [owner], seed, accepted: [owner], picks: [null], match: null, status: 'open', resignedSeat: null, openSeats: seats, openUntil: now + SF_OPEN_INVITE_MS }
+}
+
+export function sfOnlineJoin(record: SfOnlineRecord, account: number, now: number): SfOnlineRecord | null {
+  if (record.status !== 'open' || !validAccount(account) || record.accounts.includes(account) || !record.openSeats || !record.openUntil || now >= record.openUntil || record.accounts.length >= record.openSeats) return null
+  const accounts = [...record.accounts, account]
+  return { ...record, accounts, accepted: [...record.accepted, account], picks: [...record.picks, null], status: accounts.length === record.openSeats ? 'lobby' : 'open' }
+}
+
+export function sfOnlineOpenSummary(record: SfOnlineRecord, account: number, now: number) {
+  if (record.status !== 'open' || !validAccount(account) || record.accounts.includes(account) || !record.openSeats || !record.openUntil || now >= record.openUntil) return null
+  return { seats: record.openSeats, joined: record.accounts.length, expiresAt: record.openUntil }
+}
+
+export function sfOnlineRematch(record: SfOnlineRecord, account: number, seed: number) {
+  if (!validAccount(account) || !record.accounts.includes(account) || !record.match || (record.status !== 'finished' && record.status !== 'resigned') || record.accounts.some((id) => !validAccount(id))) return null
+  return sfOnlineLobby(account, record.accounts.filter((id) => id !== account), seed)
+}
+
 function candidates(record: SfOnlineRecord, seat: number) {
   return sfHandCandidates(
     sfStarterDeal(record.seed, record.accounts.length)[seat]!,
@@ -69,6 +94,8 @@ export function sfOnlineProjection(record: SfOnlineRecord, account: number) {
     seat,
     owner: record.owner === account,
     status: record.status,
+    openSeats: record.openSeats ?? null,
+    openUntil: record.status === 'open' ? record.openUntil ?? null : null,
     seats: record.accounts.map((id, index) => ({
       accepted: record.accepted.includes(id),
       picked: record.picks[index] !== null,
@@ -181,7 +208,7 @@ export function sfOnlineResign(
   if (
     !validAccount(account) ||
     seat < 0 ||
-    (record.status !== 'playing' && record.status !== 'lobby')
+    (record.status !== 'playing' && record.status !== 'lobby' && record.status !== 'open')
   )
     return null
   return { ...record, status: 'resigned', resignedSeat: seat }

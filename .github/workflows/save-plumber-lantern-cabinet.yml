@@ -1,0 +1,59 @@
+name: Lantern Orchard original-art cabinet acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-lantern-cabinet.yml'
+      - 'utils/scripts/verifyPlumberLanternCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberLanternOriginals.mjs'
+      - 'utils/scripts/fetchPinnedArtFile.mjs'
+      - 'utils/scripts/verifyPinnedArtFile.test.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-lantern-cabinet.yml'
+      - 'utils/scripts/verifyPlumberLanternCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberLanternOriginals.mjs'
+      - 'utils/scripts/fetchPinnedArtFile.mjs'
+      - 'utils/scripts/verifyPinnedArtFile.test.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  lantern:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npx playwright install --with-deps chromium
+      - name: Verify safe original image redirects
+        run: node utils/scripts/verifyPinnedArtFile.test.mjs
+      - name: Verify synthetic fixture without credentials
+        if: github.event_name == 'pull_request'
+        run: node utils/scripts/verifyPlumberLanternCabinet.browser.test.mjs
+      - name: Fetch the nine existing originals (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_LANTERN_ORIGINALS: ${{ runner.temp }}/lantern-originals
+        run: node utils/scripts/fetchPlumberLanternOriginals.mjs
+      - name: Verify actual art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_LANTERN_ORIGINALS: ${{ runner.temp }}/lantern-originals
+        run: node utils/scripts/verifyPlumberLanternCabinet.browser.test.mjs

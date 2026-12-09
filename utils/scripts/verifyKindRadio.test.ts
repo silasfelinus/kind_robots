@@ -165,9 +165,9 @@ for (const entry of decadeScenes) {
   )
 }
 
-const couchRotation = (RADIO_STUDIO_SEEDS_BY_FAMILY['space-couch'] ?? []).filter(
-  (entry) => entry.station === 'radio-free-couch',
-)
+const couchRotation = (
+  RADIO_STUDIO_SEEDS_BY_FAMILY['space-couch'] ?? []
+).filter((entry) => entry.station === 'radio-free-couch')
 assert.equal(couchRotation.filter((entry) => entry.kind === 'song').length, 8)
 const couchScenes = couchRotation.filter((entry) => entry.kind === 'segment')
 assert.equal(couchScenes.length, 5)

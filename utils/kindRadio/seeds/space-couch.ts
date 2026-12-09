@@ -65,8 +65,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Seatbelt for a Nebula',
     artist: 'The Unsecured Cargo',
     genre: 'Space lounge funk',
-    styleTags: 'rubbery bass, brushed drums, electric piano, brass stabs, soft analog synth, playful lead vocal',
-    pitch: 'A safety announcement turns into a lounge-funk song when the crew discovers the nebula has no lap.',
+    styleTags:
+      'rubbery bass, brushed drums, electric piano, brass stabs, soft analog synth, playful lead vocal',
+    pitch:
+      'A safety announcement turns into a lounge-funk song when the crew discovers the nebula has no lap.',
     song: {
       bpm: 108,
       durationSec: 190,
@@ -119,8 +121,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Three Light-Years to the Kitchen',
     artist: 'The Galley Commuters',
     genre: 'Cosmic bossa nova',
-    styleTags: 'nylon guitar, shaker, warm electric piano, melodic upright bass, gentle bossa vocal',
-    pitch: 'A kitchen trip becomes a surprisingly romantic commute when the sofa drifts across a folded region of space.',
+    styleTags:
+      'nylon guitar, shaker, warm electric piano, melodic upright bass, gentle bossa vocal',
+    pitch:
+      'A kitchen trip becomes a surprisingly romantic commute when the sofa drifts across a folded region of space.',
     song: {
       bpm: 98,
       durationSec: 180,
@@ -173,8 +177,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Your Call Is Important to the Galaxy',
     artist: 'The Waiting Department',
     genre: 'Office-space synth pop',
-    styleTags: 'dry drum machine, staccato synth, melodic bass, cheerfully deadpan vocal, original hold music instrumental',
-    pitch: "A galactic call center's hold music mutates into a dance single while the customer remains on hold.",
+    styleTags:
+      'dry drum machine, staccato synth, melodic bass, cheerfully deadpan vocal, original hold music instrumental',
+    pitch:
+      "A galactic call center's hold music mutates into a dance single while the customer remains on hold.",
     song: {
       bpm: 122,
       durationSec: 185,
@@ -227,8 +233,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Left Sock in Transit',
     artist: 'The Missing Pair',
     genre: 'Interstellar garage rock',
-    styleTags: 'fuzzy garage guitars, tambourine, energetic live drums, gritty melodic vocal, gang chorus',
-    pitch: 'A sock laments an intergalactic separation from its matching partner. Absurd garage rock played straight.',
+    styleTags:
+      'fuzzy garage guitars, tambourine, energetic live drums, gritty melodic vocal, gang chorus',
+    pitch:
+      'A sock laments an intergalactic separation from its matching partner. Absurd garage rock played straight.',
     song: {
       bpm: 142,
       durationSec: 175,
@@ -281,8 +289,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Please Do Not Feed the Planet',
     artist: 'Moon Rations',
     genre: 'Psychedelic space pop',
-    styleTags: 'swirling organ, fuzz bass, hand percussion, harmonized vocals, wobbling analog synth and bright guitar',
-    pitch: 'A hungry fictional planet has eaten a tourist brochure, so its official warning sign becomes a psychedelic singalong.',
+    styleTags:
+      'swirling organ, fuzz bass, hand percussion, harmonized vocals, wobbling analog synth and bright guitar',
+    pitch:
+      'A hungry fictional planet has eaten a tourist brochure, so its official warning sign becomes a psychedelic singalong.',
     song: {
       bpm: 116,
       durationSec: 205,
@@ -335,8 +345,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'Somewhere in the Upholstery',
     artist: 'Cushion Choir',
     genre: 'Slow cosmic soul',
-    styleTags: 'warm Rhodes, brushed drums, deep bass, gentle gospel-inspired harmony, drifting synth pads',
-    pitch: 'A fond late-night ballad about the little things the crew has lost beneath their sofa.',
+    styleTags:
+      'warm Rhodes, brushed drums, deep bass, gentle gospel-inspired harmony, drifting synth pads',
+    pitch:
+      'A fond late-night ballad about the little things the crew has lost beneath their sofa.',
     song: {
       bpm: 76,
       durationSec: 215,
@@ -389,8 +401,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'The Stationery Invasion',
     artist: 'Form Eight and the Annexes',
     genre: 'Brass-heavy electro swing',
-    styleTags: 'swing brass, upright bass, electronic breakbeat, clipped vocal phrasing, typewriter percussion',
-    pitch: 'A dance number about an invasion of filing cabinets rather than an actual military threat. Complements the permit-office serial.',
+    styleTags:
+      'swing brass, upright bass, electronic breakbeat, clipped vocal phrasing, typewriter percussion',
+    pitch:
+      'A dance number about an invasion of filing cabinets rather than an actual military threat. Complements the permit-office serial.',
     song: {
       bpm: 130,
       durationSec: 195,
@@ -443,8 +457,10 @@ export const seeds: RadioEntrySeed[] = [
     title: 'One Thought per Parsec',
     artist: 'The Distant Thinkers',
     genre: 'Ambient progressive pop',
-    styleTags: 'spacious analog pads, restrained drums, melodic bass, clean guitar, contemplative layered vocal',
-    pitch: 'A mock-philosophical slow burner about how much time there is between a question and an answer.',
+    styleTags:
+      'spacious analog pads, restrained drums, melodic bass, clean guitar, contemplative layered vocal',
+    pitch:
+      'A mock-philosophical slow burner about how much time there is between a question and an answer.',
     song: {
       bpm: 88,
       durationSec: 230,
@@ -499,7 +515,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Couch Crew',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A plainly fictional forecast for impossible worlds, complete with a couch-pressure advisory.',
+    pitch:
+      'A plainly fictional forecast for impossible worlds, complete with a couch-pressure advisory.',
     segment: {
       script: [
         {
@@ -537,7 +554,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Couch Crew',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'The first permit-office serial; a form to obtain a form develops an absurd procedural recursion.',
+    pitch:
+      'The first permit-office serial; a form to obtain a form develops an absurd procedural recursion.',
     segment: {
       script: [
         {
@@ -587,7 +605,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Couch Crew',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Second serial episode. An administrative annex is invaded by a surplus moon, without a combat story.',
+    pitch:
+      'Second serial episode. An administrative annex is invaded by a surplus moon, without a combat story.',
     segment: {
       script: [
         {
@@ -637,7 +656,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Couch Crew',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A fictional listener asks the passive-aggressive ship computer for advice about seating arrangements.',
+    pitch:
+      'A fictional listener asks the passive-aggressive ship computer for advice about seating arrangements.',
     segment: {
       script: [
         {
@@ -676,7 +696,8 @@ export const seeds: RadioEntrySeed[] = [
     artist: 'The Couch Crew',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: "A call-in format about a missing day and an unmatched sock, leading into the station's lost-sock song.",
+    pitch:
+      "A call-in format about a missing day and an unmatched sock, leading into the station's lost-sock song.",
     segment: {
       script: [
         {

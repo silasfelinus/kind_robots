@@ -92,6 +92,16 @@ const specs: GameSaveSpec[] = [
       questStorageKey('superfamous'),
     ],
   },
+  {
+    slug: 'zuzu-shifting-lands',
+    title: 'Zuzu: Shifting Lands',
+    // The journey ledger (v10 and every older version it still reads), the
+    // Homestead workshop, both scrapbooks and presentation settings.
+    keys: [questStorageKey('zuzu-shifting-lands')],
+    prefixes: ['kr.shiftingLands.'],
+    // A journey ledger may grow to 700 KB before the game refuses to save it.
+    maxBytes: 1024 * 1024,
+  },
 ]
 
 export const GAME_SAVES: Readonly<Record<string, GameSaveSpec>> =

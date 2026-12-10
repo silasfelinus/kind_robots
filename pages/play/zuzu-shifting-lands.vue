@@ -1,6 +1,18 @@
 <template>
   <main class="kr-surface">
-    <ShiftingLandsJourneyBoard v-if="!legacyMode" @legacy="legacyMode = true" />
+    <div
+      v-if="!progressReady"
+      class="grid min-h-0 flex-1 place-items-center"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="kr-spinner-lg-primary" />
+      <span class="sr-only">Checking your saved journey</span>
+    </div>
+    <ShiftingLandsJourneyBoard
+      v-else-if="!legacyMode"
+      @legacy="legacyMode = true"
+    />
     <div
       v-else
       class="kr-scroll mx-auto w-full max-w-[1540px] space-y-5 px-3 py-5 sm:px-6"
@@ -420,9 +432,15 @@
   </main>
 </template>
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useShiftingLandsStore } from '~/stores/shiftingLandsStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 const game = useShiftingLandsStore()
+const gameSaves = useGameSaveStore()
+// The journey board reads its saves when it mounts, so it waits until a
+// signed-in player's account copy has had its chance to reach this device.
+const progressReady = ref(false)
 useSeoMeta(
   gameLinkPreviewMeta(
     'zuzu-shifting-lands',
@@ -433,8 +451,15 @@ const flipKey = ref(0)
 const legacyMode = ref(false)
 const lands = ['Homestead', 'Crossing', 'Tablelands', 'Caves', 'Verge']
 onMounted(async () => {
+  // A signed-in player on a new device gets their account progress before
+  // the journey loads from storage. Guests and offline players start here.
+  await gameSaves.prepare('zuzu-shifting-lands')
   game.initialize()
+  useQuestStore().load('zuzu-shifting-lands')
+  progressReady.value = true
+  gameSaves.watch('zuzu-shifting-lands')
 })
+onBeforeUnmount(() => gameSaves.unwatch('zuzu-shifting-lands'))
 async function draw() {
   if (!game.draw()) return
   await nextTick()

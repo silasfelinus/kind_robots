@@ -43,6 +43,12 @@ import {
 } from '../superfamous/legacySave'
 import { sfStarterDeal, sfHandCandidates } from '../superfamous/starter'
 import { parseSfSettings } from '../superfamous/frontEnd'
+import { ZUZU } from '../shiftingLands/characters'
+import {
+  newJourneyLedgerV10,
+  restoreJourneyLedgerV10,
+  stepJourneyLedgerV10,
+} from '../shiftingLands/saveLedgerV10'
 
 function memoryStorage(seed: Record<string, string> = {}): KeyedStorage & {
   dump(): Record<string, string>
@@ -573,3 +579,80 @@ assert.ok(
     '<KrSavePanel game="memory-dungeon" />',
   ),
 )
+
+// Zuzu: Shifting Lands (t-054): the journey ledger, every older ledger the
+// game still reads, the Homestead workshop, both scrapbooks, presentation and
+// quest progress travel together; a second device restores a ledger the
+// game's own loader accepts.
+{
+  const lands = gameSaveBySlug('zuzu-shifting-lands')!
+  for (const key of [
+    'kr.shiftingLands.journeyLedger.v10',
+    'kr.shiftingLands.journeyLedger.v3',
+    'kr.shiftingLands.authoredJourney.v2',
+    'kr.shiftingLands.homestead.v1',
+    'kr.shiftingLands.personalEndings.v1',
+    'kr.shiftingLands.sharedEndings.v1',
+    'kr.shiftingLands.presentation.v1',
+    questStorageKey('zuzu-shifting-lands'),
+  ])
+    assert.ok(gameSaveOwnsKey(lands, key), key)
+  assert.equal(gameSaveOwnsKey(lands, 'kr.playbook.run-reviews.v1'), false)
+  assert.equal(
+    gameSaveOwnsKey(lands, gameSyncMarkKey('zuzu-shifting-lands')),
+    false,
+  )
+  const journey = stepJourneyLedgerV10(newJourneyLedgerV10(25, ZUZU), {
+    type: 'TRAVEL',
+    locationId: 'old-well',
+  })
+  assert.equal(journey.actions.length, 1, 'a journey under way')
+  const device = memoryStorage({
+    'kr.shiftingLands.journeyLedger.v10': JSON.stringify(journey),
+    'kr.shiftingLands.presentation.v1': '{"reducedMotion":true}',
+    [questStorageKey('zuzu-shifting-lands')]: '{"version":1}',
+    'comet-city-academy-slice-v1': 'not this game',
+  })
+  const envelope = snapshotGameSave(lands, device, NOW)
+  assert.deepEqual(Object.keys(envelope.data).sort(), [
+    'kr-quests:zuzu-shifting-lands',
+    'kr.shiftingLands.journeyLedger.v10',
+    'kr.shiftingLands.presentation.v1',
+  ])
+  const other = memoryStorage({ 'comet-city-academy-slice-v1': 'keep' })
+  assert.equal(
+    chooseGameSync({
+      local: snapshotGameSave(lands, other, NOW),
+      remote: envelope,
+      remoteRevision: 0,
+      mark: null,
+    }),
+    'adopt',
+  )
+  restoreGameSave(lands, other, parseGameSave(lands, JSON.stringify(envelope)))
+  const carried = restoreJourneyLedgerV10(
+    JSON.parse(other.getItem('kr.shiftingLands.journeyLedger.v10')!),
+  )
+  assert.deepEqual(carried, journey)
+  assert.equal(other.getItem('comet-city-academy-slice-v1'), 'keep')
+
+  const page = readFileSync('pages/play/zuzu-shifting-lands.vue', 'utf8')
+  assert.ok(
+    page.indexOf("await gameSaves.prepare('zuzu-shifting-lands')") <
+      page.indexOf('game.initialize()'),
+  )
+  assert.ok(
+    page.indexOf("await gameSaves.prepare('zuzu-shifting-lands')") <
+      page.indexOf('progressReady.value = true'),
+  )
+  assert.match(page, /v-if="!progressReady"/)
+  assert.ok(page.includes("gameSaves.watch('zuzu-shifting-lands')"))
+  assert.ok(page.includes("gameSaves.unwatch('zuzu-shifting-lands')"))
+  assert.ok(
+    readFileSync(
+      'components/shifting-lands-journey-board.vue',
+      'utf8',
+    ).includes('<kr-save-panel game="zuzu-shifting-lands" />'),
+  )
+  console.log('Zuzu: Shifting Lands shared save: OK')
+}

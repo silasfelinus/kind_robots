@@ -93,7 +93,7 @@
               <Icon name="kind-icon:settings" class="size-5" />
             </summary>
             <div
-              class="dropdown-content z-30 mt-2 w-64 space-y-2 rounded-2xl border border-base-content/15 bg-base-100 p-3 shadow-2xl"
+              class="dropdown-content z-30 mt-2 max-h-[80dvh] w-72 space-y-2 overflow-y-auto rounded-2xl border border-base-content/15 bg-base-100 p-3 shadow-2xl"
             >
               <button
                 type="button"
@@ -170,6 +170,7 @@
                   {{ soundEnabled ? 'Dice sound on' : 'Dice muted' }}
                 </button>
               </div>
+              <kr-save-panel game="zuzu-shifting-lands" />
             </div>
           </details>
         </div>

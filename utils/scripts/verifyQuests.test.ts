@@ -9,6 +9,14 @@ import {
 } from '../deepheart/versusProgress'
 import { DEEPHEART_CURRENT_COMPETITIVE_RULES as deepheartRules } from '../deepheart/deckbuilding/competitiveDelve'
 import { DEEPHEART_QUESTS } from '../quests/books/deepheart'
+import { ZUZU } from '../shiftingLands/characters'
+import { journeyQuestMetrics } from '../shiftingLands/journeyQuests'
+import {
+  newJourneyLedgerV10,
+  restoreJourneyLedgerV10,
+  stepJourneyLedgerV10,
+} from '../shiftingLands/saveLedgerV10'
+import type { JourneyActionV9 } from '../shiftingLands/saveLedgerV9'
 import { createMatch } from '../multiplayer/match'
 // Shared daily, weekly and evergreen quests: utils/quests.
 import assert from 'node:assert/strict'
@@ -329,6 +337,9 @@ const sources: Record<string, string> = {
     read('server/utils/checkmateChaosCollection.ts') +
     read('server/utils/checkmateChaosQuestCredit.ts'),
   'save-the-plumber': read('utils/arcade/games/savePlumberPreview.ts'),
+  'zuzu-shifting-lands':
+    read('stores/shiftingLandsJourneyStore.ts') +
+    read('utils/shiftingLands/journeyQuests.ts'),
   deepheart:
     read('stores/deepheartStore.ts') +
     read('utils/deepheart/versusProgress.ts') +
@@ -725,3 +736,109 @@ assert.deepEqual(
   sfClaim.state,
 )
 console.log('Superfamous shared quest book: OK')
+
+// Zuzu: Shifting Lands (t-054). A real journey played through the game's own
+// reducer reports every metric its book watches, each from the step that
+// earned it; restoring the same ledger reports nothing.
+{
+  const book = questBookBySlug('zuzu-shifting-lands')!
+  assert.ok(book.daily.length >= 4 && book.weekly.length >= 4)
+  assert.ok(book.evergreen.length >= 5)
+  const watched = new Set(
+    [...book.daily, ...book.weekly, ...book.evergreen].map((q) => q.metric),
+  )
+  // Seed 1, Zuzu: three Homestead cards, a failed then a paid trial, the
+  // Crossing and the Tablelands, then the cave court scouted and passed.
+  const played: JourneyActionV9[] = [
+    { type: 'TRAVEL', locationId: 'wayside-refuge' },
+    { type: 'CHOOSE', choiceId: 'strike-the-bell' },
+    { type: 'TRAVEL', locationId: 'old-well' },
+    { type: 'CHOOSE', choiceId: 'give-the-mother-your-place' },
+    { type: 'TRAVEL', locationId: 'border-farm' },
+    { type: 'CHOOSE', choiceId: 'speak-for-the-family' },
+    { type: 'TRIAL', choiceId: 'tribute' },
+    { type: 'TRIAL', choiceId: 'tribute' },
+    { type: 'TRAVEL', locationId: 'dry-delta' },
+    { type: 'CHOOSE', choiceId: 'pay-her-fee-for-a-family' },
+    { type: 'TRAVEL', locationId: 'ferry-landing' },
+    { type: 'CHOOSE', choiceId: 'repair-the-rudder' },
+    { type: 'TRAVEL', locationId: 'trading-post' },
+    { type: 'CHOOSE', choiceId: 'ask-to-read-the-sheet' },
+    { type: 'TRIAL', choiceId: 'tribute' },
+    { type: 'TRAVEL', locationId: 'canyon-trail' },
+    { type: 'CHOOSE', choiceId: 'decode-the-banner-knots' },
+    { type: 'TRAVEL', locationId: 'canyon-camp' },
+    { type: 'CHOOSE', choiceId: 'watch-the-camp-boss' },
+    { type: 'TRAVEL', locationId: 'quarry' },
+    { type: 'CHOOSE', choiceId: 'take-his-silence-money' },
+    { type: 'TRIAL', choiceId: 'confront' },
+    { type: 'TRAVEL', locationId: 'stone-hollow' },
+    { type: 'CHOOSE', choiceId: 'speak-the-oath-back-to-him' },
+    { type: 'TRAVEL', locationId: 'cave-mouth' },
+    { type: 'CHOOSE', choiceId: 'hold-the-lamp-for-her' },
+    { type: 'TRAVEL', locationId: 'underground-crossroads' },
+    { type: 'CHOOSE', choiceId: 'let-the-families-decide' },
+    { type: 'PREPARE' },
+    { type: 'TRIAL', choiceId: 'scout' },
+  ]
+  let ledger = newJourneyLedgerV10(1, ZUZU)
+  let quests = emptyQuestState(noon)
+  const totals: Record<string, number> = {}
+  for (const action of played) {
+    const next = stepJourneyLedgerV10(ledger, action)
+    assert.notEqual(next, ledger, action.type + ' is a legal step')
+    const metrics = journeyQuestMetrics(ledger, next, action)
+    if (action.type === 'TRAVEL') assert.deepEqual(metrics, [])
+    for (const { metric, amount } of metrics) {
+      assert.ok(watched.has(metric), metric + ' is in the book')
+      totals[metric] = (totals[metric] ?? 0) + amount
+      quests = recordQuestMetric(quests, metric, amount, noon)
+    }
+    ledger = next
+  }
+  const outcomes = ledger.current.outcomes as { success: boolean }[]
+  assert.equal(totals['card-turned'], outcomes.length)
+  assert.equal(totals['card-turned'], 12)
+  assert.equal(
+    totals['card-won'],
+    outcomes.filter((outcome) => outcome.success).length,
+  )
+  assert.equal(totals['trial-won'], 4, 'four trials passed, one failed')
+  assert.equal(totals['route-scouted'], 1)
+  assert.equal(totals['mercy-shown'], ledger.current.marks.mercy)
+  assert.equal(totals['journey-ended'], undefined)
+  // Turning back at a gate ends the journey once.
+  let turned = newJourneyLedgerV10(1, ZUZU)
+  for (const action of played.slice(0, 6))
+    turned = stepJourneyLedgerV10(turned, action)
+  const retired = stepJourneyLedgerV10(turned, { type: 'RETREAT' })
+  assert.equal(retired.current.journey.phase, 'retired')
+  assert.deepEqual(journeyQuestMetrics(turned, retired, { type: 'RETREAT' }), [
+    { metric: 'journey-ended', amount: 1 },
+  ])
+  // Restoring or reloading a save is not a played step.
+  const restored = restoreJourneyLedgerV10(JSON.parse(JSON.stringify(ledger)))!
+  assert.deepEqual(
+    journeyQuestMetrics(restored, restored, { type: 'LOAD' }),
+    [],
+  )
+  const rows = questBoard(book, quests, noon)
+  assert.ok(
+    rows.some((row) => row.quest.id === 'ever-first-gate' && row.complete),
+  )
+  assert.equal(claimQuest(book, quests, 'ever-first-card', noon).stars, 2)
+
+  const store = read('stores/shiftingLandsJourneyStore.ts')
+  assert.equal(store.split('journeyQuestMetrics(').length, 2, 'one reporter')
+  assert.equal(store.split("'journey-begun'").length, 2, 'one start report')
+  assert.ok(
+    store.indexOf('reportJourneyQuests(active, next, action)') >
+      store.indexOf('function dispatch('),
+  )
+  assert.ok(store.indexOf("'journey-begun'") > store.indexOf('function fresh('))
+  assert.match(
+    read('components/shifting-lands-title.vue'),
+    /<kr-quest-board game="zuzu-shifting-lands" \/>/,
+  )
+  console.log('Zuzu: Shifting Lands quest book: OK')
+}

@@ -195,6 +195,14 @@ const planetNumbers: readonly (readonly [number, number, number, boolean])[] = [
   [3, 4, 1, false],
   [4, 5, 2, false],
 ]
+// Grand Tour planets carry their own curated card painting; a planet whose
+// card is still being rerolled keeps its Classic Solo reveal plate.
+function planetArt(id: string): Art {
+  const key = 'multiplayer/planets/' + id
+  return COUCH_EXPEDITION_ART_IDS[key]
+    ? slot(key, COUCH_EXPEDITION_ART_IDS)
+    : slot('episode/planet-' + id + '-reveal', COUCH_EPISODE_ART_IDS)
+}
 const planets: Destination[] = PLANET_CARDS.slice(0, 10).map((card, i) => {
   const id = slug(card.title)
   const [difficulty, credits, prestige, hazardous] = planetNumbers[i]!
@@ -207,7 +215,7 @@ const planets: Destination[] = PLANET_CARDS.slice(0, 10).map((card, i) => {
     difficulty,
     credits,
     prestige,
-    slot('episode/planet-' + id + '-reveal', COUCH_EPISODE_ART_IDS),
+    planetArt(id),
     hazardous,
   )
 })

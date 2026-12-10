@@ -24,4 +24,16 @@ export const COUCH_EXPEDITION_ART_IDS: Readonly<Record<string, number>> = {
   // CURATION-REDO-3 keepers, curated 2026-12-08 PT.
   'multiplayer/captains/pip': 287951,
   'multiplayer/crew/lumen': 287952,
+  // EXPEDITION-PLANETS-ROUND-1 keepers, curated 2026-12-10 PT: dedicated Grand
+  // Tour planet cards (Classic Solo keeps its reveal plates). The gravity refund
+  // office was rejected for lettering and is rerolled (ArtJob 82256).
+  'multiplayer/planets/the-moon-that-requested-custody': 288496,
+  'multiplayer/planets/a-refugee-named-wednesday': 288501,
+  'multiplayer/planets/the-union-of-unpaid-suns': 288502,
+  'multiplayer/planets/the-garden-that-refused-oxygen': 288503,
+  'multiplayer/planets/the-diplomatic-temperature-incident': 288504,
+  'multiplayer/planets/a-planet-requests-an-exit-interview': 288505,
+  'multiplayer/planets/the-twelve-hour-apology': 288506,
+  'multiplayer/planets/the-missing-note-committee': 288507,
+  'multiplayer/planets/the-interstellar-costume-inspector': 288508,
 }

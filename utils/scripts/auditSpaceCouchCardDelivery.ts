@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import { EXPEDITION_CARD_FACES } from '../gameOfCaptains/multiplayer/expeditionCatalog'
+import { COUCH_EXPEDITION_ART_IDS } from '../gameOfCaptains/multiplayer/expeditionPaintings'
 
 const base = process.env.SPACE_COUCH_AUDIT_BASE || 'https://kindrobots.org'
 
@@ -20,6 +21,17 @@ const [paintings, aliens] = await Promise.all([
 ])
 
 const failures: string[] = []
+// Every curated expedition painting (captains, crew, modules and the Grand
+// Tour planet cards) must be in the anonymous manifest and bound to a card.
+for (const [key, id] of Object.entries(COUCH_EXPEDITION_ART_IDS)) {
+  if (!paintings[key]) failures.push(key + ' (' + id + '): not in manifest')
+  if (
+    !EXPEDITION_CARD_FACES.some(
+      (card) => card.art.kind === 'existing-slot' && card.art.key === key,
+    )
+  )
+    failures.push(key + ' (' + id + '): no card uses it')
+}
 let next = 0
 async function checkCards() {
   while (next < EXPEDITION_CARD_FACES.length) {

@@ -1,5 +1,5 @@
-// Exact ArtJobs from Conductor EXPEDITION-MODULES-ROUND-1 and
-// EXPEDITION-EXPANSION-ROUND-1. This is a private review inventory, not
+// Exact ArtJobs from Conductor EXPEDITION-MODULES-ROUND-1,
+// EXPEDITION-EXPANSION-ROUND-1 and EXPEDITION-PLANETS-ROUND-1. This is a private review inventory, not
 // a gameplay delivery map. Never treat a finished render as approval.
 export const EXPEDITION_CANDIDATE_JOBS: Readonly<Record<string, number>> = {
   'multiplayer/modules/pocket-theater': 81601,
@@ -22,6 +22,15 @@ export const EXPEDITION_CANDIDATE_JOBS: Readonly<Record<string, number>> = {
   'multiplayer/modules/translation-doily': 81813,
   'multiplayer/modules/gravity-casters': 81814,
   'multiplayer/modules/panic-pillow': 81815,
+  'multiplayer/planets/the-moon-that-requested-custody': 82182,
+  'multiplayer/planets/a-refugee-named-wednesday': 82183,
+  'multiplayer/planets/the-union-of-unpaid-suns': 82184,
+  'multiplayer/planets/the-garden-that-refused-oxygen': 82185,
+  'multiplayer/planets/the-diplomatic-temperature-incident': 82186,
+  'multiplayer/planets/a-planet-requests-an-exit-interview': 82187,
+  'multiplayer/planets/the-twelve-hour-apology': 82188,
+  'multiplayer/planets/the-missing-note-committee': 82189,
+  'multiplayer/planets/the-interstellar-costume-inspector': 82190,
 }
 
 export type ExpeditionCandidate = {

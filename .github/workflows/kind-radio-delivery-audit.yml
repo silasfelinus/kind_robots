@@ -1,0 +1,52 @@
+name: Kind Radio Live Delivery Audit
+
+# Read-only public delivery evidence. A passing run confirms feed quotas and
+# representative audio signatures, not audible playback, art or device QA.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/kind-radio-delivery-audit.yml'
+      - 'utils/scripts/auditKindRadioDelivery.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kind-radio-live-delivery
+  cancel-in-progress: false
+
+jobs:
+  delivery:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      RADIO_AUDIT_REPORT: ${{ runner.temp }}/kind-radio-delivery.json
+      RADIO_AUDIT_ERRORS: ${{ runner.temp }}/kind-radio-errors.txt
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify audit fixtures
+        run: node utils/scripts/auditKindRadioDelivery.mjs --self-test
+      - name: Check every generated station from the public tune feed
+        env:
+          KR_RADIO_ORIGIN: https://kindrobots.org
+        shell: bash
+        run: |
+          node utils/scripts/auditKindRadioDelivery.mjs --all 2> "$RADIO_AUDIT_ERRORS" | tee "$RADIO_AUDIT_REPORT"
+      - name: Preserve evidence and any connectivity errors
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kind-radio-delivery-evidence
+          path: |
+            ${{ env.RADIO_AUDIT_REPORT }}
+            ${{ env.RADIO_AUDIT_ERRORS }}
+          if-no-files-found: warn
+          retention-days: 14

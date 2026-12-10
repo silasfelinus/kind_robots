@@ -95,7 +95,19 @@ export async function auditDelivery(origin, stations, request = fetch) {
   return reports
 }
 
+async function generatedStationIds() {
+  const { KIND_RADIO_STATIONS } = await import('../kindRadio/stations.ts')
+  return KIND_RADIO_STATIONS.filter(
+    (station) => station.source === 'generated',
+  ).map((station) => station.id)
+}
+
 async function selfTest() {
+  const stationIds = await generatedStationIds()
+  assert.equal(stationIds.length, 30)
+  assert.equal(new Set(stationIds).size, stationIds.length)
+  assert.ok(stationIds.includes('kind-fm'))
+  assert.ok(stationIds.includes('purr-fm'))
   const entries = [
     ...Array.from({ length: 8 }, (_, i) => ({
       id: i + 1,
@@ -145,10 +157,14 @@ async function selfTest() {
 
 async function main() {
   if (process.argv.includes('--self-test')) return selfTest()
-  const stations = [...new Set(process.argv.slice(2))]
+  const args = process.argv.slice(2)
+  let stations = [...new Set(args)]
+  if (args.length === 1 && args[0] === '--all') {
+    stations = await generatedStationIds()
+  }
   if (!stations.length || stations.some((id) => !/^[a-z0-9-]+$/.test(id)))
     throw new Error(
-      'Usage: node utils/scripts/auditKindRadioDelivery.mjs kind-fm [station-id ...]',
+      'Usage: node utils/scripts/auditKindRadioDelivery.mjs --all | kind-fm [station-id ...]',
     )
   const origin = process.env.KR_RADIO_ORIGIN || 'https://kindrobots.org'
   const reports = await auditDelivery(origin, stations)

@@ -21,9 +21,9 @@ tutorial:
     Adventures for branching campaigns, twelve tactical puzzles, and seeded
     solo roguelite runs with account save and restore. Decks and Collection
     manage owned cards and boosters. Settings control local board rotation
-    and the optional dashboard icon. Live head-to-head presentation, shared
-    engagement, persistent local match saves and final delivery verification
-    remain in development.
+    and the optional dashboard icon. Live head-to-head, tutorials, quests,
+    achievements and account saves are available in this private preview.
+    Final media delivery and adversarial playtest readiness checks remain.
   image: /images/chessweeper/ashen-checkmate.webp
 ---
 

@@ -87,7 +87,7 @@ const bundle = await build({
         )
         builder.onLoad({ filter: /.*/, namespace: 'art-fixture' }, () => ({
           contents:
-            'export function useCheckmateChaosArtStore() { return { source: path => path, async load() {} } }',
+            "export function useCheckmateChaosArtStore() { const sources = Object.fromEntries(['licorice-king', 'glitter-rebel', 'iron-sentinel', 'ember-keeper', 'neon-overseer', 'house-mechanic'].map(key => { const path = '/images/checkmate-chaos/portraits/' + key + '.webp'; return [path, path] })); return { sources, source: path => path, async load() {} } }",
           loader: 'ts',
         }))
         builder.onResolve(
@@ -239,6 +239,18 @@ try {
       for (const world of worlds) {
         for (const pact of world.pacts) {
           await page.getByTestId('chaos-story-choice-' + world.id).click()
+          const cast = page.getByLabel('Campaign characters')
+          await cast.waitFor()
+          assert.equal(await cast.locator('figure').count(), 2)
+          await page.waitForFunction(() => {
+            const portraits = document.querySelectorAll(
+              '[aria-label="Campaign characters"] img',
+            )
+            return (
+              portraits.length === 2 &&
+              [...portraits].every((image) => image.naturalWidth > 0)
+            )
+          })
           await page.getByTestId('chaos-story-choice-' + pact).click()
           await fitBoard()
           for (let i = 0; i < 2; i++) {

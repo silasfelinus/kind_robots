@@ -234,7 +234,11 @@ const tutorialSheet = readFileSync(
 )
 assert.match(
   tutorialSheet,
-  /:src="pageTutorial\.image"[\s\S]*?v-if="tutorialLocation\?\.tab\?\.tabKey === 'slime-city'"[\s\S]*?data-testid="slime-alpha-notice"[\s\S]*?to="\/play\/slime-city-feedback"[\s\S]*?\{\{ pageTutorial\.title \}\}/,
+  /:src="tutorialImage"[\s\S]*?v-if="tutorialLocation\?\.tab\?\.tabKey === 'slime-city'"[\s\S]*?data-testid="slime-alpha-notice"[\s\S]*?to="\/play\/slime-city-feedback"[\s\S]*?\{\{ pageTutorial\.title \}\}/,
+)
+assert.match(
+  tutorialSheet,
+  /chaosArt\.source\(route\.path, 'hero'\) \|\| pageTutorial\.value\?\.image/,
 )
 // Silas, 2026-12-07 PT: the header's title art replaces the SLIME CITY tab;
 // The title-screen action is a regular tab and MORE is only for overflow.

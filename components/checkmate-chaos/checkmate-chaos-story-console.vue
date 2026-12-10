@@ -12,6 +12,26 @@
       <p v-if="play.stage === 'pacts'" class="text-center text-sm">
         {{ play.world?.introduction }}
       </p>
+      <div
+        v-if="play.stage === 'pacts' && cast.length"
+        class="flex shrink-0 flex-wrap justify-center gap-3"
+        aria-label="Campaign characters"
+      >
+        <figure
+          v-for="person in cast"
+          :key="person.path"
+          class="flex items-center gap-2 text-xs"
+        >
+          <img
+            v-if="portraitSource(person.path)"
+            :src="portraitSource(person.path)"
+            alt=""
+            class="size-12 rounded-lg object-cover"
+            @error="failedPortraits.add(portraitSource(person.path))"
+          />
+          <figcaption>{{ person.name }}</figcaption>
+        </figure>
+      </div>
       <template v-if="play.stage === 'puzzles'">
         <KrChoiceHand
           v-for="(group, index) in puzzleHands"
@@ -265,12 +285,13 @@
 
 <script setup lang="ts">
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
-import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { computed, onMounted, onBeforeUnmount, reactive, watch } from 'vue'
 import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { CAMPAIGNS, PUZZLES } from '~/utils/checkmateChaos/campaigns'
 import { CARD_PUZZLES } from '~/utils/checkmateChaos/campaignExtras'
 import { encounterPlatePath } from '~/utils/checkmateChaos/artPaths'
+import { campaignPortraits } from '~/utils/checkmateChaos/portraitArt'
 import { cardById } from '~/utils/checkmateChaos/cards'
 import { moveKey } from '~/utils/checkmateChaos/chess'
 import { squareName } from '~/utils/chessweeper/chessEngine'
@@ -279,6 +300,12 @@ const play = useCheckmateChaosStoryStore()
 const settings = useCheckmateChaosSettingsStore()
 const art = useCheckmateChaosArtStore()
 const encounterArt = (id: string) => art.source(encounterPlatePath(id))
+const cast = computed(() => campaignPortraits(play.world?.id ?? ''))
+const failedPortraits = reactive(new Set<string>())
+function portraitSource(path: string) {
+  const source = art.sources[path] ?? ''
+  return failedPortraits.has(source) ? '' : source
+}
 const selectionTitle = computed(() =>
   play.stage === 'puzzles'
     ? 'Tactical puzzles'

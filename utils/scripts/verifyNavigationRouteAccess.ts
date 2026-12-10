@@ -974,8 +974,14 @@ assert.ok(
 )
 assert.match(
   workspaceSheetSource,
-  /<section v-if="pageTutorial"[\s\S]*?pageTutorial\.image[\s\S]*?pageTutorial\.body/,
+  /<section v-if="pageTutorial"[\s\S]*?:src="tutorialImage"[\s\S]*?pageTutorial\.body/,
   'An ordinary page must open the workspace sheet on its own tutorial image and copy, not on an intro card behind a toggle.',
+)
+
+assert.match(
+  workspaceSheetSource,
+  /chaosArt\.source\(route\.path, 'hero'\) \|\| pageTutorial\.value\?\.image/,
+  'Ordinary routes must retain their authored tutorial image as the fallback.',
 )
 
 const tutorialFlyerSource = readFileSync(

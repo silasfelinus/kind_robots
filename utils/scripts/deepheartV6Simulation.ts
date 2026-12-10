@@ -158,7 +158,10 @@ function choose(
     }
     if (is(action, 'room')) {
       const room = view.rooms.find((entry) => entry.id === id)!
-      const fee = 'goldPerMissingGuard' in room ? Math.max(0, room.guard - own.guard) * room.goldPerMissingGuard : 0
+      const fee =
+        'goldPerMissingGuard' in room
+          ? Math.max(0, room.guard - own.guard) * room.goldPerMissingGuard
+          : 0
       // Economic players should not routinely spend their shopping budget on rooms.
       return style === 'gear' || style === 'buyer' ? 25 - fee * 6 : 25 - fee * 2
     }

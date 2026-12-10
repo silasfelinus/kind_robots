@@ -338,7 +338,11 @@ export function deckEngine(
       state.gold = clamp(state.gold + gold)
     })
   }
-  function buy(previous: DeckState, family: string, price = familyFor(family).cost): DeckState {
+  function buy(
+    previous: DeckState,
+    family: string,
+    price = familyFor(family).cost,
+  ): DeckState {
     return change(previous, (state) => {
       const definition = familyFor(family)
       if (

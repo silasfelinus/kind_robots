@@ -591,9 +591,15 @@ for (const seats of [2, 3, 4]) {
 // A trailing crew receives a one-gold gear discount, not free renown.
 {
   const config: MatchConfig = {
-    id: 'access-tuning-fixture', game: v6.game, rulesVersion: v6.rulesVersion,
-    contentVersion: v6.contentVersion, seed: 109,
-    seats: [{ id: 'p0', kind: 'cpu' }, { id: 'p1', kind: 'cpu' }],
+    id: 'access-tuning-fixture',
+    game: v6.game,
+    rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion,
+    seed: 109,
+    seats: [
+      { id: 'p0', kind: 'cpu' },
+      { id: 'p1', kind: 'cpu' },
+    ],
   }
   const state = dungeonRewardFixture(config)
   const actor = v6.activeSeats(state)[0]!
@@ -613,7 +619,10 @@ for (const seats of [2, 3, 4]) {
   assert.equal(v6.playerView(state, actor).market[0]!.cost, 1)
   assert.equal(v6.playerView(state, rival.id).market[0]!.cost, 2)
   const bought = v6.apply(state, actor, buy)
-  assert.equal(bought.players.find((entry) => entry.id === actor)!.deck!.gold, 0)
+  assert.equal(
+    bought.players.find((entry) => entry.id === actor)!.deck!.gold,
+    0,
+  )
   assert.equal(bought.stock[buy.id], 1)
   assert.equal(v6.playerView(bought, actor).market[0]!.cost, 2)
   player.deck.gold = 2

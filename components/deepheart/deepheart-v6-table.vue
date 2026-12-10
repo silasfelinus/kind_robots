@@ -357,7 +357,9 @@ const dungeon = computed(() =>
         : room
           ? room.guard +
             ' guard' +
-            ('goldPerMissingGuard' in room && room.goldPerMissingGuard ? ' (or ' + room.goldPerMissingGuard + 'g per missing guard)' : '') +
+            ('goldPerMissingGuard' in room && room.goldPerMissingGuard
+              ? ' (or ' + room.goldPerMissingGuard + 'g per missing guard)'
+              : '') +
             ' · ' +
             ('effect' in room ? room.effect.replaceAll('-', ' ') : 'explore')
           : 'Empty pile',

@@ -224,7 +224,9 @@ function encounterGuard(state: DelveState, id: string) {
     : roomGuard(id)
 }
 function roomGold(state: DelveState, id: string, cards: DeckState) {
-  return state.accessTuning ? Math.max(0, encounterGuard(state, id) - cards.guard) * 2 : 0
+  return state.accessTuning
+    ? Math.max(0, encounterGuard(state, id) - cards.guard) * 2
+    : 0
 }
 function marketCost(state: DelveState, player: Player, id: string) {
   const cost = family(id).cost
@@ -552,7 +554,10 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
             actions.push({ type: 'buy', id })
     }
     for (const id of state.rooms)
-      if (cards.guard >= encounterGuard(state, id) || (state.accessTuning && cards.gold >= roomGold(state, id, cards)))
+      if (
+        cards.guard >= encounterGuard(state, id) ||
+        (state.accessTuning && cards.gold >= roomGold(state, id, cards))
+      )
         actions.push({ type: 'room', id })
     for (const card of ownedCards(cards)) {
       if (
@@ -814,7 +819,11 @@ function apply(
     const encounter = encounterFor(command.id)!
     const guard = encounterGuard(state, command.id)
     const gold = roomGold(state, command.id, cards)
-    let next = engine.fight(cards, 0, state.accessTuning ? Math.min(cards.guard, guard) : guard)
+    let next = engine.fight(
+      cards,
+      0,
+      state.accessTuning ? Math.min(cards.guard, guard) : guard,
+    )
     next.gold -= gold
     switch (encounter.effect) {
       case 'trash':
@@ -913,7 +922,11 @@ function apply(
       break
     }
     case 'buy':
-      player.deck = engine.buy(cards, command.id, marketCost(state, player, command.id))
+      player.deck = engine.buy(
+        cards,
+        command.id,
+        marketCost(state, player, command.id),
+      )
       if (state.classOffers && V6_BASIC_SHOP.includes(command.id)) break
       if (state.merchantPriority === actor) delete state.merchantPriority
       state.stock[command.id] = state.stock[command.id]! - 1

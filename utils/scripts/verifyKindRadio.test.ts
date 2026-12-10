@@ -122,6 +122,23 @@ assert.deepEqual(
   ),
 )
 
+// Every generated station now has a complete authored rotation.
+// This is source coverage, not evidence of successful production rendering.
+for (const station of RADIO_STUDIO_STATIONS) {
+  const rotation = studioSeeds.filter((entry) => entry.station === station.id)
+  const songs = rotation.filter((entry) => entry.kind === 'song')
+  const programmes = rotation.filter((entry) => entry.kind === 'segment')
+  assert.ok(songs.length >= 8, `${station.id}: needs 8 authored songs`)
+  assert.ok(
+    programmes.length >= 4,
+    `${station.id}: needs 4 authored programmes`,
+  )
+  assert.ok(
+    new Set(programmes.map((entry) => entry.segmentType)).size >= 3,
+    `${station.id}: needs 3 authored programme formats`,
+  )
+}
+
 const houseSeeds = RADIO_STUDIO_SEEDS_BY_FAMILY.house ?? []
 assert.equal(houseSeeds.filter((entry) => entry.kind === 'song').length, 8)
 const houseScenes = houseSeeds.filter((entry) => entry.kind === 'segment')

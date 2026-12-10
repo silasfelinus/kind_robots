@@ -138,6 +138,8 @@ export type WildwaterDef = {
   harvestWind?: { from: number; to: number; top: number; bottom: number }
   reverseLifts?: boolean
   paradeReversal?: boolean
+  /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
+  spunSugar?: { line: number; clouds: { col: number; row: number }[] }
   ceilingLoop?: boolean
   /** Roll the sealed Drydock hull; gravity reverses until its Pearl. */
   hullRoll?: boolean
@@ -2513,6 +2515,20 @@ export const COTTONGEAR_STATION = {
 } as const
 export const COTTONGEAR_GOAL = { col: cotton(322), row: 20 } as const
 
+export const COTTONGEAR_SPUN_SUGAR: WildwaterDef = {
+  name: 'Spun Sugar',
+  tap: { col: cotton(174), row: 21 },
+  pearl: { col: cotton(306), row: 21 },
+  steps: [],
+  spunSugar: {
+    line: 1,
+    clouds: Array.from({ length: 19 }, (_, i) => ({
+      col: cotton(188 + i * 6),
+      row: [21, 20, 19, 20][i % 4]!,
+    })),
+  },
+}
+
 /** Ground under the yard: the midway, the station and the goal platform. */
 function cottongearFloor(col: number): number | null {
   if (col < cotton(40)) return COTTONGEAR_FLOOR
@@ -4268,6 +4284,7 @@ export const WORLD_FOUR: StageDef[] = [
     name: 'Cottongear Coaster',
     autoScroll: { from: 310, to: 364, speed: 1.15 },
     cartLines: [COTTONGEAR_LINE, COTTONGEAR_SUGAR_LINE],
+    wildwater: COTTONGEAR_SPUN_SUGAR,
     snags: [...COTTONGEAR_FORK_SNAGS],
     cartStations: [
       {

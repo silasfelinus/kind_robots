@@ -18,6 +18,7 @@ import {
   COTTONGEAR_LOOP,
   COTTONGEAR_SHELF,
   COTTONGEAR_SPINE,
+  COTTONGEAR_SPUN_SUGAR,
   COTTONGEAR_STATION,
   COTTONGEAR_SUGAR_LINE,
   COTTONGEAR_TUNNEL,
@@ -336,6 +337,47 @@ const station = COTTONGEAR_STATION
   const trip = forkTest(run, [true], 1)
   assert.equal(trip.routes[0], false, 'no boots: the car rides light')
   assert.ok(trip.hits >= 1, 'the hanging bough over the line hits')
+}
+
+// Spun Sugar replaces the five-fork rails with a genuine spring-cloud
+// crossing. Each rebound is driven by ordinary directional input.
+{
+  const run = stationRun(false)
+  const wild = COTTONGEAR_SPUN_SUGAR
+  const sugar = run.orchardCarts[1]!
+  assert.equal(def.wildwater, wild)
+  walkTo(run, wild.tap.col + 0.5)
+  frame(run, [], ['x'])
+  assert.ok(run.wildwaterActive, 'turn the station Wild Tap')
+  assert.ok(!run.platforms.includes(sugar.deck), 'the Sugar Line dissolves')
+  assert.ok(run.platforms.includes(run.orchardCarts[0]!.deck))
+  const clouds = run.springs.filter((spring) => spring.sugar)
+  assert.equal(clouds.length, wild.spunSugar!.clouds.length)
+  for (const [index, cloud] of clouds.entries()) {
+    let bounced = false
+    for (let tick = 0; tick < 140 && run.mode === 'play'; tick++) {
+      const error = cloud.x - run.hero.x - run.hero.vx * 5
+      frame(run, error > 3 ? ['right'] : error < -3 ? ['left'] : [])
+      if (cloud.squash === 12 && run.hero.vy < 0) {
+        bounced = true
+        break
+      }
+    }
+    assert.ok(bounced, 'bounced off cloud ' + index)
+  }
+  const pearlX = (wild.pearl.col + 0.5) * TILE
+  for (let i = 0; i < 180 && run.mode === 'play' && run.wildwaterActive; i++) {
+    const error = pearlX - run.hero.x - run.hero.vx * 5
+    frame(run, error > 3 ? ['right'] : error < -3 ? ['left'] : [])
+  }
+  assert.ok(run.pearls.has(def.code), 'Spun Sugar Pearl collected')
+  assert.equal(run.wildwaterActive, false)
+  assert.ok(run.platforms.includes(sugar.deck), 'the Sugar Line returns')
+  assert.ok(!run.springs.some((spring) => spring.sugar))
+  for (let i = 0; i < 1200 && modeOf(run) === 'play'; i++)
+    frame(run, ['right'])
+  assert.ok(run.cleared.includes(def.code), 'clear after the cloud crossing')
+  assert.equal(run.deaths, 0)
 }
 
 // 4. Map entry: A on node 4-3 opens the extended Gen-1 course.

@@ -1,0 +1,7 @@
+ALTER TABLE `Bot` ADD COLUMN `compactArtPrompt` VARCHAR(280) NULL;
+ALTER TABLE `Character` ADD COLUMN `compactArtPrompt` VARCHAR(280) NULL;
+ALTER TABLE `Dream` ADD COLUMN `compactArtPrompt` VARCHAR(280) NULL;
+ALTER TABLE `Facet` ADD COLUMN `compactArtPrompt` VARCHAR(280) NULL;
+ALTER TABLE `Project` ADD COLUMN `compactArtPrompt` VARCHAR(280) NULL;
+ALTER TABLE `Reward` ADD COLUMN `compactArtPrompt` VARCHAR(280) NULL;
+ALTER TABLE `Scenario` ADD COLUMN `compactArtPrompt` VARCHAR(280) NULL;

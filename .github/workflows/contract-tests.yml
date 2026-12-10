@@ -41,6 +41,9 @@ jobs:
         env:
           CYPRESS_INSTALL_BINARY: '0'
 
+      - name: Compact catalog art prompt contract
+        run: npx tsx utils/scripts/verifyCompactArtPrompt.test.ts
+
       - name: Approved Daily Dream pitch progress contract
         run: npx tsx utils/scripts/verifyApprovedPitchProgress.test.ts
 

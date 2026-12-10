@@ -147,6 +147,7 @@ model Bot {
   isMature             Boolean                @default(false)
   isActive             Boolean                @default(true)
   artPrompt            String?                @db.Text
+  compactArtPrompt     String?                @db.VarChar(280)
   imagePath            String?                @db.VarChar(764)
   icon                 String?
   allowReviews         Boolean                @default(true)
@@ -197,6 +198,7 @@ model Character {
   userId               Int?                   @default(10)
   packId               Int?
   artPrompt            String?                @db.Text
+  compactArtPrompt     String?                @db.VarChar(280)
   honorific            String?                @default("adventurer") @db.VarChar(256)
   imagePath            String?                @db.VarChar(764)
   icon                 String?
@@ -328,6 +330,7 @@ model Dream {
   isMature        Boolean         @default(false)
   isActive        Boolean         @default(true)
   artPrompt       String?         @db.Text
+  compactArtPrompt String?         @db.VarChar(280)
   creationSource  CreationSource  @default(HUMAN)
   designer        String?         @db.VarChar(256)
   dreamType       DreamType       @default(PITCH)
@@ -417,6 +420,7 @@ model Project {
   cardPath           String?                @db.Text
   heroPath           String?                @db.Text
   artPrompt          String?                @db.Text
+  compactArtPrompt   String?                @db.VarChar(280)
   designer           String?                @db.VarChar(256)
   creationSource     CreationSource         @default(HUMAN)
   userId             Int?                   @default(10)
@@ -465,6 +469,7 @@ model Facet {
   flavorText         String?              @db.VarChar(512)
   examples           String?              @db.LongText
   artPrompt          String?              @db.Text
+  compactArtPrompt   String?              @db.VarChar(280)
   imagePath          String?              @db.Text
   icon               String?
   designer           String?              @db.VarChar(256)
@@ -1549,6 +1554,7 @@ model Reward {
   isPublic       Boolean       @default(true)
   isActive       Boolean       @default(true)
   artPrompt      String?       @db.Text
+  compactArtPrompt String?       @db.VarChar(280)
   rewardType     RewardType    @default(ITEM)
   description    String?       @db.Text
   effect         String?       @db.Text
@@ -1590,6 +1596,7 @@ model Scenario {
   allowReviews         Boolean               @default(true)
   locations            String?               @db.Text
   artPrompt            String?               @db.Text
+  compactArtPrompt     String?               @db.VarChar(280)
   genres               String?
   inspirations         String?               @db.Text
   isMature             Boolean               @default(false)

@@ -32,42 +32,37 @@ jobs:
             policy: normal
             revision: balanced
             seed: 1
-          - variant: fixed-two-threats
+          - variant: finale-target-six
             edition: 8
             policy: normal
             revision: balanced
             seed: 1
-          - variant: one-threat-per-seat
+          - variant: finale-cap-four
             edition: 8
             policy: normal
             revision: balanced
             seed: 1
-          - variant: focused-threat-pool
+          - variant: finale-cap-six
             edition: 8
             policy: normal
             revision: balanced
             seed: 1
-          - variant: persistent-doom
+          - variant: finale-diminishing-four
             edition: 8
             policy: normal
             revision: balanced
             seed: 1
-          - variant: focused-persistent-doom
+          - variant: finale-diminishing-six
             edition: 8
             policy: normal
             revision: balanced
             seed: 1
-          - variant: no-unused-token-credit
+          - variant: finale-recent
             edition: 8
             policy: normal
             revision: balanced
             seed: 1
-          - variant: two-locations
-            edition: 8
-            policy: normal
-            revision: balanced
-            seed: 1
-          - variant: four-locations
+          - variant: finale-recent-four
             edition: 8
             policy: normal
             revision: balanced

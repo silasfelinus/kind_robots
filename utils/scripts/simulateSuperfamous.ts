@@ -1,6 +1,6 @@
 // Run from the repository root: npx tsx utils/scripts/simulateSuperfamous.ts
 // Optional arguments: games-per-four-seat-variant, variant ID or all.
-// Third argument: content edition (1 = original, 2 = expanded, 3 = awards, 4 = romance, 5 = boss schemes, 6 = henchmen, 7 = moral encounters, 8 = Doom events).
+// Third argument: content edition (1 = original, 2 = expanded, 3 = awards, 4 = romance, 5 = boss schemes, 6 = henchmen, 7 = moral encounters, 8 = Doom events, 9 = recent finale).
 // Fourth argument: policy (experiment, easy, normal, hard, mixed); fifth: start seed; sixth: original/tuned/competitive/balanced.
 // Two/three-seat runs use a tenth of the four-seat sample (at least one).
 import {
@@ -38,7 +38,8 @@ if (
   edition !== 5 &&
   edition !== 6 &&
   edition !== 7 &&
-  edition !== 8
+  edition !== 8 &&
+  edition !== 9
 )
   throw new Error('Unknown edition: ' + edition)
 const variants = SF_EXPERIMENT_VARIANTS.filter(

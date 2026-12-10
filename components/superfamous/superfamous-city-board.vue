@@ -160,6 +160,19 @@
           <span class="sf-city-footer">
             <span>{{ scheme.scheme }}</span>
             <span>Doom {{ scheme.pressure }} · No bid</span>
+            <span
+              v-if="scheme.recentContribution"
+              data-testid="superfamous-finale-credit"
+              title="At each reveal lose one recent credit per player, gain one per cleared location and two for Foil; Hijack adds no recent credit. Lifetime contribution remains in your dossier."
+            >
+              Finale
+              {{
+                scheme.recentContribution.reduce(
+                  (sum, points) => sum + points,
+                  0,
+                )
+              }}/{{ scheme.recentTarget }} · Decays each round
+            </span>
           </span>
         </div>
       </aside>
@@ -195,7 +208,7 @@ const props = defineProps<{
   overlays?: ReturnType<typeof sfVillainView>['overlays']
   scheme?: Pick<
     ReturnType<typeof sfVillainView>,
-    'title' | 'scheme' | 'pressure'
+    'title' | 'scheme' | 'pressure' | 'recentContribution' | 'recentTarget'
   >
 }>()
 const emit = defineEmits<{ select: [id: SfActivityId] }>()

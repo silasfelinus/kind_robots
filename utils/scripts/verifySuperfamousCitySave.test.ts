@@ -74,9 +74,12 @@ for (const [version, seats] of [
   [8, 2],
   [8, 3],
   [8, 4],
+  [9, 2],
+  [9, 3],
+  [9, 4],
 ] as const) {
   const save = sfNewCitySave(432, seats, 2)
-  assert.equal(save.version, 8)
+  assert.equal(save.version, 9)
   assert.equal(
     sfParseCitySave(JSON.stringify(save))?.save.cpuDifficulty,
     'normal',

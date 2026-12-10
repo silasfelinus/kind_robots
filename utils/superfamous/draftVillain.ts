@@ -336,6 +336,13 @@ export function sfVillainView(state: SfVillainState) {
       : npc.scheme.plan,
     pressure: state.pressure,
     contribution: [...state.contribution],
+    ...(state.recentContribution
+      ? {
+          recentContribution: [...state.recentContribution],
+          recentTarget:
+            state.contribution.length * (2 + Math.floor(state.pressure / 2)),
+        }
+      : {}),
     incident: state.incident ? { ...state.incident } : null,
     incidentResult: state.incidentResult
       ? { ...state.incidentResult, event: { ...state.incidentResult.event } }

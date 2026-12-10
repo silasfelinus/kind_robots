@@ -1511,7 +1511,7 @@ console.log(
       resume,
     }) as BranchRun
     // The continue card ignores input for its first 20 ticks.
-    if (game.card) game.card.age = 20
+    if (game.card) (game.card as { age?: number }).age = 20
     pressA(game)
     assert.equal(game.act.id, source.id)
     game.card = null

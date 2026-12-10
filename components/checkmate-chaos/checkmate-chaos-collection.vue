@@ -132,7 +132,9 @@
         Daily quests reset at midnight Pacific; weekly quests reset Monday.
         Progress counts verified collection transactions.
       </p>
-      <div class="kr-scroll grid min-h-0 flex-1 content-start gap-2 overflow-y-auto">
+      <div
+        class="kr-scroll grid min-h-0 flex-1 content-start gap-2 overflow-y-auto"
+      >
         <article
           v-for="row in visibleQuests"
           :key="row.quest.id"
@@ -149,15 +151,28 @@
               class="btn btn-sm"
               :class="{ 'btn-primary': row.complete && !row.claimed }"
               :disabled="locked || !row.complete || row.claimed"
-              @click="collection.submit({ kind: 'claim-quest', questId: row.quest.id, period: row.period })"
+              @click="
+                collection.submit({
+                  kind: 'claim-quest',
+                  questId: row.quest.id,
+                  period: row.period,
+                })
+              "
             >
               {{ row.claimed ? 'Claimed' : '+' + row.coins + ' coins' }}
             </button>
           </div>
-          <progress class="progress progress-primary w-full" :value="row.progress" :max="row.quest.target" :aria-label="row.quest.title + ' progress'" />
+          <progress
+            class="progress progress-primary w-full"
+            :value="row.progress"
+            :max="row.quest.target"
+            :aria-label="row.quest.title + ' progress'"
+          />
           <p class="text-xs">{{ row.progress }} / {{ row.quest.target }}</p>
         </article>
-        <p v-if="!visibleQuests.length" class="text-sm">Sign in and load your collection to see quests.</p>
+        <p v-if="!visibleQuests.length" class="text-sm">
+          Sign in and load your collection to see quests.
+        </p>
       </div>
     </div>
     <template v-else-if="pane === 'collection'">
@@ -380,7 +395,11 @@ const props = defineProps<{
 const pane = ref(props.initialPane ?? 'collection')
 const cadences = ['daily', 'weekly', 'evergreen'] as const
 const questCadence = ref<(typeof cadences)[number]>('daily')
-const visibleQuests = computed(() => (collection.snapshot?.quests ?? []).filter((row) => row.cadence === questCadence.value))
+const visibleQuests = computed(() =>
+  (collection.snapshot?.quests ?? []).filter(
+    (row) => row.cadence === questCadence.value,
+  ),
+)
 watch(
   () => collection.revealRequestId,
   (id) => {

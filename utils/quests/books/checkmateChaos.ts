@@ -6,7 +6,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
   daily: [
     {
       id: 'daily-booster',
-      title: "Fresh Faces",
+      title: 'Fresh Faces',
       description: 'Open a booster.',
       metric: 'booster-opened',
       target: 1,
@@ -14,7 +14,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
     },
     {
       id: 'daily-discovery',
-      title: "New Arrival",
+      title: 'New Arrival',
       description: 'Discover one new card.',
       metric: 'card-discovered',
       target: 1,
@@ -22,7 +22,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
     },
     {
       id: 'daily-sale',
-      title: "Pawn Shop",
+      title: 'Pawn Shop',
       description: 'Sell two duplicate cards.',
       metric: 'duplicate-sold',
       target: 2,
@@ -32,7 +32,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
   weekly: [
     {
       id: 'weekly-booster',
-      title: "Card Caravan",
+      title: 'Card Caravan',
       description: 'Open three boosters.',
       metric: 'booster-opened',
       target: 3,
@@ -40,7 +40,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
     },
     {
       id: 'weekly-discovery',
-      title: "Curiosity Cabinet",
+      title: 'Curiosity Cabinet',
       description: 'Discover five new cards.',
       metric: 'card-discovered',
       target: 5,
@@ -48,7 +48,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
     },
     {
       id: 'weekly-sale',
-      title: "Trade Routes",
+      title: 'Trade Routes',
       description: 'Sell five duplicate cards.',
       metric: 'duplicate-sold',
       target: 5,
@@ -58,7 +58,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
   evergreen: [
     {
       id: 'ever-booster',
-      title: "Crack the Seal",
+      title: 'Crack the Seal',
       description: 'Open your first booster.',
       metric: 'booster-opened',
       target: 1,
@@ -66,7 +66,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
     },
     {
       id: 'ever-discovery',
-      title: "Curator",
+      title: 'Curator',
       description: 'Discover ten new cards.',
       metric: 'card-discovered',
       target: 10,
@@ -74,7 +74,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
     },
     {
       id: 'ever-sale',
-      title: "Trading Post",
+      title: 'Trading Post',
       description: 'Sell ten duplicate cards.',
       metric: 'duplicate-sold',
       target: 10,
@@ -82,7 +82,7 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
     },
     {
       id: 'ever-awards',
-      title: "Hall of Honors",
+      title: 'Hall of Honors',
       description: 'Claim four collection achievements.',
       metric: 'award-claimed',
       target: 4,

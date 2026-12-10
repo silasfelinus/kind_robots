@@ -1,8 +1,16 @@
 import { randomInt } from 'node:crypto'
 import { CHECKMATE_CHAOS_QUESTS } from '../../utils/quests/books/checkmateChaos'
-import { claimQuest, readQuestState, recordQuestMetric } from '../../utils/quests/engine'
+import {
+  claimQuest,
+  readQuestState,
+  recordQuestMetric,
+} from '../../utils/quests/engine'
 import type { QuestState } from '../../utils/quests/types'
-import { collectionQuestBoard, collectionQuestId, collectionQuestPeriod } from '../../utils/checkmateChaos/collectionQuests'
+import {
+  collectionQuestBoard,
+  collectionQuestId,
+  collectionQuestPeriod,
+} from '../../utils/checkmateChaos/collectionQuests'
 import {
   claimCollectionAward,
   collectionAward,
@@ -102,7 +110,11 @@ export function parseCollectionRequest(body: unknown): {
     case 'claim-quest':
       if (!collectionQuestId(cmd.questId) || !collectionQuestPeriod(cmd.period))
         return invalid('Unknown quest or period')
-      command = { kind: 'claim-quest', questId: cmd.questId, period: cmd.period }
+      command = {
+        kind: 'claim-quest',
+        questId: cmd.questId,
+        period: cmd.period,
+      }
       break
     case 'claim-award': {
       const award = collectionAward(cmd.awardId)
@@ -234,7 +246,12 @@ export async function executeCollectionCommand(
       receipt.cards = result.cards
       receipt.newCards = result.newCards
       quests = recordQuestMetric(quests, 'booster-opened', 1, now)
-      quests = recordQuestMetric(quests, 'card-discovered', result.newCards.filter(Boolean).length, now)
+      quests = recordQuestMetric(
+        quests,
+        'card-discovered',
+        result.newCards.filter(Boolean).length,
+        now,
+      )
     } else if (cmd.kind === 'claim-award') {
       const result = claimCollectionAward(
         state,
@@ -248,10 +265,17 @@ export async function executeCollectionCommand(
       quests = recordQuestMetric(quests, 'award-claimed', 1, now)
     } else if (cmd.kind === 'claim-quest') {
       const row = collectionQuestBoard(quests, now).find(
-        (entry) => entry.quest.id === cmd.questId && entry.period === cmd.period,
+        (entry) =>
+          entry.quest.id === cmd.questId && entry.period === cmd.period,
       )
-      if (!row || !row.complete || row.claimed) return invalid('Quest unavailable')
-      const result = claimQuest(CHECKMATE_CHAOS_QUESTS, quests, cmd.questId, now)
+      if (!row || !row.complete || row.claimed)
+        return invalid('Quest unavailable')
+      const result = claimQuest(
+        CHECKMATE_CHAOS_QUESTS,
+        quests,
+        cmd.questId,
+        now,
+      )
       if (!result.stars) return invalid('Quest unavailable')
       const coins = state.coins + row.coins
       const revision = state.revision + 1

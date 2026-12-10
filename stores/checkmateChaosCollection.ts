@@ -178,7 +178,8 @@ export const useCheckmateChaosCollectionStore = defineStore(
           message.value =
             request.command.kind === 'open'
               ? 'Booster opened.'
-              : request.command.kind === 'claim-award' || request.command.kind === 'claim-quest'
+              : request.command.kind === 'claim-award' ||
+                  request.command.kind === 'claim-quest'
                 ? 'Award claimed: +' +
                   (response.data.receipt.coins ?? 0) +
                   ' coins.'

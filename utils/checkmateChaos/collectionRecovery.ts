@@ -68,8 +68,19 @@ function parsePending(raw: string): PendingCollectionMutation {
     }
   }
   if (command.kind === 'open') return { ...common, command: { kind: 'open' } }
-  if (command.kind === 'claim-quest' && collectionQuestId(command.questId) && collectionQuestPeriod(command.period)) {
-    return { ...common, command: { kind: 'claim-quest', questId: command.questId, period: command.period } }
+  if (
+    command.kind === 'claim-quest' &&
+    collectionQuestId(command.questId) &&
+    collectionQuestPeriod(command.period)
+  ) {
+    return {
+      ...common,
+      command: {
+        kind: 'claim-quest',
+        questId: command.questId,
+        period: command.period,
+      },
+    }
   }
   if (command.kind === 'claim-award') {
     const award = collectionAward(command.awardId)

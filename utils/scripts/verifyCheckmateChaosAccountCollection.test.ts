@@ -153,14 +153,47 @@ async function verifyQuests() {
   const now = new Date('2026-12-09T20:00:00Z')
   const tomorrow = new Date('2026-12-10T20:00:00Z')
   const nextWeek = new Date('2026-12-14T20:00:00Z')
-  const claim = (requestId: string, expectedRevision: number, questId: string, period: string) =>
-    parseCollectionRequest({ requestId, expectedRevision, command: { kind: 'claim-quest', questId, period, coins: 100000 } })
+  const claim = (
+    requestId: string,
+    expectedRevision: number,
+    questId: string,
+    period: string,
+  ) =>
+    parseCollectionRequest({
+      requestId,
+      expectedRevision,
+      command: { kind: 'claim-quest', questId, period, coins: 100000 },
+    })
   const initial = await loadCollection(table, user)
   assert.equal(collectionView(initial, now).quests.length, 11)
-  await assert.rejects(executeCollectionCommand(table, user, claim('early', 0, 'daily-booster', '2026-12-09'), () => 0, now))
-  const opened = await executeCollectionCommand(table, user, parseCollectionRequest({ requestId: 'quest-pack', expectedRevision: 0, command: { kind: 'open' } }), () => 0, now)
-  assert.equal(opened.quests.find((row) => row.quest.id === 'daily-booster')?.progress, 1)
-  assert.equal(opened.quests.find((row) => row.quest.id === 'daily-discovery')?.progress, 1)
+  await assert.rejects(
+    executeCollectionCommand(
+      table,
+      user,
+      claim('early', 0, 'daily-booster', '2026-12-09'),
+      () => 0,
+      now,
+    ),
+  )
+  const opened = await executeCollectionCommand(
+    table,
+    user,
+    parseCollectionRequest({
+      requestId: 'quest-pack',
+      expectedRevision: 0,
+      command: { kind: 'open' },
+    }),
+    () => 0,
+    now,
+  )
+  assert.equal(
+    opened.quests.find((row) => row.quest.id === 'daily-booster')?.progress,
+    1,
+  )
+  assert.equal(
+    opened.quests.find((row) => row.quest.id === 'daily-discovery')?.progress,
+    1,
+  )
   const input = claim('daily-reward', 1, 'daily-booster', '2026-12-09')
   const [one, two] = await Promise.all([
     executeCollectionCommand(table, user, input, () => 0, now),
@@ -169,23 +202,86 @@ async function verifyQuests() {
   assert.deepEqual(one.receipt, two.receipt)
   assert.equal(one.state.coins, 10)
   assert.equal(one.state.revision, 2)
-  assert.equal(one.quests.find((row) => row.quest.id === 'daily-booster')?.claimed, true)
-  await assert.rejects(executeCollectionCommand(table, user, claim('duplicate-quest', 2, 'daily-booster', '2026-12-09'), () => 0, now))
-  const tomorrowRows = collectionView(await loadCollection(table, user), tomorrow).quests
-  assert.equal(tomorrowRows.find((row) => row.quest.id === 'daily-booster')?.progress, 0)
-  assert.equal(tomorrowRows.find((row) => row.quest.id === 'weekly-booster')?.progress, 1)
-  assert.equal(tomorrowRows.find((row) => row.quest.id === 'ever-booster')?.progress, 1)
-  await assert.rejects(executeCollectionCommand(table, user, claim('expired-quest', 2, 'daily-booster', '2026-12-09'), () => 0, tomorrow))
-  const replay = await executeCollectionCommand(table, user, input, () => 0, tomorrow)
+  assert.equal(
+    one.quests.find((row) => row.quest.id === 'daily-booster')?.claimed,
+    true,
+  )
+  await assert.rejects(
+    executeCollectionCommand(
+      table,
+      user,
+      claim('duplicate-quest', 2, 'daily-booster', '2026-12-09'),
+      () => 0,
+      now,
+    ),
+  )
+  const tomorrowRows = collectionView(
+    await loadCollection(table, user),
+    tomorrow,
+  ).quests
+  assert.equal(
+    tomorrowRows.find((row) => row.quest.id === 'daily-booster')?.progress,
+    0,
+  )
+  assert.equal(
+    tomorrowRows.find((row) => row.quest.id === 'weekly-booster')?.progress,
+    1,
+  )
+  assert.equal(
+    tomorrowRows.find((row) => row.quest.id === 'ever-booster')?.progress,
+    1,
+  )
+  await assert.rejects(
+    executeCollectionCommand(
+      table,
+      user,
+      claim('expired-quest', 2, 'daily-booster', '2026-12-09'),
+      () => 0,
+      tomorrow,
+    ),
+  )
+  const replay = await executeCollectionCommand(
+    table,
+    user,
+    input,
+    () => 0,
+    tomorrow,
+  )
   assert.deepEqual(replay.receipt, one.receipt)
   assert.equal(replay.state.coins, 10)
-  const nextWeekRows = collectionView(await loadCollection(table, user), nextWeek).quests
-  assert.equal(nextWeekRows.find((row) => row.quest.id === 'weekly-booster')?.progress, 0)
-  assert.equal(nextWeekRows.find((row) => row.quest.id === 'ever-booster')?.progress, 1)
-  await assert.rejects(executeCollectionCommand(table, user + 1, claim('foreign', 0, 'ever-booster', 'evergreen'), () => 0, now))
-  const evergreen = await executeCollectionCommand(table, user, claim('ever-reward', 2, 'ever-booster', 'evergreen'), () => 0, nextWeek)
+  const nextWeekRows = collectionView(
+    await loadCollection(table, user),
+    nextWeek,
+  ).quests
+  assert.equal(
+    nextWeekRows.find((row) => row.quest.id === 'weekly-booster')?.progress,
+    0,
+  )
+  assert.equal(
+    nextWeekRows.find((row) => row.quest.id === 'ever-booster')?.progress,
+    1,
+  )
+  await assert.rejects(
+    executeCollectionCommand(
+      table,
+      user + 1,
+      claim('foreign', 0, 'ever-booster', 'evergreen'),
+      () => 0,
+      now,
+    ),
+  )
+  const evergreen = await executeCollectionCommand(
+    table,
+    user,
+    claim('ever-reward', 2, 'ever-booster', 'evergreen'),
+    () => 0,
+    nextWeek,
+  )
   assert.equal(evergreen.state.coins, 20)
-  assert.equal(evergreen.quests.find((row) => row.quest.id === 'ever-booster')?.claimed, true)
+  assert.equal(
+    evergreen.quests.find((row) => row.quest.id === 'ever-booster')?.claimed,
+    true,
+  )
 }
 
 async function verify() {

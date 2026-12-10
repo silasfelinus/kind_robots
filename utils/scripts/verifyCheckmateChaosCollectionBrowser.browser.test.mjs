@@ -301,11 +301,17 @@ try {
       await quests.waitFor()
       assert.equal(await quests.locator('article').count(), 3)
       const daily = page.getByTestId('chaos-quest-daily-booster')
-      await daily.getByRole('button', { name: '+10 coins', exact: true }).click()
-      await daily.getByRole('button', { name: 'Claimed', exact: true }).waitFor()
+      await daily
+        .getByRole('button', { name: '+10 coins', exact: true })
+        .click()
+      await daily
+        .getByRole('button', { name: 'Claimed', exact: true })
+        .waitFor()
       await quests.getByRole('button', { name: 'Weekly', exact: true }).click()
       assert.equal(await quests.locator('article').count(), 3)
-      await quests.getByRole('button', { name: 'Evergreen', exact: true }).click()
+      await quests
+        .getByRole('button', { name: 'Evergreen', exact: true })
+        .click()
       assert.equal(await quests.locator('article').count(), 5)
       await page.getByRole('button', { name: 'Packs', exact: true }).click()
       assert.equal(await reveal.locator('article').count(), 5)

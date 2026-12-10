@@ -8198,10 +8198,84 @@ export const STRONGMAN_FINALE = {
     ],
     gulls: [626, 648],
   },
-  gate: { golems: [668, 684], goal: 700 },
-  cols: 706,
+  gate: { golems: [1268, 1284], goal: 1300 },
+  cols: 1306,
 } as const
 const STRONGMAN_COLS = STRONGMAN_FINALE.cols
+/**
+ * The sideshow encore: five more authored acts between the Ferris Steps and
+ * the closing gate, so the full course plays at medium expert pacing. The
+ * Carousel Rise climbs painted-horse steps under a ring of prize ledges;
+ * Dunk Tank Row hops open tanks past a patrolling golem; the Tightrope
+ * Trestles cross narrow pillars over the void under circling gulls, past the
+ * third checkpoint; the Calliope Belts run both ways under fresh boots; and
+ * the Coconut Shy hops stall roofs over its pits past scuttling crabs.
+ */
+export const STRONGMAN_SIDESHOW_START = 662
+export const STRONGMAN_SIDESHOW_ACT_WIDTH = 120
+export const STRONGMAN_SIDESHOW = [
+  {
+    name: 'Carousel Rise',
+    steps: [
+      { from: 14, to: 21, top: 19 },
+      { from: 22, to: 29, top: 17 },
+      { from: 30, to: 37, top: 15 },
+      { from: 38, to: 45, top: 17 },
+      { from: 46, to: 53, top: 19 },
+      { from: 70, to: 77, top: 19 },
+      { from: 78, to: 85, top: 17 },
+      { from: 86, to: 93, top: 19 },
+    ],
+    ledges: [{ from: 31, to: 36, row: 10 }],
+    crabs: [60, 104],
+  },
+  {
+    name: 'Dunk Tank Row',
+    pits: [
+      { from: 12, to: 14 },
+      { from: 32, to: 34 },
+      { from: 52, to: 54 },
+      { from: 72, to: 74 },
+      { from: 92, to: 94 },
+    ],
+    golems: [42, 82],
+  },
+  {
+    name: 'Tightrope Trestles',
+    checkpoint: 4,
+    pillars: { from: 14, to: 103, top: 17, width: 4, gap: 3 },
+    gulls: [36, 70],
+  },
+  {
+    name: 'Calliope Belts',
+    boots: 6,
+    belts: [
+      { from: 12, to: 35, dir: '>' },
+      { from: 42, to: 65, dir: '<' },
+      { from: 72, to: 95, dir: '>' },
+    ],
+    golems: [38, 68, 100],
+  },
+  {
+    name: 'Coconut Shy',
+    pits: [
+      { from: 16, to: 18 },
+      { from: 40, to: 42 },
+      { from: 64, to: 66 },
+      { from: 88, to: 90 },
+    ],
+    stalls: [
+      { from: 22, to: 27, roof: 16 },
+      { from: 46, to: 51, roof: 16 },
+      { from: 70, to: 75, roof: 16 },
+    ],
+    golems: [],
+    crabs: [32, 56, 80, 104],
+  },
+] as const
+export const STRONGMAN_SIDESHOW_END =
+  STRONGMAN_SIDESHOW_START +
+  STRONGMAN_SIDESHOW.length * STRONGMAN_SIDESHOW_ACT_WIDTH
 
 function strongmanRows(): string[] {
   const grid: string[][] = Array.from({ length: 24 }, (_, row) =>
@@ -8315,6 +8389,69 @@ function strongmanRows(): string[] {
     for (let col = car.from; col <= car.to; col++) put(col, car.row - 1, 'o')
   }
   for (const col of ferris.gulls) put(col, 8, 'u')
+  STRONGMAN_SIDESHOW.forEach((act, index) => {
+    const base = STRONGMAN_SIDESHOW_START + index * STRONGMAN_SIDESHOW_ACT_WIDTH
+    const end = base + STRONGMAN_SIDESHOW_ACT_WIDTH
+    if ('steps' in act) {
+      for (const step of act.steps) {
+        fill(base + step.from, base + step.to, step.top, 20, '#')
+        put(base + step.from + 3, step.top - 2, 'o')
+      }
+      for (const ledge of act.ledges) {
+        fill(base + ledge.from, base + ledge.to, ledge.row, ledge.row, '=')
+        for (let col = ledge.from; col <= ledge.to; col++)
+          put(base + col, ledge.row - 1, 'o')
+      }
+      for (const col of act.crabs) put(base + col, 20, 'k')
+    }
+    if ('pits' in act) {
+      for (const pit of act.pits) {
+        fill(base + pit.from, base + pit.to, STRONGMAN_FLOOR, 23, '.')
+        put(base + pit.from + 1, 17, 'o')
+      }
+      for (const col of act.golems) put(base + col, 20, 'j')
+      if ('stalls' in act) {
+        for (const stall of act.stalls) {
+          fill(base + stall.from, base + stall.to, stall.roof, stall.roof, 'B')
+          for (let col = stall.from + 1; col < stall.to; col += 2)
+            put(base + col, stall.roof - 1, 'o')
+        }
+        for (const col of act.crabs) put(base + col, 20, 'k')
+      }
+    }
+    if ('pillars' in act) {
+      const p = act.pillars
+      put(base + act.checkpoint, 20, 'K')
+      fill(base + p.from, base + p.to, STRONGMAN_FLOOR, 23, '.')
+      for (
+        let col = p.from;
+        col + p.width - 1 <= p.to;
+        col += p.width + p.gap
+      ) {
+        fill(base + col, base + col + p.width - 1, p.top, 23, '#')
+        put(base + col + 1, p.top - 2, 'o')
+      }
+      // The trestles land on a pillar flush with the far platform.
+      fill(base + p.to - p.width + 1, base + p.to, p.top, 23, '#')
+      fill(base + p.to + 1, end - 1, p.top, 20, '#')
+      for (const col of act.gulls) put(base + col, 8, 'u')
+    }
+    if ('belts' in act) {
+      put(base + act.boots, 20, '5')
+      for (const belt of act.belts) {
+        fill(
+          base + belt.from,
+          base + belt.to,
+          STRONGMAN_FLOOR,
+          STRONGMAN_FLOOR,
+          belt.dir,
+        )
+        for (let col = belt.from + 4; col <= belt.to - 4; col += 5)
+          put(base + col, 18, 'o')
+      }
+      for (const col of act.golems) put(base + col, 20, 'j')
+    }
+  })
   for (const col of finale.gate.golems) put(col, 20, 'j')
   put(finale.gate.goal, 20, 'G')
   return grid.map((line) => line.join(''))

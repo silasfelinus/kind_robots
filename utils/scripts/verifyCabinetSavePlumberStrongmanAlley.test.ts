@@ -27,6 +27,10 @@ import {
   STRONGMAN_NODE_ID,
   STRONGMAN_PRACTICE_STRIKER,
   STRONGMAN_SEESAW,
+  STRONGMAN_SIDESHOW,
+  STRONGMAN_SIDESHOW_ACT_WIDTH,
+  STRONGMAN_SIDESHOW_END,
+  STRONGMAN_SIDESHOW_START,
   STRONGMAN_STAGE,
   STRONGMAN_STRIKER,
   STRONGMAN_TENT,
@@ -75,11 +79,11 @@ const count = (kind: string) =>
   stage.spawns.filter((spawn) => spawn.kind === kind).length
 assert.equal(count('goal'), 1)
 assert.equal(count('gear'), 1)
-assert.equal(count('checkpoint'), 2)
+assert.equal(count('checkpoint'), 3)
 assert.equal(
   count('power-ballast'),
-  6,
-  'boots at the midway, the Big Top, past the tent and before the seesaw',
+  7,
+  'boots at the midway, the Big Top, past the tent, before the seesaw, the Barker, the Funhouse and the Calliope Belts',
 )
 assert.equal(def.seesaws?.length, 1)
 {
@@ -499,6 +503,85 @@ function catapult(level: StageDef) {
   assert.equal(run.deaths, 0, 'over the Ferris Steps to the gate')
 }
 
+// 9. The sideshow encore: five authored acts between the Ferris Steps and
+//    the gate. Carousel steps climb and fall, the dunk tanks and the
+//    trestle gaps open to the void, the trestles hold the third checkpoint,
+//    the Calliope Belts run both ways under fresh boots, and the Coconut Shy
+//    hops stall roofs over its pits. The pilot plays
+//    the whole encore with real frames, without a death.
+{
+  const finale = STRONGMAN_FINALE
+  const ferrisEnd = finale.ferris.steps[finale.ferris.steps.length - 1]!.to
+  assert.ok(
+    STRONGMAN_SIDESHOW_START > ferrisEnd,
+    'the encore follows the wheel',
+  )
+  assert.ok(
+    STRONGMAN_SIDESHOW_END < finale.gate.golems[0],
+    'the encore ends before the gate',
+  )
+  assert.equal(
+    new Set(STRONGMAN_SIDESHOW.map((act) => act.name)).size,
+    STRONGMAN_SIDESHOW.length,
+    'every encore act is distinct',
+  )
+  const base = (index: number) =>
+    STRONGMAN_SIDESHOW_START + index * STRONGMAN_SIDESHOW_ACT_WIDTH
+  STRONGMAN_SIDESHOW.forEach((act, index) => {
+    if ('steps' in act) {
+      const tops = act.steps.map((step) => step.top)
+      assert.ok(Math.min(...tops) <= 15, 'the carousel climbs')
+      for (const step of act.steps)
+        assert.ok(at(base(index) + step.from, step.top), 'a carousel step')
+    }
+    if ('pits' in act)
+      for (const pit of act.pits)
+        for (let row = 21; row < 24; row++)
+          assert.equal(at(base(index) + pit.from + 1, row), 0, 'a dunk tank')
+    if ('pillars' in act) {
+      const p = act.pillars
+      const gap = base(index) + p.from + p.width
+      for (let row = p.top; row < 24; row++)
+        assert.equal(at(gap, row), 0, 'a trestle gap is open to the void')
+      assert.ok(at(base(index) + p.from, p.top), 'a trestle pillar')
+    }
+    if ('belts' in act) {
+      const dirs = act.belts.map((belt) => belt.dir)
+      assert.ok(dirs.includes('<') && dirs.includes('>'), 'calliope belts')
+    }
+  })
+  const checkpoints = stage.spawns.filter(
+    (spawn) => spawn.kind === 'checkpoint',
+  )
+  const trestles = STRONGMAN_SIDESHOW.findIndex((act) => 'pillars' in act)
+  const trestleAct = STRONGMAN_SIDESHOW[trestles]!
+  assert.ok('checkpoint' in trestleAct)
+  assert.equal(
+    checkpoints[2]!.col,
+    base(trestles) + trestleAct.checkpoint,
+    'the third checkpoint stands at the trestles',
+  )
+
+  const run = freshRun()
+  pilotUntil(run, () => heroCol(run) >= STRONGMAN_SIDESHOW_START)
+  const deaths = run.deaths
+  const tokens = run.tokens
+  pilotUntil(
+    run,
+    () => heroCol(run) >= base(trestles) + trestleAct.checkpoint + 2,
+  )
+  assert.ok(
+    Math.abs(
+      run.checkpoint.x / TILE - (base(trestles) + trestleAct.checkpoint),
+    ) < 2,
+    'the trestle checkpoint is live',
+  )
+  pilotUntil(run, () => heroCol(run) >= STRONGMAN_SIDESHOW_END)
+  assert.equal(run.mode, 'play')
+  assert.equal(run.deaths, deaths, 'the pilot plays the encore unhurt')
+  assert.ok(run.tokens > tokens, 'encore tokens collected')
+}
+
 // 7. Map entry and a full clear: A on node 4-2 opens the course; the
 //    predictive pilot plays it through to the goal valve with real frames.
 {
@@ -535,8 +618,8 @@ function catapult(level: StageDef) {
   assert.ok(run.cleared.includes(def.code), 'Strongman Alley cleared')
   assert.equal(run.deaths, 0, 'the expert route clears without a death')
   assert.ok(
-    ticks >= 60 * 60,
-    `the full course takes at least a minute on the expert route (${ticks} ticks)`,
+    ticks >= 60 * 115 && ticks <= 60 * 205,
+    `the full course plays at medium expert pacing, 115-205 s (${ticks} ticks)`,
   )
   console.log(
     `Strongman Alley expert route: ${(ticks / 60).toFixed(2)} s, ${stage.cols} columns`,

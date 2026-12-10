@@ -47,8 +47,7 @@ function attempt(seed: number, onlyIndex?: number) {
   // The continuous witness does not call startAct; it earns every transition.
   if (onlyIndex !== undefined) game.startAct(onlyIndex)
   const target = onlyIndex === undefined ? null : ACTS[onlyIndex]!
-  const maxTicks =
-    FPS * (target ? target.seconds * 2 + 240 : MAX_SECONDS)
+  const maxTicks = FPS * (target ? target.seconds * 2 + 240 : MAX_SECONDS)
   const splits: Split[] = []
   let elapsed = 0
   let lastSplitTick = 0

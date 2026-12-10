@@ -58,7 +58,10 @@ export const SF_EXPERIMENT_VARIANTS = [
   { id: 'one-threat-per-seat', rules: { neglectMode: 'pool-per-seat' } },
   { id: 'focused-threat-pool', rules: { neglectMode: 'pool-focus' } },
   { id: 'persistent-doom', rules: { persistentDoom: true } },
-  { id: 'focused-persistent-doom', rules: { neglectMode: 'pool-focus', persistentDoom: true } },
+  {
+    id: 'focused-persistent-doom',
+    rules: { neglectMode: 'pool-focus', persistentDoom: true },
+  },
   { id: 'earned-growth', rules: { earnedGrowth: true } },
   { id: 'training-fame', rules: { trainingFame: true } },
   { id: 'finale-target-four', rules: { finaleTarget: 4 } },

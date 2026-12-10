@@ -212,8 +212,12 @@ export function sfNewDraftMatch(
     ![2, 3, 4].includes(rules.maxLocations) ||
     (rules.capacityMode !== undefined &&
       !['single', 'double-four'].includes(rules.capacityMode)) ||
-    (rules.neglectMode !== undefined && !['per-seat', 'pool-two', 'pool-per-seat', 'pool-focus'].includes(rules.neglectMode)) ||
-    (rules.persistentDoom !== undefined && typeof rules.persistentDoom !== 'boolean') ||
+    (rules.neglectMode !== undefined &&
+      !['per-seat', 'pool-two', 'pool-per-seat', 'pool-focus'].includes(
+        rules.neglectMode,
+      )) ||
+    (rules.persistentDoom !== undefined &&
+      typeof rules.persistentDoom !== 'boolean') ||
     !['villain', 'seeded'].includes(rules.tieRule) ||
     (rules.finaleTarget !== undefined &&
       ![4, 6].includes(rules.finaleTarget)) ||

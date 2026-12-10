@@ -266,7 +266,14 @@ export function sfCityResolve(game: SfCityGame): boolean {
   if (!sfResolveDraftRound(match, sfVillainCounters(villain))) return false
   sfResolveRelationships(match, game.relationships)
   game.news.push(sfNewsEdition(match))
-  if (!sfRecordVillainRound(villain, match.round, match.outcomes, match.rules.persistentDoom))
+  if (
+    !sfRecordVillainRound(
+      villain,
+      match.round,
+      match.outcomes,
+      match.rules.persistentDoom,
+    )
+  )
     throw new Error('Villain round out of sync')
   return true
 }
@@ -398,7 +405,12 @@ export function sfCityCommand(
       )
         return false
       return sfSettleDraftReward(match, cmd.rewardId, (_reward, staged) => {
-        const result = sfChooseVillainReward(villain, seat, cmd.choice, match.rules.persistentDoom)
+        const result = sfChooseVillainReward(
+          villain,
+          seat,
+          cmd.choice,
+          match.rules.persistentDoom,
+        )
         if (!result) return false
         staged.renown += result.renown
         staged.morality = Math.max(

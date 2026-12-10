@@ -230,7 +230,11 @@ export function sfRecordVillainRound(
     Math.min(
       8,
       state.pressure +
-        (persistentDoom ? Math.min(3, occupied + Math.floor(unattended / 2)) : occupied > 0 ? 1 : 0) +
+        (persistentDoom
+          ? Math.min(3, occupied + Math.floor(unattended / 2))
+          : occupied > 0
+            ? 1
+            : 0) +
         extraPressure +
         twistPressure +
         (state.incidentResult?.pressureDelta ?? 0) -
@@ -253,7 +257,10 @@ export function sfChooseVillainReward(
   if (!offer) return null
   offer.choice = choice
   state.contribution[seat]! += 2
-  state.pressure = Math.max(0, state.pressure - (persistentDoom && choice === 'hijack' ? 0 : 1))
+  state.pressure = Math.max(
+    0,
+    state.pressure - (persistentDoom && choice === 'hijack' ? 0 : 1),
+  )
   return { renown: 1, morality: choice === 'foil' ? 1 : -1 }
 }
 

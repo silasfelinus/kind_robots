@@ -365,19 +365,36 @@ export function sfResolveActivityBoard(
   // Allocate a fixed pool only to unvisited, available lanes. Rotate ties
   // by round so the board order does not confer a permanent preference.
   const poolMode = experiment.neglectMode
-  const pool = poolMode === 'pool-two' ? 2 : poolMode === 'pool-per-seat' || poolMode === 'pool-focus' ? seats : null
+  const pool =
+    poolMode === 'pool-two'
+      ? 2
+      : poolMode === 'pool-per-seat' || poolMode === 'pool-focus'
+        ? seats
+        : null
   const allocation: Partial<Record<SfActivityId, number>> = {}
   if (pool !== null) {
-    const neglected = SF_ACTIVITY_BOARD.filter(({ id }) => !board[id].destroyed && !(entries[id]?.length))
-      .map(({ id }) => id)
+    const neglected = SF_ACTIVITY_BOARD.filter(
+      ({ id }) => !board[id].destroyed && !entries[id]?.length,
+    ).map(({ id }) => id)
     const order = SF_ACTIVITY_BOARD.map(({ id }) => id)
-    const rotation = (id: SfActivityId) => (order.indexOf(id) + order.length - ((round - 1) % order.length)) % order.length
+    const rotation = (id: SfActivityId) =>
+      (order.indexOf(id) + order.length - ((round - 1) % order.length)) %
+      order.length
     for (let token = 0; token < pool; token++) {
-      const eligible = neglected.filter((id) => board[id].count + (allocation[id] ?? 0) < SF_COLLAPSE_AT)
+      const eligible = neglected.filter(
+        (id) => board[id].count + (allocation[id] ?? 0) < SF_COLLAPSE_AT,
+      )
       if (!eligible.length) break
       eligible.sort((a, b) => {
-        const difference = board[a].count + (allocation[a] ?? 0) - board[b].count - (allocation[b] ?? 0)
-        return (poolMode === 'pool-focus' ? -difference : difference) || rotation(a) - rotation(b)
+        const difference =
+          board[a].count +
+          (allocation[a] ?? 0) -
+          board[b].count -
+          (allocation[b] ?? 0)
+        return (
+          (poolMode === 'pool-focus' ? -difference : difference) ||
+          rotation(a) - rotation(b)
+        )
       })
       const target = eligible[0]!
       allocation[target] = (allocation[target] ?? 0) + 1

@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/space-couch-art-delivery.yml'
       - 'utils/scripts/auditSpaceCouchCardDelivery.ts'
+      - 'utils/scripts/auditSpaceCouchLiveBoard.ts'
+      - 'components/game-of-captains/space-couch-expedition-board.vue'
       - 'utils/gameOfCaptains/multiplayer/expeditionCatalog.ts'
       - 'utils/gameOfCaptains/multiplayer/expeditionPaintings.ts'
       - 'server/api/game-of-captains/**'
@@ -34,3 +36,37 @@ jobs:
           CYPRESS_INSTALL_BINARY: '0'
       - name: Decode every live Grand Tour card
         run: npx --no-install tsx utils/scripts/auditSpaceCouchCardDelivery.ts
+
+  # The bytes decoding is not enough: on 2026-12-08 every destination card
+  # decoded yet rendered blank (painted behind the card background). This
+  # job plays seeded Grand Tour saves on the live site until every destination
+  # card has been dealt, and fails any card whose painting is not visible.
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Give the scheduled deploy time to pick up this push
+        if: github.event_name == 'push'
+        run: sleep 900
+      - name: Every live Grand Tour destination card is visibly painted
+        run: npx --no-install tsx utils/scripts/auditSpaceCouchLiveBoard.ts
+      - name: Preserve the reported-seed screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: space-couch-live-board
+          path: test-results/space-couch-live-board/
+          if-no-files-found: ignore
+          retention-days: 7

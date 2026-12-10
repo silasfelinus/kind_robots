@@ -263,7 +263,7 @@ export const DEEPHEART_ACHIEVEMENTS: GameAchievementDef[] = [
     subtleHint: 'Carry your own lantern through a crowded deep.',
     icon: 'kind-icon:dungeon',
     rule: { kind: 'event' },
-    artImageId: 273880,
+    artImageId: 288429,
     artPrompt: `An empty dungeon throne in a cavern of embers. ${STYLE}`,
   },
   {
@@ -276,7 +276,7 @@ export const DEEPHEART_ACHIEVEMENTS: GameAchievementDef[] = [
     subtleHint: 'A sharp deck outlasts a sharp sword.',
     icon: 'kind-icon:swords',
     rule: { kind: 'event' },
-    artImageId: 273877,
+    artImageId: 288426,
     artPrompt: `Two delvers standing back to back in a dungeon corridor. ${STYLE}`,
   },
   {

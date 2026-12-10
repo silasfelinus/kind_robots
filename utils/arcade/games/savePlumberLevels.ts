@@ -8018,7 +8018,6 @@ export const LAMPLIGHT_RAPIDS: StageDef = {
 // Gen-2 node 4-2 is a new fairground course (GEN2-WORLDS.md 4-2), distinct
 // from the Gen-1 stage code 4-2 (Cottongear Coaster, now node 4-3).
 export const STRONGMAN_NODE_ID = '4-2'
-const STRONGMAN_COLS = 340
 const STRONGMAN_FLOOR = 21
 /** Ballast Boots wait on the midway's first stall. */
 export const STRONGMAN_BOOTS = { col: 12, row: 20 } as const
@@ -8111,6 +8110,81 @@ export const STRONGMAN_BIG_TOP = {
   pearl: { col: 187, row: STRONGMAN_FLOOR },
 } as const
 const STRONGMAN_GOLEMS = [78, 222, 240, 262] as const
+/**
+ * The fairground finale: four authored acts east of the golem catapult that
+ * carry the course to its full length. Ring-Toss Row hops stall roofs over
+ * sawdust pits; the Barker Belts run both ways under ballast-proof boots;
+ * the Funhouse floor's cracked boards drop a booted heroine into a mirror
+ * hall of tokens with a one-way hatch back up, past a second checkpoint;
+ * the Ferris Steps climb and fall to the closing gate.
+ */
+export const STRONGMAN_FINALE = {
+  start: 330,
+  ringToss: {
+    pits: [
+      { from: 344, to: 346 },
+      { from: 362, to: 364 },
+      { from: 380, to: 382 },
+      { from: 398, to: 400 },
+    ],
+    stalls: [
+      { from: 350, to: 355, roof: 16 },
+      { from: 368, to: 373, roof: 16 },
+      { from: 386, to: 391, roof: 16 },
+    ],
+    crabs: [358, 376, 394],
+  },
+  barker: {
+    boots: 410,
+    belts: [
+      { from: 416, to: 439, dir: '<' },
+      { from: 446, to: 469, dir: '>' },
+      { from: 476, to: 499, dir: '<' },
+    ],
+    golems: [442, 472, 503],
+  },
+  funhouse: {
+    checkpoint: 512,
+    boots: 518,
+    steps: [
+      { from: 522, to: 523, top: 19 },
+      { from: 525, to: 526, top: 17 },
+    ],
+    left: 528,
+    right: 600,
+    deck: 15,
+    cracked: [540, 541, 542],
+    hall: { from: 530, to: 598, top: 16, bottom: 20 },
+    stairs: [
+      { from: 588, to: 589, top: 20 },
+      { from: 591, to: 592, top: 19 },
+    ],
+    hatch: [590, 591, 592, 593, 594],
+    exit: [
+      { from: 601, to: 602, top: 17 },
+      { from: 603, to: 604, top: 19 },
+    ],
+  },
+  ferris: {
+    steps: [
+      { from: 616, to: 621, top: 19 },
+      { from: 622, to: 627, top: 17 },
+      { from: 628, to: 633, top: 15 },
+      { from: 634, to: 639, top: 13 },
+      { from: 640, to: 645, top: 15 },
+      { from: 646, to: 651, top: 17 },
+      { from: 652, to: 657, top: 19 },
+    ],
+    gondolas: [
+      { from: 629, to: 632, row: 9 },
+      { from: 641, to: 644, row: 9 },
+    ],
+    gulls: [626, 648],
+  },
+  gate: { golems: [668, 684], goal: 700 },
+  cols: 706,
+} as const
+const STRONGMAN_COLS = STRONGMAN_FINALE.cols
 
 function strongmanRows(): string[] {
   const grid: string[][] = Array.from({ length: 24 }, (_, row) =>
@@ -8181,7 +8255,51 @@ function strongmanRows(): string[] {
   put(2, 20, '@')
   put(STRONGMAN_BOOTS.col, STRONGMAN_BOOTS.row, '5')
   put(STRONGMAN_TENT_BOOTS.col, STRONGMAN_TENT_BOOTS.row, '5')
-  put(STRONGMAN_COLS - 5, 20, 'G')
+  const finale = STRONGMAN_FINALE
+  const ring = finale.ringToss
+  for (const pit of ring.pits) fill(pit.from, pit.to, STRONGMAN_FLOOR, 23, '.')
+  for (const stall of ring.stalls) {
+    fill(stall.from, stall.to, stall.roof, stall.roof, 'B')
+    for (let col = stall.from + 1; col < stall.to; col += 2)
+      put(col, stall.roof - 1, 'o')
+  }
+  for (const col of ring.crabs) put(col, 20, 'k')
+  const barker = finale.barker
+  put(barker.boots, 20, '5')
+  for (const belt of barker.belts) {
+    fill(belt.from, belt.to, STRONGMAN_FLOOR, STRONGMAN_FLOOR, belt.dir)
+    for (let col = belt.from + 4; col <= belt.to - 4; col += 5)
+      put(col, 18, 'o')
+  }
+  for (const col of barker.golems) put(col, 20, 'j')
+  const fun = finale.funhouse
+  put(fun.checkpoint, 20, 'K')
+  put(fun.boots, 20, '5')
+  for (const step of fun.steps) fill(step.from, step.to, step.top, 20, '#')
+  fill(fun.left, fun.right, fun.deck, 20, '#')
+  fill(fun.hall.from, fun.hall.to, fun.hall.top, fun.hall.bottom, '.')
+  for (const stair of fun.stairs)
+    fill(stair.from, stair.to, stair.top, fun.hall.bottom, '#')
+  for (const col of fun.cracked) put(col, fun.deck, 'c')
+  for (const col of fun.hatch) put(col, fun.deck, '=')
+  for (let col = fun.hall.from + 2; col < fun.stairs[0].from; col += 3)
+    put(col, 19, 'o')
+  put(566, 20, '+')
+  for (const step of fun.exit) fill(step.from, step.to, step.top, 20, '#')
+  for (let col = fun.left + 2; col <= fun.right - 2; col += 8)
+    put(col, fun.deck - 2, 'o')
+  const ferris = finale.ferris
+  for (const step of ferris.steps) {
+    fill(step.from, step.to, step.top, 20, '#')
+    put(step.from + 3, step.top - 2, 'o')
+  }
+  for (const car of ferris.gondolas) {
+    fill(car.from, car.to, car.row, car.row, '=')
+    for (let col = car.from; col <= car.to; col++) put(col, car.row - 1, 'o')
+  }
+  for (const col of ferris.gulls) put(col, 8, 'u')
+  for (const col of finale.gate.golems) put(col, 20, 'j')
+  put(finale.gate.goal, 20, 'G')
   return grid.map((line) => line.join(''))
 }
 

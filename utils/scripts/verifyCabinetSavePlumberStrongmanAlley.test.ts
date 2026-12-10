@@ -23,6 +23,7 @@ import {
   STRONGMAN_BELTS,
   STRONGMAN_BIG_TOP,
   STRONGMAN_BOOTS,
+  STRONGMAN_FINALE,
   STRONGMAN_NODE_ID,
   STRONGMAN_PRACTICE_STRIKER,
   STRONGMAN_SEESAW,
@@ -74,10 +75,10 @@ const count = (kind: string) =>
   stage.spawns.filter((spawn) => spawn.kind === kind).length
 assert.equal(count('goal'), 1)
 assert.equal(count('gear'), 1)
-assert.equal(count('checkpoint'), 1)
+assert.equal(count('checkpoint'), 2)
 assert.equal(
   count('power-ballast'),
-  4,
+  6,
   'boots at the midway, the Big Top, past the tent and before the seesaw',
 )
 assert.equal(def.seesaws?.length, 1)
@@ -435,6 +436,69 @@ function catapult(level: StageDef) {
   assert.equal(run.mode, 'play')
 }
 
+// 8. The fairground finale: Ring-Toss pits are open to the void under the
+//    stall roofs, the Barker Belts run both ways, the Funhouse slam drops a
+//    booted heroine into the mirror hall and its hatch lets her back up, and
+//    the Funhouse checkpoint is the second one she touches.
+{
+  const finale = STRONGMAN_FINALE
+  assert.ok(finale.start > STRONGMAN_SEESAW.pivot + STRONGMAN_SEESAW.arm)
+  assert.equal(stage.cols, finale.cols)
+  for (const pit of finale.ringToss.pits)
+    for (let col = pit.from; col <= pit.to; col++)
+      for (let row = 21; row < 24; row++)
+        assert.equal(at(col, row), 0, 'a sawdust pit is open')
+  for (const stall of finale.ringToss.stalls)
+    for (let col = stall.from; col <= stall.to; col++)
+      assert.ok(at(col, stall.roof), 'a stall roof to hop')
+  const dirs = finale.barker.belts.map((belt) => belt.dir)
+  assert.ok(dirs.includes('<') && dirs.includes('>'), 'belts run both ways')
+  const fun = finale.funhouse
+  for (const col of fun.cracked)
+    assert.equal(at(col, fun.deck), SOLID_CRATE, 'funhouse cracked board')
+  for (const col of fun.hatch)
+    assert.equal(at(col, fun.deck), SOLID_LEDGE, 'funhouse hatch')
+  const checkpoints = stage.spawns.filter(
+    (spawn) => spawn.kind === 'checkpoint',
+  )
+  assert.equal(checkpoints[1]!.col, fun.checkpoint, 'the second checkpoint')
+  assert.ok(
+    stage.spawns.some(
+      (spawn) => spawn.kind === 'goal' && spawn.col === finale.gate.goal,
+    ),
+    'the goal stands past the Ferris Steps',
+  )
+
+  const run = freshRun()
+  pilotUntil(run, () => heroCol(run) >= fun.left + 4)
+  assert.equal(run.mode, 'play')
+  assert.equal(run.deaths, 0, 'the pilot crosses Ring-Toss Row unhurt')
+  assert.ok(
+    Math.abs(run.checkpoint.x / TILE - fun.checkpoint) < 2,
+    'the Funhouse checkpoint is live',
+  )
+  walkTo(run, fun.cracked[1] + 0.5)
+  assert.equal(feetRow(run), fun.deck, 'on the funhouse deck')
+  assert.equal(run.power, 'ballast', 'fresh boots before the funhouse')
+  frame(run, ['a'], ['a'])
+  for (let i = 0; i < 80 && !(i > 2 && run.ground); i++)
+    frame(run, run.hero.vy > 0 ? ['down'] : ['a'])
+  for (let i = 0; i < 60 && run.mode === 'play'; i++) frame(run)
+  assert.equal(run.solidAt(fun.cracked[1], fun.deck), 0, 'boards broken')
+  assert.equal(feetRow(run), 21, 'down in the mirror hall')
+  const tokens = run.tokens
+  walkTo(run, fun.stairs[0].from - 1)
+  assert.ok(run.tokens > tokens, 'mirror hall tokens collected on foot')
+  for (const stair of fun.stairs)
+    assert.ok(jumpTo(run, stair.from + 1, stair.top), 'mirror hall stair')
+  assert.ok(
+    jumpTo(run, fun.stairs[1].from + 1, fun.deck),
+    'up through the funhouse hatch',
+  )
+  pilotUntil(run, () => heroCol(run) >= finale.gate.goal - 2)
+  assert.equal(run.deaths, 0, 'over the Ferris Steps to the gate')
+}
+
 // 7. Map entry and a full clear: A on node 4-2 opens the course; the
 //    predictive pilot plays it through to the goal valve with real frames.
 {
@@ -469,6 +533,11 @@ function catapult(level: StageDef) {
     ticks++
   }
   assert.ok(run.cleared.includes(def.code), 'Strongman Alley cleared')
+  assert.equal(run.deaths, 0, 'the expert route clears without a death')
+  assert.ok(
+    ticks >= 60 * 60,
+    `the full course takes at least a minute on the expert route (${ticks} ticks)`,
+  )
   console.log(
     `Strongman Alley expert route: ${(ticks / 60).toFixed(2)} s, ${stage.cols} columns`,
   )

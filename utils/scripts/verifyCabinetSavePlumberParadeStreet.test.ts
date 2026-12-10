@@ -346,6 +346,70 @@ function ride(run: PlumberRun, stopAtBandstand = false, stopAtFloat = -1) {
   assert.equal(run.deaths, 0)
 }
 
+// The alternate route: a well-timed hop off the stilt-walker's bobbing head,
+// from the float behind the balloon, reaches the Gear without the brass.
+{
+  const run = onStand()
+  const stilt = PARADE_FLOATS.stiltWalker!
+  assert.equal(stilt.float, PARADE_FLOATS.balloon!.float)
+  const behind = stilt.float - 1
+  ride(run, false, behind)
+  const head = run.paradeStilt!
+  const deck = run.paradeFloats[behind]!
+  const balloon = run.paradeFloats[stilt.float]!
+  assert.ok(head, 'the stilt-walker strides with the parade')
+  assert.equal(head.x, head.baseX + run.paradeRolled)
+  assert.ok(head.x >= deck.x + deck.w - 8, 'it walks in the hop')
+  assert.ok(head.x + head.w <= balloon.x, 'behind the balloon float')
+  const gear = run.gear!
+  assert.equal(gear.taken, false)
+
+  const bobs = new Set<number>()
+  // Up onto the head from the float behind.
+  for (let i = 0; i < 240 && run.riding !== head; i++) {
+    assert.equal(run.mode, 'play', 'alive climbing the stilt-walker')
+    bobs.add(head.baseY - head.y)
+    const delta = head.x + head.w / 2 - run.hero.x
+    const held: ArcadeButton[] = []
+    if (delta > 5) held.push('right')
+    else if (delta < -5) held.push('left')
+    const edge = run.riding === deck && run.hero.x >= deck.x + deck.w - 12
+    const ready = run.ground && (Math.abs(delta) <= 8 || edge)
+    if (!run.ground || ready) held.push('a')
+    frame(run, held, ready ? ['a'] : [])
+  }
+  assert.equal(run.riding, head, 'she lands on the stilt-walker')
+  assert.equal(run.deaths, 0)
+  // Ride the head a stride and then hop east for the Gear.
+  const touched = new Set<object>()
+  for (let i = 0; i < 240 && !gear.taken; i++) {
+    assert.equal(run.mode, 'play', 'alive on the stilt hop')
+    bobs.add(head.baseY - head.y)
+    if (run.riding) touched.add(run.riding)
+    const delta = gear.x - run.hero.x
+    const held: ArcadeButton[] = []
+    if (delta > 3) held.push('right')
+    const hop = run.riding === head && run.ground && i > 20
+    if (!run.ground || hop) held.push('a')
+    frame(run, i > 20 || !run.ground ? held : [], hop ? ['a'] : [])
+  }
+  assert.ok(gear.taken, 'the stilt hop collects the balloon Gear')
+  for (const step of run.paradeBrass)
+    assert.ok(!touched.has(step), 'no brass step was used')
+  assert.ok(bobs.size > 1, 'the head bobs with each stride')
+  assert.ok(paint(run).has('#5b7fd6'), 'the stilt-walker is drawn')
+  // Step back down to the balloon float's deck west of the brass, then
+  // finish the parade.
+  for (let i = 0; i < 120 && run.riding !== balloon; i++) {
+    const delta = balloon.x + 8 - run.hero.x
+    frame(run, delta > 5 ? ['right'] : delta < -5 ? ['left'] : [])
+  }
+  assert.equal(run.riding, balloon, 'she lands on the balloon float')
+  ride(run)
+  assert.deepEqual(run.cleared, ['4-1'], 'the goal is still reachable')
+  assert.equal(run.deaths, 0)
+}
+
 // The autopilot and attract demo hop a fixed line of floats down the whole
 // street, and the full course still clears.
 {

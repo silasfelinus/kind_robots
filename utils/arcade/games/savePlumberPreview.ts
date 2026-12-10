@@ -217,6 +217,9 @@ const AIR_PRESSURE_RECOVERY = 0.14
 const AIR_CANISTER_REFILL = 65
 const AIR_DOCK_RECHARGE = 2.5
 const JUMP = -8.6
+/** Parade Street stilt-walker: head bob in pixels, stride length in pixels. */
+const STILT_BOB = 4
+const STILT_STRIDE = 24
 /** Springstep power: a higher jump, and a float while A is held on the way down. */
 const SPRING_JUMP = -10.2
 const FLOAT = 0.6
@@ -1521,6 +1524,8 @@ export class PlumberRun implements ArcadeGameInstance {
    */
   paradeFloats: Platform[] = []
   paradeBrass: Platform[] = []
+  /** The stilt-walker's head: a bobbing perch that strides with the parade. */
+  paradeStilt: Platform | null = null
   paradeRolled = 0
   paradeRolling = false
   paradeCheckpoint: number | null = null
@@ -3715,6 +3720,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.paradeDef = parade
     this.paradeFloats = []
     this.paradeBrass = []
+    this.paradeStilt = null
     this.paradeRolled = 0
     this.paradeRolling = false
     this.paradeCheckpoint = null
@@ -3760,6 +3766,24 @@ export class PlumberRun implements ArcadeGameInstance {
           this.paradeBrass.push(brass)
           this.platforms.push(brass)
         }
+      const stilt = parade.stiltWalker
+      const beside = stilt && this.paradeFloats[stilt.float]
+      if (stilt && beside) {
+        const x = beside.x + stilt.x
+        const y = beside.y - stilt.rise
+        this.paradeStilt = {
+          kind: 'float',
+          x,
+          y,
+          w: stilt.w,
+          baseX: x,
+          baseY: y,
+          sign: 0,
+          dx: 0,
+          dy: 0,
+        }
+        this.platforms.push(this.paradeStilt)
+      }
       return
     }
     const first = parade.decks[0]!
@@ -3792,6 +3816,15 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
+  /** How high the stilt-walker's head rides on its current stride. */
+  stiltBob(): number {
+    if (!this.paradeRolling) return 0
+    return Math.round(
+      STILT_BOB *
+        Math.abs(Math.sin((this.paradeRolled * Math.PI) / STILT_STRIDE)),
+    )
+  }
+
   /** The original map Gear is anchored to the balloon for real play.
    * The attract pilot keeps its legacy route and static Gear marker. */
   private positionBalloonGear() {
@@ -3816,6 +3849,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (p.kind === 'ghost' && fleet) this.sailGhostShip(p, fleet)
       if (p.kind === 'float' && !this.autopilot)
         p.x = p.baseX + this.paradeRolled
+      if (p === this.paradeStilt) p.y = p.baseY - this.stiltBob()
       if (p.kind === 'cart') {
         const cart = this.orchardCarts.find((c) => c.deck === p)
         if (cart) this.rollCart(cart)
@@ -9871,6 +9905,11 @@ export class PlumberRun implements ArcadeGameInstance {
       for (const deck of [...this.paradeFloats, ...this.paradeBrass]) {
         deck.x = deck.baseX + paradeCheckpoint
       }
+      const stilt = this.paradeStilt
+      if (stilt) {
+        stilt.x = stilt.baseX + paradeCheckpoint
+        stilt.y = stilt.baseY - this.stiltBob()
+      }
       this.positionBalloonGear()
     }
     if (this.rainBarrel) this.rainBarrel.hatched = hatched
@@ -13574,7 +13613,8 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (p.kind === 'float') {
-        if (this.paradeBrass.includes(p)) {
+        if (p === this.paradeStilt) this.renderStiltWalker(g, p)
+        else if (this.paradeBrass.includes(p)) {
           g.fillStyle = '#91612f'
           g.fillRect(p.x, p.y, p.w, 8)
           g.fillStyle = '#f6cf75'
@@ -14526,6 +14566,58 @@ export class PlumberRun implements ArcadeGameInstance {
    * A parade float: a striped conveyor deck that runs while the parade
    * rolls, a scalloped bunting skirt, and wheels turning with its travel.
    */
+  /**
+   * The stilt-walker: striped stilts down to the street, a coat in parade
+   * colours and a flat top hat whose brim is the perch she hops from.
+   */
+  private renderStiltWalker(g: CanvasRenderingContext2D, p: Platform) {
+    const cx = p.x + p.w / 2
+    const stride = this.paradeRolling
+      ? Math.sin((this.paradeRolled * Math.PI) / STILT_STRIDE)
+      : 0
+    const hip = p.y + 34
+    const street = H + 64
+    for (const side of [-1, 1]) {
+      const foot = cx + side * (5 + stride * side * 6)
+      g.strokeStyle = '#6b4a2f'
+      g.lineWidth = 3
+      g.beginPath()
+      g.moveTo(cx + side * 3, hip)
+      g.lineTo(foot, street)
+      g.stroke()
+      g.fillStyle = '#f3e6c4'
+      for (let y = hip + 10; y < street; y += 18) {
+        const t = (y - hip) / (street - hip)
+        g.fillRect(cx + side * 3 + (foot - cx - side * 3) * t - 2, y, 4, 4)
+      }
+    }
+    // Coat and arms waving the parade on.
+    g.fillStyle = '#5b7fd6'
+    g.fillRect(cx - 7, p.y + 14, 14, 22)
+    g.fillStyle = '#f6cf75'
+    g.fillRect(cx - 7, p.y + 22, 14, 3)
+    g.strokeStyle = '#5b7fd6'
+    g.lineWidth = 3
+    g.beginPath()
+    g.moveTo(cx - 7, p.y + 17)
+    g.lineTo(cx - 14, p.y + 8 - stride * 3)
+    g.moveTo(cx + 7, p.y + 17)
+    g.lineTo(cx + 14, p.y + 8 + stride * 3)
+    g.stroke()
+    // Face under the brim.
+    g.fillStyle = '#f0c39a'
+    g.fillRect(cx - 5, p.y + 5, 10, 9)
+    g.fillStyle = '#2b2233'
+    g.fillRect(cx - 3, p.y + 8, 2, 2)
+    g.fillRect(cx + 2, p.y + 8, 2, 2)
+    // Hat brim: the perch.
+    g.fillStyle = '#2b2233'
+    g.fillRect(p.x, p.y, p.w, 5)
+    g.fillStyle = '#e0566b'
+    g.fillRect(p.x + 4, p.y + 1, p.w - 8, 2)
+    if (!this.gear?.taken) this.text(g, 'STILTS', cx, p.y - 8, 9, '#fff4dc')
+  }
+
   private renderParadeFloat(g: CanvasRenderingContext2D, p: Platform) {
     const index = Math.max(0, this.paradeFloats.indexOf(p))
     const colors = ['#e0566b', '#f2b33d', '#4fb0c6', '#8c6bd6', '#5fbf73']

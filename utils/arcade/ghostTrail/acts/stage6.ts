@@ -608,9 +608,7 @@ const vespersGate: Act = {
     },
   ],
   checkpoints: [40, 820, 1720, 2460, 3180],
-  secrets: [
-    { id: 's6vespers-seal', x: 1900, y: 88, name: 'THE VESPERS SEAL' },
-  ],
+  secrets: [{ id: 's6vespers-seal', x: 1900, y: 88, name: 'THE VESPERS SEAL' }],
   exitRelic: 's6vespers-seal',
   ambient: ['sister'],
   seconds: 240,

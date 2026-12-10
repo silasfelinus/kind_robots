@@ -6057,10 +6057,7 @@ export class PlumberRun implements ArcadeGameInstance {
       const atRight = move === -1 && Math.abs(col - rightMark) < 1
       const atLeft = move === 1 && Math.abs(col - leftMark) < 1
       const expectsRight = this.mirrorTestTurns % 2 === 0
-      if (
-        this.mirrorTestTurns < 6 &&
-        (expectsRight ? atRight : atLeft)
-      ) {
+      if (this.mirrorTestTurns < 6 && (expectsRight ? atRight : atLeft)) {
         this.mirrorTestTurns++
         if (this.mirrorTestTurns === 6) playPlumberCue(this.sound, 'gear')
       } else {
@@ -12823,9 +12820,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       this.text(
         g,
-        live && this.mirrorTestTurns === 6
-          ? '↓ REFLECTED EXIT'
-          : 'TURN HERE',
+        live && this.mirrorTestTurns === 6 ? '↓ REFLECTED EXIT' : 'TURN HERE',
         x,
         floor - 62,
         9,

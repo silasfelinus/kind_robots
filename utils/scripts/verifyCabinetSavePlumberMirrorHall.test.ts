@@ -65,7 +65,8 @@ const left = at(hall.from + 4)
 function travel(target: number, direction: 'left' | 'right') {
   for (
     let i = 0;
-    i < 400 && (direction === 'left' ? run.hero.x > target + 4 : run.hero.x < target - 4);
+    i < 400 &&
+    (direction === 'left' ? run.hero.x > target + 4 : run.hero.x < target - 4);
     i++
   )
     frame([direction])
@@ -87,7 +88,11 @@ for (let turn = 1; turn <= 6; turn++) {
 }
 frame()
 frame([], ['down'])
-assert.deepEqual(run.cleared, ['4-3'], 'six correct turns unlock the reflected exit')
+assert.deepEqual(
+  run.cleared,
+  ['4-3'],
+  'six correct turns unlock the reflected exit',
+)
 assert.equal(run.deaths, 0)
 
 const time = measureClearTime(index)

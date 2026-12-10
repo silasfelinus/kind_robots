@@ -626,7 +626,7 @@ watch(
       const raw = localStorage.getItem(key)
       scrapbook.value = collectScrapbook(readScrapbook(raw), currentStory, currentPuzzle, currentRun)
       const encoded = JSON.stringify(scrapbook.value)
-      if (raw !== encoded) localStorage.setItem(key, encoded)
+      if (raw !== encoded && (raw !== null || scrapbook.value.chapters.length || scrapbook.value.puzzles.length || scrapbook.value.endings.length || scrapbook.value.runs.length)) localStorage.setItem(key, encoded)
     } catch {
       scrapbook.value = readScrapbook(null)
     }

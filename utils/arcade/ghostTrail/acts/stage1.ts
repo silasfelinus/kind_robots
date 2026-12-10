@@ -1,7 +1,7 @@
 // /utils/arcade/ghostTrail/acts/stage1.ts
 //
 // Stage 1: Ghost Town / Silver Gulch (conductor kr-arcade t-015..t-020, CAMPAIGN-BLUEPRINT.md).
-// Two acts, about ten minutes for a first clear.
+// Four levels and three hidden side rooms. The original two act IDs and geometry stay stable.
 //
 // Act 1, MAIN STREET, is the tutorial street: a barrel to hop, a crate to break, narrow pits, then
 // one new foe at a time (a spirit, a storm crow, a bone coyote) before they come in pairs. Ponchos
@@ -400,14 +400,255 @@ const THE_COURTHOUSE: Act = {
     { id: 's1a2-piano-key', x: 2800, y: 194, name: 'SALOON PIANO KEY' },
   ],
   ambient: ['spirit', 'crow'],
-  seconds: 400,
-  boss: 'marshal',
+  seconds: 360,
   intro: [
-    'THE OLD MARSHAL STILL HOLDS',
-    'COURT IN SILVER GULCH AT NIGHT.',
+    'THE OLD MARSHAL HAS LEFT COURT.',
     'TAKE THE ROOFS OR THE STREET.',
-    'EITHER WAY, HE IS WAITING.',
+    'HIS DEPUTIES GUARD THE ROAD',
+    'TO THE HOTEL AND BOOT HILL.',
   ],
 }
 
-export const STAGE_1_ACTS: Act[] = [MAIN_STREET, THE_COURTHOUSE]
+/** A haunted hotel: the key is above a dead-end corridor, not beside the gate.
+ * Backtracking from the locked exit and exploring the upper floor is required. */
+const THE_LAST_GUEST: Act = {
+  id: 's1a3',
+  stage: 1,
+  act: 3,
+  stageName: 'GHOST TOWN',
+  actName: 'THE LAST GUEST',
+  theme: 'town',
+  length: 4600,
+  ground: groundWithPits(4600, [
+    [660, 38],
+    [1420, 42],
+    [2380, 44],
+    [3520, 46],
+  ]),
+  ledges: [
+    ...flight(850, 174, 3, 84, 90, -32),
+    { x: 1120, y: 108, w: 138 },
+    { x: 1280, y: 110, w: 138 },
+    { x: 1440, y: 112, w: 110 },
+    { x: 1570, y: 145, w: 110 },
+    { x: 1700, y: 174, w: 100 },
+    ...flight(2900, 174, 3, 82, 88, -32),
+    { x: 3170, y: 110, w: 140 },
+    { x: 3330, y: 142, w: 104 },
+    { x: 3450, y: 172, w: 96 },
+  ],
+  blocks: [
+    { x: 400, w: 18, h: 16, look: 'crate' },
+    { x: 2000, y: 172, w: 190, h: 14, look: 'crate' },
+    { x: 2180, w: 16, h: 36, look: 'pillar' },
+    { x: 2660, w: 20, h: 18, look: 'stone' },
+    { x: 3850, w: 28, h: 20, look: 'crate' },
+  ],
+  crates: [
+    { x: 160, holds: 'gear' },
+    { x: 780, holds: 'poncho' },
+    { x: 1850, holds: 'gear' },
+    { x: 2530, holds: 'poncho' },
+    { x: 3650, holds: 'heart' },
+    { x: 4250, holds: 'poncho' },
+  ],
+  encounters: [
+    {
+      id: 'desk',
+      at: 320,
+      title: 'NO VACANCY',
+      squad: [
+        { kind: 'spirit', x: 490 },
+        { kind: 'ghoul', x: 580, delay: 40 },
+      ],
+    },
+    {
+      id: 'upper-hall',
+      at: 940,
+      squad: [
+        { kind: 'crow', x: 1240, y: 88 },
+        { kind: 'spirit', x: 1310, y: 110 },
+      ],
+    },
+    {
+      id: 'room-service',
+      at: 1570,
+      squad: [
+        { kind: 'gunslinger', x: 1840 },
+        { kind: 'ghoul', x: 1920, delay: 55 },
+      ],
+    },
+    {
+      id: 'laundry',
+      at: 2240,
+      squad: [
+        { kind: 'hyena', x: 2520 },
+        { kind: 'spirit', x: 2600, delay: 50 },
+      ],
+    },
+    {
+      id: 'attic',
+      at: 2960,
+      title: 'SOMETHING UPSTAIRS',
+      squad: [
+        { kind: 'crow', x: 3260, y: 95 },
+        { kind: 'crow', x: 3410, y: 115, delay: 50 },
+      ],
+    },
+    {
+      id: 'checkout',
+      at: 3900,
+      title: 'CHECKOUT',
+      lock: { from: 3840, to: 4200 },
+      squad: [
+        { kind: 'ghoul', x: 4050 },
+        { kind: 'spirit', x: 4100, delay: 45 },
+        { kind: 'gunslinger', x: 4180, delay: 100 },
+      ],
+    },
+  ],
+  checkpoints: [40, 1160, 2280, 3600],
+  secrets: [
+    { id: 's1a3-room-key', x: 1210, y: 94, name: 'ROOM 13 KEY' },
+    { id: 's1a3-guestbook', x: 3240, y: 96, name: 'THE GUESTBOOK' },
+  ],
+  exitRelic: 's1a3-room-key',
+  ambient: ['spirit', 'crow'],
+  seconds: 270,
+  intro: [
+    'THE HOTEL WILL NOT LET YOU OUT.',
+    'FIND THE KEY ON THE UPPER FLOOR.',
+    'THE ATTIC HIDES A SECOND SECRET.',
+    'NOT EVERY GUEST HAS CHECKED OUT.',
+  ],
+}
+
+/** The road out of town is a final graveyard gauntlet ending in the Marshal's
+ * proper arena. A climb over the crypt roofs leads to its optional side room. */
+const BOOT_HILL: Act = {
+  id: 's1a4',
+  stage: 1,
+  act: 4,
+  stageName: 'GHOST TOWN',
+  actName: 'BOOT HILL',
+  theme: 'town',
+  length: 5200,
+  ground: groundWithPits(5200, [
+    [720, 40],
+    [1440, 44],
+    [2020, 40],
+    [2780, 46],
+    [3320, 44],
+    [4100, 46],
+  ]),
+  ledges: [
+    ...flight(980, 172, 3, 84, 90, -32),
+    { x: 1250, y: 108, w: 140 },
+    { x: 1410, y: 110, w: 120 },
+    { x: 1550, y: 144, w: 105 },
+    { x: 1675, y: 174, w: 96 },
+    ...flight(2450, 172, 3, 84, 90, -32),
+    { x: 2720, y: 110, w: 130 },
+    { x: 2870, y: 144, w: 90 },
+    { x: 2980, y: 174, w: 100 },
+  ],
+  blocks: [
+    ...graves(320, 410, 540, 1820, 1900, 2200, 3120, 3730, 3850),
+    { x: 3540, w: 36, h: 22, look: 'stone' },
+    { x: 3580, w: 36, h: 38, look: 'stone' },
+    { x: 3620, w: 80, h: 42, look: 'stone' },
+  ],
+  crates: [
+    { x: 180, holds: 'gear' },
+    { x: 850, holds: 'poncho' },
+    { x: 1780, holds: 'gear' },
+    { x: 2310, holds: 'poncho' },
+    { x: 3070, holds: 'heart' },
+    { x: 3930, holds: 'gear' },
+    { x: 4530, holds: 'poncho' },
+    { x: 4780, holds: 'gear' },
+  ],
+  encounters: [
+    {
+      id: 'grave-watch',
+      at: 260,
+      title: 'BOOT HILL',
+      squad: [
+        { kind: 'ghoul', x: 490 },
+        { kind: 'spirit', x: 570, delay: 50 },
+      ],
+    },
+    {
+      id: 'crypt-roof',
+      at: 1040,
+      squad: [
+        { kind: 'crow', x: 1320, y: 92 },
+        { kind: 'gunslinger', x: 1390 },
+      ],
+    },
+    {
+      id: 'pack',
+      at: 1700,
+      squad: [
+        { kind: 'hyena', x: 1920 },
+        { kind: 'hyena', x: 1980, delay: 45 },
+      ],
+    },
+    {
+      id: 'bell-crypt',
+      at: 2440,
+      title: 'THE UNMARKED GRAVE',
+      squad: [
+        { kind: 'spirit', x: 2680 },
+        { kind: 'crow', x: 2790, y: 92 },
+      ],
+    },
+    {
+      id: 'deputies',
+      at: 3100,
+      squad: [
+        { kind: 'gunslinger', x: 3370 },
+        { kind: 'ghoul', x: 3420, delay: 40 },
+      ],
+    },
+    {
+      id: 'last-stand',
+      at: 3800,
+      title: 'LAST DEPUTIES',
+      lock: { from: 3740, to: 4100 },
+      squad: [
+        { kind: 'gunslinger', x: 3970 },
+        { kind: 'ghoul', x: 4040, delay: 50 },
+        { kind: 'spirit', x: 3780, delay: 90 },
+      ],
+    },
+    {
+      id: 'sunset',
+      at: 4440,
+      squad: [
+        { kind: 'hyena', x: 4640 },
+        { kind: 'crow', x: 4730, y: 120 },
+      ],
+    },
+  ],
+  checkpoints: [40, 1120, 2360, 3510, 4710],
+  secrets: [
+    { id: 's1a4-grave-bell', x: 2790, y: 96, name: 'UNMARKED GRAVE BELL' },
+  ],
+  ambient: ['spirit', 'crow'],
+  seconds: 330,
+  boss: 'marshal',
+  intro: [
+    'THE MARSHAL WAITS AT BOOT HILL.',
+    'CROSS THE GRAVES AND THE CRYPTS.',
+    'RING THE BELL OF THE NAMELESS.',
+    'THEN FACE THE LAW OF THE DEAD.',
+  ],
+}
+
+export const STAGE_1_ACTS: Act[] = [
+  MAIN_STREET,
+  THE_COURTHOUSE,
+  THE_LAST_GUEST,
+  BOOT_HILL,
+]

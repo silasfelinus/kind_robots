@@ -115,7 +115,9 @@ for (const slug of [
 ]) {
   assert.ok(ledgerSongs.some((seed) => seed.slug === slug))
 }
-assert.ok(ledgerSegments.some((seed) => seed.slug === 'seg-ledger-confessional'))
+assert.ok(
+  ledgerSegments.some((seed) => seed.slug === 'seg-ledger-confessional'),
+)
 
 const slugs = new Set<string>()
 for (const seed of RADIO_SEEDS) {

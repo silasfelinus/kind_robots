@@ -5,7 +5,7 @@
     :aria-label="title + ' quests'"
   >
     <header class="kr-quests-head">
-      <h3>Quests</h3>
+      <h3>{{ heading ?? 'Quests' }}</h3>
       <p data-testid="quest-stars">
         <strong>{{ quests.stars(game) }}</strong> stars earned
       </p>
@@ -74,7 +74,7 @@ import { msUntilQuestReset } from '~/utils/quests/engine'
 import { questBookBySlug } from '~/utils/quests/registry'
 import type { QuestCadence, QuestProgress } from '~/utils/quests/types'
 
-const props = defineProps<{ game: string }>()
+const props = defineProps<{ game: string; heading?: string }>()
 const emit = defineEmits<{ claimed: [stars: number] }>()
 const quests = useQuestStore()
 const notice = ref('')

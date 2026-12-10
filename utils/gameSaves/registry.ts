@@ -21,6 +21,7 @@ import { questStorageKey } from '../quests/registry'
 import { MEMORY_PROGRESS_KEYS } from '../memoryDungeon/resetProgress'
 import { SOLO_RUN_SAVE_KEY } from '../checkmateChaos/rogueliteSave'
 import { SCRAPBOOK_KEY } from '../checkmateChaos/scrapbook'
+import { EMPEROR_STORAGE_KEYS } from '../emperorOfDust/fortress/storageKeys'
 
 export type GameSaveSpec = {
   /** Conductor project slug; also the route parameter. */
@@ -91,6 +92,16 @@ const specs: GameSaveSpec[] = [
       'kr-superfamous-scrapbook-v1',
       questStorageKey('superfamous'),
     ],
+  },
+  {
+    slug: 'emperor-of-dust',
+    title: 'Emperor of Dust',
+    // Autosave, the three Chronicle slots, Codex, relic vault, legacy,
+    // scrapbook, the intro mark and reading/sound settings.
+    keys: [...EMPEROR_STORAGE_KEYS, questStorageKey('emperor-of-dust')],
+    // A finished 50-day reign packs to about 160 KB; the autosave and all
+    // three slots can each hold one, so the default 512 KB is too small.
+    maxBytes: 2 * 1024 * 1024,
   },
 ]
 

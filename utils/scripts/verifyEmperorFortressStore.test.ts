@@ -422,7 +422,11 @@ const finishWithRecruitment = (
   finishWithRecruitment(court)
   court.learn('talk-saffron-insignia')
   assert.throws(() => court.setNextRelics([]), /unreadable/)
-  assert.deepEqual(storage.data, snapshot, 'every unread key is left alone')
+  // The shared quest book (t-076) still counts what was played; its key was
+  // empty before, so nothing unread was written over.
+  const written = new Map(storage.data)
+  written.delete('kr-quests:emperor-of-dust')
+  assert.deepEqual(written, snapshot, 'every unread key is left alone')
 }
 
 // --- an old (version 3, uncompacted) book migrates on read -------------------
@@ -607,6 +611,45 @@ const finishWithRecruitment = (
 }
 
 const { readFileSync } = await import('node:fs')
+// --- t-076: the shared quest book counts real court actions, each once ------
+{
+  fresh()
+  const QUESTS = 'kr-quests:emperor-of-dust'
+  const counts = (): Record<string, number> =>
+    JSON.parse(storage.data.get(QUESTS) ?? '{"evergreen":{"counts":{}}}')
+      .evergreen.counts
+  let court = reload()
+  assert.equal(storage.data.get(QUESTS), undefined, 'loading counts nothing')
+  finishWithRecruitment(court)
+  assert.equal(counts()['petition-settled'], 3, 'three hearings settled')
+  assert.equal(counts()['day-closed'], 1)
+  const day2 = court.run!
+  const posted = day2.board[0]!
+  const ready = day2.roster.map((state) => state.id)
+  court.assign(posted.questId, ready.slice(0, 2))
+  assert.equal(counts()['party-sent'], 1)
+  court.withdraw(posted.questId)
+  assert.equal(counts()['party-sent'], 1, 'a recall is not a second party')
+  // A refresh reads the counts back; nothing is recorded twice on load.
+  court = reload()
+  assert.equal(counts()['party-sent'], 1)
+  const before = counts()['day-closed']!
+  let guard = 0
+  while (court.run!.day <= 50 && guard++ < 60) court.finish()
+  assert.equal(court.run!.day, 51)
+  assert.equal(counts()['day-closed'], before + 50 - 1)
+  assert.equal(counts()['reign-ended'], 1, 'the reign ended once')
+  const won = court.run!.reports.flatMap((report) => report.quests)
+  assert.equal(
+    counts()['fortress-quest-won'] ?? 0,
+    won.filter((q) => q.tier === 'success' || q.tier === 'triumph').length,
+  )
+  // Rewinding the last day and ending it again is the same reign.
+  court.rewind(50)
+  court.finish()
+  assert.equal(counts()['reign-ended'], 1, 'a rewound ending is not new')
+}
+
 const { join } = await import('node:path')
 const emperorTitle = readFileSync(
   join(process.cwd(), 'components/EmperorFortressSplash.vue'),

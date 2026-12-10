@@ -12,6 +12,7 @@ import {
   earnFlag,
   equipItem,
   finishDay,
+  isOver,
   previewQuest,
   recruit,
   upgradeBeds,
@@ -60,6 +61,7 @@ import {
   relicAchievements,
 } from '~/utils/emperorOfDust/fortress/achievements'
 import { useAchievementStore } from './achievementStore'
+import { useQuestStore } from './questStore'
 import {
   LEGACY_KEY,
   applyLegacy,
@@ -90,6 +92,15 @@ import {
   readEmperorAudioPrefs,
 } from '~/utils/emperorOfDust/audio/prefs'
 import type { EmperorAudioPrefs } from '~/utils/emperorOfDust/audio/prefs'
+import {
+  AUTO_KEY,
+  CODEX_KEY,
+  INTRO_KEY,
+  PREFERENCES_KEY,
+  RELIC_KEY,
+  SPEED_KEY,
+  slotKey,
+} from '~/utils/emperorOfDust/fortress/storageKeys'
 
 // Emperor of Dust v0.3 (Fortress), conductor SYSTEMS-V03.md.
 export type TextSpeed = 'normal' | 'fast' | 'instant'
@@ -111,8 +122,6 @@ export const DEFAULT_FORTRESS_PREFERENCES: FortressPreferences = {
   ...DEFAULT_EMPEROR_AUDIO_PREFS,
 }
 const TEXT_SPEEDS: readonly TextSpeed[] = ['normal', 'fast', 'instant']
-const SPEED_KEY = 'kr-emperor-of-dust-text-speed'
-const PREFERENCES_KEY = 'kr-emperor-of-dust-reading-v1'
 const VALID_PREFERENCES = {
   readingSize: ['comfortable', 'large', 'extra-large'],
   readingFont: ['serif', 'sans'],
@@ -154,12 +163,9 @@ const KIND_ORDERS = [
   'q-d01-toll-parley',
   'q-d01-mirefen-escort',
 ]
-const AUTO_KEY = 'kr-emperor-of-dust-fortress-auto-v3'
-const CODEX_KEY = 'kr-emperor-of-dust-codex-v1'
-const RELIC_KEY = 'kr-emperor-of-dust-relic-vault-v1'
-const INTRO_KEY = 'kr-emperor-of-dust-intro-seen-v1'
-const slotKey = (slot: number) => `kr-emperor-of-dust-fortress-slot-${slot}-v3`
 const newSeed = (): number => Date.now() >>> 0 || 1
+/** The shared daily, weekly and evergreen book: utils/quests/books/emperorOfDust.ts. */
+const QUEST_GAME = 'emperor-of-dust'
 const BLOCKED = 'Browser storage is blocked. This run may not persist.'
 const FULL = 'Local save unavailable or full. This session is not backed up.'
 const VAULT_HELD = 'The relic vault could not be read. It was not overwritten.'
@@ -287,6 +293,8 @@ export const useEmperorFortressStore = defineStore('emperorFortress', () => {
     )
     codex.value = merged
     persistCodex()
+    if (added.length)
+      useQuestStore().record(QUEST_GAME, 'codex-learned', added.length)
     return added
   }
 
@@ -312,6 +320,7 @@ export const useEmperorFortressStore = defineStore('emperorFortress', () => {
   function claimRelic(id: RelicId) {
     const before = relicVault.value
     saveRelics(acquireRelic(before, current(), id))
+    useQuestStore().record(QUEST_GAME, 'relic-claimed')
     award(relicAchievements(before, relicVault.value))
   }
 
@@ -598,9 +607,12 @@ export const useEmperorFortressStore = defineStore('emperorFortress', () => {
   /** Answers a barracks talk; returns the beat it moves on to, if it goes on. */
   function talk(talkId: string, optionId: string): string | undefined {
     const known = codex.value
+    const heard = (current().talksHeard ?? []).includes(talkId)
     const result = chooseTalkOption(current(), talkId, optionId)
     lastResponse.value = result.response
     commit(result.run)
+    if (!heard && (result.run.talksHeard ?? []).includes(talkId))
+      useQuestStore().record(QUEST_GAME, 'talk-heard')
     absorbAllegiances()
     award(codexAchievements(known, codex.value))
     return result.next
@@ -609,9 +621,12 @@ export const useEmperorFortressStore = defineStore('emperorFortress', () => {
   /** Answers the audience; returns the beat it moves on to, if it goes on. */
   function answer(audienceId: string, optionId: string): string | undefined {
     const known = codex.value
+    const settled = current().audiencesHeard.includes(audienceId)
     const result = chooseAudienceOption(current(), audienceId, optionId)
     lastResponse.value = result.response
     commit(result.run)
+    if (!settled && result.run.audiencesHeard.includes(audienceId))
+      useQuestStore().record(QUEST_GAME, 'petition-settled')
     absorbAllegiances()
     award(codexAchievements(known, codex.value))
     return result.next
@@ -641,6 +656,7 @@ export const useEmperorFortressStore = defineStore('emperorFortress', () => {
 
   function assign(questId: string, party: string[], hourglass = false) {
     commit(assignQuest(current(), questId, party, hourglass))
+    useQuestStore().record(QUEST_GAME, 'party-sent')
   }
 
   function withdraw(questId: string) {
@@ -656,6 +672,7 @@ export const useEmperorFortressStore = defineStore('emperorFortress', () => {
     book.value = recordDawn(book.value!, result.run)
     lastReport.value = result.report
     persist()
+    recordDawnQuests(dusk, result.run, result.report)
     if (result.run.day > 50 && !legacyHeld) {
       const nextLegacy = earnLegacy(legacy.value, result.run)
       if (write(LEGACY_KEY, encodeLegacy(nextLegacy))) legacy.value = nextLegacy
@@ -675,6 +692,28 @@ export const useEmperorFortressStore = defineStore('emperorFortress', () => {
       ...dawnAchievements(dusk, result.run),
       ...codexAchievements(known, codex.value),
     ])
+  }
+
+  /** A closed day, the fortress quests it brought home and a reign's end. */
+  function recordDawnQuests(
+    dusk: FortressRun,
+    dawn: FortressRun,
+    report: DawnReport,
+  ) {
+    const quests = useQuestStore()
+    quests.record(QUEST_GAME, 'day-closed')
+    const won = report.quests.filter(
+      (quest) => quest.tier === 'success' || quest.tier === 'triumph',
+    ).length
+    if (won) quests.record(QUEST_GAME, 'fortress-quest-won', won)
+    // One reign is one ending, however often its last day is rewound.
+    if (!isOver(dusk) && isOver(dawn))
+      quests.recordReceipt(
+        QUEST_GAME,
+        `reign:${dawn.seed}`,
+        ['reign-ended'],
+        true,
+      )
   }
 
   function rewind(toDay: number) {
@@ -706,20 +745,24 @@ export const useEmperorFortressStore = defineStore('emperorFortress', () => {
 
   function hire(followerId: string) {
     commit(recruit(current(), followerId))
+    useQuestStore().record(QUEST_GAME, 'follower-hired')
   }
 
   function buy(itemId: string) {
     commit(buyItem(current(), itemId))
+    useQuestStore().record(QUEST_GAME, 'market-bargain')
   }
 
   function sell(itemId: string) {
     commit(sellItem(current(), itemId))
+    useQuestStore().record(QUEST_GAME, 'market-bargain')
   }
 
   /** Treats a wounded follower; returns what happened, for the market to show. */
   function treat(followerId: string, kind: TreatmentKind): string {
     const result = treatFollower(current(), followerId, kind)
     commit(result.run)
+    useQuestStore().record(QUEST_GAME, 'wound-treated')
     return result.text
   }
 

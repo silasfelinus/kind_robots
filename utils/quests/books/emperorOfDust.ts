@@ -1,0 +1,145 @@
+// Emperor of Dust quest book. Metrics are reported by
+// stores/emperorFortressStore.ts. The game already posts in-world quests on
+// the fortress quest board; these are the crown's standing edicts, so every
+// line that means an in-world quest says "fortress quest".
+import type { QuestBook } from '../types'
+
+export const EMPEROR_QUESTS: QuestBook = {
+  game: 'emperor-of-dust',
+  title: 'Emperor of Dust',
+  daily: [
+    {
+      id: 'daily-hold-court',
+      title: 'Hold Court',
+      description: 'Settle three petitions from the throne.',
+      metric: 'petition-settled',
+      target: 3,
+      stars: 1,
+    },
+    {
+      id: 'daily-ride-out',
+      title: 'Riders at the Gate',
+      description: 'Send two parties out on fortress quests.',
+      metric: 'party-sent',
+      target: 2,
+      stars: 1,
+    },
+    {
+      id: 'daily-dawn',
+      title: 'Read the Dawn',
+      description: 'Close two days and hear the dawn report.',
+      metric: 'day-closed',
+      target: 2,
+      stars: 1,
+    },
+    {
+      id: 'daily-barracks',
+      title: 'Bread in the Barracks',
+      description: 'Hear one follower out in the barracks to the end.',
+      metric: 'talk-heard',
+      target: 1,
+      stars: 1,
+    },
+    {
+      id: 'daily-market',
+      title: 'Brass Changes Hands',
+      description: 'Strike two bargains at the market.',
+      metric: 'market-bargain',
+      target: 2,
+      stars: 1,
+    },
+  ],
+  weekly: [
+    {
+      id: 'weekly-days',
+      title: 'Ten Dawns of Dust',
+      description: 'Close ten days of your reign.',
+      metric: 'day-closed',
+      target: 10,
+      stars: 3,
+    },
+    {
+      id: 'weekly-returns',
+      title: 'They Came Home Whole',
+      description: 'Bring five fortress quests home in success or triumph.',
+      metric: 'fortress-quest-won',
+      target: 5,
+      stars: 3,
+    },
+    {
+      id: 'weekly-court',
+      title: 'A Full Court',
+      description: 'Settle twelve petitions from the throne.',
+      metric: 'petition-settled',
+      target: 12,
+      stars: 3,
+    },
+    {
+      id: 'weekly-banners',
+      title: 'New Names on the Roll',
+      description: 'Take two new followers into the barracks.',
+      metric: 'follower-hired',
+      target: 2,
+      stars: 3,
+    },
+    {
+      id: 'weekly-mend',
+      title: 'Bind the Wounded',
+      description: 'Treat two wounded followers at the market.',
+      metric: 'wound-treated',
+      target: 2,
+      stars: 3,
+    },
+  ],
+  evergreen: [
+    {
+      id: 'ever-first-party',
+      title: 'The First Order',
+      description: 'Send your first party out on a fortress quest.',
+      metric: 'party-sent',
+      target: 1,
+      stars: 2,
+    },
+    {
+      id: 'ever-codex',
+      title: 'What the Dust Hides',
+      description: 'Learn twelve secrets for the Codex.',
+      metric: 'codex-learned',
+      target: 12,
+      stars: 4,
+    },
+    {
+      id: 'ever-relic',
+      title: 'Something for the Vault',
+      description: 'Claim a relic for the relic vault.',
+      metric: 'relic-claimed',
+      target: 1,
+      stars: 4,
+    },
+    {
+      id: 'ever-victories',
+      title: 'Twenty-Five Returns',
+      description:
+        'Bring twenty-five fortress quests home in success or triumph.',
+      metric: 'fortress-quest-won',
+      target: 25,
+      stars: 6,
+    },
+    {
+      id: 'ever-reign',
+      title: 'Fifty Days Kept',
+      description: 'See a reign through to its ending.',
+      metric: 'reign-ended',
+      target: 1,
+      stars: 8,
+    },
+    {
+      id: 'ever-three-reigns',
+      title: 'The Dust Remembers',
+      description: 'See three reigns through to their endings.',
+      metric: 'reign-ended',
+      target: 3,
+      stars: 10,
+    },
+  ],
+}

@@ -325,6 +325,7 @@ const sources: Record<string, string> = {
   'every-villain-tactics': read('stores/everyVillainTacticsStore.ts'),
   'tarot-studio': read('stores/tarotReaderStore.ts'),
   'game-of-captains': read('stores/gameOfCaptainsStore.ts'),
+  'emperor-of-dust': read('stores/emperorFortressStore.ts'),
   'checkmate-chaos':
     read('server/utils/checkmateChaosCollection.ts') +
     read('server/utils/checkmateChaosQuestCredit.ts'),
@@ -725,3 +726,54 @@ assert.deepEqual(
   sfClaim.state,
 )
 console.log('Superfamous shared quest book: OK')
+
+// Emperor of Dust (t-076): the crown's edicts, separate from fortress quests.
+{
+  const eodBook = questBookBySlug('emperor-of-dust')!
+  assert.ok(eodBook.daily.length >= 4)
+  assert.ok(eodBook.weekly.length >= 4)
+  assert.ok(eodBook.evergreen.length >= 5)
+  const store = read('stores/emperorFortressStore.ts')
+  for (const metric of new Set(
+    [...eodBook.daily, ...eodBook.weekly, ...eodBook.evergreen].map(
+      (quest) => quest.metric,
+    ),
+  )) {
+    const reports = store.split("'" + metric + "'").length - 1
+    // Buying and selling are two actions that both strike a bargain.
+    assert.equal(
+      reports,
+      metric === 'market-bargain' ? 2 : 1,
+      'emperor-of-dust reports ' + metric + ' from one action',
+    )
+  }
+  assert.match(
+    store,
+    /recordReceipt\(\s*QUEST_GAME,\s*`reign:\$\{dawn\.seed\}`/,
+  )
+  for (const quest of [
+    ...eodBook.daily,
+    ...eodBook.weekly,
+    ...eodBook.evergreen,
+  ])
+    assert.doesNotMatch(
+      quest.title + ' ' + quest.description,
+      /\bquests?\b(?<!fortress quests?)/i,
+      quest.id + ' says "fortress quest" when it means the in-world board',
+    )
+  const splash = read('components/EmperorFortressSplash.vue')
+  assert.match(
+    splash,
+    /<kr-quest-board game="emperor-of-dust" heading="Royal Edicts" \/>/,
+  )
+  let state = emptyQuestState(noon)
+  for (const metric of ['petition-settled', 'day-closed', 'party-sent'])
+    state = recordQuestMetric(state, metric, 3, noon)
+  const firstOrder = claimQuest(eodBook, state, 'ever-first-party', noon)
+  assert.equal(firstOrder.stars, 2)
+  assert.equal(
+    claimQuest(eodBook, firstOrder.state, 'ever-first-party', noon).stars,
+    0,
+  )
+  console.log('Emperor of Dust shared quest book: OK')
+}

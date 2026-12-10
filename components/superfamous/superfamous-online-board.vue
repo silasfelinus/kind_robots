@@ -365,7 +365,10 @@ const props = defineProps<{ match: SfOnlineView; reducedMotion?: boolean }>()
 const online = useSuperfamousOnlineStore()
 const art = useSuperfamousArtStore()
 const sound = inject(SF_AUDIO_KEY, null)
-onMounted(() => art.load('board'))
+onMounted(() => {
+  art.load('board')
+  art.load('forms')
+})
 const match = computed(() => props.match)
 const view = computed(() => match.value.game!.game)
 const threats = computed(() => view.value.threats as SfThreatBoard)
@@ -403,7 +406,12 @@ const rizzLeft = computed(
       0,
     ),
 )
-const reward = computed(() => sfOnlineReward(view.value, match.value.seat))
+const reward = computed(() => {
+  const pending = sfOnlineReward(view.value, match.value.seat)
+  if (pending?.options.some((option) => option.command.type === 'villain'))
+    return { ...pending, art: art.formArt(view.value.villain.boss, 3, 'villain').url ?? pending.art }
+  return pending
+})
 function name(index: number) {
   const id = view.value.cast[index]?.player
   return id ? sfNpc(id).alias : 'Player ' + (index + 1)

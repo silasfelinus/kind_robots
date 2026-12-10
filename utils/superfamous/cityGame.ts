@@ -208,9 +208,15 @@ export function sfNewCityGame(
       reserved: [villain.boss],
       romanticPairs: romanticPairs ?? (edition >= 4 ? SF_ROMANTIC_PAIRS : []),
     },
-    { runnerUpCredit: edition >= 3, ...rules },
+    {
+      runnerUpCredit: edition >= 3,
+      ...(edition >= 9 ? { finaleAccounting: 'recent' as const } : {}),
+      ...rules,
+    },
     edition,
   )
+  if (match.rules.finaleAccounting === 'recent')
+    villain.recentContribution = players.map(() => 0)
   match.threats.villain.count = 1
   sfPrepareVillainIncident(villain, match.round, match.threats)
   return {

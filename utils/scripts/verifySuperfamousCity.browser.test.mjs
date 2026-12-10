@@ -192,7 +192,7 @@ try {
           localStorage.setItem(
             key,
             JSON.stringify({
-              version: 8,
+              version: 9,
               cpuDifficulty: 'normal',
               seed: 432,
               seats,
@@ -349,7 +349,7 @@ try {
       assert.equal(await page.getByText('The fame awards').count(), 1)
       const journal = await save()
       assert.equal(journal.picks.length, humans)
-      assert.equal(journal.version, 8)
+      assert.equal(journal.version, 9)
       assert.equal(journal.cpuDifficulty, 'normal')
       assert.equal(
         journal.events.filter((event) => event.type === 'advance').length,

@@ -326,6 +326,7 @@ export function sfParseCitySave(
         value.version !== 5 &&
         value.version !== 6 &&
         value.version !== 7 &&
+        value.version !== 8 &&
         value.version !== SF_CITY_SAVE_VERSION) ||
       !integer(value.seed, 0, 2147483647) ||
       !integer(value.seats, 2, 4) ||

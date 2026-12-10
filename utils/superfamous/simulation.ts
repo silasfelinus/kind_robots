@@ -260,7 +260,7 @@ export function sfRunExperiment(
     startSeed < 1 ||
     !Number.isSafeInteger(startSeed + games - 1) ||
     ![2, 3, 4].includes(seats) ||
-    ![1, 2, 3, 4, 5, 6, 7, 8].includes(edition) ||
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(edition) ||
     (policy !== 'experiment' &&
       policy !== 'mixed' &&
       !SF_CPU_DIFFICULTIES.includes(policy)) ||

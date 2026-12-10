@@ -92,6 +92,22 @@ const specs: GameSaveSpec[] = [
       questStorageKey('superfamous'),
     ],
   },
+  {
+    slug: 'shifting-desks',
+    title: 'Downward Mobility',
+    // stores/shiftingDesksStore.ts, utils/shiftingDesks/preferences.ts and
+    // utils/shiftingDesks/artStyles.ts own these keys.
+    keys: [
+      'shifting-desks-run-v1',
+      'shifting-desks-envelope-opened-v1',
+      'shifting-desks-outcomes-v1',
+      'shifting-desks-endings-v1',
+      'shifting-desks-rewards-v1',
+      'shifting-desks-settings-v1',
+      'shifting-desks-art-style-v3',
+      questStorageKey('shifting-desks'),
+    ],
+  },
 ]
 
 export const GAME_SAVES: Readonly<Record<string, GameSaveSpec>> =

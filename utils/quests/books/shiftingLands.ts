@@ -32,14 +32,6 @@ export const SHIFTING_LANDS_QUESTS: QuestBook = {
       stars: 1,
     },
     {
-      id: 'daily-measure-the-circle',
-      title: 'Measure the Circle',
-      description: 'Scout a major trial before you face it.',
-      metric: 'route-scouted',
-      target: 1,
-      stars: 1,
-    },
-    {
       id: 'daily-stand-at-the-gate',
       title: 'Stand at the Gate',
       description: 'Pass one major trial.',

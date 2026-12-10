@@ -726,3 +726,37 @@ assert.ok(sfVillainView(escalating).incidentResult?.cleared)
 assert.equal(escalating.contribution[0], 1)
 assert.equal(sfRecordVillainRound(escalating, 1, eventOutcomes), false)
 console.log('Superfamous independent antagonist and finale: OK')
+
+for (const seats of [2, 3, 4] as const) {
+  for (const mode of ['pool-two', 'pool-per-seat', 'pool-focus'] as const) {
+    const empty = sfEmptyThreatBoard()
+    const result = sfResolveActivityBoard(
+      empty,
+      seats,
+      {},
+      () => 0,
+      (choices) => choices[0]!,
+      {},
+      { neglectMode: mode },
+      1,
+    )
+    const counts = Object.values(result.next).map((threat) => threat.count)
+    assert.equal(
+      counts.reduce((sum, n) => sum + n, 0),
+      mode === 'pool-two' ? 2 : seats,
+    )
+    assert.equal(Math.max(...counts), mode === 'pool-focus' ? seats : 1)
+    const rotated = sfResolveActivityBoard(
+      empty,
+      seats,
+      {},
+      () => 0,
+      (choices) => choices[0]!,
+      {},
+      { neglectMode: mode },
+      2,
+    )
+    assert.notDeepEqual(rotated.next, result.next)
+  }
+}
+console.log('Superfamous fixed threat pool distribution and rotating ties: OK')

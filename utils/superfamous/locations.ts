@@ -119,7 +119,7 @@ export type SfThreatCounters = Partial<Record<SfActivityId, SfThreatCounter>>
 // Headless comparisons only; omitted options retain the live board rules.
 export interface SfBoardExperiment {
   capacityMode?: 'single' | 'double-four'
-  neglectMode?: 'per-seat'
+  neglectMode?: 'per-seat' | 'pool-two' | 'pool-per-seat' | 'pool-focus'
 }
 
 export const SF_COUNTER_TEXT: Record<SfThreatCounter, string> = {
@@ -191,6 +191,7 @@ export function sfResolveActivity(
   chooseBountyTie: (seats: readonly number[]) => number,
   counter?: SfThreatCounter,
   experiment: SfBoardExperiment = {},
+  allocatedNeglect?: number,
 ): SfActivityOutcome {
   if (!Number.isInteger(seats) || seats < 2 || seats > 4)
     throw new Error('Invalid player count')
@@ -324,11 +325,12 @@ export function sfResolveActivity(
     const count = Math.min(
       SF_COLLAPSE_AT,
       remaining +
-        (experiment.neglectMode === 'per-seat'
-          ? seats - valid.length
-          : valid.length === 0
-            ? 1
-            : 0),
+        (allocatedNeglect ??
+          (experiment.neglectMode === 'per-seat'
+            ? seats - valid.length
+            : valid.length === 0
+              ? 1
+              : 0)),
     )
     const collapse =
       id !== 'villain' && count >= SF_COLLAPSE_AT && threat.warned
@@ -358,7 +360,46 @@ export function sfResolveActivityBoard(
   chooseBountyTie: (seats: readonly number[]) => number,
   counters: SfThreatCounters = {},
   experiment: SfBoardExperiment = {},
+  round = 1,
 ): { outcomes: SfActivityOutcome[]; next: SfThreatBoard } {
+  // Allocate a fixed pool only to unvisited, available lanes. Rotate ties
+  // by round so the board order does not confer a permanent preference.
+  const poolMode = experiment.neglectMode
+  const pool =
+    poolMode === 'pool-two'
+      ? 2
+      : poolMode === 'pool-per-seat' || poolMode === 'pool-focus'
+        ? seats
+        : null
+  const allocation: Partial<Record<SfActivityId, number>> = {}
+  if (pool !== null) {
+    const neglected = SF_ACTIVITY_BOARD.filter(
+      ({ id }) => !board[id].destroyed && !entries[id]?.length,
+    ).map(({ id }) => id)
+    const order = SF_ACTIVITY_BOARD.map(({ id }) => id)
+    const rotation = (id: SfActivityId) =>
+      (order.indexOf(id) + order.length - ((round - 1) % order.length)) %
+      order.length
+    for (let token = 0; token < pool; token++) {
+      const eligible = neglected.filter(
+        (id) => board[id].count + (allocation[id] ?? 0) < SF_COLLAPSE_AT,
+      )
+      if (!eligible.length) break
+      eligible.sort((a, b) => {
+        const difference =
+          board[a].count +
+          (allocation[a] ?? 0) -
+          board[b].count -
+          (allocation[b] ?? 0)
+        return (
+          (poolMode === 'pool-focus' ? -difference : difference) ||
+          rotation(a) - rotation(b)
+        )
+      })
+      const target = eligible[0]!
+      allocation[target] = (allocation[target] ?? 0) + 1
+    }
+  }
   const outcomes = SF_ACTIVITY_BOARD.map((activity) =>
     sfResolveActivity(
       activity.id,
@@ -369,6 +410,7 @@ export function sfResolveActivityBoard(
       chooseBountyTie,
       counters[activity.id],
       experiment,
+      pool === null ? undefined : (allocation[activity.id] ?? 0),
     ),
   )
   const next = Object.fromEntries(

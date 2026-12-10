@@ -171,6 +171,7 @@ export function sfRecordVillainRound(
   state: SfVillainState,
   round: number,
   outcomes: readonly SfActivityOutcome[],
+  persistentDoom = false,
 ): boolean {
   if (
     round !== state.round + 1 ||
@@ -229,11 +230,15 @@ export function sfRecordVillainRound(
     Math.min(
       8,
       state.pressure +
-        (occupied > 0 ? 1 : 0) +
+        (persistentDoom
+          ? Math.min(3, occupied + Math.floor(unattended / 2))
+          : occupied > 0
+            ? 1
+            : 0) +
         extraPressure +
         twistPressure +
         (state.incidentResult?.pressureDelta ?? 0) -
-        Math.min(2, cleared),
+        Math.min(persistentDoom ? 1 : 2, cleared),
     ),
   )
   return true
@@ -243,6 +248,7 @@ export function sfChooseVillainReward(
   state: SfVillainState,
   seat: number,
   choice: SfVillainChoice,
+  persistentDoom = false,
 ): { renown: number; morality: number } | null {
   if (choice !== 'foil' && choice !== 'hijack') return null
   const offer = state.offers.find(
@@ -251,7 +257,10 @@ export function sfChooseVillainReward(
   if (!offer) return null
   offer.choice = choice
   state.contribution[seat]! += 2
-  state.pressure = Math.max(0, state.pressure - 1)
+  state.pressure = Math.max(
+    0,
+    state.pressure - (persistentDoom && choice === 'hijack' ? 0 : 1),
+  )
   return { renown: 1, morality: choice === 'foil' ? 1 : -1 }
 }
 

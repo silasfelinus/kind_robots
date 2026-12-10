@@ -145,6 +145,32 @@ for (const slug of [
   assert.ok(undertowSegments.some((seed) => seed.slug === slug))
 }
 
+const unionSongs = songs.filter((seed) => seed.station === 'union-radio')
+const unionSegments = segments.filter((seed) => seed.station === 'union-radio')
+assert.ok(unionSongs.length >= 8)
+assert.ok(unionSegments.length >= 4)
+assert.ok(new Set(unionSegments.map((seed) => seed.segmentType)).size >= 3)
+for (const slug of [
+  'song-escaped-mutated-unionized',
+  'song-back-to-the-sewer',
+  'song-union-clock-in-scale-out',
+  'song-union-the-lunch-break-revolution',
+  'song-union-rust-bloom',
+  'song-union-second-shift-sunshine',
+  'song-union-a-chair-for-every-tail',
+  'song-union-the-whistle-and-the-rain',
+]) {
+  assert.ok(unionSongs.some((seed) => seed.slug === slug))
+}
+for (const slug of [
+  'seg-union-hall-bulletin',
+  'seg-ad-edible-kevlar',
+  'seg-union-break-room',
+  'seg-union-shift-ident',
+]) {
+  assert.ok(unionSegments.some((seed) => seed.slug === slug))
+}
+
 const slugs = new Set<string>()
 for (const seed of RADIO_SEEDS) {
   assert.ok(!slugs.has(seed.slug), `duplicate slug ${seed.slug}`)

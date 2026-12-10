@@ -747,6 +747,38 @@ for (const entry of draftScenes) {
   )
 }
 
+const doomedRadio = (
+  RADIO_STUDIO_SEEDS_BY_FAMILY['checkmate-chaos'] ?? []
+).filter((entry) => entry.station === 'chaos-adventures')
+const doomedSongs = doomedRadio.filter((entry) => entry.kind === 'song')
+const doomedScenes = doomedRadio.filter((entry) => entry.kind === 'segment')
+assert.equal(doomedSongs.length, 8)
+assert.ok(
+  doomedSongs.every((entry) =>
+    entry.song?.lyrics.some((section) => section.kind === 'chorus'),
+  ),
+)
+assert.equal(doomedScenes.length, 5)
+assert.equal(new Set(doomedScenes.map((entry) => entry.segmentType)).size, 5)
+for (const entry of doomedScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'bard-of-bad-odds',
+    ),
+  )
+}
+for (const station of RADIO_STUDIO_STATIONS.filter(
+  (entry) => entry.family === 'checkmate-chaos',
+)) {
+  const entries = (
+    RADIO_STUDIO_SEEDS_BY_FAMILY['checkmate-chaos'] ?? []
+  ).filter((entry) => entry.station === station.id)
+  assert.ok(entries.filter((entry) => entry.kind === 'song').length >= 8)
+  const programmes = entries.filter((entry) => entry.kind === 'segment')
+  assert.ok(programmes.length >= 4)
+  assert.ok(new Set(programmes.map((entry) => entry.segmentType)).size >= 3)
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

@@ -149,9 +149,11 @@
             :disabled="disabled"
             @click="send('trash', chosen.id)"
           >
-            {{ board.own?.freeTrash || board.own?.trashGoldCost === 0
+            {{
+              board.own?.freeTrash || board.own?.trashGoldCost === 0
                 ? 'Free trash'
-                : 'Trash 1g' }}
+                : 'Trash 1g'
+            }}
           </button>
           <button
             v-if="legal('spell-trash', chosen.id)"

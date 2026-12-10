@@ -212,7 +212,7 @@ const deckBack = (id: SfActivityId) =>
 onMounted(() => {
   artStore.load('board')
   artStore.load('cards')
-  if (props.scheme) artStore.loadKeys(['event-scheme'])
+  if (props.scheme) artStore.load('events')
 })
 </script>
 

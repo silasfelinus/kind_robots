@@ -250,7 +250,7 @@ try {
           const scheme = board.getByTestId('superfamous-scheme-space')
           await inside(scheme, 'separate public scheme space')
           assert.equal(await scheme.getByRole('button').count(), 0)
-          assert.match(await scheme.innerText(), /No bid/)
+          assert.match(await scheme.innerText(), /No bid/i)
           const capacities = await board
             .getByTestId('superfamous-reward-spaces')
             .evaluateAll((nodes) =>

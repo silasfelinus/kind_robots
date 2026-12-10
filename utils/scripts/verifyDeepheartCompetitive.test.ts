@@ -577,6 +577,13 @@ for (const format of FORMATS) {
     Array(2).fill(format === 'C' ? 2 : format === 'D' ? 3 : 4),
   )
   assert.ok(sample.moves > 0 && sample.turns > 0 && sample.winners.length > 0)
+  assert.equal(Object.values(sample.deadReasons).reduce((sum, n) => sum + n, 0), sample.deadFights)
+  assert.equal(sample.actionCounts.end, sample.turns)
 }
 // Small paired baseline in CI. The CLI runs a larger comparison independently.
-console.log('V6 balance smoke:', JSON.stringify(runV6Playtest('A', 2)))
+const v6Smoke = runV6Playtest('A', 2)
+assert.equal(v6Smoke.diagnostics.pairings.length, 21)
+assert.equal(v6Smoke.diagnostics.pairings.reduce((sum, pair) => sum + pair.matches, 0), v6Smoke.matches)
+for (const pair of v6Smoke.diagnostics.pairings) assert.equal(pair.wins.reduce((sum, n) => sum + n, 0), pair.matches)
+assert.equal(Object.values(v6Smoke.diagnostics.deadReasons).reduce((sum, n) => sum + n, 0), v6Smoke.diagnostics.deadFights)
+console.log('V6 balance smoke:', JSON.stringify(v6Smoke))

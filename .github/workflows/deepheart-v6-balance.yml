@@ -4,6 +4,7 @@ on:
     paths:
       - 'utils/deepheart/deckbuilding/**'
       - 'utils/scripts/deepheartV6Playtest.ts'
+      - 'utils/scripts/deepheartV6Simulation.ts'
       - '.github/workflows/deepheart-v6-balance.yml'
   workflow_dispatch:
     inputs:

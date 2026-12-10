@@ -81,7 +81,13 @@ assert.deepEqual(
   spawns('checkpoint')
     .map((s) => s.col)
     .sort((a, b) => a - b),
-  [99, 309, COTTONGEAR_APPROACH_START + COTTONGEAR_ACT_WIDTH + 144, COTTONGEAR_APPROACH_START + 3 * COTTONGEAR_ACT_WIDTH + 144, COTTONGEAR_STATION.checkpoint.col],
+  [
+    99,
+    309,
+    COTTONGEAR_APPROACH_START + COTTONGEAR_ACT_WIDTH + 144,
+    COTTONGEAR_APPROACH_START + 3 * COTTONGEAR_ACT_WIDTH + 144,
+    COTTONGEAR_STATION.checkpoint.col,
+  ],
 )
 assert.deepEqual(
   spawns('power-ballast').map((s) => [s.col, s.row]),
@@ -92,15 +98,31 @@ assert.deepEqual(
 )
 // The five themed maintenance sections form a connected approach, with
 // two new checkpoints and actual open bridge gaps, not added wait timers.
-assert.equal(COTTONGEAR_SPINE, COTTONGEAR_APPROACH_START + COTTONGEAR_ACTS.length * COTTONGEAR_ACT_WIDTH)
+assert.equal(
+  COTTONGEAR_SPINE,
+  COTTONGEAR_APPROACH_START + COTTONGEAR_ACTS.length * COTTONGEAR_ACT_WIDTH,
+)
 for (const [i, act] of COTTONGEAR_ACTS.entries()) {
   const start = COTTONGEAR_APPROACH_START + i * COTTONGEAR_ACT_WIDTH
   assert.ok(at(start, 21), act.name + ': entrance')
   assert.ok(at(start + COTTONGEAR_ACT_WIDTH - 1, 21), act.name + ': exit')
-  assert.ok(stage.spawns.some((s) => s.col === start + 132 && ['rivet-roller', 'gasket-golem', 'umbrella-mite', 'paper-kite'].includes(s.kind)), act.name + ': enemy')
-  if ('pits' in act) for (const col of act.pits)
-    for (let row = 21; row < 24; row++)
-      assert.equal(at(start + col, row), 0, act.name + ': open gap')
+  assert.ok(
+    stage.spawns.some(
+      (s) =>
+        s.col === start + 132 &&
+        [
+          'rivet-roller',
+          'gasket-golem',
+          'umbrella-mite',
+          'paper-kite',
+        ].includes(s.kind),
+    ),
+    act.name + ': enemy',
+  )
+  if ('pits' in act)
+    for (const col of act.pits)
+      for (let row = 21; row < 24; row++)
+        assert.equal(at(start + col, row), 0, act.name + ': open gap')
 }
 
 // The five-fork Test: five weighed forks on the Sugar Line, each with one
@@ -427,8 +449,13 @@ const station = COTTONGEAR_STATION
 {
   const result = measureClearTime(CAMPAIGN.indexOf(def))
   assert.ok(result.cleared, JSON.stringify(result))
-  assert.ok(result.seconds >= 115 && result.seconds <= 205, JSON.stringify(result))
-  console.log(`Cottongear Coaster expert autopilot: ${result.seconds}s, ${result.deaths} deaths, ${result.cols} columns`)
+  assert.ok(
+    result.seconds >= 115 && result.seconds <= 205,
+    JSON.stringify(result),
+  )
+  console.log(
+    `Cottongear Coaster expert autopilot: ${result.seconds}s, ${result.deaths} deaths, ${result.cols} columns`,
+  )
 }
 
 console.log('Save the Plumber Cottongear Coaster: all checks passed')

@@ -152,6 +152,8 @@ try {
     [390, 844, 2, 2],
     [768, 1024, 3, 1],
     [1280, 800, 4, 1],
+    [1024, 768, 3, 1],
+    [844, 390, 2, 1],
   ]) {
     const context = await browser.newContext({
       viewport: { width, height },
@@ -245,6 +247,10 @@ try {
           await handoff()
           await inside(board, 'seven-location board')
           assert.equal(await board.locator('article').count(), 7)
+          const scheme = board.getByTestId('superfamous-scheme-space')
+          await inside(scheme, 'separate public scheme space')
+          assert.equal(await scheme.getByRole('button').count(), 0)
+          assert.match(await scheme.innerText(), /No bid/)
           const capacities = await board
             .getByTestId('superfamous-reward-spaces')
             .evaluateAll((nodes) =>

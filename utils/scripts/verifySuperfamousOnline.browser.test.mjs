@@ -17,8 +17,10 @@ const entry = [
   "import Lobby from '~/components/superfamous/superfamous-online-lobby.vue'",
   "import OnlineBoard from '~/components/superfamous/superfamous-online-board.vue'",
   "import Board from '~/components/superfamous/superfamous-city-board.vue'",
+  "import { SF_AUDIO_KEY } from '~/utils/superfamous/sound'",
   "const app = createApp({ render: () => h(Lobby, { initialMatch: '12345678-1234-1234-1234-123456789abc', reducedMotion: true }) })",
   'app.use(createPinia())',
+  "window.sfCues = []; app.provide(SF_AUDIO_KEY, { play: (cue) => window.sfCues.push(cue), setMood: () => {} })",
   "app.component('superfamous-online-board', OnlineBoard)",
   "app.component('superfamous-city-board', Board)",
   "app.mount('#app')",
@@ -284,11 +286,13 @@ try {
   }
   await bid(a, 'training')
   await bid(b, 'villain')
+  assert.deepEqual(await b.evaluate(() => window.sfCues), ['token-place'])
   await btn(a, 'Seal bid').click()
   await a
     .getByText('Action not confirmed. Refresh before trying again.')
     .waitFor()
   assert.equal(posts, 1)
+  assert.deepEqual(await a.evaluate(() => window.sfCues), ['token-place'])
   assert.ok(projection(7).game.game.bids[0])
   assert.equal(projection(8).game.game.bids[0], null)
   await btn(a, 'Refresh').click()
@@ -298,6 +302,7 @@ try {
   assert.equal(posts, 1)
   await btn(b, 'Refresh').click()
   await b.getByText('Sealed', { exact: true }).waitFor()
+  assert.deepEqual(await b.evaluate(() => window.sfCues), ['token-place'])
   assert.equal(await board(b).locator('.sf-city-bid').count(), 1)
   assert.equal(
     await b
@@ -319,9 +324,16 @@ try {
   await btn(b, 'Seal bid').waitFor({ state: 'hidden' })
   assert.equal(posts, 2)
   assert.equal(projection(8).game.game.phase, 'reward')
+  const cues = await b.evaluate(() => window.sfCues)
+  assert.equal(cues.filter((cue) => cue === 'bid-seal').length, 1)
+  assert.equal(cues.filter((cue) => cue === 'reveal' || cue === 'doom').length, 1)
+  await btn(b, 'Refresh').click()
+  await btn(b, 'Refresh').waitFor({ state: 'visible' })
+  assert.deepEqual(await b.evaluate(() => window.sfCues), cues)
   assert.ok(projection(8).game.game.bids[0])
   await a.reload()
   await board(a).waitFor()
+  assert.deepEqual(await a.evaluate(() => window.sfCues), [])
   assert.equal(await btn(a, 'Seal bid').count(), 0)
   assert.equal(posts, 2)
   assert.deepEqual(errors, [])

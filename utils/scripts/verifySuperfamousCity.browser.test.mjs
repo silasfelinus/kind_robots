@@ -318,10 +318,16 @@ try {
           await handoff()
           const next = button(round === 8 ? 'Final standings' : 'Next round')
           if (await next.isVisible()) {
-            const metrics = await page.evaluate((key) => window.sfJournalMetrics(key), key)
+            const metrics = await page.evaluate(
+              (key) => window.sfJournalMetrics(key),
+              key,
+            )
             assert.equal(metrics.phase, 'reward')
             assert.equal(metrics.round, round)
-            assert.equal(await page.getByTestId('superfamous-showdown-comic').count(), metrics.contested)
+            assert.equal(
+              await page.getByTestId('superfamous-showdown-comic').count(),
+              metrics.contested,
+            )
             roundMetrics.push(metrics)
             await inside(next, 'advance round')
             await next.click()
@@ -439,11 +445,20 @@ try {
         humans,
         completedRounds: 8,
         matchElapsedMs,
-        deadRounds: roundMetrics.filter((r) => r.claimed === 0 && r.cleared === 0).length,
+        deadRounds: roundMetrics.filter(
+          (r) => r.claimed === 0 && r.cleared === 0,
+        ).length,
         noConflictRounds: roundMetrics.filter((r) => r.contested === 0).length,
-        claims: roundMetrics.reduce((n,r) => n+r.claimed,0),
-        contestedClaims: roundMetrics.reduce((n,r) => n+r.contestedClaims,0),
-        leadChanges: roundMetrics.slice(1).filter((r,i) => r.leaders.join(',') !== roundMetrics[i].leaders.join(',')).length,
+        claims: roundMetrics.reduce((n, r) => n + r.claimed, 0),
+        contestedClaims: roundMetrics.reduce(
+          (n, r) => n + r.contestedClaims,
+          0,
+        ),
+        leadChanges: roundMetrics
+          .slice(1)
+          .filter(
+            (r, i) => r.leaders.join(',') !== roundMetrics[i].leaders.join(','),
+          ).length,
         roundMetrics,
         replayed: true,
       })

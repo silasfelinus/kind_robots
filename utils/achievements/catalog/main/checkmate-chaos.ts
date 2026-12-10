@@ -14,5 +14,5 @@ export const CHECKMATE_CHAOS_ACHIEVEMENTS: GameAchievementDef[] =
     rule: { kind: 'event' },
     artPrompt:
       award.art +
-      '. Original square painted comic-fantasy medal, dramatic dark checkerboard background, gold border, jewel tones, no lettering.',
+      '. Original square painted comic-fantasy medal, dramatic dark checkerboard background, gold border, jewel tones, no lettering. Frame the central object with engraved filigree, luminous rim lighting, and a clean silhouette readable at badge size.',
   }))

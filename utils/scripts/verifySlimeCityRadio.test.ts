@@ -80,6 +80,24 @@ for (const slug of [
   assert.ok(kslmSongs.some((seed) => seed.slug === slug))
 }
 
+const bigTopSongs = songs.filter((seed) => seed.station === 'big-top')
+const bigTopSegments = segments.filter((seed) => seed.station === 'big-top')
+assert.ok(bigTopSongs.length >= 8)
+assert.ok(bigTopSegments.length >= 4)
+assert.ok(new Set(bigTopSegments.map((seed) => seed.segmentType)).size >= 3)
+for (const slug of [
+  'song-curfew-on-joy',
+  'song-get-anarkissed',
+  'song-spies-in-sequins',
+  'song-hold-my-sequins',
+  'song-the-last-cannonball',
+  'song-the-last-curtain',
+  'song-applause-in-escrow',
+  'song-encore-for-the-empty-tent',
+]) {
+  assert.ok(bigTopSongs.some((seed) => seed.slug === slug))
+}
+
 const slugs = new Set<string>()
 for (const seed of RADIO_SEEDS) {
   assert.ok(!slugs.has(seed.slug), `duplicate slug ${seed.slug}`)

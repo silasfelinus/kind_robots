@@ -16,8 +16,9 @@ const entry = [
   "import { createPinia } from 'pinia'",
   "import City from '~/components/superfamous/superfamous-city-versus.vue'",
   "import Board from '~/components/superfamous/superfamous-city-board.vue'",
+  "import Comics from '~/components/superfamous/superfamous-showdown-comics.vue'",
   "import { sfStarterDeal, sfHandCandidates } from '~/utils/superfamous/starter'",
-  "import { sfNewCitySave, sfCityFromPicks, sfApplyCityEvent } from '~/utils/superfamous/citySave'",
+  "import { sfNewCitySave, sfCityFromPicks, sfApplyCityEvent, sfParseCitySave } from '~/utils/superfamous/citySave'",
   "import { SF_DRAFT_STATS } from '~/utils/superfamous/draftMatch'",
   'const query = new URLSearchParams(location.search)',
   "import { sfNewLegacyRun, sfLegacyEvent } from '~/utils/superfamous/legacyRun'",
@@ -28,6 +29,8 @@ const entry = [
   "const app = createApp({ render: () => h(City, { seats: Number(query.get('seats')), humans: Number(query.get('humans')), reducedMotion: true, legacy: query.has('legacy-fixture') }) })",
   'app.use(createPinia())',
   "app.component('SuperfamousCityBoard', Board)",
+  "app.component('SuperfamousShowdownComics', Comics)",
+  "window.sfJournalMetrics = (key) => { const game = sfParseCitySave(localStorage.getItem(key))?.game; if (!game) throw Error('Missing replayed game'); const match = game.match; const outcomes = match.outcomes; const high = Math.max(...match.seats.map(seat=>seat.renown)); return { phase: match.phase, round: match.round, contested: outcomes.filter(lane=>lane.contested).length, claimed: outcomes.reduce((n,lane)=>n+lane.grants.filter(grant=>grant.ordinary).length,0), contestedClaims: outcomes.filter(lane=>lane.contested).reduce((n,lane)=>n+lane.grants.filter(grant=>grant.ordinary).length,0), cleared: outcomes.reduce((n,lane)=>n+lane.grants.reduce((sum,grant)=>sum+grant.cleared,0),0), leaders: match.seats.flatMap((seat,index)=>seat.renown===high?[index]:[]) } }",
   "app.mount('#app')",
 ].join('\n')
 
@@ -125,6 +128,7 @@ const css = await postcss([tailwindcss()]).process(
   '@import "tailwindcss" source(none);\n' +
     '@source "./components/superfamous/superfamous-city-versus.vue";\n' +
     '@source "./components/superfamous/superfamous-city-board.vue";\n' +
+    '@source "./components/superfamous/superfamous-showdown-comics.vue";\n' +
     '@plugin "daisyui";\n' +
     ['kr-panes', 'kr-pane-scroll'].map(primitive).join('\n'),
   { from: path.join(root, 'superfamous-browser.css') },
@@ -161,6 +165,8 @@ try {
     })
     const page = await context.newPage()
     const errors = []
+    const roundMetrics = []
+    const started = Date.now()
     page.on('pageerror', (error) => errors.push(error.message))
     await page.route('https://superfamous.test/**', (route) => {
       const request = route.request()
@@ -312,6 +318,11 @@ try {
           await handoff()
           const next = button(round === 8 ? 'Final standings' : 'Next round')
           if (await next.isVisible()) {
+            const metrics = await page.evaluate((key) => window.sfJournalMetrics(key), key)
+            assert.equal(metrics.phase, 'reward')
+            assert.equal(metrics.round, round)
+            assert.equal(await page.getByTestId('superfamous-showdown-comic').count(), metrics.contested)
+            roundMetrics.push(metrics)
             await inside(next, 'advance round')
             await next.click()
             break
@@ -347,6 +358,8 @@ try {
       await inside(button('Back to Versus'), 'final standings')
       assert.equal(await page.getByText(/Final dossier · Place/).count(), seats)
       assert.equal(await page.getByText('The fame awards').count(), 1)
+      const matchElapsedMs = Date.now() - started
+      assert.equal(roundMetrics.length, 8)
       const journal = await save()
       assert.equal(journal.picks.length, humans)
       assert.equal(journal.version, 9)
@@ -425,6 +438,13 @@ try {
         seats,
         humans,
         completedRounds: 8,
+        matchElapsedMs,
+        deadRounds: roundMetrics.filter((r) => r.claimed === 0 && r.cleared === 0).length,
+        noConflictRounds: roundMetrics.filter((r) => r.contested === 0).length,
+        claims: roundMetrics.reduce((n,r) => n+r.claimed,0),
+        contestedClaims: roundMetrics.reduce((n,r) => n+r.contestedClaims,0),
+        leadChanges: roundMetrics.slice(1).filter((r,i) => r.leaders.join(',') !== roundMetrics[i].leaders.join(',')).length,
+        roundMetrics,
         replayed: true,
       })
     } finally {

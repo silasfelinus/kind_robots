@@ -95,6 +95,7 @@ export interface SfDraftRules extends SfBoardExperiment {
   trainingFame?: boolean
   finaleTarget?: 4 | 6
   persistentDoom?: boolean
+  finaleAccounting?: 'cap-six' | 'diminishing' | 'recent'
 }
 
 export const SF_DRAFT_RULES: Readonly<SfDraftRules> = {
@@ -219,6 +220,8 @@ export function sfNewDraftMatch(
     (rules.persistentDoom !== undefined &&
       typeof rules.persistentDoom !== 'boolean') ||
     !['villain', 'seeded'].includes(rules.tieRule) ||
+    (rules.finaleAccounting !== undefined &&
+      !['cap-six', 'diminishing', 'recent'].includes(rules.finaleAccounting)) ||
     (rules.finaleTarget !== undefined &&
       ![4, 6].includes(rules.finaleTarget)) ||
     (rules.earnedGrowth !== undefined &&

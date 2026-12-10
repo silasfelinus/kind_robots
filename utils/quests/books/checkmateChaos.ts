@@ -28,6 +28,14 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
       target: 2,
       stars: 1,
     },
+    {
+      id: 'daily-award',
+      title: 'A Small Triumph',
+      description: 'Claim a collection achievement.',
+      metric: 'award-claimed',
+      target: 1,
+      stars: 1,
+    },
   ],
   weekly: [
     {
@@ -52,6 +60,14 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
       description: 'Sell five duplicate cards.',
       metric: 'duplicate-sold',
       target: 5,
+      stars: 3,
+    },
+    {
+      id: 'weekly-award',
+      title: 'Medal Cabinet',
+      description: 'Claim two collection achievements.',
+      metric: 'award-claimed',
+      target: 2,
       stars: 3,
     },
   ],

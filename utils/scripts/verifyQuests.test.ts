@@ -318,6 +318,7 @@ const sources: Record<string, string> = {
   'every-villain-tactics': read('stores/everyVillainTacticsStore.ts'),
   'tarot-studio': read('stores/tarotReaderStore.ts'),
   'game-of-captains': read('stores/gameOfCaptainsStore.ts'),
+  'checkmate-chaos': read('server/utils/checkmateChaosCollection.ts'),
   deepheart:
     read('stores/deepheartStore.ts') +
     read('utils/deepheart/versusProgress.ts') +

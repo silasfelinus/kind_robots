@@ -150,8 +150,8 @@ async function verifyIsolationAndRaces() {
 
 async function verifyQuests() {
   const user = 91
-  const now = new Date('2026-12-09T20:00:00Z')
-  const tomorrow = new Date('2026-12-10T20:00:00Z')
+  const now = new Date('2026-12-10T20:00:00Z')
+  const tomorrow = new Date('2026-12-11T20:00:00Z')
   const nextWeek = new Date('2026-12-14T20:00:00Z')
   const claim = (
     requestId: string,
@@ -170,7 +170,7 @@ async function verifyQuests() {
     executeCollectionCommand(
       table,
       user,
-      claim('early', 0, 'daily-booster', '2026-12-09'),
+      claim('early', 0, 'daily-booster', '2026-12-10'),
       () => 0,
       now,
     ),
@@ -194,7 +194,7 @@ async function verifyQuests() {
     opened.quests.find((row) => row.quest.id === 'daily-discovery')?.progress,
     1,
   )
-  const input = claim('daily-reward', 1, 'daily-booster', '2026-12-09')
+  const input = claim('daily-reward', 1, 'daily-booster', '2026-12-10')
   const [one, two] = await Promise.all([
     executeCollectionCommand(table, user, input, () => 0, now),
     executeCollectionCommand(table, user, input, () => 0, now),
@@ -210,7 +210,7 @@ async function verifyQuests() {
     executeCollectionCommand(
       table,
       user,
-      claim('duplicate-quest', 2, 'daily-booster', '2026-12-09'),
+      claim('duplicate-quest', 2, 'daily-booster', '2026-12-10'),
       () => 0,
       now,
     ),
@@ -220,7 +220,7 @@ async function verifyQuests() {
     tomorrow,
   ).quests
   assert.equal(
-    tomorrowRows.find((row) => row.quest.id === 'daily-booster')?.progress,
+    tomorrowRows.find((row) => row.quest.id === 'daily-discovery')?.progress,
     0,
   )
   assert.equal(
@@ -235,7 +235,7 @@ async function verifyQuests() {
     executeCollectionCommand(
       table,
       user,
-      claim('expired-quest', 2, 'daily-booster', '2026-12-09'),
+      claim('expired-quest', 2, 'daily-booster', '2026-12-10'),
       () => 0,
       tomorrow,
     ),

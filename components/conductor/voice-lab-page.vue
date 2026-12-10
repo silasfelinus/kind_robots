@@ -26,7 +26,6 @@
           The Windows microphone app listens locally and routes commands through the authenticated Serendipity runtime. Open the admin view to connect. Echo devices are optional audio output only.
         </p>
 
-
         <NuxtLink
           to="/serendipity"
           class="btn btn-ghost btn-sm w-fit gap-1.5 rounded-xl border border-base-300"
@@ -86,13 +85,13 @@ const ADAPTERS = [
   {
     domain: 'chat',
     status: 'stubbed',
-    badgeClass: 'badge-success',
+    badgeClass: 'badge-ghost',
     example: 'Serendipity: ask AMI why my relay is cranky',
   },
   {
     domain: 'character',
     status: 'stubbed',
-    badgeClass: 'badge-success',
+    badgeClass: 'badge-ghost',
     example: 'Serendipity: ask Dotti about the weather',
   },
   {

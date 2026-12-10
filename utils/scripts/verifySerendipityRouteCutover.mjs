@@ -65,4 +65,18 @@ assert.doesNotMatch(voiceLab, /(?:to="|href: ')\/serendipity-voice/)
 assert.match(boundary, /`\/serendipity` is the sole Serendipity product route/)
 assert.match(boundary, /`\/serendipity-voice` must not remain as a route/)
 
+
+const store = fs.readFileSync('stores/serendipityVoiceStore.ts', 'utf8')
+assert.match(store, /http:\/\/127\.0\.0\.1:4173/)
+assert.doesNotMatch(store, /localStorage|sessionStorage/)
+assert.match(store, /authorization: 'Bearer ' \+ localCredential/)
+assert.match(store, /redirect: 'error'/)
+assert.match(store, /credentials: 'omit'/)
+assert.match(store, /pendingBoot !== bootId/)
+assert.match(store, /commandsData\.bootId !== messagesData\.bootId/)
+assert.match(store, /localCredential = ''/)
+assert.match(component, /type="password"/)
+assert.match(component, /voice\.start\(credential\.value\)/)
+assert.doesNotMatch(component, /onMounted\(/)
+
 console.log('Serendipity route cutover contract passed: canonical identity, active Admin placement, and ADMIN access are pinned.')

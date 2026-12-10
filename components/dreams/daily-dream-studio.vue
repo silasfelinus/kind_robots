@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="flex min-h-full flex-col"
-    data-testid="daily-dream-studio"
-  >
+  <div class="flex min-h-full flex-col" data-testid="daily-dream-studio">
     <header-page-bar>
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <span class="hidden shrink-0 font-serif font-bold sm:inline">

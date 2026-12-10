@@ -1,0 +1,439 @@
+<template>
+  <div class="flex min-h-full flex-col" data-testid="daily-dream-studio">
+    <header-page-bar>
+      <div class="flex min-w-0 flex-1 items-center gap-2">
+        <span class="hidden shrink-0 font-serif font-bold sm:inline">
+          Dream Studio
+        </span>
+        <nav
+          class="flex min-w-0 flex-1 gap-1 overflow-x-auto"
+          aria-label="Dream Studio views"
+        >
+          <button
+            v-for="tab in visibleViews"
+            :key="tab.id"
+            type="button"
+            class="btn btn-sm shrink-0"
+            :class="view === tab.id ? 'btn-primary' : 'btn-ghost'"
+            :aria-pressed="view === tab.id"
+            @click="view = tab.id"
+          >
+            {{ tab.label }}
+          </button>
+        </nav>
+      </div>
+    </header-page-bar>
+
+    <section
+      v-if="view === 'welcome'"
+      class="relative isolate flex flex-1 flex-col overflow-hidden rounded-2xl border border-primary/25 bg-base-200"
+    >
+      <img
+        v-if="!heroFailed"
+        :key="heroArt"
+        :src="heroArt"
+        alt=""
+        class="absolute inset-0 size-full object-cover"
+        @error="heroFailed = true"
+      />
+      <div
+        class="absolute inset-0 bg-linear-to-t from-neutral via-neutral/65 to-neutral/15"
+      />
+      <div
+        class="relative z-10 flex flex-1 flex-col justify-end-safe p-5 text-neutral-content sm:p-8"
+      >
+        <div class="max-w-2xl">
+          <p class="text-xs font-bold tracking-[0.24em] uppercase">
+            The creative workshop
+          </p>
+          <h1 class="mt-2 font-serif text-4xl font-black sm:text-6xl">
+            Daily Dream Studio
+          </h1>
+          <p class="mt-3 max-w-lg text-lg leading-snug">
+            Worlds, characters and beautiful accidents. Gather the ingredients;
+            dream up something nobody has seen before.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button
+              v-if="canCreate"
+              type="button"
+              class="btn btn-primary"
+              @click="view = 'compose'"
+            >
+              Compose a dream
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              @click="view = 'creations'"
+            >
+              Explore creations
+            </button>
+            <NuxtLink
+              v-if="!userStore.isLoggedIn"
+              to="/login?redirect=/daily-dream-studio"
+              class="btn btn-outline"
+            >
+              Sign in
+            </NuxtLink>
+          </div>
+          <p class="mt-3 text-sm">
+            {{
+              canCreate
+                ? 'Family workshop preview'
+                : 'Creation is reserved for Family members.'
+            }}
+          </p>
+        </div>
+      </div>
+      <div
+        class="relative z-10 grid shrink-0 grid-cols-3 gap-px border-t border-white/15 bg-neutral/90 text-neutral-content"
+      >
+        <div v-for="stage in stages" :key="stage.label" class="p-3 sm:p-4">
+          <Icon :name="stage.icon" class="size-5" aria-hidden="true" />
+          <p class="mt-1 text-sm font-bold">{{ stage.label }}</p>
+          <p class="hidden text-xs opacity-80 sm:block">{{ stage.hint }}</p>
+        </div>
+      </div>
+    </section>
+
+    <div
+      v-else
+      class="flex-1 rounded-2xl border border-base-300 bg-base-100 p-3 sm:p-5"
+    >
+      <daily-digest-browser v-if="view === 'creations'" />
+      <template v-else-if="canCreate">
+        <section v-if="view === 'compose'" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-2xl font-black">Compose a dream</h2>
+              <p class="text-sm opacity-70">In-memory draft · not submitted</p>
+            </div>
+            <span class="badge badge-outline"
+              >{{ outputs.length }} outputs</span
+            >
+          </div>
+          <label class="block space-y-1">
+            <span class="text-sm font-bold">Shared direction and facets</span>
+            <textarea
+              v-model="sharedDirection"
+              class="textarea textarea-bordered w-full"
+              rows="2"
+              placeholder="Cosmic horror, anthropomorphic, vampire..."
+            />
+          </label>
+          <div class="flex flex-wrap gap-2" aria-label="Add output resources">
+            <button
+              v-for="kind in resourceKinds"
+              :key="kind"
+              type="button"
+              class="btn btn-outline btn-sm"
+              @click="addOutput(kind)"
+            >
+              + {{ kind }}
+            </button>
+          </div>
+          <div
+            class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3"
+          >
+            <article
+              v-for="output in outputs"
+              :key="output.id"
+              class="overflow-hidden rounded-xl border border-base-300 bg-base-200"
+            >
+              <div class="relative h-32 overflow-hidden bg-neutral">
+                <img
+                  v-if="!heroFailed"
+                  :src="heroArt"
+                  alt=""
+                  class="size-full object-cover opacity-45"
+                />
+                <div
+                  class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3 text-neutral-content"
+                >
+                  <span class="font-serif text-lg font-bold">{{
+                    output.kind
+                  }}</span>
+                  <button
+                    type="button"
+                    class="btn btn-circle btn-xs btn-neutral"
+                    :aria-label="'Remove ' + output.kind"
+                    @click="removeOutput(output.id)"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+              <label class="block space-y-1 p-3">
+                <span class="text-xs font-bold">Individual direction</span>
+                <textarea
+                  v-model="output.direction"
+                  class="textarea textarea-bordered w-full"
+                  rows="2"
+                  :placeholder="'Describe this ' + output.kind.toLowerCase()"
+                />
+              </label>
+            </article>
+          </div>
+          <div
+            class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3"
+          >
+            <label class="block space-y-1">
+              <span class="text-sm font-bold">Text provider</span>
+              <select v-model="provider" class="select select-bordered w-full">
+                <option value="agent">LLM agent</option>
+                <option value="local">Local generation</option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-sm font-bold">Pitches per output</span>
+              <select
+                v-model.number="pitchCount"
+                class="select select-bordered w-full"
+              >
+                <option :value="0">Direct creation</option>
+                <option
+                  v-for="count in [1, 2, 3, 4, 5]"
+                  :key="count"
+                  :value="count"
+                >
+                  {{ count }}
+                </option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span class="text-sm font-bold">Visibility</span>
+              <select
+                v-model="visibility"
+                class="select select-bordered w-full"
+              >
+                <option value="private">Private</option>
+                <option value="public">Public</option>
+              </select>
+            </label>
+          </div>
+          <label v-if="userStore.showMature" class="flex items-center gap-2">
+            <input
+              v-model="mature"
+              type="checkbox"
+              class="checkbox checkbox-sm"
+            />
+            Mature request
+          </label>
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-base-300 p-3"
+          >
+            <span class="text-sm">
+              {{
+                pitchCount
+                  ? outputs.length * pitchCount + ' text pitches'
+                  : 'Direct creation'
+              }}
+              · {{ outputs.length }} resources
+            </span>
+            <button type="button" class="btn btn-primary" disabled>
+              Queue not connected
+            </button>
+          </div>
+        </section>
+        <section v-else-if="view === 'art-sets'" class="space-y-4">
+          <h2 class="font-serif text-2xl font-black">Art Sets</h2>
+          <div
+            class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3"
+          >
+            <button
+              v-for="mode in artModes"
+              :key="mode.label"
+              type="button"
+              class="relative overflow-hidden rounded-xl border p-3 text-left"
+              :class="
+                artMode === mode.label
+                  ? 'border-primary bg-primary/10'
+                  : 'border-base-300 bg-base-200'
+              "
+              :aria-pressed="artMode === mode.label"
+              @click="artMode = mode.label"
+            >
+              <Icon :name="mode.icon" class="size-8 text-primary" />
+              <p class="mt-2 font-bold">{{ mode.label }}</p>
+              <p class="text-xs opacity-70">{{ mode.hint }}</p>
+            </button>
+          </div>
+          <label class="block space-y-1">
+            <span class="text-sm font-bold">Theme or style direction</span>
+            <textarea
+              v-model="artDirection"
+              class="textarea textarea-bordered w-full"
+              rows="3"
+              placeholder="Ten cats in the styles of classic painters..."
+            />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-sm font-bold">Number of images</span>
+            <input
+              v-model.number="artCount"
+              type="number"
+              min="1"
+              max="50"
+              class="input input-bordered w-full"
+            />
+          </label>
+          <p class="text-sm opacity-70">
+            Checkpoint selection, resource sampling and durable ArtJob
+            submission are not connected yet.
+          </p>
+          <button type="button" class="btn btn-primary" disabled>
+            Art queue not connected
+          </button>
+        </section>
+        <section v-else class="grid min-h-64 place-items-center text-center">
+          <div class="max-w-sm space-y-3">
+            <Icon name="kind-icon:moon" class="size-14 text-primary" />
+            <h2 class="font-serif text-2xl font-black">
+              {{ view === 'upcoming' ? 'Upcoming creations' : 'Pitch review' }}
+            </h2>
+            <p class="text-sm opacity-75">
+              {{
+                view === 'upcoming'
+                  ? 'The durable request queue is not connected yet. There are no scheduled jobs to display in this preview.'
+                  : 'The pitch service is not connected yet. Selected pitches and comments will appear here when the service is available.'
+              }}
+            </p>
+            <button
+              type="button"
+              class="btn btn-primary"
+              @click="view = 'compose'"
+            >
+              Compose a draft
+            </button>
+          </div>
+        </section>
+      </template>
+      <section v-else class="p-5">
+        <h2 class="font-serif text-xl font-bold">Family workshop</h2>
+        <p>Creation requires Family access.</p>
+        <button
+          type="button"
+          class="btn btn-primary mt-3"
+          @click="view = 'creations'"
+        >
+          Browse the archive
+        </button>
+      </section>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
+import { useUserStore } from '@/stores/userStore'
+import { resolveEntityArtwork } from '@/utils/artImageSrc'
+
+type View =
+  'welcome' | 'creations' | 'compose' | 'upcoming' | 'pitches' | 'art-sets'
+const archive = useDailyDreamArchiveStore()
+const userStore = useUserStore()
+const canCreate = computed(
+  () => userStore.isLoggedIn && (userStore.isFamily || userStore.isAdmin),
+)
+const view = ref<View>('welcome')
+const views: Array<{ id: View; label: string; family?: boolean }> = [
+  { id: 'welcome', label: 'Welcome' },
+  { id: 'creations', label: 'Creations' },
+  { id: 'compose', label: 'Compose', family: true },
+  { id: 'upcoming', label: 'Upcoming', family: true },
+  { id: 'pitches', label: 'Pitch Review', family: true },
+  { id: 'art-sets', label: 'Art Sets', family: true },
+]
+const visibleViews = computed(() =>
+  views.filter((tab) => !tab.family || canCreate.value),
+)
+const stages = [
+  {
+    label: 'Compose',
+    hint: 'Gather your ingredients',
+    icon: 'kind-icon:sparkles',
+  },
+  { label: 'Choose', hint: 'Find the best ideas', icon: 'kind-icon:cards' },
+  { label: 'Create', hint: 'Bring them to life', icon: 'kind-icon:image' },
+]
+const heroArt = computed(() => {
+  const dream = archive.dreams[0]
+  return (
+    resolveEntityArtwork(dream?.ArtImage) ||
+    resolveEntityArtwork(dream) ||
+    '/images/tutorials/dream/dreams.webp'
+  )
+})
+const heroFailed = ref(false)
+watch(heroArt, () => {
+  heroFailed.value = false
+})
+
+const resourceKinds = [
+  'Dream Vibe',
+  'Location',
+  'Character',
+  'Reward',
+  'Scenario',
+]
+let nextId = 1
+const outputs = ref([{ id: nextId++, kind: 'Dream Vibe', direction: '' }])
+const sharedDirection = ref('')
+const provider = ref('agent')
+const pitchCount = ref(3)
+const visibility = ref('private')
+const mature = ref(false)
+const artModes = [
+  {
+    label: 'Style variations',
+    icon: 'kind-icon:palette-color',
+    hint: 'One theme, many interpretations',
+  },
+  {
+    label: 'Resource image set',
+    icon: 'kind-icon:image',
+    hint: 'More images of one resource',
+  },
+  {
+    label: 'Random scenes',
+    icon: 'kind-icon:map',
+    hint: 'Combine resources in new settings',
+  },
+]
+const artMode = ref(artModes[0]!.label)
+const artDirection = ref('')
+const artCount = ref(10)
+
+function addOutput(kind: string): void {
+  outputs.value.push({ id: nextId++, kind, direction: '' })
+}
+function removeOutput(id: number): void {
+  outputs.value = outputs.value.filter((output) => output.id !== id)
+}
+watch(
+  () => userStore.showMature,
+  (allowed) => {
+    if (!allowed) mature.value = false
+  },
+)
+watch(
+  () => userStore.userId,
+  () => {
+    view.value = 'welcome'
+    outputs.value = [{ id: nextId++, kind: 'Dream Vibe', direction: '' }]
+    sharedDirection.value = ''
+    provider.value = 'agent'
+    pitchCount.value = 3
+    visibility.value = 'private'
+    mature.value = false
+    artMode.value = artModes[0]!.label
+    artDirection.value = ''
+    artCount.value = 10
+  },
+)
+onMounted(() => {
+  void archive.fetchArchive()
+})
+</script>

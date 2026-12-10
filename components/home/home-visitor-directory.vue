@@ -607,6 +607,15 @@ const features: FeaturedExperience[] = [
       'Command a crew of four eccentric spacers through a galaxy of ridiculous encounters.',
   },
   {
+    title: 'Daily Dream Studio',
+    tag: 'Creative workshop · Family creation',
+    category: 'create',
+    route: '/daily-dream-studio',
+    image: '/images/tutorials/dream/dreams.webp',
+    description:
+      'Explore illustrated dream worlds and compose new connected creations in the Family workshop.',
+  },
+  {
     title: 'Hybridizer',
     posterSlug: 'hybridizer',
     tag: 'Creature fusion · Browse free',

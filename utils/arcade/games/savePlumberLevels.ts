@@ -256,6 +256,13 @@ export type WildwaterDef = {
     landing: number
     clouds: { col: number; top: number; bottom: number }[]
   }
+  /**
+   * Big Top Gravity (GEN2-WORLDS.md 4-2 Strongman Alley): gravity triples
+   * while Wildwater lasts, so every jump is tiny, but Ballast Boots smash
+   * through any crate she walks into or lands on. Only a heroine wearing the
+   * boots may turn the tap. Gravity returns on the Pearl or a death.
+   */
+  bigTop?: true
 }
 
 /**
@@ -7998,7 +8005,20 @@ export const STRONGMAN_SEESAW = {
 } as const
 /** A second pair of boots past the tent, for a run resumed at the checkpoint. */
 export const STRONGMAN_TENT_BOOTS = { col: 218, row: 20 } as const
-const STRONGMAN_GOLEMS = [78, 180, 240, 262] as const
+/**
+ * Big Top Gravity (the course's Wildwater), between the stage and the tent:
+ * fresh boots, the Wild Tap, a crate wall too tall for a tripled-gravity hop
+ * and the crate cage that holds the Pearl. Under ordinary gravity she hops
+ * both; under the Big Top only the boots' smash gets her through.
+ */
+export const STRONGMAN_BIG_TOP = {
+  boots: 173,
+  tap: { col: 176, row: STRONGMAN_FLOOR },
+  wall: { col: 182, top: 18 },
+  cage: { from: 185, to: 189, top: 17 },
+  pearl: { col: 187, row: STRONGMAN_FLOOR },
+} as const
+const STRONGMAN_GOLEMS = [78, 222, 240, 262] as const
 
 function strongmanRows(): string[] {
   const grid: string[][] = Array.from({ length: 24 }, (_, row) =>
@@ -8054,6 +8074,13 @@ function strongmanRows(): string[] {
   fill(seesaw.pivot - seesaw.arm, seesaw.pivot - 1, high, high, '=')
   fill(seesaw.pivot + 1, seesaw.pivot + seesaw.arm, seesaw.row, seesaw.row, '=')
   put(seesaw.golem, seesaw.row - 1, 'j')
+  const bigTop = STRONGMAN_BIG_TOP
+  put(bigTop.boots, 20, '5')
+  fill(bigTop.wall.col, bigTop.wall.col, bigTop.wall.top, 20, 'c')
+  const cage = bigTop.cage
+  fill(cage.from, cage.to, cage.top, cage.top, 'c')
+  fill(cage.from, cage.from, cage.top, 20, 'c')
+  fill(cage.to, cage.to, cage.top, 20, 'c')
   put(seesaw.boots, 20, '5')
   for (let col = 36; col <= 64; col += 4) put(col, 18, 'o')
   for (let col = 96; col <= 160; col += 8) put(col, 13, 'o')
@@ -8089,6 +8116,13 @@ export const STRONGMAN_ALLEY: StageDef = {
       down: STRONGMAN_SEESAW.down,
     },
   ],
+  wildwater: {
+    name: 'Big Top Gravity',
+    tap: { ...STRONGMAN_BIG_TOP.tap },
+    pearl: { ...STRONGMAN_BIG_TOP.pearl },
+    steps: [],
+    bigTop: true,
+  },
   rows: strongmanRows(),
 }
 
@@ -8148,6 +8182,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   KELPGLASS_SHALLOWS.code,
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
+  STRONGMAN_ALLEY.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [

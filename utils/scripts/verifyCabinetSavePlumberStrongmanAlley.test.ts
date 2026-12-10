@@ -7,7 +7,9 @@
 // only after Springstep banks the boots in the reserve. Seesaws (second
 // slice): a boots landing on a plank's raised end flips it, and the golem
 // catapult Test tosses a gasket golem that comes back down as the
-// counterweight and launches her to the prize ledge. Every beat is driven
+// counterweight and launches her to the prize ledge. Big Top Gravity (the
+// Wildwater): the tap triples her gravity so every hop is tiny, and the boots
+// smash the crate wall and Pearl cage she walks into. Every beat is driven
 // by real held inputs through run.update(); the map entry is a real A press.
 import assert from 'node:assert/strict'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
@@ -19,6 +21,7 @@ import {
   SOLID_LEDGE,
   STRONGMAN_ALLEY,
   STRONGMAN_BELTS,
+  STRONGMAN_BIG_TOP,
   STRONGMAN_BOOTS,
   STRONGMAN_NODE_ID,
   STRONGMAN_PRACTICE_STRIKER,
@@ -27,6 +30,7 @@ import {
   STRONGMAN_STRIKER,
   STRONGMAN_TENT,
   TILE,
+  WILDWATER_COURSE_CODES,
   optionalCourse,
   optionalCourseAtNode,
   parseStage,
@@ -73,8 +77,8 @@ assert.equal(count('gear'), 1)
 assert.equal(count('checkpoint'), 1)
 assert.equal(
   count('power-ballast'),
-  3,
-  'boots at the midway, past the tent and before the seesaw',
+  4,
+  'boots at the midway, the Big Top, past the tent and before the seesaw',
 )
 assert.equal(def.seesaws?.length, 1)
 {
@@ -333,7 +337,105 @@ function catapult(level: StageDef) {
   assert.equal(run.seesawLaunches, 0)
 }
 
-// 6. Map entry and a full clear: A on node 4-2 opens the course; the
+// 6. Big Top Gravity: only a booted heroine turns the tap; tripled gravity
+//    keeps every hop under two tiles, the boots smash the crate wall and the
+//    Pearl cage side-on, and the Pearl restores ordinary gravity.
+{
+  const bigTop = STRONGMAN_BIG_TOP
+  assert.ok(WILDWATER_COURSE_CODES.includes(def.code))
+  assert.equal(def.wildwater?.name, 'Big Top Gravity')
+  assert.equal(def.wildwater?.bigTop, true)
+  assert.equal(def.wildwater?.pearl.col, bigTop.pearl.col)
+  for (let row = bigTop.wall.top; row <= 20; row++)
+    assert.equal(at(bigTop.wall.col, row), SOLID_CRATE, 'crate wall')
+  for (let col = bigTop.cage.from; col <= bigTop.cage.to; col++)
+    assert.equal(at(col, bigTop.cage.top), SOLID_CRATE, 'cage lid')
+  for (let row = bigTop.cage.top; row <= 20; row++) {
+    assert.equal(at(bigTop.cage.from, row), SOLID_CRATE, 'cage west wall')
+    assert.equal(at(bigTop.cage.to, row), SOLID_CRATE, 'cage east wall')
+  }
+  assert.ok(
+    bigTop.cage.from < bigTop.pearl.col && bigTop.pearl.col < bigTop.cage.to,
+    'the Pearl waits inside the cage',
+  )
+  assert.ok(
+    STRONGMAN_STAGE.right < bigTop.boots &&
+      bigTop.cage.to < STRONGMAN_TENT.from,
+    'the Big Top sits between the stage and the weigh-in tent',
+  )
+
+  const rise = (run: PlumberRun) => {
+    const start = feetRow(run)
+    let peak = start
+    frame(run, ['a'], ['a'])
+    for (
+      let i = 0;
+      i < 80 && run.mode === 'play' && !(i > 2 && run.ground);
+      i++
+    ) {
+      frame(run, ['a'])
+      peak = Math.min(peak, feetRow(run))
+    }
+    for (let i = 0; i < 6; i++) frame(run)
+    return start - peak
+  }
+  const toTap = (level: StageDef) => {
+    const run = freshRun(level)
+    pilotUntil(run, () => heroCol(run) >= STRONGMAN_STAGE.right + 2)
+    walkTo(run, bigTop.tap.col + 0.5)
+    assert.equal(feetRow(run), 21, 'on the floor by the tap')
+    return run
+  }
+
+  // Without the boots the tap only warns.
+  const bare = toTap(without('5'))
+  assert.notEqual(bare.power, 'ballast')
+  frame(bare, [], ['x'])
+  assert.equal(bare.wildwaterActive, false, 'a light heroine cannot turn it')
+
+  const run = toTap(def)
+  assert.equal(run.power, 'ballast', 'fresh boots before the tap')
+  const plainRise = rise(run)
+  assert.ok(plainRise >= 3, `an ordinary boots hop rises ${plainRise} rows`)
+  // Under ordinary gravity walking into the wall smashes nothing.
+  walkTo(run, bigTop.wall.col - 0.5)
+  assert.equal(run.solidAt(bigTop.wall.col, 20), SOLID_CRATE)
+  walkTo(run, bigTop.tap.col + 0.5)
+  frame(run, [], ['x'])
+  assert.equal(run.wildwaterActive, true, 'the boots turn the Big Top tap')
+  const bigRise = rise(run)
+  assert.ok(
+    bigRise < 21 - bigTop.wall.top && bigRise < plainRise,
+    `a Big Top hop rises only ${bigRise} row(s), below the crate wall`,
+  )
+
+  const score = run.score
+  walkTo(run, bigTop.wall.col + 1.5)
+  assert.ok(heroCol(run) > bigTop.wall.col + 1, 'through the crate wall')
+  assert.equal(run.solidAt(bigTop.wall.col, 20), 0, 'the boots smash it')
+  assert.ok(run.bigTopSmashes >= 1)
+  assert.ok(run.score > score, 'smashed crates score')
+  walkTo(run, bigTop.pearl.col + 0.5)
+  assert.equal(run.solidAt(bigTop.cage.from, 20), 0, 'the cage wall smashed')
+  for (let i = 0; i < 10; i++) frame(run)
+  assert.ok(run.pearls.has(def.code), 'the Pearl taken from the cage')
+  assert.equal(run.wildwaterActive, false, 'the Pearl ends the Big Top')
+  assert.equal(
+    run.solidAt(bigTop.cage.from + 1, bigTop.cage.top),
+    SOLID_CRATE,
+    'the cage lid still stands over her',
+  )
+  // Ordinary gravity returns: she leaves back through the breach and hops
+  // up onto the cage lid, four rows above the floor.
+  walkTo(run, bigTop.cage.from - 0.7)
+  assert.ok(
+    jumpTo(run, bigTop.cage.from + 1, bigTop.cage.top),
+    'an ordinary hop clears the cage lid again',
+  )
+  assert.equal(run.mode, 'play')
+}
+
+// 7. Map entry and a full clear: A on node 4-2 opens the course; the
 //    predictive pilot plays it through to the goal valve with real frames.
 {
   const file = readPlumberFile({

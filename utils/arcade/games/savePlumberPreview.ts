@@ -227,6 +227,8 @@ const SAIL_FALL = 1.8
 const SAIL_DRAG = 0.99
 /** Ballast Boots: a fall at least this fast with Down held lands hard. */
 const BALLAST_SLAM = 5
+/** Big Top Gravity (4-2 Wildwater) multiplies her gravity by this. */
+const BIG_TOP_GRAVITY = 3
 const TIDE_KICK_SPEED = 5.4
 const TIDE_KICK_TICKS = 8
 const TIDE_KICK_COOLDOWN = 36
@@ -1496,6 +1498,8 @@ export class PlumberRun implements ArcadeGameInstance {
   gearFlash = 0
   pearls = new Set<string>()
   wildwaterActive = false
+  /** Big Top Gravity: crate columns the boots have smashed side-on. */
+  bigTopSmashes = 0
   private piersSink = false
   /** Underwater river currents that carry a Tidecoat swimmer. */
   seaCurrents: NonNullable<StageDef['currents']> = []
@@ -2561,6 +2565,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.autopilot || this.demo || this.endless ? undefined : def.wildwater
     this.wildwaterActive = false
     this.wildwaterSpent = false
+    this.bigTopSmashes = 0
     this.fleetTick = -1
     this.fleetRail = false
     this.harvestBounces = 0
@@ -4621,6 +4626,7 @@ export class PlumberRun implements ArcadeGameInstance {
       if (juice) hero.vx = Math.max(-JUICE_WALK, Math.min(JUICE_WALK, hero.vx))
       const blocked = this.heroMoveX(hero.vx)
       if (blocked) hero.vx = 0
+      if (blocked && move) this.bigTopSmash(move > 0 ? 1 : -1)
       // Juice Flood: pressing into a wall while wading in juice clings to it.
       this.clinging = juice && !this.ground && move !== 0 && blocked
       const push =
@@ -4671,7 +4677,10 @@ export class PlumberRun implements ArcadeGameInstance {
       if (!this.stage.space)
         hero.vy = Math.min(
           sailing ? SAIL_FALL : floating ? 4 : 9,
-          hero.vy + GRAVITY * (floating || sailing ? FLOAT : 1),
+          hero.vy +
+            GRAVITY *
+              (floating || sailing ? FLOAT : 1) *
+              (this.bigTopGravity ? BIG_TOP_GRAVITY : 1),
         )
       if (this.clinging) hero.vy = Math.min(hero.vy, JUICE_SLIDE)
       const cider = this.ciderUnderHero()
@@ -4737,7 +4746,7 @@ export class PlumberRun implements ArcadeGameInstance {
         if (this.specialKind === 'pound' && this.specialTimer) this.poundLands()
         else if (
           this.power === 'ballast' &&
-          this.duckHeld &&
+          (this.duckHeld || this.bigTopGravity) &&
           landingSpeed >= BALLAST_SLAM
         )
           this.ballastLands()
@@ -5379,6 +5388,35 @@ export class PlumberRun implements ArcadeGameInstance {
         this.gainTokens(1)
       }
     }
+    this.sound.play('boom')
+  }
+
+  /** Big Top Gravity: tripled gravity while its Wildwater lasts. */
+  private get bigTopGravity(): boolean {
+    return this.wildwaterActive && this.wildwater?.bigTop === true
+  }
+
+  /**
+   * Big Top Gravity: Ballast Boots walking into crates smash the column of
+   * crates ahead of her, from her feet to the top of her head.
+   */
+  private bigTopSmash(dir: 1 | -1) {
+    if (!this.bigTopGravity || this.power !== 'ballast') return
+    const hero = this.hero
+    const col = Math.floor((hero.x + dir * (HALF + 1)) / TILE)
+    const top = Math.floor(hero.y / TILE)
+    const bottom = Math.floor((hero.y + TALL - 1) / TILE)
+    let smashed = false
+    for (let row = top; row <= bottom; row++)
+      if (this.solidAt(col, row) === SOLID_CRATE) {
+        this.setSolid(col, row, 0)
+        this.score += 70
+        this.gainTokens(1)
+        smashed = true
+      }
+    if (!smashed) return
+    this.bigTopSmashes++
+    this.shock(hero.x + dir * TILE, hero.y + TALL, 36)
     this.sound.play('boom')
   }
 
@@ -7060,6 +7098,11 @@ export class PlumberRun implements ArcadeGameInstance {
       return false
     if ((wild.ceilingLoop || wild.hullRoll) && this.mounted) return false
     if (wild.assembly && this.heldRoller) return false
+    if (wild.bigTop && this.power !== 'ballast') {
+      // Only the boots can carry her through the Big Top's gravity.
+      this.sound.play('warn')
+      return true
+    }
     if (wild.inversion && (this.power !== 'tidecoat' || this.mounted)) {
       this.sound.play('warn')
       return true

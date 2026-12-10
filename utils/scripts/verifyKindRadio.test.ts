@@ -679,7 +679,9 @@ for (const entry of shuffleScenes) {
     ),
   )
 }
-const forecasts = shuffleScenes.filter((entry) => entry.segmentType === 'weather')
+const forecasts = shuffleScenes.filter(
+  (entry) => entry.segmentType === 'weather',
+)
 assert.equal(forecasts.length, 2)
 for (const forecast of forecasts) {
   const rank = forecast.title.split(': ')[1] ?? ''

@@ -60,6 +60,26 @@ assert.ok(
   `expected at least 20 canon segments, got ${segments.length}`,
 )
 
+// KSLM already has abundant spoken programming; only its song deficit
+// needed new entries. Keep the original sample intact.
+const kslmSongs = songs.filter((seed) => seed.station === 'kslm')
+const kslmSegments = segments.filter((seed) => seed.station === 'kslm')
+assert.ok(kslmSongs.length >= 8)
+assert.ok(kslmSegments.length >= 4)
+assert.ok(new Set(kslmSegments.map((seed) => seed.segmentType)).size >= 3)
+for (const slug of [
+  'song-small-wings-big-amps',
+  'song-safety-pin-crown',
+  'song-encore-or-die',
+  'song-blood-moon-headliner',
+  'song-tour-van-radio',
+  'song-union-of-the-damned',
+  'song-gutter-neon',
+  'song-last-train-underwater',
+]) {
+  assert.ok(kslmSongs.some((seed) => seed.slug === slug))
+}
+
 const slugs = new Set<string>()
 for (const seed of RADIO_SEEDS) {
   assert.ok(!slugs.has(seed.slug), `duplicate slug ${seed.slug}`)

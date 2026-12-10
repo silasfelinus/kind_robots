@@ -1074,6 +1074,18 @@ assert.ok(
   'the dial leaves I/O to the store',
 )
 
+const deliveryAudit = readFileSync(
+  'utils/scripts/auditKindRadioDelivery.mjs',
+  'utf8',
+)
+assert.ok(deliveryAudit.includes("'--all'"))
+assert.ok(deliveryAudit.includes("station.source === 'generated'"))
+assert.ok(
+  readFileSync('.github/workflows/kind-radio-delivery-audit.yml', 'utf8').includes(
+    'auditKindRadioDelivery.mjs --all',
+  ),
+)
+
 execFileSync(
   process.execPath,
   ['utils/scripts/auditKindRadioDelivery.mjs', '--self-test'],

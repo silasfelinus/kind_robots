@@ -742,6 +742,7 @@ type Spring = {
   fish?: boolean
   harvest?: number
   sugar?: boolean
+  ballastSensitive?: boolean
 }
 type Token = { x: number; y: number; taken: boolean }
 type Checkpoint = { x: number; y: number; reached: boolean }
@@ -3184,7 +3185,12 @@ export class PlumberRun implements ArcadeGameInstance {
           })
           break
         case 'springstep':
-          this.springs.push({ x: cx, y: bottom, squash: 0 })
+          this.springs.push({
+            x: cx,
+            y: bottom,
+            squash: 0,
+            ballastSensitive: def.ballastSprings,
+          })
           break
         case 'piston':
         case 'lift': {
@@ -5760,6 +5766,9 @@ export class PlumberRun implements ArcadeGameInstance {
     const hero = this.hero
     for (const spring of this.springs) {
       if (spring.squash) spring.squash--
+      // The Big Top's trampolines flatten under Ballast Boots. Their solid
+      // floor still catches her; lighter powers retain the ordinary bounce.
+      if (spring.ballastSensitive && this.power === 'ballast') continue
       if (hero.vy < 0 && !this.ground) continue
       if (Math.abs(hero.x - spring.x) > (spring.sugar ? 19 : 12)) continue
       const top = spring.y - 10
@@ -14023,6 +14032,14 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const spring of this.springs) {
       const squash = spring.squash ? 0.7 : 1
+      if (spring.ballastSensitive) {
+        g.fillStyle = '#d54875'
+        g.fillRect(spring.x - 13, spring.y - 5, 26, 5)
+        g.fillStyle = '#ffd883'
+        g.fillRect(spring.x - 13, spring.y - (this.power === 'ballast' ? 6 : 11 * squash), 26, 3)
+        this.text(g, this.power === 'ballast' ? 'TOO HEAVY' : 'BOUNCE', spring.x, spring.y - 22, 9, '#ffd883')
+        continue
+      }
       if (spring.sugar) {
         g.fillStyle = '#f5b8df'
         g.beginPath()

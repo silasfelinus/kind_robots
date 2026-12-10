@@ -190,6 +190,7 @@ assert.equal(
       '2-2',
       '3-4',
       '4-2',
+      '4-f',
     ],
     gears: [...GEAR_COURSE_CODES],
     secrets: [...SECRET_EXITS_READY],

@@ -5,7 +5,12 @@ import {
   type WorldMap,
 } from '../overworldGraph'
 import { ACTS, RELIC_COUNT, STAGES } from './campaign'
-import { BELL_SHRINES, BELL_SPECIAL_ID, shrineForSource } from './bellShrines'
+import {
+  BELL_ROOMS,
+  BELL_SHRINES,
+  BELL_SPECIAL_ID,
+  shrineForSource,
+} from './bellShrines'
 
 /** Bell Road initially links the existing authored acts. Later region content
  * can add branches and secret exits without changing the traversal rules. */
@@ -23,7 +28,7 @@ const regions: WorldMap[] = STAGES.map((stage) => {
     root,
     ...acts.map((act, i): MapNode => ({
       id: act.id,
-      kind: act.boss ? 'castle' : 'level',
+      kind: act.boss ? 'castle' : act.exitRelic ? 'house' : 'level',
       world: stage.stage,
       name: act.actName,
       stage: act.id,
@@ -37,8 +42,9 @@ const regions: WorldMap[] = STAGES.map((stage) => {
     to: act.id,
     unlock: i === 0 ? null : { node: nodes[i]!.id, exit: 'normal' },
   }))
-  const shrine = BELL_SHRINES.find((entry) => entry.act.stage === stage.stage)
-  if (shrine) {
+  for (const shrine of BELL_ROOMS.filter(
+    (entry) => entry.act.stage === stage.stage,
+  )) {
     const source = nodes.find((node) => node.id === shrine.source)!
     nodes.push({
       id: shrine.act.id,
@@ -125,10 +131,10 @@ export type GhostRoadProgress = {
 
 const actIds = new Set([
   ...ACTS.map((act) => act.id),
-  ...BELL_SHRINES.map((entry) => entry.act.id),
+  ...BELL_ROOMS.map((entry) => entry.act.id),
   BELL_SPECIAL_ID,
 ])
-const secretSources = new Set(BELL_SHRINES.map((entry) => entry.source))
+const secretSources = new Set(BELL_ROOMS.map((entry) => entry.source))
 const bounded = (value: unknown) =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
     ? value
@@ -179,14 +185,14 @@ export function bellRoadCompletion(
   const exits = new Set(progress.secretExits)
   const found = new Set(relics)
   const acts = ACTS.filter((act) => done.has(act.id)).length
-  const shrines = BELL_SHRINES.filter((s) => done.has(s.act.id)).length
-  const secrets = BELL_SHRINES.filter((s) => exits.has(s.source)).length
+  const shrines = BELL_ROOMS.filter((s) => done.has(s.act.id)).length
+  const secrets = BELL_ROOMS.filter((s) => exits.has(s.source)).length
   const collected = ACTS.reduce(
     (n, act) => n + act.secrets.filter((s) => found.has(s.id)).length,
     0,
   )
   const special = done.has(BELL_SPECIAL_ID) ? 1 : 0
-  const total = ACTS.length + RELIC_COUNT + BELL_SHRINES.length * 2 + 1
+  const total = ACTS.length + RELIC_COUNT + BELL_ROOMS.length * 2 + 1
   const earned = acts + shrines + secrets + collected + special
   return {
     acts,

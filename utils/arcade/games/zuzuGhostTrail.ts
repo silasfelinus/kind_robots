@@ -39,7 +39,7 @@ import {
 import { drawText } from '../font'
 import type { MapDirection, MapPath } from '../overworldGraph'
 import {
-  BELL_SHRINES,
+  BELL_ROOMS,
   BELL_SPECIAL_ID,
   optionalBellRoomForNode,
   shrineForSource,
@@ -745,6 +745,13 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     return this.act.length
   }
 
+  private get exitOpen() {
+    return (
+      this.bossDone &&
+      (!this.act.exitRelic || this.foundSecrets.has(this.act.exitRelic))
+    )
+  }
+
   private get arenaL() {
     return this.act.length - W + 60
   }
@@ -1045,7 +1052,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         this.keep()
       }
     }
-    if (this.x >= this.length && this.bossDone) this.actClear()
+    if (this.x >= this.length && this.exitOpen) this.actClear()
     this.moveCamera()
   }
 
@@ -1278,7 +1285,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
               : b.x + b.w + BODY_HW + 0.01
     }
     // The gate stays barred until the boss falls; an ambush holds him on screen.
-    const gate = this.bossDone ? this.length + 40 : this.length - 12
+    const gate = this.exitOpen ? this.length + 40 : this.length - 12
     const right = this.activeLock() ? Math.min(gate, this.camX + W - 6) : gate
     this.x = Math.max(this.camX + 6, Math.min(right, nx))
     this.y += this.vy
@@ -1931,7 +1938,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       if (Math.abs(this.x - s.x) >= 12 || Math.abs(this.y - 14 - s.y) >= 13)
         continue
       this.foundSecrets.add(s.id)
-      if (this.revisitAnchor) this.keep()
+      if (this.revisitAnchor || this.act.exitRelic === s.id) this.keep()
       this.addScore(800, s.x, s.y)
       this.banner = {
         text: s.name,
@@ -2758,7 +2765,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     })
     drawText(
       g,
-      `RELICS ${completion.relics}/${RELIC_COUNT}  EXITS ${completion.secrets}/${BELL_SHRINES.length}  SHRINES ${completion.shrines}/${BELL_SHRINES.length}`,
+      `RELICS ${completion.relics}/${RELIC_COUNT}  EXITS ${completion.secrets}/${BELL_ROOMS.length}  SHRINES ${completion.shrines}/${BELL_ROOMS.length}`,
       W / 2,
       230,
       { align: 'center', color: '#dbeafe' },
@@ -2841,8 +2848,13 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         camY,
       )
     this.atFloor(g, this.length + 30, () =>
-      drawGate(g, key, this.length, this.tick, !this.bossDone),
+      drawGate(g, key, this.length, this.tick, !this.exitOpen),
     )
+    if (this.act.exitRelic && !this.exitOpen && this.x > this.length - 240)
+      drawText(g, 'FIND THE ROOM KEY', this.length - 68, 152, {
+        align: 'center',
+        color: '#f5c56b',
+      })
     for (const c of this.act.checkpoints)
       if (c > 40)
         this.atFloor(g, c, () =>

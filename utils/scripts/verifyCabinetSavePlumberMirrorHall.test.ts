@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import {
+  CAMPAIGN,
+  MIRROR_HALL,
+  SOLID_LEDGE,
+  TILE,
+  parseStage,
+} from '../arcade/games/savePlumberLevels'
+import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { measureClearTime } from './reportSavePlumberClearTimes'
+
+const index = CAMPAIGN.findIndex((stage) => stage.code === '4-3')
+const def = CAMPAIGN[index]!
+const hall = MIRROR_HALL
+assert.equal(def.name, 'Mirror Ticket Hall')
+assert.equal(def.mirrorHall, hall)
+assert.deepEqual(def.secretExit, { col: 197, row: 8 })
+const stage = parseStage(def)
+assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
+const run = new PlumberRun(
+  { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+  { customLevel: def },
+)
+function frame(held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) {
+  const input = emptyInput()
+  for (const key of held) input.held[key] = true
+  for (const key of pressed) input.pressed[key] = true
+  run.update(input)
+}
+frame()
+const at = (col: number) => (col + 0.5) * TILE
+run.hero = {
+  x: at(hall.from + 2),
+  y: hall.floor * TILE - HERO_TALL,
+  vx: 0,
+  vy: 0,
+}
+for (let i = 0; i < 10; i++) frame()
+assert.equal(run.mode, 'play')
+assert.equal(run.mirrorExitCol, hall.from + 4)
+const ledge = hall.ledges[0]!
+const reflected = hall.from + hall.to - ledge.from
+assert.equal(run.solidAt(ledge.from, ledge.row), SOLID_LEDGE)
+assert.equal(run.solidAt(reflected, ledge.row), 0)
+
+// Walk to the false mirror, then reverse direction to reveal its exit.
+const right = at(hall.to - 4)
+for (let i = 0; i < 400 && run.hero.x < right - 4; i++) frame(['right'])
+for (let i = 0; i < 12; i++) frame()
+assert.ok(Math.abs(run.hero.x - right) < 12)
+frame([], ['down'])
+assert.equal(run.mode, 'play', 'false mirror does not end the course')
+assert.equal(run.mirrorTurns, 0)
+frame(['left'])
+assert.equal(run.mirrorTurns, 1)
+assert.equal(run.solidAt(ledge.from, ledge.row), 0)
+assert.equal(run.solidAt(reflected, ledge.row), SOLID_LEDGE)
+assert.equal(run.mirrorExitCol, hall.to - 4)
+frame()
+frame([], ['down'])
+assert.deepEqual(run.cleared, ['4-3'], 'the reflected exit clears the course')
+assert.equal(run.deaths, 0)
+
+const time = measureClearTime(index)
+assert.ok(time.cleared, 'the attract pilot retains the legacy route')
+console.log('Save the Plumber Mirror Ticket Hall reflection: ok')

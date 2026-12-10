@@ -613,6 +613,13 @@ export type StageDef = {
    * travelled `travel` tiles. Falling between floats drops her into the
    * street, so she hops forward from float to float to keep up.
    */
+  /** A hall whose one-way ledges and reflected exit swap on a turn. */
+  mirrorHall?: {
+    from: number
+    to: number
+    floor: number
+    ledges: { from: number; to: number; row: number }[]
+  }
   paradeFloats?: {
     row: number
     speed: number
@@ -621,6 +628,12 @@ export type StageDef = {
     bandstand?: number
     /** Float indices with optional reward compartments beneath their decks. */
     interiors?: number[]
+    /** Brass ledges fixed to the balloon float, in deck-local pixels. */
+    balloon?: {
+      float: number
+      steps: { x: number; rise: number; w: number }[]
+      gear: { x: number; rise: number }
+    }
   }
   /**
    * Fairground high-strikers: a Ballast Boots landing on the pad (`row` is the
@@ -4047,6 +4060,14 @@ export const PARADE_FLOATS: NonNullable<StageDef['paradeFloats']> = {
   decks: PARADE_DECKS,
   bandstand: 2,
   interiors: [1, 3],
+  balloon: {
+    float: 4,
+    steps: [
+      { x: 48, rise: 48, w: 24 },
+      { x: 16, rise: 96, w: 32 },
+    ],
+    gear: { x: 32, rise: 116 },
+  },
 }
 
 export const PARADE_SCROLL: NonNullable<StageDef['autoScroll']> = {
@@ -4056,6 +4077,31 @@ export const PARADE_SCROLL: NonNullable<StageDef['autoScroll']> = {
 }
 
 const PARADE_STREET = buildParadeStreet()
+
+/** The final reflection chamber, inserted before the old goal. */
+export const MIRROR_HALL: NonNullable<StageDef['mirrorHall']> = {
+  from: 370,
+  to: 401,
+  floor: 21,
+  ledges: [
+    { from: 376, to: 380, row: 17 },
+    { from: 383, to: 386, row: 14 },
+  ],
+}
+
+function mirrorTicketRow(row: number): string {
+  const hall = MIRROR_HALL
+  return Array.from({ length: hall.to - hall.from + 1 }, (_, i) => {
+    const col = hall.from + i
+    if (row >= hall.floor) return '#'
+    if (row === hall.floor - 1 && i === 1) return 'K'
+    return hall.ledges.some(
+      (ledge) => ledge.row === row && col >= ledge.from && col <= ledge.to,
+    )
+      ? '='
+      : '.'
+  }).join('')
+}
 
 export const WORLD_FOUR: StageDef[] = [
   {
@@ -4145,6 +4191,7 @@ export const WORLD_FOUR: StageDef[] = [
   {
     code: '4-3',
     name: 'Mirror Ticket Hall',
+    mirrorHall: MIRROR_HALL,
     secretExit: { col: 197, row: 8 },
     rows: [
       '...............................................................................................................................................................................................................................................................................................................................................................................................',
@@ -4171,7 +4218,12 @@ export const WORLD_FOUR: StageDef[] = [
       '########################################################################################..BB..BB.......############################################################################################################...................#########################################################################################################################################################',
       '########################################################################################...............############################################################################################################...................#########################################################################################################################################################',
       '########################################################################################...............############################################################################################################...................#########################################################################################################################################################',
-    ],
+    ].map(
+      (line, row) =>
+        line.slice(0, MIRROR_HALL.from) +
+        mirrorTicketRow(row) +
+        line.slice(MIRROR_HALL.from),
+    ),
   },
   {
     code: '4-4',

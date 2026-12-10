@@ -1339,6 +1339,9 @@ export class PlumberRun implements ArcadeGameInstance {
   cameraY = 0
   private pipeRooms: PipeRoom[] = []
   private mazeRooms: StageDef['mazeRooms']
+  private mirrorHall: StageDef['mirrorHall']
+  mirrorTurns = 0
+  private mirrorFacing = 0
   fireflies: NonNullable<StageDef['fireflies']> = []
   /** Trail cells each swarm has flitted on to (0 while it hovers at home). */
   fireflySteps: number[] = []
@@ -1513,6 +1516,7 @@ export class PlumberRun implements ArcadeGameInstance {
    * parade has rolled, in pixels; it starts rolling with the forced scroll.
    */
   paradeFloats: Platform[] = []
+  paradeBrass: Platform[] = []
   paradeRolled = 0
   paradeRolling = false
   paradeCheckpoint: number | null = null
@@ -2476,6 +2480,9 @@ export class PlumberRun implements ArcadeGameInstance {
       : null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
+    this.mirrorHall = this.autopilot ? undefined : def.mirrorHall
+    this.mirrorTurns = 0
+    this.mirrorFacing = 0
     this.fermentDoors = def.fermentDoors === true
     this.lighthouseLens = def.lighthouseLens === true
     this.lensTurns = 0
@@ -3235,6 +3242,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     formTeacups(teacups)
+    this.positionBalloonGear()
     this.tendVents()
     this.checkpoint = {
       x: stage.start.col * TILE + TILE / 2,
@@ -3685,6 +3693,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const parade = def.paradeFloats
     this.paradeDef = parade
     this.paradeFloats = []
+    this.paradeBrass = []
     this.paradeRolled = 0
     this.paradeRolling = false
     this.paradeCheckpoint = null
@@ -3710,6 +3719,26 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (!this.autopilot) {
       for (const deck of parade.decks) add(deck.col, deck.w)
+      const balloon = parade.balloon
+      const deck = balloon && this.paradeFloats[balloon.float]
+      if (balloon && deck)
+        for (const step of balloon.steps) {
+          const x = deck.x + step.x
+          const y = deck.y - step.rise
+          const brass: Platform = {
+            kind: 'float',
+            x,
+            y,
+            w: step.w,
+            baseX: x,
+            baseY: y,
+            sign: 0,
+            dx: 0,
+            dy: 0,
+          }
+          this.paradeBrass.push(brass)
+          this.platforms.push(brass)
+        }
       return
     }
     const first = parade.decks[0]!
@@ -3740,6 +3769,16 @@ export class PlumberRun implements ArcadeGameInstance {
       parade.travel * TILE,
       this.paradeRolled + parade.speed,
     )
+  }
+
+  /** The original map Gear is anchored to the balloon for real play.
+   * The attract pilot keeps its legacy route and static Gear marker. */
+  private positionBalloonGear() {
+    const balloon = this.paradeDef?.balloon
+    const deck = balloon && this.paradeFloats[balloon.float]
+    if (this.autopilot || !balloon || !deck || !this.gear) return
+    this.gear.x = deck.x + balloon.gear.x
+    this.gear.y = deck.y - balloon.gear.rise
   }
 
   private updatePlatforms() {
@@ -3782,6 +3821,7 @@ export class PlumberRun implements ArcadeGameInstance {
       p.dx = p.x - ox
       p.dy = p.y - oy
     }
+    this.positionBalloonGear()
     if (this.waterspout)
       this.platforms = this.platforms.filter((p) => p.y < 1e8)
     if (fleet && this.fleetTick >= 0) this.updateGhostFleet(fleet)
@@ -4660,6 +4700,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.crackIce()
+    this.trackMirrorTurns(keys)
     this.trackHushFlips()
     this.driftCiderHaunts()
     if (keys.pressed.down && this.ground && !climbed) {
@@ -4748,6 +4789,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (
       this.goal &&
+      !this.mirrorHall &&
       Math.abs(this.goal.x - hero.x) < 16 &&
       hero.y + TALL > this.goal.y - 48 &&
       (!this.stage.space ||
@@ -5788,7 +5830,57 @@ export class PlumberRun implements ArcadeGameInstance {
     this.cameraY += (this.cameraTargetY() - this.cameraY) * 0.14
   }
 
+  get mirrorExitCol(): number | null {
+    const hall = this.mirrorHall
+    if (!hall) return null
+    return this.mirrorTurns % 2 === 0 ? hall.from + 4 : hall.to - 4
+  }
+
+  private trackMirrorTurns(keys: InputFrame) {
+    const hall = this.mirrorHall
+    if (!hall) return
+    const col = this.hero.x / TILE
+    if (col < hall.from || col >= hall.to + 1) {
+      this.mirrorFacing = 0
+      return
+    }
+    const move = Number(keys.held.right) - Number(keys.held.left)
+    if (!move) return
+    if (this.mirrorFacing && move !== this.mirrorFacing) {
+      this.mirrorTurns++
+      for (const ledge of hall.ledges) {
+        for (let col = ledge.from; col <= ledge.to; col++) {
+          this.setSolid(col, ledge.row, 0)
+          this.setSolid(hall.from + hall.to - col, ledge.row, 0)
+        }
+      }
+      for (const ledge of hall.ledges)
+        for (let col = ledge.from; col <= ledge.to; col++)
+          this.setSolid(
+            this.mirrorTurns % 2 === 0 ? col : hall.from + hall.to - col,
+            ledge.row,
+            SOLID_LEDGE,
+          )
+      playPlumberCue(this.sound, 'portal')
+    }
+    this.mirrorFacing = move
+  }
+
+  private tryMirrorExit(): boolean {
+    const hall = this.mirrorHall
+    if (!hall || Math.round(this.hero.y + TALL) !== hall.floor * TILE)
+      return false
+    for (const col of [hall.from + 4, hall.to - 4]) {
+      if (Math.abs(this.hero.x - (col + 0.5) * TILE) > 12) continue
+      if (col === this.mirrorExitCol) this.stageClear()
+      else this.sound.play('warn')
+      return true
+    }
+    return false
+  }
+
   private tryDoor() {
+    if (this.tryMirrorExit()) return
     if (this.tryParadeInterior()) return
     if (this.cottageRun) return this.tryCottagePipe()
     if (this.tryHushDoor()) return
@@ -9745,9 +9837,10 @@ export class PlumberRun implements ArcadeGameInstance {
       this.paradeCheckpoint = paradeCheckpoint
       this.paradeRolled = paradeCheckpoint
       this.paradeRolling = true
-      for (const deck of this.paradeFloats) {
+      for (const deck of [...this.paradeFloats, ...this.paradeBrass]) {
         deck.x = deck.baseX + paradeCheckpoint
       }
+      this.positionBalloonGear()
     }
     if (this.rainBarrel) this.rainBarrel.hatched = hatched
     if (this.gurgle && hatched) {
@@ -12164,6 +12257,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderWildwater(g)
     this.renderCurrent(g)
     this.renderHushDoors(g)
+    this.renderMirrorHall(g)
     this.renderWinterHazards(g)
     this.renderFoes(g)
     if (this.rainBarrel) this.drawRainBarrel(g, this.rainBarrel)
@@ -12346,6 +12440,32 @@ export class PlumberRun implements ArcadeGameInstance {
     g.font = 'bold 11px system-ui'
     g.textAlign = 'left'
     g.fillText(this.scrollWarned ? '» MOVE RIGHT!' : '» KEEP PACE', 15, H - 15)
+  }
+
+  private renderMirrorHall(g: CanvasRenderingContext2D) {
+    const hall = this.mirrorHall
+    if (!hall) return
+    const floor = hall.floor * TILE
+    const center = ((hall.from + hall.to + 1) / 2) * TILE
+    this.text(g, 'MIRROR TICKET HALL', center, floor - 120, 13)
+    this.text(g, 'TURN TO CHANGE THE REFLECTION', center, floor - 102, 10)
+    for (const col of [hall.from + 4, hall.to - 4]) {
+      const x = (col + 0.5) * TILE
+      const live = col === this.mirrorExitCol
+      g.fillStyle = '#b1dfef'
+      g.fillRect(x - 15, floor - 56, 30, 56)
+      g.fillStyle = '#273b56'
+      g.fillRect(x - 12, floor - 53, 24, 50)
+      g.fillStyle = '#658aab'
+      g.fillRect(x - 9, floor - 50, 4, 42)
+      if (live) {
+        g.fillStyle = '#ffd883'
+        g.fillRect(x - 4, floor - 40, 12, 32)
+        g.fillStyle = '#273b56'
+        g.fillRect(x - 1, floor - 24, 3, 3)
+      }
+      this.text(g, live ? '↓ REFLECTED EXIT' : 'FALSE MIRROR', x, floor - 62, 9)
+    }
   }
 
   private renderHushDoors(g: CanvasRenderingContext2D) {
@@ -13420,7 +13540,14 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (p.kind === 'float') {
-        this.renderParadeFloat(g, p)
+        if (this.paradeBrass.includes(p)) {
+          g.fillStyle = '#91612f'
+          g.fillRect(p.x, p.y, p.w, 8)
+          g.fillStyle = '#f6cf75'
+          g.fillRect(p.x, p.y, p.w, 3)
+          for (let x = p.x + 4; x < p.x + p.w - 2; x += 8)
+            g.fillRect(x, p.y + 4, 2, 2)
+        } else this.renderParadeFloat(g, p)
         continue
       }
       if (p.kind === 'ghost') {
@@ -13844,6 +13971,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (
       this.goal &&
+      !this.mirrorHall &&
       !drawSprite(
         g,
         PLUMBER_ART.prop('goal-valve'),
@@ -14435,6 +14563,24 @@ export class PlumberRun implements ArcadeGameInstance {
       } else {
         this.text(g, '↓ HATCH', x, p.y - 8, 9)
       }
+    }
+    const balloon = this.paradeDef?.balloon
+    if (!this.autopilot && balloon?.float === index) {
+      const x = p.x + p.w / 2
+      const y = p.y - 144
+      g.strokeStyle = '#b88d55'
+      g.lineWidth = 1
+      for (const offset of [-22, 22]) {
+        g.beginPath()
+        g.moveTo(x + offset, y + 14)
+        g.lineTo(x + offset / 2, p.y)
+        g.stroke()
+      }
+      g.fillStyle = '#ec8bb1'
+      g.beginPath()
+      g.ellipse(x, y, 28, 20, 0, 0, Math.PI * 2)
+      g.fill()
+      this.text(g, 'BALLOON', x, y - 26, 9, '#fff4dc')
     }
     if (p === this.bandstandFloat) {
       const x = p.x + p.w / 2

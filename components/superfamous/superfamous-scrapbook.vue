@@ -24,7 +24,14 @@
         <div class="min-w-0 flex-1">
           <h3 class="sf-display">{{ sfNpc(page.identity).alias }}</h3>
           <p>
-            {{ page.mode === 'legacy' ? 'Legacy' : 'City Versus' }} ·
+            {{
+              page.mode === 'legacy'
+                ? 'Legacy'
+                : page.mode === 'online'
+                  ? 'Online Versus'
+                  : 'City Versus'
+            }}
+            ·
             {{ page.ending.replaceAll('-', ' ') }}
           </p>
           <p>

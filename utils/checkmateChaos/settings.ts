@@ -37,7 +37,7 @@ export type BoardSkin = keyof typeof BOARD_SKINS
 export type ChaosSettings = {
   version: 1
   board: BoardSkin
-  pieces: 'classic' | 'letters'
+  pieces: 'classic' | 'letters' | 'painted'
   coordinates: boolean
   largePieces: boolean
   music: boolean
@@ -62,7 +62,10 @@ export function parseChaosSettings(raw: unknown): ChaosSettings {
       typeof value.board === 'string' && Object.hasOwn(BOARD_SKINS, value.board)
         ? value.board
         : 'ashen',
-    pieces: value.pieces === 'letters' ? 'letters' : 'classic',
+    pieces:
+      value.pieces === 'letters' || value.pieces === 'painted'
+        ? value.pieces
+        : 'classic',
     coordinates: value.coordinates !== false,
     largePieces: value.largePieces === true,
     music: value.music !== false,

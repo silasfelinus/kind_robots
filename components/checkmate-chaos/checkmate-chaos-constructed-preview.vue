@@ -452,9 +452,12 @@
             :disabled="preview.cpuTurn || Boolean(preview.match.result)"
             @click="preview.selectSquare(square)"
           >
-            <span>{{
-              settings.piece(preview.position.b[square] ?? '.', glyphs)
-            }}</span>
+            <span
+              :style="settings.pieceArt(preview.position.b[square] ?? '.')"
+              >{{
+                settings.piece(preview.position.b[square] ?? '.', glyphs)
+              }}</span
+            >
             <small v-if="settings.preferences.coordinates">{{
               squareName(square)
             }}</small>
@@ -853,7 +856,7 @@ function selectOption(event: Event) {
   display: grid;
   place-items: center;
   color: var(--chaos-ink, #171221);
-  background: var(--chaos-light, #eedcb9);
+  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
   font-family: 'Arial Unicode MS', serif;
   font-size: min(
     calc(var(--chaos-piece-size, 9) * 1cqw),
@@ -862,7 +865,7 @@ function selectOption(event: Event) {
   line-height: 1;
 }
 .constructed-square.dark-square {
-  background: var(--chaos-dark, #9a7d88);
+  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
 }
 .constructed-square.selected-square {
   box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);

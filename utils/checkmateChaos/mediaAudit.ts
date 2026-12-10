@@ -1,4 +1,5 @@
 import { CHAOS_REQUIRED_ART_PATHS } from './artPaths'
+import { CHAOS_REUSED_ART_PATHS } from './skinArt'
 
 export type ChaosMediaAudit = {
   decoded: number
@@ -12,7 +13,10 @@ export async function auditChaosMedia(
   signal: AbortSignal,
 ): Promise<ChaosMediaAudit> {
   const missing = CHAOS_REQUIRED_ART_PATHS.filter((path) => !sources[path])
-  const pending = CHAOS_REQUIRED_ART_PATHS.filter((path) => sources[path])
+  const pending = [
+    ...CHAOS_REQUIRED_ART_PATHS.filter((path) => sources[path]),
+    ...CHAOS_REUSED_ART_PATHS,
+  ]
   const failed: string[] = []
   let decoded = 0
   let cursor = 0
@@ -23,7 +27,7 @@ export async function auditChaosMedia(
       while (!signal.aborted && cursor < pending.length) {
         const path = pending[cursor++]!
         try {
-          if (await decode(sources[path]!)) decoded++
+          if (await decode(sources[path] ?? path)) decoded++
           else failed.push(path)
         } catch {
           failed.push(path)
@@ -34,7 +38,12 @@ export async function auditChaosMedia(
   return { decoded, missing, failed: failed.sort() }
 }
 
-export function decodeChaosImage(url: string, signal: AbortSignal) {
+export function decodeChaosImage(
+  url: string,
+  signal: AbortSignal,
+  minimumWidth = 1,
+  minimumHeight = 1,
+) {
   return new Promise<boolean>((resolve) => {
     if (signal.aborted) return resolve(false)
     const image = new Image()
@@ -56,7 +65,11 @@ export function decodeChaosImage(url: string, signal: AbortSignal) {
       void image
         .decode()
         .then(
-          () => finish(image.naturalWidth > 0 && image.naturalHeight > 0),
+          () =>
+            finish(
+              image.naturalWidth >= minimumWidth &&
+                image.naturalHeight >= minimumHeight,
+            ),
           cancel,
         )
     }

@@ -304,6 +304,15 @@ try {
           contentType: 'audio/wav',
           body: readFileSync(path.join(root, 'public', pathname.slice(1))),
         })
+      if (
+        /^\/images\/chessweeper\/(ashen|sugarbomb|jackpot)-(board|piece-atlas)\.webp$/.test(
+          pathname,
+        )
+      )
+        return route.fulfill({
+          contentType: 'image/svg+xml',
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#999"/></svg>',
+        })
       if (pathname === '/fixture-art/broken.png')
         return route.fulfill({ contentType: 'image/png', body: 'not an image' })
       if (new URL(request.url()).pathname === '/fixture-review') {
@@ -589,7 +598,7 @@ try {
       await button('Verify artwork files').click()
       const audit = page.getByTestId('chaos-media-audit')
       await audit
-        .getByText(/1 decoded · 207 missing links · 1 failed to decode/)
+        .getByText(/10 decoded · 207 missing links · 1 failed to decode/)
         .waitFor()
       await audit.getByText('Broken artwork files').click()
       await audit
@@ -633,6 +642,21 @@ try {
       await back()
       await button('Settings').click()
       await page.getByLabel('Board skin').selectOption('ashen')
+      await page.getByLabel('Piece style').selectOption('painted')
+      await back()
+      await button('Continue').click()
+      await boardFits('.chaos-board')
+      await page.waitForFunction(() => {
+        const board = document.querySelector('.chaos-board')
+        return (
+          board?.style.backgroundImage.includes('ashen-board.webp') &&
+          [...board.querySelectorAll('button span')].some((piece) =>
+            piece.style.backgroundImage.includes('ashen-piece-atlas.webp'),
+          )
+        )
+      })
+      await back()
+      await button('Settings').click()
       await page.getByLabel('Piece style').selectOption('classic')
       await page.getByLabel('Show square coordinates').check()
       await page.getByLabel('Larger pieces').uncheck()

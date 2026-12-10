@@ -33,7 +33,7 @@ const entry = [
   'const user = reactive({ authenticatedUserId: guestFixture ? 10 : 21, isAdmin: !guestFixture, async initialize() {} })',
   'window.__user = user',
   'window.__guestRequests = []',
-  "window.__request = async (url, options = {}) => { if (guestFixture) window.__guestRequests.push(url); if (url.endsWith('/preview-art')) return {}; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.endsWith('/admin-review')) { const response = await fetch('/fixture-review', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
+  "window.__request = async (url, options = {}) => { if (guestFixture) window.__guestRequests.push(url); if (url.endsWith('/preview-art')) return { '/images/checkmate-chaos/splash.webp': '/fixture-art/valid.png', '/images/checkmate-chaos/icon.webp': '/fixture-art/broken.png' }; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.endsWith('/admin-review')) { const response = await fetch('/fixture-review', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
   'const pinia = createPinia()',
   "const app = createApp(guestFixture ? { render: () => h('main', { class: 'flex h-full min-h-0 flex-col overflow-hidden' }, [h(Constructed)]) } : Launcher)",
   'app.use(pinia)',
@@ -293,6 +293,8 @@ try {
     }
     await page.route('https://checkmate.test/**', async (route) => {
       const request = route.request()
+      if (new URL(request.url()).pathname === '/fixture-art/broken.png')
+        return route.fulfill({ contentType: 'image/png', body: 'not an image' })
       if (new URL(request.url()).pathname === '/fixture-review') {
         const id = Number(request.headers()['x-fixture-user'])
         const auth = {
@@ -572,6 +574,12 @@ try {
       await back()
       await button('Settings').click()
       await page.getByText('Local play settings').waitFor()
+      await page.getByText('2 / 209 required artwork links available').waitFor()
+      await button('Verify artwork files').click()
+      const audit = page.getByTestId('chaos-media-audit')
+      await audit.getByText(/1 decoded · 207 missing links · 1 failed to decode/).waitFor()
+      await audit.getByText('Broken artwork files').click()
+      await audit.getByText('/images/checkmate-chaos/icon.webp', { exact: true }).waitFor()
       await page.getByLabel('Board skin').selectOption('contrast')
       await page.getByLabel('Piece style').selectOption('letters')
       await page.getByLabel('Show square coordinates').uncheck()

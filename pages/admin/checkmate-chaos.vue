@@ -592,8 +592,32 @@
               <li v-for="path in missingArt" :key="path">{{ path }}</li>
             </ul>
           </details>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :disabled="art.busy || mediaAuditBusy"
+            @click="runMediaAudit"
+          >
+            {{ mediaAuditBusy ? 'Checking artwork…' : 'Verify artwork files' }}
+          </button>
+          <div
+            v-if="mediaAudit"
+            class="text-xs"
+            data-testid="chaos-media-audit"
+            role="status"
+          >
+            {{ mediaAudit.decoded }} decoded ·
+            {{ mediaAudit.missing.length }} missing links ·
+            {{ mediaAudit.failed.length }} failed to decode
+            <details v-if="mediaAudit.failed.length">
+              <summary>Broken artwork files</summary>
+              <ul class="break-all">
+                <li v-for="path in mediaAudit.failed" :key="path">{{ path }}</li>
+              </ul>
+            </details>
+          </div>
           <p class="text-xs opacity-70">
-            Link coverage is not a media decode check.
+            Checks the authorized image responses, not merely database links.
           </p>
         </div>
       </section>
@@ -618,6 +642,11 @@ import {
   CHAOS_REQUIRED_ART_PATHS,
   missingChaosArt,
 } from '~/utils/checkmateChaos/artPaths'
+import {
+  auditChaosMedia,
+  decodeChaosImage,
+  type ChaosMediaAudit,
+} from '~/utils/checkmateChaos/mediaAudit'
 import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
 import { useUserStore } from '~/stores/userStore'
 import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'
@@ -679,6 +708,42 @@ watch(
 )
 const art = useCheckmateChaosArtStore()
 const missingArt = computed(() => missingChaosArt(art.sources))
+const mediaAudit = ref<ChaosMediaAudit | null>(null)
+const mediaAuditBusy = ref(false)
+let mediaAuditController: AbortController | null = null
+function cancelMediaAudit() {
+  mediaAuditController?.abort()
+  mediaAuditController = null
+  mediaAuditBusy.value = false
+  mediaAudit.value = null
+}
+async function runMediaAudit() {
+  if (!user.isAdmin || art.busy || mediaAuditBusy.value) return
+  cancelMediaAudit()
+  const controller = new AbortController()
+  mediaAuditController = controller
+  mediaAuditBusy.value = true
+  try {
+    const result = await auditChaosMedia(
+      { ...art.sources },
+      (url) => decodeChaosImage(url, controller.signal),
+      controller.signal,
+    )
+    if (!controller.signal.aborted && mediaAuditController === controller)
+      mediaAudit.value = result
+  } finally {
+    if (mediaAuditController === controller) {
+      mediaAuditBusy.value = false
+      mediaAuditController = null
+    }
+  }
+}
+watch(
+  [() => user.authenticatedUserId, () => user.isAdmin, () => art.sources],
+  cancelMediaAudit,
+  { flush: 'sync' },
+)
+onBeforeUnmount(cancelMediaAudit)
 const modeGroup = ref<'battles' | 'adventures'>('battles')
 const setupMode = ref<'classic' | '960'>('classic')
 const onlineMode = ref<
@@ -697,6 +762,7 @@ const heroSource = computed(() => {
   return source === failedHero.value ? '' : source
 })
 function refreshArt() {
+  cancelMediaAudit()
   failedHero.value = ''
   void art.load(true)
 }
@@ -736,6 +802,9 @@ const view = ref<
   | 'quests'
   | 'scrapbook'
 >('home')
+watch(view, (next) => {
+  if (next !== 'settings') cancelMediaAudit()
+})
 watch(
   view,
   (next) =>

@@ -624,6 +624,7 @@ export type StageDef = {
    * street, so she hops forward from float to float to keep up.
    */
   /** A hall whose one-way ledges and reflected exit swap on a turn. */
+  beatPlatforms?: { from: number; to: number; period: number }[]
   mirrorHall?: {
     from: number
     to: number
@@ -8575,6 +8576,38 @@ export const STRONGMAN_ALLEY: StageDef = {
   rows: strongmanRows(),
 }
 
+/** Calliope Keep: the organ loft separates the teaching room from the
+ * double-tempo corridor. Each piston changes height only on a beat. */
+export const CALLIOPE_BEATS = [
+  { from: 16, to: 88, period: 48 },
+  { from: 116, to: 188, period: 24 },
+]
+const CALLIOPE_PITS = [24, 42, 60, 78, 124, 142, 160, 178]
+export const CALLIOPE_KEEP: StageDef = {
+  code: '4-f',
+  name: 'Calliope Keep',
+  beatPlatforms: CALLIOPE_BEATS,
+  rows: Array.from({ length: 24 }, (_, row) =>
+    Array.from({ length: 206 }, (_, col) => {
+      const pit = CALLIOPE_PITS.find((start) => col >= start && col < start + 5)
+      if (pit !== undefined) {
+        if (col === pit + 2 && row === 17) return 'P'
+        return '.'
+      }
+      if (row >= 21) return '#'
+      if (row === 20) {
+        if (col === 2) return '@'
+        if (col === 102) return 'K'
+        if (col === 200) return 'G'
+        if ([14, 94, 112, 194].includes(col)) return 'o'
+      }
+      if (row === 18 && col >= 98 && col <= 106) return '='
+      if (row === 17 && col === 103) return 'o'
+      return '.'
+    }).join(''),
+  ),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
@@ -8591,6 +8624,7 @@ export function optionalCourse(code: string | undefined): StageDef | undefined {
   if (code === PRESSROOM_KEEP.code) return PRESSROOM_KEEP
   if (code === BARNACLE_BULWARK.code) return BARNACLE_BULWARK
   if (code === LAMPLIGHT_RAPIDS.code) return LAMPLIGHT_RAPIDS
+  if (code === CALLIOPE_KEEP.code) return CALLIOPE_KEEP
   for (const course of NODE_COURSES.values())
     if (code === course.code) return course
   return chapelCourse(code)

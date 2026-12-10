@@ -62,6 +62,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberRaftRide.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberParadeStreet.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberMirrorHall.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberCalliope.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts'
@@ -173,6 +174,8 @@ jobs:
 
       - name: Verify Mirror Ticket Hall reversal and reflected exit
         run: npx tsx utils/scripts/verifyCabinetSavePlumberMirrorHall.test.ts
+      - name: Verify Calliope Keep beat platforms and double tempo
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberCalliope.test.ts
       - name: Verify Glassboat Boneyard beached hull rooms and mast climb
         run: npx tsx utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts
       - name: Verify Glassboat Boneyard waterspout crow's-nest Gear

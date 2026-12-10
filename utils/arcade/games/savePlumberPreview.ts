@@ -1355,6 +1355,7 @@ export class PlumberRun implements ArcadeGameInstance {
   cameraY = 0
   private pipeRooms: PipeRoom[] = []
   private mazeRooms: StageDef['mazeRooms']
+  private beatPlatforms: StageDef['beatPlatforms']
   private mirrorHall: StageDef['mirrorHall']
   mirrorTurns = 0
   mirrorTestTurns = 0
@@ -2518,6 +2519,7 @@ export class PlumberRun implements ArcadeGameInstance {
       : null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
+    this.beatPlatforms = def.beatPlatforms
     this.mirrorHall = this.autopilot ? undefined : def.mirrorHall
     this.mirrorTurns = 0
     this.mirrorTestTurns = 0
@@ -3941,6 +3943,11 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.positionBalloonGear()
     this.positionParadeGolems()
+    const beat = this.beatPlatforms?.find(
+      (zone) =>
+        this.hero.x / TILE >= zone.from && this.hero.x / TILE <= zone.to,
+    )
+    if (beat && t % beat.period === 0) this.sound.play('blip')
     if (this.waterspout)
       this.platforms = this.platforms.filter((p) => p.y < 1e8)
     if (fleet && this.fleetTick >= 0) this.updateGhostFleet(fleet)
@@ -10623,6 +10630,17 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
+    if (p.kind === 'piston') {
+      const col = p.baseX / TILE + 1
+      const beat = this.beatPlatforms?.find(
+        (zone) => col >= zone.from && col <= zone.to,
+      )
+      if (beat) {
+        const step = Math.floor(t / beat.period) % 8
+        const height = [0, 1, 2, 3, 4, 3, 2, 1][step]!
+        return { x: p.baseX, y: p.baseY + height * TILE }
+      }
+    }
     if (p.kind === 'planter') {
       // The autopilot and attract demo ride the planters hanging still.
       if (this.autopilot || this.turnedPlanters.has(p))
@@ -13945,6 +13963,23 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (p.kind === 'piston') {
+        const beat = this.beatPlatforms?.find(
+          (zone) =>
+            p.baseX / TILE + 1 >= zone.from && p.baseX / TILE + 1 <= zone.to,
+        )
+        if (beat) {
+          const left = beat.period - (this.tick % beat.period)
+          this.text(
+            g,
+            beat.period === 24 ? 'DOUBLE TIME' : 'ON THE BEAT',
+            p.x + p.w / 2,
+            p.y - 23,
+            9,
+            '#ffd883',
+          )
+          g.fillStyle = left <= 8 ? '#fff4ba' : '#a57752'
+          g.fillRect(p.x, p.y - 7, (p.w * left) / beat.period, 3)
+        }
         g.fillStyle = '#8f6a3a'
         g.fillRect(
           p.x + p.w / 2 - 4,

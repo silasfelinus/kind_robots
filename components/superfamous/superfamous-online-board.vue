@@ -409,7 +409,11 @@ const rizzLeft = computed(
 const reward = computed(() => {
   const pending = sfOnlineReward(view.value, match.value.seat)
   if (pending?.options.some((option) => option.command.type === 'villain'))
-    return { ...pending, art: art.formArt(view.value.villain.boss, 3, 'villain').url ?? pending.art }
+    return {
+      ...pending,
+      art:
+        art.formArt(view.value.villain.boss, 3, 'villain').url ?? pending.art,
+    }
   return pending
 })
 function name(index: number) {

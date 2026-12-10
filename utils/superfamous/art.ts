@@ -121,7 +121,9 @@ export function sfPilotFormArtKey(
   form: SfFormId,
   side: SfSide,
 ): SfFormArtKey | null {
-  const key = (form === 3 ? `form-${identity}-3-${side}` : `form-${identity}-${form}`) as SfFormArtKey
+  const key = (
+    form === 3 ? `form-${identity}-3-${side}` : `form-${identity}-${form}`
+  ) as SfFormArtKey
   return Object.hasOwn(SF_FORM_ART_IDS, key) ? key : null
 }
 

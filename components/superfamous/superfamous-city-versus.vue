@@ -1852,7 +1852,10 @@ const pending = computed<Pending | null>(() => {
     return {
       title: 'Fight the Villain',
       text: 'Foil their scheme or take it over for yourself.',
-      art: art.formArt(view.villain.boss, 3, 'villain').url ?? view.villain.art ?? art.src('card-scheme-front'),
+      art:
+        art.formArt(view.villain.boss, 3, 'villain').url ??
+        view.villain.art ??
+        art.src('card-scheme-front'),
       options: [
         {
           label: 'Foil · heroic',

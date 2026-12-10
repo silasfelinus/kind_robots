@@ -262,7 +262,10 @@ assert.deepEqual(
 )
 assert.equal(Object.keys(SF_FORM_ART_IDS).length, 52)
 assert.equal(SF_FORM_ART_IDS['form-psychic-discipline-3-villain'], 288443)
-assert.equal(sfPilotFormArtKey('psychic-discipline', 3, 'villain'), 'form-psychic-discipline-3-villain')
+assert.equal(
+  sfPilotFormArtKey('psychic-discipline', 3, 'villain'),
+  'form-psychic-discipline-3-villain',
+)
 assert.equal(sfPilotFormArtKey('psychic-discipline', 3, 'hero'), null)
 for (const npc of SF_NPC_DECK) {
   const key = sfPilotFormArtKey(npc.signature, 2, 'hero')

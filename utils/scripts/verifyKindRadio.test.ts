@@ -692,6 +692,39 @@ for (const forecast of forecasts) {
   assert.ok(rank.indexOf('K') < rank.lastIndexOf('R'))
 }
 
+const constructedRadio = (
+  RADIO_STUDIO_SEEDS_BY_FAMILY['checkmate-chaos'] ?? []
+).filter((entry) => entry.station === 'chaos-constructed')
+const constructedSongs = constructedRadio.filter(
+  (entry) => entry.kind === 'song',
+)
+const constructedScenes = constructedRadio.filter(
+  (entry) => entry.kind === 'segment',
+)
+assert.equal(constructedSongs.length, 8)
+assert.ok(
+  constructedSongs.some(
+    (entry) => entry.slug === 'kind-radio-pawn-with-a-plan',
+  ),
+)
+assert.ok(
+  constructedSongs.every((entry) =>
+    entry.song?.lyrics.some((section) => section.kind === 'chorus'),
+  ),
+)
+assert.equal(constructedScenes.length, 5)
+assert.equal(
+  new Set(constructedScenes.map((entry) => entry.segmentType)).size,
+  5,
+)
+for (const entry of constructedScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'mc-decklist',
+    ),
+  )
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

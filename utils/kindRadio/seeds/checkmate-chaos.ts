@@ -1,5 +1,6 @@
 import type { RadioEntrySeed } from '../../slimeCity/radio/doc'
 import { classicSeeds } from './checkmate-classic'
+import { constructedSeeds } from './checkmate-constructed'
 import { shuffleSeeds } from './checkmate-shuffle'
 
 export const seeds: RadioEntrySeed[] = [
@@ -61,4 +62,5 @@ export const seeds: RadioEntrySeed[] = [
   },
   ...classicSeeds,
   ...shuffleSeeds,
+  ...constructedSeeds,
 ]

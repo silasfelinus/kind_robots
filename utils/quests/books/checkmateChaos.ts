@@ -73,6 +73,30 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
   ],
   evergreen: [
     {
+      id: 'ever-online-five',
+      title: 'Across the Board',
+      description: 'Complete five online battles by checkmate or a played-out draw.',
+      metric: 'online-match-completed',
+      target: 5,
+      stars: 8,
+    },
+    {
+      id: 'ever-online-mate',
+      title: 'The King Falls',
+      description: 'Win an online battle by checkmate.',
+      metric: 'online-checkmate',
+      target: 1,
+      stars: 8,
+    },
+    {
+      id: 'ever-online-ten',
+      title: 'Grandmaster of Chaos',
+      description: 'Win ten online battles by checkmate.',
+      metric: 'online-checkmate',
+      target: 10,
+      stars: 20,
+    },
+    {
       id: 'ever-booster',
       title: 'Crack the Seal',
       description: 'Open your first booster.',

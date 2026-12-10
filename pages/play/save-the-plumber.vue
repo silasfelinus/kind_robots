@@ -40,7 +40,8 @@
             screen !== 'play' &&
             screen !== 'maker' &&
             screen !== 'guide' &&
-            screen !== 'achievements'
+            screen !== 'achievements' &&
+            screen !== 'quests'
           "
           class="plumber-motion"
           aria-hidden="true"
@@ -139,6 +140,13 @@
                   @click="go('achievements')"
                 >
                   ACHIEVEMENTS <span>›</span>
+                </button>
+                <button
+                  type="button"
+                  class="plumber-option"
+                  @click="go('quests')"
+                >
+                  QUESTS <span>›</span>
                 </button>
                 <button
                   type="button"
@@ -410,6 +418,35 @@
               </h2>
               <div class="rounded-xl bg-base-100 p-3 text-base-content">
                 <GameAchievementStrip game="save-the-plumber" layout="row" />
+              </div>
+            </div>
+          </section>
+
+          <section
+            v-else-if="screen === 'quests'"
+            key="quests"
+            class="plumber-view plumber-guide-view plumber-achievements-view"
+            aria-labelledby="quests-heading"
+          >
+            <div class="plumber-guide-inner">
+              <p class="plumber-eyebrow">THE WORK ORDER</p>
+              <h2 id="quests-heading" class="plumber-section-title">
+                QUESTS
+              </h2>
+              <p
+                v-if="
+                  arcade.plumberCloudStatus === 'checking' ||
+                  arcade.plumberCloudStatus === 'conflict'
+                "
+                role="status"
+              >
+                Sync your adventure or resolve its save conflict in Settings.
+              </p>
+              <div v-else class="rounded-xl bg-base-100 p-3 text-base-content">
+                <kr-quest-board
+                  game="save-the-plumber"
+                  @claimed="arcade.savePlumberQuests()"
+                />
               </div>
             </div>
           </section>
@@ -695,7 +732,8 @@
               screen === 'worlds' ||
               screen === 'crew' ||
               screen === 'settings' ||
-              screen === 'achievements'
+              screen === 'achievements' ||
+              screen === 'quests'
             "
             class="plumber-footer-esc"
             >ESC BACK</span
@@ -726,6 +764,7 @@ type Screen =
   | 'guide'
   | 'settings'
   | 'achievements'
+  | 'quests'
   | 'maker'
   | 'play'
 const route = useRoute()

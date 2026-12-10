@@ -34,6 +34,13 @@ import {
 } from '../quests/registry'
 import type { QuestBook } from '../quests/types'
 import {
+  readPlumberFile,
+  reconcilePlumberSaves,
+  validPlumberCloudSave,
+} from '../arcade/games/savePlumberSave'
+import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
+import { emptyInput } from '../arcade/types'
+import {
   createVoyageBackup,
   parseVoyageBackup,
 } from '../gameOfCaptains/voyageBackup'
@@ -318,6 +325,7 @@ const sources: Record<string, string> = {
   'every-villain-tactics': read('stores/everyVillainTacticsStore.ts'),
   'tarot-studio': read('stores/tarotReaderStore.ts'),
   'game-of-captains': read('stores/gameOfCaptainsStore.ts'),
+  'save-the-plumber': read('utils/arcade/games/savePlumberPreview.ts'),
   deepheart:
     read('stores/deepheartStore.ts') +
     read('utils/deepheart/versusProgress.ts') +
@@ -342,6 +350,62 @@ assert.match(board, /data-testid="quest-board"/)
 assert.doesNotMatch(board, /localStorage/, 'the store owns storage')
 const questStore = read('stores/questStore.ts')
 assert.match(questStore, /questStorageKey\(game\)/)
+
+// Plumber's account file carries the shared quest state across slots and
+// midnight. Its save validator must accept yesterday's unrolled state.
+{
+  const plumber = questBookBySlug('save-the-plumber')!
+  assert.equal(plumber.daily.length, 4)
+  assert.equal(plumber.weekly.length, 4)
+  assert.equal(plumber.evergreen.length, 5)
+  const prior = readPlumberFile(null)
+  const original = emptyQuestState(noon)
+  const base = { ...prior, quests: original }
+  const left = {
+    ...base,
+    quests: recordQuestMetric(original, 'token-gained', 5, noon),
+  }
+  const right = {
+    ...base,
+    quests: recordQuestMetric(original, 'token-gained', 7, noon),
+  }
+  assert.ok(validPlumberCloudSave(left))
+  assert.deepEqual(readPlumberFile(JSON.parse(JSON.stringify(left))), left)
+  const merged = reconcilePlumberSaves(left, right, base)
+  assert.equal(merged.status, 'merged')
+  if (merged.status === 'merged') {
+    assert.equal(merged.save.quests?.evergreen.counts['token-gained'], 12)
+    assert.ok(validPlumberCloudSave(merged.save))
+  }
+  assert.match(
+    read('pages/play/save-the-plumber.vue'),
+    /<kr-quest-board[\s\S]*?game="save-the-plumber"/,
+  )
+  const arcade = read('stores/arcadeStore.ts')
+  assert.match(arcade, /plumberQuests\.restore\(PLUMBER_SLUG, save\.quests\)/)
+  assert.match(arcade, /plumberQuests\.snapshot\(PLUMBER_SLUG\)/)
+
+  // Real campaign collision events, not an injected quest metric.
+  const run = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+  })
+  run.loadStage(1)
+  run.mode = 'play'
+  run.foes = []
+  const gear = run.gear!
+  run.hero = { x: gear.x, y: gear.y - HERO_TALL / 2, vx: 0, vy: 0 }
+  for (let i = 0; i < 3; i++) run.update(emptyInput())
+  assert.ok(gear.taken)
+  assert.equal(run.save?.quests?.evergreen.counts['gear-found'], 1)
+  const goal = run.goal!
+  run.hero = { x: goal.x, y: goal.y - HERO_TALL, vx: 0, vy: 0 }
+  for (let i = 0; i < 3; i++) run.update(emptyInput())
+  assert.equal(run.save?.quests?.evergreen.counts['course-clear'], 1)
+  assert.equal(run.save?.quests?.evergreen.counts['hitless-clear'], 1)
+}
 
 const tarot = questBookBySlug('tarot-studio')!
 assert.equal(tarot.daily.length, 4)

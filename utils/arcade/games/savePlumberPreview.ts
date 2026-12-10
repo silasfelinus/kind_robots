@@ -5,6 +5,7 @@ import type {
   InputFrame,
 } from '../types'
 import { emptyInput } from '../types'
+import { emptyQuestState, recordQuestMetric } from '../../quests/engine'
 import {
   BONEYARD_ART,
   DRYDOCK_ART,
@@ -1759,7 +1760,9 @@ export class PlumberRun implements ArcadeGameInstance {
       this.file.album.heroines.length > 0 ||
       this.file.album.endings.length > 0 ||
       (this.file.album.runs?.length ?? 0) > 0
-    return empty && !this.file.endlessBest && !hasSouvenirs ? null : this.file
+    return empty && !this.file.endlessBest && !hasSouvenirs && !this.file.quests
+      ? null
+      : this.file
   }
 
   private get slot(): PlumberSlot | null {
@@ -1821,6 +1824,21 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private get menuItems(): ('play' | 'endless')[] {
     return ['play', 'endless']
+  }
+
+  /** Credit only human campaign play, never the attract pilot or Maker. */
+  private recordQuest(metric: string, amount = 1) {
+    if (this.autopilot || this.customLevel || this.endless) return
+    const now = new Date()
+    this.file = {
+      ...this.file,
+      quests: recordQuestMetric(
+        this.file.quests ?? emptyQuestState(now),
+        metric,
+        amount,
+        now,
+      ),
+    }
   }
 
   /** Write the run into the active slot. */
@@ -7628,6 +7646,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.wildwaterSpent = true
     if (!this.pearls.has(this.stage.code)) {
       this.pearls.add(this.stage.code)
+      this.recordQuest('pearl-found')
       this.score += 1000
       if (!this.customLevel && !this.endless) this.remember()
     }
@@ -7866,6 +7885,7 @@ export class PlumberRun implements ArcadeGameInstance {
       gear.y < hero.y + TALL + 10
     ) {
       gear.taken = true
+      this.recordQuest('gear-found')
       this.gears.add(this.stage.code)
       this.score += 1000
       this.gearFlash = 120
@@ -8161,6 +8181,7 @@ export class PlumberRun implements ArcadeGameInstance {
    * or won back from a thief.
    */
   private gainTokens(count: number): boolean {
+    this.recordQuest('token-gained', count)
     this.tokens += count
     if (this.tokens < 100) return false
     this.lives += Math.floor(this.tokens / 100)
@@ -9894,6 +9915,9 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.cleared.push(this.stage.code)
+    this.recordQuest('course-clear')
+    if (exit === 'secret') this.recordQuest('secret-exit')
+    if (this.stageHits === 0) this.recordQuest('hitless-clear')
     if (!this.endless) {
       if (this.stageHits === 0) this.feat('full-hearts')
       if (this.stage.code === '1-1') {

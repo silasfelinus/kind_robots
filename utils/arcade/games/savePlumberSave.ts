@@ -15,7 +15,12 @@
  * slots, and a version-1 save (one resume point) lands in slot 1 with every
  * stage before its resume point cleared. Nobody loses a run to the upgrade.
  */
+import type { QuestState } from '../../quests/types'
 import { MAX_SAVE_BYTES, serializedSaveBytes } from '../saves'
+import {
+  mergePlumberQuestStates,
+  readPlumberQuestState,
+} from './savePlumberQuests'
 import {
   CAMPAIGN,
   chapelCacheCourse,
@@ -315,6 +320,7 @@ export type PlumberFile = {
   slots: (PlumberSlot | null)[]
   endlessBest: number
   album: PlumberAlbum
+  quests?: QuestState
 }
 
 export const PLUMBER_SLUG = 'save-the-plumber'
@@ -563,8 +569,10 @@ export function readPlumberFile(raw: unknown): PlumberFile {
     const normalized = Array.from({ length: SLOT_COUNT }, (_, i) =>
       readPlumberSlot(slots[i], r.v === 2),
     )
+    const quests = readPlumberQuestState(r.quests)
     return {
       v: 3,
+      ...(quests ? { quests } : {}),
       active: count(r.active, SLOT_COUNT - 1) ? r.active : 0,
       slots: normalized,
       endlessBest: best(r.endlessBest),
@@ -657,10 +665,16 @@ export function reconcilePlumberSaves(
     },
     slots,
   )
+  const quests = mergePlumberQuestStates(
+    local.quests,
+    remote.quests,
+    baseline?.quests,
+  )
   return {
     status: 'merged',
     save: {
       v: 3,
+      ...(quests ? { quests } : {}),
       slots,
       active,
       album,

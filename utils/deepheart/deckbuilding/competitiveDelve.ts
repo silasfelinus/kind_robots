@@ -298,7 +298,10 @@ function consumeDungeon(state: DelveState, id: string) {
   const pile = piles.find((entry) => entry[0] === id)
   if (!pile) throw new Error('Only the face-up dungeon card can be resolved.')
   pile.shift()
-  if (state.monsterClaims) delete state.monsterClaims[id]
+  if (state.monsterClaims)
+    state.monsterClaims = Object.fromEntries(
+      Object.entries(state.monsterClaims).filter(([key]) => key !== id),
+    )
   if (piles.every((entry) => !entry.length)) {
     if (state.depth === 3) state.dungeonEmpty = true
     else {
@@ -909,8 +912,12 @@ function apply(
       if (state.merchantPriority === actor) delete state.merchantPriority
       if (state.wildcardInteraction) {
         player.wildcardUsed = false
-        for (const [id, claimant] of Object.entries(state.monsterClaims ?? {}))
-          if (claimant !== actor) delete state.monsterClaims![id]
+        if (state.monsterClaims)
+          state.monsterClaims = Object.fromEntries(
+            Object.entries(state.monsterClaims).filter(
+              ([, claimant]) => claimant === actor,
+            ),
+          )
       }
       player.deck = engine.endTurn(cards)
       player.evolved = false

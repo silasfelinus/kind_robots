@@ -1425,7 +1425,7 @@ console.log(
   assert.ok(legacy?.road?.done.includes('s3a2'))
 }
 
-// Gen-2 Storm Crow Pass: four main acts, four real branch destinations.
+// Gen-2 Storm Crow Pass and Mission Bell Tower: four main acts and four branches each.
 // Each branch uses the area's actual mechanics and has its own clear ledger.
 {
   const region = ACTS.filter((act) => act.stage === 4)
@@ -1446,8 +1446,18 @@ console.log(
     )
     assert.ok(act.secrets.length > 0)
   }
-  const branches = BELL_ROOMS.filter((entry) => entry.act.stage === 4)
-  assert.equal(branches.length, 4)
+  const mission = ACTS.filter((act) => act.stage === 5)
+  assert.deepEqual(mission.map((act) => act.id), ['s5a1', 's5a2', 's5stair', 's5a3'])
+  assert.equal(mission[2]?.vertical, true)
+  assert.equal(mission[3]?.boss, 'heretic')
+  assert.equal(BELL_ROAD[4]?.nodes.length, 9)
+  for (const act of mission) {
+    assert.ok(act.seconds >= 180 && act.seconds <= 360)
+    assert.ok(act.checkpoints.some((x) => x > act.length * 0.35 && x < act.length * 0.65))
+    assert.ok(act.secrets.length > 0)
+  }
+  const branches = BELL_ROOMS.filter((entry) => entry.act.stage === 4 || entry.act.stage === 5)
+  assert.equal(branches.length, 8)
   type BranchRun = Run & {
     save: ReturnType<typeof readSave>
     roadNode: string | null
@@ -1463,9 +1473,10 @@ console.log(
     run.update(input)
   }
   for (const room of branches) {
-    const source = region.find((act) => act.id === room.source)!
+    const local = room.act.stage === 4 ? region : mission
+    const source = local.find((act) => act.id === room.source)!
     const relic = source.secrets.find((entry) => entry.id === room.relic)!
-    const cleared = region.map((act) => act.id)
+    const cleared = local.map((act) => act.id)
     assert.ok(relic)
     assert.equal(
       bellRoadGraph.nodeReachable(room.act.id, { done: cleared }),
@@ -1541,6 +1552,21 @@ console.log(
       assert.ok(game.camY < -200)
       assert.equal(room.act.movers?.length, 2)
     }
+    if (room.act.id === 'bell-service-shaft') {
+      assert.ok(room.act.vertical)
+      game.checkpoint = 1190
+      game.respawn()
+      assert.equal(game.y, -148)
+      assert.ok(game.camY < -200)
+      assert.equal(room.act.movers?.length, 2)
+    }
+    if (room.act.id === 'clapper-workshop') {
+      assert.equal(room.act.hazards?.filter((h) => h.kind === 'coals').length, 5)
+      assert.equal(room.act.blocks.filter((b) => b.y !== undefined).length, 2)
+    }
+    if (room.act.id === 'silent-choir') {
+      assert.equal(room.act.movers?.filter((m) => m.look === 'bell').length, 3)
+    }
     if (room.act.id === 'quill-grotto') {
       assert.equal(room.act.updrafts?.length, 3)
       assert.equal(
@@ -1572,4 +1598,13 @@ console.log(
   assert.equal(legacy?.score, 23000)
   assert.deepEqual(legacy?.down, ['s4cliff/second-wall/0'])
   assert.ok(legacy?.road?.done.includes('s4a2'))
+  const missionSave = readSave({
+    v: 1, act: 's5stair', score: 31000, lives: 3, weapon: 'kunai',
+    relics: ['s5a1-ledger', 's5a2-clapper'],
+    checkpoint: 2350, continued: false, tier: 1, opened: [0], down: ['s5stair/belfry-door/0'],
+  })
+  assert.equal(missionSave?.checkpoint, 2350)
+  assert.equal(missionSave?.score, 31000)
+  assert.deepEqual(missionSave?.down, ['s5stair/belfry-door/0'])
+  assert.ok(missionSave?.road?.done.includes('s5a2'))
 }

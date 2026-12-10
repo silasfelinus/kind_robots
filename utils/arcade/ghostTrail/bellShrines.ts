@@ -1,4 +1,5 @@
 import { ACTS } from './campaign'
+import { fire, roof, steps } from './acts/build56'
 import type { Act, FoeKind } from './world'
 
 export type BellShrine = { source: string; relic: string; act: Act }
@@ -804,12 +805,208 @@ const STORMPASS_ROOMS: BellShrine[] = [
   },
 ]
 
+/** Mission branches teach timed tunnels, a service shaft, and bell crossings. */
+const MISSION_ROOMS: BellShrine[] = [
+  {
+    source: 's5a2',
+    relic: 's5a2-clapper',
+    act: {
+      id: 'clapper-workshop',
+      stage: 5,
+      act: 0,
+      stageName: 'MISSION BELL TOWER',
+      actName: 'THE CLAPPER WORKSHOP',
+      theme: 'belltower',
+      length: 2280,
+      ground: [[0, 920], [964, 1720], [1768, 2360]],
+      ledges: [
+        { x: 850, y: 172, w: 80 },
+        { x: 944, y: 140, w: 80 },
+        { x: 1040, y: 172, w: 80 },
+        { x: 1640, y: 174, w: 80 },
+        { x: 1730, y: 144, w: 88 },
+      ],
+      blocks: [
+        // Walk the timed furnace tunnel, or take its roof via the steps.
+        ...steps(300, [20, 40, 60], 40),
+        roof(420, 240, 136, 32),
+        ...steps(660, [60, 40, 20], 40),
+        ...steps(1180, [20, 40], 40),
+        roof(1260, 230, 148, 32),
+        ...steps(1490, [40, 20], 40),
+      ],
+      hazards: [
+        fire(470, 40, 180, 85),
+        fire(570, 38, 180, 85),
+        fire(1310, 42, 200, 92),
+        fire(1410, 38, 200, 92),
+        fire(2040, 36, 170, 75),
+      ],
+      movers: [
+        { x: 1700, y: 186, w: 48, dx: 72, dy: 0, period: 220, look: 'bell' },
+      ],
+      crates: [
+        { x: 140, holds: 'poncho' },
+        { x: 1070, holds: 'gear' },
+        { x: 1870, holds: 'heart' },
+      ],
+      encounters: [
+        { id: 'smiths', at: 180, squad: [{ kind: 'imp', x: 280 }, { kind: 'acolyte', x: 350 }] },
+        { id: 'furnace-mouth', at: 740, squad: [{ kind: 'crow', x: 850, y: 120 }, { kind: 'imp', x: 1030 }] },
+        { id: 'roof-watch', at: 1150, squad: [{ kind: 'monk', x: 1390, y: 120 }, { kind: 'crow', x: 1500, y: 95, delay: 60 }] },
+        {
+          id: 'last-anvil',
+          at: 1880,
+          lock: { from: 1820, to: 2180 },
+          title: 'THE LAST ANVIL',
+          squad: [
+            { kind: 'acolyte', x: 2030 },
+            { kind: 'imp', x: 2130, delay: 45 },
+            { kind: 'crow', x: 2150, y: 120, delay: 85 },
+          ],
+        },
+      ],
+      checkpoints: [40, 1080, 1820],
+      secrets: [],
+      ambient: [],
+      seconds: 210,
+      intro: [
+        'THE CLAPPER OPENS THE WORKSHOP.',
+        'WAIT FOR THE COALS TO COOL BELOW.',
+        'OR CLIMB THE ROOF ABOVE THEM.',
+      ],
+    },
+  },
+  {
+    source: 's5stair',
+    relic: 's5stair-bell-rope',
+    act: {
+      id: 'bell-service-shaft',
+      stage: 5,
+      act: 0,
+      stageName: 'MISSION BELL TOWER',
+      actName: 'THE SERVICE SHAFT',
+      theme: 'belltower',
+      vertical: true,
+      length: 1900,
+      ground: [[0, 360]],
+      ledges: [],
+      blocks: [
+        { x: 380, y: 172, w: 48, h: 12, look: 'stone' },
+        { x: 444, y: 136, w: 48, h: 12, look: 'stone' },
+        { x: 508, y: 100, w: 48, h: 12, look: 'stone' },
+        { x: 572, y: 64, w: 180, h: 16, look: 'stone' },
+        { x: 796, y: -40, w: 200, h: 16, look: 'stone' },
+        { x: 1020, y: -76, w: 48, h: 12, look: 'stone' },
+        { x: 1084, y: -112, w: 48, h: 12, look: 'stone' },
+        { x: 1148, y: -148, w: 200, h: 16, look: 'stone' },
+        { x: 1392, y: -252, w: 240, h: 16, look: 'stone' },
+        { x: 1656, y: -288, w: 48, h: 12, look: 'stone' },
+        { x: 1720, y: -324, w: 260, h: 24, look: 'stone' },
+      ],
+      movers: [
+        { x: 756, y: 64, w: 36, dx: 0, dy: -110, period: 260, look: 'lift' },
+        { x: 1352, y: -148, w: 36, dx: 0, dy: -110, period: 280, look: 'bell' },
+      ],
+      crates: [{ x: 140, holds: 'poncho' }, { x: 250, holds: 'gear' }],
+      encounters: [
+        { id: 'rope-watch', at: 160, squad: [{ kind: 'crow', x: 450, y: 110 }] },
+        { id: 'first-counterweight', at: 590, squad: [{ kind: 'acolyte', x: 680, y: 64 }, { kind: 'crow', x: 860, y: -90, delay: 60 }] },
+        { id: 'upper-landing', at: 1160, squad: [{ kind: 'imp', x: 1240, y: -148 }, { kind: 'crow', x: 1500, y: -290, delay: 60 }] },
+        { id: 'rope-keeper', at: 1730, squad: [{ kind: 'acolyte', x: 1840, y: -324 }, { kind: 'crow', x: 1890, y: -380 }] },
+      ],
+      checkpoints: [40, 610, 850, 1190, 1440, 1760],
+      secrets: [],
+      ambient: [],
+      seconds: 210,
+      intro: [
+        'THE ROPE OPENS A SERVICE SHAFT.',
+        'FOLLOW THE OLD COUNTERWEIGHTS.',
+        'THE HIGH LANDINGS ARE YOUR REST.',
+      ],
+    },
+  },
+  {
+    source: 's5a3',
+    relic: 's5a3-bell-order',
+    act: {
+      id: 'silent-choir',
+      stage: 5,
+      act: 0,
+      stageName: 'MISSION BELL TOWER',
+      actName: 'THE SILENT CHOIR',
+      theme: 'belltower',
+      length: 2440,
+      ground: [[0, 540], [680, 1260], [1400, 1920], [2060, 2520]],
+      ledges: [
+        { x: 464, y: 174, w: 80 },
+        { x: 570, y: 142, w: 80 },
+        { x: 670, y: 174, w: 80 },
+        { x: 1184, y: 174, w: 80 },
+        { x: 1290, y: 142, w: 80 },
+        { x: 1390, y: 174, w: 80 },
+        { x: 1844, y: 174, w: 80 },
+        { x: 1950, y: 142, w: 80 },
+        { x: 2050, y: 174, w: 80 },
+      ],
+      blocks: [
+        ...steps(820, [20, 40, 60], 40),
+        { x: 940, w: 120, h: 64, look: 'stone' },
+        ...steps(1060, [40, 20], 40),
+        { x: 1650, w: 64, h: 30, look: 'pillar' },
+      ],
+      movers: [
+        { x: 540, y: 188, w: 44, dx: 96, dy: 0, period: 200, look: 'bell' },
+        { x: 1260, y: 188, w: 44, dx: 96, dy: 0, period: 210, phase: 0.5, look: 'bell' },
+        { x: 1920, y: 188, w: 44, dx: 96, dy: 0, period: 220, look: 'bell' },
+      ],
+      hazards: [
+        fire(350, 36, 180, 80),
+        fire(1110, 36, 180, 80),
+        fire(1750, 36, 180, 80),
+        fire(2190, 36, 180, 80),
+      ],
+      crates: [
+        { x: 130, holds: 'poncho' },
+        { x: 1150, holds: 'gear' },
+        { x: 2140, holds: 'heart' },
+      ],
+      encounters: [
+        { id: 'first-voice', at: 180, squad: [{ kind: 'acolyte', x: 420 }, { kind: 'crow', x: 490, y: 100 }] },
+        { id: 'second-voice', at: 760, squad: [{ kind: 'monk', x: 1000, y: 132 }, { kind: 'imp', x: 1080, delay: 45 }] },
+        {
+          id: 'silent-choir',
+          at: 1500,
+          lock: { from: 1440, to: 1800 },
+          title: 'THE SILENT CHOIR',
+          squad: [
+            { kind: 'acolyte', x: 1640 },
+            { kind: 'imp', x: 1700, delay: 45 },
+            { kind: 'monk', x: 1750, y: 198, delay: 90 },
+          ],
+        },
+        { id: 'last-voice', at: 2120, squad: [{ kind: 'acolyte', x: 2310 }, { kind: 'crow', x: 2360, y: 110, delay: 50 }] },
+      ],
+      checkpoints: [40, 1140, 1820, 2110],
+      secrets: [],
+      ambient: [],
+      seconds: 210,
+      intro: [
+        'THE ORDER REVEALS A SECOND CHOIR.',
+        'THE BELLS KEEP ONE UNBROKEN BEAT.',
+        'CROSS THE LAST THREE BELLS.',
+      ],
+    },
+  },
+]
+
 export const BELL_ROOMS = [
   ...BELL_SHRINES,
   ...GULCH_ROOMS,
   ...BONEYARD_ROOMS,
   ...WATERHOLE_ROOMS,
   ...STORMPASS_ROOMS,
+  ...MISSION_ROOMS,
 ]
 
 export const shrineForSource = (id: string) =>

@@ -52,7 +52,17 @@
             {{ name(index) }}{{ index === match.seat ? ' · You' : '' }}
           </p>
           <p class="sf-t-xs">
-            ★ {{ seat.renown }} · Armor {{ seat.armor }} · {{ seat.alignment }}
+            ★ {{ seat.renown }} · Armor {{ seat.armor }} ·
+            <img
+              v-if="
+                seat.alignment !== 'neutral' &&
+                art.src(`piece-${seat.alignment}`)
+              "
+              :src="art.src(`piece-${seat.alignment}`) ?? undefined"
+              alt=""
+              class="inline size-4 object-contain"
+            />
+            {{ seat.alignment }}
           </p>
           <p class="sf-t-xs">
             {{ view.sealed[index] ? 'Sealed' : 'Unsealed' }}
@@ -187,6 +197,12 @@
               "
               @click="investment[role.role] = (investment[role.role] ?? 0) + 1"
             >
+              <img
+                v-if="art.src(`role-${role.role}`)"
+                :src="art.src(`role-${role.role}`) ?? undefined"
+                alt=""
+                class="inline size-4 object-contain"
+              />
               Invest {{ role.label }} ({{ investment[role.role] ?? 0 }})
             </button>
             <button
@@ -322,7 +338,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useSuperfamousOnlineStore } from '~/stores/superfamousOnlineStore'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import { sfNpc } from '~/utils/superfamous/deck'
@@ -346,6 +362,7 @@ import { sfOnlineReward } from '~/utils/superfamous/onlineRewards'
 const props = defineProps<{ match: SfOnlineView; reducedMotion?: boolean }>()
 const online = useSuperfamousOnlineStore()
 const art = useSuperfamousArtStore()
+onMounted(() => art.load('board'))
 const match = computed(() => props.match)
 const view = computed(() => match.value.game!.game)
 const threats = computed(() => view.value.threats as SfThreatBoard)

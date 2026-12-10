@@ -200,6 +200,15 @@
             </button>
             <p class="sf-t-xs truncate">
               ★ {{ seat.renown }} · Armor {{ seat.armor }} ·
+              <img
+                v-if="
+                  seat.alignment !== 'neutral' &&
+                  art.src(`piece-${seat.alignment}`)
+                "
+                :src="art.src(`piece-${seat.alignment}`) ?? undefined"
+                alt=""
+                class="inline size-4 object-contain"
+              />
               {{ seat.alignment }}
               <span
                 v-if="alignmentChanges.includes(index)"
@@ -573,6 +582,12 @@
                 alt=""
                 class="inline size-5 rounded-full object-cover"
               />
+              <img
+                v-if="art.src('role-team')"
+                :src="art.src('role-team') ?? undefined"
+                alt=""
+                class="inline size-4 object-contain"
+              />
               {{ legacyView.team.label }} ·
               {{ sfNpc(legacyView.team.npc).alias }}
               {{ legacyView.team.points }}/6 +
@@ -593,6 +608,12 @@
                 :src="rolePortrait(role.npc) ?? undefined"
                 alt=""
                 class="inline size-5 rounded-full object-cover"
+              />
+              <img
+                v-if="art.src(`role-${role.role}`)"
+                :src="art.src(`role-${role.role}`) ?? undefined"
+                alt=""
+                class="inline size-4 object-contain"
               />
               {{ role.label }} · {{ sfNpc(role.npc).alias }}
               {{ role.points + (investment[role.role] ?? 0) }}/6 +
@@ -1172,9 +1193,9 @@ function rolePortrait(id: SignaturePowerId) {
 }
 watch(
   () =>
-    cityView.value?.cast.flatMap((seat) =>
-      seat.roles.map((role) => role.npc),
-    ) ?? [],
+    cityView.value?.cast
+      .flatMap((seat) => seat.roles.map((role) => role.npc))
+      .concat(legacyView.value?.team ? [legacyView.value.team.npc] : []) ?? [],
   (identities) => art.loadTokens(identities),
   { immediate: true },
 )
@@ -1676,6 +1697,7 @@ function reset() {
   save()
 }
 onMounted(() => {
+  art.load('board')
   art.load('forms')
   art.load('cards')
   try {

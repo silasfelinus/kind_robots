@@ -950,8 +950,7 @@ let lookMounted = false
 function applyAccountLook() {
   if (!lookMounted || !lookUser.authenticatedUserId) return
   const copy = arcadeStore.saveFor(RAINBOW_LOOK_KEY) as
-    | { v?: number; value?: unknown }
-    | undefined
+    { v?: number; value?: unknown } | undefined
   look.value =
     copy?.v === 1 && isRainbowLook(copy.value)
       ? copy.value
@@ -970,11 +969,7 @@ function syncLook() {
   applyAccountLook()
 }
 
-watch(
-  () => lookUser.authenticatedUserId,
-  syncLook,
-  { flush: 'sync' },
-)
+watch(() => lookUser.authenticatedUserId, syncLook, { flush: 'sync' })
 watch(() => lookUser.token, syncLook)
 watch(() => arcadeStore.saveFor(RAINBOW_LOOK_KEY), applyAccountLook)
 onMounted(() => {

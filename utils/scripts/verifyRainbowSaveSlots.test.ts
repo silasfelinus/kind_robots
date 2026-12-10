@@ -15,13 +15,15 @@ import {
 } from '../arcade/campaignCloudKeys'
 import { readCabinetPreference } from '../arcade/cabinetPreferences'
 import { HALL_GAMES, HALL_PREVIEW_GAMES } from '../arcade/games'
-import { isArcadeCloudKey } from '../../server/utils/arcadeSaveCodec'
+import {
+  isArcadeCloudKey,
+  parseArcadeCloudSave,
+} from '../../server/utils/arcadeSaveCodec'
 import {
   CHESSWEEPER_KEYS,
   CHESSWEEPER_PROFILE,
   CHESSWEEPER_CAMPAIGN,
 } from '../chessweeper/accountSave'
-import { parseArcadeCloudSave } from '../../server/utils/arcadeSaveCodec'
 import {
   CampaignSlotCloud,
   type SlotCopy,
@@ -337,7 +339,9 @@ async function verifyPreferences() {
   )
   // Every cabinet on the actual hall shelf has an explicit progress policy.
   // The fixed account allowlist and runtime registry must not drift apart.
-  const catalog = [...HALL_GAMES, ...HALL_PREVIEW_GAMES].map((game) => game.slug)
+  const catalog = [...HALL_GAMES, ...HALL_PREVIEW_GAMES].map(
+    (game) => game.slug,
+  )
   assert.equal(new Set(catalog).size, catalog.length)
   assert.deepEqual([...catalog].sort(), [...MASTERY_GAMES].sort())
   assert.equal(new Set(CAMPAIGN_CLOUD_KEYS).size, CAMPAIGN_CLOUD_KEYS.length)
@@ -352,7 +356,10 @@ async function verifyPreferences() {
     const masteryKey = masteryCloudKey(game)!
     assert.ok(isArcadeCloudKey(masteryKey), game + ': mastery')
     for (const field of CABINET_PREFERENCE_FIELDS)
-      assert.ok(isArcadeCloudKey(cabinetPreferenceKey(game, field)!), game + ': ' + field)
+      assert.ok(
+        isArcadeCloudKey(cabinetPreferenceKey(game, field)!),
+        game + ': ' + field,
+      )
     if (game === 'save-the-plumber' || game === 'superkate-spectrum') {
       assert.ok(isArcadeCloudKey(game), game + ': special account save')
     } else if (!scoreOnly.has(game)) {
@@ -438,7 +445,10 @@ async function verifyPreferences() {
   first.record('alice', 'alice', RAINBOW_LOOK_KEY, { v: 1, value: 'classic' })
   await first.sync('alice', 'alice', RAINBOW_LOOK_KEY)
   await second.sync('alice', 'alice', RAINBOW_LOOK_KEY)
-  assert.deepEqual(second.load('alice', RAINBOW_LOOK_KEY), { v: 1, value: 'classic' })
+  assert.deepEqual(second.load('alice', RAINBOW_LOOK_KEY), {
+    v: 1,
+    value: 'classic',
+  })
   second.select('bob')
   await second.sync('bob', 'bob', RAINBOW_LOOK_KEY)
   assert.equal(second.load('bob', RAINBOW_LOOK_KEY), undefined)

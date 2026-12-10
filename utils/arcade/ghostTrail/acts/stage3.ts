@@ -481,7 +481,7 @@ const s3a2: Act = {
     { id: 's3a2-chapel-chalice', x: 3140, y: 192, name: 'THE CHAPEL CHALICE' },
   ],
   ambient: ['spirit'],
-  seconds: 390,
+  seconds: 360,
   intro: [
     'THE OLD CHAPEL STANDS IN THE FLOOD',
     'AND ITS BELL HAS RUNG FOR NO ONE.',
@@ -633,13 +633,147 @@ const s3a3: Act = {
   ],
   ambient: ['crow'],
   seconds: 300,
-  boss: 'ferryman',
   intro: [
     'THE FERRY LANDING IS CLOSE.',
     'THE WATER COMES AND GOES FASTER.',
     'JUMP THE CHANNELS AT THE EBB.',
+    'THE LOCK GATES LIE JUST AHEAD.',
+  ],
+}
+
+// --- Act 4: THE LOCKKEEPER --------------------------------------------------------------------
+// A final canal approach: short dry islands and elevated towpaths offer two
+// ways through each flood. The Ferryman waits on the solid far bank.
+
+const s3a4: Act = {
+  id: 's3a4',
+  stage: 3,
+  act: 4,
+  stageName: STAGE_NAME,
+  actName: 'THE LOCKKEEPER',
+  theme: 'waterhole',
+  length: 5100,
+  ground: groundWithPits(5100, [
+    [720, 120],
+    [1540, 48],
+    [2300, 144],
+    [3350, 46],
+    [3970, 120],
+  ]),
+  ledges: [
+    { x: 640, y: 174, w: 80 },
+    { x: 737, y: 144, w: 64 },
+    { x: 820, y: 174, w: 88 },
+    { x: 1410, y: 176, w: 90 },
+    { x: 1510, y: 148, w: 84 },
+    { x: 1608, y: 172, w: 100 },
+    { x: 2220, y: 174, w: 82 },
+    { x: 2315, y: 148, w: 62 },
+    { x: 2400, y: 148, w: 80 },
+    { x: 2500, y: 176, w: 96 },
+    // The old semaphore mast hides the lantern above the towpath.
+    { x: 2740, y: 174, w: 88 },
+    { x: 2840, y: 144, w: 88 },
+    { x: 2940, y: 112, w: 112 },
+    { x: 3070, y: 144, w: 90 },
+    { x: 3170, y: 174, w: 90 },
+    { x: 3890, y: 174, w: 90 },
+    { x: 3990, y: 144, w: 76 },
+    { x: 4080, y: 174, w: 92 },
+  ],
+  blocks: [
+    { x: 320, w: 90, h: 28, look: 'stone' },
+    { x: 1030, w: 120, h: 28, look: 'stone' },
+    { x: 1780, w: 100, h: 32, look: 'stone' },
+    { x: 2070, w: 100, h: 28, look: 'stone' },
+    { x: 2640, w: 52, h: 28, look: 'rock' },
+    { x: 3490, w: 128, h: 32, look: 'stone' },
+    { x: 3730, w: 90, h: 30, look: 'stone' },
+    { x: 4300, w: 108, h: 32, look: 'stone' },
+  ],
+  movers: [
+    { x: 720, y: 184, w: 48, dx: 72, dy: 0, period: 220, look: 'raft' },
+    { x: 2300, y: 184, w: 48, dx: 96, dy: 0, period: 250, look: 'raft' },
+    { x: 3970, y: 184, w: 48, dx: 72, dy: 0, period: 230, look: 'raft' },
+  ],
+  tide: { low: 236, high: 192, period: 960 },
+  crates: [
+    { x: 160, holds: 'gear' },
+    { x: 950, holds: 'poncho' },
+    { x: 1660, holds: 'gear' },
+    { x: 2180, holds: 'poncho' },
+    { x: 2600, holds: 'heart' },
+    { x: 3670, holds: 'gear' },
+    { x: 4470, holds: 'poncho' },
+    { x: 4650, holds: 'gear' },
+  ],
+  encounters: [
+    {
+      id: 'towpath',
+      at: 200,
+      squad: [
+        { kind: 'drowned', x: 470 },
+        { kind: 'leech', x: 590, delay: 45 },
+      ],
+    },
+    {
+      id: 'raft-watch',
+      at: 880,
+      squad: [
+        { kind: 'crow', x: 1130, y: 124 },
+        { kind: 'leech', x: 1210, delay: 40 },
+      ],
+    },
+    {
+      id: 'sluice',
+      at: 1810,
+      title: 'THE SLUICE',
+      lock: { from: 1750, to: 2110 },
+      squad: [
+        { kind: 'drowned', x: 2020 },
+        { kind: 'leech', x: 1940, delay: 35 },
+        { kind: 'monk', x: 2090, y: 170, delay: 90 },
+      ],
+    },
+    {
+      id: 'semaphore',
+      at: 2750,
+      title: 'THE OLD SIGNAL',
+      squad: [
+        { kind: 'crow', x: 3020, y: 92 },
+        { kind: 'spirit', x: 3120, delay: 55 },
+      ],
+    },
+    {
+      id: 'last-raft',
+      at: 3520,
+      squad: [
+        { kind: 'drowned', x: 3810 },
+        { kind: 'leech', x: 3900, delay: 35 },
+      ],
+    },
+    {
+      id: 'last-toll',
+      at: 4240,
+      squad: [
+        { kind: 'monk', x: 4510, y: 184 },
+        { kind: 'crow', x: 4630, y: 124, delay: 60 },
+      ],
+    },
+  ],
+  checkpoints: [40, 1230, 2550, 3650, 4560],
+  secrets: [
+    { id: 's3a4-signal-lantern', x: 3000, y: 98, name: 'THE SIGNAL LANTERN' },
+  ],
+  ambient: ['crow', 'spirit'],
+  seconds: 330,
+  boss: 'ferryman',
+  intro: [
+    'THE LOCK GATES GROAN IN THE DARK.',
+    'TAKE THE HIGH TOWPATH OR THE RAFT.',
+    'THE OLD SIGNAL STILL BURNS.',
     'THE FERRYMAN WILL TAKE HIS TOLL.',
   ],
 }
 
-export const STAGE_3_ACTS: Act[] = [s3a1, s3a2, s3a3]
+export const STAGE_3_ACTS: Act[] = [s3a1, s3a2, s3a3, s3a4]

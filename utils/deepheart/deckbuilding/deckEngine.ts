@@ -197,7 +197,9 @@ export function deckEngine(
           !families.has(card.family) ||
           ![1, 2, 3].includes(card.tier) ||
           (card.renownBonus !== undefined &&
-            (!['trophy', 'equipment'].includes(families.get(card.family)?.kind ?? '') ||
+            (!['trophy', 'equipment'].includes(
+              families.get(card.family)?.kind ?? '',
+            ) ||
               !Number.isInteger(card.renownBonus) ||
               card.renownBonus < 0 ||
               card.renownBonus > 2))

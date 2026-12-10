@@ -258,9 +258,16 @@ function fightStrength(state: DelveState, target: Monster, actor: string) {
   const claimant = state.monsterClaims?.[target.id]
   return target.hp + (claimant && claimant !== actor ? 2 : 0)
 }
-function combatPayment(state: DelveState, target: Monster, actor: string, cards: DeckState) {
+function combatPayment(
+  state: DelveState,
+  target: Monster,
+  actor: string,
+  cards: DeckState,
+) {
   const required = fightStrength(state, target, actor)
-  const attack = state.tacticsTuning ? Math.min(required, cards.attack) : required
+  const attack = state.tacticsTuning
+    ? Math.min(required, cards.attack)
+    : required
   const guard = state.tacticsTuning ? (required - attack) * 2 : 0
   return { attack, guard }
 }
@@ -943,7 +950,9 @@ function apply(
         marketCost(state, player, command.id),
       )
       if (gearBonus(state, command.id))
-        player.deck.zones.discard[player.deck.zones.discard.length - 1]!.renownBonus = gearBonus(state, command.id)
+        player.deck.zones.discard[
+          player.deck.zones.discard.length - 1
+        ]!.renownBonus = gearBonus(state, command.id)
       if (state.classOffers && V6_BASIC_SHOP.includes(command.id)) break
       if (state.merchantPriority === actor) delete state.merchantPriority
       state.stock[command.id] = state.stock[command.id]! - 1
@@ -1082,7 +1091,12 @@ function finishedDelveDetails(state: DelveState) {
         player.deck && state.classOffers
           ? ownedCards(player.deck).reduce((sum, card) => {
               const definition = v6Card(card.family)
-              return sum + (definition?.kind === 'gear' ? definition.renown + (card.renownBonus ?? 0) : 0)
+              return (
+                sum +
+                (definition?.kind === 'gear'
+                  ? definition.renown + (card.renownBonus ?? 0)
+                  : 0)
+              )
             }, 0)
           : 0,
       magicRenown:
@@ -1382,7 +1396,8 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
       )
     }
     if (action.type === 'buy') {
-      const bonus = view.market.find((item) => item.id === action.id)?.renownBonus ?? 0
+      const bonus =
+        view.market.find((item) => item.id === action.id)?.renownBonus ?? 0
       const renown = (v6Card(action.id)?.renown ?? 0) + bonus
       if (view.fourClassCrew && own.collection.length >= V6_DECK_CAP - 1)
         return renown > 0 ? 7 + bonus : -1

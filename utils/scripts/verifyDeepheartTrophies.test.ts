@@ -641,9 +641,15 @@ for (const seats of [2, 3, 4]) {
 // Tactics tuning makes guard useful in combat and rewards owned gear.
 {
   const config: MatchConfig = {
-    id: 'tactics-tuning-fixture', game: v6.game, rulesVersion: v6.rulesVersion,
-    contentVersion: v6.contentVersion, seed: 110,
-    seats: [{ id: 'p0', kind: 'cpu' }, { id: 'p1', kind: 'cpu' }],
+    id: 'tactics-tuning-fixture',
+    game: v6.game,
+    rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion,
+    seed: 110,
+    seats: [
+      { id: 'p0', kind: 'cpu' },
+      { id: 'p1', kind: 'cpu' },
+    ],
   }
   const state = dungeonRewardFixture(config)
   const actor = v6.activeSeats(state)[0]!
@@ -672,7 +678,12 @@ for (const seats of [2, 3, 4]) {
   assert.equal(deckRenown(deck), 4)
   assert.equal(deckRenown(v6Deck.remove(deck, gear.id)), 0)
   bought.finished = true
-  assert.equal(v6.playerView(bought, actor).resultDetails!.crews.find((entry) => entry.id === actor)!.gearRenown, 4)
+  assert.equal(
+    v6
+      .playerView(bought, actor)
+      .resultDetails!.crews.find((entry) => entry.id === actor)!.gearRenown,
+    4,
+  )
 }
 
 // Refresh at a layer boundary, offer the trailing crew first access,

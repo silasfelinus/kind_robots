@@ -346,7 +346,13 @@ const dungeon = computed(() =>
       name: enemy?.name ?? room?.name ?? 'Cleared',
       detail: enemy
         ? enemy.hp +
-          ' attack' + (enemy.guardPerMissingAttack ? ' (or ' + enemy.guardPerMissingAttack + ' guard per missing attack)' : '') + ' · ' +
+          ' attack' +
+          (enemy.guardPerMissingAttack
+            ? ' (or ' +
+              enemy.guardPerMissingAttack +
+              ' guard per missing attack)'
+            : '') +
+          ' · ' +
           enemy.renown +
           ' renown' +
           (enemy.claimedBy

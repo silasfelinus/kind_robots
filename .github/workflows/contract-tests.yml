@@ -160,6 +160,9 @@ jobs:
       - name: Oracle reading engine contract
         run: npm run test:oracle-engine
 
+      - name: Pocket Pet Robot needs and growth engine contract
+        run: npm run test:pocket-pet-engine
+
       - name: Tarot Studio catalog and canonical Kind Oracle id contract
         run: npm run test:tarot-studio
 

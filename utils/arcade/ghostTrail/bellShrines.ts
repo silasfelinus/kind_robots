@@ -375,7 +375,103 @@ const BONEYARD_ROOMS: BellShrine[] = [
   },
 ]
 
-export const BELL_ROOMS = [...BELL_SHRINES, ...GULCH_ROOMS, ...BONEYARD_ROOMS]
+const WATERHOLE_ROOMS: BellShrine[] = [
+  {
+    source: 's3a2',
+    relic: 's3a2-chapel-chalice',
+    act: {
+      id: 'chapel-cistern',
+      stage: 3,
+      act: 0,
+      stageName: 'DROWNED WATERING HOLE',
+      actName: 'THE CHAPEL CISTERN',
+      theme: 'waterhole',
+      length: 1900,
+      ground: [[0, 440], [560, 1170], [1290, 1980]],
+      ledges: [
+        { x: 365, y: 174, w: 80 },
+        { x: 465, y: 144, w: 80 },
+        { x: 560, y: 174, w: 80 },
+        { x: 1090, y: 174, w: 85 },
+        { x: 1190, y: 144, w: 85 },
+        { x: 1290, y: 174, w: 90 },
+      ],
+      movers: [
+        { x: 440, y: 180, w: 48, dx: 72, dy: 0, period: 240, look: 'raft' },
+        { x: 1170, y: 180, w: 48, dx: 72, dy: 0, period: 260, look: 'raft' },
+      ],
+      blocks: [
+        { x: 180, w: 64, h: 30, look: 'stone' },
+        { x: 760, w: 100, h: 30, look: 'stone' },
+        { x: 1450, w: 100, h: 30, look: 'stone' },
+      ],
+      tide: { low: 236, high: 184, period: 1100 },
+      crates: [{ x: 100, holds: 'poncho' }, { x: 980, holds: 'heart' }],
+      encounters: [
+        { id: 'cistern-watch', at: 180, squad: [{ kind: 'drowned', x: 340 }, { kind: 'leech', x: 400 }] },
+        { id: 'old-font', at: 660, squad: [{ kind: 'monk', x: 910, y: 170 }, { kind: 'crow', x: 990, y: 120 }] },
+        { id: 'drain', at: 1370, squad: [{ kind: 'drowned', x: 1610 }, { kind: 'spirit', x: 1760, delay: 60 }] },
+      ],
+      checkpoints: [40, 920],
+      secrets: [],
+      ambient: [],
+      seconds: 180,
+      intro: ['THE CHALICE OPENS THE CISTERN.', 'KEEP ABOVE THE RISING WATER.', 'CROSS AND RETURN TO THE CHAPEL.'],
+    },
+  },
+  {
+    source: 's3a4',
+    relic: 's3a4-signal-lantern',
+    act: {
+      id: 'lockhouse-pump',
+      stage: 3,
+      act: 0,
+      stageName: 'DROWNED WATERING HOLE',
+      actName: 'THE PUMP HOUSE',
+      theme: 'waterhole',
+      length: 2040,
+      ground: [[0, 540], [588, 1080], [1200, 1620], [1668, 2120]],
+      ledges: [
+        { x: 460, y: 174, w: 88 },
+        { x: 560, y: 146, w: 88 },
+        { x: 1010, y: 174, w: 80 },
+        { x: 1110, y: 144, w: 82 },
+        { x: 1205, y: 174, w: 86 },
+        { x: 1540, y: 174, w: 86 },
+        { x: 1640, y: 144, w: 86 },
+      ],
+      movers: [
+        { x: 1080, y: 180, w: 48, dx: 72, dy: 0, period: 230, look: 'raft' },
+        { x: 1350, y: 196, w: 64, dx: 0, dy: -68, period: 190, look: 'lift' },
+      ],
+      blocks: [
+        { x: 290, w: 64, h: 28, look: 'stone' },
+        { x: 790, w: 90, h: 32, look: 'stone' },
+        { x: 1820, w: 90, h: 28, look: 'stone' },
+      ],
+      tide: { low: 236, high: 190, period: 820 },
+      crates: [{ x: 120, holds: 'poncho' }, { x: 950, holds: 'gear' }, { x: 1910, holds: 'heart' }],
+      encounters: [
+        { id: 'pump-watch', at: 180, squad: [{ kind: 'leech', x: 380 }, { kind: 'drowned', x: 480 }] },
+        { id: 'pistons', at: 680, squad: [{ kind: 'monk', x: 920, y: 172 }, { kind: 'crow', x: 1000, y: 120 }] },
+        { id: 'floodgate', at: 1260, squad: [{ kind: 'drowned', x: 1490 }, { kind: 'leech', x: 1570, delay: 40 }] },
+        { id: 'outflow', at: 1740, squad: [{ kind: 'spirit', x: 1890 }, { kind: 'drowned', x: 1970, delay: 50 }] },
+      ],
+      checkpoints: [40, 960],
+      secrets: [],
+      ambient: [],
+      seconds: 180,
+      intro: ['THE SIGNAL LIGHT OPENS THE PUMP.', 'RIDE THE PLATFORMS OVER THE FLOOD.', 'RETURN TO THE LOCK GATES.'],
+    },
+  },
+]
+
+export const BELL_ROOMS = [
+  ...BELL_SHRINES,
+  ...GULCH_ROOMS,
+  ...BONEYARD_ROOMS,
+  ...WATERHOLE_ROOMS,
+]
 
 export const shrineForSource = (id: string) =>
   BELL_ROOMS.find((shrine) => shrine.source === id)

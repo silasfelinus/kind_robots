@@ -1425,6 +1425,10 @@ button:disabled {
 }
 .tour-card {
   position: relative;
+  /* Own stacking context: the painting sits at z-index -2 and the shade at
+     -1 INSIDE the card, above its background. Without it they fall behind
+     the opaque card background and the card reads blank until hovered. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1444,7 +1448,7 @@ button:disabled {
 }
 .tour-card img {
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -1859,6 +1863,7 @@ button:disabled {
 }
 .tour-mode {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1873,7 +1878,7 @@ button:disabled {
 }
 .tour-mode img {
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 0;
   width: 100%;
   height: 100%;

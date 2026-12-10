@@ -141,12 +141,7 @@
         data-testid="superfamous-scheme-space"
         aria-label="Public villain scheme, not a bidding location"
       >
-        <img
-          v-if="artStore.src('event-scheme')"
-          :src="artStore.src('event-scheme') ?? undefined"
-          alt=""
-          class="sf-city-scene"
-        />
+        <img v-if="schemeArt" :src="schemeArt" alt="" class="sf-city-scene" />
         <div class="sf-city-select">
           <span class="sf-city-heading">
             <img
@@ -181,7 +176,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useSuperfamousArtStore } from '~/stores/superfamousArtStore'
 import {
   SF_ACTIVITY_BOARD,
@@ -209,10 +204,17 @@ const props = defineProps<{
   scheme?: Pick<
     ReturnType<typeof sfVillainView>,
     'title' | 'scheme' | 'pressure' | 'recentContribution' | 'recentTarget'
-  >
+  > &
+    Partial<Pick<ReturnType<typeof sfVillainView>, 'boss'>>
 }>()
 const emit = defineEmits<{ select: [id: SfActivityId] }>()
 const artStore = useSuperfamousArtStore()
+const schemeArt = computed(() =>
+  props.scheme?.boss
+    ? (artStore.formArt(props.scheme.boss, 3, 'villain').url ??
+      artStore.src('event-scheme'))
+    : artStore.src('event-scheme'),
+)
 const overlay = (id: SfActivityId) =>
   props.overlays?.find((item) => item.lane === id)
 function overlayArt(id: SfActivityId) {
@@ -236,7 +238,10 @@ const deckBack = (id: SfActivityId) =>
 onMounted(() => {
   artStore.load('board')
   artStore.load('cards')
-  if (props.scheme) artStore.load('events')
+  if (props.scheme) {
+    artStore.load('events')
+    artStore.load('forms')
+  }
 })
 </script>
 

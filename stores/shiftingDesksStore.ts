@@ -2,6 +2,7 @@ import { usePlaybookRunReviewStore } from '~/stores/playbookRunReviewStore'
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useAchievementStore } from './achievementStore'
+import { useQuestStore } from './questStore'
 import { loadPlaybookLiveText } from './utils/playbookLiveText'
 import {
   advance as advanceRun,
@@ -42,6 +43,13 @@ import {
   type RewardArchive,
   type RunReceipt,
 } from '~/utils/shiftingDesks/rewards'
+import {
+  DESK_QUEST_GAME,
+  deskChoiceMetrics,
+  deskDescendMetrics,
+  deskEndingReceipt,
+  deskInstantMetrics,
+} from '~/utils/shiftingDesks/questMetrics'
 
 const SAVE_KEY = 'shifting-desks-run-v1'
 const ENVELOPE_KEY = 'shifting-desks-envelope-opened-v1'
@@ -259,6 +267,13 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
     if (!readFailed) {
       recordEnding()
       persist()
+      // Endings filed before quests existed still count toward the archive
+      // objectives, once each and for lifetime progress only.
+      const quests = useQuestStore()
+      for (const ending of endingsFound.value)
+        quests.recordReceipt(DESK_QUEST_GAME, deskEndingReceipt(ending), [
+          'ending-filed',
+        ])
     }
     loaded.value = true
     void loadPlaybookLiveText('shifting-desks', SHIFTING_DESKS_LIVE_TEXT).then(
@@ -282,6 +297,14 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
     usePlaybookRunReviewStore().begin('shifting-desks', seed)
     envelopeOpened.value = false
     persist()
+    reportQuests(['shift-started'])
+  }
+
+  /** Performance Objectives: each metric once, for the action that caused it. */
+  function reportQuests(metrics: readonly string[]): void {
+    if (!metrics.length) return
+    const quests = useQuestStore()
+    for (const metric of metrics) quests.record(DESK_QUEST_GAME, metric)
   }
 
   function choose(choiceId: string, options: ChooseOptions = {}): void {
@@ -295,8 +318,20 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
     const id = run.value.departmentOutcome
     if (id && !discovered.value.includes(id))
       discovered.value = [...discovered.value, id]
+    const endingsBefore = endingsFound.value
     recordEnding(true)
     persist()
+    reportQuests(deskChoiceMetrics(prev, run.value))
+    // A newly filed ending counts once for the life of the quest record, so
+    // erasing progress and finding it again does not pay twice.
+    for (const ending of endingsFound.value)
+      if (!endingsBefore.includes(ending))
+        useQuestStore().recordReceipt(
+          DESK_QUEST_GAME,
+          deskEndingReceipt(ending),
+          ['ending-filed'],
+          true,
+        )
   }
 
   // True when this run reached an ending the gallery had not seen yet.
@@ -347,6 +382,7 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
     run.value = useInstantInRun(run.value, which)
     persist()
     award(instantAchievements(before, run.value))
+    reportQuests(deskInstantMetrics(before, run.value))
   }
 
   /** Fires catalog codes at the deed; the achievement store ignores repeats. */
@@ -381,8 +417,10 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
   function descend(): void {
     if (!run.value) return
     const previous = run.value.department
+    const before = run.value
     run.value = descendRun(run.value)
     persist()
+    reportQuests(deskDescendMetrics(before, run.value))
     if (
       previous !== 'sub-level-zero' &&
       run.value.department === 'sub-level-zero'

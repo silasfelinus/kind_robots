@@ -32,19 +32,44 @@ jobs:
             policy: normal
             revision: balanced
             seed: 1
-          - variant: baseline
+          - variant: fixed-two-threats
             edition: 8
             policy: normal
             revision: balanced
-            seed: 10001
-          - variant: baseline
+            seed: 1
+          - variant: one-threat-per-seat
             edition: 8
-            policy: hard
+            policy: normal
             revision: balanced
             seed: 1
-          - variant: baseline
+          - variant: focused-threat-pool
             edition: 8
-            policy: easy
+            policy: normal
+            revision: balanced
+            seed: 1
+          - variant: persistent-doom
+            edition: 8
+            policy: normal
+            revision: balanced
+            seed: 1
+          - variant: focused-persistent-doom
+            edition: 8
+            policy: normal
+            revision: balanced
+            seed: 1
+          - variant: no-unused-token-credit
+            edition: 8
+            policy: normal
+            revision: balanced
+            seed: 1
+          - variant: two-locations
+            edition: 8
+            policy: normal
+            revision: balanced
+            seed: 1
+          - variant: four-locations
+            edition: 8
+            policy: normal
             revision: balanced
             seed: 1
     steps:

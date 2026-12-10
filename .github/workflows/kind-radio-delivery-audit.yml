@@ -22,9 +22,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    env:
-      RADIO_AUDIT_REPORT: ${{ runner.temp }}/kind-radio-delivery.json
-      RADIO_AUDIT_ERRORS: ${{ runner.temp }}/kind-radio-errors.txt
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +34,8 @@ jobs:
       - name: Check every generated station from the public tune feed
         env:
           KR_RADIO_ORIGIN: https://kindrobots.org
+          RADIO_AUDIT_REPORT: ${{ runner.temp }}/kind-radio-delivery.json
+          RADIO_AUDIT_ERRORS: ${{ runner.temp }}/kind-radio-errors.txt
         shell: bash
         run: |
           node utils/scripts/auditKindRadioDelivery.mjs --all 2> "$RADIO_AUDIT_ERRORS" | tee "$RADIO_AUDIT_REPORT"
@@ -46,7 +45,7 @@ jobs:
         with:
           name: kind-radio-delivery-evidence
           path: |
-            ${{ env.RADIO_AUDIT_REPORT }}
-            ${{ env.RADIO_AUDIT_ERRORS }}
+            ${{ runner.temp }}/kind-radio-delivery.json
+            ${{ runner.temp }}/kind-radio-errors.txt
           if-no-files-found: warn
           retention-days: 14

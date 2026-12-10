@@ -1080,12 +1080,13 @@ const deliveryAudit = readFileSync(
 )
 assert.ok(deliveryAudit.includes("'--all'"))
 assert.ok(deliveryAudit.includes("station.source === 'generated'"))
-assert.ok(
-  readFileSync(
-    '.github/workflows/kind-radio-delivery-audit.yml',
-    'utf8',
-  ).includes('auditKindRadioDelivery.mjs --all'),
+const deliveryWorkflow = readFileSync(
+  '.github/workflows/kind-radio-delivery-audit.yml',
+  'utf8',
 )
+assert.ok(deliveryWorkflow.includes('auditKindRadioDelivery.mjs --all'))
+const jobHeader = deliveryWorkflow.split('    steps:')[0] ?? ''
+assert.ok(!jobHeader.includes('runner.temp'), 'runner context is step-only')
 
 execFileSync(
   process.execPath,

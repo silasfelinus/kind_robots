@@ -9,8 +9,10 @@ export const classicSeeds: RadioEntrySeed[] = [
     title: 'Prelude to a Pawn',
     artist: 'The Unhurried Chamber Players',
     genre: 'Harpsichord prelude',
-    styleTags: 'original instrumental, no vocals or spoken words, solo harpsichord, graceful original arpeggios, lightly ornamented counterpoint',
-    pitch: 'An elegant opening in which a tiny rising motif becomes a miniature conversation.',
+    styleTags:
+      'original instrumental, no vocals or spoken words, solo harpsichord, graceful original arpeggios, lightly ornamented counterpoint',
+    pitch:
+      'An elegant opening in which a tiny rising motif becomes a miniature conversation.',
     song: {
       instrumental: true,
       lyrics: [],
@@ -27,7 +29,8 @@ export const classicSeeds: RadioEntrySeed[] = [
     title: 'Two Squares of Sunlight',
     artist: 'The Unhurried Chamber Players',
     genre: 'Chamber quartet',
-    styleTags: 'original instrumental, no vocals or spoken words, two violins, viola, cello, buoyant pizzicato, flowing original melody',
+    styleTags:
+      'original instrumental, no vocals or spoken words, two violins, viola, cello, buoyant pizzicato, flowing original melody',
     pitch: "A sunlit miniature inspired by a pawn's two-square opening move.",
     song: {
       instrumental: true,
@@ -45,8 +48,10 @@ export const classicSeeds: RadioEntrySeed[] = [
     title: 'The Unmoved Knight',
     artist: 'The Unhurried Chamber Players',
     genre: 'Baroque chamber music',
-    styleTags: 'original instrumental, no vocals or spoken words, harpsichord, viola da gamba, recorder, measured dotted rhythm',
-    pitch: 'A poised musical question from a knight waiting patiently on its starting square.',
+    styleTags:
+      'original instrumental, no vocals or spoken words, harpsichord, viola da gamba, recorder, measured dotted rhythm',
+    pitch:
+      'A poised musical question from a knight waiting patiently on its starting square.',
     song: {
       instrumental: true,
       lyrics: [],
@@ -63,8 +68,10 @@ export const classicSeeds: RadioEntrySeed[] = [
     title: 'A Bishop in the Wings',
     artist: 'The Unhurried Chamber Players',
     genre: 'Chamber sonata',
-    styleTags: 'original instrumental, no vocals or spoken words, oboe, cello, harpsichord, interlocking original motifs',
-    pitch: 'Two melodic lines cross diagonally without losing their independent character.',
+    styleTags:
+      'original instrumental, no vocals or spoken words, oboe, cello, harpsichord, interlocking original motifs',
+    pitch:
+      'Two melodic lines cross diagonally without losing their independent character.',
     song: {
       instrumental: true,
       lyrics: [],
@@ -81,7 +88,8 @@ export const classicSeeds: RadioEntrySeed[] = [
     title: 'Clock Without a Hurry',
     artist: 'The Unhurried Chamber Players',
     genre: 'Chamber adagio',
-    styleTags: 'original instrumental, no vocals or spoken words, cello, quiet harpsichord, soft flute, spacious phrases',
+    styleTags:
+      'original instrumental, no vocals or spoken words, cello, quiet harpsichord, soft flute, spacious phrases',
     pitch: 'A patient slow movement with a gentle clocklike accompaniment.',
     song: {
       instrumental: true,
@@ -99,8 +107,10 @@ export const classicSeeds: RadioEntrySeed[] = [
     title: "The Rook's Window",
     artist: 'The Unhurried Chamber Players',
     genre: 'Baroque dance suite',
-    styleTags: 'original instrumental, no vocals or spoken words, harpsichord, violin, cello, lively original gavotte rhythm',
-    pitch: 'A bright dance built around straight ascending and descending melodic lines.',
+    styleTags:
+      'original instrumental, no vocals or spoken words, harpsichord, violin, cello, lively original gavotte rhythm',
+    pitch:
+      'A bright dance built around straight ascending and descending melodic lines.',
     song: {
       instrumental: true,
       lyrics: [],
@@ -117,8 +127,10 @@ export const classicSeeds: RadioEntrySeed[] = [
     title: 'Between Two Moves',
     artist: 'The Unhurried Chamber Players',
     genre: 'Chamber nocturne',
-    styleTags: 'original instrumental, no vocals or spoken words, muted strings, delicate harpsichord, mellow recorder',
-    pitch: 'A quiet intermission that makes space for thought rather than demanding a quick answer.',
+    styleTags:
+      'original instrumental, no vocals or spoken words, muted strings, delicate harpsichord, mellow recorder',
+    pitch:
+      'A quiet intermission that makes space for thought rather than demanding a quick answer.',
     song: {
       instrumental: true,
       lyrics: [],
@@ -135,8 +147,10 @@ export const classicSeeds: RadioEntrySeed[] = [
     title: 'End of the Afternoon',
     artist: 'The Unhurried Chamber Players',
     genre: 'Chamber finale',
-    styleTags: 'original instrumental, no vocals or spoken words, harpsichord, flute, violin, viola, cello, warm contrapuntal finale',
-    pitch: 'A gently triumphant original closing piece, with no final chess result implied.',
+    styleTags:
+      'original instrumental, no vocals or spoken words, harpsichord, flute, violin, viola, cello, warm contrapuntal finale',
+    pitch:
+      'A gently triumphant original closing piece, with no final chess result implied.',
     song: {
       instrumental: true,
       lyrics: [],
@@ -179,7 +193,8 @@ export const classicSeeds: RadioEntrySeed[] = [
     artist: 'The Whispering Commentator',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'The first archival bulletin of a legal, deliberately slow opening. A prerecorded fiction, not live game data.',
+    pitch:
+      'The first archival bulletin of a legal, deliberately slow opening. A prerecorded fiction, not live game data.',
     segment: {
       script: [
         {
@@ -208,7 +223,8 @@ export const classicSeeds: RadioEntrySeed[] = [
     artist: 'The Whispering Commentator',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'The second archival bulletin continues the same legal opening, without any claim about live chess.',
+    pitch:
+      'The second archival bulletin continues the same legal opening, without any claim about live chess.',
     segment: {
       script: [
         {
@@ -237,7 +253,8 @@ export const classicSeeds: RadioEntrySeed[] = [
     artist: 'The Whispering Commentator',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'White develops the g1 knight to f3, with the preceding moves retained.',
+    pitch:
+      'White develops the g1 knight to f3, with the preceding moves retained.',
     segment: {
       script: [
         {
@@ -266,7 +283,8 @@ export const classicSeeds: RadioEntrySeed[] = [
     artist: 'The Whispering Commentator',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'A short family-friendly chess lesson encouraging independent thought rather than prescribing a move.',
+    pitch:
+      'A short family-friendly chess lesson encouraging independent thought rather than prescribing a move.',
     segment: {
       script: [
         {
@@ -295,7 +313,8 @@ export const classicSeeds: RadioEntrySeed[] = [
     artist: 'The Whispering Commentator',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fourth legal opening half-move in the archived sequence, ending on a position rather than an invented result.',
+    pitch:
+      'Fourth legal opening half-move in the archived sequence, ending on a position rather than an invented result.',
     segment: {
       script: [
         {
@@ -324,7 +343,8 @@ export const classicSeeds: RadioEntrySeed[] = [
     artist: 'The Whispering Commentator',
     genre: 'Spoken radio',
     styleTags: '',
-    pitch: 'Fictional sponsor parody, without real products, prices or purchase requests.',
+    pitch:
+      'Fictional sponsor parody, without real products, prices or purchase requests.',
     segment: {
       script: [
         {

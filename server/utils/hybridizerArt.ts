@@ -194,6 +194,27 @@ export function hybridizerArtUrl(
   return `/api/art/images/${image.id}/file`
 }
 
+export type HybridizerPageSlice = { skip: number; take: number } | null
+
+// The atlas lists discoveries that have a picture before those that do not,
+// newest first within each group, so its first rows are real paintings. Given
+// how many matching discoveries have a picture, split one page request into a
+// slice of the illustrated group and a slice of the art-less group.
+export function hybridizerArtFirstPage(
+  illustratedTotal: number,
+  skip: number,
+  take: number,
+): { illustrated: HybridizerPageSlice; artless: HybridizerPageSlice } {
+  const illustratedTake = Math.max(0, Math.min(take, illustratedTotal - skip))
+  const artlessTake = take - illustratedTake
+  return {
+    illustrated: illustratedTake ? { skip, take: illustratedTake } : null,
+    artless: artlessTake
+      ? { skip: Math.max(0, skip - illustratedTotal), take: artlessTake }
+      : null,
+  }
+}
+
 export type HybridizerQueueState =
   | 'STUDY'
   | 'QUEUED'

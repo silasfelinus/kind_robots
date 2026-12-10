@@ -171,6 +171,32 @@ for (const slug of [
   assert.ok(unionSegments.some((seed) => seed.slug === slug))
 }
 
+const purrSongs = songs.filter((seed) => seed.station === 'purr-fm')
+const purrSegments = segments.filter((seed) => seed.station === 'purr-fm')
+assert.equal(purrSongs.length, 8)
+assert.equal(purrSegments.length, 4)
+assert.equal(new Set(purrSegments.map((seed) => seed.segmentType)).size, 4)
+for (const slug of [
+  'song-nine-lives-zero-patents',
+  'song-laser-pointer',
+  'song-purr-velvet-rooftops',
+  'song-purr-not-your-pet-project',
+  'song-purr-the-cardboard-castle',
+  'song-purr-eight-goodbyes-and-a-hello',
+  'song-purr-whisker-weather',
+  'song-purr-last-purr-before-dawn',
+]) {
+  assert.ok(purrSongs.some((seed) => seed.slug === slug))
+}
+for (const slug of [
+  'seg-nine-lives-advice',
+  'seg-ad-rooftop-dentist',
+  'seg-purr-whisker-forecast',
+  'seg-purr-nine-nine-ident',
+]) {
+  assert.ok(purrSegments.some((seed) => seed.slug === slug))
+}
+
 const slugs = new Set<string>()
 for (const seed of RADIO_SEEDS) {
   assert.ok(!slugs.has(seed.slug), `duplicate slug ${seed.slug}`)

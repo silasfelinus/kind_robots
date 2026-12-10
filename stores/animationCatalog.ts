@@ -1463,6 +1463,19 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'fiddler-crab-mudflat',
+    label: 'Fiddler Crab Mudflat',
+    reveal:
+      'Fiddler crabs wave their giant orange claws across a tidal mudflat at sunset while the tide breathes in and out',
+    icon: 'kind-icon:sun',
+    tooltip:
+      'Male fiddler crabs wave their one huge claw in slow beckoning arcs and the rhythm spreads across the colony; crabs scuttle sideways, dab mud with their small claws and leave pellet trails, dash down their burrows as the shining tide creeps up and peek out on eye-stalks when a stalking egret has passed 🦀 hover to cast a shadow that scatters nearby crabs while farther ones wave at you, click the mud to set the whole colony waving in time, the water for a tidal surge or the sky to call in an egret',
+    color: '#f2a23a',
+    releasedAt: '2026-12-10T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

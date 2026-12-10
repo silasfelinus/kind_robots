@@ -742,16 +742,23 @@ try {
             await peer
               .getByText('Black · Your turn', { exact: true })
               .waitFor({ timeout: 10000 })
-            const terminalBefore = await page.evaluate(() =>
-              window.__notices.filter((notice) => notice.kind === 'finished').length,
+            const terminalBefore = await page.evaluate(
+              () =>
+                window.__notices.filter((notice) => notice.kind === 'finished')
+                  .length,
             )
             await peer.getByRole('button', { name: /^d8 / }).click()
             await peer.getByRole('button', { name: /^h4 / }).click()
             await peer.getByRole('button', { name: 'Confirm d8 → h4' }).click()
             await peer.getByText('Victory!', { exact: true }).waitFor()
-            await page.getByText('Defeat', { exact: true }).waitFor({ timeout: 10000 })
+            await page
+              .getByText('Defeat', { exact: true })
+              .waitFor({ timeout: 10000 })
             for (const actor of [21, 22]) {
-              const final = await page.evaluate((id) => window.__readMatch(id), actor)
+              const final = await page.evaluate(
+                (id) => window.__readMatch(id),
+                actor,
+              )
               assert.equal(final.status, 'finished')
               assert.equal(final.revision, 4)
               assert.deepEqual(final.result, { kind: 'checkmate', winner: -1 })
@@ -768,9 +775,17 @@ try {
             assert.equal(terminalNotices.length, terminalBefore + 1)
             assert.equal(terminalNotices.at(-1).userId, 21)
             await page.screenshot({
-              path: path.join(out, width + 'x' + height + '-classic-checkmate.png'),
+              path: path.join(
+                out,
+                width + 'x' + height + '-classic-checkmate.png',
+              ),
             })
-            console.log(width + 'x' + height + ': independent live checkmate, terminal reload and notification passed')
+            console.log(
+              width +
+                'x' +
+                height +
+                ': independent live checkmate, terminal reload and notification passed',
+            )
           } else {
             await peer.getByRole('button', { name: 'Offer draw' }).click()
             await page.getByRole('button', { name: 'Accept draw' }).click()

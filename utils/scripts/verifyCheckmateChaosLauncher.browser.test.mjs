@@ -434,7 +434,13 @@ try {
       await button('Continue').click()
       await page.getByText('Black to move', { exact: true }).waitFor()
       // Finish the resumed game through real local handoffs and board rotation.
-      assert.match(await page.locator('.chaos-board button').first().getAttribute('aria-label'), /^h1 /)
+      assert.match(
+        await page
+          .locator('.chaos-board button')
+          .first()
+          .getAttribute('aria-label'),
+        /^h1 /,
+      )
       for (const [from, to, next] of [
         ['e7', 'e5', 'White'],
         ['f1', 'c4', 'Black'],
@@ -448,17 +454,26 @@ try {
         await button('Ready').click()
         await boardFits('.chaos-board')
         assert.match(
-          await page.locator('.chaos-board button').first().getAttribute('aria-label'),
+          await page
+            .locator('.chaos-board button')
+            .first()
+            .getAttribute('aria-label'),
           next === 'Black' ? /^h1 / : /^a8 /,
         )
       }
       await move('h5', 'f7')
       await page.getByText('White wins', { exact: true }).waitFor()
-      assert.equal(await page.locator('.chaos-board button:disabled').count(), 64)
+      assert.equal(
+        await page.locator('.chaos-board button:disabled').count(),
+        64,
+      )
       await page.reload()
       await button('Continue').click()
       await page.getByText('White wins', { exact: true }).waitFor()
-      assert.equal(await page.locator('.chaos-board button:disabled').count(), 64)
+      assert.equal(
+        await page.locator('.chaos-board button:disabled').count(),
+        64,
+      )
       await page.screenshot({
         path: path.join(out, width + 'x' + height + '-local-checkmate.png'),
       })

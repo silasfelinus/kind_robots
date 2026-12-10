@@ -84,8 +84,8 @@ assert.deepEqual(
   [
     99,
     309,
-    COTTONGEAR_APPROACH_START + COTTONGEAR_ACT_WIDTH + 144,
-    COTTONGEAR_APPROACH_START + 3 * COTTONGEAR_ACT_WIDTH + 144,
+    COTTONGEAR_APPROACH_START + COTTONGEAR_ACT_WIDTH + 104,
+    COTTONGEAR_APPROACH_START + 3 * COTTONGEAR_ACT_WIDTH + 104,
     COTTONGEAR_STATION.checkpoint.col,
   ],
 )
@@ -109,7 +109,7 @@ for (const [i, act] of COTTONGEAR_ACTS.entries()) {
   assert.ok(
     stage.spawns.some(
       (s) =>
-        s.col === start + 132 &&
+        s.col === start + 96 &&
         [
           'rivet-roller',
           'gasket-golem',

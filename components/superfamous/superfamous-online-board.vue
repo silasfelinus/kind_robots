@@ -53,7 +53,15 @@
           </p>
           <p class="sf-t-xs">
             ★ {{ seat.renown }} · Armor {{ seat.armor }} ·
-            <img v-if="seat.alignment !== 'neutral' && art.src(`piece-${seat.alignment}`)" :src="art.src(`piece-${seat.alignment}`) ?? undefined" alt="" class="inline size-4 object-contain" />
+            <img
+              v-if="
+                seat.alignment !== 'neutral' &&
+                art.src(`piece-${seat.alignment}`)
+              "
+              :src="art.src(`piece-${seat.alignment}`) ?? undefined"
+              alt=""
+              class="inline size-4 object-contain"
+            />
             {{ seat.alignment }}
           </p>
           <p class="sf-t-xs">
@@ -189,7 +197,12 @@
               "
               @click="investment[role.role] = (investment[role.role] ?? 0) + 1"
             >
-              <img v-if="art.src(`role-${role.role}`)" :src="art.src(`role-${role.role}`) ?? undefined" alt="" class="inline size-4 object-contain" />
+              <img
+                v-if="art.src(`role-${role.role}`)"
+                :src="art.src(`role-${role.role}`) ?? undefined"
+                alt=""
+                class="inline size-4 object-contain"
+              />
               Invest {{ role.label }} ({{ investment[role.role] ?? 0 }})
             </button>
             <button

@@ -732,11 +732,18 @@ silentAudio.dispose()
 
 // The generated role and alignment assets must appear on their live surfaces,
 // rather than only being registered in the art catalogue.
-for (const surface of ['superfamous-city-versus.vue', 'superfamous-online-board.vue']) {
+for (const surface of [
+  'superfamous-city-versus.vue',
+  'superfamous-online-board.vue',
+]) {
   const source = fromRoot('components/superfamous/' + surface)
   assert.ok(source.includes('piece-${seat.alignment}'), surface)
   assert.ok(source.includes('role-${role.role}'), surface)
 }
-assert.ok(fromRoot('components/superfamous/superfamous-city-versus.vue').includes("art.src('role-team')"))
+assert.ok(
+  fromRoot('components/superfamous/superfamous-city-versus.vue').includes(
+    "art.src('role-team')",
+  ),
+)
 assert.ok(cityBoard.includes("artStore.src('role-grand-villain')"))
 console.log('Superfamous delivered role and alignment art bindings: OK')

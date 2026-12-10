@@ -149,7 +149,12 @@
         />
         <div class="sf-city-select">
           <span class="sf-city-heading">
-            <img v-if="artStore.src('role-grand-villain')" :src="artStore.src('role-grand-villain') ?? undefined" alt="" data-testid="superfamous-grand-villain-icon" />
+            <img
+              v-if="artStore.src('role-grand-villain')"
+              :src="artStore.src('role-grand-villain') ?? undefined"
+              alt=""
+              data-testid="superfamous-grand-villain-icon"
+            />
             Grand Villain · {{ scheme.title }}
           </span>
           <span class="sf-city-footer">

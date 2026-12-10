@@ -24,7 +24,8 @@ const workspaceHeader = source('components/navigation/workspace-header.vue')
 const channelSelect = source('components/navigation/channel-select.vue')
 const channelTabList = source('components/navigation/channel-tab-list.vue')
 
-const artjobShortcut = workspaceHeader.split('to="/artjob"')[1]?.split('</NuxtLink>')[0] ?? ''
+const artjobShortcut =
+  workspaceHeader.split('to="/artjob"')[1]?.split('</NuxtLink>')[0] ?? ''
 assert.match(
   artjobShortcut,
   /min-w-8[^"]*px-1[^"]*xl:min-w-12/,
@@ -206,7 +207,6 @@ assert.deepEqual(
 )
 
 const retiredTabKeys = [
-  'serendipity',
   'shared-with-me',
   'forum',
   'academy',
@@ -349,9 +349,14 @@ assert.match(retiredParent, /\nchannelKey: admin\n/)
 assert.match(retiredParent, /\ntabKey: retired\n/)
 assert.doesNotMatch(retiredParent, /\nroute: /)
 
-const serendipityTab = source('content/channels/admin/retired/serendipity.md')
+assert.equal(
+  existsSync('content/channels/admin/retired/serendipity.md'),
+  false,
+  'Serendipity is an active Admin tab, not a Retired subtab',
+)
+const serendipityTab = source('content/channels/admin/serendipity.md')
 assert.match(serendipityTab, /\nchannelKey: admin\n/)
-assert.match(serendipityTab, /\nparentTabKey: retired\n/)
+assert.doesNotMatch(serendipityTab, /\nparentTabKey: /)
 assert.match(serendipityTab, /\nroute: \/serendipity\n/)
 assert.match(serendipityTab, /\nrequiredRole: ADMIN\n/)
 const serendipityPage = source('content/serendipity.md')
@@ -904,9 +909,7 @@ assert.ok(
   'the Elevator highlight must use delivered painted art, not its old SVG',
 )
 assert.ok(
-  visitorDirectorySource.includes(
-    "posterSlug: 'the-elevator-only-goes-down'",
-  ),
+  visitorDirectorySource.includes("posterSlug: 'the-elevator-only-goes-down'"),
   'the Elevator cover must follow the latest curated Advert Studio selection',
 )
 assert.ok(
@@ -919,7 +922,9 @@ assert.ok(
   'the Arcade headline must show actual cabinet key art, not the generic splash',
 )
 assert.ok(
-  visitorDirectorySource.includes('function featureArt(feature: FeaturedExperience)'),
+  visitorDirectorySource.includes(
+    'function featureArt(feature: FeaturedExperience)',
+  ),
   'the gallery must reuse curated Advert Studio hero art when selected',
 )
 assert.ok(
@@ -966,7 +971,10 @@ assert.ok(
 // shared channel graph. Only explicitly published selections may supersede art.
 const contentStoreSource = source('stores/channelContentStore.ts')
 assert.match(contentStoreSource, /'\/api\/adverts\/public-art'/)
-assert.match(contentStoreSource, /curatedNavigationImage\(tab, publicHeroSelections\.value\)/)
+assert.match(
+  contentStoreSource,
+  /curatedNavigationImage\(tab, publicHeroSelections\.value\)/,
+)
 assert.match(contentStoreSource, /import\.meta\.client/)
 const heroCases: Array<[string, string]> = [
   ['arcade', 'adverts/arcade/hero'],

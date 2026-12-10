@@ -426,20 +426,60 @@ watch(
     const before = previous?.game?.game
     sound?.setMood(game?.round === 8 ? 'finale' : 'table')
     // First load, switching matches and repeated refreshes are not new events.
-    if (!game || !before || next.id !== previous?.id || next.seat !== previous.seat || next.revision <= previous.revision) return
+    if (
+      !game ||
+      !before ||
+      next.id !== previous?.id ||
+      next.seat !== previous.seat ||
+      next.revision <= previous.revision
+    )
+      return
     restoredLanes.value = []
     if (game.round === before.round) {
-      if (!before.sealed[next.seat] && game.sealed[next.seat]) sound?.play('bid-seal')
+      if (!before.sealed[next.seat] && game.sealed[next.seat])
+        sound?.play('bid-seal')
       if (before.phase === 'bid' && game.phase === 'reward') {
-        restoredLanes.value = (Object.keys(before.threats) as SfActivityId[]).filter((id) => before.threats[id]?.destroyed && !game.threats[id]?.destroyed)
-        sound?.play(game.villain.pressure > before.villain.pressure ? 'doom' : 'reveal')
-        if (game.outcomes.some((lane) => lane.contested)) sound?.play('showdown-hit')
+        restoredLanes.value = (
+          Object.keys(before.threats) as SfActivityId[]
+        ).filter(
+          (id) => before.threats[id]?.destroyed && !game.threats[id]?.destroyed,
+        )
+        sound?.play(
+          game.villain.pressure > before.villain.pressure ? 'doom' : 'reveal',
+        )
+        if (game.outcomes.some((lane) => lane.contested))
+          sound?.play('showdown-hit')
       }
       const oldRoles = before.cast[next.seat]?.roles ?? []
-      if ((game.cast[next.seat]?.roles ?? []).some((role) => !oldRoles.some((old) => old.npc === role.npc && old.role === role.role))) sound?.play('npc-recruited')
-      if ((game.signatures[next.seat] ?? []).some((slot) => slot.borrowed && !(before.signatures[next.seat] ?? []).some((old) => old.tier === slot.tier && old.title === slot.title && old.borrowed))) sound?.play('power-discovered')
+      if (
+        (game.cast[next.seat]?.roles ?? []).some(
+          (role) =>
+            !oldRoles.some(
+              (old) => old.npc === role.npc && old.role === role.role,
+            ),
+        )
+      )
+        sound?.play('npc-recruited')
+      if (
+        (game.signatures[next.seat] ?? []).some(
+          (slot) =>
+            slot.borrowed &&
+            !(before.signatures[next.seat] ?? []).some(
+              (old) =>
+                old.tier === slot.tier &&
+                old.title === slot.title &&
+                old.borrowed,
+            ),
+        )
+      )
+        sound?.play('power-discovered')
     }
-    if (game.seats.some((seat, index) => seat.alignment !== before.seats[index]?.alignment)) sound?.play('headline')
+    if (
+      game.seats.some(
+        (seat, index) => seat.alignment !== before.seats[index]?.alignment,
+      )
+    )
+      sound?.play('headline')
   },
   { immediate: true },
 )

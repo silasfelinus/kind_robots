@@ -20,7 +20,7 @@ const entry = [
   "import { SF_AUDIO_KEY } from '~/utils/superfamous/sound'",
   "const app = createApp({ render: () => h(Lobby, { initialMatch: '12345678-1234-1234-1234-123456789abc', reducedMotion: true }) })",
   'app.use(createPinia())',
-  "window.sfCues = []; app.provide(SF_AUDIO_KEY, { play: (cue) => window.sfCues.push(cue), setMood: () => {} })",
+  'window.sfCues = []; app.provide(SF_AUDIO_KEY, { play: (cue) => window.sfCues.push(cue), setMood: () => {} })',
   "app.component('superfamous-online-board', OnlineBoard)",
   "app.component('superfamous-city-board', Board)",
   "app.mount('#app')",
@@ -326,7 +326,10 @@ try {
   assert.equal(projection(8).game.game.phase, 'reward')
   const cues = await b.evaluate(() => window.sfCues)
   assert.equal(cues.filter((cue) => cue === 'bid-seal').length, 1)
-  assert.equal(cues.filter((cue) => cue === 'reveal' || cue === 'doom').length, 1)
+  assert.equal(
+    cues.filter((cue) => cue === 'reveal' || cue === 'doom').length,
+    1,
+  )
   await btn(b, 'Refresh').click()
   await btn(b, 'Refresh').waitFor({ state: 'visible' })
   assert.deepEqual(await b.evaluate(() => window.sfCues), cues)

@@ -101,6 +101,9 @@
             >
               Achievements
             </button>
+            <button type="button" class="btn btn-sm" @click="view = 'quests'">
+              Quests
+            </button>
             <button type="button" class="btn btn-sm" @click="view = 'decks'">
               Decks
             </button>
@@ -424,6 +427,10 @@
         v-else-if="view === 'achievements'"
         initial-pane="achievements"
       />
+      <CheckmateChaosCollection
+        v-else-if="view === 'quests'"
+        initial-pane="quests"
+      />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
       <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
       <CheckmateChaosTutorial
@@ -658,6 +665,7 @@ const view = ref<
   | 'settings'
   | 'tutorial'
   | 'achievements'
+  | 'quests'
 >('home')
 watch(
   view,

@@ -28,6 +28,14 @@
       >
         Achievements
       </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        :class="{ 'btn-primary': pane === 'quests' }"
+        @click="pane = 'quests'"
+      >
+        Quests
+      </button>
       <span v-if="collection.snapshot" class="badge badge-lg badge-outline"
         >{{ collection.coins }} coins</span
       >
@@ -100,6 +108,56 @@
             }}
           </button>
         </article>
+      </div>
+    </div>
+    <div
+      v-else-if="pane === 'quests'"
+      class="flex min-h-0 flex-1 flex-col gap-2"
+      data-testid="chaos-quests"
+    >
+      <div class="flex shrink-0 flex-wrap gap-2">
+        <button
+          v-for="cadence in cadences"
+          :key="cadence"
+          type="button"
+          class="btn btn-sm capitalize"
+          :class="{ 'btn-primary': questCadence === cadence }"
+          :aria-pressed="questCadence === cadence"
+          @click="questCadence = cadence"
+        >
+          {{ cadence }}
+        </button>
+      </div>
+      <p class="text-xs opacity-70">
+        Daily quests reset at midnight Pacific; weekly quests reset Monday.
+        Progress counts verified collection transactions.
+      </p>
+      <div class="kr-scroll grid min-h-0 flex-1 content-start gap-2 overflow-y-auto">
+        <article
+          v-for="row in visibleQuests"
+          :key="row.quest.id"
+          :data-testid="'chaos-quest-' + row.quest.id"
+          class="rounded-xl border border-base-content/20 bg-base-200 p-3"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-bold">{{ row.quest.title }}</h2>
+              <p class="text-sm">{{ row.quest.description }}</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm"
+              :class="{ 'btn-primary': row.complete && !row.claimed }"
+              :disabled="locked || !row.complete || row.claimed"
+              @click="collection.submit({ kind: 'claim-quest', questId: row.quest.id, period: row.period })"
+            >
+              {{ row.claimed ? 'Claimed' : '+' + row.coins + ' coins' }}
+            </button>
+          </div>
+          <progress class="progress progress-primary w-full" :value="row.progress" :max="row.quest.target" :aria-label="row.quest.title + ' progress'" />
+          <p class="text-xs">{{ row.progress }} / {{ row.quest.target }}</p>
+        </article>
+        <p v-if="!visibleQuests.length" class="text-sm">Sign in and load your collection to see quests.</p>
       </div>
     </div>
     <template v-else-if="pane === 'collection'">
@@ -317,9 +375,12 @@ function canClaim(id: CollectionAwardId) {
   )
 }
 const props = defineProps<{
-  initialPane?: 'collection' | 'packs' | 'achievements'
+  initialPane?: 'collection' | 'packs' | 'achievements' | 'quests'
 }>()
 const pane = ref(props.initialPane ?? 'collection')
+const cadences = ['daily', 'weekly', 'evergreen'] as const
+const questCadence = ref<(typeof cadences)[number]>('daily')
+const visibleQuests = computed(() => (collection.snapshot?.quests ?? []).filter((row) => row.cadence === questCadence.value))
 watch(
   () => collection.revealRequestId,
   (id) => {

@@ -112,3 +112,12 @@ assert.throws(() =>
   }),
 )
 console.log('Owned deck composition and durable preset recovery passed')
+
+const quest: PendingCollectionMutation = {
+  requestId: 'quest-claim',
+  expectedRevision: 4,
+  command: { kind: 'claim-quest', questId: 'daily-booster', period: '2026-12-09' },
+}
+assert.deepEqual(persistPendingMutation(storage, 21, quest), quest)
+clearPendingMutation(storage, 21, quest.requestId)
+assert.throws(() => persistPendingMutation(storage, 21, { ...quest, command: { kind: 'claim-quest', questId: 'invented', period: 'evergreen' } }))

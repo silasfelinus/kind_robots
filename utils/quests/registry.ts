@@ -10,9 +10,11 @@ import { TACTICS_QUESTS } from './books/everyVillainTactics'
 import { TAROT_QUESTS } from './books/tarotStudio'
 import { SPACE_COUCH_QUESTS } from './books/gameOfCaptains'
 import { SUPERFAMOUS_QUESTS } from './books/superfamous'
+import { CHECKMATE_CHAOS_QUESTS } from './books/checkmateChaos'
 import type { QuestBook } from './types'
 
 const books: QuestBook[] = [
+  CHECKMATE_CHAOS_QUESTS,
   MEMORY_DUNGEON_QUESTS,
   PROM_QUESTS,
   TACTICS_QUESTS,

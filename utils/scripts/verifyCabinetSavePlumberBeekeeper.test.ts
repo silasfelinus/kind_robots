@@ -172,6 +172,8 @@ const expert = createSavePlumberPreview(options(file({})))
 assert.equal(enterBeekeeper(expert), '3-1', 'walked the map from Apricot Slope')
 assert.equal(expert.worldThreeClears, 1)
 assert.ok(expert.honeyStocked)
+assert.equal(expert.honeyKeeper, false, 'not repaired before the castle')
+assert.equal(expert.honeyKeeperLine, '')
 const lanterns = expert.honeyRound!.schedule.length
 const run = catchHoneyRound(expert)
 assert.deepEqual(
@@ -281,6 +283,46 @@ assert.equal(full.lives, START_LIVES)
 assert.equal(full.toolRoll.length, TOOL_ROLL_CAPACITY)
 backToMap(full)
 assert.equal(readPlumberFile(full.save).slots[0]?.beekeeper, undefined)
+
+// After the castle clear, the repaired Baron hosts the cottage on a
+// revisited account file without changing the existing stock or payout rules.
+{
+  const cleared = [
+    ...worldOne,
+    ...worldTwo,
+    '3-1',
+    '3-2',
+    '3-h',
+    '3-3',
+    '3-f',
+    '3-4',
+    '3-castle',
+  ]
+  const hosted = createSavePlumberPreview(options(file({ done: cleared })))
+  enterBeekeeper(hosted)
+  assert.equal(hosted.honeyKeeper, true)
+  assert.ok(hosted.honeyKeeperLine.length > 0)
+  assert.ok(hosted.honeyStocked)
+  const joke = hosted.honeyKeeperLine
+  for (let i = 0; i < 60; i++) frame(hosted)
+  assert.equal(hosted.honeyKeeperLine, joke, 'the joke stays readable')
+  catchHoneyRound(hosted)
+  assert.equal(hosted.honeyOutcome?.result, 'paid')
+  backToMap(hosted)
+  const saved = readPlumberFile(hosted.save)
+  assert.equal(saved.slots[0]?.beekeeper, 7)
+  assert.ok(saved.slots[0]?.done?.includes('3-castle'))
+  const revisit = createSavePlumberPreview(options(saved))
+  enterBeekeeper(revisit)
+  assert.equal(revisit.honeyKeeper, true)
+  assert.equal(revisit.honeyKeeperLine, joke)
+  assert.equal(revisit.honeyStocked, false)
+  catchHoneyRound(revisit)
+  assert.equal(revisit.honeyOutcome?.result, 'quiet')
+  backToMap(revisit)
+  assert.equal(revisit.lives, hosted.lives)
+  assert.deepEqual(revisit.toolRoll, hosted.toolRoll)
+}
 
 // A tampered stock is dropped, not trusted.
 assert.equal(

@@ -56,9 +56,7 @@ export function computeProgress(
     (task) => !task.recurring && task.status !== 'cancelled',
   )
   const done = counted.filter((task) => task.status === 'done').length
-  return counted.length
-    ? Math.round((1000 * done) / counted.length) / 10
-    : 0
+  return counted.length ? Math.round((1000 * done) / counted.length) / 10 : 0
 }
 
 // Conductor's roadmaps are written by hand, by `yq`, and by PyYAML dumps, so

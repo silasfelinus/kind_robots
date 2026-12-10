@@ -16,6 +16,9 @@
           </p>
           <h2 id="shifting-desks-objectives-heading" class="objectives-title">
             Performance Objectives
+            <span class="objectives-stamp" aria-hidden="true"
+              >Under review</span
+            >
           </h2>
           <p class="text-xs opacity-80">
             Targets are issued at midnight, Head Office time. The week closes on
@@ -32,7 +35,6 @@
         </button>
       </header>
       <div v-if="opened" class="objectives-body min-h-0 flex-1 overflow-y-auto">
-        <span class="objectives-stamp" aria-hidden="true">Under review</span>
         <kr-quest-board game="shifting-desks" @claimed="$emit('claimed')" />
       </div>
     </div>
@@ -121,10 +123,9 @@ defineExpose({ open })
 }
 
 .objectives-stamp {
-  position: absolute;
-  top: 0.2rem;
-  right: 0.6rem;
-  z-index: 1;
+  display: inline-block;
+  margin-left: 0.4rem;
+  vertical-align: middle;
   transform: rotate(-8deg);
   border: 2px solid rgb(110 31 36 / 0.6);
   border-radius: 0.3rem;

@@ -12,7 +12,10 @@ import {
 } from '../shiftingDesks/achievements'
 import { dailySeed } from '../shiftingDesks/daily'
 import {
+  ENDING_BADGE_ART,
+  MILESTONE_ART,
   MILESTONES,
+  ceremonyAwardFor,
   emptyRewardArchive,
   type RewardArchive,
   type RunReceipt,
@@ -150,5 +153,74 @@ assert.doesNotMatch(
   /recordEnding\(true\)|award\(/,
 )
 assert.match(store, /award\(instantAchievements\(before, run\.value\)\)/)
+
+// t-048 finish-line audit (2026-12-10 PT): every milestone tile, ending
+// commendation and printed distinction carries real art, not a bare icon.
+{
+  const artFile = /^\/api\/art\/images\/\d+\/file$|^\/images\/shifting-desks\//
+  for (const milestone of MILESTONES)
+    assert.match(
+      MILESTONE_ART[milestone.id] ?? '',
+      artFile,
+      milestone.id + ' has a medallion',
+    )
+  for (const ending of ENDINGS)
+    assert.match(
+      ENDING_BADGE_ART[ending.id] ?? '',
+      artFile,
+      ending.id + ' has a commendation badge',
+    )
+  // A badge shared with an account achievement is that achievement's art.
+  const definitions = achievementsForGame('shifting-desks')
+  for (const [ending, code] of Object.entries(ENDING_ACHIEVEMENTS)) {
+    const pinned = definitions.find((entry) => entry.code === code)?.artImageId
+    if (pinned)
+      assert.equal(
+        ENDING_BADGE_ART[ending],
+        `/api/art/images/${pinned}/file`,
+        ending + ' badge matches its catalog art',
+      )
+  }
+  const medalIds = new Set(
+    Object.values(MILESTONE_ART).filter((src) => src.startsWith('/api')),
+  )
+  assert.equal(medalIds.size, 9, 'nine distinct badge medallions')
+  for (const code of Object.keys(MILESTONE_ACHIEVEMENTS))
+    assert.ok(MILESTONE_ART[code], code + ' medallion')
+  const awardArchive = archive([receipt('art-1')], {
+    'first-ending': '2026-12-10T00:00:00.000Z',
+  })
+  for (const ending of ENDINGS) {
+    const award = ceremonyAwardFor(awardArchive, ending.id, 'art-1', [])
+    assert.ok(award?.art, ending.id + ' ceremony shows art')
+  }
+  assert.equal(
+    ceremonyAwardFor(awardArchive, null, null, ['first-ending'])?.art,
+    MILESTONE_ART['first-ending'],
+  )
+  const archiveView = readFileSync(
+    'components/shifting-desks/shifting-desks-personnel-archive.vue',
+    'utf8',
+  )
+  assert.equal(
+    (archiveView.match(/MILESTONE_ART\[milestone\.id\]/g) ?? []).length,
+    2,
+    'milestone tiles and the stamp collection both show the medallion',
+  )
+  assert.match(
+    readFileSync(
+      'components/shifting-desks/shifting-desks-personnel-file.vue',
+      'utf8',
+    ),
+    /:src="ceremonyAward\.art"/,
+  )
+  assert.match(
+    readFileSync(
+      'components/shifting-desks/shifting-desks-print-dossier.vue',
+      'utf8',
+    ),
+    /:src="MILESTONE_ART\[award\.id\]"/,
+  )
+}
 
 console.log(`Shifting Desks achievements passed: ${catalog.size} achievements.`)

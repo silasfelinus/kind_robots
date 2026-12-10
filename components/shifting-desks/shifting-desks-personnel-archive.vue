@@ -107,19 +107,30 @@
               "
             >
               <div
-                class="relative grid size-16 place-items-center rounded-full border-4"
+                class="milestone-medal relative size-24 overflow-hidden rounded-full border-4"
                 :class="
                   earned(milestone.id)
                     ? 'border-warning bg-base-100 shadow-lg'
-                    : 'border-dashed border-base-content/30 bg-base-300/60'
+                    : 'is-redacted border-dashed border-base-content/30 bg-base-300/60'
                 "
+                :data-testid="`milestone-medal-${milestone.id}`"
               >
-                <icon
-                  :name="
-                    earned(milestone.id) ? milestone.icon : 'kind-icon:lock'
-                  "
-                  class="size-7"
+                <shifting-desks-art
+                  frame="h-full w-full"
+                  position="object-center"
+                  :src="MILESTONE_ART[milestone.id] ?? ''"
+                  :alt="earned(milestone.id) ? milestone.title : ''"
+                  :fallback-icon="milestone.icon"
+                  icon-size="1.75rem"
+                  :show-brief="false"
                 />
+                <span
+                  v-if="!earned(milestone.id)"
+                  class="absolute inset-0 grid place-items-center"
+                  aria-hidden="true"
+                >
+                  <icon name="kind-icon:lock" class="size-7 text-stone-50" />
+                </span>
               </div>
               <p class="font-mono text-xs font-black uppercase leading-tight">
                 {{ milestone.title }}
@@ -232,17 +243,15 @@
                       :alt="employeeEnding?.title ?? 'Employee of the Month'"
                       fallback-icon="kind-icon:trophy"
                     />
-                    <icon
+                    <shifting-desks-art
                       v-else
-                      :name="
-                        filed(milestone.id) ? milestone.icon : 'kind-icon:lock'
-                      "
-                      class="size-12"
-                      :class="
-                        filed(milestone.id)
-                          ? 'text-warning'
-                          : 'text-base-content/30'
-                      "
+                      frame="h-full w-full"
+                      :class="filed(milestone.id) ? '' : 'is-redacted-art'"
+                      :src="MILESTONE_ART[milestone.id] ?? ''"
+                      :alt="filed(milestone.id) ? milestone.title : ''"
+                      :fallback-icon="milestone.icon"
+                      icon-size="3rem"
+                      :show-brief="false"
                     />
                     <span
                       v-if="!filed(milestone.id)"
@@ -621,6 +630,7 @@ import { handleKeyboardTabs } from '~/utils/shiftingDesks/keyboardTabs'
 import { artDiscovery } from '~/utils/shiftingDesks/artDiscovery'
 import { ENDINGS, stationArt } from '~/utils/shiftingDesks/rules'
 import {
+  MILESTONE_ART,
   MILESTONES,
   type Milestone,
   type RunReceipt,
@@ -780,3 +790,12 @@ function close(): void {
 }
 defineExpose({ open })
 </script>
+
+<style scoped>
+/* Locked milestones keep their medallion art, redacted: the player sees there
+   is a picture to earn without the picture being spoiled. */
+.milestone-medal.is-redacted :deep(img),
+.is-redacted-art :deep(img) {
+  filter: grayscale(1) blur(3px) brightness(0.55);
+}
+</style>

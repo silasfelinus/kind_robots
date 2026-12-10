@@ -42,8 +42,7 @@ const campaignScores = {
 type CampaignWorld = keyof typeof campaignScores
 type CampaignVariant = 'stage' | 'finale'
 export type ChaosMusicScene =
-  | keyof typeof CHAOS_MUSIC
-  | `${CampaignWorld}:${CampaignVariant}`
+  keyof typeof CHAOS_MUSIC | `${CampaignWorld}:${CampaignVariant}`
 
 export function campaignMusicScene(
   world: string,

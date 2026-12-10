@@ -295,7 +295,11 @@ try {
     await page.route('https://checkmate.test/**', async (route) => {
       const request = route.request()
       const pathname = new URL(request.url()).pathname
-      if (/^\/chessweeper\/music\/(sugar|ashen|jackpot)-(stage|finale)\.wav$/.test(pathname))
+      if (
+        /^\/chessweeper\/music\/(sugar|ashen|jackpot)-(stage|finale)\.wav$/.test(
+          pathname,
+        )
+      )
         return route.fulfill({
           contentType: 'audio/wav',
           body: readFileSync(path.join(root, 'public', pathname.slice(1))),

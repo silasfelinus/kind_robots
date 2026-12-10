@@ -51,6 +51,7 @@ const entry = [
   'const classic = useCheckmateChaosPreviewStore(pinia)',
   'const sound = useCheckmateChaosSoundStore(pinia)',
   'window.__musicActive = () => sound.musicActive',
+  'window.__musicStatus = () => sound.musicStatus()',
   "if (guestFixture) { constructed.restoreLocal(); classic.restoreLocal(); window.__guestMode = mode => constructed.openMode(mode); window.__guestStarter = () => { constructed.savedWhiteDeck = 'foreign'; constructed.savedBlackDeck = 'foreign'; constructed.useDraft = true }; window.__guestClassic = mode => { classic.start(mode); classic.select(100); classic.select(68); return classic.handoff }; window.__guestClassicState = () => ({ mode: classic.mode, handoff: classic.handoff, turn: classic.game?.position.t }); window.__guestDecks = () => STARTER_DECKS.map(deck => deck.cards) }",
   "window.__mate = () => { const run = constructed.run; const turn = [...constructedTurns(run.match)].find(turn => !turn.card && !turn.discardIds?.length && applySoloRunCommand(run, { kind: 'turn', turn }).stage === 'reward'); if (!turn) throw Error('No opening mate that awards a reward'); return { from: squareName(turn.move.from), to: squareName(turn.move.to), pawn: turn.pawnSquare == null ? null : squareName(turn.pawnSquare) } }",
   'window.__runStatus = () => ({ stage: constructed.run?.stage, ply: constructed.match?.board.ply, result: constructed.match?.result, message: constructed.message })',
@@ -293,7 +294,17 @@ try {
     }
     await page.route('https://checkmate.test/**', async (route) => {
       const request = route.request()
-      if (new URL(request.url()).pathname === '/fixture-art/broken.png')
+      const pathname = new URL(request.url()).pathname
+      if (
+        /^\/chessweeper\/music\/(sugar|ashen|jackpot)-(stage|finale)\.wav$/.test(
+          pathname,
+        )
+      )
+        return route.fulfill({
+          contentType: 'audio/wav',
+          body: readFileSync(path.join(root, 'public', pathname.slice(1))),
+        })
+      if (pathname === '/fixture-art/broken.png')
         return route.fulfill({ contentType: 'image/png', body: 'not an image' })
       if (new URL(request.url()).pathname === '/fixture-review') {
         const id = Number(request.headers()['x-fixture-user'])
@@ -665,6 +676,10 @@ try {
       await mode('roguelite').click()
       await button('Begin run').click()
       await boardFits('.constructed-board')
+      await page.waitForFunction(() => {
+        const status = window.__musicStatus()
+        return status.scene.endsWith(':stage') && status.source === 'recorded'
+      })
       const { from, to, pawn } = await page.evaluate(() => window.__mate())
       const board = page.locator('.constructed-board')
       const square = (name) =>
@@ -679,6 +694,10 @@ try {
       await button('Skip reward').click()
       await page.getByText('Choose your route', { exact: true }).waitFor()
       await back()
+      assert.deepEqual(await page.evaluate(() => window.__musicStatus()), {
+        scene: 'menu',
+        source: 'oscillator',
+      })
       await button('Continue solo run').click()
       await page.getByText('Choose your route', { exact: true }).waitFor()
       assert.equal(await page.evaluate(() => window.__stage()), 'route')

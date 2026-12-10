@@ -686,8 +686,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useArcadeStore } from '~/stores/arcadeStore'
+import { useUserStore } from '~/stores/userStore'
+import { RAINBOW_LOOK_KEY } from '~/utils/arcade/campaignCloudKeys'
 import {
   rainbowSeaLogbook,
   rainbowRouteIntel,
@@ -722,6 +724,7 @@ import {
   RAINBOW_SQUADRON,
 } from '~/utils/arcade/games/rainbowPilots'
 import {
+  isRainbowLook,
   loadRainbowLook,
   RAINBOW_DEFAULT_LOOK,
   rainbowHeroArt,
@@ -941,12 +944,54 @@ function replayOpening() {
 }
 // Classic or Fever Dream: the cabinet reads the look every frame, so switching mid-flight just repaints.
 const look = ref<RainbowLook>(RAINBOW_DEFAULT_LOOK)
+const lookUser = useUserStore()
+let lookMounted = false
+
+function applyAccountLook() {
+  if (!lookMounted || !lookUser.authenticatedUserId) return
+  const copy = arcadeStore.saveFor(RAINBOW_LOOK_KEY) as
+    | { v?: number; value?: unknown }
+    | undefined
+  look.value =
+    copy?.v === 1 && isRainbowLook(copy.value)
+      ? copy.value
+      : RAINBOW_DEFAULT_LOOK
+  setRainbowLook(look.value, false)
+}
+
+function syncLook() {
+  if (!lookMounted) return
+  if (!lookUser.authenticatedUserId) {
+    look.value = loadRainbowLook()
+    return
+  }
+  // Sync selects the account and loads its offline cache before its first await.
+  void arcadeStore.syncCampaignSlots(rainbowSlug)
+  applyAccountLook()
+}
+
+watch(
+  () => lookUser.authenticatedUserId,
+  syncLook,
+  { flush: 'sync' },
+)
+watch(() => lookUser.token, syncLook)
+watch(() => arcadeStore.saveFor(RAINBOW_LOOK_KEY), applyAccountLook)
 onMounted(() => {
-  look.value = loadRainbowLook()
+  lookMounted = true
+  syncLook()
+  window.addEventListener('online', syncLook)
+})
+onBeforeUnmount(() => {
+  lookMounted = false
+  window.removeEventListener('online', syncLook)
 })
 function toggleLook() {
   look.value = look.value === 'fever' ? 'classic' : 'fever'
-  setRainbowLook(look.value)
+  if (lookUser.authenticatedUserId) {
+    setRainbowLook(look.value, false)
+    arcadeStore.recordSave(RAINBOW_LOOK_KEY, { v: 1, value: look.value })
+  } else setRainbowLook(look.value)
 }
 
 const chosen = ref(0)

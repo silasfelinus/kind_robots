@@ -9,6 +9,7 @@ import { MAX_SAVE_BYTES, serializedSaveBytes } from '../../utils/arcade/saves'
 import {
   GHOST_SAVE_GAME,
   SHOWDOWN_PREFS_KEY,
+  RAINBOW_LOOK_KEY,
   isCampaignCloudKey,
   isCabinetProgressKey,
   type CabinetProgressKey,
@@ -139,6 +140,14 @@ export async function parseArcadeCloudSave(
     await import('../../utils/chessweeper/accountSave')
   if (CHESSWEEPER_KEYS.includes(game))
     return readChessweeperCloudSave(game, raw)
+  if (game === RAINBOW_LOOK_KEY) {
+    if (!raw || typeof raw !== 'object') return null
+    const record = raw as Record<string, unknown>
+    return record.v === 1 &&
+      (record.value === 'classic' || record.value === 'fever')
+      ? { v: 1, value: record.value }
+      : null
+  }
   if (game === SHOWDOWN_PREFS_KEY) {
     const { readShowdownAccountPrefs } =
       await import('../../utils/zuzuShowdown/accountPrefs')

@@ -632,7 +632,7 @@ console.log(
   assert.equal(ghostSlotSummary({ act: '1a', tier: 2 }), 'New trail')
   assert.equal(ghostSlotSummary({ act: 's1a1', tier: 2 }), 'S1A1 · T2 · 0%')
   assert.equal(campaignKeysFor('zuzu-ghost-trail').length, 3)
-  assert.equal(campaignKeysFor('rainbow-bullet-hell-space-princess').length, 6)
+  assert.equal(campaignKeysFor('rainbow-bullet-hell-space-princess').length, 7)
   const hangarKey = rainbowHangarKey(0)!
   const otherHangar = rainbowHangarKey(1)!
   const ghost = ghostSlotKey(2)!

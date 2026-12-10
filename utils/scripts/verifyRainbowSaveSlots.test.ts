@@ -5,12 +5,17 @@ import {
   CABINET_PREFERENCE_FIELDS,
   MASTERY_GAMES,
   SHOWDOWN_PREFS_KEY,
+  RAINBOW_LOOK_KEY,
+  CAMPAIGN_CLOUD_KEYS,
+  masteryCloudKey,
   campaignKeysFor,
   cabinetPreferenceKey,
   cabinetPreferenceField,
   isCampaignCloudKey,
 } from '../arcade/campaignCloudKeys'
 import { readCabinetPreference } from '../arcade/cabinetPreferences'
+import { HALL_GAMES, HALL_PREVIEW_GAMES } from '../arcade/games'
+import { isArcadeCloudKey } from '../../server/utils/arcadeSaveCodec'
 import {
   CHESSWEEPER_KEYS,
   CHESSWEEPER_PROFILE,
@@ -321,6 +326,41 @@ async function verifyPreferences() {
     }),
     null,
   )
+  assert.ok(campaignKeysFor(RAINBOW_SAVE_GAME).includes(RAINBOW_LOOK_KEY))
+  assert.deepEqual(
+    await parseArcadeCloudSave(RAINBOW_LOOK_KEY, { v: 1, value: 'classic' }),
+    { v: 1, value: 'classic' },
+  )
+  assert.equal(
+    await parseArcadeCloudSave(RAINBOW_LOOK_KEY, { v: 1, value: 'unknown' }),
+    null,
+  )
+  // Every cabinet on the actual hall shelf has an explicit progress policy.
+  // The fixed account allowlist and runtime registry must not drift apart.
+  const catalog = [...HALL_GAMES, ...HALL_PREVIEW_GAMES].map((game) => game.slug)
+  assert.equal(new Set(catalog).size, catalog.length)
+  assert.deepEqual([...catalog].sort(), [...MASTERY_GAMES].sort())
+  assert.equal(new Set(CAMPAIGN_CLOUD_KEYS).size, CAMPAIGN_CLOUD_KEYS.length)
+  const scoreOnly = new Set([
+    'kind-pinball',
+    'zuzu-pinball',
+    'crate-stack-shuffle',
+    'lamp-lighter-run',
+    'dune-digger-dash',
+  ])
+  for (const game of catalog) {
+    const masteryKey = masteryCloudKey(game)!
+    assert.ok(isArcadeCloudKey(masteryKey), game + ': mastery')
+    for (const field of CABINET_PREFERENCE_FIELDS)
+      assert.ok(isArcadeCloudKey(cabinetPreferenceKey(game, field)!), game + ': ' + field)
+    if (game === 'save-the-plumber' || game === 'superkate-spectrum') {
+      assert.ok(isArcadeCloudKey(game), game + ': special account save')
+    } else if (!scoreOnly.has(game)) {
+      const keys = campaignKeysFor(game)
+      assert.ok(keys.length > 0, game + ': native progress')
+      assert.ok(keys.every(isArcadeCloudKey), game + ': account allowlist')
+    } else assert.deepEqual(campaignKeysFor(game), [])
+  }
   const remote = new Map<string, SlotCopy>()
   let tick = 1000
   const device = () => {
@@ -395,7 +435,13 @@ async function verifyPreferences() {
   await second.sync('alice', 'alice', 'chessweeper-run-sugar')
   await first.sync('alice', 'alice', 'chessweeper-run-sugar')
   assert.equal(first.load('alice', 'chessweeper-run-sugar'), undefined)
+  first.record('alice', 'alice', RAINBOW_LOOK_KEY, { v: 1, value: 'classic' })
+  await first.sync('alice', 'alice', RAINBOW_LOOK_KEY)
+  await second.sync('alice', 'alice', RAINBOW_LOOK_KEY)
+  assert.deepEqual(second.load('alice', RAINBOW_LOOK_KEY), { v: 1, value: 'classic' })
   second.select('bob')
+  await second.sync('bob', 'bob', RAINBOW_LOOK_KEY)
+  assert.equal(second.load('bob', RAINBOW_LOOK_KEY), undefined)
   await second.sync('bob', 'bob', CHESSWEEPER_PROFILE)
   assert.equal(second.load('bob', CHESSWEEPER_PROFILE), undefined)
   await second.sync('bob', 'bob', SHOWDOWN_PREFS_KEY)

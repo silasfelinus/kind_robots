@@ -149,7 +149,11 @@
             :disabled="disabled"
             @click="send('trash', chosen.id)"
           >
-            {{ board.own?.freeTrash ? 'Free trash' : 'Trash 1g' }}
+            {{
+              board.own?.freeTrash || board.own?.trashGoldCost === 0
+                ? 'Free trash'
+                : 'Trash 1g'
+            }}
           </button>
           <button
             v-if="legal('spell-trash', chosen.id)"
@@ -195,7 +199,9 @@
           @click="send('trash', upgrade)"
         >
           {{
-            board.own?.freeTrash ? 'Free trash selected' : 'Trash selected 1g'
+            board.own?.freeTrash || board.own?.trashGoldCost === 0
+              ? 'Free trash selected'
+              : 'Trash selected 1g'
           }}
         </button>
         <label v-if="wildcardMoves.length" class="upgrade-label">

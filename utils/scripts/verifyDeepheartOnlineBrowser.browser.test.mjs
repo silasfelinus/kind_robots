@@ -422,12 +422,12 @@ try {
       assert.equal(await manage.locator('option').count(), 16)
       await manage.selectOption({ index: 15 })
       const retire = shopActions.getByRole('button', {
-        name: 'Trash selected 1g',
+        name: 'Free trash selected',
       })
-      await inside(retire, 'full deck paid retirement')
+      await inside(retire, 'full deck free retirement')
       await retire.click()
       await deckCount(14)
-      assert.equal(await gold(), 14)
+      assert.equal(await gold(), 15)
       await basic.click()
       await deckCount(15)
       assert.equal(await basic.isDisabled(), true)

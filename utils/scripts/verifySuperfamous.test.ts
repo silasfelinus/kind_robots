@@ -534,7 +534,11 @@ for (const npc of SF_NPC_DECK) {
   if (!sfFormArt(npc.signature, 1, 'hero').pending) formOneArt += 1
   assert.ok(sfFormArt(npc.signature, 3, 'hero').url, npc.signature)
 }
-assert.ok(formOneArt >= 40, `only ${formOneArt} first-form portraits`)
+assert.equal(formOneArt, 48, 'Every roster identity has a first-form portrait')
+assert.deepEqual(sfFormArt('mutant-air', 1, 'hero'), {
+  url: '/comet-city-academy/identities/mutant-air/outcomes/student.webp',
+  pending: false,
+})
 
 const asMe = parseSfProfile(
   JSON.stringify({ me: first, friends: { sidekick: first, love: second } }),

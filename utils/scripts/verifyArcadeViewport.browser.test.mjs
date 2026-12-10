@@ -56,6 +56,7 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
 })
 const summary = []
+const performanceSummary = []
 
 function visibleWithin(rect, width, height, tolerance = 1) {
   return (
@@ -66,6 +67,93 @@ function visibleWithin(rect, width, height, tolerance = 1) {
     rect.right <= width + tolerance &&
     rect.bottom <= height + tolerance
   )
+}
+
+/** Measure the active engine's actual draw calls and browser frame cadence.
+ * Synthetic device profiles are not physical-device FPS certification. Keep
+ * the samples separate from the geometry matrix and avoid a flaky timing
+ * threshold on shared CI runners. The backing-store cap is a hard invariant. */
+async function profileRainbow(page, profile) {
+  const report = await page.evaluate(async () => {
+    const game = (window.__games ?? [])
+      .filter((entry) => !entry.demo)
+      .at(-1)?.game
+    if (!game) throw new Error('No active Rainbow game to profile')
+    const canvas = document.querySelector('.cabinet-canvas')
+    if (!canvas) throw new Error('No active cabinet canvas')
+    const render = game.render
+    const drawMs = []
+    const frameMs = []
+    const backing = []
+    const startTick = game.snapshot.tick
+    let previousFrame
+    game.render = function (...args) {
+      const started = performance.now()
+      try {
+        return render.apply(this, args)
+      } finally {
+        drawMs.push(performance.now() - started)
+        backing.push(canvas.width * canvas.height)
+      }
+    }
+    try {
+      await new Promise((resolve, reject) => {
+        const deadline = performance.now() + 20000
+        const sample = (now) => {
+          if (previousFrame !== undefined) frameMs.push(now - previousFrame)
+          previousFrame = now
+          if (drawMs.length >= 120 && frameMs.length >= 120) resolve()
+          else if (performance.now() >= deadline)
+            reject(
+              new Error('Active cabinet did not produce 120 frame samples'),
+            )
+          else requestAnimationFrame(sample)
+        }
+        requestAnimationFrame(sample)
+      })
+    } finally {
+      game.render = render
+    }
+    const stats = (values) => {
+      const sorted = [...values].sort((a, b) => a - b)
+      return {
+        samples: sorted.length,
+        medianMs: sorted[Math.floor((sorted.length - 1) * 0.5)],
+        p95Ms: sorted[Math.ceil(sorted.length * 0.95) - 1],
+      }
+    }
+    return {
+      draw: stats(drawMs),
+      frame: stats(frameMs),
+      minimumBackingPixels: Math.min(...backing),
+      maximumBackingPixels: Math.max(...backing),
+      simulationTicks: game.snapshot.tick - startTick,
+    }
+  })
+  for (const [kind, timing] of Object.entries({
+    draw: report.draw,
+    frame: report.frame,
+  })) {
+    assert.ok(timing.samples >= 120, profile + ': ' + kind + ' sample count')
+    assert.ok(
+      Number.isFinite(timing.medianMs) && timing.medianMs >= 0,
+      profile + ': finite median',
+    )
+    assert.ok(
+      Number.isFinite(timing.p95Ms) && timing.p95Ms >= timing.medianMs,
+      profile + ': finite p95',
+    )
+  }
+  assert.ok(
+    report.simulationTicks > 0,
+    profile + ': simulation advanced during profiling',
+  )
+  assert.ok(
+    report.minimumBackingPixels >= 480 * 270,
+    profile + ': logical backing floor',
+  )
+  assert.ok(report.maximumBackingPixels <= 3240000, profile + ': backing cap')
+  return { profile, ...report }
 }
 
 try {
@@ -180,6 +268,19 @@ try {
             await page.waitForFunction(
               () => document.querySelectorAll('.cabinet-dpad').length === 4,
             )
+        }
+        // Low / mid / high backing profiles, including the real four-seat engine.
+        if (testCase.slug === RAINBOW) {
+          const profile =
+            testCase.width === 360 && dpr === 1
+              ? 'compact phone, one seat, DPR1'
+              : testCase.seats === 4 && dpr === 2
+                ? 'tablet, four seats, DPR2'
+                : testCase.width === 1920 && dpr === 3
+                  ? 'desktop, one seat, DPR3'
+                  : null
+          if (profile)
+            performanceSummary.push(await profileRainbow(page, profile))
         }
         const metrics = await page.evaluate(() => {
           const rect = (node) => {
@@ -332,6 +433,11 @@ console.log(
   'Arcade viewport geometry matrix (nominal art-box estimates (Plumber height, Rainbow max width), not visual approval):',
 )
 console.log(JSON.stringify(summary, null, 2))
+assert.equal(performanceSummary.length, 3)
+console.log(
+  'Rainbow active gameplay performance (headless Chromium; not physical-device certification):',
+)
+console.log(JSON.stringify(performanceSummary, null, 2))
 console.log(
   `Arcade viewport matrix: ${summary.length} real-cabinet cases passed`,
 )

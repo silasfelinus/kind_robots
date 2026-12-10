@@ -638,6 +638,43 @@ for (const seats of [2, 3, 4]) {
   assert.equal(explored.depth, 2)
 }
 
+// Tactics tuning makes guard useful in combat and rewards owned gear.
+{
+  const config: MatchConfig = {
+    id: 'tactics-tuning-fixture', game: v6.game, rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion, seed: 110,
+    seats: [{ id: 'p0', kind: 'cpu' }, { id: 'p1', kind: 'cpu' }],
+  }
+  const state = dungeonRewardFixture(config)
+  const actor = v6.activeSeats(state)[0]!
+  const player = state.players.find((entry) => entry.id === actor)!
+  const target = state.monsters[0]!
+  player.deck = v6Deck.create(actor, 1, ['v6-blade', 'v6-purse'])
+  player.deck = { ...player.deck, attack: target.hp - 1, guard: 1, gold: 4 }
+  const fight = { type: 'fight', id: target.id } as const
+  assert.throws(() => v6.apply(state, actor, fight))
+  player.deck.guard = 2
+  const legacy = structuredClone(state)
+  delete legacy.tacticsTuning
+  assert.throws(() => v6.apply(legacy, actor, fight))
+  const fought = v6.apply(state, actor, fight)
+  const spent = fought.players.find((entry) => entry.id === actor)!.deck!
+  assert.equal(spent.attack, 0)
+  assert.equal(spent.guard, 0)
+  state.market = ['v6-old-buckler']
+  state.stock['v6-old-buckler'] = 2
+  const buy = { type: 'buy', id: 'v6-old-buckler' } as const
+  assert.equal(v6.playerView(state, actor).market[0]!.renownBonus, 2)
+  const bought = v6.apply(state, actor, buy)
+  const deck = bought.players.find((entry) => entry.id === actor)!.deck!
+  const gear = deck.zones.discard.find((card) => card.family === buy.id)!
+  assert.equal(gear.renownBonus, 2)
+  assert.equal(deckRenown(deck), 4)
+  assert.equal(deckRenown(v6Deck.remove(deck, gear.id)), 0)
+  bought.finished = true
+  assert.equal(v6.playerView(bought, actor).resultDetails!.crews.find((entry) => entry.id === actor)!.gearRenown, 4)
+}
+
 // Refresh at a layer boundary, offer the trailing crew first access,
 // preserve finite stock, and release priority on a purchase or end turn.
 {

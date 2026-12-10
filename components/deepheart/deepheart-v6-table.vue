@@ -41,7 +41,7 @@
           class="table-card"
           :disabled="disabled || !legal('buy', item.id)"
           :aria-label="'Buy ' + name(item.id) + ' · ' + item.cost + ' gold'"
-          :title="name(item.id) + ' · ' + details(item.id, 1)"
+          :title="name(item.id) + ' · ' + details(item.id, 1, item.renownBonus)"
           @click="send('buy', item.id)"
         >
           <img :src="image(item.id, 1)" alt="" />
@@ -328,7 +328,7 @@ function details(id: string, tier: CardTier, renownBonus = 0) {
     v6SpecialText(definition),
     definition?.magic?.effect.replaceAll('-', ' '),
     definition?.renown
-      ? definition.renown + ' renown'
+      ? definition.renown + renownBonus + ' renown'
       : trophyRenown(id)
         ? trophyRenown(id) + renownBonus + ' renown'
         : '',
@@ -346,7 +346,7 @@ const dungeon = computed(() =>
       name: enemy?.name ?? room?.name ?? 'Cleared',
       detail: enemy
         ? enemy.hp +
-          ' attack · ' +
+          ' attack' + (enemy.guardPerMissingAttack ? ' (or ' + enemy.guardPerMissingAttack + ' guard per missing attack)' : '') + ' · ' +
           enemy.renown +
           ' renown' +
           (enemy.claimedBy

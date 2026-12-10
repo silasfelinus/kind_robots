@@ -127,6 +127,8 @@ export interface DelveState {
   wildcardInteraction?: true
   /** New previews permit gold-backed exploration and trailing gear discounts. */
   accessTuning?: true
+  /** New previews trade guard for missing attack and award stronger gear renown. */
+  tacticsTuning?: true
   monsterClaims?: Record<string, string>
   draftPick?: number
   rng: number
@@ -255,6 +257,15 @@ function refreshDungeon(state: DelveState) {
 function fightStrength(state: DelveState, target: Monster, actor: string) {
   const claimant = state.monsterClaims?.[target.id]
   return target.hp + (claimant && claimant !== actor ? 2 : 0)
+}
+function combatPayment(state: DelveState, target: Monster, actor: string, cards: DeckState) {
+  const required = fightStrength(state, target, actor)
+  const attack = state.tacticsTuning ? Math.min(required, cards.attack) : required
+  const guard = state.tacticsTuning ? (required - attack) * 2 : 0
+  return { attack, guard }
+}
+function gearBonus(state: DelveState, id: string) {
+  return state.tacticsTuning && v6Card(id)?.kind === 'gear' ? 2 : 0
 }
 function wildcardReady(state: DelveState, player: Player) {
   if (!state.wildcardInteraction || player.wildcardUsed) return false
@@ -434,6 +445,7 @@ function create(config: MatchConfig): DelveState {
     state.catchUpMarket = true
     state.wildcardInteraction = true
     state.accessTuning = true
+    state.tacticsTuning = true
     state.monsterClaims = {}
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
@@ -540,9 +552,11 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
       for (const card of cards.zones.hand)
         actions.push({ type: 'spell-trash', id: card.id })
     if (size < capacity) {
-      for (const entry of state.monsters)
-        if (cards.attack >= fightStrength(state, entry, actor))
+      for (const entry of state.monsters) {
+        const payment = combatPayment(state, entry, actor, cards)
+        if (cards.attack >= payment.attack && cards.guard >= payment.guard)
           actions.push({ type: 'fight', id: entry.id })
+      }
       if (cards.buys > 0)
         for (const id of [...state.market, ...V6_BASIC_SHOP])
           if (
@@ -789,7 +803,8 @@ function apply(
     const target = state.monsters.find((entry) => entry.id === command.id)!
     const def = monster(target.id)
     const prize = trophy(def.id)
-    let next = engine.fight(cards, fightStrength(state, target, actor), 0)
+    const payment = combatPayment(state, target, actor, cards)
+    let next = engine.fight(cards, payment.attack, payment.guard)
     next = engine.gain(next, trophyFamilyId(def.id))
     const bonus = state.ripening?.[def.id] ?? 0
     if (bonus)
@@ -927,6 +942,8 @@ function apply(
         command.id,
         marketCost(state, player, command.id),
       )
+      if (gearBonus(state, command.id))
+        player.deck.zones.discard[player.deck.zones.discard.length - 1]!.renownBonus = gearBonus(state, command.id)
       if (state.classOffers && V6_BASIC_SHOP.includes(command.id)) break
       if (state.merchantPriority === actor) delete state.merchantPriority
       state.stock[command.id] = state.stock[command.id]! - 1
@@ -1065,7 +1082,7 @@ function finishedDelveDetails(state: DelveState) {
         player.deck && state.classOffers
           ? ownedCards(player.deck).reduce((sum, card) => {
               const definition = v6Card(card.family)
-              return sum + (definition?.kind === 'gear' ? definition.renown : 0)
+              return sum + (definition?.kind === 'gear' ? definition.renown + (card.renownBonus ?? 0) : 0)
             }, 0)
           : 0,
       magicRenown:
@@ -1136,11 +1153,13 @@ function playerView(state: DelveState, actor: string) {
             ? null
             : state.stock[id]!,
         cost: marketCost(state, player, id),
+        renownBonus: gearBonus(state, id),
       }),
     ),
     monsters: state.monsters.map((entry) => ({
       ...monster(entry.id),
       hp: fightStrength(state, entry, actor),
+      guardPerMissingAttack: state.tacticsTuning ? 2 : 0,
       claimedBy: state.monsterClaims?.[entry.id] ?? null,
       ...(state.trophies
         ? {
@@ -1363,9 +1382,11 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
       )
     }
     if (action.type === 'buy') {
+      const bonus = view.market.find((item) => item.id === action.id)?.renownBonus ?? 0
+      const renown = (v6Card(action.id)?.renown ?? 0) + bonus
       if (view.fourClassCrew && own.collection.length >= V6_DECK_CAP - 1)
-        return (v6Card(action.id)?.renown ?? 0) > 0 ? 7 : -1
-      return 2 + family(action.id).cost + (v6Card(action.id)?.renown ?? 0)
+        return renown > 0 ? 7 + bonus : -1
+      return 2 + family(action.id).cost + renown
     }
     if (action.type === 'evolve')
       return (

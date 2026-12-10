@@ -545,8 +545,8 @@ const THE_BONE_FOUNDRY: Act = {
   ],
   checkpoints: [40, 1580, 2520, 3700],
   secrets: [
-    { id: 's2a3-forge-seal', x: 3010, y: 58, name: 'FORGE SEAL' },
     { id: 's2a3-mould', x: 1220, y: 96, name: 'SILVER BELL MOULD' },
+    { id: 's2a3-forge-seal', x: 3010, y: 58, name: 'FORGE SEAL' },
   ],
   exitRelic: 's2a3-forge-seal',
   ambient: ['spirit', 'crow'],

@@ -264,7 +264,9 @@ export function simulateV6(
       state.monsters.some(
         (target) =>
           cards.attack +
-            (state.tacticsTuning ? Math.floor(cards.guard / 2) : 0) >=
+            (state.tacticsTuning
+              ? Math.floor(cards.guard / (state.resourceTuning ? 1 : 2))
+              : 0) >=
           target.hp +
             (state.monsterClaims?.[target.id] &&
             state.monsterClaims[target.id] !== actor

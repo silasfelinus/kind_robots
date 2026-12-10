@@ -131,6 +131,8 @@ export interface DelveState {
   tacticsTuning?: true
   /** New previews maintain a viable finite-stock gear market. */
   gearMarketTuning?: true
+  /** New v6 previews use more accessible resource exchanges. */
+  resourceTuning?: true
   monsterClaims?: Record<string, string>
   draftPick?: number
   rng: number
@@ -241,7 +243,8 @@ function encounterGuard(state: DelveState, id: string) {
 }
 function roomGold(state: DelveState, id: string, cards: DeckState) {
   return state.accessTuning
-    ? Math.max(0, encounterGuard(state, id) - cards.guard) * 2
+    ? Math.max(0, encounterGuard(state, id) - cards.guard) *
+      (state.resourceTuning ? 1 : 2)
     : 0
 }
 function marketCost(state: DelveState, player: Player, id: string) {
@@ -282,7 +285,9 @@ function combatPayment(
   const attack = state.tacticsTuning
     ? Math.min(required, cards.attack)
     : required
-  const guard = state.tacticsTuning ? (required - attack) * 2 : 0
+  const guard = state.tacticsTuning
+    ? (required - attack) * (state.resourceTuning ? 1 : 2)
+    : 0
   return { attack, guard }
 }
 function gearBonus(state: DelveState, id: string) {
@@ -472,6 +477,7 @@ function create(config: MatchConfig): DelveState {
     state.accessTuning = true
     state.tacticsTuning = true
     state.gearMarketTuning = true
+    state.resourceTuning = true
     state.monsterClaims = {}
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
@@ -1192,7 +1198,9 @@ function playerView(state: DelveState, actor: string) {
     monsters: state.monsters.map((entry) => ({
       ...monster(entry.id),
       hp: fightStrength(state, entry, actor),
-      guardPerMissingAttack: state.tacticsTuning ? 2 : 0,
+      guardPerMissingAttack: state.tacticsTuning
+        ? state.resourceTuning ? 1 : 2
+        : 0,
       claimedBy: state.monsterClaims?.[entry.id] ?? null,
       ...(state.trophies
         ? {
@@ -1208,7 +1216,9 @@ function playerView(state: DelveState, actor: string) {
             ...encounter,
             id,
             guard: encounterGuard(state, id),
-            goldPerMissingGuard: state.accessTuning ? 2 : 0,
+            goldPerMissingGuard: state.accessTuning
+          ? state.resourceTuning ? 1 : 2
+          : 0,
             loot: encounter.gold,
             xp: 0,
             heal: 0,

@@ -65,12 +65,17 @@
               (practiceState.board.position.b[square] ?? '.')
             "
           >
-            <span :style="settings.pieceArt(practiceState.board.position.b[square] ?? '.')">{{
-              settings.piece(
-                practiceState.board.position.b[square] ?? '.',
-                glyphs,
-              )
-            }}</span>
+            <span
+              :style="
+                settings.pieceArt(practiceState.board.position.b[square] ?? '.')
+              "
+              >{{
+                settings.piece(
+                  practiceState.board.position.b[square] ?? '.',
+                  glyphs,
+                )
+              }}</span
+            >
           </span>
         </div>
       </div>

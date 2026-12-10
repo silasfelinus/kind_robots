@@ -288,9 +288,14 @@
               :disabled="preview.cpuTurn || Boolean(preview.game.result)"
               @click="preview.select(square)"
             >
-              <span :style="settings.pieceArt(preview.game.position.b[square] ?? '.')">{{
-                settings.piece(preview.game.position.b[square] ?? '.', glyphs)
-              }}</span>
+              <span
+                :style="
+                  settings.pieceArt(preview.game.position.b[square] ?? '.')
+                "
+                >{{
+                  settings.piece(preview.game.position.b[square] ?? '.', glyphs)
+                }}</span
+              >
               <small v-if="settings.preferences.coordinates">{{
                 squareName(square)
               }}</small>

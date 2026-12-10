@@ -313,7 +313,8 @@
           >
             <span :style="settings.pieceArt(position.b[square] ?? '.')">{{
               settings.piece(position.b[square] ?? '.', glyphs)
-            }}</span><small v-if="settings.preferences.coordinates">{{
+            }}</span
+            ><small v-if="settings.preferences.coordinates">{{
               squareName(square)
             }}</small>
           </button>

@@ -636,6 +636,7 @@ export type StageDef = {
     bandstand?: number
     /** Float indices with optional reward compartments beneath their decks. */
     interiors?: number[]
+    golems?: { float: number; offset: number }[]
     /** Brass ledges fixed to the balloon float, in deck-local pixels. */
     balloon?: {
       float: number
@@ -4075,6 +4076,10 @@ export const PARADE_FLOATS: NonNullable<StageDef['paradeFloats']> = {
   decks: PARADE_DECKS,
   bandstand: 2,
   interiors: [1, 3],
+  golems: [
+    { float: 1, offset: 54 },
+    { float: 3, offset: 54 },
+  ],
   balloon: {
     float: 4,
     steps: [

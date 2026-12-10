@@ -513,6 +513,7 @@ type Foe = Body & {
   teacup?: { dx: number; dy: number; phase: number }
   /** A gasket golem a seesaw tossed: it holds still in the air, then lands heavy. */
   tossed?: boolean
+  paradeGolem?: { float: number; offset: number }
   /**
    * A downhill rusher (StageDef.slopeRush): waits `delay` ticks after she
    * reaches the hill, then walks at `speed`, which builds on a ramp.
@@ -2696,6 +2697,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.raftRide = this.raftRides[0] ?? null
     this.loadParadeFloats(def)
     this.foes = []
+    this.loadParadeGolems(def)
     this.heldRoller = null
     this.vents = []
     this.icicles = []
@@ -3803,6 +3805,42 @@ export class PlumberRun implements ArcadeGameInstance {
    * The parade rolls east with the forced scroll until it has arrived; the
    * platform pass moves each float so she rides along with it.
    */
+  private loadParadeGolems(def: StageDef) {
+    if (this.autopilot) return
+    for (const spot of def.paradeFloats?.golems ?? []) {
+      const deck = this.paradeFloats[spot.float]
+      if (!deck) continue
+      const x = deck.x + spot.offset
+      this.foes.push({
+        kind: 'gasket-golem',
+        paradeGolem: { ...spot },
+        x,
+        y: deck.y,
+        vx: 0,
+        vy: 0,
+        dir: 1,
+        state: 'walk',
+        timer: 0,
+        fade: 0,
+        flipped: false,
+        homeX: x,
+        homeY: deck.y,
+        carry: 0,
+        pad: null,
+      })
+    }
+  }
+
+  private positionParadeGolems() {
+    for (const foe of this.foes) {
+      const rider = foe.paradeGolem
+      const deck = rider && this.paradeFloats[rider.float]
+      if (!rider || !deck || foe.state === 'gone') continue
+      foe.x = deck.x + rider.offset
+      foe.y = deck.y
+    }
+  }
+
   private get paradeReversing(): boolean {
     return this.wildwaterActive && !!this.wildwater?.paradeReversal
   }
@@ -3889,6 +3927,7 @@ export class PlumberRun implements ArcadeGameInstance {
       p.dy = p.y - oy
     }
     this.positionBalloonGear()
+    this.positionParadeGolems()
     if (this.waterspout)
       this.platforms = this.platforms.filter((p) => p.y < 1e8)
     if (fleet && this.fleetTick >= 0) this.updateGhostFleet(fleet)
@@ -8681,6 +8720,24 @@ export class PlumberRun implements ArcadeGameInstance {
         this.walkFoe(foe, 0, false)
         return
       case 'gasket-golem': {
+        const rider = foe.paradeGolem
+        const deck = rider && this.paradeFloats[rider.float]
+        if (rider && deck) {
+          if (foe.state === 'stunned') {
+            if (--foe.timer <= 0) foe.state = 'walk'
+          } else {
+            rider.offset += foe.dir * 0.45
+            if (rider.offset <= 12 || rider.offset >= deck.w - 12) {
+              rider.offset = Math.max(12, Math.min(deck.w - 12, rider.offset))
+              foe.dir *= -1
+            }
+          }
+          foe.x = deck.x + rider.offset
+          foe.y = deck.y
+          foe.vx = foe.state === 'stunned' ? 0 : foe.dir * 0.45
+          foe.vy = 0
+          return
+        }
         const falling = foe.vy
         if (foe.state === 'stunned') {
           if (--foe.timer <= 0) foe.state = 'walk'
@@ -10027,6 +10084,7 @@ export class PlumberRun implements ArcadeGameInstance {
         stilt.y = stilt.baseY - this.stiltBob()
       }
       this.positionBalloonGear()
+      this.positionParadeGolems()
     }
     if (this.rainBarrel) this.rainBarrel.hatched = hatched
     if (this.gurgle && hatched) {

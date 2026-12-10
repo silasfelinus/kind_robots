@@ -13,4 +13,5 @@ export const RADIO_SEEDS: RadioEntrySeed[] = [
   ...KSLM_EXPANSION,
   ...BIG_TOP_EXPANSION,
   ...LEDGER_EXPANSION,
+  ...UNDERTOW_EXPANSION,
 ]

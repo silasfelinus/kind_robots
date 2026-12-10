@@ -634,6 +634,13 @@ export type StageDef = {
       steps: { x: number; rise: number; w: number }[]
       gear: { x: number; rise: number }
     }
+    /**
+     * A stilt-walker striding down the street with the parade, its head a
+     * small perch `rise` pixels above the decks and `x` pixels from the left
+     * edge of float `float` (negative: over the hop just behind it). A
+     * well-timed hop off the head reaches the balloon Gear without the brass.
+     */
+    stiltWalker?: { float: number; x: number; rise: number; w: number }
   }
   /**
    * Fairground high-strikers: a Ballast Boots landing on the pad (`row` is the
@@ -4068,6 +4075,8 @@ export const PARADE_FLOATS: NonNullable<StageDef['paradeFloats']> = {
     ],
     gear: { x: 32, rise: 116 },
   },
+  // Striding in the hop behind the balloon float, head bobbing with each step.
+  stiltWalker: { float: 4, x: -28, rise: 64, w: 22 },
 }
 
 export const PARADE_SCROLL: NonNullable<StageDef['autoScroll']> = {

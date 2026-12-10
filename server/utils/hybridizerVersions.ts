@@ -2,9 +2,22 @@ import { createError } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { parseArtJobPayload } from '~/server/utils/artJobPayload'
 import {
-  hybridizerDeliverableUrl,
+  hybridizerArtUrl,
   hybridizerQueueState,
 } from '~/server/utils/hybridizerArt'
+
+// Ids among these ArtImages whose bytes are stored but not offloaded
+// (imagePath null). Only the existence of the bytes is read, never the bytes.
+export async function artImageIdsWithStoredBytes(
+  ids: readonly number[],
+): Promise<ReadonlySet<number>> {
+  if (!ids.length) return new Set()
+  const rows = await prisma.artImage.findMany({
+    where: { id: { in: [...ids] }, imagePath: null, imageData: { not: null } },
+    select: { id: true },
+  })
+  return new Set(rows.map((row) => row.id))
+}
 
 export const HYBRIDIZER_MAX_VERSIONS = 12
 
@@ -117,7 +130,10 @@ export async function visibleVersionArt(
       : image.userId !== fusion.creatorUserId && image.userId !== viewerId)
   )
     return null
-  const path = hybridizerDeliverableUrl(image.imagePath)
+  const stored = image.imagePath
+    ? false
+    : (await artImageIdsWithStoredBytes([image.id])).has(image.id)
+  const path = hybridizerArtUrl(image, stored)
   return path ? { id: image.id, imagePath: path } : null
 }
 

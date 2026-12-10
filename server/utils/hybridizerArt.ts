@@ -178,6 +178,22 @@ export function hybridizerDeliverableUrl(value: unknown): string | null {
   return null
 }
 
+// A render whose bytes are stored but not yet offloaded to the media share
+// has imagePath null. The public file route still serves those bytes to
+// anyone, so a public image with stored bytes counts as delivered. Private
+// images wait for the offload: the file route only accepts a Bearer token,
+// which an <img> tag cannot send.
+export function hybridizerArtUrl(
+  image: { id: number; imagePath: string | null; isPublic: boolean | null },
+  hasStoredBytes: boolean,
+): string | null {
+  const path = hybridizerDeliverableUrl(image.imagePath)
+  if (path) return path
+  if (!hasStoredBytes || image.isPublic !== true) return null
+  if (!Number.isSafeInteger(image.id) || image.id <= 0) return null
+  return `/api/art/images/${image.id}/file`
+}
+
 export type HybridizerQueueState =
   | 'STUDY'
   | 'QUEUED'

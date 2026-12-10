@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
+  PARADE_ACTS,
+  PARADE_ACT_WIDTH,
+  PARADE_APPROACH_START,
+  PARADE_APPROACH_LENGTH,
   PARADE_FLOATS,
   PARADE_LENGTH,
   PARADE_SCROLL,
@@ -46,6 +50,34 @@ assert.ok(
   PARADE_FLOATS.speed < PARADE_SCROLL.speed,
   'the parade is slower than the scroll',
 )
+// The fairground approach is substantial, with six authored acts, each
+// returning to floor level before the next act (and the original parade).
+assert.equal(PARADE_ACTS.length, 6)
+assert.equal(PARADE_START, PARADE_APPROACH_START + PARADE_APPROACH_LENGTH)
+assert.equal(PARADE_APPROACH_LENGTH, PARADE_ACTS.length * PARADE_ACT_WIDTH)
+for (const [i, act] of PARADE_ACTS.entries()) {
+  const start = PARADE_APPROACH_START + i * PARADE_ACT_WIDTH
+  for (const [step, height] of act.floors.entries()) {
+    const col = start + step * 28 + 26
+    assert.ok(at(col, height), act.name + ': floor tier')
+  }
+  assert.ok(at(start, floor), act.name + ': level entrance')
+  assert.ok(at(start + PARADE_ACT_WIDTH - 1, floor), act.name + ': level exit')
+  assert.ok(
+    stage.spawns.some(
+      (s) =>
+        s.col >= start &&
+        s.col < start + PARADE_ACT_WIDTH &&
+        [
+          'gasket-golem',
+          'paper-kite',
+          'umbrella-mite',
+          'rivet-roller',
+        ].includes(s.kind),
+    ),
+    act.name + ': enemy encounter',
+  )
+}
 const decks = PARADE_FLOATS.decks
 assert.equal(decks[0]!.col, westDock, 'the first float waits at the stand')
 for (let k = 1; k < decks.length; k++) {
@@ -540,7 +572,13 @@ function ride(
 {
   const time = measureClearTime(index)
   assert.ok(time.cleared, `4-1 autopilot clears (${JSON.stringify(time)})`)
-  console.log(`  4-1 autopilot clear: ${(time.ticks / 60).toFixed(1)} s`)
+  assert.ok(
+    time.seconds >= 115 && time.seconds <= 205,
+    `4-1 medium expert-route pacing: ${JSON.stringify(time)}`,
+  )
+  console.log(
+    `  4-1 autopilot clear: ${time.seconds.toFixed(1)} s; ${time.deaths} deaths; ${time.cols} columns`,
+  )
 }
 
 console.log('Save the Plumber Parade Street floats: ok')

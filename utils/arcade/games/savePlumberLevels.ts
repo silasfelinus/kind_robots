@@ -4043,7 +4043,93 @@ export const WORLD_THREE: StageDef[] = [
  * conveyor floats"): a west reviewing stand, an open street the parade rolls
  * down under a forced scroll, and an east stand before the goal valve.
  */
-export const PARADE_START = 388
+// The original approach ends on the west reviewing stand. Extend it with
+// six distinct midway acts, preserving every Gen-1 landmark and moving the
+// whole authored parade (including both docks and its optional routes).
+export const PARADE_APPROACH_START = 388
+export const PARADE_ACT_WIDTH = 144
+export const PARADE_ACTS = [
+  {
+    name: 'Ticket awnings',
+    floors: [21, 20, 18, 19, 21],
+    belt: '>',
+    deck: 'P',
+    crawl: true,
+    foe: 'n',
+  },
+  {
+    name: 'Clockwork workshop',
+    floors: [21, 19, 17, 19, 21],
+    belt: '<',
+    deck: 'L',
+    crawl: false,
+    foe: 'j',
+  },
+  {
+    name: 'Paper kite avenue',
+    floors: [21, 20, 21, 19, 21],
+    belt: '>',
+    deck: 'P',
+    crawl: false,
+    foe: 'y',
+  },
+  {
+    name: 'Costume sheds',
+    floors: [21, 19, 18, 20, 21],
+    belt: '<',
+    deck: 'L',
+    crawl: true,
+    foe: 'n',
+  },
+  {
+    name: 'Wind-up balconies',
+    floors: [21, 19, 17, 19, 21],
+    belt: '>',
+    deck: 'P',
+    crawl: false,
+    foe: 'j',
+  },
+  {
+    name: 'Marshal staging yard',
+    floors: [21, 20, 18, 20, 21],
+    belt: '<',
+    deck: 'L',
+    crawl: false,
+    foe: 'r',
+  },
+] as const
+export const PARADE_APPROACH_LENGTH = PARADE_ACTS.length * PARADE_ACT_WIDTH
+export const PARADE_START = PARADE_APPROACH_START + PARADE_APPROACH_LENGTH
+
+function paradeApproachRow(row: number): string {
+  return Array.from({ length: PARADE_APPROACH_LENGTH }, (_, index) => {
+    const actIndex = Math.floor(index / PARADE_ACT_WIDTH)
+    const act = PARADE_ACTS[actIndex]!
+    const col = index % PARADE_ACT_WIDTH
+    const floor = act.floors[Math.min(4, Math.floor(col / 28))]!
+    if (row >= floor) {
+      if (row === floor && col >= 7 && col <= 22) return act.belt
+      if (row === floor && col >= 96 && col <= 106)
+        return act.belt === '>' ? '<' : '>'
+      return '#'
+    }
+    if (act.crawl && row === floor - 2 && col >= 9 && col <= 18) return 'B'
+    if (row === floor - 1) {
+      if (col === 137 && (actIndex === 1 || actIndex === 3)) return 'K'
+      if (col === 121) return act.foe
+      if (col > 8 && col < 136 && (col + actIndex * 3) % 13 === 0) return 'o'
+    }
+    // Optional prize platforms: climb with the lift or piston, or take the
+    // floor route. Every act returns to the dock's floor height.
+    const prizeFloor = act.floors[2]
+    if (col === 66 && row === prizeFloor - 4) return act.deck
+    if (col >= 73 && col <= 81) {
+      if (row === prizeFloor - 5) return '='
+      if (row === prizeFloor - 6 && col % 2 === 0) return 'o'
+    }
+    return '.'
+  }).join('')
+}
 const PARADE_DOCK = 5
 export const PARADE_STREET_WIDTH = 62
 export const PARADE_LENGTH = PARADE_DOCK * 2 + PARADE_STREET_WIDTH
@@ -4171,9 +4257,10 @@ export const WORLD_FOUR: StageDef[] = [
       '###################################################################################################################################...........###############################################################..................#####################################################################################..................###########################################################################',
     ].map(
       (line, row) =>
-        line.slice(0, PARADE_START) +
+        line.slice(0, PARADE_APPROACH_START) +
+        paradeApproachRow(row) +
         PARADE_STREET[row] +
-        line.slice(PARADE_START),
+        line.slice(PARADE_APPROACH_START),
     ),
   },
   {

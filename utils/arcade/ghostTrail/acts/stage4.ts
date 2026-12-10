@@ -470,7 +470,7 @@ const s4a2: Act = {
     { id: 's4a2-miners-lamp', x: 1700, y: 192, name: 'THE MINERS LAMP' },
   ],
   ambient: ['crow', 'wraith'],
-  seconds: 390,
+  seconds: 360,
   boss: 'devil',
   intro: [
     'THE PASS RUNS UNDER OLD TREES',
@@ -656,7 +656,7 @@ const s4a3: Act = {
     { id: 's4a3-crown-of-quills', x: 3710, y: 90, name: 'THE CROWN OF QUILLS' },
   ],
   ambient: ['crow', 'wraith'],
-  seconds: 390,
+  seconds: 360,
   boss: 'matriarch',
   intro: [
     'ABOVE THE TREES THE CRAGS BEGIN.',

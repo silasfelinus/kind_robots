@@ -539,11 +539,198 @@ const WATERHOLE_ROOMS: BellShrine[] = [
   },
 ]
 
+/** Three authored branches use the existing storm physics in different ways.
+ * The old wind shrine still controls the special-world unlock. */
+const STORMPASS_ROOMS: BellShrine[] = [
+  {
+    source: 's4a2',
+    relic: 's4a2-miners-lamp',
+    act: {
+      id: 'canopy-mine',
+      stage: 4,
+      act: 0,
+      stageName: 'STORM CROW PASS',
+      actName: 'THE FORGOTTEN MINE',
+      theme: 'stormpass',
+      length: 2240,
+      ground: [[0, 720], [860, 1520], [1660, 2320]],
+      ledges: [
+        { x: 635, y: 174, w: 90 },
+        { x: 740, y: 144, w: 90 },
+        { x: 840, y: 174, w: 90 },
+        { x: 1450, y: 174, w: 86 },
+        { x: 1550, y: 142, w: 80 },
+        { x: 1650, y: 174, w: 90 },
+      ],
+      blocks: [
+        // A pair of low roofs provides cover from the harpies.
+        { x: 260, y: 150, w: 140, h: 20, look: 'stone' },
+        { x: 1000, y: 150, w: 180, h: 22, look: 'stone' },
+        { x: 1860, y: 148, w: 150, h: 22, look: 'stone' },
+      ],
+      movers: [
+        { x: 720, y: 208, w: 44, dx: 96, dy: 0, period: 240, look: 'lift' },
+        { x: 1520, y: 208, w: 44, dx: 96, dy: 0, period: 260, look: 'lift' },
+      ],
+      hazards: [
+        { x: 500, w: 32, kind: 'spikes', period: 150, on: 72 },
+        { x: 1300, w: 32, kind: 'spikes', period: 140, on: 65 },
+        { x: 2080, w: 32, kind: 'spikes', period: 160, on: 75 },
+      ],
+      crates: [
+        { x: 130, holds: 'poncho' },
+        { x: 920, holds: 'gear' },
+        { x: 1770, holds: 'heart' },
+      ],
+      encounters: [
+        { id: 'mine-mouth', at: 180, squad: [{ kind: 'hyena', x: 440 }, { kind: 'harpy', x: 510, y: 100 }] },
+        { id: 'ore-cart', at: 580, squad: [{ kind: 'crow', x: 900, y: 120 }, { kind: 'wraith', x: 980, y: 150 }] },
+        {
+          id: 'the-gallery',
+          at: 1130,
+          title: 'THE MINE GALLERY',
+          lock: { from: 1070, to: 1430 },
+          squad: [
+            { kind: 'hyena', x: 1350 },
+            { kind: 'harpy', x: 1410, y: 94, delay: 50 },
+            { kind: 'wraith', x: 1420, y: 170, delay: 90 },
+          ],
+        },
+        { id: 'last-lamp', at: 1780, squad: [{ kind: 'harpy', x: 2070, y: 90 }, { kind: 'crow', x: 2130, y: 130, delay: 40 }] },
+      ],
+      checkpoints: [40, 1030, 1740],
+      secrets: [],
+      ambient: [],
+      seconds: 210,
+      intro: [
+        'THE LAMP REVEALS AN OLD MINE.',
+        'RIDE THE ORE LIFTS OVER THE GAPS.',
+        'TAKE COVER WHEN THE HARPIES DIVE.',
+      ],
+    },
+  },
+  {
+    source: 's4cliff',
+    relic: 's4cliff-thunder-egg',
+    act: {
+      id: 'thunder-nest',
+      stage: 4,
+      act: 0,
+      stageName: 'STORM CROW PASS',
+      actName: 'THE THUNDER NEST',
+      theme: 'stormpass',
+      vertical: true,
+      length: 1860,
+      ground: [[0, 340]],
+      ledges: [],
+      blocks: [
+        // Climb from the canyon floor, then take a rope lift to the nest.
+        { x: 358, y: 172, w: 48, h: 12, look: 'rock' },
+        { x: 422, y: 136, w: 48, h: 12, look: 'rock' },
+        { x: 486, y: 100, w: 48, h: 12, look: 'rock' },
+        { x: 550, y: 64, w: 170, h: 16, look: 'stone' },
+        { x: 764, y: -42, w: 200, h: 16, look: 'stone' },
+        { x: 988, y: -78, w: 48, h: 12, look: 'rock' },
+        { x: 1052, y: -114, w: 48, h: 12, look: 'rock' },
+        { x: 1116, y: -150, w: 220, h: 16, look: 'stone' },
+        { x: 1380, y: -256, w: 240, h: 16, look: 'stone' },
+        { x: 1644, y: -292, w: 48, h: 12, look: 'rock' },
+        { x: 1708, y: -328, w: 260, h: 24, look: 'stone' },
+      ],
+      movers: [
+        { x: 724, y: 64, w: 36, dx: 0, dy: -112, period: 270, look: 'lift' },
+        { x: 1340, y: -150, w: 36, dx: 0, dy: -112, period: 300, look: 'lift' },
+      ],
+      hazards: [
+        { x: 860, w: 36, kind: 'lightning', period: 230, on: 16 },
+        { x: 1510, w: 36, kind: 'lightning', period: 210, on: 16 },
+      ],
+      crates: [{ x: 140, holds: 'poncho' }, { x: 240, holds: 'gear' }],
+      encounters: [
+        { id: 'low-nest', at: 180, squad: [{ kind: 'crow', x: 460, y: 100 }] },
+        { id: 'first-perch', at: 550, squad: [{ kind: 'wraith', x: 850, y: -30 }, { kind: 'crow', x: 920, y: -90, delay: 45 }] },
+        { id: 'high-perch', at: 1120, squad: [{ kind: 'harpy', x: 1260, y: -230 }, { kind: 'crow', x: 1480, y: -300, delay: 60 }] },
+        { id: 'the-nest', at: 1710, squad: [{ kind: 'harpy', x: 1840, y: -410 }] },
+      ],
+      checkpoints: [40, 590, 810, 1150, 1420, 1740],
+      secrets: [],
+      ambient: [],
+      seconds: 210,
+      intro: [
+        'THE EGG ANSWERS A DISTANT CRY.',
+        'CLIMB THE NEST ABOVE THE CLOUDS.',
+        'THE STORM IS STRONGER UP HERE.',
+      ],
+    },
+  },
+  {
+    source: 's4a3',
+    relic: 's4a3-crown-of-quills',
+    act: {
+      id: 'quill-grotto',
+      stage: 4,
+      act: 0,
+      stageName: 'STORM CROW PASS',
+      actName: 'THE QUILL GROTTO',
+      theme: 'stormpass',
+      length: 2460,
+      ground: [[0, 540], [700, 1280], [1440, 1970], [2130, 2540]],
+      ledges: [
+        { x: 500, y: 172, w: 64 },
+        { x: 590, y: 140, w: 80 },
+        { x: 690, y: 170, w: 90 },
+        { x: 1230, y: 172, w: 64 },
+        { x: 1320, y: 140, w: 80 },
+        { x: 1420, y: 170, w: 90 },
+        { x: 1920, y: 172, w: 66 },
+        { x: 2010, y: 140, w: 80 },
+        { x: 2110, y: 170, w: 90 },
+      ],
+      updrafts: [
+        { x: 540, w: 160, top: 80, lift: 0.26 },
+        { x: 1280, w: 160, top: 80, lift: 0.26 },
+        { x: 1970, w: 160, top: 80, lift: 0.26 },
+      ],
+      blocks: [
+        { x: 270, y: 150, w: 140, h: 20, look: 'stone' },
+        { x: 900, y: 150, w: 140, h: 20, look: 'stone' },
+        { x: 1660, y: 150, w: 140, h: 20, look: 'stone' },
+      ],
+      hazards: [
+        { x: 830, w: 36, kind: 'lightning', period: 210, on: 16 },
+        { x: 1550, w: 36, kind: 'lightning', period: 230, on: 16 },
+        { x: 2300, w: 36, kind: 'lightning', period: 200, on: 16 },
+      ],
+      crates: [
+        { x: 120, holds: 'poncho' },
+        { x: 1120, holds: 'gear' },
+        { x: 2200, holds: 'heart' },
+      ],
+      encounters: [
+        { id: 'first-gust', at: 180, squad: [{ kind: 'crow', x: 450, y: 120 }, { kind: 'wraith', x: 620, y: 150 }] },
+        { id: 'wind-nest', at: 760, squad: [{ kind: 'harpy', x: 1020, y: 80 }, { kind: 'crow', x: 1160, y: 110, delay: 50 }] },
+        { id: 'quill-watch', at: 1460, squad: [{ kind: 'wraith', x: 1720, y: 150 }, { kind: 'harpy', x: 1860, y: 80, delay: 40 }] },
+        { id: 'last-gust', at: 2160, squad: [{ kind: 'harpy', x: 2370, y: 80 }, { kind: 'crow', x: 2410, y: 120, delay: 60 }] },
+      ],
+      checkpoints: [40, 1100, 1830],
+      secrets: [],
+      ambient: [],
+      seconds: 210,
+      intro: [
+        'THE CROWN REVEALS THE GROTTO.',
+        'RIDE THE GUSTS BETWEEN THE ROCKS.',
+        'THE QUILL GUARDIANS STILL FLY.',
+      ],
+    },
+  },
+]
+
 export const BELL_ROOMS = [
   ...BELL_SHRINES,
   ...GULCH_ROOMS,
   ...BONEYARD_ROOMS,
   ...WATERHOLE_ROOMS,
+  ...STORMPASS_ROOMS,
 ]
 
 export const shrineForSource = (id: string) =>

@@ -543,7 +543,7 @@ const THE_BONE_FOUNDRY: Act = {
       ],
     },
   ],
-  checkpoints: [40, 1580, 2520, 3700],
+  checkpoints: [40, 880, 1580, 2520, 3700],
   secrets: [
     { id: 's2a3-mould', x: 1220, y: 96, name: 'SILVER BELL MOULD' },
     { id: 's2a3-forge-seal', x: 3010, y: 58, name: 'FORGE SEAL' },
@@ -663,7 +663,7 @@ const THE_BULL_GATE: Act = {
       ],
     },
   ],
-  checkpoints: [40, 1530, 2400, 3760, 4880],
+  checkpoints: [40, 860, 1530, 2400, 3760, 4880],
   secrets: [{ id: 's2a4-horn', x: 2810, y: 96, name: 'THE BULLS BROKEN HORN' }],
   ambient: ['spirit', 'crow'],
   seconds: 330,

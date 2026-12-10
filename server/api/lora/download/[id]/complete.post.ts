@@ -42,6 +42,13 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: 'Download not found.' })
     }
 
+    if (existing.resourceType === 'LANGUAGE_MODEL') {
+      throw createError({
+        statusCode: 409,
+        message: 'Language models require a verified import receipt.',
+      })
+    }
+
     const body = (await readBody<CompleteBody>(event).catch(
       () => null,
     )) as CompleteBody | null

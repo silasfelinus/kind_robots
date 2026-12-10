@@ -9,6 +9,7 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { requireApiUser } from '../../utils/authGuard'
+import { enqueueLanguageModel } from '../../utils/enqueueLanguageModel'
 import {
   DOWNLOADABLE_RESOURCE_TYPES,
   type DownloadableResourceType,
@@ -28,6 +29,7 @@ type DownloadRequestBody = {
   fileName?: string | null
   label?: string | null
   isMature?: boolean | null
+  languageModelManifest?: unknown
 }
 
 function normalizeSource(value: unknown): DownloadSource {
@@ -70,6 +72,34 @@ export default defineEventHandler(async (event) => {
 
     if (!body) {
       throw createError({ statusCode: 400, message: 'Missing request body.' })
+    }
+
+    if (body.resourceType === 'LANGUAGE_MODEL') {
+      if (!auth.isAdmin) {
+        throw createError({ statusCode: 403, message: 'Admin access required.' })
+      }
+      if (
+        Object.keys(body).some(
+          (key) => !['resourceType', 'languageModelManifest'].includes(key),
+        )
+      ) {
+        throw createError({
+          statusCode: 400,
+          message: 'Language model requests accept only a validated manifest.',
+        })
+      }
+      const result = await enqueueLanguageModel(
+        body.languageModelManifest,
+        auth.user.id,
+      )
+      const statusCode = result.reused ? 200 : 201
+      event.node.res.statusCode = statusCode
+      return {
+        success: true,
+        message: result.reused ? 'Model request already exists.' : 'Model queued.',
+        data: { request: result.request, alreadyQueued: result.reused },
+        statusCode,
+      }
     }
 
     const source = normalizeSource(body.source)

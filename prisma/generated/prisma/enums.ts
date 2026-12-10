@@ -127,7 +127,9 @@ export type SocialPostDraftStatus = (typeof SocialPostDraftStatus)[keyof typeof 
 export const DownloadSource = {
   CIVITAI: 'CIVITAI',
   CIVARCHIVE: 'CIVARCHIVE',
-  URL: 'URL'
+  URL: 'URL',
+  OLLAMA: 'OLLAMA',
+  HUGGINGFACE: 'HUGGINGFACE'
 } as const
 
 export type DownloadSource = (typeof DownloadSource)[keyof typeof DownloadSource]

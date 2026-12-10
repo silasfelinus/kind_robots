@@ -68,6 +68,8 @@ export type DownloadRequestMinAggregateOutputType = {
   resourceId: number | null
   error: string | null
   userId: number | null
+  languageModelKey: string | null
+  languageModelManifest: string | null
 }
 
 export type DownloadRequestMaxAggregateOutputType = {
@@ -89,6 +91,8 @@ export type DownloadRequestMaxAggregateOutputType = {
   resourceId: number | null
   error: string | null
   userId: number | null
+  languageModelKey: string | null
+  languageModelManifest: string | null
 }
 
 export type DownloadRequestCountAggregateOutputType = {
@@ -110,6 +114,8 @@ export type DownloadRequestCountAggregateOutputType = {
   resourceId: number
   error: number
   userId: number
+  languageModelKey: number
+  languageModelManifest: number
   _all: number
 }
 
@@ -151,6 +157,8 @@ export type DownloadRequestMinAggregateInputType = {
   resourceId?: true
   error?: true
   userId?: true
+  languageModelKey?: true
+  languageModelManifest?: true
 }
 
 export type DownloadRequestMaxAggregateInputType = {
@@ -172,6 +180,8 @@ export type DownloadRequestMaxAggregateInputType = {
   resourceId?: true
   error?: true
   userId?: true
+  languageModelKey?: true
+  languageModelManifest?: true
 }
 
 export type DownloadRequestCountAggregateInputType = {
@@ -193,6 +203,8 @@ export type DownloadRequestCountAggregateInputType = {
   resourceId?: true
   error?: true
   userId?: true
+  languageModelKey?: true
+  languageModelManifest?: true
   _all?: true
 }
 
@@ -301,6 +313,8 @@ export type DownloadRequestGroupByOutputType = {
   resourceId: number | null
   error: string | null
   userId: number
+  languageModelKey: string | null
+  languageModelManifest: string | null
   _count: DownloadRequestCountAggregateOutputType | null
   _avg: DownloadRequestAvgAggregateOutputType | null
   _sum: DownloadRequestSumAggregateOutputType | null
@@ -345,6 +359,8 @@ export type DownloadRequestWhereInput = {
   resourceId?: Prisma.IntNullableFilter<"DownloadRequest"> | number | null
   error?: Prisma.StringNullableFilter<"DownloadRequest"> | string | null
   userId?: Prisma.IntFilter<"DownloadRequest"> | number
+  languageModelKey?: Prisma.StringNullableFilter<"DownloadRequest"> | string | null
+  languageModelManifest?: Prisma.StringNullableFilter<"DownloadRequest"> | string | null
 }
 
 export type DownloadRequestOrderByWithRelationInput = {
@@ -366,11 +382,14 @@ export type DownloadRequestOrderByWithRelationInput = {
   resourceId?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
+  languageModelKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  languageModelManifest?: Prisma.SortOrderInput | Prisma.SortOrder
   _relevance?: Prisma.DownloadRequestOrderByRelevanceInput
 }
 
 export type DownloadRequestWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  languageModelKey?: string
   AND?: Prisma.DownloadRequestWhereInput | Prisma.DownloadRequestWhereInput[]
   OR?: Prisma.DownloadRequestWhereInput[]
   NOT?: Prisma.DownloadRequestWhereInput | Prisma.DownloadRequestWhereInput[]
@@ -391,7 +410,8 @@ export type DownloadRequestWhereUniqueInput = Prisma.AtLeast<{
   resourceId?: Prisma.IntNullableFilter<"DownloadRequest"> | number | null
   error?: Prisma.StringNullableFilter<"DownloadRequest"> | string | null
   userId?: Prisma.IntFilter<"DownloadRequest"> | number
-}, "id">
+  languageModelManifest?: Prisma.StringNullableFilter<"DownloadRequest"> | string | null
+}, "id" | "languageModelKey">
 
 export type DownloadRequestOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -412,6 +432,8 @@ export type DownloadRequestOrderByWithAggregationInput = {
   resourceId?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
+  languageModelKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  languageModelManifest?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DownloadRequestCountOrderByAggregateInput
   _avg?: Prisma.DownloadRequestAvgOrderByAggregateInput
   _max?: Prisma.DownloadRequestMaxOrderByAggregateInput
@@ -441,6 +463,8 @@ export type DownloadRequestScalarWhereWithAggregatesInput = {
   resourceId?: Prisma.IntNullableWithAggregatesFilter<"DownloadRequest"> | number | null
   error?: Prisma.StringNullableWithAggregatesFilter<"DownloadRequest"> | string | null
   userId?: Prisma.IntWithAggregatesFilter<"DownloadRequest"> | number
+  languageModelKey?: Prisma.StringNullableWithAggregatesFilter<"DownloadRequest"> | string | null
+  languageModelManifest?: Prisma.StringNullableWithAggregatesFilter<"DownloadRequest"> | string | null
 }
 
 export type DownloadRequestCreateInput = {
@@ -461,6 +485,8 @@ export type DownloadRequestCreateInput = {
   resourceId?: number | null
   error?: string | null
   userId: number
+  languageModelKey?: string | null
+  languageModelManifest?: string | null
 }
 
 export type DownloadRequestUncheckedCreateInput = {
@@ -482,6 +508,8 @@ export type DownloadRequestUncheckedCreateInput = {
   resourceId?: number | null
   error?: string | null
   userId: number
+  languageModelKey?: string | null
+  languageModelManifest?: string | null
 }
 
 export type DownloadRequestUpdateInput = {
@@ -502,6 +530,8 @@ export type DownloadRequestUpdateInput = {
   resourceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
+  languageModelKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageModelManifest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DownloadRequestUncheckedUpdateInput = {
@@ -523,6 +553,8 @@ export type DownloadRequestUncheckedUpdateInput = {
   resourceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
+  languageModelKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageModelManifest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DownloadRequestCreateManyInput = {
@@ -544,6 +576,8 @@ export type DownloadRequestCreateManyInput = {
   resourceId?: number | null
   error?: string | null
   userId: number
+  languageModelKey?: string | null
+  languageModelManifest?: string | null
 }
 
 export type DownloadRequestUpdateManyMutationInput = {
@@ -564,6 +598,8 @@ export type DownloadRequestUpdateManyMutationInput = {
   resourceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
+  languageModelKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageModelManifest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DownloadRequestUncheckedUpdateManyInput = {
@@ -585,6 +621,8 @@ export type DownloadRequestUncheckedUpdateManyInput = {
   resourceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.IntFieldUpdateOperationsInput | number
+  languageModelKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languageModelManifest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type DownloadRequestOrderByRelevanceInput = {
@@ -612,6 +650,8 @@ export type DownloadRequestCountOrderByAggregateInput = {
   resourceId?: Prisma.SortOrder
   error?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  languageModelKey?: Prisma.SortOrder
+  languageModelManifest?: Prisma.SortOrder
 }
 
 export type DownloadRequestAvgOrderByAggregateInput = {
@@ -642,6 +682,8 @@ export type DownloadRequestMaxOrderByAggregateInput = {
   resourceId?: Prisma.SortOrder
   error?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  languageModelKey?: Prisma.SortOrder
+  languageModelManifest?: Prisma.SortOrder
 }
 
 export type DownloadRequestMinOrderByAggregateInput = {
@@ -663,6 +705,8 @@ export type DownloadRequestMinOrderByAggregateInput = {
   resourceId?: Prisma.SortOrder
   error?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  languageModelKey?: Prisma.SortOrder
+  languageModelManifest?: Prisma.SortOrder
 }
 
 export type DownloadRequestSumOrderByAggregateInput = {
@@ -703,6 +747,8 @@ export type DownloadRequestSelect<ExtArgs extends runtime.Types.Extensions.Inter
   resourceId?: boolean
   error?: boolean
   userId?: boolean
+  languageModelKey?: boolean
+  languageModelManifest?: boolean
 }, ExtArgs["result"]["downloadRequest"]>
 
 
@@ -726,9 +772,11 @@ export type DownloadRequestSelectScalar = {
   resourceId?: boolean
   error?: boolean
   userId?: boolean
+  languageModelKey?: boolean
+  languageModelManifest?: boolean
 }
 
-export type DownloadRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "status" | "source" | "resourceType" | "civitaiModelId" | "civitaiModelVersionId" | "downloadUrl" | "fileName" | "label" | "isMature" | "attempts" | "claimedAt" | "claimedBy" | "resourceId" | "error" | "userId", ExtArgs["result"]["downloadRequest"]>
+export type DownloadRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "status" | "source" | "resourceType" | "civitaiModelId" | "civitaiModelVersionId" | "downloadUrl" | "fileName" | "label" | "isMature" | "attempts" | "claimedAt" | "claimedBy" | "resourceId" | "error" | "userId" | "languageModelKey" | "languageModelManifest", ExtArgs["result"]["downloadRequest"]>
 
 export type $DownloadRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "DownloadRequest"
@@ -757,6 +805,8 @@ export type $DownloadRequestPayload<ExtArgs extends runtime.Types.Extensions.Int
     resourceId: number | null
     error: string | null
     userId: number
+    languageModelKey: string | null
+    languageModelManifest: string | null
   }, ExtArgs["result"]["downloadRequest"]>
   composites: {}
 }
@@ -1144,6 +1194,8 @@ export interface DownloadRequestFieldRefs {
   readonly resourceId: Prisma.FieldRef<"DownloadRequest", 'Int'>
   readonly error: Prisma.FieldRef<"DownloadRequest", 'String'>
   readonly userId: Prisma.FieldRef<"DownloadRequest", 'Int'>
+  readonly languageModelKey: Prisma.FieldRef<"DownloadRequest", 'String'>
+  readonly languageModelManifest: Prisma.FieldRef<"DownloadRequest", 'String'>
 }
     
 

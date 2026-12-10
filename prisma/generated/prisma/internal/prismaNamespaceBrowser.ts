@@ -2313,7 +2313,9 @@ export const DownloadRequestScalarFieldEnum = {
   claimedBy: 'claimedBy',
   resourceId: 'resourceId',
   error: 'error',
-  userId: 'userId'
+  userId: 'userId',
+  languageModelKey: 'languageModelKey',
+  languageModelManifest: 'languageModelManifest'
 } as const
 
 export type DownloadRequestScalarFieldEnum = (typeof DownloadRequestScalarFieldEnum)[keyof typeof DownloadRequestScalarFieldEnum]
@@ -4512,7 +4514,9 @@ export const DownloadRequestOrderByRelevanceFieldEnum = {
   fileName: 'fileName',
   label: 'label',
   claimedBy: 'claimedBy',
-  error: 'error'
+  error: 'error',
+  languageModelKey: 'languageModelKey',
+  languageModelManifest: 'languageModelManifest'
 } as const
 
 export type DownloadRequestOrderByRelevanceFieldEnum = (typeof DownloadRequestOrderByRelevanceFieldEnum)[keyof typeof DownloadRequestOrderByRelevanceFieldEnum]

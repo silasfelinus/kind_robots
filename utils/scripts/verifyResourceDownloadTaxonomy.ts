@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { parseLanguageModelManifest } from '../languageModelManifest'
 import { readFileSync } from 'node:fs'
 import {
   CIVITAI_BASE_MODEL_FAMILIES,
@@ -235,5 +236,56 @@ assert.ok(patchResource.includes("body.resourceType === 'LANGUAGE_MODEL'"))
 assert.ok(
   patchResource.includes("existingResource.resourceType === 'LANGUAGE_MODEL'"),
 )
+
+const metadata = {
+  digest: 'a'.repeat(64),
+  sizeBytes: 2_500_000_000,
+  licenseId: 'apache-2.0',
+  quantization: 'Q4_K_M',
+}
+const ollama = { kind: 'ollama', tag: 'qwen3:4b', ...metadata }
+const gguf = {
+  kind: 'gguf',
+  repo: 'owner/model',
+  revision: 'b'.repeat(40),
+  filename: 'model-Q4_K_M.gguf',
+  ...metadata,
+}
+assert.deepEqual(parseLanguageModelManifest(ollama), ollama)
+assert.deepEqual(parseLanguageModelManifest(gguf), gguf)
+for (const invalid of [
+  { ...ollama, tag: 'qwen3:latest' },
+  { ...ollama, tag: 'host/model:tag' },
+  { ...ollama, tag: 'qwen3:4b\n' },
+  { ...ollama, digest: 'a'.repeat(12) },
+  { ...ollama, sizeBytes: 1.5 },
+  { ...ollama, sizeBytes: true },
+  { ...ollama, licenseId: 'unknown' },
+  { ...ollama, quantization: '' },
+  { ...ollama, url: 'http://localhost' },
+  { ...gguf, revision: 'main' },
+  { ...gguf, filename: '../model.gguf' },
+  { ...gguf, filename: 'model.exe' },
+  { ...gguf, repo: 'https://example.com/model' },
+  { ...gguf, sizeBytes: 23 },
+]) {
+  assert.throws(() => parseLanguageModelManifest(invalid))
+}
+assert.ok(enqueue.includes("body.resourceType === 'LANGUAGE_MODEL'"))
+assert.ok(enqueue.includes('if (!auth.isAdmin)'))
+assert.ok(enqueue.includes('enqueueLanguageModel('))
+assert.ok(schema.includes('languageModelKey'))
+assert.ok(schema.includes('languageModelManifest'))
+const languageQueue = readFileSync(
+  'server/utils/enqueueLanguageModel.ts',
+  'utf8',
+)
+assert.ok(languageQueue.includes("error.code !== 'P2002'"))
+assert.ok(languageQueue.includes('request.languageModelManifest !== serialized'))
+const legacyComplete = readFileSync(
+  'server/api/lora/download/[id]/complete.post.ts',
+  'utf8',
+)
+assert.ok(legacyComplete.includes("existing.resourceType === 'LANGUAGE_MODEL'"))
 
 console.log('Model download taxonomy contract: all checks passed')

@@ -754,8 +754,8 @@ const doomedSongs = doomedRadio.filter((entry) => entry.kind === 'song')
 const doomedScenes = doomedRadio.filter((entry) => entry.kind === 'segment')
 assert.equal(doomedSongs.length, 8)
 assert.ok(
-  doomedSongs.every(
-    (entry) => entry.song?.lyrics.some((section) => section.kind === 'chorus'),
+  doomedSongs.every((entry) =>
+    entry.song?.lyrics.some((section) => section.kind === 'chorus'),
   ),
 )
 assert.equal(doomedScenes.length, 5)
@@ -770,9 +770,9 @@ for (const entry of doomedScenes) {
 for (const station of RADIO_STUDIO_STATIONS.filter(
   (entry) => entry.family === 'checkmate-chaos',
 )) {
-  const entries = (RADIO_STUDIO_SEEDS_BY_FAMILY['checkmate-chaos'] ?? []).filter(
-    (entry) => entry.station === station.id,
-  )
+  const entries = (
+    RADIO_STUDIO_SEEDS_BY_FAMILY['checkmate-chaos'] ?? []
+  ).filter((entry) => entry.station === station.id)
   assert.ok(entries.filter((entry) => entry.kind === 'song').length >= 8)
   const programmes = entries.filter((entry) => entry.kind === 'segment')
   assert.ok(programmes.length >= 4)

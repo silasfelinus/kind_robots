@@ -454,6 +454,14 @@ function ride(
     if (on < 0) {
       if (run.hero.x > pearl + 4) held.push('left')
       else if (run.hero.x < pearl - 4) held.push('right')
+      // The floats pull away west from the east stand as soon as the Tap
+      // turns, so hop the widening gap onto the last float.
+      const last = run.paradeFloats.at(-1)!
+      const gap = run.hero.x - (last.x + last.w)
+      if (!landed.length && run.ground && gap > 0 && gap < 24) {
+        pressed.push('a')
+        hold = 10
+      }
     } else if (on > 0) {
       held.push('left')
       if (run.ground && run.hero.x < run.paradeFloats[on]!.x + 10) {

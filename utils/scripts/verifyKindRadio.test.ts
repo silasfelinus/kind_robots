@@ -623,6 +623,40 @@ for (const station of radioStudioStations('superfamous')) {
   assert.ok(new Set(scenes.map((entry) => entry.segmentType)).size >= 3)
 }
 
+const classicRadio = (
+  RADIO_STUDIO_SEEDS_BY_FAMILY['checkmate-chaos'] ?? []
+).filter((entry) => entry.station === 'chaos-classic')
+const classicSongs = classicRadio.filter((entry) => entry.kind === 'song')
+const classicScenes = classicRadio.filter((entry) => entry.kind === 'segment')
+assert.equal(classicSongs.length, 8)
+assert.equal(classicScenes.length, 7)
+assert.equal(new Set(classicScenes.map((entry) => entry.segmentType)).size, 5)
+assert.ok(
+  classicSongs.every(
+    (entry) =>
+      entry.song?.instrumental === true && entry.song.lyrics.length === 0,
+  ),
+)
+const classicBulletins = classicScenes
+  .filter((entry) => entry.title.startsWith('The Very Long Game:'))
+  .sort((a, b) => a.sortOrder - b.sortOrder)
+assert.deepEqual(
+  classicBulletins.map((entry) => entry.title),
+  [
+    'The Very Long Game: 1. e4',
+    'The Very Long Game: 1... e5',
+    'The Very Long Game: 2. Nf3',
+    'The Very Long Game: 2... Nc6',
+  ],
+)
+for (const entry of classicScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'whispering-commentator',
+    ),
+  )
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

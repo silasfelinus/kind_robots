@@ -8,7 +8,7 @@ label: Serendipity
 title: Serendipity
 subtitle: Talk to the story and watch the site respond
 description: Use the Serendipity voice surface, follow the shared message feed, and trigger playful spoken interactions.
-summary: Connect to the private Windows voice runtime.
+summary: Connect to the Windows voice runtime.
 icon: kind-icon:butterfly
 route: /serendipity
 sort: 45

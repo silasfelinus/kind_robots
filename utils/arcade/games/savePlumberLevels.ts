@@ -2415,7 +2415,7 @@ export const COTTONGEAR_ACT_WIDTH = 112
 export const COTTONGEAR_ACTS = [
   {
     name: 'Ratchet terraces',
-    floors: [21, 19, 17, 19, 21],
+    floors: [21, 20, 19, 20, 21],
     belt: '>',
     deck: 'P',
     foe: 'r',
@@ -2430,26 +2430,26 @@ export const COTTONGEAR_ACTS = [
   },
   {
     name: 'Inspection bridges',
-    floors: [21, 19, 19, 20, 21],
+    floors: [21, 20, 20, 20, 21],
     belt: '>',
     deck: 'L',
     foe: 'n',
-    pits: [48, 67],
+    pits: [32, 76],
   },
   {
     name: 'Flywheel galleries',
-    floors: [21, 20, 17, 19, 21],
+    floors: [21, 20, 19, 20, 21],
     belt: '<',
     deck: 'P',
     foe: 'y',
   },
   {
     name: 'Loading gantries',
-    floors: [21, 19, 18, 20, 21],
+    floors: [21, 20, 19, 20, 21],
     belt: '>',
     deck: 'P',
     foe: 'r',
-    pits: [32, 75],
+    pits: [34, 76],
   },
 ] as const
 export const COTTONGEAR_SPINE =
@@ -2465,7 +2465,7 @@ function cottongearApproachRow(row: number): string {
       const floor = act.floors[Math.min(4, Math.floor(col / 22))]!
       if (
         'pits' in act &&
-        act.pits.some((from) => col >= from && col < from + 3)
+        act.pits.some((from) => col >= from && col < from + 2)
       )
         return '.'
       if (row >= floor) {

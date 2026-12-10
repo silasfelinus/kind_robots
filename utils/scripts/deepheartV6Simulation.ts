@@ -96,7 +96,14 @@ function choose(
     if (is(action, 'magic')) return 100 + renown(id)
     if (is(action, 'decline-magic')) return -0.5
     if (is(action, 'steal-gold')) return 40
-    if (is(action, 'claim-monster')) return style === 'gear' || style === 'buyer' || state.round === 9 || legal.some((move) => move.type === 'fight' && idOf(move) === id) ? -10 : 0.5 + (view.monsters.find((enemy) => enemy.id === id)?.renown ?? 0) / 10
+    if (is(action, 'claim-monster'))
+      return style === 'gear' ||
+        style === 'buyer' ||
+        state.round === 9 ||
+        legal.some((move) => move.type === 'fight' && idOf(move) === id)
+        ? -10
+        : 0.5 +
+            (view.monsters.find((enemy) => enemy.id === id)?.renown ?? 0) / 10
     if (is(action, 'play')) {
       // Prefer extra actions/draw before other plays, never disclose hands.
       return (

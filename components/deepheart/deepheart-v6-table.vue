@@ -197,12 +197,33 @@
           Wildcard
           <select v-model="wildcardMove" data-testid="dh-wildcard-choice">
             <option value="">Choose trick</option>
-            <option v-for="move in wildcardMoves" :key="move.type + ':' + move.id" :value="move.type + ':' + move.id">
-              {{ move.type === 'claim-monster' ? 'Claim ' + (board.monsters.find((enemy) => enemy.id === move.id)?.name ?? move.id) : 'Steal 1g from crew ' + (board.players.findIndex((player) => player.id === move.id) + 1) }}
+            <option
+              v-for="move in wildcardMoves"
+              :key="move.type + ':' + move.id"
+              :value="move.type + ':' + move.id"
+            >
+              {{
+                move.type === 'claim-monster'
+                  ? 'Claim ' +
+                    (board.monsters.find((enemy) => enemy.id === move.id)
+                      ?.name ?? move.id)
+                  : 'Steal 1g from crew ' +
+                    (board.players.findIndex(
+                      (player) => player.id === move.id,
+                    ) +
+                      1)
+              }}
             </option>
           </select>
         </label>
-        <button v-if="chosenWildcard" type="button" :disabled="disabled" @click="send(chosenWildcard.type, chosenWildcard.id)">Use trick</button>
+        <button
+          v-if="chosenWildcard"
+          type="button"
+          :disabled="disabled"
+          @click="send(chosenWildcard.type, chosenWildcard.id)"
+        >
+          Use trick
+        </button>
         <button
           class="end-turn"
           type="button"
@@ -244,9 +265,19 @@ const emit = defineEmits<{
 const selected = ref<string | null>(null)
 const upgrade = ref('')
 const wildcardMove = ref('')
-const wildcardMoves = computed(() => props.commands.flatMap((move) => move.type === 'claim-monster' || move.type === 'steal-gold' ? [move] : []))
-const chosenWildcard = computed(() => wildcardMoves.value.find((move) => move.type + ':' + move.id === wildcardMove.value))
-watch(chosenWildcard, (move) => { if (!move) wildcardMove.value = '' })
+const wildcardMoves = computed(() =>
+  props.commands.flatMap((move) =>
+    move.type === 'claim-monster' || move.type === 'steal-gold' ? [move] : [],
+  ),
+)
+const chosenWildcard = computed(() =>
+  wildcardMoves.value.find(
+    (move) => move.type + ':' + move.id === wildcardMove.value,
+  ),
+)
+watch(chosenWildcard, (move) => {
+  if (!move) wildcardMove.value = ''
+})
 const chosen = computed(() =>
   props.board.own?.hand.find((card) => card.id === selected.value),
 )
@@ -314,7 +345,15 @@ const dungeon = computed(() =>
       type: enemy ? ('fight' as const) : ('room' as const),
       name: enemy?.name ?? room?.name ?? 'Cleared',
       detail: enemy
-        ? enemy.hp + ' attack · ' + enemy.renown + ' renown' + (enemy.claimedBy ? (enemy.claimedBy === props.board.actor ? ' · your claim' : ' · claimed (+2)') : '')
+        ? enemy.hp +
+          ' attack · ' +
+          enemy.renown +
+          ' renown' +
+          (enemy.claimedBy
+            ? enemy.claimedBy === props.board.actor
+              ? ' · your claim'
+              : ' · claimed (+2)'
+            : '')
         : room
           ? room.guard +
             ' guard · ' +

@@ -242,9 +242,16 @@ function fightStrength(state: DelveState, target: Monster, actor: string) {
 }
 function wildcardReady(state: DelveState, player: Player) {
   if (!state.wildcardInteraction || player.wildcardUsed) return false
-  const delver = player.crew?.map(v6Delver).find((entry) => entry.crewClass === 'wildcard')
-  return !!delver && !!player.deck?.zones.played.some((card) =>
-    card.family === delver.signature.id || card.family === V6_STAPLES.wildcard.id,
+  const delver = player.crew
+    ?.map(v6Delver)
+    .find((entry) => entry.crewClass === 'wildcard')
+  return (
+    !!delver &&
+    !!player.deck?.zones.played.some(
+      (card) =>
+        card.family === delver.signature.id ||
+        card.family === V6_STAPLES.wildcard.id,
+    )
   )
 }
 function monsterRenown(state: DelveState, id: string) {
@@ -502,7 +509,8 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
     }
     if (wildcardReady(state, player)) {
       for (const target of state.monsters)
-        if (!state.monsterClaims?.[target.id]) actions.push({ type: 'claim-monster', id: target.id })
+        if (!state.monsterClaims?.[target.id])
+          actions.push({ type: 'claim-monster', id: target.id })
       if (cards.gold < MAX_RESOURCE)
         for (const rival of state.players)
           if (rival.id !== actor && (rival.deck?.gold ?? 0) > 0)
@@ -721,7 +729,8 @@ function apply(
   }
   if (command.type === 'claim-monster' || command.type === 'steal-gold') {
     player.wildcardUsed = true
-    if (command.type === 'claim-monster') (state.monsterClaims ??= {})[command.id] = actor
+    if (command.type === 'claim-monster')
+      (state.monsterClaims ??= {})[command.id] = actor
     else {
       const rival = state.players.find((entry) => entry.id === command.id)!
       rival.deck!.gold--
@@ -1208,8 +1217,10 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
     if (action.type === 'steal-gold') return 30
     if (action.type === 'claim-monster') {
       const target = view.monsters.find((entry) => entry.id === action.id)!
-      return view.round < ROUNDS && !legal.some((move) => move.type === 'fight' && move.id === target.id)
-        ? 0.5 + (target.renown ?? 0) / 10 : -1
+      return view.round < ROUNDS &&
+        !legal.some((move) => move.type === 'fight' && move.id === target.id)
+        ? 0.5 + (target.renown ?? 0) / 10
+        : -1
     }
     if (action.type === 'spell-trash') {
       const card = own.hand.find((entry) => entry.id === action.id)!

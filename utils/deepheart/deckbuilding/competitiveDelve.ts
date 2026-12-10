@@ -9,6 +9,7 @@ import {
   deckSize,
   EVOLUTION_COST,
   MAX_DECK_SIZE,
+  MAX_RESOURCE,
   type DeckState,
 } from './deckEngine'
 import {
@@ -36,6 +37,7 @@ import {
   V6_MERCHANT,
   V6_MAGIC_ITEMS,
   V6_DUNGEON,
+  V6_STAPLES,
 } from './v6Catalog'
 import {
   seedDungeon,
@@ -97,13 +99,14 @@ type Player = {
   magicOffer?: string[]
   magicPrice?: number
   mirrored?: boolean
+  wildcardUsed?: boolean
 }
 type Monster = { id: string; hp: number }
 export type DelveCommand =
   | { type: 'hero' | 'play' | 'fight' | 'room' | 'buy' | 'evolve'; id: string }
   | { type: 'trash' | 'burn' | 'magic'; id: string }
   | { type: 'decline-magic' }
-  | { type: 'spell-trash'; id: string }
+  | { type: 'spell-trash' | 'claim-monster' | 'steal-gold'; id: string }
   | { type: 'advance' | 'end' }
 export interface DelveState {
   expandedContent?: true
@@ -120,6 +123,9 @@ export interface DelveState {
   /** At each new layer, the trailing crew gets first choice of refreshed stock. */
   catchUpMarket?: true
   merchantPriority?: string
+  /** First rival turn after a claim pays two extra attack. */
+  wildcardInteraction?: true
+  monsterClaims?: Record<string, string>
   draftPick?: number
   rng: number
   round: number
@@ -230,6 +236,17 @@ function refreshDungeon(state: DelveState) {
     .map((id) => ({ id, hp: strength(state, id) }))
   state.rooms = fronts.filter((id) => !!encounterFor(id))
 }
+function fightStrength(state: DelveState, target: Monster, actor: string) {
+  const claimant = state.monsterClaims?.[target.id]
+  return target.hp + (claimant && claimant !== actor ? 2 : 0)
+}
+function wildcardReady(state: DelveState, player: Player) {
+  if (!state.wildcardInteraction || player.wildcardUsed) return false
+  const delver = player.crew?.map(v6Delver).find((entry) => entry.crewClass === 'wildcard')
+  return !!delver && !!player.deck?.zones.played.some((card) =>
+    card.family === delver.signature.id || card.family === V6_STAPLES.wildcard.id,
+  )
+}
 function monsterRenown(state: DelveState, id: string) {
   return trophy(id).renown + (state.ripening?.[id] ?? 0)
 }
@@ -274,6 +291,7 @@ function consumeDungeon(state: DelveState, id: string) {
   const pile = piles.find((entry) => entry[0] === id)
   if (!pile) throw new Error('Only the face-up dungeon card can be resolved.')
   pile.shift()
+  if (state.monsterClaims) delete state.monsterClaims[id]
   if (piles.every((entry) => !entry.length)) {
     if (state.depth === 3) state.dungeonEmpty = true
     else {
@@ -388,6 +406,8 @@ function create(config: MatchConfig): DelveState {
   if (config.contentVersion === V6_CONTENT_VERSION) {
     state.combatTuning = true
     state.catchUpMarket = true
+    state.wildcardInteraction = true
+    state.monsterClaims = {}
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
     )
@@ -480,12 +500,20 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
       }
       return [...rewards, ...trashActions, { type: 'decline-magic' }]
     }
+    if (wildcardReady(state, player)) {
+      for (const target of state.monsters)
+        if (!state.monsterClaims?.[target.id]) actions.push({ type: 'claim-monster', id: target.id })
+      if (cards.gold < MAX_RESOURCE)
+        for (const rival of state.players)
+          if (rival.id !== actor && (rival.deck?.gold ?? 0) > 0)
+            actions.push({ type: 'steal-gold', id: rival.id })
+    }
     if (size > 1 && cards.spellTrash)
       for (const card of cards.zones.hand)
         actions.push({ type: 'spell-trash', id: card.id })
     if (size < capacity) {
       for (const entry of state.monsters)
-        if (cards.attack >= entry.hp)
+        if (cards.attack >= fightStrength(state, entry, actor))
           actions.push({ type: 'fight', id: entry.id })
       if (cards.buys > 0)
         for (const id of [...state.market, ...V6_BASIC_SHOP])
@@ -595,6 +623,8 @@ function commandKey(input: unknown): string | null {
     'buy',
     'evolve',
     'spell-trash',
+    'claim-monster',
+    'steal-gold',
     'trash',
     'burn',
     'magic',
@@ -689,6 +719,16 @@ function apply(
     delete player.magicPrice
     return state
   }
+  if (command.type === 'claim-monster' || command.type === 'steal-gold') {
+    player.wildcardUsed = true
+    if (command.type === 'claim-monster') (state.monsterClaims ??= {})[command.id] = actor
+    else {
+      const rival = state.players.find((entry) => entry.id === command.id)!
+      rival.deck!.gold--
+      player.deck = engine.reward(cards, 0, 1)
+    }
+    return state
+  }
   if (command.type === 'spell-trash') {
     player.deck = engine.spellTrash(cards, command.id)
     return state
@@ -717,7 +757,7 @@ function apply(
     const target = state.monsters.find((entry) => entry.id === command.id)!
     const def = monster(target.id)
     const prize = trophy(def.id)
-    let next = engine.fight(cards, target.hp, 0)
+    let next = engine.fight(cards, fightStrength(state, target, actor), 0)
     next = engine.gain(next, trophyFamilyId(def.id))
     const bonus = state.ripening?.[def.id] ?? 0
     if (bonus)
@@ -858,6 +898,11 @@ function apply(
       break
     case 'end':
       if (state.merchantPriority === actor) delete state.merchantPriority
+      if (state.wildcardInteraction) {
+        player.wildcardUsed = false
+        for (const [id, claimant] of Object.entries(state.monsterClaims ?? {}))
+          if (claimant !== actor) delete state.monsterClaims![id]
+      }
       player.deck = engine.endTurn(cards)
       player.evolved = false
       if (state.classOffers) {
@@ -1048,7 +1093,8 @@ function playerView(state: DelveState, actor: string) {
     ),
     monsters: state.monsters.map((entry) => ({
       ...monster(entry.id),
-      hp: entry.hp,
+      hp: fightStrength(state, entry, actor),
+      claimedBy: state.monsterClaims?.[entry.id] ?? null,
       ...(state.trophies
         ? {
             renown: monsterRenown(state, entry.id),
@@ -1159,6 +1205,12 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
     if (!own) return 0
     if (action.type === 'magic') return 100 + (v6Card(action.id)?.renown ?? 0)
     if (action.type === 'decline-magic') return -0.5
+    if (action.type === 'steal-gold') return 30
+    if (action.type === 'claim-monster') {
+      const target = view.monsters.find((entry) => entry.id === action.id)!
+      return view.round < ROUNDS && !legal.some((move) => move.type === 'fight' && move.id === target.id)
+        ? 0.5 + (target.renown ?? 0) / 10 : -1
+    }
     if (action.type === 'spell-trash') {
       const card = own.hand.find((entry) => entry.id === action.id)!
       const strength = v6Deck
@@ -1301,6 +1353,10 @@ export function delvePublicAction(
           }
         : { kind: 'attack', cardId: command.id }
     }
+    case 'claim-monster':
+      return { kind: 'claim-monster', cardId: command.id }
+    case 'steal-gold':
+      return { kind: 'steal-gold' }
     case 'buy':
       return { kind: 'buy', cardId: command.id }
     case 'room':

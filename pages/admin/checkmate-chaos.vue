@@ -585,7 +585,9 @@
             }}
           </p>
           <details v-if="!art.busy && missingArt.length" class="text-xs">
-            <summary>{{ missingArt.length }} required links unavailable</summary>
+            <summary>
+              {{ missingArt.length }} required links unavailable
+            </summary>
             <ul class="break-all">
               <li v-for="path in missingArt" :key="path">{{ path }}</li>
             </ul>
@@ -612,7 +614,10 @@ import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'
 import { computed, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
-import { CHAOS_REQUIRED_ART_PATHS, missingChaosArt } from '~/utils/checkmateChaos/artPaths'
+import {
+  CHAOS_REQUIRED_ART_PATHS,
+  missingChaosArt,
+} from '~/utils/checkmateChaos/artPaths'
 import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
 import { useUserStore } from '~/stores/userStore'
 import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'

@@ -18,8 +18,16 @@ export const CHAOS_REQUIRED_ART_PATHS = [
   ...ENDING_PLATES.map((plate) => plate.path),
   ...COLLECTION_AWARDS.map((award) => achievementPlatePath(award.id)),
   ...[
-    'splash', 'icon', 'project-card', 'card-back', 'booster-pack',
-    'pack-opening', 'mode-classic', 'mode-960', 'mode-constructed', 'shared-mode',
+    'splash',
+    'icon',
+    'project-card',
+    'card-back',
+    'booster-pack',
+    'pack-opening',
+    'mode-classic',
+    'mode-960',
+    'mode-constructed',
+    'shared-mode',
   ].map((name) => CHAOS_ART_ROOT + name + '.webp'),
 ]
 

@@ -110,7 +110,10 @@
           class="overflow-hidden rounded-xl bg-base-200"
         >
           <img
-            v-if="history.chapters.includes(chapter.id) && source(encounterPlatePath(chapter.id))"
+            v-if="
+              history.chapters.includes(chapter.id) &&
+              source(encounterPlatePath(chapter.id))
+            "
             :src="source(encounterPlatePath(chapter.id))"
             alt=""
             loading="lazy"

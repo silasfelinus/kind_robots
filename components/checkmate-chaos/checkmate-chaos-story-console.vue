@@ -278,8 +278,7 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 const play = useCheckmateChaosStoryStore()
 const settings = useCheckmateChaosSettingsStore()
 const art = useCheckmateChaosArtStore()
-const encounterArt = (id: string) =>
-  art.source(encounterPlatePath(id))
+const encounterArt = (id: string) => art.source(encounterPlatePath(id))
 const selectionTitle = computed(() =>
   play.stage === 'puzzles'
     ? 'Tactical puzzles'

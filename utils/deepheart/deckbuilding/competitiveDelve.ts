@@ -125,6 +125,8 @@ export interface DelveState {
   merchantPriority?: string
   /** First rival turn after a claim pays two extra attack. */
   wildcardInteraction?: true
+  /** New previews permit gold-backed exploration and trailing gear discounts. */
+  accessTuning?: true
   monsterClaims?: Record<string, string>
   draftPick?: number
   rng: number
@@ -220,6 +222,20 @@ function encounterGuard(state: DelveState, id: string) {
       ? encounter.guard
       : encounter.legacyGuard
     : roomGuard(id)
+}
+function roomGold(state: DelveState, id: string, cards: DeckState) {
+  return state.accessTuning
+    ? Math.max(0, encounterGuard(state, id) - cards.guard) * 2
+    : 0
+}
+function marketCost(state: DelveState, player: Player, id: string) {
+  const cost = family(id).cost
+  if (!state.accessTuning || v6Card(id)?.kind !== 'gear') return cost
+  const score = deckRenown(player.deck)
+  const scores = state.players.map((entry) => deckRenown(entry.deck))
+  return score === Math.min(...scores) && score < Math.max(...scores)
+    ? Math.max(1, cost - 1)
+    : cost
 }
 function fillMonsters(state: DelveState) {
   while (state.monsters.length < 3 && state.monsterQueue.length) {
@@ -417,6 +433,7 @@ function create(config: MatchConfig): DelveState {
     state.combatTuning = true
     state.catchUpMarket = true
     state.wildcardInteraction = true
+    state.accessTuning = true
     state.monsterClaims = {}
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
@@ -529,7 +546,7 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
       if (cards.buys > 0)
         for (const id of [...state.market, ...V6_BASIC_SHOP])
           if (
-            cards.gold >= family(id).cost &&
+            cards.gold >= marketCost(state, player, id) &&
             (!state.merchantPriority ||
               state.merchantPriority === actor ||
               V6_BASIC_SHOP.includes(id))
@@ -537,7 +554,10 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
             actions.push({ type: 'buy', id })
     }
     for (const id of state.rooms)
-      if (cards.guard >= encounterGuard(state, id))
+      if (
+        cards.guard >= encounterGuard(state, id) ||
+        (state.accessTuning && cards.gold >= roomGold(state, id, cards))
+      )
         actions.push({ type: 'room', id })
     for (const card of ownedCards(cards)) {
       if (
@@ -797,7 +817,14 @@ function apply(
   }
   if (state.dungeonLayers && command.type === 'room') {
     const encounter = encounterFor(command.id)!
-    let next = engine.fight(cards, 0, encounterGuard(state, command.id))
+    const guard = encounterGuard(state, command.id)
+    const gold = roomGold(state, command.id, cards)
+    let next = engine.fight(
+      cards,
+      0,
+      state.accessTuning ? Math.min(cards.guard, guard) : guard,
+    )
+    next.gold -= gold
     switch (encounter.effect) {
       case 'trash':
         player.freeTrash = (player.freeTrash ?? 0) + 1
@@ -895,7 +922,11 @@ function apply(
       break
     }
     case 'buy':
-      player.deck = engine.buy(cards, command.id)
+      player.deck = engine.buy(
+        cards,
+        command.id,
+        marketCost(state, player, command.id),
+      )
       if (state.classOffers && V6_BASIC_SHOP.includes(command.id)) break
       if (state.merchantPriority === actor) delete state.merchantPriority
       state.stock[command.id] = state.stock[command.id]! - 1
@@ -1104,7 +1135,7 @@ function playerView(state: DelveState, actor: string) {
           state.classOffers && V6_BASIC_SHOP.includes(id)
             ? null
             : state.stock[id]!,
-        cost: family(id).cost,
+        cost: marketCost(state, player, id),
       }),
     ),
     monsters: state.monsters.map((entry) => ({
@@ -1125,6 +1156,7 @@ function playerView(state: DelveState, actor: string) {
             ...encounter,
             id,
             guard: encounterGuard(state, id),
+            goldPerMissingGuard: state.accessTuning ? 2 : 0,
             loot: encounter.gold,
             xp: 0,
             heal: 0,

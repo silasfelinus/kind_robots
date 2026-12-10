@@ -338,16 +338,21 @@ export function deckEngine(
       state.gold = clamp(state.gold + gold)
     })
   }
-  function buy(previous: DeckState, family: string): DeckState {
+  function buy(
+    previous: DeckState,
+    family: string,
+    price = familyFor(family).cost,
+  ): DeckState {
     return change(previous, (state) => {
       const definition = familyFor(family)
       if (
         (!options.freeOrder && state.phase !== 'buy') ||
         state.buys < 1 ||
-        state.gold < definition.cost
+        !integer(price, definition.cost) ||
+        state.gold < price
       )
         throw new Error('Cannot buy card.')
-      state.gold -= definition.cost
+      state.gold -= price
       state.buys--
       state.zones.discard.push(acquire(state, family))
     })

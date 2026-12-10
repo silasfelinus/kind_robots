@@ -277,14 +277,21 @@ const anthroSceneKeys = [
   'moment:empty-throne',
   'room:choice',
 ]
+// Three plates failed visual QA and were re-rendered (conductor#8638).
+const anthroSceneRetries: Record<string, number> = {
+  'moment:ember-deep': 288478,
+  'moment:drowned-crown': 288479,
+  'moment:lantern-seed': 288476,
+}
 for (const [index, key] of anthroSceneKeys.entries()) {
-  assert.equal(DEEPHEART_ART_IDS[key], 288411 + index, key)
-  assert.equal(deepheartArtSrc(key), '/api/deepheart/art/' + (288411 + index))
+  const expected = anthroSceneRetries[key] ?? 288411 + index
+  assert.equal(DEEPHEART_ART_IDS[key], expected, key)
+  assert.equal(deepheartArtSrc(key), '/api/deepheart/art/' + expected)
 }
 const retiredSceneIds = [
   273804, 273862, 273863, 273864, 273865, 273866, 273867, 273868, 273869,
   273870, 273871, 273872, 273873, 273874, 273875, 273877, 273878, 273879,
-  273880, 274136,
+  273880, 274136, 288414, 288422, 288423,
 ]
 const deepheartChannel = readFileSync(
   'content/channels/arcade/deepheart.md',

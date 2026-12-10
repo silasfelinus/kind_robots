@@ -101,7 +101,7 @@ tutorial:
         it is in your deck. Most renown wins; a tie shares the win.
     - key: friends
       title: '10. Playing with friends'
-      image: /api/deepheart/art/288423
+      image: /api/deepheart/art/288476
       body: >-
         Seat friends to start an online expedition. They accept from their
         inbox and play when it is their turn. When you come back, Catch up

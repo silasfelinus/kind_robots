@@ -1,7 +1,8 @@
 // Source: completed ArtImage IDs in Conductor Deepheart ledgers (2026-11-22 PT).
 // Approved Krea 2 animal-folk portraits override the original humanoid cast.
 // Ending plates are the 2026-11-27 Krea 2 anthro repaint (jobs 77602-77610).
-// Premise, original moment plates and choice room: 2026-12-09 Krea 2 jobs 82113-82132.
+// Premise, original moment plates and choice room: 2026-12-09 Krea 2 jobs 82113-82132;
+// ember-deep, drowned-crown and lantern-seed re-rendered after visual QA (jobs 82179, 82204, 82205).
 // Separate private mature Furrytoon portraits are intentionally excluded.
 export const DEEPHEART_ART_IDS: Readonly<Record<string, number>> = {
   'achievement:deepheart-first-delve': 274139,
@@ -84,8 +85,8 @@ export const DEEPHEART_ART_IDS: Readonly<Record<string, number>> = {
   'cast:bone-warden': 273856,
   'cast:mother-brine': 273857,
   'cast:vesper': 273858,
-  'moment:drowned-crown': 288422,
-  'moment:lantern-seed': 288423,
+  'moment:drowned-crown': 288479,
+  'moment:lantern-seed': 288476,
   'moment:keystone': 288425,
   'court:aveline': 275432,
   'court:ilex': 275433,
@@ -171,7 +172,7 @@ export const DEEPHEART_ART_IDS: Readonly<Record<string, number>> = {
   'faction:ember-throne': 274132,
   'moment:campfire': 288418,
   'moment:drowned-halls': 288413,
-  'moment:ember-deep': 288414,
+  'moment:ember-deep': 288478,
   'moment:full-party': 280883,
   'moment:duo': 288426,
   'moment:warden-falls': 288427,

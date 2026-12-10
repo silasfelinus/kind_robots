@@ -133,6 +133,8 @@ export interface DelveState {
   gearMarketTuning?: true
   /** New v6 previews use more accessible resource exchanges. */
   resourceTuning?: true
+  /** New previews permit one free ordinary retirement at the deck cap. */
+  capacityTuning?: true
   monsterClaims?: Record<string, string>
   draftPick?: number
   rng: number
@@ -240,6 +242,9 @@ function encounterGuard(state: DelveState, id: string) {
       ? encounter.guard
       : encounter.legacyGuard
     : roomGuard(id)
+}
+function trashGold(state: DelveState, cards: DeckState) {
+  return state.capacityTuning && deckSize(cards) >= V6_DECK_CAP ? 0 : 1
 }
 function roomGold(state: DelveState, id: string, cards: DeckState) {
   return state.accessTuning
@@ -478,6 +483,7 @@ function create(config: MatchConfig): DelveState {
     state.tacticsTuning = true
     state.gearMarketTuning = true
     state.resourceTuning = true
+    state.capacityTuning = true
     state.monsterClaims = {}
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
@@ -552,7 +558,7 @@ function legalActions(state: DelveState, actor: string): DelveCommand[] {
     const trashTargets = size >= capacity ? ownedCards(cards) : cards.zones.hand
     const canTrash =
       size > 1 &&
-      ((!player.trashedThisTurn && cards.gold >= 1) ||
+      ((!player.trashedThisTurn && cards.gold >= trashGold(state, cards)) ||
         (player.freeTrash ?? 0) > 0)
     const trashActions: DelveCommand[] = canTrash
       ? trashTargets.map((card) => ({ type: 'trash', id: card.id }))
@@ -821,7 +827,7 @@ function apply(
       if ((player.freeTrash ?? 0) > 0)
         player.freeTrash = (player.freeTrash ?? 0) - 1
       else {
-        next.gold--
+        next.gold -= trashGold(state, cards)
         player.trashedThisTurn = true
       }
       player.deck = next
@@ -1273,6 +1279,7 @@ function playerView(state: DelveState, actor: string) {
           phase: cards.phase,
           trashedThisTurn: !!player.trashedThisTurn,
           freeTrash: player.freeTrash ?? 0,
+          trashGoldCost: trashGold(state, cards),
           magicOffer: [...(player.magicOffer ?? [])],
           magicPrice: player.magicPrice ?? 0,
           spellTrash: cards.spellTrash ?? 0,

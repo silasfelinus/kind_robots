@@ -418,7 +418,7 @@ for (const seats of [2, 3, 4]) {
   assert.equal(updated.deck!.zones.hand.length, 6)
   assert.equal(updated.freeTrash, 1)
 
-  // A full deck can pay to retire an owned card outside the hand.
+  // A full deck can retire an owned card outside the hand, even without gold.
   state = dungeonRewardFixture(config)
   const capped = state.players.find((player) => player.id === actor)!
   capped.deck = v6Deck.create(actor, 5, Array(15).fill('v6-blade'))
@@ -427,13 +427,23 @@ for (const seats of [2, 3, 4]) {
     { resource: 'attack', amount: enemy.hp },
   ])
   const buried = capped.deck.zones.draw[0]!
+  const legacyCap = structuredClone(state)
+  delete legacyCap.capacityTuning
+  const legacyRetired = v6.apply(legacyCap, actor, { type: 'trash', id: buried.id })
+  assert.equal(legacyRetired.players.find((player) => player.id === actor)!.deck!.gold, 2)
+  capped.deck.gold = 0
+  const noGoldLegacy = structuredClone(state)
+  delete noGoldLegacy.capacityTuning
+  assert.throws(() => v6.apply(noGoldLegacy, actor, { type: 'trash', id: buried.id }))
+  assert.equal(v6.playerView(state, actor).own!.trashGoldCost, 0)
   assert.ok(
     !v6.legalActions(state, actor).some((action) => action.type === 'fight'),
   )
   move({ type: 'trash', id: buried.id })
   const freed = state.players.find((player) => player.id === actor)!.deck!
   assert.equal(deckSize(freed), 14)
-  assert.equal(freed.gold, 2)
+  assert.equal(freed.gold, 0)
+  assert.equal(v6.playerView(state, actor).own!.trashGoldCost, 1)
   assert.ok(freed.zones.removed.some((card) => card.id === buried.id))
   assert.ok(
     !v6.legalActions(state, actor).some((action) => action.type === 'trash'),
@@ -443,6 +453,7 @@ for (const seats of [2, 3, 4]) {
     deckSize(state.players.find((player) => player.id === actor)!.deck!),
     15,
   )
+  assert.ok(!v6.legalActions(state, actor).some((action) => action.type === 'trash'), 'refilling to capacity does not reset ordinary retirement')
 
   // A full deck can use an already-earned spell trash to make room for a prize.
   state = dungeonRewardFixture(config)

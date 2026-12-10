@@ -1339,6 +1339,9 @@ export class PlumberRun implements ArcadeGameInstance {
   cameraY = 0
   private pipeRooms: PipeRoom[] = []
   private mazeRooms: StageDef['mazeRooms']
+  private mirrorHall: StageDef['mirrorHall']
+  mirrorTurns = 0
+  private mirrorFacing = 0
   fireflies: NonNullable<StageDef['fireflies']> = []
   /** Trail cells each swarm has flitted on to (0 while it hovers at home). */
   fireflySteps: number[] = []
@@ -2476,6 +2479,9 @@ export class PlumberRun implements ArcadeGameInstance {
       : null
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
+    this.mirrorHall = this.autopilot ? undefined : def.mirrorHall
+    this.mirrorTurns = 0
+    this.mirrorFacing = 0
     this.fermentDoors = def.fermentDoors === true
     this.lighthouseLens = def.lighthouseLens === true
     this.lensTurns = 0
@@ -4660,6 +4666,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.crackIce()
+    this.trackMirrorTurns(keys)
     this.trackHushFlips()
     this.driftCiderHaunts()
     if (keys.pressed.down && this.ground && !climbed) {
@@ -4748,6 +4755,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (
       this.goal &&
+      !this.mirrorHall &&
       Math.abs(this.goal.x - hero.x) < 16 &&
       hero.y + TALL > this.goal.y - 48 &&
       (!this.stage.space ||
@@ -5788,7 +5796,57 @@ export class PlumberRun implements ArcadeGameInstance {
     this.cameraY += (this.cameraTargetY() - this.cameraY) * 0.14
   }
 
+  get mirrorExitCol(): number | null {
+    const hall = this.mirrorHall
+    if (!hall) return null
+    return this.mirrorTurns % 2 === 0 ? hall.from + 4 : hall.to - 4
+  }
+
+  private trackMirrorTurns(keys: InputFrame) {
+    const hall = this.mirrorHall
+    if (!hall) return
+    const col = this.hero.x / TILE
+    if (col < hall.from || col >= hall.to + 1) {
+      this.mirrorFacing = 0
+      return
+    }
+    const move = Number(keys.held.right) - Number(keys.held.left)
+    if (!move) return
+    if (this.mirrorFacing && move !== this.mirrorFacing) {
+      this.mirrorTurns++
+      for (const ledge of hall.ledges) {
+        for (let col = ledge.from; col <= ledge.to; col++) {
+          this.setSolid(col, ledge.row, 0)
+          this.setSolid(hall.from + hall.to - col, ledge.row, 0)
+        }
+      }
+      for (const ledge of hall.ledges)
+        for (let col = ledge.from; col <= ledge.to; col++)
+          this.setSolid(
+            this.mirrorTurns % 2 === 0 ? col : hall.from + hall.to - col,
+            ledge.row,
+            SOLID_LEDGE,
+          )
+      playPlumberCue(this.sound, 'portal')
+    }
+    this.mirrorFacing = move
+  }
+
+  private tryMirrorExit(): boolean {
+    const hall = this.mirrorHall
+    if (!hall || Math.round(this.hero.y + TALL) !== hall.floor * TILE)
+      return false
+    for (const col of [hall.from + 4, hall.to - 4]) {
+      if (Math.abs(this.hero.x - (col + 0.5) * TILE) > 12) continue
+      if (col === this.mirrorExitCol) this.stageClear()
+      else this.sound.play('warn')
+      return true
+    }
+    return false
+  }
+
   private tryDoor() {
+    if (this.tryMirrorExit()) return
     if (this.tryParadeInterior()) return
     if (this.cottageRun) return this.tryCottagePipe()
     if (this.tryHushDoor()) return
@@ -12164,6 +12222,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.renderWildwater(g)
     this.renderCurrent(g)
     this.renderHushDoors(g)
+    this.renderMirrorHall(g)
     this.renderWinterHazards(g)
     this.renderFoes(g)
     if (this.rainBarrel) this.drawRainBarrel(g, this.rainBarrel)
@@ -12346,6 +12405,32 @@ export class PlumberRun implements ArcadeGameInstance {
     g.font = 'bold 11px system-ui'
     g.textAlign = 'left'
     g.fillText(this.scrollWarned ? '» MOVE RIGHT!' : '» KEEP PACE', 15, H - 15)
+  }
+
+  private renderMirrorHall(g: CanvasRenderingContext2D) {
+    const hall = this.mirrorHall
+    if (!hall) return
+    const floor = hall.floor * TILE
+    const center = ((hall.from + hall.to + 1) / 2) * TILE
+    this.text(g, 'MIRROR TICKET HALL', center, floor - 120, 13)
+    this.text(g, 'TURN TO CHANGE THE REFLECTION', center, floor - 102, 10)
+    for (const col of [hall.from + 4, hall.to - 4]) {
+      const x = (col + 0.5) * TILE
+      const live = col === this.mirrorExitCol
+      g.fillStyle = '#b1dfef'
+      g.fillRect(x - 15, floor - 56, 30, 56)
+      g.fillStyle = '#273b56'
+      g.fillRect(x - 12, floor - 53, 24, 50)
+      g.fillStyle = '#658aab'
+      g.fillRect(x - 9, floor - 50, 4, 42)
+      if (live) {
+        g.fillStyle = '#ffd883'
+        g.fillRect(x - 4, floor - 40, 12, 32)
+        g.fillStyle = '#273b56'
+        g.fillRect(x - 1, floor - 24, 3, 3)
+      }
+      this.text(g, live ? '↓ REFLECTED EXIT' : 'FALSE MIRROR', x, floor - 62, 9)
+    }
   }
 
   private renderHushDoors(g: CanvasRenderingContext2D) {
@@ -13844,6 +13929,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (
       this.goal &&
+      !this.mirrorHall &&
       !drawSprite(
         g,
         PLUMBER_ART.prop('goal-valve'),

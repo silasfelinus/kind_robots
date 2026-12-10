@@ -1,20 +1,9 @@
 // /utils/scripts/verifyConductorProgressParity.ts
 //
 // Guards the one invariant that keeps the workspace's Projects surface honest:
-// the progress percentage this repo computes must equal the one Conductor
-// computes for the same roadmap, including the finite-playtest 100% gate.
-//
-// Conductor's scripts/build_status.py::compute_progress falls back to the
-// task-completion ratio when milestones carry no signal. server/api/conductor/
-// projects.get.ts did not, so every project whose milestones were all left at
-// `not-started` — davinci, newsfeed, challenge-center, ecosystem-map,
-// engagement and global-ui, all 100% complete by task count — rendered as 0%
-// on the site while conductor's STATUS.md reported them finished. 16 of 43
-// tracked projects were wrong at the time this check was written.
-//
-// referenceProgress() below is a direct transcription of build_status.py. If
-// conductor's formula ever changes, change it here too and this check will
-// tell you which fixtures moved.
+// the progress percentage this repo computes must equal Conductor's
+// completed non-recurring, non-cancelled task ratio. Milestones describe scope,
+// not completed work. Handoff eligibility is separate from this metric.
 
 import {
   computeProgress,
@@ -34,48 +23,16 @@ function check(name: string, condition: boolean, detail = '') {
   }
 }
 
-// Transcription of conductor scripts/build_status.py::compute_progress.
-// Python rounds to 1 decimal; this endpoint rounds to a whole percent, so
-// parity is asserted to within half a point rather than exact equality.
+// Reference: Conductor project_progress_history.py::task_counts.
 function referenceProgress(
-  milestones: ConductorMilestone[],
+  _milestones: ConductorMilestone[],
   tasks: ConductorTask[],
 ): number {
-  const totalM = milestones.reduce((sum, m) => sum + m.weight, 0)
-  const doneM = milestones.reduce(
-    (sum, m) =>
-      sum +
-      m.weight *
-        (m.status === 'done' ? 1 : m.status === 'in-progress' ? 0.5 : 0),
-    0,
+  const counted = tasks.filter(
+    (task) => !task.recurring && task.status !== 'cancelled',
   )
-  const counted = tasks.filter((task) => task.status !== 'cancelled')
-  const doneT = counted.filter((task) => task.status === 'done').length
-  const raw =
-    totalM && doneM > 0
-      ? (doneM / totalM) * 100
-      : counted.length
-        ? (doneT / counted.length) * 100
-        : 0
-
-  const finite = tasks.filter(
-    (task) => !task.recurring && !task.playtestIteration,
-  )
-  if (!finite.length) return raw
-  const hasCompleted = finite.some((task) => task.status === 'done')
-  const pending = finite.some(
-    (task) =>
-      task.status !== 'done' &&
-      task.status !== 'cancelled' &&
-      !(
-        task.gateHuman &&
-        (task.gateReason === 'subjective-acceptance' ||
-          task.gateReason === 'publish' ||
-          (task.gateReason === 'creative-approval' &&
-            task.status === 'needs-human'))
-      ),
-  )
-  return pending || !hasCompleted ? Math.min(raw, 99) : 100
+  const done = counted.filter((task) => task.status === 'done').length
+  return counted.length ? (done / counted.length) * 100 : 0
 }
 
 // Each fixture is a real shape observed in conductor's projects/ tree.
@@ -139,11 +96,8 @@ tasks:
 `,
   },
   {
-    // Milestones carry signal, so the milestone formula wins and the task
-    // ratio must NOT override it — the fallback is a fallback, not a
-    // replacement.
-    name: 'informative milestones win over task ratio',
-    expected: 75,
+    name: 'milestones earn no credit for open tasks',
+    expected: 0,
     yaml: `project: milestone-driven
 kind: software
 
@@ -208,7 +162,7 @@ tasks:
   },
   {
     name: '100% milestone cannot hide an unbuilt art task',
-    expected: 99,
+    expected: 0,
     yaml: `project: game
 milestones:
   - id: m1
@@ -237,8 +191,8 @@ tasks:
 `,
   },
   {
-    name: 'subjective and publication verdicts do not block handoff',
-    expected: 100,
+    name: 'open verdicts count in roadmap completion, not handoff eligibility',
+    expected: 33.3,
     yaml: `project: game
 milestones:
   - id: m1
@@ -262,8 +216,8 @@ tasks:
 `,
   },
   {
-    name: 'unresolved security gate cannot be counted as playtest ready',
-    expected: 99,
+    name: 'unresolved security gate receives no completion credit',
+    expected: 50,
     yaml: `project: game
 milestones:
   - id: m1
@@ -282,8 +236,8 @@ tasks:
 `,
   },
   {
-    name: 'cancelled-only roadmap cannot masquerade as playtest ready',
-    expected: 99,
+    name: 'cancelled-only roadmap has no eligible tasks',
+    expected: 0,
     yaml: `project: cancelled
 milestones:
   - id: m1
@@ -297,11 +251,7 @@ tasks:
 `,
   },
   {
-    // Real shape from conductor's brainstorm roadmap. build_status.py's
-    // `m.get("weight", 10)` defaults only on an ABSENT key, so an explicit
-    // `weight: 0` contributes nothing and the task ratio takes over. A
-    // `Number(w) || 10` default silently turns that 0 into 10 and reports 50%.
-    name: 'explicit weight: 0 is honoured, not defaulted to 10',
+    name: 'zero milestone weight does not affect progress',
     expected: 0,
     yaml: `project: brainstorm
 kind: proposal
@@ -316,6 +266,28 @@ tasks:
     milestone: m1
     title: Generate this cycle's pitches
     status: ready
+`,
+  },
+  {
+    name: 'closed tasks only, excluding recurring and cancelled',
+    expected: 33.3,
+    yaml: `project: actual-progress
+milestones:
+  - id: m1
+    weight: 100
+    status: in-progress
+tasks:
+  - id: t-001
+    status: done
+  - id: t-002
+    status: review
+  - id: t-003
+    status: claimed
+  - id: t-004
+    status: done
+    recurring: true
+  - id: t-005
+    status: cancelled
 `,
   },
 ]
@@ -442,10 +414,30 @@ for (const fixture of fixtures) {
   )
   check(
     `  ↳ matches conductor build_status.py (${fixture.name})`,
-    Math.abs(actual - reference) <= 0.5,
+    Math.abs(actual - reference) <= 0.05000001,
     `endpoint ${actual}% vs conductor ${reference.toFixed(1)}%`,
   )
 }
+
+const textGeneration = parseRoadmapYaml(
+  'project: text-generation\n' +
+    'milestones:\n- id: m1\n  weight: 20\n  status: done\n' +
+    '- id: m2\n  weight: 80\n  status: in-progress\n' +
+    'tasks:\n' +
+    Array.from(
+      { length: 21 },
+      (_, index) =>
+        '- id: t-' +
+        index +
+        '\n  status: ' +
+        (index < 9 ? 'done' : 'waiting') +
+        '\n',
+    ).join(''),
+)
+check(
+  'Text Generation: 9 of 21 closed is 42.9%, not 60%',
+  computeProgress(textGeneration.milestones, textGeneration.tasks) === 42.9,
+)
 
 console.log('Roadmap parsing — shapes that used to truncate silently')
 

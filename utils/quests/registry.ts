@@ -11,6 +11,7 @@ import { TAROT_QUESTS } from './books/tarotStudio'
 import { SPACE_COUCH_QUESTS } from './books/gameOfCaptains'
 import { SUPERFAMOUS_QUESTS } from './books/superfamous'
 import { CHECKMATE_CHAOS_QUESTS } from './books/checkmateChaos'
+import { PLUMBER_QUESTS } from './books/savePlumber'
 import type { QuestBook } from './types'
 
 const books: QuestBook[] = [
@@ -22,6 +23,7 @@ const books: QuestBook[] = [
   SPACE_COUCH_QUESTS,
   DEEPHEART_QUESTS,
   SUPERFAMOUS_QUESTS,
+  PLUMBER_QUESTS,
 ]
 
 export const QUEST_BOOKS: Readonly<Record<string, QuestBook>> =

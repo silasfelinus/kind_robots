@@ -5,6 +5,7 @@ import type {
   InputFrame,
 } from '../types'
 import { emptyInput } from '../types'
+import { emptyQuestState, recordQuestMetric } from '../../quests/engine'
 import {
   BONEYARD_ART,
   DRYDOCK_ART,
@@ -1323,6 +1324,9 @@ export class PlumberRun implements ArcadeGameInstance {
   stride = 0
   landed = 0
   immune = 0
+  // Pip's reviewed atlas clips: ticks since a brake or a hit began, -1 when idle.
+  skidAge = -1
+  hurtAge = -1
   cooldown = 0
   swing = 0
   riding: Platform | null = null
@@ -1759,7 +1763,9 @@ export class PlumberRun implements ArcadeGameInstance {
       this.file.album.heroines.length > 0 ||
       this.file.album.endings.length > 0 ||
       (this.file.album.runs?.length ?? 0) > 0
-    return empty && !this.file.endlessBest && !hasSouvenirs ? null : this.file
+    return empty && !this.file.endlessBest && !hasSouvenirs && !this.file.quests
+      ? null
+      : this.file
   }
 
   private get slot(): PlumberSlot | null {
@@ -1821,6 +1827,21 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private get menuItems(): ('play' | 'endless')[] {
     return ['play', 'endless']
+  }
+
+  /** Credit only human campaign play, never the attract pilot or Maker. */
+  private recordQuest(metric: string, amount = 1) {
+    if (this.autopilot || this.customLevel || this.endless) return
+    const now = new Date()
+    this.file = {
+      ...this.file,
+      quests: recordQuestMetric(
+        this.file.quests ?? emptyQuestState(now),
+        metric,
+        amount,
+        now,
+      ),
+    }
   }
 
   /** Write the run into the active slot. */
@@ -4464,6 +4485,8 @@ export class PlumberRun implements ArcadeGameInstance {
       this.clearLensStair()
     this.updateHarvestWind()
     if (this.immune) this.immune--
+    this.hurtAge =
+      this.hurtAge >= 0 && this.hurtAge < 60 ? this.hurtAge + 1 : -1
     if (this.cooldown) this.cooldown--
     if (this.swing) this.swing--
     if (this.specialCooldown) this.specialCooldown--
@@ -4494,6 +4517,8 @@ export class PlumberRun implements ArcadeGameInstance {
     const top = runner ? this.runSpeed : this.running ? RUN_FAST : RUN
     // Her feet before this frame's fall (or climb); foes use it for stomps.
     let prevBottom = this.climbPrevBottom
+    const skidAge = this.skidAge
+    this.skidAge = -1
     if (swimming) {
       prevBottom = hero.y + TALL
       this.swim(keys, move)
@@ -4518,6 +4543,8 @@ export class PlumberRun implements ArcadeGameInstance {
         if (Math.abs(hero.vx) > CRAWL) hero.vx *= 0.95
         else hero.vx = move * CRAWL
       } else if (move) {
+        // A grounded reversal brakes before it turns; Pip's atlas shows it as a skid.
+        if (this.ground && hero.vx * move < -0.4) this.skidAge = skidAge + 1
         let next =
           hero.vx +
           move *
@@ -7628,6 +7655,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.wildwaterSpent = true
     if (!this.pearls.has(this.stage.code)) {
       this.pearls.add(this.stage.code)
+      this.recordQuest('pearl-found')
       this.score += 1000
       if (!this.customLevel && !this.endless) this.remember()
     }
@@ -7866,6 +7894,7 @@ export class PlumberRun implements ArcadeGameInstance {
       gear.y < hero.y + TALL + 10
     ) {
       gear.taken = true
+      this.recordQuest('gear-found')
       this.gears.add(this.stage.code)
       this.score += 1000
       this.gearFlash = 120
@@ -8161,6 +8190,7 @@ export class PlumberRun implements ArcadeGameInstance {
    * or won back from a thief.
    */
   private gainTokens(count: number): boolean {
+    this.recordQuest('token-gained', count)
     this.tokens += count
     if (this.tokens < 100) return false
     this.lives += Math.floor(this.tokens / 100)
@@ -9765,6 +9795,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.sendKeyHome()
     this.dropFruit()
     this.immune = 90
+    this.hurtAge = 0
     this.hero.vx = dir * 3.2
     this.hero.vy = -4.4
     this.ground = false
@@ -9894,6 +9925,9 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.cleared.push(this.stage.code)
+    this.recordQuest('course-clear')
+    if (exit === 'secret') this.recordQuest('secret-exit')
+    if (this.stageHits === 0) this.recordQuest('hitless-clear')
     if (!this.endless) {
       if (this.stageHits === 0) this.feat('full-hearts')
       if (this.stage.code === '1-1') {
@@ -15919,6 +15953,8 @@ export class PlumberRun implements ArcadeGameInstance {
           vy: this.hero.vy,
           landed: this.landed,
           climbStride: this.climbStride,
+          skid: this.skidAge,
+          hurt: this.hurtAge,
         },
         x,
         feet,

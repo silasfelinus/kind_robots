@@ -3,7 +3,7 @@
     <section
       class="sf-city-grid"
       :style="{ backgroundImage: artStore.cssImage('board') }"
-      aria-label="Seven city locations"
+      aria-label="Seven city locations and public villain scheme"
       :data-reduced-motion="reducedMotion"
       data-testid="superfamous-city-board"
     >
@@ -135,6 +135,28 @@
           </span>
         </button>
       </article>
+      <aside
+        v-if="scheme"
+        class="sf-city-location sf-city-scheme"
+        data-testid="superfamous-scheme-space"
+        aria-label="Public villain scheme, not a bidding location"
+      >
+        <img
+          v-if="artStore.src('event-scheme')"
+          :src="artStore.src('event-scheme') ?? undefined"
+          alt=""
+          class="sf-city-scene"
+        />
+        <div class="sf-city-select">
+          <span class="sf-city-heading"
+            >Grand Villain · {{ scheme.title }}</span
+          >
+          <span class="sf-city-footer">
+            <span>{{ scheme.scheme }}</span>
+            <span>Doom {{ scheme.pressure }} · No bid</span>
+          </span>
+        </div>
+      </aside>
     </section>
   </div>
 </template>
@@ -165,6 +187,10 @@ const props = defineProps<{
   psychicTokens?: readonly { id: SfActivityId; tokens: number }[]
   incidentLane?: SfActivityId
   overlays?: ReturnType<typeof sfVillainView>['overlays']
+  scheme?: Pick<
+    ReturnType<typeof sfVillainView>,
+    'title' | 'scheme' | 'pressure'
+  >
 }>()
 const emit = defineEmits<{ select: [id: SfActivityId] }>()
 const artStore = useSuperfamousArtStore()
@@ -191,6 +217,7 @@ const deckBack = (id: SfActivityId) =>
 onMounted(() => {
   artStore.load('board')
   artStore.load('cards')
+  if (props.scheme) artStore.load('events')
 })
 </script>
 
@@ -256,6 +283,20 @@ onMounted(() => {
   border: 1px solid #ad8b54;
   border-radius: 0.45rem;
   background: #241b35;
+}
+.sf-city-scheme {
+  border-color: #e3759c;
+}
+.sf-city-scheme .sf-city-select {
+  background: linear-gradient(
+    180deg,
+    rgb(35 9 31 / 0.94),
+    transparent 48%,
+    rgb(35 9 31 / 0.96)
+  );
+}
+.sf-city-scheme .sf-city-footer {
+  color: #ffd5e3;
 }
 .sf-city-location.is-selected {
   outline: 2px solid #ffe6a6;

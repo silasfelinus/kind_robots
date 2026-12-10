@@ -82,6 +82,7 @@
           :threats="threats"
           :seats="view.seats.length"
           :overlays="view.villain.overlays"
+          :scheme="view.villain"
           :incident-lane="view.villain.incident?.lane"
           :allocations="canBid ? allocations : (view.bids[match.seat] ?? [])"
           :selected="selected"

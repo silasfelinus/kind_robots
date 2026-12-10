@@ -8,6 +8,7 @@ import { CHESSWEEPER_KEYS } from '../chessweeper/accountSave'
 
 export const GHOST_SAVE_GAME = 'zuzu-ghost-trail'
 export const SHOWDOWN_PREFS_KEY = 'showdown-prefs'
+export const RAINBOW_LOOK_KEY = 'rainbow-look'
 export const CAMPAIGN_SLOT_COUNT = 3
 
 export function ghostSlotKey(slot: number): string | null {
@@ -129,6 +130,7 @@ export const CAMPAIGN_CLOUD_KEYS = [
   ...masteryKeys,
   ...preferenceKeys,
   SHOWDOWN_PREFS_KEY,
+  RAINBOW_LOOK_KEY,
   ...CHESSWEEPER_KEYS,
 ]
 
@@ -142,7 +144,7 @@ export function isRainbowHangarKey(key: string): boolean {
 
 export function campaignKeysFor(game: string): string[] {
   return game === RAINBOW_SAVE_GAME
-    ? [...rainbowKeys, ...hangarKeys]
+    ? [...rainbowKeys, ...hangarKeys, RAINBOW_LOOK_KEY]
     : game === GHOST_SAVE_GAME
       ? [...ghostKeys]
       : game === 'zuzu-showdown'

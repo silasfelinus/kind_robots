@@ -3,7 +3,7 @@
   "asset": "pip-motion.webp",
   "cell": 160,
   "cols": 12,
-  "rows": 12,
+  "rows": 13,
   "pivot": [80, 152],
   "clips": {
     "idle": {
@@ -40,10 +40,30 @@
       "fps": 16,
       "loop": true,
       "sourceImageIds": [287957, 287958]
+    },
+    "skid": {
+      "first": 135,
+      "count": 11,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [287808],
+      "sourceFrames": {
+        "287808": [6, 16]
+      }
+    },
+    "hurt": {
+      "first": 146,
+      "count": 9,
+      "fps": 16,
+      "loop": false,
+      "sourceImageIds": [287809],
+      "sourceFrames": {
+        "287809": [8, 16]
+      }
     }
   },
   "review": {
-    "note": "2026-12-08 conductor worker frame review: idle/run/jump/landing unchanged from 2026-12-07; climb now 287957+287958 (prop-free, alternating hand-over-hand, clean matte, no enclosed white); retired rope clip 279515 not used",
+    "note": "Claude agent 2026-12-10 PT: frame-reviewed all seven clips; idle/run/jump/landing/climb cells pixel-identical to the shipped atlas; skid 287808 frames 6-16 and hurt 287809 frames 8-16 on-model with clean matte",
     "omitted": []
   }
 }

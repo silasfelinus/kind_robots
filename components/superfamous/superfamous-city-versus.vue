@@ -237,6 +237,7 @@
           <superfamous-city-board
             :threats="city.match.threats"
             :overlays="cityView.villain.overlays"
+            :scheme="cityView.villain"
             :incident-lane="cityView.villain.incident?.lane"
             :seats="cityView.seats.length"
             :allocations="
@@ -324,6 +325,7 @@
           <superfamous-city-board
             :threats="city.match.threats"
             :overlays="cityView.villain.overlays"
+            :scheme="cityView.villain"
             :incident-lane="cityView.villain.incident?.lane"
             :seats="cityView.seats.length"
             :allocations="allocations"
@@ -565,6 +567,12 @@
               "
               @click="investTeam"
             >
+              <img
+                v-if="rolePortrait(legacyView.team.npc)"
+                :src="rolePortrait(legacyView.team.npc) ?? undefined"
+                alt=""
+                class="inline size-5 rounded-full object-cover"
+              />
               {{ legacyView.team.label }} ·
               {{ sfNpc(legacyView.team.npc).alias }}
               {{ legacyView.team.points }}/6 +

@@ -31,42 +31,42 @@ jobs:
             edition: 8
             policy: normal
             revision: balanced
-            seed: 1
-          - variant: finale-target-six
-            edition: 8
-            policy: normal
-            revision: balanced
-            seed: 1
-          - variant: finale-cap-four
-            edition: 8
-            policy: normal
-            revision: balanced
-            seed: 1
-          - variant: finale-cap-six
-            edition: 8
-            policy: normal
-            revision: balanced
-            seed: 1
-          - variant: finale-diminishing-four
-            edition: 8
-            policy: normal
-            revision: balanced
-            seed: 1
-          - variant: finale-diminishing-six
-            edition: 8
-            policy: normal
-            revision: balanced
-            seed: 1
+            seed: 10001
           - variant: finale-recent
             edition: 8
             policy: normal
             revision: balanced
-            seed: 1
-          - variant: finale-recent-four
+            seed: 10001
+          - variant: finale-diminishing-four
             edition: 8
             policy: normal
             revision: balanced
-            seed: 1
+            seed: 10001
+          - variant: baseline
+            edition: 8
+            policy: mixed
+            revision: balanced
+            seed: 10001
+          - variant: finale-recent
+            edition: 8
+            policy: mixed
+            revision: balanced
+            seed: 10001
+          - variant: finale-diminishing-four
+            edition: 8
+            policy: mixed
+            revision: balanced
+            seed: 10001
+          - variant: baseline
+            edition: 8
+            policy: hard
+            revision: balanced
+            seed: 10001
+          - variant: finale-recent
+            edition: 8
+            policy: hard
+            revision: balanced
+            seed: 10001
     steps:
       - uses: actions/checkout@v4
         with:

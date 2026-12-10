@@ -29,7 +29,7 @@ import {
 } from './locations'
 import { sfStarterDeal, sfHandCandidates } from './starter'
 
-export type SfSimulationPolicy = 'experiment' | SfCpuDifficulty
+export type SfSimulationPolicy = 'experiment' | 'mixed' | SfCpuDifficulty
 
 export const SF_BOT_STYLES = [
   'specialist',
@@ -261,10 +261,12 @@ export function sfRunExperiment(
     !Number.isSafeInteger(startSeed + games - 1) ||
     ![2, 3, 4].includes(seats) ||
     ![1, 2, 3, 4, 5, 6, 7, 8].includes(edition) ||
-    (policy !== 'experiment' && !SF_CPU_DIFFICULTIES.includes(policy)) ||
+    (policy !== 'experiment' && policy !== 'mixed' && !SF_CPU_DIFFICULTIES.includes(policy)) ||
     !['original', 'tuned', 'competitive', 'balanced'].includes(revision)
   )
     throw new Error('Invalid experiment configuration')
+  const difficultyAppearances = counter(SF_CPU_DIFFICULTIES)
+  const difficultyWins = counter(SF_CPU_DIFFICULTIES)
   const appearances = counter(SF_BOT_STYLES)
   const wins = counter(SF_BOT_STYLES)
   const formTwo = counter(SF_BOT_STYLES)
@@ -325,10 +327,6 @@ export function sfRunExperiment(
   const add = (counts: Record<string, number>, id: string) => {
     counts[id] = (counts[id] ?? 0) + 1
   }
-  const decide = (view: SfCityView, seat: number, style: SfBotStyle) =>
-    policy === 'experiment'
-      ? sfExperimentCommand(view, seat, style)
-      : sfLiveOpponentCommand(view, seat, style, policy, revision)
   for (let index = 0; index < games; index += 1) {
     const seed = startSeed + index
     // Rotate the omitted style, then rotate seats independently each block
@@ -340,6 +338,14 @@ export function sfRunExperiment(
           (index + seat + Math.floor(index / 5)) % SF_BOT_STYLES.length
         ]!,
     )
+    // Rotate difficulty independently of the five-style rotation, including
+    // the extra difficulty at four seats and omitted difficulty at two seats.
+    const difficulties = Array.from({ length: seats }, (_, seat) => policy === 'mixed' ? SF_CPU_DIFFICULTIES[(index + seat) % SF_CPU_DIFFICULTIES.length]! : policy === 'experiment' ? null : policy)
+    for (const difficulty of difficulties) if (difficulty) difficultyAppearances[difficulty] += 1
+    const decide = (view: SfCityView, seat: number, style: SfBotStyle) => {
+      const difficulty = difficulties[seat]
+      return difficulty ? sfLiveOpponentCommand(view, seat, style, difficulty, revision) : sfExperimentCommand(view, seat, style)
+    }
     for (const style of styles) appearances[style] += 1
     const players = sfStarterDeal(seed, seats).map((hand, seat) => {
       const options = sfHandCandidates(hand)
@@ -502,6 +508,8 @@ export function sfRunExperiment(
       throw new Error('Missing finale: ' + seed)
     const winner = sfCityView(game, null).standings[0]!.seat
     wins[styles[winner]!] += 1
+    const winnerDifficulty = difficulties[winner]
+    if (winnerDifficulty) difficultyWins[winnerDifficulty] += 1
     const best = game.match.seats[winner]!
     alignment[best.alignment] += 1
     const high = Math.max(...Object.values(best.stats))
@@ -547,6 +555,8 @@ export function sfRunExperiment(
     gearRedeemed,
     appearances,
     wins,
+    difficultyAppearances,
+    difficultyWins,
     formTwo,
     formThree,
     alignment,
@@ -631,6 +641,7 @@ export function sfExperimentSummary(
       : null
   return {
     style,
+    difficulty: SF_CPU_DIFFICULTIES.map((id) => ({ id, appearances: result.difficultyAppearances[id], wins: result.difficultyWins[id], participationWinRate: ratio(result.difficultyWins[id], result.difficultyAppearances[id]) })),
     alignment,
     attribute,
     showdown,

@@ -420,3 +420,13 @@ for (const variant of SF_EXPERIMENT_VARIANTS) {
   assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 7).edition, 7)
   assert.equal(sfRunExperiment(2, 4, variant.rules, 101, 8).edition, 8)
 }
+
+// Actual mixed-difficulty matches, not a comparison of separate homogeneous tables.
+for (const seats of [2, 3, 4] as const) {
+  const sample = sfRunExperiment(15, seats, { finaleAccounting: 'recent' }, 10001, 8, 'mixed')
+  assert.deepEqual(sample, sfRunExperiment(15, seats, { finaleAccounting: 'recent' }, 10001, 8, 'mixed'))
+  assert.deepEqual(Object.values(sample.difficultyAppearances), [5 * seats, 5 * seats, 5 * seats])
+  assert.equal(Object.values(sample.difficultyWins).reduce((sum, n) => sum + n, 0), 15)
+  assert.ok(sfExperimentSummary(sample).difficulty.every((entry) => entry.participationWinRate !== null))
+}
+console.log('Superfamous deterministic mixed-difficulty exposure and wins: OK')

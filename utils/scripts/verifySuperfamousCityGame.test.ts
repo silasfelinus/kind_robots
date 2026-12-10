@@ -1173,11 +1173,28 @@ console.log(
 
 // Older saves and Legacy v1 remain on their original scoring. Newly created
 // Standard/online city journals select edition nine at their creation boundary.
-const scoringOld = sfNewCityGame(712, ['alien-fire', 'magic-air'], undefined, {}, 8)
-const scoringNew = sfNewCityGame(712, ['alien-fire', 'magic-air'], undefined, {}, 9)
+const scoringOld = sfNewCityGame(
+  712,
+  ['alien-fire', 'magic-air'],
+  undefined,
+  {},
+  8,
+)
+const scoringNew = sfNewCityGame(
+  712,
+  ['alien-fire', 'magic-air'],
+  undefined,
+  {},
+  9,
+)
 assert.equal(scoringOld.match.rules.finaleAccounting, undefined)
 assert.equal(scoringNew.match.rules.finaleAccounting, 'recent')
 assert.equal(sfCityView(scoringOld, null).villain.recentContribution, undefined)
-assert.deepEqual(sfCityView(scoringNew, null).villain.recentContribution, [0, 0])
+assert.deepEqual(
+  sfCityView(scoringNew, null).villain.recentContribution,
+  [0, 0],
+)
 assert.equal(sfCityView(scoringNew, null).villain.recentTarget, 4)
-console.log('Superfamous edition-nine scoring with historical edition preservation: OK')
+console.log(
+  'Superfamous edition-nine scoring with historical edition preservation: OK',
+)

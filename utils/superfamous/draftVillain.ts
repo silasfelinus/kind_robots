@@ -339,7 +339,8 @@ export function sfVillainView(state: SfVillainState) {
     ...(state.recentContribution
       ? {
           recentContribution: [...state.recentContribution],
-          recentTarget: state.contribution.length * (2 + Math.floor(state.pressure / 2)),
+          recentTarget:
+            state.contribution.length * (2 + Math.floor(state.pressure / 2)),
         }
       : {}),
     incident: state.incident ? { ...state.incident } : null,

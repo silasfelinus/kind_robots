@@ -139,18 +139,6 @@
         game="emperor-of-dust"
         class="eod-splash-panel w-full max-w-md rounded-2xl bg-base-300/95"
       />
-      <div
-        v-if="edictsOpen"
-        id="eod-edicts"
-        class="eod-splash-panel kr-scroll max-h-[45vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-base-300/95 p-1 text-left"
-      >
-        <p class="px-3 pt-2 text-xs opacity-80">
-          The crown's standing edicts: today's, this week's and those that wait
-          for any reign. They are not the fortress quests your parties ride out
-          on.
-        </p>
-        <kr-quest-board game="emperor-of-dust" heading="Royal Edicts" />
-      </div>
       <p
         v-if="court.legacy.endings.length"
         class="max-w-md text-xs text-warning/90"
@@ -162,6 +150,33 @@
           ready ? 'The court remembers every reign.' : 'The dust is settling…'
         }}
       </p>
+    </div>
+    <div
+      v-if="edictsOpen"
+      id="eod-edicts"
+      class="absolute inset-3 z-20 mx-auto flex max-w-lg flex-col rounded-2xl border border-warning/40 bg-base-300 p-2 text-left shadow-2xl backdrop-blur sm:inset-y-8"
+      role="dialog"
+      aria-label="Royal Edicts"
+      @keydown.esc="edictsOpen = false"
+    >
+      <div class="flex items-start gap-2 px-2 pt-1">
+        <p class="flex-1 text-xs opacity-80">
+          The crown's standing edicts: today's, this week's and those that wait
+          for any reign. They are not the fortress quests your parties ride out
+          on.
+        </p>
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          data-testid="emperor-edicts-close"
+          @click="edictsOpen = false"
+        >
+          <Icon name="kind-icon:close" class="size-4" /> Close
+        </button>
+      </div>
+      <div class="kr-scroll mt-1 min-h-0 flex-1 overflow-y-auto">
+        <kr-quest-board game="emperor-of-dust" heading="Royal Edicts" />
+      </div>
     </div>
   </section>
 </template>

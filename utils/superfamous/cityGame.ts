@@ -272,6 +272,7 @@ export function sfCityResolve(game: SfCityGame): boolean {
       match.round,
       match.outcomes,
       match.rules.persistentDoom,
+      match.rules.finaleAccounting,
     )
   )
     throw new Error('Villain round out of sync')
@@ -303,7 +304,11 @@ export function sfCityAdvance(game: SfCityGame): boolean {
   sfResetPsychicRound(game.psychic)
   sfAdvanceRelationships(game.match, game.relationships)
   if (game.match.phase === 'done') {
-    const finale = sfVillainFinale(game.villain, game.match.rules.finaleTarget)
+    const finale = sfVillainFinale(
+      game.villain,
+      game.match.rules.finaleTarget,
+      game.match.rules.finaleAccounting,
+    )
     if (!finale) throw new Error('Finale is missing')
     game.finale = finale
     for (const [seat, bonus] of finale.bonus.entries())
@@ -410,6 +415,7 @@ export function sfCityCommand(
           seat,
           cmd.choice,
           match.rules.persistentDoom,
+          match.rules.finaleAccounting,
         )
         if (!result) return false
         staged.renown += result.renown

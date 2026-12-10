@@ -5,6 +5,8 @@ import prisma from '../../../utils/prisma'
 import { requireApiUser } from '../../../utils/authGuard'
 import { awardKarma } from '../../../utils/karma'
 import { applyMana } from '../../../utils/mana'
+import { earnedChaosAchievement, isChaosAchievement } from '../../../../utils/checkmateChaos/achievementProjection'
+import { readClaimedCollectionAwards } from '../../../utils/checkmateChaosCollection'
 
 const ACHIEVEMENT_MANA_REWARD = 1
 
@@ -77,6 +79,7 @@ export default defineEventHandler(async (event) => {
             select: {
               karma: true,
               label: true,
+              triggerCode: true,
             },
           },
         },
@@ -96,6 +99,17 @@ export default defineEventHandler(async (event) => {
         })
       }
 
+      if (
+        isConfirmed &&
+        isChaosAchievement(existingRecord.Achievement.triggerCode)
+      ) {
+        const claimed = await readClaimedCollectionAwards(
+          tx.arcadeCabinetSave,
+          existingRecord.userId,
+        )
+        if (!earnedChaosAchievement(existingRecord.Achievement.triggerCode, claimed))
+          throw createError({ statusCode: 403, message: 'Collection award not earned.' })
+      }
       const data = await tx.achievementRecord.update({
         where: { id: recordId },
         data: { isConfirmed },

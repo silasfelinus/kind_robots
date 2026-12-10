@@ -29,7 +29,7 @@ export interface CardInstance {
   id: string
   family: string
   tier: CardTier
-  /** Permanent bonus earned by defeating a ripened v6 monster. */
+  /** Permanent bonus on a ripened v6 trophy or newly purchased v6 gear. */
   renownBonus?: number
 }
 export type Zone = 'draw' | 'hand' | 'played' | 'discard' | 'removed'
@@ -197,7 +197,9 @@ export function deckEngine(
           !families.has(card.family) ||
           ![1, 2, 3].includes(card.tier) ||
           (card.renownBonus !== undefined &&
-            (families.get(card.family)?.kind !== 'trophy' ||
+            (!['trophy', 'equipment'].includes(
+              families.get(card.family)?.kind ?? '',
+            ) ||
               !Number.isInteger(card.renownBonus) ||
               card.renownBonus < 0 ||
               card.renownBonus > 2))

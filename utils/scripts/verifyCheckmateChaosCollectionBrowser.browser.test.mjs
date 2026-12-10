@@ -333,7 +333,7 @@ try {
       await quests.getByRole('button', { name: /^weekly$/i }).click()
       assert.equal(await quests.locator('article').count(), 3)
       await quests.getByRole('button', { name: /^evergreen$/i }).click()
-      assert.equal(await quests.locator('article').count(), 5)
+      assert.equal(await quests.locator('article').count(), 8)
       await page.getByRole('button', { name: 'Packs', exact: true }).click()
       assert.equal(await reveal.locator('article').count(), 5)
       await page.evaluate(() => window.__switch(22))

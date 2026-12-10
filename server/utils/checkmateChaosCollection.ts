@@ -4,6 +4,7 @@ import {
   claimQuest,
   readQuestState,
   recordQuestMetric,
+  recordEvergreenReceipt,
 } from '../../utils/quests/engine'
 import type { QuestState } from '../../utils/quests/types'
 import {
@@ -209,6 +210,16 @@ export async function loadCollection(table: AccountSaveTable, userId: number) {
   return decode(row.payload, row.revision)
 }
 
+// Read-only: global achievement checks must never initialize a wallet.
+export async function readClaimedCollectionAwards(
+  table: AccountSaveTable,
+  userId: number,
+): Promise<CollectionAwardId[]> {
+  if (!Number.isSafeInteger(userId) || userId <= 0 || userId === 10) return []
+  const row = await readAccountSave(table, userId, COLLECTION_SLUG)
+  return row ? decode(row.payload, row.revision).claimedAwards : []
+}
+
 export function collectionView(account: AccountCollection, now = new Date()) {
   return {
     state: account.state,
@@ -216,6 +227,40 @@ export function collectionView(account: AccountCollection, now = new Date()) {
     claimedAwards: account.claimedAwards,
     quests: collectionQuestBoard(readQuestState(account.quests, now), now),
   }
+}
+
+// Persist match credit in the same revisioned wallet as quest rewards.
+export async function creditOnlineChaosQuests(
+  table: AccountSaveTable,
+  userId: number,
+  credit: { receipt: string; metrics: string[] },
+  now = new Date(),
+) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const account = await loadCollection(table, userId)
+    const current = readQuestState(account.quests, now)
+    const quests = recordEvergreenReceipt(
+      current,
+      credit.receipt,
+      credit.metrics,
+      now,
+    )
+    if (quests === current) return false
+    const next = {
+      ...account,
+      quests,
+      state: { ...account.state, revision: account.state.revision + 1 },
+    }
+    const saved = await writeAccountSave(
+      table,
+      userId,
+      COLLECTION_SLUG,
+      JSON.stringify(next),
+      account.state.revision,
+    )
+    if (saved.ok) return true
+  }
+  return false
 }
 
 export async function executeCollectionCommand(

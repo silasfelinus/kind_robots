@@ -24,6 +24,7 @@ import {
 } from './doomEvents'
 
 export type SfVillainChoice = 'foil' | 'hijack'
+export type SfFinaleAccounting = 'cap-six' | 'diminishing' | 'recent'
 export type { SfSchemeId } from './deck'
 
 export interface SfVillainOverlay {
@@ -62,6 +63,7 @@ export interface SfVillainState {
   round: number
   pressure: number
   contribution: number[]
+  recentContribution?: number[]
   crewPool: SignaturePowerId[]
   overlays: Partial<Record<SfActivityId, SfVillainOverlay>>
   offers: SfVillainOffer[]
@@ -172,6 +174,7 @@ export function sfRecordVillainRound(
   round: number,
   outcomes: readonly SfActivityOutcome[],
   persistentDoom = false,
+  accounting?: SfFinaleAccounting,
 ): boolean {
   if (
     round !== state.round + 1 ||
@@ -191,11 +194,21 @@ export function sfRecordVillainRound(
     return false
   state.round = round
   state.offers = []
+  if (accounting === 'recent')
+    state.recentContribution = (
+      state.recentContribution ?? state.contribution.map(() => 0)
+    ).map((points) => Math.max(0, points - 1))
   let cleared = 0
   for (const outcome of outcomes) {
     for (const grant of outcome.grants) {
       cleared += grant.cleared
       state.contribution[grant.seat]! += grant.cleared
+      if (
+        accounting === 'recent' &&
+        state.recentContribution &&
+        grant.cleared > 0
+      )
+        state.recentContribution[grant.seat]! += 1
       if (outcome.id === 'villain' && grant.draw === 'villain')
         state.offers.push({ round, seat: grant.seat, choice: null })
     }
@@ -249,6 +262,7 @@ export function sfChooseVillainReward(
   seat: number,
   choice: SfVillainChoice,
   persistentDoom = false,
+  accounting?: SfFinaleAccounting,
 ): { renown: number; morality: number } | null {
   if (choice !== 'foil' && choice !== 'hijack') return null
   const offer = state.offers.find(
@@ -257,6 +271,8 @@ export function sfChooseVillainReward(
   if (!offer) return null
   offer.choice = choice
   state.contribution[seat]! += 2
+  if (accounting === 'recent' && state.recentContribution && choice === 'foil')
+    state.recentContribution[seat]! += 2
   state.pressure = Math.max(
     0,
     state.pressure - (persistentDoom && choice === 'hijack' ? 0 : 1),
@@ -277,18 +293,30 @@ export interface SfVillainFinale {
 export function sfVillainFinale(
   state: SfVillainState,
   baseTarget = 2,
+  accounting?: SfFinaleAccounting,
 ): SfVillainFinale | null {
   if (state.round !== 8 || state.offers.some((offer) => offer.choice === null))
     return null
   const threshold =
     state.contribution.length * (baseTarget + Math.floor(state.pressure / 2))
-  const total = state.contribution.reduce((sum, points) => sum + points, 0)
+  // Keep career/achievement contribution intact; only finale credit changes.
+  const credit =
+    accounting === 'recent'
+      ? (state.recentContribution ?? state.contribution.map(() => 0))
+      : state.contribution.map((points) =>
+          accounting === 'cap-six'
+            ? Math.min(6, points)
+            : accounting === 'diminishing'
+              ? Math.floor(2 * Math.sqrt(points))
+              : points,
+        )
+  const total = credit.reduce((sum, points) => sum + points, 0)
   const stopped = total >= threshold
   return {
     stopped,
     threshold,
     total,
-    bonus: state.contribution.map((points) =>
+    bonus: credit.map((points) =>
       stopped && points > 0 ? Math.min(5, 1 + Math.floor(points / 2)) : 0,
     ),
     villainFirst: !stopped,

@@ -67,6 +67,27 @@ export const SF_EXPERIMENT_VARIANTS = [
   { id: 'finale-target-four', rules: { finaleTarget: 4 } },
   { id: 'finale-target-six', rules: { finaleTarget: 6 } },
   {
+    id: 'finale-cap-four',
+    rules: { finaleAccounting: 'cap-six', finaleTarget: 4 },
+  },
+  {
+    id: 'finale-cap-six',
+    rules: { finaleAccounting: 'cap-six', finaleTarget: 6 },
+  },
+  {
+    id: 'finale-diminishing-four',
+    rules: { finaleAccounting: 'diminishing', finaleTarget: 4 },
+  },
+  {
+    id: 'finale-diminishing-six',
+    rules: { finaleAccounting: 'diminishing', finaleTarget: 6 },
+  },
+  { id: 'finale-recent', rules: { finaleAccounting: 'recent' } },
+  {
+    id: 'finale-recent-four',
+    rules: { finaleAccounting: 'recent', finaleTarget: 4 },
+  },
+  {
     id: 'growth-and-training-fame',
     rules: { earnedGrowth: true, trainingFame: true },
   },
@@ -280,6 +301,7 @@ export function sfRunExperiment(
   let comebackWins = 0
   let villainWins = 0
   let finaleContribution = 0
+  let careerContribution = 0
   let finaleThreshold = 0
   const finalPressure = Array.from({ length: 9 }, () => 0)
   let emptyRounds = 0
@@ -488,6 +510,10 @@ export function sfRunExperiment(
     if (!leaders.includes(winner)) comebackWins += 1
     if (game.finale.villainFirst) villainWins += 1
     finaleContribution += game.finale.total
+    careerContribution += game.villain.contribution.reduce(
+      (sum, n) => sum + n,
+      0,
+    )
     finaleThreshold += game.finale.threshold
     finalPressure[game.villain.pressure]! += 1
     for (let seat = 0; seat < seats; seat += 1) {
@@ -531,6 +557,7 @@ export function sfRunExperiment(
     comebackWins,
     villainWins,
     finaleContribution,
+    careerContribution,
     finaleThreshold,
     finalPressure,
     emptyRounds,

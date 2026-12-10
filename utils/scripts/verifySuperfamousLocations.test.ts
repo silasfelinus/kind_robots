@@ -760,3 +760,42 @@ for (const seats of [2, 3, 4] as const) {
   }
 }
 console.log('Superfamous fixed threat pool distribution and rotating ties: OK')
+
+// These headless options deliberately do not mutate career contribution.
+const accountingFixture = sfNewVillain(4, players.slice(0, 4), () => 0.5)
+accountingFixture.round = 8
+accountingFixture.contribution = [16, 9, 4, 1]
+accountingFixture.recentContribution = [3, 1, 0, 0]
+assert.equal(sfVillainFinale(accountingFixture)?.total, 30)
+assert.equal(sfVillainFinale(accountingFixture, 4, 'cap-six')?.total, 17)
+assert.equal(sfVillainFinale(accountingFixture, 4, 'diminishing')?.total, 20)
+assert.equal(sfVillainFinale(accountingFixture, 2, 'recent')?.total, 4)
+assert.equal(
+  sfVillainFinale(accountingFixture, 2, 'recent')?.villainFirst,
+  true,
+)
+assert.deepEqual(accountingFixture.contribution, [16, 9, 4, 1])
+assert.deepEqual(accountingFixture.recentContribution, [3, 1, 0, 0])
+const recentFixture = sfNewVillain(2, players.slice(0, 2), () => 0.5)
+recentFixture.recentContribution = [3, 0]
+const recentBoard = sfResolveActivityBoard(
+  sfEmptyThreatBoard(),
+  2,
+  { villain: [entry(0)] },
+  (_lane, bid) => score(bid),
+  first,
+)
+assert.ok(
+  sfRecordVillainRound(recentFixture, 1, recentBoard.outcomes, false, 'recent'),
+)
+assert.deepEqual(recentFixture.recentContribution, [2, 0])
+assert.ok(sfChooseVillainReward(recentFixture, 0, 'hijack', false, 'recent'))
+assert.deepEqual(recentFixture.recentContribution, [2, 0])
+assert.equal(recentFixture.contribution[0], 2)
+assert.ok(
+  sfRecordVillainRound(recentFixture, 2, recentBoard.outcomes, false, 'recent'),
+)
+assert.ok(sfChooseVillainReward(recentFixture, 0, 'foil', false, 'recent'))
+assert.deepEqual(recentFixture.recentContribution, [3, 0])
+assert.equal(recentFixture.contribution[0], 4)
+console.log('Superfamous capped, diminishing and recent finale accounting: OK')

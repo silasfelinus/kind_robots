@@ -5,6 +5,7 @@ import { RADIO_SONGS } from './songs'
 import { BIG_TOP_EXPANSION } from './big-top-expansion'
 import { KSLM_EXPANSION } from './kslm-expansion'
 import { LEDGER_EXPANSION } from './ledger-expansion'
+import { UNDERTOW_EXPANSION } from './undertow-expansion'
 
 export const RADIO_SEEDS: RadioEntrySeed[] = [
   ...RADIO_SONGS,
@@ -12,4 +13,5 @@ export const RADIO_SEEDS: RadioEntrySeed[] = [
   ...KSLM_EXPANSION,
   ...BIG_TOP_EXPANSION,
   ...LEDGER_EXPANSION,
+  ...UNDERTOW_EXPANSION,
 ]

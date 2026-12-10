@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { onlineChaosQuestCredit } from '../../server/utils/checkmateChaosQuestCredit'
 import {
   ONLINE_DRAFT_RULES,
   ONLINE_COMPACT_DRAFT_RULES,
@@ -401,6 +402,7 @@ async function verify() {
     /not-ready/,
   )
   const record = rows.get(id)!.match
+  assert.equal(onlineChaosQuestCredit(record, 21, resolve), null)
   assert.deepEqual(record.agreedDraw, {
     revision: 1,
     offeredBy: 'seat-1',
@@ -509,6 +511,48 @@ async function verify() {
       1,
     )
   }
+  // Real Fool's Mate, with the standard board's 0x88 squares.
+  const mateId = 'quest-fools-mate'
+  await agreements.create(mateId, classic.game, 21, [22], 77)
+  await agreements.accept(mateId, 22)
+  await agreements.start(mateId, 21)
+  for (const [index, [from, to]] of [
+    [101, 85],
+    [20, 52],
+    [102, 70],
+    [3, 71],
+  ].entries()) {
+    const actor = index % 2 === 0 ? 21 : 22
+    const view = await agreements.get(mateId, actor)
+    const action = view.legalActions.find((value) => {
+      const command = value as {
+        kind?: string
+        turn?: { move?: { from: number; to: number } }
+      }
+      return (
+        command.kind === 'turn' &&
+        command.turn?.move?.from === from &&
+        command.turn?.move?.to === to
+      )
+    })
+    assert.ok(action)
+    await agreements.command(mateId, actor, {
+      expectedRevision: view.revision,
+      requestId: 'mate-' + index,
+      command: action,
+    })
+  }
+  const terminalMatch = rows.get(mateId)!.match
+  assert.equal(terminalMatch.status, 'finished')
+  assert.deepEqual(onlineChaosQuestCredit(terminalMatch, 22, resolve), {
+    receipt: 'online:' + mateId,
+    metrics: ['online-match-completed', 'online-checkmate'],
+  })
+  assert.deepEqual(
+    onlineChaosQuestCredit(terminalMatch, 21, resolve)?.metrics,
+    ['online-match-completed'],
+  )
+  assert.equal(onlineChaosQuestCredit(terminalMatch, 23, resolve), null)
   console.log(
     'Checkmate Chaos online drafts: invite, private picks, CAS, replay, battle and CPU.',
   )

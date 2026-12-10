@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict'
+import {
+  chaosAwardCode,
+  earnedChaosAchievement,
+  isChaosAchievement,
+} from '../checkmateChaos/achievementProjection'
 import { STARTER_DECKS, isLegalDeck } from '../checkmateChaos/cards'
 import {
   COLLECTION_SLUG,
@@ -6,6 +11,8 @@ import {
   collectionView,
   loadCollection,
   parseCollectionRequest,
+  readClaimedCollectionAwards,
+  creditOnlineChaosQuests,
 } from '../../server/utils/checkmateChaosCollection'
 import type {
   AccountSaveTable,
@@ -49,6 +56,20 @@ const table: AccountSaveTable = {
 }
 
 async function verifyIsolationAndRaces() {
+  assert.deepEqual(await readClaimedCollectionAwards(table, 999), [])
+  assert.equal(rows.has(key(999, COLLECTION_SLUG)), false)
+  assert.deepEqual(await readClaimedCollectionAwards(table, 10), [])
+  assert.equal(isChaosAchievement('checkmate-chaos-forged'), true)
+  assert.equal(isChaosAchievement('unrelated'), false)
+  assert.equal(earnedChaosAchievement(chaosAwardCode('collector'), []), false)
+  assert.equal(
+    earnedChaosAchievement('checkmate-chaos-forged', ['collector']),
+    false,
+  )
+  assert.equal(
+    earnedChaosAchievement(chaosAwardCode('collector'), ['collector']),
+    true,
+  )
   const firstUser = 31
   const secondUser = 32
   const firstPack = parseCollectionRequest({
@@ -165,7 +186,7 @@ async function verifyQuests() {
       command: { kind: 'claim-quest', questId, period, coins: 100000 },
     })
   const initial = await loadCollection(table, user)
-  assert.equal(collectionView(initial, now).quests.length, 11)
+  assert.equal(collectionView(initial, now).quests.length, 14)
   await assert.rejects(
     executeCollectionCommand(
       table,
@@ -431,6 +452,7 @@ async function verify() {
   )
   await verifyIsolationAndRaces()
   await verifyQuests()
+  await verifyOnlineCredit()
   const seats = { 1: 21, [-1]: 22 } as const
   const savedSelection = { kind: 'saved', id: 'starter' }
   assert.deepEqual(
@@ -504,3 +526,61 @@ verify().catch((error) => {
   console.error(error)
   process.exitCode = 1
 })
+
+async function verifyOnlineCredit() {
+  const user = 197
+  const now = new Date('2026-12-10T20:00:00Z')
+  const credit = {
+    receipt: 'online:verified-1',
+    metrics: ['online-match-completed', 'online-checkmate'],
+  }
+  const race = await Promise.all([
+    creditOnlineChaosQuests(table, user, credit, now),
+    creditOnlineChaosQuests(table, user, credit, now),
+  ])
+  assert.equal(race.filter(Boolean).length, 1)
+  const account = await loadCollection(table, user)
+  const view = collectionView(account, now)
+  assert.equal(
+    view.quests.find((row) => row.quest.id === 'ever-online-mate')?.complete,
+    true,
+  )
+  assert.equal(
+    view.quests.find((row) => row.quest.id === 'ever-online-five')?.progress,
+    1,
+  )
+  assert.equal(view.state.coins, 100)
+  assert.equal(view.state.revision, 1)
+  const reward = await executeCollectionCommand(
+    table,
+    user,
+    parseCollectionRequest({
+      requestId: 'online-reward',
+      expectedRevision: 1,
+      command: {
+        kind: 'claim-quest',
+        questId: 'ever-online-mate',
+        period: 'evergreen',
+      },
+    }),
+    () => 0,
+    now,
+  )
+  assert.equal(reward.state.coins, 140)
+  assert.equal(
+    await creditOnlineChaosQuests(
+      table,
+      user,
+      credit,
+      new Date('2026-12-11T20:00:00Z'),
+    ),
+    false,
+  )
+  assert.equal((await loadCollection(table, user)).state.revision, 2)
+  assert.equal(
+    collectionView(await loadCollection(table, user + 1), now).quests.find(
+      (row) => row.quest.id === 'ever-online-mate',
+    )?.complete,
+    false,
+  )
+}

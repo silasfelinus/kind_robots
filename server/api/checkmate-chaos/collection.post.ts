@@ -2,6 +2,7 @@ import { createError, defineEventHandler, readBody, setHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
+import { reconcileChaosAchievementRecords } from '~/server/utils/checkmateChaosAchievementRecords'
 import {
   executeCollectionCommand,
   parseCollectionRequest,
@@ -22,6 +23,7 @@ export default defineEventHandler(async (event) => {
       user.id,
       parseCollectionRequest(await readBody(event)),
     )
+    if (data.claimedAwards.length) await reconcileChaosAchievementRecords(user)
     return { success: true, data }
   } catch (error) {
     const failure = errorHandler(error)

@@ -19,9 +19,9 @@
         <img
           v-if="tutorialImage"
           :src="tutorialImage"
-          @error="chaosArt.fail"
           :alt="`${pageTutorial.title} tutorial illustration`"
           class="block h-auto w-full"
+          @error="chaosArt.fail"
         />
 
         <div

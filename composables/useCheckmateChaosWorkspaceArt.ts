@@ -1,10 +1,8 @@
 import { reactive, watch, onMounted } from 'vue'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { useUserStore } from '~/stores/userStore'
-import {
-  CHAOS_WORKSPACE_ART,
-  chaosWorkspaceSource,
-} from '~/utils/checkmateChaos/workspaceArt'
+import type { CHAOS_WORKSPACE_ART } from '~/utils/checkmateChaos/workspaceArt'
+import { chaosWorkspaceSource } from '~/utils/checkmateChaos/workspaceArt'
 
 export function useCheckmateChaosWorkspaceArt(enabled: () => boolean) {
   const user = useUserStore()

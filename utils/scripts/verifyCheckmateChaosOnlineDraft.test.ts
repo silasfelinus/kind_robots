@@ -32,8 +32,15 @@ import {
   missingChaosArt,
 } from '../checkmateChaos/artPaths'
 import { CAMPAIGNS } from '../checkmateChaos/campaigns'
-import { CHAOS_PREVIEW_ROUTE, CHAOS_WORKSPACE_ART, chaosWorkspaceSource } from '../checkmateChaos/workspaceArt'
-import { campaignPortraits, CHAOS_PORTRAIT_PATHS } from '../checkmateChaos/portraitArt'
+import {
+  CHAOS_PREVIEW_ROUTE,
+  CHAOS_WORKSPACE_ART,
+  chaosWorkspaceSource,
+} from '../checkmateChaos/workspaceArt'
+import {
+  campaignPortraits,
+  CHAOS_PORTRAIT_PATHS,
+} from '../checkmateChaos/portraitArt'
 import { COLLECTION_AWARDS } from '../checkmateChaos/collectionAwards'
 import { CARDS, STARTER_DECKS } from '../checkmateChaos/cards'
 
@@ -92,10 +99,22 @@ async function verify() {
   for (const variant of ['icon', 'card', 'hero'] as const) {
     const url = sources[CHAOS_WORKSPACE_ART[variant]]
     assert.ok(url, variant)
-    assert.equal(chaosWorkspaceSource(true, CHAOS_PREVIEW_ROUTE, variant, sources), url)
-    assert.equal(chaosWorkspaceSource(false, CHAOS_PREVIEW_ROUTE, variant, sources), '')
-    assert.equal(chaosWorkspaceSource(true, '/play/checkmate-chaos', variant, sources), '')
-    assert.equal(chaosWorkspaceSource(true, CHAOS_PREVIEW_ROUTE, variant, {}), '')
+    assert.equal(
+      chaosWorkspaceSource(true, CHAOS_PREVIEW_ROUTE, variant, sources),
+      url,
+    )
+    assert.equal(
+      chaosWorkspaceSource(false, CHAOS_PREVIEW_ROUTE, variant, sources),
+      '',
+    )
+    assert.equal(
+      chaosWorkspaceSource(true, '/play/checkmate-chaos', variant, sources),
+      '',
+    )
+    assert.equal(
+      chaosWorkspaceSource(true, CHAOS_PREVIEW_ROUTE, variant, {}),
+      '',
+    )
   }
   const badgePaths = new Set(
     COLLECTION_AWARDS.map((award) => achievementPlatePath(award.id)),

@@ -69,9 +69,9 @@
                 <img
                   v-if="cardImage(card)"
                   :src="cardImage(card)"
-                  @error="chaosArt.fail"
                   :alt="card.label"
                   class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  @error="chaosArt.fail"
                 />
 
                 <div
@@ -350,7 +350,9 @@ const handCards = computed(() => {
 })
 
 const chaosArt = useCheckmateChaosWorkspaceArt(() =>
-  handCards.value.some((card) => getCardPath(card) === '/admin/checkmate-chaos'),
+  handCards.value.some(
+    (card) => getCardPath(card) === '/admin/checkmate-chaos',
+  ),
 )
 function cardImage(card: BuilderCard) {
   return (

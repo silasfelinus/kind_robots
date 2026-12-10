@@ -623,7 +623,9 @@ try {
       await scrapbook.getByRole('button', { name: /^story$/i }).click()
       assert.equal(await scrapbook.locator('article').count(), 27)
       await scrapbook.getByRole('button', { name: /^runs$/i }).click()
-      await scrapbook.getByText('Finish a solo run to add its memento here.').waitFor()
+      await scrapbook
+        .getByText('Finish a solo run to add its memento here.')
+        .waitFor()
       await back()
       await button('Tutorial').click()
       await page.getByTestId('chaos-tutorial').waitFor()

@@ -104,7 +104,11 @@
             <button type="button" class="btn btn-sm" @click="view = 'quests'">
               Quests
             </button>
-            <button type="button" class="btn btn-sm" @click="view = 'scrapbook'">
+            <button
+              type="button"
+              class="btn btn-sm"
+              @click="view = 'scrapbook'"
+            >
               Scrapbook
             </button>
             <button type="button" class="btn btn-sm" @click="view = 'decks'">
@@ -434,7 +438,10 @@
         v-else-if="view === 'quests'"
         initial-pane="quests"
       />
-      <CheckmateChaosScrapbook v-else-if="view === 'scrapbook'" :history="scrapbook" />
+      <CheckmateChaosScrapbook
+        v-else-if="view === 'scrapbook'"
+        :history="scrapbook"
+      />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
       <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
       <CheckmateChaosTutorial
@@ -585,7 +592,11 @@
 
 <script setup lang="ts">
 import CheckmateChaosScrapbook from '~/components/checkmate-chaos/checkmate-chaos-scrapbook.vue'
-import { collectScrapbook, readScrapbook, scrapbookDeviceKey } from '~/utils/checkmateChaos/scrapbook'
+import {
+  collectScrapbook,
+  readScrapbook,
+  scrapbookDeviceKey,
+} from '~/utils/checkmateChaos/scrapbook'
 import CheckmateChaosTutorial from '~/components/checkmate-chaos/checkmate-chaos-tutorial.vue'
 import { useCheckmateChaosAccountProgressStore } from '~/stores/checkmateChaosAccountProgress'
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
@@ -618,15 +629,33 @@ const constructed = useCheckmateChaosConstructedPreviewStore()
 const story = useCheckmateChaosStoryStore()
 const scrapbook = ref(readScrapbook(null))
 watch(
-  [() => user.authenticatedUserId, () => story.story, () => story.puzzle, () => constructed.run],
+  [
+    () => user.authenticatedUserId,
+    () => story.story,
+    () => story.puzzle,
+    () => constructed.run,
+  ],
   ([account, currentStory, currentPuzzle, currentRun]) => {
     if (!import.meta.client) return
     try {
       const key = scrapbookDeviceKey(account)
       const raw = localStorage.getItem(key)
-      scrapbook.value = collectScrapbook(readScrapbook(raw), currentStory, currentPuzzle, currentRun)
+      scrapbook.value = collectScrapbook(
+        readScrapbook(raw),
+        currentStory,
+        currentPuzzle,
+        currentRun,
+      )
       const encoded = JSON.stringify(scrapbook.value)
-      if (raw !== encoded && (raw !== null || scrapbook.value.chapters.length || scrapbook.value.puzzles.length || scrapbook.value.endings.length || scrapbook.value.runs.length)) localStorage.setItem(key, encoded)
+      if (
+        raw !== encoded &&
+        (raw !== null ||
+          scrapbook.value.chapters.length ||
+          scrapbook.value.puzzles.length ||
+          scrapbook.value.endings.length ||
+          scrapbook.value.runs.length)
+      )
+        localStorage.setItem(key, encoded)
     } catch {
       scrapbook.value = readScrapbook(null)
     }

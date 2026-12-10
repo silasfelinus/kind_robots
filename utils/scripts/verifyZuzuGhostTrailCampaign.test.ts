@@ -1463,10 +1463,26 @@ console.log(
     )
     assert.ok(act.secrets.length > 0)
   }
-  const branches = BELL_ROOMS.filter(
-    (entry) => entry.act.stage === 4 || entry.act.stage === 5,
+  const abbey = ACTS.filter((act) => act.stage === 6)
+  assert.deepEqual(
+    abbey.map((act) => act.id),
+    ['s6a1', 's6a2', 's6vespers', 's6a3'],
   )
-  assert.equal(branches.length, 8)
+  assert.equal(abbey.at(-1)?.boss, 'abbess')
+  assert.equal(abbey[0]?.captive?.id, 's6a1-novice')
+  assert.equal(abbey[2]?.exitRelic, 's6vespers-seal')
+  assert.equal(BELL_ROAD[5]?.nodes.length, 9)
+  for (const act of abbey) {
+    assert.ok(act.seconds >= 180 && act.seconds <= 360)
+    assert.ok(
+      act.checkpoints.some(
+        (x) => x > act.length * 0.35 && x < act.length * 0.65,
+      ),
+    )
+    assert.ok(act.secrets.length > 0)
+  }
+  const branches = BELL_ROOMS.filter((entry) => entry.act.stage >= 4)
+  assert.equal(branches.length, 12)
   type BranchRun = Run & {
     save: ReturnType<typeof readSave>
     roadNode: string | null
@@ -1482,7 +1498,8 @@ console.log(
     run.update(input)
   }
   for (const room of branches) {
-    const local = room.act.stage === 4 ? region : mission
+    const local =
+      room.act.stage === 4 ? region : room.act.stage === 5 ? mission : abbey
     const source = local.find((act) => act.id === room.source)!
     const relic = source.secrets.find((entry) => entry.id === room.relic)!
     const cleared = local.map((act) => act.id)
@@ -1627,4 +1644,25 @@ console.log(
   assert.equal(missionSave?.score, 31000)
   assert.deepEqual(missionSave?.down, ['s5stair/belfry-door/0'])
   assert.ok(missionSave?.road?.done.includes('s5a2'))
+}
+
+{
+  const legacy = readSave({
+    v: 1,
+    act: 's6a3',
+    score: 42000,
+    lives: 3,
+    weapon: 'kunai',
+    relics: ['s6a1-letter', 's6a1-novice', 's6a2-confession'],
+    checkpoint: 6860,
+    continued: false,
+    tier: 1,
+    opened: [0],
+    down: ['s6a3/the-dead/0'],
+  })
+  assert.equal(legacy?.checkpoint, 6860)
+  assert.equal(legacy?.score, 42000)
+  assert.ok(legacy?.relics.includes('s6a1-novice'))
+  assert.deepEqual(legacy?.down, ['s6a3/the-dead/0'])
+  assert.ok(legacy?.road?.done.includes('s6vespers'))
 }

@@ -1088,6 +1088,213 @@ const MISSION_ROOMS: BellShrine[] = [
   },
 ]
 
+const ABBEY_ROOMS: BellShrine[] = [
+  {
+    source: 's6a2',
+    relic: 's6a2-confession',
+    act: {
+      id: 'confessional-vault',
+      stage: 6,
+      act: 0,
+      stageName: 'ABBEY BENEATH THE BELL',
+      actName: 'THE CONFESSIONAL VAULT',
+      theme: 'abbey',
+      length: 1860,
+      ground: [[0, 1940]],
+      ledges: [],
+      blocks: [
+        ...steps(240, [20, 40, 60], 40),
+        roof(360, 360, 136),
+        ...steps(720, [60, 40, 20], 40),
+        ...steps(1100, [20, 40, 60], 40),
+        roof(1220, 320, 136),
+        ...steps(1540, [60, 40, 20], 40),
+      ],
+      hazards: [
+        fire(420, 40, 180, 70, 'ritual'),
+        fire(620, 40, 180, 80, 'ritual'),
+        fire(1320, 40, 200, 90, 'ritual'),
+        fire(1460, 40, 180, 70, 'ritual'),
+      ],
+      crates: [
+        { x: 120, holds: 'poncho' },
+        { x: 1000, holds: 'gear' },
+      ],
+      encounters: [
+        {
+          id: 'confessor',
+          at: 160,
+          squad: [
+            { kind: 'shade', x: 500, y: 200 },
+            { kind: 'sister', x: 680, delay: 60 },
+          ],
+        },
+        {
+          id: 'last-confession',
+          at: 1040,
+          squad: [
+            { kind: 'shade', x: 1350, y: 200 },
+            { kind: 'acolyte', x: 1680, delay: 90 },
+          ],
+        },
+      ],
+      checkpoints: [40, 980, 1700],
+      secrets: [],
+      ambient: [],
+      seconds: 180,
+      intro: [
+        'THE CONFESSION OPENS A DARK VAULT.',
+        'WAIT FOR FIRE OR TAKE THE ROOF.',
+        'NOT EVERY PRAYER WAS ANSWERED.',
+      ],
+    },
+  },
+  {
+    source: 's6vespers',
+    relic: 's6vespers-seal',
+    act: {
+      id: 'seal-wind-chamber',
+      stage: 6,
+      act: 0,
+      stageName: 'ABBEY BENEATH THE BELL',
+      actName: 'THE SEALED WIND CHAMBER',
+      theme: 'abbey',
+      length: 2040,
+      ground: [[0, 2120]],
+      ledges: [
+        { x: 610, y: 102, w: 90 },
+        { x: 850, y: 126, w: 90 },
+        { x: 1390, y: 102, w: 90 },
+        { x: 1640, y: 126, w: 90 },
+      ],
+      blocks: [
+        { x: 530, w: 60, h: 72 },
+        { x: 1310, w: 60, h: 72 },
+      ],
+      updrafts: [
+        { x: 486, w: 44, top: 60, lift: 0.23 },
+        { x: 1266, w: 44, top: 60, lift: 0.23 },
+      ],
+      movers: [
+        { x: 710, y: 112, w: 44, dx: 100, dy: 0, period: 220, look: 'bell' },
+        { x: 1490, y: 112, w: 44, dx: 100, dy: 0, period: 240, look: 'bell' },
+      ],
+      hazards: [
+        fire(780, 100, 240, 90, 'ritual'),
+        fire(1560, 100, 240, 90, 'ritual'),
+      ],
+      crates: [
+        { x: 120, holds: 'poncho' },
+        { x: 1100, holds: 'heart' },
+      ],
+      encounters: [
+        {
+          id: 'first-wind',
+          at: 400,
+          squad: [
+            { kind: 'wraith', x: 640, y: 90 },
+            { kind: 'crow', x: 870, y: 100, delay: 40 },
+          ],
+        },
+        {
+          id: 'second-wind',
+          at: 1200,
+          squad: [
+            { kind: 'wraith', x: 1440, y: 90 },
+            { kind: 'sister', x: 1830, delay: 70 },
+          ],
+        },
+      ],
+      checkpoints: [40, 1040, 1800],
+      secrets: [],
+      ambient: [],
+      seconds: 180,
+      intro: [
+        'THE SEAL OPENS A CHAMBER OF WIND.',
+        'FOLLOW THE BELLS ABOVE THE FIRE.',
+        'RETURN BEFORE THE LAST VESPERS.',
+      ],
+    },
+  },
+  {
+    source: 's6a3',
+    relic: 's6a3-ledger',
+    act: {
+      id: 'abbess-archive',
+      stage: 6,
+      act: 0,
+      stageName: 'ABBEY BENEATH THE BELL',
+      actName: 'THE ABBESS ARCHIVE',
+      theme: 'abbey',
+      length: 2240,
+      ground: [
+        [0, 760],
+        [808, 1520],
+        [1568, 2320],
+      ],
+      ledges: [
+        { x: 690, y: 174, w: 84 },
+        { x: 778, y: 142, w: 84 },
+        { x: 870, y: 174, w: 80 },
+        { x: 1450, y: 174, w: 84 },
+        { x: 1538, y: 142, w: 84 },
+      ],
+      blocks: [
+        { x: 400, w: 32, h: 22, look: 'pillar' },
+        { x: 1190, w: 64, h: 32, look: 'stone' },
+        { x: 1800, w: 32, h: 22, look: 'pillar' },
+      ],
+      hazards: [
+        fire(500, 36, 180, 70, 'ritual'),
+        fire(1370, 36, 200, 80, 'ritual'),
+      ],
+      crates: [
+        { x: 120, holds: 'poncho' },
+        { x: 930, holds: 'gear' },
+        { x: 2060, holds: 'heart' },
+      ],
+      encounters: [
+        {
+          id: 'the-records',
+          at: 180,
+          squad: [
+            { kind: 'monk', x: 480, y: 198 },
+            { kind: 'spirit', x: 620, delay: 50 },
+          ],
+        },
+        {
+          id: 'the-witnesses',
+          at: 1040,
+          lock: { from: 1000, to: 1400 },
+          title: 'THE WITNESSES',
+          squad: [
+            { kind: 'sister', x: 1150 },
+            { kind: 'shade', x: 1280, y: 200, delay: 45 },
+            { kind: 'acolyte', x: 1360, delay: 90 },
+          ],
+        },
+        {
+          id: 'the-last-page',
+          at: 1700,
+          squad: [
+            { kind: 'wraith', x: 1940, y: 100 },
+            { kind: 'sister', x: 2110, delay: 50 },
+          ],
+        },
+      ],
+      checkpoints: [40, 960, 1680],
+      secrets: [],
+      ambient: [],
+      seconds: 210,
+      intro: [
+        'THE LEDGER OPENS THE LOST ARCHIVE.',
+        'THE WITNESSES HAVE NO NAMES.',
+        'CARRY THEIR MEMORY TO THE BELL.',
+      ],
+    },
+  },
+]
+
 export const BELL_ROOMS = [
   ...BELL_SHRINES,
   ...GULCH_ROOMS,
@@ -1095,6 +1302,7 @@ export const BELL_ROOMS = [
   ...WATERHOLE_ROOMS,
   ...STORMPASS_ROOMS,
   ...MISSION_ROOMS,
+  ...ABBEY_ROOMS,
 ]
 
 export const shrineForSource = (id: string) =>

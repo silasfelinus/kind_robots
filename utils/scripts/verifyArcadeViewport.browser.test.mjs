@@ -156,6 +156,79 @@ async function profileRainbow(page, profile) {
   return { profile, ...report }
 }
 
+async function verifyRainbowRotation(page, dpr) {
+  const initial = await page.evaluate(() => {
+    const active = () => window.__games.filter((entry) => !entry.demo).at(-1)
+    const game = active()?.game
+    if (!game) throw new Error('No active Rainbow run')
+    window.__rotationGame = game
+    return game.snapshot.tick
+  })
+  let previousTick = initial
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.waitForFunction(
+      ({ width, height, previousTick, minShot, radius }) => {
+        const active = window.__games.filter((entry) => !entry.demo).at(-1)
+        const canvas = document.querySelector('.cabinet-canvas')
+        if (!canvas || !active || active.game !== window.__rotationGame)
+          return false
+        const stage = canvas.getBoundingClientRect()
+        const controls = [
+          ...document.querySelectorAll(
+            '.cabinet-overlay .cabinet-dpad, .cabinet-overlay .cabinet-ball, .cabinet-pause-chip, .cabinet-corner-chips',
+          ),
+        ].map((node) => node.getBoundingClientRect())
+        const fits = (rect) =>
+          rect.width > 0 &&
+          rect.height > 0 &&
+          rect.left >= -1 &&
+          rect.top >= -1 &&
+          rect.right <= width + 1 &&
+          rect.bottom <= height + 1
+        return (
+          fits(stage) &&
+          controls.length > 0 &&
+          controls.every(fits) &&
+          document.documentElement.scrollWidth <= innerWidth + 1 &&
+          document.documentElement.style.overflow === 'hidden' &&
+          document.body.style.overflow === 'hidden' &&
+          canvas.width * canvas.height <= 3240000 &&
+          (2 * radius * stage.width) / 480 >= minShot &&
+          active.game.snapshot.tick > previousTick
+        )
+      },
+      {
+        ...viewport,
+        previousTick,
+        minShot: HOSTILE_SHOT_MIN_CSS_PX,
+        radius: RAINBOW_SHOT_BODY_RADIUS,
+      },
+    )
+    const result = await page.evaluate(() => ({
+      tick: window.__rotationGame.snapshot.tick,
+      dpr: devicePixelRatio,
+      sameGame:
+        window.__games.filter((entry) => !entry.demo).at(-1)?.game ===
+        window.__rotationGame,
+    }))
+    assert.equal(result.dpr, dpr, 'rotation preserves device scale')
+    assert.ok(result.sameGame, 'rotation preserves the active engine instance')
+    assert.ok(result.tick > previousTick, 'simulation advances after rotation')
+    previousTick = result.tick
+    if (shots)
+      await page.screenshot({
+        path: path.join(
+          shots,
+          `rainbow-rotation-${viewport.width}x${viewport.height}-dpr${dpr}.png`,
+        ),
+      })
+  }
+}
+
 try {
   for (const testCase of cases) {
     for (const dpr of dprs) {
@@ -421,6 +494,14 @@ try {
           hostileShotCssPixels,
           touchTargets: metrics.controls.length,
         })
+        if (
+          testCase.slug === RAINBOW &&
+          testCase.width === 390 &&
+          testCase.height === 844
+        ) {
+          await verifyRainbowRotation(page, dpr)
+          assert.deepEqual(errors, [], `${label}: no rotation exceptions`)
+        }
       } finally {
         await context.close()
       }

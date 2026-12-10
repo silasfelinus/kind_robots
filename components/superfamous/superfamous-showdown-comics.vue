@@ -14,7 +14,9 @@
         </li>
         <li class="border border-current/20 p-2">
           <p class="sf-caps">2 · Clash</p>
-          <p v-for="line in comic.clash" :key="line" class="sf-t-xs">{{ line }}</p>
+          <p v-for="line in comic.clash" :key="line" class="sf-t-xs">
+            {{ line }}
+          </p>
         </li>
         <li class="border border-current/20 p-2">
           <p class="sf-caps">3 · Aftermath</p>

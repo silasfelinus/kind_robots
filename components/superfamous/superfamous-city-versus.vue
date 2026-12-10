@@ -627,7 +627,9 @@
       >
         <div class="sf-panel kr-pane-scroll min-w-0 p-2">
           <h2 class="sf-display sf-t-lg">The headlines</h2>
-          <superfamous-showdown-comics :comics="sfShowdownComics(cityView, name)" />
+          <superfamous-showdown-comics
+            :comics="sfShowdownComics(cityView, name)"
+          />
           <p
             v-for="lane in clearedLanes"
             :key="lane"

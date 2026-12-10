@@ -108,13 +108,25 @@ function run(seed: number, seats: number) {
       assert.ok(sfCityResolve(game))
     }
     assert.equal(sfCityResolve(game), false)
-    const comics = sfShowdownComics(sfCityView(game, null), (seat) => 'Seat ' + seat)
-    assert.equal(comics.length, game.match.outcomes.filter((outcome) => outcome.contested).length)
+    const comics = sfShowdownComics(
+      sfCityView(game, null),
+      (seat) => 'Seat ' + seat,
+    )
+    assert.equal(
+      comics.length,
+      game.match.outcomes.filter((outcome) => outcome.contested).length,
+    )
     for (const comic of comics) {
       const outcome = game.match.outcomes.find((lane) => lane.id === comic.id)!
       assert.ok(comic.setup.includes('clash at'))
-      assert.equal(comic.clash.length, game.match.showings.filter((showing) => showing.id === comic.id && showing.total !== null).length)
-      for (const seat of outcome.winners) assert.ok(comic.aftermath.includes('Seat ' + seat))
+      assert.equal(
+        comic.clash.length,
+        game.match.showings.filter(
+          (showing) => showing.id === comic.id && showing.total !== null,
+        ).length,
+      )
+      for (const seat of outcome.winners)
+        assert.ok(comic.aftermath.includes('Seat ' + seat))
     }
     const edition = game.news.at(-1)!
     assert.equal(edition.round, game.match.round)

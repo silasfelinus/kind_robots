@@ -261,7 +261,9 @@ export function sfRunExperiment(
     !Number.isSafeInteger(startSeed + games - 1) ||
     ![2, 3, 4].includes(seats) ||
     ![1, 2, 3, 4, 5, 6, 7, 8].includes(edition) ||
-    (policy !== 'experiment' && policy !== 'mixed' && !SF_CPU_DIFFICULTIES.includes(policy)) ||
+    (policy !== 'experiment' &&
+      policy !== 'mixed' &&
+      !SF_CPU_DIFFICULTIES.includes(policy)) ||
     !['original', 'tuned', 'competitive', 'balanced'].includes(revision)
   )
     throw new Error('Invalid experiment configuration')
@@ -340,11 +342,20 @@ export function sfRunExperiment(
     )
     // Rotate difficulty independently of the five-style rotation, including
     // the extra difficulty at four seats and omitted difficulty at two seats.
-    const difficulties = Array.from({ length: seats }, (_, seat) => policy === 'mixed' ? SF_CPU_DIFFICULTIES[(index + seat) % SF_CPU_DIFFICULTIES.length]! : policy === 'experiment' ? null : policy)
-    for (const difficulty of difficulties) if (difficulty) difficultyAppearances[difficulty] += 1
+    const difficulties = Array.from({ length: seats }, (_, seat) =>
+      policy === 'mixed'
+        ? SF_CPU_DIFFICULTIES[(index + seat) % SF_CPU_DIFFICULTIES.length]!
+        : policy === 'experiment'
+          ? null
+          : policy,
+    )
+    for (const difficulty of difficulties)
+      if (difficulty) difficultyAppearances[difficulty] += 1
     const decide = (view: SfCityView, seat: number, style: SfBotStyle) => {
       const difficulty = difficulties[seat]
-      return difficulty ? sfLiveOpponentCommand(view, seat, style, difficulty, revision) : sfExperimentCommand(view, seat, style)
+      return difficulty
+        ? sfLiveOpponentCommand(view, seat, style, difficulty, revision)
+        : sfExperimentCommand(view, seat, style)
     }
     for (const style of styles) appearances[style] += 1
     const players = sfStarterDeal(seed, seats).map((hand, seat) => {
@@ -641,7 +652,15 @@ export function sfExperimentSummary(
       : null
   return {
     style,
-    difficulty: SF_CPU_DIFFICULTIES.map((id) => ({ id, appearances: result.difficultyAppearances[id], wins: result.difficultyWins[id], participationWinRate: ratio(result.difficultyWins[id], result.difficultyAppearances[id]) })),
+    difficulty: SF_CPU_DIFFICULTIES.map((id) => ({
+      id,
+      appearances: result.difficultyAppearances[id],
+      wins: result.difficultyWins[id],
+      participationWinRate: ratio(
+        result.difficultyWins[id],
+        result.difficultyAppearances[id],
+      ),
+    })),
     alignment,
     attribute,
     showdown,

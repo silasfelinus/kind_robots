@@ -612,11 +612,8 @@ const features: FeaturedExperience[] = [
     tag: 'Creature fusion · Browse free',
     category: 'create',
     route: '/play/hybridizer',
-    montage: [
-      '/api/art/images/258076/file',
-      '/api/art/images/258083/file',
-      '/api/art/images/258078/file',
-    ],
+    // Dedicated painted highlight (Conductor HOMEPAGE-HIGHLIGHT round, job 68798).
+    image: '/api/art/images/271458/file',
     description:
       'Fuse animals, plants and monsters into bizarre new species, then combine your creations again.',
   },

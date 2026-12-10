@@ -49,7 +49,7 @@ export function measureClearTime(index: number): ClearTime {
     }
     ticks++
   }
-  if (!game.cleared.includes(def.code)) {
+  if (!game.cleared.includes(def.code) || deaths > 0) {
     console.error(
       `${def.code} replay: furthest column ${Math.floor(furthestX / TILE)}, ` +
         `final column ${Math.floor(game.hero.x / TILE)}, mode ${game.mode}; ` +

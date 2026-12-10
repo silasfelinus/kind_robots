@@ -52,8 +52,7 @@ export function heroAtlasFrame(pose: ZuzuPose, frames: number): number {
       : 0
     return Math.min(frames - 1, Math.floor(clamped * frames))
   }
-  const phase =
-    pose.action === 'walk' ? pose.walkPhase * 2 : pose.tick / 5
+  const phase = pose.action === 'walk' ? pose.walkPhase * 2 : pose.tick / 5
   const step = Number.isFinite(phase) ? Math.floor(phase) : 0
   return ((step % frames) + frames) % frames
 }

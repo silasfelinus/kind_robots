@@ -48,12 +48,21 @@ assert.equal(heroAtlasFrame({ ...pose, walkPhase: 4 }, 8), 0)
 assert.equal(heroAtlasFrame({ ...pose, action: 'throw', progress: 1 }, 4), 3)
 assert.equal(heroAtlasFrame({ ...pose, action: 'cut', progress: -1 }, 5), 0)
 
-assert.equal(drawGhostHeroAtlas(ctx, pose, [atlas], () => null), false)
 assert.equal(
-  drawGhostHeroAtlas(ctx, pose, [atlas], () => ({
-    naturalWidth: 128,
-    naturalHeight: 128,
-  }) as HTMLImageElement),
+  drawGhostHeroAtlas(ctx, pose, [atlas], () => null),
+  false,
+)
+assert.equal(
+  drawGhostHeroAtlas(
+    ctx,
+    pose,
+    [atlas],
+    () =>
+      ({
+        naturalWidth: 128,
+        naturalHeight: 128,
+      }) as HTMLImageElement,
+  ),
   false,
 )
 assert.equal(
@@ -61,7 +70,10 @@ assert.equal(
   false,
 )
 assert.equal(calls.length, 0)
-assert.equal(drawGhostHeroAtlas(ctx, pose, [atlas], () => image), true)
+assert.equal(
+  drawGhostHeroAtlas(ctx, pose, [atlas], () => image),
+  true,
+)
 assert.deepEqual(calls[0], [image, 128, 128, 128, 128, 84, 172, 32, 32])
 const left = { ...atlas, facing: -1 as const, src: '/left.webp' }
 assert.equal(

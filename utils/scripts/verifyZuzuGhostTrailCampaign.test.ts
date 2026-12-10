@@ -1348,19 +1348,31 @@ console.log(
 // add a fourth canal finale and two tide-driven secret rooms.
 {
   const region = ACTS.filter((act) => act.stage === 3)
-  assert.deepEqual(region.map((act) => act.id), ['s3a1', 's3a2', 's3a3', 's3a4'])
+  assert.deepEqual(
+    region.map((act) => act.id),
+    ['s3a1', 's3a2', 's3a3', 's3a4'],
+  )
   assert.equal(region.filter((act) => act.boss === 'ferryman').length, 1)
   assert.equal(region.at(-1)?.boss, 'ferryman')
   assert.equal(BELL_ROAD[2]?.nodes.length, 8)
   for (const act of region) {
     assert.ok(act.seconds >= 180 && act.seconds <= 360)
-    assert.ok(act.checkpoints.some((x) => x > act.length * 0.35 && x < act.length * 0.65))
+    assert.ok(
+      act.checkpoints.some(
+        (x) => x > act.length * 0.35 && x < act.length * 0.65,
+      ),
+    )
     assert.ok(act.secrets.length > 0)
     assert.ok(act.tide)
   }
-  assert.ok(region[1]?.movers?.some((mover) => mover.look === 'croc' && mover.ferry))
+  assert.ok(
+    region[1]?.movers?.some((mover) => mover.look === 'croc' && mover.ferry),
+  )
   const finale = region.at(-1)!
-  assert.equal(finale.movers?.filter((mover) => mover.look === 'raft').length, 3)
+  assert.equal(
+    finale.movers?.filter((mover) => mover.look === 'raft').length,
+    3,
+  )
   const run = newRun() as Run
   run.startAct(ACTS.indexOf(finale))
   skipCard(run)
@@ -1375,8 +1387,19 @@ console.log(
   for (const room of BELL_ROOMS.filter((entry) => entry.act.stage === 3)) {
     const source = region.find((act) => act.id === room.source)!
     assert.ok(source.secrets.some((secret) => secret.id === room.relic))
-    assert.equal(bellRoadGraph.nodeReachable(room.act.id, { done: region.map((act) => act.id) }), false)
-    assert.equal(bellRoadGraph.nodeReachable(room.act.id, { done: [], secrets: [source.id] }), true)
+    assert.equal(
+      bellRoadGraph.nodeReachable(room.act.id, {
+        done: region.map((act) => act.id),
+      }),
+      false,
+    )
+    assert.equal(
+      bellRoadGraph.nodeReachable(room.act.id, {
+        done: [],
+        secrets: [source.id],
+      }),
+      true,
+    )
     assert.ok(room.act.checkpoints.every((x) => groundAt(room.act, x + 4)))
     if (room.act.id !== 'shrine-3') {
       assert.ok(room.act.tide)
@@ -1384,9 +1407,17 @@ console.log(
     }
   }
   const legacy = readSave({
-    v: 1, act: 's3a3', score: 21000, lives: 3, weapon: 'kunai',
+    v: 1,
+    act: 's3a3',
+    score: 21000,
+    lives: 3,
+    weapon: 'kunai',
     relics: ['s3a1-ferry-token', 's3a2-chapel-chalice', 's3a3-boatmans-coin'],
-    checkpoint: 3820, continued: false, tier: 1, opened: [0], down: ['s3a3/ebb/0'],
+    checkpoint: 3820,
+    continued: false,
+    tier: 1,
+    opened: [0],
+    down: ['s3a3/ebb/0'],
   })
   assert.equal(legacy?.checkpoint, 3820)
   assert.equal(legacy?.score, 21000)

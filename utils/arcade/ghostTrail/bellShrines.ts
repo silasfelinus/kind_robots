@@ -387,7 +387,11 @@ const WATERHOLE_ROOMS: BellShrine[] = [
       actName: 'THE CHAPEL CISTERN',
       theme: 'waterhole',
       length: 1900,
-      ground: [[0, 440], [560, 1170], [1290, 1980]],
+      ground: [
+        [0, 440],
+        [560, 1170],
+        [1290, 1980],
+      ],
       ledges: [
         { x: 365, y: 174, w: 80 },
         { x: 465, y: 144, w: 80 },
@@ -406,17 +410,45 @@ const WATERHOLE_ROOMS: BellShrine[] = [
         { x: 1450, w: 100, h: 30, look: 'stone' },
       ],
       tide: { low: 236, high: 184, period: 1100 },
-      crates: [{ x: 100, holds: 'poncho' }, { x: 980, holds: 'heart' }],
+      crates: [
+        { x: 100, holds: 'poncho' },
+        { x: 980, holds: 'heart' },
+      ],
       encounters: [
-        { id: 'cistern-watch', at: 180, squad: [{ kind: 'drowned', x: 340 }, { kind: 'leech', x: 400 }] },
-        { id: 'old-font', at: 660, squad: [{ kind: 'monk', x: 910, y: 170 }, { kind: 'crow', x: 990, y: 120 }] },
-        { id: 'drain', at: 1370, squad: [{ kind: 'drowned', x: 1610 }, { kind: 'spirit', x: 1760, delay: 60 }] },
+        {
+          id: 'cistern-watch',
+          at: 180,
+          squad: [
+            { kind: 'drowned', x: 340 },
+            { kind: 'leech', x: 400 },
+          ],
+        },
+        {
+          id: 'old-font',
+          at: 660,
+          squad: [
+            { kind: 'monk', x: 910, y: 170 },
+            { kind: 'crow', x: 990, y: 120 },
+          ],
+        },
+        {
+          id: 'drain',
+          at: 1370,
+          squad: [
+            { kind: 'drowned', x: 1610 },
+            { kind: 'spirit', x: 1760, delay: 60 },
+          ],
+        },
       ],
       checkpoints: [40, 920],
       secrets: [],
       ambient: [],
       seconds: 180,
-      intro: ['THE CHALICE OPENS THE CISTERN.', 'KEEP ABOVE THE RISING WATER.', 'CROSS AND RETURN TO THE CHAPEL.'],
+      intro: [
+        'THE CHALICE OPENS THE CISTERN.',
+        'KEEP ABOVE THE RISING WATER.',
+        'CROSS AND RETURN TO THE CHAPEL.',
+      ],
     },
   },
   {
@@ -430,7 +462,12 @@ const WATERHOLE_ROOMS: BellShrine[] = [
       actName: 'THE PUMP HOUSE',
       theme: 'waterhole',
       length: 2040,
-      ground: [[0, 540], [588, 1080], [1200, 1620], [1668, 2120]],
+      ground: [
+        [0, 540],
+        [588, 1080],
+        [1200, 1620],
+        [1668, 2120],
+      ],
       ledges: [
         { x: 460, y: 174, w: 88 },
         { x: 560, y: 146, w: 88 },
@@ -450,18 +487,54 @@ const WATERHOLE_ROOMS: BellShrine[] = [
         { x: 1820, w: 90, h: 28, look: 'stone' },
       ],
       tide: { low: 236, high: 190, period: 820 },
-      crates: [{ x: 120, holds: 'poncho' }, { x: 950, holds: 'gear' }, { x: 1910, holds: 'heart' }],
+      crates: [
+        { x: 120, holds: 'poncho' },
+        { x: 950, holds: 'gear' },
+        { x: 1910, holds: 'heart' },
+      ],
       encounters: [
-        { id: 'pump-watch', at: 180, squad: [{ kind: 'leech', x: 380 }, { kind: 'drowned', x: 480 }] },
-        { id: 'pistons', at: 680, squad: [{ kind: 'monk', x: 920, y: 172 }, { kind: 'crow', x: 1000, y: 120 }] },
-        { id: 'floodgate', at: 1260, squad: [{ kind: 'drowned', x: 1490 }, { kind: 'leech', x: 1570, delay: 40 }] },
-        { id: 'outflow', at: 1740, squad: [{ kind: 'spirit', x: 1890 }, { kind: 'drowned', x: 1970, delay: 50 }] },
+        {
+          id: 'pump-watch',
+          at: 180,
+          squad: [
+            { kind: 'leech', x: 380 },
+            { kind: 'drowned', x: 480 },
+          ],
+        },
+        {
+          id: 'pistons',
+          at: 680,
+          squad: [
+            { kind: 'monk', x: 920, y: 172 },
+            { kind: 'crow', x: 1000, y: 120 },
+          ],
+        },
+        {
+          id: 'floodgate',
+          at: 1260,
+          squad: [
+            { kind: 'drowned', x: 1490 },
+            { kind: 'leech', x: 1570, delay: 40 },
+          ],
+        },
+        {
+          id: 'outflow',
+          at: 1740,
+          squad: [
+            { kind: 'spirit', x: 1890 },
+            { kind: 'drowned', x: 1970, delay: 50 },
+          ],
+        },
       ],
       checkpoints: [40, 960],
       secrets: [],
       ambient: [],
       seconds: 180,
-      intro: ['THE SIGNAL LIGHT OPENS THE PUMP.', 'RIDE THE PLATFORMS OVER THE FLOOD.', 'RETURN TO THE LOCK GATES.'],
+      intro: [
+        'THE SIGNAL LIGHT OPENS THE PUMP.',
+        'RIDE THE PLATFORMS OVER THE FLOOD.',
+        'RETURN TO THE LOCK GATES.',
+      ],
     },
   },
 ]

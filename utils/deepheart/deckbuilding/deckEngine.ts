@@ -203,7 +203,7 @@ export function deckEngine(
               !Number.isInteger(card.renownBonus) ||
               card.renownBonus < 0 ||
               card.renownBonus >
-                (families.get(card.family)?.kind === 'equipment' ? 4 : 2)))
+                (families.get(card.family)?.kind === 'equipment' ? 3 : 2)))
         )
       })
     )

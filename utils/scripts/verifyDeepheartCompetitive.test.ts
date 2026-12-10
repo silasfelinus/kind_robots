@@ -599,4 +599,25 @@ assert.equal(
   Object.values(v6Smoke.diagnostics.deadReasons).reduce((sum, n) => sum + n, 0),
   v6Smoke.diagnostics.deadFights,
 )
+const competitive = v6Smoke.diagnostics.competitive
+assert.equal(competitive.matches, 20)
+assert.equal(competitive.styles.length, 5)
+assert.equal(
+  competitive.styles.reduce((sum, row) => sum + row.wins, 0),
+  competitive.matches,
+)
+assert.ok(competitive.styles.every((row) => row.matches === 8))
+assert.ok(
+  competitive.styles.every((row) => !['buyer', 'random'].includes(row.style)),
+)
+assert.equal(v6Smoke.matches, 42)
+assert.equal(v6Smoke.styles.length, 7)
+assert.equal(
+  v6Smoke.diagnostics.pairings.reduce((sum, pair) => sum + pair.turns, 0),
+  v6Smoke.diagnostics.turns,
+)
+assert.equal(
+  v6Smoke.diagnostics.pairings.reduce((sum, pair) => sum + pair.deadFights, 0),
+  v6Smoke.diagnostics.deadFights,
+)
 console.log('V6 balance smoke:', JSON.stringify(v6Smoke))

@@ -670,7 +670,7 @@ for (const seats of [2, 3, 4]) {
   state.market = ['v6-old-buckler']
   state.stock['v6-old-buckler'] = 2
   const buy = { type: 'buy', id: 'v6-old-buckler' } as const
-  assert.equal(v6.playerView(state, actor).market[0]!.renownBonus, 4)
+  assert.equal(v6.playerView(state, actor).market[0]!.renownBonus, 3)
   const oldMarket = structuredClone(state)
   delete oldMarket.gearMarketTuning
   const oldPurchase = v6.apply(oldMarket, actor, buy)
@@ -682,15 +682,15 @@ for (const seats of [2, 3, 4]) {
   const bought = v6.apply(state, actor, buy)
   const deck = bought.players.find((entry) => entry.id === actor)!.deck!
   const gear = deck.zones.discard.find((card) => card.family === buy.id)!
-  assert.equal(gear.renownBonus, 4)
-  assert.equal(deckRenown(deck), 6)
+  assert.equal(gear.renownBonus, 3)
+  assert.equal(deckRenown(deck), 5)
   assert.equal(deckRenown(v6Deck.remove(deck, gear.id)), 0)
   bought.finished = true
   assert.equal(
     v6
       .playerView(bought, actor)
       .resultDetails!.crews.find((entry) => entry.id === actor)!.gearRenown,
-    6,
+    5,
   )
 }
 

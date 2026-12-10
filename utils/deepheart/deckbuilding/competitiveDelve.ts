@@ -288,7 +288,7 @@ function combatPayment(
 function gearBonus(state: DelveState, id: string) {
   return state.tacticsTuning && v6Card(id)?.kind === 'gear'
     ? state.gearMarketTuning
-      ? 4
+      ? 3
       : 2
     : 0
 }

@@ -1,0 +1,157 @@
+// A timing witness, not a simulated human verdict. All traversal and combat
+// run through the actual normal-mode engine, with the attract pilot supplying
+// ordinary input frames. No position writes, invulnerability, boss HP edits,
+// direct clear calls or artificial idle time.
+import assert from 'node:assert/strict'
+import { mulberry32 } from '../arcade/curve'
+import { create } from '../arcade/games/zuzuGhostTrail'
+import { ACTS } from '../arcade/ghostTrail/campaign'
+import { emptyInput, type InputFrame } from '../arcade/types'
+
+const FPS = 60
+const MAX_SECONDS = 90 * 60
+const STALL_SECONDS = 90
+
+type Pilot = {
+  update(input: InputFrame): void
+  demoInput(): InputFrame
+  startAct(index: number): void
+  act: (typeof ACTS)[number]
+  x: number
+  y: number
+  checkpoint: number
+  card: { kind: string; then: string; age: number } | null
+  boss: { hp: number } | null
+  won: boolean
+  over: boolean
+  lives: number
+  road: { done: string[]; deaths: number; ticks: number }
+  foundSecrets: Set<string>
+  defeated: Set<string>
+}
+
+type Split = {
+  act: string
+  seconds: number
+  deaths: number
+}
+
+function attempt(seed: number, onlyIndex?: number) {
+  const game = create({
+    rng: mulberry32(seed),
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+  }) as unknown as Pilot
+  // Isolated level measurements deliberately start fresh at that level.
+  // The continuous witness does not call startAct; it earns every transition.
+  if (onlyIndex !== undefined) game.startAct(onlyIndex)
+  const target = onlyIndex === undefined ? null : ACTS[onlyIndex]!
+  const maxTicks =
+    FPS * (target ? target.seconds * 2 + 240 : MAX_SECONDS)
+  const splits: Split[] = []
+  let elapsed = 0
+  let lastSplitTick = 0
+  let lastDeaths = 0
+  let lastProgress = 0
+  let frontier = game.x
+  let fingerprint = ''
+  let outcome = 'time-limit'
+  while (elapsed < maxTicks) {
+    if (game.over) {
+      outcome = 'game-over'
+      break
+    }
+    const input = game.card ? emptyInput() : game.demoInput()
+    // Read and dismiss cards normally. Continue from earned checkpoints.
+    if (game.card && game.card.age >= 30) input.pressed.a = true
+    game.update(input)
+    elapsed++
+    for (const id of game.road.done.slice(splits.length)) {
+      splits.push({
+        act: id,
+        seconds: (game.road.ticks - lastSplitTick) / FPS,
+        deaths: game.road.deaths - lastDeaths,
+      })
+      lastSplitTick = game.road.ticks
+      lastDeaths = game.road.deaths
+    }
+    if (target && game.road.done.includes(target.id)) {
+      outcome = 'cleared'
+      break
+    }
+    if (!target && game.won) {
+      outcome = 'cleared'
+      break
+    }
+    // Progress includes boss damage, defeated foes, keys and checkpoints.
+    // A stalled pilot is not evidence that a human cannot clear the level.
+    const marker = [
+      game.act.id,
+      game.checkpoint,
+      game.foundSecrets.size,
+      game.defeated.size,
+      game.boss?.hp ?? '-',
+      game.road.done.length,
+    ].join(':')
+    if (marker !== fingerprint) {
+      fingerprint = marker
+      lastProgress = elapsed
+      frontier = game.x
+    } else if (game.x > frontier + 12) {
+      frontier = game.x
+      lastProgress = elapsed
+    }
+    if (elapsed - lastProgress >= FPS * STALL_SECONDS) {
+      outcome = 'pilot-stalled'
+      break
+    }
+  }
+  return {
+    seed,
+    scope: target?.id ?? 'continuous',
+    outcome,
+    activeSeconds: game.road.ticks / FPS,
+    elapsedSeconds: elapsed / FPS,
+    deaths: game.road.deaths,
+    clears: splits,
+    stoppedAt: {
+      act: game.act.id,
+      x: Math.round(game.x),
+      y: Math.round(game.y),
+      checkpoint: game.checkpoint,
+      bossHp: game.boss?.hp ?? null,
+      relics: game.foundSecrets.size,
+    },
+  }
+}
+
+const seed = 20261210
+const continuous = attempt(seed)
+const levels = ACTS.map((_, index) => attempt(seed + index, index))
+assert.equal(levels.length, ACTS.length)
+assert.equal(new Set(levels.map((row) => row.scope)).size, ACTS.length)
+for (const row of [continuous, ...levels]) {
+  assert.ok(row.activeSeconds <= row.elapsedSeconds)
+  assert.ok(row.activeSeconds >= 0)
+  assert.ok(Number.isFinite(row.elapsedSeconds))
+}
+const cleared = levels.filter((row) => row.outcome === 'cleared')
+const report = {
+  target: '60-90 minutes, successful continuous normal campaign',
+  pilot: 'existing attract policy, normal mode, input-only',
+  continuous,
+  independentLevelClears: cleared.length,
+  independentLevelCount: levels.length,
+  levels,
+  targetWitnessed:
+    continuous.outcome === 'cleared' &&
+    continuous.activeSeconds >= 3600 &&
+    continuous.elapsedSeconds <= 5400,
+}
+console.log(JSON.stringify(report, null, 2))
+// The default CI run emits diagnostic evidence even when a pilot stalls.
+// Strict mode is for the final successful continuous-run acceptance.
+if (process.argv.includes('--require-target')) {
+  assert.ok(report.targetWitnessed, 'campaign pacing target not witnessed')
+}

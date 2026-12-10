@@ -1,4 +1,4 @@
-import type { DeedAction, DeedLedger } from './journeyDeeds'
+import type { DeedLedger } from './journeyDeeds'
 
 // zuzu-shifting-lands t-054: what one played step of the journey reports to
 // the shared quest board (utils/quests/books/shiftingLands.ts). Pure, like
@@ -7,7 +7,7 @@ import type { DeedAction, DeedLedger } from './journeyDeeds'
 // replaying its ledger or loading another device's copy reports nothing.
 // Starting a new journey ('journey-begun') is reported by the store's fresh().
 
-export type QuestLedger = DeedLedger & { prepared?: readonly string[] }
+export type QuestLedger = DeedLedger
 export type QuestMetric = { metric: string; amount: number }
 
 const TERMINAL = ['complete', 'fallen', 'retired']
@@ -26,7 +26,6 @@ function mercy(ledger: DeedLedger): number {
 export function journeyQuestMetrics(
   before: QuestLedger,
   after: QuestLedger,
-  action: DeedAction,
 ): QuestMetric[] {
   const metrics: QuestMetric[] = []
   const add = (metric: string, amount: number) => {
@@ -43,13 +42,6 @@ export function journeyQuestMetrics(
 
   // Mercy marks the road wrote down on this step.
   add('mercy-shown', mercy(after) - mercy(before))
-
-  // Paying a little strength to survey a trial before facing it.
-  if (action.type === 'PREPARE')
-    add(
-      'route-scouted',
-      (after.prepared?.length ?? 0) - (before.prepared?.length ?? 0),
-    )
 
   // Major trials passed.
   const trialsBefore = before.trialResults?.length ?? 0

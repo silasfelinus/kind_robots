@@ -788,7 +788,7 @@ console.log('Superfamous shared quest book: OK')
   for (const action of played) {
     const next = stepJourneyLedgerV10(ledger, action)
     assert.notEqual(next, ledger, action.type + ' is a legal step')
-    const metrics = journeyQuestMetrics(ledger, next, action)
+    const metrics = journeyQuestMetrics(ledger, next)
     if (action.type === 'TRAVEL') assert.deepEqual(metrics, [])
     for (const { metric, amount } of metrics) {
       assert.ok(watched.has(metric), metric + ' is in the book')
@@ -805,7 +805,7 @@ console.log('Superfamous shared quest book: OK')
     outcomes.filter((outcome) => outcome.success).length,
   )
   assert.equal(totals['trial-won'], 4, 'four trials passed, one failed')
-  assert.equal(totals['route-scouted'], 1)
+  assert.equal(totals['route-scouted'], undefined, 'scouting is not a quest')
   assert.equal(totals['mercy-shown'], ledger.current.marks.mercy)
   assert.equal(totals['journey-ended'], undefined)
   // Turning back at a gate ends the journey once.
@@ -814,15 +814,12 @@ console.log('Superfamous shared quest book: OK')
     turned = stepJourneyLedgerV10(turned, action)
   const retired = stepJourneyLedgerV10(turned, { type: 'RETREAT' })
   assert.equal(retired.current.journey.phase, 'retired')
-  assert.deepEqual(journeyQuestMetrics(turned, retired, { type: 'RETREAT' }), [
+  assert.deepEqual(journeyQuestMetrics(turned, retired), [
     { metric: 'journey-ended', amount: 1 },
   ])
   // Restoring or reloading a save is not a played step.
   const restored = restoreJourneyLedgerV10(JSON.parse(JSON.stringify(ledger)))!
-  assert.deepEqual(
-    journeyQuestMetrics(restored, restored, { type: 'LOAD' }),
-    [],
-  )
+  assert.deepEqual(journeyQuestMetrics(restored, restored), [])
   const rows = questBoard(book, quests, noon)
   assert.ok(
     rows.some((row) => row.quest.id === 'ever-first-gate' && row.complete),
@@ -833,7 +830,7 @@ console.log('Superfamous shared quest book: OK')
   assert.equal(store.split('journeyQuestMetrics(').length, 2, 'one reporter')
   assert.equal(store.split("'journey-begun'").length, 2, 'one start report')
   assert.ok(
-    store.indexOf('reportJourneyQuests(active, next, action)') >
+    store.indexOf('reportJourneyQuests(active, next)') >
       store.indexOf('function dispatch('),
   )
   assert.ok(store.indexOf("'journey-begun'") > store.indexOf('function fresh('))

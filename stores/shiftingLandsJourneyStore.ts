@@ -720,22 +720,14 @@ export const useShiftingLandsJourneyStore = defineStore(
       noteSharedEnding()
       persist()
       awardJourneyDeeds(active, next, action)
-      reportJourneyQuests(active, next, action)
+      reportJourneyQuests(active, next)
       return true
     }
     // t-054: the shared quest board counts only steps played here, like the
     // achievements above; restoring or syncing a save reports nothing.
-    function reportJourneyQuests(
-      before: QuestLedger,
-      after: QuestLedger,
-      action: DeedAction,
-    ) {
+    function reportJourneyQuests(before: QuestLedger, after: QuestLedger) {
       const quests = useQuestStore()
-      for (const { metric, amount } of journeyQuestMetrics(
-        before,
-        after,
-        action,
-      ))
+      for (const { metric, amount } of journeyQuestMetrics(before, after))
         quests.record(QUEST_GAME, metric, amount)
     }
     // t-051: only a step played here earns achievements. initialize() and

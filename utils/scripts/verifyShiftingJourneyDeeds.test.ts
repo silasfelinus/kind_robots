@@ -457,7 +457,7 @@ assert.equal(
 )
 assert.match(
   store,
-  /persist\(\)\s*awardJourneyDeeds\(active, next, action\)\s*reportJourneyQuests\(active, next, action\)\s*return true/,
+  /persist\(\)\s*awardJourneyDeeds\(active, next, action\)\s*reportJourneyQuests\(active, next\)\s*return true/,
 )
 const initialize = store.slice(
   store.indexOf('function initialize()'),

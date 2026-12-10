@@ -725,6 +725,28 @@ for (const entry of constructedScenes) {
   )
 }
 
+const draftRadio = (
+  RADIO_STUDIO_SEEDS_BY_FAMILY['checkmate-chaos'] ?? []
+).filter((entry) => entry.station === 'chaos-draft')
+const draftSongs = draftRadio.filter((entry) => entry.kind === 'song')
+const draftScenes = draftRadio.filter((entry) => entry.kind === 'segment')
+assert.equal(draftSongs.length, 8)
+assert.ok(
+  draftSongs.every(
+    (entry) =>
+      entry.song?.instrumental === true && entry.song.lyrics.length === 0,
+  ),
+)
+assert.equal(draftScenes.length, 6)
+assert.equal(new Set(draftScenes.map((entry) => entry.segmentType)).size, 6)
+for (const entry of draftScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'pick-desk',
+    ),
+  )
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

@@ -98,6 +98,25 @@ for (const slug of [
   assert.ok(bigTopSongs.some((seed) => seed.slug === slug))
 }
 
+const ledgerSongs = songs.filter((seed) => seed.station === 'the-ledger')
+const ledgerSegments = segments.filter((seed) => seed.station === 'the-ledger')
+assert.ok(ledgerSongs.length >= 8)
+assert.ok(ledgerSegments.length >= 4)
+assert.ok(new Set(ledgerSegments.map((seed) => seed.segmentType)).size >= 3)
+for (const slug of [
+  'song-the-ledger-bleeds',
+  'song-hymn-for-the-thing-that-hungers',
+  'song-the-interest-is-listening',
+  'song-candlelight-audit',
+  'song-receipt-for-a-ghost',
+  'song-compound-moon',
+  'song-the-vault-has-a-valentine',
+  'song-closing-bell-below',
+]) {
+  assert.ok(ledgerSongs.some((seed) => seed.slug === slug))
+}
+assert.ok(ledgerSegments.some((seed) => seed.slug === 'seg-ledger-confessional'))
+
 const slugs = new Set<string>()
 for (const seed of RADIO_SEEDS) {
   assert.ok(!slugs.has(seed.slug), `duplicate slug ${seed.slug}`)

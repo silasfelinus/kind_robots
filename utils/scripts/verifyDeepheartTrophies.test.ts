@@ -614,8 +614,17 @@ for (const seats of [2, 3, 4]) {
   state.stock['v6-old-buckler'] = 2
   const explore = { type: 'room', id: 'encounter:library' } as const
   const buy = { type: 'buy', id: 'v6-old-buckler' } as const
-  player.deck = { ...player.deck, guard: 1, gold: 1 }
+  player.deck = { ...player.deck, guard: 1, gold: 0 }
   assert.throws(() => v6.apply(state, actor, explore))
+  player.deck.gold = 1
+  const oldExchange = structuredClone(state)
+  delete oldExchange.resourceTuning
+  assert.throws(() => v6.apply(oldExchange, actor, explore))
+  const affordable = v6.apply(state, actor, explore)
+  const paid = affordable.players.find((entry) => entry.id === actor)!
+  assert.equal(paid.deck!.gold, 0)
+  assert.equal(paid.deck!.guard, 0)
+  delete state.resourceTuning
   assert.equal(v6.playerView(state, actor).market[0]!.cost, 1)
   assert.equal(v6.playerView(state, rival.id).market[0]!.cost, 2)
   const bought = v6.apply(state, actor, buy)
@@ -656,9 +665,18 @@ for (const seats of [2, 3, 4]) {
   const player = state.players.find((entry) => entry.id === actor)!
   const target = state.monsters[0]!
   player.deck = v6Deck.create(actor, 1, ['v6-blade', 'v6-purse'])
-  player.deck = { ...player.deck, attack: target.hp - 1, guard: 1, gold: 4 }
+  player.deck = { ...player.deck, attack: target.hp - 1, guard: 0, gold: 4 }
   const fight = { type: 'fight', id: target.id } as const
   assert.throws(() => v6.apply(state, actor, fight))
+  player.deck.guard = 1
+  const oldExchange = structuredClone(state)
+  delete oldExchange.resourceTuning
+  assert.throws(() => v6.apply(oldExchange, actor, fight))
+  const affordable = v6.apply(state, actor, fight)
+  const paid = affordable.players.find((entry) => entry.id === actor)!.deck!
+  assert.equal(paid.attack, 0)
+  assert.equal(paid.guard, 0)
+  delete state.resourceTuning
   player.deck.guard = 2
   const legacy = structuredClone(state)
   delete legacy.tacticsTuning

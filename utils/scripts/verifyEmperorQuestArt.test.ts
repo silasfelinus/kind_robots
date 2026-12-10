@@ -96,20 +96,15 @@ for (const variant of ['notice', 'success', 'failure'] as const) {
     `/emperor-of-dust/quests/q-d12-cistern-crack${suffix}.webp`,
   )
 }
-// REDO-2 kept the seed-corn notice and failure; its success plate had no
-// keeper (redo 3 queued), so a success dawn reuses the notice plate.
-assert.equal(
-  questArtUrl('q-d31-seed-corn'),
-  '/emperor-of-dust/quests/q-d31-seed-corn.webp',
-)
-assert.equal(
-  questArtUrl('q-d31-seed-corn', 'failure'),
-  '/emperor-of-dust/quests/q-d31-seed-corn-failure.webp',
-)
-assert.equal(
-  questArtUrl('q-d31-seed-corn', 'success'),
-  '/emperor-of-dust/quests/q-d31-seed-corn.webp',
-)
+// REDO-2 kept the seed-corn notice and failure and REDO-3 kept its success,
+// so the seed-corn quest ships all three plates too.
+for (const variant of ['notice', 'success', 'failure'] as const) {
+  const suffix = variant === 'notice' ? '' : `-${variant}`
+  assert.equal(
+    questArtUrl('q-d31-seed-corn', variant),
+    `/emperor-of-dust/quests/q-d31-seed-corn${suffix}.webp`,
+  )
+}
 
 // t-052: audit *shipped image bytes*, never an ArtJob state or ArtImage row.
 // This evidence describes the public asset tree at this exact checkout.

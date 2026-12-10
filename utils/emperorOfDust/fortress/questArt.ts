@@ -163,6 +163,7 @@ export const QUEST_ART: readonly string[] = [
   'q-d31-iron-rain-success',
   'q-d31-iron-rain-failure',
   'q-d31-seed-corn',
+  'q-d31-seed-corn-success',
   'q-d31-seed-corn-failure',
   'q-d33-thistledown',
   'q-d33-thistledown-success',

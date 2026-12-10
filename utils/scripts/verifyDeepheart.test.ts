@@ -253,6 +253,42 @@ assert.ok(DEEPHEART.cast.every((member) => member.portrait.src))
 const scrapbookSources = DEEPHEART.moments.map((moment) => moment.art.src)
 assert.ok(scrapbookSources.every(Boolean), 'every scrapbook plate is wired')
 assert.equal(new Set(scrapbookSources).size, DEEPHEART.moments.length)
+// All 20 delivered anthro replacements and shared achievement aliases must
+// remain consistent across the game, channel cards and achievement catalog.
+const anthroSceneKeys = [
+  'premise',
+  'moment:ossuary-gate',
+  'moment:drowned-halls',
+  'moment:ember-deep',
+  'moment:first-fight',
+  'moment:puzzle-solved',
+  'moment:mimic',
+  'moment:campfire',
+  'moment:treasure-hoard',
+  'moment:weeping-door',
+  'moment:goblin-snare',
+  'moment:drowned-crown',
+  'moment:lantern-seed',
+  'moment:lich-offer',
+  'moment:keystone',
+  'moment:duo',
+  'moment:warden-falls',
+  'moment:brine-falls',
+  'moment:empty-throne',
+  'room:choice',
+]
+for (const [index, key] of anthroSceneKeys.entries()) {
+  assert.equal(DEEPHEART_ART_IDS[key], 288411 + index, key)
+  assert.equal(deepheartArtSrc(key), '/api/deepheart/art/' + (288411 + index))
+}
+const retiredSceneIds = [273804, 273862, 273863, 273864, 273865, 273866, 273867, 273868, 273869, 273870, 273871, 273872, 273873, 273874, 273875, 273877, 273878, 273879, 273880, 274136]
+const deepheartChannel = readFileSync('content/channels/arcade/deepheart.md', 'utf8')
+for (const id of retiredSceneIds) {
+  assert.ok(!Object.values(DEEPHEART_ART_IDS).includes(id), 'retired scene ' + id)
+  assert.ok(!deepheartChannel.includes('/api/deepheart/art/' + id), 'retired channel scene ' + id)
+}
+assert.equal(DEEPHEART_ART_IDS['achievement:deepheart-cpu-victory'], DEEPHEART_ART_IDS['moment:duo'])
+assert.equal(DEEPHEART_ART_IDS['achievement:deepheart-solo-victory'], DEEPHEART_ART_IDS['moment:empty-throne'])
 assert.equal(DEEPHEART_ART_IDS['moment:full-party'], 280883)
 assert.equal(
   DEEPHEART.moments.find((moment) => moment.id === 'full-party')?.art.src,

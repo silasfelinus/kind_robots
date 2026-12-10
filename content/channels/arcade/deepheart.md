@@ -7,7 +7,7 @@ title: 'Deepheart'
 subtitle: 'Three layers down. Bring someone you would follow anywhere.'
 description: 'A dungeon-delving deckbuilder: draft delvers into a starting deck, buy better cards, fight monsters for treasure, and go three layers down to the living heart. Play single matches against CPU rivals or friends.'
 summary: 'Dungeon deckbuilder · Playtest.'
-image: /api/deepheart/art/273804
+image: /api/deepheart/art/288411
 icon: kind-icon:theater
 titleArt: /deepheart/title/deepheart-title.webp
 route: /play/deepheart
@@ -18,11 +18,11 @@ tutorial:
     Deepheart is a dungeon deckbuilder for two to four delvers. Draft a crew,
     turn their cards into attack, guard and gold, defeat monsters for trophy
     cards, and go three layers down. Most renown at the end wins.
-  image: /api/deepheart/art/273804
+  image: /api/deepheart/art/288411
   sections:
     - key: seats
       title: '1. Set the table'
-      image: /api/deepheart/art/273877
+      image: /api/deepheart/art/288426
       body: >-
         Choose Versus. You hold one corner of the table; tap each other corner
         to leave it empty, seat a CPU rival or seat a friend. Two to four
@@ -83,7 +83,7 @@ tutorial:
         toughest layer-three monsters also give a free upgrade.
     - key: layers
       title: '8. Three layers, three bosses'
-      image: /api/deepheart/art/273863
+      image: /api/deepheart/art/288413
       body: >-
         A match has nine rounds. Rounds 1 to 3 are the Ossuary (boss: Bone
         Warden, strength 10), rounds 4 to 6 the Drowned Halls (Mother Brine,
@@ -93,7 +93,7 @@ tutorial:
         gone for good.
     - key: ending
       title: '9. The end of the match'
-      image: /api/deepheart/art/273880
+      image: /api/deepheart/art/288429
       body: >-
         The match ends after round nine, or sooner if the Hollow King falls.
         Either way the round is finished first, so everyone has had the same
@@ -101,7 +101,7 @@ tutorial:
         it is in your deck. Most renown wins; a tie shares the win.
     - key: friends
       title: '10. Playing with friends'
-      image: /api/deepheart/art/273873
+      image: /api/deepheart/art/288423
       body: >-
         Seat friends to start an online expedition. They accept from their
         inbox and play when it is their turn. When you come back, Catch up

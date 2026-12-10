@@ -1513,6 +1513,7 @@ export class PlumberRun implements ArcadeGameInstance {
    * parade has rolled, in pixels; it starts rolling with the forced scroll.
    */
   paradeFloats: Platform[] = []
+  paradeBrass: Platform[] = []
   paradeRolled = 0
   paradeRolling = false
   paradeCheckpoint: number | null = null
@@ -3235,6 +3236,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     formTeacups(teacups)
+    this.positionBalloonGear()
     this.tendVents()
     this.checkpoint = {
       x: stage.start.col * TILE + TILE / 2,
@@ -3685,6 +3687,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const parade = def.paradeFloats
     this.paradeDef = parade
     this.paradeFloats = []
+    this.paradeBrass = []
     this.paradeRolled = 0
     this.paradeRolling = false
     this.paradeCheckpoint = null
@@ -3710,6 +3713,26 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (!this.autopilot) {
       for (const deck of parade.decks) add(deck.col, deck.w)
+      const balloon = parade.balloon
+      const deck = balloon && this.paradeFloats[balloon.float]
+      if (balloon && deck)
+        for (const step of balloon.steps) {
+          const x = deck.x + step.x
+          const y = deck.y - step.rise
+          const brass: Platform = {
+            kind: 'float',
+            x,
+            y,
+            w: step.w,
+            baseX: x,
+            baseY: y,
+            sign: 0,
+            dx: 0,
+            dy: 0,
+          }
+          this.paradeBrass.push(brass)
+          this.platforms.push(brass)
+        }
       return
     }
     const first = parade.decks[0]!
@@ -3740,6 +3763,16 @@ export class PlumberRun implements ArcadeGameInstance {
       parade.travel * TILE,
       this.paradeRolled + parade.speed,
     )
+  }
+
+  /** The original map Gear is anchored to the balloon for real play.
+   * The attract pilot keeps its legacy route and static Gear marker. */
+  private positionBalloonGear() {
+    const balloon = this.paradeDef?.balloon
+    const deck = balloon && this.paradeFloats[balloon.float]
+    if (this.autopilot || !balloon || !deck || !this.gear) return
+    this.gear.x = deck.x + balloon.gear.x
+    this.gear.y = deck.y - balloon.gear.rise
   }
 
   private updatePlatforms() {
@@ -3782,6 +3815,7 @@ export class PlumberRun implements ArcadeGameInstance {
       p.dx = p.x - ox
       p.dy = p.y - oy
     }
+    this.positionBalloonGear()
     if (this.waterspout)
       this.platforms = this.platforms.filter((p) => p.y < 1e8)
     if (fleet && this.fleetTick >= 0) this.updateGhostFleet(fleet)
@@ -9745,9 +9779,10 @@ export class PlumberRun implements ArcadeGameInstance {
       this.paradeCheckpoint = paradeCheckpoint
       this.paradeRolled = paradeCheckpoint
       this.paradeRolling = true
-      for (const deck of this.paradeFloats) {
+      for (const deck of [...this.paradeFloats, ...this.paradeBrass]) {
         deck.x = deck.baseX + paradeCheckpoint
       }
+      this.positionBalloonGear()
     }
     if (this.rainBarrel) this.rainBarrel.hatched = hatched
     if (this.gurgle && hatched) {
@@ -13420,7 +13455,14 @@ export class PlumberRun implements ArcadeGameInstance {
         continue
       }
       if (p.kind === 'float') {
-        this.renderParadeFloat(g, p)
+        if (this.paradeBrass.includes(p)) {
+          g.fillStyle = '#91612f'
+          g.fillRect(p.x, p.y, p.w, 8)
+          g.fillStyle = '#f6cf75'
+          g.fillRect(p.x, p.y, p.w, 3)
+          for (let x = p.x + 4; x < p.x + p.w - 2; x += 8)
+            g.fillRect(x, p.y + 4, 2, 2)
+        } else this.renderParadeFloat(g, p)
         continue
       }
       if (p.kind === 'ghost') {
@@ -14435,6 +14477,24 @@ export class PlumberRun implements ArcadeGameInstance {
       } else {
         this.text(g, '↓ HATCH', x, p.y - 8, 9)
       }
+    }
+    const balloon = this.paradeDef?.balloon
+    if (!this.autopilot && balloon?.float === index) {
+      const x = p.x + p.w / 2
+      const y = p.y - 144
+      g.strokeStyle = '#b88d55'
+      g.lineWidth = 1
+      for (const offset of [-22, 22]) {
+        g.beginPath()
+        g.moveTo(x + offset, y + 14)
+        g.lineTo(x + offset / 2, p.y)
+        g.stroke()
+      }
+      g.fillStyle = '#ec8bb1'
+      g.beginPath()
+      g.ellipse(x, y, 28, 20, 0, 0, Math.PI * 2)
+      g.fill()
+      this.text(g, 'BALLOON', x, y - 26, 9, '#fff4dc')
     }
     if (p === this.bandstandFloat) {
       const x = p.x + p.w / 2

@@ -67,8 +67,9 @@
                 class="relative aspect-2/3 w-full overflow-hidden bg-base-300"
               >
                 <img
-                  v-if="card.deckImage"
-                  :src="normalizeImagePath(card.deckImage)"
+                  v-if="cardImage(card)"
+                  :src="cardImage(card)"
+                  @error="chaosArt.fail"
                   :alt="card.label"
                   class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
@@ -178,6 +179,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCheckmateChaosWorkspaceArt } from '~/composables/useCheckmateChaosWorkspaceArt'
 import type { CSSProperties } from 'vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -346,6 +348,16 @@ const handCards = computed(() => {
       list.findIndex((entry) => entry.key === card.key) === index,
   )
 })
+
+const chaosArt = useCheckmateChaosWorkspaceArt(() =>
+  handCards.value.some((card) => getCardPath(card) === '/admin/checkmate-chaos'),
+)
+function cardImage(card: BuilderCard) {
+  return (
+    chaosArt.source(getCardPath(card), 'card') ||
+    normalizeImagePath(card.deckImage || '')
+  )
+}
 
 const maxRestingCardWidthPx = computed(() => {
   const count = handCards.value.length

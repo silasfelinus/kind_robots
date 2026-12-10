@@ -2,6 +2,7 @@ import { CAMPAIGNS } from './campaigns'
 import { ENDING_PLATES } from './campaignExtras'
 import { COLLECTION_CARDS } from './collection'
 import { COLLECTION_AWARDS } from './collectionAwards'
+import { CHAOS_PORTRAIT_PATHS } from './portraitArt'
 
 export const CHAOS_ART_ROOT = '/images/checkmate-chaos/'
 export const encounterPlatePath = (id: string) =>
@@ -16,6 +17,7 @@ export const CHAOS_REQUIRED_ART_PATHS = [
     world.chapters.map((chapter) => encounterPlatePath(chapter.id)),
   ),
   ...ENDING_PLATES.map((plate) => plate.path),
+  ...CHAOS_PORTRAIT_PATHS,
   ...COLLECTION_AWARDS.map((award) => achievementPlatePath(award.id)),
   ...[
     'splash',

@@ -17,8 +17,9 @@
     <section v-if="pageTutorial" class="overflow-hidden kr-panel p-0">
       <div class="relative overflow-hidden bg-base-300">
         <img
-          v-if="pageTutorial.image"
-          :src="pageTutorial.image"
+          v-if="tutorialImage"
+          :src="tutorialImage"
+          @error="chaosArt.fail"
           :alt="`${pageTutorial.title} tutorial illustration`"
           class="block h-auto w-full"
         />
@@ -560,6 +561,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCheckmateChaosWorkspaceArt } from '~/composables/useCheckmateChaosWorkspaceArt'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { CLASH_GLOSSARY } from '~/utils/slimeCity/glossary'
@@ -829,6 +831,13 @@ const pageTutorial = computed(() => {
 
   return tutorialLocation.value?.tab?.tutorial ?? null
 })
+
+const chaosArt = useCheckmateChaosWorkspaceArt(
+  () => route.path === '/admin/checkmate-chaos' && Boolean(pageTutorial.value),
+)
+const tutorialImage = computed(
+  () => chaosArt.source(route.path, 'hero') || pageTutorial.value?.image || '',
+)
 
 const pageTutorialIcon = computed(
   () =>

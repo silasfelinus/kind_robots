@@ -355,6 +355,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCheckmateChaosWorkspaceArt } from '~/composables/useCheckmateChaosWorkspaceArt'
 import { computed, onMounted, ref, watch } from 'vue'
 import type {
   ConductorProject,
@@ -522,6 +523,9 @@ const conductorBySlug = computed(
 )
 const slugFor = (record: ProjectWithRelations) =>
   record.conductorSlug || record.slug || `project-${record.id}`
+const chaosArt = useCheckmateChaosWorkspaceArt(() =>
+  projects.projects.some((record) => slugFor(record) === 'checkmate-chaos'),
+)
 const canonical = (path: string, slug: string, variant: string) =>
   path.split('?')[0]?.endsWith(`/projects/images/${slug}-${variant}.webp`)
 const revision = (path: string, updated: number) =>
@@ -535,6 +539,10 @@ function image(
   variant: 'icon' | 'card' | 'hero',
 ) {
   const slug = slugFor(record)
+  if (slug === 'checkmate-chaos') {
+    const original = chaosArt.source('/admin/checkmate-chaos', variant)
+    if (original) return original
+  }
   const direct =
     variant === 'icon'
       ? record.iconPath ||

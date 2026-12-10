@@ -161,7 +161,14 @@
           :data-testid="`header-game-${game.tabKey}`"
           @click="openGameShortcut($event, game.route)"
         >
-          <Icon :name="game.icon" class="kr-icon-5 xl:size-6" />
+          <img
+            v-if="chaosArt.source(game.route, 'icon')"
+            :src="chaosArt.source(game.route, 'icon')"
+            alt=""
+            class="kr-icon-5 rounded object-cover xl:size-6"
+            @error="chaosArt.fail"
+          />
+          <Icon v-else :name="game.icon" class="kr-icon-5 xl:size-6" />
           <span
             v-if="game.turns > 0"
             class="kr-badge-secondary-xs absolute right-0 top-0 z-10 pointer-events-none whitespace-nowrap tabular-nums"
@@ -204,6 +211,7 @@
 </template>
 
 <script setup lang="ts">
+import { useCheckmateChaosWorkspaceArt } from '~/composables/useCheckmateChaosWorkspaceArt'
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ResolvedTab } from '@/stores/helpers/channelContent'
@@ -362,6 +370,10 @@ const gameShortcuts = computed(() => {
     ]
   })
 })
+
+const chaosArt = useCheckmateChaosWorkspaceArt(() =>
+  gameShortcuts.value.some((game) => game.route === '/admin/checkmate-chaos'),
+)
 
 function openGameShortcut(event: MouseEvent, gameRoute: string): void {
   if (

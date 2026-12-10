@@ -594,11 +594,11 @@ try {
       await back()
       await button('Settings').click()
       await page.getByText('Local play settings').waitFor()
-      await page.getByText('2 / 209 required artwork links available').waitFor()
+      await page.getByText('2 / 215 required artwork links available').waitFor()
       await button('Verify artwork files').click()
       const audit = page.getByTestId('chaos-media-audit')
       await audit
-        .getByText(/10 decoded · 207 missing links · 1 failed to decode/)
+        .getByText(/10 decoded · 213 missing links · 1 failed to decode/)
         .waitFor()
       await audit.getByText('Broken artwork files').click()
       await audit

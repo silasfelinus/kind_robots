@@ -232,7 +232,11 @@ const BONEYARD_ROOMS: BellShrine[] = [
       actName: 'THE MOULD VAULT',
       theme: 'boneyard',
       length: 1900,
-      ground: [[0, 480], [526, 1130], [1176, 1980]],
+      ground: [
+        [0, 480],
+        [526, 1130],
+        [1176, 1980],
+      ],
       ledges: [
         { x: 400, y: 172, w: 85 },
         { x: 490, y: 140, w: 85 },
@@ -241,19 +245,49 @@ const BONEYARD_ROOMS: BellShrine[] = [
         { x: 1150, y: 140, w: 90 },
       ],
       blocks: [{ x: 730, w: 24, h: 28, look: 'stone' }],
-      movers: [{ x: 1450, y: 196, w: 64, dx: 0, dy: -68, period: 160, look: 'bell' }],
+      movers: [
+        { x: 1450, y: 196, w: 64, dx: 0, dy: -68, period: 160, look: 'bell' },
+      ],
       hazards: [{ x: 1510, w: 48, kind: 'spikes', period: 150, on: 75 }],
-      crates: [{ x: 140, holds: 'poncho' }, { x: 980, holds: 'heart' }],
+      crates: [
+        { x: 140, holds: 'poncho' },
+        { x: 980, holds: 'heart' },
+      ],
       encounters: [
-        { id: 'watch', at: 160, squad: [{ kind: 'ghoul', x: 320 }, { kind: 'crow', x: 400, y: 110 }] },
-        { id: 'moulds', at: 670, squad: [{ kind: 'monk', x: 900, y: 190 }, { kind: 'spirit', x: 960 }] },
-        { id: 'vault', at: 1340, squad: [{ kind: 'wraith', x: 1640, y: 182 }, { kind: 'ghoul', x: 1770 }] },
+        {
+          id: 'watch',
+          at: 160,
+          squad: [
+            { kind: 'ghoul', x: 320 },
+            { kind: 'crow', x: 400, y: 110 },
+          ],
+        },
+        {
+          id: 'moulds',
+          at: 670,
+          squad: [
+            { kind: 'monk', x: 900, y: 190 },
+            { kind: 'spirit', x: 960 },
+          ],
+        },
+        {
+          id: 'vault',
+          at: 1340,
+          squad: [
+            { kind: 'wraith', x: 1640, y: 182 },
+            { kind: 'ghoul', x: 1770 },
+          ],
+        },
       ],
       checkpoints: [40, 950],
       secrets: [],
       ambient: [],
       seconds: 180,
-      intro: ['THE MOULD OPENS THE VAULT.', 'RIDE THE LIFT ABOVE THE SPURS.', 'RETURN TO THE FOUNDRY ROAD.'],
+      intro: [
+        'THE MOULD OPENS THE VAULT.',
+        'RIDE THE LIFT ABOVE THE SPURS.',
+        'RETURN TO THE FOUNDRY ROAD.',
+      ],
     },
   },
   {
@@ -267,7 +301,12 @@ const BONEYARD_ROOMS: BellShrine[] = [
       actName: 'THE HORN BARROW',
       theme: 'boneyard',
       length: 2040,
-      ground: [[0, 520], [566, 1040], [1086, 1570], [1616, 2120]],
+      ground: [
+        [0, 520],
+        [566, 1040],
+        [1086, 1570],
+        [1616, 2120],
+      ],
       ledges: [
         { x: 440, y: 172, w: 90 },
         { x: 540, y: 140, w: 90 },
@@ -276,29 +315,67 @@ const BONEYARD_ROOMS: BellShrine[] = [
         { x: 1490, y: 172, w: 90 },
         { x: 1590, y: 140, w: 90 },
       ],
-      blocks: [{ x: 760, w: 22, h: 20, look: 'grave' }, { x: 1360, w: 28, h: 28, look: 'stone' }],
-      hazards: [{ x: 870, w: 28, kind: 'spikes' }, { x: 1780, w: 30, kind: 'spikes', period: 140, on: 65 }],
-      crates: [{ x: 130, holds: 'poncho' }, { x: 920, holds: 'gear' }, { x: 1850, holds: 'heart' }],
+      blocks: [
+        { x: 760, w: 22, h: 20, look: 'grave' },
+        { x: 1360, w: 28, h: 28, look: 'stone' },
+      ],
+      hazards: [
+        { x: 870, w: 28, kind: 'spikes' },
+        { x: 1780, w: 30, kind: 'spikes', period: 140, on: 65 },
+      ],
+      crates: [
+        { x: 130, holds: 'poncho' },
+        { x: 920, holds: 'gear' },
+        { x: 1850, holds: 'heart' },
+      ],
       encounters: [
-        { id: 'first-horn', at: 180, squad: [{ kind: 'hyena', x: 380 }, { kind: 'spirit', x: 460 }] },
-        { id: 'bone-pack', at: 630, squad: [{ kind: 'hyena', x: 850 }, { kind: 'hyena', x: 910, delay: 45 }] },
-        { id: 'chant', at: 1170, squad: [{ kind: 'monk', x: 1400, y: 200 }, { kind: 'crow', x: 1510, y: 120 }] },
-        { id: 'barrow', at: 1660, squad: [{ kind: 'ghoul', x: 1840 }, { kind: 'hyena', x: 1940, delay: 50 }] },
+        {
+          id: 'first-horn',
+          at: 180,
+          squad: [
+            { kind: 'hyena', x: 380 },
+            { kind: 'spirit', x: 460 },
+          ],
+        },
+        {
+          id: 'bone-pack',
+          at: 630,
+          squad: [
+            { kind: 'hyena', x: 850 },
+            { kind: 'hyena', x: 910, delay: 45 },
+          ],
+        },
+        {
+          id: 'chant',
+          at: 1170,
+          squad: [
+            { kind: 'monk', x: 1400, y: 200 },
+            { kind: 'crow', x: 1510, y: 120 },
+          ],
+        },
+        {
+          id: 'barrow',
+          at: 1660,
+          squad: [
+            { kind: 'ghoul', x: 1840 },
+            { kind: 'hyena', x: 1940, delay: 50 },
+          ],
+        },
       ],
       checkpoints: [40, 970],
       secrets: [],
       ambient: [],
       seconds: 180,
-      intro: ['THE HORN OPENS THE BARROW.', 'THE BULLS PACK STILL RUNS HERE.', 'CROSS AND RETURN TO THE GATE.'],
+      intro: [
+        'THE HORN OPENS THE BARROW.',
+        'THE BULLS PACK STILL RUNS HERE.',
+        'CROSS AND RETURN TO THE GATE.',
+      ],
     },
   },
 ]
 
-export const BELL_ROOMS = [
-  ...BELL_SHRINES,
-  ...GULCH_ROOMS,
-  ...BONEYARD_ROOMS,
-]
+export const BELL_ROOMS = [...BELL_SHRINES, ...GULCH_ROOMS, ...BONEYARD_ROOMS]
 
 export const shrineForSource = (id: string) =>
   BELL_ROOMS.find((shrine) => shrine.source === id)

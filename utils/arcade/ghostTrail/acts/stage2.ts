@@ -493,12 +493,18 @@ const THE_BONE_FOUNDRY: Act = {
       id: 'smelter',
       at: 240,
       title: 'THE BONE FOUNDRY',
-      squad: [{ kind: 'ghoul', x: 420 }, { kind: 'spirit', x: 530, delay: 50 }],
+      squad: [
+        { kind: 'ghoul', x: 420 },
+        { kind: 'spirit', x: 530, delay: 50 },
+      ],
     },
     {
       id: 'rafters',
       at: 960,
-      squad: [{ kind: 'crow', x: 1210, y: 98 }, { kind: 'monk', x: 1350, y: 170 }],
+      squad: [
+        { kind: 'crow', x: 1210, y: 98 },
+        { kind: 'monk', x: 1350, y: 170 },
+      ],
     },
     {
       id: 'furnace',
@@ -515,17 +521,26 @@ const THE_BONE_FOUNDRY: Act = {
       id: 'lift-keeper',
       at: 2600,
       title: 'RIDE THE BELL LIFT',
-      squad: [{ kind: 'monk', x: 2820, y: 190 }, { kind: 'crow', x: 3050, y: 90 }],
+      squad: [
+        { kind: 'monk', x: 2820, y: 190 },
+        { kind: 'crow', x: 3050, y: 90 },
+      ],
     },
     {
       id: 'slag',
       at: 3530,
-      squad: [{ kind: 'hyena', x: 3780 }, { kind: 'hyena', x: 3840, delay: 55 }],
+      squad: [
+        { kind: 'hyena', x: 3780 },
+        { kind: 'hyena', x: 3840, delay: 55 },
+      ],
     },
     {
       id: 'sealed-door',
       at: 4250,
-      squad: [{ kind: 'monk', x: 4500, y: 200 }, { kind: 'ghoul', x: 4640, delay: 60 }],
+      squad: [
+        { kind: 'monk', x: 4500, y: 200 },
+        { kind: 'ghoul', x: 4640, delay: 60 },
+      ],
     },
   ],
   checkpoints: [40, 1580, 2520, 3700],
@@ -595,10 +610,39 @@ const THE_BULL_GATE: Act = {
     { x: 4880, holds: 'gear' },
   ],
   encounters: [
-    { id: 'gate-watch', at: 220, squad: [{ kind: 'ghoul', x: 440 }, { kind: 'hyena', x: 520 }] },
-    { id: 'roof-chant', at: 930, squad: [{ kind: 'monk', x: 1190, y: 145 }, { kind: 'crow', x: 1350, y: 92 }] },
-    { id: 'grave-pack', at: 1700, squad: [{ kind: 'hyena', x: 1920 }, { kind: 'hyena', x: 1990, delay: 45 }] },
-    { id: 'horns', at: 2500, title: 'THE BROKEN HORNS', squad: [{ kind: 'wraith', x: 2760, y: 140 }, { kind: 'crow', x: 2890, y: 100 }] },
+    {
+      id: 'gate-watch',
+      at: 220,
+      squad: [
+        { kind: 'ghoul', x: 440 },
+        { kind: 'hyena', x: 520 },
+      ],
+    },
+    {
+      id: 'roof-chant',
+      at: 930,
+      squad: [
+        { kind: 'monk', x: 1190, y: 145 },
+        { kind: 'crow', x: 1350, y: 92 },
+      ],
+    },
+    {
+      id: 'grave-pack',
+      at: 1700,
+      squad: [
+        { kind: 'hyena', x: 1920 },
+        { kind: 'hyena', x: 1990, delay: 45 },
+      ],
+    },
+    {
+      id: 'horns',
+      at: 2500,
+      title: 'THE BROKEN HORNS',
+      squad: [
+        { kind: 'wraith', x: 2760, y: 140 },
+        { kind: 'crow', x: 2890, y: 100 },
+      ],
+    },
     {
       id: 'stampede',
       at: 3420,
@@ -610,12 +654,17 @@ const THE_BULL_GATE: Act = {
         { kind: 'hyena', x: 3690, delay: 100 },
       ],
     },
-    { id: 'last-chant', at: 4210, squad: [{ kind: 'monk', x: 4480, y: 185 }, { kind: 'spirit', x: 4640, delay: 65 }] },
+    {
+      id: 'last-chant',
+      at: 4210,
+      squad: [
+        { kind: 'monk', x: 4480, y: 185 },
+        { kind: 'spirit', x: 4640, delay: 65 },
+      ],
+    },
   ],
   checkpoints: [40, 1530, 2400, 3760, 4880],
-  secrets: [
-    { id: 's2a4-horn', x: 2810, y: 96, name: 'THE BULLS BROKEN HORN' },
-  ],
+  secrets: [{ id: 's2a4-horn', x: 2810, y: 96, name: 'THE BULLS BROKEN HORN' }],
   ambient: ['spirit', 'crow'],
   seconds: 330,
   boss: 'bull',

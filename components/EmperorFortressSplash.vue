@@ -88,6 +88,16 @@
           <Icon name="kind-icon:star" class="size-4" /> Achievements
         </NuxtLink>
         <button
+          type="button"
+          class="btn btn-sm btn-outline border-warning/70 text-warning"
+          :aria-expanded="edictsOpen"
+          aria-controls="eod-edicts"
+          data-testid="emperor-edicts-menu"
+          @click="edictsOpen = !edictsOpen"
+        >
+          <Icon name="kind-icon:scroll" class="size-4" /> Edicts
+        </button>
+        <button
           v-if="hasSave"
           type="button"
           class="btn btn-sm btn-outline border-warning/70 text-warning"
@@ -124,6 +134,11 @@
           </button>
         </div>
       </div>
+      <kr-save-panel
+        v-if="saveConflict"
+        game="emperor-of-dust"
+        class="eod-splash-panel w-full max-w-md rounded-2xl bg-base-300/95"
+      />
       <p
         v-if="court.legacy.endings.length"
         class="max-w-md text-xs text-warning/90"
@@ -136,12 +151,40 @@
         }}
       </p>
     </div>
+    <div
+      v-if="edictsOpen"
+      id="eod-edicts"
+      class="absolute inset-3 z-20 mx-auto flex max-w-lg flex-col rounded-2xl border border-warning/40 bg-base-300 p-2 text-left shadow-2xl backdrop-blur sm:inset-y-8"
+      role="dialog"
+      aria-label="Royal Edicts"
+      @keydown.esc="edictsOpen = false"
+    >
+      <div class="flex items-start gap-2 px-2 pt-1">
+        <p class="flex-1 text-xs opacity-80">
+          The crown's standing edicts: today's, this week's and those that wait
+          for any reign. They are not the fortress quests your parties ride out
+          on.
+        </p>
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs"
+          data-testid="emperor-edicts-close"
+          @click="edictsOpen = false"
+        >
+          <Icon name="kind-icon:close" class="size-4" /> Close
+        </button>
+      </div>
+      <div class="kr-scroll mt-1 min-h-0 flex-1 overflow-y-auto">
+        <kr-quest-board game="emperor-of-dust" heading="Royal Edicts" />
+      </div>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useEmperorFortressStore } from '~/stores/emperorFortressStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
 import { LEGACY_FAVORS } from '~/utils/emperorOfDust/fortress/legacy'
 import { customRulerStyle } from '~/utils/emperorOfDust/fortress/ruler'
 
@@ -154,6 +197,11 @@ const emit = defineEmits<{
 }>()
 
 const court = useEmperorFortressStore()
+const gameSaves = useGameSaveStore()
+const saveConflict = computed(
+  () => gameSaves.statusFor('emperor-of-dust').phase === 'conflict',
+)
+const edictsOpen = ref(false)
 const legacyChoice = computed(() => {
   if (court.legacy.useWrit) return 'Veteran’s writ (+5 brass)'
   const favor = court.legacy.selectedFavor

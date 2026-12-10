@@ -49,6 +49,33 @@ import {
   restoreJourneyLedgerV10,
   stepJourneyLedgerV10,
 } from '../shiftingLands/saveLedgerV10'
+import {
+  AUTO_KEY as EOD_AUTO_KEY,
+  EMPEROR_STORAGE_KEYS,
+  SAVE_SLOT_COUNT as EOD_SLOT_COUNT,
+  slotKey as eodSlotKey,
+} from '../emperorOfDust/fortress/storageKeys'
+import {
+  SLOT_COUNT as EOD_SAVES_SLOT_COUNT,
+  decodeBook as decodeEodBook,
+  decodeSlot as decodeEodSlot,
+  encodeBook as encodeEodBook,
+  encodeSlot as encodeEodSlot,
+  newBook as newEodBook,
+  recordDawn as recordEodDawn,
+  updateCurrent as updateEodCurrent,
+} from '../emperorOfDust/fortress/saves'
+import {
+  assignQuest as assignEodQuest,
+  audiencesToday as eodAudiencesToday,
+  chooseAudienceOption as chooseEodOption,
+  createRun as createEodRun,
+  finishDay as finishEodDay,
+  isOver as eodIsOver,
+  optionBlockers as eodOptionBlockers,
+  optionVisible as eodOptionVisible,
+} from '../emperorOfDust/fortress/engine'
+import { questDef as eodQuestDef } from '../emperorOfDust/fortress/content'
 
 function memoryStorage(seed: Record<string, string> = {}): KeyedStorage & {
   dump(): Record<string, string>
@@ -715,4 +742,130 @@ assert.ok(
       'utf8',
     ).includes('<kr-save-panel game="shifting-desks" />'),
   )
+}
+
+// --- Emperor of Dust (t-076): every progress key, and a finished reign fits.
+{
+  const eod = gameSaveBySlug('emperor-of-dust')!
+  assert.deepEqual(eod.keys, [
+    ...EMPEROR_STORAGE_KEYS,
+    questStorageKey('emperor-of-dust'),
+  ])
+  assert.equal(EOD_SLOT_COUNT, EOD_SAVES_SLOT_COUNT, 'every Chronicle slot')
+  for (const key of [
+    'kr-emperor-of-dust-fortress-auto-v3',
+    'kr-emperor-of-dust-fortress-slot-0-v3',
+    'kr-emperor-of-dust-fortress-slot-2-v3',
+    'kr-emperor-of-dust-codex-v1',
+    'kr-emperor-of-dust-relic-vault-v1',
+    'kr-emperor-of-dust-legacy-v1',
+    'kr-emperor-of-dust-scrapbook-v1',
+    'kr-emperor-of-dust-intro-seen-v1',
+    'kr-emperor-of-dust-text-speed',
+    'kr-emperor-of-dust-reading-v1',
+  ])
+    assert.ok(gameSaveOwnsKey(eod, key), key)
+  assert.equal(
+    gameSaveOwnsKey(eod, 'kr-emperor-of-dust-fortress-slot-3-v3'),
+    false,
+  )
+  const store = readFileSync('stores/emperorFortressStore.ts', 'utf8')
+  assert.doesNotMatch(
+    store,
+    /'kr-emperor-of-dust-/,
+    'the store takes every key from storageKeys.ts, so none escapes the save',
+  )
+
+  // Play a whole 50-day reign: hear each petition, send parties, end days.
+  let run = createEodRun(7)
+  let book = newEodBook(run)
+  while (!eodIsOver(run)) {
+    for (const audience of eodAudiencesToday(run)) {
+      let beat: string | undefined
+      for (let step = 0; step < 6; step++) {
+        if (run.audiencesHeard.includes(audience.id)) break
+        const options = beat
+          ? (audience.beats?.find((entry) => entry.id === beat)?.options ?? [])
+          : audience.options
+        const pick = options.find(
+          (option) =>
+            eodOptionVisible(run, option) &&
+            eodOptionBlockers(run, option).length === 0,
+        )
+        if (!pick) break
+        const result = chooseEodOption(run, audience.id, pick.id)
+        run = result.run
+        beat = result.next
+        if (!beat) break
+      }
+    }
+    const busy = new Set(run.active.flatMap((quest) => quest.party))
+    for (const entry of run.board) {
+      const quest = eodQuestDef(entry.questId)
+      const free = run.roster
+        .filter(
+          (state) => !state.dead && !state.departed && !busy.has(state.id),
+        )
+        .map((state) => state.id)
+      if (!quest || free.length < quest.party.min) continue
+      try {
+        run = assignEodQuest(run, entry.questId, free.slice(0, quest.party.min))
+        free.slice(0, quest.party.min).forEach((id) => busy.add(id))
+      } catch {
+        // Requirements this simple policy does not meet.
+      }
+    }
+    book = updateEodCurrent(book, run)
+    run = finishEodDay(run).run
+    book = recordEodDawn(book, run)
+  }
+  const finished = encodeEodBook(book)
+  assert.ok(finished.length > DEFAULT_GAME_SAVE_BYTES / 8, 'a real reign')
+  // The worst case: the autosave and all three slots each hold that reign.
+  const full = memoryStorage({
+    [EOD_AUTO_KEY]: finished,
+    ...Object.fromEntries(
+      Array.from({ length: EOD_SLOT_COUNT }, (_, slot) => [
+        eodSlotKey(slot),
+        encodeEodSlot('Day 51', book, NOW),
+      ]),
+    ),
+    [questStorageKey('emperor-of-dust')]: '{"version":1}',
+    'kr-emperor-of-dust-intro-seen-v1': '1',
+  })
+  const envelope = snapshotGameSave(eod, full, NOW)
+  assert.ok(
+    JSON.stringify(envelope).length > DEFAULT_GAME_SAVE_BYTES,
+    'four finished reigns outgrow the default limit',
+  )
+  const parsed = parseGameSave(eod, JSON.stringify(envelope))
+  const device = memoryStorage({ 'kr-emperor-of-dust-codex-v1': 'stale' })
+  restoreGameSave(eod, device, parsed)
+  assert.equal(device.getItem('kr-emperor-of-dust-codex-v1'), null)
+  assert.equal(decodeEodBook(device.getItem(EOD_AUTO_KEY))?.current.day, 51)
+  assert.equal(
+    decodeEodSlot(device.getItem(eodSlotKey(2)))?.book.current.day,
+    51,
+  )
+
+  const page = readFileSync('pages/play/emperor-of-dust.vue', 'utf8')
+  assert.ok(
+    page.indexOf("await gameSaves.prepare('emperor-of-dust')") <
+      page.indexOf('court.load()'),
+    'the account is read before the fortress loads',
+  )
+  assert.ok(page.includes("gameSaves.watch('emperor-of-dust')"))
+  assert.ok(page.includes("gameSaves.unwatch('emperor-of-dust')"))
+  assert.ok(
+    readFileSync('components/EmperorFortressPreferences.vue', 'utf8').includes(
+      '<kr-save-panel game="emperor-of-dust"',
+    ),
+  )
+  assert.ok(
+    readFileSync('components/EmperorFortressSplash.vue', 'utf8').includes(
+      '<kr-save-panel\n        v-if="saveConflict"',
+    ),
+    'a conflict is put to the player on the front screen',
+  )
+  console.log('Emperor of Dust shared save: OK')
 }

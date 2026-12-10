@@ -4,7 +4,7 @@ import { customRulerStyle } from './ruler'
 import type { EndingId } from './endings'
 import type { FortressRun } from './types'
 
-export const SCRAPBOOK_KEY = 'kr-emperor-of-dust-scrapbook-v1'
+export { SCRAPBOOK_KEY } from './storageKeys'
 export type ReignEpilogue = {
   subjectId: string
   name: string

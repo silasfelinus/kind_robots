@@ -21,8 +21,8 @@
             Settings
           </h2>
           <p class="mt-1 text-sm opacity-75">
-            Reading, motion and sound preferences stay on this device, across
-            your reigns.
+            Reading, motion and sound preferences last across your reigns and
+            travel with your saved progress.
           </p>
         </div>
         <button
@@ -36,6 +36,7 @@
         </button>
       </header>
       <GameHeaderPin class="btn btn-sm btn-outline mb-5" />
+      <kr-save-panel game="emperor-of-dust" class="mb-5" />
       <fieldset class="mb-5 rounded-lg border border-warning/30 p-3">
         <legend class="px-1 font-semibold text-warning">
           Legacy of the crown

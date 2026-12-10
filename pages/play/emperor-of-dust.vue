@@ -318,7 +318,7 @@
     />
     <EmperorFortressSplash
       v-if="splashing"
-      :ready="court.loaded"
+      :ready="court.loaded && !saveConflict"
       :has-save="!!run && (run.day > 1 || run.roster.length > 0)"
       :day="run?.day ?? 1"
       @done="splashing = false"
@@ -338,6 +338,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useEmperorFortressStore } from '~/stores/emperorFortressStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 import { LAST_DAY } from '~/utils/emperorOfDust/fortress/content'
 import { COURT_ONBOARDING_FLAG } from '~/utils/emperorOfDust/fortress/onboarding'
 import {
@@ -516,8 +518,12 @@ watch(
   },
 )
 
-onMounted(() => {
-  court.load()
+const gameSaves = useGameSaveStore()
+const saveConflict = computed(
+  () => gameSaves.statusFor('emperor-of-dust').phase === 'conflict',
+)
+let alive = true
+onMounted(async () => {
   void document.fonts?.ready.then(fitTips)
   if (!document.getElementById('eod-display-font')) {
     const link = document.createElement('link')
@@ -527,6 +533,18 @@ onMounted(() => {
       'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap'
     document.head.appendChild(link)
   }
+  // A signed-in player on a new device gets their account progress before
+  // the fortress loads from storage. Guests and offline players start here.
+  await gameSaves.prepare('emperor-of-dust')
+  if (!alive) return
+  court.load()
+  useQuestStore().load('emperor-of-dust')
+  gameSaves.watch('emperor-of-dust')
+})
+onBeforeUnmount(() => {
+  alive = false
+  gameSaves.unwatch('emperor-of-dust')
+  void gameSaves.autosave('emperor-of-dust')
 })
 
 useSeoMeta(

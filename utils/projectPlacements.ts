@@ -32,6 +32,11 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     tabKey: 'every-villain-tactics',
     route: '/admin/every-villain-tactics',
   },
+  'daily-dream-studio': {
+    channelKey: 'projects',
+    tabKey: 'daily-dream-studio',
+    route: '/daily-dream-studio',
+  },
   hybridizer: {
     channelKey: 'projects',
     tabKey: 'hybridizer',

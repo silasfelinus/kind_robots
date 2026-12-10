@@ -2407,7 +2407,88 @@ const ROOTCELLAR_CELLARS = [
  * Cottongear Station is the mid checkpoint; the Sugar Line runs on to the
  * goal valve.
  */
-export const COTTONGEAR_SPINE = 379
+// Between the original scrolling spine and the two weighed coaster lines:
+// a maintenance fairground with five distinct route sections. All local
+// coaster coordinates shift together, preserving the original scroll rail.
+export const COTTONGEAR_APPROACH_START = 379
+export const COTTONGEAR_ACT_WIDTH = 152
+export const COTTONGEAR_ACTS = [
+  {
+    name: 'Ratchet terraces',
+    floors: [21, 19, 17, 19, 21],
+    belt: '>',
+    deck: 'P',
+    foe: 'r',
+  },
+  {
+    name: 'Grease tunnels',
+    floors: [21, 20, 19, 20, 21],
+    belt: '<',
+    deck: 'L',
+    foe: 'j',
+    crawl: true,
+  },
+  {
+    name: 'Inspection bridges',
+    floors: [21, 19, 19, 20, 21],
+    belt: '>',
+    deck: 'L',
+    foe: 'n',
+    pits: [65, 91],
+  },
+  {
+    name: 'Flywheel galleries',
+    floors: [21, 20, 17, 19, 21],
+    belt: '<',
+    deck: 'P',
+    foe: 'y',
+  },
+  {
+    name: 'Loading gantries',
+    floors: [21, 19, 18, 20, 21],
+    belt: '>',
+    deck: 'P',
+    foe: 'r',
+    pits: [44, 102],
+  },
+] as const
+export const COTTONGEAR_SPINE =
+  COTTONGEAR_APPROACH_START + COTTONGEAR_ACTS.length * COTTONGEAR_ACT_WIDTH
+
+function cottongearApproachRow(row: number): string {
+  return Array.from(
+    { length: COTTONGEAR_SPINE - COTTONGEAR_APPROACH_START },
+    (_, index) => {
+      const actIndex = Math.floor(index / COTTONGEAR_ACT_WIDTH)
+      const act = COTTONGEAR_ACTS[actIndex]!
+      const col = index % COTTONGEAR_ACT_WIDTH
+      const floor = act.floors[Math.min(4, Math.floor(col / 30))]!
+      if ('pits' in act && act.pits.some((from) => col >= from && col < from + 3))
+        return '.'
+      if (row >= floor) {
+        if (row === floor && col >= 7 && col <= 24) return act.belt
+        if (row === floor && col >= 110 && col <= 126)
+          return act.belt === '>' ? '<' : '>'
+        return '#'
+      }
+      if ('crawl' in act && row === floor - 2 && col >= 9 && col <= 19)
+        return 'B'
+      if (row === floor - 1) {
+        if (col === 144 && (actIndex === 1 || actIndex === 3)) return 'K'
+        if (col === 132) return act.foe
+        if (col > 8 && col < 140 && (col + actIndex * 3) % 11 === 0)
+          return 'o'
+      }
+      const prizeFloor = act.floors[2]
+      if (col === 74 && row === prizeFloor - 4) return act.deck
+      if (col >= 80 && col <= 86) {
+        if (row === prizeFloor - 5) return '='
+        if (row === prizeFloor - 6 && col % 2 === 0) return 'o'
+      }
+      return '.'
+    },
+  ).join('')
+}
 const cotton = (local: number) => COTTONGEAR_SPINE + local
 const COTTONGEAR_YARD_COLS = 330
 const COTTONGEAR_FLOOR = 21
@@ -4319,7 +4400,7 @@ export const WORLD_FOUR: StageDef[] = [
       '#######################################################.........#############################################################################...................###########################################################################################################################################################################################################################',
       '#######################################################.........#############################################################################...................###########################################################################################################################################################################################################################',
       '#######################################################.........#############################################################################...................###########################################################################################################################################################################################################################',
-    ].map((line, row) => line + COTTONGEAR_YARD[row]!),
+    ].map((line, row) => line + cottongearApproachRow(row) + COTTONGEAR_YARD[row]!),
   },
   {
     code: '4-3',

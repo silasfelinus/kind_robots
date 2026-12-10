@@ -11,6 +11,9 @@ import assert from 'node:assert/strict'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
   CAMPAIGN,
+  COTTONGEAR_ACTS,
+  COTTONGEAR_ACT_WIDTH,
+  COTTONGEAR_APPROACH_START,
   COTTONGEAR_FORK_SNAGS,
   COTTONGEAR_FORK_TEST,
   COTTONGEAR_GOAL,
@@ -31,6 +34,7 @@ import {
 import { stageNode } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { measureClearTime } from './reportSavePlumberClearTimes'
 import {
   feetRow,
   frame,
@@ -77,7 +81,7 @@ assert.deepEqual(
   spawns('checkpoint')
     .map((s) => s.col)
     .sort((a, b) => a - b),
-  [99, 309, COTTONGEAR_STATION.checkpoint.col],
+  [99, 309, COTTONGEAR_APPROACH_START + COTTONGEAR_ACT_WIDTH + 144, COTTONGEAR_APPROACH_START + 3 * COTTONGEAR_ACT_WIDTH + 144, COTTONGEAR_STATION.checkpoint.col],
 )
 assert.deepEqual(
   spawns('power-ballast').map((s) => [s.col, s.row]),
@@ -86,6 +90,19 @@ assert.deepEqual(
     [COTTONGEAR_STATION.boots.col, COTTONGEAR_STATION.boots.row],
   ],
 )
+// The five themed maintenance sections form a connected approach, with
+// two new checkpoints and actual open bridge gaps, not added wait timers.
+assert.equal(COTTONGEAR_SPINE, COTTONGEAR_APPROACH_START + COTTONGEAR_ACTS.length * COTTONGEAR_ACT_WIDTH)
+for (const [i, act] of COTTONGEAR_ACTS.entries()) {
+  const start = COTTONGEAR_APPROACH_START + i * COTTONGEAR_ACT_WIDTH
+  assert.ok(at(start, 21), act.name + ': entrance')
+  assert.ok(at(start + COTTONGEAR_ACT_WIDTH - 1, 21), act.name + ': exit')
+  assert.ok(stage.spawns.some((s) => s.col === start + 132 && ['rivet-roller', 'gasket-golem', 'umbrella-mite', 'paper-kite'].includes(s.kind)), act.name + ': enemy')
+  if ('pits' in act) for (const col of act.pits)
+    for (let row = 21; row < 24; row++)
+      assert.equal(at(start + col, row), 0, act.name + ': open gap')
+}
+
 // The five-fork Test: five weighed forks on the Sugar Line, each with one
 // snag on the track its sign does not point at.
 const test = COTTONGEAR_FORK_TEST
@@ -404,6 +421,14 @@ const station = COTTONGEAR_STATION
   assert.equal(run.mode, 'play')
   assert.equal(run.stage.code, def.code, 'node 4-3 plays Cottongear Coaster')
   assert.equal(run.orchardCarts.length, 2, 'both coaster cars wait')
+}
+
+// The full cold-start expert route also reaches the goal at medium pacing.
+{
+  const result = measureClearTime(CAMPAIGN.indexOf(def))
+  assert.ok(result.cleared, JSON.stringify(result))
+  assert.ok(result.seconds >= 115 && result.seconds <= 205, JSON.stringify(result))
+  console.log(`Cottongear Coaster expert autopilot: ${result.seconds}s, ${result.deaths} deaths, ${result.cols} columns`)
 }
 
 console.log('Save the Plumber Cottongear Coaster: all checks passed')

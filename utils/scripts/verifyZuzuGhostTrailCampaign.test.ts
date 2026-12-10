@@ -1429,14 +1429,21 @@ console.log(
 // Each branch uses the area's actual mechanics and has its own clear ledger.
 {
   const region = ACTS.filter((act) => act.stage === 4)
-  assert.deepEqual(region.map((act) => act.id), ['s4a1', 's4a2', 's4cliff', 's4a3'])
+  assert.deepEqual(
+    region.map((act) => act.id),
+    ['s4a1', 's4a2', 's4cliff', 's4a3'],
+  )
   assert.equal(region[1]?.boss, 'devil')
   assert.equal(region[2]?.vertical, true)
   assert.equal(region[3]?.boss, 'matriarch')
   assert.equal(BELL_ROAD[3]?.nodes.length, 9)
   for (const act of region) {
     assert.ok(act.seconds >= 180 && act.seconds <= 360)
-    assert.ok(act.checkpoints.some((x) => x > act.length * 0.35 && x < act.length * 0.65))
+    assert.ok(
+      act.checkpoints.some(
+        (x) => x > act.length * 0.35 && x < act.length * 0.65,
+      ),
+    )
     assert.ok(act.secrets.length > 0)
   }
   const branches = BELL_ROOMS.filter((entry) => entry.act.stage === 4)
@@ -1460,17 +1467,49 @@ console.log(
     const relic = source.secrets.find((entry) => entry.id === room.relic)!
     const cleared = region.map((act) => act.id)
     assert.ok(relic)
-    assert.equal(bellRoadGraph.nodeReachable(room.act.id, { done: cleared }), false)
-    assert.equal(bellRoadGraph.stepFrom(source.id, 'up', { done: cleared, secrets: [source.id] })?.to.id, room.act.id)
-    assert.equal(bellRoadGraph.stepFrom(room.act.id, 'down', { done: cleared, secrets: [source.id] })?.to.id, source.id)
+    assert.equal(
+      bellRoadGraph.nodeReachable(room.act.id, { done: cleared }),
+      false,
+    )
+    assert.equal(
+      bellRoadGraph.stepFrom(source.id, 'up', {
+        done: cleared,
+        secrets: [source.id],
+      })?.to.id,
+      room.act.id,
+    )
+    assert.equal(
+      bellRoadGraph.stepFrom(room.act.id, 'down', {
+        done: cleared,
+        secrets: [source.id],
+      })?.to.id,
+      source.id,
+    )
     const resume = {
-      v: 1, act: source.id, score: 1300, lives: 3, weapon: 'kunai',
-      relics: [], checkpoint: 40, continued: false, tier: 1,
-      road: { done: [], secretExits: [], deaths: 0, ticks: 0, cursor: source.id },
+      v: 1,
+      act: source.id,
+      score: 1300,
+      lives: 3,
+      weapon: 'kunai',
+      relics: [],
+      checkpoint: 40,
+      continued: false,
+      tier: 1,
+      road: {
+        done: [],
+        secretExits: [],
+        deaths: 0,
+        ticks: 0,
+        cursor: source.id,
+      },
     }
     const game = create({
-      rng: mulberry32(927), sound: { play() {} }, demo: false,
-      hiScore: 0, selectScreen: true, resume,
+      rng: mulberry32(927),
+      sound: { play() {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume,
     }) as BranchRun
     pressA(game)
     game.card = null
@@ -1483,10 +1522,15 @@ console.log(
     pressA(game)
     assert.equal(game.act.id, room.act.id)
     assert.ok(game.revisitAnchor)
-    assert.ok(room.act.checkpoints.every((x) =>
-      groundAt(room.act, x + 4) ||
-      room.act.blocks.some((b) => b.y !== undefined && x >= b.x && x + 4 <= b.x + b.w),
-    ))
+    assert.ok(
+      room.act.checkpoints.every(
+        (x) =>
+          groundAt(room.act, x + 4) ||
+          room.act.blocks.some(
+            (b) => b.y !== undefined && x >= b.x && x + 4 <= b.x + b.w,
+          ),
+      ),
+    )
     if (room.act.id === 'thunder-nest') {
       assert.ok(room.act.vertical)
       game.checkpoint = 1150
@@ -1497,7 +1541,10 @@ console.log(
     }
     if (room.act.id === 'quill-grotto') {
       assert.equal(room.act.updrafts?.length, 3)
-      assert.equal(room.act.hazards?.filter((h) => h.kind === 'lightning').length, 3)
+      assert.equal(
+        room.act.hazards?.filter((h) => h.kind === 'lightning').length,
+        3,
+      )
     }
     game.actClear()
     game.advance()
@@ -1507,9 +1554,17 @@ console.log(
     assert.ok(readSave(game.save)?.road?.secretExits.includes(source.id))
   }
   const legacy = readSave({
-    v: 1, act: 's4cliff', score: 23000, lives: 3, weapon: 'kunai',
+    v: 1,
+    act: 's4cliff',
+    score: 23000,
+    lives: 3,
+    weapon: 'kunai',
     relics: ['s4a1-storm-feather', 's4a2-miners-lamp'],
-    checkpoint: 2096, continued: false, tier: 1, opened: [0], down: ['s4cliff/second-wall/0'],
+    checkpoint: 2096,
+    continued: false,
+    tier: 1,
+    opened: [0],
+    down: ['s4cliff/second-wall/0'],
   })
   assert.equal(legacy?.checkpoint, 2096)
   assert.equal(legacy?.score, 23000)

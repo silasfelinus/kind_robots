@@ -553,7 +553,11 @@ const STORMPASS_ROOMS: BellShrine[] = [
       actName: 'THE FORGOTTEN MINE',
       theme: 'stormpass',
       length: 2240,
-      ground: [[0, 720], [860, 1520], [1660, 2320]],
+      ground: [
+        [0, 720],
+        [860, 1520],
+        [1660, 2320],
+      ],
       ledges: [
         { x: 635, y: 174, w: 90 },
         { x: 740, y: 144, w: 90 },
@@ -583,8 +587,22 @@ const STORMPASS_ROOMS: BellShrine[] = [
         { x: 1770, holds: 'heart' },
       ],
       encounters: [
-        { id: 'mine-mouth', at: 180, squad: [{ kind: 'hyena', x: 440 }, { kind: 'harpy', x: 510, y: 100 }] },
-        { id: 'ore-cart', at: 580, squad: [{ kind: 'crow', x: 900, y: 120 }, { kind: 'wraith', x: 980, y: 150 }] },
+        {
+          id: 'mine-mouth',
+          at: 180,
+          squad: [
+            { kind: 'hyena', x: 440 },
+            { kind: 'harpy', x: 510, y: 100 },
+          ],
+        },
+        {
+          id: 'ore-cart',
+          at: 580,
+          squad: [
+            { kind: 'crow', x: 900, y: 120 },
+            { kind: 'wraith', x: 980, y: 150 },
+          ],
+        },
         {
           id: 'the-gallery',
           at: 1130,
@@ -596,7 +614,14 @@ const STORMPASS_ROOMS: BellShrine[] = [
             { kind: 'wraith', x: 1420, y: 170, delay: 90 },
           ],
         },
-        { id: 'last-lamp', at: 1780, squad: [{ kind: 'harpy', x: 2070, y: 90 }, { kind: 'crow', x: 2130, y: 130, delay: 40 }] },
+        {
+          id: 'last-lamp',
+          at: 1780,
+          squad: [
+            { kind: 'harpy', x: 2070, y: 90 },
+            { kind: 'crow', x: 2130, y: 130, delay: 40 },
+          ],
+        },
       ],
       checkpoints: [40, 1030, 1740],
       secrets: [],
@@ -645,12 +670,33 @@ const STORMPASS_ROOMS: BellShrine[] = [
         { x: 860, w: 36, kind: 'lightning', period: 230, on: 16 },
         { x: 1510, w: 36, kind: 'lightning', period: 210, on: 16 },
       ],
-      crates: [{ x: 140, holds: 'poncho' }, { x: 240, holds: 'gear' }],
+      crates: [
+        { x: 140, holds: 'poncho' },
+        { x: 240, holds: 'gear' },
+      ],
       encounters: [
         { id: 'low-nest', at: 180, squad: [{ kind: 'crow', x: 460, y: 100 }] },
-        { id: 'first-perch', at: 550, squad: [{ kind: 'wraith', x: 850, y: -30 }, { kind: 'crow', x: 920, y: -90, delay: 45 }] },
-        { id: 'high-perch', at: 1120, squad: [{ kind: 'harpy', x: 1260, y: -230 }, { kind: 'crow', x: 1480, y: -300, delay: 60 }] },
-        { id: 'the-nest', at: 1710, squad: [{ kind: 'harpy', x: 1840, y: -410 }] },
+        {
+          id: 'first-perch',
+          at: 550,
+          squad: [
+            { kind: 'wraith', x: 850, y: -30 },
+            { kind: 'crow', x: 920, y: -90, delay: 45 },
+          ],
+        },
+        {
+          id: 'high-perch',
+          at: 1120,
+          squad: [
+            { kind: 'harpy', x: 1260, y: -230 },
+            { kind: 'crow', x: 1480, y: -300, delay: 60 },
+          ],
+        },
+        {
+          id: 'the-nest',
+          at: 1710,
+          squad: [{ kind: 'harpy', x: 1840, y: -410 }],
+        },
       ],
       checkpoints: [40, 590, 810, 1150, 1420, 1740],
       secrets: [],
@@ -674,7 +720,12 @@ const STORMPASS_ROOMS: BellShrine[] = [
       actName: 'THE QUILL GROTTO',
       theme: 'stormpass',
       length: 2460,
-      ground: [[0, 540], [700, 1280], [1440, 1970], [2130, 2540]],
+      ground: [
+        [0, 540],
+        [700, 1280],
+        [1440, 1970],
+        [2130, 2540],
+      ],
       ledges: [
         { x: 500, y: 172, w: 64 },
         { x: 590, y: 140, w: 80 },
@@ -707,10 +758,38 @@ const STORMPASS_ROOMS: BellShrine[] = [
         { x: 2200, holds: 'heart' },
       ],
       encounters: [
-        { id: 'first-gust', at: 180, squad: [{ kind: 'crow', x: 450, y: 120 }, { kind: 'wraith', x: 620, y: 150 }] },
-        { id: 'wind-nest', at: 760, squad: [{ kind: 'harpy', x: 1020, y: 80 }, { kind: 'crow', x: 1160, y: 110, delay: 50 }] },
-        { id: 'quill-watch', at: 1460, squad: [{ kind: 'wraith', x: 1720, y: 150 }, { kind: 'harpy', x: 1860, y: 80, delay: 40 }] },
-        { id: 'last-gust', at: 2160, squad: [{ kind: 'harpy', x: 2370, y: 80 }, { kind: 'crow', x: 2410, y: 120, delay: 60 }] },
+        {
+          id: 'first-gust',
+          at: 180,
+          squad: [
+            { kind: 'crow', x: 450, y: 120 },
+            { kind: 'wraith', x: 620, y: 150 },
+          ],
+        },
+        {
+          id: 'wind-nest',
+          at: 760,
+          squad: [
+            { kind: 'harpy', x: 1020, y: 80 },
+            { kind: 'crow', x: 1160, y: 110, delay: 50 },
+          ],
+        },
+        {
+          id: 'quill-watch',
+          at: 1460,
+          squad: [
+            { kind: 'wraith', x: 1720, y: 150 },
+            { kind: 'harpy', x: 1860, y: 80, delay: 40 },
+          ],
+        },
+        {
+          id: 'last-gust',
+          at: 2160,
+          squad: [
+            { kind: 'harpy', x: 2370, y: 80 },
+            { kind: 'crow', x: 2410, y: 120, delay: 60 },
+          ],
+        },
       ],
       checkpoints: [40, 1100, 1830],
       secrets: [],

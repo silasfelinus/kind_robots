@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { campaignMusicScene, chaosMusicLoop } from '../checkmateChaos/sound'
 import {
   SCRAPBOOK_KEY,
   scrapbookDeviceKey,
@@ -304,3 +307,31 @@ assert.deepEqual(deviceProgress(storage, 21), album)
 assert.deepEqual(deviceProgress(storage, 22), {})
 assert.equal(memory.get(scrapbookDeviceKey(21)), JSON.stringify(memento))
 assert.notEqual(scrapbookDeviceKey(21), scrapbookDeviceKey(22))
+
+const scoreManifest = JSON.parse(
+  readFileSync('public/chessweeper/music/manifest.json', 'utf8'),
+) as { tracks: { path: string; gitBlob: string; bpm: number }[] }
+const scorePaths = new Set<string>()
+for (const world of CAMPAIGNS) {
+  for (const finale of [false, true]) {
+    const loop = chaosMusicLoop(campaignMusicScene(world.id, finale))
+    assert.ok(loop.recorded)
+    const path = loop.recorded.src
+    const expected = scoreManifest.tracks.find((track) => track.path === path)
+    assert.ok(expected, path)
+    const bytes = readFileSync('public' + path)
+    const hash = createHash('sha1')
+      .update('blob ' + bytes.length + '\0')
+      .update(bytes)
+      .digest('hex')
+    assert.equal(hash, expected.gitBlob, path)
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(bytes.toString('ascii', 8, 12), 'WAVE')
+    assert.equal(loop.bpm, expected.bpm)
+    scorePaths.add(path)
+  }
+}
+assert.equal(scorePaths.size, 6)
+assert.equal(campaignMusicScene('unknown', false), 'battle')
+assert.equal(chaosMusicLoop('menu').recorded, undefined)
+assert.equal(chaosMusicLoop('battle').recorded, undefined)

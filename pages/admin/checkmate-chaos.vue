@@ -638,6 +638,7 @@ import CheckmateChaosTutorial from '~/components/checkmate-chaos/checkmate-chaos
 import { useCheckmateChaosAccountProgressStore } from '~/stores/checkmateChaosAccountProgress'
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'
+import { campaignMusicScene } from '~/utils/checkmateChaos/sound'
 import { computed, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import {
@@ -807,16 +808,26 @@ const view = ref<
 watch(view, (next) => {
   if (next !== 'settings') cancelMediaAudit()
 })
-watch(
-  view,
-  (next) =>
-    sound.setScene(
-      ['board', 'constructed', 'online-draft', 'story'].includes(next)
-        ? 'battle'
-        : 'menu',
-    ),
-  { immediate: true },
-)
+const musicScene = computed(() => {
+  if (view.value === 'story') {
+    if (story.stage !== 'play') return 'menu'
+    if (story.mode === 'story' && story.story)
+      return campaignMusicScene(
+        story.story.world,
+        story.story.chapter >= 3 || Boolean(story.story.ending),
+      )
+    return 'battle'
+  }
+  if (view.value === 'constructed' && constructed.mode === 'roguelite') {
+    const run = constructed.run
+    if (!run) return 'menu'
+    return campaignMusicScene(run.config.worldId, run.round >= 2)
+  }
+  return ['board', 'constructed', 'online-draft'].includes(view.value)
+    ? 'battle'
+    : 'menu'
+})
+watch(musicScene, (next) => sound.setScene(next), { immediate: true })
 watch(
   () => preview.game?.history.length,
   (next, prior) => {

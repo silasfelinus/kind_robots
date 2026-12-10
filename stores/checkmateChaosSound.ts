@@ -1,11 +1,18 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
-import { createArcadeSound, type ArcadeSound } from '~/utils/arcade/sound'
-import { CHAOS_MOVE, CHAOS_MUSIC } from '~/utils/checkmateChaos/sound'
+import { createArcadeSound } from '~/utils/arcade/sound'
+import {
+  createArcadeSoundtrack,
+  type ArcadeSoundtrack,
+} from '~/utils/arcade/soundtrackMixer'
+import {
+  CHAOS_MOVE,
+  chaosMusicLoop,
+  type ChaosMusicScene,
+} from '~/utils/checkmateChaos/sound'
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { useKindRadioStore } from '~/stores/kindRadioStore'
 
-type Scene = keyof typeof CHAOS_MUSIC
 const GESTURES = ['click', 'keydown', 'touchend'] as const
 
 export const useCheckmateChaosSoundStore = defineStore(
@@ -13,11 +20,11 @@ export const useCheckmateChaosSoundStore = defineStore(
   () => {
     const settings = useCheckmateChaosSettingsStore()
     const radio = useKindRadioStore()
-    const scene = ref<Scene>('menu')
+    const scene = ref<ChaosMusicScene>('menu')
     const musicActive = ref(false)
     const attached = ref(false)
-    let engine: ArcadeSound | null = null
-    let playing: Scene | null = null
+    let engine: ArcadeSoundtrack | null = null
+    let playing: ChaosMusicScene | null = null
     let hidden = false
     let resumeOnVisible = false
 
@@ -30,15 +37,18 @@ export const useCheckmateChaosSoundStore = defineStore(
           : null
       if (next === playing) return
       playing = next
-      if (next) engine?.startMusic(CHAOS_MUSIC[next])
-      else engine?.stopMusic()
+      if (next) engine?.startMusic(chaosMusicLoop(next))
+      else engine?.stopCabinetMusic()
       musicActive.value = next !== null
     }
 
     function unlock() {
       if (!attached.value || hidden) return
       if (!settings.preferences.effects && !settings.preferences.music) return
-      engine ??= createArcadeSound()
+      engine ??= createArcadeSoundtrack(createArcadeSound(), {
+        game: 'checkmate-chaos',
+        assets: [],
+      })
       engine.unlock()
       sync()
     }
@@ -83,7 +93,7 @@ export const useCheckmateChaosSoundStore = defineStore(
       radio.setGameMuted(false)
     }
 
-    function setScene(next: Scene) {
+    function setScene(next: ChaosMusicScene) {
       scene.value = next
       sync()
     }
@@ -94,6 +104,13 @@ export const useCheckmateChaosSoundStore = defineStore(
     }
 
     watch(() => [settings.preferences.music, radio.listening], sync)
-    return { attach, detach, setScene, move, musicActive }
+    function musicStatus() {
+      return {
+        scene: scene.value,
+        source: engine?.musicSource ?? 'silent',
+      }
+    }
+
+    return { attach, detach, setScene, move, musicActive, musicStatus }
   },
 )

@@ -24,7 +24,9 @@ export async function projectChaosAchievementRecords(
       message: 'Claim the earned Checkmate Chaos award in the game first.',
     })
   }
-  const codes = onlyCode ? [onlyCode.toLowerCase()] : claimed.map(chaosAwardCode)
+  const codes = onlyCode
+    ? [onlyCode.toLowerCase()]
+    : claimed.map(chaosAwardCode)
   if (!codes.length) return []
   return prisma.$transaction(async (tx) => {
     const locked = await tx.$queryRaw<Array<{ id: number }>>`

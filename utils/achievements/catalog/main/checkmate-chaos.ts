@@ -19,7 +19,9 @@ export const CHECKMATE_CHAOS_ACHIEVEMENTS: GameAchievementDef[] =
     subtleHint: 'Build a collection of curious chess magic.',
     icon: 'kind-icon:cards',
     rule: { kind: 'event' },
-    ...(originalBadges[award.id] ? { artImageId: originalBadges[award.id] } : {}),
+    ...(originalBadges[award.id]
+      ? { artImageId: originalBadges[award.id] }
+      : {}),
     artPrompt:
       award.art +
       '. A painted comic fantasy medallion on a dark checkerboard of plum and midnight blue. Polished golden filigree curls around the central object. Amber light catches its edges and rich jewel colors glow against the dark squares.',

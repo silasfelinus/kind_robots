@@ -17,7 +17,9 @@ export default defineEventHandler(async (event) => {
     const badgeRows = await prisma.achievement.findMany({
       where: {
         isActive: true,
-        triggerCode: { in: COLLECTION_AWARDS.map((award) => chaosAwardCode(award.id)) },
+        triggerCode: {
+          in: COLLECTION_AWARDS.map((award) => chaosAwardCode(award.id)),
+        },
         artImageId: { not: null },
       },
       select: { triggerCode: true, artImageId: true },
@@ -27,7 +29,9 @@ export default defineEventHandler(async (event) => {
         id: {
           in: [
             ...CHAOS_ART_RECEIPTS.map((receipt) => receipt.imageId),
-            ...badgeRows.flatMap((badge) => badge.artImageId === null ? [] : [badge.artImageId]),
+            ...badgeRows.flatMap((badge) =>
+              badge.artImageId === null ? [] : [badge.artImageId],
+            ),
           ],
         },
         isActive: true,
@@ -37,15 +41,23 @@ export default defineEventHandler(async (event) => {
     })
     const now = Date.now()
     const available = new Set(rows.map((row) => row.id))
-    const sources = previewArtSources([...available], (id) => galleryThumbnailUrl(id, now))
+    const sources = previewArtSources([...available], (id) =>
+      galleryThumbnailUrl(id, now),
+    )
     const root = '/images/checkmate-chaos/achievements/'
     if (sources[root + 'deck-architect.webp']) {
       sources[root + 'first-deck.webp'] = sources[root + 'deck-architect.webp']!
     }
     for (const award of COLLECTION_AWARDS) {
       const path = root + award.id + '.webp'
-      const badge = badgeRows.find((entry) => entry.triggerCode === chaosAwardCode(award.id))
-      if (!sources[path] && badge?.artImageId && available.has(badge.artImageId)) {
+      const badge = badgeRows.find(
+        (entry) => entry.triggerCode === chaosAwardCode(award.id),
+      )
+      if (
+        !sources[path] &&
+        badge?.artImageId &&
+        available.has(badge.artImageId)
+      ) {
         sources[path] = galleryThumbnailUrl(badge.artImageId, now)
       }
     }

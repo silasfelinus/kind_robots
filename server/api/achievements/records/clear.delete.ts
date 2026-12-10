@@ -25,7 +25,9 @@ export default defineEventHandler(async (event) => {
       where: {
         userId,
         NOT: {
-          Achievement: { triggerCode: { startsWith: CHAOS_ACHIEVEMENT_PREFIX } },
+          Achievement: {
+            triggerCode: { startsWith: CHAOS_ACHIEVEMENT_PREFIX },
+          },
         },
       },
     })

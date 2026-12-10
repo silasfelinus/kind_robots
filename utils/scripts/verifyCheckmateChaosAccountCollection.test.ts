@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
-import { chaosAwardCode, earnedChaosAchievement, isChaosAchievement } from '../checkmateChaos/achievementProjection'
+import {
+  chaosAwardCode,
+  earnedChaosAchievement,
+  isChaosAchievement,
+} from '../checkmateChaos/achievementProjection'
 import { STARTER_DECKS, isLegalDeck } from '../checkmateChaos/cards'
 import {
   COLLECTION_SLUG,
@@ -57,8 +61,14 @@ async function verifyIsolationAndRaces() {
   assert.equal(isChaosAchievement('checkmate-chaos-forged'), true)
   assert.equal(isChaosAchievement('unrelated'), false)
   assert.equal(earnedChaosAchievement(chaosAwardCode('collector'), []), false)
-  assert.equal(earnedChaosAchievement('checkmate-chaos-forged', ['collector']), false)
-  assert.equal(earnedChaosAchievement(chaosAwardCode('collector'), ['collector']), true)
+  assert.equal(
+    earnedChaosAchievement('checkmate-chaos-forged', ['collector']),
+    false,
+  )
+  assert.equal(
+    earnedChaosAchievement(chaosAwardCode('collector'), ['collector']),
+    true,
+  )
   const firstUser = 31
   const secondUser = 32
   const firstPack = parseCollectionRequest({

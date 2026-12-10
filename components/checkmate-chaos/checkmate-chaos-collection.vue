@@ -87,8 +87,16 @@
         >
           <div class="flex items-center gap-2">
             <img
-              v-if="artSource('/images/checkmate-chaos/achievements/' + award.id + '.webp')"
-              :src="artSource('/images/checkmate-chaos/achievements/' + award.id + '.webp')"
+              v-if="
+                artSource(
+                  '/images/checkmate-chaos/achievements/' + award.id + '.webp',
+                )
+              "
+              :src="
+                artSource(
+                  '/images/checkmate-chaos/achievements/' + award.id + '.webp',
+                )
+              "
               alt=""
               class="h-14 w-14 rounded-lg object-cover"
               @error="markFailed($event)"

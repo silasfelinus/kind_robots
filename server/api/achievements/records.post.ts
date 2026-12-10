@@ -56,11 +56,25 @@ export default defineEventHandler(async (event) => {
     }
 
     if (isChaosAchievement(achievement.triggerCode)) {
-      const records = await projectChaosAchievementRecords(user, achievement.triggerCode!)
-      const data = records.find((record) => record.achievementId === achievementId)
-      if (!data) throw createError({ statusCode: 404, message: 'Achievement unavailable.' })
+      const records = await projectChaosAchievementRecords(
+        user,
+        achievement.triggerCode!,
+      )
+      const data = records.find(
+        (record) => record.achievementId === achievementId,
+      )
+      if (!data)
+        throw createError({
+          statusCode: 404,
+          message: 'Achievement unavailable.',
+        })
       event.node.res.statusCode = 200
-      return { success: true, message: 'Earned achievement recorded.', data, statusCode: 200 }
+      return {
+        success: true,
+        message: 'Earned achievement recorded.',
+        data,
+        statusCode: 200,
+      }
     }
 
     const existingRecord = await prisma.achievementRecord.findFirst({

@@ -300,14 +300,27 @@ try {
       const quests = page.getByTestId('chaos-quests')
       await quests.waitFor()
       assert.equal(await quests.locator('article').count(), 3)
-      const daily = quests
-        .locator('article')
-        .filter({
-          has: page.locator('button:not([disabled])'),
-        })
-        .first()
+      // Pin the claimable quest by index: a has-enabled-button filter would
+      // re-resolve to a different article once the claim disables it.
+      const questArticles = quests.locator('article')
+      let dailyIndex = -1
+      for (let i = 0; i < (await questArticles.count()); i++) {
+        if (
+          (await questArticles
+            .nth(i)
+            .locator('button:not([disabled])')
+            .count()) > 0
+        ) {
+          dailyIndex = i
+          break
+        }
+      }
+      assert.notEqual(dailyIndex, -1, 'expected a claimable daily quest')
+      const daily = questArticles.nth(dailyIndex)
       const rewardButton = daily.getByRole('button', { name: /\+\d+ coins/ })
-      const reward = Number((await rewardButton.innerText()).match(/\d+/)[0])
+      const rewardMatch = (await rewardButton.innerText()).match(/\d+/)
+      assert.ok(rewardMatch, 'quest reward button should show a coin amount')
+      const reward = Number(rewardMatch?.[0] ?? Number.NaN)
       const beforeQuest = await loadCollection(table, 21)
       await rewardButton.click()
       await daily

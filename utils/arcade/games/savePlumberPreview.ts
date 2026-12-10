@@ -5696,6 +5696,21 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.worldThreeClears > this.beekeeper
   }
 
+  get honeyKeeper(): boolean {
+    return this.done.has('3-castle')
+  }
+
+  get honeyKeeperLine(): string {
+    if (!this.honeyKeeper) return ''
+    const jokes = [
+      'I used to be a big dill. Wrong orchard.',
+      'My old job was the pits. Apricot pits.',
+      'I am turning over a new leaf. Several, actually.',
+      'Bees like fruit jokes. They always get the buzz.',
+    ]
+    return jokes[this.worldThreeClears % jokes.length]!
+  }
+
   /**
    * One frame of the honey round: lanterns drop from the hive vents on the
    * seeded beat, a lantern that meets the jar over her head is caught, and one
@@ -11706,6 +11721,24 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  private renderHoneyKeeper(g: CanvasRenderingContext2D) {
+    const x = 28 * TILE
+    const floor = HONEY_FLOOR_Y
+    const name = 'The Overripe Baron'
+    const drawn = drawSprite(g, bossAnimation(name).still, x, floor, 44, {
+      flipX: bossStillFlipX(name, -1),
+    })
+    if (!drawn) {
+      g.fillStyle = '#bb7848'
+      g.beginPath()
+      g.ellipse(x, floor - 17, 14, 17, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = '#8ad66b'
+      g.fillRect(x - 2, floor - 39, 4, 9)
+    }
+    this.text(g, 'BARON', x, floor - 48, 9, '#fff4dc')
+  }
+
   private honeyIntro(): string {
     if (!this.honeyStocked) return 'THE HIVES ARE RESTING · CLEAR A NEW COURSE'
     if (this.toolRoll.length >= TOOL_ROLL_CAPACITY)
@@ -11908,6 +11941,9 @@ export class PlumberRun implements ArcadeGameInstance {
       12,
       '#d6f2ee',
     )
+    if (this.honeyRun && this.honeyKeeper) {
+      this.read(g, `BARON: ${this.honeyKeeperLine}`, W / 2, 196, 11, '#ffd98a')
+    }
   }
 
   private renderBanner(
@@ -12274,7 +12310,10 @@ export class PlumberRun implements ArcadeGameInstance {
     g.translate(-Math.round(this.camera), -Math.round(this.cameraY))
     if (this.cottageRun) this.renderCottagePipes(g)
     if (this.cottageRun && this.cottageKeeper) this.renderCottageKeeper(g)
-    if (this.honeyRun) this.renderHoneyCottage(g)
+    if (this.honeyRun) {
+      this.renderHoneyCottage(g)
+      if (this.honeyKeeper) this.renderHoneyKeeper(g)
+    }
     if (this.stage.code === '2-1' && this.rainBarrel && !this.highContrast)
       drawSprite(
         g,

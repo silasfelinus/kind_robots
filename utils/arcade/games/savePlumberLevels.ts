@@ -4049,12 +4049,54 @@ export const WORLD_THREE: StageDef[] = [
 export const PARADE_APPROACH_START = 388
 export const PARADE_ACT_WIDTH = 144
 export const PARADE_ACTS = [
-  { name: 'Ticket awnings', floors: [21, 20, 18, 19, 21], belt: '>', deck: 'P', crawl: true, foe: 'n' },
-  { name: 'Clockwork workshop', floors: [21, 19, 17, 19, 21], belt: '<', deck: 'L', crawl: false, foe: 'j' },
-  { name: 'Paper kite avenue', floors: [21, 20, 21, 19, 21], belt: '>', deck: 'P', crawl: false, foe: 'y' },
-  { name: 'Costume sheds', floors: [21, 19, 18, 20, 21], belt: '<', deck: 'L', crawl: true, foe: 'n' },
-  { name: 'Wind-up balconies', floors: [21, 19, 17, 19, 21], belt: '>', deck: 'P', crawl: false, foe: 'j' },
-  { name: 'Marshal staging yard', floors: [21, 20, 18, 20, 21], belt: '<', deck: 'L', crawl: false, foe: 'r' },
+  {
+    name: 'Ticket awnings',
+    floors: [21, 20, 18, 19, 21],
+    belt: '>',
+    deck: 'P',
+    crawl: true,
+    foe: 'n',
+  },
+  {
+    name: 'Clockwork workshop',
+    floors: [21, 19, 17, 19, 21],
+    belt: '<',
+    deck: 'L',
+    crawl: false,
+    foe: 'j',
+  },
+  {
+    name: 'Paper kite avenue',
+    floors: [21, 20, 21, 19, 21],
+    belt: '>',
+    deck: 'P',
+    crawl: false,
+    foe: 'y',
+  },
+  {
+    name: 'Costume sheds',
+    floors: [21, 19, 18, 20, 21],
+    belt: '<',
+    deck: 'L',
+    crawl: true,
+    foe: 'n',
+  },
+  {
+    name: 'Wind-up balconies',
+    floors: [21, 19, 17, 19, 21],
+    belt: '>',
+    deck: 'P',
+    crawl: false,
+    foe: 'j',
+  },
+  {
+    name: 'Marshal staging yard',
+    floors: [21, 20, 18, 20, 21],
+    belt: '<',
+    deck: 'L',
+    crawl: false,
+    foe: 'r',
+  },
 ] as const
 export const PARADE_APPROACH_LENGTH = PARADE_ACTS.length * PARADE_ACT_WIDTH
 export const PARADE_START = PARADE_APPROACH_START + PARADE_APPROACH_LENGTH
@@ -4071,13 +4113,11 @@ function paradeApproachRow(row: number): string {
         return act.belt === '>' ? '<' : '>'
       return '#'
     }
-    if (act.crawl && row === floor - 2 && col >= 9 && col <= 18)
-      return 'B'
+    if (act.crawl && row === floor - 2 && col >= 9 && col <= 18) return 'B'
     if (row === floor - 1) {
       if (col === 137 && (actIndex === 1 || actIndex === 3)) return 'K'
       if (col === 121) return act.foe
-      if (col > 8 && col < 136 && (col + actIndex * 3) % 13 === 0)
-        return 'o'
+      if (col > 8 && col < 136 && (col + actIndex * 3) % 13 === 0) return 'o'
     }
     // Optional prize platforms: climb with the lift or piston, or take the
     // floor route. Every act returns to the dock's floor height.

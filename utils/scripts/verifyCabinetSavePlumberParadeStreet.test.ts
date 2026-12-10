@@ -63,7 +63,20 @@ for (const [i, act] of PARADE_ACTS.entries()) {
   }
   assert.ok(at(start, floor), act.name + ': level entrance')
   assert.ok(at(start + PARADE_ACT_WIDTH - 1, floor), act.name + ': level exit')
-  assert.ok(stage.spawns.some((s) => s.col >= start && s.col < start + PARADE_ACT_WIDTH && ['gasket-golem', 'paper-kite', 'umbrella-mite', 'rivet-roller'].includes(s.kind)), act.name + ': enemy encounter')
+  assert.ok(
+    stage.spawns.some(
+      (s) =>
+        s.col >= start &&
+        s.col < start + PARADE_ACT_WIDTH &&
+        [
+          'gasket-golem',
+          'paper-kite',
+          'umbrella-mite',
+          'rivet-roller',
+        ].includes(s.kind),
+    ),
+    act.name + ': enemy encounter',
+  )
 }
 const decks = PARADE_FLOATS.decks
 assert.equal(decks[0]!.col, westDock, 'the first float waits at the stand')
@@ -563,7 +576,9 @@ function ride(
     time.seconds >= 115 && time.seconds <= 205,
     `4-1 medium expert-route pacing: ${JSON.stringify(time)}`,
   )
-  console.log(`  4-1 autopilot clear: ${time.seconds.toFixed(1)} s; ${time.deaths} deaths; ${time.cols} columns`)
+  console.log(
+    `  4-1 autopilot clear: ${time.seconds.toFixed(1)} s; ${time.deaths} deaths; ${time.cols} columns`,
+  )
 }
 
 console.log('Save the Plumber Parade Street floats: ok')

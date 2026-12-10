@@ -657,6 +657,40 @@ for (const entry of classicScenes) {
   )
 }
 
+const shuffleRadio = (
+  RADIO_STUDIO_SEEDS_BY_FAMILY['checkmate-chaos'] ?? []
+).filter((entry) => entry.station === 'chaos-960')
+const shuffleSongs = shuffleRadio.filter((entry) => entry.kind === 'song')
+const shuffleScenes = shuffleRadio.filter((entry) => entry.kind === 'segment')
+assert.equal(shuffleSongs.length, 8)
+assert.equal(new Set(shuffleSongs.map((entry) => entry.artist)).size, 8)
+assert.ok(
+  shuffleSongs.every(
+    (entry) =>
+      entry.song?.instrumental === true && entry.song.lyrics.length === 0,
+  ),
+)
+assert.equal(shuffleScenes.length, 5)
+assert.ok(new Set(shuffleScenes.map((entry) => entry.segmentType)).size >= 3)
+for (const entry of shuffleScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'shuffler',
+    ),
+  )
+}
+const forecasts = shuffleScenes.filter(
+  (entry) => entry.segmentType === 'weather',
+)
+assert.equal(forecasts.length, 2)
+for (const forecast of forecasts) {
+  const rank = forecast.title.split(': ')[1] ?? ''
+  assert.equal([...rank].sort().join(''), 'BBKNNQRR')
+  assert.notEqual(rank.indexOf('B') % 2, rank.lastIndexOf('B') % 2)
+  assert.ok(rank.indexOf('R') < rank.indexOf('K'))
+  assert.ok(rank.indexOf('K') < rank.lastIndexOf('R'))
+}
+
 const emptyReadiness = radioReadinessByStation([])
 assert.equal(emptyReadiness['kind-fm']?.state, 'empty')
 assert.equal(emptyReadiness['kind-fm']?.playable, false)

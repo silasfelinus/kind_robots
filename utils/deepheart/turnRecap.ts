@@ -31,6 +31,15 @@ export function describeDelveAction(entry: OnlineRecapEntry): string {
         (DELVE_MONSTERS.find((monster) => monster.id === id)?.name ??
           'a monster')
       )
+    case 'claim-monster':
+      return (
+        'claimed ' +
+        (DELVE_MONSTERS.find((monster) => monster.id === id)?.name ??
+          'a monster') +
+        ' · rivals need +2 attack'
+      )
+    case 'steal-gold':
+      return 'stole 1 gold'
     case 'buy':
       return (
         'bought ' +

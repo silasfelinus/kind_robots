@@ -654,6 +654,83 @@ for (const seats of [2, 3, 4]) {
   assert.deepEqual(old.market, state.market)
 }
 
+// A played Wildcard card unlocks exactly one claim OR steal each turn.
+{
+  const config: MatchConfig = {
+    id: 'wildcard-fixture',
+    game: v6.game,
+    rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion,
+    seed: 102,
+    seats: [
+      { id: 'p0', kind: 'cpu' },
+      { id: 'p1', kind: 'cpu' },
+    ],
+  }
+  let state = dungeonRewardFixture(config)
+  const actor = v6.activeSeats(state)[0]!
+  const owner = state.players.find((entry) => entry.id === actor)!
+  const rival = state.players.find((entry) => entry.id !== actor)!
+  const target = state.monsters[0]!
+  owner.deck = v6Deck.create(actor, 1, [V6_STAPLES.wildcard.id, 'v6-blade'])
+  rival.deck = v6Deck.create(rival.id, 2, ['v6-blade', 'v6-purse'])
+  rival.deck = v6Deck.grant(rival.deck, [
+    { resource: 'gold', amount: 1 },
+    { resource: 'attack', amount: target.hp },
+  ])
+  assert.ok(
+    !v6
+      .legalActions(state, actor)
+      .some((move) => move.type === 'claim-monster'),
+  )
+  const scout = owner.deck.zones.hand.find(
+    (card) => card.family === V6_STAPLES.wildcard.id,
+  )!
+  state = v6.apply(state, actor, { type: 'play', id: scout.id })
+  const claim = { type: 'claim-monster', id: target.id } as const
+  const steal = { type: 'steal-gold', id: rival.id } as const
+  assert.ok(
+    v6.legalActions(state, actor).some((move) => move.type === claim.type),
+  )
+  const stolen = v6.apply(state, actor, steal)
+  assert.equal(
+    stolen.players.find((entry) => entry.id === rival.id)!.deck!.gold,
+    0,
+  )
+  assert.equal(
+    stolen.players.find((entry) => entry.id === actor)!.deck!.gold,
+    state.players.find((entry) => entry.id === actor)!.deck!.gold + 1,
+  )
+  assert.throws(() => v6.apply(stolen, actor, claim))
+  const legacy = structuredClone(state)
+  delete legacy.wildcardInteraction
+  assert.throws(() => v6.apply(legacy, actor, claim))
+  state = v6.apply(state, actor, claim)
+  assert.equal(v6.playerView(state, actor).monsters[0]!.hp, target.hp)
+  assert.equal(v6.playerView(state, rival.id).monsters[0]!.hp, target.hp + 2)
+  assert.throws(() => v6.apply(state, actor, steal))
+  state = v6.apply(state, actor, { type: 'end' })
+  assert.equal(v6.activeSeats(state)[0], rival.id)
+  assert.ok(
+    !v6.legalActions(state, rival.id).some((move) => move.type === 'fight'),
+  )
+  const empowered = structuredClone(state)
+  const other = empowered.players.find((entry) => entry.id === rival.id)!
+  other.deck = v6Deck.grant(other.deck!, [{ resource: 'attack', amount: 2 }])
+  const defeated = v6.apply(empowered, rival.id, {
+    type: 'fight',
+    id: target.id,
+  })
+  assert.equal(
+    defeated.players.find((entry) => entry.id === rival.id)!.deck!.attack,
+    0,
+  )
+  assert.equal(defeated.monsterClaims?.[target.id], undefined)
+  state = v6.apply(state, rival.id, { type: 'end' })
+  assert.equal(state.monsterClaims?.[target.id], undefined)
+  assert.equal(v6.playerView(state, rival.id).monsters[0]!.hp, target.hp)
+}
+
 // Ripening only credits a monster exposed for a complete round.
 {
   const config: MatchConfig = {

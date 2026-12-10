@@ -581,6 +581,7 @@ export function stagePlate(src: string): HTMLImageElement | null {
 }
 
 const videos = new Map<string, HTMLVideoElement | null>()
+let activeVideo: string | null = null
 
 /**
  * A muted, looping video (a painted map's motion loop) once it has a frame to
@@ -590,6 +591,10 @@ const videos = new Map<string, HTMLVideoElement | null>()
  */
 export function loopingVideo(base: string): HTMLVideoElement | null {
   if (typeof document === 'undefined') return null
+  if (activeVideo !== base) {
+    if (activeVideo) videos.get(activeVideo)?.pause()
+    activeVideo = base
+  }
   if (!videos.has(base)) {
     const video = document.createElement('video')
     video.muted = true
@@ -607,4 +612,10 @@ export function loopingVideo(base: string): HTMLVideoElement | null {
   if (!video) return null
   if (video.paused) video.play().catch(() => {})
   return video.readyState >= 2 ? video : null
+}
+
+/** Pauses whichever loop is playing (calm motion draws stills instead). */
+export function pauseLoopingVideo() {
+  if (activeVideo) videos.get(activeVideo)?.pause()
+  activeVideo = null
 }

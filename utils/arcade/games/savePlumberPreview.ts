@@ -36,6 +36,7 @@ import {
   drawBluebellFarSky,
   gen2VistaArt,
   loopingVideo,
+  pauseLoopingVideo,
   stagePlate,
   tilePattern,
 } from './savePlumberArt'
@@ -46,6 +47,10 @@ import {
 } from './savePlumberAnimations'
 import { drawHeroine } from './savePlumberHeroineArt'
 import { drawPipMotion } from './savePlumberPipMotion'
+import {
+  plumberCinematicClip,
+  plumberCinematicPoster,
+} from './savePlumberCinematics'
 import {
   SOLID_BELT_LEFT,
   SOLID_BELT_RIGHT,
@@ -11720,9 +11725,25 @@ export class PlumberRun implements ArcadeGameInstance {
     return { x: (W - w) * (drift ? 1 - shot : shot), y: (H - h) * 0.5, w, h }
   }
 
+  /**
+   * A cutscene's painted motion loop once shipped and playing, else its still
+   * plate or the loop's poster. Calm motion always draws the still.
+   */
+  cutsceneArt(key: string): CanvasImageSource | null {
+    const clip = plumberCinematicClip(key)
+    if (this.stillCamera) pauseLoopingVideo()
+    const video = clip && !this.stillCamera ? loopingVideo(clip) : null
+    if (video) return video
+    const poster = plumberCinematicPoster(key)
+    return (
+      stagePlate(PLUMBER_ART.cutscene(key)) ??
+      (poster ? stagePlate(poster) : null)
+    )
+  }
+
   private renderStory(g: CanvasRenderingContext2D) {
     const panel = STORY[Math.min(this.storyPanel, STORY.length - 1)]!
-    const art = stagePlate(PLUMBER_ART.cutscene(panel.art))
+    const art = this.cutsceneArt(panel.art)
     const t = 1 - this.modeTimer / this.storyPanelTicks
     if (art) {
       const frame = this.storyPanelFrame(t)
@@ -12163,8 +12184,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderFinale(g: CanvasRenderingContext2D) {
     const ending = PLUMBER_ENDING_COPY[this.finaleEnding]
     const art =
-      stagePlate(PLUMBER_ART.cutscene(ending.plate)) ??
-      stagePlate(PLUMBER_ART.cutscene('finale-reversal'))
+      this.cutsceneArt(ending.plate) ?? this.cutsceneArt('finale-reversal')
     if (art) g.drawImage(art, 0, 0, W, H)
     else {
       g.fillStyle = '#1c2946'
@@ -12233,7 +12253,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderCredits(g: CanvasRenderingContext2D) {
     const t = 1 - this.modeTimer / this.creditsTicks
-    const art = stagePlate(PLUMBER_ART.cutscene('credits-vista'))
+    const art = this.cutsceneArt('credits-vista')
     if (art) {
       const shot = this.stillCamera ? 0.5 : t
       const zoom = 1.06

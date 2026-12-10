@@ -1,0 +1,111 @@
+{
+  "status": "reviewed",
+  "fps": 16,
+  "clips": {
+    "intro-discovery": {
+      "artJobId": 43383,
+      "artImageId": 251358,
+      "sourceSha256": "aee4ffe281539c34b395e3311214dfddab0c4414a92374307447fa24c20c7914",
+      "sourceFrames": 65,
+      "sourceDurationMs": 4030,
+      "encodedFrames": 57,
+      "assets": {
+        "mp4": {
+          "file": "intro-discovery.mp4",
+          "bytes": 172192,
+          "sha256": "84dfd2686c458e5c1bb0d630ff34af59502bb0743fda1ce7e510f0f24d4a7daa"
+        },
+        "webm": {
+          "file": "intro-discovery.webm",
+          "bytes": 81316,
+          "sha256": "89619d6e9bb464b7be177d43cacd48df8af611f436996944780790df1e5d0660"
+        },
+        "webp": {
+          "file": "intro-discovery.webp",
+          "bytes": 55820,
+          "sha256": "d68ed7869675afadc5790541791d3c2f7f4591f8c70bc4c75024da50ade2f3e2"
+        }
+      }
+    },
+    "intro-capture": {
+      "artJobId": 43384,
+      "artImageId": 251359,
+      "sourceSha256": "bae2837312b25ad43d5b180219a0136cb036f193d3ec92a75c8292d596177c68",
+      "sourceFrames": 65,
+      "sourceDurationMs": 4030,
+      "encodedFrames": 57,
+      "assets": {
+        "mp4": {
+          "file": "intro-capture.mp4",
+          "bytes": 220292,
+          "sha256": "b74dbbb07524cf47c58b46cf7554fde2907913c4a7fa76b8c535aa75fcc16b6a"
+        },
+        "webm": {
+          "file": "intro-capture.webm",
+          "bytes": 119508,
+          "sha256": "d29e49f314a497873caed69eb893dccbb73a200bec22a723a3a7f671868679cf"
+        },
+        "webp": {
+          "file": "intro-capture.webp",
+          "bytes": 59568,
+          "sha256": "6726fba1af9c87ae4dc944371cf48dd5bf8af19ca5fafc48bb9515f9b8b1c961"
+        }
+      }
+    },
+    "finale-reversal": {
+      "artJobId": 43385,
+      "artImageId": 251360,
+      "sourceSha256": "9aa13df725c4210f171e2f9a714b8d13593c6b60ebaecb36f56e56dd4dbab79a",
+      "sourceFrames": 65,
+      "sourceDurationMs": 4030,
+      "encodedFrames": 57,
+      "assets": {
+        "mp4": {
+          "file": "finale-reversal.mp4",
+          "bytes": 498208,
+          "sha256": "e8d444e2e4700ca49c087c8ed6ad332a55330c28cd83e46490ed952448fed450"
+        },
+        "webm": {
+          "file": "finale-reversal.webm",
+          "bytes": 368062,
+          "sha256": "8922b25194a4ba1770a3a3dab19b1cf90403f98a03c9e0e1ebf05c3cfa167319"
+        },
+        "webp": {
+          "file": "finale-reversal.webp",
+          "bytes": 71608,
+          "sha256": "ad468e8cbbbf1653f656f2c58eeb890e7782b869ddd807a8ba1381cac11c2b58"
+        }
+      }
+    },
+    "credits-vista": {
+      "artJobId": 43386,
+      "artImageId": 251361,
+      "sourceSha256": "17dbf2a0f34edbcddff9aee7cfdf920d4d232e01b825fce32d8b49854b199812",
+      "sourceFrames": 65,
+      "sourceDurationMs": 4030,
+      "encodedFrames": 57,
+      "assets": {
+        "mp4": {
+          "file": "credits-vista.mp4",
+          "bytes": 353048,
+          "sha256": "fb3d3c74fcefbb79f6ec710c00f437e6f8b4a456844d2f2c75775d08cbce5b12"
+        },
+        "webm": {
+          "file": "credits-vista.webm",
+          "bytes": 215860,
+          "sha256": "9053913b8bde8407cb6421d5d8aa051dd93dc61b97bf5d079300b939ece68b20"
+        },
+        "webp": {
+          "file": "credits-vista.webp",
+          "bytes": 99802,
+          "sha256": "fc6f45a3088613cb501348d2f935476550e49b009234c4ea4783cca484a836c9"
+        }
+      }
+    }
+  },
+  "review": {
+    "reviewedAt": "2026-12-10",
+    "source": "conductor projects/save-the-plumber/art/GEN2-CLIPS-1.yaml",
+    "notes": "Frame-reviewed all four DONE WAN clips (65 frames, 16 fps each): on-model, fixed camera, no melting faces, duplicated limbs, watermark or AI text; first/last seams 3.2-4.9 mean abs (subtle). Exported by conductor scripts/export_plumber_cinematics.py."
+  }
+}

@@ -13936,12 +13936,28 @@ export class PlumberRun implements ArcadeGameInstance {
       if (spring.sugar) {
         g.fillStyle = '#f5b8df'
         g.beginPath()
-        g.ellipse(spring.x, spring.y - 5 * squash, 19, 7 * squash, 0, 0, Math.PI * 2)
+        g.ellipse(
+          spring.x,
+          spring.y - 5 * squash,
+          19,
+          7 * squash,
+          0,
+          0,
+          Math.PI * 2,
+        )
         g.fill()
         g.fillStyle = '#fff1f9'
         for (const dx of [-11, 0, 11]) {
           g.beginPath()
-          g.ellipse(spring.x + dx, spring.y - 11 * squash, 9, 8 * squash, 0, 0, Math.PI * 2)
+          g.ellipse(
+            spring.x + dx,
+            spring.y - 11 * squash,
+            9,
+            8 * squash,
+            0,
+            0,
+            Math.PI * 2,
+          )
           g.fill()
         }
         continue

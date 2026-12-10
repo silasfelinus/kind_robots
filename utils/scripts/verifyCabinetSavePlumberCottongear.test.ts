@@ -374,8 +374,7 @@ const station = COTTONGEAR_STATION
   assert.equal(run.wildwaterActive, false)
   assert.ok(run.platforms.includes(sugar.deck), 'the Sugar Line returns')
   assert.ok(!run.springs.some((spring) => spring.sugar))
-  for (let i = 0; i < 1200 && modeOf(run) === 'play'; i++)
-    frame(run, ['right'])
+  for (let i = 0; i < 1200 && modeOf(run) === 'play'; i++) frame(run, ['right'])
   assert.ok(run.cleared.includes(def.code), 'clear after the cloud crossing')
   assert.equal(run.deaths, 0)
 }

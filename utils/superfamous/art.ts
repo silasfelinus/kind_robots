@@ -58,7 +58,7 @@ export const SF_EVENT_ART_IDS = {
 
 export type SfEventArtKey = keyof typeof SF_EVENT_ART_IDS
 // Private completed Backdraft pilot and INTERMEDIATE-FORMS-ROUND-1 receipts.
-// Second forms share art across alignments; only the pilot has new final forms.
+// Second forms share art across alignments; final-form overrides use DONE receipts.
 export const SF_FORM_ART_IDS = {
   'form-accident-fire-1': 285731,
   'form-accident-fire-2': 285732,
@@ -111,6 +111,7 @@ export const SF_FORM_ART_IDS = {
   'form-psychic-genius-2': 288346,
   'form-psychic-birthright-2': 288347,
   'form-psychic-social-2': 288348,
+  'form-psychic-discipline-3-villain': 288443,
 } as const
 
 export type SfFormArtKey = keyof typeof SF_FORM_ART_IDS
@@ -120,12 +121,10 @@ export function sfPilotFormArtKey(
   form: SfFormId,
   side: SfSide,
 ): SfFormArtKey | null {
-  if (form === 2) {
-    const key = `form-${identity}-2` as SfFormArtKey
-    return Object.hasOwn(SF_FORM_ART_IDS, key) ? key : null
-  }
-  if (identity !== 'accident-fire') return null
-  return form === 3 ? `form-accident-fire-3-${side}` : 'form-accident-fire-1'
+  const key = (
+    form === 3 ? `form-${identity}-3-${side}` : `form-${identity}-${form}`
+  ) as SfFormArtKey
+  return Object.hasOwn(SF_FORM_ART_IDS, key) ? key : null
 }
 
 export type SfArtKey =

@@ -245,7 +245,7 @@ assert.equal(Object.keys(SF_BOARD_ART_IDS).length, 28)
 assert.equal(Object.keys(SF_EVENT_ART_IDS).length, 16)
 assert.equal(Object.keys(SF_CARD_ART_IDS).length, 16)
 assert.equal(Object.keys(SF_TOKEN_ART_IDS).length, 48)
-assert.equal(new Set(Object.values(SF_ART_IDS)).size, 172)
+assert.equal(new Set(Object.values(SF_ART_IDS)).size, 173)
 assert.equal(SF_CARD_ART_IDS['card-last-call-back'], 286162)
 assert.equal(SF_TOKEN_ART_IDS['token-psychic-social'], 286214)
 for (const npc of SF_NPC_DECK)
@@ -260,7 +260,13 @@ assert.deepEqual(
   Object.values(SF_FORM_ART_IDS).slice(0, 4),
   [285731, 285732, 285733, 285734],
 )
-assert.equal(Object.keys(SF_FORM_ART_IDS).length, 51)
+assert.equal(Object.keys(SF_FORM_ART_IDS).length, 52)
+assert.equal(SF_FORM_ART_IDS['form-psychic-discipline-3-villain'], 288443)
+assert.equal(
+  sfPilotFormArtKey('psychic-discipline', 3, 'villain'),
+  'form-psychic-discipline-3-villain',
+)
+assert.equal(sfPilotFormArtKey('psychic-discipline', 3, 'hero'), null)
 for (const npc of SF_NPC_DECK) {
   const key = sfPilotFormArtKey(npc.signature, 2, 'hero')
   assert.ok(key, npc.signature)

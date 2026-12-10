@@ -78,10 +78,12 @@ function frame(
   run.update(input)
 }
 /** Stand on the west reviewing stand, the parade still waiting. */
-function onStand() {
+function onStand(withGolems = false) {
   const run = new PlumberRun(options, { customLevel: def })
   frame(run)
-  run.foes = run.foes.filter((foe) => foe.x > eastDock * TILE)
+  run.foes = run.foes.filter(
+    (foe) => foe.x > eastDock * TILE || (withGolems && foe.paradeGolem),
+  )
   run.hero = {
     x: (PARADE_START + 1) * TILE,
     y: floor * TILE - HERO_TALL,
@@ -126,6 +128,7 @@ function ride(
   stopAtBandstand = false,
   stopAtFloat = -1,
   stopAtEastStand = false,
+  fightGolems = false,
 ) {
   const floats = run.paradeFloats
   const landed: number[] = []
@@ -167,6 +170,19 @@ function ride(
       held.push('a')
       hold--
     }
+    if (
+      fightGolems &&
+      run.foes.some(
+        (foe) =>
+          foe.paradeGolem &&
+          !foe.fade &&
+          foe.state === 'walk' &&
+          foe.x >= run.hero.x &&
+          foe.x - run.hero.x < 46 &&
+          Math.abs(foe.y - run.hero.y - HERO_TALL) < 20,
+      )
+    )
+      pressed.push('x')
     frame(run, held, pressed)
   }
   return { landed, tick }
@@ -420,6 +436,35 @@ function ride(
   ride(run)
   assert.deepEqual(run.cleared, ['4-1'], 'the goal is still reachable')
   assert.equal(run.deaths, 0)
+}
+
+// Gasket golems patrol two moving decks without falling through them. The
+// usual hop route with a timed wrench swing can get past their armour.
+{
+  const run = onStand(true)
+  const golems = run.foes.filter((foe) => foe.paradeGolem)
+  assert.equal(golems.length, 2)
+  const offsets = golems.map((foe) => foe.paradeGolem!.offset)
+  for (let i = 0; i < 30; i++) frame(run)
+  for (const [index, foe] of golems.entries()) {
+    const rider = foe.paradeGolem!
+    const deck = run.paradeFloats[rider.float]!
+    assert.notEqual(rider.offset, offsets[index], 'patrols the deck')
+    assert.equal(foe.x, deck.x + rider.offset)
+    assert.equal(foe.y, deck.y)
+  }
+  const result = ride(run, false, -1, false, true)
+  assert.ok(result.landed.length >= 3, 'hops between moving decks')
+  assert.deepEqual(run.cleared, ['4-1'], 'clear past gasket golems')
+  assert.equal(run.deaths, 0)
+  for (const foe of golems) {
+    const rider = foe.paradeGolem!
+    const deck = run.paradeFloats[rider.float]!
+    if (foe.state === 'gone') continue
+    assert.ok(rider.offset >= 12 && rider.offset <= deck.w - 12)
+    assert.equal(foe.x, deck.x + rider.offset)
+    assert.equal(foe.y, deck.y)
+  }
 }
 
 // The optional Wild Tap on the east stand reverses both the parade and the

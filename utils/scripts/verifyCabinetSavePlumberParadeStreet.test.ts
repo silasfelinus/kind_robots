@@ -121,7 +121,12 @@ function paint(run: PlumberRun): Set<string> {
  * on, jump for the next float once it is ahead, and walk off the lead float
  * onto the east stand once it has pulled up. Returns each float she landed on.
  */
-function ride(run: PlumberRun, stopAtBandstand = false, stopAtFloat = -1) {
+function ride(
+  run: PlumberRun,
+  stopAtBandstand = false,
+  stopAtFloat = -1,
+  stopAtEastStand = false,
+) {
   const floats = run.paradeFloats
   const landed: number[] = []
   let hold = 0
@@ -131,6 +136,13 @@ function ride(run: PlumberRun, stopAtBandstand = false, stopAtFloat = -1) {
     const on = run.riding ? floats.indexOf(run.riding) : -1
     if (on >= 0 && landed[landed.length - 1] !== on) landed.push(on)
     if (stopAtBandstand && run.paradeCheckpoint !== null) break
+    if (
+      stopAtEastStand &&
+      run.hero.x >= PARADE_SCROLL.to * TILE &&
+      run.ground &&
+      run.scrollRail === null
+    )
+      break
     if (on === stopAtFloat && on >= 0) break
     const held: ArcadeButton[] = []
     const pressed: ArcadeButton[] = []
@@ -407,6 +419,66 @@ function ride(run: PlumberRun, stopAtBandstand = false, stopAtFloat = -1) {
   assert.equal(run.riding, balloon, 'she lands on the balloon float')
   ride(run)
   assert.deepEqual(run.cleared, ['4-1'], 'the goal is still reachable')
+  assert.equal(run.deaths, 0)
+}
+
+// The optional Wild Tap on the east stand reverses both the parade and the
+// forced camera. Earn the Pearl on the west stand, then clear normally.
+{
+  const run = onStand()
+  const wild = def.wildwater!
+  assert.equal(wild.name, 'Parade Reversal')
+  ride(run, false, -1, true)
+  const tap = (wild.tap.col + 0.5) * TILE
+  for (let i = 0; i < 120 && !run.wildwaterActive; i++) {
+    assert.equal(run.mode, 'play')
+    const delta = tap - run.hero.x
+    if (Math.abs(delta) < 6 && run.ground) frame(run, [], ['x'])
+    else frame(run, delta > 0 ? ['right'] : ['left'])
+  }
+  assert.ok(run.wildwaterActive, 'turn the east-stand Wild Tap')
+  const start = run.paradeRolled
+  const rail = run.scrollRail!
+  for (let i = 0; i < 20; i++) frame(run)
+  assert.ok(run.paradeRolled < start, 'floats reverse west')
+  assert.ok(run.scrollRail! < rail, 'the camera also reverses west')
+  const landed: number[] = []
+  let hold = 0
+  const pearl = (wild.pearl.col + 0.5) * TILE
+  for (let i = 0; i < 3000 && run.wildwaterActive; i++) {
+    assert.equal(run.mode, 'play', `reverse parade tick ${i}`)
+    const on = run.riding ? run.paradeFloats.indexOf(run.riding) : -1
+    if (on >= 0 && landed.at(-1) !== on) landed.push(on)
+    const held: ArcadeButton[] = []
+    const pressed: ArcadeButton[] = []
+    if (on < 0) {
+      if (run.hero.x > pearl + 4) held.push('left')
+      else if (run.hero.x < pearl - 4) held.push('right')
+    } else if (on > 0) {
+      held.push('left')
+      if (run.ground && run.hero.x < run.paradeFloats[on]!.x + 10) {
+        pressed.push('a')
+        hold = 10
+      }
+    } else if (run.paradeRolled === 0) held.push('left')
+    else {
+      const deck = run.paradeFloats[0]!
+      const mid = deck.x + deck.w / 2
+      if (run.hero.x > mid + 4) held.push('left')
+      else if (run.hero.x < mid - 4) held.push('right')
+    }
+    if (hold > 0) {
+      held.push('a')
+      hold--
+    }
+    frame(run, held, pressed)
+  }
+  assert.deepEqual(landed, decks.map((_, k) => k).reverse())
+  assert.ok(run.pearls.has('4-1'), 'collect the west-stand Pearl')
+  assert.equal(run.wildwaterActive, false)
+  assert.equal(run.paradeRolled, 0, 'floats return to their original positions')
+  ride(run)
+  assert.deepEqual(run.cleared, ['4-1'], 'normal exit remains reachable')
   assert.equal(run.deaths, 0)
 }
 

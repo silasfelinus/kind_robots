@@ -137,6 +137,7 @@ export type WildwaterDef = {
   /** A repeating downhill cascade of bouncing orchard fruit. */
   harvestWind?: { from: number; to: number; top: number; bottom: number }
   reverseLifts?: boolean
+  paradeReversal?: boolean
   ceilingLoop?: boolean
   /** Roll the sealed Drydock hull; gravity reverses until its Pearl. */
   hullRoll?: boolean
@@ -4118,6 +4119,13 @@ export const WORLD_FOUR: StageDef[] = [
     name: 'Parade Street',
     autoScroll: PARADE_SCROLL,
     paradeFloats: PARADE_FLOATS,
+    wildwater: {
+      name: 'Parade Reversal',
+      tap: { col: PARADE_START + PARADE_LENGTH - 1, row: PARADE_FLOOR },
+      pearl: { col: PARADE_START + 1, row: PARADE_FLOOR },
+      steps: [],
+      paradeReversal: true,
+    },
     switchBlocks: [
       { chapel: '4-c', row: 17, from: 9, to: 12 },
       { chapel: '3-c', row: 18, from: 5, to: 8 },

@@ -34,6 +34,7 @@ jobs:
       - name: Check every generated station from the public tune feed
         env:
           KR_RADIO_ORIGIN: https://kindrobots.org
+        shell: bash
         run: |
           node utils/scripts/auditKindRadioDelivery.mjs --all 2> "$RUNNER_TEMP/kind-radio-errors.txt" | tee "$RUNNER_TEMP/kind-radio-delivery.json"
       - name: Preserve evidence and any connectivity errors

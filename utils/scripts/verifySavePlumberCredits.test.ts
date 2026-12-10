@@ -121,12 +121,14 @@ assert.deepEqual(calm.creditsLayout(0.01), calm.creditsLayout(0.02))
 for (const words of plumberCredits(calm.displayName).map((l) => l.words))
   assert.ok(shown.has(words), `calm motion still shows "${words || '(gap)'}"`)
 
-// The roll paints the delivered credits-vista cutscene.
+// The roll paints the delivered credits-vista cutscene: its motion loop, else
+// the still plate.
 const source = readFileSync(
   new URL('../arcade/games/savePlumberPreview.ts', import.meta.url),
   'utf8',
 )
-assert.match(source, /PLUMBER_ART\.cutscene\('credits-vista'\)/)
+assert.match(source, /this\.cutsceneArt\('credits-vista'\)/)
+assert.match(source, /stagePlate\(PLUMBER_ART\.cutscene\(key\)\)/)
 assert.equal(
   PLUMBER_ART.cutscene('credits-vista'),
   '/images/arcade/save-the-plumber/cutscenes/credits-vista.webp',

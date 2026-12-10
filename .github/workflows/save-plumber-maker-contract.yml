@@ -20,6 +20,10 @@ on:
       - 'utils/scripts/reportSavePlumberWorldOneTiming.ts'
       - 'utils/scripts/verifySavePlumberGears.test.ts'
       - 'utils/scripts/verifySavePlumberPreview.test.ts'
+      - 'utils/scripts/verifySavePlumberCinematics.test.ts'
+      - 'utils/arcade/games/savePlumberCinematics.ts'
+      - 'utils/arcade/games/savePlumberArt.ts'
+      - 'public/save-the-plumber/cinematics/**'
       - 'utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberSpringfruit.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCarryLantern.test.ts'
@@ -114,6 +118,8 @@ jobs:
         run: npx tsx utils/scripts/verifySavePlumberGears.test.ts --secret-exits-only
       - name: Verify opening flow, music and action cues
         run: npx tsx utils/scripts/verifySavePlumberPreview.test.ts
+      - name: Verify reviewed cutscene motion loops and still fallback
+        run: npx tsx utils/scripts/verifySavePlumberCinematics.test.ts
       - name: Verify scale plates and sluice gates
         run: npx tsx utils/scripts/verifyCabinetSavePlumberScalePlates.test.ts
       - name: Verify springfruit bounce, carry, plates and Rootcellar solo route

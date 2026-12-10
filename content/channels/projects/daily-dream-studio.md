@@ -6,7 +6,7 @@ label: Daily Dream Studio
 title: Daily Dream Studio
 subtitle: A workshop for worlds that haven't happened yet
 description: Browse the illustrated Daily Dream archive and explore the Family creative workshop. Generation queues and pitch review are under development.
-summary: Illustrated worlds, resource drafts and art sets.
+summary: Dream worlds, pitches and art sets.
 icon: kind-icon:moon
 image: /images/tutorials/dream/dreams.webp
 route: /daily-dream-studio

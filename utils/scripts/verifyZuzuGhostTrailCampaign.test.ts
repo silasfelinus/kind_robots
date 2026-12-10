@@ -1255,3 +1255,91 @@ console.log(
   assert.deepEqual(oldCourthouse?.down, ['s1a2/welcome/0'])
   assert.deepEqual(oldCourthouse?.road?.done, ['s1a1'])
 }
+
+// Gen-2 Boneyard: retained checkpoint identities, moving-lift seal puzzle,
+// final Bull arena and three independently clearable hidden rooms.
+{
+  const region = ACTS.filter((act) => act.stage === 2)
+  assert.deepEqual(
+    region.map((act) => act.id),
+    ['s2a1', 's2a2', 's2a3', 's2a4'],
+  )
+  assert.equal(region.filter((act) => act.boss === 'bull').length, 1)
+  assert.equal(region.at(-1)?.boss, 'bull')
+  assert.equal(BELL_ROAD[1]?.nodes.length, 8)
+  for (const act of region) {
+    assert.ok(act.seconds >= 180 && act.seconds <= 360)
+    assert.ok(
+      act.checkpoints.some(
+        (x) => x > act.length * 0.35 && x < act.length * 0.65,
+      ),
+    )
+    assert.ok(act.secrets.length > 0)
+  }
+  const foundry = region[2]!
+  const seal = foundry.secrets.find(
+    (secret) => secret.id === foundry.exitRelic,
+  )!
+  assert.ok(foundry.movers?.some((mover) => mover.dy < -100))
+  const guest = newRun() as Run & { exitOpen: boolean }
+  guest.startAct(ACTS.indexOf(foundry))
+  skipCard(guest)
+  guest.invuln = 99999
+  for (const encounter of foundry.encounters)
+    encounter.squad.forEach((_, index) =>
+      guest.defeated.add(memberId(foundry, encounter, index)),
+    )
+  guest.camX = foundry.length - 120
+  guest.x = foundry.length - 5
+  guest.update(emptyInput())
+  assert.equal(guest.exitOpen, false)
+  assert.equal(guest.clear, 0)
+  guest.camX = seal.x - 120
+  guest.x = seal.x
+  guest.y = seal.y + 14
+  guest.vy = 0
+  guest.update(emptyInput())
+  assert.ok(guest.foundSecrets.has(seal.id))
+  assert.equal(guest.exitOpen, true)
+  guest.camX = foundry.length - 120
+  guest.x = foundry.length
+  guest.y = 208
+  guest.vy = 0
+  guest.update(emptyInput())
+  assert.ok(guest.clear > 0)
+  for (const room of BELL_ROOMS.filter((entry) => entry.act.stage === 2)) {
+    const source = region.find((act) => act.id === room.source)!
+    assert.ok(source.secrets.some((secret) => secret.id === room.relic))
+    assert.equal(
+      bellRoadGraph.nodeReachable(room.act.id, {
+        done: region.map((act) => act.id),
+      }),
+      false,
+    )
+    assert.equal(
+      bellRoadGraph.nodeReachable(room.act.id, {
+        done: [],
+        secrets: [source.id],
+      }),
+      true,
+    )
+    assert.ok(room.act.checkpoints.every((x) => groundAt(room.act, x + 4)))
+  }
+  const legacy = readSave({
+    v: 1,
+    act: 's2a2',
+    score: 15400,
+    lives: 3,
+    weapon: 'kunai',
+    relics: ['s2a1-widows-locket', 's2a2-bell-sigil'],
+    checkpoint: 6560,
+    continued: false,
+    tier: 1,
+    opened: [0],
+    down: ['s2a2/rim/0'],
+  })
+  assert.equal(legacy?.checkpoint, 6560)
+  assert.equal(legacy?.score, 15400)
+  assert.deepEqual(legacy?.down, ['s2a2/rim/0'])
+  assert.ok(legacy?.road?.done.includes('s2a1'))
+}

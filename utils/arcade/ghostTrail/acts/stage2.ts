@@ -1,7 +1,7 @@
 // /utils/arcade/ghostTrail/acts/stage2.ts
 //
 // Stage 2: The Bone Yard / Haunted Ravine (conductor kr-arcade t-015..t-020, CAMPAIGN-BLUEPRINT.md).
-// Two acts, about eleven minutes for a first clear.
+// Four main levels and three hidden rooms; original checkpoint IDs stay stable.
 //
 // Act 1, THE CRYPTS, is a graveyard on the ground: ghouls squat on the graves, spirits claw up
 // between the tombs, hyena packs run the rows, and bone spurs (spikes, some of them thrusting on a
@@ -202,7 +202,7 @@ const THE_CRYPTS: Act = {
     { id: 's2a1-widows-locket', x: 2780, y: 106, name: 'WIDOWS LOCKET' },
   ],
   ambient: ['spirit'],
-  seconds: 380,
+  seconds: 360,
   intro: [
     'PAST SILVER GULCH THE TRAIL',
     'RUNS THROUGH THE BONE YARD,',
@@ -427,8 +427,7 @@ const THE_BROKEN_BRIDGE: Act = {
     { id: 's2a2-bell-sigil', x: 2820, y: 58, name: 'FIRST BELL SIGIL' },
   ],
   ambient: ['crow', 'spirit'],
-  seconds: 420,
-  boss: 'bull',
+  seconds: 360,
   intro: [
     'THE MISSION BELL HANGS BEYOND',
     'THE HAUNTED RAVINE.',
@@ -437,4 +436,249 @@ const THE_BROKEN_BRIDGE: Act = {
   ],
 }
 
-export const STAGE_2_ACTS: Act[] = [THE_CRYPTS, THE_BROKEN_BRIDGE]
+/** A ruined bell foundry with moving lift routes, timed bone spurs and
+ * a sealed exit. The forge seal sits on a high, optional-looking catwalk. */
+const THE_BONE_FOUNDRY: Act = {
+  id: 's2a3',
+  stage: 2,
+  act: 3,
+  stageName: 'THE BONE YARD',
+  actName: 'THE BONE FOUNDRY',
+  theme: 'boneyard',
+  length: 4900,
+  ground: groundWithPits(4900, [
+    [620, 42],
+    [1420, 48],
+    [2320, 44],
+    [3440, 46],
+    [4100, 48],
+  ]),
+  ledges: [
+    ...flight(900, 174, 3, 84, 88, -32),
+    { x: 1170, y: 110, w: 120 },
+    { x: 1300, y: 142, w: 110 },
+    { x: 1460, y: 174, w: 110 },
+    { x: 2670, y: 172, w: 80 },
+    { x: 2760, y: 140, w: 90 },
+    { x: 2940, y: 72, w: 150 },
+    { x: 3100, y: 104, w: 100 },
+    { x: 3210, y: 136, w: 100 },
+    { x: 3320, y: 168, w: 110 },
+  ],
+  movers: [
+    { x: 2860, y: 196, w: 66, dx: 0, dy: -124, period: 220, look: 'bell' },
+    { x: 3440, y: 170, w: 44, dx: 60, dy: 0, period: 180, look: 'beam' },
+  ],
+  blocks: [
+    ...graves(300, 450, 1800, 1910, 3900),
+    { x: 2180, w: 28, h: 22, look: 'stone' },
+    { x: 3660, w: 32, h: 30, look: 'pillar' },
+  ],
+  hazards: [
+    { x: 780, w: 28, kind: 'spikes' },
+    { x: 2000, w: 32, kind: 'spikes', period: 150, on: 78 },
+    { x: 2870, w: 36, kind: 'spikes', period: 160, on: 80 },
+    { x: 3980, w: 32, kind: 'spikes', period: 140, on: 65 },
+  ],
+  crates: [
+    { x: 160, holds: 'gear' },
+    { x: 820, holds: 'poncho' },
+    { x: 1630, holds: 'gear' },
+    { x: 2460, holds: 'poncho' },
+    { x: 3600, holds: 'heart' },
+    { x: 4500, holds: 'poncho' },
+  ],
+  encounters: [
+    {
+      id: 'smelter',
+      at: 240,
+      title: 'THE BONE FOUNDRY',
+      squad: [
+        { kind: 'ghoul', x: 420 },
+        { kind: 'spirit', x: 530, delay: 50 },
+      ],
+    },
+    {
+      id: 'rafters',
+      at: 960,
+      squad: [
+        { kind: 'crow', x: 1210, y: 98 },
+        { kind: 'monk', x: 1350, y: 170 },
+      ],
+    },
+    {
+      id: 'furnace',
+      at: 1720,
+      lock: { from: 1660, to: 2020 },
+      title: 'THE FURNACE',
+      squad: [
+        { kind: 'ghoul', x: 1890 },
+        { kind: 'spirit', x: 1710, delay: 65 },
+        { kind: 'wraith', x: 2010, y: 182, delay: 120 },
+      ],
+    },
+    {
+      id: 'lift-keeper',
+      at: 2600,
+      title: 'RIDE THE BELL LIFT',
+      squad: [
+        { kind: 'monk', x: 2820, y: 190 },
+        { kind: 'crow', x: 3050, y: 90 },
+      ],
+    },
+    {
+      id: 'slag',
+      at: 3530,
+      squad: [
+        { kind: 'hyena', x: 3780 },
+        { kind: 'hyena', x: 3840, delay: 55 },
+      ],
+    },
+    {
+      id: 'sealed-door',
+      at: 4250,
+      squad: [
+        { kind: 'monk', x: 4500, y: 200 },
+        { kind: 'ghoul', x: 4640, delay: 60 },
+      ],
+    },
+  ],
+  checkpoints: [40, 880, 1580, 2520, 3700],
+  secrets: [
+    { id: 's2a3-mould', x: 1220, y: 96, name: 'SILVER BELL MOULD' },
+    { id: 's2a3-forge-seal', x: 3010, y: 58, name: 'FORGE SEAL' },
+  ],
+  exitRelic: 's2a3-forge-seal',
+  ambient: ['spirit', 'crow'],
+  seconds: 300,
+  intro: [
+    'THE DEAD CAST BELLS FROM BONES.',
+    'RIDE THE LIFT TO THE FORGE SEAL.',
+    'WITHOUT IT THE GATE STAYS SHUT.',
+    'A MOULD HIDES IN THE RAFTERS.',
+  ],
+}
+
+const THE_BULL_GATE: Act = {
+  id: 's2a4',
+  stage: 2,
+  act: 4,
+  stageName: 'THE BONE YARD',
+  actName: 'THE BULL GATE',
+  theme: 'boneyard',
+  length: 5400,
+  ground: groundWithPits(5400, [
+    [580, 44],
+    [1300, 48],
+    [2220, 50],
+    [3040, 46],
+    [3920, 50],
+    [4510, 42],
+  ]),
+  ledges: [
+    ...flight(880, 174, 3, 84, 88, -32),
+    { x: 1150, y: 110, w: 140 },
+    { x: 1310, y: 142, w: 100 },
+    { x: 1430, y: 174, w: 95 },
+    ...flight(2470, 174, 3, 84, 88, -32),
+    { x: 2740, y: 110, w: 140 },
+    { x: 2900, y: 142, w: 120 },
+    { x: 3050, y: 174, w: 100 },
+  ],
+  movers: [
+    { x: 3900, y: 166, w: 44, dx: 72, dy: 0, period: 200, look: 'beam' },
+  ],
+  blocks: [
+    ...graves(310, 470, 1750, 1860, 3250, 3610),
+    { x: 4240, w: 30, h: 18, look: 'stone' },
+    { x: 4270, w: 30, h: 36, look: 'stone' },
+  ],
+  hazards: [
+    { x: 760, w: 30, kind: 'spikes' },
+    { x: 1960, w: 30, kind: 'spikes', period: 160, on: 80 },
+    { x: 3150, w: 28, kind: 'spikes' },
+    { x: 4380, w: 32, kind: 'spikes', period: 130, on: 60 },
+  ],
+  crates: [
+    { x: 160, holds: 'gear' },
+    { x: 820, holds: 'poncho' },
+    { x: 1580, holds: 'gear' },
+    { x: 2360, holds: 'poncho' },
+    { x: 3300, holds: 'heart' },
+    { x: 4160, holds: 'gear' },
+    { x: 4750, holds: 'poncho' },
+    { x: 4880, holds: 'gear' },
+  ],
+  encounters: [
+    {
+      id: 'gate-watch',
+      at: 220,
+      squad: [
+        { kind: 'ghoul', x: 440 },
+        { kind: 'hyena', x: 520 },
+      ],
+    },
+    {
+      id: 'roof-chant',
+      at: 930,
+      squad: [
+        { kind: 'monk', x: 1190, y: 145 },
+        { kind: 'crow', x: 1350, y: 92 },
+      ],
+    },
+    {
+      id: 'grave-pack',
+      at: 1700,
+      squad: [
+        { kind: 'hyena', x: 1920 },
+        { kind: 'hyena', x: 1990, delay: 45 },
+      ],
+    },
+    {
+      id: 'horns',
+      at: 2500,
+      title: 'THE BROKEN HORNS',
+      squad: [
+        { kind: 'wraith', x: 2760, y: 140 },
+        { kind: 'crow', x: 2890, y: 100 },
+      ],
+    },
+    {
+      id: 'stampede',
+      at: 3420,
+      title: 'STAMPEDE',
+      lock: { from: 3360, to: 3720 },
+      squad: [
+        { kind: 'hyena', x: 3640 },
+        { kind: 'ghoul', x: 3500, delay: 50 },
+        { kind: 'hyena', x: 3690, delay: 100 },
+      ],
+    },
+    {
+      id: 'last-chant',
+      at: 4210,
+      squad: [
+        { kind: 'monk', x: 4480, y: 185 },
+        { kind: 'spirit', x: 4640, delay: 65 },
+      ],
+    },
+  ],
+  checkpoints: [40, 860, 1530, 2400, 3760, 4880],
+  secrets: [{ id: 's2a4-horn', x: 2810, y: 96, name: 'THE BULLS BROKEN HORN' }],
+  ambient: ['spirit', 'crow'],
+  seconds: 330,
+  boss: 'bull',
+  intro: [
+    'THE BULL GUARDS THE LAST GATE.',
+    'THE DEAD RUN AT HIS COMMAND.',
+    'FIND THE HORN ON THE HIGH ROAD.',
+    'THEN FACE THE STAMPEDE.',
+  ],
+}
+
+export const STAGE_2_ACTS: Act[] = [
+  THE_CRYPTS,
+  THE_BROKEN_BRIDGE,
+  THE_BONE_FOUNDRY,
+  THE_BULL_GATE,
+]

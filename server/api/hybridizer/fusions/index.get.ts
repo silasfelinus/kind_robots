@@ -3,7 +3,10 @@ import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { getOptionalApiUser } from '~/server/utils/authGuard'
 import { clientIngredientKey } from '~/server/utils/hybridizerFusion'
-import { hybridizerArtUrl } from '~/server/utils/hybridizerArt'
+import {
+  hybridizerArtFirstPage,
+  hybridizerArtUrl,
+} from '~/server/utils/hybridizerArt'
 import { artImageIdsWithStoredBytes } from '~/server/utils/hybridizerVersions'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import {
@@ -54,13 +57,31 @@ export default defineEventHandler(async (event) => {
     )
       filters.push({ depth: { lte: maxDepth } })
     const where: Prisma.HybridizerFusionWhereInput = { AND: filters }
-    const [records, grouped, filteredTotal] = await Promise.all([
-      prisma.hybridizerFusion.findMany({
-        where,
-        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-        take,
-        skip,
-      }),
+    const illustratedWhere: Prisma.HybridizerFusionWhereInput = {
+      AND: [...filters, { artImageId: { not: null } }],
+    }
+    const artlessWhere: Prisma.HybridizerFusionWhereInput = {
+      AND: [...filters, { artImageId: null }],
+    }
+    const page = hybridizerArtFirstPage(
+      await prisma.hybridizerFusion.count({ where: illustratedWhere }),
+      skip,
+      take,
+    )
+    const pageOf = (
+      slice: (typeof page)['illustrated'],
+      sliceWhere: Prisma.HybridizerFusionWhereInput,
+    ) =>
+      slice
+        ? prisma.hybridizerFusion.findMany({
+            where: sliceWhere,
+            orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+            ...slice,
+          })
+        : Promise.resolve([])
+    const [illustrated, artless, grouped, filteredTotal] = await Promise.all([
+      pageOf(page.illustrated, illustratedWhere),
+      pageOf(page.artless, artlessWhere),
       prisma.hybridizerFusion.groupBy({
         by: ['status'],
         where: visibility,
@@ -68,6 +89,7 @@ export default defineEventHandler(async (event) => {
       }),
       prisma.hybridizerFusion.count({ where }),
     ])
+    const records = [...illustrated, ...artless]
     const countFor = (status: string) =>
       grouped.find((item) => item.status === status)?._count._all ?? 0
     const total = grouped.reduce((sum, item) => sum + item._count._all, 0)

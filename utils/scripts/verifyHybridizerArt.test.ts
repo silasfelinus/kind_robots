@@ -4,6 +4,7 @@ import {
   hybridizerArtPrompt,
   hybridizerArtSeed,
   hybridizerRevisionSeed,
+  hybridizerArtFirstPage,
   hybridizerArtUrl,
   hybridizerDeliverableUrl,
   hybridizerQueueState,
@@ -162,6 +163,47 @@ for (const route of [
   assert.match(source, /hybridizerArtUrl\(/, route + ' honours stored bytes')
   assert.doesNotMatch(source, /hybridizerDeliverableUrl\(/, route)
 }
+// Atlas: discoveries with a picture come first, newest first in each group,
+// so the shelf never opens on a row of placeholders (Silas, 2026-12-10).
+{
+  const shelf = Array.from({ length: 23 }, (_, index) => ({
+    id: index,
+    createdAt: 1000 - index * 7,
+    hasArt: index % 3 !== 0,
+  }))
+  const newest = (a: { createdAt: number }, b: { createdAt: number }) =>
+    b.createdAt - a.createdAt
+  const illustrated = shelf.filter((entry) => entry.hasArt).sort(newest)
+  const artless = shelf.filter((entry) => !entry.hasArt).sort(newest)
+  const expected = [...illustrated, ...artless].map((entry) => entry.id)
+  for (const take of [1, 4, 5, 50]) {
+    const seen: number[] = []
+    for (let skip = 0; skip < shelf.length; skip += take) {
+      const page = hybridizerArtFirstPage(illustrated.length, skip, take)
+      const slice = <T>(rows: T[], part: typeof page.illustrated) =>
+        part ? rows.slice(part.skip, part.skip + part.take) : []
+      const rows = [
+        ...slice(illustrated, page.illustrated),
+        ...slice(artless, page.artless),
+      ]
+      assert.ok(rows.length <= take)
+      seen.push(...rows.map((entry) => entry.id))
+    }
+    assert.deepEqual(seen, expected, 'art-first paging with take ' + take)
+  }
+  assert.deepEqual(hybridizerArtFirstPage(0, 0, 10), {
+    illustrated: null,
+    artless: { skip: 0, take: 10 },
+  })
+  assert.deepEqual(hybridizerArtFirstPage(40, 0, 10), {
+    illustrated: { skip: 0, take: 10 },
+    artless: null,
+  })
+  assert.deepEqual(hybridizerArtFirstPage(15, 10, 10), {
+    illustrated: { skip: 10, take: 5 },
+    artless: { skip: 0, take: 5 },
+  })
+}
 console.log('Hybridizer art readiness and deterministic seed contracts passed.')
 
 const atlasApi = readFileSync(
@@ -186,6 +228,17 @@ assert.match(atlasApi, /status === 'IN_PROGRESS'/)
 assert.match(atlasApi, /status === 'OTHER'/)
 assert.match(atlasApi, /prisma\.hybridizerFusion\.count\(\{ where \}\)/)
 assert.match(atlasApi, /ids\.split\(','\)\.filter/)
+assert.match(
+  atlasApi,
+  /hybridizerArtFirstPage\(\s*await prisma\.hybridizerFusion\.count\(\{ where: illustratedWhere \}\)/,
+  'the atlas pages illustrated discoveries before art-less ones',
+)
+assert.match(
+  atlasApi,
+  /AND: \[\.\.\.filters, \{ artImageId: \{ not: null \} \}\]/,
+)
+assert.match(atlasApi, /AND: \[\.\.\.filters, \{ artImageId: null \}\]/)
+assert.match(atlasApi, /const records = \[\.\.\.illustrated, \.\.\.artless\]/)
 assert.match(labStore, /function loadAtlas\(/)
 assert.match(labStore, /atlasEntries\.value/)
 assert.match(labStore, /function randomize\(/)

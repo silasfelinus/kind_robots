@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { parseLanguageModelManifest } from '../languageModelManifest'
+import { languageModelLeaseWhere, verifyLanguageModelReceipt } from '../languageModelReceipt'
 import { readFileSync } from 'node:fs'
 import {
   CIVITAI_BASE_MODEL_FAMILIES,
@@ -287,5 +288,53 @@ const legacyComplete = readFileSync(
   'utf8',
 )
 assert.ok(legacyComplete.includes("existing.resourceType === 'LANGUAGE_MODEL'"))
+
+const ollamaReceipt = {
+  kind: 'ollama',
+  digest: metadata.digest,
+  sizeBytes: metadata.sizeBytes,
+  tag: ollama.tag,
+  quantization: metadata.quantization,
+}
+const ggufReceipt = {
+  kind: 'gguf',
+  digest: metadata.digest,
+  sizeBytes: metadata.sizeBytes,
+  path: `D:/language-models/gguf/${metadata.digest}.gguf`,
+}
+const om = parseLanguageModelManifest(ollama)
+const gm = parseLanguageModelManifest(gguf)
+assert.deepEqual(verifyLanguageModelReceipt(om, ollamaReceipt), {
+  localPath: null,
+  label: ollama.tag,
+})
+assert.deepEqual(verifyLanguageModelReceipt(gm, ggufReceipt), {
+  localPath: ggufReceipt.path,
+  label: gguf.filename,
+})
+for (const bad of [
+  { ...ollamaReceipt, digest: 'b'.repeat(64) },
+  { ...ollamaReceipt, sizeBytes: 1 },
+  { ...ollamaReceipt, tag: 'qwen3:other' },
+  { ...ollamaReceipt, quantization: 'Q8_0' },
+  { ...ollamaReceipt, path: 'D:/untrusted' },
+  ggufReceipt,
+]) {
+  assert.throws(() => verifyLanguageModelReceipt(om, bad))
+}
+assert.throws(() =>
+  verifyLanguageModelReceipt(gm, { ...ggufReceipt, path: 'C:/unverified.gguf' }),
+)
+const leaseToken = '0a111111-1111-4111-8111-111111111111'
+assert.deepEqual(
+  languageModelLeaseWhere(42, leaseToken, new Date('2026-12-10T23:00:00Z')),
+  {
+    id: 42,
+    resourceType: 'LANGUAGE_MODEL',
+    status: 'CLAIMED',
+    claimedBy: leaseToken,
+    claimedAt: { gte: new Date('2026-12-10T22:40:00Z') },
+  },
+)
 
 console.log('Model download taxonomy contract: all checks passed')

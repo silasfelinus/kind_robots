@@ -30,7 +30,10 @@ for (const lift of lifts) {
   assert.ok(beat)
   for (let step = 0; step < 8; step++) {
     const begin = step * beat.period
-    assert.deepEqual(run.platformAt(lift, begin), run.platformAt(lift, begin + beat.period - 1))
+    assert.deepEqual(
+      run.platformAt(lift, begin),
+      run.platformAt(lift, begin + beat.period - 1),
+    )
     const next = run.platformAt(lift, begin + beat.period)
     assert.equal(Math.abs(next.y - run.platformAt(lift, begin).y), TILE)
   }
@@ -45,4 +48,6 @@ for (let i = 0; i < 96; i++) {
     assert.equal(lift.y !== before[index], run.tick % period === 0)
   }
 }
-console.log('Calliope Keep: eight beat platforms, normal and double tempo verified')
+console.log(
+  'Calliope Keep: eight beat platforms, normal and double tempo verified',
+)

@@ -3942,7 +3942,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.positionBalloonGear()
     this.positionParadeGolems()
     const beat = this.beatPlatforms?.find(
-      (zone) => this.hero.x / TILE >= zone.from && this.hero.x / TILE <= zone.to,
+      (zone) =>
+        this.hero.x / TILE >= zone.from && this.hero.x / TILE <= zone.to,
     )
     if (beat && t % beat.period === 0) this.sound.play('blip')
     if (this.waterspout)
@@ -13928,13 +13929,21 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (p.kind === 'piston') {
         const beat = this.beatPlatforms?.find(
-          (zone) => p.baseX / TILE + 1 >= zone.from && p.baseX / TILE + 1 <= zone.to,
+          (zone) =>
+            p.baseX / TILE + 1 >= zone.from && p.baseX / TILE + 1 <= zone.to,
         )
         if (beat) {
           const left = beat.period - (this.tick % beat.period)
-          this.text(g, beat.period === 24 ? 'DOUBLE TIME' : 'ON THE BEAT', p.x + p.w / 2, p.y - 23, 9, '#ffd883')
+          this.text(
+            g,
+            beat.period === 24 ? 'DOUBLE TIME' : 'ON THE BEAT',
+            p.x + p.w / 2,
+            p.y - 23,
+            9,
+            '#ffd883',
+          )
           g.fillStyle = left <= 8 ? '#fff4ba' : '#a57752'
-          g.fillRect(p.x, p.y - 7, p.w * left / beat.period, 3)
+          g.fillRect(p.x, p.y - 7, (p.w * left) / beat.period, 3)
         }
         g.fillStyle = '#8f6a3a'
         g.fillRect(

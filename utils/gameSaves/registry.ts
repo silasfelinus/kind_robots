@@ -93,6 +93,16 @@ const specs: GameSaveSpec[] = [
     ],
   },
   {
+    slug: 'zuzu-shifting-lands',
+    title: 'Zuzu: Shifting Lands',
+    // The journey ledger (v10 and every older version it still reads), the
+    // Homestead workshop, both scrapbooks and presentation settings.
+    keys: [questStorageKey('zuzu-shifting-lands')],
+    prefixes: ['kr.shiftingLands.'],
+    // A journey ledger may grow to 700 KB before the game refuses to save it.
+    maxBytes: 1024 * 1024,
+  },
+  {
     slug: 'shifting-desks',
     title: 'Downward Mobility',
     // stores/shiftingDesksStore.ts, utils/shiftingDesks/preferences.ts and

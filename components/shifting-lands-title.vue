@@ -69,7 +69,7 @@
           <Icon name="kind-icon:map" class="size-5 shrink-0" />
           New journey
         </button>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <button
             type="button"
             class="btn btn-outline relative h-auto min-h-12 rounded-2xl bg-base-100/80"
@@ -95,15 +95,57 @@
             <Icon name="kind-icon:trophy" class="size-5 shrink-0" />
             Achievements
           </button>
+          <button
+            type="button"
+            class="btn btn-outline relative h-auto min-h-12 rounded-2xl bg-base-100/80"
+            data-testid="shifting-lands-title-quests"
+            :aria-expanded="questsOpen"
+            aria-controls="shifting-lands-quests"
+            @click="questsOpen = !questsOpen"
+          >
+            <Icon name="kind-icon:star" class="size-5 shrink-0" />
+            Quests
+            <span
+              v-if="questsReady"
+              class="badge badge-sm badge-success absolute -right-1 -top-2 font-black"
+              :aria-label="`${questsReady} ${questsReady === 1 ? 'quest' : 'quests'} ready to claim`"
+              >{{ questsReady }}</span
+            >
+          </button>
         </div>
       </nav>
     </div>
+    <aside
+      v-if="questsOpen"
+      id="shifting-lands-quests"
+      class="title-quests absolute inset-y-3 right-3 z-10 flex w-[min(26rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-2xl border border-warning/50 bg-base-100/95 text-base-content shadow-2xl"
+      aria-label="Trail quests"
+    >
+      <header class="flex items-center justify-between gap-2 px-3 pt-3">
+        <p class="font-serif text-lg font-black leading-tight">
+          Errands of the road
+        </p>
+        <button
+          type="button"
+          class="btn btn-circle btn-ghost btn-sm"
+          aria-label="Close quests"
+          data-testid="shifting-lands-quests-close"
+          @click="questsOpen = false"
+        >
+          <Icon name="kind-icon:close" class="size-5" />
+        </button>
+      </header>
+      <div class="kr-scroll min-h-0 flex-1 p-3">
+        <kr-quest-board game="zuzu-shifting-lands" />
+      </div>
+    </aside>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useShiftingLandsJourneyStore } from '~/stores/shiftingLandsJourneyStore'
+import { useQuestStore } from '~/stores/questStore'
 import { characterPortrait } from '~/utils/shiftingLands/characters'
 
 defineEmits<{
@@ -114,6 +156,10 @@ defineEmits<{
 }>()
 const game = useShiftingLandsJourneyStore()
 const hasJourney = computed(() => !game.needsCharacter && !game.restoreWarning)
+// t-054: the shared daily, weekly and evergreen quest board.
+const quests = useQuestStore()
+const questsOpen = ref(false)
+const questsReady = computed(() => quests.claimable('zuzu-shifting-lands'))
 </script>
 
 <style scoped>

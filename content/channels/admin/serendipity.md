@@ -10,6 +10,7 @@ subtitle: Talk to the story and watch the site respond
 description: Use the Serendipity voice surface, follow the shared message feed, and trigger playful spoken interactions.
 summary: Connect to the Windows voice runtime.
 icon: kind-icon:butterfly
+titleArt: /title-art/admin-serendipity.webp
 route: /serendipity
 sort: 45
 requiredRole: ADMIN

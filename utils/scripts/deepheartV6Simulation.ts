@@ -263,7 +263,8 @@ export function simulateV6(
       deckSize(cards) >= V6_DECK_CAP &&
       state.monsters.some(
         (target) =>
-          cards.attack + (state.tacticsTuning ? Math.floor(cards.guard / 2) : 0) >=
+          cards.attack +
+            (state.tacticsTuning ? Math.floor(cards.guard / 2) : 0) >=
           target.hp +
             (state.monsterClaims?.[target.id] &&
             state.monsterClaims[target.id] !== actor
@@ -478,14 +479,29 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
   const competitivePairs = pairings.filter((pair) =>
     pair.styles.every((style) => style !== 'buyer' && style !== 'random'),
   )
-  const competitiveMatches = competitivePairs.reduce((sum, pair) => sum + pair.matches, 0)
-  const competitiveTurns = competitivePairs.reduce((sum, pair) => sum + pair.turns, 0)
-  const competitiveStyles = STYLES.filter((style) => style !== 'buyer' && style !== 'random').map((style) => {
-    const relevant = competitivePairs.filter((pair) => pair.styles.includes(style))
-    const games = relevant.reduce((sum, pair) => sum + pair.matches, 0)
-    const wins = relevant.reduce((sum, pair) => sum + pair.wins[pair.styles.indexOf(style)]!, 0)
-    return { style, matches: games, wins, winRate: average(wins, games) }
-  }).sort((a, b) => b.winRate - a.winRate)
+  const competitiveMatches = competitivePairs.reduce(
+    (sum, pair) => sum + pair.matches,
+    0,
+  )
+  const competitiveTurns = competitivePairs.reduce(
+    (sum, pair) => sum + pair.turns,
+    0,
+  )
+  const competitiveStyles = STYLES.filter(
+    (style) => style !== 'buyer' && style !== 'random',
+  )
+    .map((style) => {
+      const relevant = competitivePairs.filter((pair) =>
+        pair.styles.includes(style),
+      )
+      const games = relevant.reduce((sum, pair) => sum + pair.matches, 0)
+      const wins = relevant.reduce(
+        (sum, pair) => sum + pair.wins[pair.styles.indexOf(style)]!,
+        0,
+      )
+      return { style, matches: games, wins, winRate: average(wins, games) }
+    })
+    .sort((a, b) => b.winRate - a.winRate)
   const competitive = {
     excludedControls: ['buyer', 'random'],
     matches: competitiveMatches,
@@ -493,11 +509,32 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
     styles: competitiveStyles,
     maximumWinRate: competitiveStyles[0]!.winRate,
     gearWinRate: competitiveStyles.find((row) => row.style === 'gear')!.winRate,
-    kingRate: average(competitivePairs.reduce((sum, pair) => sum + pair.kingRate * pair.matches, 0), competitiveMatches),
-    meanMarginRatio: average(competitivePairs.reduce((sum, pair) => sum + pair.meanMarginRatio * pair.matches, 0), competitiveMatches),
-    deadFightRate: average(competitivePairs.reduce((sum, pair) => sum + pair.deadFights, 0), competitiveTurns),
-    leadChanges: average(competitivePairs.reduce((sum, pair) => sum + pair.leadChanges, 0), competitiveMatches),
-    meaningfulTurnRate: average(competitivePairs.reduce((sum, pair) => sum + pair.meaningfulTurns, 0), competitiveTurns),
+    kingRate: average(
+      competitivePairs.reduce(
+        (sum, pair) => sum + pair.kingRate * pair.matches,
+        0,
+      ),
+      competitiveMatches,
+    ),
+    meanMarginRatio: average(
+      competitivePairs.reduce(
+        (sum, pair) => sum + pair.meanMarginRatio * pair.matches,
+        0,
+      ),
+      competitiveMatches,
+    ),
+    deadFightRate: average(
+      competitivePairs.reduce((sum, pair) => sum + pair.deadFights, 0),
+      competitiveTurns,
+    ),
+    leadChanges: average(
+      competitivePairs.reduce((sum, pair) => sum + pair.leadChanges, 0),
+      competitiveMatches,
+    ),
+    meaningfulTurnRate: average(
+      competitivePairs.reduce((sum, pair) => sum + pair.meaningfulTurns, 0),
+      competitiveTurns,
+    ),
   }
   return {
     format,
@@ -514,6 +551,13 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
       meaningfulTurnRate: metrics.meaningfulTurnRate >= 0.7,
       kingRate: metrics.kingRate >= 0.5 && metrics.kingRate <= 0.7,
     },
-    diagnostics: { turns, deadFights, deadReasons, actionCounts, pairings, competitive },
+    diagnostics: {
+      turns,
+      deadFights,
+      deadReasons,
+      actionCounts,
+      pairings,
+      competitive,
+    },
   }
 }

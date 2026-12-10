@@ -198,7 +198,7 @@ const props = defineProps<{
   overlays?: ReturnType<typeof sfVillainView>['overlays']
   scheme?: Pick<
     ReturnType<typeof sfVillainView>,
-    'title' | 'scheme' | 'pressure'
+    'title' | 'scheme' | 'pressure' | 'recentContribution' | 'recentTarget'
   >
 }>()
 const emit = defineEmits<{ select: [id: SfActivityId] }>()

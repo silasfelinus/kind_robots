@@ -170,7 +170,7 @@ assert.equal(
 assert.equal(
   parsePipMotionManifest({
     ...manifest,
-    clips: { ...manifest.clips, skid: manifest.clips.idle },
+    clips: { ...manifest.clips, dance: manifest.clips.idle },
   }),
   null,
   'unknown clips are rejected',
@@ -207,9 +207,51 @@ assert.deepEqual(Object.keys(shipped.clips), [
   'jump',
   'landing',
   'climb',
+  'skid',
+  'hurt',
 ])
 assert.notEqual(
   pipMotionFrame(shipped, { ...pose, climbing: true, climbStride: 30 }),
   null,
   'shipped atlas animates the climb',
 )
+// Skid and hurt play their trimmed clips once, then yield to the body pose.
+const skidClip = shipped.clips.skid!
+const hurtClip = shipped.clips.hurt!
+const braking = { ...pose, vx: 3, skid: 0 }
+assert.equal(pipMotionFrame(shipped, braking), skidClip.first)
+assert.equal(
+  pipMotionFrame(shipped, { ...braking, skid: 600 }),
+  skidClip.first + skidClip.count - 1,
+  'a long brake holds the final lean',
+)
+assert.equal(
+  pipMotionFrame(shipped, { ...braking, skid: -1 }),
+  shipped.clips.run!.first,
+  'no brake keeps the run',
+)
+assert.equal(
+  pipMotionFrame(shipped, { ...braking, vx: 0.2 }),
+  shipped.clips.idle!.first,
+  'a stopped brake returns to idle',
+)
+const knocked = { ...pose, grounded: false, vx: -3.2, vy: -4.4, hurt: 0 }
+assert.equal(pipMotionFrame(shipped, knocked), hurtClip.first)
+assert.equal(
+  pipMotionFrame(shipped, { ...knocked, hurt: 30 }),
+  hurtClip.first + Math.floor((30 * 16) / 60),
+)
+assert.equal(
+  pipMotionFrame(shipped, { ...knocked, hurt: 60 }),
+  pipMotionFrame(shipped, { ...knocked, hurt: -1 }),
+  'after the hurt clip the knockback arc uses the jump clip',
+)
+assert.equal(
+  pipMotionFrame(shipped, { ...knocked, climbing: true }),
+  pipMotionFrame(shipped, { ...knocked, climbing: true, hurt: -1 }),
+  'climbing outranks a stale hurt clip',
+)
+// The earlier reviewed atlas without skid/hurt still parses and keeps the run.
+const older = parsePipMotionManifest(manifest)
+assert.ok(older && !older.clips.skid && !older.clips.hurt)
+assert.equal(pipMotionFrame(older, { ...pose, vx: 3, skid: 0 }), 32)

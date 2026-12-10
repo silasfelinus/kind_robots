@@ -13,13 +13,23 @@ const SOURCES = {
   jump: [279513],
   landing: [279514],
   climb: [287957, 287958],
+  // Trimmed source ranges live in the exporter's SOURCE_FRAMES.
+  skid: [287808],
+  hurt: [287809],
 } as const
 
 type Motion = keyof typeof SOURCES
 type Clip = { first: number; count: number; fps: number; loop: boolean }
 // A reviewed atlas may omit rejected clips (never idle); those poses keep the painted art.
 type Atlas = { rows: number; clips: Partial<Record<Motion, Clip>> }
-const OPTIONAL: readonly Motion[] = ['run', 'jump', 'landing', 'climb']
+const OPTIONAL: readonly Motion[] = [
+  'run',
+  'jump',
+  'landing',
+  'climb',
+  'skid',
+  'hurt',
+]
 type Pose = {
   tick: number
   climbing: boolean
@@ -28,6 +38,10 @@ type Pose = {
   vy: number
   landed: number
   climbStride: number
+  /** Ticks since a grounded reversal began braking; negative when not braking. */
+  skid?: number
+  /** Ticks since a hit knocked her back; negative when not hurt. */
+  hurt?: number
 }
 
 const record = (value: unknown): Record<string, unknown> | null =>
@@ -85,19 +99,37 @@ export function parsePipMotionManifest(value: unknown): Atlas | null {
   return { rows: data.rows, clips }
 }
 
+const age = (ticks: number | undefined) =>
+  typeof ticks === 'number' && ticks >= 0 ? Math.floor((ticks * FPS) / 60) : -1
+
+/** Clip for the pose; hurt and skid play once, then yield to the body pose. */
+function pipMotionClip(atlas: Atlas, pose: Pose): Motion {
+  const hurt = atlas.clips.hurt
+  if (
+    !pose.climbing &&
+    hurt &&
+    age(pose.hurt) >= 0 &&
+    age(pose.hurt) < hurt.count
+  )
+    return 'hurt'
+  if (pose.climbing) return 'climb'
+  if (!pose.grounded) return 'jump'
+  if (pose.landed > 0) return 'landing'
+  const skid = atlas.clips.skid
+  if (skid && age(pose.skid) >= 0 && Math.abs(pose.vx) > 0.4) return 'skid'
+  return Math.abs(pose.vx) > 0.4 ? 'run' : 'idle'
+}
+
 /** Atlas frame for the pose, or null when that clip was omitted after review. */
 export function pipMotionFrame(atlas: Atlas, pose: Pose): number | null {
-  const name: Motion = pose.climbing
-    ? 'climb'
-    : !pose.grounded
-      ? 'jump'
-      : pose.landed > 0
-        ? 'landing'
-        : Math.abs(pose.vx) > 0.4
-          ? 'run'
-          : 'idle'
+  const name = pipMotionClip(atlas, pose)
   const clip = atlas.clips[name]
   if (!clip) return null
+  if (name === 'hurt' || name === 'skid') {
+    // A long brake holds its last lean instead of looping.
+    const ticks = name === 'hurt' ? pose.hurt : pose.skid
+    return clip.first + Math.min(clip.count - 1, age(ticks))
+  }
   if (name === 'jump' || name === 'landing') {
     const progress =
       name === 'jump' ? (pose.vy + 8.6) / 17.2 : (6 - pose.landed) / 6
@@ -148,7 +180,16 @@ export function drawPipMotion(
   const scale = height / (CELL - 16)
   g.save()
   g.translate(x, feet)
-  if (flipX) g.scale(-1, 1)
+  // Braking leans against travel and a knockback recoils from the hit, so both
+  // face by momentum rather than the newly held direction.
+  const within = (clip: Clip | undefined) =>
+    clip !== undefined && frame >= clip.first && frame < clip.first + clip.count
+  const flip = within(manifest.clips.skid)
+    ? pose.vx < 0
+    : within(manifest.clips.hurt)
+      ? pose.vx > 0
+      : flipX
+  if (flip) g.scale(-1, 1)
   g.drawImage(
     image,
     (frame % COLS) * CELL,

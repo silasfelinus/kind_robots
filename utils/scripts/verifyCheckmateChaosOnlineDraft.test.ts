@@ -88,8 +88,9 @@ async function verify() {
     missingChaosArt(sources).filter((path) => !badgePaths.has(path)),
     [],
   )
-  const withoutCard = { ...sources }
-  delete withoutCard[CARDS[0]!.artPath]
+  const withoutCard = Object.fromEntries(
+    Object.entries(sources).filter(([path]) => path !== CARDS[0]!.artPath),
+  )
   assert.ok(missingChaosArt(withoutCard).includes(CARDS[0]!.artPath))
   assert.ok(missingChaosArt({}).length >= CARDS.length)
   for (const rules of rulesList) {

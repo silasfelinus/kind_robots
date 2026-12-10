@@ -8,6 +8,7 @@ subtitle: A workshop for worlds that haven't happened yet
 description: Browse the illustrated Daily Dream archive and explore the Family creative workshop. Generation queues and pitch review are under development.
 summary: Dream worlds, pitches and art sets.
 icon: kind-icon:moon
+titleArt: /title-art/admin-daily-pitches.webp
 image: /images/tutorials/dream/dreams.webp
 route: /daily-dream-studio
 sort: 12

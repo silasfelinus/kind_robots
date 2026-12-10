@@ -1,6 +1,7 @@
 const w = (page, style, text, extra = {}) => ({ page, style, text, ...extra })
 
 export const SHARED_TITLE_ART = {
+  'projects/daily-dream-studio': '/title-art/admin-daily-pitches.webp',
   'admin/deepheart': '/deepheart/title/deepheart-title.webp',
   'arcade/deepheart': '/deepheart/title/deepheart-title.webp',
   'admin/slime-city': '/slime-city/title/slime-city-title.webp',

@@ -1,10 +1,13 @@
 import { createError, defineEventHandler, getRouterParam } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
-import { visibleVersionArt } from '~/server/utils/hybridizerVersions'
+import {
+  artImageIdsWithStoredBytes,
+  visibleVersionArt,
+} from '~/server/utils/hybridizerVersions'
 import { getOptionalApiUser } from '~/server/utils/authGuard'
 import {
-  hybridizerDeliverableUrl,
+  hybridizerArtUrl,
   hybridizerQueueState,
 } from '~/server/utils/hybridizerArt'
 
@@ -46,9 +49,12 @@ export default defineEventHandler(async (event) => {
         ? image.isPublic === true
         : image.userId === fusion.creatorUserId ||
           image.userId === auth?.user.id)
-    const imagePath = accessible
-      ? hybridizerDeliverableUrl(image?.imagePath)
-      : null
+    const stored =
+      image && accessible && !image.imagePath
+        ? (await artImageIdsWithStoredBytes([image.id])).has(image.id)
+        : false
+    const imagePath =
+      image && accessible ? hybridizerArtUrl(image, stored) : null
     // An awaiting revision is the new primary job, but its predecessor stays
     // on display until delivery. The old image must pass the same ACL checks.
     const previous =

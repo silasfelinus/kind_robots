@@ -4,6 +4,7 @@ import {
   hybridizerArtPrompt,
   hybridizerArtSeed,
   hybridizerRevisionSeed,
+  hybridizerArtUrl,
   hybridizerDeliverableUrl,
   hybridizerQueueState,
   hybridizerSubjectKind,
@@ -129,6 +130,37 @@ for (const value of [
   '',
 ]) {
   assert.equal(hybridizerDeliverableUrl(value), null)
+}
+// Renders stored inline while the media offload is stalled (imagePath null)
+// were stuck as DELIVERING; the public file route already serves them.
+const offloaded = { id: 271458, imagePath: '/art/x.webp', isPublic: true }
+assert.equal(hybridizerArtUrl(offloaded, false), '/art/x.webp')
+const inline = { id: 287391, imagePath: null, isPublic: true }
+assert.equal(hybridizerArtUrl(inline, true), '/api/art/images/287391/file')
+assert.equal(
+  hybridizerQueueState('DONE', hybridizerArtUrl(inline, true)),
+  'READY',
+  'a public render with stored bytes is delivered even before offload',
+)
+assert.equal(
+  hybridizerArtUrl(inline, false),
+  null,
+  'no stored bytes and no file means not delivered',
+)
+assert.equal(
+  hybridizerArtUrl({ ...inline, isPublic: false }, true),
+  null,
+  'private renders wait for the offload; <img> cannot send a Bearer token',
+)
+assert.equal(hybridizerArtUrl({ ...inline, id: -1 }, true), null)
+for (const route of [
+  'server/api/hybridizer/fusions/[id]/status.get.ts',
+  'server/api/hybridizer/fusions/index.get.ts',
+  'server/utils/hybridizerVersions.ts',
+]) {
+  const source = readFileSync(route, 'utf8')
+  assert.match(source, /hybridizerArtUrl\(/, route + ' honours stored bytes')
+  assert.doesNotMatch(source, /hybridizerDeliverableUrl\(/, route)
 }
 console.log('Hybridizer art readiness and deterministic seed contracts passed.')
 

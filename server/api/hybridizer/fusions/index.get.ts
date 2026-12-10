@@ -3,7 +3,8 @@ import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { getOptionalApiUser } from '~/server/utils/authGuard'
 import { clientIngredientKey } from '~/server/utils/hybridizerFusion'
-import { hybridizerDeliverableUrl } from '~/server/utils/hybridizerArt'
+import { hybridizerArtUrl } from '~/server/utils/hybridizerArt'
+import { artImageIdsWithStoredBytes } from '~/server/utils/hybridizerVersions'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import {
   buildArtImageWhere,
@@ -102,6 +103,9 @@ export default defineEventHandler(async (event) => {
         })
       : []
     const imageById = new Map(images.map((image) => [image.id, image]))
+    const storedBytes = await artImageIdsWithStoredBytes(
+      images.filter((image) => !image.imagePath).map((image) => image.id),
+    )
     function deliverablePath(record: (typeof records)[number]) {
       const image = record.artImageId
         ? imageById.get(record.artImageId)
@@ -112,7 +116,7 @@ export default defineEventHandler(async (event) => {
         ? image.isPublic === true
         : image.userId === record.creatorUserId ||
           image.userId === auth?.user.id
-      return visible ? hybridizerDeliverableUrl(image.imagePath) : null
+      return visible ? hybridizerArtUrl(image, storedBytes.has(image.id)) : null
     }
     return {
       success: true,

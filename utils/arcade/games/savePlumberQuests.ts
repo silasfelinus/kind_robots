@@ -9,8 +9,7 @@ export function readPlumberQuestState(raw: unknown): QuestState | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return
   const state = raw as Partial<QuestState>
   const key = state.daily?.key
-  if (state.version !== 1 || !key || !/^\d{4}-\d{2}-\d{2}$/.test(key))
-    return
+  if (state.version !== 1 || !key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return
   const day = new Date(key + 'T12:00:00Z')
   if (!Number.isFinite(day.getTime()) || questDayKey(day) !== key) return
   return readQuestState(state, day)

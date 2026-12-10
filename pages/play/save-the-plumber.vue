@@ -430,9 +430,7 @@
           >
             <div class="plumber-guide-inner">
               <p class="plumber-eyebrow">THE WORK ORDER</p>
-              <h2 id="quests-heading" class="plumber-section-title">
-                QUESTS
-              </h2>
+              <h2 id="quests-heading" class="plumber-section-title">QUESTS</h2>
               <p
                 v-if="
                   arcade.plumberCloudStatus === 'checking' ||

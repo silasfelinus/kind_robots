@@ -1288,7 +1288,7 @@ const ABBEY_ROOMS: BellShrine[] = [
       seconds: 210,
       intro: [
         'THE LEDGER OPENS THE LOST ARCHIVE.',
-        'THE WITNESSES HAVE NO LIVING NAMES.',
+        'THE WITNESSES HAVE NO NAMES.',
         'CARRY THEIR MEMORY TO THE BELL.',
       ],
     },

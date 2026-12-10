@@ -87,17 +87,29 @@ for (const variant of ['notice', 'success', 'failure'] as const) {
     `/emperor-of-dust/quests/q-d28-returned-letters${suffix}.webp`,
   )
 }
-// 2026-12-10 PT (t-077): REDO-1 kept only the cistern-crack success plate.
-// Its notice and failure, and all three seed-corn plates, keep the map crop.
-assert.equal(
-  questArtUrl('q-d12-cistern-crack', 'success'),
-  '/emperor-of-dust/quests/q-d12-cistern-crack-success.webp',
-)
-assert.equal(questArtUrl('q-d12-cistern-crack'), undefined)
-assert.equal(questArtUrl('q-d12-cistern-crack', 'failure'), undefined)
+// 2026-12-10 PT (t-077): REDO-1 kept the cistern-crack success plate and REDO-2
+// kept its notice and failure, so the cistern quest ships all three plates.
 for (const variant of ['notice', 'success', 'failure'] as const) {
-  assert.equal(questArtUrl('q-d31-seed-corn', variant), undefined)
+  const suffix = variant === 'notice' ? '' : `-${variant}`
+  assert.equal(
+    questArtUrl('q-d12-cistern-crack', variant),
+    `/emperor-of-dust/quests/q-d12-cistern-crack${suffix}.webp`,
+  )
 }
+// REDO-2 kept the seed-corn notice and failure; its success plate had no
+// keeper (redo 3 queued), so a success dawn reuses the notice plate.
+assert.equal(
+  questArtUrl('q-d31-seed-corn'),
+  '/emperor-of-dust/quests/q-d31-seed-corn.webp',
+)
+assert.equal(
+  questArtUrl('q-d31-seed-corn', 'failure'),
+  '/emperor-of-dust/quests/q-d31-seed-corn-failure.webp',
+)
+assert.equal(
+  questArtUrl('q-d31-seed-corn', 'success'),
+  '/emperor-of-dust/quests/q-d31-seed-corn.webp',
+)
 
 // t-052: audit *shipped image bytes*, never an ArtJob state or ArtImage row.
 // This evidence describes the public asset tree at this exact checkout.

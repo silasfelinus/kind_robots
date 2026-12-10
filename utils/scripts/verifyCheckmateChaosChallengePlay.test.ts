@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { atlasPosition, paintedSkinArt, CHAOS_REUSED_ART_PATHS } from '../checkmateChaos/skinArt'
+import { parseChaosSettings } from '../checkmateChaos/settings'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { campaignMusicScene, chaosMusicLoop } from '../checkmateChaos/sound'
@@ -335,3 +337,13 @@ assert.equal(scorePaths.size, 6)
 assert.equal(campaignMusicScene('unknown', false), 'battle')
 assert.equal(chaosMusicLoop('menu').recorded, undefined)
 assert.equal(chaosMusicLoop('battle').recorded, undefined)
+
+assert.equal(parseChaosSettings({ version: 1, pieces: 'painted' }).pieces, 'painted')
+assert.equal(paintedSkinArt('contrast'), null)
+assert.equal(paintedSkinArt('sugarbomb')?.atlas, '/images/chessweeper/sugarbomb-piece-atlas.webp')
+assert.equal(new Set(CHAOS_REUSED_ART_PATHS).size, 9)
+assert.equal(atlasPosition('K'), '0% 0%')
+assert.equal(atlasPosition('p'), '100% 100%')
+assert.equal(atlasPosition('N'), '80% 0%')
+assert.equal(atlasPosition('q'), '20% 100%')
+assert.equal(atlasPosition('.'), undefined)

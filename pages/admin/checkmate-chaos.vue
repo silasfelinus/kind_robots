@@ -288,7 +288,7 @@
               :disabled="preview.cpuTurn || Boolean(preview.game.result)"
               @click="preview.select(square)"
             >
-              <span>{{
+              <span :style="settings.pieceArt(preview.game.position.b[square] ?? '.')">{{
                 settings.piece(preview.game.position.b[square] ?? '.', glyphs)
               }}</span>
               <small v-if="settings.preferences.coordinates">{{
@@ -517,6 +517,7 @@
               @change="settings.save()"
             >
               <option value="classic">Chess symbols</option>
+              <option value="painted">Painted board and pieces</option>
               <option value="letters">
                 Letter notation (uppercase White, lowercase Black)
               </option>
@@ -1100,7 +1101,7 @@ function squareLabel(square: number) {
   display: grid;
   place-items: center;
   color: var(--chaos-ink, #171221);
-  background: var(--chaos-light, #eedcb9);
+  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
   font-family: 'Arial Unicode MS', serif;
   font-size: min(
     calc(var(--chaos-piece-size, 9) * 1cqw),
@@ -1109,7 +1110,7 @@ function squareLabel(square: number) {
   line-height: 1;
 }
 .chaos-square.chaos-dark {
-  background: var(--chaos-dark, #9a7d88);
+  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
 }
 .chaos-square.chaos-selected {
   box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);

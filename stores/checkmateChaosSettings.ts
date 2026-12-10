@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, type CSSProperties } from 'vue'
+import { atlasPosition, paintedSkinArt } from '~/utils/checkmateChaos/skinArt'
+import { decodeChaosImage } from '~/utils/checkmateChaos/mediaAudit'
 import { useUserStore } from '~/stores/userStore'
 import {
   boardStyle,
@@ -14,7 +16,60 @@ export const useCheckmateChaosSettingsStore = defineStore(
   () => {
     const user = useUserStore()
     const preferences = ref({ ...DEFAULT_CHAOS_SETTINGS })
-    const style = computed(() => boardStyle(preferences.value))
+    const readyBoard = ref('')
+    const readyAtlas = ref('')
+    watch(
+      [() => preferences.value.board, () => preferences.value.pieces],
+      ([skin, pieces], _, onCleanup) => {
+        readyBoard.value = ''
+        readyAtlas.value = ''
+        if (!import.meta.client || pieces !== 'painted') return
+        const art = paintedSkinArt(skin)
+        if (!art) return
+        const controller = new AbortController()
+        onCleanup(() => controller.abort())
+        void decodeChaosImage(art.board, controller.signal, 256, 256).then(
+          (ok) => {
+            if (ok && !controller.signal.aborted) readyBoard.value = art.board
+          },
+        )
+        void decodeChaosImage(art.atlas, controller.signal, 600, 200).then(
+          (ok) => {
+            if (ok && !controller.signal.aborted) readyAtlas.value = art.atlas
+          },
+        )
+      },
+      { immediate: true, flush: 'sync' },
+    )
+    const style = computed(() => ({
+      ...boardStyle(preferences.value),
+      ...(readyBoard.value
+        ? {
+            backgroundImage: `url("${readyBoard.value}")`,
+            backgroundSize: '100% 100%',
+            '--chaos-tile-light':
+              'color-mix(in srgb, var(--chaos-light) 58%, transparent)',
+            '--chaos-tile-dark':
+              'color-mix(in srgb, var(--chaos-dark) 58%, transparent)',
+          }
+        : {}),
+    }))
+    function pieceArt(value: string): CSSProperties | undefined {
+      const position = atlasPosition(value)
+      if (!position || !readyAtlas.value) return undefined
+      const size = preferences.value.largePieces ? '100%' : '88%'
+      return {
+        display: 'block',
+        width: size,
+        height: size,
+        backgroundImage: `url("${readyAtlas.value}")`,
+        backgroundSize: '600% 200%',
+        backgroundPosition: position,
+        backgroundRepeat: 'no-repeat',
+        color: 'transparent',
+        textShadow: 'none',
+      }
+    }
     function load() {
       preferences.value = { ...DEFAULT_CHAOS_SETTINGS }
       if (!import.meta.client) return
@@ -43,6 +98,6 @@ export const useCheckmateChaosSettingsStore = defineStore(
     }
     watch(() => user.authenticatedUserId, load, { flush: 'sync' })
     load()
-    return { preferences, style, load, save, piece }
+    return { preferences, style, load, save, piece, pieceArt }
   },
 )

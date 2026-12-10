@@ -86,7 +86,7 @@
             :disabled="play.cpuTurn || Boolean(play.current.result)"
             @click="play.selectSquare(square)"
           >
-            <span>{{
+            <span :style="settings.pieceArt(play.position.b[square] ?? '.')">{{
               settings.piece(play.position.b[square] ?? '.', glyphs)
             }}</span>
             <small v-if="settings.preferences.coordinates">{{
@@ -443,7 +443,7 @@ onBeforeUnmount(() => play.cancelCpu())
   display: grid;
   place-items: center;
   color: var(--chaos-ink, #171221);
-  background: var(--chaos-light, #eedcb9);
+  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
   font-family: 'Arial Unicode MS', serif;
   font-size: min(
     calc(var(--chaos-piece-size, 9) * 1cqw),
@@ -452,7 +452,7 @@ onBeforeUnmount(() => play.cancelCpu())
   line-height: 1;
 }
 .story-dark {
-  background: var(--chaos-dark, #9a7d88);
+  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
 }
 .story-selected {
   box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);

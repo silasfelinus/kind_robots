@@ -311,8 +311,9 @@
             :disabled="!canAct"
             @click="selectSquare(square)"
           >
-            {{ settings.piece(position.b[square] ?? '.', glyphs)
-            }}<small v-if="settings.preferences.coordinates">{{
+            <span :style="settings.pieceArt(position.b[square] ?? '.')">{{
+              settings.piece(position.b[square] ?? '.', glyphs)
+            }}</span><small v-if="settings.preferences.coordinates">{{
               squareName(square)
             }}</small>
           </button>
@@ -943,7 +944,7 @@ onMounted(async () => {
   display: grid;
   place-items: center;
   color: var(--chaos-ink, #171221);
-  background: var(--chaos-light, #eedcb9);
+  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
   font-size: min(
     calc(var(--chaos-piece-size, 9) * 1cqw),
     calc(var(--chaos-piece-size, 9) * 1cqh)
@@ -951,7 +952,7 @@ onMounted(async () => {
   line-height: 1;
 }
 .square.dark {
-  background: var(--chaos-dark, #9a7d88);
+  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
 }
 .square.selected {
   box-shadow: inset 0 0 0 4px var(--chaos-selected, #f3c44d);

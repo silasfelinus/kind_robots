@@ -65,12 +65,12 @@
               (practiceState.board.position.b[square] ?? '.')
             "
           >
-            {{
+            <span :style="settings.pieceArt(practiceState.board.position.b[square] ?? '.')">{{
               settings.piece(
                 practiceState.board.position.b[square] ?? '.',
                 glyphs,
               )
-            }}
+            }}</span>
           </span>
         </div>
       </div>
@@ -248,16 +248,16 @@ function restart() {
   grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-template-rows: repeat(8, minmax(0, 1fr));
 }
-.tutorial-board span {
+.tutorial-board > span {
   display: grid;
   place-items: center;
   color: var(--chaos-ink, #171221);
-  background: var(--chaos-light, #eedcb9);
+  background: var(--chaos-tile-light, var(--chaos-light, #eedcb9));
   font-family: 'Arial Unicode MS', serif;
   font-size: min(9cqw, 9cqh);
 }
-.tutorial-board span.dark {
-  background: var(--chaos-dark, #9a7d88);
+.tutorial-board > span.dark {
+  background: var(--chaos-tile-dark, var(--chaos-dark, #9a7d88));
 }
 @media (orientation: portrait) {
   .tutorial-layout {

@@ -74,7 +74,20 @@
             class="flex items-center gap-2 rounded-md border border-amber-300/70 bg-amber-300/10 px-2 py-1"
             :aria-label="`Personnel award: ${ceremonyAward.title}`"
           >
+            <shifting-desks-art
+              v-if="ceremonyAward.art"
+              class="size-14 shrink-0 rounded-md border-2 border-amber-300/80 sm:size-16"
+              frame="h-full w-full"
+              position="object-center"
+              :src="ceremonyAward.art"
+              :alt="`${ceremonyAward.title} badge`"
+              :fallback-icon="ceremonyAward.icon"
+              icon-size="1.5rem"
+              :show-brief="false"
+              data-testid="shifting-desks-ceremony-badge"
+            />
             <icon
+              v-else
               :name="ceremonyAward.icon"
               class="size-6 shrink-0 text-amber-300"
             />

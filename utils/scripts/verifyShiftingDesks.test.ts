@@ -1255,6 +1255,11 @@ assert.equal(
   stationArt('window', shift.applicants[0]!.id),
   `/images/shifting-desks/window/${shift.applicants[0]!.id}.webp`,
 )
+// Nadia's Classic render is served from its kept ArtImage (t-048 audit).
+assert.equal(
+  stationArt('window', 'nadia-of-the-night-rounds'),
+  '/api/art/images/288481/file',
+)
 const ductsEnding = ENDINGS.find((e) => e.id === 'escape-through-the-ducts')!
 assert.ok(
   endingLines(

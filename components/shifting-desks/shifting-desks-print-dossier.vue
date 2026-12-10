@@ -121,7 +121,13 @@
         </p>
         <div v-if="awards.length" class="sd-print-awards">
           <div v-for="award in awards" :key="award.id" class="sd-print-award">
-            <icon :name="award.icon" class="sd-print-award-icon" />
+            <img
+              v-if="MILESTONE_ART[award.id]"
+              :src="MILESTONE_ART[award.id]"
+              alt=""
+              class="sd-print-award-art"
+            />
+            <icon v-else :name="award.icon" class="sd-print-award-icon" />
             <div>
               <strong>{{ award.title }}</strong>
               <small>Earned {{ award.date }}</small>
@@ -185,6 +191,7 @@ import {
   type RunState,
 } from '~/utils/shiftingDesks/rules'
 import {
+  MILESTONE_ART,
   milestonesAsOfReceipt,
   receiptFor,
   sameCompletion,
@@ -425,6 +432,15 @@ const incidents = computed(
     width: 17pt;
     height: 17pt;
     flex-shrink: 0;
+  }
+
+  .sd-print-award-art {
+    width: 28pt;
+    height: 28pt;
+    flex-shrink: 0;
+    border: 1pt solid #2b2622;
+    border-radius: 50%;
+    object-fit: cover;
   }
 
   .shifting-desks-print-dossier ul {

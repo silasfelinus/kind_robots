@@ -158,6 +158,47 @@ export const MILESTONES: Milestone[] = [
   },
 ]
 
+/**
+ * Each ending's commendation badge: the ending's own account achievement art
+ * (ENDING-BADGES-2026-12-04.yaml and the achievement catalog), shown beside
+ * the commendation in the end-of-run ceremony instead of a bare icon.
+ */
+export const ENDING_BADGE_ART: Readonly<Record<string, string>> = {
+  'employee-of-the-month': '/api/art/images/270383/file',
+  'promoted-to-management': '/api/art/images/286293/file',
+  'escape-through-the-ducts': '/api/art/images/286294/file',
+  'roach-union-general-strike': '/api/art/images/286295/file',
+  'society-coup': '/api/art/images/286296/file',
+  whistleblower: '/api/art/images/286297/file',
+  'early-retirement': '/api/art/images/286298/file',
+  'the-kind-rewrite': '/api/art/images/270387/file',
+  'position-eliminated': '/api/art/images/286299/file',
+  'posthumous-affairs': '/api/art/images/270388/file',
+  'permanent-adjournment': '/api/art/images/286300/file',
+}
+
+/**
+ * The illustrated medallion on each milestone tile (t-048 finish-line audit,
+ * 2026-12-10 PT): tiles were bare icons. Nine reuse the reviewed Downward
+ * Mobility achievement badge renders for the same feat (ArtImage ids from the
+ * live achievement catalog, each fetched and decoded as a 1024x1024 WebP).
+ * The psychological report has no badge, so it uses the Wellness observation
+ * card "The Two Quiet Rooms". Locked tiles show the same art redacted.
+ */
+export const MILESTONE_ART: Readonly<Record<string, string>> = {
+  'first-ending': '/api/art/images/270376/file',
+  'five-departments': '/api/art/images/270382/file',
+  'employee-of-the-month': '/api/art/images/270383/file',
+  'mutation-used': '/api/art/images/270377/file',
+  'society-agent': '/api/art/images/270378/file',
+  successor: '/api/art/images/270379/file',
+  'forms-25': '/api/art/images/270381/file',
+  'test-report':
+    '/images/shifting-desks/cards/wellness/the-two-quiet-rooms.webp',
+  'three-endings': '/api/art/images/270384/file',
+  'exceptional-empathy': '/api/art/images/270385/file',
+}
+
 /** Print a historical dossier without crediting accomplishments earned in later runs. */
 export function milestonesAsOfReceipt(
   archive: RewardArchive,
@@ -561,6 +602,8 @@ export type CeremonyAward = {
   /** The commendation itself; empty for a previously filed distinction. */
   line: string
   icon: string
+  /** The award's illustration: the ending badge or the milestone medallion. */
+  art: string
   /** How many times this ending is on file, counting this completion. */
   filings: number
 }
@@ -594,6 +637,7 @@ export function ceremonyAwardFor(
         ' earned',
       line: fresh[0].detail,
       icon: fresh[0].icon,
+      art: MILESTONE_ART[fresh[0].id] ?? '',
       filings,
     }
   const commendation = endingId ? ENDING_COMMENDATIONS[endingId] : undefined
@@ -605,6 +649,7 @@ export function ceremonyAwardFor(
           status: 'Refiled · ' + ordinal(filings) + ' time',
           line: commendation.repeat.replace('{nth}', ordinal(filings)),
           icon: commendation.icon,
+          art: ENDING_BADGE_ART[endingId!] ?? '',
           filings,
         }
       : {
@@ -613,6 +658,7 @@ export function ceremonyAwardFor(
           status: 'Ending commendation',
           line: commendation.first,
           icon: commendation.icon,
+          art: ENDING_BADGE_ART[endingId!] ?? '',
           filings,
         }
   const previous = MILESTONES.find((m) => !!archive.milestones[m.id])
@@ -623,6 +669,7 @@ export function ceremonyAwardFor(
         status: 'Previously filed distinction',
         line: '',
         icon: previous.icon,
+        art: MILESTONE_ART[previous.id] ?? '',
         filings,
       }
     : null

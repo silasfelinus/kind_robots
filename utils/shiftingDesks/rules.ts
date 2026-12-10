@@ -373,9 +373,24 @@ export type StationKind =
   | 'endings'
   | 'window'
 
+/**
+ * Reviewed Classic renders served from their ArtImage until the file is copied
+ * to the media share under /images/shifting-desks/. Keyed by the station path.
+ * Nadia's window card (t-048 audit, 2026-12-10 PT) had never had a Classic
+ * render: conductor projects/shifting-desks/art/WINDOW-NADIA-CLASSIC-1.yaml,
+ * ArtJob 82176, ArtImage 288481 (KEEP: the night nurse dozing over the consent
+ * form, pencil behind her ear, the recliner waiting behind her).
+ */
+const ART_IMAGE_STATIONS: Readonly<Record<string, string>> = {
+  'window/nadia-of-the-night-rounds': '/api/art/images/288481/file',
+}
+
 export function stationArt(kind: StationKind, id: string, dept = ''): string {
   const folder = kind === 'cards' ? `cards/${dept}` : kind
-  return `/images/shifting-desks/${folder}/${id}.webp`
+  return (
+    ART_IMAGE_STATIONS[`${folder}/${id}`] ??
+    `/images/shifting-desks/${folder}/${id}.webp`
+  )
 }
 
 // The endings ledger (conductor shifting-desks t-014): an epilogue card for

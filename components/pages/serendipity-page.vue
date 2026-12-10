@@ -60,7 +60,8 @@
         />
       </label>
       <p class="kr-text-dim-xs">
-        Connect from the Windows runtime machine. The credential is session-only.
+        Connect from the Windows runtime machine. The credential is
+        session-only.
       </p>
     </div>
 
@@ -75,8 +76,8 @@
           :key="phrase"
           class="kr-btn-outline-xs"
           type="button"
-          @click="send(phrase)"
           :disabled="!voice.connected || voice.sending"
+          @click="send(phrase)"
         >
           {{ phrase }}
         </button>
@@ -87,7 +88,13 @@
           class="kr-input-sm flex-1"
           placeholder="Serendipity: turn butterflies on"
         />
-        <button class="kr-btn-primary-plain" type="submit" :disabled="!voice.connected || voice.sending">Send</button>
+        <button
+          class="kr-btn-primary-plain"
+          type="submit"
+          :disabled="!voice.connected || voice.sending"
+        >
+          Send
+        </button>
       </form>
     </div>
 

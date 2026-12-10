@@ -55,7 +55,8 @@ export const useSerendipityVoiceStore = defineStore(
     let localCredential = ''
     let generation = 0
     let bootId: string | null = null
-    let pending: { text: string; requestId: string; createdAt: number } | null = null
+    let pending: { text: string; requestId: string; createdAt: number } | null =
+      null
     let pendingBoot: string | null = null
     const connected = ref(false)
     const polling = ref(false)
@@ -403,7 +404,8 @@ export const useSerendipityVoiceStore = defineStore(
             ? 'Runtime restarted. Previous commands were not replayed.'
             : null
           if (restarted && pending) {
-            lastError.value = 'Runtime restarted; previous send outcome is unknown. Disconnect before a new command.'
+            lastError.value =
+              'Runtime restarted; previous send outcome is unknown. Disconnect before a new command.'
             connected.value = false
           }
           return
@@ -411,7 +413,8 @@ export const useSerendipityVoiceStore = defineStore(
 
         if (pending && pendingBoot !== bootId) {
           connected.value = false
-          lastError.value = 'Runtime restarted; previous send outcome is unknown. Disconnect before a new command.'
+          lastError.value =
+            'Runtime restarted; previous send outcome is unknown. Disconnect before a new command.'
           return
         }
 
@@ -447,7 +450,8 @@ export const useSerendipityVoiceStore = defineStore(
     function start(credential = ''): void {
       if (!isClient() || polling.value) return
       if (credential.length < 32 || /\s/.test(credential)) {
-        lastError.value = 'Enter the separate local client credential (32+ characters).'
+        lastError.value =
+          'Enter the separate local client credential (32+ characters).'
         return
       }
       localCredential = credential
@@ -479,12 +483,22 @@ export const useSerendipityVoiceStore = defineStore(
     }
 
     async function sendVoiceText(text: string): Promise<void> {
-      if (!isClient() || !connected.value || !polling.value || sending.value) return
-      const task = text.trim().replace(/^serendipity\s*[:,]?\s*/i, '').trim()
+      if (!isClient() || !connected.value || !polling.value || sending.value)
+        return
+      const task = text
+        .trim()
+        .replace(/^serendipity\s*[:,]?\s*/i, '')
+        .trim()
       if (!task || task.length > 1986) return
       const normalized = 'Serendipity: ' + task
-      if (pending && (pending.text !== normalized || pendingBoot !== bootId || Date.now() - pending.createdAt >= 240000)) {
-        lastError.value = 'A previous send is unresolved. Retry the same command or disconnect before starting a new one.'
+      if (
+        pending &&
+        (pending.text !== normalized ||
+          pendingBoot !== bootId ||
+          Date.now() - pending.createdAt >= 240000)
+      ) {
+        lastError.value =
+          'A previous send is unresolved. Retry the same command or disconnect before starting a new one.'
         return
       }
       const session = generation
@@ -493,14 +507,21 @@ export const useSerendipityVoiceStore = defineStore(
       try {
         const health = await request('/api/health')
         if (!health.ok) throw new Error('Local runtime health check failed.')
-        const data = await health.json() as { bootId: string; protocolVersion: number }
+        const data = (await health.json()) as {
+          bootId: string
+          protocolVersion: number
+        }
         if (session !== generation || !polling.value) return
         if (data.protocolVersion !== 1 || data.bootId !== previousBoot) {
           connected.value = false
           throw new Error('Runtime restarted. Reconnect before sending.')
         }
         if (!pending) {
-          pending = { text: normalized, requestId: crypto.randomUUID(), createdAt: Date.now() }
+          pending = {
+            text: normalized,
+            requestId: crypto.randomUUID(),
+            createdAt: Date.now(),
+          }
           pendingBoot = previousBoot
         }
         const response = await request('/api/handle', {
@@ -509,10 +530,18 @@ export const useSerendipityVoiceStore = defineStore(
         })
         if (session !== generation || !polling.value) return
         if (!response.ok) throw new Error(`Relay responded ${response.status}`)
-        const receipt = await response.json() as { spokenText?: unknown; transcriptText?: unknown }
+        const receipt = (await response.json()) as {
+          spokenText?: unknown
+          transcriptText?: unknown
+        }
         if (session !== generation || !polling.value) return
-        if (typeof receipt.spokenText !== 'string' || typeof receipt.transcriptText !== 'string') {
-          throw new Error('No valid command receipt; retry retains the request ID.')
+        if (
+          typeof receipt.spokenText !== 'string' ||
+          typeof receipt.transcriptText !== 'string'
+        ) {
+          throw new Error(
+            'No valid command receipt; retry retains the request ID.',
+          )
         }
         pending = null
         pendingBoot = null

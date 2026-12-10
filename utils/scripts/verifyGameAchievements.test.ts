@@ -6,7 +6,10 @@ import {
   COLLECTION_AWARDS,
   claimCollectionAward,
 } from '../checkmateChaos/collectionAwards'
-import { COLLECTION_CARDS, createCollection } from '../checkmateChaos/collection'
+import {
+  COLLECTION_CARDS,
+  createCollection,
+} from '../checkmateChaos/collection'
 import { STARTER_DECKS } from '../checkmateChaos/cards'
 import {
   ACHIEVEMENT_GAMES,
@@ -311,7 +314,12 @@ for (const entry of GAME_ACHIEVEMENTS.filter((e) => e.rule.kind === 'event')) {
     assert.deepEqual(claim.claimed, [award.id])
     assert.equal(claim.state.coins, checkmateCollection.coins + award.coins)
     assert.throws(() =>
-      claimCollectionAward(claim.state, claim.claimed, award.id, checkmateDecks),
+      claimCollectionAward(
+        claim.state,
+        claim.claimed,
+        award.id,
+        checkmateDecks,
+      ),
     )
     continue
   }

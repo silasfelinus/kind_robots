@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { chaosAwardCode, earnedChaosAchievement, isChaosAchievement } from '../checkmateChaos/achievementProjection'
 import { STARTER_DECKS, isLegalDeck } from '../checkmateChaos/cards'
 import {
   COLLECTION_SLUG,
@@ -6,6 +7,7 @@ import {
   collectionView,
   loadCollection,
   parseCollectionRequest,
+  readClaimedCollectionAwards,
 } from '../../server/utils/checkmateChaosCollection'
 import type {
   AccountSaveTable,
@@ -49,6 +51,14 @@ const table: AccountSaveTable = {
 }
 
 async function verifyIsolationAndRaces() {
+  assert.deepEqual(await readClaimedCollectionAwards(table, 999), [])
+  assert.equal(rows.has(key(999, COLLECTION_SLUG)), false)
+  assert.deepEqual(await readClaimedCollectionAwards(table, 10), [])
+  assert.equal(isChaosAchievement('checkmate-chaos-forged'), true)
+  assert.equal(isChaosAchievement('unrelated'), false)
+  assert.equal(earnedChaosAchievement(chaosAwardCode('collector'), []), false)
+  assert.equal(earnedChaosAchievement('checkmate-chaos-forged', ['collector']), false)
+  assert.equal(earnedChaosAchievement(chaosAwardCode('collector'), ['collector']), true)
   const firstUser = 31
   const secondUser = 32
   const firstPack = parseCollectionRequest({

@@ -3,6 +3,7 @@ import { defineEventHandler, createError } from 'h3'
 import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { requireApiUser } from '../../../utils/authGuard'
+import { isChaosAchievement } from '../../../../utils/checkmateChaos/achievementProjection'
 
 export default defineEventHandler(async (event) => {
   let response
@@ -22,6 +23,7 @@ export default defineEventHandler(async (event) => {
 
     const achievementRecord = await prisma.achievementRecord.findUnique({
       where: { id: recordId },
+      include: { Achievement: { select: { triggerCode: true } } },
     })
 
     if (!achievementRecord) {
@@ -35,6 +37,13 @@ export default defineEventHandler(async (event) => {
       throw createError({
         statusCode: 403,
         message: 'You are not authorized to delete this achievement record.',
+      })
+    }
+
+    if (isChaosAchievement(achievementRecord.Achievement.triggerCode)) {
+      throw createError({
+        statusCode: 409,
+        message: 'Permanent collection achievements cannot be reset.',
       })
     }
 

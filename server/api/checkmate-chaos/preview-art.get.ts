@@ -3,6 +3,8 @@ import prisma from '~/server/utils/prisma'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import { galleryThumbnailUrl } from '~/server/utils/artGalleryArchiveMedia'
+import { COLLECTION_AWARDS } from '~/utils/checkmateChaos/collectionAwards'
+import { chaosAwardCode } from '~/utils/checkmateChaos/achievementProjection'
 import {
   CHAOS_ART_RECEIPTS,
   previewArtSources,
@@ -12,22 +14,42 @@ export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
   try {
     await requireAdminApiUser(event)
+    const badgeRows = await prisma.achievement.findMany({
+      where: {
+        isActive: true,
+        triggerCode: { in: COLLECTION_AWARDS.map((award) => chaosAwardCode(award.id)) },
+        artImageId: { not: null },
+      },
+      select: { triggerCode: true, artImageId: true },
+    })
     const rows = await prisma.artImage.findMany({
       where: {
-        id: { in: CHAOS_ART_RECEIPTS.map((receipt) => receipt.imageId) },
+        id: {
+          in: [
+            ...CHAOS_ART_RECEIPTS.map((receipt) => receipt.imageId),
+            ...badgeRows.flatMap((badge) => badge.artImageId === null ? [] : [badge.artImageId]),
+          ],
+        },
         isActive: true,
         isMature: false,
       },
       select: { id: true },
     })
     const now = Date.now()
-    return {
-      success: true,
-      data: previewArtSources(
-        rows.map((row) => row.id),
-        (id) => galleryThumbnailUrl(id, now),
-      ),
+    const available = new Set(rows.map((row) => row.id))
+    const sources = previewArtSources([...available], (id) => galleryThumbnailUrl(id, now))
+    const root = '/images/checkmate-chaos/achievements/'
+    if (sources[root + 'deck-architect.webp']) {
+      sources[root + 'first-deck.webp'] = sources[root + 'deck-architect.webp']!
     }
+    for (const award of COLLECTION_AWARDS) {
+      const path = root + award.id + '.webp'
+      const badge = badgeRows.find((entry) => entry.triggerCode === chaosAwardCode(award.id))
+      if (!sources[path] && badge?.artImageId && available.has(badge.artImageId)) {
+        sources[path] = galleryThumbnailUrl(badge.artImageId, now)
+      }
+    }
+    return { success: true, data: sources }
   } catch (error) {
     const failure = errorHandler(error)
     event.node.res.statusCode = failure.statusCode || 500

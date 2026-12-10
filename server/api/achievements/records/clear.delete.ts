@@ -3,6 +3,7 @@ import { defineEventHandler, createError } from 'h3'
 import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { validateApiKey } from '../../../utils/validateKey'
+import { CHAOS_ACHIEVEMENT_PREFIX } from '../../../../utils/checkmateChaos/achievementProjection'
 
 export default defineEventHandler(async (event) => {
   let response
@@ -19,19 +20,24 @@ export default defineEventHandler(async (event) => {
 
     const userId = user.id
 
-    // Delete all achievement records for the authenticated user
+    // Delete resettable records; permanent wallet-backed awards must survive.
     await prisma.achievementRecord.deleteMany({
-      where: { userId },
+      where: {
+        userId,
+        NOT: {
+          Achievement: { triggerCode: { startsWith: CHAOS_ACHIEVEMENT_PREFIX } },
+        },
+      },
     })
 
     console.log(
-      `All achievement records deleted successfully for user ID: ${userId}`,
+      `Resettable achievement records deleted successfully for user ID: ${userId}`,
     )
 
     // Successful response
     response = {
       success: true,
-      message: `All achievement records for user ID ${userId} have been successfully deleted.`,
+      message: `Resettable achievement records for user ID ${userId} have been successfully deleted.`,
       statusCode: 200,
     }
     event.node.res.statusCode = 200

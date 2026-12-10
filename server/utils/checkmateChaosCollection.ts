@@ -209,6 +209,16 @@ export async function loadCollection(table: AccountSaveTable, userId: number) {
   return decode(row.payload, row.revision)
 }
 
+// Read-only: global achievement checks must never initialize a wallet.
+export async function readClaimedCollectionAwards(
+  table: AccountSaveTable,
+  userId: number,
+): Promise<CollectionAwardId[]> {
+  if (!Number.isSafeInteger(userId) || userId <= 0 || userId === 10) return []
+  const row = await readAccountSave(table, userId, COLLECTION_SLUG)
+  return row ? decode(row.payload, row.revision).claimedAwards : []
+}
+
 export function collectionView(account: AccountCollection, now = new Date()) {
   return {
     state: account.state,

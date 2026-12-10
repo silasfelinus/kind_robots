@@ -577,9 +577,13 @@ try {
       await page.getByText('2 / 209 required artwork links available').waitFor()
       await button('Verify artwork files').click()
       const audit = page.getByTestId('chaos-media-audit')
-      await audit.getByText(/1 decoded · 207 missing links · 1 failed to decode/).waitFor()
+      await audit
+        .getByText(/1 decoded · 207 missing links · 1 failed to decode/)
+        .waitFor()
       await audit.getByText('Broken artwork files').click()
-      await audit.getByText('/images/checkmate-chaos/icon.webp', { exact: true }).waitFor()
+      await audit
+        .getByText('/images/checkmate-chaos/icon.webp', { exact: true })
+        .waitFor()
       await page.getByLabel('Board skin').selectOption('contrast')
       await page.getByLabel('Piece style').selectOption('letters')
       await page.getByLabel('Show square coordinates').uncheck()

@@ -53,10 +53,12 @@ export function decodeChaosImage(url: string, signal: AbortSignal) {
     const timer = setTimeout(cancel, 15000)
     signal.addEventListener('abort', cancel, { once: true })
     image.onload = () => {
-      void image.decode().then(
-        () => finish(image.naturalWidth > 0 && image.naturalHeight > 0),
-        cancel,
-      )
+      void image
+        .decode()
+        .then(
+          () => finish(image.naturalWidth > 0 && image.naturalHeight > 0),
+          cancel,
+        )
     }
     image.onerror = cancel
     image.src = url

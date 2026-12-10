@@ -612,7 +612,9 @@
             <details v-if="mediaAudit.failed.length">
               <summary>Broken artwork files</summary>
               <ul class="break-all">
-                <li v-for="path in mediaAudit.failed" :key="path">{{ path }}</li>
+                <li v-for="path in mediaAudit.failed" :key="path">
+                  {{ path }}
+                </li>
               </ul>
             </details>
           </div>

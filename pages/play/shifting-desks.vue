@@ -154,6 +154,15 @@
             />
           </div>
           <div class="front-glow absolute inset-0" aria-hidden="true" />
+          <p
+            v-if="saveConflict"
+            class="front-save-conflict"
+            role="status"
+            data-testid="shifting-desks-save-conflict"
+          >
+            This device and your account hold different personnel files. Nothing
+            has been changed. Open Settings to choose which to keep.
+          </p>
           <div class="front-grain absolute inset-0" aria-hidden="true" />
           <div class="front-vignette absolute inset-0" aria-hidden="true" />
           <div
@@ -230,6 +239,27 @@
                     >
                       <icon name="kind-icon:trophy" class="size-4 shrink-0" />
                       <span class="folder-label">Achievements</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="folder-tab is-objectives"
+                      data-testid="shifting-desks-objectives-open"
+                      aria-haspopup="dialog"
+                      @click="openObjectives"
+                    >
+                      <icon
+                        name="kind-icon:checklist"
+                        class="size-4 shrink-0"
+                      />
+                      <span class="folder-label"
+                        >Objectives
+                        <span
+                          v-if="objectivesReady"
+                          class="folder-date"
+                          data-testid="shifting-desks-objectives-ready"
+                          >{{ objectivesReady }} to claim</span
+                        ></span
+                      >
                     </button>
                     <button
                       type="button"
@@ -943,6 +973,10 @@
 
       <shifting-desks-personnel-archive ref="personnelArchive" />
       <shifting-desks-settings ref="settingsDialog" @reset="screen = 'front'" />
+      <shifting-desks-objectives
+        ref="objectivesDialog"
+        @claimed="cue('stamp')"
+      />
 
       <dialog ref="artPicker" class="modal" aria-label="Choose your art style">
         <div class="modal-box flex max-w-3xl flex-col gap-3 p-3 sm:p-4">
@@ -1055,6 +1089,8 @@ import {
   successorLine,
 } from '~/utils/shiftingDesks/memos'
 import { useShiftingDesksStore } from '~/stores/shiftingDesksStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 import {
   BADGE_TONES,
   PRONOUN_OPTIONS,
@@ -1593,6 +1629,11 @@ const tipRoute = computed(
 const personnelArchive = ref<{
   open: (section?: 'milestones' | 'endings' | 'achievements' | 'runs') => void
 } | null>(null)
+const objectivesDialog = ref<{ open: () => void } | null>(null)
+function openObjectives(): void {
+  cue('drawer')
+  objectivesDialog.value?.open()
+}
 function openArchive(
   section: 'milestones' | 'endings' | 'achievements' | 'runs',
 ): void {
@@ -1767,9 +1808,23 @@ watch([() => run.value?.position, () => run.value?.department], () => {
   deciding.value = false
 })
 
-onMounted(() => {
+const gameSaves = useGameSaveStore()
+const quests = useQuestStore()
+const saveConflict = computed(
+  () => gameSaves.statusFor('shifting-desks').phase === 'conflict',
+)
+const objectivesReady = computed(() => quests.claimable('shifting-desks'))
+let alive = true
+
+onMounted(async () => {
+  // A signed-in player on a new device gets their account progress before the
+  // run, archive and art edition load from storage. Guests stay on the device.
+  await gameSaves.prepare('shifting-desks')
+  if (!alive) return
   artStyle.value = loadArtStylePreference()
   store.load()
+  quests.load('shifting-desks')
+  gameSaves.watch('shifting-desks')
   reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
   systemReducedMotion.value = !!reducedMotionQuery?.matches
   reducedMotionQuery?.addEventListener?.('change', onReducedMotion)
@@ -1786,6 +1841,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  alive = false
+  gameSaves.unwatch('shifting-desks')
+  void gameSaves.autosave('shifting-desks')
   removeUnlockListeners()
   document.removeEventListener('visibilitychange', onVisibility)
   reducedMotionQuery?.removeEventListener?.('change', onReducedMotion)
@@ -2264,6 +2322,29 @@ useHead({ title: 'Downward Mobility' })
 
 .folder-tab.is-memo {
   background-color: #f2c79f;
+}
+
+.folder-tab.is-objectives {
+  background-color: #cfe3b8;
+}
+
+.folder-tab.is-objectives:hover {
+  background-color: #ddecc9;
+}
+
+.front-save-conflict {
+  position: absolute;
+  inset: 0.75rem 0.75rem auto;
+  z-index: 20;
+  border: 2px solid var(--sd-ink);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff7ed;
+  color: var(--sd-oxblood);
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--sd-ink);
 }
 
 .folder-tab.is-memo:hover {

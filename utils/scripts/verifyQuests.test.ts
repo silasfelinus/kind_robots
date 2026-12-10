@@ -725,3 +725,69 @@ assert.deepEqual(
   sfClaim.state,
 )
 console.log('Superfamous shared quest book: OK')
+
+// --- Shifting Desks (Downward Mobility): Performance Objectives
+// (shifting-desks/t-060). Every metric comes from one real reducer
+// transition, never from loading or restoring a save.
+{
+  const deskBook = questBookBySlug('shifting-desks')!
+  assert.ok(deskBook, 'Shifting Desks registers its quest book')
+  assert.ok(deskBook.daily.length >= 4)
+  assert.ok(deskBook.weekly.length >= 4)
+  assert.ok(deskBook.evergreen.length >= 5)
+  const deskEndings = JSON.parse(read('utils/shiftingDesks/endings.json')) as {
+    endings: { id: string }[]
+  }
+  assert.equal(
+    deskBook.evergreen.find((quest) => quest.id === 'ever-all-endings')?.target,
+    deskEndings.endings.length,
+    'the complete-record objective asks for every authored ending',
+  )
+  const deskSource =
+    read('stores/shiftingDesksStore.ts') +
+    read('utils/shiftingDesks/questMetrics.ts')
+  for (const quest of [
+    ...deskBook.daily,
+    ...deskBook.weekly,
+    ...deskBook.evergreen,
+  ])
+    assert.ok(
+      deskSource.includes("'" + quest.metric + "'"),
+      'shifting-desks never reports ' + quest.metric,
+    )
+  const deskStore = read('stores/shiftingDesksStore.ts')
+  assert.match(
+    deskStore,
+    /reportQuests\(deskChoiceMetrics\(prev, run\.value\)\)/,
+  )
+  assert.match(
+    deskStore,
+    /reportQuests\(deskInstantMetrics\(before, run\.value\)\)/,
+  )
+  assert.match(
+    deskStore,
+    /reportQuests\(deskDescendMetrics\(before, run\.value\)\)/,
+  )
+  assert.match(deskStore, /reportQuests\(\['shift-started'\]\)/)
+  const deskLoad = deskStore.slice(
+    deskStore.indexOf('function load()'),
+    deskStore.indexOf('function start('),
+  )
+  assert.doesNotMatch(
+    deskLoad,
+    /reportQuests|quests\.record\(/,
+    'loading a save never counts as playing',
+  )
+  assert.match(
+    read('components/shifting-desks/shifting-desks-objectives.vue'),
+    /<kr-quest-board game="shifting-desks"/,
+  )
+  const deskPage = read('pages/play/shifting-desks.vue')
+  assert.match(deskPage, /<shifting-desks-objectives\b/)
+  assert.match(deskPage, /data-testid="shifting-desks-objectives-open"/)
+  assert.ok(
+    deskPage.indexOf("await gameSaves.prepare('shifting-desks')") <
+      deskPage.indexOf('store.load()'),
+    'the account save lands before the desk loads',
+  )
+}

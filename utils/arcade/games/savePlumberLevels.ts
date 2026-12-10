@@ -628,6 +628,12 @@ export type StageDef = {
     bandstand?: number
     /** Float indices with optional reward compartments beneath their decks. */
     interiors?: number[]
+    /** Brass ledges fixed to the balloon float, in deck-local pixels. */
+    balloon?: {
+      float: number
+      steps: { x: number; rise: number; w: number }[]
+      gear: { x: number; rise: number }
+    }
   }
   /**
    * Fairground high-strikers: a Ballast Boots landing on the pad (`row` is the
@@ -4054,6 +4060,14 @@ export const PARADE_FLOATS: NonNullable<StageDef['paradeFloats']> = {
   decks: PARADE_DECKS,
   bandstand: 2,
   interiors: [1, 3],
+  balloon: {
+    float: 4,
+    steps: [
+      { x: 48, rise: 48, w: 24 },
+      { x: 16, rise: 96, w: 32 },
+    ],
+    gear: { x: 32, rise: 116 },
+  },
 }
 
 export const PARADE_SCROLL: NonNullable<StageDef['autoScroll']> = {

@@ -312,6 +312,40 @@ function ride(run: PlumberRun, stopAtBandstand = false, stopAtFloat = -1) {
   assert.equal(run.deaths, 0)
 }
 
+// The balloon Gear travels with the lead float; reach it via brass steps.
+{
+  const run = onStand()
+  const balloon = PARADE_FLOATS.balloon!
+  ride(run, false, balloon.float)
+  const deck = run.paradeFloats[balloon.float]!
+  const gear = run.gear!
+  assert.equal(gear.x, deck.x + balloon.gear.x)
+  assert.equal(gear.y, deck.y - balloon.gear.rise)
+  assert.equal(gear.taken, false, 'the deck alone cannot reach the Gear')
+  assert.equal(run.paradeBrass.length, 2)
+
+  for (const step of run.paradeBrass) {
+    const center = () => step.x + step.w / 2
+    // First align beneath the step as the camera catches up with the float.
+    // A jump pressed before the target is in the scroll window falls short.
+    for (let i = 0; i < 240 && run.riding !== step; i++) {
+      assert.equal(run.mode, 'play', 'alive on the balloon route')
+      const delta = center() - run.hero.x
+      const held: ArcadeButton[] = []
+      if (delta > 5) held.push('right')
+      else if (delta < -5) held.push('left')
+      const ready = run.ground && Math.abs(delta) <= 8
+      if (!run.ground || ready) held.push('a')
+      frame(run, held, ready ? ['a'] : [])
+    }
+    assert.equal(run.riding, step, 'each brass step is reachable')
+    assert.equal(step.x, step.baseX + run.paradeRolled)
+  }
+  assert.ok(gear.taken, 'the balloon Gear is collected on the upper route')
+  assert.ok(paint(run).has('#ec8bb1'), 'the balloon is drawn')
+  assert.equal(run.deaths, 0)
+}
+
 // The autopilot and attract demo hop a fixed line of floats down the whole
 // street, and the full course still clears.
 {

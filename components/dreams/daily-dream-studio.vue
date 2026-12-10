@@ -81,18 +81,18 @@
             </NuxtLink>
           </div>
           <p class="mt-3 text-sm">
-            {{ canCreate ? 'Family workshop preview' : 'Creation is reserved for Family members.' }}
+            {{
+              canCreate
+                ? 'Family workshop preview'
+                : 'Creation is reserved for Family members.'
+            }}
           </p>
         </div>
       </div>
       <div
         class="relative z-10 grid shrink-0 grid-cols-3 gap-px border-t border-white/15 bg-neutral/90 text-neutral-content"
       >
-        <div
-          v-for="stage in stages"
-          :key="stage.label"
-          class="p-3 sm:p-4"
-        >
+        <div v-for="stage in stages" :key="stage.label" class="p-3 sm:p-4">
           <Icon :name="stage.icon" class="size-5" aria-hidden="true" />
           <p class="mt-1 text-sm font-bold">{{ stage.label }}</p>
           <p class="hidden text-xs opacity-80 sm:block">{{ stage.hint }}</p>
@@ -112,7 +112,9 @@
               <h2 class="font-serif text-2xl font-black">Compose a dream</h2>
               <p class="text-sm opacity-70">In-memory draft · not submitted</p>
             </div>
-            <span class="badge badge-outline">{{ outputs.length }} outputs</span>
+            <span class="badge badge-outline"
+              >{{ outputs.length }} outputs</span
+            >
           </div>
           <label class="block space-y-1">
             <span class="text-sm font-bold">Shared direction and facets</span>
@@ -149,8 +151,12 @@
                   alt=""
                   class="size-full object-cover opacity-45"
                 />
-                <div class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3 text-neutral-content">
-                  <span class="font-serif text-lg font-bold">{{ output.kind }}</span>
+                <div
+                  class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3 text-neutral-content"
+                >
+                  <span class="font-serif text-lg font-bold">{{
+                    output.kind
+                  }}</span>
                   <button
                     type="button"
                     class="btn btn-circle btn-xs btn-neutral"
@@ -172,7 +178,9 @@
               </label>
             </article>
           </div>
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
+          <div
+            class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3"
+          >
             <label class="block space-y-1">
               <span class="text-sm font-bold">Text provider</span>
               <select v-model="provider" class="select select-bordered w-full">
@@ -182,26 +190,48 @@
             </label>
             <label class="block space-y-1">
               <span class="text-sm font-bold">Pitches per output</span>
-              <select v-model.number="pitchCount" class="select select-bordered w-full">
+              <select
+                v-model.number="pitchCount"
+                class="select select-bordered w-full"
+              >
                 <option :value="0">Direct creation</option>
-                <option v-for="count in [1, 2, 3, 4, 5]" :key="count" :value="count">{{ count }}</option>
+                <option
+                  v-for="count in [1, 2, 3, 4, 5]"
+                  :key="count"
+                  :value="count"
+                >
+                  {{ count }}
+                </option>
               </select>
             </label>
             <label class="block space-y-1">
               <span class="text-sm font-bold">Visibility</span>
-              <select v-model="visibility" class="select select-bordered w-full">
+              <select
+                v-model="visibility"
+                class="select select-bordered w-full"
+              >
                 <option value="private">Private</option>
                 <option value="public">Public</option>
               </select>
             </label>
           </div>
           <label v-if="userStore.showMature" class="flex items-center gap-2">
-            <input v-model="mature" type="checkbox" class="checkbox checkbox-sm" />
+            <input
+              v-model="mature"
+              type="checkbox"
+              class="checkbox checkbox-sm"
+            />
             Mature request
           </label>
-          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-base-300 p-3">
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-base-300 p-3"
+          >
             <span class="text-sm">
-              {{ pitchCount ? outputs.length * pitchCount + ' text pitches' : 'Direct creation' }}
+              {{
+                pitchCount
+                  ? outputs.length * pitchCount + ' text pitches'
+                  : 'Direct creation'
+              }}
               · {{ outputs.length }} resources
             </span>
             <button type="button" class="btn btn-primary" disabled>
@@ -211,13 +241,19 @@
         </section>
         <section v-else-if="view === 'art-sets'" class="space-y-4">
           <h2 class="font-serif text-2xl font-black">Art Sets</h2>
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
+          <div
+            class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3"
+          >
             <button
               v-for="mode in artModes"
               :key="mode.label"
               type="button"
               class="relative overflow-hidden rounded-xl border p-3 text-left"
-              :class="artMode === mode.label ? 'border-primary bg-primary/10' : 'border-base-300 bg-base-200'"
+              :class="
+                artMode === mode.label
+                  ? 'border-primary bg-primary/10'
+                  : 'border-base-300 bg-base-200'
+              "
               :aria-pressed="artMode === mode.label"
               @click="artMode = mode.label"
             >
@@ -228,14 +264,26 @@
           </div>
           <label class="block space-y-1">
             <span class="text-sm font-bold">Theme or style direction</span>
-            <textarea v-model="artDirection" class="textarea textarea-bordered w-full" rows="3" placeholder="Ten cats in the styles of classic painters..." />
+            <textarea
+              v-model="artDirection"
+              class="textarea textarea-bordered w-full"
+              rows="3"
+              placeholder="Ten cats in the styles of classic painters..."
+            />
           </label>
           <label class="block space-y-1">
             <span class="text-sm font-bold">Number of images</span>
-            <input v-model.number="artCount" type="number" min="1" max="50" class="input input-bordered w-full" />
+            <input
+              v-model.number="artCount"
+              type="number"
+              min="1"
+              max="50"
+              class="input input-bordered w-full"
+            />
           </label>
           <p class="text-sm opacity-70">
-            Checkpoint selection, resource sampling and durable ArtJob submission are not connected yet.
+            Checkpoint selection, resource sampling and durable ArtJob
+            submission are not connected yet.
           </p>
           <button type="button" class="btn btn-primary" disabled>
             Art queue not connected
@@ -248,9 +296,17 @@
               {{ view === 'upcoming' ? 'Upcoming creations' : 'Pitch review' }}
             </h2>
             <p class="text-sm opacity-75">
-              {{ view === 'upcoming' ? 'The durable request queue is not connected yet. There are no scheduled jobs to display in this preview.' : 'The pitch service is not connected yet. Selected pitches and comments will appear here when the service is available.' }}
+              {{
+                view === 'upcoming'
+                  ? 'The durable request queue is not connected yet. There are no scheduled jobs to display in this preview.'
+                  : 'The pitch service is not connected yet. Selected pitches and comments will appear here when the service is available.'
+              }}
             </p>
-            <button type="button" class="btn btn-primary" @click="view = 'compose'">
+            <button
+              type="button"
+              class="btn btn-primary"
+              @click="view = 'compose'"
+            >
               Compose a draft
             </button>
           </div>
@@ -259,7 +315,11 @@
       <section v-else class="p-5">
         <h2 class="font-serif text-xl font-bold">Family workshop</h2>
         <p>Creation requires Family access.</p>
-        <button type="button" class="btn btn-primary mt-3" @click="view = 'creations'">
+        <button
+          type="button"
+          class="btn btn-primary mt-3"
+          @click="view = 'creations'"
+        >
           Browse the archive
         </button>
       </section>
@@ -273,10 +333,13 @@ import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
 import { useUserStore } from '@/stores/userStore'
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
 
-type View = 'welcome' | 'creations' | 'compose' | 'upcoming' | 'pitches' | 'art-sets'
+type View =
+  'welcome' | 'creations' | 'compose' | 'upcoming' | 'pitches' | 'art-sets'
 const archive = useDailyDreamArchiveStore()
 const userStore = useUserStore()
-const canCreate = computed(() => userStore.isLoggedIn && (userStore.isFamily || userStore.isAdmin))
+const canCreate = computed(
+  () => userStore.isLoggedIn && (userStore.isFamily || userStore.isAdmin),
+)
 const view = ref<View>('welcome')
 const views: Array<{ id: View; label: string; family?: boolean }> = [
   { id: 'welcome', label: 'Welcome' },
@@ -286,20 +349,38 @@ const views: Array<{ id: View; label: string; family?: boolean }> = [
   { id: 'pitches', label: 'Pitch Review', family: true },
   { id: 'art-sets', label: 'Art Sets', family: true },
 ]
-const visibleViews = computed(() => views.filter((tab) => !tab.family || canCreate.value))
+const visibleViews = computed(() =>
+  views.filter((tab) => !tab.family || canCreate.value),
+)
 const stages = [
-  { label: 'Compose', hint: 'Gather your ingredients', icon: 'kind-icon:sparkles' },
+  {
+    label: 'Compose',
+    hint: 'Gather your ingredients',
+    icon: 'kind-icon:sparkles',
+  },
   { label: 'Choose', hint: 'Find the best ideas', icon: 'kind-icon:cards' },
   { label: 'Create', hint: 'Bring them to life', icon: 'kind-icon:image' },
 ]
 const heroArt = computed(() => {
   const dream = archive.dreams[0]
-  return resolveEntityArtwork(dream?.ArtImage) || resolveEntityArtwork(dream) || '/images/tutorials/dream/dreams.webp'
+  return (
+    resolveEntityArtwork(dream?.ArtImage) ||
+    resolveEntityArtwork(dream) ||
+    '/images/tutorials/dream/dreams.webp'
+  )
 })
 const heroFailed = ref(false)
-watch(heroArt, () => { heroFailed.value = false })
+watch(heroArt, () => {
+  heroFailed.value = false
+})
 
-const resourceKinds = ['Dream Vibe', 'Location', 'Character', 'Reward', 'Scenario']
+const resourceKinds = [
+  'Dream Vibe',
+  'Location',
+  'Character',
+  'Reward',
+  'Scenario',
+]
 let nextId = 1
 const outputs = ref([{ id: nextId++, kind: 'Dream Vibe', direction: '' }])
 const sharedDirection = ref('')
@@ -308,9 +389,21 @@ const pitchCount = ref(3)
 const visibility = ref('private')
 const mature = ref(false)
 const artModes = [
-  { label: 'Style variations', icon: 'kind-icon:palette-color', hint: 'One theme, many interpretations' },
-  { label: 'Resource image set', icon: 'kind-icon:image', hint: 'More images of one resource' },
-  { label: 'Random scenes', icon: 'kind-icon:map', hint: 'Combine resources in new settings' },
+  {
+    label: 'Style variations',
+    icon: 'kind-icon:palette-color',
+    hint: 'One theme, many interpretations',
+  },
+  {
+    label: 'Resource image set',
+    icon: 'kind-icon:image',
+    hint: 'More images of one resource',
+  },
+  {
+    label: 'Random scenes',
+    icon: 'kind-icon:map',
+    hint: 'Combine resources in new settings',
+  },
 ]
 const artMode = ref(artModes[0]!.label)
 const artDirection = ref('')
@@ -322,20 +415,28 @@ function addOutput(kind: string): void {
 function removeOutput(id: number): void {
   outputs.value = outputs.value.filter((output) => output.id !== id)
 }
-watch(() => userStore.showMature, (allowed) => {
-  if (!allowed) mature.value = false
+watch(
+  () => userStore.showMature,
+  (allowed) => {
+    if (!allowed) mature.value = false
+  },
+)
+watch(
+  () => userStore.userId,
+  () => {
+    view.value = 'welcome'
+    outputs.value = [{ id: nextId++, kind: 'Dream Vibe', direction: '' }]
+    sharedDirection.value = ''
+    provider.value = 'agent'
+    pitchCount.value = 3
+    visibility.value = 'private'
+    mature.value = false
+    artMode.value = artModes[0]!.label
+    artDirection.value = ''
+    artCount.value = 10
+  },
+)
+onMounted(() => {
+  void archive.fetchArchive()
 })
-watch(() => userStore.userId, () => {
-  view.value = 'welcome'
-  outputs.value = [{ id: nextId++, kind: 'Dream Vibe', direction: '' }]
-  sharedDirection.value = ''
-  provider.value = 'agent'
-  pitchCount.value = 3
-  visibility.value = 'private'
-  mature.value = false
-  artMode.value = artModes[0]!.label
-  artDirection.value = ''
-  artCount.value = 10
-})
-onMounted(() => { void archive.fetchArchive() })
 </script>

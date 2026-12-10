@@ -74,6 +74,7 @@ export const useQuestStore = defineStore('quests', () => {
     game: string,
     receipt: string,
     metrics: readonly string[],
+    observedNow = false,
   ) {
     const book = questBookBySlug(game)
     if (!book) return
@@ -85,7 +86,20 @@ export const useQuestStore = defineStore('quests', () => {
       metrics.filter((metric) => allowed.has(metric)),
       new Date(),
     )
-    if (after !== before) keep(game, after)
+    if (after !== before) {
+      let next = after
+      // Historical receipts are lifetime-only; a newly observed transition
+      // can also count in the current day/week without bumping lifetime twice.
+      if (observedNow) {
+        for (const metric of new Set(
+          metrics.filter((metric) => allowed.has(metric)),
+        )) {
+          const bumped = recordQuestMetric(next, metric, 1, new Date())
+          next = { ...bumped, evergreen: next.evergreen }
+        }
+      }
+      keep(game, next)
+    }
   }
 
   function snapshot(game: string): QuestState {

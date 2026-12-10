@@ -581,9 +581,16 @@
             {{
               art.busy
                 ? 'Loading artwork…'
-                : Object.keys(art.sources).length + ' artwork links available'
+                : (CHAOS_REQUIRED_ART_PATHS.length - missingArt.length) + ' / ' + CHAOS_REQUIRED_ART_PATHS.length + ' required artwork links available'
             }}
           </p>
+          <details v-if="!art.busy && missingArt.length" class="text-xs">
+            <summary>{{ missingArt.length }} required links unavailable</summary>
+            <ul class="kr-scroll max-h-36 overflow-y-auto">
+              <li v-for="path in missingArt" :key="path">{{ path }}</li>
+            </ul>
+          </details>
+          <p class="text-xs opacity-70">Link coverage is not a media decode check.</p>
         </div>
       </section>
     </template>
@@ -603,6 +610,7 @@ import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'
 import { computed, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
+import { CHAOS_REQUIRED_ART_PATHS, missingChaosArt } from '~/utils/checkmateChaos/artPaths'
 import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
 import { useUserStore } from '~/stores/userStore'
 import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'
@@ -663,6 +671,7 @@ watch(
   { immediate: true, flush: 'post' },
 )
 const art = useCheckmateChaosArtStore()
+const missingArt = computed(() => missingChaosArt(art.sources))
 const modeGroup = ref<'battles' | 'adventures'>('battles')
 const setupMode = ref<'classic' | '960'>('classic')
 const onlineMode = ref<

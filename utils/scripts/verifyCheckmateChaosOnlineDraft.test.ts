@@ -20,7 +20,10 @@ import {
   type ResolveRules,
 } from '../../server/utils/onlineMatchService'
 import { parseMatchRequest } from '../../server/utils/onlineMatchRequest'
-import { authorizedMatchCardReceipts } from '../../server/utils/checkmateChaosArtReceipts'
+import { authorizedMatchCardReceipts, CHAOS_ART_RECEIPTS, previewArtSources } from '../../server/utils/checkmateChaosArtReceipts'
+import { CHAOS_REQUIRED_ART_PATHS, achievementPlatePath, encounterPlatePath, missingChaosArt } from '../checkmateChaos/artPaths'
+import { CAMPAIGNS } from '../checkmateChaos/campaigns'
+import { COLLECTION_AWARDS } from '../checkmateChaos/collectionAwards'
 import { CARDS, STARTER_DECKS } from '../checkmateChaos/cards'
 
 const rows = new Map<string, StoredOnlineMatch>()
@@ -52,6 +55,20 @@ const resolve: ResolveRules = (game) =>
   ) ?? null) as ReturnType<ResolveRules>
 
 async function verify() {
+  const paths = CHAOS_ART_RECEIPTS.map((receipt) => receipt.path)
+  assert.equal(new Set(paths).size, paths.length)
+  assert.equal(new Set(CHAOS_REQUIRED_ART_PATHS).size, CHAOS_REQUIRED_ART_PATHS.length)
+  assert.equal(new Set(CHAOS_ART_RECEIPTS.map((receipt) => receipt.imageId)).size, paths.length)
+  for (const world of CAMPAIGNS)
+    for (const chapter of world.chapters)
+      assert.ok(paths.includes(encounterPlatePath(chapter.id)), chapter.id)
+  const sources = previewArtSources(CHAOS_ART_RECEIPTS.map((receipt) => receipt.imageId), (id) => '/fixture/' + id)
+  const badgePaths = new Set(COLLECTION_AWARDS.map((award) => achievementPlatePath(award.id)))
+  assert.deepEqual(missingChaosArt(sources).filter((path) => !badgePaths.has(path)), [])
+  const withoutCard = { ...sources }
+  delete withoutCard[CARDS[0]!.artPath]
+  assert.ok(missingChaosArt(withoutCard).includes(CARDS[0]!.artPath))
+  assert.ok(missingChaosArt({}).length >= CARDS.length)
   for (const rules of rulesList) {
     const id = rules.game
     let service = onlineMatchService(store, resolve)

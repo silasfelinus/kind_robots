@@ -211,7 +211,7 @@
 </template>
 
 <script setup lang="ts">
-import { useCheckmateChaosWorkspaceArt } from '~/composables/useCheckmateChaosWorkspaceArt'
+import { useCheckmateChaosWorkspaceArt } from '~/stores/helpers/useCheckmateChaosWorkspaceArt'
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ResolvedTab } from '@/stores/helpers/channelContent'

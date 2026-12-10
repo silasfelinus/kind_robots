@@ -561,7 +561,7 @@
 </template>
 
 <script setup lang="ts">
-import { useCheckmateChaosWorkspaceArt } from '~/composables/useCheckmateChaosWorkspaceArt'
+import { useCheckmateChaosWorkspaceArt } from '~/stores/helpers/useCheckmateChaosWorkspaceArt'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { CLASH_GLOSSARY } from '~/utils/slimeCity/glossary'

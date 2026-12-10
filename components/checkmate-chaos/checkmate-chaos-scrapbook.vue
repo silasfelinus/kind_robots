@@ -110,12 +110,15 @@
           class="overflow-hidden rounded-xl bg-base-200"
         >
           <img
-            v-if="history.chapters.includes(chapter.id) && source(chapter.art)"
-            :src="source(chapter.art)"
+            v-if="
+              history.chapters.includes(chapter.id) &&
+              source(encounterPlatePath(chapter.id))
+            "
+            :src="source(encounterPlatePath(chapter.id))"
             alt=""
             loading="lazy"
             class="aspect-video w-full object-cover"
-            @error="failed.add(source(chapter.art) || '')"
+            @error="failed.add(source(encounterPlatePath(chapter.id)) || '')"
           />
           <div
             v-else
@@ -189,6 +192,7 @@ import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollect
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { COLLECTION_CARDS } from '~/utils/checkmateChaos/collection'
 import { CAMPAIGNS, PUZZLES } from '~/utils/checkmateChaos/campaigns'
+import { encounterPlatePath } from '~/utils/checkmateChaos/artPaths'
 import {
   CARD_PUZZLES,
   ENDING_PLATES,

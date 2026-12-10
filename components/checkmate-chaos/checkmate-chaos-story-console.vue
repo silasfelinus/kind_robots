@@ -270,6 +270,7 @@ import { useCheckmateChaosStoryStore } from '~/stores/checkmateChaosStory'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import { CAMPAIGNS, PUZZLES } from '~/utils/checkmateChaos/campaigns'
 import { CARD_PUZZLES } from '~/utils/checkmateChaos/campaignExtras'
+import { encounterPlatePath } from '~/utils/checkmateChaos/artPaths'
 import { cardById } from '~/utils/checkmateChaos/cards'
 import { moveKey } from '~/utils/checkmateChaos/chess'
 import { squareName } from '~/utils/chessweeper/chessEngine'
@@ -277,8 +278,7 @@ import { squareName } from '~/utils/chessweeper/chessEngine'
 const play = useCheckmateChaosStoryStore()
 const settings = useCheckmateChaosSettingsStore()
 const art = useCheckmateChaosArtStore()
-const encounterArt = (id: string) =>
-  art.source('/images/checkmate-chaos/encounters/' + id + '.webp')
+const encounterArt = (id: string) => art.source(encounterPlatePath(id))
 const selectionTitle = computed(() =>
   play.stage === 'puzzles'
     ? 'Tactical puzzles'

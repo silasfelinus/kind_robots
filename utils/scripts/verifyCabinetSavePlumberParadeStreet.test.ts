@@ -583,9 +583,27 @@ function ride(
         stage: index,
         node: 'w4-start',
         done: [
-          '1-1', '1-2', '1-h', '1-3', '1-f', '1-4', '1-castle',
-          '2-1', '2-3', '2-2', '2-h', '2-4', '2-f', '2-castle',
-          '3-1', '3-2', '3-h', '3-3', '3-f', '3-4', '3-castle',
+          '1-1',
+          '1-2',
+          '1-h',
+          '1-3',
+          '1-f',
+          '1-4',
+          '1-castle',
+          '2-1',
+          '2-3',
+          '2-2',
+          '2-h',
+          '2-4',
+          '2-f',
+          '2-castle',
+          '3-1',
+          '3-2',
+          '3-h',
+          '3-3',
+          '3-f',
+          '3-4',
+          '3-castle',
         ],
         score: 0,
         lives: 5,
@@ -615,7 +633,9 @@ function ride(
   assert.equal(run.stage.code, '4-1')
   assert.equal(run.autopilot, false)
   const start = run.tick
-  const pilot = run as unknown as { pilotInput(): ReturnType<typeof emptyInput> }
+  const pilot = run as unknown as {
+    pilotInput(): ReturnType<typeof emptyInput>
+  }
   for (let i = 0; i < 60 * 300 && String(run.mode) === 'play'; i++) {
     if (run.ground && run.hero.x >= (PARADE_START + 0.5) * TILE) break
     run.update(pilot.pilotInput())
@@ -624,17 +644,27 @@ function ride(
   assert.ok(run.hero.x >= PARADE_START * TILE, 'reached west stand from spawn')
   assert.ok(run.hero.x < PARADE_SCROLL.from * TILE, 'before forced scroll')
   assert.equal(run.paradeRolling, false)
-  assert.equal(run.foes.filter((foe) => foe.paradeGolem && foe.state !== 'gone').length, 2)
+  assert.equal(
+    run.foes.filter((foe) => foe.paradeGolem && foe.state !== 'gone').length,
+    2,
+  )
   const approachCheckpoint = PARADE_APPROACH_START + 3 * PARADE_ACT_WIDTH + 137
   assert.ok(Math.abs(run.checkpoint.x / TILE - approachCheckpoint) < 2)
   const result = ride(run, false, -1, false, true)
-  assert.deepEqual(result.landed, decks.map((_, i) => i))
+  assert.deepEqual(
+    result.landed,
+    decks.map((_, i) => i),
+  )
   assert.equal(run.mode, 'clear')
   assert.equal(run.deaths, 0)
   const seconds = (run.tick - start) / 60
-  assert.ok(seconds >= 115 && seconds <= 205, `connected expert route: ${seconds}s`)
+  assert.ok(
+    seconds >= 115 && seconds <= 205,
+    `connected expert route: ${seconds}s`,
+  )
   for (let i = 0; i < 3000 && String(run.mode) !== 'map'; i++) frame(run)
-  for (let i = 0; i < 240 && (run.mapWalk || run.mapRevealTimer); i++) frame(run)
+  for (let i = 0; i < 240 && (run.mapWalk || run.mapRevealTimer); i++)
+    frame(run)
   assert.equal(run.mode, 'map')
   assert.ok(run.done.has('4-1'))
   assert.ok(nodeReachable('4-2', run.progress))
@@ -647,7 +677,9 @@ function ride(
   assert.equal(reloaded.mode, 'map')
   assert.ok(reloaded.done.has('4-1'))
   assert.ok(nodeReachable('4-2', reloaded.progress))
-  console.log(`4-1 connected real-input clear: ${seconds.toFixed(2)} s; ${run.deaths} deaths`)
+  console.log(
+    `4-1 connected real-input clear: ${seconds.toFixed(2)} s; ${run.deaths} deaths`,
+  )
 }
 
 // The autopilot and attract demo hop a fixed line of floats down the whole

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import {
   KIND_RADIO_FAMILIES,
@@ -967,6 +968,14 @@ assert.match(
 assert.ok(
   !/\$fetch|localStorage/.test(dial),
   'the dial leaves I/O to the store',
+)
+
+execFileSync(
+  process.execPath,
+  ['utils/scripts/auditKindRadioDelivery.mjs', '--self-test'],
+  {
+    stdio: 'inherit',
+  },
 )
 
 console.log(

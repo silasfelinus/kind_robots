@@ -148,7 +148,9 @@
           class="sf-city-scene"
         />
         <div class="sf-city-select">
-          <span class="sf-city-heading">Grand Villain · {{ scheme.title }}</span>
+          <span class="sf-city-heading"
+            >Grand Villain · {{ scheme.title }}</span
+          >
           <span class="sf-city-footer">
             <span>{{ scheme.scheme }}</span>
             <span>Doom {{ scheme.pressure }} · No bid</span>
@@ -185,7 +187,10 @@ const props = defineProps<{
   psychicTokens?: readonly { id: SfActivityId; tokens: number }[]
   incidentLane?: SfActivityId
   overlays?: ReturnType<typeof sfVillainView>['overlays']
-  scheme?: Pick<ReturnType<typeof sfVillainView>, 'title' | 'scheme' | 'pressure'>
+  scheme?: Pick<
+    ReturnType<typeof sfVillainView>,
+    'title' | 'scheme' | 'pressure'
+  >
 }>()
 const emit = defineEmits<{ select: [id: SfActivityId] }>()
 const artStore = useSuperfamousArtStore()
@@ -283,7 +288,12 @@ onMounted(() => {
   border-color: #e3759c;
 }
 .sf-city-scheme .sf-city-select {
-  background: linear-gradient(180deg, rgb(35 9 31 / 0.94), transparent 48%, rgb(35 9 31 / 0.96));
+  background: linear-gradient(
+    180deg,
+    rgb(35 9 31 / 0.94),
+    transparent 48%,
+    rgb(35 9 31 / 0.96)
+  );
 }
 .sf-city-scheme .sf-city-footer {
   color: #ffd5e3;

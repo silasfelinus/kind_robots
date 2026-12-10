@@ -96,9 +96,9 @@ const ADAPTERS = [
   },
   {
     domain: 'dream',
-    status: 'stubbed',
-    badgeClass: 'badge-ghost',
-    example: "Serendipity: what's next for the story",
+    status: 'public context / draft',
+    badgeClass: 'badge-info',
+    example: 'Serendipity: continue the Redwood Library dream',
   },
   {
     domain: 'art',
@@ -108,7 +108,7 @@ const ADAPTERS = [
   },
   {
     domain: 'music',
-    status: 'search prototype',
+    status: 'Windows playback',
     badgeClass: 'badge-warning',
     example: 'Serendipity: play the rainy day coding playlist',
   },
@@ -143,10 +143,11 @@ const config: ProjectFrontConfig = {
       'Windows microphone, wake phrase and local speech',
       'Relay status readout',
       'Private local transport and project read adapter',
+      'Public Dream context and approved local music playback',
     ],
     next: [
       'Ferngrotto physical microphone and speaker verification',
-      'Music + dream adapters to full',
+      'Shared local text scheduler and private task confirmation',
     ],
   },
 }

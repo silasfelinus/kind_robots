@@ -285,6 +285,11 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     tabKey: 'conductor-app',
     route: '/conductor-app',
   },
+  serendipity: {
+    channelKey: 'admin',
+    tabKey: 'serendipity',
+    route: '/serendipity',
+  },
   'alexa-integration': {
     channelKey: 'admin',
     tabKey: 'voice-lab',

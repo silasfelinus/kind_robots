@@ -208,10 +208,14 @@ function draftSeat(pick: number, seats: number) {
 const active = (state: DelveState) => state.players[state.order[state.turn]!]!
 function fillMarket(state: DelveState) {
   while (state.market.length < 5 && state.marketQueue.length) {
-    const gearSlots = state.market.filter((id) => v6Card(id)?.kind === 'gear').length
+    const gearSlots = state.market.filter(
+      (id) => v6Card(id)?.kind === 'gear',
+    ).length
     const nextGear =
       state.gearMarketTuning && gearSlots < 2
-        ? state.marketQueue.findIndex((id) => v6Card(id)?.kind === 'gear' && (state.stock[id] ?? 0) > 0)
+        ? state.marketQueue.findIndex(
+            (id) => v6Card(id)?.kind === 'gear' && (state.stock[id] ?? 0) > 0,
+          )
         : -1
     // Reserve up to two of five slots for remaining finite gear stock.
     // Preserve seeded ordering within each category and never replenish stock.
@@ -283,7 +287,9 @@ function combatPayment(
 }
 function gearBonus(state: DelveState, id: string) {
   return state.tacticsTuning && v6Card(id)?.kind === 'gear'
-    ? state.gearMarketTuning ? 4 : 2
+    ? state.gearMarketTuning
+      ? 4
+      : 2
     : 0
 }
 function wildcardReady(state: DelveState, player: Player) {

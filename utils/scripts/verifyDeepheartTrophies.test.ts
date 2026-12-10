@@ -674,7 +674,10 @@ for (const seats of [2, 3, 4]) {
   const oldMarket = structuredClone(state)
   delete oldMarket.gearMarketTuning
   const oldPurchase = v6.apply(oldMarket, actor, buy)
-  assert.equal(deckRenown(oldPurchase.players.find((entry) => entry.id === actor)!.deck), 4)
+  assert.equal(
+    deckRenown(oldPurchase.players.find((entry) => entry.id === actor)!.deck),
+    4,
+  )
   assert.equal(v6.playerView(oldMarket, actor).market[0]!.renownBonus, 2)
   const bought = v6.apply(state, actor, buy)
   const deck = bought.players.find((entry) => entry.id === actor)!.deck!
@@ -728,10 +731,15 @@ for (const seats of [2, 3, 4]) {
     next.market.length + next.marketQueue.length,
   )
   assert.ok(next.market.every((item) => next.stock[item]! > 0))
-  const gearIds = new Set(V6_MERCHANT.filter((card) => card.kind === 'gear').map((card) => card.id))
+  const gearIds = new Set(
+    V6_MERCHANT.filter((card) => card.kind === 'gear').map((card) => card.id),
+  )
   assert.ok(next.market.filter((item) => gearIds.has(item)).length >= 2)
   assert.equal(next.market.length, 5)
-  assert.equal(new Set([...next.market, ...next.marketQueue]).size, Object.keys(priorStock).length)
+  assert.equal(
+    new Set([...next.market, ...next.marketQueue]).size,
+    Object.keys(priorStock).length,
+  )
   next = v6.apply(next, actor, { type: 'decline-magic' })
   assert.ok(
     !v6

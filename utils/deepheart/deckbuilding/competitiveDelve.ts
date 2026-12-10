@@ -129,6 +129,8 @@ export interface DelveState {
   accessTuning?: true
   /** New previews trade guard for missing attack and award stronger gear renown. */
   tacticsTuning?: true
+  /** New previews maintain a viable finite-stock gear market. */
+  gearMarketTuning?: true
   monsterClaims?: Record<string, string>
   draftPick?: number
   rng: number
@@ -205,8 +207,20 @@ function draftSeat(pick: number, seats: number) {
 }
 const active = (state: DelveState) => state.players[state.order[state.turn]!]!
 function fillMarket(state: DelveState) {
-  while (state.market.length < 5 && state.marketQueue.length)
-    state.market.push(state.marketQueue.shift()!)
+  while (state.market.length < 5 && state.marketQueue.length) {
+    const gearSlots = state.market.filter(
+      (id) => v6Card(id)?.kind === 'gear',
+    ).length
+    const nextGear =
+      state.gearMarketTuning && gearSlots < 2
+        ? state.marketQueue.findIndex(
+            (id) => v6Card(id)?.kind === 'gear' && (state.stock[id] ?? 0) > 0,
+          )
+        : -1
+    // Reserve up to two of five slots for remaining finite gear stock.
+    // Preserve seeded ordering within each category and never replenish stock.
+    state.market.push(state.marketQueue.splice(Math.max(0, nextGear), 1)[0]!)
+  }
 }
 /** Trophy content measures a monster by its trophy strength. */
 const strength = (state: DelveState, id: string) =>
@@ -272,7 +286,11 @@ function combatPayment(
   return { attack, guard }
 }
 function gearBonus(state: DelveState, id: string) {
-  return state.tacticsTuning && v6Card(id)?.kind === 'gear' ? 2 : 0
+  return state.tacticsTuning && v6Card(id)?.kind === 'gear'
+    ? state.gearMarketTuning
+      ? 3
+      : 2
+    : 0
 }
 function wildcardReady(state: DelveState, player: Player) {
   if (!state.wildcardInteraction || player.wildcardUsed) return false
@@ -453,6 +471,7 @@ function create(config: MatchConfig): DelveState {
     state.wildcardInteraction = true
     state.accessTuning = true
     state.tacticsTuning = true
+    state.gearMarketTuning = true
     state.monsterClaims = {}
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
@@ -473,7 +492,7 @@ function create(config: MatchConfig): DelveState {
       rare,
     )
     // A random kingdom still needs viable routes to gold and gear.
-    // Keep the remaining two slots and all later refills fully seeded.
+    // Keep the remaining slots and later refills seeded within each category.
     const takeMarket = (predicate: (id: string) => boolean) =>
       state.marketQueue.splice(state.marketQueue.findIndex(predicate), 1)[0]!
     const affordableGear = takeMarket(

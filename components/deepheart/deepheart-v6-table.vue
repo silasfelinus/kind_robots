@@ -48,9 +48,14 @@
           <span class="pile-count">{{ item.cost }}g</span>
           <span class="plate"
             ><strong>{{ name(item.id) }}</strong
-            ><small>{{
-              item.stock === null ? 'Basic ∞' : item.stock + ' left'
-            }}</small></span
+            ><small
+              >{{ item.stock === null ? 'Basic ∞' : item.stock + ' left'
+              }}<template v-if="item.renownBonus">
+                ·
+                {{ (v6Card(item.id)?.renown ?? 0) + item.renownBonus }}
+                renown</template
+              ></small
+            ></span
           >
         </button>
       </div>

@@ -670,19 +670,27 @@ for (const seats of [2, 3, 4]) {
   state.market = ['v6-old-buckler']
   state.stock['v6-old-buckler'] = 2
   const buy = { type: 'buy', id: 'v6-old-buckler' } as const
-  assert.equal(v6.playerView(state, actor).market[0]!.renownBonus, 2)
+  assert.equal(v6.playerView(state, actor).market[0]!.renownBonus, 3)
+  const oldMarket = structuredClone(state)
+  delete oldMarket.gearMarketTuning
+  const oldPurchase = v6.apply(oldMarket, actor, buy)
+  assert.equal(
+    deckRenown(oldPurchase.players.find((entry) => entry.id === actor)!.deck),
+    4,
+  )
+  assert.equal(v6.playerView(oldMarket, actor).market[0]!.renownBonus, 2)
   const bought = v6.apply(state, actor, buy)
   const deck = bought.players.find((entry) => entry.id === actor)!.deck!
   const gear = deck.zones.discard.find((card) => card.family === buy.id)!
-  assert.equal(gear.renownBonus, 2)
-  assert.equal(deckRenown(deck), 4)
+  assert.equal(gear.renownBonus, 3)
+  assert.equal(deckRenown(deck), 5)
   assert.equal(deckRenown(v6Deck.remove(deck, gear.id)), 0)
   bought.finished = true
   assert.equal(
     v6
       .playerView(bought, actor)
       .resultDetails!.crews.find((entry) => entry.id === actor)!.gearRenown,
-    4,
+    5,
   )
 }
 
@@ -723,6 +731,15 @@ for (const seats of [2, 3, 4]) {
     next.market.length + next.marketQueue.length,
   )
   assert.ok(next.market.every((item) => next.stock[item]! > 0))
+  const gearIds = new Set(
+    V6_MERCHANT.filter((card) => card.kind === 'gear').map((card) => card.id),
+  )
+  assert.ok(next.market.filter((item) => gearIds.has(item)).length >= 2)
+  assert.equal(next.market.length, 5)
+  assert.equal(
+    new Set([...next.market, ...next.marketQueue]).size,
+    Object.keys(priorStock).length,
+  )
   next = v6.apply(next, actor, { type: 'decline-magic' })
   assert.ok(
     !v6

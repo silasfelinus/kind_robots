@@ -1323,6 +1323,9 @@ export class PlumberRun implements ArcadeGameInstance {
   stride = 0
   landed = 0
   immune = 0
+  // Pip's reviewed atlas clips: ticks since a brake or a hit began, -1 when idle.
+  skidAge = -1
+  hurtAge = -1
   cooldown = 0
   swing = 0
   riding: Platform | null = null
@@ -4464,6 +4467,8 @@ export class PlumberRun implements ArcadeGameInstance {
       this.clearLensStair()
     this.updateHarvestWind()
     if (this.immune) this.immune--
+    this.hurtAge =
+      this.hurtAge >= 0 && this.hurtAge < 60 ? this.hurtAge + 1 : -1
     if (this.cooldown) this.cooldown--
     if (this.swing) this.swing--
     if (this.specialCooldown) this.specialCooldown--
@@ -4494,6 +4499,8 @@ export class PlumberRun implements ArcadeGameInstance {
     const top = runner ? this.runSpeed : this.running ? RUN_FAST : RUN
     // Her feet before this frame's fall (or climb); foes use it for stomps.
     let prevBottom = this.climbPrevBottom
+    const skidAge = this.skidAge
+    this.skidAge = -1
     if (swimming) {
       prevBottom = hero.y + TALL
       this.swim(keys, move)
@@ -4518,6 +4525,8 @@ export class PlumberRun implements ArcadeGameInstance {
         if (Math.abs(hero.vx) > CRAWL) hero.vx *= 0.95
         else hero.vx = move * CRAWL
       } else if (move) {
+        // A grounded reversal brakes before it turns; Pip's atlas shows it as a skid.
+        if (this.ground && hero.vx * move < -0.4) this.skidAge = skidAge + 1
         let next =
           hero.vx +
           move *
@@ -9765,6 +9774,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.sendKeyHome()
     this.dropFruit()
     this.immune = 90
+    this.hurtAge = 0
     this.hero.vx = dir * 3.2
     this.hero.vy = -4.4
     this.ground = false
@@ -15919,6 +15929,8 @@ export class PlumberRun implements ArcadeGameInstance {
           vy: this.hero.vy,
           landed: this.landed,
           climbStride: this.climbStride,
+          skid: this.skidAge,
+          hurt: this.hurtAge,
         },
         x,
         feet,

@@ -24,7 +24,8 @@ const workspaceHeader = source('components/navigation/workspace-header.vue')
 const channelSelect = source('components/navigation/channel-select.vue')
 const channelTabList = source('components/navigation/channel-tab-list.vue')
 
-const artjobShortcut = workspaceHeader.split('to="/artjob"')[1]?.split('</NuxtLink>')[0] ?? ''
+const artjobShortcut =
+  workspaceHeader.split('to="/artjob"')[1]?.split('</NuxtLink>')[0] ?? ''
 assert.match(
   artjobShortcut,
   /min-w-8[^"]*px-1[^"]*xl:min-w-12/,
@@ -635,7 +636,7 @@ assert.doesNotMatch(
   /feature\.category|\/ Kind Robots|BLACKOUT CCG/,
   'highlight tiles use a concise genre tag and title, not a category eyebrow',
 )
-for (const artImageId of [272634, 258076, 258083, 258078]) {
+for (const artImageId of [272634, 271458]) {
   assert.ok(
     visitorDirectorySource.includes(`'/api/art/images/${artImageId}/file'`),
     'homepage highlights must reference delivered generated artwork ' +
@@ -645,7 +646,7 @@ for (const artImageId of [272634, 258076, 258083, 258078]) {
 assert.match(
   visitorDirectorySource,
   /v-if="\s*feature\.montage\?\.length\s*&&\s*!hasCuratedFeatureHero\(feature\)\s*"/,
-  'Hybridizer highlight must display its illustrated ingredient montage',
+  'montage highlights (The Arcade) must display their illustrated montage',
 )
 assert.doesNotMatch(
   visitorDirectorySource,
@@ -904,9 +905,7 @@ assert.ok(
   'the Elevator highlight must use delivered painted art, not its old SVG',
 )
 assert.ok(
-  visitorDirectorySource.includes(
-    "posterSlug: 'the-elevator-only-goes-down'",
-  ),
+  visitorDirectorySource.includes("posterSlug: 'the-elevator-only-goes-down'"),
   'the Elevator cover must follow the latest curated Advert Studio selection',
 )
 assert.ok(
@@ -919,7 +918,9 @@ assert.ok(
   'the Arcade headline must show actual cabinet key art, not the generic splash',
 )
 assert.ok(
-  visitorDirectorySource.includes('function featureArt(feature: FeaturedExperience)'),
+  visitorDirectorySource.includes(
+    'function featureArt(feature: FeaturedExperience)',
+  ),
   'the gallery must reuse curated Advert Studio hero art when selected',
 )
 assert.ok(
@@ -966,7 +967,10 @@ assert.ok(
 // shared channel graph. Only explicitly published selections may supersede art.
 const contentStoreSource = source('stores/channelContentStore.ts')
 assert.match(contentStoreSource, /'\/api\/adverts\/public-art'/)
-assert.match(contentStoreSource, /curatedNavigationImage\(tab, publicHeroSelections\.value\)/)
+assert.match(
+  contentStoreSource,
+  /curatedNavigationImage\(tab, publicHeroSelections\.value\)/,
+)
 assert.match(contentStoreSource, /import\.meta\.client/)
 const heroCases: Array<[string, string]> = [
   ['arcade', 'adverts/arcade/hero'],

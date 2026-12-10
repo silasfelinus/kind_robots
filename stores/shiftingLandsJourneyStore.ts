@@ -120,6 +120,11 @@ import {
 } from '~/utils/shiftingLands/journeyDeeds'
 import { computed, ref } from 'vue'
 import { useAchievementStore } from './achievementStore'
+import { useQuestStore } from './questStore'
+import {
+  journeyQuestMetrics,
+  type QuestLedger,
+} from '~/utils/shiftingLands/journeyQuests'
 import { loadPlaybookLiveText } from './utils/playbookLiveText'
 import {
   JOURNEY_WORLD,
@@ -135,6 +140,8 @@ import {
 } from '~/utils/shiftingLands/authoredJourney'
 
 const SAVE_KEY = 'kr.shiftingLands.journeyLedger.v10'
+// Shared quest board and save slug (utils/quests, utils/gameSaves).
+const QUEST_GAME = 'zuzu-shifting-lands'
 const LEGACY_V9_SAVE_KEY = 'kr.shiftingLands.journeyLedger.v9'
 const LEGACY_V8_SAVE_KEY = 'kr.shiftingLands.journeyLedger.v8'
 const LEGACY_V7_SAVE_KEY = 'kr.shiftingLands.journeyLedger.v7'
@@ -713,7 +720,23 @@ export const useShiftingLandsJourneyStore = defineStore(
       noteSharedEnding()
       persist()
       awardJourneyDeeds(active, next, action)
+      reportJourneyQuests(active, next, action)
       return true
+    }
+    // t-054: the shared quest board counts only steps played here, like the
+    // achievements above; restoring or syncing a save reports nothing.
+    function reportJourneyQuests(
+      before: QuestLedger,
+      after: QuestLedger,
+      action: DeedAction,
+    ) {
+      const quests = useQuestStore()
+      for (const { metric, amount } of journeyQuestMetrics(
+        before,
+        after,
+        action,
+      ))
+        quests.record(QUEST_GAME, metric, amount)
     }
     // t-051: only a step played here earns achievements. initialize() and
     // fresh() never call this, so restoring or replaying a save awards nothing.
@@ -778,6 +801,7 @@ export const useShiftingLandsJourneyStore = defineStore(
       )
       restoreWarning.value = false
       persist()
+      useQuestStore().record(QUEST_GAME, 'journey-begun')
     }
     return {
       ledger,

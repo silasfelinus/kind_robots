@@ -22,6 +22,8 @@ on:
       - 'utils/scripts/verifyShiftingDesksAdversarial.test.ts'
       - 'utils/scripts/verifyShiftingDesksReleaseQA.test.ts'
       - 'utils/scripts/verifyShiftingDesksClueChains.test.ts'
+      - 'utils/scripts/verifyShiftingDesksQuests.test.ts'
+      - 'utils/quests/books/shiftingDesks.ts'
       - 'utils/scripts/shiftingDesksAdversarialReport.ts'
       - 'utils/scripts/verifyShiftingDesksArtStyles.test.ts'
       - 'utils/scripts/shiftingDesksBalanceReport.ts'
@@ -62,6 +64,7 @@ jobs:
         shell: bash
         run: npx tsx utils/scripts/verifyShiftingDesksReleaseQA.test.ts | tee shifting-desks-release-qa.txt
       - run: npx tsx utils/scripts/verifyShiftingDesksClueChains.test.ts
+      - run: npx tsx utils/scripts/verifyShiftingDesksQuests.test.ts
       - name: Generate adversarial playtest report
         shell: bash
         run: npx tsx utils/scripts/shiftingDesksAdversarialReport.ts 200 | tee shifting-desks-adversarial-report.md

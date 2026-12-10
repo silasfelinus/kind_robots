@@ -7,6 +7,7 @@ import { compileScript, compileStyle, parse } from '@vue/compiler-sfc'
 import postcss from 'postcss'
 import tailwindcss from '@tailwindcss/postcss'
 import { chromium } from 'playwright'
+import sharp from 'sharp'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const entry = [
@@ -173,13 +174,21 @@ const draft = (page) =>
   page.locator('[data-testid^=space-couch-expedition-draft-]')
 const saveKey = 'space-couch-local-expedition-v1'
 
+/**
+ * A destination card passes only if its painting decoded AND is what the
+ * player sees: the topmost element in the art area is the <img>, and the
+ * card's rendered pixels there are not a flat fill. A decoded image hidden
+ * behind the card background (the 2026-12-08 blank-card report) fails here.
+ */
 async function assertDestinationArt(page) {
+  await page.mouse.move(1, 1)
   const destinations = page.locator(
     '[data-testid=space-couch-expedition-destination]',
   )
   for (const card of await destinations.all()) {
+    const label = (await card.locator('.tour-card-name').textContent()) || '?'
     const picture = card.locator('img')
-    assert.equal(await picture.count(), 1, await card.textContent())
+    assert.equal(await picture.count(), 1, label + ': no painting bound')
     assert.ok(
       await picture.evaluate(async (img) => {
         try {
@@ -189,9 +198,47 @@ async function assertDestinationArt(page) {
           return false
         }
       }),
-      await card.textContent(),
+      label + ': painting did not decode',
     )
+    await assertPaintingVisible(card, label)
   }
+}
+
+async function assertPaintingVisible(card, label) {
+  await card.scrollIntoViewIfNeeded()
+  assert.ok(
+    await card.evaluate((el) => {
+      const img = el.querySelector('img')
+      const box = el.getBoundingClientRect()
+      return [
+        [0.5, 0.3],
+        [0.7, 0.35],
+      ].every(
+        ([x, y]) =>
+          document.elementFromPoint(
+            box.left + box.width * x,
+            box.top + box.height * y,
+          ) === img,
+      )
+    }),
+    label + ': painting is not the visible layer of the card',
+  )
+  const shot = sharp(await card.screenshot({ animations: 'disabled' }))
+  const { width = 0, height = 0 } = await shot.metadata()
+  const { channels } = await shot
+    .extract({
+      left: Math.round(width * 0.1),
+      top: Math.round(height * 0.2),
+      width: Math.max(1, Math.round(width * 0.8)),
+      height: Math.max(1, Math.round(height * 0.25)),
+    })
+    .stats()
+  const spread =
+    channels.slice(0, 3).reduce((sum, channel) => sum + channel.stdev, 0) / 3
+  assert.ok(
+    spread > 8,
+    label + ': card art area is a flat fill (' + spread + ')',
+  )
 }
 
 /** Take one legal turn on the Grand Tour board, whatever the phase. */

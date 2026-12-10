@@ -129,13 +129,14 @@ for (const [title, slug] of [
       'Slime City uses the Gutter Glam cover',
     )
   } else {
-    for (const id of [258076, 258083, 258078]) {
-      assert.ok(
-        entry.includes(`'/api/art/images/${id}/file'`),
-        'Hybridizer uses delivered, publicly designated starter paintings',
-      )
-    }
-    assert.ok(entry.includes('montage: ['), 'Hybridizer features real art')
+    assert.ok(
+      entry.includes("image: '/api/art/images/271458/file'"),
+      'Hybridizer uses its delivered, public painted homepage highlight',
+    )
+    assert.ok(
+      !entry.includes('montage: ['),
+      'Hybridizer no longer falls back to the starter-painting montage',
+    )
   }
 }
 assert.match(

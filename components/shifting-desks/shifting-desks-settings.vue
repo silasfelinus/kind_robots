@@ -116,14 +116,16 @@
           <shifting-desks-style-picker class="h-44 rounded-xl sm:h-56" />
         </section>
 
+        <kr-save-panel game="shifting-desks" />
+
         <section class="rounded-xl border border-warning/30 bg-base-200 p-3">
           <h3 class="text-sm font-black uppercase">
             Personnel records transfer
           </h3>
           <p class="mt-1 text-xs opacity-75">
-            Copy a backup to keep your current shift, endings and employee
-            dossiers when changing browsers. Import replaces this browser's game
-            progress.
+            Older text backups: copy one to keep your current shift, endings and
+            employee dossiers, or paste one to restore it. Import replaces this
+            browser's game progress.
           </p>
           <div class="mt-2 flex flex-wrap gap-2">
             <button

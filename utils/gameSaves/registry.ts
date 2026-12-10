@@ -94,6 +94,32 @@ const specs: GameSaveSpec[] = [
     ],
   },
   {
+    slug: 'zuzu-shifting-lands',
+    title: 'Zuzu: Shifting Lands',
+    // The journey ledger (v10 and every older version it still reads), the
+    // Homestead workshop, both scrapbooks and presentation settings.
+    keys: [questStorageKey('zuzu-shifting-lands')],
+    prefixes: ['kr.shiftingLands.'],
+    // A journey ledger may grow to 700 KB before the game refuses to save it.
+    maxBytes: 1024 * 1024,
+  },
+  {
+    slug: 'shifting-desks',
+    title: 'Downward Mobility',
+    // stores/shiftingDesksStore.ts, utils/shiftingDesks/preferences.ts and
+    // utils/shiftingDesks/artStyles.ts own these keys.
+    keys: [
+      'shifting-desks-run-v1',
+      'shifting-desks-envelope-opened-v1',
+      'shifting-desks-outcomes-v1',
+      'shifting-desks-endings-v1',
+      'shifting-desks-rewards-v1',
+      'shifting-desks-settings-v1',
+      'shifting-desks-art-style-v3',
+      questStorageKey('shifting-desks'),
+    ],
+  },
+  {
     slug: 'emperor-of-dust',
     title: 'Emperor of Dust',
     // Autosave, the three Chronicle slots, Codex, relic vault, legacy,

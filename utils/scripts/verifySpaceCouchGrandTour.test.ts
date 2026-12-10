@@ -43,8 +43,11 @@ function play(seed: number, seats: number, draft: number) {
     })),
   })
   const commands: TourCommand[] = []
+  const dealt = new Set<string>()
   for (let guard = 0; !engine.terminalResult(state); guard++) {
     assert.ok(guard < 400, 'match did not end')
+    for (const deck of ['planets', 'casinos', 'encounters'] as const)
+      for (const id of state.decks[deck].row) dealt.add(id)
     const actor = engine.activeSeats(state)[0]!
     const seat = Number(actor.slice(6)) - 1
     const legal = engine.legalActions(state, actor)
@@ -67,7 +70,7 @@ function play(seed: number, seats: number, draft: number) {
         assert.ok(member.fatigue >= 0 && member.fatigue <= 2)
     }
   }
-  return { state, commands }
+  return { state, commands, dealt }
 }
 
 // Every captain, crew card, attachment and alien prints a real power.
@@ -90,6 +93,11 @@ for (const card of [
 // 240 seeded matches: finish, replay exactly, captains near a fair share.
 const wins: Record<string, number> = {}
 const games: Record<string, number> = {}
+const strategyWins: Record<string, number> = {}
+const strategyGames: Record<string, number> = {}
+const capacities: number[] = []
+const dealtPerMatch: number[] = []
+const everDealt = new Set<string>()
 const totals = {
   couches: 0,
   aliens: 0,
@@ -101,11 +109,18 @@ const totals = {
 }
 for (let seed = 1; seed <= 240; seed++) {
   const seats = 2 + (seed % 3)
-  const { state, commands } = play(seed * 7919, seats, seed)
+  const { state, commands, dealt } = play(seed * 7919, seats, seed)
   assert.deepEqual(play(seed * 7919, seats, seed).state, state)
   const result = engine.terminalResult(state)!
   assert.ok(result.winners.length > 0)
-  for (const couch of state.couches) {
+  dealtPerMatch.push(dealt.size)
+  for (const id of dealt) everDealt.add(id)
+  for (const [seat, couch] of state.couches.entries()) {
+    const strategy = strategies[(seat + seed) % 3]!
+    strategyGames[strategy] = (strategyGames[strategy] ?? 0) + 1
+    if (result.winners.includes(couch.id))
+      strategyWins[strategy] = (strategyWins[strategy] ?? 0) + seats
+    capacities.push(couch.capacity)
     totals.couches++
     games[couch.captain!] = (games[couch.captain!] ?? 0) + 1
     // Win index: a fair captain scores 1.0 whatever the table size.
@@ -134,6 +149,31 @@ for (const [id, value] of Object.entries(index))
 assert.ok(totals.aliens / totals.couches > 0.3, 'aliens too rare')
 assert.ok(totals.passes / totals.decisions < 0.2, 'too many dead turns')
 assert.ok(totals.aids > 0 && totals.casino > 0 && totals.rescues > 0)
+// No strategy runs away with the game (measured 1.00-1.12).
+for (const strategy of strategies) {
+  const value = (strategyWins[strategy] ?? 0) / strategyGames[strategy]!
+  assert.ok(value > 0.7 && value < 1.5, strategy + ' win index ' + value)
+}
+// Couch size stays a trade-off: no runaway to the seat cap.
+assert.ok(
+  capacities.filter((seats) => seats >= TOUR_MAX_SEATS).length <
+    capacities.length * 0.1,
+  'runaway couch capacity',
+)
+// Variety: every destination card is dealt somewhere, and a match shows a
+// broad slice of the deck rather than the same few cards (measured avg 23).
+const destinations = [
+  ...catalog.planets,
+  ...catalog.casinos,
+  ...catalog.encounters,
+]
+assert.deepEqual(
+  destinations.filter((card) => !everDealt.has(card.id)).map((c) => c.id),
+  [],
+)
+const averageDealt =
+  dealtPerMatch.reduce((sum, n) => sum + n, 0) / dealtPerMatch.length
+assert.ok(averageDealt >= 15, 'repetitive destinations: ' + averageDealt)
 
 // A failed hazard strands a redshirt; a rescue brings them home for prestige.
 {
@@ -242,4 +282,15 @@ assert.ok(totals.aids > 0 && totals.casino > 0 && totals.rescues > 0)
   )
 }
 
-console.log('Space Couch Grand Tour verified:', { index, ...totals })
+console.log('Space Couch Grand Tour verified:', {
+  index,
+  strategies: Object.fromEntries(
+    strategies.map((strategy) => [
+      strategy,
+      +((strategyWins[strategy] ?? 0) / strategyGames[strategy]!).toFixed(2),
+    ]),
+  ),
+  averageDealt: +averageDealt.toFixed(1),
+  maxSeats: Math.max(...capacities),
+  ...totals,
+})

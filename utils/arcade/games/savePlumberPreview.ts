@@ -741,6 +741,7 @@ type Spring = {
   squash: number
   fish?: boolean
   harvest?: number
+  sugar?: boolean
 }
 type Token = { x: number; y: number; taken: boolean }
 type Checkpoint = { x: number; y: number; reached: boolean }
@@ -3663,6 +3664,10 @@ export class PlumberRun implements ArcadeGameInstance {
    * throws (or unthrows) the switch before its cart reaches the fork, and a
    * storm snag or flying cloud that touches her hurts.
    */
+  private get spunSugarLine(): number | undefined {
+    return this.wildwaterActive ? this.wildwater?.spunSugar?.line : undefined
+  }
+
   private updateOrchard() {
     if (!this.cartLines.length) return
     const hero = this.hero
@@ -3693,6 +3698,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.sound.play('pop')
     }
     for (const snag of this.snags) {
+      if (snag.line === this.spunSugarLine) continue
       const box = this.snagBox(snag)
       if (touches(box.x0, box.x1, box.y0, box.y1)) return this.hurt(-1)
     }
@@ -5746,7 +5752,7 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const spring of this.springs) {
       if (spring.squash) spring.squash--
       if (hero.vy < 0 && !this.ground) continue
-      if (Math.abs(hero.x - spring.x) > 12) continue
+      if (Math.abs(hero.x - spring.x) > (spring.sugar ? 19 : 12)) continue
       const top = spring.y - 10
       const feet = hero.y + TALL
       const landing = prevBottom <= top + 1 && feet >= top
@@ -7240,6 +7246,20 @@ export class PlumberRun implements ArcadeGameInstance {
         pad: null,
       })
     }
+    if (wild.spunSugar) {
+      const cart = this.orchardCarts[wild.spunSugar.line]
+      if (cart) {
+        this.platforms = this.platforms.filter((p) => p !== cart.deck)
+        if (this.riding === cart.deck) this.riding = null
+      }
+      for (const cloud of wild.spunSugar.clouds)
+        this.springs.push({
+          x: (cloud.col + 0.5) * TILE,
+          y: cloud.row * TILE,
+          squash: 0,
+          sugar: true,
+        })
+    }
     if (wild.harvestWind) {
       this.harvestStartedAt = this.tick
       this.harvestBounces = 0
@@ -7683,6 +7703,12 @@ export class PlumberRun implements ArcadeGameInstance {
       const hares = new Set(this.wokenHares)
       this.foes = this.foes.filter((foe) => !hares.has(foe))
       this.wokenHares = []
+    }
+    if (this.wildwaterActive && this.wildwater?.spunSugar) {
+      const cart = this.orchardCarts[this.wildwater.spunSugar.line]
+      if (cart && !this.platforms.includes(cart.deck))
+        this.platforms.push(cart.deck)
+      this.springs = this.springs.filter((spring) => !spring.sugar)
     }
     if (this.wildwater?.harvestWind)
       this.springs = this.springs.filter(
@@ -13927,6 +13953,35 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const spring of this.springs) {
       const squash = spring.squash ? 0.7 : 1
+      if (spring.sugar) {
+        g.fillStyle = '#f5b8df'
+        g.beginPath()
+        g.ellipse(
+          spring.x,
+          spring.y - 5 * squash,
+          19,
+          7 * squash,
+          0,
+          0,
+          Math.PI * 2,
+        )
+        g.fill()
+        g.fillStyle = '#fff1f9'
+        for (const dx of [-11, 0, 11]) {
+          g.beginPath()
+          g.ellipse(
+            spring.x + dx,
+            spring.y - 11 * squash,
+            9,
+            8 * squash,
+            0,
+            0,
+            Math.PI * 2,
+          )
+          g.fill()
+        }
+        continue
+      }
       if (spring.fish) {
         this.drawFloppingFish(g, spring.x, spring.y, squash)
         continue
@@ -14535,6 +14590,7 @@ export class PlumberRun implements ArcadeGameInstance {
       g.stroke()
     }
     this.cartLines.forEach((line, index) => {
+      if (index === this.spunSugarLine) return
       drawRails(line.rails, '#d9b27a')
       line.forks?.forEach((fork, i) => {
         drawRails(fork.rails, '#9fc7a2')
@@ -14628,6 +14684,7 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillRect(x - 4, y - 6, 8, 2)
     }
     for (const snag of this.snags) {
+      if (snag.line === this.spunSugarLine) continue
       const box = this.snagBox(snag)
       if (box.x1 < left || box.x0 > right) continue
       const cx = (box.x0 + box.x1) / 2

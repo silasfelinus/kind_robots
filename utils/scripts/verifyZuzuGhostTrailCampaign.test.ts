@@ -1424,3 +1424,152 @@ console.log(
   assert.deepEqual(legacy?.down, ['s3a3/ebb/0'])
   assert.ok(legacy?.road?.done.includes('s3a2'))
 }
+
+// Gen-2 Storm Crow Pass: four main acts, four real branch destinations.
+// Each branch uses the area's actual mechanics and has its own clear ledger.
+{
+  const region = ACTS.filter((act) => act.stage === 4)
+  assert.deepEqual(
+    region.map((act) => act.id),
+    ['s4a1', 's4a2', 's4cliff', 's4a3'],
+  )
+  assert.equal(region[1]?.boss, 'devil')
+  assert.equal(region[2]?.vertical, true)
+  assert.equal(region[3]?.boss, 'matriarch')
+  assert.equal(BELL_ROAD[3]?.nodes.length, 9)
+  for (const act of region) {
+    assert.ok(act.seconds >= 180 && act.seconds <= 360)
+    assert.ok(
+      act.checkpoints.some(
+        (x) => x > act.length * 0.35 && x < act.length * 0.65,
+      ),
+    )
+    assert.ok(act.secrets.length > 0)
+  }
+  const branches = BELL_ROOMS.filter((entry) => entry.act.stage === 4)
+  assert.equal(branches.length, 4)
+  type BranchRun = Run & {
+    save: ReturnType<typeof readSave>
+    roadNode: string | null
+    revisitAnchor: unknown
+    actClear(): void
+    advance(): void
+    enterSecretExit(): boolean
+    camY: number
+  }
+  const pressA = (run: BranchRun) => {
+    const input = emptyInput()
+    input.pressed.a = true
+    run.update(input)
+  }
+  for (const room of branches) {
+    const source = region.find((act) => act.id === room.source)!
+    const relic = source.secrets.find((entry) => entry.id === room.relic)!
+    const cleared = region.map((act) => act.id)
+    assert.ok(relic)
+    assert.equal(
+      bellRoadGraph.nodeReachable(room.act.id, { done: cleared }),
+      false,
+    )
+    assert.equal(
+      bellRoadGraph.stepFrom(source.id, 'up', {
+        done: cleared,
+        secrets: [source.id],
+      })?.to.id,
+      room.act.id,
+    )
+    assert.equal(
+      bellRoadGraph.stepFrom(room.act.id, 'down', {
+        done: cleared,
+        secrets: [source.id],
+      })?.to.id,
+      source.id,
+    )
+    const resume = {
+      v: 1,
+      act: source.id,
+      score: 1300,
+      lives: 3,
+      weapon: 'kunai',
+      relics: [],
+      checkpoint: 40,
+      continued: false,
+      tier: 1,
+      road: {
+        done: ACTS.slice(0, ACTS.indexOf(source)).map((act) => act.id),
+        secretExits: [],
+        deaths: 0,
+        ticks: 0,
+      },
+    }
+    const game = create({
+      rng: mulberry32(927),
+      sound: { play() {} },
+      demo: false,
+      hiScore: 0,
+      selectScreen: true,
+      resume,
+    }) as BranchRun
+    // The continue card ignores input for its first 20 ticks.
+    if (game.card) (game.card as { age?: number }).age = 20
+    pressA(game)
+    assert.equal(game.act.id, source.id)
+    game.card = null
+    game.x = relic.x
+    game.y = relic.y + 14
+    assert.equal(game.enterSecretExit(), false)
+    game.foundSecrets.add(relic.id)
+    assert.equal(game.enterSecretExit(), true)
+    assert.equal(game.roadNode, room.act.id)
+    pressA(game)
+    assert.equal(game.act.id, room.act.id)
+    assert.ok(game.revisitAnchor)
+    assert.ok(
+      room.act.checkpoints.every(
+        (x) =>
+          groundAt(room.act, x + 4) ||
+          room.act.blocks.some(
+            (b) => b.y !== undefined && x >= b.x && x + 4 <= b.x + b.w,
+          ),
+      ),
+    )
+    if (room.act.id === 'thunder-nest') {
+      assert.ok(room.act.vertical)
+      game.checkpoint = 1150
+      game.respawn()
+      assert.equal(game.y, -150)
+      assert.ok(game.camY < -200)
+      assert.equal(room.act.movers?.length, 2)
+    }
+    if (room.act.id === 'quill-grotto') {
+      assert.equal(room.act.updrafts?.length, 3)
+      assert.equal(
+        room.act.hazards?.filter((h) => h.kind === 'lightning').length,
+        3,
+      )
+    }
+    game.actClear()
+    game.advance()
+    assert.equal(game.save?.act, source.id)
+    assert.equal(game.save?.score, 1300)
+    assert.ok(readSave(game.save)?.road?.done.includes(room.act.id))
+    assert.ok(readSave(game.save)?.road?.secretExits.includes(source.id))
+  }
+  const legacy = readSave({
+    v: 1,
+    act: 's4cliff',
+    score: 23000,
+    lives: 3,
+    weapon: 'kunai',
+    relics: ['s4a1-storm-feather', 's4a2-miners-lamp'],
+    checkpoint: 2096,
+    continued: false,
+    tier: 1,
+    opened: [0],
+    down: ['s4cliff/second-wall/0'],
+  })
+  assert.equal(legacy?.checkpoint, 2096)
+  assert.equal(legacy?.score, 23000)
+  assert.deepEqual(legacy?.down, ['s4cliff/second-wall/0'])
+  assert.ok(legacy?.road?.done.includes('s4a2'))
+}

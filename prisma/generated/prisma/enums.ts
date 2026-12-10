@@ -300,7 +300,8 @@ export const ResourceType = {
   TEXT_ENCODER: 'TEXT_ENCODER',
   DIFFUSION_MODEL: 'DIFFUSION_MODEL',
   LATENT_UPSCALER: 'LATENT_UPSCALER',
-  UPSCALER: 'UPSCALER'
+  UPSCALER: 'UPSCALER',
+  LANGUAGE_MODEL: 'LANGUAGE_MODEL'
 } as const
 
 export type ResourceType = (typeof ResourceType)[keyof typeof ResourceType]

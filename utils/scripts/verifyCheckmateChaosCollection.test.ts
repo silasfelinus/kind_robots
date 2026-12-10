@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
 import { CARDS, CORE_CARDS, STARTER_DECKS } from '../checkmateChaos/cards'
+import {
+  COLLECTION_AWARDS,
+  collectionAwardEligible,
+  claimCollectionAward,
+} from '../checkmateChaos/collectionAwards'
 import { CARD_RARITIES } from '../checkmateChaos/rarities'
 import {
   COLLECTION_CARDS,
@@ -81,3 +86,42 @@ assert.equal(start.revision, 0)
 assert.deepEqual(start, createCollection())
 assert.ok(!ownsLegalDeck(start, Array(15).fill('crown-exchange')))
 console.log('Checkmate Chaos collection fixtures passed')
+
+assert.equal(COLLECTION_AWARDS.length, 12)
+assert.equal(new Set(COLLECTION_AWARDS.map((award) => award.id)).size, 12)
+assert.ok(
+  COLLECTION_AWARDS.every((award) => !collectionAwardEligible(start, award.id)),
+)
+const full = {
+  ...start,
+  owned: Object.fromEntries(
+    COLLECTION_CARDS.map((card) => [card.id, Math.max(2, card.starterCopies)]),
+  ),
+}
+const decks = {
+  a: STARTER_DECKS[0].cards,
+  b: STARTER_DECKS[0].cards,
+  c: STARTER_DECKS[0].cards,
+}
+let ledger: ReturnType<typeof claimCollectionAward> = {
+  state: full,
+  claimed: [],
+  coins: 0,
+}
+for (const award of COLLECTION_AWARDS) {
+  assert.ok(collectionAwardEligible(full, award.id, decks), award.id)
+  ledger = claimCollectionAward(ledger.state, ledger.claimed, award.id, decks)
+  assert.throws(() =>
+    claimCollectionAward(ledger.state, ledger.claimed, award.id, decks),
+  )
+}
+assert.equal(ledger.claimed.length, 12)
+assert.equal(
+  ledger.state.coins,
+  start.coins + COLLECTION_AWARDS.reduce((sum, award) => sum + award.coins, 0),
+)
+assert.equal(ledger.state.revision, 12)
+assert.equal(
+  collectionAwardEligible(full, 'three-decks', { forged: ['bad'] }),
+  false,
+)

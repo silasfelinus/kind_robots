@@ -267,6 +267,31 @@ async function verify() {
     executeCollectionCommand(table, 21, awardRequest('award-fresh', 4)),
   )
   assert.equal((await loadCollection(table, 21)).state.coins, award.state.coins)
+  const deckAward = awardRequest('deck-award', 4, 'first-deck')
+  await assert.rejects(
+    executeCollectionCommand(
+      table,
+      22,
+      awardRequest('forged-deck-award', 0, 'first-deck'),
+    ),
+  )
+  const claimedDeck = await executeCollectionCommand(table, 21, deckAward)
+  assert.equal(claimedDeck.receipt.coins, 25)
+  assert.ok(claimedDeck.claimedAwards.includes('first-deck'))
+  await assert.rejects(
+    executeCollectionCommand(
+      table,
+      21,
+      awardRequest('repeat-deck', 5, 'first-deck'),
+    ),
+  )
+  await assert.rejects(
+    executeCollectionCommand(
+      table,
+      21,
+      awardRequest('three-unearned', 5, 'three-decks'),
+    ),
+  )
   await verifyIsolationAndRaces()
   const seats = { 1: 21, [-1]: 22 } as const
   const savedSelection = { kind: 'saved', id: 'starter' }

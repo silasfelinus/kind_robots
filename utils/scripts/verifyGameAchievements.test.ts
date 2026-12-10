@@ -3,6 +3,15 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { ARCADE_GAMES } from '../arcade/games'
 import {
+  COLLECTION_AWARDS,
+  claimCollectionAward,
+} from '../checkmateChaos/collectionAwards'
+import {
+  COLLECTION_CARDS,
+  createCollection,
+} from '../checkmateChaos/collection'
+import { STARTER_DECKS } from '../checkmateChaos/cards'
+import {
   ACHIEVEMENT_GAMES,
   ACHIEVEMENT_SECTIONS,
   GAME_ACHIEVEMENTS,
@@ -277,7 +286,43 @@ const FEAT_TABLES: Record<string, string> = {
 const featRules = (game: string) =>
   FEAT_TABLES[game] ? (source(FEAT_TABLES[game]!).split('feats:')[1] ?? '') : ''
 
+// Checkmate awards use an authoritative collection ledger, not a client
+// rewardAchievementByCode call. Exercise every registered award's real claim.
+const checkmateCollection = {
+  ...createCollection(),
+  owned: Object.fromEntries(
+    COLLECTION_CARDS.map((card) => [card.id, Math.max(2, card.starterCopies)]),
+  ),
+}
+const checkmateDecks = Object.fromEntries(
+  ['a', 'b', 'c'].map((id) => [id, STARTER_DECKS[0]!.cards]),
+)
+assert.match(
+  source('server/utils/checkmateChaosCollection.ts'),
+  /cmd\.kind === 'claim-award'[\s\S]*?claimCollectionAward\(/,
+)
 for (const entry of GAME_ACHIEVEMENTS.filter((e) => e.rule.kind === 'event')) {
+  if (entry.game === 'checkmate-chaos') {
+    const award = COLLECTION_AWARDS.find((item) => item.id === entry.key)
+    assert.ok(award, `${entry.code} has no authoritative collection award.`)
+    const claim = claimCollectionAward(
+      checkmateCollection,
+      [],
+      award.id,
+      checkmateDecks,
+    )
+    assert.deepEqual(claim.claimed, [award.id])
+    assert.equal(claim.state.coins, checkmateCollection.coins + award.coins)
+    assert.throws(() =>
+      claimCollectionAward(
+        claim.state,
+        claim.claimed,
+        award.id,
+        checkmateDecks,
+      ),
+    )
+    continue
+  }
   assert.ok(
     appSources.some((text) => text.includes(`'${entry.code}'`)) ||
       featRules(entry.game).includes(`['${entry.key}']`),

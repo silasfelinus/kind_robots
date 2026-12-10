@@ -94,6 +94,13 @@
             >
               Collection & packs
             </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              @click="view = 'achievements'"
+            >
+              Achievements
+            </button>
             <button type="button" class="btn btn-sm" @click="view = 'decks'">
               Decks
             </button>
@@ -413,6 +420,10 @@
       />
       <CheckmateChaosCardReview v-else-if="view === 'review'" />
       <CheckmateChaosCollection v-else-if="view === 'collection'" />
+      <CheckmateChaosCollection
+        v-else-if="view === 'achievements'"
+        initial-pane="achievements"
+      />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
       <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
       <CheckmateChaosTutorial
@@ -646,6 +657,7 @@ const view = ref<
   | 'story'
   | 'settings'
   | 'tutorial'
+  | 'achievements'
 >('home')
 watch(
   view,

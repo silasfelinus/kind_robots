@@ -220,7 +220,12 @@ export async function executeCollectionCommand(
       receipt.cards = result.cards
       receipt.newCards = result.newCards
     } else if (cmd.kind === 'claim-award') {
-      const result = claimCollectionAward(state, claimedAwards, cmd.awardId)
+      const result = claimCollectionAward(
+        state,
+        claimedAwards,
+        cmd.awardId,
+        decks,
+      )
       state = result.state
       claimedAwards = result.claimed
       receipt.coins = result.coins

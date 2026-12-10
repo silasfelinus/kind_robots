@@ -540,6 +540,60 @@ for (const speaker of ['agnes', 'juniper', 'remy']) {
   assert.ok(grannySpeakers.has(speaker))
 }
 
+const prism = (RADIO_STUDIO_SEEDS_BY_FAMILY['space-princess'] ?? []).filter(
+  (entry) => entry.station === 'prism-barrage',
+)
+const prismSongs = prism.filter((entry) => entry.kind === 'song')
+const prismScenes = prism.filter((entry) => entry.kind === 'segment')
+assert.equal(prismSongs.length, 8)
+assert.equal(prismScenes.length, 6)
+assert.equal(new Set(prismScenes.map((entry) => entry.segmentType)).size, 4)
+const moraleHour = prismScenes.filter((entry) =>
+  entry.slug.startsWith('kind-radio-prism-morale-'),
+)
+assert.equal(moraleHour.length, 3)
+assert.deepEqual(
+  moraleHour.map((entry) => entry.sortOrder),
+  [35, 45, 65],
+)
+for (const entry of prismScenes) {
+  assert.ok(
+    entry.segment?.script.some(
+      (line) => 'speaker' in line && line.speaker === 'cats-desk',
+    ),
+  )
+}
+const pilotShoutout = prismScenes.find((entry) =>
+  entry.slug.endsWith('-shoutouts'),
+)
+const pilotScript = JSON.stringify(pilotShoutout?.segment?.script)
+for (const name of [
+  'Maribel Rowan',
+  'Biscuit',
+  'Azure Lin',
+  'Comet',
+  'Solenne Adisa',
+  'Butter',
+  'Vivi Reyes',
+  'Glitch',
+]) {
+  assert.ok(pilotScript.includes(name))
+}
+for (const [family, stationId] of [
+  ['arcade', 'quarter-pocket'],
+  ['arcade', 'attract-mode'],
+  ['save-the-plumber', 'clog-radio'],
+  ['space-princess', 'prism-barrage'],
+] as const) {
+  const rotation = (RADIO_STUDIO_SEEDS_BY_FAMILY[family] ?? []).filter(
+    (entry) => entry.station === stationId,
+  )
+  assert.ok(rotation.filter((entry) => entry.kind === 'song').length >= 8)
+  const scenes = rotation.filter((entry) => entry.kind === 'segment')
+  assert.ok(scenes.length >= 4)
+  assert.ok(new Set(scenes.map((entry) => entry.segmentType)).size >= 3)
+}
+
 const cabaret = (RADIO_STUDIO_SEEDS_BY_FAMILY.superfamous ?? []).filter(
   (entry) => entry.station === 'empty-room-cabaret',
 )

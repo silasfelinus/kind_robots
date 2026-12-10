@@ -12,6 +12,7 @@ import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from './utils'
 import { useAchievementStore } from './achievementStore'
+import { useQuestStore } from './questStore'
 import { CampaignSlotCloud, type SlotCopy } from './helpers/campaignSlotCloud'
 import {
   CAMPAIGN_SLOT_COUNT,
@@ -313,6 +314,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
   const plumberGuestImportMessage = ref('')
   const plumberGuestImportBusy = ref(false)
   const plumberFile = ref<PlumberFile | null>(null)
+  const plumberQuests = useQuestStore()
   const plumberDeviceOwner = ref<string | null>(null)
   const plumberCloud = new PlumberCloud({
     read(owner) {
@@ -358,6 +360,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     },
     changed(save, status, conflict) {
       plumberFile.value = save
+      plumberQuests.restore(PLUMBER_SLUG, save.quests)
       plumberCloudStatus.value = status
       plumberConflict.value = conflict
     },
@@ -383,6 +386,21 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     selectPlumberOwner()
     const token = useUserStore().token ?? null
     await plumberCloud.sync(plumberOwner(), token, saves.value[PLUMBER_SLUG])
+  }
+
+  function savePlumberQuests() {
+    if (
+      !import.meta.client ||
+      !plumberFile.value ||
+      plumberDeviceOwner.value !== plumberOwner() ||
+      plumberCloudStatus.value === 'checking' ||
+      plumberCloudStatus.value === 'conflict'
+    )
+      return
+    plumberCloud.record(plumberOwner(), useUserStore().token ?? null, {
+      ...plumberFile.value,
+      quests: plumberQuests.snapshot(PLUMBER_SLUG),
+    })
   }
 
   async function resolvePlumberConflict(choice: PlumberConflictChoice) {
@@ -1407,6 +1425,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     importPlumberGuest,
     resolvePlumberConflict,
     syncPlumberCareer,
+    savePlumberQuests,
     syncCampaignSlots,
     retryPlumberCareer,
     rainbowSlot,

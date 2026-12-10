@@ -818,7 +818,11 @@ const MISSION_ROOMS: BellShrine[] = [
       actName: 'THE CLAPPER WORKSHOP',
       theme: 'belltower',
       length: 2280,
-      ground: [[0, 920], [964, 1720], [1768, 2360]],
+      ground: [
+        [0, 920],
+        [964, 1720],
+        [1768, 2360],
+      ],
       ledges: [
         { x: 850, y: 172, w: 80 },
         { x: 944, y: 140, w: 80 },
@@ -851,9 +855,30 @@ const MISSION_ROOMS: BellShrine[] = [
         { x: 1870, holds: 'heart' },
       ],
       encounters: [
-        { id: 'smiths', at: 180, squad: [{ kind: 'imp', x: 280 }, { kind: 'acolyte', x: 350 }] },
-        { id: 'furnace-mouth', at: 740, squad: [{ kind: 'crow', x: 850, y: 120 }, { kind: 'imp', x: 1030 }] },
-        { id: 'roof-watch', at: 1150, squad: [{ kind: 'monk', x: 1390, y: 120 }, { kind: 'crow', x: 1500, y: 95, delay: 60 }] },
+        {
+          id: 'smiths',
+          at: 180,
+          squad: [
+            { kind: 'imp', x: 280 },
+            { kind: 'acolyte', x: 350 },
+          ],
+        },
+        {
+          id: 'furnace-mouth',
+          at: 740,
+          squad: [
+            { kind: 'crow', x: 850, y: 120 },
+            { kind: 'imp', x: 1030 },
+          ],
+        },
+        {
+          id: 'roof-watch',
+          at: 1150,
+          squad: [
+            { kind: 'monk', x: 1390, y: 120 },
+            { kind: 'crow', x: 1500, y: 95, delay: 60 },
+          ],
+        },
         {
           id: 'last-anvil',
           at: 1880,
@@ -908,12 +933,40 @@ const MISSION_ROOMS: BellShrine[] = [
         { x: 756, y: 64, w: 36, dx: 0, dy: -110, period: 260, look: 'lift' },
         { x: 1352, y: -148, w: 36, dx: 0, dy: -110, period: 280, look: 'bell' },
       ],
-      crates: [{ x: 140, holds: 'poncho' }, { x: 250, holds: 'gear' }],
+      crates: [
+        { x: 140, holds: 'poncho' },
+        { x: 250, holds: 'gear' },
+      ],
       encounters: [
-        { id: 'rope-watch', at: 160, squad: [{ kind: 'crow', x: 450, y: 110 }] },
-        { id: 'first-counterweight', at: 590, squad: [{ kind: 'acolyte', x: 680, y: 64 }, { kind: 'crow', x: 860, y: -90, delay: 60 }] },
-        { id: 'upper-landing', at: 1160, squad: [{ kind: 'imp', x: 1240, y: -148 }, { kind: 'crow', x: 1500, y: -290, delay: 60 }] },
-        { id: 'rope-keeper', at: 1730, squad: [{ kind: 'acolyte', x: 1840, y: -324 }, { kind: 'crow', x: 1890, y: -380 }] },
+        {
+          id: 'rope-watch',
+          at: 160,
+          squad: [{ kind: 'crow', x: 450, y: 110 }],
+        },
+        {
+          id: 'first-counterweight',
+          at: 590,
+          squad: [
+            { kind: 'acolyte', x: 680, y: 64 },
+            { kind: 'crow', x: 860, y: -90, delay: 60 },
+          ],
+        },
+        {
+          id: 'upper-landing',
+          at: 1160,
+          squad: [
+            { kind: 'imp', x: 1240, y: -148 },
+            { kind: 'crow', x: 1500, y: -290, delay: 60 },
+          ],
+        },
+        {
+          id: 'rope-keeper',
+          at: 1730,
+          squad: [
+            { kind: 'acolyte', x: 1840, y: -324 },
+            { kind: 'crow', x: 1890, y: -380 },
+          ],
+        },
       ],
       checkpoints: [40, 610, 850, 1190, 1440, 1760],
       secrets: [],
@@ -937,7 +990,12 @@ const MISSION_ROOMS: BellShrine[] = [
       actName: 'THE SILENT CHOIR',
       theme: 'belltower',
       length: 2440,
-      ground: [[0, 540], [680, 1260], [1400, 1920], [2060, 2520]],
+      ground: [
+        [0, 540],
+        [680, 1260],
+        [1400, 1920],
+        [2060, 2520],
+      ],
       ledges: [
         { x: 464, y: 174, w: 80 },
         { x: 570, y: 142, w: 80 },
@@ -957,7 +1015,16 @@ const MISSION_ROOMS: BellShrine[] = [
       ],
       movers: [
         { x: 540, y: 188, w: 44, dx: 96, dy: 0, period: 200, look: 'bell' },
-        { x: 1260, y: 188, w: 44, dx: 96, dy: 0, period: 210, phase: 0.5, look: 'bell' },
+        {
+          x: 1260,
+          y: 188,
+          w: 44,
+          dx: 96,
+          dy: 0,
+          period: 210,
+          phase: 0.5,
+          look: 'bell',
+        },
         { x: 1920, y: 188, w: 44, dx: 96, dy: 0, period: 220, look: 'bell' },
       ],
       hazards: [
@@ -972,8 +1039,22 @@ const MISSION_ROOMS: BellShrine[] = [
         { x: 2140, holds: 'heart' },
       ],
       encounters: [
-        { id: 'first-voice', at: 180, squad: [{ kind: 'acolyte', x: 420 }, { kind: 'crow', x: 490, y: 100 }] },
-        { id: 'second-voice', at: 760, squad: [{ kind: 'monk', x: 1000, y: 132 }, { kind: 'imp', x: 1080, delay: 45 }] },
+        {
+          id: 'first-voice',
+          at: 180,
+          squad: [
+            { kind: 'acolyte', x: 420 },
+            { kind: 'crow', x: 490, y: 100 },
+          ],
+        },
+        {
+          id: 'second-voice',
+          at: 760,
+          squad: [
+            { kind: 'monk', x: 1000, y: 132 },
+            { kind: 'imp', x: 1080, delay: 45 },
+          ],
+        },
         {
           id: 'silent-choir',
           at: 1500,
@@ -985,7 +1066,14 @@ const MISSION_ROOMS: BellShrine[] = [
             { kind: 'monk', x: 1750, y: 198, delay: 90 },
           ],
         },
-        { id: 'last-voice', at: 2120, squad: [{ kind: 'acolyte', x: 2310 }, { kind: 'crow', x: 2360, y: 110, delay: 50 }] },
+        {
+          id: 'last-voice',
+          at: 2120,
+          squad: [
+            { kind: 'acolyte', x: 2310 },
+            { kind: 'crow', x: 2360, y: 110, delay: 50 },
+          ],
+        },
       ],
       checkpoints: [40, 1140, 1820, 2110],
       secrets: [],

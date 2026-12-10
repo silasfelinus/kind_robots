@@ -1447,16 +1447,25 @@ console.log(
     assert.ok(act.secrets.length > 0)
   }
   const mission = ACTS.filter((act) => act.stage === 5)
-  assert.deepEqual(mission.map((act) => act.id), ['s5a1', 's5a2', 's5stair', 's5a3'])
+  assert.deepEqual(
+    mission.map((act) => act.id),
+    ['s5a1', 's5a2', 's5stair', 's5a3'],
+  )
   assert.equal(mission[2]?.vertical, true)
   assert.equal(mission[3]?.boss, 'heretic')
   assert.equal(BELL_ROAD[4]?.nodes.length, 9)
   for (const act of mission) {
     assert.ok(act.seconds >= 180 && act.seconds <= 360)
-    assert.ok(act.checkpoints.some((x) => x > act.length * 0.35 && x < act.length * 0.65))
+    assert.ok(
+      act.checkpoints.some(
+        (x) => x > act.length * 0.35 && x < act.length * 0.65,
+      ),
+    )
     assert.ok(act.secrets.length > 0)
   }
-  const branches = BELL_ROOMS.filter((entry) => entry.act.stage === 4 || entry.act.stage === 5)
+  const branches = BELL_ROOMS.filter(
+    (entry) => entry.act.stage === 4 || entry.act.stage === 5,
+  )
   assert.equal(branches.length, 8)
   type BranchRun = Run & {
     save: ReturnType<typeof readSave>
@@ -1561,7 +1570,10 @@ console.log(
       assert.equal(room.act.movers?.length, 2)
     }
     if (room.act.id === 'clapper-workshop') {
-      assert.equal(room.act.hazards?.filter((h) => h.kind === 'coals').length, 5)
+      assert.equal(
+        room.act.hazards?.filter((h) => h.kind === 'coals').length,
+        5,
+      )
       assert.equal(room.act.blocks.filter((b) => b.y !== undefined).length, 2)
     }
     if (room.act.id === 'silent-choir') {
@@ -1599,9 +1611,17 @@ console.log(
   assert.deepEqual(legacy?.down, ['s4cliff/second-wall/0'])
   assert.ok(legacy?.road?.done.includes('s4a2'))
   const missionSave = readSave({
-    v: 1, act: 's5stair', score: 31000, lives: 3, weapon: 'kunai',
+    v: 1,
+    act: 's5stair',
+    score: 31000,
+    lives: 3,
+    weapon: 'kunai',
     relics: ['s5a1-ledger', 's5a2-clapper'],
-    checkpoint: 2350, continued: false, tier: 1, opened: [0], down: ['s5stair/belfry-door/0'],
+    checkpoint: 2350,
+    continued: false,
+    tier: 1,
+    opened: [0],
+    down: ['s5stair/belfry-door/0'],
   })
   assert.equal(missionSave?.checkpoint, 2350)
   assert.equal(missionSave?.score, 31000)

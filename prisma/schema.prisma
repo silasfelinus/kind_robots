@@ -2010,6 +2010,8 @@ enum DownloadSource {
   CIVITAI
   CIVARCHIVE
   URL
+  OLLAMA
+  HUGGINGFACE
 }
 
 enum DownloadStatus {
@@ -2047,6 +2049,8 @@ model DownloadRequest {
   resourceId            Int?
   error                 String?        @db.Text
   userId                Int
+  languageModelKey      String?        @unique @db.VarChar(80)
+  languageModelManifest String?        @db.Text
 
   @@index([status, id])
   @@index([userId])

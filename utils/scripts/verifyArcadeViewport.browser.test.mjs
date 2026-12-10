@@ -75,7 +75,9 @@ function visibleWithin(rect, width, height, tolerance = 1) {
  * threshold on shared CI runners. The backing-store cap is a hard invariant. */
 async function profileRainbow(page, profile) {
   const report = await page.evaluate(async () => {
-    const game = (window.__games ?? []).filter((entry) => !entry.demo).at(-1)?.game
+    const game = (window.__games ?? [])
+      .filter((entry) => !entry.demo)
+      .at(-1)?.game
     if (!game) throw new Error('No active Rainbow game to profile')
     const canvas = document.querySelector('.cabinet-canvas')
     if (!canvas) throw new Error('No active cabinet canvas')
@@ -102,7 +104,9 @@ async function profileRainbow(page, profile) {
           previousFrame = now
           if (drawMs.length >= 120 && frameMs.length >= 120) resolve()
           else if (performance.now() >= deadline)
-            reject(new Error('Active cabinet did not produce 120 frame samples'))
+            reject(
+              new Error('Active cabinet did not produce 120 frame samples'),
+            )
           else requestAnimationFrame(sample)
         }
         requestAnimationFrame(sample)
@@ -126,13 +130,28 @@ async function profileRainbow(page, profile) {
       simulationTicks: game.snapshot.tick - startTick,
     }
   })
-  for (const [kind, timing] of Object.entries({ draw: report.draw, frame: report.frame })) {
+  for (const [kind, timing] of Object.entries({
+    draw: report.draw,
+    frame: report.frame,
+  })) {
     assert.ok(timing.samples >= 120, profile + ': ' + kind + ' sample count')
-    assert.ok(Number.isFinite(timing.medianMs) && timing.medianMs >= 0, profile + ': finite median')
-    assert.ok(Number.isFinite(timing.p95Ms) && timing.p95Ms >= timing.medianMs, profile + ': finite p95')
+    assert.ok(
+      Number.isFinite(timing.medianMs) && timing.medianMs >= 0,
+      profile + ': finite median',
+    )
+    assert.ok(
+      Number.isFinite(timing.p95Ms) && timing.p95Ms >= timing.medianMs,
+      profile + ': finite p95',
+    )
   }
-  assert.ok(report.simulationTicks > 0, profile + ': simulation advanced during profiling')
-  assert.ok(report.minimumBackingPixels >= 480 * 270, profile + ': logical backing floor')
+  assert.ok(
+    report.simulationTicks > 0,
+    profile + ': simulation advanced during profiling',
+  )
+  assert.ok(
+    report.minimumBackingPixels >= 480 * 270,
+    profile + ': logical backing floor',
+  )
   assert.ok(report.maximumBackingPixels <= 3240000, profile + ': backing cap')
   return { profile, ...report }
 }
@@ -260,7 +279,8 @@ try {
                 : testCase.width === 1920 && dpr === 3
                   ? 'desktop, one seat, DPR3'
                   : null
-          if (profile) performanceSummary.push(await profileRainbow(page, profile))
+          if (profile)
+            performanceSummary.push(await profileRainbow(page, profile))
         }
         const metrics = await page.evaluate(() => {
           const rect = (node) => {
@@ -414,7 +434,9 @@ console.log(
 )
 console.log(JSON.stringify(summary, null, 2))
 assert.equal(performanceSummary.length, 3)
-console.log('Rainbow active gameplay performance (headless Chromium; not physical-device certification):')
+console.log(
+  'Rainbow active gameplay performance (headless Chromium; not physical-device certification):',
+)
 console.log(JSON.stringify(performanceSummary, null, 2))
 console.log(
   `Arcade viewport matrix: ${summary.length} real-cabinet cases passed`,

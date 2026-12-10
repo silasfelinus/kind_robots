@@ -281,14 +281,33 @@ for (const [index, key] of anthroSceneKeys.entries()) {
   assert.equal(DEEPHEART_ART_IDS[key], 288411 + index, key)
   assert.equal(deepheartArtSrc(key), '/api/deepheart/art/' + (288411 + index))
 }
-const retiredSceneIds = [273804, 273862, 273863, 273864, 273865, 273866, 273867, 273868, 273869, 273870, 273871, 273872, 273873, 273874, 273875, 273877, 273878, 273879, 273880, 274136]
-const deepheartChannel = readFileSync('content/channels/arcade/deepheart.md', 'utf8')
+const retiredSceneIds = [
+  273804, 273862, 273863, 273864, 273865, 273866, 273867, 273868, 273869,
+  273870, 273871, 273872, 273873, 273874, 273875, 273877, 273878, 273879,
+  273880, 274136,
+]
+const deepheartChannel = readFileSync(
+  'content/channels/arcade/deepheart.md',
+  'utf8',
+)
 for (const id of retiredSceneIds) {
-  assert.ok(!Object.values(DEEPHEART_ART_IDS).includes(id), 'retired scene ' + id)
-  assert.ok(!deepheartChannel.includes('/api/deepheart/art/' + id), 'retired channel scene ' + id)
+  assert.ok(
+    !Object.values(DEEPHEART_ART_IDS).includes(id),
+    'retired scene ' + id,
+  )
+  assert.ok(
+    !deepheartChannel.includes('/api/deepheart/art/' + id),
+    'retired channel scene ' + id,
+  )
 }
-assert.equal(DEEPHEART_ART_IDS['achievement:deepheart-cpu-victory'], DEEPHEART_ART_IDS['moment:duo'])
-assert.equal(DEEPHEART_ART_IDS['achievement:deepheart-solo-victory'], DEEPHEART_ART_IDS['moment:empty-throne'])
+assert.equal(
+  DEEPHEART_ART_IDS['achievement:deepheart-cpu-victory'],
+  DEEPHEART_ART_IDS['moment:duo'],
+)
+assert.equal(
+  DEEPHEART_ART_IDS['achievement:deepheart-solo-victory'],
+  DEEPHEART_ART_IDS['moment:empty-throne'],
+)
 assert.equal(DEEPHEART_ART_IDS['moment:full-party'], 280883)
 assert.equal(
   DEEPHEART.moments.find((moment) => moment.id === 'full-party')?.art.src,

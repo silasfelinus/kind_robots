@@ -516,12 +516,24 @@ async function verify() {
   await agreements.create(mateId, classic.game, 21, [22], 77)
   await agreements.accept(mateId, 22)
   await agreements.start(mateId, 21)
-  for (const [index, [from, to]] of [[101, 85], [20, 52], [102, 70], [3, 71]].entries()) {
+  for (const [index, [from, to]] of [
+    [101, 85],
+    [20, 52],
+    [102, 70],
+    [3, 71],
+  ].entries()) {
     const actor = index % 2 === 0 ? 21 : 22
     const view = await agreements.get(mateId, actor)
     const action = view.legalActions.find((value) => {
-      const command = value as { kind?: string; turn?: { move?: { from: number; to: number } } }
-      return command.kind === 'turn' && command.turn?.move?.from === from && command.turn?.move?.to === to
+      const command = value as {
+        kind?: string
+        turn?: { move?: { from: number; to: number } }
+      }
+      return (
+        command.kind === 'turn' &&
+        command.turn?.move?.from === from &&
+        command.turn?.move?.to === to
+      )
     })
     assert.ok(action)
     await agreements.command(mateId, actor, {
@@ -536,7 +548,10 @@ async function verify() {
     receipt: 'online:' + mateId,
     metrics: ['online-match-completed', 'online-checkmate'],
   })
-  assert.deepEqual(onlineChaosQuestCredit(terminalMatch, 21, resolve)?.metrics, ['online-match-completed'])
+  assert.deepEqual(
+    onlineChaosQuestCredit(terminalMatch, 21, resolve)?.metrics,
+    ['online-match-completed'],
+  )
   assert.equal(onlineChaosQuestCredit(terminalMatch, 23, resolve), null)
   console.log(
     'Checkmate Chaos online drafts: invite, private picks, CAS, replay, battle and CPU.',

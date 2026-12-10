@@ -145,7 +145,8 @@
       </div>
       <p class="text-xs opacity-70">
         Daily quests reset at midnight Pacific; weekly quests reset Monday.
-        Progress counts verified collection transactions and completed online battles.
+        Progress counts verified collection transactions and completed online
+        battles.
       </p>
       <div
         class="kr-scroll grid min-h-0 flex-1 content-start gap-2 overflow-y-auto"

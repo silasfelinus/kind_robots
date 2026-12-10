@@ -30,8 +30,7 @@ export function onlineChaosQuestCredit(
     kind?: string
     winner?: number
   } | null
-  if (!result || !['checkmate', 'draw'].includes(result.kind ?? ''))
-    return null
+  if (!result || !['checkmate', 'draw'].includes(result.kind ?? '')) return null
   const turns = match.record.events.filter(
     (event) => (event.command as { kind?: string } | null)?.kind === 'turn',
   )

@@ -541,17 +541,46 @@ async function verifyOnlineCredit() {
   assert.equal(race.filter(Boolean).length, 1)
   const account = await loadCollection(table, user)
   const view = collectionView(account, now)
-  assert.equal(view.quests.find((row) => row.quest.id === 'ever-online-mate')?.complete, true)
-  assert.equal(view.quests.find((row) => row.quest.id === 'ever-online-five')?.progress, 1)
+  assert.equal(
+    view.quests.find((row) => row.quest.id === 'ever-online-mate')?.complete,
+    true,
+  )
+  assert.equal(
+    view.quests.find((row) => row.quest.id === 'ever-online-five')?.progress,
+    1,
+  )
   assert.equal(view.state.coins, 100)
   assert.equal(view.state.revision, 1)
-  const reward = await executeCollectionCommand(table, user, parseCollectionRequest({
-    requestId: 'online-reward',
-    expectedRevision: 1,
-    command: { kind: 'claim-quest', questId: 'ever-online-mate', period: 'evergreen' },
-  }), () => 0, now)
+  const reward = await executeCollectionCommand(
+    table,
+    user,
+    parseCollectionRequest({
+      requestId: 'online-reward',
+      expectedRevision: 1,
+      command: {
+        kind: 'claim-quest',
+        questId: 'ever-online-mate',
+        period: 'evergreen',
+      },
+    }),
+    () => 0,
+    now,
+  )
   assert.equal(reward.state.coins, 140)
-  assert.equal(await creditOnlineChaosQuests(table, user, credit, new Date('2026-12-11T20:00:00Z')), false)
+  assert.equal(
+    await creditOnlineChaosQuests(
+      table,
+      user,
+      credit,
+      new Date('2026-12-11T20:00:00Z'),
+    ),
+    false,
+  )
   assert.equal((await loadCollection(table, user)).state.revision, 2)
-  assert.equal(collectionView(await loadCollection(table, user + 1), now).quests.find((row) => row.quest.id === 'ever-online-mate')?.complete, false)
+  assert.equal(
+    collectionView(await loadCollection(table, user + 1), now).quests.find(
+      (row) => row.quest.id === 'ever-online-mate',
+    )?.complete,
+    false,
+  )
 }

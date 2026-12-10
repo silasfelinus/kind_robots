@@ -107,7 +107,11 @@ const store: OnlineMatchStore = {
         status: match.status,
       },
     })
-    if (result.count === 1 && match.status === 'finished' && match.game.startsWith('checkmate-chaos-')) {
+    if (
+      result.count === 1 &&
+      match.status === 'finished' &&
+      match.game.startsWith('checkmate-chaos-')
+    ) {
       await recordFinishedChaosMatch(match)
     }
     return result.count === 1
@@ -150,7 +154,11 @@ async function recordFinishedChaosMatch(match: OnlineMatch, onlyUser?: number) {
     try {
       const credit = onlineChaosQuestCredit(match, seat.userId, resolve)
       if (credit)
-        await creditOnlineChaosQuests(prisma.arcadeCabinetSave, seat.userId, credit)
+        await creditOnlineChaosQuests(
+          prisma.arcadeCabinetSave,
+          seat.userId,
+          credit,
+        )
     } catch {
       // The match already committed; collection load retries missed credit.
       console.warn('[checkmate-chaos] match quest credit deferred')
@@ -171,7 +179,10 @@ export async function reconcileOnlineChaosQuests(userId: number) {
       take: 100,
     })
     for (const row of rows) {
-      await recordFinishedChaosMatch(JSON.parse(row.payload) as OnlineMatch, userId)
+      await recordFinishedChaosMatch(
+        JSON.parse(row.payload) as OnlineMatch,
+        userId,
+      )
     }
   } catch {
     console.warn('[checkmate-chaos] quest reconciliation deferred')

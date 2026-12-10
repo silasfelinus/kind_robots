@@ -75,7 +75,8 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
     {
       id: 'ever-online-five',
       title: 'Across the Board',
-      description: 'Complete five online battles by checkmate or a played-out draw.',
+      description:
+        'Complete five online battles by checkmate or a played-out draw.',
       metric: 'online-match-completed',
       target: 5,
       stars: 8,

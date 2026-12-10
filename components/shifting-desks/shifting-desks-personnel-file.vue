@@ -76,8 +76,8 @@
           >
             <shifting-desks-art
               v-if="ceremonyAward.art"
-              class="size-14 shrink-0 rounded-md border-2 border-amber-300/80 sm:size-16"
-              frame="h-full w-full"
+              class="shrink-0 rounded-md border-2 border-amber-300/80"
+              frame="size-14 sm:size-16"
               position="object-center"
               :src="ceremonyAward.art"
               :alt="`${ceremonyAward.title} badge`"

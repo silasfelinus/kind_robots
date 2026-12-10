@@ -13,8 +13,7 @@ export async function enqueueLanguageModel(value: unknown, userId: number) {
       message: error instanceof Error ? error.message : 'Invalid manifest.',
     })
   }
-  const identity =
-    manifest.kind === 'ollama' ? manifest.tag : manifest.digest
+  const identity = manifest.kind === 'ollama' ? manifest.tag : manifest.digest
   const key = `${manifest.kind}:${createHash('sha256').update(identity).digest('hex')}`
   const serialized = JSON.stringify(manifest)
   const existing = await prisma.downloadRequest.findUnique({

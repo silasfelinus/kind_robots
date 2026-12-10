@@ -479,7 +479,7 @@ const bellGallery: Act = {
   checkpoints: [40, 1190, 2400, 3370, 4340, 5250, 6160],
   secrets: [{ id: 's5a2-clapper', x: 1685, y: 82, name: 'A CRACKED CLAPPER' }],
   ambient: ['crow'],
-  seconds: 390,
+  seconds: 360,
   intro: [
     'THE TOWER IS HOLLOW, HUNG WITH',
     'BELLS THAT SWING WITH NO WIND.',
@@ -697,7 +697,7 @@ const belfry: Act = {
   checkpoints: [40, 1440, 2400, 3550, 4700, 5860, 6580, 7300],
   secrets: [{ id: 's5a3-bell-order', x: 3283, y: 44, name: 'THE BELL ORDER' }],
   ambient: ['crow'],
-  seconds: 420,
+  seconds: 360,
   boss: 'heretic',
   intro: [
     'THE BELFRY. EVERY STONE SHAKES',

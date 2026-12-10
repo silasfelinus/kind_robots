@@ -259,9 +259,16 @@ export function simulateV6(
     const cards = player.deck!
     sawFront ||= state.monsters.length > 0 || state.rooms.length > 0
     sawRewardChoice ||= !!player.magicOffer?.length
-    sawAffordableBlockedByCap ||= deckSize(cards) >= V6_DECK_CAP &&
-      state.monsters.some((target) =>
-        cards.attack >= target.hp + (state.monsterClaims?.[target.id] && state.monsterClaims[target.id] !== actor ? 2 : 0),
+    sawAffordableBlockedByCap ||=
+      deckSize(cards) >= V6_DECK_CAP &&
+      state.monsters.some(
+        (target) =>
+          cards.attack >=
+          target.hp +
+            (state.monsterClaims?.[target.id] &&
+            state.monsterClaims[target.id] !== actor
+              ? 2
+              : 0),
       )
     // Maximum offered choices across this turn, not an inflated count of
     // every intermediate action. Exclude routine play/end/draft commands.
@@ -347,7 +354,14 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
   ) as Record<Playstyle, { wins: number; matches: number; renown: number }>
   const deadReasons = { deckCap: 0, resources: 0, noFront: 0, rewardChoice: 0 }
   const actionCounts: Partial<Record<DelveCommand['type'], number>> = {}
-  const pairings: { styles: Playstyle[]; matches: number; wins: number[]; kingRate: number; deadFightRate: number; meanMarginRatio: number }[] = []
+  const pairings: {
+    styles: Playstyle[]
+    matches: number
+    wins: number[]
+    kingRate: number
+    deadFightRate: number
+    meanMarginRatio: number
+  }[] = []
   let matches = 0,
     leadChanges = 0,
     king = 0,
@@ -365,7 +379,10 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
     for (let b = a + 1; b < STYLES.length; b++) {
       const pairStyles = [STYLES[a]!, STYLES[b]!]
       const pairWins = [0, 0]
-      let pairKing = 0, pairTurns = 0, pairDead = 0, pairMargins = 0
+      let pairKing = 0,
+        pairTurns = 0,
+        pairDead = 0,
+        pairMargins = 0
       for (let n = 0; n < perPair; n++) {
         const names =
           n % 2 ? [STYLES[b]!, STYLES[a]!] : [STYLES[a]!, STYLES[b]!]
@@ -377,8 +394,15 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
         leadChanges += result.leadChanges
         turns += result.turns
         deadFights += result.deadFights
-        for (const key of Object.keys(deadReasons) as (keyof typeof deadReasons)[]) deadReasons[key] += result.deadReasons[key]
-        for (const key of Object.keys(result.actionCounts) as DelveCommand['type'][]) actionCounts[key] = (actionCounts[key] ?? 0) + (result.actionCounts[key] ?? 0)
+        for (const key of Object.keys(
+          deadReasons,
+        ) as (keyof typeof deadReasons)[])
+          deadReasons[key] += result.deadReasons[key]
+        for (const key of Object.keys(
+          result.actionCounts,
+        ) as DelveCommand['type'][])
+          actionCounts[key] =
+            (actionCounts[key] ?? 0) + (result.actionCounts[key] ?? 0)
         pairKing += Number(result.king)
         pairTurns += result.turns
         pairDead += result.deadFights
@@ -404,7 +428,14 @@ export function runV6Playtest(format: CrewFormat, perPair: number) {
           row.renown += result.scores.find((score) => score.id === id)!.score
         })
       }
-      pairings.push({ styles: pairStyles, matches: perPair, wins: pairWins, kingRate: average(pairKing, perPair), deadFightRate: average(pairDead, pairTurns), meanMarginRatio: average(pairMargins, perPair) })
+      pairings.push({
+        styles: pairStyles,
+        matches: perPair,
+        wins: pairWins,
+        kingRate: average(pairKing, perPair),
+        deadFightRate: average(pairDead, pairTurns),
+        meanMarginRatio: average(pairMargins, perPair),
+      })
     }
   }
   const styles = STYLES.map((style) => ({

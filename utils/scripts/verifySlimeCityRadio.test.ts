@@ -119,6 +119,32 @@ assert.ok(
   ledgerSegments.some((seed) => seed.slug === 'seg-ledger-confessional'),
 )
 
+const undertowSongs = songs.filter((seed) => seed.station === 'dead-air')
+const undertowSegments = segments.filter((seed) => seed.station === 'dead-air')
+assert.ok(undertowSongs.length >= 8)
+assert.ok(undertowSegments.length >= 4)
+assert.ok(new Set(undertowSegments.map((seed) => seed.segmentType)).size >= 3)
+for (const slug of [
+  'song-we-already-saw-you',
+  'song-the-frequency-for-falling',
+  'song-undertow-rain-in-the-receiver',
+  'song-undertow-a-room-for-the-echo',
+  'song-undertow-the-lanterns-underwater',
+  'song-undertow-the-moon-has-no-address',
+  'song-undertow-weather-in-the-walls',
+  'song-undertow-goodnight-long-drain',
+]) {
+  assert.ok(undertowSongs.some((seed) => seed.slug === slug))
+}
+for (const slug of [
+  'seg-psa-we-already-heard-you',
+  'seg-undertow-lost-and-found',
+  'seg-undertow-underground-weather',
+  'seg-undertow-midnight-ident',
+]) {
+  assert.ok(undertowSegments.some((seed) => seed.slug === slug))
+}
+
 const slugs = new Set<string>()
 for (const seed of RADIO_SEEDS) {
   assert.ok(!slugs.has(seed.slug), `duplicate slug ${seed.slug}`)

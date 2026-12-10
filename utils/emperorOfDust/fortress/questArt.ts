@@ -102,6 +102,7 @@ export const QUEST_ART: readonly string[] = [
   'q-d12-mirefen-cellars',
   'q-d12-mirefen-cellars-success',
   'q-d12-mirefen-cellars-failure',
+  'q-d12-cistern-crack-success',
   'q-d13-water-engine',
   'q-d13-water-engine-success',
   'q-d13-water-engine-failure',

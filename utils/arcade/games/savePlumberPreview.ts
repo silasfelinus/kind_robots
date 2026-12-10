@@ -3798,6 +3798,10 @@ export class PlumberRun implements ArcadeGameInstance {
    * The parade rolls east with the forced scroll until it has arrived; the
    * platform pass moves each float so she rides along with it.
    */
+  private get paradeReversing(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.paradeReversal
+  }
+
   private rollParade() {
     const parade = this.paradeDef
     if (!parade || !this.paradeFloats.length || this.autopilot) return
@@ -3810,9 +3814,12 @@ export class PlumberRun implements ArcadeGameInstance {
       this.sound.play('blip')
     }
     if (!this.paradeRolling) return
-    this.paradeRolled = Math.min(
-      parade.travel * TILE,
-      this.paradeRolled + parade.speed,
+    this.paradeRolled = Math.max(
+      0,
+      Math.min(
+        parade.travel * TILE,
+        this.paradeRolled + (this.paradeReversing ? -1 : 1) * parade.speed,
+      ),
     )
   }
 
@@ -4901,6 +4908,25 @@ export class PlumberRun implements ArcadeGameInstance {
     const rail = this.autoScroll
     if (!rail || this.scrollFinished || this.locked || this.activePipeRoom)
       return
+    if (this.paradeReversing) {
+      const end = Math.max(0, rail.from * TILE - W / 2)
+      this.scrollRail = Math.max(
+        end,
+        (this.scrollRail ?? this.camera) - rail.speed,
+      )
+      const distance = this.scrollRail + W - this.hero.x
+      if (distance < 72 && !this.scrollWarned) {
+        this.scrollWarned = true
+        this.sound.play('warn')
+      } else if (distance > 96) this.scrollWarned = false
+      if (distance + HALF < 0) return this.die()
+      if (this.scrollRail <= end && this.hero.x <= rail.from * TILE) {
+        this.camera = this.scrollRail
+        this.scrollRail = null
+        this.scrollFinished = true
+      }
+      return
+    }
     if (this.scrollRail === null) {
       if (this.hero.x >= rail.to * TILE) {
         this.scrollFinished = true
@@ -4983,7 +5009,15 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Move the heroine with her current hitbox (shorter while ducking). */
   private heroMoveX(dx: number): boolean {
-    if (this.scrollRail !== null && this.autoScroll && dx > 0) {
+    if (this.scrollRail !== null && this.autoScroll && this.paradeReversing) {
+      if (dx < 0) {
+        const edge = Math.max(
+          this.scrollRail + HALF + 12,
+          this.autoScroll.from * TILE,
+        )
+        dx = Math.max(dx, Math.min(0, edge - this.hero.x))
+      }
+    } else if (this.scrollRail !== null && this.autoScroll && dx > 0) {
       const edge = Math.min(
         this.scrollRail + W - HALF - 12,
         this.autoScroll.to * TILE,
@@ -7039,6 +7073,23 @@ export class PlumberRun implements ArcadeGameInstance {
       this.sound.play('warn')
       return true
     }
+    if (wild.paradeReversal) {
+      const parade = this.paradeDef
+      if (
+        !parade ||
+        !this.autoScroll ||
+        !this.scrollFinished ||
+        this.paradeRolled < parade.travel * TILE
+      ) {
+        this.sound.play('warn')
+        return true
+      }
+      this.scrollFinished = false
+      this.scrollWarned = false
+      this.scrollRail = Math.max(0, this.hero.x - W / 2)
+      this.cameraLead = 0
+      this.paradeRolling = true
+    }
     this.wildwaterActive = true
     if (wild.spin) {
       this.turnGreenhouse(1)
@@ -7503,6 +7554,12 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    if (this.paradeReversing) {
+      this.scrollRail = null
+      this.scrollFinished = false
+      this.scrollWarned = false
+      this.paradeRolling = false
+    }
     if (this.greenhouseTurned) {
       const inside = this.turnGreenhouse(-1)
       if (inside && this.mode === 'play')
@@ -7675,6 +7732,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private collectWildPearl() {
     const wild = this.wildwater
     if (!wild || !this.wildwaterActive) return
+    if (wild.paradeReversal && this.paradeRolled > 0) return
     if (wild.ceilingLoop && !this.ceilingLoopComplete) return
     if (wild.assembly && !this.assemblyReady) return
     if (wild.harvestWind && !this.harvestBounces) return
@@ -12507,12 +12565,20 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillStyle = this.scrollWarned
       ? 'rgba(167, 38, 40, 0.92)'
       : 'rgba(28, 63, 82, 0.82)'
-    g.fillRect(0, 24, 12, H - 24)
-    g.fillRect(8, H - 29, 126, 21)
+    const reverse = this.paradeReversing
+    g.fillRect(reverse ? W - 12 : 0, 24, 12, H - 24)
+    g.fillRect(reverse ? W - 134 : 8, H - 29, 126, 21)
     g.fillStyle = '#fff4d5'
     g.font = 'bold 11px system-ui'
-    g.textAlign = 'left'
-    g.fillText(this.scrollWarned ? '» MOVE RIGHT!' : '» KEEP PACE', 15, H - 15)
+    g.textAlign = reverse ? 'right' : 'left'
+    const message = reverse
+      ? this.scrollWarned
+        ? 'MOVE LEFT! «'
+        : 'KEEP PACE «'
+      : this.scrollWarned
+        ? '» MOVE RIGHT!'
+        : '» KEEP PACE'
+    g.fillText(message, reverse ? W - 15 : 15, H - 15)
   }
 
   private renderMirrorHall(g: CanvasRenderingContext2D) {

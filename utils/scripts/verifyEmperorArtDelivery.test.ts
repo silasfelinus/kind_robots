@@ -95,17 +95,16 @@ assert.deepEqual(questArtCandidates('r-verge-scouts', 'failure'), [
 assert.deepEqual(questArtCandidates('q-d42-cave-forage', 'failure'), [
   '/emperor-of-dust/quests/q-d42-cave-forage-failure.webp',
 ])
-// 2026-12-10 PT (t-077): the cistern-crack success keeper ships statically.
-assert.deepEqual(questArtCandidates('q-d12-cistern-crack', 'success'), [
-  '/emperor-of-dust/quests/q-d12-cistern-crack-success.webp',
-])
-// An outcome with no shipped plate still probes the durable share first.
-assert.deepEqual(questArtCandidates('q-d12-cistern-crack', 'failure'), [
-  '/images/emperor-of-dust/quests/q-d12-cistern-crack-failure.webp',
-])
-assert.deepEqual(questArtCandidates('q-d31-seed-corn', 'success'), [
-  '/images/emperor-of-dust/quests/q-d31-seed-corn-success.webp',
-])
+// 2026-12-10 PT (t-077): all three cistern-crack and seed-corn plates ship
+// statically (REDO-1, REDO-2 and REDO-3 keepers).
+for (const quest of ['q-d12-cistern-crack', 'q-d31-seed-corn']) {
+  for (const variant of ['notice', 'success', 'failure'] as const) {
+    const suffix = variant === 'notice' ? '' : `-${variant}`
+    assert.deepEqual(questArtCandidates(quest, variant), [
+      `/emperor-of-dust/quests/${quest}${suffix}.webp`,
+    ])
+  }
+}
 assert.deepEqual(questArtCandidates('r-deserter', 'failure'), [
   '/emperor-of-dust/quests/r-deserter-failure.webp',
 ])

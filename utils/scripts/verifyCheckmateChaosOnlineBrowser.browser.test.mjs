@@ -634,8 +634,8 @@ try {
             .getByTestId('chaos-peer-presence')
             .getByText('Opponent not seen recently')
             .waitFor({ timeout: 10000 })
-          if (liveMode === 'classic' || liveMode === '960')
-            await move('e2', 'e4')
+          if (liveMode === 'classic') await move('f2', 'f3')
+          else if (liveMode === '960') await move('e2', 'e4')
           else {
             // Submit a legal played-card command through the real service while
             // the other browser is disconnected. Race an exact retry against
@@ -706,7 +706,10 @@ try {
               afterWhite.board.match.hand,
               afterBlack.board.match.hand,
             )
-          const [from, to] = await page.evaluate(() => window.__nextMove(22))
+          const [from, to] =
+            liveMode === 'classic'
+              ? ['e7', 'e5']
+              : await page.evaluate(() => window.__nextMove(22))
           await peer
             .getByRole('button', { name: new RegExp('^' + from + ' ') })
             .click()
@@ -733,19 +736,71 @@ try {
             (await page.evaluate(() => window.__readMatch(21))).revision,
             2,
           )
-          await peer.getByRole('button', { name: 'Offer draw' }).click()
-          await page.getByRole('button', { name: 'Accept draw' }).click()
-          await peer
-            .getByText('Draw · agreement', { exact: true })
-            .waitFor({ timeout: 10000 })
-          await page.getByText('Draw · agreement', { exact: true }).waitFor()
+          if (liveMode === 'classic') {
+            // Complete Fool's Mate after the lost-reply/reconnect sequence.
+            await move('g2', 'g4')
+            await peer
+              .getByText('Black · Your turn', { exact: true })
+              .waitFor({ timeout: 10000 })
+            const terminalBefore = await page.evaluate(
+              () =>
+                window.__notices.filter((notice) => notice.kind === 'finished')
+                  .length,
+            )
+            await peer.getByRole('button', { name: /^d8 / }).click()
+            await peer.getByRole('button', { name: /^h4 / }).click()
+            await peer.getByRole('button', { name: 'Confirm d8 → h4' }).click()
+            await peer.getByText('Victory!', { exact: true }).waitFor()
+            await page
+              .getByText('Defeat', { exact: true })
+              .waitFor({ timeout: 10000 })
+            for (const actor of [21, 22]) {
+              const final = await page.evaluate(
+                (id) => window.__readMatch(id),
+                actor,
+              )
+              assert.equal(final.status, 'finished')
+              assert.equal(final.revision, 4)
+              assert.deepEqual(final.result, { kind: 'checkmate', winner: -1 })
+              assert.equal(final.legalActions.length, 0)
+            }
+            assert.equal(await peer.locator('.board button').count(), 0)
+            assert.equal(await page.locator('.board button').count(), 0)
+            await peer.reload()
+            await peer.getByText('Victory!', { exact: true }).waitFor()
+            await peer.getByRole('button', { name: 'Rematch' }).waitFor()
+            const terminalNotices = await page.evaluate(() =>
+              window.__notices.filter((notice) => notice.kind === 'finished'),
+            )
+            assert.equal(terminalNotices.length, terminalBefore + 1)
+            assert.equal(terminalNotices.at(-1).userId, 21)
+            await page.screenshot({
+              path: path.join(
+                out,
+                width + 'x' + height + '-classic-checkmate.png',
+              ),
+            })
+            console.log(
+              width +
+                'x' +
+                height +
+                ': independent live checkmate, terminal reload and notification passed',
+            )
+          } else {
+            await peer.getByRole('button', { name: 'Offer draw' }).click()
+            await page.getByRole('button', { name: 'Accept draw' }).click()
+            await peer
+              .getByText('Draw · agreement', { exact: true })
+              .waitFor({ timeout: 10000 })
+            await page.getByText('Draw · agreement', { exact: true }).waitFor()
+          }
           console.log(
             width +
               'x' +
               height +
               ': independent live ' +
               liveMode +
-              ' browsers, mirrored board, reconnect, terminal draw and card-race acceptance where applicable',
+              ' browsers, mirrored board, reconnect, terminal outcome and card-race acceptance where applicable',
           )
         } finally {
           await peerContext.close()
@@ -762,6 +817,7 @@ try {
         drawAgreement: true,
         notificationRecipients: true,
         independentLiveBrowsers: true,
+        liveCheckmate: true,
         lostCommittedReplyRecovery: true,
       })
       console.log(

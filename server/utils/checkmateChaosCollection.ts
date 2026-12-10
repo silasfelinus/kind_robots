@@ -1,4 +1,16 @@
 import { randomInt } from 'node:crypto'
+import { CHECKMATE_CHAOS_QUESTS } from '../../utils/quests/books/checkmateChaos'
+import {
+  claimQuest,
+  readQuestState,
+  recordQuestMetric,
+} from '../../utils/quests/engine'
+import type { QuestState } from '../../utils/quests/types'
+import {
+  collectionQuestBoard,
+  collectionQuestId,
+  collectionQuestPeriod,
+} from '../../utils/checkmateChaos/collectionQuests'
 import {
   claimCollectionAward,
   collectionAward,
@@ -26,6 +38,7 @@ const MAX_RECEIPTS = 128
 
 export type CollectionCommand =
   | { kind: 'open' }
+  | { kind: 'claim-quest'; questId: string; period: string }
   | { kind: 'claim-award'; awardId: CollectionAwardId }
   | { kind: 'sell'; cardId: string; count: number }
   | { kind: 'save-deck'; deckId: string; cards: string[] }
@@ -44,6 +57,7 @@ type AccountCollection = {
   decks: Record<string, string[]>
   receipts: Receipt[]
   claimedAwards: CollectionAwardId[]
+  quests?: QuestState
 }
 
 function invalid(message: string): never {
@@ -92,6 +106,15 @@ export function parseCollectionRequest(body: unknown): {
   switch (cmd.kind) {
     case 'open':
       command = { kind: 'open' }
+      break
+    case 'claim-quest':
+      if (!collectionQuestId(cmd.questId) || !collectionQuestPeriod(cmd.period))
+        return invalid('Unknown quest or period')
+      command = {
+        kind: 'claim-quest',
+        questId: cmd.questId,
+        period: cmd.period,
+      }
       break
     case 'claim-award': {
       const award = collectionAward(cmd.awardId)
@@ -186,11 +209,12 @@ export async function loadCollection(table: AccountSaveTable, userId: number) {
   return decode(row.payload, row.revision)
 }
 
-export function collectionView(account: AccountCollection) {
+export function collectionView(account: AccountCollection, now = new Date()) {
   return {
     state: account.state,
     decks: account.decks,
     claimedAwards: account.claimedAwards,
+    quests: collectionQuestBoard(readQuestState(account.quests, now), now),
   }
 }
 
@@ -199,17 +223,19 @@ export async function executeCollectionCommand(
   userId: number,
   input: ReturnType<typeof parseCollectionRequest>,
   roll: Roll = randomInt,
+  now = new Date(),
 ) {
   const account = await loadCollection(table, userId)
   const fingerprint = JSON.stringify(input.command)
   const previous = account.receipts.find((r) => r.requestId === input.requestId)
   if (previous) {
     if (previous.fingerprint !== fingerprint) return conflict()
-    return { ...collectionView(account), receipt: previous }
+    return { ...collectionView(account, now), receipt: previous }
   }
   if (account.state.revision !== input.expectedRevision) return conflict()
   const cmd = input.command
   let state = account.state
+  let quests = readQuestState(account.quests, now)
   let claimedAwards = account.claimedAwards
   let decks = { ...account.decks }
   const receipt: Receipt = { requestId: input.requestId, fingerprint }
@@ -219,6 +245,13 @@ export async function executeCollectionCommand(
       state = result.state
       receipt.cards = result.cards
       receipt.newCards = result.newCards
+      quests = recordQuestMetric(quests, 'booster-opened', 1, now)
+      quests = recordQuestMetric(
+        quests,
+        'card-discovered',
+        result.newCards.filter(Boolean).length,
+        now,
+      )
     } else if (cmd.kind === 'claim-award') {
       const result = claimCollectionAward(
         state,
@@ -229,6 +262,28 @@ export async function executeCollectionCommand(
       state = result.state
       claimedAwards = result.claimed
       receipt.coins = result.coins
+      quests = recordQuestMetric(quests, 'award-claimed', 1, now)
+    } else if (cmd.kind === 'claim-quest') {
+      const row = collectionQuestBoard(quests, now).find(
+        (entry) =>
+          entry.quest.id === cmd.questId && entry.period === cmd.period,
+      )
+      if (!row || !row.complete || row.claimed)
+        return invalid('Quest unavailable')
+      const result = claimQuest(
+        CHECKMATE_CHAOS_QUESTS,
+        quests,
+        cmd.questId,
+        now,
+      )
+      if (!result.stars) return invalid('Quest unavailable')
+      const coins = state.coins + row.coins
+      const revision = state.revision + 1
+      if (!Number.isSafeInteger(coins) || !Number.isSafeInteger(revision))
+        return invalid('Invalid quest balance')
+      quests = result.state
+      state = { ...state, coins, revision }
+      receipt.coins = row.coins
     } else if (cmd.kind === 'sell') {
       const result = sellCopies(
         state,
@@ -238,6 +293,7 @@ export async function executeCollectionCommand(
       )
       state = result.state
       receipt.coins = result.coins
+      quests = recordQuestMetric(quests, 'duplicate-sold', cmd.count, now)
     } else if (cmd.kind === 'save-deck') {
       if (
         !ownsLegalDeck(state, cmd.cards) ||
@@ -263,6 +319,7 @@ export async function executeCollectionCommand(
     state,
     decks,
     claimedAwards,
+    quests,
     receipts: [...account.receipts, receipt].slice(-MAX_RECEIPTS),
   }
   const written = await writeAccountSave(
@@ -276,9 +333,9 @@ export async function executeCollectionCommand(
     const latest = await loadCollection(table, userId)
     const replay = latest.receipts.find((r) => r.requestId === input.requestId)
     if (replay?.fingerprint === fingerprint) {
-      return { ...collectionView(latest), receipt: replay }
+      return { ...collectionView(latest, now), receipt: replay }
     }
     return conflict()
   }
-  return { ...collectionView(next), receipt }
+  return { ...collectionView(next, now), receipt }
 }

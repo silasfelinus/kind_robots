@@ -25,10 +25,13 @@ import {
 import { ownsLegalDeck } from '~/utils/checkmateChaos/collection'
 import type { CollectionAwardId } from '~/utils/checkmateChaos/collectionAwards'
 
+import type { CollectionQuestRow } from '~/utils/checkmateChaos/collectionQuests'
+
 type Snapshot = {
   state: CollectionState
   decks: Record<string, string[]>
   claimedAwards: CollectionAwardId[]
+  quests?: CollectionQuestRow[]
 }
 type Reply = Snapshot & {
   receipt: {
@@ -165,6 +168,7 @@ export const useCheckmateChaosCollectionStore = defineStore(
             state: response.data.state,
             decks: response.data.decks,
             claimedAwards: response.data.claimedAwards,
+            quests: response.data.quests,
           }
           if (request.command.kind === 'open') {
             revealed.value = response.data.receipt.cards ?? []
@@ -174,7 +178,8 @@ export const useCheckmateChaosCollectionStore = defineStore(
           message.value =
             request.command.kind === 'open'
               ? 'Booster opened.'
-              : request.command.kind === 'claim-award'
+              : request.command.kind === 'claim-award' ||
+                  request.command.kind === 'claim-quest'
                 ? 'Award claimed: +' +
                   (response.data.receipt.coins ?? 0) +
                   ' coins.'

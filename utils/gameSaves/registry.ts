@@ -20,6 +20,7 @@ import { ORIGIN_GATES_KEY } from '../cometAcademy/originGates'
 import { questStorageKey } from '../quests/registry'
 import { MEMORY_PROGRESS_KEYS } from '../memoryDungeon/resetProgress'
 import { SOLO_RUN_SAVE_KEY } from '../checkmateChaos/rogueliteSave'
+import { SCRAPBOOK_KEY } from '../checkmateChaos/scrapbook'
 
 export type GameSaveSpec = {
   /** Conductor project slug; also the route parameter. */
@@ -41,6 +42,7 @@ const specs: GameSaveSpec[] = [
     title: 'Checkmate Chaos',
     keys: [
       SOLO_RUN_SAVE_KEY,
+      SCRAPBOOK_KEY,
       questStorageKey('checkmate-chaos'),
       'kr-checkmate-local-chess-v1',
       'kr-checkmate-local-cards-v1',

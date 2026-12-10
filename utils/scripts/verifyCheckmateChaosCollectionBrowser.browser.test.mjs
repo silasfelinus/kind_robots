@@ -296,6 +296,44 @@ try {
         'booster-beginner',
       ])
       assert.equal(await firstAward.getByRole('button').isDisabled(), true)
+      await page.getByRole('button', { name: 'Quests', exact: true }).click()
+      const quests = page.getByTestId('chaos-quests')
+      await quests.waitFor()
+      assert.equal(await quests.locator('article').count(), 3)
+      // Pin the claimable quest by index: a has-enabled-button filter would
+      // re-resolve to a different article once the claim disables it.
+      const questArticles = quests.locator('article')
+      let dailyIndex = -1
+      for (let i = 0; i < (await questArticles.count()); i++) {
+        if (
+          (await questArticles
+            .nth(i)
+            .locator('button:not([disabled])')
+            .count()) > 0
+        ) {
+          dailyIndex = i
+          break
+        }
+      }
+      assert.notEqual(dailyIndex, -1, 'expected a claimable daily quest')
+      const daily = questArticles.nth(dailyIndex)
+      const rewardButton = daily.getByRole('button', { name: /\+\d+ coins/ })
+      const rewardMatch = (await rewardButton.innerText()).match(/\d+/)
+      assert.ok(rewardMatch, 'quest reward button should show a coin amount')
+      const reward = Number(rewardMatch?.[0] ?? Number.NaN)
+      const beforeQuest = await loadCollection(table, 21)
+      await rewardButton.click()
+      await daily
+        .getByRole('button', { name: 'Claimed', exact: true })
+        .waitFor()
+      assert.equal(
+        (await loadCollection(table, 21)).state.coins,
+        beforeQuest.state.coins + reward,
+      )
+      await quests.getByRole('button', { name: /^weekly$/i }).click()
+      assert.equal(await quests.locator('article').count(), 3)
+      await quests.getByRole('button', { name: /^evergreen$/i }).click()
+      assert.equal(await quests.locator('article').count(), 5)
       await page.getByRole('button', { name: 'Packs', exact: true }).click()
       assert.equal(await reveal.locator('article').count(), 5)
       await page.evaluate(() => window.__switch(22))

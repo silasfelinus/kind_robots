@@ -1,4 +1,5 @@
 import { decodeLocal, localMatchKey } from './localMatchSave'
+import { SCRAPBOOK_KEY, scrapbookDeviceKey, readScrapbook } from './scrapbook'
 import {
   decodeStoryCheckpoint,
   encodeStoryCheckpoint,
@@ -23,6 +24,7 @@ const KEYS = [
   LOCAL_CARDS_ACCOUNT_KEY,
   CHAOS_SETTINGS_KEY,
   STORY_SAVE_KEY,
+  SCRAPBOOK_KEY,
 ] as const
 export type ProgressData = Record<string, string>
 
@@ -34,6 +36,7 @@ function deviceKeys(account: number) {
     localMatchKey(account, 'cards'),
     settingsDeviceKey(account),
     storyDeviceKey(account),
+    scrapbookDeviceKey(account),
   ]
 }
 
@@ -46,6 +49,8 @@ export function accountProgress(data: ProgressData): ProgressData {
       const settings = JSON.parse(raw)
       if (settings?.version !== 1) throw Error('Unsupported settings')
       result[key] = JSON.stringify(parseChaosSettings(settings))
+    } else if (key === SCRAPBOOK_KEY) {
+      result[key] = JSON.stringify(readScrapbook(raw))
     } else if (key === STORY_SAVE_KEY) {
       result[key] = encodeStoryCheckpoint(decodeStoryCheckpoint(raw))
     } else {

@@ -244,7 +244,7 @@ function encounterGuard(state: DelveState, id: string) {
 function roomGold(state: DelveState, id: string, cards: DeckState) {
   return state.accessTuning
     ? Math.max(0, encounterGuard(state, id) - cards.guard) *
-      (state.resourceTuning ? 1 : 2)
+        (state.resourceTuning ? 1 : 2)
     : 0
 }
 function marketCost(state: DelveState, player: Player, id: string) {
@@ -1199,7 +1199,9 @@ function playerView(state: DelveState, actor: string) {
       ...monster(entry.id),
       hp: fightStrength(state, entry, actor),
       guardPerMissingAttack: state.tacticsTuning
-        ? state.resourceTuning ? 1 : 2
+        ? state.resourceTuning
+          ? 1
+          : 2
         : 0,
       claimedBy: state.monsterClaims?.[entry.id] ?? null,
       ...(state.trophies
@@ -1217,8 +1219,10 @@ function playerView(state: DelveState, actor: string) {
             id,
             guard: encounterGuard(state, id),
             goldPerMissingGuard: state.accessTuning
-          ? state.resourceTuning ? 1 : 2
-          : 0,
+              ? state.resourceTuning
+                ? 1
+                : 2
+              : 0,
             loot: encounter.gold,
             xp: 0,
             heal: 0,

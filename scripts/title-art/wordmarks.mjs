@@ -112,6 +112,7 @@ export const WORDMARKS = [
   w('admin/project-progress', 'studioGreen', 'Project', { sub: 'Progress' }),
   w('admin/resources', 'studioTeal', 'Resources'),
   w('admin/scene-animator', 'film', 'Scene Animator'),
+  w('admin/serendipity', 'butterfly', 'Serendipity'),
   w('admin/site-stats', 'studioGreen', 'Site Stats'),
   w('admin/slime-city-radio', 'slime', 'Radio', { kicker: 'Slime City' }),
   w('admin/slime-city-review', 'slime', 'Card Review', {

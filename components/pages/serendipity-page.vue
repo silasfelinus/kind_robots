@@ -1,11 +1,3 @@
-<!-- /components/pages/serendipity-page.vue -->
-<!--
-  Serendipity — the Kind Robots front end for the Alexa voice surface.
-  It connects to the local serendipity-voice relay, shows the shared message
-  feed, and applies spoken commands to the app. Say "Serendipity, turn
-  butterflies on" to your Echo (or use the simulate box below) and the butterfly
-  animation turns on right here via animationStore + the app-wide fx-region.
--->
 <template>
   <section
     class="kr-surface gap-4 rounded-2xl border border-base-300 bg-(--kr-surface-raised) p-4 md:p-6"
@@ -21,7 +13,7 @@
         <div>
           <p class="text-2xl font-black tracking-tight">Serendipity</p>
           <p class="kr-text-dim-sm">
-            Talk to Kind Robots through your Amazon Echo.
+            Private Windows voice runtime. Echo output is optional.
           </p>
         </div>
       </div>
@@ -56,24 +48,27 @@
     <div class="flex flex-wrap items-end gap-3 kr-panel-tint-compact">
       <label class="flex-1">
         <span class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-1 block">
-          Relay URL
+          Local client credential
         </span>
         <input
-          v-model="relayInput"
+          v-model="credential"
           class="kr-input-sm w-full"
-          placeholder="http://localhost:4173"
-          @change="saveRelay"
+          type="password"
+          autocomplete="off"
+          placeholder="Separate local credential"
+          :disabled="voice.polling"
         />
       </label>
       <p class="kr-text-dim-xs">
-        The serendipity-voice dev server (npm run dev:web).
+        Connect from the Windows runtime machine. The credential is
+        session-only.
       </p>
     </div>
 
     <!-- Simulate an Echo utterance -->
     <div class="kr-panel-tint-compact">
       <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
-        Speak to Serendipity (or simulate)
+        Type a command or use the Windows microphone
       </p>
       <div class="flex flex-wrap gap-2">
         <button
@@ -81,6 +76,7 @@
           :key="phrase"
           class="kr-btn-outline-xs"
           type="button"
+          :disabled="!voice.connected || voice.sending"
           @click="send(phrase)"
         >
           {{ phrase }}
@@ -90,9 +86,15 @@
         <input
           v-model="utterance"
           class="kr-input-sm flex-1"
-          placeholder="Serendipity, turn butterflies on"
+          placeholder="Serendipity: turn butterflies on"
         />
-        <button class="kr-btn-primary-plain" type="submit">Send</button>
+        <button
+          class="kr-btn-primary-plain"
+          type="submit"
+          :disabled="!voice.connected || voice.sending"
+        >
+          Send
+        </button>
       </form>
     </div>
 
@@ -108,7 +110,7 @@
         </div>
         <div class="kr-scroll flex flex-col gap-2 p-3">
           <p v-if="voice.recentMessages.length === 0" class="kr-text-dim-sm-50">
-            Waiting for messages. Connect the relay, then say “Serendipity, turn
+            Waiting for messages. Connect the relay, then say “Serendipity: turn
             butterflies on.”
           </p>
           <div
@@ -198,7 +200,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import {
   useSerendipityVoiceStore,
   type VoiceBusRole,
@@ -210,17 +212,17 @@ const voice = useSerendipityVoiceStore()
 const animationStore = useAnimationStore()
 const themeStore = useThemeStore()
 
-const relayInput = ref(voice.relayBaseUrl)
-const utterance = ref('Serendipity, turn butterflies on')
+const credential = ref('')
+const utterance = ref('Serendipity: turn butterflies on')
 
 const quickPhrases = [
-  'Serendipity, turn butterflies on',
-  'Serendipity, turn butterflies off',
-  'Serendipity, surprise me',
-  'Serendipity, set theme to synthwave',
-  'Serendipity, use the retro theme',
-  'Serendipity, generate art of a robot fox painting a portal',
-  'Serendipity, turn off all animations',
+  'Serendipity: turn butterflies on',
+  'Serendipity: turn butterflies off',
+  'Serendipity: surprise me',
+  'Serendipity: set theme to synthwave',
+  'Serendipity: use the retro theme',
+  'Serendipity: generate art of a robot fox painting a portal',
+  'Serendipity: turn off all animations',
 ]
 
 const activeEffects = computed(() => animationStore.screenEffects)
@@ -234,15 +236,9 @@ function roleClass(role: VoiceBusRole): string {
 
 function toggleConnection(): void {
   if (voice.polling) voice.stop()
-  else voice.start()
-}
-
-function saveRelay(): void {
-  voice.setRelayBaseUrl(relayInput.value)
-  relayInput.value = voice.relayBaseUrl
-  if (voice.polling) {
-    voice.stop()
-    voice.start()
+  else {
+    voice.start(credential.value)
+    credential.value = ''
   }
 }
 
@@ -250,12 +246,8 @@ function send(text: string): void {
   void voice.sendVoiceText(text)
 }
 
-onMounted(() => {
-  voice.start()
-  relayInput.value = voice.relayBaseUrl
-})
-
 onBeforeUnmount(() => {
+  credential.value = ''
   voice.stop()
 })
 </script>

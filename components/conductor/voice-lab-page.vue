@@ -1,6 +1,6 @@
 <!-- /components/conductor/voice-lab-page.vue -->
 <template>
-  <project-front-page class="kr-surface" slug="alexa-integration" :fallback="config">
+  <project-front-page class="kr-surface" slug="serendipity" :fallback="config">
     <template #interactive>
       <section class="flex flex-col gap-4 kr-panel-section">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -23,52 +23,7 @@
           </span>
         </div>
         <p class="kr-text-dim-sm-70">
-          The Serendipity voice runtime
-          (<code>silasfelinus/serendipity-voice</code>) bridges an Alexa skill
-          to Kind Robots through a local relay. Run
-          <code>npm run dev:web</code> in that repo, then try a request below —
-          it exercises the same dispatcher path a real Echo utterance would.
-        </p>
-
-        <form class="flex flex-wrap gap-2" @submit.prevent="tryRequest">
-          <input
-            v-model="tryText"
-            type="text"
-            placeholder="Serendipity: turn butterflies on"
-            class="kr-input-sm min-w-0 flex-1"
-            :disabled="voice.sending"
-          />
-          <button
-            type="submit"
-            class="btn btn-primary btn-sm gap-1.5 rounded-xl"
-            :disabled="!tryText.trim() || voice.sending"
-          >
-            <Icon
-              :name="
-                voice.sending ? 'kind-icon:spinner' : 'kind-icon:microphone'
-              "
-              class="kr-icon-4"
-              :class="{ 'animate-spin': voice.sending }"
-            />
-            {{ voice.sending ? 'Sending…' : 'Try it' }}
-          </button>
-        </form>
-
-        <div
-          v-if="voice.recentMessages.length"
-          class="flex max-h-40 flex-col gap-1 overflow-y-auto kr-panel-tint-sm-50"
-        >
-          <p
-            v-for="message in voice.recentMessages.slice(-6)"
-            :key="message.id"
-            class="kr-text-dim-xs-70"
-          >
-            <span class="kr-text-eyebrow-bold">{{ message.role }}:</span>
-            {{ message.text }}
-          </p>
-        </div>
-        <p v-if="voice.lastError" class="kr-text-error-xs">
-          {{ voice.lastError }}
+          The Windows microphone app listens locally and routes commands through the authenticated Serendipity runtime. Open the admin view to connect. Echo devices are optional audio output only.
         </p>
 
         <NuxtLink
@@ -121,38 +76,22 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { ProjectFrontConfig } from '@/components/conductor/projectFront'
 import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
 
 const voice = useSerendipityVoiceStore()
-const tryText = ref('Serendipity: turn butterflies on')
-
-function tryRequest() {
-  const text = tryText.value.trim()
-  if (!text) return
-  void voice.sendVoiceText(text)
-}
-
-onMounted(() => {
-  voice.start()
-})
-onBeforeUnmount(() => {
-  voice.stop()
-})
-
 // Mirrors the "Adapter status" table in silasfelinus/serendipity-voice's README.
 const ADAPTERS = [
   {
     domain: 'chat',
-    status: 'live (flagged)',
-    badgeClass: 'badge-success',
+    status: 'stubbed',
+    badgeClass: 'badge-ghost',
     example: 'Serendipity: ask AMI why my relay is cranky',
   },
   {
     domain: 'character',
-    status: 'live (flagged)',
-    badgeClass: 'badge-success',
+    status: 'stubbed',
+    badgeClass: 'badge-ghost',
     example: 'Serendipity: ask Dotti about the weather',
   },
   {
@@ -188,12 +127,12 @@ const ADAPTERS = [
 ] as const
 
 const config: ProjectFrontConfig = {
-  slug: 'alexa-integration',
+  slug: 'serendipity',
   title: 'Voice Lab',
   icon: 'kind-icon:microphone',
   tagline: 'Kind Robots, out loud.',
   description:
-    'The experimental voice frontier: an Alexa skill and a local relay that let Serendipity and friends listen and speak. This lab is where the wiring is documented and the relay status shows whether the voice bridge is awake.',
+    'Windows-first private voice interaction with optional Echo output.',
   launch: {
     label: 'Open Serendipity view',
     href: '/serendipity',
@@ -201,12 +140,12 @@ const config: ProjectFrontConfig = {
   },
   deliverables: {
     done: [
-      'Voice skill + local relay prototype',
+      'Windows microphone, wake phrase and local speech',
       'Relay status readout',
-      'Live adapters: chat, character, control (animations + theme)',
+      'Private local transport and project read adapter',
     ],
     next: [
-      'Physical Echo dry-run + approval (t-010)',
+      'Ferngrotto physical microphone and speaker verification',
       'Music + dream adapters to full',
     ],
   },

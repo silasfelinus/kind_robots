@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
 const rootPath = 'content/serendipity.md'
-const channelPath = 'content/channels/admin/retired/serendipity.md'
+const channelPath = 'content/channels/admin/serendipity.md'
 const componentPath = 'components/pages/serendipity-page.vue'
 
 for (const path of [rootPath, channelPath, componentPath]) {
@@ -10,6 +10,7 @@ for (const path of [rootPath, channelPath, componentPath]) {
 }
 
 for (const path of [
+  'content/channels/admin/retired/serendipity.md',
   'content/serendipity-voice.md',
   'content/channels/play/serendipity-voice.md',
   'content/channels/plan/serendipity-voice.md',
@@ -36,7 +37,7 @@ assert.doesNotMatch(root, /serendipity-voice-page/)
 
 assert.match(channel, /^channelKey: admin$/m)
 assert.match(channel, /^tabKey: serendipity$/m)
-assert.match(channel, /^parentTabKey: retired$/m)
+assert.doesNotMatch(channel, /^parentTabKey: retired$/m)
 assert.match(channel, /^dashboardTab: serendipity$/m)
 assert.match(channel, /^label: Serendipity$/m)
 assert.match(channel, /^title: Serendipity$/m)
@@ -64,4 +65,18 @@ assert.doesNotMatch(voiceLab, /(?:to="|href: ')\/serendipity-voice/)
 assert.match(boundary, /`\/serendipity` is the sole Serendipity product route/)
 assert.match(boundary, /`\/serendipity-voice` must not remain as a route/)
 
-console.log('Serendipity route cutover contract passed: canonical identity, Admin > Retired placement, and ADMIN access are pinned.')
+
+const store = fs.readFileSync('stores/serendipityVoiceStore.ts', 'utf8')
+assert.match(store, /http:\/\/127\.0\.0\.1:4173/)
+assert.doesNotMatch(store, /localStorage|sessionStorage/)
+assert.match(store, /authorization: 'Bearer ' \+ localCredential/)
+assert.match(store, /redirect: 'error'/)
+assert.match(store, /credentials: 'omit'/)
+assert.match(store, /pendingBoot !== bootId/)
+assert.match(store, /commandsData\.bootId !== messagesData\.bootId/)
+assert.match(store, /localCredential = ''/)
+assert.match(component, /type="password"/)
+assert.match(component, /voice\.start\(credential\.value\)/)
+assert.doesNotMatch(component, /onMounted\(/)
+
+console.log('Serendipity route cutover contract passed: canonical identity, active Admin placement, and ADMIN access are pinned.')

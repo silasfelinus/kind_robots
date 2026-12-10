@@ -1,13 +1,3 @@
-// /stores/serendipityVoiceStore.ts
-// Serendipity Voice bridge (alexa-integration surface).
-// Connects the Kind Robots front end to the local serendipity-voice relay
-// (silasfelinus/serendipity-voice). It polls the relay for front-end commands
-// spoken through Alexa ("Serendipity, turn butterflies on") and applies them to
-// the app — starting with the animation surface via animationStore. It also
-// mirrors the shared message feed so both sides of the conversation are visible.
-//
-// Local-first and read-safe: the relay is an in-memory dev seam on localhost.
-// Commands only toggle reversible visual effects; nothing is written or spent.
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useAnimationStore } from '@/stores/animationStore'
@@ -51,8 +41,7 @@ export type VoiceArtRequest = {
   at: string
 }
 
-const DEFAULT_RELAY_URL = 'http://localhost:4173'
-const RELAY_URL_KEY = 'serendipity-voice-relay'
+const DEFAULT_RELAY_URL = 'http://127.0.0.1:4173'
 const POLL_INTERVAL_MS = 1200
 const FX_REGIONS: FxRegion[] = ['header', 'sheet', 'page', 'hand']
 
@@ -62,7 +51,13 @@ export const useSerendipityVoiceStore = defineStore(
     const animationStore = useAnimationStore()
     const themeStore = useThemeStore()
 
-    const relayBaseUrl = ref<string>(DEFAULT_RELAY_URL)
+    const relayBaseUrl = computed(() => DEFAULT_RELAY_URL)
+    let localCredential = ''
+    let generation = 0
+    let bootId: string | null = null
+    let pending: { text: string; requestId: string; createdAt: number } | null =
+      null
+    let pendingBoot: string | null = null
     const connected = ref(false)
     const polling = ref(false)
     const pollInFlight = ref(false)
@@ -83,25 +78,34 @@ export const useSerendipityVoiceStore = defineStore(
       return typeof window !== 'undefined'
     }
 
-    function loadRelayUrl(): void {
-      if (!isClient()) return
-      const saved = window.localStorage.getItem(RELAY_URL_KEY)
-      if (saved) relayBaseUrl.value = saved
+    function setRelayBaseUrl(url: string): void {
+      if (url !== DEFAULT_RELAY_URL) {
+        lastError.value = 'Only the fixed local runtime is supported.'
+        return
+      }
+      stop()
+      commandCursor.value = 0
+      messageCursor.value = 0
     }
 
-    function setRelayBaseUrl(url: string): void {
-      const next = url.trim().replace(/\/+$/, '') || DEFAULT_RELAY_URL
-      // A different relay instance never shares the old one's command/message
-      // id space -- keeping a stale cursor here means every future /api/commands
-      // and /api/messages poll sends `since=<a value the new relay may never
-      // reach>`, so the server-side filter silently drops everything forever.
-      if (next !== relayBaseUrl.value) {
-        commandCursor.value = 0
-        messageCursor.value = 0
+    function request(path: string, init: RequestInit = {}): Promise<Response> {
+      if (!polling.value || !localCredential) {
+        return Promise.reject(new Error('Connect to the local runtime first.'))
       }
-      relayBaseUrl.value = next
-      if (isClient())
-        window.localStorage.setItem(RELAY_URL_KEY, relayBaseUrl.value)
+      return fetch(DEFAULT_RELAY_URL + path, {
+        ...init,
+        headers: {
+          authorization: 'Bearer ' + localCredential,
+          ...(init.method === 'POST'
+            ? { 'content-type': 'application/json' }
+            : {}),
+        },
+        credentials: 'omit',
+        redirect: 'error',
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(10000),
+      })
     }
 
     function pushLocalMessage(role: VoiceBusRole, text: string): void {
@@ -176,7 +180,9 @@ export const useSerendipityVoiceStore = defineStore(
         return
       }
 
+      const session = generation
       void themeStore.setActiveTheme(theme).then((result) => {
+        if (session !== generation || !polling.value) return
         if (result.success) {
           lastAppliedText.value = `theme → ${theme}`
           pushLocalMessage('system', `Applied: theme set to ${theme}.`)
@@ -326,7 +332,8 @@ export const useSerendipityVoiceStore = defineStore(
     }
 
     async function pollOnce(): Promise<void> {
-      if (!isClient()) return
+      if (!isClient() || !polling.value) return
+      const session = generation
       // Guard against overlap between the interval timer and a manual poll
       // triggered by sendVoiceText — without this, two in-flight polls can
       // both read the same cursor, both receive the same command batch, and
@@ -336,12 +343,8 @@ export const useSerendipityVoiceStore = defineStore(
 
       try {
         const [commandsRes, messagesRes] = await Promise.all([
-          fetch(
-            `${relayBaseUrl.value}/api/commands?since=${commandCursor.value}`,
-          ),
-          fetch(
-            `${relayBaseUrl.value}/api/messages?since=${messageCursor.value}`,
-          ),
+          request(`/api/commands?since=${commandCursor.value}`),
+          request(`/api/messages?since=${messageCursor.value}`),
         ])
 
         // stop() (explicit Disconnect, or onBeforeUnmount) may have run while
@@ -354,6 +357,7 @@ export const useSerendipityVoiceStore = defineStore(
         // state; the fetches themselves already completed so nothing is left
         // dangling.
         if (!polling.value) return
+        if (session !== generation) return
 
         if (!commandsRes.ok || !messagesRes.ok) {
           throw new Error(
@@ -364,22 +368,77 @@ export const useSerendipityVoiceStore = defineStore(
         const commandsData = (await commandsRes.json()) as {
           commands: VoiceBusCommand[]
           cursor: number
+          bootId: string
         }
         const messagesData = (await messagesRes.json()) as {
           messages: VoiceBusMessage[]
           cursor: number
+          bootId: string
         }
 
-        for (const message of messagesData.messages)
-          messages.value.push(message)
-        messageCursor.value = messagesData.cursor
+        if (!polling.value || session !== generation) return
+        if (
+          !commandsData.bootId ||
+          commandsData.bootId !== messagesData.bootId ||
+          !Number.isSafeInteger(commandsData.cursor) ||
+          !Number.isSafeInteger(messagesData.cursor) ||
+          commandsData.cursor < 0 ||
+          messagesData.cursor < 0 ||
+          !Array.isArray(commandsData.commands) ||
+          !Array.isArray(messagesData.messages)
+        ) {
+          throw new Error('Invalid or mixed runtime session.')
+        }
 
-        for (const command of commandsData.commands) applyCommand(command)
-        commandCursor.value = commandsData.cursor
+        // Baseline a new boot without replaying historical toggle commands.
+        if (bootId !== commandsData.bootId) {
+          const restarted = bootId !== null
+          bootId = commandsData.bootId
+          commandCursor.value = commandsData.cursor
+          messageCursor.value = messagesData.cursor
+          messages.value = []
+          artRequests.value = []
+          lastAppliedText.value = null
+          connected.value = true
+          lastError.value = restarted
+            ? 'Runtime restarted. Previous commands were not replayed.'
+            : null
+          if (restarted && pending) {
+            lastError.value =
+              'Runtime restarted; previous send outcome is unknown. Disconnect before a new command.'
+            connected.value = false
+          }
+          return
+        }
+
+        if (pending && pendingBoot !== bootId) {
+          connected.value = false
+          lastError.value =
+            'Runtime restarted; previous send outcome is unknown. Disconnect before a new command.'
+          return
+        }
+
+        for (const message of messagesData.messages) {
+          if (message.id > messageCursor.value) messages.value.push(message)
+        }
+        messageCursor.value = Math.max(messageCursor.value, messagesData.cursor)
+
+        for (const command of commandsData.commands) {
+          if (
+            command.id > commandCursor.value &&
+            command.source === 'serendipity-voice'
+          ) {
+            applyCommand(command)
+          }
+        }
+        commandCursor.value = Math.max(commandCursor.value, commandsData.cursor)
+        messages.value = messages.value.slice(-200)
+        artRequests.value = artRequests.value.slice(-100)
 
         connected.value = true
-        lastError.value = null
+        if (!pending) lastError.value = null
       } catch (error) {
+        if (session !== generation) return
         connected.value = false
         lastError.value =
           error instanceof Error ? error.message : 'Relay poll failed'
@@ -388,48 +447,108 @@ export const useSerendipityVoiceStore = defineStore(
       }
     }
 
-    function start(): void {
+    function start(credential = ''): void {
       if (!isClient() || polling.value) return
-      loadRelayUrl()
-      // The relay is documented as an in-memory dev seam (see header comment)
-      // that is expected to be restarted often -- a restart resets its
-      // command/message log back to id 0. Reset the cursors on every fresh
-      // connect so a relay restart between sessions can't leave the client
-      // holding a cursor value the new relay session will never reach, which
-      // would otherwise make every future command/message poll come back
-      // silently empty (connected with no error, but nothing ever arrives).
+      if (credential.length < 32 || /\s/.test(credential)) {
+        lastError.value =
+          'Enter the separate local client credential (32+ characters).'
+        return
+      }
+      localCredential = credential
+      generation++
       commandCursor.value = 0
       messageCursor.value = 0
+      bootId = null
       polling.value = true
       void pollOnce()
       pollTimer.value = setInterval(() => void pollOnce(), POLL_INTERVAL_MS)
     }
 
     function stop(): void {
+      generation++
       polling.value = false
       connected.value = false
+      localCredential = ''
+      bootId = null
+      pending = null
+      pendingBoot = null
+      messages.value = []
+      artRequests.value = []
+      lastAppliedText.value = null
+      lastError.value = null
       if (pollTimer.value) {
         clearInterval(pollTimer.value)
         pollTimer.value = null
       }
     }
 
-    // Simulate an Echo utterance from the page: routes through the same relay
-    // dispatcher the Alexa endpoint uses, so testing needs no physical device.
     async function sendVoiceText(text: string): Promise<void> {
-      if (!isClient() || !text.trim() || sending.value) return
+      if (!isClient() || !connected.value || !polling.value || sending.value)
+        return
+      const task = text
+        .trim()
+        .replace(/^serendipity\s*[:,]?\s*/i, '')
+        .trim()
+      if (!task || task.length > 1986) return
+      const normalized = 'Serendipity: ' + task
+      if (
+        pending &&
+        (pending.text !== normalized ||
+          pendingBoot !== bootId ||
+          Date.now() - pending.createdAt >= 240000)
+      ) {
+        lastError.value =
+          'A previous send is unresolved. Retry the same command or disconnect before starting a new one.'
+        return
+      }
+      const session = generation
+      const previousBoot = bootId
       sending.value = true
-
       try {
-        const response = await fetch(`${relayBaseUrl.value}/api/handle`, {
+        const health = await request('/api/health')
+        if (!health.ok) throw new Error('Local runtime health check failed.')
+        const data = (await health.json()) as {
+          bootId: string
+          protocolVersion: number
+        }
+        if (session !== generation || !polling.value) return
+        if (data.protocolVersion !== 1 || data.bootId !== previousBoot) {
+          connected.value = false
+          throw new Error('Runtime restarted. Reconnect before sending.')
+        }
+        if (!pending) {
+          pending = {
+            text: normalized,
+            requestId: crypto.randomUUID(),
+            createdAt: Date.now(),
+          }
+          pendingBoot = previousBoot
+        }
+        const response = await request('/api/handle', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ text }),
+          body: JSON.stringify(pending),
         })
+        if (session !== generation || !polling.value) return
         if (!response.ok) throw new Error(`Relay responded ${response.status}`)
+        const receipt = (await response.json()) as {
+          spokenText?: unknown
+          transcriptText?: unknown
+        }
+        if (session !== generation || !polling.value) return
+        if (
+          typeof receipt.spokenText !== 'string' ||
+          typeof receipt.transcriptText !== 'string'
+        ) {
+          throw new Error(
+            'No valid command receipt; retry retains the request ID.',
+          )
+        }
+        pending = null
+        pendingBoot = null
         lastError.value = null
         await pollOnce()
       } catch (error) {
+        if (session !== generation) return
         lastError.value = error instanceof Error ? error.message : 'Send failed'
       } finally {
         sending.value = false
@@ -437,15 +556,18 @@ export const useSerendipityVoiceStore = defineStore(
     }
 
     async function postAck(text: string): Promise<void> {
-      if (!isClient()) return
+      if (!isClient() || !polling.value) return
       try {
-        await fetch(`${relayBaseUrl.value}/api/messages`, {
+        await request('/api/messages', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ role: 'view', text }),
+          body: JSON.stringify({
+            text,
+            requestId: crypto.randomUUID(),
+            createdAt: Date.now(),
+          }),
         })
       } catch {
-        // Acknowledgements are best-effort; a failed ack must not break the view.
+        // A failed acknowledgement does not change the applied view state.
       }
     }
 

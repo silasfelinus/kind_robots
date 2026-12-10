@@ -285,7 +285,7 @@ const undercroft: Act = {
     name: 'THE NOVICE IS FREE',
   },
   ambient: ['wraith'],
-  seconds: 420,
+  seconds: 360,
   intro: [
     'BELOW THE BELL, A STAIR GOES DOWN',
     'INTO AN ABBEY NO MAP REMEMBERS.',
@@ -512,7 +512,7 @@ const ritualHalls: Act = {
     { id: 's6a2-foundry', x: 5030, y: 78, name: 'THE FOUNDRY MARK' },
   ],
   ambient: ['sister'],
-  seconds: 450,
+  seconds: 360,
   intro: [
     'THE HALLS ARE BUILT LIKE A PRAYER:',
     'EACH ROOM HARDER THAN THE LAST.',
@@ -526,10 +526,105 @@ const ritualHalls: Act = {
 // whole trail answer her: gunslingers and bone coyotes, ghouls and spirits, the drowned in a
 // cistern, crows and harpies in a held storm, and her own sisters and shades for the last vespers.
 // A ritual wind shaft lifts to the high road and her ledger. The poncho crate waits at the nave.
+const vespersGate: Act = {
+  id: 's6vespers',
+  stage: 6,
+  act: 3,
+  stageName: NAME,
+  actName: 'THE VESPERS GATE',
+  theme: 'abbey',
+  length: 3400,
+  ground: groundWith(3480, [
+    [1060, 48],
+    [2260, 48],
+  ]),
+  ledges: [
+    { x: 980, y: 174, w: 84 },
+    { x: 1068, y: 142, w: 84 },
+    { x: 1160, y: 174, w: 80 },
+    { x: 1880, y: 102, w: 80 },
+    { x: 2180, y: 174, w: 84 },
+    { x: 2270, y: 142, w: 84 },
+  ],
+  blocks: [
+    ...steps(280, [20, 40, 60], 40),
+    roof(400, 320, 136),
+    ...steps(720, [60, 40, 20], 40),
+    { x: 1800, w: 60, h: 72 },
+    ...steps(2660, [20, 40, 60], 40),
+    roof(2780, 240, 136),
+    ...steps(3020, [60, 40, 20], 40),
+  ],
+  movers: [
+    { x: 1920, y: 120, w: 44, dx: 100, dy: 0, period: 220, look: 'bell' },
+  ],
+  updrafts: [{ x: 1756, w: 44, top: 60, lift: 0.23 }],
+  hazards: [
+    ritual(450, 36, 180, 70),
+    ritual(620, 36, 200, 80),
+    ritual(1440, 48, 180, 70),
+    ritual(2860, 40, 180, 80),
+  ],
+  crates: [
+    { x: 140, holds: 'poncho' },
+    { x: 1310, holds: 'gear' },
+    { x: 2450, holds: 'poncho' },
+  ],
+  encounters: [
+    {
+      id: 'vespers-watch',
+      at: 160,
+      squad: [
+        { kind: 'sister', x: 320 },
+        { kind: 'shade', x: 530, y: 200 },
+      ],
+    },
+    {
+      id: 'ritual-guard',
+      at: 1320,
+      lock: room(1300, 380),
+      title: 'THE VESPERS GUARD',
+      squad: [
+        { kind: 'acolyte', x: 1530 },
+        { kind: 'monk', x: 1600, y: 198, delay: 45 },
+        { kind: 'sister', x: 1650, delay: 90 },
+      ],
+    },
+    {
+      id: 'wind-keepers',
+      at: 1740,
+      squad: [
+        { kind: 'wraith', x: 1880, y: 90 },
+        { kind: 'crow', x: 2000, y: 100, delay: 40 },
+      ],
+    },
+    {
+      id: 'gate-keepers',
+      at: 2500,
+      squad: [
+        { kind: 'shade', x: 2900, y: 200 },
+        { kind: 'sister', x: 3150, delay: 60 },
+      ],
+    },
+  ],
+  checkpoints: [40, 820, 1720, 2460, 3180],
+  secrets: [
+    { id: 's6vespers-seal', x: 1900, y: 88, name: 'THE VESPERS SEAL' },
+  ],
+  exitRelic: 's6vespers-seal',
+  ambient: ['sister'],
+  seconds: 240,
+  intro: [
+    'THE LAST GATE BEARS A BROKEN SEAL.',
+    'RIDE THE RITUAL WIND TO FIND IT.',
+    'THE BLACK BELL WAITS BEYOND.',
+  ],
+}
+
 const bellBeneath: Act = {
   id: 's6a3',
   stage: 6,
-  act: 3,
+  act: 4,
   stageName: NAME,
   actName: 'THE BELL BENEATH',
   theme: 'abbey',
@@ -735,7 +830,7 @@ const bellBeneath: Act = {
     { id: 's6a3-litany', x: 6398, y: 70, name: 'THE LAST LITANY' },
   ],
   ambient: ['spirit', 'wraith'],
-  seconds: 480,
+  seconds: 360,
   boss: 'abbess',
   intro: [
     'AT THE ROOT OF THE TOWER HANGS A',
@@ -745,4 +840,9 @@ const bellBeneath: Act = {
   ],
 }
 
-export const STAGE_6_ACTS: Act[] = [undercroft, ritualHalls, bellBeneath]
+export const STAGE_6_ACTS: Act[] = [
+  undercroft,
+  ritualHalls,
+  vespersGate,
+  bellBeneath,
+]

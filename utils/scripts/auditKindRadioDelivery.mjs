@@ -13,10 +13,7 @@ export function audioSignature(bytes) {
   if (text(0, 4) === 'OggS') return 'ogg'
   if (text(0, 4) === 'fLaC') return 'flac'
   if (text(4, 8) === 'ftyp') return 'm4a'
-  if (
-    text(0, 3) === 'ID3' ||
-    (bytes[0] === 255 && (bytes[1] & 224) === 224)
-  )
+  if (text(0, 3) === 'ID3' || (bytes[0] === 255 && (bytes[1] & 224) === 224))
     return 'mp3'
   return null
 }
@@ -50,7 +47,9 @@ export async function auditDelivery(origin, stations, request = fetch) {
     const rows = entries.filter((entry) => entry.station === station)
     const songs = rows.filter((entry) => entry.kind === 'song')
     const segments = rows.filter((entry) => entry.kind === 'segment')
-    const formats = new Set(segments.map((entry) => entry.segmentType).filter(Boolean))
+    const formats = new Set(
+      segments.map((entry) => entry.segmentType).filter(Boolean),
+    )
     const samples = []
     for (const row of [songs[0], segments[0]].filter(Boolean)) {
       try {
@@ -63,9 +62,20 @@ export async function auditDelivery(origin, stations, request = fetch) {
         const bytes = new Uint8Array(await audio.arrayBuffer())
         const format = audioSignature(bytes)
         if (!format) throw new Error('Unrecognized audio signature')
-        samples.push({ id: row.id, kind: row.kind, format, bytes: bytes.length, ok: true })
+        samples.push({
+          id: row.id,
+          kind: row.kind,
+          format,
+          bytes: bytes.length,
+          ok: true,
+        })
       } catch (error) {
-        samples.push({ id: row.id, kind: row.kind, ok: false, error: String(error) })
+        samples.push({
+          id: row.id,
+          kind: row.kind,
+          ok: false,
+          error: String(error),
+        })
       }
     }
     reports.push({
@@ -106,20 +116,30 @@ async function selfTest() {
       headers: { 'content-type': 'audio/wav' },
     })
   }
-  const result = await auditDelivery('https://example.test', ['kind-fm', 'missing'], request)
+  const result = await auditDelivery(
+    'https://example.test',
+    ['kind-fm', 'missing'],
+    request,
+  )
   assert.equal(result[0].deliveryReady, true)
   assert.equal(result[1].deliveryReady, false)
   assert.equal(result[0].samples.length, 2)
   const broken = async (url) =>
     url.pathname.endsWith('/9/audio')
-      ? new Response('<html>login</html>', { headers: { 'content-type': 'text/html' } })
+      ? new Response('<html>login</html>', {
+          headers: { 'content-type': 'text/html' },
+        })
       : request(url)
   assert.equal(
-    (await auditDelivery('https://example.test', ['kind-fm'], broken))[0].deliveryReady,
+    (await auditDelivery('https://example.test', ['kind-fm'], broken))[0]
+      .deliveryReady,
     false,
   )
   entries[0].id = entries[1].id
-  await assert.rejects(auditDelivery('https://example.test', ['kind-fm'], request), /duplicate/)
+  await assert.rejects(
+    auditDelivery('https://example.test', ['kind-fm'], request),
+    /duplicate/,
+  )
   console.log('Kind Radio delivery audit self-test passed.')
 }
 
@@ -127,14 +147,25 @@ async function main() {
   if (process.argv.includes('--self-test')) return selfTest()
   const stations = [...new Set(process.argv.slice(2))]
   if (!stations.length || stations.some((id) => !/^[a-z0-9-]+$/.test(id)))
-    throw new Error('Usage: node utils/scripts/auditKindRadioDelivery.mjs kind-fm [station-id ...]')
+    throw new Error(
+      'Usage: node utils/scripts/auditKindRadioDelivery.mjs kind-fm [station-id ...]',
+    )
   const origin = process.env.KR_RADIO_ORIGIN || 'https://kindrobots.org'
   const reports = await auditDelivery(origin, stations)
-  console.log(JSON.stringify({ origin, checkedAt: new Date().toISOString(), reports }, null, 2))
+  console.log(
+    JSON.stringify(
+      { origin, checkedAt: new Date().toISOString(), reports },
+      null,
+      2,
+    ),
+  )
   if (reports.some((report) => !report.deliveryReady)) process.exitCode = 1
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   main().catch((error) => {
     console.error(String(error))
     process.exitCode = 1

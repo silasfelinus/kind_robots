@@ -970,9 +970,13 @@ assert.ok(
   'the dial leaves I/O to the store',
 )
 
-execFileSync(process.execPath, ['utils/scripts/auditKindRadioDelivery.mjs', '--self-test'], {
-  stdio: 'inherit',
-})
+execFileSync(
+  process.execPath,
+  ['utils/scripts/auditKindRadioDelivery.mjs', '--self-test'],
+  {
+    stdio: 'inherit',
+  },
+)
 
 console.log(
   `Kind Radio: ${KIND_RADIO_STATIONS.length} stations in ${KIND_RADIO_FAMILIES.length} families verified.`,

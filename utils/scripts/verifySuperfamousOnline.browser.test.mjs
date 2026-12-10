@@ -277,6 +277,11 @@ try {
   await board(b).waitFor()
   assert.equal(await board(a).locator('article').count(), 7)
   assert.equal(await board(b).locator('article').count(), 7)
+  for (const page of [a, b]) {
+    const scheme = board(page).getByTestId('superfamous-scheme-space')
+    assert.match(await scheme.innerText(), /No bid/i)
+    assert.equal(await scheme.getByRole('button').count(), 0)
+  }
   await bid(a, 'training')
   await bid(b, 'villain')
   await btn(a, 'Seal bid').click()

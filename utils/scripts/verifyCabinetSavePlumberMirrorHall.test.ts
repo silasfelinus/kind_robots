@@ -59,7 +59,40 @@ assert.equal(run.solidAt(reflected, ledge.row), SOLID_LEDGE)
 assert.equal(run.mirrorExitCol, hall.to - 4)
 frame()
 frame([], ['down'])
-assert.deepEqual(run.cleared, ['4-3'], 'the reflected exit clears the course')
+assert.equal(run.mode, 'play', 'the reflected door still needs six tickets')
+assert.equal(run.mirrorTestTurns, 1)
+const left = at(hall.from + 4)
+function travel(target: number, direction: 'left' | 'right') {
+  for (
+    let i = 0;
+    i < 400 &&
+    (direction === 'left' ? run.hero.x > target + 4 : run.hero.x < target - 4);
+    i++
+  )
+    frame([direction])
+  for (let i = 0; i < 12; i++) frame()
+  assert.ok(Math.abs(run.hero.x - target) < 12, 'at the ticket mirror')
+}
+
+// Turning halfway invalidates the first ticket. The player must cross
+// the actual corridor, rather than twitching the directional buttons.
+travel((left + right) / 2, 'left')
+frame(['right'])
+assert.equal(run.mirrorTestTurns, 0, 'wrong turn resets the tickets')
+travel(right, 'right')
+for (let turn = 1; turn <= 6; turn++) {
+  const direction = turn % 2 === 1 ? 'left' : 'right'
+  frame([direction])
+  assert.equal(run.mirrorTestTurns, turn, 'ticket ' + turn)
+  if (turn < 6) travel(direction === 'left' ? left : right, direction)
+}
+frame()
+frame([], ['down'])
+assert.deepEqual(
+  run.cleared,
+  ['4-3'],
+  'six correct turns unlock the reflected exit',
+)
 assert.equal(run.deaths, 0)
 
 const time = measureClearTime(index)

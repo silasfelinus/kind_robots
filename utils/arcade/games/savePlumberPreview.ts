@@ -1357,6 +1357,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private mazeRooms: StageDef['mazeRooms']
   private mirrorHall: StageDef['mirrorHall']
   mirrorTurns = 0
+  mirrorTestTurns = 0
   private mirrorFacing = 0
   fireflies: NonNullable<StageDef['fireflies']> = []
   /** Trail cells each swarm has flitted on to (0 while it hovers at home). */
@@ -2519,6 +2520,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.mazeRooms = def.mazeRooms
     this.mirrorHall = this.autopilot ? undefined : def.mirrorHall
     this.mirrorTurns = 0
+    this.mirrorTestTurns = 0
     this.mirrorFacing = 0
     this.fermentDoors = def.fermentDoors === true
     this.lighthouseLens = def.lighthouseLens === true
@@ -6040,12 +6042,28 @@ export class PlumberRun implements ArcadeGameInstance {
     const col = this.hero.x / TILE
     if (col < hall.from || col >= hall.to + 1) {
       this.mirrorFacing = 0
+      this.mirrorTestTurns = 0
       return
     }
     const move = Number(keys.held.right) - Number(keys.held.left)
     if (!move) return
     if (this.mirrorFacing && move !== this.mirrorFacing) {
       this.mirrorTurns++
+      // Read the two ticket mirrors in turn, starting at the east mirror.
+      // A premature or seventh turn spoils the sequence: backtracking in
+      // place cannot unlock the exit.
+      const rightMark = hall.to - 4 + 0.5
+      const leftMark = hall.from + 4 + 0.5
+      const atRight = move === -1 && Math.abs(col - rightMark) < 1
+      const atLeft = move === 1 && Math.abs(col - leftMark) < 1
+      const expectsRight = this.mirrorTestTurns % 2 === 0
+      if (this.mirrorTestTurns < 6 && (expectsRight ? atRight : atLeft)) {
+        this.mirrorTestTurns++
+        if (this.mirrorTestTurns === 6) playPlumberCue(this.sound, 'gear')
+      } else {
+        this.mirrorTestTurns = atRight ? 1 : 0
+        this.sound.play('warn')
+      }
       for (const ledge of hall.ledges) {
         for (let col = ledge.from; col <= ledge.to; col++) {
           this.setSolid(col, ledge.row, 0)
@@ -6070,7 +6088,8 @@ export class PlumberRun implements ArcadeGameInstance {
       return false
     for (const col of [hall.from + 4, hall.to - 4]) {
       if (Math.abs(this.hero.x - (col + 0.5) * TILE) > 12) continue
-      if (col === this.mirrorExitCol) this.stageClear()
+      if (col === this.mirrorExitCol && this.mirrorTestTurns === 6)
+        this.stageClear()
       else this.sound.play('warn')
       return true
     }
@@ -12773,7 +12792,17 @@ export class PlumberRun implements ArcadeGameInstance {
     const floor = hall.floor * TILE
     const center = ((hall.from + hall.to + 1) / 2) * TILE
     this.text(g, 'MIRROR TICKET HALL', center, floor - 120, 13)
-    this.text(g, 'TURN TO CHANGE THE REFLECTION', center, floor - 102, 10)
+    this.text(g, 'TURN AT ALTERNATING TICKET MIRRORS', center, floor - 102, 10)
+    this.text(
+      g,
+      this.mirrorTestTurns === 6
+        ? 'SIX TURNS · TAKE THE REFLECTED EXIT'
+        : `TICKETS ${this.mirrorTestTurns}/6 · TURN ${this.mirrorTestTurns % 2 === 0 ? 'EAST' : 'WEST'}`,
+      center,
+      floor - 88,
+      10,
+      '#ffd883',
+    )
     for (const col of [hall.from + 4, hall.to - 4]) {
       const x = (col + 0.5) * TILE
       const live = col === this.mirrorExitCol
@@ -12789,7 +12818,13 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillStyle = '#273b56'
         g.fillRect(x - 1, floor - 24, 3, 3)
       }
-      this.text(g, live ? '↓ REFLECTED EXIT' : 'FALSE MIRROR', x, floor - 62, 9)
+      this.text(
+        g,
+        live && this.mirrorTestTurns === 6 ? '↓ REFLECTED EXIT' : 'TURN HERE',
+        x,
+        floor - 62,
+        9,
+      )
     }
   }
 

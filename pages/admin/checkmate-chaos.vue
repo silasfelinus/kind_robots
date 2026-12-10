@@ -581,16 +581,18 @@
             {{
               art.busy
                 ? 'Loading artwork…'
-                : (CHAOS_REQUIRED_ART_PATHS.length - missingArt.length) + ' / ' + CHAOS_REQUIRED_ART_PATHS.length + ' required artwork links available'
+                : `${CHAOS_REQUIRED_ART_PATHS.length - missingArt.length} / ${CHAOS_REQUIRED_ART_PATHS.length} required artwork links available`
             }}
           </p>
           <details v-if="!art.busy && missingArt.length" class="text-xs">
             <summary>{{ missingArt.length }} required links unavailable</summary>
-            <ul class="kr-scroll max-h-36 overflow-y-auto">
+            <ul class="break-all">
               <li v-for="path in missingArt" :key="path">{{ path }}</li>
             </ul>
           </details>
-          <p class="text-xs opacity-70">Link coverage is not a media decode check.</p>
+          <p class="text-xs opacity-70">
+            Link coverage is not a media decode check.
+          </p>
         </div>
       </section>
     </template>

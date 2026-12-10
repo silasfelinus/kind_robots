@@ -1496,11 +1496,10 @@ console.log(
       continued: false,
       tier: 1,
       road: {
-        done: [],
+        done: ACTS.slice(0, ACTS.indexOf(source)).map((act) => act.id),
         secretExits: [],
         deaths: 0,
         ticks: 0,
-        cursor: source.id,
       },
     }
     const game = create({
@@ -1511,7 +1510,10 @@ console.log(
       selectScreen: true,
       resume,
     }) as BranchRun
+    // The continue card ignores input for its first 20 ticks.
+    if (game.card) game.card.age = 20
     pressA(game)
+    assert.equal(game.act.id, source.id)
     game.card = null
     game.x = relic.x
     game.y = relic.y + 14

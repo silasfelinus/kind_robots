@@ -1081,9 +1081,10 @@ const deliveryAudit = readFileSync(
 assert.ok(deliveryAudit.includes("'--all'"))
 assert.ok(deliveryAudit.includes("station.source === 'generated'"))
 assert.ok(
-  readFileSync('.github/workflows/kind-radio-delivery-audit.yml', 'utf8').includes(
-    'auditKindRadioDelivery.mjs --all',
-  ),
+  readFileSync(
+    '.github/workflows/kind-radio-delivery-audit.yml',
+    'utf8',
+  ).includes('auditKindRadioDelivery.mjs --all'),
 )
 
 execFileSync(

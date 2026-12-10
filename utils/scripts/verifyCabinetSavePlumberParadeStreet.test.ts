@@ -326,13 +326,17 @@ function ride(run: PlumberRun, stopAtBandstand = false, stopAtFloat = -1) {
 
   for (const step of run.paradeBrass) {
     const center = () => step.x + step.w / 2
-    // Jump from the deck, then the lower brass step; steer with real input.
-    for (let i = 0; i < 80 && run.riding !== step; i++) {
+    // First align beneath the step as the camera catches up with the float.
+    // A jump pressed before the target is in the scroll window falls short.
+    for (let i = 0; i < 240 && run.riding !== step; i++) {
+      assert.equal(run.mode, 'play', 'alive on the balloon route')
       const delta = center() - run.hero.x
-      const held: ArcadeButton[] = ['a']
+      const held: ArcadeButton[] = []
       if (delta > 5) held.push('right')
       else if (delta < -5) held.push('left')
-      frame(run, held, i === 0 ? ['a'] : [])
+      const ready = run.ground && Math.abs(delta) <= 8
+      if (!run.ground || ready) held.push('a')
+      frame(run, held, ready ? ['a'] : [])
     }
     assert.equal(run.riding, step, 'each brass step is reachable')
     assert.equal(step.x, step.baseX + run.paradeRolled)

@@ -2,6 +2,8 @@ import { createError, defineEventHandler, setHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireHumanApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
+import { reconcileOnlineChaosQuests } from '~/server/utils/sharedOnlineMatches'
+import { reconcileChaosAchievementRecords } from '~/server/utils/checkmateChaosAchievementRecords'
 import {
   collectionView,
   loadCollection,
@@ -17,9 +19,11 @@ export default defineEventHandler(async (event) => {
         message: 'Sign in to collect cards.',
       })
     }
+    await reconcileOnlineChaosQuests(user.id)
     const data = collectionView(
       await loadCollection(prisma.arcadeCabinetSave, user.id),
     )
+    if (data.claimedAwards.length) await reconcileChaosAchievementRecords(user)
     return { success: true, data }
   } catch (error) {
     const failure = errorHandler(error)

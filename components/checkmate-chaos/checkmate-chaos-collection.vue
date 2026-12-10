@@ -86,7 +86,22 @@
           :data-testid="'chaos-award-' + award.id"
         >
           <div class="flex items-center gap-2">
-            <span aria-hidden="true" class="text-2xl">{{
+            <img
+              v-if="
+                artSource(
+                  '/images/checkmate-chaos/achievements/' + award.id + '.webp',
+                )
+              "
+              :src="
+                artSource(
+                  '/images/checkmate-chaos/achievements/' + award.id + '.webp',
+                )
+              "
+              alt=""
+              class="h-14 w-14 rounded-lg object-cover"
+              @error="markFailed($event)"
+            />
+            <span v-else aria-hidden="true" class="text-2xl">{{
               ['♙', '♞', '♛'][award.tier - 1]
             }}</span>
             <h2 class="font-bold">{{ award.title }}</h2>
@@ -130,7 +145,8 @@
       </div>
       <p class="text-xs opacity-70">
         Daily quests reset at midnight Pacific; weekly quests reset Monday.
-        Progress counts verified collection transactions.
+        Progress counts verified collection transactions and completed online
+        battles.
       </p>
       <div
         class="kr-scroll grid min-h-0 flex-1 content-start gap-2 overflow-y-auto"

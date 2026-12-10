@@ -26,6 +26,8 @@ import {
 
 import { ONLINE_PUBLIC_RULES } from '../../utils/checkmateChaos/onlinePublic'
 import { resolveAccountDeck } from './checkmateChaosDeckSetup'
+import { creditOnlineChaosQuests } from './checkmateChaosCollection'
+import { onlineChaosQuestCredit } from './checkmateChaosQuestCredit'
 
 type Row = { revision: number; payload: string }
 function decode(row: Row) {
@@ -105,6 +107,13 @@ const store: OnlineMatchStore = {
         status: match.status,
       },
     })
+    if (
+      result.count === 1 &&
+      match.status === 'finished' &&
+      match.game.startsWith('checkmate-chaos-')
+    ) {
+      await recordFinishedChaosMatch(match)
+    }
     return result.count === 1
   },
   async list(userId) {
@@ -135,6 +144,51 @@ const resolve: ResolveRules = (game, config) => {
                 null)
   return rules as ReturnType<ResolveRules>
 }
+async function recordFinishedChaosMatch(match: OnlineMatch, onlyUser?: number) {
+  for (const seat of match.config.seats) {
+    if (
+      seat.kind !== 'human' ||
+      (onlyUser !== undefined && seat.userId !== onlyUser)
+    )
+      continue
+    try {
+      const credit = onlineChaosQuestCredit(match, seat.userId, resolve)
+      if (credit)
+        await creditOnlineChaosQuests(
+          prisma.arcadeCabinetSave,
+          seat.userId,
+          credit,
+        )
+    } catch {
+      // The match already committed; collection load retries missed credit.
+      console.warn('[checkmate-chaos] match quest credit deferred')
+    }
+  }
+}
+
+export async function reconcileOnlineChaosQuests(userId: number) {
+  try {
+    const rows = await prisma.asyncGameMatch.findMany({
+      where: {
+        game: { startsWith: 'checkmate-chaos-' },
+        status: 'finished',
+        Members: { some: { userId } },
+      },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+      select: { payload: true },
+      take: 100,
+    })
+    for (const row of rows) {
+      await recordFinishedChaosMatch(
+        JSON.parse(row.payload) as OnlineMatch,
+        userId,
+      )
+    }
+  } catch {
+    console.warn('[checkmate-chaos] quest reconciliation deferred')
+  }
+}
+
 export const sharedOnlineMatches = onlineMatchService(
   store,
   resolve,

@@ -3,6 +3,8 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '../../utils/error'
 import prisma from '../../utils/prisma'
 import { requireApiUser } from '../../utils/authGuard'
+import { isChaosAchievement } from '../../../utils/checkmateChaos/achievementProjection'
+import { projectChaosAchievementRecords } from '../../utils/checkmateChaosAchievementRecords'
 
 function parseAchievementId(body: unknown): number {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -43,7 +45,7 @@ export default defineEventHandler(async (event) => {
 
     const achievement = await prisma.achievement.findUnique({
       where: { id: achievementId },
-      select: { id: true },
+      select: { id: true, triggerCode: true },
     })
 
     if (!achievement) {
@@ -51,6 +53,28 @@ export default defineEventHandler(async (event) => {
         statusCode: 404,
         message: `Achievement ID not found: ${achievementId}.`,
       })
+    }
+
+    if (isChaosAchievement(achievement.triggerCode)) {
+      const records = await projectChaosAchievementRecords(
+        user,
+        achievement.triggerCode!,
+      )
+      const data = records.find(
+        (record) => record.achievementId === achievementId,
+      )
+      if (!data)
+        throw createError({
+          statusCode: 404,
+          message: 'Achievement unavailable.',
+        })
+      event.node.res.statusCode = 200
+      return {
+        success: true,
+        message: 'Earned achievement recorded.',
+        data,
+        statusCode: 200,
+      }
     }
 
     const existingRecord = await prisma.achievementRecord.findFirst({

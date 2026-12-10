@@ -49,48 +49,14 @@ export interface ParsedRoadmap {
 }
 
 export function computeProgress(
-  milestones: ConductorMilestone[],
+  _milestones: ConductorMilestone[],
   tasks: ConductorTask[] = [],
 ): number {
-  let total = 0
-  let done = 0
-  for (const milestone of milestones) {
-    total += milestone.weight
-    if (milestone.status === 'done') done += milestone.weight
-    else if (milestone.status === 'in-progress') done += milestone.weight * 0.5
-  }
-
-  const counted = tasks.filter((task) => task.status !== 'cancelled')
-  const doneTasks = counted.filter((task) => task.status === 'done').length
-  const progress =
-    total > 0 && done > 0
-      ? Math.round((done / total) * 100)
-      : counted.length
-        ? Math.round((doneTasks / counted.length) * 100)
-        : 0
-
-  // The Conductor finite-task gate decides when 100% is real. A separate
-  // subjective verdict or publish approval is not unfinished production.
-  // This must match scripts/build_status.py and playtest_readiness.py.
-  const finite = tasks.filter(
-    (task) => !task.recurring && !task.playtestIteration,
+  const counted = tasks.filter(
+    (task) => !task.recurring && task.status !== 'cancelled',
   )
-  if (!finite.length) return progress
-  const hasCompleted = finite.some((task) => task.status === 'done')
-
-  const pending = finite.some(
-    (task) =>
-      task.status !== 'done' &&
-      task.status !== 'cancelled' &&
-      !(
-        task.gateHuman &&
-        (task.gateReason === 'subjective-acceptance' ||
-          task.gateReason === 'publish' ||
-          (task.gateReason === 'creative-approval' &&
-            task.status === 'needs-human'))
-      ),
-  )
-  return pending || !hasCompleted ? Math.min(progress, 99) : 100
+  const done = counted.filter((task) => task.status === 'done').length
+  return counted.length ? Math.round((1000 * done) / counted.length) / 10 : 0
 }
 
 // Conductor's roadmaps are written by hand, by `yq`, and by PyYAML dumps, so
@@ -132,10 +98,7 @@ function toMilestone(raw: unknown): ConductorMilestone | null {
   const source = raw as Record<string, unknown>
   const id = str(source.id)
   if (!id) return null
-  // build_status.py uses `m.get("weight", 10)`, which defaults only when the key
-  // is absent. `Number(weight) || 10` instead coerced an explicit `weight: 0`
-  // to 10 — brainstorm's sole milestone is `weight: 0, status: in-progress`, so
-  // this repo scored it 50% where conductor scored 0%.
+  // Preserve milestone weights as metadata, not completion credit.
   const weight = Number(source.weight)
   return {
     id,

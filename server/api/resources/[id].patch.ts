@@ -63,7 +63,7 @@ export default defineEventHandler(async (event) => {
 
     const existingResource = await prisma.resource.findUnique({
       where: { id: resourceId },
-      select: { userId: true },
+      select: { userId: true, resourceType: true },
     })
 
     if (!existingResource) {
@@ -106,6 +106,16 @@ export default defineEventHandler(async (event) => {
     }
 
     assertOwnershipIsUnchanged(body, existingResource.userId)
+
+    if (
+      body.resourceType === 'LANGUAGE_MODEL' ||
+      existingResource.resourceType === 'LANGUAGE_MODEL'
+    ) {
+      throw createError({
+        statusCode: 400,
+        message: 'Language models require the verified import pipeline.',
+      })
+    }
 
     const connectServerIds = normalizeIdArray(body.connectServerIds)
     const disconnectServerIds = normalizeIdArray(body.disconnectServerIds)

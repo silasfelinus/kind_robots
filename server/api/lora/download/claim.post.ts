@@ -8,6 +8,7 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
+import { DOWNLOADABLE_RESOURCE_TYPES } from '~/utils/resourceDownloads'
 
 const STALE_CLAIM_MINUTES = 20
 const MAX_ATTEMPTS = 3
@@ -32,10 +33,12 @@ export default defineEventHandler(async (event) => {
     const claimedBy = body?.agentId?.trim().slice(0, 255) || 'lora-import'
 
     const staleBefore = new Date(Date.now() - STALE_CLAIM_MINUTES * 60_000)
+    const legacyTypes = { in: [...DOWNLOADABLE_RESOURCE_TYPES] }
 
     // Reap stale claims that exhausted their attempts.
     await prisma.downloadRequest.updateMany({
       where: {
+        resourceType: legacyTypes,
         status: 'CLAIMED',
         claimedAt: { lt: staleBefore },
         attempts: { gte: MAX_ATTEMPTS },
@@ -53,6 +56,7 @@ export default defineEventHandler(async (event) => {
     for (let attempt = 0; attempt < CLAIM_TRIES; attempt++) {
       const candidate = await prisma.downloadRequest.findFirst({
         where: {
+          resourceType: legacyTypes,
           attempts: { lt: MAX_ATTEMPTS },
           id: { notIn: skippedIds },
           OR: [
@@ -75,6 +79,7 @@ export default defineEventHandler(async (event) => {
       const won = await prisma.downloadRequest.updateMany({
         where: {
           id: candidate.id,
+          resourceType: legacyTypes,
           status: candidate.status,
           claimedAt: candidate.claimedAt,
         },

@@ -263,6 +263,13 @@ export async function buildResourceCreateInput(options: {
   const { entry, authenticatedUserId } = options
   assertOwnershipMatchesAuthentication(entry, authenticatedUserId)
 
+  if (entry.resourceType === 'LANGUAGE_MODEL') {
+    throw createError({
+      statusCode: 400,
+      message: 'Language models require the verified import pipeline.',
+    })
+  }
+
   const name = requiredText(entry.name, 'name')
   const artImageId = optionalPositiveId(entry.artImageId, 'artImageId')
   const serverIds = normalizeIdArray(entry.connectServerIds ?? entry.serverIds)

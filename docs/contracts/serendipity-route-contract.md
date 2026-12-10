@@ -13,3 +13,5 @@ session-only local authentication and exact runtime origin opt-in. No relay
 URL or credential is persisted. A fresh connection or runtime boot baselines
 cursors without replaying historical commands. The Windows app is the listener;
 Echo is optional output only. Remote browser access is not a relay tunnel.
+
+The Kind Robots placement registry maps the `serendipity` Project to Admin / Serendipity and the canonical route. The existing authenticated Project API supports a focused administrator repair from the voice console: verify the exact conductorSlug, update only channelKey, tabKey and liveUrl, and verify the returned receipt. This does not change lifecycle, ownership or Conductor projection state. The console keeps message feed, effects and art drafts in switchable, bounded scroll panes.

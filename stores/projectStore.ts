@@ -9,6 +9,7 @@ import type {
   Project,
 } from '~/prisma/generated/prisma/client'
 import { performFetch } from '@/stores/utils'
+import { useUserStore } from '@/stores/userStore'
 import type { ConductorProjectPriority } from '@/server/utils/conductorProjectRegistry'
 import { PROJECT_PLACEMENTS, placementLiveUrl } from '~/utils/projectPlacements'
 
@@ -387,6 +388,41 @@ export const useProjectStore = defineStore('projectStore', () => {
     }
   }
 
+  async function restoreSerendipityPlacement(): Promise<
+    'updated' | 'unchanged'
+  > {
+    if (!useUserStore().isAdmin) {
+      throw new Error('Administrator access required.')
+    }
+    const project = await fetchProject('serendipity')
+    if (project.conductorSlug !== 'serendipity') {
+      throw new Error('Serendipity Project identity does not match.')
+    }
+    const placement = PROJECT_PLACEMENTS.serendipity!
+    const next = {
+      channelKey: placement.channelKey,
+      tabKey: placement.tabKey,
+      liveUrl: placementLiveUrl(placement),
+    }
+    if (
+      project.channelKey === next.channelKey &&
+      project.tabKey === next.tabKey &&
+      project.liveUrl === next.liveUrl
+    ) {
+      return 'unchanged'
+    }
+    const updated = await updateProject(project.id, next)
+    if (
+      updated.conductorSlug !== 'serendipity' ||
+      updated.channelKey !== next.channelKey ||
+      updated.tabKey !== next.tabKey ||
+      updated.liveUrl !== next.liveUrl
+    ) {
+      throw new Error('Project placement receipt did not match the request.')
+    }
+    return 'updated'
+  }
+
   async function applyPlacements(
     overwriteLiveUrl = false,
   ): Promise<ApplyPlacementsResult> {
@@ -458,5 +494,6 @@ export const useProjectStore = defineStore('projectStore', () => {
     updateConductorPriority,
     archiveProject,
     applyPlacements,
+    restoreSerendipityPlacement,
   }
 })

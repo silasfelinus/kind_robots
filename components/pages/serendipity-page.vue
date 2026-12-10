@@ -1,6 +1,6 @@
 <template>
   <section
-    class="kr-surface gap-4 rounded-2xl border border-base-300 bg-(--kr-surface-raised) p-4 md:p-6"
+    class="kr-surface min-h-0 gap-3 overflow-hidden rounded-2xl border border-base-300 bg-(--kr-surface-raised) p-3 md:p-4"
     data-animation-surface
   >
     <header class="flex flex-wrap items-center justify-between gap-3">
@@ -44,7 +44,6 @@
       </div>
     </header>
 
-    <!-- Relay endpoint -->
     <div class="flex flex-wrap items-end gap-3 kr-panel-tint-compact">
       <label class="flex-1">
         <span class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-1 block">
@@ -60,32 +59,45 @@
         />
       </label>
       <p class="kr-text-dim-xs">
-        Connect from the Windows runtime machine. The credential is
-        session-only.
+        Same Windows machine. Session-only credential.
+      </p>
+      <button
+        v-if="user.isAdmin"
+        class="btn btn-ghost btn-xs"
+        type="button"
+        :disabled="repairingPlacement"
+        @click="repairPlacement"
+      >
+        {{ repairingPlacement ? 'Checking…' : 'Repair Project link' }}
+      </button>
+      <p v-if="placementMessage" class="kr-text-dim-xs" role="status">
+        {{ placementMessage }}
       </p>
     </div>
 
-    <!-- Simulate an Echo utterance -->
     <div class="kr-panel-tint-compact">
       <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
         Type a command or use the Windows microphone
       </p>
-      <div class="flex flex-wrap gap-2">
-        <button
-          v-for="phrase in quickPhrases"
-          :key="phrase"
-          class="kr-btn-outline-xs"
-          type="button"
-          :disabled="!voice.connected || voice.sending"
-          @click="send(phrase)"
-        >
-          {{ phrase }}
-        </button>
-      </div>
-      <form class="mt-3 flex gap-2" @submit.prevent="send(utterance)">
+      <details class="mb-2">
+        <summary class="cursor-pointer text-xs">Example commands</summary>
+        <div class="mt-2 flex max-h-24 flex-wrap gap-2 overflow-y-auto">
+          <button
+            v-for="phrase in quickPhrases"
+            :key="phrase"
+            class="kr-btn-outline-xs"
+            type="button"
+            :disabled="!voice.connected || voice.sending"
+            @click="send(phrase)"
+          >
+            {{ phrase }}
+          </button>
+        </div>
+      </details>
+      <form class="flex gap-2" @submit.prevent="send(utterance)">
         <input
           v-model="utterance"
-          class="kr-input-sm flex-1"
+          class="kr-input-sm min-w-0 flex-1"
           placeholder="Serendipity: turn butterflies on"
         />
         <button
@@ -98,17 +110,42 @@
       </form>
     </div>
 
-    <div class="grid min-h-0 flex-1 gap-4 md:grid-cols-[1fr,16rem]">
-      <!-- Message feed -->
+    <div class="flex min-h-0 flex-1 flex-col gap-2">
       <div
-        class="flex min-h-48 flex-col rounded-xl border border-base-300 bg-base-100"
+        class="flex shrink-0 flex-wrap gap-2"
+        role="group"
+        aria-label="Voice console panel"
+      >
+        <button
+          v-for="panel in panels"
+          :key="panel.key"
+          type="button"
+          class="btn btn-xs"
+          :class="activePanel === panel.key ? 'btn-primary' : 'btn-ghost'"
+          :aria-pressed="activePanel === panel.key"
+          @click="activePanel = panel.key"
+        >
+          {{ panel.label }}
+          <span v-if="panel.key === 'art'"
+            >({{ voice.artRequests.length }})</span
+          >
+        </button>
+      </div>
+      <p v-if="voice.lastError" class="kr-text-error-xs" role="alert">
+        {{ voice.lastError }}
+      </p>
+      <div
+        v-if="activePanel === 'feed'"
+        class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100"
       >
         <div
           class="kr-text-eyebrow-bold kr-text-dim-xs-60 border-b border-base-300 px-3 py-2"
         >
           Message feed
         </div>
-        <div class="kr-scroll flex flex-col gap-2 p-3">
+        <div
+          class="kr-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3"
+        >
           <p v-if="voice.recentMessages.length === 0" class="kr-text-dim-sm-50">
             Waiting for messages. Connect the relay, then say “Serendipity: turn
             butterflies on.”
@@ -129,8 +166,10 @@
         </div>
       </div>
 
-      <!-- Live animation state -->
-      <aside class="flex flex-col gap-3 kr-panel-tint-compact">
+      <aside
+        v-else-if="activePanel === 'effects'"
+        class="kr-scroll kr-panel-tint-compact flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto"
+      >
         <div>
           <p class="kr-text-eyebrow-bold kr-text-dim-xs-60">
             Active animations
@@ -162,39 +201,40 @@
         <div v-if="voice.lastAppliedText" class="text-xs text-success">
           Last applied: {{ voice.lastAppliedText }}
         </div>
-        <div v-if="voice.lastError" class="kr-text-error-xs">
-          {{ voice.lastError }}
-        </div>
 
         <p class="mt-auto text-[0.7rem] leading-snug text-base-content/50">
           Effects render app-wide through fx-region, so butterflies appear over
           this page the moment the command lands.
         </p>
       </aside>
-    </div>
-
-    <!-- Art drafts (surfaced from voice; never generated or published here) -->
-    <div v-if="voice.artRequests.length > 0" class="kr-panel-tint-compact">
-      <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
-        Art drafts from voice ({{ voice.artRequests.length }})
-      </p>
-      <ul class="space-y-2">
-        <li
-          v-for="art in voice.artRequests"
-          :key="art.id"
-          class="rounded-lg border border-base-300 bg-base-100 p-2"
-        >
-          <p class="kr-text-semibold-sm">“{{ art.prompt }}”</p>
-          <p class="kr-text-dim-xs-60 mt-0.5">
-            style: {{ art.style || '—' }} · size: {{ art.size || '—' }} ·
-            gallery: {{ art.gallery || '—' }}
-          </p>
-        </li>
-      </ul>
-      <p class="mt-2 text-[0.7rem] leading-snug text-base-content/50">
-        Drafts only — review here, then generate through the normal Kind Robots
-        art flow. Voice never generates or publishes images on its own.
-      </p>
+      <div
+        v-else
+        class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
+      >
+        <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
+          Art drafts from voice ({{ voice.artRequests.length }})
+        </p>
+        <p v-if="!voice.artRequests.length" class="kr-text-dim-xs">
+          No art drafts in this session.
+        </p>
+        <ul class="space-y-2">
+          <li
+            v-for="art in voice.artRequests"
+            :key="art.id"
+            class="rounded-lg border border-base-300 bg-base-100 p-2"
+          >
+            <p class="kr-text-semibold-sm">“{{ art.prompt }}”</p>
+            <p class="kr-text-dim-xs-60 mt-0.5">
+              style: {{ art.style || '—' }} · size: {{ art.size || '—' }} ·
+              gallery: {{ art.gallery || '—' }}
+            </p>
+          </li>
+        </ul>
+        <p class="mt-2 text-[0.7rem] leading-snug text-base-content/50">
+          Drafts only — review here, then generate through the normal Kind
+          Robots art flow. Voice never generates or publishes images on its own.
+        </p>
+      </div>
     </div>
   </section>
 </template>
@@ -207,10 +247,39 @@ import {
 } from '@/stores/serendipityVoiceStore'
 import { useAnimationStore } from '@/stores/animationStore'
 import { useThemeStore } from '@/stores/themeStore'
+import { useProjectStore } from '@/stores/projectStore'
+import { useUserStore } from '@/stores/userStore'
 
 const voice = useSerendipityVoiceStore()
 const animationStore = useAnimationStore()
 const themeStore = useThemeStore()
+const user = useUserStore()
+const projects = useProjectStore()
+const repairingPlacement = ref(false)
+const placementMessage = ref('')
+const panels = [
+  { key: 'feed', label: 'Messages' },
+  { key: 'effects', label: 'Effects' },
+  { key: 'art', label: 'Art drafts' },
+] as const
+const activePanel = ref<(typeof panels)[number]['key']>('feed')
+
+async function repairPlacement() {
+  if (!user.isAdmin || repairingPlacement.value) return
+  repairingPlacement.value = true
+  placementMessage.value = ''
+  try {
+    const result = await projects.restoreSerendipityPlacement()
+    placementMessage.value =
+      result === 'updated'
+        ? 'Project link restored.'
+        : 'Project link already correct.'
+  } catch {
+    placementMessage.value = 'Could not restore the Project link.'
+  } finally {
+    repairingPlacement.value = false
+  }
+}
 
 const credential = ref('')
 const utterance = ref('Serendipity: turn butterflies on')

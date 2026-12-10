@@ -388,7 +388,9 @@ export const useProjectStore = defineStore('projectStore', () => {
     }
   }
 
-  async function restoreSerendipityPlacement(): Promise<'updated' | 'unchanged'> {
+  async function restoreSerendipityPlacement(): Promise<
+    'updated' | 'unchanged'
+  > {
     if (!useUserStore().isAdmin) {
       throw new Error('Administrator access required.')
     }

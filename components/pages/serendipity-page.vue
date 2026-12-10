@@ -82,16 +82,16 @@
       <details class="mb-2">
         <summary class="cursor-pointer text-xs">Example commands</summary>
         <div class="mt-2 flex max-h-24 flex-wrap gap-2 overflow-y-auto">
-        <button
-          v-for="phrase in quickPhrases"
-          :key="phrase"
-          class="kr-btn-outline-xs"
-          type="button"
-          :disabled="!voice.connected || voice.sending"
-          @click="send(phrase)"
-        >
-          {{ phrase }}
-        </button>
+          <button
+            v-for="phrase in quickPhrases"
+            :key="phrase"
+            class="kr-btn-outline-xs"
+            type="button"
+            :disabled="!voice.connected || voice.sending"
+            @click="send(phrase)"
+          >
+            {{ phrase }}
+          </button>
         </div>
       </details>
       <form class="flex gap-2" @submit.prevent="send(utterance)">
@@ -111,7 +111,11 @@
     </div>
 
     <div class="flex min-h-0 flex-1 flex-col gap-2">
-      <div class="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Voice console panel">
+      <div
+        class="flex shrink-0 flex-wrap gap-2"
+        role="group"
+        aria-label="Voice console panel"
+      >
         <button
           v-for="panel in panels"
           :key="panel.key"
@@ -122,7 +126,9 @@
           @click="activePanel = panel.key"
         >
           {{ panel.label }}
-          <span v-if="panel.key === 'art'">({{ voice.artRequests.length }})</span>
+          <span v-if="panel.key === 'art'"
+            >({{ voice.artRequests.length }})</span
+          >
         </button>
       </div>
       <p v-if="voice.lastError" class="kr-text-error-xs" role="alert">
@@ -137,7 +143,9 @@
         >
           Message feed
         </div>
-        <div class="kr-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
+        <div
+          class="kr-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3"
+        >
           <p v-if="voice.recentMessages.length === 0" class="kr-text-dim-sm-50">
             Waiting for messages. Connect the relay, then say “Serendipity: turn
             butterflies on.”
@@ -199,30 +207,33 @@
           this page the moment the command lands.
         </p>
       </aside>
-      <div v-else class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto">
-      <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
-        Art drafts from voice ({{ voice.artRequests.length }})
-      </p>
-      <p v-if="!voice.artRequests.length" class="kr-text-dim-xs">
-        No art drafts in this session.
-      </p>
-      <ul class="space-y-2">
-        <li
-          v-for="art in voice.artRequests"
-          :key="art.id"
-          class="rounded-lg border border-base-300 bg-base-100 p-2"
-        >
-          <p class="kr-text-semibold-sm">“{{ art.prompt }}”</p>
-          <p class="kr-text-dim-xs-60 mt-0.5">
-            style: {{ art.style || '—' }} · size: {{ art.size || '—' }} ·
-            gallery: {{ art.gallery || '—' }}
-          </p>
-        </li>
-      </ul>
-      <p class="mt-2 text-[0.7rem] leading-snug text-base-content/50">
-        Drafts only — review here, then generate through the normal Kind Robots
-        art flow. Voice never generates or publishes images on its own.
-      </p>
+      <div
+        v-else
+        class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
+      >
+        <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
+          Art drafts from voice ({{ voice.artRequests.length }})
+        </p>
+        <p v-if="!voice.artRequests.length" class="kr-text-dim-xs">
+          No art drafts in this session.
+        </p>
+        <ul class="space-y-2">
+          <li
+            v-for="art in voice.artRequests"
+            :key="art.id"
+            class="rounded-lg border border-base-300 bg-base-100 p-2"
+          >
+            <p class="kr-text-semibold-sm">“{{ art.prompt }}”</p>
+            <p class="kr-text-dim-xs-60 mt-0.5">
+              style: {{ art.style || '—' }} · size: {{ art.size || '—' }} ·
+              gallery: {{ art.gallery || '—' }}
+            </p>
+          </li>
+        </ul>
+        <p class="mt-2 text-[0.7rem] leading-snug text-base-content/50">
+          Drafts only — review here, then generate through the normal Kind
+          Robots art flow. Voice never generates or publishes images on its own.
+        </p>
       </div>
     </div>
   </section>
@@ -259,9 +270,10 @@ async function repairPlacement() {
   placementMessage.value = ''
   try {
     const result = await projects.restoreSerendipityPlacement()
-    placementMessage.value = result === 'updated'
-      ? 'Project link restored.'
-      : 'Project link already correct.'
+    placementMessage.value =
+      result === 'updated'
+        ? 'Project link restored.'
+        : 'Project link already correct.'
   } catch {
     placementMessage.value = 'Could not restore the Project link.'
   } finally {

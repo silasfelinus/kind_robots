@@ -587,6 +587,48 @@ for (const seats of [2, 3, 4]) {
   }
 }
 
+// Access tuning: a room accepts guard first, then gold for the shortfall.
+// A trailing crew receives a one-gold gear discount, not free renown.
+{
+  const config: MatchConfig = {
+    id: 'access-tuning-fixture', game: v6.game, rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion, seed: 109,
+    seats: [{ id: 'p0', kind: 'cpu' }, { id: 'p1', kind: 'cpu' }],
+  }
+  const state = dungeonRewardFixture(config)
+  const actor = v6.activeSeats(state)[0]!
+  const player = state.players.find((entry) => entry.id === actor)!
+  const rival = state.players.find((entry) => entry.id !== actor)!
+  player.deck = v6Deck.create(actor, 1, ['v6-blade', 'v6-purse'])
+  rival.deck = v6Deck.create(rival.id, 2, ['v6-old-buckler', 'v6-blade'])
+  state.dungeonLayers![0] = [['encounter:library'], [], []]
+  state.monsters = []
+  state.rooms = ['encounter:library']
+  state.market = ['v6-old-buckler']
+  state.stock['v6-old-buckler'] = 2
+  const explore = { type: 'room', id: 'encounter:library' } as const
+  const buy = { type: 'buy', id: 'v6-old-buckler' } as const
+  player.deck = { ...player.deck, guard: 1, gold: 1 }
+  assert.throws(() => v6.apply(state, actor, explore))
+  assert.equal(v6.playerView(state, actor).market[0]!.cost, 1)
+  assert.equal(v6.playerView(state, rival.id).market[0]!.cost, 2)
+  const bought = v6.apply(state, actor, buy)
+  assert.equal(bought.players.find((entry) => entry.id === actor)!.deck!.gold, 0)
+  assert.equal(bought.stock[buy.id], 1)
+  assert.equal(v6.playerView(bought, actor).market[0]!.cost, 2)
+  player.deck.gold = 2
+  const legacy = structuredClone(state)
+  delete legacy.accessTuning
+  assert.equal(v6.playerView(legacy, actor).market[0]!.cost, 2)
+  assert.throws(() => v6.apply(legacy, actor, explore))
+  const explored = v6.apply(state, actor, explore)
+  const after = explored.players.find((entry) => entry.id === actor)!
+  assert.equal(after.deck!.guard, 0)
+  assert.equal(after.deck!.gold, 0)
+  assert.equal(after.upgrades, (player.upgrades ?? 0) + 1)
+  assert.equal(explored.depth, 2)
+}
+
 // Refresh at a layer boundary, offer the trailing crew first access,
 // preserve finite stock, and release priority on a purchase or end turn.
 {

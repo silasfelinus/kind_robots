@@ -156,7 +156,12 @@ function choose(
       }
       return 30 + (style === 'biggest' ? target.hp : (target.renown ?? 0) * 4)
     }
-    if (is(action, 'room')) return 25
+    if (is(action, 'room')) {
+      const room = view.rooms.find((entry) => entry.id === id)!
+      const fee = 'goldPerMissingGuard' in room ? Math.max(0, room.guard - own.guard) * room.goldPerMissingGuard : 0
+      // Economic players should not routinely spend their shopping budget on rooms.
+      return style === 'gear' || style === 'buyer' ? 25 - fee * 6 : 25 - fee * 2
+    }
     if (is(action, 'evolve'))
       return style === 'thin' ? 24 + (card?.tier ?? 0) : 4
     if (is(action, 'buy')) {

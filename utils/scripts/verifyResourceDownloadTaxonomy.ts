@@ -43,7 +43,7 @@ for (const required of [
     `missing downloadable ResourceType ${required}`,
   )
 }
-for (const nonFile of ['API', 'URL', 'SAMPLER']) {
+for (const nonFile of ['API', 'URL', 'SAMPLER', 'LANGUAGE_MODEL']) {
   assert.equal(
     (DOWNLOADABLE_RESOURCE_TYPES as readonly string[]).includes(nonFile),
     false,
@@ -213,5 +213,27 @@ assert.ok(downloadStore.includes('async function bulkFailed('))
 assert.ok(downloadStore.includes('async function deleteRecord('))
 assert.equal(deleteRoute.includes('unlink('), false)
 assert.equal(bulkRoute.includes('unlink('), false)
+
+const schema = readFileSync('prisma/schema.prisma', 'utf8')
+assert.match(schema, /enum ResourceType \{[^}]*\bLANGUAGE_MODEL\b/)
+const claimRoute = readFileSync(
+  'server/api/lora/download/claim.post.ts',
+  'utf8',
+)
+assert.ok(
+  claimRoute.includes('const legacyTypes = { in: [...DOWNLOADABLE_RESOURCE_TYPES] }'),
+)
+assert.equal(
+  claimRoute.match(/resourceType: legacyTypes/g)?.length,
+  3,
+  'legacy reaper, candidate search and atomic claim must all be restricted',
+)
+const createResource = readFileSync('server/api/resources/create.ts', 'utf8')
+const patchResource = readFileSync('server/api/resources/[id].patch.ts', 'utf8')
+assert.ok(createResource.includes("entry.resourceType === 'LANGUAGE_MODEL'"))
+assert.ok(patchResource.includes("body.resourceType === 'LANGUAGE_MODEL'"))
+assert.ok(
+  patchResource.includes("existingResource.resourceType === 'LANGUAGE_MODEL'"),
+)
 
 console.log('Model download taxonomy contract: all checks passed')

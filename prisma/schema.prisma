@@ -3182,6 +3182,8 @@ enum ResourceType {
   LATENT_UPSCALER
   /// Operates on PIXELS (ESRGAN and friends), from models/upscale_models/.
   UPSCALER
+  /// Generative language model; never an image encoder or checkpoint.
+  LANGUAGE_MODEL
 }
 
 /// See Resource.loraTarget (kind-robots/t-069).

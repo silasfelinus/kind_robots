@@ -1,6 +1,6 @@
 <template>
   <div
-    class="kr-stage flex h-full min-h-0 flex-col overflow-hidden"
+    class="flex min-h-full flex-col"
     data-testid="daily-dream-studio"
   >
     <header-page-bar>
@@ -29,7 +29,7 @@
 
     <section
       v-if="view === 'welcome'"
-      class="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-primary/25 bg-base-200"
+      class="relative isolate flex flex-1 flex-col overflow-hidden rounded-2xl border border-primary/25 bg-base-200"
     >
       <img
         v-if="!heroFailed"
@@ -43,7 +43,7 @@
         class="absolute inset-0 bg-linear-to-t from-neutral via-neutral/65 to-neutral/15"
       />
       <div
-        class="kr-scroll relative z-10 flex min-h-0 flex-1 flex-col justify-end-safe p-5 text-neutral-content sm:p-8"
+        class="relative z-10 flex flex-1 flex-col justify-end-safe p-5 text-neutral-content sm:p-8"
       >
         <div class="max-w-2xl">
           <p class="text-xs font-bold tracking-[0.24em] uppercase">
@@ -102,7 +102,7 @@
 
     <div
       v-else
-      class="kr-scroll min-h-0 flex-1 rounded-2xl border border-base-300 bg-base-100 p-3 sm:p-5"
+      class="flex-1 rounded-2xl border border-base-300 bg-base-100 p-3 sm:p-5"
     >
       <daily-digest-browser v-if="view === 'creations'" />
       <template v-else-if="canCreate">

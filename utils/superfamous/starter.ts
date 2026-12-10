@@ -130,7 +130,7 @@ export function sfFormArt(
   side: SfSide,
 ): SfFormArt {
   const art = (variant: string) => promArt(`identities/${signature}/${variant}`)
-  const first = art('student')
+  const first = art('student') ?? art('outcomes/student')
   const last = art(`outcomes/${side}`)
   if (form === 1) return { url: first ?? last, pending: !first }
   if (form === 3) return { url: last ?? first, pending: !last }

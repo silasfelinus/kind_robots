@@ -229,6 +229,88 @@ async function verifyRainbowRotation(page, dpr) {
   }
 }
 
+// Keep the actual run alive across rotation, then prove keyboard input reaches
+// the same engine. No direct writes to game position, map, card or health.
+async function verifyGhostRotation(page, dpr) {
+  await page.keyboard.press('KeyZ')
+  await page.waitForFunction(() => {
+    const game = window.__ghosts.find((entry) => !entry.demo)?.game
+    return game && game.roadNode === null && game.card?.age > 30
+  })
+  await page.keyboard.press('KeyZ')
+  await page.waitForFunction(() => {
+    const game = window.__ghosts.find((entry) => !entry.demo)?.game
+    return game && !game.card && game.actTick > 0
+  })
+  const initial = await page.evaluate(() => {
+    const game = window.__ghosts.find((entry) => !entry.demo).game
+    window.__ghostRotationGame = game
+    return game.actTick
+  })
+  let previousTick = initial
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.waitForFunction(
+      ({ width, height, previousTick }) => {
+        const game = window.__ghosts.find((entry) => !entry.demo)?.game
+        const canvas = document.querySelector('.cabinet-canvas')
+        if (!canvas || game !== window.__ghostRotationGame) return false
+        const stage = canvas.getBoundingClientRect()
+        const controls = [
+          ...document.querySelectorAll(
+            '.cabinet-overlay .cabinet-dpad, .cabinet-overlay .cabinet-ball, .cabinet-pause-chip, .cabinet-corner-chips',
+          ),
+        ].map((node) => node.getBoundingClientRect())
+        const fits = (rect) =>
+          rect.width > 0 &&
+          rect.height > 0 &&
+          rect.left >= -1 &&
+          rect.top >= -1 &&
+          rect.right <= width + 1 &&
+          rect.bottom <= height + 1
+        return (
+          game.roadNode === null &&
+          game.act.id === 's1a1' &&
+          game.actTick > previousTick &&
+          fits(stage) &&
+          controls.length > 0 &&
+          controls.every(fits) &&
+          document.documentElement.scrollWidth <= innerWidth + 1 &&
+          canvas.width * canvas.height <= 3240000
+        )
+      },
+      { ...viewport, previousTick },
+    )
+    const result = await page.evaluate(() => ({
+      tick: window.__ghostRotationGame.actTick,
+      dpr: devicePixelRatio,
+      x: window.__ghostRotationGame.x,
+    }))
+    assert.equal(result.dpr, dpr, 'Ghost rotation preserves device scale')
+    assert.ok(result.tick > previousTick, 'Ghost simulation keeps advancing')
+    previousTick = result.tick
+    await page.keyboard.down('ArrowRight')
+    try {
+      await page.waitForFunction(
+        (startX) => window.__ghostRotationGame.x > startX + 5,
+        result.x,
+      )
+    } finally {
+      await page.keyboard.up('ArrowRight')
+    }
+    if (shots)
+      await page.screenshot({
+        path: path.join(
+          shots,
+          `ghost-rotation-${viewport.width}x${viewport.height}-dpr${dpr}.png`,
+        ),
+      })
+  }
+}
+
 try {
   for (const testCase of cases) {
     for (const dpr of dprs) {
@@ -501,6 +583,14 @@ try {
         ) {
           await verifyRainbowRotation(page, dpr)
           assert.deepEqual(errors, [], `${label}: no rotation exceptions`)
+        }
+        if (
+          testCase.slug === GHOST &&
+          testCase.width === 390 &&
+          testCase.height === 844
+        ) {
+          await verifyGhostRotation(page, dpr)
+          assert.deepEqual(errors, [], `${label}: no Ghost rotation exceptions`)
         }
       } finally {
         await context.close()

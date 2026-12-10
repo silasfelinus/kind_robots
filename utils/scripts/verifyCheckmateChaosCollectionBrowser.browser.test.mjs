@@ -307,10 +307,10 @@ try {
       await daily
         .getByRole('button', { name: 'Claimed', exact: true })
         .waitFor()
-      await quests.getByRole('button', { name: 'Weekly', exact: true }).click()
+      await quests.getByRole('button', { name: /^weekly$/i }).click()
       assert.equal(await quests.locator('article').count(), 3)
       await quests
-        .getByRole('button', { name: 'Evergreen', exact: true })
+        .getByRole('button', { name: /^evergreen$/i })
         .click()
       assert.equal(await quests.locator('article').count(), 5)
       await page.getByRole('button', { name: 'Packs', exact: true }).click()

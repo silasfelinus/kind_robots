@@ -304,7 +304,11 @@ export function sfCityAdvance(game: SfCityGame): boolean {
   sfResetPsychicRound(game.psychic)
   sfAdvanceRelationships(game.match, game.relationships)
   if (game.match.phase === 'done') {
-    const finale = sfVillainFinale(game.villain, game.match.rules.finaleTarget, game.match.rules.finaleAccounting)
+    const finale = sfVillainFinale(
+      game.villain,
+      game.match.rules.finaleTarget,
+      game.match.rules.finaleAccounting,
+    )
     if (!finale) throw new Error('Finale is missing')
     game.finale = finale
     for (const [seat, bonus] of finale.bonus.entries())

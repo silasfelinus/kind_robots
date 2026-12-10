@@ -15,6 +15,7 @@
 // Pure drawing: no game state, no randomness. Safe headless (drawBaked paints straight onto the stub).
 
 import { drawBaked, densityOf } from './bake'
+import { drawGhostHeroAtlas } from './heroAtlas'
 import { INK, rgba } from '../snes'
 
 /** Everything that picks Zuzu's frame. (x, y) are his feet, in world space. */
@@ -1229,6 +1230,7 @@ function snap(g: Ctx, v: number): number {
  * handles the invulnerability blink.
  */
 export function drawZuzu(g: Ctx, pose: ZuzuPose) {
+  if (drawGhostHeroAtlas(g, pose)) return
   const { key, spec } = frameOf(pose)
   const set = pose.poncho ? 'p' : 'x'
   drawBaked(

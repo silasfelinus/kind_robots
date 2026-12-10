@@ -104,6 +104,9 @@
             <button type="button" class="btn btn-sm" @click="view = 'quests'">
               Quests
             </button>
+            <button type="button" class="btn btn-sm" @click="view = 'scrapbook'">
+              Scrapbook
+            </button>
             <button type="button" class="btn btn-sm" @click="view = 'decks'">
               Decks
             </button>
@@ -431,6 +434,7 @@
         v-else-if="view === 'quests'"
         initial-pane="quests"
       />
+      <CheckmateChaosScrapbook v-else-if="view === 'scrapbook'" :history="scrapbook" />
       <CheckmateChaosDeckBuilder v-else-if="view === 'decks'" />
       <CheckmateChaosStoryConsole v-else-if="view === 'story'" />
       <CheckmateChaosTutorial
@@ -580,6 +584,8 @@
 </template>
 
 <script setup lang="ts">
+import CheckmateChaosScrapbook from '~/components/checkmate-chaos/checkmate-chaos-scrapbook.vue'
+import { collectScrapbook, readScrapbook, scrapbookDeviceKey } from '~/utils/checkmateChaos/scrapbook'
 import CheckmateChaosTutorial from '~/components/checkmate-chaos/checkmate-chaos-tutorial.vue'
 import { useCheckmateChaosAccountProgressStore } from '~/stores/checkmateChaosAccountProgress'
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
@@ -610,6 +616,23 @@ function restoreAccountProgress() {
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
 const story = useCheckmateChaosStoryStore()
+const scrapbook = ref(readScrapbook(null))
+watch(
+  [() => user.authenticatedUserId, () => story.story, () => story.puzzle, () => constructed.run],
+  ([account, currentStory, currentPuzzle, currentRun]) => {
+    if (!import.meta.client) return
+    try {
+      const key = scrapbookDeviceKey(account)
+      const raw = localStorage.getItem(key)
+      scrapbook.value = collectScrapbook(readScrapbook(raw), currentStory, currentPuzzle, currentRun)
+      const encoded = JSON.stringify(scrapbook.value)
+      if (raw !== encoded) localStorage.setItem(key, encoded)
+    } catch {
+      scrapbook.value = readScrapbook(null)
+    }
+  },
+  { immediate: true, flush: 'post' },
+)
 const art = useCheckmateChaosArtStore()
 const modeGroup = ref<'battles' | 'adventures'>('battles')
 const setupMode = ref<'classic' | '960'>('classic')
@@ -666,6 +689,7 @@ const view = ref<
   | 'tutorial'
   | 'achievements'
   | 'quests'
+  | 'scrapbook'
 >('home')
 watch(
   view,

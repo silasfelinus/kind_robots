@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { SCRAPBOOK_KEY, scrapbookDeviceKey, readScrapbook, collectScrapbook } from '../checkmateChaos/scrapbook'
 import {
   TUTORIAL_LESSONS,
   tutorialPractice,
@@ -271,3 +272,17 @@ assert.deepEqual(
   ['failure', 'success', 'failure'],
 )
 assert.equal(training.state.result, null)
+
+const memento = collectScrapbook(readScrapbook(null), checkpointRun, puzzleSolved, null)
+assert.equal(memento.chapters.length, 2)
+assert.deepEqual(memento.puzzles, [CARD_PUZZLES[0]!.id])
+assert.deepEqual(collectScrapbook(memento, checkpointRun, puzzleSolved, null), memento)
+assert.deepEqual(collectScrapbook(memento, null, null, null), memento)
+const invalidMemento = readScrapbook({ ...memento, chapters: [...memento.chapters, 'forged'], endings: ['bogus'], runs: [{ world: 'bogus' }] })
+assert.deepEqual(invalidMemento, memento)
+const album = accountProgress({ [SCRAPBOOK_KEY]: JSON.stringify(memento) })
+restoreProgress(storage, 21, album)
+assert.deepEqual(deviceProgress(storage, 21), album)
+assert.deepEqual(deviceProgress(storage, 22), {})
+assert.equal(memory.get(scrapbookDeviceKey(21)), JSON.stringify(memento))
+assert.notEqual(scrapbookDeviceKey(21), scrapbookDeviceKey(22))

@@ -300,9 +300,12 @@ try {
       const quests = page.getByTestId('chaos-quests')
       await quests.waitFor()
       assert.equal(await quests.locator('article').count(), 3)
-      const daily = quests.locator('article').filter({
-        has: page.locator('button:not([disabled])'),
-      }).first()
+      const daily = quests
+        .locator('article')
+        .filter({
+          has: page.locator('button:not([disabled])'),
+        })
+        .first()
       const rewardButton = daily.getByRole('button', { name: /\+\d+ coins/ })
       const reward = Number((await rewardButton.innerText()).match(/\d+/)[0])
       const beforeQuest = await loadCollection(table, 21)
@@ -310,7 +313,10 @@ try {
       await daily
         .getByRole('button', { name: 'Claimed', exact: true })
         .waitFor()
-      assert.equal((await loadCollection(table, 21)).state.coins, beforeQuest.state.coins + reward)
+      assert.equal(
+        (await loadCollection(table, 21)).state.coins,
+        beforeQuest.state.coins + reward,
+      )
       await quests.getByRole('button', { name: /^weekly$/i }).click()
       assert.equal(await quests.locator('article').count(), 3)
       await quests.getByRole('button', { name: /^evergreen$/i }).click()

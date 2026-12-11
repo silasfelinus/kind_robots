@@ -22,7 +22,9 @@ try {
     results.push(report)
     const pageErrors = []
     const failedRequests = []
-    page.on('pageerror', (error) => pageErrors.push(String(error).slice(0, 500)))
+    page.on('pageerror', (error) =>
+      pageErrors.push(String(error).slice(0, 500)),
+    )
     page.on('requestfailed', (request) => {
       const url = new URL(request.url())
       if (url.origin === origin)

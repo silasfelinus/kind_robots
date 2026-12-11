@@ -5,11 +5,11 @@
   >
     <h2 class="sf-display text-xl">Career scrapbook</h2>
     <p>Souvenirs of finished careers. Nothing carries into a new match.</p>
-    <details open class="my-3 border border-current/20 p-2">
+    <details open class="@container my-3 border border-current/20 p-2">
       <summary class="cursor-pointer font-bold">
         Characters discovered · {{ collection.characters.length }}/48
       </summary>
-      <div class="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-8">
+      <div class="mt-2 grid grid-cols-4 gap-2 @lg:grid-cols-8">
         <div
           v-for="npc in SF_NPC_DECK"
           :key="npc.signature"
@@ -26,11 +26,11 @@
         </div>
       </div>
     </details>
-    <details open class="my-3 border border-current/20 p-2">
+    <details open class="@container my-3 border border-current/20 p-2">
       <summary class="cursor-pointer font-bold">
         Ending illustrations · {{ collection.endings.length }}/5
       </summary>
-      <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div class="mt-2 grid grid-cols-2 gap-2 @lg:grid-cols-5">
         <div v-for="(ending, id) in SF_SCRAPBOOK_ENDINGS" :key="id">
           <img
             v-if="ending.art"

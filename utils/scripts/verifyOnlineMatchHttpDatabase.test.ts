@@ -410,7 +410,16 @@ async function main() {
         action: 'start',
         id,
       })
-      assert.equal(view.board.heroes.length, 12)
+      // New matches are v6 (deepheart m8): each seat drafts from its own
+      // private offer of up to four delvers per class.
+      const offers = view.board.classDraft!.offers
+      assert.equal(view.board.fourClassCrew, true)
+      assert.deepEqual(
+        [...view.board.heroes].sort(),
+        Object.values(offers).flat().sort(),
+      )
+      for (const list of Object.values(offers))
+        assert.ok(list.length >= 1 && list.length <= 4)
       assert.equal(view.turn, 'your-turn')
       const firstMove = {
         action: 'command',

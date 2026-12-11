@@ -1,0 +1,263 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import {
+  DAILY_DREAM_MAX_ATTEMPTS,
+  addPacificDays,
+  dailyDreamEtas,
+  dailyDreamProviderState,
+  dailyDreamRetryDelayMinutes,
+  fairDailyDreamOrder,
+  normalizeDailyDreamPitchResult,
+  pacificDayKey,
+} from '../dailyDreamQueue'
+
+// Pacific day keys, including both DST transitions.
+assert.equal(pacificDayKey(new Date('2026-12-11T07:59:59Z')), '2026-12-10')
+assert.equal(pacificDayKey(new Date('2026-12-11T08:00:00Z')), '2026-12-11')
+// Spring forward 2026-03-08: midnight PST is 08:00Z, midnight PDT next day 07:00Z.
+assert.equal(pacificDayKey(new Date('2026-03-08T07:59:00Z')), '2026-03-07')
+assert.equal(pacificDayKey(new Date('2026-03-08T08:00:00Z')), '2026-03-08')
+assert.equal(pacificDayKey(new Date('2026-03-09T06:59:00Z')), '2026-03-08')
+assert.equal(pacificDayKey(new Date('2026-03-09T07:00:00Z')), '2026-03-09')
+// Fall back 2026-11-01: the repeated 01:00 hour stays on the same day.
+assert.equal(pacificDayKey(new Date('2026-11-01T08:30:00Z')), '2026-11-01')
+assert.equal(pacificDayKey(new Date('2026-11-01T09:30:00Z')), '2026-11-01')
+assert.equal(pacificDayKey(new Date('2026-11-02T07:59:00Z')), '2026-11-01')
+assert.equal(pacificDayKey(new Date('2026-11-02T08:00:00Z')), '2026-11-02')
+assert.equal(addPacificDays('2026-03-07', 1), '2026-03-08')
+assert.equal(addPacificDays('2026-10-31', 2), '2026-11-02')
+assert.equal(addPacificDays('2026-12-31', 1), '2027-01-01')
+assert.throws(() => addPacificDays('12/11/2026', 1))
+
+// Fairness: owners alternate; each owner's own order is kept.
+const t = (minute: number) => new Date(Date.UTC(2026, 11, 11, 0, minute))
+const queue = [
+  { id: 1, userId: 10, queuePosition: 1, submittedAt: t(0) },
+  { id: 2, userId: 10, queuePosition: 2, submittedAt: t(1) },
+  { id: 3, userId: 10, queuePosition: 3, submittedAt: t(2) },
+  { id: 4, userId: 20, queuePosition: 1, submittedAt: t(5) },
+  { id: 5, userId: 30, queuePosition: 2, submittedAt: t(9) },
+  { id: 6, userId: 30, queuePosition: 1, submittedAt: t(10) },
+]
+assert.deepEqual(
+  fairDailyDreamOrder(queue).map((item) => item.id),
+  [1, 4, 6, 2, 5, 3],
+)
+assert.deepEqual(fairDailyDreamOrder([]), [])
+
+// ETA: today's remaining capacity, then full days.
+const etas = dailyDreamEtas(
+  [1, 2, 3, 4, 5].map((id) => ({ id })),
+  { todayKey: '2026-12-11', capacity: 2, usedToday: 1 },
+)
+assert.deepEqual(
+  [...etas.values()],
+  ['2026-12-11', '2026-12-12', '2026-12-12', '2026-12-13', '2026-12-13'],
+)
+assert.equal(
+  dailyDreamEtas([{ id: 9 }], {
+    todayKey: '2026-12-11',
+    capacity: 2,
+    usedToday: 5,
+  }).get(9),
+  '2026-12-12',
+)
+
+// Retry backoff stops at the attempt limit.
+assert.equal(dailyDreamRetryDelayMinutes(1), 5)
+assert.equal(dailyDreamRetryDelayMinutes(2), 30)
+assert.equal(dailyDreamRetryDelayMinutes(DAILY_DREAM_MAX_ATTEMPTS), null)
+
+// Provider state: unavailable is distinct from failed; never rerouted.
+const now = new Date('2026-12-11T12:00:00Z')
+const ago = (m: number) => new Date(now.getTime() - m * 60_000)
+assert.equal(
+  dailyDreamProviderState({
+    provider: 'local',
+    lastWorkerSeenAt: null,
+    now,
+    gpuBusy: false,
+  }),
+  'PROVIDER_UNAVAILABLE',
+)
+assert.equal(
+  dailyDreamProviderState({
+    provider: 'local',
+    lastWorkerSeenAt: ago(31),
+    now,
+    gpuBusy: false,
+  }),
+  'PROVIDER_UNAVAILABLE',
+)
+assert.equal(
+  dailyDreamProviderState({
+    provider: 'local',
+    lastWorkerSeenAt: ago(5),
+    now,
+    gpuBusy: true,
+  }),
+  'WAITING_FOR_GPU',
+)
+assert.equal(
+  dailyDreamProviderState({
+    provider: 'local',
+    lastWorkerSeenAt: ago(5),
+    now,
+    gpuBusy: false,
+  }),
+  'READY',
+)
+assert.equal(
+  dailyDreamProviderState({
+    provider: 'agent',
+    lastWorkerSeenAt: ago(20 * 60),
+    now,
+    gpuBusy: true,
+  }),
+  'READY',
+)
+assert.equal(
+  dailyDreamProviderState({
+    provider: 'agent',
+    lastWorkerSeenAt: null,
+    now,
+    gpuBusy: false,
+  }),
+  'WAITING_FOR_WORKER',
+)
+
+// Structured pitch result: exact, text-only, rejected whole when malformed.
+const expected = { outputKeys: ['vibe', 'bar'], pitchCount: 2 }
+const good = {
+  outputs: [
+    {
+      key: 'bar',
+      pitches: [
+        { title: ' Moss Tap ', body: 'A bar.' },
+        { title: 'B', body: 'C' },
+      ],
+    },
+    {
+      key: 'vibe',
+      pitches: [
+        { title: 'D', body: 'E' },
+        { title: 'F', body: 'G' },
+      ],
+    },
+  ],
+}
+assert.equal(
+  normalizeDailyDreamPitchResult(good, expected).outputs[0]!.pitches[0]!.title,
+  'Moss Tap',
+)
+for (const bad of [
+  null,
+  { outputs: 'x' },
+  { outputs: good.outputs, extra: 1 },
+  { outputs: [good.outputs[0]] },
+  { outputs: [...good.outputs, good.outputs[0]] },
+  { outputs: [{ ...good.outputs[0], key: 'nope' }, good.outputs[1]] },
+  {
+    outputs: [
+      { key: 'bar', pitches: [good.outputs[0]!.pitches[0]] },
+      good.outputs[1],
+    ],
+  },
+  {
+    outputs: [
+      {
+        key: 'bar',
+        pitches: [
+          { title: '', body: 'x' },
+          { title: 'B', body: 'C' },
+        ],
+      },
+      good.outputs[1],
+    ],
+  },
+  {
+    outputs: [
+      {
+        key: 'bar',
+        pitches: [
+          { title: 'x'.repeat(161), body: 'x' },
+          { title: 'B', body: 'C' },
+        ],
+      },
+      good.outputs[1],
+    ],
+  },
+  {
+    outputs: [
+      {
+        key: 'bar',
+        pitches: [
+          { title: 'A', body: 'x', artJobId: 3 },
+          { title: 'B', body: 'C' },
+        ],
+      },
+      good.outputs[1],
+    ],
+  },
+]) {
+  assert.throws(() => normalizeDailyDreamPitchResult(bad, expected))
+}
+
+// Schema and migration stay additive.
+const schema = readFileSync('prisma/schema.prisma', 'utf8')
+assert.match(schema, /model DailyDreamClaim \{/)
+assert.match(schema, /model DailyDreamWorker \{/)
+assert.match(schema, /leaseToken String +@unique/)
+assert.match(schema, /@@index\(\[status, provider, nextAttemptAt\]\)/)
+const migration = readFileSync(
+  'prisma/migrations/20261211130000_daily_dream_queue_leases/migration.sql',
+  'utf8',
+)
+assert.ok(!/DROP |RENAME |MODIFY /i.test(migration))
+
+// Server: worker-only claims, CAS, leases, no provider calls, owner safety.
+const server = readFileSync('server/utils/dailyDreamQueue.ts', 'utf8')
+assert.ok(server.includes("auth.kind === 'agent-credential'"))
+assert.ok(server.includes('!auth.isAdmin && !auth.isServerKey'))
+assert.ok(server.includes('attempts: candidate.attempts'))
+assert.ok(server.includes('provider: input.provider'))
+assert.ok(server.includes('fairDailyDreamOrder(candidates)'))
+assert.ok(server.includes('DAILY_DREAM_DAILY_CAPACITY[input.stage]'))
+assert.ok(server.includes("status: 'TRAINING'"))
+assert.ok(server.includes('attempts: { decrement: 1 }'))
+assert.ok(server.includes('leaseExpiresAt: { gte: new Date() }'))
+for (const forbidden of [
+  'textProviderService',
+  'createTextCompletion',
+  'fetch(',
+  'openai',
+  'anthropic',
+]) {
+  assert.ok(
+    !server.includes(forbidden),
+    `queue must not call providers: ${forbidden}`,
+  )
+}
+const state = readFileSync('server/utils/dailyDreamRequestState.ts', 'utf8')
+assert.ok(state.includes('provider: input.provider'))
+assert.ok(state.includes('omit: dailyDreamOwnerOmit'))
+assert.ok(state.includes('export async function rerouteDailyDreamRequest'))
+assert.ok(state.includes('export async function retryDailyDreamRequest'))
+const list = readFileSync(
+  'server/api/daily-dream-studio/requests/index.get.ts',
+  'utf8',
+)
+assert.ok(list.includes('dailyDreamScheduleFor('))
+assert.ok(list.includes('omit: dailyDreamOwnerOmit'))
+for (const route of [
+  'server/api/daily-dream-studio/queue/claim.post.ts',
+  'server/api/daily-dream-studio/queue/[id]/heartbeat.post.ts',
+  'server/api/daily-dream-studio/queue/[id]/release.post.ts',
+]) {
+  assert.ok(
+    readFileSync(route, 'utf8').includes('requireDailyDreamWorker(event)'),
+    route,
+  )
+}
+
+console.log('Daily Dream queue contracts passed.')

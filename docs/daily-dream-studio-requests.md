@@ -72,7 +72,51 @@ advances to QUEUED_FOR_CREATION once every live output is READY. Replaying an
 identical selection returns the current request. The owner list now includes
 outputs with their newest pitches.
 
-Still to come: queue claims/leases, ETA and provider routing (t-005), pitch
-generation, regenerate and defer (t-006), materialization receipts (t-007)
-and the member-facing submit/review UI (t-008/t-009). The composer does not
-offer Submit yet, because nothing executes queued requests before t-005.
+## Queue, leases and provider routing
+
+`utils/dailyDreamQueue.ts` holds the pure rules; `server/utils/dailyDreamQueue.ts`
+applies them. Submit copies `input.provider` into the `provider` column and
+appends the request to the owner's own `queuePosition` order; workers claim by
+that column, never by JSON. Only an explicit owner `reroute` action (QUEUED,
+AWAITING_SELECTION, QUEUED_FOR_CREATION or FAILED) changes it; nothing is ever
+rerouted automatically and the server never calls a text provider itself, so
+there is no paid fallback path.
+
+Workers pull. POST /api/daily-dream-studio/queue/claim {provider, stage
+pitch|create, workerId} is limited to admin accounts (Conductor agents) and
+the render box server key; scoped agent credentials are refused. A claim
+recovers expired leases (back to the stage queue, or FAILED after three
+attempts), checks the stage's Pacific-day capacity (24 pitch and 12 create
+starts across all owners), orders candidates fairly (owners take turns, each
+keeping their own order, longest-waiting owner first) and wins with a
+compare-and-set on status, provider and attempt count. It returns the request,
+outputs and pitches with a 15-minute lease token and records a
+`DailyDreamClaim` receipt (stage, Pacific dayKey, worker, outcome).
+POST /queue/:id/heartbeat extends a live lease; POST /queue/:id/release gives
+it back as retry (5/30-minute backoff, FAILED once attempts are exhausted),
+unavailable (attempt not counted, providerState PROVIDER_UNAVAILABLE, wait 30
+minutes) or fail. Stage completion in t-006/t-007 must call
+`assertDailyDreamLease` inside its transaction so a reassigned worker's late
+result is discarded. Owners can explicitly `retry` a FAILED request; it
+resumes at creation when every live output is READY, otherwise at pitching.
+
+The local engine shares the render box GPU: one local lease at a time, and no
+local claim while a LoRA training holds the GPU (WAITING_FOR_GPU). Each claim
+records a `DailyDreamWorker` heartbeat. The owner list adds `schedule` to each
+queued request: stage, fair-order position, estimated Pacific start day and
+provider state (READY, WAITING_FOR_WORKER for an agent that has not polled in
+26 hours, WAITING_FOR_GPU, or PROVIDER_UNAVAILABLE for a local worker silent
+for 30 minutes, which has no ETA). Other owners contribute only their place in
+line. Lease tokens are never returned to owners.
+
+Both providers must return the structured pitch result checked by
+`normalizeDailyDreamPitchResult`: exactly pitchCount text-only {title, body}
+concepts for every output key, nothing else; malformed results are rejected
+whole. The canonical TextJob contract from the text-generation project is not
+live yet; when it lands, the worker adapters move onto it without a second
+scheduler.
+
+Still to come: pitch writing, regenerate and defer (t-006), materialization
+receipts (t-007) and the member-facing submit/review UI (t-008/t-009). The
+composer does not offer Submit yet, because no worker writes pitches before
+t-006.

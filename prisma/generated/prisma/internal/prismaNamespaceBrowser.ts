@@ -210,6 +210,8 @@ export const ModelName = {
   AsyncGameMatch: 'AsyncGameMatch',
   AsyncGameMatchMember: 'AsyncGameMatchMember',
   DailyDreamRequest: 'DailyDreamRequest',
+  DailyDreamClaim: 'DailyDreamClaim',
+  DailyDreamWorker: 'DailyDreamWorker',
   DailyDreamOutput: 'DailyDreamOutput',
   DailyDreamPitch: 'DailyDreamPitch',
   SerendipityCommand: 'SerendipityCommand',
@@ -3216,11 +3218,47 @@ export const DailyDreamRequestScalarFieldEnum = {
   isMature: 'isMature',
   input: 'input',
   submittedAt: 'submittedAt',
+  provider: 'provider',
+  queuePosition: 'queuePosition',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  leaseExpiresAt: 'leaseExpiresAt',
+  attempts: 'attempts',
+  lastError: 'lastError',
+  nextAttemptAt: 'nextAttemptAt',
+  providerState: 'providerState',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type DailyDreamRequestScalarFieldEnum = (typeof DailyDreamRequestScalarFieldEnum)[keyof typeof DailyDreamRequestScalarFieldEnum]
+
+
+export const DailyDreamClaimScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  stage: 'stage',
+  dayKey: 'dayKey',
+  provider: 'provider',
+  workerId: 'workerId',
+  leaseToken: 'leaseToken',
+  outcome: 'outcome',
+  error: 'error',
+  claimedAt: 'claimedAt',
+  finishedAt: 'finishedAt'
+} as const
+
+export type DailyDreamClaimScalarFieldEnum = (typeof DailyDreamClaimScalarFieldEnum)[keyof typeof DailyDreamClaimScalarFieldEnum]
+
+
+export const DailyDreamWorkerScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  workerId: 'workerId',
+  lastSeenAt: 'lastSeenAt'
+} as const
+
+export type DailyDreamWorkerScalarFieldEnum = (typeof DailyDreamWorkerScalarFieldEnum)[keyof typeof DailyDreamWorkerScalarFieldEnum]
 
 
 export const DailyDreamOutputScalarFieldEnum = {
@@ -5107,10 +5145,36 @@ export type AsyncGameMatchMemberOrderByRelevanceFieldEnum = (typeof AsyncGameMat
 
 export const DailyDreamRequestOrderByRelevanceFieldEnum = {
   requestKey: 'requestKey',
-  status: 'status'
+  status: 'status',
+  provider: 'provider',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  lastError: 'lastError',
+  providerState: 'providerState'
 } as const
 
 export type DailyDreamRequestOrderByRelevanceFieldEnum = (typeof DailyDreamRequestOrderByRelevanceFieldEnum)[keyof typeof DailyDreamRequestOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamClaimOrderByRelevanceFieldEnum = {
+  stage: 'stage',
+  dayKey: 'dayKey',
+  provider: 'provider',
+  workerId: 'workerId',
+  leaseToken: 'leaseToken',
+  outcome: 'outcome',
+  error: 'error'
+} as const
+
+export type DailyDreamClaimOrderByRelevanceFieldEnum = (typeof DailyDreamClaimOrderByRelevanceFieldEnum)[keyof typeof DailyDreamClaimOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamWorkerOrderByRelevanceFieldEnum = {
+  provider: 'provider',
+  workerId: 'workerId'
+} as const
+
+export type DailyDreamWorkerOrderByRelevanceFieldEnum = (typeof DailyDreamWorkerOrderByRelevanceFieldEnum)[keyof typeof DailyDreamWorkerOrderByRelevanceFieldEnum]
 
 
 export const DailyDreamOutputOrderByRelevanceFieldEnum = {

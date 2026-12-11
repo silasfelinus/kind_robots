@@ -5,7 +5,11 @@ import {
   dailyDreamDraftWhere,
   requireDailyDreamMember,
 } from '~/server/utils/dailyDreamRequests'
-import { dailyDreamRequestInclude } from '~/server/utils/dailyDreamRequestState'
+import {
+  dailyDreamOwnerOmit,
+  dailyDreamRequestInclude,
+} from '~/server/utils/dailyDreamRequestState'
+import { dailyDreamScheduleFor } from '~/server/utils/dailyDreamQueue'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -21,9 +25,15 @@ export default defineEventHandler(async (event) => {
       },
       orderBy: { id: 'desc' },
       include: dailyDreamRequestInclude,
+      omit: dailyDreamOwnerOmit,
       take: 51,
     })
-    const items = rows.slice(0, 50)
+    const page = rows.slice(0, 50)
+    const schedule = await dailyDreamScheduleFor(page.map((row) => row.id))
+    const items = page.map((row) => ({
+      ...row,
+      schedule: schedule.get(row.id) ?? null,
+    }))
     return {
       success: true,
       message: 'Your creative requests.',

@@ -4072,15 +4072,60 @@ model DailyDreamRequest {
   isMature    Boolean  @default(false)
   input       Json
   submittedAt DateTime?
+  /// Routing copied from input.provider at submit; only an explicit owner
+  /// reroute changes it. Workers claim by this column, never by JSON.
+  provider       String    @default("agent") @db.VarChar(16)
+  /// Owner's own ordering among their queued requests.
+  queuePosition  Int       @default(0)
+  leaseToken     String?   @db.VarChar(64)
+  leaseOwner     String?   @db.VarChar(80)
+  leaseExpiresAt DateTime?
+  attempts       Int       @default(0)
+  lastError      String?   @db.VarChar(500)
+  nextAttemptAt  DateTime?
+  providerState  String?   @db.VarChar(32)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   User        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
   Outputs     DailyDreamOutput[]
   Pitches     DailyDreamPitch[]
+  Claims      DailyDreamClaim[]
 
   @@unique([userId, requestKey])
   @@index([userId, status, id])
   @@index([status, createdAt])
+  @@index([status, provider, nextAttemptAt])
+}
+
+/// Receipt for every worker claim of a Daily Dream request stage: the lease
+/// token, Pacific day (for daily capacity), worker and outcome.
+model DailyDreamClaim {
+  id         Int               @id @default(autoincrement())
+  requestId  Int
+  stage      String            @db.VarChar(16)
+  dayKey     String            @db.VarChar(10)
+  provider   String            @db.VarChar(16)
+  workerId   String            @db.VarChar(80)
+  leaseToken String            @unique @db.VarChar(64)
+  outcome    String?           @db.VarChar(16)
+  error      String?           @db.VarChar(500)
+  claimedAt  DateTime          @default(now())
+  finishedAt DateTime?
+  Request    DailyDreamRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@index([stage, dayKey])
+  @@index([requestId, id])
+}
+
+/// Last poll from each Daily Dream text worker, for provider availability.
+model DailyDreamWorker {
+  id         Int      @id @default(autoincrement())
+  provider   String   @db.VarChar(16)
+  workerId   String   @db.VarChar(80)
+  lastSeenAt DateTime
+
+  @@unique([provider, workerId])
+  @@index([provider, lastSeenAt])
 }
 
 /// One requested output of a submitted Daily Dream request: per-output state,

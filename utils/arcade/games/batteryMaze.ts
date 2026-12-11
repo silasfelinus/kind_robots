@@ -29,6 +29,7 @@ import {
   hudPanel,
   vignette,
 } from '../snes'
+import { arcadeArt, drawPainted, paintedPlate } from '../paintedArt'
 import type { MusicLoop } from '../sound'
 import type {
   ArcadeGameInstance,
@@ -171,6 +172,29 @@ import {
   trainPayout,
 } from '../batteryMaze/tables'
 import type { HeatRow, PowerUpKind } from '../batteryMaze/tables'
+
+/** Painted gameplay art (kr-arcade t-192); every draw falls back to the code-drawn sprite. */
+export const BATTERY_MAZE_PAINTED = {
+  floorWorkshop: arcadeArt('battery-maze', 'floor-workshop'),
+  floorGreenhouse: arcadeArt('battery-maze', 'floor-greenhouse'),
+  floorColdStorage: arcadeArt('battery-maze', 'floor-cold-storage'),
+  robot: arcadeArt('battery-maze', 'robot'),
+  gremlinChaser: arcadeArt('battery-maze', 'gremlin-chaser'),
+  gremlinAmbusher: arcadeArt('battery-maze', 'gremlin-ambusher'),
+  gremlinFlanker: arcadeArt('battery-maze', 'gremlin-flanker'),
+  gremlinWanderer: arcadeArt('battery-maze', 'gremlin-wanderer'),
+  batteryCell: arcadeArt('battery-maze', 'battery-cell'),
+} as const
+const PAINTED = BATTERY_MAZE_PAINTED
+const PAINTED_GREMLINS: Partial<Record<GremlinKind, string>> = {
+  chaser: PAINTED.gremlinChaser,
+  ambusher: PAINTED.gremlinAmbusher,
+  flanker: PAINTED.gremlinFlanker,
+  wanderer: PAINTED.gremlinWanderer,
+}
+/** Painted sprites carry a margin round the subject; their box is this much wider than the pixel art. */
+const PAINTED_PAD = 1.45
+const SPRITE = { sprite: true, fit: 'contain' } as const
 
 /** Today's maze, as the engine's layout test reads it. */
 export const BATTERY_MAZE = CLASSIC_LAYOUT.rows
@@ -625,6 +649,14 @@ class BatteryMaze implements ArcadeGameInstance {
   /** Two seated, in any mode but Tag, is co-op: two robots. */
   private coop() {
     return this.seats === 2 && this.mode !== 'tag'
+  }
+
+  /** The painted floor plate under the maze: the board's place, or the workshop elsewhere. */
+  private floorArt() {
+    const id = this.campaignMode() && !this.boss ? this.board.id : ''
+    if (id === 'greenhouse' || id === 'solar' || id === 'garden')
+      return PAINTED.floorGreenhouse
+    return id === 'cold' ? PAINTED.floorColdStorage : PAINTED.floorWorkshop
   }
 
   /** The campaign (or its Overclocked lap): where saves, bolts and medals count. */
@@ -3305,12 +3337,14 @@ class BatteryMaze implements ArcadeGameInstance {
       : this.campaignMode()
         ? this.board.id
         : `mode-${this.mode}`
+    const floorArt = this.floorArt()
+    const floorReady = paintedPlate(floorArt) ? 'painted' : 'drawn'
     cachedLayer(
       g,
-      `battery-maze-${this.maze.id}-${lookId}-${flash ? 'flash' : 'lit'}`,
+      `battery-maze-${this.maze.id}-${lookId}-${flash ? 'flash' : 'lit'}-${floorReady}`,
       W,
       H,
-      (k) => paintBoard(k, theme, this.maze),
+      (k) => paintBoard(k, theme, this.maze, floorArt),
     )
     for (const c of this.maze.conveyors) drawConveyor(g, c, c.dir, this.tick)
     this.renderBoardMechanics(g)
@@ -3731,7 +3765,18 @@ class BatteryMaze implements ArcadeGameInstance {
         shield ? RAMPS.sky[3] : RAMPS.leaf[3],
         0.3 + 0.35 * pulse,
       )
-      drawSprite(g, CELL_SPRITES[lit ? 0 : 1], cx, cy)
+      const cell = CELL_SPRITES[lit ? 0 : 1]
+      const size = cell.height * PAINTED_PAD * (lit ? 1.08 : 1)
+      drawPainted(
+        g,
+        PAINTED.batteryCell,
+        cx - size / 2,
+        cy - size / 2,
+        size,
+        size,
+        () => drawSprite(g, cell, cx, cy),
+        SPRITE,
+      )
     }
   }
 
@@ -3793,10 +3838,26 @@ class BatteryMaze implements ArcadeGameInstance {
     const frame = open < 0.3 ? 0 : open < 0.52 ? 1 : 2
     const face: Face = dir.y < 0 ? 'up' : dir.y > 0 ? 'down' : 'side'
     const frames = pink ? PINK_ROBOT_FRAMES : ROBOT_FRAMES
-    drawSprite(g, frames[face][frame]!, cx, cy - 1.5 * scale, {
-      flipX: dir.x < 0,
-      scale,
-    })
+    const sprite = frames[face][frame]!
+    const pixel = () =>
+      drawSprite(g, sprite, cx, cy - 1.5 * scale, {
+        flipX: dir.x < 0,
+        scale,
+      })
+    if (pink) return pixel()
+    const size = Math.max(sprite.width, sprite.height) * scale * PAINTED_PAD
+    // The painted robot leans in as it chomps.
+    const chomp = 1 + (open - 0.4) * 0.12
+    drawPainted(
+      g,
+      PAINTED.robot,
+      cx - (size * chomp) / 2,
+      cy - 1.5 * scale - size / 2,
+      size * chomp,
+      size,
+      pixel,
+      { ...SPRITE, flipX: dir.x < 0 },
+    )
   }
 
   private renderRobot(g: CanvasRenderingContext2D, r: Robot) {
@@ -3926,10 +3987,21 @@ class BatteryMaze implements ArcadeGameInstance {
       gremlin.kind === 'snowball' && !gremlin.sleepy
         ? 1 + Math.floor(gremlin.mind.size)
         : scale
-    drawSprite(g, sprite, cx, y + crouch - (grow - 1) * 4, {
-      flipX,
-      scale: grow,
-    })
+    const pixel = () =>
+      drawSprite(g, sprite, cx, y + crouch - (grow - 1) * 4, {
+        flipX,
+        scale: grow,
+      })
+    const painted =
+      gremlin.sleepy || hot ? undefined : PAINTED_GREMLINS[gremlin.kind]
+    if (painted) {
+      const size = Math.max(sprite.width, sprite.height) * grow * PAINTED_PAD
+      const top = y + crouch - (grow - 1) * 4 - size / 2
+      drawPainted(g, painted, cx - size / 2, top, size, size - crouch, pixel, {
+        ...SPRITE,
+        flipX,
+      })
+    } else pixel()
     if (frozen) {
       glow(g, cx, cy, 10, RAMPS.sky[4], 0.5)
       g.fillStyle = 'rgba(190, 235, 255, 0.35)'

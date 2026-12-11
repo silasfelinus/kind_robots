@@ -78,3 +78,67 @@ assert.ok(
 )
 assert.equal(run.deaths, 0)
 console.log('Clocktop Big Wheel: real-input gondola ride and upper dock')
+
+// Start at the entrance to the actual castle arena and let ordinary pilot
+// button frames earn the first hit. Neither boss HP nor timers are injected.
+const arena = new PlumberRun(
+  { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+  {
+    customLevel: {
+      ...def,
+      rows: def.rows.map((line, row) => {
+        const clean = line.replace('@', '.')
+        const start = stage.gate! - 2
+        return row === 20
+          ? clean.slice(0, start) + '@' + clean.slice(start + 1)
+          : clean
+      }),
+    },
+  },
+)
+for (let i = 0; i < 70; i++) arena.update(emptyInput())
+assert.equal(arena.autopilot, false)
+const pilot = arena as unknown as {
+  pilotInput(): ReturnType<typeof emptyInput>
+}
+const firstChimes = new Set<number>()
+let firstSwing = false
+let secondSwing = false
+let observedRewind = false
+let previousRewinds = 0
+for (let i = 0; i < 18000 && arena.mode !== 'over'; i++) {
+  arena.update(pilot.pilotInput())
+  const boss = arena.boss
+  if (!arena.locked || !boss) continue
+  if (boss.hp === 3 && boss.state === 'tell')
+    firstChimes.add(arena.duchessChimes)
+  if (boss.hp === 3 && boss.state === 'burst') {
+    assert.equal(arena.duchessChimes, 4)
+    firstSwing = true
+  }
+  if (arena.duchessRewinds > previousRewinds) {
+    assert.equal(boss.hp, 2)
+    assert.equal(boss.state, 'tell')
+    assert.equal(arena.duchessChimes, 3)
+    const rollers = arena.foes.filter(
+      (foe) =>
+        foe.kind === 'rivet-roller' &&
+        foe.homeX > (stage.gate! + 3) * TILE &&
+        foe.state !== 'gone',
+    )
+    assert.ok(rollers.length > 0)
+    assert.ok(rollers.every((foe) => foe.x === foe.homeX))
+    previousRewinds = arena.duchessRewinds
+    observedRewind = true
+  }
+  if (boss.hp === 2 && boss.state === 'burst') {
+    assert.equal(arena.duchessChimes, 4)
+    secondSwing = true
+    break
+  }
+}
+assert.ok(firstSwing, 'the first swing follows the warnings')
+assert.deepEqual([...firstChimes], [0, 1, 2, 3])
+assert.ok(observedRewind, 'earned phase two rewinds its arena rollers')
+assert.ok(secondSwing, 'the second phase keeps its fourth-chime swing')
+console.log('Tick-Tock Duchess: four counted chimes and phase-two rewind')

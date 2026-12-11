@@ -441,6 +441,7 @@ type Platform = {
     | 'drift'
     | 'spout'
     | 'planter'
+    | 'gondola'
     | 'ghost'
     | 'cart'
     | 'float'
@@ -1357,6 +1358,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private pipeRooms: PipeRoom[] = []
   private mazeRooms: StageDef['mazeRooms']
   private beatPlatforms: StageDef['beatPlatforms']
+  private clockWheel: StageDef['clockWheel']
   private mirrorHall: StageDef['mirrorHall']
   mirrorTurns = 0
   mirrorTestTurns = 0
@@ -2610,6 +2612,27 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     this.platforms = []
+    this.clockWheel = def.clockWheel
+    if (this.clockWheel) {
+      const wheel = this.clockWheel
+      for (let index = 0; index < wheel.count; index++) {
+        const deck: Platform = {
+          kind: 'gondola',
+          x: 0,
+          y: 0,
+          w: 3 * TILE,
+          baseX: (wheel.col + 0.5) * TILE,
+          baseY: wheel.row * TILE,
+          sign: index,
+          dx: 0,
+          dy: 0,
+        }
+        const at = this.platformAt(deck, this.tick)
+        deck.x = at.x
+        deck.y = at.y
+        this.platforms.push(deck)
+      }
+    }
     this.greenhouseTurned = false
     this.greenhouseTurn = null
     this.turnedPlanters.clear()
@@ -10639,6 +10662,14 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
+    if (p.kind === 'gondola' && this.clockWheel) {
+      const wheel = this.clockWheel
+      const angle = Math.PI * 2 * (t / wheel.period + p.sign / wheel.count)
+      return {
+        x: p.baseX + Math.sin(angle) * wheel.radiusX * TILE - p.w / 2,
+        y: p.baseY + Math.cos(angle) * wheel.radiusY * TILE,
+      }
+    }
     if (p.kind === 'piston') {
       const col = p.baseX / TILE + 1
       const beat = this.beatPlatforms?.find(
@@ -13855,7 +13886,45 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderThings(g: CanvasRenderingContext2D) {
     const t = this.tick
     this.renderOrchardTrack(g)
+    if (this.clockWheel) {
+      const wheel = this.clockWheel
+      const x = (wheel.col + 0.5) * TILE
+      const y = wheel.row * TILE
+      g.strokeStyle = '#b58747'
+      g.lineWidth = 4
+      g.beginPath()
+      g.ellipse(
+        x,
+        y,
+        wheel.radiusX * TILE,
+        wheel.radiusY * TILE,
+        0,
+        0,
+        Math.PI * 2,
+      )
+      g.stroke()
+      for (const deck of this.platforms) {
+        if (deck.kind !== 'gondola') continue
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(deck.x + deck.w / 2, deck.y)
+        g.stroke()
+      }
+      g.fillStyle = '#f6cf75'
+      g.beginPath()
+      g.arc(x, y, 10, 0, Math.PI * 2)
+      g.fill()
+    }
     for (const p of this.platforms) {
+      if (p.kind === 'gondola') {
+        g.fillStyle = '#75485b'
+        g.fillRect(p.x, p.y, p.w, 10)
+        g.fillStyle = '#f6cf75'
+        g.fillRect(p.x, p.y, p.w, 4)
+        g.fillRect(p.x + 3, p.y - 10, 3, 10)
+        g.fillRect(p.x + p.w - 6, p.y - 10, 3, 10)
+        continue
+      }
       if (p.kind === 'lantern' || p.kind === 'cargo') continue
       if (p.kind === 'cart') {
         this.renderOrchardCart(g, p)

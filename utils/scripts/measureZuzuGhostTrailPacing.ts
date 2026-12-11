@@ -121,6 +121,7 @@ function attempt(seed: number, onlyIndex?: number) {
       checkpoint: game.checkpoint,
       bossHp: game.boss?.hp ?? null,
       relics: game.foundSecrets.size,
+      relicIds: [...game.foundSecrets].sort(),
     },
   }
 }

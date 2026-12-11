@@ -17,7 +17,13 @@ const entry = [
   "import City from '~/components/superfamous/superfamous-city-versus.vue'",
   "import Board from '~/components/superfamous/superfamous-city-board.vue'",
   "import Comics from '~/components/superfamous/superfamous-showdown-comics.vue'",
-  "import { sfStarterDeal, sfHandCandidates } from '~/utils/superfamous/starter'",
+  "import { sfStarterDeal, sfHandCandidates, sfFormArt } from '~/utils/superfamous/starter'",
+  "import { SF_NPC_DECK } from '~/utils/superfamous/deck'",
+  "import { SF_INTERIM_CARD_ART } from '~/utils/superfamous/art'",
+  "import { SF_QUEST_DECK } from '~/utils/superfamous/quests'",
+  "import { SF_EVENT_DECK } from '~/utils/superfamous/events'",
+  "import { SF_EXPANDED_PATROL_DECK, SF_EXPANDED_UNKNOWN_DECK } from '~/utils/superfamous/draftContent'",
+  "window.sfStaticArtRows = () => [{id:'interim-card',url:SF_INTERIM_CARD_ART}, ...SF_NPC_DECK.flatMap(npc=>[...npc.roles.map(role=>({id:npc.signature+'/'+role.role.id,url:role.art})), ...[1,2,3].flatMap(form=>['hero','villain'].map(side=>({id:npc.signature+'/'+form+'/'+side,url:sfFormArt(npc.signature,form,side).url})))]), ...SF_QUEST_DECK.map(card=>({id:'quest/'+card.id,url:card.art})), ...SF_EVENT_DECK.map(card=>({id:'event/'+card.id,url:card.art})), ...[...SF_EXPANDED_PATROL_DECK,...SF_EXPANDED_UNKNOWN_DECK].filter(card=>card.art).map(card=>({id:'encounter/'+card.id,url:card.art}))]",
   "import { sfNewCitySave, sfCityFromPicks, sfApplyCityEvent, sfParseCitySave } from '~/utils/superfamous/citySave'",
   "import { SF_DRAFT_STATS } from '~/utils/superfamous/draftMatch'",
   'const query = new URLSearchParams(location.search)',
@@ -152,6 +158,73 @@ const browser = await chromium.launch({ args: ['--no-sandbox'] })
 const results = []
 const key = 'kr-superfamous-city-v2'
 try {
+  const auditContext = await browser.newContext()
+  try {
+    const page = await auditContext.newPage()
+    await page.route('https://superfamous.test/**', (route) => {
+      const request = route.request()
+      if (request.resourceType() === 'document')
+        return route.fulfill({ contentType: 'text/html', body: html })
+      const relative = new URL(request.url()).pathname.replace(/^\/+/, '')
+      const image = path.resolve(root, 'public', relative)
+      if (
+        image.startsWith(path.join(root, 'public') + path.sep) &&
+        image.endsWith('.webp') &&
+        existsSync(image)
+      )
+        return route.fulfill({
+          contentType: 'image/webp',
+          body: readFileSync(image),
+        })
+      return route.fulfill({ status: 404, body: '' })
+    })
+    await page.goto('https://superfamous.test/?seats=2&humans=1')
+    const rows = await page.evaluate(() => window.sfStaticArtRows())
+    assert.ok(rows.length >= 48 * 12 + 30 + 38)
+    const decoded = new Map()
+    const delivery = []
+    for (const { id, url } of rows) {
+      if (!url) {
+        delivery.push({ id, url, status: 'missing-source' })
+        continue
+      }
+      if (!decoded.has(url)) {
+        const result = await page.evaluate(async (src) => {
+          try {
+            const image = new Image()
+            image.src = src
+            await image.decode()
+            return {
+              status: image.naturalWidth ? 'decoded' : 'empty',
+              width: image.naturalWidth,
+              height: image.naturalHeight,
+            }
+          } catch {
+            return { status: 'decode-failed' }
+          }
+        }, url)
+        decoded.set(url, result)
+      }
+      delivery.push({ id, url, ...decoded.get(url) })
+    }
+    writeFileSync(
+      path.join(out, 'static-art-delivery.json'),
+      JSON.stringify(delivery, null, 2),
+    )
+    const failures = delivery.filter((row) => row.status !== 'decoded')
+    console.log(
+      'Superfamous static art:',
+      delivery.length,
+      'bindings,',
+      decoded.size,
+      'distinct files;',
+      failures.length,
+      'failed',
+    )
+    assert.deepEqual(failures, [])
+  } finally {
+    await auditContext.close()
+  }
   for (const [width, height, seats, humans] of [
     [390, 844, 2, 2],
     [768, 1024, 3, 1],

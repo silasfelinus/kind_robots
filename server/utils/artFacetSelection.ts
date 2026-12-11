@@ -114,7 +114,8 @@ export function applyArtFacetsToPayload(
     facets,
     referenceBudget,
   )
-  if (referenceBudget !== undefined) payload.facetReferenceBudget = referenceBudget
+  if (referenceBudget !== undefined)
+    payload.facetReferenceBudget = referenceBudget
   payload.basePromptString = basePrompt
   payload.promptString = promptString
   payload.facets = facets.map((facet) => ({ ...facet }))

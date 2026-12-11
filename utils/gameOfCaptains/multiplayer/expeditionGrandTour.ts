@@ -1,5 +1,5 @@
 /**
- * Space Couch: Grand Tour (rules expedition-3).
+ * Space Couch: Grand Tour (rules expedition-4; expedition-3 kept for replay).
  *
  * The prototype engines in expeditionRules.ts reduced every card to "skill +
  * number". This engine keeps the same seeded, pure, adapter-shaped contract
@@ -8,6 +8,11 @@
  * stranded and rescued, a claim-or-aid choice on planets, three ways to play a
  * casino with shown odds, aliens revealed by behaviour, and a couch whose size
  * costs upkeep and earns backrest space. Rules text lives in expeditionPowers.ts.
+ *
+ * expedition-4 changes one rule: adding a seat brings a free crew member (the
+ * first redshirt in the row) who takes the new seat, so a bigger couch costs
+ * one outfit action instead of two. expedition-3 is the same engine without
+ * the free crew member.
  *
  * Old matches keep replaying on their own engine; see expeditionMatch.ts.
  */
@@ -46,6 +51,10 @@ export const WAGER_PAYOUT = 4
 // fourth seat's extra attachment slot, are worth to each CPU strategy.
 const SEAT_VALUE = { crew: 3.2, balanced: 2.4, modules: 1.6 } as const
 const SLOT_VALUE = { crew: 1.2, balanced: 2, modules: 3 } as const
+// expedition-4 CPU: the lasting worth of the extra room a seat adds, and how
+// much each credit of its price weighs (tuned on the 240-seed simulation).
+const FREE_CREW_ROOM = 2
+const FREE_CREW_PRICE_WEIGHT = 0.1
 const FULL_COUCH_HINT = Object.values(ALIEN_BEHAVIORS).find(
   (entry) => entry.behavior === 'full-couch',
 )?.hint
@@ -195,7 +204,16 @@ export function grandTourCasinoSkill(
   return index < 0 ? null : CASINO_SKILLS[index % CASINO_SKILLS.length]!
 }
 
-export function grandTourRules(catalog: ExpeditionCatalog) {
+export interface GrandTourOptions {
+  /** expedition-4: a new seat comes with a free crew member sitting in it. */
+  freeCrew?: boolean
+}
+
+export function grandTourRules(
+  catalog: ExpeditionCatalog,
+  options: GrandTourOptions = {},
+) {
+  const freeCrew = options.freeCrew ?? false
   const data = structuredClone(catalog)
   data.casinos.forEach((card, i) => {
     card.skill = CASINO_SKILLS[i % CASINO_SKILLS.length]!
@@ -280,6 +298,21 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
     id: string,
   ) {
     return couch.crew.length < seatsFor(couch, id)
+  }
+  /**
+   * expedition-4: who joins free when this couch adds a seat. The first
+   * redshirt in the row, or the first crew card if the redshirts ran out;
+   * null under expedition-3 or when nobody is left to join.
+   */
+  function expansionCrew(
+    couch: Pick<TourCouch, 'capacity' | 'modules' | 'crew'>,
+    rows: { crew: readonly string[]; redshirts: readonly string[] },
+  ): string | null {
+    if (!freeCrew) return null
+    const grown = { ...couch, capacity: couch.capacity + 1 }
+    return (
+      [...rows.redshirts, ...rows.crew].find((id) => hasSeat(grown, id)) ?? null
+    )
   }
   function canReroll(couch: CouchLike) {
     return !couch.rerollUsed && modulePowers(couch).includes('reroll')
@@ -779,8 +812,18 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
       take(state, 'modules', selected.card)
       last.card = selected.card
     } else if (selected.type === 'expand') {
+      const joins = expansionCrew(couch, {
+        crew: state.decks.crew.row,
+        redshirts: state.decks.redshirts.row,
+      })
       couch.credits -= expansionCost(couch)
       couch.capacity++
+      if (joins) {
+        couch.crew.push({ id: joins, fatigue: 0 })
+        take(state, isRedshirt(joins) ? 'redshirts' : 'crew', joins)
+        last.card = joins
+        if (couch.crew.length >= 4) reveal(couch, last, 'full-couch')
+      }
     } else if (selected.type === 'rest') {
       for (const member of couch.crew) member.fatigue = 0
       couch.rerollUsed = false
@@ -857,6 +900,11 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
         modules: [...entry.modules],
         attachmentSlots: attachmentSlots(entry),
         expansionCost: expansionCost(entry),
+        /** expedition-4: the crew member who would take a new seat free. */
+        expansionCrew: expansionCrew(entry, {
+          crew: state.decks.crew.row,
+          redshirts: state.decks.redshirts.row,
+        }),
         upkeep: upkeep(entry),
         rescueCost: rescueCost(entry),
         credits: entry.credits,
@@ -901,6 +949,8 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
     creditWorth: number,
     strategy: 'crew' | 'modules' | 'balanced',
   ): number {
+    if (freeCrew)
+      return freeCrewExpandValue(couch, view, left, creditWorth, strategy)
     const full = couch.crew.length >= couch.capacity
     if (couch.capacity < UPKEEP_FREE_SEATS)
       return full && left >= 3 ? (strategy === 'crew' ? 2.6 : 1.4) : -1
@@ -924,6 +974,52 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
     const upkeepCost =
       next - UPKEEP_FREE_SEATS - blankets > 0 ? left * creditWorth : 0
     return SEAT_VALUE[strategy] + slot + fullCouch - upkeepCost
+  }
+
+  /**
+   * expedition-4: a new seat arrives with its crew member already sitting in
+   * it, so the CPU values it like recruiting that crew member plus the room it
+   * keeps, the fourth seat's attachment slot and a secret alien drawn to a
+   * full couch, less the seat's price and any upkeep it adds for the rounds
+   * left.
+   */
+  function freeCrewExpandValue(
+    couch: View['couches'][number],
+    view: View,
+    left: number,
+    creditWorth: number,
+    strategy: 'crew' | 'modules' | 'balanced',
+  ): number {
+    if (left < 1) return -1
+    const joins = couch.expansionCrew
+    const weight = strategy === 'crew' ? 1.4 : 1
+    const member = joins
+      ? weight * (1.6 + recruit(joins).strength * 0.8) * Math.min(1, left / 3)
+      : 0
+    const next = couch.capacity + 1
+    const slot =
+      next === 4 && couch.modules.length >= couch.attachmentSlots
+        ? SLOT_VALUE[strategy]
+        : 0
+    const fullCouch =
+      view.alienHint === FULL_COUCH_HINT &&
+      couch.crew.length < 4 &&
+      couch.crew.length + (joins ? 1 : 0) >= 4
+        ? 1.5
+        : 0
+    const blankets = couch.modules.filter(
+      (id) => MODULE_POWERS[id]!.power === 'upkeep',
+    ).length
+    const upkeepCost =
+      next - UPKEEP_FREE_SEATS - blankets > 0 ? left * creditWorth : 0
+    return (
+      member +
+      FREE_CREW_ROOM +
+      slot +
+      fullCouch -
+      upkeepCost -
+      couch.expansionCost * FREE_CREW_PRICE_WEIGHT
+    )
   }
 
   /**
@@ -1015,7 +1111,7 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
 
   return {
     game: 'game-of-captains',
-    rulesVersion: 'expedition-3',
+    rulesVersion: freeCrew ? 'expedition-4' : 'expedition-3',
     contentVersion: 'grand-tour-1',
     create,
     activeSeats,
@@ -1028,6 +1124,7 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
     preview,
     attachmentSlots,
     expansionCost,
+    expansionCrew,
     recruitCost,
     moduleCost,
   }

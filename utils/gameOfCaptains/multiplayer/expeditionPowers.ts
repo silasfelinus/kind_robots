@@ -1,5 +1,5 @@
 /**
- * Grand Tour (expedition-3) card powers.
+ * Grand Tour (expedition-3 and expedition-4) card powers.
  *
  * Every captain, crew member, attachment and hidden alien gets one typed
  * effect. The engine reads these tables; the card faces print the same rules

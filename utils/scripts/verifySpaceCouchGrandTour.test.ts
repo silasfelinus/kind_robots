@@ -1,21 +1,26 @@
 /**
- * Space Couch Grand Tour (expedition-3) whole-match checks: every seeded CPU
+ * Space Couch Grand Tour (expedition-4) whole-match checks: every seeded CPU
  * match ends, replays exactly and keeps resources legal; every card carries a
  * power; captains stay near a fair share of wins; redshirts strand and come
- * home; planets offer Claim/Aid and casinos Safe/Wager/Hustle.
+ * home; planets offer Claim/Aid and casinos Safe/Wager/Hustle; a new seat
+ * comes with a free crew member, and expedition-3 matches keep their rules.
  * Run: npx tsx utils/scripts/verifySpaceCouchGrandTour.test.ts
  */
 import assert from 'node:assert/strict'
 import {
+  GRAND_TOUR_3_ENGINE,
+  GRAND_TOUR_3_SPACE_COUCH_RULES,
   GRAND_TOUR_ENGINE as engine,
   SPACE_COUCH_RULES,
   expeditionCardFace,
   expeditionRulesFor,
+  isGrandTour,
 } from '../gameOfCaptains/multiplayer/expeditionMatch'
 import {
   STRANDED_PENALTY,
   TOUR_MAX_SEATS,
   UPKEEP_FREE_SEATS,
+  type GrandTourEngine,
   type TourCommand,
   type TourState,
 } from '../gameOfCaptains/multiplayer/expeditionGrandTour'
@@ -31,13 +36,22 @@ import {
   applyNextCpuCommand,
   replayMatch,
 } from '../multiplayer/match'
-import { newLocalExpedition } from '../gameOfCaptains/multiplayer/localExpedition'
+import {
+  newLocalExpedition,
+  restoreLocalExpedition,
+  serializeLocalExpedition,
+} from '../gameOfCaptains/multiplayer/localExpedition'
 
 type Strategy = 'crew' | 'modules' | 'balanced'
 const strategies: Strategy[] = ['crew', 'modules', 'balanced']
 
-function play(seed: number, seats: number, draft: number) {
-  let state: TourState = engine.create({
+function play(
+  seed: number,
+  seats: number,
+  draft: number,
+  rules: GrandTourEngine = engine,
+) {
+  let state: TourState = rules.create({
     seed,
     seats: Array.from({ length: seats }, (_, i) => ({
       id: 'couch-' + (i + 1),
@@ -45,28 +59,28 @@ function play(seed: number, seats: number, draft: number) {
   })
   const commands: TourCommand[] = []
   const dealt = new Set<string>()
-  for (let guard = 0; !engine.terminalResult(state); guard++) {
+  for (let guard = 0; !rules.terminalResult(state); guard++) {
     assert.ok(guard < 400, 'match did not end')
     for (const deck of ['planets', 'casinos', 'encounters'] as const)
       for (const id of state.decks[deck].row) dealt.add(id)
-    const actor = engine.activeSeats(state)[0]!
+    const actor = rules.activeSeats(state)[0]!
     const seat = Number(actor.slice(6)) - 1
-    const legal = engine.legalActions(state, actor)
+    const legal = rules.legalActions(state, actor)
     // Draft from the two dealt captains by seed so every captain is measured.
     const command =
       legal[0]!.type === 'captain'
         ? legal[(draft * 31 + seat + 1) % legal.length]!
-        : engine.cpuChoice(
-            engine.playerView(state, actor),
+        : rules.cpuChoice(
+            rules.playerView(state, actor),
             legal,
             strategies[(seat + draft) % 3]!,
           )
     commands.push(command)
-    state = engine.apply(state, actor, command)
+    state = rules.apply(state, actor, command)
     for (const couch of state.couches) {
       assert.ok(couch.credits >= 0 && couch.prestige >= 0)
       assert.ok(couch.capacity <= TOUR_MAX_SEATS)
-      assert.ok(couch.modules.length <= engine.attachmentSlots(couch))
+      assert.ok(couch.modules.length <= rules.attachmentSlots(couch))
       for (const member of couch.crew)
         assert.ok(member.fatigue >= 0 && member.fatigue <= 2)
     }
@@ -97,8 +111,9 @@ const games: Record<string, number> = {}
 const strategyWins: Record<string, number> = {}
 const strategyGames: Record<string, number> = {}
 const capacities: number[] = []
-// Couches the CPU grew past the upkeep-free three seats, and their wins.
+// Couches the CPU grew past the upkeep-free three seats, and to the cap.
 const bigCouch = { games: 0, wins: 0 }
+const maxCouch = { games: 0, wins: 0 }
 const dealtPerMatch: number[] = []
 const everDealt = new Set<string>()
 const totals = {
@@ -128,6 +143,10 @@ for (let seed = 1; seed <= 240; seed++) {
       bigCouch.games++
       if (result.winners.includes(couch.id)) bigCouch.wins += seats
     }
+    if (couch.capacity === TOUR_MAX_SEATS) {
+      maxCouch.games++
+      if (result.winners.includes(couch.id)) maxCouch.wins += seats
+    }
     totals.couches++
     games[couch.captain!] = (games[couch.captain!] ?? 0) + 1
     // Win index: a fair captain scores 1.0 whatever the table size.
@@ -156,7 +175,7 @@ for (const [id, value] of Object.entries(index))
 assert.ok(totals.aliens / totals.couches > 0.3, 'aliens too rare')
 assert.ok(totals.passes / totals.decisions < 0.2, 'too many dead turns')
 assert.ok(totals.aids > 0 && totals.casino > 0 && totals.rescues > 0)
-// No strategy runs away with the game (measured 1.01-1.08).
+// No strategy runs away with the game (measured 0.90-1.23).
 for (const strategy of strategies) {
   const value = (strategyWins[strategy] ?? 0) / strategyGames[strategy]!
   assert.ok(value > 0.7 && value < 1.5, strategy + ' win index ' + value)
@@ -167,20 +186,52 @@ assert.ok(
     capacities.length * 0.1,
   'runaway couch capacity',
 )
-// CPU captains sometimes grow past three seats (measured 44 of 720 couches
-// at four seats, 6.1%), so the fourth seat and its third attachment slot
-// show up in CPU play, but a bigger couch is no runaway (measured win index
-// 0.75 for four-seat couches).
+// expedition-4: a seat comes with its crew, so CPU couches reach the full
+// five seats sometimes (measured 24 of 720 couches, 3.3%) without a five-seat
+// couch running away with the game (measured win index 0.58), and four or
+// more seats is no runaway either (measured 496 couches, win index 1.14).
+const maxSeated = capacities.filter((seats) => seats === TOUR_MAX_SEATS).length
 assert.ok(
-  bigCouch.games >= capacities.length * 0.02,
-  'CPU never grows past three seats: ' + bigCouch.games,
+  maxSeated >= capacities.length * 0.02 &&
+    maxSeated <= capacities.length * 0.15,
+  'five-seat couches: ' + maxSeated,
 )
-assert.ok(
-  bigCouch.games < capacities.length * 0.2,
-  'CPU over-expands: ' + bigCouch.games,
-)
+const maxCouchIndex = maxCouch.wins / maxCouch.games
+assert.ok(maxCouchIndex < 1.5, 'five-seat couch win index ' + maxCouchIndex)
 const bigCouchIndex = bigCouch.wins / bigCouch.games
 assert.ok(bigCouchIndex < 1.5, 'big couch win index ' + bigCouchIndex)
+
+// expedition-3 (seats came empty) keeps its own CPU play for old matches:
+// CPU couches sometimes grow past three seats (measured 44 of 720 couches at
+// four seats, 6.1%) and never to five, without a bigger couch running away
+// (measured win index 0.75).
+const legacySeats = { big: 0, bigWins: 0, max: 0, couches: 0 }
+for (let seed = 1; seed <= 240; seed++) {
+  const seats = 2 + (seed % 3)
+  const { state } = play(seed * 7919, seats, seed, GRAND_TOUR_3_ENGINE)
+  assert.deepEqual(
+    play(seed * 7919, seats, seed, GRAND_TOUR_3_ENGINE).state,
+    state,
+  )
+  const result = GRAND_TOUR_3_ENGINE.terminalResult(state)!
+  for (const couch of state.couches) {
+    legacySeats.couches++
+    if (couch.capacity === TOUR_MAX_SEATS) legacySeats.max++
+    if (couch.capacity <= UPKEEP_FREE_SEATS) continue
+    legacySeats.big++
+    if (result.winners.includes(couch.id)) legacySeats.bigWins += seats
+  }
+}
+assert.ok(
+  legacySeats.big >= legacySeats.couches * 0.02,
+  'expedition-3 CPU never grows past three seats: ' + legacySeats.big,
+)
+assert.ok(
+  legacySeats.big < legacySeats.couches * 0.2,
+  'expedition-3 CPU over-expands: ' + legacySeats.big,
+)
+assert.ok(legacySeats.max < legacySeats.couches * 0.1)
+assert.ok(legacySeats.bigWins / legacySeats.big < 1.5)
 // Variety: every destination card is dealt somewhere, and a match shows a
 // broad slice of the deck rather than the same few cards (measured avg 23).
 const destinations = [
@@ -269,10 +320,104 @@ assert.ok(averageDealt >= 15, 'repetitive destinations: ' + averageDealt)
     )
 }
 
+// expedition-4: adding a seat seats the first redshirt in the row for free;
+// expedition-3 adds an empty seat from the same position.
+{
+  let state = engine.create({ seed: 31, seats: [{ id: 'a' }, { id: 'b' }] })
+  state = engine.apply(state, 'a', engine.legalActions(state, 'a')[0]!)
+  state = engine.apply(state, 'b', engine.legalActions(state, 'b')[0]!)
+  state.couches[0]!.captain = 'captain-vale'
+  state.couches[0]!.capacity = 2
+  state.couches[0]!.credits = 20
+  state.phase = 'outfit'
+  state.order = [0, 1]
+  state.turn = 0
+  const shirt = state.decks.redshirts.row[0]!
+  const next = state.decks.redshirts.draw[0]!
+  const view = engine.playerView(state, 'a')
+  assert.equal(view.couches[0]!.expansionCrew, shirt)
+  const grown = engine.apply(state, 'a', { type: 'expand' })
+  assert.equal(grown.couches[0]!.capacity, 3)
+  assert.deepEqual(grown.couches[0]!.crew, [{ id: shirt, fatigue: 0 }])
+  assert.equal(
+    grown.couches[0]!.credits,
+    20 - engine.expansionCost(state.couches[0]!),
+  )
+  assert.equal(grown.last?.card, shirt)
+  assert.ok(!grown.decks.redshirts.row.includes(shirt))
+  assert.ok(grown.decks.redshirts.row.includes(next))
+  const legacy = GRAND_TOUR_3_ENGINE.apply(state, 'a', { type: 'expand' })
+  assert.equal(legacy.couches[0]!.capacity, 3)
+  assert.deepEqual(legacy.couches[0]!.crew, [])
+  assert.equal(
+    GRAND_TOUR_3_ENGINE.playerView(state, 'a').couches[0]!.expansionCrew,
+    null,
+  )
+  // A full four-seat couch reaches five with a fifth crew member aboard.
+  const four = structuredClone(state)
+  four.couches[0]!.capacity = 4
+  four.couches[0]!.crew = state.decks.crew.row
+    .slice(0, 3)
+    .concat(state.decks.redshirts.draw.slice(1, 2))
+    .map((id) => ({ id, fatigue: 0 }))
+  for (const member of four.couches[0]!.crew) {
+    four.decks.crew.row = four.decks.crew.row.filter((id) => id !== member.id)
+    four.decks.redshirts.draw = four.decks.redshirts.draw.filter(
+      (id) => id !== member.id,
+    )
+  }
+  const five = engine.apply(four, 'a', { type: 'expand' })
+  assert.equal(five.couches[0]!.capacity, TOUR_MAX_SEATS)
+  assert.equal(five.couches[0]!.crew.length, TOUR_MAX_SEATS)
+  assert.ok(
+    !engine.legalActions(five, 'a').some((action) => action.type === 'expand'),
+  )
+}
+
+// Saved expedition-3 matches restore, continue and replay on expedition-3.
+{
+  const old = { rulesVersion: 'expedition-3', contentVersion: 'grand-tour-1' }
+  let record = newLocalExpedition('old', 41, 'cpu', 3, old)
+  assert.equal(record.config.rulesVersion, 'expedition-3')
+  assert.equal(
+    expeditionRulesFor(record.config),
+    GRAND_TOUR_3_SPACE_COUCH_RULES,
+  )
+  assert.ok(isGrandTour(record.config))
+  const rules = GRAND_TOUR_3_SPACE_COUCH_RULES
+  for (let i = 0; i < 200 && !rules.terminalResult(record.state); i++) {
+    const cpu = applyNextCpuCommand(record, rules)
+    if (cpu?.ok) {
+      record = cpu.record
+      continue
+    }
+    const actor = rules.activeSeats(record.state)[0]!
+    const legal = rules.legalActions(record.state, actor)
+    const expand = legal.find((action) => action.type === 'expand')
+    const human = applyHumanCommand(record, rules, 1, {
+      matchId: record.config.id,
+      game: record.config.game,
+      expectedRevision: record.revision,
+      requestId: 'o-' + record.revision,
+      command: expand ?? legal[legal.length - 1]!,
+    })
+    assert.ok(human.ok)
+    record = human.record
+  }
+  assert.ok(rules.terminalResult(record.state))
+  const restored = restoreLocalExpedition(serializeLocalExpedition(record))
+  assert.equal(restored.config.rulesVersion, 'expedition-3')
+  assert.deepEqual(restored.state, record.state)
+  assert.deepEqual(
+    replayMatch(record.config, rules, record.events).state,
+    record.state,
+  )
+}
+
 // New local matches use Grand Tour and run through the shared match host.
 {
   let record = newLocalExpedition('t', 99, 'cpu', 3)
-  assert.equal(record.config.rulesVersion, 'expedition-3')
+  assert.equal(record.config.rulesVersion, 'expedition-4')
   assert.equal(expeditionRulesFor(record.config), SPACE_COUCH_RULES)
   for (
     let i = 0;
@@ -320,5 +465,7 @@ console.log('Space Couch Grand Tour verified:', {
     ]),
   ),
   bigCouchIndex: +bigCouchIndex.toFixed(2),
+  fiveSeatIndex: +maxCouchIndex.toFixed(2),
+  expedition3: legacySeats,
   ...totals,
 })

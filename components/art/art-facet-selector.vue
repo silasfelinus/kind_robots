@@ -215,7 +215,8 @@ function eligibleForDraft(facet: FacetCatalogEntry): boolean {
     props.ownerOnlyPrivate &&
     !facet.isPublic &&
     facet.userId !== userStore.userId
-  ) return false
+  )
+    return false
   return true
 }
 const allowedTaxonomies = computed(() =>
@@ -226,9 +227,8 @@ const selectedFacets = computed(() => {
   const byId = new Map(catalog.entries.map((entry) => [entry.id, entry]))
   return props.modelValue
     .map((id) => byId.get(id))
-    .filter(
-      (entry): entry is FacetCatalogEntry =>
-        Boolean(entry && eligibleForDraft(entry)),
+    .filter((entry): entry is FacetCatalogEntry =>
+      Boolean(entry && eligibleForDraft(entry)),
     )
 })
 

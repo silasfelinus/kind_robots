@@ -10,7 +10,9 @@ export default defineEventHandler(async (event) => {
     const auth = await requireDailyDreamMember(event)
     setHeader(event, 'Cache-Control', 'private, no-store')
     const query = getQuery(event)
-    const kind = DAILY_DREAM_REFERENCE_KINDS.find((value) => value === query.kind)
+    const kind = DAILY_DREAM_REFERENCE_KINDS.find(
+      (value) => value === query.kind,
+    )
     const search = query.search ?? ''
     const after = query.after === undefined ? 0 : Number(query.after)
     if (
@@ -26,11 +28,17 @@ export default defineEventHandler(async (event) => {
       Array.isArray(query.isPublic) ||
       Array.isArray(query.isMature)
     ) {
-      throw createError({ statusCode: 400, message: 'Invalid resource search.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Invalid resource search.',
+      })
     }
     const isMature = query.isMature === 'true'
     if (isMature && !viewerShowsMature(auth.user)) {
-      throw createError({ statusCode: 403, message: 'Mature requests unavailable.' })
+      throw createError({
+        statusCode: 403,
+        message: 'Mature requests unavailable.',
+      })
     }
     return {
       success: true,

@@ -2,7 +2,9 @@
   <section class="mt-2 space-y-2 rounded-xl border border-base-300 p-2">
     <div class="flex flex-wrap items-center justify-between gap-1">
       <h3 class="text-sm font-bold">{{ label }}</h3>
-      <span class="text-xs opacity-70">{{ modelValue.length }}/{{ DAILY_DREAM_MAX_REFERENCES }}</span>
+      <span class="text-xs opacity-70"
+        >{{ modelValue.length }}/{{ DAILY_DREAM_MAX_REFERENCES }}</span
+      >
     </div>
     <div v-if="modelValue.length" class="flex flex-wrap gap-1">
       <button
@@ -27,7 +29,10 @@
       {{ open ? 'Close resources' : '+ Add Resource' }}
     </button>
     <div v-if="open" class="space-y-2">
-      <p class="text-xs opacity-70">Fixed resources stay constant. Random resources are chosen during generation, not draft save.</p>
+      <p class="text-xs opacity-70">
+        Fixed resources stay constant. Random resources are chosen during
+        generation, not draft save.
+      </p>
       <select
         v-model="kind"
         aria-label="Reference resource type"
@@ -35,7 +40,13 @@
         :disabled="disabled || loading"
         @change="load()"
       >
-        <option v-for="value in DAILY_DREAM_REFERENCE_KINDS" :key="value" :value="value">{{ kindLabel(value) }}</option>
+        <option
+          v-for="value in DAILY_DREAM_REFERENCE_KINDS"
+          :key="value"
+          :value="value"
+        >
+          {{ kindLabel(value) }}
+        </option>
       </select>
       <button
         type="button"
@@ -43,15 +54,34 @@
         :disabled="!canAdd || has({ mode: 'random', kind })"
         @click="add({ mode: 'random', kind })"
       >
-        <Icon name="kind-icon:dice" class="size-4" /> Random {{ kindLabel(kind) }}
+        <Icon name="kind-icon:dice" class="size-4" /> Random
+        {{ kindLabel(kind) }}
       </button>
       <form class="flex gap-1" @submit.prevent="load()">
-        <input v-model="search" type="search" maxlength="80" aria-label="Search resources" placeholder="Find a resource…" class="input input-bordered input-sm min-w-0 flex-1" :disabled="loading || disabled" />
-        <button type="submit" class="btn btn-primary btn-sm" :disabled="loading || disabled">Search</button>
+        <input
+          v-model="search"
+          type="search"
+          maxlength="80"
+          aria-label="Search resources"
+          placeholder="Find a resource…"
+          class="input input-bordered input-sm min-w-0 flex-1"
+          :disabled="loading || disabled"
+        />
+        <button
+          type="submit"
+          class="btn btn-primary btn-sm"
+          :disabled="loading || disabled"
+        >
+          Search
+        </button>
       </form>
       <p v-if="error" role="alert" class="text-xs text-error">{{ error }}</p>
-      <p v-else-if="loading" role="status" class="text-xs">Loading resources…</p>
-      <p v-else-if="!items.length" class="text-xs opacity-70">No eligible resources found.</p>
+      <p v-else-if="loading" role="status" class="text-xs">
+        Loading resources…
+      </p>
+      <p v-else-if="!items.length" class="text-xs opacity-70">
+        No eligible resources found.
+      </p>
       <div class="kr-scroll max-h-64 overflow-y-auto">
         <div class="grid grid-cols-2 gap-2">
           <button
@@ -59,11 +89,20 @@
             :key="item.id"
             type="button"
             class="overflow-hidden rounded-lg border border-base-300 bg-base-100 text-left hover:border-primary disabled:opacity-50"
-            :disabled="!canAdd || has({ mode: 'fixed', kind: item.kind, id: item.id })"
+            :disabled="
+              !canAdd || has({ mode: 'fixed', kind: item.kind, id: item.id })
+            "
             @click="addFixed(item)"
           >
             <div class="flex h-20 items-center justify-center bg-base-300">
-              <img v-if="item.imageUrl && !failedImages.has(item.id)" :src="item.imageUrl" alt="" loading="lazy" class="size-full object-cover" @error="failedImages.add(item.id)" />
+              <img
+                v-if="item.imageUrl && !failedImages.has(item.id)"
+                :src="item.imageUrl"
+                alt=""
+                loading="lazy"
+                class="size-full object-cover"
+                @error="failedImages.add(item.id)"
+              />
               <Icon v-else name="kind-icon:image" class="size-6 opacity-60" />
             </div>
             <div class="p-2">
@@ -73,8 +112,18 @@
           </button>
         </div>
       </div>
-      <button v-if="nextAfter !== null" type="button" class="btn btn-ghost btn-xs w-full" :disabled="loading || disabled" @click="load(nextAfter)">Load more</button>
-      <p v-if="!canAdd && !disabled" class="text-xs opacity-70">Reference limit reached. Remove a reference to add another.</p>
+      <button
+        v-if="nextAfter !== null"
+        type="button"
+        class="btn btn-ghost btn-xs w-full"
+        :disabled="loading || disabled"
+        @click="load(nextAfter)"
+      >
+        Load more
+      </button>
+      <p v-if="!canAdd && !disabled" class="text-xs opacity-70">
+        Reference limit reached. Remove a reference to add another.
+      </p>
     </div>
   </section>
 </template>
@@ -100,7 +149,9 @@ const props = defineProps<{
   remaining: number
   disabled: boolean
 }>()
-const emit = defineEmits<{ 'update:modelValue': [value: DailyDreamReference[]] }>()
+const emit = defineEmits<{
+  'update:modelValue': [value: DailyDreamReference[]]
+}>()
 const userStore = useUserStore()
 const open = ref(false)
 const kind = ref<DailyDreamReferenceKind>('character')
@@ -111,25 +162,40 @@ const failedImages = ref(new Set<number>())
 const loading = ref(false)
 const error = ref('')
 const nextAfter = ref<number | null>(null)
-const canAdd = computed(() => !props.disabled && props.remaining > 0 && props.modelValue.length < DAILY_DREAM_MAX_REFERENCES)
+const canAdd = computed(
+  () =>
+    !props.disabled &&
+    props.remaining > 0 &&
+    props.modelValue.length < DAILY_DREAM_MAX_REFERENCES,
+)
 let loadedSearch = ''
 let epoch = 0
 
 function kindLabel(value: DailyDreamReferenceKind): string {
-  return value === 'vibe' ? 'Dream Vibe' : value[0]!.toUpperCase() + value.slice(1)
+  return value === 'vibe'
+    ? 'Dream Vibe'
+    : value[0]!.toUpperCase() + value.slice(1)
 }
 function referenceKey(reference: DailyDreamReference): string {
-  return reference.mode === 'fixed' ? `fixed:${reference.kind}:${reference.id}` : `random:${reference.kind}`
+  return reference.mode === 'fixed'
+    ? `fixed:${reference.kind}:${reference.id}`
+    : `random:${reference.kind}`
 }
 function referenceLabel(reference: DailyDreamReference): string {
   if (reference.mode === 'random') return 'Random ' + kindLabel(reference.kind)
-  return labels.value[referenceKey(reference)] || kindLabel(reference.kind) + ' #' + reference.id
+  return (
+    labels.value[referenceKey(reference)] ||
+    kindLabel(reference.kind) + ' #' + reference.id
+  )
 }
 function has(reference: DailyDreamReference): boolean {
-  return props.modelValue.some((item) => referenceKey(item) === referenceKey(reference))
+  return props.modelValue.some(
+    (item) => referenceKey(item) === referenceKey(reference),
+  )
 }
 function add(reference: DailyDreamReference) {
-  if (canAdd.value && !has(reference)) emit('update:modelValue', [...props.modelValue, reference])
+  if (canAdd.value && !has(reference))
+    emit('update:modelValue', [...props.modelValue, reference])
 }
 function addFixed(item: DailyDreamReferenceCard) {
   const reference = { mode: 'fixed', kind: item.kind, id: item.id } as const
@@ -137,7 +203,11 @@ function addFixed(item: DailyDreamReferenceCard) {
   add(reference)
 }
 function remove(index: number) {
-  if (!props.disabled) emit('update:modelValue', props.modelValue.filter((_, i) => i !== index))
+  if (!props.disabled)
+    emit(
+      'update:modelValue',
+      props.modelValue.filter((_, i) => i !== index),
+    )
 }
 function resetResults() {
   epoch++
@@ -148,7 +218,12 @@ function resetResults() {
   error.value = ''
 }
 watch(
-  () => [userStore.userId, userStore.showMature, props.isPublic, props.isMature],
+  () => [
+    userStore.userId,
+    userStore.showMature,
+    props.isPublic,
+    props.isMature,
+  ],
   () => {
     resetResults()
     labels.value = {}
@@ -179,14 +254,20 @@ async function load(after = 0) {
       { cache: 'no-store' },
     )
     if (epoch !== requestEpoch) return
-    if (!result.success || !result.data) throw new Error(result.message || 'Could not load resources.')
-    items.value = after ? [...items.value, ...result.data.items] : result.data.items
+    if (!result.success || !result.data)
+      throw new Error(result.message || 'Could not load resources.')
+    items.value = after
+      ? [...items.value, ...result.data.items]
+      : result.data.items
     for (const item of result.data.items) {
-      labels.value[referenceKey({ mode: 'fixed', kind: item.kind, id: item.id })] = item.label
+      labels.value[
+        referenceKey({ mode: 'fixed', kind: item.kind, id: item.id })
+      ] = item.label
     }
     nextAfter.value = result.data.nextAfter
   } catch (reason) {
-    if (epoch === requestEpoch) error.value = reason instanceof Error ? reason.message : 'Search failed.'
+    if (epoch === requestEpoch)
+      error.value = reason instanceof Error ? reason.message : 'Search failed.'
   } finally {
     if (epoch === requestEpoch) loading.value = false
   }

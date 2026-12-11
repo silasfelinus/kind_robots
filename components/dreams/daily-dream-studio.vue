@@ -166,7 +166,9 @@
               :key="output.key"
               class="min-w-0 rounded-xl border border-base-300 bg-base-200"
             >
-              <div class="relative h-32 overflow-hidden rounded-t-xl bg-neutral">
+              <div
+                class="relative h-32 overflow-hidden rounded-t-xl bg-neutral"
+              >
                 <img
                   v-if="!heroFailed"
                   :src="heroArt"
@@ -282,10 +284,11 @@
                   ? outputs.length * pitchCount + ' text pitches'
                   : 'Direct creation'
               }}
-              · {{ outputs.length }} resources
-              · {{ DAILY_DREAM_MAX_TOTAL_REFERENCES - remainingReferences }}/{{
+              · {{ outputs.length }} resources ·
+              {{ DAILY_DREAM_MAX_TOTAL_REFERENCES - remainingReferences }}/{{
                 DAILY_DREAM_MAX_TOTAL_REFERENCES
-              }} references
+              }}
+              references
             </span>
             <div class="flex flex-wrap gap-2">
               <button

@@ -197,6 +197,7 @@ export async function listDailyDreamReferenceCards(
         imageUrl,
       }
     }),
-    nextAfter: rows.length > REFERENCE_PAGE_SIZE ? (page.at(-1)?.id ?? null) : null,
+    nextAfter:
+      rows.length > REFERENCE_PAGE_SIZE ? (page.at(-1)?.id ?? null) : null,
   }
 }

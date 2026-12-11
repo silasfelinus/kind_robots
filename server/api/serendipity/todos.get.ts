@@ -18,16 +18,16 @@ export default defineEventHandler(async (event) => {
       Promise.all(
         (['HIGH', 'NORMAL', 'LOW'] as const).map((priority) =>
           prisma.todo.findMany({
-        where: { ...where, priority },
-        select: {
-          id: true,
-          title: true,
-          priority: true,
-          dueDate: true,
-          projectId: true,
-        },
-        orderBy: [{ id: 'desc' }],
-        take: 20,
+            where: { ...where, priority },
+            select: {
+              id: true,
+              title: true,
+              priority: true,
+              dueDate: true,
+              projectId: true,
+            },
+            orderBy: [{ id: 'desc' }],
+            take: 20,
           }),
         ),
       ),

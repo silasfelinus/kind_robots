@@ -135,6 +135,8 @@ export interface DelveState {
   resourceTuning?: true
   /** New previews permit one free ordinary retirement at the deck cap. */
   capacityTuning?: true
+  /** A crew at least four renown behind can buy finite non-gear stock more cheaply. */
+  pursuitTuning?: true
   monsterClaims?: Record<string, string>
   draftPick?: number
   rng: number
@@ -254,12 +256,15 @@ function roomGold(state: DelveState, id: string, cards: DeckState) {
 }
 function marketCost(state: DelveState, player: Player, id: string) {
   const cost = family(id).cost
-  if (!state.accessTuning || v6Card(id)?.kind !== 'gear') return cost
+  if (!state.accessTuning) return cost
   const score = deckRenown(player.deck)
   const scores = state.players.map((entry) => deckRenown(entry.deck))
-  return score === Math.min(...scores) && score < Math.max(...scores)
-    ? Math.max(1, cost - 1)
-    : cost
+  const deficit = Math.max(...scores) - score
+  if (score !== Math.min(...scores) || deficit <= 0) return cost
+  const gear = v6Card(id)?.kind === 'gear'
+  const pursuit =
+    state.pursuitTuning && deficit >= 4 && !V6_BASIC_SHOP.includes(id)
+  return gear || pursuit ? Math.max(1, cost - 1) : cost
 }
 function fillMonsters(state: DelveState) {
   while (state.monsters.length < 3 && state.monsterQueue.length) {
@@ -484,6 +489,7 @@ function create(config: MatchConfig): DelveState {
     state.gearMarketTuning = true
     state.resourceTuning = true
     state.capacityTuning = true
+    state.pursuitTuning = true
     state.monsterClaims = {}
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),

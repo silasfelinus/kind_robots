@@ -669,6 +669,58 @@ for (const seats of [2, 3, 4]) {
   assert.equal(explored.depth, 2)
 }
 
+// A trailing crew can invest in finite non-gear stock without changing
+// basic prices, gear discounts, ties, or already-issued match rules.
+{
+  const config: MatchConfig = {
+    id: 'pursuit-tuning-fixture',
+    game: v6.game,
+    rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion,
+    seed: 111,
+    seats: [
+      { id: 'p0', kind: 'cpu' },
+      { id: 'p1', kind: 'cpu' },
+    ],
+  }
+  const state = dungeonRewardFixture(config)
+  const actor = v6.activeSeats(state)[0]!
+  const player = state.players.find((entry) => entry.id === actor)!
+  const rival = state.players.find((entry) => entry.id !== actor)!
+  player.deck = v6Deck.create(actor, 1, ['v6-blade', 'v6-purse'])
+  player.deck.gold = 2
+  rival.deck = v6Deck.create(rival.id, 2, ['v6-old-buckler', 'v6-blade'])
+  state.market = ['v6-cleave', 'v6-old-buckler']
+  state.stock['v6-cleave'] = 2
+  state.stock['v6-old-buckler'] = 2
+  const buy = { type: 'buy', id: 'v6-cleave' } as const
+  assert.equal(v6.playerView(state, actor).market[0]!.cost, 3)
+  assert.throws(() => v6.apply(state, actor, buy))
+  rival.deck = v6Deck.create(rival.id, 2, [
+    'v6-old-buckler',
+    'v6-old-buckler',
+  ])
+  const view = v6.playerView(state, actor)
+  assert.equal(view.market[0]!.cost, 2)
+  assert.equal(view.market[1]!.cost, 1)
+  assert.equal(
+    view.market.find((item) => item.id === 'v6-purse')!.cost,
+    2,
+  )
+  assert.equal(v6.playerView(state, rival.id).market[0]!.cost, 3)
+  const legacy = structuredClone(state)
+  delete legacy.pursuitTuning
+  assert.equal(v6.playerView(legacy, actor).market[0]!.cost, 3)
+  assert.throws(() => v6.apply(legacy, actor, buy))
+  const bought = v6.apply(state, actor, buy)
+  const purchasedDeck = bought.players.find((entry) => entry.id === actor)!.deck!
+  assert.equal(purchasedDeck.gold, 0)
+  assert.equal(bought.stock[buy.id], 1)
+  assert.equal(deckRenown(purchasedDeck), 0)
+  rival.deck = v6Deck.create(rival.id, 2, ['v6-blade'])
+  assert.equal(v6.playerView(state, actor).market[0]!.cost, 3)
+}
+
 // Tactics tuning makes guard useful in combat and rewards owned gear.
 {
   const config: MatchConfig = {

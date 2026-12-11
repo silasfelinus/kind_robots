@@ -4,7 +4,7 @@
 // only once his squad is down, and the abbey's caged novice can be freed, saved and remembered.
 import assert from 'node:assert/strict'
 import { mulberry32 } from '../arcade/curve'
-import { emptyInput } from '../arcade/types'
+import { emptyInput, type InputFrame } from '../arcade/types'
 import { create, readSave } from '../arcade/games/zuzuGhostTrail'
 import { sanitizeSaves, withSave } from '../arcade/saves'
 import { parseLoop } from '../arcade/sound'
@@ -32,7 +32,7 @@ import {
   BELL_SPECIAL_ID,
 } from '../arcade/ghostTrail/bellShrines'
 import { FOES } from '../arcade/ghostTrail/foes'
-import { BOSSES } from '../arcade/ghostTrail/bosses'
+import { BOSSES, type Boss } from '../arcade/ghostTrail/bosses'
 import { groundAt, memberId } from '../arcade/ghostTrail/world'
 
 const FONT = /^[A-Z0-9 .,!?\-+=:/()<>#%_*]*$/
@@ -1665,4 +1665,52 @@ console.log(
   assert.ok(legacy?.relics.includes('s6a1-novice'))
   assert.deepEqual(legacy?.down, ['s6a3/the-dead/0'])
   assert.ok(legacy?.road?.done.includes('s6vespers'))
+}
+
+// A deterministic input-policy regression, not a campaign-clear witness.
+{
+  const r = newRun(162) as Run & {
+    weapon: string
+    onGround: boolean
+    lunge: number
+    facing: number
+    throwCooldown: number
+    bolts: unknown[]
+    pilotMarshal(frame: InputFrame, boss: Boss): InputFrame
+  }
+  skipCard(r)
+  r.weapon = 'katana'
+  r.x = 100
+  r.y = 208
+  r.onGround = true
+  r.lunge = 0
+  r.facing = 1
+  r.throwCooldown = 0
+  r.bolts = []
+  r.foes = []
+  const marshal = {
+    x: 148,
+    y: 208,
+    mode: 'reload',
+    timer: 40,
+    n: [0, 0],
+  } as Boss
+  const strike = r.pilotMarshal(emptyInput(), marshal)
+  assert.equal(strike.pressed.a, true, 'strike from crescent reach')
+  assert.equal(strike.held.right, true, 'face the exposed Marshal')
+  marshal.mode = 'cover'
+  assert.equal(r.pilotMarshal(emptyInput(), marshal).pressed.a, false)
+  r.x = 125
+  r.throwCooldown = 12
+  assert.equal(
+    r.pilotMarshal(emptyInput(), marshal).held.left,
+    true,
+    'retreat before the guarded stroke expires',
+  )
+  r.x = 100
+  marshal.mode = 'aim'
+  marshal.timer = 5
+  const dodge = r.pilotMarshal(emptyInput(), marshal)
+  assert.equal(dodge.pressed.up, true, 'read low tell before the volley')
+  assert.equal(dodge.held.left, true)
 }

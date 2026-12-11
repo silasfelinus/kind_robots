@@ -2681,6 +2681,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       held.right = dir > 0
     }
     const canShoot = this.throwCooldown === 0
+    if (this.weapon === 'katana') return this.pilotMarshalIai(frame, boss)
     if (!this.onGround) {
       // Throw while jumping only when the attack can still meet his body.
       if (
@@ -2714,23 +2715,77 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     // high tell. The actual bolt policy above handles late shots.
     if (boss.mode === 'volley' && boss.n[1] === 0 && distance < 75) {
       frame.pressed.up = true
-      if (distance < 38 && this.weapon !== 'katana') move(-direction)
+      if (distance < 38) move(-direction)
       return frame
     }
     if (boss.mode === 'cover') {
       // No damage is possible here. Establish a safe firing position.
       if (distance > reach) move(direction)
-      else if (distance < 38 && this.weapon !== 'katana') move(-direction)
+      else if (distance < 38) move(-direction)
       return frame
     }
     if (this.facing !== direction || distance > reach) move(direction)
-    else if (distance < 32 && this.weapon !== 'katana') move(-direction)
+    else if (distance < 32) move(-direction)
     if (
       canShoot &&
       distance <= reach &&
       ((!held.left && !held.right) || this.facing === direction)
     )
       frame.pressed.a = true
+    return frame
+  }
+
+  private pilotMarshalIai(frame: InputFrame, boss: Boss): InputFrame {
+    if (!this.onGround || this.lunge > 0) return frame
+    const move = (dir: number) => {
+      frame.held.left = dir < 0
+      frame.held.right = dir > 0
+    }
+    if (this.dodgeBolts(frame)) return frame
+
+    const deputy = this.foes
+      .filter(
+        (foe) => foe.kind === 'gunslinger' && Math.abs(foe.x - this.x) < 115,
+      )
+      .sort((a, b) => Math.abs(a.x - this.x) - Math.abs(b.x - this.x))[0]
+    const target = deputy ?? boss
+    const distance = Math.abs(target.x - this.x)
+    const direction = Math.sign(target.x - this.x) || this.facing
+    // The crescent reaches well beyond the body; starting a stroke at the
+    // old 26px approach distance wastes the lunge and ends inside contact.
+    const reach = IAI.ahead + IAI.hw + 10
+    const retreat = 36
+    const lowLane = boss.n[1] === 0
+    if (
+      lowLane &&
+      Math.abs(boss.x - this.x) < 90 &&
+      ((boss.mode === 'aim' && boss.timer <= 6) || boss.mode === 'volley')
+    ) {
+      if (this.hopIncoming(frame) || boss.mode === 'aim') {
+        frame.pressed.up = true
+        move(-Math.sign(boss.x - this.x) || -this.facing)
+        return frame
+      }
+    }
+    const exposed =
+      !!deputy ||
+      (boss.mode !== 'cover' &&
+        (!lowLane ||
+          (boss.mode !== 'volley' &&
+            (boss.mode !== 'aim' || boss.timer > 20))))
+    if (
+      exposed &&
+      this.throwCooldown === 0 &&
+      distance >= retreat &&
+      distance <= reach
+    ) {
+      move(direction)
+      frame.pressed.a = true
+      return frame
+    }
+    if (this.hopIncoming(frame)) return frame
+    if (distance < retreat) move(-direction)
+    else if (distance > reach) move(direction)
     return frame
   }
 

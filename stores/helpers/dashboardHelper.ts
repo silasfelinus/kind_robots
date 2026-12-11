@@ -34,7 +34,7 @@ export type DashboardTabConfig = {
    * matches. Tabs without this field are visible to everyone (current behavior).
    * Use with filterTabsByRole / getVisibleDashboardTabs below.
    */
-  requiredRole?: 'ADMIN'
+  requiredRole?: 'ADMIN' | 'FAMILY'
 }
 
 export type DashboardConfig = {
@@ -906,6 +906,7 @@ export const dashboardConfigs = {
         narrative:
           'Hear Serendipity, answer out loud, and let a hands-free narrator carry the helpful little fairy tale while you keep your hands busy.',
         route: '/serendipity',
+        requiredRole: 'FAMILY',
       },
     ],
   },
@@ -1266,7 +1267,12 @@ export function filterTabsByRole(
   tabs: DashboardTabConfig[],
   role: string | null | undefined,
 ): DashboardTabConfig[] {
-  return tabs.filter((tab) => !tab.requiredRole || tab.requiredRole === role)
+  return tabs.filter(
+    (tab) =>
+      !tab.requiredRole ||
+      tab.requiredRole === role ||
+      (tab.requiredRole === 'FAMILY' && role === 'ADMIN'),
+  )
 }
 
 /** Role-aware version of getDashboardTabs. */

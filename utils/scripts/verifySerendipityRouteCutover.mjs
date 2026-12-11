@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
 const rootPath = 'content/serendipity.md'
-const channelPath = 'content/channels/admin/serendipity.md'
+const channelPath = 'content/channels/projects/serendipity.md'
 const componentPath = 'components/pages/serendipity-page.vue'
 
 for (const path of [rootPath, channelPath, componentPath]) {
@@ -11,6 +11,7 @@ for (const path of [rootPath, channelPath, componentPath]) {
 
 for (const path of [
   'content/channels/admin/retired/serendipity.md',
+  'content/channels/admin/serendipity.md',
   'content/serendipity-voice.md',
   'content/channels/play/serendipity-voice.md',
   'content/channels/plan/serendipity-voice.md',
@@ -28,21 +29,21 @@ const voiceLab = fs.readFileSync('components/conductor/voice-lab-page.vue', 'utf
 const boundary = fs.readFileSync('docs/products/storybook-taskmaster-boundary.md', 'utf8')
 
 assert.match(root, /^title: Serendipity$/m)
-assert.match(root, /^channelKey: admin$/m)
+assert.match(root, /^channelKey: projects$/m)
 assert.match(root, /^tabKey: serendipity$/m)
 assert.match(root, /^dashboardTab: serendipity$/m)
-assert.match(root, /^requiredRole: ADMIN$/m)
+assert.match(root, /^requiredPermission: family$/m)
 assert.match(root, /:serendipity-page\s*$/m)
 assert.doesNotMatch(root, /serendipity-voice-page/)
 
-assert.match(channel, /^channelKey: admin$/m)
+assert.match(channel, /^channelKey: projects$/m)
 assert.match(channel, /^tabKey: serendipity$/m)
 assert.doesNotMatch(channel, /^parentTabKey: retired$/m)
 assert.match(channel, /^dashboardTab: serendipity$/m)
 assert.match(channel, /^label: Serendipity$/m)
 assert.match(channel, /^title: Serendipity$/m)
 assert.match(channel, /^route: \/serendipity$/m)
-assert.match(channel, /^requiredRole: ADMIN$/m)
+assert.match(channel, /^requiredPermission: family$/m)
 assert.doesNotMatch(channel, /^route: \/serendipity-voice$/m)
 
 assert.match(
@@ -52,7 +53,7 @@ assert.match(
 assert.doesNotMatch(component, /components\/pages\/serendipity-voice-page\.vue/)
 
 const serendipityTab = dashboard.match(
-  /\{\s*key: 'serendipity',[\s\S]*?route: '\/serendipity',\s*\}/,
+  /\{\s*key: 'serendipity',[\s\S]*?route: '\/serendipity',\s*requiredRole: 'FAMILY',\s*\}/,
 )
 assert.ok(serendipityTab, 'dashboard must expose a canonical Serendipity tab')
 assert.doesNotMatch(dashboard, /route: '\/serendipity-voice'/)
@@ -81,7 +82,7 @@ assert.doesNotMatch(component, /onMounted\(/)
 
 const placements = fs.readFileSync('utils/projectPlacements.ts', 'utf8')
 const projectStore = fs.readFileSync('stores/projectStore.ts', 'utf8')
-assert.match(placements, /serendipity: \{\s*channelKey: 'admin',\s*tabKey: 'serendipity',\s*route: '\/serendipity'/)
+assert.match(placements, /serendipity: \{\s*channelKey: 'projects',\s*tabKey: 'serendipity',\s*route: '\/serendipity'/)
 assert.match(projectStore, /async function restoreSerendipityPlacement\(/)
 assert.match(projectStore, /project\.conductorSlug !== 'serendipity'/)
 assert.match(component, /projects\.restoreSerendipityPlacement\(\)/)
@@ -98,6 +99,14 @@ assert.match(todoRead, /take: 20/)
 assert.match(todoRead, /\['HIGH', 'NORMAL', 'LOW'\] as const/)
 assert.match(todoRead, /groups\.flat\(\)\.slice\(0, 20\)/)
 assert.match(todoRead, /prisma\.todo\.count\(\{ where \}\)/)
-assert.doesNotMatch(todoRead, /getQuery|readBody|isAdmin|\$queryRaw|\.create\(|\.update\(|\.delete\(/)
+assert.match(todoRead, /!auth\.isAdmin && !userHasRole\(auth\.user, 'FAMILY'\)/)
+assert.doesNotMatch(todoRead, /getQuery|readBody|\$queryRaw|\.create\(|\.update\(|\.delete\(/)
 
-console.log('Serendipity route cutover contract passed: canonical identity, active Admin placement, and ADMIN access are pinned.')
+assert.match(component, /user\.isLoggedIn && \(user\.isAdmin \|\| user\.isFamily\)/)
+assert.match(component, /activePanel === 'queue'/)
+const agentStore = fs.readFileSync('stores/serendipityAgentStore.ts', 'utf8')
+assert.match(agentStore, /data\.userId !== accountId/)
+assert.match(agentStore, /\/api\/serendipity\/todos/)
+assert.doesNotMatch(agentStore, /localStorage|sessionStorage|127\.0\.0\.1/)
+
+console.log('Serendipity route cutover contract passed: canonical identity, Projects placement, and Family/Admin access are pinned.')

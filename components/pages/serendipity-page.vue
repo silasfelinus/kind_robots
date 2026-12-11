@@ -1,5 +1,5 @@
 <template>
-  <section
+  <section v-if="allowed"
     class="kr-surface min-h-0 gap-3 overflow-hidden rounded-2xl border border-base-300 bg-(--kr-surface-raised) p-3 md:p-4"
     data-animation-surface
   >
@@ -13,7 +13,7 @@
         <div>
           <p class="text-2xl font-black tracking-tight">Serendipity</p>
           <p class="kr-text-dim-sm">
-            Private Windows voice runtime. Echo output is optional.
+            Signed in as {{ user.username }}. Direct your AI agents.
           </p>
         </div>
       </div>
@@ -59,7 +59,7 @@
         />
       </label>
       <p class="kr-text-dim-xs">
-        Same Windows machine. Session-only credential.
+        Optional local Windows runtime. Your account identifies your requests.
       </p>
       <button
         v-if="user.isAdmin"
@@ -98,12 +98,12 @@
         <input
           v-model="utterance"
           class="kr-input-sm min-w-0 flex-1"
-          placeholder="Serendipity: turn butterflies on"
+          placeholder="Serendipity: show agent queue"
         />
         <button
           class="kr-btn-primary-plain"
           type="submit"
-          :disabled="!voice.connected || voice.sending"
+          :disabled="voice.sending"
         >
           Send
         </button>
@@ -123,7 +123,7 @@
           class="btn btn-xs"
           :class="activePanel === panel.key ? 'btn-primary' : 'btn-ghost'"
           :aria-pressed="activePanel === panel.key"
-          @click="activePanel = panel.key"
+          @click="selectPanel(panel.key)"
         >
           {{ panel.label }}
           <span v-if="panel.key === 'art'"
@@ -135,7 +135,33 @@
         {{ voice.lastError }}
       </p>
       <div
-        v-if="activePanel === 'feed'"
+        v-if="activePanel === 'queue'"
+        class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-semibold">AI agent work orders</p>
+          <button class="btn btn-xs" type="button" :disabled="agents.loading" @click="agents.refresh()">Refresh</button>
+        </div>
+        <p v-if="agents.loading" class="kr-text-dim-xs">Loading agent work...</p>
+        <p v-else-if="agents.error" class="kr-text-error-xs" role="alert">{{ agents.error }}</p>
+        <template v-else-if="agents.queue">
+          <p class="kr-text-dim-xs">{{ agents.queue.count }} open work orders. Conductor agents handle these, not you.</p>
+          <ul class="space-y-2">
+            <li v-for="todo in agents.queue.todos" :key="todo.id" class="rounded-xl border border-base-300 p-2">
+              <p class="font-semibold">{{ todo.title }}</p>
+              <p class="kr-text-dim-xs">#{{ todo.id }} · {{ todo.priority }}<span v-if="todo.projectId"> · Project #{{ todo.projectId }}</span></p>
+            </li>
+          </ul>
+        </template>
+        <p v-else class="kr-text-dim-xs">Refresh to load the queue for your signed-in account.</p>
+        <div class="mt-3 border-t border-base-300 pt-3">
+          <p class="font-semibold">Prepare an agent instruction</p>
+          <textarea v-model="workDraft" class="textarea textarea-bordered mt-2 w-full" maxlength="1986" placeholder="Describe what the AI should do, including the project and expected result." />
+          <p class="kr-text-dim-xs">Draft only. Durable submission and Family agent pickup are not connected yet. Nothing is queued from this editor.</p>
+        </div>
+      </div>
+      <div
+        v-else-if="activePanel === 'feed'"
         class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100"
       >
         <div
@@ -237,10 +263,13 @@
       </div>
     </div>
   </section>
+  <section v-else class="kr-surface p-4">
+    <p>Serendipity requires a signed-in Family or administrator account.</p>
+  </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   useSerendipityVoiceStore,
   type VoiceBusRole,
@@ -249,20 +278,38 @@ import { useAnimationStore } from '@/stores/animationStore'
 import { useThemeStore } from '@/stores/themeStore'
 import { useProjectStore } from '@/stores/projectStore'
 import { useUserStore } from '@/stores/userStore'
+import { useSerendipityAgentStore } from '@/stores/serendipityAgentStore'
 
 const voice = useSerendipityVoiceStore()
 const animationStore = useAnimationStore()
 const themeStore = useThemeStore()
 const user = useUserStore()
 const projects = useProjectStore()
+const agents = useSerendipityAgentStore()
+const allowed = computed(() => user.isLoggedIn && (user.isAdmin || user.isFamily))
+const workDraft = ref('')
 const repairingPlacement = ref(false)
 const placementMessage = ref('')
 const panels = [
+  { key: 'queue', label: 'Agent queue' },
   { key: 'feed', label: 'Messages' },
   { key: 'effects', label: 'Effects' },
   { key: 'art', label: 'Art drafts' },
 ] as const
-const activePanel = ref<(typeof panels)[number]['key']>('feed')
+const activePanel = ref<(typeof panels)[number]['key']>('queue')
+
+function selectPanel(key: (typeof panels)[number]['key']) {
+  activePanel.value = key
+  if (key === 'queue') void agents.refresh()
+}
+
+watch(() => [user.user?.id, allowed.value], () => {
+  agents.clear()
+  voice.stop()
+  credential.value = ''
+  workDraft.value = ''
+  if (allowed.value) void agents.refresh()
+}, { flush: 'post' })
 
 async function repairPlacement() {
   if (!user.isAdmin || repairingPlacement.value) return
@@ -282,6 +329,7 @@ async function repairPlacement() {
 }
 
 const credential = ref('')
+if (import.meta.client && allowed.value) void agents.refresh()
 const utterance = ref('Serendipity: turn butterflies on')
 
 const quickPhrases = [
@@ -304,6 +352,7 @@ function roleClass(role: VoiceBusRole): string {
 }
 
 function toggleConnection(): void {
+  if (!allowed.value) return
   if (voice.polling) voice.stop()
   else {
     voice.start(credential.value)
@@ -312,11 +361,19 @@ function toggleConnection(): void {
 }
 
 function send(text: string): void {
+  if (!allowed.value) return
+  const intent = text.trim().replace(/^serendipity\s*[:,]?\s*/i, '').toLowerCase()
+  if (['show agent queue', 'agent queue', 'what work is queued', 'what are my open tasks'].includes(intent.replace(/[?.!]$/, ''))) {
+    selectPanel('queue')
+    return
+  }
   void voice.sendVoiceText(text)
 }
 
 onBeforeUnmount(() => {
   credential.value = ''
+  agents.clear()
+  workDraft.value = ''
   voice.stop()
 })
 </script>

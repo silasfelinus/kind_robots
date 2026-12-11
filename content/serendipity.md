@@ -2,16 +2,16 @@
 title: Serendipity
 room: Story Door
 subtitle: Talk to Kind Robots
-description: The private Windows-first Serendipity voice surface. Connects to the local voice relay, shows the shared message feed, and applies spoken commands like "turn butterflies on" to the app.
+description: Private Family and Admin workspace for connecting Serendipity, viewing AI agent work orders, and sending commands.
 icon: kind-icon:butterfly
 tooltip: 'Say Serendipity: turn butterflies on and watch it happen here.'
 dottiTip: The house is listening. Speak kindly.
 amiTip: Your voice becomes a butterfly. Try it.
-channelKey: admin
+channelKey: projects
 tabKey: serendipity
 dashboardKey: scenario
 dashboardTab: serendipity
-requiredRole: ADMIN
+requiredPermission: family
 cards: navCards
 backgroundMobile: /api/art/backdrop/serendipity-mobile
 backgroundTablet: /api/art/backdrop/serendipity-tablet

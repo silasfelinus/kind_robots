@@ -43,6 +43,8 @@ export default defineEventHandler(async (event) => {
         userId: auth.user.id,
         todos: groups.flat().slice(0, 20),
         count,
+        dispatchEnabled:
+          process.env.SERENDIPITY_AGENT_DISPATCH_ENABLED === 'true',
       },
     }
   } catch (error) {

@@ -16,6 +16,8 @@ import {
   rgba,
 } from '../snes'
 import type { Ramp } from '../snes'
+import { drawPainted } from '../paintedArt'
+import { RALLY_PAINTED } from './art'
 import { ARENA, ARENA_H, ARENA_W, CX, CY, H, VENTS, W } from './arena'
 import type { District } from './districts'
 import {
@@ -167,6 +169,21 @@ export function renderFloor(
     k.fillRect(ARENA.left, ARENA.bottom - 1, ARENA_W, 1)
     k.fillRect(ARENA.right - 1, ARENA.top, 1, ARENA_H)
   })
+  // A painted district floor covers the tiled one inside the rim, shaded where it meets the rim.
+  const painted = RALLY_PAINTED.floors[key]
+  if (
+    painted &&
+    drawPainted(g, painted, ARENA.left, ARENA.top, ARENA_W, ARENA_H, () => {}, {
+      fit: 'cover',
+    })
+  ) {
+    g.fillStyle = rgba(INK, 0.5)
+    g.fillRect(ARENA.left, ARENA.top, ARENA_W, 3)
+    g.fillRect(ARENA.left, ARENA.top, 3, ARENA_H)
+    g.fillStyle = rgba(INK, 0.25)
+    g.fillRect(ARENA.left, ARENA.top + 3, ARENA_W, 3)
+    g.fillRect(ARENA.left + 3, ARENA.top, 3, ARENA_H)
+  }
   // The rim's inner edge breathes teal, and chase lights run around it.
   const pulse = 0.6 + 0.4 * Math.sin(tick / 20)
   g.fillStyle = rgba(RAMPS.teal[3], 0.55 * pulse)

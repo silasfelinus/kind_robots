@@ -100,6 +100,7 @@ type Player = {
   magicPrice?: number
   mirrored?: boolean
   wildcardUsed?: boolean
+  pursuitSupply?: true
 }
 type Monster = { id: string; hp: number }
 export type DelveCommand =
@@ -137,6 +138,8 @@ export interface DelveState {
   capacityTuning?: true
   /** A crew at least four renown behind can buy finite non-gear stock more cheaply. */
   pursuitTuning?: true
+  /** New previews give trailing crews flexible supplies at turn start. */
+  pursuitSupplyTuning?: true
   monsterClaims?: Record<string, string>
   draftPick?: number
   rng: number
@@ -490,6 +493,7 @@ function create(config: MatchConfig): DelveState {
     state.resourceTuning = true
     state.capacityTuning = true
     state.pursuitTuning = true
+    state.pursuitSupplyTuning = true
     state.monsterClaims = {}
     state.classOffers = dealClassOffers(ids.length, (pool) =>
       shuffle(state, pool),
@@ -1014,6 +1018,7 @@ function apply(
           )
       }
       player.deck = engine.endTurn(cards)
+      delete player.pursuitSupply
       player.evolved = false
       if (state.classOffers) {
         player.trashedThisTurn = false
@@ -1055,6 +1060,22 @@ function apply(
         if (!state.dungeonLayers && depth !== state.depth) {
           state.depth = depth
           startDepth(state)
+        }
+      }
+      if (state.pursuitSupplyTuning) {
+        const incoming = active(state)
+        const scores = state.players.map((entry) => deckRenown(entry.deck))
+        const score = deckRenown(incoming.deck)
+        if (
+          incoming.deck &&
+          score === Math.min(...scores) &&
+          Math.max(...scores) - score >= 4
+        ) {
+          incoming.deck = engine.grant(incoming.deck, [
+            { resource: 'gold', amount: 2 },
+            { resource: 'guard', amount: 2 },
+          ])
+          incoming.pursuitSupply = true
         }
       }
       break
@@ -1284,6 +1305,9 @@ function playerView(state: DelveState, actor: string) {
       ? {
           phase: cards.phase,
           trashedThisTurn: !!player.trashedThisTurn,
+          ...(state.pursuitSupplyTuning
+            ? { pursuitSupply: !!player.pursuitSupply }
+            : {}),
           freeTrash: player.freeTrash ?? 0,
           trashGoldCost: trashGold(state, cards),
           magicOffer: [...(player.magicOffer ?? [])],

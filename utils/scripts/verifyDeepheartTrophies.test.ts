@@ -717,6 +717,59 @@ for (const seats of [2, 3, 4]) {
   assert.equal(v6.playerView(state, actor).market[0]!.cost, 3)
 }
 
+// Catch-up supplies are granted once on entering a trailing crew's turn,
+// not for ordinary actions, and never change renown or older saved matches.
+{
+  const config: MatchConfig = {
+    id: 'pursuit-supply-fixture',
+    game: v6.game,
+    rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion,
+    seed: 112,
+    seats: [
+      { id: 'p0', kind: 'cpu' },
+      { id: 'p1', kind: 'cpu' },
+    ],
+  }
+  const state = dungeonRewardFixture(config)
+  const actor = v6.activeSeats(state)[0]!
+  const player = state.players.find((entry) => entry.id === actor)!
+  const rival = state.players.find((entry) => entry.id !== actor)!
+  player.deck = v6Deck.create(actor, 1, [
+    'v6-old-buckler',
+    'v6-old-buckler',
+    'v6-old-buckler',
+  ])
+  rival.deck = v6Deck.create(rival.id, 2, ['v6-blade', 'v6-purse'])
+  const legacy = structuredClone(state)
+  delete legacy.pursuitSupplyTuning
+  const old = v6.apply(legacy, actor, { type: 'end' })
+  const next = v6.apply(state, actor, { type: 'end' })
+  assert.equal(v6.activeSeats(next)[0], rival.id)
+  const oldView = v6.playerView(old, rival.id).own!
+  const view = v6.playerView(next, rival.id).own!
+  assert.equal(view.gold, oldView.gold + 2)
+  assert.equal(view.guard, oldView.guard + 2)
+  assert.equal(view.pursuitSupply, true)
+  assert.equal(oldView.pursuitSupply, undefined)
+  assert.equal(deckRenown(next.players.find((p) => p.id === rival.id)!.deck), 0)
+  const blade = view.hand.find((card) => card.family === 'v6-blade')!
+  const play = v6
+    .legalActions(next, rival.id)
+    .find((move) => move.type === 'play' && move.id === blade.id)!
+  assert.ok(play)
+  const played = v6.playerView(v6.apply(next, rival.id, play), rival.id).own!
+  const oldPlayed = v6.playerView(v6.apply(old, rival.id, play), rival.id).own!
+  assert.equal(played.gold, oldPlayed.gold + 2)
+  assert.equal(played.guard, oldPlayed.guard + 2)
+  player.deck = v6Deck.create(actor, 1, ['v6-old-buckler'])
+  const close = v6.apply(state, actor, { type: 'end' })
+  assert.equal(v6.playerView(close, rival.id).own!.pursuitSupply, false)
+  player.deck = v6Deck.create(actor, 1, ['v6-blade'])
+  const tied = v6.apply(state, actor, { type: 'end' })
+  assert.equal(v6.playerView(tied, rival.id).own!.pursuitSupply, false)
+}
+
 // Tactics tuning makes guard useful in combat and rewards owned gear.
 {
   const config: MatchConfig = {

@@ -4341,8 +4341,7 @@ function clocktopWheelRow(row: number): string {
   return Array.from({ length: wheel.width }, (_, offset) => {
     const col = wheel.insert + offset
     if (row >= 21) return '#'
-    if (row === wheel.dockRow && Math.abs(col - wheel.col) <= 2)
-      return '='
+    if (row === wheel.dockRow && Math.abs(col - wheel.col) <= 2) return '='
     if (row === wheel.dockRow - 1 && col === wheel.col) return 'K'
     return '.'
   }).join('')

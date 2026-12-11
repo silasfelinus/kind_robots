@@ -13893,7 +13893,15 @@ export class PlumberRun implements ArcadeGameInstance {
       g.strokeStyle = '#b58747'
       g.lineWidth = 4
       g.beginPath()
-      g.ellipse(x, y, wheel.radiusX * TILE, wheel.radiusY * TILE, 0, 0, Math.PI * 2)
+      g.ellipse(
+        x,
+        y,
+        wheel.radiusX * TILE,
+        wheel.radiusY * TILE,
+        0,
+        0,
+        Math.PI * 2,
+      )
       g.stroke()
       for (const deck of this.platforms) {
         if (deck.kind !== 'gondola') continue

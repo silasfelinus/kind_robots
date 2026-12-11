@@ -72,7 +72,9 @@ const draft = ref(props.value ?? '')
 const saving = ref(false)
 const message = ref('')
 const failed = ref(false)
-const length = computed(() => [...draft.value.replace(/\s+/g, ' ').trim()].length)
+const length = computed(
+  () => [...draft.value.replace(/\s+/g, ' ').trim()].length,
+)
 const dirty = computed(() => draft.value !== (props.value ?? ''))
 const messageClass = computed(() =>
   failed.value ? 'text-error' : 'text-success',

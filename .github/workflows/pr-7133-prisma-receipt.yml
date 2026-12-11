@@ -21,6 +21,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts
+      - run: npx --no-install nuxt prepare
       - run: npx --no-install prisma generate
         env:
           DATABASE_URL: 'mysql://user:pass@127.0.0.1:3306/kindrobots'

@@ -15,7 +15,12 @@
 
 import { levelCurve } from '../curve'
 import { drawText } from '../font'
-import { arcadeArt, drawPainted, drawPaintedInBox, drawPaintedSprite } from '../paintedArt'
+import {
+  arcadeArt,
+  drawPainted,
+  drawPaintedInBox,
+  drawPaintedSprite,
+} from '../paintedArt'
 
 import {
   INK,

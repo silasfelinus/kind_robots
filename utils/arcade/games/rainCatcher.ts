@@ -2818,7 +2818,6 @@ class RainCatcher implements ArcadeGameInstance {
     else
       drawSpriteOrPainted(g, PAINTED.launcher, LAUNCHER_SPRITE, x, GROUND + 1, {
         anchor: 'feet',
-        
       })
     // Umbrellas left, in a recessed tray in the soil.
     g.fillStyle = INK
@@ -2882,7 +2881,6 @@ class RainCatcher implements ArcadeGameInstance {
       goose.y - 1,
       {
         flipX: dir < 0,
-        
       },
     )
   }
@@ -2914,7 +2912,6 @@ class RainCatcher implements ArcadeGameInstance {
       glow(g, h.x, h.y, 12, RAMPS.gold[2], 0.4)
       drawSpriteOrPainted(g, PAINTED.bolt, BOLT_SPRITES[frame]!, h.x, h.y, {
         flipX: h.vx < 0,
-        
       })
       return
     }
@@ -2986,9 +2983,7 @@ class RainCatcher implements ArcadeGameInstance {
       })
       return
     }
-    drawSpriteOrPainted(g, PAINTED.hail, HAIL_SPRITES[frame]!, h.x, h.y, {
-      
-    })
+    drawSpriteOrPainted(g, PAINTED.hail, HAIL_SPRITES[frame]!, h.x, h.y, {})
   }
 
   private renderShot(g: CanvasRenderingContext2D, s: Shot) {

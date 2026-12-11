@@ -315,8 +315,7 @@ export function renderFloat(
       : kind === 'duck'
         ? PAINTED_ART.duck
         : null
-  if (painted)
-    drawPaintedSprite(g, painted, ICONS[kind], x, y + bob, { })
+  if (painted) drawPaintedSprite(g, painted, ICONS[kind], x, y + bob, {})
   else drawSprite(g, ICONS[kind], x, y + bob)
   g.fillStyle = '#ffffff'
   g.fillRect(Math.round(x - 6), Math.round(y + bob - 6), 2, 2)

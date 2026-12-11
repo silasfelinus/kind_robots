@@ -34,7 +34,12 @@
 // all five villages pay the AMI JACKPOT. Multiball ends at one ball left.
 
 import { drawText } from '../font'
-import { arcadeArt, drawPainted, paintedPlate, drawSpriteOrPainted } from '../paintedArt'
+import {
+  arcadeArt,
+  drawPainted,
+  paintedPlate,
+  drawSpriteOrPainted,
+} from '../paintedArt'
 
 import {
   bandedGradient,
@@ -1758,7 +1763,6 @@ class KindPinball implements ArcadeGameInstance {
     drawSpriteOrPainted(g, PAINTED.ami, AMI_PIXEL_ART, x, y, {
       scale: 2,
       alpha: 0.92,
-      
     })
   }
 
@@ -1857,7 +1861,7 @@ class KindPinball implements ArcadeGameInstance {
         lit ? VILLAGE_LIT[Math.floor(this.tick / 12) % 2]! : VILLAGE_DARK,
         x,
         y - 2,
-        { scale: 1.5, },
+        { scale: 1.5 },
       )
       this.insertGlow(g, x, y - 3, '#facc15', lit, 14)
       if (this.multiball && i < this.nets % VILLAGES)

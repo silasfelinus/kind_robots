@@ -4967,7 +4967,6 @@ class GlitchGarden implements ArcadeGameInstance {
           {
             anchor: 'topleft',
             flipX: w.dx < 0,
-            
           },
         )
         continue
@@ -4992,7 +4991,7 @@ class GlitchGarden implements ArcadeGameInstance {
           SEGMENT_SPRITES[frame]!,
           x + 0.5,
           y,
-          { anchor: 'topleft', },
+          { anchor: 'topleft' },
         )
     }
   }
@@ -5002,7 +5001,6 @@ class GlitchGarden implements ArcadeGameInstance {
     dropShadow(g, b.x + 1, b.y + 5, 6, 1.5, 0.45)
     drawHdPainted(g, PAINTED.beetle, BEETLE_SPRITES[frame]!, b.x, b.y, {
       flipX: b.vx < 0,
-      
     })
   }
 
@@ -5019,9 +5017,7 @@ class GlitchGarden implements ArcadeGameInstance {
     dropShadow(g, m.x + 4, m.y + 8, 4, 1.5, 0.3)
     glow(g, m.x, m.y, 10, RAMPS.purple[3], 0.3)
     if (m.hp > 1)
-      drawHdPainted(g, PAINTED.moth, MOTH_SPRITES[frame]!, m.x, m.y, {
-        
-      })
+      drawHdPainted(g, PAINTED.moth, MOTH_SPRITES[frame]!, m.x, m.y, {})
     else drawHd(g, MOTH_HURT_SPRITES[frame]!, m.x, m.y)
   }
 
@@ -5054,9 +5050,7 @@ class GlitchGarden implements ArcadeGameInstance {
     dropShadow(g, x, y + 5, 6, 1.5, 0.45)
     glow(g, x, y - 5, 5, RAMPS.teal[3], 0.35)
     const frame = Math.floor(this.tick / 5) % 2
-    drawHdPainted(g, PAINTED.sprayer, SPRAYER_SPRITES[frame]!, x, y - 1, {
-      
-    })
+    drawHdPainted(g, PAINTED.sprayer, SPRAYER_SPRITES[frame]!, x, y - 1, {})
     if (this.playerCount === 2)
       drawText(g, String(player + 1), x, y + 8, {
         align: 'center',

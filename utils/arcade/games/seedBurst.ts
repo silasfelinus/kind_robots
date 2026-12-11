@@ -85,7 +85,12 @@ import {
 } from '../seedBurst/shed'
 import type { ShedItem } from '../seedBurst/shed'
 import type { MusicLoop } from '../sound'
-import { arcadeArt, drawPainted, paintedPlate, drawSpriteOrPainted } from '../paintedArt'
+import {
+  arcadeArt,
+  drawPainted,
+  paintedPlate,
+  drawSpriteOrPainted,
+} from '../paintedArt'
 
 import {
   BED_GROW,
@@ -4680,7 +4685,7 @@ class SeedBurst implements ArcadeGameInstance {
           sprite,
           x * TILE + TILE / 2,
           HUD_H + y * TILE + TILE / 2,
-          { },
+          {},
         )
       }
     // The Potting Shed's golden-seed hint: its hedge glints now and then.
@@ -4952,7 +4957,6 @@ class SeedBurst implements ArcadeGameInstance {
       else
         drawSpriteOrPainted(g, PAINTED.slug, SLUG_SPRITES[1], x, y + 7, {
           ...slugOptions,
-          
         })
       if (!gr.shell && Math.floor(this.tick / 8) % 2) {
         g.fillStyle = RAMPS.sky[4]
@@ -5049,7 +5053,6 @@ class SeedBurst implements ArcadeGameInstance {
     drawSpriteOrPainted(g, PAINTED.mole, MOLE_SPRITE, x, y + 6, {
       anchor: 'feet',
       flipX: gr.dir.dx < 0,
-      
     })
   }
 
@@ -5132,7 +5135,6 @@ class SeedBurst implements ArcadeGameInstance {
     if (painted)
       drawSpriteOrPainted(g, painted, sprite, x, y + 8 - lift, {
         ...options,
-        
       })
     else drawSprite(g, sprite, x, y + 8 - lift, options)
   }

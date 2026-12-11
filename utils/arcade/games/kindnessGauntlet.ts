@@ -151,7 +151,12 @@ import {
   WING_LOOPS,
 } from '../kindnessGauntlet/music'
 import type { MusicLoop } from '../sound'
-import { arcadeArt, drawPainted, paintedPlate, drawSpriteOrPainted } from '../paintedArt'
+import {
+  arcadeArt,
+  drawPainted,
+  paintedPlate,
+  drawSpriteOrPainted,
+} from '../paintedArt'
 
 import {
   CREDITS,
@@ -5253,9 +5258,7 @@ class KindnessGauntlet implements ArcadeGameInstance {
     } else if (item.kind === 'key') {
       glow(g, x, y, 10 + Math.sin(this.tick / 7) * 2, RAMPS.gold[3], 0.45)
       dropShadow(g, x, y + 5, 5, 1.5, 0.4)
-      drawSpriteOrPainted(g, PAINTED.key, KEY_SPRITE, x, y - 1 + bob, {
-        
-      })
+      drawSpriteOrPainted(g, PAINTED.key, KEY_SPRITE, x, y - 1 + bob, {})
       const glint = this.tick % 50
       if (glint < 8) {
         const gx = Math.round(x - 4 + glint)
@@ -5318,7 +5321,7 @@ class KindnessGauntlet implements ArcadeGameInstance {
     const flat = () =>
       drawSprite(g, gen.flash > 0 ? art.flash : art.sprite, x, y)
     if (gen.flash <= 0 && look === 'cabinet')
-      drawSpriteOrPainted(g, PAINTED.generator, art.sprite, x, y, { })
+      drawSpriteOrPainted(g, PAINTED.generator, art.sprite, x, y, {})
     else flat()
     if (gen.flash <= 0 && look === 'cabinet') {
       for (let i = 0; i < 6; i++) {
@@ -5476,9 +5479,7 @@ class KindnessGauntlet implements ArcadeGameInstance {
       g.restore()
       if (gl.flash > 0) drawSprite(g, frames[frame]!, x + shift, y)
       else
-        drawSpriteOrPainted(g, PAINTED.glitch, frames[frame]!, x + shift, y, {
-          
-        })
+        drawSpriteOrPainted(g, PAINTED.glitch, frames[frame]!, x + shift, y, {})
       return
     }
     if (gl.kind === 'mimic') {
@@ -5821,7 +5822,7 @@ class KindnessGauntlet implements ArcadeGameInstance {
       BOT_SPRITES[cls][view][step],
       x,
       y + 8 * scale,
-      { anchor: 'feet', flipX: FACE_X[facing]! < 0, scale, alpha, },
+      { anchor: 'feet', flipX: FACE_X[facing]! < 0, scale, alpha },
     )
   }
 

@@ -5297,7 +5297,6 @@ class StationSweep implements ArcadeGameInstance {
       drawSpriteOrPainted(g, PAINTED.crew[i % 2]!, sprite, c.x, FLOOR + 1, {
         anchor: 'feet',
         flipX: facing < 0,
-        
       })
       if (!following && Math.floor(this.tick / 30) % 2)
         drawHelp(g, c.x, FLOOR - 32, 'HELP!')
@@ -6395,7 +6394,7 @@ class StationSweep implements ArcadeGameInstance {
     if (!sac.ceiling) dropShadow(g, sac.x, FLOOR, 8, 2, 0.4)
     if (sac.ceiling || sac.pulse > 0)
       drawSprite(g, sprite, sac.x, y, { flipY: sac.ceiling })
-    else drawSpriteOrPainted(g, PAINTED.sac, sprite, sac.x, y, { })
+    else drawSpriteOrPainted(g, PAINTED.sac, sprite, sac.x, y, {})
   }
 
   private renderKit(g: CanvasRenderingContext2D, k: RepairKit) {
@@ -6507,7 +6506,6 @@ class StationSweep implements ArcadeGameInstance {
       drawSpriteOrPainted(g, painted, sprite, x, Math.round(c.y) + 1, {
         anchor: 'feet',
         flipX: facing < 0,
-        
       })
     else
       drawSprite(g, sprite, x, Math.round(c.y) + 1, {
@@ -6587,7 +6585,6 @@ class StationSweep implements ArcadeGameInstance {
       drawSpriteOrPainted(g, PAINTED.mop, sprite, x, y + 1, {
         anchor: 'feet',
         flipX: m.facing < 0,
-        
       })
     else
       drawSprite(g, sprite, x, y + 1, { anchor: 'feet', flipX: m.facing < 0 })

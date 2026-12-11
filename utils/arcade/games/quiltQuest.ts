@@ -26,7 +26,12 @@ import { levelCurve, mulberry32 } from '../curve'
 import { dailyQuiltPlan, quiltMedals, QUILT_MEDALS } from './quiltQuestModes'
 import { brickDailyDate, quiltDailyBoard } from '../leaderboard'
 import { drawText, measureText } from '../font'
-import { arcadeArt, drawPainted, drawPaintedInBox, drawPaintedSprite } from '../paintedArt'
+import {
+  arcadeArt,
+  drawPainted,
+  drawPaintedInBox,
+  drawPaintedSprite,
+} from '../paintedArt'
 
 import {
   INK,

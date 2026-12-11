@@ -3648,9 +3648,14 @@ class PixelHop implements ArcadeGameInstance {
     // It hovers: a little bob over its own faint shadow.
     const bob = Math.round(Math.sin(this.tick / 9 + x) * 1)
     if (!lit) dropShadow(g, x, y + 7, 6, 1.5, 0.3)
-    drawSpriteOrPainted(g, PAINTED.disc, DISC_SPRITES[frame]!, x, y + 1 + bob, {
-      
-    })
+    drawSpriteOrPainted(
+      g,
+      PAINTED.disc,
+      DISC_SPRITES[frame]!,
+      x,
+      y + 1 + bob,
+      {},
+    )
   }
 
   private renderRide(g: CanvasRenderingContext2D) {
@@ -3714,7 +3719,6 @@ class PixelHop implements ArcadeGameInstance {
       drawSpriteOrPainted(g, PAINTED.pip, sprite, spot.x, spot.y, {
         anchor: 'feet',
         flipX: face.left,
-        
       })
     else
       drawSprite(g, sprite, spot.x, spot.y, {
@@ -3804,7 +3808,6 @@ class PixelHop implements ArcadeGameInstance {
             anchor: 'feet',
             flipX: face.left,
             alpha,
-            
           })
         : drawSprite(g, sprite, x, y, {
             anchor: 'feet',

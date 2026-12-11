@@ -3285,7 +3285,6 @@ class RescueRally implements ArcadeGameInstance {
         {
           anchor: 'feet',
           flipX: heroFlip,
-          
         },
       )
     else
@@ -3436,7 +3435,6 @@ class RescueRally implements ArcadeGameInstance {
       drawSpriteOrPainted(g, painted, sprite, x + jolt, y + 8, {
         anchor: 'feet',
         flipX: r.vx < 0,
-        
       })
     else
       drawSprite(g, sprite, x + jolt, y + 8, {

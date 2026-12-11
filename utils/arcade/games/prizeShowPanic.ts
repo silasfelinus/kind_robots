@@ -7455,9 +7455,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
     switch (p.kind) {
       case 'cash':
         if (
-          !drawPaintedSprite(g, PAINTED_ART.prizes.cash, CASH_SPRITE, x, y, {
-            
-          })
+          !drawPaintedSprite(g, PAINTED_ART.prizes.cash, CASH_SPRITE, x, y, {})
         ) {
           drawSprite(g, CASH_SPRITE, x - 1, y - 2)
           drawSprite(g, CASH_SPRITE, x + 1, y)

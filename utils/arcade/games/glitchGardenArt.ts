@@ -20,7 +20,6 @@ import {
 import type { PixelSprite, Ramp, SpriteDrawOptions } from '../snes'
 import { drawSpriteOrPainted, type PaintedPixelBoxOptions } from '../paintedArt'
 
-
 /** The logical screen is this many times the garden's size: sprites carry twice the pixels. */
 export const DENSITY = 2
 

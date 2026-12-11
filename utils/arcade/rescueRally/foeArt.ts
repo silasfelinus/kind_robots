@@ -40,9 +40,7 @@ export function renderFoe(g: CanvasRenderingContext2D, f: Foe, tick: number) {
       const step = f.timer % 12 < 7 ? 1 : 0
       const sprite = DRONE_SPRITES[step]
       dropShadow(g, f.x, f.y + 9, 8, 2.2, 0.35)
-      drawSpriteOrPainted(g, RALLY_PAINTED.drone, sprite, f.x, f.y + step, {
-        
-      })
+      drawSpriteOrPainted(g, RALLY_PAINTED.drone, sprite, f.x, f.y + step, {})
       // Every so often the glitch tears a scanline sideways.
       const glitch = (tick + Math.floor(f.seed * 13)) % 53
       if (glitch < 3) {
@@ -57,7 +55,7 @@ export function renderFoe(g: CanvasRenderingContext2D, f: Foe, tick: number) {
           sprite,
           f.x + (glitch % 2 ? 3 : -3),
           f.y + step,
-          { },
+          {},
         )
         g.restore()
         g.fillStyle = rgba(RAMPS.teal[3], 0.85)

@@ -960,7 +960,7 @@ export const DEEPHEART: PlaybookKitSpec = {
   trailer: {
     tagline: 'Three layers down. Bring someone you would follow anywhere.',
     beats: [
-      { moment: 'duo', line: 'Draft a crew of two.' },
+      { moment: 'duo', line: 'Draft a crew of four.' },
       { moment: 'ossuary-gate', line: 'Go down against your rivals.' },
       { moment: 'first-fight', line: 'Beat what your hand can beat.' },
       { moment: 'drowned-halls', line: 'Go deeper.' },

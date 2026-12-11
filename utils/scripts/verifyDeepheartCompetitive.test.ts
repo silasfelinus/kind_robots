@@ -16,6 +16,7 @@ import {
   DEEPHEART_COMPETITIVE_RULES as rules,
   DEEPHEART_EXPANDED_COMPETITIVE_RULES as expanded,
   DEEPHEART_CURRENT_COMPETITIVE_RULES as current,
+  DEEPHEART_V6_COMPETITIVE_RULES,
   DEEPHEART_MARKET_COMPETITIVE_RULES as market,
   competitiveRulesFor,
 } from '../deepheart/deckbuilding/competitiveDelve'
@@ -337,7 +338,9 @@ console.log(
   'Deepheart: 12 expanded competitive simulations and legacy compatibility verified.',
 )
 
-assert.equal(competitiveRulesFor(), current)
+// A brand-new match starts on the v6 four-class catalog; v5 still resolves.
+assert.equal(competitiveRulesFor(), DEEPHEART_V6_COMPETITIVE_RULES)
+assert.equal(competitiveRulesFor(current), current)
 assert.equal(competitiveRulesFor(compatibilityConfig), rules)
 assert.equal(competitiveRulesFor(expandedConfig), expanded)
 assert.throws(

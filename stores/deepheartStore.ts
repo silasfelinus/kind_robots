@@ -217,7 +217,7 @@ export const useDeepheartStore = defineStore('deepheart', () => {
         state as { state?: { players?: { id: string; crew?: string[] }[] } }
       )?.state?.players?.find((player) => player.id === 'human')?.crew ?? null
     awardModeVictories(versusAchievements(delta, ledger, crew))
-    for (const id of versusMoments(delta)) kit().unlock('moments', id)
+    for (const id of versusMoments(delta, ledger)) kit().unlock('moments', id)
   }
 
   /**

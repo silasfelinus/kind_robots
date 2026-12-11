@@ -1589,18 +1589,24 @@ export const DEEPHEART_CURRENT_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_R
     contentVersion: COMPETITIVE_CURRENT_CONTENT,
   }
 
-// The full v6 market and dungeon must land before this becomes the default.
+/**
+ * The v6 four-class crew, merchant and dungeon piles (deepheart m8). Every new
+ * local and online match starts on v6; v1-v5 saves and matches still replay
+ * under their own catalog.
+ */
 export const DEEPHEART_V6_COMPETITIVE_RULES: typeof DEEPHEART_COMPETITIVE_RULES =
   {
     ...DEEPHEART_COMPETITIVE_RULES,
     contentVersion: V6_CONTENT_VERSION,
   }
+/** The catalog a brand-new match is created with. */
+export const DEEPHEART_NEW_MATCH_RULES = DEEPHEART_V6_COMPETITIVE_RULES
 
-/** Resolve the exact saved catalog, or the current catalog for a new match. */
+/** Resolve the exact saved catalog, or the new-match catalog for a new match. */
 export function competitiveRulesFor(
   config?: Pick<MatchConfig, 'game' | 'rulesVersion' | 'contentVersion'>,
 ) {
-  if (!config) return DEEPHEART_CURRENT_COMPETITIVE_RULES
+  if (!config) return DEEPHEART_NEW_MATCH_RULES
   if (
     config.game !== DEEPHEART_COMPETITIVE_RULES.game ||
     config.rulesVersion !== DEEPHEART_COMPETITIVE_RULES.rulesVersion

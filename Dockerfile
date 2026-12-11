@@ -49,11 +49,8 @@ ARG COMMIT_SHA=unknown
 # to main from #4264 through #4277 (2026-10-27) died with "Reached heap limit", so production stayed on
 # #4263. The image builds only on GitHub's 16 GB ubuntu-latest runner; the Unraid deployer pulls the
 # published image and never builds it, so this does not touch the production host.
-# 2026-12-11: every main build from 0cd61079 on died at the 12 GB cap (about 10.3 GB heap plus 2 GB
-# pooled) while 14 GB of the workflow's swap sat unused, so production stopped updating. 16 GB keeps
-# the cap inside RAM plus swap.
 ENV NUXT_PUBLIC_BUILD_ID=$COMMIT_SHA \
-    NODE_OPTIONS=--max-old-space-size=16384
+    NODE_OPTIONS=--max-old-space-size=12288
 
 COPY . .
 

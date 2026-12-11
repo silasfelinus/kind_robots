@@ -424,9 +424,7 @@
         <section v-else class="grid min-h-64 place-items-center text-center">
           <div class="max-w-sm space-y-3">
             <Icon name="kind-icon:moon" class="size-14 text-primary" />
-            <h2 class="font-serif text-2xl font-black">
-              Pitch review
-            </h2>
+            <h2 class="font-serif text-2xl font-black">Pitch review</h2>
             <p class="text-sm opacity-75">
               The pitch service is not connected yet. Selected pitches and
               comments will appear here when the service is available.

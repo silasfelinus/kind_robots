@@ -17,9 +17,13 @@ export async function requireDailyDreamMember(event: H3Event) {
   return auth
 }
 
+export type DailyDreamMemberAuth = Awaited<
+  ReturnType<typeof requireDailyDreamMember>
+>
+
 export async function resolveDailyDreamDraft(
   raw: unknown,
-  auth: Awaited<ReturnType<typeof requireDailyDreamMember>>,
+  auth: DailyDreamMemberAuth,
 ) {
   let draft: ReturnType<typeof normalizeDailyDreamDraft>
   try {

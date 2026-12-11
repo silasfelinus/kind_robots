@@ -210,6 +210,8 @@ export const ModelName = {
   AsyncGameMatch: 'AsyncGameMatch',
   AsyncGameMatchMember: 'AsyncGameMatchMember',
   DailyDreamRequest: 'DailyDreamRequest',
+  DailyDreamOutput: 'DailyDreamOutput',
+  DailyDreamPitch: 'DailyDreamPitch',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -3212,11 +3214,48 @@ export const DailyDreamRequestScalarFieldEnum = {
   isPublic: 'isPublic',
   isMature: 'isMature',
   input: 'input',
+  submittedAt: 'submittedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type DailyDreamRequestScalarFieldEnum = (typeof DailyDreamRequestScalarFieldEnum)[keyof typeof DailyDreamRequestScalarFieldEnum]
+
+
+export const DailyDreamOutputScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  outputKey: 'outputKey',
+  kind: 'kind',
+  status: 'status',
+  revision: 'revision',
+  pitchRound: 'pitchRound',
+  selectedPitchId: 'selectedPitchId',
+  selectionComment: 'selectionComment',
+  attempts: 'attempts',
+  lastError: 'lastError',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyDreamOutputScalarFieldEnum = (typeof DailyDreamOutputScalarFieldEnum)[keyof typeof DailyDreamOutputScalarFieldEnum]
+
+
+export const DailyDreamPitchScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  outputId: 'outputId',
+  round: 'round',
+  ordinal: 'ordinal',
+  provider: 'provider',
+  title: 'title',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type DailyDreamPitchScalarFieldEnum = (typeof DailyDreamPitchScalarFieldEnum)[keyof typeof DailyDreamPitchScalarFieldEnum]
 
 
 export const SiteStatDailyScalarFieldEnum = {
@@ -5058,6 +5097,27 @@ export const DailyDreamRequestOrderByRelevanceFieldEnum = {
 } as const
 
 export type DailyDreamRequestOrderByRelevanceFieldEnum = (typeof DailyDreamRequestOrderByRelevanceFieldEnum)[keyof typeof DailyDreamRequestOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamOutputOrderByRelevanceFieldEnum = {
+  outputKey: 'outputKey',
+  kind: 'kind',
+  status: 'status',
+  selectionComment: 'selectionComment',
+  lastError: 'lastError',
+  entityType: 'entityType'
+} as const
+
+export type DailyDreamOutputOrderByRelevanceFieldEnum = (typeof DailyDreamOutputOrderByRelevanceFieldEnum)[keyof typeof DailyDreamOutputOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamPitchOrderByRelevanceFieldEnum = {
+  provider: 'provider',
+  title: 'title',
+  body: 'body'
+} as const
+
+export type DailyDreamPitchOrderByRelevanceFieldEnum = (typeof DailyDreamPitchOrderByRelevanceFieldEnum)[keyof typeof DailyDreamPitchOrderByRelevanceFieldEnum]
 
 
 export const SiteStatDailyOrderByRelevanceFieldEnum = {

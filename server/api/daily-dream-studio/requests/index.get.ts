@@ -5,6 +5,7 @@ import {
   dailyDreamDraftWhere,
   requireDailyDreamMember,
 } from '~/server/utils/dailyDreamRequests'
+import { dailyDreamRequestInclude } from '~/server/utils/dailyDreamRequestState'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -19,6 +20,7 @@ export default defineEventHandler(async (event) => {
         ...(before ? { id: { lt: before } } : {}),
       },
       orderBy: { id: 'desc' },
+      include: dailyDreamRequestInclude,
       take: 51,
     })
     const items = rows.slice(0, 50)

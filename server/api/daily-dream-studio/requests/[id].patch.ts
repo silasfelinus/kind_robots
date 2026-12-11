@@ -6,6 +6,11 @@ import {
   requireDailyDreamMember,
   resolveDailyDreamDraft,
 } from '~/server/utils/dailyDreamRequests'
+import {
+  cancelDailyDreamRequest,
+  dailyDreamRequestInclude,
+  submitDailyDreamRequest,
+} from '~/server/utils/dailyDreamRequestState'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -26,35 +31,39 @@ export default defineEventHandler(async (event) => {
       typeof revision !== 'number' ||
       !Number.isSafeInteger(revision) ||
       revision < 1 ||
-      (action !== 'edit' && action !== 'cancel')
+      (action !== 'edit' && action !== 'cancel' && action !== 'submit')
     ) {
       throw createError({
         statusCode: 400,
         message: 'Invalid draft action or revision.',
       })
     }
+    if (action !== 'edit' && Object.keys(raw).length) {
+      throw createError({
+        statusCode: 400,
+        message: 'Submit and cancel accept no draft fields.',
+      })
+    }
+    if (action === 'cancel') {
+      return {
+        success: true,
+        data: await cancelDailyDreamRequest(id, revision, auth),
+        statusCode: 200,
+        message: 'Request cancelled.',
+      }
+    }
+    if (action === 'submit') {
+      return {
+        success: true,
+        data: await submitDailyDreamRequest(id, revision, auth),
+        statusCode: 200,
+        message: 'Request submitted.',
+      }
+    }
     const where = { id, ...dailyDreamDraftWhere(auth) }
     const existing = await prisma.dailyDreamRequest.findFirst({ where })
     if (!existing) {
       throw createError({ statusCode: 404, message: 'Request not found.' })
-    }
-    if (action === 'cancel' && Object.keys(raw).length) {
-      throw createError({
-        statusCode: 400,
-        message: 'Cancellation accepts no draft fields.',
-      })
-    }
-    if (
-      action === 'cancel' &&
-      existing.status === 'CANCELLED' &&
-      existing.revision === revision + 1
-    ) {
-      return {
-        success: true,
-        data: existing,
-        statusCode: 200,
-        message: 'Draft cancelled.',
-      }
     }
     if (existing.revision !== revision || existing.status !== 'DRAFT') {
       throw createError({
@@ -62,14 +71,11 @@ export default defineEventHandler(async (event) => {
         message: 'Draft changed; reload it.',
       })
     }
-    const draft =
-      action === 'edit' ? await resolveDailyDreamDraft(raw, auth) : null
+    const draft = await resolveDailyDreamDraft(raw, auth)
     const updated = await prisma.$transaction(async (tx) => {
       const result = await tx.dailyDreamRequest.updateMany({
         where: { ...where, revision, status: 'DRAFT' },
-        data: draft
-          ? { ...draft, revision: { increment: 1 } }
-          : { status: 'CANCELLED', revision: { increment: 1 } },
+        data: { ...draft, revision: { increment: 1 } },
       })
       if (!result.count) {
         throw createError({
@@ -77,7 +83,10 @@ export default defineEventHandler(async (event) => {
           message: 'Draft changed; reload it.',
         })
       }
-      return tx.dailyDreamRequest.findUniqueOrThrow({ where: { id } })
+      return tx.dailyDreamRequest.findUniqueOrThrow({
+        where: { id },
+        include: dailyDreamRequestInclude,
+      })
     })
     return {
       success: true,

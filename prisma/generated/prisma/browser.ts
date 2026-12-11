@@ -1320,6 +1320,18 @@ export type AsyncGameMatchMember = Prisma.AsyncGameMatchMemberModel
  */
 export type DailyDreamRequest = Prisma.DailyDreamRequestModel
 /**
+ * Model DailyDreamOutput
+ * One requested output of a submitted Daily Dream request: per-output state,
+ * the owner's selected pitch and comment, and the eventual catalog receipt.
+ */
+export type DailyDreamOutput = Prisma.DailyDreamOutputModel
+/**
+ * Model DailyDreamPitch
+ * A text-only concept for one output in one pitch round. Never a catalog
+ * record or an ArtJob; selection lives on DailyDreamOutput.selectedPitchId.
+ */
+export type DailyDreamPitch = Prisma.DailyDreamPitchModel
+/**
  * Model SiteStatDaily
  * 
  */

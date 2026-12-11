@@ -16,6 +16,7 @@ import { GLOOM_INVADERS_PAINTED } from '../arcade/games/gloomInvaders'
 import { HEDGEHOG_CROSSING_PAINTED } from '../arcade/games/hedgehogCrossing'
 import { LANTERN_SWARM_PAINTED } from '../arcade/lanternSwarm/painted'
 import { RIBBON_RIDERS_PAINTED } from '../arcade/games/ribbonRiders'
+import { PETAL_POST_PAINTED } from '../arcade/games/petalPost'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -130,6 +131,12 @@ const CABINETS: Cabinet[] = [
       'present',
       'golden-bow',
     ],
+  },
+  {
+    slug: 'petal-post',
+    manifest: PETAL_POST_PAINTED,
+    sources: ['games/petalPost.ts', 'games/petalPostSunday.ts'],
+    names: ['bot', 'cat', 'bin', 'car', 'puppy', 'bundle', 'mailbox'],
   },
 ]
 

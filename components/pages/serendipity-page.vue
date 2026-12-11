@@ -78,8 +78,78 @@
 
     <div class="kr-panel-tint-compact">
       <p class="kr-text-eyebrow-bold kr-text-dim-xs-60 mb-2">
-        Type a command or use the Windows microphone
+        Type a command or use a microphone
       </p>
+      <details class="mb-2">
+        <summary class="cursor-pointer text-xs">Serendipity settings</summary>
+        <label class="mt-2 flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            class="toggle toggle-xs"
+            :checked="listener.enabled"
+            @change="
+              listener.setEnabled(($event.target as HTMLInputElement).checked)
+            "
+          />
+          Desktop microphone button (this account, this browser)
+        </label>
+        <p class="kr-text-dim-xs mt-1">
+          Uses on-device browser speech only and the Windows relay's single
+          microphone lease. Never cloud recognition; no audio is stored.
+        </p>
+      </details>
+      <div
+        v-if="listener.enabled"
+        class="mb-2 flex flex-wrap items-center gap-2"
+        data-testid="serendipity-browser-mic"
+      >
+        <button
+          class="btn btn-sm"
+          :class="
+            listener.state === 'listening' ? 'btn-warning' : 'btn-primary'
+          "
+          type="button"
+          :aria-pressed="listener.state === 'listening'"
+          :disabled="
+            listener.state === 'checking' ||
+            listener.state === 'acquiring' ||
+            listener.state === 'stopping' ||
+            (listener.state === 'off' && !voice.connected)
+          "
+          @click="toggleMicrophone"
+        >
+          <Icon name="kind-icon:microphone" class="kr-icon-4" />
+          {{ microphoneLabel }}
+        </button>
+        <button
+          v-if="listener.speech === 'downloadable' && listener.state === 'off'"
+          class="btn btn-ghost btn-xs"
+          type="button"
+          :disabled="listener.installing"
+          @click="listener.installSpeech()"
+        >
+          Install on-device speech
+        </button>
+        <span
+          v-if="listener.state === 'listening'"
+          class="inline-flex items-center gap-1 text-xs text-warning"
+          role="status"
+        >
+          <span class="h-2 w-2 animate-pulse rounded-full bg-warning" />
+          Microphone on
+        </span>
+        <p
+          v-if="listener.message"
+          class="kr-text-dim-xs w-full"
+          role="status"
+          aria-live="polite"
+        >
+          {{ listener.message }}
+        </p>
+        <p v-if="listener.lastHeard" class="kr-text-dim-xs w-full">
+          Heard: {{ listener.lastHeard }}
+        </p>
+      </div>
       <details class="mb-2">
         <summary class="cursor-pointer text-xs">Example commands</summary>
         <div class="mt-2 flex max-h-24 flex-wrap gap-2 overflow-y-auto">
@@ -544,6 +614,7 @@ import { useUserStore } from '@/stores/userStore'
 import { useSerendipityAgentStore } from '@/stores/serendipityAgentStore'
 import type { AgentDraft } from '@/utils/serendipitySubmission'
 import { useSerendipityCommandStore } from '@/stores/serendipityCommandStore'
+import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import {
   commandActions,
   localCommandText,
@@ -559,6 +630,29 @@ const user = useUserStore()
 const projects = useProjectStore()
 const agents = useSerendipityAgentStore()
 const registry = useSerendipityCommandStore()
+const listener = useSerendipityListenerStore()
+const microphoneLabel = computed(() => {
+  if (listener.state === 'listening') return 'Pause microphone'
+  if (listener.state === 'checking') return 'Checking speech…'
+  if (listener.state === 'acquiring') return 'Requesting microphone…'
+  if (listener.state === 'stopping') return 'Releasing…'
+  return 'Start microphone'
+})
+function toggleMicrophone() {
+  if (!allowed.value) return
+  if (listener.state === 'listening') void listener.pause()
+  else if (listener.state === 'off') void listener.start()
+}
+// Relay-bound local commands. Recognized speech goes only through the leased
+// speech route; typed input keeps the existing typed route.
+function dispatchRelay(text: string, viaSpeech: boolean) {
+  const task = text.trim().replace(/^serendipity\s*[:,]?\s*/i, '')
+  if (viaSpeech) void listener.sendLeased(task)
+  else void voice.sendVoiceText(text)
+}
+listener.onRecognized((task) => {
+  if (allowed.value) return send('Serendipity: ' + task, true)
+})
 const actionLabels: Record<CommandAction, string> = {
   'agent-queue': 'Show agent queue',
   delegate: 'Prepare agent work order',
@@ -647,6 +741,7 @@ watch(
     }
     mappingMessage.value = ''
     voice.stop()
+    listener.loadSetting(allowed.value ? user.user?.id : null)
     credential.value = ''
     utterance.value = ''
     workDrafts.value = [emptyDraft()]
@@ -672,7 +767,10 @@ async function repairPlacement() {
   }
 }
 
-if (import.meta.client && allowed.value) void agents.refresh()
+if (import.meta.client && allowed.value) {
+  void agents.refresh()
+  listener.loadSetting(user.user?.id)
+}
 
 const quickPhrases = [
   'Serendipity: turn butterflies on',
@@ -702,7 +800,7 @@ function toggleConnection(): void {
   }
 }
 
-async function send(text: string): Promise<void> {
+async function send(text: string, viaSpeech = false): Promise<void> {
   if (!allowed.value) return
   if (/^(?:serendipity\s*[:,]?\s*)?run(?:\s|$)/i.test(text.trim())) {
     const accountId = user.user?.id
@@ -746,7 +844,7 @@ async function send(text: string): Promise<void> {
       return
     }
     const local = localCommandText[mapping.action]
-    if (local && voice.connected) void voice.sendVoiceText(local)
+    if (local && voice.connected) dispatchRelay(local, viaSpeech)
     else
       voice.lastError = 'Connect the local Windows runtime to run this action.'
     return
@@ -791,10 +889,12 @@ async function send(text: string): Promise<void> {
       'Connect the Windows runtime for local commands, or use Delegate to Conductor for agent work.'
     return
   }
-  void voice.sendVoiceText(text)
+  dispatchRelay(text, viaSpeech)
 }
 
 onBeforeUnmount(() => {
+  listener.onRecognized(null)
+  void listener.pause()
   credential.value = ''
   agents.clear()
   registry.clear()

@@ -6,9 +6,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <Icon name="kind-icon:server" class="kr-icon-primary-5" />
-            <h3
-              class="kr-text-eyebrow kr-text-dim-sm-70 tracking-wide"
-            >
+            <h3 class="kr-text-eyebrow kr-text-dim-sm-70 tracking-wide">
               Relay status
             </h3>
           </div>
@@ -23,7 +21,9 @@
           </span>
         </div>
         <p class="kr-text-dim-sm-70">
-          The Windows microphone app listens locally and routes commands through the authenticated Serendipity runtime. Open the admin view to connect. Echo devices are optional audio output only.
+          The Windows microphone app listens locally and routes commands through
+          the authenticated Serendipity runtime. Open the admin view to connect.
+          Echo devices are optional audio output only.
         </p>
 
         <NuxtLink
@@ -38,9 +38,7 @@
       <section class="flex flex-col gap-3 kr-panel-section">
         <div class="flex items-center gap-2">
           <Icon name="kind-icon:book" class="kr-icon-primary-5" />
-          <h3
-            class="kr-text-eyebrow kr-text-dim-sm-70 tracking-wide"
-          >
+          <h3 class="kr-text-eyebrow kr-text-dim-sm-70 tracking-wide">
             What you can say
           </h3>
         </div>
@@ -144,10 +142,12 @@ const config: ProjectFrontConfig = {
       'Relay status readout',
       'Private local transport and project read adapter',
       'Public Dream context and approved local music playback',
+      'Private agent queue, confirmed work orders and reusable commands',
+      'Shared native/browser microphone lease with on-device browser speech',
     ],
     next: [
       'Ferngrotto physical microphone and speaker verification',
-      'Shared local text scheduler and private task confirmation',
+      'Shared local text scheduler',
     ],
   },
 }

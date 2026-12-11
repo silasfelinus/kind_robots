@@ -71,3 +71,24 @@ run commands resolve against a fresh registry, with no unrecognized alias sent
 to the shared relay. Delegation opens a reviewed draft; local effects require
 the separately authenticated local runtime. Native lookup integration follows.
 The additive SerendipityCommand table requires the normal migration pipeline.
+
+## Optional browser microphone
+
+Signed-in Family/Admin accounts may turn on a desktop microphone button in
+Serendipity settings. The preference is per account on that browser
+(localStorage, no audio or text stored) and defaults off. Listening starts and
+pauses only on explicit clicks. The browser uses on-device Web Speech
+recognition only (`processLocally`); when the browser cannot guarantee
+on-device processing the button stays off, with no cloud speech fallback.
+
+The browser acquires the relay's single microphone lease (shared with the
+native Windows app, `POST /api/listening/acquire` on the authenticated loopback
+relay) before it opens the microphone, renews every four seconds, stops
+locally one second before the lease would expire, and releases only after
+recognition ends. Contention reports the other owner and never takes over.
+Renewal failure, relay disconnect or restart, a hidden tab, account change,
+role loss or leaving the page stop listening and discard late recognition.
+Only final results that begin with the exact wake word "Serendipity" are
+used. Account commands (agent queue, delegate drafts, run mappings) stay
+in the page and keep their review/confirmation steps; local relay effects
+from speech go only through the leased `/api/listening/command` route.

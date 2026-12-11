@@ -89,7 +89,7 @@
             data-testid="superfamous-match-start"
             @click="game.start()"
           >
-            Deal me in
+            Original rules match
           </button>
         </p>
 
@@ -99,8 +99,8 @@
             <li v-for="line in rules" :key="line">{{ line }}</li>
           </ol>
           <p class="sf-dim mt-1">
-            This build is one device: play the CPU, or pass it between friends.
-            Online play against friends comes later.
+            These are the original local rules. Use Play / resume city board
+            for the current rules or Online challenges for asynchronous play.
           </p>
         </details>
       </div>

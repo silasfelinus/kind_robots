@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
 import {
   CAMPAIGN,
+  SOLID_SLUICE,
   FALSE_SWARM_CROSSING,
   TILE,
 } from '../arcade/games/savePlumberLevels'
@@ -16,9 +17,19 @@ import {
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton, type InputFrame } from '../arcade/types'
 import { driveApricotSlope } from './savePlumberApricotRoute'
-import { driveRootcellarMainRoute } from './savePlumberRootcellarRoute'
+import {
+  driveRootcellarMainRoute,
+  frame as rootFrame,
+  liftFrom,
+  setOn,
+  walkTo,
+} from './savePlumberRootcellarRoute'
 import { ciderPilot } from './savePlumberCiderHouseRoute'
-import { followSwarms, pilotUntil } from './savePlumberCanopiesRoute'
+import {
+  followBlueFirefly,
+  followSwarms,
+  pilotUntil,
+} from './savePlumberCanopiesRoute'
 import * as pressroom from './savePlumberPressroomRoute'
 import { driveWindfallRoute } from './savePlumberWindfallRoute'
 import { driveConservatoryMainRoute } from './savePlumberConservatoryRoute'
@@ -122,6 +133,7 @@ let run = resumeAdventure({
   ],
 })
 const rows: { node: string; seconds: number; deaths: number }[] = []
+let alternateSave: unknown
 assert.equal(run.mapNodeId, startId(3))
 assert.equal(run.autopilot, false)
 assert.equal(run.demo, false)
@@ -130,6 +142,7 @@ for (const [index, node] of worldThree.entries()) {
   assert.ok(nodeReachable(node, run.progress))
   const next = worldThree[index + 1] ?? startId(4)
   assert.ok(!nodeReachable(next, run.progress), next + ': not unlocked early')
+  if (node === '3-2') alternateSave = JSON.parse(JSON.stringify(run.save))
   walk(run, node)
   press(run, 'a')
   press(run, 'a')
@@ -204,5 +217,120 @@ console.log(
     courses: rows,
     seconds: rows.reduce((total, row) => total + row.seconds, 0),
     deaths: rows.reduce((total, row) => total + row.deaths, 0),
+  }),
+)
+
+// Fork the genuinely earned Apricot Slope save, then take both secret exits.
+// No teleport, injected clear, inventory edit or pre-unlocked branch.
+assert.ok(alternateSave)
+let alternate = resumeAdventure(alternateSave)
+const enter = (game: PlumberRun) => {
+  press(game, 'a')
+  press(game, 'a')
+  assert.equal(modeOf(game), 'play')
+}
+const returnToMap = (game: PlumberRun) => {
+  assert.equal(modeOf(game), 'clear')
+  for (let i = 0; i < 3000 && modeOf(game) !== 'map'; i++)
+    game.update(emptyInput())
+  assert.equal(modeOf(game), 'map')
+  settle(game)
+}
+assert.equal(alternate.mapNodeId, '3-1')
+walk(alternate, '3-2')
+assert.ok(!nodeReachable('3-c', alternate.progress))
+enter(alternate)
+assert.equal(alternate.stage.code, '3-2')
+const secretStart = alternate.tick
+const secretDeaths = alternate.deaths
+assert.ok(!alternate.bypassValveSeen)
+assert.ok(liftFrom(alternate, 6)?.lantern, 'lift the entrance moss lantern')
+walkTo(alternate, 9)
+rootFrame(alternate, [], ['down'])
+assert.equal(Math.floor(alternate.hero.x / TILE), 65)
+assert.ok(alternate.activePipeRoom)
+assert.equal(alternate.solidAt(78, 7), SOLID_SLUICE)
+
+// Park the light behind her, weigh the plate with the room's springfruit,
+// then retrieve the lantern. The stage's other locks must remain closed.
+setOn(alternate, 64, -1)
+assert.equal(alternate.heldFruit, null)
+const weight = liftFrom(alternate, 68)
+assert.ok(weight && !weight.lantern, 'lift the springfruit, not the lantern')
+setOn(alternate, 70)
+assert.equal(alternate.solidAt(78, 7), 0, 'the secret sluice is lifted')
+assert.deepEqual(alternate.plateLockOpen, [false, false])
+assert.ok(liftFrom(alternate, 64, -1)?.lantern, 'retrieve the moss lantern')
+walkTo(alternate, 85)
+assert.ok(alternate.bypassValveSeen, 'the carried light reveals the valve')
+assert.equal(alternate.deaths, secretDeaths)
+rootFrame(alternate, [], ['down'])
+assert.equal(alternate.clearedExit, 'secret')
+const secretSeconds = (alternate.tick - secretStart) / 60
+returnToMap(alternate)
+assert.ok(alternate.secrets.has('3-2'))
+assert.ok(!alternate.done.has('3-2'))
+assert.ok(nodeReachable('3-c', alternate.progress))
+assert.ok(!nodeReachable('3-h', alternate.progress))
+assert.equal(worldCompletion(3, alternate.progress).secretsFound, 1)
+
+alternate = resumeAdventure(JSON.parse(JSON.stringify(alternate.save)))
+walk(alternate, '3-c')
+enter(alternate)
+assert.equal(alternate.stage.code, '3-c')
+const chapelStart = alternate.tick
+const chapelDeaths = alternate.deaths
+for (let i = 0; i < 5400 && modeOf(alternate) === 'play'; i++) {
+  const input = emptyInput()
+  input.held.right = true
+  alternate.update(input)
+}
+assert.equal(modeOf(alternate), 'clear', 'walked the entire Brass Chapel')
+assert.equal(alternate.boltsOpened, 3)
+assert.equal(alternate.deaths, chapelDeaths)
+const chapelSeconds = (alternate.tick - chapelStart) / 60
+returnToMap(alternate)
+assert.ok(alternate.done.has('3-c'))
+alternate = resumeAdventure(JSON.parse(JSON.stringify(alternate.save)))
+assert.equal(alternate.mapNodeId, '3-c')
+assert.ok(alternate.done.has('3-c'))
+assert.ok(alternate.secrets.has('3-2'))
+walk(alternate, '3-2')
+enter(alternate)
+driveRootcellarMainRoute(alternate)
+assert.equal(alternate.clearedExit, 'normal')
+returnToMap(alternate)
+assert.ok(alternate.done.has('3-2'))
+assert.ok(alternate.secrets.has('3-2'))
+walk(alternate, '3-h')
+enter(alternate)
+ciderPilot(alternate).toExit()
+returnToMap(alternate)
+walk(alternate, '3-3')
+assert.ok(!nodeReachable('sky-2', alternate.progress))
+enter(alternate)
+const led = followBlueFirefly(alternate)
+assert.ok(led.landings.every(Boolean))
+assert.equal(alternate.clearedExit, 'secret')
+returnToMap(alternate)
+assert.ok(alternate.secrets.has('3-3'))
+assert.ok(!alternate.done.has('3-3'))
+assert.ok(!nodeReachable('3-f', alternate.progress))
+assert.equal(worldCompletion(3, alternate.progress).secretsFound, 2)
+walk(alternate, 'sky-2')
+alternate = resumeAdventure(JSON.parse(JSON.stringify(alternate.save)))
+assert.equal(alternate.mapNodeId, 'sky-2')
+walk(alternate, '3-3')
+assert.ok(alternate.done.has('3-c'))
+assert.ok(alternate.done.has('3-2'))
+assert.ok(alternate.secrets.has('3-2'))
+assert.ok(alternate.secrets.has('3-3'))
+console.log(
+  'World 3 integrated alternate-route replay',
+  JSON.stringify({
+    rootcellarSecretSeconds: secretSeconds,
+    brassChapelSeconds: chapelSeconds,
+    secrets: [...alternate.secrets],
+    returnedFromSky: alternate.mapNodeId,
   }),
 )

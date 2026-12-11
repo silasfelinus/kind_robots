@@ -97,7 +97,8 @@ export default defineEventHandler(async (event) => {
       } catch {
         throw createError({
           statusCode: 502,
-          message: 'Ollama registry metadata unavailable or revision requires review.',
+          message:
+            'Ollama registry metadata unavailable or revision requires review.',
         })
       }
     } else {

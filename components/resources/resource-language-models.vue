@@ -208,7 +208,10 @@ const statusLabel: Record<Card['status'], string> = {
 
     <div v-if="engine !== 'manual'" class="flex min-h-0 flex-1 flex-col gap-2">
       <div class="flex shrink-0 flex-wrap items-end gap-2">
-        <label v-if="engine === 'gguf'" class="flex min-w-0 flex-1 flex-col gap-1">
+        <label
+          v-if="engine === 'gguf'"
+          class="flex min-w-0 flex-1 flex-col gap-1"
+        >
           <span class="kr-text-dim-xs">Publisher repository</span>
           <select
             v-model="repo"
@@ -252,8 +255,8 @@ const statusLabel: Record<Card['status'], string> = {
         </button>
       </div>
       <p class="kr-text-dim-xs">
-        Reviewed or publisher-declared quantization and license, exact byte size,
-        and full digest. Engine compatibility is tested separately.
+        Reviewed or publisher-declared quantization and license, exact byte
+        size, and full digest. Engine compatibility is tested separately.
       </p>
       <div class="kr-scroll min-h-0 flex-1 space-y-2 pr-1">
         <p v-if="!cards.length && !loading" class="kr-panel-muted-sm">

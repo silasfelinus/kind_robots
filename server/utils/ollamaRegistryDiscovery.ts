@@ -77,13 +77,18 @@ export function parseReviewedOllamaManifest(
     !digest.startsWith(entry.manifestPrefix) ||
     (registryDigest !== null && registryDigest !== 'sha256:' + digest)
   ) {
-    throw new Error('Registry revision changed or digest mismatched; review required.')
+    throw new Error(
+      'Registry revision changed or digest mismatched; review required.',
+    )
   }
 
-  const manifest = object(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)))
+  const manifest = object(
+    JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)),
+  )
   if (
     manifest.schemaVersion !== 2 ||
-    manifest.mediaType !== 'application/vnd.docker.distribution.manifest.v2+json' ||
+    manifest.mediaType !==
+      'application/vnd.docker.distribution.manifest.v2+json' ||
     !Array.isArray(manifest.layers) ||
     manifest.layers.length < 2 ||
     manifest.layers.length > 32
@@ -95,8 +100,12 @@ export function parseReviewedOllamaManifest(
     throw new Error('Unsupported Ollama config.')
   }
   const layers = manifest.layers.map(descriptor)
-  const model = layers.filter((layer) => layer.type === 'application/vnd.ollama.image.model')
-  const licenses = layers.filter((layer) => layer.type === 'application/vnd.ollama.image.license')
+  const model = layers.filter(
+    (layer) => layer.type === 'application/vnd.ollama.image.model',
+  )
+  const licenses = layers.filter(
+    (layer) => layer.type === 'application/vnd.ollama.image.license',
+  )
   if (
     model.length !== 1 ||
     !model[0]?.digest.startsWith(entry.modelPrefix) ||

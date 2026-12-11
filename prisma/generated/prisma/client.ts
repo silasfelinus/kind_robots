@@ -1339,6 +1339,11 @@ export type AsyncGameMatch = Prisma.AsyncGameMatchModel
  */
 export type AsyncGameMatchMember = Prisma.AsyncGameMatchMemberModel
 /**
+ * Model DailyDreamRequest
+ * 
+ */
+export type DailyDreamRequest = Prisma.DailyDreamRequestModel
+/**
  * Model SiteStatDaily
  * 
  */

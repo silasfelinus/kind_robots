@@ -107,7 +107,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-serif text-2xl font-black">Compose a dream</h2>
-              <p class="text-sm opacity-70">In-memory draft · not submitted</p>
+              <p class="text-sm opacity-70">
+                {{
+                  editing
+                    ? 'Saved draft · revision ' + editing.revision
+                    : 'New draft · not scheduled'
+                }}
+              </p>
             </div>
             <span class="badge badge-outline"
               >{{ outputs.length }} outputs</span
@@ -117,17 +123,24 @@
             <span class="text-sm font-bold">Shared direction and facets</span>
             <textarea
               v-model="sharedDirection"
+              maxlength="2000"
               class="textarea textarea-bordered w-full"
               rows="2"
               placeholder="Cosmic horror, anthropomorphic, vampire..."
             />
           </label>
+          <art-facet-selector
+            v-model="sharedFacetIds"
+            label="Shared Facets"
+            compact
+          />
           <div class="flex flex-wrap gap-2" aria-label="Add output resources">
             <button
               v-for="kind in resourceKinds"
               :key="kind"
               type="button"
               class="btn btn-outline btn-sm"
+              :disabled="outputs.length >= DAILY_DREAM_MAX_OUTPUTS || busy"
               @click="addOutput(kind)"
             >
               + {{ kind }}
@@ -138,7 +151,7 @@
           >
             <article
               v-for="output in outputs"
-              :key="output.id"
+              :key="output.key"
               class="overflow-hidden rounded-xl border border-base-300 bg-base-200"
             >
               <div class="relative h-32 overflow-hidden bg-neutral">
@@ -158,7 +171,8 @@
                     type="button"
                     class="btn btn-circle btn-xs btn-neutral"
                     :aria-label="'Remove ' + output.kind"
-                    @click="removeOutput(output.id)"
+                    :disabled="outputs.length <= 1 || busy"
+                    @click="removeOutput(output.key)"
                   >
                     ×
                   </button>
@@ -168,11 +182,19 @@
                 <span class="text-xs font-bold">Individual direction</span>
                 <textarea
                   v-model="output.direction"
+                  maxlength="2000"
                   class="textarea textarea-bordered w-full"
                   rows="2"
                   :placeholder="'Describe this ' + output.kind.toLowerCase()"
                 />
               </label>
+              <div class="px-3 pb-3">
+                <art-facet-selector
+                  v-model="output.facetIds"
+                  :label="output.kind + ' Facets'"
+                  compact
+                />
+              </div>
             </article>
           </div>
           <div
@@ -231,10 +253,123 @@
               }}
               · {{ outputs.length }} resources
             </span>
-            <button type="button" class="btn btn-primary" disabled>
-              Queue not connected
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="btn btn-ghost"
+                :disabled="busy"
+                @click="newDraft"
+              >
+                New draft
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                :disabled="busy || !outputs.length"
+                @click="saveDraft"
+              >
+                {{ busy ? 'Saving…' : 'Save draft' }}
+              </button>
+            </div>
+          </div>
+          <p
+            role="status"
+            class="text-sm"
+            :class="requestError ? 'text-error' : 'text-base-content/70'"
+          >
+            {{
+              requestMessage ||
+              'Save a draft now; generation scheduling is not yet connected.'
+            }}
+          </p>
+        </section>
+        <section v-else-if="view === 'upcoming'" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-2xl font-black">
+                My creative requests
+              </h2>
+              <p class="text-sm opacity-70">
+                Saved drafts, not scheduled jobs.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              :disabled="busy"
+              @click="newDraft"
+            >
+              New draft
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              :disabled="busy"
+              @click="loadDrafts()"
+            >
+              Refresh
             </button>
           </div>
+          <p
+            v-if="requestMessage"
+            role="status"
+            class="text-sm"
+            :class="requestError ? 'text-error' : ''"
+          >
+            {{ requestMessage }}
+          </p>
+          <p v-if="!busy && !drafts.length" class="text-sm opacity-70">
+            No saved drafts yet.
+          </p>
+          <article
+            v-for="draft in drafts"
+            :key="draft.id"
+            class="rounded-xl border border-base-300 bg-base-200 p-3"
+          >
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge badge-outline">{{ draft.status }}</span>
+              <span class="text-xs"
+                >{{ draft.isPublic ? 'Public intent' : 'Private' }} ·
+                {{ draft.input.provider }}</span
+              >
+              <span v-if="draft.isMature" class="badge badge-warning"
+                >Mature</span
+              >
+            </div>
+            <p class="mt-2 font-semibold">
+              {{ draft.input.outputs.map((output) => output.kind).join(' · ') }}
+            </p>
+            <p v-if="draft.input.sharedDirection" class="line-clamp-2 text-sm">
+              {{ draft.input.sharedDirection }}
+            </p>
+            <div v-if="draft.status === 'DRAFT'" class="mt-2 flex gap-2">
+              <button
+                type="button"
+                class="btn btn-primary btn-xs"
+                :disabled="busy"
+                @click="openDraft(draft)"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs"
+                :disabled="busy"
+                @click="cancelDraft(draft)"
+              >
+                Cancel draft
+              </button>
+            </div>
+          </article>
+          <button
+            v-if="nextBefore"
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="busy"
+            @click="loadDrafts(nextBefore)"
+          >
+            Load older drafts
+          </button>
         </section>
         <section v-else-if="view === 'art-sets'" class="space-y-4">
           <h2 class="font-serif text-2xl font-black">Art Sets</h2>
@@ -289,15 +424,10 @@
         <section v-else class="grid min-h-64 place-items-center text-center">
           <div class="max-w-sm space-y-3">
             <Icon name="kind-icon:moon" class="size-14 text-primary" />
-            <h2 class="font-serif text-2xl font-black">
-              {{ view === 'upcoming' ? 'Upcoming creations' : 'Pitch review' }}
-            </h2>
+            <h2 class="font-serif text-2xl font-black">Pitch review</h2>
             <p class="text-sm opacity-75">
-              {{
-                view === 'upcoming'
-                  ? 'The durable request queue is not connected yet. There are no scheduled jobs to display in this preview.'
-                  : 'The pitch service is not connected yet. Selected pitches and comments will appear here when the service is available.'
-              }}
+              The pitch service is not connected yet. Selected pitches and
+              comments will appear here when the service is available.
             </p>
             <button
               type="button"
@@ -328,11 +458,22 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
 import { useUserStore } from '@/stores/userStore'
+import {
+  useDailyDreamRequestStore,
+  type DailyDreamDraft,
+} from '@/stores/dailyDreamRequestStore'
+import {
+  DAILY_DREAM_MAX_OUTPUTS,
+  DAILY_DREAM_OUTPUT_KINDS,
+  type DailyDreamOutputInput,
+  type DailyDreamOutputKind,
+} from '@/utils/dailyDreamRequest'
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
 
 type View =
   'welcome' | 'creations' | 'compose' | 'upcoming' | 'pitches' | 'art-sets'
 const archive = useDailyDreamArchiveStore()
+const requests = useDailyDreamRequestStore()
 const userStore = useUserStore()
 const canCreate = computed(
   () => userStore.isLoggedIn && (userStore.isFamily || userStore.isAdmin),
@@ -371,20 +512,25 @@ watch(heroArt, () => {
   heroFailed.value = false
 })
 
-const resourceKinds = [
-  'Dream Vibe',
-  'Location',
-  'Character',
-  'Reward',
-  'Scenario',
-]
+const resourceKinds = DAILY_DREAM_OUTPUT_KINDS
 let nextId = 1
-const outputs = ref([{ id: nextId++, kind: 'Dream Vibe', direction: '' }])
+const outputs = ref<DailyDreamOutputInput[]>([
+  { key: 'output-1', kind: 'Dream Vibe', direction: '', facetIds: [] },
+])
 const sharedDirection = ref('')
-const provider = ref('agent')
+const sharedFacetIds = ref<number[]>([])
+const provider = ref<'agent' | 'local'>('agent')
 const pitchCount = ref(3)
 const visibility = ref('private')
 const mature = ref(false)
+const drafts = ref<DailyDreamDraft[]>([])
+const editing = ref<DailyDreamDraft | null>(null)
+const nextBefore = ref<number | null>(null)
+const busy = ref(false)
+const requestMessage = ref('')
+const requestError = ref(false)
+let requestKey = ''
+let accountEpoch = 0
 const artModes = [
   {
     label: 'Style variations',
@@ -406,28 +552,169 @@ const artMode = ref(artModes[0]!.label)
 const artDirection = ref('')
 const artCount = ref(10)
 
-function addOutput(kind: string): void {
-  outputs.value.push({ id: nextId++, kind, direction: '' })
+function addOutput(kind: DailyDreamOutputKind): void {
+  if (outputs.value.length >= DAILY_DREAM_MAX_OUTPUTS) return
+  let key: string
+  do {
+    key = 'output-' + ++nextId
+  } while (outputs.value.some((output) => output.key === key))
+  outputs.value.push({ key, kind, direction: '', facetIds: [] })
 }
-function removeOutput(id: number): void {
-  outputs.value = outputs.value.filter((output) => output.id !== id)
+function removeOutput(key: string): void {
+  if (outputs.value.length > 1) {
+    outputs.value = outputs.value.filter((output) => output.key !== key)
+  }
 }
+function resetDraft() {
+  requestKey = ''
+  editing.value = null
+  nextId = 1
+  outputs.value = [
+    { key: 'output-1', kind: 'Dream Vibe', direction: '', facetIds: [] },
+  ]
+  sharedDirection.value = ''
+  sharedFacetIds.value = []
+  provider.value = 'agent'
+  pitchCount.value = 3
+  visibility.value = 'private'
+  mature.value = false
+  requestMessage.value = ''
+  requestError.value = false
+}
+function newDraft() {
+  resetDraft()
+  view.value = 'compose'
+}
+function openDraft(draft: DailyDreamDraft) {
+  if (
+    draft.userId !== userStore.userId ||
+    (draft.isMature && !userStore.showMature)
+  )
+    return
+  resetDraft()
+  editing.value = draft
+  requestKey = draft.requestKey
+  outputs.value = draft.input.outputs.map((output) => ({
+    ...output,
+    facetIds: [...output.facetIds],
+  }))
+  sharedDirection.value = draft.input.sharedDirection
+  sharedFacetIds.value = [...draft.input.sharedFacetIds]
+  provider.value = draft.input.provider
+  pitchCount.value = draft.input.pitchCount
+  visibility.value = draft.isPublic ? 'public' : 'private'
+  mature.value = draft.isMature
+  view.value = 'compose'
+}
+function failure(error: unknown) {
+  requestError.value = true
+  requestMessage.value =
+    error instanceof Error ? error.message : 'Request failed.'
+}
+async function saveDraft() {
+  if (busy.value || !canCreate.value || !outputs.value.length) return
+  const epoch = accountEpoch
+  busy.value = true
+  requestError.value = false
+  requestMessage.value = ''
+  try {
+    requestKey ||= crypto.randomUUID()
+    const result = await requests.save(
+      requestKey,
+      {
+        input: {
+          version: 1,
+          provider: provider.value,
+          pitchCount: pitchCount.value,
+          sharedDirection: sharedDirection.value,
+          sharedFacetIds: sharedFacetIds.value,
+          outputs: outputs.value,
+        },
+        isPublic: visibility.value === 'public',
+        isMature: mature.value,
+      },
+      editing.value,
+    )
+    if (epoch !== accountEpoch || result.userId !== userStore.userId) return
+    if (result.isMature && !userStore.showMature) return
+    editing.value = result
+    requestMessage.value = 'Draft saved. No generation has been scheduled.'
+  } catch (error) {
+    if (epoch === accountEpoch) failure(error)
+  } finally {
+    if (epoch === accountEpoch) busy.value = false
+  }
+}
+async function loadDrafts(before?: number) {
+  if (busy.value || !canCreate.value) return
+  const epoch = accountEpoch
+  busy.value = true
+  requestMessage.value = ''
+  requestError.value = false
+  try {
+    const page = await requests.list(before)
+    if (epoch !== accountEpoch) return
+    const items = page.items.filter(
+      (draft) =>
+        draft.userId === userStore.userId &&
+        (!draft.isMature || userStore.showMature),
+    )
+    drafts.value = before ? [...drafts.value, ...items] : items
+    nextBefore.value = page.nextBefore
+  } catch (error) {
+    if (epoch === accountEpoch) failure(error)
+  } finally {
+    if (epoch === accountEpoch) busy.value = false
+  }
+}
+async function cancelDraft(draft: DailyDreamDraft) {
+  if (busy.value || !canCreate.value) return
+  const epoch = accountEpoch
+  busy.value = true
+  requestError.value = false
+  requestMessage.value = ''
+  try {
+    const result = await requests.cancel(draft)
+    if (
+      epoch !== accountEpoch ||
+      result.userId !== userStore.userId ||
+      (result.isMature && !userStore.showMature)
+    )
+      return
+    drafts.value = drafts.value.map((item) =>
+      item.id === result.id ? result : item,
+    )
+    if (editing.value?.id === result.id) resetDraft()
+    requestMessage.value = 'Draft cancelled.'
+  } catch (error) {
+    if (epoch === accountEpoch) failure(error)
+  } finally {
+    if (epoch === accountEpoch) busy.value = false
+  }
+}
+watch(view, (next) => {
+  if (next === 'upcoming') void loadDrafts()
+})
 watch(
   () => userStore.showMature,
   (allowed) => {
-    if (!allowed) mature.value = false
+    if (!allowed) {
+      accountEpoch++
+      busy.value = false
+      drafts.value = drafts.value.filter((draft) => !draft.isMature)
+      if (mature.value || editing.value?.isMature) resetDraft()
+    }
   },
 )
 watch(
   () => userStore.userId,
   () => {
+    accountEpoch++
+    busy.value = false
+    drafts.value = []
+    nextBefore.value = null
     view.value = 'welcome'
-    outputs.value = [{ id: nextId++, kind: 'Dream Vibe', direction: '' }]
-    sharedDirection.value = ''
-    provider.value = 'agent'
-    pitchCount.value = 3
-    visibility.value = 'private'
-    mature.value = false
+    resetDraft()
     artMode.value = artModes[0]!.label
     artDirection.value = ''
     artCount.value = 10

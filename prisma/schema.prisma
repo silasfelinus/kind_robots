@@ -1909,6 +1909,7 @@ model User {
   SpaceCouchVoyageSave    SpaceCouchVoyageSave?
   SlimeCityMatches       SlimeCityMatch[]
   AsyncGameMatchMembers  AsyncGameMatchMember[]
+  DailyDreamRequests     DailyDreamRequest[]
 
   @@index([artImageId], map: "User_artImageId_fkey")
 }
@@ -4058,4 +4059,22 @@ model AsyncGameMatchMember {
 
   @@id([matchId, userId])
   @@index([userId])
+}
+
+model DailyDreamRequest {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  requestKey  String   @db.VarChar(80)
+  revision    Int      @default(1)
+  status      String   @default("DRAFT") @db.VarChar(32)
+  isPublic    Boolean  @default(false)
+  isMature    Boolean  @default(false)
+  input       Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  User        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, requestKey])
+  @@index([userId, status, id])
+  @@index([status, createdAt])
 }

@@ -12,6 +12,7 @@ import { arcadeArt } from '../arcade/paintedArt'
 import { BATTERY_MAZE_PAINTED } from '../arcade/games/batteryMaze'
 import { BRICK_BLOOM_PAINTED } from '../arcade/games/brickBloom'
 import { BURROW_BUDDY_PAINTED } from '../arcade/games/burrowBuddy'
+import { GLOOM_INVADERS_PAINTED } from '../arcade/games/gloomInvaders'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -67,6 +68,21 @@ const CABINETS: Cabinet[] = [
       'grub',
       'beetle',
       'turnip',
+    ],
+  },
+  {
+    slug: 'gloom-invaders',
+    manifest: GLOOM_INVADERS_PAINTED,
+    sources: ['games/gloomInvaders.ts', 'gloomInvaders'],
+    names: [
+      'sky-spring',
+      'sky-autumn',
+      'sky-winter',
+      'sunny',
+      'cloud-storm',
+      'cloud-rain',
+      'cloud-dark',
+      'cloud-happy',
     ],
   },
 ]

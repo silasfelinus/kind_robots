@@ -3,6 +3,10 @@ import { defineStore } from 'pinia'
 import { useAnimationStore } from '@/stores/animationStore'
 import type { AnimationEffectId, FxRegion } from '@/stores/animationCatalog'
 import { useThemeStore } from '@/stores/themeStore'
+import {
+  LeaseRequestError,
+  type LeaseTransport,
+} from '@/utils/serendipityBrowserListener'
 
 export type VoiceBusRole = 'voice' | 'view' | 'system'
 
@@ -106,6 +110,47 @@ export const useSerendipityVoiceStore = defineStore(
         referrerPolicy: 'no-referrer',
         signal: AbortSignal.timeout(10000),
       })
+    }
+
+    // Transport for the browser microphone lease routes, bound to the current
+    // connection's credential. Acquire/renew/speech require this same live
+    // connection; release still goes out after a disconnect so the relay does
+    // not hold a stale browser lease until it expires. Same fixed loopback
+    // origin, no cookies, as every relay call.
+    function leaseTransport(): LeaseTransport | null {
+      if (!polling.value || !connected.value || !localCredential) return null
+      const credential = localCredential
+      const session = generation
+      return async (path, payload, signal) => {
+        if (
+          path !== '/api/listening/release' &&
+          (session !== generation || !polling.value || !connected.value)
+        )
+          throw new LeaseRequestError(0, 'Relay disconnected.')
+        const response = await fetch(DEFAULT_RELAY_URL + path, {
+          method: 'POST',
+          headers: {
+            authorization: 'Bearer ' + credential,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+          credentials: 'omit',
+          redirect: 'error',
+          cache: 'no-store',
+          referrerPolicy: 'no-referrer',
+          signal,
+        })
+        if (!response.ok)
+          throw new LeaseRequestError(
+            response.status,
+            `Relay responded ${response.status}`,
+          )
+        return response.json()
+      }
+    }
+
+    function currentBootId(): string | null {
+      return polling.value && connected.value ? bootId : null
     }
 
     function pushLocalMessage(role: VoiceBusRole, text: string): void {
@@ -585,6 +630,8 @@ export const useSerendipityVoiceStore = defineStore(
       start,
       stop,
       pollOnce,
+      leaseTransport,
+      currentBootId,
       sendVoiceText,
       applyCommand,
     }

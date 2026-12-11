@@ -1,0 +1,324 @@
+import { ref, watch } from 'vue'
+import { defineStore } from 'pinia'
+import { useSerendipityVoiceStore } from '@/stores/serendipityVoiceStore'
+import {
+  BrowserListenerLease,
+  LeaseRequestError,
+  wakeTask,
+} from '@/utils/serendipityBrowserListener'
+import {
+  createLocalRecognizer,
+  installLocalSpeech,
+  localSpeechStatus,
+  type LocalRecognizer,
+  type LocalSpeechStatus,
+} from '@/utils/serendipityLocalSpeech'
+
+// Optional browser microphone for signed-in Family/Admin accounts on the
+// Windows desktop that runs the Serendipity relay. Off unless the account
+// turns on the desktop microphone button in Serendipity settings; listening
+// starts and pauses only on explicit clicks. Ownership is the relay's single
+// microphone lease shared with the native Windows app: acquire before the
+// microphone opens, fail closed on loss, never take over, release after
+// recognition stops.
+
+export type ListenerState =
+  'off' | 'checking' | 'acquiring' | 'listening' | 'stopping'
+
+export type RecognizedHandler = (task: string) => void | Promise<void>
+
+const LANG = 'en-US'
+const MIN_CONFIDENCE = 0.5
+const MAX_RESTARTS = 20
+const SETTING_PREFIX = 'serendipity:desktop-mic:'
+
+export const useSerendipityListenerStore = defineStore(
+  'serendipityListener',
+  () => {
+    const voice = useSerendipityVoiceStore()
+    const enabled = ref(false)
+    const state = ref<ListenerState>('off')
+    const speech = ref<LocalSpeechStatus | null>(null)
+    const message = ref('')
+    const lastHeard = ref('')
+    const installing = ref(false)
+
+    let accountKey: string | null = null
+    let lease: BrowserListenerLease | null = null
+    let recognizer: LocalRecognizer | null = null
+    let recognizing = false
+    let restarts = 0
+    let generation = 0
+    let handler: RecognizedHandler | null = null
+    let ended: (() => void) | null = null
+
+    function storage(): Storage | null {
+      try {
+        return typeof window === 'undefined' ? null : window.localStorage
+      } catch {
+        return null
+      }
+    }
+
+    // Per-account preference on this desktop. Never stores audio or text.
+    function loadSetting(accountId: number | null | undefined): void {
+      void pause()
+      accountKey = accountId ? SETTING_PREFIX + accountId : null
+      enabled.value = !!accountKey && storage()?.getItem(accountKey) === 'on'
+      speech.value = null
+      message.value = ''
+      lastHeard.value = ''
+    }
+
+    function setEnabled(value: boolean): void {
+      if (!accountKey) return
+      enabled.value = value
+      if (value) storage()?.setItem(accountKey, 'on')
+      else {
+        storage()?.removeItem(accountKey)
+        void pause()
+      }
+    }
+
+    function onRecognized(next: RecognizedHandler | null): void {
+      handler = next
+    }
+
+    async function checkSpeech(): Promise<LocalSpeechStatus> {
+      speech.value = await localSpeechStatus(LANG)
+      return speech.value
+    }
+
+    async function installSpeech(): Promise<void> {
+      if (installing.value) return
+      installing.value = true
+      message.value = 'Installing on-device English speech…'
+      try {
+        const ok = await installLocalSpeech(LANG)
+        await checkSpeech()
+        message.value = ok
+          ? 'On-device speech is ready.'
+          : 'On-device speech could not be installed in this browser.'
+      } finally {
+        installing.value = false
+      }
+    }
+
+    function fail(text: string): void {
+      message.value = text
+      void pause()
+    }
+
+    async function start(): Promise<void> {
+      if (!enabled.value || state.value !== 'off') return
+      const session = ++generation
+      message.value = ''
+      state.value = 'checking'
+      const status = await checkSpeech()
+      if (session !== generation) return
+      if (status !== 'available') {
+        state.value = 'off'
+        message.value =
+          status === 'downloadable' || status === 'downloading'
+            ? 'Install on-device speech first. Nothing is sent to cloud recognition.'
+            : 'This browser has no on-device speech recognition. Use typed commands or the Windows app.'
+        return
+      }
+      const bootId = voice.currentBootId()
+      const transport = voice.leaseTransport()
+      if (!bootId || !transport) {
+        state.value = 'off'
+        message.value = 'Connect the local Windows runtime first.'
+        return
+      }
+      state.value = 'acquiring'
+      message.value = 'Requesting exclusive microphone ownership…'
+      let granted: BrowserListenerLease
+      try {
+        granted = await BrowserListenerLease.acquire(transport, bootId)
+      } catch (error) {
+        if (session !== generation) return
+        state.value = 'off'
+        message.value =
+          error instanceof LeaseRequestError && error.status === 409
+            ? 'Another microphone is listening. Pause the Windows listener first.'
+            : 'Microphone ownership unavailable. Check the relay connection.'
+        return
+      }
+      if (
+        session !== generation ||
+        !enabled.value ||
+        voice.currentBootId() !== bootId
+      ) {
+        await granted.end()
+        return
+      }
+      lease = granted
+      granted.onLost((reason) => {
+        if (lease === granted && session === generation) fail(reason)
+      })
+      const created = createLocalRecognizer(LANG, {
+        onFinal: (transcript, confidence) =>
+          void heard(session, granted, transcript, confidence),
+        onError: (error) => {
+          if (session !== generation) return
+          if (error === 'no-speech' || error === 'aborted') return
+          fail(
+            error === 'not-allowed' || error === 'service-not-allowed'
+              ? 'Microphone permission was denied. Allow it in the browser to use voice.'
+              : error === 'language-not-supported'
+                ? 'On-device speech is not installed for English.'
+                : 'Speech recognition stopped: ' + error,
+          )
+        },
+        onEnd: () => {
+          recognizing = false
+          if (ended) {
+            ended()
+            return
+          }
+          // Continuous recognition ends on long silence; resume only while
+          // this exact lease is still valid.
+          if (
+            session === generation &&
+            state.value === 'listening' &&
+            granted.valid &&
+            restarts++ < MAX_RESTARTS
+          )
+            startRecognizer()
+          else if (session === generation && state.value === 'listening')
+            fail('Listening stopped. Start again when ready.')
+        },
+      })
+      if (!created) {
+        await granted.end()
+        lease = null
+        state.value = 'off'
+        message.value =
+          'This browser cannot guarantee on-device recognition. Browser microphone stays off.'
+        return
+      }
+      recognizer = created
+      restarts = 0
+      state.value = 'listening'
+      message.value = 'Listening locally for “Serendipity …”.'
+      startRecognizer()
+    }
+
+    function startRecognizer(): void {
+      if (!recognizer || recognizing) return
+      try {
+        recognizer.start()
+        recognizing = true
+      } catch {
+        fail('Could not open the microphone.')
+      }
+    }
+
+    async function heard(
+      session: number,
+      owner: BrowserListenerLease,
+      transcript: string,
+      confidence: number,
+    ): Promise<void> {
+      // Late or stale recognition after pause, loss or restart is discarded.
+      if (session !== generation || lease !== owner || !owner.valid) return
+      const task = wakeTask(transcript)
+      if (!task) return
+      if (confidence > 0 && confidence < MIN_CONFIDENCE) {
+        message.value = 'Heard the wake word but not clearly. Please repeat.'
+        return
+      }
+      lastHeard.value = 'Serendipity: ' + task
+      try {
+        await handler?.(task)
+      } catch {
+        message.value = 'Command was not delivered.'
+      }
+    }
+
+    // Sends recognized relay commands through the leased speech route only.
+    async function sendLeased(task: string): Promise<boolean> {
+      const owner = lease
+      const session = generation
+      if (!owner?.valid) {
+        message.value = 'Microphone ownership lost; command not sent.'
+        return false
+      }
+      try {
+        const receipt = await owner.send('Serendipity: ' + task)
+        if (session !== generation) return false
+        message.value = receipt.spokenText.slice(0, 240)
+        await voice.pollOnce()
+        return true
+      } catch {
+        if (session === generation)
+          message.value = 'Command not confirmed by the relay.'
+        return false
+      }
+    }
+
+    async function pause(): Promise<void> {
+      generation++
+      const owner = lease
+      const active = recognizer
+      lease = null
+      recognizer = null
+      if (!owner && !active) {
+        state.value = 'off'
+        return
+      }
+      state.value = 'stopping'
+      if (active && recognizing) {
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, 2000)
+          ended = () => {
+            clearTimeout(timer)
+            resolve()
+          }
+          try {
+            active.abort()
+          } catch {
+            resolve()
+          }
+        })
+      }
+      ended = null
+      recognizing = false
+      await owner?.end()
+      state.value = 'off'
+    }
+
+    // Fail closed when the relay disconnects or restarts.
+    watch(
+      () => [voice.connected, voice.polling] as const,
+      ([connected, polling]) => {
+        if ((!connected || !polling) && state.value !== 'off')
+          fail('Relay disconnected; listening paused.')
+      },
+    )
+
+    if (typeof document !== 'undefined')
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && state.value !== 'off')
+          fail('Tab hidden; listening paused.')
+      })
+
+    return {
+      enabled,
+      state,
+      speech,
+      message,
+      lastHeard,
+      installing,
+      loadSetting,
+      setEnabled,
+      onRecognized,
+      checkSpeech,
+      installSpeech,
+      start,
+      sendLeased,
+      pause,
+    }
+  },
+)

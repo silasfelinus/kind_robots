@@ -421,6 +421,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private underwater = 0
   private checkpoint = 40
   private dead = 0
+  private lastDeathCause: string | null = null
   private clear = 0
   private timer = 0
   private camX = 0
@@ -1359,7 +1360,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (water !== null && this.y - BODY_H + 4 > water) {
       if (++this.underwater > BREATH_TICKS) {
         this.underwater = 0
-        this.hit()
+        this.hit('drowning')
       }
     } else this.underwater = 0
   }
@@ -1378,7 +1379,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       // Ground fire burns only underfoot; a lightning strike finds him at any height in its column.
       if (!grounded && h.kind !== 'lightning') continue
       if (this.x > h.x && this.x < h.x + h.w && hazardLive(h, this.actTick)) {
-        this.hit()
+        this.hit(`hazard:${h.kind}`)
         return
       }
     }
@@ -1672,7 +1673,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         Math.abs(f.x - this.x) < def.hw &&
         Math.abs(f.y - def.cy - (this.y - 11)) < def.hh + 6
       )
-        this.hit()
+        this.hit(`foe:${f.id ?? f.kind}`)
     }
     this.foes = this.foes.filter((f) => {
       if (f.hp <= 0) return false
@@ -1692,7 +1693,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         b.y + b.hh > this.y - BODY_H &&
         b.y - b.hh < this.y
       ) {
-        this.hit()
+        this.hit(`bolt:${b.kind}`)
         if (b.kind !== 'pillar' && b.kind !== 'wave') b.life = 0
       }
       if (b.grav > 0 && b.vy > 0) {
@@ -1807,7 +1808,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.y > b.y - touch.height + 4 &&
       this.y - BODY_H < b.y
     )
-      this.hit()
+      this.hit(`boss:${b.id}`)
   }
 
   private spawnBoss(id: NonNullable<Act['boss']>) {
@@ -1891,7 +1892,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   }
 
   /** The poncho rule: first hit knocks the poncho and kasa off; the next one ends him. */
-  private hit() {
+  private hit(source = 'unknown') {
     if (this.invuln > 0 || this.guard > 0 || this.dead > 0) return
     if (this.poncho) {
       this.poncho = false
@@ -1911,11 +1912,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       playEventCue(this.sound, 'danger')
       return
     }
-    this.die('STRUCK DOWN')
+    this.die('STRUCK DOWN', source)
   }
 
-  private die(text: string) {
+  private die(text: string, cause = text) {
     if (this.dead > 0) return
+    this.lastDeathCause = cause
     this.lives--
     if (!this.demo) this.road.deaths++
     this.dead = DEATH_TICKS
@@ -2143,6 +2145,8 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     const frame: InputFrame = { held, pressed: { ...held } }
     if (this.card) return frame
     if (this.boss && this.boss.dying === 0) return this.pilotBoss(frame)
+    // Vault the optional Crypts charge before a ranged duel turns into contact.
+    if (this.pilotCryptCharge(frame)) return frame
     // Hop what comes in low, step out from under what falls, and clear a diving harpy's mark,
     // before trading shots.
     if (
@@ -2289,6 +2293,43 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         held.up = true
     }
     return frame
+  }
+
+  /** The optional last-rites squad is a route to pass, not a locked arena. */
+  private pilotCryptCharge(frame: InputFrame): boolean {
+    if (
+      this.act.id !== 's2a1' ||
+      !this.onGround ||
+      this.weapon === 'katana' ||
+      this.activeLock()
+    )
+      return false
+    const charge = this.foes.find((foe) => {
+      const gap = foe.x - this.x
+      return (
+        foe.kind === 'hyena' &&
+        foe.id?.startsWith('s2a1/last-rites/') &&
+        foe.vx < 0 &&
+        gap >= 24 &&
+        gap <= 58 &&
+        Math.abs(foe.y - this.y) <= 10
+      )
+    })
+    if (!charge) return false
+    const land = this.planJump()
+    if (
+      !land ||
+      land.x < this.x + 30 ||
+      land.y > this.y + 8 ||
+      (this.act.hazards ?? []).some(
+        (h) => land.x >= h.x - 5 && land.x <= h.x + h.w + 5,
+      )
+    )
+      return false
+    frame.held.right = true
+    frame.pressed.up = true
+    if (this.throwCooldown === 0) frame.pressed.a = true
+    return true
   }
 
   /**

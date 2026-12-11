@@ -26,6 +26,7 @@ type Pilot = {
   poncho: boolean
   guard: number
   throwCooldown: number
+  lastDeathCause: string | null
   won: boolean
   over: boolean
   lives: number
@@ -73,6 +74,7 @@ function attempt(seed: number, onlyIndex?: number) {
     poncho: boolean
     guard: number
     cooldown: number
+    cause: string | null
     bossMode: string | null
     bossHp: number | null
     bossDistance: number | null
@@ -99,6 +101,7 @@ function attempt(seed: number, onlyIndex?: number) {
         poncho: game.poncho,
         guard: game.guard,
         cooldown: game.throwCooldown,
+        cause: game.lastDeathCause,
         bossMode: game.boss?.mode ?? null,
         bossHp: game.boss?.hp ?? null,
         bossDistance: game.boss ? Math.round(game.boss.x - game.x) : null,

@@ -31,7 +31,7 @@ import {
   BELL_SHRINES,
   BELL_SPECIAL_ID,
 } from '../arcade/ghostTrail/bellShrines'
-import { FOES } from '../arcade/ghostTrail/foes'
+import { FOES, type Foe } from '../arcade/ghostTrail/foes'
 import { BOSSES, type Boss } from '../arcade/ghostTrail/bosses'
 import { groundAt, memberId } from '../arcade/ghostTrail/world'
 
@@ -1713,4 +1713,51 @@ console.log(
   const dodge = r.pilotMarshal(emptyInput(), marshal)
   assert.equal(dodge.pressed.up, true, 'read low tell before the volley')
   assert.equal(dodge.held.left, true)
+}
+
+{
+  const r = newRun(163) as Run & {
+    weapon: string
+    onGround: boolean
+    throwCooldown: number
+    pilotCryptCharge(frame: InputFrame): boolean
+  }
+  r.startAct(ACTS.findIndex((act) => act.id === 's2a1'))
+  skipCard(r)
+  r.weapon = 'kasa'
+  r.onGround = true
+  r.throwCooldown = 0
+  r.x = 6150
+  r.y = 208
+  const charge: Foe = {
+    id: 's2a1/last-rites/2',
+    kind: 'hyena',
+    x: 6190,
+    y: 208,
+    vx: -1.7,
+    vy: 0,
+    hp: 4,
+    t: 0,
+    phase: 'walk',
+    baseY: 208,
+    carrying: null,
+    timer: 0,
+    face: -1,
+  }
+  r.foes = [charge]
+  const vault = emptyInput()
+  assert.equal(r.pilotCryptCharge(vault), true)
+  assert.equal(vault.held.right, true)
+  assert.equal(vault.pressed.up, true)
+  assert.equal(vault.pressed.a, true)
+  charge.vx = 1.7
+  assert.equal(r.pilotCryptCharge(emptyInput()), false)
+  charge.vx = -1.7
+  r.x = 6330
+  charge.x = 6370
+  assert.equal(
+    r.pilotCryptCharge(emptyInput()),
+    false,
+    'do not vault into the pit at the end of the Crypts',
+  )
 }

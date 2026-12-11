@@ -59,6 +59,7 @@ export interface AbodeStats {
   dailyDone: number
   weeklyDone: number
   rooms: number
+  evergreenDone: number
 }
 
 export interface AbodeStreak {
@@ -81,6 +82,7 @@ export interface AbodeProgress {
   week: string
   weekly: QuestProgress[]
   streak: AbodeStreak
+  evergreen: string[]
 }
 
 export const STARTING_COINS = 120
@@ -255,6 +257,108 @@ function weeklyPool(theme: AbodeThemeKey): QuestDef[] {
   ]
 }
 
+export interface EvergreenDef {
+  id: string
+  title: string
+  target: number
+  reward: number
+  measure: (progress: AbodeProgress) => number
+}
+
+export const EVERGREEN_GOALS: EvergreenDef[] = [
+  {
+    id: 'pieces-100',
+    title: 'Furnish with 100 pieces',
+    target: 100,
+    reward: 200,
+    measure: (progress) => progress.stats.placed,
+  },
+  {
+    id: 'collector-60',
+    title: 'Place 60 different catalogue pieces',
+    target: 60,
+    reward: 250,
+    measure: (progress) => progress.used.length,
+  },
+  {
+    id: 'every-style',
+    title: `Start a home in all ${ABODE_THEMES.length} styles`,
+    target: ABODE_THEMES.length,
+    reward: 300,
+    measure: (progress) => progress.styles.length,
+  },
+  {
+    id: 'dyes-50',
+    title: 'Dye 50 pieces',
+    target: 50,
+    reward: 200,
+    measure: (progress) => progress.stats.dyed,
+  },
+  {
+    id: 'photos-25',
+    title: 'Fill an album with 25 room photos',
+    target: 25,
+    reward: 200,
+    measure: (progress) => progress.stats.photos,
+  },
+  {
+    id: 'visits-30',
+    title: 'Drop in on 30 gallery homes',
+    target: 30,
+    reward: 220,
+    measure: (progress) => progress.stats.visits,
+  },
+  {
+    id: 'contests-5',
+    title: 'Enter 5 weekly contests',
+    target: 5,
+    reward: 300,
+    measure: (progress) => progress.stats.entries,
+  },
+  {
+    id: 'dailies-30',
+    title: 'Finish 30 daily quests',
+    target: 30,
+    reward: 350,
+    measure: (progress) => progress.stats.dailyDone,
+  },
+  {
+    id: 'streak-7',
+    title: `Reach a ${STREAK_CAP}-day streak`,
+    target: STREAK_CAP,
+    reward: 250,
+    measure: (progress) => progress.streak.best,
+  },
+]
+
+export const EVERGREEN_IDS = EVERGREEN_GOALS.map((goal) => goal.id)
+
+export function evergreenProgress(
+  progress: AbodeProgress,
+  def: EvergreenDef,
+): number {
+  return Math.min(def.target, Math.max(0, def.measure(progress)))
+}
+
+export function evergreenReady(progress: AbodeProgress): EvergreenDef[] {
+  return EVERGREEN_GOALS.filter(
+    (def) =>
+      !progress.evergreen.includes(def.id) &&
+      evergreenProgress(progress, def) >= def.target,
+  )
+}
+
+export function claimEvergreen(progress: AbodeProgress, id: string): number {
+  const def = EVERGREEN_GOALS.find((goal) => goal.id === id)
+  if (!def || progress.evergreen.includes(id)) return 0
+  if (evergreenProgress(progress, def) < def.target) return 0
+  progress.evergreen.push(id)
+  progress.coins += def.reward
+  progress.earned += def.reward
+  progress.stats.evergreenDone++
+  return def.reward
+}
+
 function hash(text: string): number {
   let value = 2166136261
   for (const char of text) {
@@ -319,6 +423,7 @@ export function emptyStats(): AbodeStats {
     dailyDone: 0,
     weeklyDone: 0,
     rooms: 0,
+    evergreenDone: 0,
   }
 }
 
@@ -347,6 +452,7 @@ export function emptyProgress(now = new Date()): AbodeProgress {
       claimed: false,
     })),
     streak: { count: 0, best: 0, last: '' },
+    evergreen: [],
   }
 }
 
@@ -409,6 +515,7 @@ export function questDefs(progress: AbodeProgress) {
 
 export function applyEvent(progress: AbodeProgress, event: AbodeEvent) {
   const stats = progress.stats
+  const readyBefore = new Set(evergreenReady(progress).map((def) => def.id))
   if (event.type === 'place') {
     stats.placed++
     if (!progress.used.includes(event.item)) progress.used.push(event.item)
@@ -436,6 +543,9 @@ export function applyEvent(progress: AbodeProgress, event: AbodeEvent) {
   }
   bump(daily, progress.daily)
   bump(weekly, progress.weekly)
+  evergreenReady(progress).forEach((def) => {
+    if (!readyBefore.has(def.id)) ready.push(def.title)
+  })
   return ready
 }
 

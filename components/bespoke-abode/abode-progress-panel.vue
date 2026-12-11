@@ -59,6 +59,37 @@
           </button>
         </article>
       </section>
+      <section class="quest-block" data-testid="abode-evergreen">
+        <h4>Evergreen goals <small>never reset</small></h4>
+        <article
+          v-for="quest in abode.evergreenQuests"
+          :key="quest.id"
+          class="quest-card"
+          :class="{ done: quest.claimed }"
+          :data-testid="'abode-quest-' + quest.id"
+        >
+          <div class="quest-text">
+            <strong>{{ quest.title }}</strong>
+            <span class="quest-bar"
+              ><span
+                :style="{ width: (quest.progress / quest.target) * 100 + '%' }"
+            /></span>
+            <small>{{ quest.progress }} / {{ quest.target }}</small>
+          </div>
+          <button
+            type="button"
+            class="claim"
+            :disabled="quest.claimed || quest.progress < quest.target"
+            :data-testid="'abode-claim-' + quest.id"
+            @click="abode.claim('evergreen', quest.id)"
+          >
+            <template v-if="quest.claimed">Claimed</template>
+            <template v-else
+              >+{{ quest.reward }} <abode-icon name="coin" label="coins"
+            /></template>
+          </button>
+        </article>
+      </section>
     </template>
 
     <template v-else-if="kind === 'achievements'">

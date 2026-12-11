@@ -53,7 +53,11 @@ import {
   STARTER_BONUS,
   applyEvent,
   buy,
+  claimEvergreen,
   claimQuest,
+  EVERGREEN_GOALS,
+  evergreenProgress,
+  evergreenReady,
   hasDyePack,
   maxRoomSize,
   maxRooms,
@@ -247,11 +251,21 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
       })
     return { daily: rows('daily'), weekly: rows('weekly') }
   })
+  const evergreenQuests = computed(() =>
+    EVERGREEN_GOALS.map((def) => ({
+      id: def.id,
+      title: def.title,
+      target: def.target,
+      reward: def.reward,
+      progress: evergreenProgress(progress.value, def),
+      claimed: progress.value.evergreen.includes(def.id),
+    })),
+  )
   const questsReady = computed(
     () =>
       [...quests.value.daily, ...quests.value.weekly].filter(
         (quest) => quest.progress >= quest.target && !quest.claimed,
-      ).length,
+      ).length + evergreenReady(progress.value).length,
   )
   const isDeskUser = computed(() => {
     const current = user.user as
@@ -1066,9 +1080,16 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     return !reward || progress.value.unlocks.includes(reward)
   }
 
-  function claim(period: 'daily' | 'weekly', id: string) {
-    const coins = claimQuest(progress.value, period, id)
+  function claim(period: 'daily' | 'weekly' | 'evergreen', id: string) {
+    const readyBefore = evergreenReady(progress.value).map((def) => def.id)
+    const coins =
+      period === 'evergreen'
+        ? claimEvergreen(progress.value, id)
+        : claimQuest(progress.value, period, id)
     if (!coins) return
+    evergreenReady(progress.value)
+      .filter((def) => !readyBefore.includes(def.id))
+      .forEach((def) => notify('Quest ready to claim: ' + def.title))
     notify(`+${coins} coins`)
     sfx('chime')
     awardAchievements()
@@ -1249,6 +1270,7 @@ export const useBespokeAbodeStore = defineStore('bespokeAbode', () => {
     roomLimit,
     sizeLimit,
     quests,
+    evergreenQuests,
     questsReady,
     isDeskUser,
     initialize,

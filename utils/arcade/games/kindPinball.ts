@@ -34,10 +34,11 @@
 // all five villages pay the AMI JACKPOT. Multiball ends at one ball left.
 
 import { drawText } from '../font'
+import { arcadeArt, drawPainted, paintedPlate } from '../paintedArt'
+import { drawSpriteOrPainted } from '../paintedSpriteBox'
 import {
   bandedGradient,
   bevel,
-  drawSprite,
   dropShadow,
   glow,
   hudPanel,
@@ -322,6 +323,20 @@ type Banner = { text: string; sub?: string; ticks: number; start: number }
 type ShotKey = 'leftOrbit' | 'leftRamp' | 'saucer' | 'rightRamp' | 'rightOrbit'
 
 const CX = 136
+
+/**
+ * Painted art (kr-arcade t-192): the Ami Village playfield print, AMI, the huts dark and lit,
+ * the pop bumper caps and the flying mosquito net. Each falls back to the code-drawn version
+ * until its image has loaded (and always when headless).
+ */
+const PAINTED = {
+  playfield: arcadeArt('kind-pinball', 'playfield'),
+  villageDark: arcadeArt('kind-pinball', 'village-dark'),
+  villageLit: arcadeArt('kind-pinball', 'village-lit'),
+  ami: arcadeArt('kind-pinball', 'ami'),
+  bumper: arcadeArt('kind-pinball', 'bumper'),
+  net: arcadeArt('kind-pinball', 'net'),
+}
 
 /** The top arch, as an ellipse traced into wall segments. */
 const ARCH = { cx: 144, cy: 130, rx: 136, ry: 104 }
@@ -1391,7 +1406,8 @@ class KindPinball implements ArcadeGameInstance {
       Math.round((hash(this.tick) - 0.5) * 3 * jolt),
       DMD_BAND + Math.round((hash(this.tick + 99) - 0.5) * 3 * jolt),
     )
-    this.layer(g, 'art', (c) => this.renderArt(c))
+    if (!this.renderPaintedArt(g))
+      this.layer(g, 'art', (c) => this.renderArt(c))
     this.renderInserts(g)
     this.renderGi(g)
     this.layer(g, 'rails', (c) => {
@@ -1711,10 +1727,39 @@ class KindPinball implements ArcadeGameInstance {
     vignette(g, W, H, 0.32)
   }
 
+  /**
+   * The painted playfield print, drawn each frame at full resolution (a cached layer is only
+   * logical-sized): the painting, the darkened inlane and outlane bays, then AMI. Returns false
+   * until the painting has loaded, so the code-drawn print stands in.
+   */
+  private renderPaintedArt(g: CanvasRenderingContext2D): boolean {
+    if (!paintedPlate(PAINTED.playfield)) return false
+    drawPainted(g, PAINTED.playfield, 0, 0, W, H, () => {}, { fit: 'cover' })
+    g.fillStyle = 'rgba(15, 23, 42, 0.4)'
+    for (const side of [1, -1]) {
+      const x = (px: number) => (side > 0 ? px : CX * 2 - px)
+      g.beginPath()
+      g.moveTo(x(8), 250)
+      g.lineTo(x(24), 296)
+      g.lineTo(x(80), 352)
+      g.lineTo(x(80), H)
+      g.lineTo(x(8), H)
+      g.closePath()
+      g.fill()
+    }
+    this.renderAmiPrint(g, 136, 300)
+    vignette(g, W, H, 0.32)
+    return true
+  }
+
   private renderAmiPrint(g: CanvasRenderingContext2D, x: number, y: number) {
     dropShadow(g, x + 2, y + 14, 16, 5, 0.5)
     glow(g, x, y - 8, 31, RAMPS.teal[2], 0.18)
-    drawSprite(g, AMI_PIXEL_ART, x, y, { scale: 2, alpha: 0.88 })
+    drawSpriteOrPainted(g, PAINTED.ami, AMI_PIXEL_ART, x, y, {
+      scale: 2,
+      alpha: 0.92,
+      grow: 1.15,
+    })
   }
 
   /** One lamp insert: a dark coloured lens, or a bright one with a halo. */
@@ -1806,12 +1851,13 @@ class KindPinball implements ArcadeGameInstance {
       const { x, y } = villageSpot(i)
       const lit = i < this.villages || (this.lampShow > 0 && this.lit(1, i))
       dropShadow(g, x + 1, y + 4, 8, 3, 0.3)
-      drawSprite(
+      drawSpriteOrPainted(
         g,
+        lit ? PAINTED.villageLit : PAINTED.villageDark,
         lit ? VILLAGE_LIT[Math.floor(this.tick / 12) % 2]! : VILLAGE_DARK,
         x,
         y - 2,
-        { scale: 1.5 },
+        { scale: 1.5, grow: 1.25 },
       )
       this.insertGlow(g, x, y - 3, '#facc15', lit, 14)
       if (this.multiball && i < this.nets % VILLAGES)
@@ -2055,6 +2101,24 @@ class KindPinball implements ArcadeGameInstance {
     for (const b of this.bumpers) {
       const hot = b.flash > 0
       dropShadow(g, b.x + 3, b.y + 4, b.r + 3, b.r - 1, 0.5)
+      const cap = 2 * (b.r + 2)
+      if (
+        !hot &&
+        drawPainted(
+          g,
+          PAINTED.bumper,
+          b.x - cap / 2,
+          b.y - cap / 2,
+          cap,
+          cap,
+          () => {},
+          {
+            sprite: true,
+            fit: 'contain',
+          },
+        )
+      )
+        continue
       shadedOrb(g, b.x, b.y, b.r + 1, RAMPS.steel)
       shadedOrb(g, b.x, b.y - 1, b.r - 2, hot ? RAMPS.gold : RAMPS.pink)
       g.fillStyle = hot ? '#b45309' : '#5eead4'
@@ -2251,6 +2315,20 @@ class KindPinball implements ArcadeGameInstance {
 
   /** A mosquito net: a little mesh square. */
   private renderNet(g: CanvasRenderingContext2D, x: number, y: number) {
+    const painted = drawPainted(
+      g,
+      PAINTED.net,
+      x - 9,
+      y - 8,
+      18,
+      15,
+      () => {},
+      {
+        sprite: true,
+        fit: 'contain',
+      },
+    )
+    if (painted) return
     g.strokeStyle = '#e0f2fe'
     g.lineWidth = 1
     g.strokeRect(x - 5, y - 5, 10, 10)

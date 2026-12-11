@@ -35,7 +35,10 @@ function mediaURL(value: string): URL {
   const url = new URL(value, ORIGIN)
   assert.equal(url.origin, ORIGIN)
   assert.ok(!url.username && !url.password && !url.search && !url.hash)
-  assert.match(url.pathname, /^\/images\/[a-zA-Z0-9_./-]+\.(mp3|wav|ogg|flac|m4a)$/i)
+  assert.match(
+    url.pathname,
+    /^\/images\/[a-zA-Z0-9_./-]+\.(mp3|wav|ogg|flac|m4a)$/i,
+  )
   return url
 }
 
@@ -59,9 +62,13 @@ async function probe(bytes: Buffer) {
       execFileSync(
         'ffprobe',
         [
-          '-v', 'error', '-show_entries',
+          '-v',
+          'error',
+          '-show_entries',
           'format=duration:stream=codec_type,codec_name,sample_rate,channels',
-          '-of', 'json', file,
+          '-of',
+          'json',
+          file,
         ],
         { encoding: 'utf8', timeout: 30_000 },
       ),
@@ -70,15 +77,30 @@ async function probe(bytes: Buffer) {
       (s: { codec_type: string }) => s.codec_type === 'audio',
     )
     assert.ok(stream)
-    assert.ok(!result.streams.some(
-      (s: { codec_type: string }) => s.codec_type === 'video',
-    ))
+    assert.ok(
+      !result.streams.some(
+        (s: { codec_type: string }) => s.codec_type === 'video',
+      ),
+    )
     const seconds = Number(result.format?.duration)
     assert.ok(Number.isFinite(seconds) && seconds > 0 && seconds <= 300)
     // Decode the entire stream, not merely the container header.
-    execFileSync('ffmpeg', [
-      '-v', 'error', '-xerror', '-i', file, '-map', '0:a:0', '-f', 'null', '-',
-    ], { timeout: 60_000, stdio: 'pipe' })
+    execFileSync(
+      'ffmpeg',
+      [
+        '-v',
+        'error',
+        '-xerror',
+        '-i',
+        file,
+        '-map',
+        '0:a:0',
+        '-f',
+        'null',
+        '-',
+      ],
+      { timeout: 60_000, stdio: 'pipe' },
+    )
     return {
       seconds,
       codec: String(stream.codec_name),
@@ -105,9 +127,16 @@ function selfTest() {
   assert.equal(checkedReceipt(receipt, 7, key), 8)
   assert.throws(() => checkedReceipt(receipt, 7, 'wrong-key'))
   assert.throws(() => checkedReceipt(receipt, 9, key))
-  assert.throws(() => checkedReceipt({
-    ...receipt, job: { ...receipt.job, status: 'PENDING' },
-  }, 7, key))
+  assert.throws(() =>
+    checkedReceipt(
+      {
+        ...receipt,
+        job: { ...receipt.job, status: 'PENDING' },
+      },
+      7,
+      key,
+    ),
+  )
   console.log('Arcade audio receipt safety fixtures passed')
 }
 
@@ -132,7 +161,9 @@ async function audit() {
     const row = queue.entries.find((r) => r.jobKey === entry.jobKey)
     const job = row?.job
     const record = {
-      key: entry.jobKey, jobId: job?.id ?? null, status: job?.status ?? 'MISSING',
+      key: entry.jobKey,
+      jobId: job?.id ?? null,
+      status: job?.status ?? 'MISSING',
     }
     if (!job || job.status !== 'DONE' || !positiveId(job.id)) {
       report.push(record)
@@ -140,7 +171,9 @@ async function audit() {
     }
     let phase = 'receipt'
     try {
-      const receipt = await get<Receipt>('/api/art/queue/' + job.id + '/provenance')
+      const receipt = await get<Receipt>(
+        '/api/art/queue/' + job.id + '/provenance',
+      )
       const id = checkedReceipt(receipt, job.id, entry.jobKey)
       phase = 'media metadata'
       const media = await get<Media>('/api/art/image/' + id)
@@ -156,16 +189,28 @@ async function audit() {
           signal: AbortSignal.timeout(30_000),
         })
         const size = Number(response.headers.get('content-length'))
-        if (response.ok && Number.isFinite(size) && size > 0 && size <= MAX_BYTES) {
+        if (
+          response.ok &&
+          Number.isFinite(size) &&
+          size > 0 &&
+          size <= MAX_BYTES
+        ) {
           bytes = Buffer.from(await response.arrayBuffer())
           publicBytes = media.isPublic
         } else {
-          const raw = await get<Media>('/api/art/image/' + id + '?includeImageData=true')
+          const raw = await get<Media>(
+            '/api/art/image/' + id + '?includeImageData=true',
+          )
           assert.ok(raw.imageData)
-          bytes = Buffer.from(raw.imageData.replace(/^data:[^,]+,/, ''), 'base64')
+          bytes = Buffer.from(
+            raw.imageData.replace(/^data:[^,]+,/, ''),
+            'base64',
+          )
         }
       } else {
-        const raw = await get<Media>('/api/art/image/' + id + '?includeImageData=true')
+        const raw = await get<Media>(
+          '/api/art/image/' + id + '?includeImageData=true',
+        )
         assert.ok(raw.imageData)
         bytes = Buffer.from(raw.imageData.replace(/^data:[^,]+,/, ''), 'base64')
       }
@@ -175,17 +220,24 @@ async function audit() {
       if (receipt.artImage?.imageHash)
         assert.equal(decoded.contentSha256, receipt.artImage.imageHash)
       report.push({
-        ...record, artImageId: id, publicBytes, ...decoded,
+        ...record,
+        artImageId: id,
+        publicBytes,
+        ...decoded,
         // A decoded candidate is NOT artistic approval or a cabinet activation.
-        manifestCandidate: publicBytes && media.imagePath?.startsWith('/images/arcade/audio/') === true,
+        manifestCandidate:
+          publicBytes &&
+          media.imagePath?.startsWith('/images/arcade/audio/') === true,
       })
     } catch {
       report.push({ ...record, failure: phase })
     }
   }
   console.log(JSON.stringify({ report }, null, 2))
-  assert.ok(report.some((row) => 'contentSha256' in row),
-    'No completed, decodable arcade soundtrack candidate found')
+  assert.ok(
+    report.some((row) => 'contentSha256' in row),
+    'No completed, decodable arcade soundtrack candidate found',
+  )
 }
 
 try {

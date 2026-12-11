@@ -33,6 +33,21 @@ export function randomBatchBasePrompt(
   return facetBase || String(promptString || '').trim()
 }
 
+export function randomBatchFacetIds(
+  workflow: Record<string, unknown> | null | undefined,
+): number[] {
+  const carrier = asRecord(asRecord(workflow)?.[ART_FACET_WORKFLOW_KEY])
+  if (!Array.isArray(carrier?.facetIds)) return []
+  return [
+    ...new Set(
+      carrier.facetIds.filter(
+        (id): id is number =>
+          typeof id === 'number' && Number.isSafeInteger(id) && id > 0,
+      ),
+    ),
+  ].slice(0, 50)
+}
+
 /**
  * /api/art/enqueue intentionally treats the Facet carrier's basePromptString
  * as authoritative. Keep it in lockstep with each concrete randomized variant
@@ -41,6 +56,7 @@ export function randomBatchBasePrompt(
 export function withRandomBatchFacetBasePrompt(
   workflow: Record<string, unknown> | null | undefined,
   promptString: string,
+  facetBudget?: number,
 ): Record<string, unknown> | null | undefined {
   const root = asRecord(workflow)
   const carrier = asRecord(root?.[ART_FACET_WORKFLOW_KEY])
@@ -51,6 +67,7 @@ export function withRandomBatchFacetBasePrompt(
     [ART_FACET_WORKFLOW_KEY]: {
       ...carrier,
       basePromptString: String(promptString || '').trim(),
+      ...(facetBudget === undefined ? {} : { facetBudget }),
     },
   }
 }
@@ -91,6 +108,7 @@ export type ArtRandomBatchPlan = {
   /** False on a lane that cannot load LoRAs, so no LoRA pool was consulted. */
   supportsLora: boolean
   checkpointFamily: string
+  facetBudget?: number
   placeholders: string[]
   pools: ArtRandomPoolReport[]
   known: Array<{ placeholder: string; source: ArtRandomSource; hint: string }>

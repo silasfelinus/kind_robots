@@ -4,6 +4,7 @@ import {
   COMPACT_ART_ENTITY_TYPES,
   COMPACT_ART_PROMPT_MAX,
   compactArtIdentityCandidate,
+  compactArtBatchReferenceBudget,
   compactArtReferenceAllowance,
   compactArtReferenceBudget,
   compactArtReferenceClause,
@@ -139,3 +140,36 @@ const randomize = readFileSync('server/api/art/randomize.post.ts', 'utf8')
 assert.ok(
   randomize.includes('compactArtReferenceBudget(engine, checkpointFamily)'),
 )
+
+// Fixed/random placeholders and selected Facets share the same allowance.
+for (const budget of [240, 360, 480]) {
+  const { referenceMaxChars, facetBudget } = compactArtBatchReferenceBudget(
+    budget,
+    3,
+    2,
+  )
+  const references = [
+    'x'.repeat(referenceMaxChars),
+    'y'.repeat(referenceMaxChars),
+    'z'.repeat(referenceMaxChars),
+  ].join(', ')
+  const composed = composeArtPromptWithFacets(
+    references,
+    [
+      { id: 1, title: 'a'.repeat(280), taxonomy: 'OTHER' },
+      { id: 2, title: 'b'.repeat(280), taxonomy: 'OTHER' },
+    ],
+    facetBudget,
+  )
+  assert.ok(composed.length <= budget)
+  assert.ok(composed.includes('Facet direction: '))
+  assert.equal(compactArtBatchReferenceBudget(budget, 0, 2).facetBudget, budget)
+}
+assert.equal(compactArtBatchReferenceBudget(240, 2, 0).referenceMaxChars, 119)
+assert.equal(composeArtPromptWithFacets('base', facets, 0), 'base')
+assert.ok(randomize.includes('normalizeArtFacetIds(body?.facetIds).length'))
+const enqueue = readFileSync('server/api/art/enqueue.post.ts', 'utf8')
+assert.ok(enqueue.includes('requestedFacets.facetBudget'))
+const artStore = readFileSync('stores/artStore.ts', 'utf8')
+assert.ok(artStore.includes('randomBatchFacetIds(base.workflow)'))
+assert.ok(artStore.includes('plan.facetBudget'))

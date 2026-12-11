@@ -1,4 +1,14 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+const verifiedAudio = process.env.ARCADE_VERIFIED_AUDIO
+const musicRequests = []
+const verifiedRoutes = verifiedAudio ? [[/\/api\/art\/images\/(247148|247149|247150)\/file$/, (route) => {
+  const id = new URL(route.request().url()).pathname.split('/').at(-2)
+  musicRequests.push(id)
+  return route.fulfill({ contentType: 'audio/mpeg', body: readFileSync(path.join(verifiedAudio, id + '.mp3')) })
+}]] : []
 import { chromium } from 'playwright'
 import {
   bundleCabinetFixture,
@@ -24,6 +34,7 @@ try {
       height,
       touch: width === 390,
       audioProbe: true,
+      routes: verifiedRoutes,
       storage: { 'kr-arcade-prefs': { muted: false, volume: 0.65 } },
     })
     try {
@@ -41,6 +52,7 @@ try {
         })
       assert.equal(await page.evaluate(() => window.__arcadeAudioContexts), 0)
       assert.equal((await mixer()).unlocked, false)
+      const beforeUnlock = musicRequests.length
       await page.locator('.cabinet-start').click()
       await page.waitForFunction(() => window.__glooms?.some((e) => !e.demo))
       assert.equal((await mixer()).unlocked, true)
@@ -75,6 +87,10 @@ try {
           window.__soundtracks.at(-1).musicSource === 'oscillator' ||
           window.__soundtracks.at(-1).musicSource === 'recorded',
       )
+      if (verifiedAudio) {
+        await page.waitForFunction(() => window.__soundtracks.at(-1).musicSource === 'recorded')
+        assert.ok(musicRequests.slice(beforeUnlock).includes('247148'))
+      }
       assert.ok(
         await page.evaluate(() => window.__musicScenes.includes('level')),
       )
@@ -84,6 +100,11 @@ try {
         g.stepEvery = 2
       })
       await page.waitForFunction(() => window.__musicScenes.includes('level-2'))
+      if (verifiedAudio) {
+        await page.waitForFunction(() => window.__soundtracks.at(-1).musicSource === 'recorded')
+        await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => entry.name.endsWith('/247149/file')))
+        assert.ok(musicRequests.slice(beforeUnlock).includes('247149'))
+      }
       await page.keyboard.press('Escape')
       await wait(150)
       const vol = page.getByRole('slider', { name: 'Arcade volume' })

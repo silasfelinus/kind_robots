@@ -4,11 +4,15 @@ on:
     paths:
       - '.github/workflows/arcade-soundtrack-audit.yml'
       - 'utils/scripts/auditArcadeSoundtrack.ts'
+      - 'utils/arcade/soundtrackBriefs.ts'
+      - 'utils/scripts/verifyArcadeAudioCabinet.browser.test.mjs'
   push:
     branches: [main]
     paths:
       - '.github/workflows/arcade-soundtrack-audit.yml'
       - 'utils/scripts/auditArcadeSoundtrack.ts'
+      - 'utils/arcade/soundtrackBriefs.ts'
+      - 'utils/scripts/verifyArcadeAudioCabinet.browser.test.mjs'
   workflow_dispatch:
 
 concurrency:
@@ -43,6 +47,16 @@ jobs:
           ffprobe -version | head -n 1
       - name: Check receipt safety fixtures
         run: npx --no-install tsx utils/scripts/auditArcadeSoundtrack.ts --self-test
+      - name: Verify public music routes and hashes
+        env:
+          ARCADE_VERIFIED_AUDIO: ${{ runner.temp }}/arcade-verified-audio
+        run: npx --no-install tsx utils/scripts/auditArcadeSoundtrack.ts --verify-manifest
+      - name: Install Chromium for real recorded playback
+        run: npx playwright install --with-deps chromium
+      - name: Actual cabinet playback with verified bytes
+        env:
+          ARCADE_VERIFIED_AUDIO: ${{ runner.temp }}/arcade-verified-audio
+        run: node utils/scripts/verifyArcadeAudioCabinet.browser.test.mjs
       - name: Decode existing completed tracks (trusted main only)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

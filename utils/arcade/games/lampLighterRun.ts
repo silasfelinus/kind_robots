@@ -15,6 +15,8 @@
 
 import { levelCurve } from '../curve'
 import { drawText } from '../font'
+import { arcadeArt, drawPainted } from '../paintedArt'
+import { drawPaintedInBox, drawPaintedSprite } from '../paintedPixelSprite'
 import {
   INK,
   RAMPS,
@@ -22,7 +24,6 @@ import {
   backdropRng,
   bandedGradient,
   cachedLayer,
-  drawSprite,
   dropShadow,
   gauge,
   glow,
@@ -398,6 +399,22 @@ export const STREETS: readonly Street[] = [
     stars: 53,
   },
 ]
+
+/**
+ * Painted gameplay art (conductor kr-arcade t-192, ledger CABINET-PAINTED-A.yaml): a skyline plate
+ * per street look in turn (midnight, harbour, ember), Wick, the gloom-ball and the street lamp.
+ * The code-drawn art stays as the fallback; the girders, ladders and lamp glow stay code-drawn.
+ */
+export const PAINTED_ART = {
+  streets: [
+    arcadeArt('lamp-lighter-run', 'street-midnight'),
+    arcadeArt('lamp-lighter-run', 'street-harbour'),
+    arcadeArt('lamp-lighter-run', 'street-ember'),
+  ],
+  wick: arcadeArt('lamp-lighter-run', 'wick'),
+  gloomBall: arcadeArt('lamp-lighter-run', 'gloom-ball'),
+  lamp: arcadeArt('lamp-lighter-run', 'lamp'),
+} as const
 
 export function streetFor(level: number): number {
   return (Math.max(1, level) - 1) % STREETS.length
@@ -776,6 +793,22 @@ class LampLighterRun implements ArcadeGameInstance {
   }
 
   private renderBackdrop(g: CanvasRenderingContext2D, streetIndex: number) {
+    const plate = PAINTED_ART.streets[streetIndex % PAINTED_ART.streets.length]!
+    drawPainted(
+      g,
+      plate,
+      0,
+      0,
+      W,
+      H,
+      () => this.paintBackdrop(g, streetIndex),
+      {
+        fit: 'cover',
+      },
+    )
+  }
+
+  private paintBackdrop(g: CanvasRenderingContext2D, streetIndex: number) {
     const s = STREETS[streetIndex]!
     cachedLayer(g, `lamp-lighter-run-bg-${streetIndex}`, W, H, (layer) => {
       bandedGradient(layer, 0, 0, W, H, s.sky, 6)
@@ -866,14 +899,24 @@ class LampLighterRun implements ArcadeGameInstance {
         const lx = LAMP_X[p]![i]!
         const base = platformY(p, lx, tilt)
         const on = this.lit[p]![i]!
-        g.fillStyle = INK
-        g.fillRect(lx - 2, base - 20, 4, 20)
-        g.fillStyle = RAMPS.steel[2]
-        g.fillRect(lx - 1, base - 19, 2, 19)
-        g.fillStyle = INK
-        g.fillRect(lx - 5, base - 25, 10, 7)
-        g.fillStyle = on ? RAMPS.gold[4] : RAMPS.steel[1]
-        g.fillRect(lx - 4, base - 24, 8, 5)
+        const painted = drawPaintedInBox(g, PAINTED_ART.lamp, {
+          x: lx - 5,
+          y: base - 25,
+          w: 10,
+          h: 25,
+        })
+        if (!painted) {
+          g.fillStyle = INK
+          g.fillRect(lx - 2, base - 20, 4, 20)
+          g.fillStyle = RAMPS.steel[2]
+          g.fillRect(lx - 1, base - 19, 2, 19)
+          g.fillStyle = INK
+          g.fillRect(lx - 5, base - 25, 10, 7)
+        }
+        if (!painted) {
+          g.fillStyle = on ? RAMPS.gold[4] : RAMPS.steel[1]
+          g.fillRect(lx - 4, base - 24, 8, 5)
+        }
         if (on) {
           g.fillStyle = '#ffffff'
           g.fillRect(lx - 2, base - 23, 3, 2)
@@ -889,7 +932,7 @@ class LampLighterRun implements ArcadeGameInstance {
     for (const b of this.balls) {
       if (!b.falling) dropShadow(g, b.x, b.y + 1, 5, 1.5, 0.25)
       const frame = Math.floor(b.spin / 5) % 2 === 0 ? GLOOM_A : GLOOM_B
-      drawSprite(g, frame, b.x, b.y, {
+      drawPaintedSprite(g, PAINTED_ART.gloomBall, frame, b.x, b.y, {
         anchor: 'feet',
         flipX: Math.floor(b.spin / 10) % 2 === 0,
       })
@@ -925,7 +968,7 @@ class LampLighterRun implements ArcadeGameInstance {
         0.2,
       )
     }
-    drawSprite(g, sprite, this.x, this.feet, {
+    drawPaintedSprite(g, PAINTED_ART.wick, sprite, this.x, this.feet, {
       anchor: 'feet',
       flipX: this.facing < 0,
     })
@@ -948,7 +991,9 @@ class LampLighterRun implements ArcadeGameInstance {
     })
     hudPanel(g, 164, 2, 48, 20, RAMPS.pink)
     for (let i = 0; i < Math.min(this.lives, 4); i++) {
-      drawSprite(g, WICK_A, 176 + i * 11, 20, { anchor: 'feet' })
+      drawPaintedSprite(g, PAINTED_ART.wick, WICK_A, 176 + i * 11, 20, {
+        anchor: 'feet',
+      })
     }
     drawText(g, 'LIVES', 169, 5, { color: RAMPS.pink[4] })
     hudPanel(g, 216, 2, 36, 20, RAMPS.gold)

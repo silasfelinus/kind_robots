@@ -15,6 +15,8 @@
 
 import { levelCurve } from '../curve'
 import { drawText } from '../font'
+import { arcadeArt, drawPainted } from '../paintedArt'
+import { drawPaintedSprite } from '../paintedPixelSprite'
 import {
   INK,
   RAMPS,
@@ -512,6 +514,22 @@ export const DUNES: readonly Dune[] = [
   },
 ]
 
+/**
+ * Painted gameplay art (conductor kr-arcade t-192, ledger CABINET-PAINTED-A.yaml): a cut-away
+ * dune plate per sand look in turn (gold, rose, moonlit), Dig, the sand sprite and the boulder.
+ * The code-drawn art stays as the fallback.
+ */
+export const PAINTED_ART = {
+  dunes: [
+    arcadeArt('dune-digger-dash', 'dune-gold'),
+    arcadeArt('dune-digger-dash', 'dune-rose'),
+    arcadeArt('dune-digger-dash', 'dune-moon'),
+  ],
+  digger: arcadeArt('dune-digger-dash', 'digger'),
+  sandSprite: arcadeArt('dune-digger-dash', 'sand-sprite'),
+  boulder: arcadeArt('dune-digger-dash', 'boulder'),
+} as const
+
 export function duneFor(level: number): number {
   return (Math.max(1, level) - 1) % DUNES.length
 }
@@ -984,8 +1002,8 @@ class DuneDiggerDash implements ArcadeGameInstance {
 
   render(g: CanvasRenderingContext2D) {
     const dune = duneFor(this.level)
-    this.renderBackdrop(g, dune)
-    this.renderSand(g, dune)
+    const painted = this.renderBackdrop(g, dune)
+    this.renderSand(g, dune, painted)
     this.renderBoulders(g)
     this.renderHose(g)
     this.renderSprites(g)
@@ -1010,7 +1028,15 @@ class DuneDiggerDash implements ArcadeGameInstance {
     }
   }
 
-  private renderBackdrop(g: CanvasRenderingContext2D, dune: number) {
+  /** The painted dune cut-away over the whole screen, else the code-drawn sky; true if painted. */
+  private renderBackdrop(g: CanvasRenderingContext2D, dune: number): boolean {
+    const plate = PAINTED_ART.dunes[dune % PAINTED_ART.dunes.length]!
+    return drawPainted(g, plate, 0, 0, W, H, () => this.paintSky(g, dune), {
+      fit: 'cover',
+    })
+  }
+
+  private paintSky(g: CanvasRenderingContext2D, dune: number) {
     const d = DUNES[dune]!
     cachedLayer(g, `dune-digger-dash-bg-${dune}`, W, H, (layer) => {
       bandedGradient(layer, 0, 0, W, TILE * (SURFACE_ROW + 1), [...d.sky], 4)
@@ -1024,7 +1050,23 @@ class DuneDiggerDash implements ArcadeGameInstance {
     })
   }
 
-  private renderSand(g: CanvasRenderingContext2D, dune: number) {
+  private renderSand(
+    g: CanvasRenderingContext2D,
+    dune: number,
+    painted: boolean,
+  ) {
+    const d = DUNES[dune]!
+    if (painted) {
+      // The painted plate carries the sand; keep the surface line where the rows really start.
+      g.fillStyle = d.grass
+      g.fillRect(0, (SURFACE_ROW + 1) * TILE - 3, W, 3)
+      g.fillStyle = rgba(INK, 0.35)
+      g.fillRect(0, (SURFACE_ROW + 1) * TILE, W, 1)
+    } else this.paintSand(g, dune)
+    this.renderTunnels(g, dune)
+  }
+
+  private paintSand(g: CanvasRenderingContext2D, dune: number) {
     const d = DUNES[dune]!
     // The sand bands are cached; tunnels are cut out of them each frame.
     cachedLayer(g, `dune-digger-dash-sand-${dune}`, W, H, (layer) => {
@@ -1049,6 +1091,9 @@ class DuneDiggerDash implements ArcadeGameInstance {
       layer.fillStyle = d.grass
       layer.fillRect(0, (SURFACE_ROW + 1) * TILE - 3, W, 3)
     })
+  }
+
+  private renderTunnels(g: CanvasRenderingContext2D, dune: number) {
     const tunnel = mix(INK, DUNES[dune]!.sand[3], 0.35)
     for (let r = SURFACE_ROW + 1; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
@@ -1072,7 +1117,9 @@ class DuneDiggerDash implements ArcadeGameInstance {
       if (b.state === 'wobble')
         cx += Math.round(Math.sin(this.tick * 1.3) * 1.5)
       if (b.state !== 'fall') dropShadow(g, cx, cy + 7, 7, 1.5, 0.3)
-      drawSprite(g, ROCK, cx, cy, { anchor: 'center' })
+      drawPaintedSprite(g, PAINTED_ART.boulder, ROCK, cx, cy, {
+        anchor: 'center',
+      })
     }
   }
 
@@ -1107,10 +1154,14 @@ class DuneDiggerDash implements ArcadeGameInstance {
       const scale = s.stage >= 3 ? 3 : s.stage >= 1 ? 2 : 1
       dropShadow(g, s.x, s.y + 6, 5 * scale, 1.5, 0.25)
       const wobble = s.stage >= 3 ? Math.round(Math.sin(this.tick * 1.5)) : 0
-      drawSprite(g, frame, s.x + wobble, s.y - (scale - 1) * 2, {
-        anchor: 'center',
-        scale,
-      })
+      drawPaintedSprite(
+        g,
+        PAINTED_ART.sandSprite,
+        frame,
+        s.x + wobble,
+        s.y - (scale - 1) * 2,
+        { anchor: 'center', scale },
+      )
     }
   }
 
@@ -1119,7 +1170,7 @@ class DuneDiggerDash implements ArcadeGameInstance {
     if (this.invuln > 0 && Math.floor(this.tick / 3) % 2 === 0) return
     const sprite = Math.floor(this.stepAnim / 6) % 2 === 0 ? DIG_A : DIG_B
     dropShadow(g, this.x, this.y + 6, 6, 1.5)
-    drawSprite(g, sprite, this.x, this.y, {
+    drawPaintedSprite(g, PAINTED_ART.digger, sprite, this.x, this.y, {
       anchor: 'center',
       flipX: this.face.dx < 0,
     })
@@ -1142,7 +1193,9 @@ class DuneDiggerDash implements ArcadeGameInstance {
     })
     hudPanel(g, 164, 2, 48, 20, RAMPS.pink)
     for (let i = 0; i < Math.min(this.lives, 4); i++) {
-      drawSprite(g, DIG_A, 176 + i * 11, 20, { anchor: 'feet' })
+      drawPaintedSprite(g, PAINTED_ART.digger, DIG_A, 176 + i * 11, 20, {
+        anchor: 'feet',
+      })
     }
     drawText(g, 'LIVES', 169, 5, { color: RAMPS.pink[4] })
     hudPanel(g, 216, 2, 36, 20, RAMPS.gold)

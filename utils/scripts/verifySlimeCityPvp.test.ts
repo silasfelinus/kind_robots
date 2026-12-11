@@ -390,8 +390,8 @@ for (const path of [
 }
 assert.match(
   readFileSync('pages/play/slime-city-pvp.vue', 'utf8'),
-  /<SlimeCityPvpGame \/>/,
-  'the two-player board has a public /play route',
+  /<SlimeCityPvpGame :key="String\(\$route\.query\.duel \?\? ''\)" \/>/,
+  'the public two-player route remounts the board when the duel changes',
 )
 // Silas, 2026-11-11 PT: the private-duel admin tile "isn't admin locked and
 // shouldn't be there". The board is a player feature reached from VS; the old

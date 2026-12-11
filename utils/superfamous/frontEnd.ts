@@ -306,6 +306,9 @@ export type SfTextSize = (typeof SF_TEXT_SIZES)[number]
 export const SF_SKINS = ['marquee', 'midnight', 'emerald'] as const
 export type SfSkin = (typeof SF_SKINS)[number]
 
+export const SF_READING_PACES = ['instant', 'normal', 'slow'] as const
+export type SfReadingPace = (typeof SF_READING_PACES)[number]
+
 export interface SfSettings {
   music: number
   effects: number
@@ -313,6 +316,7 @@ export interface SfSettings {
   reducedMotion: boolean
   highContrast: boolean
   skin: SfSkin
+  readingPace: SfReadingPace
 }
 
 export const SF_DEFAULT_SETTINGS: SfSettings = {
@@ -322,6 +326,7 @@ export const SF_DEFAULT_SETTINGS: SfSettings = {
   reducedMotion: false,
   highContrast: false,
   skin: 'marquee',
+  readingPace: 'instant',
 }
 
 export const SF_TEXT_SCALE: Record<SfTextSize, number> = {
@@ -351,6 +356,9 @@ export function parseSfSettings(raw: string | null): SfSettings {
       skin: SF_SKINS.includes(data.skin as SfSkin)
         ? (data.skin as SfSkin)
         : SF_DEFAULT_SETTINGS.skin,
+      readingPace: SF_READING_PACES.includes(data.readingPace as SfReadingPace)
+        ? (data.readingPace as SfReadingPace)
+        : SF_DEFAULT_SETTINGS.readingPace,
     }
   } catch {
     return { ...SF_DEFAULT_SETTINGS }

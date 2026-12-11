@@ -138,8 +138,8 @@ const PAINTED_CLOUDS = [
   PAINTED.cloudRain,
   PAINTED.cloudDark,
 ] as const
-/** Painted sprites carry a margin round the subject; their box is this much wider than the pixel art. */
-const PAINTED_PAD = 1.4
+/** Painted sprites carry a wide margin round the subject (the delivered clouds fill ~55% of the frame); their box is this much wider than the pixel art so the subject matches it. */
+const PAINTED_PAD = 1.8
 const SPRITE = { sprite: true, fit: 'contain' } as const
 const PLAYER_Y = H - 34
 const PLAYER_HALF = 8

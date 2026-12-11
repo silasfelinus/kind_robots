@@ -439,7 +439,9 @@ const THE_LAST_GUEST: Act = {
   ],
   blocks: [
     { x: 400, w: 18, h: 16, look: 'crate' },
-    { x: 2000, y: 172, w: 190, h: 14, look: 'crate' },
+    // Leave a full jump approach after the low roof; overlapping its edge
+    // with the 36px pillar trapped Zuzu beneath the ceiling at x2175.
+    { x: 2000, y: 172, w: 130, h: 14, look: 'crate' },
     { x: 2180, w: 16, h: 36, look: 'pillar' },
     { x: 2660, w: 20, h: 18, look: 'stone' },
     { x: 3850, w: 28, h: 20, look: 'crate' },

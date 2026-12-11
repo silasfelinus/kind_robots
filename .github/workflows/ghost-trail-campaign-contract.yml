@@ -8,6 +8,7 @@ on:
       - 'utils/arcade/games/zuzuGhostTrail.ts'
       - 'utils/arcade/overworldGraph.ts'
       - 'utils/scripts/verifyZuzuGhostTrailCampaign.test.ts'
+      - 'utils/scripts/measureZuzuGhostTrailPacing.ts'
       - '.github/workflows/ghost-trail-campaign-contract.yml'
 
 permissions:
@@ -33,3 +34,5 @@ jobs:
           CYPRESS_INSTALL_BINARY: '0'
       - name: Ghost Trail campaign, Bell Road and migration
         run: npx tsx utils/scripts/verifyZuzuGhostTrailCampaign.test.ts
+      - name: Measure real-input campaign pacing and identify stalls
+        run: npx tsx utils/scripts/measureZuzuGhostTrailPacing.ts

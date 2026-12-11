@@ -32,3 +32,45 @@ import type { sfShowdownComics } from '~/utils/superfamous/showdownComics'
 
 defineProps<{ comics: ReturnType<typeof sfShowdownComics> }>()
 </script>
+
+<style scoped>
+@keyframes sf-comic-read {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+[data-sf-reading='normal'] [data-testid='superfamous-showdown-comic'] li {
+  animation: sf-comic-read 240ms ease-out both;
+}
+[data-sf-reading='slow'] [data-testid='superfamous-showdown-comic'] li {
+  animation: sf-comic-read 700ms ease-out both;
+}
+[data-sf-reading='normal']
+  [data-testid='superfamous-showdown-comic']
+  li:nth-child(2) {
+  animation-delay: 200ms;
+}
+[data-sf-reading='normal']
+  [data-testid='superfamous-showdown-comic']
+  li:nth-child(3) {
+  animation-delay: 400ms;
+}
+[data-sf-reading='slow']
+  [data-testid='superfamous-showdown-comic']
+  li:nth-child(2) {
+  animation-delay: 500ms;
+}
+[data-sf-reading='slow']
+  [data-testid='superfamous-showdown-comic']
+  li:nth-child(3) {
+  animation-delay: 1000ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-testid='superfamous-showdown-comic'] li {
+    animation: none !important;
+  }
+}
+</style>

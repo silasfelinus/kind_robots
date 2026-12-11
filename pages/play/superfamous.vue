@@ -5,6 +5,7 @@
     :style="{ fontSize: textScale + 'rem', fontFamily: profileFont }"
     :data-reduced-motion="store.settings.reducedMotion"
     :data-sf-skin="store.settings.skin"
+    :data-sf-reading="store.settings.readingPace"
     data-layout="console-fixed"
     data-testid="superfamous"
     aria-label="Superfamous"
@@ -27,6 +28,15 @@
           @click="chatOpen = !chatOpen"
         >
           {{ chatOpen ? 'Title' : 'The Last Call' }}
+        </button>
+        <button
+          v-if="store.screen === 'versus' || store.screen === 'legacy'"
+          type="button"
+          class="btn btn-ghost btn-xs"
+          aria-label="Game settings"
+          @click="store.open('settings')"
+        >
+          Settings
         </button>
         <button
           v-if="store.screen !== 'title'"

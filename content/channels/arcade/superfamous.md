@@ -6,7 +6,7 @@ label: Superfamous
 title: Superfamous
 subtitle: With great power comes great publicity
 summary: Bid, build a hero, steal the headline.
-description: 'A superhero celebrity board game. Launch a local Versus match against the CPU or friends on the same device, or explore the settings and achievement preview. The revised city board is in development.'
+description: 'A superhero celebrity board game. Compete for Renown in eight-round City Versus, challenge friends asynchronously, or build a three-act Legacy career.'
 icon: kind-icon:camera
 titleArt: /title-art/arcade-superfamous.webp
 image: /comet-city-academy/front/home-brawl-03.webp
@@ -16,55 +16,55 @@ tutorial:
   title: How to play Superfamous
   image: /comet-city-academy/front/tutorial.webp
   body: >-
-    Start a Versus match and fight for the headlines. Good or evil, everyone
-    wants Renown. This is an evolving prototype: the current local match
-    uses the original rotating opportunity board while the new fixed city
-    locations are being connected.
+    Good or evil, everyone wants Renown. Play the seven-location City board,
+    challenge friends online, or build a longer Legacy career.
   sections:
     - key: start
-      title: 1. Start a match
+      title: 1. Start or resume
       body: >-
-        Choose Versus, choose two to four seats, then choose how many are
-        human players on this device. The other seats are controlled by the
-        CPU. Deal the starting hands. Online challenges are not available yet.
+        Choose Versus, select two to four seats and the people on this device,
+        then choose Play / resume city board. Remaining seats are CPU rivals.
+        Choose Online challenges for friend invitations or open matches.
+        Legacy is a separate three-act career with branching choices.
     - key: identity
       title: 2. Become someone
       body: >-
-        Pick a power origin and an affinity from your dealt hand to discover
-        your character. Each character has different strengths. Each match
-        starts fresh; the old profile preview is not part of a match.
+        Choose a character from your private starting hand. Each has distinct
+        attributes and signature powers. Train to unlock later forms.
+        The forty-eight identities can also appear as supporting characters.
     - key: bid
       title: 3. Seal your bids
       body: >-
-        Split your Action Tokens across opportunities and commit Plot Armor
-        where you expect competition. Nobody sees your choices before all
-        players seal. Unspent tokens earn Credits in the current prototype.
+        Allocate Action Tokens to up to three city locations and commit Plot
+        Armor where you expect competition. Seal before seeing rival bids.
+        Eligible psychic powers may read a limited snapshot and adjust a bid.
     - key: showdown
       title: 4. Win the showdown
       body: >-
-        Unopposed opportunities are yours and return committed Plot Armor.
-        Competing bids use the relevant attribute, Action Tokens, Plot Armor
-        and a Clash die. The current board uses rotating opportunity cards;
-        the next version uses fixed city locations with capacity and threats.
+        Compete for ordinary rewards and clear threats. The location capacity,
+        attributes, tokens, armor and powers matter. Neglected threats can
+        occupy or destroy locations. Read the public three-beat showdown comics
+        after reveal.
     - key: rewards
       title: 5. Collect rewards and build your cast
       body: >-
-        Resolve encounter choices, earn Renown, improve attributes and
-        recruit NPCs into eligible roles. Heroic and ruthless actions affect
-        morality. Plot Armor helps in a future contest. The forthcoming city
-        board adds Last Call recovery, gadgets and private discoveries.
+        Resolve encounters, train, recruit eligible relationships and invest
+        Rizz at the three- and six-point tiers. Heroic or ruthless choices
+        affect alignment. Research gadgets and use Last Call to recover.
     - key: finale
       title: 6. Steal the headlines
       body: >-
-        Build your character across eight rounds. Contribute to stopping
-        the grand villain; if the villain prevails, the table loses.
-        Otherwise the highest Renown wins. Good and evil can both win.
+        At round eight the Grand Villain must be stopped. In new City games,
+        contribution to the finale fades over time; clear threats and foil
+        schemes to keep the public target within reach. Highest Renown wins
+        if the city survives. Legacy has its own escalating chapter rules.
     - key: settings
       title: 7. Make the game yours
       body: >-
-        Open Settings from the launcher to change sound, text size or reduced
-        motion preferences. Achievements currently shows the planned badge
-        catalogue, not earned progress.
+        Settings controls music, effects, text size, reading pace, motion,
+        contrast, table skins and the dashboard shortcut. Signed-in saves
+        synchronize through the shared save panel. Earn achievements, quests
+        and collectible career dossiers as you play.
 ---
 
-Launch a local Versus match from the illustrated Superfamous title screen.
+Play local or asynchronous City Versus, or begin a branching Legacy career.

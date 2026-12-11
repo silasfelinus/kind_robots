@@ -57,6 +57,7 @@ import {
   parseSfSettings,
   SF_DEFAULT_SETTINGS,
   SF_SKINS,
+  SF_READING_PACES,
   SF_MENU,
   SF_PLANS,
   SF_SOUND_PLAN,
@@ -331,6 +332,7 @@ assert.deepEqual(
       reducedMotion: true,
       highContrast: 'yes',
       skin: 'invalid',
+      readingPace: 'invalid',
     }),
   ),
   {
@@ -340,8 +342,14 @@ assert.deepEqual(
     reducedMotion: true,
     highContrast: false,
     skin: 'marquee',
+    readingPace: 'instant',
   },
 )
+for (const pace of SF_READING_PACES)
+  assert.equal(
+    parseSfSettings(JSON.stringify({ readingPace: pace })).readingPace,
+    pace,
+  )
 for (const skin of SF_SKINS)
   assert.equal(parseSfSettings(JSON.stringify({ skin })).skin, skin)
 assert.equal(new Set(Object.values(SF_LEGACY_ENDING_ART)).size, 4)
@@ -394,6 +402,13 @@ assert.ok(GAME_SAVES.superfamous)
 const playTab = fromRoot('content/channels/arcade/superfamous.md')
 assert.ok(playTab.includes('route: /play/superfamous'))
 assert.ok(!playTab.includes('navigation: false'))
+assert.ok(playTab.includes('Online challenges'))
+assert.ok(!playTab.includes('Online challenges are not available yet'))
+assert.ok(
+  fromRoot('components/superfamous/superfamous-settings.vue').includes(
+    'game-header-pin',
+  ),
+)
 const adminTab = fromRoot('content/channels/admin/superfamous.md')
 assert.ok(adminTab.includes('route: /admin/superfamous'))
 assert.ok(adminTab.includes('requiredRole: ADMIN'))

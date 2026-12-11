@@ -303,12 +303,16 @@ export const SF_SOUND_PLAN: SfSoundCue[] = [
 export const SF_TEXT_SIZES = ['small', 'medium', 'large'] as const
 export type SfTextSize = (typeof SF_TEXT_SIZES)[number]
 
+export const SF_SKINS = ['marquee', 'midnight', 'emerald'] as const
+export type SfSkin = (typeof SF_SKINS)[number]
+
 export interface SfSettings {
   music: number
   effects: number
   textSize: SfTextSize
   reducedMotion: boolean
   highContrast: boolean
+  skin: SfSkin
 }
 
 export const SF_DEFAULT_SETTINGS: SfSettings = {
@@ -317,6 +321,7 @@ export const SF_DEFAULT_SETTINGS: SfSettings = {
   textSize: 'medium',
   reducedMotion: false,
   highContrast: false,
+  skin: 'marquee',
 }
 
 export const SF_TEXT_SCALE: Record<SfTextSize, number> = {
@@ -343,6 +348,9 @@ export function parseSfSettings(raw: string | null): SfSettings {
         : SF_DEFAULT_SETTINGS.textSize,
       reducedMotion: data.reducedMotion === true,
       highContrast: data.highContrast === true,
+      skin: SF_SKINS.includes(data.skin as SfSkin)
+        ? (data.skin as SfSkin)
+        : SF_DEFAULT_SETTINGS.skin,
     }
   } catch {
     return { ...SF_DEFAULT_SETTINGS }

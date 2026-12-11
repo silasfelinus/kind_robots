@@ -44,6 +44,10 @@ export function readArtFacetSnapshots(payload: unknown): ArtFacetSnapshot[] {
       canonicalValue:
         typeof value.canonicalValue === 'string' ? value.canonicalValue : null,
       artPrompt: typeof value.artPrompt === 'string' ? value.artPrompt : null,
+      compactArtPrompt:
+        typeof value.compactArtPrompt === 'string'
+          ? value.compactArtPrompt
+          : null,
       imagePath: typeof value.imagePath === 'string' ? value.imagePath : null,
       cardPath: typeof value.cardPath === 'string' ? value.cardPath : null,
       heroPath: typeof value.heroPath === 'string' ? value.heroPath : null,
@@ -90,6 +94,7 @@ export async function resolveArtFacetSelection(options: {
       taxonomy: entry.taxonomy,
       canonicalValue: entry.canonicalValue,
       artPrompt: entry.artPrompt,
+      compactArtPrompt: entry.compactArtPrompt ?? null,
       imagePath: entry.imagePath,
     }
   })

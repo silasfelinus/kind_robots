@@ -29,6 +29,16 @@ Do not run an unapproved production backfill.
 The shared entity artwork manager exposes a collapsible reusable visual identity
 editor for supported records owned by the current user or an administrator,
 using the existing maturity preference and the dedicated store action. The
-server remains authoritative. Follow-up t-003: shared fixed/random reference
-resolution and total engine-aware budget; this change does not alter existing
-randomizer behavior.
+server remains authoritative.
+
+The generator's fixed Facet picker and random Facet/object pools now use the
+same compact reference clause resolver. Explicit compact identity wins; an
+eligible Facet's canonical value or object's label is the fallback. Long
+artPrompt fields are never used to expand a reference. Fixed Facet clauses
+share a conservative 480-character addon budget (including separators);
+random references share 240 for SD 1.5, 360 for other Comfy/SDXL lanes, or
+480 characters for other engines. These are conservative character budgets,
+not exact token counts. The user's base text and LoRA triggers remain intact.
+Existing ACL, maturity, ID and random pick provenance are retained.
+The fixed picker currently covers Facets; a fixed non-Facet object selector
+and its server-authorized provenance are still required by t-003.

@@ -50,6 +50,7 @@ export type FacetCatalogEntry = {
   flavorText: string | null
   examples: string | null
   artPrompt: string | null
+  compactArtPrompt?: string | null
   imagePath: string | null
   icon: string | null
   groupKey: string | null

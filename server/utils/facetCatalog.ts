@@ -1,5 +1,5 @@
 // /server/utils/facetCatalog.ts
-import type { FacetKind, Prisma } from '~/prisma/generated/prisma/client'
+import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '~/server/utils/prisma'
 import { viewablePackIds } from '~/server/utils/contentAccess'
 import { normalizeFacetLookupKey } from '~/utils/facetAliases'
@@ -48,6 +48,7 @@ export type FacetCatalogEntry = {
   flavorText: string | null
   examples: string | null
   artPrompt: string | null
+  compactArtPrompt?: string | null
   imagePath: string | null
   icon: string | null
   groupKey: string | null
@@ -73,6 +74,7 @@ const facetCatalogSelect = {
   flavorText: true,
   examples: true,
   artPrompt: true,
+  compactArtPrompt: true,
   imagePath: true,
   icon: true,
   userId: true,

@@ -21,6 +21,10 @@ import {
   generateStructuredPromptVariants,
 } from '~/server/utils/promptVariants'
 import { MAX_RANDOM_BATCH } from '~/utils/artRandomBatch'
+import {
+  compactArtReferenceAllowance,
+  compactArtReferenceBudget,
+} from '~/utils/compactArtPrompt'
 import type {
   ArtGeneratorEngine,
   CheckpointFamily,
@@ -114,7 +118,21 @@ export default defineEventHandler(async (event) => {
 
     const keys = extractPlaceholderKeys(basePrompt, { allowSingleBrace: true })
 
+    const occurrences =
+      basePrompt.match(/\{\{?\s*[a-zA-Z0-9_:-]+\s*\}\}?/g)?.length ?? 0
+    const referenceMaxChars = compactArtReferenceAllowance(
+      compactArtReferenceBudget(engine, checkpointFamily),
+      occurrences,
+    )
+    if (occurrences > 0 && referenceMaxChars < 8) {
+      throw createError({
+        statusCode: 400,
+        message: 'Too many random references for this prompt budget.',
+      })
+    }
+
     const pools = await buildArtRandomPools(keys, {
+      referenceMaxChars,
       engine,
       checkpointFamily,
       sources: parseSources(body?.sources),

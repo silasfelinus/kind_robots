@@ -11,7 +11,7 @@
 //   Facet     -- the canonical creative vocabulary, already randomizable via
 //                FacetProfile.isRandomizable. Text only.
 //   Object    -- Characters, Scenarios, Rewards, Dreams, Bots and Projects.
-//                Their persisted artPrompt is compacted into a visual clause.
+//                Their reusable compactArtPrompt or a short label becomes a visual clause.
 //
 // Resolution order for a bare `{style}` is LoRA, then Facet, then object: the
 // most specific pool that can answer wins, because a LoRA roll changes the
@@ -53,10 +53,11 @@ import type {
 import {
   ART_RANDOM_OBJECT_OPTIONS,
   ART_RANDOM_OBJECT_TYPES,
-  compactRandomArtPrompt,
   isArtRandomObjectType,
   type ArtRandomObjectType,
 } from '~/utils/artRandomOptions'
+
+import { compactArtReferenceClause } from '~/utils/compactArtPrompt'
 
 export type ArtRandomPoolSource = 'lora' | 'facet' | 'object'
 
@@ -85,6 +86,7 @@ export type ArtRandomPoolOptions = ArtRandomPoolViewer & {
   sources?: ArtRandomPoolSource[]
   /** Default LoRA strength for a rolled pick. */
   loraStrength?: number
+  referenceMaxChars?: number
 }
 
 export type ArtRandomPoolReport = {
@@ -311,7 +313,7 @@ async function loadObjectPool(
   let rows: Array<{
     id: number
     label: string
-    artPrompt: string | null
+    compactArtPrompt: string | null
     isMature: boolean
   }>
 
@@ -319,84 +321,114 @@ async function loadObjectPool(
     rows = (
       await prisma.character.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, name: true, artPrompt: true, isMature: true },
+        select: {
+          id: true,
+          name: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
     ).map((row) => ({
       id: row.id,
       label: row.name,
-      artPrompt: row.artPrompt,
+      compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
     }))
   } else if (source === 'scenario') {
     rows = (
       await prisma.scenario.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, title: true, artPrompt: true, isMature: true },
+        select: {
+          id: true,
+          title: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
     ).map((row) => ({
       id: row.id,
       label: row.title,
-      artPrompt: row.artPrompt,
+      compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
     }))
   } else if (source === 'reward') {
     rows = (
       await prisma.reward.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, name: true, artPrompt: true, isMature: true },
+        select: {
+          id: true,
+          name: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
     ).map((row) => ({
       id: row.id,
       label: row.name,
-      artPrompt: row.artPrompt,
+      compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
     }))
   } else if (source === 'dream') {
     rows = (
       await prisma.dream.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, title: true, artPrompt: true, isMature: true },
+        select: {
+          id: true,
+          title: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
     ).map((row) => ({
       id: row.id,
       label: row.title,
-      artPrompt: row.artPrompt,
+      compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
     }))
   } else if (source === 'bot') {
     rows = (
       await prisma.bot.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, name: true, artPrompt: true, isMature: true },
+        select: {
+          id: true,
+          name: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
     ).map((row) => ({
       id: row.id,
       label: row.name,
-      artPrompt: row.artPrompt,
+      compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
     }))
   } else {
     rows = (
       await prisma.project.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, title: true, artPrompt: true, isMature: true },
+        select: {
+          id: true,
+          title: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
     ).map((row) => ({
       id: row.id,
       label: row.title,
-      artPrompt: row.artPrompt,
+      compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
     }))
   }
@@ -405,7 +437,12 @@ async function loadObjectPool(
     .map((row) => {
       const label = row.label.trim()
       return {
-        value: compactRandomArtPrompt(label, row.artPrompt),
+        value: compactArtReferenceClause(
+          label,
+          row.compactArtPrompt,
+          null,
+          options.referenceMaxChars,
+        ),
         kind: source,
         sourceId: row.id,
         label,
@@ -521,9 +558,12 @@ export async function buildArtRandomPools(
       ? facets
           .filter((facet) => taxonomies.includes(facet.taxonomy))
           .map<VariantPick>((facet) => ({
-            value: facet.artPrompt?.trim()
-              ? compactRandomArtPrompt(facet.title, facet.artPrompt)
-              : (facet.canonicalValue || facet.title).trim(),
+            value: compactArtReferenceClause(
+              facet.title,
+              facet.compactArtPrompt,
+              facet.canonicalValue,
+              options.referenceMaxChars,
+            ),
             kind: 'facet',
             sourceId: facet.id,
             label: facet.title,

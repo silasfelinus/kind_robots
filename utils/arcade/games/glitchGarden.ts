@@ -100,10 +100,12 @@ import {
   TREE_SPRITE,
   WASP_SPRITES,
   drawHd,
+  drawHdPainted,
   drawLilyPad,
   drawMower,
   hdSprite,
 } from './glitchGardenArt'
+import { arcadeArt, drawPainted } from '../paintedArt'
 import {
   BOSSES,
   CAMPAIGN,
@@ -448,6 +450,25 @@ type Floater = { x: number; y: number; text: string; life: number }
 // --- 16-bit art (utils/arcade/snes.ts) -------------------------------------------
 
 const LAWN_TOP = HUD
+
+/**
+ * Painted art (conductor kr-arcade t-192, CABINET-PAINTED-B.yaml): three garden lawns and the
+ * mushroom lamp, the glitch-worm, beetle, moth and sprayer. Each draws where its code-drawn
+ * version would, which stays as the fallback (headless, loading, or missing).
+ */
+const PAINTED = {
+  lamp: arcadeArt('glitch-garden', 'lamp'),
+  wormHead: arcadeArt('glitch-garden', 'worm-head'),
+  wormSegment: arcadeArt('glitch-garden', 'worm-segment'),
+  beetle: arcadeArt('glitch-garden', 'beetle'),
+  moth: arcadeArt('glitch-garden', 'moth'),
+  sprayer: arcadeArt('glitch-garden', 'sprayer'),
+} as const
+const PAINTED_LAWNS: Readonly<Record<string, string>> = {
+  'kitchen-plot': arcadeArt('glitch-garden', 'lawn-kitchen'),
+  'orchard-rows': arcadeArt('glitch-garden', 'lawn-orchard'),
+  'sunflower-maze': arcadeArt('glitch-garden', 'lawn-sunflower'),
+}
 const BED_Y = HUD + BED_TOP * CELL
 
 /** The glitch-lamps' magenta, and the HUD's deep hedge green. */
@@ -4211,6 +4232,21 @@ class GlitchGarden implements ArcadeGameInstance {
       for (let x = 0; x < W; x += 12)
         bevel(k, x + 1, BED_Y - 1, 10, 3, look.edging, { depth: 1 })
     })
+    // A painted lawn covers the banded one; the cell-grid glitch dots and the edging stay on top.
+    const lawn = PAINTED_LAWNS[this.garden.id]
+    if (
+      lawn &&
+      drawPainted(g, lawn, 0, LAWN_TOP, W, BED_Y - 1 - LAWN_TOP, () => {}, {
+        fit: 'cover',
+      })
+    )
+      cachedLayer(g, `glitch-garden-lawn-dots-${this.garden.id}`, W, H, (k) => {
+        k.fillStyle = rgba(RAMPS.teal[3], 0.22)
+        for (let y = LAWN_TOP + CELL; y < BED_Y; y += CELL)
+          for (let x = CELL; x < W; x += CELL) k.fillRect(x, y, 1, 1)
+        for (let x = 0; x < W; x += 12)
+          bevel(k, x + 1, BED_Y - 1, 10, 3, look.edging, { depth: 1 })
+      })
   }
 
   /** After Mow-Bot parks it has mown the lawn into neat diagonal stripes. */
@@ -4875,7 +4911,12 @@ class GlitchGarden implements ArcadeGameInstance {
     const set = LAMP_SETS[WAVE_PALETTES.indexOf(pal)]!
     const sprite = (flicker ? set.flicker : set.lit)[hp]
     if (flicker) glow(g, x + 4, y + 3, 9, pal.lamp[3], 0.5)
-    if (sprite) drawHd(g, sprite, x + 0.5, y, top)
+    // The painted lamp shrinks as it is sprayed, the way the sprite's cap does.
+    if (sprite)
+      drawHdPainted(g, PAINTED.lamp, sprite, x + 0.5, y, {
+        ...top,
+        grow: 0.7 + (0.5 * hp) / LAMP_HP,
+      })
     if (ob.frosted) {
       g.fillStyle = rgba(RAMPS.sky[4], 0.65)
       g.fillRect(x, y, 8, 2)
@@ -4917,10 +4958,18 @@ class GlitchGarden implements ArcadeGameInstance {
       }
       if (k === 0) {
         glow(g, x + 4, y + 4, 10, RAMPS.pink[3], 0.35)
-        drawHd(g, HEAD_SPRITES[frame]!, x + 0.5, y - 0.5, {
-          anchor: 'topleft',
-          flipX: w.dx < 0,
-        })
+        drawHdPainted(
+          g,
+          PAINTED.wormHead,
+          HEAD_SPRITES[frame]!,
+          x + 0.5,
+          y - 0.5,
+          {
+            anchor: 'topleft',
+            flipX: w.dx < 0,
+            grow: 1.2,
+          },
+        )
         continue
       }
       const glitch = (k + Math.floor(this.tick / 4)) % 5 === 0
@@ -4934,20 +4983,27 @@ class GlitchGarden implements ArcadeGameInstance {
           alpha: 0.45,
         })
       }
-      drawHd(
-        g,
-        (glitch ? GLITCH_SPRITES : SEGMENT_SPRITES)[frame]!,
-        x + 0.5,
-        y,
-        { anchor: 'topleft' },
-      )
+      if (glitch)
+        drawHd(g, GLITCH_SPRITES[frame]!, x + 0.5, y, { anchor: 'topleft' })
+      else
+        drawHdPainted(
+          g,
+          PAINTED.wormSegment,
+          SEGMENT_SPRITES[frame]!,
+          x + 0.5,
+          y,
+          { anchor: 'topleft', grow: 1.15 },
+        )
     }
   }
 
   private renderBeetle(g: CanvasRenderingContext2D, b: Beetle) {
     const frame = Math.floor(this.tick / 4) % 2
     dropShadow(g, b.x + 1, b.y + 5, 6, 1.5, 0.45)
-    drawHd(g, BEETLE_SPRITES[frame]!, b.x, b.y, { flipX: b.vx < 0 })
+    drawHdPainted(g, PAINTED.beetle, BEETLE_SPRITES[frame]!, b.x, b.y, {
+      flipX: b.vx < 0,
+      grow: 1.25,
+    })
   }
 
   private renderSnail(g: CanvasRenderingContext2D, s: Snail) {
@@ -4962,8 +5018,11 @@ class GlitchGarden implements ArcadeGameInstance {
     // It flies above the garden: a shadow far below and to the side.
     dropShadow(g, m.x + 4, m.y + 8, 4, 1.5, 0.3)
     glow(g, m.x, m.y, 10, RAMPS.purple[3], 0.3)
-    const sprites = m.hp > 1 ? MOTH_SPRITES : MOTH_HURT_SPRITES
-    drawHd(g, sprites[frame]!, m.x, m.y)
+    if (m.hp > 1)
+      drawHdPainted(g, PAINTED.moth, MOTH_SPRITES[frame]!, m.x, m.y, {
+        grow: 1.3,
+      })
+    else drawHd(g, MOTH_HURT_SPRITES[frame]!, m.x, m.y)
   }
 
   private renderBeam(g: CanvasRenderingContext2D, beam: Beam) {
@@ -4995,7 +5054,9 @@ class GlitchGarden implements ArcadeGameInstance {
     dropShadow(g, x, y + 5, 6, 1.5, 0.45)
     glow(g, x, y - 5, 5, RAMPS.teal[3], 0.35)
     const frame = Math.floor(this.tick / 5) % 2
-    drawHd(g, SPRAYER_SPRITES[frame]!, x, y - 1)
+    drawHdPainted(g, PAINTED.sprayer, SPRAYER_SPRITES[frame]!, x, y - 1, {
+      grow: 1.3,
+    })
     if (this.playerCount === 2)
       drawText(g, String(player + 1), x, y + 8, {
         align: 'center',

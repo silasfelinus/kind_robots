@@ -18,6 +18,8 @@ import {
   rgba,
 } from '../snes'
 import type { PixelSprite, Ramp, SpriteDrawOptions } from '../snes'
+import { drawSpriteOrPainted } from '../paintedSpriteBox'
+import type { PaintedSpriteOptions } from '../paintedSpriteBox'
 
 /** The logical screen is this many times the garden's size: sprites carry twice the pixels. */
 export const DENSITY = 2
@@ -70,6 +72,24 @@ export function drawHd(
   g.save()
   g.scale(1 / DENSITY, 1 / DENSITY)
   drawSprite(g, sprite, x * DENSITY, y * DENSITY, options)
+  g.restore()
+}
+
+/**
+ * drawHd with painted art (conductor kr-arcade t-192): the painting at `src` fills the sprite's
+ * box, and the double-density sprite is the fallback (headless, loading, or missing).
+ */
+export function drawHdPainted(
+  g: CanvasRenderingContext2D,
+  src: string,
+  sprite: PixelSprite,
+  x: number,
+  y: number,
+  options: PaintedSpriteOptions = {},
+) {
+  g.save()
+  g.scale(1 / DENSITY, 1 / DENSITY)
+  drawSpriteOrPainted(g, src, sprite, x * DENSITY, y * DENSITY, options)
   g.restore()
 }
 

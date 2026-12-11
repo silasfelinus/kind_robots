@@ -1,0 +1,58 @@
+name: Checkmate Chaos Live Media Audit
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/checkmate-chaos-media-audit.yml'
+      - 'utils/scripts/auditCheckmateChaosMedia.ts'
+      - 'utils/checkmateChaos/artPaths.ts'
+      - 'utils/checkmateChaos/skinArt.ts'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/checkmate-chaos-media-audit.yml'
+      - 'utils/scripts/auditCheckmateChaosMedia.ts'
+      - 'utils/checkmateChaos/artPaths.ts'
+      - 'utils/checkmateChaos/skinArt.ts'
+      - 'server/api/checkmate-chaos/preview-art.get.ts'
+      - 'server/utils/checkmateChaosArtReceipts.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checkmate-chaos-media-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Verify safe media audit fixtures
+        run: npx --no-install tsx utils/scripts/auditCheckmateChaosMedia.ts --self-test
+      - name: Decode authenticated production artwork and reused atlases
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          CHAOS_MEDIA_REPORT: ${{ runner.temp }}/checkmate-chaos-media
+        run: npx --no-install tsx utils/scripts/auditCheckmateChaosMedia.ts
+      - name: Preserve dimensions and public atlas evidence
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkmate-chaos-media-evidence
+          path: ${{ runner.temp }}/checkmate-chaos-media/
+          if-no-files-found: warn
+          retention-days: 7

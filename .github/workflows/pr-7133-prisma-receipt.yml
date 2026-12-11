@@ -1,0 +1,34 @@
+name: PR 7133 Prisma generation receipt
+
+on:
+  push:
+    branches: [worker/serendipity-t019-f7c289]
+    paths: [.github/workflows/pr-7133-prisma-receipt.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install prisma generate
+        env:
+          DATABASE_URL: 'mysql://user:pass@127.0.0.1:3306/kindrobots'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-7133-generated-prisma
+          path: |
+            prisma/generated/prisma/internal/class.ts
+            prisma/generated/prisma/internal/prismaNamespace.ts
+            prisma/generated/prisma/internal/prismaNamespaceBrowser.ts
+            prisma/generated/prisma/models/Todo.ts
+          if-no-files-found: error

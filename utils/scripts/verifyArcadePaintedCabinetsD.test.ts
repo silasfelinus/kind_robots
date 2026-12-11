@@ -11,6 +11,7 @@ import { parse } from 'yaml'
 import { arcadeArt } from '../arcade/paintedArt'
 import { BATTERY_MAZE_PAINTED } from '../arcade/games/batteryMaze'
 import { BRICK_BLOOM_PAINTED } from '../arcade/games/brickBloom'
+import { BURROW_BUDDY_PAINTED } from '../arcade/games/burrowBuddy'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -52,6 +53,20 @@ const CABINETS: Cabinet[] = [
       'snail',
       'bumblebee',
       'golden-seed',
+    ],
+  },
+  {
+    slug: 'burrow-buddy',
+    manifest: BURROW_BUDDY_PAINTED,
+    sources: ['games/burrowBuddy.ts', 'burrowBuddy'],
+    names: [
+      'soil-spring',
+      'soil-autumn',
+      'soil-winter',
+      'buddy',
+      'grub',
+      'beetle',
+      'turnip',
     ],
   },
 ]

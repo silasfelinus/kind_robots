@@ -445,6 +445,7 @@ type Platform = {
     | 'ghost'
     | 'cart'
     | 'float'
+    | 'cable'
   x: number
   y: number
   w: number
@@ -454,6 +455,38 @@ type Platform = {
   phase?: number
   dx: number
   dy: number
+  /** A Ropeway Home cable car's run between its lower and upper stations. */
+  cable?: CableCarRun
+}
+
+/** A cable car's run, in pixels: it shuttles between two docks. */
+type CableCarRun = {
+  fromX: number
+  fromY: number
+  toX: number
+  toY: number
+  travel: number
+  dwell: number
+  phase: number
+}
+
+/**
+ * Where a cable car is along its run at tick `t`, from 0 (lower dock) to 1
+ * (upper dock). It waits `dwell` ticks at each dock and eases between them,
+ * so a rider always sees it slow before it stops.
+ */
+export function cableCarFraction(
+  t: number,
+  travel: number,
+  dwell: number,
+): number {
+  const cycle = 2 * (travel + dwell)
+  const at = ((t % cycle) + cycle) % cycle
+  const ease = (k: number) => k * k * (3 - 2 * k)
+  if (at < dwell) return 0
+  if (at < dwell + travel) return ease((at - dwell) / travel)
+  if (at < 2 * dwell + travel) return 1
+  return 1 - ease((at - 2 * dwell - travel) / travel)
 }
 
 /** A Windfall Ridge orchard cart and the state of its ride. */
@@ -2730,6 +2763,7 @@ export class PlumberRun implements ArcadeGameInstance {
     })
     this.raftRide = this.raftRides[0] ?? null
     this.loadParadeFloats(def)
+    this.loadCableCars(def)
     this.foes = []
     this.loadParadeGolems(def)
     this.heldRoller = null
@@ -3759,6 +3793,37 @@ export class PlumberRun implements ArcadeGameInstance {
         row >= zone.top &&
         row <= zone.bottom,
     )
+  }
+
+  /**
+   * Ropeway Home's cable cars: each deck shuttles on its own schedule between
+   * a lower and an upper dock, carrying her up the cliff of hanging homes.
+   */
+  private loadCableCars(def: StageDef) {
+    for (const car of def.cableCars ?? []) {
+      const x = car.from.col * TILE
+      const y = car.from.row * TILE
+      this.platforms.push({
+        kind: 'cable',
+        x,
+        y,
+        w: TILE * 3,
+        baseX: x,
+        baseY: y,
+        sign: 0,
+        dx: 0,
+        dy: 0,
+        cable: {
+          fromX: x,
+          fromY: y,
+          toX: car.to.col * TILE,
+          toY: car.to.row * TILE,
+          travel: car.travel,
+          dwell: car.dwell,
+          phase: car.phase ?? 0,
+        },
+      })
+    }
   }
 
   /**
@@ -10662,6 +10727,14 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
+    if (p.cable) {
+      const run = p.cable
+      const f = cableCarFraction(t + run.phase, run.travel, run.dwell)
+      return {
+        x: run.fromX + (run.toX - run.fromX) * f,
+        y: run.fromY + (run.toY - run.fromY) * f,
+      }
+    }
     if (p.kind === 'gondola' && this.clockWheel) {
       const wheel = this.clockWheel
       const angle = Math.PI * 2 * (t / wheel.period + p.sign / wheel.count)
@@ -13883,6 +13956,47 @@ export class PlumberRun implements ArcadeGameInstance {
     g.restore()
   }
 
+  /**
+   * A cable car: a painted cabin hung from a pulley on its haul rope. She
+   * rides on its flat roof, so the roof is the deck. Canvas-drawn until the
+   * original Ropeway Home art is delivered.
+   */
+  private renderCableCar(g: CanvasRenderingContext2D, p: Platform) {
+    const run = p.cable
+    if (!run) return
+    const rope = 30
+    const half = p.w / 2
+    g.strokeStyle = '#3c3430'
+    g.lineWidth = 2
+    g.beginPath()
+    g.moveTo(run.fromX + half, run.fromY - rope)
+    g.lineTo(run.toX + half, run.toY - rope)
+    g.stroke()
+    for (const [x, y] of [
+      [run.fromX, run.fromY],
+      [run.toX, run.toY],
+    ] as const) {
+      g.fillStyle = '#5b4636'
+      g.fillRect(x + half - 6, y - rope - 6, 12, 8)
+    }
+    const cx = p.x + half
+    g.fillStyle = '#c9a35f'
+    g.beginPath()
+    g.arc(cx, p.y - rope, 4, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = '#5b4636'
+    g.fillRect(cx - 1, p.y - rope, 2, rope)
+    // The roof she stands on, then the cabin hanging beneath it.
+    g.fillStyle = '#d9604a'
+    g.fillRect(p.x, p.y, p.w, 5)
+    g.fillStyle = '#f0d9a8'
+    g.fillRect(p.x + 3, p.y + 5, p.w - 6, 17)
+    g.fillStyle = '#7fb8c9'
+    for (let k = 0; k < 3; k++) g.fillRect(p.x + 7 + k * 13, p.y + 9, 9, 7)
+    g.fillStyle = '#d9604a'
+    g.fillRect(p.x + 3, p.y + 21, p.w - 6, 3)
+  }
+
   private renderThings(g: CanvasRenderingContext2D) {
     const t = this.tick
     this.renderOrchardTrack(g)
@@ -13916,6 +14030,10 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fill()
     }
     for (const p of this.platforms) {
+      if (p.kind === 'cable') {
+        this.renderCableCar(g, p)
+        continue
+      }
       if (p.kind === 'gondola') {
         g.fillStyle = '#75485b'
         g.fillRect(p.x, p.y, p.w, 10)

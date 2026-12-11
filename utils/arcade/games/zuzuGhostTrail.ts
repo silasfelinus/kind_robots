@@ -416,6 +416,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private invuln = 0
   private throwCooldown = 0
   private throwPose = 0
+  private pilotHotelRetreat = false
   private walkPhase = 0
   private underwater = 0
   private checkpoint = 40
@@ -800,6 +801,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.onGround = true
     this.riding = null
     this.facing = 1
+    this.pilotHotelRetreat = false
     this.poncho = true
     this.invuln = INVULN_TICKS
     this.lunge = 0
@@ -2239,7 +2241,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       (this.weapon !== 'katana' || crate.x - this.x < 40)
     )
       frame.pressed.a = true
-    if (this.pilotTerrain(frame)) return frame
+    if (this.pilotHotelKey(frame) || this.pilotTerrain(frame)) return frame
     held.right = true
     if (this.onGround) {
       // Take off close to the edge so the jump clears the whole pit.
@@ -2285,6 +2287,66 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         held.up = true
     }
     return frame
+  }
+
+  /**
+   * The hotel key is on a staircase of one-way balconies, not the street.
+   * The pilot must actually climb them and recover from a missed approach.
+   * This only produces ordinary input; the player physics collect the key.
+   */
+  private pilotHotelKey(frame: InputFrame): boolean {
+    if (this.act.id !== 's1a3' || !this.onGround) return false
+    const key = this.act.secrets.find((s) => s.id === this.act.exitRelic)
+    if (!key || this.foundSecrets.has(key.id)) return false
+    const start = 780
+    const held = frame.held
+    if (this.x < start - 40 && !this.pilotHotelRetreat) return false
+
+    // Missed the first balcony, or respawned under the key: approach again
+    // from the street, rather than pushing forever against the sealed gate.
+    if (
+      (this.x > 940 && this.y > 180) ||
+      (this.x > key.x + 12 && this.y > key.y + 26)
+    )
+      this.pilotHotelRetreat = true
+    if (this.pilotHotelRetreat) {
+      if (this.x <= start) this.pilotHotelRetreat = false
+      else {
+        const left = this.planJump(-1)
+        const edge = this.floorAt(this.x - 12, this.y - 1) === null
+        const wall = this.act.blocks.some(
+          (b) =>
+            b.x + b.w <= this.x &&
+            this.x - (b.x + b.w) < 20 &&
+            blockTop(b, GROUND_Y) < this.y - 1 &&
+            (b.y === undefined || b.y + b.h > this.y - BODY_H),
+        )
+        held.left = true
+        held.right = false
+        if ((edge || wall) && left) frame.pressed.up = true
+        else if (edge) held.left = false
+        return true
+      }
+    }
+
+    // At key height, stay on the balcony until actual overlap collects it.
+    if (Math.abs(this.y - 14 - key.y) < 13) {
+      held.right = this.x < key.x
+      held.left = this.x > key.x
+      return true
+    }
+    const landing = this.planJump()
+    if (
+      landing &&
+      landing.y < this.y - 8 &&
+      landing.x <= key.x + 10
+    ) {
+      held.right = true
+      held.left = false
+      frame.pressed.up = true
+      return true
+    }
+    return false
   }
 
   /** Timed fire the pilot walks through on its cool beat: roofed over or too wide to hop. */
@@ -2420,7 +2482,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   }
 
   /** Where a running jump right from here would land (static ground, movers in time, updrafts). */
-  private planJump(): { x: number; y: number; mover: number | null } | null {
+  private planJump(
+    direction: 1 | -1 = 1,
+  ): { x: number; y: number; mover: number | null } | null {
     const water = this.waterY()
     const wading = water !== null && this.y > water + 6
     let x = this.x
@@ -2432,7 +2496,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       for (const u of this.act.updrafts ?? [])
         if (x > u.x && x < u.x + u.w && y > u.top)
           vy = Math.max(-3.4, vy - u.lift)
-      let nx = x + JUMP_VX
+      let nx = x + direction * JUMP_VX
       for (const b of this.act.blocks) {
         const top = blockTop(b, GROUND_Y)
         const bottom = b.y !== undefined ? top + b.h : GROUND_Y + 40

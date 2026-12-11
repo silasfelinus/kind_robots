@@ -78,6 +78,25 @@ const stores = {
           channels.find((channel) => channel.channelKey === channelKey)?.tabs.find((tab) => tab.key === tabKey) ?? null,
       }
     }`,
+  zuzuShowdownStore: `
+    import { reactive } from 'vue'
+    import { DEFAULT_FIGHTERS } from '@/utils/zuzuShowdown/fighters'
+    export function useZuzuShowdownStore() {
+      return window.__showdownStore ||= reactive({
+        fighters: [...DEFAULT_FIGHTERS], mode: 'cpu', cpuLevel: 'normal',
+        renderStyle: 'hd', muted: true, crt: false, reducedMotion: false,
+        easySpecials: false, showBoxes: false, dummy: 'stand',
+        infiniteMeter: true, infiniteHealth: true, reset: { count: 0, place: 'center' },
+        loadPreferences() {}, syncPreferences() {}, stopPreferences() {},
+        resetPositions() {}, setFighter(side, slug) { this.fighters[side] = slug },
+      })
+    }
+  `,
+  achievementStore: `
+    export function useAchievementStore() {
+      return { rewardAchievementByCode: async () => {} }
+    }
+  `,
   tutorialStore: `
     export function useTutorialStore() {
       return { activeChannel: null, close() {}, maybeAutoOpen() {}, setShowForChannel() {}, shouldAutoShow: () => false }
@@ -97,10 +116,11 @@ const realStoreNeighbours = {
   }`,
 }
 
-const entryFor = (realStore) => `
+const entryFor = (realStore, showdown) => `
 import { createApp, h, Suspense } from 'vue'
 ${realStore ? "import { createPinia } from 'pinia'" : ''}
 import ArcadeCabinet from '@/components/arcade/arcade-cabinet.vue'
+${showdown ? "import ShowdownStage from '@/components/zuzu-showdown/zuzu-showdown-stage.vue'" : ''}
 import TutorialFlyer from '@/components/navigation/tutorial-flyer.vue'
 const app = createApp({
   render: () => h('main', { id: 'deck' }, [
@@ -115,7 +135,7 @@ const app = createApp({
           ? { height: window.__containedHeight + 'px', display: 'flex', flexDirection: 'column' }
           : null,
       },
-      [h(ArcadeCabinet, { slug: window.__slug, contained: Boolean(window.__containedHeight) })],
+      [${showdown ? "window.__slug === 'zuzu-showdown' ? h(ShowdownStage) : " : ''}h(ArcadeCabinet, { slug: window.__slug, contained: Boolean(window.__containedHeight) })],
     ),
   ]),
 })
@@ -187,7 +207,10 @@ const exposed = [
  * Bundle the fixture once: the page script and the components' compiled styles. `realArcadeStore`
  * uses stores/arcadeStore.ts itself (with Pinia) instead of the in-memory stand-in.
  */
-export async function bundleCabinetFixture({ realArcadeStore = false } = {}) {
+export async function bundleCabinetFixture({
+  realArcadeStore = false,
+  showdown = false,
+} = {}) {
   const styles = []
   let scopeCounter = 0
   const stubbed = [
@@ -196,12 +219,13 @@ export async function bundleCabinetFixture({ realArcadeStore = false } = {}) {
     'channelContentStore',
     'tutorialStore',
     'supportStore',
+    ...(showdown ? ['zuzuShowdownStore', 'achievementStore'] : []),
   ]
   const plugin = {
     name: 'arcade-cabinet-fixture',
     setup(builder) {
       builder.onResolve(
-        { filter: new RegExp(`^@/stores/(${stubbed.join('|')})$`) },
+        { filter: new RegExp(`^[@~]/stores/(${stubbed.join('|')})$`) },
         ({ path: name }) => ({
           path: name.split('/').pop(),
           namespace: 'store-stub',
@@ -343,9 +367,14 @@ export async function bundleCabinetFixture({ realArcadeStore = false } = {}) {
         })
       }
       builder.onLoad({ filter: /\.vue$/ }, ({ path: file }) => {
-        const { descriptor } = parse(readFileSync(file, 'utf8'), {
-          filename: file,
-        })
+        let source = readFileSync(file, 'utf8')
+        if (showdown && file.endsWith('zuzu-showdown-stage.vue')) {
+          source = source.replace(
+            'onMounted(() => {',
+            'onMounted(() => {\n  window.__showdownSnapshot = () => ({ phase: phase.value, frame: match.frame, picked: [...select.picked] })',
+          )
+        }
+        const { descriptor } = parse(source, { filename: file })
         const id = `f${scopeCounter++}`
         const scoped = descriptor.styles.some((style) => style.scoped)
         for (const style of descriptor.styles) {
@@ -377,7 +406,7 @@ export async function bundleCabinetFixture({ realArcadeStore = false } = {}) {
   }
   const bundled = await build({
     stdin: {
-      contents: entryFor(realArcadeStore),
+      contents: entryFor(realArcadeStore, showdown),
       resolveDir: root,
       loader: 'ts',
     },

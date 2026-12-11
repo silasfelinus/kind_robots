@@ -1514,8 +1514,8 @@ onBeforeUnmount(() => {
 
 .showdown-dpad {
   position: relative;
-  width: 8.5rem;
-  height: 8.5rem;
+  width: clamp(5rem, 30vw, 8.5rem);
+  height: clamp(5rem, 30vw, 8.5rem);
   flex-shrink: 0;
   border-radius: 9999px;
   background: rgb(255 255 255 / 0.08);
@@ -1533,13 +1533,13 @@ onBeforeUnmount(() => {
 
 .showdown-buttons {
   display: grid;
-  grid-template-columns: repeat(3, 3.4rem);
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, clamp(2.6rem, 12vw, 3.4rem));
+  gap: clamp(0.25rem, 1vw, 0.5rem);
 }
 
 .showdown-button {
-  width: 3.4rem;
-  height: 3.4rem;
+  width: clamp(2.6rem, 12vw, 3.4rem);
+  height: clamp(2.6rem, 12vw, 3.4rem);
   border-radius: 9999px;
   font-weight: 800;
   font-size: 0.85rem;

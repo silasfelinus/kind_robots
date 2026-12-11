@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'components/arcade/**'
+      - 'components/zuzu-showdown/**'
+      - 'utils/zuzuShowdown/**'
       - 'utils/arcade/**'
       - 'utils/scripts/arcadeCabinetFixture.mjs'
       - 'utils/scripts/verifyArcadeViewport.browser.test.mjs'

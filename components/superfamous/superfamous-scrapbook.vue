@@ -35,7 +35,11 @@
           <img
             v-if="ending.art"
             :src="ending.art"
-            :alt="collection.endings.includes(id) ? ending.title : 'Undiscovered ending'"
+            :alt="
+              collection.endings.includes(id)
+                ? ending.title
+                : 'Undiscovered ending'
+            "
             :class="{ 'brightness-0': !collection.endings.includes(id) }"
             class="aspect-[3/2] w-full rounded bg-base-300 object-cover"
           />

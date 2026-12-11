@@ -1192,7 +1192,10 @@ assert.deepEqual(
   collection,
 )
 assert.ok(gameSaveBySlug('superfamous')?.keys.includes(SF_SCRAPBOOK_KEY))
-assert.equal(new Set(Object.values(SF_SCRAPBOOK_ENDINGS).map((entry) => entry.art)).size, 5)
+assert.equal(
+  new Set(Object.values(SF_SCRAPBOOK_ENDINGS).map((entry) => entry.art)).size,
+  5,
+)
 assert.ok(Object.values(SF_SCRAPBOOK_ENDINGS).every((entry) => entry.art))
 const migrated = sfReadCollection(JSON.stringify(collection))
 assert.ok(migrated.characters.includes(collected.identity))
@@ -1210,7 +1213,15 @@ assert.ok(!discoveries.pages.some((page) => page.id === collected.id))
 assert.ok(discoveries.endings.includes('city-lost'))
 assert.deepEqual(sfReadCollection(JSON.stringify(discoveries)), discoveries)
 assert.deepEqual(sfCollectPage(discoveries, discoveries.pages[0]!), discoveries)
-assert.deepEqual(sfReadCollection({ version: 2, characters: ['unknown'], endings: ['unknown'], pages: [] }).characters, [])
+assert.deepEqual(
+  sfReadCollection({
+    version: 2,
+    characters: ['unknown'],
+    endings: ['unknown'],
+    pages: [],
+  }).characters,
+  [],
+)
 console.log(
   'Superfamous scrapbook: outcome, deduplication, validation and save registration OK',
 )

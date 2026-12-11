@@ -27,7 +27,10 @@ export const SF_SCRAPBOOK_ENDINGS = {
     title: 'City saved',
     art: promArt('endings/the-shield-changes-hands'),
   },
-  'city-lost': { title: 'The city falls', art: SF_LEGACY_ENDING_ART['city-lost'] },
+  'city-lost': {
+    title: 'The city falls',
+    art: SF_LEGACY_ENDING_ART['city-lost'],
+  },
   'hero-icon': { title: 'Heroic icon', art: SF_LEGACY_ENDING_ART['hero-icon'] },
   'villain-icon': {
     title: 'Infamous icon',
@@ -203,9 +206,14 @@ export function sfReadCollection(raw: unknown): SfScrapbook {
   return {
     version: 2,
     pages,
-    characters: [...new Set([...characters, ...pages.flatMap(sfPageCharacters)])],
+    characters: [
+      ...new Set([...characters, ...pages.flatMap(sfPageCharacters)]),
+    ],
     endings: [
-      ...new Set([...foundEndings, ...pages.map((page) => page.ending).filter(validEnding)]),
+      ...new Set([
+        ...foundEndings,
+        ...pages.map((page) => page.ending).filter(validEnding),
+      ]),
     ],
   }
 }

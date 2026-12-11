@@ -343,8 +343,8 @@ function receipt(run: SfLegacyRun): SfLegacyReceipt {
     morality: player.morality,
     ...sfLegacyChapterStory(run),
     castIds: [
-      ...Object.values(run.game.match.cast.roles[0] ?? {}).flatMap(
-        (role) => (role ? [role.npc] : []),
+      ...Object.values(run.game.match.cast.roles[0] ?? {}).flatMap((role) =>
+        role ? [role.npc] : [],
       ),
       ...(run.team ? [run.team.npc] : []),
     ],

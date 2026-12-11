@@ -29,6 +29,11 @@ import {
 import { RADIO_SEEDS } from '../slimeCity/radio/seeds'
 import { RADIO_VOICES } from '../slimeCity/radio/voices'
 import {
+  createMemoryStorage,
+  installMemoryStorageFallback,
+  storageBlocked,
+} from '../memoryStorage'
+import {
   missingRadioStudioSeeds,
   RADIO_STUDIO_SEEDS_BY_FAMILY,
 } from '../kindRadio/seeds'
@@ -1087,6 +1092,56 @@ const deliveryWorkflow = readFileSync(
 assert.ok(deliveryWorkflow.includes('auditKindRadioDelivery.mjs --all'))
 const jobHeader = deliveryWorkflow.split('    steps:')[0] ?? ''
 assert.ok(!jobHeader.includes('runner.temp'), 'runner context is step-only')
+
+// t-017 storage disabled: a browser that blocks site storage throws on the
+// mere read of window.localStorage. The first client plugin shadows blocked
+// storage with an in-memory one so start-up (PWA plugin, user helpers, the
+// radio's remembered station) never reaches the 500 page.
+{
+  const blocked = {}
+  for (const name of ['localStorage', 'sessionStorage'])
+    Object.defineProperty(blocked, name, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        throw new Error('SecurityError: storage blocked')
+      },
+    })
+  assert.equal(storageBlocked(blocked, 'localStorage'), true)
+  assert.deepEqual(installMemoryStorageFallback(blocked), [
+    'localStorage',
+    'sessionStorage',
+  ])
+  const local = (blocked as { localStorage: Storage }).localStorage
+  local.setItem('kind-radio', '{"pinned":"kslm"}')
+  assert.equal(local.getItem('kind-radio'), '{"pinned":"kslm"}')
+  assert.equal(local.length, 1)
+  assert.equal(local.key(0), 'kind-radio')
+  local.removeItem('kind-radio')
+  assert.equal(local.getItem('kind-radio'), null)
+  assert.equal(storageBlocked(blocked, 'localStorage'), false)
+
+  const working = createMemoryStorage()
+  const readable = { localStorage: working, sessionStorage: working }
+  assert.deepEqual(installMemoryStorageFallback(readable), [])
+  assert.equal(readable.localStorage, working, 'readable storage untouched')
+
+  const refusing = {
+    localStorage: {
+      getItem() {
+        throw new Error('SecurityError')
+      },
+    },
+  }
+  assert.equal(storageBlocked(refusing, 'localStorage'), true)
+
+  const plugin = readFileSync(
+    new URL('../../plugins/00.storage-fallback.client.ts', import.meta.url),
+    'utf8',
+  )
+  assert.match(plugin, /enforce: 'pre'/, 'runs before the PWA plugin')
+  assert.match(plugin, /installMemoryStorageFallback\(window\)/)
+}
 
 execFileSync(
   process.execPath,

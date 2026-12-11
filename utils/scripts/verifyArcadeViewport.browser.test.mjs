@@ -50,7 +50,7 @@ const dprs = [1, 2, 3]
 const shots = process.env.ARCADE_VIEWPORT_SHOTS
 if (shots) mkdirSync(shots, { recursive: true })
 
-const fixture = await bundleCabinetFixture()
+const fixture = await bundleCabinetFixture({ showdown: true })
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
   args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'],
@@ -311,7 +311,85 @@ async function verifyGhostRotation(page, dpr) {
   }
 }
 
+// Actual standalone fighter stage, not a substitute canvas. Follow the normal
+// title/select/VS path and exercise pause/resume after live rotation.
+async function verifyShowdown(dpr) {
+  const { page, context, errors } = await openCabinet(browser, fixture, {
+    slug: 'zuzu-showdown',
+    width: 360,
+    height: 640,
+    touch: true,
+    dpr,
+  })
+  try {
+    const snapshot = () => page.evaluate(() => window.__showdownSnapshot())
+    const press = async (key) => {
+      await page.keyboard.down(key)
+      await page.waitForTimeout(80)
+      await page.keyboard.up(key)
+      await page.waitForTimeout(80)
+    }
+    await page.waitForFunction(() => window.__showdownSnapshot)
+    await press('Enter')
+    await page.waitForFunction(() => window.__showdownSnapshot().phase === 'select')
+    await press('KeyU')
+    await page.waitForFunction(() => window.__showdownSnapshot().picked[0])
+    await press('KeyU')
+    await page.waitForFunction(() => window.__showdownSnapshot().phase === 'vs')
+    await page.waitForSelector('.showdown-stage--locked', { timeout: 20000 })
+    for (const viewport of [
+      { width: 360, height: 640 },
+      { width: 844, height: 390 },
+      // Narrow layout also covers a 200%-zoom-equivalent CSS viewport.
+      { width: 320, height: 568 },
+      { width: 768, height: 1024 },
+    ]) {
+      const before = await snapshot()
+      await page.setViewportSize(viewport)
+      await page.waitForFunction(
+        ({ width, height, frame }) => {
+          const canvas = document.querySelector('.showdown-canvas')
+          const controls = [...document.querySelectorAll('.showdown-dpad, .showdown-button')]
+          const fits = (node) => {
+            const r = node.getBoundingClientRect()
+            return r.width > 0 && r.height > 0 &&
+              r.left >= -1 && r.top >= -1 &&
+              r.right <= width + 1 && r.bottom <= height + 1
+          }
+          const state = window.__showdownSnapshot()
+          return canvas && fits(canvas) && controls.length === 8 &&
+            controls.every(fits) &&
+            canvas.width * canvas.height <= 3240000 &&
+            document.documentElement.scrollWidth <= innerWidth + 1 &&
+            state.phase === 'fight' && state.frame > frame
+        },
+        { ...viewport, frame: before.frame },
+      )
+      await press('Enter')
+      await page.waitForFunction(() => window.__showdownSnapshot().phase === 'paused')
+      const paused = await snapshot()
+      await page.waitForTimeout(100)
+      assert.equal((await snapshot()).frame, paused.frame)
+      await press('Enter')
+      await page.waitForFunction(
+        (frame) => window.__showdownSnapshot().phase === 'fight' &&
+          window.__showdownSnapshot().frame > frame,
+        paused.frame,
+      )
+      if (shots)
+        await page.screenshot({
+          path: path.join(shots, `showdown-${viewport.width}x${viewport.height}-dpr${dpr}.png`),
+        })
+      console.log(`Showdown live viewport ${viewport.width}x${viewport.height} DPR${dpr} passed`)
+    }
+    assert.deepEqual(errors, [], 'Showdown has no uncaught browser exceptions')
+  } finally {
+    await context.close()
+  }
+}
+
 try {
+  for (const dpr of dprs) await verifyShowdown(dpr)
   for (const testCase of cases) {
     for (const dpr of dprs) {
       const { page, context, errors } = await openCabinet(browser, fixture, {

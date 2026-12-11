@@ -125,7 +125,11 @@ try {
   await browser.close()
   await writeFile(
     output + '/media-report.json',
-    JSON.stringify({ origin, checkedAt: new Date().toISOString(), results }, null, 2),
+    JSON.stringify(
+      { origin, checkedAt: new Date().toISOString(), results },
+      null,
+      2,
+    ),
   )
 }
 assert.equal(results.filter((row) => row.kind).length, stations.length * 2)
@@ -133,4 +137,7 @@ assert.equal(
   results.filter((row) => row.art).length,
   Object.keys(KIND_RADIO_ART_JOBS).length,
 )
-assert.ok(results.every((row) => row.ok), 'Public media playback or art failed')
+assert.ok(
+  results.every((row) => row.ok),
+  'Public media playback or art failed',
+)

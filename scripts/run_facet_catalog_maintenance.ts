@@ -163,9 +163,7 @@ async function runStep(step: Step, abortSignal: AbortSignal): Promise<void> {
         reject(
           new Error(
             `${step.label} exited with ${
-              exitSignal
-                ? `signal ${exitSignal}`
-                : `code ${code ?? 'unknown'}`
+              exitSignal ? `signal ${exitSignal}` : `code ${code ?? 'unknown'}`
             }`,
           ),
         )
@@ -292,11 +290,7 @@ async function main(): Promise<void> {
       )
     }
 
-    await runSerializedFacetMaintenanceSteps(
-      steps,
-      runStep,
-      lockGuard.signal,
-    )
+    await runSerializedFacetMaintenanceSteps(steps, runStep, lockGuard.signal)
   } finally {
     maintenanceActive = false
     if (keepAlive) clearInterval(keepAlive)

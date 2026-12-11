@@ -33,7 +33,7 @@ export const CONTENDER_SEEDS = [
     generator: 'claude-api',
     description:
       'The AI_Networker Conductor stack using Claude through the Anthropic API.',
-    isActive: true
+    isActive: true,
   },
   {
     slug: 'portos-agent',
@@ -44,7 +44,7 @@ export const CONTENDER_SEEDS = [
     generator: 'portos-agent',
     description:
       'The Port0s agent stack, registered as a first-class external challenge contender.',
-    isActive: true
+    isActive: true,
   },
   {
     slug: 'claude-fable',
@@ -53,9 +53,8 @@ export const CONTENDER_SEEDS = [
     provider: 'anthropic',
     model: 'claude-fable-5',
     generator: 'claude-api',
-    description:
-      'Claude Fable 5 accessed directly through the Anthropic API.',
-    isActive: true
+    description: 'Claude Fable 5 accessed directly through the Anthropic API.',
+    isActive: true,
   },
   {
     slug: 'claude-opus',
@@ -64,9 +63,8 @@ export const CONTENDER_SEEDS = [
     provider: 'anthropic',
     model: 'claude-opus-4-8',
     generator: 'claude-api',
-    description:
-      'Claude Opus 4.8 accessed directly through the Anthropic API.',
-    isActive: true
+    description: 'Claude Opus 4.8 accessed directly through the Anthropic API.',
+    isActive: true,
   },
   {
     slug: 'openai-gpt',
@@ -77,7 +75,7 @@ export const CONTENDER_SEEDS = [
     generator: 'openai-api',
     description:
       'The configured OpenAI GPT model accessed through the OpenAI API.',
-    isActive: true
+    isActive: true,
   },
   {
     slug: 'art-sd',
@@ -88,7 +86,7 @@ export const CONTENDER_SEEDS = [
     generator: 'art-sd',
     description:
       'The Kind Robots Stable Diffusion backend exposed by server/api/art/sd.',
-    isActive: true
+    isActive: true,
   },
   {
     slug: 'art-comfy-flux',
@@ -99,7 +97,7 @@ export const CONTENDER_SEEDS = [
     generator: 'comfy-flux',
     description:
       'The Kind Robots ComfyUI FLUX pipeline exposed by server/api/comfy.',
-    isActive: true
+    isActive: true,
   },
   {
     slug: 'art-comfy-sdxl',
@@ -110,7 +108,7 @@ export const CONTENDER_SEEDS = [
     generator: 'comfy-sdxl',
     description:
       'The Kind Robots ComfyUI SDXL pipeline exposed by server/api/comfy.',
-    isActive: true
+    isActive: true,
   },
   {
     slug: 'art-openai',
@@ -121,12 +119,12 @@ export const CONTENDER_SEEDS = [
     generator: 'openai-images',
     description:
       'The Kind Robots OpenAI image-generation backend exposed by server/api/art/generate.',
-    isActive: true
-  }
+    isActive: true,
+  },
 ] as const satisfies readonly ContenderSeed[]
 
 export function validateContenderSeeds(
-  seeds: readonly ContenderSeed[] = CONTENDER_SEEDS
+  seeds: readonly ContenderSeed[] = CONTENDER_SEEDS,
 ): void {
   if (seeds.length !== 9) {
     throw new Error(`Expected exactly 9 contenders, found ${seeds.length}`)
@@ -172,7 +170,7 @@ export function createSeedPrismaClient(): PrismaClient {
 
 export async function seedContenders(
   prisma: PrismaClient,
-  seeds: readonly ContenderSeed[] = CONTENDER_SEEDS
+  seeds: readonly ContenderSeed[] = CONTENDER_SEEDS,
 ): Promise<void> {
   validateContenderSeeds(seeds)
 
@@ -184,13 +182,13 @@ export async function seedContenders(
       model: contender.model ?? null,
       generator: contender.generator ?? null,
       description: contender.description,
-      isActive: contender.isActive
+      isActive: contender.isActive,
     }
 
     await prisma.contender.upsert({
       where: { slug: contender.slug },
       update: data,
-      create: { slug: contender.slug, ...data }
+      create: { slug: contender.slug, ...data },
     })
   }
 }
@@ -206,13 +204,13 @@ async function main(): Promise<void> {
       kind,
       provider: provider ?? '',
       model: model ?? '',
-      generator: generator ?? ''
-    }))
+      generator: generator ?? '',
+    })),
   )
 
   if (!write) {
     console.log(
-      `[dry run] Validated ${CONTENDER_SEEDS.length} contenders. Re-run with --write to upsert them.`
+      `[dry run] Validated ${CONTENDER_SEEDS.length} contenders. Re-run with --write to upsert them.`,
     )
     return
   }
@@ -221,14 +219,18 @@ async function main(): Promise<void> {
   try {
     await seedContenders(prisma)
     const seededCount = await prisma.contender.count({
-      where: { slug: { in: CONTENDER_SEEDS.map((contender) => contender.slug) } }
+      where: {
+        slug: { in: CONTENDER_SEEDS.map((contender) => contender.slug) },
+      },
     })
     if (seededCount !== CONTENDER_SEEDS.length) {
       throw new Error(
-        `Post-seed verification found ${seededCount}/${CONTENDER_SEEDS.length} contenders`
+        `Post-seed verification found ${seededCount}/${CONTENDER_SEEDS.length} contenders`,
       )
     }
-    console.log(`Upserted and verified ${seededCount} Challenge Center contenders.`)
+    console.log(
+      `Upserted and verified ${seededCount} Challenge Center contenders.`,
+    )
   } finally {
     await prisma.$disconnect()
   }

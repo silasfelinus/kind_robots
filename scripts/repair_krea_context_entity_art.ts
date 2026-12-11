@@ -105,7 +105,8 @@ function targetKey(target: Target): string {
 function isKreaWorkflow(payload: JsonRecord): boolean {
   const models = extractWorkflowModels(payload.workflow)
   return models.some(
-    (model) => model === KREA2_MODEL || model === KREA2_CLIP || /krea-?2/i.test(model),
+    (model) =>
+      model === KREA2_MODEL || model === KREA2_CLIP || /krea-?2/i.test(model),
   )
 }
 
@@ -113,7 +114,10 @@ function isLegacyFacetCatalogJob(payload: JsonRecord): boolean {
   return LEGACY_FACET_VERSIONS.has(text(payload.facetArtworkVersion))
 }
 
-function currentSlotArtImageId(record: JsonRecord, field: string): number | null {
+function currentSlotArtImageId(
+  record: JsonRecord,
+  field: string,
+): number | null {
   const idField =
     field === 'cardPath'
       ? 'cardArtImageId'
@@ -145,7 +149,9 @@ function repairPayload(
   source: Candidate,
   parsed: JsonRecord,
 ): { payload: JsonRecord; semanticPrompt: string } | null {
-  const rawPrompt = text(parsed.promptString || parsed.artPrompt || parsed.prompt)
+  const rawPrompt = text(
+    parsed.promptString || parsed.artPrompt || parsed.prompt,
+  )
   if (!rawPrompt) return null
 
   const prepared = prepareArtJobRetryPayload(
@@ -163,7 +169,8 @@ function repairPayload(
 
   prepared.workflow = rewritten.workflow
   prepared.promptString = rewritten.prompt
-  if ('basePromptString' in prepared) prepared.basePromptString = rewritten.prompt
+  if ('basePromptString' in prepared)
+    prepared.basePromptString = rewritten.prompt
   prepared.entityArt = {
     ...asRecord(prepared.entityArt),
     preserveOriginal: true,
@@ -224,7 +231,9 @@ export async function main(): Promise<void> {
         const target = entityTarget(item.payload)
         if (!target || !isKreaWorkflow(item.payload)) continue
         const rawPrompt = text(
-          item.payload.promptString || item.payload.artPrompt || item.payload.prompt,
+          item.payload.promptString ||
+            item.payload.artPrompt ||
+            item.payload.prompt,
         )
         const repaired = asRecord(item.payload.kreaSemanticRepair).version === 1
         if (repaired || !kreaPromptHasContextNoise(rawPrompt)) {
@@ -263,7 +272,9 @@ export async function main(): Promise<void> {
           continue
         }
 
-        const rawPrompt = text(payload.promptString || payload.artPrompt || payload.prompt)
+        const rawPrompt = text(
+          payload.promptString || payload.artPrompt || payload.prompt,
+        )
         if (!kreaPromptHasContextNoise(rawPrompt)) continue
 
         const key = targetKey(target)
@@ -298,7 +309,7 @@ export async function main(): Promise<void> {
 
         const slotOccupied = Boolean(
           currentSlotArtImageId(record, target.field) ||
-            currentSlotPath(record, target.field),
+          currentSlotPath(record, target.field),
         )
         if (source.status === 'PENDING' && slotOccupied) {
           if (WRITE) {
@@ -350,7 +361,9 @@ export async function main(): Promise<void> {
               data: {
                 engine: 'COMFY',
                 payload: JSON.stringify(replacement.payload),
-                attemptFingerprint: attemptFingerprintFromPayload(replacement.payload),
+                attemptFingerprint: attemptFingerprintFromPayload(
+                  replacement.payload,
+                ),
                 priority: Math.max(100, source.priority),
                 projectSlug: source.projectSlug,
                 projectId: source.projectId,

@@ -8,10 +8,14 @@ function rows(result) {
 }
 
 async function currentDatabase(connection) {
-  const result = rows(await connection.query('SELECT DATABASE() AS databaseName'))
+  const result = rows(
+    await connection.query('SELECT DATABASE() AS databaseName'),
+  )
   const databaseName = result[0]?.databaseName
   if (typeof databaseName !== 'string' || !databaseName) {
-    throw new Error('[database repair] Could not resolve the active database name.')
+    throw new Error(
+      '[database repair] Could not resolve the active database name.',
+    )
   }
   return databaseName
 }
@@ -98,8 +102,16 @@ async function checkConstraintExists(connection, databaseName, constraintName) {
   return result.length > 0
 }
 
-async function assertNullableIntegerColumn(connection, databaseName, columnName) {
-  const definition = await columnDefinition(connection, databaseName, columnName)
+async function assertNullableIntegerColumn(
+  connection,
+  databaseName,
+  columnName,
+) {
+  const definition = await columnDefinition(
+    connection,
+    databaseName,
+    columnName,
+  )
   if (!definition) {
     await connection.query(
       `ALTER TABLE \`Reaction\` ADD COLUMN \`${columnName}\` INTEGER NULL`,
@@ -150,9 +162,11 @@ async function assertSafeAuthorRows(connection) {
     ),
   )
   const counts = result[0] || {}
-  const unsafe = [counts.dualAuthors, counts.missingBots, counts.missingCharacters].some(
-    (value) => Number(value || 0) > 0,
-  )
+  const unsafe = [
+    counts.dualAuthors,
+    counts.missingBots,
+    counts.missingCharacters,
+  ].some((value) => Number(value || 0) > 0)
   if (unsafe) {
     throw new Error(
       '[database repair] Existing Reaction author data violates the intended foreign-key or single-author invariants; refusing automatic repair.',
@@ -166,7 +180,11 @@ async function repairReactionAuthorMigration(connection, databaseName) {
   )
 
   await assertNullableIntegerColumn(connection, databaseName, 'authorBotId')
-  await assertNullableIntegerColumn(connection, databaseName, 'authorCharacterId')
+  await assertNullableIntegerColumn(
+    connection,
+    databaseName,
+    'authorCharacterId',
+  )
   await ensureIndex(
     connection,
     databaseName,
@@ -214,7 +232,11 @@ async function repairReactionAuthorMigration(connection, databaseName) {
     indexExists(connection, databaseName, 'Reaction_authorBotId_idx'),
     indexExists(connection, databaseName, 'Reaction_authorCharacterId_idx'),
     foreignKeyExists(connection, databaseName, 'Reaction_authorBotId_fkey'),
-    foreignKeyExists(connection, databaseName, 'Reaction_authorCharacterId_fkey'),
+    foreignKeyExists(
+      connection,
+      databaseName,
+      'Reaction_authorCharacterId_fkey',
+    ),
   ])
   if (requiredState.some((value) => !value)) {
     throw new Error(
@@ -228,9 +250,7 @@ export async function repairKnownFailedMigrations({
   prismaUrl,
   runPrismaCommand,
 }) {
-  if (
-    !(await failedMigrationExists(connection, REACTION_AUTHOR_MIGRATION))
-  ) {
+  if (!(await failedMigrationExists(connection, REACTION_AUTHOR_MIGRATION))) {
     return { repaired: [] }
   }
 

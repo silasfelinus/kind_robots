@@ -342,7 +342,6 @@ function metadataArtworkPrompt(metadata: JsonObject): string {
   return [...new Set(hints)].join(', ')
 }
 
-
 /**
  * A swatch rendered from an older subject. The v1 scene was correct but inert:
  * flat light, one distance, one material, no palette, so most of the 45
@@ -423,7 +422,8 @@ export function curatedPromptNeedsRender(
    * this mode's to claim. They cannot double-queue with coverage precisely
    * because coverage considers them backed.
    */
-  const staticOnly = Boolean(clean(facet.imagePath)) && facet.artImageId === null
+  const staticOnly =
+    Boolean(clean(facet.imagePath)) && facet.artImageId === null
   if (!hasAttempt && !staticOnly) return false
   /*
    * A PENDING or RUNNING job already asked for this exact text, so asking again
@@ -478,7 +478,8 @@ export function curatedPromptNeedsRender(
  * prompt it was given, so an exact match never holds for a real render.
  */
 export function promptWasPainted(curated: string, painted: string): boolean {
-  const norm = (value: string) => value.replace(/\s+/g, ' ').trim().toLowerCase()
+  const norm = (value: string) =>
+    value.replace(/\s+/g, ' ').trim().toLowerCase()
   const needle = norm(curated)
   if (!needle) return false
   return norm(painted).includes(needle)
@@ -697,7 +698,10 @@ function facetSnapshot(
   }
 }
 
-function repairRetry(sourceJobId: number, reason = 'facet-art-direction-jargon-repair-v5'): JsonObject {
+function repairRetry(
+  sourceJobId: number,
+  reason = 'facet-art-direction-jargon-repair-v5',
+): JsonObject {
   return {
     mode: 'NEW_OUTPUT',
     sourceJobId,
@@ -774,7 +778,9 @@ export function buildFacetArtPayload(
        * claim -- which is what happened to all 146 authored-prompt jobs on
        * 2026-09-15: created, reported queued, then cancelled unrendered.
        */
-      ...(repair ? { retry: repairRetry(repair.sourceJobId, repair.reason) } : {}),
+      ...(repair
+        ? { retry: repairRetry(repair.sourceJobId, repair.reason) }
+        : {}),
       facetArtworkVersion: FACET_ART_VERSION,
       facetCatalog: {
         taxonomy: profile.taxonomy,
@@ -1196,7 +1202,8 @@ export async function main(): Promise<void> {
       ): boolean => {
         if (!facet || !profile || !profile.artRequired) return false
         if (isRetiredPromptEnhancement(facet)) return false
-        if (version === 'facet-coverage-krea2-v5') return v5RenderNeedsRepair(facet)
+        if (version === 'facet-coverage-krea2-v5')
+          return v5RenderNeedsRepair(facet)
         if (version !== 'facet-coverage-krea2-v4') return true
         return v4RenderNeedsRepair(facet, profile.taxonomy)
       }
@@ -1257,7 +1264,11 @@ export async function main(): Promise<void> {
           // v4 jobs the repair sweep will actually re-queue qualify: cancelling
           // a healthy v4 job whose repair is deliberately skipped would leave
           // that Facet with neither art nor a job to make it.
-          isRepairableLegacyJob(target.version, facetById.get(target.entityId), profileByFacet.get(target.entityId))
+          isRepairableLegacyJob(
+            target.version,
+            facetById.get(target.entityId),
+            profileByFacet.get(target.entityId),
+          )
         ) {
           legacyPendingIds.push(job.id)
         }
@@ -1378,7 +1389,9 @@ export async function main(): Promise<void> {
           // Something newer has already had a go at this slot. Whatever this
           // older job's own verdict is, it has been superseded by an attempt
           // that is still pending or already delivered.
-          if ((newestAttemptRank.get(key) ?? -1) > versionRank(target.version)) {
+          if (
+            (newestAttemptRank.get(key) ?? -1) > versionRank(target.version)
+          ) {
             repairSkippedNewerAttempt.push(job.id)
             continue
           }
@@ -1488,7 +1501,8 @@ export async function main(): Promise<void> {
         ? FACET_FILTER_INPUT.filter(
             (slug) =>
               !queue.some(
-                (entry) => String(entry.facet.slug ?? '').toLowerCase() === slug,
+                (entry) =>
+                  String(entry.facet.slug ?? '').toLowerCase() === slug,
               ),
           )
         : []

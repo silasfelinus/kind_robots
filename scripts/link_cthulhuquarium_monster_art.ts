@@ -5,8 +5,12 @@ import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '../prisma/generated/prisma/client'
 import { createDatabaseAdapter } from '../server/utils/databaseAdapterConfig'
 
-const SOURCE_DIR = fileURLToPath(new URL('../assets/images/cthulhuquarium/', import.meta.url))
-const PUBLIC_DIR = fileURLToPath(new URL('../public/images/cthulhuquarium/', import.meta.url))
+const SOURCE_DIR = fileURLToPath(
+  new URL('../assets/images/cthulhuquarium/', import.meta.url),
+)
+const PUBLIC_DIR = fileURLToPath(
+  new URL('../public/images/cthulhuquarium/', import.meta.url),
+)
 const FISH_PREFIX = 'cthulhuquarium-fish-'
 const PUBLIC_PREFIX = '/images/cthulhuquarium/'
 
@@ -19,7 +23,8 @@ export type FishPlate = {
 }
 
 export function plateFromFileName(fileName: string): FishPlate | null {
-  if (!fileName.startsWith(FISH_PREFIX) || !fileName.endsWith('.webp')) return null
+  if (!fileName.startsWith(FISH_PREFIX) || !fileName.endsWith('.webp'))
+    return null
   const slug = fileName.slice(FISH_PREFIX.length, -'.webp'.length)
   if (!slug) return null
   return {
@@ -41,7 +46,9 @@ export async function discoverFishPlates(): Promise<FishPlate[]> {
 
 async function preparePublicFiles(plates: FishPlate[]) {
   await mkdir(PUBLIC_DIR, { recursive: true })
-  await Promise.all(plates.map((plate) => cp(plate.sourcePath, plate.publicPath)))
+  await Promise.all(
+    plates.map((plate) => cp(plate.sourcePath, plate.publicPath)),
+  )
 }
 
 function createPrismaClient(): PrismaClient {
@@ -57,10 +64,14 @@ async function linkDatabaseRows(plates: FishPlate[]) {
       where: { slug: { in: plates.map((plate) => plate.slug) } },
       select: { id: true, slug: true },
     })
-    const monsterBySlug = new Map(monsters.map((monster) => [monster.slug, monster]))
+    const monsterBySlug = new Map(
+      monsters.map((monster) => [monster.slug, monster]),
+    )
     const missing = plates.filter((plate) => !monsterBySlug.has(plate.slug))
     if (missing.length) {
-      throw new Error(`Missing Monster rows for: ${missing.map((plate) => plate.slug).join(', ')}`)
+      throw new Error(
+        `Missing Monster rows for: ${missing.map((plate) => plate.slug).join(', ')}`,
+      )
     }
 
     let created = 0
@@ -96,7 +107,9 @@ async function linkDatabaseRows(plates: FishPlate[]) {
       })
     }
 
-    console.log(`Linked ${plates.length} Monster rows (${created} ArtImage rows created, ${updated} updated).`)
+    console.log(
+      `Linked ${plates.length} Monster rows (${created} ArtImage rows created, ${updated} updated).`,
+    )
   } finally {
     await prisma.$disconnect()
   }
@@ -112,11 +125,15 @@ async function main() {
 
   if (preparePublic) {
     await preparePublicFiles(plates)
-    console.log(`Copied ${plates.length} plates into ${basename(PUBLIC_DIR)}/images/cthulhuquarium for stable public URLs.`)
+    console.log(
+      `Copied ${plates.length} plates into ${basename(PUBLIC_DIR)}/images/cthulhuquarium for stable public URLs.`,
+    )
   }
 
   if (!write) {
-    console.log('[dry run] No database rows changed. Re-run with --write against the intended DATABASE_URL to link ArtImage and Monster rows.')
+    console.log(
+      '[dry run] No database rows changed. Re-run with --write against the intended DATABASE_URL to link ArtImage and Monster rows.',
+    )
     return
   }
 

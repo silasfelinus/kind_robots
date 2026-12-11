@@ -60,34 +60,34 @@ python3 scan_loras.py "Z:/ai/models/Lora" --out ./catalog --overrides ./catalog/
 python3 scan_loras.py "Z:/ai/models/Lora" --out ./catalog --overrides ./catalog/overrides.csv --organize move
 ```
 
-`move` sorts in place, under your LoRA folder. To sort into a *separate* tree
+`move` sorts in place, under your LoRA folder. To sort into a _separate_ tree
 (leaving originals untouched) use `--organize copy --dest "Z:/ai/models/Lora-sorted"`.
 
 ## Outputs (written to `--out`)
 
-| File | What it is |
-|------|------------|
-| `lora-catalog.json` | Full data. Each entry has a `resource` object (import-ready for `/api/resources/batch`) plus a `meta` object (detection details, confidence, review flags). |
-| `lora-catalog.csv` | The human review sheet. Open in any spreadsheet. |
-| `lora-move-plan.csv` | The sort plan (written whenever `--organize` is used). Preview it before a real move. |
-| `lora-move-log.csv` | `from,to` record of files actually moved — your undo trail. |
-| `.lora-cache.sqlite` | Hash + API-result cache. Delete to force a full re-scan. |
+| File                 | What it is                                                                                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lora-catalog.json`  | Full data. Each entry has a `resource` object (import-ready for `/api/resources/batch`) plus a `meta` object (detection details, confidence, review flags). |
+| `lora-catalog.csv`   | The human review sheet. Open in any spreadsheet.                                                                                                            |
+| `lora-move-plan.csv` | The sort plan (written whenever `--organize` is used). Preview it before a real move.                                                                       |
+| `lora-move-log.csv`  | `from,to` record of files actually moved — your undo trail.                                                                                                 |
+| `.lora-cache.sqlite` | Hash + API-result cache. Delete to force a full re-scan.                                                                                                    |
 
 ## Options
 
-| Flag | Default | Meaning |
-|------|---------|---------|
-| `folder` | — | Folder to scan (recursive). Required. |
-| `--out DIR` | `.` | Where catalog files go. |
-| `--civitai-token TOK` | `$CIVITAI_TOKEN` | Your Civitai API token. |
-| `--no-civitai` | off | Skip Civitai lookups. |
-| `--no-archive` | off | Skip the CivArchive fallback. |
-| `--workers N` | 6 | Concurrent hash lookups (Civitai/CivArchive). |
-| `--hash-workers N` | 8 | Concurrent file hashers. **Raise to 16–24 for a network share (SMB/NAS)** — reads are latency-bound, so concurrency is the main speedup. |
-| `--overrides FILE` | — | CSV of manual corrections (keyed by `sha256`). |
-| `--organize MODE` | `none` | `plan` (preview), `copy`, or `move`. |
-| `--dest DIR` | scanned folder | Destination root for `--organize`. |
-| `--cache FILE` | `<out>/.lora-cache.sqlite` | Cache DB location. |
+| Flag                  | Default                    | Meaning                                                                                                                                  |
+| --------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `folder`              | —                          | Folder to scan (recursive). Required.                                                                                                    |
+| `--out DIR`           | `.`                        | Where catalog files go.                                                                                                                  |
+| `--civitai-token TOK` | `$CIVITAI_TOKEN`           | Your Civitai API token.                                                                                                                  |
+| `--no-civitai`        | off                        | Skip Civitai lookups.                                                                                                                    |
+| `--no-archive`        | off                        | Skip the CivArchive fallback.                                                                                                            |
+| `--workers N`         | 6                          | Concurrent hash lookups (Civitai/CivArchive).                                                                                            |
+| `--hash-workers N`    | 8                          | Concurrent file hashers. **Raise to 16–24 for a network share (SMB/NAS)** — reads are latency-bound, so concurrency is the main speedup. |
+| `--overrides FILE`    | —                          | CSV of manual corrections (keyed by `sha256`).                                                                                           |
+| `--organize MODE`     | `none`                     | `plan` (preview), `copy`, or `move`.                                                                                                     |
+| `--dest DIR`          | scanned folder             | Destination root for `--organize`.                                                                                                       |
+| `--cache FILE`        | `<out>/.lora-cache.sqlite` | Cache DB location.                                                                                                                       |
 
 Fully offline run (no network at all): `--no-civitai --no-archive`. Base model
 is still detected from metadata/architecture; maturity stays `REVIEW`.
@@ -98,8 +98,8 @@ is still detected from metadata/architecture; maturity stays `REVIEW`.
   so every byte gets read. On a **network share (SMB/NAS)** that means reading
   everything over the network. Bump `--hash-workers` (16–24) so reads run
   concurrently instead of one-at-a-time; this is the biggest win.
-- **Fastest of all:** run the script *on the machine that physically holds the
-  drive*, so reads are local instead of over the network.
+- **Fastest of all:** run the script _on the machine that physically holds the
+  drive_, so reads are local instead of over the network.
 - **Interrupt-safe / resumable:** every hash and every API result is cached to
   `<out>/.lora-cache.sqlite` immediately. Press Ctrl+C anytime and re-run the
   same command — already-processed files are skipped, so it resumes where it
@@ -122,7 +122,7 @@ The CSV is round-trippable. To correct auto-detection:
 
 Two distinct fields, because they do different jobs:
 
-- **`triggerWords`** — *every* word/phrase that can activate the LoRA (the full
+- **`triggerWords`** — _every_ word/phrase that can activate the LoRA (the full
   list from Civitai/CivArchive). Reference data.
 - **`defaultTrigger`** — the specific string kind_robots injects at generation
   time. Seeded equal to `triggerWords`, but meant to be curated. Example: a
@@ -136,17 +136,17 @@ Both are auto-filled and both are editable via overrides.
 Each `resource` object lines up with the `Resource` model / the
 `POST /api/resources/batch` endpoint:
 
-| Catalog field | Resource field | Notes |
-|---------------|----------------|-------|
-| `name` | `name` (unique) | filename stem |
-| `customLabel` | `customLabel` | pretty model name |
-| `resourceType` | `resourceType` | `LORA` / `LYCORIS` |
+| Catalog field     | Resource field    | Notes                                                      |
+| ----------------- | ----------------- | ---------------------------------------------------------- |
+| `name`            | `name` (unique)   | filename stem                                              |
+| `customLabel`     | `customLabel`     | pretty model name                                          |
+| `resourceType`    | `resourceType`    | `LORA` / `LYCORIS`                                         |
 | `supportedServer` | `supportedServer` | `SD15`/`SDXL`/`FLUX`/`KONTEXT`/`COMFY`/`GENERIC`/`UNKNOWN` |
-| `generation` | `generation` | exact base-model string, e.g. `Pony` |
-| `isMature` | `isMature` | SFW/NSFW |
-| `civitaiUrl` | `civitaiUrl` | source link |
-| `customUrl` | `customUrl` | CivArchive link (for purged models) |
-| `defaultTrigger` | `artPrompt` | injected until the dedicated field ships |
+| `generation`      | `generation`      | exact base-model string, e.g. `Pony`                       |
+| `isMature`        | `isMature`        | SFW/NSFW                                                   |
+| `civitaiUrl`      | `civitaiUrl`      | source link                                                |
+| `customUrl`       | `customUrl`       | CivArchive link (for purged models)                        |
+| `defaultTrigger`  | `artPrompt`       | injected until the dedicated field ships                   |
 
 `triggerWords` and `defaultTrigger` are emitted now but need two new `Resource`
 columns (`triggerWords`, `defaultTrigger`) added in the import phase of this
@@ -174,18 +174,18 @@ both files together** (copy the whole `lora-catalog/` folder, not one file).
 
 ### Target layout it sorts into
 
-| Your current folder(s) | ComfyUI target |
-|---|---|
-| `Stable-diffusion/*`, `checkpoints` | `checkpoints/<BaseModel>/` (SDXL, Flux, Pony, Illustrious, SD15, ZImage, Qwen…) |
-| video models (SVD, LTX, Wan) | `checkpoints/Video/<Arch>/` (LTX, SVD, Wan, Hunyuan) |
-| audio models (Stable-Audio, ACE) | `checkpoints/Audio/` |
-| a VAE / text-encoder / upscaler sitting **inside** a video bundle folder | split out to `vae/` · `text_encoders/` · `latent_upscale_models/` or `upscale_models/` (so Comfy's video nodes find them) |
-| `unet` **and** `diffusion_models` | `diffusion_models/` (merged) |
-| `text_encoders`, `clip` | `text_encoders/` |
-| `ESRGAN`, `RealESRGAN`, `SwinIR`, `LDSR` | `upscale_models/` (merged) |
-| `latent_upscale_models` | `latent_upscale_models/` |
-| `GFPGAN`, `Codeformer` | `facerestore_models/` |
-| `vae`, `clip_vision`, `controlnet`, `hypernetworks`, `embeddings`, `ipadapter`, `gligen`, `sams`, `ultralytics`, `animatediff_models` | same name (already correct) |
+| Your current folder(s)                                                                                                                | ComfyUI target                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Stable-diffusion/*`, `checkpoints`                                                                                                   | `checkpoints/<BaseModel>/` (SDXL, Flux, Pony, Illustrious, SD15, ZImage, Qwen…)                                           |
+| video models (SVD, LTX, Wan)                                                                                                          | `checkpoints/Video/<Arch>/` (LTX, SVD, Wan, Hunyuan)                                                                      |
+| audio models (Stable-Audio, ACE)                                                                                                      | `checkpoints/Audio/`                                                                                                      |
+| a VAE / text-encoder / upscaler sitting **inside** a video bundle folder                                                              | split out to `vae/` · `text_encoders/` · `latent_upscale_models/` or `upscale_models/` (so Comfy's video nodes find them) |
+| `unet` **and** `diffusion_models`                                                                                                     | `diffusion_models/` (merged)                                                                                              |
+| `text_encoders`, `clip`                                                                                                               | `text_encoders/`                                                                                                          |
+| `ESRGAN`, `RealESRGAN`, `SwinIR`, `LDSR`                                                                                              | `upscale_models/` (merged)                                                                                                |
+| `latent_upscale_models`                                                                                                               | `latent_upscale_models/`                                                                                                  |
+| `GFPGAN`, `Codeformer`                                                                                                                | `facerestore_models/`                                                                                                     |
+| `vae`, `clip_vision`, `controlnet`, `hypernetworks`, `embeddings`, `ipadapter`, `gligen`, `sams`, `ultralytics`, `animatediff_models` | same name (already correct)                                                                                               |
 
 Pure tool models (BLIP, RAFT, LLMs, TTS, captioners, deepdanbooru,
 liveportrait) are **left in place** — never sorted, never cataloged.
@@ -210,6 +210,7 @@ preview the reorg. Outputs: `models-catalog.json` / `.csv`,
 `models-move-plan.csv`, and (after a real move) `models-move-log.csv` for undo.
 Same flags as `scan_loras.py` (`--no-civitai`, `--no-archive`, `--overrides`,
 `--hash-workers`, `--dest`), plus:
+
 - `--no-hash` — fast folder-only classification (see above).
 - `--skip-video` — leave video/audio models (SVD, LTX, Wan, Stable-Audio) in
   place instead of sorting them. Use when they live in mixed bundle folders or
@@ -269,15 +270,15 @@ python3 import_catalog.py catalog/lora-catalog.json catalog/models-catalog.json 
     --url https://kindrobots.org --api-key YOUR_KR_KEY --limit 20
 ```
 
-| Flag | Meaning |
-|------|---------|
-| `--url` | kind_robots base URL (required). |
-| `--api-key` | kind_robots API key, or set `KR_API_KEY`. Sent as `x-api-key`. |
-| `--dry-run` | Build + write the payload (`import-payload.json`), POST nothing. |
-| `--skip-review` | Skip rows the catalog flagged `needs_review`. |
-| `--mature only\|none\|all` | Import only mature, only SFW, or everything (default). |
-| `--limit N` | Import at most N (handy for a first test). |
-| `--batch-size N` | Records per POST (default 50). |
+| Flag                       | Meaning                                                          |
+| -------------------------- | ---------------------------------------------------------------- |
+| `--url`                    | kind_robots base URL (required).                                 |
+| `--api-key`                | kind_robots API key, or set `KR_API_KEY`. Sent as `x-api-key`.   |
+| `--dry-run`                | Build + write the payload (`import-payload.json`), POST nothing. |
+| `--skip-review`            | Skip rows the catalog flagged `needs_review`.                    |
+| `--mature only\|none\|all` | Import only mature, only SFW, or everything (default).           |
+| `--limit N`                | Import at most N (handy for a first test).                       |
+| `--batch-size N`           | Records per POST (default 50).                                   |
 
 Infra rows (a model with no Resource record — tool models, uncataloged
 video components) are skipped automatically. Names over the 191-char server

@@ -32,9 +32,13 @@ if (!liveSha || !targetSha) {
   reject('usage: check-deploy-noop.mjs <live_sha> <target_sha>')
 }
 
-const ancestry = spawnSync('git', ['merge-base', '--is-ancestor', liveSha, targetSha], {
-  stdio: 'ignore',
-})
+const ancestry = spawnSync(
+  'git',
+  ['merge-base', '--is-ancestor', liveSha, targetSha],
+  {
+    stdio: 'ignore',
+  },
+)
 
 if (ancestry.status !== 0) {
   reject(`${liveSha} is not a known ancestor of ${targetSha}`)
@@ -50,7 +54,10 @@ const diff = spawnSync(
 )
 
 if (diff.status !== 0) {
-  reject(diff.stderr.trim() || `git diff exited with ${diff.status ?? 'unknown status'}`)
+  reject(
+    diff.stderr.trim() ||
+      `git diff exited with ${diff.status ?? 'unknown status'}`,
+  )
 }
 
 const changedFiles = diff.stdout
@@ -58,10 +65,14 @@ const changedFiles = diff.stdout
   .map((filePath) => filePath.trim())
   .filter(Boolean)
 
-const deployableFiles = changedFiles.filter((filePath) => !isIgnoredPath(filePath))
+const deployableFiles = changedFiles.filter(
+  (filePath) => !isIgnoredPath(filePath),
+)
 
 if (deployableFiles.length > 0) {
-  reject(`deployable change(s) since ${liveSha}: ${deployableFiles.slice(0, 10).join(', ')}`)
+  reject(
+    `deployable change(s) since ${liveSha}: ${deployableFiles.slice(0, 10).join(', ')}`,
+  )
 }
 
 console.log(

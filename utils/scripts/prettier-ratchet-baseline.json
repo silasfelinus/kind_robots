@@ -1,7 +1,7 @@
 {
   "note": "Prettier RATCHET: this file may only ever shrink. --update refuses to record a larger count. See utils/scripts/verifyPrettierRatchet.ts.",
-  "recorded": "2026-12-08",
-  "total": 885,
+  "recorded": "2026-12-11",
+  "total": 862,
   "violations": {
     "components": [
       "components/academy/academy-style-detail.vue",
@@ -34,7 +34,6 @@
       "components/coloring/coloring-book-manager.vue",
       "components/conductor/challenge-center-page.vue",
       "components/conductor/humboldt-scoop-page.vue",
-      "components/conductor/voice-lab-page.vue",
       "components/conductor/watchlist-page.vue",
       "components/dreams/daily-digest-browser.vue",
       "components/dreams/daily-digest-object-dialog.vue",
@@ -234,30 +233,6 @@
     "(root)": [
       "docker-compose.yml",
       "stats.html"
-    ],
-    "scripts": [
-      "scripts/apply-character-voices.mjs",
-      "scripts/check-deploy-noop.mjs",
-      "scripts/db-write-smoke.mjs",
-      "scripts/deepen-flagship-threads.mjs",
-      "scripts/deepen-remaining-threads.mjs",
-      "scripts/ensure-prisma-mariadb-connector.mjs",
-      "scripts/export-narrator-content.mjs",
-      "scripts/generate_achievement_art.ts",
-      "scripts/generate_facet_art_v4.ts",
-      "scripts/lib/deployIgnorePaths.mjs",
-      "scripts/link_cthulhuquarium_monster_art.ts",
-      "scripts/lora-catalog/README.md",
-      "scripts/prisma-migrate-deploy.mjs",
-      "scripts/README.md",
-      "scripts/reconcile_failed_art_jobs.ts",
-      "scripts/repair_krea_context_entity_art.ts",
-      "scripts/repair-known-prisma-migrations.mjs",
-      "scripts/repair-storybook-ending-deck-migration.mjs",
-      "scripts/run_facet_catalog_maintenance.ts",
-      "scripts/seed_challenges.ts",
-      "scripts/seed_contenders.ts",
-      "scripts/verify-cypress-cleanup.mjs"
     ],
     "server": [
       "server/api/achievements/[id].delete.ts",

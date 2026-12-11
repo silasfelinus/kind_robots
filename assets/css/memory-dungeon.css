@@ -313,3 +313,25 @@
   outline: 3px solid #fff3c4 !important;
   outline-offset: 2px;
 }
+
+.md-square-map-viewport {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  container: md-square-map / size;
+}
+
+.md-square-map {
+  flex: none;
+  width: max(380px, min(100cqw, 100cqh));
+  height: max(380px, min(100cqw, 100cqh));
+  margin: auto;
+}
+
+.md-hoshimori-copy {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

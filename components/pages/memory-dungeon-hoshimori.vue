@@ -54,7 +54,7 @@
     </header-page-bar>
 
     <div
-      class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-1"
+      class="kr-panes grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-1"
     >
       <div
         class="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-warning/40 bg-gradient-to-br from-success/20 via-base-200 to-warning/20 p-2"
@@ -137,89 +137,94 @@
         </div>
         <div
           v-else
-          class="relative isolate grid min-h-0 flex-1 grid-cols-8 grid-rows-8 gap-1"
-          role="group"
-          aria-label="Hoshimori eight by eight exploration map"
+          class="md-square-map-viewport kr-pane-scroll"
+          data-testid="memory-hoshimori-map-viewport"
         >
-          <img
-            v-if="!failedArt.has(HOSHIMORI_ATLAS_ART.warmMap)"
-            :src="HOSHIMORI_ATLAS_ART.warmMap"
-            alt=""
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-lg object-cover opacity-20"
-            @error="failedArt.add(HOSHIMORI_ATLAS_ART.warmMap)"
-          />
-          <template v-for="key in tiles" :key="key">
-            <button
-              v-if="siteFor(key)"
-              :data-testid="'memory-hoshimori-map-' + key"
-              type="button"
-              class="relative isolate min-h-0 min-w-0 overflow-hidden rounded-md border text-sm font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-warning sm:text-xl"
-              :class="
-                key === hoshimori.progress.current
-                  ? 'border-warning bg-warning text-warning-content shadow-lg'
-                  : hoshimori.canMove(key)
-                    ? 'border-success/80 bg-success/25 hover:bg-success/45'
-                    : hoshimori.progress.visited.includes(key)
-                      ? 'border-base-content/25 bg-base-300/70'
-                      : 'border-base-content/10 bg-base-300/30'
-              "
-              :disabled="!hoshimori.canMove(key)"
-              :aria-label="
-                hoshimori.progress.visited.includes(key)
-                  ? siteFor(key)?.title
-                  : hoshimori.canMove(key)
-                    ? 'Explore neighboring location'
-                    : 'Unexplored location'
-              "
-              :aria-current="
-                key === hoshimori.progress.current ? 'location' : undefined
-              "
-              @click="hoshimori.act({ type: 'move', to: key })"
-            >
-              <img
-                v-if="
-                  hoshimori.progress.visited.includes(key) &&
-                  tileArt(key) &&
-                  !failedArt.has(tileArt(key))
-                "
-                :src="tileArt(key)"
-                alt=""
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-65"
-                loading="lazy"
-                @error="failedArt.add(tileArt(key))"
-              />
-              <span class="rounded bg-base-300/80 px-0.5 text-base-content">
-                {{
-                  key === hoshimori.progress.current
-                    ? '✦'
-                    : hoshimori.progress.visited.includes(key)
-                      ? '◆'
-                      : hoshimori.canMove(key)
-                        ? '◈'
-                        : '·'
-                }}
-              </span>
-            </button>
-            <span
-              v-else
-              class="rounded-md border border-base-content/5 bg-base-content/5"
+          <div
+            class="md-square-map relative isolate grid grid-cols-8 grid-rows-8 gap-1"
+            role="group"
+            aria-label="Hoshimori eight by eight exploration map"
+          >
+            <img
+              v-if="!failedArt.has(HOSHIMORI_ATLAS_ART.warmMap)"
+              :src="HOSHIMORI_ATLAS_ART.warmMap"
+              alt=""
               aria-hidden="true"
+              class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-lg object-cover opacity-20"
+              @error="failedArt.add(HOSHIMORI_ATLAS_ART.warmMap)"
             />
-          </template>
+            <template v-for="key in tiles" :key="key">
+              <button
+                v-if="siteFor(key)"
+                :data-testid="'memory-hoshimori-map-' + key"
+                type="button"
+                class="relative isolate min-h-0 min-w-0 overflow-hidden rounded-md border text-sm font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-warning sm:text-xl"
+                :class="
+                  key === hoshimori.progress.current
+                    ? 'border-warning bg-warning text-warning-content shadow-lg'
+                    : hoshimori.canMove(key)
+                      ? 'border-success/80 bg-success/25 hover:bg-success/45'
+                      : hoshimori.progress.visited.includes(key)
+                        ? 'border-base-content/25 bg-base-300/70'
+                        : 'border-base-content/10 bg-base-300/30'
+                "
+                :disabled="!hoshimori.canMove(key)"
+                :aria-label="
+                  hoshimori.progress.visited.includes(key)
+                    ? siteFor(key)?.title
+                    : hoshimori.canMove(key)
+                      ? 'Explore neighboring location'
+                      : 'Unexplored location'
+                "
+                :aria-current="
+                  key === hoshimori.progress.current ? 'location' : undefined
+                "
+                @click="hoshimori.act({ type: 'move', to: key })"
+              >
+                <img
+                  v-if="
+                    hoshimori.progress.visited.includes(key) &&
+                    tileArt(key) &&
+                    !failedArt.has(tileArt(key))
+                  "
+                  :src="tileArt(key)"
+                  alt=""
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-65"
+                  loading="lazy"
+                  @error="failedArt.add(tileArt(key))"
+                />
+                <span class="rounded bg-base-300/80 px-0.5 text-base-content">
+                  {{
+                    key === hoshimori.progress.current
+                      ? '✦'
+                      : hoshimori.progress.visited.includes(key)
+                        ? '◆'
+                        : hoshimori.canMove(key)
+                          ? '◈'
+                          : '·'
+                  }}
+                </span>
+              </button>
+              <span
+                v-else
+                class="rounded-md border border-base-content/5 bg-base-content/5"
+                aria-hidden="true"
+              />
+            </template>
+          </div>
         </div>
         <div class="shrink-0 px-1 pt-2 text-xs opacity-75">
           {{
             hoshimori.currentOvenRoom
               ? 'Rooms are recorded in hearing order; choices advance the Oven.'
-              : 'All village paths are charted. The Red Oven still has deeper rooms.'
+              : 'Pan the map if needed. The Red Oven holds deeper rooms.'
           }}
         </div>
       </div>
 
       <div
-        class="kr-scroll flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain rounded-2xl border border-base-content/20 bg-base-200 p-3 sm:p-4"
+        class="kr-pane-scroll md-hoshimori-copy flex min-h-0 min-w-0 flex-col gap-3 rounded-2xl border border-base-content/20 bg-base-200 p-3 sm:p-4"
         aria-live="polite"
       >
         <p

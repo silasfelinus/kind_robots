@@ -1,7 +1,21 @@
-import { createHash } from 'node:crypto'
 import { createError } from 'h3'
 import prisma from './prisma'
 import { parseLanguageModelManifest } from '~/utils/languageModelManifest'
+import {
+  languageModelKey,
+  languageModelResourceName,
+  matchesLanguageModelResource,
+} from './languageModelIdentity'
+
+const requestFields = {
+  id: true,
+  status: true,
+  resourceType: true,
+  languageModelManifest: true,
+  resourceId: true,
+  label: true,
+  source: true,
+} as const
 
 export async function enqueueLanguageModel(value: unknown, userId: number) {
   let manifest: ReturnType<typeof parseLanguageModelManifest>
@@ -13,54 +27,99 @@ export async function enqueueLanguageModel(value: unknown, userId: number) {
       message: error instanceof Error ? error.message : 'Invalid manifest.',
     })
   }
-  const identity = manifest.kind === 'ollama' ? manifest.tag : manifest.digest
-  const key = `${manifest.kind}:${createHash('sha256').update(identity).digest('hex')}`
+  const key = languageModelKey(manifest)
   const serialized = JSON.stringify(manifest)
-  const existing = await prisma.downloadRequest.findUnique({
-    where: { languageModelKey: key },
+  const name = languageModelResourceName(key)
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await prisma.$transaction(
+        async (tx) => {
+          const existing = await tx.downloadRequest.findUnique({
+            where: { languageModelKey: key },
+            select: requestFields,
+          })
+          if (
+            existing &&
+            (existing.resourceType !== 'LANGUAGE_MODEL' ||
+              existing.languageModelManifest !== serialized)
+          ) {
+            throw createError({
+              statusCode: 409,
+              message: 'A conflicting manifest already exists for this model.',
+            })
+          }
+
+          const owned = await tx.resource.findUnique({ where: { name } })
+          if (owned) {
+            if (!matchesLanguageModelResource(owned, manifest)) {
+              throw createError({
+                statusCode: 409,
+                message: 'Conflicting installed model Resource.',
+              })
+            }
+            return {
+              request: null,
+              reused: true,
+              alreadyOwned: true,
+              resourceId: owned.id,
+            }
+          }
+
+          if (existing) {
+            if (existing.status === 'DONE') {
+              throw createError({
+                statusCode: 409,
+                message:
+                  'Completed download has no matching Resource. Clear its history before requesting verification again.',
+              })
+            }
+            return {
+              request: existing,
+              reused: true,
+              alreadyOwned: false,
+              resourceId: null,
+            }
+          }
+
+          const request = await tx.downloadRequest.create({
+            data: {
+              userId,
+              status: 'PENDING',
+              resourceType: 'LANGUAGE_MODEL',
+              source: manifest.kind === 'ollama' ? 'OLLAMA' : 'HUGGINGFACE',
+              label:
+                manifest.kind === 'ollama' ? manifest.tag : manifest.filename,
+              fileName: manifest.kind === 'gguf' ? manifest.filename : null,
+              languageModelKey: key,
+              languageModelManifest: serialized,
+            },
+            select: requestFields,
+          })
+          return {
+            request,
+            reused: false,
+            alreadyOwned: false,
+            resourceId: null,
+          }
+        },
+        { isolationLevel: 'Serializable' },
+      )
+    } catch (error) {
+      if (
+        !error ||
+        typeof error !== 'object' ||
+        !('code' in error) ||
+        (error.code !== 'P2002' && error.code !== 'P2034') ||
+        attempt === 2
+      ) {
+        throw error
+      }
+    }
+  }
+
+  throw createError({
+    statusCode: 409,
+    message: 'Download queue changed; retry shortly.',
   })
-  if (existing) return reuse(existing)
-
-  try {
-    const request = await prisma.downloadRequest.create({
-      data: {
-        userId,
-        status: 'PENDING',
-        resourceType: 'LANGUAGE_MODEL',
-        source: manifest.kind === 'ollama' ? 'OLLAMA' : 'HUGGINGFACE',
-        label: manifest.kind === 'ollama' ? manifest.tag : manifest.filename,
-        fileName: manifest.kind === 'gguf' ? manifest.filename : null,
-        languageModelKey: key,
-        languageModelManifest: serialized,
-      },
-    })
-    return { request, reused: false }
-  } catch (error) {
-    if (
-      !error ||
-      typeof error !== 'object' ||
-      !('code' in error) ||
-      error.code !== 'P2002'
-    ) {
-      throw error
-    }
-    const winner = await prisma.downloadRequest.findUnique({
-      where: { languageModelKey: key },
-    })
-    if (!winner) throw error
-    return reuse(winner)
-  }
-
-  function reuse(request: NonNullable<typeof existing>) {
-    if (
-      request.resourceType !== 'LANGUAGE_MODEL' ||
-      request.languageModelManifest !== serialized
-    ) {
-      throw createError({
-        statusCode: 409,
-        message: 'A conflicting manifest already exists for this model.',
-      })
-    }
-    return { request, reused: true }
-  }
 }

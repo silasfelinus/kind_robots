@@ -404,6 +404,7 @@ void (async () => {
     reducedMotion: true,
     highContrast: true,
     skin: 'emerald',
+    readingPace: 'slow',
   }
   const originalDevice = memoryStorage({
     [SF_CITY_SAVE_KEY]: JSON.stringify(citySave),

@@ -3,10 +3,14 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { arcadeSoundtrackEntries } from '../arcade/soundtrackBriefs'
+import {
+  arcadeAudioBrief,
+  arcadeSoundtrackEntries,
+  VERIFIED_ARCADE_AUDIO_ASSETS,
+} from '../arcade/soundtrackBriefs'
 
 const ORIGIN = 'https://kindrobots.org'
 const MAX_BYTES = 32 * 1024 * 1024
@@ -335,8 +339,51 @@ async function audit() {
   )
 }
 
+// Public, credential-free verification of the exact browser-facing route.
+// Follow only same-origin redirects into the existing public audio media path.
+async function verifyManifest() {
+  const out = process.env.ARCADE_VERIFIED_AUDIO
+  if (out) await mkdir(out, { recursive: true })
+  for (const asset of VERIFIED_ARCADE_AUDIO_ASSETS) {
+    const url = new URL(asset.path, ORIGIN)
+    let response = await fetch(url, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    })
+    if (response.status >= 300 && response.status < 400) {
+      const target = new URL(response.headers.get('location') ?? '', url)
+      assert.equal(target.origin, ORIGIN)
+      const query = target.searchParams
+      assert.ok([...query.keys()].every((key) => key === 'v'))
+      target.search = ''
+      mediaURL(target.href)
+      response = await fetch(target, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(30000),
+      })
+    }
+    assert.ok(response.ok, 'public audio HTTP ' + response.status)
+    assert.match(response.headers.get('content-type') ?? '', /^audio\//i)
+    const bytes = Buffer.from(await response.arrayBuffer())
+    const decoded = await probe(bytes)
+    assert.equal(decoded.contentSha256, asset.contentSha256)
+    assert.equal(decoded.codec, 'mp3')
+    assert.ok(
+      Math.abs(
+        decoded.seconds - arcadeAudioBrief(asset.game, asset.cue)!.seconds,
+      ) < 0.25,
+    )
+    if (out && asset.game === 'gloom-invaders')
+      await writeFile(join(out, String(asset.artImageId) + '.mp3'), bytes)
+    console.log(
+      'Verified public music route for ' + asset.game + ':' + asset.cue,
+    )
+  }
+}
+
 try {
-  if (process.argv.includes('--self-test')) await selfTest()
+  if (process.argv.includes('--verify-manifest')) await verifyManifest()
+  else if (process.argv.includes('--self-test')) await selfTest()
   else await audit()
 } catch {
   // Suppress raw exceptions: authenticated fetch errors can include URLs.

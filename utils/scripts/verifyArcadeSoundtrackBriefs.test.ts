@@ -90,7 +90,28 @@ assert.equal(arcadeAudioBrief('gloom-invaders', 'pickup'), null)
 assert.equal(arcadeAudioBrief('shared', 'level'), null)
 assert.equal(arcadeAudioBrief('brick-bloom', 'level-2'), null)
 
-assert.deepEqual(VERIFIED_ARCADE_AUDIO_ASSETS, [])
+const musicEntries = entries.filter((entry) => entry.brief.kind === 'music')
+assert.equal(VERIFIED_ARCADE_AUDIO_ASSETS.length, musicEntries.length)
+for (const entry of musicEntries) {
+  const asset = VERIFIED_ARCADE_AUDIO_ASSETS.find(
+    (candidate) =>
+      candidate.game === entry.owner && candidate.cue === entry.cue,
+  )
+  assert.ok(asset?.artImageId && asset.artJobId)
+  assert.equal(arcadeAudioCandidatePath(entry.owner, entry.cue), asset.path)
+  assert.equal(asset.path, '/api/art/images/' + asset.artImageId + '/file')
+}
+assert.equal(
+  new Set(VERIFIED_ARCADE_AUDIO_ASSETS.map((asset) => asset.artJobId)).size,
+  musicEntries.length,
+)
+assert.equal(arcadeAudioCandidatePath('gloom-invaders', 'pickup'), null)
+assert.equal(
+  arcadeAudioCandidatePath('gloom-invaders', 'level', [
+    { ...VERIFIED_ARCADE_AUDIO_ASSETS[0]!, artImageId: 1 },
+  ]),
+  null,
+)
 const good: ArcadeAudioAsset = {
   game: 'gloom-invaders',
   cue: 'level',
@@ -121,7 +142,7 @@ assert.equal(
 )
 
 // Candidates: nothing without a verified asset; a game's own before shared.
-assert.equal(arcadeAudioCandidatePath('gloom-invaders', 'level'), null)
+assert.equal(arcadeAudioCandidatePath('gloom-invaders', 'level', []), null)
 assert.equal(
   arcadeAudioCandidatePath('gloom-invaders', 'level', [good]),
   good.path,

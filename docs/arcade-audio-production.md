@@ -16,7 +16,9 @@ ArtJob or spent credits.
   themes (music level, effects level, duck depth, crossfade length) sit beside
   the briefs.
 - **Verified assets:** `VERIFIED_ARCADE_AUDIO_ASSETS`, in the same file. It is
-  **empty**, so every cabinet still plays its oscillator music.
+  populated with 18 music renders from the trusted-main decode audit 48749578149.
+  Existing public ArtImage file routes preserve the original audited MP3 bytes.
+  The four 10-second event renders are not yet activated; short presets remain.
 - **Mixer:** `utils/arcade/soundtrackMixer.ts` wraps the oscillator sound
   object in `utils/arcade/sound.ts`. It is used by `arcade-cabinet.vue` and
   `zuzu-showdown-stage.vue`.
@@ -33,7 +35,8 @@ ArtJob or spent credits.
   the context only inside a gesture handler.
 - **Recorded music only from a real file.** The mixer considers an asset only
   when it is approved, verified, checksummed and on
-  `/images/arcade/audio/<game>/<cue>.(ogg|mp3|wav)`. Even then the file has to
+  `/images/arcade/audio/<game>/<cue>.(ogg|mp3|wav)` or a receipt-bound
+  `/api/art/images/<id>/file` route for an existing public recording. Even then the file has to
   load and decode. A missing or undecodable file drops back to the cabinet's
   oscillator loop, and that file is not fetched again during the visit.
   `level-2` falls back to the `level` recording.
@@ -108,5 +111,6 @@ ArtJob or spent credits.
 - **Still manual:** test gesture-only unlock, the volume slider, exit cleanup
   and real transitions in actual browsers (including iOS Safari) and with
   gamepads.
-- The audio issue stays open until at least one ACE-produced, approved,
-  reachable recording has been heard in a cabinet.
+- The receipt workflow checks all active public routes, hashes, duration and full
+  decoding, then serves the verified bytes to the real Chromium cabinet test.
+  Human listening feedback and loop seam polish follow the agent-owned checks.

@@ -800,7 +800,11 @@ for (const seats of [2, 3, 4]) {
   assert.equal(v6.cpuChoice(v6.playerView(state, actor), legal).type, 'play')
   state.round = 8
   const purchases = legal.filter((move) => move.type === 'buy')
-  assert.ok(purchases.some((move) => move.id === 'v6-ember-strike'))
+  assert.ok(
+    purchases.some(
+      (move) => move.type === 'buy' && move.id === 'v6-ember-strike',
+    ),
+  )
   assert.deepEqual(v6.cpuChoice(v6.playerView(state, actor), purchases), {
     type: 'buy',
     id: 'v6-old-buckler',

@@ -15,6 +15,7 @@ import { BURROW_BUDDY_PAINTED } from '../arcade/games/burrowBuddy'
 import { GLOOM_INVADERS_PAINTED } from '../arcade/games/gloomInvaders'
 import { HEDGEHOG_CROSSING_PAINTED } from '../arcade/games/hedgehogCrossing'
 import { LANTERN_SWARM_PAINTED } from '../arcade/lanternSwarm/painted'
+import { RIBBON_RIDERS_PAINTED } from '../arcade/games/ribbonRiders'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -114,6 +115,20 @@ const CABINETS: Cabinet[] = [
       'moth',
       'escort',
       'queen',
+    ],
+  },
+  {
+    slug: 'ribbon-riders',
+    manifest: RIBBON_RIDERS_PAINTED,
+    sources: ['games/ribbonRiders.ts', 'ribbonRiders'],
+    names: [
+      'floor-boardwalk',
+      'floor-frost',
+      'floor-bazaar',
+      'bike',
+      'glowbug',
+      'present',
+      'golden-bow',
     ],
   },
 ]

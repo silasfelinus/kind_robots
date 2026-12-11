@@ -16,6 +16,7 @@
 // started (festival.ts). The Midway is the endless circuit of slice 1, and the attract demo's.
 
 import { levelCurve } from '../curve'
+import { arcadeArt, drawPainted, paintedPlate } from '../paintedArt'
 import { drawText } from '../font'
 import {
   INK,
@@ -428,6 +429,29 @@ function cellNoise(i: number): number {
 }
 
 const TILE = CELL * 8
+
+/** Painted gameplay art (kr-arcade t-192); every draw falls back to the code-drawn art. */
+export const RIBBON_RIDERS_PAINTED = {
+  floorBoardwalk: arcadeArt('ribbon-riders', 'floor-boardwalk'),
+  floorFrost: arcadeArt('ribbon-riders', 'floor-frost'),
+  floorBazaar: arcadeArt('ribbon-riders', 'floor-bazaar'),
+  bike: arcadeArt('ribbon-riders', 'bike'),
+  glowbug: arcadeArt('ribbon-riders', 'glowbug'),
+  present: arcadeArt('ribbon-riders', 'present'),
+  goldenBow: arcadeArt('ribbon-riders', 'golden-bow'),
+} as const
+const PAINTED = RIBBON_RIDERS_PAINTED
+const SPRITE = { sprite: true, fit: 'contain' } as const
+/** Quarter turns for the painted (nose-up) bike, by direction. */
+const BIKE_TURN = [0, Math.PI / 2, Math.PI, -Math.PI / 2] as const
+
+/** The painted plate for an arena floor look. */
+function floorArt(id: string): string {
+  if (id === 'frost' || id === 'rink') return PAINTED.floorFrost
+  if (id === 'gold' || id === 'teal' || id === 'violet')
+    return PAINTED.floorBazaar
+  return PAINTED.floorBoardwalk
+}
 
 const ARROW = ['..a..', '.aaa.', 'aaaaa', '..a..', '..a..']
 const arrowCache = new Map<string, PixelSprite>()
@@ -2786,7 +2810,10 @@ class RibbonRiders implements ArcadeGameInstance {
     const id = this.arena.spec.floor
     const { face, line } = this.floor
     // Bevelled grid tiles over glowing grout, brighter toward the arena's heart; painted once.
-    cachedLayer(g, `ribbon-riders-floor-${id}`, W, H, (k) => {
+    // A painted floor plate replaces the tiles; the glowing ride grid stays over it.
+    const plate = floorArt(id)
+    const look = paintedPlate(plate) ? '-painted' : ''
+    cachedLayer(g, `ribbon-riders-floor-${id}${look}`, W, H, (k) => {
       bandedGradient(
         k,
         0,
@@ -2807,7 +2834,17 @@ class RibbonRiders implements ArcadeGameInstance {
       )
       const tiles = (GRID * CELL) / TILE
       const mid = (tiles - 1) / 2
-      for (let ty = 0; ty < tiles; ty++) {
+      const painted = drawPainted(
+        k,
+        plate,
+        0,
+        ARENA_Y,
+        W,
+        GRID * CELL,
+        () => {},
+        { fit: 'cover' },
+      )
+      for (let ty = 0; ty < (painted ? 0 : tiles); ty++) {
         for (let tx = 0; tx < tiles; tx++) {
           const x = tx * TILE
           const y = ARENA_Y + ty * TILE
@@ -3321,10 +3358,28 @@ class RibbonRiders implements ArcadeGameInstance {
     const sign = b.dir === 0 || b.dir === 1 ? 1 : -1
     const lean = b.lean > 0 ? b.leanSide * sign : 0
     const sprite = (vertical ? art.up : art.left)[lean + 1]![wheel]!
-    drawSprite(g, sprite, sx, sy, {
-      flipX: b.dir === 1,
-      flipY: b.dir === 2,
-    })
+    const pixel = () =>
+      drawSprite(g, sprite, sx, sy, {
+        flipX: b.dir === 1,
+        flipY: b.dir === 2,
+      })
+    // The painted bike turns to its heading and leans into the turn.
+    const size = Math.max(sprite.width, sprite.height) * 1.4
+    g.save()
+    g.translate(sx, sy)
+    g.rotate((BIKE_TURN[b.dir] ?? 0) + lean * 0.18)
+    const drew = drawPainted(
+      g,
+      PAINTED.bike,
+      -size / 2,
+      -size / 2,
+      size,
+      size,
+      () => {},
+      SPRITE,
+    )
+    g.restore()
+    if (!drew) pixel()
     if (b.seat >= 0 && b.spool > 0) {
       glow(g, cx, cy, 14, RAMPS.pink[3], 0.4)
     }
@@ -3512,7 +3567,17 @@ class RibbonRiders implements ArcadeGameInstance {
       const y = ARENA_Y + Math.round(bug.y * CELL)
       const blink = Math.sin((this.tick + bug.x * 13) / 6) > -0.3
       glow(g, x, y, blink ? 12 : 7, RAMPS.gold[3], blink ? 0.7 : 0.4)
-      drawSprite(g, GLOWBUG, x, y)
+      const size = Math.max(GLOWBUG.width, GLOWBUG.height) * 1.6
+      drawPainted(
+        g,
+        PAINTED.glowbug,
+        x - size / 2,
+        y - size / 2,
+        size,
+        size,
+        () => drawSprite(g, GLOWBUG, x, y),
+        SPRITE,
+      )
     }
   }
 
@@ -3695,7 +3760,16 @@ class RibbonRiders implements ArcadeGameInstance {
     )
     for (let k = 0; k < 4; k++) {
       const y = 120 + k * 22
-      drawSprite(g, bowSprite(RAMPS.gold[3]), 35, y)
+      drawPainted(
+        g,
+        PAINTED.goldenBow,
+        35 - 9,
+        y - 9,
+        18,
+        18,
+        () => drawSprite(g, bowSprite(RAMPS.gold[3]), 35, y),
+        SPRITE,
+      )
       drawText(g, FAIRGROUNDS[k]!.name, 50, y - 4, {
         color: RAMPS.sky[4],
         outline: INK,
@@ -4040,7 +4114,19 @@ class RibbonRiders implements ArcadeGameInstance {
     const y = ARENA_Y + b.y * CELL + CELL / 2
     const hop = Math.abs(Math.round(Math.sin((this.tick + b.id * 9) / 6) * 2))
     dropShadow(g, x, y + 5, 5, 2, 0.4)
-    drawSprite(g, presentSprite(b.colour), x, y - hop)
+    // The painted gift is the same for every rider; their colour glows under it.
+    glow(g, x, y - hop, 9, b.colour, 0.45)
+    const size = 16
+    drawPainted(
+      g,
+      PAINTED.present,
+      x - size / 2,
+      y + 6 - hop - size,
+      size,
+      size,
+      () => drawSprite(g, presentSprite(b.colour), x, y - hop),
+      SPRITE,
+    )
   }
 
   private renderRing(g: CanvasRenderingContext2D, r: Ring) {

@@ -17,6 +17,7 @@
     class="cxh"
     :class="{
       open: isOpen,
+      split: splitOpen,
       holding: big !== null || !!inspectCard,
       cycling: big !== null && cards.length > 1,
     }"
@@ -244,9 +245,11 @@
         :aria-expanded="isOpen"
         :aria-label="
           focusToggle
-            ? isOpen
+            ? splitOpen
               ? 'Show battlefield: close your hand'
-              : 'Show cards: ' + cards.length + ' in hand'
+              : isOpen
+                ? 'Show cards and battlefield without overlap'
+                : 'Show cards: ' + cards.length + ' in hand'
             : isOpen
               ? 'Close your hand'
               : 'Open your hand: ' + cards.length + ' cards'
@@ -272,7 +275,9 @@
             "
         /></span>
         <b>{{ cards.length }}</b>
-        <small v-if="focusToggle">{{ isOpen ? 'BATTLE' : 'CARDS' }}</small>
+        <small v-if="focusToggle">{{
+          splitOpen ? 'BATTLE' : isOpen ? 'SPLIT' : 'CARDS'
+        }}</small>
         <small v-else>{{ game.decks[me].length }} DECK</small>
       </button>
     </Teleport>
@@ -328,6 +333,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   pick: [index: number | null]
+  splitChange: [split: boolean]
   drop: [index: number, side: Side, lane: number]
 }>()
 
@@ -341,6 +347,7 @@ const ready = computed(
 )
 const userClosed = ref(!!props.focusToggle)
 const userPeek = ref(false)
+const splitOpen = ref(false)
 const isOpen = computed(() =>
   props.focusToggle || ready.value
     ? !userClosed.value
@@ -353,7 +360,15 @@ watch(ready, (now) => {
   if (now) userPeek.value = false
 })
 function toggle(): void {
-  if (props.focusToggle || ready.value || props.openOffTurn)
+  if (props.focusToggle) {
+    if (userClosed.value) userClosed.value = false
+    else if (!splitOpen.value) splitOpen.value = true
+    else {
+      splitOpen.value = false
+      userClosed.value = true
+    }
+    emit('splitChange', splitOpen.value)
+  } else if (ready.value || props.openOffTurn)
     userClosed.value = !userClosed.value
   else userPeek.value = !userPeek.value
   if (!isOpen.value) emit('pick', null)
@@ -597,6 +612,10 @@ function tap(index: number): void {
   pointer-events: none;
   z-index: 6;
 }
+.cxh.split {
+  --peek: 1;
+  --fan-max-W: calc((34cqh - 0.8rem) / (1.5 * var(--rest)));
+}
 .cxh.cycling {
   --cycle-reserve: calc(var(--cycle-width) + 0.4rem);
   --held-edge: calc(var(--cycle-reserve) + var(--held-reach, 0rem));
@@ -678,7 +697,6 @@ function tap(index: number): void {
   );
   --s: var(--rest);
   --r: 0deg;
-  --rules-open: 1;
   transition-delay: 0ms;
   z-index: 4;
 }

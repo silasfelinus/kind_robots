@@ -13,6 +13,7 @@ import {
   pvpRematch,
   pvpSnapshotRival,
   pvpTally,
+  nextReadyPvpGame,
   sortPvpGames,
   pvpCardRow,
   visibleClashTrapAt,
@@ -389,8 +390,8 @@ for (const path of [
 }
 assert.match(
   readFileSync('pages/play/slime-city-pvp.vue', 'utf8'),
-  /<SlimeCityPvpGame \/>/,
-  'the two-player board has a public /play route',
+  /<SlimeCityPvpGame :key="String\(\$route\.query\.duel \?\? ''\)" \/>/,
+  'the public two-player route remounts the board when the duel changes',
 )
 // Silas, 2026-11-11 PT: the private-duel admin tile "isn't admin locked and
 // shouldn't be there". The board is a player feature reached from VS; the old
@@ -526,6 +527,13 @@ console.log(
   ])
   assert.equal(sorted[0], host, 'games waiting on you come first')
   assert.equal(sorted.at(-1)!.stage, 'finished')
+  assert.equal(nextReadyPvpGame(sorted, host.id), undefined)
+  const next = { ...host, id: 'next-duel' }
+  assert.equal(nextReadyPvpGame([host, waiting, next], host.id), next)
+  assert.equal(
+    nextReadyPvpGame([{ ...next, myTurn: false }], host.id),
+    undefined,
+  )
 
   const challenge = { ...open, invitedId: 8 }
   const incoming = pvpGameSummary(row, challenge, 8, now)!
@@ -650,7 +658,7 @@ console.log(
     /async function challengeFriend[\s\S]*?if \(duel\) await pvp\.loadGames\(\)/,
   )
   assert.doesNotMatch(bulletin, /if \(duel\) open\(duel\.id\)/)
-  assert.match(board, /to="\/play\/slime-city\?vs=1"[\s\S]*?BACK TO VS/)
+  assert.match(board, /:to="backHref"[\s\S]*?BACK TO VS/)
   assert.match(
     readFileSync('components/slime-city-vs.vue', 'utf8'),
     /data-testid="slime-vs-record"/,
@@ -977,7 +985,14 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   assert.match(duel, /<SlimeCityClashHand[^>]*\bfocus-toggle\b/)
   assert.match(hand, /const userClosed = ref\(!!props\.focusToggle\)/)
   assert.match(hand, /if \(props\.focusToggle\) return/)
-  assert.match(hand, /isOpen \? 'BATTLE' : 'CARDS'/)
+  assert.match(hand, /splitOpen \? 'BATTLE' : isOpen \? 'SPLIT' : 'CARDS'/)
+  assert.match(hand, /emit\('splitChange', splitOpen.value\)/)
+  assert.match(duel, /@split-change="handSplit = \$event"/)
+  assert.match(
+    duel,
+    /\.scpvp-arena\.split-hand \{\s*grid-template-rows: minmax\(0, 1fr\) auto minmax\(0, 1fr\) 34%;/,
+  )
+  assert.match(hand, /\.cxh\.split \{\s*--peek: 1;/)
   assert.match(
     duel,
     /\.cxh:not\(\.open\) \.cxh-card:not\(\.big\)\) \{\s*opacity: 0;\s*visibility: hidden;/,
@@ -1021,10 +1036,14 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   assert.doesNotMatch(duel, /<header-page-bar\b/)
   assert.match(
     duel,
-    /data-testid="slime-pvp-battle"\s*>\s*<NuxtLink\s+to="\/play\/slime-city\?vs=1"[\s\S]*?data-testid="slime-pvp-floating-back"[\s\S]*?>\s*◀\s*<\/NuxtLink>/,
+    /data-testid="slime-pvp-battle"\s*>\s*<NuxtLink\s+:to="backHref"[\s\S]*?data-testid="slime-pvp-floating-back"[\s\S]*?>\s*◀\s*<\/NuxtLink>/,
     'back to VS floats inside the battle without a header row',
   )
   assert.match(duel, /\.scpvp-floating-back \{\s*position: absolute;/)
+  assert.match(duel, /\/play\/slime-city\?vs=games/)
+  assert.match(duel, /data-testid="slime-pvp-auto-advance"/)
+  assert.match(duel, /completed = await pvp.send\(\{ t: 'end' \}\)/)
+  assert.match(duel, /await pvp.nextReadyGame\(currentId\)/)
   assert.equal(duel.match(/data-testid="slime-pvp-floating-back"/g)?.length, 1)
   assert.doesNotMatch(duel, /<SlimeCityQuickSettings\b/)
   const quickSettings = readFileSync(

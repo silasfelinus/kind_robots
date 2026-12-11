@@ -714,6 +714,15 @@ export function pvpTally(games: Pick<PvpGameSummary, 'stage' | 'result'>[]): {
 }
 
 /** The VS hub lists games waiting on you first, then the most recent. */
+export function nextReadyPvpGame(
+  games: PvpGameSummary[],
+  currentId: string,
+): PvpGameSummary | undefined {
+  return sortPvpGames(games).find(
+    (game) => game.id !== currentId && game.stage === 'battle' && game.myTurn,
+  )
+}
+
 export function sortPvpGames(games: PvpGameSummary[]): PvpGameSummary[] {
   const rank = (g: PvpGameSummary) =>
     g.incoming

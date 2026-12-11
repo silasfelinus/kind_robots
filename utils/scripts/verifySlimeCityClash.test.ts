@@ -3168,6 +3168,12 @@ for (const [id, extra] of [
     /\.ccf-attack,\s*\.ccf-toughness \{[\s\S]*?font-size: 12cqw;/,
   )
   assert.match(face, /v-else class="ccf-top"/)
+  assert.match(face, /v-if="peekPowers" class="ccf-head ccf-hand-head"/)
+  assert.match(face, /\.ccf-hand-top \.ccf-level \{\s*grid-area: 1 \/ 2;/)
+  assert.match(
+    face,
+    /<strong class="ccf-name">\{\{ card.name \}\}<\/strong>\s*<span class="ccf-hand-overflow">/,
+  )
 }
 
 {
@@ -3180,12 +3186,12 @@ for (const [id, extra] of [
         /<i v-if="plays === 2" class="ccf-cost-double" aria-hidden="true" \/>\s*<i v-else aria-hidden="true" \/>/g,
       ),
     ].length,
-    2,
+    3,
   )
   assert.doesNotMatch(face, /v-for="n in plays"/)
   assert.match(
     face,
-    /\.ccf-cost i\.ccf-cost-double \{[^}]*border-color: #ffb347;/,
+    /\.ccf-cost i\.ccf-cost-double \{[^}]*border-color: #c4a0ff;/,
   )
   assert.match(
     face,

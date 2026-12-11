@@ -5,6 +5,7 @@ import { performFetch } from './utils'
 import { useFriendStore } from './friendStore'
 import { useUserStore } from './userStore'
 import {
+  nextReadyPvpGame,
   pvpRematch,
   pvpTally,
   type PvpGameSummary,
@@ -48,6 +49,25 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
   const games = ref<PvpGameSummary[]>([])
   const gamesLoaded = ref(false)
   const gamesError = ref('')
+  const autoAdvance = ref(false)
+  const advanceKey = 'kr-slime-city-auto-advance-v1'
+  function hydrateAutoAdvance() {
+    if (!import.meta.client) return
+    try {
+      autoAdvance.value = localStorage.getItem(advanceKey) === 'on'
+    } catch {
+      // The in-memory preference still works.
+    }
+  }
+  function setAutoAdvance(on: boolean) {
+    autoAdvance.value = on
+    if (!import.meta.client) return
+    try {
+      localStorage.setItem(advanceKey, on ? 'on' : 'off')
+    } catch {
+      // The in-memory preference still works.
+    }
+  }
   const userStore = useUserStore()
   const gamesAccountId = ref<number | null>(null)
   const accountId = computed(() =>
@@ -110,6 +130,21 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
     }
   }
 
+  const hasActiveGames = computed(
+    () =>
+      accountId.value !== null &&
+      gamesAccountId.value === accountId.value &&
+      !gamesError.value &&
+      games.value.some(
+        (game) => game.stage === 'battle' || game.stage === 'waiting',
+      ),
+  )
+  async function nextReadyGame(currentId: string): Promise<string | null> {
+    await loadGames()
+    if (!hasActiveGames.value) return null
+    return nextReadyPvpGame(games.value, currentId)?.id ?? null
+  }
+
   const pendingTurns = computed(() =>
     accountId.value !== null &&
     gamesAccountId.value === accountId.value &&
@@ -155,6 +190,7 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
   let polling: ReturnType<typeof setInterval> | null = null
   /** Bumped by every move, so a poll that started before one is discarded. */
   let sendCount = 0
+  let watchGeneration = 0
 
   /** This player's record over the finished games in the VS list. */
   const tally = computed(() => pvpTally(games.value))
@@ -185,6 +221,7 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
     if (sending.value && !recoverRejectedMove) return
     if (!quiet) loading.value = true
     const sentBefore = sendCount
+    const generation = watchGeneration
     try {
       const next = await request(
         '/api/slime-city/pvp/' + encodeURIComponent(id),
@@ -192,6 +229,7 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
       // Silas, 2026-11-22 PT: "Do we have to double click the strike button?"
       // A background poll that left before a move must never land after it
       // and roll the board back to the older revision.
+      if (generation !== watchGeneration) return
       const current = duel.value
       if (
         quiet &&
@@ -204,13 +242,13 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
       duel.value = next
       if (!quiet) clearError()
     } catch (cause) {
-      if (!quiet) {
+      if (!quiet && generation === watchGeneration) {
         duel.value = null
         error.value =
           cause instanceof Error ? cause.message : 'Cannot find duel.'
       }
     } finally {
-      loading.value = false
+      if (generation === watchGeneration) loading.value = false
     }
   }
 
@@ -452,6 +490,8 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
   }
 
   function stopWatching() {
+    watchGeneration++
+    loading.value = false
     if (polling) clearInterval(polling)
     polling = null
   }
@@ -469,6 +509,11 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
     gamesLoaded,
     gamesError,
     pendingTurns,
+    hasActiveGames,
+    nextReadyGame,
+    autoAdvance,
+    hydrateAutoAdvance,
+    setAutoAdvance,
     emailAccountId,
     emailPreference,
     emailBusy,

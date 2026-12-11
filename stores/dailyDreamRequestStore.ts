@@ -194,6 +194,32 @@ export const useDailyDreamRequestStore = defineStore(
       return result.data
     }
 
-    return { list, save, cancel, submit, selectPitch, reroute, retry }
+    async function revisePitchReview(
+      request: Pick<DailyDreamDraft, 'id' | 'revision'>,
+      action: 'regenerate' | 'defer',
+    ): Promise<DailyDreamDraft> {
+      const result = await performFetch<DailyDreamDraft>(
+        `${endpoint}/${request.id}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ revision: request.revision, action }),
+        },
+      )
+      if (!result.success || !result.data) {
+        throw new Error(result.message || 'Could not change pitch review.')
+      }
+      return result.data
+    }
+
+    return {
+      list,
+      save,
+      cancel,
+      submit,
+      selectPitch,
+      reroute,
+      retry,
+      revisePitchReview,
+    }
   },
 )

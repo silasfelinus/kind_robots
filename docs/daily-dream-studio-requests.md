@@ -120,3 +120,51 @@ Still to come: pitch writing, regenerate and defer (t-006), materialization
 receipts (t-007) and the member-facing submit/review UI (t-008/t-009). The
 composer does not offer Submit yet, because no worker writes pitches before
 t-006.
+
+## Pitch completion and owner review actions
+
+POST /api/daily-dream-studio/queue/:id/complete-pitch accepts only leaseToken
+and result. The worker must authenticate through the same admin/render-box
+boundary as claim. The transaction locks the request with a live-lease CAS,
+asserts the pitch-stage lease, validates the complete result against frozen
+input and pending outputs, creates the next per-output pitch round, moves
+outputs and request to AWAITING_SELECTION, resets stage attempts, and marks
+the claim receipt completed. A retry with the completed lease returns an
+acknowledgement without writing another pitch round, even after later owner
+actions. A stale uncompleted lease cannot write. No catalog or art rows are
+created. Validation errors roll back the whole transaction.
+
+Owner PATCH requests/:id actions regenerate and defer take only the current
+request revision. Regenerate revalidates input authorization, returns a pitched
+request to QUEUED, clears selected pitch IDs (keeps prior pitch rows and the
+last comment as guidance), and resets live outputs to PENDING. Completion
+increments pitchRound; an old round cannot be selected. Defer returns a
+pitched request to AWAITING_SELECTION, preserving existing selections and
+comments; no worker can claim review. Selecting a current pitch again with
+the current output revision resumes creation when all outputs are READY.
+Direct requests cannot regenerate or defer through these pitch actions.
+
+### Agent and local worker protocol (development; no production execution)
+
+Both workers POST /api/daily-dream-studio/queue/claim with stage pitch,
+provider agent (Conductor admin) or local (render-box key), and a stable
+workerId. Read data.request.id, input, Outputs and leaseToken only into the
+trusted worker process; do not log them or commit them to Git. A null data
+means no work. While generating, POST /queue/:id/heartbeat with leaseToken
+at intervals shorter than the 15-minute lease. Stop immediately on 409.
+Generate exactly input.pitchCount alternatives for each output key; submit
+{leaseToken, result: {outputs: [{key, pitches: [{title, body}]}]}} to
+/queue/:id/complete-pitch. A timeout may be retried with the same lease token.
+On generation failure use /queue/:id/release with outcome retry, unavailable
+or fail and a sanitized error. No second queue or provider fallback.
+
+Conductor agents use the explicit agent route and generate only on an
+authorized engine; the local render-box worker uses the configured local
+Ollama/Comfy provider, respecting the existing relay GPU lease and waiting
+rather than competing for VRAM. Do not call a paid provider on failure.
+Neither worker should be started against production by this development
+change. Before general execution, claim must provide owner-authorized,
+resolved Facet and reference context with durable random selections; workers
+must not fetch catalog references using elevated worker permissions or send
+private/mature text to an unauthorized external model. Keep Submit hidden
+until that context and actual worker execution are implemented and verified.

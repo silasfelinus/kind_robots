@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto'
 import { createError, type H3Event } from 'h3'
-import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { requireMachineUser } from './authGuard'
 import { dailyDreamRequestInclude } from './dailyDreamRequestState'
@@ -245,7 +244,7 @@ export async function heartbeatDailyDreamLease(id: number, leaseToken: string) {
  * they write, so a reassigned worker's late result is discarded.
  */
 export async function assertDailyDreamLease(
-  tx: Prisma.TransactionClient,
+  tx: Pick<typeof prisma, 'dailyDreamRequest'>,
   id: number,
   leaseToken: string,
   stage: DailyDreamStage,

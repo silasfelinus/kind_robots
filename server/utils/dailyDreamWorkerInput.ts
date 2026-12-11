@@ -86,3 +86,15 @@ export function parseDailyDreamRelease(value: unknown): {
     error: typeof input.error === 'string' ? input.error.trim() || null : null,
   }
 }
+
+export function parseDailyDreamPitchCompletion(value: unknown): {
+  leaseToken: string
+  result: unknown
+} {
+  const input = body(value, ['leaseToken', 'result'])
+  if (input.result === undefined) invalid('Pitch result is required.')
+  return {
+    leaseToken: parseDailyDreamLeaseToken(input.leaseToken),
+    result: input.result,
+  }
+}

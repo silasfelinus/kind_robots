@@ -73,6 +73,8 @@ import {
   type PixelSprite,
   type Ramp,
 } from '../snes'
+import { arcadeArt, drawPainted } from '../paintedArt'
+import { drawSpriteOrPainted } from '../paintedSpriteBox'
 import type { MusicLoop } from '../sound'
 import {
   BIN_ICON,
@@ -728,6 +730,27 @@ const MOP_TREADS = [
 
 function mopRows(f: number, body: string[]) {
   return [...MOP_DOMES[f]!, MOP_COLLAR, ...body, ...MOP_TREADS[f]!]
+}
+
+/**
+ * Painted art (conductor kr-arcade t-192, CABINET-PAINTED-B.yaml): space beyond the windows,
+ * Mop (the first seat), two crewmates, the floor egg sacs and the young rollers, crawlers and
+ * puffers. Each draws where its code-drawn version would, which stays as the fallback (headless,
+ * loading, or missing); tells, flashes and the ceiling still draw as sprites.
+ */
+const PAINTED = {
+  space: arcadeArt('station-sweep', 'space'),
+  mop: arcadeArt('station-sweep', 'mop'),
+  crew: [
+    arcadeArt('station-sweep', 'crew-1'),
+    arcadeArt('station-sweep', 'crew-2'),
+  ],
+  sac: arcadeArt('station-sweep', 'sac'),
+} as const
+const PAINTED_CRITTERS: Readonly<Partial<Record<string, string>>> = {
+  roller: arcadeArt('station-sweep', 'roller'),
+  crawler: arcadeArt('station-sweep', 'crawler'),
+  puffer: arcadeArt('station-sweep', 'puffer'),
 }
 
 const MOP_SPRITES = SEAT_RAMPS.map((ramp) => {
@@ -5271,9 +5294,10 @@ class StationSweep implements ArcadeGameInstance {
       dropShadow(g, c.x, FLOOR, 7, 2, 0.4)
       const following = c.state === 'following'
       const facing = following ? (this.mops[c.seat]?.facing ?? 1) : -1
-      drawSprite(g, sprite, c.x, FLOOR + 1, {
+      drawSpriteOrPainted(g, PAINTED.crew[i % 2]!, sprite, c.x, FLOOR + 1, {
         anchor: 'feet',
         flipX: facing < 0,
+        grow: 1.2,
       })
       if (!following && Math.floor(this.tick / 30) % 2)
         drawHelp(g, c.x, FLOOR - 32, 'HELP!')
@@ -6128,14 +6152,26 @@ class StationSweep implements ArcadeGameInstance {
   ) {
     const drift = camX * 0.3 + this.tick * 0.05
     const shift = ((drift % SPACE_W) + SPACE_W) % SPACE_W
-    for (let x = camX - shift; x < camX + viewW; x += SPACE_W) {
-      g.save()
-      g.translate(Math.round(x), 0)
-      cachedLayer(g, `station-sweep-space-${key}`, SPACE_W, H, (k) =>
-        paintSpace(k, look, theme),
-      )
-      g.restore()
-    }
+    // Painted space hangs still behind the view (deep space barely moves); else the tiled bands.
+    drawPainted(
+      g,
+      PAINTED.space,
+      camX,
+      CEILING,
+      viewW,
+      FLOOR - CEILING,
+      () => {
+        for (let x = camX - shift; x < camX + viewW; x += SPACE_W) {
+          g.save()
+          g.translate(Math.round(x), 0)
+          cachedLayer(g, `station-sweep-space-${key}`, SPACE_W, H, (k) =>
+            paintSpace(k, look, theme),
+          )
+          g.restore()
+        }
+      },
+      { fit: 'cover' },
+    )
     const first = Math.floor(camX / TILE_W) * TILE_W
     for (let x = first; x < camX + viewW; x += TILE_W) {
       g.save()
@@ -6357,7 +6393,9 @@ class StationSweep implements ArcadeGameInstance {
     glow(g, sac.x, y, 16, LIME[3], 0.2 + 0.1 * wobble)
     const sprite = sac.pulse > 0 ? SAC_FLASH : SAC_SPRITES[wobble > 0 ? 1 : 0]
     if (!sac.ceiling) dropShadow(g, sac.x, FLOOR, 8, 2, 0.4)
-    drawSprite(g, sprite, sac.x, y, { flipY: sac.ceiling })
+    if (sac.ceiling || sac.pulse > 0)
+      drawSprite(g, sprite, sac.x, y, { flipY: sac.ceiling })
+    else drawSpriteOrPainted(g, PAINTED.sac, sprite, sac.x, y, { grow: 1.3 })
   }
 
   private renderKit(g: CanvasRenderingContext2D, k: RepairKit) {
@@ -6462,10 +6500,20 @@ class StationSweep implements ArcadeGameInstance {
       dropShadow(g, c.x, FLOOR, def.halfW * 0.8, 2, 0.4)
     else if (c.bubble === 0)
       dropShadow(g, c.x, FLOOR, def.halfW * 0.5, 1.5, 0.25)
-    drawSprite(g, sprite, x, Math.round(c.y) + 1, {
-      anchor: 'feet',
-      flipX: facing < 0,
-    })
+    // Young rollers, crawlers and puffers are painted; tells and flashes stay sprites.
+    const painted =
+      next < 2 && !tell && c.flash === 0 ? PAINTED_CRITTERS[c.kind] : undefined
+    if (painted)
+      drawSpriteOrPainted(g, painted, sprite, x, Math.round(c.y) + 1, {
+        anchor: 'feet',
+        flipX: facing < 0,
+        grow: 1.2,
+      })
+    else
+      drawSprite(g, sprite, x, Math.round(c.y) + 1, {
+        anchor: 'feet',
+        flipX: facing < 0,
+      })
     if (c.foam > 0 && (c.foam > 60 || this.tick % 8 < 5)) {
       for (let i = 0; i < 4; i++)
         shadedOrb(
@@ -6535,7 +6583,14 @@ class StationSweep implements ArcadeGameInstance {
     const frame = Math.floor(m.walkPhase) % 2
     const set = blink ? MOP_FLASH : (MOP_SPRITES[m.seat] ?? MOP_SPRITES[0]!)
     const sprite = (m.crouch ? set.crouch : set.stand)[frame]!
-    drawSprite(g, sprite, x, y + 1, { anchor: 'feet', flipX: m.facing < 0 })
+    if (!blink && m.seat === 0)
+      drawSpriteOrPainted(g, PAINTED.mop, sprite, x, y + 1, {
+        anchor: 'feet',
+        flipX: m.facing < 0,
+        grow: 1.2,
+      })
+    else
+      drawSprite(g, sprite, x, y + 1, { anchor: 'feet', flipX: m.facing < 0 })
     const gunY = m.crouch ? y - 5 : y - 15
     const nx = x + m.facing * 10
     // The sweeper nozzle flares as it fires.

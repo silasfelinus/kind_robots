@@ -176,3 +176,50 @@ assert.equal(downloads.formatDownloadSize(31 * 1048576), '31 MB')
 console.log(
   'Slime City GET THE APP downloads verified: platform detection, safe links.',
 )
+
+// slime-city/t-119 store readiness: in-app account deletion and the iOS
+// privacy manifest.
+const deletion = await import('../slimeCity/accountDeletion')
+assert.equal(
+  deletion.slimeCityAccountDeletionConfirmed('ratking', 'ratking'),
+  true,
+)
+assert.equal(
+  deletion.slimeCityAccountDeletionConfirmed(' ratking ', 'ratking'),
+  true,
+)
+for (const [typed, name] of [
+  ['RATKING', 'ratking'],
+  ['rat', 'ratking'],
+  ['', ''],
+  ['DELETE', null],
+] as const)
+  assert.equal(
+    deletion.slimeCityAccountDeletionConfirmed(typed, name),
+    false,
+    `${typed}/${name}`,
+  )
+assert.equal(deletion.slimeCityAccountDeletionPath(42), '/api/users/42')
+for (const bad of [0, -1, 1.5, Number.NaN, null, undefined])
+  assert.equal(deletion.slimeCityAccountDeletionPath(bad), null, String(bad))
+const settingsSource = await readFile(
+  'components/slime-city-quick-settings.vue',
+  'utf8',
+)
+assert.match(settingsSource, /data-testid="slime-settings-delete-account"/)
+assert.match(settingsSource, /method: 'DELETE'/)
+
+const privacy = await readFile(
+  'apps/slime-city/ios/App/App/PrivacyInfo.xcprivacy',
+  'utf8',
+)
+assert.match(privacy, /<key>NSPrivacyTracking<\/key>\s*<false\/>/)
+assert.match(privacy, /NSPrivacyAccessedAPICategoryUserDefaults/)
+const pbxproj = await readFile(
+  'apps/slime-city/ios/App/App.xcodeproj/project.pbxproj',
+  'utf8',
+)
+assert.match(pbxproj, /PrivacyInfo\.xcprivacy in Resources \*\/,/)
+console.log(
+  'Slime City store readiness verified: account deletion, privacy manifest.',
+)

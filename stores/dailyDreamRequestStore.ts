@@ -5,6 +5,33 @@ import {
   type DailyDreamRequestInput,
 } from '@/utils/dailyDreamRequest'
 
+export type DailyDreamPitchRow = {
+  id: number
+  outputId: number
+  round: number
+  ordinal: number
+  provider: string
+  title: string
+  body: string
+  createdAt: string
+}
+
+export type DailyDreamOutputRow = {
+  id: number
+  outputKey: string
+  kind: string
+  status: string
+  revision: number
+  pitchRound: number
+  selectedPitchId: number | null
+  selectionComment: string | null
+  attempts: number
+  lastError: string | null
+  entityType: string | null
+  entityId: number | null
+  Pitches: DailyDreamPitchRow[]
+}
+
 export type DailyDreamDraft = {
   id: number
   userId: number
@@ -14,8 +41,10 @@ export type DailyDreamDraft = {
   isPublic: boolean
   isMature: boolean
   input: DailyDreamRequestInput
+  submittedAt: string | null
   createdAt: string
   updatedAt: string
+  Outputs?: DailyDreamOutputRow[]
 }
 
 export type DailyDreamDraftPage = {
@@ -76,6 +105,43 @@ export const useDailyDreamRequestStore = defineStore(
       return result.data
     }
 
-    return { list, save, cancel }
+    async function submit(draft: DailyDreamDraft): Promise<DailyDreamDraft> {
+      const result = await performFetch<DailyDreamDraft>(
+        `${endpoint}/${draft.id}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ revision: draft.revision, action: 'submit' }),
+        },
+      )
+      if (!result.success || !result.data) {
+        throw new Error(result.message || 'Could not submit request.')
+      }
+      return result.data
+    }
+
+    async function selectPitch(
+      request: Pick<DailyDreamDraft, 'id'>,
+      output: Pick<DailyDreamOutputRow, 'outputKey' | 'revision'>,
+      pitchId: number,
+      comment?: string,
+    ): Promise<DailyDreamDraft> {
+      const result = await performFetch<DailyDreamDraft>(
+        `${endpoint}/${request.id}/outputs/${encodeURIComponent(output.outputKey)}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            revision: output.revision,
+            pitchId,
+            comment: comment ?? null,
+          }),
+        },
+      )
+      if (!result.success || !result.data) {
+        throw new Error(result.message || 'Could not select pitch.')
+      }
+      return result.data
+    }
+
+    return { list, save, cancel, submit, selectPitch }
   },
 )

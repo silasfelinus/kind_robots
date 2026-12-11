@@ -4071,13 +4071,60 @@ model DailyDreamRequest {
   isPublic    Boolean  @default(false)
   isMature    Boolean  @default(false)
   input       Json
+  submittedAt DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   User        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  Outputs     DailyDreamOutput[]
+  Pitches     DailyDreamPitch[]
 
   @@unique([userId, requestKey])
   @@index([userId, status, id])
   @@index([status, createdAt])
+}
+
+/// One requested output of a submitted Daily Dream request: per-output state,
+/// the owner's selected pitch and comment, and the eventual catalog receipt.
+model DailyDreamOutput {
+  id               Int               @id @default(autoincrement())
+  requestId        Int
+  outputKey        String            @db.VarChar(80)
+  kind             String            @db.VarChar(32)
+  status           String            @default("PENDING") @db.VarChar(32)
+  revision         Int               @default(1)
+  pitchRound       Int               @default(0)
+  selectedPitchId  Int?
+  selectionComment String?           @db.VarChar(1000)
+  attempts         Int               @default(0)
+  lastError        String?           @db.VarChar(500)
+  entityType       String?           @db.VarChar(32)
+  entityId         Int?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  Request          DailyDreamRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  Pitches          DailyDreamPitch[]
+
+  @@unique([requestId, outputKey])
+  @@index([status, id])
+}
+
+/// A text-only concept for one output in one pitch round. Never a catalog
+/// record or an ArtJob; selection lives on DailyDreamOutput.selectedPitchId.
+model DailyDreamPitch {
+  id        Int               @id @default(autoincrement())
+  requestId Int
+  outputId  Int
+  round     Int
+  ordinal   Int
+  provider  String            @db.VarChar(16)
+  title     String            @db.VarChar(160)
+  body      String            @db.Text
+  createdAt DateTime          @default(now())
+  Request   DailyDreamRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  Output    DailyDreamOutput  @relation(fields: [outputId], references: [id], onDelete: Restrict)
+
+  @@unique([outputId, round, ordinal])
+  @@index([requestId, id])
 }
 
 model SerendipityCommand {

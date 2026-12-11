@@ -788,6 +788,16 @@
             data-testid="superfamous-legacy-ending"
           >
             <h3 class="sf-display sf-t-lg">{{ endingLabel }}</h3>
+            <img
+              v-if="SF_LEGACY_ENDING_ART[legacyView.ending]"
+              :src="SF_LEGACY_ENDING_ART[legacyView.ending]!"
+              :alt="endingLabel"
+              data-testid="superfamous-legacy-ending-art"
+              class="my-2 max-h-48 w-full rounded-lg object-contain"
+            />
+            <p class="sf-t-sm mb-2">
+              {{ SF_LEGACY_ENDING_TEXT[legacyView.ending] }}
+            </p>
             <article
               v-for="receipt in legacyView.chapters"
               :key="receipt.node"
@@ -952,7 +962,11 @@ import { sfAchievementCodes } from '~/utils/superfamous/achievementAwards'
 import { useQuestStore } from '~/stores/questStore'
 import { useSuperfamousLegacyStore } from '~/stores/superfamousLegacyStore'
 import KrChoiceHand from '~/components/narrative/kr-choice-hand.vue'
-import { SF_LEGACY_NODES } from '~/utils/superfamous/legacyRun'
+import {
+  SF_LEGACY_ENDING_ART,
+  SF_LEGACY_ENDING_TEXT,
+  SF_LEGACY_NODES,
+} from '~/utils/superfamous/legacyRun'
 import { SF_AUDIO_KEY } from '~/utils/superfamous/sound'
 import {
   SF_CPU_DIFFICULTIES,

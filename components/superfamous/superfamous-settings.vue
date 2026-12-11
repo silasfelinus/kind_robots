@@ -58,6 +58,24 @@
             </button>
           </div>
         </div>
+        <div class="flex flex-col gap-1 text-sm font-bold">
+          Table skin
+          <div class="join">
+            <button
+              v-for="skin in skins"
+              :key="skin"
+              type="button"
+              class="btn join-item btn-sm flex-1 capitalize"
+              :class="
+                store.settings.skin === skin ? 'btn-primary' : 'btn-ghost'
+              "
+              :aria-pressed="store.settings.skin === skin"
+              @click="store.saveSettings({ skin })"
+            >
+              {{ skin }}
+            </button>
+          </div>
+        </div>
         <label
           class="flex items-center justify-between gap-2 text-sm font-bold"
         >
@@ -124,10 +142,15 @@
 
 <script setup lang="ts">
 import { useSuperfamousStore } from '~/stores/superfamousStore'
-import { SF_SOUND_PLAN, SF_TEXT_SIZES } from '~/utils/superfamous/frontEnd'
+import {
+  SF_SKINS,
+  SF_SOUND_PLAN,
+  SF_TEXT_SIZES,
+} from '~/utils/superfamous/frontEnd'
 
 const store = useSuperfamousStore()
 const sizes = SF_TEXT_SIZES
+const skins = SF_SKINS
 const cues = SF_SOUND_PLAN
 
 function setLevel(key: 'music' | 'effects', event: Event) {

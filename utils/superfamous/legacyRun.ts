@@ -1,3 +1,4 @@
+import { promArt } from '../cometAcademy/artManifest'
 import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import { sfCityView, sfNewCityGame, type SfCityGame } from './cityGame'
 import { sfApplyCityEvent, type SfCityEvent } from './citySave'
@@ -71,6 +72,20 @@ export type SfLegacyNodeId = (typeof SF_LEGACY_NODES)[number]['id']
 type Node = (typeof SF_LEGACY_NODES)[number]
 export type SfLegacyEnding =
   'city-lost' | 'hero-icon' | 'villain-icon' | 'wild-card'
+export const SF_LEGACY_ENDING_ART: Record<SfLegacyEnding, string | null> = {
+  'city-lost': promArt('endings/the-broken-grid'),
+  'hero-icon': promArt('endings/the-rescue-that-counted'),
+  'villain-icon': promArt('endings/the-price-of-a-single-switch'),
+  'wild-card': promArt('endings/an-unexpected-reboot'),
+}
+
+export const SF_LEGACY_ENDING_TEXT: Record<SfLegacyEnding, string> = {
+  'city-lost': 'The villain owns the city. Your headline is a warning.',
+  'hero-icon': 'The city remembers the lives you saved, not just your name.',
+  'villain-icon': 'The city survived. Now every camera answers to you.',
+  'wild-card': 'Neither halo nor horns fit. The city will remember you anyway.',
+}
+
 export interface SfLegacyReceipt {
   node: SfLegacyNodeId
   boss: SignaturePowerId

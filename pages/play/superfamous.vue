@@ -4,6 +4,7 @@
     :class="{ contrast: store.settings.highContrast }"
     :style="{ fontSize: textScale + 'rem', fontFamily: profileFont }"
     :data-reduced-motion="store.settings.reducedMotion"
+    :data-sf-skin="store.settings.skin"
     data-layout="console-fixed"
     data-testid="superfamous"
     aria-label="Superfamous"

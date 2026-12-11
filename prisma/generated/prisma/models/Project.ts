@@ -75,6 +75,7 @@ export type ProjectMinAggregateOutputType = {
   cardPath: string | null
   heroPath: string | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   designer: string | null
   creationSource: $Enums.CreationSource | null
   userId: number | null
@@ -115,6 +116,7 @@ export type ProjectMaxAggregateOutputType = {
   cardPath: string | null
   heroPath: string | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   designer: string | null
   creationSource: $Enums.CreationSource | null
   userId: number | null
@@ -155,6 +157,7 @@ export type ProjectCountAggregateOutputType = {
   cardPath: number
   heroPath: number
   artPrompt: number
+  compactArtPrompt: number
   designer: number
   creationSource: number
   userId: number
@@ -219,6 +222,7 @@ export type ProjectMinAggregateInputType = {
   cardPath?: true
   heroPath?: true
   artPrompt?: true
+  compactArtPrompt?: true
   designer?: true
   creationSource?: true
   userId?: true
@@ -259,6 +263,7 @@ export type ProjectMaxAggregateInputType = {
   cardPath?: true
   heroPath?: true
   artPrompt?: true
+  compactArtPrompt?: true
   designer?: true
   creationSource?: true
   userId?: true
@@ -299,6 +304,7 @@ export type ProjectCountAggregateInputType = {
   cardPath?: true
   heroPath?: true
   artPrompt?: true
+  compactArtPrompt?: true
   designer?: true
   creationSource?: true
   userId?: true
@@ -426,6 +432,7 @@ export type ProjectGroupByOutputType = {
   cardPath: string | null
   heroPath: string | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   designer: string | null
   creationSource: $Enums.CreationSource
   userId: number | null
@@ -489,6 +496,7 @@ export type ProjectWhereInput = {
   cardPath?: Prisma.StringNullableFilter<"Project"> | string | null
   heroPath?: Prisma.StringNullableFilter<"Project"> | string | null
   artPrompt?: Prisma.StringNullableFilter<"Project"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Project"> | string | null
   designer?: Prisma.StringNullableFilter<"Project"> | string | null
   creationSource?: Prisma.EnumCreationSourceFilter<"Project"> | $Enums.CreationSource
   userId?: Prisma.IntNullableFilter<"Project"> | number | null
@@ -541,6 +549,7 @@ export type ProjectOrderByWithRelationInput = {
   cardPath?: Prisma.SortOrderInput | Prisma.SortOrder
   heroPath?: Prisma.SortOrderInput | Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   designer?: Prisma.SortOrderInput | Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -597,6 +606,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   cardPath?: Prisma.StringNullableFilter<"Project"> | string | null
   heroPath?: Prisma.StringNullableFilter<"Project"> | string | null
   artPrompt?: Prisma.StringNullableFilter<"Project"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Project"> | string | null
   designer?: Prisma.StringNullableFilter<"Project"> | string | null
   creationSource?: Prisma.EnumCreationSourceFilter<"Project"> | $Enums.CreationSource
   userId?: Prisma.IntNullableFilter<"Project"> | number | null
@@ -649,6 +659,7 @@ export type ProjectOrderByWithAggregationInput = {
   cardPath?: Prisma.SortOrderInput | Prisma.SortOrder
   heroPath?: Prisma.SortOrderInput | Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   designer?: Prisma.SortOrderInput | Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -697,6 +708,7 @@ export type ProjectScalarWhereWithAggregatesInput = {
   cardPath?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   heroPath?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   artPrompt?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  compactArtPrompt?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   designer?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   creationSource?: Prisma.EnumCreationSourceWithAggregatesFilter<"Project"> | $Enums.CreationSource
   userId?: Prisma.IntNullableWithAggregatesFilter<"Project"> | number | null
@@ -736,6 +748,7 @@ export type ProjectCreateInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -784,6 +797,7 @@ export type ProjectUncheckedCreateInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -831,6 +845,7 @@ export type ProjectUpdateInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -879,6 +894,7 @@ export type ProjectUncheckedUpdateInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -927,6 +943,7 @@ export type ProjectCreateManyInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -966,6 +983,7 @@ export type ProjectUpdateManyMutationInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1002,6 +1020,7 @@ export type ProjectUncheckedUpdateManyInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1063,6 +1082,7 @@ export type ProjectCountOrderByAggregateInput = {
   cardPath?: Prisma.SortOrder
   heroPath?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   designer?: Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -1114,6 +1134,7 @@ export type ProjectMaxOrderByAggregateInput = {
   cardPath?: Prisma.SortOrder
   heroPath?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   designer?: Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -1154,6 +1175,7 @@ export type ProjectMinOrderByAggregateInput = {
   cardPath?: Prisma.SortOrder
   heroPath?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   designer?: Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -1507,6 +1529,7 @@ export type ProjectCreateWithoutArtImageInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -1554,6 +1577,7 @@ export type ProjectUncheckedCreateWithoutArtImageInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -1630,6 +1654,7 @@ export type ProjectScalarWhereInput = {
   cardPath?: Prisma.StringNullableFilter<"Project"> | string | null
   heroPath?: Prisma.StringNullableFilter<"Project"> | string | null
   artPrompt?: Prisma.StringNullableFilter<"Project"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Project"> | string | null
   designer?: Prisma.StringNullableFilter<"Project"> | string | null
   creationSource?: Prisma.EnumCreationSourceFilter<"Project"> | $Enums.CreationSource
   userId?: Prisma.IntNullableFilter<"Project"> | number | null
@@ -1669,6 +1694,7 @@ export type ProjectCreateWithoutArtCollectionInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -1716,6 +1742,7 @@ export type ProjectUncheckedCreateWithoutArtCollectionInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -1788,6 +1815,7 @@ export type ProjectCreateWithoutManagerInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -1835,6 +1863,7 @@ export type ProjectUncheckedCreateWithoutManagerInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -1907,6 +1936,7 @@ export type ProjectCreateWithoutChatsInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -1954,6 +1984,7 @@ export type ProjectUncheckedCreateWithoutChatsInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -2016,6 +2047,7 @@ export type ProjectUpdateWithoutChatsInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2063,6 +2095,7 @@ export type ProjectUncheckedUpdateWithoutChatsInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2109,6 +2142,7 @@ export type ProjectCreateWithoutFacetLinksInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -2156,6 +2190,7 @@ export type ProjectUncheckedCreateWithoutFacetLinksInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -2218,6 +2253,7 @@ export type ProjectUpdateWithoutFacetLinksInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2265,6 +2301,7 @@ export type ProjectUncheckedUpdateWithoutFacetLinksInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2311,6 +2348,7 @@ export type ProjectCreateWithoutArtImageLinksInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -2358,6 +2396,7 @@ export type ProjectUncheckedCreateWithoutArtImageLinksInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -2420,6 +2459,7 @@ export type ProjectUpdateWithoutArtImageLinksInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2467,6 +2507,7 @@ export type ProjectUncheckedUpdateWithoutArtImageLinksInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2513,6 +2554,7 @@ export type ProjectCreateWithoutArtCollectionLinksInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -2560,6 +2602,7 @@ export type ProjectUncheckedCreateWithoutArtCollectionLinksInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -2622,6 +2665,7 @@ export type ProjectUpdateWithoutArtCollectionLinksInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2669,6 +2713,7 @@ export type ProjectUncheckedUpdateWithoutArtCollectionLinksInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2715,6 +2760,7 @@ export type ProjectCreateWithoutPitchSheetInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -2762,6 +2808,7 @@ export type ProjectUncheckedCreateWithoutPitchSheetInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -2824,6 +2871,7 @@ export type ProjectUpdateWithoutPitchSheetInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2871,6 +2919,7 @@ export type ProjectUncheckedUpdateWithoutPitchSheetInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2917,6 +2966,7 @@ export type ProjectCreateWithoutReactionsInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -2964,6 +3014,7 @@ export type ProjectUncheckedCreateWithoutReactionsInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -3026,6 +3077,7 @@ export type ProjectUpdateWithoutReactionsInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3073,6 +3125,7 @@ export type ProjectUncheckedUpdateWithoutReactionsInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3119,6 +3172,7 @@ export type ProjectCreateWithoutUserInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -3166,6 +3220,7 @@ export type ProjectUncheckedCreateWithoutUserInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   managerBotId?: number | null
@@ -3238,6 +3293,7 @@ export type ProjectCreateWithoutArtJobsInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -3285,6 +3341,7 @@ export type ProjectUncheckedCreateWithoutArtJobsInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -3347,6 +3404,7 @@ export type ProjectUpdateWithoutArtJobsInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3394,6 +3452,7 @@ export type ProjectUncheckedUpdateWithoutArtJobsInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3440,6 +3499,7 @@ export type ProjectCreateWithoutTodosInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   cardArtImageId?: number | null
@@ -3487,6 +3547,7 @@ export type ProjectUncheckedCreateWithoutTodosInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -3549,6 +3610,7 @@ export type ProjectUpdateWithoutTodosInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3596,6 +3658,7 @@ export type ProjectUncheckedUpdateWithoutTodosInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3643,6 +3706,7 @@ export type ProjectCreateManyArtImageInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -3681,6 +3745,7 @@ export type ProjectUpdateWithoutArtImageInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3728,6 +3793,7 @@ export type ProjectUncheckedUpdateWithoutArtImageInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3775,6 +3841,7 @@ export type ProjectUncheckedUpdateManyWithoutArtImageInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3814,6 +3881,7 @@ export type ProjectCreateManyArtCollectionInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -3852,6 +3920,7 @@ export type ProjectUpdateWithoutArtCollectionInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3899,6 +3968,7 @@ export type ProjectUncheckedUpdateWithoutArtCollectionInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3946,6 +4016,7 @@ export type ProjectUncheckedUpdateManyWithoutArtCollectionInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -3985,6 +4056,7 @@ export type ProjectCreateManyManagerInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   userId?: number | null
@@ -4023,6 +4095,7 @@ export type ProjectUpdateWithoutManagerInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -4070,6 +4143,7 @@ export type ProjectUncheckedUpdateWithoutManagerInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -4117,6 +4191,7 @@ export type ProjectUncheckedUpdateManyWithoutManagerInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -4156,6 +4231,7 @@ export type ProjectCreateManyUserInput = {
   cardPath?: string | null
   heroPath?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   designer?: string | null
   creationSource?: $Enums.CreationSource
   managerBotId?: number | null
@@ -4194,6 +4270,7 @@ export type ProjectUpdateWithoutUserInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   cardArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -4241,6 +4318,7 @@ export type ProjectUncheckedUpdateWithoutUserInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   managerBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -4288,6 +4366,7 @@ export type ProjectUncheckedUpdateManyWithoutUserInput = {
   cardPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   heroPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   managerBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -4412,6 +4491,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   cardPath?: boolean
   heroPath?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   designer?: boolean
   creationSource?: boolean
   userId?: boolean
@@ -4467,6 +4547,7 @@ export type ProjectSelectScalar = {
   cardPath?: boolean
   heroPath?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   designer?: boolean
   creationSource?: boolean
   userId?: boolean
@@ -4481,7 +4562,7 @@ export type ProjectSelectScalar = {
   isActive?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "slug" | "description" | "pitch" | "flavorText" | "goal" | "status" | "priority" | "conductorSlug" | "repoUrl" | "liveUrl" | "channelKey" | "tabKey" | "lastSyncedAt" | "allowReviews" | "highlightImage" | "icon" | "imagePath" | "iconPath" | "cardPath" | "heroPath" | "artPrompt" | "designer" | "creationSource" | "userId" | "managerBotId" | "artImageId" | "cardArtImageId" | "heroArtImageId" | "iconArtImageId" | "artCollectionId" | "isPublic" | "isMature" | "isActive", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "slug" | "description" | "pitch" | "flavorText" | "goal" | "status" | "priority" | "conductorSlug" | "repoUrl" | "liveUrl" | "channelKey" | "tabKey" | "lastSyncedAt" | "allowReviews" | "highlightImage" | "icon" | "imagePath" | "iconPath" | "cardPath" | "heroPath" | "artPrompt" | "compactArtPrompt" | "designer" | "creationSource" | "userId" | "managerBotId" | "artImageId" | "cardArtImageId" | "heroArtImageId" | "iconArtImageId" | "artCollectionId" | "isPublic" | "isMature" | "isActive", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ArtJobs?: boolean | Prisma.Project$ArtJobsArgs<ExtArgs>
   Chats?: boolean | Prisma.Project$ChatsArgs<ExtArgs>
@@ -4540,6 +4621,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     cardPath: string | null
     heroPath: string | null
     artPrompt: string | null
+    compactArtPrompt: string | null
     designer: string | null
     creationSource: $Enums.CreationSource
     userId: number | null
@@ -4958,6 +5040,7 @@ export interface ProjectFieldRefs {
   readonly cardPath: Prisma.FieldRef<"Project", 'String'>
   readonly heroPath: Prisma.FieldRef<"Project", 'String'>
   readonly artPrompt: Prisma.FieldRef<"Project", 'String'>
+  readonly compactArtPrompt: Prisma.FieldRef<"Project", 'String'>
   readonly designer: Prisma.FieldRef<"Project", 'String'>
   readonly creationSource: Prisma.FieldRef<"Project", 'CreationSource'>
   readonly userId: Prisma.FieldRef<"Project", 'Int'>

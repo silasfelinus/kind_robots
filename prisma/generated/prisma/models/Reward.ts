@@ -59,6 +59,7 @@ export type RewardMinAggregateOutputType = {
   isPublic: boolean | null
   isActive: boolean | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   rewardType: $Enums.RewardType | null
   description: string | null
   effect: string | null
@@ -84,6 +85,7 @@ export type RewardMaxAggregateOutputType = {
   isPublic: boolean | null
   isActive: boolean | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   rewardType: $Enums.RewardType | null
   description: string | null
   effect: string | null
@@ -109,6 +111,7 @@ export type RewardCountAggregateOutputType = {
   isPublic: number
   isActive: number
   artPrompt: number
+  compactArtPrompt: number
   rewardType: number
   description: number
   effect: number
@@ -150,6 +153,7 @@ export type RewardMinAggregateInputType = {
   isPublic?: true
   isActive?: true
   artPrompt?: true
+  compactArtPrompt?: true
   rewardType?: true
   description?: true
   effect?: true
@@ -175,6 +179,7 @@ export type RewardMaxAggregateInputType = {
   isPublic?: true
   isActive?: true
   artPrompt?: true
+  compactArtPrompt?: true
   rewardType?: true
   description?: true
   effect?: true
@@ -200,6 +205,7 @@ export type RewardCountAggregateInputType = {
   isPublic?: true
   isActive?: true
   artPrompt?: true
+  compactArtPrompt?: true
   rewardType?: true
   description?: true
   effect?: true
@@ -312,6 +318,7 @@ export type RewardGroupByOutputType = {
   isPublic: boolean
   isActive: boolean
   artPrompt: string | null
+  compactArtPrompt: string | null
   rewardType: $Enums.RewardType
   description: string | null
   effect: string | null
@@ -360,6 +367,7 @@ export type RewardWhereInput = {
   isPublic?: Prisma.BoolFilter<"Reward"> | boolean
   isActive?: Prisma.BoolFilter<"Reward"> | boolean
   artPrompt?: Prisma.StringNullableFilter<"Reward"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Reward"> | string | null
   rewardType?: Prisma.EnumRewardTypeFilter<"Reward"> | $Enums.RewardType
   description?: Prisma.StringNullableFilter<"Reward"> | string | null
   effect?: Prisma.StringNullableFilter<"Reward"> | string | null
@@ -393,6 +401,7 @@ export type RewardOrderByWithRelationInput = {
   isPublic?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   rewardType?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   effect?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -431,6 +440,7 @@ export type RewardWhereUniqueInput = Prisma.AtLeast<{
   isPublic?: Prisma.BoolFilter<"Reward"> | boolean
   isActive?: Prisma.BoolFilter<"Reward"> | boolean
   artPrompt?: Prisma.StringNullableFilter<"Reward"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Reward"> | string | null
   rewardType?: Prisma.EnumRewardTypeFilter<"Reward"> | $Enums.RewardType
   description?: Prisma.StringNullableFilter<"Reward"> | string | null
   effect?: Prisma.StringNullableFilter<"Reward"> | string | null
@@ -463,6 +473,7 @@ export type RewardOrderByWithAggregationInput = {
   isPublic?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   rewardType?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   effect?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -496,6 +507,7 @@ export type RewardScalarWhereWithAggregatesInput = {
   isPublic?: Prisma.BoolWithAggregatesFilter<"Reward"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"Reward"> | boolean
   artPrompt?: Prisma.StringNullableWithAggregatesFilter<"Reward"> | string | null
+  compactArtPrompt?: Prisma.StringNullableWithAggregatesFilter<"Reward"> | string | null
   rewardType?: Prisma.EnumRewardTypeWithAggregatesFilter<"Reward"> | $Enums.RewardType
   description?: Prisma.StringNullableWithAggregatesFilter<"Reward"> | string | null
   effect?: Prisma.StringNullableWithAggregatesFilter<"Reward"> | string | null
@@ -517,6 +529,7 @@ export type RewardCreateInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -550,6 +563,7 @@ export type RewardUncheckedCreateInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -576,6 +590,7 @@ export type RewardUpdateInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -609,6 +624,7 @@ export type RewardUncheckedUpdateInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -639,6 +655,7 @@ export type RewardCreateManyInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -660,6 +677,7 @@ export type RewardUpdateManyMutationInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -685,6 +703,7 @@ export type RewardUncheckedUpdateManyInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -736,6 +755,7 @@ export type RewardCountOrderByAggregateInput = {
   isPublic?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   rewardType?: Prisma.SortOrder
   description?: Prisma.SortOrder
   effect?: Prisma.SortOrder
@@ -768,6 +788,7 @@ export type RewardMaxOrderByAggregateInput = {
   isPublic?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   rewardType?: Prisma.SortOrder
   description?: Prisma.SortOrder
   effect?: Prisma.SortOrder
@@ -793,6 +814,7 @@ export type RewardMinOrderByAggregateInput = {
   isPublic?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   rewardType?: Prisma.SortOrder
   description?: Prisma.SortOrder
   effect?: Prisma.SortOrder
@@ -1073,6 +1095,7 @@ export type RewardCreateWithoutFacetLinksInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1105,6 +1128,7 @@ export type RewardUncheckedCreateWithoutFacetLinksInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1146,6 +1170,7 @@ export type RewardUpdateWithoutFacetLinksInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1178,6 +1203,7 @@ export type RewardUncheckedUpdateWithoutFacetLinksInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1203,6 +1229,7 @@ export type RewardCreateWithoutArtImageInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1234,6 +1261,7 @@ export type RewardUncheckedCreateWithoutArtImageInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1293,6 +1321,7 @@ export type RewardScalarWhereInput = {
   isPublic?: Prisma.BoolFilter<"Reward"> | boolean
   isActive?: Prisma.BoolFilter<"Reward"> | boolean
   artPrompt?: Prisma.StringNullableFilter<"Reward"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Reward"> | string | null
   rewardType?: Prisma.EnumRewardTypeFilter<"Reward"> | $Enums.RewardType
   description?: Prisma.StringNullableFilter<"Reward"> | string | null
   effect?: Prisma.StringNullableFilter<"Reward"> | string | null
@@ -1314,6 +1343,7 @@ export type RewardCreateWithoutCharactersInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1346,6 +1376,7 @@ export type RewardUncheckedCreateWithoutCharactersInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1392,6 +1423,7 @@ export type RewardCreateWithoutDreamsInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1424,6 +1456,7 @@ export type RewardUncheckedCreateWithoutDreamsInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1470,6 +1503,7 @@ export type RewardCreateWithoutPackInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1501,6 +1535,7 @@ export type RewardUncheckedCreateWithoutPackInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1553,6 +1588,7 @@ export type RewardCreateWithoutReactionsInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1585,6 +1621,7 @@ export type RewardUncheckedCreateWithoutReactionsInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1626,6 +1663,7 @@ export type RewardUpdateWithoutReactionsInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1658,6 +1696,7 @@ export type RewardUncheckedUpdateWithoutReactionsInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1683,6 +1722,7 @@ export type RewardCreateWithoutUserInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1714,6 +1754,7 @@ export type RewardUncheckedCreateWithoutUserInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1766,6 +1807,7 @@ export type RewardCreateWithoutLifeChoicesInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1798,6 +1840,7 @@ export type RewardUncheckedCreateWithoutLifeChoicesInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1839,6 +1882,7 @@ export type RewardUpdateWithoutLifeChoicesInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1871,6 +1915,7 @@ export type RewardUncheckedUpdateWithoutLifeChoicesInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1899,6 +1944,7 @@ export type RewardCreateManyArtImageInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -1920,6 +1966,7 @@ export type RewardUpdateWithoutArtImageInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1951,6 +1998,7 @@ export type RewardUncheckedUpdateWithoutArtImageInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1980,6 +2028,7 @@ export type RewardUncheckedUpdateManyWithoutArtImageInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2001,6 +2050,7 @@ export type RewardUpdateWithoutCharactersInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2033,6 +2083,7 @@ export type RewardUncheckedUpdateWithoutCharactersInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2062,6 +2113,7 @@ export type RewardUncheckedUpdateManyWithoutCharactersInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2083,6 +2135,7 @@ export type RewardUpdateWithoutDreamsInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2115,6 +2168,7 @@ export type RewardUncheckedUpdateWithoutDreamsInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2144,6 +2198,7 @@ export type RewardUncheckedUpdateManyWithoutDreamsInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2168,6 +2223,7 @@ export type RewardCreateManyPackInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -2189,6 +2245,7 @@ export type RewardUpdateWithoutPackInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2220,6 +2277,7 @@ export type RewardUncheckedUpdateWithoutPackInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2249,6 +2307,7 @@ export type RewardUncheckedUpdateManyWithoutPackInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2273,6 +2332,7 @@ export type RewardCreateManyUserInput = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   rewardType?: $Enums.RewardType
   description?: string | null
   effect?: string | null
@@ -2294,6 +2354,7 @@ export type RewardUpdateWithoutUserInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2325,6 +2386,7 @@ export type RewardUncheckedUpdateWithoutUserInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2354,6 +2416,7 @@ export type RewardUncheckedUpdateManyWithoutUserInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rewardType?: Prisma.EnumRewardTypeFieldUpdateOperationsInput | $Enums.RewardType
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   effect?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2446,6 +2509,7 @@ export type RewardSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   rewardType?: boolean
   description?: boolean
   effect?: boolean
@@ -2482,6 +2546,7 @@ export type RewardSelectScalar = {
   isPublic?: boolean
   isActive?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   rewardType?: boolean
   description?: boolean
   effect?: boolean
@@ -2491,7 +2556,7 @@ export type RewardSelectScalar = {
   theme?: boolean
 }
 
-export type RewardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "icon" | "collection" | "rarity" | "userId" | "artImageId" | "packId" | "imagePath" | "allowReviews" | "isMature" | "isPublic" | "isActive" | "artPrompt" | "rewardType" | "description" | "effect" | "flavorText" | "name" | "slug" | "theme", ExtArgs["result"]["reward"]>
+export type RewardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "icon" | "collection" | "rarity" | "userId" | "artImageId" | "packId" | "imagePath" | "allowReviews" | "isMature" | "isPublic" | "isActive" | "artPrompt" | "compactArtPrompt" | "rewardType" | "description" | "effect" | "flavorText" | "name" | "slug" | "theme", ExtArgs["result"]["reward"]>
 export type RewardInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Reactions?: boolean | Prisma.Reward$ReactionsArgs<ExtArgs>
   ArtImage?: boolean | Prisma.Reward$ArtImageArgs<ExtArgs>
@@ -2532,6 +2597,7 @@ export type $RewardPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     isPublic: boolean
     isActive: boolean
     artPrompt: string | null
+    compactArtPrompt: string | null
     rewardType: $Enums.RewardType
     description: string | null
     effect: string | null
@@ -2935,6 +3001,7 @@ export interface RewardFieldRefs {
   readonly isPublic: Prisma.FieldRef<"Reward", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"Reward", 'Boolean'>
   readonly artPrompt: Prisma.FieldRef<"Reward", 'String'>
+  readonly compactArtPrompt: Prisma.FieldRef<"Reward", 'String'>
   readonly rewardType: Prisma.FieldRef<"Reward", 'RewardType'>
   readonly description: Prisma.FieldRef<"Reward", 'String'>
   readonly effect: Prisma.FieldRef<"Reward", 'String'>

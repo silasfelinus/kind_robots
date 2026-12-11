@@ -75,6 +75,14 @@ import {
   vignette,
 } from '../snes'
 import type { PixelSprite, Ramp } from '../snes'
+import { drawPainted } from '../paintedArt'
+import { drawPaintedSprite } from '../paintedFit'
+import {
+  PAINTED_BACKDROPS,
+  PAINTED_COIN,
+  PAINTED_CRITTERS,
+  PAINTED_PALS,
+} from '../pipePals/painted'
 import type {
   ArcadeGameInstance,
   ArcadeGameModule,
@@ -5132,6 +5140,12 @@ class PipePals implements ArcadeGameInstance {
 
   private renderBackdrop(g: CanvasRenderingContext2D) {
     const scene = this.district.scene
+    const painted = PAINTED_BACKDROPS[scene]
+    // A painted room (kr-arcade t-192) stands in for the cached code-drawn one once it has loaded.
+    const room = (paint: () => void) =>
+      painted
+        ? drawPainted(g, painted, 0, 0, W, H, paint, { fit: 'cover' })
+        : paint()
     if (scene === 'flooded') {
       cachedLayer(g, 'pipe-pals-flooded', W, H, paintFlooded)
       return
@@ -5213,7 +5227,7 @@ class PipePals implements ArcadeGameInstance {
       return
     }
     if (scene === 'greenhouse') {
-      cachedLayer(g, 'pipe-pals-greenhouse', W, H, paintGreenhouse)
+      room(() => cachedLayer(g, 'pipe-pals-greenhouse', W, H, paintGreenhouse))
       // Sprinkler drips falling past the glass.
       g.fillStyle = rgba(RAMPS.water[4], 0.5)
       for (let i = 0; i < 14; i++) {
@@ -5224,7 +5238,7 @@ class PipePals implements ArcadeGameInstance {
       return
     }
     if (scene === 'laundry') {
-      cachedLayer(g, 'pipe-pals-laundry', W, H, paintLaundry)
+      room(() => cachedLayer(g, 'pipe-pals-laundry', W, H, paintLaundry))
       // Suds drifting up the back wall.
       g.save()
       g.globalAlpha = 0.3
@@ -5239,27 +5253,29 @@ class PipePals implements ArcadeGameInstance {
       g.restore()
       return
     }
-    // HDMA dusk sky and the moon, painted once.
-    cachedLayer(g, 'pipe-pals-sky', W, H, (k) => {
-      bandedGradient(k, 0, 0, W, GROUND_Y, SCENE_SKY.city, 4)
-      glow(k, MOON.x, MOON.y, MOON.r * 3.5, RAMPS.cream[3], 0.3)
-      shadedOrb(k, MOON.x, MOON.y, MOON.r, RAMPS.cream, { outline: null })
-      k.fillStyle = RAMPS.cream[1]
-      k.fillRect(MOON.x + 2, MOON.y + 3, 3, 2)
-      k.fillRect(MOON.x - 5, MOON.y + 5, 2, 2)
-      k.fillRect(MOON.x + 5, MOON.y - 3, 2, 1)
+    room(() => {
+      // HDMA dusk sky and the moon, painted once.
+      cachedLayer(g, 'pipe-pals-sky', W, H, (k) => {
+        bandedGradient(k, 0, 0, W, GROUND_Y, SCENE_SKY.city, 4)
+        glow(k, MOON.x, MOON.y, MOON.r * 3.5, RAMPS.cream[3], 0.3)
+        shadedOrb(k, MOON.x, MOON.y, MOON.r, RAMPS.cream, { outline: null })
+        k.fillStyle = RAMPS.cream[1]
+        k.fillRect(MOON.x + 2, MOON.y + 3, 3, 2)
+        k.fillRect(MOON.x - 5, MOON.y + 5, 2, 2)
+        k.fillRect(MOON.x + 5, MOON.y - 3, 2, 1)
+      })
+      drawStars(g, STARS, this.tick, RAMPS.purple)
+      // Smog clouds drifting past at their own speeds: the parallax layer.
+      g.save()
+      g.globalAlpha = 0.35
+      for (const c of CLOUDS) {
+        const x = ((c.x + this.tick * c.speed) % (W + 80)) - 40
+        drawCloud(g, Math.round(x), c.y, c.size, DUSK_CLOUD)
+      }
+      g.restore()
+      // The city skyline and the back plumbing, painted once.
+      cachedLayer(g, 'pipe-pals-city', W, H, paintCity)
     })
-    drawStars(g, STARS, this.tick, RAMPS.purple)
-    // Smog clouds drifting past at their own speeds: the parallax layer.
-    g.save()
-    g.globalAlpha = 0.35
-    for (const c of CLOUDS) {
-      const x = ((c.x + this.tick * c.speed) % (W + 80)) - 40
-      drawCloud(g, Math.round(x), c.y, c.size, DUSK_CLOUD)
-    }
-    g.restore()
-    // The city skyline and the back plumbing, painted once.
-    cachedLayer(g, 'pipe-pals-city', W, H, paintCity)
   }
 
   private paintPipes(k: CanvasRenderingContext2D) {
@@ -6179,7 +6195,17 @@ class PipePals implements ArcadeGameInstance {
           ? COIN_SPRITES[2]
           : COIN_SPRITES[1]
     glow(g, coin.x, coin.y, 13, RAMPS.gold[3], 0.4)
-    drawSprite(g, sprite, coin.x, coin.y, { flipX: spin === 3 })
+    if (spin === 2) drawSprite(g, sprite, coin.x, coin.y)
+    else {
+      // The painted coin turns by narrowing: face on, then three-quarter either way.
+      g.save()
+      g.translate(coin.x, coin.y)
+      g.scale(spin === 0 ? 1 : 0.6, 1)
+      drawPaintedSprite(g, PAINTED_COIN, COIN_SPRITES[0], 0, 0, {
+        flipX: spin === 3,
+      })
+      g.restore()
+    }
     // A glint that hops between coins.
     const twinkle = (this.tick + Math.round(coin.x) * 3) % 48
     if (twinkle < 8) {
@@ -6200,7 +6226,19 @@ class PipePals implements ArcadeGameInstance {
       : Math.abs(p.vx) > 0.3
         ? set.run[Math.floor(p.run / 1.6) % 3]!
         : set.stand
-    drawSprite(g, sprite, p.x, p.y + 1, { anchor: 'feet', flipX: p.face < 0 })
+    // The painted pal has one pose: a step bob stands in for the run cycle.
+    const bob = sprite === set.run[1] ? 1 : 0
+    drawPaintedSprite(
+      g,
+      PAINTED_PALS[this.pal.kind],
+      sprite,
+      p.x,
+      p.y + 1 - bob,
+      {
+        anchor: 'feet',
+        flipX: p.face < 0,
+      },
+    )
     if (this.heldSock)
       this.renderSock(g, p.x - p.face * 9, p.y - PLAYER_H + 4, this.heldSock)
     // Bonked by the other pal: dizzy stars.
@@ -6588,11 +6626,30 @@ class PipePals implements ArcadeGameInstance {
         RAMPS.ember[3],
         0.25 + 0.1 * Math.sin(this.tick / 3),
       )
-    drawSprite(g, frame, c.x, c.y + 1, {
-      anchor: 'feet',
-      flipX: c.dir < 0,
-      flipY: upside,
-    })
+    const painted =
+      c.kind === 'knight' && !c.armored ? undefined : PAINTED_CRITTERS[c.kind]
+    if (painted && !warning && c.squash === 0) {
+      // Painted critters show their temper as a glow: cross gold, furious red.
+      if (c.tier > 0)
+        glow(
+          g,
+          c.x,
+          c.y - 8,
+          13,
+          c.tier > 1 ? RAMPS.ember[3] : RAMPS.gold[3],
+          0.45,
+        )
+      drawPaintedSprite(g, painted, frame, c.x, c.y + 1 - (step % 2), {
+        anchor: 'feet',
+        flipX: c.dir < 0,
+        flipY: upside,
+      })
+    } else
+      drawSprite(g, frame, c.x, c.y + 1, {
+        anchor: 'feet',
+        flipX: c.dir < 0,
+        flipY: upside,
+      })
     if (c.flipped > 0 && !c.kicked) {
       // Dizzy stars circling a flipped critter: kick it now.
       for (let i = 0; i < 2; i++) {

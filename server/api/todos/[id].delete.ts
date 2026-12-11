@@ -15,8 +15,20 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid todo id' })
     }
 
+    // Preserve durable dispatch receipts; archive work orders instead.
+    const dispatch = await prisma.todo.findFirst({
+      where: { id, userId, serendipityRequestKey: { not: null } },
+      select: { id: true },
+    })
+    if (dispatch) {
+      throw createError({
+        statusCode: 409,
+        message:
+          'Archive this agent work order to retain its dispatch receipt.',
+      })
+    }
     const result = await prisma.$executeRaw`
-      DELETE FROM \`Todo\` WHERE id = ${id} AND userId = ${userId}
+      DELETE FROM \`Todo\` WHERE id = ${id} AND userId = ${userId} AND serendipityRequestKey IS NULL
     `
 
     if (!result) {

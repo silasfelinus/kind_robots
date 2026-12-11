@@ -2224,6 +2224,10 @@ model Todo {
   Dream       Dream?       @relation(fields: [dreamId], references: [id], onDelete: SetNull)
   Project     Project?     @relation(fields: [projectId], references: [id])
 
+  // Immutable Serendipity dispatch identity, null on all legacy Todos.
+  serendipityRequestKey  String? @unique @db.VarChar(96)
+  serendipityRequestHash String? @db.VarChar(64)
+
   @@index([userId])
   @@index([dreamId])
   @@index([projectId])

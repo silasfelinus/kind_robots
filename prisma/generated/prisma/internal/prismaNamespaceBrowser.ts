@@ -2433,7 +2433,9 @@ export const TodoScalarFieldEnum = {
   userId: 'userId',
   dreamId: 'dreamId',
   order: 'order',
-  projectId: 'projectId'
+  projectId: 'projectId',
+  serendipityRequestKey: 'serendipityRequestKey',
+  serendipityRequestHash: 'serendipityRequestHash'
 } as const
 
 export type TodoScalarFieldEnum = (typeof TodoScalarFieldEnum)[keyof typeof TodoScalarFieldEnum]
@@ -4589,7 +4591,9 @@ export const TodoOrderByRelevanceFieldEnum = {
   title: 'title',
   description: 'description',
   icon: 'icon',
-  imagePath: 'imagePath'
+  imagePath: 'imagePath',
+  serendipityRequestKey: 'serendipityRequestKey',
+  serendipityRequestHash: 'serendipityRequestHash'
 } as const
 
 export type TodoOrderByRelevanceFieldEnum = (typeof TodoOrderByRelevanceFieldEnum)[keyof typeof TodoOrderByRelevanceFieldEnum]

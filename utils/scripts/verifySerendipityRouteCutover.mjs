@@ -110,3 +110,18 @@ assert.match(agentStore, /\/api\/serendipity\/todos/)
 assert.doesNotMatch(agentStore, /localStorage|sessionStorage|127\.0\.0\.1/)
 
 console.log('Serendipity route cutover contract passed: canonical identity, Projects placement, and Family/Admin access are pinned.')
+
+const dispatch = fs.readFileSync('server/api/serendipity/todos.post.ts', 'utf8')
+const workerRead = fs.readFileSync('server/api/serendipity/worker/todos.get.ts', 'utf8')
+const workerDone = fs.readFileSync('server/api/serendipity/worker/todos/[id].patch.ts', 'utf8')
+assert.match(dispatch, /auth\.kind !== 'jwt'/)
+assert.match(dispatch, /SERENDIPITY_AGENT_DISPATCH_ENABLED !== 'true'/)
+assert.match(dispatch, /prisma\.\$transaction/)
+assert.match(dispatch, /category: 'AGENT'/)
+assert.match(dispatch, /serendipityRequestHash: hash/)
+for (const source of [workerRead, workerDone]) {
+  assert.match(source, /auth\.kind !== 'jwt' \|\| !auth\.isAdmin/)
+  assert.match(source, /serendipityRequestKey: \{ startsWith: 'serendipity:' \}/)
+}
+assert.match(workerDone, /body\.status !== 'DONE'/)
+assert.match(workerDone, /status: 'OPEN'/)

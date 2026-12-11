@@ -1008,6 +1008,8 @@ jobs:
       - name: Da Vinci art-resume guard
         run: npm run test:davinci-art-resume-guard
 
+      - name: Serendipity durable work order contract
+        run: npm run test:serendipity-work-orders
       - name: Serendipity Voice poll guard self-test
         run: npm run test:serendipity-voice-poll-guard-selftest
 

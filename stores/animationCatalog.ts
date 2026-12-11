@@ -1476,6 +1476,19 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'lotus-pond-frog-chorus',
+    label: 'Lotus Pond Frog Chorus',
+    reveal:
+      'Frogs on moonlit lily pads sing in call-and-response while lotus flowers open and fireflies drift over the pond',
+    icon: 'kind-icon:moon',
+    tooltip:
+      'Frogs puff out their pale vocal sacs and croak, ripples spread across the pond and neighbours answer a beat later so waves of song roll around the water; lotus blossoms slowly open and close, fireflies drift by and the occasional one meets a flicked tongue, and frogs leap from pad to pad with a splash 🐸 hover to make the frogs beneath you hush and crouch while farther ones turn to watch, click a lily pad to start a chorus rolling outward, open water to plop a pebble that sends nearby frogs diving, or the sky to release a swirl of fireflies',
+    color: '#6aa845',
+    releasedAt: '2026-12-11T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

@@ -1,5 +1,6 @@
 <template>
-  <section v-if="allowed"
+  <section
+    v-if="allowed"
     class="kr-surface min-h-0 gap-3 overflow-hidden rounded-2xl border border-base-300 bg-(--kr-surface-raised) p-3 md:p-4"
     data-animation-surface
   >
@@ -140,24 +141,57 @@
       >
         <div class="flex items-center justify-between gap-2">
           <p class="font-semibold">AI agent work orders</p>
-          <button class="btn btn-xs" type="button" :disabled="agents.loading" @click="agents.refresh()">Refresh</button>
+          <button
+            class="btn btn-xs"
+            type="button"
+            :disabled="agents.loading"
+            @click="agents.refresh()"
+          >
+            Refresh
+          </button>
         </div>
-        <p v-if="agents.loading" class="kr-text-dim-xs">Loading agent work...</p>
-        <p v-else-if="agents.error" class="kr-text-error-xs" role="alert">{{ agents.error }}</p>
+        <p v-if="agents.loading" class="kr-text-dim-xs">
+          Loading agent work...
+        </p>
+        <p v-else-if="agents.error" class="kr-text-error-xs" role="alert">
+          {{ agents.error }}
+        </p>
         <template v-else-if="agents.queue">
-          <p class="kr-text-dim-xs">{{ agents.queue.count }} open work orders. Conductor agents handle these, not you.</p>
+          <p class="kr-text-dim-xs">
+            {{ agents.queue.count }} open work orders. Conductor agents handle
+            these, not you.
+          </p>
           <ul class="space-y-2">
-            <li v-for="todo in agents.queue.todos" :key="todo.id" class="rounded-xl border border-base-300 p-2">
+            <li
+              v-for="todo in agents.queue.todos"
+              :key="todo.id"
+              class="rounded-xl border border-base-300 p-2"
+            >
               <p class="font-semibold">{{ todo.title }}</p>
-              <p class="kr-text-dim-xs">#{{ todo.id }} · {{ todo.priority }}<span v-if="todo.projectId"> · Project #{{ todo.projectId }}</span></p>
+              <p class="kr-text-dim-xs">
+                #{{ todo.id }} · {{ todo.priority
+                }}<span v-if="todo.projectId">
+                  · Project #{{ todo.projectId }}</span
+                >
+              </p>
             </li>
           </ul>
         </template>
-        <p v-else class="kr-text-dim-xs">Refresh to load the queue for your signed-in account.</p>
+        <p v-else class="kr-text-dim-xs">
+          Refresh to load the queue for your signed-in account.
+        </p>
         <div class="mt-3 border-t border-base-300 pt-3">
           <p class="font-semibold">Prepare an agent instruction</p>
-          <textarea v-model="workDraft" class="textarea textarea-bordered mt-2 w-full" maxlength="1986" placeholder="Describe what the AI should do, including the project and expected result." />
-          <p class="kr-text-dim-xs">Draft only. Durable submission and Family agent pickup are not connected yet. Nothing is queued from this editor.</p>
+          <textarea
+            v-model="workDraft"
+            class="textarea textarea-bordered mt-2 w-full"
+            maxlength="1986"
+            placeholder="Describe what the AI should do, including the project and expected result."
+          />
+          <p class="kr-text-dim-xs">
+            Draft only. Durable submission and Family agent pickup are not
+            connected yet. Nothing is queued from this editor.
+          </p>
         </div>
       </div>
       <div
@@ -286,7 +320,9 @@ const themeStore = useThemeStore()
 const user = useUserStore()
 const projects = useProjectStore()
 const agents = useSerendipityAgentStore()
-const allowed = computed(() => user.isLoggedIn && (user.isAdmin || user.isFamily))
+const allowed = computed(
+  () => user.isLoggedIn && (user.isAdmin || user.isFamily),
+)
 const workDraft = ref('')
 const repairingPlacement = ref(false)
 const placementMessage = ref('')
@@ -303,13 +339,17 @@ function selectPanel(key: (typeof panels)[number]['key']) {
   if (key === 'queue') void agents.refresh()
 }
 
-watch(() => [user.user?.id, allowed.value], () => {
-  agents.clear()
-  voice.stop()
-  credential.value = ''
-  workDraft.value = ''
-  if (allowed.value) void agents.refresh()
-}, { flush: 'post' })
+watch(
+  () => [user.user?.id, allowed.value],
+  () => {
+    agents.clear()
+    voice.stop()
+    credential.value = ''
+    workDraft.value = ''
+    if (allowed.value) void agents.refresh()
+  },
+  { flush: 'post' },
+)
 
 async function repairPlacement() {
   if (!user.isAdmin || repairingPlacement.value) return
@@ -362,8 +402,18 @@ function toggleConnection(): void {
 
 function send(text: string): void {
   if (!allowed.value) return
-  const intent = text.trim().replace(/^serendipity\s*[:,]?\s*/i, '').toLowerCase()
-  if (['show agent queue', 'agent queue', 'what work is queued', 'what are my open tasks'].includes(intent.replace(/[?.!]$/, ''))) {
+  const intent = text
+    .trim()
+    .replace(/^serendipity\s*[:,]?\s*/i, '')
+    .toLowerCase()
+  if (
+    [
+      'show agent queue',
+      'agent queue',
+      'what work is queued',
+      'what are my open tasks',
+    ].includes(intent.replace(/[?.!]$/, ''))
+  ) {
     selectPanel('queue')
     return
   }

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'utils/scripts/verifyKindRadioLive.browser.test.mjs'
+      - 'utils/scripts/verifyKindRadioMedia.browser.test.mjs'
       - '.github/workflows/kind-radio-live-browser.yml'
   workflow_dispatch:
 
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   playback:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,8 +33,13 @@ jobs:
         env:
           CYPRESS_INSTALL_BINARY: '0'
       - name: Install Chromium
+        id: chromium
         run: npx playwright install --with-deps chromium
+      - name: Decode real song and broadcast samples and all paintings
+        if: steps.chromium.outcome == 'success' && !cancelled()
+        run: node utils/scripts/verifyKindRadioMedia.browser.test.mjs
       - name: Check real signed-out playback and Slime City controls
+        if: steps.chromium.outcome == 'success' && !cancelled()
         run: node utils/scripts/verifyKindRadioLive.browser.test.mjs
       - name: Preserve viewport and playback evidence
         if: always()

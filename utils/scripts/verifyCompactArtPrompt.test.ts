@@ -45,7 +45,7 @@ for (const type of COMPACT_ART_ENTITY_TYPES) {
   const block = schema.match(
     new RegExp('model ' + model + ' \\{[\\s\\S]*?\\n\\}'),
   )
-  assert.ok(block, model)
+  if (!block) throw new Error(`Missing schema model: ${model}`)
   assert.match(block[0], /artPrompt\s+String\?\s+@db.Text/)
   assert.match(block[0], /compactArtPrompt\s+String\?\s+@db.VarChar\(280\)/)
   assert.ok(

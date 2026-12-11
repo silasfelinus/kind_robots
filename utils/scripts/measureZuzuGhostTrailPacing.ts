@@ -21,7 +21,13 @@ type Pilot = {
   y: number
   checkpoint: number
   card: { kind: string; then: string; age: number } | null
-  boss: { hp: number; mode: string; x: number; timer: number } | null
+  boss: {
+    hp: number
+    phase: number
+    mode: string
+    x: number
+    timer: number
+  } | null
   weapon: string
   poncho: boolean
   guard: number
@@ -61,6 +67,8 @@ function attempt(seed: number, onlyIndex?: number) {
   let frontier = game.x
   let fingerprint = ''
   let lowestBossHp = Infinity
+  // A two-phase boss refills its bar when it turns: progress is the phase, then the bar.
+  let bestBossProgress = -Infinity
   let bossAct = ''
   let deathsAtLastBossProgress = 0
   let outcome = 'time-limit'
@@ -130,11 +138,16 @@ function attempt(seed: number, onlyIndex?: number) {
     if (bossAct !== game.act.id) {
       bossAct = game.act.id
       lowestBossHp = Infinity
+      bestBossProgress = -Infinity
       deathsAtLastBossProgress = game.road.deaths
     }
-    if (game.boss && game.boss.hp < lowestBossHp) {
-      lowestBossHp = game.boss.hp
-      deathsAtLastBossProgress = game.road.deaths
+    if (game.boss) {
+      lowestBossHp = Math.min(lowestBossHp, game.boss.hp)
+      const progress = game.boss.phase * 1000 - game.boss.hp
+      if (progress > bestBossProgress) {
+        bestBossProgress = progress
+        deathsAtLastBossProgress = game.road.deaths
+      }
     }
     if (game.road.deaths - deathsAtLastBossProgress >= 12 && game.act.boss) {
       outcome = 'retry-limit'
@@ -147,7 +160,7 @@ function attempt(seed: number, onlyIndex?: number) {
       game.checkpoint,
       game.foundSecrets.size,
       game.defeated.size,
-      lowestBossHp,
+      bestBossProgress,
       game.road.done.length,
     ].join(':')
     if (marker !== fingerprint) {
@@ -181,6 +194,9 @@ function attempt(seed: number, onlyIndex?: number) {
       bossMode: game.boss?.mode ?? null,
       weapon: game.weapon,
       bestBossHp: Number.isFinite(lowestBossHp) ? lowestBossHp : null,
+      bestBossPhase: Number.isFinite(bestBossProgress)
+        ? Math.floor((bestBossProgress + 999) / 1000)
+        : null,
       relics: game.foundSecrets.size,
       relicIds: [...game.foundSecrets].sort(),
     },

@@ -37,6 +37,10 @@ export type Note = {
   vol?: number
   at?: number
   noise?: boolean
+  /** Seconds to swell in from silence (a gust, a wave), instead of starting at full level. */
+  attack?: number
+  /** A low-pass cutoff in hertz, softening the note (wind, water and rain under the music). */
+  lowpass?: number
 }
 
 const PRESETS: Record<ArcadeSoundName, Note[]> = {
@@ -142,6 +146,11 @@ export type MusicLoop = {
    * plays it once it has loaded, and falls back to these tracks if it cannot.
    */
   recorded?: RecordedLoop
+  /**
+   * A cue written for a moment the soundtrack scenes do not cover (a finale, the credits): the mixer
+   * plays this loop itself rather than the scene's recording.
+   */
+  ownScore?: boolean
 }
 
 export type RecordedLoop = {
@@ -380,19 +389,32 @@ export function createArcadeSound(startMuted = false): ArcadeSound {
     const start = audio.currentTime + Math.max(0, note.at ?? 0)
     const gain = audio.createGain()
     const vol = note.vol ?? 0.08
-    gain.gain.setValueAtTime(vol, start)
+    const attack = Math.min(note.attack ?? 0, note.dur * 0.9)
+    if (attack > 0) {
+      gain.gain.setValueAtTime(0.0001, start)
+      gain.gain.linearRampToValueAtTime(vol, start + attack)
+    } else gain.gain.setValueAtTime(vol, start)
     gain.gain.exponentialRampToValueAtTime(0.0001, start + note.dur)
     gain.connect(out)
+    let into: AudioNode = gain
+    if (note.lowpass) {
+      const filter = audio.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.setValueAtTime(note.lowpass, start)
+      filter.connect(gain)
+      into = filter
+    }
     if (note.noise) {
       const length = Math.max(1, Math.floor(audio.sampleRate * note.dur))
       const buffer = audio.createBuffer(1, length, audio.sampleRate)
       const data = buffer.getChannelData(0)
+      // A swelling note keeps its noise level; the envelope shapes it instead.
       for (let i = 0; i < length; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / length)
+        data[i] = (Math.random() * 2 - 1) * (attack > 0 ? 1 : 1 - i / length)
       }
       const source = audio.createBufferSource()
       source.buffer = buffer
-      source.connect(gain)
+      source.connect(into)
       source.start(start)
       return
     }
@@ -402,7 +424,7 @@ export function createArcadeSound(startMuted = false): ArcadeSound {
     if (note.to) {
       osc.frequency.exponentialRampToValueAtTime(note.to, start + note.dur)
     }
-    osc.connect(gain)
+    osc.connect(into)
     osc.start(start)
     osc.stop(start + note.dur + 0.02)
   }

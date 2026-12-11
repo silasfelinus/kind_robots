@@ -314,6 +314,30 @@ const flush = async () => {
   mixer.dispose()
 }
 
+// --- a game's own score for a moment no scene covers is played as written --------
+{
+  const base = fakeBase()
+  const { calls, load } = loader()
+  const mixer = createArcadeSoundtrack(base, {
+    game: 'gloom-invaders',
+    assets: ASSETS,
+    load,
+  })
+  mixer.unlock()
+  mixer.startCabinetMusic('boss', BOSS_LOOP)
+  await flush()
+  const [boss] = base.ctx!.sources
+  assert.ok(boss?.playing, 'the boss scene plays its recording')
+  const FINALE: MusicLoop = { ...BOSS_LOOP, ownScore: true }
+  mixer.startCabinetMusic('boss', FINALE)
+  await flush()
+  assert.equal(base.oscillatorLoop, FINALE, 'a finale plays its own loop')
+  assert.equal(mixer.musicSource, 'oscillator')
+  assert.ok(boss.stopAt !== null, 'and the boss recording fades out under it')
+  assert.equal(calls.length, 1, 'nothing more is fetched for it')
+  mixer.dispose()
+}
+
 // --- missing and undecodable files fall back, and are not fetched again --------
 for (const broken of [false, true]) {
   const base = fakeBase()

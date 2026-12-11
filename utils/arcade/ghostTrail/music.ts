@@ -288,6 +288,8 @@ const BOSS: MusicLoop = {
 
 /** The Abbess: the boss theme a fourth lower and faster, with the organ back underneath. */
 const FINALE: MusicLoop = {
+  // No soundtrack scene covers this moment: the cabinet plays it as written.
+  ownScore: true,
   bpm: 164,
   tracks: [
     {
@@ -338,6 +340,8 @@ const FINALE: MusicLoop = {
 
 /** The ending: C major at last, slow, under the credits. */
 const ENDING: MusicLoop = {
+  // No soundtrack scene covers this moment: the cabinet plays it as written.
+  ownScore: true,
   bpm: 92,
   tracks: [
     {

@@ -124,6 +124,7 @@ import {
   type Encounter,
   type Hazard,
   type Holding,
+  type Secret,
   type SquadMember,
   type StageTheme,
 } from '../ghostTrail/world'
@@ -135,6 +136,11 @@ import {
   STAGE_MUSIC,
   type SfxName,
 } from '../ghostTrail/music'
+import {
+  ambienceAt,
+  ambienceFor,
+  type AmbienceBed,
+} from '../ghostTrail/ambience'
 import type { MusicLoop } from '../sound'
 import type {
   ArcadeGameInstance,
@@ -243,6 +249,8 @@ const IAI = {
   guard: 12,
 }
 const MAX_FIRES = 2
+/** Ticks a fire tap waits out the weapon's cooldown before it is dropped. */
+const FIRE_BUFFER = 6
 
 type Shot = {
   weapon: Weapon
@@ -415,8 +423,29 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private weapon: Weapon = 'kunai'
   private invuln = 0
   private throwCooldown = 0
+  /** Ticks a tap made during the cooldown stays queued (so a quick tap is not lost). */
+  private fireQueued = 0
   private throwPose = 0
   private pilotHotelRetreat = false
+  /** Attract pilot: recent left/right reversals on one spot, and ticks left pressing on. */
+  private pilotFlips: number[] = []
+  private pilotLastDir = 0
+  private pilotPush = 0
+  private pilotEdgeHold = 0
+  private pilotCloseHold = 0
+  private pilotHopThrow = false
+  /** Attract pilot: where the boss stood last tick (its pace, for the forecast). */
+  private pilotBossX: number | null = null
+  /** Attract pilot: last tick's one-tick reaches (to tell how they move). */
+  private pilotChains: Array<{ x: number; y: number; hw: number; hh: number }> =
+    []
+  /** Attract pilot: the takeoff it is walking to for a sealed exit's relic, and when it chose it. */
+  private pilotRelicPlan: {
+    x: number
+    dir: 1 | 0 | -1
+    score: number
+    at: number
+  } | null = null
   private walkPhase = 0
   private underwater = 0
   private checkpoint = 40
@@ -686,6 +715,19 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     else if (fallback) this.sound.play(fallback)
   }
 
+  /** The world's ambience bed under the score (a real game only; the attract demo plays silent). */
+  get ambience(): AmbienceBed | null {
+    return this.demo || this.over ? null : ambienceFor(this.act)
+  }
+
+  /** Start whatever the ambience bed plays on this tick of the act (it never draws on the rng). */
+  private playAmbience() {
+    const bed = this.ambience
+    if (!bed || !this.sound.playNotes) return
+    const notes = ambienceAt(bed, this.actTick)
+    if (notes.length) this.sound.playNotes(notes)
+  }
+
   /** The score for this moment: the world's theme, a boss's, the finale, or the ending. */
   get music(): MusicLoop | null {
     if (this.demo || this.over) return null
@@ -803,9 +845,14 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.riding = null
     this.facing = 1
     this.pilotHotelRetreat = false
+    this.pilotFlips = []
+    this.pilotPush = 0
+    this.pilotEdgeHold = 0
+    this.pilotRelicPlan = null
     this.poncho = true
     this.invuln = INVULN_TICKS
     this.lunge = 0
+    this.fireQueued = 0
     this.guard = 0
     this.underwater = 0
     this.timer = this.act.seconds * 60
@@ -1020,6 +1067,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       if (warning && !this.tideWarned) this.sfx('tide')
       this.tideWarned = warning
     }
+    this.playAmbience()
     if (this.invuln > 0) this.invuln--
     if (this.throwCooldown > 0) this.throwCooldown--
     if (this.throwPose > 0) this.throwPose--
@@ -1033,8 +1081,14 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (this.dead > 0) return
     this.collectSecret()
     if (controls.pressed.up && this.enterSecretExit()) return
-    if (controls.pressed.a || (controls.held.a && this.throwCooldown === 0))
+    // Every weapon keeps its cooldown, tapped or held: tapping past it used to let the iai cut
+    // re-guard every stroke (unbroken guard) and double its damage rate.
+    if (controls.pressed.a) this.fireQueued = FIRE_BUFFER
+    else if (this.fireQueued > 0) this.fireQueued--
+    if ((this.fireQueued > 0 || controls.held.a) && this.throwCooldown === 0) {
+      this.fireQueued = 0
       this.throw()
+    }
     this.springEncounters()
     this.spawnAmbient()
     this.updateShots()
@@ -2133,6 +2187,49 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   // --- attract-mode pilot -----------------------------------------------------
 
   private demoInput(): InputFrame {
+    const frame = this.demoPolicy()
+    if (this.card || this.boss || !this.onGround) return frame
+    // Two rules that disagree on one spot (turn to face a foe / step away from it) leave him
+    // dithering forever. Once he has turned back and forth a dozen times there, he presses on.
+    if (this.pilotPush > 0) {
+      this.pilotPush--
+      const push: InputFrame = {
+        held: { ...frame.held, left: false, right: false },
+        pressed: { ...frame.pressed },
+      }
+      return this.pilotAdvance(push)
+    }
+    const dir = frame.held.right ? 1 : frame.held.left ? -1 : 0
+    if (dir !== 0 && this.pilotLastDir !== 0 && dir !== this.pilotLastDir)
+      this.pilotFlips.push(this.actTick)
+    if (dir !== 0) this.pilotLastDir = dir
+    this.pilotFlips = this.pilotFlips.filter((t) => this.actTick - t < 40)
+    if (this.pilotFlips.length >= 12) {
+      this.pilotFlips = []
+      this.pilotPush = 40
+    }
+    return frame
+  }
+
+  /** In the air: let a throw go when its line meets a foe ahead (a hop to reach one up high). */
+  private pilotAirThrow(frame: InputFrame) {
+    if (this.onGround || this.throwCooldown > 0 || this.weapon === 'katana')
+      return
+    const lineY = this.y - 12
+    const target = this.foes.some((f) => {
+      const def = FOES[f.kind]
+      const dx = (f.x - this.x) * this.facing
+      return (
+        f.hp > 0 &&
+        dx > 4 &&
+        dx < 100 &&
+        Math.abs(f.y - def.cy - lineY) < def.hh - 2
+      )
+    })
+    if (target) frame.pressed.a = true
+  }
+
+  private demoPolicy(): InputFrame {
     const held = {
       up: false,
       down: false,
@@ -2145,6 +2242,8 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     const frame: InputFrame = { held, pressed: { ...held } }
     if (this.card) return frame
     if (this.boss && this.boss.dying === 0) return this.pilotBoss(frame)
+    if (this.onGround) this.pilotHopThrow = false
+    else if (this.pilotHopThrow) this.pilotAirThrow(frame)
     // Vault the optional Crypts charge before a ranged duel turns into contact.
     if (this.pilotCryptCharge(frame)) return frame
     // Hop what comes in low, step out from under what falls, and clear a diving harpy's mark,
@@ -2157,7 +2256,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     )
       return frame
     // A required route takes priority over optional fights on the street.
-    if (this.pilotHotelKey(frame)) return frame
+    if (this.pilotHotelKey(frame) || this.pilotRelic(frame)) return frame
     // Deal with whatever is closest, facing it.
     const near = this.foes
       .filter((f) => {
@@ -2201,12 +2300,48 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     const ambush = !!this.activeLock()
     // A foe behind him that keeps its distance is left behind, and one at his heels (too close for
     // a throw to land) is stepped away from before he turns on it.
+    // (Pinned against an ambush's far wall there is no stepping away: turn and fight, or vault
+    // back over one standing on top of him.)
+    const room = !ambush || this.x < this.camX + W - 18
+    if (
+      !room &&
+      this.onGround &&
+      this.foes.some((f) => f.hp > 0 && Math.abs(f.x - this.x) < 18)
+    ) {
+      const back = this.planJump(-1)
+      if (back && back.x < this.x - 30) {
+        held.left = true
+        frame.pressed.up = true
+        return frame
+      }
+    }
     const behind =
       !!near &&
       near.x < this.x &&
-      ((gap >= reach && !ambush) || (gap <= 30 && this.weapon !== 'katana'))
+      ((gap >= reach && !ambush) ||
+        (gap <= 30 && this.weapon !== 'katana' && room))
+    if (!near || near.x < this.x || gap > 30) this.pilotCloseHold = 0
     // Held under the flood, he stops fighting and makes for high ground.
     const drowning = this.underwater > 20
+    // An ambush is not left by pressing on to its far wall (in the Furnace that wall stands in
+    // the bone spurs): go round the stone to whatever is left of the squad.
+    if (near && cover && ambush && !drowning && this.onGround) {
+      const dir = near.x > this.x ? 1 : -1
+      if (dir > 0) held.right = true
+      else held.left = true
+      const stone = this.act.blocks.some((b) => {
+        const gap = dir > 0 ? b.x - this.x : this.x - (b.x + b.w)
+        return (
+          gap > 0 &&
+          gap < 20 &&
+          blockTop(b, GROUND_Y) < this.y - 1 &&
+          (b.y === undefined || b.y + b.h > this.y - BODY_H)
+        )
+      })
+      const land = stone ? this.planJump(dir) : null
+      if (land && land.y <= this.y + 10) frame.pressed.up = true
+      return frame
+    }
     if (near && !cover && !drowning && gap < (ambush ? W : 110) && !behind) {
       const dir = near.x > this.x ? 1 : -1
       // A sister winding up her censer (her tell) sweeps a step in front: back out of it.
@@ -2231,6 +2366,19 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       // Out of reach of a foe that holds its ground (a ghoul, an acolyte): close in.
       if (gap < reach) {
         if (gap > 30 || this.weapon === 'katana') return frame
+        // Close in front and the throw not ready: vault it if that is the way, else hold here
+        // facing it (walking on only walks into it).
+        if (
+          dir > 0 &&
+          this.throwCooldown > 0 &&
+          !ambush &&
+          near.kind !== 'hyena' &&
+          this.pilotCloseHold < 45
+        ) {
+          this.pilotCloseHold++
+          this.pilotTerrain(frame)
+          return frame
+        }
       } else if (dir < 0) {
         held.left = true
         return frame
@@ -2247,6 +2395,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       (this.weapon !== 'katana' || crate.x - this.x < 40)
     )
       frame.pressed.a = true
+    return this.pilotAdvance(frame)
+  }
+
+  /** On along the trail: terrain first, then walk right, hopping walls, pits and hazards. */
+  private pilotAdvance(frame: InputFrame): InputFrame {
+    const held = frame.held
     if (this.pilotTerrain(frame)) return frame
     held.right = true
     if (this.onGround) {
@@ -2297,38 +2451,40 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
 
   /** The optional last-rites squad is a route to pass, not a locked arena. */
   private pilotCryptCharge(frame: InputFrame): boolean {
-    if (
-      this.act.id !== 's2a1' ||
-      !this.onGround ||
-      this.weapon === 'katana' ||
-      this.activeLock()
-    )
-      return false
+    if (!this.onGround) return false
+    const lock = this.activeLock()
     const charge = this.foes.find((foe) => {
-      const gap = foe.x - this.x
+      const gap = (foe.x - this.x) * (lock ? Math.sign(foe.x - this.x) : 1)
       return (
         foe.kind === 'hyena' &&
-        foe.id?.startsWith('s2a1/last-rites/') &&
-        foe.vx < 0 &&
+        // (one throw will not put it down before it arrives)
+        foe.hp > WEAPONS[this.weapon].damage &&
+        Math.sign(foe.vx) === -Math.sign(foe.x - this.x) &&
         gap >= 24 &&
         gap <= 58 &&
         Math.abs(foe.y - this.y) <= 10
       )
     })
     if (!charge) return false
-    const land = this.planJump()
+    const dir = (Math.sign(charge.x - this.x) || 1) as 1 | -1
+    const land = this.planJump(dir)
+    const lo = this.camX + 10
+    const hi = lock ? this.camX + W - 10 : Infinity
     if (
       !land ||
-      land.x < this.x + 30 ||
+      (land.x - this.x) * dir < 30 ||
       land.y > this.y + 8 ||
+      land.x < lo ||
+      land.x > hi ||
       (this.act.hazards ?? []).some(
         (h) => land.x >= h.x - 5 && land.x <= h.x + h.w + 5,
       )
     )
       return false
-    frame.held.right = true
+    if (dir > 0) frame.held.right = true
+    else frame.held.left = true
     frame.pressed.up = true
-    if (this.throwCooldown === 0) frame.pressed.a = true
+    if (this.throwCooldown === 0 && this.facing === dir) frame.pressed.a = true
     return true
   }
 
@@ -2401,6 +2557,125 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     return true
   }
 
+  /**
+   * A sealed exit's relic (the forge seal, the vespers seal) sits up a route of lifts, wind and
+   * ledges. The pilot climbs to it with ordinary input: it walks to the takeoff whose real jump
+   * (planJump: the same physics, movers in time, updrafts) gets closest to the relic, and rides a
+   * mover until a hop from it does better. (The hotel key has its own staircase route.)
+   */
+  private pilotRelic(frame: InputFrame): boolean {
+    const id = this.act.exitRelic
+    if (!id || this.act.id === 's1a3' || !this.onGround) return false
+    const relic = this.act.secrets.find((entry) => entry.id === id)
+    if (!relic || this.foundSecrets.has(id) || this.x < relic.x - 300)
+      return false
+    const held = frame.held
+    const score = (x: number, y: number) =>
+      Math.abs(x - relic.x) +
+      3 * Math.max(0, y - 14 - relic.y) +
+      Math.max(0, relic.y - (y - 14))
+    const hazardAt = (x: number, y: number) =>
+      y >= GROUND_Y - 1 &&
+      (this.act.hazards ?? []).some(
+        (h) => h.kind !== 'lightning' && x > h.x - 8 && x < h.x + h.w + 8,
+      )
+    const valued = (land: ReturnType<typeof this.planJump>) =>
+      !land || hazardAt(land.x, land.y)
+        ? Infinity
+        : land.touched
+          ? 0
+          : score(land.x, land.y)
+    const here = score(this.x, this.y)
+    const go = (dir: number) => {
+      held.left = dir < 0
+      held.right = dir > 0
+    }
+    const jump = (dir: 1 | 0 | -1) => {
+      go(dir)
+      frame.pressed.up = true
+    }
+    if (this.riding !== null) {
+      // Ride while the mover still carries him closer; hop when a jump from it does better.
+      const m = this.act.movers![this.riding]!
+      let ride = here
+      for (let k = 0; k < m.period; k += 4) {
+        const p = this.moverPos(this.riding, this.actTick + k)
+        if (p) ride = Math.min(ride, score(p.x + m.w / 2, p.y))
+      }
+      let best: { dir: 1 | 0 | -1; s: number } | null = null
+      for (const dir of [1, -1, 0] as const) {
+        const land = this.planJump(dir, undefined, relic)
+        if (!land || land.mover === this.riding) continue
+        const v = valued(land)
+        if (v < Math.min(here, ride) - 6 && (!best || v < best.s))
+          best = { dir, s: v }
+      }
+      if (best) jump(best.dir)
+      return true
+    }
+    // Far past it (a checkpoint beyond the relic): walk back with real jumps.
+    if (this.x > relic.x + 260) {
+      const left = this.planJump(-1)
+      const edge = this.floorAt(this.x - 12, this.y - 1) === null
+      const wall = this.act.blocks.some(
+        (b) =>
+          b.x + b.w <= this.x &&
+          this.x - (b.x + b.w) < 20 &&
+          blockTop(b, GROUND_Y) < this.y - 1 &&
+          (b.y === undefined || b.y + b.h > this.y - BODY_H),
+      )
+      go(-1)
+      if ((edge || wall) && left && valued(left) < Infinity)
+        frame.pressed.up = true
+      else if (edge) held.left = false
+      return true
+    }
+    // From right here (a mover may be passing now).
+    let now: { dir: 1 | 0 | -1; s: number } | null = null
+    for (const dir of [1, -1, 0] as const) {
+      const v = valued(this.planJump(dir, undefined, relic))
+      if (v < here - 6 && (!now || v < now.s)) now = { dir, s: v }
+    }
+    // Every so often, survey the takeoffs along the floor he stands on.
+    let plan = this.pilotRelicPlan
+    if (!plan || this.actTick - plan.at >= 15) {
+      plan = null
+      for (const side of [1, -1]) {
+        for (let d = 0; d <= 160; d += 8) {
+          const x = this.x + side * d
+          if (this.floorAt(x, this.y - 1) !== this.y) break
+          if (hazardAt(x, this.y) || x < this.camX + 8) break
+          const tick = this.actTick + Math.ceil(d / WALK)
+          const stand = score(x, this.y)
+          if (!plan || stand < plan.score)
+            plan = { x, dir: 0, score: stand, at: this.actTick }
+          for (const dir of [1, -1, 0] as const) {
+            const v = valued(this.planJump(dir, { x, y: this.y, tick }, relic))
+            if (v < plan.score - 2)
+              plan = { x, dir, score: v, at: this.actTick }
+          }
+        }
+      }
+      this.pilotRelicPlan = plan
+      if (plan) plan.at = this.actTick
+    }
+    if (now && (!plan || now.s <= plan.score + 4)) {
+      jump(now.dir)
+      return true
+    }
+    if (!plan || plan.score >= here - 2) {
+      // Nothing better from this floor yet (a lift may come round): keep under the relic.
+      if (Math.abs(relic.x - this.x) > 6) go(Math.sign(relic.x - this.x))
+      return true
+    }
+    if (Math.abs(plan.x - this.x) > WALK) go(Math.sign(plan.x - this.x))
+    else if (plan.dir !== 0 || plan.score < here) {
+      // At the takeoff; the jump is retimed from here each tick (the `now` check above).
+      this.pilotRelicPlan = null
+    }
+    return true
+  }
+
   /** Timed fire the pilot walks through on its cool beat: roofed over or too wide to hop. */
   private walkThrough(h: Hazard): boolean {
     if (!h.period || !h.on) return false
@@ -2455,11 +2730,16 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       else {
         // Hop off only onto footing ahead that is no lower than the mover.
         const land = this.planJump()
+        // Lower footing only once it is past the end of the mover's run (a lift is ridden up).
+        const past = !!m && land !== null && land.x > m.x + m.dx + m.w + 4
         if (
           land &&
           land.mover !== this.riding &&
           land.x > this.x + 8 &&
-          land.y <= this.y + 10
+          (land.y <= this.y + 10 || (past && land.y <= this.y + 120)) &&
+          // Not on the lip: a step short of it is the drop.
+          (land.mover !== null ||
+            this.floorAt(land.x - 4, land.y - 1) === land.y)
         ) {
           held.right = true
           frame.pressed.up = true
@@ -2471,9 +2751,39 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       // At an edge: board a docked mover, or jump only when the jump lands.
       const land = this.planJump()
       const safe = !onPerch || (land && land.y <= perch) || this.tideAllows()
-      if (this.foes.some((f) => f.x > this.x && f.x - this.x < 110)) {
-        // Hold at the edge (throwing) while something is charging across it.
-        if (this.throwCooldown === 0) frame.pressed.a = true
+      const waiting = this.foes.some((f) => f.x > this.x && f.x - this.x < 110)
+      this.pilotEdgeHold = waiting ? this.pilotEdgeHold + 1 : 0
+      // Past the wait, jump only when the forecast has the jump clear of them (for a good while).
+      const clear =
+        this.pilotEdgeHold >= 240 &&
+        (this.pilotEdgeHold >= 900 ||
+          this.forecast({ dir: 1, ticks: 0, jump: true }, 50) === Infinity)
+      if (waiting && !clear) {
+        // Hold at the edge (throwing) while something is charging across it (for a while: one
+        // hanging out of reach over the drop is jumped past instead).
+        if (this.throwCooldown === 0) {
+          frame.pressed.a = true
+          // One hanging above the drop is out of a standing throw's line: throw from a hop.
+          const high = this.foes.some((f) => {
+            const def = FOES[f.kind]
+            return (
+              f.x > this.x &&
+              f.x - this.x < 110 &&
+              f.y - def.cy + def.hh < this.y - 12
+            )
+          })
+          const hop = high ? this.planJump(0) : null
+          if (
+            this.facing === 1 &&
+            hop &&
+            Math.abs(hop.y - this.y) < 2 &&
+            this.forecast({ dir: 0, ticks: 0, jump: true }, 40) === Infinity
+          ) {
+            frame.pressed.a = false
+            frame.pressed.up = true
+            this.pilotHopThrow = true
+          }
+        }
       } else if (docked >= 0 && safe) held.right = true
       else if (land && safe) {
         held.right = true
@@ -2535,12 +2845,34 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
 
   /** Where a running jump right from here would land (static ground, movers in time, updrafts). */
   private planJump(
-    direction: 1 | -1 = 1,
-  ): { x: number; y: number; mover: number | null } | null {
+    direction: 1 | 0 | -1 = 1,
+    from?: { x: number; y: number; tick: number },
+    relic?: Secret,
+  ): { x: number; y: number; mover: number | null; touched: boolean } | null {
     const water = this.waterY()
-    const wading = water !== null && this.y > water + 6
-    let x = this.x
-    let y = this.y
+    const wading = !from && water !== null && this.y > water + 6
+    let x = from?.x ?? this.x
+    let y = from?.y ?? this.y
+    const tick0 = from?.tick ?? this.actTick
+    // On the way, does the jump pass through the relic (where collectSecret takes it)?
+    let touched = false
+    const touch = () => {
+      if (
+        relic &&
+        Math.abs(x - relic.x) < 12 &&
+        Math.abs(y - 14 - relic.y) < 13
+      )
+        touched = true
+    }
+    // A mover carries him one more step before the jump leaves it.
+    if (!from && this.riding !== null && this.onGround) {
+      const now = this.moverPos(this.riding, this.actTick + 1)
+      const was = this.moverPos(this.riding, this.actTick)
+      if (now && was) {
+        x += now.x - was.x
+        y += now.y - was.y
+      }
+    }
     let vy = wading ? JUMP_VY * 0.85 : JUMP_VY
     for (let t = 1; t < 160; t++) {
       const prevY = y
@@ -2565,6 +2897,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       }
       x = nx
       y += vy
+      touch()
       if (vy >= 0) {
         let land: number | null = null
         let mover: number | null = null
@@ -2577,7 +2910,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         for (const l of this.act.ledges)
           if (x > l.x && x < l.x + l.w && prevY <= l.y && y >= l.y) take(l.y)
         ;(this.act.movers ?? []).forEach((m, i) => {
-          const p = this.moverPos(i, this.actTick + t)
+          const p = this.moverPos(i, tick0 + t)
           if (p && x > p.x && x < p.x + m.w && prevY <= p.y + 3 && y >= p.y)
             take(p.y, i)
         })
@@ -2588,7 +2921,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         }
         if (y >= GROUND_Y && prevY <= GROUND_Y && this.groundAt(x))
           take(GROUND_Y)
-        if (land !== null) return { x, y: land, mover }
+        if (land !== null) return { x, y: land, mover, touched }
       } else
         for (const b of this.act.blocks) {
           if (b.y === undefined) continue
@@ -2621,18 +2954,29 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         k.y - k.hh < this.y,
     )
     if (!incoming) return false
-    frame.pressed.up = true
     // A slow orb is still there when a hop straight up comes down: hop away from it, if there
     // is ground to land on.
     const back = incoming.x > this.x ? -1 : 1
-    if (
+    let dir: 1 | 0 | -1 =
       Math.abs(incoming.vx) < 2 &&
       this.groundAt(this.x + back * 60) &&
       this.groundAt(this.x + back * 76)
-    ) {
-      if (back < 0) frame.held.left = true
-      else frame.held.right = true
+        ? back
+        : 0
+    // On a mover or at a gulf, a hop must still come down on something: a ferry keeps moving
+    // under a hop straight up. Take the hit rather than jump into the drop.
+    if (this.riding !== null || !this.groundAt(this.x)) {
+      const options: Array<1 | 0 | -1> = [dir, 0, 1, -1]
+      const safe = options.find((d) => {
+        const land = this.planJump(d)
+        return !!land && land.y <= this.y + 40
+      })
+      if (safe === undefined) return false
+      dir = safe
     }
+    frame.pressed.up = true
+    if (dir < 0) frame.held.left = true
+    else if (dir > 0) frame.held.right = true
     return true
   }
 
@@ -2700,7 +3044,13 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       .filter((x) => Math.abs(x - this.x) < 12)
     if (!landing.length) return false
     const away = landing.reduce((a, x) => a + x, 0) / landing.length
-    if (away > this.x) frame.held.left = true
+    let dir = away > this.x ? -1 : 1
+    // Not into a wall he cannot pass (an ambush's edge, the barred gate): the other way.
+    const gate = this.exitOpen ? this.length + 40 : this.length - 12
+    const right = this.activeLock() ? Math.min(gate, this.camX + W - 6) : gate
+    if ((dir > 0 && this.x > right - 6) || (dir < 0 && this.x < this.camX + 12))
+      dir = -dir
+    if (dir < 0) frame.held.left = true
     else frame.held.right = true
     return true
   }
@@ -2829,20 +3179,334 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     return frame
   }
 
+  /**
+   * The pilot's look ahead: play `plan` (walk `dir` for `ticks`, or jump that way, or cut) and
+   * then stand, against every bolt now on the field (their own flight, arming and landing), the
+   * boss's touch at its present pace and the foes' bodies, and say how many ticks until the first
+   * hit lands (Infinity if none within `horizon`). Only reads the game; it never changes it.
+   */
+  private forecast(
+    plan: {
+      dir: 1 | 0 | -1
+      ticks: number
+      jump?: boolean
+      cut?: boolean
+      wait?: number
+    },
+    horizon = 60,
+  ): number {
+    let x = this.x
+    let y = this.y
+    let vx = 0
+    let vy = this.vy
+    let onGround = this.onGround
+    let facing: number = this.facing
+    let invuln = this.invuln
+    let guard = this.guard
+    let lunge = this.lunge
+    const lo = this.camX + 6
+    const hi = this.exitOpen ? this.length + 40 : this.length - 12
+    const bolts = this.bolts.map((b) => {
+      if (b.kind !== 'chain') return { ...b }
+      // A reach laid down for one tick (a dragged bell, a homing orb) goes on the way it came.
+      const x = b.x + b.vx
+      const y = b.y + b.vy
+      const was = this.pilotChains
+        .filter((c) => c.hw === b.hw && c.hh === b.hh)
+        .sort(
+          (p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y),
+        )[0]
+      const close = was && Math.hypot(was.x - x, was.y - y) < 12
+      const vx = close ? x - was.x : 0
+      const vy = close ? y - was.y : 0
+      return { ...b, x: x - vx, y: y - vy, vx, vy, life: close ? 24 : 9 }
+    })
+    const boss = this.boss
+    const touch = boss ? bossDef(boss).contact?.(boss) : null
+    const pace =
+      boss && this.pilotBossX !== null
+        ? Math.max(-4, Math.min(4, boss.x - this.pilotBossX))
+        : 0
+    // A dive's mark on the floor (her shadow, the crimson mark) is where the body comes down.
+    const strike = boss ? this.bossStrikeX(boss) : []
+    for (let t = 1; t <= horizon; t++) {
+      if (invuln > 0) invuln--
+      if (guard > 0) guard--
+      if (onGround) {
+        if (lunge > 0) {
+          lunge--
+          const floor = this.floorAt(x + facing * 10, y - 1)
+          vx =
+            floor !== null && Math.abs(floor - y) < 2
+              ? facing * IAI.lungeSpeed
+              : 0
+        } else {
+          const wait = plan.wait ?? 0
+          const dir = t > wait && t <= wait + plan.ticks ? plan.dir : 0
+          vx = dir * WALK
+          if (dir !== 0) facing = dir
+          if (plan.jump && t === wait + 1) {
+            vy = JUMP_VY
+            vx = plan.dir * JUMP_VX
+          }
+        }
+      }
+      const prevY = y
+      vy += GRAVITY
+      x = Math.max(lo, Math.min(hi, x + vx))
+      y += vy
+      onGround = false
+      if (vy >= 0) {
+        const floor = this.floorAt(x, prevY)
+        if (floor !== null && prevY <= floor && y >= floor) {
+          y = floor
+          vy = 0
+          onGround = true
+        }
+      }
+      if (y > H + 20) return t
+      if (plan.cut && t === 1) {
+        lunge = IAI.lungeTicks
+        guard = IAI.guard
+      }
+      const safe = invuln > 0 || guard > 0
+      for (const b of bolts) {
+        if (b.life <= 0) continue
+        const prev = b.y
+        stepBolt(b)
+        if (
+          !safe &&
+          b.arm === 0 &&
+          Math.abs(b.x - x) < b.hw + BODY_HW &&
+          b.y + b.hh > y - BODY_H &&
+          b.y - b.hh < y
+        )
+          return t
+        if (b.grav > 0 && b.vy > 0) {
+          const floor = this.floorAt(b.x, prev)
+          if (floor !== null && b.y >= floor) b.life = 0
+        }
+        if (b.kind !== 'pillar' && this.blockedAt(b.x, b.y)) b.life = 0
+      }
+      if (safe) continue
+      for (const z of strike)
+        if (t >= z.from && Math.abs(z.x - x) < z.r) return t
+      if (boss && touch) {
+        const bx = Math.max(
+          this.arenaL,
+          Math.min(this.length, boss.x + pace * t),
+        )
+        if (
+          Math.abs(bx - x) < touch.hw &&
+          y > boss.y - touch.height + 4 &&
+          y - BODY_H < boss.y
+        )
+          return t
+      }
+      for (const f of this.foes) {
+        const def = FOES[f.kind]
+        if (f.hp <= 0 || (def.rises && f.phase === 'rise')) continue
+        const fx = f.x + f.vx * Math.min(t, 30)
+        if (
+          Math.abs(fx - x) < def.hw &&
+          Math.abs(f.y - def.cy - (y - 11)) < def.hh + 6
+        )
+          return t
+      }
+    }
+    return Infinity
+  }
+
+  /**
+   * Where a diving boss's body will come down once its tell has marked the spot, and from about
+   * which tick on it is low enough to strike there.
+   */
+  private bossStrikeX(b: Boss): Array<{ x: number; r: number; from: number }> {
+    // The Matriarch's shadow: a 42-tick screech, then a 36-tick dive whose plunge is its end.
+    if (b.id === 'matriarch' && (b.mode === 'screech' || b.mode === 'dive'))
+      return [
+        {
+          x: b.n[1] ?? b.x,
+          r: 16,
+          from: Math.max(
+            1,
+            (b.mode === 'screech' ? b.timer + 36 : b.timer) - 22,
+          ),
+        },
+      ]
+    // The Abbess's crimson mark, once it has locked.
+    if (
+      b.id === 'abbess' &&
+      ((b.mode === 'diveTell' && b.timer <= 14) || b.mode === 'dive')
+    )
+      return [
+        {
+          x: b.n[10] ?? b.x,
+          r: 16,
+          from: b.mode === 'diveTell' ? b.timer + 4 : 1,
+        },
+      ]
+    // Her tolls: the bell slams where she hangs and its waves rise there, too close to hop.
+    if (b.id === 'abbess' && (b.mode === 'tollTell' || b.mode === 'toll'))
+      return [{ x: b.x, r: 34, from: 1 }]
+    return []
+  }
+
+  /**
+   * The later bosses (the Matriarch, the Heretic, the Abbess) are fought by reading the field:
+   * each tick the pilot wants a spot at its weapon's reach (or a cut, or a jumping throw at a high
+   * boss) and takes it only if the forecast says nothing lands; otherwise it takes whatever move
+   * keeps him clear longest. Attacks only land while the boss is open (BossDef.immune).
+   */
+  private pilotBossRead(frame: InputFrame, b: Boss): InputFrame {
+    const def = bossDef(b)
+    const held = frame.held
+    const open = !def.immune?.(b) && b.dying === 0
+    const ranged = this.weapon !== 'katana'
+    // A summoned guard close by is dealt with first.
+    const guard = this.foes
+      .filter((f) => {
+        const fd = FOES[f.kind]
+        return (
+          f.hp > 0 &&
+          !(fd.rises && f.phase === 'rise') &&
+          Math.abs(f.x - this.x) < 90 &&
+          Math.abs(f.y - fd.cy - (this.y - 12)) < fd.hh + 10
+        )
+      })
+      .sort((p, q) => Math.abs(p.x - this.x) - Math.abs(q.x - this.x))[0]
+    const tx = guard ? guard.x : b.x
+    const distance = Math.abs(tx - this.x)
+    const toward = (Math.sign(tx - this.x) || this.facing) as 1 | -1
+    // A throw meets the boss's body at his chest height, or only from a jump when it is high.
+    const shotY = this.y - 12
+    const level = shotY > b.y - def.height && shotY < b.y + 2
+    const high = !guard && b.y - 4 < shotY && !level
+    const reach = {
+      kunai: 150,
+      shuriken: 100,
+      kasa: 84,
+      lantern: 70,
+      katana: IAI.ahead + IAI.hw + 10,
+    }[this.weapon]
+    const want = {
+      kunai: 84,
+      shuriken: 70,
+      kasa: 66,
+      lantern: 50,
+      katana: 48,
+    }[this.weapon]
+    if (!this.onGround) {
+      // A jumping throw: let go as the shot lines up with the body.
+      if (
+        ranged &&
+        (open || guard) &&
+        this.throwCooldown === 0 &&
+        this.facing === toward &&
+        distance < reach &&
+        shotY > b.y - def.height &&
+        shotY < b.y
+      )
+        frame.pressed.a = true
+      this.pilotRemember(b)
+      return frame
+    }
+    type Plan = {
+      dir: 1 | 0 | -1
+      ticks: number
+      jump?: boolean
+      cut?: boolean
+      wait?: number
+    }
+    const plans: Plan[] = []
+    const strike = open || !!guard
+    if (!ranged && strike && this.throwCooldown === 0 && this.lunge === 0) {
+      // The cut: face it from crescent reach, outside its touch after the lunge.
+      const touch = guard ? FOES[guard.kind].hw : (def.contact?.(b)?.hw ?? 0)
+      const near = touch + BODY_HW + IAI.lungeTicks * IAI.lungeSpeed - 6
+      if (distance <= reach && distance >= near) {
+        if (this.facing === toward) plans.push({ dir: 0, ticks: 0, cut: true })
+        // Turned away (backing off): one step round to face it, then the cut.
+        else plans.push({ dir: toward, ticks: 1 })
+      }
+    }
+    if (ranged && strike && high && distance < reach)
+      plans.push(
+        { dir: 0, ticks: 0, jump: true },
+        { dir: toward, ticks: 0, jump: true },
+      )
+    let dir: 1 | 0 | -1 = 0
+    // Open to the cut: close to crescent reach, not just to the waiting distance.
+    const approach = strike && !ranged ? reach - 4 : want + 10
+    if (distance > approach) dir = toward
+    else if (distance < want - (ranged ? 18 : 12)) dir = -toward as 1 | -1
+    else if (this.facing !== toward) dir = toward
+    plans.push({ dir, ticks: dir === toward && distance <= approach ? 1 : 12 })
+    plans.push(
+      { dir: 0, ticks: 0 },
+      { dir: -1, ticks: 14 },
+      { dir: 1, ticks: 14 },
+      { dir: -1, ticks: 40 },
+      { dir: 1, ticks: 40 },
+      { dir: 0, ticks: 0, jump: true },
+      { dir: -1, ticks: 0, jump: true },
+      { dir: 1, ticks: 0, jump: true },
+    )
+    // A wave is hopped as it arrives, not early: stand now and jump later.
+    for (const wait of [4, 8, 12, 16, 20, 26])
+      for (const dir of [0, -1, 1] as const)
+        plans.push({ dir, ticks: 0, jump: true, wait })
+    let pick = plans[0]!
+    let best = -1
+    for (const plan of plans) {
+      const hit = this.forecast(plan)
+      if (hit === Infinity) {
+        pick = plan
+        break
+      }
+      if (hit > best) {
+        best = hit
+        pick = plan
+      }
+    }
+    if (pick.wait) pick = { dir: 0, ticks: 0 }
+    held.left = pick.dir < 0
+    held.right = pick.dir > 0
+    if (pick.jump) frame.pressed.up = true
+    const facing = pick.dir === 0 ? this.facing : pick.dir
+    if (pick.cut) frame.pressed.a = true
+    else if (
+      ranged &&
+      strike &&
+      !pick.jump &&
+      this.throwCooldown === 0 &&
+      facing === toward &&
+      distance < reach &&
+      (level || !!guard || this.weapon === 'lantern')
+    )
+      frame.pressed.a = true
+    this.pilotRemember(b)
+    return frame
+  }
+
+  private pilotRemember(b: Boss) {
+    this.pilotBossX = b.x
+    this.pilotChains = this.bolts
+      .filter((k) => k.kind === 'chain')
+      .map((k) => ({ x: k.x + k.vx, y: k.y + k.vy, hw: k.hw, hh: k.hh }))
+  }
+
   private pilotBoss(frame: InputFrame): InputFrame {
     const b = this.boss!
     if (b.id === 'marshal') return this.pilotMarshal(frame, b)
+    if (b.id !== 'bull') return this.pilotBossRead(frame, b)
     const dx = b.x - this.x
     const dir = dx > 0 ? 1 : -1
-    // Vault the devil as it drifts in; jump anything charging (a committed jump, so take off early).
+    // Jump the Bull's charge (a committed jump, so take off early).
     const closing = Math.sign(b.vx) === -dir
-    const vault =
-      b.id === 'devil' && closing && Math.abs(dx) < 62 && Math.abs(dx) > 36
     const charging = b.mode === 'charge' && closing && Math.abs(dx) < 80
-    if (this.onGround && (charging || vault)) {
+    if (this.onGround && charging) {
       frame.pressed.up = true
-      if (vault && dir > 0) frame.held.right = true
-      if (vault && dir < 0) frame.held.left = true
       return frame
     }
     if (!this.onGround) return frame

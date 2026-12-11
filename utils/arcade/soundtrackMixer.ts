@@ -340,7 +340,7 @@ export function createArcadeSoundtrack(
     if (disposed || !desired) return
     const { scene, fallback } = desired
     const own = recordedOf(fallback)
-    const path = own?.src ?? candidateFor(scene)
+    const path = own?.src ?? (fallback?.ownScore ? null : candidateFor(scene))
     if (!path) {
       generation += 1
       playOscillator(fallback)

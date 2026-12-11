@@ -14,9 +14,11 @@ export default defineEventHandler(async (event) => {
       })
     }
     const where = { userId: auth.user.id, status: 'OPEN' as const }
-    const [todos, count] = await Promise.all([
-      prisma.todo.findMany({
-        where,
+    const [groups, count] = await Promise.all([
+      Promise.all(
+        (['HIGH', 'NORMAL', 'LOW'] as const).map((priority) =>
+          prisma.todo.findMany({
+        where: { ...where, priority },
         select: {
           id: true,
           title: true,
@@ -24,16 +26,18 @@ export default defineEventHandler(async (event) => {
           dueDate: true,
           projectId: true,
         },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        orderBy: [{ id: 'desc' }],
         take: 20,
-      }),
+          }),
+        ),
+      ),
       prisma.todo.count({ where }),
     ])
     return {
       success: true,
       data: {
         userId: auth.user.id,
-        todos,
+        todos: groups.flat().slice(0, 20),
         count,
       },
     }
@@ -42,7 +46,7 @@ export default defineEventHandler(async (event) => {
     event.node.res.statusCode = handled.statusCode || 500
     return {
       success: false,
-      message: 'Private task read unavailable.',
+      message: 'Agent work queue unavailable.',
       statusCode: event.node.res.statusCode,
     }
   }

@@ -95,6 +95,8 @@ assert.match(todoRead, /auth\.kind !== 'jwt'/)
 assert.match(todoRead, /where = \{ userId: auth\.user\.id, status: 'OPEN' as const \}/)
 assert.match(todoRead, /private, no-store/)
 assert.match(todoRead, /take: 20/)
+assert.match(todoRead, /\['HIGH', 'NORMAL', 'LOW'\] as const/)
+assert.match(todoRead, /groups\.flat\(\)\.slice\(0, 20\)/)
 assert.match(todoRead, /prisma\.todo\.count\(\{ where \}\)/)
 assert.doesNotMatch(todoRead, /getQuery|readBody|isAdmin|\$queryRaw|\.create\(|\.update\(|\.delete\(/)
 

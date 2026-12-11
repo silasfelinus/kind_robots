@@ -94,6 +94,7 @@ export interface SfLegacyReceipt {
   morality: number
   headline: string
   relationships: string[]
+  castIds: SignaturePowerId[]
 }
 export interface SfLegacyRun {
   version: 1
@@ -341,6 +342,12 @@ function receipt(run: SfLegacyRun): SfLegacyReceipt {
     stopped: run.game.finale!.stopped,
     morality: player.morality,
     ...sfLegacyChapterStory(run),
+    castIds: [
+      ...Object.values(run.game.match.cast.roles[0] ?? {}).flatMap((role) =>
+        role ? [role.npc] : [],
+      ),
+      ...(run.team ? [run.team.npc] : []),
+    ],
   }
 }
 
@@ -425,6 +432,7 @@ export function sfLegacyView(run: SfLegacyRun) {
     chapters: run.chapters.map((entry) => ({
       ...entry,
       relationships: [...entry.relationships],
+      castIds: [...entry.castIds],
     })),
     interlude: run.game.finale ? sfLegacyChapterStory(run) : null,
     ending: run.ending,

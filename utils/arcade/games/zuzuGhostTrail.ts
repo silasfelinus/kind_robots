@@ -2152,6 +2152,8 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       this.dodgeDives(frame)
     )
       return frame
+    // A required route takes priority over optional fights on the street.
+    if (this.pilotHotelKey(frame)) return frame
     // Deal with whatever is closest, facing it.
     const near = this.foes
       .filter((f) => {
@@ -2241,7 +2243,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       (this.weapon !== 'katana' || crate.x - this.x < 40)
     )
       frame.pressed.a = true
-    if (this.pilotHotelKey(frame) || this.pilotTerrain(frame)) return frame
+    if (this.pilotTerrain(frame)) return frame
     held.right = true
     if (this.onGround) {
       // Take off close to the edge so the jump clears the whole pit.
@@ -2329,10 +2331,19 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       }
     }
 
-    // At key height, stay on the balcony until actual overlap collects it.
+    // At key height, cross the last small gap with a real jump.
     if (Math.abs(this.y - 14 - key.y) < 13) {
       held.right = this.x < key.x
       held.left = this.x > key.x
+      const next = this.floorAt(this.x + 10, this.y - 1)
+      const landing = held.right ? this.planJump() : null
+      if (
+        held.right &&
+        (next === null || next > this.y + 6) &&
+        landing &&
+        landing.y <= this.y + 6
+      )
+        frame.pressed.up = true
       return true
     }
     const landing = this.planJump()
@@ -2342,7 +2353,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       frame.pressed.up = true
       return true
     }
-    return false
+    // Walk into the next valid takeoff position instead of returning to
+    // the optional combat policy while the required key is still missing.
+    held.right = true
+    held.left = false
+    return true
   }
 
   /** Timed fire the pilot walks through on its cool beat: roofed over or too wide to hop. */

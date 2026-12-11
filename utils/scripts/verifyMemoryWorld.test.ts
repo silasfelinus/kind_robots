@@ -2611,8 +2611,13 @@ assert.match(
 )
 assert.match(
   consoleStage,
-  /width: min\(100cqw, 100cqh\)/,
-  'Map fills its square viewport up to the available panel height',
+  /width: max\(380px, min\(100cqw, 100cqh\)\)/,
+  'Map fills its square viewport up to the available panel height, never below 44px squares',
+)
+assert.match(
+  consoleStage,
+  /\.md-map-viewport \{[\s\S]*?overflow: auto;[\s\S]*?overscroll-behavior: contain/,
+  'A pane too small for 44px squares pans the map inside its own bounded viewport',
 )
 assert.match(
   consoleStage,

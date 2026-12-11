@@ -52,7 +52,7 @@
 
     <div
       v-else-if="!collision.committed"
-      class="grid min-h-0 flex-1 gap-3 p-3 md:grid-cols-2"
+      class="kr-panes grid min-h-0 flex-1 gap-3 p-3 md:grid-cols-2"
       data-testid="memory-briar-collision-commit"
     >
       <div
@@ -66,7 +66,7 @@
         </div>
       </div>
       <div
-        class="kr-scroll flex min-h-0 flex-col justify-center overflow-y-auto rounded-xl border border-[#c49c71]/40 bg-[#26343a] p-4"
+        class="kr-pane-scroll flex min-h-0 flex-col justify-center rounded-xl border border-[#c49c71]/40 bg-[#26343a] p-4"
       >
         <h3 class="text-xl font-black">
           Rowan notices the staircase is lying.
@@ -96,7 +96,7 @@
 
     <div
       v-else
-      class="grid min-h-0 flex-1 grid-rows-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-2 p-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:grid-rows-1"
+      class="kr-panes grid min-h-0 flex-1 grid-rows-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-2 p-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] md:grid-rows-1"
     >
       <section
         class="flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#b19b7c]/40 bg-[#233b3b]"
@@ -110,49 +110,55 @@
           </span>
         </div>
         <div
-          class="grid min-h-0 flex-1 grid-cols-8 grid-rows-8 gap-1 p-2"
-          role="group"
-          aria-label="Move one adjacent square to explore the collision"
+          class="md-square-map-viewport kr-pane-scroll p-2"
+          data-testid="memory-briar-collision-map-viewport"
         >
-          <button
-            v-for="tile in collision.tiles"
-            :key="tile.key"
-            type="button"
-            class="relative min-h-0 min-w-0 rounded-md border text-xs font-black transition focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#ffe3a7] sm:text-base"
-            :class="
-              tile.current
-                ? 'border-[#ffe3a7] bg-[#b48b57] text-[#142328]'
-                : tile.resolved
-                  ? 'border-[#8dc6ae] bg-[#3d695c]'
-                  : tile.revealed
-                    ? 'border-[#b19b7c] bg-[#4c5e61]'
-                    : tile.reachable
-                      ? 'border-[#edc18c] bg-[#755942] hover:bg-[#936d4c]'
-                      : 'border-[#34494b] bg-[#1b3034] text-[#78908d]'
-            "
-            :disabled="!tile.reachable || collision.completed"
-            :aria-current="tile.current ? 'location' : undefined"
-            :aria-label="
-              tile.revealed
-                ? tile.title + (tile.resolved ? ', resolved' : ', unresolved')
-                : tile.reachable
-                  ? 'Explore ' + tile.key
-                  : 'Undiscovered ' + tile.key
-            "
-            @click="collision.travel(tile.key)"
+          <div
+            class="md-square-map grid grid-cols-8 grid-rows-8 gap-1"
+            role="group"
+            aria-label="Move one adjacent square to explore the collision"
           >
-            {{
-              tile.current
-                ? '◆'
-                : tile.resolved
-                  ? '✓'
-                  : tile.revealed
-                    ? '◇'
-                    : tile.reachable
-                      ? '◈'
-                      : '·'
-            }}
-          </button>
+            <button
+              v-for="tile in collision.tiles"
+              :key="tile.key"
+              :data-testid="'memory-briar-collision-tile-' + tile.key"
+              type="button"
+              class="relative min-h-0 min-w-0 rounded-md border text-xs font-black transition focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#ffe3a7] sm:text-base"
+              :class="
+                tile.current
+                  ? 'border-[#ffe3a7] bg-[#b48b57] text-[#142328]'
+                  : tile.resolved
+                    ? 'border-[#8dc6ae] bg-[#3d695c]'
+                    : tile.revealed
+                      ? 'border-[#b19b7c] bg-[#4c5e61]'
+                      : tile.reachable
+                        ? 'border-[#edc18c] bg-[#755942] hover:bg-[#936d4c]'
+                        : 'border-[#34494b] bg-[#1b3034] text-[#78908d]'
+              "
+              :disabled="!tile.reachable || collision.completed"
+              :aria-current="tile.current ? 'location' : undefined"
+              :aria-label="
+                tile.revealed
+                  ? tile.title + (tile.resolved ? ', resolved' : ', unresolved')
+                  : tile.reachable
+                    ? 'Explore ' + tile.key
+                    : 'Undiscovered ' + tile.key
+              "
+              @click="collision.travel(tile.key)"
+            >
+              {{
+                tile.current
+                  ? '◆'
+                  : tile.resolved
+                    ? '✓'
+                    : tile.revealed
+                      ? '◇'
+                      : tile.reachable
+                        ? '◈'
+                        : '·'
+              }}
+            </button>
+          </div>
         </div>
         <div
           class="flex shrink-0 flex-wrap justify-between gap-2 border-t border-[#b19b7c]/30 px-3 py-2 text-xs"
@@ -208,9 +214,7 @@
             Scene illustration pending
           </span>
         </div>
-        <div
-          class="kr-scroll min-h-0 flex-[0_1_auto] overflow-y-auto p-3 empty:hidden"
-        >
+        <div class="kr-pane-scroll min-h-0 flex-[0_1_auto] p-3 empty:hidden">
           <p
             v-if="collision.notice"
             class="mb-2 text-xs text-[#f6d49a]"

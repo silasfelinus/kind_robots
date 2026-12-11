@@ -50,7 +50,7 @@
       </div>
     </header-page-bar>
     <div
-      class="kr-panes grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2 md:grid-cols-2 md:grid-rows-1"
+      class="kr-panes grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2 md:grid-cols-2 md:grid-rows-1 landscape:grid-cols-2 landscape:grid-rows-1"
     >
       <div
         class="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-error/40 bg-gradient-to-br from-error/20 via-base-300 to-base-100 p-2"

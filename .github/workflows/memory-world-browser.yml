@@ -22,6 +22,9 @@ on:
       - 'components/pages/memory-dungeon-sublevel.vue'
       - 'components/memory-dungeon/memory-dungeon-choice-hand.vue'
       - 'components/memory-dungeon/combat-board.vue'
+      - 'components/memory-dungeon/dark-briar-stage.vue'
+      - 'components/pages/memory-dungeon-briar-collision.vue'
+      - 'stores/memoryBriarCollisionStore.ts'
       - 'components/memory-dungeon/deck-selector.vue'
       - 'stores/helpers/memoryDungeonDeckSource.ts'
       - 'components/narrative/kr-choice-hand.vue'
@@ -34,6 +37,7 @@ on:
       - 'utils/scripts/verifyMemoryWorldBrowser.browser.test.mjs'
       - 'utils/scripts/verifyMemoryChokingBrowser.browser.test.mjs'
       - 'utils/scripts/verifyMemoryHoshimoriAtlas.browser.test.mjs'
+      - 'utils/scripts/verifyMemoryBriarMaps.browser.test.mjs'
       - 'utils/scripts/verifyMemoryEarthPackets.browser.test.mjs'
       - 'utils/scripts/verifyMemoryCombatObjectives.browser.test.mjs'
       - 'utils/scripts/verifyMemoryRealmDecks.browser.test.mjs'
@@ -103,6 +107,11 @@ jobs:
 
       - name: Test rendered Hoshimori maps, Red Oven and Furnace atlas
         run: node utils/scripts/verifyMemoryHoshimoriAtlas.browser.test.mjs
+
+      # Briar, Dark Briar and Briar Collision 8x8 maps plus every match grid,
+      # phone to desktop at DPR 1/2/3 and an emulated 200% browser zoom.
+      - name: Test rendered Briar maps and independently sized match grids
+        run: node utils/scripts/verifyMemoryBriarMaps.browser.test.mjs
 
       - name: Preserve browser interruption results
         if: always()

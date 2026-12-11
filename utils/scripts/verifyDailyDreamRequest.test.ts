@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import {
   normalizeDailyDreamDraft,
   normalizeDailyDreamInput,
+  normalizeDailyDreamReferences,
 } from '../dailyDreamRequest'
 
 const input = {
@@ -46,6 +47,47 @@ assert.throws(() =>
   normalizeDailyDreamInput({ ...input, sharedDirection: 'x'.repeat(2001) }),
 )
 
+assert.deepEqual(result.input.sharedReferences, [])
+assert.deepEqual(result.input.outputs[0]?.references, [])
+const fixed = { mode: 'fixed', kind: 'character', id: 123 }
+const random = { mode: 'random', kind: 'location' }
+const referenced = normalizeDailyDreamInput({
+  ...input,
+  sharedReferences: [fixed, fixed, random],
+  outputs: [{ ...input.outputs[0], references: [random] }],
+})
+assert.deepEqual(referenced.sharedReferences, [fixed, random])
+assert.deepEqual(referenced.outputs[0]?.references, [random])
+for (const bad of [
+  { mode: 'fixed', kind: 'location', id: 0 },
+  { mode: 'fixed', kind: 'character', id: '123' },
+  { mode: 'fixed', kind: 'project', id: 2147483648 },
+  { mode: 'random', kind: 'location', id: 123 },
+  { mode: 'random', kind: 'user' },
+  { ...fixed, isPublic: true },
+  { ...fixed, prompt: 'forged text' },
+]) {
+  assert.throws(() => normalizeDailyDreamReferences([bad]))
+}
+assert.throws(() =>
+  normalizeDailyDreamReferences(Array.from({ length: 13 }, () => fixed)),
+)
+assert.throws(() =>
+  normalizeDailyDreamInput({
+    ...input,
+    outputs: Array.from({ length: 5 }, (_, i) => ({
+      key: 'output-' + i,
+      kind: 'Character',
+      references: Array.from({ length: 10 }, (_, id) => ({
+        mode: 'fixed',
+        kind: 'character',
+        id: id + 1,
+      })),
+    })),
+  }),
+)
+assert.deepEqual(normalizeDailyDreamInput(referenced), referenced)
+
 const schema = readFileSync('prisma/schema.prisma', 'utf8')
 assert.match(schema, /model DailyDreamRequest \{/)
 assert.match(schema, /@@unique\(\[userId, requestKey\]\)/)
@@ -53,6 +95,18 @@ const policy = readFileSync('server/utils/dailyDreamRequests.ts', 'utf8')
 assert.ok(policy.includes("userHasRole(auth.user, 'FAMILY')"))
 assert.ok(policy.includes('viewerShowsMature(auth.user)'))
 assert.ok(policy.includes('loadFacetCatalogEntries'))
+assert.ok(policy.includes('assertDailyDreamReferences('))
+assert.ok(policy.includes('!draft.isPublic || entry.isPublic'))
+const references = readFileSync(
+  'server/utils/dailyDreamReferences.ts',
+  'utf8',
+)
+assert.ok(references.includes('visibilityWhere('))
+assert.ok(references.includes('scope.isPublic ? { isPublic: true }'))
+assert.ok(references.includes('scope.isMature ? {} : { isMature: false }'))
+assert.ok(references.includes("dreamType: 'LOCATION'"))
+assert.ok(references.includes("dreamType: 'PITCH'"))
+assert.ok(references.includes('fixedIds.some((id) => !found.has(id))'))
 const patch = readFileSync(
   'server/api/daily-dream-studio/requests/[id].patch.ts',
   'utf8',
@@ -66,6 +120,8 @@ const store = readFileSync('stores/dailyDreamRequestStore.ts', 'utf8')
 assert.ok(studio.includes('useDailyDreamRequestStore'))
 assert.ok(studio.includes('v-model="sharedFacetIds"'))
 assert.ok(studio.includes('v-model="output.facetIds"'))
+assert.ok(studio.includes('sharedReferences: sharedReferences.value'))
+assert.ok(studio.includes('references: [...(output.references ?? [])]'))
 assert.ok(studio.includes('No generation has been scheduled.'))
 assert.ok(studio.includes('epoch !== accountEpoch'))
 assert.ok(store.includes("method: existing ? 'PATCH' : 'POST'"))

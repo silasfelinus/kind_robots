@@ -87,6 +87,16 @@ import {
   vignette,
   type Ramp,
 } from '../snes'
+import { drawPainted } from '../paintedArt'
+import { drawPaintedBox, drawPaintedSprite, fittedSprite } from '../paintedFit'
+import {
+  PAINTED_BOULDER,
+  PAINTED_GEM,
+  PAINTED_ROVER,
+  PAINTED_SAUCER,
+  PAINTED_SKIES,
+  PAINTED_TANK,
+} from '../roverRamble/painted'
 import type {
   ArcadeGameInstance,
   ArcadeGameModule,
@@ -2667,7 +2677,16 @@ class RoverRamble implements ArcadeGameInstance {
       const x = this.gemX - this.camera
       if (x > -12 && x < W + 12) {
         glow(g, x, GROUND - this.gemAlt - 7, 12, RAMPS.purple[4], 0.6)
-        shadedOrb(g, x, GROUND - this.gemAlt - 7, 5, RAMPS.purple)
+        drawPaintedBox(
+          g,
+          PAINTED_GEM,
+          x - 6,
+          GROUND - this.gemAlt - 13,
+          12,
+          12,
+          () => shadedOrb(g, x, GROUND - this.gemAlt - 7, 5, RAMPS.purple),
+          { align: 'center' },
+        )
       }
     }
     if (this.crateX !== null) {
@@ -2875,84 +2894,92 @@ class RoverRamble implements ArcadeGameInstance {
               : moon === 4
                 ? ['#030313', '#080c22', '#121a36', '#1f2750']
                 : SKY_BANDS
-    cachedLayer(
-      g,
-      `rover-ramble-sky-${moon}-${this.runMode === 'championship'}`,
-      W,
-      H,
-      (k) => {
-        bandedGradient(k, 0, 0, W, GROUND, sky, 6)
-        for (let i = 0; i < 9; i++) {
-          const t = i / 8
-          glow(
+    // A painted sky (kr-arcade t-192) for the first three moons' rally; the ranges still scroll over it.
+    const painted =
+      this.runMode === 'championship' ? undefined : PAINTED_SKIES[moon]
+    const codeSky = () => {
+      cachedLayer(
+        g,
+        `rover-ramble-sky-${moon}-${this.runMode === 'championship'}`,
+        W,
+        H,
+        (k) => {
+          bandedGradient(k, 0, 0, W, GROUND, sky, 6)
+          for (let i = 0; i < 9; i++) {
+            const t = i / 8
+            glow(
+              k,
+              10 + t * 190,
+              50 + t * 70,
+              26 - Math.abs(t - 0.5) * 14,
+              i % 2 ? RAMPS.pink[2] : RAMPS.purple[3],
+              0.16,
+            )
+          }
+          glow(k, 110, GROUND, 190, RAMPS.pink[2], 0.22)
+          const { x, y, r } = PLANET
+          glow(k, x, y, r + 16, RAMPS.sky[3], 0.4)
+          k.save()
+          k.beginPath()
+          k.arc(x, y, r, 0, Math.PI * 2)
+          k.clip()
+          bandedGradient(
             k,
-            10 + t * 190,
-            50 + t * 70,
-            26 - Math.abs(t - 0.5) * 14,
-            i % 2 ? RAMPS.pink[2] : RAMPS.purple[3],
-            0.16,
+            x - r,
+            y - r,
+            r * 2,
+            r * 2,
+            [RAMPS.water[4], RAMPS.water[3], RAMPS.water[2], RAMPS.water[1]],
+            3,
           )
-        }
-        glow(k, 110, GROUND, 190, RAMPS.pink[2], 0.22)
-        const { x, y, r } = PLANET
-        glow(k, x, y, r + 16, RAMPS.sky[3], 0.4)
-        k.save()
-        k.beginPath()
-        k.arc(x, y, r, 0, Math.PI * 2)
-        k.clip()
-        bandedGradient(
-          k,
-          x - r,
-          y - r,
-          r * 2,
-          r * 2,
-          [RAMPS.water[4], RAMPS.water[3], RAMPS.water[2], RAMPS.water[1]],
-          3,
-        )
-        // Continents, lit along their upper edges.
-        const lands: [number, number, number, number][] = [
-          [-14, -10, 9, 5],
-          [-10, -6, 6, 7],
-          [3, -2, 10, 4],
-          [6, 2, 6, 6],
-          [-6, 8, 7, 4],
-        ]
-        for (const [dx, dy, w, h] of lands) {
-          k.fillStyle = RAMPS.leaf[2]
-          k.fillRect(x + dx, y + dy, w, h)
-          k.fillStyle = RAMPS.leaf[3]
-          k.fillRect(x + dx, y + dy, w - 1, 1)
-        }
-        k.fillStyle = rgba(RAMPS.cream[4], 0.7)
-        k.fillRect(x - 16, y - 2, 12, 1)
-        k.fillRect(x + 2, y - 12, 9, 1)
-        k.fillRect(x - 4, y + 13, 14, 1)
-        // The night side, in two steps.
-        k.fillStyle = rgba(INK, 0.35)
-        k.beginPath()
-        k.arc(x + r * 0.35, y + r * 0.3, r, 0, Math.PI * 2)
-        k.fill()
-        k.fillStyle = rgba(INK, 0.45)
-        k.beginPath()
-        k.arc(x + r * 0.7, y + r * 0.6, r, 0, Math.PI * 2)
-        k.fill()
-        k.restore()
-        k.strokeStyle = RAMPS.sky[4]
-        k.lineWidth = 1
-        k.beginPath()
-        k.arc(x, y, r - 0.5, Math.PI * 0.95, Math.PI * 1.55)
-        k.stroke()
-        shadedOrb(k, 196, HUD_H + 20, 5, RAMPS.cream, { glint: false })
-      },
-    )
-    // The stars creep by with the course; three ranges of mountains roll past faster.
-    const drift = ((this.camera * 0.04) % W) + W
-    g.save()
-    g.translate(-Math.round(drift % W), 0)
-    drawStars(g, STARS, this.tick, RAMPS.purple)
-    g.translate(W, 0)
-    drawStars(g, STARS, this.tick, RAMPS.purple)
-    g.restore()
+          // Continents, lit along their upper edges.
+          const lands: [number, number, number, number][] = [
+            [-14, -10, 9, 5],
+            [-10, -6, 6, 7],
+            [3, -2, 10, 4],
+            [6, 2, 6, 6],
+            [-6, 8, 7, 4],
+          ]
+          for (const [dx, dy, w, h] of lands) {
+            k.fillStyle = RAMPS.leaf[2]
+            k.fillRect(x + dx, y + dy, w, h)
+            k.fillStyle = RAMPS.leaf[3]
+            k.fillRect(x + dx, y + dy, w - 1, 1)
+          }
+          k.fillStyle = rgba(RAMPS.cream[4], 0.7)
+          k.fillRect(x - 16, y - 2, 12, 1)
+          k.fillRect(x + 2, y - 12, 9, 1)
+          k.fillRect(x - 4, y + 13, 14, 1)
+          // The night side, in two steps.
+          k.fillStyle = rgba(INK, 0.35)
+          k.beginPath()
+          k.arc(x + r * 0.35, y + r * 0.3, r, 0, Math.PI * 2)
+          k.fill()
+          k.fillStyle = rgba(INK, 0.45)
+          k.beginPath()
+          k.arc(x + r * 0.7, y + r * 0.6, r, 0, Math.PI * 2)
+          k.fill()
+          k.restore()
+          k.strokeStyle = RAMPS.sky[4]
+          k.lineWidth = 1
+          k.beginPath()
+          k.arc(x, y, r - 0.5, Math.PI * 0.95, Math.PI * 1.55)
+          k.stroke()
+          shadedOrb(k, 196, HUD_H + 20, 5, RAMPS.cream, { glint: false })
+        },
+      )
+      // The stars creep by with the course; three ranges of mountains roll past faster.
+      const drift = ((this.camera * 0.04) % W) + W
+      g.save()
+      g.translate(-Math.round(drift % W), 0)
+      drawStars(g, STARS, this.tick, RAMPS.purple)
+      g.translate(W, 0)
+      drawStars(g, STARS, this.tick, RAMPS.purple)
+      g.restore()
+    }
+    if (painted)
+      drawPainted(g, painted, 0, 0, W, GROUND, codeSky, { fit: 'cover' })
+    else codeSky()
     for (const range of RANGES)
       scrollStrip(
         g,
@@ -3119,6 +3146,16 @@ class RoverRamble implements ArcadeGameInstance {
         const cycle = this.moon === 2 ? 130 : this.moon === 1 ? 150 : TANK_CYCLE
         const lifting = o.t > cycle - TANK_LIFT && o.t < cycle
         dropShadow(g, sx, GROUND, 14, 2, 0.45)
+        if (fittedSprite(PAINTED_TANK)) {
+          // The painted tank noses up before a shell goes out, its muzzle glowing: the same tell.
+          g.save()
+          g.translate(sx + 14, GROUND)
+          if (lifting) g.rotate(-0.12)
+          drawPaintedBox(g, PAINTED_TANK, -34, -20, 34, 20, () => {})
+          g.restore()
+          if (lifting) glow(g, sx - 20, GROUND - 19, 7, RAMPS.ember[3], 0.6)
+          break
+        }
         g.fillStyle = INK
         g.fillRect(sx - 14, GROUND - 11, 28, 11)
         g.fillStyle = RAMPS.steel[1]
@@ -3349,6 +3386,38 @@ class RoverRamble implements ArcadeGameInstance {
     const roller = o.kind === 'roller'
     const ramp = roller ? RAMPS.earth : STONE
     dropShadow(g, sx + 2, GROUND, r + 3, 2, 0.45)
+    if (fittedSprite(PAINTED_BOULDER)) {
+      // The painted boulder fills the stone's circle; a roller turns as it comes.
+      if (roller)
+        for (let i = 0; i < 3; i++) {
+          const age = (this.tick / 3 + i) % 3
+          g.fillStyle = rgba(DUST[4], 0.45 - age * 0.13)
+          const s = 2 + Math.floor(age)
+          g.fillRect(
+            Math.round(sx + r + 2 + age * 4),
+            GROUND - 2 - s - Math.round(age),
+            s,
+            s,
+          )
+        }
+      g.save()
+      g.translate(sx, cy)
+      if (roller) g.rotate(-this.tick * 0.1)
+      drawPaintedBox(
+        g,
+        PAINTED_BOULDER,
+        -r - 1,
+        -r - 1,
+        r * 2 + 2,
+        r * 2 + 2,
+        () => {},
+        {
+          align: 'center',
+        },
+      )
+      g.restore()
+      return
+    }
     if (roller) {
       // Dust kicked up behind a rolling boulder.
       for (let i = 0; i < 3; i++) {
@@ -3427,9 +3496,15 @@ class RoverRamble implements ArcadeGameInstance {
           ? RAMPS.gold[3]
           : RAMPS.purple[3]
     glow(g, sp.x, sp.y + 3, 14, tint, 0.35)
-    drawSprite(g, frame ? SAUCER_SPRITES[1] : SAUCER_SPRITES[0], sp.x, sp.y, {
-      flipX: sp.vx < 0,
-    })
+    // The painted saucer keeps one pose; its rim lights chase in the glow under it.
+    drawPaintedSprite(
+      g,
+      PAINTED_SAUCER,
+      frame ? SAUCER_SPRITES[1] : SAUCER_SPRITES[0],
+      sp.x,
+      sp.y,
+      { flipX: sp.vx < 0 },
+    )
   }
 
   private renderRover(g: CanvasRenderingContext2D) {
@@ -3456,6 +3531,27 @@ class RoverRamble implements ArcadeGameInstance {
     }
     const beacon = Math.floor(this.tick / 12) % 2
     if (beacon === 0) glow(g, x - 9, y - 23 - bounce, 8, RAMPS.ember[2], 0.6)
+    if (fittedSprite(PAINTED_ROVER)) {
+      // The painted rover, wheels and all, in the box the body and wheels fill.
+      drawPaintedBox(
+        g,
+        PAINTED_ROVER,
+        x - 14,
+        y - 26 - bounce,
+        28,
+        26,
+        () => {},
+      )
+      if (this.paint || this.trueEnding) {
+        g.fillStyle = this.trueEnding
+          ? RAMPS.gold[3]
+          : this.paint === 1
+            ? RAMPS.teal[3]
+            : RAMPS.pink[3]
+        g.fillRect(x - 9, y - 12 - bounce, 18, 3)
+      }
+      return
+    }
     drawSprite(g, ROVER_SPRITES[beacon]!, x - 12, y - 25 - bounce, {
       anchor: 'topleft',
     })

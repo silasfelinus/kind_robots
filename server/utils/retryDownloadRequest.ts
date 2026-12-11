@@ -1,5 +1,6 @@
 import { createError } from 'h3'
 import prisma from './prisma'
+import { languageModelResourceName } from './languageModelIdentity'
 
 /** Reuse the same guards for individual and bulk retries. Never create a
  * second request or revive a record claimed by a worker in the meantime. */
@@ -11,6 +12,8 @@ export async function retryFailedDownloadRequest(id: number): Promise<void> {
       status: true,
       resourceId: true,
       civitaiModelVersionId: true,
+      resourceType: true,
+      languageModelKey: true,
     },
   })
   if (!existing) {
@@ -27,6 +30,24 @@ export async function retryFailedDownloadRequest(id: number): Promise<void> {
       statusCode: 409,
       message: 'This download already has an imported Resource.',
     })
+  }
+  if (existing.resourceType === 'LANGUAGE_MODEL') {
+    if (!existing.languageModelKey) {
+      throw createError({
+        statusCode: 409,
+        message: 'Language model request has no verified identity.',
+      })
+    }
+    const owned = await prisma.resource.findUnique({
+      where: { name: languageModelResourceName(existing.languageModelKey) },
+      select: { id: true },
+    })
+    if (owned) {
+      throw createError({
+        statusCode: 409,
+        message: 'A Resource already exists for this language model identity.',
+      })
+    }
   }
   if (existing.civitaiModelVersionId) {
     const [owned, inFlight] = await Promise.all([

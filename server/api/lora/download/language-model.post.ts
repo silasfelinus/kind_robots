@@ -14,6 +14,12 @@ import {
   verifyLanguageModelReceipt,
 } from '~/utils/languageModelReceipt'
 
+import {
+  languageModelKey,
+  languageModelResourceName,
+  matchesLanguageModelResource,
+} from '../../../utils/languageModelIdentity'
+
 const leaseMs = 20 * 60_000
 const maxAttempts = 3
 
@@ -82,7 +88,7 @@ async function claim(capabilities: unknown) {
     if (!candidate) return null
     const manifest = storedManifest(candidate.languageModelManifest)
     if (
-      !candidate.languageModelKey ||
+      candidate.languageModelKey !== languageModelKey(manifest) ||
       candidate.source !==
         (manifest.kind === 'ollama' ? 'OLLAMA' : 'HUGGINGFACE')
     ) {
@@ -117,6 +123,9 @@ async function complete(id: number, token: string, receipt: unknown) {
     const request = await tx.downloadRequest.findFirst({ where })
     if (!request?.languageModelKey) throw leaseLost()
     const manifest = storedManifest(request.languageModelManifest)
+    if (request.languageModelKey !== languageModelKey(manifest)) {
+      throw createError({ statusCode: 409, message: 'Invalid model identity.' })
+    }
     let verified: ReturnType<typeof verifyLanguageModelReceipt>
     try {
       verified = verifyLanguageModelReceipt(manifest, receipt)
@@ -136,18 +145,11 @@ async function complete(id: number, token: string, receipt: unknown) {
       },
     })
     if (won.count !== 1) throw leaseLost()
-    const name = `language-model:${request.languageModelKey}`
+    const name = languageModelResourceName(request.languageModelKey)
     const description = JSON.stringify(manifest)
     let resource = await tx.resource.findUnique({ where: { name } })
     if (resource) {
-      if (
-        resource.resourceType !== 'LANGUAGE_MODEL' ||
-        resource.hash !== manifest.digest ||
-        resource.localPath !== verified.localPath ||
-        resource.description !== description ||
-        resource.isPublic ||
-        !resource.isActive
-      ) {
+      if (!matchesLanguageModelResource(resource, manifest)) {
         throw createError({
           statusCode: 409,
           message: 'Conflicting installed model Resource.',

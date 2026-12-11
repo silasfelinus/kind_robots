@@ -96,8 +96,17 @@ export default defineEventHandler(async (event) => {
       event.node.res.statusCode = statusCode
       return {
         success: true,
-        message: result.reused ? 'Model request already exists.' : 'Model queued.',
-        data: { request: result.request, alreadyQueued: result.reused },
+        message: result.alreadyOwned
+          ? 'Already in your model library.'
+          : result.reused
+            ? 'Model request already exists.'
+            : 'Model queued.',
+        data: {
+          request: result.request,
+          alreadyQueued: result.reused && !result.alreadyOwned,
+          alreadyOwned: result.alreadyOwned,
+          resourceId: result.resourceId,
+        },
         statusCode,
       }
     }

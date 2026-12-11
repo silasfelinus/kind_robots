@@ -3,6 +3,11 @@ import { parseLanguageModelManifest } from '../languageModelManifest'
 import { languageModelLeaseWhere, verifyLanguageModelReceipt } from '../languageModelReceipt'
 import { readFileSync } from 'node:fs'
 import {
+  languageModelKey,
+  languageModelResourceName,
+  matchesLanguageModelResource,
+} from '../../server/utils/languageModelIdentity'
+import {
   CIVITAI_BASE_MODEL_FAMILIES,
   CIVITAI_BASE_MODELS,
   CIVITAI_DISCOVER_TYPES,
@@ -282,7 +287,7 @@ const languageQueue = readFileSync(
   'utf8',
 )
 assert.ok(languageQueue.includes("error.code !== 'P2002'"))
-assert.ok(languageQueue.includes('request.languageModelManifest !== serialized'))
+assert.ok(languageQueue.includes('existing.languageModelManifest !== serialized'))
 const legacyComplete = readFileSync(
   'server/api/lora/download/[id]/complete.post.ts',
   'utf8',
@@ -336,5 +341,48 @@ assert.deepEqual(
     claimedAt: { gte: new Date('2026-12-10T22:40:00Z') },
   },
 )
+
+const key = languageModelKey(om)
+assert.match(key, /^ollama:[a-f0-9]{64}$/)
+assert.equal(languageModelResourceName(key), `language-model:${key}`)
+assert.equal(languageModelKey({ ...om, digest: 'b'.repeat(64) }), key)
+assert.notEqual(languageModelKey(parseLanguageModelManifest({
+  ...ollama, tag: 'qwen3:8b',
+})), key)
+assert.equal(
+  languageModelKey(parseLanguageModelManifest({ ...gguf, filename: 'other.gguf' })),
+  languageModelKey(gm),
+)
+const registered = {
+  resourceType: 'LANGUAGE_MODEL',
+  hash: om.digest,
+  localPath: null,
+  description: JSON.stringify(om),
+  isPublic: false,
+  isActive: true,
+}
+assert.ok(matchesLanguageModelResource(registered, om))
+for (const bad of [
+  { ...registered, resourceType: 'LORA' },
+  { ...registered, hash: 'b'.repeat(64) },
+  { ...registered, localPath: 'D:/untrusted' },
+  { ...registered, isPublic: true },
+  { ...registered, isActive: false },
+  { ...registered, description: '{}' },
+]) {
+  assert.equal(matchesLanguageModelResource(bad, om), false)
+}
+assert.equal(matchesLanguageModelResource(registered, gm), false)
+assert.ok(matchesLanguageModelResource({
+  ...registered,
+  hash: gm.digest,
+  description: JSON.stringify(gm),
+  localPath: ggufReceipt.path,
+}, gm))
+assert.ok(languageQueue.includes("isolationLevel: 'Serializable'"))
+assert.ok(languageQueue.includes('tx.resource.findUnique'))
+assert.ok(languageQueue.includes('alreadyOwned: true'))
+assert.ok(languageQueue.includes('matchesLanguageModelResource(owned, manifest)'))
+assert.ok(retryGuard.includes('languageModelResourceName(existing.languageModelKey)'))
 
 console.log('Model download taxonomy contract: all checks passed')

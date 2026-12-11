@@ -43,6 +43,6 @@ export default defineEventHandler(async (event) => {
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500
-    return { success: false, data: null, ...handled }
+    return { ...handled, data: null }
   }
 })

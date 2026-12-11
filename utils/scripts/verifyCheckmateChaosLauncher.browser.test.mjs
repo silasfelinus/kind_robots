@@ -357,12 +357,20 @@ try {
           return respond(401, { message: 'Sign in first' })
         try {
           if (request.method() !== 'POST')
-            return respond(200, collectionView(await loadCollection(table, actor)))
+            return respond(
+              200,
+              collectionView(await loadCollection(table, actor)),
+            )
           const input = parseCollectionRequest(request.postDataJSON())
           economyRequests.push({ actor, input })
           // Deterministic real service: five copies of the first common
           // expansion card. Lose only the first committed booster response.
-          const data = await executeCollectionCommand(table, actor, input, () => 0)
+          const data = await executeCollectionCommand(
+            table,
+            actor,
+            input,
+            () => 0,
+          )
           if (input.command.kind === 'open' && loseBoosterReply) {
             loseBoosterReply = false
             return respond(503, { message: 'Committed response lost' })
@@ -642,22 +650,36 @@ try {
       await page.getByText('9%', { exact: true }).waitFor()
       await page.getByText('1%', { exact: true }).waitFor()
       await button('Open booster · 100 coins').click()
-      await page.getByText('Result uncertain. Retry the same request to recover it.').waitFor()
+      await page
+        .getByText('Result uncertain. Retry the same request to recover it.')
+        .waitFor()
       const committed = await loadCollection(table, 21)
       assert.equal(committed.state.coins, 0)
       assert.equal(committed.state.revision, 1)
       assert.equal(committed.receipts.length, 1)
       const bought = committed.receipts[0].cards[0]
       assert.deepEqual(committed.receipts[0].cards, Array(5).fill(bought))
-      assert.deepEqual(committed.receipts[0].newCards, [true, false, false, false, false])
+      assert.deepEqual(committed.receipts[0].newCards, [
+        true,
+        false,
+        false,
+        false,
+        false,
+      ])
       await page.reload()
       await button('Collection & packs').click()
       await button('Recover transaction').click()
       const reveal = page.getByTestId('chaos-booster-reveal')
       await reveal.waitFor()
       assert.equal(await reveal.locator('article').count(), 5)
-      assert.equal(await reveal.getByText('New card', { exact: true }).count(), 1)
-      assert.equal(await reveal.getByText('Duplicate', { exact: true }).count(), 4)
+      assert.equal(
+        await reveal.getByText('New card', { exact: true }).count(),
+        1,
+      )
+      assert.equal(
+        await reveal.getByText('Duplicate', { exact: true }).count(),
+        4,
+      )
       assert.equal(economyRequests.length, 2)
       assert.deepEqual(economyRequests[0], economyRequests[1])
       assert.deepEqual(await loadCollection(table, 21), committed)
@@ -668,7 +690,9 @@ try {
       await saleCard.getByText('5 owned', { exact: true }).waitFor()
       assert.equal(await saleCard.count(), 1)
       const card = COLLECTION_CARDS.find((entry) => entry.id === bought)
-      await saleCard.getByRole('button', { name: 'Sell 1 · +' + card.sellValue + ' coins' }).click()
+      await saleCard
+        .getByRole('button', { name: 'Sell 1 · +' + card.sellValue + ' coins' })
+        .click()
       await saleCard.getByText('4 owned', { exact: true }).waitFor()
       const sold = await loadCollection(table, 21)
       assert.equal(sold.state.coins, card.sellValue)
@@ -678,17 +702,25 @@ try {
       const award = page.getByTestId('chaos-award-booster-beginner')
       await award.getByRole('button', { name: '+25 coins' }).click()
       await award.getByRole('button', { name: 'Claimed' }).waitFor()
-      assert.equal(await award.getByRole('button', { name: 'Claimed' }).isDisabled(), true)
+      assert.equal(
+        await award.getByRole('button', { name: 'Claimed' }).isDisabled(),
+        true,
+      )
       const awarded = await loadCollection(table, 21)
       assert.equal(awarded.state.coins, card.sellValue + 25)
       assert.equal(awarded.state.revision, 3)
       assert.deepEqual(awarded.claimedAwards, ['booster-beginner'])
       await button('Quests').click()
       const quest = page.getByTestId('chaos-quest-daily-booster')
-      const reward = collectionView(awarded).quests.find((entry) => entry.quest.id === 'daily-booster').coins
+      const reward = collectionView(awarded).quests.find(
+        (entry) => entry.quest.id === 'daily-booster',
+      ).coins
       await quest.getByRole('button', { name: '+' + reward + ' coins' }).click()
       await quest.getByRole('button', { name: 'Claimed' }).waitFor()
-      assert.equal(await quest.getByRole('button', { name: 'Claimed' }).isDisabled(), true)
+      assert.equal(
+        await quest.getByRole('button', { name: 'Claimed' }).isDisabled(),
+        true,
+      )
       const finalCollection = await loadCollection(table, 21)
       assert.equal(finalCollection.state.coins, card.sellValue + 25 + reward)
       assert.equal(finalCollection.state.revision, 4)

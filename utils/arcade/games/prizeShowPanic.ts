@@ -57,6 +57,9 @@
 import { playEventCue } from '../eventCue'
 import { levelCurve } from '../curve'
 import { drawText, measureText } from '../font'
+import { drawPainted, paintedPlate } from '../paintedArt'
+import { drawPaintedSprite } from '../paintedPixelSprite'
+import { PAINTED_ART } from '../prizeShow/paintedArt'
 import {
   INK,
   RAMPS,
@@ -5707,6 +5710,31 @@ class PrizeShowPanic implements ArcadeGameInstance {
   }
 
   private renderStudio(g: CanvasRenderingContext2D) {
+    const floors: Partial<Record<SetId, string>> = PAINTED_ART.floors
+    const plate = floors[this.roomSet()]
+    if (!plate) {
+      this.paintStudio(g)
+      return
+    }
+    drawPainted(g, plate, 0, HUD, W, H - HUD, () => this.paintStudio(g), {
+      fit: 'cover',
+    })
+    // The painted floor starts under the HUD strip, which keeps its own dark band, and the
+    // code-drawn walls stand round it where the doors and collisions are.
+    bandedGradient(g, 0, 0, W, HUD, [RAMPS.night[2], RAMPS.night[0]], 2)
+    if (!paintedPlate(plate)) return
+    const theme = this.studioIndex()
+    const style = this.setStyle()
+    cachedLayer(
+      g,
+      `prize-show-panic-walls-${this.roomSet()}-${theme}`,
+      W,
+      H,
+      (k) => this.paintWalls(k, style.looks[theme]!, style),
+    )
+  }
+
+  private paintStudio(g: CanvasRenderingContext2D) {
     const theme = this.studioIndex()
     const style = this.setStyle()
     const look = style.looks[theme]!
@@ -5828,71 +5856,80 @@ class PrizeShowPanic implements ArcadeGameInstance {
         k.fillRect(RIGHT - (i + 1) * 4, TOP, 4, BOTTOM - TOP)
       }
       k.restore()
-      // Bevelled walls with a recessed marquee channel, gold posts at the corners.
-      const wall = look.wall
-      bevel(k, 1, HUD + 1, WALL - 2, H - HUD - 2, wall)
-      bevel(k, RIGHT + 1, HUD + 1, WALL - 2, H - HUD - 2, wall)
-      bevel(k, 1, HUD + 1, W - 2, WALL - 2, wall)
-      bevel(k, 1, BOTTOM + 1, W - 2, WALL - 2, wall)
-      k.fillStyle = wall[0]
-      k.fillRect(WALL, HUD + 3, W - WALL * 2, 4)
-      k.fillRect(WALL, BOTTOM + 3, W - WALL * 2, 4)
-      k.fillRect(3, TOP, 4, BOTTOM - TOP)
-      k.fillRect(RIGHT + 3, TOP, 4, BOTTOM - TOP)
-      if (style.trim === 'tiles') {
-        // A tiled kitchen backsplash: grout lines on every wall.
-        k.fillStyle = rgba('#ffffff', 0.18)
-        for (let x = 0; x < W; x += 5) {
-          k.fillRect(x, HUD + 1, 1, WALL - 2)
-          k.fillRect(x, BOTTOM + 1, 1, WALL - 2)
-        }
-        for (let y = HUD; y < H; y += 5) {
-          k.fillRect(1, y, WALL - 2, 1)
-          k.fillRect(RIGHT + 1, y, WALL - 2, 1)
-        }
-      } else if (style.trim === 'stars') {
-        // Starlight in the walls: a scatter of tiny lights (laid out once, never the game's dice).
-        const dice = backdropRng(613)
-        for (let i = 0; i < 90; i++) {
-          const along = dice()
-          const side = Math.floor(dice() * 4)
-          const x =
-            side % 2 ? (side === 1 ? RIGHT + 2 : 2) + dice() * 6 : along * W
-          const y =
-            side % 2
-              ? HUD + along * (H - HUD)
-              : (side === 0 ? HUD + 2 : BOTTOM + 2) + dice() * 6
-          k.fillStyle = dice() < 0.3 ? RAMPS.teal[4] : rgba('#ffffff', 0.7)
-          k.fillRect(Math.round(x), Math.round(y), 1, 1)
-        }
-      } else if (style.trim === 'grilles') {
-        // Speaker grilles all round the concert stage.
-        k.fillStyle = rgba(INK, 0.55)
-        for (let x = 2; x < W - 2; x += 3)
-          for (const y of [HUD + 2, HUD + 6, BOTTOM + 2, BOTTOM + 6])
-            k.fillRect(x, y, 1, 1)
-        for (let y = HUD + 2; y < H - 2; y += 3)
-          for (const x of [2, 6, RIGHT + 2, RIGHT + 6]) k.fillRect(x, y, 1, 1)
-      }
-      for (const b of BULBS) {
-        k.fillStyle = INK
-        k.fillRect(b.x - 1, b.y - 1, 4, 4)
-        k.fillStyle = RAMPS.gold[1]
-        k.fillRect(b.x, b.y, 2, 2)
-        k.fillStyle = RAMPS.gold[2]
-        k.fillRect(b.x, b.y, 1, 1)
-      }
-      for (const [x, y] of [
-        [1, HUD + 1],
-        [RIGHT + 1, HUD + 1],
-        [1, BOTTOM + 1],
-        [RIGHT + 1, BOTTOM + 1],
-      ] as const) {
-        bevel(k, x, y, WALL - 2, WALL - 2, RAMPS.gold)
-        k.fillStyle = RAMPS.gold[4]
-        k.fillRect(x + 3, y + 3, 2, 2)
-      }
+      this.paintWalls(k, look, style)
     })
+  }
+
+  /** The studio's bevelled walls, trim, bulb sockets and corner posts (over any floor). */
+  private paintWalls(
+    k: CanvasRenderingContext2D,
+    look: SetStyle['looks'][number],
+    style: SetStyle,
+  ) {
+    // Bevelled walls with a recessed marquee channel, gold posts at the corners.
+    const wall = look.wall
+    bevel(k, 1, HUD + 1, WALL - 2, H - HUD - 2, wall)
+    bevel(k, RIGHT + 1, HUD + 1, WALL - 2, H - HUD - 2, wall)
+    bevel(k, 1, HUD + 1, W - 2, WALL - 2, wall)
+    bevel(k, 1, BOTTOM + 1, W - 2, WALL - 2, wall)
+    k.fillStyle = wall[0]
+    k.fillRect(WALL, HUD + 3, W - WALL * 2, 4)
+    k.fillRect(WALL, BOTTOM + 3, W - WALL * 2, 4)
+    k.fillRect(3, TOP, 4, BOTTOM - TOP)
+    k.fillRect(RIGHT + 3, TOP, 4, BOTTOM - TOP)
+    if (style.trim === 'tiles') {
+      // A tiled kitchen backsplash: grout lines on every wall.
+      k.fillStyle = rgba('#ffffff', 0.18)
+      for (let x = 0; x < W; x += 5) {
+        k.fillRect(x, HUD + 1, 1, WALL - 2)
+        k.fillRect(x, BOTTOM + 1, 1, WALL - 2)
+      }
+      for (let y = HUD; y < H; y += 5) {
+        k.fillRect(1, y, WALL - 2, 1)
+        k.fillRect(RIGHT + 1, y, WALL - 2, 1)
+      }
+    } else if (style.trim === 'stars') {
+      // Starlight in the walls: a scatter of tiny lights (laid out once, never the game's dice).
+      const dice = backdropRng(613)
+      for (let i = 0; i < 90; i++) {
+        const along = dice()
+        const side = Math.floor(dice() * 4)
+        const x =
+          side % 2 ? (side === 1 ? RIGHT + 2 : 2) + dice() * 6 : along * W
+        const y =
+          side % 2
+            ? HUD + along * (H - HUD)
+            : (side === 0 ? HUD + 2 : BOTTOM + 2) + dice() * 6
+        k.fillStyle = dice() < 0.3 ? RAMPS.teal[4] : rgba('#ffffff', 0.7)
+        k.fillRect(Math.round(x), Math.round(y), 1, 1)
+      }
+    } else if (style.trim === 'grilles') {
+      // Speaker grilles all round the concert stage.
+      k.fillStyle = rgba(INK, 0.55)
+      for (let x = 2; x < W - 2; x += 3)
+        for (const y of [HUD + 2, HUD + 6, BOTTOM + 2, BOTTOM + 6])
+          k.fillRect(x, y, 1, 1)
+      for (let y = HUD + 2; y < H - 2; y += 3)
+        for (const x of [2, 6, RIGHT + 2, RIGHT + 6]) k.fillRect(x, y, 1, 1)
+    }
+    for (const b of BULBS) {
+      k.fillStyle = INK
+      k.fillRect(b.x - 1, b.y - 1, 4, 4)
+      k.fillStyle = RAMPS.gold[1]
+      k.fillRect(b.x, b.y, 2, 2)
+      k.fillStyle = RAMPS.gold[2]
+      k.fillRect(b.x, b.y, 1, 1)
+    }
+    for (const [x, y] of [
+      [1, HUD + 1],
+      [RIGHT + 1, HUD + 1],
+      [1, BOTTOM + 1],
+      [RIGHT + 1, BOTTOM + 1],
+    ] as const) {
+      bevel(k, x, y, WALL - 2, WALL - 2, RAMPS.gold)
+      k.fillStyle = RAMPS.gold[4]
+      k.fillRect(x + 3, y + 3, 2, 2)
+    }
   }
 
   /** The two follow-spots' centres this tick (also the only light in Lights Out). */
@@ -6855,10 +6892,12 @@ class PrizeShowPanic implements ArcadeGameInstance {
     if (this.aim.y < 0) cannon()
     if (this.powers.skates > 0) glow(g, x, y + 7, 8, RAMPS.leaf[3], 0.35)
     const sprites = CONTESTANT_SPRITES[this.cur.who]
-    drawSprite(g, sprites[view][frame]!, x, y + 8 - (frame ? pace : 0), {
-      anchor: 'feet',
-      flipX: this.aim.x < 0,
-    })
+    const body = sprites[view][frame]!
+    const feet = y + 8 - (frame ? pace : 0)
+    const stance = { anchor: 'feet', flipX: this.aim.x < 0 } as const
+    if (this.cur.who === 'sparkle')
+      drawPaintedSprite(g, PAINTED_ART.sparkle, body, x, feet, stance)
+    else drawSprite(g, body, x, feet, stance)
     if (this.aim.y >= 0) cannon()
     if (this.slip > 0) {
       // Sliding on a peel: little motion lines behind her.
@@ -6991,14 +7030,18 @@ class PrizeShowPanic implements ArcadeGameInstance {
       const k = c.clock / TELLS.popperSwell
       glow(g, x, y - 12, 10 + k * 10, RAMPS.pink[3], 0.4 + k * 0.4)
     }
-    drawSprite(g, frames[frame]!, x, y, {
+    const pose = {
       anchor: 'feet',
       flipX: flip,
       alpha:
         c.kind === 'popper' && c.mode === 1 && Math.floor(c.clock / 3) % 2
           ? 0.6
           : 1,
-    })
+    } as const
+    const crashers: Partial<Record<Kind, string>> = PAINTED_ART.crashers
+    const painted = crashers[c.kind]
+    if (painted) drawPaintedSprite(g, painted, frames[frame]!, x, y, pose)
+    else drawSprite(g, frames[frame]!, x, y, pose)
     this.renderTell(g, c, x, y)
   }
 
@@ -7411,14 +7454,20 @@ class PrizeShowPanic implements ArcadeGameInstance {
     )
     switch (p.kind) {
       case 'cash':
-        drawSprite(g, CASH_SPRITE, x - 1, y - 2)
-        drawSprite(g, CASH_SPRITE, x + 1, y)
+        if (
+          !drawPaintedSprite(g, PAINTED_ART.prizes.cash, CASH_SPRITE, x, y, {
+            grow: 1.4,
+          })
+        ) {
+          drawSprite(g, CASH_SPRITE, x - 1, y - 2)
+          drawSprite(g, CASH_SPRITE, x + 1, y)
+        }
         break
       case 'toaster':
-        drawSprite(g, TOASTER_SPRITE, x, y)
+        drawPaintedSprite(g, PAINTED_ART.prizes.toaster, TOASTER_SPRITE, x, y)
         break
       case 'car':
-        drawSprite(g, CAR_SPRITE, x, y)
+        drawPaintedSprite(g, PAINTED_ART.prizes.car, CAR_SPRITE, x, y)
         break
       default:
         shadedOrb(g, x, y, 5.5, POWERS[p.kind].ramp)

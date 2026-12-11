@@ -8,6 +8,10 @@ out="$2"
 bundle=org.kindrobots.slimecity
 mkdir -p "$out"
 
+# App Store submission needs the privacy manifest inside the bundle.
+plutil -lint "$app/PrivacyInfo.xcprivacy"
+plutil -extract NSPrivacyTracking raw "$app/PrivacyInfo.xcprivacy" | grep -qx false
+
 pick() {
   xcrun simctl list devices available -j |
     python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('$1')))"

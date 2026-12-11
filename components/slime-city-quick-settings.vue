@@ -234,6 +234,44 @@
             {{ lab.resetMessage }}
           </p>
         </fieldset>
+        <!-- App stores require account deletion inside the app (slime-city/t-119). -->
+        <fieldset
+          v-if="user.isLoggedIn || deleteMessage"
+          class="scq-danger"
+          data-testid="slime-settings-delete-account"
+        >
+          <legend>DELETE ACCOUNT</legend>
+          <template v-if="user.isLoggedIn && !user.isAdmin">
+            <label for="slime-delete-confirm">
+              Permanently delete your Kind Robots account and everything it
+              owns: Slime City cards, Meat, decks, saves and friends, plus your
+              progress in every other Kind Robots game. This cannot be undone.
+              Type your username, {{ user.username }}, to confirm.
+            </label>
+            <input
+              id="slime-delete-confirm"
+              v-model="deleteTyped"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-testid="slime-settings-delete-input"
+            />
+            <button
+              type="button"
+              class="scq-delete"
+              :disabled="!deleteArmed || deleting"
+              data-testid="slime-settings-delete-confirm"
+              @click="confirmDeleteAccount"
+            >
+              {{ deleting ? 'DELETING…' : 'DELETE MY ACCOUNT' }}
+            </button>
+          </template>
+          <p v-else-if="user.isAdmin">
+            Admin accounts are removed from the admin console, not here.
+          </p>
+          <p v-if="deleteMessage" role="status">{{ deleteMessage }}</p>
+        </fieldset>
       </div>
 
       <div v-if="settingsPane === 'apps'" class="scq-pane scq-apps">
@@ -284,6 +322,12 @@ import {
 } from '~/utils/slimeCity/installIdentity'
 import { useSlimeCityTutorialStore } from '~/stores/slimeCityTutorial'
 import { CLASH_SPEEDS } from '~/stores/helpers/slimeCityClashPreference'
+import { useUserStore } from '~/stores/userStore'
+import { performFetch } from '~/stores/utils'
+import {
+  slimeCityAccountDeletionConfirmed,
+  slimeCityAccountDeletionPath,
+} from '~/utils/slimeCity/accountDeletion'
 
 const props = withDefaults(defineProps<{ up?: boolean; header?: boolean }>(), {
   up: false,
@@ -293,6 +337,7 @@ const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
 const sound = useSlimeCitySoundStore()
 const coach = useSlimeCityTutorialStore()
+const user = useUserStore()
 const route = useRoute()
 const inApp = Boolean(useRuntimeConfig().public.slimeCityApp)
 const install = useSlimeCityInstallStore()
@@ -312,7 +357,7 @@ const fighting = computed(
 const settingsPanes = [
   { id: 'game', label: 'GAME' },
   { id: 'audio', label: 'SOUND & RADIO' },
-  { id: 'account', label: 'DASHBOARD & SAVE' },
+  { id: 'account', label: 'ACCOUNT & SAVE' },
   { id: 'apps', label: 'GET THE APP' },
 ] as const
 /** Inside the native apps GET THE APP would only point back at itself. */
@@ -381,6 +426,33 @@ const resetTyped = ref('')
 async function confirmReset(): Promise<void> {
   if (await lab.resetGuestJourney(resetTyped.value)) resetTyped.value = ''
 }
+const deleteTyped = ref('')
+const deleting = ref(false)
+const deleteMessage = ref('')
+const deleteArmed = computed(() =>
+  slimeCityAccountDeletionConfirmed(deleteTyped.value, user.username),
+)
+async function confirmDeleteAccount(): Promise<void> {
+  const path = slimeCityAccountDeletionPath(user.userId)
+  if (!deleteArmed.value || !path || deleting.value) return
+  deleting.value = true
+  deleteMessage.value = ''
+  try {
+    const result = await performFetch(path, { method: 'DELETE' })
+    if (!result.success) {
+      deleteMessage.value =
+        result.message || 'The account could not be deleted. Try again.'
+      return
+    }
+    deleteTyped.value = ''
+    user.logout()
+    deleteMessage.value =
+      'Your account is deleted. You are playing as a guest now.'
+  } finally {
+    deleting.value = false
+  }
+}
+
 function startTutorial(): void {
   open.value = false
   coach.start()
@@ -600,6 +672,17 @@ function close(): void {
 .scq-panel .scq-forfeit {
   border-color: #b3646d;
   color: #f6b6a3;
+}
+.scq-pane .scq-danger {
+  border-color: #ff6f7a88;
+}
+.scq-panel .scq-delete {
+  border-color: #b3646d;
+  color: #f6b6a3;
+}
+.scq-panel .scq-delete:not(:disabled) {
+  border-color: #ff6f7a;
+  background: #4b1f26;
 }
 .scq-panel .scq-forfeit.armed {
   border-color: #ff6f7a;

@@ -67,9 +67,9 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
         try {
           const response = await fetch(
             `/api/art/images/${SF_ART_IDS[key]}/file`,
-            {
-              headers: { Authorization: `Bearer ${token}` },
-            },
+            // Game art is published to guests (Silas, 2026-12-11); a signed-in
+            // player still sends their token.
+            token ? { headers: { Authorization: `Bearer ${token}` } } : {},
           )
           if (requestGeneration !== generation) return
           if (
@@ -127,7 +127,6 @@ export const useSuperfamousArtStore = defineStore('superfamousArt', () => {
       clear()
       tokenUsed = token
     }
-    if (!token) return
     for (const key of keys) {
       if (requested.has(key)) continue
       requested.add(key)

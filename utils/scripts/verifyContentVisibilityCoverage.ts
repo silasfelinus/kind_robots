@@ -142,6 +142,10 @@ const MATURITY_BUILDERS = FILTER_BUILDERS
  * same rule for curated Space Couch game art (Silas, 2026-12-08): only IDs in
  * the game's curated runtime maps, explicitly active and non-mature.
  * verifySpaceCouchPublishedArt.test.ts pins it.
+ * isPublishedSuperfamousArt() (server/utils/superfamousPublishedArt.ts) is the
+ * same rule for Superfamous game art (Silas, 2026-12-11): only IDs in
+ * SF_ART_IDS, explicitly active and non-mature, so guests can play.
+ * verifySuperfamousPublishedArt.test.ts pins it.
  * verifyChaosWorkspaceMedia() validates a variant-bound, expiring capability
  * minted only by the admin preview endpoint for fixed receipt IDs. The
  * serving route independently restricts rows to active, non-mature artwork.
@@ -158,6 +162,7 @@ const OBJECT_CHECKS = [
   'canReadArtImage',
   'isPublicDeepheartArt',
   'isPublishedSpaceCouchArt',
+  'isPublishedSuperfamousArt',
   'authorizedMatchCardReceipts',
   'maturityAllowsRow',
   'viewerShowsMature',
@@ -176,6 +181,7 @@ const MATURITY_CHECKS = [
   'canReadArtImage',
   'isPublicDeepheartArt',
   'isPublishedSpaceCouchArt',
+  'isPublishedSuperfamousArt',
   'maturityAllowsRow',
   'viewerShowsMature',
   'effectiveShowMature',

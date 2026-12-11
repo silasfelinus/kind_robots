@@ -312,6 +312,118 @@
         </div>
       </div>
       <div
+        v-else-if="activePanel === 'commands'"
+        class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-semibold">Your reusable commands</p>
+          <button
+            class="btn btn-xs"
+            type="button"
+            :disabled="registry.busy"
+            @click="registry.refresh()"
+          >
+            Refresh
+          </button>
+        </div>
+        <p class="kr-text-dim-xs">
+          Say or type “Serendipity: run &lt;phrase&gt;”. Browser mappings use
+          your signed-in account; delegation always prepares a draft for
+          confirmation.
+        </p>
+        <p v-if="registry.error" class="kr-text-error-xs" role="alert">
+          {{ registry.error }}
+        </p>
+        <ul class="mt-2 space-y-2">
+          <li
+            v-for="mapping in registry.commands"
+            :key="mapping.phrase"
+            class="rounded-xl border border-base-300 p-2"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold">{{ mapping.phrase }}</span>
+              <div class="flex gap-1">
+                <button
+                  class="btn btn-xs"
+                  type="button"
+                  @click="editMapping(mapping)"
+                >
+                  Edit
+                </button>
+                <button
+                  class="btn btn-primary btn-xs"
+                  type="button"
+                  :disabled="registry.busy"
+                  @click="send('Serendipity: run ' + mapping.phrase)"
+                >
+                  Run
+                </button>
+              </div>
+            </div>
+            <p class="kr-text-dim-xs">{{ actionLabels[mapping.action] }}</p>
+            <p v-if="mapping.instruction" class="text-sm">
+              {{ mapping.instruction }}
+            </p>
+          </li>
+        </ul>
+        <form
+          class="mt-3 flex flex-col gap-2 border-t border-base-300 pt-3"
+          @submit.prevent="saveMapping"
+        >
+          <p class="font-semibold">Connect a phrase to an action</p>
+          <label class="text-xs font-semibold"
+            >Phrase
+            <input
+              v-model="mappingDraft.phrase"
+              class="kr-input-sm w-full"
+              maxlength="100"
+              required
+              placeholder="check slime city"
+            />
+          </label>
+          <label class="text-xs font-semibold"
+            >Action
+            <select
+              v-model="mappingDraft.action"
+              class="select select-bordered w-full"
+            >
+              <option
+                v-for="action in commandActions"
+                :key="action"
+                :value="action"
+              >
+                {{ actionLabels[action] }}
+              </option>
+            </select>
+          </label>
+          <label
+            v-if="mappingDraft.action === 'delegate'"
+            class="text-xs font-semibold"
+            >Agent instruction
+            <textarea
+              v-model="mappingDraft.instruction"
+              class="textarea textarea-bordered w-full"
+              maxlength="1986"
+              required
+            />
+          </label>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm self-start"
+            :disabled="registry.busy"
+          >
+            Save mapping
+          </button>
+          <p v-if="mappingMessage" class="kr-text-dim-xs" role="status">
+            {{ mappingMessage }}
+          </p>
+          <p class="kr-text-dim-xs">
+            Saving an existing phrase replaces its mapping for your account
+            only. Saving never runs the command.
+          </p>
+        </form>
+      </div>
+      <div
         v-else-if="activePanel === 'feed'"
         class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100"
       >
@@ -431,6 +543,14 @@ import { useProjectStore } from '@/stores/projectStore'
 import { useUserStore } from '@/stores/userStore'
 import { useSerendipityAgentStore } from '@/stores/serendipityAgentStore'
 import type { AgentDraft } from '@/utils/serendipitySubmission'
+import { useSerendipityCommandStore } from '@/stores/serendipityCommandStore'
+import {
+  commandActions,
+  localCommandText,
+  mappedPhrase,
+  type CommandMapping,
+  type CommandAction,
+} from '@/utils/serendipityCommands'
 
 const voice = useSerendipityVoiceStore()
 const animationStore = useAnimationStore()
@@ -438,6 +558,42 @@ const themeStore = useThemeStore()
 const user = useUserStore()
 const projects = useProjectStore()
 const agents = useSerendipityAgentStore()
+const registry = useSerendipityCommandStore()
+const actionLabels: Record<CommandAction, string> = {
+  'agent-queue': 'Show agent queue',
+  delegate: 'Prepare agent work order',
+  'butterflies-on': 'Turn butterflies on',
+  'butterflies-off': 'Turn butterflies off',
+  'animations-off': 'Turn animations off',
+}
+const mappingDraft = ref<CommandMapping>({
+  phrase: '',
+  action: 'agent-queue',
+  instruction: null,
+})
+const mappingMessage = ref('')
+function editMapping(mapping: CommandMapping) {
+  mappingDraft.value = { ...mapping }
+  mappingMessage.value = ''
+}
+async function saveMapping() {
+  mappingMessage.value = ''
+  const draft = {
+    ...mappingDraft.value,
+    instruction:
+      mappingDraft.value.action === 'delegate'
+        ? mappingDraft.value.instruction
+        : null,
+  }
+  if (await registry.save(draft)) {
+    mappingMessage.value = 'Mapping saved.'
+    mappingDraft.value = {
+      phrase: '',
+      action: 'agent-queue',
+      instruction: null,
+    }
+  }
+}
 const allowed = computed(
   () => user.isLoggedIn && (user.isAdmin || user.isFamily),
 )
@@ -466,6 +622,7 @@ const repairingPlacement = ref(false)
 const placementMessage = ref('')
 const panels = [
   { key: 'queue', label: 'Agent queue' },
+  { key: 'commands', label: 'Commands' },
   { key: 'feed', label: 'Messages' },
   { key: 'effects', label: 'Effects' },
   { key: 'art', label: 'Art drafts' },
@@ -475,12 +632,20 @@ const activePanel = ref<(typeof panels)[number]['key']>('queue')
 function selectPanel(key: (typeof panels)[number]['key']) {
   activePanel.value = key
   if (key === 'queue') void agents.refresh()
+  if (key === 'commands') void registry.refresh()
 }
 
 watch(
   () => [user.user?.id, allowed.value],
   () => {
     agents.clear()
+    registry.clear()
+    mappingDraft.value = {
+      phrase: '',
+      action: 'agent-queue',
+      instruction: null,
+    }
+    mappingMessage.value = ''
     voice.stop()
     credential.value = ''
     utterance.value = ''
@@ -537,8 +702,55 @@ function toggleConnection(): void {
   }
 }
 
-function send(text: string): void {
+async function send(text: string): Promise<void> {
   if (!allowed.value) return
+  if (/^(?:serendipity\s*[:,]?\s*)?run(?:\s|$)/i.test(text.trim())) {
+    const accountId = user.user?.id
+    let phrase: string | null = null
+    try {
+      phrase = mappedPhrase(text)
+    } catch {
+      /* invalid alias */
+    }
+    if (
+      !phrase ||
+      !(await registry.refresh()) ||
+      !allowed.value ||
+      user.user?.id !== accountId
+    ) {
+      activePanel.value = 'commands'
+      mappingMessage.value =
+        'Command unavailable. Check the phrase or refresh your registry.'
+      return
+    }
+    const mapping = registry.commands.find((item) => item.phrase === phrase)
+    if (!mapping) {
+      activePanel.value = 'commands'
+      mappingMessage.value = 'No mapping for this phrase in your account.'
+      return
+    }
+    if (mapping.action === 'agent-queue') {
+      selectPanel('queue')
+      return
+    }
+    if (mapping.action === 'delegate' && mapping.instruction) {
+      if (!agents.pending && !agents.submitting)
+        workDrafts.value = [
+          {
+            title: mapping.instruction.slice(0, 512),
+            description: mapping.instruction,
+            priority: 'NORMAL',
+          },
+        ]
+      selectPanel('queue')
+      return
+    }
+    const local = localCommandText[mapping.action]
+    if (local && voice.connected) void voice.sendVoiceText(local)
+    else
+      voice.lastError = 'Connect the local Windows runtime to run this action.'
+    return
+  }
   const intent = text
     .trim()
     .replace(/^serendipity\s*[:,]?\s*/i, '')
@@ -585,6 +797,7 @@ function send(text: string): void {
 onBeforeUnmount(() => {
   credential.value = ''
   agents.clear()
+  registry.clear()
   workDrafts.value = [emptyDraft()]
   voice.stop()
 })

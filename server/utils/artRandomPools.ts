@@ -60,6 +60,7 @@ import {
 } from '~/utils/artRandomOptions'
 
 import { compactArtReferenceClause } from '~/utils/compactArtPrompt'
+import { PUBLIC_FIXED_ART_REFERENCE_WHERE } from './artFixedReferences'
 
 export type ArtRandomPoolSource = 'lora' | 'facet' | 'object'
 
@@ -315,7 +316,7 @@ async function loadObjectPool(
   const fixedFilter =
     fixedId === undefined
       ? {}
-      : { id: fixedId, isPublic: true, isMature: false }
+      : { id: fixedId, ...PUBLIC_FIXED_ART_REFERENCE_WHERE }
 
   let rows: Array<{
     id: number

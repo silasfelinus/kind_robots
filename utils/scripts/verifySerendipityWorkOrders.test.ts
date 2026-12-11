@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
 import {
+  parseCommandMapping,
+  mappedPhrase,
+  localCommandText,
+} from '../../utils/serendipityCommands.js'
+import {
   createAgentBatch,
   validateAgentReceipt,
 } from '../../utils/serendipitySubmission.js'
@@ -97,3 +102,30 @@ assert.throws(() =>
   createAgentBatch(requestId, [{ ...draft, description: '' }]),
 )
 console.log('Browser batch and receipt checks passed.')
+
+assert.deepEqual(
+  parseCommandMapping({
+    phrase: '  Check   Slime City ',
+    action: 'delegate',
+    instruction: ' Fix layout ',
+  }),
+  { phrase: 'check slime city', action: 'delegate', instruction: 'Fix layout' },
+)
+assert.equal(
+  mappedPhrase('Serendipity: run Check Slime City!'),
+  'check slime city',
+)
+assert.equal(mappedPhrase('Serendipity: delegate Fix layout'), null)
+assert.equal(
+  localCommandText['butterflies-on'],
+  'Serendipity: turn butterflies on',
+)
+for (const input of [
+  { phrase: 'hello', action: 'shell', instruction: 'whoami' },
+  { phrase: 'hello', action: 'delegate', instruction: '' },
+  { phrase: 'hello', action: 'agent-queue', instruction: 'secret' },
+  { phrase: 'hello', action: 'agent-queue', userId: 42 },
+  { phrase: 'a/b', action: 'agent-queue' },
+])
+  assert.throws(() => parseCommandMapping(input))
+console.log('Serendipity account command mapping checks passed.')

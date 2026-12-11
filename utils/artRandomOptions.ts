@@ -92,3 +92,27 @@ export function parseFixedArtObjectKey(
   if (!Number.isSafeInteger(id) || id > 2147483647) return null
   return { type: match[1] as ArtRandomObjectType, id }
 }
+
+export type FixedArtReferenceCard = {
+  id: number
+  type: ArtRandomObjectType
+  label: string
+  clause: string
+  imageUrl: string | null
+}
+
+export type FixedArtReferencePage = {
+  items: FixedArtReferenceCard[]
+  nextAfter: number | null
+}
+
+export function fixedArtObjectKey(
+  type: ArtRandomObjectType,
+  id: number,
+): string {
+  const key = `object:${type}:${id}`
+  if (!parseFixedArtObjectKey(key)) {
+    throw new Error('Invalid fixed catalog reference.')
+  }
+  return key
+}

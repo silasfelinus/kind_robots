@@ -1,0 +1,45 @@
+import { createError, defineEventHandler, getQuery, setHeader } from 'h3'
+import { getOptionalApiUser } from '~/server/utils/authGuard'
+import { errorHandler } from '~/server/utils/error'
+import { listPublicFixedArtReferences } from '~/server/utils/artFixedReferences'
+import { isArtRandomObjectType } from '~/utils/artRandomOptions'
+
+export default defineEventHandler(async (event) => {
+  try {
+    const auth = await getOptionalApiUser(event)
+    if (!auth?.user) {
+      throw createError({
+        statusCode: 401,
+        message: 'Authentication required.',
+      })
+    }
+    const query = getQuery(event)
+    const type = typeof query.type === 'string' ? query.type : ''
+    const search = query.search ?? ''
+    const after = query.after === undefined ? 0 : Number(query.after)
+    if (
+      !isArtRandomObjectType(type) ||
+      typeof search !== 'string' ||
+      [...search].length > 80 ||
+      Array.isArray(query.after) ||
+      !Number.isInteger(after) ||
+      after < 0 ||
+      after > 2147483647
+    ) {
+      throw createError({
+        statusCode: 400,
+        message: 'Invalid catalog search.',
+      })
+    }
+    setHeader(event, 'Cache-Control', 'private, no-store')
+    return {
+      success: true,
+      data: await listPublicFixedArtReferences(type, search.trim(), after),
+      statusCode: 200,
+    }
+  } catch (error) {
+    const handled = errorHandler(error)
+    event.node.res.statusCode = handled.statusCode ?? 500
+    return { ...handled, data: null }
+  }
+})

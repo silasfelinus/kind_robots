@@ -60,3 +60,14 @@ This is a schema-affecting additive change; deployment is not verified.
 Tagged work orders are archived instead of hard-deleted so retry receipts remain durable. Legacy Todo deletion is unchanged.
 
 An explicit `delegate <instruction>` command prepares a work-order draft for review. It does not dispatch automatically. Additional commands and reusable mappings are a separate implementation step.
+
+## Reusable commands
+
+The private account registry stores normalized exact phrases and a small allowlist
+of supported actions. GET/POST /api/serendipity/commands require a Family/Admin
+JWT and derive ownership from the authenticated account. Saving a phrase creates
+or replaces that account's mapping only; it never executes the action. Explicit
+run commands resolve against a fresh registry, with no unrecognized alias sent
+to the shared relay. Delegation opens a reviewed draft; local effects require
+the separately authenticated local runtime. Native lookup integration follows.
+The additive SerendipityCommand table requires the normal migration pipeline.

@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { performFetch } from '@/stores/utils'
-import {
-  LANGUAGE_MODEL_REPOSITORIES,
-} from '~/utils/languageModelDiscovery'
+import { LANGUAGE_MODEL_REPOSITORIES } from '~/utils/languageModelDiscovery'
 import {
   parseLanguageModelManifest,
   type LanguageModelManifest,
@@ -139,7 +137,9 @@ const statusLabel: Record<Card['status'], string> = {
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl border border-base-300 bg-base-100 p-3">
+  <section
+    class="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl border border-base-300 bg-base-100 p-3"
+  >
     <header class="flex shrink-0 flex-wrap items-center justify-between gap-2">
       <div>
         <h2 class="kr-text-bold-lg">Local language models</h2>
@@ -175,8 +175,12 @@ const statusLabel: Record<Card['status'], string> = {
       </button>
     </div>
 
-    <p v-if="error" role="alert" class="kr-note kr-note-error p-2">{{ error }}</p>
-    <p v-if="notice" role="status" class="kr-note kr-note-success p-2">{{ notice }}</p>
+    <p v-if="error" role="alert" class="kr-note kr-note-error p-2">
+      {{ error }}
+    </p>
+    <p v-if="notice" role="status" class="kr-note kr-note-success p-2">
+      {{ notice }}
+    </p>
 
     <div v-if="engine === 'gguf'" class="flex min-h-0 flex-1 flex-col gap-2">
       <div class="flex shrink-0 flex-wrap items-end gap-2">
@@ -212,7 +216,11 @@ const statusLabel: Record<Card['status'], string> = {
       </p>
       <div class="kr-scroll min-h-0 flex-1 space-y-2 pr-1">
         <p v-if="!cards.length && !loading" class="kr-panel-muted-sm">
-          {{ loaded ? 'No supported verified metadata returned.' : 'Choose a repository to see its models.' }}
+          {{
+            loaded
+              ? 'No supported verified metadata returned.'
+              : 'Choose a repository to see its models.'
+          }}
         </p>
         <article
           v-for="card in cards"
@@ -221,11 +229,16 @@ const statusLabel: Record<Card['status'], string> = {
         >
           <div class="min-w-0 flex-1">
             <p class="break-all font-semibold">
-              {{ card.manifest.kind === 'gguf' ? card.manifest.filename : card.manifest.tag }}
+              {{
+                card.manifest.kind === 'gguf'
+                  ? card.manifest.filename
+                  : card.manifest.tag
+              }}
             </p>
             <p class="kr-text-dim-xs">
-              {{ card.manifest.quantization }} · {{ sizeLabel(card.manifest.sizeBytes) }}
-              · {{ card.manifest.licenseId }}
+              {{ card.manifest.quantization }} ·
+              {{ sizeLabel(card.manifest.sizeBytes) }} ·
+              {{ card.manifest.licenseId }}
             </p>
             <p class="kr-text-dim-xs break-all" :title="card.manifest.digest">
               SHA-256 {{ card.manifest.digest.slice(0, 12) }}…
@@ -268,31 +281,68 @@ const statusLabel: Record<Card['status'], string> = {
         Enter reviewed official-library metadata. Registry discovery is not
         available here yet; do not guess a digest or use a latest tag.
       </p>
-      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2">
+      <div
+        class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2"
+      >
         <label class="flex flex-col gap-1">
           <span class="kr-text-dim-xs">Explicit library tag</span>
-          <input v-model.trim="tag" class="kr-input-sm" placeholder="qwen3:4b" required />
+          <input
+            v-model.trim="tag"
+            class="kr-input-sm"
+            placeholder="qwen3:4b"
+            required
+          />
         </label>
         <label class="flex flex-col gap-1">
           <span class="kr-text-dim-xs">Installed size (bytes)</span>
-          <input v-model.number="sizeBytes" type="number" min="1" step="1" class="kr-input-sm" required />
+          <input
+            v-model.number="sizeBytes"
+            type="number"
+            min="1"
+            step="1"
+            class="kr-input-sm"
+            required
+          />
         </label>
         <label class="flex flex-col gap-1">
           <span class="kr-text-dim-xs">License ID</span>
-          <input v-model.trim="licenseId" class="kr-input-sm" placeholder="apache-2.0" required />
+          <input
+            v-model.trim="licenseId"
+            class="kr-input-sm"
+            placeholder="apache-2.0"
+            required
+          />
         </label>
         <label class="flex flex-col gap-1">
           <span class="kr-text-dim-xs">Quantization</span>
-          <input v-model.trim="quantization" class="kr-input-sm" placeholder="Q4_K_M" required />
+          <input
+            v-model.trim="quantization"
+            class="kr-input-sm"
+            placeholder="Q4_K_M"
+            required
+          />
         </label>
       </div>
       <label class="flex flex-col gap-1">
         <span class="kr-text-dim-xs">Full registry manifest SHA-256</span>
-        <input v-model.trim="digest" class="kr-input-sm font-mono" minlength="64" maxlength="64" required />
+        <input
+          v-model.trim="digest"
+          class="kr-input-sm font-mono"
+          minlength="64"
+          maxlength="64"
+          required
+        />
       </label>
       <label class="flex items-start gap-2">
-        <input v-model="confirmed" type="checkbox" class="checkbox checkbox-sm" />
-        <span class="text-sm">I verified the tag, full digest, size, license and quantization against the official source.</span>
+        <input
+          v-model="confirmed"
+          type="checkbox"
+          class="checkbox checkbox-sm"
+        />
+        <span class="text-sm"
+          >I verified the tag, full digest, size, license and quantization
+          against the official source.</span
+        >
       </label>
       <button
         type="submit"

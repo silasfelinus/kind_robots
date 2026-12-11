@@ -112,8 +112,7 @@ export default defineEventHandler(async (event) => {
       const request = requests.find((row) => row.languageModelKey === key)
       const conflict =
         (resource && !matchesLanguageModelResource(resource, manifest)) ||
-        (request &&
-          request.languageModelManifest !== JSON.stringify(manifest))
+        (request && request.languageModelManifest !== JSON.stringify(manifest))
       const status = conflict
         ? 'conflict'
         : resource

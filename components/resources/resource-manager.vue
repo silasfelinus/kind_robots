@@ -94,7 +94,10 @@
       </header-page-bar>
 
       <lora-discover v-if="activeTab === 'discover'" class="min-h-0 flex-1" />
-      <resource-language-models v-else-if="activeTab === 'language-models'" class="min-h-0 flex-1" />
+      <resource-language-models
+        v-else-if="activeTab === 'language-models'"
+        class="min-h-0 flex-1"
+      />
       <resource-downloads v-else class="min-h-0 flex-1" />
     </template>
   </section>
@@ -117,7 +120,14 @@ const baseTabs: { key: TabKey; label: string; icon: string }[] = [
 
 const tabs = computed(() =>
   userStore.isAdmin
-    ? [...baseTabs, { key: 'language-models' as const, label: 'Language models', icon: 'kind-icon:database' }]
+    ? [
+        ...baseTabs,
+        {
+          key: 'language-models' as const,
+          label: 'Language models',
+          icon: 'kind-icon:database',
+        },
+      ]
     : baseTabs,
 )
 

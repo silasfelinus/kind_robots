@@ -17,6 +17,11 @@ const entry = [
   "import Hand from '~/components/narrative/kr-choice-hand.vue'",
   "import { onlineMatchService } from '~/server/utils/onlineMatchService'",
   "import { SPACE_COUCH_RULES as rules } from '~/utils/gameOfCaptains/multiplayer/expeditionMatch'",
+  "import { newLocalExpedition, serializeLocalExpedition } from '~/utils/gameOfCaptains/multiplayer/localExpedition'",
+  "import { applyHumanCommand, applyNextCpuCommand } from '~/utils/multiplayer/match'",
+  // A real local save where the human couch is outfitting and can add a seat:
+  // the human drafts its richer captain and stays home until expand is legal.
+  "window.__expandFixture = () => { for (let seed = 1; seed < 500; seed++) { let record = newLocalExpedition('expand-fixture', seed, 'cpu', 2); for (let i = 0; i < 120 && !rules.terminalResult(record.state); i++) { const cpu = applyNextCpuCommand(record, rules); if (cpu?.ok) { record = cpu.record; continue } const legal = rules.legalActions(record.state, 'couch-1'); if (legal.some(a => a.type === 'expand')) return serializeLocalExpedition(record); const command = legal[0].type === 'captain' ? legal[legal.length - 1] : legal.find(a => a.type === 'pass'); const next = applyHumanCommand(record, rules, 1, { matchId: record.config.id, game: record.config.game, expectedRevision: record.revision, requestId: 'x-' + record.revision, command }); if (!next.ok) break; record = next.record } } throw Error('No expand fixture') }",
   'const rows = new Map()',
   'const store = { async create(match) { rows.set(match.id, { revision: 0, match: structuredClone(match) }) }, async get(id) { return structuredClone(rows.get(id) ?? null) }, async compareAndSwap(id, revision, match) { if (rows.get(id)?.revision !== revision) return false; rows.set(id, { revision: revision + 1, match: structuredClone(match) }); return true }, async list() { return [...rows.values()].map(row => structuredClone(row)) } }',
   'const service = onlineMatchService(store, () => rules)',
@@ -320,6 +325,54 @@ try {
       )
     try {
       await page.goto('https://space-couch.test/')
+      // expedition-4: adding a seat seats a free crew member in it.
+      await page.evaluate(
+        (key) => localStorage.setItem(key, window.__expandFixture()),
+        saveKey,
+      )
+      await page.reload()
+      const grow = page
+        .locator('[data-testid=space-couch-expedition-ship]')
+        .filter({ hasText: 'Add a seat + free' })
+      await inside(grow, 'add a seat with free crew')
+      const offer = (await grow.textContent()) ?? ''
+      const joins = /\+ free (.+?) ·/.exec(offer)?.[1]
+      assert.ok(joins, 'free crew member named on the chip: ' + offer)
+      assert.ok(
+        ((await grow.getAttribute('title')) ?? '').includes('for free'),
+        'free crew tooltip',
+      )
+      const seats = page.locator('[data-testid=space-couch-expedition-seat]')
+      const before = await seats.count()
+      const seated = await seats.filter({ hasText: joins }).count()
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-expand-offer.png'),
+      })
+      await grow.click()
+      await page.waitForFunction(
+        ([n]) =>
+          document.querySelectorAll('[data-testid=space-couch-expedition-seat]')
+            .length > n,
+        [before],
+      )
+      assert.equal(await seats.count(), before + 1)
+      assert.equal(await seats.filter({ hasText: joins }).count(), seated + 1)
+      const newSeat = seats.filter({ hasText: joins }).last()
+      await inside(newSeat, 'free crew member in the new seat')
+      assert.match(
+        (await newSeat.getAttribute('aria-label')) ?? '',
+        /fatigue 0 of 2/,
+      )
+      await page
+        .getByText(/added a seat; .+ joined free and sat down/)
+        .first()
+        .waitFor({ state: 'attached' })
+      await page.mouse.move(1, height - 1)
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-expand-seated.png'),
+      })
+      await page.evaluate((key) => localStorage.removeItem(key), saveKey)
+      await page.reload()
       await inside(tile(page, 'Versus CPU'), 'CPU launcher')
       await inside(tile(page, 'Pass & play'), 'hotseat launcher')
       await inside(tile(page, 'Online'), 'online launcher')

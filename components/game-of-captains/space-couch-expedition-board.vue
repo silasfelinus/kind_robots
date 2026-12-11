@@ -88,8 +88,10 @@
         </li>
         <li>
           <b>Then outfit</b>: recruit, add a seat, bolt on an attachment, rest,
-          or rescue. Seats beyond three cost 1 credit of upkeep each round, but
-          a four-seat couch has room for a third attachment.
+          or rescue. A new seat comes with a free crew member, the first
+          redshirt in the row, already sitting in it, up to five seats. Seats
+          beyond three cost 1 credit of upkeep each round, but a four-seat couch
+          has room for a third attachment.
         </li>
         <li>
           Your <b>secret alien</b> shows itself when you play the way its clue
@@ -579,6 +581,7 @@
               type="button"
               class="tour-chip"
               :class="chip.tone"
+              :title="chip.title"
               data-testid="space-couch-expedition-ship"
               @click="play(chip.action)"
             >
@@ -983,15 +986,27 @@ function playChoice(choice: KrHandChoice) {
 const shipChips = computed(() => {
   const couch = own.value
   if (!couch) return []
-  const chips: { label: string; tone: string; action: AnyExpeditionCommand }[] =
-    []
+  const chips: {
+    label: string
+    tone: string
+    title?: string
+    action: AnyExpeditionCommand
+  }[] = []
   for (const action of legal.value) {
-    if (action.type === 'expand')
+    if (action.type === 'expand') {
+      // expedition-4: the new seat arrives with a free crew member in it.
+      const joins = couch.expansionCrew
       chips.push({
-        label: `Add a seat · ◉ ${couch.expansionCost}`,
+        label: joins
+          ? `Add a seat + free ${short(joins)} · ◉ ${couch.expansionCost}`
+          : `Add a seat · ◉ ${couch.expansionCost}`,
         tone: '',
+        title: joins
+          ? `${name(joins)} takes the new seat for free. ${rules(joins)}`
+          : undefined,
         action,
       })
+    }
     if (action.type === 'rest')
       chips.push({ label: 'Rest the crew', tone: '', action })
     if (action.type === 'rescue')
@@ -1048,7 +1063,9 @@ function describe(last: TourLast): string {
     case 'rescue':
       return `${who} went back for ${name(last.card)}. ★1`
     case 'expand':
-      return `${who} added a seat to the couch.`
+      return last.card
+        ? `${who} added a seat; ${name(last.card)} joined free and sat down.`
+        : `${who} added a seat to the couch.`
     case 'rest':
       return `${who} let the crew nap.`
     default:

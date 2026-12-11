@@ -26,8 +26,20 @@ import {
   MODULE_POWERS,
 } from './expeditionPowers'
 
-/** Current rules: Grand Tour, every card with the power printed on it. */
-export const GRAND_TOUR_ENGINE = grandTourRules(SPACE_COUCH_EXPEDITION_CATALOG)
+/**
+ * Current rules: Grand Tour expedition-4, every card with the power printed on
+ * it, and a new seat comes with a free crew member.
+ */
+export const GRAND_TOUR_ENGINE = grandTourRules(
+  SPACE_COUCH_EXPEDITION_CATALOG,
+  {
+    freeCrew: true,
+  },
+)
+/** Grand Tour expedition-3 (seats came empty), kept so its matches replay. */
+export const GRAND_TOUR_3_ENGINE = grandTourRules(
+  SPACE_COUCH_EXPEDITION_CATALOG,
+)
 /** Retired prototype engines, kept only so older matches replay exactly. */
 export const EXPANDED_EXPEDITION_ENGINE = expeditionRules(
   SPACE_COUCH_EXPEDITION_CATALOG,
@@ -78,6 +90,10 @@ function adapter<
 }
 
 export const SPACE_COUCH_RULES = adapter(GRAND_TOUR_ENGINE, 'grand-tour-1')
+export const GRAND_TOUR_3_SPACE_COUCH_RULES = adapter(
+  GRAND_TOUR_3_ENGINE,
+  'grand-tour-1',
+)
 export const EXPANDED_SPACE_COUCH_RULES = adapter(
   EXPANDED_EXPEDITION_ENGINE,
   EXPEDITION_CONTENT_VERSION,
@@ -87,15 +103,21 @@ export const LEGACY_SPACE_COUCH_RULES = adapter(
   LEGACY_EXPEDITION_CONTENT_VERSION,
 )
 
-/** True when a match was created under the current Grand Tour rules. */
+/**
+ * True when a match plays Grand Tour rules, current (expedition-4) or the
+ * earlier expedition-3 that it still replays and continues on its own engine.
+ */
 export function isGrandTour(config?: {
   rulesVersion: string
   contentVersion: string
 }): boolean {
   return (
     !config ||
-    (config.rulesVersion === SPACE_COUCH_RULES.rulesVersion &&
-      config.contentVersion === SPACE_COUCH_RULES.contentVersion)
+    [SPACE_COUCH_RULES, GRAND_TOUR_3_SPACE_COUCH_RULES].some(
+      (rules) =>
+        config.rulesVersion === rules.rulesVersion &&
+        config.contentVersion === rules.contentVersion,
+    )
   )
 }
 
@@ -106,6 +128,7 @@ export function expeditionRulesFor(config?: {
   if (!config) return SPACE_COUCH_RULES
   for (const candidate of [
     SPACE_COUCH_RULES,
+    GRAND_TOUR_3_SPACE_COUCH_RULES,
     EXPANDED_SPACE_COUCH_RULES,
     LEGACY_SPACE_COUCH_RULES,
   ]) {

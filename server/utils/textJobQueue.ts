@@ -1,0 +1,306 @@
+// /server/utils/textJobQueue.ts
+//
+// Prisma half of the durable TextJob contract (text-generation/t-016). Every
+// state change is a compare-and-set `updateMany` on the lease the caller
+// holds, so two workers can never both finish a job and a stale worker cannot
+// overwrite a reclaimed one. Pure validation lives in textJobContract.ts.
+import prisma from './prisma'
+import {
+  TEXT_JOB_CLAIM_ORDER,
+  TextJobContractError,
+  decideTextJobCancel,
+  decideTextJobFailure,
+  newTextJobLeaseToken,
+  parseStoredTextJobRequest,
+  parseTextJobCompletion,
+  publicTextJob,
+  textJobClaimableWhere,
+  textJobLeaseExpiry,
+  textJobLeaseWhere,
+  type TextJobClaimFilter,
+  type TextJobEnqueueInput,
+} from './textJobContract'
+
+function leaseLost(): never {
+  throw new TextJobContractError('TextJob lease expired or changed.', 409)
+}
+
+function shortError(value: unknown, fallback: string): string {
+  if (typeof value !== 'string' || !value.trim()) return fallback
+  return value.trim().slice(0, 500)
+}
+
+export async function enqueueTextJob(
+  userId: number,
+  input: TextJobEnqueueInput,
+) {
+  if (input.idempotencyKey) {
+    const existing = await prisma.textJob.findFirst({
+      where: { userId, idempotencyKey: input.idempotencyKey },
+    })
+    if (existing) return { job: publicTextJob(existing), created: false }
+  }
+  try {
+    const job = await prisma.textJob.create({
+      data: {
+        userId,
+        provider: input.provider,
+        model: input.model,
+        priority: input.priority,
+        deadlineAt: input.deadlineAt,
+        notBefore: input.notBefore,
+        maxAttempts: input.maxAttempts,
+        idempotencyKey: input.idempotencyKey,
+        request: JSON.stringify(input.request),
+      },
+    })
+    return { job: publicTextJob(job), created: true }
+  } catch (error) {
+    // A concurrent enqueue with the same idempotency key won the unique index.
+    if (
+      input.idempotencyKey &&
+      (error as { code?: string } | null)?.code === 'P2002'
+    ) {
+      const existing = await prisma.textJob.findFirst({
+        where: { userId, idempotencyKey: input.idempotencyKey },
+      })
+      if (existing) return { job: publicTextJob(existing), created: false }
+    }
+    throw error
+  }
+}
+
+/** Finalizes rows that can no longer run: expired leases on cancelled or
+ * exhausted jobs, and pending or abandoned jobs past their deadline. */
+export async function reapTextJobs(now: Date = new Date()) {
+  const cancelled = await prisma.textJob.updateMany({
+    where: {
+      cancelRequestedAt: { not: null },
+      OR: [
+        { status: 'PENDING' },
+        { status: 'CLAIMED', leaseExpiresAt: { lt: now } },
+      ],
+    },
+    data: {
+      status: 'CANCELLED',
+      leaseToken: null,
+      leaseExpiresAt: null,
+      finishedAt: now,
+    },
+  })
+  const exhausted = await prisma.textJob.updateMany({
+    where: {
+      status: 'CLAIMED',
+      leaseExpiresAt: { lt: now },
+      attempts: { gte: prisma.textJob.fields.maxAttempts },
+    },
+    data: {
+      status: 'FAILED',
+      error: 'TextJob lease expired on its final attempt.',
+      leaseToken: null,
+      leaseExpiresAt: null,
+      finishedAt: now,
+    },
+  })
+  const expired = await prisma.textJob.updateMany({
+    where: {
+      deadlineAt: { lte: now },
+      OR: [
+        { status: 'PENDING' },
+        { status: 'CLAIMED', leaseExpiresAt: { lt: now } },
+      ],
+    },
+    data: {
+      status: 'FAILED',
+      error: 'TextJob deadline passed before completion.',
+      leaseToken: null,
+      leaseExpiresAt: null,
+      finishedAt: now,
+    },
+  })
+  return {
+    cancelled: cancelled.count,
+    exhausted: exhausted.count,
+    expired: expired.count,
+  }
+}
+
+export async function claimTextJob(filter: TextJobClaimFilter) {
+  const now = new Date()
+  await reapTextJobs(now)
+  const where = textJobClaimableWhere(filter, now)
+  for (let round = 0; round < 5; round++) {
+    const candidate = await prisma.textJob.findFirst({
+      where: {
+        ...where,
+        attempts: { lt: prisma.textJob.fields.maxAttempts },
+      },
+      orderBy: TEXT_JOB_CLAIM_ORDER,
+    })
+    if (!candidate) return null
+    const request = parseStoredTextJobRequest(candidate.request)
+    const leaseToken = newTextJobLeaseToken()
+    const won = await prisma.textJob.updateMany({
+      where: {
+        id: candidate.id,
+        status: candidate.status,
+        attempts: candidate.attempts,
+        leaseToken: candidate.leaseToken,
+        cancelRequestedAt: null,
+      },
+      data: {
+        status: 'CLAIMED',
+        attempts: { increment: 1 },
+        leaseToken,
+        leaseOwner: filter.workerId,
+        leaseExpiresAt: textJobLeaseExpiry(now),
+        heartbeatAt: now,
+        nextAttemptAt: null,
+        error: null,
+      },
+    })
+    if (won.count === 1) {
+      return {
+        id: candidate.id,
+        provider: candidate.provider,
+        model: candidate.model,
+        priority: candidate.priority,
+        deadlineAt: candidate.deadlineAt,
+        attempt: candidate.attempts + 1,
+        maxAttempts: candidate.maxAttempts,
+        request,
+        leaseToken,
+        leaseExpiresAt: textJobLeaseExpiry(now),
+      }
+    }
+  }
+  return null
+}
+
+/** Renews the lease and tells the worker whether cancellation was asked. */
+export async function heartbeatTextJob(id: number, leaseToken: string) {
+  const now = new Date()
+  const leaseExpiresAt = textJobLeaseExpiry(now)
+  const renewed = await prisma.textJob.updateMany({
+    where: textJobLeaseWhere(id, leaseToken, now),
+    data: { heartbeatAt: now, leaseExpiresAt },
+  })
+  if (renewed.count !== 1) leaseLost()
+  const job = await prisma.textJob.findUnique({
+    where: { id },
+    select: { cancelRequestedAt: true },
+  })
+  return { leaseExpiresAt, cancelRequested: !!job?.cancelRequestedAt }
+}
+
+export async function completeTextJob(
+  id: number,
+  leaseToken: string,
+  body: Record<string, unknown>,
+) {
+  const now = new Date()
+  const where = textJobLeaseWhere(id, leaseToken, now)
+  const job = await prisma.textJob.findFirst({ where })
+  if (!job) leaseLost()
+  const { result, provenance } = parseTextJobCompletion(
+    body,
+    {
+      provider: job.provider,
+      model: job.model,
+      attempts: job.attempts,
+      leaseOwner: job.leaseOwner,
+      request: parseStoredTextJobRequest(job.request),
+    },
+    now,
+  )
+  const won = await prisma.textJob.updateMany({
+    where,
+    data: {
+      status: 'DONE',
+      result: JSON.stringify(result),
+      provenance: JSON.stringify(provenance),
+      leaseToken: null,
+      leaseExpiresAt: null,
+      error: null,
+      finishedAt: now,
+    },
+  })
+  if (won.count !== 1) leaseLost()
+  return { id, status: 'DONE' as const }
+}
+
+export async function failTextJob(
+  id: number,
+  leaseToken: string,
+  body: Record<string, unknown>,
+) {
+  const now = new Date()
+  const where = textJobLeaseWhere(id, leaseToken, now)
+  const job = await prisma.textJob.findFirst({ where })
+  if (!job) leaseLost()
+  const error = shortError(body.error, 'Text generation attempt failed.')
+  if (job.cancelRequestedAt || body.cancelled === true) {
+    const won = await prisma.textJob.updateMany({
+      where,
+      data: {
+        status: 'CANCELLED',
+        leaseToken: null,
+        leaseExpiresAt: null,
+        finishedAt: now,
+      },
+    })
+    if (won.count !== 1) leaseLost()
+    return { id, status: 'CANCELLED' as const }
+  }
+  const decision = decideTextJobFailure({
+    attempts: job.attempts,
+    maxAttempts: job.maxAttempts,
+    retryable: body.retryable === true,
+    deadlineAt: job.deadlineAt,
+    now,
+  })
+  const won = await prisma.textJob.updateMany({
+    where,
+    data: {
+      status: decision.status,
+      nextAttemptAt: decision.nextAttemptAt,
+      error,
+      leaseToken: null,
+      leaseExpiresAt: null,
+      finishedAt: decision.status === 'FAILED' ? now : null,
+    },
+  })
+  if (won.count !== 1) leaseLost()
+  return {
+    id,
+    status: decision.status,
+    nextAttemptAt: decision.nextAttemptAt,
+  }
+}
+
+export async function cancelTextJob(id: number) {
+  const now = new Date()
+  for (let round = 0; round < 3; round++) {
+    const job = await prisma.textJob.findUnique({ where: { id } })
+    if (!job) throw new TextJobContractError('TextJob not found.', 404)
+    const decision = decideTextJobCancel(job)
+    if (
+      decision.action === 'terminal' ||
+      decision.action === 'already-requested'
+    ) {
+      return publicTextJob(job)
+    }
+    const won = await prisma.textJob.updateMany({
+      where: { id, status: job.status, leaseToken: job.leaseToken },
+      data:
+        decision.action === 'cancel-now'
+          ? { status: 'CANCELLED', cancelRequestedAt: now, finishedAt: now }
+          : { cancelRequestedAt: now },
+    })
+    if (won.count === 1) {
+      const updated = await prisma.textJob.findUnique({ where: { id } })
+      if (updated) return publicTextJob(updated)
+    }
+  }
+  throw new TextJobContractError('TextJob changed during cancellation.', 409)
+}

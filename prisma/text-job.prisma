@@ -1,0 +1,37 @@
+/// Durable private text generation job (text-generation/t-016). Local-only
+/// providers (`ollama`, `comfy`); a trusted worker claims a row under an
+/// expiring lease token, renews it with heartbeats and finishes it with a
+/// validated result and provenance. status/provider are short strings
+/// validated by server/utils/textJobContract.ts; request, result and
+/// provenance are serialized JSON text, never native Json columns. `userId`
+/// is an indexed ownership scalar rather than another back-relation on User.
+model TextJob {
+  id                Int       @id @default(autoincrement())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime? @default(now()) @updatedAt
+  userId            Int
+  status            String    @default("PENDING") @db.VarChar(16)
+  provider          String    @db.VarChar(16)
+  model             String    @db.VarChar(200)
+  priority          Int       @default(0)
+  deadlineAt        DateTime?
+  notBefore         DateTime?
+  request           String    @db.LongText
+  attempts          Int       @default(0)
+  maxAttempts       Int       @default(3)
+  nextAttemptAt     DateTime?
+  leaseToken        String?   @unique @db.VarChar(64)
+  leaseOwner        String?   @db.VarChar(80)
+  leaseExpiresAt    DateTime?
+  heartbeatAt       DateTime?
+  cancelRequestedAt DateTime?
+  result            String?   @db.LongText
+  provenance        String?   @db.Text
+  error             String?   @db.VarChar(500)
+  finishedAt        DateTime?
+  idempotencyKey    String?   @db.VarChar(80)
+
+  @@unique([userId, idempotencyKey])
+  @@index([status, priority, id])
+  @@index([userId, createdAt])
+}

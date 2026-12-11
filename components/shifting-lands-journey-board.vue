@@ -586,10 +586,9 @@
                 </p>
                 <template v-if="game.currentTrial">
                   <div
-                    v-if="
-                      game.ledger.version === 7 || game.ledger.version === 8
-                    "
+                    v-if="game.ledger.version >= 7"
                     class="flex flex-wrap items-center gap-2 rounded-xl border border-info/40 bg-base-300 p-2.5"
+                    data-testid="shifting-trial-scout-panel"
                   >
                     <div class="min-w-[12rem] flex-1">
                       <strong class="text-xs">Scout before the trial</strong>

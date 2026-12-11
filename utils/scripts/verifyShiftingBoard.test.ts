@@ -55,6 +55,23 @@ assert.match(board, /data-testid="shifting-lands-ledger-menu"/)
 assert.match(board, /data-testid="shifting-lands-trail-ledger"/)
 assert.match(board, /function openTrailLedger\(\)/)
 
+// Scouting a trial (PREPARE) is part of every ledger from V7 on, the current
+// V10 journey included: the store accepts it for V7-V10, so the board must
+// offer the Scout control for all of them, not only V7 and V8 saves.
+assert.match(
+  board,
+  /v-if="game\.ledger\.version >= 7"[^>]*data-testid="shifting-trial-scout-panel"/s,
+)
+assert.doesNotMatch(
+  board,
+  /v-if="\s*game\.ledger\.version === 7 \|\| game\.ledger\.version === 8\s*"/,
+)
+assert.match(board, /@click="game\.prepareTrial\(\)"/)
+assert.match(
+  store,
+  /function prepareTrial\(\)[\s\S]{0,260}ledger\.value\.version === 10\)/,
+)
+
 assert.match(board, /game\.currentShift\.reason/)
 assert.match(board, /game\.state\.journal/)
 assert.match(board, /aria-label=/)

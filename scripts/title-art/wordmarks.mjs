@@ -1,7 +1,6 @@
 const w = (page, style, text, extra = {}) => ({ page, style, text, ...extra })
 
 export const SHARED_TITLE_ART = {
-  'projects/serendipity': '/title-art/admin-serendipity.webp',
   'projects/daily-dream-studio': '/title-art/admin-daily-pitches.webp',
   'admin/deepheart': '/deepheart/title/deepheart-title.webp',
   'arcade/deepheart': '/deepheart/title/deepheart-title.webp',
@@ -36,6 +35,7 @@ export const WORDMARKS = [
   w('projects/hybridizer', 'lab', 'Hybridizer'),
   w('projects/mandarin', 'mandarin', 'Mandarin', { sub: '中文 Tutor' }),
   w('projects/projects', 'homeViolet', 'Projects'),
+  w('projects/serendipity', 'butterfly', 'Serendipity'),
   w('projects/stylist', 'superkate', 'Superkate', { sub: 'Services' }),
   w('projects/tarot', 'tarot', 'Kind Tarot'),
   w('projects/video-generator', 'film', 'Video Studio'),
@@ -138,4 +138,6 @@ export const WORDMARKS = [
 ]
 
 export const titleArtPath = (page) =>
-  `/title-art/${page.replace('/', '-')}.webp`
+  page === 'projects/serendipity'
+    ? '/title-art/admin-serendipity.webp'
+    : `/title-art/${page.replace('/', '-')}.webp`

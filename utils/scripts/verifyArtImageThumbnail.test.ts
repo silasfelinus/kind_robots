@@ -103,7 +103,9 @@ async function testPublicFolderImage() {
     assert.equal(metadata.width, 512)
     assert.equal(metadata.height, 768)
   }
-  assert.ok((await readdir(cacheRoot)).some((name) => name.endsWith('-512x768.webp')))
+  assert.ok(
+    (await readdir(cacheRoot)).some((name) => name.endsWith('-512x768.webp')),
+  )
   console.log(
     'verifyArtImageThumbnail: a public-folder image becomes a cached WebP thumbnail',
   )
@@ -198,15 +200,24 @@ function testSignedUrl() {
 }
 
 async function testWorkspaceSignatures() {
-  const { chaosWorkspaceMediaUrl, verifyChaosWorkspaceMedia, workspaceReceipt } =
-    await import('../../server/utils/checkmateChaosWorkspaceMedia')
+  const {
+    chaosWorkspaceMediaUrl,
+    verifyChaosWorkspaceMedia,
+    workspaceReceipt,
+  } = await import('../../server/utils/checkmateChaosWorkspaceMedia')
   const now = Date.parse('2026-12-10T12:00:00Z')
-  const url = new URL(chaosWorkspaceMediaUrl('hero', now), 'https://kindrobots.org')
+  const url = new URL(
+    chaosWorkspaceMediaUrl('hero', now),
+    'https://kindrobots.org',
+  )
   const exp = url.searchParams.get('exp')
   const sig = url.searchParams.get('sig')
   assert.equal(verifyChaosWorkspaceMedia('hero', exp, sig, now), true)
   assert.equal(verifyChaosWorkspaceMedia('card', exp, sig, now), false)
-  assert.equal(verifyChaosWorkspaceMedia('hero', exp, sig, now + 7 * 3600000), false)
+  assert.equal(
+    verifyChaosWorkspaceMedia('hero', exp, sig, now + 7 * 3600000),
+    false,
+  )
   assert.equal(workspaceReceipt('arbitrary'), undefined)
 }
 

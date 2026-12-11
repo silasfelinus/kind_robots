@@ -31,8 +31,8 @@ function trustedSource(source: string, asset: string): URL {
       )
     } else {
       assert.match(
-      url.pathname,
-      /^\/api\/art\/image\/\d+\/thumbnail$/,
+        url.pathname,
+        /^\/api\/art\/image\/\d+\/thumbnail$/,
         'Expected signed thumbnail',
       )
     }
@@ -81,8 +81,10 @@ async function selfTest() {
   const icon = CHAOS_WORKSPACE_ART.icon
   assert.throws(() => trustedSource(signed, icon))
   assert.equal(
-    trustedSource('/api/checkmate-chaos/workspace-art/icon?exp=1&sig=test', icon)
-      .origin,
+    trustedSource(
+      '/api/checkmate-chaos/workspace-art/icon?exp=1&sig=test',
+      icon,
+    ).origin,
     origin,
   )
   checkDimensions(icon, 256, 256)

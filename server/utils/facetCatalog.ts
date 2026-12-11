@@ -1,5 +1,5 @@
 // /server/utils/facetCatalog.ts
-import type { FacetKind, Prisma } from '~/prisma/generated/prisma/client'
+import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '~/server/utils/prisma'
 import { viewablePackIds } from '~/server/utils/contentAccess'
 import { normalizeFacetLookupKey } from '~/utils/facetAliases'

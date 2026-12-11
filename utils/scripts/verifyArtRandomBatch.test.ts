@@ -302,7 +302,10 @@ const verboseArtPrompt =
 const compact = compactRandomArtPrompt('Clockwork Friend', verboseArtPrompt)
 assert.ok(compact.startsWith('A luminous brass automaton'))
 assert.ok(compact.length <= 280)
-assert.equal(compactRandomArtPrompt('Clockwork Friend', null), 'Clockwork Friend')
+assert.equal(
+  compactRandomArtPrompt('Clockwork Friend', null),
+  'Clockwork Friend',
+)
 
 const randomizerUi = readFileSync(
   'components/art/art-batch-randomizer.vue',
@@ -365,9 +368,7 @@ const poolSource = readFileSync('server/utils/artRandomPools.ts', 'utf8')
 assert.ok(poolSource.includes("source: 'object'"))
 assert.ok(poolSource.includes('isMature: row.isMature'))
 assert.ok(poolSource.includes('isMature: facet.isMature'))
-assert.ok(
-  poolSource.includes('facet.compactArtPrompt'),
-)
+assert.ok(poolSource.includes('facet.compactArtPrompt'))
 assert.ok(
   poolSource.includes(
     "facetTaxonomiesForKey(entry.key, entry.kind === 'facet')",

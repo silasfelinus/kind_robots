@@ -321,7 +321,12 @@ async function loadObjectPool(
     rows = (
       await prisma.character.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, name: true, compactArtPrompt: true, isMature: true },
+        select: {
+          id: true,
+          name: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
@@ -335,7 +340,12 @@ async function loadObjectPool(
     rows = (
       await prisma.scenario.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, title: true, compactArtPrompt: true, isMature: true },
+        select: {
+          id: true,
+          title: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
@@ -349,7 +359,12 @@ async function loadObjectPool(
     rows = (
       await prisma.reward.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, name: true, compactArtPrompt: true, isMature: true },
+        select: {
+          id: true,
+          name: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
@@ -363,7 +378,12 @@ async function loadObjectPool(
     rows = (
       await prisma.dream.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, title: true, compactArtPrompt: true, isMature: true },
+        select: {
+          id: true,
+          title: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
@@ -377,7 +397,12 @@ async function loadObjectPool(
     rows = (
       await prisma.bot.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, name: true, compactArtPrompt: true, isMature: true },
+        select: {
+          id: true,
+          name: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })
@@ -391,7 +416,12 @@ async function loadObjectPool(
     rows = (
       await prisma.project.findMany({
         where: { ...where, ...maturity, isActive: true },
-        select: { id: true, title: true, compactArtPrompt: true, isMature: true },
+        select: {
+          id: true,
+          title: true,
+          compactArtPrompt: true,
+          isMature: true,
+        },
         orderBy: { id: 'asc' },
         take: 1000,
       })

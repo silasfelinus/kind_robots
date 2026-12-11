@@ -45,7 +45,9 @@ export function readArtFacetSnapshots(payload: unknown): ArtFacetSnapshot[] {
         typeof value.canonicalValue === 'string' ? value.canonicalValue : null,
       artPrompt: typeof value.artPrompt === 'string' ? value.artPrompt : null,
       compactArtPrompt:
-        typeof value.compactArtPrompt === 'string' ? value.compactArtPrompt : null,
+        typeof value.compactArtPrompt === 'string'
+          ? value.compactArtPrompt
+          : null,
       imagePath: typeof value.imagePath === 'string' ? value.imagePath : null,
       cardPath: typeof value.cardPath === 'string' ? value.cardPath : null,
       heroPath: typeof value.heroPath === 'string' ? value.heroPath : null,

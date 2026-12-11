@@ -62,81 +62,85 @@
           <span class="opacity-70">Adjacent squares only</span>
         </div>
         <div
-          class="relative isolate grid min-h-0 flex-1 grid-cols-8 grid-rows-8 gap-1"
-          role="group"
-          aria-label="Hoshimori night exploration map"
+          class="md-square-map-viewport kr-scroll"
+          data-testid="memory-hoshimori-map-viewport"
         >
-          <img
-            v-if="!failedArt.has(HOSHIMORI_ATLAS_ART.nightMap)"
-            :src="HOSHIMORI_ATLAS_ART.nightMap"
-            alt=""
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-lg object-cover opacity-20"
-            @error="failedArt.add(HOSHIMORI_ATLAS_ART.nightMap)"
-          />
-          <template v-for="key in tiles" :key="key">
-            <button
-              v-if="siteFor(key)"
-              :data-testid="'memory-hoshimori-map-' + key"
-              type="button"
-              class="relative isolate min-h-0 min-w-0 overflow-hidden rounded-md border text-sm font-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-warning sm:text-xl"
-              :class="
-                key === night.progress.current
-                  ? 'border-error bg-error text-error-content shadow-lg'
-                  : night.canMove(key)
-                    ? 'border-warning/80 bg-warning/20 hover:bg-warning/40'
-                    : night.progress.visited.includes(key)
-                      ? 'border-base-content/25 bg-base-200/70'
-                      : 'border-base-content/10 bg-base-300/40'
-              "
-              :disabled="!night.canMove(key)"
-              :aria-label="
-                night.progress.visited.includes(key)
-                  ? siteFor(key)?.title
-                  : night.canMove(key)
-                    ? 'Explore neighboring night site'
-                    : 'Unexplored night site'
-              "
-              :aria-current="
-                key === night.progress.current ? 'location' : undefined
-              "
-              @click="night.act({ type: 'move', to: key })"
-            >
-              <img
-                v-if="
-                  night.progress.visited.includes(key) &&
-                  tileArt(key) &&
-                  !failedArt.has(tileArt(key))
-                "
-                :src="tileArt(key)"
-                alt=""
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-65"
-                loading="lazy"
-                @error="failedArt.add(tileArt(key))"
-              />
-              <span class="rounded bg-base-300/80 px-0.5 text-base-content">
-                {{
-                  key === night.progress.current
-                    ? '✦'
-                    : night.progress.visited.includes(key)
-                      ? '◆'
-                      : night.canMove(key)
-                        ? '◈'
-                        : '·'
-                }}
-              </span>
-            </button>
-            <span
-              v-else
-              class="rounded-md border border-base-content/5 bg-base-content/5"
+          <div
+            class="md-square-map relative isolate grid grid-cols-8 grid-rows-8 gap-1"
+            role="group"
+            aria-label="Hoshimori night exploration map"
+          >
+            <img
+              v-if="!failedArt.has(HOSHIMORI_ATLAS_ART.nightMap)"
+              :src="HOSHIMORI_ATLAS_ART.nightMap"
+              alt=""
               aria-hidden="true"
+              class="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-lg object-cover opacity-20"
+              @error="failedArt.add(HOSHIMORI_ATLAS_ART.nightMap)"
             />
-          </template>
+            <template v-for="key in tiles" :key="key">
+              <button
+                v-if="siteFor(key)"
+                :data-testid="'memory-hoshimori-map-' + key"
+                type="button"
+                class="relative isolate min-h-0 min-w-0 overflow-hidden rounded-md border text-sm font-black focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-warning sm:text-xl"
+                :class="
+                  key === night.progress.current
+                    ? 'border-error bg-error text-error-content shadow-lg'
+                    : night.canMove(key)
+                      ? 'border-warning/80 bg-warning/20 hover:bg-warning/40'
+                      : night.progress.visited.includes(key)
+                        ? 'border-base-content/25 bg-base-200/70'
+                        : 'border-base-content/10 bg-base-300/40'
+                "
+                :disabled="!night.canMove(key)"
+                :aria-label="
+                  night.progress.visited.includes(key)
+                    ? siteFor(key)?.title
+                    : night.canMove(key)
+                      ? 'Explore neighboring night site'
+                      : 'Unexplored night site'
+                "
+                :aria-current="
+                  key === night.progress.current ? 'location' : undefined
+                "
+                @click="night.act({ type: 'move', to: key })"
+              >
+                <img
+                  v-if="
+                    night.progress.visited.includes(key) &&
+                    tileArt(key) &&
+                    !failedArt.has(tileArt(key))
+                  "
+                  :src="tileArt(key)"
+                  alt=""
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover opacity-65"
+                  loading="lazy"
+                  @error="failedArt.add(tileArt(key))"
+                />
+                <span class="rounded bg-base-300/80 px-0.5 text-base-content">
+                  {{
+                    key === night.progress.current
+                      ? '✦'
+                      : night.progress.visited.includes(key)
+                        ? '◆'
+                        : night.canMove(key)
+                          ? '◈'
+                          : '·'
+                  }}
+                </span>
+              </button>
+              <span
+                v-else
+                class="rounded-md border border-base-content/5 bg-base-content/5"
+                aria-hidden="true"
+              />
+            </template>
+          </div>
         </div>
         <p class="shrink-0 px-1 pt-2 text-xs opacity-75">
-          The wall seals one crossing. The shrine path remains open without a
-          bargain.
+          Pan the map if needed. The shrine path avoids the sealed crossing.
         </p>
       </div>
       <div

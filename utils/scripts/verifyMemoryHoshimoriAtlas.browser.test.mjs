@@ -184,17 +184,23 @@ const fixture = Buffer.from(
   'base64',
 )
 const results = []
+mkdirSync('test-results/memory-browser', { recursive: true })
 try {
-  for (const [width, height] of [
-    [390, 844],
-    [768, 1024],
-    [844, 390],
-    [1440, 900],
-    [2560, 1440],
+  for (const [width, height, dpr] of [
+    [360, 640, 1],
+    [390, 844, 3],
+    [768, 1024, 2],
+    [844, 390, 3],
+    [1024, 768, 2],
+    [1440, 900, 1],
+    [1920, 1080, 3],
+    [2560, 1440, 2],
   ]) {
     for (const world of ['warm', 'night']) {
       const context = await browser.newContext({
         viewport: { width, height },
+        deviceScaleFactor: dpr,
+        hasTouch: width < 1024,
         reducedMotion: 'reduce',
       })
       const page = await context.newPage()
@@ -270,9 +276,41 @@ try {
           await locator.click()
         }
         assert.equal(await map.getByRole('button').count(), 64)
-        const geometry = await bounded(map)
+        const viewport = page.getByTestId('memory-hoshimori-map-viewport')
+        await bounded(viewport)
+        const geometry = await map.evaluate((el) => {
+          const r = el.getBoundingClientRect()
+          const first = el.querySelector('button').getBoundingClientRect()
+          const style = getComputedStyle(el)
+          return {
+            width: r.width,
+            height: r.height,
+            cols: style.gridTemplateColumns.split(' ').length,
+            rows: style.gridTemplateRows.split(' ').length,
+            tileWidth: first.width,
+            tileHeight: first.height,
+          }
+        })
         assert.equal(geometry.cols, 8)
         assert.equal(geometry.rows, 8)
+        assert.ok(Math.abs(geometry.width - geometry.height) < 1)
+        assert.ok(geometry.tileWidth >= 44 && geometry.tileHeight >= 44)
+        const last = tile('8,8')
+        await last.scrollIntoViewIfNeeded()
+        const end = await last.boundingBox()
+        const clip = await viewport.boundingBox()
+        assert.ok(end && clip)
+        assert.ok(end.x >= clip.x - 1 && end.y >= clip.y - 1)
+        assert.ok(end.x + end.width <= clip.x + clip.width + 1)
+        assert.ok(end.y + end.height <= clip.y + clip.height + 1)
+        await viewport.evaluate((el) => el.scrollTo(0, 0))
+        assert.equal(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+          width,
+        )
+        await page.screenshot({
+          path: `test-results/memory-browser/hoshimori-${world}-${width}-${height}-dpr${dpr}.png`,
+        })
         const available = await page.evaluate(() => window.__atlas.available())
         assert.equal(
           await map.locator('button:enabled').count(),
@@ -390,7 +428,7 @@ try {
           assert.equal(await rooms.count(), 36)
         }
         assert.deepEqual(errors, [])
-        results.push({ world, width, height, passed: true })
+        results.push({ world, width, height, dpr, geometry, passed: true })
       } finally {
         await context.close()
       }

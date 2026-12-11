@@ -244,6 +244,8 @@ const IAI = {
   guard: 12,
 }
 const MAX_FIRES = 2
+/** Ticks a fire tap waits out the weapon's cooldown before it is dropped. */
+const FIRE_BUFFER = 6
 
 type Shot = {
   weapon: Weapon
@@ -416,6 +418,8 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private weapon: Weapon = 'kunai'
   private invuln = 0
   private throwCooldown = 0
+  /** Ticks a tap made during the cooldown stays queued (so a quick tap is not lost). */
+  private fireQueued = 0
   private throwPose = 0
   private pilotHotelRetreat = false
   /** Attract pilot: recent left/right reversals on one spot, and ticks left pressing on. */
@@ -830,6 +834,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     this.poncho = true
     this.invuln = INVULN_TICKS
     this.lunge = 0
+    this.fireQueued = 0
     this.guard = 0
     this.underwater = 0
     this.timer = this.act.seconds * 60
@@ -1057,8 +1062,14 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (this.dead > 0) return
     this.collectSecret()
     if (controls.pressed.up && this.enterSecretExit()) return
-    if (controls.pressed.a || (controls.held.a && this.throwCooldown === 0))
+    // Every weapon keeps its cooldown, tapped or held: tapping past it used to let the iai cut
+    // re-guard every stroke (unbroken guard) and double its damage rate.
+    if (controls.pressed.a) this.fireQueued = FIRE_BUFFER
+    else if (this.fireQueued > 0) this.fireQueued--
+    if ((this.fireQueued > 0 || controls.held.a) && this.throwCooldown === 0) {
+      this.fireQueued = 0
       this.throw()
+    }
     this.springEncounters()
     this.spawnAmbient()
     this.updateShots()
@@ -3218,7 +3229,6 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
           if (plan.jump && t === wait + 1) {
             vy = JUMP_VY
             vx = plan.dir * JUMP_VX
-            onGround = false
           }
         }
       }
@@ -3433,7 +3443,6 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       const hit = this.forecast(plan)
       if (hit === Infinity) {
         pick = plan
-        best = hit
         break
       }
       if (hit > best) {

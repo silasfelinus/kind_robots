@@ -357,6 +357,45 @@ assert.equal(lost.won, false, 'defeat never grants a victory')
   assert.equal(r.poncho, true, 'and he takes no hit through the stroke')
 }
 
+// --- every weapon keeps its cooldown, tapped or held ------------------------------------------------
+// Fresh taps used to skip the cooldown: a katana tapped ten times a second re-guarded every stroke
+// and was never hittable, at twice its damage rate.
+for (const [weapon, cooldown] of [
+  ['katana', 26],
+  ['kunai', 14],
+] as const) {
+  const r = newRun(16) as Run & {
+    weapon: string
+    guard: number
+    throwPose: number
+  }
+  skipCard(r)
+  r.weapon = weapon
+  r.foes = []
+  let fires = 0
+  let guarded = 0
+  for (let t = 0; t < 600; t++) {
+    const tap = emptyInput()
+    tap.pressed.a = t % 6 === 0
+    r.update(tap)
+    if (r.throwPose === (weapon === 'katana' ? 12 : 8)) fires++
+    if (r.guard > 0) guarded++
+  }
+  assert.ok(
+    fires <= Math.ceil(600 / cooldown),
+    `${weapon}: ${fires} fires in 600 ticks of tapping respects its ${cooldown}-tick cooldown`,
+  )
+  assert.ok(
+    fires >= Math.floor(600 / (cooldown + 6)),
+    `${weapon}: taps still fire`,
+  )
+  if (weapon === 'katana')
+    assert.ok(
+      guarded < 400,
+      'tapping the iai cut does not hold an unbroken guard',
+    )
+}
+
 // --- the River Croc: a conditional ally who ferries Zuzu over the croc pool ---------------------------
 {
   type Ferry = Run & {

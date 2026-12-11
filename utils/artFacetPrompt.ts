@@ -1,15 +1,30 @@
 // /utils/artFacetPrompt.ts
 
+import {
+  compactArtReferenceAllowance,
+  compactArtReferenceBudget,
+  compactArtReferenceClause,
+} from './compactArtPrompt'
+
 export type ArtFacetPromptEntry = {
   id: number
   title: string
   taxonomy: string
   canonicalValue?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
 }
 
-export function artFacetPromptValue(entry: ArtFacetPromptEntry): string {
-  return String(entry.artPrompt || entry.canonicalValue || entry.title).trim()
+export function artFacetPromptValue(
+  entry: ArtFacetPromptEntry,
+  maxChars?: number,
+): string {
+  return compactArtReferenceClause(
+    entry.title,
+    entry.compactArtPrompt,
+    entry.canonicalValue,
+    maxChars,
+  )
 }
 
 // Order facets so a composed prompt reads coherently: subject/identity first,
@@ -87,16 +102,24 @@ export function buildArtFacetPromptAddon(
   basePrompt = '',
 ): string {
   const base = normalizedForDedupe(basePrompt)
-  const values = Array.from(
-    new Set(orderArtFacetEntries(entries).map(artFacetPromptValue).filter(Boolean)),
-    // A Facet whose direction the base prompt already states adds nothing by
-    // being restated. Several catalog prompts are BUILT from their Facet's
-    // artPrompt, so appending it again duplicated the whole thing — including
-    // its "no text, no logo, no watermark" tail, which then appeared three
-    // times in one prompt. At cfg 1 the negative prompt is inert, so those
-    // repeats land in positive conditioning on a text-specialist model: the
-    // prompt ends up asking for text by naming it eight times.
-  ).filter((value) => !base.includes(normalizedForDedupe(value)))
+  const unique = new Map<number, ArtFacetPromptEntry>()
+  for (const entry of orderArtFacetEntries(entries)) {
+    if (!unique.has(entry.id)) unique.set(entry.id, entry)
+  }
+  const ordered = [...unique.values()]
+  const allowance = compactArtReferenceAllowance(
+    compactArtReferenceBudget() - 'Facet direction: '.length,
+    ordered.length,
+  )
+  const seen = new Set<string>()
+  const values = ordered
+    .map((entry) => artFacetPromptValue(entry, allowance))
+    .filter((value) => {
+      const key = normalizedForDedupe(value)
+      if (!key || seen.has(key) || base.includes(key)) return false
+      seen.add(key)
+      return true
+    })
   return values.length ? `Facet direction: ${values.join(', ')}` : ''
 }
 

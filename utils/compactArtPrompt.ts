@@ -50,3 +50,43 @@ export function compactArtIdentityCandidate(
   }
   return parts.length > 1 ? parts.join(', ') : null
 }
+
+export function compactArtReferenceBudget(
+  engine?: string | null,
+  checkpointFamily?: string | null,
+): number {
+  if (checkpointFamily === 'sd15') return 240
+  if (engine === 'comfy' || engine === 'sdxl-img2img') return 360
+  return 480
+}
+
+export function compactArtReferenceClause(
+  label: string | null | undefined,
+  compactPrompt: string | null | undefined,
+  fallback?: string | null,
+  maxChars = COMPACT_ART_PROMPT_MAX,
+): string {
+  const limit = Math.max(
+    0,
+    Math.min(COMPACT_ART_PROMPT_MAX, Math.floor(maxChars)),
+  )
+  if (!limit) return ''
+  const clean = (value: string | null | undefined) =>
+    (value ?? '').replace(/\s+/g, ' ').trim()
+  const value = clean(compactPrompt) || clean(fallback) || clean(label)
+  const chars = [...value]
+  if (chars.length <= limit) return value
+  const prefix = chars.slice(0, limit).join('')
+  const boundary = prefix.lastIndexOf(' ')
+  return (
+    boundary >= prefix.length * 0.6 ? prefix.slice(0, boundary) : prefix
+  ).trim()
+}
+
+export function compactArtReferenceAllowance(
+  budget: number,
+  count: number,
+): number {
+  if (count <= 0) return COMPACT_ART_PROMPT_MAX
+  return Math.max(0, Math.floor((budget - 2 * (count - 1)) / count))
+}

@@ -296,14 +296,13 @@ assert.deepEqual(
   { untouched: true },
 )
 
-// Existing object/Facet art prompts can be verbose. Random batches reuse them
-// without adding parallel schema fields, but cap each inserted visual clause.
+// Random batches use the compact identity, never the original long prompt.
 const verboseArtPrompt =
   'A luminous brass automaton on a rain-dark stage. '.repeat(20)
 const compact = compactRandomArtPrompt('Clockwork Friend', verboseArtPrompt)
-assert.ok(compact.startsWith('Clockwork Friend: '))
+assert.ok(compact.startsWith('A luminous brass automaton'))
 assert.ok(compact.length <= 280)
-assert.ok(compact.endsWith('…'))
+assert.equal(compactRandomArtPrompt('Clockwork Friend', null), 'Clockwork Friend')
 
 const randomizerUi = readFileSync(
   'components/art/art-batch-randomizer.vue',
@@ -367,7 +366,7 @@ assert.ok(poolSource.includes("source: 'object'"))
 assert.ok(poolSource.includes('isMature: row.isMature'))
 assert.ok(poolSource.includes('isMature: facet.isMature'))
 assert.ok(
-  poolSource.includes('compactRandomArtPrompt(facet.title, facet.artPrompt)'),
+  poolSource.includes('facet.compactArtPrompt'),
 )
 assert.ok(
   poolSource.includes(

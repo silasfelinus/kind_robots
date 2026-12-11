@@ -4,9 +4,13 @@ import {
   COMPACT_ART_ENTITY_TYPES,
   COMPACT_ART_PROMPT_MAX,
   compactArtIdentityCandidate,
+  compactArtReferenceAllowance,
+  compactArtReferenceBudget,
+  compactArtReferenceClause,
   isCompactArtEntityType,
   normalizeCompactArtPrompt,
 } from '../compactArtPrompt'
+import { composeArtPromptWithFacets } from '../artFacetPrompt'
 
 assert.equal(normalizeCompactArtPrompt(null), null)
 assert.equal(normalizeCompactArtPrompt('  '), null)
@@ -73,3 +77,42 @@ assert.ok(editor.includes('useCompactArtPromptStore'))
 assert.ok(editor.includes("emit('saved', value)"))
 assert.ok(store.includes("method: 'PATCH'"))
 assert.ok(store.includes('!response.success'))
+
+assert.equal(
+  compactArtReferenceClause('Zuzu', 'silver fox, violet scarf', null),
+  'silver fox, violet scarf',
+)
+assert.equal(compactArtReferenceClause('Zuzu', null), 'Zuzu')
+assert.equal(compactArtReferenceClause('title', null, 'canonical'), 'canonical')
+assert.equal([...compactArtReferenceClause('🦊'.repeat(400), null)].length, 280)
+assert.equal(compactArtReferenceClause('abcdefgh', null, null, 3), 'abc')
+assert.equal(compactArtReferenceAllowance(240, 10), 22)
+assert.ok(compactArtReferenceBudget('comfy', 'sd15') < compactArtReferenceBudget('flux'))
+const basePrompt = 'A fox walks through a tavern'
+const facets = [
+  { id: 1, title: 'Bar', taxonomy: 'SETTING', artPrompt: 'never copy this long prompt', compactArtPrompt: 'moonlit tavern' },
+  { id: 2, title: 'Sloth', taxonomy: 'SPECIES', artPrompt: 'never copy this either', canonicalValue: 'sloth' },
+  { id: 3, title: 'Sloth duplicate', taxonomy: 'SPECIES', canonicalValue: 'SLOTH' },
+]
+assert.equal(
+  composeArtPromptWithFacets(basePrompt, facets),
+  'A fox walks through a tavern, Facet direction: sloth, moonlit tavern',
+)
+assert.ok(
+  composeArtPromptWithFacets(
+    basePrompt,
+    Array.from({ length: 50 }, (_, i) => ({
+      id: i,
+      title: String(i) + ' ' + 'x'.repeat(280),
+      taxonomy: 'OTHER',
+    })),
+  ).length <= basePrompt.length + 2 + compactArtReferenceBudget(),
+)
+const pools = readFileSync('server/utils/artRandomPools.ts', 'utf8')
+assert.ok(!pools.includes('artPrompt: true'))
+assert.ok(pools.includes('row.compactArtPrompt'))
+assert.ok(pools.includes('facet.compactArtPrompt'))
+const selection = readFileSync('server/utils/artFacetSelection.ts', 'utf8')
+assert.ok(selection.includes('compactArtPrompt: entry.compactArtPrompt'))
+const randomize = readFileSync('server/api/art/randomize.post.ts', 'utf8')
+assert.ok(randomize.includes('compactArtReferenceBudget(engine, checkpointFamily)'))

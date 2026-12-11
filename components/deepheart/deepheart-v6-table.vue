@@ -32,6 +32,9 @@
               : 'Trailing crew has first pick'
           }}
         </small>
+        <small v-if="board.own?.pursuitSupply" data-testid="dh-pursuit-supply">
+          · Catch-up supplies: +2 gold, +2 guard
+        </small>
       </h3>
       <div class="merchant-row">
         <button

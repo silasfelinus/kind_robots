@@ -25,6 +25,9 @@
 
 import { levelCurve } from '../curve'
 import { drawText, measureText } from '../font'
+import { drawPainted } from '../paintedArt'
+import { drawPaintedInBox, drawPaintedSprite } from '../paintedPixelSprite'
+import { PAINTED_ART } from '../butterflyJoust/paintedArt'
 import type { MusicLoop } from '../sound'
 import {
   INK,
@@ -3766,13 +3769,18 @@ class ButterflyJoust implements ArcadeGameInstance {
   }
 
   private renderSky(g: CanvasRenderingContext2D) {
+    const skies = PAINTED_ART.skies
+    const plate = (src: string, code: () => void) =>
+      drawPainted(g, src, 0, 0, W, H, code, { fit: 'cover' })
     switch (this.arena.style) {
       case 'meadow':
-        return paintMeadowSky(g, this.tick)
+        plate(skies.meadow, () => paintMeadowSky(g, this.tick))
+        return
       case 'heights':
         return paintHeightsSky(g, this.tick)
       case 'orchard':
-        return paintOrchardSky(g, this.tick)
+        plate(skies.orchard, () => paintOrchardSky(g, this.tick))
+        return
       case 'snowfield':
         return paintSnowSky(g, this.tick)
       case 'moon': {
@@ -3785,7 +3793,7 @@ class ButterflyJoust implements ArcadeGameInstance {
       case 'rainbow':
         return paintRainbowSky(g, this.tick)
       default:
-        return paintSunsetSky(g, this.tick)
+        plate(skies.sunset, () => paintSunsetSky(g, this.tick))
     }
   }
 
@@ -3952,7 +3960,13 @@ class ButterflyJoust implements ArcadeGameInstance {
         return
       }
       const mouthY = POND_Y - 2
-      drawFrog(g, x, POND_Y, 1, lookX + (x - f.x), true)
+      const leaping = drawPaintedInBox(g, PAINTED_ART.frog, {
+        x: x - 22,
+        y: POND_Y - 30,
+        w: 44,
+        h: 36,
+      })
+      if (!leaping) drawFrog(g, x, POND_Y, 1, lookX + (x - f.x), true)
       if (f.prey) {
         const body = this.preyBody(f.prey)
         const tx = x + wrapDx(f.x, body.x)
@@ -3998,16 +4012,22 @@ class ButterflyJoust implements ArcadeGameInstance {
     frames: Frames,
     alpha?: number,
     wingsBack = false,
+    painted?: string,
   ) {
     const up = wingsBack || flap > 4 || Math.floor(this.tick / 8) % 2 === 0
     if (alpha === undefined) this.renderShadow(g, x, y, ground)
-    drawSprite(
-      g,
-      up ? frames[0] : frames[1],
-      Math.round(x) - 16,
-      Math.round(y) - 17,
-      { anchor: 'topleft', flipX: facing < 0, alpha },
-    )
+    const frame = up ? frames[0] : frames[1]
+    const options = { anchor: 'topleft', flipX: facing < 0, alpha } as const
+    if (painted)
+      drawPaintedSprite(
+        g,
+        painted,
+        frame,
+        Math.round(x) - 16,
+        Math.round(y) - 17,
+        options,
+      )
+    else drawSprite(g, frame, Math.round(x) - 16, Math.round(y) - 17, options)
   }
 
   private renderPlayer(g: CanvasRenderingContext2D, r: Rider) {
@@ -4062,6 +4082,7 @@ class ButterflyJoust implements ArcadeGameInstance {
         frames,
         undefined,
         r.brace > 0,
+        r.seat === 0 ? PAINTED_ART.rider : undefined,
       )
       if (r.sneeze > 0) drawSneeze(g, x, r.y, this.tick)
       if (r.stuck > 0) drawIceBlock(g, x, r.y)
@@ -4165,6 +4186,7 @@ class ButterflyJoust implements ArcadeGameInstance {
       this.framesFor(r.kind, r),
       alpha,
       glider && Math.floor(this.tick / 30) % 2 === 0,
+      r.kind === 'drifter' ? PAINTED_ART.mothRider : undefined,
     )
   }
 
@@ -4202,9 +4224,14 @@ class ButterflyJoust implements ArcadeGameInstance {
     if (c.hatch < 120 || c.called) {
       glow(g, x, c.y, 13, warn ? RAMPS.gold[3] : RAMPS.leaf[3], 0.35)
     }
-    drawSprite(g, Math.abs(wiggle) > 0.35 ? sprites[1] : sprites[0], x, c.y, {
-      flipX: wiggle < 0,
-    })
+    drawPaintedSprite(
+      g,
+      PAINTED_ART.cocoon,
+      Math.abs(wiggle) > 0.35 ? sprites[1] : sprites[0],
+      x,
+      c.y,
+      { flipX: wiggle < 0 },
+    )
   }
 
   private renderStorm(g: CanvasRenderingContext2D, x: number) {

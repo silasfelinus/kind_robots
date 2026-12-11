@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { ASHEN_BLACK_ROOK_ART } from '../checkmateChaos/ashenRookArt'
 import path from 'node:path'
 import sharp from 'sharp'
 import { CHAOS_REQUIRED_ART_PATHS } from '../checkmateChaos/artPaths'
@@ -70,7 +72,22 @@ async function decode(asset: string, bytes: Buffer) {
   return { width, height }
 }
 
+async function verifyCorrectedRook() {
+  const bytes = Buffer.from(ASHEN_BLACK_ROOK_ART.split(',')[1]!, 'base64')
+  assert.equal(
+    createHash('sha256').update(bytes).digest('hex'),
+    '47b71632fd161503acdd5015d0de242b7ced3e33827407455ecded14e3b727e6',
+  )
+  const image = sharp(bytes, { failOn: 'error' })
+  const meta = await image.metadata()
+  assert.equal(meta.format, 'webp')
+  assert.deepEqual([meta.width, meta.height], [256, 512])
+  await image.raw().toBuffer()
+  console.log('Checkmate Chaos corrected Ashen rook decoded')
+}
+
 async function selfTest() {
+  await verifyCorrectedRook()
   const asset = CHAOS_REQUIRED_ART_PATHS[0]!
   const signed = '/api/art/image/1/thumbnail?exp=1&sig=test'
   assert.equal(trustedSource(signed, asset).origin, origin)

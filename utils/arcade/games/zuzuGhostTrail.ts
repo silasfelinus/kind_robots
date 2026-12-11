@@ -136,6 +136,11 @@ import {
   STAGE_MUSIC,
   type SfxName,
 } from '../ghostTrail/music'
+import {
+  ambienceAt,
+  ambienceFor,
+  type AmbienceBed,
+} from '../ghostTrail/ambience'
 import type { MusicLoop } from '../sound'
 import type {
   ArcadeGameInstance,
@@ -710,6 +715,19 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     else if (fallback) this.sound.play(fallback)
   }
 
+  /** The world's ambience bed under the score (a real game only; the attract demo plays silent). */
+  get ambience(): AmbienceBed | null {
+    return this.demo || this.over ? null : ambienceFor(this.act)
+  }
+
+  /** Start whatever the ambience bed plays on this tick of the act (it never draws on the rng). */
+  private playAmbience() {
+    const bed = this.ambience
+    if (!bed || !this.sound.playNotes) return
+    const notes = ambienceAt(bed, this.actTick)
+    if (notes.length) this.sound.playNotes(notes)
+  }
+
   /** The score for this moment: the world's theme, a boss's, the finale, or the ending. */
   get music(): MusicLoop | null {
     if (this.demo || this.over) return null
@@ -1049,6 +1067,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       if (warning && !this.tideWarned) this.sfx('tide')
       this.tideWarned = warning
     }
+    this.playAmbience()
     if (this.invuln > 0) this.invuln--
     if (this.throwCooldown > 0) this.throwCooldown--
     if (this.throwPose > 0) this.throwPose--
@@ -3483,15 +3502,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (b.id !== 'bull') return this.pilotBossRead(frame, b)
     const dx = b.x - this.x
     const dir = dx > 0 ? 1 : -1
-    // Vault the devil as it drifts in; jump anything charging (a committed jump, so take off early).
+    // Jump the Bull's charge (a committed jump, so take off early).
     const closing = Math.sign(b.vx) === -dir
-    const vault =
-      b.id === 'devil' && closing && Math.abs(dx) < 62 && Math.abs(dx) > 36
     const charging = b.mode === 'charge' && closing && Math.abs(dx) < 80
-    if (this.onGround && (charging || vault)) {
+    if (this.onGround && charging) {
       frame.pressed.up = true
-      if (vault && dir > 0) frame.held.right = true
-      if (vault && dir < 0) frame.held.left = true
       return frame
     }
     if (!this.onGround) return frame

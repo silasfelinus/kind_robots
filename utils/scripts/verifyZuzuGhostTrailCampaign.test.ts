@@ -12,8 +12,15 @@ import {
   ALL_MUSIC,
   BOSS_MUSIC,
   ENDING_MUSIC,
+  FINALE_MUSIC,
   STAGE_MUSIC,
 } from '../arcade/ghostTrail/music'
+import {
+  AMBIENCE_MAX_SECONDS,
+  AMBIENCE_MAX_VOL,
+  ambienceAt,
+  ambienceFor,
+} from '../arcade/ghostTrail/ambience'
 import {
   ACTS,
   RELIC_COUNT,
@@ -677,6 +684,89 @@ for (const loop of ALL_MUSIC) {
     hiScore: 0,
   }) as Run & { music: unknown }
   assert.equal(demo.music, null, 'the attract demo plays silent')
+}
+
+// The finale and the credits are written for moments no soundtrack scene covers, so the cabinet
+// plays them as written instead of the recorded boss and level-2 tracks.
+assert.equal(
+  FINALE_MUSIC.ownScore,
+  true,
+  'the Abbess finale keeps its own score',
+)
+assert.equal(ENDING_MUSIC.ownScore, true, 'the credits keep the ending theme')
+for (const loop of [BOSS_MUSIC, ...Object.values(STAGE_MUSIC)])
+  assert.ok(!loop.ownScore, 'scene music yields to its verified recording')
+
+// --- the ambience: every act has a quiet, deterministic bed under the score ---------------------
+for (const act of ACTS) {
+  const bed = ambienceFor(act)
+  assert.equal(bed.theme, act.theme)
+  assert.ok(bed.layers.length >= 2, `${act.id}: an ambience bed resolves`)
+  if (act.tide)
+    assert.ok(
+      bed.layers.some((l) => l.name === 'tide'),
+      `${act.id}: tide`,
+    )
+  if (act.hazards?.some((h) => h.kind === 'lightning'))
+    assert.ok(
+      bed.layers.some((l) => l.name === 'thunder'),
+      `${act.id}: thunder`,
+    )
+  for (const layer of bed.layers) {
+    assert.ok(layer.every > 0 && layer.notes.length > 0, layer.name)
+    for (const note of layer.notes.flat()) {
+      assert.ok(
+        (note.vol ?? 0.08) <= AMBIENCE_MAX_VOL,
+        `${layer.name} is quiet`,
+      )
+      assert.ok(
+        (note.at ?? 0) + note.dur <= AMBIENCE_MAX_SECONDS,
+        `${layer.name} rings out quickly`,
+      )
+      assert.ok(Number.isFinite(note.freq) && note.freq > 0)
+    }
+  }
+  // Something of the bed sounds every few seconds.
+  let silent = 0
+  let longest = 0
+  for (let t = 0; t < 60 * 60; t++) {
+    silent = ambienceAt(bed, t).length ? 0 : silent + 1
+    longest = Math.max(longest, silent)
+  }
+  assert.ok(longest <= 60 * 4, `${act.id}: the bed never drops out for long`)
+}
+{
+  // Played through playNotes in a real game; never in the demo, and never touching the rng.
+  const runWith = (playNotes?: (notes: unknown) => void) => {
+    const r = create({
+      rng: mulberry32(31),
+      sound: playNotes ? { play: () => {}, playNotes } : { play: () => {} },
+      demo: false,
+      hiScore: 0,
+    }) as Run & { ambience: unknown; score: number }
+    skipCard(r)
+    const go = emptyInput()
+    go.held.right = true
+    for (let t = 0; t < 900; t++) r.update(go)
+    return r
+  }
+  let heard = 0
+  const loud = runWith(() => heard++)
+  assert.ok(heard > 10, 'the ambience bed plays through playNotes')
+  assert.ok(loud.ambience, 'a real game has an ambience bed')
+  const quiet = runWith()
+  assert.deepEqual(
+    [quiet.x, quiet.y, quiet.score, quiet.lives],
+    [loud.x, loud.y, loud.score, loud.lives],
+    'the ambience never changes the run',
+  )
+  const demo = create({
+    rng: mulberry32(23),
+    sound: { play: () => {} },
+    demo: true,
+    hiScore: 0,
+  }) as Run & { ambience: unknown }
+  assert.equal(demo.ambience, null, 'the attract demo has no ambience')
 }
 
 // --- checkpoints are close together and every boss fight restarts at its gate ----------------------

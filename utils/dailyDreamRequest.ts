@@ -205,3 +205,23 @@ export function normalizeDailyDreamDraft(value: unknown) {
     isMature: body.isMature === true,
   }
 }
+
+export function effectiveDailyDreamFacetIds(
+  shared: readonly number[],
+  individual: readonly number[],
+): number[] {
+  return [...new Set([...shared, ...individual])]
+}
+
+export type DailyDreamReferenceCard = {
+  id: number
+  kind: DailyDreamReferenceKind
+  label: string
+  clause: string
+  imageUrl: string | null
+}
+
+export type DailyDreamReferencePage = {
+  items: DailyDreamReferenceCard[]
+  nextAfter: number | null
+}

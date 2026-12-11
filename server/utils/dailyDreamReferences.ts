@@ -9,7 +9,9 @@ import {
 import type {
   DailyDreamReference,
   DailyDreamReferenceKind,
+  DailyDreamReferencePage,
 } from '~/utils/dailyDreamRequest'
+import { compactArtReferenceClause } from '~/utils/compactArtPrompt'
 
 export type DailyDreamReferenceScope = {
   user: MaturityUser
@@ -111,5 +113,91 @@ export async function assertDailyDreamReferences(
         message: 'A selected catalog reference is unavailable.',
       })
     }
+  }
+}
+
+// The composer uses precisely the same owner visibility policy as draft save.
+// Non-public or mature image paths are deliberately not exposed by this list.
+const referenceCardSelect = {
+  id: true,
+  compactArtPrompt: true,
+  ArtImage: {
+    select: {
+      id: true,
+      isPublic: true,
+      isMature: true,
+      isActive: true,
+      fileType: true,
+    },
+  },
+} as const
+
+const REFERENCE_PAGE_SIZE = 24
+
+export async function listDailyDreamReferenceCards(
+  kind: DailyDreamReferenceKind,
+  scope: DailyDreamReferenceScope,
+  search: string,
+  after: number,
+): Promise<DailyDreamReferencePage> {
+  const where = {
+    ...(await dailyDreamReferenceWhere(kind, scope)),
+    id: { gt: after },
+  }
+  const args = {
+    orderBy: { id: 'asc' } as const,
+    take: REFERENCE_PAGE_SIZE + 1,
+  }
+  const named = {
+    ...args,
+    where: { ...where, name: { contains: search } },
+    select: { ...referenceCardSelect, name: true } as const,
+  }
+  const titled = {
+    ...args,
+    where: { ...where, title: { contains: search } },
+    select: { ...referenceCardSelect, title: true } as const,
+  }
+  const rows =
+    kind === 'character'
+      ? await prisma.character.findMany(named)
+      : kind === 'reward'
+        ? await prisma.reward.findMany(named)
+        : kind === 'bot'
+          ? await prisma.bot.findMany(named)
+          : kind === 'scenario'
+            ? await prisma.scenario.findMany(titled)
+            : kind === 'project'
+              ? await prisma.project.findMany(titled)
+              : await prisma.dream.findMany({
+                  ...titled,
+                  where: {
+                    ...titled.where,
+                    ...(kind === 'vibe' ? { dreamType: 'PITCH' } : {}),
+                    ...(kind === 'location' ? { dreamType: 'LOCATION' } : {}),
+                  },
+                })
+  const page = rows.slice(0, REFERENCE_PAGE_SIZE)
+  return {
+    items: page.map((row) => {
+      const label = 'name' in row ? row.name : row.title
+      const image = row.ArtImage
+      const imageUrl =
+        image?.isPublic === true &&
+        image.isMature === false &&
+        image.isActive === true &&
+        ['png', 'jpg', 'jpeg', 'webp'].includes(image.fileType.toLowerCase())
+          ? `/api/art/images/${image.id}/file`
+          : null
+      return {
+        id: row.id,
+        kind,
+        label,
+        clause: compactArtReferenceClause(label, row.compactArtPrompt),
+        imageUrl,
+      }
+    }),
+    nextAfter:
+      rows.length > REFERENCE_PAGE_SIZE ? (page.at(-1)?.id ?? null) : null,
   }
 }

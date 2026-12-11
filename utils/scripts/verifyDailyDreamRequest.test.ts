@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  effectiveDailyDreamFacetIds,
   normalizeDailyDreamDraft,
   normalizeDailyDreamInput,
   normalizeDailyDreamReferences,
@@ -126,3 +127,29 @@ assert.ok(studio.includes('No generation has been scheduled.'))
 assert.ok(studio.includes('epoch !== accountEpoch'))
 assert.ok(store.includes("method: existing ? 'PATCH' : 'POST'"))
 assert.ok(store.includes('!result.success'))
+
+assert.deepEqual(effectiveDailyDreamFacetIds([4, 7], [7, 2]), [4, 7, 2])
+assert.deepEqual(effectiveDailyDreamFacetIds([], []), [])
+assert.ok(studio.includes('v-model="sharedReferences"'))
+assert.ok(studio.includes('output.references = $event'))
+assert.ok(studio.includes('effectiveDailyDreamFacetIds('))
+assert.ok(studio.includes(':allow-artwork-request="false"'))
+assert.ok(studio.includes('remainingReferences'))
+const referenceRoute = readFileSync(
+  'server/api/daily-dream-studio/references.get.ts',
+  'utf8',
+)
+assert.ok(referenceRoute.includes('requireDailyDreamMember(event)'))
+assert.ok(referenceRoute.includes('private, no-store'))
+assert.ok(referenceRoute.includes('viewerShowsMature(auth.user)'))
+assert.ok(references.includes('await dailyDreamReferenceWhere(kind, scope)'))
+assert.ok(references.includes('image?.isPublic === true'))
+assert.ok(references.includes('image.isMature === false'))
+const referencePicker = readFileSync(
+  'components/dreams/daily-dream-reference-picker.vue',
+  'utf8',
+)
+assert.ok(referencePicker.includes('DAILY_DREAM_MAX_REFERENCES'))
+assert.ok(referencePicker.includes("mode: 'random'"))
+assert.ok(referencePicker.includes("mode: 'fixed'"))
+assert.ok(referencePicker.includes('epoch !== requestEpoch'))

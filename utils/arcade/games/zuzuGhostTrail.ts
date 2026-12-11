@@ -2664,8 +2664,77 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     return true
   }
 
+  /** Read the Marshal's tells; retain the acquired weapon and normal damage. */
+  private pilotMarshal(frame: InputFrame, boss: Boss): InputFrame {
+    const held = frame.held
+    const distance = Math.abs(boss.x - this.x)
+    const direction = Math.sign(boss.x - this.x) || this.facing
+    const reach = {
+      kunai: 135,
+      shuriken: 105,
+      kasa: 85,
+      lantern: 48,
+      katana: 26,
+    }[this.weapon]
+    const move = (dir: number) => {
+      held.left = dir < 0
+      held.right = dir > 0
+    }
+    const canShoot = this.throwCooldown === 0
+    if (!this.onGround) {
+      // Throw while jumping only when the attack can still meet his body.
+      if (
+        canShoot &&
+        this.facing === direction &&
+        distance < reach &&
+        this.y > boss.y - 32 &&
+        boss.mode !== 'cover'
+      )
+        frame.pressed.a = true
+      return frame
+    }
+
+    // Clear the summoned deputies instead of letting them repeatedly shoot
+    // into Zuzu's back during the reload window.
+    const deputy = this.foes
+      .filter((foe) => foe.kind === 'gunslinger' && Math.abs(foe.x - this.x) < 115)
+      .sort((a, b) => Math.abs(a.x - this.x) - Math.abs(b.x - this.x))[0]
+    if (this.dodgeBolts(frame) || this.hopIncoming(frame)) return frame
+    if (deputy) {
+      const dx = deputy.x - this.x
+      const dir = Math.sign(dx) || this.facing
+      if (dir !== this.facing || Math.abs(dx) > reach) move(dir)
+      if (canShoot && Math.abs(dx) <= reach) frame.pressed.a = true
+      return frame
+    }
+
+    // The low volley is best jumped near its first arrival. Do not jump the
+    // high tell. The actual bolt policy above handles late shots.
+    if (boss.mode === 'volley' && boss.n[1] === 0 && distance < 75) {
+      frame.pressed.up = true
+      if (distance < 38 && this.weapon !== 'katana') move(-direction)
+      return frame
+    }
+    if (boss.mode === 'cover') {
+      // No damage is possible here. Establish a safe firing position.
+      if (distance > reach) move(direction)
+      else if (distance < 38 && this.weapon !== 'katana') move(-direction)
+      return frame
+    }
+    if (this.facing !== direction || distance > reach) move(direction)
+    else if (distance < 32 && this.weapon !== 'katana') move(-direction)
+    if (
+      canShoot &&
+      distance <= reach &&
+      (!held.left && !held.right || this.facing === direction)
+    )
+      frame.pressed.a = true
+    return frame
+  }
+
   private pilotBoss(frame: InputFrame): InputFrame {
     const b = this.boss!
+    if (b.id === 'marshal') return this.pilotMarshal(frame, b)
     const dx = b.x - this.x
     const dir = dx > 0 ? 1 : -1
     // Vault the devil as it drifts in; jump anything charging (a committed jump, so take off early).

@@ -21,7 +21,8 @@ type Pilot = {
   y: number
   checkpoint: number
   card: { kind: string; then: string; age: number } | null
-  boss: { hp: number } | null
+  boss: { hp: number; mode: string } | null
+  weapon: string
   won: boolean
   over: boolean
   lives: number
@@ -55,6 +56,9 @@ function attempt(seed: number, onlyIndex?: number) {
   let lastProgress = 0
   let frontier = game.x
   let fingerprint = ''
+  let lowestBossHp = Infinity
+  let bossAct = ''
+  let deathsAtLastBossProgress = 0
   let outcome = 'time-limit'
   while (elapsed < maxTicks) {
     if (game.over) {
@@ -83,6 +87,20 @@ function attempt(seed: number, onlyIndex?: number) {
       outcome = 'cleared'
       break
     }
+    // A boss respawn is not progress. Track its lifetime low-water mark.
+    if (bossAct !== game.act.id) {
+      bossAct = game.act.id
+      lowestBossHp = Infinity
+      deathsAtLastBossProgress = game.road.deaths
+    }
+    if (game.boss && game.boss.hp < lowestBossHp) {
+      lowestBossHp = game.boss.hp
+      deathsAtLastBossProgress = game.road.deaths
+    }
+    if (game.road.deaths - deathsAtLastBossProgress >= 12 && game.act.boss) {
+      outcome = 'retry-limit'
+      break
+    }
     // Progress includes boss damage, defeated foes, keys and checkpoints.
     // A stalled pilot is not evidence that a human cannot clear the level.
     const marker = [
@@ -90,7 +108,7 @@ function attempt(seed: number, onlyIndex?: number) {
       game.checkpoint,
       game.foundSecrets.size,
       game.defeated.size,
-      game.boss?.hp ?? '-',
+      lowestBossHp,
       game.road.done.length,
     ].join(':')
     if (marker !== fingerprint) {
@@ -120,6 +138,9 @@ function attempt(seed: number, onlyIndex?: number) {
       y: Math.round(game.y),
       checkpoint: game.checkpoint,
       bossHp: game.boss?.hp ?? null,
+      bossMode: game.boss?.mode ?? null,
+      weapon: game.weapon,
+      bestBossHp: Number.isFinite(lowestBossHp) ? lowestBossHp : null,
       relics: game.foundSecrets.size,
       relicIds: [...game.foundSecrets].sort(),
     },

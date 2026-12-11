@@ -42,3 +42,15 @@ not exact token counts. The user's base text and LoRA triggers remain intact.
 Existing ACL, maturity, ID and random pick provenance are retained.
 The fixed picker currently covers Facets; a fixed non-Facet object selector
 and its server-authorized provenance are still required by t-003.
+
+The batch planner accepts explicit fixed object tokens such as
+`{object:character:123}` alongside `{object:scenario}`. An exact catalog
+ID is queried rather than sampled from the first 1,000 rows. The fixed object
+is repeated across variants; the random object still varies. A missing,
+inactive, malformed or unavailable fixed reference fails the entire plan.
+This initial fixed-reference path deliberately accepts only public,
+non-mature records, even for an admin, because enqueue-time provenance and
+privacy enforcement are not yet implemented. The existing occurrence budget
+also covers fixed tokens. The server plan returns the selected source ID,
+not just the expanded text. A graphical picker, durable enqueue provenance,
+private/mature reference support and a combined fixed-Facet budget remain.

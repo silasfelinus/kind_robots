@@ -70,7 +70,8 @@ export async function enqueueLanguageModel(value: unknown, userId: number) {
             if (existing.status === 'DONE') {
               throw createError({
                 statusCode: 409,
-                message: 'Completed download has no matching Resource. Clear its history before requesting verification again.',
+                message:
+                  'Completed download has no matching Resource. Clear its history before requesting verification again.',
               })
             }
             return {
@@ -87,7 +88,8 @@ export async function enqueueLanguageModel(value: unknown, userId: number) {
               status: 'PENDING',
               resourceType: 'LANGUAGE_MODEL',
               source: manifest.kind === 'ollama' ? 'OLLAMA' : 'HUGGINGFACE',
-              label: manifest.kind === 'ollama' ? manifest.tag : manifest.filename,
+              label:
+                manifest.kind === 'ollama' ? manifest.tag : manifest.filename,
               fileName: manifest.kind === 'gguf' ? manifest.filename : null,
               languageModelKey: key,
               languageModelManifest: serialized,

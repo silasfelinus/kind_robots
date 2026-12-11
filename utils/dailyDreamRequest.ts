@@ -8,6 +8,25 @@ export const DAILY_DREAM_OUTPUT_KINDS = [
 
 export const DAILY_DREAM_MAX_OUTPUTS = 12
 export const DAILY_DREAM_MAX_FACETS = 50
+export const DAILY_DREAM_MAX_REFERENCES = 12
+export const DAILY_DREAM_MAX_TOTAL_REFERENCES = 48
+export const DAILY_DREAM_REFERENCE_KINDS = [
+  'dream',
+  'vibe',
+  'location',
+  'character',
+  'reward',
+  'scenario',
+  'bot',
+  'project',
+] as const
+
+export type DailyDreamReferenceKind =
+  (typeof DAILY_DREAM_REFERENCE_KINDS)[number]
+
+export type DailyDreamReference =
+  | { mode: 'fixed'; kind: DailyDreamReferenceKind; id: number }
+  | { mode: 'random'; kind: DailyDreamReferenceKind }
 export type DailyDreamOutputKind = (typeof DAILY_DREAM_OUTPUT_KINDS)[number]
 
 export type DailyDreamOutputInput = {
@@ -15,6 +34,7 @@ export type DailyDreamOutputInput = {
   kind: DailyDreamOutputKind
   direction: string
   facetIds: number[]
+  references?: DailyDreamReference[]
 }
 
 export type DailyDreamRequestInput = {
@@ -23,6 +43,7 @@ export type DailyDreamRequestInput = {
   pitchCount: number
   sharedDirection: string
   sharedFacetIds: number[]
+  sharedReferences?: DailyDreamReference[]
   outputs: DailyDreamOutputInput[]
 }
 
@@ -66,6 +87,42 @@ function facetIds(value: unknown): number[] {
   return [...new Set(value as number[])].sort((a, b) => a - b)
 }
 
+export function normalizeDailyDreamReferences(
+  value: unknown,
+): DailyDreamReference[] {
+  if (value === undefined) return []
+  if (!Array.isArray(value) || value.length > DAILY_DREAM_MAX_REFERENCES) {
+    throw new Error('Too many catalog references.')
+  }
+  const unique = new Map<string, DailyDreamReference>()
+  for (const raw of value) {
+    const reference = record(raw)
+    const kind = DAILY_DREAM_REFERENCE_KINDS.find(
+      (kind) => kind === reference.kind,
+    )
+    if (!kind) throw new Error('Unsupported catalog reference kind.')
+    if (reference.mode === 'fixed') {
+      onlyKeys(reference, ['mode', 'kind', 'id'])
+      const id = reference.id
+      if (
+        typeof id !== 'number' ||
+        !Number.isInteger(id) ||
+        id < 1 ||
+        id > 2147483647
+      ) {
+        throw new Error('Invalid fixed catalog reference ID.')
+      }
+      unique.set(`fixed:${kind}:${id}`, { mode: 'fixed', kind, id })
+    } else if (reference.mode === 'random') {
+      onlyKeys(reference, ['mode', 'kind'])
+      unique.set(`random:${kind}`, { mode: 'random', kind })
+    } else {
+      throw new Error('Choose fixed or random catalog references.')
+    }
+  }
+  return [...unique.values()]
+}
+
 export function normalizeDailyDreamInput(
   value: unknown,
 ): DailyDreamRequestInput {
@@ -76,6 +133,7 @@ export function normalizeDailyDreamInput(
     'pitchCount',
     'sharedDirection',
     'sharedFacetIds',
+    'sharedReferences',
     'outputs',
   ])
   if (input.version !== 1) throw new Error('Unsupported input version.')
@@ -101,7 +159,7 @@ export function normalizeDailyDreamInput(
   const used = new Set<string>()
   const outputs = input.outputs.map((raw): DailyDreamOutputInput => {
     const output = record(raw)
-    onlyKeys(output, ['key', 'kind', 'direction', 'facetIds'])
+    onlyKeys(output, ['key', 'kind', 'direction', 'facetIds', 'references'])
     const key = dailyDreamKey(output.key)
     if (used.has(key)) throw new Error('Duplicate output key.')
     used.add(key)
@@ -112,14 +170,23 @@ export function normalizeDailyDreamInput(
       kind,
       direction: direction(output.direction),
       facetIds: facetIds(output.facetIds),
+      references: normalizeDailyDreamReferences(output.references),
     }
   })
+  const sharedReferences = normalizeDailyDreamReferences(input.sharedReferences)
+  const totalReferences =
+    sharedReferences.length +
+    outputs.reduce((sum, output) => sum + (output.references?.length ?? 0), 0)
+  if (totalReferences > DAILY_DREAM_MAX_TOTAL_REFERENCES) {
+    throw new Error('Too many catalog references across outputs.')
+  }
   return {
     version: 1,
     provider: input.provider,
     pitchCount,
     sharedDirection: direction(input.sharedDirection),
     sharedFacetIds: facetIds(input.sharedFacetIds),
+    sharedReferences,
     outputs,
   }
 }

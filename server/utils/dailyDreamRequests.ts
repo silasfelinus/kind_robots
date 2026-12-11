@@ -3,6 +3,7 @@ import { requireHumanApiUser } from './authGuard'
 import { userHasRole } from './authUser'
 import { viewerShowsMature } from './contentAccess'
 import { loadFacetCatalogEntries } from './facetCatalog'
+import { assertDailyDreamReferences } from './dailyDreamReferences'
 import { normalizeDailyDreamDraft } from '~/utils/dailyDreamRequest'
 
 export async function requireDailyDreamMember(event: H3Event) {
@@ -48,7 +49,11 @@ export async function resolveDailyDreamDraft(
       isAdmin: auth.isAdmin,
       includeMature: draft.isMature && viewerShowsMature(auth.user),
     })
-    const eligible = new Set(entries.map((entry) => entry.id))
+    const eligible = new Set(
+      entries
+        .filter((entry) => !draft.isPublic || entry.isPublic)
+        .map((entry) => entry.id),
+    )
     if (facetIds.some((id) => !eligible.has(id))) {
       throw createError({
         statusCode: 400,
@@ -56,6 +61,18 @@ export async function resolveDailyDreamDraft(
       })
     }
   }
+  await assertDailyDreamReferences(
+    [
+      ...(draft.input.sharedReferences ?? []),
+      ...draft.input.outputs.flatMap((output) => output.references ?? []),
+    ],
+    {
+      user: auth.user,
+      isAdmin: auth.isAdmin,
+      isPublic: draft.isPublic,
+      isMature: draft.isMature && viewerShowsMature(auth.user),
+    },
+  )
   return draft
 }
 

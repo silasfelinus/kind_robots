@@ -134,6 +134,9 @@
             label="Shared Facets"
             compact
           />
+          <p v-if="sharedReferences.length" class="text-sm opacity-70">
+            {{ sharedReferences.length }} saved shared catalog references.
+          </p>
           <div class="flex flex-wrap gap-2" aria-label="Add output resources">
             <button
               v-for="kind in resourceKinds"
@@ -194,6 +197,9 @@
                   :label="output.kind + ' Facets'"
                   compact
                 />
+                <p v-if="output.references?.length" class="text-sm opacity-70">
+                  {{ output.references.length }} saved catalog references.
+                </p>
               </div>
             </article>
           </div>
@@ -467,6 +473,7 @@ import {
   DAILY_DREAM_OUTPUT_KINDS,
   type DailyDreamOutputInput,
   type DailyDreamOutputKind,
+  type DailyDreamReference,
 } from '@/utils/dailyDreamRequest'
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
 
@@ -519,6 +526,7 @@ const outputs = ref<DailyDreamOutputInput[]>([
 ])
 const sharedDirection = ref('')
 const sharedFacetIds = ref<number[]>([])
+const sharedReferences = ref<DailyDreamReference[]>([])
 const provider = ref<'agent' | 'local'>('agent')
 const pitchCount = ref(3)
 const visibility = ref('private')
@@ -574,6 +582,7 @@ function resetDraft() {
   ]
   sharedDirection.value = ''
   sharedFacetIds.value = []
+  sharedReferences.value = []
   provider.value = 'agent'
   pitchCount.value = 3
   visibility.value = 'private'
@@ -597,9 +606,11 @@ function openDraft(draft: DailyDreamDraft) {
   outputs.value = draft.input.outputs.map((output) => ({
     ...output,
     facetIds: [...output.facetIds],
+    references: [...(output.references ?? [])],
   }))
   sharedDirection.value = draft.input.sharedDirection
   sharedFacetIds.value = [...draft.input.sharedFacetIds]
+  sharedReferences.value = [...(draft.input.sharedReferences ?? [])]
   provider.value = draft.input.provider
   pitchCount.value = draft.input.pitchCount
   visibility.value = draft.isPublic ? 'public' : 'private'
@@ -628,6 +639,7 @@ async function saveDraft() {
           pitchCount: pitchCount.value,
           sharedDirection: sharedDirection.value,
           sharedFacetIds: sharedFacetIds.value,
+          sharedReferences: sharedReferences.value,
           outputs: outputs.value,
         },
         isPublic: visibility.value === 'public',

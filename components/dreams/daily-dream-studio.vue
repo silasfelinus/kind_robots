@@ -107,7 +107,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-serif text-2xl font-black">Compose a dream</h2>
-              <p class="text-sm opacity-70">{{ editing ? 'Saved draft · revision ' + editing.revision : 'New draft · not scheduled' }}</p>
+              <p class="text-sm opacity-70">
+                {{
+                  editing
+                    ? 'Saved draft · revision ' + editing.revision
+                    : 'New draft · not scheduled'
+                }}
+              </p>
             </div>
             <span class="badge badge-outline"
               >{{ outputs.length }} outputs</span
@@ -134,7 +140,7 @@
               :key="kind"
               type="button"
               class="btn btn-outline btn-sm"
-               :disabled="outputs.length >= DAILY_DREAM_MAX_OUTPUTS || busy"
+              :disabled="outputs.length >= DAILY_DREAM_MAX_OUTPUTS || busy"
               @click="addOutput(kind)"
             >
               + {{ kind }}
@@ -266,41 +272,104 @@
               </button>
             </div>
           </div>
-          <p role="status" class="text-sm" :class="requestError ? 'text-error' : 'text-base-content/70'">
-            {{ requestMessage || 'Save a draft now; generation scheduling is not yet connected.' }}
+          <p
+            role="status"
+            class="text-sm"
+            :class="requestError ? 'text-error' : 'text-base-content/70'"
+          >
+            {{
+              requestMessage ||
+              'Save a draft now; generation scheduling is not yet connected.'
+            }}
           </p>
         </section>
         <section v-else-if="view === 'upcoming'" class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-serif text-2xl font-black">My creative requests</h2>
-              <p class="text-sm opacity-70">Saved drafts, not scheduled jobs.</p>
+              <h2 class="font-serif text-2xl font-black">
+                My creative requests
+              </h2>
+              <p class="text-sm opacity-70">
+                Saved drafts, not scheduled jobs.
+              </p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" :disabled="busy" @click="newDraft">
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              :disabled="busy"
+              @click="newDraft"
+            >
               New draft
             </button>
-            <button type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="loadDrafts()">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              :disabled="busy"
+              @click="loadDrafts()"
+            >
               Refresh
             </button>
           </div>
-          <p v-if="requestMessage" role="status" class="text-sm" :class="requestError ? 'text-error' : ''">
+          <p
+            v-if="requestMessage"
+            role="status"
+            class="text-sm"
+            :class="requestError ? 'text-error' : ''"
+          >
             {{ requestMessage }}
           </p>
-          <p v-if="!busy && !drafts.length" class="text-sm opacity-70">No saved drafts yet.</p>
-          <article v-for="draft in drafts" :key="draft.id" class="rounded-xl border border-base-300 bg-base-200 p-3">
+          <p v-if="!busy && !drafts.length" class="text-sm opacity-70">
+            No saved drafts yet.
+          </p>
+          <article
+            v-for="draft in drafts"
+            :key="draft.id"
+            class="rounded-xl border border-base-300 bg-base-200 p-3"
+          >
             <div class="flex flex-wrap items-center gap-2">
               <span class="badge badge-outline">{{ draft.status }}</span>
-              <span class="text-xs">{{ draft.isPublic ? 'Public intent' : 'Private' }} · {{ draft.input.provider }}</span>
-              <span v-if="draft.isMature" class="badge badge-warning">Mature</span>
+              <span class="text-xs"
+                >{{ draft.isPublic ? 'Public intent' : 'Private' }} ·
+                {{ draft.input.provider }}</span
+              >
+              <span v-if="draft.isMature" class="badge badge-warning"
+                >Mature</span
+              >
             </div>
-            <p class="mt-2 font-semibold">{{ draft.input.outputs.map((output) => output.kind).join(' · ') }}</p>
-            <p v-if="draft.input.sharedDirection" class="line-clamp-2 text-sm">{{ draft.input.sharedDirection }}</p>
+            <p class="mt-2 font-semibold">
+              {{ draft.input.outputs.map((output) => output.kind).join(' · ') }}
+            </p>
+            <p v-if="draft.input.sharedDirection" class="line-clamp-2 text-sm">
+              {{ draft.input.sharedDirection }}
+            </p>
             <div v-if="draft.status === 'DRAFT'" class="mt-2 flex gap-2">
-              <button type="button" class="btn btn-primary btn-xs" :disabled="busy" @click="openDraft(draft)">Edit</button>
-              <button type="button" class="btn btn-ghost btn-xs" :disabled="busy" @click="cancelDraft(draft)">Cancel draft</button>
+              <button
+                type="button"
+                class="btn btn-primary btn-xs"
+                :disabled="busy"
+                @click="openDraft(draft)"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs"
+                :disabled="busy"
+                @click="cancelDraft(draft)"
+              >
+                Cancel draft
+              </button>
             </div>
           </article>
-          <button v-if="nextBefore" type="button" class="btn btn-outline btn-sm" :disabled="busy" @click="loadDrafts(nextBefore)">Load older drafts</button>
+          <button
+            v-if="nextBefore"
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="busy"
+            @click="loadDrafts(nextBefore)"
+          >
+            Load older drafts
+          </button>
         </section>
         <section v-else-if="view === 'art-sets'" class="space-y-4">
           <h2 class="font-serif text-2xl font-black">Art Sets</h2>
@@ -505,7 +574,9 @@ function resetDraft() {
   requestKey = ''
   editing.value = null
   nextId = 1
-  outputs.value = [{ key: 'output-1', kind: 'Dream Vibe', direction: '', facetIds: [] }]
+  outputs.value = [
+    { key: 'output-1', kind: 'Dream Vibe', direction: '', facetIds: [] },
+  ]
   sharedDirection.value = ''
   sharedFacetIds.value = []
   provider.value = 'agent'
@@ -520,11 +591,18 @@ function newDraft() {
   view.value = 'compose'
 }
 function openDraft(draft: DailyDreamDraft) {
-  if (draft.userId !== userStore.userId || (draft.isMature && !userStore.showMature)) return
+  if (
+    draft.userId !== userStore.userId ||
+    (draft.isMature && !userStore.showMature)
+  )
+    return
   resetDraft()
   editing.value = draft
   requestKey = draft.requestKey
-  outputs.value = draft.input.outputs.map((output) => ({ ...output, facetIds: [...output.facetIds] }))
+  outputs.value = draft.input.outputs.map((output) => ({
+    ...output,
+    facetIds: [...output.facetIds],
+  }))
   sharedDirection.value = draft.input.sharedDirection
   sharedFacetIds.value = [...draft.input.sharedFacetIds]
   provider.value = draft.input.provider
@@ -535,7 +613,8 @@ function openDraft(draft: DailyDreamDraft) {
 }
 function failure(error: unknown) {
   requestError.value = true
-  requestMessage.value = error instanceof Error ? error.message : 'Request failed.'
+  requestMessage.value =
+    error instanceof Error ? error.message : 'Request failed.'
 }
 async function saveDraft() {
   if (busy.value || !canCreate.value || !outputs.value.length) return
@@ -580,7 +659,11 @@ async function loadDrafts(before?: number) {
   try {
     const page = await requests.list(before)
     if (epoch !== accountEpoch) return
-    const items = page.items.filter((draft) => draft.userId === userStore.userId && (!draft.isMature || userStore.showMature))
+    const items = page.items.filter(
+      (draft) =>
+        draft.userId === userStore.userId &&
+        (!draft.isMature || userStore.showMature),
+    )
     drafts.value = before ? [...drafts.value, ...items] : items
     nextBefore.value = page.nextBefore
   } catch (error) {
@@ -597,8 +680,15 @@ async function cancelDraft(draft: DailyDreamDraft) {
   requestMessage.value = ''
   try {
     const result = await requests.cancel(draft)
-    if (epoch !== accountEpoch || result.userId !== userStore.userId || (result.isMature && !userStore.showMature)) return
-    drafts.value = drafts.value.map((item) => item.id === result.id ? result : item)
+    if (
+      epoch !== accountEpoch ||
+      result.userId !== userStore.userId ||
+      (result.isMature && !userStore.showMature)
+    )
+      return
+    drafts.value = drafts.value.map((item) =>
+      item.id === result.id ? result : item,
+    )
     if (editing.value?.id === result.id) resetDraft()
     requestMessage.value = 'Draft cancelled.'
   } catch (error) {

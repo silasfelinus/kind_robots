@@ -21,7 +21,9 @@ function object(value: unknown): Record<string, unknown> {
 export function parseWorkOrders(body: unknown) {
   const value = object(body)
   if (
-    Object.keys(value).some((key) => !['requestId', 'orders', 'confirmed'].includes(key)) ||
+    Object.keys(value).some(
+      (key) => !['requestId', 'orders', 'confirmed'].includes(key),
+    ) ||
     typeof value.requestId !== 'string' ||
     !UUID.test(value.requestId) ||
     value.confirmed !== true ||
@@ -29,20 +31,43 @@ export function parseWorkOrders(body: unknown) {
     value.orders.length < 1 ||
     value.orders.length > MAX_ORDERS
   )
-    throw new Error('Review and confirm one to five agent work orders with a request ID.')
+    throw new Error(
+      'Review and confirm one to five agent work orders with a request ID.',
+    )
   const orders = value.orders.map((raw): WorkOrder => {
     const order = object(raw)
-    if (Object.keys(order).some((key) => !['title', 'description', 'priority', 'projectId'].includes(key)))
+    if (
+      Object.keys(order).some(
+        (key) =>
+          !['title', 'description', 'priority', 'projectId'].includes(key),
+      )
+    )
       throw new Error('Unsupported work order field.')
     const title = typeof order.title === 'string' ? order.title.trim() : ''
-    const description = typeof order.description === 'string' ? order.description.trim() : ''
+    const description =
+      typeof order.description === 'string' ? order.description.trim() : ''
     const priority = order.priority ?? 'NORMAL'
     const projectId = order.projectId ?? null
-    if (!title || title.length > 512 || !description || description.length > 4000 ||
-        !priorities.includes(priority as Priority) ||
-        (projectId !== null && (typeof projectId !== 'number' || !Number.isSafeInteger(projectId) || projectId <= 0)))
-      throw new Error('Each work order needs a title, actionable description, valid priority and optional project.')
-    return { title, description, priority: priority as Priority, projectId: projectId as number | null }
+    if (
+      !title ||
+      title.length > 512 ||
+      !description ||
+      description.length > 4000 ||
+      !priorities.includes(priority as Priority) ||
+      (projectId !== null &&
+        (typeof projectId !== 'number' ||
+          !Number.isSafeInteger(projectId) ||
+          projectId <= 0))
+    )
+      throw new Error(
+        'Each work order needs a title, actionable description, valid priority and optional project.',
+      )
+    return {
+      title,
+      description,
+      priority: priority as Priority,
+      projectId: projectId as number | null,
+    }
   })
   return { requestId: value.requestId.toLowerCase(), orders }
 }

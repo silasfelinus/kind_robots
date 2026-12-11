@@ -21,7 +21,11 @@ export default defineEventHandler(async (event) => {
       select: { id: true },
     })
     if (dispatch) {
-      throw createError({ statusCode: 409, message: 'Archive this agent work order to retain its dispatch receipt.' })
+      throw createError({
+        statusCode: 409,
+        message:
+          'Archive this agent work order to retain its dispatch receipt.',
+      })
     }
     const result = await prisma.$executeRaw`
       DELETE FROM \`Todo\` WHERE id = ${id} AND userId = ${userId} AND serendipityRequestKey IS NULL

@@ -8,16 +8,31 @@ export default defineEventHandler(async (event) => {
   try {
     const auth = await requireApiUser(event)
     if (auth.kind !== 'jwt' || !auth.isAdmin)
-      throw createError({ statusCode: 403, message: 'Administrator Worker session required.' })
+      throw createError({
+        statusCode: 403,
+        message: 'Administrator Worker session required.',
+      })
     const groups = await Promise.all(
-      (['HIGH', 'NORMAL', 'LOW'] as const).map(priority =>
+      (['HIGH', 'NORMAL', 'LOW'] as const).map((priority) =>
         prisma.todo.findMany({
           where: {
-            status: 'OPEN', category: 'AGENT', priority,
+            status: 'OPEN',
+            category: 'AGENT',
+            priority,
             serendipityRequestKey: { startsWith: 'serendipity:' },
           },
-          select: { id: true, userId: true, title: true, description: true, priority: true, status: true, projectId: true, createdAt: true },
-          orderBy: { id: 'desc' }, take: 100,
+          select: {
+            id: true,
+            userId: true,
+            title: true,
+            description: true,
+            priority: true,
+            status: true,
+            projectId: true,
+            createdAt: true,
+          },
+          orderBy: { id: 'desc' },
+          take: 100,
         }),
       ),
     )
@@ -25,6 +40,10 @@ export default defineEventHandler(async (event) => {
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500
-    return { success: false, message: 'Worker dispatch queue unavailable.', statusCode: event.node.res.statusCode }
+    return {
+      success: false,
+      message: 'Worker dispatch queue unavailable.',
+      statusCode: event.node.res.statusCode,
+    }
   }
 })

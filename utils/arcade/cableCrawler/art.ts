@@ -721,14 +721,16 @@ export function paintBoard(
   k: CanvasRenderingContext2D,
   walls: readonly boolean[],
   look: ComponentLook,
+  /** A painted floor is already on `k` (kr-arcade t-192): keep it, paint only shadows and walls. */
+  paintedFloor = false,
 ) {
   const ramp = look.wall
   const isWall = (x: number, y: number) =>
     x < 0 || y < 0 || x >= COLS || y >= ROWS || walls[cellKey(x, y)] === true
-  bandedGradient(k, 0, 0, BOARD_W, BOARD_H, look.floor, 4)
+  if (!paintedFloor) bandedGradient(k, 0, 0, BOARD_W, BOARD_H, look.floor, 4)
   const pad = mix(look.trace, look.floor[1], 0.3)
 
-  for (let y = 0; y < ROWS; y++)
+  for (let y = 0; y < ROWS && !paintedFloor; y++)
     for (let x = 0; x < COLS; x++) {
       if (isWall(x, y)) continue
       const cx = x * TILE + TILE / 2

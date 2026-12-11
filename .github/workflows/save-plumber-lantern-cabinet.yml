@@ -8,6 +8,7 @@ on:
       - 'utils/scripts/fetchPlumberLanternOriginals.mjs'
       - 'utils/scripts/fetchPinnedArtFile.mjs'
       - 'utils/scripts/verifyPinnedArtFile.test.mjs'
+      - 'utils/scripts/verifyPlumberLanternInstalled.ts'
   push:
     branches: [main]
     paths:
@@ -16,6 +17,7 @@ on:
       - 'utils/scripts/fetchPlumberLanternOriginals.mjs'
       - 'utils/scripts/fetchPinnedArtFile.mjs'
       - 'utils/scripts/verifyPinnedArtFile.test.mjs'
+      - 'utils/scripts/verifyPlumberLanternInstalled.ts'
   workflow_dispatch:
 
 permissions:
@@ -56,4 +58,15 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           PLUMBER_LANTERN_ORIGINALS: ${{ runner.temp }}/lantern-originals
+        run: node utils/scripts/verifyPlumberLanternCabinet.browser.test.mjs
+      - name: Verify installed media against pinned delivery receipts (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_LANTERN_INSTALLED: ${{ runner.temp }}/lantern-installed
+        run: npx tsx utils/scripts/verifyPlumberLanternInstalled.ts
+      - name: Verify installed art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_LANTERN_ORIGINALS: ${{ runner.temp }}/lantern-installed
         run: node utils/scripts/verifyPlumberLanternCabinet.browser.test.mjs

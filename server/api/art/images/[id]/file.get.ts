@@ -13,6 +13,7 @@ import { errorHandler } from '~/server/utils/error'
 import { matureHiddenFrom } from '~/server/utils/artImageAccess'
 import { isMaturityRestricted } from '~/server/utils/contentAccess'
 import { isPublishedSpaceCouchArt } from '~/server/utils/spaceCouchPublishedArt'
+import { isPublishedSuperfamousArt } from '~/server/utils/superfamousPublishedArt'
 import { validateApiKey } from '~/server/utils/validateKey'
 import { userIsAdmin } from '../../../../utils/authUser'
 
@@ -62,7 +63,9 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: 'Art image not found.' })
     }
 
-    const publishedGameArt = await isPublishedSpaceCouchArt(image)
+    const publishedGameArt =
+      isPublishedSuperfamousArt(image) ||
+      (await isPublishedSpaceCouchArt(image))
     let mayView =
       publishedGameArt || (image.isPublic === true && image.isMature !== true)
     if (!mayView && getHeader(event, 'authorization')?.startsWith('Bearer ')) {

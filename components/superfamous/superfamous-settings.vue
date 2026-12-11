@@ -59,6 +59,29 @@
           </div>
         </div>
         <div class="flex flex-col gap-1 text-sm font-bold">
+          Comic reading pace
+          <div class="join">
+            <button
+              v-for="pace in paces"
+              :key="pace"
+              type="button"
+              class="btn join-item btn-sm flex-1 capitalize"
+              :class="
+                store.settings.readingPace === pace
+                  ? 'btn-primary'
+                  : 'btn-ghost'
+              "
+              :aria-pressed="store.settings.readingPace === pace"
+              @click="store.saveSettings({ readingPace: pace })"
+            >
+              {{ pace }}
+            </button>
+          </div>
+          <p class="text-xs opacity-75">
+            Changes comic panel reveals only, never turn deadlines.
+          </p>
+        </div>
+        <div class="flex flex-col gap-1 text-sm font-bold">
           Table skin
           <div class="join">
             <button
@@ -110,6 +133,7 @@
       </div>
     </div>
 
+    <game-header-pin game-route="/play/superfamous" />
     <kr-save-panel game="superfamous" />
     <p v-if="store.storageWarning" class="text-xs text-warning" role="status">
       {{ store.storageWarning }}
@@ -143,6 +167,7 @@
 <script setup lang="ts">
 import { useSuperfamousStore } from '~/stores/superfamousStore'
 import {
+  SF_READING_PACES,
   SF_SKINS,
   SF_SOUND_PLAN,
   SF_TEXT_SIZES,
@@ -151,6 +176,7 @@ import {
 const store = useSuperfamousStore()
 const sizes = SF_TEXT_SIZES
 const skins = SF_SKINS
+const paces = SF_READING_PACES
 const cues = SF_SOUND_PLAN
 
 function setLevel(key: 'music' | 'effects', event: Event) {

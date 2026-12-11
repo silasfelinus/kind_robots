@@ -705,7 +705,10 @@ watch(tools, (list) => {
   flex: 1 1 0%;
 }
 
-@container (min-width: 44rem) {
+/* Beside-the-board controls from 30rem: a rotated phone or a 200%-zoomed
+   desktop window keeps the board tall instead of stacking the foe and deck
+   above it (Arcade t-164). */
+@container (min-width: 30rem) {
   .md-combat-layout {
     display: grid;
     grid-template-columns: clamp(15rem, 30cqw, 21rem) minmax(0, 1fr);

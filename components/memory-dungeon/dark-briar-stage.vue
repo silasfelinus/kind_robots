@@ -41,10 +41,10 @@
     />
     <div
       v-else
-      class="md-dark-layout grid min-h-0 flex-1 grid-cols-1 gap-2 p-2"
+      class="md-dark-layout kr-panes grid min-h-0 flex-1 grid-cols-1 gap-2 p-2"
     >
       <div
-        class="relative grid min-h-0 place-items-center overflow-hidden rounded-xl border-2 border-[#886c9e] bg-[#171a2c] p-2 shadow-2xl"
+        class="md-dark-board relative grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-xl border-2 border-[#886c9e] bg-[#171a2c] p-2 shadow-2xl"
       >
         <img
           v-if="!mapArtFailed"
@@ -68,7 +68,7 @@
         ></div>
         <div
           v-if="world.darkMatching"
-          class="relative grid aspect-square max-h-full w-full max-w-[min(100%,70vh)] grid-cols-4 grid-rows-4 gap-1.5 sm:gap-2"
+          class="md-dark-match-grid relative grid grid-cols-4 grid-rows-4 gap-1.5 sm:gap-2"
           role="group"
           aria-label="Sixteen memory pictures in the current Dark Briar reveal round"
           @keydown="moveMemoryBoardFocus"
@@ -142,85 +142,91 @@
         </div>
         <div
           v-else
-          class="relative grid aspect-square max-h-full w-full max-w-[min(100%,70vh)] grid-cols-8 grid-rows-8 overflow-hidden rounded-lg border-2 border-[#af91bc] bg-[#151c24]/50 shadow-2xl"
-          role="group"
-          aria-label="Mirrored eight by eight Briar map"
-          @keydown="moveMemoryBoardFocus"
+          class="md-square-map-viewport kr-pane-scroll relative h-full w-full"
+          data-testid="memory-dark-briar-map-viewport"
         >
-          <div v-for="tile in tiles" :key="tile.key" class="min-h-0 min-w-0">
-            <button
-              v-if="world.dark.revealed.includes(tile.key)"
-              type="button"
-              class="relative grid h-full w-full place-items-center border border-[#b3a1c0]/30 text-[clamp(10px,1.7vw,22px)] transition hover:bg-purple-200/25 focus-visible:outline-2 focus-visible:outline-white"
-              :class="{
-                'bg-[#f7c47e]/45 outline outline-2 outline-[#ffe7b9]':
-                  world.dark.player === tile.key,
-                'bg-emerald-500/20':
-                  world.dark.sceneChoices[tile.key] ||
-                  world.dark.sealInspections.includes(tile.key),
-                'bg-violet-500/30':
-                  darkSeals[tile.key] &&
-                  !world.dark.sealInspections.includes(tile.key),
-                'bg-purple-300/20':
-                  !world.dark.sceneChoices[tile.key] &&
-                  world.dark.player !== tile.key,
-              }"
-              :data-memory-cell="tile.key"
-              :aria-current="
-                world.dark.player === tile.key ? 'location' : undefined
-              "
-              :aria-label="`${darkScenes[tile.key]?.title ?? darkSeals[tile.key]?.title}; ${darkSeals[tile.key] ? (world.dark.sealInspections.includes(tile.key) ? 'seal inspected' : 'inspectable cross-world seal') : world.dark.sceneChoices[tile.key] ? 'decision remembered' : 'unresolved'}; square ${tile.x}, ${tile.y}`"
-              :disabled="
-                !darkBriarCanTravel(
-                  world.dark.player,
-                  tile.key,
-                  world.dark.revealed,
-                  world.dark,
-                )
-              "
-              @click="world.darkWalk(tile.key)"
-            >
-              <memory-dungeon-action-beacon
-                v-if="
-                  (!world.dark.sceneChoices[tile.key] ||
-                    (darkSeals[tile.key] &&
-                      !world.dark.sealInspections.includes(tile.key))) &&
-                  darkBriarCanTravel(
+          <div
+            class="md-square-map relative grid grid-cols-8 grid-rows-8 overflow-hidden rounded-lg border-2 border-[#af91bc] bg-[#151c24]/50 shadow-2xl"
+            role="group"
+            aria-label="Mirrored eight by eight Briar map"
+            @keydown="moveMemoryBoardFocus"
+          >
+            <div v-for="tile in tiles" :key="tile.key" class="min-h-0 min-w-0">
+              <button
+                v-if="world.dark.revealed.includes(tile.key)"
+                type="button"
+                class="relative grid h-full w-full place-items-center border border-[#b3a1c0]/30 text-[clamp(10px,1.7vw,22px)] transition hover:bg-purple-200/25 focus-visible:outline-2 focus-visible:outline-white"
+                :class="{
+                  'bg-[#f7c47e]/45 outline outline-2 outline-[#ffe7b9]':
+                    world.dark.player === tile.key,
+                  'bg-emerald-500/20':
+                    world.dark.sceneChoices[tile.key] ||
+                    world.dark.sealInspections.includes(tile.key),
+                  'bg-violet-500/30':
+                    darkSeals[tile.key] &&
+                    !world.dark.sealInspections.includes(tile.key),
+                  'bg-purple-300/20':
+                    !world.dark.sceneChoices[tile.key] &&
+                    world.dark.player !== tile.key,
+                }"
+                :data-memory-cell="tile.key"
+                :data-testid="'memory-dark-briar-tile-' + tile.key"
+                :aria-current="
+                  world.dark.player === tile.key ? 'location' : undefined
+                "
+                :aria-label="`${darkScenes[tile.key]?.title ?? darkSeals[tile.key]?.title}; ${darkSeals[tile.key] ? (world.dark.sealInspections.includes(tile.key) ? 'seal inspected' : 'inspectable cross-world seal') : world.dark.sceneChoices[tile.key] ? 'decision remembered' : 'unresolved'}; square ${tile.x}, ${tile.y}`"
+                :disabled="
+                  !darkBriarCanTravel(
                     world.dark.player,
                     tile.key,
                     world.dark.revealed,
                     world.dark,
                   )
                 "
-              />
-              <span aria-hidden="true">{{
-                darkSeals[tile.key]
-                  ? '✧'
-                  : tile.key === '6,2'
-                    ? '♜'
-                    : tile.key === '2,4'
-                      ? '♧'
-                      : tile.key === '4,4'
-                        ? '♛'
-                        : tile.key === '4,3'
-                          ? '⚒'
-                          : '✦'
-              }}</span>
-              <span
-                v-if="
-                  world.dark.sceneChoices[tile.key] ||
-                  world.dark.sealInspections.includes(tile.key)
-                "
-                class="absolute bottom-0 right-0 rounded-tl bg-[#163d35] px-0.5 text-[9px] font-black"
-                aria-hidden="true"
-                >✓</span
+                @click="world.darkWalk(tile.key)"
               >
-            </button>
-            <div
-              v-else
-              class="h-full w-full border border-[#827391]/20 bg-[#050b15]/75"
-              aria-hidden="true"
-            ></div>
+                <memory-dungeon-action-beacon
+                  v-if="
+                    (!world.dark.sceneChoices[tile.key] ||
+                      (darkSeals[tile.key] &&
+                        !world.dark.sealInspections.includes(tile.key))) &&
+                    darkBriarCanTravel(
+                      world.dark.player,
+                      tile.key,
+                      world.dark.revealed,
+                      world.dark,
+                    )
+                  "
+                />
+                <span aria-hidden="true">{{
+                  darkSeals[tile.key]
+                    ? '✧'
+                    : tile.key === '6,2'
+                      ? '♜'
+                      : tile.key === '2,4'
+                        ? '♧'
+                        : tile.key === '4,4'
+                          ? '♛'
+                          : tile.key === '4,3'
+                            ? '⚒'
+                            : '✦'
+                }}</span>
+                <span
+                  v-if="
+                    world.dark.sceneChoices[tile.key] ||
+                    world.dark.sealInspections.includes(tile.key)
+                  "
+                  class="absolute bottom-0 right-0 rounded-tl bg-[#163d35] px-0.5 text-[9px] font-black"
+                  aria-hidden="true"
+                  >✓</span
+                >
+              </button>
+              <div
+                v-else
+                class="h-full w-full border border-[#827391]/20 bg-[#050b15]/75"
+                aria-hidden="true"
+              ></div>
+            </div>
           </div>
         </div>
       </div>
@@ -258,7 +264,7 @@
           </p>
         </div>
         <div
-          class="kr-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3 sm:p-4"
+          class="kr-pane-scroll flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-4"
         >
           <p
             class="text-[10px] font-black uppercase tracking-[0.18em] text-[#72517c]"
@@ -537,15 +543,26 @@ const sceneStyle = computed(() => {
 
 <style scoped>
 .md-dark-stage {
-  container: dark-briar / inline-size;
+  container: dark-briar / size;
 }
 .md-dark-layout {
   grid-template-rows: minmax(0, 0.5fr) minmax(0, 0.5fr);
 }
-@container dark-briar (min-width: 760px) {
+/* Wide or short-landscape stages (a rotated phone, or a desktop window at
+   200% zoom) put the board beside the story instead of halving its height. */
+@container dark-briar (min-width: 760px) or ((min-width: 560px) and (orientation: landscape)) {
   .md-dark-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
+}
+/* The reveal round sizes to its own pane, independent of the 8x8 map's
+   44px-square pan viewport: always square, never squashed. */
+.md-dark-board {
+  container-type: size;
+}
+.md-dark-match-grid {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
 }
 </style>

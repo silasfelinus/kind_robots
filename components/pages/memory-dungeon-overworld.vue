@@ -365,8 +365,11 @@
       class="md-map-stage relative min-h-0 flex-1 overflow-hidden p-2"
       data-testid="memory-world-console-stage"
     >
-      <div class="md-map-layout">
-        <div class="md-map-viewport">
+      <div class="md-map-layout kr-panes">
+        <div
+          class="md-map-viewport kr-pane-scroll"
+          data-testid="memory-world-map-viewport"
+        >
           <div
             class="md-overworld-map relative aspect-square overflow-hidden rounded-lg border-2 border-[#aa9266] bg-[#253c35] shadow-2xl"
             aria-label="Briar Camp eight by eight memory overworld"
@@ -657,7 +660,7 @@
               </span>
             </div>
             <div
-              class="md-scene-copy kr-scroll"
+              class="md-scene-copy kr-pane-scroll"
               data-testid="memory-world-choice-column"
             >
               <p
@@ -981,53 +984,59 @@
         class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3"
       >
         <div
-          class="grid aspect-square max-h-full w-full max-w-[min(100%,65vh)] grid-cols-4 gap-2 sm:gap-3"
+          class="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]"
         >
-          <button
-            v-for="card in world.state.cards"
-            :key="card.id"
-            type="button"
-            class="md-card-container relative aspect-square min-h-0 min-w-0 overflow-hidden rounded-xl border-2 border-[#c1a56f] shadow-xl hover:brightness-110 focus-visible:outline-2 focus-visible:outline-white"
-            :class="card.matched ? 'border-[#b6dc88] opacity-65' : ''"
-            :disabled="
-              card.flipped ||
-              card.matched ||
-              world.turnLocked ||
-              world.roomComplete
-            "
-            :aria-label="
-              card.flipped || card.matched
-                ? 'Revealed gallery image'
-                : 'Reveal memory image'
-            "
-            @click="world.pickCard(card.id)"
+          <div
+            class="grid grid-cols-4 gap-2 sm:gap-3"
+            :style="vaultGridStyle"
+            data-testid="memory-vault-grid"
           >
-            <span
-              class="md-card-inner"
-              :class="{ flipped: card.flipped || card.matched }"
+            <button
+              v-for="card in world.state.cards"
+              :key="card.id"
+              type="button"
+              class="md-card-container relative aspect-square min-h-0 min-w-0 overflow-hidden rounded-xl border-2 border-[#c1a56f] shadow-xl hover:brightness-110 focus-visible:outline-2 focus-visible:outline-white"
+              :class="card.matched ? 'border-[#b6dc88] opacity-65' : ''"
+              :disabled="
+                card.flipped ||
+                card.matched ||
+                world.turnLocked ||
+                world.roomComplete
+              "
+              :aria-label="
+                card.flipped || card.matched
+                  ? 'Revealed gallery image'
+                  : 'Reveal memory image'
+              "
+              @click="world.pickCard(card.id)"
             >
               <span
-                class="md-card-back bg-[#29384b] text-3xl text-[#dec28a]"
-                aria-hidden="true"
+                class="md-card-inner"
+                :class="{ flipped: card.flipped || card.matched }"
               >
-                ✦
+                <span
+                  class="md-card-back bg-[#29384b] text-3xl text-[#dec28a]"
+                  aria-hidden="true"
+                >
+                  ✦
+                  <img
+                    :key="world.cardBack"
+                    :src="memoryCardBackPath(world.cardBack)"
+                    class="absolute inset-0 h-full w-full object-cover"
+                    alt=""
+                    draggable="false"
+                    @error="hideMissingMemoryCardBack"
+                  />
+                </span>
                 <img
-                  :key="world.cardBack"
-                  :src="memoryCardBackPath(world.cardBack)"
-                  class="absolute inset-0 h-full w-full object-cover"
-                  alt=""
+                  class="md-card-front"
+                  :src="card.image"
+                  alt="Selected gallery art"
                   draggable="false"
-                  @error="hideMissingMemoryCardBack"
                 />
               </span>
-              <img
-                class="md-card-front"
-                :src="card.image"
-                alt="Selected gallery art"
-                draggable="false"
-              />
-            </span>
-          </button>
+            </button>
+          </div>
         </div>
         <div
           class="flex shrink-0 items-center gap-4 rounded-lg bg-[#172120]/85 px-4 py-2 text-sm"
@@ -1221,6 +1230,14 @@ const emit = defineEmits<{
   'last-road': []
 }>()
 const world = useMemoryWorldStore()
+const vaultGridStyle = computed(() => {
+  const rows = Math.max(1, Math.ceil(world.state.cards.length / 4))
+  return {
+    aspectRatio: `4 / ${rows}`,
+    width: `min(100cqw, ${400 / rows}cqh)`,
+    gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+  }
+})
 const travelOpen = ref(false)
 const travelTrigger = ref<HTMLButtonElement | null>(null)
 const travelDialog = ref<HTMLElement | null>(null)
@@ -1539,18 +1556,23 @@ onMounted(() => {
   grid-template-rows: minmax(0, 0.57fr) minmax(0, 0.43fr);
   overflow: hidden;
 }
+/* The map stays square and fits its pane, but never shrinks a square below
+   a 44px touch target (380px / 8 squares, less the border). A short or narrow
+   pane pans the map inside this bounded viewport instead of shrinking or
+   hiding squares; the document itself never scrolls (Arcade t-164). */
 .md-map-viewport {
-  display: grid;
+  display: flex;
   min-height: 0;
   min-width: 0;
-  place-items: center;
-  overflow: hidden;
+  overflow: auto;
+  overscroll-behavior: contain;
   container: md-map / size;
 }
 .md-overworld-map {
-  width: min(100cqw, 100cqh);
-  max-width: 100%;
-  max-height: 100%;
+  flex: none;
+  width: max(380px, min(100cqw, 100cqh));
+  height: max(380px, min(100cqw, 100cqh));
+  margin: auto;
 }
 .md-fog-tile {
   position: relative;

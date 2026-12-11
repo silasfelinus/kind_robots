@@ -59,10 +59,16 @@
       </div>
     </div>
 
+    <art-fixed-reference-picker
+      :prompt="promptStore.promptField ?? ''"
+      :disabled="artStore.isGenerating"
+      @select="insertPlaceholder"
+    />
+
     <p class="kr-note kr-note-info mt-3 p-2 text-xs">
       <span v-if="hasPlaceholders">
-        Generate rolls every placeholder before queueing, so the braces never
-        become a stray literal image.
+        Generate resolves fixed references and rolls random placeholders before
+        queueing.
       </span>
       <span v-else>
         Generate queues {{ batch }} {{ batch === 1 ? 'image' : 'images' }} with

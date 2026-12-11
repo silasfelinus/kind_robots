@@ -52,5 +52,8 @@ This initial fixed-reference path deliberately accepts only public,
 non-mature records, even for an admin, because enqueue-time provenance and
 privacy enforcement are not yet implemented. The existing occurrence budget
 also covers fixed tokens. The server plan returns the selected source ID,
-not just the expanded text. A graphical picker, durable enqueue provenance,
-private/mature reference support and a combined fixed-Facet budget remain.
+not just the expanded text. The art generator now offers an Add Resource
+picker with paginated public-safe catalog search, reusable visual identity
+preview and guarded public primary art. Choosing a card inserts a fixed token,
+including for a one-image batch. Durable enqueue provenance, private/mature
+reference support and a combined fixed-Facet budget remain.

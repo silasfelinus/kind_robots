@@ -26,6 +26,7 @@ type Media = {
   isPublic: boolean
   isMature: boolean
   imagePath?: string
+  fileType?: string
   imageData?: string
 }
 const positiveId = (id: unknown): id is number =>
@@ -50,6 +51,52 @@ function checkedReceipt(receipt: Receipt, id: number, key: string): number {
   assert.equal(receipt.artImage?.id, receipt.job.artImageId)
   assert.equal(receipt.artImage?.designer, key)
   return receipt.job.artImageId
+}
+
+// Identify only known media signatures; never dump response bytes or URLs.
+function signature(bytes: Buffer): string {
+  const head = bytes.subarray(0, 12)
+  if (
+    head.subarray(0, 4).equals(Buffer.from('RIFF')) &&
+    head.subarray(8, 12).equals(Buffer.from('WAVE'))
+  )
+    return 'wav'
+  if (head.subarray(0, 4).equals(Buffer.from('OggS'))) return 'ogg'
+  if (head.subarray(0, 4).equals(Buffer.from('fLaC'))) return 'flac'
+  if (
+    head.subarray(0, 3).equals(Buffer.from('ID3')) ||
+    (head[0] === 255 && ((head[1] ?? 0) & 224) === 224)
+  )
+    return 'mp3-or-aac'
+  if (head.subarray(4, 8).equals(Buffer.from('ftyp'))) return 'mp4-family'
+  if (head.subarray(0, 4).equals(Buffer.from('RIFF'))) return 'non-audio-riff'
+  if (head[0] === 137 && head.subarray(1, 4).equals(Buffer.from('PNG')))
+    return 'png'
+  if (head.toString('ascii').trimStart().startsWith('<')) return 'markup'
+  return 'unknown'
+}
+
+function fixtureWav(): Buffer {
+  const samples = 8000
+  const bytes = Buffer.alloc(44 + samples * 2)
+  bytes.write('RIFF', 0)
+  bytes.writeUInt32LE(bytes.length - 8, 4)
+  bytes.write('WAVEfmt ', 8)
+  bytes.writeUInt32LE(16, 16)
+  bytes.writeUInt16LE(1, 20)
+  bytes.writeUInt16LE(1, 22)
+  bytes.writeUInt32LE(8000, 24)
+  bytes.writeUInt32LE(16000, 28)
+  bytes.writeUInt16LE(2, 32)
+  bytes.writeUInt16LE(16, 34)
+  bytes.write('data', 36)
+  bytes.writeUInt32LE(samples * 2, 40)
+  for (let i = 0; i < samples; i++)
+    bytes.writeInt16LE(
+      Math.round(1000 * Math.sin((i * Math.PI * 880) / 8000)),
+      44 + 2 * i,
+    )
+  return bytes
 }
 
 async function probe(bytes: Buffer) {
@@ -114,7 +161,7 @@ async function probe(bytes: Buffer) {
   }
 }
 
-function selfTest() {
+async function selfTest() {
   assert.equal(mediaURL('/images/arcade/test.wav').origin, ORIGIN)
   assert.throws(() => mediaURL('https://example.org/images/test.wav'))
   assert.throws(() => mediaURL('/images/test.wav?secret=1'))
@@ -137,7 +184,15 @@ function selfTest() {
       key,
     ),
   )
-  console.log('Arcade audio receipt safety fixtures passed')
+  const fixture = fixtureWav()
+  assert.equal(signature(fixture), 'wav')
+  assert.equal(signature(Buffer.from('<html>oops')), 'markup')
+  const decoded = await probe(fixture)
+  assert.equal(decoded.seconds, 1)
+  assert.equal(decoded.sampleRate, 8000)
+  assert.equal(decoded.channels, 1)
+  await assert.rejects(() => probe(Buffer.from('not audio')))
+  console.log('Arcade audio receipt safety and full PCM decode fixtures passed')
 }
 
 async function audit() {
@@ -170,6 +225,7 @@ async function audit() {
       continue
     }
     let phase = 'receipt'
+    let diagnostics: Record<string, unknown> = {}
     try {
       const receipt = await get<Receipt>(
         '/api/art/queue/' + job.id + '/provenance',
@@ -180,39 +236,78 @@ async function audit() {
       assert.equal(media.id, id)
       assert.equal(media.designer, entry.jobKey)
       assert.equal(media.isMature, false)
+      const fileType = String(media.fileType ?? '').toLowerCase()
+      diagnostics = {
+        artImageId: id,
+        fileType: /^(mp3|wav|ogg|flac|m4a|mp4|png|webp|jpeg|jpg)$/.test(
+          fileType,
+        )
+          ? fileType
+          : 'other',
+        publicRecord: media.isPublic,
+      }
       phase = 'media bytes'
-      let bytes: Buffer
+      let bytes: Buffer | undefined
       let publicBytes = false
-      if (media.imagePath?.startsWith('/images/')) {
-        const response = await fetch(mediaURL(media.imagePath), {
-          redirect: 'error',
+      // Static paths can respond with a login page or a fallback image at 200.
+      // Only try public bytes if their MIME type and signature are audio.
+      async function readMedia(url: URL, authenticated = false) {
+        const response = await fetch(url, {
+          headers: authenticated ? { Authorization: 'Bearer ' + token } : {},
+          redirect: 'manual',
           signal: AbortSignal.timeout(30_000),
         })
+        const type = response.headers.get('content-type') ?? ''
         const size = Number(response.headers.get('content-length'))
         if (
-          response.ok &&
-          Number.isFinite(size) &&
-          size > 0 &&
-          size <= MAX_BYTES
-        ) {
-          bytes = Buffer.from(await response.arrayBuffer())
-          publicBytes = media.isPublic
-        } else {
-          const raw = await get<Media>(
-            '/api/art/image/' + id + '?includeImageData=true',
+          !response.ok ||
+          !type.toLowerCase().startsWith('audio/') ||
+          size > MAX_BYTES
+        )
+          return undefined
+        const candidate = Buffer.from(await response.arrayBuffer())
+        if (
+          candidate.length > MAX_BYTES ||
+          !['wav', 'ogg', 'flac', 'mp3-or-aac', 'mp4-family'].includes(
+            signature(candidate),
           )
-          assert.ok(raw.imageData)
-          bytes = Buffer.from(
-            raw.imageData.replace(/^data:[^,]+,/, ''),
-            'base64',
-          )
+        )
+          return undefined
+        return candidate
+      }
+      if (media.imagePath?.startsWith('/images/')) {
+        try {
+          const url = mediaURL(media.imagePath)
+          bytes = await readMedia(url)
+          publicBytes = !!bytes && media.isPublic
+          if (!bytes) bytes = await readMedia(url, true)
+        } catch {
+          // Use the canonical record endpoint rather than trusting an unsafe path.
         }
-      } else {
+      }
+      if (!bytes) {
+        bytes = await readMedia(
+          new URL('/api/art/images/' + id + '/file', ORIGIN),
+        )
+        publicBytes = !!bytes && media.isPublic
+      }
+      if (!bytes)
+        bytes = await readMedia(
+          new URL('/api/art/images/' + id + '/file', ORIGIN),
+          true,
+        )
+      if (!bytes) {
         const raw = await get<Media>(
           '/api/art/image/' + id + '?includeImageData=true',
         )
         assert.ok(raw.imageData)
         bytes = Buffer.from(raw.imageData.replace(/^data:[^,]+,/, ''), 'base64')
+      }
+      diagnostics = {
+        ...diagnostics,
+        bytes: bytes.length,
+        signature: signature(bytes),
+        publicBytes,
       }
       phase = 'decode'
       const decoded = await probe(bytes)
@@ -230,7 +325,7 @@ async function audit() {
           media.imagePath?.startsWith('/images/arcade/audio/') === true,
       })
     } catch {
-      report.push({ ...record, failure: phase })
+      report.push({ ...record, ...diagnostics, failure: phase })
     }
   }
   console.log(JSON.stringify({ report }, null, 2))
@@ -241,7 +336,7 @@ async function audit() {
 }
 
 try {
-  if (process.argv.includes('--self-test')) selfTest()
+  if (process.argv.includes('--self-test')) await selfTest()
   else await audit()
 } catch {
   // Suppress raw exceptions: authenticated fetch errors can include URLs.

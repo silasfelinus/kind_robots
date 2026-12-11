@@ -2,11 +2,17 @@ import { randomInt } from 'node:crypto'
 import { CHECKMATE_CHAOS_QUESTS } from '../../utils/quests/books/checkmateChaos'
 import {
   claimQuest,
+  questDayKey,
   readQuestState,
   recordQuestMetric,
   recordEvergreenReceipt,
 } from '../../utils/quests/engine'
 import type { QuestState } from '../../utils/quests/types'
+import {
+  verifyPlayJournal,
+  type PlaySource,
+  type VerifiedPlay,
+} from '../../utils/checkmateChaos/playVerification'
 import {
   collectionQuestBoard,
   collectionQuestId,
@@ -36,6 +42,8 @@ import {
 export const COLLECTION_SLUG = 'checkmate-chaos-economy-v1'
 const MAX_DECKS = 24
 const MAX_RECEIPTS = 128
+const MAX_MILESTONES = 256
+const MAX_PLAY_WINS = 512
 
 export type CollectionCommand =
   | { kind: 'open' }
@@ -59,6 +67,10 @@ type AccountCollection = {
   receipts: Receipt[]
   claimedAwards: CollectionAwardId[]
   quests?: QuestState
+  /** Verified gameplay facts (chapters, stories, puzzles, runs). */
+  milestones?: string[]
+  /** Recently credited solo wins, so one game never credits quests twice. */
+  playWins?: string[]
 }
 
 function invalid(message: string): never {
@@ -182,7 +194,18 @@ function decode(payload: string, revision: number): AccountCollection {
   ) {
     throw new Error('Invalid stored award ledger')
   }
-  return { ...value, claimedAwards: claimed }
+  const milestones = value.milestones ?? []
+  const playWins = value.playWins ?? []
+  if (
+    !Array.isArray(milestones) ||
+    !Array.isArray(playWins) ||
+    milestones.length > MAX_MILESTONES ||
+    playWins.length > MAX_PLAY_WINS ||
+    [...milestones, ...playWins].some((entry) => typeof entry !== 'string')
+  ) {
+    throw new Error('Invalid stored play ledger')
+  }
+  return { ...value, claimedAwards: claimed, milestones, playWins }
 }
 
 export async function loadCollection(table: AccountSaveTable, userId: number) {
@@ -225,6 +248,7 @@ export function collectionView(account: AccountCollection, now = new Date()) {
     state: account.state,
     decks: account.decks,
     claimedAwards: account.claimedAwards,
+    milestones: account.milestones ?? [],
     quests: collectionQuestBoard(readQuestState(account.quests, now), now),
   }
 }
@@ -261,6 +285,62 @@ export async function creditOnlineChaosQuests(
     if (saved.ok) return true
   }
   return false
+}
+
+// Solo play credit. The journal is replayed with every CPU reply checked, so
+// only real wins reach the wallet. Credits are set unions: replaying the same
+// request, or the same game, changes nothing.
+export async function creditChaosPlay(
+  table: AccountSaveTable,
+  userId: number,
+  source: PlaySource,
+  journal: unknown,
+  now = new Date(),
+) {
+  let account = await loadCollection(table, userId)
+  let verified: VerifiedPlay
+  try {
+    const known = new Set(account.playWins ?? [])
+    verified = verifyPlayJournal(source, journal, (id) => known.has(id))
+  } catch {
+    return invalid('That game could not be verified')
+  }
+  // Puzzles can be enjoyed again on another day; battles count once per game.
+  const day = questDayKey(now)
+  const wins = verified.wins.map((win) =>
+    win.metric === 'puzzle-solved' ? { ...win, id: win.id + ':' + day } : win,
+  )
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const recorded = new Set(account.playWins ?? [])
+    const fresh = wins.filter((win) => !recorded.has(win.id))
+    const held = new Set(account.milestones ?? [])
+    const gained = verified.milestones.filter((entry) => !held.has(entry))
+    if (!fresh.length && !gained.length) return collectionView(account, now)
+    if (held.size + gained.length > MAX_MILESTONES)
+      return invalid('Play ledger is full')
+    let quests = readQuestState(account.quests, now)
+    for (const win of fresh)
+      quests = recordQuestMetric(quests, win.metric, 1, now)
+    const next: AccountCollection = {
+      ...account,
+      quests,
+      milestones: [...held, ...gained],
+      playWins: [...recorded, ...fresh.map((win) => win.id)].slice(
+        -MAX_PLAY_WINS,
+      ),
+      state: { ...account.state, revision: account.state.revision + 1 },
+    }
+    const saved = await writeAccountSave(
+      table,
+      userId,
+      COLLECTION_SLUG,
+      JSON.stringify(next),
+      account.state.revision,
+    )
+    if (saved.ok) return collectionView(next, now)
+    account = await loadCollection(table, userId)
+  }
+  return conflict()
 }
 
 export async function executeCollectionCommand(
@@ -303,6 +383,7 @@ export async function executeCollectionCommand(
         claimedAwards,
         cmd.awardId,
         decks,
+        account.milestones ?? [],
       )
       state = result.state
       claimedAwards = result.claimed
@@ -365,6 +446,8 @@ export async function executeCollectionCommand(
     decks,
     claimedAwards,
     quests,
+    milestones: account.milestones ?? [],
+    playWins: account.playWins ?? [],
     receipts: [...account.receipts, receipt].slice(-MAX_RECEIPTS),
   }
   const written = await writeAccountSave(

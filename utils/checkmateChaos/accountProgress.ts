@@ -1,4 +1,5 @@
 import { decodeLocal, localMatchKey } from './localMatchSave'
+import { runDeviceKey, SOLO_RUN_SAVE_KEY } from './rogueliteSave'
 import { SCRAPBOOK_KEY, scrapbookDeviceKey, readScrapbook } from './scrapbook'
 import {
   decodeStoryCheckpoint,
@@ -96,6 +97,31 @@ export function mergeProgress(
     Object.entries(envelope?.data ?? {}).filter(([key]) => !owned.has(key)),
   )
   return { ...data, ...accountProgress(source) }
+}
+
+// Reset clears game progress only. The collection, coins, awards and quests
+// are server-owned and are never part of this reset.
+export function resetDeviceProgress(
+  storage: KeyedStorage,
+  account: number | null | undefined,
+) {
+  const keys = [
+    localMatchKey(account, 'chess'),
+    localMatchKey(account, 'cards'),
+    settingsDeviceKey(account),
+    storyDeviceKey(account),
+    scrapbookDeviceKey(account),
+  ]
+  if (account && Number.isSafeInteger(account) && account > 0 && account !== 10)
+    keys.push(runDeviceKey(account))
+  for (const key of keys) storage.removeItem(key)
+}
+
+export function resetAccountData(envelope: GameSaveEnvelope | null) {
+  const cleared = new Set<string>([...KEYS, SOLO_RUN_SAVE_KEY])
+  return Object.fromEntries(
+    Object.entries(envelope?.data ?? {}).filter(([key]) => !cleared.has(key)),
+  )
 }
 
 export function progressDigest(data: ProgressData) {

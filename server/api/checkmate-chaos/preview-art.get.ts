@@ -7,6 +7,7 @@ import { chaosWorkspaceMediaUrl } from '~/server/utils/checkmateChaosWorkspaceMe
 import { CHAOS_WORKSPACE_ART } from '~/utils/checkmateChaos/workspaceArt'
 import { COLLECTION_AWARDS } from '~/utils/checkmateChaos/collectionAwards'
 import { chaosAwardCode } from '~/utils/checkmateChaos/achievementProjection'
+import { awardBadgePath } from '~/utils/checkmateChaos/artPaths'
 import {
   CHAOS_ART_RECEIPTS,
   previewArtSources,
@@ -55,7 +56,7 @@ export default defineEventHandler(async (event) => {
       sources[root + 'first-deck.webp'] = sources[root + 'deck-architect.webp']!
     }
     for (const award of COLLECTION_AWARDS) {
-      const path = root + award.id + '.webp'
+      const path = awardBadgePath(award.id)
       const badge = badgeRows.find(
         (entry) => entry.triggerCode === chaosAwardCode(award.id),
       )

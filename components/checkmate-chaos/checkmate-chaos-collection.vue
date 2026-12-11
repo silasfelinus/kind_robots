@@ -87,16 +87,8 @@
         >
           <div class="flex items-center gap-2">
             <img
-              v-if="
-                artSource(
-                  '/images/checkmate-chaos/achievements/' + award.id + '.webp',
-                )
-              "
-              :src="
-                artSource(
-                  '/images/checkmate-chaos/achievements/' + award.id + '.webp',
-                )
-              "
+              v-if="artSource(awardBadgePath(award.id))"
+              :src="artSource(awardBadgePath(award.id))"
               alt=""
               class="h-14 w-14 rounded-lg object-cover"
               @error="markFailed($event)"
@@ -395,6 +387,7 @@ import {
   collectionAwardEligible,
   type CollectionAwardId,
 } from '~/utils/checkmateChaos/collectionAwards'
+import { awardBadgePath } from '~/utils/checkmateChaos/artPaths'
 
 const collection = useCheckmateChaosCollectionStore()
 function canClaim(id: CollectionAwardId) {
@@ -402,7 +395,12 @@ function canClaim(id: CollectionAwardId) {
   return Boolean(
     snapshot &&
     !snapshot.claimedAwards.includes(id) &&
-    collectionAwardEligible(snapshot.state, id, snapshot.decks),
+    collectionAwardEligible(
+      snapshot.state,
+      id,
+      snapshot.decks,
+      snapshot.milestones ?? [],
+    ),
   )
 }
 const props = defineProps<{

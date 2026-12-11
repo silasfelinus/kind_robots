@@ -336,7 +336,8 @@ const sources: Record<string, string> = {
   'emperor-of-dust': read('stores/emperorFortressStore.ts'),
   'checkmate-chaos':
     read('server/utils/checkmateChaosCollection.ts') +
-    read('server/utils/checkmateChaosQuestCredit.ts'),
+    read('server/utils/checkmateChaosQuestCredit.ts') +
+    read('utils/checkmateChaos/playVerification.ts'),
   'save-the-plumber': read('utils/arcade/games/savePlumberPreview.ts'),
   'zuzu-shifting-lands':
     read('stores/shiftingLandsJourneyStore.ts') +

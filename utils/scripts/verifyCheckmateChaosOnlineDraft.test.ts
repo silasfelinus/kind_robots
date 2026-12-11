@@ -27,7 +27,7 @@ import {
 } from '../../server/utils/checkmateChaosArtReceipts'
 import {
   CHAOS_REQUIRED_ART_PATHS,
-  achievementPlatePath,
+  awardBadgePath,
   encounterPlatePath,
   missingChaosArt,
 } from '../checkmateChaos/artPaths'
@@ -117,7 +117,7 @@ async function verify() {
     )
   }
   const badgePaths = new Set(
-    COLLECTION_AWARDS.map((award) => achievementPlatePath(award.id)),
+    COLLECTION_AWARDS.map((award) => awardBadgePath(award.id)),
   )
   assert.deepEqual(
     missingChaosArt(sources).filter((path) => !badgePaths.has(path)),

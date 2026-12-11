@@ -13,6 +13,8 @@ import {
   deviceProgress,
   mergeProgress,
   progressDigest,
+  resetAccountData,
+  resetDeviceProgress,
   restoreProgress,
   type ProgressData,
 } from '~/utils/checkmateChaos/accountProgress'
@@ -174,6 +176,74 @@ export const useCheckmateChaosAccountProgressStore = defineStore(
         return false
       }
     }
-    return { account, busy, message, choice, reconcile, useAccount }
+    async function resetProgress(): Promise<boolean> {
+      if (!import.meta.client || busy.value) return false
+      const id = account.value
+      try {
+        resetDeviceProgress(localStorage, id)
+      } catch {
+        message.value = 'Unable to clear progress on this device.'
+        return false
+      }
+      if (id === null) return true
+      const epoch = ++generation
+      const same = () => generation === epoch && account.value === id
+      busy.value = true
+      choice.value = null
+      try {
+        const spec = gameSaveBySlug('checkmate-chaos')!
+        const response = await performFetch<{
+          save: unknown
+          revision: number | null
+        }>('/api/game-saves/checkmate-chaos', { cache: 'no-store' })
+        if (!same()) return false
+        if (!response.success || !response.data)
+          throw Error('Account unavailable')
+        const envelope = response.data.save
+          ? parseGameSave(spec, response.data.save)
+          : null
+        if (envelope) {
+          const save = parseGameSave(spec, {
+            kind: GAME_SAVE_KIND,
+            version: GAME_SAVE_VERSION,
+            game: spec.slug,
+            savedAt: new Date().toISOString(),
+            data: resetAccountData(envelope),
+          })
+          const reply = await performFetch<{ revision: number }>(
+            '/api/game-saves/checkmate-chaos',
+            {
+              method: 'PUT',
+              body: JSON.stringify({
+                save,
+                expectedRevision: response.data.revision,
+              }),
+            },
+          )
+          if (!same()) return false
+          if (!reply.success || !Number.isSafeInteger(reply.data?.revision))
+            throw Error('Save unavailable')
+        }
+        remember(id, {})
+        message.value = 'Progress reset on this device and your account.'
+        return true
+      } catch {
+        if (same())
+          message.value =
+            'Device progress reset. The account copy could not be updated; use Check account progress to finish.'
+        return false
+      } finally {
+        if (same()) busy.value = false
+      }
+    }
+    return {
+      account,
+      busy,
+      message,
+      choice,
+      reconcile,
+      useAccount,
+      resetProgress,
+    }
   },
 )

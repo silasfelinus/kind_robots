@@ -1,6 +1,8 @@
 <template>
   <main
     class="kr-surface flex h-full min-h-0 flex-col overflow-hidden"
+    :class="{ 'chaos-text-scaled': settings.preferences.textSize !== 'normal' }"
+    :style="textScaleStyle"
     data-layout="console-fixed"
     data-testid="checkmate-chaos-preview"
   >
@@ -565,6 +567,51 @@
             />
           </label>
           <label class="flex items-center justify-between gap-2">
+            <span>Music volume {{ settings.preferences.musicVolume }}%</span>
+            <input
+              v-model.number="settings.preferences.musicVolume"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              class="range range-sm max-w-40"
+              aria-label="Music volume"
+              :aria-valuetext="settings.preferences.musicVolume + ' percent'"
+              data-testid="chaos-music-volume"
+              @change="settings.save()"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-2">
+            <span
+              >Effects volume {{ settings.preferences.effectsVolume }}%</span
+            >
+            <input
+              v-model.number="settings.preferences.effectsVolume"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              class="range range-sm max-w-40"
+              aria-label="Effects volume"
+              :aria-valuetext="settings.preferences.effectsVolume + ' percent'"
+              data-testid="chaos-effects-volume"
+              @change="onEffectsVolume"
+            />
+          </label>
+          <label class="flex items-center justify-between gap-2">
+            Text size
+            <select
+              v-model="settings.preferences.textSize"
+              class="select select-sm"
+              data-testid="chaos-text-size"
+              @change="settings.save()"
+            >
+              <option value="normal">Normal</option>
+              <option value="large">Large</option>
+              <option value="larger">Larger</option>
+            </select>
+          </label>
+          <label class="flex items-center justify-between gap-2">
             Rotate Classic / Chess960 boards
             <input v-model="preview.rotate" type="checkbox" class="toggle" />
           </label>
@@ -627,6 +674,50 @@
           <p class="text-xs opacity-70">
             Checks the authorized image responses, not merely database links.
           </p>
+          <section
+            aria-label="Reset progress"
+            class="space-y-2 rounded border border-error/40 p-2"
+            data-testid="chaos-reset-progress"
+          >
+            <p class="font-bold">Reset progress</p>
+            <p class="text-xs opacity-80">
+              Clears story and puzzle progress, local matches, the solo run, the
+              scrapbook and these settings on this device and in your account
+              save. Your card collection, coins, achievements and quests are
+              kept.
+            </p>
+            <button
+              v-if="!confirmReset"
+              type="button"
+              class="btn btn-sm btn-outline btn-error"
+              :disabled="resetting"
+              @click="confirmReset = true"
+            >
+              Reset progress…
+            </button>
+            <div v-else class="flex flex-wrap items-center gap-2" role="alert">
+              <span class="text-sm font-bold">
+                Erase this progress for good?
+              </span>
+              <button
+                type="button"
+                class="btn btn-sm btn-error"
+                :disabled="resetting"
+                data-testid="chaos-reset-confirm"
+                @click="resetProgress"
+              >
+                {{ resetting ? 'Resetting…' : 'Yes, reset' }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                :disabled="resetting"
+                @click="confirmReset = false"
+              >
+                Keep my progress
+              </button>
+            </div>
+          </section>
         </div>
       </section>
     </template>
@@ -643,8 +734,13 @@ import {
 import CheckmateChaosTutorial from '~/components/checkmate-chaos/checkmate-chaos-tutorial.vue'
 import { useCheckmateChaosAccountProgressStore } from '~/stores/checkmateChaosAccountProgress'
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
+import { CHAOS_TEXT_SCALE } from '~/utils/checkmateChaos/settings'
 import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'
-import { campaignMusicScene } from '~/utils/checkmateChaos/sound'
+import {
+  campaignMusicScene,
+  chaosTurnCue,
+  newCardPlayed,
+} from '~/utils/checkmateChaos/sound'
 import { computed, ref, watch, onBeforeUnmount, onMounted } from 'vue'
 import { useCheckmateChaosArtStore } from '~/stores/checkmateChaosArt'
 import {
@@ -676,6 +772,22 @@ function restoreAccountProgress() {
     progress.useAccount()
   )
     window.location.reload()
+}
+const textScaleStyle = computed(() => ({
+  '--chaos-text-scale': String(CHAOS_TEXT_SCALE[settings.preferences.textSize]),
+}))
+function onEffectsVolume() {
+  settings.save()
+  sound.cue('move')
+}
+const confirmReset = ref(false)
+const resetting = ref(false)
+async function resetProgress() {
+  if (resetting.value) return
+  resetting.value = true
+  sound.detach()
+  await progress.resetProgress()
+  window.location.reload()
 }
 const preview = useCheckmateChaosPreviewStore()
 const constructed = useCheckmateChaosConstructedPreviewStore()
@@ -835,39 +947,77 @@ const musicScene = computed(() => {
 })
 watch(musicScene, (next) => sound.setScene(next), { immediate: true })
 watch(
-  () => preview.game?.history.length,
+  () => preview.game,
   (next, prior) => {
     if (
-      view.value === 'board' &&
-      next !== undefined &&
-      prior !== undefined &&
-      next > prior
+      view.value !== 'board' ||
+      !next ||
+      !prior ||
+      (next.history.length <= prior.history.length &&
+        Boolean(next.result) === Boolean(prior.result))
     )
-      sound.move()
+      return
+    sound.cue(
+      chaosTurnCue({
+        before: prior.position,
+        after: next.position,
+        result: next.result,
+        human: preview.activeOpponent === 'cpu' ? 1 : null,
+      }),
+    )
   },
 )
 watch(
-  () => constructed.match?.board.ply,
+  () => constructed.match,
   (next, prior) => {
     if (
-      view.value === 'constructed' &&
-      next !== undefined &&
-      prior !== undefined &&
-      next > prior
+      view.value !== 'constructed' ||
+      !next ||
+      !prior ||
+      (next.board.ply <= prior.board.ply &&
+        Boolean(next.result) === Boolean(prior.result))
     )
-      sound.move()
+      return
+    sound.cue(
+      chaosTurnCue({
+        before: prior.board.position,
+        after: next.board.position,
+        card: newCardPlayed(prior.publicMoves, next.publicMoves),
+        result: next.result,
+        human:
+          constructed.opponent === 'cpu' || constructed.mode === 'roguelite'
+            ? 1
+            : null,
+      }),
+    )
   },
 )
 watch(
-  () => story.current?.board.ply,
+  () => story.current,
   (next, prior) => {
     if (
-      view.value === 'story' &&
-      next !== undefined &&
-      prior !== undefined &&
-      next > prior
+      view.value !== 'story' ||
+      !next ||
+      !prior ||
+      next.challenge !== prior.challenge ||
+      next.board.ply <= prior.board.ply
     )
-      sound.move()
+      return
+    sound.cue(
+      chaosTurnCue({
+        before: prior.board.position,
+        after: next.board.position,
+        card: Boolean(next.history.at(-1)?.card),
+        result: next.result
+          ? {
+              kind: 'end',
+              winner:
+                next.result.outcome === 'success' ? next.player : -next.player,
+            }
+          : null,
+        human: next.player,
+      }),
+    )
   },
 )
 watch(
@@ -1155,5 +1305,34 @@ function squareLabel(square: number) {
     flex: 0 0 auto;
     max-height: 35%;
   }
+}
+</style>
+<style>
+.chaos-text-scaled {
+  font-size: calc(1rem * var(--chaos-text-scale, 1));
+}
+.chaos-text-scaled .text-xs {
+  font-size: calc(0.75rem * var(--chaos-text-scale, 1));
+  line-height: calc(1rem * var(--chaos-text-scale, 1));
+}
+.chaos-text-scaled .text-sm {
+  font-size: calc(0.875rem * var(--chaos-text-scale, 1));
+  line-height: calc(1.25rem * var(--chaos-text-scale, 1));
+}
+.chaos-text-scaled .text-base {
+  font-size: calc(1rem * var(--chaos-text-scale, 1));
+  line-height: calc(1.5rem * var(--chaos-text-scale, 1));
+}
+.chaos-text-scaled .text-lg {
+  font-size: calc(1.125rem * var(--chaos-text-scale, 1));
+  line-height: calc(1.75rem * var(--chaos-text-scale, 1));
+}
+.chaos-text-scaled .text-xl {
+  font-size: calc(1.25rem * var(--chaos-text-scale, 1));
+  line-height: calc(1.75rem * var(--chaos-text-scale, 1));
+}
+.chaos-text-scaled .text-2xl {
+  font-size: calc(1.5rem * var(--chaos-text-scale, 1));
+  line-height: calc(2rem * var(--chaos-text-scale, 1));
 }
 </style>

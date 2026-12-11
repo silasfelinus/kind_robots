@@ -26,6 +26,7 @@ import {
   type SoloRunConfig,
 } from '../checkmateChaos/roguelite'
 import { decodeRunSave, encodeRunSave } from '../checkmateChaos/rogueliteSave'
+import { verifyRunJournal } from '../checkmateChaos/playVerification'
 
 const worldId = process.argv[2]
 const route = process.argv[3]
@@ -195,6 +196,112 @@ assert.deepEqual(replaySoloRun(config, run.commands), run)
 assert.deepEqual(retrySoloRun(run), root)
 assert.throws(() => applySoloRunCommand(run, { kind: 'abandon' }))
 assert.ok(runView(run).ending)
+
+// Server play credit replays the journal and accepts only real CPU replies.
+const verifyStart = performance.now()
+const verified = verifyRunJournal(encodeRunSave(run))
+console.log(
+  'SOLO_VERIFY ' +
+    JSON.stringify({ ms: Math.round(performance.now() - verifyStart) }),
+)
+assert.deepEqual(verified.milestones, ['run:' + world.id, 'run-route:' + route])
+assert.equal(verified.wins.length, 3)
+assert.ok(verified.wins.every((win) => win.metric === 'run-battle-won'))
+assert.equal(new Set(verified.wins.map((win) => win.id)).size, 3)
+// The winning route can contain only immediate mates or forced replies.
+// Find a legal CPU choice from any battle in this journal. If every battle
+// lacks one, use the independently tested Ashen Checkmate bold route as a
+// deterministic forgery witness; never skip the rejection assertion.
+type Prefix = SoloRun['commands']
+const cpuChoices = (state: SoloRun) => {
+  if (
+    state.stage !== 'battle' ||
+    !state.match ||
+    state.match.result ||
+    state.match.board.position.t !== -1
+  )
+    return []
+  return [
+    ...legalVariantTurns(
+      state.match.board,
+      constructedView(state.match, -1).hand,
+    ),
+  ]
+}
+function findCpuWitness(state: SoloRun): SoloRun | null {
+  if (cpuChoices(state).length > 1) return state
+  if (
+    state.stage !== 'battle' ||
+    !state.match ||
+    state.match.result ||
+    state.match.board.position.t !== 1
+  )
+    return null
+  for (const turn of legalVariantTurns(
+    state.match.board,
+    constructedView(state.match, 1).hand,
+  )) {
+    try {
+      const next = applySoloRunCommand(state, { kind: 'turn', turn })
+      if (cpuChoices(next).length > 1) return next
+    } catch {
+      // Illegal under card rules; not a usable opening.
+    }
+  }
+  return null
+}
+const prefixes: Prefix[] = run.commands.map((_, index) =>
+  run.commands.slice(0, index),
+)
+let before: SoloRun | null = null
+for (const prefix of prefixes) {
+  before = findCpuWitness(replaySoloRun(config, prefix))
+  if (before) break
+}
+if (!before) {
+  let witness = startSoloRun({ ...config, worldId: 'ashen-checkmate' })
+  while (witness.stage === 'battle' || witness.stage === 'reward') {
+    if (witness.stage === 'battle') {
+      before = findCpuWitness(witness)
+      if (before) break
+      witness = play(witness)
+      continue
+    }
+    let rewarded = false
+    for (const cardId of runRewardOptions(witness)) {
+      try {
+        witness = applySoloRunCommand(witness, { kind: 'add', cardId })
+        rewarded = true
+        break
+      } catch {
+        /* A reward may only be legal as an upgrade. */
+      }
+    }
+    if (!rewarded)
+      witness = applySoloRunCommand(witness, { kind: 'skip-reward' })
+    if (witness.round === 0)
+      witness = applySoloRunCommand(witness, { kind: 'route', route: 'bold' })
+  }
+}
+assert.ok(before, 'a legal position with a CPU choice exists')
+const expected = chooseConstructedCpuTurn(
+  constructedView(before.match!, -1),
+  runDifficulty(before),
+)
+assert.ok(expected, 'the CPU has a reply')
+const honest = JSON.parse(encodeRunSave(before))
+honest.commands = [...before.commands, { kind: 'turn', turn: expected }]
+assert.doesNotThrow(() => verifyRunJournal(JSON.stringify(honest)))
+const forged = cpuChoices(before).find(
+  (turn) => JSON.stringify(turn) !== JSON.stringify(expected),
+)
+assert.ok(forged, 'an alternative CPU turn exists')
+const tampered = JSON.parse(encodeRunSave(before))
+tampered.commands = [...before.commands, { kind: 'turn', turn: forged }]
+assert.throws(
+  () => verifyRunJournal(JSON.stringify(tampered)),
+  /does not match the CPU/,
+)
 console.log(
   'SOLO_ROUTE ' +
     JSON.stringify({

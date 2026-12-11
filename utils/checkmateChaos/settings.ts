@@ -34,6 +34,14 @@ export const BOARD_SKINS = {
   },
 } as const
 export type BoardSkin = keyof typeof BOARD_SKINS
+export const CHAOS_TEXT_SIZES = ['normal', 'large', 'larger'] as const
+export type ChaosTextSize = (typeof CHAOS_TEXT_SIZES)[number]
+export const CHAOS_TEXT_SCALE: Record<ChaosTextSize, number> = {
+  normal: 1,
+  large: 1.15,
+  larger: 1.3,
+}
+export const DEFAULT_CHAOS_VOLUME = 80
 export type ChaosSettings = {
   version: 1
   board: BoardSkin
@@ -42,6 +50,9 @@ export type ChaosSettings = {
   largePieces: boolean
   music: boolean
   effects: boolean
+  musicVolume: number
+  effectsVolume: number
+  textSize: ChaosTextSize
 }
 export const DEFAULT_CHAOS_SETTINGS: ChaosSettings = {
   version: 1,
@@ -51,6 +62,22 @@ export const DEFAULT_CHAOS_SETTINGS: ChaosSettings = {
   largePieces: false,
   music: true,
   effects: true,
+  musicVolume: DEFAULT_CHAOS_VOLUME,
+  effectsVolume: DEFAULT_CHAOS_VOLUME,
+  textSize: 'normal',
+}
+// Later fields stay optional inside version 1: an older save keeps its
+// choices and gains defaults for the new ones.
+export function parseChaosVolume(value: unknown): number {
+  const volume = typeof value === 'number' ? value : Number.NaN
+  if (!Number.isFinite(volume)) return DEFAULT_CHAOS_VOLUME
+  return Math.round(Math.max(0, Math.min(100, volume)))
+}
+export function chaosAudioMix(settings: ChaosSettings) {
+  return {
+    music: settings.music ? settings.musicVolume / 100 : 0,
+    effects: settings.effects ? settings.effectsVolume / 100 : 0,
+  }
 }
 export function parseChaosSettings(raw: unknown): ChaosSettings {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_CHAOS_SETTINGS }
@@ -70,6 +97,11 @@ export function parseChaosSettings(raw: unknown): ChaosSettings {
     largePieces: value.largePieces === true,
     music: value.music !== false,
     effects: value.effects !== false,
+    musicVolume: parseChaosVolume(value.musicVolume),
+    effectsVolume: parseChaosVolume(value.effectsVolume),
+    textSize: CHAOS_TEXT_SIZES.includes(value.textSize as ChaosTextSize)
+      ? (value.textSize as ChaosTextSize)
+      : 'normal',
   }
 }
 export function settingsDeviceKey(account: number | null | undefined) {

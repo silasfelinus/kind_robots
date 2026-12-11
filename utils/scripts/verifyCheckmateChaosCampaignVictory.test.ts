@@ -19,7 +19,9 @@ import {
   resolveVariantTurn,
 } from '../checkmateChaos/variantTurns'
 import { chooseChallengeAdviceTurn } from '../checkmateChaos/cpu'
-import { variantOutcome } from '../checkmateChaos/legalTurns'
+import { legalVariantTurns, variantOutcome } from '../checkmateChaos/legalTurns'
+import { encodeStoryCheckpoint } from '../checkmateChaos/storySave'
+import { verifyStoryJournal } from '../checkmateChaos/playVerification'
 
 // A legal move can stalemate the opponent. Prefer a live move or checkmate.
 const board = createVariantState(parseFen('k7/8/2KQ4/8/8/8/8/8 w - - 0 1'))
@@ -88,6 +90,38 @@ for (const world of worlds) {
       run = advanceStory(run)
     }
     assert.equal(storyEnding(run)?.outcome, 'victory', world.id + ':' + pact.id)
+    // Server play credit: full strict replay, every opponent turn is the CPU's.
+    const journal = encodeStoryCheckpoint({ story: run, puzzle: null })
+    const verifyStart = performance.now()
+    const verified = verifyStoryJournal(journal)
+    const verifyMs = Math.round(performance.now() - verifyStart)
+    assert.deepEqual(
+      verified.milestones.filter((entry) => !entry.startsWith('chapter:')),
+      ['story:' + world.id, 'pact:' + world.id + ':' + pact.id],
+    )
+    assert.deepEqual(
+      verified.milestones.filter((entry) => entry.startsWith('chapter:')),
+      run.completed.map((id) => 'chapter:' + id),
+    )
+    assert.equal(verified.wins.length, 4)
+    const raw = JSON.parse(journal)
+    const finale = raw.story.turns as typeof run.encounter.history
+    const finaleStart = startEncounter(run.completed[3]!)
+    const cpuAt = finale.findIndex((_, index) => index % 2 === 1)
+    if (cpuAt > 0) {
+      const at = finale.slice(0, cpuAt).reduce(applyChallengeTurn, finaleStart)
+      const forged = legalVariantTurns(at.board, []).find(
+        (turn) => JSON.stringify(turn) !== JSON.stringify(finale[cpuAt]),
+      )
+      if (forged) {
+        raw.story.turns = [...finale.slice(0, cpuAt), forged]
+        raw.story.ending = null
+        assert.throws(
+          () => verifyStoryJournal(JSON.stringify(raw)),
+          /does not match the CPU/,
+        )
+      }
+    }
     console.log(
       'CAMPAIGN_ROUTE ' +
         JSON.stringify({
@@ -95,6 +129,7 @@ for (const world of worlds) {
           pact: pact.id,
           completed: run.completed,
           ending: storyEnding(run)?.outcome,
+          verifyMs,
         }),
     )
   }

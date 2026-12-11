@@ -625,6 +625,8 @@ export type StageDef = {
    */
   /** A hall whose one-way ledges and reflected exit swap on a turn. */
   beatPlatforms?: { from: number; to: number; period: number }[]
+  /** Trampolines in Big Top Rigging cannot launch Ballast Boots. */
+  ballastSprings?: true
   mirrorHall?: {
     from: number
     to: number
@@ -8608,12 +8610,47 @@ export const CALLIOPE_KEEP: StageDef = {
   ),
 }
 
+/** Big Top Rigging: a vertical ascent from the sawdust to the high wire.
+ * Each tier has a light-power vial and a trampoline near the next ledge. */
+export const RIGGING_NODE_ID = '4-4'
+export const RIGGING_TIERS = [
+  { from: 0, to: 19, floor: 33, spring: 14, light: 18 },
+  { from: 20, to: 39, floor: 27, spring: 34, light: 28 },
+  { from: 40, to: 59, floor: 21, spring: 54, light: 48 },
+  { from: 60, to: 79, floor: 15, spring: 74, light: 68 },
+  { from: 80, to: 99, floor: 9, spring: 94, light: 88 },
+]
+export const BIG_TOP_RIGGING: StageDef = {
+  code: '4-rigging',
+  name: 'Big Top Rigging',
+  ballastSprings: true,
+  rows: Array.from({ length: 36 }, (_, row) =>
+    Array.from({ length: 100 }, (_, col) => {
+      const tier = RIGGING_TIERS.find(
+        (tier) => col >= tier.from && col <= tier.to,
+      )!
+      if (row >= tier.floor) return '#'
+      if (row === tier.floor - 1) {
+        if (col === 2) return '@'
+        if (col === 5) return '5'
+        if (col === 43) return 'K'
+        if (col === 97) return 'G'
+        if (col === tier.spring && tier.to !== 99) return 's'
+        if (col === tier.light && tier.to !== 99) return '1'
+      }
+      if (row === tier.floor - 2 && col % 7 === 0) return 'o'
+      return '.'
+    }).join(''),
+  ),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
   [KELPGLASS_NODE_ID, KELPGLASS_SHALLOWS],
   [WINDFALL_NODE_ID, WINDFALL_RIDGE],
   [STRONGMAN_NODE_ID, STRONGMAN_ALLEY],
+  [RIGGING_NODE_ID, BIG_TOP_RIGGING],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {

@@ -1,0 +1,33 @@
+-- CreateTable
+CREATE TABLE `TextJob` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `userId` INTEGER NOT NULL,
+    `status` VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+    `provider` VARCHAR(16) NOT NULL,
+    `model` VARCHAR(200) NOT NULL,
+    `priority` INTEGER NOT NULL DEFAULT 0,
+    `deadlineAt` DATETIME(3) NULL,
+    `notBefore` DATETIME(3) NULL,
+    `request` LONGTEXT NOT NULL,
+    `attempts` INTEGER NOT NULL DEFAULT 0,
+    `maxAttempts` INTEGER NOT NULL DEFAULT 3,
+    `nextAttemptAt` DATETIME(3) NULL,
+    `leaseToken` VARCHAR(64) NULL,
+    `leaseOwner` VARCHAR(80) NULL,
+    `leaseExpiresAt` DATETIME(3) NULL,
+    `heartbeatAt` DATETIME(3) NULL,
+    `cancelRequestedAt` DATETIME(3) NULL,
+    `result` LONGTEXT NULL,
+    `provenance` TEXT NULL,
+    `error` VARCHAR(500) NULL,
+    `finishedAt` DATETIME(3) NULL,
+    `idempotencyKey` VARCHAR(80) NULL,
+
+    UNIQUE INDEX `TextJob_leaseToken_key`(`leaseToken`),
+    INDEX `TextJob_status_priority_id_idx`(`status`, `priority`, `id`),
+    INDEX `TextJob_userId_createdAt_idx`(`userId`, `createdAt`),
+    UNIQUE INDEX `TextJob_userId_idempotencyKey_key`(`userId`, `idempotencyKey`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

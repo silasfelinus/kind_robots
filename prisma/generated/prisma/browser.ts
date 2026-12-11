@@ -1367,6 +1367,17 @@ export type SlimeRadioEntry = Prisma.SlimeRadioEntryModel
  */
 export type SlimeRadioAudio = Prisma.SlimeRadioAudioModel
 /**
+ * Model TextJob
+ * Durable private text generation job (text-generation/t-016). Local-only
+ * providers (`ollama`, `comfy`); a trusted worker claims a row under an
+ * expiring lease token, renews it with heartbeats and finishes it with a
+ * validated result and provenance. status/provider are short strings
+ * validated by server/utils/textJobContract.ts; request, result and
+ * provenance are serialized JSON text, never native Json columns. `userId`
+ * is an indexed ownership scalar rather than another back-relation on User.
+ */
+export type TextJob = Prisma.TextJobModel
+/**
  * Model TzaddikCandidate
  * 
  */

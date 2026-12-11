@@ -268,7 +268,7 @@ const statusLabel: Record<Card['status'], string> = {
         Enter reviewed official-library metadata. Registry discovery is not
         available here yet; do not guess a digest or use a latest tag.
       </p>
-      <div class="grid gap-2 sm:grid-cols-2">
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2">
         <label class="flex flex-col gap-1">
           <span class="kr-text-dim-xs">Explicit library tag</span>
           <input v-model.trim="tag" class="kr-input-sm" placeholder="qwen3:4b" required />

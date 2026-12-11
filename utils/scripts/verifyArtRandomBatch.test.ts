@@ -411,7 +411,9 @@ assert.ok(poolSource.includes('isMature: row.isMature'))
 assert.ok(poolSource.includes('isMature: facet.isMature'))
 assert.ok(poolSource.includes('facet.compactArtPrompt'))
 assert.ok(poolSource.includes('loadObjectPool(fixed.type, options, fixed.id)'))
-assert.ok(poolSource.includes('id: fixedId, ...PUBLIC_FIXED_ART_REFERENCE_WHERE'))
+assert.ok(
+  poolSource.includes('id: fixedId, ...PUBLIC_FIXED_ART_REFERENCE_WHERE'),
+)
 assert.ok(poolSource.includes('Selected catalog reference is unavailable.'))
 assert.equal(poolSource.split('...fixedFilter, isActive: true').length - 1, 6)
 assert.ok(

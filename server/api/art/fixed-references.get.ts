@@ -8,7 +8,10 @@ export default defineEventHandler(async (event) => {
   try {
     const auth = await getOptionalApiUser(event)
     if (!auth?.user) {
-      throw createError({ statusCode: 401, message: 'Authentication required.' })
+      throw createError({
+        statusCode: 401,
+        message: 'Authentication required.',
+      })
     }
     const query = getQuery(event)
     const type = typeof query.type === 'string' ? query.type : ''

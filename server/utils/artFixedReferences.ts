@@ -1,7 +1,7 @@
 import prisma from './prisma'
-import {
-  type ArtRandomObjectType,
-  type FixedArtReferencePage,
+import type {
+  ArtRandomObjectType,
+  FixedArtReferencePage,
 } from '~/utils/artRandomOptions'
 import { compactArtReferenceClause } from '~/utils/compactArtPrompt'
 
@@ -26,13 +26,15 @@ const cardSelect = {
   },
 } as const
 
-function publicImageUrl(image: {
-  id: number
-  isPublic: boolean | null
-  isMature: boolean | null
-  isActive: boolean | null
-  fileType: string
-} | null): string | null {
+function publicImageUrl(
+  image: {
+    id: number
+    isPublic: boolean | null
+    isMature: boolean | null
+    isActive: boolean | null
+    fileType: string
+  } | null,
+): string | null {
   if (
     !image ||
     image.isPublic !== true ||
@@ -93,6 +95,6 @@ export async function listPublicFixedArtReferences(
         imageUrl: publicImageUrl(row.ArtImage),
       }
     }),
-    nextAfter: rows.length > PAGE_SIZE ? page.at(-1)?.id ?? null : null,
+    nextAfter: rows.length > PAGE_SIZE ? (page.at(-1)?.id ?? null) : null,
   }
 }

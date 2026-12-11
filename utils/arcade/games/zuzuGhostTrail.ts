@@ -2336,11 +2336,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       return true
     }
     const landing = this.planJump()
-    if (
-      landing &&
-      landing.y < this.y - 8 &&
-      landing.x <= key.x + 10
-    ) {
+    if (landing && landing.y < this.y - 8 && landing.x <= key.x + 10) {
       held.right = true
       held.left = false
       frame.pressed.up = true

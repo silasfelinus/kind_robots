@@ -22,9 +22,13 @@ export async function dailyDreamReferenceWhere(
   kind: DailyDreamReferenceKind,
   scope: DailyDreamReferenceScope,
 ) {
-  const packGated = ['character', 'reward', 'dream', 'vibe', 'location'].includes(
-    kind,
-  )
+  const packGated = [
+    'character',
+    'reward',
+    'dream',
+    'vibe',
+    'location',
+  ].includes(kind)
   const includeMature = scope.isMature && viewerShowsMature(scope.user)
   const visibility = await visibilityWhere(
     scope.user,

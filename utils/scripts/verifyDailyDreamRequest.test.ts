@@ -97,14 +97,13 @@ assert.ok(policy.includes('viewerShowsMature(auth.user)'))
 assert.ok(policy.includes('loadFacetCatalogEntries'))
 assert.ok(policy.includes('assertDailyDreamReferences('))
 assert.ok(policy.includes('!draft.isPublic || entry.isPublic'))
-const references = readFileSync(
-  'server/utils/dailyDreamReferences.ts',
-  'utf8',
-)
+const references = readFileSync('server/utils/dailyDreamReferences.ts', 'utf8')
 assert.ok(references.includes('visibilityWhere('))
 assert.ok(references.includes('scope.isPublic ? { isPublic: true }'))
 assert.ok(references.includes('includeMature ? {} : { isMature: false }'))
-assert.ok(references.includes('scope.isMature && viewerShowsMature(scope.user)'))
+assert.ok(
+  references.includes('scope.isMature && viewerShowsMature(scope.user)'),
+)
 assert.ok(references.includes("dreamType: 'LOCATION'"))
 assert.ok(references.includes("dreamType: 'PITCH'"))
 assert.ok(references.includes('fixedIds.some((id) => !found.has(id))'))

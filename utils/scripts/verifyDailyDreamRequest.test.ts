@@ -60,3 +60,13 @@ const patch = readFileSync(
 assert.ok(patch.includes("revision, status: 'DRAFT'"))
 assert.ok(patch.includes('dailyDreamDraftWhere(auth)'))
 console.log('Daily Dream request draft contracts passed.')
+
+const studio = readFileSync('components/dreams/daily-dream-studio.vue', 'utf8')
+const store = readFileSync('stores/dailyDreamRequestStore.ts', 'utf8')
+assert.ok(studio.includes('useDailyDreamRequestStore'))
+assert.ok(studio.includes('v-model="sharedFacetIds"'))
+assert.ok(studio.includes('v-model="output.facetIds"'))
+assert.ok(studio.includes('No generation has been scheduled.'))
+assert.ok(studio.includes('epoch !== accountEpoch'))
+assert.ok(store.includes("method: existing ? 'PATCH' : 'POST'"))
+assert.ok(store.includes('!result.success'))

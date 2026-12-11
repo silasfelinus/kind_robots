@@ -209,6 +209,7 @@ export const ModelName = {
   ArcadeCabinetSave: 'ArcadeCabinetSave',
   AsyncGameMatch: 'AsyncGameMatch',
   AsyncGameMatchMember: 'AsyncGameMatchMember',
+  DailyDreamRequest: 'DailyDreamRequest',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -3202,6 +3203,22 @@ export const AsyncGameMatchMemberScalarFieldEnum = {
 export type AsyncGameMatchMemberScalarFieldEnum = (typeof AsyncGameMatchMemberScalarFieldEnum)[keyof typeof AsyncGameMatchMemberScalarFieldEnum]
 
 
+export const DailyDreamRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  requestKey: 'requestKey',
+  revision: 'revision',
+  status: 'status',
+  isPublic: 'isPublic',
+  isMature: 'isMature',
+  input: 'input',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyDreamRequestScalarFieldEnum = (typeof DailyDreamRequestScalarFieldEnum)[keyof typeof DailyDreamRequestScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -5033,6 +5050,14 @@ export const AsyncGameMatchMemberOrderByRelevanceFieldEnum = {
 } as const
 
 export type AsyncGameMatchMemberOrderByRelevanceFieldEnum = (typeof AsyncGameMatchMemberOrderByRelevanceFieldEnum)[keyof typeof AsyncGameMatchMemberOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamRequestOrderByRelevanceFieldEnum = {
+  requestKey: 'requestKey',
+  status: 'status'
+} as const
+
+export type DailyDreamRequestOrderByRelevanceFieldEnum = (typeof DailyDreamRequestOrderByRelevanceFieldEnum)[keyof typeof DailyDreamRequestOrderByRelevanceFieldEnum]
 
 
 export const SiteStatDailyOrderByRelevanceFieldEnum = {

@@ -16,5 +16,7 @@ the record. GET returns only the current owner's eligible rows, paginated.
 
 Drafts do not schedule or create anything. No public listing, worker state
 transitions, fixed/random references, pitch or batch receipts exist yet.
-The composer is not wired to the API in this slice. Finish these in t-004/
-t-008 and use the later scheduler and canonical writer tasks for execution.
+The composer now saves/reopens owner-only drafts, supports shared and per-output
+Facet selection, and lists/cancels drafts in Upcoming. The UI explicitly says
+these are not scheduled. Finish execution state in t-004/t-005 and the rest
+of the art-forward composer in t-008.

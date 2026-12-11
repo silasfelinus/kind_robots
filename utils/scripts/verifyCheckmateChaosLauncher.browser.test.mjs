@@ -871,11 +871,15 @@ try {
           )
         )
       })
-      const rook = page.locator('.chaos-board button[aria-label$=" r"] span').first()
+      const rook = page
+        .locator('.chaos-board button[aria-label$=" r"] span')
+        .first()
       await rook.waitFor()
       assert.equal(
         await rook.evaluate(async (el) => {
-          const source = el.style.backgroundImage.match(/^url\(["']?(data:image\/webp;base64,[A-Za-z0-9+/=]+)["']?\)$/)?.[1]
+          const source = el.style.backgroundImage.match(
+            /^url\(["']?(data:image\/webp;base64,[A-Za-z0-9+/=]+)["']?\)$/,
+          )?.[1]
           if (!source || el.style.backgroundSize !== '100% 100%') return false
           const image = new Image()
           image.src = source

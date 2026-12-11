@@ -147,7 +147,8 @@ async function audit() {
       required.length +
       ' live images decoded',
   )
-  for (const entry of failures) console.error(entry.asset + ': ' + entry.failure)
+  for (const entry of failures)
+    console.error(entry.asset + ': ' + entry.failure)
   assert.equal(failures.length, 0, 'Undelivered Checkmate Chaos media')
 }
 

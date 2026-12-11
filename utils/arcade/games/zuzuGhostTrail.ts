@@ -423,6 +423,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private pilotLastDir = 0
   private pilotPush = 0
   private pilotEdgeHold = 0
+  /** Attract pilot: where the boss stood last tick (its pace, for the forecast). */
+  private pilotBossX: number | null = null
+  /** Attract pilot: last tick's one-tick reaches (to tell how they move). */
+  private pilotChains: Array<{ x: number; y: number; hw: number; hh: number }> =
+    []
   /** Attract pilot: the takeoff it is walking to for a sealed exit's relic, and when it chose it. */
   private pilotRelicPlan: {
     x: number
@@ -3057,9 +3062,325 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     return frame
   }
 
+  /**
+   * The pilot's look ahead: play `plan` (walk `dir` for `ticks`, or jump that way, or cut) and
+   * then stand, against every bolt now on the field (their own flight, arming and landing), the
+   * boss's touch at its present pace and the foes' bodies, and say how many ticks until the first
+   * hit lands (Infinity if none within `horizon`). Only reads the game; it never changes it.
+   */
+  private forecast(
+    plan: {
+      dir: 1 | 0 | -1
+      ticks: number
+      jump?: boolean
+      cut?: boolean
+      wait?: number
+    },
+    horizon = 60,
+  ): number {
+    let x = this.x
+    let y = this.y
+    let vx = 0
+    let vy = this.vy
+    let onGround = this.onGround
+    let facing: number = this.facing
+    let invuln = this.invuln
+    let guard = this.guard
+    let lunge = this.lunge
+    const lo = this.camX + 6
+    const hi = this.exitOpen ? this.length + 40 : this.length - 12
+    const bolts = this.bolts.map((b) => {
+      if (b.kind !== 'chain') return { ...b }
+      // A reach laid down for one tick (a dragged bell, a homing orb) goes on the way it came.
+      const x = b.x + b.vx
+      const y = b.y + b.vy
+      const was = this.pilotChains
+        .filter((c) => c.hw === b.hw && c.hh === b.hh)
+        .sort(
+          (p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y),
+        )[0]
+      const close = was && Math.hypot(was.x - x, was.y - y) < 12
+      const vx = close ? x - was.x : 0
+      const vy = close ? y - was.y : 0
+      return { ...b, x: x - vx, y: y - vy, vx, vy, life: close ? 24 : 9 }
+    })
+    const boss = this.boss
+    const touch = boss ? bossDef(boss).contact?.(boss) : null
+    const pace =
+      boss && this.pilotBossX !== null
+        ? Math.max(-4, Math.min(4, boss.x - this.pilotBossX))
+        : 0
+    // A dive's mark on the floor (her shadow, the crimson mark) is where the body comes down.
+    const strike = boss ? this.bossStrikeX(boss) : []
+    for (let t = 1; t <= horizon; t++) {
+      if (invuln > 0) invuln--
+      if (guard > 0) guard--
+      if (onGround) {
+        if (lunge > 0) {
+          lunge--
+          const floor = this.floorAt(x + facing * 10, y - 1)
+          vx =
+            floor !== null && Math.abs(floor - y) < 2
+              ? facing * IAI.lungeSpeed
+              : 0
+        } else {
+          const wait = plan.wait ?? 0
+          const dir = t > wait && t <= wait + plan.ticks ? plan.dir : 0
+          vx = dir * WALK
+          if (dir !== 0) facing = dir
+          if (plan.jump && t === wait + 1) {
+            vy = JUMP_VY
+            vx = plan.dir * JUMP_VX
+            onGround = false
+          }
+        }
+      }
+      const prevY = y
+      vy += GRAVITY
+      x = Math.max(lo, Math.min(hi, x + vx))
+      y += vy
+      onGround = false
+      if (vy >= 0) {
+        const floor = this.floorAt(x, prevY)
+        if (floor !== null && prevY <= floor && y >= floor) {
+          y = floor
+          vy = 0
+          onGround = true
+        }
+      }
+      if (y > H + 20) return t
+      if (plan.cut && t === 1) {
+        lunge = IAI.lungeTicks
+        guard = IAI.guard
+      }
+      const safe = invuln > 0 || guard > 0
+      for (const b of bolts) {
+        if (b.life <= 0) continue
+        const prev = b.y
+        stepBolt(b)
+        if (
+          !safe &&
+          b.arm === 0 &&
+          Math.abs(b.x - x) < b.hw + BODY_HW &&
+          b.y + b.hh > y - BODY_H &&
+          b.y - b.hh < y
+        )
+          return t
+        if (b.grav > 0 && b.vy > 0) {
+          const floor = this.floorAt(b.x, prev)
+          if (floor !== null && b.y >= floor) b.life = 0
+        }
+        if (b.kind !== 'pillar' && this.blockedAt(b.x, b.y)) b.life = 0
+      }
+      if (safe) continue
+      for (const z of strike)
+        if (t >= z.from && Math.abs(z.x - x) < z.r) return t
+      if (boss && touch) {
+        const bx = Math.max(
+          this.arenaL,
+          Math.min(this.length, boss.x + pace * t),
+        )
+        if (
+          Math.abs(bx - x) < touch.hw &&
+          y > boss.y - touch.height + 4 &&
+          y - BODY_H < boss.y
+        )
+          return t
+      }
+      for (const f of this.foes) {
+        const def = FOES[f.kind]
+        if (f.hp <= 0 || (def.rises && f.phase === 'rise')) continue
+        const fx = f.x + f.vx * Math.min(t, 30)
+        if (
+          Math.abs(fx - x) < def.hw &&
+          Math.abs(f.y - def.cy - (y - 11)) < def.hh + 6
+        )
+          return t
+      }
+    }
+    return Infinity
+  }
+
+  /**
+   * Where a diving boss's body will come down once its tell has marked the spot, and from about
+   * which tick on it is low enough to strike there.
+   */
+  private bossStrikeX(b: Boss): Array<{ x: number; r: number; from: number }> {
+    // The Matriarch's shadow: a 42-tick screech, then a 36-tick dive whose plunge is its end.
+    if (b.id === 'matriarch' && (b.mode === 'screech' || b.mode === 'dive'))
+      return [
+        {
+          x: b.n[1] ?? b.x,
+          r: 16,
+          from: Math.max(
+            1,
+            (b.mode === 'screech' ? b.timer + 36 : b.timer) - 22,
+          ),
+        },
+      ]
+    // The Abbess's crimson mark, once it has locked.
+    if (
+      b.id === 'abbess' &&
+      ((b.mode === 'diveTell' && b.timer <= 14) || b.mode === 'dive')
+    )
+      return [
+        {
+          x: b.n[10] ?? b.x,
+          r: 16,
+          from: b.mode === 'diveTell' ? b.timer + 4 : 1,
+        },
+      ]
+    // Her tolls: the bell slams where she hangs and its waves rise there, too close to hop.
+    if (b.id === 'abbess' && (b.mode === 'tollTell' || b.mode === 'toll'))
+      return [{ x: b.x, r: 34, from: 1 }]
+    return []
+  }
+
+  /**
+   * The later bosses (the Matriarch, the Heretic, the Abbess) are fought by reading the field:
+   * each tick the pilot wants a spot at its weapon's reach (or a cut, or a jumping throw at a high
+   * boss) and takes it only if the forecast says nothing lands; otherwise it takes whatever move
+   * keeps him clear longest. Attacks only land while the boss is open (BossDef.immune).
+   */
+  private pilotBossRead(frame: InputFrame, b: Boss): InputFrame {
+    const def = bossDef(b)
+    const held = frame.held
+    const open = !def.immune?.(b) && b.dying === 0
+    const ranged = this.weapon !== 'katana'
+    // A summoned guard close by is dealt with first.
+    const guard = this.foes
+      .filter((f) => {
+        const fd = FOES[f.kind]
+        return (
+          f.hp > 0 &&
+          !(fd.rises && f.phase === 'rise') &&
+          Math.abs(f.x - this.x) < 90 &&
+          Math.abs(f.y - fd.cy - (this.y - 12)) < fd.hh + 10
+        )
+      })
+      .sort((p, q) => Math.abs(p.x - this.x) - Math.abs(q.x - this.x))[0]
+    const tx = guard ? guard.x : b.x
+    const distance = Math.abs(tx - this.x)
+    const toward = (Math.sign(tx - this.x) || this.facing) as 1 | -1
+    // A throw meets the boss's body at his chest height, or only from a jump when it is high.
+    const shotY = this.y - 12
+    const level = shotY > b.y - def.height && shotY < b.y + 2
+    const high = !guard && b.y - 4 < shotY && !level
+    const reach = {
+      kunai: 150,
+      shuriken: 100,
+      kasa: 84,
+      lantern: 70,
+      katana: IAI.ahead + IAI.hw + 10,
+    }[this.weapon]
+    const want = {
+      kunai: 84,
+      shuriken: 70,
+      kasa: 66,
+      lantern: 50,
+      katana: 64,
+    }[this.weapon]
+    if (!this.onGround) {
+      // A jumping throw: let go as the shot lines up with the body.
+      if (
+        ranged &&
+        (open || guard) &&
+        this.throwCooldown === 0 &&
+        this.facing === toward &&
+        distance < reach &&
+        shotY > b.y - def.height &&
+        shotY < b.y
+      )
+        frame.pressed.a = true
+      this.pilotRemember(b)
+      return frame
+    }
+    type Plan = {
+      dir: 1 | 0 | -1
+      ticks: number
+      jump?: boolean
+      cut?: boolean
+      wait?: number
+    }
+    const plans: Plan[] = []
+    const strike = open || !!guard
+    if (!ranged && strike && this.throwCooldown === 0 && this.lunge === 0) {
+      // The cut: face it from crescent reach, outside its touch after the lunge.
+      const touch = guard ? FOES[guard.kind].hw : (def.contact?.(b)?.hw ?? 0)
+      const near = touch + BODY_HW + IAI.lungeTicks * IAI.lungeSpeed - 6
+      if (distance <= reach && distance >= near && this.facing === toward)
+        plans.push({ dir: 0, ticks: 0, cut: true })
+    }
+    if (ranged && strike && high && distance < reach)
+      plans.push(
+        { dir: 0, ticks: 0, jump: true },
+        { dir: toward, ticks: 0, jump: true },
+      )
+    let dir: 1 | 0 | -1 = 0
+    if (distance > want + 10) dir = toward
+    else if (distance < want - (ranged ? 18 : 12)) dir = -toward as 1 | -1
+    else if (this.facing !== toward) dir = toward
+    plans.push({ dir, ticks: dir === toward && distance <= want + 10 ? 1 : 12 })
+    plans.push(
+      { dir: 0, ticks: 0 },
+      { dir: -1, ticks: 14 },
+      { dir: 1, ticks: 14 },
+      { dir: -1, ticks: 40 },
+      { dir: 1, ticks: 40 },
+      { dir: 0, ticks: 0, jump: true },
+      { dir: -1, ticks: 0, jump: true },
+      { dir: 1, ticks: 0, jump: true },
+    )
+    // A wave is hopped as it arrives, not early: stand now and jump later.
+    for (const wait of [4, 8, 12, 16, 20, 26])
+      for (const dir of [0, -1, 1] as const)
+        plans.push({ dir, ticks: 0, jump: true, wait })
+    let pick = plans[0]!
+    let best = -1
+    for (const plan of plans) {
+      const hit = this.forecast(plan)
+      if (hit === Infinity) {
+        pick = plan
+        best = hit
+        break
+      }
+      if (hit > best) {
+        best = hit
+        pick = plan
+      }
+    }
+    if (pick.wait) pick = { dir: 0, ticks: 0 }
+    held.left = pick.dir < 0
+    held.right = pick.dir > 0
+    if (pick.jump) frame.pressed.up = true
+    const facing = pick.dir === 0 ? this.facing : pick.dir
+    if (pick.cut) frame.pressed.a = true
+    else if (
+      ranged &&
+      strike &&
+      !pick.jump &&
+      this.throwCooldown === 0 &&
+      facing === toward &&
+      distance < reach &&
+      (level || !!guard || this.weapon === 'lantern')
+    )
+      frame.pressed.a = true
+    this.pilotRemember(b)
+    return frame
+  }
+
+  private pilotRemember(b: Boss) {
+    this.pilotBossX = b.x
+    this.pilotChains = this.bolts
+      .filter((k) => k.kind === 'chain')
+      .map((k) => ({ x: k.x + k.vx, y: k.y + k.vy, hw: k.hw, hh: k.hh }))
+  }
+
   private pilotBoss(frame: InputFrame): InputFrame {
     const b = this.boss!
     if (b.id === 'marshal') return this.pilotMarshal(frame, b)
+    if (b.id === 'matriarch' || b.id === 'heretic' || b.id === 'abbess')
+      return this.pilotBossRead(frame, b)
     const dx = b.x - this.x
     const dir = dx > 0 ? 1 : -1
     // Vault the devil as it drifts in; jump anything charging (a committed jump, so take off early).

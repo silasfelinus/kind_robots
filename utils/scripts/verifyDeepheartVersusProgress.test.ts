@@ -9,7 +9,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DH_ACHIEVEMENT_CODES } from '../deepheart/achievements'
 import {
-  DEEPHEART_CURRENT_COMPETITIVE_RULES as rules,
+  DEEPHEART_CURRENT_COMPETITIVE_RULES as v5Rules,
+  DEEPHEART_NEW_MATCH_RULES as v6Rules,
   deckRenown,
   type DelveCommand,
   type DelveState,
@@ -45,6 +46,8 @@ import {
 } from '../multiplayer/match'
 
 type Local = MatchRecord<DelveState, DelveCommand>
+// v5 saves still replay and credit; every new match is v6 (checked below).
+let rules = v5Rules
 
 // Catalog copy: nothing points at retired Classic Solo or Solo Delve.
 assert.equal(DEEPHEART_ACHIEVEMENTS.length, 23)
@@ -110,7 +113,7 @@ function play(
     const human = next.state.players.find((p) => p.id === 'human')!
     for (const code of versusAchievements(delta, ledger, human.crew ?? null))
       earned.add(code)
-    for (const id of versusMoments(delta)) moments.add(id)
+    for (const id of versusMoments(delta, ledger)) moments.add(id)
     // A restored save (same match replayed) earns nothing. Replaying from the
     // start costs the whole match, so check a sample of saves; the final save
     // of every match is checked after the loop.
@@ -130,14 +133,22 @@ function play(
     let next
     if (actor === 'human') {
       const legal = rules.legalActions(record.state, actor)
-      const wanted =
-        crew &&
+      const picked = record.state.players[0]!.crew ?? []
+      const pick = (ids: readonly string[]) =>
         legal.find(
           (a) =>
-            a.type === 'hero' &&
-            crew.includes(a.id) &&
-            !record.state.players[0]!.crew?.includes(a.id),
+            a.type === 'hero' && ids.includes(a.id) && !picked.includes(a.id),
         )
+      // v6 offers are private and seeded: take a wanted delver when offered,
+      // then one of the twelve original delvers not yet drafted.
+      const wanted =
+        (crew && pick(crew)) ||
+        (record.state.classOffers &&
+          pick(
+            CREW_DELVERS.map((d) => d.id).filter(
+              (id) => !ledger.delvers.includes(id),
+            ),
+          ))
       const command =
         wanted || rules.cpuChoice(rules.playerView(record.state, actor), legal)
       if (command.type === 'fight') fights++
@@ -215,6 +226,7 @@ for (const id of [
 // scrapbook; Classic Solo earns nothing; an old Solo Delve save is retired.
 const store = readFileSync('stores/deepheartStore.ts', 'utf8')
 assert.match(store, /versusProgress\(previous, state\)/)
+assert.match(store, /versusMoments\(delta, ledger\)/)
 assert.match(store, /kit\(\)\.unlock\('moments', id\)/)
 assert.match(store, /removeItem\('deepheart-new-mode-v1-solo'\)/)
 assert.doesNotMatch(
@@ -234,8 +246,59 @@ for (const tile of ["id: 'endings'", "id: 'secrets'", "id: 'chronicle'"])
   assert.ok(!collections.includes(tile), tile)
 
 console.log(
-  `Deepheart Versus progress: ${matches} save-by-save matches earned all ${earned.size} local achievements, ${moments.size} scrapbook moments, ${ledger.crews.length} crews and all 12 delvers; replayed saves earn nothing.`,
+  `Deepheart Versus progress (v5 saves): ${matches} save-by-save matches earned all ${earned.size} local achievements, ${moments.size} scrapbook moments, ${ledger.crews.length} crews and all 12 delvers; replayed saves earn nothing.`,
 )
+
+// Every new match is the v6 four-class crew (deepheart m8). The same
+// contract holds there: one delver per class, so Brannoc and Thessaly (both
+// Muscle) keep the house across matches, and the Sealed Chest has teeth.
+{
+  rules = v6Rules
+  assert.equal(rules.contentVersion, 'delve-competitive-6')
+  const earned6 = new Set<string>()
+  const moments6 = new Set<string>()
+  let ledger6 = emptyVersusLedger()
+  const crews6: string[][] = [
+    ['brannoc', 'pip'],
+    ['thessaly', 'jory'],
+    ['grell', 'pip'],
+    ['jory', 'pip'],
+  ]
+  let matches6 = 0
+  for (let seed = 1; seed <= 60; seed++) {
+    ledger6 = play(
+      seed * 131,
+      2 + (seed % 3),
+      crews6[seed % crews6.length]!,
+      ledger6,
+      earned6,
+      moments6,
+    )
+    matches6++
+  }
+  const missing6 = Object.values(DH_ACHIEVEMENT_CODES).filter(
+    (code) => code !== DH_ACHIEVEMENT_CODES.onlineVictory && !earned6.has(code),
+  )
+  assert.deepEqual(missing6, [], 'every achievement is earnable in v6 Versus')
+  assert.ok(ledger6.crews.every((key) => key.split('+').length === 4))
+  assert.ok(ledger6.crews.length >= 10)
+  for (const id of moments6) assert.ok(specMoments.has(id), id)
+  for (const id of [
+    'ossuary-gate',
+    'drowned-halls',
+    'ember-deep',
+    'first-fight',
+    'warden-falls',
+    'brine-falls',
+    'support-brannoc-thessaly',
+    'sworn-kin',
+    'support-jory-pip',
+  ])
+    assert.ok(moments6.has(id), 'v6 ' + id)
+  console.log(
+    `Deepheart Versus progress (v6): ${matches6} save-by-save matches earned all ${earned6.size} local achievements, ${moments6.size} scrapbook moments, ${ledger6.crews.length} four-class crews and ${ledger6.delvers.length} delvers.`,
+  )
+}
 
 // The in-game How to play panel and the channel tutorial sidebar carry the
 // same illustrated sections (Silas, 2026-12-07 PT: "everything added to the

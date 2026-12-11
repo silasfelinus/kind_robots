@@ -627,33 +627,50 @@ try {
       const rivals = page.getByTestId('dh-cpu-start')
       await inside(rivals, 'CPU seat count')
       await rivals.click()
-      await inside(choices.first(), 'competitive draft')
-      await choices.first().click()
-      await page.waitForFunction(() =>
-        JSON.parse(
-          localStorage.getItem('deepheart-new-mode-v1-cpu'),
-        )?.state.players.every((player) => player.hero),
+      // New local CPU matches are the v6 four-class crew (deepheart m8): one
+      // pick per class from the seat's private offer, CPU rivals between.
+      const cpuDraft = page.getByTestId('dh-class-draft')
+      await inside(cpuDraft, 'CPU v6 crew draft')
+      assert.equal(await cpuDraft.locator('.class-column').count(), 4)
+      for (const crewClass of ['muscle', 'magic', 'support', 'wildcard']) {
+        const column = cpuDraft.locator('.class-column').filter({
+          has: page.getByRole('heading', { name: crewClass, exact: true }),
+        })
+        const offer = column.getByRole('button').first()
+        await offer.scrollIntoViewIfNeeded()
+        await inside(offer, 'CPU v6 ' + crewClass + ' offer')
+        await offer.click()
+        if (crewClass !== 'wildcard')
+          await column.getByText('Selected', { exact: false }).waitFor()
+      }
+      await cpuDraft.waitFor({ state: 'hidden' })
+      await page.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem('deepheart-new-mode-v1-cpu'))?.state
+            .draft === false,
       )
       const cpuSaved = await localSave('cpu')
       assert.equal(cpuSaved.config.seats.length, 4)
-      assert.equal(cpuSaved.config.contentVersion, 'delve-competitive-5')
-      await inside(choices.first(), 'CPU legal action')
+      assert.equal(cpuSaved.config.contentVersion, 'delve-competitive-6')
+      assert.ok(
+        cpuSaved.state.players.every((player) => player.crew?.length === 4),
+      )
+      await inside(page.getByTestId('dh-dungeon-piles'), 'CPU dungeon piles')
+      await inside(page.getByTestId('dh-market-row'), 'CPU merchant')
+      await inside(page.getByTestId('dh-hand-row'), 'CPU hand')
       await page.screenshot({ path: path.join(out, width + '-cpu.png') })
       await page.reload()
-      await inside(choices.first(), 'resumed CPU action')
+      await inside(page.getByTestId('dh-hand-row'), 'resumed CPU hand')
       assert.deepEqual(await localSave('cpu'), cpuSaved)
-      // deepheart/t-036: the second crew pick deals the deck; the board then
-      // scores renown from trophies, with no XP meter.
-      await choices.first().click()
-      const meters = page.getByTestId('dh-versus-meters')
-      await inside(meters, 'versus meters')
-      assert.match(await meters.innerText(), /Renown 0/)
-      assert.doesNotMatch(await meters.innerText(), /XP/)
-      assert.match(
-        await page.locator('.monster-row').innerText(),
-        /Strength \d+ · \d+ renown/,
+      // deepheart/t-036: the board scores renown from trophies, with no XP.
+      const cpuStandings = page.getByTestId('dh-rival-strip')
+      await inside(cpuStandings, 'CPU crew standings')
+      assert.equal(await cpuStandings.getByRole('button').count(), 4)
+      assert.match(await cpuStandings.innerText(), /renown/)
+      assert.doesNotMatch(
+        await page.getByTestId('dh-v6-table').innerText(),
+        /\bXP\b/,
       )
-      assert.doesNotMatch(await page.locator('.rival-strip').innerText(), /pts/)
       await page.screenshot({ path: path.join(out, width + '-renown.png') })
 
       await page.goto('https://deepheart.test/?mode=nonadmin')

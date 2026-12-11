@@ -10,14 +10,14 @@
  * only a finished, authenticated result (see onlineQuestOutcome.ts).
  */
 import {
-  COMPETITIVE_CURRENT_CONTENT,
   competitiveRulesFor,
   deckRenown,
   type DelveCommand,
   type DelveState,
 } from './deckbuilding/competitiveDelve'
 import { CREW_DELVERS } from './deckbuilding/delveCatalog'
-import { SUPPORTS } from './roster'
+import { V6_CLASSES } from './deckbuilding/v6Crew'
+import { CHARACTERS, SUPPORTS } from './roster'
 import type { MatchRecord } from '../multiplayer/match'
 import {
   DH_ACHIEVEMENT_CODES as C,
@@ -27,11 +27,16 @@ import {
 type LocalMatch = MatchRecord<DelveState, DelveCommand>
 const HUMAN = 'human'
 export const VERSUS_BOSSES = ['warden', 'brine', 'king'] as const
-/** Heavy Pockets: gold held at once (about the best fifth of CPU turns). */
+/** Heavy Pockets: gold held at once in v5 (about the best 3% of CPU turns). */
 export const HOARD_GOLD = 20
+/**
+ * The v6 economy is leaner: 120 seeded CPU matches peaked at 17 gold and
+ * 11 or more in about 4% of turns, so v6 keeps the same rarity at 11.
+ */
+export const HOARD_GOLD_V6 = 11
 /** Dawn in the Deep: final renown (about the best tenth of winners). */
 export const DAWN_RENOWN = 18
-/** Kindred: distinct crews of two drafted across matches. */
+/** Kindred: distinct crews drafted across matches. */
 export const KINDRED_CREWS = 10
 /** Riddler of the Deep: rooms explored across matches. */
 export const RIDDLER_ROOMS = 10
@@ -48,7 +53,9 @@ export interface VersusDelta {
   /** Monsters the human has defeated so far in the current turn. */
   turnFights: number
   gold: number
-  /** Set once, when the human's second crew pick completes the crew. */
+  /** The gold held reached Heavy Pockets for this match's catalog. */
+  hoard: boolean
+  /** Set once, when the human's last crew pick completes the crew. */
   crew: string[] | null
   seats: number
   finalRenown: number | null
@@ -68,6 +75,7 @@ export const emptyVersusDelta = (): VersusDelta => ({
   upgrades: 0,
   turnFights: 0,
   gold: 0,
+  hoard: false,
   crew: null,
   seats: 0,
   finalRenown: null,
@@ -118,7 +126,10 @@ export function versusProgress(previous: unknown, next: unknown): VersusDelta {
   delta.seats = next.config.seats.length
   if (!next.state.draft) delta.depth = next.state.depth
   const fresh = next.events.slice(before.revision)
-  const trophies = next.config.contentVersion === COMPETITIVE_CURRENT_CONTENT
+  // Trophy content (v5 and the v6 four-class crew) scores renown; earlier
+  // catalogs only count starts and finishes.
+  const trophies = !!next.state.trophies
+  const crewSize = next.state.classOffers ? V6_CLASSES.length : 2
   const mine = (state: DelveState) =>
     state.players.find((player) => player.id === HUMAN)
   const was = mine(before.state)
@@ -135,11 +146,16 @@ export function versusProgress(previous: unknown, next: unknown): VersusDelta {
     if (command.type === 'room') delta.rooms.push(command.id)
     if (command.type === 'evolve') delta.upgrades++
   }
-  if ((was.crew?.length ?? 0) < 2 && (now.crew?.length ?? 0) === 2)
+  if (
+    (was.crew?.length ?? 0) < crewSize &&
+    (now.crew?.length ?? 0) === crewSize
+  )
     delta.crew = [...now.crew!]
   if (trophies) {
     delta.renown = Math.max(0, deckRenown(now.deck) - deckRenown(was.deck))
     delta.gold = now.deck?.gold ?? 0
+    delta.hoard =
+      delta.gold >= (next.state.classOffers ? HOARD_GOLD_V6 : HOARD_GOLD)
     // Fights by the human since their last end of turn.
     for (let i = next.events.length - 1; i >= 0; i--) {
       const event = next.events[i]!
@@ -214,13 +230,23 @@ export function recordVersusLedger(
   }
 }
 
+/** Two delvers who share a support bond sit in the same crew. */
 const bonded = (crew: readonly string[]) =>
   SUPPORTS.some(
-    (support) =>
-      crew.includes(support.a) && crew.includes(support.b) && crew.length === 2,
+    (support) => crew.includes(support.a) && crew.includes(support.b),
   )
 const roleOf = (id: string) =>
-  CREW_DELVERS.find((delver) => delver.id === id)?.role
+  CHARACTERS.find((delver) => delver.id === id)?.role
+const together = (crew: readonly string[], pair: readonly string[]) =>
+  pair.every((id) => crew.includes(id))
+/**
+ * Brannoc and Thessaly are both Muscle, so a v6 crew (one delver per class)
+ * cannot hold both: drafting each of them, in any matches, keeps the house.
+ */
+const HEARTH = ['brannoc', 'thessaly'] as const
+const SWORN = ['grell', 'pip'] as const
+/** Rooms that prove It Had Teeth: the v5 Goblin Snare, the v6 Sealed Chest. */
+const MIMIC_ROOMS = ['goblin-snare', 'encounter:chest']
 
 /**
  * Every Deepheart achievement, re-homed from Classic Solo to Versus with its
@@ -238,17 +264,18 @@ export function versusAchievements(
   if (delta.bosses.includes('king')) codes.add(C.hollowKing)
   if (VERSUS_BOSSES.every((boss) => ledger.bosses.includes(boss)))
     codes.add(C.everyEnding)
-  if (delta.crew) {
-    const key = crewKey(delta.crew)
-    if (key === crewKey(['brannoc', 'thessaly'])) codes.add(C.hearth)
-    if (key === crewKey(['grell', 'pip'])) codes.add(C.sworn)
-  }
+  if (delta.crew && together(delta.crew, SWORN)) codes.add(C.sworn)
+  if (
+    (delta.crew && together(delta.crew, HEARTH)) ||
+    together(ledger.delvers, HEARTH)
+  )
+    codes.add(C.hearth)
   if (ledger.crews.length >= KINDRED_CREWS) codes.add(C.kindred)
   if (CREW_DELVERS.every((delver) => ledger.delvers.includes(delver.id)))
     codes.add(C.metAll)
   if (ledger.rooms >= RIDDLER_ROOMS) codes.add(C.riddler)
-  if (delta.rooms.includes('goblin-snare')) codes.add(C.mimic)
-  if (delta.gold >= HOARD_GOLD) codes.add(C.hoard)
+  if (delta.rooms.some((id) => MIMIC_ROOMS.includes(id))) codes.add(C.mimic)
+  if (delta.hoard) codes.add(C.hoard)
   if (delta.turnFights >= 2) codes.add(C.untouched)
   if (delta.finished) {
     codes.add(C.firstEnding)
@@ -260,9 +287,10 @@ export function versusAchievements(
     if (delta.seats === 4) codes.add(C.soloVictory)
     if (delta.kingThisMatch) codes.add(C.redeemer)
     if ((delta.finalRenown ?? 0) >= DAWN_RENOWN) codes.add(C.dawn)
-    if (crew && crew.length === 2) {
+    if (crew && crew.length >= 2) {
       if (bonded(crew)) codes.add(C.heartfelt)
-      if (roleOf(crew[0]!) !== roleOf(crew[1]!)) codes.add(C.perfectParty)
+      if (new Set(crew.map(roleOf)).size === crew.length)
+        codes.add(C.perfectParty)
     }
   }
   return Object.values(C).filter((code) => codes.has(code))
@@ -297,14 +325,22 @@ const ROOM_MOMENTS = [
   'lich-offer',
   'keystone',
 ]
-const CREW_MOMENTS: Record<string, string> = {
-  [crewKey(['brannoc', 'thessaly'])]: 'support-brannoc-thessaly',
-  [crewKey(['grell', 'pip'])]: 'sworn-kin',
-  [crewKey(['jory', 'pip'])]: 'support-jory-pip',
+/** v6 encounter rooms that show an existing scrapbook moment. */
+const ENCOUNTER_MOMENTS: Record<string, string> = {
+  'encounter:door': 'weeping-door',
+  'encounter:gamble': 'lich-offer',
+  'encounter:gate': 'keystone',
 }
+const CREW_MOMENTS: [pair: readonly string[], moment: string][] = [
+  [SWORN, 'sworn-kin'],
+  [['jory', 'pip'], 'support-jory-pip'],
+]
 
 /** Scrapbook moments a Versus transition reveals (unlocks are idempotent). */
-export function versusMoments(delta: VersusDelta): string[] {
+export function versusMoments(
+  delta: VersusDelta,
+  ledger: VersusLedger = emptyVersusLedger(),
+): string[] {
   const moments: string[] = []
   if (delta.depth >= 1) moments.push('ossuary-gate')
   if (delta.depth >= 2) moments.push('drowned-halls')
@@ -313,10 +349,19 @@ export function versusMoments(delta: VersusDelta): string[] {
   if (delta.bosses.includes('warden')) moments.push('warden-falls')
   if (delta.bosses.includes('brine')) moments.push('brine-falls')
   if (delta.bosses.includes('king')) moments.push('empty-throne')
-  for (const id of delta.rooms) if (ROOM_MOMENTS.includes(id)) moments.push(id)
-  if (delta.gold >= HOARD_GOLD) moments.push('treasure-hoard')
+  for (const id of delta.rooms) {
+    if (ROOM_MOMENTS.includes(id)) moments.push(id)
+    if (ENCOUNTER_MOMENTS[id]) moments.push(ENCOUNTER_MOMENTS[id]!)
+  }
+  if (delta.hoard) moments.push('treasure-hoard')
   if (delta.victories && delta.seats === 2) moments.push('duo')
-  const pair = delta.crew ? CREW_MOMENTS[crewKey(delta.crew)] : undefined
-  if (pair) moments.push(pair)
+  for (const [pair, moment] of CREW_MOMENTS)
+    if (delta.crew && together(delta.crew, pair)) moments.push(moment)
+  if (
+    (delta.crew && together(delta.crew, HEARTH)) ||
+    (delta.crew?.some((id) => (HEARTH as readonly string[]).includes(id)) &&
+      together(ledger.delvers, HEARTH))
+  )
+    moments.push('support-brannoc-thessaly')
   return [...new Set(moments)]
 }

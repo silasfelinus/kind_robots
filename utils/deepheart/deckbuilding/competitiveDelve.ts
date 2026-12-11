@@ -1305,7 +1305,9 @@ function playerView(state: DelveState, actor: string) {
       ? {
           phase: cards.phase,
           trashedThisTurn: !!player.trashedThisTurn,
-          pursuitSupply: !!player.pursuitSupply,
+          ...(state.pursuitSupplyTuning
+            ? { pursuitSupply: !!player.pursuitSupply }
+            : {}),
           freeTrash: player.freeTrash ?? 0,
           trashGoldCost: trashGold(state, cards),
           magicOffer: [...(player.magicOffer ?? [])],

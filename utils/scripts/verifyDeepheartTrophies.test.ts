@@ -751,7 +751,7 @@ for (const seats of [2, 3, 4]) {
   assert.equal(view.gold, oldView.gold + 2)
   assert.equal(view.guard, oldView.guard + 2)
   assert.equal(view.pursuitSupply, true)
-  assert.equal(oldView.pursuitSupply, false)
+  assert.equal(oldView.pursuitSupply, undefined)
   assert.equal(
     deckRenown(next.players.find((p) => p.id === rival.id)!.deck),
     0,
@@ -761,9 +761,10 @@ for (const seats of [2, 3, 4]) {
     .legalActions(next, rival.id)
     .find((move) => move.type === 'play' && move.id === blade.id)!
   assert.ok(play)
-  const played = v6.apply(next, rival.id, play)
-  assert.equal(v6.playerView(played, rival.id).own!.gold, view.gold)
-  assert.equal(v6.playerView(played, rival.id).own!.guard, view.guard)
+  const played = v6.playerView(v6.apply(next, rival.id, play), rival.id).own!
+  const oldPlayed = v6.playerView(v6.apply(old, rival.id, play), rival.id).own!
+  assert.equal(played.gold, oldPlayed.gold + 2)
+  assert.equal(played.guard, oldPlayed.guard + 2)
   player.deck = v6Deck.create(actor, 1, ['v6-old-buckler'])
   const close = v6.apply(state, actor, { type: 'end' })
   assert.equal(v6.playerView(close, rival.id).own!.pursuitSupply, false)

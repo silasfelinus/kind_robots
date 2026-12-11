@@ -8626,7 +8626,9 @@ export const BIG_TOP_RIGGING: StageDef = {
   ballastSprings: true,
   rows: Array.from({ length: 36 }, (_, row) =>
     Array.from({ length: 100 }, (_, col) => {
-      const tier = RIGGING_TIERS.find((tier) => col >= tier.from && col <= tier.to)!
+      const tier = RIGGING_TIERS.find(
+        (tier) => col >= tier.from && col <= tier.to,
+      )!
       if (row >= tier.floor) return '#'
       if (row === tier.floor - 1) {
         if (col === 2) return '@'

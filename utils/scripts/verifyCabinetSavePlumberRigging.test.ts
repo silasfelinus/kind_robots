@@ -54,6 +54,11 @@ for (let i = 0; i < 140 && run.mode === 'play'; i++) {
 }
 assert.ok(run.hero.x >= RIGGING_TIERS[1]!.from * TILE)
 assert.ok(run.ground)
-assert.equal(Math.round((run.hero.y + HERO_TALL) / TILE), RIGGING_TIERS[1]!.floor)
+assert.equal(
+  Math.round((run.hero.y + HERO_TALL) / TILE),
+  RIGGING_TIERS[1]!.floor,
+)
 assert.equal(run.deaths, 0)
-console.log('Big Top Rigging: boots suppress bounce, light power reaches the next tier')
+console.log(
+  'Big Top Rigging: boots suppress bounce, light power reaches the next tier',
+)

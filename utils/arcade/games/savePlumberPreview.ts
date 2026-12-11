@@ -14036,8 +14036,20 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillStyle = '#d54875'
         g.fillRect(spring.x - 13, spring.y - 5, 26, 5)
         g.fillStyle = '#ffd883'
-        g.fillRect(spring.x - 13, spring.y - (this.power === 'ballast' ? 6 : 11 * squash), 26, 3)
-        this.text(g, this.power === 'ballast' ? 'TOO HEAVY' : 'BOUNCE', spring.x, spring.y - 22, 9, '#ffd883')
+        g.fillRect(
+          spring.x - 13,
+          spring.y - (this.power === 'ballast' ? 6 : 11 * squash),
+          26,
+          3,
+        )
+        this.text(
+          g,
+          this.power === 'ballast' ? 'TOO HEAVY' : 'BOUNCE',
+          spring.x,
+          spring.y - 22,
+          9,
+          '#ffd883',
+        )
         continue
       }
       if (spring.sugar) {

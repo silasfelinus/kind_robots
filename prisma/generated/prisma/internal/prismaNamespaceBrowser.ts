@@ -218,6 +218,7 @@ export const ModelName = {
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
+  TextJob: 'TextJob',
   TzaddikCandidate: 'TzaddikCandidate',
   TzaddikCandidateTag: 'TzaddikCandidateTag',
   TzaddikRecheckRequest: 'TzaddikRecheckRequest'
@@ -3362,6 +3363,36 @@ export const SlimeRadioAudioScalarFieldEnum = {
 export type SlimeRadioAudioScalarFieldEnum = (typeof SlimeRadioAudioScalarFieldEnum)[keyof typeof SlimeRadioAudioScalarFieldEnum]
 
 
+export const TextJobScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  status: 'status',
+  provider: 'provider',
+  model: 'model',
+  priority: 'priority',
+  deadlineAt: 'deadlineAt',
+  notBefore: 'notBefore',
+  request: 'request',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  nextAttemptAt: 'nextAttemptAt',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  leaseExpiresAt: 'leaseExpiresAt',
+  heartbeatAt: 'heartbeatAt',
+  cancelRequestedAt: 'cancelRequestedAt',
+  result: 'result',
+  provenance: 'provenance',
+  error: 'error',
+  finishedAt: 'finishedAt',
+  idempotencyKey: 'idempotencyKey'
+} as const
+
+export type TextJobScalarFieldEnum = (typeof TextJobScalarFieldEnum)[keyof typeof TextJobScalarFieldEnum]
+
+
 export const TzaddikCandidateScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -5239,6 +5270,22 @@ export const SlimeRadioAudioOrderByRelevanceFieldEnum = {
 } as const
 
 export type SlimeRadioAudioOrderByRelevanceFieldEnum = (typeof SlimeRadioAudioOrderByRelevanceFieldEnum)[keyof typeof SlimeRadioAudioOrderByRelevanceFieldEnum]
+
+
+export const TextJobOrderByRelevanceFieldEnum = {
+  status: 'status',
+  provider: 'provider',
+  model: 'model',
+  request: 'request',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  result: 'result',
+  provenance: 'provenance',
+  error: 'error',
+  idempotencyKey: 'idempotencyKey'
+} as const
+
+export type TextJobOrderByRelevanceFieldEnum = (typeof TextJobOrderByRelevanceFieldEnum)[keyof typeof TextJobOrderByRelevanceFieldEnum]
 
 
 export const TzaddikCandidateOrderByRelevanceFieldEnum = {

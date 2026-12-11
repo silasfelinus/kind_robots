@@ -35,6 +35,7 @@ jobs:
       - run: npx prisma generate
       - name: Emit exact generated-client patch receipt
         run: |
+          git add --intent-to-add -- prisma/generated/
           git diff --name-only -- prisma/generated/
           git diff --binary -- prisma/generated/ > /tmp/prisma.patch
           python - <<'PY'

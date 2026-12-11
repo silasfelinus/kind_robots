@@ -66,6 +66,7 @@ export type CharacterMinAggregateOutputType = {
   userId: number | null
   packId: number | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   honorific: string | null
   imagePath: string | null
   icon: string | null
@@ -111,6 +112,7 @@ export type CharacterMaxAggregateOutputType = {
   userId: number | null
   packId: number | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   honorific: string | null
   imagePath: string | null
   icon: string | null
@@ -156,6 +158,7 @@ export type CharacterCountAggregateOutputType = {
   userId: number
   packId: number
   artPrompt: number
+  compactArtPrompt: number
   honorific: number
   imagePath: number
   icon: number
@@ -223,6 +226,7 @@ export type CharacterMinAggregateInputType = {
   userId?: true
   packId?: true
   artPrompt?: true
+  compactArtPrompt?: true
   honorific?: true
   imagePath?: true
   icon?: true
@@ -268,6 +272,7 @@ export type CharacterMaxAggregateInputType = {
   userId?: true
   packId?: true
   artPrompt?: true
+  compactArtPrompt?: true
   honorific?: true
   imagePath?: true
   icon?: true
@@ -313,6 +318,7 @@ export type CharacterCountAggregateInputType = {
   userId?: true
   packId?: true
   artPrompt?: true
+  compactArtPrompt?: true
   honorific?: true
   imagePath?: true
   icon?: true
@@ -445,6 +451,7 @@ export type CharacterGroupByOutputType = {
   userId: number | null
   packId: number | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   honorific: string | null
   imagePath: string | null
   icon: string | null
@@ -513,6 +520,7 @@ export type CharacterWhereInput = {
   userId?: Prisma.IntNullableFilter<"Character"> | number | null
   packId?: Prisma.IntNullableFilter<"Character"> | number | null
   artPrompt?: Prisma.StringNullableFilter<"Character"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Character"> | string | null
   honorific?: Prisma.StringNullableFilter<"Character"> | string | null
   imagePath?: Prisma.StringNullableFilter<"Character"> | string | null
   icon?: Prisma.StringNullableFilter<"Character"> | string | null
@@ -573,6 +581,7 @@ export type CharacterOrderByWithRelationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   packId?: Prisma.SortOrderInput | Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   honorific?: Prisma.SortOrderInput | Prisma.SortOrder
   imagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   icon?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -638,6 +647,7 @@ export type CharacterWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.IntNullableFilter<"Character"> | number | null
   packId?: Prisma.IntNullableFilter<"Character"> | number | null
   artPrompt?: Prisma.StringNullableFilter<"Character"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Character"> | string | null
   honorific?: Prisma.StringNullableFilter<"Character"> | string | null
   imagePath?: Prisma.StringNullableFilter<"Character"> | string | null
   icon?: Prisma.StringNullableFilter<"Character"> | string | null
@@ -697,6 +707,7 @@ export type CharacterOrderByWithAggregationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   packId?: Prisma.SortOrderInput | Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   honorific?: Prisma.SortOrderInput | Prisma.SortOrder
   imagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   icon?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -750,6 +761,7 @@ export type CharacterScalarWhereWithAggregatesInput = {
   userId?: Prisma.IntNullableWithAggregatesFilter<"Character"> | number | null
   packId?: Prisma.IntNullableWithAggregatesFilter<"Character"> | number | null
   artPrompt?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
+  compactArtPrompt?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   honorific?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   imagePath?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   icon?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
@@ -791,6 +803,7 @@ export type CharacterCreateInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -850,6 +863,7 @@ export type CharacterUncheckedCreateInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -902,6 +916,7 @@ export type CharacterUpdateInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -961,6 +976,7 @@ export type CharacterUncheckedUpdateInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1017,6 +1033,7 @@ export type CharacterCreateManyInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -1058,6 +1075,7 @@ export type CharacterUpdateManyMutationInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1102,6 +1120,7 @@ export type CharacterUncheckedUpdateManyInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1168,6 +1187,7 @@ export type CharacterCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   packId?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   honorific?: Prisma.SortOrder
   imagePath?: Prisma.SortOrder
   icon?: Prisma.SortOrder
@@ -1223,6 +1243,7 @@ export type CharacterMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   packId?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   honorific?: Prisma.SortOrder
   imagePath?: Prisma.SortOrder
   icon?: Prisma.SortOrder
@@ -1268,6 +1289,7 @@ export type CharacterMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   packId?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   honorific?: Prisma.SortOrder
   imagePath?: Prisma.SortOrder
   icon?: Prisma.SortOrder
@@ -1736,6 +1758,7 @@ export type CharacterCreateWithoutFacetLinksInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -1794,6 +1817,7 @@ export type CharacterUncheckedCreateWithoutFacetLinksInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -1861,6 +1885,7 @@ export type CharacterUpdateWithoutFacetLinksInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1919,6 +1944,7 @@ export type CharacterUncheckedUpdateWithoutFacetLinksInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1970,6 +1996,7 @@ export type CharacterCreateWithoutArtImageInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2027,6 +2054,7 @@ export type CharacterUncheckedCreateWithoutArtImageInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2112,6 +2140,7 @@ export type CharacterScalarWhereInput = {
   userId?: Prisma.IntNullableFilter<"Character"> | number | null
   packId?: Prisma.IntNullableFilter<"Character"> | number | null
   artPrompt?: Prisma.StringNullableFilter<"Character"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Character"> | string | null
   honorific?: Prisma.StringNullableFilter<"Character"> | string | null
   imagePath?: Prisma.StringNullableFilter<"Character"> | string | null
   icon?: Prisma.StringNullableFilter<"Character"> | string | null
@@ -2153,6 +2182,7 @@ export type CharacterCreateWithoutChatsInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2211,6 +2241,7 @@ export type CharacterUncheckedCreateWithoutChatsInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2278,6 +2309,7 @@ export type CharacterUpdateWithoutChatsInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2336,6 +2368,7 @@ export type CharacterUncheckedUpdateWithoutChatsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2387,6 +2420,7 @@ export type CharacterCreateWithoutDreamsInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2445,6 +2479,7 @@ export type CharacterUncheckedCreateWithoutDreamsInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2517,6 +2552,7 @@ export type CharacterCreateWithoutExpressionMediaInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2575,6 +2611,7 @@ export type CharacterUncheckedCreateWithoutExpressionMediaInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2642,6 +2679,7 @@ export type CharacterUpdateWithoutExpressionMediaInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2700,6 +2738,7 @@ export type CharacterUncheckedUpdateWithoutExpressionMediaInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2751,6 +2790,7 @@ export type CharacterCreateWithoutExpressionTransitionInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2809,6 +2849,7 @@ export type CharacterUncheckedCreateWithoutExpressionTransitionInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -2876,6 +2917,7 @@ export type CharacterUpdateWithoutExpressionTransitionInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2934,6 +2976,7 @@ export type CharacterUncheckedUpdateWithoutExpressionTransitionInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2985,6 +3028,7 @@ export type CharacterCreateWithoutUnlockAchievementInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3043,6 +3087,7 @@ export type CharacterUncheckedCreateWithoutUnlockAchievementInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3120,6 +3165,7 @@ export type CharacterCreateWithoutPackInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3177,6 +3223,7 @@ export type CharacterUncheckedCreateWithoutPackInput = {
   isPublic?: boolean
   userId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3255,6 +3302,7 @@ export type CharacterCreateWithoutReactionsInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3313,6 +3361,7 @@ export type CharacterUncheckedCreateWithoutReactionsInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3369,6 +3418,7 @@ export type CharacterCreateWithoutAuthoredReactionsInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3427,6 +3477,7 @@ export type CharacterUncheckedCreateWithoutAuthoredReactionsInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3494,6 +3545,7 @@ export type CharacterUpdateWithoutReactionsInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3552,6 +3604,7 @@ export type CharacterUncheckedUpdateWithoutReactionsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3614,6 +3667,7 @@ export type CharacterUpdateWithoutAuthoredReactionsInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3672,6 +3726,7 @@ export type CharacterUncheckedUpdateWithoutAuthoredReactionsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3723,6 +3778,7 @@ export type CharacterCreateWithoutRewardsInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3781,6 +3837,7 @@ export type CharacterUncheckedCreateWithoutRewardsInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3853,6 +3910,7 @@ export type CharacterCreateWithoutScenariosInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3911,6 +3969,7 @@ export type CharacterUncheckedCreateWithoutScenariosInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -3983,6 +4042,7 @@ export type CharacterCreateWithoutUserInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -4040,6 +4100,7 @@ export type CharacterUncheckedCreateWithoutUserInput = {
   isPublic?: boolean
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -4118,6 +4179,7 @@ export type CharacterCreateWithoutChallengeSubmissionsInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -4176,6 +4238,7 @@ export type CharacterUncheckedCreateWithoutChallengeSubmissionsInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -4243,6 +4306,7 @@ export type CharacterUpdateWithoutChallengeSubmissionsInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4301,6 +4365,7 @@ export type CharacterUncheckedUpdateWithoutChallengeSubmissionsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4352,6 +4417,7 @@ export type CharacterCreateWithoutLifeRunsInput = {
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -4410,6 +4476,7 @@ export type CharacterUncheckedCreateWithoutLifeRunsInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -4477,6 +4544,7 @@ export type CharacterUpdateWithoutLifeRunsInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4535,6 +4603,7 @@ export type CharacterUncheckedUpdateWithoutLifeRunsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4589,6 +4658,7 @@ export type CharacterCreateManyArtImageInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -4630,6 +4700,7 @@ export type CharacterUpdateWithoutArtImageInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4687,6 +4758,7 @@ export type CharacterUncheckedUpdateWithoutArtImageInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4742,6 +4814,7 @@ export type CharacterUncheckedUpdateManyWithoutArtImageInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4783,6 +4856,7 @@ export type CharacterUpdateWithoutDreamsInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4841,6 +4915,7 @@ export type CharacterUncheckedUpdateWithoutDreamsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4896,6 +4971,7 @@ export type CharacterUncheckedUpdateManyWithoutDreamsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4941,6 +5017,7 @@ export type CharacterCreateManyUnlockAchievementInput = {
   userId?: number | null
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -4981,6 +5058,7 @@ export type CharacterUpdateWithoutUnlockAchievementInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5039,6 +5117,7 @@ export type CharacterUncheckedUpdateWithoutUnlockAchievementInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5094,6 +5173,7 @@ export type CharacterUncheckedUpdateManyWithoutUnlockAchievementInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5137,6 +5217,7 @@ export type CharacterCreateManyPackInput = {
   isPublic?: boolean
   userId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -5178,6 +5259,7 @@ export type CharacterUpdateWithoutPackInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5235,6 +5317,7 @@ export type CharacterUncheckedUpdateWithoutPackInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5290,6 +5373,7 @@ export type CharacterUncheckedUpdateManyWithoutPackInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5331,6 +5415,7 @@ export type CharacterUpdateWithoutRewardsInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5389,6 +5474,7 @@ export type CharacterUncheckedUpdateWithoutRewardsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5444,6 +5530,7 @@ export type CharacterUncheckedUpdateManyWithoutRewardsInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5485,6 +5572,7 @@ export type CharacterUpdateWithoutScenariosInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5543,6 +5631,7 @@ export type CharacterUncheckedUpdateWithoutScenariosInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5598,6 +5687,7 @@ export type CharacterUncheckedUpdateManyWithoutScenariosInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5642,6 +5732,7 @@ export type CharacterCreateManyUserInput = {
   isPublic?: boolean
   packId?: number | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   honorific?: string | null
   imagePath?: string | null
   icon?: string | null
@@ -5683,6 +5774,7 @@ export type CharacterUpdateWithoutUserInput = {
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5740,6 +5832,7 @@ export type CharacterUncheckedUpdateWithoutUserInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5795,6 +5888,7 @@ export type CharacterUncheckedUpdateManyWithoutUserInput = {
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   packId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   honorific?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5961,6 +6055,7 @@ export type CharacterSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   userId?: boolean
   packId?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   honorific?: boolean
   imagePath?: boolean
   icon?: boolean
@@ -6024,6 +6119,7 @@ export type CharacterSelectScalar = {
   userId?: boolean
   packId?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   honorific?: boolean
   imagePath?: boolean
   icon?: boolean
@@ -6049,7 +6145,7 @@ export type CharacterSelectScalar = {
   unlockAchievementId?: boolean
 }
 
-export type CharacterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "achievements" | "alignment" | "experience" | "level" | "class" | "species" | "backstory" | "drive" | "quirks" | "genre" | "artImageId" | "isPublic" | "userId" | "packId" | "artPrompt" | "honorific" | "imagePath" | "icon" | "allowReviews" | "designer" | "personality" | "sampleResponse" | "voice" | "isMature" | "isActive" | "charm" | "empathy" | "grace" | "luck" | "might" | "presentation" | "role" | "title" | "wits" | "gender" | "slug" | "theme" | "unlockAchievementId", ExtArgs["result"]["character"]>
+export type CharacterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "achievements" | "alignment" | "experience" | "level" | "class" | "species" | "backstory" | "drive" | "quirks" | "genre" | "artImageId" | "isPublic" | "userId" | "packId" | "artPrompt" | "compactArtPrompt" | "honorific" | "imagePath" | "icon" | "allowReviews" | "designer" | "personality" | "sampleResponse" | "voice" | "isMature" | "isActive" | "charm" | "empathy" | "grace" | "luck" | "might" | "presentation" | "role" | "title" | "wits" | "gender" | "slug" | "theme" | "unlockAchievementId", ExtArgs["result"]["character"]>
 export type CharacterInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ChallengeSubmissions?: boolean | Prisma.Character$ChallengeSubmissionsArgs<ExtArgs>
   ArtImage?: boolean | Prisma.Character$ArtImageArgs<ExtArgs>
@@ -6108,6 +6204,7 @@ export type $CharacterPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     userId: number | null
     packId: number | null
     artPrompt: string | null
+    compactArtPrompt: string | null
     honorific: string | null
     imagePath: string | null
     icon: string | null
@@ -6545,6 +6642,7 @@ export interface CharacterFieldRefs {
   readonly userId: Prisma.FieldRef<"Character", 'Int'>
   readonly packId: Prisma.FieldRef<"Character", 'Int'>
   readonly artPrompt: Prisma.FieldRef<"Character", 'String'>
+  readonly compactArtPrompt: Prisma.FieldRef<"Character", 'String'>
   readonly honorific: Prisma.FieldRef<"Character", 'String'>
   readonly imagePath: Prisma.FieldRef<"Character", 'String'>
   readonly icon: Prisma.FieldRef<"Character", 'String'>

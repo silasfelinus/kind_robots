@@ -63,6 +63,7 @@ export type DreamMinAggregateOutputType = {
   isMature: boolean | null
   isActive: boolean | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   creationSource: $Enums.CreationSource | null
   designer: string | null
   dreamType: $Enums.DreamType | null
@@ -92,6 +93,7 @@ export type DreamMaxAggregateOutputType = {
   isMature: boolean | null
   isActive: boolean | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   creationSource: $Enums.CreationSource | null
   designer: string | null
   dreamType: $Enums.DreamType | null
@@ -121,6 +123,7 @@ export type DreamCountAggregateOutputType = {
   isMature: number
   isActive: number
   artPrompt: number
+  compactArtPrompt: number
   creationSource: number
   designer: number
   dreamType: number
@@ -170,6 +173,7 @@ export type DreamMinAggregateInputType = {
   isMature?: true
   isActive?: true
   artPrompt?: true
+  compactArtPrompt?: true
   creationSource?: true
   designer?: true
   dreamType?: true
@@ -199,6 +203,7 @@ export type DreamMaxAggregateInputType = {
   isMature?: true
   isActive?: true
   artPrompt?: true
+  compactArtPrompt?: true
   creationSource?: true
   designer?: true
   dreamType?: true
@@ -228,6 +233,7 @@ export type DreamCountAggregateInputType = {
   isMature?: true
   isActive?: true
   artPrompt?: true
+  compactArtPrompt?: true
   creationSource?: true
   designer?: true
   dreamType?: true
@@ -344,6 +350,7 @@ export type DreamGroupByOutputType = {
   isMature: boolean
   isActive: boolean
   artPrompt: string | null
+  compactArtPrompt: string | null
   creationSource: $Enums.CreationSource
   designer: string | null
   dreamType: $Enums.DreamType
@@ -396,6 +403,7 @@ export type DreamWhereInput = {
   isMature?: Prisma.BoolFilter<"Dream"> | boolean
   isActive?: Prisma.BoolFilter<"Dream"> | boolean
   artPrompt?: Prisma.StringNullableFilter<"Dream"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Dream"> | string | null
   creationSource?: Prisma.EnumCreationSourceFilter<"Dream"> | $Enums.CreationSource
   designer?: Prisma.StringNullableFilter<"Dream"> | string | null
   dreamType?: Prisma.EnumDreamTypeFilter<"Dream"> | $Enums.DreamType
@@ -444,6 +452,7 @@ export type DreamOrderByWithRelationInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   designer?: Prisma.SortOrderInput | Prisma.SortOrder
   dreamType?: Prisma.SortOrder
@@ -496,6 +505,7 @@ export type DreamWhereUniqueInput = Prisma.AtLeast<{
   isMature?: Prisma.BoolFilter<"Dream"> | boolean
   isActive?: Prisma.BoolFilter<"Dream"> | boolean
   artPrompt?: Prisma.StringNullableFilter<"Dream"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Dream"> | string | null
   creationSource?: Prisma.EnumCreationSourceFilter<"Dream"> | $Enums.CreationSource
   designer?: Prisma.StringNullableFilter<"Dream"> | string | null
   dreamType?: Prisma.EnumDreamTypeFilter<"Dream"> | $Enums.DreamType
@@ -544,6 +554,7 @@ export type DreamOrderByWithAggregationInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   designer?: Prisma.SortOrderInput | Prisma.SortOrder
   dreamType?: Prisma.SortOrder
@@ -581,6 +592,7 @@ export type DreamScalarWhereWithAggregatesInput = {
   isMature?: Prisma.BoolWithAggregatesFilter<"Dream"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"Dream"> | boolean
   artPrompt?: Prisma.StringNullableWithAggregatesFilter<"Dream"> | string | null
+  compactArtPrompt?: Prisma.StringNullableWithAggregatesFilter<"Dream"> | string | null
   creationSource?: Prisma.EnumCreationSourceWithAggregatesFilter<"Dream"> | $Enums.CreationSource
   designer?: Prisma.StringNullableWithAggregatesFilter<"Dream"> | string | null
   dreamType?: Prisma.EnumDreamTypeWithAggregatesFilter<"Dream"> | $Enums.DreamType
@@ -605,6 +617,7 @@ export type DreamCreateInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -652,6 +665,7 @@ export type DreamUncheckedCreateInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -690,6 +704,7 @@ export type DreamUpdateInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -737,6 +752,7 @@ export type DreamUncheckedUpdateInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -780,6 +796,7 @@ export type DreamCreateManyInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -804,6 +821,7 @@ export type DreamUpdateManyMutationInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -832,6 +850,7 @@ export type DreamUncheckedUpdateManyInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -882,6 +901,7 @@ export type DreamCountOrderByAggregateInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   designer?: Prisma.SortOrder
   dreamType?: Prisma.SortOrder
@@ -920,6 +940,7 @@ export type DreamMaxOrderByAggregateInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   designer?: Prisma.SortOrder
   dreamType?: Prisma.SortOrder
@@ -949,6 +970,7 @@ export type DreamMinOrderByAggregateInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   creationSource?: Prisma.SortOrder
   designer?: Prisma.SortOrder
   dreamType?: Prisma.SortOrder
@@ -1555,6 +1577,7 @@ export type DreamCreateWithoutArtImageInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -1600,6 +1623,7 @@ export type DreamUncheckedCreateWithoutArtImageInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -1648,6 +1672,7 @@ export type DreamCreateWithoutArtImagesInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -1694,6 +1719,7 @@ export type DreamUncheckedCreateWithoutArtImagesInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -1760,6 +1786,7 @@ export type DreamScalarWhereInput = {
   isMature?: Prisma.BoolFilter<"Dream"> | boolean
   isActive?: Prisma.BoolFilter<"Dream"> | boolean
   artPrompt?: Prisma.StringNullableFilter<"Dream"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Dream"> | string | null
   creationSource?: Prisma.EnumCreationSourceFilter<"Dream"> | $Enums.CreationSource
   designer?: Prisma.StringNullableFilter<"Dream"> | string | null
   dreamType?: Prisma.EnumDreamTypeFilter<"Dream"> | $Enums.DreamType
@@ -1800,6 +1827,7 @@ export type DreamCreateWithoutArtCollectionInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -1845,6 +1873,7 @@ export type DreamUncheckedCreateWithoutArtCollectionInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -1893,6 +1922,7 @@ export type DreamCreateWithoutArtCollectionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -1939,6 +1969,7 @@ export type DreamUncheckedCreateWithoutArtCollectionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2013,6 +2044,7 @@ export type DreamCreateWithoutNarratorInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2059,6 +2091,7 @@ export type DreamUncheckedCreateWithoutNarratorInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2106,6 +2139,7 @@ export type DreamCreateWithoutBotsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2152,6 +2186,7 @@ export type DreamUncheckedCreateWithoutBotsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2226,6 +2261,7 @@ export type DreamCreateWithoutCharactersInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2272,6 +2308,7 @@ export type DreamUncheckedCreateWithoutCharactersInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2330,6 +2367,7 @@ export type DreamCreateWithoutChatsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2376,6 +2414,7 @@ export type DreamUncheckedCreateWithoutChatsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2429,6 +2468,7 @@ export type DreamUpdateWithoutChatsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -2475,6 +2515,7 @@ export type DreamUncheckedUpdateWithoutChatsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -2512,6 +2553,7 @@ export type DreamCreateWithoutRelationsFromInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2558,6 +2600,7 @@ export type DreamUncheckedCreateWithoutRelationsFromInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2600,6 +2643,7 @@ export type DreamCreateWithoutRelationsToInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2646,6 +2690,7 @@ export type DreamUncheckedCreateWithoutRelationsToInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2699,6 +2744,7 @@ export type DreamUpdateWithoutRelationsFromInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -2745,6 +2791,7 @@ export type DreamUncheckedUpdateWithoutRelationsFromInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -2793,6 +2840,7 @@ export type DreamUpdateWithoutRelationsToInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -2839,6 +2887,7 @@ export type DreamUncheckedUpdateWithoutRelationsToInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -2876,6 +2925,7 @@ export type DreamCreateWithoutFacetLinksInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2922,6 +2972,7 @@ export type DreamUncheckedCreateWithoutFacetLinksInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -2975,6 +3026,7 @@ export type DreamUpdateWithoutFacetLinksInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -3021,6 +3073,7 @@ export type DreamUncheckedUpdateWithoutFacetLinksInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -3058,6 +3111,7 @@ export type DreamCreateWithoutPackInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3103,6 +3157,7 @@ export type DreamUncheckedCreateWithoutPackInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3167,6 +3222,7 @@ export type DreamCreateWithoutPitchSheetInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3213,6 +3269,7 @@ export type DreamUncheckedCreateWithoutPitchSheetInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3266,6 +3323,7 @@ export type DreamUpdateWithoutPitchSheetInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -3312,6 +3370,7 @@ export type DreamUncheckedUpdateWithoutPitchSheetInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -3349,6 +3408,7 @@ export type DreamCreateWithoutReactionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3395,6 +3455,7 @@ export type DreamUncheckedCreateWithoutReactionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3448,6 +3509,7 @@ export type DreamUpdateWithoutReactionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -3494,6 +3556,7 @@ export type DreamUncheckedUpdateWithoutReactionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -3531,6 +3594,7 @@ export type DreamCreateWithoutRewardsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3577,6 +3641,7 @@ export type DreamUncheckedCreateWithoutRewardsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3635,6 +3700,7 @@ export type DreamCreateWithoutScenariosInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3681,6 +3747,7 @@ export type DreamUncheckedCreateWithoutScenariosInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3739,6 +3806,7 @@ export type DreamCreateWithoutUserInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3784,6 +3852,7 @@ export type DreamUncheckedCreateWithoutUserInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3848,6 +3917,7 @@ export type DreamCreateWithoutTodosInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3894,6 +3964,7 @@ export type DreamUncheckedCreateWithoutTodosInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -3947,6 +4018,7 @@ export type DreamUpdateWithoutTodosInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -3993,6 +4065,7 @@ export type DreamUncheckedUpdateWithoutTodosInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4030,6 +4103,7 @@ export type DreamCreateWithoutLifeRunsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -4076,6 +4150,7 @@ export type DreamUncheckedCreateWithoutLifeRunsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -4129,6 +4204,7 @@ export type DreamUpdateWithoutLifeRunsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4175,6 +4251,7 @@ export type DreamUncheckedUpdateWithoutLifeRunsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4216,6 +4293,7 @@ export type DreamCreateManyArtImageInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -4240,6 +4318,7 @@ export type DreamUpdateWithoutArtImageInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4285,6 +4364,7 @@ export type DreamUncheckedUpdateWithoutArtImageInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4327,6 +4407,7 @@ export type DreamUncheckedUpdateManyWithoutArtImageInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4351,6 +4432,7 @@ export type DreamUpdateWithoutArtImagesInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4397,6 +4479,7 @@ export type DreamUncheckedUpdateWithoutArtImagesInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4439,6 +4522,7 @@ export type DreamUncheckedUpdateManyWithoutArtImagesInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4467,6 +4551,7 @@ export type DreamCreateManyArtCollectionInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -4491,6 +4576,7 @@ export type DreamUpdateWithoutArtCollectionInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4536,6 +4622,7 @@ export type DreamUncheckedUpdateWithoutArtCollectionInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4578,6 +4665,7 @@ export type DreamUncheckedUpdateManyWithoutArtCollectionInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4602,6 +4690,7 @@ export type DreamUpdateWithoutArtCollectionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4648,6 +4737,7 @@ export type DreamUncheckedUpdateWithoutArtCollectionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4690,6 +4780,7 @@ export type DreamUncheckedUpdateManyWithoutArtCollectionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4719,6 +4810,7 @@ export type DreamCreateManyNarratorInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -4742,6 +4834,7 @@ export type DreamUpdateWithoutNarratorInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4788,6 +4881,7 @@ export type DreamUncheckedUpdateWithoutNarratorInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4830,6 +4924,7 @@ export type DreamUncheckedUpdateManyWithoutNarratorInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4853,6 +4948,7 @@ export type DreamUpdateWithoutBotsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4899,6 +4995,7 @@ export type DreamUncheckedUpdateWithoutBotsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4941,6 +5038,7 @@ export type DreamUncheckedUpdateManyWithoutBotsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -4965,6 +5063,7 @@ export type DreamUpdateWithoutCharactersInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5011,6 +5110,7 @@ export type DreamUncheckedUpdateWithoutCharactersInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5053,6 +5153,7 @@ export type DreamUncheckedUpdateManyWithoutCharactersInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5081,6 +5182,7 @@ export type DreamCreateManyPackInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -5105,6 +5207,7 @@ export type DreamUpdateWithoutPackInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5150,6 +5253,7 @@ export type DreamUncheckedUpdateWithoutPackInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5192,6 +5296,7 @@ export type DreamUncheckedUpdateManyWithoutPackInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5216,6 +5321,7 @@ export type DreamUpdateWithoutRewardsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5262,6 +5368,7 @@ export type DreamUncheckedUpdateWithoutRewardsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5304,6 +5411,7 @@ export type DreamUncheckedUpdateManyWithoutRewardsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5328,6 +5436,7 @@ export type DreamUpdateWithoutScenariosInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5374,6 +5483,7 @@ export type DreamUncheckedUpdateWithoutScenariosInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5416,6 +5526,7 @@ export type DreamUncheckedUpdateManyWithoutScenariosInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5444,6 +5555,7 @@ export type DreamCreateManyUserInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   creationSource?: $Enums.CreationSource
   designer?: string | null
   dreamType?: $Enums.DreamType
@@ -5468,6 +5580,7 @@ export type DreamUpdateWithoutUserInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5513,6 +5626,7 @@ export type DreamUncheckedUpdateWithoutUserInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5555,6 +5669,7 @@ export type DreamUncheckedUpdateManyWithoutUserInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationSource?: Prisma.EnumCreationSourceFieldUpdateOperationsInput | $Enums.CreationSource
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dreamType?: Prisma.EnumDreamTypeFieldUpdateOperationsInput | $Enums.DreamType
@@ -5723,6 +5838,7 @@ export type DreamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   isMature?: boolean
   isActive?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   creationSource?: boolean
   designer?: boolean
   dreamType?: boolean
@@ -5774,6 +5890,7 @@ export type DreamSelectScalar = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   creationSource?: boolean
   designer?: boolean
   dreamType?: boolean
@@ -5788,7 +5905,7 @@ export type DreamSelectScalar = {
   theme?: boolean
 }
 
-export type DreamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "slug" | "description" | "userId" | "artImageId" | "artCollectionId" | "packId" | "isPublic" | "isMature" | "isActive" | "artPrompt" | "creationSource" | "designer" | "dreamType" | "examples" | "flavorText" | "highlightImage" | "icon" | "imagePath" | "pitch" | "allowReviews" | "narratorId" | "theme", ExtArgs["result"]["dream"]>
+export type DreamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "slug" | "description" | "userId" | "artImageId" | "artCollectionId" | "packId" | "isPublic" | "isMature" | "isActive" | "artPrompt" | "compactArtPrompt" | "creationSource" | "designer" | "dreamType" | "examples" | "flavorText" | "highlightImage" | "icon" | "imagePath" | "pitch" | "allowReviews" | "narratorId" | "theme", ExtArgs["result"]["dream"]>
 export type DreamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Chats?: boolean | Prisma.Dream$ChatsArgs<ExtArgs>
   ArtCollection?: boolean | Prisma.Dream$ArtCollectionArgs<ExtArgs>
@@ -5850,6 +5967,7 @@ export type $DreamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     isMature: boolean
     isActive: boolean
     artPrompt: string | null
+    compactArtPrompt: string | null
     creationSource: $Enums.CreationSource
     designer: string | null
     dreamType: $Enums.DreamType
@@ -6268,6 +6386,7 @@ export interface DreamFieldRefs {
   readonly isMature: Prisma.FieldRef<"Dream", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"Dream", 'Boolean'>
   readonly artPrompt: Prisma.FieldRef<"Dream", 'String'>
+  readonly compactArtPrompt: Prisma.FieldRef<"Dream", 'String'>
   readonly creationSource: Prisma.FieldRef<"Dream", 'CreationSource'>
   readonly designer: Prisma.FieldRef<"Dream", 'String'>
   readonly dreamType: Prisma.FieldRef<"Dream", 'DreamType'>

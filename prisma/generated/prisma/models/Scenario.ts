@@ -54,6 +54,7 @@ export type ScenarioMinAggregateOutputType = {
   allowReviews: boolean | null
   locations: string | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   genres: string | null
   inspirations: string | null
   isMature: boolean | null
@@ -83,6 +84,7 @@ export type ScenarioMaxAggregateOutputType = {
   allowReviews: boolean | null
   locations: string | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   genres: string | null
   inspirations: string | null
   isMature: boolean | null
@@ -112,6 +114,7 @@ export type ScenarioCountAggregateOutputType = {
   allowReviews: number
   locations: number
   artPrompt: number
+  compactArtPrompt: number
   genres: number
   inspirations: number
   isMature: number
@@ -157,6 +160,7 @@ export type ScenarioMinAggregateInputType = {
   allowReviews?: true
   locations?: true
   artPrompt?: true
+  compactArtPrompt?: true
   genres?: true
   inspirations?: true
   isMature?: true
@@ -186,6 +190,7 @@ export type ScenarioMaxAggregateInputType = {
   allowReviews?: true
   locations?: true
   artPrompt?: true
+  compactArtPrompt?: true
   genres?: true
   inspirations?: true
   isMature?: true
@@ -215,6 +220,7 @@ export type ScenarioCountAggregateInputType = {
   allowReviews?: true
   locations?: true
   artPrompt?: true
+  compactArtPrompt?: true
   genres?: true
   inspirations?: true
   isMature?: true
@@ -331,6 +337,7 @@ export type ScenarioGroupByOutputType = {
   allowReviews: boolean
   locations: string | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   genres: string | null
   inspirations: string | null
   isMature: boolean
@@ -383,6 +390,7 @@ export type ScenarioWhereInput = {
   allowReviews?: Prisma.BoolFilter<"Scenario"> | boolean
   locations?: Prisma.StringNullableFilter<"Scenario"> | string | null
   artPrompt?: Prisma.StringNullableFilter<"Scenario"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Scenario"> | string | null
   genres?: Prisma.StringNullableFilter<"Scenario"> | string | null
   inspirations?: Prisma.StringNullableFilter<"Scenario"> | string | null
   isMature?: Prisma.BoolFilter<"Scenario"> | boolean
@@ -421,6 +429,7 @@ export type ScenarioOrderByWithRelationInput = {
   allowReviews?: Prisma.SortOrder
   locations?: Prisma.SortOrderInput | Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   genres?: Prisma.SortOrderInput | Prisma.SortOrder
   inspirations?: Prisma.SortOrderInput | Prisma.SortOrder
   isMature?: Prisma.SortOrder
@@ -464,6 +473,7 @@ export type ScenarioWhereUniqueInput = Prisma.AtLeast<{
   allowReviews?: Prisma.BoolFilter<"Scenario"> | boolean
   locations?: Prisma.StringNullableFilter<"Scenario"> | string | null
   artPrompt?: Prisma.StringNullableFilter<"Scenario"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Scenario"> | string | null
   genres?: Prisma.StringNullableFilter<"Scenario"> | string | null
   inspirations?: Prisma.StringNullableFilter<"Scenario"> | string | null
   isMature?: Prisma.BoolFilter<"Scenario"> | boolean
@@ -501,6 +511,7 @@ export type ScenarioOrderByWithAggregationInput = {
   allowReviews?: Prisma.SortOrder
   locations?: Prisma.SortOrderInput | Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   genres?: Prisma.SortOrderInput | Prisma.SortOrder
   inspirations?: Prisma.SortOrderInput | Prisma.SortOrder
   isMature?: Prisma.SortOrder
@@ -538,6 +549,7 @@ export type ScenarioScalarWhereWithAggregatesInput = {
   allowReviews?: Prisma.BoolWithAggregatesFilter<"Scenario"> | boolean
   locations?: Prisma.StringNullableWithAggregatesFilter<"Scenario"> | string | null
   artPrompt?: Prisma.StringNullableWithAggregatesFilter<"Scenario"> | string | null
+  compactArtPrompt?: Prisma.StringNullableWithAggregatesFilter<"Scenario"> | string | null
   genres?: Prisma.StringNullableWithAggregatesFilter<"Scenario"> | string | null
   inspirations?: Prisma.StringNullableWithAggregatesFilter<"Scenario"> | string | null
   isMature?: Prisma.BoolWithAggregatesFilter<"Scenario"> | boolean
@@ -564,6 +576,7 @@ export type ScenarioCreateInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -602,6 +615,7 @@ export type ScenarioUncheckedCreateInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -635,6 +649,7 @@ export type ScenarioUpdateInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -673,6 +688,7 @@ export type ScenarioUncheckedUpdateInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -709,6 +725,7 @@ export type ScenarioCreateManyInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -735,6 +752,7 @@ export type ScenarioUpdateManyMutationInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -764,6 +782,7 @@ export type ScenarioUncheckedUpdateManyInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -819,6 +838,7 @@ export type ScenarioCountOrderByAggregateInput = {
   allowReviews?: Prisma.SortOrder
   locations?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   genres?: Prisma.SortOrder
   inspirations?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
@@ -855,6 +875,7 @@ export type ScenarioMaxOrderByAggregateInput = {
   allowReviews?: Prisma.SortOrder
   locations?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   genres?: Prisma.SortOrder
   inspirations?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
@@ -884,6 +905,7 @@ export type ScenarioMinOrderByAggregateInput = {
   allowReviews?: Prisma.SortOrder
   locations?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   genres?: Prisma.SortOrder
   inspirations?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
@@ -1159,6 +1181,7 @@ export type ScenarioCreateWithoutArtImageInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1195,6 +1218,7 @@ export type ScenarioUncheckedCreateWithoutArtImageInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1260,6 +1284,7 @@ export type ScenarioScalarWhereInput = {
   allowReviews?: Prisma.BoolFilter<"Scenario"> | boolean
   locations?: Prisma.StringNullableFilter<"Scenario"> | string | null
   artPrompt?: Prisma.StringNullableFilter<"Scenario"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Scenario"> | string | null
   genres?: Prisma.StringNullableFilter<"Scenario"> | string | null
   inspirations?: Prisma.StringNullableFilter<"Scenario"> | string | null
   isMature?: Prisma.BoolFilter<"Scenario"> | boolean
@@ -1286,6 +1311,7 @@ export type ScenarioCreateWithoutCharactersInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1323,6 +1349,7 @@ export type ScenarioUncheckedCreateWithoutCharactersInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1376,6 +1403,7 @@ export type ScenarioCreateWithoutDreamsInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1413,6 +1441,7 @@ export type ScenarioUncheckedCreateWithoutDreamsInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1466,6 +1495,7 @@ export type ScenarioCreateWithoutFacetLinksInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1503,6 +1533,7 @@ export type ScenarioUncheckedCreateWithoutFacetLinksInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1551,6 +1582,7 @@ export type ScenarioUpdateWithoutFacetLinksInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1588,6 +1620,7 @@ export type ScenarioUncheckedUpdateWithoutFacetLinksInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1620,6 +1653,7 @@ export type ScenarioCreateWithoutReactionsInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1657,6 +1691,7 @@ export type ScenarioUncheckedCreateWithoutReactionsInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1705,6 +1740,7 @@ export type ScenarioUpdateWithoutReactionsInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1742,6 +1778,7 @@ export type ScenarioUncheckedUpdateWithoutReactionsInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1774,6 +1811,7 @@ export type ScenarioCreateWithoutUserInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1810,6 +1848,7 @@ export type ScenarioUncheckedCreateWithoutUserInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1869,6 +1908,7 @@ export type ScenarioCreateWithoutChallengeSubmissionsInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1906,6 +1946,7 @@ export type ScenarioUncheckedCreateWithoutChallengeSubmissionsInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -1954,6 +1995,7 @@ export type ScenarioUpdateWithoutChallengeSubmissionsInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1991,6 +2033,7 @@ export type ScenarioUncheckedUpdateWithoutChallengeSubmissionsInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2023,6 +2066,7 @@ export type ScenarioCreateWithoutEndingDecksInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -2060,6 +2104,7 @@ export type ScenarioUncheckedCreateWithoutEndingDecksInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -2108,6 +2153,7 @@ export type ScenarioUpdateWithoutEndingDecksInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2145,6 +2191,7 @@ export type ScenarioUncheckedUpdateWithoutEndingDecksInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2177,6 +2224,7 @@ export type ScenarioCreateWithoutLifeRunsInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -2214,6 +2262,7 @@ export type ScenarioUncheckedCreateWithoutLifeRunsInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -2262,6 +2311,7 @@ export type ScenarioUpdateWithoutLifeRunsInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2299,6 +2349,7 @@ export type ScenarioUncheckedUpdateWithoutLifeRunsInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2333,6 +2384,7 @@ export type ScenarioCreateManyArtImageInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -2359,6 +2411,7 @@ export type ScenarioUpdateWithoutArtImageInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2395,6 +2448,7 @@ export type ScenarioUncheckedUpdateWithoutArtImageInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2430,6 +2484,7 @@ export type ScenarioUncheckedUpdateManyWithoutArtImageInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2456,6 +2511,7 @@ export type ScenarioUpdateWithoutCharactersInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2493,6 +2549,7 @@ export type ScenarioUncheckedUpdateWithoutCharactersInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2528,6 +2585,7 @@ export type ScenarioUncheckedUpdateManyWithoutCharactersInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2554,6 +2612,7 @@ export type ScenarioUpdateWithoutDreamsInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2591,6 +2650,7 @@ export type ScenarioUncheckedUpdateWithoutDreamsInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2626,6 +2686,7 @@ export type ScenarioUncheckedUpdateManyWithoutDreamsInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2654,6 +2715,7 @@ export type ScenarioCreateManyUserInput = {
   allowReviews?: boolean
   locations?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   genres?: string | null
   inspirations?: string | null
   isMature?: boolean
@@ -2680,6 +2742,7 @@ export type ScenarioUpdateWithoutUserInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2716,6 +2779,7 @@ export type ScenarioUncheckedUpdateWithoutUserInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2751,6 +2815,7 @@ export type ScenarioUncheckedUpdateManyWithoutUserInput = {
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   locations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   inspirations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2865,6 +2930,7 @@ export type ScenarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   allowReviews?: boolean
   locations?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   genres?: boolean
   inspirations?: boolean
   isMature?: boolean
@@ -2906,6 +2972,7 @@ export type ScenarioSelectScalar = {
   allowReviews?: boolean
   locations?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   genres?: boolean
   inspirations?: boolean
   isMature?: boolean
@@ -2921,7 +2988,7 @@ export type ScenarioSelectScalar = {
   theme?: boolean
 }
 
-export type ScenarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "description" | "intros" | "userId" | "artImageId" | "imagePath" | "icon" | "allowReviews" | "locations" | "artPrompt" | "genres" | "inspirations" | "isMature" | "isPublic" | "isActive" | "difficulty" | "group" | "secretNotes" | "tier" | "cast" | "outputType" | "slug" | "theme", ExtArgs["result"]["scenario"]>
+export type ScenarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "description" | "intros" | "userId" | "artImageId" | "imagePath" | "icon" | "allowReviews" | "locations" | "artPrompt" | "compactArtPrompt" | "genres" | "inspirations" | "isMature" | "isPublic" | "isActive" | "difficulty" | "group" | "secretNotes" | "tier" | "cast" | "outputType" | "slug" | "theme", ExtArgs["result"]["scenario"]>
 export type ScenarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ChallengeSubmissions?: boolean | Prisma.Scenario$ChallengeSubmissionsArgs<ExtArgs>
   Reactions?: boolean | Prisma.Scenario$ReactionsArgs<ExtArgs>
@@ -2962,6 +3029,7 @@ export type $ScenarioPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     allowReviews: boolean
     locations: string | null
     artPrompt: string | null
+    compactArtPrompt: string | null
     genres: string | null
     inspirations: string | null
     isMature: boolean
@@ -3370,6 +3438,7 @@ export interface ScenarioFieldRefs {
   readonly allowReviews: Prisma.FieldRef<"Scenario", 'Boolean'>
   readonly locations: Prisma.FieldRef<"Scenario", 'String'>
   readonly artPrompt: Prisma.FieldRef<"Scenario", 'String'>
+  readonly compactArtPrompt: Prisma.FieldRef<"Scenario", 'String'>
   readonly genres: Prisma.FieldRef<"Scenario", 'String'>
   readonly inspirations: Prisma.FieldRef<"Scenario", 'String'>
   readonly isMature: Prisma.FieldRef<"Scenario", 'Boolean'>

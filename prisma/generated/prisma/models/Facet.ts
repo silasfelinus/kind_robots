@@ -53,6 +53,7 @@ export type FacetMinAggregateOutputType = {
   flavorText: string | null
   examples: string | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   imagePath: string | null
   icon: string | null
   designer: string | null
@@ -78,6 +79,7 @@ export type FacetMaxAggregateOutputType = {
   flavorText: string | null
   examples: string | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   imagePath: string | null
   icon: string | null
   designer: string | null
@@ -103,6 +105,7 @@ export type FacetCountAggregateOutputType = {
   flavorText: number
   examples: number
   artPrompt: number
+  compactArtPrompt: number
   imagePath: number
   icon: number
   designer: number
@@ -146,6 +149,7 @@ export type FacetMinAggregateInputType = {
   flavorText?: true
   examples?: true
   artPrompt?: true
+  compactArtPrompt?: true
   imagePath?: true
   icon?: true
   designer?: true
@@ -171,6 +175,7 @@ export type FacetMaxAggregateInputType = {
   flavorText?: true
   examples?: true
   artPrompt?: true
+  compactArtPrompt?: true
   imagePath?: true
   icon?: true
   designer?: true
@@ -196,6 +201,7 @@ export type FacetCountAggregateInputType = {
   flavorText?: true
   examples?: true
   artPrompt?: true
+  compactArtPrompt?: true
   imagePath?: true
   icon?: true
   designer?: true
@@ -308,6 +314,7 @@ export type FacetGroupByOutputType = {
   flavorText: string | null
   examples: string | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   imagePath: string | null
   icon: string | null
   designer: string | null
@@ -356,6 +363,7 @@ export type FacetWhereInput = {
   flavorText?: Prisma.StringNullableFilter<"Facet"> | string | null
   examples?: Prisma.StringNullableFilter<"Facet"> | string | null
   artPrompt?: Prisma.StringNullableFilter<"Facet"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Facet"> | string | null
   imagePath?: Prisma.StringNullableFilter<"Facet"> | string | null
   icon?: Prisma.StringNullableFilter<"Facet"> | string | null
   designer?: Prisma.StringNullableFilter<"Facet"> | string | null
@@ -398,6 +406,7 @@ export type FacetOrderByWithRelationInput = {
   flavorText?: Prisma.SortOrderInput | Prisma.SortOrder
   examples?: Prisma.SortOrderInput | Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   imagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   icon?: Prisma.SortOrderInput | Prisma.SortOrder
   designer?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -444,6 +453,7 @@ export type FacetWhereUniqueInput = Prisma.AtLeast<{
   flavorText?: Prisma.StringNullableFilter<"Facet"> | string | null
   examples?: Prisma.StringNullableFilter<"Facet"> | string | null
   artPrompt?: Prisma.StringNullableFilter<"Facet"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Facet"> | string | null
   imagePath?: Prisma.StringNullableFilter<"Facet"> | string | null
   icon?: Prisma.StringNullableFilter<"Facet"> | string | null
   designer?: Prisma.StringNullableFilter<"Facet"> | string | null
@@ -486,6 +496,7 @@ export type FacetOrderByWithAggregationInput = {
   flavorText?: Prisma.SortOrderInput | Prisma.SortOrder
   examples?: Prisma.SortOrderInput | Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   imagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   icon?: Prisma.SortOrderInput | Prisma.SortOrder
   designer?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -519,6 +530,7 @@ export type FacetScalarWhereWithAggregatesInput = {
   flavorText?: Prisma.StringNullableWithAggregatesFilter<"Facet"> | string | null
   examples?: Prisma.StringNullableWithAggregatesFilter<"Facet"> | string | null
   artPrompt?: Prisma.StringNullableWithAggregatesFilter<"Facet"> | string | null
+  compactArtPrompt?: Prisma.StringNullableWithAggregatesFilter<"Facet"> | string | null
   imagePath?: Prisma.StringNullableWithAggregatesFilter<"Facet"> | string | null
   icon?: Prisma.StringNullableWithAggregatesFilter<"Facet"> | string | null
   designer?: Prisma.StringNullableWithAggregatesFilter<"Facet"> | string | null
@@ -543,6 +555,7 @@ export type FacetCreateInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -581,6 +594,7 @@ export type FacetUncheckedCreateInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -618,6 +632,7 @@ export type FacetUpdateInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -656,6 +671,7 @@ export type FacetUncheckedUpdateInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -694,6 +710,7 @@ export type FacetCreateManyInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -718,6 +735,7 @@ export type FacetUpdateManyMutationInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -739,6 +757,7 @@ export type FacetUncheckedUpdateManyInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -785,6 +804,7 @@ export type FacetCountOrderByAggregateInput = {
   flavorText?: Prisma.SortOrder
   examples?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   imagePath?: Prisma.SortOrder
   icon?: Prisma.SortOrder
   designer?: Prisma.SortOrder
@@ -818,6 +838,7 @@ export type FacetMaxOrderByAggregateInput = {
   flavorText?: Prisma.SortOrder
   examples?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   imagePath?: Prisma.SortOrder
   icon?: Prisma.SortOrder
   designer?: Prisma.SortOrder
@@ -843,6 +864,7 @@ export type FacetMinOrderByAggregateInput = {
   flavorText?: Prisma.SortOrder
   examples?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   imagePath?: Prisma.SortOrder
   icon?: Prisma.SortOrder
   designer?: Prisma.SortOrder
@@ -1234,6 +1256,7 @@ export type FacetCreateWithoutFacetAliasInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1271,6 +1294,7 @@ export type FacetUncheckedCreateWithoutFacetAliasInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1323,6 +1347,7 @@ export type FacetUpdateWithoutFacetAliasInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1360,6 +1385,7 @@ export type FacetUncheckedUpdateWithoutFacetAliasInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1396,6 +1422,7 @@ export type FacetCreateWithoutCharacterLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1433,6 +1460,7 @@ export type FacetUncheckedCreateWithoutCharacterLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1485,6 +1513,7 @@ export type FacetUpdateWithoutCharacterLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1522,6 +1551,7 @@ export type FacetUncheckedUpdateWithoutCharacterLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1558,6 +1588,7 @@ export type FacetCreateWithoutBotLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1595,6 +1626,7 @@ export type FacetUncheckedCreateWithoutBotLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1647,6 +1679,7 @@ export type FacetUpdateWithoutBotLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1684,6 +1717,7 @@ export type FacetUncheckedUpdateWithoutBotLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1720,6 +1754,7 @@ export type FacetCreateWithoutRewardLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1757,6 +1792,7 @@ export type FacetUncheckedCreateWithoutRewardLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1809,6 +1845,7 @@ export type FacetUpdateWithoutRewardLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1846,6 +1883,7 @@ export type FacetUncheckedUpdateWithoutRewardLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1882,6 +1920,7 @@ export type FacetCreateWithoutArtImageInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1919,6 +1958,7 @@ export type FacetUncheckedCreateWithoutArtImageInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -1985,6 +2025,7 @@ export type FacetScalarWhereInput = {
   flavorText?: Prisma.StringNullableFilter<"Facet"> | string | null
   examples?: Prisma.StringNullableFilter<"Facet"> | string | null
   artPrompt?: Prisma.StringNullableFilter<"Facet"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Facet"> | string | null
   imagePath?: Prisma.StringNullableFilter<"Facet"> | string | null
   icon?: Prisma.StringNullableFilter<"Facet"> | string | null
   designer?: Prisma.StringNullableFilter<"Facet"> | string | null
@@ -2009,6 +2050,7 @@ export type FacetCreateWithoutArtCollectionInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2046,6 +2088,7 @@ export type FacetUncheckedCreateWithoutArtCollectionInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2108,6 +2151,7 @@ export type FacetCreateWithoutDreamLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2145,6 +2189,7 @@ export type FacetUncheckedCreateWithoutDreamLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2197,6 +2242,7 @@ export type FacetUpdateWithoutDreamLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2234,6 +2280,7 @@ export type FacetUncheckedUpdateWithoutDreamLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2270,6 +2317,7 @@ export type FacetCreateWithoutScenarioLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2307,6 +2355,7 @@ export type FacetUncheckedCreateWithoutScenarioLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2359,6 +2408,7 @@ export type FacetUpdateWithoutScenarioLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2396,6 +2446,7 @@ export type FacetUncheckedUpdateWithoutScenarioLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2432,6 +2483,7 @@ export type FacetCreateWithoutProjectLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2469,6 +2521,7 @@ export type FacetUncheckedCreateWithoutProjectLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2521,6 +2574,7 @@ export type FacetUpdateWithoutProjectLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2558,6 +2612,7 @@ export type FacetUncheckedUpdateWithoutProjectLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2594,6 +2649,7 @@ export type FacetCreateWithoutArtImageLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2631,6 +2687,7 @@ export type FacetUncheckedCreateWithoutArtImageLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2683,6 +2740,7 @@ export type FacetUpdateWithoutArtImageLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2720,6 +2778,7 @@ export type FacetUncheckedUpdateWithoutArtImageLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2756,6 +2815,7 @@ export type FacetCreateWithoutArtCollectionLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2793,6 +2853,7 @@ export type FacetUncheckedCreateWithoutArtCollectionLinksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2845,6 +2906,7 @@ export type FacetUpdateWithoutArtCollectionLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2882,6 +2944,7 @@ export type FacetUncheckedUpdateWithoutArtCollectionLinksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2918,6 +2981,7 @@ export type FacetCreateWithoutRelationsFromInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2955,6 +3019,7 @@ export type FacetUncheckedCreateWithoutRelationsFromInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -2996,6 +3061,7 @@ export type FacetCreateWithoutRelationsToInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3033,6 +3099,7 @@ export type FacetUncheckedCreateWithoutRelationsToInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3085,6 +3152,7 @@ export type FacetUpdateWithoutRelationsFromInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3122,6 +3190,7 @@ export type FacetUncheckedUpdateWithoutRelationsFromInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3169,6 +3238,7 @@ export type FacetUpdateWithoutRelationsToInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3206,6 +3276,7 @@ export type FacetUncheckedUpdateWithoutRelationsToInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3242,6 +3313,7 @@ export type FacetCreateWithoutPackInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3279,6 +3351,7 @@ export type FacetUncheckedCreateWithoutPackInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3341,6 +3414,7 @@ export type FacetCreateWithoutReactionsInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3378,6 +3452,7 @@ export type FacetUncheckedCreateWithoutReactionsInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3430,6 +3505,7 @@ export type FacetUpdateWithoutReactionsInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3467,6 +3543,7 @@ export type FacetUncheckedUpdateWithoutReactionsInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3503,6 +3580,7 @@ export type FacetCreateWithoutUserInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3540,6 +3618,7 @@ export type FacetUncheckedCreateWithoutUserInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3602,6 +3681,7 @@ export type FacetCreateWithoutEndingDecksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3639,6 +3719,7 @@ export type FacetUncheckedCreateWithoutEndingDecksInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3691,6 +3772,7 @@ export type FacetUpdateWithoutEndingDecksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3728,6 +3810,7 @@ export type FacetUncheckedUpdateWithoutEndingDecksInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3765,6 +3848,7 @@ export type FacetCreateManyArtImageInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3788,6 +3872,7 @@ export type FacetUpdateWithoutArtImageInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3825,6 +3910,7 @@ export type FacetUncheckedUpdateWithoutArtImageInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3862,6 +3948,7 @@ export type FacetUncheckedUpdateManyWithoutArtImageInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3886,6 +3973,7 @@ export type FacetCreateManyArtCollectionInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -3909,6 +3997,7 @@ export type FacetUpdateWithoutArtCollectionInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3946,6 +4035,7 @@ export type FacetUncheckedUpdateWithoutArtCollectionInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3983,6 +4073,7 @@ export type FacetUncheckedUpdateManyWithoutArtCollectionInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4007,6 +4098,7 @@ export type FacetCreateManyPackInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -4030,6 +4122,7 @@ export type FacetUpdateWithoutPackInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4067,6 +4160,7 @@ export type FacetUncheckedUpdateWithoutPackInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4104,6 +4198,7 @@ export type FacetUncheckedUpdateManyWithoutPackInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4128,6 +4223,7 @@ export type FacetCreateManyUserInput = {
   flavorText?: string | null
   examples?: string | null
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   designer?: string | null
@@ -4151,6 +4247,7 @@ export type FacetUpdateWithoutUserInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4188,6 +4285,7 @@ export type FacetUncheckedUpdateWithoutUserInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4225,6 +4323,7 @@ export type FacetUncheckedUpdateManyWithoutUserInput = {
   flavorText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   examples?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   designer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4388,6 +4487,7 @@ export type FacetSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   flavorText?: boolean
   examples?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   imagePath?: boolean
   icon?: boolean
   designer?: boolean
@@ -4433,6 +4533,7 @@ export type FacetSelectScalar = {
   flavorText?: boolean
   examples?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   imagePath?: boolean
   icon?: boolean
   designer?: boolean
@@ -4448,7 +4549,7 @@ export type FacetSelectScalar = {
   theme?: boolean
 }
 
-export type FacetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "slug" | "description" | "flavorText" | "examples" | "artPrompt" | "imagePath" | "icon" | "designer" | "creationSource" | "userId" | "artImageId" | "artCollectionId" | "packId" | "allowReviews" | "isPublic" | "isMature" | "isActive" | "theme", ExtArgs["result"]["facet"]>
+export type FacetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "slug" | "description" | "flavorText" | "examples" | "artPrompt" | "compactArtPrompt" | "imagePath" | "icon" | "designer" | "creationSource" | "userId" | "artImageId" | "artCollectionId" | "packId" | "allowReviews" | "isPublic" | "isMature" | "isActive" | "theme", ExtArgs["result"]["facet"]>
 export type FacetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   DreamLinks?: boolean | Prisma.Facet$DreamLinksArgs<ExtArgs>
   ArtCollection?: boolean | Prisma.Facet$ArtCollectionArgs<ExtArgs>
@@ -4501,6 +4602,7 @@ export type $FacetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     flavorText: string | null
     examples: string | null
     artPrompt: string | null
+    compactArtPrompt: string | null
     imagePath: string | null
     icon: string | null
     designer: string | null
@@ -4913,6 +5015,7 @@ export interface FacetFieldRefs {
   readonly flavorText: Prisma.FieldRef<"Facet", 'String'>
   readonly examples: Prisma.FieldRef<"Facet", 'String'>
   readonly artPrompt: Prisma.FieldRef<"Facet", 'String'>
+  readonly compactArtPrompt: Prisma.FieldRef<"Facet", 'String'>
   readonly imagePath: Prisma.FieldRef<"Facet", 'String'>
   readonly icon: Prisma.FieldRef<"Facet", 'String'>
   readonly designer: Prisma.FieldRef<"Facet", 'String'>

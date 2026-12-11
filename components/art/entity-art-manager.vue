@@ -40,6 +40,21 @@
       </div>
     </header>
 
+    <compact-art-prompt-editor
+      v-if="
+        userStore.isLoggedIn &&
+        isCompactArtEntityType(props.entityType) &&
+        (userStore.isAdmin || props.entity.userId === userStore.userId) &&
+        (!props.entity.isMature || userStore.showMature) &&
+        props.entity.compactArtPrompt !== undefined
+      "
+      :key="`${userStore.userId}:${props.entityType}:${props.entity.id}`"
+      :entity-type="props.entityType"
+      :entity-id="props.entity.id"
+      :value="props.entity.compactArtPrompt ?? null"
+      @saved="applyCompactArtPrompt"
+    />
+
     <div v-if="editableSlots.length > 1" class="mt-3 flex flex-wrap gap-1.5">
       <button
         v-for="slot in editableSlots"
@@ -577,6 +592,7 @@ import { useResourceStore } from '@/stores/resourceStore'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
 import { projectAssetFallback } from '@/components/conductor/projectFront'
+import { isCompactArtEntityType } from '@/utils/compactArtPrompt'
 
 /*
  * The canonical union, imported rather than restated.
@@ -610,6 +626,7 @@ type EntityRecord = Record<string, unknown> & {
   isPublic?: boolean | null
   isMature?: boolean | null
   designer?: string | null
+  compactArtPrompt?: string | null
 }
 type HistoryItem = {
   id: number
@@ -1145,6 +1162,10 @@ function applyEntity(entity: EntityRecord | null | undefined) {
   Object.assign(props.entity, entity)
   failedSrcs.value = []
   emit('updated', props.entity)
+}
+
+function applyCompactArtPrompt(value: string | null) {
+  applyEntity({ ...props.entity, compactArtPrompt: value })
 }
 
 async function fetchEntityArt(force = false) {

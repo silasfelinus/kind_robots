@@ -69,6 +69,7 @@ export type BotMinAggregateOutputType = {
   isMature: boolean | null
   isActive: boolean | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   imagePath: string | null
   icon: string | null
   allowReviews: boolean | null
@@ -107,6 +108,7 @@ export type BotMaxAggregateOutputType = {
   isMature: boolean | null
   isActive: boolean | null
   artPrompt: string | null
+  compactArtPrompt: string | null
   imagePath: string | null
   icon: string | null
   allowReviews: boolean | null
@@ -145,6 +147,7 @@ export type BotCountAggregateOutputType = {
   isMature: number
   isActive: number
   artPrompt: number
+  compactArtPrompt: number
   imagePath: number
   icon: number
   allowReviews: number
@@ -199,6 +202,7 @@ export type BotMinAggregateInputType = {
   isMature?: true
   isActive?: true
   artPrompt?: true
+  compactArtPrompt?: true
   imagePath?: true
   icon?: true
   allowReviews?: true
@@ -237,6 +241,7 @@ export type BotMaxAggregateInputType = {
   isMature?: true
   isActive?: true
   artPrompt?: true
+  compactArtPrompt?: true
   imagePath?: true
   icon?: true
   allowReviews?: true
@@ -275,6 +280,7 @@ export type BotCountAggregateInputType = {
   isMature?: true
   isActive?: true
   artPrompt?: true
+  compactArtPrompt?: true
   imagePath?: true
   icon?: true
   allowReviews?: true
@@ -400,6 +406,7 @@ export type BotGroupByOutputType = {
   isMature: boolean
   isActive: boolean
   artPrompt: string | null
+  compactArtPrompt: string | null
   imagePath: string | null
   icon: string | null
   allowReviews: boolean
@@ -461,6 +468,7 @@ export type BotWhereInput = {
   isMature?: Prisma.BoolFilter<"Bot"> | boolean
   isActive?: Prisma.BoolFilter<"Bot"> | boolean
   artPrompt?: Prisma.StringNullableFilter<"Bot"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Bot"> | string | null
   imagePath?: Prisma.StringNullableFilter<"Bot"> | string | null
   icon?: Prisma.StringNullableFilter<"Bot"> | string | null
   allowReviews?: Prisma.BoolFilter<"Bot"> | boolean
@@ -516,6 +524,7 @@ export type BotOrderByWithRelationInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   imagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   icon?: Prisma.SortOrderInput | Prisma.SortOrder
   allowReviews?: Prisma.SortOrder
@@ -576,6 +585,7 @@ export type BotWhereUniqueInput = Prisma.AtLeast<{
   isMature?: Prisma.BoolFilter<"Bot"> | boolean
   isActive?: Prisma.BoolFilter<"Bot"> | boolean
   artPrompt?: Prisma.StringNullableFilter<"Bot"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Bot"> | string | null
   imagePath?: Prisma.StringNullableFilter<"Bot"> | string | null
   icon?: Prisma.StringNullableFilter<"Bot"> | string | null
   allowReviews?: Prisma.BoolFilter<"Bot"> | boolean
@@ -630,6 +640,7 @@ export type BotOrderByWithAggregationInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
   imagePath?: Prisma.SortOrderInput | Prisma.SortOrder
   icon?: Prisma.SortOrderInput | Prisma.SortOrder
   allowReviews?: Prisma.SortOrder
@@ -676,6 +687,7 @@ export type BotScalarWhereWithAggregatesInput = {
   isMature?: Prisma.BoolWithAggregatesFilter<"Bot"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"Bot"> | boolean
   artPrompt?: Prisma.StringNullableWithAggregatesFilter<"Bot"> | string | null
+  compactArtPrompt?: Prisma.StringNullableWithAggregatesFilter<"Bot"> | string | null
   imagePath?: Prisma.StringNullableWithAggregatesFilter<"Bot"> | string | null
   icon?: Prisma.StringNullableWithAggregatesFilter<"Bot"> | string | null
   allowReviews?: Prisma.BoolWithAggregatesFilter<"Bot"> | boolean
@@ -710,6 +722,7 @@ export type BotCreateInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -765,6 +778,7 @@ export type BotUncheckedCreateInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -813,6 +827,7 @@ export type BotUpdateInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -868,6 +883,7 @@ export type BotUncheckedUpdateInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -920,6 +936,7 @@ export type BotCreateManyInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -954,6 +971,7 @@ export type BotUpdateManyMutationInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -992,6 +1010,7 @@ export type BotUncheckedUpdateManyInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1051,6 +1070,7 @@ export type BotCountOrderByAggregateInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   imagePath?: Prisma.SortOrder
   icon?: Prisma.SortOrder
   allowReviews?: Prisma.SortOrder
@@ -1096,6 +1116,7 @@ export type BotMaxOrderByAggregateInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   imagePath?: Prisma.SortOrder
   icon?: Prisma.SortOrder
   allowReviews?: Prisma.SortOrder
@@ -1134,6 +1155,7 @@ export type BotMinOrderByAggregateInput = {
   isMature?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   artPrompt?: Prisma.SortOrder
+  compactArtPrompt?: Prisma.SortOrder
   imagePath?: Prisma.SortOrder
   icon?: Prisma.SortOrder
   allowReviews?: Prisma.SortOrder
@@ -1548,6 +1570,7 @@ export type BotCreateWithoutFacetLinksInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -1602,6 +1625,7 @@ export type BotUncheckedCreateWithoutFacetLinksInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -1665,6 +1689,7 @@ export type BotUpdateWithoutFacetLinksInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1719,6 +1744,7 @@ export type BotUncheckedUpdateWithoutFacetLinksInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1766,6 +1792,7 @@ export type BotCreateWithoutArtImageInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -1819,6 +1846,7 @@ export type BotUncheckedCreateWithoutArtImageInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -1900,6 +1928,7 @@ export type BotScalarWhereInput = {
   isMature?: Prisma.BoolFilter<"Bot"> | boolean
   isActive?: Prisma.BoolFilter<"Bot"> | boolean
   artPrompt?: Prisma.StringNullableFilter<"Bot"> | string | null
+  compactArtPrompt?: Prisma.StringNullableFilter<"Bot"> | string | null
   imagePath?: Prisma.StringNullableFilter<"Bot"> | string | null
   icon?: Prisma.StringNullableFilter<"Bot"> | string | null
   allowReviews?: Prisma.BoolFilter<"Bot"> | boolean
@@ -1934,6 +1963,7 @@ export type BotCreateWithoutChatsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -1988,6 +2018,7 @@ export type BotUncheckedCreateWithoutChatsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2051,6 +2082,7 @@ export type BotUpdateWithoutChatsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2105,6 +2137,7 @@ export type BotUncheckedUpdateWithoutChatsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2152,6 +2185,7 @@ export type BotCreateWithoutNarratedDreamsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2206,6 +2240,7 @@ export type BotUncheckedCreateWithoutNarratedDreamsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2258,6 +2293,7 @@ export type BotCreateWithoutDreamsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2312,6 +2348,7 @@ export type BotUncheckedCreateWithoutDreamsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2375,6 +2412,7 @@ export type BotUpdateWithoutNarratedDreamsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2429,6 +2467,7 @@ export type BotUncheckedUpdateWithoutNarratedDreamsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2492,6 +2531,7 @@ export type BotCreateWithoutManagedProjectsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2546,6 +2586,7 @@ export type BotUncheckedCreateWithoutManagedProjectsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2609,6 +2650,7 @@ export type BotUpdateWithoutManagedProjectsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2663,6 +2705,7 @@ export type BotUncheckedUpdateWithoutManagedProjectsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2710,6 +2753,7 @@ export type BotCreateWithoutExpressionMediaInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2764,6 +2808,7 @@ export type BotUncheckedCreateWithoutExpressionMediaInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2827,6 +2872,7 @@ export type BotUpdateWithoutExpressionMediaInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2881,6 +2927,7 @@ export type BotUncheckedUpdateWithoutExpressionMediaInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2928,6 +2975,7 @@ export type BotCreateWithoutExpressionTransitionInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -2982,6 +3030,7 @@ export type BotUncheckedCreateWithoutExpressionTransitionInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -3045,6 +3094,7 @@ export type BotUpdateWithoutExpressionTransitionInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3099,6 +3149,7 @@ export type BotUncheckedUpdateWithoutExpressionTransitionInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3146,6 +3197,7 @@ export type BotCreateWithoutNarratorThreadsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -3200,6 +3252,7 @@ export type BotUncheckedCreateWithoutNarratorThreadsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -3263,6 +3316,7 @@ export type BotUpdateWithoutNarratorThreadsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3317,6 +3371,7 @@ export type BotUncheckedUpdateWithoutNarratorThreadsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3364,6 +3419,7 @@ export type BotCreateWithoutPromptsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -3418,6 +3474,7 @@ export type BotUncheckedCreateWithoutPromptsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -3481,6 +3538,7 @@ export type BotUpdateWithoutPromptsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3535,6 +3593,7 @@ export type BotUncheckedUpdateWithoutPromptsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3582,6 +3641,7 @@ export type BotCreateWithoutReactionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -3636,6 +3696,7 @@ export type BotUncheckedCreateWithoutReactionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -3688,6 +3749,7 @@ export type BotCreateWithoutAuthoredReactionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -3742,6 +3804,7 @@ export type BotUncheckedCreateWithoutAuthoredReactionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -3805,6 +3868,7 @@ export type BotUpdateWithoutReactionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3859,6 +3923,7 @@ export type BotUncheckedUpdateWithoutReactionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3917,6 +3982,7 @@ export type BotUpdateWithoutAuthoredReactionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3971,6 +4037,7 @@ export type BotUncheckedUpdateWithoutAuthoredReactionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4018,6 +4085,7 @@ export type BotCreateWithoutServerInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4071,6 +4139,7 @@ export type BotUncheckedCreateWithoutServerInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4145,6 +4214,7 @@ export type BotCreateWithoutUserInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4198,6 +4268,7 @@ export type BotUncheckedCreateWithoutUserInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4272,6 +4343,7 @@ export type BotCreateWithoutChallengeSubmissionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4326,6 +4398,7 @@ export type BotUncheckedCreateWithoutChallengeSubmissionsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4389,6 +4462,7 @@ export type BotUpdateWithoutChallengeSubmissionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4443,6 +4517,7 @@ export type BotUncheckedUpdateWithoutChallengeSubmissionsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4490,6 +4565,7 @@ export type BotCreateWithoutLifeRunsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4544,6 +4620,7 @@ export type BotUncheckedCreateWithoutLifeRunsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4607,6 +4684,7 @@ export type BotUpdateWithoutLifeRunsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4661,6 +4739,7 @@ export type BotUncheckedUpdateWithoutLifeRunsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4708,6 +4787,7 @@ export type BotCreateWithoutAgentCredentialsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4762,6 +4842,7 @@ export type BotUncheckedCreateWithoutAgentCredentialsInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4825,6 +4906,7 @@ export type BotUpdateWithoutAgentCredentialsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4879,6 +4961,7 @@ export type BotUncheckedUpdateWithoutAgentCredentialsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4929,6 +5012,7 @@ export type BotCreateManyArtImageInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -4963,6 +5047,7 @@ export type BotUpdateWithoutArtImageInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5016,6 +5101,7 @@ export type BotUncheckedUpdateWithoutArtImageInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5067,6 +5153,7 @@ export type BotUncheckedUpdateManyWithoutArtImageInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5101,6 +5188,7 @@ export type BotUpdateWithoutDreamsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5155,6 +5243,7 @@ export type BotUncheckedUpdateWithoutDreamsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5206,6 +5295,7 @@ export type BotUncheckedUpdateManyWithoutDreamsInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5243,6 +5333,7 @@ export type BotCreateManyServerInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -5277,6 +5368,7 @@ export type BotUpdateWithoutServerInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5330,6 +5422,7 @@ export type BotUncheckedUpdateWithoutServerInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5381,6 +5474,7 @@ export type BotUncheckedUpdateManyWithoutServerInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5418,6 +5512,7 @@ export type BotCreateManyUserInput = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: string | null
+  compactArtPrompt?: string | null
   imagePath?: string | null
   icon?: string | null
   allowReviews?: boolean
@@ -5452,6 +5547,7 @@ export type BotUpdateWithoutUserInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5505,6 +5601,7 @@ export type BotUncheckedUpdateWithoutUserInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5556,6 +5653,7 @@ export type BotUncheckedUpdateManyWithoutUserInput = {
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  compactArtPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allowReviews?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5742,6 +5840,7 @@ export type BotSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   isMature?: boolean
   isActive?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   imagePath?: boolean
   icon?: boolean
   allowReviews?: boolean
@@ -5800,6 +5899,7 @@ export type BotSelectScalar = {
   isMature?: boolean
   isActive?: boolean
   artPrompt?: boolean
+  compactArtPrompt?: boolean
   imagePath?: boolean
   icon?: boolean
   allowReviews?: boolean
@@ -5809,7 +5909,7 @@ export type BotSelectScalar = {
   chatBorderImage?: boolean
 }
 
-export type BotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "BotType" | "name" | "subtitle" | "description" | "avatarImage" | "botIntro" | "userIntro" | "prompt" | "trainingPath" | "theme" | "personality" | "modules" | "sampleResponse" | "tagline" | "isPublic" | "underConstruction" | "canDelete" | "userId" | "designer" | "serverId" | "serverName" | "artImageId" | "isMature" | "isActive" | "artPrompt" | "imagePath" | "icon" | "allowReviews" | "forgeIntro" | "narrativeVoice" | "slug" | "chatBorderImage", ExtArgs["result"]["bot"]>
+export type BotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "BotType" | "name" | "subtitle" | "description" | "avatarImage" | "botIntro" | "userIntro" | "prompt" | "trainingPath" | "theme" | "personality" | "modules" | "sampleResponse" | "tagline" | "isPublic" | "underConstruction" | "canDelete" | "userId" | "designer" | "serverId" | "serverName" | "artImageId" | "isMature" | "isActive" | "artPrompt" | "compactArtPrompt" | "imagePath" | "icon" | "allowReviews" | "forgeIntro" | "narrativeVoice" | "slug" | "chatBorderImage", ExtArgs["result"]["bot"]>
 export type BotInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ArtImage?: boolean | Prisma.Bot$ArtImageArgs<ExtArgs>
   Server?: boolean | Prisma.Bot$ServerArgs<ExtArgs>
@@ -5881,6 +5981,7 @@ export type $BotPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     isMature: boolean
     isActive: boolean
     artPrompt: string | null
+    compactArtPrompt: string | null
     imagePath: string | null
     icon: string | null
     allowReviews: boolean
@@ -6302,6 +6403,7 @@ export interface BotFieldRefs {
   readonly isMature: Prisma.FieldRef<"Bot", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"Bot", 'Boolean'>
   readonly artPrompt: Prisma.FieldRef<"Bot", 'String'>
+  readonly compactArtPrompt: Prisma.FieldRef<"Bot", 'String'>
   readonly imagePath: Prisma.FieldRef<"Bot", 'String'>
   readonly icon: Prisma.FieldRef<"Bot", 'String'>
   readonly allowReviews: Prisma.FieldRef<"Bot", 'Boolean'>

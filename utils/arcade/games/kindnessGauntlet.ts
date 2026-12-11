@@ -151,6 +151,8 @@ import {
   WING_LOOPS,
 } from '../kindnessGauntlet/music'
 import type { MusicLoop } from '../sound'
+import { arcadeArt, drawPainted, paintedPlate } from '../paintedArt'
+import { drawSpriteOrPainted } from '../paintedSpriteBox'
 import {
   CREDITS,
   ENDING_LINES,
@@ -843,6 +845,27 @@ const GOLD_PALETTE = {
   g: RAMPS.gold[3],
   o: RAMPS.gold[2],
   O: RAMPS.gold[1],
+}
+
+/**
+ * Painted art (kr-arcade t-192): the first two wings' floors, the four bots, the glitch, its
+ * cabinet generator and the door key. Each is drawn over its code-drawn sprite's box and falls
+ * back to that sprite until the image has loaded (and always when headless).
+ */
+const PAINTED = {
+  floors: [
+    arcadeArt('kindness-gauntlet', 'floor-vault'),
+    arcadeArt('kindness-gauntlet', 'floor-tapes'),
+  ] as (string | undefined)[],
+  bots: {
+    hugs: arcadeArt('kindness-gauntlet', 'bot-hugs'),
+    fix: arcadeArt('kindness-gauntlet', 'bot-fix'),
+    sage: arcadeArt('kindness-gauntlet', 'bot-sage'),
+    zip: arcadeArt('kindness-gauntlet', 'bot-zip'),
+  } as Record<string, string>,
+  glitch: arcadeArt('kindness-gauntlet', 'glitch'),
+  generator: arcadeArt('kindness-gauntlet', 'generator'),
+  key: arcadeArt('kindness-gauntlet', 'key'),
 }
 
 const KEY_SPRITE = pixelSprite(
@@ -4728,6 +4751,7 @@ class KindnessGauntlet implements ArcadeGameInstance {
         paintFloor(k, this.walls, this.level, 0, 0, MW - 1, MH - 1, tileset),
       () => paintFloor(g, this.walls, this.level, x0, y0, x1, y1, tileset),
     )
+    this.renderFloorArt(g, x0, y0, x1, y1)
     this.renderTricks(g, x0, y0, x1, y1)
     this.renderFog(g, x0, y0, x1, y1)
     this.renderLeds(g, x0, y0, x1, y1)
@@ -4772,6 +4796,46 @@ class KindnessGauntlet implements ArcadeGameInstance {
   }
 
   /** The floor plan's cache key: its rack layout (doors count as floor) and its theme. */
+  /**
+   * The wing's painted floor over the floor tiles on screen (racks stay code-drawn), laid once
+   * across the whole floor so it scrolls with it, then the racks' contact shadows again.
+   */
+  private renderFloorArt(
+    g: CanvasRenderingContext2D,
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+  ) {
+    const src = PAINTED.floors[this.wing]
+    if (!src || !paintedPlate(src)) return
+    const rack = (tx: number, ty: number) => rackAt(this.walls, tx, ty)
+    g.save()
+    g.beginPath()
+    for (let ty = y0; ty <= y1; ty++)
+      for (let tx = x0; tx <= x1; tx++)
+        if (!rack(tx, ty)) g.rect(tx * T, ty * T, T, T)
+    g.clip()
+    drawPainted(g, src, 0, 0, MW * T, MH * T, () => {}, { fit: 'cover' })
+    g.restore()
+    for (let ty = y0; ty <= y1; ty++) {
+      for (let tx = x0; tx <= x1; tx++) {
+        if (rack(tx, ty)) continue
+        if (rack(tx, ty - 1))
+          AO_BANDS.forEach((band, i) => {
+            g.fillStyle = band
+            g.fillRect(tx * T, ty * T + i, T, 1)
+          })
+        if (rack(tx - 1, ty)) {
+          g.fillStyle = AO_BANDS[0]!
+          g.fillRect(tx * T, ty * T, 1, T)
+          g.fillStyle = AO_BANDS[2]!
+          g.fillRect(tx * T + 1, ty * T, 1, T)
+        }
+      }
+    }
+  }
+
   private floorKey(): string {
     let h = 2166136261
     for (let i = 0; i < this.walls.length; i++)
@@ -5189,7 +5253,9 @@ class KindnessGauntlet implements ArcadeGameInstance {
     } else if (item.kind === 'key') {
       glow(g, x, y, 10 + Math.sin(this.tick / 7) * 2, RAMPS.gold[3], 0.45)
       dropShadow(g, x, y + 5, 5, 1.5, 0.4)
-      drawSprite(g, KEY_SPRITE, x, y - 1 + bob)
+      drawSpriteOrPainted(g, PAINTED.key, KEY_SPRITE, x, y - 1 + bob, {
+        grow: 1.4,
+      })
       const glint = this.tick % 50
       if (glint < 8) {
         const gx = Math.round(x - 4 + glint)
@@ -5249,7 +5315,11 @@ class KindnessGauntlet implements ArcadeGameInstance {
     const hot = TIER_COLOURS[gen.tier - 1]!
     glow(g, x, y, 16 + throb * 4, GLITCH_PALETTE.b, 0.2 + 0.3 * due * throb)
     dropShadow(g, x, y + 8, 8, 2, 0.45)
-    drawSprite(g, gen.flash > 0 ? art.flash : art.sprite, x, y)
+    const flat = () =>
+      drawSprite(g, gen.flash > 0 ? art.flash : art.sprite, x, y)
+    if (gen.flash <= 0 && look === 'cabinet')
+      drawSpriteOrPainted(g, PAINTED.generator, art.sprite, x, y, { grow: 1.2 })
+    else flat()
     if (gen.flash <= 0 && look === 'cabinet') {
       for (let i = 0; i < 6; i++) {
         g.fillStyle =
@@ -5404,7 +5474,11 @@ class KindnessGauntlet implements ArcadeGameInstance {
       g.globalCompositeOperation = 'lighter'
       drawSprite(g, GLITCH_GHOSTS[frame]!, x - shift * 2, y, { alpha: 0.45 })
       g.restore()
-      drawSprite(g, frames[frame]!, x + shift, y)
+      if (gl.flash > 0) drawSprite(g, frames[frame]!, x + shift, y)
+      else
+        drawSpriteOrPainted(g, PAINTED.glitch, frames[frame]!, x + shift, y, {
+          grow: 1.3,
+        })
       return
     }
     if (gl.kind === 'mimic') {
@@ -5699,9 +5773,16 @@ class KindnessGauntlet implements ArcadeGameInstance {
       const wrench = () =>
         drawSprite(g, WRENCH_SPRITE, x + fx * 8, y + 1 + fy * 7)
       if (fy < 0) wrench()
-      this.drawBot(g, hero.cls, x, y, hero.facing, step as 0 | 1)
+      const painted = this.drawBot(
+        g,
+        hero.cls,
+        x,
+        y,
+        hero.facing,
+        step as 0 | 1,
+      )
       if (fy >= 0) wrench()
-      if (hero.cls === 'sage') {
+      if (hero.cls === 'sage' && !painted) {
         // Sage's antenna tip glows, pink then gold.
         const pink = Math.floor(this.tick / 10) % 2 === 1
         const colour = pink ? RAMPS.pink[3] : RAMPS.gold[4]
@@ -5719,7 +5800,10 @@ class KindnessGauntlet implements ArcadeGameInstance {
     }
   }
 
-  /** A bot sprite for a facing (of eight) and walk step, its body centred on (x, y). */
+  /**
+   * A bot sprite for a facing (of eight) and walk step, its body centred on (x, y): the painted
+   * bot (one pose, mirrored to face left) once loaded. Returns true when it was painted.
+   */
   private drawBot(
     g: CanvasRenderingContext2D,
     cls: BotClass,
@@ -5729,14 +5813,16 @@ class KindnessGauntlet implements ArcadeGameInstance {
     step: 0 | 1,
     scale = 1,
     alpha?: number,
-  ) {
+  ): boolean {
     const view: View = facing === 0 ? 'up' : facing === 4 ? 'down' : 'side'
-    drawSprite(g, BOT_SPRITES[cls][view][step], x, y + 8 * scale, {
-      anchor: 'feet',
-      flipX: FACE_X[facing]! < 0,
-      scale,
-      alpha,
-    })
+    return drawSpriteOrPainted(
+      g,
+      PAINTED.bots[cls]!,
+      BOT_SPRITES[cls][view][step],
+      x,
+      y + 8 * scale,
+      { anchor: 'feet', flipX: FACE_X[facing]! < 0, scale, alpha, grow: 1.3 },
+    )
   }
 
   /** A clinging glitch zaps the bot it's draining: a flickering arc between them. */

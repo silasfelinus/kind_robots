@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import {
+  SF_LEGACY_ENDING_ART,
+  SF_LEGACY_ENDING_TEXT,
+} from '../superfamous/legacyRun'
+import {
   SF_LEGACY_TEAM,
   sfLegacyTeamText,
   sfClaimLegacyTeamReward,
@@ -52,6 +56,7 @@ import {
 import {
   parseSfSettings,
   SF_DEFAULT_SETTINGS,
+  SF_SKINS,
   SF_MENU,
   SF_PLANS,
   SF_SOUND_PLAN,
@@ -325,6 +330,7 @@ assert.deepEqual(
       textSize: 'huge',
       reducedMotion: true,
       highContrast: 'yes',
+      skin: 'invalid',
     }),
   ),
   {
@@ -333,7 +339,18 @@ assert.deepEqual(
     textSize: 'medium',
     reducedMotion: true,
     highContrast: false,
+    skin: 'marquee',
   },
+)
+for (const skin of SF_SKINS)
+  assert.equal(parseSfSettings(JSON.stringify({ skin })).skin, skin)
+assert.equal(new Set(Object.values(SF_LEGACY_ENDING_ART)).size, 4)
+assert.ok(Object.values(SF_LEGACY_ENDING_ART).every(Boolean))
+assert.equal(new Set(Object.values(SF_LEGACY_ENDING_TEXT)).size, 4)
+assert.ok(
+  fromRoot('components/superfamous/superfamous-city-versus.vue').includes(
+    'superfamous-legacy-ending-art',
+  ),
 )
 
 const signature = SF_NPC_DECK[0]!.signature

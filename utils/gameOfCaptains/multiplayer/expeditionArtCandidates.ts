@@ -31,6 +31,7 @@ export const EXPEDITION_CANDIDATE_JOBS: Readonly<Record<string, number>> = {
   'multiplayer/planets/the-twelve-hour-apology': 82188,
   'multiplayer/planets/the-missing-note-committee': 82189,
   'multiplayer/planets/the-interstellar-costume-inspector': 82190,
+  'multiplayer/planets/the-gravity-refund-office': 82256,
 }
 
 export type ExpeditionCandidate = {

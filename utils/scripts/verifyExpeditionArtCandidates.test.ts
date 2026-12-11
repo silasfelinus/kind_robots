@@ -30,22 +30,22 @@ for (const key of delivered)
     ),
     key,
   )
-assert.equal(new Set(Object.values(EXPEDITION_CANDIDATE_JOBS)).size, 29)
-// Nine Grand Tour planets have their own painting, distinct from the shared
-// Classic Solo reveal plates; the gravity refund office awaits its reroll.
+assert.equal(new Set(Object.values(EXPEDITION_CANDIDATE_JOBS)).size, 30)
+// All ten classic Grand Tour planets have their own painting, distinct from
+// each other and from the shared Classic Solo reveal plates.
 const planetCards = EXPEDITION_CARD_FACES.filter(
   (card) =>
     card.art.kind === 'existing-slot' &&
     card.art.key.startsWith('multiplayer/planets/'),
 )
-assert.equal(planetCards.length, 9)
+assert.equal(planetCards.length, 10)
 assert.equal(
   new Set(
     planetCards.map((card) =>
       card.art.kind === 'existing-slot' ? card.art.artImageId : 0,
     ),
   ).size,
-  9,
+  10,
 )
 const rows = expeditionCandidateInventory(
   [

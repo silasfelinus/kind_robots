@@ -10,7 +10,6 @@ import {
   INK,
   RAMPS,
   bevel,
-  drawSprite,
   dropShadow,
   glow,
   pixelSprite,
@@ -18,6 +17,8 @@ import {
   shadedOrb,
 } from '../snes'
 import { drawSunflower } from './art'
+import { drawPaintedSprite } from '../paintedFit'
+import { PAINTED_ACORN, PAINTED_CROW } from './painted'
 import { LIGHT, darkAt, fireflyAt, sporeSwell } from './cavern'
 import type { CrystalSpec, LanternSpec, LightSource, SporeSpec } from './cavern'
 import type { Growth } from './gardens'
@@ -247,7 +248,7 @@ export function drawAcorn(
 ) {
   const y = a.y + Math.sin(tick / 15) * 2
   glow(g, a.x, y, 12, RAMPS.gold[3], 0.35 + 0.15 * Math.sin(tick / 8))
-  drawSprite(g, ACORN, a.x, y)
+  drawPaintedSprite(g, PAINTED_ACORN, ACORN, a.x, y, { grow: 1.2 })
 }
 
 /** A windmill: tower to the ground, sails turning, a creak-light at the top. */
@@ -362,7 +363,11 @@ export function drawCrow(
   }
   const frame =
     CROW_FRAMES[Math.floor(tick / (c.state === 'dive' ? 3 : 7)) % 2]!
-  drawSprite(g, frame, c.x, c.y, { flipX: c.vx < 0 })
+  // The painted crow has one wing pose for both flap frames.
+  drawPaintedSprite(g, PAINTED_CROW, frame, c.x, c.y, {
+    flipX: c.vx < 0,
+    grow: 1.15,
+  })
 }
 
 /** A waterfall: white water streaming down a column, spray at its foot. */

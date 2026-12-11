@@ -16,6 +16,8 @@ import {
   shadedOrb,
 } from '../snes'
 import type { Boss } from './bosses'
+import { drawPaintedBox } from '../paintedFit'
+import { PAINTED_SCARECROW } from './painted'
 import {
   GALE_MILL,
   GaleMill,
@@ -77,52 +79,71 @@ function drawScarecrow(
     g.fillStyle = RAMPS.gold[3]
     for (let k = -2; k <= 2; k++) g.fillRect(hx + k * 3 - 1, hy + 2, 2, 4)
   })
+  // The painted scarecrow (kr-arcade t-192): hat to coat hem over the post and the code-drawn arms
+  // that reach for the landing pads; his eyes still glow harder each phase.
+  const hy0 = sy - 26
+  const eye0 = [RAMPS.gold[3], RAMPS.gold[4], '#ffffff'][Math.min(2, b.phase)]!
+  const painted = drawPaintedBox(
+    g,
+    PAINTED_SCARECROW,
+    x - SCARECROW.shoulder - 18,
+    hy0 - 24,
+    (SCARECROW.shoulder + 18) * 2,
+    sy + 50 - (hy0 - 24),
+    () => {},
+  )
+  if (painted) {
+    glow(g, x - 6, hy0 - 2, 6, eye0, 0.35 + 0.15 * b.phase)
+    glow(g, x + 6, hy0 - 2, 6, eye0, 0.35 + 0.15 * b.phase)
+  }
   // The coat: a patched trapezoid, buttons.
-  g.fillStyle = INK
-  g.beginPath()
-  g.moveTo(x - SCARECROW.shoulder - 3, sy - 6)
-  g.lineTo(x + SCARECROW.shoulder + 3, sy - 6)
-  g.lineTo(x + 18, sy + 50)
-  g.lineTo(x - 18, sy + 50)
-  g.closePath()
-  g.fill()
-  g.fillStyle = RAMPS.leaf[1]
-  g.beginPath()
-  g.moveTo(x - SCARECROW.shoulder, sy - 4)
-  g.lineTo(x + SCARECROW.shoulder, sy - 4)
-  g.lineTo(x + 16, sy + 48)
-  g.lineTo(x - 16, sy + 48)
-  g.closePath()
-  g.fill()
-  g.fillStyle = RAMPS.rust[3]
-  g.fillRect(x - 12, sy + 14, 8, 8)
-  g.fillStyle = RAMPS.sky[3]
-  g.fillRect(x + 4, sy + 26, 7, 7)
-  g.fillStyle = RAMPS.gold[4]
-  for (let k = 0; k < 3; k++) g.fillRect(x - 1, sy + 4 + k * 12, 3, 3)
-  // The head: a pumpkin-bot with a straw hat, eyes glowing harder each phase.
-  const hy = sy - 26
-  shadedOrb(g, x, hy, SCARECROW.head, RAMPS.rust)
-  const eye = [RAMPS.gold[3], RAMPS.gold[4], '#ffffff'][Math.min(2, b.phase)]!
-  glow(g, x - 6, hy - 2, 6, eye, 0.5)
-  glow(g, x + 6, hy - 2, 6, eye, 0.5)
-  g.fillStyle = INK
-  g.fillRect(x - 9, hy - 5, 6, 5)
-  g.fillRect(x + 3, hy - 5, 6, 5)
-  g.fillStyle = eye
-  g.fillRect(x - 8, hy - 4, 4, 3)
-  g.fillRect(x + 4, hy - 4, 4, 3)
-  g.fillStyle = INK
-  for (let k = -2; k <= 2; k++)
-    g.fillRect(x + k * 3 - 1, hy + 6 + (k % 2 ? 1 : 0), 2, 2)
-  g.fillStyle = INK
-  g.fillRect(x - 22, hy - 15, 44, 5)
-  g.fillRect(x - 11, hy - 24, 22, 11)
-  g.fillStyle = RAMPS.gold[2]
-  g.fillRect(x - 21, hy - 14, 42, 3)
-  g.fillRect(x - 10, hy - 23, 20, 9)
-  g.fillStyle = RAMPS.ember[2]
-  g.fillRect(x - 10, hy - 16, 20, 2)
+  if (!painted) {
+    g.fillStyle = INK
+    g.beginPath()
+    g.moveTo(x - SCARECROW.shoulder - 3, sy - 6)
+    g.lineTo(x + SCARECROW.shoulder + 3, sy - 6)
+    g.lineTo(x + 18, sy + 50)
+    g.lineTo(x - 18, sy + 50)
+    g.closePath()
+    g.fill()
+    g.fillStyle = RAMPS.leaf[1]
+    g.beginPath()
+    g.moveTo(x - SCARECROW.shoulder, sy - 4)
+    g.lineTo(x + SCARECROW.shoulder, sy - 4)
+    g.lineTo(x + 16, sy + 48)
+    g.lineTo(x - 16, sy + 48)
+    g.closePath()
+    g.fill()
+    g.fillStyle = RAMPS.rust[3]
+    g.fillRect(x - 12, sy + 14, 8, 8)
+    g.fillStyle = RAMPS.sky[3]
+    g.fillRect(x + 4, sy + 26, 7, 7)
+    g.fillStyle = RAMPS.gold[4]
+    for (let k = 0; k < 3; k++) g.fillRect(x - 1, sy + 4 + k * 12, 3, 3)
+    // The head: a pumpkin-bot with a straw hat, eyes glowing harder each phase.
+    const hy = sy - 26
+    shadedOrb(g, x, hy, SCARECROW.head, RAMPS.rust)
+    const eye = [RAMPS.gold[3], RAMPS.gold[4], '#ffffff'][Math.min(2, b.phase)]!
+    glow(g, x - 6, hy - 2, 6, eye, 0.5)
+    glow(g, x + 6, hy - 2, 6, eye, 0.5)
+    g.fillStyle = INK
+    g.fillRect(x - 9, hy - 5, 6, 5)
+    g.fillRect(x + 3, hy - 5, 6, 5)
+    g.fillStyle = eye
+    g.fillRect(x - 8, hy - 4, 4, 3)
+    g.fillRect(x + 4, hy - 4, 4, 3)
+    g.fillStyle = INK
+    for (let k = -2; k <= 2; k++)
+      g.fillRect(x + k * 3 - 1, hy + 6 + (k % 2 ? 1 : 0), 2, 2)
+    g.fillStyle = INK
+    g.fillRect(x - 22, hy - 15, 44, 5)
+    g.fillRect(x - 11, hy - 24, 22, 11)
+    g.fillStyle = RAMPS.gold[2]
+    g.fillRect(x - 21, hy - 14, 42, 3)
+    g.fillRect(x - 10, hy - 23, 20, 9)
+    g.fillStyle = RAMPS.ember[2]
+    g.fillRect(x - 10, hy - 16, 20, 2)
+  }
   // Crows sitting on his hands (the last phase).
   b.pads.forEach((p) => {
     if (!p.blocked) return

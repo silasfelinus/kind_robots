@@ -106,6 +106,7 @@ let firstSwing = false
 let secondSwing = false
 let observedRewind = false
 let previousRewinds = 0
+let rollerMoved = false
 for (let i = 0; i < 18000 && arena.mode !== 'over'; i++) {
   arena.update(pilot.pilotInput())
   const boss = arena.boss
@@ -116,6 +117,14 @@ for (let i = 0; i < 18000 && arena.mode !== 'over'; i++) {
     assert.equal(arena.duchessChimes, 4)
     firstSwing = true
   }
+  if (boss.hp === 2 && boss.state === 'tell' && arena.duchessChimes < 3)
+    rollerMoved ||= arena.foes.some(
+      (foe) =>
+        foe.kind === 'rivet-roller' &&
+        foe.homeX > (stage.gate! + 3) * TILE &&
+        foe.state !== 'gone' &&
+        Math.abs(foe.x - foe.homeX) > 1,
+    )
   if (arena.duchessRewinds > previousRewinds) {
     assert.equal(boss.hp, 2)
     assert.equal(boss.state, 'tell')
@@ -139,6 +148,7 @@ for (let i = 0; i < 18000 && arena.mode !== 'over'; i++) {
 }
 assert.ok(firstSwing, 'the first swing follows the warnings')
 assert.deepEqual([...firstChimes], [0, 1, 2, 3])
+assert.ok(rollerMoved, 'a live clockwork roller moves before the rewind')
 assert.ok(observedRewind, 'earned phase two rewinds its arena rollers')
 assert.ok(secondSwing, 'the second phase keeps its fourth-chime swing')
 console.log('Tick-Tock Duchess: four counted chimes and phase-two rewind')

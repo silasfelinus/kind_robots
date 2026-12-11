@@ -9640,44 +9640,44 @@ export class PlumberRun implements ArcadeGameInstance {
     )
   }
 
-  /** Her second phase winds two arena clockwork rollers back to their marks.
-   * Rewind living rollers only, so defeating one cannot farm repeated rewards.
-   */
+  /** Introduce two clockwork rollers when the second phase begins. */
+  private seedDuchessFoes(boss: Boss) {
+    if (this.duchessClockwork.length) return
+    const gate = this.stage.gate!
+    for (const col of [gate + 12, gate + 25]) {
+      const x = (col + 0.5) * TILE
+      const foe: Foe = {
+        kind: 'rivet-roller',
+        x,
+        y: boss.floor,
+        vx: 0,
+        vy: 0,
+        dir: col < gate + 20 ? 1 : -1,
+        state: 'idle',
+        timer: 0,
+        fade: 0,
+        flipped: false,
+        homeX: x,
+        homeY: boss.floor,
+        carry: 0,
+        pad: null,
+      }
+      this.foes.push(foe)
+      this.duchessClockwork.push(foe)
+    }
+  }
+
+  /** Rewind living rollers only, so defeating one cannot farm rewards. */
   private rewindDuchessFoes(boss: Boss) {
-    if (!this.duchessClockwork.length) {
-      const gate = this.stage.gate!
-      for (const col of [gate + 12, gate + 25]) {
-        const x = (col + 0.5) * TILE
-        const foe: Foe = {
-          kind: 'rivet-roller',
-          x,
-          y: boss.floor,
-          vx: 0,
-          vy: 0,
-          dir: col < gate + 20 ? 1 : -1,
-          state: 'idle',
-          timer: 0,
-          fade: 0,
-          flipped: false,
-          homeX: x,
-          homeY: boss.floor,
-          carry: 0,
-          pad: null,
-        }
-        this.foes.push(foe)
-        this.duchessClockwork.push(foe)
-      }
-    } else {
-      for (const foe of this.duchessClockwork) {
-        if (foe === this.heldRoller || foe.fade || foe.state === 'gone')
-          continue
-        foe.x = foe.homeX
-        foe.y = foe.homeY
-        foe.vx = foe.vy = 0
-        foe.dir = foe.homeX < boss.home ? 1 : -1
-        foe.state = 'idle'
-        foe.timer = 0
-      }
+    for (const foe of this.duchessClockwork) {
+      if (foe === this.heldRoller || foe.fade || foe.state === 'gone')
+        continue
+      foe.x = foe.homeX
+      foe.y = foe.homeY
+      foe.vx = foe.vy = 0
+      foe.dir = foe.homeX < boss.home ? 1 : -1
+      foe.state = 'idle'
+      foe.timer = 0
     }
     this.duchessRewinds++
     this.sound.play('extra')
@@ -9726,7 +9726,10 @@ export class PlumberRun implements ArcadeGameInstance {
         if (boss.timer <= 0) {
           boss.state = 'tell'
           boss.timer = boss.kind === 'chime' ? 80 : 60
-          if (this.duchessArena) this.duchessChimes = 0
+          if (this.duchessArena) {
+            this.duchessChimes = 0
+            if (boss.hp === 2) this.seedDuchessFoes(boss)
+          }
           if (boss.kind === 'flange' || this.captainArena)
             this.sound.play('warn')
           if (this.baronArena) this.baronTell(boss)

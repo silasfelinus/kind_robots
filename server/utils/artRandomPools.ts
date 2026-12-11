@@ -312,9 +312,10 @@ async function loadObjectPool(
     options.showMature,
   )
   const maturity = randomizerMaturityWhere(options)
-  const fixedFilter = fixedId === undefined
-    ? {}
-    : { id: fixedId, isPublic: true, isMature: false }
+  const fixedFilter =
+    fixedId === undefined
+      ? {}
+      : { id: fixedId, isPublic: true, isMature: false }
 
   let rows: Array<{
     id: number

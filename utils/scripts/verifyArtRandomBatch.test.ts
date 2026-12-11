@@ -410,10 +410,7 @@ assert.ok(poolSource.includes('facet.compactArtPrompt'))
 assert.ok(poolSource.includes('loadObjectPool(fixed.type, options, fixed.id)'))
 assert.ok(poolSource.includes('id: fixedId, isPublic: true, isMature: false'))
 assert.ok(poolSource.includes('Selected catalog reference is unavailable.'))
-assert.equal(
-  poolSource.split('...fixedFilter, isActive: true').length - 1,
-  6,
-)
+assert.equal(poolSource.split('...fixedFilter, isActive: true').length - 1, 6)
 assert.ok(
   poolSource.includes(
     "facetTaxonomiesForKey(entry.key, entry.kind === 'facet')",

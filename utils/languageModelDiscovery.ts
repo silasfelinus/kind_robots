@@ -8,6 +8,11 @@ export const LANGUAGE_MODEL_REPOSITORIES = [
   { repo: 'Qwen/Qwen3-8B-GGUF', label: 'Qwen3 8B' },
 ] as const
 
+export const REVIEWED_OLLAMA_TAGS = [
+  { tag: 'qwen3:4b', label: 'Qwen3 4B' },
+  { tag: 'qwen3:8b', label: 'Qwen3 8B' },
+] as const
+
 export function languageModelRepository(value: unknown): string {
   const entry = LANGUAGE_MODEL_REPOSITORIES.find((item) => item.repo === value)
   if (!entry) throw new Error('Select a supported language model repository.')

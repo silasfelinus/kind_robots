@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { performFetch } from '@/stores/utils'
-import { LANGUAGE_MODEL_REPOSITORIES } from '~/utils/languageModelDiscovery'
+import {
+  LANGUAGE_MODEL_REPOSITORIES,
+  REVIEWED_OLLAMA_TAGS,
+} from '~/utils/languageModelDiscovery'
 import {
   parseLanguageModelManifest,
   type LanguageModelManifest,
@@ -21,7 +24,8 @@ const busy = ref(false)
 const error = ref('')
 const notice = ref('')
 const loaded = ref(false)
-const engine = ref<'gguf' | 'ollama'>('gguf')
+const engine = ref<'gguf' | 'ollama' | 'manual'>('gguf')
+const reviewedTag = ref<string>(REVIEWED_OLLAMA_TAGS[0].tag)
 const tag = ref('')
 const digest = ref('')
 const sizeBytes = ref<number | null>(null)
@@ -51,7 +55,11 @@ async function discover() {
   notice.value = ''
   cards.value = []
   try {
-    const query = new URLSearchParams({ repo: repo.value })
+    const query = new URLSearchParams(
+      engine.value === 'ollama'
+        ? { tag: reviewedTag.value }
+        : { repo: repo.value },
+    )
     const response = await performFetch<{ cards: Card[] }>(
       `/api/lora/language-models?${query.toString()}`,
       {},
@@ -68,6 +76,12 @@ async function discover() {
   } finally {
     loading.value = false
   }
+}
+
+function changeEngine(value: 'gguf' | 'ollama' | 'manual') {
+  engine.value = value
+  changeRepo()
+  confirmed.value = false
 }
 
 function changeRepo() {
@@ -152,14 +166,14 @@ const statusLabel: Record<Card['status'], string> = {
       </NuxtLink>
     </header>
 
-    <div class="flex shrink-0 gap-2">
+    <div class="flex shrink-0 flex-wrap gap-2">
       <button
         type="button"
         class="btn btn-sm"
         :class="engine === 'gguf' ? 'btn-primary' : 'btn-ghost'"
         :aria-pressed="engine === 'gguf'"
         :disabled="busy || loading"
-        @click="engine = 'gguf'"
+        @click="changeEngine('gguf')"
       >
         GGUF discovery
       </button>
@@ -169,9 +183,19 @@ const statusLabel: Record<Card['status'], string> = {
         :class="engine === 'ollama' ? 'btn-primary' : 'btn-ghost'"
         :aria-pressed="engine === 'ollama'"
         :disabled="busy || loading"
-        @click="engine = 'ollama'"
+        @click="changeEngine('ollama')"
       >
-        Ollama manifest
+        Ollama discovery
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        :class="engine === 'manual' ? 'btn-primary' : 'btn-ghost'"
+        :aria-pressed="engine === 'manual'"
+        :disabled="busy || loading"
+        @click="changeEngine('manual')"
+      >
+        Manual manifest
       </button>
     </div>
 
@@ -182,9 +206,9 @@ const statusLabel: Record<Card['status'], string> = {
       {{ notice }}
     </p>
 
-    <div v-if="engine === 'gguf'" class="flex min-h-0 flex-1 flex-col gap-2">
+    <div v-if="engine !== 'manual'" class="flex min-h-0 flex-1 flex-col gap-2">
       <div class="flex shrink-0 flex-wrap items-end gap-2">
-        <label class="flex min-w-0 flex-1 flex-col gap-1">
+        <label v-if="engine === 'gguf'" class="flex min-w-0 flex-1 flex-col gap-1">
           <span class="kr-text-dim-xs">Publisher repository</span>
           <select
             v-model="repo"
@@ -201,6 +225,23 @@ const statusLabel: Record<Card['status'], string> = {
             </option>
           </select>
         </label>
+        <label v-else class="flex min-w-0 flex-1 flex-col gap-1">
+          <span class="kr-text-dim-xs">Reviewed library tag</span>
+          <select
+            v-model="reviewedTag"
+            class="kr-select-sm"
+            :disabled="busy || loading"
+            @change="changeRepo"
+          >
+            <option
+              v-for="entry in REVIEWED_OLLAMA_TAGS"
+              :key="entry.tag"
+              :value="entry.tag"
+            >
+              {{ entry.label }} ({{ entry.tag }})
+            </option>
+          </select>
+        </label>
         <button
           type="button"
           class="btn btn-sm btn-primary"
@@ -211,15 +252,15 @@ const statusLabel: Record<Card['status'], string> = {
         </button>
       </div>
       <p class="kr-text-dim-xs">
-        Publisher-declared quantization, exact byte size, license and immutable
-        digest. Engine compatibility is tested separately.
+        Reviewed or publisher-declared quantization and license, exact byte size,
+        and full digest. Engine compatibility is tested separately.
       </p>
       <div class="kr-scroll min-h-0 flex-1 space-y-2 pr-1">
         <p v-if="!cards.length && !loading" class="kr-panel-muted-sm">
           {{
             loaded
               ? 'No supported verified metadata returned.'
-              : 'Choose a repository to see its models.'
+              : 'Choose a source to see its models.'
           }}
         </p>
         <article
@@ -278,8 +319,8 @@ const statusLabel: Record<Card['status'], string> = {
       @submit.prevent="ollamaManifest && confirmed && queue(ollamaManifest)"
     >
       <p class="kr-note kr-note-warning p-2">
-        Enter reviewed official-library metadata. Registry discovery is not
-        available here yet; do not guess a digest or use a latest tag.
+        Manual fallback for reviewed official-library metadata. Do not guess a
+        digest or use a latest tag.
       </p>
       <div
         class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2"

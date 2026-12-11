@@ -1,0 +1,118 @@
+import { createHash } from 'node:crypto'
+import { parseLanguageModelManifest } from '../../utils/languageModelManifest'
+
+type ReviewedLibraryEntry = {
+  tag: string
+  manifestPrefix: string
+  modelPrefix: string
+  licensePrefix: string
+  licenseId: string
+  quantization: string
+}
+
+// Reviewed against https://ollama.com/library/qwen3:4b and :8b,
+// including the linked model and license detail pages, 2026-12-11.
+// The publisher exposes short IDs there. They bind the review to the
+// revision; the immutable full digest is computed from the raw registry
+// response over HTTPS, never extrapolated from the short ID.
+const reviewed: readonly ReviewedLibraryEntry[] = [
+  {
+    tag: 'qwen3:4b',
+    manifestPrefix: '359d7dd4bcda',
+    modelPrefix: '3e4cb1417446',
+    licensePrefix: 'd18a5cc71b84',
+    licenseId: 'apache-2.0',
+    quantization: 'Q4_K_M',
+  },
+  {
+    tag: 'qwen3:8b',
+    manifestPrefix: '500a1f067a9f',
+    modelPrefix: 'a3de86cd1c13',
+    licensePrefix: 'd18a5cc71b84',
+    licenseId: 'apache-2.0',
+    quantization: 'Q4_K_M',
+  },
+]
+
+export function reviewedOllamaEntry(tag: unknown) {
+  const entry = reviewed.find((item) => item.tag === tag)
+  if (!entry) throw new Error('Select a reviewed official Ollama tag.')
+  return entry
+}
+
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Malformed registry manifest.')
+  }
+  return value as Record<string, unknown>
+}
+
+function descriptor(value: unknown) {
+  const row = object(value)
+  if (
+    typeof row.digest !== 'string' ||
+    !/^sha256:[a-f0-9]{64}$/.test(row.digest) ||
+    typeof row.size !== 'number' ||
+    !Number.isSafeInteger(row.size) ||
+    row.size <= 0 ||
+    row.size > 128 * 1024 ** 3 ||
+    typeof row.mediaType !== 'string' ||
+    'urls' in row
+  ) {
+    throw new Error('Invalid registry descriptor.')
+  }
+  return { digest: row.digest.slice(7), size: row.size, type: row.mediaType }
+}
+
+/** No blob or weight download. Match the reviewed revision, model and license.
+ * Ollama v0.24.0 Manifest.Size sums the config and all layer sizes.
+ */
+export function parseReviewedOllamaManifest(
+  entry: ReviewedLibraryEntry,
+  raw: Uint8Array,
+  registryDigest: string | null,
+) {
+  const digest = createHash('sha256').update(raw).digest('hex')
+  if (
+    !digest.startsWith(entry.manifestPrefix) ||
+    (registryDigest !== null && registryDigest !== 'sha256:' + digest)
+  ) {
+    throw new Error('Registry revision changed or digest mismatched; review required.')
+  }
+
+  const manifest = object(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)))
+  if (
+    manifest.schemaVersion !== 2 ||
+    manifest.mediaType !== 'application/vnd.docker.distribution.manifest.v2+json' ||
+    !Array.isArray(manifest.layers) ||
+    manifest.layers.length < 2 ||
+    manifest.layers.length > 32
+  ) {
+    throw new Error('Unsupported registry manifest format.')
+  }
+  const config = descriptor(manifest.config)
+  if (config.type !== 'application/vnd.docker.container.image.v1+json') {
+    throw new Error('Unsupported Ollama config.')
+  }
+  const layers = manifest.layers.map(descriptor)
+  const model = layers.filter((layer) => layer.type === 'application/vnd.ollama.image.model')
+  const licenses = layers.filter((layer) => layer.type === 'application/vnd.ollama.image.license')
+  if (
+    model.length !== 1 ||
+    !model[0]?.digest.startsWith(entry.modelPrefix) ||
+    licenses.length !== 1 ||
+    !licenses[0]?.digest.startsWith(entry.licensePrefix)
+  ) {
+    throw new Error('Model or license changed; review required.')
+  }
+
+  const sizeBytes = layers.reduce((sum, layer) => sum + layer.size, config.size)
+  return parseLanguageModelManifest({
+    kind: 'ollama',
+    tag: entry.tag,
+    digest,
+    sizeBytes,
+    licenseId: entry.licenseId,
+    quantization: entry.quantization,
+  })
+}

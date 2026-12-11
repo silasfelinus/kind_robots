@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { parseReviewedOllamaManifest, reviewedOllamaEntry } from '../../server/utils/ollamaRegistryDiscovery'
 import { parseLanguageModelManifest } from '../languageModelManifest'
 import { languageModelLeaseWhere, verifyLanguageModelReceipt } from '../languageModelReceipt'
 import { readFileSync } from 'node:fs'
@@ -427,5 +429,57 @@ assert.ok(languageDiscoveryRoute.includes('matchesLanguageModelResource'))
 assert.equal(languageDiscoveryRoute.includes('claimedBy'), false)
 assert.ok(resourceManager.includes('userStore.isAdmin'))
 assert.ok(resourceManager.includes('resource-language-models'))
+
+const registryPayload = {
+  schemaVersion: 2,
+  mediaType: 'application/vnd.docker.distribution.manifest.v2+json',
+  config: {
+    digest: 'sha256:' + 'c'.repeat(64),
+    mediaType: 'application/vnd.docker.container.image.v1+json',
+    size: 100,
+  },
+  layers: [
+    {
+      digest: 'sha256:' + 'a'.repeat(64),
+      mediaType: 'application/vnd.ollama.image.model',
+      size: 2500,
+    },
+    {
+      digest: 'sha256:' + 'b'.repeat(64),
+      mediaType: 'application/vnd.ollama.image.license',
+      size: 20,
+    },
+  ],
+}
+const rawRegistry = Buffer.from(JSON.stringify(registryPayload))
+const rawDigest = createHash('sha256').update(rawRegistry).digest('hex')
+const reviewedFixture = {
+  ...reviewedOllamaEntry('qwen3:4b'),
+  manifestPrefix: rawDigest.slice(0, 12),
+  modelPrefix: 'a'.repeat(12),
+  licensePrefix: 'b'.repeat(12),
+}
+assert.deepEqual(
+  parseReviewedOllamaManifest(reviewedFixture, rawRegistry, 'sha256:' + rawDigest),
+  {
+    kind: 'ollama', tag: 'qwen3:4b', digest: rawDigest,
+    sizeBytes: 2620, licenseId: 'apache-2.0', quantization: 'Q4_K_M',
+  },
+)
+assert.throws(() => reviewedOllamaEntry('https://untrusted.invalid'))
+assert.throws(() => parseReviewedOllamaManifest(reviewedOllamaEntry('qwen3:4b'), rawRegistry, null))
+assert.throws(() => parseReviewedOllamaManifest(reviewedFixture, rawRegistry, 'sha256:' + '0'.repeat(64)))
+assert.throws(() => parseReviewedOllamaManifest({ ...reviewedFixture, licensePrefix: '0'.repeat(12) }, rawRegistry, null))
+assert.throws(() => parseReviewedOllamaManifest({ ...reviewedFixture, modelPrefix: '0'.repeat(12) }, rawRegistry, null))
+const malformedRegistry = Buffer.from(JSON.stringify({
+  ...registryPayload,
+  layers: [{ ...registryPayload.layers[0], urls: ['https://untrusted.invalid'] }, registryPayload.layers[1]],
+}))
+assert.throws(() => parseReviewedOllamaManifest({
+  ...reviewedFixture,
+  manifestPrefix: createHash('sha256').update(malformedRegistry).digest('hex').slice(0, 12),
+}, malformedRegistry, null))
+assert.ok(languageDiscoveryRoute.includes('https://registry.ollama.ai/v2/library/'))
+assert.ok(languageDiscoveryRoute.includes('reviewedOllamaEntry(query.tag)'))
 
 console.log('Model download taxonomy contract: all checks passed')

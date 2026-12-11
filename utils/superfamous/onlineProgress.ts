@@ -29,6 +29,7 @@ export function sfOnlineDossier(view: SfOnlineView): SfScrapbookPage | null {
       dossier.contribution + ' finale contribution',
     ],
     cast: dossier.cast.map((entry) => entry.role + ': ' + entry.name),
+    castIds: dossier.cast.map((entry) => entry.npc).filter(Boolean),
   }
 }
 

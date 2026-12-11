@@ -24,6 +24,10 @@ export const HERO_ATLAS_MIN_FRAMES: Record<ZuzuPose['action'], number> = {
   fall: 2,
   throw: 4,
   cut: 5,
+  crouch: 2,
+  hit: 4,
+  'poncho-loss': 6,
+  death: 8,
 }
 
 // Only register reviewed, delivered, independently oriented atlases here.
@@ -45,8 +49,17 @@ export function heroAtlasFor(
 
 export function heroAtlasFrame(pose: ZuzuPose, frames: number): number {
   if (!Number.isSafeInteger(frames) || frames < 1) return 0
-  if (pose.action === 'throw' || pose.action === 'cut') {
-    const progress = pose.progress ?? 0.5
+  if (
+    pose.action === 'throw' ||
+    pose.action === 'cut' ||
+    pose.action === 'crouch' ||
+    pose.action === 'hit' ||
+    pose.action === 'poncho-loss' ||
+    pose.action === 'death'
+  ) {
+    const progress =
+      pose.progress ??
+      (pose.action === 'throw' || pose.action === 'cut' ? 0.5 : 0)
     const clamped = Number.isFinite(progress)
       ? Math.max(0, Math.min(1, progress))
       : 0

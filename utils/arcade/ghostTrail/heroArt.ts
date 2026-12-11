@@ -25,12 +25,22 @@ export type ZuzuPose = {
   facing: 1 | -1
   /** Still wearing the poncho and kasa (false after the first hit). */
   poncho: boolean
-  action: 'idle' | 'walk' | 'jump' | 'fall' | 'throw' | 'cut'
+  action:
+    | 'idle'
+    | 'walk'
+    | 'jump'
+    | 'fall'
+    | 'throw'
+    | 'cut'
+    | 'crouch'
+    | 'hit'
+    | 'poncho-loss'
+    | 'death'
   /** The game's walk phase (+0.25 a tick while walking); drives the 8-frame walk cycle. */
   walkPhase: number
   tick: number
   /**
-   * Optional, for 'throw' and 'cut': how far through the action he is, 0 (just started) to 1 (done).
+   * Optional, for one-shot actions: how far through the action he is, 0 (just started) to 1 (done).
    * e.g. `1 - throwPose / 8` (throw) or `1 - throwPose / 12` (cut). Default: the key frame.
    */
   progress?: number

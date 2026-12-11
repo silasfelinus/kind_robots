@@ -87,6 +87,8 @@ import {
   type MothSet,
 } from '../lanternSwarm/art'
 import type { BossFight, GuardianHit } from '../lanternSwarm/boss'
+import { drawPainted } from '../paintedArt'
+import { LANTERN_SWARM_PAINTED } from '../lanternSwarm/painted'
 import { planDive } from '../lanternSwarm/dives'
 import {
   CHARMS,
@@ -3235,14 +3237,46 @@ class LanternSwarm implements ArcadeGameInstance {
     const quiver =
       m.mode === 'shake' ? (Math.floor(m.timer / 2) % 2) * 2 - 1 : 0
     if (m.mode === 'shake') glow(g, m.x, m.y + 8, 14, RAMPS.pink[2], 0.3)
-    drawMoth(
-      g,
-      set,
-      m.x + quiver,
-      m.y,
-      facing,
-      flap + (m.mode === 'shake' ? m.timer : 0),
-    )
+    const pixel = () =>
+      drawMoth(
+        g,
+        set,
+        m.x + quiver,
+        m.y,
+        facing,
+        flap + (m.mode === 'shake' ? m.timer : 0),
+      )
+    const painted =
+      set === KIND_ART.moth
+        ? LANTERN_SWARM_PAINTED.moth
+        : set === KIND_ART.escort
+          ? LANTERN_SWARM_PAINTED.escort
+          : set === KIND_ART.queen
+            ? LANTERN_SWARM_PAINTED.queen
+            : null
+    if (painted) {
+      // Painted moths are head-up: turn them to their heading, wings beating with the flap.
+      const size = (m.kind === 'queen' ? 20 : 16) * 1.45
+      g.save()
+      g.translate(m.x + quiver, m.y)
+      g.rotate(facing + Math.PI / 2)
+      g.scale(flap ? 0.82 : 1, 1)
+      const drew = drawPainted(
+        g,
+        painted,
+        -size / 2,
+        -size / 2,
+        size,
+        size,
+        () => {},
+        {
+          sprite: true,
+          fit: 'contain',
+        },
+      )
+      g.restore()
+      if (!drew) pixel()
+    } else pixel()
     if (m.kind === 'queen' && m.holding && m.mode !== 'beam') {
       const c = this.captivePos(m)
       glow(g, c.x, c.y - 1, 10, RAMPS.ember[2], 0.35)

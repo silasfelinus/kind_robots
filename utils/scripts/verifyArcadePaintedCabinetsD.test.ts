@@ -14,6 +14,7 @@ import { BRICK_BLOOM_PAINTED } from '../arcade/games/brickBloom'
 import { BURROW_BUDDY_PAINTED } from '../arcade/games/burrowBuddy'
 import { GLOOM_INVADERS_PAINTED } from '../arcade/games/gloomInvaders'
 import { HEDGEHOG_CROSSING_PAINTED } from '../arcade/games/hedgehogCrossing'
+import { LANTERN_SWARM_PAINTED } from '../arcade/lanternSwarm/painted'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -99,6 +100,20 @@ const CABINETS: Cabinet[] = [
       'log',
       'turtle',
       'fox',
+    ],
+  },
+  {
+    slug: 'lantern-swarm',
+    manifest: LANTERN_SWARM_PAINTED,
+    sources: ['games/lanternSwarm.ts', 'lanternSwarm'],
+    names: [
+      'sky-rooftop',
+      'sky-orchard',
+      'sky-river',
+      'lantern',
+      'moth',
+      'escort',
+      'queen',
     ],
   },
 ]

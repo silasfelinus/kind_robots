@@ -7,6 +7,8 @@
 import { INK, RAMPS, drawSprite, pixelSprite } from '../snes'
 import type { PixelSprite, Ramp } from '../snes'
 import type { Kind } from './zones'
+import { drawPainted } from '../paintedArt'
+import { LANTERN_SWARM_PAINTED } from './painted'
 
 /** A row-art grid turned a quarter: an up-facing sprite becomes a left-facing one. */
 function transpose(rows: readonly string[]): string[] {
@@ -549,7 +551,29 @@ export function drawLantern(
   const sprite = captive
     ? LANTERN_CAPTIVE
     : LANTERN[Math.floor(tick / 6 + x) % 2]!
-  drawSprite(g, sprite, Math.round(x), Math.round(y) - 2)
+  const pixel = () => drawSprite(g, sprite, Math.round(x), Math.round(y) - 2)
+  if (captive) return pixel()
+  // The painted lantern sways a little on its handle.
+  const size = sprite.height * 1.6
+  const sway = Math.sin(tick / 14 + x / 9) * 0.06
+  g.save()
+  g.translate(x, y - 2 - size / 2)
+  g.rotate(sway)
+  const drew = drawPainted(
+    g,
+    LANTERN_SWARM_PAINTED.lantern,
+    -size / 2,
+    0,
+    size,
+    size,
+    () => {},
+    {
+      sprite: true,
+      fit: 'contain',
+    },
+  )
+  g.restore()
+  if (!drew) pixel()
 }
 
 /** The lantern's beam of light: no outline, it glows instead. */

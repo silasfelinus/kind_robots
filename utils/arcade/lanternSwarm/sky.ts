@@ -23,6 +23,8 @@ import {
   starField,
 } from '../snes'
 import { H, W, type Pt, type SkyName } from './zones'
+import { drawPainted, paintedPlate } from '../paintedArt'
+import { paintedSky } from './painted'
 
 /** Where the river's surface starts (the lantern floats on it). */
 export const RIVER_TOP = H - 40
@@ -466,23 +468,36 @@ export function renderSkyBack(
     glow(g, W / 2, H - 20 - warmth * 75, 95, RAMPS.gold[4], 0.35 + warmth * 0.3)
     return
   }
-  cachedLayer(g, `lantern-swarm-sky-${aurora ? 'aurora' : sky}`, W, H, (k) => {
-    bandedGradient(k, 0, 0, W, H, aurora ? AURORA_BANDS : BANDS[sky], 4)
-    glow(k, W / 2, H + 30, 150, HAZE[sky], 0.22)
-    if (!aurora && sky !== 'aurora') return
-    glow(k, W * 0.3, H * 0.3, 90, RAMPS.teal[2], 0.12)
-    glow(k, W * 0.75, H * 0.45, 80, RAMPS.leaf[2], 0.1)
-    // Aurora curtains: hanging rays along a wavy hem.
-    for (let x = 0; x < W; x += 2) {
-      const hem = 70 + Math.sin(x / 23) * 18 + Math.sin(x / 7) * 4
-      const tall = 30 + Math.sin(x / 13 + 1) * 14
-      const ramp = Math.sin(x / 31) > 0 ? RAMPS.teal : RAMPS.leaf
-      k.fillStyle = rgba(ramp[3], 0.07 + 0.05 * Math.sin(x / 3) ** 2)
-      k.fillRect(x, Math.round(hem - tall), 2, Math.round(tall))
-      k.fillStyle = rgba(ramp[4], 0.16)
-      k.fillRect(x, Math.round(hem) - 2, 2, 2)
-    }
-  })
+  const plate = aurora ? null : paintedSky(sky)
+  const look = plate && paintedPlate(plate) ? '-painted' : ''
+  cachedLayer(
+    g,
+    `lantern-swarm-sky-${aurora ? 'aurora' : sky}${look}`,
+    W,
+    H,
+    (k) => {
+      if (
+        plate &&
+        drawPainted(k, plate, 0, 0, W, H, () => {}, { fit: 'cover' })
+      )
+        return
+      bandedGradient(k, 0, 0, W, H, aurora ? AURORA_BANDS : BANDS[sky], 4)
+      glow(k, W / 2, H + 30, 150, HAZE[sky], 0.22)
+      if (!aurora && sky !== 'aurora') return
+      glow(k, W * 0.3, H * 0.3, 90, RAMPS.teal[2], 0.12)
+      glow(k, W * 0.75, H * 0.45, 80, RAMPS.leaf[2], 0.1)
+      // Aurora curtains: hanging rays along a wavy hem.
+      for (let x = 0; x < W; x += 2) {
+        const hem = 70 + Math.sin(x / 23) * 18 + Math.sin(x / 7) * 4
+        const tall = 30 + Math.sin(x / 13 + 1) * 14
+        const ramp = Math.sin(x / 31) > 0 ? RAMPS.teal : RAMPS.leaf
+        k.fillStyle = rgba(ramp[3], 0.07 + 0.05 * Math.sin(x / 3) ** 2)
+        k.fillRect(x, Math.round(hem - tall), 2, Math.round(tall))
+        k.fillStyle = rgba(ramp[4], 0.16)
+        k.fillRect(x, Math.round(hem) - 2, 2, 2)
+      }
+    },
+  )
   scrollingLayer(g, 'lantern-swarm-nebula', tick * NEBULA_SPEED, paintNebula)
   g.fillStyle = RAMPS.night[4]
   for (const s of FAR_STARS) {
@@ -515,14 +530,17 @@ export function renderSkyFront(
   sky: SkyName,
   tick: number,
 ) {
+  // A painted sky already holds its rooftops, treetops or river.
+  const plate = paintedSky(sky)
+  const drawn = !(plate && paintedPlate(plate))
   if (sky === 'rooftop') {
     renderSkyLanterns(g, true, tick)
-    cachedLayer(g, 'lantern-swarm-rooftops', W, H, paintRooftops)
+    if (drawn) cachedLayer(g, 'lantern-swarm-rooftops', W, H, paintRooftops)
   } else if (sky === 'orchard') {
     renderFireflies(g, true, tick)
-    cachedLayer(g, 'lantern-swarm-treetops', W, H, paintTreetops)
+    if (drawn) cachedLayer(g, 'lantern-swarm-treetops', W, H, paintTreetops)
   } else if (sky === 'river') {
-    cachedLayer(g, 'lantern-swarm-river', W, H, paintRiver)
+    if (drawn) cachedLayer(g, 'lantern-swarm-river', W, H, paintRiver)
     // Glints sliding along the current.
     for (let i = 0; i < 12; i++) {
       const x = Math.round((i * 37 + tick * 0.4) % (W + 20)) - 10

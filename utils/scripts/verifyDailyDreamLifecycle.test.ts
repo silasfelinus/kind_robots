@@ -179,3 +179,11 @@ const list = readFileSync(
 assert.ok(list.includes('include: dailyDreamRequestInclude'))
 
 console.log('Daily Dream lifecycle contracts passed.')
+
+assert.ok(canTransitionDailyDreamRequest('AWAITING_SELECTION', 'QUEUED'))
+assert.ok(canTransitionDailyDreamRequest('QUEUED_FOR_CREATION', 'QUEUED'))
+assert.ok(canTransitionDailyDreamRequest('QUEUED_FOR_CREATION', 'AWAITING_SELECTION'))
+assert.ok(canTransitionDailyDreamOutput('READY', 'PENDING'))
+assert.ok(patch.includes("action !== 'regenerate'"))
+assert.ok(patch.includes("action !== 'defer'"))
+assert.ok(state.includes('selectedPitchId: null'))

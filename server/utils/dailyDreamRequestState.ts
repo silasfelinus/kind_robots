@@ -372,3 +372,75 @@ export async function retryDailyDreamRequest(
   })
   return (await loadOwned(id, auth)) ?? changed()
 }
+
+export async function reviseDailyDreamPitchReview(
+  id: number,
+  revision: number,
+  action: 'regenerate' | 'defer',
+  auth: DailyDreamMemberAuth,
+) {
+  const existing = await loadOwned(id, auth)
+  if (!existing) {
+    throw createError({ statusCode: 404, message: 'Request not found.' })
+  }
+  const nextStatus = action === 'regenerate' ? 'QUEUED' : 'AWAITING_SELECTION'
+  if (normalizeDailyDreamInput(existing.input).pitchCount === 0) changed()
+  if (
+    existing.status === nextStatus &&
+    existing.revision === revision + 1
+  ) {
+    return existing
+  }
+  if (
+    existing.revision !== revision ||
+    !DAILY_DREAM_SELECTABLE_REQUEST_STATUSES.includes(
+      existing.status as DailyDreamRequestStatus,
+    )
+  ) {
+    changed()
+  }
+  if (action === 'regenerate') {
+    await resolveDailyDreamDraft(
+      {
+        input: existing.input,
+        isPublic: existing.isPublic,
+        isMature: existing.isMature,
+      },
+      auth,
+    )
+  }
+  await prisma.$transaction(async (tx) => {
+    const result = await tx.dailyDreamRequest.updateMany({
+      where: {
+        id,
+        ...dailyDreamDraftWhere(auth),
+        revision,
+        status: existing.status,
+      },
+      data: {
+        status: nextStatus,
+        attempts: 0,
+        nextAttemptAt: null,
+        lastError: null,
+        providerState: null,
+        revision: { increment: 1 },
+      },
+    })
+    if (!result.count) changed()
+    if (action === 'regenerate') {
+      const reset = await tx.dailyDreamOutput.updateMany({
+        where: {
+          requestId: id,
+          status: { in: [...DAILY_DREAM_SELECTABLE_OUTPUT_STATUSES] },
+        },
+        data: {
+          status: 'PENDING',
+          selectedPitchId: null,
+          revision: { increment: 1 },
+        },
+      })
+      if (reset.count !== existing.Outputs.length || !reset.count) changed()
+    }
+  })
+  return (await loadOwned(id, auth)) ?? changed()
+}

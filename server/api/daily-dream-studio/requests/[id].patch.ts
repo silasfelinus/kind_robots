@@ -12,6 +12,7 @@ import {
   dailyDreamRequestInclude,
   rerouteDailyDreamRequest,
   retryDailyDreamRequest,
+  reviseDailyDreamPitchReview,
   submitDailyDreamRequest,
 } from '~/server/utils/dailyDreamRequestState'
 import { isDailyDreamProvider } from '~/utils/dailyDreamQueue'
@@ -39,7 +40,9 @@ export default defineEventHandler(async (event) => {
         action !== 'cancel' &&
         action !== 'submit' &&
         action !== 'reroute' &&
-        action !== 'retry')
+        action !== 'retry' &&
+        action !== 'regenerate' &&
+        action !== 'defer')
     ) {
       throw createError({
         statusCode: 400,
@@ -64,8 +67,17 @@ export default defineEventHandler(async (event) => {
     if (action !== 'edit' && Object.keys(raw).length) {
       throw createError({
         statusCode: 400,
-        message: 'Submit, retry and cancel accept no draft fields.',
+        message: 'This action accepts no draft fields.',
       })
+    }
+    if (action === 'regenerate' || action === 'defer') {
+      return {
+        success: true,
+        data: await reviseDailyDreamPitchReview(id, revision, action, auth),
+        statusCode: 200,
+        message:
+          action === 'regenerate' ? 'New pitch round queued.' : 'Review deferred.',
+      }
     }
     if (action === 'retry') {
       return {

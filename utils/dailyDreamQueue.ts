@@ -272,3 +272,42 @@ export function normalizeDailyDreamPitchResult(
   }
   return { outputs }
 }
+
+export function planDailyDreamPitchRound(
+  value: unknown,
+  expected: { outputKeys: readonly string[]; pitchCount: number },
+  outputs: readonly {
+    id: number
+    outputKey: string
+    status: string
+    pitchRound: number
+  }[],
+) {
+  if (expected.pitchCount < 1 || expected.pitchCount > 5) {
+    throw new Error('This request does not need pitches.')
+  }
+  if (
+    outputs.length !== expected.outputKeys.length ||
+    outputs.some(
+      (output) =>
+        output.status !== 'PENDING' ||
+        !Number.isInteger(output.pitchRound) ||
+        output.pitchRound < 0 ||
+        output.pitchRound >= 2147483647 ||
+        !expected.outputKeys.includes(output.outputKey),
+    ) ||
+    new Set(outputs.map((output) => output.outputKey)).size !== outputs.length
+  ) {
+    throw new Error('Output state does not match the pitch request.')
+  }
+  const result = normalizeDailyDreamPitchResult(value, expected)
+  const byKey = new Map(result.outputs.map((output) => [output.key, output]))
+  return outputs.map((output) => ({
+    outputId: output.id,
+    round: output.pitchRound + 1,
+    pitches: byKey.get(output.outputKey)!.pitches.map((pitch, index) => ({
+      ...pitch,
+      ordinal: index + 1,
+    })),
+  }))
+}

@@ -103,6 +103,7 @@ export function sfFinalDossier(game: SfCityGame) {
               {
                 role: sfDraftRoleLabel(role, player.alignment === 'villain'),
                 name: sfNpc(entry.npc).alias,
+                npc: entry.npc,
                 points: entry.points,
               },
             ]

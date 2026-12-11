@@ -8,9 +8,13 @@ import {
 } from '~/server/utils/dailyDreamRequests'
 import {
   cancelDailyDreamRequest,
+  dailyDreamOwnerOmit,
   dailyDreamRequestInclude,
+  rerouteDailyDreamRequest,
+  retryDailyDreamRequest,
   submitDailyDreamRequest,
 } from '~/server/utils/dailyDreamRequestState'
+import { isDailyDreamProvider } from '~/utils/dailyDreamQueue'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -31,18 +35,45 @@ export default defineEventHandler(async (event) => {
       typeof revision !== 'number' ||
       !Number.isSafeInteger(revision) ||
       revision < 1 ||
-      (action !== 'edit' && action !== 'cancel' && action !== 'submit')
+      (action !== 'edit' &&
+        action !== 'cancel' &&
+        action !== 'submit' &&
+        action !== 'reroute' &&
+        action !== 'retry')
     ) {
       throw createError({
         statusCode: 400,
         message: 'Invalid draft action or revision.',
       })
     }
+    if (action === 'reroute') {
+      const { provider, ...extra } = raw
+      if (!isDailyDreamProvider(provider) || Object.keys(extra).length) {
+        throw createError({
+          statusCode: 400,
+          message: 'Reroute accepts only provider agent or local.',
+        })
+      }
+      return {
+        success: true,
+        data: await rerouteDailyDreamRequest(id, revision, provider, auth),
+        statusCode: 200,
+        message: 'Text engine changed.',
+      }
+    }
     if (action !== 'edit' && Object.keys(raw).length) {
       throw createError({
         statusCode: 400,
-        message: 'Submit and cancel accept no draft fields.',
+        message: 'Submit, retry and cancel accept no draft fields.',
       })
+    }
+    if (action === 'retry') {
+      return {
+        success: true,
+        data: await retryDailyDreamRequest(id, revision, auth),
+        statusCode: 200,
+        message: 'Request queued to retry.',
+      }
     }
     if (action === 'cancel') {
       return {
@@ -86,6 +117,7 @@ export default defineEventHandler(async (event) => {
       return tx.dailyDreamRequest.findUniqueOrThrow({
         where: { id },
         include: dailyDreamRequestInclude,
+        omit: dailyDreamOwnerOmit,
       })
     })
     return {

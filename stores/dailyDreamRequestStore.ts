@@ -42,9 +42,24 @@ export type DailyDreamDraft = {
   isMature: boolean
   input: DailyDreamRequestInput
   submittedAt: string | null
+  provider?: 'agent' | 'local'
+  queuePosition?: number
+  attempts?: number
+  lastError?: string | null
+  nextAttemptAt?: string | null
+  providerState?: string | null
   createdAt: string
   updatedAt: string
   Outputs?: DailyDreamOutputRow[]
+  schedule?: DailyDreamSchedule | null
+}
+
+export type DailyDreamSchedule = {
+  stage: 'pitch' | 'create'
+  etaDay: string | null
+  position: number
+  providerState:
+    'READY' | 'WAITING_FOR_WORKER' | 'WAITING_FOR_GPU' | 'PROVIDER_UNAVAILABLE'
 }
 
 export type DailyDreamDraftPage = {
@@ -142,6 +157,43 @@ export const useDailyDreamRequestStore = defineStore(
       return result.data
     }
 
-    return { list, save, cancel, submit, selectPitch }
+    async function reroute(
+      request: Pick<DailyDreamDraft, 'id' | 'revision'>,
+      provider: 'agent' | 'local',
+    ): Promise<DailyDreamDraft> {
+      const result = await performFetch<DailyDreamDraft>(
+        `${endpoint}/${request.id}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            revision: request.revision,
+            action: 'reroute',
+            provider,
+          }),
+        },
+      )
+      if (!result.success || !result.data) {
+        throw new Error(result.message || 'Could not change the text engine.')
+      }
+      return result.data
+    }
+
+    async function retry(
+      request: Pick<DailyDreamDraft, 'id' | 'revision'>,
+    ): Promise<DailyDreamDraft> {
+      const result = await performFetch<DailyDreamDraft>(
+        `${endpoint}/${request.id}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ revision: request.revision, action: 'retry' }),
+        },
+      )
+      if (!result.success || !result.data) {
+        throw new Error(result.message || 'Could not retry the request.')
+      }
+      return result.data
+    }
+
+    return { list, save, cancel, submit, selectPitch, reroute, retry }
   },
 )

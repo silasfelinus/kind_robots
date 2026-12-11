@@ -556,6 +556,8 @@ export const ModelName = {
   AsyncGameMatch: 'AsyncGameMatch',
   AsyncGameMatchMember: 'AsyncGameMatchMember',
   DailyDreamRequest: 'DailyDreamRequest',
+  DailyDreamClaim: 'DailyDreamClaim',
+  DailyDreamWorker: 'DailyDreamWorker',
   DailyDreamOutput: 'DailyDreamOutput',
   DailyDreamPitch: 'DailyDreamPitch',
   SerendipityCommand: 'SerendipityCommand',
@@ -580,7 +582,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -11078,6 +11080,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DailyDreamClaim: {
+      payload: Prisma.$DailyDreamClaimPayload<ExtArgs>
+      fields: Prisma.DailyDreamClaimFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DailyDreamClaimFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamClaimPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DailyDreamClaimFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamClaimPayload>
+        }
+        findFirst: {
+          args: Prisma.DailyDreamClaimFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamClaimPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DailyDreamClaimFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamClaimPayload>
+        }
+        findMany: {
+          args: Prisma.DailyDreamClaimFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamClaimPayload>[]
+        }
+        create: {
+          args: Prisma.DailyDreamClaimCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamClaimPayload>
+        }
+        createMany: {
+          args: Prisma.DailyDreamClaimCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.DailyDreamClaimDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamClaimPayload>
+        }
+        update: {
+          args: Prisma.DailyDreamClaimUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamClaimPayload>
+        }
+        deleteMany: {
+          args: Prisma.DailyDreamClaimDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DailyDreamClaimUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.DailyDreamClaimUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamClaimPayload>
+        }
+        aggregate: {
+          args: Prisma.DailyDreamClaimAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDailyDreamClaim>
+        }
+        groupBy: {
+          args: Prisma.DailyDreamClaimGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailyDreamClaimGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DailyDreamClaimCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailyDreamClaimCountAggregateOutputType> | number
+        }
+      }
+    }
+    DailyDreamWorker: {
+      payload: Prisma.$DailyDreamWorkerPayload<ExtArgs>
+      fields: Prisma.DailyDreamWorkerFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DailyDreamWorkerFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamWorkerPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DailyDreamWorkerFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamWorkerPayload>
+        }
+        findFirst: {
+          args: Prisma.DailyDreamWorkerFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamWorkerPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DailyDreamWorkerFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamWorkerPayload>
+        }
+        findMany: {
+          args: Prisma.DailyDreamWorkerFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamWorkerPayload>[]
+        }
+        create: {
+          args: Prisma.DailyDreamWorkerCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamWorkerPayload>
+        }
+        createMany: {
+          args: Prisma.DailyDreamWorkerCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.DailyDreamWorkerDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamWorkerPayload>
+        }
+        update: {
+          args: Prisma.DailyDreamWorkerUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamWorkerPayload>
+        }
+        deleteMany: {
+          args: Prisma.DailyDreamWorkerDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DailyDreamWorkerUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.DailyDreamWorkerUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDreamWorkerPayload>
+        }
+        aggregate: {
+          args: Prisma.DailyDreamWorkerAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDailyDreamWorker>
+        }
+        groupBy: {
+          args: Prisma.DailyDreamWorkerGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailyDreamWorkerGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DailyDreamWorkerCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailyDreamWorkerCountAggregateOutputType> | number
+        }
+      }
+    }
     DailyDreamOutput: {
       payload: Prisma.$DailyDreamOutputPayload<ExtArgs>
       fields: Prisma.DailyDreamOutputFieldRefs
@@ -14690,11 +14824,47 @@ export const DailyDreamRequestScalarFieldEnum = {
   isMature: 'isMature',
   input: 'input',
   submittedAt: 'submittedAt',
+  provider: 'provider',
+  queuePosition: 'queuePosition',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  leaseExpiresAt: 'leaseExpiresAt',
+  attempts: 'attempts',
+  lastError: 'lastError',
+  nextAttemptAt: 'nextAttemptAt',
+  providerState: 'providerState',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type DailyDreamRequestScalarFieldEnum = (typeof DailyDreamRequestScalarFieldEnum)[keyof typeof DailyDreamRequestScalarFieldEnum]
+
+
+export const DailyDreamClaimScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  stage: 'stage',
+  dayKey: 'dayKey',
+  provider: 'provider',
+  workerId: 'workerId',
+  leaseToken: 'leaseToken',
+  outcome: 'outcome',
+  error: 'error',
+  claimedAt: 'claimedAt',
+  finishedAt: 'finishedAt'
+} as const
+
+export type DailyDreamClaimScalarFieldEnum = (typeof DailyDreamClaimScalarFieldEnum)[keyof typeof DailyDreamClaimScalarFieldEnum]
+
+
+export const DailyDreamWorkerScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  workerId: 'workerId',
+  lastSeenAt: 'lastSeenAt'
+} as const
+
+export type DailyDreamWorkerScalarFieldEnum = (typeof DailyDreamWorkerScalarFieldEnum)[keyof typeof DailyDreamWorkerScalarFieldEnum]
 
 
 export const DailyDreamOutputScalarFieldEnum = {
@@ -16581,10 +16751,36 @@ export type AsyncGameMatchMemberOrderByRelevanceFieldEnum = (typeof AsyncGameMat
 
 export const DailyDreamRequestOrderByRelevanceFieldEnum = {
   requestKey: 'requestKey',
-  status: 'status'
+  status: 'status',
+  provider: 'provider',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  lastError: 'lastError',
+  providerState: 'providerState'
 } as const
 
 export type DailyDreamRequestOrderByRelevanceFieldEnum = (typeof DailyDreamRequestOrderByRelevanceFieldEnum)[keyof typeof DailyDreamRequestOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamClaimOrderByRelevanceFieldEnum = {
+  stage: 'stage',
+  dayKey: 'dayKey',
+  provider: 'provider',
+  workerId: 'workerId',
+  leaseToken: 'leaseToken',
+  outcome: 'outcome',
+  error: 'error'
+} as const
+
+export type DailyDreamClaimOrderByRelevanceFieldEnum = (typeof DailyDreamClaimOrderByRelevanceFieldEnum)[keyof typeof DailyDreamClaimOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamWorkerOrderByRelevanceFieldEnum = {
+  provider: 'provider',
+  workerId: 'workerId'
+} as const
+
+export type DailyDreamWorkerOrderByRelevanceFieldEnum = (typeof DailyDreamWorkerOrderByRelevanceFieldEnum)[keyof typeof DailyDreamWorkerOrderByRelevanceFieldEnum]
 
 
 export const DailyDreamOutputOrderByRelevanceFieldEnum = {
@@ -17587,6 +17783,8 @@ export type GlobalOmitConfig = {
   asyncGameMatch?: Prisma.AsyncGameMatchOmit
   asyncGameMatchMember?: Prisma.AsyncGameMatchMemberOmit
   dailyDreamRequest?: Prisma.DailyDreamRequestOmit
+  dailyDreamClaim?: Prisma.DailyDreamClaimOmit
+  dailyDreamWorker?: Prisma.DailyDreamWorkerOmit
   dailyDreamOutput?: Prisma.DailyDreamOutputOmit
   dailyDreamPitch?: Prisma.DailyDreamPitchOmit
   serendipityCommand?: Prisma.SerendipityCommandOmit

@@ -1344,6 +1344,17 @@ export type AsyncGameMatchMember = Prisma.AsyncGameMatchMemberModel
  */
 export type DailyDreamRequest = Prisma.DailyDreamRequestModel
 /**
+ * Model DailyDreamClaim
+ * Receipt for every worker claim of a Daily Dream request stage: the lease
+ * token, Pacific day (for daily capacity), worker and outcome.
+ */
+export type DailyDreamClaim = Prisma.DailyDreamClaimModel
+/**
+ * Model DailyDreamWorker
+ * Last poll from each Daily Dream text worker, for provider availability.
+ */
+export type DailyDreamWorker = Prisma.DailyDreamWorkerModel
+/**
  * Model DailyDreamOutput
  * One requested output of a submitted Daily Dream request: per-output state,
  * the owner's selected pitch and comment, and the eventual catalog receipt.

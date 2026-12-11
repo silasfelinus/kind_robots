@@ -49,8 +49,10 @@ ARG COMMIT_SHA=unknown
 # to main from #4264 through #4277 (2026-10-27) died with "Reached heap limit", so production stayed on
 # #4263. The image builds only on GitHub's 16 GB ubuntu-latest runner; the Unraid deployer pulls the
 # published image and never builds it, so this does not touch the production host.
+# The CI runner provisions swap for the build. Nitro has exceeded the 12 GB
+# cap after bundling the server, so allow additional heap in this stage.
 ENV NUXT_PUBLIC_BUILD_ID=$COMMIT_SHA \
-    NODE_OPTIONS=--max-old-space-size=12288
+    NODE_OPTIONS=--max-old-space-size=16384
 
 COPY . .
 

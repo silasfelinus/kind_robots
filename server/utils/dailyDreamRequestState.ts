@@ -32,6 +32,12 @@ export const dailyDreamRequestInclude = {
   },
 } satisfies Prisma.DailyDreamRequestInclude
 
+/** Lease tokens belong to workers; owners never receive them. */
+export const dailyDreamOwnerOmit = {
+  leaseToken: true,
+  leaseOwner: true,
+} satisfies Prisma.DailyDreamRequestOmit
+
 function changed(): never {
   throw createError({ statusCode: 409, message: 'Request changed; reload it.' })
 }
@@ -40,6 +46,7 @@ function loadOwned(id: number, auth: DailyDreamMemberAuth) {
   return prisma.dailyDreamRequest.findFirst({
     where: { id, ...dailyDreamDraftWhere(auth) },
     include: dailyDreamRequestInclude,
+    omit: dailyDreamOwnerOmit,
   })
 }
 
@@ -81,11 +88,17 @@ export async function submitDailyDreamRequest(
   const where = { id, ...dailyDreamDraftWhere(auth) }
 
   await prisma.$transaction(async (tx) => {
+    const last = await tx.dailyDreamRequest.aggregate({
+      where: { userId: auth.user.id, status: { not: 'DRAFT' } },
+      _max: { queuePosition: true },
+    })
     const result = await tx.dailyDreamRequest.updateMany({
       where: { ...where, revision, status: 'DRAFT' },
       data: {
         status: next.request,
         submittedAt: new Date(),
+        provider: input.provider,
+        queuePosition: (last._max.queuePosition ?? 0) + 1,
         revision: { increment: 1 },
       },
     })
@@ -255,6 +268,105 @@ export async function selectDailyDreamPitch(
         status: dailyDreamStatusAfterSelection(
           siblings.map((sibling) => sibling.status),
         ),
+      },
+    })
+  })
+  return (await loadOwned(id, auth)) ?? changed()
+}
+
+/** Waiting states in which an owner may explicitly change the text engine. */
+export const DAILY_DREAM_REROUTABLE_STATUSES: readonly DailyDreamRequestStatus[] =
+  ['QUEUED', 'AWAITING_SELECTION', 'QUEUED_FOR_CREATION', 'FAILED']
+
+/**
+ * Explicit owner reroute between agent and local text engines. Nothing is
+ * ever rerouted automatically; an unavailable provider only waits.
+ */
+export async function rerouteDailyDreamRequest(
+  id: number,
+  revision: number,
+  provider: 'agent' | 'local',
+  auth: DailyDreamMemberAuth,
+) {
+  const existing = await loadOwned(id, auth)
+  if (!existing) {
+    throw createError({ statusCode: 404, message: 'Request not found.' })
+  }
+  if (existing.provider === provider && existing.revision === revision + 1) {
+    return existing
+  }
+  if (
+    existing.revision !== revision ||
+    !DAILY_DREAM_REROUTABLE_STATUSES.includes(
+      existing.status as DailyDreamRequestStatus,
+    )
+  ) {
+    changed()
+  }
+  const result = await prisma.dailyDreamRequest.updateMany({
+    where: {
+      id,
+      ...dailyDreamDraftWhere(auth),
+      revision,
+      status: existing.status,
+    },
+    data: {
+      provider,
+      providerState: null,
+      nextAttemptAt: null,
+      revision: { increment: 1 },
+    },
+  })
+  if (!result.count) changed()
+  return (await loadOwned(id, auth)) ?? changed()
+}
+
+/**
+ * Explicit owner retry of a FAILED request. It resumes at the stage that
+ * failed: creation when every live output already has a selection (or the
+ * request is direct), otherwise pitching. Attempts start over.
+ */
+export async function retryDailyDreamRequest(
+  id: number,
+  revision: number,
+  auth: DailyDreamMemberAuth,
+) {
+  const existing = await loadOwned(id, auth)
+  if (!existing) {
+    throw createError({ statusCode: 404, message: 'Request not found.' })
+  }
+  if (
+    existing.status !== 'FAILED' &&
+    existing.revision === revision + 1 &&
+    existing.attempts === 0
+  ) {
+    return existing
+  }
+  if (existing.status !== 'FAILED' || existing.revision !== revision) changed()
+  const status =
+    dailyDreamStatusAfterSelection(
+      existing.Outputs.map((output) => output.status),
+    ) === 'QUEUED_FOR_CREATION'
+      ? 'QUEUED_FOR_CREATION'
+      : 'QUEUED'
+  await prisma.$transaction(async (tx) => {
+    const result = await tx.dailyDreamRequest.updateMany({
+      where: { id, ...dailyDreamDraftWhere(auth), revision, status: 'FAILED' },
+      data: {
+        status,
+        attempts: 0,
+        nextAttemptAt: null,
+        lastError: null,
+        providerState: null,
+        revision: { increment: 1 },
+      },
+    })
+    if (!result.count) changed()
+    await tx.dailyDreamOutput.updateMany({
+      where: { requestId: id, status: 'FAILED' },
+      data: {
+        status: status === 'QUEUED' ? 'PENDING' : 'READY',
+        revision: { increment: 1 },
       },
     })
   })

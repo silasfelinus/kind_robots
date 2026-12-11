@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { createError, defineEventHandler, readBody, setResponseHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  readBody,
+  setResponseHeader,
+} from 'h3'
 import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
@@ -78,7 +83,8 @@ async function claim(capabilities: unknown) {
     const manifest = storedManifest(candidate.languageModelManifest)
     if (
       !candidate.languageModelKey ||
-      candidate.source !== (manifest.kind === 'ollama' ? 'OLLAMA' : 'HUGGINGFACE')
+      candidate.source !==
+        (manifest.kind === 'ollama' ? 'OLLAMA' : 'HUGGINGFACE')
     ) {
       throw createError({ statusCode: 409, message: 'Invalid model identity.' })
     }
@@ -199,7 +205,9 @@ export default defineEventHandler(async (event) => {
       !Number.isSafeInteger(id) ||
       id <= 0 ||
       typeof token !== 'string' ||
-      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(token)
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(
+        token,
+      )
     ) {
       throw createError({
         statusCode: 400,

@@ -1,10 +1,6 @@
 import type { LanguageModelManifest } from './languageModelManifest'
 
-export function languageModelLeaseWhere(
-  id: number,
-  token: string,
-  now: Date,
-) {
+export function languageModelLeaseWhere(id: number, token: string, now: Date) {
   return {
     id,
     resourceType: 'LANGUAGE_MODEL' as const,

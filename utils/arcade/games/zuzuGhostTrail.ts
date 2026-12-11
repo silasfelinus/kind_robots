@@ -2421,34 +2421,40 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
 
   /** The optional last-rites squad is a route to pass, not a locked arena. */
   private pilotCryptCharge(frame: InputFrame): boolean {
-    if (!this.onGround || this.weapon === 'katana' || this.activeLock())
-      return false
+    if (!this.onGround) return false
+    const lock = this.activeLock()
     const charge = this.foes.find((foe) => {
-      const gap = foe.x - this.x
+      const gap = (foe.x - this.x) * (lock ? Math.sign(foe.x - this.x) : 1)
       return (
         foe.kind === 'hyena' &&
         // (one throw will not put it down before it arrives)
         foe.hp > WEAPONS[this.weapon].damage &&
-        foe.vx < 0 &&
+        Math.sign(foe.vx) === -Math.sign(foe.x - this.x) &&
         gap >= 24 &&
         gap <= 58 &&
         Math.abs(foe.y - this.y) <= 10
       )
     })
     if (!charge) return false
-    const land = this.planJump()
+    const dir = (Math.sign(charge.x - this.x) || 1) as 1 | -1
+    const land = this.planJump(dir)
+    const lo = this.camX + 10
+    const hi = lock ? this.camX + W - 10 : Infinity
     if (
       !land ||
-      land.x < this.x + 30 ||
+      (land.x - this.x) * dir < 30 ||
       land.y > this.y + 8 ||
+      land.x < lo ||
+      land.x > hi ||
       (this.act.hazards ?? []).some(
         (h) => land.x >= h.x - 5 && land.x <= h.x + h.w + 5,
       )
     )
       return false
-    frame.held.right = true
+    if (dir > 0) frame.held.right = true
+    else frame.held.left = true
     frame.pressed.up = true
-    if (this.throwCooldown === 0) frame.pressed.a = true
+    if (this.throwCooldown === 0 && this.facing === dir) frame.pressed.a = true
     return true
   }
 
@@ -2717,7 +2723,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       const safe = !onPerch || (land && land.y <= perch) || this.tideAllows()
       const waiting = this.foes.some((f) => f.x > this.x && f.x - this.x < 110)
       this.pilotEdgeHold = waiting ? this.pilotEdgeHold + 1 : 0
-      if (waiting && this.pilotEdgeHold < 240) {
+      // Past the wait, jump only when the forecast has the jump clear of them (for a good while).
+      const clear =
+        this.pilotEdgeHold >= 240 &&
+        (this.pilotEdgeHold >= 900 ||
+          this.forecast({ dir: 1, ticks: 0, jump: true }, 50) === Infinity)
+      if (waiting && !clear) {
         // Hold at the edge (throwing) while something is charging across it (for a while: one
         // hanging out of reach over the drop is jumped past instead).
         if (this.throwCooldown === 0) {
@@ -2732,7 +2743,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
             )
           })
           const hop = high ? this.planJump(0) : null
-          if (this.facing === 1 && hop && Math.abs(hop.y - this.y) < 2) {
+          if (
+            this.facing === 1 &&
+            hop &&
+            Math.abs(hop.y - this.y) < 2 &&
+            this.forecast({ dir: 0, ticks: 0, jump: true }, 40) === Infinity
+          ) {
             frame.pressed.a = false
             frame.pressed.up = true
             this.pilotHopThrow = true
@@ -3349,7 +3365,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       shuriken: 70,
       kasa: 66,
       lantern: 50,
-      katana: 64,
+      katana: 48,
     }[this.weapon]
     if (!this.onGround) {
       // A jumping throw: let go as the shot lines up with the body.
@@ -3379,8 +3395,11 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       // The cut: face it from crescent reach, outside its touch after the lunge.
       const touch = guard ? FOES[guard.kind].hw : (def.contact?.(b)?.hw ?? 0)
       const near = touch + BODY_HW + IAI.lungeTicks * IAI.lungeSpeed - 6
-      if (distance <= reach && distance >= near && this.facing === toward)
-        plans.push({ dir: 0, ticks: 0, cut: true })
+      if (distance <= reach && distance >= near) {
+        if (this.facing === toward) plans.push({ dir: 0, ticks: 0, cut: true })
+        // Turned away (backing off): one step round to face it, then the cut.
+        else plans.push({ dir: toward, ticks: 1 })
+      }
     }
     if (ranged && strike && high && distance < reach)
       plans.push(
@@ -3450,8 +3469,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
   private pilotBoss(frame: InputFrame): InputFrame {
     const b = this.boss!
     if (b.id === 'marshal') return this.pilotMarshal(frame, b)
-    if (b.id === 'matriarch' || b.id === 'heretic' || b.id === 'abbess')
-      return this.pilotBossRead(frame, b)
+    if (b.id !== 'bull') return this.pilotBossRead(frame, b)
     const dx = b.x - this.x
     const dir = dx > 0 ? 1 : -1
     // Vault the devil as it drifts in; jump anything charging (a committed jump, so take off early).

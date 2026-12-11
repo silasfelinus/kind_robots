@@ -25,8 +25,8 @@
 
 import { levelCurve } from '../curve'
 import { drawText, measureText } from '../font'
-import { drawPainted } from '../paintedArt'
-import { drawPaintedInBox, drawPaintedSprite } from '../paintedPixelSprite'
+import { drawPainted, drawPaintedInBox, drawPaintedSprite } from '../paintedArt'
+
 import { PAINTED_ART } from '../butterflyJoust/paintedArt'
 import type { MusicLoop } from '../sound'
 import {

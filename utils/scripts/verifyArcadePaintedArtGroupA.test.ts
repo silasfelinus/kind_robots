@@ -17,8 +17,8 @@ import { PAINTED_ART as LAMPS } from '../arcade/games/lampLighterRun'
 import { PAINTED_ART as QUILT } from '../arcade/games/quiltQuest'
 import { PAINTED_ART as PRIZE } from '../arcade/prizeShow/paintedArt'
 import { PAINTED_ART as SUDS } from '../arcade/sinkSuds/paintedArt'
-import { arcadeArt } from '../arcade/paintedArt'
-import { opaqueBounds, pixelSpriteBox } from '../arcade/paintedPixelSprite'
+import { arcadeArt, opaqueBounds, pixelSpriteBox } from '../arcade/paintedArt'
+
 import { pixelSprite } from '../arcade/snes'
 
 const EXPECTED: Record<string, readonly string[]> = {

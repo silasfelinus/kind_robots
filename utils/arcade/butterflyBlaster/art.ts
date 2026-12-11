@@ -7,7 +7,7 @@
 // float off, and when they are sparkled they bonk apart in a puff.
 
 import { drawText } from '../font'
-import { drawPaintedInBox, drawPaintedSprite } from '../paintedPixelSprite'
+import { drawPaintedInBox, drawPaintedSprite } from '../paintedArt'
 import { PAINTED_ART } from './paintedArt'
 import {
   INK,

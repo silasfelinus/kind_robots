@@ -3,8 +3,8 @@
 // Butterfly Blaster's painted backdrop and butterfly (conductor kr-arcade t-192). The village
 // huts, their windows and the ground strip stay code-drawn over a painted sky, because they carry
 // the village's state; everything falls back to the code-drawn art until the paintings load.
-import { drawPainted, paintedSprite } from '../paintedArt'
-import { drawPaintedInBox } from '../paintedPixelSprite'
+import { drawPainted, paintedSprite, drawPaintedInBox } from '../paintedArt'
+
 import { RAMPS, cachedLayer, glow, mix } from '../snes'
 import type { Ramp } from '../snes'
 import { BUTTERFLY_SCALE, paintGround, paintHut } from './art'

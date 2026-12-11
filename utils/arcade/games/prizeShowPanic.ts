@@ -57,8 +57,8 @@
 import { playEventCue } from '../eventCue'
 import { levelCurve } from '../curve'
 import { drawText, measureText } from '../font'
-import { drawPainted, paintedPlate } from '../paintedArt'
-import { drawPaintedSprite } from '../paintedPixelSprite'
+import { drawPainted, paintedPlate, drawPaintedSprite } from '../paintedArt'
+
 import { PAINTED_ART } from '../prizeShow/paintedArt'
 import {
   INK,
@@ -7456,7 +7456,7 @@ class PrizeShowPanic implements ArcadeGameInstance {
       case 'cash':
         if (
           !drawPaintedSprite(g, PAINTED_ART.prizes.cash, CASH_SPRITE, x, y, {
-            grow: 1.4,
+            
           })
         ) {
           drawSprite(g, CASH_SPRITE, x - 1, y - 2)

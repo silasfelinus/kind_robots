@@ -16,8 +16,8 @@
 
 import { levelCurve } from '../curve'
 import { drawText } from '../font'
-import { arcadeArt, drawPainted } from '../paintedArt'
-import { drawPaintedSprite } from '../paintedPixelSprite'
+import { arcadeArt, drawPainted, drawPaintedSprite } from '../paintedArt'
+
 import {
   INK,
   RAMPS,

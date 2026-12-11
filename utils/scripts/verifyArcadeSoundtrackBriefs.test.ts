@@ -94,15 +94,24 @@ const musicEntries = entries.filter((entry) => entry.brief.kind === 'music')
 assert.equal(VERIFIED_ARCADE_AUDIO_ASSETS.length, musicEntries.length)
 for (const entry of musicEntries) {
   const asset = VERIFIED_ARCADE_AUDIO_ASSETS.find(
-    (candidate) => candidate.game === entry.owner && candidate.cue === entry.cue,
+    (candidate) =>
+      candidate.game === entry.owner && candidate.cue === entry.cue,
   )
   assert.ok(asset?.artImageId && asset.artJobId)
   assert.equal(arcadeAudioCandidatePath(entry.owner, entry.cue), asset.path)
   assert.equal(asset.path, '/api/art/images/' + asset.artImageId + '/file')
 }
-assert.equal(new Set(VERIFIED_ARCADE_AUDIO_ASSETS.map((asset) => asset.artJobId)).size, musicEntries.length)
+assert.equal(
+  new Set(VERIFIED_ARCADE_AUDIO_ASSETS.map((asset) => asset.artJobId)).size,
+  musicEntries.length,
+)
 assert.equal(arcadeAudioCandidatePath('gloom-invaders', 'pickup'), null)
-assert.equal(arcadeAudioCandidatePath('gloom-invaders', 'level', [{ ...VERIFIED_ARCADE_AUDIO_ASSETS[0]!, artImageId: 1 }]), null)
+assert.equal(
+  arcadeAudioCandidatePath('gloom-invaders', 'level', [
+    { ...VERIFIED_ARCADE_AUDIO_ASSETS[0]!, artImageId: 1 },
+  ]),
+  null,
+)
 const good: ArcadeAudioAsset = {
   game: 'gloom-invaders',
   cue: 'level',

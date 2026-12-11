@@ -770,6 +770,43 @@ for (const seats of [2, 3, 4]) {
   assert.equal(v6.playerView(tied, rival.id).own!.pursuitSupply, false)
 }
 
+// The house CPU gathers playable resources before committing to combat or
+// shopping, and values gear's actual renown rather than its sticker price.
+{
+  const config: MatchConfig = {
+    id: 'cpu-tactics-fixture',
+    game: v6.game,
+    rulesVersion: v6.rulesVersion,
+    contentVersion: v6.contentVersion,
+    seed: 113,
+    seats: [
+      { id: 'p0', kind: 'cpu' },
+      { id: 'p1', kind: 'cpu' },
+    ],
+  }
+  const state = dungeonRewardFixture(config)
+  const actor = v6.activeSeats(state)[0]!
+  const player = state.players.find((entry) => entry.id === actor)!
+  player.deck = v6Deck.create(actor, 1, ['v6-blade', 'v6-purse'])
+  player.deck = v6Deck.grant(player.deck, [
+    { resource: 'attack', amount: state.monsters[0]!.hp },
+    { resource: 'gold', amount: 6 },
+  ])
+  state.market = ['v6-old-buckler', 'v6-ember-strike']
+  state.stock['v6-old-buckler'] = 2
+  state.stock['v6-ember-strike'] = 2
+  const legal = v6.legalActions(state, actor)
+  assert.ok(legal.some((move) => move.type === 'fight'))
+  assert.equal(v6.cpuChoice(v6.playerView(state, actor), legal).type, 'play')
+  state.round = 8
+  const purchases = legal.filter((move) => move.type === 'buy')
+  assert.ok(purchases.some((move) => move.id === 'v6-ember-strike'))
+  assert.deepEqual(v6.cpuChoice(v6.playerView(state, actor), purchases), {
+    type: 'buy',
+    id: 'v6-old-buckler',
+  })
+}
+
 // Tactics tuning makes guard useful in combat and rewards owned gear.
 {
   const config: MatchConfig = {

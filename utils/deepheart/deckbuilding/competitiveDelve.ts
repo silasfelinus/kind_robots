@@ -1398,7 +1398,7 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
       const card = own.hand.find((entry) => entry.id === action.id)!
       const face = (view.fourClassCrew ? v6Deck : deck).face(card)
       return (
-        10 +
+        (view.fourClassCrew ? 70 : 10) +
         face.effects.reduce(
           (sum, effect) =>
             sum +
@@ -1469,8 +1469,31 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
       const bonus =
         view.market.find((item) => item.id === action.id)?.renownBonus ?? 0
       const renown = (v6Card(action.id)?.renown ?? 0) + bonus
-      if (view.fourClassCrew && own.collection.length >= V6_DECK_CAP - 1)
-        return renown > 0 ? 7 + bonus : -1
+      if (view.fourClassCrew) {
+        const price =
+          view.market.find((item) => item.id === action.id)?.cost ??
+          family(action.id).cost
+        const power = family(action.id).tiers[0].effects.reduce(
+          (sum, effect) =>
+            sum +
+            effect.amount *
+              (effect.resource === 'actions' || effect.resource === 'draw'
+                ? 2
+                : 1),
+          0,
+        )
+        const early = view.round <= 3
+        const nearCap = own.collection.length >= V6_DECK_CAP - 1
+        if (nearCap && renown === 0) return -1
+        // Respect the opportunity cost of the last slot, rather than buying
+        // the most expensive card or filling the deck with low-value cards.
+        return (
+          4 +
+          renown * (early ? 3 : 6) +
+          (early ? power * 2 : power) -
+          price
+        )
+      }
       return 2 + family(action.id).cost + renown
     }
     if (action.type === 'evolve')

@@ -774,6 +774,9 @@ jobs:
       - name: Navigation route access contract
         run: npx tsx utils/scripts/verifyNavigationRouteAccess.ts
 
+      - name: Game header pin hydration contract
+        run: npx tsx utils/scripts/verifyGameHeaderPinHydration.test.ts
+
       - name: Arcade game subtabs contract
         run: npm run test:arcade-game-subtabs
 

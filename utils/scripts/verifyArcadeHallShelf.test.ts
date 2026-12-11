@@ -14,7 +14,6 @@ import {
 } from '../arcade/hall'
 
 const showcase = HALL_GAMES.filter((game) => game.shelf === 'showcase')
-const growing = HALL_GAMES.filter(isGrowingCabinet)
 
 assert.ok(
   showcase.length >= 6,
@@ -33,15 +32,32 @@ for (const slug of ['pipe-pals', 'prize-show-panic', 'butterfly-blaster'])
 for (const slug of ['petal-post', 'rain-catcher', 'repair-rampage'])
   assert.equal(
     HALL_GAMES.find((game) => game.slug === slug)?.shelf,
-    'growing',
-    `${slug} still has open depth slices`,
+    undefined,
+    `${slug} finished its depth pass and leaves the growing shelf`,
   )
+// The Growing stamp says new stages are still being added: only cabinets
+// whose Conductor roadmap still has open stage work carry it.
+assert.deepEqual(
+  [...HALL_GAMES, ...HALL_PREVIEW_GAMES]
+    .filter(isGrowingCabinet)
+    .map((game) => game.slug)
+    .sort(),
+  ['save-the-plumber', 'zuzu-ghost-trail'],
+  'only cabinets with open roadmap stages carry the Growing stamp',
+)
 
-// The featured Superkate cabinet is pinned above the shelves, so select a
-// normal growing cabinet when proving that shelf priority beats ratings.
-const loudGrowing = growing.find((game) => !isFeaturedCabinet(game))!
+// Every growing cabinet is featured and pinned above the shelves, so a
+// stand-in growing cabinet proves that shelf priority beats ratings.
+const standard = HALL_GAMES.find(
+  (game) => !game.shelf && !isFeaturedCabinet(game),
+)!
+const loudGrowing = {
+  ...standard,
+  slug: 'growing-stand-in',
+  shelf: 'growing' as const,
+}
 const quietShowcase = showcase[showcase.length - 1]!
-const allCabinets = [...HALL_GAMES, ...HALL_PREVIEW_GAMES]
+const allCabinets = [...HALL_GAMES, ...HALL_PREVIEW_GAMES, loudGrowing]
 const arranged = arrangeArcadeHall(allCabinets, {
   [loudGrowing.slug]: { average: 5, count: 99 },
 })

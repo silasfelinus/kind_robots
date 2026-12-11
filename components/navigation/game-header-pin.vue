@@ -1,6 +1,6 @@
 <template>
   <button
-    v-if="availableRoute"
+    v-if="mounted && availableRoute"
     type="button"
     class="min-h-11"
     :aria-pressed="pinned"
@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChannelContentStore } from '@/stores/channelContentStore'
 import {
@@ -26,6 +26,7 @@ const route = useRoute()
 const channels = useChannelContentStore()
 const pins = useGameHeaderPinsStore()
 const pvp = useSlimeCityPvpStore()
+const mounted = ref(false)
 const availableRoute = computed(() => {
   const path = props.gameRoute ?? route.path
   const tab = channels.visibleChannels
@@ -41,5 +42,8 @@ const pinned = computed(() =>
   ),
 )
 
-onMounted(() => pins.hydrate())
+onMounted(() => {
+  pins.hydrate()
+  mounted.value = true
+})
 </script>

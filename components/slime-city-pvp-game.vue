@@ -35,7 +35,7 @@
           />
           <div class="scpvp-poster-copy">
             <NuxtLink
-              to="/play/slime-city?vs=1"
+              :to="backHref"
               class="scpvp-lobby-back"
               data-testid="slime-pvp-lobby-back"
               >← VS</NuxtLink
@@ -196,7 +196,7 @@
         </div>
         <div class="scpvp-invite">
           <NuxtLink
-            to="/play/slime-city?vs=1"
+            :to="backHref"
             class="scpvp-primary"
             data-testid="slime-pvp-waiting-bulletin"
           >
@@ -288,7 +288,7 @@
               }}
             </button>
             <NuxtLink
-              to="/play/slime-city?vs=1"
+              :to="backHref"
               class="scpvp-quiet"
               data-testid="slime-pvp-back-vs"
               >BACK TO VS</NuxtLink
@@ -312,11 +312,11 @@
         data-testid="slime-pvp-battle"
       >
         <NuxtLink
-          to="/play/slime-city?vs=1"
+          :to="backHref"
           class="scpvp-floating-back"
           data-testid="slime-pvp-floating-back"
-          aria-label="Back to VS"
-          title="Back to VS"
+          aria-label="Back to games or VS"
+          title="Back to games or VS"
         >
           ◀
         </NuxtLink>
@@ -673,6 +673,17 @@
           >
             LOG
           </button>
+          <label class="scpvp-auto-advance">
+            <input
+              type="checkbox"
+              :checked="pvp.autoAdvance"
+              data-testid="slime-pvp-auto-advance"
+              @change="
+                pvp.setAutoAdvance(($event.target as HTMLInputElement).checked)
+              "
+            />
+            Next game
+          </label>
           <button
             type="button"
             class="scpvp-fight"
@@ -707,7 +718,7 @@
           >
             {{ pvp.loading ? 'LOADING…' : 'RETRY' }}
           </button>
-          <NuxtLink to="/play/slime-city?vs=1">← BACK TO VS</NuxtLink>
+          <NuxtLink :to="backHref">← BACK TO VS</NuxtLink>
         </div>
       </section>
     </div>
@@ -767,6 +778,14 @@ const pvp = useSlimeCityPvpStore()
 const invitedId = computed(() =>
   typeof route.query.duel === 'string' ? route.query.duel : '',
 )
+const backHref = computed(() =>
+  pvp.hasActiveGames ||
+  pvp.duel?.stage === 'battle' ||
+  pvp.duel?.stage === 'waiting'
+    ? '/play/slime-city?vs=games'
+    : '/play/slime-city?vs=1',
+)
+let disposed = false
 const selectedTeam = ref<TeamId>('catgirls')
 const choosingRematch = ref(false)
 /** A friend's challenge waiting for this player to pick a crew and join. */
@@ -1515,6 +1534,9 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
  */
 async function fight() {
   if (!canAct.value || !board.value) return
+  const currentId = pvp.duel?.id
+  if (!currentId) return
+  let completed = false
   heldIndex.value = null
   powerArmed.value = null
   pinnedUid.value = null
@@ -1524,6 +1546,7 @@ async function fight() {
     for (let beat = 0; beat < 12; beat++) {
       const now = board.value
       if (
+        disposed ||
         !now ||
         now.victor ||
         now.phase !== 'attack' ||
@@ -1531,13 +1554,34 @@ async function fight() {
       )
         break
       if (now.nextStrike < 0) {
-        await pvp.send({ t: 'end' })
+        completed = await pvp.send({ t: 'end' })
         break
       }
       lunge.value = { side: seat.value, lane: now.nextStrike }
       await wait(320 * pace.value)
-      if (!(await pvp.send({ t: 'strike' }))) break
+      if (disposed || !(await pvp.send({ t: 'strike' }))) break
+      completed = !pvp.isMyTurn
       await wait(560 * pace.value)
+    }
+    if (
+      completed &&
+      !disposed &&
+      pvp.autoAdvance &&
+      pvp.duel?.id === currentId &&
+      !pvp.isMyTurn
+    ) {
+      const next = await pvp.nextReadyGame(currentId)
+      if (
+        next &&
+        !disposed &&
+        pvp.autoAdvance &&
+        pvp.duel?.id === currentId
+      ) {
+        await navigateTo({
+          path: '/play/slime-city-pvp',
+          query: { duel: next },
+        })
+      }
     }
   } finally {
     lunge.value = null
@@ -1591,14 +1635,20 @@ async function copyInvite() {
   }
 }
 onMounted(async () => {
+  pvp.hydrateAutoAdvance()
+  if (pvp.duel?.id !== invitedId.value) pvp.clearDuel()
+  void pvp.loadGames()
   await lab.hydrateProgression()
   await lab.hydrateStory()
-  if (invitedId.value) {
+  if (!disposed && invitedId.value) {
     await pvp.load(invitedId.value)
-    pvp.watchDuel(invitedId.value)
+    if (!disposed) pvp.watchDuel(invitedId.value)
   }
 })
-onBeforeUnmount(() => pvp.stopWatching())
+onBeforeUnmount(() => {
+  disposed = true
+  pvp.stopWatching()
+})
 
 /**
  * The site header is the only header: the duel registers the Slime City
@@ -2427,6 +2477,23 @@ watch(
 .scpvp-tap:disabled,
 .scpvp-power:disabled {
   opacity: 0.45;
+}
+.scpvp-auto-advance {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #f3fbf6;
+  cursor: pointer;
+}
+.scpvp-auto-advance input {
+  accent-color: #c4f25d;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
 }
 .scpvp-fight {
   flex: 1 1 auto;

@@ -32,7 +32,76 @@
       top to bottom: plays and badge, the full name, the level pips, then the
       full stage title, each wrapping instead of truncating.
     -->
-    <span class="ccf-head">
+    <span v-if="peekPowers" class="ccf-head ccf-hand-head">
+      <span class="ccf-hand-top">
+        <b
+          v-if="card.kind === 'creature'"
+          class="ccf-attack"
+          :aria-label="balance.attack + ' power'"
+          >⚔ {{ balance.attack }}</b
+        >
+        <span
+          v-else
+          class="ccf-power-icon ccf-hand-left"
+          :title="powerIcons[0]?.description ?? kind"
+          :aria-label="powerIcons[0]?.description ?? kind"
+        >
+          {{ powerIcons[0]?.glyphs ?? card.symbol }}
+        </span>
+        <span
+          class="ccf-level"
+          :aria-label="'Level ' + level + ' of ' + maxLevel"
+          ><span class="ccf-pips"
+            ><i v-for="n in maxLevel" :key="n" :class="{ on: n <= level }"
+          /></span>
+          <b>LV {{ level }}</b></span
+        >
+        <b
+          v-if="card.kind === 'creature'"
+          class="ccf-toughness"
+          :aria-label="balance.hp + ' toughness'"
+          >♥ {{ balance.hp }}</b
+        >
+        <span
+          v-else-if="powerIcons[1]"
+          class="ccf-power-icon ccf-hand-right"
+          :title="powerIcons[1].description"
+          :aria-label="powerIcons[1].description"
+          >{{ powerIcons[1].glyphs }}</span
+        >
+      </span>
+      <strong class="ccf-name">{{ card.name }}</strong>
+      <span class="ccf-hand-overflow">
+        <span
+          class="ccf-cost"
+          :aria-label="plays + (plays === 1 ? ' play' : ' plays')"
+          :title="plays + (plays === 1 ? ' play' : ' plays')"
+        >
+          <i v-if="plays === 2" class="ccf-cost-double" aria-hidden="true" />
+          <i v-else aria-hidden="true" />
+        </span>
+        <SlimeCityArmorStat
+          v-if="card.kind === 'creature'"
+          :armor="balance.armor"
+        />
+        <span
+          v-if="peekPowers && rules && !iconOnly"
+          class="ccf-power-icons ccf-peek-powers"
+          data-testid="clash-card-peek-powers"
+        >
+          <span
+            v-for="(power, i) in overflowPowerIcons"
+            :key="i"
+            class="ccf-power-icon"
+            role="img"
+            :aria-label="power.description"
+            :title="power.description"
+            >{{ power.glyphs }}</span
+          >
+        </span>
+      </span>
+    </span>
+    <span v-else class="ccf-head">
       <span v-if="card.kind === 'creature'" class="ccf-fighter-stats">
         <b class="ccf-attack" :aria-label="balance.attack + ' power'">
           ⚔ {{ balance.attack }}
@@ -78,21 +147,6 @@
         <em class="ccf-badge">{{
           clashCardBadge(card, level, balanceVersion)
         }}</em>
-      </span>
-      <span
-        v-if="peekPowers && rules && !iconOnly"
-        class="ccf-power-icons ccf-peek-powers"
-        data-testid="clash-card-peek-powers"
-      >
-        <span
-          v-for="(power, i) in powerIcons"
-          :key="i"
-          class="ccf-power-icon"
-          role="img"
-          :aria-label="power.description"
-          :title="power.description"
-          >{{ power.glyphs }}</span
-        >
       </span>
       <strong class="ccf-name" :class="{ 'sr-only': iconOnly }">{{
         card.name
@@ -348,6 +402,11 @@ const powerIcons = computed(() =>
         ' ',
       ) || '✦',
   })),
+)
+const overflowPowerIcons = computed(() =>
+  card.value.kind === 'creature'
+    ? powerIcons.value
+    : powerIcons.value.slice(2),
 )
 const activeTerm = ref<ClashGlossaryEntry | null>(null)
 const lockedTerm = ref(false)
@@ -813,6 +872,55 @@ const kind = computed(() =>
   font-size: 9cqw;
   font-weight: 900;
   line-height: 1.1;
+}
+.ccf-hand-head {
+  align-items: stretch;
+  gap: 1cqw;
+}
+.ccf-hand-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8cqw;
+}
+.ccf-hand-top .ccf-level {
+  grid-area: 1 / 2;
+  justify-self: center;
+}
+.ccf-hand-top .ccf-attack,
+.ccf-hand-top .ccf-toughness {
+  font-size: 10cqw;
+  padding: 1cqw;
+}
+.ccf-hand-top .ccf-toughness,
+.ccf-hand-right {
+  grid-area: 1 / 3;
+  justify-self: end;
+}
+.ccf-hand-left {
+  grid-area: 1 / 1;
+  justify-self: start;
+}
+.ccf-hand-top .ccf-power-icon {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.6cqw 1cqw;
+  font-size: 7cqw;
+  white-space: nowrap;
+}
+.ccf-hand-head .ccf-name {
+  margin-top: 0;
+}
+.ccf-hand-overflow {
+  --sc-armor-size: 12cqw;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1cqw;
+}
+.ccf-hand-overflow .ccf-peek-powers {
+  flex: 1 1 0;
+  min-width: 0;
 }
 .ccf-peek-powers {
   max-width: 100%;

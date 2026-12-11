@@ -13,6 +13,7 @@ import {
   pvpRematch,
   pvpSnapshotRival,
   pvpTally,
+  nextReadyPvpGame,
   sortPvpGames,
   pvpCardRow,
   visibleClashTrapAt,
@@ -526,6 +527,13 @@ console.log(
   ])
   assert.equal(sorted[0], host, 'games waiting on you come first')
   assert.equal(sorted.at(-1)!.stage, 'finished')
+  assert.equal(nextReadyPvpGame(sorted, host.id), undefined)
+  const next = { ...host, id: 'next-duel' }
+  assert.equal(nextReadyPvpGame([host, waiting, next], host.id), next)
+  assert.equal(
+    nextReadyPvpGame([{ ...next, myTurn: false }], host.id),
+    undefined,
+  )
 
   const challenge = { ...open, invitedId: 8 }
   const incoming = pvpGameSummary(row, challenge, 8, now)!
@@ -1021,10 +1029,14 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   assert.doesNotMatch(duel, /<header-page-bar\b/)
   assert.match(
     duel,
-    /data-testid="slime-pvp-battle"\s*>\s*<NuxtLink\s+to="\/play\/slime-city\?vs=1"[\s\S]*?data-testid="slime-pvp-floating-back"[\s\S]*?>\s*◀\s*<\/NuxtLink>/,
+    /data-testid="slime-pvp-battle"\s*>\s*<NuxtLink\s+:to="backHref"[\s\S]*?data-testid="slime-pvp-floating-back"[\s\S]*?>\s*◀\s*<\/NuxtLink>/,
     'back to VS floats inside the battle without a header row',
   )
   assert.match(duel, /\.scpvp-floating-back \{\s*position: absolute;/)
+  assert.match(duel, /\/play\/slime-city\?vs=games/)
+  assert.match(duel, /data-testid="slime-pvp-auto-advance"/)
+  assert.match(duel, /completed = await pvp.send\(\{ t: 'end' \}\)/)
+  assert.match(duel, /await pvp.nextReadyGame\(currentId\)/)
   assert.equal(duel.match(/data-testid="slime-pvp-floating-back"/g)?.length, 1)
   assert.doesNotMatch(duel, /<SlimeCityQuickSettings\b/)
   const quickSettings = readFileSync(

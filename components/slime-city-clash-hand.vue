@@ -678,7 +678,6 @@ function tap(index: number): void {
   );
   --s: var(--rest);
   --r: 0deg;
-  --rules-open: 1;
   transition-delay: 0ms;
   z-index: 4;
 }

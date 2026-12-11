@@ -21,8 +21,12 @@ type Pilot = {
   y: number
   checkpoint: number
   card: { kind: string; then: string; age: number } | null
-  boss: { hp: number; mode: string } | null
+  boss: { hp: number; mode: string; x: number; timer: number } | null
   weapon: string
+  poncho: boolean
+  guard: number
+  throwCooldown: number
+  lastDeathCause: string | null
   won: boolean
   over: boolean
   lives: number
@@ -60,6 +64,22 @@ function attempt(seed: number, onlyIndex?: number) {
   let bossAct = ''
   let deathsAtLastBossProgress = 0
   let outcome = 'time-limit'
+  let observedDeaths = 0
+  const deathTrace: Array<{
+    act: string
+    elapsedSeconds: number
+    x: number
+    y: number
+    weapon: string
+    poncho: boolean
+    guard: number
+    cooldown: number
+    cause: string | null
+    bossMode: string | null
+    bossHp: number | null
+    bossDistance: number | null
+    bossTimer: number | null
+  }> = []
   while (elapsed < maxTicks) {
     if (game.over) {
       outcome = 'game-over'
@@ -70,6 +90,25 @@ function attempt(seed: number, onlyIndex?: number) {
     if (game.card && game.card.age >= 30) input.pressed.a = true
     game.update(input)
     elapsed++
+    if (game.road.deaths > observedDeaths) {
+      observedDeaths = game.road.deaths
+      deathTrace.push({
+        act: game.act.id,
+        elapsedSeconds: elapsed / FPS,
+        x: Math.round(game.x),
+        y: Math.round(game.y),
+        weapon: game.weapon,
+        poncho: game.poncho,
+        guard: game.guard,
+        cooldown: game.throwCooldown,
+        cause: game.lastDeathCause,
+        bossMode: game.boss?.mode ?? null,
+        bossHp: game.boss?.hp ?? null,
+        bossDistance: game.boss ? Math.round(game.boss.x - game.x) : null,
+        bossTimer: game.boss?.timer ?? null,
+      })
+      if (deathTrace.length > 12) deathTrace.shift()
+    }
     for (const id of game.road.done.slice(splits.length)) {
       splits.push({
         act: id,
@@ -131,6 +170,7 @@ function attempt(seed: number, onlyIndex?: number) {
     activeSeconds: game.road.ticks / FPS,
     elapsedSeconds: elapsed / FPS,
     deaths: game.road.deaths,
+    deathTrace,
     clears: splits,
     stoppedAt: {
       act: game.act.id,
@@ -162,6 +202,7 @@ const report = {
   target: '60-90 minutes, successful continuous normal campaign',
   pilot: 'existing attract policy, normal mode, input-only',
   continuous,
+  marshalCleared: continuous.clears.some((split) => split.act === 's1a4'),
   independentLevelClears: cleared.length,
   independentLevelCount: levels.length,
   levels,

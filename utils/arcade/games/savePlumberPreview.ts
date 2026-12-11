@@ -9670,8 +9670,7 @@ export class PlumberRun implements ArcadeGameInstance {
   /** Rewind living rollers only, so defeating one cannot farm rewards. */
   private rewindDuchessFoes(boss: Boss) {
     for (const foe of this.duchessClockwork) {
-      if (foe === this.heldRoller || foe.fade || foe.state === 'gone')
-        continue
+      if (foe === this.heldRoller || foe.fade || foe.state === 'gone') continue
       foe.x = foe.homeX
       foe.y = foe.homeY
       foe.vx = foe.vy = 0

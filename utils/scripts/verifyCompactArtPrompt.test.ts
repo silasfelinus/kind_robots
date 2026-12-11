@@ -42,13 +42,17 @@ const migration = readFileSync(
 )
 for (const type of COMPACT_ART_ENTITY_TYPES) {
   const model = type[0]!.toUpperCase() + type.slice(1)
-  const block = schema.match(new RegExp('model ' + model + ' \\{[\\s\\S]*?\\n\\}'))
+  const block = schema.match(
+    new RegExp('model ' + model + ' \\{[\\s\\S]*?\\n\\}'),
+  )
   assert.ok(block, model)
   assert.match(block[0], /artPrompt\s+String\?\s+@db.Text/)
   assert.match(block[0], /compactArtPrompt\s+String\?\s+@db.VarChar\(280\)/)
   assert.ok(
     migration.includes(
-      'ALTER TABLE `' + model + '` ADD COLUMN `compactArtPrompt` VARCHAR(280) NULL;',
+      'ALTER TABLE `' +
+        model +
+        '` ADD COLUMN `compactArtPrompt` VARCHAR(280) NULL;',
     ),
   )
 }

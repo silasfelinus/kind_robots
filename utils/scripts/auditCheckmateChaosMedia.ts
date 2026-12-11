@@ -4,6 +4,11 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { CHAOS_REQUIRED_ART_PATHS } from '../checkmateChaos/artPaths'
 import { CHAOS_REUSED_ART_PATHS } from '../checkmateChaos/skinArt'
+import {
+  CHAOS_WORKSPACE_ART,
+  CHAOS_WORKSPACE_DIMENSIONS,
+  chaosWorkspaceVariant,
+} from '../checkmateChaos/workspaceArt'
 
 const origin = 'https://kindrobots.org'
 const required = [...CHAOS_REQUIRED_ART_PATHS, ...CHAOS_REUSED_ART_PATHS]
@@ -17,17 +22,31 @@ function trustedSource(source: string, asset: string): URL {
     assert.equal(url.pathname, asset, 'Unexpected reused asset path')
     assert.equal(url.search, '', 'Unexpected reused asset query')
   } else {
-    assert.match(
-      url.pathname,
-      /^\/api\/art\/image\/\d+\/thumbnail$/,
-      'Expected signed thumbnail',
-    )
+    const variant = chaosWorkspaceVariant(asset)
+    if (variant) {
+      assert.equal(
+        url.pathname,
+        '/api/checkmate-chaos/workspace-art/' + variant,
+        'Unexpected workspace derivative path',
+      )
+    } else {
+      assert.match(
+        url.pathname,
+        /^\/api\/art\/image\/\d+\/thumbnail$/,
+        'Expected signed thumbnail',
+      )
+    }
     assert.ok(url.searchParams.has('sig') && url.searchParams.has('exp'))
   }
   return url
 }
 
 function checkDimensions(asset: string, width: number, height: number) {
+  const variant = chaosWorkspaceVariant(asset)
+  if (variant) {
+    assert.deepEqual([width, height], [...CHAOS_WORKSPACE_DIMENSIONS[variant]])
+    return
+  }
   const minimum = asset.endsWith('-piece-atlas.webp')
     ? [600, 200]
     : asset.endsWith('-board.webp')
@@ -59,6 +78,19 @@ async function selfTest() {
   assert.throws(() => trustedSource('/api/auth/login', asset))
   assert.throws(() => trustedSource('/api/art/image/1/thumbnail', asset))
   assert.throws(() => trustedSource(signed, CHAOS_REUSED_ART_PATHS[0]!))
+  const icon = CHAOS_WORKSPACE_ART.icon
+  assert.throws(() => trustedSource(signed, icon))
+  assert.equal(
+    trustedSource(
+      '/api/checkmate-chaos/workspace-art/icon?exp=1&sig=test',
+      icon,
+    ).origin,
+    origin,
+  )
+  checkDimensions(icon, 256, 256)
+  assert.throws(() => checkDimensions(icon, 480, 480))
+  checkDimensions(CHAOS_WORKSPACE_ART.card, 512, 768)
+  checkDimensions(CHAOS_WORKSPACE_ART.hero, 1280, 720)
   assert.equal(new Set(required).size, required.length)
   const fixture = await sharp({
     create: {

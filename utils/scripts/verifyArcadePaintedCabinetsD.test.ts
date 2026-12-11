@@ -13,6 +13,7 @@ import { BATTERY_MAZE_PAINTED } from '../arcade/games/batteryMaze'
 import { BRICK_BLOOM_PAINTED } from '../arcade/games/brickBloom'
 import { BURROW_BUDDY_PAINTED } from '../arcade/games/burrowBuddy'
 import { GLOOM_INVADERS_PAINTED } from '../arcade/games/gloomInvaders'
+import { HEDGEHOG_CROSSING_PAINTED } from '../arcade/games/hedgehogCrossing'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -83,6 +84,21 @@ const CABINETS: Cabinet[] = [
       'cloud-rain',
       'cloud-dark',
       'cloud-happy',
+    ],
+  },
+  {
+    slug: 'hedgehog-crossing',
+    manifest: HEDGEHOG_CROSSING_PAINTED,
+    sources: ['games/hedgehogCrossing.ts', 'hedgehogCrossing'],
+    names: [
+      'creek',
+      'road',
+      'hedgehog',
+      'hoglet',
+      'car',
+      'log',
+      'turtle',
+      'fox',
     ],
   },
 ]

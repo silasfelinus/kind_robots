@@ -43,3 +43,16 @@ ambiguity and failed/unknown submissions. Apply required safety and confirmation
 boundaries to consequential or ambiguous writes, not routine questions.
 
 The Projects workspace uses the current signed-in account for private work-order reads, independent of the optional Windows relay connection. Account changes clear private receipts, drafts and relay state. The browser draft editor is intentionally not a write path until durable deduplication and Family-to-Worker pickup are implemented. The existing Worker script is currently single-account scoped; do not submit Family work that future agents cannot retrieve.
+
+## Durable dispatch boundary
+
+POST /api/serendipity/todos accepts an explicitly confirmed batch of 1–5
+AGENT work orders. The authenticated requester owns each row, not the Worker.
+A unique nullable Serendipity request key and immutable batch hash make
+retries safe across restarts and reject changed payloads. The batch commits
+atomically to the existing Todo table. Existing Todo rows remain unchanged.
+Only admin JWTs can list or mark DONE the explicitly tagged orders at
+/api/serendipity/worker/todos and /api/serendipity/worker/todos/:id. Ordinary
+account queues remain private. Creation defaults disabled until Worker pickup
+and completion are connected and verified (SERENDIPITY_AGENT_DISPATCH_ENABLED).
+This is a schema-affecting additive change; deployment is not verified.

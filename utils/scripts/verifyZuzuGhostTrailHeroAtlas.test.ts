@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   drawGhostHeroAtlas,
+  HERO_ATLAS_MIN_FRAMES,
   heroAtlasFor,
   heroAtlasFrame,
   type HeroAtlas,
@@ -83,4 +84,42 @@ assert.equal(
   }),
   true,
 )
+const transitions = [
+  ['crouch', 2],
+  ['hit', 4],
+  ['poncho-loss', 6],
+  ['death', 8],
+] as const
+for (const [action, frames] of transitions) {
+  const transition = { ...pose, action, tick: 9999 }
+  const candidate = { ...atlas, action, frames }
+  assert.equal(HERO_ATLAS_MIN_FRAMES[action], frames)
+  assert.equal(heroAtlasFor(transition, [candidate]), candidate)
+  assert.equal(
+    heroAtlasFor(transition, [{ ...candidate, frames: frames - 1 }]),
+    undefined,
+  )
+  assert.equal(
+    heroAtlasFor({ ...transition, facing: -1 }, [candidate]),
+    undefined,
+  )
+  assert.equal(
+    heroAtlasFor({ ...transition, poncho: false }, [candidate]),
+    undefined,
+  )
+  assert.equal(heroAtlasFrame(transition, frames), 0)
+  assert.equal(heroAtlasFrame({ ...transition, progress: -1 }, frames), 0)
+  assert.equal(
+    heroAtlasFrame({ ...transition, progress: 0.5 }, frames),
+    Math.floor(frames / 2),
+  )
+  assert.equal(
+    heroAtlasFrame({ ...transition, progress: 1 }, frames),
+    frames - 1,
+  )
+  assert.equal(
+    heroAtlasFrame({ ...transition, progress: 2 }, frames),
+    frames - 1,
+  )
+}
 console.log('Ghost Trail atlas frame and independent facing contract passed')

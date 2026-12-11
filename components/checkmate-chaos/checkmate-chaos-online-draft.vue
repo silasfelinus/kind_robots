@@ -537,6 +537,7 @@ import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollect
 import { savedDeckCards } from '~/utils/checkmateChaos/deckBuilder'
 import { prepareCard, type CardPlay } from '~/utils/checkmateChaos/variantTurns'
 import { squareName } from '~/utils/chessweeper/chessEngine'
+import { chaosTurnCue, newCardPlayed } from '~/utils/checkmateChaos/sound'
 
 const props = defineProps<{
   compact?: boolean
@@ -638,19 +639,26 @@ const draft = computed(() =>
 const battle = computed(() =>
   current.value?.board?.phase === 'battle' ? current.value.board.match : null,
 )
-watch(
-  [() => current.value?.id, () => battle.value?.board.ply],
-  ([id, ply], [previousId, previousPly]) => {
-    if (
-      id &&
-      id === previousId &&
-      ply !== undefined &&
-      previousPly !== undefined &&
-      ply > previousPly
-    )
-      sound.move()
-  },
-)
+watch([() => current.value?.id, battle], ([id, next], [previousId, prior]) => {
+  if (
+    !id ||
+    id !== previousId ||
+    !next ||
+    !prior ||
+    (next.board.ply <= prior.board.ply &&
+      Boolean(next.result) === Boolean(prior.result))
+  )
+    return
+  sound.cue(
+    chaosTurnCue({
+      before: prior.board.position,
+      after: next.board.position,
+      card: newCardPlayed(prior.publicMoves, next.publicMoves),
+      result: next.result,
+      human: color.value,
+    }),
+  )
+})
 const color = computed<1 | -1>(() =>
   current.value?.seatId === 'seat-1' ? -1 : 1,
 )

@@ -6,10 +6,12 @@ import {
   type ArcadeSoundtrack,
 } from '~/utils/arcade/soundtrackMixer'
 import {
-  CHAOS_MOVE,
+  CHAOS_CUES,
   chaosMusicLoop,
+  type ChaosCue,
   type ChaosMusicScene,
 } from '~/utils/checkmateChaos/sound'
+import { chaosAudioMix } from '~/utils/checkmateChaos/settings'
 import { useCheckmateChaosSettingsStore } from '~/stores/checkmateChaosSettings'
 import { useKindRadioStore } from '~/stores/kindRadioStore'
 
@@ -50,7 +52,12 @@ export const useCheckmateChaosSoundStore = defineStore(
         assets: [],
       })
       engine.unlock()
+      applyMix()
       sync()
+    }
+
+    function applyMix() {
+      engine?.setMix(chaosAudioMix(settings.preferences))
     }
 
     function visibility() {
@@ -98,12 +105,30 @@ export const useCheckmateChaosSoundStore = defineStore(
       sync()
     }
 
+    function cue(name: ChaosCue) {
+      if (
+        attached.value &&
+        !hidden &&
+        settings.preferences.effects &&
+        settings.preferences.effectsVolume > 0
+      )
+        engine?.playNotes(CHAOS_CUES[name])
+    }
+
     function move() {
-      if (attached.value && !hidden && settings.preferences.effects)
-        engine?.playNotes(CHAOS_MOVE)
+      cue('move')
     }
 
     watch(() => [settings.preferences.music, radio.listening], sync)
+    watch(
+      () => [
+        settings.preferences.music,
+        settings.preferences.effects,
+        settings.preferences.musicVolume,
+        settings.preferences.effectsVolume,
+      ],
+      applyMix,
+    )
     function musicStatus() {
       return {
         scene: scene.value,
@@ -111,6 +136,14 @@ export const useCheckmateChaosSoundStore = defineStore(
       }
     }
 
-    return { attach, detach, setScene, move, musicActive, musicStatus }
+    return {
+      attach,
+      detach,
+      setScene,
+      move,
+      cue,
+      musicActive,
+      musicStatus,
+    }
   },
 )

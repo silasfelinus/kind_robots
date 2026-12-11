@@ -2,6 +2,7 @@ import { createError, defineEventHandler, setResponseHeader } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { requireApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
+import { userHasRole } from '@/server/utils/authUser'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -12,6 +13,9 @@ export default defineEventHandler(async (event) => {
         statusCode: 403,
         message: 'A signed-in user session is required.',
       })
+    }
+    if (!auth.isAdmin && !userHasRole(auth.user, 'FAMILY')) {
+      throw createError({ statusCode: 403, message: 'Family access required.' })
     }
     const where = { userId: auth.user.id, status: 'OPEN' as const }
     const [groups, count] = await Promise.all([

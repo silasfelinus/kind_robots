@@ -1,23 +1,24 @@
 ---
 contentType: tab
-channelKey: admin
+channelKey: projects
 tabKey: serendipity
 dashboardKey: scenario
 dashboardTab: serendipity
 label: Serendipity
 title: Serendipity
-subtitle: Talk to the story and watch the site respond
-description: Use the Serendipity voice surface, follow the shared message feed, and trigger playful spoken interactions.
-summary: Connect to the Windows voice runtime.
+subtitle: Direct your AI workforce
+description: Connect the Windows runtime or view the private agent work queue using your signed-in account.
+summary: Direct your AI agents by voice.
 icon: kind-icon:butterfly
 titleArt: /title-art/admin-serendipity.webp
 route: /serendipity
 sort: 45
-requiredRole: ADMIN
+requiredPermission: family
 tutorial:
   title: Talk to Kind Robots through Windows
   body: >-
-    Start the local Windows runtime, allow this exact browser origin in
+    Your signed-in account identifies the requester. View your private agent
+    work orders without connecting the Windows runtime. Start the local Windows runtime, allow this exact browser origin in
     SERENDIPITY_ALLOWED_ORIGINS, and connect with the separate local client
     credential. Use the Windows microphone or type Serendipity commands.
     Echo devices are optional output only. Remote browsers cannot connect
@@ -25,4 +26,4 @@ tutorial:
   image: /images/tutorials/wonder/voice-lab.webp
 ---
 
-Serendipity is an admin-only voice integration surface.
+Serendipity is a private workspace for signed-in Family members and administrators.

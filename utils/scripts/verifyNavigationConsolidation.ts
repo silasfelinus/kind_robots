@@ -350,18 +350,22 @@ assert.match(retiredParent, /\ntabKey: retired\n/)
 assert.doesNotMatch(retiredParent, /\nroute: /)
 
 assert.equal(
+  existsSync('content/channels/admin/serendipity.md'),
+  false,
+  'Serendipity lives in Projects, not Admin',
+)
+assert.equal(
   existsSync('content/channels/admin/retired/serendipity.md'),
   false,
-  'Serendipity is an active Admin tab, not a Retired subtab',
 )
-const serendipityTab = source('content/channels/admin/serendipity.md')
-assert.match(serendipityTab, /\nchannelKey: admin\n/)
+const serendipityTab = source('content/channels/projects/serendipity.md')
+assert.match(serendipityTab, /\nchannelKey: projects\n/)
 assert.doesNotMatch(serendipityTab, /\nparentTabKey: /)
 assert.match(serendipityTab, /\nroute: \/serendipity\n/)
-assert.match(serendipityTab, /\nrequiredRole: ADMIN\n/)
+assert.match(serendipityTab, /\nrequiredPermission: family\n/)
 const serendipityPage = source('content/serendipity.md')
-assert.match(serendipityPage, /\nchannelKey: admin\n/)
-assert.match(serendipityPage, /\nrequiredRole: ADMIN\n/)
+assert.match(serendipityPage, /\nchannelKey: projects\n/)
+assert.match(serendipityPage, /\nrequiredPermission: family\n/)
 
 const userAdminTab = source('content/channels/admin/user-admin.md')
 assert.match(userAdminTab, /\nlabel: Users & Moderation\n/)

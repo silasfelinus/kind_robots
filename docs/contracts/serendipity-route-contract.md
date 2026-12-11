@@ -2,8 +2,8 @@
 
 Serendipity is the canonical voice-led product identity in Kind Robots.
 
-- The canonical product route is `/serendipity`, and it is admin-only.
-- The root content page and active `Admin` tab keep the `serendipity` identity, while Admin access and the tab role keep route access restricted to administrators.
+- The canonical product route is `/serendipity`, and it requires a signed-in Family or administrator account.
+- The root content page and active `Projects` tab keep the `serendipity` identity. The existing `family` navigation permission includes administrators. The component and private API enforce the same account access.
 - `/serendipity-voice` is not a redirect, alias, compatibility route, content slug, component identity, or dashboard key.
 - The external relay repository and internal voice integration types may retain the `serendipity-voice` name when referring specifically to that subsystem.
 - Voice Lab links to `/serendipity`.
@@ -14,11 +14,11 @@ URL or credential is persisted. A fresh connection or runtime boot baselines
 cursors without replaying historical commands. The Windows app is the listener;
 Echo is optional output only. Remote browser access is not a relay tunnel.
 
-The Kind Robots placement registry maps the `serendipity` Project to Admin / Serendipity and the canonical route. The existing authenticated Project API supports a focused administrator repair from the voice console: verify the exact conductorSlug, update only channelKey, tabKey and liveUrl, and verify the returned receipt. This does not change lifecycle, ownership or Conductor projection state. The console keeps message feed, effects and art drafts in switchable, bounded scroll panes.
+The Kind Robots placement registry maps the `serendipity` Project to Projects / Serendipity and the canonical route. The existing authenticated Project API supports a focused administrator repair from the voice console: verify the exact conductorSlug, update only channelKey, tabKey and liveUrl, and verify the returned receipt. This does not change lifecycle, ownership or Conductor projection state. The console keeps message feed, effects and art drafts in switchable, bounded scroll panes.
 
 ## Private agent work orders (t-019)
 
-`GET /api/serendipity/todos` requires a validated signed-in user JWT.
+`GET /api/serendipity/todos` requires a validated signed-in Family or administrator JWT.
 Service/admin keys, machine credentials and other delegated auth kinds are
 not accepted. Even administrators see only the open agent work orders associated
 with their authenticated account. Todos are assigned to future Conductor AI agents,
@@ -41,3 +41,5 @@ completion paths remain authoritative. Return actual Todo IDs after successful
 creation; explicitly distinguish drafts, queued work, immediate completion,
 ambiguity and failed/unknown submissions. Apply required safety and confirmation
 boundaries to consequential or ambiguous writes, not routine questions.
+
+The Projects workspace uses the current signed-in account for private work-order reads, independent of the optional Windows relay connection. Account changes clear private receipts, drafts and relay state. The browser draft editor is intentionally not a write path until durable deduplication and Family-to-Worker pickup are implemented. The existing Worker script is currently single-account scoped; do not submit Family work that future agents cannot retrieve.

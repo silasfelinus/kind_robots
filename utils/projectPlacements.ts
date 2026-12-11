@@ -286,7 +286,7 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     route: '/conductor-app',
   },
   serendipity: {
-    channelKey: 'admin',
+    channelKey: 'projects',
     tabKey: 'serendipity',
     route: '/serendipity',
   },

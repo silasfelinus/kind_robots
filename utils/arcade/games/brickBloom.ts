@@ -4819,7 +4819,9 @@ class BrickBloom implements ArcadeGameInstance {
     }
     glow(g, ball.x, ball.y, 10 + heat * 2, colour, 0.5 + heat * 0.1)
     const frame = Math.floor(this.tick / 5) % 2
-    const size = 5 * PAINTED_PAD * 1.1
+    // The painted ball's subject fills about half its frame: draw it a touch larger than the
+    // 5px hitbox sprite so the pollen reads at play distance (presentation only).
+    const size = 5 * PAINTED_PAD * 1.75
     drawPainted(
       g,
       PAINTED.pollenBall,

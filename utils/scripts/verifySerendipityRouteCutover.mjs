@@ -132,3 +132,16 @@ assert.match(agentStore, /validateAgentReceipt\(\s*response\.data,\s*accountId,\
 assert.match(agentStore, /body: JSON\.stringify\(batch\)/)
 assert.match(component, /Confirm and queue work/)
 assert.match(component, /Retry same submission/)
+
+const commandGet = fs.readFileSync('server/api/serendipity/commands.get.ts', 'utf8')
+const commandPost = fs.readFileSync('server/api/serendipity/commands.post.ts', 'utf8')
+for (const source of [commandGet, commandPost]) {
+  assert.match(source, /auth\.kind !== 'jwt'/)
+  assert.match(source, /userHasRole\(auth\.user, 'FAMILY'\)/)
+  assert.match(source, /private, no-store/)
+}
+assert.match(commandGet, /where: \{ userId: auth\.user\.id \}/)
+assert.match(commandPost, /const userId = auth\.user\.id/)
+assert.match(commandPost, /userId_phrase: key/)
+assert.match(component, /activePanel === 'commands'/)
+assert.match(component, /mappedPhrase\(text\)/)

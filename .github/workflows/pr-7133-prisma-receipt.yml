@@ -1,8 +1,8 @@
 name: PR 7133 Prisma generation receipt
 
 on:
-  push:
-    branches: [worker/serendipity-t019-f7c289]
+  pull_request:
+    branches: [main]
     paths: [.github/workflows/pr-7133-prisma-receipt.yml]
 
 permissions:
@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   generate:
+    if: github.event.pull_request.number == 7133
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

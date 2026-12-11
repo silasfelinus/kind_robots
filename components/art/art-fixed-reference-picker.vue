@@ -49,12 +49,14 @@
         </button>
       </form>
       <p v-if="error" class="text-xs text-error" role="alert">{{ error }}</p>
-      <p v-else-if="loading" class="text-xs" role="status">Loading resources…</p>
+      <p v-else-if="loading" class="text-xs" role="status">
+        Loading resources…
+      </p>
       <p v-else-if="!items.length" class="text-xs opacity-70">
         No matching resources.
       </p>
-      <div class="kr-scroll max-h-64 overflow-y-auto">
-        <div class="grid grid-cols-2 gap-1 sm:grid-cols-3">
+      <div class="kr-scroll @container max-h-64 overflow-y-auto">
+        <div class="grid grid-cols-2 gap-1 @sm:grid-cols-3">
           <button
             v-for="item in items"
             :key="item.id"
@@ -76,7 +78,9 @@
             </div>
             <div class="p-1.5">
               <p class="truncate text-xs font-bold">{{ item.label }}</p>
-              <p class="line-clamp-2 text-[10px] opacity-70">{{ item.clause }}</p>
+              <p class="line-clamp-2 text-[10px] opacity-70">
+                {{ item.clause }}
+              </p>
               <p class="text-[10px] font-semibold text-primary">
                 {{ selected(item) ? 'Added' : '+ Keep fixed' }}
               </p>

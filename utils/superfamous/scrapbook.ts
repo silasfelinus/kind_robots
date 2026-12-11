@@ -2,7 +2,8 @@ import type { SignaturePowerId } from '../cometAcademy/specialPowers'
 import type { SfCityGame } from './cityGame'
 import { sfFinalDossier } from './cityNews'
 import { SF_NPC_DECK } from './deck'
-import type { sfLegacyView } from './legacyRun'
+import { SF_LEGACY_ENDING_ART, type sfLegacyView } from './legacyRun'
+import { promArt } from '../cometAcademy/artManifest'
 
 export const SF_SCRAPBOOK_KEY = 'kr-superfamous-scrapbook-v1'
 export const SF_SCRAPBOOK_LIMIT = 40
@@ -18,15 +19,27 @@ export interface SfScrapbookPage {
   villains: SignaturePowerId[]
   headlines: string[]
   cast: string[]
+  castIds?: SignaturePowerId[]
 }
 const identities = new Set<string>(SF_NPC_DECK.map((npc) => npc.signature))
-const endings = new Set([
-  'city-saved',
-  'city-lost',
-  'hero-icon',
-  'villain-icon',
-  'wild-card',
-])
+export const SF_SCRAPBOOK_ENDINGS = {
+  'city-saved': {
+    title: 'City saved',
+    art: promArt('endings/the-shield-changes-hands'),
+  },
+  'city-lost': { title: 'The city falls', art: SF_LEGACY_ENDING_ART['city-lost'] },
+  'hero-icon': { title: 'Heroic icon', art: SF_LEGACY_ENDING_ART['hero-icon'] },
+  'villain-icon': {
+    title: 'Infamous icon',
+    art: SF_LEGACY_ENDING_ART['villain-icon'],
+  },
+  'wild-card': { title: 'Wild card', art: SF_LEGACY_ENDING_ART['wild-card'] },
+} as const
+export type SfScrapbookEnding = keyof typeof SF_SCRAPBOOK_ENDINGS
+const endings = new Set<string>(Object.keys(SF_SCRAPBOOK_ENDINGS))
+const validEnding = (value: unknown): value is SfScrapbookEnding =>
+  typeof value === 'string' && endings.has(value)
+
 const validId = (value: unknown): value is SignaturePowerId =>
   typeof value === 'string' && identities.has(value)
 
@@ -62,6 +75,12 @@ export function sfScrapbookPage(
           dossier.contribution + ' finale contribution',
         ],
     cast: dossier.cast.map((entry) => entry.role + ': ' + entry.name),
+    castIds: [
+      ...new Set([
+        ...dossier.cast.map((entry) => entry.npc),
+        ...(legacy?.chapters.flatMap((chapter) => chapter.castIds) ?? []),
+      ]),
+    ],
   }
 }
 
@@ -81,6 +100,10 @@ export function sfReadScrapbook(raw: unknown): SfScrapbookPage[] {
     } catch {
       return []
     }
+  }
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const record = raw as Record<string, unknown>
+    raw = record.version === 2 ? record.pages : null
   }
   if (!Array.isArray(raw)) return []
   const pages: SfScrapbookPage[] = []
@@ -124,6 +147,9 @@ export function sfReadScrapbook(raw: unknown): SfScrapbookPage[] {
       villains,
       headlines: strings(p.headlines, 3),
       cast: strings(p.cast, 4),
+      ...(Array.isArray(p.castIds)
+        ? { castIds: [...new Set(p.castIds.filter(validId))] }
+        : {}),
     })
   }
   return pages
@@ -135,15 +161,76 @@ export function sfAddScrapbookPage(
   if (pages.some((entry) => entry.id === page.id)) return [...pages]
   return [page, ...pages].slice(0, SF_SCRAPBOOK_LIMIT)
 }
+export interface SfScrapbook {
+  version: 2
+  pages: SfScrapbookPage[]
+  characters: SignaturePowerId[]
+  endings: SfScrapbookEnding[]
+}
+
+// Derive discoveries from validated dossiers, including the old v1 array.
+// Old display-name-only cast entries are credited only if uniquely matched.
+function sfPageCharacters(page: SfScrapbookPage): SignaturePowerId[] {
+  const legacyCast = page.cast.flatMap((line) => {
+    const name = line.slice(line.indexOf(': ') + 2)
+    const matches = SF_NPC_DECK.filter((npc) => npc.alias === name)
+    return matches.length === 1 ? [matches[0]!.signature] : []
+  })
+  return [page.identity, ...page.villains, ...(page.castIds ?? legacyCast)]
+}
+
+export function sfReadCollection(raw: unknown): SfScrapbook {
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw)
+    } catch {
+      raw = null
+    }
+  }
+  const record =
+    raw && typeof raw === 'object' && !Array.isArray(raw)
+      ? (raw as Record<string, unknown>)
+      : null
+  const pages = sfReadScrapbook(raw)
+  const characters =
+    record?.version === 2 && Array.isArray(record.characters)
+      ? record.characters.filter(validId)
+      : []
+  const foundEndings =
+    record?.version === 2 && Array.isArray(record.endings)
+      ? record.endings.filter(validEnding)
+      : []
+  return {
+    version: 2,
+    pages,
+    characters: [...new Set([...characters, ...pages.flatMap(sfPageCharacters)])],
+    endings: [
+      ...new Set([...foundEndings, ...pages.map((page) => page.ending).filter(validEnding)]),
+    ],
+  }
+}
+
+export function sfCollectPage(
+  collection: SfScrapbook,
+  page: SfScrapbookPage,
+): SfScrapbook {
+  return sfReadCollection({
+    ...collection,
+    pages: sfAddScrapbookPage(collection.pages, page),
+    characters: [...collection.characters, ...sfPageCharacters(page)],
+    endings: [...collection.endings, page.ending],
+  })
+}
+
 // Shared save registry owns this key; never load a page into a live match.
 export function sfArchivePage(page: SfScrapbookPage | null): boolean {
   if (!page) return true
   try {
-    const pages = sfReadScrapbook(localStorage.getItem(SF_SCRAPBOOK_KEY))
-    if (!pages.some((entry) => entry.id === page.id))
+    const collection = sfReadCollection(localStorage.getItem(SF_SCRAPBOOK_KEY))
+    if (!collection.pages.some((entry) => entry.id === page.id))
       localStorage.setItem(
         SF_SCRAPBOOK_KEY,
-        JSON.stringify(sfAddScrapbookPage(pages, page)),
+        JSON.stringify(sfCollectPage(collection, page)),
       )
     return true
   } catch {

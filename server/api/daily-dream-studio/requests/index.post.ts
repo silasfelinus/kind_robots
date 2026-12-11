@@ -6,7 +6,10 @@ import {
   requireDailyDreamMember,
   resolveDailyDreamDraft,
 } from '~/server/utils/dailyDreamRequests'
-import { dailyDreamKey, normalizeDailyDreamInput } from '~/utils/dailyDreamRequest'
+import {
+  dailyDreamKey,
+  normalizeDailyDreamInput,
+} from '~/utils/dailyDreamRequest'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -35,11 +38,20 @@ export default defineEventHandler(async (event) => {
       row.status !== 'DRAFT' ||
       row.isPublic !== draft.isPublic ||
       row.isMature !== draft.isMature ||
-      JSON.stringify(normalizeDailyDreamInput(row.input)) !== JSON.stringify(draft.input)
+      JSON.stringify(normalizeDailyDreamInput(row.input)) !==
+        JSON.stringify(draft.input)
     ) {
-      throw createError({ statusCode: 409, message: 'Request key already used.' })
+      throw createError({
+        statusCode: 409,
+        message: 'Request key already used.',
+      })
     }
-    return { success: true, data: row, statusCode: 200, message: 'Draft saved.' }
+    return {
+      success: true,
+      data: row,
+      statusCode: 200,
+      message: 'Draft saved.',
+    }
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

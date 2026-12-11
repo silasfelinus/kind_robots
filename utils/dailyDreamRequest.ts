@@ -66,7 +66,9 @@ function facetIds(value: unknown): number[] {
   return [...new Set(value as number[])].sort((a, b) => a - b)
 }
 
-export function normalizeDailyDreamInput(value: unknown): DailyDreamRequestInput {
+export function normalizeDailyDreamInput(
+  value: unknown,
+): DailyDreamRequestInput {
   const input = record(value)
   onlyKeys(input, [
     'version',
@@ -81,8 +83,12 @@ export function normalizeDailyDreamInput(value: unknown): DailyDreamRequestInput
     throw new Error('Choose an explicit text provider.')
   }
   const pitchCount = input.pitchCount
-  if (typeof pitchCount !== 'number' || !Number.isInteger(pitchCount) ||
-      pitchCount < 0 || pitchCount > 5) {
+  if (
+    typeof pitchCount !== 'number' ||
+    !Number.isInteger(pitchCount) ||
+    pitchCount < 0 ||
+    pitchCount > 5
+  ) {
     throw new Error('Choose zero to five pitches per output.')
   }
   if (

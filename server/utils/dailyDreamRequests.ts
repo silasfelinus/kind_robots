@@ -7,7 +7,10 @@ import { normalizeDailyDreamDraft } from '~/utils/dailyDreamRequest'
 
 export async function requireDailyDreamMember(event: H3Event) {
   const auth = await requireHumanApiUser(event)
-  if (auth.isServerKey || (!auth.isAdmin && !userHasRole(auth.user, 'FAMILY'))) {
+  if (
+    auth.isServerKey ||
+    (!auth.isAdmin && !userHasRole(auth.user, 'FAMILY'))
+  ) {
     throw createError({ statusCode: 403, message: 'Family access required.' })
   }
   return auth
@@ -27,12 +30,17 @@ export async function resolveDailyDreamDraft(
     })
   }
   if (draft.isMature && !viewerShowsMature(auth.user)) {
-    throw createError({ statusCode: 403, message: 'Mature requests unavailable.' })
+    throw createError({
+      statusCode: 403,
+      message: 'Mature requests unavailable.',
+    })
   }
-  const facetIds = [...new Set([
-    ...draft.input.sharedFacetIds,
-    ...draft.input.outputs.flatMap((output) => output.facetIds),
-  ])]
+  const facetIds = [
+    ...new Set([
+      ...draft.input.sharedFacetIds,
+      ...draft.input.outputs.flatMap((output) => output.facetIds),
+    ]),
+  ]
   if (facetIds.length) {
     const entries = await loadFacetCatalogEntries({
       facetIds,
@@ -42,7 +50,10 @@ export async function resolveDailyDreamDraft(
     })
     const eligible = new Set(entries.map((entry) => entry.id))
     if (facetIds.some((id) => !eligible.has(id))) {
-      throw createError({ statusCode: 400, message: 'A selected Facet is unavailable.' })
+      throw createError({
+        statusCode: 400,
+        message: 'A selected Facet is unavailable.',
+      })
     }
   }
   return draft

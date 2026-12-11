@@ -1,3 +1,6 @@
+import { readQuestState } from '../quests/engine'
+import { CRYSTAL_STREET_QUESTS } from '../quests/books/crystalStreet'
+import type { QuestState } from '../quests/types'
 import { repairRun, type LogEntry, type RunState } from './rules'
 import { normalizeVolume } from './sound'
 import { TIP_IDS } from './tips'
@@ -166,12 +169,21 @@ function safeTree(value: unknown, depth = 0): boolean {
   )
 }
 
-const sections = ['run', 'scrapbook', 'settings', 'tips', 'reset'] as const
+const sections = [
+  'run',
+  'scrapbook',
+  'settings',
+  'tips',
+  'reset',
+  'quests',
+] as const
+// Saves written before the quest board have no quests stamp; it reads as 0.
+const OPTIONAL_SECTIONS = new Set<string>(['quests'])
 export type SaveSection = (typeof sections)[number]
 export type SaveStamps = Record<SaveSection, number>
 
 export function emptyStamps(): SaveStamps {
-  return { run: 0, scrapbook: 0, settings: 0, tips: 0, reset: 0 }
+  return { run: 0, scrapbook: 0, settings: 0, tips: 0, reset: 0, quests: 0 }
 }
 
 export interface CrystalStreetSave {
@@ -181,6 +193,28 @@ export interface CrystalStreetSave {
   scrapbook: Scrapbook
   settings: CrystalStreetSettings
   tips: string[]
+  /** Shared daily, weekly and evergreen quest progress (utils/quests). */
+  quests: QuestState | null
+}
+
+/** Quest progress from an untrusted save, limited to this game's book. */
+export function restoreCrystalQuests(value: unknown): QuestState | null {
+  if (!object(value)) return null
+  const state = readQuestState(value, new Date())
+  const definitions = [
+    ...CRYSTAL_STREET_QUESTS.daily,
+    ...CRYSTAL_STREET_QUESTS.weekly,
+    ...CRYSTAL_STREET_QUESTS.evergreen,
+  ]
+  const metrics = new Set(definitions.map((quest) => quest.metric))
+  const ids = new Set(definitions.map((quest) => quest.id))
+  for (const window of [state.daily, state.weekly, state.evergreen]) {
+    window.counts = Object.fromEntries(
+      Object.entries(window.counts).filter(([key]) => metrics.has(key)),
+    )
+    window.claimed = window.claimed.filter((id) => ids.has(id))
+  }
+  return state
 }
 
 export function accountSaveKey(owner: number): string {
@@ -201,7 +235,9 @@ export function parseCrystalStreetSave(source: string): CrystalStreetSave {
     !strings(raw.tips)
   )
     throw new Error('Invalid Crystal Street save.')
-  const stamps = raw.stamps
+  const stamps: Record<string, unknown> = { ...raw.stamps }
+  for (const key of OPTIONAL_SECTIONS)
+    if (stamps[key] === undefined) stamps[key] = 0
   if (
     !sections.every(
       (key) =>
@@ -233,6 +269,7 @@ export function parseCrystalStreetSave(source: string): CrystalStreetSave {
     scrapbook: restoreScrapbook(book),
     settings: restoreSettings(raw.settings),
     tips: TIP_IDS.filter((id) => (raw.tips as string[]).includes(id)),
+    quests: restoreCrystalQuests(raw.quests),
   }
 }
 
@@ -275,5 +312,6 @@ export function mergeCrystalStreetSaves(
     scrapbook,
     settings: newer('settings').settings,
     tips: newer('tips').tips,
+    quests: newer('quests').quests ?? local.quests ?? remote.quests,
   }
 }

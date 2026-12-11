@@ -1,6 +1,11 @@
 import { useAchievementStore } from '~/stores/achievementStore'
 import { usePlaybookRunReviewStore } from '~/stores/playbookRunReviewStore'
 import { crystalStreetDeeds } from '~/utils/crystalStreet/achievements'
+import { useQuestStore } from '~/stores/questStore'
+import {
+  CRYSTAL_QUEST_GAME,
+  crystalQuestMetrics,
+} from '~/utils/crystalStreet/questMetrics'
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { loadPlaybookLiveText } from './utils/playbookLiveText'
@@ -79,6 +84,10 @@ export const useCrystalStreetStore = defineStore('crystalStreet', () => {
   const scrapbook = ref<Scrapbook>(emptyScrapbook())
   const settings = ref<CrystalStreetSettings>({ ...DEFAULT_SETTINGS })
   const tipsSeen = ref<string[]>([])
+  // Shared daily, weekly and evergreen Dares (utils/quests). The quest store
+  // keeps device progress; the account save carries it between devices.
+  const quests = useQuestStore()
+  const questsClaimable = computed(() => quests.claimable(CRYSTAL_QUEST_GAME))
   // Tips run through a player's first week unless they choose otherwise.
   const tip = computed(() => {
     const mode = settings.value.tips
@@ -146,6 +155,7 @@ export const useCrystalStreetStore = defineStore('crystalStreet', () => {
       scrapbook: scrapbook.value,
       settings: settings.value,
       tips: tipsSeen.value,
+      quests: quests.snapshot(CRYSTAL_QUEST_GAME),
     }
   }
 
@@ -155,6 +165,7 @@ export const useCrystalStreetStore = defineStore('crystalStreet', () => {
     scrapbook.value = save.scrapbook
     settings.value = save.settings
     tipsSeen.value = save.tips
+    if (save.quests) quests.restore(CRYSTAL_QUEST_GAME, save.quests)
     accountHasSave.value = true
   }
 
@@ -171,6 +182,8 @@ export const useCrystalStreetStore = defineStore('crystalStreet', () => {
       tips: Array.isArray(seen)
         ? TIP_IDS.filter((id) => seen.includes(id))
         : [],
+      // Guest quests already live in the quest store's device key.
+      quests: null,
     }
   }
 
@@ -308,6 +321,8 @@ export const useCrystalStreetStore = defineStore('crystalStreet', () => {
     settings.value = { ...DEFAULT_SETTINGS }
     tipsSeen.value = []
     try {
+      // Device quests stand until an account save carrying its own replaces them.
+      quests.load(CRYSTAL_QUEST_GAME)
       const owner = accountOwner.value
       if (owner) {
         const saved = localStorage.getItem(accountSaveKey(owner))
@@ -346,7 +361,7 @@ export const useCrystalStreetStore = defineStore('crystalStreet', () => {
     try {
       const guest = readGuest()
       applySnapshot(guest)
-      persist('run', 'scrapbook', 'settings', 'tips')
+      persist('run', 'scrapbook', 'settings', 'tips', 'quests')
       guestProgress.value = false
     } catch {
       accountStatus.value = 'Could not import this browser’s guest save.'
@@ -426,8 +441,14 @@ export const useCrystalStreetStore = defineStore('crystalStreet', () => {
         friends: [...scrapbook.value.friends, ...met],
       }
     record(next)
-    if (bookBefore !== scrapbook.value) persist('run', 'scrapbook')
-    else persist('run')
+    // Only a committed move counts toward Dares, once per move.
+    const counted = crystalQuestMetrics(before, next)
+    for (const { metric, amount } of counted)
+      quests.record(CRYSTAL_QUEST_GAME, metric, amount)
+    const changed: SaveSection[] = ['run']
+    if (bookBefore !== scrapbook.value) changed.push('scrapbook')
+    if (counted.length) changed.push('quests')
+    persist(...changed)
     // Only a committed move awards: load() restores a saved week directly.
     const deeds = crystalStreetDeeds(before, next, bookBefore, scrapbook.value)
     if (deeds.length) {
@@ -444,6 +465,11 @@ export const useCrystalStreetStore = defineStore('crystalStreet', () => {
       `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
     commit(newRun({ ...options, seed }))
     usePlaybookRunReviewStore().begin('crystal-street', seed)
+  }
+
+  /** The quest board claimed a Dare; carry the stars to the account save. */
+  function noteQuestClaimed(): void {
+    persist('quests')
   }
 
   function abandon(): void {
@@ -514,6 +540,8 @@ export const useCrystalStreetStore = defineStore('crystalStreet', () => {
     tipsSeen,
     seeTip,
     resetTips,
+    questsClaimable,
+    noteQuestClaimed,
     choose: (choiceId: string) => move(chooseInRun, choiceId),
     reroll: () => move(rerollInRun),
     resolve: () => move(resolveInRun),

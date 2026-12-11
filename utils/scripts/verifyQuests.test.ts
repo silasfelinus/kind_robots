@@ -334,6 +334,7 @@ const sources: Record<string, string> = {
   'tarot-studio': read('stores/tarotReaderStore.ts'),
   'game-of-captains': read('stores/gameOfCaptainsStore.ts'),
   'emperor-of-dust': read('stores/emperorFortressStore.ts'),
+  'crystal-street': read('utils/crystalStreet/questMetrics.ts'),
   'checkmate-chaos':
     read('server/utils/checkmateChaosCollection.ts') +
     read('server/utils/checkmateChaosQuestCredit.ts') +

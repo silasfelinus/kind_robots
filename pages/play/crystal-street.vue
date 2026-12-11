@@ -145,6 +145,7 @@
         @credits="view = 'credits'"
       />
       <crystal-street-theme v-else-if="view === 'theme'" />
+      <crystal-street-quests v-else-if="view === 'quests'" />
       <crystal-street-scrapbook
         v-else-if="view === 'scrapbook' || view === 'achievements'"
         :key="view"
@@ -259,6 +260,7 @@ type View =
   | 'pack'
   | 'scrapbook'
   | 'achievements'
+  | 'quests'
   | MenuScreen
 
 const MENU_SCREENS = new Set<View>([
@@ -266,6 +268,7 @@ const MENU_SCREENS = new Set<View>([
   'credits',
   'theme',
   'achievements',
+  'quests',
 ])
 
 const store = useCrystalStreetStore()
@@ -308,6 +311,12 @@ const dialItems = computed<DialItem[]>(() => {
   }
   if (store.scrapbook.runs.length || (r && !menuScreen.value))
     items.push({ id: 'scrapbook', label: 'Scrapbook', icon: 'kind-icon:book' })
+  items.push({
+    id: 'quests',
+    label: 'Dares',
+    icon: 'kind-icon:star',
+    badge: store.questsClaimable ? String(store.questsClaimable) : undefined,
+  })
   items.push({
     id: 'achievements',
     label: 'Achievements',

@@ -19,6 +19,7 @@ const initial: CrystalStreetSave = {
   scrapbook: emptyScrapbook(),
   settings: { ...DEFAULT_SETTINGS },
   tips: [],
+  quests: null,
 }
 const roundTrip = (save: CrystalStreetSave) =>
   parseCrystalStreetSave(JSON.stringify(save))

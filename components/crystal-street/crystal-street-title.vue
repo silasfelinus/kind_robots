@@ -468,6 +468,16 @@ const menu = computed<MenuItem[]>(() => {
       detail: () =>
         `${runs} ${runs === 1 ? 'week' : 'weeks'} · ${store.metVillains.size} nightmares · ${store.scrapbook.friends.length} friends`,
     })
+  const dares = store.questsClaimable
+  items.push({
+    view: 'quests',
+    label: 'Dares',
+    icon: 'kind-icon:star',
+    detail: () =>
+      dares
+        ? `${dares} ${dares === 1 ? 'dare' : 'dares'} ready to claim`
+        : 'Daily, weekly and forever dares',
+  })
   items.push({
     view: 'achievements',
     label: 'Achievements',

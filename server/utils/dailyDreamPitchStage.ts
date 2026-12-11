@@ -56,7 +56,8 @@ export async function completeDailyDreamPitchStage(
     } catch (error) {
       throw createError({
         statusCode: 400,
-        message: error instanceof Error ? error.message : 'Invalid pitch result.',
+        message:
+          error instanceof Error ? error.message : 'Invalid pitch result.',
       })
     }
     for (const round of rounds) {

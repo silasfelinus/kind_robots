@@ -385,10 +385,7 @@ export async function reviseDailyDreamPitchReview(
   }
   const nextStatus = action === 'regenerate' ? 'QUEUED' : 'AWAITING_SELECTION'
   if (normalizeDailyDreamInput(existing.input).pitchCount === 0) changed()
-  if (
-    existing.status === nextStatus &&
-    existing.revision === revision + 1
-  ) {
+  if (existing.status === nextStatus && existing.revision === revision + 1) {
     return existing
   }
   if (

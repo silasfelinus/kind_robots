@@ -263,14 +263,20 @@ for (const route of [
 
 console.log('Daily Dream queue contracts passed.')
 
-const roundOutput = { id: 8, outputKey: 'dream', status: 'PENDING', pitchRound: 2 }
+const roundOutput = {
+  id: 8,
+  outputKey: 'dream',
+  status: 'PENDING',
+  pitchRound: 2,
+}
 const roundInput = { outputKeys: ['dream'], pitchCount: 1 }
 const roundResult = {
   outputs: [{ key: 'dream', pitches: [{ title: ' A ', body: ' B ' }] }],
 }
-assert.deepEqual(planDailyDreamPitchRound(roundResult, roundInput, [roundOutput]), [
-  { outputId: 8, round: 3, pitches: [{ title: 'A', body: 'B', ordinal: 1 }] },
-])
+assert.deepEqual(
+  planDailyDreamPitchRound(roundResult, roundInput, [roundOutput]),
+  [{ outputId: 8, round: 3, pitches: [{ title: 'A', body: 'B', ordinal: 1 }] }],
+)
 assert.throws(() => planDailyDreamPitchRound(roundResult, roundInput, []))
 assert.throws(() =>
   planDailyDreamPitchRound(roundResult, roundInput, [
@@ -278,7 +284,9 @@ assert.throws(() =>
   ]),
 )
 assert.throws(() =>
-  planDailyDreamPitchRound(roundResult, { ...roundInput, pitchCount: 0 }, [roundOutput]),
+  planDailyDreamPitchRound(roundResult, { ...roundInput, pitchCount: 0 }, [
+    roundOutput,
+  ]),
 )
 assert.throws(() =>
   planDailyDreamPitchRound(roundResult, roundInput, [
@@ -286,7 +294,11 @@ assert.throws(() =>
   ]),
 )
 const pitchStage = readFileSync('server/utils/dailyDreamPitchStage.ts', 'utf8')
-assert.ok(pitchStage.includes('await assertDailyDreamLease(tx, id, leaseToken, \'pitch\')'))
+assert.ok(
+  pitchStage.includes(
+    "await assertDailyDreamLease(tx, id, leaseToken, 'pitch')",
+  ),
+)
 assert.ok(pitchStage.includes('tx.dailyDreamPitch.createMany'))
 assert.ok(pitchStage.includes('tx.dailyDreamClaim.updateMany'))
 assert.ok(pitchStage.includes('planDailyDreamPitchRound('))

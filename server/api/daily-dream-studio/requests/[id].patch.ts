@@ -76,7 +76,9 @@ export default defineEventHandler(async (event) => {
         data: await reviseDailyDreamPitchReview(id, revision, action, auth),
         statusCode: 200,
         message:
-          action === 'regenerate' ? 'New pitch round queued.' : 'Review deferred.',
+          action === 'regenerate'
+            ? 'New pitch round queued.'
+            : 'Review deferred.',
       }
     }
     if (action === 'retry') {

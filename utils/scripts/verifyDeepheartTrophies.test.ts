@@ -752,10 +752,7 @@ for (const seats of [2, 3, 4]) {
   assert.equal(view.guard, oldView.guard + 2)
   assert.equal(view.pursuitSupply, true)
   assert.equal(oldView.pursuitSupply, undefined)
-  assert.equal(
-    deckRenown(next.players.find((p) => p.id === rival.id)!.deck),
-    0,
-  )
+  assert.equal(deckRenown(next.players.find((p) => p.id === rival.id)!.deck), 0)
   const blade = view.hand.find((card) => card.family === 'v6-blade')!
   const play = v6
     .legalActions(next, rival.id)

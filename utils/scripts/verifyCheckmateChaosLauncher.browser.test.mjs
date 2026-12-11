@@ -21,7 +21,6 @@ const entry = [
   "import Decks from '~/components/checkmate-chaos/checkmate-chaos-deck-builder.vue'",
   "import Story from '~/components/checkmate-chaos/checkmate-chaos-story-console.vue'",
   "import CardReview from '~/components/checkmate-chaos/checkmate-chaos-card-review.vue'",
-  "import { createCollection } from '~/utils/checkmateChaos/collection'",
   "import { useCheckmateChaosPreviewStore } from '~/stores/checkmateChaosPreview'",
   "import { useCheckmateChaosSoundStore } from '~/stores/checkmateChaosSound'",
   "import { STARTER_DECKS } from '~/utils/checkmateChaos/cards'",
@@ -33,7 +32,7 @@ const entry = [
   'const user = reactive({ authenticatedUserId: guestFixture ? 10 : 21, isAdmin: !guestFixture, async initialize() {} })',
   'window.__user = user',
   'window.__guestRequests = []',
-  "window.__request = async (url, options = {}) => { if (guestFixture) window.__guestRequests.push(url); if (url.endsWith('/preview-art')) return { '/images/checkmate-chaos/splash.webp': '/fixture-art/valid.png', '/images/checkmate-chaos/icon.webp': '/fixture-art/broken.png' }; if (url.endsWith('/collection')) return { state: createCollection(), decks: {}, claimedAwards: [] }; if (url.endsWith('/admin-review')) { const response = await fetch('/fixture-review', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
+  "window.__request = async (url, options = {}) => { if (guestFixture) window.__guestRequests.push(url); if (url.endsWith('/preview-art')) return { '/images/checkmate-chaos/splash.webp': '/fixture-art/valid.png', '/images/checkmate-chaos/icon.webp': '/fixture-art/broken.png' }; if (url.endsWith('/collection')) { const response = await fetch('/fixture-collection', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; if (url.endsWith('/admin-review')) { const response = await fetch('/fixture-review', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; if (url.includes('/game-saves/')) { const response = await fetch('/fixture-save', { ...options, headers: { 'content-type': 'application/json', 'x-fixture-user': String(user.authenticatedUserId) } }); const data = await response.json(); if (!response.ok) throw Object.assign(Error(data.message), { status: response.status }); return data }; return [] }",
   'const pinia = createPinia()',
   "const app = createApp(guestFixture ? { render: () => h('main', { class: 'flex h-full min-h-0 flex-col overflow-hidden' }, [h(Constructed)]) } : Launcher)",
   'app.use(pinia)',
@@ -162,7 +161,7 @@ const fixture = Buffer.from(
 const serviceBundle = await build({
   stdin: {
     contents:
-      "export { readAccountSave, writeAccountSave } from './server/utils/gameSaves'; export { parseGameSave } from './utils/gameSaves/envelope'; export { gameSaveBySlug, gameSaveAccountSlug } from './utils/gameSaves/registry'; export { listCardReviews, writeCardReview } from './server/utils/checkmateChaosReview'",
+      "export { readAccountSave, writeAccountSave } from './server/utils/gameSaves'; export { parseGameSave } from './utils/gameSaves/envelope'; export { gameSaveBySlug, gameSaveAccountSlug } from './utils/gameSaves/registry'; export { listCardReviews, writeCardReview } from './server/utils/checkmateChaosReview'; export { loadCollection, collectionView, executeCollectionCommand, parseCollectionRequest } from './server/utils/checkmateChaosCollection'; export { COLLECTION_CARDS } from './utils/checkmateChaos/collection'",
     resolveDir: root,
     loader: 'ts',
   },
@@ -182,6 +181,11 @@ const {
   gameSaveAccountSlug,
   listCardReviews,
   writeCardReview,
+  loadCollection,
+  collectionView,
+  executeCollectionCommand,
+  parseCollectionRequest,
+  COLLECTION_CARDS,
 } = await import(
   'data:text/javascript;base64,' +
     Buffer.from(serviceBundle.outputFiles[0].text).toString('base64')
@@ -292,6 +296,8 @@ try {
         return operation(reviewDb)
       },
     }
+    let loseBoosterReply = true
+    const economyRequests = []
     await page.route('https://checkmate.test/**', async (route) => {
       const request = route.request()
       const pathname = new URL(request.url()).pathname
@@ -333,6 +339,43 @@ try {
               ? await writeCardReview(reviewDb, auth, request.postDataJSON())
               : await listCardReviews(reviewDb, auth)
           return respond(200, result)
+        } catch (error) {
+          return respond(error.statusCode ?? 500, {
+            message: error.statusMessage ?? error.message,
+          })
+        }
+      }
+      if (pathname === '/fixture-collection') {
+        const actor = Number(request.headers()['x-fixture-user'])
+        const respond = (status, data) =>
+          route.fulfill({
+            status,
+            contentType: 'application/json',
+            body: JSON.stringify(data),
+          })
+        if (![21, 22].includes(actor))
+          return respond(401, { message: 'Sign in first' })
+        try {
+          if (request.method() !== 'POST')
+            return respond(
+              200,
+              collectionView(await loadCollection(table, actor)),
+            )
+          const input = parseCollectionRequest(request.postDataJSON())
+          economyRequests.push({ actor, input })
+          // Deterministic real service: five copies of the first common
+          // expansion card. Lose only the first committed booster response.
+          const data = await executeCollectionCommand(
+            table,
+            actor,
+            input,
+            () => 0,
+          )
+          if (input.command.kind === 'open' && loseBoosterReply) {
+            loseBoosterReply = false
+            return respond(503, { message: 'Committed response lost' })
+          }
+          return respond(200, data)
         } catch (error) {
           return respond(error.statusCode ?? 500, {
             message: error.statusMessage ?? error.message,
@@ -601,6 +644,91 @@ try {
       await page.getByTestId('chaos-collection').waitFor()
       await button('Packs').click()
       await page.getByText('5 collectible cards').waitFor()
+      await page.getByText('100 coins', { exact: true }).waitFor()
+      await page.getByText('65%', { exact: true }).waitFor()
+      await page.getByText('25%', { exact: true }).waitFor()
+      await page.getByText('9%', { exact: true }).waitFor()
+      await page.getByText('1%', { exact: true }).waitFor()
+      await button('Open booster · 100 coins').click()
+      await page
+        .getByText('Result uncertain. Retry the same request to recover it.')
+        .waitFor()
+      const committed = await loadCollection(table, 21)
+      assert.equal(committed.state.coins, 0)
+      assert.equal(committed.state.revision, 1)
+      assert.equal(committed.receipts.length, 1)
+      const bought = committed.receipts[0].cards[0]
+      assert.deepEqual(committed.receipts[0].cards, Array(5).fill(bought))
+      assert.deepEqual(committed.receipts[0].newCards, [
+        true,
+        false,
+        false,
+        false,
+        false,
+      ])
+      await page.reload()
+      await button('Collection & packs').click()
+      await button('Recover transaction').click()
+      const reveal = page.getByTestId('chaos-booster-reveal')
+      await reveal.waitFor()
+      assert.equal(await reveal.locator('article').count(), 5)
+      assert.equal(
+        await reveal.getByText('New card', { exact: true }).count(),
+        1,
+      )
+      assert.equal(
+        await reveal.getByText('Duplicate', { exact: true }).count(),
+        4,
+      )
+      assert.equal(economyRequests.length, 2)
+      assert.deepEqual(economyRequests[0], economyRequests[1])
+      assert.deepEqual(await loadCollection(table, 21), committed)
+      assert.equal(await button('Open booster · 100 coins').isDisabled(), true)
+      await button('Collection').click()
+      await page.getByLabel('Filter ownership').selectOption('duplicates')
+      const saleCard = page.getByTestId('chaos-collection').locator('article')
+      await saleCard.getByText('5 owned', { exact: true }).waitFor()
+      assert.equal(await saleCard.count(), 1)
+      const card = COLLECTION_CARDS.find((entry) => entry.id === bought)
+      await saleCard
+        .getByRole('button', { name: 'Sell 1 · +' + card.sellValue + ' coins' })
+        .click()
+      await saleCard.getByText('4 owned', { exact: true }).waitFor()
+      const sold = await loadCollection(table, 21)
+      assert.equal(sold.state.coins, card.sellValue)
+      assert.equal(sold.state.owned[bought], 4)
+      assert.equal(sold.state.revision, 2)
+      await button('Achievements').click()
+      const award = page.getByTestId('chaos-award-booster-beginner')
+      await award.getByRole('button', { name: '+25 coins' }).click()
+      await award.getByRole('button', { name: 'Claimed' }).waitFor()
+      assert.equal(
+        await award.getByRole('button', { name: 'Claimed' }).isDisabled(),
+        true,
+      )
+      const awarded = await loadCollection(table, 21)
+      assert.equal(awarded.state.coins, card.sellValue + 25)
+      assert.equal(awarded.state.revision, 3)
+      assert.deepEqual(awarded.claimedAwards, ['booster-beginner'])
+      await button('Quests').click()
+      const quest = page.getByTestId('chaos-quest-daily-booster')
+      const reward = collectionView(awarded).quests.find(
+        (entry) => entry.quest.id === 'daily-booster',
+      ).coins
+      await quest.getByRole('button', { name: '+' + reward + ' coins' }).click()
+      await quest.getByRole('button', { name: 'Claimed' }).waitFor()
+      assert.equal(
+        await quest.getByRole('button', { name: 'Claimed' }).isDisabled(),
+        true,
+      )
+      const finalCollection = await loadCollection(table, 21)
+      assert.equal(finalCollection.state.coins, card.sellValue + 25 + reward)
+      assert.equal(finalCollection.state.revision, 4)
+      assert.equal(finalCollection.receipts.length, 4)
+      assert.equal((await loadCollection(table, 22)).state.coins, 100)
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-collection-recovery.png'),
+      })
       await back()
       await button('Decks').click()
       await page.getByTestId('chaos-deck-builder').waitFor()
@@ -752,7 +880,7 @@ try {
       await button('Scrapbook').click()
       const scrapbook = page.getByTestId('chaos-scrapbook')
       await scrapbook.waitFor()
-      await scrapbook.getByText('24 / 160 cards owned').waitFor()
+      await scrapbook.getByText('25 / 160 cards owned').waitFor()
       await scrapbook.getByRole('button', { name: /^skins$/i }).click()
       assert.equal(await scrapbook.locator('article').count(), 4)
       await scrapbook.getByRole('button', { name: /^story$/i }).click()
@@ -1031,6 +1159,7 @@ try {
         accountSaveRestoreAndConflict: true,
         adminGuard: true,
         cardReviewAcceptance: true,
+        economyRecoveryAcceptance: true,
         guestLocalAcceptance: true,
       })
       console.log(

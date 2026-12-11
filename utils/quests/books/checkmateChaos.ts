@@ -3,6 +3,8 @@ import type { QuestBook } from '../types'
 export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
   game: 'checkmate-chaos',
   title: 'Checkmate Chaos',
+  dailyCount: 7,
+  weeklyCount: 6,
   daily: [
     {
       id: 'daily-booster',
@@ -35,6 +37,30 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
       metric: 'award-claimed',
       target: 1,
       stars: 1,
+    },
+    {
+      id: 'daily-puzzle',
+      title: 'Morning Problem',
+      description: 'Solve a puzzle.',
+      metric: 'puzzle-solved',
+      target: 1,
+      stars: 2,
+    },
+    {
+      id: 'daily-chapter',
+      title: 'Chapter and Verse',
+      description: 'Win a story chapter.',
+      metric: 'chapter-won',
+      target: 1,
+      stars: 2,
+    },
+    {
+      id: 'daily-run-battle',
+      title: 'Run the Gauntlet',
+      description: 'Win a solo-run battle.',
+      metric: 'run-battle-won',
+      target: 1,
+      stars: 2,
     },
   ],
   weekly: [
@@ -69,6 +95,22 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
       metric: 'award-claimed',
       target: 2,
       stars: 3,
+    },
+    {
+      id: 'weekly-chapters',
+      title: 'Storyteller',
+      description: 'Win three story chapters.',
+      metric: 'chapter-won',
+      target: 3,
+      stars: 4,
+    },
+    {
+      id: 'weekly-run-battles',
+      title: 'Road Warrior',
+      description: 'Win three solo-run battles.',
+      metric: 'run-battle-won',
+      target: 3,
+      stars: 4,
     },
   ],
   evergreen: [
@@ -136,6 +178,30 @@ export const CHECKMATE_CHAOS_QUESTS: QuestBook = {
       metric: 'booster-opened',
       target: 10,
       stars: 6,
+    },
+    {
+      id: 'ever-puzzles',
+      title: 'Problem Collector',
+      description: 'Solve twelve puzzles.',
+      metric: 'puzzle-solved',
+      target: 12,
+      stars: 8,
+    },
+    {
+      id: 'ever-chapters',
+      title: 'Saga Keeper',
+      description: 'Win twelve story chapters.',
+      metric: 'chapter-won',
+      target: 12,
+      stars: 8,
+    },
+    {
+      id: 'ever-run-battles',
+      title: 'Seasoned Challenger',
+      description: 'Win nine solo-run battles.',
+      metric: 'run-battle-won',
+      target: 9,
+      stars: 8,
     },
   ],
 }

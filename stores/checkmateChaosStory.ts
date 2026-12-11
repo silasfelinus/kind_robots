@@ -1,6 +1,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '~/stores/userStore'
+import { useCheckmateChaosCollectionStore } from '~/stores/checkmateChaosCollection'
 import {
   decodeStoryCheckpoint,
   encodeStoryCheckpoint,
@@ -37,6 +38,7 @@ export const useCheckmateChaosStoryStore = defineStore(
   'checkmate-chaos-story',
   () => {
     const user = useUserStore()
+    const collection = useCheckmateChaosCollectionStore()
     const mode = ref<'story' | 'puzzles'>('story')
     const stage = ref<'worlds' | 'pacts' | 'puzzles' | 'play'>('worlds')
     const worldId = ref('')
@@ -172,6 +174,23 @@ export const useCheckmateChaosStoryStore = defineStore(
       }
     }
 
+    function creditWin() {
+      try {
+        if (story.value?.encounter.result?.outcome === 'success')
+          collection.creditPlay(
+            'story',
+            encodeStoryCheckpoint({ story: story.value, puzzle: null }),
+          )
+        if (puzzle.value?.result?.outcome === 'success')
+          collection.creditPlay(
+            'puzzle',
+            encodeStoryCheckpoint({ story: null, puzzle: puzzle.value }),
+          )
+      } catch {
+        /* An oversized journal earns no reward; play continues. */
+      }
+    }
+
     function saveCheckpoint() {
       if (!import.meta.client || restoring) return
       try {
@@ -185,6 +204,7 @@ export const useCheckmateChaosStoryStore = defineStore(
     }
 
     watch([story, puzzle], saveCheckpoint, { flush: 'sync' })
+    watch([story, puzzle], creditWin)
     watch(() => user.authenticatedUserId, loadCheckpoint, { flush: 'sync' })
     loadCheckpoint()
 

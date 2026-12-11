@@ -24,6 +24,7 @@ import {
 } from '~/utils/checkmateChaos/deckBuilder'
 import { ownsLegalDeck } from '~/utils/checkmateChaos/collection'
 import type { CollectionAwardId } from '~/utils/checkmateChaos/collectionAwards'
+import type { PlaySource } from '~/utils/checkmateChaos/playVerification'
 
 import type { CollectionQuestRow } from '~/utils/checkmateChaos/collectionQuests'
 
@@ -31,6 +32,7 @@ type Snapshot = {
   state: CollectionState
   decks: Record<string, string[]>
   claimedAwards: CollectionAwardId[]
+  milestones?: string[]
   quests?: CollectionQuestRow[]
 }
 type Reply = Snapshot & {
@@ -168,6 +170,7 @@ export const useCheckmateChaosCollectionStore = defineStore(
             state: response.data.state,
             decks: response.data.decks,
             claimedAwards: response.data.claimedAwards,
+            milestones: response.data.milestones,
             quests: response.data.quests,
           }
           if (request.command.kind === 'open') {
@@ -240,6 +243,46 @@ export const useCheckmateChaosCollectionStore = defineStore(
       }
       await retry()
     }
+
+    // Solo wins are verified on the server by replaying the journal. Credits
+    // are idempotent, so a lost reply is simply sent again with the next win.
+    const queuedPlay = new Map<PlaySource, string>()
+    const sentPlay = new Set<string>()
+    let playInFlight = false
+    function creditPlay(source: PlaySource, journal: string) {
+      if (typeof accountId.value !== 'number' || accountId.value === 10) return
+      if (!import.meta.client || sentPlay.has(source + journal)) return
+      queuedPlay.set(source, journal)
+      void flushPlay()
+    }
+    async function flushPlay() {
+      if (playInFlight || busy.value || pending.value) return
+      const next = queuedPlay.entries().next()
+      if (next.done) return
+      const [source, journal] = next.value
+      queuedPlay.delete(source)
+      playInFlight = true
+      const current = generation
+      try {
+        const response = await performFetch<Snapshot>(
+          '/api/checkmate-chaos/play-credit',
+          { method: 'POST', body: JSON.stringify({ source, journal }) },
+        )
+        if (current !== generation) return
+        if (response.success && response.data?.state) {
+          sentPlay.add(source + journal)
+          const gained =
+            (response.data.milestones?.length ?? 0) >
+            (snapshot.value?.milestones?.length ?? 0)
+          if (!busy.value && !pending.value) snapshot.value = response.data
+          if (gained) message.value = 'Victory recorded. Check your awards.'
+        }
+      } finally {
+        playInFlight = false
+        if (current === generation) void flushPlay()
+      }
+    }
+    watch([busy, pending], () => void flushPlay())
 
     function resetDraft() {
       draftCards.value = []
@@ -332,6 +375,7 @@ export const useCheckmateChaosCollectionStore = defineStore(
       load,
       retry,
       submit,
+      creditPlay,
     }
   },
 )

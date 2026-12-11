@@ -13,7 +13,18 @@ import {
   parseCollectionRequest,
   readClaimedCollectionAwards,
   creditOnlineChaosQuests,
+  creditChaosPlay,
 } from '../../server/utils/checkmateChaosCollection'
+import {
+  applyChallengeTurn,
+  challengeCpuTurn,
+  challengeHint,
+  startCardPuzzle,
+  startStory,
+  playStoryTurn,
+} from '../checkmateChaos/challengePlay'
+import { encodeStoryCheckpoint } from '../checkmateChaos/storySave'
+import { CARD_PUZZLES } from '../checkmateChaos/campaignExtras'
 import type {
   AccountSaveTable,
   AccountSaveRow,
@@ -53,6 +64,98 @@ const table: AccountSaveTable = {
     })
     return { count: 1 }
   },
+}
+
+// Solo play credit: verified journals only, idempotent, and award-bearing.
+async function verifyPlayCredit() {
+  const user = 31
+  const now = new Date('2026-12-11T20:00:00Z')
+  let puzzle = startCardPuzzle(CARD_PUZZLES[0]!.id)
+  while (!puzzle.result) {
+    const turn =
+      puzzle.board.position.t === puzzle.player
+        ? challengeHint(puzzle)
+        : challengeCpuTurn(puzzle)
+    assert.ok(turn)
+    puzzle = applyChallengeTurn(puzzle, turn)
+  }
+  assert.equal(puzzle.result.outcome, 'success')
+  const journal = encodeStoryCheckpoint({ story: null, puzzle })
+  const first = await creditChaosPlay(table, user, 'puzzle', journal, now)
+  assert.deepEqual(first.milestones, ['puzzle:' + CARD_PUZZLES[0]!.id])
+  const daily = (view: typeof first) =>
+    view.quests.find((row) => row.quest.id === 'daily-puzzle')
+  const evergreen = (view: typeof first) =>
+    view.quests.find((row) => row.quest.id === 'ever-puzzles')!.progress
+  assert.equal(evergreen(first), 1)
+  const revision = (await loadCollection(table, user)).state.revision
+  // The same game on the same day changes nothing.
+  const again = await creditChaosPlay(table, user, 'puzzle', journal, now)
+  assert.equal(evergreen(again), 1)
+  assert.equal((await loadCollection(table, user)).state.revision, revision)
+  // The same puzzle can be enjoyed again on another day.
+  const tomorrow = new Date('2026-12-12T20:00:00Z')
+  const later = await creditChaosPlay(table, user, 'puzzle', journal, tomorrow)
+  assert.equal(evergreen(later), 2)
+  if (daily(later)) assert.equal(daily(later)!.progress, 1)
+  // Unsolved or forged journals are rejected.
+  const unsolved = encodeStoryCheckpoint({
+    story: null,
+    puzzle: startCardPuzzle(CARD_PUZZLES[0]!.id),
+  })
+  await assert.rejects(
+    creditChaosPlay(table, user, 'puzzle', unsolved, now),
+    /could not be verified/,
+  )
+  await assert.rejects(
+    creditChaosPlay(table, user, 'story', '{"version":1,"story":null}', now),
+    /could not be verified/,
+  )
+  // A chapter won by hint (mate-in-one) credits the chapter milestone.
+  let story = startStory('sugarbomb-kingdom', 'shelter')
+  story = playStoryTurn(story, challengeHint(story.encounter)!)
+  assert.equal(story.encounter.result?.outcome, 'success')
+  const chapter = await creditChaosPlay(
+    table,
+    user,
+    'story',
+    encodeStoryCheckpoint({ story, puzzle: null }),
+    now,
+  )
+  assert.ok(chapter.milestones.includes('chapter:first-sprinkle'))
+  assert.equal(
+    chapter.quests.find((row) => row.quest.id === 'ever-chapters')!.progress,
+    1,
+  )
+  // Milestones now unlock gameplay awards through the normal claim.
+  const account = await loadCollection(table, user)
+  const claimed = await executeCollectionCommand(
+    table,
+    user,
+    parseCollectionRequest({
+      requestId: 'claim-first-puzzle',
+      expectedRevision: account.state.revision,
+      command: { kind: 'claim-award', awardId: 'first-puzzle' },
+    }),
+    () => 0,
+    now,
+  )
+  assert.ok(claimed.claimedAwards.includes('first-puzzle'))
+  assert.ok(claimed.milestones.includes('chapter:first-sprinkle'))
+  await assert.rejects(
+    executeCollectionCommand(
+      table,
+      user,
+      parseCollectionRequest({
+        requestId: 'claim-story-early',
+        expectedRevision: claimed.state.revision,
+        command: { kind: 'claim-award', awardId: 'sugarbomb-victory' },
+      }),
+      () => 0,
+      now,
+    ),
+  )
+  await assert.rejects(creditChaosPlay(table, 10, 'puzzle', journal, now))
 }
 
 async function verifyIsolationAndRaces() {
@@ -186,7 +289,7 @@ async function verifyQuests() {
       command: { kind: 'claim-quest', questId, period, coins: 100000 },
     })
   const initial = await loadCollection(table, user)
-  assert.equal(collectionView(initial, now).quests.length, 14)
+  assert.equal(collectionView(initial, now).quests.length, 24)
   await assert.rejects(
     executeCollectionCommand(
       table,
@@ -453,6 +556,7 @@ async function verify() {
   await verifyIsolationAndRaces()
   await verifyQuests()
   await verifyOnlineCredit()
+  await verifyPlayCredit()
   const seats = { 1: 21, [-1]: 22 } as const
   const savedSelection = { kind: 'saved', id: 'starter' }
   assert.deepEqual(

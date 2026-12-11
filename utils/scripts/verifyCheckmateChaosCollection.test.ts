@@ -1,7 +1,12 @@
+import { CAMPAIGNS, PUZZLES } from '../checkmateChaos/campaigns'
+import { CARD_PUZZLES } from '../checkmateChaos/campaignExtras'
 import assert from 'node:assert/strict'
 import { CARDS, CORE_CARDS, STARTER_DECKS } from '../checkmateChaos/cards'
 import {
   COLLECTION_AWARDS,
+  GAMEPLAY_AWARD_BADGES,
+  PUZZLE_COUNT,
+  type CollectionAwardId,
   collectionAwardEligible,
   claimCollectionAward,
 } from '../checkmateChaos/collectionAwards'
@@ -87,8 +92,8 @@ assert.deepEqual(start, createCollection())
 assert.ok(!ownsLegalDeck(start, Array(15).fill('crown-exchange')))
 console.log('Checkmate Chaos collection fixtures passed')
 
-assert.equal(COLLECTION_AWARDS.length, 12)
-assert.equal(new Set(COLLECTION_AWARDS.map((award) => award.id)).size, 12)
+assert.equal(COLLECTION_AWARDS.length, 21)
+assert.equal(new Set(COLLECTION_AWARDS.map((award) => award.id)).size, 21)
 assert.ok(
   COLLECTION_AWARDS.every((award) => !collectionAwardEligible(start, award.id)),
 )
@@ -103,24 +108,84 @@ const decks = {
   b: STARTER_DECKS[0].cards,
   c: STARTER_DECKS[0].cards,
 }
+const milestones = [
+  ...CAMPAIGNS.flatMap((world) => [
+    'story:' + world.id,
+    ...world.pacts.map((pact) => 'pact:' + world.id + ':' + pact.id),
+    ...world.chapters.map((chapter) => 'chapter:' + chapter.id),
+  ]),
+  ...PUZZLES.map((puzzle) => 'puzzle:' + puzzle.id),
+  ...CARD_PUZZLES.map((puzzle) => 'puzzle:' + puzzle.id),
+  'run:ashen-checkmate',
+  'run-route:bold',
+]
+assert.equal(PUZZLE_COUNT, 12)
+// Gameplay awards need verified play, never collection size alone.
+for (const id of Object.keys(GAMEPLAY_AWARD_BADGES) as CollectionAwardId[])
+  assert.equal(collectionAwardEligible(full, id, decks), false, id)
+assert.equal(
+  collectionAwardEligible(
+    full,
+    'all-puzzles',
+    decks,
+    milestones
+      .slice(0, -2)
+      .filter((entry) => !entry.startsWith('puzzle:'))
+      .concat(['puzzle:first-sprinkle']),
+  ),
+  false,
+)
+assert.equal(
+  collectionAwardEligible(full, 'two-roads', decks, [
+    'pact:sugarbomb-kingdom:shelter',
+    'pact:ashen-checkmate:oath',
+  ]),
+  false,
+)
+assert.equal(
+  collectionAwardEligible(full, 'two-roads', decks, [
+    'pact:ashen-checkmate:vigil',
+    'pact:ashen-checkmate:oath',
+  ]),
+  true,
+)
+assert.equal(
+  collectionAwardEligible(full, 'run-victory', decks, ['run-route:safe']),
+  false,
+)
 let ledger: ReturnType<typeof claimCollectionAward> = {
   state: full,
   claimed: [],
   coins: 0,
 }
 for (const award of COLLECTION_AWARDS) {
-  assert.ok(collectionAwardEligible(full, award.id, decks), award.id)
-  ledger = claimCollectionAward(ledger.state, ledger.claimed, award.id, decks)
+  assert.ok(
+    collectionAwardEligible(full, award.id, decks, milestones),
+    award.id,
+  )
+  ledger = claimCollectionAward(
+    ledger.state,
+    ledger.claimed,
+    award.id,
+    decks,
+    milestones,
+  )
   assert.throws(() =>
-    claimCollectionAward(ledger.state, ledger.claimed, award.id, decks),
+    claimCollectionAward(
+      ledger.state,
+      ledger.claimed,
+      award.id,
+      decks,
+      milestones,
+    ),
   )
 }
-assert.equal(ledger.claimed.length, 12)
+assert.equal(ledger.claimed.length, 21)
 assert.equal(
   ledger.state.coins,
   start.coins + COLLECTION_AWARDS.reduce((sum, award) => sum + award.coins, 0),
 )
-assert.equal(ledger.state.revision, 12)
+assert.equal(ledger.state.revision, 21)
 assert.equal(
   collectionAwardEligible(full, 'three-decks', { forged: ['bad'] }),
   false,

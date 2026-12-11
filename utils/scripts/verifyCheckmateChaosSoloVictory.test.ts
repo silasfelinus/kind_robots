@@ -26,6 +26,7 @@ import {
   type SoloRunConfig,
 } from '../checkmateChaos/roguelite'
 import { decodeRunSave, encodeRunSave } from '../checkmateChaos/rogueliteSave'
+import { verifyRunJournal } from '../checkmateChaos/playVerification'
 
 const worldId = process.argv[2]
 const route = process.argv[3]
@@ -195,6 +196,45 @@ assert.deepEqual(replaySoloRun(config, run.commands), run)
 assert.deepEqual(retrySoloRun(run), root)
 assert.throws(() => applySoloRunCommand(run, { kind: 'abandon' }))
 assert.ok(runView(run).ending)
+
+// Server play credit replays the journal and accepts only real CPU replies.
+const verifyStart = performance.now()
+const verified = verifyRunJournal(encodeRunSave(run))
+console.log(
+  'SOLO_VERIFY ' +
+    JSON.stringify({ ms: Math.round(performance.now() - verifyStart) }),
+)
+assert.deepEqual(verified.milestones, ['run:' + world.id, 'run-route:' + route])
+assert.equal(verified.wins.length, 3)
+assert.ok(verified.wins.every((win) => win.metric === 'run-battle-won'))
+assert.equal(new Set(verified.wins.map((win) => win.id)).size, 3)
+const cpuIndex = run.commands.findIndex(
+  (command, index) =>
+    command.kind === 'turn' &&
+    replaySoloRun(config, run.commands.slice(0, index)).match?.board.position
+      .t === -1,
+)
+assert.ok(cpuIndex > 0, 'journal contains a CPU reply')
+const before = replaySoloRun(config, run.commands.slice(0, cpuIndex))
+const original = run.commands[cpuIndex]!
+const forged = legalVariantTurns(
+  before.match!.board,
+  constructedView(before.match!, -1).hand,
+).find(
+  (turn) =>
+    original.kind === 'turn' &&
+    JSON.stringify(turn) !== JSON.stringify(original.turn),
+)
+assert.ok(forged, 'an alternative CPU turn exists')
+const tampered = JSON.parse(encodeRunSave(run))
+tampered.commands = [
+  ...run.commands.slice(0, cpuIndex),
+  { kind: 'turn', turn: forged },
+]
+assert.throws(
+  () => verifyRunJournal(JSON.stringify(tampered)),
+  /does not match the CPU/,
+)
 console.log(
   'SOLO_ROUTE ' +
     JSON.stringify({

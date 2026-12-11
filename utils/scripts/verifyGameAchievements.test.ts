@@ -1,3 +1,5 @@
+import { CAMPAIGNS, PUZZLES } from '../checkmateChaos/campaigns'
+import { CARD_PUZZLES } from '../checkmateChaos/campaignExtras'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -297,6 +299,17 @@ const checkmateCollection = {
 const checkmateDecks = Object.fromEntries(
   ['a', 'b', 'c'].map((id) => [id, STARTER_DECKS[0]!.cards]),
 )
+const checkmateMilestones = [
+  ...CAMPAIGNS.flatMap((world) => [
+    'story:' + world.id,
+    ...world.pacts.map((pact) => 'pact:' + world.id + ':' + pact.id),
+    ...world.chapters.map((chapter) => 'chapter:' + chapter.id),
+  ]),
+  ...PUZZLES.map((puzzle) => 'puzzle:' + puzzle.id),
+  ...CARD_PUZZLES.map((puzzle) => 'puzzle:' + puzzle.id),
+  'run:sugarbomb-kingdom',
+  'run-route:bold',
+]
 assert.match(
   source('server/utils/checkmateChaosCollection.ts'),
   /cmd\.kind === 'claim-award'[\s\S]*?claimCollectionAward\(/,
@@ -310,6 +323,7 @@ for (const entry of GAME_ACHIEVEMENTS.filter((e) => e.rule.kind === 'event')) {
       [],
       award.id,
       checkmateDecks,
+      checkmateMilestones,
     )
     assert.deepEqual(claim.claimed, [award.id])
     assert.equal(claim.state.coins, checkmateCollection.coins + award.coins)
@@ -319,6 +333,7 @@ for (const entry of GAME_ACHIEVEMENTS.filter((e) => e.rule.kind === 'event')) {
         claim.claimed,
         award.id,
         checkmateDecks,
+        checkmateMilestones,
       ),
     )
     continue

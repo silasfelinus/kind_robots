@@ -3,6 +3,8 @@ import {
   ownsLegalDeck,
   type CollectionState,
 } from './collection'
+import { CAMPAIGNS, PUZZLES } from './campaigns'
+import { CARD_PUZZLES } from './campaignExtras'
 
 export const COLLECTION_AWARDS = [
   {
@@ -101,11 +103,136 @@ export const COLLECTION_AWARDS = [
     tier: 2,
     art: 'Three distinct deck boxes beneath a chessboard',
   },
+  {
+    id: 'first-chapter',
+    title: 'Opening Gambit',
+    description: 'Win a story chapter',
+    coins: 25,
+    tier: 1,
+    art: 'A first sprinkle of candy falling on a single chess square',
+  },
+  {
+    id: 'sugarbomb-victory',
+    title: 'Licorice Deposed',
+    description: 'Win the Sugarbomb Kingdom campaign',
+    coins: 75,
+    tier: 2,
+    art: 'The Sugarbomb Kingdom celebrating a victorious champion',
+  },
+  {
+    id: 'ashen-victory',
+    title: 'Embers Rekindled',
+    description: 'Win the Ashen Checkmate campaign',
+    coins: 75,
+    tier: 2,
+    art: 'The Ashen kingdom glowing again after its victory',
+  },
+  {
+    id: 'jackpot-victory',
+    title: 'House Always Loses',
+    description: 'Win the Jackpot Apocalypse campaign',
+    coins: 75,
+    tier: 2,
+    art: 'The neon Jackpot city lit up by a winning streak',
+  },
+  {
+    id: 'two-roads',
+    title: 'Two Roads',
+    description: 'Win one campaign through both of its pacts',
+    coins: 50,
+    tier: 3,
+    art: 'A daring glitter path splitting from the main road',
+  },
+  {
+    id: 'first-puzzle',
+    title: 'Problem Solver',
+    description: 'Solve a puzzle',
+    coins: 25,
+    tier: 1,
+    art: 'A taffy trap sprung on a cornered piece',
+  },
+  {
+    id: 'all-puzzles',
+    title: 'Puzzle Master',
+    description: 'Solve all 12 puzzles',
+    coins: 100,
+    tier: 3,
+    art: 'A tilting pinball pit of solved chess problems',
+  },
+  {
+    id: 'run-victory',
+    title: 'Chaos Champion',
+    description: 'Win a solo run',
+    coins: 75,
+    tier: 2,
+    art: 'The final spin of a roulette wheel landing on victory',
+  },
+  {
+    id: 'bold-run',
+    title: 'Fortune Favors the Bold',
+    description: 'Win a solo run on the bold route',
+    coins: 75,
+    tier: 3,
+    art: 'A high roller pushing every chip onto one square',
+  },
 ] as const
 
 export type CollectionAwardId = (typeof COLLECTION_AWARDS)[number]['id']
 export type CollectionAward = (typeof COLLECTION_AWARDS)[number]
 type Decks = Readonly<Record<string, readonly string[]>>
+
+// Gameplay badges reuse existing original commissioned plates (receipts in
+// server/utils/checkmateChaosArtReceipts.ts) instead of new renders.
+export const GAMEPLAY_AWARD_BADGES: Partial<
+  Record<CollectionAwardId, { path: string; imageId: number }>
+> = {
+  'first-chapter': {
+    path: '/images/checkmate-chaos/encounters/first-sprinkle.webp',
+    imageId: 287097,
+  },
+  'sugarbomb-victory': {
+    path: '/images/checkmate-chaos/endings/sugarbomb-kingdom-victory.webp',
+    imageId: 287080,
+  },
+  'ashen-victory': {
+    path: '/images/checkmate-chaos/endings/ashen-checkmate-victory.webp',
+    imageId: 287084,
+  },
+  'jackpot-victory': {
+    path: '/images/checkmate-chaos/endings/jackpot-apocalypse-victory.webp',
+    imageId: 287088,
+  },
+  'two-roads': {
+    path: '/images/checkmate-chaos/encounters/glitter-dare.webp',
+    imageId: 287100,
+  },
+  'first-puzzle': {
+    path: '/images/checkmate-chaos/encounters/taffy-trap.webp',
+    imageId: 287098,
+  },
+  'all-puzzles': {
+    path: '/images/checkmate-chaos/encounters/tilt-pit.webp',
+    imageId: 287108,
+  },
+  'run-victory': {
+    path: '/images/checkmate-chaos/encounters/final-spin.webp',
+    imageId: 287111,
+  },
+  'bold-run': {
+    path: '/images/checkmate-chaos/encounters/high-roller.webp',
+    imageId: 287110,
+  },
+}
+
+export const PUZZLE_COUNT = PUZZLES.length + CARD_PUZZLES.length
+
+function wonBothPacts(milestones: ReadonlySet<string>) {
+  return CAMPAIGNS.some((world) =>
+    world.pacts.every((pact) =>
+      milestones.has('pact:' + world.id + ':' + pact.id),
+    ),
+  )
+}
 
 export function collectionAward(id: unknown): CollectionAward | undefined {
   return COLLECTION_AWARDS.find((award) => award.id === id)
@@ -115,7 +242,9 @@ export function collectionAwardEligible(
   state: CollectionState,
   id: CollectionAwardId,
   decks: Decks = {},
+  milestones: readonly string[] = [],
 ): boolean {
+  const played = new Set(milestones)
   const owned = COLLECTION_CARDS.filter(
     (card) => (state.owned[card.id] ?? 0) > 0,
   )
@@ -151,6 +280,27 @@ export function collectionAwardEligible(
         Object.values(decks).filter((cards) => ownsLegalDeck(state, cards))
           .length >= 3
       )
+    case 'first-chapter':
+      return milestones.some((entry) => entry.startsWith('chapter:'))
+    case 'sugarbomb-victory':
+      return played.has('story:sugarbomb-kingdom')
+    case 'ashen-victory':
+      return played.has('story:ashen-checkmate')
+    case 'jackpot-victory':
+      return played.has('story:jackpot-apocalypse')
+    case 'two-roads':
+      return wonBothPacts(played)
+    case 'first-puzzle':
+      return milestones.some((entry) => entry.startsWith('puzzle:'))
+    case 'all-puzzles':
+      return (
+        milestones.filter((entry) => entry.startsWith('puzzle:')).length >=
+        PUZZLE_COUNT
+      )
+    case 'run-victory':
+      return milestones.some((entry) => /^run:[a-z-]+$/.test(entry))
+    case 'bold-run':
+      return played.has('run-route:bold')
     default:
       return false
   }
@@ -161,12 +311,13 @@ export function claimCollectionAward(
   claimed: readonly CollectionAwardId[],
   id: CollectionAwardId,
   decks: Decks = {},
+  milestones: readonly string[] = [],
 ): { state: CollectionState; claimed: CollectionAwardId[]; coins: number } {
   const award = collectionAward(id)
   if (
     !award ||
     claimed.includes(id) ||
-    !collectionAwardEligible(state, id, decks)
+    !collectionAwardEligible(state, id, decks, milestones)
   ) {
     throw new Error('Collection award unavailable')
   }

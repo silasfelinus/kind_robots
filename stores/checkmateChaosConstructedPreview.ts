@@ -598,6 +598,17 @@ export const useCheckmateChaosConstructedPreviewStore = defineStore(
       runSeed.value = next.config.seed
       clearSelection()
       persistDeviceRun()
+      const last = next.commands.at(-1)
+      if (
+        last?.kind === 'turn' &&
+        (next.stage === 'reward' || next.stage === 'victory')
+      ) {
+        try {
+          collection.creditPlay('run', encodeRunSave(next))
+        } catch {
+          /* An oversized journal earns no reward; the run continues. */
+        }
+      }
     }
 
     function startRun() {

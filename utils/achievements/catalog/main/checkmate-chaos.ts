@@ -1,11 +1,20 @@
 import type { GameAchievementDef } from '../../gameAchievements'
-import { COLLECTION_AWARDS } from '../../../checkmateChaos/collectionAwards'
+import {
+  COLLECTION_AWARDS,
+  GAMEPLAY_AWARD_BADGES,
+} from '../../../checkmateChaos/collectionAwards'
 
 // Existing original medallions, verified by the game's art receipt ledger.
 const originalBadges: Partial<Record<string, number>> = {
   'booster-beginner': 287124,
   collector: 287125,
   'first-deck': 287123,
+  ...Object.fromEntries(
+    Object.entries(GAMEPLAY_AWARD_BADGES).map(([id, badge]) => [
+      id,
+      badge?.imageId,
+    ]),
+  ),
 }
 
 export const CHECKMATE_CHAOS_ACHIEVEMENTS: GameAchievementDef[] =

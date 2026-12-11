@@ -283,7 +283,7 @@ try {
         .click()
       const achievements = page.getByTestId('chaos-achievements')
       await achievements.waitFor()
-      assert.equal(await achievements.locator('article').count(), 12)
+      assert.equal(await achievements.locator('article').count(), 21)
       const firstAward = page.getByTestId('chaos-award-booster-beginner')
       await firstAward
         .getByRole('button', { name: '+25 coins', exact: true })
@@ -299,7 +299,7 @@ try {
       await page.getByRole('button', { name: 'Quests', exact: true }).click()
       const quests = page.getByTestId('chaos-quests')
       await quests.waitFor()
-      assert.equal(await quests.locator('article').count(), 3)
+      assert.equal(await quests.locator('article').count(), 7)
       // Pin the claimable quest by index: a has-enabled-button filter would
       // re-resolve to a different article once the claim disables it.
       const questArticles = quests.locator('article')
@@ -331,9 +331,9 @@ try {
         beforeQuest.state.coins + reward,
       )
       await quests.getByRole('button', { name: /^weekly$/i }).click()
-      assert.equal(await quests.locator('article').count(), 3)
+      assert.equal(await quests.locator('article').count(), 6)
       await quests.getByRole('button', { name: /^evergreen$/i }).click()
-      assert.equal(await quests.locator('article').count(), 8)
+      assert.equal(await quests.locator('article').count(), 11)
       await page.getByRole('button', { name: 'Packs', exact: true }).click()
       assert.equal(await reveal.locator('article').count(), 5)
       await page.evaluate(() => window.__switch(22))

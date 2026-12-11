@@ -7,6 +7,8 @@
 // float off, and when they are sparkled they bonk apart in a puff.
 
 import { drawText } from '../font'
+import { drawPaintedInBox, drawPaintedSprite } from '../paintedPixelSprite'
+import { PAINTED_ART } from './paintedArt'
 import {
   INK,
   RAMPS,
@@ -993,8 +995,9 @@ export function renderSwarm(
   if (tint) glow(g, swarm.x, swarm.y, r * 1.4, tint[2], 0.35)
   if (swarm.size === 1) {
     if (swarm.sprint) glow(g, swarm.x, swarm.y, 20, RAMPS.ember[3], 0.35)
-    drawSprite(
+    drawPaintedSprite(
       g,
+      PAINTED_ART.mosquito,
       SKEETER[flapFrame(tick + Math.floor(swarm.seed))]!,
       swarm.x,
       swarm.y,
@@ -1027,9 +1030,16 @@ export function renderSwarm(
     const mx =
       swarm.x + Math.cos(orbit) * radius + Math.sin(tick * 0.9 + i) * 1.2
     const my = swarm.y + Math.sin(orbit * 1.3) * radius * 0.75
-    drawSprite(g, GNAT[flapFrame(tick + i)]!, mx, my, {
-      flipX: Math.cos(orbit + Math.PI / 2) < 0,
-    })
+    drawPaintedSprite(
+      g,
+      PAINTED_ART.mosquito,
+      GNAT[flapFrame(tick + i)]!,
+      mx,
+      my,
+      {
+        flipX: Math.cos(orbit + Math.PI / 2) < 0,
+      },
+    )
   }
 }
 
@@ -1193,6 +1203,11 @@ export function renderCloud(
   const size = 13 * s
   const y = cy + Math.round(Math.sin(tick / 9) * 1.5)
   glow(g, x, y, 34 * s, angry ? RAMPS.ember[2] : SICK[3], 0.3)
+  const box = { x: x - 26 * s, y: y - 22 * s, w: 52 * s, h: 40 * s }
+  if (drawPaintedInBox(g, PAINTED_ART.cloud, box)) {
+    if (angry) glow(g, x, y, 20 * s, RAMPS.ember[3], 0.25)
+    return
+  }
   g.fillStyle = INK
   for (const [dx, dy, k] of CLOUD_PUFFS) {
     const r = size * k
@@ -1236,14 +1251,21 @@ export function renderFairy(
   const flutter = Math.floor(tick / 5) % 2
   const wand = { x: x + facing * 9, y: y + 2 }
   glow(g, x, y, 20, RAMPS.sky[3], 0.25)
-  drawSprite(g, flutter ? AMI_SPRITES[1] : AMI_SPRITES[0], x, y, {
-    flipX: facing < 0,
-  })
-  const stick = Math.round(Math.min(x + facing * 3, wand.x))
-  g.fillStyle = INK
-  g.fillRect(stick - 1, Math.round(y + 2), 8, 3)
-  g.fillStyle = RAMPS.gold[2]
-  g.fillRect(stick, Math.round(y + 3), 6, 1)
+  const painted = drawPaintedSprite(
+    g,
+    PAINTED_ART.ami,
+    flutter ? AMI_SPRITES[1]! : AMI_SPRITES[0]!,
+    x,
+    y,
+    { flipX: facing < 0 },
+  )
+  if (!painted) {
+    const stick = Math.round(Math.min(x + facing * 3, wand.x))
+    g.fillStyle = INK
+    g.fillRect(stick - 1, Math.round(y + 2), 8, 3)
+    g.fillStyle = RAMPS.gold[2]
+    g.fillRect(stick, Math.round(y + 3), 6, 1)
+  }
   const pulse = 0.55 + 0.25 * Math.sin(tick / 4)
   glow(g, wand.x, wand.y, 10, RAMPS.gold[3], pulse)
   const wx = Math.round(wand.x)
@@ -1264,7 +1286,8 @@ export function renderNet(
   tick: number,
 ) {
   glow(g, x, y, 16, RAMPS.sky[4], 0.35)
-  renderMesh(g, x, y, 9, spin)
+  const net = { x: x - 11, y: y - 11, w: 22, h: 22 }
+  if (!drawPaintedInBox(g, PAINTED_ART.net, net)) renderMesh(g, x, y, 9, spin)
   const a = tick / 8
   const tx = Math.round(x + Math.cos(a) * 12)
   const ty = Math.round(y + Math.sin(a) * 12)

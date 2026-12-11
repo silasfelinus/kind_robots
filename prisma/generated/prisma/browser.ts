@@ -1320,6 +1320,11 @@ export type AsyncGameMatchMember = Prisma.AsyncGameMatchMemberModel
  */
 export type DailyDreamRequest = Prisma.DailyDreamRequestModel
 /**
+ * Model SerendipityCommand
+ * 
+ */
+export type SerendipityCommand = Prisma.SerendipityCommandModel
+/**
  * Model SiteStatDaily
  * 
  */

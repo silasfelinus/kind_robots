@@ -1910,6 +1910,7 @@ model User {
   SlimeCityMatches       SlimeCityMatch[]
   AsyncGameMatchMembers  AsyncGameMatchMember[]
   DailyDreamRequests     DailyDreamRequest[]
+  SerendipityCommands    SerendipityCommand[]
 
   @@index([artImageId], map: "User_artImageId_fkey")
 }
@@ -4077,4 +4078,17 @@ model DailyDreamRequest {
   @@unique([userId, requestKey])
   @@index([userId, status, id])
   @@index([status, createdAt])
+}
+
+model SerendipityCommand {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  phrase      String   @db.VarChar(100)
+  action      String   @db.VarChar(32)
+  instruction String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  User        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, phrase])
 }

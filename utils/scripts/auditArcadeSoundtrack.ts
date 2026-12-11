@@ -56,15 +56,22 @@ function checkedReceipt(receipt: Receipt, id: number, key: string): number {
 // Identify only known media signatures; never dump response bytes or URLs.
 function signature(bytes: Buffer): string {
   const head = bytes.subarray(0, 12)
-  if (head.subarray(0, 4).equals(Buffer.from('RIFF')) &&
-      head.subarray(8, 12).equals(Buffer.from('WAVE'))) return 'wav'
+  if (
+    head.subarray(0, 4).equals(Buffer.from('RIFF')) &&
+    head.subarray(8, 12).equals(Buffer.from('WAVE'))
+  )
+    return 'wav'
   if (head.subarray(0, 4).equals(Buffer.from('OggS'))) return 'ogg'
   if (head.subarray(0, 4).equals(Buffer.from('fLaC'))) return 'flac'
-  if (head.subarray(0, 3).equals(Buffer.from('ID3')) ||
-      (head[0] === 255 && ((head[1] ?? 0) & 224) === 224)) return 'mp3-or-aac'
+  if (
+    head.subarray(0, 3).equals(Buffer.from('ID3')) ||
+    (head[0] === 255 && ((head[1] ?? 0) & 224) === 224)
+  )
+    return 'mp3-or-aac'
   if (head.subarray(4, 8).equals(Buffer.from('ftyp'))) return 'mp4-family'
   if (head.subarray(0, 4).equals(Buffer.from('RIFF'))) return 'non-audio-riff'
-  if (head[0] === 137 && head.subarray(1, 4).equals(Buffer.from('PNG'))) return 'png'
+  if (head[0] === 137 && head.subarray(1, 4).equals(Buffer.from('PNG')))
+    return 'png'
   if (head.toString('ascii').trimStart().startsWith('<')) return 'markup'
   return 'unknown'
 }
@@ -85,7 +92,10 @@ function fixtureWav(): Buffer {
   bytes.write('data', 36)
   bytes.writeUInt32LE(samples * 2, 40)
   for (let i = 0; i < samples; i++)
-    bytes.writeInt16LE(Math.round(1000 * Math.sin(i * Math.PI * 880 / 8000)), 44 + 2 * i)
+    bytes.writeInt16LE(
+      Math.round(1000 * Math.sin((i * Math.PI * 880) / 8000)),
+      44 + 2 * i,
+    )
   return bytes
 }
 
@@ -229,7 +239,11 @@ async function audit() {
       const fileType = String(media.fileType ?? '').toLowerCase()
       diagnostics = {
         artImageId: id,
-        fileType: /^(mp3|wav|ogg|flac|m4a|mp4|png|webp|jpeg|jpg)$/.test(fileType) ? fileType : 'other',
+        fileType: /^(mp3|wav|ogg|flac|m4a|mp4|png|webp|jpeg|jpg)$/.test(
+          fileType,
+        )
+          ? fileType
+          : 'other',
         publicRecord: media.isPublic,
       }
       phase = 'media bytes'
@@ -245,11 +259,19 @@ async function audit() {
         })
         const type = response.headers.get('content-type') ?? ''
         const size = Number(response.headers.get('content-length'))
-        if (!response.ok || !type.toLowerCase().startsWith('audio/') ||
-            (size > MAX_BYTES)) return undefined
+        if (
+          !response.ok ||
+          !type.toLowerCase().startsWith('audio/') ||
+          size > MAX_BYTES
+        )
+          return undefined
         const candidate = Buffer.from(await response.arrayBuffer())
-        if (candidate.length > MAX_BYTES ||
-            !['wav', 'ogg', 'flac', 'mp3-or-aac', 'mp4-family'].includes(signature(candidate)))
+        if (
+          candidate.length > MAX_BYTES ||
+          !['wav', 'ogg', 'flac', 'mp3-or-aac', 'mp4-family'].includes(
+            signature(candidate),
+          )
+        )
           return undefined
         return candidate
       }
@@ -264,17 +286,29 @@ async function audit() {
         }
       }
       if (!bytes) {
-        bytes = await readMedia(new URL('/api/art/images/' + id + '/file', ORIGIN))
+        bytes = await readMedia(
+          new URL('/api/art/images/' + id + '/file', ORIGIN),
+        )
         publicBytes = !!bytes && media.isPublic
       }
       if (!bytes)
-        bytes = await readMedia(new URL('/api/art/images/' + id + '/file', ORIGIN), true)
+        bytes = await readMedia(
+          new URL('/api/art/images/' + id + '/file', ORIGIN),
+          true,
+        )
       if (!bytes) {
-        const raw = await get<Media>('/api/art/image/' + id + '?includeImageData=true')
+        const raw = await get<Media>(
+          '/api/art/image/' + id + '?includeImageData=true',
+        )
         assert.ok(raw.imageData)
         bytes = Buffer.from(raw.imageData.replace(/^data:[^,]+,/, ''), 'base64')
       }
-      diagnostics = { ...diagnostics, bytes: bytes.length, signature: signature(bytes), publicBytes }
+      diagnostics = {
+        ...diagnostics,
+        bytes: bytes.length,
+        signature: signature(bytes),
+        publicBytes,
+      }
       phase = 'decode'
       const decoded = await probe(bytes)
       phase = 'hash'

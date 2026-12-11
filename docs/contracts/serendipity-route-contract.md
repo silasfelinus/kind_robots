@@ -56,3 +56,5 @@ Only admin JWTs can list or mark DONE the explicitly tagged orders at
 account queues remain private. Creation defaults disabled until Worker pickup
 and completion are connected and verified (SERENDIPITY_AGENT_DISPATCH_ENABLED).
 This is a schema-affecting additive change; deployment is not verified.
+
+Tagged work orders are archived instead of hard-deleted so retry receipts remain durable. Legacy Todo deletion is unchanged.

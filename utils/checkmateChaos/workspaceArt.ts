@@ -7,6 +7,20 @@ export const CHAOS_WORKSPACE_ART = {
   hero: CHAOS_ART_ROOT + 'splash.webp',
 } as const
 
+export const CHAOS_WORKSPACE_DIMENSIONS = {
+  icon: [256, 256],
+  card: [512, 768],
+  hero: [1280, 720],
+} as const
+
+export type ChaosWorkspaceVariant = keyof typeof CHAOS_WORKSPACE_ART
+
+export function chaosWorkspaceVariant(path: string) {
+  return (Object.keys(CHAOS_WORKSPACE_ART) as ChaosWorkspaceVariant[]).find(
+    (variant) => CHAOS_WORKSPACE_ART[variant] === path,
+  )
+}
+
 export function chaosWorkspaceSource(
   admin: boolean,
   route: string,

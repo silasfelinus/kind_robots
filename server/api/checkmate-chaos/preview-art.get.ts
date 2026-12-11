@@ -3,6 +3,8 @@ import prisma from '~/server/utils/prisma'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import { galleryThumbnailUrl } from '~/server/utils/artGalleryArchiveMedia'
+import { chaosWorkspaceMediaUrl } from '~/server/utils/checkmateChaosWorkspaceMedia'
+import { CHAOS_WORKSPACE_ART } from '~/utils/checkmateChaos/workspaceArt'
 import { COLLECTION_AWARDS } from '~/utils/checkmateChaos/collectionAwards'
 import { chaosAwardCode } from '~/utils/checkmateChaos/achievementProjection'
 import {
@@ -44,6 +46,10 @@ export default defineEventHandler(async (event) => {
     const sources = previewArtSources([...available], (id) =>
       galleryThumbnailUrl(id, now),
     )
+    for (const variant of ['icon', 'card', 'hero'] as const) {
+      const path = CHAOS_WORKSPACE_ART[variant]
+      if (sources[path]) sources[path] = chaosWorkspaceMediaUrl(variant, now)
+    }
     const root = '/images/checkmate-chaos/achievements/'
     if (sources[root + 'deck-architect.webp']) {
       sources[root + 'first-deck.webp'] = sources[root + 'deck-architect.webp']!

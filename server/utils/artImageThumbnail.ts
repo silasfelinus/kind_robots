@@ -99,6 +99,7 @@ function decodeInlineImage(imageData?: string | null): Buffer | null {
 async function cachedDerivative(
   cacheKey: string,
   loadSource: () => Promise<Buffer>,
+  dimensions?: readonly [number, number],
 ): Promise<Buffer> {
   const cachePath = path.join(thumbnailCacheRoot(), `${cacheKey}.webp`)
 
@@ -113,12 +114,14 @@ async function cachedDerivative(
 
   const generation = withGenerationSlot(async () => {
     const source = await loadSource()
-    const derived = await sharp(source)
-      .rotate()
-      .resize(THUMBNAIL_MAX_DIMENSION, THUMBNAIL_MAX_DIMENSION, {
-        fit: 'inside',
-        withoutEnlargement: true,
-      })
+    const image = sharp(source).rotate()
+    const resized = dimensions
+      ? image.resize(dimensions[0], dimensions[1], { fit: 'cover' })
+      : image.resize(THUMBNAIL_MAX_DIMENSION, THUMBNAIL_MAX_DIMENSION, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+    const derived = await resized
       .webp({ quality: THUMBNAIL_WEBP_QUALITY })
       .toBuffer()
 
@@ -152,22 +155,32 @@ async function publicImageFile(relativePath: string): Promise<string | null> {
  */
 export async function resolveArtImageThumbnail(
   row: ThumbnailSourceRow,
+  dimensions?: readonly [number, number],
 ): Promise<ResolvedThumbnail> {
   const version = row.updatedAt ? row.updatedAt.getTime() : 0
-  const cacheKey = `${row.id}-${version}`
+  const suffix = dimensions ? '-' + dimensions.join('x') : ''
+  const cacheKey = `${row.id}-${version}${suffix}`
 
   for (const candidate of [row.imagePath, row.path, row.fileName]) {
     const relativePath = publicImageRelativePath(candidate)
     if (!relativePath) continue
     const file = await publicImageFile(relativePath)
     if (!file) continue
-    const buffer = await cachedDerivative(cacheKey, () => readFile(file))
+    const buffer = await cachedDerivative(
+      cacheKey,
+      () => readFile(file),
+      dimensions,
+    )
     return { kind: 'bytes', buffer }
   }
 
   const inline = decodeInlineImage(row.imageData)
   if (inline) {
-    const buffer = await cachedDerivative(cacheKey, async () => inline)
+    const buffer = await cachedDerivative(
+      cacheKey,
+      async () => inline,
+      dimensions,
+    )
     return { kind: 'bytes', buffer }
   }
 

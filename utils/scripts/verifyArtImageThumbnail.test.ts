@@ -93,6 +93,17 @@ async function testPublicFolderImage() {
     cached.some((name) => name.startsWith('11-')),
     'the thumbnail must be cached',
   )
+  const exact = await resolveArtImageThumbnail(
+    row({ id: 11, imagePath: '/images/academy/one.png' }),
+    [512, 768],
+  )
+  assert.equal(exact.kind, 'bytes')
+  if (exact.kind === 'bytes') {
+    const metadata = await sharp(exact.buffer).metadata()
+    assert.equal(metadata.width, 512)
+    assert.equal(metadata.height, 768)
+  }
+  assert.ok((await readdir(cacheRoot)).some((name) => name.endsWith('-512x768.webp')))
   console.log(
     'verifyArtImageThumbnail: a public-folder image becomes a cached WebP thumbnail',
   )
@@ -186,7 +197,21 @@ function testSignedUrl() {
   )
 }
 
+async function testWorkspaceSignatures() {
+  const { chaosWorkspaceMediaUrl, verifyChaosWorkspaceMedia, workspaceReceipt } =
+    await import('../../server/utils/checkmateChaosWorkspaceMedia')
+  const now = Date.parse('2026-12-10T12:00:00Z')
+  const url = new URL(chaosWorkspaceMediaUrl('hero', now), 'https://kindrobots.org')
+  const exp = url.searchParams.get('exp')
+  const sig = url.searchParams.get('sig')
+  assert.equal(verifyChaosWorkspaceMedia('hero', exp, sig, now), true)
+  assert.equal(verifyChaosWorkspaceMedia('card', exp, sig, now), false)
+  assert.equal(verifyChaosWorkspaceMedia('hero', exp, sig, now + 7 * 3600000), false)
+  assert.equal(workspaceReceipt('arbitrary'), undefined)
+}
+
 try {
+  await testWorkspaceSignatures()
   testRelativePathShapes()
   await testPublicFolderImage()
   await testInlineImage()

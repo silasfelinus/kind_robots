@@ -382,12 +382,20 @@ function brainstormRequest(
 function facetRequest(body: ArtEnqueueRequest | null): {
   facetIds: number[]
   basePromptString: string
+  facetBudget?: number
 } {
   const carrier = asRecord(asRecord(body?.workflow)[ART_FACET_WORKFLOW_KEY])
   const directIds = normalizeArtFacetIds(body?.facetIds)
   const carrierIds = normalizeArtFacetIds(carrier.facetIds)
   return {
     facetIds: directIds.length ? directIds : carrierIds,
+    facetBudget:
+      typeof carrier.facetBudget === 'number' &&
+      Number.isInteger(carrier.facetBudget) &&
+      carrier.facetBudget >= 0 &&
+      carrier.facetBudget <= 480
+        ? carrier.facetBudget
+        : undefined,
     basePromptString: String(
       body?.basePromptString || carrier.basePromptString || '',
     ).trim(),
@@ -741,6 +749,7 @@ export default defineEventHandler(async (event) => {
       previewPayload,
       contextualBasePrompt,
       facets,
+      requestedFacets.facetBudget,
     )
 
     const priority = Number.isInteger(resolvedBody.priority)
@@ -753,7 +762,12 @@ export default defineEventHandler(async (event) => {
       save,
       loraRecommendedCfgs: resolvedLora.recommendedCfgs,
     })
-    applyArtFacetsToPayload(payload, contextualBasePrompt, facets)
+    applyArtFacetsToPayload(
+      payload,
+      contextualBasePrompt,
+      facets,
+      requestedFacets.facetBudget,
+    )
     if (narrativeContext) payload.narrativeContext = narrativeContext
     if (brainstormContext) payload.brainstormContext = brainstormContext
     if (entityArt) payload.entityArt = entityArt.metadata

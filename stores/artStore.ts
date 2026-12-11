@@ -41,6 +41,7 @@ import { MAX_LORAS_PER_JOB } from '@/utils/loraLimits'
 import {
   MAX_RANDOM_BATCH,
   randomBatchBasePrompt,
+  randomBatchFacetIds,
   randomVariantVisibility,
   withRandomBatchFacetBasePrompt,
   type ArtRandomBatchPlan,
@@ -2175,6 +2176,7 @@ export const useArtStore = defineStore('artStore', () => {
     const engine =
       overrides.engine ?? state.artForm.engine ?? PRODUCT_DEFAULT_ART_SETTINGS.engine
 
+    const base = mergeCurrentArtOverrides(overrides)
     const response = await performFetch<ArtRandomBatchPlan>(
       '/api/art/randomize',
       {
@@ -2188,6 +2190,7 @@ export const useArtStore = defineStore('artStore', () => {
             useCheckpointStore().selectedCheckpoint,
           ),
           sources: options.sources,
+          facetIds: randomBatchFacetIds(base.workflow),
           loraStrength: overrides.loraStrength ?? state.artForm.loraStrength ?? 1,
           showMature: showMature.value,
           seed: options.seed ?? undefined,
@@ -2204,7 +2207,6 @@ export const useArtStore = defineStore('artStore', () => {
     }
 
     const plan = response.data
-    const base = mergeCurrentArtOverrides(overrides)
 
     /*
      * Hand-picked LoRAs, normalized to the `loras` shape the enqueue resolver
@@ -2265,6 +2267,7 @@ export const useArtStore = defineStore('artStore', () => {
         workflow: withRandomBatchFacetBasePrompt(
           base.workflow,
           variant.promptString,
+          plan.facetBudget,
         ),
         loras: merged.slice(0, MAX_LORAS_PER_JOB),
         loraResourceIds: null,

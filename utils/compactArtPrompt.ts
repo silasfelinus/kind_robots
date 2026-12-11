@@ -90,3 +90,30 @@ export function compactArtReferenceAllowance(
   if (count <= 0) return COMPACT_ART_PROMPT_MAX
   return Math.max(0, Math.floor((budget - 2 * (count - 1)) / count))
 }
+
+export const ART_FACET_DIRECTION_PREFIX = 'Facet direction: '
+
+export function compactArtBatchReferenceBudget(
+  budget: number,
+  occurrences: number,
+  facetCount: number,
+): { referenceMaxChars: number; facetBudget: number } {
+  if (!occurrences || !facetCount) {
+    return {
+      referenceMaxChars: compactArtReferenceAllowance(budget, occurrences),
+      facetBudget: facetCount ? budget : 0,
+    }
+  }
+  const prefix = ART_FACET_DIRECTION_PREFIX.length
+  const allowance = compactArtReferenceAllowance(
+    budget - prefix,
+    occurrences + facetCount,
+  )
+  return {
+    referenceMaxChars: allowance,
+    facetBudget: Math.min(
+      budget,
+      prefix + facetCount * allowance + 2 * (facetCount - 1),
+    ),
+  }
+}

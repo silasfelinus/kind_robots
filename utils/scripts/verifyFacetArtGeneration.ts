@@ -1,6 +1,8 @@
 // /utils/scripts/verifyFacetArtGeneration.ts
+import { strictEqual } from 'node:assert'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { buildArtFacetPromptAddon } from '../artFacetPrompt'
 
 const root = process.cwd()
 
@@ -30,7 +32,6 @@ async function main(): Promise<void> {
     complete: 'server/api/art/queue/[id]/complete.post.ts',
     selection: 'server/utils/artFacetSelection.ts',
     completion: 'server/utils/artFacetCompletion.ts',
-    prompt: 'utils/artFacetPrompt.ts',
   } as const
 
   const entries = await Promise.all(
@@ -95,7 +96,10 @@ async function main(): Promise<void> {
   requireText(files.complete, text.complete, 'completedFacetIds')
   requireText(files.completion, text.completion, 'facetArtImage.deleteMany')
   requireText(files.completion, text.completion, 'facetArtImage.createMany')
-  requireText(files.prompt, text.prompt, 'Facet direction:')
+  strictEqual(
+    buildArtFacetPromptAddon([{ id: 1, title: 'Moonlight', taxonomy: 'MOOD' }]),
+    'Facet direction: Moonlight',
+  )
 
   process.stdout.write('Facet art generation contract verified.\n')
 }

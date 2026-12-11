@@ -104,11 +104,18 @@ export function applyArtFacetsToPayload(
   payload: Record<string, unknown>,
   basePromptString: string,
   facets: readonly ArtFacetSnapshot[],
+  referenceBudget?: number,
 ): string {
   const basePrompt = String(basePromptString || '')
     .replace(/\s+/g, ' ')
     .trim()
-  const promptString = composeArtPromptWithFacets(basePrompt, facets)
+  const promptString = composeArtPromptWithFacets(
+    basePrompt,
+    facets,
+    referenceBudget,
+  )
+  if (referenceBudget !== undefined)
+    payload.facetReferenceBudget = referenceBudget
   payload.basePromptString = basePrompt
   payload.promptString = promptString
   payload.facets = facets.map((facet) => ({ ...facet }))
@@ -128,6 +135,9 @@ export async function updateArtJobFacetSelection(options: {
     options.payload,
     options.basePromptString,
     facets,
+    typeof options.payload.facetReferenceBudget === 'number'
+      ? options.payload.facetReferenceBudget
+      : undefined,
   )
   return { facets, promptString }
 }

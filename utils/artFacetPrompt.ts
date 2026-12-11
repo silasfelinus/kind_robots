@@ -1,6 +1,7 @@
 // /utils/artFacetPrompt.ts
 
 import {
+  ART_FACET_DIRECTION_PREFIX,
   compactArtReferenceAllowance,
   compactArtReferenceBudget,
   compactArtReferenceClause,
@@ -100,6 +101,7 @@ function normalizedForDedupe(value: string): string {
 export function buildArtFacetPromptAddon(
   entries: readonly ArtFacetPromptEntry[],
   basePrompt = '',
+  referenceBudget = compactArtReferenceBudget(),
 ): string {
   const base = normalizedForDedupe(basePrompt)
   const unique = new Map<number, ArtFacetPromptEntry>()
@@ -108,7 +110,8 @@ export function buildArtFacetPromptAddon(
   }
   const ordered = [...unique.values()]
   const allowance = compactArtReferenceAllowance(
-    compactArtReferenceBudget() - 'Facet direction: '.length,
+    Math.min(referenceBudget, compactArtReferenceBudget()) -
+      ART_FACET_DIRECTION_PREFIX.length,
     ordered.length,
   )
   const seen = new Set<string>()
@@ -120,14 +123,17 @@ export function buildArtFacetPromptAddon(
       seen.add(key)
       return true
     })
-  return values.length ? `Facet direction: ${values.join(', ')}` : ''
+  return values.length
+    ? `${ART_FACET_DIRECTION_PREFIX}${values.join(', ')}`
+    : ''
 }
 
 export function composeArtPromptWithFacets(
   basePrompt: string,
   entries: readonly ArtFacetPromptEntry[],
+  referenceBudget?: number,
 ): string {
   const base = String(basePrompt || '').replace(/\s+/g, ' ').trim()
-  const addon = buildArtFacetPromptAddon(entries, base)
+  const addon = buildArtFacetPromptAddon(entries, base, referenceBudget)
   return [base, addon].filter(Boolean).join(', ')
 }

@@ -22,9 +22,10 @@ import {
 } from '~/server/utils/promptVariants'
 import { MAX_RANDOM_BATCH } from '~/utils/artRandomBatch'
 import {
-  compactArtReferenceAllowance,
+  compactArtBatchReferenceBudget,
   compactArtReferenceBudget,
 } from '~/utils/compactArtPrompt'
+import { normalizeArtFacetIds } from '~/server/utils/artFacetSelection'
 import type {
   ArtGeneratorEngine,
   CheckpointFamily,
@@ -57,6 +58,7 @@ type RandomizeBody = {
   loraStrength?: unknown
   seed?: unknown
   showMature?: unknown
+  facetIds?: unknown
 }
 
 function parseSources(value: unknown): ArtRandomPoolSource[] | undefined {
@@ -120,14 +122,15 @@ export default defineEventHandler(async (event) => {
 
     const occurrences =
       basePrompt.match(/\{\{?\s*[a-zA-Z0-9_:-]+\s*\}\}?/g)?.length ?? 0
-    const referenceMaxChars = compactArtReferenceAllowance(
+    const { referenceMaxChars, facetBudget } = compactArtBatchReferenceBudget(
       compactArtReferenceBudget(engine, checkpointFamily),
       occurrences,
+      normalizeArtFacetIds(body?.facetIds).length,
     )
     if (occurrences > 0 && referenceMaxChars < 8) {
       throw createError({
         statusCode: 400,
-        message: 'Too many random references for this prompt budget.',
+        message: 'Too many references and Facets for this prompt budget.',
       })
     }
 
@@ -166,6 +169,7 @@ export default defineEventHandler(async (event) => {
         engine: engine ?? requestedEngine,
         supportsLora: engine !== null,
         checkpointFamily,
+        facetBudget,
         placeholders: keys,
         pools: pools.reports,
         known: knownArtPlaceholders(),

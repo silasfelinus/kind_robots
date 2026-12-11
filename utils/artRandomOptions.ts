@@ -81,3 +81,13 @@ export function compactRandomArtPrompt(
 ): string {
   return compactArtReferenceClause(label, compactPrompt, null, maxChars)
 }
+
+export function parseFixedArtObjectKey(
+  key: string,
+): { type: ArtRandomObjectType; id: number } | null {
+  const match = /^object:([a-z]+):([1-9][0-9]*)$/.exec(key)
+  if (!match || !isArtRandomObjectType(match[1])) return null
+  const id = Number(match[2])
+  if (!Number.isSafeInteger(id) || id > 2147483647) return null
+  return { type: match[1] as ArtRandomObjectType, id }
+}

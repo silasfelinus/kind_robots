@@ -18,6 +18,7 @@
 // render and a Facet roll only changes the text. An explicit `{facet:style}`
 // or `{lora:character}` skips the search.
 
+import { createError } from 'h3'
 import { GrantSubject, type Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '~/server/utils/prisma'
 import {
@@ -54,6 +55,7 @@ import {
   ART_RANDOM_OBJECT_OPTIONS,
   ART_RANDOM_OBJECT_TYPES,
   isArtRandomObjectType,
+  parseFixedArtObjectKey,
   type ArtRandomObjectType,
 } from '~/utils/artRandomOptions'
 
@@ -301,6 +303,7 @@ function objectVisibilityFields(source: ArtRandomObjectType) {
 async function loadObjectPool(
   source: ArtRandomObjectType,
   options: ArtRandomPoolOptions,
+  fixedId?: number,
 ): Promise<VariantPick[]> {
   const where = await visibilityWhere(
     options.user,
@@ -309,6 +312,9 @@ async function loadObjectPool(
     options.showMature,
   )
   const maturity = randomizerMaturityWhere(options)
+  const fixedFilter = fixedId === undefined
+    ? {}
+    : { id: fixedId, isPublic: true, isMature: false }
 
   let rows: Array<{
     id: number
@@ -320,7 +326,7 @@ async function loadObjectPool(
   if (source === 'character') {
     rows = (
       await prisma.character.findMany({
-        where: { ...where, ...maturity, isActive: true },
+        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
         select: {
           id: true,
           name: true,
@@ -339,7 +345,7 @@ async function loadObjectPool(
   } else if (source === 'scenario') {
     rows = (
       await prisma.scenario.findMany({
-        where: { ...where, ...maturity, isActive: true },
+        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
         select: {
           id: true,
           title: true,
@@ -358,7 +364,7 @@ async function loadObjectPool(
   } else if (source === 'reward') {
     rows = (
       await prisma.reward.findMany({
-        where: { ...where, ...maturity, isActive: true },
+        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
         select: {
           id: true,
           name: true,
@@ -377,7 +383,7 @@ async function loadObjectPool(
   } else if (source === 'dream') {
     rows = (
       await prisma.dream.findMany({
-        where: { ...where, ...maturity, isActive: true },
+        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
         select: {
           id: true,
           title: true,
@@ -396,7 +402,7 @@ async function loadObjectPool(
   } else if (source === 'bot') {
     rows = (
       await prisma.bot.findMany({
-        where: { ...where, ...maturity, isActive: true },
+        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
         select: {
           id: true,
           name: true,
@@ -415,7 +421,7 @@ async function loadObjectPool(
   } else {
     rows = (
       await prisma.project.findMany({
-        where: { ...where, ...maturity, isActive: true },
+        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
         select: {
           id: true,
           title: true,
@@ -531,6 +537,31 @@ export async function buildArtRandomPools(
   const reports: ArtRandomPoolReport[] = []
 
   for (const entry of parsed) {
+    if (entry.kind === 'object' && entry.key.includes(':')) {
+      const fixed = parseFixedArtObjectKey(entry.raw)
+      if (!fixed || !allowed.has('object')) {
+        throw createError({
+          statusCode: 400,
+          message: 'Invalid or disabled fixed catalog reference.',
+        })
+      }
+      const pool = await loadObjectPool(fixed.type, options, fixed.id)
+      if (pool.length !== 1) {
+        throw createError({
+          statusCode: 400,
+          message: 'Selected catalog reference is unavailable.',
+        })
+      }
+      resolved.set(entry.raw, pool)
+      reports.push({
+        key: entry.raw,
+        source: 'object',
+        bucket: fixed.type,
+        size: 1,
+      })
+      continue
+    }
+
     const category =
       allowed.has('lora') &&
       options.engine !== null &&

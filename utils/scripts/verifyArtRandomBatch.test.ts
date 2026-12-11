@@ -18,6 +18,7 @@ import {
 import {
   ART_RANDOM_OBJECT_OPTIONS,
   compactRandomArtPrompt,
+  parseFixedArtObjectKey,
 } from '../artRandomOptions'
 import {
   randomBatchBasePrompt,
@@ -256,6 +257,43 @@ assert.deepEqual(
   ],
 )
 
+assert.deepEqual(parseFixedArtObjectKey('object:character:123'), {
+  type: 'character',
+  id: 123,
+})
+for (const key of [
+  'object:character',
+  'object:character:0',
+  'object:character:01',
+  'object:character:2147483648',
+  'object:unknown:5',
+  'object:character:5:6',
+  'facet:character:5',
+]) {
+  assert.equal(parseFixedArtObjectKey(key), null)
+}
+const fixedCharacter: VariantPick = {
+  kind: 'character',
+  sourceId: 123,
+  value: 'silver fox, violet scarf',
+  label: 'Zuzu',
+}
+const fixedBatch = generateStructuredPromptVariants(
+  '{object:character:123} visits {object:scenario}',
+  3,
+  (key) =>
+    key === 'object:character:123'
+      ? [fixedCharacter]
+      : [{ value: 'forest' }, { value: 'tavern' }, { value: 'library' }],
+  { allowSingleBrace: true, seed: 123 },
+)
+assert.ok(
+  fixedBatch.every(
+    (variant) => variant.picks['object:character:123']?.sourceId === 123,
+  ),
+)
+assert.equal(new Set(fixedBatch.map((variant) => variant.promptUsed)).size, 3)
+
 // The art generator's Facet draft carries the author's undecorated prompt in
 // workflow metadata. Randomization must start there, then rewrite that carrier
 // per variant. Otherwise /api/art/enqueue prefers the stale literal template
@@ -369,6 +407,13 @@ assert.ok(poolSource.includes("source: 'object'"))
 assert.ok(poolSource.includes('isMature: row.isMature'))
 assert.ok(poolSource.includes('isMature: facet.isMature'))
 assert.ok(poolSource.includes('facet.compactArtPrompt'))
+assert.ok(poolSource.includes('loadObjectPool(fixed.type, options, fixed.id)'))
+assert.ok(poolSource.includes('id: fixedId, isPublic: true, isMature: false'))
+assert.ok(poolSource.includes('Selected catalog reference is unavailable.'))
+assert.equal(
+  poolSource.split('...fixedFilter, isActive: true').length - 1,
+  6,
+)
 assert.ok(
   poolSource.includes(
     "facetTaxonomiesForKey(entry.key, entry.kind === 'facet')",

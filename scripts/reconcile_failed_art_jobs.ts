@@ -125,15 +125,15 @@ function retryRoot(payload: unknown): number | null {
   if (Number.isInteger(rootJobId) && rootJobId > 0) return rootJobId
 
   const sourceJobId = Number(retry.sourceJobId)
-  return Number.isInteger(sourceJobId) && sourceJobId > 0
-    ? sourceJobId
-    : null
+  return Number.isInteger(sourceJobId) && sourceJobId > 0 ? sourceJobId : null
 }
 
 function targetKey(payload: unknown): string | null {
   const parsed = parseArtJobPayload(payload)
   const targetRepo = String(parsed.targetRepo || '').trim()
-  const imagePath = String(parsed.imagePath || '').trim().replaceAll('\\', '/')
+  const imagePath = String(parsed.imagePath || '')
+    .trim()
+    .replaceAll('\\', '/')
 
   if (targetRepo && imagePath) return `repo:${targetRepo}:${imagePath}`
 
@@ -145,7 +145,11 @@ function targetKey(payload: unknown): string | null {
   return null
 }
 
-function rememberLatest(map: Map<string, number>, key: string | null, id: number) {
+function rememberLatest(
+  map: Map<string, number>,
+  key: string | null,
+  id: number,
+) {
   if (!key) return
   const previous = map.get(key) || 0
   if (id > previous) map.set(key, id)
@@ -235,7 +239,9 @@ async function reconcile(): Promise<void> {
 
     for (const row of failedJobs as FailedJob[]) {
       const family = errorFamily(row.error)
-      const error = cleanText(row.error || 'Generation failed without an error message.')
+      const error = cleanText(
+        row.error || 'Generation failed without an error message.',
+      )
       let repairedPayload: ArtJobPayloadRecord | null = null
       let imagePathChanged = false
       let promptChanged = false
@@ -305,7 +311,8 @@ async function reconcile(): Promise<void> {
           action: 'DELETE',
           reason,
           error,
-          payloadChanged: serializeArtJobPayload(repairedPayload) !== row.payload,
+          payloadChanged:
+            serializeArtJobPayload(repairedPayload) !== row.payload,
           imagePathChanged,
           promptChanged,
           loraPathChanged,
@@ -337,7 +344,9 @@ async function reconcile(): Promise<void> {
         })
 
         if (updated.count !== 1) {
-          throw new Error(`ArtJob ${row.id} changed while it was being reconciled.`)
+          throw new Error(
+            `ArtJob ${row.id} changed while it was being reconciled.`,
+          )
         }
       }
 
@@ -345,7 +354,8 @@ async function reconcile(): Promise<void> {
         id: row.id,
         family,
         action: 'REQUEUE',
-        reason: 'payload validated, normalized, and returned to PENDING in place',
+        reason:
+          'payload validated, normalized, and returned to PENDING in place',
         error,
         payloadChanged: serializedPayload !== row.payload,
         imagePathChanged,
@@ -372,11 +382,15 @@ async function reconcile(): Promise<void> {
       grouped.set(key, group)
     }
 
-    const requeued = decisions.filter((decision) => decision.action === 'REQUEUE')
+    const requeued = decisions.filter(
+      (decision) => decision.action === 'REQUEUE',
+    )
     const deleted = decisions.filter((decision) => decision.action === 'DELETE')
 
     console.log('[failed-artjobs] Failure groups:')
-    for (const group of [...grouped.values()].sort((a, b) => b.count - a.count)) {
+    for (const group of [...grouped.values()].sort(
+      (a, b) => b.count - a.count,
+    )) {
       console.log(
         `  ${group.family} x${group.count} ids=${group.ids.join(',')} :: ${group.error}`,
       )
@@ -415,7 +429,8 @@ export async function main(): Promise<void> {
 }
 
 const isDirectRun = process.argv[1]
-  ? fileURLToPath(import.meta.url) === fileURLToPath(new URL(process.argv[1], 'file:'))
+  ? fileURLToPath(import.meta.url) ===
+    fileURLToPath(new URL(process.argv[1], 'file:'))
   : false
 
 if (isDirectRun) {

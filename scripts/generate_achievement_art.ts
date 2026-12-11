@@ -124,7 +124,9 @@ async function main() {
             // the achievement from ever being requeued after a prompt fix.
             status: { notIn: ['FAILED', 'CANCELLED'] },
             AND: [
-              { payload: { contains: achievementEntityMarker(achievement.id) } },
+              {
+                payload: { contains: achievementEntityMarker(achievement.id) },
+              },
               { payload: { contains: achievementArtVersionMarker() } },
             ],
           },

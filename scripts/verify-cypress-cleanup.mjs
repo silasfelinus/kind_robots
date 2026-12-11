@@ -31,14 +31,17 @@ if (cleanup === null && orphan === null) {
 const failures = []
 
 for (const entry of Array.isArray(cleanup) ? cleanup : []) {
-  if (entry?.ok === false) failures.push({ source: path.basename(cleanupFile), entry })
+  if (entry?.ok === false)
+    failures.push({ source: path.basename(cleanupFile), entry })
 }
 
 if (orphan?.ok === false && orphan?.skipped !== true) {
   failures.push({ source: path.basename(orphanFile), entry: orphan })
 }
 
-const orphanFailed = Array.isArray(orphan?.data?.failed) ? orphan.data.failed : []
+const orphanFailed = Array.isArray(orphan?.data?.failed)
+  ? orphan.data.failed
+  : []
 if (orphanFailed.length > 0) {
   failures.push({
     source: path.basename(orphanFile),

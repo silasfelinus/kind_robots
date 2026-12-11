@@ -20,7 +20,8 @@ const minimumFixedVersion = [3, 5, 0]
 
 function parseVersion(version) {
   const match = /^(\d+)\.(\d+)\.(\d+)/.exec(version)
-  if (!match) throw new Error(`Unsupported MariaDB connector version: ${version}`)
+  if (!match)
+    throw new Error(`Unsupported MariaDB connector version: ${version}`)
   return match.slice(1).map(Number)
 }
 
@@ -60,7 +61,9 @@ const adapterEntry = require.resolve('@prisma/adapter-mariadb')
 const adapterRoot = findPackageRoot(adapterEntry)
 const nestedConnectorRoot = path.join(adapterRoot, 'node_modules', 'mariadb')
 const nestedConnectorPackage = path.join(nestedConnectorRoot, 'package.json')
-const topLevelConnectorPackage = path.resolve('node_modules/mariadb/package.json')
+const topLevelConnectorPackage = path.resolve(
+  'node_modules/mariadb/package.json',
+)
 
 if (!existsSync(topLevelConnectorPackage)) {
   throw new Error(
@@ -101,5 +104,7 @@ if (!supportsZeroIdlePools(resolvedVersion)) {
 console.log('[database] Prisma MariaDB connector supports zero-idle pools', {
   removedNestedVersion,
   resolvedVersion,
-  resolvedFromTopLevel: path.resolve(resolvedConnectorRoot) === path.resolve('node_modules/mariadb'),
+  resolvedFromTopLevel:
+    path.resolve(resolvedConnectorRoot) ===
+    path.resolve('node_modules/mariadb'),
 })

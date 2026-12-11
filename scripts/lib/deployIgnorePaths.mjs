@@ -18,7 +18,12 @@ export const ignoredPrefixes = [
   'stores/fallback/',
 ]
 
-export const ignoredRootFiles = new Set(['AGENTS.md', 'AI_README.md', 'CONTROL.md', 'README.md'])
+export const ignoredRootFiles = new Set([
+  'AGENTS.md',
+  'AI_README.md',
+  'CONTROL.md',
+  'README.md',
+])
 
 // Test/spec files never ship to the running app, so a commit that only touches
 // them does not need a distinct production image.

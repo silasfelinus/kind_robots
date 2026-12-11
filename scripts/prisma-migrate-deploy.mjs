@@ -56,7 +56,10 @@ if (!databaseUrl) {
 // normally present here because the migrate container is given --env-file .env
 // (compose passes it too); when it is absent there is nothing to compare and the
 // check is skipped rather than guessed at.
-const appUrlRaw = process.env.DATABASE_URL?.trim().replace(/^(["'])(.*)\1$/, '$2')
+const appUrlRaw = process.env.DATABASE_URL?.trim().replace(
+  /^(["'])(.*)\1$/,
+  '$2',
+)
 if (appUrlRaw) {
   let migrateUser
   let appUser
@@ -85,7 +88,9 @@ function readDatabaseSslCa() {
   if (encoded) {
     const decoded = Buffer.from(encoded, 'base64').toString('utf8').trim()
     if (!decoded.includes('BEGIN CERTIFICATE')) {
-      throw new Error('DATABASE_SSL_CA_BASE64 does not decode to a PEM certificate')
+      throw new Error(
+        'DATABASE_SSL_CA_BASE64 does not decode to a PEM certificate',
+      )
     }
     return decoded
   }
@@ -147,7 +152,9 @@ async function createTlsConnection(parsedUrl, sslCa) {
   })
 
   await connection.query('SELECT 1 AS tls_connection_ok')
-  console.log('[database] Verified TLS connection to ProxySQL before migration.')
+  console.log(
+    '[database] Verified TLS connection to ProxySQL before migration.',
+  )
   return connection
 }
 

@@ -35,10 +35,14 @@ function countValue(result) {
 }
 
 async function currentDatabase(connection) {
-  const result = rows(await connection.query('SELECT DATABASE() AS databaseName'))
+  const result = rows(
+    await connection.query('SELECT DATABASE() AS databaseName'),
+  )
   const databaseName = result[0]?.databaseName
   if (typeof databaseName !== 'string' || !databaseName) {
-    throw new Error('[storybook migration repair] Could not resolve the active database name.')
+    throw new Error(
+      '[storybook migration repair] Could not resolve the active database name.',
+    )
   }
   return databaseName
 }
@@ -178,7 +182,10 @@ async function ensureRequiredDeckForeignKey(connection, databaseName) {
   const current = await deckForeignKeyDefinition(connection, databaseName)
   assertExpectedDeckForeignKey(current)
 
-  if (current?.deleteRule === 'RESTRICT' || current?.deleteRule === 'NO ACTION') {
+  if (
+    current?.deleteRule === 'RESTRICT' ||
+    current?.deleteRule === 'NO ACTION'
+  ) {
     return
   }
 
@@ -206,7 +213,10 @@ async function repairSchema(connection, databaseName) {
 
   await assertDataCanBecomeRequired(connection)
 
-  const legacyIndex = await legacyOutcomeIndexDefinition(connection, databaseName)
+  const legacyIndex = await legacyOutcomeIndexDefinition(
+    connection,
+    databaseName,
+  )
   assertExpectedLegacyIndex(legacyIndex)
   if (legacyIndex.length > 0) {
     await connection.query(
@@ -227,7 +237,10 @@ async function repairSchema(connection, databaseName) {
   }
 
   const verifiedColumn = await columnDefinition(connection, databaseName)
-  const verifiedForeignKey = await deckForeignKeyDefinition(connection, databaseName)
+  const verifiedForeignKey = await deckForeignKeyDefinition(
+    connection,
+    databaseName,
+  )
   const verifiedLegacyIndex = await legacyOutcomeIndexDefinition(
     connection,
     databaseName,

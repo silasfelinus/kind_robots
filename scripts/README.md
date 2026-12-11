@@ -63,7 +63,7 @@ implementation of this pattern (kind-robots/t-018, t-023 in conductor's roadmap)
   unknown-commit edge case.
 
 `parse-mysql-url.sh` / `verifyParseMysqlUrl.ts` is a second worked example, showing
-the pattern applied to a step that appeared *twice* in the same workflow with slightly
+the pattern applied to a step that appeared _twice_ in the same workflow with slightly
 duplicated logic (kind-robots/t-036 in conductor's roadmap):
 
 - `scripts/parse-mysql-url.sh` — extracted out of

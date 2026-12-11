@@ -23,7 +23,10 @@ const apiBase = String(
 const stamp = `${Date.now()}`
 const username = `cypress-user-smoke-${stamp}`
 const password = 'testtest12'
-const jsonHeaders = { Accept: 'application/json', 'Content-Type': 'application/json' }
+const jsonHeaders = {
+  Accept: 'application/json',
+  'Content-Type': 'application/json',
+}
 
 const call = async (method, path, body, token) => {
   const startedAt = Date.now()
@@ -124,7 +127,11 @@ if (![200, 202, 204].includes(removal.status)) {
 
 // --- verdict -------------------------------------------------------------------
 if (failures.length > 0) {
-  console.error(`\ndb-write smoke FAILED (${failures.length}/3): see issue #324`)
+  console.error(
+    `\ndb-write smoke FAILED (${failures.length}/3): see issue #324`,
+  )
   process.exit(1)
 }
-console.log('\ndb-write smoke passed: failing-table and control writes both commit.')
+console.log(
+  '\ndb-write smoke passed: failing-table and control writes both commit.',
+)

@@ -20,9 +20,10 @@ import { writeFile, mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const BASE = (
-  process.env.APP_BASE_URL || 'https://kindrobots.org'
-).replace(/\/$/, '')
+const BASE = (process.env.APP_BASE_URL || 'https://kindrobots.org').replace(
+  /\/$/,
+  '',
+)
 const TOKEN = process.env.KR_API_TOKEN || ''
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const seedsDir = resolve(__dirname, '../stores/seeds')

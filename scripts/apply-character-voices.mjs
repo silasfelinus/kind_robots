@@ -16,7 +16,10 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-const BASE = (process.env.APP_BASE_URL || 'https://kindrobots.org').replace(/\/$/, '')
+const BASE = (process.env.APP_BASE_URL || 'https://kindrobots.org').replace(
+  /\/$/,
+  '',
+)
 const TOKEN = process.env.KR_API_TOKEN || ''
 const DRAFT_DIR = process.env.DRAFT_DIR || '.'
 const NUM_BATCHES = Number(process.env.NUM_BATCHES || 12)
@@ -37,11 +40,15 @@ async function loadDrafts() {
     try {
       parsed = JSON.parse(raw)
     } catch (e) {
-      throw new Error(`cdraft_batch_${i}.json is not valid JSON: ${e.message}`, {
-        cause: e,
-      })
+      throw new Error(
+        `cdraft_batch_${i}.json is not valid JSON: ${e.message}`,
+        {
+          cause: e,
+        },
+      )
     }
-    if (!Array.isArray(parsed)) throw new Error(`cdraft_batch_${i}.json is not a JSON array`)
+    if (!Array.isArray(parsed))
+      throw new Error(`cdraft_batch_${i}.json is not a JSON array`)
     all.push(...parsed)
   }
   if (all.length) return all
@@ -54,7 +61,9 @@ async function loadDrafts() {
   } catch {
     return all
   }
-  const match = seedRaw.match(/characterVoiceSeeds\s*=\s*(\[[\s\S]*\])\s*as const/)
+  const match = seedRaw.match(
+    /characterVoiceSeeds\s*=\s*(\[[\s\S]*\])\s*as const/,
+  )
   if (!match) throw new Error('Could not parse characterVoices seed file')
   const parsed = JSON.parse(match[1])
   if (Array.isArray(parsed)) all.push(...parsed)
@@ -67,13 +76,19 @@ function validate(rows) {
   const samples = new Map()
   for (const [idx, r] of rows.entries()) {
     const ref = `${r?.name ?? '?'} (#${r?.id ?? '?'})`
-    if (!Number.isInteger(r?.id) || r.id <= 0) errors.push(`[${idx}] ${ref}: bad id`)
-    if (!r?.voice || r.voice.trim().length < 10) errors.push(`[${idx}] ${ref}: voice too short`)
-    if (!r?.sampleResponse || r.sampleResponse.trim().length < 8) errors.push(`[${idx}] ${ref}: sampleResponse too short`)
+    if (!Number.isInteger(r?.id) || r.id <= 0)
+      errors.push(`[${idx}] ${ref}: bad id`)
+    if (!r?.voice || r.voice.trim().length < 10)
+      errors.push(`[${idx}] ${ref}: voice too short`)
+    if (!r?.sampleResponse || r.sampleResponse.trim().length < 8)
+      errors.push(`[${idx}] ${ref}: sampleResponse too short`)
     if (ids.has(r?.id)) errors.push(`[${idx}] ${ref}: duplicate id`)
     ids.add(r?.id)
     const norm = (r?.sampleResponse || '').trim().toLowerCase()
-    if (norm && samples.has(norm)) errors.push(`[${idx}] ${ref}: sampleResponse identical to ${samples.get(norm)} (swap-test fail)`)
+    if (norm && samples.has(norm))
+      errors.push(
+        `[${idx}] ${ref}: sampleResponse identical to ${samples.get(norm)} (swap-test fail)`,
+      )
     samples.set(norm, ref)
   }
   return errors
@@ -82,8 +97,14 @@ function validate(rows) {
 async function patchOne(row) {
   const res = await fetch(`${BASE}/api/characters/${row.id}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${TOKEN}` },
-    body: JSON.stringify({ voice: row.voice.trim(), sampleResponse: row.sampleResponse.trim() }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${TOKEN}`,
+    },
+    body: JSON.stringify({
+      voice: row.voice.trim(),
+      sampleResponse: row.sampleResponse.trim(),
+    }),
   })
   let body = null
   try {
@@ -91,7 +112,11 @@ async function patchOne(row) {
   } catch {
     /* non-JSON error body */
   }
-  return { ok: res.ok && body?.success !== false, status: res.status, message: body?.message }
+  return {
+    ok: res.ok && body?.success !== false,
+    status: res.status,
+    message: body?.message,
+  }
 }
 
 async function main() {
@@ -107,7 +132,9 @@ async function main() {
   console.log('Validation passed (id, voice, sampleResponse, swap test).')
 
   if (!commit) {
-    console.log(`Dry run: ${rows.length} character(s) would be patched. No writes.`)
+    console.log(
+      `Dry run: ${rows.length} character(s) would be patched. No writes.`,
+    )
     return
   }
 
@@ -121,7 +148,10 @@ async function main() {
       await new Promise((r) => setTimeout(r, attempt * 500))
     }
     if (result.ok) ok += 1
-    else failures.push(`#${row.id} ${row.name}: HTTP ${result.status} ${result.message || ''}`)
+    else
+      failures.push(
+        `#${row.id} ${row.name}: HTTP ${result.status} ${result.message || ''}`,
+      )
   }
 
   console.log(`Patched ${ok}/${rows.length} character(s).`)

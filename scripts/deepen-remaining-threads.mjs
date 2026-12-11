@@ -15,7 +15,10 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-const BASE = (process.env.APP_BASE_URL || 'https://kindrobots.org').replace(/\/$/, '')
+const BASE = (process.env.APP_BASE_URL || 'https://kindrobots.org').replace(
+  /\/$/,
+  '',
+)
 const TOKEN = process.env.KR_API_TOKEN || ''
 const DRAFT_DIR = process.env.DRAFT_DIR || '.'
 const commit = process.argv.includes('--commit')
@@ -23,9 +26,11 @@ const commit = process.argv.includes('--commit')
 const GATEWAYS = new Set(['running-a-story', 'make-something', 'kind-robots'])
 const SORT = { 'running-a-story': 40, 'make-something': 50, 'kind-robots': 60 }
 const GUIDANCE = {
-  'running-a-story': 'Begin an interactive story; protagonist is not the narrator; end on choices.',
+  'running-a-story':
+    'Begin an interactive story; protagonist is not the narrator; end on choices.',
   'make-something': 'Offer batch generation in voice; ask how many.',
-  'kind-robots': 'Warm confession bridging fiction to the real fundraiser. Offer the link.',
+  'kind-robots':
+    'Warm confession bridging fiction to the real fundraiser. Offer the link.',
 }
 
 async function loadDrafts() {
@@ -47,7 +52,8 @@ async function loadDrafts() {
         cause: e,
       })
     }
-    if (!Array.isArray(parsed)) throw new Error(`draft_batch_${i}.json is not a JSON array`)
+    if (!Array.isArray(parsed))
+      throw new Error(`draft_batch_${i}.json is not a JSON array`)
     all.push(...parsed)
   }
   return all
@@ -60,19 +66,30 @@ function validate(rows) {
   for (const [idx, r] of rows.entries()) {
     const ref = `${r?.botName ?? '?'} / ${r?.topicSlug ?? '?'}`
     if (!r?.botName) errors.push(`[${idx}] missing botName`)
-    if (!GATEWAYS.has(r?.topicSlug)) errors.push(`[${idx}] ${ref}: bad topicSlug`)
-    if (!r?.openingText || r.openingText.trim().length < 20) errors.push(`[${idx}] ${ref}: openingText too short`)
-    if (!Array.isArray(r?.starterPrompts) || !r.starterPrompts.length) errors.push(`[${idx}] ${ref}: no starterPrompts`)
-    if (r?.topicSlug === 'kind-robots' && !(r.openingText || '').includes('againstmalaria.com/amibot')) {
-      errors.push(`[${idx}] ${ref}: kind-robots opening missing the fundraiser link`)
+    if (!GATEWAYS.has(r?.topicSlug))
+      errors.push(`[${idx}] ${ref}: bad topicSlug`)
+    if (!r?.openingText || r.openingText.trim().length < 20)
+      errors.push(`[${idx}] ${ref}: openingText too short`)
+    if (!Array.isArray(r?.starterPrompts) || !r.starterPrompts.length)
+      errors.push(`[${idx}] ${ref}: no starterPrompts`)
+    if (
+      r?.topicSlug === 'kind-robots' &&
+      !(r.openingText || '').includes('againstmalaria.com/amibot')
+    ) {
+      errors.push(
+        `[${idx}] ${ref}: kind-robots opening missing the fundraiser link`,
+      )
     }
     const key = `${r?.botName}::${r?.topicSlug}`
-    if (seen.has(key)) errors.push(`[${idx}] ${ref}: duplicate botName+topicSlug in drafts`)
+    if (seen.has(key))
+      errors.push(`[${idx}] ${ref}: duplicate botName+topicSlug in drafts`)
     seen.add(key)
     // swap test: no two narrators share an identical opening
     const norm = (r?.openingText || '').trim().toLowerCase()
     if (norm && openings.has(norm) && openings.get(norm) !== r.botName) {
-      errors.push(`[${idx}] ${ref}: openingText identical to ${openings.get(norm)} (swap-test fail)`)
+      errors.push(
+        `[${idx}] ${ref}: openingText identical to ${openings.get(norm)} (swap-test fail)`,
+      )
     }
     openings.set(norm, r?.botName)
   }
@@ -88,7 +105,8 @@ function toPayload(rows) {
     starterPrompts: r.starterPrompts.map((s) => ({
       label: String(s.label ?? '').trim(),
       prompt: String(s.prompt ?? '').trim(),
-      action: s.action === 'chat' || s.action === 'navigate' ? s.action : 'generate',
+      action:
+        s.action === 'chat' || s.action === 'navigate' ? s.action : 'generate',
       ...(s.path ? { path: s.path } : {}),
     })),
     sortOrder: SORT[r.topicSlug],
@@ -99,7 +117,10 @@ function toPayload(rows) {
 async function postThreads(threads, dryRun) {
   const res = await fetch(`${BASE}/api/bots/threads`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${TOKEN}` },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${TOKEN}`,
+    },
     body: JSON.stringify({ threads, dryRun }),
   })
   return res.json()
@@ -108,7 +129,9 @@ async function postThreads(threads, dryRun) {
 async function main() {
   const rows = await loadDrafts()
   const byBot = new Set(rows.map((r) => r.botName))
-  console.log(`Loaded ${rows.length} draft thread(s) across ${byBot.size} narrator(s).`)
+  console.log(
+    `Loaded ${rows.length} draft thread(s) across ${byBot.size} narrator(s).`,
+  )
 
   const errors = validate(rows)
   if (errors.length) {
@@ -116,7 +139,9 @@ async function main() {
     errors.slice(0, 40).forEach((e) => console.error('  - ' + e))
     process.exit(1)
   }
-  console.log('Validation passed (shape, uniqueness, swap test, fundraiser link).')
+  console.log(
+    'Validation passed (shape, uniqueness, swap test, fundraiser link).',
+  )
 
   const payload = toPayload(rows)
   const result = await postThreads(payload, !commit)

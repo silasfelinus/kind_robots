@@ -33,7 +33,7 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'Reward an immediately readable icon silhouette, strong neon atmosphere, appetizing ramen cues, and clear cyberpunk-city character at small sizes.',
     status: 'OPEN',
-    isMature: false
+    isMature: false,
   },
   {
     slug: 'between-dimensions-library-hero',
@@ -45,7 +45,7 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'Judge the balance between warmth and impossible scale, banner-friendly composition, environmental storytelling, and a convincing sense of dimensional wonder.',
     status: 'OPEN',
-    isMature: false
+    isMature: false,
   },
   {
     slug: 'shipwrecked-robot-raft-card',
@@ -57,7 +57,7 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'Favor a strong card-art focal point, readable robot emotion, inventive circuit-board construction, and a scene that communicates resourcefulness without extra explanation.',
     status: 'OPEN',
-    isMature: false
+    isMature: false,
   },
   {
     slug: 'generation-ship-noir-opening',
@@ -69,7 +69,7 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'Reward a compelling first-line hook, noir voice, economical worldbuilding, and a mystery that could only happen aboard a multigenerational spacecraft.',
     status: 'OPEN',
-    isMature: false
+    isMature: false,
   },
   {
     slug: 'alien-forest-after-rain',
@@ -81,7 +81,7 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'Judge sensory specificity, originality, internal ecological logic, and whether the description feels alien while remaining vivid and emotionally legible.',
     status: 'OPEN',
-    isMature: false
+    isMature: false,
   },
   {
     slug: 'villain-already-lost-monologue',
@@ -93,7 +93,7 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'Favor psychological precision, a distinctive voice, a convincing turn from certainty to recognition, and restraint over generic theatrical villainy.',
     status: 'OPEN',
-    isMature: false
+    isMature: false,
   },
   {
     slug: 'acrobat-quantum-professor',
@@ -105,7 +105,7 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'Reward a cohesive character whose physical history informs their teaching style, memorable visual details, believable motivations, and useful story hooks.',
     status: 'OPEN',
-    isMature: false
+    isMature: false,
   },
   {
     slug: 'last-ambassador',
@@ -117,7 +117,7 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'Judge emotional depth, diplomatic identity, the mystery of the vanished civilization, visual or behavioral specificity, and the tensions created by being its final representative.',
     status: 'OPEN',
-    isMature: false
+    isMature: false,
   },
   {
     slug: 'water-jug-four-liters',
@@ -129,7 +129,7 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'A strong answer gives a valid, unambiguous sequence of pours, tracks every jar after each move, and reaches exactly four liters without assuming markings or discarding water.',
     status: 'OPEN',
-    isMature: false
+    isMature: false,
   },
   {
     slug: 'dead-language-recipe-key',
@@ -141,12 +141,12 @@ export const CHALLENGE_SEEDS = [
     judgeNotes:
       'Because the puzzle is intentionally open-ended, judge the explicit decoding method, disciplined use of recipe structure as evidence, internally consistent reasoning, and a clearly stated final interpretation.',
     status: 'OPEN',
-    isMature: false
-  }
+    isMature: false,
+  },
 ] as const satisfies readonly ChallengeSeed[]
 
 export function validateChallengeSeeds(
-  seeds: readonly ChallengeSeed[] = CHALLENGE_SEEDS
+  seeds: readonly ChallengeSeed[] = CHALLENGE_SEEDS,
 ): void {
   if (seeds.length !== 10) {
     throw new Error(`Expected exactly 10 challenges, found ${seeds.length}`)
@@ -190,7 +190,7 @@ export function createSeedPrismaClient(): PrismaClient {
 
 export async function seedChallenges(
   prisma: PrismaClient,
-  seeds: readonly ChallengeSeed[] = CHALLENGE_SEEDS
+  seeds: readonly ChallengeSeed[] = CHALLENGE_SEEDS,
 ): Promise<void> {
   validateChallengeSeeds(seeds)
 
@@ -202,13 +202,13 @@ export async function seedChallenges(
       promptText: challenge.promptText,
       judgeNotes: challenge.judgeNotes,
       status: challenge.status,
-      isMature: challenge.isMature
+      isMature: challenge.isMature,
     }
 
     await prisma.challenge.upsert({
       where: { slug: challenge.slug },
       update: data,
-      create: { slug: challenge.slug, ...data }
+      create: { slug: challenge.slug, ...data },
     })
   }
 }
@@ -222,13 +222,13 @@ async function main(): Promise<void> {
       slug,
       type: challengeType,
       difficulty,
-      title
-    }))
+      title,
+    })),
   )
 
   if (!write) {
     console.log(
-      `[dry run] Validated ${CHALLENGE_SEEDS.length} challenges. Re-run with --write to upsert them.`
+      `[dry run] Validated ${CHALLENGE_SEEDS.length} challenges. Re-run with --write to upsert them.`,
     )
     return
   }
@@ -237,14 +237,18 @@ async function main(): Promise<void> {
   try {
     await seedChallenges(prisma)
     const seededCount = await prisma.challenge.count({
-      where: { slug: { in: CHALLENGE_SEEDS.map((challenge) => challenge.slug) } }
+      where: {
+        slug: { in: CHALLENGE_SEEDS.map((challenge) => challenge.slug) },
+      },
     })
     if (seededCount !== CHALLENGE_SEEDS.length) {
       throw new Error(
-        `Post-seed verification found ${seededCount}/${CHALLENGE_SEEDS.length} challenges`
+        `Post-seed verification found ${seededCount}/${CHALLENGE_SEEDS.length} challenges`,
       )
     }
-    console.log(`Upserted and verified ${seededCount} Challenge Center challenges.`)
+    console.log(
+      `Upserted and verified ${seededCount} Challenge Center challenges.`,
+    )
   } finally {
     await prisma.$disconnect()
   }

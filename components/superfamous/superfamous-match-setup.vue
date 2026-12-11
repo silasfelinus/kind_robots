@@ -99,8 +99,8 @@
             <li v-for="line in rules" :key="line">{{ line }}</li>
           </ol>
           <p class="sf-dim mt-1">
-            These are the original local rules. Use Play / resume city board
-            for the current rules or Online challenges for asynchronous play.
+            These are the original local rules. Use Play / resume city board for
+            the current rules or Online challenges for asynchronous play.
           </p>
         </details>
       </div>

@@ -320,7 +320,12 @@
         >
           ◀
         </NuxtLink>
-        <div class="scpvp-arena" role="grid" aria-label="Five CLASH alleys">
+        <div
+          class="scpvp-arena"
+          :class="{ 'split-hand': handSplit }"
+          role="grid"
+          aria-label="Five CLASH alleys"
+        >
           <div
             v-for="side in lineup"
             :key="side"
@@ -493,6 +498,7 @@
             open-off-turn
             dock-held
             focus-toggle
+            @split-change="handSplit = $event"
             @pick="onPick"
             @drop="onDrop"
           />
@@ -794,6 +800,7 @@ const answering = computed(
 )
 const copied = ref(false)
 const showLog = ref(false)
+const handSplit = ref(false)
 const board = computed(() => pvp.duel?.board ?? null)
 const lineup = computed<Side[]>(() =>
   pvp.duel?.seat === 'enemy' ? ['player', 'enemy'] : ['enemy', 'player'],
@@ -2087,6 +2094,9 @@ watch(
   border: 1px solid #566c7088;
   border-radius: 1rem;
   background: #0a161926;
+}
+.scpvp-arena.split-hand {
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr) 34%;
 }
 .scpvp-row {
   display: grid;

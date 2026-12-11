@@ -3194,7 +3194,7 @@ for (const [id, extra] of [
   assert.doesNotMatch(face, /v-for="n in plays"/)
   assert.match(
     face,
-    /\.ccf-cost i\.ccf-cost-double \{[^}]*border-color: #ffb347;/,
+    /\.ccf-cost i\.ccf-cost-double \{[^}]*border-color: #c4a0ff;/,
   )
   assert.match(
     face,

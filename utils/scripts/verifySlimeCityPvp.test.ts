@@ -658,7 +658,7 @@ console.log(
     /async function challengeFriend[\s\S]*?if \(duel\) await pvp\.loadGames\(\)/,
   )
   assert.doesNotMatch(bulletin, /if \(duel\) open\(duel\.id\)/)
-  assert.match(board, /to="\/play\/slime-city\?vs=1"[\s\S]*?BACK TO VS/)
+  assert.match(board, /:to="backHref"[\s\S]*?BACK TO VS/)
   assert.match(
     readFileSync('components/slime-city-vs.vue', 'utf8'),
     /data-testid="slime-vs-record"/,
@@ -985,7 +985,14 @@ console.log('Slime City CPU console and active-games shortcut contract PASS')
   assert.match(duel, /<SlimeCityClashHand[^>]*\bfocus-toggle\b/)
   assert.match(hand, /const userClosed = ref\(!!props\.focusToggle\)/)
   assert.match(hand, /if \(props\.focusToggle\) return/)
-  assert.match(hand, /isOpen \? 'BATTLE' : 'CARDS'/)
+  assert.match(hand, /splitOpen \? 'BATTLE' : isOpen \? 'SPLIT' : 'CARDS'/)
+  assert.match(hand, /emit\('splitChange', splitOpen.value\)/)
+  assert.match(duel, /@split-change="handSplit = \$event"/)
+  assert.match(
+    duel,
+    /\.scpvp-arena\.split-hand \{\s*grid-template-rows: minmax\(0, 1fr\) auto minmax\(0, 1fr\) 34%;/,
+  )
+  assert.match(hand, /\.cxh\.split \{\s*--peek: 1;/)
   assert.match(
     duel,
     /\.cxh:not\(\.open\) \.cxh-card:not\(\.big\)\) \{\s*opacity: 0;\s*visibility: hidden;/,

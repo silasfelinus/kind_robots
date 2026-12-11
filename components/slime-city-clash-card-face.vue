@@ -704,22 +704,22 @@ const kind = computed(() =>
 /*
   Silas, 2026-12-08 PT: "The two play cards should have a different
   two-stacked card single icon in a different color." One icon, two cards
-  fanned, in ember orange instead of two green pills.
+  fanned, in violet instead of two green pills.
 */
 .ccf-cost i.ccf-cost-double {
   position: relative;
   margin-left: 2.4cqw;
-  border-color: #ffb347;
-  background: linear-gradient(160deg, #ffe0a3, #ff7a2f);
-  box-shadow: 0 0 2cqw #ff9a3c99;
+  border-color: #c4a0ff;
+  background: linear-gradient(160deg, #e7ceff, #9355db);
+  box-shadow: 0 0 2cqw #b77cff99;
 }
 .ccf-cost i.ccf-cost-double::before {
   content: '';
   position: absolute;
   inset: -0.8cqw;
-  border: 0.8cqw solid #ffb347;
+  border: 0.8cqw solid #c4a0ff;
   border-radius: 2cqw;
-  background: linear-gradient(160deg, #ffc46b, #d9541a);
+  background: linear-gradient(160deg, #cba2ff, #6632b5);
   transform: translate(-2.6cqw, -1.6cqw) rotate(-12deg);
   z-index: -1;
 }

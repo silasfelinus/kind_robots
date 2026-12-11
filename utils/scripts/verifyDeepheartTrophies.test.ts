@@ -696,24 +696,20 @@ for (const seats of [2, 3, 4]) {
   const buy = { type: 'buy', id: 'v6-cleave' } as const
   assert.equal(v6.playerView(state, actor).market[0]!.cost, 3)
   assert.throws(() => v6.apply(state, actor, buy))
-  rival.deck = v6Deck.create(rival.id, 2, [
-    'v6-old-buckler',
-    'v6-old-buckler',
-  ])
+  rival.deck = v6Deck.create(rival.id, 2, ['v6-old-buckler', 'v6-old-buckler'])
   const view = v6.playerView(state, actor)
   assert.equal(view.market[0]!.cost, 2)
   assert.equal(view.market[1]!.cost, 1)
-  assert.equal(
-    view.market.find((item) => item.id === 'v6-purse')!.cost,
-    2,
-  )
+  assert.equal(view.market.find((item) => item.id === 'v6-purse')!.cost, 2)
   assert.equal(v6.playerView(state, rival.id).market[0]!.cost, 3)
   const legacy = structuredClone(state)
   delete legacy.pursuitTuning
   assert.equal(v6.playerView(legacy, actor).market[0]!.cost, 3)
   assert.throws(() => v6.apply(legacy, actor, buy))
   const bought = v6.apply(state, actor, buy)
-  const purchasedDeck = bought.players.find((entry) => entry.id === actor)!.deck!
+  const purchasedDeck = bought.players.find(
+    (entry) => entry.id === actor,
+  )!.deck!
   assert.equal(purchasedDeck.gold, 0)
   assert.equal(bought.stock[buy.id], 1)
   assert.equal(deckRenown(purchasedDeck), 0)

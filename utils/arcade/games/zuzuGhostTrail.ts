@@ -3407,10 +3407,12 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
         { dir: toward, ticks: 0, jump: true },
       )
     let dir: 1 | 0 | -1 = 0
-    if (distance > want + 10) dir = toward
+    // Open to the cut: close to crescent reach, not just to the waiting distance.
+    const approach = strike && !ranged ? reach - 4 : want + 10
+    if (distance > approach) dir = toward
     else if (distance < want - (ranged ? 18 : 12)) dir = -toward as 1 | -1
     else if (this.facing !== toward) dir = toward
-    plans.push({ dir, ticks: dir === toward && distance <= want + 10 ? 1 : 12 })
+    plans.push({ dir, ticks: dir === toward && distance <= approach ? 1 : 12 })
     plans.push(
       { dir: 0, ticks: 0 },
       { dir: -1, ticks: 14 },

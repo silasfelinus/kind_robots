@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { arcadeArt } from '../arcade/paintedArt'
 import { BATTERY_MAZE_PAINTED } from '../arcade/games/batteryMaze'
+import { BRICK_BLOOM_PAINTED } from '../arcade/games/brickBloom'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -36,6 +37,21 @@ const CABINETS: Cabinet[] = [
       'gremlin-flanker',
       'gremlin-wanderer',
       'battery-cell',
+    ],
+  },
+  {
+    slug: 'brick-bloom',
+    manifest: BRICK_BLOOM_PAINTED,
+    sources: ['games/brickBloom.ts', 'brickBloom'],
+    names: [
+      'backdrop-glasshouse-day',
+      'backdrop-glasshouse-night',
+      'backdrop-cactus-dome',
+      'paddle',
+      'pollen-ball',
+      'snail',
+      'bumblebee',
+      'golden-seed',
     ],
   },
 ]

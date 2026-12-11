@@ -38,8 +38,18 @@ import {
   hudPanel,
   rgba,
   vignette,
+  type PixelSprite,
+  type SpriteDrawOptions,
 } from '../snes'
 import type { MusicLoop } from '../sound'
+import { drawPainted } from '../paintedArt'
+import { drawPaintedSprite } from '../paintedFit'
+import {
+  PAINTED_BACKDROPS,
+  PAINTED_GRUMPS,
+  PAINTED_ROBOT,
+  PAINTED_TREATS,
+} from '../bumperBubbles/painted'
 import type {
   ArcadeGameInstance,
   ArcadeGameModule,
@@ -2554,8 +2564,13 @@ class BumperBubbles implements ArcadeGameInstance {
 
   render(g: CanvasRenderingContext2D) {
     const theme = THEMES[this.wing.theme]!
-    cachedLayer(g, `bumper-sky-${theme.id}`, W, H, (k) => paintSky(k, theme))
-    paintBackdrop(g, theme, this.tick)
+    const painted = PAINTED_BACKDROPS[theme.id]
+    const codeSky = () => {
+      cachedLayer(g, `bumper-sky-${theme.id}`, W, H, (k) => paintSky(k, theme))
+      paintBackdrop(g, theme, this.tick)
+    }
+    if (painted) drawPainted(g, painted, 0, 0, W, H, codeSky, { fit: 'cover' })
+    else codeSky()
     if (this.phase === 'climb' && this.climbFrom) {
       const p = this.phaseTicks / CLIMB_TICKS
       const ease = p * p * (3 - 2 * p)
@@ -2858,13 +2873,35 @@ class BumperBubbles implements ArcadeGameInstance {
     const sprite = TREAT_SPRITES[t.tier]!
     this.castShadow(g, t.x, t.y, 4)
     if (t.tier >= 3) glow(g, t.x, t.y - 5, 12, RAMPS.gold[3], 0.3)
+    const painted = PAINTED_TREATS[t.tier]
+    const draw = (y: number, flipX: boolean) =>
+      painted
+        ? drawPaintedSprite(g, painted, sprite, t.x, y, {
+            anchor: 'feet',
+            flipX,
+          })
+        : drawSprite(g, sprite, t.x, y, { anchor: 'feet', flipX })
     if (t.spin) {
       const flip = Math.floor(this.tick / 4) % 2 === 0
-      drawSprite(g, sprite, t.x, t.y, { anchor: 'feet', flipX: flip })
+      draw(t.y, flip)
     } else {
       const bob = Math.round(Math.sin(this.tick / 10 + t.x) * 1.2)
-      drawSprite(g, sprite, t.x, t.y + bob, { anchor: 'feet' })
+      draw(t.y + bob, false)
     }
+  }
+
+  /** A grump's walk pose: painted where its kind has art, else the pixel sprite. */
+  private drawGrump(
+    g: CanvasRenderingContext2D,
+    kind: GrumpKind,
+    sprite: PixelSprite,
+    x: number,
+    y: number,
+    options: SpriteDrawOptions,
+  ) {
+    const painted = PAINTED_GRUMPS[kind]
+    if (painted) drawPaintedSprite(g, painted, sprite, x, y, options)
+    else drawSprite(g, sprite, x, y, options)
   }
 
   private renderGrump(g: CanvasRenderingContext2D, gr: Grump) {
@@ -2890,7 +2927,7 @@ class BumperBubbles implements ArcadeGameInstance {
     }
     if (gr.state === 'swim') {
       // Under water: a dim shape and a trail of bubbles.
-      drawSprite(g, set.walk[0], gr.x, gr.y + 1, {
+      this.drawGrump(g, gr.kind, set.walk[0], gr.x, gr.y + 1, {
         anchor: 'feet',
         flipX: gr.dir === -1,
         alpha: 0.45,
@@ -2917,17 +2954,23 @@ class BumperBubbles implements ArcadeGameInstance {
       if (gr.state === 'ghost') {
         // See-through and drifting: it can't be trapped.
         const alpha = 0.28 + 0.1 * Math.sin(this.tick / 6)
-        drawSprite(g, set.walk[frame]!, gr.x, gr.y + 5, { flipX: flip, alpha })
+        this.drawGrump(g, gr.kind, set.walk[frame]!, gr.x, gr.y + 5, {
+          flipX: flip,
+          alpha,
+        })
       } else if (gr.state === 'solid') {
         // The tell: it turns opaque.
         glow(g, gr.x, gr.y, 12, RAMPS.cream[3], 0.3)
-        drawSprite(g, set.walk[frame]!, gr.x, gr.y + 5, { flipX: flip })
+        this.drawGrump(g, gr.kind, set.walk[frame]!, gr.x, gr.y + 5, {
+          flipX: flip,
+        })
       } else if (gr.state === 'charge') {
         // Storm-dark, crackling: keep off the column beneath it.
         const shake = this.tick % 4 < 2 ? 0 : 1
         glow(g, gr.x, gr.y, 14 + (gr.t % 10), RAMPS.gold[3], 0.5)
-        drawSprite(
+        this.drawGrump(
           g,
+          gr.kind,
           ANGRY_FRAMES[gr.kind].walk[frame]!,
           gr.x + shake,
           gr.y + 5,
@@ -2940,7 +2983,9 @@ class BumperBubbles implements ArcadeGameInstance {
           g.fillRect(Math.round(gr.x) - 1, Math.round(gr.y) + 10, 2, 4)
         }
       } else {
-        drawSprite(g, set.walk[frame]!, gr.x, gr.y + 5, { flipX: flip })
+        this.drawGrump(g, gr.kind, set.walk[frame]!, gr.x, gr.y + 5, {
+          flipX: flip,
+        })
       }
       return
     }
@@ -2948,11 +2993,13 @@ class BumperBubbles implements ArcadeGameInstance {
       const frame = Math.floor(this.tick / 6) % 2
       if (gr.state === 'comet')
         glow(g, gr.x - gr.dir * 6, gr.y, 12, RAMPS.gold[3], 0.35)
-      drawSprite(g, set.walk[frame]!, gr.x, gr.y, { flipX: gr.dir === -1 })
+      this.drawGrump(g, gr.kind, set.walk[frame]!, gr.x, gr.y, {
+        flipX: gr.dir === -1,
+      })
     } else if (gr.state === 'rewind') {
       // Stopped, its key turning round.
       this.castShadow(g, gr.x, gr.y, 6)
-      drawSprite(g, set.walk[0], gr.x, gr.y + 1, {
+      this.drawGrump(g, gr.kind, set.walk[0], gr.x, gr.y + 1, {
         anchor: 'feet',
         flipX: gr.dir === -1,
       })
@@ -3004,8 +3051,9 @@ class BumperBubbles implements ArcadeGameInstance {
           : moving
             ? Math.floor((this.tick + gr.x) / 8) % 2
             : 0
-      drawSprite(
+      this.drawGrump(
         g,
+        gr.kind,
         set.walk[frame]!,
         gr.x,
         gr.y + 1 + (rising ? Math.max(0, 8 - gr.t / 2) : 0),
@@ -3092,9 +3140,13 @@ class BumperBubbles implements ArcadeGameInstance {
         set.flower && b.held.state === 'hidden' ? set.flower : set.walk[0]
       const jiggle = warn ? (Math.floor(this.tick / 3) % 2 ? 1 : -1) : 0
       // Trapped grumps turn slowly round inside the film.
-      drawSprite(g, sprite, b.x + jiggle, b.y + 1, {
-        flipX: Math.floor((this.tick + b.age) / 24) % 2 === 1,
-      })
+      const turn = Math.floor((this.tick + b.age) / 24) % 2 === 1
+      if (sprite === set.flower)
+        drawSprite(g, sprite, b.x + jiggle, b.y + 1, { flipX: turn })
+      else
+        this.drawGrump(g, b.held.kind, sprite, b.x + jiggle, b.y + 1, {
+          flipX: turn,
+        })
     }
     if (b.stuck > 0) {
       this.renderGum(g, b)
@@ -3159,7 +3211,15 @@ class BumperBubbles implements ArcadeGameInstance {
     else if (!r.onGround) sprite = frames.jump
     else if (r.vx !== 0 && !still)
       sprite = frames.run[Math.floor(this.tick / 6) % 2]!
-    drawSprite(g, sprite, x, y + 1, { anchor: 'feet', flipX: r.face === -1 })
+    if (r.seat === 0) {
+      // The painted robot has one pose: a step bob stands in for the run cycle.
+      const step = sprite === frames.run[1] ? 1 : 0
+      drawPaintedSprite(g, PAINTED_ROBOT, sprite, x, y + 1 - step, {
+        anchor: 'feet',
+        flipX: r.face === -1,
+      })
+    } else
+      drawSprite(g, sprite, x, y + 1, { anchor: 'feet', flipX: r.face === -1 })
     const ramp = FLAVOUR_RAMPS[r.flavour]
     glow(
       g,

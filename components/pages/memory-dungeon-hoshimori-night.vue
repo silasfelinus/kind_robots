@@ -50,7 +50,7 @@
       </div>
     </header-page-bar>
     <div
-      class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2 md:grid-cols-2 md:grid-rows-1"
+      class="kr-panes grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2 md:grid-cols-2 md:grid-rows-1"
     >
       <div
         class="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-error/40 bg-gradient-to-br from-error/20 via-base-300 to-base-100 p-2"
@@ -62,7 +62,7 @@
           <span class="opacity-70">Adjacent squares only</span>
         </div>
         <div
-          class="md-square-map-viewport kr-scroll"
+          class="md-square-map-viewport kr-pane-scroll"
           data-testid="memory-hoshimori-map-viewport"
         >
           <div
@@ -147,7 +147,7 @@
         class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-base-content/15 bg-base-200"
       >
         <div
-          class="min-h-0 flex-1 overflow-y-auto p-3 kr-scroll"
+          class="kr-pane-scroll md-hoshimori-copy min-h-0 flex-1 p-3"
           aria-live="polite"
         >
           <p class="text-xs font-bold uppercase tracking-widest text-error">

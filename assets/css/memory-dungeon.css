@@ -330,3 +330,8 @@
   height: max(380px, min(100cqw, 100cqh));
   margin: auto;
 }
+
+.md-hoshimori-copy {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

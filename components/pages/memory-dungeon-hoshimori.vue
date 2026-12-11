@@ -54,7 +54,7 @@
     </header-page-bar>
 
     <div
-      class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-1"
+      class="kr-panes grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-2 p-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-1"
     >
       <div
         class="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-warning/40 bg-gradient-to-br from-success/20 via-base-200 to-warning/20 p-2"
@@ -137,7 +137,7 @@
         </div>
         <div
           v-else
-          class="md-square-map-viewport kr-scroll"
+          class="md-square-map-viewport kr-pane-scroll"
           data-testid="memory-hoshimori-map-viewport"
         >
           <div
@@ -224,7 +224,7 @@
       </div>
 
       <div
-        class="kr-scroll flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain rounded-2xl border border-base-content/20 bg-base-200 p-3 sm:p-4"
+        class="kr-pane-scroll md-hoshimori-copy flex min-h-0 min-w-0 flex-col gap-3 rounded-2xl border border-base-content/20 bg-base-200 p-3 sm:p-4"
         aria-live="polite"
       >
         <p

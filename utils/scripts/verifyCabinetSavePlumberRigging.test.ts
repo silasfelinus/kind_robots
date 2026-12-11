@@ -36,7 +36,7 @@ assert.equal(run.power, 'springstep')
 let bounced = false
 for (let i = 0; i < 120 && run.mode === 'play'; i++) {
   frame(run, ['left'])
-  if (spring.squash === 12 && run.hero.vy < 0) {
+  if (Number(spring.squash) === 12 && run.hero.vy < 0) {
     bounced = true
     break
   }

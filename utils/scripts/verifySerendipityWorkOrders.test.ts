@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createAgentBatch, validateAgentReceipt } from '../../utils/serendipitySubmission.js'
 import {
   parseWorkOrders,
   workOrderHash,
@@ -53,8 +54,6 @@ for (const invalid of [
 console.log(
   'Serendipity work order normalization and request identity checks passed.',
 )
-
-import { createAgentBatch, validateAgentReceipt } from '../../utils/serendipitySubmission.js'
 
 const draft = { title: ' Fix layout ', description: ' Keep all cards visible. ', priority: 'NORMAL' as const }
 const submission = createAgentBatch(requestId, [draft])

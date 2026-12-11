@@ -365,6 +365,8 @@ const allowed = computed(
   () => user.isLoggedIn && (user.isAdmin || user.isFamily),
 )
 const emptyDraft = (): AgentDraft => ({ title: '', description: '', priority: 'NORMAL' })
+const credential = ref('')
+const utterance = ref('')
 const workDrafts = ref<AgentDraft[]>([emptyDraft()])
 const displayedDrafts = computed(() => agents.pending?.orders ?? workDrafts.value)
 const validDrafts = computed(() => workDrafts.value.every(draft => draft.title.trim() && draft.description.trim()))
@@ -394,6 +396,7 @@ watch(
     agents.clear()
     voice.stop()
     credential.value = ''
+    utterance.value = ''
     workDrafts.value = [emptyDraft()]
     if (allowed.value) void agents.refresh()
   },
@@ -417,9 +420,7 @@ async function repairPlacement() {
   }
 }
 
-const credential = ref('')
 if (import.meta.client && allowed.value) void agents.refresh()
-const utterance = ref('')
 
 const quickPhrases = [
   'Serendipity: turn butterflies on',
@@ -468,8 +469,13 @@ function send(text: string): void {
   }
   const instruction = text.trim().replace(/^serendipity\s*[:,]?\s*/i, '')
   const delegated = instruction.match(/^delegate(?: to conductor)?\s*[:,]?\s+(.+)$/i)
-  if (delegated?.[1] && !agents.pending && !agents.submitting) {
+  if (delegated?.[1]) {
+    if (agents.pending || agents.submitting) {
+      selectPanel('queue')
+      return
+    }
     workDrafts.value = [{ title: delegated[1].slice(0, 512), description: delegated[1], priority: 'NORMAL' }]
+    utterance.value = ''
     selectPanel('queue')
     return
   }

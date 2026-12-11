@@ -48,6 +48,7 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
   async function refresh() {
     const readSession = ++readGeneration
     queue.value = null
+    loading.value = false
     error.value = ''
     const accountId = user.user?.id
     if (!user.isLoggedIn || !accountId || !(user.isAdmin || user.isFamily))
@@ -114,6 +115,7 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
       }
     }
     const batch = pending.value
+    if (!batch) return false
     const session = generation
     submitting.value = true
     submissionError.value = ''

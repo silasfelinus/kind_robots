@@ -479,9 +479,53 @@ try {
       })
       await back()
       await mode('960').click()
-      await page.getByLabel('960 position').fill('518')
+      await page.getByLabel('960 position').fill('514')
       await button('Start match').click()
       await boardFits('.chaos-board')
+      // Position 514 is BRNQKBNR, not orthodox position 518.
+      assert.equal(
+        await page.getByRole('button', { name: 'a1 B', exact: true }).count(),
+        1,
+      )
+      assert.equal(
+        await page.getByRole('button', { name: 'b1 R', exact: true }).count(),
+        1,
+      )
+      for (const [from, to, next] of [
+        ['f2', 'f3', 'Black'],
+        ['e7', 'e5', 'White'],
+        ['g2', 'g4', 'Black'],
+      ]) {
+        await move(from, to)
+        await page.getByText('Pass to ' + next, { exact: true }).waitFor()
+        assert.equal(await page.locator('.chaos-board').count(), 0)
+        await button('Ready').click()
+        await boardFits('.chaos-board')
+      }
+      await move('d8', 'h4')
+      await page.getByText('Black wins', { exact: true }).waitFor()
+      assert.equal(
+        await page.locator('.chaos-board button:disabled').count(),
+        64,
+      )
+      await page.reload()
+      await button('Continue').click()
+      await page.getByText('Black wins', { exact: true }).waitFor()
+      assert.equal(
+        await page.locator('.chaos-board button:disabled').count(),
+        64,
+      )
+      assert.equal(
+        await page.getByRole('button', { name: 'a1 B', exact: true }).count(),
+        1,
+      )
+      assert.equal(
+        await page.getByRole('button', { name: 'h4 q', exact: true }).count(),
+        1,
+      )
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-960-checkmate.png'),
+      })
       await back()
       for (const id of ['constructed', 'shared']) {
         await mode(id).click()

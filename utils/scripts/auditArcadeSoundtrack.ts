@@ -245,7 +245,7 @@ async function audit() {
         })
         const type = response.headers.get('content-type') ?? ''
         const size = Number(response.headers.get('content-length'))
-        if (!response.ok || !/^audio\\//i.test(type) ||
+        if (!response.ok || !type.toLowerCase().startsWith('audio/') ||
             (size > MAX_BYTES)) return undefined
         const candidate = Buffer.from(await response.arrayBuffer())
         if (candidate.length > MAX_BYTES ||

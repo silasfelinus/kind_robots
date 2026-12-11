@@ -94,6 +94,7 @@
       </header-page-bar>
 
       <lora-discover v-if="activeTab === 'discover'" class="min-h-0 flex-1" />
+      <resource-language-models v-else-if="activeTab === 'language-models'" class="min-h-0 flex-1" />
       <resource-downloads v-else class="min-h-0 flex-1" />
     </template>
   </section>
@@ -102,21 +103,30 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useUserStore } from '@/stores/userStore'
+import ResourceLanguageModels from './resource-language-models.vue'
 
-type TabKey = 'library' | 'discover' | 'downloads'
+type TabKey = 'library' | 'discover' | 'downloads' | 'language-models'
 
-const tabs: { key: TabKey; label: string; icon: string }[] = [
+const userStore = useUserStore()
+const baseTabs: { key: TabKey; label: string; icon: string }[] = [
   { key: 'library', label: 'Library', icon: 'kind-icon:database' },
   { key: 'discover', label: 'Discover', icon: 'kind-icon:search' },
   { key: 'downloads', label: 'Downloads', icon: 'kind-icon:download' },
 ]
+
+const tabs = computed(() =>
+  userStore.isAdmin
+    ? [...baseTabs, { key: 'language-models' as const, label: 'Language models', icon: 'kind-icon:database' }]
+    : baseTabs,
+)
 
 const route = useRoute()
 const router = useRouter()
 
 const activeTab = computed<TabKey>(() => {
   const requested = String(route.query.tab ?? '').toLowerCase()
-  return tabs.some((tab) => tab.key === requested)
+  return tabs.value.some((tab) => tab.key === requested)
     ? (requested as TabKey)
     : 'library'
 })

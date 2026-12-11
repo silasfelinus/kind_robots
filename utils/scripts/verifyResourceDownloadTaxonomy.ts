@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { parseLanguageModelManifest } from '../languageModelManifest'
 import { languageModelLeaseWhere, verifyLanguageModelReceipt } from '../languageModelReceipt'
 import { readFileSync } from 'node:fs'
+import { discoverGgufManifests, languageModelRepository } from '../languageModelDiscovery'
 import {
   languageModelKey,
   languageModelResourceName,
@@ -384,5 +385,47 @@ assert.ok(languageQueue.includes('tx.resource.findUnique'))
 assert.ok(languageQueue.includes('alreadyOwned: true'))
 assert.ok(languageQueue.includes('matchesLanguageModelResource(owned, manifest)'))
 assert.ok(retryGuard.includes('languageModelResourceName(existing.languageModelKey)'))
+
+const repository = 'Qwen/Qwen3-8B-GGUF'
+assert.equal(languageModelRepository(repository), repository)
+assert.throws(() => languageModelRepository('https://untrusted.invalid'))
+const publisher = {
+  id: repository,
+  private: false,
+  gated: false,
+  disabled: false,
+  pipeline_tag: 'text-generation',
+  sha: 'b'.repeat(40),
+  cardData: { license: 'apache-2.0' },
+  siblings: [
+    { rfilename: 'Qwen3-8B-Q4_K_M.gguf', size: 5_027_783_488,
+      lfs: { sha256: 'a'.repeat(64), size: 5_027_783_488 } },
+    { rfilename: 'nested/Qwen3-8B-Q4_K_M.gguf', size: 10, lfs: { size: 10 } },
+    { rfilename: 'broken-Q8_0.gguf', size: 200, lfs: { size: 201 } },
+    { rfilename: 'unknown.gguf', size: 200, lfs: { size: 200 } },
+  ],
+}
+const found = discoverGgufManifests(repository, publisher)
+assert.equal(found.length, 1)
+assert.equal(found[0]?.digest, 'a'.repeat(64))
+assert.equal(found[0]?.sizeBytes, 5_027_783_488)
+assert.equal(found[0]?.quantization, 'Q4_K_M')
+for (const bad of [
+  { ...publisher, private: true },
+  { ...publisher, gated: 'auto' },
+  { ...publisher, id: 'other/model' },
+  { ...publisher, sha: 'main' },
+  { ...publisher, cardData: { license: 'unknown' } },
+]) {
+  assert.throws(() => discoverGgufManifests(repository, bad))
+}
+const languageDiscoveryRoute = readFileSync('server/api/lora/language-models.get.ts', 'utf8')
+assert.ok(languageDiscoveryRoute.includes('requireAdminApiUser(event)'))
+assert.ok(languageDiscoveryRoute.includes("redirect: 'error'"))
+assert.ok(languageDiscoveryRoute.includes('MAX_METADATA_BYTES'))
+assert.ok(languageDiscoveryRoute.includes('matchesLanguageModelResource'))
+assert.equal(languageDiscoveryRoute.includes('claimedBy'), false)
+assert.ok(resourceManager.includes('userStore.isAdmin'))
+assert.ok(resourceManager.includes('resource-language-models'))
 
 console.log('Model download taxonomy contract: all checks passed')

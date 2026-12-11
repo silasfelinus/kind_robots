@@ -18,8 +18,8 @@ import {
   rgba,
 } from '../snes'
 import type { PixelSprite, Ramp, SpriteDrawOptions } from '../snes'
-import { drawSpriteOrPainted } from '../paintedSpriteBox'
-import type { PaintedSpriteOptions } from '../paintedSpriteBox'
+import { drawSpriteOrPainted, type PaintedPixelBoxOptions } from '../paintedArt'
+
 
 /** The logical screen is this many times the garden's size: sprites carry twice the pixels. */
 export const DENSITY = 2
@@ -85,7 +85,7 @@ export function drawHdPainted(
   sprite: PixelSprite,
   x: number,
   y: number,
-  options: PaintedSpriteOptions = {},
+  options: PaintedPixelBoxOptions = {},
 ) {
   g.save()
   g.scale(1 / DENSITY, 1 / DENSITY)

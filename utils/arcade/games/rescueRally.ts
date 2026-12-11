@@ -97,7 +97,7 @@ import {
   glitchTint,
   RALLY_PAINTED,
 } from '../rescueRally/art'
-import { drawSpriteOrPainted } from '../paintedSpriteBox'
+import { drawSpriteOrPainted } from '../paintedArt'
 import {
   BOSSES,
   bossHarms,
@@ -3285,7 +3285,7 @@ class RescueRally implements ArcadeGameInstance {
         {
           anchor: 'feet',
           flipX: heroFlip,
-          grow: 1.2,
+          
         },
       )
     else
@@ -3436,7 +3436,7 @@ class RescueRally implements ArcadeGameInstance {
       drawSpriteOrPainted(g, painted, sprite, x + jolt, y + 8, {
         anchor: 'feet',
         flipX: r.vx < 0,
-        grow: 1.25,
+        
       })
     else
       drawSprite(g, sprite, x + jolt, y + 8, {

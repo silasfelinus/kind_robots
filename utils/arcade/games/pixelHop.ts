@@ -47,8 +47,8 @@ import {
   vignette,
 } from '../snes'
 import type { PixelSprite, Ramp } from '../snes'
-import { arcadeArt, drawPainted } from '../paintedArt'
-import { drawSpriteOrPainted } from '../paintedSpriteBox'
+import { arcadeArt, drawPainted, drawSpriteOrPainted } from '../paintedArt'
+
 import type { MusicLoop } from '../sound'
 import type {
   ArcadeGameInstance,
@@ -3649,7 +3649,7 @@ class PixelHop implements ArcadeGameInstance {
     const bob = Math.round(Math.sin(this.tick / 9 + x) * 1)
     if (!lit) dropShadow(g, x, y + 7, 6, 1.5, 0.3)
     drawSpriteOrPainted(g, PAINTED.disc, DISC_SPRITES[frame]!, x, y + 1 + bob, {
-      grow: 1.3,
+      
     })
   }
 
@@ -3714,7 +3714,7 @@ class PixelHop implements ArcadeGameInstance {
       drawSpriteOrPainted(g, PAINTED.pip, sprite, spot.x, spot.y, {
         anchor: 'feet',
         flipX: face.left,
-        grow: 1.25,
+        
       })
     else
       drawSprite(g, sprite, spot.x, spot.y, {
@@ -3804,7 +3804,7 @@ class PixelHop implements ArcadeGameInstance {
             anchor: 'feet',
             flipX: face.left,
             alpha,
-            grow: 1.25,
+            
           })
         : drawSprite(g, sprite, x, y, {
             anchor: 'feet',

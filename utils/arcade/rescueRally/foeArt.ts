@@ -29,8 +29,8 @@ import {
   RALLY_PAINTED,
   glitchTint,
 } from './art'
-import { drawPainted } from '../paintedArt'
-import { drawSpriteOrPainted } from '../paintedSpriteBox'
+import { drawPainted, drawSpriteOrPainted } from '../paintedArt'
+
 import { MAGNET_PULL, STOMP_REWIND } from './roster'
 import type { Foe } from './roster'
 
@@ -41,7 +41,7 @@ export function renderFoe(g: CanvasRenderingContext2D, f: Foe, tick: number) {
       const sprite = DRONE_SPRITES[step]
       dropShadow(g, f.x, f.y + 9, 8, 2.2, 0.35)
       drawSpriteOrPainted(g, RALLY_PAINTED.drone, sprite, f.x, f.y + step, {
-        grow: 1.3,
+        
       })
       // Every so often the glitch tears a scanline sideways.
       const glitch = (tick + Math.floor(f.seed * 13)) % 53
@@ -57,7 +57,7 @@ export function renderFoe(g: CanvasRenderingContext2D, f: Foe, tick: number) {
           sprite,
           f.x + (glitch % 2 ? 3 : -3),
           f.y + step,
-          { grow: 1.3 },
+          { },
         )
         g.restore()
         g.fillStyle = rgba(RAMPS.teal[3], 0.85)

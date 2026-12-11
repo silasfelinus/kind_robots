@@ -20,6 +20,17 @@ try {
     const page = await context.newPage()
     const report = { viewport, ok: false }
     results.push(report)
+    const pageErrors = []
+    const failedRequests = []
+    page.on('pageerror', (error) => pageErrors.push(String(error).slice(0, 500)))
+    page.on('requestfailed', (request) => {
+      const url = new URL(request.url())
+      if (url.origin === origin)
+        failedRequests.push({
+          path: url.pathname,
+          error: request.failure()?.errorText,
+        })
+    })
     try {
       // Observe the real detached HTMLAudioElement without replacing its
       // network, decoder, play/pause methods or browser autoplay policy.
@@ -41,7 +52,20 @@ try {
       assert.ok(response?.ok(), 'Slime City route must load')
       const dial = page.getByTestId('kind-radio-dial')
       await dial.waitFor({ state: 'visible', timeout: 45000 })
+      // SSR markup is visible before Vue attaches listeners. Wait for the
+      // component's mounted signal, not merely for a rendered button.
+      await page
+        .locator('[data-testid="kind-radio-dial"][data-radio-ready="true"]')
+        .waitFor({ state: 'visible', timeout: 90000 })
       await dial.click()
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector('[data-testid="kind-radio-dial"]')
+            ?.getAttribute('aria-expanded') === 'true',
+        null,
+        { timeout: 15000 },
+      )
       const panel = page.getByTestId('kind-radio-panel')
       await panel.waitFor({ state: 'visible' })
       const rect = await panel.boundingBox()
@@ -138,6 +162,16 @@ try {
       report.ok = true
     } catch (error) {
       report.error = String(error)
+      report.pageErrors = pageErrors.slice(0, 20)
+      report.failedRequests = failedRequests.slice(0, 20)
+      report.dial = await page
+        .getByTestId('kind-radio-dial')
+        .evaluate((button) => ({
+          ready: button.getAttribute('data-radio-ready'),
+          expanded: button.getAttribute('aria-expanded'),
+          disabled: button.disabled,
+        }))
+        .catch(() => null)
     } finally {
       await page
         .screenshot({ path: output + '/' + viewport.width + '.png' })

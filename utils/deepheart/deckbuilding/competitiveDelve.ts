@@ -1488,10 +1488,7 @@ function cpuChoice(view: View, legal: readonly DelveCommand[]): DelveCommand {
         // Respect the opportunity cost of the last slot, rather than buying
         // the most expensive card or filling the deck with low-value cards.
         return (
-          4 +
-          renown * (early ? 3 : 6) +
-          (early ? power * 2 : power) -
-          price
+          4 + renown * (early ? 3 : 6) + (early ? power * 2 : power) - price
         )
       }
       return 2 + family(action.id).cost + renown

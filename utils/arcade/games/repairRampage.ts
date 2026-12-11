@@ -72,6 +72,15 @@ import {
   vignette,
 } from '../snes'
 import type { PixelSprite, Ramp } from '../snes'
+import { drawPainted, paintedPlate } from '../paintedArt'
+import { drawPaintedSprite } from '../paintedFit'
+import {
+  PAINTED_BOLT,
+  PAINTED_DRONE,
+  PAINTED_KITTEN,
+  PAINTED_SKIES,
+  PAINTED_WINDOWS,
+} from '../repairRampage/painted'
 import type {
   ArcadeGameInstance,
   ArcadeGameModule,
@@ -3829,6 +3838,25 @@ class RepairRampage implements ArcadeGameInstance {
   }
 
   private renderSky(g: CanvasRenderingContext2D) {
+    // A painted region sky (kr-arcade t-192) in place of the banded dusk and the code skyline; the
+    // town clock still dims it toward night, with stars, and the clouds still drift across.
+    const painted = PAINTED_SKIES[repairTownForCity(this.level).region]
+    if (painted && paintedPlate(painted)) {
+      drawPainted(g, painted, 0, 0, W, GROUND, () => {}, { fit: 'cover' })
+      const scene = sceneFor(this.level)
+      const phase = scene ? dayPhase(this.townTick, scene.par) : 0
+      if (phase > 0) {
+        g.fillStyle = rgba('#15162f', phase * 0.18)
+        g.fillRect(0, 0, W, GROUND)
+      }
+      if (phase >= 2) drawStars(g, STARS, this.tick)
+      for (const c of CLOUDS) {
+        const span = W + 80
+        const x = ((((c.x + this.tick * c.speed) % span) + span) % span) - 40
+        drawCloud(g, Math.round(x), c.y, c.size, DUSK_CLOUD)
+      }
+      return
+    }
     // Dusk after the storm, banded the HDMA way, with the sun going down behind a
     // rainbow; painted once.
     cachedLayer(g, 'repair-rampage-sky', W, H, (k) => {
@@ -4100,12 +4128,22 @@ class RepairRampage implements ArcadeGameInstance {
         g.fillStyle = ramp[4]
         g.fillRect(wx - 1, wy + GLASS + 1, GLASS + 2, 1)
         const variant = (index * 7 + i * 3 + (index >> 2)) % 3
-        drawSprite(
+        const glass = t.windows[index]
+          ? LIT_GLASS[variant]!
+          : BROKEN_GLASS[variant]!
+        // Painted panes (kr-arcade t-192) bring their own frame, so they cover the recess too;
+        // one of the pixel panes' three variants becomes a mirrored painted pane.
+        drawPaintedSprite(
           g,
-          t.windows[index] ? LIT_GLASS[variant]! : BROKEN_GLASS[variant]!,
+          t.windows[index] ? PAINTED_WINDOWS.lit : PAINTED_WINDOWS.broken,
+          glass,
           wx,
           wy,
-          { anchor: 'topleft' },
+          {
+            anchor: 'topleft',
+            flipX: variant === 1,
+            grow: (GLASS + 2) / GLASS,
+          },
         )
         const surprise = t.surprises[index]
         if (
@@ -4167,7 +4205,10 @@ class RepairRampage implements ArcadeGameInstance {
   private renderKitten(g: CanvasRenderingContext2D, x: number, y: number) {
     const frame = Math.floor(this.tick / 30) % 2
     glow(g, x, y - 5, 12 + frame * 2, RAMPS.pink[3], 0.45)
-    drawSprite(g, KITTEN_SPRITES[frame]!, x, y, { anchor: 'feet' })
+    drawPaintedSprite(g, PAINTED_KITTEN, KITTEN_SPRITES[frame]!, x, y, {
+      anchor: 'feet',
+      grow: 1.15,
+    })
     if (frame === 0) {
       drawText(g, 'MEW', x, y - 22, {
         align: 'center',
@@ -4417,9 +4458,14 @@ class RepairRampage implements ArcadeGameInstance {
       const blink = Math.floor(this.tick / 4) % 2 === 0
       glow(g, lx, d.y, 6 + charge * 8 + (blink ? 3 : 0), RAMPS.gold[4], 0.9)
     }
-    drawSprite(g, DRONE_SPRITES[Math.floor(this.tick / 3) % 2]!, d.x, d.y, {
-      flipX: d.dir < 0,
-    })
+    drawPaintedSprite(
+      g,
+      PAINTED_DRONE,
+      DRONE_SPRITES[Math.floor(this.tick / 3) % 2]!,
+      d.x,
+      d.y,
+      { flipX: d.dir < 0 },
+    )
     if (Math.floor(this.tick / 16) % 2 === 0) {
       glow(g, d.x - d.dir * 6, d.y, 4, RAMPS.ember[2], 0.6)
     }
@@ -4448,11 +4494,22 @@ class RepairRampage implements ArcadeGameInstance {
     // The antenna glows teal while there's charge to spare, red when it's low.
     const low = this.charge / this.maxCharge <= 0.2
     glow(g, x, feet - 36, 6, low ? RAMPS.ember[2] : RAMPS.teal[3], 0.7)
-    drawSprite(g, sprite, x, feet + 1, {
-      anchor: 'feet',
+    const spriteOptions = {
+      anchor: 'feet' as const,
       flipX: flip,
       alpha: this.charge <= 0 ? 0.45 : 1,
-    })
+    }
+    if (this.crewKind === 0)
+      // Bolt's painted poses: his back while climbing, his front otherwise (a step bob walks).
+      drawPaintedSprite(
+        g,
+        this.mode === 'climb' ? PAINTED_BOLT.climb : PAINTED_BOLT.front,
+        sprite,
+        x,
+        feet + 1 - (sprite === BOLT.walk[1] ? 1 : 0),
+        spriteOptions,
+      )
+    else drawSprite(g, sprite, x, feet + 1, spriteOptions)
     if (this.seatCount > 1 || this.primaryKind !== 0) {
       drawText(
         g,

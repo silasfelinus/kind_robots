@@ -26,7 +26,9 @@ From a configured checkout, `npx tsx utils/scripts/backfillCompactArtPrompts.ts
 that page if authorized. `--after-id=N` continues after the reported cursor.
 Do not run an unapproved production backfill.
 
-Follow-up within t-002: actual shared artwork editor UI, integration and
-migration/client verification. Follow-up t-003: shared fixed/random reference
+The shared entity artwork manager exposes a collapsible reusable visual identity
+editor for supported records owned by the current user or an administrator,
+using the existing maturity preference and the dedicated store action. The
+server remains authoritative. Follow-up t-003: shared fixed/random reference
 resolution and total engine-aware budget; this change does not alter existing
 randomizer behavior.

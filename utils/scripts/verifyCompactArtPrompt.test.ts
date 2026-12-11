@@ -57,3 +57,16 @@ for (const type of COMPACT_ART_ENTITY_TYPES) {
   )
 }
 console.log('Compact catalog art prompt contracts passed.')
+
+const manager = readFileSync('components/art/entity-art-manager.vue', 'utf8')
+const editor = readFileSync('components/art/compact-art-prompt-editor.vue', 'utf8')
+const store = readFileSync('stores/compactArtPromptStore.ts', 'utf8')
+assert.ok(manager.includes('<compact-art-prompt-editor'))
+assert.ok(manager.includes('isCompactArtEntityType(props.entityType)'))
+assert.ok(manager.includes('props.entity.userId === userStore.userId'))
+assert.ok(manager.includes('userStore.showMature'))
+assert.ok(editor.includes('@submit.prevent="save"'))
+assert.ok(editor.includes('useCompactArtPromptStore'))
+assert.ok(editor.includes("emit('saved', value)"))
+assert.ok(store.includes("method: 'PATCH'"))
+assert.ok(store.includes('!response.success'))

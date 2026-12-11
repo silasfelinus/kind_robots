@@ -58,6 +58,8 @@ export type TodoMinAggregateOutputType = {
   dreamId: number | null
   order: number | null
   projectId: number | null
+  serendipityRequestKey: string | null
+  serendipityRequestHash: string | null
 }
 
 export type TodoMaxAggregateOutputType = {
@@ -76,6 +78,8 @@ export type TodoMaxAggregateOutputType = {
   dreamId: number | null
   order: number | null
   projectId: number | null
+  serendipityRequestKey: string | null
+  serendipityRequestHash: string | null
 }
 
 export type TodoCountAggregateOutputType = {
@@ -94,6 +98,8 @@ export type TodoCountAggregateOutputType = {
   dreamId: number
   order: number
   projectId: number
+  serendipityRequestKey: number
+  serendipityRequestHash: number
   _all: number
 }
 
@@ -130,6 +136,8 @@ export type TodoMinAggregateInputType = {
   dreamId?: true
   order?: true
   projectId?: true
+  serendipityRequestKey?: true
+  serendipityRequestHash?: true
 }
 
 export type TodoMaxAggregateInputType = {
@@ -148,6 +156,8 @@ export type TodoMaxAggregateInputType = {
   dreamId?: true
   order?: true
   projectId?: true
+  serendipityRequestKey?: true
+  serendipityRequestHash?: true
 }
 
 export type TodoCountAggregateInputType = {
@@ -166,6 +176,8 @@ export type TodoCountAggregateInputType = {
   dreamId?: true
   order?: true
   projectId?: true
+  serendipityRequestKey?: true
+  serendipityRequestHash?: true
   _all?: true
 }
 
@@ -271,6 +283,8 @@ export type TodoGroupByOutputType = {
   dreamId: number | null
   order: number | null
   projectId: number | null
+  serendipityRequestKey: string | null
+  serendipityRequestHash: string | null
   _count: TodoCountAggregateOutputType | null
   _avg: TodoAvgAggregateOutputType | null
   _sum: TodoSumAggregateOutputType | null
@@ -312,6 +326,8 @@ export type TodoWhereInput = {
   dreamId?: Prisma.IntNullableFilter<"Todo"> | number | null
   order?: Prisma.IntNullableFilter<"Todo"> | number | null
   projectId?: Prisma.IntNullableFilter<"Todo"> | number | null
+  serendipityRequestKey?: Prisma.StringNullableFilter<"Todo"> | string | null
+  serendipityRequestHash?: Prisma.StringNullableFilter<"Todo"> | string | null
   Dream?: Prisma.XOR<Prisma.DreamNullableScalarRelationFilter, Prisma.DreamWhereInput> | null
   Project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
 }
@@ -332,6 +348,8 @@ export type TodoOrderByWithRelationInput = {
   dreamId?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.SortOrderInput | Prisma.SortOrder
   projectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  serendipityRequestKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  serendipityRequestHash?: Prisma.SortOrderInput | Prisma.SortOrder
   Dream?: Prisma.DreamOrderByWithRelationInput
   Project?: Prisma.ProjectOrderByWithRelationInput
   _relevance?: Prisma.TodoOrderByRelevanceInput
@@ -339,6 +357,7 @@ export type TodoOrderByWithRelationInput = {
 
 export type TodoWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  serendipityRequestKey?: string
   AND?: Prisma.TodoWhereInput | Prisma.TodoWhereInput[]
   OR?: Prisma.TodoWhereInput[]
   NOT?: Prisma.TodoWhereInput | Prisma.TodoWhereInput[]
@@ -356,9 +375,10 @@ export type TodoWhereUniqueInput = Prisma.AtLeast<{
   dreamId?: Prisma.IntNullableFilter<"Todo"> | number | null
   order?: Prisma.IntNullableFilter<"Todo"> | number | null
   projectId?: Prisma.IntNullableFilter<"Todo"> | number | null
+  serendipityRequestHash?: Prisma.StringNullableFilter<"Todo"> | string | null
   Dream?: Prisma.XOR<Prisma.DreamNullableScalarRelationFilter, Prisma.DreamWhereInput> | null
   Project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
-}, "id">
+}, "id" | "serendipityRequestKey">
 
 export type TodoOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -376,6 +396,8 @@ export type TodoOrderByWithAggregationInput = {
   dreamId?: Prisma.SortOrderInput | Prisma.SortOrder
   order?: Prisma.SortOrderInput | Prisma.SortOrder
   projectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  serendipityRequestKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  serendipityRequestHash?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TodoCountOrderByAggregateInput
   _avg?: Prisma.TodoAvgOrderByAggregateInput
   _max?: Prisma.TodoMaxOrderByAggregateInput
@@ -402,6 +424,8 @@ export type TodoScalarWhereWithAggregatesInput = {
   dreamId?: Prisma.IntNullableWithAggregatesFilter<"Todo"> | number | null
   order?: Prisma.IntNullableWithAggregatesFilter<"Todo"> | number | null
   projectId?: Prisma.IntNullableWithAggregatesFilter<"Todo"> | number | null
+  serendipityRequestKey?: Prisma.StringNullableWithAggregatesFilter<"Todo"> | string | null
+  serendipityRequestHash?: Prisma.StringNullableWithAggregatesFilter<"Todo"> | string | null
 }
 
 export type TodoCreateInput = {
@@ -417,6 +441,8 @@ export type TodoCreateInput = {
   imagePath?: string | null
   userId?: number | null
   order?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
   Dream?: Prisma.DreamCreateNestedOneWithoutTodosInput
   Project?: Prisma.ProjectCreateNestedOneWithoutTodosInput
 }
@@ -437,6 +463,8 @@ export type TodoUncheckedCreateInput = {
   dreamId?: number | null
   order?: number | null
   projectId?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
 }
 
 export type TodoUpdateInput = {
@@ -452,6 +480,8 @@ export type TodoUpdateInput = {
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Dream?: Prisma.DreamUpdateOneWithoutTodosNestedInput
   Project?: Prisma.ProjectUpdateOneWithoutTodosNestedInput
 }
@@ -472,6 +502,8 @@ export type TodoUncheckedUpdateInput = {
   dreamId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TodoCreateManyInput = {
@@ -490,6 +522,8 @@ export type TodoCreateManyInput = {
   dreamId?: number | null
   order?: number | null
   projectId?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
 }
 
 export type TodoUpdateManyMutationInput = {
@@ -505,6 +539,8 @@ export type TodoUpdateManyMutationInput = {
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TodoUncheckedUpdateManyInput = {
@@ -523,6 +559,8 @@ export type TodoUncheckedUpdateManyInput = {
   dreamId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TodoListRelationFilter = {
@@ -557,6 +595,8 @@ export type TodoCountOrderByAggregateInput = {
   dreamId?: Prisma.SortOrder
   order?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
+  serendipityRequestKey?: Prisma.SortOrder
+  serendipityRequestHash?: Prisma.SortOrder
 }
 
 export type TodoAvgOrderByAggregateInput = {
@@ -583,6 +623,8 @@ export type TodoMaxOrderByAggregateInput = {
   dreamId?: Prisma.SortOrder
   order?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
+  serendipityRequestKey?: Prisma.SortOrder
+  serendipityRequestHash?: Prisma.SortOrder
 }
 
 export type TodoMinOrderByAggregateInput = {
@@ -601,6 +643,8 @@ export type TodoMinOrderByAggregateInput = {
   dreamId?: Prisma.SortOrder
   order?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
+  serendipityRequestKey?: Prisma.SortOrder
+  serendipityRequestHash?: Prisma.SortOrder
 }
 
 export type TodoSumOrderByAggregateInput = {
@@ -720,6 +764,8 @@ export type TodoCreateWithoutDreamInput = {
   imagePath?: string | null
   userId?: number | null
   order?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
   Project?: Prisma.ProjectCreateNestedOneWithoutTodosInput
 }
 
@@ -738,6 +784,8 @@ export type TodoUncheckedCreateWithoutDreamInput = {
   userId?: number | null
   order?: number | null
   projectId?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
 }
 
 export type TodoCreateOrConnectWithoutDreamInput = {
@@ -785,6 +833,8 @@ export type TodoScalarWhereInput = {
   dreamId?: Prisma.IntNullableFilter<"Todo"> | number | null
   order?: Prisma.IntNullableFilter<"Todo"> | number | null
   projectId?: Prisma.IntNullableFilter<"Todo"> | number | null
+  serendipityRequestKey?: Prisma.StringNullableFilter<"Todo"> | string | null
+  serendipityRequestHash?: Prisma.StringNullableFilter<"Todo"> | string | null
 }
 
 export type TodoCreateWithoutProjectInput = {
@@ -800,6 +850,8 @@ export type TodoCreateWithoutProjectInput = {
   imagePath?: string | null
   userId?: number | null
   order?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
   Dream?: Prisma.DreamCreateNestedOneWithoutTodosInput
 }
 
@@ -818,6 +870,8 @@ export type TodoUncheckedCreateWithoutProjectInput = {
   userId?: number | null
   dreamId?: number | null
   order?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
 }
 
 export type TodoCreateOrConnectWithoutProjectInput = {
@@ -861,6 +915,8 @@ export type TodoCreateManyDreamInput = {
   userId?: number | null
   order?: number | null
   projectId?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
 }
 
 export type TodoUpdateWithoutDreamInput = {
@@ -876,6 +932,8 @@ export type TodoUpdateWithoutDreamInput = {
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Project?: Prisma.ProjectUpdateOneWithoutTodosNestedInput
 }
 
@@ -894,6 +952,8 @@ export type TodoUncheckedUpdateWithoutDreamInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TodoUncheckedUpdateManyWithoutDreamInput = {
@@ -911,6 +971,8 @@ export type TodoUncheckedUpdateManyWithoutDreamInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   projectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TodoCreateManyProjectInput = {
@@ -928,6 +990,8 @@ export type TodoCreateManyProjectInput = {
   userId?: number | null
   dreamId?: number | null
   order?: number | null
+  serendipityRequestKey?: string | null
+  serendipityRequestHash?: string | null
 }
 
 export type TodoUpdateWithoutProjectInput = {
@@ -943,6 +1007,8 @@ export type TodoUpdateWithoutProjectInput = {
   imagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   Dream?: Prisma.DreamUpdateOneWithoutTodosNestedInput
 }
 
@@ -961,6 +1027,8 @@ export type TodoUncheckedUpdateWithoutProjectInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dreamId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TodoUncheckedUpdateManyWithoutProjectInput = {
@@ -978,6 +1046,8 @@ export type TodoUncheckedUpdateManyWithoutProjectInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   dreamId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  serendipityRequestKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serendipityRequestHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -998,6 +1068,8 @@ export type TodoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   dreamId?: boolean
   order?: boolean
   projectId?: boolean
+  serendipityRequestKey?: boolean
+  serendipityRequestHash?: boolean
   Dream?: boolean | Prisma.Todo$DreamArgs<ExtArgs>
   Project?: boolean | Prisma.Todo$ProjectArgs<ExtArgs>
 }, ExtArgs["result"]["todo"]>
@@ -1020,9 +1092,11 @@ export type TodoSelectScalar = {
   dreamId?: boolean
   order?: boolean
   projectId?: boolean
+  serendipityRequestKey?: boolean
+  serendipityRequestHash?: boolean
 }
 
-export type TodoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "description" | "status" | "priority" | "category" | "dueDate" | "icon" | "imagePath" | "userId" | "dreamId" | "order" | "projectId", ExtArgs["result"]["todo"]>
+export type TodoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "title" | "description" | "status" | "priority" | "category" | "dueDate" | "icon" | "imagePath" | "userId" | "dreamId" | "order" | "projectId" | "serendipityRequestKey" | "serendipityRequestHash", ExtArgs["result"]["todo"]>
 export type TodoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Dream?: boolean | Prisma.Todo$DreamArgs<ExtArgs>
   Project?: boolean | Prisma.Todo$ProjectArgs<ExtArgs>
@@ -1050,6 +1124,8 @@ export type $TodoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     dreamId: number | null
     order: number | null
     projectId: number | null
+    serendipityRequestKey: string | null
+    serendipityRequestHash: string | null
   }, ExtArgs["result"]["todo"]>
   composites: {}
 }
@@ -1436,6 +1512,8 @@ export interface TodoFieldRefs {
   readonly dreamId: Prisma.FieldRef<"Todo", 'Int'>
   readonly order: Prisma.FieldRef<"Todo", 'Int'>
   readonly projectId: Prisma.FieldRef<"Todo", 'Int'>
+  readonly serendipityRequestKey: Prisma.FieldRef<"Todo", 'String'>
+  readonly serendipityRequestHash: Prisma.FieldRef<"Todo", 'String'>
 }
     
 

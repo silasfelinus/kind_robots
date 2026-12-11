@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { createAgentBatch, validateAgentReceipt } from '../../utils/serendipitySubmission.js'
+import {
+  createAgentBatch,
+  validateAgentReceipt,
+} from '../../utils/serendipitySubmission.js'
 import {
   parseWorkOrders,
   workOrderHash,
@@ -55,18 +58,42 @@ console.log(
   'Serendipity work order normalization and request identity checks passed.',
 )
 
-const draft = { title: ' Fix layout ', description: ' Keep all cards visible. ', priority: 'NORMAL' as const }
+const draft = {
+  title: ' Fix layout ',
+  description: ' Keep all cards visible. ',
+  priority: 'NORMAL' as const,
+}
 const submission = createAgentBatch(requestId, [draft])
 draft.title = 'Changed draft'
 assert.equal(submission.orders[0]?.title, 'Fix layout')
 assert.equal(submission.orders[0]?.description, 'Keep all cards visible.')
 assert.equal(submission.confirmed, true)
-const receipt = { userId: 7, requestId, todos: [{ id: 91, status: 'OPEN' }], deduplicated: false }
+const receipt = {
+  userId: 7,
+  requestId,
+  todos: [{ id: 91, status: 'OPEN' }],
+  deduplicated: false,
+}
 assert.deepEqual(validateAgentReceipt(receipt, 7, submission), receipt)
 assert.equal(validateAgentReceipt(receipt, 8, submission), null)
-assert.equal(validateAgentReceipt({ ...receipt, requestId: 'wrong' }, 7, submission), null)
-assert.equal(validateAgentReceipt({ ...receipt, todos: [] }, 7, submission), null)
-assert.equal(validateAgentReceipt({ ...receipt, todos: [{ id: 91, status: 'QUEUED' }] }, 7, submission), null)
+assert.equal(
+  validateAgentReceipt({ ...receipt, requestId: 'wrong' }, 7, submission),
+  null,
+)
+assert.equal(
+  validateAgentReceipt({ ...receipt, todos: [] }, 7, submission),
+  null,
+)
+assert.equal(
+  validateAgentReceipt(
+    { ...receipt, todos: [{ id: 91, status: 'QUEUED' }] },
+    7,
+    submission,
+  ),
+  null,
+)
 assert.throws(() => createAgentBatch(requestId, []))
-assert.throws(() => createAgentBatch(requestId, [{ ...draft, description: '' }]))
+assert.throws(() =>
+  createAgentBatch(requestId, [{ ...draft, description: '' }]),
+)
 console.log('Browser batch and receipt checks passed.')

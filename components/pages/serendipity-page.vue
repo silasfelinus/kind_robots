@@ -183,7 +183,8 @@
         <div class="mt-3 border-t border-base-300 pt-3">
           <p class="font-semibold">Delegate to Conductor</p>
           <p class="kr-text-dim-xs">
-            Prepare up to five work orders. Include the project name and expected result in each instruction.
+            Prepare up to five work orders. Include the project name and
+            expected result in each instruction.
           </p>
           <form class="mt-2 flex flex-col gap-2" @submit.prevent="submitOrders">
             <fieldset
@@ -195,40 +196,116 @@
               <legend class="kr-text-dim-xs">Work order {{ index + 1 }}</legend>
               <label class="text-xs font-semibold">
                 Title
-                <input v-model="draft.title" class="kr-input-sm w-full" maxlength="512" required />
+                <input
+                  v-model="draft.title"
+                  class="kr-input-sm w-full"
+                  maxlength="512"
+                  required
+                />
               </label>
               <label class="text-xs font-semibold">
                 Instructions and expected result
-                <textarea v-model="draft.description" class="textarea textarea-bordered w-full" maxlength="4000" required />
+                <textarea
+                  v-model="draft.description"
+                  class="textarea textarea-bordered w-full"
+                  maxlength="4000"
+                  required
+                />
               </label>
               <div class="flex items-center justify-between gap-2">
                 <label class="text-xs font-semibold">
                   Priority
-                  <select v-model="draft.priority" class="select select-bordered select-sm">
+                  <select
+                    v-model="draft.priority"
+                    class="select select-bordered select-sm"
+                  >
                     <option value="NORMAL">Normal</option>
                     <option value="HIGH">High</option>
                     <option value="LOW">Low</option>
                   </select>
                 </label>
-                <button v-if="workDrafts.length > 1 && !agents.pending" class="btn btn-ghost btn-xs" type="button" @click="workDrafts.splice(index, 1)">Remove draft</button>
+                <button
+                  v-if="workDrafts.length > 1 && !agents.pending"
+                  class="btn btn-ghost btn-xs"
+                  type="button"
+                  @click="workDrafts.splice(index, 1)"
+                >
+                  Remove draft
+                </button>
               </div>
             </fieldset>
             <div class="flex flex-wrap gap-2">
-              <button v-if="!agents.pending && workDrafts.length < 5" class="btn btn-outline btn-sm" type="button" @click="workDrafts.push(emptyDraft())">Add work order</button>
-              <button class="btn btn-primary btn-sm" type="submit" :disabled="agents.submitting || (!agents.pending && (!validDrafts || agents.queue?.dispatchEnabled !== true))">
-                {{ agents.submitting ? 'Submitting…' : agents.pending ? 'Retry same submission' : 'Confirm and queue work' }}
+              <button
+                v-if="!agents.pending && workDrafts.length < 5"
+                class="btn btn-outline btn-sm"
+                type="button"
+                @click="workDrafts.push(emptyDraft())"
+              >
+                Add work order
+              </button>
+              <button
+                class="btn btn-primary btn-sm"
+                type="submit"
+                :disabled="
+                  agents.submitting ||
+                  (!agents.pending &&
+                    (!validDrafts || agents.queue?.dispatchEnabled !== true))
+                "
+              >
+                {{
+                  agents.submitting
+                    ? 'Submitting…'
+                    : agents.pending
+                      ? 'Retry same submission'
+                      : 'Confirm and queue work'
+                }}
               </button>
             </div>
           </form>
-          <p v-if="agents.queue && agents.queue.dispatchEnabled !== true && !agents.pending" class="kr-text-dim-xs">
-            Dispatch is unavailable on this server. Your instructions are drafts only.
+          <p
+            v-if="
+              agents.queue &&
+              agents.queue.dispatchEnabled !== true &&
+              !agents.pending
+            "
+            class="kr-text-dim-xs"
+          >
+            Dispatch is unavailable on this server. Your instructions are drafts
+            only.
           </p>
-          <p v-if="agents.submissionError" class="kr-text-error-xs mt-2" role="alert">{{ agents.submissionError }}</p>
-          <div v-if="agents.receipt" class="mt-2 rounded-xl border border-success p-2" role="status">
-            <p class="font-semibold">{{ agents.receipt.deduplicated ? 'Existing submission recovered' : 'Work order receipt confirmed' }}</p>
+          <p
+            v-if="agents.submissionError"
+            class="kr-text-error-xs mt-2"
+            role="alert"
+          >
+            {{ agents.submissionError }}
+          </p>
+          <div
+            v-if="agents.receipt"
+            class="mt-2 rounded-xl border border-success p-2"
+            role="status"
+          >
+            <p class="font-semibold">
+              {{
+                agents.receipt.deduplicated
+                  ? 'Existing submission recovered'
+                  : 'Work order receipt confirmed'
+              }}
+            </p>
             <ul>
-              <li v-for="todo in agents.receipt.todos" :key="todo.id" class="text-sm">
-                #{{ todo.id }} · {{ todo.status === 'OPEN' ? 'Queued for an AI agent' : todo.status === 'DONE' ? 'Marked done' : 'Archived' }}
+              <li
+                v-for="todo in agents.receipt.todos"
+                :key="todo.id"
+                class="text-sm"
+              >
+                #{{ todo.id }} ·
+                {{
+                  todo.status === 'OPEN'
+                    ? 'Queued for an AI agent'
+                    : todo.status === 'DONE'
+                      ? 'Marked done'
+                      : 'Archived'
+                }}
               </li>
             </ul>
           </div>
@@ -364,12 +441,22 @@ const agents = useSerendipityAgentStore()
 const allowed = computed(
   () => user.isLoggedIn && (user.isAdmin || user.isFamily),
 )
-const emptyDraft = (): AgentDraft => ({ title: '', description: '', priority: 'NORMAL' })
+const emptyDraft = (): AgentDraft => ({
+  title: '',
+  description: '',
+  priority: 'NORMAL',
+})
 const credential = ref('')
 const utterance = ref('')
 const workDrafts = ref<AgentDraft[]>([emptyDraft()])
-const displayedDrafts = computed(() => agents.pending?.orders ?? workDrafts.value)
-const validDrafts = computed(() => workDrafts.value.every(draft => draft.title.trim() && draft.description.trim()))
+const displayedDrafts = computed(
+  () => agents.pending?.orders ?? workDrafts.value,
+)
+const validDrafts = computed(() =>
+  workDrafts.value.every(
+    (draft) => draft.title.trim() && draft.description.trim(),
+  ),
+)
 
 async function submitOrders() {
   if (!allowed.value) return
@@ -468,19 +555,28 @@ function send(text: string): void {
     return
   }
   const instruction = text.trim().replace(/^serendipity\s*[:,]?\s*/i, '')
-  const delegated = instruction.match(/^delegate(?: to conductor)?\s*[:,]?\s+(.+)$/i)
+  const delegated = instruction.match(
+    /^delegate(?: to conductor)?\s*[:,]?\s+(.+)$/i,
+  )
   if (delegated?.[1]) {
     if (agents.pending || agents.submitting) {
       selectPanel('queue')
       return
     }
-    workDrafts.value = [{ title: delegated[1].slice(0, 512), description: delegated[1], priority: 'NORMAL' }]
+    workDrafts.value = [
+      {
+        title: delegated[1].slice(0, 512),
+        description: delegated[1],
+        priority: 'NORMAL',
+      },
+    ]
     utterance.value = ''
     selectPanel('queue')
     return
   }
   if (!voice.connected) {
-    voice.lastError = 'Connect the Windows runtime for local commands, or use Delegate to Conductor for agent work.'
+    voice.lastError =
+      'Connect the Windows runtime for local commands, or use Delegate to Conductor for agent work.'
     return
   }
   void voice.sendVoiceText(text)

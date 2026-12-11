@@ -2,7 +2,13 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
-import { createAgentBatch, validateAgentReceipt, type AgentBatch, type AgentDraft, type AgentReceipt } from '@/utils/serendipitySubmission'
+import {
+  createAgentBatch,
+  validateAgentReceipt,
+  type AgentBatch,
+  type AgentDraft,
+  type AgentReceipt,
+} from '@/utils/serendipitySubmission'
 
 type AgentOrder = {
   id: number
@@ -64,7 +70,8 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
         },
       )
       if (
-        session !== generation || readSession !== readGeneration ||
+        session !== generation ||
+        readSession !== readGeneration ||
         user.user?.id !== accountId ||
         !user.isLoggedIn ||
         !(user.isAdmin || user.isFamily)
@@ -87,7 +94,8 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
       if (session === generation && readSession === readGeneration)
         error.value = 'Could not load your agent work queue.'
     } finally {
-      if (session === generation && readSession === readGeneration) loading.value = false
+      if (session === generation && readSession === readGeneration)
+        loading.value = false
     }
   }
 
@@ -101,7 +109,10 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
       return false
     }
     if (!pending.value) {
-      if (queue.value?.userId !== accountId || queue.value.dispatchEnabled !== true) {
+      if (
+        queue.value?.userId !== accountId ||
+        queue.value.dispatchEnabled !== true
+      ) {
         submissionError.value = 'Agent dispatch is not enabled on this server.'
         return false
       }
@@ -110,7 +121,8 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
         pendingOwner = accountId
         receipt.value = null
       } catch (error) {
-        submissionError.value = error instanceof Error ? error.message : 'Invalid work orders.'
+        submissionError.value =
+          error instanceof Error ? error.message : 'Invalid work orders.'
         return false
       }
     }
@@ -120,17 +132,29 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
     submitting.value = true
     submissionError.value = ''
     try {
-      const response = await performFetch<AgentReceipt>('/api/serendipity/todos', {
-        method: 'POST',
-        body: JSON.stringify(batch),
-        cache: 'no-store',
-        redirect: 'error',
-      }, 1)
-      if (session !== generation || user.user?.id !== accountId ||
-          !user.isLoggedIn || !(user.isAdmin || user.isFamily)) return false
-      const verified = response.success ? validateAgentReceipt(response.data, accountId, batch) : null
+      const response = await performFetch<AgentReceipt>(
+        '/api/serendipity/todos',
+        {
+          method: 'POST',
+          body: JSON.stringify(batch),
+          cache: 'no-store',
+          redirect: 'error',
+        },
+        1,
+      )
+      if (
+        session !== generation ||
+        user.user?.id !== accountId ||
+        !user.isLoggedIn ||
+        !(user.isAdmin || user.isFamily)
+      )
+        return false
+      const verified = response.success
+        ? validateAgentReceipt(response.data, accountId, batch)
+        : null
       if (!verified) {
-        submissionError.value = 'Submission not confirmed. Retry this exact batch to recover its receipt; do not create a new request.'
+        submissionError.value =
+          'Submission not confirmed. Retry this exact batch to recover its receipt; do not create a new request.'
         return false
       }
       receipt.value = verified
@@ -140,13 +164,24 @@ export const useSerendipityAgentStore = defineStore('serendipityAgent', () => {
       return true
     } catch {
       if (session === generation)
-        submissionError.value = 'Submission not confirmed. Retry the same batch.'
+        submissionError.value =
+          'Submission not confirmed. Retry the same batch.'
       return false
     } finally {
       if (session === generation) submitting.value = false
     }
   }
 
-  return { queue, loading, error, refresh, clear, pending, submitting, receipt, submissionError, submit }
-
+  return {
+    queue,
+    loading,
+    error,
+    refresh,
+    clear,
+    pending,
+    submitting,
+    receipt,
+    submissionError,
+    submit,
+  }
 })

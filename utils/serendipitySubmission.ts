@@ -26,9 +26,13 @@ export function createAgentBatch(
   const orders = drafts.map((draft) => {
     const title = draft.title.trim()
     const description = draft.description.trim()
-    if (!title || title.length > 512 || !description ||
-        description.length > 4000 ||
-        !['HIGH', 'NORMAL', 'LOW'].includes(draft.priority))
+    if (
+      !title ||
+      title.length > 512 ||
+      !description ||
+      description.length > 4000 ||
+      !['HIGH', 'NORMAL', 'LOW'].includes(draft.priority)
+    )
       throw new Error('Every order needs a title and actionable instructions.')
     return { title, description, priority: draft.priority }
   })
@@ -48,10 +52,15 @@ export function validateAgentReceipt(
     typeof data.deduplicated !== 'boolean' ||
     !Array.isArray(data.todos) ||
     data.todos.length !== batch.orders.length ||
-    data.todos.some((todo) =>
-      !todo || !Number.isSafeInteger(todo.id) || todo.id <= 0 ||
-      !['OPEN', 'DONE', 'ARCHIVED'].includes(todo.status)) ||
+    data.todos.some(
+      (todo) =>
+        !todo ||
+        !Number.isSafeInteger(todo.id) ||
+        todo.id <= 0 ||
+        !['OPEN', 'DONE', 'ARCHIVED'].includes(todo.status),
+    ) ||
     new Set(data.todos.map((todo) => todo.id)).size !== data.todos.length
-  ) return null
+  )
+    return null
   return data
 }

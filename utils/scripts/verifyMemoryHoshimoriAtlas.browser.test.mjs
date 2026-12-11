@@ -186,7 +186,7 @@ const fixture = Buffer.from(
 const results = []
 mkdirSync('test-results/memory-browser', { recursive: true })
 try {
-  for (const [width, height, dpr] of [
+  for (const [width, height, dpr, zoom = ''] of [
     [360, 640, 1],
     [390, 844, 3],
     [768, 1024, 2],
@@ -195,6 +195,9 @@ try {
     [1440, 900, 1],
     [1920, 1080, 3],
     [2560, 1440, 2],
+    // A 1440x900 window at 200% browser zoom, emulated as the 720x450 CSS
+    // layout it produces at twice the device pixel ratio.
+    [720, 450, 2, '-zoom200-of-1440x900'],
   ]) {
     for (const world of ['warm', 'night']) {
       const context = await browser.newContext({
@@ -304,12 +307,17 @@ try {
         assert.ok(end.x + end.width <= clip.x + clip.width + 1)
         assert.ok(end.y + end.height <= clip.y + clip.height + 1)
         await viewport.evaluate((el) => el.scrollTo(0, 0))
-        assert.equal(
-          await page.evaluate(() => document.documentElement.scrollWidth),
-          width,
+        assert.deepEqual(
+          await page.evaluate(() => [
+            document.documentElement.scrollWidth,
+            document.documentElement.scrollHeight,
+            scrollX,
+            scrollY,
+          ]),
+          [width, height, 0, 0],
         )
         await page.screenshot({
-          path: `test-results/memory-browser/hoshimori-${world}-${width}-${height}-dpr${dpr}.png`,
+          path: `test-results/memory-browser/hoshimori-${world}-${width}-${height}-dpr${dpr}${zoom}.png`,
         })
         const available = await page.evaluate(() => window.__atlas.available())
         assert.equal(
@@ -428,7 +436,15 @@ try {
           assert.equal(await rooms.count(), 36)
         }
         assert.deepEqual(errors, [])
-        results.push({ world, width, height, dpr, geometry, passed: true })
+        results.push({
+          world,
+          width,
+          height,
+          dpr,
+          zoom,
+          geometry,
+          passed: true,
+        })
       } finally {
         await context.close()
       }

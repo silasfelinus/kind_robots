@@ -45,6 +45,23 @@ const cases = [
   { slug: RAINBOW, width: 1024, height: 768, touch: true, seats: 4 },
   { slug: PLUMBER, width: 1440, height: 900, touch: false },
   { slug: RAINBOW, width: 1920, height: 1080, touch: false },
+  // 200% browser zoom, a separate case (#4062 criterion 2). Headless Chromium
+  // has no zoom UI, so each case emulates what a zoomed page lays out against:
+  // the window's CSS viewport halved at twice the device pixel ratio (a
+  // 1440x900 window at 200% is a 720x450 CSS layout on 1440x900 device px).
+  // This is CSS-layout zoom, not pinch zoom (Emulation.setPageScaleFactor).
+  // Game pages mount the cabinet `contained` under the 64 CSS px site header.
+  ...[
+    [RAINBOW, 720, 450, '1440x900'],
+    [GHOST, 720, 450, '1440x900'],
+    [PLUMBER, 960, 540, '1920x1080'],
+  ].map(([slug, width, height, of]) => ({
+    slug,
+    width,
+    height,
+    containedHeight: height - 64,
+    zoom: { of, dpr: 2 },
+  })),
 ]
 const dprs = [1, 2, 3]
 const shots = process.env.ARCADE_VIEWPORT_SHOTS
@@ -57,6 +74,7 @@ const browser = await chromium.launch({
 })
 const summary = []
 const performanceSummary = []
+const adaptiveSummary = []
 
 function visibleWithin(rect, width, height, tolerance = 1) {
   return (
@@ -73,6 +91,70 @@ function visibleWithin(rect, width, height, tolerance = 1) {
  * Synthetic device profiles are not physical-device FPS certification. Keep
  * the samples separate from the geometry matrix and avoid a flaky timing
  * threshold on shared CI runners. The backing-store cap is a hard invariant. */
+/** Criterion 4 of #4062: a slow paint lowers the HD backing budget without
+ * touching the simulation. The real engine's render is slowed by a busy-wait
+ * (paint cost only); the cabinet must shrink the backing store while the same
+ * engine keeps ticking in its fixed 480x270 world, aspect and run state. */
+async function verifyRainbowAdaptsQuality(page, label) {
+  const result = await page.evaluate(async () => {
+    const active = () =>
+      (window.__games ?? []).filter((entry) => !entry.demo).at(-1)?.game
+    const game = active()
+    const canvas = document.querySelector('.cabinet-canvas')
+    const state = () => {
+      const snap = game.snapshot
+      return {
+        tick: snap.tick,
+        ships: snap.ships.length,
+        score: snap.score,
+        act: snap.act,
+        inWorld: snap.ships.every(
+          (ship) =>
+            ship.x >= 0 && ship.x <= 480 && ship.y >= 0 && ship.y <= 270,
+        ),
+        pixels: canvas.width * canvas.height,
+        aspect: canvas.width / canvas.height,
+      }
+    }
+    const before = state()
+    const render = game.render
+    game.render = function (...args) {
+      const started = performance.now()
+      while (performance.now() - started < 16);
+      return render.apply(this, args)
+    }
+    try {
+      await new Promise((resolve, reject) => {
+        const deadline = performance.now() + 30000
+        const poll = () => {
+          if (canvas.width * canvas.height < before.pixels) resolve()
+          else if (performance.now() > deadline)
+            reject(new Error('Slow paint never lowered the backing budget'))
+          else requestAnimationFrame(poll)
+        }
+        requestAnimationFrame(poll)
+      })
+    } finally {
+      game.render = render
+    }
+    return { before, after: state(), sameEngine: active() === game }
+  })
+  const { before, after } = result
+  assert.ok(result.sameEngine, `${label}: quality change keeps the engine`)
+  assert.ok(after.pixels < before.pixels, `${label}: backing store shrank`)
+  assert.ok(after.tick > before.tick, `${label}: simulation kept ticking`)
+  assert.ok(
+    Math.abs(after.aspect - 480 / 270) < 0.01,
+    `${label}: 16:9 world aspect kept`,
+  )
+  assert.deepEqual(
+    [after.ships, after.act, after.inWorld],
+    [before.ships, before.act, true],
+    `${label}: run state and logical world unchanged`,
+  )
+  return { label, beforePixels: before.pixels, afterPixels: after.pixels }
+}
+
 async function profileRainbow(page, profile) {
   const report = await page.evaluate(async () => {
     const game = (window.__games ?? [])
@@ -413,12 +495,14 @@ async function verifyShowdown(dpr) {
 try {
   for (const dpr of dprs) await verifyShowdown(dpr)
   for (const testCase of cases) {
-    for (const dpr of dprs) {
+    for (const dpr of testCase.zoom ? [testCase.zoom.dpr] : dprs) {
       const { page, context, errors } = await openCabinet(browser, fixture, {
         ...testCase,
         dpr,
       })
-      const label = `${testCase.slug} ${testCase.width}x${testCase.height} DPR${dpr}`
+      const label = testCase.zoom
+        ? `${testCase.slug} ${testCase.zoom.of} at 200% zoom (${testCase.width}x${testCase.height} CSS, DPR${dpr})`
+        : `${testCase.slug} ${testCase.width}x${testCase.height} DPR${dpr}`
       try {
         await page.waitForFunction(() => {
           const canvas = document.querySelector('.cabinet-canvas')
@@ -536,6 +620,8 @@ try {
                   : null
           if (profile)
             performanceSummary.push(await profileRainbow(page, profile))
+          if (testCase.width === 1920 && dpr === 3)
+            adaptiveSummary.push(await verifyRainbowAdaptsQuality(page, label))
         }
         const metrics = await page.evaluate(() => {
           const rect = (node) => {
@@ -562,7 +648,10 @@ try {
             screen: rect(document.querySelector('.cabinet-screen')),
             controls,
             documentWidth: document.documentElement.scrollWidth,
+            documentHeight: document.documentElement.scrollHeight,
             viewportWidth: innerWidth,
+            viewportHeight: innerHeight,
+            scroll: [scrollX, scrollY],
             htmlOverflow: document.documentElement.style.overflow,
             bodyOverflow: document.body.style.overflow,
             dpr: devicePixelRatio,
@@ -610,6 +699,71 @@ try {
             )
           }
         }
+        if (testCase.zoom) {
+          assert.deepEqual(
+            [metrics.viewportWidth, metrics.viewportHeight],
+            [testCase.width, testCase.height],
+            `${label}: zoomed CSS viewport`,
+          )
+          assert.ok(
+            metrics.documentHeight <= metrics.viewportHeight + 1,
+            `${label}: no vertical document overflow (${metrics.documentHeight})`,
+          )
+          const switches = await page.evaluate(() =>
+            [...document.querySelectorAll('.cabinet-switch')]
+              .filter((node) => node.getClientRects().length)
+              .map((node) => {
+                const b = node.getBoundingClientRect()
+                return {
+                  left: b.left,
+                  top: b.top,
+                  right: b.right,
+                  bottom: b.bottom,
+                  width: b.width,
+                  height: b.height,
+                }
+              }),
+          )
+          assert.ok(
+            switches.length + metrics.controls.length > 0,
+            `${label}: cabinet controls exist`,
+          )
+          for (const [index, rect] of [
+            ...switches,
+            ...metrics.controls,
+          ].entries())
+            assert.ok(
+              visibleWithin(rect, testCase.width, testCase.height),
+              `${label}: control ${index} is reachable: ${JSON.stringify(rect)}`,
+            )
+          // Game keys and a wheel over the stage must not scroll the page.
+          const stage = metrics.stage
+          await page.mouse.move(
+            stage.left + stage.width / 2,
+            stage.top + stage.height / 2,
+          )
+          await page.mouse.wheel(0, 600)
+          for (const key of ['ArrowDown', 'Space', 'PageDown', 'ArrowUp'])
+            await page.keyboard.press(key)
+          const after = await page.evaluate(() => ({
+            scroll: [scrollX, scrollY],
+            stage: document
+              .querySelector('.cabinet-canvas')
+              .getBoundingClientRect().top,
+          }))
+          assert.deepEqual(
+            [metrics.scroll, after.scroll],
+            [
+              [0, 0],
+              [0, 0],
+            ],
+            `${label}: no accidental page scroll`,
+          )
+          assert.ok(
+            Math.abs(after.stage - stage.top) <= 1,
+            `${label}: stage did not move`,
+          )
+        }
         if (clearCabinets.includes(testCase.slug)) {
           const stage = metrics.stage
           assert.ok(
@@ -634,7 +788,9 @@ try {
           await page.screenshot({
             path: path.join(
               shots,
-              `${testCase.slug}-${testCase.width}x${testCase.height}-dpr${dpr}.png`,
+              testCase.zoom
+                ? `${testCase.slug}-${testCase.zoom.of}-zoom200-dpr${dpr}.png`
+                : `${testCase.slug}-${testCase.width}x${testCase.height}-dpr${dpr}.png`,
             ),
           })
         }
@@ -669,6 +825,9 @@ try {
         summary.push({
           slug: testCase.slug,
           viewport: `${testCase.width}x${testCase.height}`,
+          ...(testCase.zoom
+            ? { browserZoom: `200% of ${testCase.zoom.of}` }
+            : {}),
           dpr,
           stage: `${Math.round(metrics.stage.width)}x${Math.round(metrics.stage.height)}`,
           backingPixels: metrics.canvasWidth * metrics.canvasHeight,
@@ -705,6 +864,11 @@ console.log(
 )
 console.log(JSON.stringify(summary, null, 2))
 assert.equal(performanceSummary.length, 3)
+assert.equal(adaptiveSummary.length, 1)
+console.log(
+  'Rainbow adaptive HD quality under slow paint (gameplay unchanged):',
+  JSON.stringify(adaptiveSummary),
+)
 console.log(
   'Rainbow active gameplay performance (headless Chromium; not physical-device certification):',
 )

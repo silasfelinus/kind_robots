@@ -68,7 +68,32 @@ Test geometry at 360×640, 390×844, 844×390, 768×1024, 1024×768,
 separate manual/browser automation case. Review short landscape with
 on-screen controllers and account for system safe-area insets.
 
-### Frame-time evidence (not yet collected)
+Headless Chromium has no zoom UI, so the automated 200% case emulates the
+layout a zoomed page sees: the window's CSS viewport halved at twice the
+device pixel ratio (a 1440×900 window at 200% lays out at 720×450 CSS px on
+1440×900 device px). It is CSS-layout zoom, not pinch zoom, and it is a
+named case in `verifyArcadeViewport.browser.test.mjs` (Rainbow, Ghost Trail,
+Save the Plumber) and in both Memory Dungeon map fixtures below. A real
+browser's zoom on a physical device is still a manual check.
+
+Memory Dungeon fixtures: `verifyMemoryHoshimoriAtlas.browser.test.mjs`
+(Hoshimori warm/night) and `verifyMemoryBriarMaps.browser.test.mjs` (Briar
+Camp, Dark Briar and Briar Collision maps; Briar map-matching, the Dark
+Briar reveal round, the Echo Chamber and the combat board). Every 8×8 map
+stays square with squares of at least 44 CSS px and pans inside its own
+bounded viewport when the pane is smaller; every match grid sizes to its own
+pane, shows every card at once with cards of at least 44 CSS px, and never
+overlaps another control. Neither fixture lets the document scroll.
+
+### Frame-time evidence
+
+Headless evidence is collected: `verifyArcadeViewport.browser.test.mjs` logs
+Rainbow median/p95 frame and draw time with backing pixels for low (phone,
+one seat, DPR1), mid (tablet, four seats, DPR2) and high (desktop, DPR3)
+profiles, and slows the real engine's paint to show the HD backing budget
+drops while the same engine keeps ticking in its 480×270 world with its run
+state unchanged. `verifyRainbowPerformance.browser.test.mjs` times a
+four-pilot boss phase. These are not physical-device measurements.
 
 For representative low/mid/high actual devices, benchmark an active level,
 a boss or effects-heavy scene, and Rainbow with one and four pilots. Log

@@ -788,8 +788,18 @@ console.log('Superfamous shared quest book: OK')
   for (const action of played) {
     const next = stepJourneyLedgerV10(ledger, action)
     assert.notEqual(next, ledger, action.type + ' is a legal step')
+    // A current journey can scout: the surveyed route stays shut until the
+    // traveler pays for it, and paying is what the daily counts.
+    if (action.type === 'PREPARE')
+      assert.equal(
+        stepJourneyLedgerV10(ledger, { type: 'TRIAL', choiceId: 'scout' }),
+        ledger,
+        'the scouted route opens only after PREPARE',
+      )
     const metrics = journeyQuestMetrics(ledger, next)
     if (action.type === 'TRAVEL') assert.deepEqual(metrics, [])
+    if (action.type === 'PREPARE')
+      assert.deepEqual(metrics, [{ metric: 'route-scouted', amount: 1 }])
     for (const { metric, amount } of metrics) {
       assert.ok(watched.has(metric), metric + ' is in the book')
       totals[metric] = (totals[metric] ?? 0) + amount
@@ -805,7 +815,7 @@ console.log('Superfamous shared quest book: OK')
     outcomes.filter((outcome) => outcome.success).length,
   )
   assert.equal(totals['trial-won'], 4, 'four trials passed, one failed')
-  assert.equal(totals['route-scouted'], undefined, 'scouting is not a quest')
+  assert.equal(totals['route-scouted'], 1, 'one trial scouted')
   assert.equal(totals['mercy-shown'], ledger.current.marks.mercy)
   assert.equal(totals['journey-ended'], undefined)
   // Turning back at a gate ends the journey once.

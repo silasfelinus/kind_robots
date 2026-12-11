@@ -331,7 +331,9 @@ async function verifyShowdown(dpr) {
     }
     await page.waitForFunction(() => window.__showdownSnapshot)
     await press('Enter')
-    await page.waitForFunction(() => window.__showdownSnapshot().phase === 'select')
+    await page.waitForFunction(
+      () => window.__showdownSnapshot().phase === 'select',
+    )
     await press('KeyU')
     await page.waitForFunction(() => window.__showdownSnapshot().picked[0])
     await press('KeyU')
@@ -349,38 +351,58 @@ async function verifyShowdown(dpr) {
       await page.waitForFunction(
         ({ width, height, frame }) => {
           const canvas = document.querySelector('.showdown-canvas')
-          const controls = [...document.querySelectorAll('.showdown-dpad, .showdown-button')]
+          const controls = [
+            ...document.querySelectorAll('.showdown-dpad, .showdown-button'),
+          ]
           const fits = (node) => {
             const r = node.getBoundingClientRect()
-            return r.width > 0 && r.height > 0 &&
-              r.left >= -1 && r.top >= -1 &&
-              r.right <= width + 1 && r.bottom <= height + 1
+            return (
+              r.width > 0 &&
+              r.height > 0 &&
+              r.left >= -1 &&
+              r.top >= -1 &&
+              r.right <= width + 1 &&
+              r.bottom <= height + 1
+            )
           }
           const state = window.__showdownSnapshot()
-          return canvas && fits(canvas) && controls.length === 8 &&
+          return (
+            canvas &&
+            fits(canvas) &&
+            controls.length === 8 &&
             controls.every(fits) &&
             canvas.width * canvas.height <= 3240000 &&
             document.documentElement.scrollWidth <= innerWidth + 1 &&
-            state.phase === 'fight' && state.frame > frame
+            state.phase === 'fight' &&
+            state.frame > frame
+          )
         },
         { ...viewport, frame: before.frame },
       )
       await press('Enter')
-      await page.waitForFunction(() => window.__showdownSnapshot().phase === 'paused')
+      await page.waitForFunction(
+        () => window.__showdownSnapshot().phase === 'paused',
+      )
       const paused = await snapshot()
       await page.waitForTimeout(100)
       assert.equal((await snapshot()).frame, paused.frame)
       await press('Enter')
       await page.waitForFunction(
-        (frame) => window.__showdownSnapshot().phase === 'fight' &&
+        (frame) =>
+          window.__showdownSnapshot().phase === 'fight' &&
           window.__showdownSnapshot().frame > frame,
         paused.frame,
       )
       if (shots)
         await page.screenshot({
-          path: path.join(shots, `showdown-${viewport.width}x${viewport.height}-dpr${dpr}.png`),
+          path: path.join(
+            shots,
+            `showdown-${viewport.width}x${viewport.height}-dpr${dpr}.png`,
+          ),
         })
-      console.log(`Showdown live viewport ${viewport.width}x${viewport.height} DPR${dpr} passed`)
+      console.log(
+        `Showdown live viewport ${viewport.width}x${viewport.height} DPR${dpr} passed`,
+      )
     }
     assert.deepEqual(errors, [], 'Showdown has no uncaught browser exceptions')
   } finally {

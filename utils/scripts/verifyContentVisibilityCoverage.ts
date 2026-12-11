@@ -142,6 +142,10 @@ const MATURITY_BUILDERS = FILTER_BUILDERS
  * same rule for curated Space Couch game art (Silas, 2026-12-08): only IDs in
  * the game's curated runtime maps, explicitly active and non-mature.
  * verifySpaceCouchPublishedArt.test.ts pins it.
+ * verifyChaosWorkspaceMedia() validates a variant-bound, expiring capability
+ * minted only by the admin preview endpoint for fixed receipt IDs. The
+ * serving route independently restricts rows to active, non-mature artwork.
+ * Cross-variant and expiry checks are pinned by verifyArtImageThumbnail.test.ts.
  * authorizedMatchCardReceipts() (server/utils/checkmateChaosArtReceipts.ts)
  * is the Checkmate Chaos card-art rule: a signed-in, non-guest member of a
  * Checkmate draft match gets only the fixed catalog card receipts, and the
@@ -161,6 +165,7 @@ const OBJECT_CHECKS = [
   'isMaturityRestricted',
   'requireForumThreadRoot',
   'verifyGalleryArchiveMedia',
+  'verifyChaosWorkspaceMedia',
   'canViewMusicVideo',
   'canPlayMusicVideoFinal',
 ]
@@ -175,6 +180,7 @@ const MATURITY_CHECKS = [
   'viewerShowsMature',
   'effectiveShowMature',
   'verifyGalleryArchiveMedia',
+  'verifyChaosWorkspaceMedia',
   'isMaturityRestricted',
   'requireForumThreadRoot',
   'canViewMusicVideo',

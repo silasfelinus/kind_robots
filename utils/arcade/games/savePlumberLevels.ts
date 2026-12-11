@@ -712,6 +712,19 @@ export type StageDef = {
     from: { col: number; row: number }
     to: { col: number; row: number }
   }[]
+  /**
+   * Ropeway Home cable cars: a three-tile deck (its left column and the row
+   * she stands on) that shuttles from `from` to `to` and back for ever,
+   * easing through `travel` ticks each way and waiting `dwell` ticks at each
+   * dock. `phase` offsets its schedule.
+   */
+  cableCars?: {
+    from: { col: number; row: number }
+    to: { col: number; row: number }
+    travel: number
+    dwell: number
+    phase?: number
+  }[]
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
   /**
@@ -8684,6 +8697,119 @@ export const BIG_TOP_RIGGING: StageDef = {
   ),
 }
 
+/**
+ * Ropeway Home (5-1): the Gen-1 street spine is now the foot of a cliff of
+ * hanging homes. Its old goal is gone; three cable cars carry her from the
+ * base station to the porch of the first home, then to the cable station (the
+ * mid checkpoint), then straight up the shaft to the summit goal. Every miss
+ * drops her on a porch or the valley floor, never into a pit.
+ */
+export const ROPEWAY_NODE_ID = '5-1'
+/** Rows of cliff added above the Gen-1 spine. */
+export const ROPEWAY_RISE = 21
+const ROPEWAY_SPINE_COLS = 371
+const ROPEWAY_COLS = 450
+/** Standing rows, top to bottom, and the docks of each car (left column). */
+export const ROPEWAY = {
+  floor: 20 + ROPEWAY_RISE,
+  porch: { row: 31, from: 393, to: 404 },
+  station: { row: 20, from: 426, to: 441, checkpoint: 432 },
+  /** The goal stands on the cliff top past the shaft: its touch reaches
+   * down like a flagpole, so nothing she can stand on lies beneath it. */
+  summit: { row: 9, from: 422, to: 441, goal: 447 },
+  wall: 445,
+  cars: [
+    {
+      from: { col: 372, row: 21 + ROPEWAY_RISE },
+      to: { col: 390, row: 31 },
+      travel: 180,
+      dwell: 80,
+    },
+    {
+      from: { col: 405, row: 31 },
+      to: { col: 423, row: 20 },
+      travel: 180,
+      dwell: 80,
+      phase: 260,
+    },
+    {
+      from: { col: 442, row: 20 },
+      to: { col: 442, row: 9 },
+      travel: 150,
+      dwell: 90,
+      phase: 120,
+    },
+  ],
+  /** The hanging homes under each porch: left, right, top, bottom. */
+  homes: [
+    { from: 396, to: 402, top: 32, bottom: 35 },
+    { from: 429, to: 438, top: 21, bottom: 25 },
+  ],
+} as const
+
+function ropewayRows(): string[] {
+  const spine = WORLD_FIVE.find((stage) => stage.code === '5-1')!.rows
+  const rows: string[] = []
+  for (let row = 0; row < ROPEWAY_RISE + spine.length; row++) {
+    const spineRow = row - ROPEWAY_RISE
+    let line =
+      spineRow >= 0
+        ? spine[spineRow]!.replace('G', '.')
+        : '.'.repeat(ROPEWAY_SPINE_COLS)
+    line = line.padEnd(ROPEWAY_COLS, '.')
+    const cells = line.split('')
+    for (let col = ROPEWAY_SPINE_COLS; col < ROPEWAY_COLS; col++)
+      cells[col] = ropewayCliff(col, row)
+    rows.push(cells.join(''))
+  }
+  return rows
+}
+
+function ropewayCliff(col: number, row: number): string {
+  const { porch, station, summit, wall, homes } = ROPEWAY
+  if (row > ROPEWAY.floor) return '#'
+  if (row === summit.row - 1 && col === summit.goal) return 'G'
+  if (col >= wall && row >= summit.row) return '#'
+  if (row === porch.row && col >= porch.from && col <= porch.to) return '='
+  if (row === station.row && col >= station.from && col <= station.to)
+    return '='
+  if (row === summit.row && col >= summit.from && col <= summit.to) return '#'
+  if (row === station.row - 1 && col === station.checkpoint) return 'K'
+  for (const home of homes)
+    if (
+      col >= home.from &&
+      col <= home.to &&
+      row >= home.top &&
+      row <= home.bottom
+    )
+      return 'B'
+  // Tokens: a trail across the valley, one on each porch.
+  if (row === ROPEWAY.floor && col >= 378 && col <= 386 && col % 2 === 0)
+    return 'o'
+  if (row === porch.row - 1 && (col === 398 || col === 400)) return 'o'
+  if (row === station.row - 1 && (col === 428 || col === 436)) return 'o'
+  return '.'
+}
+
+export const ROPEWAY_HOME: StageDef = {
+  code: '5-ropeway',
+  name: 'Ropeway Home',
+  switchBlocks: WORLD_FIVE.find(
+    (stage) => stage.code === '5-1',
+  )!.switchBlocks!.map((block) => ({
+    ...block,
+    row: block.row + ROPEWAY_RISE,
+  })),
+  cableCars: ROPEWAY.cars.map((car) => ({
+    from: { ...car.from },
+    to: { ...car.to },
+    travel: car.travel,
+    dwell: car.dwell,
+    phase: 'phase' in car ? car.phase : 0,
+  })),
+  rows: ropewayRows(),
+}
+
 /** New Gen-2 courses that play at a map node whose id is also a Gen-1 code. */
 const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [SLUICEGATE_NODE_ID, SLUICEGATE_STEPS],
@@ -8691,6 +8817,7 @@ const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [WINDFALL_NODE_ID, WINDFALL_RIDGE],
   [STRONGMAN_NODE_ID, STRONGMAN_ALLEY],
   [RIGGING_NODE_ID, BIG_TOP_RIGGING],
+  [ROPEWAY_NODE_ID, ROPEWAY_HOME],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -8758,6 +8885,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
   STRONGMAN_ALLEY.code,
+  ROPEWAY_HOME.code,
 ]
 
 export function stageWorld(code: string): number {

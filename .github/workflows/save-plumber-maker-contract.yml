@@ -63,6 +63,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberParadeStreet.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberMirrorHall.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberCalliope.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberRopeway.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRigging.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberClocktop.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
@@ -178,6 +179,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberMirrorHall.test.ts
       - name: Verify Calliope Keep beat platforms and double tempo
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCalliope.test.ts
+      - name: Verify Ropeway Home cable cars climb the cliff to the summit
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberRopeway.test.ts
       - name: Verify Big Top Rigging light and heavy trampolines
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRigging.test.ts
       - name: Verify Clocktop Big Wheel gondola ride

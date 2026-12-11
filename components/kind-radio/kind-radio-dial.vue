@@ -9,6 +9,8 @@
           ? 'border-primary bg-primary/15 text-primary'
           : 'bg-base-100'
       "
+      :disabled="!dialReady"
+      :data-radio-ready="dialReady"
       :aria-expanded="radio.panelOpen"
       aria-haspopup="dialog"
       :aria-label="dialLabel"
@@ -384,12 +386,14 @@ const slimePage = computed(() =>
   ),
 )
 const dialButton = ref<HTMLButtonElement | null>(null)
+const dialReady = ref(false)
 const panelStyle = ref<Record<string, string>>({})
 const openFamily = ref<string | null>(null)
 
 onMounted(() => {
   radio.initialize()
   radio.followRoute(route.path, route.query)
+  dialReady.value = true
 })
 
 watch(

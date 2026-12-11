@@ -1392,6 +1392,10 @@ export class PlumberRun implements ArcadeGameInstance {
   private mazeRooms: StageDef['mazeRooms']
   private beatPlatforms: StageDef['beatPlatforms']
   private clockWheel: StageDef['clockWheel']
+  /** Counted warnings, followed by the fourth-chime swing. */
+  duchessChimes = 0
+  duchessRewinds = 0
+  private duchessClockwork: Foe[] = []
   private mirrorHall: StageDef['mirrorHall']
   mirrorTurns = 0
   mirrorTestTurns = 0
@@ -2646,6 +2650,9 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.platforms = []
     this.clockWheel = def.clockWheel
+    this.duchessChimes = 0
+    this.duchessRewinds = 0
+    this.duchessClockwork = []
     if (this.clockWheel) {
       const wheel = this.clockWheel
       for (let index = 0; index < wheel.count; index++) {
@@ -9689,6 +9696,57 @@ export class PlumberRun implements ArcadeGameInstance {
       this.setSolid(drain.supply, drain.bottom, SOLID_CRATE)
   }
 
+  private get duchessArena(): boolean {
+    return (
+      !!this.clockWheel &&
+      this.stage.code === '4-4' &&
+      this.locked &&
+      this.boss?.kind === 'chime'
+    )
+  }
+
+  /** Introduce two clockwork rollers when the second phase begins. */
+  private seedDuchessFoes(boss: Boss) {
+    if (this.duchessClockwork.length) return
+    const gate = this.stage.gate!
+    for (const col of [gate + 12, gate + 25]) {
+      const x = (col + 0.5) * TILE
+      const foe: Foe = {
+        kind: 'rivet-roller',
+        x,
+        y: boss.floor,
+        vx: 0,
+        vy: 0,
+        dir: col < gate + 20 ? 1 : -1,
+        state: 'idle',
+        timer: 0,
+        fade: 0,
+        flipped: false,
+        homeX: x,
+        homeY: boss.floor,
+        carry: 0,
+        pad: null,
+      }
+      this.foes.push(foe)
+      this.duchessClockwork.push(foe)
+    }
+  }
+
+  /** Rewind living rollers only, so defeating one cannot farm rewards. */
+  private rewindDuchessFoes(boss: Boss) {
+    for (const foe of this.duchessClockwork) {
+      if (foe === this.heldRoller || foe.fade || foe.state === 'gone') continue
+      foe.x = foe.homeX
+      foe.y = foe.homeY
+      foe.vx = foe.vy = 0
+      foe.dir = foe.homeX < boss.home ? 1 : -1
+      foe.state = 'idle'
+      foe.timer = 0
+    }
+    this.duchessRewinds++
+    this.sound.play('extra')
+  }
+
   private updateBoss(prevBottom: number) {
     const boss = this.boss!
     if (this.bossLine && --this.bossLine.timer <= 0) this.bossLine = null
@@ -9732,6 +9790,10 @@ export class PlumberRun implements ArcadeGameInstance {
         if (boss.timer <= 0) {
           boss.state = 'tell'
           boss.timer = boss.kind === 'chime' ? 80 : 60
+          if (this.duchessArena) {
+            this.duchessChimes = 0
+            if (boss.hp === 2) this.seedDuchessFoes(boss)
+          }
           if (boss.kind === 'flange' || this.captainArena)
             this.sound.play('warn')
           if (this.baronArena) this.baronTell(boss)
@@ -9747,8 +9809,14 @@ export class PlumberRun implements ArcadeGameInstance {
       case 'tell':
         if (this.bosunArena && (boss.timer === 40 || boss.timer === 20))
           this.sound.play('blip')
-        if (boss.kind === 'chime' && boss.timer % 20 === 0 && boss.timer > 0)
+        if (boss.kind === 'chime' && boss.timer % 20 === 0 && boss.timer > 0) {
           this.sound.play('blip')
+          if (this.duchessArena) {
+            this.duchessChimes++
+            if (boss.hp === 2 && this.duchessChimes === 3)
+              this.rewindDuchessFoes(boss)
+          }
+        }
         if (boss.kind === 'spigot' && boss.timer % 14 === 0)
           this.sound.play('warn')
         if (boss.timer <= 0) this.bossAttack(boss)
@@ -9963,6 +10031,7 @@ export class PlumberRun implements ArcadeGameInstance {
       boss.dir = this.hero.x < boss.x ? -1 : 1
       this.sound.play('shoot')
     } else if (boss.kind === 'chime') {
+      if (this.duchessArena) this.duchessChimes = 4
       boss.timer = 36
       boss.dir = this.hero.x < boss.x ? -1 : 1
       this.sound.play('boom')
@@ -16260,6 +16329,28 @@ export class PlumberRun implements ArcadeGameInstance {
     const boss = this.boss!
     if (this.pulpjawDef) return this.renderPulpjaw(g, boss)
     if (this.baronArena && boss.hp > 0) this.renderBaronArena(g, boss)
+    if (this.duchessArena && boss.hp > 0) {
+      const telling = boss.state === 'tell' || boss.state === 'burst'
+      const count = telling ? this.duchessChimes : 0
+      for (let i = 0; i < 4; i++) {
+        g.fillStyle = i < count ? '#ffd883' : '#775762'
+        g.beginPath()
+        g.arc(boss.x - 24 + i * 16, boss.y - 82, 5, 0, Math.PI * 2)
+        g.fill()
+      }
+      this.text(
+        g,
+        boss.state === 'burst'
+          ? 'FOURTH CHIME · SWING'
+          : boss.hp === 2
+            ? 'REWIND ON THREE'
+            : 'WATCH THE CHIMES',
+        boss.x,
+        boss.y - 96,
+        10,
+        '#ffd883',
+      )
+    }
     if (this.bosunArena && boss.state === 'recover') {
       this.text(g, 'PLUGGED DRAIN', boss.home, boss.floor - 86, 10, '#99f5ff')
       this.text(

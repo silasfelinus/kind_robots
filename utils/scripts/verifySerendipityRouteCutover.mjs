@@ -125,3 +125,10 @@ for (const source of [workerRead, workerDone]) {
 }
 assert.match(workerDone, /body\.status !== 'DONE'/)
 assert.match(workerDone, /status: 'OPEN'/)
+
+assert.match(todoRead, /dispatchEnabled: process\.env\.SERENDIPITY_AGENT_DISPATCH_ENABLED === 'true'/)
+assert.match(agentStore, /createAgentBatch\(crypto\.randomUUID\(\), drafts\)/)
+assert.match(agentStore, /validateAgentReceipt\(response\.data, accountId, batch\)/)
+assert.match(agentStore, /body: JSON\.stringify\(batch\)/)
+assert.match(component, /Confirm and queue work/)
+assert.match(component, /Retry same submission/)

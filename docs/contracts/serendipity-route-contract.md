@@ -42,7 +42,7 @@ creation; explicitly distinguish drafts, queued work, immediate completion,
 ambiguity and failed/unknown submissions. Apply required safety and confirmation
 boundaries to consequential or ambiguous writes, not routine questions.
 
-The Projects workspace uses the current signed-in account for private work-order reads, independent of the optional Windows relay connection. Account changes clear private receipts, drafts and relay state. The browser draft editor is intentionally not a write path until durable deduplication and Family-to-Worker pickup are implemented. The existing Worker script is currently single-account scoped; do not submit Family work that future agents cannot retrieve.
+The Projects workspace uses the current signed-in account for private work-order reads, independent of the optional Windows relay connection. Account changes clear private receipts, drafts and relay state. The browser supports one to five explicitly confirmed agent work orders via the existing dispatch API. Conductor #8675 merged the scoped Worker pickup/completion integration. The account queue read reports server dispatch availability; the UI does not submit new work while it is disabled. The batch is frozen for retry, and the client validates requester, request ID, number and uniqueness of Todo IDs, and canonical status before reporting success. Private drafts and pending request IDs live only in the page session; leaving it or changing accounts clears them. If a response is lost, retry the same batch before leaving. No separate queue or relay publication. Live deployment and dispatch activation still require verification.
 
 ## Durable dispatch boundary
 
@@ -58,3 +58,5 @@ and completion are connected and verified (SERENDIPITY_AGENT_DISPATCH_ENABLED).
 This is a schema-affecting additive change; deployment is not verified.
 
 Tagged work orders are archived instead of hard-deleted so retry receipts remain durable. Legacy Todo deletion is unchanged.
+
+An explicit `delegate <instruction>` command prepares a work-order draft for review. It does not dispatch automatically. Additional commands and reusable mappings are a separate implementation step.

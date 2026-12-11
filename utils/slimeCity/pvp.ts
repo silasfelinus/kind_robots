@@ -719,8 +719,7 @@ export function nextReadyPvpGame(
   currentId: string,
 ): PvpGameSummary | undefined {
   return sortPvpGames(games).find(
-    (game) =>
-      game.id !== currentId && game.stage === 'battle' && game.myTurn,
+    (game) => game.id !== currentId && game.stage === 'battle' && game.myTurn,
   )
 }
 

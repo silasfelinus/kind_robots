@@ -3169,10 +3169,7 @@ for (const [id, extra] of [
   )
   assert.match(face, /v-else class="ccf-top"/)
   assert.match(face, /v-if="peekPowers" class="ccf-head ccf-hand-head"/)
-  assert.match(
-    face,
-    /\.ccf-hand-top \.ccf-level \{\s*grid-area: 1 \/ 2;/,
-  )
+  assert.match(face, /\.ccf-hand-top \.ccf-level \{\s*grid-area: 1 \/ 2;/)
   assert.match(
     face,
     /<strong class="ccf-name">\{\{ card.name \}\}<\/strong>\s*<span class="ccf-hand-overflow">/,

@@ -1578,12 +1578,7 @@ async function fight() {
       !pvp.isMyTurn
     ) {
       const next = await pvp.nextReadyGame(currentId)
-      if (
-        next &&
-        !disposed &&
-        pvp.autoAdvance &&
-        pvp.duel?.id === currentId
-      ) {
+      if (next && !disposed && pvp.autoAdvance && pvp.duel?.id === currentId) {
         await navigateTo({
           path: '/play/slime-city-pvp',
           query: { duel: next },

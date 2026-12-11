@@ -404,9 +404,7 @@ const powerIcons = computed(() =>
   })),
 )
 const overflowPowerIcons = computed(() =>
-  card.value.kind === 'creature'
-    ? powerIcons.value
-    : powerIcons.value.slice(2),
+  card.value.kind === 'creature' ? powerIcons.value : powerIcons.value.slice(2),
 )
 const activeTerm = ref<ClashGlossaryEntry | null>(null)
 const lockedTerm = ref(false)

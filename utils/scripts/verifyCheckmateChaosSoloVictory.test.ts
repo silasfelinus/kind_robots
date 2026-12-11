@@ -221,16 +221,18 @@ const cpuChoices = (prefix: Prefix) => {
     state.match.board.position.t !== -1
   )
     return []
-  return legalVariantTurns(
-    state.match.board,
-    constructedView(state.match, -1).hand,
-  )
+  return [
+    ...legalVariantTurns(
+      state.match.board,
+      constructedView(state.match, -1).hand,
+    ),
+  ]
 }
 const candidates: Prefix[] = run.commands
   .map((command, index) =>
     command.kind === 'turn' ? run.commands.slice(0, index) : null,
   )
-  .filter((prefix): prefix is Prefix => prefix !== null)
+  .filter((prefix) => prefix !== null)
 const firstTurn = run.commands.findIndex((command) => command.kind === 'turn')
 assert.ok(firstTurn >= 0, 'journal contains a battle turn')
 const opening = run.commands.slice(0, firstTurn)

@@ -425,14 +425,11 @@
           <div class="max-w-sm space-y-3">
             <Icon name="kind-icon:moon" class="size-14 text-primary" />
             <h2 class="font-serif text-2xl font-black">
-              {{ view === 'upcoming' ? 'Upcoming creations' : 'Pitch review' }}
+              Pitch review
             </h2>
             <p class="text-sm opacity-75">
-              {{
-                view === 'upcoming'
-                  ? 'The durable request queue is not connected yet. There are no scheduled jobs to display in this preview.'
-                  : 'The pitch service is not connected yet. Selected pitches and comments will appear here when the service is available.'
-              }}
+              The pitch service is not connected yet. Selected pitches and
+              comments will appear here when the service is available.
             </p>
             <button
               type="button"

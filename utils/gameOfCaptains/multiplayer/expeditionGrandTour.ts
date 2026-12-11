@@ -42,6 +42,13 @@ export const RESCUE_COST = 2
 export const STRANDED_PENALTY = 2
 export const WAGER_STAKE = 2
 export const WAGER_PAYOUT = 4
+// CPU seat policy past the third seat: what a filled extra seat, and the
+// fourth seat's extra attachment slot, are worth to each CPU strategy.
+const SEAT_VALUE = { crew: 3.2, balanced: 2.4, modules: 1.6 } as const
+const SLOT_VALUE = { crew: 1.2, balanced: 2, modules: 3 } as const
+const FULL_COUCH_HINT = Object.values(ALIEN_BEHAVIORS).find(
+  (entry) => entry.behavior === 'full-couch',
+)?.hint
 
 type DeckKey =
   'crew' | 'redshirts' | 'planets' | 'casinos' | 'encounters' | 'modules'
@@ -879,6 +886,47 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
   type View = ReturnType<typeof playerView>
 
   /**
+   * What one more seat is worth to the CPU. Expanding spends this round's
+   * outfit action; the seat is filled next round and plays the rounds after,
+   * so it only pays with rounds to spare. The third seat keeps the tuned
+   * rule. Past three, a seat costs upkeep every round, so the CPU adds one
+   * only when the couch is full, it can still afford a recruit to fill the
+   * seat, and the seat, the fourth seat's attachment slot or a secret alien
+   * drawn to a full couch outweighs that upkeep.
+   */
+  function expandValue(
+    couch: View['couches'][number],
+    view: View,
+    left: number,
+    creditWorth: number,
+    strategy: 'crew' | 'modules' | 'balanced',
+  ): number {
+    const full = couch.crew.length >= couch.capacity
+    if (couch.capacity < UPKEEP_FREE_SEATS)
+      return full && left >= 3 ? (strategy === 'crew' ? 2.6 : 1.4) : -1
+    const uses = left - 1
+    if (!full || uses < 1) return -1
+    const after = couch.credits - couch.expansionCost
+    const fillable = [...view.rows.crew, ...view.rows.redshirts].some(
+      (id) => recruitCost(couch, id) <= after,
+    )
+    if (!fillable) return -1
+    const next = couch.capacity + 1
+    const slot =
+      next === 4 && couch.modules.length >= couch.attachmentSlots
+        ? SLOT_VALUE[strategy]
+        : 0
+    const fullCouch =
+      view.alienHint === FULL_COUCH_HINT && couch.crew.length < 4 ? 1.5 : 0
+    const blankets = couch.modules.filter(
+      (id) => MODULE_POWERS[id]!.power === 'upkeep',
+    ).length
+    const upkeepCost =
+      next - UPKEEP_FREE_SEATS - blankets > 0 ? left * creditWorth : 0
+    return SEAT_VALUE[strategy] + slot + fullCouch - upkeepCost
+  }
+
+  /**
    * CPU reads only its own player view and legal actions. It values prestige
    * now against credits it can still turn into prestige before the end.
    */
@@ -938,11 +986,7 @@ export function grandTourRules(catalog: ExpeditionCatalog) {
           )
         }
         case 'expand':
-          return couch.crew.length >= couch.capacity && left >= 3
-            ? strategy === 'crew'
-              ? 2.6
-              : 1.4
-            : -1
+          return expandValue(couch, view, left, creditWorth, strategy)
         case 'rest': {
           const tired = couch.crew.filter((m) => m.fatigue === 2).length
           return (

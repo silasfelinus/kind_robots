@@ -15,6 +15,7 @@ import {
 import {
   STRANDED_PENALTY,
   TOUR_MAX_SEATS,
+  UPKEEP_FREE_SEATS,
   type TourCommand,
   type TourState,
 } from '../gameOfCaptains/multiplayer/expeditionGrandTour'
@@ -96,6 +97,8 @@ const games: Record<string, number> = {}
 const strategyWins: Record<string, number> = {}
 const strategyGames: Record<string, number> = {}
 const capacities: number[] = []
+// Couches the CPU grew past the upkeep-free three seats, and their wins.
+const bigCouch = { games: 0, wins: 0 }
 const dealtPerMatch: number[] = []
 const everDealt = new Set<string>()
 const totals = {
@@ -121,6 +124,10 @@ for (let seed = 1; seed <= 240; seed++) {
     if (result.winners.includes(couch.id))
       strategyWins[strategy] = (strategyWins[strategy] ?? 0) + seats
     capacities.push(couch.capacity)
+    if (couch.capacity > UPKEEP_FREE_SEATS) {
+      bigCouch.games++
+      if (result.winners.includes(couch.id)) bigCouch.wins += seats
+    }
     totals.couches++
     games[couch.captain!] = (games[couch.captain!] ?? 0) + 1
     // Win index: a fair captain scores 1.0 whatever the table size.
@@ -149,7 +156,7 @@ for (const [id, value] of Object.entries(index))
 assert.ok(totals.aliens / totals.couches > 0.3, 'aliens too rare')
 assert.ok(totals.passes / totals.decisions < 0.2, 'too many dead turns')
 assert.ok(totals.aids > 0 && totals.casino > 0 && totals.rescues > 0)
-// No strategy runs away with the game (measured 1.00-1.12).
+// No strategy runs away with the game (measured 1.01-1.08).
 for (const strategy of strategies) {
   const value = (strategyWins[strategy] ?? 0) / strategyGames[strategy]!
   assert.ok(value > 0.7 && value < 1.5, strategy + ' win index ' + value)
@@ -160,6 +167,20 @@ assert.ok(
     capacities.length * 0.1,
   'runaway couch capacity',
 )
+// CPU captains sometimes grow past three seats (measured 44 of 720 couches
+// at four seats, 6.1%), so the fourth seat and its third attachment slot
+// show up in CPU play, but a bigger couch is no runaway (measured win index
+// 0.75 for four-seat couches).
+assert.ok(
+  bigCouch.games >= capacities.length * 0.02,
+  'CPU never grows past three seats: ' + bigCouch.games,
+)
+assert.ok(
+  bigCouch.games < capacities.length * 0.2,
+  'CPU over-expands: ' + bigCouch.games,
+)
+const bigCouchIndex = bigCouch.wins / bigCouch.games
+assert.ok(bigCouchIndex < 1.5, 'big couch win index ' + bigCouchIndex)
 // Variety: every destination card is dealt somewhere, and a match shows a
 // broad slice of the deck rather than the same few cards (measured avg 23).
 const destinations = [
@@ -292,5 +313,12 @@ console.log('Space Couch Grand Tour verified:', {
   ),
   averageDealt: +averageDealt.toFixed(1),
   maxSeats: Math.max(...capacities),
+  seats: Object.fromEntries(
+    [2, 3, 4, 5].map((size) => [
+      size,
+      capacities.filter((seats) => seats === size).length,
+    ]),
+  ),
+  bigCouchIndex: +bigCouchIndex.toFixed(2),
   ...totals,
 })

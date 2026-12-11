@@ -2697,7 +2697,9 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     // Clear the summoned deputies instead of letting them repeatedly shoot
     // into Zuzu's back during the reload window.
     const deputy = this.foes
-      .filter((foe) => foe.kind === 'gunslinger' && Math.abs(foe.x - this.x) < 115)
+      .filter(
+        (foe) => foe.kind === 'gunslinger' && Math.abs(foe.x - this.x) < 115,
+      )
       .sort((a, b) => Math.abs(a.x - this.x) - Math.abs(b.x - this.x))[0]
     if (this.dodgeBolts(frame) || this.hopIncoming(frame)) return frame
     if (deputy) {
@@ -2726,7 +2728,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
     if (
       canShoot &&
       distance <= reach &&
-      (!held.left && !held.right || this.facing === direction)
+      ((!held.left && !held.right) || this.facing === direction)
     )
       frame.pressed.a = true
     return frame

@@ -1,7 +1,11 @@
 import { createError } from 'h3'
 import { GrantSubject } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
-import { visibilityWhere, type MaturityUser } from './contentAccess'
+import {
+  viewerShowsMature,
+  visibilityWhere,
+  type MaturityUser,
+} from './contentAccess'
 import type {
   DailyDreamReference,
   DailyDreamReferenceKind,
@@ -21,6 +25,7 @@ export async function dailyDreamReferenceWhere(
   const packGated = ['character', 'reward', 'dream', 'vibe', 'location'].includes(
     kind,
   )
+  const includeMature = scope.isMature && viewerShowsMature(scope.user)
   const visibility = await visibilityWhere(
     scope.user,
     {
@@ -30,13 +35,13 @@ export async function dailyDreamReferenceWhere(
       ...(kind === 'project' ? { grantSubject: GrantSubject.PROJECT } : {}),
     },
     scope.isAdmin,
-    scope.isMature,
+    includeMature,
   )
   return {
     ...visibility,
     isActive: true,
     ...(scope.isPublic ? { isPublic: true } : {}),
-    ...(scope.isMature ? {} : { isMature: false }),
+    ...(includeMature ? {} : { isMature: false }),
   }
 }
 

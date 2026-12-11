@@ -132,11 +132,20 @@
           <art-facet-selector
             v-model="sharedFacetIds"
             label="Shared Facets"
+            :public-only="visibility === 'public'"
+            :allow-mature="mature"
+            :owner-only-private="true"
+            :allow-artwork-request="false"
             compact
           />
-          <p v-if="sharedReferences.length" class="text-sm opacity-70">
-            {{ sharedReferences.length }} saved shared catalog references.
-          </p>
+          <daily-dream-reference-picker
+            v-model="sharedReferences"
+            :is-public="visibility === 'public'"
+            :is-mature="mature"
+            :disabled="busy"
+            :remaining="remainingReferences"
+            label="Shared resources"
+          />
           <div class="flex flex-wrap gap-2" aria-label="Add output resources">
             <button
               v-for="kind in resourceKinds"
@@ -155,9 +164,9 @@
             <article
               v-for="output in outputs"
               :key="output.key"
-              class="overflow-hidden rounded-xl border border-base-300 bg-base-200"
+              class="min-w-0 rounded-xl border border-base-300 bg-base-200"
             >
-              <div class="relative h-32 overflow-hidden bg-neutral">
+              <div class="relative h-32 overflow-hidden rounded-t-xl bg-neutral">
                 <img
                   v-if="!heroFailed"
                   :src="heroArt"
@@ -195,11 +204,27 @@
                 <art-facet-selector
                   v-model="output.facetIds"
                   :label="output.kind + ' Facets'"
+                  :public-only="visibility === 'public'"
+                  :allow-mature="mature"
+                  :owner-only-private="true"
+                  :allow-artwork-request="false"
                   compact
                 />
-                <p v-if="output.references?.length" class="text-sm opacity-70">
-                  {{ output.references.length }} saved catalog references.
-                </p>
+                <div class="mt-2 rounded-lg bg-base-100 p-2">
+                  <p class="text-xs font-semibold">Effective direction</p>
+                  <p class="text-xs opacity-75">
+                    {{ effectiveFacetSummary(output) }}
+                  </p>
+                </div>
+                <daily-dream-reference-picker
+                  :model-value="output.references ?? []"
+                  :is-public="visibility === 'public'"
+                  :is-mature="mature"
+                  :disabled="busy"
+                  :remaining="remainingReferences"
+                  :label="output.kind + ' resources'"
+                  @update:model-value="output.references = $event"
+                />
               </div>
             </article>
           </div>
@@ -258,6 +283,9 @@
                   : 'Direct creation'
               }}
               · {{ outputs.length }} resources
+              · {{ DAILY_DREAM_MAX_TOTAL_REFERENCES - remainingReferences }}/{{
+                DAILY_DREAM_MAX_TOTAL_REFERENCES
+              }} references
             </span>
             <div class="flex flex-wrap gap-2">
               <button
@@ -464,13 +492,16 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
 import { useUserStore } from '@/stores/userStore'
+import { useFacetCatalogStore } from '@/stores/facetCatalogStore'
 import {
   useDailyDreamRequestStore,
   type DailyDreamDraft,
 } from '@/stores/dailyDreamRequestStore'
 import {
   DAILY_DREAM_MAX_OUTPUTS,
+  DAILY_DREAM_MAX_TOTAL_REFERENCES,
   DAILY_DREAM_OUTPUT_KINDS,
+  effectiveDailyDreamFacetIds,
   type DailyDreamOutputInput,
   type DailyDreamOutputKind,
   type DailyDreamReference,
@@ -482,6 +513,7 @@ type View =
 const archive = useDailyDreamArchiveStore()
 const requests = useDailyDreamRequestStore()
 const userStore = useUserStore()
+const facetCatalog = useFacetCatalogStore()
 const canCreate = computed(
   () => userStore.isLoggedIn && (userStore.isFamily || userStore.isAdmin),
 )
@@ -556,6 +588,41 @@ const artModes = [
     hint: 'Combine resources in new settings',
   },
 ]
+const remainingReferences = computed(() =>
+  Math.max(
+    0,
+    DAILY_DREAM_MAX_TOTAL_REFERENCES -
+      sharedReferences.value.length -
+      outputs.value.reduce(
+        (sum, output) => sum + (output.references?.length ?? 0),
+        0,
+      ),
+  ),
+)
+
+function effectiveFacetSummary(output: DailyDreamOutputInput): string {
+  const ids = effectiveDailyDreamFacetIds(sharedFacetIds.value, output.facetIds)
+  if (!ids.length) return 'No Facets selected.'
+  const eligible = new Map(
+    facetCatalog.entries
+      .filter(
+        (facet) =>
+          facet.isActive &&
+          (facet.isPublic ||
+            (visibility.value !== 'public' &&
+              facet.userId === userStore.userId)) &&
+          (!facet.isMature || (mature.value && userStore.showMature)),
+      )
+      .map((facet) => [facet.id, facet.title]),
+  )
+  const labels = ids.map((id) => eligible.get(id)).filter(Boolean)
+  const unavailable = ids.length - labels.length
+  return [
+    ...labels,
+    ...(unavailable ? [unavailable + ' unavailable or loading'] : []),
+  ].join(' · ')
+}
+
 const artMode = ref(artModes[0]!.label)
 const artDirection = ref('')
 const artCount = ref(10)

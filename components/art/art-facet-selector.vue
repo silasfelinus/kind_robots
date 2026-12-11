@@ -114,7 +114,7 @@
               </span>
             </button>
             <button
-              v-if="!facetArtwork(facet)"
+              v-if="allowArtworkRequest && !facetArtwork(facet)"
               type="button"
               class="kr-btn-ghost-xs"
               :disabled="artRequests.requesting[facet.id]"
@@ -175,12 +175,20 @@ const props = withDefaults(
     compact?: boolean
     taxonomies?: FacetTaxonomy[] | null
     placement?: 'up' | 'down'
+    publicOnly?: boolean
+    allowMature?: boolean
+    ownerOnlyPrivate?: boolean
+    allowArtworkRequest?: boolean
   }>(),
   {
     label: 'Creative Facets',
     compact: false,
     taxonomies: null,
     placement: 'down',
+    publicOnly: false,
+    allowMature: true,
+    ownerOnlyPrivate: false,
+    allowArtworkRequest: true,
   },
 )
 
@@ -199,7 +207,17 @@ const open = ref(false)
 const requestMessage = ref('')
 const requestMessageClass = ref('text-success')
 const selectedSet = computed(() => new Set(props.modelValue))
-const showMature = computed(() => userStore.showMature)
+const showMature = computed(() => userStore.showMature && props.allowMature)
+function eligibleForDraft(facet: FacetCatalogEntry): boolean {
+  if (!facet.isActive || (facet.isMature && !showMature.value)) return false
+  if (props.publicOnly && !facet.isPublic) return false
+  if (
+    props.ownerOnlyPrivate &&
+    !facet.isPublic &&
+    facet.userId !== userStore.userId
+  ) return false
+  return true
+}
 const allowedTaxonomies = computed(() =>
   props.taxonomies?.length ? new Set(props.taxonomies) : null,
 )
@@ -208,7 +226,10 @@ const selectedFacets = computed(() => {
   const byId = new Map(catalog.entries.map((entry) => [entry.id, entry]))
   return props.modelValue
     .map((id) => byId.get(id))
-    .filter((entry): entry is FacetCatalogEntry => Boolean(entry))
+    .filter(
+      (entry): entry is FacetCatalogEntry =>
+        Boolean(entry && eligibleForDraft(entry)),
+    )
 })
 
 // Turning mature content off must also drop mature Facets already staged --
@@ -227,7 +248,7 @@ const activeSearch = computed(() => normalizeFacetLookupKey(search.value))
 const matches = computed(() => {
   const needle = activeSearch.value
   return catalog.entries.filter((facet) => {
-    if (!facet.isActive) return false
+    if (!eligibleForDraft(facet)) return false
     // The account-level maturity choice governs Facets the same way it governs
     // checkpoints and LoRAs. The catalog is fetched complete and SHARED with
     // character/reward/scenario builders, so the gate is applied here rather
@@ -294,6 +315,8 @@ function emitValue(ids: number[]): void {
 }
 
 function addFacet(id: number): void {
+  const entry = catalog.entries.find((facet) => facet.id === id)
+  if (!entry || !eligibleForDraft(entry)) return
   emitValue([...props.modelValue, id])
   search.value = ''
   open.value = false
@@ -304,6 +327,7 @@ function removeFacet(id: number): void {
 }
 
 async function requestArtwork(facet: FacetCatalogEntry): Promise<void> {
+  if (!props.allowArtworkRequest || !eligibleForDraft(facet)) return
   const path = await artRequests.requestPrimaryArtwork(facet)
   requestMessageClass.value = path ? 'text-success' : 'text-error'
   requestMessage.value = path

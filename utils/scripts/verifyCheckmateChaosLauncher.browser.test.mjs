@@ -871,6 +871,26 @@ try {
           )
         )
       })
+      const rook = page
+        .locator('.chaos-board button[aria-label$=" r"] span')
+        .first()
+      await rook.waitFor()
+      assert.equal(
+        await rook.evaluate(async (el) => {
+          const source = el.style.backgroundImage.match(
+            /^url\(["']?(data:image\/webp;base64,[A-Za-z0-9+/=]+)["']?\)$/,
+          )?.[1]
+          if (!source || el.style.backgroundSize !== '100% 100%') return false
+          const image = new Image()
+          image.src = source
+          await image.decode()
+          return image.naturalWidth === 256 && image.naturalHeight === 512
+        }),
+        true,
+      )
+      await page.screenshot({
+        path: path.join(out, width + 'x' + height + '-ashen-rook.png'),
+      })
       await back()
       await button('Settings').click()
       await page.getByLabel('Piece style').selectOption('classic')

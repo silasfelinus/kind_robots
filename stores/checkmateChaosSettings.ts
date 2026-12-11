@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch, type CSSProperties } from 'vue'
-import { atlasPosition, paintedSkinArt } from '~/utils/checkmateChaos/skinArt'
+import {
+  atlasPosition,
+  paintedPieceOverride,
+  paintedSkinArt,
+} from '~/utils/checkmateChaos/skinArt'
 import { decodeChaosImage } from '~/utils/checkmateChaos/mediaAudit'
 import { useUserStore } from '~/stores/userStore'
 import {
@@ -57,14 +61,15 @@ export const useCheckmateChaosSettingsStore = defineStore(
     function pieceArt(value: string): CSSProperties | undefined {
       const position = atlasPosition(value)
       if (!position || !readyAtlas.value) return undefined
+      const override = paintedPieceOverride(preferences.value.board, value)
       const size = preferences.value.largePieces ? '100%' : '88%'
       return {
         display: 'block',
         width: size,
         height: size,
-        backgroundImage: `url("${readyAtlas.value}")`,
-        backgroundSize: '600% 200%',
-        backgroundPosition: position,
+        backgroundImage: `url("${override ?? readyAtlas.value}")`,
+        backgroundSize: override ? '100% 100%' : '600% 200%',
+        backgroundPosition: override ? 'center' : position,
         backgroundRepeat: 'no-repeat',
         color: 'transparent',
         textShadow: 'none',

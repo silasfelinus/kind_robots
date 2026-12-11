@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   atlasPosition,
+  paintedPieceOverride,
   paintedSkinArt,
   CHAOS_REUSED_ART_PATHS,
 } from '../checkmateChaos/skinArt'
@@ -357,3 +358,10 @@ assert.equal(atlasPosition('p'), '100% 100%')
 assert.equal(atlasPosition('N'), '80% 0%')
 assert.equal(atlasPosition('q'), '20% 100%')
 assert.equal(atlasPosition('.'), undefined)
+assert.match(paintedPieceOverride('ashen', 'r')!, /^data:image\/webp;base64,/)
+for (const piece of 'KQRBNPkqbnp') {
+  assert.equal(paintedPieceOverride('ashen', piece), undefined)
+}
+for (const skin of ['sugarbomb', 'jackpot', 'contrast'] as const) {
+  assert.equal(paintedPieceOverride(skin, 'r'), undefined)
+}

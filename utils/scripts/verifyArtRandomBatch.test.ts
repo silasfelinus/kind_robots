@@ -19,6 +19,7 @@ import {
   ART_RANDOM_OBJECT_OPTIONS,
   compactRandomArtPrompt,
   parseFixedArtObjectKey,
+  fixedArtObjectKey,
 } from '../artRandomOptions'
 import {
   randomBatchBasePrompt,
@@ -257,6 +258,8 @@ assert.deepEqual(
   ],
 )
 
+assert.equal(fixedArtObjectKey('character', 123), 'object:character:123')
+assert.throws(() => fixedArtObjectKey('character', 0))
 assert.deepEqual(parseFixedArtObjectKey('object:character:123'), {
   type: 'character',
   id: 123,
@@ -408,7 +411,7 @@ assert.ok(poolSource.includes('isMature: row.isMature'))
 assert.ok(poolSource.includes('isMature: facet.isMature'))
 assert.ok(poolSource.includes('facet.compactArtPrompt'))
 assert.ok(poolSource.includes('loadObjectPool(fixed.type, options, fixed.id)'))
-assert.ok(poolSource.includes('id: fixedId, isPublic: true, isMature: false'))
+assert.ok(poolSource.includes('id: fixedId, ...PUBLIC_FIXED_ART_REFERENCE_WHERE'))
 assert.ok(poolSource.includes('Selected catalog reference is unavailable.'))
 assert.equal(poolSource.split('...fixedFilter, isActive: true').length - 1, 6)
 assert.ok(
@@ -431,5 +434,28 @@ const formattedRandomOptions = await format(
 console.log('PRETTIER_ART_RANDOM_OPTIONS_START')
 console.log(formattedRandomOptions)
 console.log('PRETTIER_ART_RANDOM_OPTIONS_END')
+
+const fixedPicker = readFileSync(
+  'components/art/art-fixed-reference-picker.vue',
+  'utf8',
+)
+const fixedCatalog = readFileSync('server/utils/artFixedReferences.ts', 'utf8')
+const fixedRoute = readFileSync(
+  'server/api/art/fixed-references.get.ts',
+  'utf8',
+)
+assert.ok(randomizerUi.includes('<art-fixed-reference-picker'))
+assert.ok(randomizerUi.includes('@select="insertPlaceholder"'))
+assert.ok(fixedPicker.includes('useArtFixedReferenceStore'))
+assert.ok(fixedPicker.includes('fixedArtObjectKey(item.type, item.id)'))
+assert.ok(fixedPicker.includes('nextAfter !== null'))
+assert.ok(fixedCatalog.includes('isPublic: true'))
+assert.ok(fixedCatalog.includes('isMature: false'))
+assert.ok(fixedCatalog.includes('isActive: true'))
+assert.ok(fixedCatalog.includes('image.isPublic !== true'))
+assert.ok(fixedCatalog.includes('image.isMature !== false'))
+assert.ok(!fixedCatalog.includes('artPrompt: true'))
+assert.ok(fixedRoute.includes('getOptionalApiUser(event)'))
+assert.ok(fixedRoute.includes('private, no-store'))
 
 console.log('Randomized art batch contract verified.')

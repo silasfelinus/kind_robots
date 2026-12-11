@@ -208,12 +208,12 @@ assert.deepEqual(verified.milestones, ['run:' + world.id, 'run-route:' + route])
 assert.equal(verified.wins.length, 3)
 assert.ok(verified.wins.every((win) => win.metric === 'run-battle-won'))
 assert.equal(new Set(verified.wins.map((win) => win.id)).size, 3)
-// Some worlds win every battle on the opening ply, and some CPU replies are
-// forced, so the winning journal may hold no forgeable CPU reply. Then try
-// non-winning opening moves until the CPU has a real choice to forge.
+// The winning route can contain only immediate mates or forced replies.
+// Find a legal CPU choice from any battle in this journal. If every battle
+// lacks one, use the independently tested Ashen Checkmate bold route as a
+// deterministic forgery witness; never skip the rejection assertion.
 type Prefix = SoloRun['commands']
-const cpuChoices = (prefix: Prefix) => {
-  const state = replaySoloRun(config, prefix)
+const cpuChoices = (state: SoloRun) => {
   if (
     state.stage !== 'battle' ||
     !state.match ||
@@ -228,43 +228,76 @@ const cpuChoices = (prefix: Prefix) => {
     ),
   ]
 }
-const candidates: Prefix[] = run.commands
-  .map((command, index) =>
-    command.kind === 'turn' ? run.commands.slice(0, index) : null,
+function findCpuWitness(state: SoloRun): SoloRun | null {
+  if (cpuChoices(state).length > 1) return state
+  if (
+    state.stage !== 'battle' ||
+    !state.match ||
+    state.match.result ||
+    state.match.board.position.t !== 1
   )
-  .filter((prefix) => prefix !== null)
-const firstTurn = run.commands.findIndex((command) => command.kind === 'turn')
-assert.ok(firstTurn >= 0, 'journal contains a battle turn')
-const opening = run.commands.slice(0, firstTurn)
-const start = replaySoloRun(config, opening)
-for (const turn of legalVariantTurns(
-  start.match!.board,
-  constructedView(start.match!, 1).hand,
-)) {
-  try {
-    applySoloRunCommand(start, { kind: 'turn', turn })
-    candidates.push([...opening, { kind: 'turn', turn }])
-  } catch {
-    // Illegal under card rules; not a usable opening.
+    return null
+  for (const turn of legalVariantTurns(
+    state.match.board,
+    constructedView(state.match, 1).hand,
+  )) {
+    try {
+      const next = applySoloRunCommand(state, { kind: 'turn', turn })
+      if (cpuChoices(next).length > 1) return next
+    } catch {
+      // Illegal under card rules; not a usable opening.
+    }
+  }
+  return null
+}
+const prefixes: Prefix[] = run.commands.map((_, index) =>
+  run.commands.slice(0, index),
+)
+let before: SoloRun | null = null
+for (const prefix of prefixes) {
+  before = findCpuWitness(replaySoloRun(config, prefix))
+  if (before) break
+}
+if (!before) {
+  let witness = startSoloRun({ ...config, worldId: 'ashen-checkmate' })
+  while (witness.stage === 'battle' || witness.stage === 'reward') {
+    if (witness.stage === 'battle') {
+      before = findCpuWitness(witness)
+      if (before) break
+      witness = play(witness)
+      continue
+    }
+    let rewarded = false
+    for (const cardId of runRewardOptions(witness)) {
+      try {
+        witness = applySoloRunCommand(witness, { kind: 'add', cardId })
+        rewarded = true
+        break
+      } catch {
+        /* A reward may only be legal as an upgrade. */
+      }
+    }
+    if (!rewarded)
+      witness = applySoloRunCommand(witness, { kind: 'skip-reward' })
+    if (witness.round === 0)
+      witness = applySoloRunCommand(witness, { kind: 'route', route: 'bold' })
   }
 }
-const cpuPrefix = candidates.find((prefix) => cpuChoices(prefix).length > 1)
-assert.ok(cpuPrefix, 'a position with a CPU choice exists')
-const before = replaySoloRun(config, cpuPrefix)
+assert.ok(before, 'a legal position with a CPU choice exists')
 const expected = chooseConstructedCpuTurn(
   constructedView(before.match!, -1),
   runDifficulty(before),
 )
 assert.ok(expected, 'the CPU has a reply')
-const honest = JSON.parse(encodeRunSave(run))
-honest.commands = [...cpuPrefix, { kind: 'turn', turn: expected }]
+const honest = JSON.parse(encodeRunSave(before))
+honest.commands = [...before.commands, { kind: 'turn', turn: expected }]
 assert.doesNotThrow(() => verifyRunJournal(JSON.stringify(honest)))
-const forged = cpuChoices(cpuPrefix).find(
+const forged = cpuChoices(before).find(
   (turn) => JSON.stringify(turn) !== JSON.stringify(expected),
 )
 assert.ok(forged, 'an alternative CPU turn exists')
-const tampered = JSON.parse(encodeRunSave(run))
-tampered.commands = [...cpuPrefix, { kind: 'turn', turn: forged }]
+const tampered = JSON.parse(encodeRunSave(before))
+tampered.commands = [...before.commands, { kind: 'turn', turn: forged }]
 assert.throws(
   () => verifyRunJournal(JSON.stringify(tampered)),
   /does not match the CPU/,

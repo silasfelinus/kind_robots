@@ -79,7 +79,8 @@ jobs:
 
       # The Nuxt build holds client, server and Nitro output in one process and
       # never releases it: measured 2026-11-29, it climbs to about 13 GB RSS
-      # under the Dockerfile's 12 GB heap cap. The runner has 16 GB for that
+      # under what was then a 12 GB heap cap (16 GB since 2026-12-11, when the
+      # build reached 12 GB). The runner has 16 GB for that
       # plus Docker, BuildKit and itself, so runs 6574-6577 on main died of
       # "JavaScript heap out of memory" near 10 GB, below the cap, and production
       # stopped updating. Swap gives the last few GB somewhere to go; the heap

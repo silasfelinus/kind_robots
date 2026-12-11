@@ -73,4 +73,8 @@ for (const [key, keeper] of keepers) {
     )
   }
 }
-assert.deepEqual(failures, [], 'Every approved keeper must be installed and served')
+assert.deepEqual(
+  failures,
+  [],
+  'Every approved keeper must be installed and served',
+)

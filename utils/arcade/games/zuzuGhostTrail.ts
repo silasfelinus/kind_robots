@@ -2771,8 +2771,7 @@ class ZuzuGhostTrail implements ArcadeGameInstance {
       !!deputy ||
       (boss.mode !== 'cover' &&
         (!lowLane ||
-          (boss.mode !== 'volley' &&
-            (boss.mode !== 'aim' || boss.timer > 20))))
+          (boss.mode !== 'volley' && (boss.mode !== 'aim' || boss.timer > 20))))
     if (
       exposed &&
       this.throwCooldown === 0 &&

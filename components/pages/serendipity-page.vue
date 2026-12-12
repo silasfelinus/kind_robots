@@ -16,7 +16,9 @@
         :title="microphoneLabel"
         :aria-label="microphoneLabel"
         :aria-pressed="listener.state === 'listening'"
-        :disabled="microphoneBusy || (!voice.connected && listener.state === 'off')"
+        :disabled="
+          microphoneBusy || (!voice.connected && listener.state === 'off')
+        "
         data-testid="serendipity-header-mic"
         @click="toggleMicrophone"
       >

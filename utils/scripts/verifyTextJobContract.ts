@@ -592,18 +592,20 @@ const comfyJob = {
 }
 const installed = [comfyJob.model]
 const comfy = buildComfyTextJobRequest(comfyJob, installed)
+const { '1': start, '2': history, '3': generate, '5': result } = comfy.body.prompt
+assert.ok(start && history && generate && result, 'expected Comfy workflow nodes')
 assert.equal(comfy.path, '/prompt')
-assert.equal(comfy.body.prompt['1'].inputs.host, '127.0.0.1')
-assert.equal(comfy.body.prompt['1'].inputs.port, 8191)
-assert.equal(comfy.body.prompt['3'].inputs.temperature, 0)
-assert.equal(comfy.body.prompt['3'].inputs.release_after_generation, true)
-assert.deepEqual(comfy.body.prompt['3'].inputs.structured_output, ['4', 0])
+assert.equal(start.inputs.host, '127.0.0.1')
+assert.equal(start.inputs.port, 8191)
+assert.equal(generate.inputs.temperature, 0)
+assert.equal(generate.inputs.release_after_generation, true)
+assert.deepEqual(generate.inputs.structured_output, ['4', 0])
 assert.deepEqual(
-  JSON.parse(String(comfy.body.prompt['2'].inputs.messages_json)),
+  JSON.parse(String(history.inputs.messages_json)),
   { schema_version: 1, messages: basic.request.messages.slice(0, -1) },
 )
-assert.equal(comfy.body.prompt['3'].inputs.prompt, 'Name a robot.')
-assert.equal(comfy.body.prompt['5'].inputs.plaintext, false)
+assert.equal(generate.inputs.prompt, 'Name a robot.')
+assert.equal(result.inputs.plaintext, false)
 assert.equal(
   '4' in
     buildComfyTextJobRequest(

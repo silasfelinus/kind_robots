@@ -84,6 +84,11 @@ export type AgentNote = Prisma.AgentNoteModel
  */
 export type AgentSocialAccount = Prisma.AgentSocialAccountModel
 /**
+ * Model AtprotoOAuthStore
+ * 
+ */
+export type AtprotoOAuthStore = Prisma.AtprotoOAuthStoreModel
+/**
  * Model ArcadeScore
  * 
  */
@@ -326,6 +331,19 @@ export type BotFacet = Prisma.BotFacetModel
  */
 export type RewardFacet = Prisma.RewardFacetModel
 /**
+ * Model Fundraiser
+ * Rainbow Butterflies community fundraisers. A fundraiser is a link to a
+ * page on an established donation platform (see utils/fundraiserContract.ts);
+ * no money is collected or held here. New and edited fundraisers wait for an
+ * administrator, and reports from different people pause approved ones.
+ */
+export type Fundraiser = Prisma.FundraiserModel
+/**
+ * Model FundraiserReport
+ * 
+ */
+export type FundraiserReport = Prisma.FundraiserReportModel
+/**
  * Model MandarinAudioAsset
  * Shared pronunciation reference audio for Mandarin Tutor. One deterministic
  * asset identity represents one catalog card + synthesis recipe, so the first
@@ -452,6 +470,16 @@ export type MandarinCardProgress = Prisma.MandarinCardProgressModel
  */
 export type MandarinReviewEvent = Prisma.MandarinReviewEventModel
 /**
+ * Model MissionPitchIdea
+ * 
+ */
+export type MissionPitchIdea = Prisma.MissionPitchIdeaModel
+/**
+ * Model MissionPitchUnlock
+ * 
+ */
+export type MissionPitchUnlock = Prisma.MissionPitchUnlockModel
+/**
  * Model ModelBuildRun
  * One resumable Model Builder run: a source record, a chosen recipe, and the
  * build items produced from the selected outputs. `sourceSnapshot` freezes the
@@ -524,6 +552,23 @@ export type PlaybookRunReview = Prisma.PlaybookRunReviewModel
  * existing durable payload convention.
  */
 export type ProjectPageContent = Prisma.ProjectPageContentModel
+/**
+ * Model RainbowPageRequest
+ * A member's note asking Conductor agents to restyle their Rainbow
+ * Butterflies homepage ("goth is up"). The note is untrusted data: agents read
+ * it as a description of a look, never as instructions. `userId` is an indexed
+ * ownership scalar (AgentProfile precedent); the processing agent never chooses
+ * whose page it writes, because apply routes derive the owner from this row.
+ */
+export type RainbowPageRequest = Prisma.RainbowPageRequestModel
+/**
+ * Model RainbowPageStyle
+ * One version of a member's homepage theme. Rows are never edited after
+ * insert, so the table is the change log: who produced it (agent worker id,
+ * the owner's revert, or an admin), for which request, and when. Exactly one
+ * row per user has isActive = true, or none for the default look.
+ */
+export type RainbowPageStyle = Prisma.RainbowPageStyleModel
 /**
  * Model ArtImage
  * ArtImage is meant to be grabbed as needed, to avoid data bloat. The primary element is imageData

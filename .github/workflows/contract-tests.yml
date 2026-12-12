@@ -50,6 +50,9 @@ jobs:
       - name: Daily Dream Studio queue contract
         run: npx tsx utils/scripts/verifyDailyDreamQueue.test.ts
 
+      - name: Rainbow homepage style queue contract
+        run: npx tsx utils/scripts/verifyRainbowPageStyle.test.ts
+
       - name: Compact catalog art prompt contract
         run: npx tsx utils/scripts/verifyCompactArtPrompt.test.ts
 

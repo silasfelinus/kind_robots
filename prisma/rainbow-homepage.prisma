@@ -1,0 +1,50 @@
+/// A member's note asking Conductor agents to restyle their Rainbow
+/// Butterflies homepage ("goth is up"). The note is untrusted data: agents read
+/// it as a description of a look, never as instructions. `userId` is an indexed
+/// ownership scalar (AgentProfile precedent); the processing agent never chooses
+/// whose page it writes, because apply routes derive the owner from this row.
+model RainbowPageRequest {
+  id             Int       @id @default(autoincrement())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+  userId         Int
+  note           String    @db.VarChar(600)
+  /// PENDING, CLAIMED, APPLIED, REJECTED, CANCELLED
+  status         String    @default("PENDING") @db.VarChar(16)
+  flagged        String?   @db.VarChar(200)
+  attempts       Int       @default(0)
+  leaseToken     String?   @unique @db.VarChar(64)
+  leaseOwner     String?   @db.VarChar(80)
+  leaseExpiresAt DateTime?
+  processedAt    DateTime?
+  processedBy    String?   @db.VarChar(80)
+  resultStyleId  Int?
+  agentSummary   String?   @db.VarChar(400)
+  rejectReason   String?   @db.VarChar(300)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+/// One version of a member's homepage theme. Rows are never edited after
+/// insert, so the table is the change log: who produced it (agent worker id,
+/// the owner's revert, or an admin), for which request, and when. Exactly one
+/// row per user has isActive = true, or none for the default look.
+model RainbowPageStyle {
+  id             Int      @id @default(autoincrement())
+  createdAt      DateTime @default(now())
+  userId         Int
+  theme          Json
+  isActive       Boolean  @default(false)
+  /// AGENT, OWNER_REVERT, ADMIN
+  source         String   @db.VarChar(16)
+  sourceId       String?  @db.VarChar(80)
+  requestId      Int?
+  revertedFromId Int?
+  bannerPrompt   String?  @db.VarChar(600)
+  bannerArtJobId Int?
+
+  @@index([userId, isActive])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}

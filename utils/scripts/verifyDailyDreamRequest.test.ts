@@ -188,3 +188,23 @@ assert.throws(() =>
     'shared:location:random': 0,
   }),
 )
+
+const studioPage = readFileSync('content/daily-dream-studio.md', 'utf8')
+const studioTab = readFileSync(
+  'content/channels/projects/daily-dream-studio.md',
+  'utf8',
+)
+const directory = readFileSync(
+  'components/home/home-visitor-directory.vue',
+  'utf8',
+)
+assert.match(studioPage, /^title: Dream Studio$/m)
+assert.match(studioTab, /^label: Dream Studio$/m)
+assert.match(studioTab, /^title: Dream Studio$/m)
+assert.match(studioTab, /^route: \/daily-dream-studio$/m)
+assert.match(studioTab, /^tabKey: daily-dream-studio$/m)
+assert.match(directory, /title: 'Dream Studio'/)
+assert.ok(!studio.includes('Daily Dream Studio'))
+assert.ok(studio.includes('draft.schedule.etaDay'))
+assert.ok(studio.includes('draft.schedule.providerState.replaceAll'))
+assert.match(studio, /watch\(\s*canCreate,/)

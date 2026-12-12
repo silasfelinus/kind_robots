@@ -56,6 +56,7 @@ export const ModelName = {
   AgentCheckIn: 'AgentCheckIn',
   AgentNote: 'AgentNote',
   AgentSocialAccount: 'AgentSocialAccount',
+  AtprotoOAuthStore: 'AtprotoOAuthStore',
   ArcadeScore: 'ArcadeScore',
   ArcadeReview: 'ArcadeReview',
   ArcadeGuestRating: 'ArcadeGuestRating',
@@ -87,6 +88,8 @@ export const ModelName = {
   CharacterFacet: 'CharacterFacet',
   BotFacet: 'BotFacet',
   RewardFacet: 'RewardFacet',
+  Fundraiser: 'Fundraiser',
+  FundraiserReport: 'FundraiserReport',
   MandarinAudioAsset: 'MandarinAudioAsset',
   MandarinCatalogOverride: 'MandarinCatalogOverride',
   MandarinCatalogChange: 'MandarinCatalogChange',
@@ -98,6 +101,8 @@ export const ModelName = {
   MandarinArtJobLink: 'MandarinArtJobLink',
   MandarinCardProgress: 'MandarinCardProgress',
   MandarinReviewEvent: 'MandarinReviewEvent',
+  MissionPitchIdea: 'MissionPitchIdea',
+  MissionPitchUnlock: 'MissionPitchUnlock',
   ModelBuildRun: 'ModelBuildRun',
   ModelBuildItem: 'ModelBuildItem',
   ModelBuildArtifact: 'ModelBuildArtifact',
@@ -107,6 +112,8 @@ export const ModelName = {
   PlaybookNote: 'PlaybookNote',
   PlaybookRunReview: 'PlaybookRunReview',
   ProjectPageContent: 'ProjectPageContent',
+  RainbowPageRequest: 'RainbowPageRequest',
+  RainbowPageStyle: 'RainbowPageStyle',
   ArtImage: 'ArtImage',
   ArtCollection: 'ArtCollection',
   Bot: 'Bot',
@@ -313,6 +320,18 @@ export const AgentSocialAccountScalarFieldEnum = {
 } as const
 
 export type AgentSocialAccountScalarFieldEnum = (typeof AgentSocialAccountScalarFieldEnum)[keyof typeof AgentSocialAccountScalarFieldEnum]
+
+
+export const AtprotoOAuthStoreScalarFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  encryptedValue: 'encryptedValue',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AtprotoOAuthStoreScalarFieldEnum = (typeof AtprotoOAuthStoreScalarFieldEnum)[keyof typeof AtprotoOAuthStoreScalarFieldEnum]
 
 
 export const ArcadeScoreScalarFieldEnum = {
@@ -836,6 +855,44 @@ export const RewardFacetScalarFieldEnum = {
 export type RewardFacetScalarFieldEnum = (typeof RewardFacetScalarFieldEnum)[keyof typeof RewardFacetScalarFieldEnum]
 
 
+export const FundraiserScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  status: 'status',
+  title: 'title',
+  summary: 'summary',
+  story: 'story',
+  cause: 'cause',
+  beneficiary: 'beneficiary',
+  relation: 'relation',
+  donationUrl: 'donationUrl',
+  platform: 'platform',
+  submittedAt: 'submittedAt',
+  approvedAt: 'approvedAt',
+  reviewedAt: 'reviewedAt',
+  reviewedById: 'reviewedById',
+  reviewNote: 'reviewNote',
+  hiddenAt: 'hiddenAt'
+} as const
+
+export type FundraiserScalarFieldEnum = (typeof FundraiserScalarFieldEnum)[keyof typeof FundraiserScalarFieldEnum]
+
+
+export const FundraiserReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  fundraiserId: 'fundraiserId',
+  reporterUserId: 'reporterUserId',
+  reason: 'reason',
+  details: 'details',
+  resolvedAt: 'resolvedAt'
+} as const
+
+export type FundraiserReportScalarFieldEnum = (typeof FundraiserReportScalarFieldEnum)[keyof typeof FundraiserReportScalarFieldEnum]
+
+
 export const MandarinAudioAssetScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -1013,6 +1070,27 @@ export const MandarinReviewEventScalarFieldEnum = {
 export type MandarinReviewEventScalarFieldEnum = (typeof MandarinReviewEventScalarFieldEnum)[keyof typeof MandarinReviewEventScalarFieldEnum]
 
 
+export const MissionPitchIdeaScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  text: 'text',
+  status: 'status',
+  matchedKind: 'matchedKind',
+  matchedSlug: 'matchedSlug'
+} as const
+
+export type MissionPitchIdeaScalarFieldEnum = (typeof MissionPitchIdeaScalarFieldEnum)[keyof typeof MissionPitchIdeaScalarFieldEnum]
+
+
+export const MissionPitchUnlockScalarFieldEnum = {
+  slug: 'slug',
+  unlockedAt: 'unlockedAt',
+  suggestionCount: 'suggestionCount'
+} as const
+
+export type MissionPitchUnlockScalarFieldEnum = (typeof MissionPitchUnlockScalarFieldEnum)[keyof typeof MissionPitchUnlockScalarFieldEnum]
+
+
 export const ModelBuildRunScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -1171,6 +1249,45 @@ export const ProjectPageContentScalarFieldEnum = {
 } as const
 
 export type ProjectPageContentScalarFieldEnum = (typeof ProjectPageContentScalarFieldEnum)[keyof typeof ProjectPageContentScalarFieldEnum]
+
+
+export const RainbowPageRequestScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  note: 'note',
+  status: 'status',
+  flagged: 'flagged',
+  attempts: 'attempts',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  leaseExpiresAt: 'leaseExpiresAt',
+  processedAt: 'processedAt',
+  processedBy: 'processedBy',
+  resultStyleId: 'resultStyleId',
+  agentSummary: 'agentSummary',
+  rejectReason: 'rejectReason'
+} as const
+
+export type RainbowPageRequestScalarFieldEnum = (typeof RainbowPageRequestScalarFieldEnum)[keyof typeof RainbowPageRequestScalarFieldEnum]
+
+
+export const RainbowPageStyleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  theme: 'theme',
+  isActive: 'isActive',
+  source: 'source',
+  sourceId: 'sourceId',
+  requestId: 'requestId',
+  revertedFromId: 'revertedFromId',
+  bannerPrompt: 'bannerPrompt',
+  bannerArtJobId: 'bannerArtJobId'
+} as const
+
+export type RainbowPageStyleScalarFieldEnum = (typeof RainbowPageStyleScalarFieldEnum)[keyof typeof RainbowPageStyleScalarFieldEnum]
 
 
 export const ArtImageScalarFieldEnum = {
@@ -3554,6 +3671,15 @@ export const AgentSocialAccountOrderByRelevanceFieldEnum = {
 export type AgentSocialAccountOrderByRelevanceFieldEnum = (typeof AgentSocialAccountOrderByRelevanceFieldEnum)[keyof typeof AgentSocialAccountOrderByRelevanceFieldEnum]
 
 
+export const AtprotoOAuthStoreOrderByRelevanceFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  encryptedValue: 'encryptedValue'
+} as const
+
+export type AtprotoOAuthStoreOrderByRelevanceFieldEnum = (typeof AtprotoOAuthStoreOrderByRelevanceFieldEnum)[keyof typeof AtprotoOAuthStoreOrderByRelevanceFieldEnum]
+
+
 export const ArcadeScoreOrderByRelevanceFieldEnum = {
   gameSlug: 'gameSlug',
   initials: 'initials',
@@ -3867,6 +3993,30 @@ export const RewardFacetOrderByRelevanceFieldEnum = {
 export type RewardFacetOrderByRelevanceFieldEnum = (typeof RewardFacetOrderByRelevanceFieldEnum)[keyof typeof RewardFacetOrderByRelevanceFieldEnum]
 
 
+export const FundraiserOrderByRelevanceFieldEnum = {
+  status: 'status',
+  title: 'title',
+  summary: 'summary',
+  story: 'story',
+  cause: 'cause',
+  beneficiary: 'beneficiary',
+  relation: 'relation',
+  donationUrl: 'donationUrl',
+  platform: 'platform',
+  reviewNote: 'reviewNote'
+} as const
+
+export type FundraiserOrderByRelevanceFieldEnum = (typeof FundraiserOrderByRelevanceFieldEnum)[keyof typeof FundraiserOrderByRelevanceFieldEnum]
+
+
+export const FundraiserReportOrderByRelevanceFieldEnum = {
+  reason: 'reason',
+  details: 'details'
+} as const
+
+export type FundraiserReportOrderByRelevanceFieldEnum = (typeof FundraiserReportOrderByRelevanceFieldEnum)[keyof typeof FundraiserReportOrderByRelevanceFieldEnum]
+
+
 export const MandarinAudioAssetOrderByRelevanceFieldEnum = {
   id: 'id',
   cardKey: 'cardKey',
@@ -3976,6 +4126,23 @@ export const MandarinReviewEventOrderByRelevanceFieldEnum = {
 export type MandarinReviewEventOrderByRelevanceFieldEnum = (typeof MandarinReviewEventOrderByRelevanceFieldEnum)[keyof typeof MandarinReviewEventOrderByRelevanceFieldEnum]
 
 
+export const MissionPitchIdeaOrderByRelevanceFieldEnum = {
+  text: 'text',
+  status: 'status',
+  matchedKind: 'matchedKind',
+  matchedSlug: 'matchedSlug'
+} as const
+
+export type MissionPitchIdeaOrderByRelevanceFieldEnum = (typeof MissionPitchIdeaOrderByRelevanceFieldEnum)[keyof typeof MissionPitchIdeaOrderByRelevanceFieldEnum]
+
+
+export const MissionPitchUnlockOrderByRelevanceFieldEnum = {
+  slug: 'slug'
+} as const
+
+export type MissionPitchUnlockOrderByRelevanceFieldEnum = (typeof MissionPitchUnlockOrderByRelevanceFieldEnum)[keyof typeof MissionPitchUnlockOrderByRelevanceFieldEnum]
+
+
 export const ModelBuildRunOrderByRelevanceFieldEnum = {
   sourceType: 'sourceType',
   sourceLabel: 'sourceLabel',
@@ -4081,6 +4248,46 @@ export const ProjectPageContentOrderByRelevanceFieldEnum = {
 } as const
 
 export type ProjectPageContentOrderByRelevanceFieldEnum = (typeof ProjectPageContentOrderByRelevanceFieldEnum)[keyof typeof ProjectPageContentOrderByRelevanceFieldEnum]
+
+
+export const RainbowPageRequestOrderByRelevanceFieldEnum = {
+  note: 'note',
+  status: 'status',
+  flagged: 'flagged',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  processedBy: 'processedBy',
+  agentSummary: 'agentSummary',
+  rejectReason: 'rejectReason'
+} as const
+
+export type RainbowPageRequestOrderByRelevanceFieldEnum = (typeof RainbowPageRequestOrderByRelevanceFieldEnum)[keyof typeof RainbowPageRequestOrderByRelevanceFieldEnum]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const RainbowPageStyleOrderByRelevanceFieldEnum = {
+  source: 'source',
+  sourceId: 'sourceId',
+  bannerPrompt: 'bannerPrompt'
+} as const
+
+export type RainbowPageStyleOrderByRelevanceFieldEnum = (typeof RainbowPageStyleOrderByRelevanceFieldEnum)[keyof typeof RainbowPageStyleOrderByRelevanceFieldEnum]
 
 
 export const ArtImageOrderByRelevanceFieldEnum = {
@@ -4969,23 +5176,6 @@ export const AuthTokenOrderByRelevanceFieldEnum = {
 } as const
 
 export type AuthTokenOrderByRelevanceFieldEnum = (typeof AuthTokenOrderByRelevanceFieldEnum)[keyof typeof AuthTokenOrderByRelevanceFieldEnum]
-
-
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const AgentCredentialOrderByRelevanceFieldEnum = {

@@ -402,6 +402,7 @@ export const ModelName = {
   AgentCheckIn: 'AgentCheckIn',
   AgentNote: 'AgentNote',
   AgentSocialAccount: 'AgentSocialAccount',
+  AtprotoOAuthStore: 'AtprotoOAuthStore',
   ArcadeScore: 'ArcadeScore',
   ArcadeReview: 'ArcadeReview',
   ArcadeGuestRating: 'ArcadeGuestRating',
@@ -433,6 +434,8 @@ export const ModelName = {
   CharacterFacet: 'CharacterFacet',
   BotFacet: 'BotFacet',
   RewardFacet: 'RewardFacet',
+  Fundraiser: 'Fundraiser',
+  FundraiserReport: 'FundraiserReport',
   MandarinAudioAsset: 'MandarinAudioAsset',
   MandarinCatalogOverride: 'MandarinCatalogOverride',
   MandarinCatalogChange: 'MandarinCatalogChange',
@@ -444,6 +447,8 @@ export const ModelName = {
   MandarinArtJobLink: 'MandarinArtJobLink',
   MandarinCardProgress: 'MandarinCardProgress',
   MandarinReviewEvent: 'MandarinReviewEvent',
+  MissionPitchIdea: 'MissionPitchIdea',
+  MissionPitchUnlock: 'MissionPitchUnlock',
   ModelBuildRun: 'ModelBuildRun',
   ModelBuildItem: 'ModelBuildItem',
   ModelBuildArtifact: 'ModelBuildArtifact',
@@ -453,6 +458,8 @@ export const ModelName = {
   PlaybookNote: 'PlaybookNote',
   PlaybookRunReview: 'PlaybookRunReview',
   ProjectPageContent: 'ProjectPageContent',
+  RainbowPageRequest: 'RainbowPageRequest',
+  RainbowPageStyle: 'RainbowPageStyle',
   ArtImage: 'ArtImage',
   ArtCollection: 'ArtCollection',
   Bot: 'Bot',
@@ -584,7 +591,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -915,6 +922,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AgentSocialAccountCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AgentSocialAccountCountAggregateOutputType> | number
+        }
+      }
+    }
+    AtprotoOAuthStore: {
+      payload: Prisma.$AtprotoOAuthStorePayload<ExtArgs>
+      fields: Prisma.AtprotoOAuthStoreFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AtprotoOAuthStoreFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AtprotoOAuthStorePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AtprotoOAuthStoreFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AtprotoOAuthStorePayload>
+        }
+        findFirst: {
+          args: Prisma.AtprotoOAuthStoreFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AtprotoOAuthStorePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AtprotoOAuthStoreFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AtprotoOAuthStorePayload>
+        }
+        findMany: {
+          args: Prisma.AtprotoOAuthStoreFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AtprotoOAuthStorePayload>[]
+        }
+        create: {
+          args: Prisma.AtprotoOAuthStoreCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AtprotoOAuthStorePayload>
+        }
+        createMany: {
+          args: Prisma.AtprotoOAuthStoreCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AtprotoOAuthStoreDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AtprotoOAuthStorePayload>
+        }
+        update: {
+          args: Prisma.AtprotoOAuthStoreUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AtprotoOAuthStorePayload>
+        }
+        deleteMany: {
+          args: Prisma.AtprotoOAuthStoreDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AtprotoOAuthStoreUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AtprotoOAuthStoreUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AtprotoOAuthStorePayload>
+        }
+        aggregate: {
+          args: Prisma.AtprotoOAuthStoreAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAtprotoOAuthStore>
+        }
+        groupBy: {
+          args: Prisma.AtprotoOAuthStoreGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AtprotoOAuthStoreGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AtprotoOAuthStoreCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AtprotoOAuthStoreCountAggregateOutputType> | number
         }
       }
     }
@@ -2964,6 +3037,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Fundraiser: {
+      payload: Prisma.$FundraiserPayload<ExtArgs>
+      fields: Prisma.FundraiserFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FundraiserFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FundraiserFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserPayload>
+        }
+        findFirst: {
+          args: Prisma.FundraiserFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FundraiserFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserPayload>
+        }
+        findMany: {
+          args: Prisma.FundraiserFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserPayload>[]
+        }
+        create: {
+          args: Prisma.FundraiserCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserPayload>
+        }
+        createMany: {
+          args: Prisma.FundraiserCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.FundraiserDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserPayload>
+        }
+        update: {
+          args: Prisma.FundraiserUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserPayload>
+        }
+        deleteMany: {
+          args: Prisma.FundraiserDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FundraiserUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.FundraiserUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserPayload>
+        }
+        aggregate: {
+          args: Prisma.FundraiserAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFundraiser>
+        }
+        groupBy: {
+          args: Prisma.FundraiserGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FundraiserGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FundraiserCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FundraiserCountAggregateOutputType> | number
+        }
+      }
+    }
+    FundraiserReport: {
+      payload: Prisma.$FundraiserReportPayload<ExtArgs>
+      fields: Prisma.FundraiserReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FundraiserReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FundraiserReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserReportPayload>
+        }
+        findFirst: {
+          args: Prisma.FundraiserReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FundraiserReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserReportPayload>
+        }
+        findMany: {
+          args: Prisma.FundraiserReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserReportPayload>[]
+        }
+        create: {
+          args: Prisma.FundraiserReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserReportPayload>
+        }
+        createMany: {
+          args: Prisma.FundraiserReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.FundraiserReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserReportPayload>
+        }
+        update: {
+          args: Prisma.FundraiserReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.FundraiserReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FundraiserReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.FundraiserReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundraiserReportPayload>
+        }
+        aggregate: {
+          args: Prisma.FundraiserReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFundraiserReport>
+        }
+        groupBy: {
+          args: Prisma.FundraiserReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FundraiserReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FundraiserReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FundraiserReportCountAggregateOutputType> | number
+        }
+      }
+    }
     MandarinAudioAsset: {
       payload: Prisma.$MandarinAudioAssetPayload<ExtArgs>
       fields: Prisma.MandarinAudioAssetFieldRefs
@@ -3690,6 +3895,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MissionPitchIdea: {
+      payload: Prisma.$MissionPitchIdeaPayload<ExtArgs>
+      fields: Prisma.MissionPitchIdeaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MissionPitchIdeaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MissionPitchIdeaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        findFirst: {
+          args: Prisma.MissionPitchIdeaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MissionPitchIdeaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        findMany: {
+          args: Prisma.MissionPitchIdeaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>[]
+        }
+        create: {
+          args: Prisma.MissionPitchIdeaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        createMany: {
+          args: Prisma.MissionPitchIdeaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.MissionPitchIdeaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        update: {
+          args: Prisma.MissionPitchIdeaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        deleteMany: {
+          args: Prisma.MissionPitchIdeaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MissionPitchIdeaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.MissionPitchIdeaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        aggregate: {
+          args: Prisma.MissionPitchIdeaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMissionPitchIdea>
+        }
+        groupBy: {
+          args: Prisma.MissionPitchIdeaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MissionPitchIdeaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MissionPitchIdeaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MissionPitchIdeaCountAggregateOutputType> | number
+        }
+      }
+    }
+    MissionPitchUnlock: {
+      payload: Prisma.$MissionPitchUnlockPayload<ExtArgs>
+      fields: Prisma.MissionPitchUnlockFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MissionPitchUnlockFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MissionPitchUnlockFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        findFirst: {
+          args: Prisma.MissionPitchUnlockFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MissionPitchUnlockFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        findMany: {
+          args: Prisma.MissionPitchUnlockFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>[]
+        }
+        create: {
+          args: Prisma.MissionPitchUnlockCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        createMany: {
+          args: Prisma.MissionPitchUnlockCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.MissionPitchUnlockDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        update: {
+          args: Prisma.MissionPitchUnlockUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        deleteMany: {
+          args: Prisma.MissionPitchUnlockDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MissionPitchUnlockUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.MissionPitchUnlockUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        aggregate: {
+          args: Prisma.MissionPitchUnlockAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMissionPitchUnlock>
+        }
+        groupBy: {
+          args: Prisma.MissionPitchUnlockGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MissionPitchUnlockGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MissionPitchUnlockCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MissionPitchUnlockCountAggregateOutputType> | number
+        }
+      }
+    }
     ModelBuildRun: {
       payload: Prisma.$ModelBuildRunPayload<ExtArgs>
       fields: Prisma.ModelBuildRunFieldRefs
@@ -4281,6 +4618,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProjectPageContentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProjectPageContentCountAggregateOutputType> | number
+        }
+      }
+    }
+    RainbowPageRequest: {
+      payload: Prisma.$RainbowPageRequestPayload<ExtArgs>
+      fields: Prisma.RainbowPageRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RainbowPageRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RainbowPageRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.RainbowPageRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RainbowPageRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageRequestPayload>
+        }
+        findMany: {
+          args: Prisma.RainbowPageRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageRequestPayload>[]
+        }
+        create: {
+          args: Prisma.RainbowPageRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageRequestPayload>
+        }
+        createMany: {
+          args: Prisma.RainbowPageRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.RainbowPageRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageRequestPayload>
+        }
+        update: {
+          args: Prisma.RainbowPageRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.RainbowPageRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RainbowPageRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.RainbowPageRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.RainbowPageRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRainbowPageRequest>
+        }
+        groupBy: {
+          args: Prisma.RainbowPageRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RainbowPageRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RainbowPageRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RainbowPageRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    RainbowPageStyle: {
+      payload: Prisma.$RainbowPageStylePayload<ExtArgs>
+      fields: Prisma.RainbowPageStyleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RainbowPageStyleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageStylePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RainbowPageStyleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageStylePayload>
+        }
+        findFirst: {
+          args: Prisma.RainbowPageStyleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageStylePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RainbowPageStyleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageStylePayload>
+        }
+        findMany: {
+          args: Prisma.RainbowPageStyleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageStylePayload>[]
+        }
+        create: {
+          args: Prisma.RainbowPageStyleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageStylePayload>
+        }
+        createMany: {
+          args: Prisma.RainbowPageStyleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.RainbowPageStyleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageStylePayload>
+        }
+        update: {
+          args: Prisma.RainbowPageStyleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageStylePayload>
+        }
+        deleteMany: {
+          args: Prisma.RainbowPageStyleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RainbowPageStyleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.RainbowPageStyleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RainbowPageStylePayload>
+        }
+        aggregate: {
+          args: Prisma.RainbowPageStyleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRainbowPageStyle>
+        }
+        groupBy: {
+          args: Prisma.RainbowPageStyleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RainbowPageStyleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RainbowPageStyleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RainbowPageStyleCountAggregateOutputType> | number
         }
       }
     }
@@ -12053,6 +12522,18 @@ export const AgentSocialAccountScalarFieldEnum = {
 export type AgentSocialAccountScalarFieldEnum = (typeof AgentSocialAccountScalarFieldEnum)[keyof typeof AgentSocialAccountScalarFieldEnum]
 
 
+export const AtprotoOAuthStoreScalarFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  encryptedValue: 'encryptedValue',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AtprotoOAuthStoreScalarFieldEnum = (typeof AtprotoOAuthStoreScalarFieldEnum)[keyof typeof AtprotoOAuthStoreScalarFieldEnum]
+
+
 export const ArcadeScoreScalarFieldEnum = {
   id: 'id',
   gameSlug: 'gameSlug',
@@ -12574,6 +13055,44 @@ export const RewardFacetScalarFieldEnum = {
 export type RewardFacetScalarFieldEnum = (typeof RewardFacetScalarFieldEnum)[keyof typeof RewardFacetScalarFieldEnum]
 
 
+export const FundraiserScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  status: 'status',
+  title: 'title',
+  summary: 'summary',
+  story: 'story',
+  cause: 'cause',
+  beneficiary: 'beneficiary',
+  relation: 'relation',
+  donationUrl: 'donationUrl',
+  platform: 'platform',
+  submittedAt: 'submittedAt',
+  approvedAt: 'approvedAt',
+  reviewedAt: 'reviewedAt',
+  reviewedById: 'reviewedById',
+  reviewNote: 'reviewNote',
+  hiddenAt: 'hiddenAt'
+} as const
+
+export type FundraiserScalarFieldEnum = (typeof FundraiserScalarFieldEnum)[keyof typeof FundraiserScalarFieldEnum]
+
+
+export const FundraiserReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  fundraiserId: 'fundraiserId',
+  reporterUserId: 'reporterUserId',
+  reason: 'reason',
+  details: 'details',
+  resolvedAt: 'resolvedAt'
+} as const
+
+export type FundraiserReportScalarFieldEnum = (typeof FundraiserReportScalarFieldEnum)[keyof typeof FundraiserReportScalarFieldEnum]
+
+
 export const MandarinAudioAssetScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -12751,6 +13270,27 @@ export const MandarinReviewEventScalarFieldEnum = {
 export type MandarinReviewEventScalarFieldEnum = (typeof MandarinReviewEventScalarFieldEnum)[keyof typeof MandarinReviewEventScalarFieldEnum]
 
 
+export const MissionPitchIdeaScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  text: 'text',
+  status: 'status',
+  matchedKind: 'matchedKind',
+  matchedSlug: 'matchedSlug'
+} as const
+
+export type MissionPitchIdeaScalarFieldEnum = (typeof MissionPitchIdeaScalarFieldEnum)[keyof typeof MissionPitchIdeaScalarFieldEnum]
+
+
+export const MissionPitchUnlockScalarFieldEnum = {
+  slug: 'slug',
+  unlockedAt: 'unlockedAt',
+  suggestionCount: 'suggestionCount'
+} as const
+
+export type MissionPitchUnlockScalarFieldEnum = (typeof MissionPitchUnlockScalarFieldEnum)[keyof typeof MissionPitchUnlockScalarFieldEnum]
+
+
 export const ModelBuildRunScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -12909,6 +13449,45 @@ export const ProjectPageContentScalarFieldEnum = {
 } as const
 
 export type ProjectPageContentScalarFieldEnum = (typeof ProjectPageContentScalarFieldEnum)[keyof typeof ProjectPageContentScalarFieldEnum]
+
+
+export const RainbowPageRequestScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  note: 'note',
+  status: 'status',
+  flagged: 'flagged',
+  attempts: 'attempts',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  leaseExpiresAt: 'leaseExpiresAt',
+  processedAt: 'processedAt',
+  processedBy: 'processedBy',
+  resultStyleId: 'resultStyleId',
+  agentSummary: 'agentSummary',
+  rejectReason: 'rejectReason'
+} as const
+
+export type RainbowPageRequestScalarFieldEnum = (typeof RainbowPageRequestScalarFieldEnum)[keyof typeof RainbowPageRequestScalarFieldEnum]
+
+
+export const RainbowPageStyleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  theme: 'theme',
+  isActive: 'isActive',
+  source: 'source',
+  sourceId: 'sourceId',
+  requestId: 'requestId',
+  revertedFromId: 'revertedFromId',
+  bannerPrompt: 'bannerPrompt',
+  bannerArtJobId: 'bannerArtJobId'
+} as const
+
+export type RainbowPageStyleScalarFieldEnum = (typeof RainbowPageStyleScalarFieldEnum)[keyof typeof RainbowPageStyleScalarFieldEnum]
 
 
 export const ArtImageScalarFieldEnum = {
@@ -15292,6 +15871,15 @@ export const AgentSocialAccountOrderByRelevanceFieldEnum = {
 export type AgentSocialAccountOrderByRelevanceFieldEnum = (typeof AgentSocialAccountOrderByRelevanceFieldEnum)[keyof typeof AgentSocialAccountOrderByRelevanceFieldEnum]
 
 
+export const AtprotoOAuthStoreOrderByRelevanceFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  encryptedValue: 'encryptedValue'
+} as const
+
+export type AtprotoOAuthStoreOrderByRelevanceFieldEnum = (typeof AtprotoOAuthStoreOrderByRelevanceFieldEnum)[keyof typeof AtprotoOAuthStoreOrderByRelevanceFieldEnum]
+
+
 export const ArcadeScoreOrderByRelevanceFieldEnum = {
   gameSlug: 'gameSlug',
   initials: 'initials',
@@ -15605,6 +16193,30 @@ export const RewardFacetOrderByRelevanceFieldEnum = {
 export type RewardFacetOrderByRelevanceFieldEnum = (typeof RewardFacetOrderByRelevanceFieldEnum)[keyof typeof RewardFacetOrderByRelevanceFieldEnum]
 
 
+export const FundraiserOrderByRelevanceFieldEnum = {
+  status: 'status',
+  title: 'title',
+  summary: 'summary',
+  story: 'story',
+  cause: 'cause',
+  beneficiary: 'beneficiary',
+  relation: 'relation',
+  donationUrl: 'donationUrl',
+  platform: 'platform',
+  reviewNote: 'reviewNote'
+} as const
+
+export type FundraiserOrderByRelevanceFieldEnum = (typeof FundraiserOrderByRelevanceFieldEnum)[keyof typeof FundraiserOrderByRelevanceFieldEnum]
+
+
+export const FundraiserReportOrderByRelevanceFieldEnum = {
+  reason: 'reason',
+  details: 'details'
+} as const
+
+export type FundraiserReportOrderByRelevanceFieldEnum = (typeof FundraiserReportOrderByRelevanceFieldEnum)[keyof typeof FundraiserReportOrderByRelevanceFieldEnum]
+
+
 export const MandarinAudioAssetOrderByRelevanceFieldEnum = {
   id: 'id',
   cardKey: 'cardKey',
@@ -15714,6 +16326,23 @@ export const MandarinReviewEventOrderByRelevanceFieldEnum = {
 export type MandarinReviewEventOrderByRelevanceFieldEnum = (typeof MandarinReviewEventOrderByRelevanceFieldEnum)[keyof typeof MandarinReviewEventOrderByRelevanceFieldEnum]
 
 
+export const MissionPitchIdeaOrderByRelevanceFieldEnum = {
+  text: 'text',
+  status: 'status',
+  matchedKind: 'matchedKind',
+  matchedSlug: 'matchedSlug'
+} as const
+
+export type MissionPitchIdeaOrderByRelevanceFieldEnum = (typeof MissionPitchIdeaOrderByRelevanceFieldEnum)[keyof typeof MissionPitchIdeaOrderByRelevanceFieldEnum]
+
+
+export const MissionPitchUnlockOrderByRelevanceFieldEnum = {
+  slug: 'slug'
+} as const
+
+export type MissionPitchUnlockOrderByRelevanceFieldEnum = (typeof MissionPitchUnlockOrderByRelevanceFieldEnum)[keyof typeof MissionPitchUnlockOrderByRelevanceFieldEnum]
+
+
 export const ModelBuildRunOrderByRelevanceFieldEnum = {
   sourceType: 'sourceType',
   sourceLabel: 'sourceLabel',
@@ -15819,6 +16448,46 @@ export const ProjectPageContentOrderByRelevanceFieldEnum = {
 } as const
 
 export type ProjectPageContentOrderByRelevanceFieldEnum = (typeof ProjectPageContentOrderByRelevanceFieldEnum)[keyof typeof ProjectPageContentOrderByRelevanceFieldEnum]
+
+
+export const RainbowPageRequestOrderByRelevanceFieldEnum = {
+  note: 'note',
+  status: 'status',
+  flagged: 'flagged',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  processedBy: 'processedBy',
+  agentSummary: 'agentSummary',
+  rejectReason: 'rejectReason'
+} as const
+
+export type RainbowPageRequestOrderByRelevanceFieldEnum = (typeof RainbowPageRequestOrderByRelevanceFieldEnum)[keyof typeof RainbowPageRequestOrderByRelevanceFieldEnum]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const RainbowPageStyleOrderByRelevanceFieldEnum = {
+  source: 'source',
+  sourceId: 'sourceId',
+  bannerPrompt: 'bannerPrompt'
+} as const
+
+export type RainbowPageStyleOrderByRelevanceFieldEnum = (typeof RainbowPageStyleOrderByRelevanceFieldEnum)[keyof typeof RainbowPageStyleOrderByRelevanceFieldEnum]
 
 
 export const ArtImageOrderByRelevanceFieldEnum = {
@@ -16709,23 +17378,6 @@ export const AuthTokenOrderByRelevanceFieldEnum = {
 export type AuthTokenOrderByRelevanceFieldEnum = (typeof AuthTokenOrderByRelevanceFieldEnum)[keyof typeof AuthTokenOrderByRelevanceFieldEnum]
 
 
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
-
-
 export const AgentCredentialOrderByRelevanceFieldEnum = {
   label: 'label',
   keyPrefix: 'keyPrefix',
@@ -17202,6 +17854,20 @@ export type EnumModelBuildReviewStateFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
  * Reference to a field of type 'Rarity'
  */
 export type EnumRarityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Rarity'>
@@ -17629,20 +18295,6 @@ export type EnumAuthTokenPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
- * Reference to a field of type 'Json'
- */
-export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-/**
- * Reference to a field of type 'QueryMode'
- */
-export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
-    
-
-
-/**
  * Reference to a field of type 'NotificationType'
  */
 export type EnumNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationType'>
@@ -17846,6 +18498,7 @@ export type GlobalOmitConfig = {
   agentCheckIn?: Prisma.AgentCheckInOmit
   agentNote?: Prisma.AgentNoteOmit
   agentSocialAccount?: Prisma.AgentSocialAccountOmit
+  atprotoOAuthStore?: Prisma.AtprotoOAuthStoreOmit
   arcadeScore?: Prisma.ArcadeScoreOmit
   arcadeReview?: Prisma.ArcadeReviewOmit
   arcadeGuestRating?: Prisma.ArcadeGuestRatingOmit
@@ -17877,6 +18530,8 @@ export type GlobalOmitConfig = {
   characterFacet?: Prisma.CharacterFacetOmit
   botFacet?: Prisma.BotFacetOmit
   rewardFacet?: Prisma.RewardFacetOmit
+  fundraiser?: Prisma.FundraiserOmit
+  fundraiserReport?: Prisma.FundraiserReportOmit
   mandarinAudioAsset?: Prisma.MandarinAudioAssetOmit
   mandarinCatalogOverride?: Prisma.MandarinCatalogOverrideOmit
   mandarinCatalogChange?: Prisma.MandarinCatalogChangeOmit
@@ -17888,6 +18543,8 @@ export type GlobalOmitConfig = {
   mandarinArtJobLink?: Prisma.MandarinArtJobLinkOmit
   mandarinCardProgress?: Prisma.MandarinCardProgressOmit
   mandarinReviewEvent?: Prisma.MandarinReviewEventOmit
+  missionPitchIdea?: Prisma.MissionPitchIdeaOmit
+  missionPitchUnlock?: Prisma.MissionPitchUnlockOmit
   modelBuildRun?: Prisma.ModelBuildRunOmit
   modelBuildItem?: Prisma.ModelBuildItemOmit
   modelBuildArtifact?: Prisma.ModelBuildArtifactOmit
@@ -17897,6 +18554,8 @@ export type GlobalOmitConfig = {
   playbookNote?: Prisma.PlaybookNoteOmit
   playbookRunReview?: Prisma.PlaybookRunReviewOmit
   projectPageContent?: Prisma.ProjectPageContentOmit
+  rainbowPageRequest?: Prisma.RainbowPageRequestOmit
+  rainbowPageStyle?: Prisma.RainbowPageStyleOmit
   artImage?: Prisma.ArtImageOmit
   artCollection?: Prisma.ArtCollectionOmit
   bot?: Prisma.BotOmit

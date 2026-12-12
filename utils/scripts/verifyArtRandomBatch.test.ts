@@ -24,6 +24,7 @@ import {
 import {
   randomBatchBasePrompt,
   randomVariantVisibility,
+  storedArtRandomReferenceMatches,
   withRandomBatchFacetBasePrompt,
 } from '../artRandomBatch'
 
@@ -498,3 +499,36 @@ assert.ok(fixedRoute.includes("showMature: query.showMature === 'true'"))
 assert.ok(fixedPicker.includes('userStore.authenticatedUserId'))
 assert.ok(fixedPicker.includes('clearPage()'))
 assert.ok(artStoreSource.includes('randomBatchViewerEpoch'))
+
+const storedPick = {
+  kind: 'character',
+  sourceId: 123,
+  value: 'silver fox',
+  isPublic: true,
+  isMature: false,
+}
+assert.ok(storedArtRandomReferenceMatches(storedPick, storedPick))
+assert.ok(!storedArtRandomReferenceMatches(storedPick, undefined))
+for (const change of [
+  { kind: 'dream' },
+  { sourceId: 124 },
+  { value: 'different clause' },
+  { isPublic: false },
+  { isMature: true },
+  { isPublic: undefined },
+]) {
+  assert.ok(
+    !storedArtRandomReferenceMatches(storedPick, {
+      ...storedPick,
+      ...change,
+    }),
+  )
+}
+assert.ok(replaySource.includes('userIsAdmin(owner)'))
+assert.ok(replaySource.includes('viewerShowsMature(owner)'))
+assert.ok(replaySource.includes('fixedArtObjectKey(kind, id)'))
+const claimSource = readFileSync('server/api/art/queue/claim.post.ts', 'utf8')
+assert.match(
+  claimSource,
+  /await revalidateArtRandomJobReferences\(\s*payloadForGate,\s*candidate.userId,?\s*\)/,
+)

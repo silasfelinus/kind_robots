@@ -281,6 +281,35 @@ export const LAMPLIGHT_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Rendered Parade Street candidates, not yet visually reviewed or installed.
+export const PARADE_DELIVERY_CANDIDATES = {
+  paradeFloatHull: {
+    path: `${ROOT}/props/parade-float-hull.webp`,
+    job: 82858,
+    image: 289113,
+  },
+  paradeBandstandHull: {
+    path: `${ROOT}/props/parade-bandstand-hull.webp`,
+    job: 82859,
+    image: 289114,
+  },
+  paradeBalloonHull: {
+    path: `${ROOT}/props/parade-balloon-hull.webp`,
+    job: 82860,
+    image: 289115,
+  },
+  paradeStiltUpper: {
+    path: `${ROOT}/props/parade-stilt-walker-upper.webp`,
+    job: 82861,
+    image: 289116,
+  },
+  paradeInterior: {
+    path: `${ROOT}/props/parade-interior-panel.webp`,
+    job: 82862,
+    image: 289117,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -294,6 +323,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...UPSTREAM_SKY_DELIVERY_ART,
   ...LANTERN_ORCHARD_DELIVERY_CANDIDATES,
   ...LAMPLIGHT_DELIVERY_CANDIDATES,
+  ...PARADE_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

@@ -20,6 +20,8 @@ import {
   WINDFALL_ART,
   windfallBackdropArt,
   LAMPLIGHT_ART,
+  PARADE_ART,
+  paradeFloatHullArt,
   lamplightBackdropArt,
   lamplightGantrySpans,
   isLamplightCulvertCell,
@@ -15240,25 +15242,40 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(cx + side * 3 + (foot - cx - side * 3) * t - 2, y, 4, 4)
       }
     }
-    // Coat and arms waving the parade on.
-    g.fillStyle = '#5b7fd6'
-    g.fillRect(cx - 7, p.y + 14, 14, 22)
-    g.fillStyle = '#f6cf75'
-    g.fillRect(cx - 7, p.y + 22, 14, 3)
-    g.strokeStyle = '#5b7fd6'
-    g.lineWidth = 3
-    g.beginPath()
-    g.moveTo(cx - 7, p.y + 17)
-    g.lineTo(cx - 14, p.y + 8 - stride * 3)
-    g.moveTo(cx + 7, p.y + 17)
-    g.lineTo(cx + 14, p.y + 8 + stride * 3)
-    g.stroke()
-    // Face under the brim.
-    g.fillStyle = '#f0c39a'
-    g.fillRect(cx - 5, p.y + 5, 10, 9)
-    g.fillStyle = '#2b2233'
-    g.fillRect(cx - 3, p.y + 8, 2, 2)
-    g.fillRect(cx + 2, p.y + 8, 2, 2)
+    const upper =
+      !this.highContrast &&
+      !this.customLevel &&
+      !this.endless &&
+      this.stage.code === '4-1'
+        ? keyedSprite(PARADE_ART.stilt)
+        : null
+    if (upper) {
+      // Keep the painted body below the authoritative hat perch.
+      const scale = Math.min(30 / upper.width, 34 / upper.height)
+      const w = upper.width * scale
+      const h = upper.height * scale
+      g.drawImage(upper.canvas, cx - w / 2, hip - h, w, h)
+    } else {
+      // Coat and arms waving the parade on.
+      g.fillStyle = '#5b7fd6'
+      g.fillRect(cx - 7, p.y + 14, 14, 22)
+      g.fillStyle = '#f6cf75'
+      g.fillRect(cx - 7, p.y + 22, 14, 3)
+      g.strokeStyle = '#5b7fd6'
+      g.lineWidth = 3
+      g.beginPath()
+      g.moveTo(cx - 7, p.y + 17)
+      g.lineTo(cx - 14, p.y + 8 - stride * 3)
+      g.moveTo(cx + 7, p.y + 17)
+      g.lineTo(cx + 14, p.y + 8 + stride * 3)
+      g.stroke()
+      // Face under the brim.
+      g.fillStyle = '#f0c39a'
+      g.fillRect(cx - 5, p.y + 5, 10, 9)
+      g.fillStyle = '#2b2233'
+      g.fillRect(cx - 3, p.y + 8, 2, 2)
+      g.fillRect(cx + 2, p.y + 8, 2, 2)
+    }
     // Hat brim: the perch.
     g.fillStyle = '#2b2233'
     g.fillRect(p.x, p.y, p.w, 5)
@@ -15283,6 +15300,12 @@ export class PlumberRun implements ArcadeGameInstance {
       g.closePath()
       g.fill()
     }
+    const hullPath =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? paradeFloatHullArt(this.stage.code, index)
+        : null
+    const hull = hullPath ? keyedSprite(hullPath) : null
+    if (hull) g.drawImage(hull.canvas, p.x, p.y + 6, p.w, 20)
     // Conveyor deck: treads slide along while the parade is moving.
     g.fillStyle = '#3d3a4a'
     g.fillRect(p.x, p.y, p.w, 6)
@@ -15324,6 +15347,14 @@ export class PlumberRun implements ArcadeGameInstance {
       if (this.paradeInterior?.index === index) {
         g.fillStyle = '#38283d'
         g.fillRect(p.x, p.y + 6, p.w, 38)
+        const panel =
+          !this.highContrast &&
+      !this.customLevel &&
+      !this.endless &&
+          this.stage.code === '4-1'
+            ? stagePlate(PARADE_ART.interior)
+            : null
+        if (panel) g.drawImage(panel, p.x, p.y + 6, p.w, 34)
         g.fillStyle = '#d7aa64'
         g.fillRect(p.x, p.y + 40, p.w, 4)
         g.fillRect(x - 7, p.y + 6, 2, 34)

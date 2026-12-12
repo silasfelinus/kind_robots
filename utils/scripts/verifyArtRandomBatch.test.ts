@@ -462,12 +462,26 @@ assert.ok(fixedRoute.includes('private, no-store'))
 
 console.log('Randomized art batch contract verified.')
 
-const replaySource = readFileSync('server/utils/artRandomReferenceReplay.ts', 'utf8')
+const replaySource = readFileSync(
+  'server/utils/artRandomReferenceReplay.ts',
+  'utf8',
+)
 assert.ok(replaySource.includes('buildArtRandomPools(keys,'))
 assert.ok(replaySource.includes('pick.sourceId === selection.sourceId'))
 assert.ok(replaySource.includes('viewerShowsMature(user, replay.showMature)'))
 assert.ok(replaySource.includes('normalizePrompt(variant.promptUsed)'))
 const enqueueSource = readFileSync('server/api/art/enqueue.post.ts', 'utf8')
-assert.match(enqueueSource, /payload\.randomReferenceProvenance\s*=\s*randomReferences\.provenance/)
-assert.ok(artStoreSource.includes('randomReferenceReplay: variant.referenceReplay'))
-assert.deepEqual(randomVariantVisibility({ selections: { private: { value: 'fox', isPublic: false } } }, { isPublic: true }), { isPublic: false, isMature: false })
+assert.match(
+  enqueueSource,
+  /payload\.randomReferenceProvenance\s*=\s*randomReferences\.provenance/,
+)
+assert.ok(
+  artStoreSource.includes('randomReferenceReplay: variant.referenceReplay'),
+)
+assert.deepEqual(
+  randomVariantVisibility(
+    { selections: { private: { value: 'fox', isPublic: false } } },
+    { isPublic: true },
+  ),
+  { isPublic: false, isMature: false },
+)

@@ -138,7 +138,8 @@ export function randomVariantVisibility(
   const isMature = baseMature || selectedMature
   let isPublic = base.isPublic ?? !isMature
   if (selectedMature && !baseMature) isPublic = false
-  if (Object.values(variant.selections).some((pick) => pick.isPublic === false)) isPublic = false
+  if (Object.values(variant.selections).some((pick) => pick.isPublic === false))
+    isPublic = false
 
   return { isMature, isPublic }
 }

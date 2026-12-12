@@ -136,8 +136,12 @@ export default defineEventHandler(async (event) => {
     }
 
     const sources = parseSources(body?.sources) ?? ART_RANDOM_POOL_SOURCES
-    const showMature = viewerShowsMature(auth.user, typeof body?.showMature === 'boolean' ? body.showMature : undefined)
-    const strength = Number.isFinite(loraStrength) && loraStrength > 0 ? loraStrength : 1
+    const showMature = viewerShowsMature(
+      auth.user,
+      typeof body?.showMature === 'boolean' ? body.showMature : undefined,
+    )
+    const strength =
+      Number.isFinite(loraStrength) && loraStrength > 0 ? loraStrength : 1
     const pools = await buildArtRandomPools(keys, {
       referenceMaxChars,
       engine,
@@ -183,10 +187,20 @@ export default defineEventHandler(async (event) => {
           selections: variant.picks,
           unresolvedKeys: variant.unresolvedKeys,
           referenceReplay: {
-            template: basePrompt, sources, checkpointFamily,
-            engine: engine ?? requestedEngine, seed, variantKey: variant.variantKey,
-            showMature, loraStrength: strength,
-            selections: Object.fromEntries(Object.entries(variant.picks).map(([key, pick]) => [key, { kind: pick.kind, sourceId: pick.sourceId }])),
+            template: basePrompt,
+            sources,
+            checkpointFamily,
+            engine: engine ?? requestedEngine,
+            seed,
+            variantKey: variant.variantKey,
+            showMature,
+            loraStrength: strength,
+            selections: Object.fromEntries(
+              Object.entries(variant.picks).map(([key, pick]) => [
+                key,
+                { kind: pick.kind, sourceId: pick.sourceId },
+              ]),
+            ),
           },
         })),
       },

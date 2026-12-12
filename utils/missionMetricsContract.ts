@@ -94,6 +94,7 @@ export const MISSION_PITCHES = [
   'zen',
   'mission-control',
   'quiz-show',
+  'ransom',
   'other',
 ] as const
 

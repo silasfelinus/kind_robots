@@ -1,5 +1,5 @@
 <template>
-  <div />
+  <div class="kr-unbound overflow-y-auto" />
 </template>
 
 <script setup lang="ts">

@@ -575,7 +575,9 @@ const localAdvance = readFileSync(
 assert.ok(localAdvance.includes('requireDailyDreamWorker(event)'))
 assert.ok(localAdvance.includes('!auth.isServerKey'))
 assert.ok(
-  localAdvance.includes("process.env.DAILY_DREAM_LOCAL_PITCH_ENABLED !== 'true'"),
+  localAdvance.includes(
+    "process.env.DAILY_DREAM_LOCAL_PITCH_ENABLED !== 'true'",
+  ),
 )
 assert.ok(localAdvance.includes('parseDailyDreamHeartbeat'))
 assert.ok(localAdvance.includes('advanceDailyDreamLocalPitch(id, leaseToken,'))

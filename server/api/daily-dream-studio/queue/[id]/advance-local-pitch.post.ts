@@ -1,4 +1,10 @@
-import { createError, defineEventHandler, getRouterParam, readBody, setHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getRouterParam,
+  readBody,
+  setHeader,
+} from 'h3'
 import { errorHandler } from '~/server/utils/error'
 import { requireDailyDreamWorker } from '~/server/utils/dailyDreamQueue'
 import { advanceDailyDreamLocalPitch } from '~/server/utils/dailyDreamTextJobAdapter'
@@ -15,10 +21,16 @@ export default defineEventHandler(async (event) => {
   try {
     const auth = await requireDailyDreamWorker(event)
     if (!auth.isServerKey) {
-      throw createError({ statusCode: 403, message: 'Render-box credentials required.' })
+      throw createError({
+        statusCode: 403,
+        message: 'Render-box credentials required.',
+      })
     }
     if (process.env.DAILY_DREAM_LOCAL_PITCH_ENABLED !== 'true') {
-      throw createError({ statusCode: 503, message: 'Shared text scheduler unavailable.' })
+      throw createError({
+        statusCode: 503,
+        message: 'Shared text scheduler unavailable.',
+      })
     }
     const id = dailyDreamRequestId(getRouterParam(event, 'id'))
     const leaseToken = parseDailyDreamHeartbeat(await readBody(event))

@@ -214,8 +214,7 @@ export async function heartbeatTextJob(id: number, leaseToken: string) {
   })
   if (!job) leaseLost()
   const revoked =
-    !job.cancelRequestedAt &&
-    (await checkDailyDreamPitchClaim(job)) !== 'allow'
+    !job.cancelRequestedAt && (await checkDailyDreamPitchClaim(job)) !== 'allow'
   const now = new Date()
   const leaseExpiresAt = textJobLeaseExpiry(now)
   const renewed = await prisma.textJob.updateMany({

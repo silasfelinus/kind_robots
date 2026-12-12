@@ -1075,7 +1075,7 @@ assert.deepEqual(PROJECT_PLACEMENTS['checkmate-chaos'], {
   route: '/play/checkmate-chaos',
 })
 const chaosTab = parseYaml(
-  readFileSync('content/channels/play/checkmate-chaos.md', 'utf8').split(
+  readFileSync('content/channels/arcade/checkmate-chaos.md', 'utf8').split(
     '---',
   )[1]!,
 ) as ChannelContentItem

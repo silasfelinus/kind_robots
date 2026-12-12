@@ -83,7 +83,7 @@ assert.equal(
 assert.equal(
   isGameShortcutTab({
     route: '/play/checkmate-chaos',
-    channelKey: 'admin',
+    channelKey: 'arcade',
     navigation: false,
   }),
   false,

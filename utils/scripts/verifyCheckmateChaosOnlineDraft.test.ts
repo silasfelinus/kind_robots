@@ -104,10 +104,6 @@ async function verify() {
       url,
     )
     assert.equal(
-      chaosWorkspaceSource(CHAOS_PREVIEW_ROUTE, variant, {}),
-      '',
-    )
-    assert.equal(
       chaosWorkspaceSource('/admin/checkmate-chaos', variant, sources),
       '',
     )

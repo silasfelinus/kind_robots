@@ -22,7 +22,8 @@ assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
 const ticket = MIRROR_TICKET_WINDOW
 assert.ok(
   stage.spawns.some(
-    (s) => s.kind === 'checkpoint' && s.col === ticket.col && s.row === ticket.row,
+    (s) =>
+      s.kind === 'checkpoint' && s.col === ticket.col && s.row === ticket.row,
   ),
   'the ticket window is a real midpoint checkpoint',
 )

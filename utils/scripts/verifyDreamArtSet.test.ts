@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { parseDreamArtSetAttachment, dreamArtSetAttachmentAllowed, dreamArtSetCompletionMatches } from '../dreamArtSetAttachment'
 import {
   dreamArtSetRequestKey,
   dreamArtSetReceiptDecision,
@@ -148,3 +149,46 @@ assert.ok(
 assert.ok(enqueueSource.includes('isDreamArtSetRequestKey(requestKey)'))
 const queueSource = readFileSync('server/api/art/queue/index.post.ts', 'utf8')
 assert.ok(queueSource.includes('isDreamArtSetRequestKey(requestKey)'))
+
+const selection = parseDreamArtSetAttachment({ targetType: 'location', targetId: 42, ordinals: [26, 2, 2] })
+assert.deepEqual(selection, { targetType: 'location', targetId: 42, ordinals: [2, 26] })
+for (const invalid of [
+  { targetType: 'unknown', targetId: 1, ordinals: [1] },
+  { targetType: 'character', targetId: 1, ordinals: [] },
+  { targetType: 'character', targetId: 1, ordinals: [51] },
+  { targetType: 'character', targetId: 1, ordinals: [1], artImageId: 1 },
+  { targetType: 'character', targetId: 1, ordinals: Array.from({ length: 26 }, (_, i) => i + 1) },
+]) assert.throws(() => parseDreamArtSetAttachment(invalid))
+const scope = { isPublic: false, isMature: false }
+const scoped = { userId: 7, isActive: true, ...scope }
+assert.ok(dreamArtSetAttachmentAllowed(7, scope, scoped))
+for (const patch of [{ userId: 8 }, { isActive: false }, { isPublic: true }, { isMature: true }, { isMature: null }]) {
+  assert.ok(!dreamArtSetAttachmentAllowed(7, scope, { ...scoped, ...patch }))
+}
+const complete = {
+  status: 'DONE', artImageId: 321,
+  payload: JSON.stringify({ dreamArtSet: { id: 42, ordinal: 2 }, requestKey: 'ddset:42:2' }),
+}
+assert.ok(dreamArtSetCompletionMatches(complete, 42, 2, 'ddset:42:2'))
+assert.ok(!dreamArtSetCompletionMatches(complete, 42, 3, 'ddset:42:3'))
+assert.ok(!dreamArtSetCompletionMatches({ ...complete, status: 'RUNNING' }, 42, 2, 'ddset:42:2'))
+assert.ok(!dreamArtSetCompletionMatches({ ...complete, payload: '{}' }, 42, 2, 'ddset:42:2'))
+const attachmentSource = readFileSync('server/utils/dreamArtSetAttachment.ts', 'utf8')
+assert.ok(attachmentSource.includes("isolationLevel: 'Serializable'"))
+assert.ok(attachmentSource.includes('tx.entityArtImage.createMany'))
+assert.ok(attachmentSource.includes('skipDuplicates: true'))
+assert.ok(attachmentSource.includes('ArtImages: { connect:'))
+assert.ok(!attachmentSource.includes('data: { artImageId:'))
+assert.ok(!attachmentSource.includes('data: { imagePath:'))
+const locations = readFileSync('server/utils/artRandomPools.ts', 'utf8')
+assert.ok(locations.includes("source === 'location'"))
+assert.ok(locations.includes("dreamType: 'LOCATION'"))
+const locationGallery = readFileSync('server/utils/artFixedReferences.ts', 'utf8')
+assert.ok(locationGallery.includes("dreamType: 'LOCATION'"))
+const locationInput = normalizeDreamArtSet({ ...raw, prompt: '{object:character:123} visits {object:location}' })
+const locationPool = Array.from({ length: 50 }, (_, i) => ({
+  kind: 'location', sourceId: i + 1, value: 'location ' + (i + 1), isPublic: true, isMature: false,
+}))
+const scenes = buildDreamArtSetChunks(locationInput, key => key === 'object:location' ? locationPool : [{ ...pool[0]!, sourceId: 123 }], [], 0).flatMap(chunk => chunk.images)
+assert.equal(new Set(scenes.map(image => image.selections['object:location']?.sourceId)).size, 50)
+assert.ok(scenes.every(image => image.selections['object:character:123']?.sourceId === 123))

@@ -259,6 +259,7 @@ assert.deepEqual(
     'object:scenario',
     'object:reward',
     'object:dream',
+    'object:location',
     'object:bot',
     'object:project',
   ],
@@ -662,3 +663,6 @@ assert.ok(
   ),
 )
 assert.ok(fixedSelection.includes('userId: userId!'))
+
+assert.deepEqual(parseFixedArtObjectKey('object:location:123'), { type: 'location', id: 123 })
+assert.equal(fixedArtObjectKey('location', 123), 'object:location:123')

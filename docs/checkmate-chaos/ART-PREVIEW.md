@@ -21,3 +21,11 @@ and device rendering before declaring delivery complete in t-020.
 
 CI verifies unique receipts and exact catalog, ending and encounter path
 coverage. No production requests, media downloads or deployment performed.
+
+## Public Play (2026-12-12)
+
+The owner has authorized public gameplay. The fixed game receipt manifest is
+now the published gameplay art allowlist, limited to active, non-mature rows.
+Other achievement artwork still requires public visibility for non-admins.
+No gallery visibility flags are changed, and no arbitrary image ID can be
+signed through this endpoint. Card review remains administrator-only.

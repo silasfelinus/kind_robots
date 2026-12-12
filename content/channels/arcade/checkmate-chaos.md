@@ -6,7 +6,7 @@ label: Checkmate Chaos
 title: Checkmate Chaos
 summary: Chess battles, adventures and decks.
 icon: kind-icon:cards
-titleArt: /title-art/admin-checkmate-chaos.webp
+titleArt: /title-art/arcade-checkmate-chaos.webp
 image: /images/chessweeper/ashen-checkmate.webp
 route: /play/checkmate-chaos
 sort: 90
@@ -22,7 +22,8 @@ tutorial:
     solo roguelite runs with account save and restore. Decks and Collection
     manage owned cards and boosters. Settings control local board rotation
     and the optional dashboard icon. Live head-to-head, tutorials, quests,
-    achievements and account saves are available. Sign in for account features and online play.
+    achievements and account saves are available. Sign in for account features
+    and online play.
   image: /images/chessweeper/ashen-checkmate.webp
 ---
 

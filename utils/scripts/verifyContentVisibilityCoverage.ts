@@ -147,7 +147,7 @@ const MATURITY_BUILDERS = FILTER_BUILDERS
  * SF_ART_IDS, explicitly active and non-mature, so guests can play.
  * verifySuperfamousPublishedArt.test.ts pins it.
  * verifyChaosWorkspaceMedia() validates a variant-bound, expiring capability
- * minted only by the admin preview endpoint for fixed receipt IDs. The
+ * minted by the game art endpoint for fixed, published gameplay receipt IDs. The
  * serving route independently restricts rows to active, non-mature artwork.
  * Cross-variant and expiry checks are pinned by verifyArtImageThumbnail.test.ts.
  * authorizedMatchCardReceipts() (server/utils/checkmateChaosArtReceipts.ts)

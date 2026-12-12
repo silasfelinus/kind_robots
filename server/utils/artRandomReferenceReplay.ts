@@ -68,7 +68,7 @@ export async function resolveArtRandomReferenceReplay(options: {
   const picks = new Map<string, VariantPick>()
   for (const key of keys) {
     const pool = pools.getPool(key) ?? []
-    if (!(key in selections)) {
+    if (!Object.prototype.hasOwnProperty.call(selections, key)) {
       if (pool.length) invalid()
       continue
     }

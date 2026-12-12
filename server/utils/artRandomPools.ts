@@ -188,7 +188,6 @@ type LoraRow = {
   triggerWords: string | null
   localPath: string | null
   isMature: boolean
-
   isPublic: boolean
 }
 
@@ -253,7 +252,6 @@ async function loadLoraPools(
       triggerWords: true,
       localPath: true,
       isMature: true,
-
       isPublic: true,
     },
     orderBy: { id: 'asc' },
@@ -281,7 +279,6 @@ async function loadLoraPools(
       sourceId: row.id,
       label: row.customLabel || row.name,
       isMature: row.isMature,
-
       isPublic: row.isPublic === true,
       loraResourceId: row.id,
       loraStrength: options.loraStrength ?? 1,
@@ -299,8 +296,6 @@ function objectVisibilityFields(source: ArtRandomObjectType) {
   return {
     isPublic: true,
     isMature: true,
-
-    isPublic: true,
     ...(['character', 'reward', 'dream'].includes(source)
       ? { packGated: true }
       : {}),
@@ -330,7 +325,6 @@ async function loadObjectPool(
     label: string
     compactArtPrompt: string | null
     isMature: boolean
-
     isPublic: boolean
   }>
 
@@ -343,7 +337,6 @@ async function loadObjectPool(
           name: true,
           compactArtPrompt: true,
           isMature: true,
-
           isPublic: true,
         },
         orderBy: { id: 'asc' },
@@ -354,7 +347,6 @@ async function loadObjectPool(
       label: row.name,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
-
       isPublic: row.isPublic === true,
     }))
   } else if (source === 'scenario') {
@@ -366,7 +358,6 @@ async function loadObjectPool(
           title: true,
           compactArtPrompt: true,
           isMature: true,
-
           isPublic: true,
         },
         orderBy: { id: 'asc' },
@@ -377,7 +368,6 @@ async function loadObjectPool(
       label: row.title,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
-
       isPublic: row.isPublic === true,
     }))
   } else if (source === 'reward') {
@@ -389,7 +379,6 @@ async function loadObjectPool(
           name: true,
           compactArtPrompt: true,
           isMature: true,
-
           isPublic: true,
         },
         orderBy: { id: 'asc' },
@@ -400,7 +389,6 @@ async function loadObjectPool(
       label: row.name,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
-
       isPublic: row.isPublic === true,
     }))
   } else if (source === 'dream') {
@@ -412,7 +400,6 @@ async function loadObjectPool(
           title: true,
           compactArtPrompt: true,
           isMature: true,
-
           isPublic: true,
         },
         orderBy: { id: 'asc' },
@@ -423,7 +410,6 @@ async function loadObjectPool(
       label: row.title,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
-
       isPublic: row.isPublic === true,
     }))
   } else if (source === 'bot') {
@@ -435,7 +421,6 @@ async function loadObjectPool(
           name: true,
           compactArtPrompt: true,
           isMature: true,
-
           isPublic: true,
         },
         orderBy: { id: 'asc' },
@@ -446,7 +431,6 @@ async function loadObjectPool(
       label: row.name,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
-
       isPublic: row.isPublic === true,
     }))
   } else {
@@ -458,7 +442,6 @@ async function loadObjectPool(
           title: true,
           compactArtPrompt: true,
           isMature: true,
-
           isPublic: true,
         },
         orderBy: { id: 'asc' },
@@ -469,7 +452,6 @@ async function loadObjectPool(
       label: row.title,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
-
       isPublic: row.isPublic === true,
     }))
   }
@@ -488,7 +470,6 @@ async function loadObjectPool(
         sourceId: row.id,
         label,
         isMature: row.isMature,
-
         isPublic: row.isPublic === true,
       } satisfies VariantPick
     })

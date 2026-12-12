@@ -150,7 +150,7 @@ export default defineEventHandler(async (event) => {
     })
 
     const seed =
-      Number.isInteger(Number(body?.seed)) && Number(body?.seed) > 0
+      Number.isSafeInteger(Number(body?.seed)) && Number(body?.seed) > 0
         ? Number(body.seed)
         : Math.floor(Math.random() * 2 ** 31)
 

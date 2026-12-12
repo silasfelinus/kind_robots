@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { dreamArtSetRequestKey, dreamArtSetReceiptDecision, parseDreamArtSetDispatch, isDreamArtSetRequestKey } from '../dreamArtSetReceipt'
 import { buildDreamArtSetChunks, normalizeDreamArtSet } from '../dreamArtSet'
 
 const raw = {
@@ -81,3 +82,35 @@ assert.ok(planner.includes('buildArtRandomPools(keys,'))
 assert.ok(planner.includes('resolveArtFacetSelection'))
 assert.ok(planner.includes('resolveRandomCheckpointFamily'))
 console.log('Dream Studio art-set plan contract passed.')
+
+const keys = Array.from({ length: 50 }, (_, i) => dreamArtSetRequestKey(42, i + 1))
+assert.equal(new Set(keys).size, 50)
+assert.notEqual(keys[0], dreamArtSetRequestKey(43, 1))
+assert.ok(isDreamArtSetRequestKey('DDSET:42:1'))
+assert.throws(() => dreamArtSetRequestKey(42, 51))
+assert.deepEqual(parseDreamArtSetDispatch({ dreamArtSetId: 42, ordinal: 1 }), { setId: 42, ordinal: 1, retryJobId: null })
+assert.throws(() => parseDreamArtSetDispatch({ dreamArtSetId: 42, ordinal: 1, prompt: 'override' }))
+assert.throws(() => parseDreamArtSetDispatch({ dreamArtSetId: 42, ordinal: 51 }))
+assert.equal(dreamArtSetReceiptDecision(null, null), 'create')
+assert.equal(dreamArtSetReceiptDecision(null, 5), 'conflict')
+for (const status of ['PENDING', 'RUNNING', 'DONE', 'FAILED', 'CANCELLED']) {
+  assert.equal(dreamArtSetReceiptDecision({ id: 5, status }, null), 'reuse')
+  assert.equal(dreamArtSetReceiptDecision({ id: 6, status }, 5), 'reuse')
+}
+assert.equal(dreamArtSetReceiptDecision({ id: 5, status: 'FAILED' }, 5), 'create')
+assert.equal(dreamArtSetReceiptDecision({ id: 5, status: 'CANCELLED' }, 5), 'create')
+assert.equal(dreamArtSetReceiptDecision({ id: 5, status: 'DONE' }, 5), 'reuse')
+const dispatchSource = readFileSync('server/utils/dreamArtSetDispatch.ts', 'utf8')
+assert.ok(dispatchSource.includes('FOR UPDATE'))
+assert.ok(dispatchSource.includes('verifyStoredRandomReferences'))
+assert.ok(dispatchSource.includes('verifyStoredFixedFacets'))
+assert.ok(dispatchSource.includes('resolveDreamArtSetCheckpoint(input, auth)'))
+assert.ok(dispatchSource.includes('userId: auth.user.id'))
+const enqueueSource = readFileSync('server/api/art/enqueue.post.ts', 'utf8')
+assert.ok(enqueueSource.includes('await requireDailyDreamMember(event)'))
+assert.ok(enqueueSource.includes('!gate.free'))
+assert.ok(enqueueSource.includes('await assertDreamArtSetReplay(dreamSet, randomReferences, facets)'))
+assert.ok(enqueueSource.includes('await createDreamArtSetJob(dreamSet, jobData)'))
+assert.ok(enqueueSource.includes('isDreamArtSetRequestKey(requestKey)'))
+const queueSource = readFileSync('server/api/art/queue/index.post.ts', 'utf8')
+assert.ok(queueSource.includes('isDreamArtSetRequestKey(requestKey)'))

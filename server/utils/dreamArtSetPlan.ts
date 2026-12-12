@@ -22,7 +22,7 @@ function unavailable(): never {
   })
 }
 
-export async function resolveDreamArtSetPlan(
+export async function resolveDreamArtSetCheckpoint(
   input: DreamArtSetInput,
   auth: DailyDreamMemberAuth,
 ) {
@@ -69,6 +69,14 @@ export async function resolveDreamArtSetPlan(
     !['sdxl', 'sdxl-distilled', 'pony', 'illustrious', 'sd15'].includes(family)
   )
     unavailable()
+  return { checkpoint, family }
+}
+
+export async function resolveDreamArtSetPlan(
+  input: DreamArtSetInput,
+  auth: DailyDreamMemberAuth,
+) {
+  const { checkpoint, family } = await resolveDreamArtSetCheckpoint(input, auth)
   const keys = extractPlaceholderKeys(input.prompt, { allowSingleBrace: true })
   const occurrences =
     input.prompt.match(/\{\{?\s*[a-zA-Z0-9_:-]+\s*\}\}?/g)?.length ?? 0

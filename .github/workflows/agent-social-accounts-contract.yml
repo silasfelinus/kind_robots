@@ -1,0 +1,34 @@
+name: Agent Social Accounts Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'prisma/agent-profile.prisma'
+      - 'prisma/migrations/20261212030000_agent_social_accounts/**'
+      - 'server/api/agent-profiles/[[]id]/social-accounts/**'
+      - 'server/utils/agentSocialAccounts.ts'
+      - 'server/utils/agentSocialNetworks.ts'
+      - 'server/utils/secretCrypto.ts'
+      - 'utils/scripts/verifyAgentSocialAccounts.test.ts'
+      - '.github/workflows/agent-social-accounts-contract.yml'
+concurrency:
+  # Cancel superseded runs on the same PR; push/dispatch runs never cancel.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Verify agent social accounts contract
+        run: npx tsx utils/scripts/verifyAgentSocialAccounts.test.ts

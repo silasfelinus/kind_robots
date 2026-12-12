@@ -286,6 +286,18 @@ const page = readFileSync(
 assert.match(page, /if \(viaSpeech\) void listener\.sendLeased\(task\)/)
 assert.match(page, /listener\.loadSetting\(/)
 
+assert.match(page, /<header-page-tools v-if="listener.enabled">/)
+assert.match(page, /data-testid="serendipity-header-mic"/)
+assert.match(page, /'kind-icon:pause'/)
+assert.match(page, /onBeforeUnmount\(\(\) => \{[\s\S]*listener\.pause\(\)/)
+const header = readFileSync(
+  new URL('../../components/navigation/workspace-header.vue', import.meta.url),
+  'utf8',
+)
+assert.match(
+  header,
+  /userStore\.isLoggedIn[\s\S]*\(userStore\.isAdmin \|\| userStore\.isFamily\)[\s\S]*route\.path !== '\/serendipity'[\s\S]*to="\/serendipity"[\s\S]*data-testid="header-serendipity-link"/,
+)
 const voiceStore = readFileSync(
   new URL('../../stores/serendipityVoiceStore.ts', import.meta.url),
   'utf8',

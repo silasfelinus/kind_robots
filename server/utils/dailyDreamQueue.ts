@@ -184,10 +184,15 @@ export async function claimDailyDreamWork(input: DailyDreamClaimInput) {
       const status = (error as { statusCode?: number } | null)?.statusCode
       if (status !== 400 && status !== 403) throw error
       await prisma.dailyDreamRequest.updateMany({
-        where: { id: candidate.id, status: queued, revision: candidate.revision },
+        where: {
+          id: candidate.id,
+          status: queued,
+          revision: candidate.revision,
+        },
         data: {
           status: 'FAILED',
-          lastError: 'Request owner or a selected resource is no longer eligible.',
+          lastError:
+            'Request owner or a selected resource is no longer eligible.',
           revision: { increment: 1 },
         },
       })

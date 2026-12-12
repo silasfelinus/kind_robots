@@ -311,12 +311,15 @@ assert.ok(completionRoute.includes('requireDailyDreamWorker(event)'))
 
 const context = readFileSync('server/utils/dailyDreamWorkerContext.ts', 'utf8')
 assert.ok(context.includes('where: { id: request.userId }'))
-assert.ok(context.includes('userHasRole(owner, \'FAMILY\')'))
+assert.ok(context.includes("userHasRole(owner, 'FAMILY')"))
 assert.ok(context.includes('viewerShowsMature(owner)'))
 assert.ok(context.includes('resolveDailyDreamReferenceCard('))
 assert.ok(context.includes('randomIds[slot.key]'))
 assert.ok(context.includes('allowExternalModel: false'))
 assert.ok(server.includes('input: resolved.storedInput'))
 assert.ok(server.includes('revision: candidate.revision'))
-assert.ok(server.indexOf('await resolveDailyDreamWorkerContext(candidate)') < server.indexOf('tx.dailyDreamClaim.create'))
+assert.ok(
+  server.indexOf('await resolveDailyDreamWorkerContext(candidate)') <
+    server.indexOf('tx.dailyDreamClaim.create'),
+)
 assert.ok(server.includes('context: resolved.context'))

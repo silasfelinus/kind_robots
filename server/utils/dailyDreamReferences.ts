@@ -233,11 +233,20 @@ export async function resolveDailyDreamReferenceCard(
               : kind === 'project'
                 ? await prisma.project.count({ where })
                 : await prisma.dream.count({ where: dreamWhere })
-    if (!count) throw createError({ statusCode: 400, message: 'A catalog reference is unavailable.' })
+    if (!count)
+      throw createError({
+        statusCode: 400,
+        message: 'A catalog reference is unavailable.',
+      })
     skip = randomInt(count)
   }
   const args = { where, skip, take: 1, orderBy: { id: 'asc' } as const }
-  const select = { id: true, compactArtPrompt: true, isPublic: true, isMature: true } as const
+  const select = {
+    id: true,
+    compactArtPrompt: true,
+    isPublic: true,
+    isMature: true,
+  } as const
   const named = { ...args, select: { ...select, name: true } as const }
   const titled = { ...args, select: { ...select, title: true } as const }
   const rows =
@@ -253,7 +262,11 @@ export async function resolveDailyDreamReferenceCard(
               ? await prisma.project.findMany(titled)
               : await prisma.dream.findMany({ ...titled, where: dreamWhere })
   const row = rows[0]
-  if (!row) throw createError({ statusCode: 400, message: 'A catalog reference is unavailable.' })
+  if (!row)
+    throw createError({
+      statusCode: 400,
+      message: 'A catalog reference is unavailable.',
+    })
   const label = 'name' in row ? row.name : row.title
   return {
     id: row.id,

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { dailyDreamReferenceSlots, readDailyDreamStoredInput, storeDailyDreamRandomSelections } from '../dailyDreamStoredInput'
+import {
+  dailyDreamReferenceSlots,
+  readDailyDreamStoredInput,
+  storeDailyDreamRandomSelections,
+} from '../dailyDreamStoredInput'
 import {
   effectiveDailyDreamFacetIds,
   normalizeDailyDreamDraft,
@@ -156,13 +160,31 @@ assert.ok(referencePicker.includes("mode: 'fixed'"))
 assert.ok(referencePicker.includes('epoch !== requestEpoch'))
 
 // Random selections are server-only and must exactly cover the original slots.
-const randomSlots = dailyDreamReferenceSlots(referenced).filter((slot) => slot.reference.mode === 'random')
-assert.deepEqual(randomSlots.map((slot) => slot.key), ['shared:location:random', 'output:vibe:location:random'])
+const randomSlots = dailyDreamReferenceSlots(referenced).filter(
+  (slot) => slot.reference.mode === 'random',
+)
+assert.deepEqual(
+  randomSlots.map((slot) => slot.key),
+  ['shared:location:random', 'output:vibe:location:random'],
+)
 const pins = { 'shared:location:random': 31, 'output:vibe:location:random': 44 }
 const stored = storeDailyDreamRandomSelections(referenced, pins)
-assert.deepEqual(readDailyDreamStoredInput(stored), { input: referenced, randomIds: pins })
-assert.deepEqual(readDailyDreamStoredInput(referenced), { input: referenced, randomIds: null })
+assert.deepEqual(readDailyDreamStoredInput(stored), {
+  input: referenced,
+  randomIds: pins,
+})
+assert.deepEqual(readDailyDreamStoredInput(referenced), {
+  input: referenced,
+  randomIds: null,
+})
 assert.throws(() => normalizeDailyDreamInput(stored))
 assert.throws(() => storeDailyDreamRandomSelections(referenced, {}))
-assert.throws(() => storeDailyDreamRandomSelections(referenced, { ...pins, other: 1 }))
-assert.throws(() => storeDailyDreamRandomSelections(referenced, { ...pins, 'shared:location:random': 0 }))
+assert.throws(() =>
+  storeDailyDreamRandomSelections(referenced, { ...pins, other: 1 }),
+)
+assert.throws(() =>
+  storeDailyDreamRandomSelections(referenced, {
+    ...pins,
+    'shared:location:random': 0,
+  }),
+)

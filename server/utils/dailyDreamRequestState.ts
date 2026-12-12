@@ -49,7 +49,9 @@ async function loadOwned(id: number, auth: DailyDreamMemberAuth) {
     include: dailyDreamRequestInclude,
     omit: dailyDreamOwnerOmit,
   })
-  return row ? { ...row, input: readDailyDreamStoredInput(row.input).input } : null
+  return row
+    ? { ...row, input: readDailyDreamStoredInput(row.input).input }
+    : null
 }
 
 /**

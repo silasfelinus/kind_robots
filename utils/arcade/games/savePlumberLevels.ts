@@ -8682,6 +8682,7 @@ export const RIGGING_TIERS = [
   { from: 60, to: 79, floor: 15, spring: 74, light: 68 },
   { from: 80, to: 99, floor: 9, spring: 94, light: 88 },
 ]
+export const RIGGING_HIGH_WIRE = { from: 86, to: 90, row: 6, gear: 88 }
 export const BIG_TOP_RIGGING: StageDef = {
   code: '4-rigging',
   name: 'Big Top Rigging',
@@ -8692,6 +8693,9 @@ export const BIG_TOP_RIGGING: StageDef = {
         (tier) => col >= tier.from && col <= tier.to,
       )!
       if (row >= tier.floor) return '#'
+      const wire = RIGGING_HIGH_WIRE
+      if (row === wire.row - 1 && col === wire.gear) return '*'
+      if (row === wire.row && col >= wire.from && col <= wire.to) return '='
       if (row === tier.floor - 1) {
         if (col === 2) return '@'
         if (col === 5) return '5'
@@ -8894,6 +8898,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
   STRONGMAN_ALLEY.code,
+  BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,
 ]
 

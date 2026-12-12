@@ -12721,7 +12721,10 @@ export class PlumberRun implements ArcadeGameInstance {
         ? (windfallBackdropArt(this.stage.code) ??
             lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
-            bluebellInteriorArt(this.stage.code))
+            bluebellInteriorArt(this.stage.code) ??
+            (chapelCourse(this.stage.code)
+              ? plumberStageArt(this.stage.code)
+              : null))
         : null,
     )
     const skyPath =

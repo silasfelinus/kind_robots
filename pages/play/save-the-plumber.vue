@@ -42,6 +42,9 @@
             screen !== 'quests'
           "
           class="plumber-motion"
+          :class="{
+            'plumber-motion--title': clipRoot === PLUMBER_TITLE_PERFORMANCE,
+          }"
           aria-hidden="true"
         >
           <img
@@ -755,7 +758,10 @@ import { useArcadeStore } from '~/stores/arcadeStore'
 import { useUserStore } from '~/stores/userStore'
 import { PLUMBER_WORLDS } from '~/utils/arcade/games/savePlumberWorlds'
 import { stageNode } from '~/utils/arcade/games/savePlumberOverworld'
-import { plumberMenuMotion } from '~/utils/arcade/games/savePlumberCinematics'
+import {
+  PLUMBER_TITLE_PERFORMANCE,
+  plumberMenuMotion,
+} from '~/utils/arcade/games/savePlumberCinematics'
 
 type Screen =
   | 'title'
@@ -1626,6 +1632,11 @@ useHead({ title: 'Save the Plumber · Kind Robots Arcade' })
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
+  /* Keep Pip's face and wrench in the short phone-landscape title crop. */
+  .plumber-motion--title .plumber-motion-image,
+  .plumber-motion--title .plumber-motion-video {
+    object-position: center 12%;
+  }
   .plumber-console-bottom {
     min-height: 1.8rem;
     padding-top: 0.1rem;

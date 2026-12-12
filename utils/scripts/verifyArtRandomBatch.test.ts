@@ -517,10 +517,12 @@ for (const change of [
   { isMature: true },
   { isPublic: undefined },
 ]) {
-  assert.ok(!storedArtRandomReferenceMatches(storedPick, {
-    ...storedPick,
-    ...change,
-  }))
+  assert.ok(
+    !storedArtRandomReferenceMatches(storedPick, {
+      ...storedPick,
+      ...change,
+    }),
+  )
 }
 assert.ok(replaySource.includes('userIsAdmin(owner)'))
 assert.ok(replaySource.includes('viewerShowsMature(owner)'))

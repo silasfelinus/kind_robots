@@ -27,7 +27,10 @@ import type {
   ArtGeneratorEngine,
   CheckpointFamily,
 } from '~/utils/artGeneratorPresets'
-import { fixedArtObjectKey, isArtRandomObjectType } from '~/utils/artRandomOptions'
+import {
+  fixedArtObjectKey,
+  isArtRandomObjectType,
+} from '~/utils/artRandomOptions'
 import { artReferenceVisibility } from '~/utils/artFacetPrompt'
 
 const ENGINES = ['krea2', 'flux2', 'flux', 'comfy', 'sdxl-img2img']
@@ -268,7 +271,9 @@ export async function revalidateArtRandomJobReferences(
       invalid()
     const object = isArtRandomObjectType(kind)
     if (!object && kind !== 'facet' && kind !== 'lora') invalid()
-    const source: ArtRandomPoolSource = object ? 'object' : kind as 'facet' | 'lora'
+    const source: ArtRandomPoolSource = object
+      ? 'object'
+      : (kind as 'facet' | 'lora')
     const poolKey = isArtRandomObjectType(kind)
       ? fixedArtObjectKey(kind, id)
       : key
@@ -279,8 +284,7 @@ export async function revalidateArtRandomJobReferences(
     const current = pools
       .getPool(poolKey)
       ?.find((pick) => pick.kind === kind && pick.sourceId === id)
-    if (!current || !storedArtRandomReferenceMatches(stored, current))
-      invalid()
+    if (!current || !storedArtRandomReferenceMatches(stored, current)) invalid()
     verified.push(current)
   }
   const save = record(payload.save)

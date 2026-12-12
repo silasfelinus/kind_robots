@@ -181,12 +181,12 @@ export function storedArtRandomReferenceMatches(
 ): boolean {
   return Boolean(
     current &&
-      current.kind === stored.kind &&
-      current.sourceId === stored.sourceId &&
-      current.value === stored.value &&
-      typeof stored.isPublic === 'boolean' &&
-      current.isPublic === stored.isPublic &&
-      typeof stored.isMature === 'boolean' &&
-      current.isMature === stored.isMature,
+    current.kind === stored.kind &&
+    current.sourceId === stored.sourceId &&
+    current.value === stored.value &&
+    typeof stored.isPublic === 'boolean' &&
+    current.isPublic === stored.isPublic &&
+    typeof stored.isMature === 'boolean' &&
+    current.isMature === stored.isMature,
   )
 }

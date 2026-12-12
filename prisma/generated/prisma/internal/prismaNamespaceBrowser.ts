@@ -88,6 +88,8 @@ export const ModelName = {
   CharacterFacet: 'CharacterFacet',
   BotFacet: 'BotFacet',
   RewardFacet: 'RewardFacet',
+  Fundraiser: 'Fundraiser',
+  FundraiserReport: 'FundraiserReport',
   MandarinAudioAsset: 'MandarinAudioAsset',
   MandarinCatalogOverride: 'MandarinCatalogOverride',
   MandarinCatalogChange: 'MandarinCatalogChange',
@@ -849,6 +851,44 @@ export const RewardFacetScalarFieldEnum = {
 } as const
 
 export type RewardFacetScalarFieldEnum = (typeof RewardFacetScalarFieldEnum)[keyof typeof RewardFacetScalarFieldEnum]
+
+
+export const FundraiserScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  status: 'status',
+  title: 'title',
+  summary: 'summary',
+  story: 'story',
+  cause: 'cause',
+  beneficiary: 'beneficiary',
+  relation: 'relation',
+  donationUrl: 'donationUrl',
+  platform: 'platform',
+  submittedAt: 'submittedAt',
+  approvedAt: 'approvedAt',
+  reviewedAt: 'reviewedAt',
+  reviewedById: 'reviewedById',
+  reviewNote: 'reviewNote',
+  hiddenAt: 'hiddenAt'
+} as const
+
+export type FundraiserScalarFieldEnum = (typeof FundraiserScalarFieldEnum)[keyof typeof FundraiserScalarFieldEnum]
+
+
+export const FundraiserReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  fundraiserId: 'fundraiserId',
+  reporterUserId: 'reporterUserId',
+  reason: 'reason',
+  details: 'details',
+  resolvedAt: 'resolvedAt'
+} as const
+
+export type FundraiserReportScalarFieldEnum = (typeof FundraiserReportScalarFieldEnum)[keyof typeof FundraiserReportScalarFieldEnum]
 
 
 export const MandarinAudioAssetScalarFieldEnum = {
@@ -3910,6 +3950,30 @@ export const RewardFacetOrderByRelevanceFieldEnum = {
 } as const
 
 export type RewardFacetOrderByRelevanceFieldEnum = (typeof RewardFacetOrderByRelevanceFieldEnum)[keyof typeof RewardFacetOrderByRelevanceFieldEnum]
+
+
+export const FundraiserOrderByRelevanceFieldEnum = {
+  status: 'status',
+  title: 'title',
+  summary: 'summary',
+  story: 'story',
+  cause: 'cause',
+  beneficiary: 'beneficiary',
+  relation: 'relation',
+  donationUrl: 'donationUrl',
+  platform: 'platform',
+  reviewNote: 'reviewNote'
+} as const
+
+export type FundraiserOrderByRelevanceFieldEnum = (typeof FundraiserOrderByRelevanceFieldEnum)[keyof typeof FundraiserOrderByRelevanceFieldEnum]
+
+
+export const FundraiserReportOrderByRelevanceFieldEnum = {
+  reason: 'reason',
+  details: 'details'
+} as const
+
+export type FundraiserReportOrderByRelevanceFieldEnum = (typeof FundraiserReportOrderByRelevanceFieldEnum)[keyof typeof FundraiserReportOrderByRelevanceFieldEnum]
 
 
 export const MandarinAudioAssetOrderByRelevanceFieldEnum = {

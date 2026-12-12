@@ -1,0 +1,36 @@
+name: Community Fundraisers Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'prisma/fundraiser.prisma'
+      - 'prisma/migrations/20261212050000_community_fundraisers/**'
+      - 'server/api/fundraisers/**'
+      - 'server/api/admin/fundraisers/**'
+      - 'server/utils/fundraisers.ts'
+      - 'utils/fundraiserContract.ts'
+      - 'stores/fundraiserReviewStore.ts'
+      - 'components/user/fundraiser-review-panel.vue'
+      - 'utils/scripts/verifyFundraisers.test.ts'
+      - '.github/workflows/community-fundraisers-contract.yml'
+concurrency:
+  # Cancel superseded runs on the same PR; push/dispatch runs never cancel.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Verify community fundraisers contract
+        run: npx tsx utils/scripts/verifyFundraisers.test.ts

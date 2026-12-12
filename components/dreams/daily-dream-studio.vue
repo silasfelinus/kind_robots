@@ -413,6 +413,7 @@
             Load older requests
           </button>
         </section>
+        <daily-dream-shared-workshop v-else-if="view === 'shared'" />
         <section v-else-if="view === 'art-sets'" class="space-y-4">
           <h2 class="font-serif text-2xl font-black">Art Sets</h2>
           <div
@@ -517,7 +518,13 @@ import {
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
 
 type View =
-  'welcome' | 'creations' | 'compose' | 'upcoming' | 'pitches' | 'art-sets'
+  | 'welcome'
+  | 'creations'
+  | 'compose'
+  | 'upcoming'
+  | 'shared'
+  | 'pitches'
+  | 'art-sets'
 const archive = useDailyDreamArchiveStore()
 const requests = useDailyDreamRequestStore()
 const userStore = useUserStore()
@@ -531,6 +538,7 @@ const views: Array<{ id: View; label: string; family?: boolean }> = [
   { id: 'creations', label: 'Creations' },
   { id: 'compose', label: 'Compose', family: true },
   { id: 'upcoming', label: 'Upcoming', family: true },
+  { id: 'shared', label: 'Shared', family: true },
   { id: 'pitches', label: 'Pitch Review', family: true },
   { id: 'art-sets', label: 'Art Sets', family: true },
 ]

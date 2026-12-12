@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { performFetch } from '@/stores/utils'
+import type { DailyDreamSharedPage } from '@/utils/dailyDreamShared'
 import {
   normalizeDailyDreamDraft,
   type DailyDreamRequestInput,
@@ -79,6 +80,17 @@ export const useDailyDreamRequestStore = defineStore(
       )
       if (!result.success || !result.data) {
         throw new Error(result.message || 'Could not load drafts.')
+      }
+      return result.data
+    }
+
+    async function listShared(before = 0): Promise<DailyDreamSharedPage> {
+      const result = await performFetch<DailyDreamSharedPage>(
+        `${endpoint}/shared?before=${before}`,
+        { cache: 'no-store' },
+      )
+      if (!result.success || !result.data) {
+        throw new Error(result.message || 'Could not load shared requests.')
       }
       return result.data
     }
@@ -213,6 +225,7 @@ export const useDailyDreamRequestStore = defineStore(
 
     return {
       list,
+      listShared,
       save,
       cancel,
       submit,

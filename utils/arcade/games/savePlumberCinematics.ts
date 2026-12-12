@@ -28,3 +28,22 @@ export function plumberCinematicPoster(key: string): string | null {
   const clip = plumberCinematicClip(key)
   return clip ? `${clip}.webp` : null
 }
+
+export const PLUMBER_TITLE_PERFORMANCE: string | null = null
+
+/** The single menu motion slot prefers delivered character-led art. */
+export function plumberMenuMotion(
+  screen: string,
+  world: number,
+  storyIndex: number,
+  titleClip: string | null = PLUMBER_TITLE_PERFORMANCE,
+): string {
+  if (screen === 'title' && titleClip) return titleClip
+  if (screen === 'story') {
+    if (storyIndex === 0) return plumberCinematicClip('intro-discovery')!
+    if (storyIndex === 1) return plumberCinematicClip('intro-capture')!
+  }
+  const mapWorld =
+    screen === 'worlds' ? world : screen === 'story' && storyIndex === 2 ? 8 : 1
+  return `/save-the-plumber/maps/world-${mapWorld}`
+}

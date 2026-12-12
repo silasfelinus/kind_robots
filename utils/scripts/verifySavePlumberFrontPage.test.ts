@@ -259,7 +259,11 @@ assert.doesNotMatch(
   'the Play route is a role-neutral console without retired title or scroll tabs',
 )
 assert.match(page, /prefers-reduced-motion: reduce/)
-assert.match(page, /v-if="!reducedMotion"/, 'reduced motion keeps the still')
+assert.match(
+  page,
+  /v-if="!reducedMotion && !arcade\.stillCamera"/,
+  'reduced motion and the still-camera preference keep the poster still',
+)
 assert.match(page, /@keydown="onScreenKey"/, 'menu has keyboard navigation')
 for (let world = 1; world <= 8; world++) {
   for (const extension of ['webp', 'webm', 'mp4']) {

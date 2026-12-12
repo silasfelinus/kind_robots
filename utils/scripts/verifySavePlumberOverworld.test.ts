@@ -32,6 +32,8 @@ import {
   PRESSROOM_KEEP,
   BARNACLE_BULWARK,
   LAMPLIGHT_RAPIDS,
+  LAMPLIGHT_COBALT_RESTS,
+  LAMPLIGHT_UPPER_COBALT,
   RIGGING_NODE_ID,
   SLUICEGATE_STEPS,
   SLUICE_APPROACH_END,
@@ -885,6 +887,8 @@ for (const course of CHAPEL_COURSES.slice(1)) {
           stage: index,
           node: course.code,
           done: [],
+          // The Cobalt witness already knows the earlier sky spout.
+          secrets: course.code === '4-c' ? ['2-h'] : [],
           score: 0,
           lives: 3,
           tokens: 0,
@@ -1030,6 +1034,32 @@ for (const course of CHAPEL_COURSES.slice(1)) {
     }
   }
   if (course.code === '4-c') {
+    // Use the actual saved outcome of the four-basin swim above, rather
+    // than constructing a save that grants the Cobalt valve by fiat.
+    // Relocate the test save to the previously discovered Sky spout to
+    // exercise the independently loaded optional course.
+    const sealed = readPlumberFile(JSON.parse(JSON.stringify(run.save)))
+    const slot = sealed.slots[0]!
+    assert.ok(slot.done?.includes('4-c'))
+    assert.ok(slot.secrets?.includes('2-h'))
+    const sky = createSavePlumberPreview(
+      options({
+        ...sealed,
+        slots: [{ ...slot, node: 'sky-1', stage: 4 }, null, null],
+      }),
+    )
+    press(sky, 'start')
+    press(sky, 'a')
+    assert.equal(sky.mode, 'map')
+    assert.equal(sky.mapNodeId, 'sky-1')
+    press(sky, 'a')
+    press(sky, 'a')
+    assert.equal(sky.mode, 'play')
+    assert.equal(sky.stage.code, LAMPLIGHT_RAPIDS.code)
+    assert.ok(sky.done.has('4-c'))
+    for (const rest of [...LAMPLIGHT_COBALT_RESTS, ...LAMPLIGHT_UPPER_COBALT])
+      for (let col = rest.from; col <= rest.to; col++)
+        assert.equal(sky.solidAt(col, rest.row), SOLID_BLOCK)
     for (const code of ['2-3', '6-3', '8-1']) {
       const courseIndex = CAMPAIGN.findIndex((stage) => stage.code === code)
       const dam = CAMPAIGN[courseIndex]!.switchBlocks!.find(

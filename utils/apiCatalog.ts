@@ -320,7 +320,8 @@ export function apiCatalogSectionFor(group: string): string {
 
 function paramSegment(segment: string): string {
   const catchAll = /^\[\.\.\.(.+)\]$/.exec(segment)
-  if (catchAll) return `:${catchAll[1]}*`
+  const catchAllName = catchAll?.[1]
+  if (catchAllName) return `:${catchAllName}*`
   return segment.replace(/\[([^\]]+)\]/g, ':$1')
 }
 
@@ -441,7 +442,8 @@ export function apiCatalogDocComment(source: string): string {
   const before = source.slice(0, exportIndex).trimEnd()
   const jsdoc = /\/\*\*([\s\S]*?)\*\/$/.exec(before)
   let text = ''
-  if (jsdoc) text = cleanCommentText(jsdoc[0])
+  const comment = jsdoc?.[0]
+  if (comment) text = cleanCommentText(comment)
   if (!text) {
     const lines = before.split('\n')
     const comments: string[] = []

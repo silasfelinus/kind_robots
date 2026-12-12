@@ -1,6 +1,6 @@
 <template>
   <section
-    class="kr-unbound flex h-full min-h-0 flex-col gap-3 p-3 sm:p-4"
+    class="kr-unbound flex flex-col gap-3 p-3 sm:p-4"
     data-testid="api-docs-page"
   >
     <header-page-bar compact>
@@ -31,7 +31,7 @@
       @open="docs.setHelpOpen(true)"
     />
 
-    <div class="kr-scroll min-h-0 flex-1 space-y-5 pr-1">
+    <div class="space-y-5 pr-1">
       <div
         class="grid gap-4 rounded-2xl border border-base-300 bg-base-200 p-4 md:grid-cols-[auto_1fr]"
       >

@@ -1,6 +1,7 @@
 import { createError } from 'h3'
 import prisma from './prisma'
 import { viewerShowsMature } from './contentAccess'
+import { resolveRandomCheckpointFamily } from './artRandomCheckpoint'
 import {
   buildArtRandomPools,
   ART_RANDOM_POOL_SOURCES,
@@ -14,6 +15,7 @@ import {
 import {
   compactArtBatchReferenceBudget,
   compactArtReferenceBudget,
+  randomCheckpointBudgetFamily,
 } from '~/utils/compactArtPrompt'
 import {
   MAX_RANDOM_BATCH,
@@ -21,7 +23,6 @@ import {
 } from '~/utils/artRandomBatch'
 import type {
   ArtGeneratorEngine,
-  CheckpointFamily,
 } from '~/utils/artGeneratorPresets'
 
 const ENGINES = ['krea2', 'flux2', 'flux', 'comfy', 'sdxl-img2img']
@@ -53,6 +54,7 @@ function record(value: unknown): Record<string, unknown> {
 export async function resolveArtRandomReferenceReplay(options: {
   raw: unknown
   engine: string
+  checkpoint?: string | null
   userId: number
   isAdmin: boolean
   prompt: string
@@ -98,13 +100,6 @@ export async function resolveArtRandomReferenceReplay(options: {
   const engine = ENGINES.includes(options.engine)
     ? (options.engine as ArtGeneratorEngine)
     : null
-  const checkpointFamily = replay.checkpointFamily as CheckpointFamily
-  const { referenceMaxChars, facetBudget } = compactArtBatchReferenceBudget(
-    compactArtReferenceBudget(engine, checkpointFamily),
-    occurrences,
-    options.facetIds.length,
-  )
-  if (occurrences && referenceMaxChars < 8) invalid()
   const user = await prisma.user.findUnique({
     where: { id: options.userId },
     select: {
@@ -116,6 +111,16 @@ export async function resolveArtRandomReferenceReplay(options: {
     },
   })
   if (!user?.isActive) invalid()
+  const checkpointFamily = await resolveRandomCheckpointFamily({
+    engine: options.engine, checkpoint: options.checkpoint,
+    user, isAdmin: options.isAdmin,
+  })
+  if (replay.checkpointFamily !== checkpointFamily) invalid()
+  const { referenceMaxChars, facetBudget } = compactArtBatchReferenceBudget(
+    compactArtReferenceBudget(engine, randomCheckpointBudgetFamily(options.engine, checkpointFamily)),
+    occurrences, options.facetIds.length,
+  )
+  if (occurrences && referenceMaxChars < 8) invalid()
   const showMature = viewerShowsMature(user, replay.showMature)
   if (options.isMature && !viewerShowsMature(user)) invalid()
   const pools = await buildArtRandomPools(keys, {

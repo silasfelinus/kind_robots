@@ -35,7 +35,6 @@ import {
 import {
   DEFAULT_ART_PRESET_ID,
   defaultPresetSettings,
-  detectCheckpointFamily,
 } from '@/utils/artGeneratorPresets'
 import { MAX_LORAS_PER_JOB } from '@/utils/loraLimits'
 import {
@@ -2196,9 +2195,7 @@ export const useArtStore = defineStore('artStore', () => {
           basePrompt,
           batch,
           engine,
-          checkpointFamily: detectCheckpointFamily(
-            useCheckpointStore().selectedCheckpoint,
-          ),
+          checkpoint: base.checkpoint || useCheckpointStore().selectedCheckpoint?.name || '',
           sources: options.sources,
           facetIds: randomBatchFacetIds(base.workflow),
           loraStrength: overrides.loraStrength ?? state.artForm.loraStrength ?? 1,

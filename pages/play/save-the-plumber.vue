@@ -33,8 +33,6 @@
         tabindex="-1"
         @keydown="onScreenKey"
       >
-        <!-- These are the shipped moving Krea world-map plates, not CSS-animated SVG shapes.
-             A real still remains visible on unsupported codecs and for reduced motion. -->
         <div
           v-if="
             screen !== 'play' &&
@@ -53,8 +51,8 @@
             class="plumber-motion-image"
           />
           <video
-            v-if="!reducedMotion"
-            :key="clipWorld"
+            v-if="!reducedMotion && !arcade.stillCamera"
+            :key="clipRoot"
             autoplay
             loop
             muted
@@ -62,6 +60,10 @@
             preload="metadata"
             class="plumber-motion-video"
             :poster="poster"
+            :class="{ 'opacity-0': playingClip !== clipRoot }"
+            @loadstart="playingClip = null"
+            @playing="playingClip = clipRoot"
+            @error="playingClip = null"
           >
             <source :src="clipRoot + '.webm'" type="video/webm" />
             <source :src="clipRoot + '.mp4'" type="video/mp4" />
@@ -753,6 +755,7 @@ import { useArcadeStore } from '~/stores/arcadeStore'
 import { useUserStore } from '~/stores/userStore'
 import { PLUMBER_WORLDS } from '~/utils/arcade/games/savePlumberWorlds'
 import { stageNode } from '~/utils/arcade/games/savePlumberOverworld'
+import { plumberMenuMotion } from '~/utils/arcade/games/savePlumberCinematics'
 
 type Screen =
   | 'title'
@@ -816,15 +819,9 @@ function stageStatus(code: string): string {
   if (plumber.gears.has(code)) labels.push('GEAR FOUND')
   return labels.join(' · ') || 'UNDISCOVERED'
 }
-const clipWorld = computed(() =>
-  screen.value === 'worlds'
-    ? currentWorld.value.id
-    : screen.value === 'story' && storyIndex.value === 2
-      ? 8
-      : 1,
-)
-const clipRoot = computed(
-  () => '/save-the-plumber/maps/world-' + clipWorld.value,
+const playingClip = ref<string | null>(null)
+const clipRoot = computed(() =>
+  plumberMenuMotion(screen.value, currentWorld.value.id, storyIndex.value),
 )
 const poster = computed(() => clipRoot.value + '.webp')
 

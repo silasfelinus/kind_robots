@@ -3,8 +3,10 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import {
   PLUMBER_CINEMATICS,
+  PLUMBER_TITLE_PERFORMANCE,
   plumberCinematicClip,
   plumberCinematicPoster,
+  plumberMenuMotion,
 } from '../arcade/games/savePlumberCinematics'
 
 // Save the Plumber painted cutscene loops (conductor save-the-plumber t-026,
@@ -85,3 +87,50 @@ assert.match(
 )
 
 console.log(`Save the Plumber cinematics: ${PLUMBER_CINEMATICS.length} loops`)
+
+const titleRoot = '/save-the-plumber/cinematics/title-performance'
+assert.equal(plumberMenuMotion('title', 4, 1, null), '/save-the-plumber/maps/world-1')
+assert.equal(plumberMenuMotion('title', 4, 1, titleRoot), titleRoot)
+assert.equal(plumberMenuMotion('story', 4, 0, titleRoot), plumberCinematicClip('intro-discovery'))
+assert.equal(plumberMenuMotion('story', 4, 1, titleRoot), plumberCinematicClip('intro-capture'))
+assert.equal(plumberMenuMotion('story', 4, 2, titleRoot), '/save-the-plumber/maps/world-8')
+assert.equal(plumberMenuMotion('worlds', 4, 0, titleRoot), '/save-the-plumber/maps/world-4')
+assert.equal(plumberMenuMotion('settings', 4, 0, titleRoot), '/save-the-plumber/maps/world-1')
+
+const titleManifest = `public${titleRoot}.json`
+assert.equal(
+  existsSync(titleManifest),
+  PLUMBER_TITLE_PERFORMANCE !== null,
+  'title motion is enabled only alongside its reviewed delivery manifest',
+)
+if (PLUMBER_TITLE_PERFORMANCE !== null) {
+  assert.equal(PLUMBER_TITLE_PERFORMANCE, titleRoot)
+  const delivery = JSON.parse(readFileSync(titleManifest, 'utf8'))
+  assert.equal(delivery.status, 'reviewed')
+  assert.equal(delivery.fps, 16)
+  assert.ok(delivery.encodedFrames >= 32)
+  assert.equal(delivery.sources.length, 2)
+  const [outbound, back] = delivery.sources
+  assert.notEqual(outbound.artImageId, back.artImageId)
+  assert.equal(outbound.sourceImageId, back.lastImageId)
+  assert.equal(outbound.lastImageId, back.sourceImageId)
+  assert.notEqual(outbound.sourceImageId, outbound.lastImageId)
+  for (const extension of ['mp4', 'webm', 'webp']) {
+    const asset = delivery.assets[extension]
+    assert.equal(asset.file, `title-performance.${extension}`)
+    const bytes = readFileSync(`public${titleRoot}.${extension}`)
+    assert.equal(bytes.length, asset.bytes)
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256)
+  }
+}
+
+const page = readFileSync(
+  new URL('../../pages/play/save-the-plumber.vue', import.meta.url),
+  'utf8',
+)
+assert.equal((page.match(/<video\b/g) ?? []).length, 1)
+assert.match(page, /v-if="!reducedMotion && !arcade.stillCamera"/)
+assert.match(page, /:key="clipRoot"/)
+assert.match(page, /@playing="playingClip = clipRoot"/)
+assert.match(page, /'opacity-0': playingClip !== clipRoot/)
+assert.match(page, /@error="playingClip = null"/)

@@ -12,9 +12,21 @@
     </button>
     <div v-if="open" class="mt-2 space-y-2">
       <p class="text-xs opacity-70">
-        Keep an existing resource constant in every image. Only public,
-        non-mature references are supported here for now.
+        Keep an existing resource constant in every image. Private references
+        keep the resulting image private. Mature references follow your account
+        setting.
       </p>
+      <label class="flex items-center gap-2 text-xs">
+        <input
+          v-model="includeVisible"
+          type="checkbox"
+          class="checkbox checkbox-xs"
+          :disabled="disabled"
+        />
+        Include authorized private resources{{
+          userStore.showMature ? ' and mature resources' : ''
+        }}
+      </label>
       <form class="flex flex-wrap gap-1" @submit.prevent="load()">
         <select
           v-model="type"
@@ -78,6 +90,13 @@
             </div>
             <div class="p-1.5">
               <p class="truncate text-xs font-bold">{{ item.label }}</p>
+              <p
+                v-if="!item.isPublic || item.isMature"
+                class="text-[10px] opacity-70"
+              >
+                {{ item.isMature ? 'Mature' : '' }}
+                {{ !item.isPublic ? 'Private' : '' }}
+              </p>
               <p class="line-clamp-2 text-[10px] opacity-70">
                 {{ item.clause }}
               </p>
@@ -102,7 +121,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useUserStore } from '@/stores/userStore'
 import { useArtFixedReferenceStore } from '@/stores/artFixedReferenceStore'
 import {
   ART_RANDOM_OBJECT_OPTIONS,
@@ -114,6 +134,8 @@ import {
 const props = defineProps<{ prompt: string; disabled: boolean }>()
 const emit = defineEmits<{ select: [key: string] }>()
 const catalog = useArtFixedReferenceStore()
+const userStore = useUserStore()
+const includeVisible = ref(false)
 const open = ref(false)
 const type = ref<ArtRandomObjectType>('character')
 const term = ref('')
@@ -140,7 +162,13 @@ async function load(after = 0) {
     loadedTerm = term.value.trim()
   }
   try {
-    const page = await catalog.search(type.value, loadedTerm, after)
+    const page = await catalog.search(
+      type.value,
+      loadedTerm,
+      after,
+      includeVisible.value ? 'visible' : 'public',
+      includeVisible.value && userStore.showMature,
+    )
     if (request !== epoch) return
     items.value = after ? [...items.value, ...page.items] : page.items
     nextAfter.value = page.nextAfter
@@ -153,13 +181,43 @@ async function load(after = 0) {
   }
 }
 
+function clearPage() {
+  epoch++
+  items.value = []
+  nextAfter.value = null
+  failedImages.value = new Set()
+  loading.value = false
+  error.value = ''
+}
+
+watch(
+  [
+    () => userStore.authenticatedUserId,
+    () => userStore.isAdmin,
+    () => userStore.showMature,
+  ],
+  () => {
+    clearPage()
+    open.value = false
+    includeVisible.value = false
+  },
+  { flush: 'sync' },
+)
+watch(
+  includeVisible,
+  () => {
+    clearPage()
+    if (open.value) void load()
+  },
+  { flush: 'sync' },
+)
+
 function toggle() {
   open.value = !open.value
   if (open.value) {
     void load()
   } else {
-    epoch++
-    loading.value = false
+    clearPage()
   }
 }
 </script>

@@ -19,7 +19,8 @@
 // or `{lora:character}` skips the search.
 
 import { createError } from 'h3'
-import { GrantSubject, type Prisma } from '~/prisma/generated/prisma/client'
+import type { Prisma } from '~/prisma/generated/prisma/client'
+import { artObjectReferenceWhere } from './artFixedReferences'
 import prisma from '~/server/utils/prisma'
 import {
   viewerShowsMature,
@@ -292,29 +293,12 @@ async function loadLoraPools(
   return pools
 }
 
-function objectVisibilityFields(source: ArtRandomObjectType) {
-  return {
-    isPublic: true,
-    isMature: true,
-    ...(['character', 'reward', 'dream'].includes(source)
-      ? { packGated: true }
-      : {}),
-    ...(source === 'project' ? { grantSubject: GrantSubject.PROJECT } : {}),
-  }
-}
-
 async function loadObjectPool(
   source: ArtRandomObjectType,
   options: ArtRandomPoolOptions,
   fixedId?: number,
 ): Promise<VariantPick[]> {
-  const where = await visibilityWhere(
-    options.user,
-    objectVisibilityFields(source),
-    options.isAdmin ?? false,
-    options.showMature,
-  )
-  const maturity = randomizerMaturityWhere(options)
+  const where = await artObjectReferenceWhere(source, options)
   const fixedFilter = fixedId === undefined ? {} : { id: fixedId }
 
   let rows: Array<{
@@ -328,7 +312,7 @@ async function loadObjectPool(
   if (source === 'character') {
     rows = (
       await prisma.character.findMany({
-        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
+        where: { ...where, ...fixedFilter },
         select: {
           id: true,
           name: true,
@@ -349,7 +333,7 @@ async function loadObjectPool(
   } else if (source === 'scenario') {
     rows = (
       await prisma.scenario.findMany({
-        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
+        where: { ...where, ...fixedFilter },
         select: {
           id: true,
           title: true,
@@ -370,7 +354,7 @@ async function loadObjectPool(
   } else if (source === 'reward') {
     rows = (
       await prisma.reward.findMany({
-        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
+        where: { ...where, ...fixedFilter },
         select: {
           id: true,
           name: true,
@@ -391,7 +375,7 @@ async function loadObjectPool(
   } else if (source === 'dream') {
     rows = (
       await prisma.dream.findMany({
-        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
+        where: { ...where, ...fixedFilter },
         select: {
           id: true,
           title: true,
@@ -412,7 +396,7 @@ async function loadObjectPool(
   } else if (source === 'bot') {
     rows = (
       await prisma.bot.findMany({
-        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
+        where: { ...where, ...fixedFilter },
         select: {
           id: true,
           name: true,
@@ -433,7 +417,7 @@ async function loadObjectPool(
   } else {
     rows = (
       await prisma.project.findMany({
-        where: { ...where, ...maturity, ...fixedFilter, isActive: true },
+        where: { ...where, ...fixedFilter },
         select: {
           id: true,
           title: true,

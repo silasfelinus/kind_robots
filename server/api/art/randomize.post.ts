@@ -11,6 +11,7 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '~/server/utils/error'
 import { getOptionalApiUser } from '~/server/utils/authGuard'
 import { viewerShowsMature } from '~/server/utils/contentAccess'
+import { resolveRandomCheckpointFamily } from '~/server/utils/artRandomCheckpoint'
 import {
   buildArtRandomPools,
   knownArtPlaceholders,
@@ -25,12 +26,10 @@ import { MAX_RANDOM_BATCH } from '~/utils/artRandomBatch'
 import {
   compactArtBatchReferenceBudget,
   compactArtReferenceBudget,
+  randomCheckpointBudgetFamily,
 } from '~/utils/compactArtPrompt'
 import { normalizeArtFacetIds } from '~/server/utils/artFacetSelection'
-import type {
-  ArtGeneratorEngine,
-  CheckpointFamily,
-} from '~/utils/artGeneratorPresets'
+import type { ArtGeneratorEngine } from '~/utils/artGeneratorPresets'
 
 const ENGINES: ArtGeneratorEngine[] = [
   'krea2',
@@ -40,21 +39,11 @@ const ENGINES: ArtGeneratorEngine[] = [
   'sdxl-img2img',
 ]
 
-const CHECKPOINT_FAMILIES: CheckpointFamily[] = [
-  'sdxl',
-  'sdxl-distilled',
-  'pony',
-  'illustrious',
-  'sd15',
-  'archive',
-  'unknown',
-]
-
 type RandomizeBody = {
   basePrompt?: unknown
   batch?: unknown
   engine?: unknown
-  checkpointFamily?: unknown
+  checkpoint?: unknown
   sources?: unknown
   loraStrength?: unknown
   seed?: unknown
@@ -110,12 +99,12 @@ export default defineEventHandler(async (event) => {
       ? (requestedEngine as ArtGeneratorEngine)
       : null
 
-    const requestedFamily = String(body?.checkpointFamily ?? 'unknown')
-    const checkpointFamily = CHECKPOINT_FAMILIES.includes(
-      requestedFamily as CheckpointFamily,
-    )
-      ? (requestedFamily as CheckpointFamily)
-      : 'unknown'
+    const checkpointFamily = await resolveRandomCheckpointFamily({
+      engine: requestedEngine,
+      checkpoint: body?.checkpoint,
+      user: auth.user,
+      isAdmin: auth.isAdmin ?? false,
+    })
 
     const loraStrength = Number(body?.loraStrength ?? 1)
 
@@ -124,7 +113,10 @@ export default defineEventHandler(async (event) => {
     const occurrences =
       basePrompt.match(/\{\{?\s*[a-zA-Z0-9_:-]+\s*\}\}?/g)?.length ?? 0
     const { referenceMaxChars, facetBudget } = compactArtBatchReferenceBudget(
-      compactArtReferenceBudget(engine, checkpointFamily),
+      compactArtReferenceBudget(
+        engine,
+        randomCheckpointBudgetFamily(requestedEngine, checkpointFamily),
+      ),
       occurrences,
       normalizeArtFacetIds(body?.facetIds).length,
     )

@@ -117,3 +117,16 @@ export function compactArtBatchReferenceBudget(
     ),
   }
 }
+
+/** Unknown named checkpoints may be SD 1.5. Use its smaller allowance until
+ * the server can establish a family; keep the compatibility family separate. */
+export function randomCheckpointBudgetFamily<T extends string>(
+  engine: string,
+  family: T,
+): T | 'sd15' {
+  const named =
+    engine === 'comfy' || engine === 'sdxl-img2img' || engine === 'a1111'
+  return named && (family === 'unknown' || family === 'archive')
+    ? 'sd15'
+    : family
+}

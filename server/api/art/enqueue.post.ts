@@ -608,6 +608,7 @@ export default defineEventHandler(async (event) => {
         : await resolveArtRandomReferenceReplay({
             raw: body.randomReferenceReplay,
             engine,
+            checkpoint: body.checkpoint,
             userId: gate.user.id,
             isAdmin,
             prompt: requestedPrompt,

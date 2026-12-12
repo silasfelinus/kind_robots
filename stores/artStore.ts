@@ -1,6 +1,6 @@
 // /stores/artStore.ts
 import { defineStore } from 'pinia'
-import { computed, reactive, ref, toRefs } from 'vue'
+import { computed, reactive, ref, toRefs, watch } from 'vue'
 import { resolveArtImageSrc } from '@/utils/artImageSrc'
 import { resolveMaturityPrivacy } from '@/utils/maturityPrivacy'
 import { preloadArtwork } from '@/stores/helpers/artworkLoadHelper'
@@ -35,7 +35,6 @@ import {
 import {
   DEFAULT_ART_PRESET_ID,
   defaultPresetSettings,
-  detectCheckpointFamily,
 } from '@/utils/artGeneratorPresets'
 import { MAX_LORAS_PER_JOB } from '@/utils/loraLimits'
 import {
@@ -516,7 +515,12 @@ export const useArtStore = defineStore('artStore', () => {
   const matureArtImages = computed(() => state.artImages.filter((image) => image.isMature))
   const safeArtImages = computed(() => state.artImages.filter((image) => !image.isMature))
 
-  const showMature = computed(() => userStore.user?.showMature ?? userStore.showMature ?? false)
+  const showMature = computed(() => userStore.showMature)
+  let randomBatchViewerEpoch = 0
+  watch([() => userStore.authenticatedUserId, () => userStore.isAdmin, showMature], () => {
+    randomBatchViewerEpoch++
+    state.lastRandomBatchPlan = null
+  }, { flush: 'sync' })
 
   const generationServers = computed<Server[]>(() => {
     const servers = Array.isArray(serverStore.servers) ? (serverStore.servers as Server[]) : []
@@ -2181,6 +2185,7 @@ export const useArtStore = defineStore('artStore', () => {
       overrides.engine ?? state.artForm.engine ?? PRODUCT_DEFAULT_ART_SETTINGS.engine
 
     const base = mergeCurrentArtOverrides(overrides)
+    const viewerEpoch = randomBatchViewerEpoch
     const response = await performFetch<ArtRandomBatchPlan>(
       '/api/art/randomize',
       {
@@ -2190,9 +2195,7 @@ export const useArtStore = defineStore('artStore', () => {
           basePrompt,
           batch,
           engine,
-          checkpointFamily: detectCheckpointFamily(
-            useCheckpointStore().selectedCheckpoint,
-          ),
+          checkpoint: base.checkpoint || useCheckpointStore().selectedCheckpoint?.name || '',
           sources: options.sources,
           facetIds: randomBatchFacetIds(base.workflow),
           loraStrength: overrides.loraStrength ?? state.artForm.loraStrength ?? 1,
@@ -2210,6 +2213,7 @@ export const useArtStore = defineStore('artStore', () => {
       return { success: false, message, jobIds: [] }
     }
 
+    if (viewerEpoch !== randomBatchViewerEpoch) return { success: false, message: 'Account or maturity setting changed. Roll again.', jobIds: [] }
     const plan = response.data
 
     /*
@@ -2234,6 +2238,10 @@ export const useArtStore = defineStore('artStore', () => {
     let truncated = false
 
     for (const variant of plan.variants) {
+      if (viewerEpoch !== randomBatchViewerEpoch) {
+        failures.push('Account or maturity setting changed; remaining images were not queued.')
+        break
+      }
       /*
        * Rolled first. The server truncates the stack at MAX_LORAS_PER_JOB, and
        * dropping the rolled picks is the failure that makes ten jobs come back
@@ -2292,7 +2300,7 @@ export const useArtStore = defineStore('artStore', () => {
         : `Queued ${jobIds.length} image${jobIds.length === 1 ? '' : 's'}.`
 
     setGenerationMessage(jobIds.length ? 'success' : 'error', message)
-    state.lastRandomBatchPlan = plan
+    if (viewerEpoch === randomBatchViewerEpoch) state.lastRandomBatchPlan = plan
 
     return { success: jobIds.length > 0, message, jobIds, plan }
   }

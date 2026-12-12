@@ -14,6 +14,10 @@ import {
   LAMPLIGHT_NODE_ID,
   LAMPLIGHT_UPPER,
   PARADE_FLOATS,
+  STRONGMAN_BIG_TOP,
+  STRONGMAN_FINALE,
+  STRONGMAN_SIDESHOW_START,
+  STRONGMAN_TENT,
   TILE,
   chapelCourse,
 } from './savePlumberLevels'
@@ -28,6 +32,7 @@ import {
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
+  STRONGMAN_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
 
 const ROOT = '/images/arcade/save-the-plumber'
@@ -144,6 +149,109 @@ export function cottongearCanopyArt(code: string, name: string): string | null {
   return code === COTTONGEAR_CODE && name === 'COTTONGEAR STATION'
     ? COTTONGEAR_ART.canopy
     : null
+}
+
+export const STRONGMAN_ART = {
+  backdrop: STRONGMAN_DELIVERY_CANDIDATES.strongmanBackdrop.path,
+  mast: STRONGMAN_DELIVERY_CANDIDATES.strongmanStrikerMast.path,
+  plank: STRONGMAN_DELIVERY_CANDIDATES.strongmanSeesawPlank.path,
+  pivot: STRONGMAN_DELIVERY_CANDIDATES.strongmanSeesawPivot.path,
+  tent: STRONGMAN_DELIVERY_CANDIDATES.strongmanWeighInTent.path,
+  bigTop: STRONGMAN_DELIVERY_CANDIDATES.strongmanBigTop.path,
+  finale: STRONGMAN_DELIVERY_CANDIDATES.strongmanFinale.path,
+  funhouse: STRONGMAN_DELIVERY_CANDIDATES.strongmanFunhouse.path,
+  encore: STRONGMAN_DELIVERY_CANDIDATES.strongmanEncore.path,
+} as const
+
+/** Strongman Alley is stage code 4-alley (map node 4-2). */
+export const STRONGMAN_CODE = '4-alley'
+
+/** Columns over which one Strongman backdrop crossfades into the next. */
+export const STRONGMAN_BACKDROP_BLEND = 12
+
+/**
+ * The far backdrop at the camera's centre column: the strength-test midway,
+ * then the ring-toss and Ferris finale, then the sideshow encore, each
+ * crossfading into the next across STRONGMAN_BACKDROP_BLEND columns at the
+ * act boundary. `over` is drawn on top of `base` at `alpha`.
+ */
+export function strongmanBackdrops(
+  code: string,
+  col: number,
+): { base: string; over: string | null; alpha: number } | null {
+  if (code !== STRONGMAN_CODE || !Number.isFinite(col)) return null
+  const half = STRONGMAN_BACKDROP_BLEND / 2
+  const zones = [
+    [STRONGMAN_FINALE.start, STRONGMAN_ART.backdrop, STRONGMAN_ART.finale],
+    [STRONGMAN_SIDESHOW_START, STRONGMAN_ART.finale, STRONGMAN_ART.encore],
+  ] as const
+  for (const [edge, before, after] of zones) {
+    if (col < edge - half) return { base: before, over: null, alpha: 0 }
+    if (col < edge + half)
+      return {
+        base: before,
+        over: after,
+        alpha: (col - (edge - half)) / STRONGMAN_BACKDROP_BLEND,
+      }
+  }
+  return { base: STRONGMAN_ART.encore, over: null, alpha: 0 }
+}
+
+/**
+ * The Big Top Gravity backdrop, in stage pixels: behind the fresh boots, the
+ * Wild Tap, the crate wall and the Pearl's cage. Crates stay code-drawn.
+ */
+export function strongmanBigTopBackdrop() {
+  const from = STRONGMAN_BIG_TOP.boots - 1
+  const to = STRONGMAN_BIG_TOP.cage.to + 2
+  const top = 9
+  return {
+    x: from * TILE,
+    y: top * TILE,
+    w: (to + 1 - from) * TILE,
+    h: (STRONGMAN_BIG_TOP.tap.row - top) * TILE,
+  }
+}
+
+/**
+ * The Funhouse mirror hall's painted panels, in stage pixels: the open hall
+ * under the cracked deck split into near-16:9 panels, every other one
+ * mirrored, so one plate fills the long, low hall without stretching. The
+ * deck, stairs, hatch and tokens stay authored.
+ */
+export function strongmanFunhousePanels() {
+  const { hall } = STRONGMAN_FINALE.funhouse
+  const x = hall.from * TILE
+  const y = hall.top * TILE
+  const w = (hall.to + 1 - hall.from) * TILE
+  const h = (hall.bottom + 1 - hall.top) * TILE
+  const count = Math.max(1, Math.round(w / ((h * 16) / 9)))
+  return Array.from({ length: count }, (_, i) => {
+    const left = Math.round((i * w) / count)
+    const right = Math.round(((i + 1) * w) / count)
+    return { x: x + left, y, w: right - left, h, flip: i % 2 === 1 }
+  })
+}
+
+/**
+ * The weigh-in tent canopy, in stage pixels: across the authored roof with
+ * its valance hanging just below it, drawn behind the roof blocks.
+ * `aspect` is the keyed sprite's height / width.
+ */
+export function strongmanTentCanopy(aspect: number) {
+  const x = STRONGMAN_TENT.from * TILE - 4
+  const w = (STRONGMAN_TENT.to + 1 - STRONGMAN_TENT.from) * TILE + 8
+  const h = Math.min(
+    TILE * 3,
+    w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.5),
+  )
+  const bottom = (STRONGMAN_TENT.roof + 1) * TILE + Math.round(TILE * 0.6)
+  return { x, y: bottom - h, w, h }
+}
+
+/** Strongman prop art (mast, plank, pivot) only on Strongman Alley. */
+export function strongmanPropArt(code: string) {
+  return code === STRONGMAN_CODE ? STRONGMAN_ART : null
 }
 
 export const LAMPLIGHT_ART = {

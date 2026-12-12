@@ -26,6 +26,7 @@ import {
   newHome,
   newerSave,
   parseAbodeSave,
+  parseProgress,
   parseRoom,
   showcaseRoom,
 } from '../bespokeAbode/save'
@@ -44,8 +45,14 @@ import {
   STREAK_STEP,
   applyEvent,
   buy,
+  claimEvergreen,
   claimQuest,
   dailyQuests,
+  EVERGREEN_GOALS,
+  EVERGREEN_IDS,
+  evergreenProgress,
+  evergreenReady,
+  refreshQuests,
   dayKey,
   emptyProgress,
   extendStreak,
@@ -398,6 +405,52 @@ check('v2 saves hold homes of rooms and progress; v1 saves migrate', () => {
   assert.equal(newerSave(older, parsed), 'remote')
   assert.equal(newerSave(parsed, null), 'local')
   assert.equal(parseAbodeSave({ ...parsed, activeSlot: 0 })?.activeSlot, null)
+})
+
+check('evergreen goals never reset, count real actions and pay once', () => {
+  assert.ok(EVERGREEN_GOALS.length >= 5, 'at least five evergreen goals')
+  assert.equal(new Set(EVERGREEN_IDS).size, EVERGREEN_GOALS.length)
+  const day = new Date('2026-12-01T12:00:00')
+  const progress = emptyProgress(day)
+  assert.deepEqual(progress.evergreen, [])
+  assert.equal(evergreenReady(progress).length, 0)
+  const dyes = EVERGREEN_GOALS.find((goal) => goal.id === 'dyes-50')!
+  let announced: string[] = []
+  for (let step = 0; step < dyes.target; step++)
+    announced = applyEvent(progress, { type: 'dye', mode: 'solid' })
+  assert.ok(announced.includes(dyes.title), 'announced on the finishing dye')
+  assert.equal(evergreenProgress(progress, dyes), dyes.target)
+  assert.equal(
+    applyEvent(progress, { type: 'dye', mode: 'solid' }).includes(dyes.title),
+    false,
+    'announced only once',
+  )
+  assert.deepEqual(
+    evergreenReady(progress).map((goal) => goal.id),
+    ['dyes-50'],
+  )
+  assert.equal(claimEvergreen(progress, 'photos-25'), 0, 'unfinished goal')
+  const before = progress.coins
+  assert.equal(claimEvergreen(progress, 'dyes-50'), dyes.reward)
+  assert.equal(progress.coins, before + dyes.reward)
+  assert.equal(progress.stats.evergreenDone, 1)
+  assert.equal(claimEvergreen(progress, 'dyes-50'), 0, 'claimed once')
+  refreshQuests(progress, new Date('2026-12-15T12:00:00'))
+  assert.deepEqual(progress.evergreen, ['dyes-50'], 'survives day and week')
+  const saved = JSON.parse(JSON.stringify(progress))
+  const reloaded = parseProgress(saved)
+  assert.deepEqual(reloaded.evergreen, ['dyes-50'])
+  assert.equal(reloaded.stats.evergreenDone, 1)
+  assert.deepEqual(
+    parseProgress({ ...saved, evergreen: ['dyes-50', 'bogus', 7] }).evergreen,
+    ['dyes-50'],
+  )
+  const legacy = { ...saved }
+  delete legacy.evergreen
+  assert.deepEqual(parseProgress(legacy).evergreen, [], 'older saves load')
+  const panel = read('components/bespoke-abode/abode-progress-panel.vue')
+  assert.match(panel, /abode-evergreen/)
+  assert.match(panel, /abode\.claim\('evergreen'/)
 })
 
 check('quests are seeded per day and week, progress and pay out once', () => {

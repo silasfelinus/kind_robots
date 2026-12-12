@@ -11,6 +11,7 @@ import { MAX_STRETCH, fitsInRoom, isStretchable } from './placement'
 import {
   emptyProgress,
   emptyStats,
+  EVERGREEN_IDS,
   refreshQuests,
   type AbodeProgress,
   type QuestProgress,
@@ -375,6 +376,7 @@ export function parseProgress(value: unknown): AbodeProgress {
     week: typeof value.week === 'string' ? value.week.slice(0, 12) : base.week,
     weekly: parseQuests(value.weekly),
     streak: parseStreak(value.streak),
+    evergreen: stringList(value.evergreen, EVERGREEN_IDS.length, EVERGREEN_IDS),
   }
   if (!progress.daily.length) progress.day = ''
   if (!progress.weekly.length) progress.week = ''

@@ -4,6 +4,19 @@ export const MISSION_EVENT_TYPES = [
   'visit',
   'return_visit',
   'fundraiser_click',
+  'pitch_upvote',
+  'pitch_downvote',
+  'pitch_upvote_undo',
+  'pitch_downvote_undo',
+  'pitch_share',
+] as const
+
+export const MISSION_PITCH_EVENT_TYPES = [
+  'pitch_upvote',
+  'pitch_downvote',
+  'pitch_upvote_undo',
+  'pitch_downvote_undo',
+  'pitch_share',
 ] as const
 
 export const MISSION_SOURCES = [
@@ -25,6 +38,8 @@ export const MISSION_SOURCES = [
   'youtube',
   'tiktok',
   'linkedin',
+  'whatsapp',
+  'email',
   'other',
 ] as const
 
@@ -38,6 +53,7 @@ export const MISSION_CAMPAIGNS = [
   'useful-object-relay',
   'direct-fundraiser',
   'skeptical-chair',
+  'pitch-share',
   'other',
 ] as const
 
@@ -47,19 +63,69 @@ export const MISSION_PLACEMENTS = [
   'hero',
   'impact',
   'footer',
+  'pitch',
   'unknown',
+] as const
+
+export const MISSION_PITCHES = [
+  'none',
+  'classic',
+  'sappy',
+  'sarcastic',
+  'rude',
+  'heartstrings',
+  'kawaii',
+  'punk',
+  'cartoon',
+  'minimalist',
+  'backrooms',
+  'terminal',
+  'pigeon',
+  'telegraph',
+  'maximalist',
+  'cyberpunk',
+  'artistic',
+  'documentary',
+  'infomercial',
+  'sports',
+  'noir',
+  'medieval',
+  'corporate',
+  'zen',
+  'mission-control',
+  'quiz-show',
+  'other',
+] as const
+
+export const MISSION_SHARE_CHANNELS = [
+  'none',
+  'copy',
+  'device',
+  'bluesky',
+  'x',
+  'facebook',
+  'reddit',
+  'whatsapp',
+  'linkedin',
+  'email',
+  'other',
 ] as const
 
 export type MissionEventType = (typeof MISSION_EVENT_TYPES)[number]
 export type MissionSource = (typeof MISSION_SOURCES)[number]
 export type MissionCampaign = (typeof MISSION_CAMPAIGNS)[number]
 export type MissionPlacement = (typeof MISSION_PLACEMENTS)[number]
+export type MissionPitch = (typeof MISSION_PITCHES)[number]
+export type MissionShareChannel = (typeof MISSION_SHARE_CHANNELS)[number]
+export type MissionPitchEventType = (typeof MISSION_PITCH_EVENT_TYPES)[number]
 
 export type MissionEventInput = {
   event: MissionEventType
   source: MissionSource
   campaign: MissionCampaign
   placement: MissionPlacement
+  pitch: MissionPitch
+  channel: MissionShareChannel
 }
 
 export type MissionEventLog = MissionEventInput & {
@@ -77,7 +143,19 @@ export function isMissionEventType(value: unknown): value is MissionEventType {
   )
 }
 
-export function normalizeMissionDimension(value: unknown, fallback: string): string {
+export function isMissionPitchEventType(
+  value: unknown,
+): value is MissionPitchEventType {
+  return (
+    typeof value === 'string' &&
+    (MISSION_PITCH_EVENT_TYPES as readonly string[]).includes(value)
+  )
+}
+
+export function normalizeMissionDimension(
+  value: unknown,
+  fallback: string,
+): string {
   if (typeof value !== 'string') return fallback
 
   const normalized = value
@@ -115,18 +193,49 @@ export function normalizeMissionPlacement(value: unknown): MissionPlacement {
   return bucketDimension(value, MISSION_PLACEMENTS, 'unknown', 'unknown')
 }
 
-export function normalizeMissionEventInput(value: unknown): MissionEventInput | null {
+export function normalizeMissionPitch(value: unknown): MissionPitch {
+  return bucketDimension(value, MISSION_PITCHES, 'none', 'other')
+}
+
+export function normalizeMissionShareChannel(
+  value: unknown,
+): MissionShareChannel {
+  return bucketDimension(value, MISSION_SHARE_CHANNELS, 'none', 'other')
+}
+
+function normalizeEventLabels(
+  event: MissionEventType,
+  row: Record<string, unknown>,
+): MissionEventInput {
+  const pitchEvent = isMissionPitchEventType(event)
+  const pitch = pitchEvent ? normalizeMissionPitch(row.pitch) : 'none'
+  const channel =
+    event === 'pitch_share' ? normalizeMissionShareChannel(row.channel) : 'none'
+
+  return {
+    event,
+    source: normalizeMissionSource(row.source),
+    campaign: normalizeMissionCampaign(row.campaign),
+    placement: normalizeMissionPlacement(row.placement),
+    pitch,
+    channel,
+  }
+}
+
+export function normalizeMissionEventInput(
+  value: unknown,
+): MissionEventInput | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
 
   const row = value as Record<string, unknown>
   if (!isMissionEventType(row.event)) return null
 
-  return {
-    event: row.event,
-    source: normalizeMissionSource(row.source),
-    campaign: normalizeMissionCampaign(row.campaign),
-    placement: normalizeMissionPlacement(row.placement),
+  const input = normalizeEventLabels(row.event, row)
+  if (isMissionPitchEventType(input.event) && input.pitch === 'none') {
+    return null
   }
+
+  return input
 }
 
 export function encodeMissionEventLog(input: MissionEventInput): string {
@@ -154,10 +263,7 @@ export function parseMissionEventLog(value: unknown): MissionEventLog | null {
     return {
       kind: MISSION_EVENT_LOG_KIND,
       version: 1,
-      event: parsed.event,
-      source: normalizeMissionSource(parsed.source),
-      campaign: normalizeMissionCampaign(parsed.campaign),
-      placement: normalizeMissionPlacement(parsed.placement),
+      ...normalizeEventLabels(parsed.event, parsed),
     }
   } catch {
     return null

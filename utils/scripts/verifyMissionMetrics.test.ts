@@ -7,7 +7,10 @@ import {
   parseMissionEventLog,
 } from '../missionMetricsContract.js'
 
-assert.equal(normalizeMissionDimension(' Bluesky / Launch ', 'direct'), 'bluesky-launch')
+assert.equal(
+  normalizeMissionDimension(' Bluesky / Launch ', 'direct'),
+  'bluesky-launch',
+)
 assert.equal(normalizeMissionDimension('', 'direct'), 'direct')
 assert.equal(normalizeMissionDimension('X'.repeat(100), 'none').length, 48)
 
@@ -22,6 +25,8 @@ assert.deepEqual(input, {
   source: 'bluesky',
   campaign: 'open-social-pilot',
   placement: 'hero',
+  pitch: 'none',
+  channel: 'none',
 })
 assert.deepEqual(
   normalizeMissionEventInput({
@@ -35,9 +40,63 @@ assert.deepEqual(
     source: 'other',
     campaign: 'other',
     placement: 'unknown',
+    pitch: 'none',
+    channel: 'none',
   },
 )
 assert.equal(normalizeMissionEventInput({ event: 'donation' }), null)
+
+assert.deepEqual(
+  normalizeMissionEventInput({
+    event: 'pitch_share',
+    source: 'direct',
+    campaign: 'none',
+    placement: 'pitch',
+    pitch: 'Quiz Show',
+    channel: 'WhatsApp',
+  }),
+  {
+    event: 'pitch_share',
+    source: 'direct',
+    campaign: 'none',
+    placement: 'pitch',
+    pitch: 'quiz-show',
+    channel: 'whatsapp',
+  },
+)
+assert.deepEqual(
+  normalizeMissionEventInput({
+    event: 'pitch_upvote',
+    pitch: 'someone@example.com',
+    channel: 'bluesky',
+  }),
+  {
+    event: 'pitch_upvote',
+    source: 'direct',
+    campaign: 'none',
+    placement: 'unknown',
+    pitch: 'other',
+    channel: 'none',
+  },
+)
+assert.equal(normalizeMissionEventInput({ event: 'pitch_downvote' }), null)
+assert.equal(
+  normalizeMissionEventInput({ event: 'visit', pitch: 'classic' })?.pitch,
+  'none',
+)
+
+const legacy = parseMissionEventLog(
+  JSON.stringify({
+    kind: 'rainbow-mission-event',
+    version: 1,
+    event: 'visit',
+    source: 'direct',
+    campaign: 'none',
+    placement: 'home',
+  }),
+)
+assert.equal(legacy?.pitch, 'none')
+assert.equal(legacy?.channel, 'none')
 
 const encoded = encodeMissionEventLog(input!)
 assert.deepEqual(parseMissionEventLog(encoded), {
@@ -47,13 +106,25 @@ assert.deepEqual(parseMissionEventLog(encoded), {
 })
 assert.equal(parseMissionEventLog('not json'), null)
 
-const [ingestSource, metricsSource, summarySource] = await Promise.all([
-  readFile('server/api/v1/mission/events.post.ts', 'utf8'),
-  readFile('server/utils/missionMetrics.ts', 'utf8'),
-  readFile('server/api/v1/mission/summary.get.ts', 'utf8'),
-])
+const [ingestSource, metricsSource, summarySource, pitchesSource] =
+  await Promise.all([
+    readFile('server/api/v1/mission/events.post.ts', 'utf8'),
+    readFile('server/utils/missionMetrics.ts', 'utf8'),
+    readFile('server/api/v1/mission/summary.get.ts', 'utf8'),
+    readFile('server/api/v1/mission/pitches.get.ts', 'utf8'),
+  ])
 
-assert.match(ingestSource, /ALLOWED_FIELDS = new Set\(\['event', 'source', 'campaign', 'placement'\]\)/)
+const allowedFields = ingestSource.match(
+  /ALLOWED_FIELDS = new Set\(\[([^\]]*)\]\)/,
+)?.[1]
+assert.deepEqual(allowedFields?.match(/'[^']+'/g), [
+  "'event'",
+  "'source'",
+  "'campaign'",
+  "'placement'",
+  "'pitch'",
+  "'channel'",
+])
 assert.doesNotMatch(ingestSource, /visitorId|fingerprint|referrer|userAgent/i)
 assert.match(metricsSource, /userId: null/)
 assert.match(metricsSource, /username: MISSION_LOG_USERNAME/)
@@ -65,6 +136,13 @@ assert.match(metricsSource, /referrersStored: false/)
 assert.match(metricsSource, /donationIdentitiesKnown: false/)
 assert.match(metricsSource, /donationAmountsKnown: false/)
 assert.match(metricsSource, /projectSlug: 'rainbow-butterflies'/)
-assert.match(summarySource, /do not include donor identities or donation amounts/i)
+assert.match(
+  summarySource,
+  /do not include donor identities or donation amounts/i,
+)
+assert.match(metricsSource, /votesTiedToPeople: false/)
+assert.match(metricsSource, /Math\.max\(0, counter\.up\)/)
+assert.match(pitchesSource, /tallyMissionPitches/)
+assert.doesNotMatch(pitchesSource, /getRequestIP|userId/)
 
 console.log('verifyMissionMetrics.test.ts: all assertions passed')

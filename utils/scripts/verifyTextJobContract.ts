@@ -644,6 +644,18 @@ assert.match(
   route('worker.post.ts'),
   /if \(body\.operation === 'summary' \|\| lane\.paused\) \{\s+await reapTextJobs\(\)/,
 )
+// A worker's next claim or summary poll releases the lease it abandoned (relay
+// restart) before the reaper runs, so recovery never waits out the 5-minute
+// lease (t-021).
+assert.match(
+  route('worker.post.ts'),
+  /const filter = parseTextJobClaim\(body\)\s+(?:\/\/.*\s+)*await releaseAbandonedTextJobs\(filter\.workerId\)/,
+)
+const queueSource = readFileSync('server/utils/textJobQueue.ts', 'utf8')
+assert.match(
+  queueSource,
+  /status: 'CLAIMED',\s+leaseOwner: workerId,\s+leaseExpiresAt: \{ gte: now \},/,
+)
 const queueControl = readFileSync('server/utils/queueControl.ts', 'utf8')
 assert.match(queueControl, /ART_QUEUE_CONTROL_ID = 1/)
 assert.match(queueControl, /TEXT_LANE_CONTROL_ID = 2/)

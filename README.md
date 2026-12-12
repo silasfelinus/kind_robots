@@ -15,7 +15,7 @@ The full site is live, so there's nothing to install. Look around as a guest, or
 ## Contents
 
 - [Meet AMI](#meet-ami)
-- [What you can do](#what-you-can-do)
+- [Games and projects](#games-and-projects)
 - [The mission and the money](#the-mission-and-the-money)
 - [Documentation](#documentation)
 - [Run it locally](#run-it-locally)
@@ -32,41 +32,67 @@ The full site is live, so there's nothing to install. Look around as a guest, or
 
 ---
 
-## What you can do
+## Games and projects
 
-### Dream up worlds
+Kind Robots has grown into a big collection of original games and creative tools, all sharing one account, one balance and one set of achievements. Everything below is free to try at [kindrobots.org](https://kindrobots.org). Pieces marked _preview_ are playable but still being built.
 
-Everything starts with a **Dream**, a seed of an idea as broad or specific as you like. From a Dream, Kind Robots helps you grow connected, AI-generated pieces: a **Narrator** with their own voice and expressions, **Characters** you can chat with, **Locations**, **Scenarios** that spark new stories, **Rewards**, and **Art** for all of it.
+### Story and strategy games
 
-Creative tools built on that engine include:
+- **[Slime City](https://kindrobots.org/play/slime-city)**: a five-alley card battler. Take on six rival crews against the CPU or a friend, climb the twelve-floor Tower, and build decks from 300 cards that evolve as you replay. [Slime City Duels](https://kindrobots.org/play/slime-city-pvp) adds turn-by-turn online matches.
+- **[Deepheart](https://kindrobots.org/play/deepheart)**: a dungeon-delving deckbuilder. Draft delvers, buy better cards, fight for treasure and go three layers down to the living heart.
+- **[Superfamous](https://kindrobots.org/play/superfamous)**: a superhero celebrity board game with City Versus matches, friend challenges and a three-act Legacy career.
+- **[Space Couch](https://kindrobots.org/play/game-of-captains)**: a comic space opera aboard a scarlet couch, solo or in six-round Expeditions against CPU rivals or friends on one device.
+- **[Terrors on Crystal Street](https://kindrobots.org/play/crystal-street)**: an 80s horror-comedy card adventure. Gather friends, gear and clues by day, and survive the night.
+- **[Prom of Doom](https://kindrobots.org/play/comet-city-academy)**: an illustrated superhero-school game with 48 students, each with a possible hero and villain future.
+- **[Monstrique · The Last Call](https://kindrobots.org/play/monstrique)**: an illustrated supernatural mystery about a missing history of monster celebrities.
+- **[Downward Mobility](https://kindrobots.org/play/shifting-desks)**: a corporate wellness weekend you survive one file and one dice roll at a time.
+- **[Ecotone](https://kindrobots.org/play/ecotone)**: a festival, a race and the strange days after in Humboldt County, played with 2d6.
+- **[The Ruler Is Hooked](https://kindrobots.org/play/ruler-hooked)**: cast for fish, answer your advisor and steer a seaside kingdom toward one of several endings.
+- **[Emperor of Dust: Fifty Days](https://kindrobots.org/play/emperor-of-dust)**: a fortress game set before the Zuzu stories, with petitions, quests and rewindable saves (_preview_).
 
-- **Art Studio** (`/art`) for image generation on the backend of your choice
-- **Storybook** (`/storybook`) and **Dream Studio** (`/daily-dream-studio`) for guided storytelling
-- **Brainstorm** (`/brainstorm`) and **Serendipity** (`/serendipity`) for idea generation
-- **Model Builder** (`/model-builder`) for custom model and LoRA workflows
-- **Video Studio**, **Coloring Book**, **Animation Manager** and **Kind Tarot**
+### Zuzu's world
 
-### Play in the Arcade
+- **[The Bell That Never Rang](https://kindrobots.org/play/zuzu-gamebook)**: an illustrated role-playing gamebook with dice, combat, powers and eight endings so far.
+- **[Shifting Lands](https://kindrobots.org/play/zuzu-shifting-lands)**: a five-land board of encounter cards, shifting roads and boss trials.
+- **[Zuzu Showdown](https://kindrobots.org/play/zuzu-showdown)**: a 2D fighting game with nine fighters, a Story mode, versus, CPU and training.
+- **[Ghost Trail](https://kindrobots.org/play/zuzu-ghost-trail)**: an arcade adventure across Zuzu's haunted frontier.
+- **[The Last Bell](https://kindrobots.org/play/zuzu-pinball)**: a physics-driven pinball table (_preview_).
 
-The **[Kind Robots Arcade](https://kindrobots.org/play/arcade)** (`/play/arcade`) holds a growing shelf of original games that share one account, one save system and one set of achievements. A few to start with:
+### Arcade and action
 
-- **Slime City**, a card battler against the CPU or a friend, with decks that evolve as you replay
-- **Deepheart**, a dungeon-delving deckbuilder
-- **Rainbow Bullet Hell Space Princess**, a bullet-hell shooter (preview)
-- **Save the Plumber**, a platformer across eight worlds (preview)
-- **Chessweeper**, chess, Minesweeper and a survival game played all at once, and **Checkmate Chaos**
-- **Space Couch**, **Superfamous**, **Cthulhuquarium**, **Emperor of Dust**, the **Zuzu** games, and more
+- **[Kind Robots Arcade](https://kindrobots.org/play/arcade)**: a hall of cabinets, each an original game inspired by a classic, with worldwide high scores. No account needed.
+- **[Rainbow Bullet Hell Space Princess](https://kindrobots.org/play/rainbow-bullet-hell-space-princess)**: a bullet-hell shooter through Pinkwake, Moonjelly Fields, the Chromatic Trench and more (_preview_).
+- **[Save the Plumber](https://kindrobots.org/play/save-the-plumber)**: a platformer across eight worlds, from the Rainy Courtyard to Teo's rescue (_preview_).
+- **[Chessweeper](https://kindrobots.org/play/chessweeper)**: legal chess, Minesweeper and real-time survival, all at once, with a global leaderboard.
+- **[Checkmate Chaos](https://kindrobots.org/play/checkmate-chaos)**: chess battles, adventures and decks.
 
-Under Projects you'll also find tools like **Mandarin Tutor**, a Chinese course that shows which part of each character carries the meaning and which carries the sound.
+### Cozy and puzzle
 
-### Join the community
+- **[Hopeful Hues](https://kindrobots.org/play/hopeful-hues)**: a hopecore match-three across nine worlds with Superkate and the Kind Robots.
+- **[Cthulhuquarium](https://kindrobots.org/play/aquarium)**: a darkly funny aquarium. Feed the creatures, collect their coins, fill the tank.
+- **[Bespoke Abode](https://kindrobots.org/play/bespoke-abode)**: design dream rooms in six styles, from haunted parlour to treehouse loft.
+- **[Memory Dungeon](https://kindrobots.org/play/memory)**: card matching with lives, power-ups and dungeon floors, played with Kind Robots art.
+- **[Sliding Tile Gallery](https://kindrobots.org/play/sliding-tile-gallery)**: sliding puzzles that reveal illustrated postcards (_preview_).
 
-- **Forum** (`/forum`), **Newsfeed**, **Friends** and direct messages
-- **Jellybean Quests**, hidden achievements to discover as you explore
+### Creative tools and projects
+
+- **[Art Studio](https://kindrobots.org/art)**: generate images from a prompt and a recipe on the backend of your choice, then browse the public gallery.
+- **[Video Studio](https://kindrobots.org/play/video-generator)**: animate still images and make illustrated music videos.
+- **[Dream Studio](https://kindrobots.org/daily-dream-studio)**: an illustrated archive of daily Dreams, the seeds of ideas that Kind Robots grows into characters, stories and art.
+- **[Hybridizer](https://kindrobots.org/play/hybridizer)**: mix any two of 200 illustrated specimens and discover new combinations.
+- **[Mandarin Tutor](https://kindrobots.org/play/mandarin)**: a Chinese course that shows which part of each character carries the meaning and which carries the sound.
+- **[Kind Tarot](https://kindrobots.org/play/tarot)**: daily readings from the 78-card Kind Oracle, plus horoscopes and natal charts.
+- **[Rebel Button](https://kindrobots.org/button)**: a button you're told not to press, with milestones and a leaderboard.
+- **[Superkate Services](https://kindrobots.org/stylist)**: appointment pricing, client history and friendly receipts for a hair stylist.
+
+The **[Projects page](https://kindrobots.org/conductor)** always has the current list, with each project's progress.
+
+### Around the site
+
+- **Jellybean Quests**: hidden achievements to discover as you explore
 - **Themes**: dozens of DaisyUI themes you can customize and share
-- **Projects** (`/conductor`), a public view of what's being built and how far along it is
-
-There's one Kind Robots account for all of it, with one balance, one set of achievements and the same generation backends everywhere.
+- **Friends and direct messages**
+- **[Wiki](https://kindrobots.org/wiki)**: guides for visitors
 
 ---
 

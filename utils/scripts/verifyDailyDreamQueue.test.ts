@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { planDailyDreamPitchExecution, dailyDreamPitchTextJob, collectDailyDreamPitchJobs, executeDailyDreamAgentPitches } from '../../server/utils/dailyDreamPitchExecution'
+import {
+  planDailyDreamPitchExecution,
+  dailyDreamPitchTextJob,
+  collectDailyDreamPitchJobs,
+  executeDailyDreamAgentPitches,
+} from '../../server/utils/dailyDreamPitchExecution'
 import { normalizeDailyDreamInput } from '../dailyDreamRequest'
 import {
   DAILY_DREAM_MAX_ATTEMPTS,
@@ -326,14 +331,21 @@ assert.ok(
 )
 assert.ok(server.includes('context: resolved.context'))
 
-
 const executionInput = normalizeDailyDreamInput({
-  version: 1, provider: 'local', pitchCount: 1,
-  sharedDirection: 'Coral city', sharedFacetIds: [7],
-  outputs: [{ key: 'dream', kind: 'Dream Vibe', direction: 'Jazz' }, { key: 'bar', kind: 'Location' }],
+  version: 1,
+  provider: 'local',
+  pitchCount: 1,
+  sharedDirection: 'Coral city',
+  sharedFacetIds: [7],
+  outputs: [
+    { key: 'dream', kind: 'Dream Vibe', direction: 'Jazz' },
+    { key: 'bar', kind: 'Location' },
+  ],
 })
 const executionArgs = {
-  requestId: 32, input: executionInput, isMature: false,
+  requestId: 32,
+  input: executionInput,
+  isMature: false,
   outputs: [
     { ...roundOutput, selectionComment: 'More whimsy' },
     { ...roundOutput, id: 9, outputKey: 'bar' },
@@ -341,8 +353,33 @@ const executionArgs = {
   context: {
     allowExternalModel: false as const,
     outputs: [
-      { key: 'dream', facets: [{ id: 7, title: 'Coral', taxonomy: 'THEME', canonicalValue: 'coral', clause: 'reef' }], references: [] },
-      { key: 'bar', facets: [], references: [{ id: 5, kind: 'location', label: 'Moss Tap', clause: 'mossy tavern', scope: 'shared', mode: 'random' }] },
+      {
+        key: 'dream',
+        facets: [
+          {
+            id: 7,
+            title: 'Coral',
+            taxonomy: 'THEME',
+            canonicalValue: 'coral',
+            clause: 'reef',
+          },
+        ],
+        references: [],
+      },
+      {
+        key: 'bar',
+        facets: [],
+        references: [
+          {
+            id: 5,
+            kind: 'location',
+            label: 'Moss Tap',
+            clause: 'mossy tavern',
+            scope: 'shared',
+            mode: 'random',
+          },
+        ],
+      },
     ],
   },
 }
@@ -352,41 +389,99 @@ assert.equal(plans[0]!.round, 3)
 assert.ok(plans[0]!.prompt.includes('More whimsy'))
 assert.ok(plans[1]!.prompt.includes('Moss Tap'))
 assert.deepEqual(planDailyDreamPitchExecution(executionArgs), plans)
-assert.notEqual(planDailyDreamPitchExecution({ ...executionArgs, isMature: true })[0]!.idempotencyKey, plans[0]!.idempotencyKey)
-assert.throws(() => planDailyDreamPitchExecution({ ...executionArgs, context: { ...executionArgs.context, outputs: [] } }))
-const defaults = { provider: 'ollama' as const, models: { ollama: 'test-model' } }
+assert.notEqual(
+  planDailyDreamPitchExecution({ ...executionArgs, isMature: true })[0]!
+    .idempotencyKey,
+  plans[0]!.idempotencyKey,
+)
+assert.throws(() =>
+  planDailyDreamPitchExecution({
+    ...executionArgs,
+    context: { ...executionArgs.context, outputs: [] },
+  }),
+)
+const defaults = {
+  provider: 'ollama' as const,
+  models: { ollama: 'test-model' },
+}
 const job = dailyDreamPitchTextJob(plans[0]!, defaults)
 assert.equal(job.provider, 'ollama')
 assert.equal(job.model, 'test-model')
 assert.equal(job.request.format, 'json')
 assert.equal(job.idempotencyKey, plans[0]!.idempotencyKey)
-assert.notEqual(dailyDreamPitchTextJob(plans[0]!, defaults, 1).idempotencyKey, job.idempotencyKey)
-const pitchText = (key: string) => JSON.stringify({ outputs: [{ key, pitches: [{ title: 'One', body: 'A dream.' }] }] })
-const doneJobs = plans.map((plan) => ({ status: 'DONE', result: { text: pitchText(plan.key) } }))
+assert.notEqual(
+  dailyDreamPitchTextJob(plans[0]!, defaults, 1).idempotencyKey,
+  job.idempotencyKey,
+)
+const pitchText = (key: string) =>
+  JSON.stringify({
+    outputs: [{ key, pitches: [{ title: 'One', body: 'A dream.' }] }],
+  })
+const doneJobs = plans.map((plan) => ({
+  status: 'DONE',
+  result: { text: pitchText(plan.key) },
+}))
 assert.equal(collectDailyDreamPitchJobs(plans, doneJobs).status, 'complete')
-assert.deepEqual(collectDailyDreamPitchJobs(plans, [doneJobs[0]!, { status: 'PENDING', result: null }]), { status: 'pending' })
-assert.deepEqual(collectDailyDreamPitchJobs(plans, [doneJobs[0]!, { status: 'FAILED', result: null }]), { status: 'failed' })
-assert.deepEqual(collectDailyDreamPitchJobs(plans, [doneJobs[0]!, doneJobs[0]!]), { status: 'failed' })
-assert.deepEqual(collectDailyDreamPitchJobs(plans, [doneJobs[0]!, { status: 'DONE', result: { text: '{}' } }]), { status: 'failed' })
+assert.deepEqual(
+  collectDailyDreamPitchJobs(plans, [
+    doneJobs[0]!,
+    { status: 'PENDING', result: null },
+  ]),
+  { status: 'pending' },
+)
+assert.deepEqual(
+  collectDailyDreamPitchJobs(plans, [
+    doneJobs[0]!,
+    { status: 'FAILED', result: null },
+  ]),
+  { status: 'failed' },
+)
+assert.deepEqual(
+  collectDailyDreamPitchJobs(plans, [doneJobs[0]!, doneJobs[0]!]),
+  { status: 'failed' },
+)
+assert.deepEqual(
+  collectDailyDreamPitchJobs(plans, [
+    doneJobs[0]!,
+    { status: 'DONE', result: { text: '{}' } },
+  ]),
+  { status: 'failed' },
+)
 async function verifyTrustedAgentExecution() {
   let checks = 0
   const result = await executeDailyDreamAgentPitches(plans, {
     allowExternalModel: false,
-    assertLease: async () => { checks++ },
+    assertLease: async () => {
+      checks++
+    },
     generate: async ({ prompt }) => pitchText(JSON.parse(prompt).key),
   })
   assert.equal(result.status, 'complete')
   assert.equal(checks, 3)
   let calls = 0
-  await assert.rejects(executeDailyDreamAgentPitches(plans, {
-    allowExternalModel: false,
-    assertLease: async () => { throw new Error('lease lost') },
-    generate: async () => { calls++; return '' },
-  }))
+  await assert.rejects(
+    executeDailyDreamAgentPitches(plans, {
+      allowExternalModel: false,
+      assertLease: async () => {
+        throw new Error('lease lost')
+      },
+      generate: async () => {
+        calls++
+        return ''
+      },
+    }),
+  )
   assert.equal(calls, 0)
 }
-void verifyTrustedAgentExecution().catch((error) => { console.error(error); process.exitCode = 1 })
+void verifyTrustedAgentExecution().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})
 const adapter = readFileSync('server/utils/dailyDreamTextJobAdapter.ts', 'utf8')
 assert.ok(adapter.includes('enqueueTextJob(request.userId, input)'))
 assert.ok(adapter.includes('options.sharedSchedulerReady !== true'))
-assert.ok(adapter.includes('await completeDailyDreamPitchStage(id, leaseToken, pass.result)'))
+assert.ok(
+  adapter.includes(
+    'await completeDailyDreamPitchStage(id, leaseToken, pass.result)',
+  ),
+)

@@ -44,6 +44,9 @@ jobs:
       - name: Daily Dream Studio draft request contract
         run: npx tsx utils/scripts/verifyDailyDreamRequest.test.ts
 
+      - name: Dream Studio durable Art Sets planning contract
+        run: npx tsx utils/scripts/verifyDreamArtSet.test.ts
+
       - name: Daily Dream Studio lifecycle contract
         run: npx tsx utils/scripts/verifyDailyDreamLifecycle.test.ts
 

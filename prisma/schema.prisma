@@ -1910,6 +1910,7 @@ model User {
   SlimeCityMatches       SlimeCityMatch[]
   AsyncGameMatchMembers  AsyncGameMatchMember[]
   DailyDreamRequests     DailyDreamRequest[]
+  DailyDreamArtSets      DailyDreamArtSet[]
   SerendipityCommands    SerendipityCommand[]
 
   @@index([artImageId], map: "User_artImageId_fkey")
@@ -4183,4 +4184,21 @@ model SerendipityCommand {
   User        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@unique([userId, phrase])
+}
+
+/// Frozen owner-scoped plan, not a second render queue. ArtJob owns execution.
+model DailyDreamArtSet {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  requestKey String   @db.VarChar(80)
+  input      Json
+  plan       Json
+  isPublic   Boolean  @default(false)
+  isMature   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  User       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, requestKey])
+  @@index([userId, id])
 }

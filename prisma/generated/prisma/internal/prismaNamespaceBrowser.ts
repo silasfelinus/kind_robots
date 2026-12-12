@@ -223,6 +223,7 @@ export const ModelName = {
   DailyDreamOutput: 'DailyDreamOutput',
   DailyDreamPitch: 'DailyDreamPitch',
   SerendipityCommand: 'SerendipityCommand',
+  DailyDreamArtSet: 'DailyDreamArtSet',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -3454,6 +3455,21 @@ export const SerendipityCommandScalarFieldEnum = {
 export type SerendipityCommandScalarFieldEnum = (typeof SerendipityCommandScalarFieldEnum)[keyof typeof SerendipityCommandScalarFieldEnum]
 
 
+export const DailyDreamArtSetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  requestKey: 'requestKey',
+  input: 'input',
+  plan: 'plan',
+  isPublic: 'isPublic',
+  isMature: 'isMature',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyDreamArtSetScalarFieldEnum = (typeof DailyDreamArtSetScalarFieldEnum)[keyof typeof DailyDreamArtSetScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -5521,6 +5537,13 @@ export const SerendipityCommandOrderByRelevanceFieldEnum = {
 } as const
 
 export type SerendipityCommandOrderByRelevanceFieldEnum = (typeof SerendipityCommandOrderByRelevanceFieldEnum)[keyof typeof SerendipityCommandOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamArtSetOrderByRelevanceFieldEnum = {
+  requestKey: 'requestKey'
+} as const
+
+export type DailyDreamArtSetOrderByRelevanceFieldEnum = (typeof DailyDreamArtSetOrderByRelevanceFieldEnum)[keyof typeof DailyDreamArtSetOrderByRelevanceFieldEnum]
 
 
 export const SiteStatDailyOrderByRelevanceFieldEnum = {

@@ -618,6 +618,30 @@ export function publicTextJob(job: {
   }
 }
 
+/** Admin-only summary of a stored request (text-generation/t-022) so the
+ * Text Manager can show and reuse what was asked. Never part of
+ * publicTextJob: only the admin list route attaches it. */
+export function adminTextJobRequest(raw: string | null) {
+  if (!raw) return null
+  try {
+    const request = parseStoredTextJobRequest(raw)
+    const content = (role: GenerationMessage['role']) =>
+      request.messages
+        .filter((message) => message.role === role)
+        .map((message) => message.content)
+        .join('\n\n')
+    return {
+      system: content('system') || null,
+      prompt: content('user'),
+      format: request.format,
+      maxTokens: request.maxTokens,
+      temperature: request.temperature,
+    }
+  } catch {
+    return null
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Ollama adapter (pure). The worker posts `body` to its loopback Ollama
 // `path` and hands the raw JSON back to `parseOllamaTextJobResponse`.

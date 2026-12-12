@@ -2,10 +2,12 @@
 <!--
   Scheduled text duties (text-generation/t-019): Pacific-time daily/weekly
   recurrence, missed-run policy, explicit target deadline, enable/disable,
-  edit, and the latest durable receipts per schedule.
+  edit, and the latest durable receipts per schedule. `open` starts it
+  expanded (the Text Manager's Duties tab, t-022).
 -->
 <template>
   <details
+    :open="open"
     class="rounded-2xl border border-base-300 bg-base-100 p-3 shadow-sm"
     data-testid="text-schedules"
     @toggle="onToggle"
@@ -256,6 +258,8 @@ import { TEXT_JOB_DUE_PRESETS } from '~/utils/textJobDue'
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
+
+defineProps<{ open?: boolean }>()
 
 const textJobStore = useTextJobStore()
 const editingId = ref<number | null>(null)

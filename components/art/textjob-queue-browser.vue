@@ -2,6 +2,8 @@
 <!--
   Admin text lane (text-generation/t-018): local-only TextJobs next to the
   ArtJob queue. Same hydration-safe admin gate as artjob-queue-browser.
+  `managed` (the Text Manager, t-022) drops the embedded composer and
+  schedules, which that page shows itself, and offers Reuse on each job.
 -->
 <template>
   <section class="kr-surface gap-0" data-testid="textjob-queue-browser">
@@ -107,6 +109,7 @@
 
       <!-- Enqueue -->
       <details
+        v-if="!managed"
         class="rounded-2xl border border-base-300 bg-base-100 p-3 shadow-sm"
         :open="composerOpen"
         @toggle="composerOpen = ($event.target as HTMLDetailsElement).open"
@@ -227,7 +230,7 @@
         </form>
       </details>
 
-      <textjob-schedules />
+      <textjob-schedules v-if="!managed" />
 
       <!-- Jobs -->
       <p
@@ -271,6 +274,25 @@
             {{ job.cancelRequestedAt ? 'Cancelling…' : 'Cancel' }}
           </button>
         </header>
+        <div
+          v-if="managed && job.request"
+          class="flex items-start gap-2 rounded-xl bg-base-200/40 p-2"
+        >
+          <p
+            class="line-clamp-2 min-w-0 flex-1 whitespace-pre-wrap break-words text-base-content/75"
+            :title="job.request.prompt"
+          >
+            {{ job.request.prompt }}
+          </p>
+          <button
+            type="button"
+            class="kr-btn-outline-xs shrink-0"
+            :data-testid="`text-job-reuse-${job.id}`"
+            @click="reuse(job)"
+          >
+            Reuse
+          </button>
+        </div>
         <p v-if="job.error" class="text-error">{{ job.error }}</p>
         <details v-if="job.result?.text" class="rounded-xl bg-base-200/60 p-2">
           <summary class="cursor-pointer font-semibold">
@@ -310,8 +332,11 @@ import {
   TEXT_JOB_DUE_PRESETS,
 } from '~/utils/textJobDue'
 
+const props = defineProps<{ managed?: boolean }>()
+const emit = defineEmits<{ reuse: [id: number] }>()
 const userStore = useUserStore()
 const textJobStore = useTextJobStore()
+const managed = computed(() => props.managed)
 const hasMounted = ref(false)
 const composerOpen = ref(false)
 const copiedId = ref<number | null>(null)
@@ -387,6 +412,10 @@ async function submit() {
       await textJobStore.setStatusFilter('PENDING')
     }
   }
+}
+
+function reuse(job: TextJobView) {
+  if (textJobStore.reuseJob(job)) emit('reuse', job.id)
 }
 
 async function toggleLane() {

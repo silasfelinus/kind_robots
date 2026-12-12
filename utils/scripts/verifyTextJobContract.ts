@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import {
   TEXT_JOB_LEASE_MS,
   TextJobContractError,
+  adminTextJobRequest,
   buildOllamaTextJobRequest,
   decideTextJobCancel,
   decideTextJobFailure,
@@ -22,6 +23,12 @@ import {
   textJobLeaseWhere,
   textJobRetryDelayMs,
 } from '../../server/utils/textJobContract'
+import {
+  TEXT_MANAGER_SPLASH,
+  checkpointMonogram,
+  checkpointSize,
+  textManagerView,
+} from '../textManager'
 
 import {
   TEXT_SCHEDULE_DUE_MAX_MINUTES,
@@ -64,6 +71,7 @@ import {
   TEXT_JOB_DUE_MIN_MINUTES,
   TEXT_JOB_DUE_PRESETS,
   textJobDueAt,
+  textJobWindow,
 } from '../textJobDue'
 import {
   buildComfyTextJobRequest,
@@ -1382,6 +1390,91 @@ rejects(
     /ADD COLUMN `todoAutoCreate` BOOLEAN NOT NULL DEFAULT false/,
   )
   console.log('TextJob contract: validated Todo handler (t-020) checks passed')
+}
+
+// Admin Text Manager (t-022): request summary, start windows, page + tab.
+{
+  const stored = JSON.stringify({
+    messages: [
+      { role: 'system', content: 'Be brief.' },
+      { role: 'user', content: 'Name three moons.' },
+    ],
+    maxTokens: 256,
+    temperature: 0.4,
+    format: 'text',
+  })
+  assert.deepEqual(adminTextJobRequest(stored), {
+    system: 'Be brief.',
+    prompt: 'Name three moons.',
+    format: 'text',
+    maxTokens: 256,
+    temperature: 0.4,
+  })
+  assert.equal(adminTextJobRequest('{broken'), null)
+  assert.equal(adminTextJobRequest(null), null)
+  const listRoute = readFileSync('server/api/text-jobs/index.get.ts', 'utf8')
+  assert.match(listRoute, /requireAdminApiUser/)
+  assert.match(listRoute, /request: adminTextJobRequest\(job\.request\)/)
+  assert.doesNotMatch(
+    readFileSync('server/api/text-jobs/[id].get.ts', 'utf8'),
+    /adminTextJobRequest/,
+    'the owner-facing job route keeps the request private',
+  )
+
+  const at = new Date('2026-12-12T20:00:00Z')
+  const now = textJobWindow(0, 60, at)
+  assert.equal(now.notBefore, null)
+  assert.equal(now.deadlineAt.toISOString(), '2026-12-12T21:00:00.000Z')
+  const later = textJobWindow(30, 60, at)
+  assert.equal(later.notBefore?.toISOString(), '2026-12-12T20:30:00.000Z')
+  assert.equal(later.deadlineAt.toISOString(), '2026-12-12T21:30:00.000Z')
+  assert.throws(() => textJobWindow(-1, 60, at), /Start/)
+  assert.throws(() => textJobWindow(8 * 24 * 60, 60, at), /Start/)
+  assert.throws(() => textJobWindow(0, 1, at), /Due target/)
+
+  assert.equal(textManagerView('queue'), 'queue')
+  assert.equal(textManagerView('duties'), 'duties')
+  assert.equal(textManagerView('nope'), 'compose')
+  assert.equal(checkpointMonogram('qwen3:8b'), '8B')
+  assert.equal(checkpointMonogram('Qwen/Qwen3-4B-GGUF/x.gguf'), '4B')
+  assert.equal(checkpointSize(2.5 * 1024 ** 3), '2.5 GB')
+  assert.match(TEXT_MANAGER_SPLASH, /^\/images\/admin\/text-manager\//)
+
+  const page = readFileSync('pages/admin/text-manager.vue', 'utf8')
+  assert.match(page, /userStore\.isAdmin/)
+  assert.match(page, /<header-page-bar compact>/)
+  for (const part of [
+    '<text-manager-splash',
+    '<text-manager-checkpoints',
+    '<text-manager-composer',
+    '<text-manager-latest',
+    '<textjob-schedules open',
+  ]) {
+    assert.ok(page.includes(part), `Text Manager renders ${part}`)
+  }
+  assert.match(page, /<textjob-queue-browser[\s\S]*?managed/)
+  const tab = readFileSync('content/channels/admin/text-manager.md', 'utf8')
+  assert.match(tab, /\nchannelKey: admin\n/)
+  assert.match(tab, /\nroute: \/admin\/text-manager\n/)
+  assert.match(tab, /\nrequiredRole: ADMIN\n/)
+  assert.match(tab, /\ntitleArt: \/title-art\/admin-text-manager\.webp\n/)
+
+  const browser = readFileSync(
+    'components/art/textjob-queue-browser.vue',
+    'utf8',
+  )
+  assert.match(browser, /<details\s+v-if="!managed"/)
+  assert.match(browser, /<textjob-schedules v-if="!managed" \/>/)
+  assert.match(browser, /textJobStore\.reuseJob\(job\)/)
+  const checkpoints = readFileSync(
+    'components/text-manager/text-manager-checkpoints.vue',
+    'utf8',
+  )
+  assert.match(checkpoints, /:disabled="!model\.served"/)
+  const store = readFileSync('stores/textJobStore.ts', 'utf8')
+  assert.match(store, /if \(!model\?\.served\) \{/)
+  assert.match(store, /notBefore: window\.notBefore\.toISOString\(\)/)
+  console.log('TextJob contract: Admin Text Manager (t-022) checks passed')
 }
 
 console.log('TextJob contract: all checks passed')

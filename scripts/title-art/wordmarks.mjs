@@ -124,6 +124,7 @@ export const WORDMARKS = [
   }),
   w('admin/superfamous', 'superfamous', 'Superfamous', { sub: 'NPC Deck' }),
   w('admin/tarot', 'tarot', 'Tarot Studio'),
+  w('admin/text-manager', 'studioTeal', 'Text Manager'),
   w('admin/tzaddik-gallery', 'tzaddik', 'Tzaddikim'),
   w('admin/user-admin', 'studioSlate', 'Users', { sub: '& Moderation' }),
   w('admin/villain-tactics', 'villain', 'Villain Tactics'),

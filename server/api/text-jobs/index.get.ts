@@ -1,9 +1,14 @@
 // GET /api/text-jobs — admin list of recent TextJobs (text-generation/t-016).
+// Admin rows also carry the request summary the Text Manager reuses (t-022).
 import { defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { requireAdminApiUser } from '../../utils/authGuard'
-import { TEXT_JOB_STATUSES, publicTextJob } from '../../utils/textJobContract'
+import {
+  TEXT_JOB_STATUSES,
+  adminTextJobRequest,
+  publicTextJob,
+} from '../../utils/textJobContract'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -27,7 +32,12 @@ export default defineEventHandler(async (event) => {
     })
     return {
       success: true,
-      data: { jobs: jobs.map(publicTextJob) },
+      data: {
+        jobs: jobs.map((job) => ({
+          ...publicTextJob(job),
+          request: adminTextJobRequest(job.request),
+        })),
+      },
       statusCode: 200,
     }
   } catch (error) {

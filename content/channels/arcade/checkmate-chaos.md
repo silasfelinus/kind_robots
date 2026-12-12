@@ -1,15 +1,15 @@
 ---
 contentType: tab
-channelKey: admin
+channelKey: arcade
 tabKey: checkmate-chaos
 label: Checkmate Chaos
-title: Checkmate Chaos · Private preview
+title: Checkmate Chaos
 summary: Chess battles, adventures and decks.
 icon: kind-icon:cards
-titleArt: /title-art/admin-checkmate-chaos.webp
-route: /admin/checkmate-chaos
+titleArt: /title-art/arcade-checkmate-chaos.webp
+image: /images/chessweeper/ashen-checkmate.webp
+route: /play/checkmate-chaos
 sort: 90
-requiredRole: ADMIN
 tutorial:
   title: Checkmate Chaos
   body: >-
@@ -22,9 +22,9 @@ tutorial:
     solo roguelite runs with account save and restore. Decks and Collection
     manage owned cards and boosters. Settings control local board rotation
     and the optional dashboard icon. Live head-to-head, tutorials, quests,
-    achievements and account saves are available in this private preview.
-    Final media delivery and adversarial playtest readiness checks remain.
+    achievements and account saves are available. Sign in for account features
+    and online play.
   image: /images/chessweeper/ashen-checkmate.webp
 ---
 
-Private development preview, not the released game.
+Chess battles, adventures and deckbuilding.

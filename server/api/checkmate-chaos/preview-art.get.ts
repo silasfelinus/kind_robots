@@ -1,6 +1,6 @@
 import { defineEventHandler, setHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
-import { requireAdminApiUser } from '~/server/utils/authGuard'
+import { getOptionalApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import { galleryThumbnailUrl } from '~/server/utils/artGalleryArchiveMedia'
 import { chaosWorkspaceMediaUrl } from '~/server/utils/checkmateChaosWorkspaceMedia'
@@ -16,7 +16,7 @@ import {
 export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
   try {
-    await requireAdminApiUser(event)
+    const auth = await getOptionalApiUser(event)
     const badgeRows = await prisma.achievement.findMany({
       where: {
         isActive: true,
@@ -27,11 +27,12 @@ export default defineEventHandler(async (event) => {
       },
       select: { triggerCode: true, artImageId: true },
     })
+    const publishedIds = CHAOS_ART_RECEIPTS.map((receipt) => receipt.imageId)
     const rows = await prisma.artImage.findMany({
       where: {
         id: {
           in: [
-            ...CHAOS_ART_RECEIPTS.map((receipt) => receipt.imageId),
+            ...publishedIds,
             ...badgeRows.flatMap((badge) =>
               badge.artImageId === null ? [] : [badge.artImageId],
             ),
@@ -39,6 +40,9 @@ export default defineEventHandler(async (event) => {
         },
         isActive: true,
         isMature: false,
+        ...(auth?.isAdmin
+          ? {}
+          : { OR: [{ id: { in: publishedIds } }, { isPublic: true }] }),
       },
       select: { id: true },
     })

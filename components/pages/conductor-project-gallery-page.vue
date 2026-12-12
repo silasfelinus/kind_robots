@@ -540,7 +540,7 @@ function image(
 ) {
   const slug = slugFor(record)
   if (slug === 'checkmate-chaos') {
-    const original = chaosArt.source('/admin/checkmate-chaos', variant)
+    const original = chaosArt.source('/play/checkmate-chaos', variant)
     if (original) return original
   }
   const direct =

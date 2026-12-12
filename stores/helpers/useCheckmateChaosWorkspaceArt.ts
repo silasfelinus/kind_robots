@@ -10,7 +10,7 @@ export function useCheckmateChaosWorkspaceArt(enabled: () => boolean) {
   const failed = reactive(new Set<string>())
 
   function load() {
-    if (user.isAdmin && enabled()) void art.load()
+    if (enabled()) void art.load()
   }
   onMounted(load)
   watch([() => user.authenticatedUserId, () => user.isAdmin], () => {
@@ -20,7 +20,7 @@ export function useCheckmateChaosWorkspaceArt(enabled: () => boolean) {
   watch(enabled, load)
 
   function source(route: string, variant: keyof typeof CHAOS_WORKSPACE_ART) {
-    const url = chaosWorkspaceSource(user.isAdmin, route, variant, art.sources)
+    const url = chaosWorkspaceSource(route, variant, art.sources)
     return failed.has(url) ? '' : url
   }
 

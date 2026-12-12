@@ -8,7 +8,7 @@ on:
       - 'utils/checkmateChaos/**'
       - 'utils/scripts/verifyCheckmateChaosStoryBrowser.browser.test.mjs'
       - 'utils/scripts/verifyCheckmateChaosLauncher.browser.test.mjs'
-      - 'pages/admin/checkmate-chaos.vue'
+      - 'pages/play/checkmate-chaos.vue'
       - 'components/checkmate-chaos/**'
       - 'stores/checkmateChaosConstructedPreview.ts'
       - 'stores/checkmateChaosPreview.ts'

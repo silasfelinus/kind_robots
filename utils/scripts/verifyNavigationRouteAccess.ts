@@ -471,7 +471,7 @@ for (const settingsPath of [
   'components/pages/memory-dungeon-overworld.vue',
   'components/EmperorFortressPreferences.vue',
   'pages/admin/hybridizer.vue',
-  'pages/admin/checkmate-chaos.vue',
+  'pages/play/checkmate-chaos.vue',
   'pages/play/save-the-plumber.vue',
   'components/shifting-lands-journey-board.vue',
   'components/zuzu-gamebook/zuzu-gamebook-front.vue',
@@ -1079,30 +1079,30 @@ console.log(
   `Navigation route access contract passed: unrelated, public, authenticated, member, shared-route, admin, and hydration-safe startup behavior verified; ${contentChannels.length} channels carry authored overviews and ${tabsWithAuthoredHelp} routed tabs carry authored page help, with no role-hidden destination named in channel copy.`,
 )
 
-// Checkmate Chaos remains a private preview even when its icon is pinned.
+// Checkmate Chaos is a public Play tab, including for guests.
 assert.deepEqual(PROJECT_PLACEMENTS['checkmate-chaos'], {
-  channelKey: 'admin',
+  channelKey: 'arcade',
   tabKey: 'checkmate-chaos',
-  route: '/admin/checkmate-chaos',
+  route: '/play/checkmate-chaos',
 })
 const chaosTab = parseYaml(
-  readFileSync('content/channels/admin/checkmate-chaos.md', 'utf8').split(
+  readFileSync('content/channels/arcade/checkmate-chaos.md', 'utf8').split(
     '---',
   )[1]!,
 ) as ChannelContentItem
-assert.equal(chaosTab.requiredRole, 'ADMIN')
+assert.equal(chaosTab.requiredRole, undefined)
 const chaosChannels = resolveChannels([...items, chaosTab])
 const chaosGuest = filterChannelsByRole(chaosChannels, 'GUEST')
 const chaosAdmin = filterChannelsByRole(chaosChannels, 'ADMIN')
 assert.equal(
   evaluateNavigationRouteAccess(chaosChannels, chaosGuest, {
-    path: '/admin/checkmate-chaos',
+    path: '/play/checkmate-chaos',
   }).allowed,
-  false,
+  true,
 )
 assert.equal(
   evaluateNavigationRouteAccess(chaosChannels, chaosAdmin, {
-    path: '/admin/checkmate-chaos',
+    path: '/play/checkmate-chaos',
   }).allowed,
   true,
 )

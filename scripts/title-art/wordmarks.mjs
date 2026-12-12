@@ -81,7 +81,7 @@ export const WORDMARKS = [
   w('admin/artjob', 'studioMagenta', 'ArtJob'),
   w('admin/butterfly-gallery', 'butterfly', 'Butterfly', { sub: 'Gallery' }),
   w('admin/capes', 'superfamous', 'Art Bible', { kicker: 'Capes' }),
-  w('admin/checkmate-chaos', 'chaos', 'Checkmate', { sub: 'Chaos' }),
+  w('arcade/checkmate-chaos', 'chaos', 'Checkmate', { sub: 'Chaos' }),
   w('admin/coat-dance', 'coat', 'Coat Dance'),
   w('admin/coloring', 'crayon', 'Coloring Book'),
   w('admin/comic-studio', 'comic', 'Comic Studio'),

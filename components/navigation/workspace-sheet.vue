@@ -833,7 +833,7 @@ const pageTutorial = computed(() => {
 })
 
 const chaosArt = useCheckmateChaosWorkspaceArt(
-  () => route.path === '/admin/checkmate-chaos' && Boolean(pageTutorial.value),
+  () => route.path === '/play/checkmate-chaos' && Boolean(pageTutorial.value),
 )
 const tutorialImage = computed(
   () => chaosArt.source(route.path, 'hero') || pageTutorial.value?.image || '',

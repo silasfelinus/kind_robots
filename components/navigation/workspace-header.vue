@@ -387,7 +387,7 @@ const gameShortcuts = computed(() => {
 })
 
 const chaosArt = useCheckmateChaosWorkspaceArt(() =>
-  gameShortcuts.value.some((game) => game.route === '/admin/checkmate-chaos'),
+  gameShortcuts.value.some((game) => game.route === '/play/checkmate-chaos'),
 )
 
 function openGameShortcut(event: MouseEvent, gameRoute: string): void {

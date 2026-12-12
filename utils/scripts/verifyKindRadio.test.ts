@@ -905,7 +905,7 @@ const routes: [string, Record<string, unknown>, string][] = [
   ['/play/rainbow-bullet-hell-space-princess', {}, 'space-princess'],
   ['/play/game-of-captains', {}, 'space-couch'],
   ['/play/superfamous', {}, 'superfamous'],
-  ['/admin/checkmate-chaos', {}, 'checkmate-chaos'],
+  ['/play/checkmate-chaos', {}, 'checkmate-chaos'],
 ]
 for (const [path, query, family] of routes) {
   assert.equal(

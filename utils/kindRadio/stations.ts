@@ -107,7 +107,7 @@ export const KIND_RADIO_FAMILIES: KindRadioFamily[] = [
     id: 'checkmate-chaos',
     name: 'Checkmate Chaos',
     defaultStation: 'chaos-classic',
-    routes: ['/admin/checkmate-chaos', '/checkmate-chaos-invite'],
+    routes: ['/play/checkmate-chaos', '/checkmate-chaos-invite'],
     blurb: 'One station for every way to play.',
   },
 ]

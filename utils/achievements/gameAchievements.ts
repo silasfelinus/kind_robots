@@ -184,9 +184,8 @@ const MAIN_GAMES: AchievementGame[] = [
     key: 'checkmate-chaos',
     title: 'Checkmate Chaos',
     section: 'checkmate-chaos',
-    route: '/admin/checkmate-chaos',
+    route: '/play/checkmate-chaos',
     arcade: false,
-    adminOnly: true,
     main: true,
   },
   {

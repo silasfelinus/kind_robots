@@ -350,9 +350,7 @@ const handCards = computed(() => {
 })
 
 const chaosArt = useCheckmateChaosWorkspaceArt(() =>
-  handCards.value.some(
-    (card) => getCardPath(card) === '/admin/checkmate-chaos',
-  ),
+  handCards.value.some((card) => getCardPath(card) === '/play/checkmate-chaos'),
 )
 function cardImage(card: BuilderCard) {
   return (

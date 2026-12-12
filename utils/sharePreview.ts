@@ -180,6 +180,7 @@ export const STANDALONE_GAME_PATHS: readonly string[] = [
   '/play/hybridizer',
   // 2026-12-04 PT: Deepheart moved from admin preview to public Play.
   '/play/deepheart',
+  '/play/checkmate-chaos',
 ]
 
 export const SITEMAP_PATHS: readonly string[] = [

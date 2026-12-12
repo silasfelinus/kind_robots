@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const entry = [
   "import { createApp, h, reactive } from 'vue'",
   "import { createPinia } from 'pinia'",
-  "import Launcher from '~/pages/admin/checkmate-chaos.vue'",
+  "import Launcher from '~/pages/play/checkmate-chaos.vue'",
   "import Hand from '~/components/narrative/kr-choice-hand.vue'",
   "import Constructed from '~/components/checkmate-chaos/checkmate-chaos-constructed-preview.vue'",
   "import Draft from '~/components/checkmate-chaos/checkmate-chaos-draft.vue'",
@@ -140,7 +140,7 @@ const css = await postcss([tailwindcss()]).process(
   '@import "tailwindcss" source(none);\n' +
     '@source "./components/checkmate-chaos";\n' +
     '@source "./components/narrative/kr-choice-hand.vue";\n' +
-    '@source "./pages/admin/checkmate-chaos.vue";\n' +
+    '@source "./pages/play/checkmate-chaos.vue";\n' +
     '@plugin "daisyui";\n',
   { from: path.join(root, 'checkmate-launcher-browser.css') },
 )
@@ -1076,10 +1076,12 @@ try {
         window.__user.isAdmin = false
         window.__user.authenticatedUserId = 23
       })
-      await page.getByText('Administrator access required.').waitFor()
-      assert.equal(await mode('roguelite').count(), 0)
-      // Mount the actual local component as a guest in the fixture, without
-      // exposing the private production launcher or bypassing its admin gate.
+      await back()
+      await button('Battles').waitFor()
+      assert.equal(await button('Card review').count(), 0)
+      await button('Battles').click()
+      await mode('classic').waitFor()
+      // Exercise guest practice with a separate local component fixture.
       await page.evaluate(() =>
         localStorage.setItem(
           'kr-checkmate-local-v1:21:cards',

@@ -136,7 +136,7 @@ const adopters: Array<[game: string, file: string, pattern: RegExp]> = [
     'components/game-of-captains/space-couch-expedition-board.vue',
     /<KrChoiceHand[\s\S]*?testid-prefix="space-couch-expedition-draft"[\s\S]*?<KrChoiceHand[\s\S]*?testid-prefix="space-couch-expedition-market"/,
   ],
-  ['Checkmate Chaos', 'pages/admin/checkmate-chaos.vue', /<KrChoiceHand/],
+  ['Checkmate Chaos', 'pages/play/checkmate-chaos.vue', /<KrChoiceHand/],
   [
     'Checkmate Chaos draft',
     'components/checkmate-chaos/checkmate-chaos-draft.vue',

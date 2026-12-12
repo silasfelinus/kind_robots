@@ -100,21 +100,14 @@ async function verify() {
     const url = sources[CHAOS_WORKSPACE_ART[variant]]
     assert.ok(url, variant)
     assert.equal(
-      chaosWorkspaceSource(true, CHAOS_PREVIEW_ROUTE, variant, sources),
+      chaosWorkspaceSource(CHAOS_PREVIEW_ROUTE, variant, sources),
       url,
     )
     assert.equal(
-      chaosWorkspaceSource(false, CHAOS_PREVIEW_ROUTE, variant, sources),
+      chaosWorkspaceSource('/admin/checkmate-chaos', variant, sources),
       '',
     )
-    assert.equal(
-      chaosWorkspaceSource(true, '/play/checkmate-chaos', variant, sources),
-      '',
-    )
-    assert.equal(
-      chaosWorkspaceSource(true, CHAOS_PREVIEW_ROUTE, variant, {}),
-      '',
-    )
+    assert.equal(chaosWorkspaceSource(CHAOS_PREVIEW_ROUTE, variant, {}), '')
   }
   const badgePaths = new Set(
     COLLECTION_AWARDS.map((award) => awardBadgePath(award.id)),

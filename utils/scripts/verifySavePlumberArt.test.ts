@@ -5,6 +5,7 @@ import {
   BLUEBELL_KEEPER_KEYS,
   BONEYARD_DELIVERY_ART,
   BULWARK_DELIVERY_ART,
+  COTTONGEAR_DELIVERY_CANDIDATES,
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   LANTERN_ORCHARD_DELIVERY_CANDIDATES,
@@ -35,6 +36,13 @@ import {
   LAMPLIGHT_ART,
   PARADE_ART,
   paradeFloatHullArt,
+  COTTONGEAR_ART,
+  COTTONGEAR_CODE,
+  cottongearCarArt,
+  cottongearCanopyArt,
+  cottongearLoopBackdrop,
+  cottongearTunnelInterior,
+  coverCrop,
   lamplightBackdropArt,
   lamplightGantrySpans,
   isLamplightCulvertCell,
@@ -58,6 +66,9 @@ import {
 } from '../arcade/games/savePlumberArt'
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
 import {
+  CAMPAIGN,
+  COTTONGEAR_LOOP,
+  COTTONGEAR_TUNNEL,
   DRYDOCK_KEEL,
   DRYDOCK_ROLL,
   KELP_BELL,
@@ -909,6 +920,98 @@ assert.equal(paradeFloatHullArt('4-1', 5), null)
 assert.equal(keyedSprite(PARADE_ART.stilt), null)
 assert.equal(keyedSprite(PARADE_ART.hull), null)
 assert.equal(stagePlate(PARADE_ART.interior), null)
+
+// Cottongear Coaster (stage 4-2): six rendered candidates, opt-in delivery.
+assert.deepEqual(COTTONGEAR_DELIVERY_CANDIDATES, {
+  cottongearCottonCar: {
+    path: COTTONGEAR_ART.cottonCar,
+    job: 82884,
+    image: 289182,
+  },
+  cottongearSugarCar: {
+    path: COTTONGEAR_ART.sugarCar,
+    job: 82885,
+    image: 289183,
+  },
+  cottongearTunnel: { path: COTTONGEAR_ART.tunnel, job: 82886, image: 289184 },
+  cottongearBrokenLoop: {
+    path: COTTONGEAR_ART.loop,
+    job: 82887,
+    image: 289185,
+  },
+  cottongearStationCanopy: {
+    path: COTTONGEAR_ART.canopy,
+    job: 82888,
+    image: 289186,
+  },
+  cottongearSpunSugarCloud: {
+    path: COTTONGEAR_ART.cloud,
+    job: 82889,
+    image: 289187,
+  },
+})
+for (const [key, candidate] of Object.entries(COTTONGEAR_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn ride.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+assert.equal(COTTONGEAR_CODE, '4-2')
+assert.equal(
+  CAMPAIGN.find((stage) => stage.code === COTTONGEAR_CODE)?.name,
+  'Cottongear Coaster',
+)
+assert.equal(cottongearCarArt('4-2', 0), COTTONGEAR_ART.cottonCar)
+assert.equal(cottongearCarArt('4-2', 1), COTTONGEAR_ART.sugarCar)
+assert.equal(cottongearCarArt('4-2', 2), null)
+assert.equal(cottongearCarArt('4-2', -1), null)
+assert.equal(cottongearCarArt('3-windfall', 0), null)
+assert.equal(
+  cottongearCanopyArt('4-2', 'COTTONGEAR STATION'),
+  COTTONGEAR_ART.canopy,
+)
+assert.equal(cottongearCanopyArt('3-windfall', 'COTTONGEAR STATION'), null)
+assert.equal(cottongearCanopyArt('4-2', 'ORCHARD STATION'), null)
+{
+  // The tunnel wall fills only open cells under the authored roof.
+  const rows = CAMPAIGN.find((stage) => stage.code === COTTONGEAR_CODE)!.rows
+  const tunnel = cottongearTunnelInterior()
+  assert.equal(tunnel.x, COTTONGEAR_TUNNEL.from * TILE)
+  assert.equal(tunnel.y, (Math.max(...COTTONGEAR_TUNNEL.roof) + 1) * TILE)
+  assert.ok(tunnel.w > 0 && tunnel.h > 0)
+  for (let row = tunnel.y / TILE; row < (tunnel.y + tunnel.h) / TILE; row++)
+    for (let col = COTTONGEAR_TUNNEL.from; col <= COTTONGEAR_TUNNEL.to; col++)
+      assert.ok(
+        '.o+'.includes(rows[row]![col]!),
+        `tunnel art over open cell ${col},${row}`,
+      )
+  for (const row of COTTONGEAR_TUNNEL.roof)
+    assert.equal(rows[row]![COTTONGEAR_TUNNEL.from], '#')
+  // The loop framework sits behind the apex jump window and Gear.
+  const loop = cottongearLoopBackdrop()
+  assert.ok(loop.x <= COTTONGEAR_LOOP.window.from * TILE)
+  assert.ok(loop.x + loop.w >= (COTTONGEAR_LOOP.window.to + 1) * TILE)
+  assert.ok(loop.y <= COTTONGEAR_LOOP.gear.row * TILE)
+  assert.ok(loop.y >= 0)
+}
+// Cover crop never stretches: the source keeps the slot's aspect ratio.
+for (const [iw, ih, w, h] of [
+  [1344, 768, 49 * TILE, 5 * TILE],
+  [1344, 768, 28 * TILE, 16 * TILE],
+  [512, 512, 300, 100],
+  [512, 512, 100, 300],
+] as const) {
+  const crop = coverCrop(iw, ih, w, h)
+  assert.ok(Math.abs(crop.sw / crop.sh - w / h) < 1e-9)
+  assert.ok(crop.sx >= 0 && crop.sy >= 0)
+  assert.ok(crop.sx + crop.sw <= iw + 1e-9 && crop.sy + crop.sh <= ih + 1e-9)
+}
+assert.deepEqual(coverCrop(0, 10, 10, 10), { sx: 0, sy: 0, sw: 0, sh: 0 })
 
 console.log(
   'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',

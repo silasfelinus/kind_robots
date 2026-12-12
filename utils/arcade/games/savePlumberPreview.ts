@@ -18,6 +18,13 @@ import {
   LIGHTHOUSE_ART,
   lighthouseInteriorArt,
   WINDFALL_ART,
+  COTTONGEAR_ART,
+  COTTONGEAR_CODE,
+  cottongearCarArt,
+  cottongearCanopyArt,
+  cottongearLoopBackdrop,
+  cottongearTunnelInterior,
+  coverCrop,
   windfallBackdropArt,
   LAMPLIGHT_ART,
   PARADE_ART,
@@ -12776,6 +12783,29 @@ export class PlumberRun implements ArcadeGameInstance {
         g.restore()
       }
     }
+    if (
+      this.stage.code === COTTONGEAR_CODE &&
+      !this.customLevel &&
+      !this.endless &&
+      !this.highContrast
+    ) {
+      // Painted backdrops only: the roof, rails, ledge and Gear stay authored.
+      for (const [path, slot] of [
+        [COTTONGEAR_ART.loop, cottongearLoopBackdrop()],
+        [COTTONGEAR_ART.tunnel, cottongearTunnelInterior()],
+      ] as const) {
+        const plate = stagePlate(path)
+        if (!plate) continue
+        const { sx, sy, sw, sh } = coverCrop(
+          plate.naturalWidth || plate.width,
+          plate.naturalHeight || plate.height,
+          slot.w,
+          slot.h,
+        )
+        if (sw > 0 && sh > 0)
+          g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+      }
+    }
     const turn = this.greenhouseTurn
     const spin = this.wildwater?.spin
     if (turn && spin) {
@@ -14321,6 +14351,20 @@ export class PlumberRun implements ArcadeGameInstance {
         )
         continue
       }
+      const sugarCloud =
+        spring.sugar &&
+        !this.highContrast &&
+        !this.customLevel &&
+        !this.endless &&
+        this.stage.code === COTTONGEAR_CODE
+          ? keyedSprite(COTTONGEAR_ART.cloud)
+          : null
+      if (sugarCloud) {
+        // Same 38px bounce footprint as the code-drawn cloud; squash on bounce.
+        const h = 22 * squash
+        g.drawImage(sugarCloud.canvas, spring.x - 19, spring.y - h, 38, h)
+        continue
+      }
       if (spring.sugar) {
         g.fillStyle = '#f5b8df'
         g.beginPath()
@@ -14906,15 +14950,27 @@ export class PlumberRun implements ArcadeGameInstance {
       const eaves = ground - TILE * 4
       g.fillStyle = '#5a3d27'
       for (const x of [x0 + 4, x1 - 8]) g.fillRect(x, eaves, 4, ground - eaves)
-      g.fillStyle = '#8c3b2e'
-      g.beginPath()
-      g.moveTo(x0 - 8, eaves)
-      g.lineTo((x0 + x1) / 2, eaves - 18)
-      g.lineTo(x1 + 8, eaves)
-      g.closePath()
-      g.fill()
-      g.fillStyle = '#b4553f'
-      g.fillRect(x0 - 8, eaves - 2, x1 - x0 + 16, 4)
+      const canopyPath =
+        !this.highContrast && !this.customLevel && !this.endless
+          ? cottongearCanopyArt(this.stage.code, station.name)
+          : null
+      const canopy = canopyPath ? keyedSprite(canopyPath) : null
+      if (canopy) {
+        // The painted canopy sits on the posts, above the platform and sign.
+        const w = x1 - x0 + 16
+        const h = Math.min(TILE * 3, (w * canopy.height) / canopy.width)
+        g.drawImage(canopy.canvas, x0 - 8, eaves + 2 - h, w, h)
+      } else {
+        g.fillStyle = '#8c3b2e'
+        g.beginPath()
+        g.moveTo(x0 - 8, eaves)
+        g.lineTo((x0 + x1) / 2, eaves - 18)
+        g.lineTo(x1 + 8, eaves)
+        g.closePath()
+        g.fill()
+        g.fillStyle = '#b4553f'
+        g.fillRect(x0 - 8, eaves - 2, x1 - x0 + 16, 4)
+      }
       this.text(g, station.name, (x0 + x1) / 2, eaves + 16, 10, '#ffe2a1')
       g.fillStyle = '#9b573d'
       g.fillRect(x0 + 12, ground - 10, 14, 10)
@@ -15151,13 +15207,18 @@ export class PlumberRun implements ArcadeGameInstance {
         g.stroke()
       }
     }
-    const painted =
-      !this.highContrast &&
-      !this.customLevel &&
-      !this.endless &&
-      this.stage.code === '3-windfall'
-        ? keyedSprite(WINDFALL_ART.cart)
+    const paintedPath =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? this.stage.code === '3-windfall'
+          ? WINDFALL_ART.cart
+          : cart
+            ? cottongearCarArt(
+                this.stage.code,
+                this.cartLines.indexOf(cart.line),
+              )
+            : null
         : null
+    const painted = paintedPath ? keyedSprite(paintedPath) : null
     if (painted) {
       const height = Math.min(24, (p.w * painted.height) / painted.width)
       g.drawImage(painted.canvas, p.x, p.y + 17 - height, p.w, height)

@@ -1,6 +1,8 @@
 import { loadedImage } from '../ghostTrail/bake'
 import { PLUMBER_WORLDS } from './savePlumberWorlds'
 import {
+  COTTONGEAR_LOOP,
+  COTTONGEAR_TUNNEL,
   DRYDOCK_KEEL,
   DRYDOCK_ROLL,
   KELP_BELL,
@@ -22,6 +24,7 @@ import {
 } from './savePlumberHeroine'
 import {
   BLUEBELL_GEN2_ART,
+  COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
@@ -69,6 +72,78 @@ export function paradeFloatHullArt(code: string, index: number): string | null {
   if (index === PARADE_FLOATS.bandstand) return PARADE_ART.bandstand
   if (index === PARADE_FLOATS.balloon?.float) return PARADE_ART.balloon
   return PARADE_ART.hull
+}
+
+export const COTTONGEAR_ART = {
+  cottonCar: COTTONGEAR_DELIVERY_CANDIDATES.cottongearCottonCar.path,
+  sugarCar: COTTONGEAR_DELIVERY_CANDIDATES.cottongearSugarCar.path,
+  tunnel: COTTONGEAR_DELIVERY_CANDIDATES.cottongearTunnel.path,
+  loop: COTTONGEAR_DELIVERY_CANDIDATES.cottongearBrokenLoop.path,
+  canopy: COTTONGEAR_DELIVERY_CANDIDATES.cottongearStationCanopy.path,
+  cloud: COTTONGEAR_DELIVERY_CANDIDATES.cottongearSpunSugarCloud.path,
+} as const
+
+/** Cottongear Coaster is stage code 4-2 (map node 4-3). */
+export const COTTONGEAR_CODE = '4-2'
+
+/** Car hull art by cart line: the Cotton Line, then the Sugar Line. */
+export function cottongearCarArt(code: string, line: number): string | null {
+  if (code !== COTTONGEAR_CODE) return null
+  if (line === 0) return COTTONGEAR_ART.cottonCar
+  if (line === 1) return COTTONGEAR_ART.sugarCar
+  return null
+}
+
+/**
+ * The maintenance tunnel's painted wall, in stage pixels: below the authored
+ * roof and above the lower track's floor, never over a collision cell.
+ */
+export function cottongearTunnelInterior() {
+  const roof = Math.max(...COTTONGEAR_TUNNEL.roof)
+  return {
+    x: COTTONGEAR_TUNNEL.from * TILE,
+    y: (roof + 1) * TILE,
+    w: (COTTONGEAR_TUNNEL.to + 1 - COTTONGEAR_TUNNEL.from) * TILE,
+    h: (20 - roof) * TILE,
+  }
+}
+
+/**
+ * The broken loop's distant framework, in stage pixels: a backdrop behind the
+ * apex and the snapped upper rail. The rail, ledge and Gear stay code-drawn.
+ */
+export function cottongearLoopBackdrop() {
+  const { window, ledge } = COTTONGEAR_LOOP
+  const from = window.from - 6
+  const to = window.to + 10
+  return {
+    x: from * TILE,
+    y: Math.max(0, ledge.row - 3) * TILE,
+    w: (to - from) * TILE,
+    h: 16 * TILE,
+  }
+}
+
+/**
+ * The centered source rectangle of an image that covers a w x h slot without
+ * stretching (object-fit: cover), so a painted plate never distorts.
+ */
+export function coverCrop(iw: number, ih: number, w: number, h: number) {
+  if (iw <= 0 || ih <= 0 || w <= 0 || h <= 0)
+    return { sx: 0, sy: 0, sw: 0, sh: 0 }
+  if (iw / ih > w / h) {
+    const sw = (ih * w) / h
+    return { sx: (iw - sw) / 2, sy: 0, sw, sh: ih }
+  }
+  const sh = (iw * h) / w
+  return { sx: 0, sy: (ih - sh) / 2, sw: iw, sh }
+}
+
+/** Station canopy art spans the authored station roof, not its platform. */
+export function cottongearCanopyArt(code: string, name: string): string | null {
+  return code === COTTONGEAR_CODE && name === 'COTTONGEAR STATION'
+    ? COTTONGEAR_ART.canopy
+    : null
 }
 
 export const LAMPLIGHT_ART = {

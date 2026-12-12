@@ -6,6 +6,7 @@ import { requireApiUser } from '@/server/utils/authGuard'
 import { assertOnlyFields } from '@/server/utils/chatApi'
 import { todoMutationFields } from './mutation'
 import { userIsAdmin } from '@/server/utils/authUser'
+import { assertCanAddProjectTodos } from '@/server/utils/todoProjectAccess'
 
 const todoPriorities = ['LOW', 'NORMAL', 'HIGH'] as const
 const todoCategories = [
@@ -88,21 +89,7 @@ export default defineEventHandler(async (event) => {
       body.order != null && Number.isInteger(body.order) ? body.order : null
 
     if (projectId) {
-      const project = await prisma.project.findUnique({
-        where: { id: projectId },
-        select: { userId: true },
-      })
-
-      if (!project) {
-        throw createError({ statusCode: 404, message: 'Project not found.' })
-      }
-
-      if (!userIsAdmin(auth.user) && project.userId !== userId) {
-        throw createError({
-          statusCode: 403,
-          message: 'You do not have permission to add Todos to this Project.',
-        })
-      }
+      await assertCanAddProjectTodos(auth.user, projectId)
     }
 
     if (dreamId) {

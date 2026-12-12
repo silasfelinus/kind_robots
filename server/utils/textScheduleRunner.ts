@@ -10,6 +10,7 @@
 // receipts are unique per (scheduleId, occurrenceAt).
 import prisma from './prisma'
 import { enqueueTextJob } from './textJobQueue'
+import { reconcileScheduledTextTodos } from './textTodoHandler'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import {
   dueTextScheduleOccurrences,
@@ -177,6 +178,11 @@ export async function maybeMaterializeTextSchedules(now: Date = new Date()) {
   if (now.getTime() - lastRun < THROTTLE_MS) return null
   lastRun = now.getTime()
   running = materializeTextSchedules(now)
+    .then(async (summary) => {
+      // t-020: explicitly configured auto-Todos for finished schedule jobs.
+      const todos = await reconcileScheduledTextTodos(now)
+      return { ...summary, todos }
+    })
     .catch((error) => {
       console.warn('[text-schedules] materialize failed:', short(error))
       return null

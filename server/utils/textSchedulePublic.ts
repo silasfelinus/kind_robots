@@ -22,6 +22,8 @@ type ScheduleRow = {
   nextRunAt: Date
   lastOccurrenceAt: Date | null
   lastJobId: number | null
+  todoProjectId?: number | null
+  todoAutoCreate?: boolean
 }
 
 type RunRow = {
@@ -57,6 +59,8 @@ export function publicTextSchedule(row: ScheduleRow, runs: RunRow[] = []) {
     nextRunAt: row.nextRunAt,
     lastOccurrenceAt: row.lastOccurrenceAt,
     lastJobId: row.lastJobId,
+    todoProjectId: row.todoProjectId ?? null,
+    todoAutoCreate: row.todoAutoCreate ?? false,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     runs: runs.map((run) => ({

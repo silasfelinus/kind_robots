@@ -1472,6 +1472,15 @@ export type TextSchedule = Prisma.TextScheduleModel
  */
 export type TextScheduleRun = Prisma.TextScheduleRunModel
 /**
+ * Model TextTodoReceipt
+ * Audit receipt for applying one TextJob's validated structured output as
+ * Project Todos (text-generation/t-020). Unique per job, so a job's output is
+ * applied at most once (a repeat replays this receipt). outcome: CREATED or
+ * FAILED (an automatic attempt that could not apply; a manual create may
+ * replace a FAILED receipt). mode: MANUAL (admin console) or AUTO (schedule).
+ */
+export type TextTodoReceipt = Prisma.TextTodoReceiptModel
+/**
  * Model TzaddikCandidate
  * 
  */

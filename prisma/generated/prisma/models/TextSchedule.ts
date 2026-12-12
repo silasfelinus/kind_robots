@@ -35,6 +35,7 @@ export type TextScheduleAvgAggregateOutputType = {
   userId: number | null
   dueMinutes: number | null
   lastJobId: number | null
+  todoProjectId: number | null
 }
 
 export type TextScheduleSumAggregateOutputType = {
@@ -42,6 +43,7 @@ export type TextScheduleSumAggregateOutputType = {
   userId: number | null
   dueMinutes: number | null
   lastJobId: number | null
+  todoProjectId: number | null
 }
 
 export type TextScheduleMinAggregateOutputType = {
@@ -60,6 +62,8 @@ export type TextScheduleMinAggregateOutputType = {
   nextRunAt: Date | null
   lastOccurrenceAt: Date | null
   lastJobId: number | null
+  todoProjectId: number | null
+  todoAutoCreate: boolean | null
 }
 
 export type TextScheduleMaxAggregateOutputType = {
@@ -78,6 +82,8 @@ export type TextScheduleMaxAggregateOutputType = {
   nextRunAt: Date | null
   lastOccurrenceAt: Date | null
   lastJobId: number | null
+  todoProjectId: number | null
+  todoAutoCreate: boolean | null
 }
 
 export type TextScheduleCountAggregateOutputType = {
@@ -96,6 +102,8 @@ export type TextScheduleCountAggregateOutputType = {
   nextRunAt: number
   lastOccurrenceAt: number
   lastJobId: number
+  todoProjectId: number
+  todoAutoCreate: number
   _all: number
 }
 
@@ -105,6 +113,7 @@ export type TextScheduleAvgAggregateInputType = {
   userId?: true
   dueMinutes?: true
   lastJobId?: true
+  todoProjectId?: true
 }
 
 export type TextScheduleSumAggregateInputType = {
@@ -112,6 +121,7 @@ export type TextScheduleSumAggregateInputType = {
   userId?: true
   dueMinutes?: true
   lastJobId?: true
+  todoProjectId?: true
 }
 
 export type TextScheduleMinAggregateInputType = {
@@ -130,6 +140,8 @@ export type TextScheduleMinAggregateInputType = {
   nextRunAt?: true
   lastOccurrenceAt?: true
   lastJobId?: true
+  todoProjectId?: true
+  todoAutoCreate?: true
 }
 
 export type TextScheduleMaxAggregateInputType = {
@@ -148,6 +160,8 @@ export type TextScheduleMaxAggregateInputType = {
   nextRunAt?: true
   lastOccurrenceAt?: true
   lastJobId?: true
+  todoProjectId?: true
+  todoAutoCreate?: true
 }
 
 export type TextScheduleCountAggregateInputType = {
@@ -166,6 +180,8 @@ export type TextScheduleCountAggregateInputType = {
   nextRunAt?: true
   lastOccurrenceAt?: true
   lastJobId?: true
+  todoProjectId?: true
+  todoAutoCreate?: true
   _all?: true
 }
 
@@ -271,6 +287,8 @@ export type TextScheduleGroupByOutputType = {
   nextRunAt: Date
   lastOccurrenceAt: Date | null
   lastJobId: number | null
+  todoProjectId: number | null
+  todoAutoCreate: boolean
   _count: TextScheduleCountAggregateOutputType | null
   _avg: TextScheduleAvgAggregateOutputType | null
   _sum: TextScheduleSumAggregateOutputType | null
@@ -312,6 +330,8 @@ export type TextScheduleWhereInput = {
   nextRunAt?: Prisma.DateTimeFilter<"TextSchedule"> | Date | string
   lastOccurrenceAt?: Prisma.DateTimeNullableFilter<"TextSchedule"> | Date | string | null
   lastJobId?: Prisma.IntNullableFilter<"TextSchedule"> | number | null
+  todoProjectId?: Prisma.IntNullableFilter<"TextSchedule"> | number | null
+  todoAutoCreate?: Prisma.BoolFilter<"TextSchedule"> | boolean
 }
 
 export type TextScheduleOrderByWithRelationInput = {
@@ -330,6 +350,8 @@ export type TextScheduleOrderByWithRelationInput = {
   nextRunAt?: Prisma.SortOrder
   lastOccurrenceAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  todoProjectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  todoAutoCreate?: Prisma.SortOrder
   _relevance?: Prisma.TextScheduleOrderByRelevanceInput
 }
 
@@ -352,6 +374,8 @@ export type TextScheduleWhereUniqueInput = Prisma.AtLeast<{
   nextRunAt?: Prisma.DateTimeFilter<"TextSchedule"> | Date | string
   lastOccurrenceAt?: Prisma.DateTimeNullableFilter<"TextSchedule"> | Date | string | null
   lastJobId?: Prisma.IntNullableFilter<"TextSchedule"> | number | null
+  todoProjectId?: Prisma.IntNullableFilter<"TextSchedule"> | number | null
+  todoAutoCreate?: Prisma.BoolFilter<"TextSchedule"> | boolean
 }, "id">
 
 export type TextScheduleOrderByWithAggregationInput = {
@@ -370,6 +394,8 @@ export type TextScheduleOrderByWithAggregationInput = {
   nextRunAt?: Prisma.SortOrder
   lastOccurrenceAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastJobId?: Prisma.SortOrderInput | Prisma.SortOrder
+  todoProjectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  todoAutoCreate?: Prisma.SortOrder
   _count?: Prisma.TextScheduleCountOrderByAggregateInput
   _avg?: Prisma.TextScheduleAvgOrderByAggregateInput
   _max?: Prisma.TextScheduleMaxOrderByAggregateInput
@@ -396,6 +422,8 @@ export type TextScheduleScalarWhereWithAggregatesInput = {
   nextRunAt?: Prisma.DateTimeWithAggregatesFilter<"TextSchedule"> | Date | string
   lastOccurrenceAt?: Prisma.DateTimeNullableWithAggregatesFilter<"TextSchedule"> | Date | string | null
   lastJobId?: Prisma.IntNullableWithAggregatesFilter<"TextSchedule"> | number | null
+  todoProjectId?: Prisma.IntNullableWithAggregatesFilter<"TextSchedule"> | number | null
+  todoAutoCreate?: Prisma.BoolWithAggregatesFilter<"TextSchedule"> | boolean
 }
 
 export type TextScheduleCreateInput = {
@@ -413,6 +441,8 @@ export type TextScheduleCreateInput = {
   nextRunAt: Date | string
   lastOccurrenceAt?: Date | string | null
   lastJobId?: number | null
+  todoProjectId?: number | null
+  todoAutoCreate?: boolean
 }
 
 export type TextScheduleUncheckedCreateInput = {
@@ -431,6 +461,8 @@ export type TextScheduleUncheckedCreateInput = {
   nextRunAt: Date | string
   lastOccurrenceAt?: Date | string | null
   lastJobId?: number | null
+  todoProjectId?: number | null
+  todoAutoCreate?: boolean
 }
 
 export type TextScheduleUpdateInput = {
@@ -448,6 +480,8 @@ export type TextScheduleUpdateInput = {
   nextRunAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastOccurrenceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  todoProjectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  todoAutoCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type TextScheduleUncheckedUpdateInput = {
@@ -466,6 +500,8 @@ export type TextScheduleUncheckedUpdateInput = {
   nextRunAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastOccurrenceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  todoProjectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  todoAutoCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type TextScheduleCreateManyInput = {
@@ -484,6 +520,8 @@ export type TextScheduleCreateManyInput = {
   nextRunAt: Date | string
   lastOccurrenceAt?: Date | string | null
   lastJobId?: number | null
+  todoProjectId?: number | null
+  todoAutoCreate?: boolean
 }
 
 export type TextScheduleUpdateManyMutationInput = {
@@ -501,6 +539,8 @@ export type TextScheduleUpdateManyMutationInput = {
   nextRunAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastOccurrenceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  todoProjectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  todoAutoCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type TextScheduleUncheckedUpdateManyInput = {
@@ -519,6 +559,8 @@ export type TextScheduleUncheckedUpdateManyInput = {
   nextRunAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lastOccurrenceAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastJobId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  todoProjectId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  todoAutoCreate?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type TextScheduleOrderByRelevanceInput = {
@@ -543,6 +585,8 @@ export type TextScheduleCountOrderByAggregateInput = {
   nextRunAt?: Prisma.SortOrder
   lastOccurrenceAt?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  todoProjectId?: Prisma.SortOrder
+  todoAutoCreate?: Prisma.SortOrder
 }
 
 export type TextScheduleAvgOrderByAggregateInput = {
@@ -550,6 +594,7 @@ export type TextScheduleAvgOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   dueMinutes?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  todoProjectId?: Prisma.SortOrder
 }
 
 export type TextScheduleMaxOrderByAggregateInput = {
@@ -568,6 +613,8 @@ export type TextScheduleMaxOrderByAggregateInput = {
   nextRunAt?: Prisma.SortOrder
   lastOccurrenceAt?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  todoProjectId?: Prisma.SortOrder
+  todoAutoCreate?: Prisma.SortOrder
 }
 
 export type TextScheduleMinOrderByAggregateInput = {
@@ -586,6 +633,8 @@ export type TextScheduleMinOrderByAggregateInput = {
   nextRunAt?: Prisma.SortOrder
   lastOccurrenceAt?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  todoProjectId?: Prisma.SortOrder
+  todoAutoCreate?: Prisma.SortOrder
 }
 
 export type TextScheduleSumOrderByAggregateInput = {
@@ -593,6 +642,7 @@ export type TextScheduleSumOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   dueMinutes?: Prisma.SortOrder
   lastJobId?: Prisma.SortOrder
+  todoProjectId?: Prisma.SortOrder
 }
 
 
@@ -613,6 +663,8 @@ export type TextScheduleSelect<ExtArgs extends runtime.Types.Extensions.Internal
   nextRunAt?: boolean
   lastOccurrenceAt?: boolean
   lastJobId?: boolean
+  todoProjectId?: boolean
+  todoAutoCreate?: boolean
 }, ExtArgs["result"]["textSchedule"]>
 
 
@@ -633,9 +685,11 @@ export type TextScheduleSelectScalar = {
   nextRunAt?: boolean
   lastOccurrenceAt?: boolean
   lastJobId?: boolean
+  todoProjectId?: boolean
+  todoAutoCreate?: boolean
 }
 
-export type TextScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "name" | "enabled" | "recurrence" | "missedPolicy" | "dueMinutes" | "provider" | "model" | "template" | "nextRunAt" | "lastOccurrenceAt" | "lastJobId", ExtArgs["result"]["textSchedule"]>
+export type TextScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "name" | "enabled" | "recurrence" | "missedPolicy" | "dueMinutes" | "provider" | "model" | "template" | "nextRunAt" | "lastOccurrenceAt" | "lastJobId" | "todoProjectId" | "todoAutoCreate", ExtArgs["result"]["textSchedule"]>
 
 export type $TextSchedulePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "TextSchedule"
@@ -656,6 +710,13 @@ export type $TextSchedulePayload<ExtArgs extends runtime.Types.Extensions.Intern
     nextRunAt: Date
     lastOccurrenceAt: Date | null
     lastJobId: number | null
+    /**
+     * t-020: when todoAutoCreate is set (explicit admin configuration, JSON
+     * output only), each DONE occurrence job is applied once to this Project
+     * through the validated Todo handler; otherwise results are preview-only.
+     */
+    todoProjectId: number | null
+    todoAutoCreate: boolean
   }, ExtArgs["result"]["textSchedule"]>
   composites: {}
 }
@@ -1040,6 +1101,8 @@ export interface TextScheduleFieldRefs {
   readonly nextRunAt: Prisma.FieldRef<"TextSchedule", 'DateTime'>
   readonly lastOccurrenceAt: Prisma.FieldRef<"TextSchedule", 'DateTime'>
   readonly lastJobId: Prisma.FieldRef<"TextSchedule", 'Int'>
+  readonly todoProjectId: Prisma.FieldRef<"TextSchedule", 'Int'>
+  readonly todoAutoCreate: Prisma.FieldRef<"TextSchedule", 'Boolean'>
 }
     
 

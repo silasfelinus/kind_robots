@@ -289,6 +289,7 @@
           >
             {{ copiedId === job.id ? 'Copied' : 'Copy result' }}
           </button>
+          <textjob-todo-handoff v-if="job.status === 'DONE'" :job-id="job.id" />
         </details>
       </article>
     </div>

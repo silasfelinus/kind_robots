@@ -305,6 +305,10 @@ export type TextScheduleInput = {
   provider: 'ollama' | 'comfy'
   model: string
   template: TextScheduleTemplate
+  /** t-020: Project whose Todos this duty's JSON output may feed. */
+  todoProjectId: number | null
+  /** t-020: explicit opt-in to apply each DONE job automatically. */
+  todoAutoCreate: boolean
 }
 
 const MODEL = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$/
@@ -379,6 +383,24 @@ export function parseTextScheduleInput(body: unknown): TextScheduleInput {
     }
     temperature = tpl.temperature
   }
+  let todoProjectId: number | null = null
+  if (raw.todoProjectId != null) {
+    if (
+      typeof raw.todoProjectId !== 'number' ||
+      !Number.isSafeInteger(raw.todoProjectId) ||
+      raw.todoProjectId <= 0
+    ) {
+      fail('todoProjectId must be a Project id.')
+    }
+    todoProjectId = raw.todoProjectId
+  }
+  if (raw.todoAutoCreate != null && typeof raw.todoAutoCreate !== 'boolean') {
+    fail('todoAutoCreate must be a boolean.')
+  }
+  const todoAutoCreate = raw.todoAutoCreate === true
+  if (todoAutoCreate && (!todoProjectId || format !== 'json')) {
+    fail('Automatic Todos need a destination Project and JSON output.')
+  }
   return {
     name,
     enabled: raw.enabled !== false,
@@ -401,6 +423,8 @@ export function parseTextScheduleInput(body: unknown): TextScheduleInput {
       temperature,
       priority: intIn(tpl.priority, 'Template priority', -100, 100, 0),
     },
+    todoProjectId,
+    todoAutoCreate,
   }
 }
 

@@ -22,13 +22,7 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 // diving to forage at that spot, or the sky to send gulls gliding by.
 
 type OtterState =
-  | 'float'
-  | 'crack'
-  | 'groom'
-  | 'roll'
-  | 'dive'
-  | 'under'
-  | 'surface'
+  'float' | 'crack' | 'groom' | 'roll' | 'dive' | 'under' | 'surface'
 type Catch = 'none' | 'urchin' | 'clam'
 
 interface Otter {

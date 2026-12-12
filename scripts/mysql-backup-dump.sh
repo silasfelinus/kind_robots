@@ -1,41 +1,43 @@
 #!/usr/bin/env bash
-# scripts/mysql-backup-dump.sh <db-name> <big-table> <ids-per-chunk> -- <mysql connection options...>
+# scripts/mysql-backup-dump.sh <db-name> <big-table> <size-column> <bytes-per-chunk> -- <mysql connection options...>
 #
 # Writes a full logical dump of <db-name> to stdout for the nightly backup in
 # .github/workflows/fallback-snapshot.yml.
 #
-# One mysqldump of the whole database streamed for well over an hour and the
-# connection dropped every night partway through ArtImage, whose imageData
-# column holds each image as base64 (Error 2013 "Lost connection to MySQL
-# server during query", first seen 2026-12-11). So everything except
-# <big-table> still goes out in one consistent --single-transaction dump, and
-# <big-table>'s rows follow in id ranges of <ids-per-chunk>, each on its own
-# short connection. A chunk is buffered to a temp file and only written to
-# stdout once complete, so a dropped connection is retried without leaving a
-# half-written INSERT in the backup.
+# One mysqldump of the whole database on one connection dropped every night
+# partway through ArtImage (Error 2013 "Lost connection to MySQL server during
+# query", first on 2026-12-11), once mp3 rows of ~12 MB base64 each pushed the
+# table past ~15 GB. Those same rows dump fine on a fresh connection, so the
+# limit is how much one connection carries, not any one row. Everything except
+# <big-table> still goes out in one consistent --single-transaction dump;
+# <big-table>'s rows follow in id ranges holding about <bytes-per-chunk> of
+# <size-column> each, every range on its own connection. A range is buffered
+# to a temp file and written to stdout only once complete, so a dropped
+# connection is retried without leaving a half-written INSERT in the backup.
 #
-# Trade-off: the <big-table> chunks are not part of the first dump's snapshot,
-# so rows added while the backup runs may or may not be included. A restore
-# still loads every table; a row created mid-run is at worst missing.
+# Trade-off: the <big-table> ranges are not part of the first dump's snapshot,
+# so rows added while the backup runs may or may not be included. The last
+# range is open-ended, so nothing older than the run is ever skipped.
 #
 # Connection options (host, port, user, TLS) follow `--`; the password comes
 # from MYSQL_PWD, so nothing secret is on the command line.
 set -euo pipefail
 
-if [ "$#" -lt 4 ] || [ "$4" != "--" ]; then
-  echo "usage: $0 <db-name> <big-table> <ids-per-chunk> -- <mysql connection options...>" >&2
+if [ "$#" -lt 5 ] || [ "$5" != "--" ]; then
+  echo "usage: $0 <db-name> <big-table> <size-column> <bytes-per-chunk> -- <mysql connection options...>" >&2
   exit 64
 fi
 
 db="$1"
 table="$2"
-chunk="$3"
-shift 4
+column="$3"
+chunk_bytes="$4"
+shift 5
 conn=("$@")
 
-case "$chunk" in
+case "$chunk_bytes" in
   '' | *[!0-9]* | 0)
-    echo "ids-per-chunk must be a positive integer, got '$chunk'" >&2
+    echo "bytes-per-chunk must be a positive integer, got '$chunk_bytes'" >&2
     exit 64
     ;;
 esac
@@ -52,28 +54,44 @@ mysqldump "${conn[@]}" "${dump_opts[@]}" --routines --triggers \
 
 mysqldump "${conn[@]}" "${dump_opts[@]}" --triggers --no-data "$db" "$table"
 
-read -r min_id max_id < <(mysql "${conn[@]}" -N -B "$db" -e "SELECT COALESCE(MIN(id), 0), COALESCE(MAX(id), -1) FROM \`$table\`")
+# Upper id of each ~chunk_bytes range, by running total of the column's size
+# (plus 1 KB a row for the other columns). The last range is open-ended.
+mapfile -t uppers < <(mysql "${conn[@]}" -N -B "$db" -e "
+  SELECT MAX(id) FROM (
+    SELECT id, FLOOR(SUM(COALESCE(OCTET_LENGTH(\`$column\`), 0) + 1024) OVER (ORDER BY id) / $chunk_bytes) AS bucket
+    FROM \`$table\`
+  ) sized GROUP BY bucket ORDER BY 1")
 
-chunks=0
-retries=0
-lo="$min_id"
-while [ "$lo" -le "$max_id" ]; do
-  hi=$((lo + chunk - 1))
-  try=1
+dump_range() {
+  local where="$1" try=1
   until mysqldump "${conn[@]}" "${dump_opts[@]}" --no-create-info --skip-triggers \
-    --where="id BETWEEN $lo AND $hi" "$db" "$table" > "$tmp"; do
+    --where="$where" "$db" "$table" > "$tmp"; do
     if [ "$try" -ge "$attempts" ]; then
-      echo "::error::$table ids $lo-$hi failed $attempts times in a row; giving up." >&2
+      echo "::error::$table rows where $where failed $attempts times in a row; giving up." >&2
       exit 1
     fi
-    echo "::warning::$table ids $lo-$hi failed (attempt $try of $attempts); retrying." >&2
+    echo "::warning::$table rows where $where failed (attempt $try of $attempts); retrying." >&2
     retries=$((retries + 1))
     sleep $((retry_delay * try))
     try=$((try + 1))
   done
   cat "$tmp"
-  chunks=$((chunks + 1))
-  lo=$((hi + 1))
-done
+}
 
-echo "$table: ids $min_id-$max_id in $chunks chunks of $chunk ids, $retries retried." >&2
+retries=0
+lower=""
+for upper in "${uppers[@]}"; do
+  if [ -z "$lower" ]; then
+    dump_range "id <= $upper"
+  else
+    dump_range "id > $lower AND id <= $upper"
+  fi
+  lower="$upper"
+done
+if [ -n "$lower" ]; then
+  dump_range "id > $lower"
+else
+  dump_range "1=1"
+fi
+
+echo "$table: $((${#uppers[@]} + 1)) ranges of about $chunk_bytes bytes, $retries retried." >&2

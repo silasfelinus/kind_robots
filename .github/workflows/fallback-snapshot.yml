@@ -316,13 +316,13 @@ jobs:
             echo "::warning::No database CA secret is set — mysqldump will use unverified opportunistic TLS. Add DATABASE_SSL_CA_BASE64 (or DATABASE_SSL_CA) to verify the ProxySQL certificate."
           fi
 
-          # The whole database in one stream dropped its connection every
-          # night partway through ArtImage (base64 images), so the script
+          # The whole database on one connection dropped every night partway
+          # through ArtImage (~15 GB of base64 images and audio), so the script
           # dumps everything else in one --single-transaction pass and then
-          # ArtImage's rows in id ranges on short, retried connections.
+          # ArtImage's rows in ~1 GB id ranges on separate, retried connections.
           # --column-statistics=0 inside it: the runner's MySQL 8 mysqldump
           # queries information_schema.COLUMN_STATISTICS, which MariaDB lacks.
-          bash scripts/mysql-backup-dump.sh "$DB_NAME" ArtImage 2000 -- \
+          bash scripts/mysql-backup-dump.sh "$DB_NAME" ArtImage imageData 1000000000 -- \
             --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" \
             "${MYSQL_SSL_OPTS[@]}" \
             | gzip \

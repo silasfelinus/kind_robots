@@ -269,6 +269,7 @@ export type AgentProfileWhereInput = {
   Credentials?: Prisma.AgentProfileCredentialListRelationFilter
   CheckIns?: Prisma.AgentCheckInListRelationFilter
   Notes?: Prisma.AgentNoteListRelationFilter
+  SocialAccounts?: Prisma.AgentSocialAccountListRelationFilter
 }
 
 export type AgentProfileOrderByWithRelationInput = {
@@ -285,6 +286,7 @@ export type AgentProfileOrderByWithRelationInput = {
   Credentials?: Prisma.AgentProfileCredentialOrderByRelationAggregateInput
   CheckIns?: Prisma.AgentCheckInOrderByRelationAggregateInput
   Notes?: Prisma.AgentNoteOrderByRelationAggregateInput
+  SocialAccounts?: Prisma.AgentSocialAccountOrderByRelationAggregateInput
   _relevance?: Prisma.AgentProfileOrderByRelevanceInput
 }
 
@@ -305,6 +307,7 @@ export type AgentProfileWhereUniqueInput = Prisma.AtLeast<{
   Credentials?: Prisma.AgentProfileCredentialListRelationFilter
   CheckIns?: Prisma.AgentCheckInListRelationFilter
   Notes?: Prisma.AgentNoteListRelationFilter
+  SocialAccounts?: Prisma.AgentSocialAccountListRelationFilter
 }, "id">
 
 export type AgentProfileOrderByWithAggregationInput = {
@@ -354,6 +357,7 @@ export type AgentProfileCreateInput = {
   Credentials?: Prisma.AgentProfileCredentialCreateNestedManyWithoutProfileInput
   CheckIns?: Prisma.AgentCheckInCreateNestedManyWithoutProfileInput
   Notes?: Prisma.AgentNoteCreateNestedManyWithoutProfileInput
+  SocialAccounts?: Prisma.AgentSocialAccountCreateNestedManyWithoutProfileInput
 }
 
 export type AgentProfileUncheckedCreateInput = {
@@ -370,6 +374,7 @@ export type AgentProfileUncheckedCreateInput = {
   Credentials?: Prisma.AgentProfileCredentialUncheckedCreateNestedManyWithoutProfileInput
   CheckIns?: Prisma.AgentCheckInUncheckedCreateNestedManyWithoutProfileInput
   Notes?: Prisma.AgentNoteUncheckedCreateNestedManyWithoutProfileInput
+  SocialAccounts?: Prisma.AgentSocialAccountUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type AgentProfileUpdateInput = {
@@ -385,6 +390,7 @@ export type AgentProfileUpdateInput = {
   Credentials?: Prisma.AgentProfileCredentialUpdateManyWithoutProfileNestedInput
   CheckIns?: Prisma.AgentCheckInUpdateManyWithoutProfileNestedInput
   Notes?: Prisma.AgentNoteUpdateManyWithoutProfileNestedInput
+  SocialAccounts?: Prisma.AgentSocialAccountUpdateManyWithoutProfileNestedInput
 }
 
 export type AgentProfileUncheckedUpdateInput = {
@@ -401,6 +407,7 @@ export type AgentProfileUncheckedUpdateInput = {
   Credentials?: Prisma.AgentProfileCredentialUncheckedUpdateManyWithoutProfileNestedInput
   CheckIns?: Prisma.AgentCheckInUncheckedUpdateManyWithoutProfileNestedInput
   Notes?: Prisma.AgentNoteUncheckedUpdateManyWithoutProfileNestedInput
+  SocialAccounts?: Prisma.AgentSocialAccountUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type AgentProfileCreateManyInput = {
@@ -567,6 +574,20 @@ export type AgentProfileUpdateOneRequiredWithoutNotesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AgentProfileUpdateToOneWithWhereWithoutNotesInput, Prisma.AgentProfileUpdateWithoutNotesInput>, Prisma.AgentProfileUncheckedUpdateWithoutNotesInput>
 }
 
+export type AgentProfileCreateNestedOneWithoutSocialAccountsInput = {
+  create?: Prisma.XOR<Prisma.AgentProfileCreateWithoutSocialAccountsInput, Prisma.AgentProfileUncheckedCreateWithoutSocialAccountsInput>
+  connectOrCreate?: Prisma.AgentProfileCreateOrConnectWithoutSocialAccountsInput
+  connect?: Prisma.AgentProfileWhereUniqueInput
+}
+
+export type AgentProfileUpdateOneRequiredWithoutSocialAccountsNestedInput = {
+  create?: Prisma.XOR<Prisma.AgentProfileCreateWithoutSocialAccountsInput, Prisma.AgentProfileUncheckedCreateWithoutSocialAccountsInput>
+  connectOrCreate?: Prisma.AgentProfileCreateOrConnectWithoutSocialAccountsInput
+  upsert?: Prisma.AgentProfileUpsertWithoutSocialAccountsInput
+  connect?: Prisma.AgentProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AgentProfileUpdateToOneWithWhereWithoutSocialAccountsInput, Prisma.AgentProfileUpdateWithoutSocialAccountsInput>, Prisma.AgentProfileUncheckedUpdateWithoutSocialAccountsInput>
+}
+
 export type AgentProfileCreateWithoutCredentialsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -579,6 +600,7 @@ export type AgentProfileCreateWithoutCredentialsInput = {
   isActive?: boolean
   CheckIns?: Prisma.AgentCheckInCreateNestedManyWithoutProfileInput
   Notes?: Prisma.AgentNoteCreateNestedManyWithoutProfileInput
+  SocialAccounts?: Prisma.AgentSocialAccountCreateNestedManyWithoutProfileInput
 }
 
 export type AgentProfileUncheckedCreateWithoutCredentialsInput = {
@@ -594,6 +616,7 @@ export type AgentProfileUncheckedCreateWithoutCredentialsInput = {
   isActive?: boolean
   CheckIns?: Prisma.AgentCheckInUncheckedCreateNestedManyWithoutProfileInput
   Notes?: Prisma.AgentNoteUncheckedCreateNestedManyWithoutProfileInput
+  SocialAccounts?: Prisma.AgentSocialAccountUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type AgentProfileCreateOrConnectWithoutCredentialsInput = {
@@ -624,6 +647,7 @@ export type AgentProfileUpdateWithoutCredentialsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   CheckIns?: Prisma.AgentCheckInUpdateManyWithoutProfileNestedInput
   Notes?: Prisma.AgentNoteUpdateManyWithoutProfileNestedInput
+  SocialAccounts?: Prisma.AgentSocialAccountUpdateManyWithoutProfileNestedInput
 }
 
 export type AgentProfileUncheckedUpdateWithoutCredentialsInput = {
@@ -639,6 +663,7 @@ export type AgentProfileUncheckedUpdateWithoutCredentialsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   CheckIns?: Prisma.AgentCheckInUncheckedUpdateManyWithoutProfileNestedInput
   Notes?: Prisma.AgentNoteUncheckedUpdateManyWithoutProfileNestedInput
+  SocialAccounts?: Prisma.AgentSocialAccountUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type AgentProfileCreateWithoutCheckInsInput = {
@@ -653,6 +678,7 @@ export type AgentProfileCreateWithoutCheckInsInput = {
   isActive?: boolean
   Credentials?: Prisma.AgentProfileCredentialCreateNestedManyWithoutProfileInput
   Notes?: Prisma.AgentNoteCreateNestedManyWithoutProfileInput
+  SocialAccounts?: Prisma.AgentSocialAccountCreateNestedManyWithoutProfileInput
 }
 
 export type AgentProfileUncheckedCreateWithoutCheckInsInput = {
@@ -668,6 +694,7 @@ export type AgentProfileUncheckedCreateWithoutCheckInsInput = {
   isActive?: boolean
   Credentials?: Prisma.AgentProfileCredentialUncheckedCreateNestedManyWithoutProfileInput
   Notes?: Prisma.AgentNoteUncheckedCreateNestedManyWithoutProfileInput
+  SocialAccounts?: Prisma.AgentSocialAccountUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type AgentProfileCreateOrConnectWithoutCheckInsInput = {
@@ -698,6 +725,7 @@ export type AgentProfileUpdateWithoutCheckInsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Credentials?: Prisma.AgentProfileCredentialUpdateManyWithoutProfileNestedInput
   Notes?: Prisma.AgentNoteUpdateManyWithoutProfileNestedInput
+  SocialAccounts?: Prisma.AgentSocialAccountUpdateManyWithoutProfileNestedInput
 }
 
 export type AgentProfileUncheckedUpdateWithoutCheckInsInput = {
@@ -713,6 +741,7 @@ export type AgentProfileUncheckedUpdateWithoutCheckInsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Credentials?: Prisma.AgentProfileCredentialUncheckedUpdateManyWithoutProfileNestedInput
   Notes?: Prisma.AgentNoteUncheckedUpdateManyWithoutProfileNestedInput
+  SocialAccounts?: Prisma.AgentSocialAccountUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type AgentProfileCreateWithoutNotesInput = {
@@ -727,6 +756,7 @@ export type AgentProfileCreateWithoutNotesInput = {
   isActive?: boolean
   Credentials?: Prisma.AgentProfileCredentialCreateNestedManyWithoutProfileInput
   CheckIns?: Prisma.AgentCheckInCreateNestedManyWithoutProfileInput
+  SocialAccounts?: Prisma.AgentSocialAccountCreateNestedManyWithoutProfileInput
 }
 
 export type AgentProfileUncheckedCreateWithoutNotesInput = {
@@ -742,6 +772,7 @@ export type AgentProfileUncheckedCreateWithoutNotesInput = {
   isActive?: boolean
   Credentials?: Prisma.AgentProfileCredentialUncheckedCreateNestedManyWithoutProfileInput
   CheckIns?: Prisma.AgentCheckInUncheckedCreateNestedManyWithoutProfileInput
+  SocialAccounts?: Prisma.AgentSocialAccountUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type AgentProfileCreateOrConnectWithoutNotesInput = {
@@ -772,6 +803,7 @@ export type AgentProfileUpdateWithoutNotesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Credentials?: Prisma.AgentProfileCredentialUpdateManyWithoutProfileNestedInput
   CheckIns?: Prisma.AgentCheckInUpdateManyWithoutProfileNestedInput
+  SocialAccounts?: Prisma.AgentSocialAccountUpdateManyWithoutProfileNestedInput
 }
 
 export type AgentProfileUncheckedUpdateWithoutNotesInput = {
@@ -787,6 +819,85 @@ export type AgentProfileUncheckedUpdateWithoutNotesInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   Credentials?: Prisma.AgentProfileCredentialUncheckedUpdateManyWithoutProfileNestedInput
   CheckIns?: Prisma.AgentCheckInUncheckedUpdateManyWithoutProfileNestedInput
+  SocialAccounts?: Prisma.AgentSocialAccountUncheckedUpdateManyWithoutProfileNestedInput
+}
+
+export type AgentProfileCreateWithoutSocialAccountsInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: number
+  name: string
+  avatarImage?: string | null
+  description?: string | null
+  isPublic?: boolean
+  allowMessages?: boolean
+  isActive?: boolean
+  Credentials?: Prisma.AgentProfileCredentialCreateNestedManyWithoutProfileInput
+  CheckIns?: Prisma.AgentCheckInCreateNestedManyWithoutProfileInput
+  Notes?: Prisma.AgentNoteCreateNestedManyWithoutProfileInput
+}
+
+export type AgentProfileUncheckedCreateWithoutSocialAccountsInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: number
+  name: string
+  avatarImage?: string | null
+  description?: string | null
+  isPublic?: boolean
+  allowMessages?: boolean
+  isActive?: boolean
+  Credentials?: Prisma.AgentProfileCredentialUncheckedCreateNestedManyWithoutProfileInput
+  CheckIns?: Prisma.AgentCheckInUncheckedCreateNestedManyWithoutProfileInput
+  Notes?: Prisma.AgentNoteUncheckedCreateNestedManyWithoutProfileInput
+}
+
+export type AgentProfileCreateOrConnectWithoutSocialAccountsInput = {
+  where: Prisma.AgentProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.AgentProfileCreateWithoutSocialAccountsInput, Prisma.AgentProfileUncheckedCreateWithoutSocialAccountsInput>
+}
+
+export type AgentProfileUpsertWithoutSocialAccountsInput = {
+  update: Prisma.XOR<Prisma.AgentProfileUpdateWithoutSocialAccountsInput, Prisma.AgentProfileUncheckedUpdateWithoutSocialAccountsInput>
+  create: Prisma.XOR<Prisma.AgentProfileCreateWithoutSocialAccountsInput, Prisma.AgentProfileUncheckedCreateWithoutSocialAccountsInput>
+  where?: Prisma.AgentProfileWhereInput
+}
+
+export type AgentProfileUpdateToOneWithWhereWithoutSocialAccountsInput = {
+  where?: Prisma.AgentProfileWhereInput
+  data: Prisma.XOR<Prisma.AgentProfileUpdateWithoutSocialAccountsInput, Prisma.AgentProfileUncheckedUpdateWithoutSocialAccountsInput>
+}
+
+export type AgentProfileUpdateWithoutSocialAccountsInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Credentials?: Prisma.AgentProfileCredentialUpdateManyWithoutProfileNestedInput
+  CheckIns?: Prisma.AgentCheckInUpdateManyWithoutProfileNestedInput
+  Notes?: Prisma.AgentNoteUpdateManyWithoutProfileNestedInput
+}
+
+export type AgentProfileUncheckedUpdateWithoutSocialAccountsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowMessages?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Credentials?: Prisma.AgentProfileCredentialUncheckedUpdateManyWithoutProfileNestedInput
+  CheckIns?: Prisma.AgentCheckInUncheckedUpdateManyWithoutProfileNestedInput
+  Notes?: Prisma.AgentNoteUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 
@@ -798,12 +909,14 @@ export type AgentProfileCountOutputType = {
   Credentials: number
   CheckIns: number
   Notes: number
+  SocialAccounts: number
 }
 
 export type AgentProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Credentials?: boolean | AgentProfileCountOutputTypeCountCredentialsArgs
   CheckIns?: boolean | AgentProfileCountOutputTypeCountCheckInsArgs
   Notes?: boolean | AgentProfileCountOutputTypeCountNotesArgs
+  SocialAccounts?: boolean | AgentProfileCountOutputTypeCountSocialAccountsArgs
 }
 
 /**
@@ -837,6 +950,13 @@ export type AgentProfileCountOutputTypeCountNotesArgs<ExtArgs extends runtime.Ty
   where?: Prisma.AgentNoteWhereInput
 }
 
+/**
+ * AgentProfileCountOutputType without action
+ */
+export type AgentProfileCountOutputTypeCountSocialAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AgentSocialAccountWhereInput
+}
+
 
 export type AgentProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -852,6 +972,7 @@ export type AgentProfileSelect<ExtArgs extends runtime.Types.Extensions.Internal
   Credentials?: boolean | Prisma.AgentProfile$CredentialsArgs<ExtArgs>
   CheckIns?: boolean | Prisma.AgentProfile$CheckInsArgs<ExtArgs>
   Notes?: boolean | Prisma.AgentProfile$NotesArgs<ExtArgs>
+  SocialAccounts?: boolean | Prisma.AgentProfile$SocialAccountsArgs<ExtArgs>
   _count?: boolean | Prisma.AgentProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["agentProfile"]>
 
@@ -875,6 +996,7 @@ export type AgentProfileInclude<ExtArgs extends runtime.Types.Extensions.Interna
   Credentials?: boolean | Prisma.AgentProfile$CredentialsArgs<ExtArgs>
   CheckIns?: boolean | Prisma.AgentProfile$CheckInsArgs<ExtArgs>
   Notes?: boolean | Prisma.AgentProfile$NotesArgs<ExtArgs>
+  SocialAccounts?: boolean | Prisma.AgentProfile$SocialAccountsArgs<ExtArgs>
   _count?: boolean | Prisma.AgentProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -884,6 +1006,7 @@ export type $AgentProfilePayload<ExtArgs extends runtime.Types.Extensions.Intern
     Credentials: Prisma.$AgentProfileCredentialPayload<ExtArgs>[]
     CheckIns: Prisma.$AgentCheckInPayload<ExtArgs>[]
     Notes: Prisma.$AgentNotePayload<ExtArgs>[]
+    SocialAccounts: Prisma.$AgentSocialAccountPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1239,6 +1362,7 @@ export interface Prisma__AgentProfileClient<T, Null = never, ExtArgs extends run
   Credentials<T extends Prisma.AgentProfile$CredentialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentProfile$CredentialsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentProfileCredentialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   CheckIns<T extends Prisma.AgentProfile$CheckInsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentProfile$CheckInsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentCheckInPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Notes<T extends Prisma.AgentProfile$NotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentProfile$NotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  SocialAccounts<T extends Prisma.AgentProfile$SocialAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgentProfile$SocialAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgentSocialAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1695,6 +1819,30 @@ export type AgentProfile$NotesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.AgentNoteScalarFieldEnum | Prisma.AgentNoteScalarFieldEnum[]
+}
+
+/**
+ * AgentProfile.SocialAccounts
+ */
+export type AgentProfile$SocialAccountsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgentSocialAccount
+   */
+  select?: Prisma.AgentSocialAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgentSocialAccount
+   */
+  omit?: Prisma.AgentSocialAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgentSocialAccountInclude<ExtArgs> | null
+  where?: Prisma.AgentSocialAccountWhereInput
+  orderBy?: Prisma.AgentSocialAccountOrderByWithRelationInput | Prisma.AgentSocialAccountOrderByWithRelationInput[]
+  cursor?: Prisma.AgentSocialAccountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AgentSocialAccountScalarFieldEnum | Prisma.AgentSocialAccountScalarFieldEnum[]
 }
 
 /**

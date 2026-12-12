@@ -75,6 +75,15 @@ export type AgentCheckIn = Prisma.AgentCheckInModel
  */
 export type AgentNote = Prisma.AgentNoteModel
 /**
+ * Model AgentSocialAccount
+ * One external social network account per AgentProfile and platform
+ * (`bluesky` or `moltbook`). The platform credential (a Bluesky app password
+ * or a Moltbook API key) is stored only as `encryptedSecret`, sealed with
+ * server/utils/secretCrypto.ts, and is never returned by any route. Display
+ * fields are safe to show the owner. Posting is not part of this model.
+ */
+export type AgentSocialAccount = Prisma.AgentSocialAccountModel
+/**
  * Model ArcadeScore
  * 
  */

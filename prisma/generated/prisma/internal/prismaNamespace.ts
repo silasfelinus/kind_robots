@@ -401,6 +401,7 @@ export const ModelName = {
   AgentProfileCredential: 'AgentProfileCredential',
   AgentCheckIn: 'AgentCheckIn',
   AgentNote: 'AgentNote',
+  AgentSocialAccount: 'AgentSocialAccount',
   ArcadeScore: 'ArcadeScore',
   ArcadeReview: 'ArcadeReview',
   ArcadeGuestRating: 'ArcadeGuestRating',
@@ -583,7 +584,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -848,6 +849,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AgentNoteCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AgentNoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    AgentSocialAccount: {
+      payload: Prisma.$AgentSocialAccountPayload<ExtArgs>
+      fields: Prisma.AgentSocialAccountFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgentSocialAccountFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentSocialAccountPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgentSocialAccountFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentSocialAccountPayload>
+        }
+        findFirst: {
+          args: Prisma.AgentSocialAccountFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentSocialAccountPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgentSocialAccountFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentSocialAccountPayload>
+        }
+        findMany: {
+          args: Prisma.AgentSocialAccountFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentSocialAccountPayload>[]
+        }
+        create: {
+          args: Prisma.AgentSocialAccountCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentSocialAccountPayload>
+        }
+        createMany: {
+          args: Prisma.AgentSocialAccountCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AgentSocialAccountDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentSocialAccountPayload>
+        }
+        update: {
+          args: Prisma.AgentSocialAccountUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentSocialAccountPayload>
+        }
+        deleteMany: {
+          args: Prisma.AgentSocialAccountDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgentSocialAccountUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AgentSocialAccountUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgentSocialAccountPayload>
+        }
+        aggregate: {
+          args: Prisma.AgentSocialAccountAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgentSocialAccount>
+        }
+        groupBy: {
+          args: Prisma.AgentSocialAccountGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentSocialAccountGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgentSocialAccountCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgentSocialAccountCountAggregateOutputType> | number
         }
       }
     }
@@ -11964,6 +12031,28 @@ export const AgentNoteScalarFieldEnum = {
 export type AgentNoteScalarFieldEnum = (typeof AgentNoteScalarFieldEnum)[keyof typeof AgentNoteScalarFieldEnum]
 
 
+export const AgentSocialAccountScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  agentProfileId: 'agentProfileId',
+  userId: 'userId',
+  platform: 'platform',
+  status: 'status',
+  method: 'method',
+  handle: 'handle',
+  did: 'did',
+  serviceUrl: 'serviceUrl',
+  encryptedSecret: 'encryptedSecret',
+  claimUrl: 'claimUrl',
+  verificationCode: 'verificationCode',
+  connectedAt: 'connectedAt',
+  lastCheckedAt: 'lastCheckedAt'
+} as const
+
+export type AgentSocialAccountScalarFieldEnum = (typeof AgentSocialAccountScalarFieldEnum)[keyof typeof AgentSocialAccountScalarFieldEnum]
+
+
 export const ArcadeScoreScalarFieldEnum = {
   id: 'id',
   gameSlug: 'gameSlug',
@@ -15188,6 +15277,21 @@ export const AgentNoteOrderByRelevanceFieldEnum = {
 export type AgentNoteOrderByRelevanceFieldEnum = (typeof AgentNoteOrderByRelevanceFieldEnum)[keyof typeof AgentNoteOrderByRelevanceFieldEnum]
 
 
+export const AgentSocialAccountOrderByRelevanceFieldEnum = {
+  platform: 'platform',
+  status: 'status',
+  method: 'method',
+  handle: 'handle',
+  did: 'did',
+  serviceUrl: 'serviceUrl',
+  encryptedSecret: 'encryptedSecret',
+  claimUrl: 'claimUrl',
+  verificationCode: 'verificationCode'
+} as const
+
+export type AgentSocialAccountOrderByRelevanceFieldEnum = (typeof AgentSocialAccountOrderByRelevanceFieldEnum)[keyof typeof AgentSocialAccountOrderByRelevanceFieldEnum]
+
+
 export const ArcadeScoreOrderByRelevanceFieldEnum = {
   gameSlug: 'gameSlug',
   initials: 'initials',
@@ -17741,6 +17845,7 @@ export type GlobalOmitConfig = {
   agentProfileCredential?: Prisma.AgentProfileCredentialOmit
   agentCheckIn?: Prisma.AgentCheckInOmit
   agentNote?: Prisma.AgentNoteOmit
+  agentSocialAccount?: Prisma.AgentSocialAccountOmit
   arcadeScore?: Prisma.ArcadeScoreOmit
   arcadeReview?: Prisma.ArcadeReviewOmit
   arcadeGuestRating?: Prisma.ArcadeGuestRatingOmit

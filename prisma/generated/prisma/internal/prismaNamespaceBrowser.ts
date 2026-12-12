@@ -55,6 +55,7 @@ export const ModelName = {
   AgentProfileCredential: 'AgentProfileCredential',
   AgentCheckIn: 'AgentCheckIn',
   AgentNote: 'AgentNote',
+  AgentSocialAccount: 'AgentSocialAccount',
   ArcadeScore: 'ArcadeScore',
   ArcadeReview: 'ArcadeReview',
   ArcadeGuestRating: 'ArcadeGuestRating',
@@ -290,6 +291,28 @@ export const AgentNoteScalarFieldEnum = {
 } as const
 
 export type AgentNoteScalarFieldEnum = (typeof AgentNoteScalarFieldEnum)[keyof typeof AgentNoteScalarFieldEnum]
+
+
+export const AgentSocialAccountScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  agentProfileId: 'agentProfileId',
+  userId: 'userId',
+  platform: 'platform',
+  status: 'status',
+  method: 'method',
+  handle: 'handle',
+  did: 'did',
+  serviceUrl: 'serviceUrl',
+  encryptedSecret: 'encryptedSecret',
+  claimUrl: 'claimUrl',
+  verificationCode: 'verificationCode',
+  connectedAt: 'connectedAt',
+  lastCheckedAt: 'lastCheckedAt'
+} as const
+
+export type AgentSocialAccountScalarFieldEnum = (typeof AgentSocialAccountScalarFieldEnum)[keyof typeof AgentSocialAccountScalarFieldEnum]
 
 
 export const ArcadeScoreScalarFieldEnum = {
@@ -3514,6 +3537,21 @@ export const AgentNoteOrderByRelevanceFieldEnum = {
 } as const
 
 export type AgentNoteOrderByRelevanceFieldEnum = (typeof AgentNoteOrderByRelevanceFieldEnum)[keyof typeof AgentNoteOrderByRelevanceFieldEnum]
+
+
+export const AgentSocialAccountOrderByRelevanceFieldEnum = {
+  platform: 'platform',
+  status: 'status',
+  method: 'method',
+  handle: 'handle',
+  did: 'did',
+  serviceUrl: 'serviceUrl',
+  encryptedSecret: 'encryptedSecret',
+  claimUrl: 'claimUrl',
+  verificationCode: 'verificationCode'
+} as const
+
+export type AgentSocialAccountOrderByRelevanceFieldEnum = (typeof AgentSocialAccountOrderByRelevanceFieldEnum)[keyof typeof AgentSocialAccountOrderByRelevanceFieldEnum]
 
 
 export const ArcadeScoreOrderByRelevanceFieldEnum = {

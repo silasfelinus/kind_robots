@@ -1,7 +1,4 @@
-import {
-  type ArtFacetPromptEntry,
-  artFacetPromptValue,
-} from './artFacetPrompt'
+import { type ArtFacetPromptEntry, artFacetPromptValue } from './artFacetPrompt'
 import {
   type ArtRandomPick,
   storedArtRandomReferenceMatches,

@@ -614,10 +614,9 @@ const fixedFacet = {
   isPublic: false,
   isMature: false,
 }
-assert.deepEqual(
-  verifyStoredFixedFacets([fixedFacet], [fixedFacet], denied),
-  [fixedFacet],
-)
+assert.deepEqual(verifyStoredFixedFacets([fixedFacet], [fixedFacet], denied), [
+  fixedFacet,
+])
 assert.throws(
   () => verifyStoredFixedFacets([fixedFacet], [], denied),
   /Reference unavailable/,
@@ -656,9 +655,10 @@ assert.ok(
   claimSource.indexOf('await revalidateArtFixedJobFacets(') <
     claimSource.indexOf('const claimTime = new Date()'),
 )
-const fixedSelection = readFileSync(
-  'server/utils/artFacetSelection.ts',
-  'utf8',
+const fixedSelection = readFileSync('server/utils/artFacetSelection.ts', 'utf8')
+assert.ok(
+  fixedSelection.includes(
+    'verifyStoredFixedFacets(snapshots, current, invalid)',
+  ),
 )
-assert.ok(fixedSelection.includes('verifyStoredFixedFacets(snapshots, current, invalid)'))
 assert.ok(fixedSelection.includes('userId: userId!'))

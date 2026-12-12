@@ -123,7 +123,10 @@ console.log('Big Top Rigging: connected five-tier climb, Gear and exit')
   tent.hero.vx = 0
   tent.hero.vy = 0
   for (let tick = 0; tick < 10; tick++) frame(tent)
-  assert.equal(tent.springs.some((s) => s.canvasWidth), false)
+  assert.equal(
+    tent.springs.some((s) => s.canvasWidth),
+    false,
+  )
   frame(tent, [], ['x'])
   assert.equal(tent.wildwaterActive, true)
   const canvas = tent.springs.find((s) => s.canvasWidth)!
@@ -138,7 +141,10 @@ console.log('Big Top Rigging: connected five-tier climb, Gear and exit')
   assert.ok(sprang, 'the fallen canvas launches the heroine')
   assert.ok(tent.pearls.has(def.code))
   assert.equal(tent.wildwaterActive, false)
-  assert.equal(tent.springs.some((s) => s.canvasWidth), false)
+  assert.equal(
+    tent.springs.some((s) => s.canvasWidth),
+    false,
+  )
   assert.equal(tent.deaths, 0)
 }
 

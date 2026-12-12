@@ -138,6 +138,7 @@ export type WildwaterDef = {
   harvestWind?: { from: number; to: number; top: number; bottom: number }
   reverseLifts?: boolean
   paradeReversal?: boolean
+  tentCollapse?: { from: number; to: number; row: number }
   mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
@@ -8720,6 +8721,13 @@ export const BIG_TOP_RIGGING: StageDef = {
   code: '4-rigging',
   name: 'Big Top Rigging',
   ballastSprings: true,
+  wildwater: {
+    name: 'Tent Collapse',
+    tap: { col: 81, row: 9 },
+    pearl: { col: 84, row: 3 },
+    steps: [],
+    tentCollapse: { from: 82, to: 85, row: 9 },
+  },
   rows: Array.from({ length: 36 }, (_, row) =>
     Array.from({ length: 100 }, (_, col) => {
       const tier = RIGGING_TIERS.find(
@@ -8916,6 +8924,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
   STRONGMAN_ALLEY.code,
+  BIG_TOP_RIGGING.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [

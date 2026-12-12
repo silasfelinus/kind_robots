@@ -4313,6 +4313,15 @@ const PARADE_STREET = buildParadeStreet()
 /** The midpoint ticket window on the safe approach beneath the upper rail. */
 export const MIRROR_TICKET_WINDOW = { col: 200, row: 20 } as const
 
+/** A sealed mirror above a shallow, safe secret pocket near the ticket window. */
+export const MIRROR_CRACK = {
+  from: 206,
+  to: 208,
+  row: 21,
+  boots: { col: 205, row: 20 },
+  exit: { col: 207, row: 22 },
+} as const
+
 /** The final reflection chamber, inserted before the old goal. */
 export const MIRROR_HALL: NonNullable<StageDef['mirrorHall']> = {
   from: 370,
@@ -4463,7 +4472,7 @@ export const WORLD_FOUR: StageDef[] = [
     code: '4-3',
     name: 'Mirror Ticket Hall',
     mirrorHall: MIRROR_HALL,
-    secretExit: { col: 197, row: 8 },
+    secretExit: MIRROR_CRACK.exit,
     rows: [
       '...............................................................................................................................................................................................................................................................................................................................................................................................',
       '...............................................................................................................................................................................................................................................................................................................................................................................................',
@@ -4491,10 +4500,21 @@ export const WORLD_FOUR: StageDef[] = [
       '########################################################################################...............############################################################################################################...................#########################################################################################################################################################',
     ].map((line, row) => {
       const col = MIRROR_TICKET_WINDOW.col
-      const approach =
+      let approach =
         row === MIRROR_TICKET_WINDOW.row
           ? line.slice(0, col) + 'K' + line.slice(col + 1)
           : line
+      const crack = MIRROR_CRACK
+      if (row === crack.boots.row)
+        approach =
+          approach.slice(0, crack.boots.col) +
+          '5' +
+          approach.slice(crack.boots.col + 1)
+      if (row === crack.row + 1)
+        approach =
+          approach.slice(0, crack.from) +
+          '.'.repeat(crack.to - crack.from + 1) +
+          approach.slice(crack.to + 1)
       return (
         approach.slice(0, MIRROR_HALL.from) +
         mirrorTicketRow(row) +

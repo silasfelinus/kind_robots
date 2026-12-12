@@ -116,6 +116,7 @@ import {
   CIDER_CHASE_LAG,
   LIGHTHOUSE_LENS_OFFSET,
   MIRROR_TICKET_WINDOW,
+  MIRROR_CRACK,
   enclosedPipeRooms,
   parseStage,
   isSlope,
@@ -1402,6 +1403,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private mirrorHall: StageDef['mirrorHall']
   mirrorTurns = 0
   mirrorTestTurns = 0
+  mirrorCracked = false
   private mirrorFacing = 0
   fireflies: NonNullable<StageDef['fireflies']> = []
   /** Trail cells each swarm has flitted on to (0 while it hovers at home). */
@@ -2564,6 +2566,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.mazeRooms = def.mazeRooms
     this.beatPlatforms = def.beatPlatforms
     this.mirrorHall = this.autopilot ? undefined : def.mirrorHall
+    this.mirrorCracked = false
     this.mirrorTurns = 0
     this.mirrorTestTurns = 0
     this.mirrorFacing = 0
@@ -5543,6 +5546,21 @@ export class PlumberRun implements ArcadeGameInstance {
     const hero = this.hero
     this.shock(hero.x, hero.y + TALL, 36)
     const row = Math.floor((hero.y + TALL + 2) / TILE)
+    const crack = MIRROR_CRACK
+    const center = Math.floor(hero.x / TILE)
+    if (
+      this.mirrorHall &&
+      this.stage.code === '4-3' &&
+      !this.mirrorCracked &&
+      row === crack.row &&
+      center >= crack.from &&
+      center <= crack.to
+    ) {
+      this.mirrorCracked = true
+      for (let col = crack.from; col <= crack.to; col++)
+        this.setSolid(col, crack.row, 0)
+      playPlumberCue(this.sound, 'portal')
+    }
     for (let dx = -1; dx <= 1; dx++) {
       const col = Math.floor(hero.x / TILE) + dx
       if (this.solidAt(col, row) === SOLID_CRATE) {
@@ -7032,7 +7050,11 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** The secret exit can be seen and used (a lantern valve once lit). */
   get secretExitShown(): boolean {
-    return !!this.secretGoal && (!this.lanternValve || this.bypassValveSeen)
+    return (
+      !!this.secretGoal &&
+      (!this.lanternValve || this.bypassValveSeen) &&
+      (!this.mirrorHall || this.stage.code !== '4-3' || this.mirrorCracked)
+    )
   }
 
   /** A lantern's light finds the Bypass Valve; it stays found this visit. */
@@ -13002,6 +13024,25 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillStyle = '#ffd883'
     g.fillRect(ticketX - 25, ticketY - 40, 50, 5)
     this.text(g, 'TICKET WINDOW', ticketX, ticketY - 72, 10, '#ffd883')
+    const crack = MIRROR_CRACK
+    const x = crack.from * TILE
+    const y = crack.row * TILE
+    const w = (crack.to - crack.from + 1) * TILE
+    if (!this.mirrorCracked) {
+      g.fillStyle = '#8ad7ed'
+      g.fillRect(x, y, w, TILE)
+      g.strokeStyle = '#273b56'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(x + w / 2, y)
+      g.lineTo(x + w / 2 - 5, y + 5)
+      g.lineTo(x + w / 2 + 7, y + 10)
+      g.lineTo(x + w / 2, y + TILE)
+      g.stroke()
+      this.text(g, 'BOOTS · JUMP + DOWN', x + w / 2, y - 38, 9)
+    } else {
+      this.text(g, 'MIRROR SIDE', x + w / 2, y - 38, 9)
+    }
     const floor = hall.floor * TILE
     const center = ((hall.from + hall.to + 1) / 2) * TILE
     this.text(g, 'MIRROR TICKET HALL', center, floor - 120, 13)

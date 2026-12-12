@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   MIRROR_HALL,
+  MIRROR_CRACK,
+  SOLID_GROUND,
   MIRROR_TICKET_WINDOW,
   SOLID_LEDGE,
   TILE,
@@ -16,9 +18,23 @@ const def = CAMPAIGN[index]!
 const hall = MIRROR_HALL
 assert.equal(def.name, 'Mirror Ticket Hall')
 assert.equal(def.mirrorHall, hall)
-assert.deepEqual(def.secretExit, { col: 197, row: 8 })
+assert.deepEqual(def.secretExit, MIRROR_CRACK.exit)
 const stage = parseStage(def)
 assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
+const crack = MIRROR_CRACK
+assert.ok(
+  stage.spawns.some(
+    (s) =>
+      s.kind === 'power-ballast' &&
+      s.col === crack.boots.col &&
+      s.row === crack.boots.row,
+  ),
+)
+for (let col = crack.from; col <= crack.to; col++) {
+  assert.equal(stage.solid[crack.row * stage.cols + col], SOLID_GROUND)
+  assert.equal(stage.solid[(crack.row + 1) * stage.cols + col], 0)
+  assert.equal(stage.solid[(crack.row + 2) * stage.cols + col], SOLID_GROUND)
+}
 const ticket = MIRROR_TICKET_WINDOW
 assert.ok(
   stage.spawns.some(

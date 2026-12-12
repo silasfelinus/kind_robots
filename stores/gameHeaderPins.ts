@@ -8,8 +8,7 @@ function isGameRoute(route: string): boolean {
   return (
     /^\/play\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(route) ||
     route === '/brainstorm' ||
-    route === '/button' ||
-    route === '/admin/checkmate-chaos'
+    route === '/button'
   )
 }
 
@@ -21,8 +20,7 @@ export function isGameShortcutTab(
     isGameRoute(tab.route) &&
     (tab.channelKey === 'arcade' ||
       tab.route === '/brainstorm' ||
-      tab.route === '/button' ||
-      (tab.channelKey === 'admin' && tab.route === '/admin/checkmate-chaos'))
+      tab.route === '/button')
   )
 }
 
@@ -37,8 +35,11 @@ export const useGameHeaderPinsStore = defineStore('gameHeaderPins', () => {
         window.localStorage.getItem(storageKey) ?? '{}',
       )
       if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        const migrated = { ...saved } as Record<string, unknown>
+        if (migrated['/play/checkmate-chaos'] === undefined)
+          migrated['/play/checkmate-chaos'] = migrated['/admin/checkmate-chaos']
         preferences.value = Object.fromEntries(
-          Object.entries(saved).filter(
+          Object.entries(migrated).filter(
             ([route, value]) =>
               isGameRoute(route) && typeof value === 'boolean',
           ),

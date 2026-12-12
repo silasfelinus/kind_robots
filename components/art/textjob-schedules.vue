@@ -42,6 +42,12 @@
           <span class="font-mono text-base-content/60">{{
             schedule.model
           }}</span>
+          <span
+            v-if="schedule.todoAutoCreate"
+            class="badge badge-sm badge-info"
+          >
+            auto-Todos → Project #{{ schedule.todoProjectId }}
+          </span>
           <span class="text-base-content/55">
             due {{ dueLabel(schedule.dueMinutes) }} · missed:
             {{ schedule.missedPolicy }}
@@ -186,6 +192,32 @@
             <option value="json">JSON output</option>
           </select>
         </div>
+        <div class="flex flex-wrap items-end gap-2">
+          <label class="form-control">
+            <span class="label-text text-[11px]"
+              >Todo Project id (optional)</span
+            >
+            <input
+              v-model.number="form.todoProjectId"
+              type="number"
+              min="1"
+              aria-label="Todo Project id"
+              class="input input-bordered input-sm w-36 rounded-xl"
+            />
+          </label>
+          <label class="label cursor-pointer gap-2">
+            <input
+              v-model="form.todoAutoCreate"
+              type="checkbox"
+              class="checkbox checkbox-sm"
+              :disabled="!form.todoProjectId || form.format !== 'json'"
+              aria-label="Create Todos automatically"
+            />
+            <span class="label-text text-xs">
+              Create Todos automatically (JSON output only)
+            </span>
+          </label>
+        </div>
         <textarea
           v-model="form.prompt"
           rows="3"
@@ -240,6 +272,8 @@ const form = reactive({
   system: null as string | null,
   maxTokens: 512,
   priority: 0,
+  todoProjectId: null as number | null,
+  todoAutoCreate: false,
 })
 
 const pacificFormat = new Intl.DateTimeFormat('en-US', {
@@ -288,6 +322,8 @@ function reset() {
     system: null,
     maxTokens: 512,
     priority: 0,
+    todoProjectId: null,
+    todoAutoCreate: false,
   })
 }
 
@@ -309,6 +345,8 @@ function edit(schedule: TextScheduleView) {
     system: schedule.template.system,
     maxTokens: schedule.template.maxTokens,
     priority: schedule.template.priority,
+    todoProjectId: schedule.todoProjectId,
+    todoAutoCreate: schedule.todoAutoCreate,
   })
 }
 
@@ -333,6 +371,9 @@ async function save() {
         temperature: null,
         priority: form.priority,
       },
+      todoProjectId: form.todoProjectId || null,
+      todoAutoCreate:
+        form.todoAutoCreate && !!form.todoProjectId && form.format === 'json',
     },
     editingId.value ?? undefined,
   )

@@ -20,10 +20,11 @@ import {
 } from '../../utils/textScheduleRules'
 import { assertTextScheduleEnqueueable } from '../../utils/textScheduleValidate'
 import { publicTextSchedule } from '../../utils/textSchedulePublic'
+import { assertCanAddProjectTodos } from '../../utils/todoProjectAccess'
 
 export default defineEventHandler(async (event) => {
   try {
-    await requireAdminApiUser(event)
+    const auth = await requireAdminApiUser(event)
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
     const id = Number(getRouterParam(event, 'id'))
     if (!Number.isSafeInteger(id) || id <= 0) {
@@ -52,10 +53,15 @@ export default defineEventHandler(async (event) => {
       provider: row.provider,
       model: row.model,
       template: stored?.template,
+      todoProjectId: row.todoProjectId,
+      todoAutoCreate: row.todoAutoCreate,
       ...body,
     })
     const now = new Date()
     assertTextScheduleEnqueueable(input, now)
+    if (input.todoProjectId) {
+      await assertCanAddProjectTodos(auth.user, input.todoProjectId)
+    }
     const restart =
       JSON.stringify(input.recurrence) !== row.recurrence ||
       (input.enabled && !row.enabled)
@@ -70,6 +76,8 @@ export default defineEventHandler(async (event) => {
         provider: input.provider,
         model: input.model,
         template: JSON.stringify(input.template),
+        todoProjectId: input.todoProjectId,
+        todoAutoCreate: input.todoAutoCreate,
         ...(restart
           ? { nextRunAt: nextTextScheduleOccurrence(input.recurrence, now) }
           : {}),

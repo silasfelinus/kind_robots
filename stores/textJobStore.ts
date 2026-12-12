@@ -112,6 +112,8 @@ export type TextScheduleView = {
   nextRunAt: string
   lastOccurrenceAt: string | null
   lastJobId: number | null
+  todoProjectId: number | null
+  todoAutoCreate: boolean
   runs: Array<{
     id: number
     occurrenceAt: string
@@ -130,6 +132,36 @@ export type TextScheduleDraft = {
   provider: 'ollama' | 'comfy'
   model: string
   template: TextScheduleTemplateView
+  todoProjectId: number | null
+  todoAutoCreate: boolean
+}
+
+export type TextTodoPlanItem = {
+  title: string
+  description: string | null
+  priority: 'LOW' | 'NORMAL' | 'HIGH'
+  dueDate: string | null
+  duplicate: null | 'existing' | 'batch'
+}
+
+export type TextTodoReceiptView = {
+  id: number
+  jobId: number
+  projectId: number
+  mode: 'MANUAL' | 'AUTO'
+  outcome: 'CREATED' | 'FAILED'
+  todoIds: number[]
+  duplicateCount: number
+  detail: string | null
+  createdAt: string
+}
+
+export type TextTodoResponse = {
+  mode: 'preview' | 'create'
+  project: { id: number; title: string }
+  replayed: boolean
+  receipt: TextTodoReceiptView | null
+  items: TextTodoPlanItem[]
 }
 
 export const useTextJobStore = defineStore('textJobStore', () => {
@@ -282,8 +314,23 @@ export const useTextJobStore = defineStore('textJobStore', () => {
     }
   }
 
+  /** t-020: preview (default) or apply a DONE JSON job's Todos. */
+  async function applyTodos(
+    jobId: number,
+    projectId: number,
+    mode: 'preview' | 'create',
+  ): Promise<{ data: TextTodoResponse | null; error: string | null }> {
+    const res = await performFetch<TextTodoResponse>(
+      `/api/text-jobs/${jobId}/todos`,
+      { method: 'POST', body: JSON.stringify({ projectId, mode }) },
+    )
+    if (res.success && res.data) return { data: res.data, error: null }
+    return { data: null, error: res.message || 'Could not apply Todos.' }
+  }
+
   return {
     ...toRefs(state),
+    applyTodos,
     fetchSchedules,
     saveSchedule,
     liveWorkers,

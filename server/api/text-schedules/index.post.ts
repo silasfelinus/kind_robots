@@ -11,6 +11,7 @@ import {
 } from '../../utils/textScheduleRules'
 import { assertTextScheduleEnqueueable } from '../../utils/textScheduleValidate'
 import { publicTextSchedule } from '../../utils/textSchedulePublic'
+import { assertCanAddProjectTodos } from '../../utils/todoProjectAccess'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -19,6 +20,9 @@ export default defineEventHandler(async (event) => {
     const input = parseTextScheduleInput(await readBody(event))
     const now = new Date()
     assertTextScheduleEnqueueable(input, now)
+    if (input.todoProjectId) {
+      await assertCanAddProjectTodos(auth.user, input.todoProjectId)
+    }
     const schedule = await prisma.textSchedule.create({
       data: {
         userId: auth.user.id,
@@ -31,6 +35,8 @@ export default defineEventHandler(async (event) => {
         model: input.model,
         template: JSON.stringify(input.template),
         nextRunAt: nextTextScheduleOccurrence(input.recurrence, now),
+        todoProjectId: input.todoProjectId,
+        todoAutoCreate: input.todoAutoCreate,
       },
     })
     event.node.res.statusCode = 201

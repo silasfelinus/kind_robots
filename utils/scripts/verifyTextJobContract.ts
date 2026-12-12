@@ -36,6 +36,18 @@ import {
   renderTextScheduleTemplate,
   textScheduleIdempotencyKey,
 } from '../../server/utils/textScheduleRules'
+import {
+  TEXT_TODO_MAX_ITEMS,
+  TEXT_TODO_TITLE_MAX,
+  TextTodoError,
+  assertTextTodoSource,
+  normalizeTodoTitle,
+  parseTextTodoOutput,
+  parseTextTodoRequest,
+  planTextTodos,
+  textTodoDueDate,
+  textTodoPayloadHash,
+} from '../../server/utils/textTodoRules'
 import { summarizeTextJobs } from '../../server/utils/textJobSummary'
 import {
   parseTextWorkerGpuReport,
@@ -1133,6 +1145,237 @@ rejects(
   )
   assert.match(runner, /SKIPPED_BACKLOG/)
   console.log('TextJob contract: scheduled duties (t-019) checks passed')
+}
+
+// ---------------------------------------------- t-020 validated Todo handler
+{
+  const rejectsTodo = (fn: () => unknown, pattern: RegExp, status: number) =>
+    assert.throws(fn, (error: unknown) => {
+      assert.ok(error instanceof TextTodoError, String(error))
+      assert.match(error.message, pattern)
+      assert.equal(error.statusCode, status)
+      return true
+    })
+
+  const out = parseTextTodoOutput(
+    JSON.stringify({
+      todos: [
+        {
+          title: '  Water the ferns ',
+          priority: 'HIGH',
+          dueDate: '2026-12-15',
+        },
+        { title: 'Sort the art queue', description: 'Oldest first.' },
+      ],
+    }),
+  )
+  assert.deepEqual(out, [
+    {
+      title: 'Water the ferns',
+      description: null,
+      priority: 'HIGH',
+      dueDate: '2026-12-15',
+    },
+    {
+      title: 'Sort the art queue',
+      description: 'Oldest first.',
+      priority: 'NORMAL',
+      dueDate: null,
+    },
+  ])
+  // Strict schema: wrong shape, extra keys, bad values are rejected whole.
+  rejectsTodo(() => parseTextTodoOutput('not json'), /not valid JSON/, 422)
+  rejectsTodo(() => parseTextTodoOutput('[]'), /object/, 422)
+  rejectsTodo(
+    () => parseTextTodoOutput('{"todos":[],"x":1}'),
+    /exactly one key/,
+    422,
+  )
+  rejectsTodo(() => parseTextTodoOutput('{"todos":[]}'), /1-10/, 422)
+  rejectsTodo(
+    () =>
+      parseTextTodoOutput(
+        JSON.stringify({
+          todos: Array.from({ length: TEXT_TODO_MAX_ITEMS + 1 }, () => ({
+            title: 't',
+          })),
+        }),
+      ),
+    /1-10/,
+    422,
+  )
+  for (const item of [
+    { title: 'x', url: 'https://example.com' },
+    { title: 'x', tool: 'shell' },
+    { title: 'x', projectId: 9 },
+    { title: '' },
+    { title: 7 },
+    { title: 'x\u0007' },
+    { title: 'x'.repeat(TEXT_TODO_TITLE_MAX + 1) },
+    { title: 'x', priority: 'URGENT' },
+    { title: 'x', dueDate: '2026-02-30' },
+    { title: 'x', dueDate: 'tomorrow' },
+  ]) {
+    rejectsTodo(
+      () => parseTextTodoOutput(JSON.stringify({ todos: [item] })),
+      /todos\[0\]/,
+      422,
+    )
+  }
+  rejectsTodo(() => parseTextTodoOutput(null), /no text/, 409)
+
+  // Duplicates: against open project Todos and within the batch.
+  assert.equal(normalizeTodoTitle('  Water — the FERNS! '), 'water the ferns')
+  const plan = planTextTodos(
+    [
+      {
+        title: 'Water the ferns',
+        description: null,
+        priority: 'NORMAL',
+        dueDate: null,
+      },
+      {
+        title: 'New idea',
+        description: null,
+        priority: 'NORMAL',
+        dueDate: null,
+      },
+      {
+        title: 'new  IDEA.',
+        description: null,
+        priority: 'LOW',
+        dueDate: null,
+      },
+    ],
+    ['water the ferns!'],
+  )
+  assert.deepEqual(
+    plan.map((p) => p.duplicate),
+    ['existing', null, 'batch'],
+  )
+  assert.equal(
+    textTodoPayloadHash(out),
+    textTodoPayloadHash(structuredClone(out)),
+  )
+  assert.notEqual(textTodoPayloadHash(out), textTodoPayloadHash(out.slice(1)))
+  assert.equal(
+    textTodoDueDate('2026-12-15')?.toISOString(),
+    '2026-12-15T12:00:00.000Z',
+  )
+  assert.equal(textTodoDueDate(null), null)
+
+  // Request: explicit destination; preview by default; nothing else.
+  assert.deepEqual(parseTextTodoRequest({ projectId: 4 }), {
+    projectId: 4,
+    mode: 'preview',
+  })
+  assert.deepEqual(parseTextTodoRequest({ projectId: 4, mode: 'create' }), {
+    projectId: 4,
+    mode: 'create',
+  })
+  rejectsTodo(() => parseTextTodoRequest({}), /explicit destination/, 400)
+  rejectsTodo(
+    () => parseTextTodoRequest({ projectId: '4' }),
+    /explicit destination/,
+    400,
+  )
+  rejectsTodo(
+    () => parseTextTodoRequest({ projectId: 4, mode: 'auto' }),
+    /preview or create/,
+    400,
+  )
+  rejectsTodo(
+    () => parseTextTodoRequest({ projectId: 4, userId: 1 }),
+    /Unknown field/,
+    400,
+  )
+  rejectsTodo(
+    () => assertTextTodoSource({ status: 'PENDING' }, 'json'),
+    /DONE/,
+    409,
+  )
+  rejectsTodo(
+    () => assertTextTodoSource({ status: 'DONE' }, 'text'),
+    /JSON-output/,
+    409,
+  )
+  assertTextTodoSource({ status: 'DONE' }, 'json')
+
+  // Automatic creation is explicit configuration on a JSON schedule only.
+  const sched = {
+    name: 'Todo digest',
+    recurrence: { kind: 'daily', time: '08:00' },
+    dueMinutes: 60,
+    model: 'qwen3:4b',
+    template: { prompt: 'p', format: 'json' },
+  }
+  assert.equal(parseTextScheduleInput(sched).todoAutoCreate, false)
+  assert.equal(parseTextScheduleInput(sched).todoProjectId, null)
+  const auto = parseTextScheduleInput({
+    ...sched,
+    todoProjectId: 3,
+    todoAutoCreate: true,
+  })
+  assert.equal(auto.todoAutoCreate, true)
+  assert.throws(
+    () => parseTextScheduleInput({ ...sched, todoAutoCreate: true }),
+    /destination Project and JSON/,
+  )
+  assert.throws(
+    () =>
+      parseTextScheduleInput({
+        ...sched,
+        template: { prompt: 'p' },
+        todoProjectId: 3,
+        todoAutoCreate: true,
+      }),
+    /destination Project and JSON/,
+  )
+  assert.throws(
+    () => parseTextScheduleInput({ ...sched, todoProjectId: 0 }),
+    TextScheduleError,
+  )
+
+  // Wiring: canonical permission, receipt, admin route, auto path.
+  const access = readFileSync('server/utils/todoProjectAccess.ts', 'utf8')
+  assert.match(access, /!userIsAdmin\(user\) && project\.userId !== user\.id/)
+  const todoPost = readFileSync('server/api/todos/index.post.ts', 'utf8')
+  assert.match(
+    todoPost,
+    /await assertCanAddProjectTodos\(auth\.user, projectId\)/,
+  )
+  const handler = readFileSync('server/utils/textTodoHandler.ts', 'utf8')
+  assert.match(handler, /await assertCanAddProjectTodos\(actor, projectId\)/)
+  assert.match(handler, /if \(mode === 'preview'\) \{\s+return/)
+  assert.match(handler, /tx\.textTodoReceipt\.create\(/)
+  assert.match(handler, /category: 'AGENT'/)
+  assert.match(handler, /userId: actor\.id/)
+  assert.doesNotMatch(handler, /fetch\(|\$fetch|process\.env|child_process/)
+  const route = readFileSync('server/api/text-jobs/[id]/todos.post.ts', 'utf8')
+  assert.match(route, /await requireAdminApiUser\(event\)/)
+  assert.match(route, /origin: 'MANUAL'/)
+  for (const file of ['index.post.ts', '[id].patch.ts']) {
+    const r = readFileSync(`server/api/text-schedules/${file}`, 'utf8')
+    assert.match(
+      r,
+      /assertCanAddProjectTodos\(auth\.user, input\.todoProjectId\)/,
+      file,
+    )
+  }
+  const runner = readFileSync('server/utils/textScheduleRunner.ts', 'utf8')
+  assert.match(runner, /reconcileScheduledTextTodos\(now\)/)
+  const schema = readFileSync('prisma/text-job.prisma', 'utf8')
+  assert.match(schema, /model TextTodoReceipt \{[\s\S]*jobId\s+Int\s+@unique/)
+  const migration = readFileSync(
+    'prisma/migrations/20261212150000_text_todo_handler/migration.sql',
+    'utf8',
+  )
+  assert.match(migration, /UNIQUE INDEX `TextTodoReceipt_jobId_key`/)
+  assert.match(
+    migration,
+    /ADD COLUMN `todoAutoCreate` BOOLEAN NOT NULL DEFAULT false/,
+  )
+  console.log('TextJob contract: validated Todo handler (t-020) checks passed')
 }
 
 console.log('TextJob contract: all checks passed')

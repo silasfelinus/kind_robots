@@ -57,6 +57,11 @@ model TextSchedule {
   nextRunAt        DateTime
   lastOccurrenceAt DateTime?
   lastJobId        Int?
+  /// t-020: when todoAutoCreate is set (explicit admin configuration, JSON
+  /// output only), each DONE occurrence job is applied once to this Project
+  /// through the validated Todo handler; otherwise results are preview-only.
+  todoProjectId    Int?
+  todoAutoCreate   Boolean   @default(false)
 
   @@index([enabled, nextRunAt])
   @@index([userId, createdAt])
@@ -76,4 +81,26 @@ model TextScheduleRun {
 
   @@unique([scheduleId, occurrenceAt])
   @@index([scheduleId, createdAt])
+}
+
+/// Audit receipt for applying one TextJob's validated structured output as
+/// Project Todos (text-generation/t-020). Unique per job, so a job's output is
+/// applied at most once (a repeat replays this receipt). outcome: CREATED or
+/// FAILED (an automatic attempt that could not apply; a manual create may
+/// replace a FAILED receipt). mode: MANUAL (admin console) or AUTO (schedule).
+model TextTodoReceipt {
+  id             Int      @id @default(autoincrement())
+  createdAt      DateTime @default(now())
+  jobId          Int      @unique
+  projectId      Int
+  userId         Int
+  actorId        Int
+  mode           String   @db.VarChar(8)
+  outcome        String   @db.VarChar(16)
+  payloadHash    String?  @db.VarChar(64)
+  createdTodoIds String   @db.Text
+  duplicateCount Int      @default(0)
+  detail         String?  @db.VarChar(300)
+
+  @@index([projectId, createdAt])
 }

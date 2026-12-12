@@ -229,6 +229,7 @@ export const ModelName = {
   TextJob: 'TextJob',
   TextSchedule: 'TextSchedule',
   TextScheduleRun: 'TextScheduleRun',
+  TextTodoReceipt: 'TextTodoReceipt',
   TzaddikCandidate: 'TzaddikCandidate',
   TzaddikCandidateTag: 'TzaddikCandidateTag',
   TzaddikRecheckRequest: 'TzaddikRecheckRequest'
@@ -3550,7 +3551,9 @@ export const TextScheduleScalarFieldEnum = {
   template: 'template',
   nextRunAt: 'nextRunAt',
   lastOccurrenceAt: 'lastOccurrenceAt',
-  lastJobId: 'lastJobId'
+  lastJobId: 'lastJobId',
+  todoProjectId: 'todoProjectId',
+  todoAutoCreate: 'todoAutoCreate'
 } as const
 
 export type TextScheduleScalarFieldEnum = (typeof TextScheduleScalarFieldEnum)[keyof typeof TextScheduleScalarFieldEnum]
@@ -3567,6 +3570,24 @@ export const TextScheduleRunScalarFieldEnum = {
 } as const
 
 export type TextScheduleRunScalarFieldEnum = (typeof TextScheduleRunScalarFieldEnum)[keyof typeof TextScheduleRunScalarFieldEnum]
+
+
+export const TextTodoReceiptScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  jobId: 'jobId',
+  projectId: 'projectId',
+  userId: 'userId',
+  actorId: 'actorId',
+  mode: 'mode',
+  outcome: 'outcome',
+  payloadHash: 'payloadHash',
+  createdTodoIds: 'createdTodoIds',
+  duplicateCount: 'duplicateCount',
+  detail: 'detail'
+} as const
+
+export type TextTodoReceiptScalarFieldEnum = (typeof TextTodoReceiptScalarFieldEnum)[keyof typeof TextTodoReceiptScalarFieldEnum]
 
 
 export const TzaddikCandidateScalarFieldEnum = {
@@ -5570,6 +5591,17 @@ export const TextScheduleRunOrderByRelevanceFieldEnum = {
 } as const
 
 export type TextScheduleRunOrderByRelevanceFieldEnum = (typeof TextScheduleRunOrderByRelevanceFieldEnum)[keyof typeof TextScheduleRunOrderByRelevanceFieldEnum]
+
+
+export const TextTodoReceiptOrderByRelevanceFieldEnum = {
+  mode: 'mode',
+  outcome: 'outcome',
+  payloadHash: 'payloadHash',
+  createdTodoIds: 'createdTodoIds',
+  detail: 'detail'
+} as const
+
+export type TextTodoReceiptOrderByRelevanceFieldEnum = (typeof TextTodoReceiptOrderByRelevanceFieldEnum)[keyof typeof TextTodoReceiptOrderByRelevanceFieldEnum]
 
 
 export const TzaddikCandidateOrderByRelevanceFieldEnum = {

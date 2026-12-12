@@ -43,6 +43,7 @@ const HERO_ATLAS_DIR = '/zuzu-ghost-trail/hero'
 function hero(
   name: string,
   facing: 1 | -1,
+  poncho: boolean,
   action: ZuzuPose['action'],
   frames: number,
   columns: number,
@@ -52,7 +53,7 @@ function hero(
   return {
     src: `${HERO_ATLAS_DIR}/${name}.webp`,
     facing,
-    poncho: true,
+    poncho,
     action,
     ...(airborne ? { airborne } : {}),
     frameWidth: 160,
@@ -68,16 +69,27 @@ function hero(
 
 // Only register reviewed, delivered, independently oriented atlases here.
 export const VERIFIED_HERO_ATLASES: readonly HeroAtlas[] = [
-  hero('right-poncho-idle', 1, 'idle', 6, 4, 289112),
-  hero('right-poncho-walk', 1, 'walk', 8, 4, 289127),
-  hero('right-poncho-jump', 1, 'jump', 3, 3, 289139, true),
-  hero('right-poncho-fall', 1, 'fall', 2, 2, 289140, true),
-  hero('right-poncho-throw', 1, 'throw', 4, 4, 289141),
-  hero('left-poncho-idle', -1, 'idle', 6, 4, 289098),
-  hero('left-poncho-walk', -1, 'walk', 8, 4, 289099),
-  hero('left-poncho-jump', -1, 'jump', 3, 3, 289101, true),
-  hero('left-poncho-fall', -1, 'fall', 2, 2, 289102, true),
-  hero('left-poncho-throw', -1, 'throw', 4, 4, 289103),
+  hero('right-poncho-idle', 1, true, 'idle', 6, 4, 289112),
+  hero('right-poncho-walk', 1, true, 'walk', 8, 4, 289127),
+  hero('right-poncho-jump', 1, true, 'jump', 3, 3, 289139, true),
+  hero('right-poncho-fall', 1, true, 'fall', 2, 2, 289140, true),
+  hero('right-poncho-throw', 1, true, 'throw', 4, 4, 289141),
+  hero('left-poncho-idle', -1, true, 'idle', 6, 4, 289098),
+  hero('left-poncho-walk', -1, true, 'walk', 8, 4, 289099),
+  hero('left-poncho-jump', -1, true, 'jump', 3, 3, 289101, true),
+  hero('left-poncho-fall', -1, true, 'fall', 2, 2, 289102, true),
+  hero('left-poncho-throw', -1, true, 'throw', 4, 4, 289103),
+  // Poncho lost: the bare-shouldered Zuzu, sword still sheathed on his back.
+  hero('right-exposed-idle', 1, false, 'idle', 6, 4, 289142),
+  hero('right-exposed-walk', 1, false, 'walk', 8, 4, 289193),
+  hero('right-exposed-jump', 1, false, 'jump', 3, 3, 289195, true),
+  hero('right-exposed-fall', 1, false, 'fall', 2, 2, 289195, true),
+  hero('right-exposed-throw', 1, false, 'throw', 4, 4, 289197),
+  hero('left-exposed-idle', -1, false, 'idle', 6, 4, 289108),
+  hero('left-exposed-walk', -1, false, 'walk', 8, 4, 289109),
+  hero('left-exposed-jump', -1, false, 'jump', 3, 3, 289194, true),
+  hero('left-exposed-fall', -1, false, 'fall', 2, 2, 289194, true),
+  hero('left-exposed-throw', -1, false, 'throw', 4, 4, 289196),
 ]
 
 export function heroAtlasFor(

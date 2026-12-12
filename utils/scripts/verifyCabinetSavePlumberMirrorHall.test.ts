@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   MIRROR_HALL,
+  MIRROR_TICKET_WINDOW,
   SOLID_LEDGE,
   TILE,
   parseStage,
@@ -18,6 +19,15 @@ assert.equal(def.mirrorHall, hall)
 assert.deepEqual(def.secretExit, { col: 197, row: 8 })
 const stage = parseStage(def)
 assert.equal(stage.spawns.filter((s) => s.kind === 'goal').length, 1)
+const ticket = MIRROR_TICKET_WINDOW
+assert.ok(
+  stage.spawns.some(
+    (s) => s.kind === 'checkpoint' && s.col === ticket.col && s.row === ticket.row,
+  ),
+  'the ticket window is a real midpoint checkpoint',
+)
+assert.ok(stage.solid[(ticket.row + 1) * stage.cols + ticket.col])
+assert.ok(!stage.solid[ticket.row * stage.cols + ticket.col])
 const run = new PlumberRun(
   { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
   { customLevel: def },
@@ -94,6 +104,39 @@ assert.deepEqual(
   'six correct turns unlock the reflected exit',
 )
 assert.equal(run.deaths, 0)
+
+// A separate run approaches the midpoint on foot, then falls in the
+// existing gap east of the window. The reached ticket survives the death.
+{
+  const approach = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: def },
+  )
+  approach.update(emptyInput())
+  approach.hero = {
+    x: at(ticket.col - 4),
+    y: (ticket.row + 1) * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  const rightInput = emptyInput()
+  rightInput.held.right = true
+  const target = at(ticket.col)
+  for (let i = 0; i < 180 && Math.abs(approach.checkpoint.x - target) > 2; i++)
+    approach.update(rightInput)
+  assert.ok(Math.abs(approach.checkpoint.x - target) <= 2)
+  const reached = { ...approach.checkpoint }
+  const deaths = approach.deaths
+  for (let i = 0; i < 400 && approach.mode === 'play'; i++)
+    approach.update(rightInput)
+  assert.equal(approach.mode, 'dying', 'walking into the existing pit falls')
+  for (let i = 0; i < 240 && String(approach.mode) !== 'play'; i++)
+    approach.update(emptyInput())
+  assert.equal(approach.mode, 'play')
+  assert.equal(approach.deaths, deaths + 1)
+  assert.deepEqual(approach.checkpoint, reached)
+  assert.ok(Math.abs(approach.hero.x - target) <= 2)
+}
 
 const time = measureClearTime(index)
 assert.ok(time.cleared, 'the attract pilot retains the legacy route')

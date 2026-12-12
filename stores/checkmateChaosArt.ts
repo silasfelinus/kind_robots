@@ -40,7 +40,7 @@ export const useCheckmateChaosArtStore = defineStore(
     )
 
     async function load(force = false) {
-      if (!import.meta.client || !user.isAdmin || busy.value) return
+      if (!import.meta.client || busy.value) return
       if (!force && loadedAt && Date.now() - loadedAt < 4 * 60 * 60 * 1000)
         return
       const current = generation
@@ -50,7 +50,7 @@ export const useCheckmateChaosArtStore = defineStore(
           '/api/checkmate-chaos/preview-art',
           { cache: 'no-store' },
         )
-        if (current !== generation || !user.isAdmin) return
+        if (current !== generation) return
         if (response.success && response.data) {
           sources.value = response.data
           loadedAt = Date.now()
@@ -61,7 +61,7 @@ export const useCheckmateChaosArtStore = defineStore(
     }
 
     function source(path: string) {
-      return user.isAdmin ? (sources.value[path] ?? path) : path
+      return sources.value[path] ?? path
     }
 
     async function loadMatch(id: string) {

@@ -1,6 +1,6 @@
 import { defineEventHandler, setHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
-import { requireAdminApiUser } from '~/server/utils/authGuard'
+import { getOptionalApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import { galleryThumbnailUrl } from '~/server/utils/artGalleryArchiveMedia'
 import { chaosWorkspaceMediaUrl } from '~/server/utils/checkmateChaosWorkspaceMedia'
@@ -39,6 +39,7 @@ export default defineEventHandler(async (event) => {
         },
         isActive: true,
         isMature: false,
+        ...(auth?.isAdmin ? {} : { isPublic: true }),
       },
       select: { id: true },
     })

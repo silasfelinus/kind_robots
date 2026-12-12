@@ -150,7 +150,13 @@ async function load(before = 0) {
   }
 }
 watch(
-  () => [user.userId, user.isLoggedIn, user.isFamily, user.isAdmin, user.showMature],
+  () => [
+    user.userId,
+    user.isLoggedIn,
+    user.isFamily,
+    user.isAdmin,
+    user.showMature,
+  ],
   () => {
     reset()
     if (mounted && eligible()) void load()

@@ -74,9 +74,7 @@ export function dailyDreamSharedCard(
   }
   const outputs: DailyDreamSharedCard['outputs'] = []
   for (const output of row.Outputs) {
-    const kind = DAILY_DREAM_OUTPUT_KINDS.find(
-      (value) => value === output.kind,
-    )
+    const kind = DAILY_DREAM_OUTPUT_KINDS.find((value) => value === output.kind)
     if (kind && isDailyDreamOutputStatus(output.status)) {
       outputs.push({ kind, status: output.status })
     }

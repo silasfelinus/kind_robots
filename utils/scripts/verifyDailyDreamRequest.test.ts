@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { dailyDreamSharedCard, dailyDreamSharedWhere } from '../dailyDreamShared'
+import {
+  dailyDreamSharedCard,
+  dailyDreamSharedWhere,
+} from '../dailyDreamShared'
 import {
   dailyDreamReferenceSlots,
   readDailyDreamStoredInput,
@@ -229,19 +232,40 @@ assert.deepEqual(dailyDreamSharedCard(sharedRow, false), {
   submittedAt: '2026-12-12T07:00:00.000Z',
   outputs: [{ kind: 'Character', status: 'PENDING' }],
 })
-assert.equal(dailyDreamSharedCard({ ...sharedRow, isPublic: false }, true), null)
-assert.equal(dailyDreamSharedCard({ ...sharedRow, isMature: true }, false), null)
-assert.equal(dailyDreamSharedCard({ ...sharedRow, status: 'DRAFT' }, true), null)
-assert.equal(dailyDreamSharedCard({ ...sharedRow, status: 'CANCELLED' }, true), null)
-assert.equal(dailyDreamSharedCard({ ...sharedRow, submittedAt: null }, true), null)
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, isPublic: false }, true),
+  null,
+)
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, isMature: true }, false),
+  null,
+)
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, status: 'DRAFT' }, true),
+  null,
+)
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, status: 'CANCELLED' }, true),
+  null,
+)
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, submittedAt: null }, true),
+  null,
+)
 assert.ok(dailyDreamSharedCard({ ...sharedRow, isMature: true }, true))
 assert.deepEqual(dailyDreamSharedWhere(false), {
   isPublic: true,
   submittedAt: { not: null },
   status: {
     in: [
-      'QUEUED', 'PITCHING', 'AWAITING_SELECTION', 'QUEUED_FOR_CREATION',
-      'MATERIALIZING', 'RENDERING', 'DELIVERED', 'FAILED',
+      'QUEUED',
+      'PITCHING',
+      'AWAITING_SELECTION',
+      'QUEUED_FOR_CREATION',
+      'MATERIALIZING',
+      'RENDERING',
+      'DELIVERED',
+      'FAILED',
     ],
   },
   User: { isActive: true },

@@ -53,7 +53,7 @@ export default defineEventHandler(async (event) => {
       message: 'Shared creative requests.',
       data: {
         items,
-        nextBefore: rows.length > PAGE_SIZE ? page.at(-1)?.id ?? null : null,
+        nextBefore: rows.length > PAGE_SIZE ? (page.at(-1)?.id ?? null) : null,
       },
       statusCode: 200,
     }

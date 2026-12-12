@@ -51,6 +51,7 @@ import {
 import { repairFramePromptDeep } from '../../../utils/artJobNormalization'
 import { reconcileQueuedArtJobCoverage } from '../../../utils/artJobQueueCoverage'
 import { assertQueuedArtPromptContract } from '../../../utils/artJobQueueSettings'
+import { revalidateArtRandomJobReferences } from '../../../utils/artRandomReferenceReplay'
 import {
   recordSamplerRepair,
   repairQueuedArtSampler,
@@ -423,6 +424,7 @@ export default defineEventHandler(async (event) => {
         // and the rewrite above fix what is mechanically fixable, and everything
         // a machine cannot safely rewrite (conditionals, format nouns, text
         // piles) still fails.
+        await revalidateArtRandomJobReferences(payloadForGate, candidate.userId)
         assertQueuedArtPromptContract(candidate.engine, payloadForGate)
 
         const currentProvenance = readArtJobProvenance(payloadForGate)

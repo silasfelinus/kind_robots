@@ -1,5 +1,6 @@
 import { createError } from 'h3'
 import prisma from './prisma'
+import { userIsAdmin } from './authUser'
 import { viewerShowsMature } from './contentAccess'
 import { resolveRandomCheckpointFamily } from './artRandomCheckpoint'
 import {
@@ -20,8 +21,14 @@ import {
 import {
   MAX_RANDOM_BATCH,
   randomVariantVisibility,
+  storedArtRandomReferenceMatches,
 } from '~/utils/artRandomBatch'
-import type { ArtGeneratorEngine } from '~/utils/artGeneratorPresets'
+import type {
+  ArtGeneratorEngine,
+  CheckpointFamily,
+} from '~/utils/artGeneratorPresets'
+import { fixedArtObjectKey, isArtRandomObjectType } from '~/utils/artRandomOptions'
+import { artReferenceVisibility } from '~/utils/artFacetPrompt'
 
 const ENGINES = ['krea2', 'flux2', 'flux', 'comfy', 'sdxl-img2img']
 const FAMILIES = [
@@ -197,4 +204,85 @@ export async function resolveArtRandomReferenceReplay(options: {
       verifiedAt: new Date().toISOString(),
     },
   }
+}
+
+/** Revalidate server-stored provenance before any relay claim, including a
+ * retry after a stale claim or a manual requeue. Never use relay privileges
+ * to resolve a reference belonging to the original job owner. */
+export async function revalidateArtRandomJobReferences(
+  payload: Record<string, unknown>,
+  userId: number | null,
+): Promise<void> {
+  if (payload.randomReferenceProvenance == null) return
+  const replay = record(payload.randomReferenceProvenance)
+  const selections = Object.entries(record(replay.selections))
+  if (
+    replay.version !== 1 ||
+    typeof replay.engine !== 'string' ||
+    typeof replay.checkpointFamily !== 'string' ||
+    !FAMILIES.includes(replay.checkpointFamily) ||
+    typeof replay.referenceMaxChars !== 'number' ||
+    !Number.isInteger(replay.referenceMaxChars) ||
+    replay.referenceMaxChars < 0 ||
+    replay.referenceMaxChars > 480 ||
+    selections.length > 48
+  )
+    invalid()
+  if (!selections.length) return
+  if (userId == null) invalid()
+
+  const owner = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      Role: true,
+      isActive: true,
+      showMature: true,
+      UserRoles: { select: { role: true } },
+    },
+  })
+  if (!owner?.isActive) invalid()
+  const engine = ENGINES.includes(replay.engine)
+    ? (replay.engine as ArtGeneratorEngine)
+    : null
+  const options = {
+    engine,
+    checkpointFamily: replay.checkpointFamily as CheckpointFamily,
+    referenceMaxChars: replay.referenceMaxChars,
+    user: owner,
+    isAdmin: userIsAdmin(owner),
+    showMature: viewerShowsMature(owner),
+  }
+  const verified: VariantPick[] = []
+  for (const [key, raw] of selections) {
+    const stored = record(raw)
+    const kind = stored.kind
+    const id = stored.sourceId
+    if (
+      typeof kind !== 'string' ||
+      typeof id !== 'number' ||
+      !Number.isSafeInteger(id) ||
+      id <= 0 ||
+      id > 2147483647
+    )
+      invalid()
+    const object = isArtRandomObjectType(kind)
+    if (!object && kind !== 'facet' && kind !== 'lora') invalid()
+    const source: ArtRandomPoolSource = object ? 'object' : kind as 'facet' | 'lora'
+    const poolKey = isArtRandomObjectType(kind)
+      ? fixedArtObjectKey(kind, id)
+      : key
+    const pools = await buildArtRandomPools([poolKey], {
+      ...options,
+      sources: [source],
+    })
+    const current = pools
+      .getPool(poolKey)
+      ?.find((pick) => pick.kind === kind && pick.sourceId === id)
+    if (!current || !storedArtRandomReferenceMatches(stored, current))
+      invalid()
+    verified.push(current)
+  }
+  const save = record(payload.save)
+  payload.save = { ...save, ...artReferenceVisibility(save, verified) }
 }

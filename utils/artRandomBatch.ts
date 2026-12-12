@@ -173,3 +173,20 @@ export type ArtRandomReferenceReplay = {
   showMature: boolean
   loraStrength: number
 }
+
+/** A retry must not quietly use a stale or newly restricted catalog clause. */
+export function storedArtRandomReferenceMatches(
+  stored: Record<string, unknown>,
+  current: ArtRandomPick | undefined,
+): boolean {
+  return Boolean(
+    current &&
+      current.kind === stored.kind &&
+      current.sourceId === stored.sourceId &&
+      current.value === stored.value &&
+      typeof stored.isPublic === 'boolean' &&
+      current.isPublic === stored.isPublic &&
+      typeof stored.isMature === 'boolean' &&
+      current.isMature === stored.isMature,
+  )
+}

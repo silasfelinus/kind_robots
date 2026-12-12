@@ -9,6 +9,8 @@ export const SHARED_TITLE_ART = {
 }
 
 export const WORDMARKS = [
+  w('home/wiki', 'studioTeal', 'Kind Robots Wiki'),
+  w('admin/wiki', 'studioViolet', 'Admin Wiki'),
   w('home/about', 'homeGold', 'Support'),
   w('home/account', 'homeSky', 'Account'),
   w('home/achievements', 'candy', 'Jellybean Quests'),

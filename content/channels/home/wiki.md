@@ -8,6 +8,7 @@ subtitle: Friendly guides to everything here
 description: Guides to what Kind Robots is, how to get around, play, make art, and support the Against Malaria Foundation.
 summary: Read the Kind Robots guides.
 icon: kind-icon:book-open
+titleArt: /title-art/home-wiki.webp
 route: /wiki
 sort: 215
 tutorial:

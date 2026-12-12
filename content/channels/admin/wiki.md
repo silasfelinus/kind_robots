@@ -8,6 +8,7 @@ subtitle: How Kind Robots is run
 description: Admin-only guides to deploys, the database, art generation, moderation, navigation and adding wiki pages.
 summary: Read the admin-only guides.
 icon: kind-icon:book
+titleArt: /title-art/admin-wiki.webp
 route: /admin/wiki
 sort: 12
 requiredRole: ADMIN

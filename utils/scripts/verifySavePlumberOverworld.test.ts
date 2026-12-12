@@ -9,6 +9,7 @@ import {
   lighthouseRoomContains,
   walkLighthouse,
 } from './savePlumberLighthouseRoute'
+import { frame as mirrorFrame, walkTo } from './savePlumberCanopiesRoute'
 import { walkRustboltApproach } from './walkSavePlumberRustboltApproach'
 import { driveWorldOneCourse } from './reportSavePlumberWorldOneTiming'
 import { walkDripGalleries } from './walkSavePlumberDripGalleries'
@@ -34,6 +35,7 @@ import {
   LAMPLIGHT_RAPIDS,
   LAMPLIGHT_COBALT_RESTS,
   LAMPLIGHT_UPPER_COBALT,
+  MIRROR_CRACK,
   RIGGING_NODE_ID,
   SLUICEGATE_STEPS,
   SLUICE_APPROACH_END,
@@ -48,6 +50,7 @@ import {
   parseStage,
   SOLID_BLOCK,
   SOLID_GATE,
+  SOLID_GROUND,
   SOLID_LOCK,
   SOLID_LADDER,
   SOLID_WATER,
@@ -838,9 +841,37 @@ for (const [code, target] of [
   assert.equal(run.mode, 'play')
   const exit = run.secretGoal!
   run.foes.length = 0
-  run.hero = { x: exit.x, y: exit.y - 20, vx: 0, vy: 0 }
-  run.ground = true
-  run.update(input)
+  if (code === '4-3') {
+    const crack = MIRROR_CRACK
+    const top = crack.row * TILE
+    run.hero = { x: exit.x, y: top - HERO_TALL, vx: 0, vy: 0 }
+    run.ground = true
+    run.update(input)
+    assert.equal(run.secretExitShown, false)
+    // An ordinary jump and Down cannot break the glass.
+    mirrorFrame(run, ['a'], ['a'])
+    for (let i = 0; i < 80 && !(i > 2 && run.ground); i++)
+      mirrorFrame(run, run.hero.vy > 0 ? ['down'] : ['a'])
+    assert.equal(run.mirrorCracked, false)
+    assert.equal(run.solidAt(crack.exit.col, crack.row), SOLID_GROUND)
+    // Pick up the nearby boots by walking, not by assigning a power.
+    walkTo(run, crack.boots.col + 0.5)
+    assert.equal(run.power, 'ballast')
+    walkTo(run, crack.exit.col + 0.5)
+    assert.equal(run.mirrorCracked, false, 'walking never breaks the mirror')
+    mirrorFrame(run, ['a'], ['a'])
+    for (let i = 0; i < 80 && !(i > 2 && run.ground); i++)
+      mirrorFrame(run, run.hero.vy > 0 ? ['down'] : ['a'])
+    for (let i = 0; i < 60 && run.mode === 'play'; i++) run.update(input)
+    assert.equal(run.mirrorCracked, true)
+    assert.equal(run.secretExitShown, true)
+    assert.equal(run.solidAt(crack.exit.col, crack.row), 0)
+    assert.equal(Math.round(run.hero.y + HERO_TALL), exit.y)
+  } else {
+    run.hero = { x: exit.x, y: exit.y - 20, vx: 0, vy: 0 }
+    run.ground = true
+    run.update(input)
+  }
   assert.equal(run.mode, 'play', code + ': no automatic clear')
   if (code === '3-2') {
     // The Rootcellar's Bypass Valve stays hidden until lantern light finds it.

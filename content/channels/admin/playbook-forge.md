@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: playbook-forge
+parentTabKey: retired
 label: Playbook Forge
 title: Playbook Forge
 subtitle: Idea in, playbook out, with every cost on the screen.

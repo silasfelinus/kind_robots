@@ -10,6 +10,10 @@ import {
   parseBlueskyAppPasswordInput,
   verifyBlueskyAppPassword,
 } from '@/server/utils/agentSocialNetworks'
+import {
+  currentBlueskyOAuthDid,
+  revokeBlueskyOAuthIfUnused,
+} from '@/server/utils/blueskyOAuth'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -17,6 +21,7 @@ export default defineEventHandler(async (event) => {
     requireStorageReady()
     const input = parseBlueskyAppPasswordInput(await readBody(event))
     const verified = await verifyBlueskyAppPassword(input, socialFetch)
+    const replacedDid = await currentBlueskyOAuthDid(profile.id)
     const account = await saveSocialAccount({
       profileId: profile.id,
       userId,
@@ -28,6 +33,7 @@ export default defineEventHandler(async (event) => {
       did: verified.did,
       serviceUrl: verified.serviceUrl,
     })
+    await revokeBlueskyOAuthIfUnused(replacedDid)
     return { success: true, account }
   } catch (error) {
     return socialAccountFailure(

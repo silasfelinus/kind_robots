@@ -6,11 +6,19 @@ on:
     paths:
       - 'prisma/agent-profile.prisma'
       - 'prisma/migrations/20261212030000_agent_social_accounts/**'
+      - 'prisma/migrations/20261212060000_atproto_oauth_store/**'
+      - 'server/api/oauth/bluesky/**'
       - 'server/api/agent-profiles/\[id\]/social-accounts/**'
       - 'server/utils/agentSocialAccounts.ts'
       - 'server/utils/agentSocialNetworks.ts'
+      - 'server/utils/blueskyOAuth.ts'
+      - 'server/utils/blueskyOAuthConfig.ts'
+      - 'scripts/generate-bluesky-oauth-key.mjs'
+      - 'package.json'
+      - 'package-lock.json'
       - 'server/utils/secretCrypto.ts'
       - 'utils/scripts/verifyAgentSocialAccounts.test.ts'
+      - 'utils/scripts/verifyBlueskyOAuth.test.ts'
       - '.github/workflows/agent-social-accounts-contract.yml'
 concurrency:
   # Cancel superseded runs on the same PR; push/dispatch runs never cancel.
@@ -32,3 +40,5 @@ jobs:
           CYPRESS_INSTALL_BINARY: '0'
       - name: Verify agent social accounts contract
         run: npx tsx utils/scripts/verifyAgentSocialAccounts.test.ts
+      - name: Verify Connect with Bluesky contract
+        run: npx tsx utils/scripts/verifyBlueskyOAuth.test.ts

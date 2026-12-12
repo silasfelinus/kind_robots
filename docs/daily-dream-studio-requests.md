@@ -1,4 +1,4 @@
-# Daily Dream Studio request drafts
+# Dream Studio request drafts
 
 The first persistence slice stores member-owned, versioned input snapshots in
 `DailyDreamRequest`. The input contains the exact provider, pitch count,

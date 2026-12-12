@@ -56,6 +56,7 @@ export const ModelName = {
   AgentCheckIn: 'AgentCheckIn',
   AgentNote: 'AgentNote',
   AgentSocialAccount: 'AgentSocialAccount',
+  AtprotoOAuthStore: 'AtprotoOAuthStore',
   ArcadeScore: 'ArcadeScore',
   ArcadeReview: 'ArcadeReview',
   ArcadeGuestRating: 'ArcadeGuestRating',
@@ -315,6 +316,18 @@ export const AgentSocialAccountScalarFieldEnum = {
 } as const
 
 export type AgentSocialAccountScalarFieldEnum = (typeof AgentSocialAccountScalarFieldEnum)[keyof typeof AgentSocialAccountScalarFieldEnum]
+
+
+export const AtprotoOAuthStoreScalarFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  encryptedValue: 'encryptedValue',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AtprotoOAuthStoreScalarFieldEnum = (typeof AtprotoOAuthStoreScalarFieldEnum)[keyof typeof AtprotoOAuthStoreScalarFieldEnum]
 
 
 export const ArcadeScoreScalarFieldEnum = {
@@ -3593,6 +3606,15 @@ export const AgentSocialAccountOrderByRelevanceFieldEnum = {
 } as const
 
 export type AgentSocialAccountOrderByRelevanceFieldEnum = (typeof AgentSocialAccountOrderByRelevanceFieldEnum)[keyof typeof AgentSocialAccountOrderByRelevanceFieldEnum]
+
+
+export const AtprotoOAuthStoreOrderByRelevanceFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  encryptedValue: 'encryptedValue'
+} as const
+
+export type AtprotoOAuthStoreOrderByRelevanceFieldEnum = (typeof AtprotoOAuthStoreOrderByRelevanceFieldEnum)[keyof typeof AtprotoOAuthStoreOrderByRelevanceFieldEnum]
 
 
 export const ArcadeScoreOrderByRelevanceFieldEnum = {

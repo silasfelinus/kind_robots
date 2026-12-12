@@ -102,3 +102,17 @@ model AgentSocialAccount {
   @@unique([agentProfileId, platform])
   @@index([userId])
 }
+
+// Connect with Bluesky (AT Protocol OAuth). One table for the library's
+// short-lived sign-in state, the stored OAuth sessions and the pending
+// confirmations Rainbow finishes. Every value is sealed with secretCrypto.
+model AtprotoOAuthStore {
+  key            String    @id @db.VarChar(191)
+  kind           String    @db.VarChar(16)
+  encryptedValue String    @db.Text
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+
+  @@index([kind, expiresAt])
+}

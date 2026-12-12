@@ -87,7 +87,13 @@ export async function resolveDailyDreamWorkerContext(request: {
   )
   if (ids.some((id) => !byId.has(id))) unavailable()
   const facets = (ids: readonly number[]) => ids.map((id) => byId.get(id)!)
-  const references = []
+  type ReferenceSlot = ReturnType<typeof dailyDreamReferenceSlots>[number]
+  const references: Array<
+    Awaited<ReturnType<typeof resolveDailyDreamReferenceCard>> & {
+      scope: ReferenceSlot['scope']
+      mode: ReferenceSlot['reference']['mode']
+    }
+  > = []
   for (const slot of dailyDreamReferenceSlots(input)) {
     const pinnedId =
       slot.reference.mode === 'fixed' ? slot.reference.id : randomIds[slot.key]

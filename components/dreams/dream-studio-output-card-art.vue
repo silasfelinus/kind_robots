@@ -17,8 +17,13 @@
       class="absolute inset-0 size-full object-cover opacity-50"
       @error="fallbackFailed = true"
     />
-    <div class="absolute inset-0 bg-linear-to-t from-neutral/90 via-neutral/25 to-transparent" />
-    <div v-if="failed && (!fallback || fallbackFailed)" class="absolute inset-0 grid place-items-center text-neutral-content/40">
+    <div
+      class="absolute inset-0 bg-linear-to-t from-neutral/90 via-neutral/25 to-transparent"
+    />
+    <div
+      v-if="failed && (!fallback || fallbackFailed)"
+      class="absolute inset-0 grid place-items-center text-neutral-content/40"
+    >
       <Icon :name="icons[kind]" class="size-10" aria-hidden="true" />
     </div>
   </div>
@@ -40,6 +45,13 @@ const icons: Record<DailyDreamOutputKind, string> = {
   Reward: 'kind-icon:gift',
   Scenario: 'kind-icon:image',
 }
-watch(src, () => { failed.value = false })
-watch(() => props.fallback, () => { fallbackFailed.value = false })
+watch(src, () => {
+  failed.value = false
+})
+watch(
+  () => props.fallback,
+  () => {
+    fallbackFailed.value = false
+  },
+)
 </script>

@@ -1,13 +1,28 @@
-import { createError, defineEventHandler, getCookie, getRouterParam, setHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getCookie,
+  getRouterParam,
+  setHeader,
+} from 'h3'
 import sharp from 'sharp'
 import prisma from '~/server/utils/prisma'
-import { validateApiKey, validateApiKeyString } from '~/server/utils/validateKey'
+import {
+  validateApiKey,
+  validateApiKeyString,
+} from '~/server/utils/validateKey'
 import { userHasRole, userIsAdmin } from '~/server/utils/authUser'
 import { errorHandler } from '~/server/utils/error'
-import { dreamStudioCardArt, dreamStudioCardReceiptMatches } from '~/utils/dreamStudioCardArt'
+import {
+  dreamStudioCardArt,
+  dreamStudioCardReceiptMatches,
+} from '~/utils/dreamStudioCardArt'
 
 function unavailable(): never {
-  throw createError({ statusCode: 404, message: 'Composer illustration unavailable.' })
+  throw createError({
+    statusCode: 404,
+    message: 'Composer illustration unavailable.',
+  })
 }
 
 /** Family-only, exact commissioned resource-type art. No general private
@@ -23,9 +38,14 @@ export default defineEventHandler(async (event) => {
       const cookie = getCookie(event, 'kind-session')?.trim()
       if (cookie) auth = await validateApiKeyString(cookie)
     }
-    if (!auth.isValid || !auth.user || auth.kind === 'beta-admin-token' ||
-        auth.kind === 'server' ||
-        (!userHasRole(auth.user, 'FAMILY') && !userIsAdmin(auth.user))) unavailable()
+    if (
+      !auth.isValid ||
+      !auth.user ||
+      auth.kind === 'beta-admin-token' ||
+      auth.kind === 'server' ||
+      (!userHasRole(auth.user, 'FAMILY') && !userIsAdmin(auth.user))
+    )
+      unavailable()
     const card = dreamStudioCardArt(getRouterParam(event, 'kind'))
     if (!card) unavailable()
     const job = await prisma.artJob.findUnique({
@@ -34,14 +54,28 @@ export default defineEventHandler(async (event) => {
     })
     const image = await prisma.artImage.findUnique({
       where: { id: card.imageId },
-      select: { id: true, isPublic: true, isMature: true, isActive: true, imageData: true, fileType: true },
+      select: {
+        id: true,
+        isPublic: true,
+        isMature: true,
+        isActive: true,
+        imageData: true,
+        fileType: true,
+      },
     })
-    if (!image || !dreamStudioCardReceiptMatches(card, job, image) ||
-        !['png', 'jpeg', 'jpg', 'webp'].includes(image.fileType.toLowerCase()) ||
-        !image.imageData || image.imageData.length > 16000000) unavailable()
+    if (
+      !image ||
+      !dreamStudioCardReceiptMatches(card, job, image) ||
+      !['png', 'jpeg', 'jpg', 'webp'].includes(image.fileType.toLowerCase()) ||
+      !image.imageData ||
+      image.imageData.length > 16000000
+    )
+      unavailable()
     // Decode and transcode rather than returning arbitrary MIME types.
     // Never follow an imagePath to another origin with worker credentials.
-    const bytes = await sharp(Buffer.from(image.imageData, 'base64'), { limitInputPixels: 16000000 })
+    const bytes = await sharp(Buffer.from(image.imageData, 'base64'), {
+      limitInputPixels: 16000000,
+    })
       .resize({ width: 1024, withoutEnlargement: true })
       .webp({ quality: 82 })
       .toBuffer()
@@ -50,6 +84,10 @@ export default defineEventHandler(async (event) => {
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500
-    return { success: false, statusCode: handled.statusCode || 500, message: 'Composer illustration unavailable.' }
+    return {
+      success: false,
+      statusCode: handled.statusCode || 500,
+      message: 'Composer illustration unavailable.',
+    }
   }
 })

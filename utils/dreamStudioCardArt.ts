@@ -9,10 +9,13 @@ export const DREAM_STUDIO_CARD_ART = {
   Character: { key: 'character', jobId: 82892, imageId: 289190 },
   Reward: { key: 'reward', jobId: 82893, imageId: 289191 },
   Scenario: { key: 'scenario', jobId: 82894, imageId: 289192 },
-} as const satisfies Record<DailyDreamOutputKind, { key: string; jobId: number; imageId: number }>
+} as const satisfies Record<
+  DailyDreamOutputKind,
+  { key: string; jobId: number; imageId: number }
+>
 
 export function dreamStudioCardArt(key: unknown) {
-  return Object.values(DREAM_STUDIO_CARD_ART).find(card => card.key === key)
+  return Object.values(DREAM_STUDIO_CARD_ART).find((card) => card.key === key)
 }
 
 export function dreamStudioCardArtUrl(kind: DailyDreamOutputKind): string {
@@ -21,12 +24,29 @@ export function dreamStudioCardArtUrl(kind: DailyDreamOutputKind): string {
 
 export function dreamStudioCardReceiptMatches(
   card: { jobId: number; imageId: number },
-  job: { id: number; artImageId: number | null; projectSlug: string | null; status: string } | null,
-  image: { id: number; isActive: boolean | null; isMature: boolean | null; isPublic: boolean | null } | null,
+  job: {
+    id: number
+    artImageId: number | null
+    projectSlug: string | null
+    status: string
+  } | null,
+  image: {
+    id: number
+    isActive: boolean | null
+    isMature: boolean | null
+    isPublic: boolean | null
+  } | null,
 ): boolean {
-  return !!job && !!image && job.id === card.jobId &&
-    job.status === 'DONE' && job.projectSlug === 'daily-dream-studio' &&
-    job.artImageId === card.imageId && image.id === card.imageId &&
-    image.isActive === true && image.isMature === false &&
+  return (
+    !!job &&
+    !!image &&
+    job.id === card.jobId &&
+    job.status === 'DONE' &&
+    job.projectSlug === 'daily-dream-studio' &&
+    job.artImageId === card.imageId &&
+    image.id === card.imageId &&
+    image.isActive === true &&
+    image.isMature === false &&
     image.isPublic === false
+  )
 }

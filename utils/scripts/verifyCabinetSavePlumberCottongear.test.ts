@@ -473,6 +473,19 @@ const station = COTTONGEAR_STATION
   assert.equal(run.autopilot, false, 'real gameplay, not fixed pilot platforms')
   assert.ok(!nodeReachable('4-h', run.progress))
   const start = run.tick
+  // The low tunnel slows crouch-walking into the patrolling foe. Take the
+  // roof with ordinary jump and movement inputs before rejoining the pilot.
+  const tunnel = COTTONGEAR_APPROACH_START + COTTONGEAR_ACT_WIDTH
+  pilotUntil(run, () => run.ground && heroCol(run) >= tunnel + 6)
+  assert.ok(jumpTo(run, tunnel + 12.5, 19), 'jump onto the grease tunnel roof')
+  for (
+    let i = 0;
+    i < 100 && modeOf(run) === 'play' && heroCol(run) < tunnel + 22;
+    i++
+  ) {
+    frame(run, ['right', 'b'])
+  }
+  assert.ok(heroCol(run) >= tunnel + 22, 'cleared the grease tunnel roof')
   pilotUntil(run, () => run.ground && heroCol(run) >= COTTONGEAR_SPINE + 2)
   assert.equal(run.mode, 'play', 'alive at the end of the connected approach')
   assert.ok(

@@ -89,13 +89,31 @@ assert.match(
 console.log(`Save the Plumber cinematics: ${PLUMBER_CINEMATICS.length} loops`)
 
 const titleRoot = '/save-the-plumber/cinematics/title-performance'
-assert.equal(plumberMenuMotion('title', 4, 1, null), '/save-the-plumber/maps/world-1')
+assert.equal(
+  plumberMenuMotion('title', 4, 1, null),
+  '/save-the-plumber/maps/world-1',
+)
 assert.equal(plumberMenuMotion('title', 4, 1, titleRoot), titleRoot)
-assert.equal(plumberMenuMotion('story', 4, 0, titleRoot), plumberCinematicClip('intro-discovery'))
-assert.equal(plumberMenuMotion('story', 4, 1, titleRoot), plumberCinematicClip('intro-capture'))
-assert.equal(plumberMenuMotion('story', 4, 2, titleRoot), '/save-the-plumber/maps/world-8')
-assert.equal(plumberMenuMotion('worlds', 4, 0, titleRoot), '/save-the-plumber/maps/world-4')
-assert.equal(plumberMenuMotion('settings', 4, 0, titleRoot), '/save-the-plumber/maps/world-1')
+assert.equal(
+  plumberMenuMotion('story', 4, 0, titleRoot),
+  plumberCinematicClip('intro-discovery'),
+)
+assert.equal(
+  plumberMenuMotion('story', 4, 1, titleRoot),
+  plumberCinematicClip('intro-capture'),
+)
+assert.equal(
+  plumberMenuMotion('story', 4, 2, titleRoot),
+  '/save-the-plumber/maps/world-8',
+)
+assert.equal(
+  plumberMenuMotion('worlds', 4, 0, titleRoot),
+  '/save-the-plumber/maps/world-4',
+)
+assert.equal(
+  plumberMenuMotion('settings', 4, 0, titleRoot),
+  '/save-the-plumber/maps/world-1',
+)
 
 const titleManifest = `public${titleRoot}.json`
 assert.equal(

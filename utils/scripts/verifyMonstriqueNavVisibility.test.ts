@@ -163,7 +163,11 @@ const studio = channels
   ?.tabs.find((tab) => tab.route === STUDIO)
 assert.ok(studio, 'the Admin Studio tab exists')
 assert.equal(studio.navigation, true)
-assert.ok(!studio.parentTabKey, 'Studio belongs directly in Admin navigation')
+assert.equal(studio.parentTabKey, 'retired')
+assert.match(
+  repo('pages/play/monstrique.vue'),
+  /v-if="user\.isLoggedIn && user\.isAdmin"[\s\S]*?to="\/admin\/monstrique"/,
+)
 assert.equal(
   studio.requiredPermission,
   'adult',
@@ -193,5 +197,5 @@ assert.match(
 )
 
 console.log(
-  'Monstrique nav visibility: Play direct route preserved; Studio is directly in Admin navigation, with adult access gates preserved',
+  'Monstrique nav visibility: Play direct route preserved; Studio is under Admin Retired, with adult access gates preserved',
 )

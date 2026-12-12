@@ -7,7 +7,10 @@ export default defineEventHandler(async (event) => {
   try {
     await requireAdminApiUser(event)
     const query = getQuery(event)
-    const ideas = await listPitchIdeas({ status: query.status, limit: query.limit })
+    const ideas = await listPitchIdeas({
+      status: query.status,
+      limit: query.limit,
+    })
     return {
       success: true,
       data: { ideas },

@@ -8,11 +8,19 @@ export default defineEventHandler(async (event) => {
     await requireAdminApiUser(event)
     const id = Number(getRouterParam(event, 'id'))
     if (!Number.isInteger(id) || id < 1) {
-      throw createError({ statusCode: 400, message: 'Idea id must be a positive integer.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Idea id must be a positive integer.',
+      })
     }
     const body = await readBody<{ status?: unknown }>(event)
     const idea = await setPitchIdeaStatus(id, body?.status)
-    return { success: true, data: { idea }, message: 'Idea updated.', statusCode: 200 }
+    return {
+      success: true,
+      data: { idea },
+      message: 'Idea updated.',
+      statusCode: 200,
+    }
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

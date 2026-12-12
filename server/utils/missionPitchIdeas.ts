@@ -42,7 +42,8 @@ export type MissionPitchIdeaResult = {
 
 export function assertPitchIdeaRateLimit(event: H3Event): void {
   const now = Date.now()
-  if (ideaWindow.resetAt <= now) ideaWindow = { count: 0, resetAt: now + IDEA_WINDOW_MS }
+  if (ideaWindow.resetAt <= now)
+    ideaWindow = { count: 0, resetAt: now + IDEA_WINDOW_MS }
   if (ideaWindow.count >= IDEA_WINDOW_MAX) {
     event.node.res.setHeader(
       'Retry-After',
@@ -50,7 +51,8 @@ export function assertPitchIdeaRateLimit(event: H3Event): void {
     )
     throw createError({
       statusCode: 429,
-      message: 'Lots of ideas arriving right now. Please try again in a minute.',
+      message:
+        'Lots of ideas arriving right now. Please try again in a minute.',
     })
   }
   ideaWindow.count += 1
@@ -71,22 +73,33 @@ export function hasVaultKey(event: H3Event): boolean {
 
 export function parsePitchIdeaBody(body: unknown): MissionPitchIdeaInput {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    throw createError({ statusCode: 400, message: 'Send the idea as a JSON object.' })
+    throw createError({
+      statusCode: 400,
+      message: 'Send the idea as a JSON object.',
+    })
   }
   const row = body as Record<string, unknown>
   const allowed = new Set(['text', 'matchedKind', 'matchedSlug'])
   const unknownField = Object.keys(row).find((key) => !allowed.has(key))
   if (unknownField) {
-    throw createError({ statusCode: 400, message: `Unsupported field: ${unknownField}.` })
+    throw createError({
+      statusCode: 400,
+      message: `Unsupported field: ${unknownField}.`,
+    })
   }
 
   const screen = screenPitchIdea(row.text)
   if (!screen.ok) {
-    throw createError({ statusCode: 400, message: PITCH_IDEA_SCREEN_MESSAGES[screen.reason] })
+    throw createError({
+      statusCode: 400,
+      message: PITCH_IDEA_SCREEN_MESSAGES[screen.reason],
+    })
   }
 
   const matchedSlug = normalizePitchSlug(row.matchedSlug)
-  const matchedKind = matchedSlug ? normalizePitchMatchKind(row.matchedKind) : 'none'
+  const matchedKind = matchedSlug
+    ? normalizePitchMatchKind(row.matchedKind)
+    : 'none'
   return {
     text: screen.text,
     flagged: screen.flagged,
@@ -100,7 +113,10 @@ export async function recordPitchIdea(
   canUnlock: boolean,
 ): Promise<MissionPitchIdeaResult> {
   const unlocking =
-    canUnlock && !input.flagged && input.matchedKind === 'secret' && Boolean(input.matchedSlug)
+    canUnlock &&
+    !input.flagged &&
+    input.matchedKind === 'secret' &&
+    Boolean(input.matchedSlug)
 
   await prisma.missionPitchIdea.create({
     data: {
@@ -127,7 +143,9 @@ export async function recordPitchIdea(
   }
 
   try {
-    await prisma.missionPitchUnlock.create({ data: { slug: input.matchedSlug } })
+    await prisma.missionPitchUnlock.create({
+      data: { slug: input.matchedSlug },
+    })
     unlockCache = null
     return { stored: true, unlocked: true, firstFind: true }
   } catch {
@@ -138,7 +156,8 @@ export async function recordPitchIdea(
 
 export async function listPitchUnlocks(): Promise<MissionPitchUnlockRow[]> {
   const now = Date.now()
-  if (unlockCache && now - unlockCache.at < UNLOCK_CACHE_MS) return unlockCache.data
+  if (unlockCache && now - unlockCache.at < UNLOCK_CACHE_MS)
+    return unlockCache.data
 
   const rows = await prisma.missionPitchUnlock.findMany({
     orderBy: { unlockedAt: 'asc' },

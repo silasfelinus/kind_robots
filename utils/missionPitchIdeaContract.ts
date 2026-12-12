@@ -67,7 +67,8 @@ export function cleanPitchIdeaText(value: unknown): string {
 export function screenPitchIdea(value: unknown): PitchIdeaScreen {
   const text = cleanPitchIdeaText(value)
   if (text.length < PITCH_IDEA_MIN_LENGTH) return { ok: false, reason: 'empty' }
-  if (text.length > PITCH_IDEA_MAX_LENGTH) return { ok: false, reason: 'too-long' }
+  if (text.length > PITCH_IDEA_MAX_LENGTH)
+    return { ok: false, reason: 'too-long' }
   if (EMAIL_PATTERN.test(text) || PHONE_PATTERN.test(text)) {
     return { ok: false, reason: 'contact' }
   }

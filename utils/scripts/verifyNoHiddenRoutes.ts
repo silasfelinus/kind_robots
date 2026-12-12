@@ -45,6 +45,7 @@ export const SYSTEM_ROUTES: Record<string, string> = {
   '/shop/cancel': 'Stripe checkout cancel return URL',
   '/dashboard':
     'post-sign-in landing, linked from registration and the user menu',
+  '/api-docs': 'API reference linked from the account menu',
   '/coloring-page':
     'per-image action, opened from an image card with ?imageId=',
   '/build-bench': 'Art dashboard tab, reached from the Art page',

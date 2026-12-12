@@ -12,3 +12,7 @@ config/comment-calibration-batch-*.json
 # own ratchet re-measures the repo (utils/scripts/prettier-ratchet-baseline.json
 # would otherwise always report itself as new growth right after being recorded).
 utils/scripts/*-ratchet-baseline.json
+
+# The API docs catalog is machine-written by utils/scripts/generateApiCatalog.ts
+# (also on every production build); regenerate it rather than formatting it.
+utils/apiCatalog.generated.json

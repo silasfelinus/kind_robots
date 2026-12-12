@@ -56,6 +56,9 @@ jobs:
       - name: Rainbow homepage style queue contract
         run: npx tsx utils/scripts/verifyRainbowPageStyle.test.ts
 
+      - name: API docs catalog contract
+        run: npx tsx utils/scripts/verifyApiCatalog.test.ts
+
       - name: Compact catalog art prompt contract
         run: npx tsx utils/scripts/verifyCompactArtPrompt.test.ts
 

@@ -5,7 +5,7 @@ tabKey: text-manager
 label: Text Manager
 title: Text Manager
 subtitle: Private text generation on the home GPU
-summary: Queue local text jobs and read the results.
+summary: Manage local text jobs and schedules
 description: Choose a verified local checkpoint, queue private prompts with a system prompt, format, temperature, priority and due time, watch them run between art jobs, reuse past prompts, and manage scheduled duties.
 icon: kind-icon:pen
 titleArt: /title-art/admin-text-manager.webp

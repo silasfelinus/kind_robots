@@ -876,7 +876,11 @@ for (const segment of [...LAMPLIGHT_FLUME.turning, ...LAMPLIGHT_FLUME.slalom]) {
 
 assert.deepEqual(PARADE_DELIVERY_CANDIDATES, {
   paradeFloatHull: { path: PARADE_ART.hull, job: 82858, image: 289113 },
-  paradeBandstandHull: { path: PARADE_ART.bandstand, job: 82859, image: 289114 },
+  paradeBandstandHull: {
+    path: PARADE_ART.bandstand,
+    job: 82859,
+    image: 289114,
+  },
   paradeBalloonHull: { path: PARADE_ART.balloon, job: 82860, image: 289115 },
   paradeStiltUpper: { path: PARADE_ART.stilt, job: 82861, image: 289116 },
   paradeInterior: { path: PARADE_ART.interior, job: 82862, image: 289117 },

@@ -64,11 +64,7 @@ export const PARADE_ART = {
 
 /** Art follows the authored float index; it never changes a collision deck. */
 export function paradeFloatHullArt(code: string, index: number): string | null {
-  if (
-    code !== '4-1' ||
-    !Number.isInteger(index) ||
-    !PARADE_FLOATS.decks[index]
-  )
+  if (code !== '4-1' || !Number.isInteger(index) || !PARADE_FLOATS.decks[index])
     return null
   if (index === PARADE_FLOATS.bandstand) return PARADE_ART.bandstand
   if (index === PARADE_FLOATS.balloon?.float) return PARADE_ART.balloon

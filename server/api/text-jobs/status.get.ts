@@ -9,11 +9,13 @@ import { requireAdminApiUser } from '../../utils/authGuard'
 import { getQueueControl, getTextLaneControl } from '../../utils/queueControl'
 import { TEXT_JOB_STATUSES } from '../../utils/textJobContract'
 import { listTextWorkers } from '../../utils/textWorkerRegistry'
+import { maybeMaterializeTextSchedules } from '../../utils/textScheduleRunner'
 
 export default defineEventHandler(async (event) => {
   try {
     await requireAdminApiUser(event)
     setResponseHeader(event, 'Cache-Control', 'private, no-store')
+    await maybeMaterializeTextSchedules()
     const [lane, art, grouped, oldest] = await Promise.all([
       getTextLaneControl(),
       getQueueControl(),

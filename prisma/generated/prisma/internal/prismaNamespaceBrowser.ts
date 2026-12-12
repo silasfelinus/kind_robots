@@ -227,6 +227,8 @@ export const ModelName = {
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
   TextJob: 'TextJob',
+  TextSchedule: 'TextSchedule',
+  TextScheduleRun: 'TextScheduleRun',
   TzaddikCandidate: 'TzaddikCandidate',
   TzaddikCandidateTag: 'TzaddikCandidateTag',
   TzaddikRecheckRequest: 'TzaddikRecheckRequest'
@@ -3533,6 +3535,40 @@ export const TextJobScalarFieldEnum = {
 export type TextJobScalarFieldEnum = (typeof TextJobScalarFieldEnum)[keyof typeof TextJobScalarFieldEnum]
 
 
+export const TextScheduleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  name: 'name',
+  enabled: 'enabled',
+  recurrence: 'recurrence',
+  missedPolicy: 'missedPolicy',
+  dueMinutes: 'dueMinutes',
+  provider: 'provider',
+  model: 'model',
+  template: 'template',
+  nextRunAt: 'nextRunAt',
+  lastOccurrenceAt: 'lastOccurrenceAt',
+  lastJobId: 'lastJobId'
+} as const
+
+export type TextScheduleScalarFieldEnum = (typeof TextScheduleScalarFieldEnum)[keyof typeof TextScheduleScalarFieldEnum]
+
+
+export const TextScheduleRunScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  scheduleId: 'scheduleId',
+  occurrenceAt: 'occurrenceAt',
+  outcome: 'outcome',
+  jobId: 'jobId',
+  detail: 'detail'
+} as const
+
+export type TextScheduleRunScalarFieldEnum = (typeof TextScheduleRunScalarFieldEnum)[keyof typeof TextScheduleRunScalarFieldEnum]
+
+
 export const TzaddikCandidateScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -5514,6 +5550,26 @@ export const TextJobOrderByRelevanceFieldEnum = {
 } as const
 
 export type TextJobOrderByRelevanceFieldEnum = (typeof TextJobOrderByRelevanceFieldEnum)[keyof typeof TextJobOrderByRelevanceFieldEnum]
+
+
+export const TextScheduleOrderByRelevanceFieldEnum = {
+  name: 'name',
+  recurrence: 'recurrence',
+  missedPolicy: 'missedPolicy',
+  provider: 'provider',
+  model: 'model',
+  template: 'template'
+} as const
+
+export type TextScheduleOrderByRelevanceFieldEnum = (typeof TextScheduleOrderByRelevanceFieldEnum)[keyof typeof TextScheduleOrderByRelevanceFieldEnum]
+
+
+export const TextScheduleRunOrderByRelevanceFieldEnum = {
+  outcome: 'outcome',
+  detail: 'detail'
+} as const
+
+export type TextScheduleRunOrderByRelevanceFieldEnum = (typeof TextScheduleRunOrderByRelevanceFieldEnum)[keyof typeof TextScheduleRunOrderByRelevanceFieldEnum]
 
 
 export const TzaddikCandidateOrderByRelevanceFieldEnum = {

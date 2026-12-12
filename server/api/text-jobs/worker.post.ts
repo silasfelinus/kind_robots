@@ -27,6 +27,7 @@ import {
 import { getTextLaneControl } from '../../utils/queueControl'
 import { parseTextWorkerGpuReport } from '../../utils/textJobConsole'
 import { recordTextWorkerPoll } from '../../utils/textWorkerRegistry'
+import { maybeMaterializeTextSchedules } from '../../utils/textScheduleRunner'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -44,6 +45,8 @@ export default defineEventHandler(async (event) => {
     }
     if (body.operation === 'claim' || body.operation === 'summary') {
       const filter = parseTextJobClaim(body)
+      // Scheduled duties (t-019) become TextJobs when a worker could run them.
+      await maybeMaterializeTextSchedules()
       const lane = await getTextLaneControl()
       if (body.operation === 'summary') {
         // Live GPU status for the admin console (t-018); telemetry only.

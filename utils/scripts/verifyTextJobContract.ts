@@ -23,6 +23,7 @@ import {
   textJobRetryDelayMs,
 } from '../../server/utils/textJobContract'
 
+import { summarizeTextJobs } from '../../server/utils/textJobSummary'
 import {
   buildComfyTextJobRequest,
   parseComfyTextJobHistory,
@@ -580,6 +581,90 @@ assert.match(route('index.get.ts'), /requireAdminApiUser/)
 assert.match(route('worker.post.ts'), /!auth\.isAdmin && !auth\.isServerKey/)
 assert.match(route('[id].get.ts'), /job\.userId !== auth\.user\.id/)
 assert.match(route('[id]/cancel.post.ts'), /owner\.userId !== auth\.user\.id/)
+assert.match(route('control.get.ts'), /!auth\.isAdmin && !auth\.isServerKey/)
+assert.match(route('control.post.ts'), /!auth\.isAdmin && !auth\.isServerKey/)
+assert.match(route('control.post.ts'), /setTextLanePaused/)
+// A paused text lane hands out no claim (t-017).
+assert.match(
+  route('worker.post.ts'),
+  /lane\.paused \? null : await claimTextJob/,
+)
+const queueControl = readFileSync('server/utils/queueControl.ts', 'utf8')
+assert.match(queueControl, /ART_QUEUE_CONTROL_ID = 1/)
+assert.match(queueControl, /TEXT_LANE_CONTROL_ID = 2/)
+assert.match(
+  queueControl,
+  /getQueueControl\(\): Promise<QueueControlState> \{\s+return readControl\(ART_QUEUE_CONTROL_ID\)/,
+)
+
+// Scheduler summary (t-017): grouped, deadline-first, read-only shape.
+const at = (minutes: number) => new Date(now.getTime() + minutes * 60_000)
+const summary = summarizeTextJobs(
+  [
+    {
+      provider: 'ollama',
+      model: 'qwen3:8b',
+      priority: 0,
+      deadlineAt: null,
+      createdAt: at(-30),
+    },
+    {
+      provider: 'ollama',
+      model: 'qwen3:4b',
+      priority: 5,
+      deadlineAt: at(90),
+      createdAt: at(-5),
+    },
+    {
+      provider: 'ollama',
+      model: 'qwen3:4b',
+      priority: 1,
+      deadlineAt: at(20),
+      createdAt: at(-10),
+    },
+    {
+      provider: 'ollama',
+      model: 'qwen3:8b',
+      priority: 9,
+      deadlineAt: null,
+      createdAt: at(-40),
+    },
+    {
+      provider: 'comfy',
+      model: 'qwen3-4b.gguf',
+      priority: 0,
+      deadlineAt: null,
+      createdAt: at(-1),
+    },
+  ],
+  false,
+)
+assert.equal(summary.total, 5)
+assert.equal(summary.paused, false)
+assert.equal(summary.truncated, false)
+assert.deepEqual(
+  summary.groups.map((g) => `${g.provider}/${g.model}`),
+  ['ollama/qwen3:4b', 'ollama/qwen3:8b', 'comfy/qwen3-4b.gguf'],
+)
+assert.deepEqual(summary.groups[0], {
+  provider: 'ollama',
+  model: 'qwen3:4b',
+  pending: 2,
+  maxPriority: 5,
+  earliestDeadlineAt: at(20).toISOString(),
+  oldestCreatedAt: at(-10).toISOString(),
+})
+assert.equal(summary.groups[1]!.pending, 2)
+assert.equal(summary.groups[1]!.maxPriority, 9)
+assert.equal(summary.groups[1]!.earliestDeadlineAt, null)
+assert.equal(summary.groups[1]!.oldestCreatedAt, at(-40).toISOString())
+const pausedSummary = summarizeTextJobs([], true, true)
+assert.deepEqual(pausedSummary, {
+  paused: true,
+  total: 0,
+  truncated: true,
+  groups: [],
+})
 
 // Candidate Comfy workflow uses the pinned node-suite API, not a job graph.
 const comfyJob = {

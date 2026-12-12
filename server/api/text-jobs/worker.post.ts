@@ -1,8 +1,10 @@
 // POST /api/text-jobs/worker — trusted local worker lease protocol for
 // TextJobs (text-generation/t-016). Operations: claim, heartbeat, complete,
-// fail. Admin or server-key credentials only. No worker is enabled by this
-// route: a worker must explicitly opt in with its local capabilities, and
-// shared GPU arbitration (t-017) decides when one may run.
+// fail, plus the read-only `summary` the shared GPU scheduler (t-017) uses to
+// decide when text may take the GPU. Admin or server-key credentials only. No
+// worker is enabled by this route: a worker must explicitly opt in with its
+// local capabilities. While the text lane is paused (QueueControl id 2),
+// `claim` hands out nothing and `summary` reports `paused: true`.
 import {
   createError,
   defineEventHandler,
@@ -20,7 +22,9 @@ import {
   completeTextJob,
   failTextJob,
   heartbeatTextJob,
+  summarizeClaimableTextJobs,
 } from '../../utils/textJobQueue'
+import { getTextLaneControl } from '../../utils/queueControl'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -36,10 +40,22 @@ export default defineEventHandler(async (event) => {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw createError({ statusCode: 400, message: 'Invalid request.' })
     }
-    if (body.operation === 'claim') {
+    if (body.operation === 'claim' || body.operation === 'summary') {
+      const filter = parseTextJobClaim(body)
+      const lane = await getTextLaneControl()
+      if (body.operation === 'summary') {
+        return {
+          success: true,
+          data: await summarizeClaimableTextJobs(filter, lane.paused),
+          statusCode: 200,
+        }
+      }
       return {
         success: true,
-        data: { job: await claimTextJob(parseTextJobClaim(body)) },
+        data: {
+          job: lane.paused ? null : await claimTextJob(filter),
+          paused: lane.paused,
+        },
         statusCode: 200,
       }
     }

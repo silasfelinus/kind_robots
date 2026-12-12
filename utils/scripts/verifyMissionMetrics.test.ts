@@ -81,6 +81,10 @@ assert.deepEqual(
 )
 assert.equal(normalizeMissionEventInput({ event: 'pitch_downvote' }), null)
 assert.equal(
+  normalizeMissionEventInput({ event: 'pitch_upvote', pitch: 'ransom' })?.pitch,
+  'ransom',
+)
+assert.equal(
   normalizeMissionEventInput({ event: 'visit', pitch: 'classic' })?.pitch,
   'none',
 )

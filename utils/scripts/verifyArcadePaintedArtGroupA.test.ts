@@ -40,7 +40,6 @@ const EXPECTED: Record<string, readonly string[]> = {
     'counter-laundry',
     'pest-mite',
     'pest-brush',
-    'pest-sponge',
     'pest-gremlin',
     'soap-bar',
     'rubber-duck',
@@ -132,7 +131,7 @@ for (const [cabinet, names] of Object.entries(EXPECTED)) {
   for (const p of used)
     assert.match(p, new RegExp(`^/images/arcade/${cabinet}/[a-z0-9-]+\\.webp$`))
 }
-assert.equal(expectedAll.length, 60)
+assert.equal(expectedAll.length, 59)
 
 // The conductor ledger, when this checkout sits next to one.
 const ledgerPath =
@@ -143,9 +142,11 @@ const ledgerPath =
   )
 if (existsSync(ledgerPath)) {
   const ledger = parse(readFileSync(ledgerPath, 'utf8')) as {
-    requests?: Array<{ image_path?: string }>
+    requests?: Array<{ image_path?: string; status?: string }>
   }
+  // Rows rejected in review are not wired; their cabinets keep the code-drawn art.
   const requested = (ledger.requests ?? [])
+    .filter((r) => r.status !== 'rejected')
     .map((r) => String(r.image_path ?? '').replace(/^public/, ''))
     .sort()
   assert.deepEqual(

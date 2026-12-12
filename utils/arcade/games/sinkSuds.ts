@@ -4343,13 +4343,14 @@ class SinkSuds implements ArcadeGameInstance {
         break
       case 'sponge':
         dropShadow(g, p.x, p.y + 7, 10, 2, 0.35)
-        drawPaintedSprite(
+        drawSprite(
           g,
-          PAINTED_ART.pests.sponge,
           SPONGE_SPRITES[Math.floor(this.tick / 20) % 2]!,
           p.x,
           p.y,
-          { flipX: p.vx < 0 },
+          {
+            flipX: p.vx < 0,
+          },
         )
         break
       case 'loofah':

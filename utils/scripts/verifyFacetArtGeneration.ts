@@ -2,7 +2,10 @@
 import { strictEqual } from 'node:assert'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { buildArtFacetPromptAddon } from '../artFacetPrompt'
+import {
+  buildArtFacetPromptAddon,
+  artReferenceVisibility,
+} from '../artFacetPrompt'
 
 const root = process.cwd()
 
@@ -101,6 +104,44 @@ async function main(): Promise<void> {
     'Facet direction: Moonlight',
   )
 
+  requireText(files.selection, text.selection, 'viewerShowsMature(owner)')
+  requireText(files.selection, text.selection, 'userIsAdmin(owner)')
+  requireText(
+    files.enqueue,
+    text.enqueue,
+    'enforceArtReferenceVisibility(visibilityPayload, facets)',
+  )
+  for (const file of [files.edit, files.reenqueue]) {
+    const content = await source(file)
+    requireText(file, content, 'userId: source.userId')
+    requireText(file, content, 'storedArtFacetBudget(')
+    requireText(file, content, 'enforceArtReferenceVisibility(')
+  }
+  strictEqual(
+    artReferenceVisibility({ isPublic: true }, [{ isPublic: false }]).isPublic,
+    false,
+  )
+  strictEqual(
+    artReferenceVisibility({ isPublic: true }, [{ isMature: true }]).isMature,
+    true,
+  )
+  strictEqual(
+    artReferenceVisibility({ isPublic: true }, [{ isMature: true }]).isPublic,
+    false,
+  )
+  strictEqual(
+    artReferenceVisibility({ isPublic: true, isMature: true }, [
+      { isPublic: true, isMature: true },
+    ]).isPublic,
+    true,
+  )
+  strictEqual(
+    artReferenceVisibility({ isPublic: true, isMature: true }, [
+      { isPublic: false, isMature: true },
+    ]).isPublic,
+    false,
+  )
+  strictEqual(artReferenceVisibility({ isPublic: false }, []).isPublic, false)
   process.stdout.write('Facet art generation contract verified.\n')
 }
 

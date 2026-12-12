@@ -21,6 +21,8 @@ import {
   applyArtFacetsToPayload,
   readArtFacetIds,
   resolveArtFacetSelection,
+  enforceArtReferenceVisibility,
+  storedArtFacetBudget,
 } from '../../../../utils/artFacetSelection'
 import {
   assessArtPrompt,
@@ -122,15 +124,21 @@ export default defineEventHandler(async (event) => {
       : readArtFacetIds(prepared)
     const facets = await resolveArtFacetSelection({
       facetIds,
-      userId: auth.user.id,
-      isAdmin: auth.isAdmin,
+      userId: source.userId,
       includeMature: true,
     })
+    const facetBudget = storedArtFacetBudget(prepared)
+    // Capture before overrides mutate the payload; keep source restrictions.
+    const originalReferences = {
+      facets: prepared.facets,
+      randomReferenceProvenance: prepared.randomReferenceProvenance,
+    }
     const previewPayload: Record<string, unknown> = {}
     const effectivePrompt = applyArtFacetsToPayload(
       previewPayload,
       basePrompt,
       facets,
+      facetBudget,
     )
     const promptAssessment = assessArtPrompt(effectivePrompt)
     if (!promptAssessment.useful) {
@@ -159,7 +167,8 @@ export default defineEventHandler(async (event) => {
     const resourceRefresh = await refreshArtJobLoraResources(overriddenPayload)
     const payload = resourceRefresh.payload
     applyArtJobVisibility(payload, body?.overrides)
-    applyArtFacetsToPayload(payload, basePrompt, facets)
+    enforceArtReferenceVisibility(payload, facets, originalReferences)
+    applyArtFacetsToPayload(payload, basePrompt, facets, facetBudget)
     const jobEngine = presetEngine ? 'COMFY' : source.engine
 
     const job = await prisma.$transaction(async (tx) => {

@@ -1,14 +1,21 @@
 // /server/utils/artFacetSelection.ts
 import { createError } from 'h3'
 import { loadFacetCatalogEntries } from './facetCatalog'
+import prisma from './prisma'
+import { userIsAdmin } from './authUser'
+import { viewerShowsMature } from './contentAccess'
 import {
   composeArtPromptWithFacets,
+  artReferenceVisibility,
+  type ArtReferenceVisibility,
   type ArtFacetPromptEntry,
 } from '~/utils/artFacetPrompt'
 
 export type ArtFacetSnapshot = ArtFacetPromptEntry & {
   slug: string | null
   imagePath: string | null
+  isPublic?: boolean
+  isMature?: boolean
 }
 
 type JsonRecord = Record<string, unknown>
@@ -48,6 +55,10 @@ export function readArtFacetSnapshots(payload: unknown): ArtFacetSnapshot[] {
         typeof value.compactArtPrompt === 'string'
           ? value.compactArtPrompt
           : null,
+      isPublic:
+        typeof value.isPublic === 'boolean' ? value.isPublic : undefined,
+      isMature:
+        typeof value.isMature === 'boolean' ? value.isMature : undefined,
       imagePath: typeof value.imagePath === 'string' ? value.imagePath : null,
       cardPath: typeof value.cardPath === 'string' ? value.cardPath : null,
       heroPath: typeof value.heroPath === 'string' ? value.heroPath : null,
@@ -69,11 +80,27 @@ export async function resolveArtFacetSelection(options: {
   const facetIds = normalizeArtFacetIds(options.facetIds)
   if (!facetIds.length) return []
 
+  // The output belongs to this account, not to the admin/relay editing it.
+  const owner = await prisma.user.findUnique({
+    where: { id: options.userId },
+    select: {
+      id: true,
+      isActive: true,
+      Role: true,
+      showMature: true,
+      UserRoles: { select: { role: true } },
+    },
+  })
+  if (!owner?.isActive)
+    throw createError({
+      statusCode: 403,
+      message: 'ArtJob owner is unavailable.',
+    })
   const entries = await loadFacetCatalogEntries({
     facetIds,
-    userId: options.userId,
-    isAdmin: Boolean(options.isAdmin),
-    includeMature: Boolean(options.includeMature),
+    userId: owner.id,
+    isAdmin: userIsAdmin(owner),
+    includeMature: Boolean(options.includeMature) && viewerShowsMature(owner),
     includeInactive: false,
   })
   const byId = new Map(entries.map((entry) => [entry.id, entry]))
@@ -95,7 +122,12 @@ export async function resolveArtFacetSelection(options: {
       canonicalValue: entry.canonicalValue,
       artPrompt: entry.artPrompt,
       compactArtPrompt: entry.compactArtPrompt ?? null,
-      imagePath: entry.imagePath,
+      isPublic: entry.isPublic === true,
+      isMature: entry.isMature === true,
+      imagePath:
+        entry.isPublic === true && entry.isMature !== true
+          ? entry.imagePath
+          : null,
     }
   })
 }
@@ -135,9 +167,39 @@ export async function updateArtJobFacetSelection(options: {
     options.payload,
     options.basePromptString,
     facets,
-    typeof options.payload.facetReferenceBudget === 'number'
-      ? options.payload.facetReferenceBudget
-      : undefined,
+    storedArtFacetBudget(options.payload),
   )
   return { facets, promptString }
+}
+
+/** Never expand a previously stored compact budget during a queue edit. */
+export function storedArtFacetBudget(payload: JsonRecord): number | undefined {
+  const budget = payload.facetReferenceBudget
+  return typeof budget === 'number' &&
+    Number.isInteger(budget) &&
+    budget >= 0 &&
+    budget <= 480
+    ? budget
+    : undefined
+}
+
+/** Keep original restrictions for previously composed reference clauses that
+ * may still be present in the base prompt even if the editor removes a chip. */
+export function enforceArtReferenceVisibility(
+  payload: JsonRecord,
+  facets: readonly ArtFacetSnapshot[],
+  original?: JsonRecord,
+) {
+  const prior = original ?? payload
+  const random = asRecord(asRecord(prior.randomReferenceProvenance).selections)
+  const priorFacets = readArtFacetSnapshots(prior)
+  const references: ArtReferenceVisibility[] = [
+    ...facets,
+    ...priorFacets,
+    ...Object.values(random).map((pick) => asRecord(pick)),
+  ]
+  payload.save = {
+    ...asRecord(payload.save),
+    ...artReferenceVisibility(asRecord(payload.save), references),
+  }
 }

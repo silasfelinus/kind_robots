@@ -4,7 +4,9 @@
 // decide when text may take the GPU. Admin or server-key credentials only. No
 // worker is enabled by this route: a worker must explicitly opt in with its
 // local capabilities. While the text lane is paused (QueueControl id 2),
-// `claim` hands out nothing and `summary` reports `paused: true`.
+// `claim` hands out nothing and `summary` reports `paused: true`. Every
+// claim or summary poll runs the reaper, so a job past its deadline is FAILED
+// even while the lane is paused (t-021), not left PENDING until a claim.
 import {
   createError,
   defineEventHandler,
@@ -22,6 +24,7 @@ import {
   completeTextJob,
   failTextJob,
   heartbeatTextJob,
+  reapTextJobs,
   summarizeClaimableTextJobs,
 } from '../../utils/textJobQueue'
 import { getTextLaneControl } from '../../utils/queueControl'
@@ -48,6 +51,10 @@ export default defineEventHandler(async (event) => {
       // Scheduled duties (t-019) become TextJobs when a worker could run them.
       await maybeMaterializeTextSchedules()
       const lane = await getTextLaneControl()
+      // claimTextJob reaps first; summary and paused polls reap here.
+      if (body.operation === 'summary' || lane.paused) {
+        await reapTextJobs()
+      }
       if (body.operation === 'summary') {
         // Live GPU status for the admin console (t-018); telemetry only.
         recordTextWorkerPoll({

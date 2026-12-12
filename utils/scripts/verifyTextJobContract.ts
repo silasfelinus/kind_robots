@@ -630,6 +630,12 @@ assert.match(
   route('worker.post.ts'),
   /lane\.paused \? null : await claimTextJob/,
 )
+// The reaper still runs on summary and paused polls (t-021): a past-deadline
+// job is FAILED while the lane is paused instead of lingering PENDING.
+assert.match(
+  route('worker.post.ts'),
+  /if \(body\.operation === 'summary' \|\| lane\.paused\) \{\s+await reapTextJobs\(\)/,
+)
 const queueControl = readFileSync('server/utils/queueControl.ts', 'utf8')
 assert.match(queueControl, /ART_QUEUE_CONTROL_ID = 1/)
 assert.match(queueControl, /TEXT_LANE_CONTROL_ID = 2/)

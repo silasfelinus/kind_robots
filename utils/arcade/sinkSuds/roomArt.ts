@@ -5,6 +5,8 @@
 // rack's shadows, the power-ups and soap bars that float up out of the drain, and the Soap Shop.
 
 import { drawText } from '../font'
+import { drawPaintedSprite } from '../paintedArt'
+import { PAINTED_ART } from './paintedArt'
 import {
   INK,
   RAMPS,
@@ -136,7 +138,10 @@ export function renderDuck(
   g.beginPath()
   g.ellipse(x, y + 10, 14, 3, 0, 0, Math.PI * 2)
   g.fill()
-  drawSprite(g, DUCK_SPRITE, x, y + bob, { flipX: flip, scale: 2 })
+  drawPaintedSprite(g, PAINTED_ART.duck, DUCK_SPRITE, x, y + bob, {
+    flipX: flip,
+    scale: 2,
+  })
   if (penned) {
     // A pink ribbon round its neck.
     g.fillStyle = RAMPS.pink[3]
@@ -304,7 +309,14 @@ export function renderFloat(
   g.beginPath()
   g.arc(x, y + bob, 10, 0, Math.PI * 2)
   g.stroke()
-  drawSprite(g, ICONS[kind], x, y + bob)
+  const painted =
+    kind === 'soap'
+      ? PAINTED_ART.soap
+      : kind === 'duck'
+        ? PAINTED_ART.duck
+        : null
+  if (painted) drawPaintedSprite(g, painted, ICONS[kind], x, y + bob, {})
+  else drawSprite(g, ICONS[kind], x, y + bob)
   g.fillStyle = '#ffffff'
   g.fillRect(Math.round(x - 6), Math.round(y + bob - 6), 2, 2)
 }
@@ -326,9 +338,16 @@ export function renderGuard(
   y: number,
   tick: number,
 ) {
-  drawSprite(g, DUCK_SPRITE, x, y + Math.sin(tick / 6), {
-    flipX: Math.sin(tick / 20) < 0,
-  })
+  drawPaintedSprite(
+    g,
+    PAINTED_ART.duck,
+    DUCK_SPRITE,
+    x,
+    y + Math.sin(tick / 6),
+    {
+      flipX: Math.sin(tick / 20) < 0,
+    },
+  )
 }
 
 // --- the bathroom -------------------------------------------------------------------------------

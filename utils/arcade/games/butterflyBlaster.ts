@@ -45,6 +45,10 @@ import type {
   InputFrame,
 } from '../types'
 import {
+  renderPaintedButterfly,
+  renderRegionBackdrop,
+} from '../butterflyBlaster/paintedScene'
+import {
   LIFE_SPRITE,
   RAINBOW,
   SICK,
@@ -3206,7 +3210,15 @@ class ButterflyBlaster implements ArcadeGameInstance {
       return
     }
     const backdrop = this.region.backdrop
-    cachedLayer(g, `butterfly-blaster-${backdrop}`, W, H, BACKDROPS[backdrop])
+    renderRegionBackdrop(g, backdrop, () =>
+      cachedLayer(
+        g,
+        `butterfly-blaster-${backdrop}`,
+        W,
+        H,
+        BACKDROPS[backdrop],
+      ),
+    )
     renderStars(g, this.tick)
     renderDriftingClouds(g, this.tick)
     if (backdrop === 'terraces' || backdrop === 'swamp')
@@ -3313,7 +3325,16 @@ class ButterflyBlaster implements ArcadeGameInstance {
       this.alive &&
       !(this.invuln > DASH.invuln && Math.floor(this.invuln / 6) % 2 === 0)
     ) {
-      renderButterfly(g, this.ship.x, this.ship.y, this.ship.angle, this.flap)
+      if (
+        !renderPaintedButterfly(
+          g,
+          this.ship.x,
+          this.ship.y,
+          this.ship.angle,
+          this.flap,
+        )
+      )
+        renderButterfly(g, this.ship.x, this.ship.y, this.ship.angle, this.flap)
       if (this.kit?.id === 'ring')
         renderRing(g, this.ship, this.ringAngle, this.tick)
       if (this.sticky > 0) {

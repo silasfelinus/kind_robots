@@ -18,6 +18,7 @@
 // logs from level 3, delivery bots weaving across rows 9-10 from level 4, a
 // heron fishing the creek from level 6, and new mixes every level past 11.
 
+import { arcadeArt, drawPainted, paintedPlate } from '../paintedArt'
 import { drawText } from '../font'
 import { mulberry32 } from '../curve'
 import { hedgeDailyBoard } from '../leaderboard'
@@ -145,6 +146,68 @@ import type {
 
 const H = 320
 const TOP = 28
+
+/** Painted gameplay art (kr-arcade t-192); every draw falls back to the code-drawn art. */
+export const HEDGEHOG_CROSSING_PAINTED = {
+  creek: arcadeArt('hedgehog-crossing', 'creek'),
+  road: arcadeArt('hedgehog-crossing', 'road'),
+  hedgehog: arcadeArt('hedgehog-crossing', 'hedgehog'),
+  hoglet: arcadeArt('hedgehog-crossing', 'hoglet'),
+  car: arcadeArt('hedgehog-crossing', 'car'),
+  log: arcadeArt('hedgehog-crossing', 'log'),
+  turtle: arcadeArt('hedgehog-crossing', 'turtle'),
+  fox: arcadeArt('hedgehog-crossing', 'fox'),
+} as const
+const PAINTED = HEDGEHOG_CROSSING_PAINTED
+/** Painted sprites carry a margin round the subject; their box is this much wider than a tile. */
+const PAINTED_BOX = 20 * 1.4
+const SPRITE = { sprite: true, fit: 'contain' } as const
+/** Quarter turns for the painted (up-facing) hedgehog. */
+const FACING_TURN: Record<string, number> = {
+  up: 0,
+  right: Math.PI / 2,
+  down: Math.PI,
+  left: -Math.PI / 2,
+}
+
+/** A painted sprite centred on (cx, cy), turned by `turn`, or the fallback. */
+function paintedTurned(
+  g: CanvasRenderingContext2D,
+  src: string,
+  cx: number,
+  cy: number,
+  size: number,
+  turn: number,
+  fallback: () => void,
+) {
+  if (!turn)
+    return drawPainted(
+      g,
+      src,
+      cx - size / 2,
+      cy - size / 2,
+      size,
+      size,
+      fallback,
+      SPRITE,
+    )
+  g.save()
+  g.translate(cx, cy)
+  g.rotate(turn)
+  const drew = drawPainted(
+    g,
+    src,
+    -size / 2,
+    -size / 2,
+    size,
+    size,
+    () => {},
+    SPRITE,
+  )
+  g.restore()
+  if (!drew) fallback()
+  return drew
+}
 const START_LIVES = 4
 const HOP_REPEAT = 4
 const TIME_TICKS = 60 * 30
@@ -848,10 +911,18 @@ function drawVehicle(
       )
     }
   }
-  drawSprite(g, sprite, cx, y + TILE - 3, {
-    anchor: 'feet',
-    flipX: lane.dir < 0,
-  })
+  const pixel = () =>
+    drawSprite(g, sprite, cx, y + TILE - 3, {
+      anchor: 'feet',
+      flipX: lane.dir < 0,
+    })
+  if (lane.kind === 'car') {
+    const bw = w * 1.35
+    drawPainted(g, PAINTED.car, cx - bw / 2, y + TILE - 1 - bw, bw, bw, pixel, {
+      ...SPRITE,
+      flipX: lane.dir < 0,
+    })
+  } else pixel()
   // Headlamps: the robots' eyes light the road ahead.
   const front = lane.dir > 0 ? x + w + 2 : x - 2
   glow(g, front, y + 10, 7, RAMPS.gold[3], 0.3)
@@ -898,10 +969,28 @@ function drawLog(
   g.fillRect(x + 3, y + 15, w - 4, 3)
   const sprites = lane.kind === 'snapper' ? SNAPPER_SPRITES : LOG_SPRITES
   const sprite = sprites[t.len - 1] ?? sprites[2]!
-  drawSprite(g, sprite, x, y + 3, {
-    anchor: 'topleft',
-    flipX: lane.dir < 0,
-  })
+  const pixel = () =>
+    drawSprite(g, sprite, x, y + 3, {
+      anchor: 'topleft',
+      flipX: lane.dir < 0,
+    })
+  // The painted log is stretched along the log's length, past the image's margin.
+  if (lane.kind === 'snapper') pixel()
+  else
+    drawPainted(
+      g,
+      PAINTED.log,
+      x - w * 0.08,
+      y - 2,
+      w * 1.16,
+      TILE + 4,
+      pixel,
+      {
+        sprite: true,
+        fit: 'stretch',
+        flipX: lane.dir < 0,
+      },
+    )
   const nose = lane.dir > 0 ? x + w + 1 : x - 3
   const f = Math.floor(tick / 8) % 2
   g.fillStyle = RAMPS.water[4]
@@ -1014,7 +1103,19 @@ function drawTurtles(
       : paddle
         ? TURTLE_SPRITES[1]
         : TURTLE_SPRITES[0]
-    drawSprite(g, sprite, cx, cy, { flipX: dir < 0 })
+    const pixel = () => drawSprite(g, sprite, cx, cy, { flipX: dir < 0 })
+    if (sinking) pixel()
+    else
+      drawPainted(
+        g,
+        PAINTED.turtle,
+        cx - PAINTED_BOX / 2,
+        cy - PAINTED_BOX / 2 + paddle,
+        PAINTED_BOX,
+        PAINTED_BOX,
+        pixel,
+        { ...SPRITE, flipX: dir < 0 },
+      )
   }
 }
 
@@ -4668,9 +4769,14 @@ class HedgehogCrossing implements ArcadeGameInstance {
     const gorge = this.routeLevel >= 26 && this.routeLevel <= 30
     const orchard = this.routeLevel === 31
     const meadow = this.level >= 32 && this.level <= 36
+    // The painted creek and road plates belong to the home country, the market and the meadow.
+    const paintedGround = !(railway || farm || frozen || gorge)
+    const creekArt = paintedGround ? paintedPlate(PAINTED.creek) : null
+    const roadArt = paintedGround ? paintedPlate(PAINTED.road) : null
+    const look = `${creekArt ? 'c' : ''}${roadArt ? 'r' : ''}`
     cachedLayer(
       g,
-      frozen
+      (frozen
         ? 'hedgehog-frozen'
         : gorge
           ? 'hedgehog-gorge'
@@ -4684,7 +4790,7 @@ class HedgehogCrossing implements ArcadeGameInstance {
                   ? 'hedgehog-farm'
                   : market
                     ? 'hedgehog-crossing-market'
-                    : 'hedgehog-crossing-ground',
+                    : 'hedgehog-crossing-ground') + look,
       W,
       H,
       (k) => {
@@ -4801,6 +4907,10 @@ class HedgehogCrossing implements ArcadeGameInstance {
             1,
           )
         }
+        if (creekArt)
+          drawPainted(k, PAINTED.creek, 0, rowY(1), W, TILE * 5, () => {}, {
+            fit: 'cover',
+          })
         k.fillStyle = rgba(INK, 0.45)
         k.fillRect(0, rowY(1), W, 2)
         k.fillStyle = rgba(INK, 0.2)
@@ -4825,6 +4935,10 @@ class HedgehogCrossing implements ArcadeGameInstance {
             )
           }
         }
+        if (roadArt)
+          drawPainted(k, PAINTED.road, 0, rowY(7), W, TILE * 5, () => {}, {
+            fit: 'cover',
+          })
         // Dashed lane markings, raised paint with a lit top edge.
         for (let row = 8; row <= 11; row++) {
           for (let x = 4; x < W; x += 24) {
@@ -5050,7 +5164,16 @@ class HedgehogCrossing implements ArcadeGameInstance {
       }
       if (this.fox?.burrow === i) {
         const frame = Math.floor(this.tick / 40) % 4 === 3 ? 1 : 0
-        drawSprite(g, FOX_SPRITES[frame], bx, y + 1)
+        drawPainted(
+          g,
+          PAINTED.fox,
+          bx - PAINTED_BOX / 2,
+          y + 9 - PAINTED_BOX,
+          PAINTED_BOX,
+          PAINTED_BOX,
+          () => drawSprite(g, FOX_SPRITES[frame], bx, y + 1),
+          SPRITE,
+        )
         drawText(g, 'Z', bx + 9, y - 12, {
           color: RAMPS.rust[3],
           outline: INK,
@@ -5172,7 +5295,15 @@ class HedgehogCrossing implements ArcadeGameInstance {
       const lift = h.hop ? Math.sin(f * Math.PI) * 3 : 0
       const y = rowY(row) + TILE / 2
       dropShadow(g, h.x + 1, y + 5, 4, 1.5, 0.4)
-      drawSprite(g, HOGLET, h.x, y - lift)
+      paintedTurned(
+        g,
+        PAINTED.hoglet,
+        h.x,
+        y - lift,
+        PAINTED_BOX * 0.7,
+        0,
+        () => drawSprite(g, HOGLET, h.x, y - lift),
+      )
     }
   }
 
@@ -5215,7 +5346,15 @@ class HedgehogCrossing implements ArcadeGameInstance {
     const ground = rowY(row) + TILE / 2
     dropShadow(g, x + 1, ground + 6, 6 - lift * 0.4, 2, 0.45 - lift * 0.04)
     const frames = HOG_SPRITES[this.facing]
-    drawSprite(g, hop ? frames[1] : frames[0], x, ground - lift)
+    paintedTurned(
+      g,
+      PAINTED.hedgehog,
+      x,
+      ground - lift,
+      PAINTED_BOX * (hop ? 1.06 : 1),
+      FACING_TURN[this.facing] ?? 0,
+      () => drawSprite(g, hop ? frames[1] : frames[0], x, ground - lift),
+    )
     if (this.parade.length > 0) {
       drawText(
         g,

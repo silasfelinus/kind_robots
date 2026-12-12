@@ -24,6 +24,7 @@
 
 import { playEventCue } from '../eventCue'
 import { levelCurve, mulberry32 } from '../curve'
+import { arcadeArt, drawPainted, paintedPlate } from '../paintedArt'
 import { brickDailyDate, gloomDailyBoard } from '../leaderboard'
 import { drawText, measureText } from '../font'
 import {
@@ -118,6 +119,28 @@ import type {
 } from '../gloomInvaders/weather'
 
 const GROUND_Y = H - 18
+
+/** Painted gameplay art (kr-arcade t-192); every draw falls back to the code-drawn art. */
+export const GLOOM_INVADERS_PAINTED = {
+  skySpring: arcadeArt('gloom-invaders', 'sky-spring'),
+  skyAutumn: arcadeArt('gloom-invaders', 'sky-autumn'),
+  skyWinter: arcadeArt('gloom-invaders', 'sky-winter'),
+  sunny: arcadeArt('gloom-invaders', 'sunny'),
+  cloudStorm: arcadeArt('gloom-invaders', 'cloud-storm'),
+  cloudRain: arcadeArt('gloom-invaders', 'cloud-rain'),
+  cloudDark: arcadeArt('gloom-invaders', 'cloud-dark'),
+  cloudHappy: arcadeArt('gloom-invaders', 'cloud-happy'),
+} as const
+const PAINTED = GLOOM_INVADERS_PAINTED
+/** The classic cloud rows (storm, rain, dark) in painted form. */
+const PAINTED_CLOUDS = [
+  PAINTED.cloudStorm,
+  PAINTED.cloudRain,
+  PAINTED.cloudDark,
+] as const
+/** Painted sprites carry a wide margin round the subject (the delivered clouds fill ~55% of the frame); their box is this much wider than the pixel art so the subject matches it. */
+const PAINTED_PAD = 1.8
+const SPRITE = { sprite: true, fit: 'contain' } as const
 const PLAYER_Y = H - 34
 const PLAYER_HALF = 8
 const PLAYER_SPEED = 2
@@ -3663,15 +3686,42 @@ class GloomInvaders implements ArcadeGameInstance {
     stage: number,
     season: number,
   ) {
-    cachedLayer(g, `gloom-invaders-sky-${stage}-${season}`, W, H, (k) => {
-      bandedGradient(k, 0, 0, W, GROUND_Y, sky.bands, 6)
-      glow(k, W / 2, GROUND_Y - 30, 170, RAMPS.pink[2], 0.12 + 0.18 * sky.t)
-      if (stage > 0) {
-        const sunY = GROUND_Y - 44 - sky.t * 96
-        glow(k, W / 2 + 40, sunY, 60, RAMPS.gold[3], 0.5)
-        shadedOrb(k, W / 2 + 40, sunY, 16, RAMPS.gold, { outline: null })
-      }
-    })
+    const plate =
+      season === 2
+        ? PAINTED.skyAutumn
+        : season === 3
+          ? PAINTED.skyWinter
+          : PAINTED.skySpring
+    const look = paintedPlate(plate) ? 'painted' : 'drawn'
+    cachedLayer(
+      g,
+      `gloom-invaders-sky-${stage}-${season}-${look}`,
+      W,
+      H,
+      (k) => {
+        const painted = drawPainted(
+          k,
+          plate,
+          0,
+          0,
+          W,
+          GROUND_Y,
+          () => bandedGradient(k, 0, 0, W, GROUND_Y, sky.bands, 6),
+          { fit: 'cover' },
+        )
+        // The painted sky still dawns: night lifts off it as the front is cheered away.
+        if (painted) {
+          k.fillStyle = rgba(sky.bands[0]!, 0.55 * (1 - sky.t))
+          k.fillRect(0, 0, W, GROUND_Y)
+        }
+        glow(k, W / 2, GROUND_Y - 30, 170, RAMPS.pink[2], 0.12 + 0.18 * sky.t)
+        if (stage > 0) {
+          const sunY = GROUND_Y - 44 - sky.t * 96
+          glow(k, W / 2 + 40, sunY, 60, RAMPS.gold[3], 0.5)
+          shadedOrb(k, W / 2 + 40, sunY, 16, RAMPS.gold, { outline: null })
+        }
+      },
+    )
     // Stars fade as the sky brightens; the bright ones flare into crosses.
     const fade = 1 - sky.t * 0.85
     this.stars.forEach((s, i) => {
@@ -4018,7 +4068,19 @@ class GloomInvaders implements ArcadeGameInstance {
     const classic = CLASSIC_KIND[cloud.kind]
     if (classic !== undefined) {
       const sprite = GLOOM_SPRITES[classic]![this.frame]!
-      drawSprite(g, sprite, x - 1, y - 1, { anchor: 'topleft' })
+      const bw = sprite.width * PAINTED_PAD
+      const bh = sprite.height * PAINTED_PAD
+      // The painted cloud bobs a pixel on each march step.
+      drawPainted(
+        g,
+        PAINTED_CLOUDS[classic]!,
+        x - 1 + (sprite.width - bw) / 2,
+        y - 1 + (sprite.height - bh) / 2 - this.frame,
+        bw,
+        bh,
+        () => drawSprite(g, sprite, x - 1, y - 1, { anchor: 'topleft' }),
+        SPRITE,
+      )
       // The storm cloud's lightning lights up the sky on alternate steps.
       if (classic === 0 && this.frame)
         glow(g, x + 9, y + 14, 8, RAMPS.gold[3], 0.55)
@@ -4068,7 +4130,22 @@ class GloomInvaders implements ArcadeGameInstance {
   private renderHappy(g: CanvasRenderingContext2D, h: Happy) {
     const alpha = Math.min(1, h.life / 30)
     glow(g, h.x + 9, h.y + 6, 14, RAMPS.gold[3], 0.25 * alpha)
-    drawSprite(g, HAPPY_SPRITE, h.x - 1, h.y - 1, { anchor: 'topleft', alpha })
+    const bw = HAPPY_SPRITE.width * PAINTED_PAD
+    const bh = HAPPY_SPRITE.height * PAINTED_PAD
+    drawPainted(
+      g,
+      PAINTED.cloudHappy,
+      h.x - 1 + (HAPPY_SPRITE.width - bw) / 2,
+      h.y - 1 + (HAPPY_SPRITE.height - bh) / 2,
+      bw,
+      bh,
+      () =>
+        drawSprite(g, HAPPY_SPRITE, h.x - 1, h.y - 1, {
+          anchor: 'topleft',
+          alpha,
+        }),
+      { ...SPRITE, alpha },
+    )
     // Gentle rain for the garden.
     g.globalAlpha = alpha
     for (let i = 0; i < 3; i++) {
@@ -4256,10 +4333,24 @@ class GloomInvaders implements ArcadeGameInstance {
     dropShadow(g, x, y + 10, 9, 2, 0.4)
     // Treads roll as Sunny drives.
     const tread = Math.floor(x / 3) % 2
-    drawSprite(g, SUNNY_SPRITES[tread]!, x - 9, y - 4, { anchor: 'topleft' })
-    // The sun dish on top, glowing, with its rays turning.
+    // The sun dish glows behind the painted rover; the drawn one carries its own orb.
     glow(g, x, y - 7, 16, RAMPS.gold[3], 0.45 + 0.1 * Math.sin(this.tick / 8))
-    shadedOrb(g, x, y - 7, 4, RAMPS.gold)
+    const size = 26
+    drawPainted(
+      g,
+      PAINTED.sunny,
+      x - size / 2,
+      y + 8 - size,
+      size,
+      size,
+      () => {
+        drawSprite(g, SUNNY_SPRITES[tread]!, x - 9, y - 4, {
+          anchor: 'topleft',
+        })
+        shadedOrb(g, x, y - 7, 4, RAMPS.gold)
+      },
+      SPRITE,
+    )
     for (let i = 0; i < 6; i++) {
       const a = this.tick / 20 + (i * Math.PI) / 3
       const rx = Math.round(x + Math.cos(a) * 8)

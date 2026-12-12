@@ -20,6 +20,7 @@ import {
   starField,
 } from '../snes'
 import type { PixelSprite, Ramp } from '../snes'
+import { drawPainted } from '../paintedArt'
 import { MAZE_COLS, MAZE_ROWS } from './mazes'
 import type { Maze, Tile } from './mazes'
 import type { GremlinKind } from './roster'
@@ -977,6 +978,7 @@ export function paintBoard(
   k: CanvasRenderingContext2D,
   theme: WallTheme,
   maze: Maze,
+  floorArt: string | null = null,
 ) {
   const { ramp, neon } = theme
   // Gates are floor here: shut ones are drawn over the board as they swing (drawGate).
@@ -987,7 +989,24 @@ export function paintBoard(
   const isTrace = (x: number, y: number) => TRACE.has(maze.rows[y]?.[x] ?? '#')
   const mazeBottom = TOP + ROWS * TILE
   const floorBands = theme.floor ?? FLOOR_BANDS
-  bandedGradient(k, 0, TOP, W, ROWS * TILE, floorBands, 2)
+  // The painted floor plate (kr-arcade t-192), dimmed so the walls and sparks lead.
+  const painted =
+    floorArt !== null &&
+    drawPainted(
+      k,
+      floorArt,
+      0,
+      TOP,
+      W,
+      ROWS * TILE,
+      () => bandedGradient(k, 0, TOP, W, ROWS * TILE, floorBands, 2),
+      { fit: 'cover' },
+    )
+  if (painted) {
+    k.fillStyle = rgba(RAMPS.night[0], 0.4)
+    k.fillRect(0, TOP, W, ROWS * TILE)
+  } else if (floorArt === null)
+    bandedGradient(k, 0, TOP, W, ROWS * TILE, floorBands, 2)
   bandedGradient(k, 0, 0, W, TOP, [RAMPS.night[2], RAMPS.night[0]], 2)
   bandedGradient(
     k,

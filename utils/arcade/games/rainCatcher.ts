@@ -83,6 +83,8 @@ import {
   vignette,
 } from '../snes'
 import type { Ramp } from '../snes'
+import { arcadeArt, drawPainted, drawSpriteOrPainted } from '../paintedArt'
+
 import type {
   ArcadeGameInstance,
   ArcadeGameModule,
@@ -355,6 +357,24 @@ function sphereRows(
     rows.push(row)
   }
   return rows
+}
+
+/**
+ * Painted art (conductor kr-arcade t-192, CABINET-PAINTED-B.yaml): three garden skies and the
+ * hail, bolt sprite, goose, launcher pot and seedling bed. Each draws where its code-drawn
+ * version would, which stays as the fallback (headless, loading, or missing).
+ */
+const PAINTED = {
+  hail: arcadeArt('rain-catcher', 'hail'),
+  goose: arcadeArt('rain-catcher', 'goose'),
+  launcher: arcadeArt('rain-catcher', 'launcher'),
+  bed: arcadeArt('rain-catcher', 'bed'),
+  bolt: arcadeArt('rain-catcher', 'sprite'),
+} as const
+const PAINTED_SKIES: Readonly<Record<string, string>> = {
+  'Orchard Hills': arcadeArt('rain-catcher', 'sky-orchard'),
+  'Terrace Paddies': arcadeArt('rain-catcher', 'sky-paddies'),
+  'Desert Oasis': arcadeArt('rain-catcher', 'sky-oasis'),
 }
 
 /** Hailstones: an icy ball, with a frost glint that winks as it tumbles. */
@@ -2483,24 +2503,30 @@ class RainCatcher implements ArcadeGameInstance {
   private renderSky(g: CanvasRenderingContext2D) {
     // The banded dusk, the rosy horizon and the moon: painted once.
     const garden = this.forecast.garden
-    cachedLayer(g, 'rain-catcher-sky-' + garden, W, H, (k) => {
-      bandedGradient(
-        k,
-        0,
-        0,
-        W,
-        GROUND,
-        LATE_GARDEN_SKIES[garden] ?? SKY_BANDS,
-        6,
-      )
-      glow(k, W / 2, GROUND - 16, 170, RAMPS.pink[2], 0.2)
-      glow(k, 262, 58, 30, RAMPS.cream[3], 0.35)
-      shadedOrb(k, 262, 58, 9, RAMPS.cream, { outline: null, glint: false })
-      k.fillStyle = RAMPS.cream[2]
-      k.fillRect(264, 60, 2, 2)
-      k.fillRect(259, 56, 1, 1)
-      k.fillRect(266, 54, 1, 1)
-    })
+    const paintSky = () =>
+      cachedLayer(g, 'rain-catcher-sky-' + garden, W, H, (k) => {
+        bandedGradient(
+          k,
+          0,
+          0,
+          W,
+          GROUND,
+          LATE_GARDEN_SKIES[garden] ?? SKY_BANDS,
+          6,
+        )
+        glow(k, W / 2, GROUND - 16, 170, RAMPS.pink[2], 0.2)
+        glow(k, 262, 58, 30, RAMPS.cream[3], 0.35)
+        shadedOrb(k, 262, 58, 9, RAMPS.cream, { outline: null, glint: false })
+        k.fillStyle = RAMPS.cream[2]
+        k.fillRect(264, 60, 2, 2)
+        k.fillRect(259, 56, 1, 1)
+        k.fillRect(266, 54, 1, 1)
+      })
+    // A painted garden sky replaces the banded dusk, the stars and the hills.
+    const plate = PAINTED_SKIES[garden]
+    const painted = plate
+      ? drawPainted(g, plate, 0, 0, W, GROUND, paintSky, { fit: 'cover' })
+      : (paintSky(), false)
     const skyTints = [
       RAMPS.pink[2],
       RAMPS.sky[2],
@@ -2511,7 +2537,7 @@ class RainCatcher implements ArcadeGameInstance {
     ]
     g.fillStyle = rgba(skyTints[this.forecast.skyBand]!, 0.13)
     g.fillRect(0, 0, W, GROUND)
-    drawStars(g, STARS, this.tick, RAMPS.purple)
+    if (!painted) drawStars(g, STARS, this.tick, RAMPS.purple)
     if (garden === 'Aurora Greenhouse' || garden === 'Rainbow Garden') {
       for (let i = 0; i < 4; i++) {
         g.strokeStyle = rgba(i % 2 ? RAMPS.pink[3] : RAMPS.teal[3], 0.4)
@@ -2562,6 +2588,7 @@ class RainCatcher implements ArcadeGameInstance {
       }
     }
     // Hills behind the garden, the far ones drifting slower.
+    if (painted) return
     drawRidge(g, FAR_HILLS, {
       base: GROUND - 22,
       bottom: GROUND,
@@ -2695,13 +2722,16 @@ class RainCatcher implements ArcadeGameInstance {
     const health = this.beds[i]!
     // A raised planter of lit boards with dark soil on top.
     dropShadow(g, x + 2, GROUND + 3, 13, 2, 0.4)
-    bevel(g, x - 11, GROUND - 4, 22, 6, RAMPS.earth, { depth: 1 })
-    g.fillStyle = RAMPS.earth[0]
-    g.fillRect(x - 10, GROUND - 4, 20, 2)
-    g.fillStyle = RAMPS.earth[1]
-    g.fillRect(x - 10, GROUND - 1, 20, 1)
-    g.fillRect(x - 6, GROUND - 3, 1, 1)
-    g.fillRect(x + 4, GROUND - 3, 1, 1)
+    const planter = () => {
+      bevel(g, x - 11, GROUND - 4, 22, 6, RAMPS.earth, { depth: 1 })
+      g.fillStyle = RAMPS.earth[0]
+      g.fillRect(x - 10, GROUND - 4, 20, 2)
+      g.fillStyle = RAMPS.earth[1]
+      g.fillRect(x - 10, GROUND - 1, 20, 1)
+      g.fillRect(x - 6, GROUND - 3, 1, 1)
+      g.fillRect(x + 4, GROUND - 3, 1, 1)
+    }
+    if (health < BED_HEALTH) planter()
     if (health === 0) {
       // Wilted: flattened grey stalks in a puddle.
       g.fillStyle = rgba(RAMPS.water[2], 0.8)
@@ -2719,11 +2749,25 @@ class RainCatcher implements ArcadeGameInstance {
       return
     }
     // Seedlings sway (each bed on its own beat); drooping ones bow and go pale.
-    const sprite =
-      health < BED_HEALTH
-        ? DROOP_SPRITE
-        : BED_SPRITES[(Math.floor(this.tick / 24) + i) % 2]!
-    drawSprite(g, sprite, x, GROUND - 2, { anchor: 'feet' })
+    if (health < BED_HEALTH)
+      drawSprite(g, DROOP_SPRITE, x, GROUND - 2, { anchor: 'feet' })
+    else {
+      // A healthy bed: the painted planter of seedlings, or the boards and the swaying sprite.
+      const sprite = BED_SPRITES[(Math.floor(this.tick / 24) + i) % 2]!
+      drawPainted(
+        g,
+        PAINTED.bed,
+        x - 14,
+        GROUND - 16,
+        28,
+        18,
+        () => {
+          planter()
+          drawSprite(g, sprite, x, GROUND - 2, { anchor: 'feet' })
+        },
+        { sprite: true, fit: 'contain' },
+      )
+    }
     if (health >= 3) {
       for (let petal = -1; petal <= 1; petal++) {
         const px = x + petal * 6
@@ -2770,9 +2814,11 @@ class RainCatcher implements ArcadeGameInstance {
       glow(g, tx, ty, 7, RAMPS.gold[3], 0.35)
       shadedOrb(g, tx, ty, 2, RAINBOW_RAMPS[this.colours[i]!]!)
     }
-    drawSprite(g, soaked ? SOAKED_SPRITE : LAUNCHER_SPRITE, x, GROUND + 1, {
-      anchor: 'feet',
-    })
+    if (soaked) drawSprite(g, SOAKED_SPRITE, x, GROUND + 1, { anchor: 'feet' })
+    else
+      drawSpriteOrPainted(g, PAINTED.launcher, LAUNCHER_SPRITE, x, GROUND + 1, {
+        anchor: 'feet',
+      })
     // Umbrellas left, in a recessed tray in the soil.
     g.fillStyle = INK
     g.fillRect(x - 11, GROUND + 2, 22, 11)
@@ -2827,9 +2873,16 @@ class RainCatcher implements ArcadeGameInstance {
       g.fillRect(Math.round(cx - 3 + d * 3), Math.round(cy + 3 + fall), 1, 2)
     }
     drawCloud(g, cx, cy, 3.5, STORM)
-    drawSprite(g, GOOSE_SPRITES[flap]!, goose.x, goose.y - 1, {
-      flipX: dir < 0,
-    })
+    drawSpriteOrPainted(
+      g,
+      PAINTED.goose,
+      GOOSE_SPRITES[flap]!,
+      goose.x,
+      goose.y - 1,
+      {
+        flipX: dir < 0,
+      },
+    )
   }
 
   private renderHail(g: CanvasRenderingContext2D, h: Hail, i: number) {
@@ -2857,7 +2910,9 @@ class RainCatcher implements ArcadeGameInstance {
     const frame = (Math.floor(this.tick / 5) + i) % 2
     if (h.sprite) {
       glow(g, h.x, h.y, 12, RAMPS.gold[2], 0.4)
-      drawSprite(g, BOLT_SPRITES[frame]!, h.x, h.y, { flipX: h.vx < 0 })
+      drawSpriteOrPainted(g, PAINTED.bolt, BOLT_SPRITES[frame]!, h.x, h.y, {
+        flipX: h.vx < 0,
+      })
       return
     }
     if (h.kind === 'rain') {
@@ -2928,7 +2983,7 @@ class RainCatcher implements ArcadeGameInstance {
       })
       return
     }
-    drawSprite(g, HAIL_SPRITES[frame]!, h.x, h.y)
+    drawSpriteOrPainted(g, PAINTED.hail, HAIL_SPRITES[frame]!, h.x, h.y, {})
   }
 
   private renderShot(g: CanvasRenderingContext2D, s: Shot) {

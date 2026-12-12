@@ -27,6 +27,13 @@ import { dailyQuiltPlan, quiltMedals, QUILT_MEDALS } from './quiltQuestModes'
 import { brickDailyDate, quiltDailyBoard } from '../leaderboard'
 import { drawText, measureText } from '../font'
 import {
+  arcadeArt,
+  drawPainted,
+  drawPaintedInBox,
+  drawPaintedSprite,
+} from '../paintedArt'
+
+import {
   INK,
   RAMPS,
   type Ramp,
@@ -451,6 +458,29 @@ const BUTTON_LOOK: Readonly<Record<PowerUpKind, { ramp: Ramp; mark: string }>> =
     pause: { ramp: RAMPS.teal, mark: 'P' },
     magnet: { ramp: RAMPS.ember, mark: 'M' },
   }
+
+/**
+ * Painted gameplay art (conductor kr-arcade t-192, ledger CABINET-PAINTED-A.yaml): a blank cloth
+ * plate per cloth colour, the needle-bot, the tangle, and a picture of each power-up button's
+ * notion. The code-drawn art stays as the fallback; the frame, sewn patches and threads stay
+ * code-drawn.
+ */
+export const PAINTED_ART = {
+  cloths: [
+    arcadeArt('quilt-quest', 'cloth-midnight'),
+    arcadeArt('quilt-quest', 'cloth-sky'),
+    arcadeArt('quilt-quest', 'cloth-teal'),
+  ],
+  needle: arcadeArt('quilt-quest', 'needle-bot'),
+  tangle: arcadeArt('quilt-quest', 'tangle'),
+  powers: {
+    thimble: arcadeArt('quilt-quest', 'thimble'),
+    treadle: arcadeArt('quilt-quest', 'treadle'),
+    spool: arcadeArt('quilt-quest', 'spool'),
+    pause: arcadeArt('quilt-quest', 'pin'),
+    magnet: arcadeArt('quilt-quest', 'magnet'),
+  } satisfies Record<PowerUpKind, string>,
+} as const
 
 /** A canvas for state that changes now and then (null headless, where callers paint direct). */
 function makeCanvas(w: number, h: number): HTMLCanvasElement | null {
@@ -3016,12 +3046,20 @@ class QuiltQuest implements ArcadeGameInstance {
       const pulse = Math.sin((this.tick + b.c * 7) / 9)
       glow(g, x, y, 9 + pulse * 2, look.ramp[3], 0.35)
       dropShadow(g, x + 1, y + 5, 4, 1.5, 0.4)
-      shadedOrb(g, x, y, 5, look.ramp, { glint: false })
-      drawText(g, look.mark, x, y - 3, {
-        align: 'center',
-        color: look.ramp[4],
-        outline: INK,
+      const pictured = drawPaintedInBox(g, PAINTED_ART.powers[b.kind], {
+        x: x - 7,
+        y: y - 7,
+        w: 14,
+        h: 14,
       })
+      if (!pictured) {
+        shadedOrb(g, x, y, 5, look.ramp, { glint: false })
+        drawText(g, look.mark, x, y - 3, {
+          align: 'center',
+          color: look.ramp[4],
+          outline: INK,
+        })
+      }
       if ((this.tick + b.r * 11) % 90 < 8) {
         g.fillStyle = '#ffffff'
         g.fillRect(x - 4, y - 5, 1, 1)
@@ -3182,8 +3220,8 @@ class QuiltQuest implements ArcadeGameInstance {
    * with a fine weave, and the quilting blocks marked out in dashed chalk.
    */
   private renderBackdrop(g: CanvasRenderingContext2D, theme: number) {
-    cachedLayer(g, `quilt-quest-cloth-${theme}`, W, H, (k) => {
-      const cloth = CLOTHS[theme]!
+    // The quilting frame (the same for every cloth): a banded backdrop and bevelled wood.
+    cachedLayer(g, 'quilt-quest-frame', W, H, (k) => {
       bandedGradient(
         k,
         0,
@@ -3217,6 +3255,25 @@ class QuiltQuest implements ArcadeGameInstance {
         shadedOrb(k, tx, ty, 1.6, RAMPS.gold, { outline: null })
       k.fillStyle = INK
       k.fillRect(OX - 1, OY - 1, FIELD_W + 2, FIELD_H + 2)
+    })
+    const plate = PAINTED_ART.cloths[theme % PAINTED_ART.cloths.length]!
+    drawPainted(
+      g,
+      plate,
+      OX,
+      OY,
+      FIELD_W,
+      FIELD_H,
+      () => this.paintCloth(g, theme),
+      { fit: 'cover' },
+    )
+    this.paintChalk(g)
+  }
+
+  /** The blank cloth, code-drawn: HDMA-style bands with a fine weave. */
+  private paintCloth(g: CanvasRenderingContext2D, theme: number) {
+    cachedLayer(g, `quilt-quest-weave-${theme}`, W, H, (k) => {
+      const cloth = CLOTHS[theme]!
       bandedGradient(k, OX, OY, FIELD_W, FIELD_H, cloth.bands, 4)
       // The weave: faint threads both ways.
       k.fillStyle = rgba(cloth.weave, 0.07)
@@ -3224,7 +3281,12 @@ class QuiltQuest implements ArcadeGameInstance {
       k.fillStyle = rgba(INK, 0.12)
       for (let x = OX + 1; x < OX + FIELD_W; x += 2)
         k.fillRect(x, OY, 1, FIELD_H)
-      // Chalk marks where the quilting blocks will be sewn.
+    })
+  }
+
+  /** Chalk marks where the quilting blocks will be sewn, over painted or code-drawn cloth. */
+  private paintChalk(g: CanvasRenderingContext2D) {
+    cachedLayer(g, 'quilt-quest-chalk', W, H, (k) => {
       k.fillStyle = rgba(RAMPS.cream[3], 0.18)
       const span = BLOCK * CELL
       for (let x = OX + span; x < OX + FIELD_W; x += span)
@@ -3613,7 +3675,9 @@ class QuiltQuest implements ArcadeGameInstance {
     glow(g, x, y, 14, ramp[3], 0.3)
     const roll = Math.floor(this.tick / 5) % frames.length
     const bob = Math.round(Math.sin(this.tick / 6 + n * 2))
-    drawSprite(g, frames[roll]!, x, y + bob, { flipX: t.vx < 0 })
+    drawPaintedSprite(g, PAINTED_ART.tangle, frames[roll]!, x, y + bob, {
+      flipX: t.vx < 0,
+    })
   }
 
   private renderSpark(g: CanvasRenderingContext2D, s: Spark) {
@@ -3643,7 +3707,7 @@ class QuiltQuest implements ArcadeGameInstance {
       glow(g, x, y, 13, this.slow ? RAMPS.pink[3] : RAMPS.gold[3], 0.45)
     if (this.treadle > 0) glow(g, x, y, 10, RAMPS.gold[4], 0.3)
     dropShadow(g, x + 2, y + 8, 4, 1.5, 0.4)
-    drawSprite(g, frames[blink]!, x, y + bob)
+    drawPaintedSprite(g, PAINTED_ART.needle, frames[blink]!, x, y + bob)
     if (this.coop)
       drawText(g, this.partnerActive ? '2' : '1', x, y - 15, {
         align: 'center',
@@ -3751,7 +3815,16 @@ class QuiltQuest implements ArcadeGameInstance {
       },
     )
     for (let i = 0; !this.war && i < Math.min(this.lives - 1, 4); i++)
-      drawSprite(g, SPARE_NEEDLE, W - 14 - i * 7, 14, { anchor: 'topleft' })
+      drawPaintedSprite(
+        g,
+        PAINTED_ART.needle,
+        SPARE_NEEDLE,
+        W - 14 - i * 7,
+        14,
+        {
+          anchor: 'topleft',
+        },
+      )
     this.renderStatus(g)
     if (this.banner) {
       const { text, sub, sub2 } = this.banner

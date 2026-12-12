@@ -16,6 +16,8 @@
 
 import { levelCurve } from '../curve'
 import { drawText } from '../font'
+import { arcadeArt, drawPainted, drawPaintedSprite } from '../paintedArt'
+
 import {
   INK,
   RAMPS,
@@ -24,7 +26,6 @@ import {
   bandedGradient,
   bevel,
   cachedLayer,
-  drawSprite,
   dropShadow,
   gauge,
   glow,
@@ -453,6 +454,19 @@ function drawCrate(
   }
 }
 
+/**
+ * Painted gameplay art (conductor kr-arcade t-192, ledger CABINET-PAINTED-A.yaml): one warehouse
+ * plate per bay look in turn, and Stacker. The code-drawn art stays as the fallback.
+ */
+export const PAINTED_ART = {
+  bays: [
+    arcadeArt('crate-stack-shuffle', 'bay-night'),
+    arcadeArt('crate-stack-shuffle', 'bay-dock'),
+    arcadeArt('crate-stack-shuffle', 'bay-freight'),
+  ],
+  stacker: arcadeArt('crate-stack-shuffle', 'stacker'),
+} as const
+
 // --- the cabinet --------------------------------------------------------------------------------
 
 type Floater = { x: number; y: number; text: string; life: number }
@@ -719,6 +733,17 @@ class CrateStackShuffle implements ArcadeGameInstance {
   private renderBackdrop(g: CanvasRenderingContext2D) {
     const bay = warehouseFor(this.level)
     const look = WAREHOUSES[bay]!
+    const plate = PAINTED_ART.bays[bay % PAINTED_ART.bays.length]!
+    drawPainted(g, plate, 0, 0, W, H, () => this.paintBackdrop(g, bay, look), {
+      fit: 'cover',
+    })
+  }
+
+  private paintBackdrop(
+    g: CanvasRenderingContext2D,
+    bay: number,
+    look: Warehouse,
+  ) {
     cachedLayer(g, `crate-stack-shuffle-bg-${bay}`, W, H, (layer) => {
       bandedGradient(layer, 0, 0, W, H, look.sky, 6)
       // Warehouse shelving silhouettes.
@@ -876,10 +901,14 @@ class CrateStackShuffle implements ArcadeGameInstance {
     )
     const bob = Math.floor(this.tick / 20) % 2
     dropShadow(g, px + 48, 262, 12, 3)
-    drawSprite(g, bob ? STACKER_B : STACKER_A, px + 48, 262, {
-      anchor: 'feet',
-      scale: 2,
-    })
+    drawPaintedSprite(
+      g,
+      PAINTED_ART.stacker,
+      bob ? STACKER_B : STACKER_A,
+      px + 48,
+      262,
+      { anchor: 'feet', scale: 2 },
+    )
     const tag = this.piece?.sticky ? 'TAPED' : this.piece?.heavy ? 'HEAVY' : ''
     if (tag) {
       drawText(g, tag, px + 48, 270, {

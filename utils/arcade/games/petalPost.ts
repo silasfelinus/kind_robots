@@ -17,6 +17,7 @@
 // Up rides faster, down slower, left/right steer, A/B toss left/right.
 
 import { levelCurve } from '../curve'
+import { arcadeArt, drawPainted } from '../paintedArt'
 import { PETAL_MUSIC, PETAL_FINALE, PETAL_ENDING } from './petalPostMusic'
 import { SundayEvent } from './petalPostSunday'
 import {
@@ -90,6 +91,35 @@ const W = 256
 const H = 240
 const HUD_H = 24
 const BOT_Y = 190
+
+/** Painted gameplay art (kr-arcade t-192); every draw falls back to the code-drawn art. */
+export const PETAL_POST_PAINTED = {
+  bot: arcadeArt('petal-post', 'bot'),
+  cat: arcadeArt('petal-post', 'cat'),
+  bin: arcadeArt('petal-post', 'bin'),
+  car: arcadeArt('petal-post', 'car'),
+  puppy: arcadeArt('petal-post', 'puppy'),
+  bundle: arcadeArt('petal-post', 'bundle'),
+  mailbox: arcadeArt('petal-post', 'mailbox'),
+} as const
+const PAINTED = PETAL_POST_PAINTED
+const SPRITE = { sprite: true, fit: 'contain' } as const
+
+/** A painted sprite standing on (x, feet), `size` across, or the fallback. */
+function paintedOn(
+  g: CanvasRenderingContext2D,
+  src: string,
+  x: number,
+  feet: number,
+  size: number,
+  fallback: () => void,
+  flipX = false,
+) {
+  return drawPainted(g, src, x - size / 2, feet - size, size, size, fallback, {
+    ...SPRITE,
+    flipX,
+  })
+}
 const SIDEWALK = 80
 const STREET_L = 96
 const STREET_R = 160
@@ -2692,7 +2722,9 @@ class PetalPost implements ArcadeGameInstance {
         RAMPS.gold[3],
         0.3 + 0.12 * Math.sin(this.tick / 7),
       )
-      drawSprite(g, BUNDLE_SPRITE, b.x, sy - 1 + bob)
+      paintedOn(g, PAINTED.bundle, b.x, sy + 7 + bob, 18, () =>
+        drawSprite(g, BUNDLE_SPRITE, b.x, sy - 1 + bob),
+      )
     }
     for (const hz of this.hazards)
       if (hz.kind === 'sprinkler') this.renderHazard(g, hz, cam)
@@ -3356,13 +3388,17 @@ class PetalPost implements ArcadeGameInstance {
         0.3 + 0.18 * Math.sin(this.tick / 6),
       )
     dropShadow(g, mx + 1, my + 8, 4, 1.2, 0.35)
-    drawSprite(
-      g,
-      !sub ? MAILBOX_GREY : h.delivered ? MAILBOX_DELIVERED : MAILBOX_WAITING,
-      mx,
-      my + 9,
-      { anchor: 'feet' },
-    )
+    const mailbox = () =>
+      drawSprite(
+        g,
+        !sub ? MAILBOX_GREY : h.delivered ? MAILBOX_DELIVERED : MAILBOX_WAITING,
+        mx,
+        my + 9,
+        { anchor: 'feet' },
+      )
+    // Only subscribers get the painted mailbox; a grey box marks a house to skip.
+    if (sub) paintedOn(g, PAINTED.mailbox, mx, my + 10, 22, mailbox)
+    else mailbox()
   }
 
   private renderTarget(g: CanvasRenderingContext2D, t: Target, cam: number) {
@@ -3488,13 +3524,32 @@ class PetalPost implements ArcadeGameInstance {
       g.fillRect(hz.x + 3, sy + 6, 4, 3)
     } else if (hz.kind === 'cat') {
       dropShadow(g, hz.x, sy + 7, 7, 1.5)
-      drawSprite(g, CAT_FRAMES[frame]!, hz.x, sy - 1, { flipX: hz.vx < 0 })
+      paintedOn(
+        g,
+        PAINTED.cat,
+        hz.x,
+        sy + 8,
+        22,
+        () =>
+          drawSprite(g, CAT_FRAMES[frame]!, hz.x, sy - 1, { flipX: hz.vx < 0 }),
+        hz.vx < 0,
+      )
     } else if (hz.kind === 'bin') {
       dropShadow(g, hz.x + 1, sy + 7, 6, 1.5)
-      drawSprite(g, BIN_FRAMES[frame]!, hz.x, sy)
+      paintedOn(g, PAINTED.bin, hz.x, sy + 8, 22, () =>
+        drawSprite(g, BIN_FRAMES[frame]!, hz.x, sy),
+      )
     } else if (hz.kind === 'puppy') {
       dropShadow(g, hz.x, sy + 5, 7, 2)
-      drawPuppy(g, hz.x, sy, frame, this.tick)
+      paintedOn(
+        g,
+        PAINTED.puppy,
+        hz.x,
+        sy + 6 - frame * 2,
+        22,
+        () => drawPuppy(g, hz.x, sy, frame, this.tick),
+        Math.floor(this.tick / 40) % 2 === 1,
+      )
     } else if (hz.kind === 'kite') {
       g.strokeStyle = RAMPS.cream[3]
       g.lineWidth = 1
@@ -3520,7 +3575,9 @@ class PetalPost implements ArcadeGameInstance {
       g.fillRect(Math.round(hz.x) - 6, Math.round(sy) - 13, 18, 32)
       const sprite =
         CAR_SPRITES[Math.abs(Math.floor(hz.y)) % CAR_SPRITES.length]!
-      drawSprite(g, sprite, hz.x, sy)
+      paintedOn(g, PAINTED.car, hz.x + 3, sy + 19, 38, () =>
+        drawSprite(g, sprite, hz.x, sy),
+      )
     } else {
       const phase = (((this.tick + hz.y) % 180) + 180) % 180
       const on = Math.floor((this.tick + hz.y) / 90) % 2 === 0
@@ -3615,7 +3672,9 @@ class PetalPost implements ArcadeGameInstance {
         ? Math.sin((this.jump / this.jumpLength) * Math.PI) *
           (this.depot.wheels ? 28 : 20)
         : 0
-    drawSprite(g, BOT_FRAMES[frame]!, x, y - lift + (frame ? 0 : -1))
+    paintedOn(g, PAINTED.bot, x, y + 11 - lift + (frame ? 0 : -1), 28, () =>
+      drawSprite(g, BOT_FRAMES[frame]!, x, y - lift + (frame ? 0 : -1)),
+    )
     if (this.depot.paint) {
       g.fillStyle = this.depot.paint === 1 ? RAMPS.pink[3] : RAMPS.sky[3]
       g.fillRect(x - 4, Math.round(y - lift) - 5, 8, 3)

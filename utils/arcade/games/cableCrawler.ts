@@ -44,6 +44,17 @@ import {
   vignette,
 } from '../snes'
 import type { MusicLoop } from '../sound'
+import { drawPainted, paintedPlate } from '../paintedArt'
+import { drawPaintedBox, drawPaintedSprite, fittedSprite } from '../paintedFit'
+import {
+  PAINTED_BOARDS,
+  PAINTED_BYTE,
+  PAINTED_GLITCH_SPRITE,
+  PAINTED_PLUG,
+  PAINTED_SOCKET,
+  PAINTED_SPARKS,
+  PAINTED_STATIC_BUG,
+} from '../cableCrawler/painted'
 import type {
   ArcadeGameInstance,
   ArcadeGameModule,
@@ -498,6 +509,8 @@ class CableCrawler implements ArcadeGameInstance {
   /** This instance's board, painted once per set of walls onto one reused canvas. */
   private boardArt: {
     walls: readonly boolean[]
+    /** Whether the painted floor was under these walls when they were painted. */
+    floor: boolean
     canvas: HTMLCanvasElement | null
   } | null = null
   /** The attract pilot's last plan, kept until the plug moves on. */
@@ -3184,11 +3197,26 @@ class CableCrawler implements ArcadeGameInstance {
     g: CanvasRenderingContext2D,
     walls: readonly boolean[],
   ) {
-    if (!this.boardArt || this.boardArt.walls !== walls) {
+    // A painted floor (kr-arcade t-192) goes under the walls once its image has loaded; until then,
+    // and for components without one, the board keeps its banded floor and etched traces.
+    const floorSrc = PAINTED_BOARDS[this.component.id]
+    const floor = floorSrc ? paintedPlate(floorSrc) !== null : false
+    if (
+      !this.boardArt ||
+      this.boardArt.walls !== walls ||
+      this.boardArt.floor !== floor
+    ) {
       const canvas = this.boardArt?.canvas ?? boardCanvas()
       const board = canvas?.getContext('2d')
-      if (canvas && board) paintBoard(board, walls, this.component.look)
-      this.boardArt = { walls, canvas: board ? canvas : null }
+      if (canvas && board) {
+        const painted =
+          floor &&
+          drawPainted(board, floorSrc!, 0, 0, BOARD_W, BOARD_H, () => {}, {
+            fit: 'cover',
+          })
+        paintBoard(board, walls, this.component.look, painted)
+      }
+      this.boardArt = { walls, floor, canvas: board ? canvas : null }
     }
     if (this.boardArt.canvas) {
       g.save()
@@ -3583,7 +3611,9 @@ class CableCrawler implements ArcadeGameInstance {
       if (shuffling && Math.floor(this.tick / 4) % 2) continue
       if (s.charge === 0)
         glow(g, x, y, 9 + Math.sin(this.tick / 8) * 2, RAMPS.teal[3], 0.5)
-      drawSprite(g, SOCKET_SPRITE, x, y, { alpha: s.charge > 0 ? 0.6 : 1 })
+      drawPaintedSprite(g, PAINTED_SOCKET, SOCKET_SPRITE, x, y, {
+        alpha: s.charge > 0 ? 0.6 : 1,
+      })
       if (s.charge > 0) {
         // The recharge bar fills under the plate.
         const frac = 1 - s.charge / SOCKET_RECHARGE
@@ -3662,6 +3692,7 @@ class CableCrawler implements ArcadeGameInstance {
     sparks: ReadonlySet<number> = this.sparks,
   ) {
     const set = SPARK_SPRITES[this.component.look.spark]
+    const painted = PAINTED_SPARKS[this.component.look.spark]
     const stamp = glowStamp(this.component.look.accent[3], 3, 0.45)
     if (stamp) {
       g.save()
@@ -3672,7 +3703,9 @@ class CableCrawler implements ArcadeGameInstance {
     }
     for (const k of sparks) {
       const twinkle = (this.tick + k * 7) % 40 < 8
-      drawSprite(g, set[twinkle ? 1 : 0], px(k), py(k))
+      if (painted && !twinkle)
+        drawPaintedSprite(g, painted, set[0], px(k), py(k))
+      else drawSprite(g, set[twinkle ? 1 : 0], px(k), py(k))
     }
   }
 
@@ -3686,7 +3719,9 @@ class CableCrawler implements ArcadeGameInstance {
     g.fillStyle = rgba(INK, 0.45)
     g.fillRect(x - 3, y + 4, 6, 2)
     const frame = Math.floor(this.tick / 10) % 4 === 3 ? 1 : 0
-    drawSprite(g, BYTE_SPRITES[frame], x, y - 1 + bob)
+    // The painted byte keeps the pixel byte's edge-on frame for its spin.
+    if (frame === 1) drawSprite(g, BYTE_SPRITES[frame], x, y - 1 + bob)
+    else drawPaintedSprite(g, PAINTED_BYTE, BYTE_SPRITES[0], x, y - 1 + bob)
   }
 
   private renderGlitches(g: CanvasRenderingContext2D) {
@@ -3779,7 +3814,14 @@ class CableCrawler implements ArcadeGameInstance {
           g.fillRect(ax - TILE / 2, ay - 4 + ((this.tick >> 1) % 8), TILE, 1)
         }
         glow(g, x, y, 9, RAMPS.teal[3], 0.3)
-        drawSprite(g, SPRITE_SPRITES[(this.tick >> 3) % 2]!, x, y)
+        drawPaintedSprite(
+          g,
+          PAINTED_GLITCH_SPRITE,
+          SPRITE_SPRITES[(this.tick >> 3) % 2]!,
+          x,
+          y,
+          { flipX: (this.tick >> 3) % 2 === 1 },
+        )
       } else if (gl.kind === 'rival') {
         // A rival cable: an ember body that fades toward its tail, and a head with two eyes.
         gl.tail.forEach((k, i) => {
@@ -3837,7 +3879,9 @@ class CableCrawler implements ArcadeGameInstance {
               2,
             )
         }
-        drawSprite(g, BUG_SPRITES[frame]!, x, y, { flipX: gl.dx < 0 })
+        drawPaintedSprite(g, PAINTED_STATIC_BUG, BUG_SPRITES[frame]!, x, y, {
+          flipX: gl.dx < 0,
+        })
       }
     }
   }
@@ -4391,10 +4435,29 @@ class CableCrawler implements ArcadeGameInstance {
       surging ? RAMPS.gold[3] : RAMPS.teal[3],
       chomp ? 0.5 : 0.25,
     )
-    drawSprite(g, sprite, left, top, {
-      anchor: 'topleft',
-      flipX: facing === 'side' && d.dx < 0,
-    })
+    const art = PAINTED_PLUG[chomp]
+    if (fittedSprite(art)) {
+      // The painted plug points up; turn it to the crawl direction about the pixel plug's centre.
+      const upright = PLUG.up[chomp]
+      g.save()
+      g.translate(left + sprite.width / 2, top + sprite.height / 2)
+      g.rotate(Math.atan2(d.dx, -d.dy))
+      drawPaintedBox(
+        g,
+        art,
+        -upright.width / 2,
+        -upright.height / 2,
+        upright.width,
+        upright.height,
+        () => {},
+        { align: 'center', grow: 1.2 },
+      )
+      g.restore()
+    } else
+      drawSprite(g, sprite, left, top, {
+        anchor: 'topleft',
+        flipX: facing === 'side' && d.dx < 0,
+      })
   }
 
   private renderHud(g: CanvasRenderingContext2D) {

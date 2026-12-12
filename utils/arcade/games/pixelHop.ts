@@ -47,6 +47,8 @@ import {
   vignette,
 } from '../snes'
 import type { PixelSprite, Ramp } from '../snes'
+import { arcadeArt, drawPainted, drawSpriteOrPainted } from '../paintedArt'
+
 import type { MusicLoop } from '../sound'
 import type {
   ArcadeGameInstance,
@@ -603,6 +605,22 @@ const GUMBALL_SPRITES = Object.fromEntries(
   | 'smudge',
   [PixelSprite, PixelSprite]
 >
+
+/**
+ * Painted art (conductor kr-arcade t-192, CABINET-PAINTED-B.yaml): three planet skies, Pip (the
+ * first seat), Boing, the repaint gremlin, the red gumball and the hover disc. Each draws in its
+ * pixel sprite's box, which stays as the fallback (headless, loading, or missing).
+ */
+const PAINTED = {
+  pip: arcadeArt('pixel-hop', 'pip'),
+  boing: arcadeArt('pixel-hop', 'boing'),
+  gremlin: arcadeArt('pixel-hop', 'gremlin'),
+  gumball: arcadeArt('pixel-hop', 'gumball'),
+  disc: arcadeArt('pixel-hop', 'disc'),
+  skyCandy: arcadeArt('pixel-hop', 'sky-candy'),
+  skyGlacier: arcadeArt('pixel-hop', 'sky-glacier'),
+  skyClockwork: arcadeArt('pixel-hop', 'sky-clockwork'),
+} as const
 
 /** Pip: a round tangerine pixel-bot with a snorkel nose and big purple sneakers. */
 const PIP_RAMP: Ramp = ['#4a1606', '#9a3a0c', '#f07a1f', '#ffb15e', '#fff1d0']
@@ -3337,106 +3355,122 @@ class PixelHop implements ArcadeGameInstance {
     const s = this.scheme
     const sky = this.sky
     // Deep space in HDMA bands, tinted by the round, with nebula and the planet's own dressing.
-    cachedLayer(g, `pixel-hop-sky-${s.id}-${sky}`, W, H, (k) => {
-      bandedGradient(
-        k,
-        0,
-        0,
-        W,
-        H,
-        [
-          RAMPS.night[0],
-          RAMPS.night[1],
-          mix(RAMPS.night[2], s.left, 0.25),
-          mix(RAMPS.night[3], s.left, 0.45),
-        ],
-        6,
-      )
-      for (const n of NEBULA) {
-        k.fillStyle = rgba(mix(s.mid, RAMPS.night[3], 0.5), 0.07)
-        for (const grow of [1, 0.7, 0.4]) {
+    const paintSky = () =>
+      cachedLayer(g, `pixel-hop-sky-${s.id}-${sky}`, W, H, (k) => {
+        bandedGradient(
+          k,
+          0,
+          0,
+          W,
+          H,
+          [
+            RAMPS.night[0],
+            RAMPS.night[1],
+            mix(RAMPS.night[2], s.left, 0.25),
+            mix(RAMPS.night[3], s.left, 0.45),
+          ],
+          6,
+        )
+        for (const n of NEBULA) {
+          k.fillStyle = rgba(mix(s.mid, RAMPS.night[3], 0.5), 0.07)
+          for (const grow of [1, 0.7, 0.4]) {
+            k.beginPath()
+            k.ellipse(n.x, n.y, n.rx * grow, n.ry * grow, -0.25, 0, Math.PI * 2)
+            k.fill()
+          }
+        }
+        if (sky === 'comet') {
+          // A gumdrop comet streaking past, its tail candy-striped.
+          for (let i = 9; i >= 0; i--) {
+            const x = 30 + i * 9
+            const y = 72 - i * 4
+            k.fillStyle = rgba(i % 2 ? '#ffffff' : s.start, 0.55 - i * 0.045)
+            k.beginPath()
+            k.arc(x, y, 7 - i * 0.5, 0, Math.PI * 2)
+            k.fill()
+          }
+          shadedOrb(k, 30, 72, 8, rampOf(s.target), { outline: RAMPS.night[0] })
+          shadedOrb(k, 226, 64, 6, rampOf(s.mid), { outline: RAMPS.night[0] })
+        } else if (sky === 'glacier') {
+          // Aurora ribbons curve over a cratered blue moon.
+          shadedOrb(k, 225, 67, 22, RAMPS.sky, {
+            outline: RAMPS.night[0],
+          })
+          for (let i = 0; i < 6; i++) {
+            k.strokeStyle = rgba(i % 2 ? s.mid : s.target, 0.3)
+            k.lineWidth = 2 + (i % 3)
+            k.beginPath()
+            k.moveTo(0, 31 + i * 5)
+            k.bezierCurveTo(70, 12 + i * 7, 120, 82 - i * 4, W, 34 + i * 6)
+            k.stroke()
+          }
+          shadedOrb(k, 23, 72, 7, RAMPS.cream, {
+            outline: RAMPS.night[0],
+          })
+        } else if (sky === 'bubble' || sky === 'rainbow') {
+          for (let i = 0; i < 7; i++) {
+            const x = 22 + i * 35
+            const y = 52 + (i % 3) * 19
+            k.strokeStyle = rgba(i % 2 ? s.target : s.mid, 0.55)
+            k.lineWidth = 2
+            k.beginPath()
+            k.arc(x, y, 10 + (i % 3) * 5, 0, Math.PI * 2)
+            k.stroke()
+            glow(k, x, y, 20, i % 2 ? s.target : s.mid, 0.18)
+          }
+        } else if (sky === 'ring') {
+          // A big ringed world, its ring painted in circus stripes.
+          const ring = rampOf(s.target)
+          shadedOrb(k, 222, 70, 18, rampOf(s.start), {
+            outline: RAMPS.night[0],
+          })
+          k.lineWidth = 3
+          for (let i = 0; i < 12; i++) {
+            k.strokeStyle = i % 2 ? '#fff7ed' : ring[2]
+            k.beginPath()
+            const a0 = (i / 12) * Math.PI * 2
+            k.ellipse(222, 70, 34, 8, -0.25, a0, a0 + Math.PI / 6)
+            k.stroke()
+          }
+          shadedOrb(k, 26, 58, 7, RAMPS.steel, { outline: RAMPS.night[0] })
+        } else {
+          // A distant moon, upper left, and a ringed planet, upper right.
+          shadedOrb(k, 26, 66, 8, RAMPS.steel, { outline: RAMPS.night[0] })
+          k.fillStyle = rgba(RAMPS.night[0], 0.75)
           k.beginPath()
-          k.ellipse(n.x, n.y, n.rx * grow, n.ry * grow, -0.25, 0, Math.PI * 2)
+          k.arc(30, 63, 7, 0, Math.PI * 2)
           k.fill()
-        }
-      }
-      if (sky === 'comet') {
-        // A gumdrop comet streaking past, its tail candy-striped.
-        for (let i = 9; i >= 0; i--) {
-          const x = 30 + i * 9
-          const y = 72 - i * 4
-          k.fillStyle = rgba(i % 2 ? '#ffffff' : s.start, 0.55 - i * 0.045)
-          k.beginPath()
-          k.arc(x, y, 7 - i * 0.5, 0, Math.PI * 2)
-          k.fill()
-        }
-        shadedOrb(k, 30, 72, 8, rampOf(s.target), { outline: RAMPS.night[0] })
-        shadedOrb(k, 226, 64, 6, rampOf(s.mid), { outline: RAMPS.night[0] })
-      } else if (sky === 'glacier') {
-        // Aurora ribbons curve over a cratered blue moon.
-        shadedOrb(k, 225, 67, 22, RAMPS.sky, {
-          outline: RAMPS.night[0],
-        })
-        for (let i = 0; i < 6; i++) {
-          k.strokeStyle = rgba(i % 2 ? s.mid : s.target, 0.3)
-          k.lineWidth = 2 + (i % 3)
-          k.beginPath()
-          k.moveTo(0, 31 + i * 5)
-          k.bezierCurveTo(70, 12 + i * 7, 120, 82 - i * 4, W, 34 + i * 6)
-          k.stroke()
-        }
-        shadedOrb(k, 23, 72, 7, RAMPS.cream, {
-          outline: RAMPS.night[0],
-        })
-      } else if (sky === 'bubble' || sky === 'rainbow') {
-        for (let i = 0; i < 7; i++) {
-          const x = 22 + i * 35
-          const y = 52 + (i % 3) * 19
-          k.strokeStyle = rgba(i % 2 ? s.target : s.mid, 0.55)
+          const ring = rampOf(s.target)
           k.lineWidth = 2
+          k.strokeStyle = ring[1]
           k.beginPath()
-          k.arc(x, y, 10 + (i % 3) * 5, 0, Math.PI * 2)
+          k.ellipse(232, 62, 22, 5, -0.3, Math.PI, Math.PI * 2)
           k.stroke()
-          glow(k, x, y, 20, i % 2 ? s.target : s.mid, 0.18)
-        }
-      } else if (sky === 'ring') {
-        // A big ringed world, its ring painted in circus stripes.
-        const ring = rampOf(s.target)
-        shadedOrb(k, 222, 70, 18, rampOf(s.start), { outline: RAMPS.night[0] })
-        k.lineWidth = 3
-        for (let i = 0; i < 12; i++) {
-          k.strokeStyle = i % 2 ? '#fff7ed' : ring[2]
+          shadedOrb(k, 232, 62, 12, rampOf(s.start), {
+            outline: RAMPS.night[0],
+          })
+          k.strokeStyle = ring[3]
           k.beginPath()
-          const a0 = (i / 12) * Math.PI * 2
-          k.ellipse(222, 70, 34, 8, -0.25, a0, a0 + Math.PI / 6)
+          k.ellipse(232, 62, 22, 5, -0.3, 0, Math.PI)
           k.stroke()
         }
-        shadedOrb(k, 26, 58, 7, RAMPS.steel, { outline: RAMPS.night[0] })
-      } else {
-        // A distant moon, upper left, and a ringed planet, upper right.
-        shadedOrb(k, 26, 66, 8, RAMPS.steel, { outline: RAMPS.night[0] })
-        k.fillStyle = rgba(RAMPS.night[0], 0.75)
-        k.beginPath()
-        k.arc(30, 63, 7, 0, Math.PI * 2)
-        k.fill()
-        const ring = rampOf(s.target)
-        k.lineWidth = 2
-        k.strokeStyle = ring[1]
-        k.beginPath()
-        k.ellipse(232, 62, 22, 5, -0.3, Math.PI, Math.PI * 2)
-        k.stroke()
-        shadedOrb(k, 232, 62, 12, rampOf(s.start), {
-          outline: RAMPS.night[0],
-        })
-        k.strokeStyle = ring[3]
-        k.beginPath()
-        k.ellipse(232, 62, 22, 5, -0.3, 0, Math.PI)
-        k.stroke()
-      }
-      // The board's own light on the space behind it.
-      glow(k, APEX_X, 130, 120, s.target, 0.12)
-    })
-    drawStars(g, SKY_STARS, this.tick, RAMPS.purple)
+        // The board's own light on the space behind it.
+        glow(k, APEX_X, 130, 120, s.target, 0.12)
+      })
+    // A painted planet sky (Candy Comet, Glacier Moon, Clockwork Planet) replaces the bands,
+    // the planet dressing and the fixed stars; the drifting dust and the crags still draw.
+    const plate =
+      sky === 'comet'
+        ? PAINTED.skyCandy
+        : sky === 'glacier'
+          ? PAINTED.skyGlacier
+          : sky === 'ring' && PLANETS[this.planet]?.id === 'clockwork-planet'
+            ? PAINTED.skyClockwork
+            : null
+    const painted = plate
+      ? drawPainted(g, plate, 0, 0, W, H, paintSky, { fit: 'cover' })
+      : (paintSky(), false)
+    if (!painted) drawStars(g, SKY_STARS, this.tick, RAMPS.purple)
     // Space dust drifting past, nearer, so a touch faster and brighter.
     const drift = (this.tick * 0.2) % W
     g.save()
@@ -3614,7 +3648,14 @@ class PixelHop implements ArcadeGameInstance {
     // It hovers: a little bob over its own faint shadow.
     const bob = Math.round(Math.sin(this.tick / 9 + x) * 1)
     if (!lit) dropShadow(g, x, y + 7, 6, 1.5, 0.3)
-    drawSprite(g, DISC_SPRITES[frame]!, x, y + 1 + bob)
+    drawSpriteOrPainted(
+      g,
+      PAINTED.disc,
+      DISC_SPRITES[frame]!,
+      x,
+      y + 1 + bob,
+      {},
+    )
   }
 
   private renderRide(g: CanvasRenderingContext2D) {
@@ -3673,10 +3714,17 @@ class PixelHop implements ArcadeGameInstance {
     const sprites =
       this.activeSeat === 0 ? PIP_SPRITES : PEER_SPRITES[this.activeSeat - 1]!
     const sprite = sprites[face.back ? 1 : 0]![airborne ? 1 : 0]!
-    drawSprite(g, sprite, at.x + (face.left ? -2 : 2), at.y + 2, {
-      anchor: 'feet',
-      flipX: face.left,
-    })
+    const spot = { x: at.x + (face.left ? -2 : 2), y: at.y + 2 }
+    if (this.activeSeat === 0)
+      drawSpriteOrPainted(g, PAINTED.pip, sprite, spot.x, spot.y, {
+        anchor: 'feet',
+        flipX: face.left,
+      })
+    else
+      drawSprite(g, sprite, spot.x, spot.y, {
+        anchor: 'feet',
+        flipX: face.left,
+      })
     if (this.mode === 'war' || this.mode === 'coop') {
       drawText(g, `P${this.activeSeat + 1}`, at.x, at.y - 24, {
         align: 'center',
@@ -3746,20 +3794,33 @@ class PixelHop implements ArcadeGameInstance {
         )
       sprite = GUMBALL_SPRITES[e.kind][landing ? 1 : 0]
     }
-    drawSprite(g, sprite, x, y, {
-      anchor: 'feet',
-      flipX: face.left,
-      scale: e.kind === 'snowball' ? 1 + ((e.size ?? 1) - 1) * 0.2 : 1,
-    })
+    const painted =
+      e.kind === 'boing'
+        ? PAINTED.boing
+        : e.kind === 'gremlin'
+          ? PAINTED.gremlin
+          : e.kind === 'gumball'
+            ? PAINTED.gumball
+            : null
+    const drawFoe = (alpha?: number) =>
+      painted
+        ? drawSpriteOrPainted(g, painted, sprite, x, y, {
+            anchor: 'feet',
+            flipX: face.left,
+            alpha,
+          })
+        : drawSprite(g, sprite, x, y, {
+            anchor: 'feet',
+            flipX: face.left,
+            alpha,
+            scale: e.kind === 'snowball' ? 1 + ((e.size ?? 1) - 1) * 0.2 : 1,
+          })
+    drawFoe()
     if (this.freeze > 0) {
       // Frozen solid: an icy sheen over the sprite.
       g.save()
       g.globalCompositeOperation = 'lighter'
-      drawSprite(g, sprite, x, y, {
-        anchor: 'feet',
-        flipX: face.left,
-        alpha: 0.35,
-      })
+      drawFoe(0.35)
       g.restore()
       g.fillStyle = RAMPS.water[4]
       if (Math.floor(this.tick / 10 + e.c) % 3 === 0)

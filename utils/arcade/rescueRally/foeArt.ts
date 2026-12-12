@@ -26,8 +26,11 @@ import {
   TANK_SPRITES,
   WINDUP_SPRITES,
   HERO_SPRITES,
+  RALLY_PAINTED,
   glitchTint,
 } from './art'
+import { drawPainted, drawSpriteOrPainted } from '../paintedArt'
+
 import { MAGNET_PULL, STOMP_REWIND } from './roster'
 import type { Foe } from './roster'
 
@@ -37,7 +40,7 @@ export function renderFoe(g: CanvasRenderingContext2D, f: Foe, tick: number) {
       const step = f.timer % 12 < 7 ? 1 : 0
       const sprite = DRONE_SPRITES[step]
       dropShadow(g, f.x, f.y + 9, 8, 2.2, 0.35)
-      drawSprite(g, sprite, f.x, f.y + step)
+      drawSpriteOrPainted(g, RALLY_PAINTED.drone, sprite, f.x, f.y + step, {})
       // Every so often the glitch tears a scanline sideways.
       const glitch = (tick + Math.floor(f.seed * 13)) % 53
       if (glitch < 3) {
@@ -46,7 +49,14 @@ export function renderFoe(g: CanvasRenderingContext2D, f: Foe, tick: number) {
         g.beginPath()
         g.rect(f.x - 11, band, 22, 2)
         g.clip()
-        drawSprite(g, sprite, f.x + (glitch % 2 ? 3 : -3), f.y + step)
+        drawSpriteOrPainted(
+          g,
+          RALLY_PAINTED.drone,
+          sprite,
+          f.x + (glitch % 2 ? 3 : -3),
+          f.y + step,
+          {},
+        )
         g.restore()
         g.fillStyle = rgba(RAMPS.teal[3], 0.85)
         g.fillRect(Math.round(f.x) - 11, band, 2, 1)
@@ -183,53 +193,60 @@ export function renderStomper(
   const x = Math.round(f.x)
   const y = Math.round(f.y)
   dropShadow(g, x, y + 13, 14, 3.5, 0.45)
-  // The wind-up key behind it: spins steadily while walking, a blur while rewinding.
-  const spin = tick * (rewinding ? 0.5 : 0.12) + f.seed
-  const kw = Math.max(1, Math.round(Math.abs(Math.cos(spin)) * 8))
-  g.fillStyle = INK
-  g.fillRect(x - 1, y - 26, 3, 8)
-  g.fillStyle = RAMPS.gold[2]
-  g.fillRect(x, y - 25, 1, 7)
-  for (const side of [-1, 1]) {
-    const lx = side < 0 ? x - kw : x + 1
+  const body = () => {
+    // The wind-up key behind it: spins steadily while walking, a blur while rewinding.
+    const spin = tick * (rewinding ? 0.5 : 0.12) + f.seed
+    const kw = Math.max(1, Math.round(Math.abs(Math.cos(spin)) * 8))
     g.fillStyle = INK
-    g.fillRect(lx - 1, y - 30, kw + 2, 7)
-    g.fillStyle = RAMPS.gold[3]
-    g.fillRect(lx, y - 29, kw, 5)
-    g.fillStyle = RAMPS.gold[4]
-    g.fillRect(lx, y - 29, kw, 1)
+    g.fillRect(x - 1, y - 26, 3, 8)
+    g.fillStyle = RAMPS.gold[2]
+    g.fillRect(x, y - 25, 1, 7)
+    for (const side of [-1, 1]) {
+      const lx = side < 0 ? x - kw : x + 1
+      g.fillStyle = INK
+      g.fillRect(lx - 1, y - 30, kw + 2, 7)
+      g.fillStyle = RAMPS.gold[3]
+      g.fillRect(lx, y - 29, kw, 5)
+      g.fillStyle = RAMPS.gold[4]
+      g.fillRect(lx, y - 29, kw, 1)
+    }
+    // Legs, stamping in turn.
+    const leg = (dx: number, up: number) =>
+      bevel(g, x + dx, y + 4 - up * 2, 6, 9, RAMPS.steel, { depth: 1 })
+    leg(-8, Math.max(0, lift))
+    leg(2, Math.max(0, -lift))
+    // Arms swing opposite the legs.
+    bevel(g, x - 15, y - 12 + lift, 4, 12, RAMPS.steel, { depth: 1 })
+    bevel(g, x + 11, y - 12 - lift, 4, 12, RAMPS.steel, { depth: 1 })
+    // The tin body: red paint, rivets, a gold panel.
+    bevel(g, x - 11, y - 14, 22, 19, RAMPS.rust, { depth: 2 })
+    g.fillStyle = RAMPS.rust[4]
+    for (const [rx, ry] of [
+      [-9, -12],
+      [8, -12],
+      [-9, 2],
+      [8, 2],
+    ] as const)
+      g.fillRect(x + rx, y + ry, 1, 1)
+    bevel(g, x - 5, y - 9, 10, 8, RAMPS.gold, { depth: 1 })
+    g.fillStyle = RAMPS.gold[1]
+    g.fillRect(x - 3, y - 6, 6, 1)
+    g.fillRect(x - 3, y - 4, 6, 1)
+    // The head and its visor: eyes dim while it rewinds.
+    bevel(g, x - 8, y - 25, 16, 11, RAMPS.steel, { depth: 2 })
+    g.fillStyle = INK
+    g.fillRect(x - 6, y - 22, 12, 5)
+    const eye = rewinding ? RAMPS.ember[1] : RAMPS.ember[3]
+    g.fillStyle = eye
+    g.fillRect(x - 5, y - 21, 3, 2)
+    g.fillRect(x + 2, y - 21, 3, 2)
+    if (!rewinding) glow(g, x, y - 20, 12, RAMPS.ember[3], 0.35)
   }
-  // Legs, stamping in turn.
-  const leg = (dx: number, up: number) =>
-    bevel(g, x + dx, y + 4 - up * 2, 6, 9, RAMPS.steel, { depth: 1 })
-  leg(-8, Math.max(0, lift))
-  leg(2, Math.max(0, -lift))
-  // Arms swing opposite the legs.
-  bevel(g, x - 15, y - 12 + lift, 4, 12, RAMPS.steel, { depth: 1 })
-  bevel(g, x + 11, y - 12 - lift, 4, 12, RAMPS.steel, { depth: 1 })
-  // The tin body: red paint, rivets, a gold panel.
-  bevel(g, x - 11, y - 14, 22, 19, RAMPS.rust, { depth: 2 })
-  g.fillStyle = RAMPS.rust[4]
-  for (const [rx, ry] of [
-    [-9, -12],
-    [8, -12],
-    [-9, 2],
-    [8, 2],
-  ] as const)
-    g.fillRect(x + rx, y + ry, 1, 1)
-  bevel(g, x - 5, y - 9, 10, 8, RAMPS.gold, { depth: 1 })
-  g.fillStyle = RAMPS.gold[1]
-  g.fillRect(x - 3, y - 6, 6, 1)
-  g.fillRect(x - 3, y - 4, 6, 1)
-  // The head and its visor: eyes dim while it rewinds.
-  bevel(g, x - 8, y - 25, 16, 11, RAMPS.steel, { depth: 2 })
-  g.fillStyle = INK
-  g.fillRect(x - 6, y - 22, 12, 5)
-  const eye = rewinding ? RAMPS.ember[1] : RAMPS.ember[3]
-  g.fillStyle = eye
-  g.fillRect(x - 5, y - 21, 3, 2)
-  g.fillRect(x + 2, y - 21, 3, 2)
-  if (!rewinding) glow(g, x, y - 20, 12, RAMPS.ember[3], 0.35)
+  // The painted tin stomper bobs with its stamp; the drawn one animates key, legs and eyes.
+  drawPainted(g, RALLY_PAINTED.stomper, x - 18, y - 32 + lift, 36, 46, body, {
+    sprite: true,
+    fit: 'contain',
+  })
   if (rewinding) {
     // Click, click: the rewind shows as little ticks off the key.
     const t = STOMP_REWIND - f.clock

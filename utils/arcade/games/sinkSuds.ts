@@ -15,6 +15,9 @@
 
 import { levelCurve } from '../curve'
 import { drawText } from '../font'
+import { drawPainted, drawPaintedSprite } from '../paintedArt'
+
+import { PAINTED_ART } from '../sinkSuds/paintedArt'
 import {
   INK,
   RAMPS,
@@ -4079,12 +4082,17 @@ class SinkSuds implements ArcadeGameInstance {
 
   private renderBackdrop(g: CanvasRenderingContext2D) {
     const b = this.basin
+    const room = PAINTED_ART.rooms
     switch (this.backdrop) {
       case 'bath':
-        renderBathroom(g, b)
+        drawPainted(g, room.bath, 0, 0, W, H, () => renderBathroom(g, b), {
+          fit: 'cover',
+        })
         return
       case 'laundry':
-        renderLaundry(g, b)
+        drawPainted(g, room.laundry, 0, 0, W, H, () => renderLaundry(g, b), {
+          fit: 'cover',
+        })
         return
       case 'aquarium':
         renderAquarium(g, b)
@@ -4102,7 +4110,9 @@ class SinkSuds implements ArcadeGameInstance {
         renderPalace(g, b)
         return
       default:
-        renderKitchen(g, b)
+        drawPainted(g, room.kitchen, 0, 0, W, H, () => renderKitchen(g, b), {
+          fit: 'cover',
+        })
     }
   }
 
@@ -4292,7 +4302,14 @@ class SinkSuds implements ArcadeGameInstance {
     switch (p.kind) {
       case 'mite':
         dropShadow(g, p.x, p.y + 5, 5, 1.5, 0.3)
-        drawSprite(g, MITE_SPRITES[frame]!, p.x, p.y, { flipX: p.vx < 0 })
+        drawPaintedSprite(
+          g,
+          PAINTED_ART.pests.mite,
+          MITE_SPRITES[frame]!,
+          p.x,
+          p.y,
+          { flipX: p.vx < 0 },
+        )
         break
       case 'brush': {
         dropShadow(g, p.x, p.y + 9, 11, 2.5, 0.35)
@@ -4302,9 +4319,16 @@ class SinkSuds implements ArcadeGameInstance {
           return
         }
         const bob = Math.round(Math.sin(this.tick / 6) * 1.5)
-        drawSprite(g, BRUSH_SPRITE, p.x, p.y + bob, {
-          flipX: Math.cos(p.heading) < 0,
-        })
+        drawPaintedSprite(
+          g,
+          PAINTED_ART.pests.brush,
+          BRUSH_SPRITE,
+          p.x,
+          p.y + bob,
+          {
+            flipX: Math.cos(p.heading) < 0,
+          },
+        )
         g.fillStyle = RAMPS.water[4]
         const f = Math.floor(this.tick / 4) % 3
         g.fillRect(Math.round(p.x) - 9 + f * 6, Math.round(p.y) + 8, 2, 1)
@@ -4324,7 +4348,9 @@ class SinkSuds implements ArcadeGameInstance {
           SPONGE_SPRITES[Math.floor(this.tick / 20) % 2]!,
           p.x,
           p.y,
-          { flipX: p.vx < 0 },
+          {
+            flipX: p.vx < 0,
+          },
         )
         break
       case 'loofah':
@@ -4406,7 +4432,14 @@ class SinkSuds implements ArcadeGameInstance {
           return
         }
         dropShadow(g, p.x, p.y + 7, 6, 2, 0.3)
-        drawSprite(g, GREMLIN_SPRITES[frame]!, p.x, p.y, { flipX: p.vx < 0 })
+        drawPaintedSprite(
+          g,
+          PAINTED_ART.pests.gremlin,
+          GREMLIN_SPRITES[frame]!,
+          p.x,
+          p.y,
+          { flipX: p.vx < 0 },
+        )
       }
     }
     if (scared && Math.floor(this.tick / 8) % 2 === 0) {

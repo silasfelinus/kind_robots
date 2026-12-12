@@ -95,7 +95,9 @@ import {
   SQUAD_SPRITE,
   familySprites,
   glitchTint,
+  RALLY_PAINTED,
 } from '../rescueRally/art'
+import { drawSpriteOrPainted } from '../paintedArt'
 import {
   BOSSES,
   bossHarms,
@@ -3271,10 +3273,25 @@ class RescueRally implements ArcadeGameInstance {
       })
     }
     dropShadow(g, h.x, h.y + 9, 8, 2.5, 0.4)
-    drawSprite(g, set[frame ? 1 : 0], h.x, h.y + 10 + bob, {
-      anchor: 'feet',
-      flipX: !vertical && h.aimX < 0,
-    })
+    const heroSprite = set[frame ? 1 : 0]
+    const heroFlip = !vertical && h.aimX < 0
+    if (h.seat === 0)
+      drawSpriteOrPainted(
+        g,
+        RALLY_PAINTED.hero,
+        heroSprite,
+        h.x,
+        h.y + 10 + bob,
+        {
+          anchor: 'feet',
+          flipX: heroFlip,
+        },
+      )
+    else
+      drawSprite(g, heroSprite, h.x, h.y + 10 + bob, {
+        anchor: 'feet',
+        flipX: heroFlip,
+      })
     // The beam emitter's aim pip.
     const ax = Math.round(h.x + h.aimX * 16)
     const ay = Math.round(h.y - 4 + h.aimY * 16)
@@ -3403,10 +3420,27 @@ class RescueRally implements ArcadeGameInstance {
           ? 2
           : -2
         : 0
-    drawSprite(g, sprite, x + jolt, y + 8, {
-      anchor: 'feet',
-      flipX: r.vx < 0,
-    })
+    // Calm, parading and dizzy family members are painted; a glitched one keeps the purple wash.
+    const painted =
+      r.state === 'glitched'
+        ? null
+        : r.kind === 'person'
+          ? RALLY_PAINTED.people[r.id % RALLY_PAINTED.people.length]!
+          : r.kind === 'cat'
+            ? RALLY_PAINTED.cat
+            : r.kind === 'dog'
+              ? RALLY_PAINTED.dog
+              : null
+    if (painted)
+      drawSpriteOrPainted(g, painted, sprite, x + jolt, y + 8, {
+        anchor: 'feet',
+        flipX: r.vx < 0,
+      })
+    else
+      drawSprite(g, sprite, x + jolt, y + 8, {
+        anchor: 'feet',
+        flipX: r.vx < 0,
+      })
     const top = y - sprite.height + 6
     switch (r.state) {
       case 'calm':

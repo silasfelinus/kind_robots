@@ -35,6 +35,7 @@
 // bugs, the D Duo Paddle seed, Queen Koi), with golden seeds 3-4 (crates.ts, pests.ts, art.ts).
 
 import { levelCurve, mulberry32 } from '../curve'
+import { arcadeArt, drawPainted, paintedPlate } from '../paintedArt'
 import { brickDailyBoard, brickDailyDate } from '../leaderboard'
 import { createDuel, stepDuel, DUEL_Y, DUEL_WIDTH } from '../brickBloom/duel'
 import type { PollenDuel } from '../brickBloom/duel'
@@ -278,6 +279,22 @@ import type {
 } from '../types'
 
 const H = 320
+/** Painted gameplay art (kr-arcade t-192); every draw falls back to the code-drawn art. */
+export const BRICK_BLOOM_PAINTED = {
+  glasshouseDay: arcadeArt('brick-bloom', 'backdrop-glasshouse-day'),
+  glasshouseNight: arcadeArt('brick-bloom', 'backdrop-glasshouse-night'),
+  cactusDome: arcadeArt('brick-bloom', 'backdrop-cactus-dome'),
+  paddle: arcadeArt('brick-bloom', 'paddle'),
+  pollenBall: arcadeArt('brick-bloom', 'pollen-ball'),
+  snail: arcadeArt('brick-bloom', 'snail'),
+  bumblebee: arcadeArt('brick-bloom', 'bumblebee'),
+  goldenSeed: arcadeArt('brick-bloom', 'golden-seed'),
+} as const
+const PAINTED = BRICK_BLOOM_PAINTED
+/** Painted sprites carry a margin round the subject; their box is this much wider than the pixel art. */
+const PAINTED_PAD = 1.5
+const SPRITE = { sprite: true, fit: 'contain' } as const
+
 const PADDLE_Y = 296
 const PADDLE_H = 6
 const PADDLE_W = 36
@@ -851,60 +868,72 @@ const SOIL_TOP = 306
 const PANE_X = [LEFT, 68, 128, 188, RIGHT]
 const PANE_Y = [TOP, 170, 230, 270]
 
-/** The greenhouse: banded sky through the glass, hills, a hedge, the soil bed and the trellis. */
-function paintGarden(k: CanvasRenderingContext2D, t: Theme) {
-  bandedGradient(k, 0, TOP, W, H - TOP, t.sky, 6)
-  if (t.stars) {
-    k.save()
-    k.translate(0, TOP)
-    drawStars(k, STARS, 0, RAMPS.purple)
-    k.restore()
-  }
-  drawRidge(k, FAR_RIDGE, {
-    base: 272,
-    bottom: H,
-    width: W,
-    fill: t.far,
-    rim: t.farRim,
-  })
-  // Glazing bars and the sheen on each pane of glass.
-  for (let i = 1; i < PANE_X.length - 1; i++) {
-    const x = PANE_X[i]!
-    k.fillStyle = t.frame
-    k.fillRect(x - 1, TOP, 3, 280 - TOP)
-    k.fillStyle = rgba(RAMPS.steel[4], 0.14)
-    k.fillRect(x - 1, TOP, 1, 280 - TOP)
-  }
-  for (let j = 1; j < PANE_Y.length - 1; j++) {
-    const y = PANE_Y[j]!
-    k.fillStyle = t.frame
-    k.fillRect(LEFT, y - 1, RIGHT - LEFT, 3)
-    k.fillStyle = rgba(RAMPS.steel[4], 0.14)
-    k.fillRect(LEFT, y - 1, RIGHT - LEFT, 1)
-  }
-  k.fillStyle = rgba('#ffffff', 0.06)
-  for (let i = 0; i < PANE_X.length - 1; i++) {
-    for (let j = 0; j < PANE_Y.length - 1; j++) {
-      const px = PANE_X[i]! + 8
-      const py = PANE_Y[j]! + 26
-      for (let s = 0; s < 18; s++) {
-        k.fillRect(px + s, py - s, 3, 1)
-        if (s < 10) k.fillRect(px + s + 8, py - s, 1, 1)
+/**
+ * The greenhouse: banded sky through the glass, hills, a hedge, the soil bed and the trellis.
+ * The glass, sky and hedge come from the painted plate once it is live (kr-arcade t-192).
+ */
+function paintGarden(
+  k: CanvasRenderingContext2D,
+  t: Theme,
+  plate: string | null = null,
+) {
+  const scenery = () => {
+    bandedGradient(k, 0, TOP, W, H - TOP, t.sky, 6)
+    if (t.stars) {
+      k.save()
+      k.translate(0, TOP)
+      drawStars(k, STARS, 0, RAMPS.purple)
+      k.restore()
+    }
+    drawRidge(k, FAR_RIDGE, {
+      base: 272,
+      bottom: H,
+      width: W,
+      fill: t.far,
+      rim: t.farRim,
+    })
+    // Glazing bars and the sheen on each pane of glass.
+    for (let i = 1; i < PANE_X.length - 1; i++) {
+      const x = PANE_X[i]!
+      k.fillStyle = t.frame
+      k.fillRect(x - 1, TOP, 3, 280 - TOP)
+      k.fillStyle = rgba(RAMPS.steel[4], 0.14)
+      k.fillRect(x - 1, TOP, 1, 280 - TOP)
+    }
+    for (let j = 1; j < PANE_Y.length - 1; j++) {
+      const y = PANE_Y[j]!
+      k.fillStyle = t.frame
+      k.fillRect(LEFT, y - 1, RIGHT - LEFT, 3)
+      k.fillStyle = rgba(RAMPS.steel[4], 0.14)
+      k.fillRect(LEFT, y - 1, RIGHT - LEFT, 1)
+    }
+    k.fillStyle = rgba('#ffffff', 0.06)
+    for (let i = 0; i < PANE_X.length - 1; i++) {
+      for (let j = 0; j < PANE_Y.length - 1; j++) {
+        const px = PANE_X[i]! + 8
+        const py = PANE_Y[j]! + 26
+        for (let s = 0; s < 18; s++) {
+          k.fillRect(px + s, py - s, 3, 1)
+          if (s < 10) k.fillRect(px + s + 8, py - s, 1, 1)
+        }
       }
     }
+    // The hedge, flecked with lit leaves.
+    drawRidge(k, NEAR_RIDGE, {
+      base: 298,
+      bottom: H,
+      width: W,
+      step: 3,
+      fill: t.near,
+      rim: t.nearRim,
+    })
+    k.fillStyle = t.nearRim
+    for (const f of HEDGE_FLECKS) k.fillRect(f.x, f.y, 2, 1)
+    if (t.cacti) paintCacti(k)
   }
-  // The hedge, flecked with lit leaves.
-  drawRidge(k, NEAR_RIDGE, {
-    base: 298,
-    bottom: H,
-    width: W,
-    step: 3,
-    fill: t.near,
-    rim: t.nearRim,
-  })
-  k.fillStyle = t.nearRim
-  for (const f of HEDGE_FLECKS) k.fillRect(f.x, f.y, 2, 1)
-  if (t.cacti) paintCacti(k)
+  if (plate)
+    drawPainted(k, plate, 0, TOP, W, SOIL_TOP - TOP, scenery, { fit: 'cover' })
+  else scenery()
   // The soil bed, furrowed; the live Bloom Bed is drawn over it.
   bandedGradient(
     k,
@@ -2957,6 +2986,25 @@ class BrickBloom implements ArcadeGameInstance {
     const y = Math.round(s.y)
     const lit = s.flash > 0 && Math.floor(s.flash / 2) % 2 === 0
     glow(g, x, y, 10, '#86efac', 0.25)
+    const size = 16 * PAINTED_PAD
+    if (
+      !lit &&
+      drawPainted(
+        g,
+        PAINTED.snail,
+        x - size / 2,
+        y + 6 - size,
+        size,
+        size,
+        () => {},
+        {
+          ...SPRITE,
+          flipX: s.dir < 0,
+          alpha: s.hp > 1 ? 1 : 0.85,
+        },
+      )
+    )
+      return
     g.fillStyle = INK
     g.fillRect(x - 8, y - 2, 16, 8)
     g.fillRect(x - 5, y - 7, 10, 6)
@@ -3975,6 +4023,20 @@ class BrickBloom implements ArcadeGameInstance {
     const x = Math.round(s.x)
     const y = Math.round(s.y)
     glow(g, x, y, 14, RAMPS.gold[3], 0.5)
+    const size = 12 * PAINTED_PAD
+    if (
+      drawPainted(
+        g,
+        PAINTED.goldenSeed,
+        x - size / 2,
+        y + 5 - size,
+        size,
+        size,
+        () => {},
+        SPRITE,
+      )
+    )
+      return
     g.fillStyle = INK
     g.fillRect(x - 4, y - 5, 8, 10)
     g.fillStyle = RAMPS.gold[2]
@@ -4426,8 +4488,15 @@ class BrickBloom implements ArcadeGameInstance {
           : this.houseNow === NIGHT || this.houseNow === CONSERVATORY_INDEX
             ? 1
             : (this.level - 1) % CYCLE_THEMES
-    cachedLayer(g, `brick-bloom-garden-${theme}`, W, H, (k) =>
-      paintGarden(k, THEMES[theme]!),
+    const plate =
+      theme === CYCLE_THEMES
+        ? PAINTED.cactusDome
+        : THEMES[theme]!.stars
+          ? PAINTED.glasshouseNight
+          : PAINTED.glasshouseDay
+    const ready = paintedPlate(plate) ? 'painted' : 'drawn'
+    cachedLayer(g, `brick-bloom-garden-${theme}-${ready}`, W, H, (k) =>
+      paintGarden(k, THEMES[theme]!, plate),
     )
     // Fireflies drifting over the hedge.
     for (const f of FIREFLIES) {
@@ -4700,7 +4769,23 @@ class BrickBloom implements ArcadeGameInstance {
           : PADDLE_SPRITES.normal
     const frames = seat === 1 || this.sticky > 0 ? set.leaf : set.sky
     const blink = this.tick % 150 < 7 ? 1 : 0
-    drawSprite(g, frames[blink], x - 1, PADDLE_Y - 1, { anchor: 'topleft' })
+    const pixel = () =>
+      drawSprite(g, frames[blink], x - 1, PADDLE_Y - 1, { anchor: 'topleft' })
+    if (seat === 1) pixel()
+    else {
+      // The painted cart is wider than its pixel bar by the image's margin; it sits on the bar.
+      const pw = (w + 2) * 1.3
+      drawPainted(
+        g,
+        PAINTED.paddle,
+        center - pw / 2,
+        PADDLE_Y + PADDLE_H + 2 - pw / 2.6,
+        pw,
+        pw / 2.6,
+        pixel,
+        { sprite: true, fit: 'stretch' },
+      )
+    }
     if (this.sticky > 0) glow(g, center, PADDLE_Y, w / 2, RAMPS.leaf[3], 0.2)
     if (this.seats === 2)
       drawText(g, seat === 0 ? 'P1' : 'P2', center, PADDLE_Y - 10, {
@@ -4734,7 +4819,19 @@ class BrickBloom implements ArcadeGameInstance {
     }
     glow(g, ball.x, ball.y, 10 + heat * 2, colour, 0.5 + heat * 0.1)
     const frame = Math.floor(this.tick / 5) % 2
-    drawSprite(g, BALL_SPRITES[frame]!, ball.x, ball.y)
+    // The painted ball's subject fills about half its frame: draw it a touch larger than the
+    // 5px hitbox sprite so the pollen reads at play distance (presentation only).
+    const size = 5 * PAINTED_PAD * 1.75
+    drawPainted(
+      g,
+      PAINTED.pollenBall,
+      ball.x - size / 2,
+      ball.y - size / 2,
+      size,
+      size,
+      () => drawSprite(g, BALL_SPRITES[frame]!, ball.x, ball.y),
+      SPRITE,
+    )
   }
 
   /** The Bloom Bed: eight plots, each a sprout, a bud or a bloom; a bloom is the safety net. */
@@ -4784,6 +4881,20 @@ class BrickBloom implements ArcadeGameInstance {
     const y = Math.round(bee.y)
     const flap = Math.floor(this.tick / 2) % 2
     glow(g, x, y, 9, RAMPS.gold[3], 0.3)
+    const size = 11 * PAINTED_PAD
+    if (
+      drawPainted(
+        g,
+        PAINTED.bumblebee,
+        x - size / 2,
+        y + 4 - size - flap,
+        size,
+        size,
+        () => {},
+        SPRITE,
+      )
+    )
+      return
     g.fillStyle = INK
     g.fillRect(x - 5, y - 3, 10, 7)
     g.fillStyle = RAMPS.gold[3]

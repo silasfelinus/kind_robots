@@ -86,6 +86,13 @@ import {
 import type { ShedItem } from '../seedBurst/shed'
 import type { MusicLoop } from '../sound'
 import {
+  arcadeArt,
+  drawPainted,
+  paintedPlate,
+  drawSpriteOrPainted,
+} from '../paintedArt'
+
+import {
   BED_GROW,
   BLOOM_POINTS,
   FLOWER_PACE,
@@ -505,6 +512,27 @@ const PLANTER = [
   'qqqqqqqqqqqqqq',
 ]
 /** Hedge planters: plain, and one in flower (picked per cell so the maze is varied). */
+/**
+ * Painted art (kr-arcade t-192): the spring, summer and autumn plots' ground, the first two
+ * gardeners, hedges, the sunflower pod, the bare slug and the mole. Each is drawn in its
+ * code-drawn sprite's box and falls back to it until the image has loaded (always headless).
+ */
+const PAINTED = {
+  ground: {
+    spring: arcadeArt('seed-burst', 'ground-spring'),
+    summer: arcadeArt('seed-burst', 'ground-summer'),
+    autumn: arcadeArt('seed-burst', 'ground-autumn'),
+  } as Record<string, string | undefined>,
+  gardeners: [
+    arcadeArt('seed-burst', 'gardener-1'),
+    arcadeArt('seed-burst', 'gardener-2'),
+  ] as (string | undefined)[],
+  hedge: arcadeArt('seed-burst', 'hedge'),
+  pod: arcadeArt('seed-burst', 'seed-pod'),
+  slug: arcadeArt('seed-burst', 'slug'),
+  mole: arcadeArt('seed-burst', 'mole'),
+}
+
 const HEDGE_SPRITES = [
   pixelSprite([...hedgeRows(false), ...PLANTER], HEDGE_PALETTE),
   pixelSprite([...hedgeRows(true), ...PLANTER], HEDGE_PALETTE),
@@ -3782,6 +3810,7 @@ class SeedBurst implements ArcadeGameInstance {
       H,
       (k) => this.paintField(k),
     )
+    this.renderGroundArt(g, season)
     this.renderSoaked(g)
     this.renderChannels(g)
     this.renderLateGround(g)
@@ -4034,6 +4063,38 @@ class SeedBurst implements ArcadeGameInstance {
     // A lit lip where the wall meets the HUD.
     k.fillStyle = INK
     k.fillRect(0, HUD_H - 1, W, 1)
+  }
+
+  /**
+   * The season's painted ground over the open tiles (walls and pillars stay code-drawn), then
+   * the walls' shadows again, as paintField lays them.
+   */
+  private renderGroundArt(g: CanvasRenderingContext2D, season: string) {
+    const src = PAINTED.ground[season]
+    if (!src || !paintedPlate(src)) return
+    const isWall = (x: number, y: number) =>
+      x <= 0 ||
+      y <= 0 ||
+      x >= COLS - 1 ||
+      y >= ROWS - 1 ||
+      !!this.stone[key(x, y)]
+    g.save()
+    g.beginPath()
+    for (let y = 1; y < ROWS - 1; y++)
+      for (let x = 1; x < COLS - 1; x++)
+        if (!isWall(x, y)) g.rect(x * TILE, HUD_H + y * TILE, TILE, TILE)
+    g.clip()
+    drawPainted(g, src, 0, HUD_H, W, ROWS * TILE, () => {}, { fit: 'cover' })
+    g.restore()
+    g.fillStyle = rgba(INK, 0.4)
+    for (let y = 1; y < ROWS - 1; y++)
+      for (let x = 1; x < COLS - 1; x++) {
+        if (isWall(x, y)) continue
+        const px = x * TILE
+        const py = HUD_H + y * TILE
+        if (isWall(x, y - 1)) g.fillRect(px, py, TILE, 5)
+        if (isWall(x - 1, y)) g.fillRect(px, py, 4, TILE)
+      }
   }
 
   /** A watering can's soaked row shimmers until a burst spends it. */
@@ -4618,7 +4679,14 @@ class SeedBurst implements ArcadeGameInstance {
       for (let x = 1; x < COLS - 1; x++) {
         if (this.grid[key(x, y)] !== HEDGE) continue
         const sprite = HEDGE_SPRITES[(x * 7 + y * 3) % 5 === 0 ? 1 : 0]
-        drawSprite(g, sprite, x * TILE + TILE / 2, HUD_H + y * TILE + TILE / 2)
+        drawSpriteOrPainted(
+          g,
+          PAINTED.hedge,
+          sprite,
+          x * TILE + TILE / 2,
+          HUD_H + y * TILE + TILE / 2,
+          {},
+        )
       }
     // The Potting Shed's golden-seed hint: its hedge glints now and then.
     if (this.hint && this.tick % 90 < 24)
@@ -4678,6 +4746,27 @@ class SeedBurst implements ArcadeGameInstance {
     dropShadow(g, cx + 1, cy + 6, 6, 2, 0.4)
     if (late) glow(g, cx, cy, 14, RAMPS.ember[2], 0.35 + 0.35 * pulse)
     else glow(g, cx, cy, 10, ramp[3], 0.18)
+    // The sunflower pod (the plain cross burst) is painted, swelling with its pulse; the
+    // other varieties keep their coloured husks, which show where they will bloom.
+    const size = 2 * r + 6
+    if (
+      pod.variety === 'sunflower' &&
+      !(late && pulse) &&
+      drawPainted(
+        g,
+        PAINTED.pod,
+        cx - size / 2,
+        cy + r + 1 - size,
+        size,
+        size,
+        () => {},
+        {
+          sprite: true,
+          fit: 'contain',
+        },
+      )
+    )
+      return
     shadedOrb(g, cx, cy, r, late && pulse ? RAMPS.ember : ramp)
     // Each husk wears its burst shape, so a glance tells you where it will bloom.
     g.fillStyle = rgba(ramp[4], 0.9)
@@ -4863,10 +4952,12 @@ class SeedBurst implements ArcadeGameInstance {
       drawSprite(g, SPORE_SPRITES[flap]!, x, y + hover)
     } else if (kind === 'slug') {
       dropShadow(g, x, y + 6, 6, 1.5, 0.35)
-      drawSprite(g, SLUG_SPRITES[gr.shell ? 0 : 1], x, y + 7, {
-        anchor: 'feet',
-        flipX: flip,
-      })
+      const slugOptions = { anchor: 'feet' as const, flipX: flip }
+      if (gr.shell) drawSprite(g, SLUG_SPRITES[0], x, y + 7, slugOptions)
+      else
+        drawSpriteOrPainted(g, PAINTED.slug, SLUG_SPRITES[1], x, y + 7, {
+          ...slugOptions,
+        })
       if (!gr.shell && Math.floor(this.tick / 8) % 2) {
         g.fillStyle = RAMPS.sky[4]
         g.fillRect(x + (flip ? 5 : -6), y - 4, 1, 2)
@@ -4959,7 +5050,7 @@ class SeedBurst implements ArcadeGameInstance {
       drawSprite(g, MOUND_SPRITE, x, y + 7, { anchor: 'feet' })
       return
     }
-    drawSprite(g, MOLE_SPRITE, x, y + 6, {
+    drawSpriteOrPainted(g, PAINTED.mole, MOLE_SPRITE, x, y + 6, {
       anchor: 'feet',
       flipX: gr.dir.dx < 0,
     })
@@ -5038,10 +5129,14 @@ class SeedBurst implements ArcadeGameInstance {
       g.fillStyle = RAMPS.water[4]
       g.fillRect(x - 5, y + 7 - lift, 10, 2)
     }
-    drawSprite(g, GARDENER_SPRITES[gd.seat]![face][pose]!, x, y + 8 - lift, {
-      anchor: 'feet',
-      flipX: gd.facing.dx < 0,
-    })
+    const sprite = GARDENER_SPRITES[gd.seat]![face][pose]!
+    const options = { anchor: 'feet' as const, flipX: gd.facing.dx < 0 }
+    const painted = PAINTED.gardeners[gd.seat]
+    if (painted)
+      drawSpriteOrPainted(g, painted, sprite, x, y + 8 - lift, {
+        ...options,
+      })
+    else drawSprite(g, sprite, x, y + 8 - lift, options)
   }
 
   /** Seat numbers over each gardener, drawn after the badges; beside them in the top row. */

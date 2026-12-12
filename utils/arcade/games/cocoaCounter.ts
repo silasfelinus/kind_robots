@@ -114,6 +114,14 @@ import type {
 } from '../cocoaCounter/tables'
 import { drawText } from '../font'
 import type { MusicLoop } from '../sound'
+import { drawPainted, paintedPlate } from '../paintedArt'
+import { drawPaintedSprite } from '../paintedFit'
+import {
+  PAINTED_BACKDROPS,
+  PAINTED_MUG_BOT,
+  PAINTED_MUGS,
+  PAINTED_PATRONS,
+} from '../cocoaCounter/painted'
 import {
   INK,
   RAMPS,
@@ -136,7 +144,7 @@ import {
   starField,
   vignette,
 } from '../snes'
-import type { PixelSprite, Ramp } from '../snes'
+import type { PixelSprite, Ramp, SpriteDrawOptions } from '../snes'
 import type {
   ArcadeGameInstance,
   ArcadeGameModule,
@@ -611,6 +619,27 @@ const DRINK_SPRITES: Record<DrinkId, PixelSprite> = {
     r: '#4d7c0f',
   }),
 }
+/** A mug: painted cocoa, marshmallow cocoa or empty mug (kr-arcade t-192), else its pixel sprite. */
+function drawMug(
+  g: CanvasRenderingContext2D,
+  sprite: PixelSprite,
+  x: number,
+  y: number,
+  options: SpriteDrawOptions,
+) {
+  const painted =
+    sprite === FULL_MUG
+      ? PAINTED_MUGS.cocoa
+      : sprite === MARSH_MUG
+        ? PAINTED_MUGS.marshmallow
+        : sprite === EMPTY_MUG
+          ? PAINTED_MUGS.empty
+          : null
+  // The painted mugs face right with the handle on the left, as the pixel mugs do.
+  if (painted) drawPaintedSprite(g, painted, sprite, x, y, options)
+  else drawSprite(g, sprite, x, y, options)
+}
+
 const EMPTY_GLASS = pixelSprite(
   ['....tT.', '...tT..', 'g.....s', 'g.....s', 'gb...bs', 'gbbbbbs', '.sssss.'],
   GLASS_PALETTE,
@@ -3070,7 +3099,16 @@ class CocoaCounter implements ArcadeGameInstance {
   /** The venue: what's through the windows, then the wall, counters and urns over it. */
   private renderCafe(g: CanvasRenderingContext2D) {
     const seaside = this.venue.id === 'seaside'
-    if (seaside) {
+    const wall = PAINTED_BACKDROPS[this.venue.id]
+    if (wall && paintedPlate(wall)) {
+      // The painted back wall (kr-arcade t-192) behind the code-drawn counters and their features.
+      const venue = this.venue
+      drawPainted(g, wall, 0, 0, W, H, () => {}, { fit: 'cover' })
+      cachedLayer(g, 'cocoa-counter-counters-' + venue.id, W, H, (k) =>
+        paintCafe(k, venue, false),
+      )
+      this.renderCounterFeatures(g)
+    } else if (seaside) {
       cachedLayer(g, 'cocoa-counter-seaside-sky', W, H, (k) => {
         for (let r = 0; r < ROWS; r++) paintBeach(k, r)
       })
@@ -3125,34 +3163,7 @@ class CocoaCounter implements ArcadeGameInstance {
       cachedLayer(g, 'cocoa-counter-room-' + venue.id, W, H, (k) =>
         paintCafe(k, venue),
       )
-      for (let row = 0; row < ROWS; row++) {
-        const feature = venue.counters[row]!.feature
-        const y = rowY(row)
-        if (venue.id === 'campfire') {
-          glow(g, URN_X, y - 8, 13, RAMPS.ember[3], 0.55)
-          for (let i = 0; i < 3; i++)
-            shadedOrb(
-              g,
-              URN_X - 5 + i * 5,
-              y - 6 - ((this.tick + i * 3) % 8),
-              3,
-              RAMPS.ember,
-            )
-        }
-        if (feature === 'turntable') {
-          shadedOrb(g, TAP_X - 26, y + 3, 7, RAMPS.gold)
-          drawText(g, 'V', TAP_X - 26, y + 1, { align: 'center', color: INK })
-        } else if (feature === 'beltFast' || feature === 'beltSlow') {
-          for (let x = 22 + (this.tick % 20); x < TAP_X; x += 20)
-            drawText(
-              g,
-              (feature === 'beltFast') !== this.beltsReversed ? '<' : '>',
-              x,
-              y + 3,
-              { color: RAMPS.gold[4] },
-            )
-        }
-      }
+      this.renderCounterFeatures(g)
     } else {
       cachedLayer(g, 'cocoa-counter-night', W, H, (k) => {
         for (let r = 0; r < ROWS; r++) paintNight(k, r)
@@ -3211,6 +3222,38 @@ class CocoaCounter implements ArcadeGameInstance {
           ? rgba(i % 2 ? RAMPS.purple[3] : RAMPS.gold[3], 0.7 * (1 - t / 27))
           : rgba('#ffffff', 0.5 * (1 - t / 27))
         g.fillRect(sx + i - 1, Math.round(y - 25 - t / 2), 2, 2)
+      }
+    }
+  }
+
+  /** Each counter's feature dressing: the campfire's embers, turntables and belt arrows. */
+  private renderCounterFeatures(g: CanvasRenderingContext2D) {
+    for (let row = 0; row < ROWS; row++) {
+      const feature = this.venue.counters[row]!.feature
+      const y = rowY(row)
+      if (this.venue.id === 'campfire') {
+        glow(g, URN_X, y - 8, 13, RAMPS.ember[3], 0.55)
+        for (let i = 0; i < 3; i++)
+          shadedOrb(
+            g,
+            URN_X - 5 + i * 5,
+            y - 6 - ((this.tick + i * 3) % 8),
+            3,
+            RAMPS.ember,
+          )
+      }
+      if (feature === 'turntable') {
+        shadedOrb(g, TAP_X - 26, y + 3, 7, RAMPS.gold)
+        drawText(g, 'V', TAP_X - 26, y + 1, { align: 'center', color: INK })
+      } else if (feature === 'beltFast' || feature === 'beltSlow') {
+        for (let x = 22 + (this.tick % 20); x < TAP_X; x += 20)
+          drawText(
+            g,
+            (feature === 'beltFast') !== this.beltsReversed ? '<' : '>',
+            x,
+            y + 3,
+            { color: RAMPS.gold[4] },
+          )
       }
     }
   }
@@ -3298,10 +3341,20 @@ class CocoaCounter implements ArcadeGameInstance {
     if (robot.patron === 'teleporter' && (robot.special ?? 240) < 60)
       glow(g, x, y - 12, 16, RAMPS.purple[4], 0.7)
     if (robot.beam !== undefined) glow(g, x, y - 18, 17, RAMPS.sky[3], 0.6)
-    drawSprite(g, sprite, x, top, {
-      anchor: 'feet',
-      flipX: robot.state === 'leave',
-    })
+    if (robot.patron === 'thirsty' && !def.small)
+      drawPaintedSprite(
+        g,
+        PAINTED_PATRONS[Math.max(0, ROBOT_COLORS.indexOf(robot.color)) % 2]!,
+        sprite,
+        x,
+        top,
+        { anchor: 'feet', flipX: robot.state === 'leave' },
+      )
+    else
+      drawSprite(g, sprite, x, top, {
+        anchor: 'feet',
+        flipX: robot.state === 'leave',
+      })
     if (
       robot.patron === 'gear' ||
       robot.patron === 'cuckoo' ||
@@ -3339,13 +3392,13 @@ class CocoaCounter implements ArcadeGameInstance {
       // Mug up to the visor and down again, sipping until it is empty.
       const sip = Math.floor(robot.timer / 14) % 2
       const full = robot.timer > def.drinkTicks / 3
-      drawSprite(g, full ? mug : emptyMug, x + hand, y - 9 - sip * 3, {
+      drawMug(g, full ? mug : emptyMug, x + hand, y - 9 - sip * 3, {
         anchor: 'feet',
         flipX: true,
       })
       if (full) this.steam(g, x + hand, y - 16 - sip * 3, robot.phase)
     } else if (robot.state === 'pushed') {
-      drawSprite(g, mug, x + hand + 1, y - 5, { anchor: 'feet', flipX: true })
+      drawMug(g, mug, x + hand + 1, y - 5, { anchor: 'feet', flipX: true })
       this.steam(g, x + hand + 1, y - 12, robot.phase)
     } else if (robot.state === 'leave') {
       const t = (this.tick + robot.phase) % 36
@@ -3646,7 +3699,7 @@ class CocoaCounter implements ArcadeGameInstance {
     g.fillRect(behind, y - 5, Math.round(5 * pace), 1)
     g.fillRect(behind + (toDoor ? 2 : -1), y - 3, Math.round(4 * pace), 1)
     const emptyMug = this.venue.id === 'seaside' ? EMPTY_GLASS : EMPTY_MUG
-    drawSprite(
+    drawMug(
       g,
       mug.full ? DRINK_SPRITES[this.drinkFor(mug.topping, mug.row)] : emptyMug,
       x + 1,
@@ -3692,7 +3745,14 @@ class CocoaCounter implements ArcadeGameInstance {
         ? SERVER_SPRITES.step
         : SERVER_SPRITES.stand
     dropShadow(g, x, y + 1, 7, 1.5, 0.4)
-    drawSprite(g, sprite, x, y, { anchor: 'feet', flipX: !facingRight })
+    drawPaintedSprite(
+      g,
+      PAINTED_MUG_BOT,
+      sprite,
+      x,
+      y - (sprite === SERVER_SPRITES.step ? 1 : 0),
+      { anchor: 'feet', flipX: !facingRight },
+    )
     if (this.seats === 2) {
       const color = this.activeSeat === 0 ? '#38bdf8' : '#f472b6'
       g.fillStyle = color
@@ -4357,7 +4417,12 @@ function paintGap(
 }
 
 /** The cafe itself, painted once with the windows and doors left open onto the night. */
-function paintCafe(k: CanvasRenderingContext2D, venue: VenueDef) {
+function paintCafe(
+  k: CanvasRenderingContext2D,
+  venue: VenueDef,
+  /** False over a painted back wall: only the beam, counters and floor. */
+  walls = true,
+) {
   const skin = SKINS[venue.id]
   // The ceiling beam behind the HUD.
   bandedGradient(
@@ -4371,7 +4436,7 @@ function paintCafe(k: CanvasRenderingContext2D, venue: VenueDef) {
   )
   k.fillStyle = skin.woodDark[3]
   k.fillRect(0, 0, W, 1)
-  for (let r = 0; r < ROWS; r++) paintWall(k, r, skin)
+  if (walls) for (let r = 0; r < ROWS; r++) paintWall(k, r, skin)
   for (let r = 0; r < ROWS; r++) paintCounter(k, r, skin, venue.counters[r]!)
   // A strip of checked floor under the last counter.
   const floor = rowY(ROWS - 1) + 13

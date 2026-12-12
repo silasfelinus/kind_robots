@@ -9,6 +9,30 @@
 import { INK, RAMPS, mix, pixelSprite } from '../snes'
 import type { PixelSprite, Ramp } from '../snes'
 import type { RescueeKind } from './family'
+import { arcadeArt } from '../paintedArt'
+
+/**
+ * Painted art (conductor kr-arcade t-192, CABINET-PAINTED-B.yaml): the Neon Plaza and Toy
+ * Factory floors, the first seat's hero, the glitched drone, the stomper and the family (three
+ * people, a cat and a puppy). Each draws where its code-drawn version would, which stays as the
+ * fallback (headless, loading, or missing).
+ */
+export const RALLY_PAINTED = {
+  floors: {
+    plaza: arcadeArt('rescue-rally', 'floor-plaza'),
+    factory: arcadeArt('rescue-rally', 'floor-factory'),
+  } as Readonly<Partial<Record<string, string>>>,
+  hero: arcadeArt('rescue-rally', 'hero'),
+  drone: arcadeArt('rescue-rally', 'drone'),
+  stomper: arcadeArt('rescue-rally', 'stomper'),
+  people: [
+    arcadeArt('rescue-rally', 'person-1'),
+    arcadeArt('rescue-rally', 'person-2'),
+    arcadeArt('rescue-rally', 'person-3'),
+  ],
+  cat: arcadeArt('rescue-rally', 'cat'),
+  dog: arcadeArt('rescue-rally', 'dog'),
+} as const
 
 /** Glitch goo: a lime ramp the kit lacks. */
 export const LIME: Ramp = [

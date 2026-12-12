@@ -23,6 +23,7 @@
 // ladder, and a five-grump crush brings out the Golden Beet. B runs the sprinkler.
 
 import { levelCurve } from '../curve'
+import { arcadeArt, drawPainted, paintedPlate } from '../paintedArt'
 import { flowWater } from '../burrowBuddy/water'
 import { WarmDeep } from '../burrowBuddy/finale'
 import { DeepDig } from '../burrowBuddy/deepDig'
@@ -848,6 +849,23 @@ const TURNIP_PALETTE = {
   C: RAMPS.cream[1],
 }
 const TURNIP_SPRITE = pixelSprite(TURNIP_ROWS, TURNIP_PALETTE)
+
+/** Painted gameplay art (kr-arcade t-192); every draw falls back to the code-drawn art. */
+export const BURROW_BUDDY_PAINTED = {
+  soilSpring: arcadeArt('burrow-buddy', 'soil-spring'),
+  soilAutumn: arcadeArt('burrow-buddy', 'soil-autumn'),
+  soilWinter: arcadeArt('burrow-buddy', 'soil-winter'),
+  buddy: arcadeArt('burrow-buddy', 'buddy'),
+  grub: arcadeArt('burrow-buddy', 'grub'),
+  beetle: arcadeArt('burrow-buddy', 'beetle'),
+  turnip: arcadeArt('burrow-buddy', 'turnip'),
+} as const
+const PAINTED = BURROW_BUDDY_PAINTED
+/** Painted sprites carry a margin round the subject; their box is this much wider than one tile. */
+const PAINTED_BOX = 16 * 1.45
+const SPRITE = { sprite: true, fit: 'contain' } as const
+/** The share of a painted soil plate above its soil: the strip of sky and garden. */
+const SOIL_ART_SKY = 0.24
 const TURNIP_BROKEN = pixelSprite(
   TURNIP_ROWS.map((row) => `${row.slice(0, 6)}...${row.slice(6)}`),
   TURNIP_PALETTE,
@@ -4783,13 +4801,21 @@ class BurrowBuddy implements ArcadeGameInstance {
     const key = `${this.level}:${this.soilVersion}`
     if (this.ground === undefined) this.ground = makeCanvas(W, H)
     const canvas = this.ground
-    if (!canvas || key !== this.groundKey) {
+    const soilArt = paintedPlate(
+      set === 3
+        ? PAINTED.soilAutumn
+        : set === 4
+          ? PAINTED.soilWinter
+          : PAINTED.soilSpring,
+    )
+    const look = soilArt ? 'painted' : 'drawn'
+    if (!canvas || `${key}:${look}` !== this.groundKey) {
       const k = canvas ? canvas.getContext('2d')! : g
-      cachedLayer(k, `burrow-buddy-soil-${set}`, W, H, (s) =>
-        paintSoil(s, SOIL_SETS[set]!),
+      cachedLayer(k, `burrow-buddy-soil-${set}-${look}`, W, H, (s) =>
+        paintSoil(s, SOIL_SETS[set]!, soilArt),
       )
       this.paintTunnels(k, set)
-      this.groundKey = key
+      this.groundKey = `${key}:${look}`
     }
     if (canvas) {
       g.save()
@@ -4954,7 +4980,16 @@ class BurrowBuddy implements ArcadeGameInstance {
       g.fillRect(x + 3 - k, y - 14, 1, 1)
       g.fillRect(x - 1, y - 16 + k, 1, 1)
     }
-    drawSprite(g, TURNIP_SPRITE, x, y - 1)
+    drawPainted(
+      g,
+      PAINTED.turnip,
+      x - PAINTED_BOX / 2,
+      y + 8 - PAINTED_BOX,
+      PAINTED_BOX,
+      PAINTED_BOX,
+      () => drawSprite(g, TURNIP_SPRITE, x, y - 1),
+      SPRITE,
+    )
   }
 
   private renderVeggie(g: CanvasRenderingContext2D) {
@@ -5062,7 +5097,28 @@ class BurrowBuddy implements ArcadeGameInstance {
     const sprites = hot
       ? BEETLE_HOT_SPRITES
       : MOOD_SPRITES[e.kind][mood === 'restless' ? 'restless' : 'calm']
-    drawSprite(g, sprites[frame]!, p.x, p.y, { flipX: flip })
+    const pixel = () =>
+      drawSprite(g, sprites[frame]!, p.x, p.y, { flipX: flip })
+    const painted =
+      hot || e.queen
+        ? undefined
+        : e.kind === 'grub'
+          ? PAINTED.grub
+          : e.kind === 'beetle'
+            ? PAINTED.beetle
+            : undefined
+    if (painted)
+      drawPainted(
+        g,
+        painted,
+        p.x - PAINTED_BOX / 2,
+        p.y + 8 - PAINTED_BOX - frame,
+        PAINTED_BOX,
+        PAINTED_BOX,
+        pixel,
+        { ...SPRITE, flipX: flip },
+      )
+    else pixel()
     if (e.kind === 'termite' && e.queen) {
       g.fillStyle = RAMPS.gold[4]
       g.fillRect(p.x - 3, p.y - 8, 7, 2)
@@ -5328,7 +5384,20 @@ class BurrowBuddy implements ArcadeGameInstance {
           ? BUDDY_SPRITES.front
           : BUDDY_SPRITES.side
     dropShadow(g, p.x, p.y + 7, 5, 1.5, 0.4)
-    drawSprite(g, sprites[frame]!, p.x, p.y, { flipX: this.facing === 3 })
+    // The painted Buddy bobs a step as it digs; it faces left or right.
+    drawPainted(
+      g,
+      PAINTED.buddy,
+      p.x - PAINTED_BOX / 2,
+      p.y + 8 - PAINTED_BOX - frame,
+      PAINTED_BOX,
+      PAINTED_BOX,
+      () =>
+        drawSprite(g, sprites[frame]!, p.x, p.y, {
+          flipX: this.facing === 3,
+        }),
+      { ...SPRITE, flipX: this.facing === 3 },
+    )
     if (this.seats === 2) {
       const ramp = this.activeSeat === 1 ? RAMPS.pink : RAMPS.teal
       glow(g, p.x, p.y, 12, ramp[3], 0.4)
@@ -5463,7 +5532,30 @@ class BurrowBuddy implements ArcadeGameInstance {
  * The garden behind the dig: a banded sky with a sun, far hills, a picket fence and flowers on
  * the lawn, then four strata of soil with seams, pebbles, roots and the odd buried treasure.
  */
-function paintSoil(k: CanvasRenderingContext2D, set: SoilSet) {
+/** The painted soil plate below its strip of sky and garden, cropped to cover the dig field. */
+function paintSoilArt(k: CanvasRenderingContext2D, art: HTMLImageElement) {
+  const fieldH = FIELD_BOTTOM - SURFACE_Y
+  const top = art.naturalHeight * SOIL_ART_SKY
+  const sh = art.naturalHeight - top
+  const sw = Math.min(art.naturalWidth, (sh * W) / fieldH)
+  k.drawImage(
+    art,
+    (art.naturalWidth - sw) / 2,
+    top,
+    sw,
+    Math.min(sh, (sw * fieldH) / W),
+    0,
+    SURFACE_Y,
+    W,
+    fieldH,
+  )
+}
+
+function paintSoil(
+  k: CanvasRenderingContext2D,
+  set: SoilSet,
+  soilArt: HTMLImageElement | null = null,
+) {
   bandedGradient(
     k,
     0,
@@ -5518,38 +5610,43 @@ function paintSoil(k: CanvasRenderingContext2D, set: SoilSet) {
     k.fillStyle = RAMPS.cream[1]
     k.fillRect(px + 3, fenceTop + 2, 1, 8)
   }
-  // Soil, a pixel row at a time, then the lawn's edge over it.
-  for (let y = SURFACE_Y; y < FIELD_BOTTOM; y++) {
-    paintRow(k, y, (x) => soilColour(set, x, y))
-  }
-  const rand = backdropRng(301)
-  for (let i = 0; i < 12; i++) {
-    const x0 = Math.floor(rand() * W)
-    const len = 5 + Math.floor(rand() * 14)
-    const phase = rand() * 6
-    for (let j = 0; j < len; j++) {
-      const x = x0 + Math.round(Math.sin(j * 0.45 + phase) * 1.5)
-      k.fillStyle = RAMPS.cream[1]
-      k.fillRect(x, SURFACE_Y + 2 + j, 1, 1)
-      k.fillStyle = set[0][1]
-      k.fillRect(x + 1, SURFACE_Y + 2 + j, 1, 1)
+  // Soil, a pixel row at a time, then the lawn's edge over it. The painted plate's soil
+  // (below its strip of sky and garden) replaces the rows and their roots, stones and gems.
+  if (soilArt) paintSoilArt(k, soilArt)
+  else
+    for (let y = SURFACE_Y; y < FIELD_BOTTOM; y++) {
+      paintRow(k, y, (x) => soilColour(set, x, y))
     }
-  }
-  for (let i = 0; i < 30; i++) {
-    const x = 3 + rand() * (W - 6)
-    const y = SURFACE_Y + 8 + rand() * (FIELD_BOTTOM - SURFACE_Y - 12)
-    drawSprite(k, STONE_SPRITES[Math.floor(rand() * 3)]!, x, y)
-  }
-  for (let i = 0; i < 3; i++) {
-    const x = 10 + rand() * (W - 20)
-    const y = FY + BAND_ROWS[2] * T + 6 + rand() * (T * 2)
-    drawSprite(k, BONE_SPRITE, x, y)
-  }
-  for (let i = 0; i < 5; i++) {
-    const x = 6 + rand() * (W - 12)
-    const y = FY + BAND_ROWS[3] * T + 8 + rand() * (T * 3 - 14)
-    glow(k, x, y, 5, RAMPS.teal[3], 0.4)
-    drawSprite(k, GEM_SPRITE, x, y)
+  if (!soilArt) {
+    const rand = backdropRng(301)
+    for (let i = 0; i < 12; i++) {
+      const x0 = Math.floor(rand() * W)
+      const len = 5 + Math.floor(rand() * 14)
+      const phase = rand() * 6
+      for (let j = 0; j < len; j++) {
+        const x = x0 + Math.round(Math.sin(j * 0.45 + phase) * 1.5)
+        k.fillStyle = RAMPS.cream[1]
+        k.fillRect(x, SURFACE_Y + 2 + j, 1, 1)
+        k.fillStyle = set[0][1]
+        k.fillRect(x + 1, SURFACE_Y + 2 + j, 1, 1)
+      }
+    }
+    for (let i = 0; i < 30; i++) {
+      const x = 3 + rand() * (W - 6)
+      const y = SURFACE_Y + 8 + rand() * (FIELD_BOTTOM - SURFACE_Y - 12)
+      drawSprite(k, STONE_SPRITES[Math.floor(rand() * 3)]!, x, y)
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = 10 + rand() * (W - 20)
+      const y = FY + BAND_ROWS[2] * T + 6 + rand() * (T * 2)
+      drawSprite(k, BONE_SPRITE, x, y)
+    }
+    for (let i = 0; i < 5; i++) {
+      const x = 6 + rand() * (W - 12)
+      const y = FY + BAND_ROWS[3] * T + 8 + rand() * (T * 3 - 14)
+      glow(k, x, y, 5, RAMPS.teal[3], 0.4)
+      drawSprite(k, GEM_SPRITE, x, y)
+    }
   }
   k.fillStyle = RAMPS.leaf[3]
   k.fillRect(0, SURFACE_Y - 2, W, 1)

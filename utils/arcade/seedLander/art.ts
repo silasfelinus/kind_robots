@@ -28,6 +28,14 @@ import {
   starField,
 } from '../snes'
 import type { PixelSprite, Ramp } from '../snes'
+import { drawPainted } from '../paintedArt'
+import { drawPaintedBox, drawPaintedSprite, fittedSprite } from '../paintedFit'
+import {
+  PAINTED_CRATE,
+  PAINTED_POD,
+  PAINTED_SKIES,
+  PAINTED_SUNFLOWER,
+} from './painted'
 import type { Pod } from './flight'
 import { POD_FEET } from './flight'
 import type { ThemeId, VentSpec } from './missions'
@@ -267,20 +275,27 @@ export function paintSky(
   wind: number,
 ) {
   const t = THEMES[themeId]
-  cachedLayer(g, `seed-lander-sky-${themeId}`, W, H, (k) => {
-    bandedGradient(k, 0, 0, W, H, t.sky, 4)
-    if (t.planet) paintPlanet(k, 60, 62, 12)
-    shadedOrb(k, t.orb.x, t.orb.y, t.orb.r, t.orb.ramp, { outline: null })
-  })
-  if (t.stars) drawStars(g, starsFor(t.stars), tick, STAR_RAMP)
-  glow(
-    g,
-    t.orb.x,
-    t.orb.y,
-    t.orb.r * 3 + 3 * Math.sin(tick / 30),
-    t.orb.glow,
-    0.42,
-  )
+  const codeSky = () => {
+    cachedLayer(g, `seed-lander-sky-${themeId}`, W, H, (k) => {
+      bandedGradient(k, 0, 0, W, H, t.sky, 4)
+      if (t.planet) paintPlanet(k, 60, 62, 12)
+      shadedOrb(k, t.orb.x, t.orb.y, t.orb.r, t.orb.ramp, { outline: null })
+    })
+    if (t.stars) drawStars(g, starsFor(t.stars), tick, STAR_RAMP)
+    glow(
+      g,
+      t.orb.x,
+      t.orb.y,
+      t.orb.r * 3 + 3 * Math.sin(tick / 30),
+      t.orb.glow,
+      0.42,
+    )
+  }
+  // A painted sky (kr-arcade t-192) replaces the bands, stars and orb; the wind-blown clouds and
+  // the parallax ridges still draw over it.
+  const sky = PAINTED_SKIES[themeId]
+  if (sky) drawPainted(g, sky, 0, 0, W, H, codeSky, { fit: 'cover' })
+  else codeSky()
   // Clouds drift with the wind and the camera (far away, so slowly).
   for (let i = 0; i < 4; i++) {
     const span = W + 60
@@ -596,6 +611,20 @@ export function drawSunflower(
 ) {
   const h = Math.round(16 * scale)
   const sway = Math.round(Math.sin(tick / 28) * 1.4)
+  // The painted sunflower stands in the box the stalk and head fill, its head nodding with the sway.
+  if (fittedSprite(PAINTED_SUNFLOWER)) {
+    const w = 9 * scale
+    drawPaintedBox(
+      g,
+      PAINTED_SUNFLOWER,
+      Math.round(x) - w / 2 + sway * 0.5,
+      base - h - 7,
+      w,
+      h + 7,
+      () => {},
+    )
+    return
+  }
   g.fillStyle = INK
   g.fillRect(Math.round(x) - 1, base - h, 3, h)
   g.fillStyle = RAMPS.leaf[2]
@@ -775,7 +804,7 @@ export function drawCargo(
     g.fillRect(Math.round(cargo.x) - 2, Math.round(cargo.y) - 3, 2, 1)
     return
   }
-  drawSprite(g, CRATE, cargo.x, cargo.y)
+  drawPaintedSprite(g, PAINTED_CRATE, CRATE, cargo.x, cargo.y)
   for (let i = 0; i < cargo.seedlings; i++) {
     g.fillStyle = INK
     g.fillRect(
@@ -896,6 +925,13 @@ export function drawPod(
     g.restore()
     jet(2.4, len * 0.72, RAMPS.gold[3])
     jet(1.2, len * 0.4, '#ffffff')
+  }
+  // The painted pod (kr-arcade t-192) for the player's own, untinted pod with its cap closed: an
+  // acorn ship on its legs, feet on the pod's foot line, leaning with the pod.
+  if (!pod.chute && !tint && fittedSprite(PAINTED_POD)) {
+    drawPaintedBox(g, PAINTED_POD, -10, POD_FEET - 20, 20, 20, () => {})
+    g.restore()
+    return
   }
   g.strokeStyle = INK
   g.lineWidth = 2.2

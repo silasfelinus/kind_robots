@@ -1,0 +1,49 @@
+{
+  "status": "reviewed",
+  "fps": 16,
+  "sources": [
+    {
+      "key": "gen2-title-pip-outbound",
+      "artJobId": 82902,
+      "artImageId": 289200,
+      "sourceImageId": 289092,
+      "lastImageId": 289146,
+      "sourceSha256": "a08e2474372443991d8cd91b3fd726f5214b2ab29ca7b6264dd951b0f913788a",
+      "sourceFrames": 33,
+      "sourceDurationMs": 2046
+    },
+    {
+      "key": "gen2-title-pip-return",
+      "artJobId": 82903,
+      "artImageId": 289201,
+      "sourceImageId": 289146,
+      "lastImageId": 289092,
+      "sourceSha256": "1bd944a2928de50c6c8bc2f7c1653d63749790d7afbb2ff8cd45a573b7442d50",
+      "sourceFrames": 33,
+      "sourceDurationMs": 2046
+    }
+  ],
+  "sourceJoinFrame": 33,
+  "encodedFrames": 58,
+  "assets": {
+    "mp4": {
+      "file": "title-performance.mp4",
+      "bytes": 623405,
+      "sha256": "51bcc5fce05c182f8806c99a4619af27137f64c8d67992e1582ada13a4515a73"
+    },
+    "webm": {
+      "file": "title-performance.webm",
+      "bytes": 502752,
+      "sha256": "9a7098ee6de9163043890771814b9de99803f9f8f44e2271e0887a16670c9f52"
+    },
+    "webp": {
+      "file": "title-performance.webp",
+      "bytes": 81246,
+      "sha256": "3432900b618e25c9f2daa4c5be80aa9360d32a28a395cf5bb98be3d9fac16126"
+    }
+  },
+  "review": {
+    "reviewedAt": "2026-12-12",
+    "notes": "Frame review of ArtImages 289200 and 289201: Pip on model in both halves (face, hands, goggles, scarf, overalls, boots planted), garden static, no limb or wrench duplication; seam deltas 5.2 and 6.0 mean RGB vs typical in-clip step 3.9-5.6. Wrench recolors silver to brass as it rises (inherited from salute key 289146)."
+  }
+}

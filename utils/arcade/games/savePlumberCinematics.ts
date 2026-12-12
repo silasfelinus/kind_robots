@@ -29,7 +29,9 @@ export function plumberCinematicPoster(key: string): string | null {
   return clip ? `${clip}.webp` : null
 }
 
-export const PLUMBER_TITLE_PERFORMANCE: string | null = null
+/** Reviewed Pip title performance (GEN2-TITLE-MOTION-1, ArtImages 289200/289201). */
+export const PLUMBER_TITLE_PERFORMANCE: string | null =
+  '/save-the-plumber/cinematics/title-performance'
 
 /** The single menu motion slot prefers delivered character-led art. */
 export function plumberMenuMotion(

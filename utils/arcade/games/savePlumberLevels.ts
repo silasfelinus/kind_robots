@@ -4318,7 +4318,7 @@ export const MIRROR_CRACK = {
   from: 206,
   to: 208,
   row: 21,
-  boots: { col: 205, row: 20 },
+  boots: { col: 209, row: 20 },
   exit: { col: 207, row: 22 },
 } as const
 

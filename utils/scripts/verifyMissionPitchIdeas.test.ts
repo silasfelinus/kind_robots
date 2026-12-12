@@ -75,7 +75,7 @@ const [util, post, unlocks, list, patch, events, schema, migration] =
     readFile('server/api/v1/mission/events.post.ts', 'utf8'),
     readFile('prisma/mission-pitch.prisma', 'utf8'),
     readFile(
-      'prisma/migrations/20261212060000_mission_pitch_ideas/migration.sql',
+      'prisma/migrations/20261212070000_mission_pitch_ideas/migration.sql',
       'utf8',
     ),
   ])

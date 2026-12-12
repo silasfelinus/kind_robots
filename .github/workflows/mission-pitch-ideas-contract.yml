@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'prisma/mission-pitch.prisma'
-      - 'prisma/migrations/20261212060000_mission_pitch_ideas/**'
+      - 'prisma/migrations/20261212070000_mission_pitch_ideas/**'
       - 'server/api/v1/mission/**'
       - 'server/utils/missionPitchIdeas.ts'
       - 'utils/missionPitchIdeaContract.ts'

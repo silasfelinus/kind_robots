@@ -411,9 +411,9 @@ assert.ok(poolSource.includes('isMature: row.isMature'))
 assert.ok(poolSource.includes('isMature: facet.isMature'))
 assert.ok(poolSource.includes('facet.compactArtPrompt'))
 assert.ok(poolSource.includes('loadObjectPool(fixed.type, options, fixed.id)'))
-assert.ok(
-  poolSource.includes('id: fixedId, ...PUBLIC_FIXED_ART_REFERENCE_WHERE'),
-)
+assert.ok(poolSource.includes(': { id: fixedId }'))
+assert.ok(poolSource.includes('visibilityWhere('))
+assert.ok(poolSource.includes('isPublic: row.isPublic === true'))
 assert.ok(poolSource.includes('Selected catalog reference is unavailable.'))
 assert.equal(poolSource.split('...fixedFilter, isActive: true').length - 1, 6)
 assert.ok(
@@ -461,3 +461,27 @@ assert.ok(fixedRoute.includes('getOptionalApiUser(event)'))
 assert.ok(fixedRoute.includes('private, no-store'))
 
 console.log('Randomized art batch contract verified.')
+
+const replaySource = readFileSync(
+  'server/utils/artRandomReferenceReplay.ts',
+  'utf8',
+)
+assert.ok(replaySource.includes('buildArtRandomPools(keys,'))
+assert.ok(replaySource.includes('pick.sourceId === selection.sourceId'))
+assert.ok(replaySource.includes('viewerShowsMature(user, replay.showMature)'))
+assert.ok(replaySource.includes('normalizePrompt(variant.promptUsed)'))
+const enqueueSource = readFileSync('server/api/art/enqueue.post.ts', 'utf8')
+assert.match(
+  enqueueSource,
+  /payload\.randomReferenceProvenance\s*=\s*randomReferences\.provenance/,
+)
+assert.ok(
+  artStoreSource.includes('randomReferenceReplay: variant.referenceReplay'),
+)
+assert.deepEqual(
+  randomVariantVisibility(
+    { selections: { private: { value: 'fox', isPublic: false } } },
+    { isPublic: true },
+  ),
+  { isPublic: false, isMature: false },
+)

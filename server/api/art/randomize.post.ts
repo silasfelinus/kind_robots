@@ -10,6 +10,7 @@
 import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '~/server/utils/error'
 import { getOptionalApiUser } from '~/server/utils/authGuard'
+import { viewerShowsMature } from '~/server/utils/contentAccess'
 import {
   buildArtRandomPools,
   knownArtPlaceholders,
@@ -84,7 +85,7 @@ export default defineEventHandler(async (event) => {
     const body = await readBody<RandomizeBody>(event)
     const basePrompt = String(body?.basePrompt ?? '').trim()
 
-    if (!basePrompt) {
+    if (!basePrompt || basePrompt.length > 12000) {
       throw createError({ statusCode: 400, message: 'basePrompt is required.' })
     }
 
@@ -134,21 +135,26 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const sources = parseSources(body?.sources) ?? ART_RANDOM_POOL_SOURCES
+    const showMature = viewerShowsMature(
+      auth.user,
+      typeof body?.showMature === 'boolean' ? body.showMature : undefined,
+    )
+    const strength =
+      Number.isFinite(loraStrength) && loraStrength > 0 ? loraStrength : 1
     const pools = await buildArtRandomPools(keys, {
       referenceMaxChars,
       engine,
       checkpointFamily,
-      sources: parseSources(body?.sources),
-      loraStrength:
-        Number.isFinite(loraStrength) && loraStrength > 0 ? loraStrength : 1,
+      sources,
+      loraStrength: strength,
       user: auth.user,
       isAdmin: auth.isAdmin ?? false,
-      showMature:
-        typeof body?.showMature === 'boolean' ? body.showMature : undefined,
+      showMature,
     })
 
     const seed =
-      Number.isInteger(Number(body?.seed)) && Number(body?.seed) > 0
+      Number.isSafeInteger(Number(body?.seed)) && Number(body?.seed) > 0
         ? Number(body.seed)
         : Math.floor(Math.random() * 2 ** 31)
 
@@ -180,6 +186,22 @@ export default defineEventHandler(async (event) => {
           loras: variant.loraPicks,
           selections: variant.picks,
           unresolvedKeys: variant.unresolvedKeys,
+          referenceReplay: {
+            template: basePrompt,
+            sources,
+            checkpointFamily,
+            engine: engine ?? requestedEngine,
+            seed,
+            variantKey: variant.variantKey,
+            showMature,
+            loraStrength: strength,
+            selections: Object.fromEntries(
+              Object.entries(variant.picks).map(([key, pick]) => [
+                key,
+                { kind: pick.kind, sourceId: pick.sourceId },
+              ]),
+            ),
+          },
         })),
       },
       statusCode: 200,

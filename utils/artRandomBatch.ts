@@ -80,6 +80,7 @@ export type ArtRandomPick = {
   sourceId?: number
   label?: string
   isMature?: boolean
+  isPublic?: boolean
   loraResourceId?: number
   loraStrength?: number
 }
@@ -100,6 +101,7 @@ export type ArtRandomVariant = {
   selections: Record<string, ArtRandomPick>
   /** Placeholders with no pool behind them, left in the prompt as written. */
   unresolvedKeys: string[]
+  referenceReplay?: ArtRandomReferenceReplay
 }
 
 export type ArtRandomBatchPlan = {
@@ -136,6 +138,8 @@ export function randomVariantVisibility(
   const isMature = baseMature || selectedMature
   let isPublic = base.isPublic ?? !isMature
   if (selectedMature && !baseMature) isPublic = false
+  if (Object.values(variant.selections).some((pick) => pick.isPublic === false))
+    isPublic = false
 
   return { isMature, isPublic }
 }
@@ -156,3 +160,16 @@ export function emptyRandomPools(
 }
 
 export type { LoraCategory }
+
+/** Client transport only; enqueue resolves all IDs against current pools. */
+export type ArtRandomReferenceReplay = {
+  template: string
+  sources: ArtRandomSource[]
+  checkpointFamily: string
+  engine: string
+  seed: number
+  variantKey: string
+  selections: Record<string, { kind: string; sourceId: number }>
+  showMature: boolean
+  loraStrength: number
+}

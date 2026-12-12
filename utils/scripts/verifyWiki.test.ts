@@ -83,7 +83,7 @@ for (const audience of WIKI_AUDIENCES) {
     const source = readFileSync(resolve(dir, file), 'utf8')
     const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]+)$/)
     assert.ok(match, `${label}: needs front matter and a body`)
-    const data = parse(match[1]!) as Record<string, unknown>
+    const data = parse(match?.[1] ?? '') as Record<string, unknown>
     for (const key of ['title', 'summary', 'icon', 'section']) {
       assert.ok(
         typeof data[key] === 'string' && (data[key] as string).trim(),

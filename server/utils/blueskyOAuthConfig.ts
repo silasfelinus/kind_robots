@@ -83,10 +83,18 @@ export function normalizeSigningKeyInput(value: string): string {
   return raw.startsWith('{') ? raw : raw.replace(/\\n/g, '\n')
 }
 
+function hasControlCharacter(value: string) {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i)
+    if (code < 0x20 || code === 0x7f) return true
+  }
+  return false
+}
+
 /** Only a same-site path on the Rainbow page may be the place we return to. */
 export function safeReturnTo(value: unknown): string {
   if (typeof value !== 'string') return RETURN_TO_FALLBACK
-  if (/[\u0000-\u001f\u007f]/.test(value)) return RETURN_TO_FALLBACK
+  if (hasControlCharacter(value)) return RETURN_TO_FALLBACK
   const raw = value.trim()
   if (
     !raw.startsWith('/') ||

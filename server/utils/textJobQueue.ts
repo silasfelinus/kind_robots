@@ -142,17 +142,19 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
     })
     if (!candidate) return null
     const decision = await checkDailyDreamPitchClaim(candidate)
+    // Recheck claim eligibility after the potentially slow catalog reads.
+    const candidateWhere = {
+      ...textJobClaimableWhere(filter, new Date()),
+      id: candidate.id,
+      status: candidate.status,
+      attempts: candidate.attempts,
+      leaseToken: candidate.leaseToken,
+    }
     if (decision !== 'allow') {
       skipped.push(candidate.id)
       if (decision === 'cancel') {
         await prisma.textJob.updateMany({
-          where: {
-            id: candidate.id,
-            status: candidate.status,
-            attempts: candidate.attempts,
-            leaseToken: candidate.leaseToken,
-            cancelRequestedAt: null,
-          },
+          where: candidateWhere,
           data: {
             status: 'CANCELLED',
             cancelRequestedAt: new Date(),
@@ -162,19 +164,20 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
             leaseExpiresAt: null,
           },
         })
+      } else {
+        // A deferred Dream parent must not monopolize the first five queue
+        // slots on every worker poll. Preserve the job and its attempts.
+        await prisma.textJob.updateMany({
+          where: candidateWhere,
+          data: { nextAttemptAt: new Date(Date.now() + 30_000) },
+        })
       }
       continue
     }
     const request = parseStoredTextJobRequest(candidate.request)
     const leaseToken = newTextJobLeaseToken()
     const won = await prisma.textJob.updateMany({
-      where: {
-        id: candidate.id,
-        status: candidate.status,
-        attempts: candidate.attempts,
-        leaseToken: candidate.leaseToken,
-        cancelRequestedAt: null,
-      },
+      where: candidateWhere,
       data: {
         status: 'CLAIMED',
         attempts: { increment: 1 },
@@ -206,18 +209,30 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
 
 /** Renews the lease and tells the worker whether cancellation was asked. */
 export async function heartbeatTextJob(id: number, leaseToken: string) {
+  const job = await prisma.textJob.findFirst({
+    where: textJobLeaseWhere(id, leaseToken, new Date()),
+  })
+  if (!job) leaseLost()
+  const revoked =
+    !job.cancelRequestedAt &&
+    (await checkDailyDreamPitchClaim(job)) !== 'allow'
   const now = new Date()
   const leaseExpiresAt = textJobLeaseExpiry(now)
   const renewed = await prisma.textJob.updateMany({
     where: textJobLeaseWhere(id, leaseToken, now),
-    data: { heartbeatAt: now, leaseExpiresAt },
+    data: {
+      heartbeatAt: now,
+      leaseExpiresAt,
+      ...(revoked ? { cancelRequestedAt: now } : {}),
+    },
   })
   if (renewed.count !== 1) leaseLost()
-  const job = await prisma.textJob.findUnique({
-    where: { id },
+  const current = await prisma.textJob.findFirst({
+    where: textJobLeaseWhere(id, leaseToken, new Date()),
     select: { cancelRequestedAt: true },
   })
-  return { leaseExpiresAt, cancelRequested: !!job?.cancelRequestedAt }
+  if (!current) leaseLost()
+  return { leaseExpiresAt, cancelRequested: !!current.cancelRequestedAt }
 }
 
 export async function completeTextJob(
@@ -229,6 +244,19 @@ export async function completeTextJob(
   const where = textJobLeaseWhere(id, leaseToken, now)
   const job = await prisma.textJob.findFirst({ where })
   if (!job) leaseLost()
+  if (
+    job.cancelRequestedAt ||
+    (await checkDailyDreamPitchClaim(job)) !== 'allow'
+  ) {
+    await prisma.textJob.updateMany({
+      where: {
+        ...textJobLeaseWhere(id, leaseToken, new Date()),
+        cancelRequestedAt: null,
+      },
+      data: { cancelRequestedAt: new Date() },
+    })
+    throw new TextJobContractError('TextJob cancellation requested.', 409)
+  }
   const { result, provenance } = parseTextJobCompletion(
     body,
     {
@@ -241,7 +269,10 @@ export async function completeTextJob(
     now,
   )
   const won = await prisma.textJob.updateMany({
-    where,
+    where: {
+      ...textJobLeaseWhere(id, leaseToken, new Date()),
+      cancelRequestedAt: null,
+    },
     data: {
       status: 'DONE',
       result: JSON.stringify(result),

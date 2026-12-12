@@ -607,7 +607,7 @@ const features: FeaturedExperience[] = [
       'Command a crew of four eccentric spacers through a galaxy of ridiculous encounters.',
   },
   {
-    title: 'Daily Dream Studio',
+    title: 'Dream Studio',
     tag: 'Creative workshop · Family creation',
     category: 'create',
     route: '/daily-dream-studio',

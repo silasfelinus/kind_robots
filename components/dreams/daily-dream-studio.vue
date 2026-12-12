@@ -47,7 +47,7 @@
             The creative workshop
           </p>
           <h1 class="mt-2 font-serif text-4xl font-black sm:text-6xl">
-            Daily Dream Studio
+            Dream Studio
           </h1>
           <p class="mt-3 max-w-lg text-lg leading-snug">
             Worlds, characters and beautiful accidents. Gather the ingredients;
@@ -327,7 +327,7 @@
                 My creative requests
               </h2>
               <p class="text-sm opacity-70">
-                Saved drafts, not scheduled jobs.
+                Your saved drafts and current request status.
               </p>
             </div>
             <button
@@ -356,7 +356,7 @@
             {{ requestMessage }}
           </p>
           <p v-if="!busy && !drafts.length" class="text-sm opacity-70">
-            No saved drafts yet.
+            No creative requests yet.
           </p>
           <article
             v-for="draft in drafts"
@@ -373,6 +373,11 @@
                 >Mature</span
               >
             </div>
+            <p v-if="draft.schedule" class="mt-2 text-sm">
+              {{ draft.schedule.etaDay || 'Awaiting schedule' }}
+              · Position {{ draft.schedule.position }}
+              · {{ draft.schedule.providerState.replaceAll('_', ' ') }}
+            </p>
             <p class="mt-2 font-semibold">
               {{ draft.input.outputs.map((output) => output.kind).join(' · ') }}
             </p>
@@ -405,7 +410,7 @@
             :disabled="busy"
             @click="loadDrafts(nextBefore)"
           >
-            Load older drafts
+            Load older requests
           </button>
         </section>
         <section v-else-if="view === 'art-sets'" class="space-y-4">
@@ -787,6 +792,19 @@ watch(
       if (mature.value || editing.value?.isMature) resetDraft()
     }
   },
+)
+watch(
+  canCreate,
+  (allowed) => {
+    if (allowed) return
+    accountEpoch++
+    busy.value = false
+    drafts.value = []
+    nextBefore.value = null
+    view.value = 'welcome'
+    resetDraft()
+  },
+  { flush: 'sync' },
 )
 watch(
   () => userStore.userId,

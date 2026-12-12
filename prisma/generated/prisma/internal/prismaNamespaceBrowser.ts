@@ -112,6 +112,8 @@ export const ModelName = {
   PlaybookNote: 'PlaybookNote',
   PlaybookRunReview: 'PlaybookRunReview',
   ProjectPageContent: 'ProjectPageContent',
+  RainbowPageRequest: 'RainbowPageRequest',
+  RainbowPageStyle: 'RainbowPageStyle',
   ArtImage: 'ArtImage',
   ArtCollection: 'ArtCollection',
   Bot: 'Bot',
@@ -1247,6 +1249,45 @@ export const ProjectPageContentScalarFieldEnum = {
 } as const
 
 export type ProjectPageContentScalarFieldEnum = (typeof ProjectPageContentScalarFieldEnum)[keyof typeof ProjectPageContentScalarFieldEnum]
+
+
+export const RainbowPageRequestScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  note: 'note',
+  status: 'status',
+  flagged: 'flagged',
+  attempts: 'attempts',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  leaseExpiresAt: 'leaseExpiresAt',
+  processedAt: 'processedAt',
+  processedBy: 'processedBy',
+  resultStyleId: 'resultStyleId',
+  agentSummary: 'agentSummary',
+  rejectReason: 'rejectReason'
+} as const
+
+export type RainbowPageRequestScalarFieldEnum = (typeof RainbowPageRequestScalarFieldEnum)[keyof typeof RainbowPageRequestScalarFieldEnum]
+
+
+export const RainbowPageStyleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  theme: 'theme',
+  isActive: 'isActive',
+  source: 'source',
+  sourceId: 'sourceId',
+  requestId: 'requestId',
+  revertedFromId: 'revertedFromId',
+  bannerPrompt: 'bannerPrompt',
+  bannerArtJobId: 'bannerArtJobId'
+} as const
+
+export type RainbowPageStyleScalarFieldEnum = (typeof RainbowPageStyleScalarFieldEnum)[keyof typeof RainbowPageStyleScalarFieldEnum]
 
 
 export const ArtImageScalarFieldEnum = {
@@ -4209,6 +4250,46 @@ export const ProjectPageContentOrderByRelevanceFieldEnum = {
 export type ProjectPageContentOrderByRelevanceFieldEnum = (typeof ProjectPageContentOrderByRelevanceFieldEnum)[keyof typeof ProjectPageContentOrderByRelevanceFieldEnum]
 
 
+export const RainbowPageRequestOrderByRelevanceFieldEnum = {
+  note: 'note',
+  status: 'status',
+  flagged: 'flagged',
+  leaseToken: 'leaseToken',
+  leaseOwner: 'leaseOwner',
+  processedBy: 'processedBy',
+  agentSummary: 'agentSummary',
+  rejectReason: 'rejectReason'
+} as const
+
+export type RainbowPageRequestOrderByRelevanceFieldEnum = (typeof RainbowPageRequestOrderByRelevanceFieldEnum)[keyof typeof RainbowPageRequestOrderByRelevanceFieldEnum]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const RainbowPageStyleOrderByRelevanceFieldEnum = {
+  source: 'source',
+  sourceId: 'sourceId',
+  bannerPrompt: 'bannerPrompt'
+} as const
+
+export type RainbowPageStyleOrderByRelevanceFieldEnum = (typeof RainbowPageStyleOrderByRelevanceFieldEnum)[keyof typeof RainbowPageStyleOrderByRelevanceFieldEnum]
+
+
 export const ArtImageOrderByRelevanceFieldEnum = {
   imageData: 'imageData',
   fileName: 'fileName',
@@ -5095,23 +5176,6 @@ export const AuthTokenOrderByRelevanceFieldEnum = {
 } as const
 
 export type AuthTokenOrderByRelevanceFieldEnum = (typeof AuthTokenOrderByRelevanceFieldEnum)[keyof typeof AuthTokenOrderByRelevanceFieldEnum]
-
-
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const AgentCredentialOrderByRelevanceFieldEnum = {

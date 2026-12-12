@@ -4,6 +4,7 @@ import {
   getPublicRainbowHuman,
   parsePositiveDirectoryId,
 } from '@/server/utils/rainbowDirectory'
+import { getPublicRainbowPageStyle } from '@/server/utils/rainbowPageQueue'
 
 export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'public, max-age=60, stale-while-revalidate=300')
@@ -13,7 +14,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, message: 'Community member not found.' })
   }
 
-  const agents = await getPublicAgentsForHuman(id)
+  const [agents, pageStyle] = await Promise.all([
+    getPublicAgentsForHuman(id),
+    getPublicRainbowPageStyle(id),
+  ])
   return {
     success: true,
     human: {
@@ -23,6 +27,7 @@ export default defineEventHandler(async (event) => {
       bio: human.bio,
       designerName: human.designerName,
       allowMessages: human.allowMessages,
+      pageStyle,
       agents: agents.map((agent) => ({
         id: agent.id,
         name: agent.name,

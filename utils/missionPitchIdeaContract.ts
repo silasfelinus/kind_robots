@@ -56,10 +56,24 @@ export function foldPitchText(value: string): string {
     .trim()
 }
 
+// Control characters and invisible direction or zero-width marks, by code
+// point, so no visitor text can hide or reorder what a reviewer reads.
+function isHiddenCharacter(code: number): boolean {
+  return (
+    code <= 0x1f ||
+    code === 0x7f ||
+    (code >= 0x200b && code <= 0x200f) ||
+    (code >= 0x202a && code <= 0x202e) ||
+    (code >= 0x2066 && code <= 0x2069)
+  )
+}
+
 export function cleanPitchIdeaText(value: unknown): string {
   if (typeof value !== 'string') return ''
-  return value
-    .replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g, ' ')
+  return Array.from(value, (char) =>
+    isHiddenCharacter(char.codePointAt(0) ?? 0) ? ' ' : char,
+  )
+    .join('')
     .replace(/\s+/g, ' ')
     .trim()
 }

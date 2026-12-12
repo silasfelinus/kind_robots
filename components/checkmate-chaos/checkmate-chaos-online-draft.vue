@@ -94,7 +94,7 @@
       <button
         type="button"
         class="btn btn-primary"
-        :disabled="busy || !user.isAdmin"
+        :disabled="busy"
         @click="create"
       >
         Create private match

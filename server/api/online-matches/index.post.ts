@@ -19,10 +19,10 @@ export default defineEventHandler(async (event) => {
   try {
     switch (input.action) {
       case 'create':
-        if (isCheckmateOnlineGame(input.game) && (!auth.isAdmin || user === 10))
+        if (isCheckmateOnlineGame(input.game) && (auth.user.isGuest || user === 10))
           throw createError({
             statusCode: 403,
-            statusMessage: 'Private preview',
+            statusMessage: 'Sign in to play online',
           })
         return {
           success: true,

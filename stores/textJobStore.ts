@@ -1,0 +1,217 @@
+// /stores/textJobStore.ts
+//
+// Admin text lane (text-generation/t-018): local-only TextJobs next to the
+// ArtJob queue. Enqueue against verified language-model Resources, watch
+// status, read results and errors, cancel, pause/resume the lane and see the
+// GPU status the shared scheduler (t-017) reports.
+import { defineStore } from 'pinia'
+import { computed, reactive, toRefs } from 'vue'
+import { performFetch } from '@/stores/utils'
+
+export type TextJobStatus =
+  'PENDING' | 'CLAIMED' | 'DONE' | 'FAILED' | 'CANCELLED'
+
+export const TEXT_JOB_STATUS_FILTERS: TextJobStatus[] = [
+  'PENDING',
+  'CLAIMED',
+  'DONE',
+  'FAILED',
+  'CANCELLED',
+]
+
+export type TextJobView = {
+  id: number
+  createdAt: string
+  status: TextJobStatus
+  provider: string
+  model: string
+  priority: number
+  deadlineAt: string | null
+  attempts: number
+  maxAttempts: number
+  nextAttemptAt: string | null
+  leaseOwner: string | null
+  heartbeatAt: string | null
+  cancelRequestedAt: string | null
+  result: {
+    text?: string
+    finishReason?: string | null
+    usage?: { promptTokens?: number | null; completionTokens?: number | null }
+    durationMs?: number | null
+  } | null
+  error: string | null
+  finishedAt: string | null
+}
+
+export type TextModelChoice = {
+  resourceId: number
+  provider: 'ollama' | 'comfy'
+  model: string
+  label: string
+  quantization: string
+  sizeBytes: number
+  served: boolean
+}
+
+export type TextWorkerView = {
+  workerId: string
+  lastSeenAt: string
+  live: boolean
+  models: string[]
+  gpu: {
+    state: 'art' | 'text' | 'hold' | 'quarantined'
+    reason: string | null
+    batchModel: string | null
+  } | null
+}
+
+export type TextLaneStatus = {
+  lane: { paused: boolean; pausedBy: string | null; note: string | null }
+  artPaused: boolean
+  counts: Record<TextJobStatus, number>
+  oldestPending: { id: number; ageSeconds: number } | null
+  workers: TextWorkerView[]
+}
+
+export type TextJobDraft = {
+  provider: 'ollama' | 'comfy'
+  model: string
+  prompt: string
+  system: string
+  format: 'text' | 'json'
+  maxTokens: number
+  priority: number
+  dueMinutes: number
+}
+
+export const useTextJobStore = defineStore('textJobStore', () => {
+  const state = reactive({
+    jobs: [] as TextJobView[],
+    statusFilter: 'PENDING' as TextJobStatus,
+    status: null as TextLaneStatus | null,
+    models: [] as TextModelChoice[],
+    loadingJobs: false,
+    submitting: false,
+    togglingPause: false,
+    error: null as string | null,
+  })
+
+  const liveWorkers = computed(
+    () => state.status?.workers.filter((worker) => worker.live) ?? [],
+  )
+  const servedModels = computed(() => state.models.filter((m) => m.served))
+
+  async function fetchJobs(options: { quiet?: boolean } = {}) {
+    if (!options.quiet) state.loadingJobs = true
+    try {
+      const res = await performFetch<{ jobs: TextJobView[] }>(
+        `/api/text-jobs?status=${state.statusFilter}&limit=50`,
+        { method: 'GET' },
+      )
+      if (res.success && res.data) state.jobs = res.data.jobs
+      else if (!options.quiet)
+        state.error = res.message || 'Failed to load TextJobs.'
+    } finally {
+      state.loadingJobs = false
+    }
+  }
+
+  async function fetchStatus() {
+    const res = await performFetch<TextLaneStatus>('/api/text-jobs/status', {
+      method: 'GET',
+    })
+    if (res.success && res.data) state.status = res.data
+  }
+
+  async function fetchModels() {
+    const res = await performFetch<{ models: TextModelChoice[] }>(
+      '/api/text-jobs/models',
+      { method: 'GET' },
+    )
+    if (res.success && res.data) state.models = res.data.models
+    else state.error = res.message || 'Failed to load verified text models.'
+  }
+
+  async function refresh(options: { quiet?: boolean } = {}) {
+    await Promise.all([fetchJobs(options), fetchStatus()])
+  }
+
+  async function setStatusFilter(status: TextJobStatus) {
+    state.statusFilter = status
+    await fetchJobs()
+  }
+
+  async function enqueue(draft: TextJobDraft): Promise<number | null> {
+    if (state.submitting) return null
+    state.submitting = true
+    state.error = null
+    try {
+      const deadlineAt = new Date(
+        Date.now() + draft.dueMinutes * 60_000,
+      ).toISOString()
+      const res = await performFetch<{ job: TextJobView; created: boolean }>(
+        '/api/text-jobs',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            provider: draft.provider,
+            model: draft.model,
+            prompt: draft.prompt,
+            ...(draft.system.trim() ? { system: draft.system } : {}),
+            format: draft.format,
+            maxTokens: draft.maxTokens,
+            priority: draft.priority,
+            deadlineAt,
+          }),
+        },
+      )
+      if (res.success && res.data) {
+        await refresh({ quiet: true })
+        return res.data.job.id
+      }
+      state.error = res.message || 'Failed to enqueue TextJob.'
+      return null
+    } finally {
+      state.submitting = false
+    }
+  }
+
+  async function cancel(id: number) {
+    const res = await performFetch<{ job: TextJobView }>(
+      `/api/text-jobs/${id}/cancel`,
+      { method: 'POST' },
+    )
+    if (!res.success) state.error = res.message || 'Failed to cancel TextJob.'
+    await refresh({ quiet: true })
+  }
+
+  async function setLanePaused(paused: boolean, note?: string) {
+    if (state.togglingPause) return
+    state.togglingPause = true
+    try {
+      const res = await performFetch('/api/text-jobs/control', {
+        method: 'POST',
+        body: JSON.stringify({ paused, ...(note ? { note } : {}) }),
+      })
+      if (!res.success)
+        state.error = res.message || 'Failed to update the text lane.'
+      await fetchStatus()
+    } finally {
+      state.togglingPause = false
+    }
+  }
+
+  return {
+    ...toRefs(state),
+    liveWorkers,
+    servedModels,
+    fetchJobs,
+    fetchStatus,
+    fetchModels,
+    refresh,
+    setStatusFilter,
+    enqueue,
+    cancel,
+    setLanePaused,
+  }
+})

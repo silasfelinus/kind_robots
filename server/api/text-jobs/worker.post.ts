@@ -25,6 +25,8 @@ import {
   summarizeClaimableTextJobs,
 } from '../../utils/textJobQueue'
 import { getTextLaneControl } from '../../utils/queueControl'
+import { parseTextWorkerGpuReport } from '../../utils/textJobConsole'
+import { recordTextWorkerPoll } from '../../utils/textWorkerRegistry'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -44,6 +46,13 @@ export default defineEventHandler(async (event) => {
       const filter = parseTextJobClaim(body)
       const lane = await getTextLaneControl()
       if (body.operation === 'summary') {
+        // Live GPU status for the admin console (t-018); telemetry only.
+        recordTextWorkerPoll({
+          workerId: filter.workerId,
+          providers: filter.providers,
+          models: filter.models ?? [],
+          gpu: parseTextWorkerGpuReport(body.gpu),
+        })
         return {
           success: true,
           data: await summarizeClaimableTextJobs(filter, lane.paused),

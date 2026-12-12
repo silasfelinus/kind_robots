@@ -1,0 +1,476 @@
+<!-- /components/art/textjob-queue-browser.vue -->
+<!--
+  Admin text lane (text-generation/t-018): local-only TextJobs next to the
+  ArtJob queue. Same hydration-safe admin gate as artjob-queue-browser.
+-->
+<template>
+  <section class="kr-surface gap-0" data-testid="textjob-queue-browser">
+    <div
+      v-if="!hasMounted"
+      class="flex min-h-0 flex-1 items-center justify-center p-6"
+      aria-busy="true"
+    >
+      <span class="kr-loading-primary-md" />
+    </div>
+
+    <div
+      v-else-if="!userStore.isAdmin"
+      class="flex h-full min-h-0 flex-1 items-center justify-center rounded-2xl border border-warning/40 bg-warning/10 p-6 text-center text-warning"
+    >
+      The text queue is admin-only.
+    </div>
+
+    <div v-else class="grid kr-scroll content-start gap-2 p-2">
+      <!-- Status filters, lane pause and GPU status -->
+      <div
+        class="flex flex-wrap items-center gap-1 rounded-2xl border border-base-300 bg-base-100 p-1.5 shadow-sm"
+      >
+        <button
+          v-for="filter in TEXT_JOB_STATUS_FILTERS"
+          :key="filter"
+          type="button"
+          class="btn btn-ghost btn-sm h-9 min-h-9 gap-1.5 rounded-full border border-base-300 px-3.5 text-xs font-semibold"
+          :class="
+            textJobStore.statusFilter === filter
+              ? 'border-primary bg-primary/10 text-primary'
+              : 'text-base-content/55'
+          "
+          :aria-pressed="textJobStore.statusFilter === filter"
+          :title="`Show ${filter} text jobs`"
+          @click="textJobStore.setStatusFilter(filter)"
+        >
+          <span>{{ filter }}</span>
+          <span class="font-black text-base-content">{{
+            textJobStore.status?.counts?.[filter] ?? 0
+          }}</span>
+          <span
+            v-if="
+              textJobStore.statusFilter === filter && textJobStore.loadingJobs
+            "
+            class="kr-spinner-xs"
+          />
+        </button>
+
+        <span
+          v-if="textJobStore.status?.oldestPending"
+          class="inline-flex h-6 items-center rounded-full px-1.5 text-[10px] text-warning"
+          :title="`Oldest pending text job #${textJobStore.status.oldestPending.id}`"
+        >
+          #{{ textJobStore.status.oldestPending.id }} ·
+          {{ formatAge(textJobStore.status.oldestPending.ageSeconds) }}
+        </span>
+
+        <div class="ml-auto flex flex-wrap items-center justify-end gap-1">
+          <span
+            class="inline-flex h-7 items-center gap-1.5 rounded-full border border-base-300 px-2.5 text-[11px]"
+            data-testid="text-gpu-status"
+            :title="gpuTitle"
+          >
+            <span class="h-2 w-2 rounded-full" :class="gpuDotClass" />
+            <span class="font-semibold">GPU</span>
+            <span>{{ gpuLabel }}</span>
+          </span>
+          <span
+            v-if="textJobStore.status?.artPaused"
+            class="inline-flex h-7 items-center rounded-full border border-warning/40 px-2.5 text-[11px] font-semibold text-warning"
+            title="The art queue is paused; the scheduler holds text too."
+          >
+            art paused
+          </span>
+          <button
+            type="button"
+            class="btn btn-xs h-7 min-h-7 rounded-full px-3"
+            :class="lanePaused ? 'btn-warning' : 'btn-outline'"
+            :disabled="textJobStore.togglingPause"
+            data-testid="text-lane-pause"
+            @click="toggleLane"
+          >
+            {{ lanePaused ? 'Resume text lane' : 'Pause text lane' }}
+          </button>
+        </div>
+      </div>
+
+      <div
+        v-if="textJobStore.error"
+        class="kr-note kr-note-error flex items-center justify-between gap-2 text-xs"
+        role="alert"
+      >
+        <span>{{ textJobStore.error }}</span>
+        <button
+          type="button"
+          class="kr-btn-outline-xs"
+          @click="textJobStore.error = null"
+        >
+          Dismiss
+        </button>
+      </div>
+
+      <!-- Enqueue -->
+      <details
+        class="rounded-2xl border border-base-300 bg-base-100 p-3 shadow-sm"
+        :open="composerOpen"
+        @toggle="composerOpen = ($event.target as HTMLDetailsElement).open"
+      >
+        <summary class="cursor-pointer text-sm font-semibold">
+          New local text job
+        </summary>
+        <form
+          class="@container mt-3 grid gap-2"
+          data-testid="text-job-form"
+          @submit.prevent="submit"
+        >
+          <div class="grid gap-2 @md:grid-cols-2">
+            <label class="form-control">
+              <span class="label-text text-xs"
+                >Model (verified local Resources)</span
+              >
+              <select
+                v-model="draftModelKey"
+                class="select select-bordered select-sm rounded-xl"
+                required
+              >
+                <option value="" disabled>Choose a model</option>
+                <option
+                  v-for="model in textJobStore.models"
+                  :key="`${model.provider}:${model.model}`"
+                  :value="`${model.provider}:${model.model}`"
+                  :disabled="!model.served"
+                >
+                  {{ model.label }} · {{ model.quantization }}
+                  {{ model.served ? '' : '(not served by the live scheduler)' }}
+                </option>
+              </select>
+            </label>
+            <label class="form-control">
+              <span class="label-text text-xs">Due</span>
+              <select
+                v-model.number="draft.dueMinutes"
+                class="select select-bordered select-sm rounded-xl"
+              >
+                <option
+                  v-for="preset in TEXT_JOB_DUE_PRESETS"
+                  :key="preset.minutes"
+                  :value="preset.minutes"
+                >
+                  {{ preset.label }}
+                </option>
+              </select>
+            </label>
+          </div>
+          <label class="form-control">
+            <span class="label-text text-xs">System (optional)</span>
+            <input
+              v-model="draft.system"
+              type="text"
+              maxlength="4000"
+              class="input input-bordered input-sm rounded-xl"
+            />
+          </label>
+          <label class="form-control">
+            <span class="label-text text-xs">Prompt</span>
+            <textarea
+              v-model="draft.prompt"
+              rows="4"
+              maxlength="20000"
+              required
+              class="textarea textarea-bordered rounded-xl text-sm"
+            />
+          </label>
+          <div class="grid gap-2 @md:grid-cols-3">
+            <label class="form-control">
+              <span class="label-text text-xs">Output</span>
+              <select
+                v-model="draft.format"
+                class="select select-bordered select-sm rounded-xl"
+              >
+                <option value="text">Text</option>
+                <option value="json">JSON</option>
+              </select>
+            </label>
+            <label class="form-control">
+              <span class="label-text text-xs"
+                >Max tokens (≤ {{ TEXT_JOB_CONSOLE_MAX_TOKENS }})</span
+              >
+              <input
+                v-model.number="draft.maxTokens"
+                type="number"
+                min="1"
+                :max="TEXT_JOB_CONSOLE_MAX_TOKENS"
+                class="input input-bordered input-sm rounded-xl"
+              />
+            </label>
+            <label class="form-control">
+              <span class="label-text text-xs">Priority (−100 to 100)</span>
+              <input
+                v-model.number="draft.priority"
+                type="number"
+                min="-100"
+                max="100"
+                class="input input-bordered input-sm rounded-xl"
+              />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] text-base-content/55">
+              Runs only on the local GPU when the shared scheduler is enabled;
+              no cloud fallback.
+            </p>
+            <button
+              type="submit"
+              class="btn btn-primary btn-sm rounded-xl"
+              :disabled="!canSubmit"
+            >
+              <span v-if="textJobStore.submitting" class="kr-spinner-xs" />
+              Queue text job
+            </button>
+          </div>
+        </form>
+      </details>
+
+      <!-- Jobs -->
+      <p
+        v-if="!textJobStore.jobs.length && !textJobStore.loadingJobs"
+        class="rounded-2xl border border-dashed border-base-300 p-6 text-center text-sm text-base-content/55"
+      >
+        No {{ textJobStore.statusFilter }} text jobs.
+      </p>
+      <article
+        v-for="job in textJobStore.jobs"
+        :key="job.id"
+        class="grid gap-1.5 rounded-2xl border border-base-300 bg-base-100 p-3 text-xs shadow-sm"
+        :data-testid="`text-job-${job.id}`"
+      >
+        <header class="flex flex-wrap items-center gap-2">
+          <strong class="text-sm">#{{ job.id }}</strong>
+          <span class="badge badge-sm" :class="statusBadge(job.status)">{{
+            job.status
+          }}</span>
+          <span class="font-mono">{{ job.provider }}/{{ job.model }}</span>
+          <span class="text-base-content/55">priority {{ job.priority }}</span>
+          <span v-if="job.deadlineAt" :class="dueClass(job)">
+            {{ dueLabel(job) }}
+          </span>
+          <span class="text-base-content/55">
+            attempt {{ job.attempts }}/{{ job.maxAttempts }}
+          </span>
+          <span
+            v-if="job.leaseOwner && job.status === 'CLAIMED'"
+            class="text-info"
+          >
+            on {{ job.leaseOwner }}
+          </span>
+          <button
+            v-if="job.status === 'PENDING' || job.status === 'CLAIMED'"
+            type="button"
+            class="kr-btn-outline-xs ml-auto"
+            :disabled="!!job.cancelRequestedAt"
+            @click="textJobStore.cancel(job.id)"
+          >
+            {{ job.cancelRequestedAt ? 'Cancelling…' : 'Cancel' }}
+          </button>
+        </header>
+        <p v-if="job.error" class="text-error">{{ job.error }}</p>
+        <details v-if="job.result?.text" class="rounded-xl bg-base-200/60 p-2">
+          <summary class="cursor-pointer font-semibold">
+            Result
+            <span class="font-normal text-base-content/55">
+              {{ resultMeta(job) }}
+            </span>
+          </summary>
+          <pre
+            class="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words font-mono text-[11px]"
+            >{{ job.result.text }}</pre>
+          <button
+            type="button"
+            class="kr-btn-outline-xs mt-1"
+            @click="copyResult(job)"
+          >
+            {{ copiedId === job.id ? 'Copied' : 'Copy result' }}
+          </button>
+        </details>
+      </article>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { useUserStore } from '@/stores/userStore'
+import {
+  TEXT_JOB_STATUS_FILTERS,
+  useTextJobStore,
+  type TextJobStatus,
+  type TextJobView,
+} from '@/stores/textJobStore'
+import {
+  TEXT_JOB_CONSOLE_MAX_TOKENS,
+  TEXT_JOB_DUE_PRESETS,
+} from '~/utils/textJobDue'
+
+const userStore = useUserStore()
+const textJobStore = useTextJobStore()
+const hasMounted = ref(false)
+const composerOpen = ref(false)
+const copiedId = ref<number | null>(null)
+const draftModelKey = ref('')
+const draft = reactive({
+  prompt: '',
+  system: '',
+  format: 'text' as 'text' | 'json',
+  maxTokens: 512,
+  priority: 0,
+  dueMinutes: 60,
+})
+let timer: ReturnType<typeof setInterval> | null = null
+
+const lanePaused = computed(() => !!textJobStore.status?.lane?.paused)
+const worker = computed(() => textJobStore.liveWorkers[0] ?? null)
+
+const gpuLabel = computed(() => {
+  if (!worker.value) return 'no text worker'
+  const gpu = worker.value.gpu
+  if (!gpu) return 'worker online'
+  if (gpu.state === 'text') return `text · ${gpu.batchModel ?? 'batch'}`
+  return gpu.state
+})
+const gpuTitle = computed(() => {
+  if (!worker.value) {
+    return 'No local text worker has polled in the last 2 minutes (the shared scheduler is off or offline).'
+  }
+  const gpu = worker.value.gpu
+  return `${worker.value.workerId}${gpu?.reason ? ` — ${gpu.reason}` : ''}`
+})
+const gpuDotClass = computed(() => {
+  const state = worker.value?.gpu?.state
+  if (!worker.value) return 'bg-base-content/30'
+  if (state === 'quarantined') return 'bg-error'
+  if (state === 'hold') return 'bg-warning'
+  if (state === 'text') return 'bg-info'
+  return 'bg-success'
+})
+
+const canSubmit = computed(
+  () =>
+    !textJobStore.submitting &&
+    draftModelKey.value !== '' &&
+    draft.prompt.trim().length > 0 &&
+    Number.isInteger(draft.maxTokens) &&
+    draft.maxTokens >= 1 &&
+    draft.maxTokens <= TEXT_JOB_CONSOLE_MAX_TOKENS &&
+    Number.isInteger(draft.priority) &&
+    draft.priority >= -100 &&
+    draft.priority <= 100,
+)
+
+async function submit() {
+  if (!canSubmit.value) return
+  const choice = textJobStore.models.find(
+    (m) => `${m.provider}:${m.model}` === draftModelKey.value,
+  )
+  if (!choice || !choice.served) return
+  const id = await textJobStore.enqueue({
+    provider: choice.provider,
+    model: choice.model,
+    prompt: draft.prompt,
+    system: draft.system,
+    format: draft.format,
+    maxTokens: draft.maxTokens,
+    priority: draft.priority,
+    dueMinutes: draft.dueMinutes,
+  })
+  if (id !== null) {
+    draft.prompt = ''
+    if (textJobStore.statusFilter !== 'PENDING') {
+      await textJobStore.setStatusFilter('PENDING')
+    }
+  }
+}
+
+async function toggleLane() {
+  await textJobStore.setLanePaused(
+    !lanePaused.value,
+    lanePaused.value ? undefined : 'Paused from the admin text lane',
+  )
+}
+
+function formatAge(seconds: number) {
+  if (seconds < 90) return `${seconds}s`
+  if (seconds < 5400) return `${Math.round(seconds / 60)}m`
+  if (seconds < 172800) return `${Math.round(seconds / 3600)}h`
+  return `${Math.round(seconds / 86400)}d`
+}
+
+function dueLabel(job: TextJobView) {
+  if (!job.deadlineAt) return ''
+  const seconds = Math.round((Date.parse(job.deadlineAt) - Date.now()) / 1000)
+  return seconds >= 0
+    ? `due in ${formatAge(seconds)}`
+    : `due ${formatAge(-seconds)} ago`
+}
+
+function dueClass(job: TextJobView) {
+  if (!job.deadlineAt || job.status === 'DONE') return 'text-base-content/55'
+  const seconds = (Date.parse(job.deadlineAt) - Date.now()) / 1000
+  return seconds < 600 ? 'font-semibold text-warning' : 'text-base-content/55'
+}
+
+function statusBadge(status: TextJobStatus) {
+  return {
+    PENDING: 'badge-ghost',
+    CLAIMED: 'badge-info',
+    DONE: 'badge-success',
+    FAILED: 'badge-error',
+    CANCELLED: 'badge-neutral',
+  }[status]
+}
+
+function resultMeta(job: TextJobView) {
+  const parts: string[] = []
+  const tokens = job.result?.usage?.completionTokens
+  if (typeof tokens === 'number') parts.push(`${tokens} tokens`)
+  if (typeof job.result?.durationMs === 'number') {
+    parts.push(`${(job.result.durationMs / 1000).toFixed(1)}s`)
+  }
+  if (job.result?.finishReason) parts.push(job.result.finishReason)
+  return parts.join(' · ')
+}
+
+async function copyResult(job: TextJobView) {
+  if (!job.result?.text) return
+  try {
+    await navigator.clipboard.writeText(job.result.text)
+    copiedId.value = job.id
+    setTimeout(() => {
+      if (copiedId.value === job.id) copiedId.value = null
+    }, 1500)
+  } catch {
+    textJobStore.error =
+      'Clipboard unavailable; select the result text instead.'
+  }
+}
+
+onMounted(async () => {
+  hasMounted.value = true
+  if (!userStore.isAdmin) return
+  await Promise.all([textJobStore.refresh(), textJobStore.fetchModels()])
+  const first = textJobStore.servedModels[0]
+  if (first && !draftModelKey.value)
+    draftModelKey.value = `${first.provider}:${first.model}`
+  timer = setInterval(() => {
+    if (document.visibilityState === 'visible')
+      void textJobStore.refresh({ quiet: true })
+  }, 10_000)
+})
+
+onBeforeUnmount(() => {
+  if (timer) clearInterval(timer)
+})
+</script>
+
+<style scoped>
+.kr-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: row;
+}
+</style>

@@ -25,6 +25,22 @@ import {
 
 import { summarizeTextJobs } from '../../server/utils/textJobSummary'
 import {
+  parseTextWorkerGpuReport,
+  verifiedTextModels,
+} from '../../server/utils/textJobConsole'
+import {
+  __resetTextWorkerRegistry,
+  listTextWorkers,
+  recordTextWorkerPoll,
+} from '../../server/utils/textWorkerRegistry'
+import {
+  TEXT_JOB_CONSOLE_MAX_TOKENS,
+  TEXT_JOB_DUE_MAX_MINUTES,
+  TEXT_JOB_DUE_MIN_MINUTES,
+  TEXT_JOB_DUE_PRESETS,
+  textJobDueAt,
+} from '../textJobDue'
+import {
   buildComfyTextJobRequest,
   parseComfyTextJobHistory,
   parseComfyTextJobPromptId,
@@ -665,6 +681,122 @@ assert.deepEqual(pausedSummary, {
   truncated: true,
   groups: [],
 })
+
+// Admin text lane (t-018): due targets 2 minutes to 5 days.
+assert.equal(TEXT_JOB_DUE_MIN_MINUTES, 2)
+assert.equal(TEXT_JOB_DUE_MAX_MINUTES, 5 * 24 * 60)
+assert.ok(
+  TEXT_JOB_DUE_PRESETS.every(
+    (p) =>
+      p.minutes >= TEXT_JOB_DUE_MIN_MINUTES &&
+      p.minutes <= TEXT_JOB_DUE_MAX_MINUTES,
+  ),
+)
+assert.equal(TEXT_JOB_DUE_PRESETS[0]!.minutes, 2)
+assert.equal(TEXT_JOB_DUE_PRESETS.at(-1)!.minutes, TEXT_JOB_DUE_MAX_MINUTES)
+assert.equal(textJobDueAt(2, now).getTime(), now.getTime() + 120_000)
+for (const bad of [1.99, 7201, Number.NaN, '60', null]) {
+  assert.throws(() => textJobDueAt(bad, now), /between 2 minutes and 5 days/)
+}
+// The live Ollama executor refuses maxTokens >= 4096.
+assert.ok(TEXT_JOB_CONSOLE_MAX_TOKENS < 4096)
+
+// Model choices only from active, private, verified LANGUAGE_MODEL Resources.
+const digest = 'a'.repeat(64)
+const ollamaManifest = {
+  kind: 'ollama',
+  tag: 'qwen3:4b',
+  digest,
+  sizeBytes: 2_497_280_256,
+  licenseId: 'apache-2.0',
+  quantization: 'Q4_K_M',
+}
+const ggufManifest = {
+  kind: 'gguf',
+  repo: 'Qwen/Qwen3-4B-GGUF',
+  revision: 'b'.repeat(40),
+  filename: 'Qwen3-4B-Q4_K_M.gguf',
+  digest: 'c'.repeat(64),
+  sizeBytes: 2_497_280_256,
+  licenseId: 'apache-2.0',
+  quantization: 'Q4_K_M',
+}
+const resource = (id: number, manifest: unknown, extra = {}) => ({
+  id,
+  name: `language-model:x${id}`,
+  resourceType: 'LANGUAGE_MODEL',
+  description: JSON.stringify(manifest),
+  isActive: true,
+  isPublic: false,
+  ...extra,
+})
+const models = verifiedTextModels([
+  resource(1, ggufManifest),
+  resource(2, ollamaManifest),
+  resource(3, ollamaManifest, { isActive: false }),
+  resource(4, ollamaManifest, { isPublic: true }),
+  resource(5, ollamaManifest, { resourceType: 'CHECKPOINT' }),
+  resource(6, { ...ollamaManifest, tag: 'qwen3:latest' }),
+  { ...resource(7, ollamaManifest), description: 'not json' },
+  { ...resource(8, ollamaManifest), name: 'other:x8' },
+])
+assert.deepEqual(
+  models.map((m) => [m.resourceId, m.provider, m.model, m.served]),
+  [
+    [2, 'ollama', 'qwen3:4b', true],
+    [1, 'comfy', `${'c'.repeat(64)}.gguf`, false],
+  ],
+)
+
+// GPU status reports from the scheduler's summary poll.
+assert.deepEqual(
+  parseTextWorkerGpuReport({
+    state: 'text',
+    reason: 'art idle',
+    batchModel: 'qwen3:4b',
+  }),
+  { state: 'text', reason: 'art idle', batchModel: 'qwen3:4b' },
+)
+assert.deepEqual(
+  parseTextWorkerGpuReport({
+    state: 'hold',
+    reason: 'bad\nline',
+    batchModel: 7,
+  }),
+  { state: 'hold', reason: null, batchModel: null },
+)
+for (const bad of [null, [], 'text', { state: 'busy' }]) {
+  assert.equal(parseTextWorkerGpuReport(bad), null)
+}
+__resetTextWorkerRegistry()
+recordTextWorkerPoll(
+  {
+    workerId: 'ferngrotto-text',
+    providers: ['ollama'],
+    models: ['qwen3:4b'],
+    gpu: { state: 'art', reason: null, batchModel: null },
+  },
+  now,
+)
+recordTextWorkerPoll(
+  { workerId: 'old-box', providers: ['ollama'], models: [], gpu: null },
+  new Date(now.getTime() - 10 * 60_000),
+)
+const workers = listTextWorkers(new Date(now.getTime() + 30_000))
+assert.deepEqual(
+  workers.map((w) => [w.workerId, w.live]),
+  [
+    ['ferngrotto-text', true],
+    ['old-box', false],
+  ],
+)
+__resetTextWorkerRegistry()
+
+// Console routes keep their authorization gates and record worker polls.
+assert.match(route('models.get.ts'), /requireAdminApiUser/)
+assert.match(route('status.get.ts'), /requireAdminApiUser/)
+assert.match(route('worker.post.ts'), /recordTextWorkerPoll\(/)
+assert.match(route('worker.post.ts'), /parseTextWorkerGpuReport\(body\.gpu\)/)
 
 // Candidate Comfy workflow uses the pinned node-suite API, not a job graph.
 const comfyJob = {

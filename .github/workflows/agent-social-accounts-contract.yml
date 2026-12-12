@@ -6,7 +6,7 @@ on:
     paths:
       - 'prisma/agent-profile.prisma'
       - 'prisma/migrations/20261212030000_agent_social_accounts/**'
-      - 'server/api/agent-profiles/[[]id]/social-accounts/**'
+      - 'server/api/agent-profiles/\[id\]/social-accounts/**'
       - 'server/utils/agentSocialAccounts.ts'
       - 'server/utils/agentSocialNetworks.ts'
       - 'server/utils/secretCrypto.ts'

@@ -5,6 +5,7 @@
 // holds, so two workers can never both finish a job and a stale worker cannot
 // overwrite a reclaimed one. Pure validation lives in textJobContract.ts.
 import prisma from './prisma'
+import { checkDailyDreamPitchClaim } from './dailyDreamPitchClaimGuard'
 import {
   TEXT_JOB_CLAIM_ORDER,
   TextJobContractError,
@@ -129,15 +130,41 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
   const now = new Date()
   await reapTextJobs(now)
   const where = textJobClaimableWhere(filter, now)
+  const skipped: number[] = []
   for (let round = 0; round < 5; round++) {
     const candidate = await prisma.textJob.findFirst({
       where: {
         ...where,
+        ...(skipped.length ? { id: { notIn: skipped } } : {}),
         attempts: { lt: prisma.textJob.fields.maxAttempts },
       },
       orderBy: TEXT_JOB_CLAIM_ORDER,
     })
     if (!candidate) return null
+    const decision = await checkDailyDreamPitchClaim(candidate)
+    if (decision !== 'allow') {
+      skipped.push(candidate.id)
+      if (decision === 'cancel') {
+        await prisma.textJob.updateMany({
+          where: {
+            id: candidate.id,
+            status: candidate.status,
+            attempts: candidate.attempts,
+            leaseToken: candidate.leaseToken,
+            cancelRequestedAt: null,
+          },
+          data: {
+            status: 'CANCELLED',
+            cancelRequestedAt: new Date(),
+            finishedAt: new Date(),
+            error: 'Dream pitch request or reference changed.',
+            leaseToken: null,
+            leaseExpiresAt: null,
+          },
+        })
+      }
+      continue
+    }
     const request = parseStoredTextJobRequest(candidate.request)
     const leaseToken = newTextJobLeaseToken()
     const won = await prisma.textJob.updateMany({

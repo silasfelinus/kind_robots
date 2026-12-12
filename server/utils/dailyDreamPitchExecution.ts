@@ -9,8 +9,10 @@ import {
 } from '../../utils/dailyDreamQueue'
 import {
   parseTextJobEnqueue,
+  parseStoredTextJobRequest,
   type TextJobDefaults,
   type TextJobEnqueueInput,
+  type TextJobProvider,
 } from './textJobContract'
 
 type PitchContext = {
@@ -250,4 +252,108 @@ export async function executeDailyDreamAgentPitches(
   }
   await worker.assertLease()
   return collectDailyDreamPitchJobs(plans, jobs)
+}
+
+export type DailyDreamPitchJobIdentity = {
+  requestId: number
+  outputId: number
+  round: number
+  retry: number
+  baseKey: string
+}
+
+/** Reserve this namespace even when the key is malformed or case changed. */
+export function isDailyDreamPitchJobKey(key: string | null): boolean {
+  return key !== null && /^ddpitch:/i.test(key)
+}
+
+export function parseDailyDreamPitchJobKey(
+  key: string,
+): DailyDreamPitchJobIdentity | null {
+  const match =
+    /^(ddpitch:([1-9][0-9]*):([1-9][0-9]*):([1-9][0-9]*):[a-f0-9]{32})(?::r([1-4]))?$/.exec(
+      key,
+    )
+  if (!match) return null
+  const [requestId, outputId, round] = match.slice(2, 5).map(Number)
+  if (
+    [requestId, outputId, round].some(
+      (value) => !Number.isSafeInteger(value) || value! > 2147483647,
+    )
+  ) {
+    return null
+  }
+  return {
+    requestId: requestId!,
+    outputId: outputId!,
+    round: round!,
+    retry: Number(match[5] ?? 0),
+    baseKey: match[1]!,
+  }
+}
+
+export function dailyDreamPitchJobMatches(
+  identity: DailyDreamPitchJobIdentity,
+  plan: DailyDreamPitchPlan,
+  job: { provider: TextJobProvider; model: string; request: string },
+): boolean {
+  if (
+    identity.baseKey !== plan.idempotencyKey ||
+    identity.round !== plan.round
+  ) {
+    return false
+  }
+  try {
+    const expected = dailyDreamPitchTextJob(
+      plan,
+      {
+        provider: job.provider,
+        models: { [job.provider]: job.model },
+      },
+      identity.retry,
+    )
+    return (
+      JSON.stringify(parseStoredTextJobRequest(job.request)) ===
+      JSON.stringify(expected.request)
+    )
+  } catch {
+    return false
+  }
+}
+
+export type DailyDreamPitchClaimDecision = 'allow' | 'defer' | 'cancel'
+
+export function dailyDreamPitchParentDecision(
+  identity: DailyDreamPitchJobIdentity,
+  userId: number,
+  parent: {
+    userId: number
+    provider: string
+    status: string
+    leaseToken: string | null
+    leaseExpiresAt: Date | null
+    Outputs: readonly { id: number; status: string; pitchRound: number }[]
+  } | null,
+  now: Date,
+): DailyDreamPitchClaimDecision {
+  if (
+    !parent ||
+    parent.userId !== userId ||
+    parent.provider !== 'local' ||
+    !['QUEUED', 'PITCHING'].includes(parent.status) ||
+    !parent.Outputs.some(
+      (output) =>
+        output.id === identity.outputId &&
+        output.status === 'PENDING' &&
+        output.pitchRound + 1 === identity.round,
+    )
+  ) {
+    return 'cancel'
+  }
+  return parent.status === 'PITCHING' &&
+    parent.leaseToken &&
+    parent.leaseExpiresAt &&
+    parent.leaseExpiresAt > now
+    ? 'allow'
+    : 'defer'
 }

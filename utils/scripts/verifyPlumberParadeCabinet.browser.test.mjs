@@ -14,7 +14,8 @@ const names = [
   'parade-interior-panel',
 ]
 const sourceDir = process.env.PLUMBER_PARADE_ORIGINALS
-const output = process.env.PLUMBER_PARADE_CAPTURES ?? 'test-results/plumber-parade/synthetic'
+const output =
+  process.env.PLUMBER_PARADE_CAPTURES ?? 'test-results/plumber-parade/synthetic'
 await mkdir(output, { recursive: true })
 const images = new Map()
 for (const [i, name] of names.entries()) {

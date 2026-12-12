@@ -9,6 +9,7 @@ import { requireHumanOrRainbowApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
 import { decryptSecret, encryptSecret } from '@/server/utils/secretCrypto'
+import { blueskyOAuthConfigured } from '@/server/utils/blueskyOAuth'
 import {
   SOCIAL_PLATFORMS,
   SocialNetworkError,
@@ -87,7 +88,11 @@ export function requireStorageReady() {
 
 export function socialCapabilities() {
   const ready = storageReady()
-  return { storageReady: ready, blueskyOAuth: false, moltbookRegister: ready }
+  return {
+    storageReady: ready,
+    blueskyOAuth: blueskyOAuthConfigured(),
+    moltbookRegister: ready,
+  }
 }
 
 export async function listSocialAccounts(profileId: number) {

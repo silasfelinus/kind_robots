@@ -21,6 +21,7 @@ import {
   type TextJobClaimFilter,
   type TextJobEnqueueInput,
 } from './textJobContract'
+import { TEXT_JOB_SUMMARY_ROW_LIMIT, summarizeTextJobs } from './textJobSummary'
 
 function leaseLost(): never {
   throw new TextJobContractError('TextJob lease expired or changed.', 409)
@@ -360,4 +361,33 @@ export async function cancelTextJob(id: number) {
     }
   }
   throw new TextJobContractError('TextJob changed during cancellation.', 409)
+}
+
+/** Read-only snapshot of the work `filter` could claim right now, grouped by
+ * provider/model for the shared GPU scheduler (t-017). Claims nothing. */
+export async function summarizeClaimableTextJobs(
+  filter: TextJobClaimFilter,
+  paused: boolean,
+) {
+  const rows = await prisma.textJob.findMany({
+    where: {
+      ...textJobClaimableWhere(filter, new Date()),
+      attempts: { lt: prisma.textJob.fields.maxAttempts },
+    },
+    orderBy: TEXT_JOB_CLAIM_ORDER,
+    take: TEXT_JOB_SUMMARY_ROW_LIMIT + 1,
+    select: {
+      provider: true,
+      model: true,
+      priority: true,
+      deadlineAt: true,
+      createdAt: true,
+    },
+  })
+  const truncated = rows.length > TEXT_JOB_SUMMARY_ROW_LIMIT
+  return summarizeTextJobs(
+    truncated ? rows.slice(0, TEXT_JOB_SUMMARY_ROW_LIMIT) : rows,
+    paused,
+    truncated,
+  )
 }

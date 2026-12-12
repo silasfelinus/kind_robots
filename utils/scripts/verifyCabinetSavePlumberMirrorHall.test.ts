@@ -182,11 +182,14 @@ assert.equal(run.deaths, 0)
   }
   function walk(col: number) {
     const target = at(col)
-    for (let i = 0; i < 300 && Math.abs(twinRun.hero.x - target) > 3; i++) {
-      step([twinRun.hero.x < target ? 'right' : 'left'])
+    for (let i = 0; i < 300; i++) {
+      const distance = target - twinRun.hero.x
+      if (Math.abs(distance) <= 3 && Math.abs(twinRun.hero.vx) < 0.25) break
+      const coast = twinRun.hero.vx * 2.5
+      if (Math.abs(distance - coast) <= 3) step()
+      else step([distance < coast ? 'left' : 'right'])
       assert.equal(twinRun.mode, 'play')
     }
-    for (let i = 0; i < 10; i++) step()
     assert.ok(Math.abs(twinRun.hero.x - target) <= 6)
   }
   for (let i = 0; i < 10; i++) step()

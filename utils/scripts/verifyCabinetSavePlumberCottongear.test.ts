@@ -31,7 +31,7 @@ import {
   parseStage,
   type StageDef,
 } from '../arcade/games/savePlumberLevels'
-import { stageNode } from '../arcade/games/savePlumberOverworld'
+import { nodeReachable, stageNode } from '../arcade/games/savePlumberOverworld'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
 import { measureClearTime } from './reportSavePlumberClearTimes'
@@ -40,6 +40,7 @@ import {
   frame,
   heroCol,
   jumpTo,
+  pilotUntil,
   walkTo,
 } from './savePlumberCanopiesRoute'
 
@@ -418,7 +419,8 @@ const station = COTTONGEAR_STATION
   assert.equal(run.deaths, 0)
 }
 
-// 4. Map entry: A on node 4-3 opens the extended Gen-1 course.
+// Connected saved-adventure replay: real map entry, live foes and camera,
+// full approach, weighed Cotton Line, five-fork Sugar Line and saved exit.
 {
   const file = readPlumberFile({
     v: 3,
@@ -428,8 +430,33 @@ const station = COTTONGEAR_STATION
         heroine: 3,
         stage: CAMPAIGN.findIndex((course) => course.code === '4-2'),
         node: '4-3',
+        done: [
+          '1-1',
+          '1-2',
+          '1-h',
+          '1-3',
+          '1-f',
+          '1-4',
+          '1-castle',
+          '2-1',
+          '2-3',
+          '2-2',
+          '2-h',
+          '2-4',
+          '2-f',
+          '2-castle',
+          '3-1',
+          '3-2',
+          '3-h',
+          '3-3',
+          '3-f',
+          '3-4',
+          '3-castle',
+          '4-1',
+          '4-2',
+        ],
         score: 0,
-        lives: 3,
+        lives: 5,
         tokens: 0,
       },
     ],
@@ -443,6 +470,69 @@ const station = COTTONGEAR_STATION
   assert.equal(run.mode, 'play')
   assert.equal(run.stage.code, def.code, 'node 4-3 plays Cottongear Coaster')
   assert.equal(run.orchardCarts.length, 2, 'both coaster cars wait')
+  assert.equal(run.autopilot, false, 'real gameplay, not fixed pilot platforms')
+  assert.ok(!nodeReachable('4-h', run.progress))
+  const start = run.tick
+  // The low tunnel slows crouch-walking into the patrolling foe. Take the
+  // roof with ordinary jump and movement inputs before rejoining the pilot.
+  const tunnel = COTTONGEAR_APPROACH_START + COTTONGEAR_ACT_WIDTH
+  pilotUntil(run, () => run.ground && heroCol(run) >= tunnel + 6)
+  assert.ok(jumpTo(run, tunnel + 12.5, 19), 'jump onto the grease tunnel roof')
+  for (
+    let i = 0;
+    i < 100 && modeOf(run) === 'play' && heroCol(run) < tunnel + 22;
+    i++
+  ) {
+    frame(run, ['right', 'b'])
+  }
+  assert.ok(heroCol(run) >= tunnel + 22, 'cleared the grease tunnel roof')
+  pilotUntil(run, () => run.ground && heroCol(run) >= COTTONGEAR_SPINE + 2)
+  assert.equal(run.mode, 'play', 'alive at the end of the connected approach')
+  assert.ok(
+    heroCol(run) >= COTTONGEAR_SPINE,
+    'reached the yard without teleporting',
+  )
+  assert.ok(heroCol(run) < COTTONGEAR_SHELF.from, 'before the prize shelf')
+  const checkpoint = COTTONGEAR_APPROACH_START + 3 * COTTONGEAR_ACT_WIDTH + 104
+  assert.ok(Math.abs(run.checkpoint.x / TILE - checkpoint) < 2)
+  walkTo(run, COTTONGEAR_SHELF.from - 3)
+  assert.ok(jumpTo(run, COTTONGEAR_SHELF.boots.col + 0.5, COTTONGEAR_SHELF.row))
+  assert.equal(run.power, 'ballast')
+  const cotton = ride(run, 0)
+  assert.equal(
+    cotton.cart.lower,
+    true,
+    'weighed car takes the maintenance tunnel',
+  )
+  walkTo(run, station.checkpoint.col + 2)
+  assert.ok(Math.abs(run.checkpoint.x / TILE - station.checkpoint.col) < 2)
+  walkTo(run, station.boots.col + 0.5)
+  assert.equal(run.power, 'ballast')
+  const sugar = forkTest(run, test.heavy)
+  assert.deepEqual(sugar.routes, [...test.heavy])
+  assert.equal(sugar.hits, 0, 'all five forks read cleanly')
+  for (let i = 0; i < 1200 && modeOf(run) === 'play'; i++) frame(run, ['right'])
+  assert.equal(run.mode, 'clear')
+  assert.ok(run.cleared.includes(def.code))
+  const seconds = (run.tick - start) / 60
+  for (let i = 0; i < 3000 && modeOf(run) !== 'map'; i++) frame(run)
+  for (let i = 0; i < 240 && (run.mapWalk || run.mapRevealTimer); i++)
+    frame(run)
+  assert.equal(run.mode, 'map')
+  assert.ok(run.done.has('4-3'), 'cleared map node, not Gen-1 stage code')
+  assert.ok(nodeReachable('4-h', run.progress))
+  const reloaded = new PlumberRun({
+    ...options,
+    resume: readPlumberFile(JSON.parse(JSON.stringify(run.save))),
+  })
+  frame(reloaded, [], ['start'])
+  frame(reloaded, [], ['a'])
+  assert.equal(reloaded.mode, 'map')
+  assert.ok(reloaded.done.has('4-3'))
+  assert.ok(nodeReachable('4-h', reloaded.progress))
+  console.log(
+    `4-3 connected real-input clear: ${seconds.toFixed(2)} s; ${run.deaths} deaths`,
+  )
 }
 
 // The full cold-start expert route also reaches the goal at medium pacing.

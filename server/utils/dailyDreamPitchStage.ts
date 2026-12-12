@@ -22,7 +22,9 @@ export async function completeDailyDreamPitchStage(
         leaseToken,
         status: 'PITCHING',
         provider: expectedProvider,
-        ...(expectedRevision === undefined ? {} : { revision: expectedRevision }),
+        ...(expectedRevision === undefined
+          ? {}
+          : { revision: expectedRevision }),
         leaseExpiresAt: { gte: new Date() },
       },
       data: { revision: { increment: 1 } },

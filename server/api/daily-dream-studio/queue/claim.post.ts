@@ -13,21 +13,32 @@ export default defineEventHandler(async (event) => {
     const auth = await requireDailyDreamWorker(event)
     const input = parseDailyDreamClaim(await readBody(event))
     if (input.provider === 'agent' && auth.isServerKey)
-      throw createError({ statusCode: 403, message: 'Trusted admin agent required.' })
+      throw createError({
+        statusCode: 403,
+        message: 'Trusted admin agent required.',
+      })
     if (input.provider === 'local' && !auth.isServerKey)
-      throw createError({ statusCode: 403, message: 'Render-box credentials required.' })
+      throw createError({
+        statusCode: 403,
+        message: 'Render-box credentials required.',
+      })
     if (input.stage !== 'pitch')
-      throw createError({ statusCode: 503, message: 'Creation worker unavailable.' })
+      throw createError({
+        statusCode: 503,
+        message: 'Creation worker unavailable.',
+      })
     setHeader(event, 'Cache-Control', 'private, no-store')
     const result = await claimDailyDreamWork(input)
     return {
       success: true,
-      data: result.claim ? {
-        requestId: result.claim.request.id,
-        leaseToken: result.claim.leaseToken,
-        leaseExpiresAt: result.claim.leaseExpiresAt,
-        stage: result.claim.stage,
-      } : null,
+      data: result.claim
+        ? {
+            requestId: result.claim.request.id,
+            leaseToken: result.claim.leaseToken,
+            leaseExpiresAt: result.claim.leaseExpiresAt,
+            stage: result.claim.stage,
+          }
+        : null,
       reason: result.reason,
       statusCode: 200,
       message: result.claim ? 'Claimed.' : 'Nothing to claim right now.',

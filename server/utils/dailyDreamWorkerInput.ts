@@ -96,7 +96,11 @@ export function parseDailyDreamPitchCompletion(value: unknown): {
   const input = body(value, ['leaseToken', 'result', 'planKeys'])
   if (input.result === undefined) invalid('Pitch result is required.')
   let planKeys
-  try { planKeys = parseAgentPitchPlanKeys(input.planKeys) } catch { invalid('Invalid pitch plan keys.') }
+  try {
+    planKeys = parseAgentPitchPlanKeys(input.planKeys)
+  } catch {
+    invalid('Invalid pitch plan keys.')
+  }
   return {
     leaseToken: parseDailyDreamLeaseToken(input.leaseToken),
     result: input.result,

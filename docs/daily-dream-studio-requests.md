@@ -211,7 +211,6 @@ round. On terminal job failure a later Dream lease can open a bounded new
 retry slot; pending and completed jobs are reused. No new provider default,
 paid fallback or external agent permission is granted. Submit stays hidden.
 
-
 ### Trusted agent pitch session
 
 Use an existing authorized admin session and private local execution context.

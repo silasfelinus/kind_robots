@@ -210,3 +210,35 @@ failure/retry release. An expired or lost Dream lease must never complete a
 round. On terminal job failure a later Dream lease can open a bounded new
 retry slot; pending and completed jobs are reused. No new provider default,
 paid fallback or external agent permission is granted. Submit stays hidden.
+
+### Trusted agent pitch session
+
+Use an existing authorized admin session and private local execution context.
+The worker claim endpoint returns only request ID and lease, not the full
+member row. Local scheduler stays on its dedicated metadata tick. Creation
+claims are intentionally unavailable until the canonical materializer lands.
+
+1. POST `/api/daily-dream-studio/queue/claim` with
+   `{ "provider": "agent", "stage": "pitch", "workerId": "unique-session-id" }`.
+   Stop if the response data is null.
+2. POST `/api/daily-dream-studio/queue/{id}/agent-plan` with the lease token.
+   This renews the lease and resolves the current original owner's Facets and
+   references. Process the returned per-output system/prompt pairs in the
+   authorized trusted context only. `allowExternalModel: false` is a hard
+   prohibition on sending member text to external model APIs. If no trusted
+   execution context exists, release as unavailable rather than forwarding
+   data or inventing pitches. Never print leases, prompts or responses into
+   shared logs, GitHub issues or Conductor task events.
+3. Refresh agent-plan between outputs and before completing; compare the
+   ordered idempotency keys to the first plan. Abort on any changed key or
+   failed lease. Generate exactly the required pitch count for each key.
+4. POST `/api/daily-dream-studio/queue/{id}/complete-pitch` with
+   `{ leaseToken, planKeys, result: { outputs: [...] } }`, using the exact
+   ordered plan keys and validated output schema. The server recomputes the
+   plan, checks its revision and commits all pitches or none. A repeated
+   completion returns the existing receipt. Use the existing release route
+   for unavailable/retry/fail, with a generic non-sensitive reason.
+
+This is the session-driven agent protocol; no cloud model API or new schedule
+is invoked by the application. Live trusted execution remains part of final
+acceptance.

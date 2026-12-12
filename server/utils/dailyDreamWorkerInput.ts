@@ -1,4 +1,5 @@
 import { createError } from 'h3'
+import { parseAgentPitchPlanKeys } from '~/utils/dailyDreamAgentPlan'
 import {
   isDailyDreamProvider,
   isDailyDreamStage,
@@ -90,11 +91,19 @@ export function parseDailyDreamRelease(value: unknown): {
 export function parseDailyDreamPitchCompletion(value: unknown): {
   leaseToken: string
   result: unknown
+  planKeys: string[]
 } {
-  const input = body(value, ['leaseToken', 'result'])
+  const input = body(value, ['leaseToken', 'result', 'planKeys'])
   if (input.result === undefined) invalid('Pitch result is required.')
+  let planKeys
+  try {
+    planKeys = parseAgentPitchPlanKeys(input.planKeys)
+  } catch {
+    invalid('Invalid pitch plan keys.')
+  }
   return {
     leaseToken: parseDailyDreamLeaseToken(input.leaseToken),
     result: input.result,
+    planKeys,
   }
 }

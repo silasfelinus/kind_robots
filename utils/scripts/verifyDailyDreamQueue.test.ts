@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  agentPitchPlansMatch,
+  parseAgentPitchPlanKeys,
+} from '../dailyDreamAgentPlan'
+import {
   dreamLocalModelAvailable,
   parseDreamLocalTick,
 } from '../../server/utils/dreamLocalScheduler'
@@ -667,3 +671,40 @@ assert.throws(() =>
     requestId: 1,
   }),
 )
+
+const planKeys = plans.map((plan) => plan.idempotencyKey)
+assert.deepEqual(parseAgentPitchPlanKeys(planKeys), planKeys)
+assert.ok(agentPitchPlansMatch(planKeys, plans))
+assert.ok(!agentPitchPlansMatch([...planKeys].reverse(), plans))
+assert.ok(!agentPitchPlansMatch(planKeys.slice(0, 1), plans))
+assert.ok(
+  !agentPitchPlansMatch(
+    planKeys,
+    planDailyDreamPitchExecution({ ...executionArgs, isMature: true }),
+  ),
+)
+for (const raw of [
+  [],
+  [planKeys[0], planKeys[0]],
+  ['bad'],
+  [planKeys[0] + ':r1'],
+])
+  assert.throws(() => parseAgentPitchPlanKeys(raw))
+const agentPlanSource = readFileSync(
+  'server/utils/dailyDreamAgentPitch.ts',
+  'utf8',
+)
+assert.ok(agentPlanSource.includes('resolveDailyDreamWorkerContext(request)'))
+assert.ok(
+  agentPlanSource.includes('agentPitchPlansMatch(planKeys, fresh.plans)'),
+)
+assert.ok(agentPlanSource.includes('fresh.revision'))
+assert.ok(agentPlanSource.includes('allowExternalModel: false'))
+const planRoute = readFileSync(
+  'server/api/daily-dream-studio/queue/[id]/agent-plan.post.ts',
+  'utf8',
+)
+assert.ok(planRoute.includes('auth.isServerKey'))
+assert.ok(planRoute.includes('private, no-store'))
+assert.ok(completionRoute.includes('completeTrustedAgentPitch'))
+assert.ok(pitchStage.includes('revision: expectedRevision'))

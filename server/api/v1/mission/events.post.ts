@@ -6,7 +6,14 @@ import {
 } from '@/server/utils/missionMetrics'
 import { normalizeMissionEventInput } from '@/utils/missionMetricsContract'
 
-const ALLOWED_FIELDS = new Set(['event', 'source', 'campaign', 'placement'])
+const ALLOWED_FIELDS = new Set([
+  'event',
+  'source',
+  'campaign',
+  'placement',
+  'pitch',
+  'channel',
+])
 
 export default defineEventHandler(async (event) => {
   try {
@@ -35,7 +42,7 @@ export default defineEventHandler(async (event) => {
       throw createError({
         statusCode: 400,
         message:
-          'Mission event must be one of visit, return_visit, or fundraiser_click.',
+          'Mission event must be visit, return_visit, fundraiser_click, or a pitch vote or share naming its pitch.',
       })
     }
 

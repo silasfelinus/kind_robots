@@ -2,14 +2,18 @@ import { createError, getRequestIP, type H3Event } from 'h3'
 import prisma from './prisma'
 import {
   encodeMissionEventLog,
+  isMissionPitchEventType,
   parseMissionEventLog,
   type MissionEventInput,
+  type MissionEventLog,
   type MissionEventType,
 } from '~/utils/missionMetricsContract'
 
 const MISSION_LOG_USERNAME = 'rainbow-metrics'
 const RATE_WINDOW_MS = 60_000
 const RATE_WINDOW_MAX_EVENTS = 30
+const PITCH_TALLY_CACHE_MS = 30_000
+const PITCH_EVENT_MARKER = '"event":"pitch_'
 
 type RateWindow = {
   count: number
@@ -17,6 +21,32 @@ type RateWindow = {
 }
 
 const rateWindows = new Map<string, RateWindow>()
+
+export type MissionPitchTally = {
+  pitch: string
+  up: number
+  down: number
+  shares: number
+  sharesByChannel: Array<{
+    channel: string
+    count: number
+  }>
+}
+
+export type MissionPitchTallies = {
+  pitches: MissionPitchTally[]
+  totals: {
+    up: number
+    down: number
+    shares: number
+  }
+  privacy: {
+    visitorIdsStored: false
+    ipAddressesStored: false
+    exactEventTimesStored: false
+    votesTiedToPeople: false
+  }
+}
 
 export type MissionMetricSummary = {
   period: {
@@ -50,6 +80,7 @@ export type MissionMetricSummary = {
     generatedArt: number
     publicAttachments: number
   }
+  pitches: MissionPitchTally[]
   daily: Array<{
     date: string
     visit: number
@@ -112,7 +143,9 @@ function utcDayBucket(value = new Date()): Date {
   return day
 }
 
-export async function recordMissionEvent(input: MissionEventInput): Promise<void> {
+export async function recordMissionEvent(
+  input: MissionEventInput,
+): Promise<void> {
   await prisma.log.create({
     data: {
       message: encodeMissionEventLog(input),
@@ -122,6 +155,8 @@ export async function recordMissionEvent(input: MissionEventInput): Promise<void
       timestamp: utcDayBucket(),
     },
   })
+
+  if (isMissionPitchEventType(input.event)) clearMissionPitchTallyCache()
 }
 
 function periodStart(days: number): Date {
@@ -134,13 +169,123 @@ function addCount(map: Map<string, number>, key: string): void {
   map.set(key, (map.get(key) ?? 0) + 1)
 }
 
-function eventKeyForDay(event: MissionEventType): 'visit' | 'returnVisit' | 'fundraiserClick' {
+function eventKeyForDay(
+  event: MissionEventType,
+): 'visit' | 'returnVisit' | 'fundraiserClick' | null {
+  if (event === 'visit') return 'visit'
   if (event === 'return_visit') return 'returnVisit'
   if (event === 'fundraiser_click') return 'fundraiserClick'
-  return 'visit'
+  return null
 }
 
-function decodeAttributionKey(key: string): { source: string; campaign: string } {
+type PitchCounter = {
+  up: number
+  down: number
+  shares: number
+  channels: Map<string, number>
+}
+
+function addPitchEvent(
+  counters: Map<string, PitchCounter>,
+  parsed: MissionEventLog,
+  count: number,
+): void {
+  if (!isMissionPitchEventType(parsed.event) || parsed.pitch === 'none') return
+
+  const counter = counters.get(parsed.pitch) ?? {
+    up: 0,
+    down: 0,
+    shares: 0,
+    channels: new Map<string, number>(),
+  }
+
+  if (parsed.event === 'pitch_upvote') counter.up += count
+  if (parsed.event === 'pitch_upvote_undo') counter.up -= count
+  if (parsed.event === 'pitch_downvote') counter.down += count
+  if (parsed.event === 'pitch_downvote_undo') counter.down -= count
+  if (parsed.event === 'pitch_share') {
+    counter.shares += count
+    counter.channels.set(
+      parsed.channel,
+      (counter.channels.get(parsed.channel) ?? 0) + count,
+    )
+  }
+
+  counters.set(parsed.pitch, counter)
+}
+
+function finishPitchTallies(
+  counters: Map<string, PitchCounter>,
+): MissionPitchTally[] {
+  return [...counters.entries()]
+    .map(([pitch, counter]) => ({
+      pitch,
+      up: Math.max(0, counter.up),
+      down: Math.max(0, counter.down),
+      shares: Math.max(0, counter.shares),
+      sharesByChannel: [...counter.channels.entries()]
+        .map(([channel, count]) => ({ channel, count }))
+        .sort(
+          (a, b) => b.count - a.count || a.channel.localeCompare(b.channel),
+        ),
+    }))
+    .sort((a, b) => a.pitch.localeCompare(b.pitch))
+}
+
+let pitchTallyCache: { expiresAt: number; value: MissionPitchTallies } | null =
+  null
+
+export async function tallyMissionPitches(): Promise<MissionPitchTallies> {
+  const now = Date.now()
+  if (pitchTallyCache && pitchTallyCache.expiresAt > now) {
+    return pitchTallyCache.value
+  }
+
+  // Each stored row is one of a small set of fixed label combinations, so
+  // grouping by message keeps this all-time tally bounded.
+  const groups = await prisma.log.groupBy({
+    by: ['message'],
+    where: {
+      username: MISSION_LOG_USERNAME,
+      message: { contains: PITCH_EVENT_MARKER },
+    },
+    _count: { _all: true },
+  })
+
+  const counters = new Map<string, PitchCounter>()
+  for (const group of groups) {
+    const parsed = parseMissionEventLog(group.message)
+    if (parsed) addPitchEvent(counters, parsed, group._count._all)
+  }
+
+  const pitches = finishPitchTallies(counters)
+  const value: MissionPitchTallies = {
+    pitches,
+    totals: {
+      up: pitches.reduce((sum, row) => sum + row.up, 0),
+      down: pitches.reduce((sum, row) => sum + row.down, 0),
+      shares: pitches.reduce((sum, row) => sum + row.shares, 0),
+    },
+    privacy: {
+      visitorIdsStored: false,
+      ipAddressesStored: false,
+      exactEventTimesStored: false,
+      votesTiedToPeople: false,
+    },
+  }
+
+  pitchTallyCache = { expiresAt: now + PITCH_TALLY_CACHE_MS, value }
+  return value
+}
+
+export function clearMissionPitchTallyCache(): void {
+  pitchTallyCache = null
+}
+
+function decodeAttributionKey(key: string): {
+  source: string
+  campaign: string
+} {
   const separator = key.indexOf('\u0000')
   if (separator < 0) {
     return { source: key || 'direct', campaign: 'none' }
@@ -152,66 +297,74 @@ function decodeAttributionKey(key: string): { source: string; campaign: string }
   }
 }
 
-export async function summarizeMissionMetrics(days: number): Promise<MissionMetricSummary> {
+export async function summarizeMissionMetrics(
+  days: number,
+): Promise<MissionMetricSummary> {
   const since = periodStart(days)
   const through = new Date()
 
-  const [eventRows, humanContributions, agentContributions, generatedArt, publicAttachments] =
-    await Promise.all([
-      prisma.log.findMany({
-        where: {
-          username: MISSION_LOG_USERNAME,
-          timestamp: { gte: since },
-        },
-        orderBy: { timestamp: 'asc' },
-        select: { message: true, timestamp: true },
-      }),
-      prisma.chat.count({
-        where: {
-          type: 'ToForum',
-          isPublic: true,
-          isActive: true,
-          botId: null,
-          createdAt: { gte: since },
-        },
-      }),
-      prisma.chat.count({
-        where: {
-          type: 'ToForum',
-          isPublic: true,
-          isActive: true,
-          botId: { not: null },
-          createdAt: { gte: since },
-        },
-      }),
-      prisma.artJob.count({
-        where: {
-          projectSlug: 'rainbow-butterflies',
-          status: 'DONE',
-          artImageId: { not: null },
-          createdAt: { gte: since },
-        },
-      }),
-      prisma.chat.count({
-        where: {
-          type: 'ToForum',
-          isPublic: true,
-          isActive: true,
-          createdAt: { gte: since },
-          OR: [
-            { artImageId: { not: null } },
-            { projectId: { not: null } },
-            { characterId: { not: null } },
-          ],
-        },
-      }),
-    ])
+  const [
+    eventRows,
+    humanContributions,
+    agentContributions,
+    generatedArt,
+    publicAttachments,
+  ] = await Promise.all([
+    prisma.log.findMany({
+      where: {
+        username: MISSION_LOG_USERNAME,
+        timestamp: { gte: since },
+      },
+      orderBy: { timestamp: 'asc' },
+      select: { message: true, timestamp: true },
+    }),
+    prisma.chat.count({
+      where: {
+        type: 'ToForum',
+        isPublic: true,
+        isActive: true,
+        botId: null,
+        createdAt: { gte: since },
+      },
+    }),
+    prisma.chat.count({
+      where: {
+        type: 'ToForum',
+        isPublic: true,
+        isActive: true,
+        botId: { not: null },
+        createdAt: { gte: since },
+      },
+    }),
+    prisma.artJob.count({
+      where: {
+        projectSlug: 'rainbow-butterflies',
+        status: 'DONE',
+        artImageId: { not: null },
+        createdAt: { gte: since },
+      },
+    }),
+    prisma.chat.count({
+      where: {
+        type: 'ToForum',
+        isPublic: true,
+        isActive: true,
+        createdAt: { gte: since },
+        OR: [
+          { artImageId: { not: null } },
+          { projectId: { not: null } },
+          { characterId: { not: null } },
+        ],
+      },
+    }),
+  ])
 
   let firstVisits = 0
   let returnVisits = 0
   let fundraiserClicks = 0
   const attribution = new Map<string, number>()
   const placements = new Map<string, number>()
+  const pitchCounters = new Map<string, PitchCounter>()
   const daily = new Map<
     string,
     { visit: number; returnVisit: number; fundraiserClick: number }
@@ -229,13 +382,18 @@ export async function summarizeMissionMetrics(days: number): Promise<MissionMetr
       addCount(placements, parsed.placement)
     }
 
+    addPitchEvent(pitchCounters, parsed, 1)
+
+    const dayKey = eventKeyForDay(parsed.event)
+    if (!dayKey) continue
+
     const date = row.timestamp.toISOString().slice(0, 10)
     const bucket = daily.get(date) ?? {
       visit: 0,
       returnVisit: 0,
       fundraiserClick: 0,
     }
-    bucket[eventKeyForDay(parsed.event)] += 1
+    bucket[dayKey] += 1
     daily.set(date, bucket)
   }
 
@@ -257,7 +415,9 @@ export async function summarizeMissionMetrics(days: number): Promise<MissionMetr
         .sort((a, b) => b.count - a.count || a.source.localeCompare(b.source)),
       byPlacement: [...placements.entries()]
         .map(([placement, count]) => ({ placement, count }))
-        .sort((a, b) => b.count - a.count || a.placement.localeCompare(b.placement)),
+        .sort(
+          (a, b) => b.count - a.count || a.placement.localeCompare(b.placement),
+        ),
     },
     contributions: {
       human: humanContributions,
@@ -268,6 +428,7 @@ export async function summarizeMissionMetrics(days: number): Promise<MissionMetr
       generatedArt,
       publicAttachments,
     },
+    pitches: finishPitchTallies(pitchCounters),
     daily: [...daily.entries()].map(([date, counts]) => ({ date, ...counts })),
     privacy: {
       visitorIdsStored: false,

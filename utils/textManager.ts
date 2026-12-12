@@ -25,8 +25,8 @@ export const TEXT_MANAGER_PRIORITIES = [
 
 /** "qwen3:8b" -> "8B"; falls back to the first two letters of the label. */
 export function checkpointMonogram(label: string): string {
-  const size = /(\d+(?:\.\d+)?)\s*b\b/i.exec(label)
-  if (size) return `${size[1]}B`
+  const digits = /(\d+(?:\.\d+)?)\s*b\b/i.exec(label)?.[1]
+  if (digits) return `${digits}B`
   return (
     label
       .replace(/[^a-z0-9]/gi, '')

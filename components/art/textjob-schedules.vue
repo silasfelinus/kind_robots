@@ -218,7 +218,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useTextJobStore, type TextScheduleView } from '@/stores/textJobStore'
 import { TEXT_JOB_DUE_PRESETS } from '~/utils/textJobDue'
 
@@ -339,10 +339,18 @@ async function save() {
   if (ok) reset()
 }
 
-async function onToggle(event: Event) {
-  if (!(event.target as HTMLDetailsElement).open || loaded.value) return
+async function load() {
+  if (loaded.value) return
   loaded.value = true
   await textJobStore.fetchSchedules()
+}
+
+// Load on mount so the summary count is right before the panel is opened.
+onMounted(load)
+
+async function onToggle(event: Event) {
+  if (!(event.target as HTMLDetailsElement).open) return
+  await load()
   if (!form.model && textJobStore.servedModels[0]) {
     form.model = textJobStore.servedModels[0].model
   }

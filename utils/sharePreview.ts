@@ -193,6 +193,7 @@ export const SITEMAP_PATHS: readonly string[] = [
   // reachable from the footer but never listed in the sitemap.
   '/silas',
   '/privacy',
+  '/api-docs',
   '/register',
   '/play/slime-city-feedback',
   ...SHARE_PREVIEWS.map((preview) => preview.route),

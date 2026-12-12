@@ -149,6 +149,15 @@
               {{ lane.label }}
             </button>
           </div>
+          <NuxtLink
+            v-if="queueLane === 'text'"
+            to="/admin/text-manager"
+            class="btn btn-ghost btn-xs shrink-0 self-start rounded-xl"
+            data-testid="open-text-manager"
+          >
+            <icon name="kind-icon:pen" class="kr-icon-3" />
+            Open Text Manager
+          </NuxtLink>
           <template v-if="queueLane === 'art'">
             <artjob-failed-page-requeue class="shrink-0" />
             <artjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />

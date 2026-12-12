@@ -33,3 +33,34 @@ export function textJobDueAt(minutes: unknown, now: Date): Date {
   }
   return new Date(now.getTime() + Math.round(minutes * 60_000))
 }
+
+/** Optional later start for the Text Manager (t-022): the job waits until
+ * notBefore, and its due target counts from that start. */
+export const TEXT_JOB_START_PRESETS = [
+  { label: 'Now', minutes: 0 },
+  { label: 'In 30 min', minutes: 30 },
+  { label: 'In 2 hours', minutes: 2 * 60 },
+  { label: 'In 8 hours', minutes: 8 * 60 },
+  { label: 'Tomorrow', minutes: 24 * 60 },
+] as const
+
+export const TEXT_JOB_START_MAX_MINUTES = 7 * 24 * 60
+
+export function textJobWindow(
+  startInMinutes: number,
+  dueMinutes: number,
+  now: Date,
+): { notBefore: Date | null; deadlineAt: Date } {
+  if (
+    !Number.isFinite(startInMinutes) ||
+    startInMinutes < 0 ||
+    startInMinutes > TEXT_JOB_START_MAX_MINUTES
+  ) {
+    throw new Error('Start must be between now and 7 days ahead.')
+  }
+  const start = new Date(now.getTime() + Math.round(startInMinutes * 60_000))
+  return {
+    notBefore: startInMinutes > 0 ? start : null,
+    deadlineAt: textJobDueAt(dueMinutes, start),
+  }
+}

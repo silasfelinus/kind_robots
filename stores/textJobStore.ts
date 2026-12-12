@@ -3,10 +3,13 @@
 // Admin text lane (text-generation/t-018): local-only TextJobs next to the
 // ArtJob queue. Enqueue against verified language-model Resources, watch
 // status, read results and errors, cancel, pause/resume the lane and see the
-// GPU status the shared scheduler (t-017) reports.
+// GPU status the shared scheduler (t-017) reports. The Text Manager (t-022)
+// adds a shared composer draft, checkpoint choice, prompt reuse and a
+// tracked "last queued" job.
 import { defineStore } from 'pinia'
 import { computed, reactive, toRefs } from 'vue'
 import { performFetch } from '@/stores/utils'
+import { textJobWindow } from '~/utils/textJobDue'
 
 export type TextJobStatus =
   'PENDING' | 'CLAIMED' | 'DONE' | 'FAILED' | 'CANCELLED'
@@ -27,6 +30,7 @@ export type TextJobView = {
   model: string
   priority: number
   deadlineAt: string | null
+  notBefore?: string | null
   attempts: number
   maxAttempts: number
   nextAttemptAt: string | null
@@ -41,6 +45,20 @@ export type TextJobView = {
   } | null
   error: string | null
   finishedAt: string | null
+  provenance?: {
+    workerId?: string
+    model?: string
+    attempt?: number
+  } | null
+  request?: TextJobRequestSummary | null
+}
+
+export type TextJobRequestSummary = {
+  system: string | null
+  prompt: string
+  format: 'text' | 'json'
+  maxTokens: number
+  temperature: number | null
 }
 
 export type TextModelChoice = {
@@ -82,6 +100,33 @@ export type TextJobDraft = {
   maxTokens: number
   priority: number
   dueMinutes: number
+  temperature?: number | null
+  startInMinutes?: number
+}
+
+export type TextComposerDraft = Omit<
+  TextJobDraft,
+  'provider' | 'model' | 'temperature' | 'startInMinutes'
+> & {
+  temperature: number | null
+  startInMinutes: number
+}
+
+export function emptyTextComposerDraft(): TextComposerDraft {
+  return {
+    prompt: '',
+    system: '',
+    format: 'text',
+    maxTokens: 512,
+    priority: 0,
+    dueMinutes: 60,
+    temperature: null,
+    startInMinutes: 0,
+  }
+}
+
+export function textModelKey(model: { provider: string; model: string }) {
+  return `${model.provider}:${model.model}`
 }
 
 export type TextScheduleRecurrence =
@@ -176,7 +221,17 @@ export const useTextJobStore = defineStore('textJobStore', () => {
     submitting: false,
     togglingPause: false,
     error: null as string | null,
+    composer: emptyTextComposerDraft(),
+    selectedModelKey: '',
+    lastQueuedJob: null as TextJobView | null,
   })
+
+  const selectedModel = computed(
+    () =>
+      state.models.find(
+        (model) => textModelKey(model) === state.selectedModelKey,
+      ) ?? null,
+  )
 
   const liveWorkers = computed(
     () => state.status?.workers.filter((worker) => worker.live) ?? [],
@@ -228,9 +283,17 @@ export const useTextJobStore = defineStore('textJobStore', () => {
     state.submitting = true
     state.error = null
     try {
-      const deadlineAt = new Date(
-        Date.now() + draft.dueMinutes * 60_000,
-      ).toISOString()
+      let window: ReturnType<typeof textJobWindow>
+      try {
+        window = textJobWindow(
+          draft.startInMinutes ?? 0,
+          draft.dueMinutes,
+          new Date(),
+        )
+      } catch (error) {
+        state.error = (error as Error).message
+        return null
+      }
       const res = await performFetch<{ job: TextJobView; created: boolean }>(
         '/api/text-jobs',
         {
@@ -243,11 +306,18 @@ export const useTextJobStore = defineStore('textJobStore', () => {
             format: draft.format,
             maxTokens: draft.maxTokens,
             priority: draft.priority,
-            deadlineAt,
+            deadlineAt: window.deadlineAt.toISOString(),
+            ...(window.notBefore
+              ? { notBefore: window.notBefore.toISOString() }
+              : {}),
+            ...(typeof draft.temperature === 'number'
+              ? { temperature: draft.temperature }
+              : {}),
           }),
         },
       )
       if (res.success && res.data) {
+        state.lastQueuedJob = res.data.job
         await refresh({ quiet: true })
         return res.data.job.id
       }
@@ -314,6 +384,63 @@ export const useTextJobStore = defineStore('textJobStore', () => {
     }
   }
 
+  function selectModel(key: string) {
+    const model = state.models.find((choice) => textModelKey(choice) === key)
+    if (model?.served) state.selectedModelKey = key
+  }
+
+  function ensureModelSelection() {
+    if (selectedModel.value?.served) return
+    const first = state.models.find((model) => model.served)
+    state.selectedModelKey = first ? textModelKey(first) : ''
+  }
+
+  /** Text Manager: queue the shared composer draft on the chosen checkpoint. */
+  async function queueComposer(): Promise<number | null> {
+    const model = selectedModel.value
+    if (!model?.served) {
+      state.error = 'Choose a checkpoint the local scheduler serves.'
+      return null
+    }
+    const id = await enqueue({
+      ...state.composer,
+      provider: model.provider,
+      model: model.model,
+    })
+    if (id !== null) state.composer.prompt = ''
+    return id
+  }
+
+  /** Loads a past job's request and checkpoint back into the composer. */
+  function reuseJob(job: TextJobView) {
+    if (!job.request) return false
+    state.composer = {
+      ...state.composer,
+      prompt: job.request.prompt,
+      system: job.request.system ?? '',
+      format: job.request.format,
+      maxTokens: job.request.maxTokens,
+      temperature: job.request.temperature,
+      priority: job.priority,
+    }
+    selectModel(textModelKey(job))
+    return true
+  }
+
+  function resetComposer() {
+    state.composer = emptyTextComposerDraft()
+  }
+
+  async function refreshLastQueued() {
+    const id = state.lastQueuedJob?.id
+    if (!id) return
+    const res = await performFetch<{ job: TextJobView }>(
+      `/api/text-jobs/${id}`,
+      { method: 'GET' },
+    )
+    if (res.success && res.data) state.lastQueuedJob = res.data.job
+  }
+
   /** t-020: preview (default) or apply a DONE JSON job's Todos. */
   async function applyTodos(
     jobId: number,
@@ -330,6 +457,13 @@ export const useTextJobStore = defineStore('textJobStore', () => {
 
   return {
     ...toRefs(state),
+    selectedModel,
+    selectModel,
+    ensureModelSelection,
+    queueComposer,
+    reuseJob,
+    resetComposer,
+    refreshLastQueued,
     applyTodos,
     fetchSchedules,
     saveSchedule,

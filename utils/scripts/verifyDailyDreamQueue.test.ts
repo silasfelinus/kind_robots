@@ -558,10 +558,7 @@ for (const change of [
     'cancel',
   )
 }
-const guard = readFileSync(
-  'server/utils/dailyDreamPitchClaimGuard.ts',
-  'utf8',
-)
+const guard = readFileSync('server/utils/dailyDreamPitchClaimGuard.ts', 'utf8')
 assert.ok(guard.includes('resolveDailyDreamWorkerContext(parent)'))
 assert.ok(guard.includes('revision: parent.revision'))
 assert.ok(guard.includes('dailyDreamPitchJobMatches(identity, plan,'))

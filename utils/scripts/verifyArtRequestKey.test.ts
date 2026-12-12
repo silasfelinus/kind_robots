@@ -69,7 +69,7 @@ assert.equal(attemptFingerprintFromPayload({}), null)
 // and stores both the column and the readable key.
 const route = readFileSync('server/api/art/enqueue.post.ts', 'utf8')
 const dedupAt = route.indexOf('attemptFingerprint: requestKeyFingerprint,')
-const createAt = route.indexOf('const job = await prisma.artJob.create(')
+const createAt = route.indexOf('await prisma.artJob.create(')
 assert.ok(
   dedupAt > 0,
   'enqueue must look up an existing job by request-key fingerprint',

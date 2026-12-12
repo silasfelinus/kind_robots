@@ -5556,9 +5556,7 @@ export class PlumberRun implements ArcadeGameInstance {
       center >= crack.from &&
       center <= crack.to
     ) {
-      this.mirrorCracked = true
-      for (let col = crack.from; col <= crack.to; col++)
-        this.setSolid(col, crack.row, 0)
+      this.openMirrorCrack()
       playPlumberCue(this.sound, 'portal')
     }
     for (let dx = -1; dx <= 1; dx++) {
@@ -7046,6 +7044,14 @@ export class PlumberRun implements ArcadeGameInstance {
           this.wildwaterCells.delete(cell)
         }
       }
+  }
+
+  /** Break 4-3's sealed mirror open (a Ballast Boots slam does this). */
+  openMirrorCrack(): void {
+    const crack = MIRROR_CRACK
+    this.mirrorCracked = true
+    for (let col = crack.from; col <= crack.to; col++)
+      this.setSolid(col, crack.row, 0)
   }
 
   /** The secret exit can be seen and used (a lantern valve once lit). */

@@ -51,6 +51,7 @@ function touchable(index: number): {
       if (!seeds.has(key)) seeds.set(key, { x: pilot.hero.x, feet })
     }
   }
+  const def = CAMPAIGN[index]!
   const g: PlumberRun = createSavePlumberPreview(options())
   g.loadStage(index)
   const { cols, rows, doors } = g.stage
@@ -94,6 +95,10 @@ function touchable(index: number): {
       }
     for (const plan of plans) {
       g.loadStage(index)
+      // 4-3's secret pocket sits under a sealed mirror that only a Ballast
+      // Boots slam breaks (verifySavePlumberOverworld.test.ts plays that
+      // slam); once broken, the exit must still be reachable with plain moves.
+      if (def.mirrorHall && def.code === '4-3') g.openMirrorCrack()
       g.foes.length = 0
       g.platforms.length = 0
       g.mode = 'play'

@@ -431,10 +431,29 @@ const station = COTTONGEAR_STATION
         stage: CAMPAIGN.findIndex((course) => course.code === '4-2'),
         node: '4-3',
         done: [
-          '1-1', '1-2', '1-h', '1-3', '1-f', '1-4', '1-castle',
-          '2-1', '2-3', '2-2', '2-h', '2-4', '2-f', '2-castle',
-          '3-1', '3-2', '3-h', '3-3', '3-f', '3-4', '3-castle',
-          '4-1', '4-2',
+          '1-1',
+          '1-2',
+          '1-h',
+          '1-3',
+          '1-f',
+          '1-4',
+          '1-castle',
+          '2-1',
+          '2-3',
+          '2-2',
+          '2-h',
+          '2-4',
+          '2-f',
+          '2-castle',
+          '3-1',
+          '3-2',
+          '3-h',
+          '3-3',
+          '3-f',
+          '3-4',
+          '3-castle',
+          '4-1',
+          '4-2',
         ],
         score: 0,
         lives: 5,
@@ -456,15 +475,24 @@ const station = COTTONGEAR_STATION
   const start = run.tick
   pilotUntil(run, () => run.ground && heroCol(run) >= COTTONGEAR_SPINE + 2)
   assert.equal(run.mode, 'play', 'alive at the end of the connected approach')
-  assert.ok(heroCol(run) >= COTTONGEAR_SPINE, 'reached the yard without teleporting')
+  assert.ok(
+    heroCol(run) >= COTTONGEAR_SPINE,
+    'reached the yard without teleporting',
+  )
   assert.ok(heroCol(run) < COTTONGEAR_SHELF.from, 'before the prize shelf')
   const checkpoint = COTTONGEAR_APPROACH_START + 3 * COTTONGEAR_ACT_WIDTH + 104
   assert.ok(Math.abs(run.checkpoint.x / TILE - checkpoint) < 2)
   walkTo(run, COTTONGEAR_SHELF.from - 3)
-  assert.ok(jumpTo(run, COTTONGEAR_SHELF.boots.col + 0.5, COTTONGEAR_SHELF.row))
+  assert.ok(
+    jumpTo(run, COTTONGEAR_SHELF.boots.col + 0.5, COTTONGEAR_SHELF.row),
+  )
   assert.equal(run.power, 'ballast')
   const cotton = ride(run, 0)
-  assert.equal(cotton.cart.lower, true, 'weighed car takes the maintenance tunnel')
+  assert.equal(
+    cotton.cart.lower,
+    true,
+    'weighed car takes the maintenance tunnel',
+  )
   walkTo(run, station.checkpoint.col + 2)
   assert.ok(Math.abs(run.checkpoint.x / TILE - station.checkpoint.col) < 2)
   walkTo(run, station.boots.col + 0.5)
@@ -490,7 +518,9 @@ const station = COTTONGEAR_STATION
   assert.equal(reloaded.mode, 'map')
   assert.ok(reloaded.done.has('4-3'))
   assert.ok(nodeReachable('4-h', reloaded.progress))
-  console.log(`4-3 connected real-input clear: ${seconds.toFixed(2)} s; ${run.deaths} deaths`)
+  console.log(
+    `4-3 connected real-input clear: ${seconds.toFixed(2)} s; ${run.deaths} deaths`,
+  )
 }
 
 // The full cold-start expert route also reaches the goal at medium pacing.

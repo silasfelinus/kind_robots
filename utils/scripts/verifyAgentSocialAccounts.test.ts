@@ -39,7 +39,7 @@ function fakeFetch(routes: Record<string, { status: number; body: unknown }>) {
       redirect: init.redirect,
     })
     const key = Object.keys(routes).find((prefix) => url.startsWith(prefix))
-    const route = key ? routes[key] : { status: 404, body: {} }
+    const route = (key ? routes[key] : undefined) ?? { status: 404, body: {} }
     return {
       ok: route.status >= 200 && route.status < 300,
       status: route.status,

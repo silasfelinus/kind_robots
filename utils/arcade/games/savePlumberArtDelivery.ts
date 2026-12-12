@@ -346,6 +346,58 @@ export const COTTONGEAR_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Rendered Strongman Alley candidates (Conductor STRONGMAN-ALLEY ledger), not
+// yet visually reviewed or installed. Opt-in; actual writes still require admin
+// curation. Bells, seesaw angles, crate breaks, belts and collision stay
+// code-owned.
+export const STRONGMAN_DELIVERY_CANDIDATES = {
+  strongmanBackdrop: {
+    path: `${ROOT}/props/strongman-alley-backdrop.webp`,
+    job: 82863,
+    image: 289118,
+  },
+  strongmanStrikerMast: {
+    path: `${ROOT}/props/strongman-striker-mast.webp`,
+    job: 82864,
+    image: 289119,
+  },
+  strongmanSeesawPlank: {
+    path: `${ROOT}/props/strongman-seesaw-plank.webp`,
+    job: 82865,
+    image: 289120,
+  },
+  strongmanSeesawPivot: {
+    path: `${ROOT}/props/strongman-seesaw-pivot.webp`,
+    job: 82866,
+    image: 289121,
+  },
+  strongmanWeighInTent: {
+    path: `${ROOT}/props/strongman-weigh-in-tent.webp`,
+    job: 82867,
+    image: 289122,
+  },
+  strongmanBigTop: {
+    path: `${ROOT}/props/strongman-big-top-gravity.webp`,
+    job: 82868,
+    image: 289123,
+  },
+  strongmanFinale: {
+    path: `${ROOT}/props/strongman-finale-midway.webp`,
+    job: 82869,
+    image: 289124,
+  },
+  strongmanFunhouse: {
+    path: `${ROOT}/props/strongman-funhouse.webp`,
+    job: 82870,
+    image: 289125,
+  },
+  strongmanEncore: {
+    path: `${ROOT}/props/strongman-sideshow-encore.webp`,
+    job: 82871,
+    image: 289126,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -361,6 +413,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...LAMPLIGHT_DELIVERY_CANDIDATES,
   ...PARADE_DELIVERY_CANDIDATES,
   ...COTTONGEAR_DELIVERY_CANDIDATES,
+  ...STRONGMAN_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

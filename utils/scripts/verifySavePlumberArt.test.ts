@@ -6,6 +6,7 @@ import {
   BONEYARD_DELIVERY_ART,
   BULWARK_DELIVERY_ART,
   COTTONGEAR_DELIVERY_CANDIDATES,
+  STRONGMAN_DELIVERY_CANDIDATES,
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   LANTERN_ORCHARD_DELIVERY_CANDIDATES,
@@ -43,6 +44,14 @@ import {
   cottongearLoopBackdrop,
   cottongearTunnelInterior,
   coverCrop,
+  STRONGMAN_ART,
+  STRONGMAN_BACKDROP_BLEND,
+  STRONGMAN_CODE,
+  strongmanBackdrops,
+  strongmanBigTopBackdrop,
+  strongmanFunhousePanels,
+  strongmanPropArt,
+  strongmanTentCanopy,
   lamplightBackdropArt,
   lamplightGantrySpans,
   isLamplightCulvertCell,
@@ -67,6 +76,12 @@ import {
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
 import {
   CAMPAIGN,
+  STRONGMAN_ALLEY,
+  STRONGMAN_BIG_TOP,
+  STRONGMAN_FINALE,
+  STRONGMAN_NODE_ID,
+  STRONGMAN_SIDESHOW_START,
+  STRONGMAN_TENT,
   COTTONGEAR_LOOP,
   COTTONGEAR_TUNNEL,
   DRYDOCK_KEEL,
@@ -1012,6 +1027,133 @@ for (const [iw, ih, w, h] of [
   assert.ok(crop.sx + crop.sw <= iw + 1e-9 && crop.sy + crop.sh <= ih + 1e-9)
 }
 assert.deepEqual(coverCrop(0, 10, 10, 10), { sx: 0, sy: 0, sw: 0, sh: 0 })
+
+// Strongman Alley (stage 4-alley): nine rendered candidates, opt-in delivery.
+assert.deepEqual(STRONGMAN_DELIVERY_CANDIDATES, {
+  strongmanBackdrop: {
+    path: STRONGMAN_ART.backdrop,
+    job: 82863,
+    image: 289118,
+  },
+  strongmanStrikerMast: { path: STRONGMAN_ART.mast, job: 82864, image: 289119 },
+  strongmanSeesawPlank: {
+    path: STRONGMAN_ART.plank,
+    job: 82865,
+    image: 289120,
+  },
+  strongmanSeesawPivot: {
+    path: STRONGMAN_ART.pivot,
+    job: 82866,
+    image: 289121,
+  },
+  strongmanWeighInTent: { path: STRONGMAN_ART.tent, job: 82867, image: 289122 },
+  strongmanBigTop: { path: STRONGMAN_ART.bigTop, job: 82868, image: 289123 },
+  strongmanFinale: { path: STRONGMAN_ART.finale, job: 82869, image: 289124 },
+  strongmanFunhouse: {
+    path: STRONGMAN_ART.funhouse,
+    job: 82870,
+    image: 289125,
+  },
+  strongmanEncore: { path: STRONGMAN_ART.encore, job: 82871, image: 289126 },
+})
+assert.equal(new Set(Object.values(STRONGMAN_ART)).size, 9)
+for (const [key, candidate] of Object.entries(STRONGMAN_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn course.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+assert.equal(STRONGMAN_CODE, STRONGMAN_ALLEY.code)
+assert.equal(STRONGMAN_NODE_ID, '4-2')
+assert.equal(strongmanPropArt(STRONGMAN_CODE), STRONGMAN_ART)
+assert.equal(strongmanPropArt(COTTONGEAR_CODE), null)
+assert.equal(strongmanBackdrops(COTTONGEAR_CODE, 10), null)
+assert.equal(strongmanBackdrops(STRONGMAN_CODE, Number.NaN), null)
+{
+  // Backdrops follow the acts and crossfade only across each act boundary.
+  const half = STRONGMAN_BACKDROP_BLEND / 2
+  const finale = STRONGMAN_FINALE.start
+  const encore = STRONGMAN_SIDESHOW_START
+  assert.deepEqual(strongmanBackdrops(STRONGMAN_CODE, 0), {
+    base: STRONGMAN_ART.backdrop,
+    over: null,
+    alpha: 0,
+  })
+  assert.deepEqual(strongmanBackdrops(STRONGMAN_CODE, finale), {
+    base: STRONGMAN_ART.backdrop,
+    over: STRONGMAN_ART.finale,
+    alpha: 0.5,
+  })
+  assert.deepEqual(strongmanBackdrops(STRONGMAN_CODE, finale + half), {
+    base: STRONGMAN_ART.finale,
+    over: null,
+    alpha: 0,
+  })
+  assert.deepEqual(strongmanBackdrops(STRONGMAN_CODE, encore), {
+    base: STRONGMAN_ART.finale,
+    over: STRONGMAN_ART.encore,
+    alpha: 0.5,
+  })
+  assert.deepEqual(strongmanBackdrops(STRONGMAN_CODE, STRONGMAN_FINALE.cols), {
+    base: STRONGMAN_ART.encore,
+    over: null,
+    alpha: 0,
+  })
+  let last = -1
+  for (let col = finale - half; col < finale + half; col += 0.5) {
+    const blend = strongmanBackdrops(STRONGMAN_CODE, col)!
+    assert.ok(blend.alpha >= 0 && blend.alpha < 1 && blend.alpha > last)
+    last = blend.alpha
+  }
+}
+{
+  const rows = STRONGMAN_ALLEY.rows
+  // The Big Top plate sits behind the boots, tap, crate wall and Pearl cage.
+  const bigTop = strongmanBigTopBackdrop()
+  assert.ok(bigTop.x <= STRONGMAN_BIG_TOP.boots * TILE)
+  assert.ok(bigTop.x + bigTop.w >= (STRONGMAN_BIG_TOP.cage.to + 1) * TILE)
+  assert.ok(bigTop.y <= STRONGMAN_BIG_TOP.cage.top * TILE)
+  assert.equal(bigTop.y + bigTop.h, STRONGMAN_BIG_TOP.tap.row * TILE)
+  // The mirror hall panels tile exactly the hall's open cells.
+  const { hall } = STRONGMAN_FINALE.funhouse
+  const panels = strongmanFunhousePanels()
+  assert.ok(panels.length > 1)
+  assert.equal(panels[0]!.x, hall.from * TILE)
+  assert.equal(panels.at(-1)!.x + panels.at(-1)!.w, (hall.to + 1) * TILE)
+  panels.forEach((panel, i) => {
+    assert.equal(panel.flip, i % 2 === 1)
+    if (i > 0) assert.equal(panel.x, panels[i - 1]!.x + panels[i - 1]!.w)
+    assert.ok(Math.abs(panel.w / panel.h - 16 / 9) < 0.35)
+  })
+  // Only the authored exit stairs stand inside the hall, drawn over the art.
+  const stairs = STRONGMAN_FINALE.funhouse.stairs
+  for (let row = hall.top; row <= hall.bottom; row++)
+    for (let col = hall.from; col <= hall.to; col++)
+      assert.ok(
+        !'#Bc'.includes(rows[row]![col]!) ||
+          stairs.some(
+            (stair) => col >= stair.from && col <= stair.to && row >= stair.top,
+          ),
+        `mirror hall art over solid cell ${col},${row}`,
+      )
+  assert.equal(rows[hall.top - 1]![hall.from], '#')
+  // The tent canopy spans the authored roof and never exceeds three tiles.
+  for (const aspect of [0.5, 0.2, 2, 0, Number.NaN]) {
+    const canopy = strongmanTentCanopy(aspect)
+    assert.ok(canopy.x <= STRONGMAN_TENT.from * TILE)
+    assert.ok(canopy.x + canopy.w >= (STRONGMAN_TENT.to + 1) * TILE)
+    assert.ok(canopy.h > 0 && canopy.h <= TILE * 3)
+    assert.ok(canopy.y + canopy.h > (STRONGMAN_TENT.roof + 1) * TILE)
+    assert.ok(canopy.y + canopy.h < (STRONGMAN_TENT.roof + 2) * TILE)
+  }
+  for (let col = STRONGMAN_TENT.from; col <= STRONGMAN_TENT.to; col++)
+    assert.equal(rows[STRONGMAN_TENT.roof]![col], 'B')
+}
 
 console.log(
   'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',

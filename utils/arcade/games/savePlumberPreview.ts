@@ -25,6 +25,13 @@ import {
   cottongearLoopBackdrop,
   cottongearTunnelInterior,
   coverCrop,
+  STRONGMAN_CODE,
+  strongmanBackdrops,
+  strongmanBigTopBackdrop,
+  strongmanFunhousePanels,
+  strongmanPropArt,
+  strongmanTentCanopy,
+  STRONGMAN_ART,
   windfallBackdropArt,
   LAMPLIGHT_ART,
   PARADE_ART,
@@ -12739,6 +12746,10 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderStage(g: CanvasRenderingContext2D) {
     const max = Math.max(1, this.stage.cols * TILE - W)
+    const painted = !this.customLevel && !this.endless && !this.highContrast
+    const strongman = painted
+      ? strongmanBackdrops(this.stage.code, (this.camera + W / 2) / TILE)
+      : null
     this.plate(
       g,
       optionalCourse(this.stage.code) || this.cottageRun || this.honeyRun
@@ -12746,7 +12757,8 @@ export class PlumberRun implements ArcadeGameInstance {
         : this.stage.code,
       this.camera / max,
       !this.customLevel && !this.endless && !this.highContrast
-        ? (windfallBackdropArt(this.stage.code) ??
+        ? (strongman?.base ??
+            windfallBackdropArt(this.stage.code) ??
             lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
             bluebellInteriorArt(this.stage.code) ??
@@ -12755,6 +12767,20 @@ export class PlumberRun implements ArcadeGameInstance {
               : null))
         : null,
     )
+    if (strongman?.over && strongman.alpha > 0) {
+      // The next act's backdrop fades in over the act boundary.
+      const next = stagePlate(strongman.over)
+      if (next) {
+        const cover =
+          Math.max(W / next.naturalWidth, H / next.naturalHeight) * 1.18
+        const pw = next.naturalWidth * cover
+        const ph = next.naturalHeight * cover
+        g.save()
+        g.globalAlpha *= strongman.alpha
+        g.drawImage(next, -(this.camera / max) * (pw - W), H - ph, pw, ph)
+        g.restore()
+      }
+    }
     const skyPath =
       !this.customLevel && !this.endless && !this.highContrast
         ? bluebellSkyArt(this.stage.code)
@@ -12835,6 +12861,45 @@ export class PlumberRun implements ArcadeGameInstance {
         )
         if (sw > 0 && sh > 0)
           g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+      }
+    }
+    if (this.stage.code === STRONGMAN_CODE && painted) {
+      // Painted backdrops only: crates, deck, hatch and roof stay authored.
+      const bigTop = stagePlate(STRONGMAN_ART.bigTop)
+      if (bigTop) {
+        const slot = strongmanBigTopBackdrop()
+        const { sx, sy, sw, sh } = coverCrop(
+          bigTop.naturalWidth || bigTop.width,
+          bigTop.naturalHeight || bigTop.height,
+          slot.w,
+          slot.h,
+        )
+        if (sw > 0 && sh > 0)
+          g.drawImage(bigTop, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+      }
+      const hall = stagePlate(STRONGMAN_ART.funhouse)
+      if (hall) {
+        for (const panel of strongmanFunhousePanels()) {
+          const { sx, sy, sw, sh } = coverCrop(
+            hall.naturalWidth || hall.width,
+            hall.naturalHeight || hall.height,
+            panel.w,
+            panel.h,
+          )
+          if (sw <= 0 || sh <= 0) continue
+          g.save()
+          if (panel.flip) {
+            g.translate(panel.x * 2 + panel.w, 0)
+            g.scale(-1, 1)
+          }
+          g.drawImage(hall, sx, sy, sw, sh, panel.x, panel.y, panel.w, panel.h)
+          g.restore()
+        }
+      }
+      const tent = keyedSprite(STRONGMAN_ART.tent)
+      if (tent) {
+        const { x, y, w, h } = strongmanTentCanopy(tent.height / tent.width)
+        g.drawImage(tent.canvas, x, y, w, h)
       }
     }
     const turn = this.greenhouseTurn
@@ -14538,6 +14603,12 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillStyle = plate.down ? '#8ad66b' : '#d9a640'
       g.fillRect(plate.x - 7, plate.y - 5 + sink, 14, 3)
     }
+    const fairProps =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? strongmanPropArt(this.stage.code)
+        : null
+    const plankArt = fairProps ? keyedSprite(fairProps.plank) : null
+    const pivotArt = fairProps ? keyedSprite(fairProps.pivot) : null
     for (const seesaw of this.seesaws) {
       const ends = this.seesawEnds(seesaw)
       const x0 = ends.left.from * TILE
@@ -14547,25 +14618,45 @@ export class PlumberRun implements ArcadeGameInstance {
       const px = (seesaw.pivot + 0.5) * TILE
       const py = (y0 + y1) / 2
       const ground = (seesaw.row + 1) * TILE
-      g.fillStyle = '#3b2a4a'
-      g.beginPath()
-      g.moveTo(px, py + 2)
-      g.lineTo(px - 9, ground)
-      g.lineTo(px + 9, ground)
-      g.closePath()
-      g.fill()
-      g.strokeStyle = '#c0392b'
-      g.lineWidth = 5
-      g.beginPath()
-      g.moveTo(x0, y0 + 3)
-      g.lineTo(x1, y1 + 3)
-      g.stroke()
-      g.strokeStyle = '#f1e3c6'
-      g.lineWidth = 2
-      g.beginPath()
-      g.moveTo(x0, y0 + 1)
-      g.lineTo(x1, y1 + 1)
-      g.stroke()
+      if (pivotArt) {
+        // The painted support stands on the same footprint as the drawn one.
+        const h = ground - py - 2
+        const w = Math.min(
+          28,
+          Math.max(18, (h * pivotArt.width) / pivotArt.height),
+        )
+        g.drawImage(pivotArt.canvas, px - w / 2, py + 2, w, h)
+      } else {
+        g.fillStyle = '#3b2a4a'
+        g.beginPath()
+        g.moveTo(px, py + 2)
+        g.lineTo(px - 9, ground)
+        g.lineTo(px + 9, ground)
+        g.closePath()
+        g.fill()
+      }
+      if (plankArt) {
+        // The painted plank follows the authored plank line, never its cells.
+        g.save()
+        g.translate((x0 + x1) / 2, (y0 + y1) / 2 + 2)
+        g.rotate(Math.atan2(y1 - y0, x1 - x0))
+        const length = Math.hypot(x1 - x0, y1 - y0)
+        g.drawImage(plankArt.canvas, -length / 2, -4, length, 8)
+        g.restore()
+      } else {
+        g.strokeStyle = '#c0392b'
+        g.lineWidth = 5
+        g.beginPath()
+        g.moveTo(x0, y0 + 3)
+        g.lineTo(x1, y1 + 3)
+        g.stroke()
+        g.strokeStyle = '#f1e3c6'
+        g.lineWidth = 2
+        g.beginPath()
+        g.moveTo(x0, y0 + 1)
+        g.lineTo(x1, y1 + 1)
+        g.stroke()
+      }
       g.lineWidth = 1
       g.fillStyle = '#d9a640'
       g.beginPath()
@@ -14583,11 +14674,22 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillRect(left, base - 3, width, 3)
       g.fillStyle = striker.rang ? '#8ad66b' : '#e8705f'
       g.fillRect(left + 2, base - 5, width - 4, 2)
-      g.fillStyle = '#f1e3c6'
-      g.fillRect(mastX - 2, bellY, 4, base - 5 - bellY)
-      g.fillStyle = '#c0392b'
-      for (let y = bellY + 6; y < base - 8; y += 12)
-        g.fillRect(mastX - 2, y, 4, 5)
+      const mastArt = fairProps ? keyedSprite(fairProps.mast) : null
+      if (mastArt) {
+        // The painted mast spans bell to pad; puck, bell and pad stay drawn.
+        const h = base - 5 - (bellY - 8)
+        const w = Math.min(
+          16,
+          Math.max(8, (h * mastArt.width) / mastArt.height),
+        )
+        g.drawImage(mastArt.canvas, mastX - w / 2, bellY - 8, w, h)
+      } else {
+        g.fillStyle = '#f1e3c6'
+        g.fillRect(mastX - 2, bellY, 4, base - 5 - bellY)
+        g.fillStyle = '#c0392b'
+        for (let y = bellY + 6; y < base - 8; y += 12)
+          g.fillRect(mastX - 2, y, 4, 5)
+      }
       const rise = since < 0 ? 0 : Math.min(1, since / 18)
       const puckY = base - 10 - rise * (base - 16 - bellY)
       g.fillStyle = '#d9a640'

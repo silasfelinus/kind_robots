@@ -162,7 +162,18 @@ for (const a of VERIFIED_HERO_ATLASES) {
     `${a.src} has no independently drawn opposite facing`,
   )
 }
-assert.ok(VERIFIED_HERO_ATLASES.length >= 10)
+assert.ok(VERIFIED_HERO_ATLASES.length >= 20)
+// Movement art covers both costumes: losing the poncho must not drop Zuzu back to code-drawn idle/walk/jump/fall/throw.
+for (const poncho of [true, false])
+  for (const action of ['idle', 'walk', 'jump', 'fall', 'throw'] as const)
+    for (const facing of [1, -1] as const)
+      assert.ok(
+        VERIFIED_HERO_ATLASES.some(
+          (a) =>
+            a.poncho === poncho && a.action === action && a.facing === facing,
+        ),
+        `missing ${facing}/${poncho}/${action}`,
+      )
 // Airborne jump/fall only ever match an airborne pose; ground actions only a grounded one.
 for (const a of VERIFIED_HERO_ATLASES)
   assert.equal(

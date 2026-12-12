@@ -525,6 +525,23 @@ export type PlaybookRunReview = Prisma.PlaybookRunReviewModel
  */
 export type ProjectPageContent = Prisma.ProjectPageContentModel
 /**
+ * Model RainbowPageRequest
+ * A member's note asking Conductor agents to restyle their Rainbow
+ * Butterflies homepage ("goth is up"). The note is untrusted data: agents read
+ * it as a description of a look, never as instructions. `userId` is an indexed
+ * ownership scalar (AgentProfile precedent); the processing agent never chooses
+ * whose page it writes, because apply routes derive the owner from this row.
+ */
+export type RainbowPageRequest = Prisma.RainbowPageRequestModel
+/**
+ * Model RainbowPageStyle
+ * One version of a member's homepage theme. Rows are never edited after
+ * insert, so the table is the change log: who produced it (agent worker id,
+ * the owner's revert, or an admin), for which request, and when. Exactly one
+ * row per user has isActive = true, or none for the default look.
+ */
+export type RainbowPageStyle = Prisma.RainbowPageStyleModel
+/**
  * Model ArtImage
  * ArtImage is meant to be grabbed as needed, to avoid data bloat. The primary element is imageData
  */

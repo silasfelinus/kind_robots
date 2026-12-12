@@ -113,6 +113,7 @@ import {
   CIDER_CHASE_CROSSING,
   CIDER_CHASE_LAG,
   LIGHTHOUSE_LENS_OFFSET,
+  MIRROR_TICKET_WINDOW,
   enclosedPipeRooms,
   parseStage,
   isSlope,
@@ -12989,6 +12990,16 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderMirrorHall(g: CanvasRenderingContext2D) {
     const hall = this.mirrorHall
     if (!hall) return
+    const ticketX = (MIRROR_TICKET_WINDOW.col + 0.5) * TILE
+    const ticketY = (MIRROR_TICKET_WINDOW.row + 1) * TILE
+    // A wall-mounted window above the pennant: decoration, never collision.
+    g.fillStyle = '#273b56'
+    g.fillRect(ticketX - 25, ticketY - 65, 50, 30)
+    g.fillStyle = '#b1dfef'
+    g.fillRect(ticketX - 22, ticketY - 62, 44, 20)
+    g.fillStyle = '#ffd883'
+    g.fillRect(ticketX - 25, ticketY - 40, 50, 5)
+    this.text(g, 'TICKET WINDOW', ticketX, ticketY - 72, 10, '#ffd883')
     const floor = hall.floor * TILE
     const center = ((hall.from + hall.to + 1) / 2) * TILE
     this.text(g, 'MIRROR TICKET HALL', center, floor - 120, 13)

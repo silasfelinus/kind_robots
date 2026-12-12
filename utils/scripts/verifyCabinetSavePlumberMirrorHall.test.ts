@@ -156,7 +156,6 @@ assert.equal(run.deaths, 0)
   assert.ok(Math.abs(approach.hero.x - target) <= 2)
 }
 
-
 // Hall of Two: the real tap creates a mirrored twin. Walking past the plates
 // cannot open the Pearl; stand still with both reflections on their marks.
 {

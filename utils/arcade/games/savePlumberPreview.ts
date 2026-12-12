@@ -15800,7 +15800,12 @@ export class PlumberRun implements ArcadeGameInstance {
       g.fillStyle = '#273b56'
       g.fillRect(center - 24, floor - 43, 48, 4)
       g.fillStyle = '#99f5ff'
-      g.fillRect(center - 24, floor - 43, (48 * this.mirrorPairTicks) / pair.hold, 4)
+      g.fillRect(
+        center - 24,
+        floor - 43,
+        (48 * this.mirrorPairTicks) / pair.hold,
+        4,
+      )
       if (twin !== null) {
         g.save()
         g.globalAlpha *= 0.65

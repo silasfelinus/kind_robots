@@ -22,6 +22,8 @@ import {
   normalizeArtRequestKey,
 } from '../../../utils/artRequestKey'
 
+import { isDreamArtSetRequestKey } from '~/utils/dreamArtSetReceipt'
+
 const ENGINES = new Set(['A1111', 'COMFY'])
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]*$/
 
@@ -94,6 +96,11 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid projectSlug.' })
     }
     const requestKey = normalizeArtRequestKey(body?.requestKey)
+    if (isDreamArtSetRequestKey(requestKey))
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved Art Set request key.',
+      })
 
     const priority = Number.isInteger(body?.priority)
       ? Number(body?.priority)

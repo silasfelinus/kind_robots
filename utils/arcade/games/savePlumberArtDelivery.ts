@@ -310,6 +310,42 @@ export const PARADE_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Rendered Cottongear Coaster candidates (Conductor COTTONGEAR-COASTER ledger),
+// not yet visually reviewed or installed. Opt-in; actual writes still require
+// admin curation. Ride surfaces, forks, bounce and collision stay code-owned.
+export const COTTONGEAR_DELIVERY_CANDIDATES = {
+  cottongearCottonCar: {
+    path: `${ROOT}/props/cottongear-cotton-car.webp`,
+    job: 82884,
+    image: 289182,
+  },
+  cottongearSugarCar: {
+    path: `${ROOT}/props/cottongear-sugar-car.webp`,
+    job: 82885,
+    image: 289183,
+  },
+  cottongearTunnel: {
+    path: `${ROOT}/props/cottongear-maintenance-tunnel.webp`,
+    job: 82886,
+    image: 289184,
+  },
+  cottongearBrokenLoop: {
+    path: `${ROOT}/props/cottongear-broken-loop.webp`,
+    job: 82887,
+    image: 289185,
+  },
+  cottongearStationCanopy: {
+    path: `${ROOT}/props/cottongear-station-canopy.webp`,
+    job: 82888,
+    image: 289186,
+  },
+  cottongearSpunSugarCloud: {
+    path: `${ROOT}/props/cottongear-spun-sugar-cloud.webp`,
+    job: 82889,
+    image: 289187,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -324,6 +360,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...LANTERN_ORCHARD_DELIVERY_CANDIDATES,
   ...LAMPLIGHT_DELIVERY_CANDIDATES,
   ...PARADE_DELIVERY_CANDIDATES,
+  ...COTTONGEAR_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

@@ -4,6 +4,7 @@ import { loadFacetCatalogEntries } from './facetCatalog'
 import prisma from './prisma'
 import { userIsAdmin } from './authUser'
 import { viewerShowsMature } from './contentAccess'
+import { verifyStoredFixedFacets } from '~/utils/artReferenceClaim'
 import {
   composeArtPromptWithFacets,
   artReferenceVisibility,
@@ -202,4 +203,28 @@ export function enforceArtReferenceVisibility(
     ...asRecord(payload.save),
     ...artReferenceVisibility(asRecord(payload.save), references),
   }
+}
+
+/** Recheck fixed selected Facets at the same boundary as random references.
+ * No relay privileges and no replacement of the persisted prompt. */
+export async function revalidateArtFixedJobFacets(
+  payload: JsonRecord,
+  userId: number | null,
+): Promise<void> {
+  const snapshots = readArtFacetSnapshots(payload)
+  if (!snapshots.length) return
+  const invalid = (): never => {
+    throw createError({
+      statusCode: 400,
+      message: 'Selected Facet changed or is unavailable. Rebuild the request.',
+    })
+  }
+  if (userId == null) invalid()
+  const current = await resolveArtFacetSelection({
+    facetIds: snapshots.map((facet) => facet.id),
+    userId: userId!,
+    includeMature: true,
+  })
+  const verified = verifyStoredFixedFacets(snapshots, current, invalid)
+  enforceArtReferenceVisibility(payload, verified)
 }

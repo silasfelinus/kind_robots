@@ -7,6 +7,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { format } from 'prettier'
 import {
+  verifyStoredFixedFacets,
+  verifyStoredRandomReferences,
+} from '../artReferenceClaim'
+import { artReferenceVisibility } from '../artFacetPrompt'
+import {
   dealWithoutReplacement,
   extractPlaceholderKeys,
   generateStructuredPromptVariants,
@@ -532,3 +537,128 @@ assert.match(
   claimSource,
   /await revalidateArtRandomJobReferences\(\s*payloadForGate,\s*candidate.userId,?\s*\)/,
 )
+
+const denied = (): never => {
+  throw new Error('Reference unavailable')
+}
+const privatePick = { ...storedPick, sourceId: 124, isPublic: false }
+const maturePick = {
+  ...storedPick,
+  kind: 'facet',
+  sourceId: 125,
+  isMature: true,
+}
+const storedSelections = {
+  'object:character:123': storedPick,
+  'object:character': privatePick,
+  'facet:style': maturePick,
+}
+const accessible = new Map([
+  [123, storedPick],
+  [124, privatePick],
+  [125, maturePick],
+])
+const resolve = async ({ id }: { id: number }) => accessible.get(id)
+const initial = await verifyStoredRandomReferences(
+  storedSelections,
+  resolve,
+  denied,
+)
+assert.deepEqual(initial, [storedPick, privatePick, maturePick])
+assert.deepEqual(
+  artReferenceVisibility({ isPublic: true, isMature: false }, initial),
+  { isPublic: false, isMature: true },
+)
+// A retry uses the exact same saved picks, but current access may differ.
+accessible.delete(124)
+await assert.rejects(
+  verifyStoredRandomReferences(storedSelections, resolve, denied),
+  /Reference unavailable/,
+)
+accessible.set(124, privatePick)
+accessible.delete(125)
+await assert.rejects(
+  verifyStoredRandomReferences(storedSelections, resolve, denied),
+  /Reference unavailable/,
+)
+accessible.set(125, { ...maturePick, value: 'changed compact clause' })
+await assert.rejects(
+  verifyStoredRandomReferences(storedSelections, resolve, denied),
+  /Reference unavailable/,
+)
+await assert.rejects(
+  verifyStoredRandomReferences(
+    storedSelections,
+    async () => {
+      throw new Error('database offline')
+    },
+    denied,
+  ),
+  /database offline/,
+)
+await assert.rejects(
+  verifyStoredRandomReferences(
+    { invalid: { ...storedPick, sourceId: -1 } },
+    async () => {
+      throw new Error('resolver should not run')
+    },
+    denied,
+  ),
+  /Reference unavailable/,
+)
+const fixedFacet = {
+  id: 17,
+  title: 'Moonlit tavern',
+  taxonomy: 'SETTING',
+  compactArtPrompt: 'amber windows, rain-dark timber',
+  isPublic: false,
+  isMature: false,
+}
+assert.deepEqual(verifyStoredFixedFacets([fixedFacet], [fixedFacet], denied), [
+  fixedFacet,
+])
+assert.throws(
+  () => verifyStoredFixedFacets([fixedFacet], [], denied),
+  /Reference unavailable/,
+)
+for (const change of [
+  { isPublic: true },
+  { isMature: true },
+  { taxonomy: 'GENRE' },
+  { compactArtPrompt: 'new direction' },
+]) {
+  assert.throws(
+    () =>
+      verifyStoredFixedFacets(
+        [fixedFacet],
+        [{ ...fixedFacet, ...change }],
+        denied,
+      ),
+    /Reference unavailable/,
+  )
+}
+assert.throws(
+  () =>
+    verifyStoredFixedFacets(
+      [{ ...fixedFacet, isPublic: undefined, isMature: undefined }],
+      [],
+      denied,
+    ),
+  /Reference unavailable/,
+)
+assert.match(
+  claimSource,
+  /await revalidateArtFixedJobFacets\(\s*payloadForGate,\s*candidate.userId,?\s*\)/,
+)
+assert.ok(claimSource.includes('if (validatingReferences)'))
+assert.ok(
+  claimSource.indexOf('await revalidateArtFixedJobFacets(') <
+    claimSource.indexOf('const claimTime = new Date()'),
+)
+const fixedSelection = readFileSync('server/utils/artFacetSelection.ts', 'utf8')
+assert.ok(
+  fixedSelection.includes(
+    'verifyStoredFixedFacets(snapshots, current, invalid)',
+  ),
+)
+assert.ok(fixedSelection.includes('userId: userId!'))

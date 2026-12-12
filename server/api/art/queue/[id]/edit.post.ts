@@ -23,6 +23,8 @@ import {
   applyArtFacetsToPayload,
   readArtFacetIds,
   resolveArtFacetSelection,
+  enforceArtReferenceVisibility,
+  storedArtFacetBudget,
 } from '../../../../utils/artFacetSelection'
 import { assessArtPrompt, cleanArtPrompt } from '../../../../utils/artPromptQuality'
 import {
@@ -91,12 +93,14 @@ export default defineEventHandler(async (event) => {
       : readArtFacetIds(payload)
     const facets = await resolveArtFacetSelection({
       facetIds,
-      userId: auth.user.id,
-      isAdmin: auth.isAdmin,
+      userId: source.userId,
       includeMature: true,
     })
+    const facetBudget = storedArtFacetBudget(payload)
+    // Capture before overrides mutate the payload; keep source restrictions.
+    const originalReferences = { facets: payload.facets, randomReferenceProvenance: payload.randomReferenceProvenance }
     const previewPayload: Record<string, unknown> = {}
-    const prompt = applyArtFacetsToPayload(previewPayload, basePrompt, facets)
+    const prompt = applyArtFacetsToPayload(previewPayload, basePrompt, facets, facetBudget)
     const promptAssessment = assessArtPrompt(prompt)
     if (!promptAssessment.useful) {
       throw createError({
@@ -139,7 +143,8 @@ export default defineEventHandler(async (event) => {
     delete renderOverrides.basePromptString
     const updatedPayload = applyArtJobOverrides(payload, renderOverrides)
     applyArtJobVisibility(updatedPayload, body?.overrides)
-    applyArtFacetsToPayload(updatedPayload, basePrompt, facets)
+    enforceArtReferenceVisibility(updatedPayload, facets, originalReferences)
+    applyArtFacetsToPayload(updatedPayload, basePrompt, facets, facetBudget)
     if (
       prompt !== previousPrompt &&
       !workflowRendersPrompt(updatedPayload, prompt)

@@ -66,6 +66,7 @@ import {
   applyArtFacetsToPayload,
   normalizeArtFacetIds,
   resolveArtFacetSelection,
+  enforceArtReferenceVisibility,
 } from '../../utils/artFacetSelection'
 import {
   buildEntityArtPrompt,
@@ -746,9 +747,12 @@ export default defineEventHandler(async (event) => {
       includeMature: Boolean(resolvedBody.isMature),
     })
 
+    const visibilityPayload: Record<string, unknown> = { save: { isPublic: resolvedBody.isPublic ?? true, isMature: resolvedBody.isMature ?? false } }
+    enforceArtReferenceVisibility(visibilityPayload, facets)
+    const visibility = asRecord(visibilityPayload.save)
     const save = {
-      isPublic: resolvedBody.isPublic ?? true,
-      isMature: resolvedBody.isMature ?? false,
+      isPublic: visibility.isPublic === true,
+      isMature: visibility.isMature === true,
       designer: resolvedBody.designer?.trim() || null,
       artCollectionIds: requestedArtCollectionIds,
     }

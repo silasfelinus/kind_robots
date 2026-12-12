@@ -137,3 +137,16 @@ export function composeArtPromptWithFacets(
   const addon = buildArtFacetPromptAddon(entries, base, referenceBudget)
   return [base, addon].filter(Boolean).join(', ')
 }
+
+export type ArtReferenceVisibility = { isPublic?: unknown; isMature?: unknown }
+
+/** A reference may only narrow the requested visibility. Explicit mature
+ * public generation remains possible when all sources are public and the
+ * owner has opted in. A previously general request upgraded by a mature
+ * source defaults private. */
+export function artReferenceVisibility(base: ArtReferenceVisibility, references: readonly ArtReferenceVisibility[]): { isPublic: boolean; isMature: boolean } {
+  const baseMature = base.isMature === true
+  const isMature = baseMature || references.some((reference) => reference.isMature === true)
+  const isPublic = (typeof base.isPublic === 'boolean' ? base.isPublic : !isMature) && !(isMature && !baseMature) && !references.some((reference) => reference.isPublic === false)
+  return { isPublic, isMature }
+}

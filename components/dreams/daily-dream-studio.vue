@@ -169,11 +169,9 @@
               <div
                 class="relative h-32 overflow-hidden rounded-t-xl bg-neutral"
               >
-                <img
-                  v-if="!heroFailed"
-                  :src="heroArt"
-                  alt=""
-                  class="size-full object-cover opacity-45"
+                <dream-studio-output-card-art
+                  :kind="output.kind"
+                  :fallback="heroFailed ? undefined : heroArt"
                 />
                 <div
                   class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3 text-neutral-content"

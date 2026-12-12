@@ -1,0 +1,40 @@
+name: Mission Pitch Ideas Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'prisma/mission-pitch.prisma'
+      - 'prisma/migrations/20261212070000_mission_pitch_ideas/**'
+      - 'server/api/v1/mission/**'
+      - 'server/utils/missionPitchIdeas.ts'
+      - 'utils/missionPitchIdeaContract.ts'
+      - 'utils/missionMetricsContract.ts'
+      - 'utils/scripts/verifyMissionPitchIdeas.test.ts'
+      - '.github/workflows/mission-pitch-ideas-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - name: Verify mission pitch ideas contract
+        run: npx tsx utils/scripts/verifyMissionPitchIdeas.test.ts
+      - name: Verify mission metrics contract
+        run: npx tsx utils/scripts/verifyMissionMetrics.test.ts

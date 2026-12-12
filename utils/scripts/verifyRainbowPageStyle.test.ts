@@ -156,7 +156,7 @@ assert.match(
 // Server boundaries.
 const queue = readFileSync('server/utils/rainbowPageQueue.ts', 'utf8')
 const migration = readFileSync(
-  'prisma/migrations/20261212050000_rainbow_page_styles/migration.sql',
+  'prisma/migrations/20261212080000_rainbow_page_styles/migration.sql',
   'utf8',
 )
 const ownerRoutes = [

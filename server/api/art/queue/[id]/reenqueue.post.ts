@@ -129,7 +129,10 @@ export default defineEventHandler(async (event) => {
     })
     const facetBudget = storedArtFacetBudget(prepared)
     // Capture before overrides mutate the payload; keep source restrictions.
-    const originalReferences = { facets: prepared.facets, randomReferenceProvenance: prepared.randomReferenceProvenance }
+    const originalReferences = {
+      facets: prepared.facets,
+      randomReferenceProvenance: prepared.randomReferenceProvenance,
+    }
     const previewPayload: Record<string, unknown> = {}
     const effectivePrompt = applyArtFacetsToPayload(
       previewPayload,

@@ -747,7 +747,12 @@ export default defineEventHandler(async (event) => {
       includeMature: Boolean(resolvedBody.isMature),
     })
 
-    const visibilityPayload: Record<string, unknown> = { save: { isPublic: resolvedBody.isPublic ?? true, isMature: resolvedBody.isMature ?? false } }
+    const visibilityPayload: Record<string, unknown> = {
+      save: {
+        isPublic: resolvedBody.isPublic ?? true,
+        isMature: resolvedBody.isMature ?? false,
+      },
+    }
     enforceArtReferenceVisibility(visibilityPayload, facets)
     const visibility = asRecord(visibilityPayload.save)
     const save = {

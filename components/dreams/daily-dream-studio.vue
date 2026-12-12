@@ -375,8 +375,8 @@
             </div>
             <p v-if="draft.schedule" class="mt-2 text-sm">
               {{ draft.schedule.etaDay || 'Awaiting schedule' }}
-              · Position {{ draft.schedule.position }}
-              · {{ draft.schedule.providerState.replaceAll('_', ' ') }}
+              · Position {{ draft.schedule.position }} ·
+              {{ draft.schedule.providerState.replaceAll('_', ' ') }}
             </p>
             <p class="mt-2 font-semibold">
               {{ draft.input.outputs.map((output) => output.kind).join(' · ') }}

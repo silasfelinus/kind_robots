@@ -1489,6 +1489,19 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'sea-otter-kelp-raft',
+    label: 'Sea Otter Kelp Raft',
+    reveal:
+      'Sea otters float on their backs in a sunset kelp bed, holding paws, cracking urchins on their bellies and diving for snacks',
+    icon: 'kind-icon:wave',
+    tooltip:
+      'Otters bob on slow golden swells among the kelp canopy: pairs hold paws so they will not drift apart, some wrap a kelp strand across their bellies as an anchor, a mother carries a sleepy pup, and now and then one dives with a ring of ripples and pops up somewhere else with an urchin or clam to tap open on a stone, while gulls glide past the low sun 🦦 hover to make nearby otters lift their heads and look at you, click an otter to make it roll, open water to send the nearest otter diving there, or the sky to send gulls gliding by',
+    color: '#c98a4b',
+    releasedAt: '2026-12-12T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

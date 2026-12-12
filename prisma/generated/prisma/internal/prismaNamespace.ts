@@ -444,6 +444,8 @@ export const ModelName = {
   MandarinArtJobLink: 'MandarinArtJobLink',
   MandarinCardProgress: 'MandarinCardProgress',
   MandarinReviewEvent: 'MandarinReviewEvent',
+  MissionPitchIdea: 'MissionPitchIdea',
+  MissionPitchUnlock: 'MissionPitchUnlock',
   ModelBuildRun: 'ModelBuildRun',
   ModelBuildItem: 'ModelBuildItem',
   ModelBuildArtifact: 'ModelBuildArtifact',
@@ -584,7 +586,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3687,6 +3689,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MandarinReviewEventCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MandarinReviewEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    MissionPitchIdea: {
+      payload: Prisma.$MissionPitchIdeaPayload<ExtArgs>
+      fields: Prisma.MissionPitchIdeaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MissionPitchIdeaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MissionPitchIdeaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        findFirst: {
+          args: Prisma.MissionPitchIdeaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MissionPitchIdeaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        findMany: {
+          args: Prisma.MissionPitchIdeaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>[]
+        }
+        create: {
+          args: Prisma.MissionPitchIdeaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        createMany: {
+          args: Prisma.MissionPitchIdeaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.MissionPitchIdeaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        update: {
+          args: Prisma.MissionPitchIdeaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        deleteMany: {
+          args: Prisma.MissionPitchIdeaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MissionPitchIdeaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.MissionPitchIdeaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchIdeaPayload>
+        }
+        aggregate: {
+          args: Prisma.MissionPitchIdeaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMissionPitchIdea>
+        }
+        groupBy: {
+          args: Prisma.MissionPitchIdeaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MissionPitchIdeaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MissionPitchIdeaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MissionPitchIdeaCountAggregateOutputType> | number
+        }
+      }
+    }
+    MissionPitchUnlock: {
+      payload: Prisma.$MissionPitchUnlockPayload<ExtArgs>
+      fields: Prisma.MissionPitchUnlockFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MissionPitchUnlockFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MissionPitchUnlockFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        findFirst: {
+          args: Prisma.MissionPitchUnlockFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MissionPitchUnlockFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        findMany: {
+          args: Prisma.MissionPitchUnlockFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>[]
+        }
+        create: {
+          args: Prisma.MissionPitchUnlockCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        createMany: {
+          args: Prisma.MissionPitchUnlockCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.MissionPitchUnlockDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        update: {
+          args: Prisma.MissionPitchUnlockUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        deleteMany: {
+          args: Prisma.MissionPitchUnlockDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MissionPitchUnlockUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.MissionPitchUnlockUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MissionPitchUnlockPayload>
+        }
+        aggregate: {
+          args: Prisma.MissionPitchUnlockAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMissionPitchUnlock>
+        }
+        groupBy: {
+          args: Prisma.MissionPitchUnlockGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MissionPitchUnlockGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MissionPitchUnlockCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MissionPitchUnlockCountAggregateOutputType> | number
         }
       }
     }
@@ -12751,6 +12885,27 @@ export const MandarinReviewEventScalarFieldEnum = {
 export type MandarinReviewEventScalarFieldEnum = (typeof MandarinReviewEventScalarFieldEnum)[keyof typeof MandarinReviewEventScalarFieldEnum]
 
 
+export const MissionPitchIdeaScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  text: 'text',
+  status: 'status',
+  matchedKind: 'matchedKind',
+  matchedSlug: 'matchedSlug'
+} as const
+
+export type MissionPitchIdeaScalarFieldEnum = (typeof MissionPitchIdeaScalarFieldEnum)[keyof typeof MissionPitchIdeaScalarFieldEnum]
+
+
+export const MissionPitchUnlockScalarFieldEnum = {
+  slug: 'slug',
+  unlockedAt: 'unlockedAt',
+  suggestionCount: 'suggestionCount'
+} as const
+
+export type MissionPitchUnlockScalarFieldEnum = (typeof MissionPitchUnlockScalarFieldEnum)[keyof typeof MissionPitchUnlockScalarFieldEnum]
+
+
 export const ModelBuildRunScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -15714,6 +15869,23 @@ export const MandarinReviewEventOrderByRelevanceFieldEnum = {
 export type MandarinReviewEventOrderByRelevanceFieldEnum = (typeof MandarinReviewEventOrderByRelevanceFieldEnum)[keyof typeof MandarinReviewEventOrderByRelevanceFieldEnum]
 
 
+export const MissionPitchIdeaOrderByRelevanceFieldEnum = {
+  text: 'text',
+  status: 'status',
+  matchedKind: 'matchedKind',
+  matchedSlug: 'matchedSlug'
+} as const
+
+export type MissionPitchIdeaOrderByRelevanceFieldEnum = (typeof MissionPitchIdeaOrderByRelevanceFieldEnum)[keyof typeof MissionPitchIdeaOrderByRelevanceFieldEnum]
+
+
+export const MissionPitchUnlockOrderByRelevanceFieldEnum = {
+  slug: 'slug'
+} as const
+
+export type MissionPitchUnlockOrderByRelevanceFieldEnum = (typeof MissionPitchUnlockOrderByRelevanceFieldEnum)[keyof typeof MissionPitchUnlockOrderByRelevanceFieldEnum]
+
+
 export const ModelBuildRunOrderByRelevanceFieldEnum = {
   sourceType: 'sourceType',
   sourceLabel: 'sourceLabel',
@@ -17888,6 +18060,8 @@ export type GlobalOmitConfig = {
   mandarinArtJobLink?: Prisma.MandarinArtJobLinkOmit
   mandarinCardProgress?: Prisma.MandarinCardProgressOmit
   mandarinReviewEvent?: Prisma.MandarinReviewEventOmit
+  missionPitchIdea?: Prisma.MissionPitchIdeaOmit
+  missionPitchUnlock?: Prisma.MissionPitchUnlockOmit
   modelBuildRun?: Prisma.ModelBuildRunOmit
   modelBuildItem?: Prisma.ModelBuildItemOmit
   modelBuildArtifact?: Prisma.ModelBuildArtifactOmit

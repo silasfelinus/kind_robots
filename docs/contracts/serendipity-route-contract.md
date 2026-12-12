@@ -92,3 +92,10 @@ Only final results that begin with the exact wake word "Serendipity" are
 used. Account commands (agent queue, delegate drafts, run mappings) stay
 in the page and keep their review/confirmation steps; local relay effects
 from speech go only through the leased `/api/listening/command` route.
+
+The shared workspace header has a Family/Admin-only butterfly shortcut to
+Serendipity outside its route. On the console, enabling the desktop microphone
+setting adds a listen/pause icon beside the account controls, mirroring the
+inline button. Both controls use the same listener and lease; neither starts
+capture automatically. Navigation away still pauses and releases capture;
+the shortcut on other pages opens the console rather than recording there.

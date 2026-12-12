@@ -4,6 +4,32 @@
     class="kr-surface min-h-0 gap-3 overflow-hidden rounded-2xl border border-base-300 bg-(--kr-surface-raised) p-3 md:p-4"
     data-animation-surface
   >
+    <header-page-tools v-if="listener.enabled">
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 xl:size-12"
+        :class="
+          listener.state === 'listening'
+            ? 'border-warning bg-warning/15 text-warning'
+            : 'bg-base-100'
+        "
+        :title="microphoneLabel"
+        :aria-label="microphoneLabel"
+        :aria-pressed="listener.state === 'listening'"
+        :disabled="microphoneBusy || (!voice.connected && listener.state === 'off')"
+        data-testid="serendipity-header-mic"
+        @click="toggleMicrophone"
+      >
+        <Icon
+          :name="
+            listener.state === 'listening'
+              ? 'kind-icon:pause'
+              : 'kind-icon:microphone'
+          "
+          class="kr-icon-5 xl:size-6"
+        />
+      </button>
+    </header-page-tools>
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span
@@ -111,14 +137,18 @@
           type="button"
           :aria-pressed="listener.state === 'listening'"
           :disabled="
-            listener.state === 'checking' ||
-            listener.state === 'acquiring' ||
-            listener.state === 'stopping' ||
-            (listener.state === 'off' && !voice.connected)
+            microphoneBusy || (listener.state === 'off' && !voice.connected)
           "
           @click="toggleMicrophone"
         >
-          <Icon name="kind-icon:microphone" class="kr-icon-4" />
+          <Icon
+            :name="
+              listener.state === 'listening'
+                ? 'kind-icon:pause'
+                : 'kind-icon:microphone'
+            "
+            class="kr-icon-4"
+          />
           {{ microphoneLabel }}
         </button>
         <button
@@ -638,6 +668,12 @@ const microphoneLabel = computed(() => {
   if (listener.state === 'stopping') return 'Releasing…'
   return 'Start microphone'
 })
+const microphoneBusy = computed(
+  () =>
+    listener.state === 'checking' ||
+    listener.state === 'acquiring' ||
+    listener.state === 'stopping',
+)
 function toggleMicrophone() {
   if (!allowed.value) return
   if (listener.state === 'listening') void listener.pause()

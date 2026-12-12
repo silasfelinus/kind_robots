@@ -91,6 +91,21 @@
           class="flex shrink-0 items-center gap-1 sm:gap-1.5"
           data-testid="header-page-tools"
         />
+        <NuxtLink
+          v-if="
+            !slimeCityStandalone &&
+            userStore.isLoggedIn &&
+            (userStore.isAdmin || userStore.isFamily) &&
+            route.path !== '/serendipity'
+          "
+          to="/serendipity"
+          class="btn btn-ghost btn-sm btn-square shrink-0 rounded-xl border border-base-300 bg-base-100 xl:size-12"
+          title="Open Serendipity"
+          aria-label="Open Serendipity"
+          data-testid="header-serendipity-link"
+        >
+          <Icon name="kind-icon:butterfly" class="kr-icon-5 xl:size-6" />
+        </NuxtLink>
         <kind-radio-dial v-if="!slimeCityStandalone" />
         <account-hub
           class="header-account shrink-0"

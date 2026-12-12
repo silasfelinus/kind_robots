@@ -20,7 +20,8 @@ tutorial:
     Your signed-in account identifies the requester. View your private agent
     work orders without connecting the Windows runtime. Start the local Windows runtime, allow this exact browser origin in
     SERENDIPITY_ALLOWED_ORIGINS, and connect with the separate local client
-    credential. Use the Windows microphone or type Serendipity commands.
+    credential. Enable the desktop microphone button in settings to start or pause listening
+    from the header, or use the Windows microphone or typed commands.
     Echo devices are optional output only. Remote browsers cannot connect
     to Ferngrotto's loopback; use the browser on the runtime machine.
   image: /images/tutorials/wonder/voice-lab.webp

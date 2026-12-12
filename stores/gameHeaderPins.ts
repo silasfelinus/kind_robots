@@ -40,8 +40,8 @@ export const useGameHeaderPinsStore = defineStore('gameHeaderPins', () => {
           migrated['/play/checkmate-chaos'] = migrated['/admin/checkmate-chaos']
         preferences.value = Object.fromEntries(
           Object.entries(migrated).filter(
-            ([route, value]) =>
-              isGameRoute(route) && typeof value === 'boolean',
+            (entry): entry is [string, boolean] =>
+              isGameRoute(entry[0]) && typeof entry[1] === 'boolean',
           ),
         )
       }

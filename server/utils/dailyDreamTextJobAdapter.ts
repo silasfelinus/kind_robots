@@ -5,7 +5,7 @@ import { completeDailyDreamPitchStage } from './dailyDreamPitchStage'
 import { resolveDailyDreamWorkerContext } from './dailyDreamWorkerContext'
 import { enqueueTextJob } from './textJobQueue'
 import { publicTextJob, textJobDefaultsFromEnv } from './textJobContract'
-import { collectDailyDreamPitchJobs, dailyDreamPitchTextJob, planDailyDreamPitchExecution, type PitchPass } from './dailyDreamPitchExecution'
+import { collectDailyDreamPitchJobs, dailyDreamPitchTextJob, parseDailyDreamPitchText, planDailyDreamPitchExecution, type PitchPass } from './dailyDreamPitchExecution'
 
 /**
  * Local pitch adapter for the future shared relay scheduler. Not an HTTP
@@ -52,7 +52,16 @@ export async function advanceDailyDreamLocalPitch(
       })
       if (existing) {
         selected = publicTextJob(existing)
-        if (selected.status !== 'FAILED' && selected.status !== 'CANCELLED') break
+        let terminalFailure = selected.status === 'FAILED' || selected.status === 'CANCELLED'
+        if (selected.status === 'DONE') {
+          try {
+            const result = selected.result
+            parseDailyDreamPitchText(plan, result && typeof result === 'object' && 'text' in result ? result.text : null)
+          } catch {
+            terminalFailure = true
+          }
+        }
+        if (!terminalFailure) break
         // Only a new Dream lease may retry a terminal TextJob. This avoids
         // consuming every retry slot in one polling pass.
         const claim = await prisma.dailyDreamClaim.findUnique({ where: { leaseToken }, select: { claimedAt: true } })

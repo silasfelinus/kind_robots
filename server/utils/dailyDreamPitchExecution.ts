@@ -4,7 +4,7 @@ import { normalizeDailyDreamPitchResult, planDailyDreamPitchRound } from '../../
 import { parseTextJobEnqueue, type TextJobDefaults, type TextJobEnqueueInput } from './textJobContract'
 
 type PitchContext = {
-  allowExternalModel: false
+  allowExternalModel: boolean
   outputs: readonly {
     key: string
     facets: readonly { id: number; title: string; taxonomy: string; canonicalValue: string; clause: string }[]

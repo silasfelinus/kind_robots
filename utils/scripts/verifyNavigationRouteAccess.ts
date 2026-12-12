@@ -739,6 +739,17 @@ const storybookNav = readFileSync(
   'utf8',
 )
 const storybookPage = readFileSync('content/storybook.md', 'utf8')
+for (const name of [
+  'monstress-convention',
+  'space-couch-deck',
+  'playbook-forge',
+  'slime-city-radio',
+]) {
+  const tab = readFileSync(`content/channels/admin/${name}.md`, 'utf8')
+  assert.match(tab, /^parentTabKey: retired$/m)
+  assert.match(tab, /^requiredRole: ADMIN$/m)
+}
+
 // Brainstorm is retired from navigation, but its direct route remains available.
 assert.deepEqual(PROJECT_PLACEMENTS.brainstorm, {
   channelKey: 'admin',

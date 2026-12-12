@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: space-couch-deck
+parentTabKey: retired
 label: Space Couch Deck
 title: Space Couch · Expedition deck review
 summary: Review cards and send Conductor notes.

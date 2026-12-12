@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: slime-city-radio
+parentTabKey: retired
 label: Kind Radio Studio
 title: Kind Radio Studio
 subtitle: Songs, commercials, news and skits across ten worlds

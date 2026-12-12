@@ -14,10 +14,9 @@ import {
 } from './dailyDreamPitchExecution'
 
 /**
- * Local pitch adapter for the future shared relay scheduler. Not an HTTP
- * endpoint, timer, or consumer. The scheduler must first own its shared GPU
- * arbitration and the Dream lease. Keep disabled until the scheduler also
- * revalidates/cancels stale queued TextJobs before execution.
+ * Local pitch adapter for the shared relay scheduler. This function is not
+ * a timer or consumer; the scheduler must first own its Dream lease and
+ * use the canonical shared GPU arbitration for actual TextJob execution.
  *
  * One pass enqueues missing jobs under the member's ID, or reconciles their
  * durable results; no provider call or GPU ownership here. The same plan
@@ -27,13 +26,26 @@ export async function advanceDailyDreamLocalPitch(
   id: number,
   leaseToken: string,
   options: { sharedSchedulerReady: boolean },
-): Promise<PitchPass> {
+): Promise<PitchPass | { status: 'already-complete' }> {
   // Do not infer live readiness from existence of the TextJob table/API.
   if (options.sharedSchedulerReady !== true) {
     throw createError({
       statusCode: 503,
       message: 'Shared text scheduler unavailable.',
     })
+  }
+  // A lost HTTP response after commit must not require a new pitch round.
+  const receipt = await prisma.dailyDreamClaim.findUnique({
+    where: { leaseToken },
+    select: { requestId: true, stage: true, provider: true, outcome: true },
+  })
+  if (
+    receipt?.requestId === id &&
+    receipt.stage === 'pitch' &&
+    receipt.provider === 'local' &&
+    receipt.outcome === 'completed'
+  ) {
+    return { status: 'already-complete' }
   }
   const lease = await assertDailyDreamLease(prisma, id, leaseToken, 'pitch')
   if (lease.provider !== 'local') {
@@ -136,7 +148,7 @@ export async function advanceDailyDreamLocalPitch(
         message: 'Pitch context changed; retry.',
       })
     }
-    await completeDailyDreamPitchStage(id, leaseToken, pass.result)
+    await completeDailyDreamPitchStage(id, leaseToken, pass.result, 'local')
   }
   return pass
 }

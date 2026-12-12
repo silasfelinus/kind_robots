@@ -486,7 +486,7 @@ assert.ok(adapter.includes('enqueueTextJob(request.userId, input)'))
 assert.ok(adapter.includes('options.sharedSchedulerReady !== true'))
 assert.ok(
   adapter.includes(
-    'await completeDailyDreamPitchStage(id, leaseToken, pass.result)',
+    "await completeDailyDreamPitchStage(id, leaseToken, pass.result, 'local')",
   ),
 )
 
@@ -567,3 +567,38 @@ assert.ok(
   textQueue.indexOf('await checkDailyDreamPitchClaim(candidate)') <
     textQueue.indexOf('const leaseToken = newTextJobLeaseToken()'),
 )
+
+const localAdvance = readFileSync(
+  'server/api/daily-dream-studio/queue/[id]/advance-local-pitch.post.ts',
+  'utf8',
+)
+assert.ok(localAdvance.includes('requireDailyDreamWorker(event)'))
+assert.ok(localAdvance.includes('!auth.isServerKey'))
+assert.ok(
+  localAdvance.includes(
+    "process.env.DAILY_DREAM_LOCAL_PITCH_ENABLED !== 'true'",
+  ),
+)
+assert.ok(localAdvance.includes('parseDailyDreamHeartbeat'))
+assert.ok(localAdvance.includes('advanceDailyDreamLocalPitch(id, leaseToken,'))
+assert.ok(!localAdvance.includes('pass.result'))
+assert.ok(adapter.includes("receipt.provider === 'local'"))
+assert.ok(adapter.includes("status: 'already-complete'"))
+assert.ok(pitchStage.includes('provider: expectedProvider'))
+assert.ok(pitchStage.includes('receipt.provider === expectedProvider'))
+assert.ok(completionRoute.includes("'agent'"))
+assert.ok(textQueue.includes('...textJobClaimableWhere(filter, new Date())'))
+assert.ok(textQueue.includes('nextAttemptAt: new Date(Date.now() + 30_000)'))
+const heartbeatBody = textQueue.slice(
+  textQueue.indexOf('export async function heartbeatTextJob'),
+  textQueue.indexOf('export async function completeTextJob'),
+)
+assert.ok(heartbeatBody.includes('await checkDailyDreamPitchClaim(job)'))
+assert.ok(heartbeatBody.includes('cancelRequestedAt: now'))
+const completionBody = textQueue.slice(
+  textQueue.indexOf('export async function completeTextJob'),
+  textQueue.indexOf('export async function failTextJob'),
+)
+assert.ok(completionBody.includes('await checkDailyDreamPitchClaim(job)'))
+assert.ok(completionBody.includes('cancelRequestedAt: null'))
+assert.ok(completionBody.includes('TextJob cancellation requested.'))

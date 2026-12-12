@@ -17,6 +17,7 @@ export default defineEventHandler(async (event) => {
       id,
       input.leaseToken,
       input.result,
+      'agent',
     )
     return {
       success: true,

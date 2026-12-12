@@ -12,6 +12,7 @@ export async function completeDailyDreamPitchStage(
   id: number,
   leaseToken: string,
   value: unknown,
+  expectedProvider: 'agent' | 'local',
 ) {
   return prisma.$transaction(async (tx) => {
     const locked = await tx.dailyDreamRequest.updateMany({
@@ -19,6 +20,7 @@ export async function completeDailyDreamPitchStage(
         id,
         leaseToken,
         status: 'PITCHING',
+        provider: expectedProvider,
         leaseExpiresAt: { gte: new Date() },
       },
       data: { revision: { increment: 1 } },
@@ -26,11 +28,12 @@ export async function completeDailyDreamPitchStage(
     if (!locked.count) {
       const receipt = await tx.dailyDreamClaim.findUnique({
         where: { leaseToken },
-        select: { requestId: true, stage: true, outcome: true },
+        select: { requestId: true, stage: true, outcome: true, provider: true },
       })
       if (
         receipt?.requestId === id &&
         receipt.stage === 'pitch' &&
+        receipt.provider === expectedProvider &&
         receipt.outcome === 'completed'
       ) {
         return { requestId: id, completed: true, replayed: true }

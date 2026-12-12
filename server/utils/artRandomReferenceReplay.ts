@@ -21,7 +21,6 @@ import {
 import {
   MAX_RANDOM_BATCH,
   randomVariantVisibility,
-  storedArtRandomReferenceMatches,
 } from '~/utils/artRandomBatch'
 import type {
   ArtGeneratorEngine,
@@ -32,6 +31,7 @@ import {
   isArtRandomObjectType,
 } from '~/utils/artRandomOptions'
 import { artReferenceVisibility } from '~/utils/artFacetPrompt'
+import { verifyStoredRandomReferences } from '~/utils/artReferenceClaim'
 
 const ENGINES = ['krea2', 'flux2', 'flux', 'comfy', 'sdxl-img2img']
 const FAMILIES = [
@@ -256,37 +256,26 @@ export async function revalidateArtRandomJobReferences(
     isAdmin: userIsAdmin(owner),
     showMature: viewerShowsMature(owner),
   }
-  const verified: VariantPick[] = []
-  for (const [key, raw] of selections) {
-    const stored = record(raw)
-    const kind = stored.kind
-    const id = stored.sourceId
-    if (
-      typeof kind !== 'string' ||
-      typeof id !== 'number' ||
-      !Number.isSafeInteger(id) ||
-      id <= 0 ||
-      id > 2147483647
-    )
-      invalid()
-    const object = isArtRandomObjectType(kind)
-    if (!object && kind !== 'facet' && kind !== 'lora') invalid()
-    const source: ArtRandomPoolSource = object
-      ? 'object'
-      : (kind as 'facet' | 'lora')
-    const poolKey = isArtRandomObjectType(kind)
-      ? fixedArtObjectKey(kind, id)
-      : key
-    const pools = await buildArtRandomPools([poolKey], {
-      ...options,
-      sources: [source],
-    })
-    const current = pools
-      .getPool(poolKey)
-      ?.find((pick) => pick.kind === kind && pick.sourceId === id)
-    if (!current || !storedArtRandomReferenceMatches(stored, current)) invalid()
-    verified.push(current)
-  }
+  const verified = await verifyStoredRandomReferences(
+    record(replay.selections),
+    async ({ key, kind, id }) => {
+      const object = isArtRandomObjectType(kind)
+      const source: ArtRandomPoolSource = object
+        ? 'object'
+        : (kind as 'facet' | 'lora')
+      const poolKey = isArtRandomObjectType(kind)
+        ? fixedArtObjectKey(kind, id)
+        : key
+      const pools = await buildArtRandomPools([poolKey], {
+        ...options,
+        sources: [source],
+      })
+      return pools
+        .getPool(poolKey)
+        ?.find((pick) => pick.kind === kind && pick.sourceId === id)
+    },
+    invalid,
+  )
   const save = record(payload.save)
   payload.save = { ...save, ...artReferenceVisibility(save, verified) }
 }

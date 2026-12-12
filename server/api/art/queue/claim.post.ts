@@ -52,6 +52,7 @@ import { repairFramePromptDeep } from '../../../utils/artJobNormalization'
 import { reconcileQueuedArtJobCoverage } from '../../../utils/artJobQueueCoverage'
 import { assertQueuedArtPromptContract } from '../../../utils/artJobQueueSettings'
 import { revalidateArtRandomJobReferences } from '../../../utils/artRandomReferenceReplay'
+import { revalidateArtFixedJobFacets } from '../../../utils/artFacetSelection'
 import {
   recordSamplerRepair,
   repairQueuedArtSampler,
@@ -385,6 +386,7 @@ export default defineEventHandler(async (event) => {
       }
 
       let enrichedPayload
+      let validatingReferences = false
 
       try {
         // A step or cfg above the engine's ceiling is the one contract
@@ -424,7 +426,10 @@ export default defineEventHandler(async (event) => {
         // and the rewrite above fix what is mechanically fixable, and everything
         // a machine cannot safely rewrite (conditionals, format nouns, text
         // piles) still fails.
+        validatingReferences = true
         await revalidateArtRandomJobReferences(payloadForGate, candidate.userId)
+        await revalidateArtFixedJobFacets(payloadForGate, candidate.userId)
+        validatingReferences = false
         assertQueuedArtPromptContract(candidate.engine, payloadForGate)
 
         const currentProvenance = readArtJobProvenance(payloadForGate)
@@ -445,6 +450,12 @@ export default defineEventHandler(async (event) => {
           new Date().toISOString(),
         )
       } catch (error: unknown) {
+        // An unavailable database is not a revoked reference. Leave the job
+        // claimable and let the existing worker retry after recovery.
+        if (validatingReferences) {
+          const code = (error as { statusCode?: number } | null)?.statusCode
+          if (code !== 400 && code !== 403 && code !== 404) throw error
+        }
         const handled = errorHandler(error)
         const invalid = await prisma.artJob.updateMany({
           where: {

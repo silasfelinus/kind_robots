@@ -16,7 +16,8 @@ const names = [
 ]
 const sourceDir = process.env.PLUMBER_COTTONGEAR_ORIGINALS
 const output =
-  process.env.PLUMBER_COTTONGEAR_CAPTURES ?? 'test-results/plumber-cottongear/synthetic'
+  process.env.PLUMBER_COTTONGEAR_CAPTURES ??
+  'test-results/plumber-cottongear/synthetic'
 await mkdir(output, { recursive: true })
 const images = new Map()
 for (const [i, name] of names.entries()) {
@@ -138,58 +139,58 @@ try {
         (window.__plumbers ?? []).some((entry) => !entry.demo),
       )
       for (const name of names) {
-        await page.evaluate(
-          (name) => {
-            const game = window.__plumbers.filter((e) => !e.demo).at(-1).game
-            game.mode = 'map'
-            game.mapNodeId = '4-3'
-            game.mapWalk = null
-            game.mapRevealTimer = 0
-            game.updateMap({ pressed: { a: true }, held: {} })
-            if (game.stage.code !== '4-2')
-              throw new Error('Incorrect Cottongear Coaster fixture')
-            game.mode = 'play'
-            game.update = () => {}
-            game.highContrast = false
-            game.foes = []
-            const focus = (x, y) => {
-              game.hero.x = x
-              game.hero.y = y
-            }
-            if (name.endsWith('-car')) {
-              const index = name === 'cottongear-cotton-car' ? 0 : 1
-              const deck = game.orchardCarts[index]?.deck
-              if (!deck) throw new Error('Missing coaster car')
-              focus(deck.x + deck.w / 2, deck.y - 20)
-            } else if (name === 'cottongear-broken-loop') {
-              if (!game.gear) throw new Error('Missing loop Gear')
-              focus(game.gear.x, game.gear.y)
-            } else if (name === 'cottongear-maintenance-tunnel') {
-              if (!game.gear) throw new Error('Missing loop Gear')
-              focus(game.gear.x + 8 * 16, 18 * 16)
-            } else if (name === 'cottongear-station-canopy') {
-              const station = game.cartStations.find(
-                (s) => s.name === 'COTTONGEAR STATION',
-              )
-              if (!station) throw new Error('Missing station')
-              focus((station.from + station.to) * 8, station.row * 16 - 20)
-            } else if (name === 'cottongear-spun-sugar-cloud') {
-              const tap = game.wildwater?.tap
-              if (!tap) throw new Error('Missing Spun Sugar tap')
-              focus((tap.col + 0.5) * 16, tap.row * 16 - 20)
-              game.ground = true
-              if (!game.turnWildTap()) throw new Error('Cannot stage Wildwater')
-              const cloud = game.springs.find((s) => s.sugar)
-              if (!cloud) throw new Error('Missing spring cloud')
-              focus(cloud.x, cloud.y - 20)
-            }
-            game.camera = game.cameraTarget()
-            game.cameraY = game.cameraTargetY()
-            window.__cottongearDraws = {}
-          },
+        await page.evaluate((name) => {
+          const game = window.__plumbers.filter((e) => !e.demo).at(-1).game
+          game.mode = 'map'
+          game.mapNodeId = '4-3'
+          game.mapWalk = null
+          game.mapRevealTimer = 0
+          game.updateMap({ pressed: { a: true }, held: {} })
+          if (game.stage.code !== '4-2')
+            throw new Error('Incorrect Cottongear Coaster fixture')
+          game.mode = 'play'
+          game.update = () => {}
+          game.highContrast = false
+          game.foes = []
+          const focus = (x, y) => {
+            game.hero.x = x
+            game.hero.y = y
+          }
+          if (name.endsWith('-car')) {
+            const index = name === 'cottongear-cotton-car' ? 0 : 1
+            const deck = game.orchardCarts[index]?.deck
+            if (!deck) throw new Error('Missing coaster car')
+            focus(deck.x + deck.w / 2, deck.y - 20)
+          } else if (name === 'cottongear-broken-loop') {
+            if (!game.gear) throw new Error('Missing loop Gear')
+            focus(game.gear.x, game.gear.y)
+          } else if (name === 'cottongear-maintenance-tunnel') {
+            if (!game.gear) throw new Error('Missing loop Gear')
+            focus(game.gear.x + 8 * 16, 18 * 16)
+          } else if (name === 'cottongear-station-canopy') {
+            const station = game.cartStations.find(
+              (s) => s.name === 'COTTONGEAR STATION',
+            )
+            if (!station) throw new Error('Missing station')
+            focus((station.from + station.to) * 8, station.row * 16 - 20)
+          } else if (name === 'cottongear-spun-sugar-cloud') {
+            const tap = game.wildwater?.tap
+            if (!tap) throw new Error('Missing Spun Sugar tap')
+            focus((tap.col + 0.5) * 16, tap.row * 16 - 20)
+            game.ground = true
+            if (!game.turnWildTap()) throw new Error('Cannot stage Wildwater')
+            const cloud = game.springs.find((s) => s.sugar)
+            if (!cloud) throw new Error('Missing spring cloud')
+            focus(cloud.x, cloud.y - 20)
+          }
+          game.camera = game.cameraTarget()
+          game.cameraY = game.cameraTargetY()
+          window.__cottongearDraws = {}
+        }, name)
+        await page.waitForFunction(
+          (name) => window.__cottongearDraws[name],
           name,
         )
-        await page.waitForFunction((name) => window.__cottongearDraws[name], name)
         const shot = await page.locator('#cabinet canvas').screenshot({
           path: path.join(output, `${width}x${height}-${name}.png`),
         })

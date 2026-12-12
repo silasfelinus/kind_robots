@@ -594,7 +594,7 @@ assert.match(queueControl, /ART_QUEUE_CONTROL_ID = 1/)
 assert.match(queueControl, /TEXT_LANE_CONTROL_ID = 2/)
 assert.match(
   queueControl,
-  /getQueueControl\(\): Promise<QueueControlState> \{\n  return readControl\(ART_QUEUE_CONTROL_ID\)/,
+  /getQueueControl\(\): Promise<QueueControlState> \{\s+return readControl\(ART_QUEUE_CONTROL_ID\)/,
 )
 
 // Scheduler summary (t-017): grouped, deadline-first, read-only shape.

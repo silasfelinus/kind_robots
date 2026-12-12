@@ -138,6 +138,7 @@ export type WildwaterDef = {
   harvestWind?: { from: number; to: number; top: number; bottom: number }
   reverseLifts?: boolean
   paradeReversal?: boolean
+  mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
   ceilingLoop?: boolean
@@ -4472,6 +4473,18 @@ export const WORLD_FOUR: StageDef[] = [
     code: '4-3',
     name: 'Mirror Ticket Hall',
     mirrorHall: MIRROR_HALL,
+    wildwater: {
+      name: 'Hall of Two',
+      tap: { col: MIRROR_HALL.from + 2, row: MIRROR_HALL.floor },
+      pearl: { col: MIRROR_HALL.from + 16, row: MIRROR_HALL.floor },
+      steps: [],
+      mirrorPair: {
+        left: MIRROR_HALL.from + 12,
+        right: MIRROR_HALL.to - 12,
+        row: MIRROR_HALL.floor,
+        hold: 24,
+      },
+    },
     secretExit: MIRROR_CRACK.exit,
     rows: [
       '...............................................................................................................................................................................................................................................................................................................................................................................................',

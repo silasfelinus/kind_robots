@@ -7,6 +7,7 @@ import {
   MIRROR_TICKET_WINDOW,
   SOLID_LEDGE,
   TILE,
+  WILDWATER_COURSE_CODES,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
@@ -153,6 +154,61 @@ assert.equal(run.deaths, 0)
   assert.equal(approach.deaths, deaths + 1)
   assert.deepEqual(approach.checkpoint, reached)
   assert.ok(Math.abs(approach.hero.x - target) <= 2)
+}
+
+// Hall of Two: the real tap creates a mirrored twin. Walking past the plates
+// cannot open the Pearl; stand still with both reflections on their marks.
+{
+  const wild = def.wildwater!
+  const pair = wild.mirrorPair!
+  assert.equal(wild.name, 'Hall of Two')
+  assert.ok(WILDWATER_COURSE_CODES.includes(def.code))
+  const twinRun = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: def },
+  )
+  twinRun.update(emptyInput())
+  twinRun.hero = {
+    x: at(wild.tap.col),
+    y: hall.floor * TILE - HERO_TALL,
+    vx: 0,
+    vy: 0,
+  }
+  function step(held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) {
+    const input = emptyInput()
+    for (const key of held) input.held[key] = true
+    for (const key of pressed) input.pressed[key] = true
+    twinRun.update(input)
+  }
+  function walk(col: number) {
+    const target = at(col)
+    for (let i = 0; i < 300; i++) {
+      const distance = target - twinRun.hero.x
+      if (Math.abs(distance) <= 3 && Math.abs(twinRun.hero.vx) < 0.25) break
+      const coast = twinRun.hero.vx * 2.5
+      if (Math.abs(distance - coast) <= 3) step()
+      else step([distance < coast ? 'left' : 'right'])
+      assert.equal(twinRun.mode, 'play')
+    }
+    assert.ok(Math.abs(twinRun.hero.x - target) <= 6)
+  }
+  for (let i = 0; i < 10; i++) step()
+  assert.equal(twinRun.mirrorTwinX, null)
+  step([], ['x'])
+  assert.equal(twinRun.wildwaterActive, true)
+  assert.equal(twinRun.mirrorTwinX, at(hall.to - 2))
+  walk(wild.pearl.col)
+  assert.equal(twinRun.pearls.has(def.code), false)
+  assert.equal(twinRun.mirrorPairTicks, 0)
+  walk(pair.left)
+  assert.ok(Math.abs(twinRun.mirrorTwinX! - at(pair.right)) <= 6)
+  for (let i = 0; i < pair.hold; i++) step()
+  assert.equal(twinRun.mirrorPairTicks, pair.hold)
+  walk(wild.pearl.col)
+  assert.ok(twinRun.pearls.has(def.code))
+  assert.equal(twinRun.wildwaterActive, false)
+  assert.equal(twinRun.mirrorTwinX, null)
+  assert.equal(twinRun.deaths, 0)
 }
 
 const time = measureClearTime(index)

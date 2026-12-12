@@ -1417,6 +1417,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private mirrorHall: StageDef['mirrorHall']
   mirrorTurns = 0
   mirrorTestTurns = 0
+  mirrorPairTicks = 0
   mirrorCracked = false
   private mirrorFacing = 0
   fireflies: NonNullable<StageDef['fireflies']> = []
@@ -2583,6 +2584,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.mirrorCracked = false
     this.mirrorTurns = 0
     this.mirrorTestTurns = 0
+    this.mirrorPairTicks = 0
     this.mirrorFacing = 0
     this.fermentDoors = def.fermentDoors === true
     this.lighthouseLens = def.lighthouseLens === true
@@ -7374,6 +7376,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.paradeRolling = true
     }
     this.wildwaterActive = true
+    this.mirrorPairTicks = 0
     if (wild.spin) {
       this.turnGreenhouse(1)
       this.greenhouseTurn = { dir: 1, ticks: GREENHOUSE_TURN_TICKS }
@@ -8032,9 +8035,33 @@ export class PlumberRun implements ArcadeGameInstance {
         }
   }
 
+  get mirrorTwinX(): number | null {
+    const hall = this.mirrorHall
+    if (!hall || !this.wildwaterActive || !this.wildwater?.mirrorPair)
+      return null
+    if (this.hero.x < hall.from * TILE || this.hero.x >= (hall.to + 1) * TILE)
+      return null
+    return (hall.from + hall.to + 1) * TILE - this.hero.x
+  }
+
   private collectWildPearl() {
     const wild = this.wildwater
     if (!wild || !this.wildwaterActive) return
+    const pair = wild.mirrorPair
+    if (pair && this.mirrorPairTicks < pair.hold) {
+      const twin = this.mirrorTwinX
+      const left = (pair.left + 0.5) * TILE
+      const right = (pair.right + 0.5) * TILE
+      const aligned =
+        twin !== null &&
+        this.ground &&
+        Math.abs(this.hero.y + TALL - pair.row * TILE) <= 3 &&
+        ((Math.abs(this.hero.x - left) <= 6 && Math.abs(twin - right) <= 6) ||
+          (Math.abs(this.hero.x - right) <= 6 && Math.abs(twin - left) <= 6))
+      this.mirrorPairTicks = aligned ? this.mirrorPairTicks + 1 : 0
+      if (this.mirrorPairTicks < pair.hold) return
+      playPlumberCue(this.sound, 'portal')
+    }
     if (wild.paradeReversal && this.paradeRolled > 0) return
     if (wild.ceilingLoop && !this.ceilingLoopComplete) return
     if (wild.assembly && !this.assemblyReady) return
@@ -15752,6 +15779,42 @@ export class PlumberRun implements ArcadeGameInstance {
       drawSprite(g, PLUMBER_ART.prop('valve-switch'), x, y, 24)
       this.text(g, 'WILD TAP · X', x, y - 30, 10, '#99f5ff')
       return
+    }
+    const pair = wild.mirrorPair
+    if (pair) {
+      const twin = this.mirrorTwinX
+      const ready = this.mirrorPairTicks >= pair.hold
+      const floor = pair.row * TILE
+      g.fillStyle = ready ? '#90e59f' : '#8ad7ed'
+      for (const col of [pair.left, pair.right])
+        g.fillRect(col * TILE, floor - 3, TILE, 3)
+      const center = ((pair.left + pair.right + 1) * TILE) / 2
+      this.text(
+        g,
+        ready ? 'TWO PLATES · PEARL OPEN' : 'STAND TOGETHER · HOLD',
+        center,
+        floor - 56,
+        10,
+        '#99f5ff',
+      )
+      g.fillStyle = '#273b56'
+      g.fillRect(center - 24, floor - 43, 48, 4)
+      g.fillStyle = '#99f5ff'
+      g.fillRect(
+        center - 24,
+        floor - 43,
+        (48 * this.mirrorPairTicks) / pair.hold,
+        4,
+      )
+      if (twin !== null) {
+        g.save()
+        g.globalAlpha *= 0.65
+        g.translate(twin + this.hero.x, 0)
+        g.scale(-1, 1)
+        this.drawHeroSprite(g, this.hero.x, this.hero.y + TALL + 1, null)
+        g.restore()
+      }
+      if (!ready) return
     }
     const juice = this.juiceSurface()
     if (wild.juiceFlood && juice !== null) {

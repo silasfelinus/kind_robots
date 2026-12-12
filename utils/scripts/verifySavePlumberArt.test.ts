@@ -889,13 +889,16 @@ for (const [key, candidate] of Object.entries(PARADE_DELIVERY_CANDIDATES)) {
     candidate.path.slice('/images/'.length),
   )
 }
-assert.deepEqual([0, 1, 2, 3, 4].map((i) => paradeFloatHullArt('4-1', i)), [
-  PARADE_ART.hull,
-  PARADE_ART.hull,
-  PARADE_ART.bandstand,
-  PARADE_ART.hull,
-  PARADE_ART.balloon,
-])
+assert.deepEqual(
+  [0, 1, 2, 3, 4].map((i) => paradeFloatHullArt('4-1', i)),
+  [
+    PARADE_ART.hull,
+    PARADE_ART.hull,
+    PARADE_ART.bandstand,
+    PARADE_ART.hull,
+    PARADE_ART.balloon,
+  ],
+)
 assert.equal(paradeFloatHullArt('4-2', 0), null)
 assert.equal(paradeFloatHullArt('4-1', -1), null)
 assert.equal(paradeFloatHullArt('4-1', 5), null)

@@ -15349,8 +15349,8 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(p.x, p.y + 6, p.w, 38)
         const panel =
           !this.highContrast &&
-      !this.customLevel &&
-      !this.endless &&
+          !this.customLevel &&
+          !this.endless &&
           this.stage.code === '4-1'
             ? stagePlate(PARADE_ART.interior)
             : null

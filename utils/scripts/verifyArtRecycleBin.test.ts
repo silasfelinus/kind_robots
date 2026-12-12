@@ -90,8 +90,11 @@ function testQueueMaturityFilter() {
   assert.ok(!manager.includes('artjob-feedback-manager'))
   assert.ok(!manager.includes('ArtJob workspace'))
   assert.ok(!manager.includes('fetchTrainerJobs'))
-  assert.ok(
-    manager.includes("() => userStore.isAdmin && activeTab.value === 'artjob'"),
+  // Live refresh runs only for admins on the ArtJob tab, and (since the
+  // t-018 Art/Text lane switch) only while the Art lane is open.
+  assert.match(
+    manager,
+    /shouldLiveRefreshArtJobs = computed\(\s*\(\) =>\s*userStore\.isAdmin &&\s*activeTab\.value === 'artjob'/,
   )
   const browser = read('components/art/artjob-queue-browser.vue')
   assert.ok(browser.includes('<maturity-filter-toggle'))

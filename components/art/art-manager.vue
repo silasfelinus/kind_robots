@@ -129,8 +129,34 @@
         />
 
         <div v-else-if="activeTab === 'artjob'" class="kr-stage gap-1 p-2">
-          <artjob-failed-page-requeue class="shrink-0" />
-          <artjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
+          <div
+            role="tablist"
+            aria-label="Queue lane"
+            class="tabs tabs-box tabs-sm shrink-0 self-start bg-base-200/70"
+            data-testid="queue-lane-tabs"
+          >
+            <button
+              v-for="lane in QUEUE_LANES"
+              :key="lane.value"
+              type="button"
+              role="tab"
+              class="tab h-auto min-h-8 gap-1.5 rounded-xl px-3"
+              :class="{ 'tab-active': queueLane === lane.value }"
+              :aria-selected="queueLane === lane.value"
+              @click="setQueueLane(lane.value)"
+            >
+              <icon :name="lane.icon" class="kr-icon-3-5" />
+              {{ lane.label }}
+            </button>
+          </div>
+          <template v-if="queueLane === 'art'">
+            <artjob-failed-page-requeue class="shrink-0" />
+            <artjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
+          </template>
+          <textjob-queue-browser
+            v-else
+            class="min-h-0 flex-1 overflow-hidden"
+          />
         </div>
 
         <div
@@ -215,6 +241,12 @@ const GALLERY_VIEWS = [
   { value: 'collections', label: 'Collections', icon: 'kind-icon:folder' },
 ] as const
 const ART_JOB_STATS_REFRESH_INTERVAL_MS = 60_000
+// Text lane (text-generation/t-018) sits beside the ArtJob queue.
+const QUEUE_LANES = [
+  { value: 'art', label: 'Art queue', icon: 'kind-icon:image' },
+  { value: 'text', label: 'Text queue', icon: 'kind-icon:chat' },
+] as const
+type QueueLane = (typeof QUEUE_LANES)[number]['value']
 
 const artJobStore = useArtJobStore()
 const artStore = useArtStore()
@@ -225,6 +257,11 @@ const serverStore = useServerStore()
 const userStore = useUserStore()
 const route = useRoute()
 const galleryView = ref<(typeof GALLERY_VIEWS)[number]['value']>('images')
+const queueLane = ref<QueueLane>(route.query.lane === 'text' ? 'text' : 'art')
+
+function setQueueLane(lane: QueueLane) {
+  queueLane.value = lane
+}
 
 const defaultDashboardKey = 'art'
 const defaultTab: ArtTab = 'generate'
@@ -282,7 +319,10 @@ const forumPostId = computed(() => querySelectionId(route.query.forumPost))
 const shouldLoadManagerData = computed(() => activeTab.value === 'styler')
 
 const shouldLiveRefreshArtJobs = computed(
-  () => userStore.isAdmin && activeTab.value === 'artjob',
+  () =>
+    userStore.isAdmin &&
+    activeTab.value === 'artjob' &&
+    queueLane.value === 'art',
 )
 
 async function loadManagerData(force = false) {

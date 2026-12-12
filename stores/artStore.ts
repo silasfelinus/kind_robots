@@ -45,6 +45,7 @@ import {
   randomVariantVisibility,
   withRandomBatchFacetBasePrompt,
   type ArtRandomBatchPlan,
+  type ArtRandomReferenceReplay,
   type ArtRandomBatchResult,
   type ArtRandomSource,
 } from '@/utils/artRandomBatch'
@@ -208,6 +209,7 @@ export interface GenerateArtData {
   projectSlug?: string | null
   narrativeContext?: NarrativeArtEnqueueContext | null
   brainstormContext?: BrainstormArtEnqueueContext | null
+  randomReferenceReplay?: ArtRandomReferenceReplay | null
 
   engine?: ArtImageGenerationEngine
   transport?: ArtImageGenerationTransport
@@ -1942,9 +1944,10 @@ export const useArtStore = defineStore('artStore', () => {
       getPromptString.value ||
       promptStore.promptField ||
       getArtListAddonPrompt()
-    const promptString = promptStore
-      .processPromptPlaceholders(basePrompt.trim())
-      .replace(/\s+/g, ' ')
+    const promptString = (artData?.randomReferenceReplay
+      ? basePrompt.trim()
+      : promptStore.processPromptPlaceholders(basePrompt.trim())
+    ).replace(/\s+/g, ' ')
     const engine =
       artData?.engine ?? state.artForm.engine ?? PRODUCT_DEFAULT_ART_SETTINGS.engine
     const explicitServerIdProvided =
@@ -2014,6 +2017,7 @@ export const useArtStore = defineStore('artStore', () => {
       engine,
       transport: artData?.transport ?? state.artForm.transport ?? undefined,
       workflow: artData?.workflow ?? state.artForm.workflow ?? null,
+      randomReferenceReplay: artData?.randomReferenceReplay ?? null,
       variant:
         artData?.variant ??
         state.artForm.variant ??
@@ -2262,6 +2266,7 @@ export const useArtStore = defineStore('artStore', () => {
       const result = await enqueueArtGeneration({
         ...base,
         promptString: variant.promptString,
+        randomReferenceReplay: variant.referenceReplay ?? null,
         isMature: visibility.isMature,
         isPublic: visibility.isPublic,
         workflow: withRandomBatchFacetBasePrompt(

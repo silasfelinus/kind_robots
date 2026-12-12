@@ -29,6 +29,7 @@ export type VariantPick = {
   label?: string
   /** Mature source records taint generated output even when the base prompt is safe. */
   isMature?: boolean
+  isPublic?: boolean
   loraResourceId?: number
   loraStrength?: number
 }

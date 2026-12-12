@@ -60,7 +60,6 @@ import {
 } from '~/utils/artRandomOptions'
 
 import { compactArtReferenceClause } from '~/utils/compactArtPrompt'
-import { PUBLIC_FIXED_ART_REFERENCE_WHERE } from './artFixedReferences'
 
 export type ArtRandomPoolSource = 'lora' | 'facet' | 'object'
 
@@ -189,6 +188,8 @@ type LoraRow = {
   triggerWords: string | null
   localPath: string | null
   isMature: boolean
+
+  isPublic: boolean
 }
 
 /**
@@ -252,6 +253,8 @@ async function loadLoraPools(
       triggerWords: true,
       localPath: true,
       isMature: true,
+
+      isPublic: true,
     },
     orderBy: { id: 'asc' },
   })) as LoraRow[]
@@ -278,6 +281,8 @@ async function loadLoraPools(
       sourceId: row.id,
       label: row.customLabel || row.name,
       isMature: row.isMature,
+
+      isPublic: row.isPublic === true,
       loraResourceId: row.id,
       loraStrength: options.loraStrength ?? 1,
     }
@@ -294,6 +299,8 @@ function objectVisibilityFields(source: ArtRandomObjectType) {
   return {
     isPublic: true,
     isMature: true,
+
+    isPublic: true,
     ...(['character', 'reward', 'dream'].includes(source)
       ? { packGated: true }
       : {}),
@@ -316,13 +323,15 @@ async function loadObjectPool(
   const fixedFilter =
     fixedId === undefined
       ? {}
-      : { id: fixedId, ...PUBLIC_FIXED_ART_REFERENCE_WHERE }
+      : { id: fixedId }
 
   let rows: Array<{
     id: number
     label: string
     compactArtPrompt: string | null
     isMature: boolean
+
+    isPublic: boolean
   }>
 
   if (source === 'character') {
@@ -334,6 +343,8 @@ async function loadObjectPool(
           name: true,
           compactArtPrompt: true,
           isMature: true,
+
+          isPublic: true,
         },
         orderBy: { id: 'asc' },
         take: 1000,
@@ -343,6 +354,8 @@ async function loadObjectPool(
       label: row.name,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
+
+      isPublic: row.isPublic === true,
     }))
   } else if (source === 'scenario') {
     rows = (
@@ -353,6 +366,8 @@ async function loadObjectPool(
           title: true,
           compactArtPrompt: true,
           isMature: true,
+
+          isPublic: true,
         },
         orderBy: { id: 'asc' },
         take: 1000,
@@ -362,6 +377,8 @@ async function loadObjectPool(
       label: row.title,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
+
+      isPublic: row.isPublic === true,
     }))
   } else if (source === 'reward') {
     rows = (
@@ -372,6 +389,8 @@ async function loadObjectPool(
           name: true,
           compactArtPrompt: true,
           isMature: true,
+
+          isPublic: true,
         },
         orderBy: { id: 'asc' },
         take: 1000,
@@ -381,6 +400,8 @@ async function loadObjectPool(
       label: row.name,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
+
+      isPublic: row.isPublic === true,
     }))
   } else if (source === 'dream') {
     rows = (
@@ -391,6 +412,8 @@ async function loadObjectPool(
           title: true,
           compactArtPrompt: true,
           isMature: true,
+
+          isPublic: true,
         },
         orderBy: { id: 'asc' },
         take: 1000,
@@ -400,6 +423,8 @@ async function loadObjectPool(
       label: row.title,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
+
+      isPublic: row.isPublic === true,
     }))
   } else if (source === 'bot') {
     rows = (
@@ -410,6 +435,8 @@ async function loadObjectPool(
           name: true,
           compactArtPrompt: true,
           isMature: true,
+
+          isPublic: true,
         },
         orderBy: { id: 'asc' },
         take: 1000,
@@ -419,6 +446,8 @@ async function loadObjectPool(
       label: row.name,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
+
+      isPublic: row.isPublic === true,
     }))
   } else {
     rows = (
@@ -429,6 +458,8 @@ async function loadObjectPool(
           title: true,
           compactArtPrompt: true,
           isMature: true,
+
+          isPublic: true,
         },
         orderBy: { id: 'asc' },
         take: 1000,
@@ -438,6 +469,8 @@ async function loadObjectPool(
       label: row.title,
       compactArtPrompt: row.compactArtPrompt,
       isMature: row.isMature,
+
+      isPublic: row.isPublic === true,
     }))
   }
 
@@ -455,6 +488,8 @@ async function loadObjectPool(
         sourceId: row.id,
         label,
         isMature: row.isMature,
+
+        isPublic: row.isPublic === true,
       } satisfies VariantPick
     })
     .filter((pick) => pick.value)
@@ -601,6 +636,7 @@ export async function buildArtRandomPools(
             sourceId: facet.id,
             label: facet.title,
             isMature: facet.isMature,
+            isPublic: facet.isPublic === true,
           }))
           .filter((pick) => pick.value)
       : []

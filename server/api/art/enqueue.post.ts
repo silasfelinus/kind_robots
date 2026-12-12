@@ -73,6 +73,8 @@ import {
   type EntityArtRequest,
 } from '../../utils/entityArt'
 
+import { resolveArtRandomReferenceReplay } from '../../utils/artRandomReferenceReplay'
+
 const ART_FACET_WORKFLOW_KEY = '__kindRobotsFacetSelection'
 
 type EnqueueEngine =
@@ -193,6 +195,7 @@ type ArtEnqueueRequest = {
   timeSignature?: string | null
   language?: string | null
   workflow?: Record<string, unknown> | null
+  randomReferenceReplay?: unknown
   entityArt?: EntityArtRequest | null
 }
 
@@ -599,6 +602,17 @@ export default defineEventHandler(async (event) => {
       }
     }
 
+    const randomReferences = body?.randomReferenceReplay == null ? null : await resolveArtRandomReferenceReplay({
+      raw: body.randomReferenceReplay,
+      engine,
+      userId: gate.user.id,
+      isAdmin,
+      prompt: requestedPrompt,
+      facetIds: facetRequest(body).facetIds,
+      facetBasePrompt: facetRequest(body).basePromptString,
+      isMature: body.isMature === true,
+      isPublic: body.isPublic ?? true,
+    })
     const resolvedLora = await resolveEnqueueLoraResource({
       body: (bodyWithEntityArt ?? {}) as ArtEnqueueRequest &
         Record<string, unknown>,
@@ -607,6 +621,12 @@ export default defineEventHandler(async (event) => {
       isAdmin,
     })
     let resolvedBody = resolvedLora.body as ArtEnqueueRequest
+    if (randomReferences) {
+      if (randomReferences.loraIds.some((id) => !resolvedLora.resourceIds.includes(id))) {
+        throw createError({ statusCode: 400, message: 'Rolled LoRA missing from enqueue selection.' })
+      }
+      resolvedBody = { ...resolvedBody, isMature: Boolean(resolvedBody.isMature || randomReferences.isMature), isPublic: randomReferences.isPublic && (resolvedBody.isPublic ?? true) }
+    }
     if (VIDEO_ENGINES.has(engine)) {
       const mode = effectiveWanMode(
         resolvedBody.videoWanMode,
@@ -696,6 +716,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const requestedFacets = facetRequest(resolvedBody)
+    if (randomReferences) requestedFacets.facetBudget = randomReferences.facetBudget
     const basePromptString = requestedFacets.basePromptString || requestedPrompt
     const contextualBasePrompt = entityArt
       ? buildEntityArtPrompt(basePromptString, entityArt.target, {
@@ -768,6 +789,7 @@ export default defineEventHandler(async (event) => {
       facets,
       requestedFacets.facetBudget,
     )
+    if (randomReferences) payload.randomReferenceProvenance = randomReferences.provenance
     if (narrativeContext) payload.narrativeContext = narrativeContext
     if (brainstormContext) payload.brainstormContext = brainstormContext
     if (entityArt) payload.entityArt = entityArt.metadata

@@ -483,9 +483,7 @@ const station = COTTONGEAR_STATION
   const checkpoint = COTTONGEAR_APPROACH_START + 3 * COTTONGEAR_ACT_WIDTH + 104
   assert.ok(Math.abs(run.checkpoint.x / TILE - checkpoint) < 2)
   walkTo(run, COTTONGEAR_SHELF.from - 3)
-  assert.ok(
-    jumpTo(run, COTTONGEAR_SHELF.boots.col + 0.5, COTTONGEAR_SHELF.row),
-  )
+  assert.ok(jumpTo(run, COTTONGEAR_SHELF.boots.col + 0.5, COTTONGEAR_SHELF.row))
   assert.equal(run.power, 'ballast')
   const cotton = ride(run, 0)
   assert.equal(
@@ -505,7 +503,8 @@ const station = COTTONGEAR_STATION
   assert.ok(run.cleared.includes(def.code))
   const seconds = (run.tick - start) / 60
   for (let i = 0; i < 3000 && modeOf(run) !== 'map'; i++) frame(run)
-  for (let i = 0; i < 240 && (run.mapWalk || run.mapRevealTimer); i++) frame(run)
+  for (let i = 0; i < 240 && (run.mapWalk || run.mapRevealTimer); i++)
+    frame(run)
   assert.equal(run.mode, 'map')
   assert.ok(run.done.has('4-3'), 'cleared map node, not Gen-1 stage code')
   assert.ok(nodeReachable('4-h', run.progress))

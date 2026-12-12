@@ -123,7 +123,26 @@ const URL_LIKE =
   /(?:https?:|ftp:|data:|javascript:|vbscript:|file:|mailto:|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|xyz|ru|cn|ly|gg|app|dev|me|co|info|biz|site)\b)/i
 const MARKUP_LIKE =
   /<\s*\/?\s*[a-z!?]|&#|\burl\s*\(|@import|expression\s*\(|\{[^}]*:[^}]*\}|```|<\?|\$\{|\\u[0-9a-f]{4}|\\x[0-9a-f]{2}/i
-const CONTROL_CHARS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f​-‏‪-‮⁦-⁩]/
+// Control characters and invisible direction/zero-width marks, checked by
+// code point so no raw control or invisible characters live in a regex.
+function hasControlChars(text: string): boolean {
+  for (const ch of text) {
+    const c = ch.codePointAt(0) ?? 0
+    if (
+      c <= 0x08 ||
+      c === 0x0b ||
+      c === 0x0c ||
+      (c >= 0x0e && c <= 0x1f) ||
+      c === 0x7f ||
+      (c >= 0x200b && c <= 0x200f) ||
+      (c >= 0x202a && c <= 0x202e) ||
+      (c >= 0x2066 && c <= 0x2069)
+    ) {
+      return true
+    }
+  }
+  return false
+}
 const EXPLICIT =
   /\b(?:nsfw|porn\w*|nude\w*|naked|sex|sexual|hentai|fetish|gore|gory|blood\s*bath|beheading|swastika|nazi\w*|kkk)\b/i
 const INSTRUCTION_LIKE =
@@ -159,7 +178,7 @@ export function checkRainbowPageNote(raw: unknown): RainbowTextCheck {
       flagged: null,
     }
   }
-  if (CONTROL_CHARS.test(raw)) {
+  if (hasControlChars(raw)) {
     return {
       text,
       rejected: 'Your note has hidden characters. Please retype it.',
@@ -210,11 +229,7 @@ export function checkRainbowDisplayText(
   if (!text) return { text: null, error: null }
   if (text.length > max)
     return { text: null, error: `${label} must be ${max} characters or fewer.` }
-  if (
-    CONTROL_CHARS.test(raw) ||
-    URL_LIKE.test(text) ||
-    MARKUP_LIKE.test(text)
-  ) {
+  if (hasControlChars(raw) || URL_LIKE.test(text) || MARKUP_LIKE.test(text)) {
     return {
       text: null,
       error: `${label} must be plain words with no links or code.`,

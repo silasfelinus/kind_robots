@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+import sharp from 'sharp'
 import {
   drawGhostHeroAtlas,
   HERO_ATLAS_MIN_FRAMES,
+  VERIFIED_HERO_ATLASES,
   heroAtlasFor,
   heroAtlasFrame,
   type HeroAtlas,
@@ -122,4 +126,49 @@ for (const [action, frames] of transitions) {
     frames - 1,
   )
 }
+
+// The registered atlases (kr-arcade t-162): one per facing/poncho/action/airborne, each a committed file
+// whose pixel size is exactly its declared grid, and both facings for every action (never a mirror).
+const seen = new Set<string>()
+for (const a of VERIFIED_HERO_ATLASES) {
+  const id = `${a.facing}/${a.poncho}/${a.action}/${Boolean(a.airborne)}`
+  assert.ok(!seen.has(id), `duplicate hero atlas ${id}`)
+  seen.add(id)
+  assert.ok(
+    a.frames >= HERO_ATLAS_MIN_FRAMES[a.action],
+    `${a.src} too few frames`,
+  )
+  assert.ok(a.anchorX >= 0 && a.anchorX <= a.frameWidth, a.src)
+  assert.ok(a.anchorY >= 0 && a.anchorY <= a.frameHeight, a.src)
+  const file = path.join(process.cwd(), 'public', a.src)
+  assert.ok(existsSync(file), `${a.src} is not committed`)
+  const meta = await sharp(file).metadata()
+  assert.equal(meta.width, a.columns * a.frameWidth, `${a.src} width`)
+  assert.equal(
+    meta.height,
+    Math.ceil(a.frames / a.columns) * a.frameHeight,
+    `${a.src} height`,
+  )
+  assert.equal(meta.hasAlpha, true, `${a.src} has no alpha`)
+  assert.ok(
+    VERIFIED_HERO_ATLASES.some(
+      (b) =>
+        b.facing === -a.facing &&
+        b.poncho === a.poncho &&
+        b.action === a.action &&
+        Boolean(b.airborne) === Boolean(a.airborne) &&
+        b.src !== a.src,
+    ),
+    `${a.src} has no independently drawn opposite facing`,
+  )
+}
+assert.ok(VERIFIED_HERO_ATLASES.length >= 10)
+// Airborne jump/fall only ever match an airborne pose; ground actions only a grounded one.
+for (const a of VERIFIED_HERO_ATLASES)
+  assert.equal(
+    Boolean(a.airborne),
+    a.action === 'jump' || a.action === 'fall',
+    a.src,
+  )
+
 console.log('Ghost Trail atlas frame and independent facing contract passed')

@@ -30,8 +30,55 @@ export const HERO_ATLAS_MIN_FRAMES: Record<ZuzuPose['action'], number> = {
   death: 8,
 }
 
+/*
+ * Reviewed Gen-2 atlases (conductor kr-arcade t-162, 2026-12-12): packed from the WAN 2.2 first/last-frame
+ * clips of GHOST-TRAIL-GEN2-CLIPS-1.yaml after a frame-by-frame review (one katana, hilt over his anatomical
+ * right shoulder, never mirrored: each facing is its own clip). White ground and floor shadow keyed out,
+ * every frame on a 160x144 cell with his feet on (80, 138); at scale 0.25 he stands 30 logical px, the
+ * height of the code-drawn hero. artImageId is the first source clip. Poncho-on idle, walk, jump, fall and
+ * ground throw only: cut, crouch, hit, poncho-loss, death and every poncho-off action stay code-drawn
+ * until their clips pass review.
+ */
+const HERO_ATLAS_DIR = '/zuzu-ghost-trail/hero'
+function hero(
+  name: string,
+  facing: 1 | -1,
+  action: ZuzuPose['action'],
+  frames: number,
+  columns: number,
+  artImageId: number,
+  airborne = false,
+): HeroAtlas {
+  return {
+    src: `${HERO_ATLAS_DIR}/${name}.webp`,
+    facing,
+    poncho: true,
+    action,
+    ...(airborne ? { airborne } : {}),
+    frameWidth: 160,
+    frameHeight: 144,
+    columns,
+    frames,
+    anchorX: 80,
+    anchorY: 138,
+    scale: 0.25,
+    artImageId,
+  }
+}
+
 // Only register reviewed, delivered, independently oriented atlases here.
-export const VERIFIED_HERO_ATLASES: readonly HeroAtlas[] = []
+export const VERIFIED_HERO_ATLASES: readonly HeroAtlas[] = [
+  hero('right-poncho-idle', 1, 'idle', 6, 4, 289112),
+  hero('right-poncho-walk', 1, 'walk', 8, 4, 289127),
+  hero('right-poncho-jump', 1, 'jump', 3, 3, 289139, true),
+  hero('right-poncho-fall', 1, 'fall', 2, 2, 289140, true),
+  hero('right-poncho-throw', 1, 'throw', 4, 4, 289141),
+  hero('left-poncho-idle', -1, 'idle', 6, 4, 289098),
+  hero('left-poncho-walk', -1, 'walk', 8, 4, 289099),
+  hero('left-poncho-jump', -1, 'jump', 3, 3, 289101, true),
+  hero('left-poncho-fall', -1, 'fall', 2, 2, 289102, true),
+  hero('left-poncho-throw', -1, 'throw', 4, 4, 289103),
+]
 
 export function heroAtlasFor(
   pose: ZuzuPose,
@@ -65,7 +112,14 @@ export function heroAtlasFrame(pose: ZuzuPose, frames: number): number {
       : 0
     return Math.min(frames - 1, Math.floor(clamped * frames))
   }
-  const phase = pose.action === 'walk' ? pose.walkPhase * 2 : pose.tick / 5
+  // Walk follows the stride; idle breathes about once a second; jump and fall flutter slowly through
+  // airborne-only frames (no take-off or landing frame, so the loop never shows him on the ground).
+  const phase =
+    pose.action === 'walk'
+      ? pose.walkPhase * 2
+      : pose.action === 'idle'
+        ? pose.tick / 10
+        : pose.tick / 8
   const step = Number.isFinite(phase) ? Math.floor(phase) : 0
   return ((step % frames) + frames) % frames
 }

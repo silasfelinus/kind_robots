@@ -74,7 +74,7 @@ export default defineEventHandler(async (event) => {
     const matches = JSON.stringify(row.plan) === JSON.stringify(plan)
     return {
       success: true,
-      data: { id: row.id, existing: !matches, ...(matches ? { plan } : {}) },
+      data: { id: row.id, existing: !matches },
       statusCode: 200,
       message: 'Art set saved. No images queued.',
     }

@@ -34,7 +34,7 @@ export async function artObjectReferenceWhere(
     {
       isPublic: true,
       isMature: true,
-      ...(['character', 'reward', 'dream'].includes(type)
+      ...(['character', 'reward', 'dream', 'location'].includes(type)
         ? { packGated: true }
         : {}),
       ...(type === 'project' ? { grantSubject: GrantSubject.PROJECT } : {}),
@@ -126,7 +126,15 @@ export async function listPublicFixedArtReferences(
             ? await prisma.scenario.findMany(titled)
             : type === 'project'
               ? await prisma.project.findMany(titled)
-              : await prisma.dream.findMany(titled)
+              : await prisma.dream.findMany({
+                  ...titled,
+                  where: {
+                    ...titled.where,
+                    ...(type === 'location'
+                      ? { dreamType: 'LOCATION' as const }
+                      : {}),
+                  },
+                })
 
   const page = rows.slice(0, PAGE_SIZE)
   return {

@@ -372,10 +372,14 @@ async function loadObjectPool(
       isMature: row.isMature,
       isPublic: row.isPublic === true,
     }))
-  } else if (source === 'dream') {
+  } else if (source === 'dream' || source === 'location') {
     rows = (
       await prisma.dream.findMany({
-        where: { ...where, ...fixedFilter },
+        where: {
+          ...where,
+          ...fixedFilter,
+          ...(source === 'location' ? { dreamType: 'LOCATION' as const } : {}),
+        },
         select: {
           id: true,
           title: true,
@@ -464,7 +468,9 @@ function objectTypeFor(entry: ParsedPlaceholder): ArtRandomObjectType | null {
     return isArtRandomObjectType(entry.key) ? entry.key : null
   }
   if (entry.kind !== null) return null
-  if (isArtRandomObjectType(entry.key)) return entry.key
+  // Bare location keeps its existing Facet alias; only object:location selects records.
+  if (entry.key !== 'location' && isArtRandomObjectType(entry.key))
+    return entry.key
   if (entry.key === 'story') return 'scenario'
   return null
 }

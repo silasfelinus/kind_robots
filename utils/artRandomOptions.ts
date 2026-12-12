@@ -16,6 +16,7 @@ export const ART_RANDOM_OBJECT_TYPES = [
   'scenario',
   'reward',
   'dream',
+  'location',
   'bot',
   'project',
 ] as const
@@ -53,6 +54,12 @@ export const ART_RANDOM_OBJECT_OPTIONS: readonly ArtRandomObjectOption[] = [
     placeholder: 'object:dream',
     label: 'Dream',
     hint: 'A visible Dream, using its reusable visual identity.',
+  },
+  {
+    type: 'location',
+    placeholder: 'object:location',
+    label: 'Location',
+    hint: 'A visible Dream location, not a pitch or other Dream type.',
   },
   {
     type: 'bot',

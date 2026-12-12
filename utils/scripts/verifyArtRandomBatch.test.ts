@@ -259,6 +259,7 @@ assert.deepEqual(
     'object:scenario',
     'object:reward',
     'object:dream',
+    'object:location',
     'object:bot',
     'object:project',
   ],
@@ -421,7 +422,10 @@ assert.ok(poolSource.includes(': { id: fixedId }'))
 assert.ok(poolSource.includes('visibilityWhere('))
 assert.ok(poolSource.includes('isPublic: row.isPublic === true'))
 assert.ok(poolSource.includes('Selected catalog reference is unavailable.'))
-assert.equal(poolSource.split('...where, ...fixedFilter').length - 1, 6)
+assert.equal(
+  [...poolSource.matchAll(/\.\.\.where,\s*\.\.\.fixedFilter/g)].length,
+  6,
+)
 assert.ok(poolSource.includes('await artObjectReferenceWhere(source, options)'))
 assert.ok(
   poolSource.includes(
@@ -662,3 +666,9 @@ assert.ok(
   ),
 )
 assert.ok(fixedSelection.includes('userId: userId!'))
+
+assert.deepEqual(parseFixedArtObjectKey('object:location:123'), {
+  type: 'location',
+  id: 123,
+})
+assert.equal(fixedArtObjectKey('location', 123), 'object:location:123')

@@ -3,6 +3,7 @@ import { createError, type H3Event } from 'h3'
 import prisma from './prisma'
 import { requireMachineUser } from './authGuard'
 import { dailyDreamRequestInclude } from './dailyDreamRequestState'
+import { resolveDailyDreamWorkerContext } from './dailyDreamWorkerContext'
 import {
   DAILY_DREAM_DAILY_CAPACITY,
   DAILY_DREAM_LEASE_MINUTES,
@@ -167,12 +168,39 @@ export async function claimDailyDreamWork(input: DailyDreamClaimInput) {
       queuePosition: true,
       submittedAt: true,
       attempts: true,
+      revision: true,
+      input: true,
+      isPublic: true,
+      isMature: true,
     },
   })
   for (const candidate of fairDailyDreamOrder(candidates).slice(0, 10)) {
+    // No worker receives the frozen input until its owner's current access
+    // has been checked. Persist the random choices with the winning CAS.
+    let resolved: Awaited<ReturnType<typeof resolveDailyDreamWorkerContext>>
+    try {
+      resolved = await resolveDailyDreamWorkerContext(candidate)
+    } catch (error) {
+      const status = (error as { statusCode?: number } | null)?.statusCode
+      if (status !== 400 && status !== 403) throw error
+      await prisma.dailyDreamRequest.updateMany({
+        where: {
+          id: candidate.id,
+          status: queued,
+          revision: candidate.revision,
+        },
+        data: {
+          status: 'FAILED',
+          lastError:
+            'Request owner or a selected resource is no longer eligible.',
+          revision: { increment: 1 },
+        },
+      })
+      continue
+    }
     const leaseToken = randomBytes(24).toString('hex')
     const leaseExpiresAt = new Date(
-      now.getTime() + minutes(DAILY_DREAM_LEASE_MINUTES),
+      Date.now() + minutes(DAILY_DREAM_LEASE_MINUTES),
     )
     const won = await prisma.$transaction(async (tx) => {
       const result = await tx.dailyDreamRequest.updateMany({
@@ -181,9 +209,11 @@ export async function claimDailyDreamWork(input: DailyDreamClaimInput) {
           status: queued,
           provider: input.provider,
           attempts: candidate.attempts,
+          revision: candidate.revision,
         },
         data: {
           status: claimed,
+          input: resolved.storedInput,
           leaseToken,
           leaseOwner: input.workerId,
           leaseExpiresAt,
@@ -212,7 +242,8 @@ export async function claimDailyDreamWork(input: DailyDreamClaimInput) {
     })
     return {
       claim: {
-        request,
+        request: { ...request, input: resolved.input },
+        context: resolved.context,
         leaseToken,
         leaseExpiresAt,
         stage: input.stage,

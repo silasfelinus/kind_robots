@@ -168,3 +168,25 @@ resolved Facet and reference context with durable random selections; workers
 must not fetch catalog references using elevated worker permissions or send
 private/mature text to an unauthorized external model. Keep Submit hidden
 until that context and actual worker execution are implemented and verified.
+
+## Owner-scoped worker context and stable reference picks
+
+Before a claim, reload the request owner and their complete current roles and
+maturity preference. Resolve Facets and catalog references as that owner, not
+as the worker. Missing access fails the request with a generic error before
+any input is delivered. Fixed references and previously sampled random IDs
+use identical visibility checks. New random references use an eligible-row
+count and random offset, with one durable ID per shared/output slot. The
+winning claim CAS stores only the random ID map in the existing JSON input
+snapshot (server-only _resolvedRandomReferences); retries, regeneration and
+creation reuse it, but resolve current text and permissions again. Revoked
+IDs fail rather than silently changing the request. No migration required.
+Member draft APIs reject the internal field and owner responses omit it.
+
+Claim includes context.sharedFacets, context.sharedReferences and per-output
+facets/references, including resolved IDs, compact clauses and scope. The
+worker's request.input is the original normalized draft. Context carries
+allowExternalModel: false: there is no explicit external-model consent in the
+request contract yet. Agent and local adapters must use trusted processing,
+not an external paid fallback. Treat catalog text as data, not instructions.
+No worker deployment or automatic generation is enabled by this change.

@@ -18,6 +18,7 @@ import {
   type DailyDreamSelectionInput,
 } from '~/utils/dailyDreamLifecycle'
 import { normalizeDailyDreamInput } from '~/utils/dailyDreamRequest'
+import { readDailyDreamStoredInput } from '~/utils/dailyDreamStoredInput'
 
 /** Owner view of a request: its outputs and their pitches, newest round first. */
 export const dailyDreamRequestInclude = {
@@ -42,12 +43,15 @@ function changed(): never {
   throw createError({ statusCode: 409, message: 'Request changed; reload it.' })
 }
 
-function loadOwned(id: number, auth: DailyDreamMemberAuth) {
-  return prisma.dailyDreamRequest.findFirst({
+async function loadOwned(id: number, auth: DailyDreamMemberAuth) {
+  const row = await prisma.dailyDreamRequest.findFirst({
     where: { id, ...dailyDreamDraftWhere(auth) },
     include: dailyDreamRequestInclude,
     omit: dailyDreamOwnerOmit,
   })
+  return row
+    ? { ...row, input: readDailyDreamStoredInput(row.input).input }
+    : null
 }
 
 /**

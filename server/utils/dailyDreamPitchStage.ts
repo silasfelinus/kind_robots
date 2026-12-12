@@ -1,5 +1,5 @@
 import { createError } from 'h3'
-import { normalizeDailyDreamInput } from '~/utils/dailyDreamRequest'
+import { readDailyDreamStoredInput } from '~/utils/dailyDreamStoredInput'
 import { planDailyDreamPitchRound } from '~/utils/dailyDreamQueue'
 import prisma from './prisma'
 import { assertDailyDreamLease } from './dailyDreamQueue'
@@ -44,7 +44,7 @@ export async function completeDailyDreamPitchStage(
     })
     let rounds: ReturnType<typeof planDailyDreamPitchRound>
     try {
-      const input = normalizeDailyDreamInput(request.input)
+      const { input } = readDailyDreamStoredInput(request.input)
       rounds = planDailyDreamPitchRound(
         value,
         {

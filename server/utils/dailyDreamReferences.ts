@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto'
 import { createError } from 'h3'
 import { GrantSubject } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
@@ -199,5 +200,80 @@ export async function listDailyDreamReferenceCards(
     }),
     nextAfter:
       rows.length > REFERENCE_PAGE_SIZE ? (page.at(-1)?.id ?? null) : null,
+  }
+}
+
+/** Resolve one reference as the owner. A previously sampled random ID is
+ * treated like a fixed ID; never silently reroll after access revocation. */
+export async function resolveDailyDreamReferenceCard(
+  kind: DailyDreamReferenceKind,
+  scope: DailyDreamReferenceScope,
+  pinnedId?: number,
+) {
+  const where = {
+    ...(await dailyDreamReferenceWhere(kind, scope)),
+    ...(pinnedId === undefined ? {} : { id: pinnedId }),
+  }
+  const dreamWhere = {
+    ...where,
+    ...(kind === 'vibe' ? { dreamType: 'PITCH' as const } : {}),
+    ...(kind === 'location' ? { dreamType: 'LOCATION' as const } : {}),
+  }
+  let skip = 0
+  if (pinnedId === undefined) {
+    const count =
+      kind === 'character'
+        ? await prisma.character.count({ where })
+        : kind === 'reward'
+          ? await prisma.reward.count({ where })
+          : kind === 'bot'
+            ? await prisma.bot.count({ where })
+            : kind === 'scenario'
+              ? await prisma.scenario.count({ where })
+              : kind === 'project'
+                ? await prisma.project.count({ where })
+                : await prisma.dream.count({ where: dreamWhere })
+    if (!count)
+      throw createError({
+        statusCode: 400,
+        message: 'A catalog reference is unavailable.',
+      })
+    skip = randomInt(count)
+  }
+  const args = { where, skip, take: 1, orderBy: { id: 'asc' } as const }
+  const select = {
+    id: true,
+    compactArtPrompt: true,
+    isPublic: true,
+    isMature: true,
+  } as const
+  const named = { ...args, select: { ...select, name: true } as const }
+  const titled = { ...args, select: { ...select, title: true } as const }
+  const rows =
+    kind === 'character'
+      ? await prisma.character.findMany(named)
+      : kind === 'reward'
+        ? await prisma.reward.findMany(named)
+        : kind === 'bot'
+          ? await prisma.bot.findMany(named)
+          : kind === 'scenario'
+            ? await prisma.scenario.findMany(titled)
+            : kind === 'project'
+              ? await prisma.project.findMany(titled)
+              : await prisma.dream.findMany({ ...titled, where: dreamWhere })
+  const row = rows[0]
+  if (!row)
+    throw createError({
+      statusCode: 400,
+      message: 'A catalog reference is unavailable.',
+    })
+  const label = 'name' in row ? row.name : row.title
+  return {
+    id: row.id,
+    kind,
+    label,
+    clause: compactArtReferenceClause(label, row.compactArtPrompt),
+    isPublic: row.isPublic === true,
+    isMature: row.isMature === true,
   }
 }

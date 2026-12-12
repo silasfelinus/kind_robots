@@ -10,6 +10,7 @@ import {
   dailyDreamRequestInclude,
 } from '~/server/utils/dailyDreamRequestState'
 import { dailyDreamScheduleFor } from '~/server/utils/dailyDreamQueue'
+import { readDailyDreamStoredInput } from '~/utils/dailyDreamStoredInput'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -32,6 +33,7 @@ export default defineEventHandler(async (event) => {
     const schedule = await dailyDreamScheduleFor(page.map((row) => row.id))
     const items = page.map((row) => ({
       ...row,
+      input: readDailyDreamStoredInput(row.input).input,
       schedule: schedule.get(row.id) ?? null,
     }))
     return {

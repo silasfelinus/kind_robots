@@ -15,7 +15,8 @@ type Job = { provider: string; model: string; request: TextJobRequest }
 const CONTEXT = 4096
 const OUTPUT_NODE = '5'
 const MODEL_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,194}\.gguf$/i
-const PROMPT_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+const PROMPT_ID =
+  /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 
 function refuse(message: string): never {
   throw new TextJobContractError(message, 409)

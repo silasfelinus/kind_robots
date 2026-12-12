@@ -614,7 +614,10 @@ assert.equal(
 )
 rejects(() => buildComfyTextJobRequest(comfyJob, []), /verified local/, 409)
 rejects(
-  () => buildComfyTextJobRequest({ ...comfyJob, model: '../bad.gguf' }, ['../bad.gguf']),
+  () =>
+    buildComfyTextJobRequest({ ...comfyJob, model: '../bad.gguf' }, [
+      '../bad.gguf',
+    ]),
   /verified local/,
   409,
 )

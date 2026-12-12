@@ -1,5 +1,5 @@
 import { createError } from 'h3'
-import { textJobDefaultsFromEnv } from './textJobContract'
+import type { textJobDefaultsFromEnv } from './textJobContract'
 
 export function parseDreamLocalTick(value: unknown) {
   const invalid = (): never => {

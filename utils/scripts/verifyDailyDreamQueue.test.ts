@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { dreamLocalModelAvailable, parseDreamLocalTick } from '../../server/utils/dreamLocalScheduler'
 import {
   planDailyDreamPitchExecution,
   dailyDreamPitchTextJob,
@@ -609,7 +610,7 @@ const localTick = readFileSync(
 )
 assert.ok(localTick.includes('!auth.isServerKey'))
 assert.ok(localTick.includes("process.env.DAILY_DREAM_LOCAL_PITCH_ENABLED !== 'true'"))
-assert.ok(localTick.includes('dreamLocalModelAvailable(models,'))
+assert.match(localTick, /dreamLocalModelAvailable\(\s*models,/)
 assert.ok(localTick.includes('leaseOwner: workerId'))
 assert.ok(localTick.includes('await heartbeatDailyDreamLease(id, leaseToken)'))
 assert.ok(localTick.includes('advanceDailyDreamLocalPitch(id, leaseToken,'))
@@ -619,3 +620,11 @@ assert.ok(!localTick.includes('data: claim'))
 const localTickContract = readFileSync('server/utils/dreamLocalScheduler.ts', 'utf8')
 assert.ok(localTickContract.includes("defaults.provider === 'ollama'"))
 assert.ok(localTickContract.includes('models.includes(defaults.models.ollama)'))
+
+const localCapability = parseDreamLocalTick({ workerId: 'relay-text', models: ['qwen:4b', 'qwen:4b'] })
+assert.deepEqual(localCapability, { workerId: 'relay-text', models: ['qwen:4b'] })
+assert.equal(dreamLocalModelAvailable(localCapability.models, { provider: 'ollama', models: { ollama: 'qwen:4b' } }), true)
+assert.equal(dreamLocalModelAvailable(localCapability.models, { provider: 'ollama', models: { ollama: 'qwen:8b' } }), false)
+assert.equal(dreamLocalModelAvailable(localCapability.models, { provider: 'comfy', models: { comfy: 'qwen:4b' } }), false)
+assert.throws(() => parseDreamLocalTick({ workerId: 'relay-text', models: [] }))
+assert.throws(() => parseDreamLocalTick({ workerId: 'relay-text', models: ['qwen:4b'], requestId: 1 }))

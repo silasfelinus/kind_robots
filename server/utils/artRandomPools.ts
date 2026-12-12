@@ -469,7 +469,8 @@ function objectTypeFor(entry: ParsedPlaceholder): ArtRandomObjectType | null {
   }
   if (entry.kind !== null) return null
   // Bare location keeps its existing Facet alias; only object:location selects records.
-  if (entry.key !== 'location' && isArtRandomObjectType(entry.key)) return entry.key
+  if (entry.key !== 'location' && isArtRandomObjectType(entry.key))
+    return entry.key
   if (entry.key === 'story') return 'scenario'
   return null
 }

@@ -130,7 +130,9 @@ export async function listPublicFixedArtReferences(
                   ...titled,
                   where: {
                     ...titled.where,
-                    ...(type === 'location' ? { dreamType: 'LOCATION' as const } : {}),
+                    ...(type === 'location'
+                      ? { dreamType: 'LOCATION' as const }
+                      : {}),
                   },
                 })
 

@@ -4,7 +4,7 @@ import { requireDailyDreamMember } from '~/server/utils/dailyDreamRequests'
 import { dailyDreamRequestId } from '~/server/utils/dailyDreamWorkerInput'
 import { appendDreamArtSetImages } from '~/server/utils/dreamArtSetAttachment'
 
-export default defineEventHandler(async event => {
+export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const auth = await requireDailyDreamMember(event)

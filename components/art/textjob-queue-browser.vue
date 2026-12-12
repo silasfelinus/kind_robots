@@ -227,6 +227,8 @@
         </form>
       </details>
 
+      <textjob-schedules />
+
       <!-- Jobs -->
       <p
         v-if="!textJobStore.jobs.length && !textJobStore.loadingJobs"

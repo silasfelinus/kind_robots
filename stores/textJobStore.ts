@@ -84,12 +84,62 @@ export type TextJobDraft = {
   dueMinutes: number
 }
 
+export type TextScheduleRecurrence =
+  | { kind: 'daily'; time: string }
+  | { kind: 'weekly'; time: string; days: number[] }
+
+export type TextScheduleTemplateView = {
+  system: string | null
+  prompt: string
+  format: 'text' | 'json'
+  maxTokens: number
+  temperature: number | null
+  priority: number
+}
+
+export type TextScheduleView = {
+  id: number
+  name: string
+  enabled: boolean
+  valid: boolean
+  recurrence: TextScheduleRecurrence | null
+  recurrenceLabel: string
+  missedPolicy: 'skip' | 'latest'
+  dueMinutes: number
+  provider: 'ollama' | 'comfy'
+  model: string
+  template: TextScheduleTemplateView | null
+  nextRunAt: string
+  lastOccurrenceAt: string | null
+  lastJobId: number | null
+  runs: Array<{
+    id: number
+    occurrenceAt: string
+    outcome: 'ENQUEUED' | 'SKIPPED_MISSED' | 'SKIPPED_BACKLOG' | 'FAILED'
+    jobId: number | null
+    detail: string | null
+  }>
+}
+
+export type TextScheduleDraft = {
+  name: string
+  enabled: boolean
+  recurrence: TextScheduleRecurrence
+  missedPolicy: 'skip' | 'latest'
+  dueMinutes: number
+  provider: 'ollama' | 'comfy'
+  model: string
+  template: TextScheduleTemplateView
+}
+
 export const useTextJobStore = defineStore('textJobStore', () => {
   const state = reactive({
     jobs: [] as TextJobView[],
     statusFilter: 'PENDING' as TextJobStatus,
     status: null as TextLaneStatus | null,
     models: [] as TextModelChoice[],
+    schedules: [] as TextScheduleView[],
+    savingSchedule: false,
     loadingJobs: false,
     submitting: false,
     togglingPause: false,
@@ -201,8 +251,41 @@ export const useTextJobStore = defineStore('textJobStore', () => {
     }
   }
 
+  async function fetchSchedules() {
+    const res = await performFetch<{ schedules: TextScheduleView[] }>(
+      '/api/text-schedules',
+      { method: 'GET' },
+    )
+    if (res.success && res.data) state.schedules = res.data.schedules
+  }
+
+  async function saveSchedule(
+    draft: Partial<TextScheduleDraft>,
+    id?: number,
+  ): Promise<boolean> {
+    if (state.savingSchedule) return false
+    state.savingSchedule = true
+    state.error = null
+    try {
+      const res = await performFetch<{ schedule: TextScheduleView }>(
+        id ? `/api/text-schedules/${id}` : '/api/text-schedules',
+        { method: id ? 'PATCH' : 'POST', body: JSON.stringify(draft) },
+      )
+      if (!res.success) {
+        state.error = res.message || 'Failed to save the schedule.'
+        return false
+      }
+      await fetchSchedules()
+      return true
+    } finally {
+      state.savingSchedule = false
+    }
+  }
+
   return {
     ...toRefs(state),
+    fetchSchedules,
+    saveSchedule,
     liveWorkers,
     servedModels,
     fetchJobs,

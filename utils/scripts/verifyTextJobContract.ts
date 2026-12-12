@@ -23,6 +23,19 @@ import {
   textJobRetryDelayMs,
 } from '../../server/utils/textJobContract'
 
+import {
+  TEXT_SCHEDULE_DUE_MAX_MINUTES,
+  TEXT_SCHEDULE_MAX_SKIP_RECEIPTS,
+  TextScheduleError,
+  describeTextScheduleRecurrence,
+  dueTextScheduleOccurrences,
+  nextTextScheduleOccurrence,
+  pacificInstant,
+  parseTextScheduleInput,
+  parseTextScheduleRecurrence,
+  renderTextScheduleTemplate,
+  textScheduleIdempotencyKey,
+} from '../../server/utils/textScheduleRules'
 import { summarizeTextJobs } from '../../server/utils/textJobSummary'
 import {
   parseTextWorkerGpuReport,
@@ -890,5 +903,236 @@ rejects(
   /invalid JSON/,
   409,
 )
+
+// ---------------------------------------------- t-019 scheduled duties
+{
+  const pt = (iso: string) => new Date(iso)
+  const daily8 = parseTextScheduleRecurrence({ kind: 'daily', time: '08:00' })
+  assert.deepEqual(daily8, { kind: 'daily', time: '08:00' })
+  assert.deepEqual(
+    parseTextScheduleRecurrence({
+      kind: 'weekly',
+      time: '07:30',
+      days: [5, 1, 3],
+    }),
+    { kind: 'weekly', time: '07:30', days: [1, 3, 5] },
+  )
+  for (const bad of [
+    null,
+    { kind: 'hourly', time: '08:00' },
+    { kind: 'daily', time: '8:00' },
+    { kind: 'daily', time: '24:00' },
+    { kind: 'weekly', time: '08:00', days: [] },
+    { kind: 'weekly', time: '08:00', days: [7] },
+    { kind: 'weekly', time: '08:00', days: [1, 1] },
+  ]) {
+    assert.throws(() => parseTextScheduleRecurrence(bad), TextScheduleError)
+  }
+
+  // Pacific wall clock in both offsets.
+  assert.equal(
+    pacificInstant(2026, 12, 12, 8, 0).toISOString(),
+    '2026-12-12T16:00:00.000Z',
+  )
+  assert.equal(
+    pacificInstant(2026, 7, 1, 8, 0).toISOString(),
+    '2026-07-01T15:00:00.000Z',
+  )
+  // Spring-forward gap (02:30 does not exist) runs an hour later, 03:30 PDT.
+  assert.equal(
+    pacificInstant(2027, 3, 14, 2, 30).toISOString(),
+    '2027-03-14T10:30:00.000Z',
+  )
+  // Fall-back overlap (01:30 happens twice) runs at the first, PDT, one.
+  assert.equal(
+    pacificInstant(2026, 11, 1, 1, 30).toISOString(),
+    '2026-11-01T08:30:00.000Z',
+  )
+  const overlap = parseTextScheduleRecurrence({ kind: 'daily', time: '01:30' })
+  const first = nextTextScheduleOccurrence(overlap, pt('2026-11-01T07:00:00Z'))
+  assert.equal(first.toISOString(), '2026-11-01T08:30:00.000Z')
+  // ...and only once: the next occurrence is the following day (PST).
+  assert.equal(
+    nextTextScheduleOccurrence(overlap, first).toISOString(),
+    '2026-11-02T09:30:00.000Z',
+  )
+  // Daily 08:00 keeps its Pacific wall time across the DST change.
+  assert.equal(
+    nextTextScheduleOccurrence(
+      daily8,
+      pt('2027-03-13T16:00:00Z'),
+    ).toISOString(),
+    '2027-03-14T15:00:00.000Z',
+  )
+
+  // Weekly Mon/Wed/Fri from a Saturday lands on Monday.
+  const mwf = parseTextScheduleRecurrence({
+    kind: 'weekly',
+    time: '09:15',
+    days: [1, 3, 5],
+  })
+  assert.equal(
+    nextTextScheduleOccurrence(mwf, pt('2026-12-12T20:00:00Z')).toISOString(),
+    '2026-12-14T17:15:00.000Z',
+  )
+
+  // Due: on time runs, next advances.
+  const onTime = dueTextScheduleOccurrences({
+    recurrence: daily8,
+    nextRunAt: pt('2026-12-12T16:00:00Z'),
+    policy: 'skip',
+    dueMinutes: 60,
+    now: pt('2026-12-12T16:03:00Z'),
+  })
+  assert.equal(onTime.run?.toISOString(), '2026-12-12T16:00:00.000Z')
+  assert.deepEqual(onTime.skipped, [])
+  assert.equal(onTime.next.toISOString(), '2026-12-13T16:00:00.000Z')
+
+  // skip: noticed past the grace window, nothing runs.
+  const lateSkip = dueTextScheduleOccurrences({
+    recurrence: daily8,
+    nextRunAt: pt('2026-12-12T16:00:00Z'),
+    policy: 'skip',
+    dueMinutes: 60,
+    now: pt('2026-12-12T16:30:00Z'),
+  })
+  assert.equal(lateSkip.run, null)
+  assert.equal(lateSkip.skipped.length, 1)
+
+  // latest: one catch-up for the newest occurrence, older ones skipped.
+  const catchUp = dueTextScheduleOccurrences({
+    recurrence: daily8,
+    nextRunAt: pt('2026-12-01T16:00:00Z'),
+    policy: 'latest',
+    dueMinutes: 120,
+    now: pt('2026-12-12T16:30:00Z'),
+  })
+  assert.equal(catchUp.run?.toISOString(), '2026-12-12T16:00:00.000Z')
+  assert.equal(catchUp.skipped.length, 11)
+  assert.equal(catchUp.skippedOverflow, 0)
+  assert.equal(catchUp.next.toISOString(), '2026-12-13T16:00:00.000Z')
+
+  // latest never runs past its target deadline.
+  const expired = dueTextScheduleOccurrences({
+    recurrence: daily8,
+    nextRunAt: pt('2026-12-12T16:00:00Z'),
+    policy: 'latest',
+    dueMinutes: 15,
+    now: pt('2026-12-12T16:30:00Z'),
+  })
+  assert.equal(expired.run, null)
+
+  // Long outages keep receipts bounded and count the rest.
+  const outage = dueTextScheduleOccurrences({
+    recurrence: daily8,
+    nextRunAt: pt('2026-10-01T15:00:00Z'),
+    policy: 'skip',
+    dueMinutes: 60,
+    now: pt('2026-12-12T20:00:00Z'),
+  })
+  assert.equal(outage.run, null)
+  assert.equal(outage.skipped.length, TEXT_SCHEDULE_MAX_SKIP_RECEIPTS)
+  assert.equal(outage.skipped.length + outage.skippedOverflow, 73)
+
+  // Templates and idempotency.
+  assert.equal(
+    renderTextScheduleTemplate(
+      '{{weekday}} {{ date }} {{time}} {{other}}',
+      pt('2026-12-12T16:00:00Z'),
+    ),
+    'Saturday 2026-12-12 08:00 {{other}}',
+  )
+  assert.equal(
+    textScheduleIdempotencyKey(7, pt('2026-12-12T16:00:00Z')),
+    `schedule:7:${Date.parse('2026-12-12T16:00:00Z') / 60_000}`,
+  )
+  // The key is a valid TextJob idempotency key.
+  parseTextJobEnqueue(
+    {
+      provider: 'ollama',
+      model: 'qwen3:4b',
+      prompt: 'hi',
+      deadlineAt: new Date(now.getTime() + 30 * 60_000).toISOString(),
+      idempotencyKey: textScheduleIdempotencyKey(7, pt('2026-12-12T16:00:00Z')),
+    },
+    defaults,
+    now,
+  )
+
+  // Input: local providers only, explicit deadline, bounded template.
+  const input = parseTextScheduleInput({
+    name: ' Morning digest ',
+    recurrence: { kind: 'daily', time: '08:00' },
+    dueMinutes: 60,
+    model: 'qwen3:4b',
+    template: { prompt: 'Summarize {{date}}' },
+  })
+  assert.equal(input.name, 'Morning digest')
+  assert.equal(input.enabled, true)
+  assert.equal(input.missedPolicy, 'skip')
+  assert.equal(input.provider, 'ollama')
+  assert.equal(input.template.maxTokens, 512)
+  const base = {
+    name: 'x',
+    recurrence: { kind: 'daily', time: '08:00' },
+    dueMinutes: 60,
+    model: 'qwen3:4b',
+    template: { prompt: 'p' },
+  }
+  for (const bad of [
+    { ...base, provider: 'openai' },
+    { ...base, dueMinutes: undefined },
+    { ...base, dueMinutes: 1 },
+    { ...base, dueMinutes: TEXT_SCHEDULE_DUE_MAX_MINUTES + 1 },
+    { ...base, missedPolicy: 'burst' },
+    { ...base, model: '../etc' },
+    { ...base, template: { prompt: '' } },
+    { ...base, template: { prompt: 'p', maxTokens: 4096 } },
+    { ...base, name: '' },
+  ]) {
+    assert.throws(
+      () => parseTextScheduleInput(bad),
+      TextScheduleError,
+      JSON.stringify(bad),
+    )
+  }
+  assert.equal(TEXT_SCHEDULE_DUE_MAX_MINUTES, TEXT_JOB_DUE_MAX_MINUTES)
+  assert.equal(
+    describeTextScheduleRecurrence(mwf),
+    'Mon, Wed, Fri at 09:15 Pacific',
+  )
+
+  // Schema, migration and routes stay in step.
+  const schema = readFileSync('prisma/text-job.prisma', 'utf8')
+  const migration = readFileSync(
+    'prisma/migrations/20261212130000_text_schedules/migration.sql',
+    'utf8',
+  )
+  assert.match(schema, /model TextSchedule \{/)
+  assert.match(schema, /model TextScheduleRun \{/)
+  assert.match(schema, /@@unique\(\[scheduleId, occurrenceAt\]\)/)
+  assert.match(migration, /CREATE TABLE `TextSchedule`/)
+  assert.match(
+    migration,
+    /UNIQUE INDEX `TextScheduleRun_scheduleId_occurrenceAt_key`/,
+  )
+  for (const file of ['index.get.ts', 'index.post.ts', '[id].patch.ts']) {
+    const route = readFileSync(`server/api/text-schedules/${file}`, 'utf8')
+    assert.match(route, /await requireAdminApiUser\(event\)/, file)
+  }
+  const runner = readFileSync('server/utils/textScheduleRunner.ts', 'utf8')
+  assert.match(
+    runner,
+    /nextRunAt: schedule\.nextRunAt \}/,
+    'cursor advance is compare-and-set',
+  )
+  assert.match(
+    runner,
+    /parseTextJobEnqueue\(/,
+    'schedules enqueue through the TextJob contract',
+  )
+  assert.match(runner, /SKIPPED_BACKLOG/)
+  console.log('TextJob contract: scheduled duties (t-019) checks passed')
+}
 
 console.log('TextJob contract: all checks passed')

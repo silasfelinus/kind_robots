@@ -35,3 +35,45 @@ model TextJob {
   @@index([status, priority, id])
   @@index([userId, createdAt])
 }
+
+/// Persistent scheduled text duty (text-generation/t-019). Recurrence is
+/// America/Los_Angeles wall-clock time (JSON validated by
+/// server/utils/textScheduleRules.ts); each occurrence enqueues one local-only
+/// TextJob from `template` with deadline occurrence + dueMinutes, deduplicated
+/// by the TextJob idempotency key. `nextRunAt` is the materialization cursor.
+model TextSchedule {
+  id               Int       @id @default(autoincrement())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime? @default(now()) @updatedAt
+  userId           Int
+  name             String    @db.VarChar(120)
+  enabled          Boolean   @default(true)
+  recurrence       String    @db.VarChar(200)
+  missedPolicy     String    @default("skip") @db.VarChar(16)
+  dueMinutes       Int
+  provider         String    @db.VarChar(16)
+  model            String    @db.VarChar(200)
+  template         String    @db.Text
+  nextRunAt        DateTime
+  lastOccurrenceAt DateTime?
+  lastJobId        Int?
+
+  @@index([enabled, nextRunAt])
+  @@index([userId, createdAt])
+}
+
+/// Durable receipt for one scheduled occurrence: ENQUEUED (with jobId),
+/// SKIPPED_MISSED, SKIPPED_BACKLOG or FAILED. Unique per occurrence, so a
+/// repeated materialization cannot record (or enqueue) it twice.
+model TextScheduleRun {
+  id           Int      @id @default(autoincrement())
+  createdAt    DateTime @default(now())
+  scheduleId   Int
+  occurrenceAt DateTime
+  outcome      String   @db.VarChar(24)
+  jobId        Int?
+  detail       String?  @db.VarChar(300)
+
+  @@unique([scheduleId, occurrenceAt])
+  @@index([scheduleId, createdAt])
+}

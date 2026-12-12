@@ -1432,6 +1432,22 @@ export type SlimeRadioAudio = Prisma.SlimeRadioAudioModel
  */
 export type TextJob = Prisma.TextJobModel
 /**
+ * Model TextSchedule
+ * Persistent scheduled text duty (text-generation/t-019). Recurrence is
+ * America/Los_Angeles wall-clock time (JSON validated by
+ * server/utils/textScheduleRules.ts); each occurrence enqueues one local-only
+ * TextJob from `template` with deadline occurrence + dueMinutes, deduplicated
+ * by the TextJob idempotency key. `nextRunAt` is the materialization cursor.
+ */
+export type TextSchedule = Prisma.TextScheduleModel
+/**
+ * Model TextScheduleRun
+ * Durable receipt for one scheduled occurrence: ENQUEUED (with jobId),
+ * SKIPPED_MISSED, SKIPPED_BACKLOG or FAILED. Unique per occurrence, so a
+ * repeated materialization cannot record (or enqueue) it twice.
+ */
+export type TextScheduleRun = Prisma.TextScheduleRunModel
+/**
  * Model TzaddikCandidate
  * 
  */

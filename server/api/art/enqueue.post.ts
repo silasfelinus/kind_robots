@@ -76,7 +76,11 @@ import {
 
 import { resolveArtRandomReferenceReplay } from '../../utils/artRandomReferenceReplay'
 import { requireDailyDreamMember } from '../../utils/dailyDreamRequests'
-import { prepareDreamArtSetDispatch, assertDreamArtSetReplay, createDreamArtSetJob } from '../../utils/dreamArtSetDispatch'
+import {
+  prepareDreamArtSetDispatch,
+  assertDreamArtSetReplay,
+  createDreamArtSetJob,
+} from '../../utils/dreamArtSetDispatch'
 import { isDreamArtSetRequestKey } from '~/utils/dreamArtSetReceipt'
 
 const ART_FACET_WORKFLOW_KEY = '__kindRobotsFacetSelection'
@@ -438,10 +442,15 @@ function normalizeEngine(value: unknown): EnqueueEngine {
 
 export default defineEventHandler(async (event) => {
   try {
-    const rawBody = (await readBody(event)) as (ArtEnqueueRequest & { dreamArtSetId?: unknown }) | null
-    const dreamSet = rawBody && Object.prototype.hasOwnProperty.call(rawBody, 'dreamArtSetId')
-      ? await prepareDreamArtSetDispatch(rawBody, await requireDailyDreamMember(event))
-      : null
+    const rawBody = (await readBody(event)) as
+      (ArtEnqueueRequest & { dreamArtSetId?: unknown }) | null
+    const dreamSet =
+      rawBody && Object.prototype.hasOwnProperty.call(rawBody, 'dreamArtSetId')
+        ? await prepareDreamArtSetDispatch(
+            rawBody,
+            await requireDailyDreamMember(event),
+          )
+        : null
     const body: ArtEnqueueRequest | null = dreamSet?.body ?? rawBody
     const engine = normalizeEngine(body?.engine)
     const requestedPrompt = String(
@@ -461,7 +470,10 @@ export default defineEventHandler(async (event) => {
     // Validated before the mana gate: a malformed key is the caller's bug, not a charge.
     const requestKey = normalizeArtRequestKey(body?.requestKey)
     if (!dreamSet && isDreamArtSetRequestKey(requestKey))
-      throw createError({ statusCode: 400, message: 'Reserved Art Set request key.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved Art Set request key.',
+      })
     const narrativeContext = narrativeRequest(body)
     const brainstormContext = brainstormRequest(body)
     if (AUDIO_ENGINES.has(engine)) assertPlainAudioRequest(body)
@@ -478,7 +490,11 @@ export default defineEventHandler(async (event) => {
       serverId: body?.serverId ?? null,
     })
     if (dreamSet && (gate.user.id !== dreamSet.userId || !gate.free))
-      throw createError({ statusCode: 403, message: 'Art Sets require an eligible free Family or Admin generation account.' })
+      throw createError({
+        statusCode: 403,
+        message:
+          'Art Sets require an eligible free Family or Admin generation account.',
+      })
     const isAdmin = gate.isAdmin
     const requestedArtCollectionIds = await assertOwnedActiveArtCollectionIds(
       prisma,
@@ -758,7 +774,8 @@ export default defineEventHandler(async (event) => {
       includeMature: Boolean(resolvedBody.isMature),
     })
 
-    if (dreamSet) await assertDreamArtSetReplay(dreamSet, randomReferences, facets)
+    if (dreamSet)
+      await assertDreamArtSetReplay(dreamSet, randomReferences, facets)
     const visibilityPayload: Record<string, unknown> = {
       save: {
         isPublic: resolvedBody.isPublic ?? true,
@@ -944,7 +961,8 @@ export default defineEventHandler(async (event) => {
       payload.resources = provenanceResources
     }
 
-    if (dreamSet) payload.dreamArtSet = { id: dreamSet.setId, ordinal: dreamSet.ordinal }
+    if (dreamSet)
+      payload.dreamArtSet = { id: dreamSet.setId, ordinal: dreamSet.ordinal }
     const jobData = {
       engine: jobEngine,
       payload: JSON.stringify(payload),
@@ -955,7 +973,10 @@ export default defineEventHandler(async (event) => {
     }
     const result = dreamSet
       ? await createDreamArtSetJob(dreamSet, jobData)
-      : { job: await prisma.artJob.create({ data: jobData }), deduplicated: false }
+      : {
+          job: await prisma.artJob.create({ data: jobData }),
+          deduplicated: false,
+        }
     const { job } = result
     if (result.deduplicated) {
       event.node.res.statusCode = 200
@@ -963,7 +984,12 @@ export default defineEventHandler(async (event) => {
         success: true,
         message: 'Existing Art Set image receipt reused.',
         statusCode: 200,
-        data: { jobId: job.id, status: job.status, deduplicated: true, mana: { charged: 0 } },
+        data: {
+          jobId: job.id,
+          status: job.status,
+          deduplicated: true,
+          mana: { charged: 0 },
+        },
       }
     }
     const { balance } = await gate.commit(`art-enqueue:${job.id}`)

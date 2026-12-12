@@ -9,7 +9,11 @@ export default defineEventHandler(async (event) => {
   try {
     const auth = await requireDailyDreamMember(event)
     const id = dailyDreamRequestId(getRouterParam(event, 'id'))
-    return { success: true, data: await dreamArtSetReceipts(id, auth), statusCode: 200 }
+    return {
+      success: true,
+      data: await dreamArtSetReceipts(id, auth),
+      statusCode: 200,
+    }
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

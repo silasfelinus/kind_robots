@@ -3,12 +3,18 @@
 export const DREAM_ART_SET_REQUEST_PREFIX = 'ddset:'
 
 export function isDreamArtSetRequestKey(key: string | null): boolean {
-  return key !== null && key.toLowerCase().startsWith(DREAM_ART_SET_REQUEST_PREFIX)
+  return (
+    key !== null && key.toLowerCase().startsWith(DREAM_ART_SET_REQUEST_PREFIX)
+  )
 }
 
 function positiveId(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) &&
-    value > 0 && value <= 2147483647
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value > 0 &&
+    value <= 2147483647
+  )
 }
 
 export function dreamArtSetRequestKey(setId: number, ordinal: number): string {
@@ -21,11 +27,21 @@ export function parseDreamArtSetDispatch(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('Invalid Art Set dispatch.')
   const raw = value as Record<string, unknown>
-  if (Object.keys(raw).some(key => !['dreamArtSetId', 'ordinal', 'retryJobId'].includes(key)) ||
-    !positiveId(raw.dreamArtSetId) || !positiveId(raw.ordinal) || raw.ordinal > 50 ||
-    (raw.retryJobId != null && !positiveId(raw.retryJobId)))
+  if (
+    Object.keys(raw).some(
+      (key) => !['dreamArtSetId', 'ordinal', 'retryJobId'].includes(key),
+    ) ||
+    !positiveId(raw.dreamArtSetId) ||
+    !positiveId(raw.ordinal) ||
+    raw.ordinal > 50 ||
+    (raw.retryJobId != null && !positiveId(raw.retryJobId))
+  )
     throw new Error('Invalid Art Set dispatch.')
-  return { setId: raw.dreamArtSetId, ordinal: raw.ordinal, retryJobId: (raw.retryJobId ?? null) as number | null }
+  return {
+    setId: raw.dreamArtSetId,
+    ordinal: raw.ordinal,
+    retryJobId: (raw.retryJobId ?? null) as number | null,
+  }
 }
 
 /** An ordinary resubmit returns even a failed receipt. Only an explicit
@@ -36,7 +52,10 @@ export function dreamArtSetReceiptDecision(
   retryJobId: number | null,
 ): 'create' | 'reuse' | 'conflict' {
   if (!latest) return retryJobId === null ? 'create' : 'conflict'
-  if (retryJobId === latest.id && ['FAILED', 'CANCELLED'].includes(latest.status))
+  if (
+    retryJobId === latest.id &&
+    ['FAILED', 'CANCELLED'].includes(latest.status)
+  )
     return 'create'
   return 'reuse'
 }

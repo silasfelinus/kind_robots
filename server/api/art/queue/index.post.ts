@@ -97,7 +97,10 @@ export default defineEventHandler(async (event) => {
     }
     const requestKey = normalizeArtRequestKey(body?.requestKey)
     if (isDreamArtSetRequestKey(requestKey))
-      throw createError({ statusCode: 400, message: 'Reserved Art Set request key.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved Art Set request key.',
+      })
 
     const priority = Number.isInteger(body?.priority)
       ? Number(body?.priority)

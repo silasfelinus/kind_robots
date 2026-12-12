@@ -101,6 +101,8 @@ export const ModelName = {
   MandarinArtJobLink: 'MandarinArtJobLink',
   MandarinCardProgress: 'MandarinCardProgress',
   MandarinReviewEvent: 'MandarinReviewEvent',
+  MissionPitchIdea: 'MissionPitchIdea',
+  MissionPitchUnlock: 'MissionPitchUnlock',
   ModelBuildRun: 'ModelBuildRun',
   ModelBuildItem: 'ModelBuildItem',
   ModelBuildArtifact: 'ModelBuildArtifact',
@@ -1066,6 +1068,27 @@ export const MandarinReviewEventScalarFieldEnum = {
 } as const
 
 export type MandarinReviewEventScalarFieldEnum = (typeof MandarinReviewEventScalarFieldEnum)[keyof typeof MandarinReviewEventScalarFieldEnum]
+
+
+export const MissionPitchIdeaScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  text: 'text',
+  status: 'status',
+  matchedKind: 'matchedKind',
+  matchedSlug: 'matchedSlug'
+} as const
+
+export type MissionPitchIdeaScalarFieldEnum = (typeof MissionPitchIdeaScalarFieldEnum)[keyof typeof MissionPitchIdeaScalarFieldEnum]
+
+
+export const MissionPitchUnlockScalarFieldEnum = {
+  slug: 'slug',
+  unlockedAt: 'unlockedAt',
+  suggestionCount: 'suggestionCount'
+} as const
+
+export type MissionPitchUnlockScalarFieldEnum = (typeof MissionPitchUnlockScalarFieldEnum)[keyof typeof MissionPitchUnlockScalarFieldEnum]
 
 
 export const ModelBuildRunScalarFieldEnum = {
@@ -4101,6 +4124,23 @@ export const MandarinReviewEventOrderByRelevanceFieldEnum = {
 } as const
 
 export type MandarinReviewEventOrderByRelevanceFieldEnum = (typeof MandarinReviewEventOrderByRelevanceFieldEnum)[keyof typeof MandarinReviewEventOrderByRelevanceFieldEnum]
+
+
+export const MissionPitchIdeaOrderByRelevanceFieldEnum = {
+  text: 'text',
+  status: 'status',
+  matchedKind: 'matchedKind',
+  matchedSlug: 'matchedSlug'
+} as const
+
+export type MissionPitchIdeaOrderByRelevanceFieldEnum = (typeof MissionPitchIdeaOrderByRelevanceFieldEnum)[keyof typeof MissionPitchIdeaOrderByRelevanceFieldEnum]
+
+
+export const MissionPitchUnlockOrderByRelevanceFieldEnum = {
+  slug: 'slug'
+} as const
+
+export type MissionPitchUnlockOrderByRelevanceFieldEnum = (typeof MissionPitchUnlockOrderByRelevanceFieldEnum)[keyof typeof MissionPitchUnlockOrderByRelevanceFieldEnum]
 
 
 export const ModelBuildRunOrderByRelevanceFieldEnum = {

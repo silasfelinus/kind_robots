@@ -470,6 +470,16 @@ export type MandarinCardProgress = Prisma.MandarinCardProgressModel
  */
 export type MandarinReviewEvent = Prisma.MandarinReviewEventModel
 /**
+ * Model MissionPitchIdea
+ * 
+ */
+export type MissionPitchIdea = Prisma.MissionPitchIdeaModel
+/**
+ * Model MissionPitchUnlock
+ * 
+ */
+export type MissionPitchUnlock = Prisma.MissionPitchUnlockModel
+/**
  * Model ModelBuildRun
  * One resumable Model Builder run: a source record, a chosen recipe, and the
  * build items produced from the selected outputs. `sourceSnapshot` freezes the

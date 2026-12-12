@@ -4,7 +4,11 @@ import {
   assertMissionEventRateLimit,
   recordMissionEvent,
 } from '@/server/utils/missionMetrics'
-import { normalizeMissionEventInput } from '@/utils/missionMetricsContract'
+import { listPitchUnlocks } from '@/server/utils/missionPitchIdeas'
+import {
+  isVaultPitch,
+  normalizeMissionEventInput,
+} from '@/utils/missionMetricsContract'
 
 const ALLOWED_FIELDS = new Set([
   'event',
@@ -44,6 +48,17 @@ export default defineEventHandler(async (event) => {
         message:
           'Mission event must be visit, return_visit, fundraiser_click, or a pitch vote or share naming its pitch.',
       })
+    }
+
+    if (isVaultPitch(input.pitch)) {
+      const slug = input.pitch.slice('vault-'.length)
+      const unlocks = await listPitchUnlocks()
+      if (!unlocks.some((row) => row.slug === slug)) {
+        throw createError({
+          statusCode: 400,
+          message: 'That pitch is not on the menu.',
+        })
+      }
     }
 
     await recordMissionEvent(input)

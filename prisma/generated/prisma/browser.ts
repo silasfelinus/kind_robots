@@ -60,6 +60,11 @@ export type AgentNote = Prisma.AgentNoteModel
  */
 export type AgentSocialAccount = Prisma.AgentSocialAccountModel
 /**
+ * Model AtprotoOAuthStore
+ * 
+ */
+export type AtprotoOAuthStore = Prisma.AtprotoOAuthStoreModel
+/**
  * Model ArcadeScore
  * 
  */

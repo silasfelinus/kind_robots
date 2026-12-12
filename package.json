@@ -783,6 +783,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",
+    "@atproto/oauth-client-node": "^0.6.0",
     "@dimforge/rapier3d-compat": "^0.21.0",
     "@nuxt/content": "^3.3.0",
     "@nuxt/image": "^2.0.0",

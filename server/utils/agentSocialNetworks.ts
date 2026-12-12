@@ -246,6 +246,28 @@ export async function resolveBlueskyPds(
   return new URL(endpoint).origin
 }
 
+export const BLUESKY_PROFILE_URL =
+  'https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile'
+
+/** The public handle for a DID, or null when Bluesky does not say. */
+export async function readBlueskyHandle(
+  did: string,
+  fetcher: FetchLike,
+): Promise<string | null> {
+  if (!DID_PATTERN.test(did)) return null
+  try {
+    const response = await request(
+      fetcher,
+      `${BLUESKY_PROFILE_URL}?actor=${encodeURIComponent(did)}`,
+    )
+    const data = await readJson(response)
+    if (!response.ok || data.did !== did) return null
+    return normalizeBlueskyHandle(data.handle)
+  } catch {
+    return null
+  }
+}
+
 export async function verifyBlueskyAppPassword(
   input: { handle: string; appPassword: string },
   fetcher: FetchLike,

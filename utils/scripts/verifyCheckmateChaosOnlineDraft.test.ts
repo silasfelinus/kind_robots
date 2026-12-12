@@ -107,10 +107,7 @@ async function verify() {
       chaosWorkspaceSource('/admin/checkmate-chaos', variant, sources),
       '',
     )
-    assert.equal(
-      chaosWorkspaceSource(CHAOS_PREVIEW_ROUTE, variant, {}),
-      '',
-    )
+    assert.equal(chaosWorkspaceSource(CHAOS_PREVIEW_ROUTE, variant, {}), '')
   }
   const badgePaths = new Set(
     COLLECTION_AWARDS.map((award) => awardBadgePath(award.id)),

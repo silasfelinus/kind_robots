@@ -37,9 +37,7 @@
         </div>
       </div>
       <div class="chaos-console kr-scroll">
-        <div
-          class="flex shrink-0 flex-wrap items-center justify-center gap-2"
-        >
+        <div class="flex shrink-0 flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             class="btn btn-sm"
@@ -81,11 +79,7 @@
           >
             Continue
           </button>
-          <button
-            type="button"
-            class="btn btn-sm"
-            @click="view = 'collection'"
-          >
+          <button type="button" class="btn btn-sm" @click="view = 'collection'">
             Collection & packs
           </button>
           <button
@@ -98,11 +92,7 @@
           <button type="button" class="btn btn-sm" @click="view = 'quests'">
             Quests
           </button>
-          <button
-            type="button"
-            class="btn btn-sm"
-            @click="view = 'scrapbook'"
-          >
+          <button type="button" class="btn btn-sm" @click="view = 'scrapbook'">
             Scrapbook
           </button>
           <button type="button" class="btn btn-sm" @click="view = 'decks'">
@@ -288,9 +278,7 @@
             @click="preview.select(square)"
           >
             <span
-              :style="
-                settings.pieceArt(preview.game.position.b[square] ?? '.')
-              "
+              :style="settings.pieceArt(preview.game.position.b[square] ?? '.')"
               >{{
                 settings.piece(preview.game.position.b[square] ?? '.', glyphs)
               }}</span
@@ -496,8 +484,8 @@
           </div>
           <p class="text-xs opacity-70">
             After the first successful sync, local matches and settings
-            autosave. Solo runs keep their existing account controls;
-            collection and currency stay server-owned.
+            autosave. Solo runs keep their existing account controls; collection
+            and currency stay server-owned.
           </p>
         </section>
         <label class="flex items-center justify-between gap-2">
@@ -579,9 +567,7 @@
           />
         </label>
         <label class="flex items-center justify-between gap-2">
-          <span
-            >Effects volume {{ settings.preferences.effectsVolume }}%</span
-          >
+          <span>Effects volume {{ settings.preferences.effectsVolume }}%</span>
           <input
             v-model.number="settings.preferences.effectsVolume"
             type="range"
@@ -614,15 +600,11 @@
         </label>
         <label class="flex items-center justify-between gap-2">
           Rotate Constructed / Shared boards
-          <input
-            v-model="constructed.rotate"
-            type="checkbox"
-            class="toggle"
-          />
+          <input v-model="constructed.rotate" type="checkbox" class="toggle" />
         </label>
         <p class="text-sm opacity-70">
-          Rotation applies to local handoffs. Computer games retain the
-          human's perspective.
+          Rotation applies to local handoffs. Computer games retain the human's
+          perspective.
         </p>
         <button type="button" class="btn btn-sm" @click="refreshArt">
           Refresh artwork
@@ -635,9 +617,7 @@
           }}
         </p>
         <details v-if="!art.busy && missingArt.length" class="text-xs">
-          <summary>
-            {{ missingArt.length }} required links unavailable
-          </summary>
+          <summary>{{ missingArt.length }} required links unavailable</summary>
           <ul class="break-all">
             <li v-for="path in missingArt" :key="path">{{ path }}</li>
           </ul>
@@ -681,8 +661,7 @@
           <p class="text-xs opacity-80">
             Clears story and puzzle progress, local matches, the solo run, the
             scrapbook and these settings on this device and in your account
-            save. Your card collection, coins, achievements and quests are
-            kept.
+            save. Your card collection, coins, achievements and quests are kept.
           </p>
           <button
             v-if="!confirmReset"

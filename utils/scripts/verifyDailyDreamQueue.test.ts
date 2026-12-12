@@ -5,6 +5,10 @@ import {
   dailyDreamPitchTextJob,
   collectDailyDreamPitchJobs,
   executeDailyDreamAgentPitches,
+  isDailyDreamPitchJobKey,
+  parseDailyDreamPitchJobKey,
+  dailyDreamPitchJobMatches,
+  dailyDreamPitchParentDecision,
 } from '../../server/utils/dailyDreamPitchExecution'
 import { normalizeDailyDreamInput } from '../dailyDreamRequest'
 import {
@@ -484,4 +488,85 @@ assert.ok(
   adapter.includes(
     'await completeDailyDreamPitchStage(id, leaseToken, pass.result)',
   ),
+)
+
+const identity = parseDailyDreamPitchJobKey(plans[0]!.idempotencyKey)!
+assert.deepEqual(
+  [identity.requestId, identity.outputId, identity.round, identity.retry],
+  [32, 8, 3, 0],
+)
+assert.equal(
+  parseDailyDreamPitchJobKey(plans[0]!.idempotencyKey + ':r4')?.retry,
+  4,
+)
+for (const malformed of [
+  'ddpitch:',
+  'ddpitch:0:8:3:' + 'a'.repeat(32),
+  'ddpitch:2147483648:8:3:' + 'a'.repeat(32),
+  plans[0]!.idempotencyKey + ':r5',
+]) {
+  assert.ok(isDailyDreamPitchJobKey(malformed))
+  assert.equal(parseDailyDreamPitchJobKey(malformed), null)
+}
+assert.ok(isDailyDreamPitchJobKey('DDPITCH:bad'))
+assert.ok(!isDailyDreamPitchJobKey('other:123456'))
+const candidate = {
+  provider: job.provider,
+  model: job.model,
+  request: JSON.stringify(job.request),
+}
+assert.ok(dailyDreamPitchJobMatches(identity, plans[0]!, candidate))
+assert.ok(!dailyDreamPitchJobMatches(identity, plans[1]!, candidate))
+assert.ok(
+  !dailyDreamPitchJobMatches(identity, plans[0]!, {
+    ...candidate,
+    request: JSON.stringify({
+      ...job.request,
+      messages: [{ role: 'user', content: 'stale prompt' }],
+    }),
+  }),
+)
+const parent = {
+  userId: 11,
+  provider: 'local',
+  status: 'PITCHING',
+  leaseToken: 'lease',
+  leaseExpiresAt: new Date(now.getTime() + 60_000),
+  Outputs: executionArgs.outputs,
+}
+assert.equal(dailyDreamPitchParentDecision(identity, 11, parent, now), 'allow')
+assert.equal(dailyDreamPitchParentDecision(identity, 12, parent, now), 'cancel')
+assert.equal(dailyDreamPitchParentDecision(identity, 11, null, now), 'cancel')
+for (const change of [
+  { status: 'QUEUED' },
+  { leaseExpiresAt: now },
+  { leaseToken: null },
+]) {
+  assert.equal(
+    dailyDreamPitchParentDecision(identity, 11, { ...parent, ...change }, now),
+    'defer',
+  )
+}
+for (const change of [
+  { status: 'CANCELLED' },
+  { status: 'AWAITING_SELECTION' },
+  { provider: 'agent' },
+  { Outputs: [{ ...roundOutput, pitchRound: 3 }] },
+]) {
+  assert.equal(
+    dailyDreamPitchParentDecision(identity, 11, { ...parent, ...change }, now),
+    'cancel',
+  )
+}
+const guard = readFileSync(
+  'server/utils/dailyDreamPitchClaimGuard.ts',
+  'utf8',
+)
+assert.ok(guard.includes('resolveDailyDreamWorkerContext(parent)'))
+assert.ok(guard.includes('revision: parent.revision'))
+assert.ok(guard.includes('dailyDreamPitchJobMatches(identity, plan,'))
+const textQueue = readFileSync('server/utils/textJobQueue.ts', 'utf8')
+assert.ok(
+  textQueue.indexOf('await checkDailyDreamPitchClaim(candidate)') <
+    textQueue.indexOf('const leaseToken = newTextJobLeaseToken()'),
 )

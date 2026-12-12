@@ -1,5 +1,5 @@
 ---
-title: Daily Dream Studio
+title: Dream Studio
 room: The Dream Workshop
 subtitle: Make worlds together
 description: Explore the illustrated Daily Dream archive and compose linked creative requests.

@@ -445,6 +445,7 @@ const routes = filesIn(routeDir)
 assert.deepEqual(routes, [
   'bluesky.delete.ts',
   'bluesky/app-password.post.ts',
+  'bluesky/oauth-confirm.post.ts',
   'bluesky/oauth-start.post.ts',
   'index.get.ts',
   'moltbook.delete.ts',

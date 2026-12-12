@@ -23,6 +23,12 @@ import {
   textJobRetryDelayMs,
 } from '../../server/utils/textJobContract'
 
+import {
+  buildComfyTextJobRequest,
+  parseComfyTextJobHistory,
+  parseComfyTextJobPromptId,
+} from '../../server/utils/comfyTextJobAdapter'
+
 const now = new Date('2026-12-11T20:00:00.000Z')
 const defaults = textJobDefaultsFromEnv({})
 
@@ -574,5 +580,85 @@ assert.match(route('index.get.ts'), /requireAdminApiUser/)
 assert.match(route('worker.post.ts'), /!auth\.isAdmin && !auth\.isServerKey/)
 assert.match(route('[id].get.ts'), /job\.userId !== auth\.user\.id/)
 assert.match(route('[id]/cancel.post.ts'), /owner\.userId !== auth\.user\.id/)
+
+// Candidate Comfy workflow uses the pinned node-suite API, not a job graph.
+const comfyJob = {
+  provider: 'comfy',
+  model: 'qwen3-4b.gguf',
+  request: {
+    ...scheduled.request,
+    messages: basic.request.messages,
+  },
+}
+const installed = [comfyJob.model]
+const comfy = buildComfyTextJobRequest(comfyJob, installed)
+assert.equal(comfy.path, '/prompt')
+assert.equal(comfy.body.prompt['1'].inputs.host, '127.0.0.1')
+assert.equal(comfy.body.prompt['1'].inputs.port, 8191)
+assert.equal(comfy.body.prompt['3'].inputs.temperature, 0)
+assert.equal(comfy.body.prompt['3'].inputs.release_after_generation, true)
+assert.deepEqual(comfy.body.prompt['3'].inputs.structured_output, ['4', 0])
+assert.deepEqual(
+  JSON.parse(String(comfy.body.prompt['2'].inputs.messages_json)),
+  { schema_version: 1, messages: basic.request.messages.slice(0, -1) },
+)
+assert.equal(comfy.body.prompt['3'].inputs.prompt, 'Name a robot.')
+assert.equal(comfy.body.prompt['5'].inputs.plaintext, false)
+assert.equal(
+  '4' in
+    buildComfyTextJobRequest(
+      { ...comfyJob, request: { ...comfyJob.request, format: 'text' } },
+      installed,
+    ).body.prompt,
+  false,
+)
+rejects(() => buildComfyTextJobRequest(comfyJob, []), /verified local/, 409)
+rejects(
+  () => buildComfyTextJobRequest({ ...comfyJob, model: '../bad.gguf' }, ['../bad.gguf']),
+  /verified local/,
+  409,
+)
+rejects(
+  () =>
+    buildComfyTextJobRequest(
+      { ...comfyJob, request: { ...comfyJob.request, maxTokens: 4096 } },
+      installed,
+    ),
+  /budget/,
+  409,
+)
+const promptId = '01234567-89ab-4cde-8f01-23456789abcd'
+assert.equal(parseComfyTextJobPromptId({ prompt_id: promptId }), promptId)
+rejects(
+  () => parseComfyTextJobPromptId({ prompt_id: '../bad' }),
+  /invalid prompt ID/,
+  409,
+)
+const history = {
+  [promptId]: {
+    status: { completed: true, status_str: 'success' },
+    outputs: { '5': { text: ['{"name":"Bolt"}'] } },
+  },
+}
+const comfyResult = parseComfyTextJobHistory(comfyJob, promptId, history)
+assert.equal(comfyResult.text, '{"name":"Bolt"}')
+parseTextJobCompletion(
+  { result: comfyResult },
+  { ...claimed, ...comfyJob },
+  now,
+)
+rejects(
+  () => parseComfyTextJobHistory(comfyJob, promptId, {}),
+  /successful terminal/,
+  409,
+)
+rejects(
+  () =>
+    parseComfyTextJobHistory(comfyJob, promptId, {
+      [promptId]: { ...history[promptId], outputs: { '5': { text: ['no'] } } },
+    }),
+  /invalid JSON/,
+  409,
+)
 
 console.log('TextJob contract: all checks passed')

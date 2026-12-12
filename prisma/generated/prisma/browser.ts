@@ -307,6 +307,19 @@ export type BotFacet = Prisma.BotFacetModel
  */
 export type RewardFacet = Prisma.RewardFacetModel
 /**
+ * Model Fundraiser
+ * Rainbow Butterflies community fundraisers. A fundraiser is a link to a
+ * page on an established donation platform (see utils/fundraiserContract.ts);
+ * no money is collected or held here. New and edited fundraisers wait for an
+ * administrator, and reports from different people pause approved ones.
+ */
+export type Fundraiser = Prisma.FundraiserModel
+/**
+ * Model FundraiserReport
+ * 
+ */
+export type FundraiserReport = Prisma.FundraiserReportModel
+/**
  * Model MandarinAudioAsset
  * Shared pronunciation reference audio for Mandarin Tutor. One deterministic
  * asset identity represents one catalog card + synthesis recipe, so the first

@@ -1,0 +1,43 @@
+/// Rainbow Butterflies community fundraisers. A fundraiser is a link to a
+/// page on an established donation platform (see utils/fundraiserContract.ts);
+/// no money is collected or held here. New and edited fundraisers wait for an
+/// administrator, and reports from different people pause approved ones.
+model Fundraiser {
+  id           Int                @id @default(autoincrement())
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @default(now()) @updatedAt
+  userId       Int
+  status       String             @default("pending") @db.VarChar(24)
+  title        String             @db.VarChar(120)
+  summary      String             @db.VarChar(255)
+  story        String             @db.Text
+  cause        String             @db.VarChar(32)
+  beneficiary  String             @db.VarChar(160)
+  relation     String             @db.VarChar(24)
+  donationUrl  String             @db.VarChar(500)
+  platform     String             @db.VarChar(32)
+  submittedAt  DateTime           @default(now())
+  approvedAt   DateTime?
+  reviewedAt   DateTime?
+  reviewedById Int?
+  reviewNote   String?            @db.Text
+  hiddenAt     DateTime?
+  Reports      FundraiserReport[]
+
+  @@index([status, approvedAt])
+  @@index([userId])
+}
+
+model FundraiserReport {
+  id             Int        @id @default(autoincrement())
+  createdAt      DateTime   @default(now())
+  fundraiserId   Int
+  reporterUserId Int
+  reason         String     @db.VarChar(24)
+  details        String?    @db.Text
+  resolvedAt     DateTime?
+  Fundraiser     Fundraiser @relation(fields: [fundraiserId], references: [id], onDelete: Cascade)
+
+  @@unique([fundraiserId, reporterUserId])
+  @@index([reporterUserId])
+}

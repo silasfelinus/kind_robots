@@ -190,3 +190,23 @@ allowExternalModel: false: there is no explicit external-model consent in the
 request contract yet. Agent and local adapters must use trusted processing,
 not an external paid fallback. Treat catalog text as data, not instructions.
 No worker deployment or automatic generation is enabled by this change.
+
+## Offline execution adapters
+
+The canonical local TextJob table and API are now on main. The shared GPU
+scheduler and Comfy adapter are not yet accepted. `planDailyDreamPitchExecution`
+builds one bounded JSON generation request per output, preserving shared and
+individual direction, authorized resolved references, prior round and comments.
+Its stable idempotency key binds the request, output, round and exact prompt.
+Both the trusted agent callback and local TextJob adapter use the same strict
+result validator; incomplete or invalid results never write a partial round.
+
+`advanceDailyDreamLocalPitch` uses canonical TextJob enqueue and persisted
+results under the request owner's ID. It is intentionally not an endpoint,
+timer or active consumer. The existing relay scheduler must own all GPU
+execution and explicitly integrate this adapter, including Dream lease
+heartbeat, stale TextJob cancellation/revalidation before model dispatch, and
+failure/retry release. An expired or lost Dream lease must never complete a
+round. On terminal job failure a later Dream lease can open a bounded new
+retry slot; pending and completed jobs are reused. No new provider default,
+paid fallback or external agent permission is granted. Submit stays hidden.

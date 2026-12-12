@@ -415,7 +415,8 @@ assert.ok(poolSource.includes(': { id: fixedId }'))
 assert.ok(poolSource.includes('visibilityWhere('))
 assert.ok(poolSource.includes('isPublic: row.isPublic === true'))
 assert.ok(poolSource.includes('Selected catalog reference is unavailable.'))
-assert.equal(poolSource.split('...fixedFilter, isActive: true').length - 1, 6)
+assert.equal(poolSource.split('...where, ...fixedFilter').length - 1, 6)
+assert.ok(poolSource.includes('await artObjectReferenceWhere(source, options)'))
 assert.ok(
   poolSource.includes(
     "facetTaxonomiesForKey(entry.key, entry.kind === 'facet')",
@@ -485,3 +486,11 @@ assert.deepEqual(
   ),
   { isPublic: false, isMature: false },
 )
+
+assert.ok(fixedCatalog.includes('export async function artObjectReferenceWhere'))
+assert.ok(fixedCatalog.includes('viewerShowsMature(viewer.user, viewer.showMature)'))
+assert.ok(fixedRoute.includes("query.scope === 'visible'"))
+assert.ok(fixedRoute.includes("showMature: query.showMature === 'true'"))
+assert.ok(fixedPicker.includes('userStore.authenticatedUserId'))
+assert.ok(fixedPicker.includes('clearPage()'))
+assert.ok(artStoreSource.includes('randomBatchViewerEpoch'))

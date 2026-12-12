@@ -99,6 +99,8 @@ export type FixedArtReferenceCard = {
   label: string
   clause: string
   imageUrl: string | null
+  isPublic: boolean
+  isMature: boolean
 }
 
 export type FixedArtReferencePage = {

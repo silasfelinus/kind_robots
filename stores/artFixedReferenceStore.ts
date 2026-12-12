@@ -12,11 +12,15 @@ export const useArtFixedReferenceStore = defineStore(
       type: ArtRandomObjectType,
       term: string,
       after = 0,
+      scope: 'public' | 'visible' = 'public',
+      showMature = false,
     ): Promise<FixedArtReferencePage> {
       const query = new URLSearchParams({
         type,
         search: term,
         after: String(after),
+        scope,
+        showMature: String(showMature),
       })
       const result = await performFetch<FixedArtReferencePage>(
         `/api/art/fixed-references?${query}`,

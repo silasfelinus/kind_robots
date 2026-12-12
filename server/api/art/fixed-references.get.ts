@@ -19,6 +19,8 @@ export default defineEventHandler(async (event) => {
     const after = query.after === undefined ? 0 : Number(query.after)
     if (
       !isArtRandomObjectType(type) ||
+      (query.scope !== undefined && query.scope !== 'public' && query.scope !== 'visible') ||
+      (query.showMature !== undefined && query.showMature !== 'true' && query.showMature !== 'false') ||
       typeof search !== 'string' ||
       [...search].length > 80 ||
       Array.isArray(query.after) ||
@@ -34,7 +36,9 @@ export default defineEventHandler(async (event) => {
     setHeader(event, 'Cache-Control', 'private, no-store')
     return {
       success: true,
-      data: await listPublicFixedArtReferences(type, search.trim(), after),
+      data: await listPublicFixedArtReferences(type, search.trim(), after, query.scope === 'visible' ? {
+        user: auth.user, isAdmin: auth.isAdmin, showMature: query.showMature === 'true',
+      } : undefined),
       statusCode: 200,
     }
   } catch (error) {

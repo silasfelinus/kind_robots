@@ -1,10 +1,6 @@
 <template>
-  <main class="kr-surface h-full min-h-0 overflow-hidden">
-    <div
-      ref="scroller"
-      class="kr-scroll kr-container-wide @container p-4 md:p-6"
-      :data-testid="`wiki-${audience}`"
-    >
+  <div ref="root" class="@container" :data-testid="`wiki-${audience}`">
+    <div>
       <header-page-bar compact>
         <div class="flex min-w-0 flex-1 items-center justify-end gap-2 px-1">
           <NuxtLink
@@ -80,7 +76,7 @@
         </div>
 
         <nav
-          class="grid gap-3 sm:grid-cols-2"
+          class="grid gap-3 @md:grid-cols-2"
           aria-label="More guides"
           data-testid="wiki-guide-nav"
         >
@@ -223,7 +219,7 @@
         </section>
       </div>
     </div>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -254,7 +250,9 @@ const isAdminWiki = computed(() => props.audience === 'admin')
 const homePath = computed(() => (isAdminWiki.value ? '/admin/wiki' : '/wiki'))
 const ready = ref(!isAdminWiki.value)
 const search = ref('')
-const scroller = ref<HTMLElement | null>(null)
+// The page that mounts this component owns the kr-surface + kr-scroll region
+// (layout contract: root-surface / zero-scroll), so scroll that ancestor.
+const root = ref<HTMLElement | null>(null)
 
 const activeSlug = computed(() => normalizeWikiSlug(route.query.guide))
 const index = computed(() => wiki.indexes[props.audience] ?? null)
@@ -346,7 +344,7 @@ watch(activeSlug, async () => {
   if (isAdminWiki.value && !userStore.isAdmin) return
   await load()
   await nextTick()
-  scroller.value?.scrollTo({ top: 0 })
+  root.value?.closest('.kr-scroll')?.scrollTo({ top: 0 })
 })
 </script>
 

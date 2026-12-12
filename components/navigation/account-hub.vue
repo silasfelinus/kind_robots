@@ -516,6 +516,7 @@ const personalLinks = computed(() => [
   { label: 'Give', route: '/giving', icon: 'kind-icon:heart' },
   { label: 'Giftshop', route: '/sanctuary', icon: 'kind-icon:gift' },
   { label: 'Cart', route: '/cart', icon: 'kind-icon:cart' },
+  { label: 'Wiki & guides', route: '/wiki', icon: 'kind-icon:book-open' },
   { label: 'Privacy', route: '/privacy', icon: 'kind-icon:shield' },
   { label: 'API docs', route: '/api-docs', icon: 'kind-icon:code' },
   { label: 'Site directory', route: '/navigation', icon: 'kind-icon:map' },

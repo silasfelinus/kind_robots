@@ -13,6 +13,7 @@ export async function completeDailyDreamPitchStage(
   leaseToken: string,
   value: unknown,
   expectedProvider: 'agent' | 'local',
+  expectedRevision?: number,
 ) {
   return prisma.$transaction(async (tx) => {
     const locked = await tx.dailyDreamRequest.updateMany({
@@ -21,6 +22,7 @@ export async function completeDailyDreamPitchStage(
         leaseToken,
         status: 'PITCHING',
         provider: expectedProvider,
+        ...(expectedRevision === undefined ? {} : { revision: expectedRevision }),
         leaseExpiresAt: { gte: new Date() },
       },
       data: { revision: { increment: 1 } },

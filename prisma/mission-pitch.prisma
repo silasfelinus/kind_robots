@@ -1,0 +1,26 @@
+// Rainbow Butterflies pitch picker: anonymous visitor suggestions for new
+// Against Malaria pitch styles, and the secret styles visitors have found.
+// No IP address, user agent, cookie or user id is stored with either.
+
+// A suggestion is private review material, never shown publicly. status is
+// new, flagged, reviewed, used or dismissed (utils/missionPitchIdeaContract.ts).
+// matchedKind is none, public or secret; matchedSlug names the style it found.
+model MissionPitchIdea {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now())
+  text        String   @db.VarChar(280)
+  status      String   @default("new") @db.VarChar(16)
+  matchedKind String   @default("none") @db.VarChar(16)
+  matchedSlug String?  @db.VarChar(48)
+
+  @@index([status, createdAt])
+  @@index([matchedSlug])
+}
+
+// One row per secret style that a visitor's suggestion has found. Once a row
+// exists, the style is public on the picker for everyone.
+model MissionPitchUnlock {
+  slug            String   @id @db.VarChar(48)
+  unlockedAt      DateTime @default(now())
+  suggestionCount Int      @default(1)
+}

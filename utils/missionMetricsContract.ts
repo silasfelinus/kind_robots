@@ -116,7 +116,14 @@ export type MissionEventType = (typeof MISSION_EVENT_TYPES)[number]
 export type MissionSource = (typeof MISSION_SOURCES)[number]
 export type MissionCampaign = (typeof MISSION_CAMPAIGNS)[number]
 export type MissionPlacement = (typeof MISSION_PLACEMENTS)[number]
-export type MissionPitch = (typeof MISSION_PITCHES)[number]
+// A secret pitch style that visitors have found is labelled vault-<slug>.
+// Kind Robots only accepts a vault label for a style in MissionPitchUnlock.
+export const VAULT_PITCH_PREFIX = 'vault-'
+const VAULT_PITCH_PATTERN = /^vault-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
+
+export type MissionPitch =
+  | (typeof MISSION_PITCHES)[number]
+  | `${typeof VAULT_PITCH_PREFIX}${string}`
 export type MissionShareChannel = (typeof MISSION_SHARE_CHANNELS)[number]
 export type MissionPitchEventType = (typeof MISSION_PITCH_EVENT_TYPES)[number]
 
@@ -194,7 +201,13 @@ export function normalizeMissionPlacement(value: unknown): MissionPlacement {
   return bucketDimension(value, MISSION_PLACEMENTS, 'unknown', 'unknown')
 }
 
+export function isVaultPitch(value: unknown): value is `vault-${string}` {
+  return typeof value === 'string' && VAULT_PITCH_PATTERN.test(value)
+}
+
 export function normalizeMissionPitch(value: unknown): MissionPitch {
+  const normalized = normalizeMissionDimension(value, 'none')
+  if (isVaultPitch(normalized)) return normalized
   return bucketDimension(value, MISSION_PITCHES, 'none', 'other')
 }
 

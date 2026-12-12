@@ -49,6 +49,7 @@ export const SYSTEM_ROUTES: Record<string, string> = {
     'per-image action, opened from an image card with ?imageId=',
   '/build-bench': 'Art dashboard tab, reached from the Art page',
   '/projects/build/stylist': 'legacy URL, 301-redirects to /stylist',
+  '/admin/checkmate-chaos': 'legacy URL, redirects to /play/checkmate-chaos',
   '/admin/crystal-street': 'legacy URL, 301-redirects to /play/crystal-street',
   '/admin/monstress-convention':
     'legacy Monstrique preview URL, 302-redirects to /admin/monstrique',

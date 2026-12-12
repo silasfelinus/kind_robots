@@ -58,7 +58,10 @@ async function localGpuBusy(): Promise<boolean> {
   return Boolean(training)
 }
 
-export async function recordDailyDreamWorker(provider: DailyDreamProvider, workerId: string) {
+export async function recordDailyDreamWorker(
+  provider: DailyDreamProvider,
+  workerId: string,
+) {
   const now = new Date()
   await prisma.dailyDreamWorker.upsert({
     where: { provider_workerId: { provider, workerId } },

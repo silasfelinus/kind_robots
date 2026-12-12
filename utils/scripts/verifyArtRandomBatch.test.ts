@@ -422,7 +422,10 @@ assert.ok(poolSource.includes(': { id: fixedId }'))
 assert.ok(poolSource.includes('visibilityWhere('))
 assert.ok(poolSource.includes('isPublic: row.isPublic === true'))
 assert.ok(poolSource.includes('Selected catalog reference is unavailable.'))
-assert.equal(poolSource.split('...where, ...fixedFilter').length - 1, 6)
+assert.equal(
+  [...poolSource.matchAll(/\.\.\.where,\s*\.\.\.fixedFilter/g)].length,
+  6,
+)
 assert.ok(poolSource.includes('await artObjectReferenceWhere(source, options)'))
 assert.ok(
   poolSource.includes(

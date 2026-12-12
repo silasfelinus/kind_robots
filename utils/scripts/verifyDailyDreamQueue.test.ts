@@ -412,6 +412,7 @@ const job = dailyDreamPitchTextJob(plans[0]!, defaults)
 assert.equal(job.provider, 'ollama')
 assert.equal(job.model, 'test-model')
 assert.equal(job.request.format, 'json')
+assert.equal(job.request.maxTokens, 2048)
 assert.equal(job.idempotencyKey, plans[0]!.idempotencyKey)
 assert.notEqual(
   dailyDreamPitchTextJob(plans[0]!, defaults, 1).idempotencyKey,
@@ -602,3 +603,19 @@ const completionBody = textQueue.slice(
 assert.ok(completionBody.includes('await checkDailyDreamPitchClaim(job)'))
 assert.ok(completionBody.includes('cancelRequestedAt: null'))
 assert.ok(completionBody.includes('TextJob cancellation requested.'))
+
+const localTick = readFileSync(
+  'server/api/daily-dream-studio/queue/local-pitch-tick.post.ts', 'utf8',
+)
+assert.ok(localTick.includes('!auth.isServerKey'))
+assert.ok(localTick.includes("process.env.DAILY_DREAM_LOCAL_PITCH_ENABLED !== 'true'"))
+assert.ok(localTick.includes('dreamLocalModelAvailable(models,'))
+assert.ok(localTick.includes('leaseOwner: workerId'))
+assert.ok(localTick.includes('await heartbeatDailyDreamLease(id, leaseToken)'))
+assert.ok(localTick.includes('advanceDailyDreamLocalPitch(id, leaseToken,'))
+assert.ok(localTick.includes("outcome: 'retry'"))
+assert.ok(!localTick.includes('pass.result'))
+assert.ok(!localTick.includes('data: claim'))
+const localTickContract = readFileSync('server/utils/dreamLocalScheduler.ts', 'utf8')
+assert.ok(localTickContract.includes("defaults.provider === 'ollama'"))
+assert.ok(localTickContract.includes('models.includes(defaults.models.ollama)'))

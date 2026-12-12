@@ -161,7 +161,7 @@ export function dailyDreamPitchTextJob(
       system: plan.system,
       prompt: plan.prompt,
       format: 'json',
-      maxTokens: 4096,
+      maxTokens: 2048,
     },
     defaults,
   )

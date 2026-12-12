@@ -5,5 +5,9 @@
     <div class="border-t border-base-300 pt-6">
       <forum-moderation-panel />
     </div>
+
+    <div class="border-t border-base-300 pt-6">
+      <fundraiser-review-panel />
+    </div>
   </div>
 </template>

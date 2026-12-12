@@ -139,7 +139,9 @@ const selection = readFileSync('server/utils/artFacetSelection.ts', 'utf8')
 assert.ok(selection.includes('compactArtPrompt: entry.compactArtPrompt'))
 const randomize = readFileSync('server/api/art/randomize.post.ts', 'utf8')
 assert.ok(
-  randomize.includes('randomCheckpointBudgetFamily(requestedEngine, checkpointFamily)'),
+  randomize.includes(
+    'randomCheckpointBudgetFamily(requestedEngine, checkpointFamily)',
+  ),
 )
 
 // Fixed/random placeholders and selected Facets share the same allowance.
@@ -180,9 +182,16 @@ assert.equal(randomCheckpointBudgetFamily('sdxl-img2img', 'archive'), 'sd15')
 assert.equal(randomCheckpointBudgetFamily('a1111', 'unknown'), 'sd15')
 assert.equal(randomCheckpointBudgetFamily('comfy', 'sdxl'), 'sdxl')
 assert.equal(randomCheckpointBudgetFamily('krea2', 'unknown'), 'unknown')
-const checkpointAuthority = readFileSync('server/utils/artRandomCheckpoint.ts', 'utf8')
+const checkpointAuthority = readFileSync(
+  'server/utils/artRandomCheckpoint.ts',
+  'utf8',
+)
 assert.ok(checkpointAuthority.includes('detectCheckpointFamily'))
 assert.ok(checkpointAuthority.includes('visibilityWhere'))
 assert.ok(checkpointAuthority.includes("resourceType: 'CHECKPOINT'"))
 assert.ok(randomize.includes('await resolveRandomCheckpointFamily('))
-assert.ok(readFileSync('server/utils/artRandomReferenceReplay.ts', 'utf8').includes('replay.checkpointFamily !== checkpointFamily'))
+assert.ok(
+  readFileSync('server/utils/artRandomReferenceReplay.ts', 'utf8').includes(
+    'replay.checkpointFamily !== checkpointFamily',
+  ),
+)

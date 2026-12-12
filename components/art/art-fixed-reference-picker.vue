@@ -13,11 +13,19 @@
     <div v-if="open" class="mt-2 space-y-2">
       <p class="text-xs opacity-70">
         Keep an existing resource constant in every image. Private references
-        keep the resulting image private. Mature references follow your account setting.
+        keep the resulting image private. Mature references follow your account
+        setting.
       </p>
       <label class="flex items-center gap-2 text-xs">
-        <input v-model="includeVisible" type="checkbox" class="checkbox checkbox-xs" :disabled="disabled" />
-        Include authorized private resources{{ userStore.showMature ? ' and mature resources' : '' }}
+        <input
+          v-model="includeVisible"
+          type="checkbox"
+          class="checkbox checkbox-xs"
+          :disabled="disabled"
+        />
+        Include authorized private resources{{
+          userStore.showMature ? ' and mature resources' : ''
+        }}
       </label>
       <form class="flex flex-wrap gap-1" @submit.prevent="load()">
         <select
@@ -82,8 +90,12 @@
             </div>
             <div class="p-1.5">
               <p class="truncate text-xs font-bold">{{ item.label }}</p>
-              <p v-if="!item.isPublic || item.isMature" class="text-[10px] opacity-70">
-                {{ item.isMature ? 'Mature' : '' }} {{ !item.isPublic ? 'Private' : '' }}
+              <p
+                v-if="!item.isPublic || item.isMature"
+                class="text-[10px] opacity-70"
+              >
+                {{ item.isMature ? 'Mature' : '' }}
+                {{ !item.isPublic ? 'Private' : '' }}
               </p>
               <p class="line-clamp-2 text-[10px] opacity-70">
                 {{ item.clause }}
@@ -150,7 +162,13 @@ async function load(after = 0) {
     loadedTerm = term.value.trim()
   }
   try {
-    const page = await catalog.search(type.value, loadedTerm, after, includeVisible.value ? 'visible' : 'public', includeVisible.value && userStore.showMature)
+    const page = await catalog.search(
+      type.value,
+      loadedTerm,
+      after,
+      includeVisible.value ? 'visible' : 'public',
+      includeVisible.value && userStore.showMature,
+    )
     if (request !== epoch) return
     items.value = after ? [...items.value, ...page.items] : page.items
     nextAfter.value = page.nextAfter
@@ -172,15 +190,27 @@ function clearPage() {
   error.value = ''
 }
 
-watch([() => userStore.authenticatedUserId, () => userStore.isAdmin, () => userStore.showMature], () => {
-  clearPage()
-  open.value = false
-  includeVisible.value = false
-}, { flush: 'sync' })
-watch(includeVisible, () => {
-  clearPage()
-  if (open.value) void load()
-}, { flush: 'sync' })
+watch(
+  [
+    () => userStore.authenticatedUserId,
+    () => userStore.isAdmin,
+    () => userStore.showMature,
+  ],
+  () => {
+    clearPage()
+    open.value = false
+    includeVisible.value = false
+  },
+  { flush: 'sync' },
+)
+watch(
+  includeVisible,
+  () => {
+    clearPage()
+    if (open.value) void load()
+  },
+  { flush: 'sync' },
+)
 
 function toggle() {
   open.value = !open.value

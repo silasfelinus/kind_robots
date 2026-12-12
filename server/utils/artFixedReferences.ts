@@ -1,6 +1,10 @@
 import prisma from './prisma'
 import { GrantSubject } from '~/prisma/generated/prisma/client'
-import { viewerShowsMature, visibilityWhere, type MaturityUser } from './contentAccess'
+import {
+  viewerShowsMature,
+  visibilityWhere,
+  type MaturityUser,
+} from './contentAccess'
 import type {
   ArtRandomObjectType,
   FixedArtReferencePage,
@@ -21,16 +25,28 @@ export type ArtObjectReferenceViewer = {
 
 /** One visibility predicate for typed fixed tokens, random pools and gallery.
  * Generation must not use the gallery's own-mature-row cover exception. */
-export async function artObjectReferenceWhere(type: ArtRandomObjectType, viewer: ArtObjectReferenceViewer) {
-  const visibility = await visibilityWhere(viewer.user, {
-    isPublic: true,
-    isMature: true,
-    ...(['character', 'reward', 'dream'].includes(type) ? { packGated: true } : {}),
-    ...(type === 'project' ? { grantSubject: GrantSubject.PROJECT } : {}),
-  }, viewer.isAdmin ?? false, viewer.showMature)
+export async function artObjectReferenceWhere(
+  type: ArtRandomObjectType,
+  viewer: ArtObjectReferenceViewer,
+) {
+  const visibility = await visibilityWhere(
+    viewer.user,
+    {
+      isPublic: true,
+      isMature: true,
+      ...(['character', 'reward', 'dream'].includes(type)
+        ? { packGated: true }
+        : {}),
+      ...(type === 'project' ? { grantSubject: GrantSubject.PROJECT } : {}),
+    },
+    viewer.isAdmin ?? false,
+    viewer.showMature,
+  )
   return {
     ...visibility,
-    ...(viewerShowsMature(viewer.user, viewer.showMature) ? {} : { isMature: false }),
+    ...(viewerShowsMature(viewer.user, viewer.showMature)
+      ? {}
+      : { isMature: false }),
     isActive: true,
   }
 }
@@ -81,7 +97,9 @@ export async function listPublicFixedArtReferences(
 ): Promise<FixedArtReferencePage> {
   const args = {
     where: {
-      ...(viewer ? await artObjectReferenceWhere(type, viewer) : PUBLIC_FIXED_ART_REFERENCE_WHERE),
+      ...(viewer
+        ? await artObjectReferenceWhere(type, viewer)
+        : PUBLIC_FIXED_ART_REFERENCE_WHERE),
       id: { gt: after },
     },
     orderBy: { id: 'asc' } as const,
@@ -122,7 +140,10 @@ export async function listPublicFixedArtReferences(
         isPublic: row.isPublic === true,
         isMature: row.isMature === true,
         // Even a public thumbnail may reveal an otherwise restricted object.
-        imageUrl: row.isPublic === true && row.isMature === false ? publicImageUrl(row.ArtImage) : null,
+        imageUrl:
+          row.isPublic === true && row.isMature === false
+            ? publicImageUrl(row.ArtImage)
+            : null,
       }
     }),
     nextAfter: rows.length > PAGE_SIZE ? (page.at(-1)?.id ?? null) : null,

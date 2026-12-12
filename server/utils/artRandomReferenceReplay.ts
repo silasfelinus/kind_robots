@@ -21,9 +21,7 @@ import {
   MAX_RANDOM_BATCH,
   randomVariantVisibility,
 } from '~/utils/artRandomBatch'
-import type {
-  ArtGeneratorEngine,
-} from '~/utils/artGeneratorPresets'
+import type { ArtGeneratorEngine } from '~/utils/artGeneratorPresets'
 
 const ENGINES = ['krea2', 'flux2', 'flux', 'comfy', 'sdxl-img2img']
 const FAMILIES = [
@@ -112,13 +110,19 @@ export async function resolveArtRandomReferenceReplay(options: {
   })
   if (!user?.isActive) invalid()
   const checkpointFamily = await resolveRandomCheckpointFamily({
-    engine: options.engine, checkpoint: options.checkpoint,
-    user, isAdmin: options.isAdmin,
+    engine: options.engine,
+    checkpoint: options.checkpoint,
+    user,
+    isAdmin: options.isAdmin,
   })
   if (replay.checkpointFamily !== checkpointFamily) invalid()
   const { referenceMaxChars, facetBudget } = compactArtBatchReferenceBudget(
-    compactArtReferenceBudget(engine, randomCheckpointBudgetFamily(options.engine, checkpointFamily)),
-    occurrences, options.facetIds.length,
+    compactArtReferenceBudget(
+      engine,
+      randomCheckpointBudgetFamily(options.engine, checkpointFamily),
+    ),
+    occurrences,
+    options.facetIds.length,
   )
   if (occurrences && referenceMaxChars < 8) invalid()
   const showMature = viewerShowsMature(user, replay.showMature)

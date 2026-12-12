@@ -487,8 +487,12 @@ assert.deepEqual(
   { isPublic: false, isMature: false },
 )
 
-assert.ok(fixedCatalog.includes('export async function artObjectReferenceWhere'))
-assert.ok(fixedCatalog.includes('viewerShowsMature(viewer.user, viewer.showMature)'))
+assert.ok(
+  fixedCatalog.includes('export async function artObjectReferenceWhere'),
+)
+assert.ok(
+  fixedCatalog.includes('viewerShowsMature(viewer.user, viewer.showMature)'),
+)
 assert.ok(fixedRoute.includes("query.scope === 'visible'"))
 assert.ok(fixedRoute.includes("showMature: query.showMature === 'true'"))
 assert.ok(fixedPicker.includes('userStore.authenticatedUserId'))

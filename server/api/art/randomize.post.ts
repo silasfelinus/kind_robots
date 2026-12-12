@@ -29,9 +29,7 @@ import {
   randomCheckpointBudgetFamily,
 } from '~/utils/compactArtPrompt'
 import { normalizeArtFacetIds } from '~/server/utils/artFacetSelection'
-import type {
-  ArtGeneratorEngine,
-} from '~/utils/artGeneratorPresets'
+import type { ArtGeneratorEngine } from '~/utils/artGeneratorPresets'
 
 const ENGINES: ArtGeneratorEngine[] = [
   'krea2',
@@ -102,8 +100,10 @@ export default defineEventHandler(async (event) => {
       : null
 
     const checkpointFamily = await resolveRandomCheckpointFamily({
-      engine: requestedEngine, checkpoint: body?.checkpoint,
-      user: auth.user, isAdmin: auth.isAdmin ?? false,
+      engine: requestedEngine,
+      checkpoint: body?.checkpoint,
+      user: auth.user,
+      isAdmin: auth.isAdmin ?? false,
     })
 
     const loraStrength = Number(body?.loraStrength ?? 1)
@@ -113,7 +113,10 @@ export default defineEventHandler(async (event) => {
     const occurrences =
       basePrompt.match(/\{\{?\s*[a-zA-Z0-9_:-]+\s*\}\}?/g)?.length ?? 0
     const { referenceMaxChars, facetBudget } = compactArtBatchReferenceBudget(
-      compactArtReferenceBudget(engine, randomCheckpointBudgetFamily(requestedEngine, checkpointFamily)),
+      compactArtReferenceBudget(
+        engine,
+        randomCheckpointBudgetFamily(requestedEngine, checkpointFamily),
+      ),
       occurrences,
       normalizeArtFacetIds(body?.facetIds).length,
     )

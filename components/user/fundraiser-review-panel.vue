@@ -213,7 +213,7 @@ onMounted(async () => {
 
 async function decide(id: number, decision: FundraiserReviewDecision) {
   const res = await reviewStore.review(id, decision, notes[id] ?? '')
-  if (res?.success) delete notes[id]
+  if (res?.success) notes[id] = ''
 }
 
 function statusLabel(status: string) {

@@ -186,7 +186,16 @@ export type FundraiserInput = {
   platform: FundraiserPlatformKey
 }
 
-const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g
+/** Drops invisible control characters but keeps tabs and line breaks. */
+function stripControlCharacters(value: string) {
+  let out = ''
+  for (const char of value) {
+    const code = char.charCodeAt(0)
+    const control = code < 32 || code === 127
+    if (!control || char === '\t' || char === '\n' || char === '\r') out += char
+  }
+  return out
+}
 const LINK_IN_TEXT = /(https?:\/\/|www\.)\S+/i
 
 function cleanText(
@@ -199,7 +208,7 @@ function cleanText(
   if (typeof value !== 'string') {
     throw new FundraiserInputError(field, `${label} is required.`)
   }
-  let text = value.replace(CONTROL_CHARACTERS, '').replace(/\r\n?/g, '\n')
+  let text = stripControlCharacters(value).replace(/\r\n?/g, '\n')
   text = multiline
     ? text
         .split('\n')

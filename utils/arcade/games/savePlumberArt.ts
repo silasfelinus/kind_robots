@@ -11,6 +11,7 @@ import {
   LAMPLIGHT_FLUME,
   LAMPLIGHT_NODE_ID,
   LAMPLIGHT_UPPER,
+  PARADE_FLOATS,
   TILE,
   chapelCourse,
 } from './savePlumberLevels'
@@ -23,6 +24,7 @@ import {
   BLUEBELL_GEN2_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
+  PARADE_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
 
 const ROOT = '/images/arcade/save-the-plumber'
@@ -50,6 +52,23 @@ export const WINDFALL_ART = {
 
 export function windfallBackdropArt(code: string): string | null {
   return code === '3-windfall' ? WINDFALL_ART.storm : null
+}
+
+export const PARADE_ART = {
+  hull: PARADE_DELIVERY_CANDIDATES.paradeFloatHull.path,
+  bandstand: PARADE_DELIVERY_CANDIDATES.paradeBandstandHull.path,
+  balloon: PARADE_DELIVERY_CANDIDATES.paradeBalloonHull.path,
+  stilt: PARADE_DELIVERY_CANDIDATES.paradeStiltUpper.path,
+  interior: PARADE_DELIVERY_CANDIDATES.paradeInterior.path,
+} as const
+
+/** Art follows the authored float index; it never changes a collision deck. */
+export function paradeFloatHullArt(code: string, index: number): string | null {
+  if (code !== '4-1' || !Number.isInteger(index) || !PARADE_FLOATS.decks[index])
+    return null
+  if (index === PARADE_FLOATS.bandstand) return PARADE_ART.bandstand
+  if (index === PARADE_FLOATS.balloon?.float) return PARADE_ART.balloon
+  return PARADE_ART.hull
 }
 
 export const LAMPLIGHT_ART = {

@@ -9,6 +9,7 @@ import {
   FOREMAN_DELIVERY_CANDIDATES,
   LANTERN_ORCHARD_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
+  PARADE_DELIVERY_CANDIDATES,
   KELPGLASS_DELIVERY_ART,
   LIGHTHOUSE_DELIVERY_ART,
   MOONPOOL_DELIVERY_ART,
@@ -32,6 +33,8 @@ import {
   LIGHTHOUSE_ART,
   WINDFALL_ART,
   LAMPLIGHT_ART,
+  PARADE_ART,
+  paradeFloatHullArt,
   lamplightBackdropArt,
   lamplightGantrySpans,
   isLamplightCulvertCell,
@@ -870,6 +873,42 @@ for (const segment of [...LAMPLIGHT_FLUME.turning, ...LAMPLIGHT_FLUME.slalom]) {
     )
   }
 }
+
+assert.deepEqual(PARADE_DELIVERY_CANDIDATES, {
+  paradeFloatHull: { path: PARADE_ART.hull, job: 82858, image: 289113 },
+  paradeBandstandHull: {
+    path: PARADE_ART.bandstand,
+    job: 82859,
+    image: 289114,
+  },
+  paradeBalloonHull: { path: PARADE_ART.balloon, job: 82860, image: 289115 },
+  paradeStiltUpper: { path: PARADE_ART.stilt, job: 82861, image: 289116 },
+  paradeInterior: { path: PARADE_ART.interior, job: 82862, image: 289117 },
+})
+for (const [key, candidate] of Object.entries(PARADE_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+}
+assert.deepEqual(
+  [0, 1, 2, 3, 4].map((i) => paradeFloatHullArt('4-1', i)),
+  [
+    PARADE_ART.hull,
+    PARADE_ART.hull,
+    PARADE_ART.bandstand,
+    PARADE_ART.hull,
+    PARADE_ART.balloon,
+  ],
+)
+assert.equal(paradeFloatHullArt('4-2', 0), null)
+assert.equal(paradeFloatHullArt('4-1', -1), null)
+assert.equal(paradeFloatHullArt('4-1', 5), null)
+assert.equal(keyedSprite(PARADE_ART.stilt), null)
+assert.equal(keyedSprite(PARADE_ART.hull), null)
+assert.equal(stagePlate(PARADE_ART.interior), null)
 
 console.log(
   'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',

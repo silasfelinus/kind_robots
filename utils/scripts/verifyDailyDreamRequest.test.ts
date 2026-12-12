@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  dailyDreamSharedCard,
+  dailyDreamSharedWhere,
+} from '../dailyDreamShared'
+import {
   dailyDreamReferenceSlots,
   readDailyDreamStoredInput,
   storeDailyDreamRandomSelections,
@@ -208,3 +212,79 @@ assert.ok(!studio.includes('Daily Dream Studio'))
 assert.ok(studio.includes('draft.schedule.etaDay'))
 assert.ok(studio.includes('draft.schedule.providerState.replaceAll'))
 assert.match(studio, /watch\(\s*canCreate,/)
+
+const sharedRow = {
+  id: 42,
+  status: 'QUEUED',
+  isPublic: true,
+  isMature: false,
+  submittedAt: new Date('2026-12-12T07:00:00Z'),
+  input: { sharedDirection: 'private direction' },
+  leaseToken: 'private lease',
+  Outputs: [
+    { kind: 'Character', status: 'PENDING', selectionComment: 'private' },
+  ],
+}
+assert.deepEqual(dailyDreamSharedCard(sharedRow, false), {
+  id: 42,
+  status: 'QUEUED',
+  isMature: false,
+  submittedAt: '2026-12-12T07:00:00.000Z',
+  outputs: [{ kind: 'Character', status: 'PENDING' }],
+})
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, isPublic: false }, true),
+  null,
+)
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, isMature: true }, false),
+  null,
+)
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, status: 'DRAFT' }, true),
+  null,
+)
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, status: 'CANCELLED' }, true),
+  null,
+)
+assert.equal(
+  dailyDreamSharedCard({ ...sharedRow, submittedAt: null }, true),
+  null,
+)
+assert.ok(dailyDreamSharedCard({ ...sharedRow, isMature: true }, true))
+assert.deepEqual(dailyDreamSharedWhere(false), {
+  isPublic: true,
+  submittedAt: { not: null },
+  status: {
+    in: [
+      'QUEUED',
+      'PITCHING',
+      'AWAITING_SELECTION',
+      'QUEUED_FOR_CREATION',
+      'MATERIALIZING',
+      'RENDERING',
+      'DELIVERED',
+      'FAILED',
+    ],
+  },
+  User: { isActive: true },
+  isMature: false,
+})
+assert.ok(!('isMature' in dailyDreamSharedWhere(true)))
+const sharedRoute = readFileSync(
+  'server/api/daily-dream-studio/requests/shared.get.ts',
+  'utf8',
+)
+assert.ok(sharedRoute.includes('requireDailyDreamMember(event)'))
+assert.ok(sharedRoute.includes('viewerShowsMature(auth.user)'))
+assert.ok(sharedRoute.includes('private, no-store'))
+assert.ok(sharedRoute.includes('dailyDreamSharedWhere(showMature)'))
+assert.ok(!sharedRoute.includes('include:'))
+assert.ok(studio.includes('<daily-dream-shared-workshop'))
+const workshop = readFileSync(
+  'components/dreams/daily-dream-shared-workshop.vue',
+  'utf8',
+)
+assert.ok(workshop.includes('epoch !== requestEpoch'))
+assert.ok(workshop.includes("flush: 'sync'"))

@@ -152,3 +152,13 @@ assert.match(page, /:key="clipRoot"/)
 assert.match(page, /@playing="playingClip = clipRoot"/)
 assert.match(page, /'opacity-0': playingClip !== clipRoot/)
 assert.match(page, /@error="playingClip = null"/)
+assert.match(
+  page,
+  /'plumber-motion--title': clipRoot === PLUMBER_TITLE_PERFORMANCE/,
+  'title motion is flagged for its own crop',
+)
+assert.match(
+  page,
+  /@media \(max-height: 520px\) and \(orientation: landscape\) \{\s*\/\*[^*]*\*\/\s*\.plumber-motion--title \.plumber-motion-image,\s*\.plumber-motion--title \.plumber-motion-video \{\s*object-position: center 12%;/,
+  'short landscape title crop keeps Pip in frame',
+)

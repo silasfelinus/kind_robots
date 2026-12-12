@@ -1426,6 +1426,11 @@ export type DailyDreamPitch = Prisma.DailyDreamPitchModel
  */
 export type SerendipityCommand = Prisma.SerendipityCommandModel
 /**
+ * Model DailyDreamArtSet
+ * Frozen owner-scoped plan, not a second render queue. ArtJob owns execution.
+ */
+export type DailyDreamArtSet = Prisma.DailyDreamArtSetModel
+/**
  * Model SiteStatDaily
  * 
  */

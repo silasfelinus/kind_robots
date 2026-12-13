@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex h-full min-h-0 flex-col gap-2"
+    class="@container flex h-full min-h-0 flex-col gap-2"
     data-testid="daily-dream-studio"
   >
     <header-page-bar>
@@ -36,7 +36,7 @@
 
     <div
       v-if="view === 'create' && canCreate"
-      class="grid min-h-0 flex-1 gap-2 lg:grid-cols-[minmax(0,1fr)_19rem]"
+      class="kr-panes @5xl:grid-cols-[minmax(0,1fr)_19rem]"
     >
       <section
         class="relative isolate flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/25 bg-neutral text-neutral-content"
@@ -86,7 +86,7 @@
           </div>
         </div>
 
-        <div class="kr-scroll max-h-full min-h-0 flex-1 px-3 pb-3 sm:px-4">
+        <div class="kr-pane-scroll max-h-full min-h-0 flex-1 px-3 pb-3 sm:px-4">
           <div
             class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-3"
           >
@@ -144,9 +144,10 @@
                   :fallback="heroFailed ? undefined : heroArt"
                   compact
                 />
-                <span
-                  class="absolute inset-0 flex items-center pl-3 drop-shadow"
-                  >+ {{ kind }}</span
+                <span class="absolute inset-0 flex items-center pl-2"
+                  ><span class="rounded-full bg-neutral/80 px-2 py-0.5"
+                    >+ {{ kind }}</span
+                  ></span
                 >
               </button>
             </div>
@@ -238,7 +239,7 @@
             <span class="text-xs opacity-75">{{ planSummary }}</span>
             <button
               type="button"
-              class="btn btn-ghost btn-sm text-neutral-content lg:hidden"
+              class="btn btn-ghost btn-sm text-neutral-content @5xl:hidden"
               @click="queueOpen = true"
             >
               My dreams
@@ -293,7 +294,7 @@
                   {{ output.kind }}
                 </h3>
               </div>
-              <div class="kr-scroll min-h-0 flex-1 space-y-3 p-4">
+              <div class="kr-pane-scroll min-h-0 flex-1 space-y-3 p-4">
                 <textarea
                   v-model="output.direction"
                   maxlength="2000"
@@ -351,9 +352,9 @@
       </section>
 
       <aside
-        class="min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-xl lg:static lg:flex lg:shadow-none"
+        class="min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-xl @5xl:static @5xl:flex @5xl:shadow-none"
         :class="
-          queueOpen ? 'fixed inset-x-2 bottom-2 top-20 z-40 flex' : 'hidden'
+          queueOpen ? 'fixed inset-x-2 bottom-2 top-32 z-40 flex' : 'hidden'
         "
         data-testid="dream-studio-queue"
       >
@@ -381,14 +382,14 @@
           </button>
           <button
             type="button"
-            class="btn btn-ghost btn-xs btn-circle lg:hidden"
+            class="btn btn-ghost btn-xs btn-circle @5xl:hidden"
             aria-label="Close"
             @click="queueOpen = false"
           >
             <Icon name="kind-icon:x" class="size-4" />
           </button>
         </header>
-        <div class="kr-scroll min-h-0 flex-1 space-y-2 p-2">
+        <div class="kr-pane-scroll min-h-0 flex-1 space-y-2 p-2">
           <p
             v-if="!busy && !drafts.length"
             class="p-4 text-center text-sm opacity-60"
@@ -585,7 +586,7 @@
           <Icon name="kind-icon:refresh-cw" class="size-4" />
         </button>
       </div>
-      <div class="kr-scroll min-h-0 flex-1 p-3">
+      <div class="kr-pane-scroll min-h-0 flex-1 p-3">
         <daily-dream-pitch-review
           v-if="pitchScope === 'mine'"
           :requests="drafts"
@@ -605,14 +606,14 @@
 
     <section
       v-else-if="view === 'art-sets' && canCreate"
-      class="kr-scroll min-h-0 flex-1 rounded-2xl border border-base-300 bg-base-100 p-3"
+      class="kr-pane-scroll min-h-0 flex-1 rounded-2xl border border-base-300 bg-base-100 p-3"
     >
       <dream-art-set-console :key="viewerKey" />
     </section>
 
     <section
       v-else
-      class="kr-scroll min-h-0 flex-1 space-y-4 rounded-2xl border border-base-300 bg-base-100 p-3"
+      class="kr-pane-scroll min-h-0 flex-1 space-y-4 rounded-2xl border border-base-300 bg-base-100 p-3"
     >
       <dream-studio-creation-digest v-if="canCreate" :key="viewerKey" />
       <daily-digest-browser />

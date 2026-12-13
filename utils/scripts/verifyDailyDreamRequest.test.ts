@@ -437,7 +437,8 @@ assert.ok(
 )
 assert.ok(composerMedia.includes('updatedAt: image.updatedAt'))
 assert.ok(studio.includes('data-testid="dream-studio-compose-actions"'))
-assert.ok(studio.includes('kr-scroll max-h-full min-h-0 flex-1'))
+assert.ok(studio.includes('kr-pane-scroll max-h-full min-h-0 flex-1'))
+assert.ok(studio.includes('kr-panes'))
 const contentHost = readFileSync('pages/[...slug].vue', 'utf8')
 assert.match(
   contentHost,

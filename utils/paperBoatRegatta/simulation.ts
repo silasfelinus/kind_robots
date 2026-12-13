@@ -214,7 +214,9 @@ export function currentAt(lane: StreamLane, position: number): CurrentKind {
   const segment = lane.segments.find(
     (entry) => position >= entry.from && position < entry.to,
   )
-  return (segment ?? lane.segments[lane.segments.length - 1]).current
+  const fallback = segment ?? lane.segments[lane.segments.length - 1]
+  if (!fallback) throw new Error(`Lane ${lane.id} has no segments`)
+  return fallback.current
 }
 
 export function stepVelocity(

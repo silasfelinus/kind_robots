@@ -101,15 +101,15 @@ assert.deepEqual(stepVelocity(steady, 'eddy', 0), {
 })
 
 for (const lane of WILLOW_RUN.lanes) {
-  assert.equal(lane.segments[0].from, 0, `${lane.id} starts at the dock`)
+  assert.equal(lane.segments[0]!.from, 0, `${lane.id} starts at the dock`)
   assert.equal(
-    lane.segments[lane.segments.length - 1].to,
+    lane.segments[lane.segments.length - 1]!.to,
     WILLOW_RUN.length,
     `${lane.id} reaches the finish`,
   )
   lane.segments.forEach((segment, index) => {
     assert.ok(segment.to > segment.from)
-    if (index > 0) assert.equal(segment.from, lane.segments[index - 1].to)
+    if (index > 0) assert.equal(segment.from, lane.segments[index - 1]!.to)
   })
 }
 assert.deepEqual(
@@ -123,7 +123,7 @@ assert.throws(() => laneFor(WILLOW_RUN, 'rapids' as LaneId))
 
 assert.equal(RIVALS.length, 2, 'two scripted rivals')
 assert.ok(RIVALS.every((rival) => isValidBuild(rival.build)))
-assert.notEqual(RIVALS[0].lane, RIVALS[1].lane, 'rivals use different lanes')
+assert.notEqual(RIVALS[0]!.lane, RIVALS[1]!.lane, 'rivals use different lanes')
 
 const sample: { build: BoatBuild; lane: LaneId } = {
   build: { sail: 'ribbon', hull: 'canoe', cargo: 'acorn' },
@@ -156,8 +156,8 @@ for (const result of [first]) {
       (r) => r.boatId === placement.boatId && r.finished,
     )
     assert.equal(finish.length, 1, `${placement.name} finishes once`)
-    assert.equal(finish[0].tick, placement.finishTick)
-    assert.equal(finish[0].position, WILLOW_RUN.length)
+    assert.equal(finish[0]!.tick, placement.finishTick)
+    assert.equal(finish[0]!.position, WILLOW_RUN.length)
   }
   const mid = positionsAt(result, 5)
   assert.deepEqual(
@@ -175,7 +175,7 @@ for (const build of allBuilds()) {
     const result = runRace({ build, lane })
     assert.ok(result.ticks < MAX_TICKS, `${label(build, lane)} finishes`)
     assert.ok(result.placements.every((p) => p.finishTick < MAX_TICKS))
-    assert.equal(result.ribbon, result.placements[0].boatId === PLAYER_ID)
+    assert.equal(result.ribbon, result.placements[0]!.boatId === PLAYER_ID)
     if (result.ribbon) winners.push(label(build, lane))
   }
 }

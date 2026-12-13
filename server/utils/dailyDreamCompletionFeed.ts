@@ -1,4 +1,5 @@
 import prisma from './prisma'
+import type { Prisma } from '~/prisma/generated/prisma/client'
 import type { DailyDreamMemberAuth } from './dailyDreamRequests'
 import { dailyDreamDraftWhere } from './dailyDreamRequests'
 import { getEntityArtRecord } from './entityArt'
@@ -22,13 +23,18 @@ export async function readDailyDreamCompletionFeed(
   day: string,
   before: number,
 ) {
+  return readScopedCatalogCompletions(dailyDreamDraftWhere(auth), day, before)
+}
+
+/** Shared by the feed and exact owner thumbnail route. */
+export async function readScopedCatalogCompletions(scope: { userId: number; isMature?: boolean }, day: string, before: number, onlyId?: number) {
   const range = studioCompletionDayRange(day)
   const rows = await prisma.dailyDreamOutput.findMany({
     where: {
       status: 'DELIVERED',
       updatedAt: { gte: range.start, lt: range.end },
-      Request: { is: dailyDreamDraftWhere(auth) },
-      ...(before ? { id: { lt: before } } : {}),
+      Request: { is: scope },
+      ...(onlyId ? { id: onlyId } : before ? { id: { lt: before } } : {}),
     },
     orderBy: { id: 'desc' },
     take: 26,
@@ -51,7 +57,7 @@ export async function readDailyDreamCompletionFeed(
   )
   const jobs = await prisma.artJob.findMany({
     where: {
-      userId: auth.user.id,
+      userId: scope.userId,
       projectSlug: 'daily-dream-studio',
       attemptFingerprint: { in: fingerprints },
       status: 'DONE',
@@ -76,7 +82,7 @@ export async function readDailyDreamCompletionFeed(
       id: {
         in: jobs.flatMap((job) => (job.artImageId ? [job.artImageId] : [])),
       },
-      userId: auth.user.id,
+      userId: scope.userId,
     },
     select: {
       id: true,

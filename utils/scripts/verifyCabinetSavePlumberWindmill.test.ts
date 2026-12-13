@@ -35,7 +35,11 @@ import {
 } from '../arcade/games/savePlumberPreview'
 import { PLUMBER_ACTION_CUES } from '../arcade/games/savePlumberMusic'
 import { readPlumberFile } from '../arcade/games/savePlumberSave'
-import { emptyInput, type ArcadeButton } from '../arcade/types'
+import {
+  emptyInput,
+  type ArcadeButton,
+  type ArcadeSoundLike,
+} from '../arcade/types'
 import { feetRow, frame } from './savePlumberCanopiesRoute'
 
 const def = WINDMILL_PLATFORM
@@ -122,8 +126,7 @@ assert.equal(def.wildwater?.tailwind, true)
 
 type Step = (held?: ArcadeButton[], pressed?: ArcadeButton[]) => void
 type Sounds = string[]
-type Notes =
-  (typeof PLUMBER_ACTION_CUES)[keyof typeof PLUMBER_ACTION_CUES]['notes']
+type Notes = Parameters<NonNullable<ArcadeSoundLike['playNotes']>>[0]
 
 function freshRun(sounds: Sounds = [], notes?: Notes[]) {
   const run = new PlumberRun(
@@ -707,9 +710,9 @@ function sailToTop(run: PlumberRun, go: Step) {
 
   /** The race stair from the tap to the top step. */
   const climb = (run: PlumberRun, go: Step) => {
-    for (let k = 0; k < 4; k++)
+    for (const [k, step] of steps.slice(0, 4).entries())
       assert.ok(
-        glideTo(run, go, steps[k].from + 1.5, steps[k].row),
+        glideTo(run, go, step.from + 1.5, step.row),
         `race step ${k + 1}`,
       )
     walk(run, go, steps[3].from + 0.5)

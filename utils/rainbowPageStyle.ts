@@ -1,14 +1,23 @@
 // Rainbow Butterflies personal homepage styles.
 //
-// A member asks for a new look ("goth is up") by leaving a note. A Conductor
-// agent turns the note into a RainbowPageTheme. The theme is the ONLY thing an
-// agent can produce, and it is a closed vocabulary: hex colours, enum keys and
-// two short plain-text labels. There is no CSS, HTML, URL, font file or script
-// anywhere in it, so a hijacked agent or a hostile note can at worst pick an
-// ugly palette for the one page the request belongs to. Rainbow renders the
-// theme by mapping the enums to its own fixed CSS, and re-validates first.
+// A family member or admin asks for a new look ("goth is up") by leaving a
+// note. A Conductor agent picks the note up and designs the page from scratch:
+// its own stylesheet, its own vector art, studio renders it orders, and a few
+// short text sections. Nothing on the site reads or interprets the note, and
+// no model is called from the site.
+//
+// Everything the agent sends passes the checks in this file, and Rainbow runs
+// the same checks again before it renders:
+// - the stylesheet is parsed and rebuilt rule by rule, every selector is
+//   prefixed with the page's own wrapper, and nothing can load from outside
+//   (no @import, no fonts, no url() except the page's own named assets);
+// - vector art is plain SVG with no scripts, event handlers or outside links,
+//   and Rainbow only ever shows it as an image, where browsers run no script;
+// - text is plain words with no links or code.
+// The page wrapper clips and contains its own paint, so even a fixed overlay
+// stays inside that one page.
 
-export const RAINBOW_PAGE_THEME_VERSION = 1
+export const RAINBOW_PAGE_THEME_VERSION = 2
 
 export const RAINBOW_PAGE_FONTS = [
   'system',
@@ -63,8 +72,7 @@ export type RainbowPagePaletteKey = (typeof RAINBOW_PAGE_PALETTE_KEYS)[number]
 export type RainbowPagePalette = Record<RainbowPagePaletteKey, string>
 
 export type RainbowPageTheme = {
-  version: 1
-  preset: string | null
+  version: 2
   palette: RainbowPagePalette
   gradient: { from: string; to: string; angle: number } | null
   font: RainbowPageFont
@@ -75,21 +83,35 @@ export type RainbowPageTheme = {
   effect: RainbowPageEffect
   tagline: string | null
   mood: string | null
+  /** The agent's own stylesheet, unscoped. Rainbow scopes it to the page. */
+  css: string | null
+  /** Named art the stylesheet (url(asset:name)) and sections can use. */
+  assets: Record<string, RainbowPageAsset>
+  sections: RainbowPageSection[]
 }
 
 export const RAINBOW_PAGE_LIMITS = {
-  noteMaxLength: 600,
+  noteMaxLength: 2000,
   noteMinLength: 3,
   taglineMaxLength: 90,
   moodMaxLength: 32,
-  bannerPromptMaxLength: 600,
+  artPromptMaxLength: 600,
   agentSummaryMaxLength: 400,
   rejectReasonMaxLength: 300,
+  cssMaxLength: 16000,
+  cssMaxRules: 300,
+  svgMaxLength: 24000,
+  assetsMax: 8,
+  artPerApply: 4,
+  sectionsMax: 6,
+  sectionHeadingMaxLength: 80,
+  sectionTextMaxLength: 600,
+  themeMaxBytes: 160000,
   openRequestsPerUser: 1,
   requestsPerUserPerDay: 3,
-  bannersPerDay: 40,
+  artPerDay: 40,
   historyKept: 10,
-  leaseMinutes: 30,
+  leaseMinutes: 90,
   maxAttempts: 3,
 } as const
 
@@ -264,6 +286,464 @@ function pickHex(value: unknown, label: string, errors: string[]): string {
   return '#000000'
 }
 
+// ---------------------------------------------------------------------------
+// Stylesheet
+// ---------------------------------------------------------------------------
+
+const NAME = /^[a-z][a-z0-9-]{0,23}$/
+const KEYFRAMES_NAME = /^kp-[a-z0-9-]{1,40}$/
+const PROPERTY = /^(?:--[a-z0-9-]{1,40}|-?[a-z][a-z0-9-]{0,40})$/
+const BANNED_CSS: Array<[RegExp, string]> = [
+  [
+    /@(?!media\b|supports\b|container\b|keyframes\b|-webkit-keyframes\b)/i,
+    'Only @media, @supports, @container and @keyframes are allowed.',
+  ],
+  [/expression\s*\(/i, 'expression() is not allowed.'],
+  [/(?:java|vb)script\s*:/i, 'Script links are not allowed.'],
+  [/\bbehavior\s*:|-moz-binding/i, 'Behaviours and bindings are not allowed.'],
+  [
+    /\b(?:image-set|src|element|paint|env|cross-fade)\s*\(/i,
+    'Only url(asset:name) can point at an image.',
+  ],
+  [
+    /(?:^|[^-\w])(?:html|body|:root|:host|::?backdrop)(?![-\w])/i,
+    'Style only this page, not html, body or :root.',
+  ],
+]
+
+export type RainbowCssResult =
+  { ok: true; css: string; assets: string[] } | { ok: false; errors: string[] }
+
+type CssCursor = { text: string; pos: number }
+
+/** Read up to (not including) one of `stops` at nesting depth 0, honouring strings and brackets. */
+function readUntil(cursor: CssCursor, stops: string): string {
+  let depth = 0
+  let quote: string | null = null
+  const start = cursor.pos
+  while (cursor.pos < cursor.text.length) {
+    const ch = cursor.text[cursor.pos] as string
+    if (quote) {
+      if (ch === quote) quote = null
+      else if (ch === '\n' || ch === '{' || ch === '}' || ch === ';') {
+        throw new Error(
+          'Strings must be on one line with no braces or semicolons.',
+        )
+      }
+    } else if (ch === '"' || ch === "'") quote = ch
+    else if (ch === '(' || ch === '[') depth += 1
+    else if (ch === ')' || ch === ']') {
+      depth -= 1
+      if (depth < 0) throw new Error('Unbalanced brackets.')
+    } else if (depth === 0 && stops.includes(ch)) break
+    cursor.pos += 1
+  }
+  if (quote) throw new Error('Unclosed string.')
+  if (depth !== 0) throw new Error('Unbalanced brackets.')
+  return cursor.text.slice(start, cursor.pos)
+}
+
+function splitTopLevel(text: string, separator: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let quote: string | null = null
+  let start = 0
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i] as string
+    if (quote) {
+      if (ch === quote) quote = null
+    } else if (ch === '"' || ch === "'") quote = ch
+    else if (ch === '(' || ch === '[') depth += 1
+    else if (ch === ')' || ch === ']') depth -= 1
+    else if (depth === 0 && ch === separator) {
+      parts.push(text.slice(start, i))
+      start = i + 1
+    }
+  }
+  parts.push(text.slice(start))
+  return parts
+}
+
+const URL_REF = /url\(\s*(['"]?)([^'")]*)\1\s*\)/gi
+
+function checkDeclarations(body: string, assets: Set<string>): string {
+  const out: string[] = []
+  for (const part of splitTopLevel(body, ';')) {
+    const declaration = part.trim()
+    if (!declaration) continue
+    const colon = declaration.indexOf(':')
+    if (colon <= 0)
+      throw new Error(`Not a declaration: ${declaration.slice(0, 40)}`)
+    const property = declaration.slice(0, colon).trim().toLowerCase()
+    let value = declaration.slice(colon + 1).trim()
+    if (!PROPERTY.test(property))
+      throw new Error(`Unknown property name: ${property.slice(0, 40)}`)
+    if (!value) throw new Error(`${property} has no value.`)
+    const urls = value.match(/url\s*\(/gi)?.length ?? 0
+    let matched = 0
+    value = value.replace(URL_REF, (_whole, _q, ref: string) => {
+      const name = ref.trim().replace(/^asset:/i, '')
+      if (!/^asset:/i.test(ref.trim()) || !NAME.test(name)) {
+        throw new Error(
+          'url() may only name one of the page’s own assets, as url(asset:name).',
+        )
+      }
+      matched += 1
+      assets.add(name)
+      return `url(asset:${name})`
+    })
+    if (urls !== matched)
+      throw new Error(
+        'url() may only name one of the page’s own assets, as url(asset:name).',
+      )
+    out.push(`${property}: ${value.replace(/\s+/g, ' ')}`)
+  }
+  return out.join('; ')
+}
+
+function scopeSelectors(prelude: string, scope: string | null): string {
+  const selectors = splitTopLevel(prelude, ',').map((item) =>
+    item.trim().replace(/\s+/g, ' '),
+  )
+  if (!selectors.length || selectors.some((item) => !item))
+    throw new Error('Empty selector.')
+  return selectors
+    .map((selector) => {
+      if (selector.includes('&')) throw new Error('Nesting (&) is not allowed.')
+      if (!scope) return selector
+      if (selector === ':scope') return scope
+      if (selector.startsWith(':scope')) return `${scope}${selector.slice(6)}`
+      return `${scope} ${selector}`
+    })
+    .join(', ')
+}
+
+function parseBlockList(
+  cursor: CssCursor,
+  scope: string | null,
+  assets: Set<string>,
+  depth: number,
+  counter: { rules: number },
+): string {
+  const out: string[] = []
+  for (;;) {
+    const prelude = readUntil(cursor, '{}').trim()
+    const ch = cursor.text[cursor.pos]
+    if (ch === undefined) {
+      if (prelude) throw new Error('A rule is missing its { } block.')
+      if (depth > 0) throw new Error('Unbalanced braces.')
+      break
+    }
+    if (ch === '}') {
+      if (prelude) throw new Error('A rule is missing its { } block.')
+      if (depth === 0) throw new Error('Unbalanced braces.')
+      break
+    }
+    if (!prelude) throw new Error('A { } block is missing its selector.')
+    if (prelude.includes(';')) throw new Error('Stray semicolon before a rule.')
+    cursor.pos += 1 // past '{'
+    counter.rules += 1
+    if (counter.rules > RAINBOW_PAGE_LIMITS.cssMaxRules) {
+      throw new Error(
+        `Keep the stylesheet to ${RAINBOW_PAGE_LIMITS.cssMaxRules} rules.`,
+      )
+    }
+    if (prelude.startsWith('@')) {
+      const match =
+        /^@(-webkit-keyframes|keyframes|media|supports|container)\b\s*(.*)$/is.exec(
+          prelude,
+        )
+      if (!match)
+        throw new Error(
+          'Only @media, @supports, @container and @keyframes are allowed.',
+        )
+      const kind = (match[1] as string).toLowerCase()
+      const rest = (match[2] as string).trim().replace(/\s+/g, ' ')
+      if (kind.endsWith('keyframes')) {
+        if (!KEYFRAMES_NAME.test(rest))
+          throw new Error(
+            'Keyframes names must start with kp- (for example kp-drift).',
+          )
+        const frames: string[] = []
+        for (;;) {
+          const framePrelude = readUntil(cursor, '{}').trim()
+          const next = cursor.text[cursor.pos]
+          if (next === '}') {
+            if (framePrelude)
+              throw new Error('A keyframe is missing its { } block.')
+            break
+          }
+          if (next === undefined) throw new Error('Unbalanced braces.')
+          if (
+            !/^(?:from|to|\d{1,3}(?:\.\d+)?%)(?:\s*,\s*(?:from|to|\d{1,3}(?:\.\d+)?%))*$/i.test(
+              framePrelude,
+            )
+          ) {
+            throw new Error('Keyframe steps must be from, to or percentages.')
+          }
+          cursor.pos += 1
+          const body = readUntil(cursor, '{}')
+          if (cursor.text[cursor.pos] !== '}')
+            throw new Error('Keyframe steps cannot nest.')
+          cursor.pos += 1
+          frames.push(
+            `${framePrelude.replace(/\s+/g, ' ')} { ${checkDeclarations(body, assets)} }`,
+          )
+        }
+        cursor.pos += 1
+        out.push(`@keyframes ${rest} { ${frames.join(' ')} }`)
+        continue
+      }
+      if (depth >= 2)
+        throw new Error(
+          'Nest @media, @supports and @container at most two deep.',
+        )
+      if (!rest || /[{};]/.test(rest))
+        throw new Error(`@${kind} needs a condition.`)
+      const inner = parseBlockList(cursor, scope, assets, depth + 1, counter)
+      cursor.pos += 1 // past '}'
+      out.push(`@${kind} ${rest} { ${inner} }`)
+      continue
+    }
+    const selectors = scopeSelectors(prelude, scope)
+    const body = readUntil(cursor, '{}')
+    if (cursor.text[cursor.pos] !== '}')
+      throw new Error('Rules cannot nest; use separate selectors.')
+    cursor.pos += 1
+    out.push(`${selectors} { ${checkDeclarations(body, assets)} }`)
+  }
+  return out.join('\n')
+}
+
+/**
+ * Parse and rebuild an agent's stylesheet. With `scope`, every selector is
+ * prefixed with it (Rainbow passes the page wrapper's class). Asset references
+ * stay as url(asset:name) for the renderer to swap for real image addresses.
+ */
+export function checkRainbowPageCss(
+  raw: unknown,
+  scope: string | null = null,
+): RainbowCssResult {
+  if (raw === undefined || raw === null || raw === '')
+    return { ok: true, css: '', assets: [] }
+  if (typeof raw !== 'string')
+    return { ok: false, errors: ['css must be text.'] }
+  if (raw.length > RAINBOW_PAGE_LIMITS.cssMaxLength) {
+    return {
+      ok: false,
+      errors: [
+        `Keep css under ${RAINBOW_PAGE_LIMITS.cssMaxLength} characters.`,
+      ],
+    }
+  }
+  if (hasControlChars(raw))
+    return { ok: false, errors: ['css has hidden characters.'] }
+  const unclosed = raw.split('/*').length - 1 !== raw.split('*/').length - 1
+  if (unclosed) return { ok: false, errors: ['css has an unclosed comment.'] }
+  const text = raw.normalize('NFC').replace(/\/\*[\s\S]*?\*\//g, ' ')
+  if (/[<\\]/.test(text))
+    return { ok: false, errors: ['css cannot contain < or backslashes.'] }
+  const errors = BANNED_CSS.filter(([pattern]) => pattern.test(text)).map(
+    ([, message]) => message,
+  )
+  if (errors.length) return { ok: false, errors }
+  const assets = new Set<string>()
+  try {
+    const css = parseBlockList({ text, pos: 0 }, scope, assets, 0, { rules: 0 })
+    return { ok: true, css, assets: [...assets].sort() }
+  } catch (error) {
+    return { ok: false, errors: [`css: ${(error as Error).message}`] }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Assets and sections
+// ---------------------------------------------------------------------------
+
+const SVG_BANNED: Array<[RegExp, string]> = [
+  [
+    /<\s*(?:script|foreignobject|iframe|object|embed|audio|video|image|a|feimage|handler|listener)\b/i,
+    'tag that can run code or load from outside',
+  ],
+  [/\son[a-z]+\s*=/i, 'event handler attribute'],
+  [/(?:java|vb)script\s*:|data\s*:/i, 'script or data link'],
+  [/<!|<\?/i, 'doctype, entity or processing instruction'],
+  [/@import|url\s*\(\s*(?!['"]?#)/i, 'outside url()'],
+  [/\b(?:xlink:)?href\s*=\s*(['"])(?!#)/i, 'outside link'],
+  [/&#|&(?!(?:amp|lt|gt|quot|apos);)[a-z]+;/i, 'character reference'],
+]
+
+export function checkRainbowPageSvg(
+  raw: unknown,
+  label: string,
+): { svg: string | null; error: string | null } {
+  if (typeof raw !== 'string')
+    return { svg: null, error: `${label} must be SVG text.` }
+  const svg = raw.normalize('NFC').trim()
+  if (svg.length > RAINBOW_PAGE_LIMITS.svgMaxLength) {
+    return {
+      svg: null,
+      error: `${label} must be under ${RAINBOW_PAGE_LIMITS.svgMaxLength} characters.`,
+    }
+  }
+  if (hasControlChars(svg))
+    return { svg: null, error: `${label} has hidden characters.` }
+  if (!/^<svg[\s>]/i.test(svg) || !/<\/svg>$/i.test(svg)) {
+    return {
+      svg: null,
+      error: `${label} must start with <svg and end with </svg>.`,
+    }
+  }
+  if (!/\sxmlns\s*=\s*(['"])http:\/\/www\.w3\.org\/2000\/svg\1/.test(svg)) {
+    return {
+      svg: null,
+      error: `${label} needs xmlns="http://www.w3.org/2000/svg".`,
+    }
+  }
+  const withoutNamespace = svg.replace(
+    /\sxmlns(?::[a-z]+)?\s*=\s*(['"])[^'"]*\1/gi,
+    ' ',
+  )
+  for (const [pattern, what] of SVG_BANNED) {
+    if (pattern.test(withoutNamespace))
+      return {
+        svg: null,
+        error: `${label} has something not allowed: ${what}.`,
+      }
+  }
+  if (/https?:/i.test(withoutNamespace))
+    return { svg: null, error: `${label} has an outside link.` }
+  return { svg, error: null }
+}
+
+export type RainbowPageAsset =
+  | { kind: 'svg'; svg: string }
+  | {
+      kind: 'art'
+      artJobId: number
+      prompt: string
+      width: number
+      height: number
+    }
+  | { kind: 'image'; artImageId: number }
+
+export type RainbowPageSection = {
+  key: string
+  heading: string | null
+  text: string | null
+  asset: string | null
+}
+
+function checkAsset(
+  name: string,
+  raw: unknown,
+  errors: string[],
+): RainbowPageAsset | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    errors.push(`assets.${name} must be an object.`)
+    return null
+  }
+  const input = raw as Record<string, unknown>
+  const allowed: Record<string, string[]> = {
+    svg: ['kind', 'svg'],
+    art: ['kind', 'artJobId', 'prompt', 'width', 'height'],
+    image: ['kind', 'artImageId'],
+  }
+  const kind = typeof input.kind === 'string' ? input.kind : ''
+  const keys = allowed[kind]
+  if (!keys) {
+    errors.push(`assets.${name}.kind must be svg, art or image.`)
+    return null
+  }
+  for (const key of Object.keys(input)) {
+    if (!keys.includes(key)) errors.push(`Unknown field assets.${name}.${key}.`)
+  }
+  if (kind === 'svg') {
+    const result = checkRainbowPageSvg(input.svg, `assets.${name}.svg`)
+    if (result.error) errors.push(result.error)
+    return result.svg ? { kind: 'svg', svg: result.svg } : null
+  }
+  if (kind === 'image') {
+    const id = Number(input.artImageId)
+    if (!Number.isInteger(id) || id <= 0) {
+      errors.push(`assets.${name}.artImageId must be a positive number.`)
+      return null
+    }
+    return { kind: 'image', artImageId: id }
+  }
+  const artJobId = Number(input.artJobId)
+  const width = Number(input.width)
+  const height = Number(input.height)
+  const prompt = checkRainbowArtPrompt(input.prompt, `assets.${name}.prompt`)
+  if (prompt.error) errors.push(prompt.error)
+  if (!Number.isInteger(artJobId) || artJobId <= 0)
+    errors.push(`assets.${name}.artJobId must be a positive number.`)
+  if (!validArtSize(width) || !validArtSize(height))
+    errors.push(`assets.${name} size must be multiples of 64 from 512 to 1536.`)
+  if (!prompt.text) return null
+  return { kind: 'art', artJobId, prompt: prompt.text, width, height }
+}
+
+export function validArtSize(value: number): boolean {
+  return (
+    Number.isInteger(value) && value >= 512 && value <= 1536 && value % 64 === 0
+  )
+}
+
+function checkSections(raw: unknown, errors: string[]): RainbowPageSection[] {
+  if (raw === undefined || raw === null) return []
+  if (!Array.isArray(raw)) {
+    errors.push('sections must be a list.')
+    return []
+  }
+  if (raw.length > RAINBOW_PAGE_LIMITS.sectionsMax) {
+    errors.push(`Use at most ${RAINBOW_PAGE_LIMITS.sectionsMax} sections.`)
+  }
+  const seen = new Set<string>()
+  return raw.slice(0, RAINBOW_PAGE_LIMITS.sectionsMax).map((item, index) => {
+    const input = (
+      item && typeof item === 'object' && !Array.isArray(item) ? item : {}
+    ) as Record<string, unknown>
+    for (const key of Object.keys(input)) {
+      if (!['key', 'heading', 'text', 'asset'].includes(key))
+        errors.push(`Unknown field sections[${index}].${key}.`)
+    }
+    const key = typeof input.key === 'string' ? input.key : ''
+    if (!NAME.test(key))
+      errors.push(
+        `sections[${index}].key must be lowercase letters, numbers and dashes.`,
+      )
+    else if (seen.has(key))
+      errors.push(`sections[${index}].key repeats ${key}.`)
+    seen.add(key)
+    const heading = checkRainbowDisplayText(
+      input.heading,
+      `sections[${index}].heading`,
+      RAINBOW_PAGE_LIMITS.sectionHeadingMaxLength,
+    )
+    const text = checkRainbowDisplayText(
+      input.text,
+      `sections[${index}].text`,
+      RAINBOW_PAGE_LIMITS.sectionTextMaxLength,
+    )
+    if (heading.error) errors.push(heading.error)
+    if (text.error) errors.push(text.error)
+    let asset: string | null = null
+    if (input.asset !== undefined && input.asset !== null) {
+      if (typeof input.asset === 'string' && NAME.test(input.asset))
+        asset = input.asset
+      else errors.push(`sections[${index}].asset must be an asset name.`)
+    }
+    if (!heading.text && !text.text && !asset)
+      errors.push(`sections[${index}] needs a heading, text or asset.`)
+    return { key, heading: heading.text, text: text.text, asset }
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Theme
+// ---------------------------------------------------------------------------
+
 const THEME_KEYS = new Set([
   'version',
   'preset',
@@ -277,11 +757,16 @@ const THEME_KEYS = new Set([
   'effect',
   'tagline',
   'mood',
+  'css',
+  'assets',
+  'sections',
 ])
 
 /**
  * Validate a complete theme. Unknown keys are rejected rather than dropped so a
  * producer can never smuggle a field past one validator and into another.
+ * Version 1 themes (from before agents designed pages freely) still load; their
+ * old preset key is ignored.
  */
 export function validateRainbowPageTheme(raw: unknown): RainbowPageValidation {
   const errors: string[] = []
@@ -292,20 +777,14 @@ export function validateRainbowPageTheme(raw: unknown): RainbowPageValidation {
   for (const key of Object.keys(input)) {
     if (!THEME_KEYS.has(key)) errors.push(`Unknown theme field: ${key}.`)
   }
-  if (input.version !== RAINBOW_PAGE_THEME_VERSION) {
+  if (input.version !== 1 && input.version !== RAINBOW_PAGE_THEME_VERSION) {
     errors.push(`version must be ${RAINBOW_PAGE_THEME_VERSION}.`)
   }
-
-  let preset: string | null = null
-  if (input.preset !== undefined && input.preset !== null) {
-    if (
-      typeof input.preset === 'string' &&
-      RAINBOW_PAGE_PRESET_KEYS.has(input.preset)
-    ) {
-      preset = input.preset
-    } else {
-      errors.push('preset must be a known preset key or null.')
-    }
+  if (
+    input.version === RAINBOW_PAGE_THEME_VERSION &&
+    input.preset !== undefined
+  ) {
+    errors.push('Unknown theme field: preset.')
   }
 
   const paletteInput =
@@ -377,6 +856,43 @@ export function validateRainbowPageTheme(raw: unknown): RainbowPageValidation {
   )
   if (mood.error) errors.push(mood.error)
 
+  const css = checkRainbowPageCss(input.css)
+  if (!css.ok) errors.push(...css.errors)
+
+  const assets: Record<string, RainbowPageAsset> = {}
+  if (input.assets !== undefined && input.assets !== null) {
+    if (typeof input.assets !== 'object' || Array.isArray(input.assets)) {
+      errors.push('assets must be an object of named assets.')
+    } else {
+      const entries = Object.entries(input.assets as Record<string, unknown>)
+      if (entries.length > RAINBOW_PAGE_LIMITS.assetsMax) {
+        errors.push(`Use at most ${RAINBOW_PAGE_LIMITS.assetsMax} assets.`)
+      }
+      for (const [name, value] of entries.slice(
+        0,
+        RAINBOW_PAGE_LIMITS.assetsMax,
+      )) {
+        if (!NAME.test(name)) {
+          errors.push(
+            `Asset name ${name.slice(0, 30)} must be lowercase letters, numbers and dashes.`,
+          )
+          continue
+        }
+        const asset = checkAsset(name, value, errors)
+        if (asset) assets[name] = asset
+      }
+    }
+  }
+
+  const sections = checkSections(input.sections, errors)
+  const missing = new Set<string>()
+  if (css.ok)
+    for (const name of css.assets) if (!assets[name]) missing.add(name)
+  for (const section of sections)
+    if (section.asset && !assets[section.asset]) missing.add(section.asset)
+  for (const name of missing)
+    errors.push(`Asset ${name} is used but not defined.`)
+
   if (!errors.length) {
     if (contrastRatio(palette.text, palette.background) < 4.5) {
       errors.push('text must contrast with background at 4.5:1 or more.')
@@ -393,862 +909,57 @@ export function validateRainbowPageTheme(raw: unknown): RainbowPageValidation {
   }
 
   if (errors.length) return { ok: false, errors }
-  return {
-    ok: true,
-    theme: {
-      version: 1,
-      preset,
-      palette,
-      gradient,
-      font,
-      headingFont,
-      radius,
-      pattern,
-      card,
-      effect,
-      tagline: tagline.text,
-      mood: mood.text,
-    },
+  const theme: RainbowPageTheme = {
+    version: RAINBOW_PAGE_THEME_VERSION,
+    palette,
+    gradient,
+    font,
+    headingFont,
+    radius,
+    pattern,
+    card,
+    effect,
+    tagline: tagline.text,
+    mood: mood.text,
+    css: css.ok && css.css ? css.css : null,
+    assets,
+    sections,
   }
-}
-
-export type RainbowPagePreset = {
-  key: string
-  label: string
-  keywords: string[]
-  scene: string
-  theme: Omit<RainbowPageTheme, 'tagline'> & { tagline: string }
-}
-
-function preset(
-  key: string,
-  label: string,
-  keywords: string[],
-  scene: string,
-  palette: RainbowPagePalette,
-  options: {
-    gradient?: RainbowPageTheme['gradient']
-    font: RainbowPageFont
-    headingFont: RainbowPageFont
-    radius: RainbowPageRadius
-    pattern: RainbowPagePattern
-    card: RainbowPageCard
-    effect: RainbowPageEffect
-    tagline: string
-    mood: string
-  },
-): RainbowPagePreset {
-  return {
-    key,
-    label,
-    keywords,
-    scene,
-    theme: {
-      version: 1,
-      preset: key,
-      palette,
-      gradient: options.gradient ?? null,
-      font: options.font,
-      headingFont: options.headingFont,
-      radius: options.radius,
-      pattern: options.pattern,
-      card: options.card,
-      effect: options.effect,
-      tagline: options.tagline,
-      mood: options.mood,
-    },
+  if (JSON.stringify(theme).length > RAINBOW_PAGE_LIMITS.themeMaxBytes) {
+    return {
+      ok: false,
+      errors: [
+        `The whole design must be under ${RAINBOW_PAGE_LIMITS.themeMaxBytes} characters.`,
+      ],
+    }
   }
+  return { ok: true, theme }
 }
 
-/**
- * Starting points an agent picks from and then personalises. The rule-based
- * Conductor processor only ever combines these with fixed modifier words, so
- * a member's own text never reaches the page or an image prompt in that mode.
- */
-export const RAINBOW_PAGE_PRESETS: RainbowPagePreset[] = [
-  preset(
-    'rainbow',
-    'Rainbow Butterfly',
-    [
-      'rainbow',
-      'butterfly',
-      'butterflies',
-      'default',
-      'colorful',
-      'colourful',
-      'bright',
-      'happy',
-      'pride',
-    ],
-    'a meadow of butterflies in every color of the rainbow rising over wildflowers at sunrise, soft watercolor, airy light',
-    {
-      background: '#f8f7fc',
-      surface: '#ffffff',
-      text: '#2f3150',
-      muted: '#6b6e86',
-      accent: '#7b4fd6',
-      accentText: '#ffffff',
-      border: '#e4def3',
-    },
-    {
-      gradient: { from: '#ffe3f1', to: '#dff4ff', angle: 135 },
-      font: 'rounded',
-      headingFont: 'rounded',
-      radius: 'round',
-      pattern: 'confetti',
-      card: 'glass',
-      effect: 'none',
-      tagline: 'Here for the kindness and the color.',
-      mood: 'Bright',
-    },
-  ),
-  preset(
-    'goth',
-    'Velvet Goth',
-    [
-      'goth',
-      'gothic',
-      'dark',
-      'black',
-      'vampire',
-      'spooky',
-      'witch',
-      'witchy',
-      'bats',
-      'moody',
-      'crypt',
-    ],
-    'a moonlit cathedral garden with black roses, wrought iron gates and drifting candle smoke, deep violet and silver, painterly',
-    {
-      background: '#0e0b12',
-      surface: '#1a1420',
-      text: '#ece4f2',
-      muted: '#a596b3',
-      accent: '#a3214c',
-      accentText: '#ffffff',
-      border: '#3a2d45',
-    },
-    {
-      gradient: { from: '#1a0f22', to: '#05040a', angle: 180 },
-      font: 'serif',
-      headingFont: 'elegant',
-      radius: 'sharp',
-      pattern: 'starfield',
-      card: 'outlined',
-      effect: 'glow',
-      tagline: 'Dressed in velvet, here to help.',
-      mood: 'Gothic',
-    },
-  ),
-  preset(
-    'cottagecore',
-    'Cottage Garden',
-    [
-      'cottagecore',
-      'cottage',
-      'garden',
-      'floral',
-      'flowers',
-      'farm',
-      'meadow',
-      'cozy',
-      'cosy',
-      'mushroom',
-      'baking',
-    ],
-    'a sunlit cottage garden with foxgloves, a wooden gate and a basket of fresh bread, gentle gouache illustration',
-    {
-      background: '#f6f1e4',
-      surface: '#fffaf0',
-      text: '#3b3326',
-      muted: '#75684f',
-      accent: '#5d7c3a',
-      accentText: '#ffffff',
-      border: '#e3d7bb',
-    },
-    {
-      font: 'serif',
-      headingFont: 'handwritten',
-      radius: 'soft',
-      pattern: 'plaid',
-      card: 'shadow',
-      effect: 'none',
-      tagline: 'Tending a little garden of good deeds.',
-      mood: 'Cozy',
-    },
-  ),
-  preset(
-    'ocean',
-    'Deep Ocean',
-    [
-      'ocean',
-      'sea',
-      'water',
-      'beach',
-      'waves',
-      'mermaid',
-      'underwater',
-      'blue',
-      'aquatic',
-      'coral',
-      'surf',
-    ],
-    'sunbeams falling through clear blue water over a coral reef with drifting jellyfish, luminous digital painting',
-    {
-      background: '#e9f6fb',
-      surface: '#ffffff',
-      text: '#0f2f45',
-      muted: '#4c6b7d',
-      accent: '#0b6e99',
-      accentText: '#ffffff',
-      border: '#c7e3ef',
-    },
-    {
-      gradient: { from: '#d5f1fb', to: '#b9dcf2', angle: 180 },
-      font: 'system',
-      headingFont: 'rounded',
-      radius: 'round',
-      pattern: 'waves',
-      card: 'glass',
-      effect: 'none',
-      tagline: 'Riding the good waves.',
-      mood: 'Oceanic',
-    },
-  ),
-  preset(
-    'cyberpunk',
-    'Neon City',
-    [
-      'cyberpunk',
-      'neon',
-      'cyber',
-      'hacker',
-      'future',
-      'futuristic',
-      'synth',
-      'tech',
-      'matrix',
-      'glitch',
-      'robot',
-    ],
-    'a rain-slicked night street lit by magenta and cyan neon reflections, towering city glow, cinematic digital art',
-    {
-      background: '#0a0a14',
-      surface: '#141428',
-      text: '#e8f6ff',
-      muted: '#8fa3c7',
-      accent: '#ff2e97',
-      accentText: '#0a0a14',
-      border: '#2b2b55',
-    },
-    {
-      gradient: { from: '#15092b', to: '#020611', angle: 160 },
-      font: 'mono',
-      headingFont: 'condensed',
-      radius: 'sharp',
-      pattern: 'grid',
-      card: 'neon',
-      effect: 'glow',
-      tagline: 'Running kindness.exe at full power.',
-      mood: 'Neon',
-    },
-  ),
-  preset(
-    'sunset',
-    'Golden Sunset',
-    [
-      'sunset',
-      'sunrise',
-      'golden',
-      'orange',
-      'warm',
-      'summer',
-      'peach',
-      'dusk',
-    ],
-    'a wide golden sunset over rolling hills with long soft clouds, warm peach and amber light, impressionist oil painting',
-    {
-      background: '#fff4ea',
-      surface: '#fffbf6',
-      text: '#40261a',
-      muted: '#7f5a46',
-      accent: '#c4511f',
-      accentText: '#ffffff',
-      border: '#f3d9c4',
-    },
-    {
-      gradient: { from: '#ffd9b8', to: '#ffeef2', angle: 160 },
-      font: 'system',
-      headingFont: 'serif',
-      radius: 'round',
-      pattern: 'none',
-      card: 'shadow',
-      effect: 'none',
-      tagline: 'Chasing the golden hour.',
-      mood: 'Warm',
-    },
-  ),
-  preset(
-    'forest',
-    'Mossy Forest',
-    [
-      'forest',
-      'woods',
-      'woodland',
-      'green',
-      'nature',
-      'trees',
-      'moss',
-      'fern',
-      'earthy',
-      'camping',
-      'elf',
-    ],
-    'a misty old-growth forest with mossy stones, ferns and shafts of morning light, rich green painterly illustration',
-    {
-      background: '#eef3ea',
-      surface: '#fbfdf9',
-      text: '#1f3021',
-      muted: '#566b58',
-      accent: '#2f6b3b',
-      accentText: '#ffffff',
-      border: '#d3e0cf',
-    },
-    {
-      font: 'serif',
-      headingFont: 'serif',
-      radius: 'soft',
-      pattern: 'dots',
-      card: 'outlined',
-      effect: 'none',
-      tagline: 'Rooted, growing, and glad you stopped by.',
-      mood: 'Earthy',
-    },
-  ),
-  preset(
-    'space',
-    'Starlit Space',
-    [
-      'space',
-      'galaxy',
-      'stars',
-      'cosmic',
-      'astronaut',
-      'planet',
-      'nebula',
-      'moon',
-      'astro',
-      'universe',
-      'sci-fi',
-    ],
-    'a swirling violet and teal nebula with a ringed planet and scattered bright stars, deep space digital painting',
-    {
-      background: '#070b1d',
-      surface: '#111833',
-      text: '#eef1ff',
-      muted: '#9aa4cf',
-      accent: '#7c9cff',
-      accentText: '#070b1d',
-      border: '#26305c',
-    },
-    {
-      gradient: { from: '#1b1446', to: '#03050f', angle: 200 },
-      font: 'system',
-      headingFont: 'condensed',
-      radius: 'round',
-      pattern: 'starfield',
-      card: 'glass',
-      effect: 'shimmer',
-      tagline: 'Orbiting good causes.',
-      mood: 'Cosmic',
-    },
-  ),
-  preset(
-    'pastel',
-    'Pastel Dream',
-    [
-      'pastel',
-      'soft',
-      'dreamy',
-      'cute',
-      'gentle',
-      'cloud',
-      'clouds',
-      'lilac',
-      'baby',
-    ],
-    'fluffy pastel clouds drifting over a lavender sky with tiny floating paper lanterns, soft airbrushed illustration',
-    {
-      background: '#fbf7ff',
-      surface: '#ffffff',
-      text: '#3d3552',
-      muted: '#756b8c',
-      accent: '#7a4cbf',
-      accentText: '#ffffff',
-      border: '#ece2f8',
-    },
-    {
-      gradient: { from: '#fde7f3', to: '#e7f0ff', angle: 120 },
-      font: 'rounded',
-      headingFont: 'rounded',
-      radius: 'pill',
-      pattern: 'dots',
-      card: 'glass',
-      effect: 'none',
-      tagline: 'Soft heart, big hopes.',
-      mood: 'Dreamy',
-    },
-  ),
-  preset(
-    'vaporwave',
-    'Retro Arcade',
-    [
-      'vaporwave',
-      'retro',
-      'arcade',
-      '80s',
-      'eighties',
-      'synthwave',
-      'pixel',
-      'gamer',
-      'gaming',
-      'outrun',
-      'vhs',
-    ],
-    'a glowing retro sunset over a purple grid horizon with palm trees silhouetted, synthwave airbrush art',
-    {
-      background: '#1b0b2e',
-      surface: '#2a1446',
-      text: '#fdf0ff',
-      muted: '#c9a7e4',
-      accent: '#ffcc33',
-      accentText: '#1b0b2e',
-      border: '#4b2a73',
-    },
-    {
-      gradient: { from: '#3a0f5c', to: '#120621', angle: 180 },
-      font: 'mono',
-      headingFont: 'condensed',
-      radius: 'sharp',
-      pattern: 'grid',
-      card: 'neon',
-      effect: 'shimmer',
-      tagline: 'Insert coin to continue being kind.',
-      mood: 'Retro',
-    },
-  ),
-  preset(
-    'minimal',
-    'Quiet Minimal',
-    [
-      'minimal',
-      'minimalist',
-      'clean',
-      'simple',
-      'plain',
-      'calm',
-      'quiet',
-      'white',
-      'zen',
-      'modern',
-    ],
-    'a single smooth river stone on pale sand with gentle morning shadows, calm minimalist photography',
-    {
-      background: '#f7f7f5',
-      surface: '#ffffff',
-      text: '#1f1f1f',
-      muted: '#5e5e5a',
-      accent: '#2b2b2b',
-      accentText: '#ffffff',
-      border: '#e4e4e0',
-    },
-    {
-      font: 'system',
-      headingFont: 'system',
-      radius: 'soft',
-      pattern: 'none',
-      card: 'flat',
-      effect: 'none',
-      tagline: 'Less noise, more good.',
-      mood: 'Calm',
-    },
-  ),
-  preset(
-    'autumn',
-    'Autumn Harvest',
-    [
-      'autumn',
-      'fall',
-      'harvest',
-      'pumpkin',
-      'leaves',
-      'halloween',
-      'cider',
-      'october',
-      'rust',
-    ],
-    'a country lane carpeted with red and gold maple leaves beside pumpkins and a wooden fence, warm painterly autumn scene',
-    {
-      background: '#f9efe3',
-      surface: '#fffaf3',
-      text: '#3a2414',
-      muted: '#7a5a42',
-      accent: '#a5461a',
-      accentText: '#ffffff',
-      border: '#ecd6bd',
-    },
-    {
-      font: 'serif',
-      headingFont: 'typewriter',
-      radius: 'soft',
-      pattern: 'plaid',
-      card: 'shadow',
-      effect: 'none',
-      tagline: 'Collecting good things before winter.',
-      mood: 'Harvest',
-    },
-  ),
-  preset(
-    'winter',
-    'Snowy Winter',
-    [
-      'winter',
-      'snow',
-      'ice',
-      'frost',
-      'frozen',
-      'christmas',
-      'holiday',
-      'cold',
-      'icy',
-      'snowflake',
-    ],
-    'a quiet snowy pine forest at blue hour with soft falling snow and a warm lit cabin window, gentle winter painting',
-    {
-      background: '#eef4fa',
-      surface: '#ffffff',
-      text: '#1c2c3c',
-      muted: '#56697d',
-      accent: '#2b6aa3',
-      accentText: '#ffffff',
-      border: '#d5e3f0',
-    },
-    {
-      gradient: { from: '#f4f9ff', to: '#dbe8f6', angle: 180 },
-      font: 'system',
-      headingFont: 'elegant',
-      radius: 'round',
-      pattern: 'starfield',
-      card: 'glass',
-      effect: 'shimmer',
-      tagline: 'Warm heart, snowy page.',
-      mood: 'Frosty',
-    },
-  ),
-  preset(
-    'candy',
-    'Candy Shop',
-    [
-      'candy',
-      'sweet',
-      'bubblegum',
-      'pink',
-      'sugar',
-      'dessert',
-      'cupcake',
-      'kawaii',
-      'lollipop',
-      'sprinkles',
-    ],
-    'a cheerful candy shop window full of swirled lollipops, cupcakes with sprinkles and glass jars of gumdrops, bright 3d render',
-    {
-      background: '#fff0f6',
-      surface: '#ffffff',
-      text: '#4a1f37',
-      muted: '#8a5a74',
-      accent: '#d6337f',
-      accentText: '#ffffff',
-      border: '#fbd3e6',
-    },
-    {
-      gradient: { from: '#ffe0ef', to: '#fff6d6', angle: 135 },
-      font: 'rounded',
-      headingFont: 'rounded',
-      radius: 'pill',
-      pattern: 'confetti',
-      card: 'shadow',
-      effect: 'none',
-      tagline: 'Sweet on helping.',
-      mood: 'Sweet',
-    },
-  ),
-  preset(
-    'desert',
-    'Desert Bloom',
-    [
-      'desert',
-      'cactus',
-      'sand',
-      'southwest',
-      'boho',
-      'bohemian',
-      'terracotta',
-      'canyon',
-      'dune',
-    ],
-    'a red rock canyon at golden hour with blooming cactus flowers and long soft shadows, warm terracotta gouache painting',
-    {
-      background: '#f8ede2',
-      surface: '#fff8f1',
-      text: '#3c2418',
-      muted: '#7c5946',
-      accent: '#b1522f',
-      accentText: '#ffffff',
-      border: '#ecd2bd',
-    },
-    {
-      font: 'serif',
-      headingFont: 'condensed',
-      radius: 'soft',
-      pattern: 'diagonal',
-      card: 'outlined',
-      effect: 'none',
-      tagline: 'Blooming where I am planted.',
-      mood: 'Sunbaked',
-    },
-  ),
-  preset(
-    'noir',
-    'Film Noir',
-    [
-      'noir',
-      'detective',
-      'mystery',
-      'monochrome',
-      'grayscale',
-      'greyscale',
-      'jazz',
-      'vintage',
-      'smoky',
-    ],
-    'a rainy city street at night under one streetlamp with long dramatic shadows, black and white cinematic photograph',
-    {
-      background: '#121212',
-      surface: '#1e1e1e',
-      text: '#f2f2f2',
-      muted: '#a8a8a8',
-      accent: '#e0c068',
-      accentText: '#121212',
-      border: '#3a3a3a',
-    },
-    {
-      font: 'typewriter',
-      headingFont: 'elegant',
-      radius: 'sharp',
-      pattern: 'stripes',
-      card: 'outlined',
-      effect: 'none',
-      tagline: 'The case of the missing mosquito nets. Solved.',
-      mood: 'Noir',
-    },
-  ),
-  preset(
-    'steampunk',
-    'Brass Workshop',
-    [
-      'steampunk',
-      'brass',
-      'clockwork',
-      'victorian',
-      'gears',
-      'airship',
-      'inventor',
-      'copper',
-    ],
-    'a cluttered inventor workshop with brass gears, copper pipes and a small airship model under warm lamplight, detailed oil painting',
-    {
-      background: '#efe6d8',
-      surface: '#faf4ea',
-      text: '#33251a',
-      muted: '#6f5a46',
-      accent: '#8a5a1e',
-      accentText: '#ffffff',
-      border: '#dccbb2',
-    },
-    {
-      font: 'serif',
-      headingFont: 'typewriter',
-      radius: 'sharp',
-      pattern: 'checker',
-      card: 'outlined',
-      effect: 'none',
-      tagline: 'Tinkering toward a better world.',
-      mood: 'Clockwork',
-    },
-  ),
-  preset(
-    'tropical',
-    'Tropical Island',
-    [
-      'tropical',
-      'island',
-      'jungle',
-      'palm',
-      'parrot',
-      'hawaii',
-      'paradise',
-      'vacation',
-      'luau',
-    ],
-    'a turquoise lagoon framed by palm fronds and hibiscus flowers with a bright parrot on a branch, vivid gouache illustration',
-    {
-      background: '#ecfaf4',
-      surface: '#ffffff',
-      text: '#103a2e',
-      muted: '#4d7064',
-      accent: '#0d7a5f',
-      accentText: '#ffffff',
-      border: '#c9eadc',
-    },
-    {
-      gradient: { from: '#d8f7ea', to: '#fff3d6', angle: 120 },
-      font: 'rounded',
-      headingFont: 'rounded',
-      radius: 'round',
-      pattern: 'waves',
-      card: 'shadow',
-      effect: 'none',
-      tagline: 'Island time, every time.',
-      mood: 'Tropical',
-    },
-  ),
-  preset(
-    'royal',
-    'Royal Velvet',
-    [
-      'royal',
-      'regal',
-      'gold',
-      'queen',
-      'king',
-      'luxury',
-      'fancy',
-      'elegant',
-      'baroque',
-      'princess',
-      'castle',
-    ],
-    'a grand palace hall with gold leaf columns, deep purple velvet drapes and a sparkling chandelier, rich baroque painting',
-    {
-      background: '#1d1030',
-      surface: '#2a1a44',
-      text: '#fbf3ff',
-      muted: '#cdb6e6',
-      accent: '#e2b44c',
-      accentText: '#1d1030',
-      border: '#4a3270',
-    },
-    {
-      gradient: { from: '#2f1650', to: '#140a22', angle: 170 },
-      font: 'serif',
-      headingFont: 'elegant',
-      radius: 'soft',
-      pattern: 'diagonal',
-      card: 'outlined',
-      effect: 'glow',
-      tagline: 'Long may kindness reign.',
-      mood: 'Regal',
-    },
-  ),
-  preset(
-    'punk',
-    'Punk Zine',
-    [
-      'punk',
-      'rock',
-      'grunge',
-      'metal',
-      'rebel',
-      'zine',
-      'skate',
-      'riot',
-      'emo',
-      'edgy',
-    ],
-    'a brick alley wall layered with torn paper flyers, spray-paint splashes and a battered electric guitar, gritty collage painting',
-    {
-      background: '#f2efe6',
-      surface: '#ffffff',
-      text: '#111111',
-      muted: '#4f4f4f',
-      accent: '#d1162b',
-      accentText: '#ffffff',
-      border: '#111111',
-    },
-    {
-      font: 'condensed',
-      headingFont: 'typewriter',
-      radius: 'sharp',
-      pattern: 'checker',
-      card: 'outlined',
-      effect: 'none',
-      tagline: 'Loud about kindness.',
-      mood: 'Punk',
-    },
-  ),
-  preset(
-    'lavender',
-    'Lavender Calm',
-    [
-      'lavender',
-      'purple',
-      'violet',
-      'relax',
-      'meditation',
-      'yoga',
-      'peaceful',
-      'mindful',
-      'spa',
-    ],
-    'rows of blooming lavender fields under a soft violet evening sky with a distant stone farmhouse, gentle impressionist painting',
-    {
-      background: '#f5f1fb',
-      surface: '#ffffff',
-      text: '#2f2640',
-      muted: '#6a5f80',
-      accent: '#6e4fb3',
-      accentText: '#ffffff',
-      border: '#e3daf2',
-    },
-    {
-      font: 'system',
-      headingFont: 'elegant',
-      radius: 'round',
-      pattern: 'none',
-      card: 'glass',
-      effect: 'none',
-      tagline: 'Breathing in, helping out.',
-      mood: 'Peaceful',
-    },
-  ),
-]
-
-export const RAINBOW_PAGE_PRESET_KEYS = new Set(
-  RAINBOW_PAGE_PRESETS.map((item) => item.key),
-)
-
-export function getRainbowPagePreset(
-  key: string | null | undefined,
-): RainbowPagePreset | null {
-  if (!key) return null
-  return RAINBOW_PAGE_PRESETS.find((item) => item.key === key) ?? null
-}
-
+/** The look a page has before any note. Agents may use it as a starting point. */
 export const DEFAULT_RAINBOW_PAGE_THEME: RainbowPageTheme = {
-  ...(RAINBOW_PAGE_PRESETS[0] as RainbowPagePreset).theme,
-  preset: null,
+  version: RAINBOW_PAGE_THEME_VERSION,
+  palette: {
+    background: '#f8f7fc',
+    surface: '#ffffff',
+    text: '#2f3150',
+    muted: '#6b6e86',
+    accent: '#7b4fd6',
+    accentText: '#ffffff',
+    border: '#e4def3',
+  },
+  gradient: { from: '#ffe3f1', to: '#dff4ff', angle: 135 },
+  font: 'rounded',
+  headingFont: 'rounded',
+  radius: 'round',
+  pattern: 'confetti',
+  card: 'glass',
+  effect: 'none',
   tagline: null,
   mood: null,
+  css: null,
+  assets: {},
+  sections: [],
 }
 
 /**
@@ -1260,7 +971,11 @@ export function mergeRainbowPageTheme(
   changes: Record<string, unknown> | null | undefined,
 ): Record<string, unknown> {
   if (!changes) return { ...base }
-  const merged: Record<string, unknown> = { ...base, ...changes, version: 1 }
+  const merged: Record<string, unknown> = {
+    ...base,
+    ...changes,
+    version: RAINBOW_PAGE_THEME_VERSION,
+  }
   if (
     changes.palette &&
     typeof changes.palette === 'object' &&
@@ -1274,17 +989,17 @@ export function mergeRainbowPageTheme(
   return merged
 }
 
-/** Banner prompts are a short scene description; no app or format words. */
-export function checkRainbowBannerPrompt(raw: unknown): {
-  text: string | null
-  error: string | null
-} {
+/** Art prompts describe a scene; no app names, words, logos or format words. */
+export function checkRainbowArtPrompt(
+  raw: unknown,
+  label = 'prompt',
+): { text: string | null; error: string | null } {
   if (raw === undefined || raw === null || raw === '')
-    return { text: null, error: null }
+    return { text: null, error: `${label} is required.` }
   const result = checkRainbowDisplayText(
     raw,
-    'bannerPrompt',
-    RAINBOW_PAGE_LIMITS.bannerPromptMaxLength,
+    label,
+    RAINBOW_PAGE_LIMITS.artPromptMaxLength,
   )
   if (result.error) return result
   if (
@@ -1295,8 +1010,7 @@ export function checkRainbowBannerPrompt(raw: unknown): {
   ) {
     return {
       text: null,
-      error:
-        'bannerPrompt must describe a scene, with no words, logos or app names.',
+      error: `${label} must describe a scene, with no words, logos or app names.`,
     }
   }
   return result

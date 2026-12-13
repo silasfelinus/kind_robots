@@ -115,7 +115,7 @@
       <button
         v-if="canAdd"
         type="button"
-        class="kr-appears-in__cart kr-appears-in__add group relative flex aspect-[3/4] w-32 shrink-0 snap-start flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-primary/50 bg-primary/5 p-2 text-center text-primary shadow-sm hover:border-primary hover:bg-primary/10"
+        class="kr-appears-in__cart group relative flex aspect-[3/4] w-32 shrink-0 snap-start flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-primary/50 bg-primary/5 p-2 text-center text-primary shadow-sm hover:border-primary hover:bg-primary/10"
         aria-haspopup="dialog"
         @click="pickerOpen = true"
       >

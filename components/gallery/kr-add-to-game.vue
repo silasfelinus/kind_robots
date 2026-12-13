@@ -14,7 +14,7 @@
         class="kr-add-to-game__marquee relative flex items-center gap-3 overflow-hidden px-4 py-3"
       >
         <span
-          class="kr-add-to-game__portrait relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border-2 border-primary bg-base-300 shadow-lg"
+          class="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border-2 border-primary bg-base-300 shadow-lg"
         >
           <img
             v-if="subjectArt"
@@ -134,7 +134,7 @@
         class="kr-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4"
       >
         <div
-          class="kr-add-to-game__versus flex items-center justify-center gap-3 rounded-2xl bg-base-300/70 p-3"
+          class="flex items-center justify-center gap-3 rounded-2xl bg-base-300/70 p-3"
         >
           <span
             class="h-16 w-16 shrink-0 overflow-hidden rounded-full border-4 border-primary bg-base-100 shadow-lg"

@@ -260,6 +260,22 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 1320, dur: 0.24, type: 'sine', vol: 0.05, at: 0.22 },
     ],
   },
+  /** Ropeway Home: a station bell as a nearby cable car is about to leave. */
+  cableBell: {
+    fallback: 'blip',
+    notes: [
+      { freq: 1568, dur: 0.05, type: 'sine', vol: 0.04 },
+      { freq: 1175, dur: 0.18, type: 'sine', vol: 0.035, at: 0.06 },
+    ],
+  },
+  /** Cables Snap Loose: a loose cable slapping the step at her feet. */
+  ropeWhip: {
+    fallback: 'pop',
+    notes: [
+      { freq: 520, to: 140, dur: 0.07, noise: true, vol: 0.045 },
+      { freq: 230, to: 120, dur: 0.06, type: 'triangle', vol: 0.03 },
+    ],
+  },
 } satisfies Record<string, { fallback: ArcadeSoundName; notes: Note[] }>
 
 export function playPlumberCue(

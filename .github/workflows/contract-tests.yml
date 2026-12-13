@@ -1604,6 +1604,9 @@ jobs:
       - name: Hopeful Hues match-3 engine, 130-level winnability, saves and wiring
         run: npm run test:hopeful-hues
 
+      - name: Paper Boat Regatta deterministic race simulation, lane rules and rivals
+        run: npm run test:paper-boat-regatta
+
       - name: Superfamous front end, NPC deck, Top Friends and navigation wiring
         run: npm run test:superfamous
 

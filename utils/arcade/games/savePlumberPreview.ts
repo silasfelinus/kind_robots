@@ -10921,7 +10921,8 @@ export class PlumberRun implements ArcadeGameInstance {
         (zone) => col >= zone.from && col <= zone.to,
       )
       if (beat) {
-        const step = Math.floor((t - this.musicBoxPausedTicks) / beat.period) % 8
+        const step =
+          Math.floor((t - this.musicBoxPausedTicks) / beat.period) % 8
         const height = [0, 1, 2, 3, 4, 3, 2, 1][step]!
         return { x: p.baseX, y: p.baseY + height * TILE }
       }

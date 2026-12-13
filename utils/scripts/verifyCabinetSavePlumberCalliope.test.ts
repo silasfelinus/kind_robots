@@ -54,7 +54,6 @@ console.log(
   'Calliope Keep: eight beat platforms, normal and double tempo verified',
 )
 
-
 // Music Box uses the same authored pistons, but their beat clock stops
 // when the heroine is still. It resumes without a phase jump on collection.
 const wild = def.wildwater!
@@ -68,7 +67,10 @@ const pausedAt = run.beatClock
 const positions = lifts.map((lift) => lift.y)
 for (let i = 0; i < 120; i++) frame(run)
 assert.equal(run.beatClock, pausedAt)
-assert.deepEqual(lifts.map((lift) => lift.y), positions)
+assert.deepEqual(
+  lifts.map((lift) => lift.y),
+  positions,
+)
 
 walkTo(run, 22.5)
 assert.ok(run.beatClock > pausedAt, 'moving winds the Music Box')

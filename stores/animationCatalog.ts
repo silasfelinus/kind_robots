@@ -1502,6 +1502,19 @@ export const ANIMATION_EFFECTS = [
     generationSafe: true,
     preferredSurface: 'fullscreen',
   },
+  {
+    id: 'saguaro-desert-moonrise',
+    label: 'Saguaro Desert Moonrise',
+    reveal:
+      'A huge moon rises over Sonoran mesas while elf owls peek from saguaros, bats visit night-blooming flowers and jackrabbits hop the moonlit sand',
+    icon: 'kind-icon:moon',
+    tooltip:
+      'Twilight drains into a starry desert night as a giant moon climbs from behind the mesas: saguaro flowers open in the moonlight, tiny elf owls peek from holes in the trunks and flutter off to hunt, long-nosed bats hover at the blooms shaking loose pollen, jackrabbits hop between creosote bushes with their ears glowing pink and tumbleweeds bounce across the flats 🌵 hover to make nearby jackrabbits freeze (too close and they bolt), click a saguaro to call its owl out with a hoot, the sand to roll a tumbleweed from there, or the sky to send bats to the flowers',
+    color: '#d9a15c',
+    releasedAt: '2026-12-13T14:00:00Z',
+    generationSafe: true,
+    preferredSurface: 'fullscreen',
+  },
 ] as const satisfies readonly AnimationEffectDefinition[]
 
 export type AnimationEffectId = (typeof ANIMATION_EFFECTS)[number]['id']

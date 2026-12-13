@@ -20,6 +20,14 @@ const designPass = JSON.parse(
     'utf8',
   ),
 ).supersedes
+// The 2026-12-13 dossier repaint (dossierArt.json, Silas: "Repaint all 201")
+// supersedes earlier keepers at a slot with a contact-sheet kept repaint.
+const dossier = JSON.parse(
+  readFileSync(
+    new URL('../slimeCity/dossierArt.json', import.meta.url),
+    'utf8',
+  ),
+).supersedes
 const wiredAt = (asset, id) => {
   const key = asset.split('/').at(-1)
   return (
@@ -44,7 +52,12 @@ const repainted = new Map(
     .map((e) => [e.asset, e.imageId]),
 )
 const superseded = (asset) => {
-  const ids = [designPass[asset], redesigned.get(asset), repainted.get(asset)]
+  const ids = [
+    designPass[asset],
+    redesigned.get(asset),
+    repainted.get(asset),
+    dossier[asset],
+  ]
   return ids.some((id) => Boolean(id) && wiredAt(asset, id))
 }
 
@@ -102,14 +115,16 @@ test('ANARKISS round 3 redesign is curated per slot against the current art', ()
     if (entry.verdict === 'adopt') {
       assert.ok(
         wiredAt(entry.asset, entry.imageId) ||
-          wiredAt(entry.asset, repainted.get(entry.asset)),
+          wiredAt(entry.asset, repainted.get(entry.asset)) ||
+          wiredAt(entry.asset, dossier[entry.asset]),
         entry.asset + ' redesign (or its round five palette) must be wired',
       )
     } else {
       assert.ok(entry.reason, entry.asset + ' keeps current art for a reason')
       assert.ok(
         wiredAt(entry.asset, entry.currentImageId) ||
-          wiredAt(entry.asset, designPass[entry.asset]),
+          wiredAt(entry.asset, designPass[entry.asset]) ||
+          wiredAt(entry.asset, dossier[entry.asset]),
         entry.asset +
           ' must keep its current painting (or its design-pass repaint)',
       )
@@ -136,11 +151,16 @@ test('ANARKISS round 5 palettes are curated per slot against the live art', () =
     assert.ok(entry.reason, entry.asset + ' needs a review reason')
     if (entry.verdict === 'adopt') {
       assert.equal(byAsset.get(entry.asset).verdict, 'adopt', entry.asset)
-      assert.ok(wiredAt(entry.asset, entry.imageId), entry.asset + ' wired')
+      assert.ok(
+        wiredAt(entry.asset, entry.imageId) ||
+          wiredAt(entry.asset, dossier[entry.asset]),
+        entry.asset + ' wired',
+      )
     } else {
       assert.ok(
         wiredAt(entry.asset, entry.currentImageId) ||
-          wiredAt(entry.asset, designPass[entry.asset]),
+          wiredAt(entry.asset, designPass[entry.asset]) ||
+          wiredAt(entry.asset, dossier[entry.asset]),
         entry.asset +
           ' must keep its live painting (or its design-pass repaint)',
       )

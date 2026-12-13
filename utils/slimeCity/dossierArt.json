@@ -1,0 +1,22 @@
+{
+  "source": "conductor projects/slime-city/art/CHARACTER-DOSSIERS-ROUND-1.yaml",
+  "note": "2026-12-13 Silas: \"Repaint all 201\". Contact-sheet kept repaints from the character dossiers (utils/slimeCity/dossiers) supersede earlier art at the same slot. Verdicts: conductor projects/slime-city/art/DOSSIER-ART-CURATION.json.",
+  "supersedes": {
+    "slime-city/cards/calico": 289229,
+    "slime-city/cards/lynx": 289223,
+    "slime-city/cards/mau": 289226,
+    "slime-city/evolutions/lynx@2": 289224,
+    "slime-city/evolutions/lynx@3": 289225,
+    "slime-city/evolutions/mau@2": 289227,
+    "slime-city/evolutions/mau@3": 289228
+  },
+  "previous": {
+    "slime-city/cards/calico": 262213,
+    "slime-city/cards/lynx": 258352,
+    "slime-city/cards/mau": 284140,
+    "slime-city/evolutions/lynx@2": 266689,
+    "slime-city/evolutions/lynx@3": 266690,
+    "slime-city/evolutions/mau@2": 284141,
+    "slime-city/evolutions/mau@3": 284142
+  }
+}

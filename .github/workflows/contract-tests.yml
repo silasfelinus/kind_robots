@@ -297,6 +297,11 @@ jobs:
       - name: Game appearance contract
         run: npm run test:game-appearances
 
+      # The Add to a game picker's defaults and Todo, and the cast backfill
+      # migrations (Space Couch, Emperor of Dust) stay additive and valid.
+      - name: Game cast backfill contract
+        run: npm run test:game-cast-backfill
+
       # The same sweep, silent for 25 minutes: every network round trip ran
       # before the first line printed, so "working" and "wedged" looked alike.
       - name: LoRA backfill progress-output contract

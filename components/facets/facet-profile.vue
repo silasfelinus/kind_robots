@@ -81,7 +81,12 @@
         -->
         <EntityArtManager entity-type="facet" :entity="selectedFacet" />
 
-        <kr-appears-in entity-type="facet" :entity-id="selectedFacet.id" />
+        <kr-appears-in
+          entity-type="facet"
+          :entity-id="selectedFacet.id"
+          :subject-name="selectedFacet.title"
+          :subject-art="selectedFacet.imagePath"
+        />
 
         <div class="space-y-3">
           <p v-if="selectedFacet.description" class="kr-prose leading-relaxed">

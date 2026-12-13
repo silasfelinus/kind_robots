@@ -444,6 +444,62 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
   },
 ]
 
+// Where each game keeps its cast today. An add-to-game Todo names these files
+// so the agent who wires a new resource in starts in the right place.
+export const GAME_CAST_SOURCES: Readonly<Record<string, readonly string[]>> = {
+  'zuzu-showdown': ['utils/zuzuShowdown/fighters/'],
+  'zuzu-ghost-trail': ['utils/arcade/ghostTrail/'],
+  'zuzu-gamebook': ['utils/zuzuGamebook/cast.ts'],
+  'zuzu-shifting-lands': ['utils/shiftingLands/'],
+  'zuzu-pinball': ['utils/arcade/games/zuzuPinball3d.ts'],
+  'emperor-of-dust': [
+    'utils/emperorOfDust/fortress/followers.ts',
+    'utils/emperorOfDust/fortress/npcs.ts',
+    'utils/emperorOfDust/fortress/castArt.ts',
+  ],
+  'comet-city-academy': ['utils/cometAcademy/identityArcs.json'],
+  superfamous: ['utils/cometAcademy/identityArcs.json', 'utils/superfamous/'],
+  'game-of-captains': [
+    'utils/gameOfCaptains/rules.ts',
+    'utils/gameOfCaptains/crewAssignments.ts',
+    'utils/gameOfCaptains/characterDossiers.ts',
+    'utils/gameOfCaptains/redshirts.ts',
+    'utils/gameOfCaptains/alienSpecies.ts',
+  ],
+  deepheart: ['utils/deepheart/roster.ts'],
+  ecotone: ['utils/ecotone/content.ts'],
+  'rainbow-bullet-hell-space-princess': ['utils/arcade/games/rainbowPilots.ts'],
+  'save-the-plumber': ['utils/arcade/games/savePlumberRoster.ts'],
+  'crystal-street': ['utils/crystalStreet/'],
+  monstrique: ['utils/monstrique/', 'utils/monstressConvention/'],
+  'ruler-hooked': ['utils/rulerHooked/content.ts'],
+  'slime-city': ['utils/slimeCity/'],
+  aquarium: ['utils/cthulhuquariumCanon.generated.ts', 'pages/play/aquarium/'],
+  'hopeful-hues': ['pages/play/hopeful-hues.vue'],
+  'bespoke-abode': ['utils/bespokeAbode/'],
+  'checkmate-chaos': ['utils/checkmateChaos/'],
+  'shifting-desks': ['utils/shiftingDesks/'],
+  memory: ['utils/memoryDungeon/'],
+  'sliding-tile-gallery': ['utils/slidingTileGallery/'],
+}
+
+// The role the Add to a game picker opens on, when a game has a better first
+// guess for a kind of resource than its first cast role.
+const DEFAULT_ROLES: Readonly<
+  Record<string, Partial<Record<GameAppearanceEntityType, string>>>
+> = {
+  'zuzu-showdown': { dream: 'stage' },
+  'zuzu-pinball': { reward: 'toy', dream: 'mode' },
+  'emperor-of-dust': { dream: 'faction', facet: 'faction' },
+  'game-of-captains': { monster: 'alien' },
+  deepheart: { monster: 'monster' },
+  'slime-city': { monster: 'card' },
+  'bespoke-abode': { reward: 'piece' },
+  'checkmate-chaos': { reward: 'piece' },
+  memory: { reward: 'card', monster: 'card' },
+  'sliding-tile-gallery': { dream: 'postcard' },
+}
+
 const REGISTRY_BY_KEY = new Map(GAME_REGISTRY.map((game) => [game.key, game]))
 
 export function findGame(
@@ -475,4 +531,22 @@ export function gameRoleLabel(
 export function isGameRole(gameKey: string, role: unknown): role is string {
   if (typeof role !== 'string') return false
   return findGame(gameKey)?.roles.some((entry) => entry.key === role) ?? false
+}
+
+export function gameCastSources(gameKey: string): readonly string[] {
+  return GAME_CAST_SOURCES[gameKey] ?? []
+}
+
+export function defaultGameRole(
+  gameKey: string,
+  entityType: GameAppearanceEntityType,
+): string {
+  const game = findGame(gameKey)
+  if (!game) return 'cameo'
+  const preferred = DEFAULT_ROLES[game.key]?.[entityType]
+  if (preferred && isGameRole(game.key, preferred)) return preferred
+  if (entityType === 'character' || entityType === 'monster') {
+    return game.roles[0]?.key ?? 'cameo'
+  }
+  return 'cameo'
 }

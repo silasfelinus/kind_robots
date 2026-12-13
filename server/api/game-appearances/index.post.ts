@@ -1,6 +1,8 @@
 // POST /api/game-appearances (admin)
 // Records that a resource appears in a Play game in a cast role. Posting the
-// same resource, game and role again updates that link in place.
+// same resource, game and role again updates that link in place, changing
+// only the fields the body names (a worker marking a link WIRED keeps its
+// note).
 import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
@@ -126,7 +128,11 @@ export default defineEventHandler(async (event) => {
         note,
         userId: auth.user.id,
       },
-      update: { gameEntityKey, status, note },
+      update: {
+        ...(body.status !== undefined ? { status } : {}),
+        ...(body.gameEntityKey !== undefined ? { gameEntityKey } : {}),
+        ...(body.note !== undefined ? { note } : {}),
+      },
       select: gameAppearanceSelect,
     })
 

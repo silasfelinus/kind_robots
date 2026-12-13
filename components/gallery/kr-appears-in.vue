@@ -1,7 +1,7 @@
 <!-- /components/gallery/kr-appears-in.vue -->
 <template>
   <section
-    v-if="subject && (cards.length || showSkeleton)"
+    v-if="subject && (cards.length || showSkeleton || canAdd)"
     class="kr-appears-in mt-4"
     aria-label="Games this appears in"
   >
@@ -21,6 +21,12 @@
         class="badge badge-sm badge-primary badge-outline font-semibold"
       >
         {{ cards.length }} {{ cards.length === 1 ? 'game' : 'games' }}
+      </span>
+      <span
+        v-else-if="canAdd && !showSkeleton"
+        class="text-xs text-base-content/55"
+      >
+        Not in a game yet
       </span>
     </header>
 
@@ -105,16 +111,44 @@
           </span>
         </span>
       </NuxtLink>
+
+      <button
+        v-if="canAdd"
+        type="button"
+        class="kr-appears-in__cart group relative flex aspect-[3/4] w-32 shrink-0 snap-start flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-primary/50 bg-primary/5 p-2 text-center text-primary shadow-sm hover:border-primary hover:bg-primary/10"
+        aria-haspopup="dialog"
+        @click="pickerOpen = true"
+      >
+        <span
+          class="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-content shadow-lg transition-transform duration-200 group-hover:rotate-90"
+        >
+          <Icon name="kind-icon:plus" class="kr-icon-6" />
+        </span>
+        <span class="text-sm font-black leading-tight">Add to a game</span>
+        <span class="text-[0.62rem] font-semibold text-base-content/60">
+          Pick a game and a role
+        </span>
+      </button>
     </div>
+
+    <kr-add-to-game
+      v-if="pickerOpen && subject"
+      :entity-type="subject.entityType"
+      :entity-id="subject.entityId"
+      :subject-name="subjectName"
+      :subject-art="subjectArt"
+      @close="pickerOpen = false"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   useGameAppearanceStore,
   type GameAppearanceCard,
 } from '@/stores/gameAppearanceStore'
+import { useUserStore } from '@/stores/userStore'
 import {
   isGameAppearanceEntityType,
   type GameAppearanceEntityType,
@@ -124,9 +158,13 @@ import {
 const props = defineProps<{
   entityType?: string | null
   entityId?: number | string | null
+  subjectName?: string | null
+  subjectArt?: string | null
 }>()
 
 const store = useGameAppearanceStore()
+const userStore = useUserStore()
+const pickerOpen = ref(false)
 
 const subject = computed<{
   entityType: GameAppearanceEntityType
@@ -144,6 +182,8 @@ const cards = computed<GameAppearanceCard[]>(() =>
     ? store.cardsFor(subject.value.entityType, subject.value.entityId)
     : [],
 )
+
+const canAdd = computed(() => Boolean(subject.value) && userStore.isAdmin)
 
 const showSkeleton = computed(() => {
   if (!subject.value) return false

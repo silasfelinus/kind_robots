@@ -74,3 +74,39 @@ export const gameAppearanceSelect = {
   projectId: true,
   todoId: true,
 } as const
+
+export type GameAppearanceSubjectSummary = {
+  id: number
+  name: string
+  slug: string | null
+}
+
+export async function loadGameAppearanceSubjectSummary(
+  entityType: GameAppearanceEntityType,
+  entityId: number,
+): Promise<GameAppearanceSubjectSummary | null> {
+  const db = prisma
+  const where = { id: entityId }
+  const named = { id: true, name: true, slug: true } as const
+  const titled = { id: true, title: true, slug: true } as const
+  switch (entityType) {
+    case 'character':
+      return db.character.findUnique({ where, select: named })
+    case 'reward':
+      return db.reward.findUnique({ where, select: named })
+    case 'monster':
+      return db.monster.findUnique({ where, select: named })
+    case 'dream': {
+      const row = await db.dream.findUnique({ where, select: titled })
+      return row ? { id: row.id, name: row.title, slug: row.slug } : null
+    }
+    case 'facet': {
+      const row = await db.facet.findUnique({ where, select: titled })
+      return row ? { id: row.id, name: row.title, slug: row.slug } : null
+    }
+    case 'scenario': {
+      const row = await db.scenario.findUnique({ where, select: titled })
+      return row ? { id: row.id, name: row.title, slug: row.slug } : null
+    }
+  }
+}

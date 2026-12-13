@@ -252,7 +252,12 @@
           <slot name="details" />
         </div>
 
-        <kr-appears-in :entity-type="entityType" :entity-id="sourceId" />
+        <kr-appears-in
+          :entity-type="entityType"
+          :entity-id="sourceId"
+          :subject-name="title"
+          :subject-art="resolvedArtSrc"
+        />
 
         <!--
           Reviews used to sit here unconditionally, on the reasoning that

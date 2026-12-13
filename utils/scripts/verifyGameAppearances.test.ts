@@ -351,7 +351,7 @@ assert.equal(grouped[0]?.roles.length, 2)
 assert.equal(grouped[0]?.status, 'CANON', 'a card shows its strongest status')
 
 const cardBack = read('components/gallery/kr-card-back.vue')
-assert.match(cardBack, /<kr-appears-in :entity-type="entityType"/)
+assert.match(cardBack, /<kr-appears-in\s+:entity-type="entityType"/)
 assert.match(read('components/facets/facet-profile.vue'), /<kr-appears-in/)
 const strip = read('components/gallery/kr-appears-in.vue')
 assert.match(strip, /useGameAppearanceStore/)

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { dreamArtSetCompletedOrdinals } from '../dreamArtSetUi'
 import { dreamArtSetNextOrdinals, dreamArtSetRetryable } from '../dreamArtSetUi'
 import {
   parseDreamArtSetPreviewChunk,
@@ -371,3 +372,23 @@ assert.ok(
     '<dream-art-set-console',
   ),
 )
+
+assert.deepEqual(dreamArtSetCompletedOrdinals(uiReceipts, 0), [3])
+assert.deepEqual(dreamArtSetCompletedOrdinals(uiReceipts, 1), [])
+const deliverySource = readFileSync('server/utils/dreamArtSetDelivery.ts', 'utf8')
+assert.ok(deliverySource.includes('dreamArtSetCompletionMatches'))
+assert.ok(deliverySource.includes('userId: viewer.id'))
+assert.ok(deliverySource.includes('dreamArtSetAttachmentAllowed'))
+const renderRoute = readFileSync('server/api/daily-dream-studio/art-sets/[id]/images/[ordinal].get.ts', 'utf8')
+assert.ok(renderRoute.includes('private, no-store'))
+assert.ok(renderRoute.includes('viewerShowsMature(user)'))
+assert.ok(renderRoute.includes('readDreamCardBytes'))
+assert.ok(!renderRoute.includes('sendRedirect'))
+const cancelRoute = readFileSync('server/api/daily-dream-studio/art-sets/[id]/cancel.post.ts', 'utf8')
+assert.ok(cancelRoute.includes('requireDailyDreamMember(event)'))
+assert.ok(cancelRoute.includes("status: 'PENDING'"))
+assert.ok(cancelRoute.includes('payload: job.payload'))
+const checkpointRoute = readFileSync('server/api/daily-dream-studio/art-sets/checkpoints.get.ts', 'utf8')
+assert.ok(checkpointRoute.includes('visibilityWhere'))
+assert.ok(checkpointRoute.includes('detectCheckpointFamily'))
+assert.ok(artSetConsole.includes('store.attach(id, attachType.value, targetId, ordinals)'))

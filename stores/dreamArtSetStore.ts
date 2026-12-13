@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { performFetch } from '@/stores/utils'
 import type {
   DreamArtSetPage,
+  DreamArtSetCheckpoint,
   DreamArtSetPreview,
   DreamArtSetStatus,
 } from '@/utils/dreamArtSetUi'
@@ -50,5 +51,14 @@ export const useDreamArtSetStore = defineStore('dreamArtSetStore', () => {
       }),
     })
   }
-  return { list, create, preview, status, dispatch }
+  function checkpoints(isPublic: boolean, isMature: boolean, after = 0) {
+    return request<{ items: DreamArtSetCheckpoint[]; nextAfter: number | null }>(endpoint + '/checkpoints?public=' + isPublic + '&mature=' + isMature + '&after=' + after)
+  }
+  function cancel(id: number, ordinal: number, jobId: number) {
+    return request<{ jobId: number }>(endpoint + '/' + id + '/cancel', { method: 'POST', body: JSON.stringify({ ordinal, jobId }) })
+  }
+  function attach(id: number, targetType: string, targetId: number, ordinals: number[]) {
+    return request<{ artImageIds: number[] }>(endpoint + '/' + id + '/attach', { method: 'POST', body: JSON.stringify({ targetType, targetId, ordinals }) })
+  }
+  return { list, create, preview, status, dispatch, checkpoints, cancel, attach }
 })

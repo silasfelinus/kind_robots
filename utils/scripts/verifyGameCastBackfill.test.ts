@@ -35,7 +35,9 @@ import {
 } from '../gameCastBackfill'
 import { CAST_WAVES, CAST_WAVE_MIGRATIONS } from '../gameCastBackfill/waves'
 import { ZUZU_BACKFILL_WAVE } from '../gameAppearanceBackfill'
+import { DEEPHEART_ART_IDS } from '../deepheart/renderedArt'
 
+const deepheartArtIds = new Set(Object.values(DEEPHEART_ART_IDS))
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const read = (relative: string): string =>
   readFileSync(join(root, relative), 'utf8')
@@ -123,8 +125,12 @@ for (const wave of CAST_WAVES) {
         assert.ok(value.length <= COMPACT_ART_PROMPT_MAX)
       }
       if (field === 'imagePath') {
+        // Deepheart's rendered art is served from the Art table by id.
+        const served = /^\/api\/deepheart\/art\/(\d+)$/.exec(value)
         assert.ok(
-          existsSync(join(root, 'public', value)),
+          served
+            ? deepheartArtIds.has(Number(served[1]))
+            : existsSync(join(root, 'public', value)),
           `${character.name} art ${value} is shipped`,
         )
       }
@@ -211,6 +217,63 @@ assert.ok(
 assert.ok(
   slimeCity.characters.every((c) => !c.fields.imagePath && c.fields.artPrompt),
   'Slime City art waits for the repaint; the dossier look is the prompt',
+)
+
+// Phase 4: the rest of the Play casts.
+const wave = (key: string) => CAST_WAVES.find((item) => item.key === key)!
+const countRoles = (key: string) =>
+  wave(key).characters.reduce<Record<string, number>>((counts, c) => {
+    counts[c.role] = (counts[c.role] ?? 0) + 1
+    return counts
+  }, {})
+assert.deepEqual(countRoles('space-princess'), { princess: 4, companion: 5 })
+const plumber = wave('save-the-plumber')
+assert.deepEqual(countRoles('save-the-plumber'), {
+  heroine: 8,
+  rescue: 1,
+  boss: 8,
+})
+assert.equal(
+  plumber.characters.filter((c) => c.name === 'Lady Spigot').length,
+  1,
+  'Lady Spigot is one row, boss and curator',
+)
+const crystal = wave('crystal-street')
+assert.deepEqual(countRoles('crystal-street'), {
+  avatar: 16,
+  resident: 22,
+  villain: 23,
+})
+assert.ok(
+  crystal.characters
+    .filter((c) => c.role === 'villain')
+    .every((c) => c.secret && !c.fields.backstory),
+  'villains stay hidden, with no backstory that gives them away',
+)
+const monstrique = wave('monstrique')
+assert.equal(monstrique.characters.length, 24)
+assert.ok(
+  !monstrique.characters.some((c) => c.key === 'roxie'),
+  'Roxie is not a playable cast member',
+)
+assert.deepEqual(
+  monstrique.characters
+    .filter((c) => c.role === 'victim')
+    .map((c) => c.key)
+    .sort(),
+  ['odette', 'violet'],
+)
+assert.deepEqual(countRoles('deepheart'), {
+  delver: 50,
+  deity: 12,
+  boss: 4,
+  figure: 3,
+})
+assert.equal(wave('ruler-hooked').characters.length, 12)
+assert.equal(wave('ecotone-locals').characters.length, 43)
+assert.ok(
+  wave('ecotone-locals').characters.every((c) => c.role === 'npc'),
+  'mystery locals are NPCs',
 )
 
 // The generated SQL fills only empty fields and never adopts a private row.

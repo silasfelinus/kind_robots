@@ -2,8 +2,8 @@
 //
 // Ecotone (Weird Humboldt) cast, read from utils/ecotone/content.ts: the four
 // guides who travel with you and the seven backgrounds you can play. The
-// locals inside the twelve mystery cases only sign a text or a voicemail, with
-// no write-up of their own, so they stay out.
+// locals inside the twelve mystery cases are their own wave
+// (ecotoneLocals.ts).
 import {
   ARCHETYPES,
   COMPANIONS,

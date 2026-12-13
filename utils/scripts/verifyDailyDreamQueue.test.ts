@@ -1117,13 +1117,18 @@ const localCreationAdapter = readFileSync(
   'server/utils/dailyDreamLocalCreationAdapter.ts',
   'utf8',
 )
+// Prettier may wrap these calls across lines; compare whitespace-insensitively.
+const compactSource = (source: string) =>
+  source.replace(/\s+/g, '').replace(/,\)/g, ')')
 assert.ok(
-  localCreationAdapter.includes(
-    "readDailyDreamCreationPlan(id, leaseToken, 'local')",
+  compactSource(localCreationAdapter).includes(
+    compactSource("readDailyDreamCreationPlan(id, leaseToken, 'local')"),
   ),
 )
 assert.ok(
-  localCreationAdapter.includes(
-    'materializeDailyDreamBundle(id, leaseToken, plan.planKey, pass.result,',
+  compactSource(localCreationAdapter).includes(
+    compactSource(
+      'materializeDailyDreamBundle(id, leaseToken, plan.planKey, pass.result,',
+    ),
   ),
 )

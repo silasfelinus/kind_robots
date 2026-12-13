@@ -55,6 +55,7 @@ export default defineEventHandler(async (event) => {
     const image = await prisma.artImage.findFirst({
       where: {
         id: entity.artImageId,
+        userId: output.Request.userId,
         isActive: true,
         ...(viewer.showMature ? {} : { isMature: false }),
       },

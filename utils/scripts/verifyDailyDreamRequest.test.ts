@@ -404,7 +404,12 @@ assert.ok(
 )
 assert.ok(composerMedia.includes('updatedAt: image.updatedAt'))
 assert.ok(studio.includes('data-testid="dream-studio-compose-actions"'))
-assert.ok(studio.includes('kr-scroll min-h-0 flex-1 overflow-y-auto'))
+assert.ok(studio.includes('kr-scroll max-h-full min-h-0 flex-1'))
+const contentHost = readFileSync('pages/[...slug].vue', 'utf8')
+assert.match(
+  contentHost,
+  /contentPath === '\/daily-dream-studio'\s*\? \{ overflow: 'clip'/,
+)
 assert.ok(studio.includes(':kind="kind"'))
 async function verifyComposerBytes() {
   const temp = await mkdtemp(path.join(tmpdir(), 'dream-card-'))

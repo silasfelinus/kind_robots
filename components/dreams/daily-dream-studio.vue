@@ -99,7 +99,7 @@
 
     <div
       v-else
-      class="kr-scroll min-h-0 flex-1 overflow-y-auto rounded-2xl border border-base-300 bg-base-100 p-3 sm:p-5"
+      class="kr-scroll max-h-full min-h-0 flex-1 rounded-2xl border border-base-300 bg-base-100 p-3 sm:p-5"
     >
       <daily-digest-browser v-if="view === 'creations'" />
       <template v-else-if="canCreate">

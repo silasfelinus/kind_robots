@@ -1436,6 +1436,16 @@ export type SerendipityCommand = Prisma.SerendipityCommandModel
  */
 export type DailyDreamArtSet = Prisma.DailyDreamArtSetModel
 /**
+ * Model DailyDreamFeedback
+ * 
+ */
+export type DailyDreamFeedback = Prisma.DailyDreamFeedbackModel
+/**
+ * Model DailyDreamComment
+ * 
+ */
+export type DailyDreamComment = Prisma.DailyDreamCommentModel
+/**
  * Model SiteStatDaily
  * 
  */

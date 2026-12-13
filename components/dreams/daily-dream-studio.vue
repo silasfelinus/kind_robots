@@ -36,10 +36,10 @@
 
     <div
       v-if="view === 'create' && canCreate"
-      class="kr-panes @5xl:grid-cols-[minmax(0,1fr)_19rem]"
+      class="kr-panes gap-2 @min-[56rem]:grid-cols-[minmax(0,1fr)_19rem]"
     >
       <section
-        class="relative isolate flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/25 bg-neutral text-neutral-content"
+        class="kr-pane relative isolate rounded-2xl border border-primary/25 bg-neutral text-neutral-content"
         data-testid="dream-studio-table"
       >
         <img
@@ -239,7 +239,7 @@
             <span class="text-xs opacity-75">{{ planSummary }}</span>
             <button
               type="button"
-              class="btn btn-ghost btn-sm text-neutral-content @5xl:hidden"
+              class="btn btn-ghost btn-sm text-neutral-content @min-[56rem]:hidden"
               @click="queueOpen = true"
             >
               My dreams
@@ -352,7 +352,7 @@
       </section>
 
       <aside
-        class="min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-xl @5xl:static @5xl:flex @5xl:shadow-none"
+        class="min-h-0 flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-xl @min-[56rem]:static @min-[56rem]:flex @min-[56rem]:shadow-none"
         :class="
           queueOpen ? 'fixed inset-x-2 bottom-2 top-32 z-40 flex' : 'hidden'
         "
@@ -382,7 +382,7 @@
           </button>
           <button
             type="button"
-            class="btn btn-ghost btn-xs btn-circle @5xl:hidden"
+            class="btn btn-ghost btn-xs btn-circle @min-[56rem]:hidden"
             aria-label="Close"
             @click="queueOpen = false"
           >

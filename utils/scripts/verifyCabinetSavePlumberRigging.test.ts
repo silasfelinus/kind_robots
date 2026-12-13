@@ -4,9 +4,11 @@ import {
   GEAR_COURSE_CODES,
   RIGGING_HIGH_WIRE,
   RIGGING_NODE_ID,
+  RIGGING_POLE,
   RIGGING_TIERS,
   TILE,
   WILDWATER_COURSE_CODES,
+  enclosedPipeRooms,
   optionalCourseAtNode,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
@@ -18,6 +20,13 @@ const def = BIG_TOP_RIGGING
 assert.equal(optionalCourseAtNode(RIGGING_NODE_ID), def)
 const stage = parseStage(def)
 assert.equal(stage.rows, 36)
+assert.equal(stage.cols, RIGGING_POLE.start + RIGGING_POLE.width)
+assert.equal(stage.doors.length, 2)
+assert.ok(
+  enclosedPipeRooms(stage).some(
+    (room) => room.left === RIGGING_POLE.start * TILE,
+  ),
+)
 assert.ok(GEAR_COURSE_CODES.includes(def.code))
 const wire = RIGGING_HIGH_WIRE
 assert.deepEqual(
@@ -77,6 +86,21 @@ console.log(
 for (let i = 1; i < RIGGING_TIERS.length - 1; i++) {
   const tier = RIGGING_TIERS[i]!
   const next = RIGGING_TIERS[i + 1]!
+  if (i === 2) {
+    const pole = RIGGING_POLE
+    walkTo(run, pole.entry + 0.5)
+    frame(run, [], ['down'])
+    assert.equal(run.hero.x, (pole.exit + 0.5) * TILE)
+    assert.ok(run.activePipeRoom, 'enters the sealed tent pole')
+    walkTo(run, pole.start + 3.5)
+    assert.equal(feetRow(run), pole.floor)
+    walkTo(run, pole.exit + 0.5)
+    frame(run, [], ['down'])
+    assert.equal(run.hero.x, (pole.entry + 0.5) * TILE)
+    assert.equal(run.activePipeRoom, undefined)
+    assert.equal(feetRow(run), tier.floor)
+    assert.deepEqual(run.cleared, [])
+  }
   const trampoline = run.springs.find(
     (s) => s.x === (tier.spring + 0.5) * TILE,
   )!

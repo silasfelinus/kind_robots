@@ -1,0 +1,134 @@
+import { createError } from 'h3'
+import { buildKrea2WorkflowFromRequest } from '../api/comfy/krea2/utils/workflow'
+import { artRequestKeyFingerprint } from './artRequestKey'
+import { canonicalJson, enrichArtJobPayload, sha256 } from './artJobProvenance'
+import { assertQueuedArtPromptContract } from './artJobQueueSettings'
+import {
+  dailyDreamCreationArtKey,
+  type DailyDreamCreatedText,
+  type DailyDreamCreationPlan,
+} from './dailyDreamCreationPlan'
+import {
+  compactArtReferenceAllowance,
+  compactArtReferenceClause,
+  compactArtReferenceBudget,
+} from '../../utils/compactArtPrompt'
+
+export const DREAM_CREATION_PROJECT = 'daily-dream-studio'
+export const DREAM_CREATION_ART_PREFIX = 'ddcreate:'
+
+export function isDreamCreationArtKey(value: unknown): boolean {
+  return (
+    typeof value === 'string' &&
+    value.trim().toLowerCase().startsWith(DREAM_CREATION_ART_PREFIX)
+  )
+}
+
+export type CreationArtScope = {
+  userId: number
+  isPublic: boolean
+  isMature: boolean
+}
+type OutputSpec = DailyDreamCreationPlan['outputs'][number]
+type CreationArtContext = Pick<OutputSpec, 'facets' | 'references'>
+type CreationEntity = {
+  entityType: 'dream' | 'character' | 'reward' | 'scenario'
+  entityId: number
+}
+
+export function creationArtContextDigest(
+  scope: CreationArtScope,
+  context: CreationArtContext,
+): string {
+  return sha256(
+    canonicalJson({
+      scope,
+      facets: context.facets,
+      references: context.references,
+    }),
+  )
+}
+
+/** The same local Krea 2 builder as ordinary art enqueue. No synchronous
+ * provider call, cloud fallback, paid operation, or caller-supplied graph. */
+export function buildDailyDreamCreationArt(input: {
+  scope: CreationArtScope
+  requestId: number
+  spec: OutputSpec
+  text: DailyDreamCreatedText
+  entity: CreationEntity
+}) {
+  const { scope, requestId, spec, text, entity } = input
+  const requestKey = dailyDreamCreationArtKey(requestId, spec.id)
+  if (
+    requestKey !== spec.artKey ||
+    spec.key !== text.key ||
+    spec.kind !== text.kind
+  )
+    throw createError({
+      statusCode: 400,
+      message: 'Creation art identity mismatch.',
+    })
+  const contextClauses = [
+    ...new Set(
+      [
+        ...spec.references.map((ref) => ref.clause),
+        ...spec.facets.map((facet) => facet.clause),
+      ]
+        .map((clause) => clause.replace(/\s+/g, ' ').trim())
+        .filter(Boolean),
+    ),
+  ]
+  const allowance = compactArtReferenceAllowance(
+    compactArtReferenceBudget('krea2'),
+    contextClauses.length,
+  )
+  const base = text.artPrompt.replace(/\s+/g, ' ').trim()
+  const clauses = contextClauses
+    .map((clause) => compactArtReferenceClause('', clause, null, allowance))
+    .filter(
+      (clause) => clause && !base.toLowerCase().includes(clause.toLowerCase()),
+    )
+  const promptString = [base, ...new Set(clauses)].join(', ')
+  const seed = Number.parseInt(sha256(requestKey).slice(0, 7), 16)
+  const wide = spec.kind === 'Location' || spec.kind === 'Scenario'
+  const { workflow } = buildKrea2WorkflowFromRequest({
+    prompt: promptString,
+    seed,
+    width: wide ? 1280 : 1024,
+    height: wide ? 720 : 1024,
+  })
+  const raw = {
+    engine: 'krea2',
+    workflow,
+    promptString,
+    requestKey,
+    save: {
+      isPublic: scope.isPublic,
+      isMature: scope.isMature,
+      designer: 'Dream Studio',
+      artCollectionIds: [],
+    },
+    dreamStudioCreation: {
+      version: 1,
+      requestId,
+      outputId: spec.id,
+      outputKey: spec.key,
+      ...entity,
+      contextDigest: creationArtContextDigest(scope, spec),
+    },
+  }
+  assertQueuedArtPromptContract('COMFY', raw)
+  const { payload } = enrichArtJobPayload('COMFY', raw, {
+    projectSlug: DREAM_CREATION_PROJECT,
+    idempotencyKey: requestKey,
+  })
+  return {
+    engine: 'COMFY' as const,
+    userId: scope.userId,
+    projectSlug: DREAM_CREATION_PROJECT,
+    priority: 100,
+    attemptFingerprint: artRequestKeyFingerprint(requestKey),
+    payload: JSON.stringify(payload),
+  }
+}

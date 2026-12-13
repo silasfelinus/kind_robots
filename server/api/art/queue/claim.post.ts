@@ -53,6 +53,7 @@ import { reconcileQueuedArtJobCoverage } from '../../../utils/artJobQueueCoverag
 import { assertQueuedArtPromptContract } from '../../../utils/artJobQueueSettings'
 import { revalidateArtRandomJobReferences } from '../../../utils/artRandomReferenceReplay'
 import { revalidateArtFixedJobFacets } from '../../../utils/artFacetSelection'
+import { revalidateDailyDreamCreationArt } from '../../../utils/dailyDreamCreationArt'
 import {
   recordSamplerRepair,
   repairQueuedArtSampler,
@@ -429,6 +430,11 @@ export default defineEventHandler(async (event) => {
         validatingReferences = true
         await revalidateArtRandomJobReferences(payloadForGate, candidate.userId)
         await revalidateArtFixedJobFacets(payloadForGate, candidate.userId)
+        await revalidateDailyDreamCreationArt(
+          payloadForGate,
+          candidate.id,
+          candidate.userId,
+        )
         validatingReferences = false
         assertQueuedArtPromptContract(candidate.engine, payloadForGate)
 

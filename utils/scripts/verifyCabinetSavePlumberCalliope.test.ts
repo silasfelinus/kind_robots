@@ -227,6 +227,7 @@ const key = arena.keys[0]!
 walkTo(organ, key + 0.5)
 assert.ok(organ.locked)
 for (let hp = 3; hp > 0; hp--) {
+  if (hp < 3) walkTo(organ, key - 0.5)
   const pipes = new Set<number>()
   for (let i = 0; i < 900 && organ.boss?.state !== 'burst'; i++) {
     frame(organ)

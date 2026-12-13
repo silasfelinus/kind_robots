@@ -58,7 +58,7 @@ if (args.includes('--sql')) {
         .join(', ')}`,
     )
     console.log(
-      `  ${summary.pinned} pinned to a known row (${summary.linkOnly} canon, link only), ${summary.withReuseSlugs} with a known slug, ${summary.secret} hidden, ${summary.withArt} with game art`,
+      `  ${summary.pinned} pinned to a known row (${summary.linkOnly} canon, link only), ${summary.withReuseSlugs} with a known slug, ${summary.secret} hidden, ${summary.withArt} with game art, ${summary.linkedElsewhere} also linked in another game`,
     )
     if (args.includes('--list')) {
       for (const character of wave.characters) {

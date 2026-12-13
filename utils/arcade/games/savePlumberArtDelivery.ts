@@ -398,6 +398,35 @@ export const STRONGMAN_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Mirror Ticket Hall keepers (Conductor MIRROR-TICKET-HALL ledger): the four
+// renders an agent frame review kept on 2026-12-13. The ticket booth (83633)
+// and Hall of Two plate (83637) were rejected for magenta that survives the
+// key, so their slots stay code-drawn. Opt-in; actual writes still require
+// admin curation. Mirrored collision, turns, exit, twin and crack stay
+// code-owned.
+export const MIRROR_HALL_DELIVERY_CANDIDATES = {
+  mirrorReflectionHall: {
+    path: `${ROOT}/props/mirror-reflection-hall.webp`,
+    job: 83632,
+    image: 289285,
+  },
+  mirrorCrackedFloor: {
+    path: `${ROOT}/props/mirror-cracked-floor.webp`,
+    job: 83634,
+    image: 289287,
+  },
+  mirrorGalleryLoop: {
+    path: `${ROOT}/props/mirror-gallery-loop.webp`,
+    job: 83635,
+    image: 289288,
+  },
+  mirrorStandingFrame: {
+    path: `${ROOT}/props/mirror-standing-frame.webp`,
+    job: 83636,
+    image: 289289,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -414,6 +443,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...PARADE_DELIVERY_CANDIDATES,
   ...COTTONGEAR_DELIVERY_CANDIDATES,
   ...STRONGMAN_DELIVERY_CANDIDATES,
+  ...MIRROR_HALL_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

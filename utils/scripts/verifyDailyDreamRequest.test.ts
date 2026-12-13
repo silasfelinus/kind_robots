@@ -362,7 +362,11 @@ assert.ok(composerMedia.includes('private, no-store'))
 assert.ok(composerMedia.includes("userHasRole(auth.user, 'FAMILY')"))
 assert.ok(composerMedia.includes('dreamStudioCardReceiptMatches'))
 assert.ok(!composerMedia.includes('sendRedirect'))
-assert.ok(!composerMedia.includes('isPublic: true'))
+assert.match(
+  composerMedia,
+  /where: \{\s*id: card\.imageId,\s*isPublic: false,\s*isMature: false,\s*isActive: true,/,
+)
+assert.doesNotMatch(composerMedia, /prisma\.artImage\.(?:update|upsert)/)
 assert.ok(studio.includes('<dream-studio-output-card-art'))
 const composerCard = readFileSync(
   'components/dreams/dream-studio-output-card-art.vue',

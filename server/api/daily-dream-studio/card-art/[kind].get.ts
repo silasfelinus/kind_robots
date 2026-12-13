@@ -53,7 +53,12 @@ export default defineEventHandler(async (event) => {
       select: { id: true, status: true, artImageId: true, projectSlug: true },
     })
     const image = await prisma.artImage.findUnique({
-      where: { id: card.imageId },
+      where: {
+        id: card.imageId,
+        isPublic: false,
+        isMature: false,
+        isActive: true,
+      },
       select: {
         id: true,
         isPublic: true,

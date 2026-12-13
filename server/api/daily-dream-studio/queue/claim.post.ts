@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
         statusCode: 403,
         message: 'Render-box credentials required.',
       })
-    if (input.stage !== 'pitch')
+    if (input.stage === 'create' && input.provider === 'local')
       throw createError({
         statusCode: 503,
         message: 'Creation worker unavailable.',

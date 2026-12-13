@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { planDailyDreamCreation, normalizeDailyDreamCreationResult, dailyDreamCreationArtKey, dailyDreamOwnedVibeLink } from '../../server/utils/dailyDreamCreationPlan'
 import {
   agentPitchPlansMatch,
   parseAgentPitchPlanKeys,
@@ -708,3 +709,59 @@ assert.ok(planRoute.includes('auth.isServerKey'))
 assert.ok(planRoute.includes('private, no-store'))
 assert.ok(completionRoute.includes('completeTrustedAgentPitch'))
 assert.ok(pitchStage.includes('revision: expectedRevision'))
+
+const creationInput = normalizeDailyDreamInput({
+  version: 1, provider: 'agent', pitchCount: 1, sharedDirection: 'Glass city',
+  outputs: [{ key: 'vibe', kind: 'Dream Vibe' }, { key: 'person', kind: 'Character' }],
+})
+const creationArgs = {
+  requestId: 71, input: creationInput, isPublic: false, isMature: false,
+  outputs: creationInput.outputs.map((spec, index) => ({
+    id: index + 1, outputKey: spec.key, kind: spec.kind, revision: 2,
+    status: 'READY', entityId: null, entityType: null, pitchRound: 1,
+    selectedPitchId: index + 1, selectionComment: 'More wonder',
+    Pitches: [{ id: index + 1, round: 1, title: 'Selected', body: 'Selected text' }],
+  })),
+  context: {
+    allowExternalModel: false,
+    sharedReferences: [{ id: 13, kind: 'vibe', isPublic: false, isMature: false }],
+    outputs: creationInput.outputs.map(spec => ({ key: spec.key, facets: [{ id: 7, clause: 'glass' }], references: [] })),
+  },
+}
+const creation = planDailyDreamCreation(creationArgs)
+assert.equal(creation.outputs[0]?.selected?.body, 'Selected text')
+assert.equal(creation.outputs[0]?.comment, 'More wonder')
+assert.equal(creation.outputs[1]?.artKey, 'ddcreate:71:2')
+assert.deepEqual(creation.existingVibeIds, [13])
+assert.deepEqual(planDailyDreamCreation(creationArgs), creation)
+assert.notEqual(planDailyDreamCreation({ ...creationArgs, isPublic: true }).planKey, creation.planKey)
+assert.throws(() => planDailyDreamCreation({ ...creationArgs, outputs: creationArgs.outputs.map(row => ({ ...row, pitchRound: 2 })) }))
+assert.throws(() => planDailyDreamCreation({ ...creationArgs, outputs: creationArgs.outputs.map(row => ({ ...row, entityId: 1 })) }))
+const direct = planDailyDreamCreation({
+  ...creationArgs, input: { ...creationInput, pitchCount: 0 },
+  outputs: creationArgs.outputs.map(row => ({ ...row, selectedPitchId: null, Pitches: [] })),
+})
+assert.equal(direct.outputs[0]?.selected, null)
+const bundleResult = { outputs: creation.outputs.map(o => ({
+  key: o.key, title: 'New resource', description: 'Its story.',
+  artPrompt: 'Glass streets', compactArtPrompt: 'crystal towers',
+})) }
+assert.equal(normalizeDailyDreamCreationResult(bundleResult, creation).length, 2)
+assert.throws(() => normalizeDailyDreamCreationResult({ outputs: bundleResult.outputs.slice(0, 1) }, creation))
+assert.throws(() => normalizeDailyDreamCreationResult({ outputs: bundleResult.outputs.map(o => ({ ...o, userId: 1 })) }, creation))
+assert.throws(() => dailyDreamCreationArtKey(71, 0))
+const vibeScope = { userId: 7, isPublic: false, isMature: false }
+const vibe = { ...vibeScope, isActive: true, dreamType: 'PITCH' }
+assert.ok(dailyDreamOwnedVibeLink(vibeScope, vibe))
+assert.ok(!dailyDreamOwnedVibeLink(vibeScope, { ...vibe, userId: 8 }))
+assert.ok(!dailyDreamOwnedVibeLink(vibeScope, { ...vibe, isPublic: true }))
+assert.ok(!dailyDreamOwnedVibeLink(vibeScope, { ...vibe, dreamType: 'LOCATION' }))
+const writer = readFileSync('server/utils/dailyDreamCreationWriter.ts', 'utf8')
+assert.ok(writer.includes('await enqueueArt(tx,'))
+assert.ok(writer.includes('attemptFingerprint: artRequestKeyFingerprint(spec.artKey)'))
+assert.ok(writer.includes("isolationLevel: 'Serializable'"))
+assert.ok(writer.includes('tx.dreamRelation.createMany'))
+assert.ok(writer.includes('tx.characterFacet.createMany'))
+assert.ok(writer.includes('tx.rewardFacet.createMany'))
+assert.ok(writer.includes('tx.scenarioFacet.createMany'))
+assert.ok(writer.includes('tx.dailyDreamClaim.updateMany'))

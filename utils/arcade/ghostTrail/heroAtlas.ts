@@ -36,8 +36,8 @@ export const HERO_ATLAS_MIN_FRAMES: Record<ZuzuPose['action'], number> = {
  * right shoulder, never mirrored: each facing is its own clip). White ground and floor shadow keyed out,
  * every frame on a 160x144 cell with his feet on (80, 138); at scale 0.25 he stands 30 logical px, the
  * height of the code-drawn hero. artImageId is the first source clip. Poncho-on idle, walk, jump, fall and
- * ground throw only: cut, crouch, hit, poncho-loss, death and every poncho-off action stay code-drawn
- * until their clips pass review.
+ * ground throw, then the poncho-off set and the poncho-off katana cut; crouch, hit, poncho-loss, death and
+ * the poncho-on cut stay code-drawn until their clips pass review.
  */
 const HERO_ATLAS_DIR = '/zuzu-ghost-trail/hero'
 function hero(
@@ -90,6 +90,11 @@ export const VERIFIED_HERO_ATLASES: readonly HeroAtlas[] = [
   hero('left-exposed-jump', -1, false, 'jump', 3, 3, 289194, true),
   hero('left-exposed-fall', -1, false, 'fall', 2, 2, 289194, true),
   hero('left-exposed-throw', -1, false, 'throw', 4, 4, 289196),
+  // Katana cut (GHOST-TRAIL-GEN2-CLIPS-3.yaml): each clip starts and ends on a reviewed one-blade ready key
+  // (KEYS-4 unarmed -> KEYS-5 cut-ready), so the only sword in every frame is the one in his paws.
+  // Poncho-on cut joins once the right-facing ready key passes review (both facings or neither).
+  hero('right-exposed-cut', 1, false, 'cut', 5, 5, 289283),
+  hero('left-exposed-cut', -1, false, 'cut', 5, 5, 289291),
 ]
 
 export function heroAtlasFor(

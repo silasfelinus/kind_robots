@@ -463,6 +463,8 @@ export type StageDef = {
   }
   /** A pipe entrance which unlocks between beats, not on the beat. */
   offbeatDoor?: { col: number; row: number; period: number }
+  /** Calliope's pipe organ and three playable keys at the fortress exit. */
+  calliope?: { gate: number; end: number; keys: number[]; keyRow: number }
   gearPress?: { period: number; open: number }
   /** Fruit presses (3-f Pressroom Keep); see FruitPress. */
   presses?: FruitPress[]
@@ -8796,10 +8798,19 @@ function calliopeOffbeatRow(row: number): string {
   }).join('')
 }
 
+export const CALLIOPE_ARENA = {
+  gate: 190,
+  end: 206,
+  keys: [194, 197, 200],
+  keyRow: 20,
+  boss: 203,
+}
+
 export const CALLIOPE_KEEP: StageDef = {
   code: '4-f',
   name: 'Calliope Keep',
   beatPlatforms: CALLIOPE_BEATS,
+  calliope: CALLIOPE_ARENA,
   offbeatDoor: {
     col: CALLIOPE_OFFBEAT.entry,
     row: CALLIOPE_OFFBEAT.floor,
@@ -8832,8 +8843,10 @@ export const CALLIOPE_KEEP: StageDef = {
         if (row === 20) {
           if (col === 2) return '@'
           if (col === 102) return 'K'
-          if (col === 200) return 'G'
-          if ([14, 94, 112, 194].includes(col)) return 'o'
+          if (col === CALLIOPE_ARENA.gate) return 'X'
+          if (col === CALLIOPE_ARENA.boss) return 'M'
+          if (CALLIOPE_ARENA.keys.includes(col)) return '='
+          if ([14, 94, 112].includes(col)) return 'o'
         }
         if (row === 18 && col >= 98 && col <= 106) return '='
         if (row === 17 && col === 103) return 'o'

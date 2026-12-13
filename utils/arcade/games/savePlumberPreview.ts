@@ -1572,6 +1572,10 @@ export class PlumberRun implements ArcadeGameInstance {
   clinging = false
   /** Old Pulpjaw's arena, if this stage holds it. */
   private pulpjawDef: StageDef['pulpjaw']
+  private calliopeArena: StageDef['calliope']
+  calliopePipes = 0
+  calliopeReturns = 0
+  calliopeNotes: { x: number; y: number; returning: boolean }[] = []
   gusts: Gust[] = []
   /** Crates in flight from the Pocket Lift. */
   thrown: Soot[] = []
@@ -2918,6 +2922,10 @@ export class PlumberRun implements ArcadeGameInstance {
     this.rebounding = false
     this.clinging = false
     this.pulpjawDef = def.pulpjaw
+    this.calliopeArena = def.calliope
+    this.calliopePipes = 0
+    this.calliopeReturns = 0
+    this.calliopeNotes = []
     this.slopeRush = def.slopeRush
     let rushers = 0
     this.rustValve = def.rustValve
@@ -3372,17 +3380,26 @@ export class PlumberRun implements ArcadeGameInstance {
           const foreman = stage.code === '1-f'
           const pulpJaw = stage.code === '3-f'
           const bosun = stage.code === '2-f'
+          const calliope = !!def.calliope
           this.boss = {
             kind: foreman ? 'flange' : (BOSS_KINDS[world - 1] ?? 'pressure'),
-            name: foreman
-              ? 'Foreman Flange'
+            name: calliope
+              ? 'The Calliope'
+              : foreman
+                ? 'Foreman Flange'
               : pulpJaw
                 ? 'Old Pulpjaw'
                 : bosun
                   ? 'Bosun Brine'
                   : PLUMBER_WORLDS[world - 1]!.boss.name,
-            taunts: foreman
+            taunts: calliope
               ? {
+                  enter: 'Watch my pipes! Stomp a key to play my notes back.',
+                  hit: ['A sour note!', 'Mind the tempo!'],
+                  defeat: 'The encore is yours!',
+                }
+              : foreman
+                ? {
                   enter: 'Stun a roller with your wrench, then send it back!',
                   hit: [
                     'My axle! You are not on the crew list!',
@@ -5111,10 +5128,15 @@ export class PlumberRun implements ArcadeGameInstance {
         Math.abs(hero.y + TALL / 2 - (this.goal.y - 24)) < 36)
     )
       return this.stageClear()
-    if (this.stage.gate !== null && !this.locked) {
+    if (
+      this.stage.gate !== null &&
+      !this.locked &&
+      (!this.calliopeArena || !this.activePipeRoom)
+    ) {
       const gateX = (this.stage.gate + 1) * TILE + HALF
       if (hero.x > gateX + TILE) {
-        if (this.assemblyFoes || this.tiltRoller) this.stopWildwater()
+        if (this.assemblyFoes || this.tiltRoller || this.calliopeArena)
+          this.stopWildwater()
         this.locked = true
         for (let row = 1; row < this.groundRow; row++)
           this.setSolid(this.stage.gate, row, SOLID_BLOCK)
@@ -5944,7 +5966,10 @@ export class PlumberRun implements ArcadeGameInstance {
     const room = this.activePipeRoom
     if (room) return this.roomCameraAxis(this.hero.x, room.left, room.right, W)
     const max = this.stage.cols * TILE - W
-    if (this.locked) return max
+    if (this.locked)
+      return this.calliopeArena
+        ? Math.max(0, this.calliopeArena.end * TILE - W)
+        : max
     return Math.max(0, Math.min(max, this.hero.x - W * 0.5 + this.cameraLead))
   }
 
@@ -9934,6 +9959,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const hero = this.hero
     boss.timer--
     if (this.pulpjawDef) return this.updatePulpjaw(boss, prevBottom)
+    if (this.calliopeArena) return this.updateCalliope(boss, prevBottom)
     const left = ((this.stage.gate ?? 0) + 3) * TILE
     const right = (this.stage.cols - 2) * TILE
     if (
@@ -10353,8 +10379,104 @@ export class PlumberRun implements ArcadeGameInstance {
     hero.x = boss.x + (hero.x < boss.x ? -1 : 1) * (half + HALF - 3)
   }
 
-  private hitBoss(roller = false, crate = false, stem = false) {
+  private updateCalliope(boss: Boss, prevBottom: number) {
+    const arena = this.calliopeArena!
+    const hero = this.hero
+    const keyY = arena.keyRow * TILE
+    switch (boss.state) {
+      case 'wait':
+        return
+      case 'walk':
+        if (boss.timer <= 0) {
+          boss.state = 'tell'
+          boss.timer = 72
+          this.calliopePipes = 0
+        }
+        break
+      case 'tell': {
+        const lit = Math.min(3, Math.floor((72 - boss.timer) / 24) + 1)
+        if (lit !== this.calliopePipes) this.sound.play('blip')
+        this.calliopePipes = lit
+        if (boss.timer <= 0) {
+          boss.state = 'burst'
+          boss.timer = 110
+          this.calliopeNotes = [0, 1, 2].map((i) => ({
+            x: boss.x - 18 - i * 8,
+            y: boss.floor - 18 - i * 14,
+            returning: false,
+          }))
+          this.sound.play('warn')
+        }
+        break
+      }
+      case 'burst':
+        if (boss.timer <= 0) {
+          boss.state = 'recover'
+          boss.timer = 100
+        }
+        break
+      case 'recover':
+        if (boss.timer <= 0) {
+          boss.state = 'walk'
+          boss.timer = 60
+          this.calliopeNotes = []
+        }
+        break
+      case 'hurt':
+        if (boss.timer <= 0) {
+          boss.state = boss.hp > 0 ? 'walk' : 'defeat'
+          boss.timer = boss.hp > 0 ? 60 : 170
+        }
+        return
+      case 'defeat':
+        if (boss.timer <= 0) this.stageClear()
+        return
+    }
+
+    const stomp =
+      prevBottom < keyY - 0.5 &&
+      hero.y + TALL >= keyY - 0.5 &&
+      this.ground &&
+      arena.keys.some((col) => Math.abs(hero.x - (col + 0.5) * TILE) < 12)
+    if (
+      stomp &&
+      this.calliopeNotes.some((note) => !note.returning) &&
+      (boss.state === 'burst' || boss.state === 'recover')
+    ) {
+      for (const note of this.calliopeNotes) note.returning = true
+      this.calliopeReturns++
+      this.sound.play('extra')
+    }
+    for (const note of this.calliopeNotes) {
+      note.x += note.returning ? 4 : -1.4
+      if (note.returning && note.x >= boss.x - 8) {
+        this.calliopeNotes = []
+        this.hitBoss(false, false, false, true)
+        return
+      }
+      if (
+        !note.returning &&
+        Math.abs(note.x - hero.x) < HALF + 5 &&
+        note.y > hero.y &&
+        note.y < hero.y + TALL
+      ) {
+        this.hurt(-1)
+        note.x = arena.gate * TILE - 1
+      }
+    }
+    this.calliopeNotes = this.calliopeNotes.filter(
+      (note) => note.x > arena.gate * TILE,
+    )
+  }
+
+  private hitBoss(
+    roller = false,
+    crate = false,
+    stem = false,
+    returnedNote = false,
+  ) {
     const boss = this.boss!
+    if (this.calliopeArena && !returnedNote) return
     // Soft in phase three, the Baron only falls to a plucked stem.
     if (this.baronArena && this.baronPhase === 3 && !stem) return
     // Old Pulpjaw is hurt only through his release valve, by a rebound.
@@ -16854,6 +16976,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderBoss(g: CanvasRenderingContext2D) {
     const boss = this.boss!
     if (this.pulpjawDef) return this.renderPulpjaw(g, boss)
+    if (this.calliopeArena) return this.renderCalliope(g, boss)
     if (this.baronArena && boss.hp > 0) this.renderBaronArena(g, boss)
     if (this.duchessArena && boss.hp > 0) {
       const telling = boss.state === 'tell' || boss.state === 'burst'
@@ -17305,6 +17428,43 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   /** Old Pulpjaw: a press head on a screw, his plate, drips and crown valve. */
+  private renderCalliope(g: CanvasRenderingContext2D, boss: Boss) {
+    const arena = this.calliopeArena!
+    if (boss.state === 'defeat' && this.tick % 8 < 4) return
+    g.fillStyle = '#713e63'
+    g.fillRect(boss.x - 24, boss.floor - 58, 48, 58)
+    for (let i = 0; i < 3; i++) {
+      const x = boss.x - 20 + i * 16
+      const height = 64 + i * 8
+      g.fillStyle = i < this.calliopePipes ? '#ffe498' : '#ad8258'
+      g.fillRect(x, boss.floor - height, 12, height - 22)
+      g.fillStyle = '#614057'
+      g.fillRect(x + 2, boss.floor - height + 4, 8, 4)
+    }
+    for (const col of arena.keys) {
+      g.fillStyle = '#f7dfad'
+      g.fillRect(col * TILE, arena.keyRow * TILE, TILE, 5)
+      g.fillStyle = '#65415e'
+      g.fillRect(col * TILE + 2, arena.keyRow * TILE + 4, TILE - 4, 3)
+    }
+    for (const note of this.calliopeNotes) {
+      g.fillStyle = note.returning ? '#9df6cc' : '#f5bf83'
+      g.beginPath()
+      g.ellipse(note.x, note.y, 6, 4, -0.3, 0, Math.PI * 2)
+      g.fill()
+      g.fillRect(note.x + 4, note.y - 11, 2, 10)
+      g.fillRect(note.x + 4, note.y - 11, 6, 3)
+    }
+    this.text(
+      g,
+      boss.state === 'tell' ? 'WATCH THE PIPES' : 'STOMP A KEY',
+      boss.x - 16,
+      boss.floor - 96,
+      10,
+      '#ffe498',
+    )
+  }
+
   private renderPulpjaw(g: CanvasRenderingContext2D, boss: Boss) {
     if (boss.state === 'defeat' && this.tick % 8 < 4) return
     const half = (this.pulpjawDef!.width * TILE) / 2

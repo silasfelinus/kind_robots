@@ -794,6 +794,7 @@ type Spring = {
   fish?: boolean
   harvest?: number
   sugar?: boolean
+  canvasWidth?: number
   ballastSensitive?: boolean
 }
 type Token = { x: number; y: number; taken: boolean }
@@ -5900,13 +5901,18 @@ export class PlumberRun implements ArcadeGameInstance {
       // floor still catches her; lighter powers retain the ordinary bounce.
       if (spring.ballastSensitive && this.power === 'ballast') continue
       if (hero.vy < 0 && !this.ground) continue
-      if (Math.abs(hero.x - spring.x) > (spring.sugar ? 19 : 12)) continue
+      const reach = spring.canvasWidth
+        ? spring.canvasWidth / 2
+        : spring.sugar
+          ? 19
+          : 12
+      if (Math.abs(hero.x - spring.x) > reach) continue
       const top = spring.y - 10
       const feet = hero.y + TALL
       const landing = prevBottom <= top + 1 && feet >= top
       const stepping =
         this.ground &&
-        Math.abs(hero.x - spring.x) < 9 &&
+        Math.abs(hero.x - spring.x) < (spring.canvasWidth ? reach : 9) &&
         Math.abs(feet - spring.y) < 2
       if (landing || stepping) {
         hero.y = top - TALL
@@ -7424,6 +7430,16 @@ export class PlumberRun implements ArcadeGameInstance {
         pad: null,
       })
     }
+    if (wild.tentCollapse) {
+      const { from, to, row } = wild.tentCollapse
+      this.springs.push({
+        x: ((from + to + 1) * TILE) / 2,
+        y: row * TILE,
+        squash: 0,
+        canvasWidth: (to - from + 1) * TILE,
+        ballastSensitive: true,
+      })
+    }
     if (wild.spunSugar) {
       const cart = this.orchardCarts[wild.spunSugar.line]
       if (cart) {
@@ -7888,6 +7904,8 @@ export class PlumberRun implements ArcadeGameInstance {
         this.platforms.push(cart.deck)
       this.springs = this.springs.filter((spring) => !spring.sugar)
     }
+    if (this.wildwater?.tentCollapse)
+      this.springs = this.springs.filter((spring) => !spring.canvasWidth)
     if (this.wildwater?.harvestWind)
       this.springs = this.springs.filter(
         (spring) => spring.harvest === undefined,
@@ -14473,6 +14491,17 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const spring of this.springs) {
       const squash = spring.squash ? 0.7 : 1
+      if (spring.canvasWidth) {
+        const left = spring.x - spring.canvasWidth / 2
+        const height = this.power === 'ballast' ? 4 : 10 * squash
+        g.fillStyle = '#a33d69'
+        g.fillRect(left, spring.y - height, spring.canvasWidth, height)
+        g.fillStyle = '#ffd883'
+        for (let x = left; x < left + spring.canvasWidth; x += TILE)
+          g.fillRect(x, spring.y - height, 3, height)
+        this.text(g, 'TENT COLLAPSE', spring.x, spring.y - 23, 9, '#ffd883')
+        continue
+      }
       if (spring.ballastSensitive) {
         g.fillStyle = '#d54875'
         g.fillRect(spring.x - 13, spring.y - 5, 26, 5)

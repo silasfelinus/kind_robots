@@ -6,6 +6,7 @@ import {
   RIGGING_NODE_ID,
   RIGGING_TIERS,
   TILE,
+  WILDWATER_COURSE_CODES,
   optionalCourseAtNode,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
@@ -70,6 +71,82 @@ assert.equal(run.deaths, 0)
 console.log(
   'Big Top Rigging: boots suppress bounce, light power reaches the next tier',
 )
+
+// Continue the same live attempt through the other three rising tiers.
+// No repositioning or checkpoint injection is used for this connected clear.
+for (let i = 1; i < RIGGING_TIERS.length - 1; i++) {
+  const tier = RIGGING_TIERS[i]!
+  const next = RIGGING_TIERS[i + 1]!
+  const trampoline = run.springs.find(
+    (s) => s.x === (tier.spring + 0.5) * TILE,
+  )!
+  let launched = false
+  for (let tick = 0; tick < 300 && run.mode === 'play'; tick++) {
+    frame(run, ['right'])
+    if (trampoline.squash === 12 && run.hero.vy < 0) {
+      launched = true
+      break
+    }
+  }
+  assert.ok(launched, 'launches from tier ' + i)
+  const destination = (next.from + 2.5) * TILE
+  for (let tick = 0; tick < 180 && run.mode === 'play'; tick++) {
+    const error = destination - run.hero.x - run.hero.vx * 5
+    frame(run, error > 3 ? ['right'] : error < -3 ? ['left'] : [])
+    if (run.ground && feetRow(run) === next.floor) break
+  }
+  assert.ok(run.ground, 'lands at tier ' + (i + 1))
+  assert.equal(feetRow(run), next.floor)
+}
+walkTo(run, wire.gear + 0.5)
+assert.ok(jumpTo(run, wire.gear + 0.5, wire.row))
+assert.ok(run.gear?.taken, 'connected climb reaches the high-wire Gear')
+for (let tick = 0; tick < 240 && run.mode === 'play'; tick++)
+  frame(run, ['right'])
+assert.deepEqual(run.cleared, [def.code])
+assert.equal(run.deaths, 0)
+console.log('Big Top Rigging: connected five-tier climb, Gear and exit')
+
+// Localized Tent Collapse witness: the tap drops a continuous bounce sheet.
+{
+  const wild = def.wildwater!
+  const sheet = wild.tentCollapse!
+  assert.equal(wild.name, 'Tent Collapse')
+  assert.ok(WILDWATER_COURSE_CODES.includes(def.code))
+  const tent = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: def },
+  )
+  for (let tick = 0; tick < 70; tick++) frame(tent)
+  tent.hero.x = (wild.tap.col + 0.5) * TILE
+  tent.hero.y = sheet.row * TILE - HERO_TALL
+  tent.hero.vx = 0
+  tent.hero.vy = 0
+  for (let tick = 0; tick < 10; tick++) frame(tent)
+  assert.equal(
+    tent.springs.some((s) => s.canvasWidth),
+    false,
+  )
+  frame(tent, [], ['x'])
+  assert.equal(tent.wildwaterActive, true)
+  const canvas = tent.springs.find((s) => s.canvasWidth)!
+  assert.equal(canvas.canvasWidth, (sheet.to - sheet.from + 1) * TILE)
+  const pearlX = (wild.pearl.col + 0.5) * TILE
+  let sprang = false
+  for (let tick = 0; tick < 160 && tent.wildwaterActive; tick++) {
+    const error = pearlX - tent.hero.x - tent.hero.vx * 5
+    frame(tent, error > 3 ? ['right'] : error < -3 ? ['left'] : [])
+    if (canvas.squash === 12 && tent.hero.vy < 0) sprang = true
+  }
+  assert.ok(sprang, 'the fallen canvas launches the heroine')
+  assert.ok(tent.pearls.has(def.code))
+  assert.equal(tent.wildwaterActive, false)
+  assert.equal(
+    tent.springs.some((s) => s.canvasWidth),
+    false,
+  )
+  assert.equal(tent.deaths, 0)
+}
 
 // Localized summit witness: start below the high wire, then use only inputs
 // to jump to it. The connected climb is a separate acceptance requirement.

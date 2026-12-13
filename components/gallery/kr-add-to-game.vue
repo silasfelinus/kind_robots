@@ -175,7 +175,7 @@
             Their role in {{ chosenGame.shortTitle }}
           </h3>
           <div
-            class="grid grid-cols-2 gap-2 sm:grid-cols-3"
+            class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-2"
             role="radiogroup"
             :aria-label="`Role in ${chosenGame.title}`"
           >

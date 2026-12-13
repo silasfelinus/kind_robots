@@ -134,7 +134,11 @@ try {
         await page.textContent('[data-mod="no-damage"]'),
         /LOCKED[\s\S]*Pits and water still can[\s\S]*12 GEARS · 5 TO GO/,
       )
-      assert.equal(await page.isDisabled('[data-mods-reset]'), true)
+      assert.equal(
+        await page.locator('[data-mods-reset]').count(),
+        0,
+        'Reset appears only while a modifier is on',
+      )
       await pane.screenshot({
         path: path.join(output, `${width}x${height}-pane-off.png`),
       })

@@ -61,9 +61,9 @@
     </div>
     <footer class="plumber-mods-foot">
       <button
+        v-if="plumber.modsActive"
         type="button"
         class="plumber-mods-button"
-        :disabled="!plumber.modsActive"
         data-mods-reset
         @click="plumber.resetMods()"
       >
@@ -234,10 +234,6 @@ const plumber = useSavePlumberStore()
 .plumber-mods-button:hover:not(:disabled),
 .plumber-mods-button:focus-visible {
   background: #28626e;
-}
-.plumber-mods-button:disabled {
-  opacity: 0.32;
-  cursor: not-allowed;
 }
 .plumber-mods-button--accent {
   color: #092334;

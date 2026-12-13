@@ -348,7 +348,7 @@ export async function retryDailyDreamRequest(
     return existing
   }
   if (existing.status !== 'FAILED' || existing.revision !== revision) changed()
-  if (existing.Outputs.some(output => output.entityId !== null)) {
+  if (existing.Outputs.some((output) => output.entityId !== null)) {
     await retryDailyDreamDelivery(id, revision, auth)
     return (await loadOwned(id, auth)) ?? changed()
   }

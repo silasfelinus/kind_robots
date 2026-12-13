@@ -2,14 +2,14 @@
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
 import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
-import { parseArtJobPayload } from '../../../../utils/artJobPayload'
-import { errorHandler } from '../../../../utils/error'
-import { requireMachineUser } from '../../../../utils/authGuard'
 import {
+  parseArtJobPayload,
   attemptFingerprintFromPayload,
   decodeArtJobPayload,
   serializeArtJobPayload,
 } from '../../../../utils/artJobPayload'
+import { errorHandler } from '../../../../utils/error'
+import { requireMachineUser } from '../../../../utils/authGuard'
 import {
   applyArtJobOverrides,
   ART_JOB_RETRY_MODES,
@@ -87,8 +87,14 @@ export default defineEventHandler(async (event) => {
     }
 
     const original = parseArtJobPayload(source.payload)
-    if (isDreamCreationArtKey(original.requestKey) || original.dreamStudioCreation != null)
-      throw createError({ statusCode: 409, message: 'Retry Dream Studio creation artwork from its request.' })
+    if (
+      isDreamCreationArtKey(original.requestKey) ||
+      original.dreamStudioCreation != null
+    )
+      throw createError({
+        statusCode: 409,
+        message: 'Retry Dream Studio creation artwork from its request.',
+      })
 
     if (mode === 'OVERWRITE') {
       if (source.status !== 'DONE' || !source.artImageId) {

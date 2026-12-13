@@ -614,7 +614,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'It was the city records annex beneath the old town hall until the great flood filled it to the ceiling and something in the wet ink woke up. It pulled itself onto rusted shelving legs and walked out looking for more to read. The Undertow keeps it as their deepest secret store, since anything it swallows is safe forever, and the Pipe Seer drops by with snacks of outdated maps.',
     look: 'A towering flooded records vault walking on legs of rusted iron shelving, its stone-and-brass body hung with open drawers, waterlogged folders and seaweed dripping from every shelf, a round vault door for a face with two lamp-lit portholes for eyes. Ponderous, curious lean. Moss green, rust and wet paper cream.',
     scenes: [
-      'It lurches up a canal on legs of rusted shelving, waterlogged folders dripping from its sides and seaweed trailing from its drawers, pausing to read a soggy poster on the wall.',
+      'It lurches up a canal on legs of rusted shelving, waterlogged folders dripping from its sides and seaweed trailing from its drawers, pausing to read a soggy flyer on the wall.',
       'Wading through a canal, it swallows drifting papers and soggy crates from both banks, its shelves bulging heavier and taller with every gulp.',
       'It rises from the canal as a vast drowned library shaped like a cathedral, a tidal wave spilling from its arched doors and knocking brawlers flat across the street.',
     ],

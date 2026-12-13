@@ -565,9 +565,9 @@ export const BLOODFAIRY_DOSSIERS: readonly SlimeCityDossier[] = [
       'An amp that does not bite, one she can afford and keep, though she will not retire the cracked one until it plays its last note. She owes it her first gig.',
     backstory:
       'She was an apprentice electrician in The Foundry until a foreman blamed her for his own shortcut and had her license pulled. All she took was a cracked amp from the scrap heap, which she wired straight into her arm to play her first show in a flooded Undertow basement. The low notes went clean through a lizard foreman’s chrome plating, and she has been the band’s bassist ever since. Rhonda Restring nags her daily about ground wires and has never once won.',
-    look: 'A tall adult fairy woman in her late twenties with a lean frame, an electric-blue mohawk standing on end, singed smoking wings, burn freckles on her forearms, a blown-fuse earring chain, a rubber-patched sleeveless jumpsuit and heavy boots. A cracked bass, bare copper wires twisting from its socket into her arm. Lopsided, crackling grin.',
+    look: 'A tall adult fairy woman in her late twenties with a lean build, an electric-blue mohawk standing on end, singed smoking wings, burn freckles on her forearms, a blown-fuse earring chain, a rubber-patched sleeveless jumpsuit and heavy boots. A cracked bass, bare copper wires twisting from its socket into her arm. Lopsided, crackling grin.',
     scenes: [
-      'She slams the cracked bass on a flooded neon sewer stage, copper wires twisting from the socket into her arm, as lightning arcs toward armored lizard silhouettes.',
+      'She slams the cracked bass on a flooded neon sewer stage, copper wires twisting from the socket into her arm, as lightning arcs toward the shadowy armored lizards.',
       'Ground loop: boots planted in the stage water, current loops through her body and out of the bass in a thick bolt that punches through the plating of the biggest armored rival, her wings smoking.',
       'Blow the breaker: one last chord and the venue’s breaker box explodes, blue lightning raking every rival in the room while her mohawk stands on end and sparks burst from her scorched wings.',
     ],
@@ -590,7 +590,7 @@ export const BLOODFAIRY_DOSSIERS: readonly SlimeCityDossier[] = [
       'For everyone to get home safe at closing time, rivals included. He has walked enough people out into the rain to know a night is only fun if it ends well.',
     backstory:
       'Bertie ran the Needle Alley branch library for fifteen years, keeping order with nothing but a raised eyebrow, until the Meat Exchange bought the building and sold the books by weight. He saved the card catalog and turned it into the band’s guest list. The Bloodfairies hired him the night he escorted three brawling chrome lizards out of a show, one under each arm and one politely following. He guards the Velvet Riot Headliner’s dressing room and walks her home.',
-    look: 'A huge, barrel-chested adult fairy man in his fifties with a gentle round face, a neat salt-and-pepper beard, tiny fluttering wings far too small for his frame, a tight black band tee under an open cardigan and a clipboard guest list. A banana peel always somewhere underfoot. Kind, apologetic eyes.',
+    look: 'A huge, barrel-chested adult fairy man in his fifties with a gentle round face, a neat salt-and-pepper beard, tiny fluttering wings far too small for his body, a tight black band tee under an open cardigan and a clipboard guest list. A banana peel always somewhere underfoot. Kind, apologetic eyes.',
     scenes: [
       'Planted in front of the stage, he slips on a banana peel mid-step while hurling a snarling armored rival out a neon-lit sewer club door, glitter and spilled drinks flying.',
       'Not on the list: he tosses a rival over his shoulder and back out into the rain, wincing at a bruise blooming on his own arm, already waving down a cab with his free hand.',

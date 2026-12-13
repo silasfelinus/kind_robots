@@ -23,7 +23,7 @@ export const CATGIRL_DOSSIERS: readonly SlimeCityDossier[] = [
     scenes: [
       'She sprints across a rain-slick rooftop ledge on all fours under blue neon, the stolen key ring in her teeth, leaping a gap as a startled guard below drops his flashlight.',
       'Crouched motionless for once on a water tower, she lets a patrol pass beneath, then pours down the ladder in a blur of lightning-blue claws while neighbors cheer from their balconies.',
-      'A giant silhouette against the moon, she leaps over the lab tower and jams one colossal shining key into its door as escapees pour out and a hundred holographic copies of her lead guards in circles.',
+      'Huge and dark against the moon, she leaps over the lab tower and jams one colossal shining key into its door as escapees pour out and a hundred holographic copies of her lead guards in circles.',
     ],
   },
   {
@@ -197,7 +197,7 @@ export const CATGIRL_DOSSIERS: readonly SlimeCityDossier[] = [
     scenes: [
       'She strolls along a dangling neon cable strung between rooftops in the rain, white jacket fluttering, her lit claws catching the falling drops around her.',
       'Mid-leap between two smoking chimney stacks, jacket streaming like a cape, she swings on a neon cable toward the rival boss’s balcony below, gauntlets flashing.',
-      'High above the city she dances along a web of cables strung across the entire skyline under a huge moon, a ghostly trail of her silhouettes slipping between towers as the boss below looks up.',
+      'High above the city she dances along a web of cables strung across the entire skyline under a huge moon, a ghostly trail of afterimages of her slipping between towers as the boss below looks up.',
     ],
   },
   {
@@ -594,7 +594,7 @@ export const CATGIRL_DOSSIERS: readonly SlimeCityDossier[] = [
       'Under the big top of a corporate traveling show she was the headline act, a spliced circus tigress famous for a two-part leap through burning hoops. When the show sold her to the lab, she broke her cage and kept the brass springs from her trick rig. Saint Kaboom of ANARKISS has offered her top billing in the midnight musical twice, and she has turned them down both times, because a ringmaster is still a ringmaster.',
     look: 'A tall, muscular adult cat-eared woman with blazing orange tigress-striped fur, a strong jaw and a shaved undercut with one long braid. Torn red and gold circus ribbons wrapped around her arms, a ragged sleeveless ringmaster jacket, coiled brass springs strapped to both calves. Tail lashing, eyes locked on a distant target.',
     scenes: [
-      'Alone on a neon-lit sewer pipe she crouches low, tail lashing, brass springs on her calves, eyes fixed on a distant boss silhouette lounging on a throne of crates.',
+      'Alone on a neon-lit sewer pipe she crouches low, tail lashing, brass springs on her calves, eyes fixed on a distant shadowy boss lounging on a throne of crates.',
       'She sinks lower and lower on the pipe as the springs on her calves crank tight and glow hot, every muscle trembling while she stares down the boss on the crate throne.',
       'Springs bursting with brass light, she rockets across the whole arena in one tremendous arc, ribbons streaming, and lands claws first on the boss’s throne as crates explode outward.',
     ],
@@ -646,7 +646,7 @@ export const CATGIRL_DOSSIERS: readonly SlimeCityDossier[] = [
     scenes: [
       'She plants herself in a wide protective stance at the mouth of an alley, one clawed hand raised and knitting needles still in the other, as rivals hesitate in the rain.',
       'She hunches over a huddle of crewmates as a collapsing fire escape rains bricks and glass across her back, teeth bared in defiance, her half-knitted scarf still trailing.',
-      'At the center of the crew she stands in a ring of nine ghostly cat silhouettes, every ally shielded in soft gold light, as a fallen friend rises beside her as a shining echo.',
+      'At the center of the crew she stands in a ring of nine ghostly cat spirits, every ally shielded in soft gold light, as a fallen friend rises beside her as a shining echo.',
     ],
   },
 ]

@@ -50,6 +50,8 @@ const limits = {
   backstory: 520,
   look: 340,
 } as const
+const promptTraps =
+  /\b(silhouettes?|posters?|frames?|comic panel|book cover|album cover)\b/i
 const minorWords =
   /\b(child|children|kid|kids|teen|teens|teenager|girl|boy|schoolgirl|loli)\b/i
 
@@ -68,6 +70,10 @@ for (const dossier of SLIME_CITY_DOSSIERS) {
   assert.ok(
     !minorWords.test([dossier.look, ...dossier.scenes].join(' ')),
     dossier.id + ' art notes describe adults',
+  )
+  assert.ok(
+    !promptTraps.test([dossier.look, ...dossier.scenes].join(' ')),
+    dossier.id + ' art notes avoid words the art queue rejects',
   )
 }
 

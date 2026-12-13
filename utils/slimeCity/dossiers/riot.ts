@@ -321,7 +321,7 @@ export const RIOT_DOSSIERS: readonly SlimeCityDossier[] = [
     scenes: [
       'She tips her head back, swallows the torch’s flame, then breathes a roaring sepia and brass plume across the fog-filled ring, sparks raining like glitter onto the front row in a dusty projector beam.',
       'Unhurried, she juggles three flaming torches in a slow cascade, each catch flicking a spit of fire into the rivals crowding on either side, reading glasses perched on her nose.',
-      'Knocked to one knee, she raises the old brass torch and exhales one colossal fireball that rolls across the entire rival line, the troupe cheering behind her as another farewell poster burns in the wind.',
+      'Knocked to one knee, she raises the old brass torch and exhales one colossal fireball that rolls across the entire rival line, the troupe cheering behind her as another farewell flyer burns in the wind.',
     ],
   },
   {

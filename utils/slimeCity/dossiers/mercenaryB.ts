@@ -246,7 +246,7 @@ export const MERCENARY_B_DOSSIERS: readonly SlimeCityDossier[] = [
     scenes: [
       'In a cramped records office piled with paper, he snips the red ribbon binding a wounded rival, and the rival drops out of the fight with a stamp on the forehead.',
       'He cuts through tangles of red tape wrapped around his own allies, setting them free, while rivals stare at the snowfall of shredded forms.',
-      'At a grand outdoor ceremony he cuts a giant red ribbon, allies surging forward with new power and a wounded rival snipped clean out of the frame.',
+      'At a grand outdoor ceremony he cuts a giant red ribbon, allies surging forward with new power and a wounded rival snipped clean away.',
     ],
   },
   {

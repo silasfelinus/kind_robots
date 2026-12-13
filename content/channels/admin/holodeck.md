@@ -5,7 +5,7 @@ tabKey: holodeck
 label: Holodeck
 title: Holodeck
 subtitle: Direct persistent shared worlds
-summary: Explore locations and prepare private VR rooms
+summary: Prepare private VR rooms
 description: Select existing Kind Robots locations and prepare shared VR and desktop scenes for Ferngrotto.
 icon: kind-icon:layers
 route: /admin/holodeck

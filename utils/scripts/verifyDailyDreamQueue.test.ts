@@ -966,7 +966,7 @@ const deliverySource = readFileSync(
 assert.ok(deliverySource.includes('FOR UPDATE'))
 assert.ok(deliverySource.includes('await applyEntityArtImage(tx,'))
 assert.ok(deliverySource.includes('entity.slug === expectedSlug'))
-assert.ok(deliverySource.includes("status: 'PENDING', attempts: 0"))
+assert.match(deliverySource, /status: 'PENDING',\s*attempts: 0/)
 assert.ok(!deliverySource.includes('tx.artJob.create'))
 assert.ok(
   readFileSync('server/api/art/queue/[id]/complete.post.ts', 'utf8').includes(

@@ -142,15 +142,42 @@
             <option value="comfy">Catalog checkpoint</option>
           </select>
         </label>
-        <label v-if="engine === 'comfy'" class="block space-y-1"
-          ><span class="text-sm font-bold">Checkpoint resource ID</span
-          ><input
-            v-model.number="checkpointId"
-            type="number"
-            min="1"
-            class="input input-bordered w-full"
+        <div v-if="engine === 'comfy'" class="space-y-1">
+          <label class="block text-sm font-bold"
+            >Compatible checkpoint
+            <select
+              v-model.number="checkpointId"
+              class="select select-bordered w-full"
+              :disabled="busy"
+            >
+              <option :value="null">Choose checkpoint</option>
+              <option
+                v-for="item in checkpoints"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.label }} · {{ item.family }}
+              </option>
+            </select>
+          </label>
+          <button
+            type="button"
+            class="btn btn-xs btn-outline"
             :disabled="busy"
-        /></label>
+            @click="loadCheckpoints()"
+          >
+            Load checkpoints
+          </button>
+          <button
+            v-if="checkpointAfter !== null"
+            type="button"
+            class="btn btn-xs btn-ghost"
+            :disabled="busy"
+            @click="loadCheckpoints(checkpointAfter)"
+          >
+            More checkpoints
+          </button>
+        </div>
         <label class="block space-y-1"
           ><span class="text-sm font-bold">Images (1–50)</span
           ><input
@@ -195,7 +222,9 @@
       <button
         type="button"
         class="btn btn-primary"
-        :disabled="busy || !prompt.trim()"
+        :disabled="
+          busy || !prompt.trim() || (engine === 'comfy' && !checkpointId)
+        "
         @click="savePlan"
       >
         Save and preview plan
@@ -282,6 +311,34 @@
               receipt(image.ordinal)?.status ?? 'UNKNOWN'
             }}</span>
           </div>
+          <div
+            v-if="receipt(image.ordinal)?.status === 'DONE'"
+            class="overflow-hidden rounded-lg bg-base-300"
+          >
+            <img
+              :src="
+                '/api/daily-dream-studio/art-sets/' +
+                preview.id +
+                '/images/' +
+                image.ordinal +
+                '?receipt=' +
+                receipt(image.ordinal)?.jobId
+              "
+              alt="Completed render"
+              loading="lazy"
+              class="aspect-square w-full object-contain"
+            />
+            <label class="flex items-center gap-2 p-2 text-sm"
+              ><input
+                v-model="attachOrdinals"
+                :value="image.ordinal"
+                type="checkbox"
+                class="checkbox checkbox-sm"
+                :disabled="busy"
+              />
+              Select for gallery</label
+            >
+          </div>
           <p class="text-xs opacity-70">Seed {{ image.seed }}</p>
           <p class="text-sm whitespace-pre-wrap">{{ image.prompt }}</p>
           <div v-if="image.references.length" class="flex flex-wrap gap-1">
@@ -315,8 +372,94 @@
           >
             Retry image
           </button>
+          <button
+            v-else-if="receipt(image.ordinal)?.status === 'PENDING'"
+            type="button"
+            class="btn btn-sm btn-ghost"
+            :disabled="busy"
+            @click="cancelImage(image.ordinal)"
+          >
+            Cancel waiting job
+          </button>
         </article>
       </div>
+      <section
+        v-if="completedOrdinals.length"
+        class="space-y-2 rounded-xl border border-base-300 p-3"
+      >
+        <h3 class="font-bold">Append completed images to a resource gallery</h3>
+        <p class="text-xs opacity-70">
+          Choose an active resource you own with the same visibility and
+          maturity. Primary art is preserved.
+        </p>
+        <button
+          type="button"
+          class="btn btn-xs btn-outline"
+          :disabled="busy"
+          @click="attachOrdinals = [...completedOrdinals]"
+        >
+          Select all completed on this page
+        </button>
+        <div class="flex flex-wrap gap-2">
+          <select
+            v-model="attachType"
+            class="select select-sm select-bordered"
+            aria-label="Destination type"
+            :disabled="busy"
+          >
+            <option v-for="type in attachmentTypes" :key="type" :value="type">
+              {{ type }}
+            </option>
+          </select>
+          <input
+            v-model="attachSearch"
+            maxlength="80"
+            class="input input-bordered input-sm min-w-0 flex-1"
+            placeholder="Find your resource"
+            :disabled="busy"
+          />
+          <button
+            type="button"
+            class="btn btn-sm btn-outline"
+            :disabled="busy"
+            @click="findTargets()"
+          >
+            Find galleries
+          </button>
+          <select
+            v-model.number="attachId"
+            class="select select-bordered select-sm"
+            aria-label="Destination gallery"
+            :disabled="busy"
+          >
+            <option :value="null">Choose gallery</option>
+            <option
+              v-for="target in attachTargets"
+              :key="target.id"
+              :value="target.id"
+            >
+              {{ target.label }}
+            </option>
+          </select>
+          <button
+            v-if="attachAfter !== null"
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="busy"
+            @click="findTargets(attachAfter)"
+          >
+            More galleries
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="busy || !attachId || !attachOrdinals.length"
+            @click="attachSelected"
+          >
+            Append {{ attachOrdinals.length }} images
+          </button>
+        </div>
+      </section>
     </div>
     <section class="space-y-2">
       <h3 class="font-bold">Saved Art Sets</h3>
@@ -369,6 +512,8 @@ import {
 import type { DreamArtSetInput, DreamArtSetEngine } from '@/utils/dreamArtSet'
 import {
   dreamArtSetNextOrdinals,
+  dreamArtSetCompletedOrdinals,
+  type DreamArtSetCheckpoint,
   dreamArtSetRetryable,
   type DreamArtSetPreview,
   type DreamArtSetSummary,
@@ -381,6 +526,25 @@ const userStore = useUserStore()
 const prompt = ref('')
 const engine = ref<DreamArtSetEngine>('krea2')
 const checkpointId = ref<number | null>(null)
+const checkpoints = ref<DreamArtSetCheckpoint[]>([])
+const checkpointAfter = ref<number | null>(null)
+const attachOrdinals = ref<number[]>([])
+const attachId = ref<number | null>(null)
+const attachSearch = ref('')
+const attachTargets = ref<{ id: number; label: string }[]>([])
+const attachAfter = ref<number | null>(null)
+const attachmentTypes = [
+  'character',
+  'scenario',
+  'reward',
+  'dream',
+  'location',
+  'bot',
+  'project',
+  'facet',
+  'resource',
+]
+const attachType = ref('character')
 const count = ref(10)
 const seed = ref(1)
 const facetIds = ref<number[]>([])
@@ -411,6 +575,9 @@ const failedCount = computed(
 const unqueued = computed(() =>
   dreamArtSetNextOrdinals(receipts.value, preview.value?.chunkIndex ?? -1),
 )
+const completedOrdinals = computed(() =>
+  dreamArtSetCompletedOrdinals(receipts.value, preview.value?.chunkIndex ?? -1),
+)
 function receipt(ordinal: number) {
   return receipts.value.find((row) => row.ordinal === ordinal)
 }
@@ -421,6 +588,11 @@ function insertToken(token: string) {
 function closePlan() {
   preview.value = null
   receipts.value = []
+  attachOrdinals.value = []
+  attachId.value = null
+  attachSearch.value = ''
+  attachTargets.value = []
+  attachAfter.value = null
 }
 function invalidate() {
   epoch++
@@ -439,6 +611,9 @@ function invalidate() {
   isPublic.value = false
   requestKey = ''
   lastInput = ''
+  checkpoints.value = []
+  checkpointAfter.value = null
+  checkpointId.value = null
   message.value = ''
 }
 watch(
@@ -458,6 +633,24 @@ watch(
   () => {
     referenceCards.value = []
     referenceAfter.value = null
+  },
+  { flush: 'sync' },
+)
+watch(
+  [isPublic, isMature],
+  () => {
+    checkpoints.value = []
+    checkpointAfter.value = null
+    checkpointId.value = null
+  },
+  { flush: 'sync' },
+)
+watch(
+  [attachType, attachSearch],
+  () => {
+    attachTargets.value = []
+    attachAfter.value = null
+    attachId.value = null
   },
   { flush: 'sync' },
 )
@@ -490,6 +683,62 @@ async function run(action: (current: number) => Promise<void>) {
       dispatching.value = false
     }
   }
+}
+async function loadCheckpoints(after = 0) {
+  await run(async (current) => {
+    const page = await store.checkpoints(isPublic.value, isMature.value, after)
+    if (current !== epoch) return
+    checkpoints.value = after
+      ? [...checkpoints.value, ...page.items]
+      : page.items
+    checkpointAfter.value = page.nextAfter
+  })
+}
+async function cancelImage(ordinal: number) {
+  const id = preview.value?.id
+  const chunk = preview.value?.chunkIndex ?? 0
+  const job = receipt(ordinal)
+  if (!id || job?.status !== 'PENDING' || !job.jobId) return
+  await run(async (current) => {
+    await store.cancel(id, ordinal, job.jobId!)
+    if (current !== epoch) return
+    await readPlan(current, id, chunk)
+    if (current === epoch) message.value = 'Waiting image cancelled.'
+  })
+}
+async function findTargets(after = 0) {
+  const id = preview.value?.id
+  if (!id) return
+  await run(async (current) => {
+    const page = await store.targets(
+      id,
+      attachType.value,
+      attachSearch.value,
+      after,
+    )
+    if (current !== epoch || preview.value?.id !== id) return
+    attachTargets.value = after
+      ? [...attachTargets.value, ...page.items]
+      : page.items
+    attachAfter.value = page.nextAfter
+  })
+}
+async function attachSelected() {
+  const id = preview.value?.id
+  const targetId = attachId.value
+  const ordinals = attachOrdinals.value.filter((n) =>
+    completedOrdinals.value.includes(n),
+  )
+  if (!id || !targetId || !ordinals.length) return
+  await run(async (current) => {
+    const result = await store.attach(id, attachType.value, targetId, ordinals)
+    if (current !== epoch) return
+    attachOrdinals.value = []
+    message.value =
+      'Appended ' +
+      result.artImageIds.length +
+      ' images. Primary art preserved.'
+  })
 }
 async function loadSaved(before = 0) {
   await run(async (current) => {

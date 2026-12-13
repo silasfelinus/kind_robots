@@ -61,3 +61,24 @@ export function dreamArtSetRetryable(receipt: DreamArtSetReceipt | undefined) {
     ['FAILED', 'CANCELLED'].includes(receipt.status)
   )
 }
+
+export type DreamArtSetCheckpoint = {
+  id: number
+  label: string
+  family: string
+}
+export function dreamArtSetCompletedOrdinals(
+  receipts: readonly DreamArtSetReceipt[],
+  chunk: number,
+) {
+  if (!Number.isInteger(chunk) || chunk < 0 || chunk > 1) return []
+  return receipts
+    .filter(
+      (row) =>
+        row.ordinal > chunk * 25 &&
+        row.ordinal <= (chunk + 1) * 25 &&
+        row.status === 'DONE' &&
+        row.jobId !== null,
+    )
+    .map((row) => row.ordinal)
+}

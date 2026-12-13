@@ -418,56 +418,10 @@
           </button>
         </section>
         <daily-dream-shared-workshop v-else-if="view === 'shared'" />
-        <section v-else-if="view === 'art-sets'" class="space-y-4">
-          <h2 class="font-serif text-2xl font-black">Art Sets</h2>
-          <div
-            class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3"
-          >
-            <button
-              v-for="mode in artModes"
-              :key="mode.label"
-              type="button"
-              class="relative overflow-hidden rounded-xl border p-3 text-left"
-              :class="
-                artMode === mode.label
-                  ? 'border-primary bg-primary/10'
-                  : 'border-base-300 bg-base-200'
-              "
-              :aria-pressed="artMode === mode.label"
-              @click="artMode = mode.label"
-            >
-              <Icon :name="mode.icon" class="size-8 text-primary" />
-              <p class="mt-2 font-bold">{{ mode.label }}</p>
-              <p class="text-xs opacity-70">{{ mode.hint }}</p>
-            </button>
-          </div>
-          <label class="block space-y-1">
-            <span class="text-sm font-bold">Theme or style direction</span>
-            <textarea
-              v-model="artDirection"
-              class="textarea textarea-bordered w-full"
-              rows="3"
-              placeholder="Ten cats in the styles of classic painters..."
-            />
-          </label>
-          <label class="block space-y-1">
-            <span class="text-sm font-bold">Number of images</span>
-            <input
-              v-model.number="artCount"
-              type="number"
-              min="1"
-              max="50"
-              class="input input-bordered w-full"
-            />
-          </label>
-          <p class="text-sm opacity-70">
-            Checkpoint selection, resource sampling and durable ArtJob
-            submission are not connected yet.
-          </p>
-          <button type="button" class="btn btn-primary" disabled>
-            Art queue not connected
-          </button>
-        </section>
+        <dream-art-set-console
+          v-else-if="view === 'art-sets'"
+          :key="viewerKey"
+        />
         <daily-dream-pitch-review
           v-else
           :requests="drafts"
@@ -645,23 +599,6 @@ const viewerKey = computed(() =>
 function queueControls(draft: DailyDreamDraft) {
   return dailyDreamQueueControls(draft.status, draft.input.pitchCount)
 }
-const artModes = [
-  {
-    label: 'Style variations',
-    icon: 'kind-icon:palette-color',
-    hint: 'One theme, many interpretations',
-  },
-  {
-    label: 'Resource image set',
-    icon: 'kind-icon:image',
-    hint: 'More images of one resource',
-  },
-  {
-    label: 'Random scenes',
-    icon: 'kind-icon:map',
-    hint: 'Combine resources in new settings',
-  },
-]
 const remainingReferences = computed(() =>
   Math.max(
     0,
@@ -696,10 +633,6 @@ function effectiveFacetSummary(output: DailyDreamOutputInput): string {
     ...(unavailable ? [unavailable + ' unavailable or loading'] : []),
   ].join(' · ')
 }
-
-const artMode = ref(artModes[0]!.label)
-const artDirection = ref('')
-const artCount = ref(10)
 
 function addOutput(kind: DailyDreamOutputKind): void {
   if (outputs.value.length >= DAILY_DREAM_MAX_OUTPUTS) return
@@ -958,9 +891,6 @@ watch(
     nextBefore.value = null
     view.value = 'welcome'
     resetDraft()
-    artMode.value = artModes[0]!.label
-    artDirection.value = ''
-    artCount.value = 10
   },
   { flush: 'sync' },
 )

@@ -62,7 +62,7 @@ import {
   bossStillFlipX,
 } from './savePlumberAnimations'
 import { drawHeroine } from './savePlumberHeroineArt'
-import { drawPipMotion } from './savePlumberPipMotion'
+import { drawHeroineMotion, isMotionHeroine } from './savePlumberPipMotion'
 import {
   plumberCinematicClip,
   plumberCinematicPoster,
@@ -17216,14 +17216,15 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     if (
-      member.key === 'pip' &&
+      isMotionHeroine(member.key) &&
       !special &&
       !this.swing &&
       !this.ducking &&
       !this.mounted &&
       !this.carrying &&
       !this.specialTimer &&
-      drawPipMotion(
+      drawHeroineMotion(
+        member.key,
         g,
         {
           tick: this.tick,

@@ -44,6 +44,7 @@ function foe(
   ticksPerFrame: number,
   loop: boolean,
   artImageId: number,
+  pivot: 'feet' | 'centre' = 'feet',
 ): FoeAtlas {
   return {
     clip,
@@ -53,7 +54,7 @@ function foe(
     columns,
     frames,
     anchorX: frameWidth / 2,
-    anchorY: frameHeight - 6,
+    anchorY: pivot === 'feet' ? frameHeight - 6 : frameHeight / 2,
     scale: 0.25,
     ticksPerFrame,
     loop,
@@ -68,6 +69,8 @@ export const VERIFIED_FOE_ATLASES: readonly FoeAtlas[] = [
   // CLIPS-1 loops (clips_1_review): the bone coyote's prowl and the grave ghost's hover.
   foe('coyote-walk', 224, 160, 8, 4, 4, true, 289145),
   foe('ghost-float', 160, 160, 8, 4, 7, true, 289180),
+  // FOE-CLIPS-1 (foe_clips_1_review): the storm crow's wingbeat, pivoted on its body centre.
+  foe('crow-fly', 160, 192, 16, 4, 3, true, 289484, 'centre'),
 ]
 
 export function foeAtlasFor(

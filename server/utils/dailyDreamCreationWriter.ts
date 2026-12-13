@@ -12,7 +12,9 @@ import {
   type DailyDreamCreationPlan,
 } from './dailyDreamCreationPlan'
 
-type CreationTransaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
+type CreationTransaction = Parameters<
+  Parameters<typeof prisma.$transaction>[0]
+>[0]
 
 type EntityType = 'dream' | 'character' | 'reward' | 'scenario'
 type Receipt = {

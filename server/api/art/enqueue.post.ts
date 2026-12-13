@@ -471,7 +471,10 @@ export default defineEventHandler(async (event) => {
     // Validated before the mana gate: a malformed key is the caller's bug, not a charge.
     const requestKey = normalizeArtRequestKey(body?.requestKey)
     if (isDreamCreationArtKey(requestKey))
-      throw createError({ statusCode: 400, message: 'Reserved Dream Studio creation key.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved Dream Studio creation key.',
+      })
     if (!dreamSet && isDreamArtSetRequestKey(requestKey))
       throw createError({
         statusCode: 400,

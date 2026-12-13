@@ -97,8 +97,15 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid projectSlug.' })
     }
     const requestKey = normalizeArtRequestKey(body?.requestKey)
-    if (isDreamCreationArtKey(requestKey) || isDreamCreationArtKey(rawPayload.requestKey) || rawPayload.dreamStudioCreation != null)
-      throw createError({ statusCode: 400, message: 'Reserved Dream Studio creation receipt.' })
+    if (
+      isDreamCreationArtKey(requestKey) ||
+      isDreamCreationArtKey(rawPayload.requestKey) ||
+      rawPayload.dreamStudioCreation != null
+    )
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved Dream Studio creation receipt.',
+      })
     if (isDreamArtSetRequestKey(requestKey))
       throw createError({
         statusCode: 400,

@@ -12,7 +12,9 @@ import {
   isDreamCreationArtKey,
 } from './dailyDreamCreationArtPayload'
 
-type CreationTransaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
+type CreationTransaction = Parameters<
+  Parameters<typeof prisma.$transaction>[0]
+>[0]
 
 /** Called inside the catalog writer's transaction. Free Family/Admin scope
  * is rechecked against the actual owner, never the machine credential. */
@@ -22,24 +24,39 @@ export async function enqueueDailyDreamCreationArt(
 ): Promise<number> {
   const owner = await tx.user.findUnique({
     where: { id: input.scope.userId },
-    select: { id: true, isActive: true, Role: true, showMature: true, UserRoles: { select: { role: true } } },
+    select: {
+      id: true,
+      isActive: true,
+      Role: true,
+      showMature: true,
+      UserRoles: { select: { role: true } },
+    },
   })
-  if (!owner?.isActive ||
+  if (
+    !owner?.isActive ||
     (!userIsAdmin(owner) && !userHasRole(owner, 'FAMILY')) ||
-    (input.scope.isMature && !viewerShowsMature(owner)))
-    throw createError({ statusCode: 403, message: 'Creation owner is unavailable.' })
+    (input.scope.isMature && !viewerShowsMature(owner))
+  )
+    throw createError({
+      statusCode: 403,
+      message: 'Creation owner is unavailable.',
+    })
   const data = buildDailyDreamCreationArt(input)
   const job = await tx.artJob.create({ data, select: { id: true } })
   return job.id
 }
 
 function invalid(): never {
-  throw createError({ statusCode: 400, message: 'Dream Studio creation reference or receipt is no longer available.' })
+  throw createError({
+    statusCode: 400,
+    message:
+      'Dream Studio creation reference or receipt is no longer available.',
+  })
 }
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
+    ? (value as Record<string, unknown>)
     : {}
 }
 
@@ -54,20 +71,39 @@ export async function revalidateDailyDreamCreationArt(
   jobId: number,
   userId: number,
 ) {
-  if (!isDreamCreationArtKey(payload.requestKey) && payload.dreamStudioCreation == null) return
+  if (
+    !isDreamCreationArtKey(payload.requestKey) &&
+    payload.dreamStudioCreation == null
+  )
+    return
   const tag = record(payload.dreamStudioCreation)
   const requestId = tag.requestId
   const outputId = tag.outputId
-  if (tag.version !== 1 || typeof requestId !== 'number' || !Number.isInteger(requestId) ||
-      requestId < 1 || requestId > 2147483647 ||
-      typeof outputId !== 'number' || !Number.isInteger(outputId) ||
-      outputId < 1 || outputId > 2147483647 ||
-      typeof tag.contextDigest !== 'string' || !/^[a-f0-9]{64}$/.test(tag.contextDigest) ||
-      payload.requestKey !== dailyDreamCreationArtKey(requestId, outputId) ||
-      payload.entityArt != null) invalid()
+  if (
+    tag.version !== 1 ||
+    typeof requestId !== 'number' ||
+    !Number.isInteger(requestId) ||
+    requestId < 1 ||
+    requestId > 2147483647 ||
+    typeof outputId !== 'number' ||
+    !Number.isInteger(outputId) ||
+    outputId < 1 ||
+    outputId > 2147483647 ||
+    typeof tag.contextDigest !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(tag.contextDigest) ||
+    payload.requestKey !== dailyDreamCreationArtKey(requestId, outputId) ||
+    payload.entityArt != null
+  )
+    invalid()
   const job = await prisma.artJob.findFirst({
-    where: { id: jobId, userId, projectSlug: DREAM_CREATION_PROJECT,
-      attemptFingerprint: artRequestKeyFingerprint(payload.requestKey as string) },
+    where: {
+      id: jobId,
+      userId,
+      projectSlug: DREAM_CREATION_PROJECT,
+      attemptFingerprint: artRequestKeyFingerprint(
+        payload.requestKey as string,
+      ),
+    },
     select: { id: true },
   })
   if (!job) invalid()
@@ -76,14 +112,30 @@ export async function revalidateDailyDreamCreationArt(
     include: { Outputs: { where: { id: outputId } } },
   })
   const output = request?.Outputs[0]
-  if (!request || !output || output.status !== 'RENDERING' ||
-      output.outputKey !== tag.outputKey || output.entityId !== tag.entityId ||
-      output.entityType !== tag.entityType) invalid()
+  if (
+    !request ||
+    !output ||
+    output.status !== 'RENDERING' ||
+    output.outputKey !== tag.outputKey ||
+    output.entityId !== tag.entityId ||
+    output.entityType !== tag.entityType
+  )
+    invalid()
   const { context } = await resolveDailyDreamWorkerContext(request)
-  const spec = context.outputs.find(entry => entry.key === output.outputKey)
-  const scope = { userId, isPublic: request.isPublic, isMature: request.isMature }
+  const spec = context.outputs.find((entry) => entry.key === output.outputKey)
+  const scope = {
+    userId,
+    isPublic: request.isPublic,
+    isMature: request.isMature,
+  }
   const save = record(payload.save)
-  if (!spec || creationArtContextDigest(scope, spec) !== tag.contextDigest ||
-      save.isPublic !== scope.isPublic || save.isMature !== scope.isMature ||
-      !Array.isArray(save.artCollectionIds) || save.artCollectionIds.length) invalid()
+  if (
+    !spec ||
+    creationArtContextDigest(scope, spec) !== tag.contextDigest ||
+    save.isPublic !== scope.isPublic ||
+    save.isMature !== scope.isMature ||
+    !Array.isArray(save.artCollectionIds) ||
+    save.artCollectionIds.length
+  )
+    invalid()
 }

@@ -430,7 +430,11 @@ export default defineEventHandler(async (event) => {
         validatingReferences = true
         await revalidateArtRandomJobReferences(payloadForGate, candidate.userId)
         await revalidateArtFixedJobFacets(payloadForGate, candidate.userId)
-        await revalidateDailyDreamCreationArt(payloadForGate, candidate.id, candidate.userId)
+        await revalidateDailyDreamCreationArt(
+          payloadForGate,
+          candidate.id,
+          candidate.userId,
+        )
         validatingReferences = false
         assertQueuedArtPromptContract(candidate.engine, payloadForGate)
 

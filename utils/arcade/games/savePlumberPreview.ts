@@ -498,7 +498,18 @@ type CableCarRun = {
   travel: number
   dwell: number
   phase: number
+  /** Cables Snap Loose: this car stops while Wildwater lasts. */
+  snaps?: boolean
 }
+
+/** Cables Snap Loose: ticks per turn of a skipping rope. */
+export const SKIP_ROPE_PERIOD = 88
+/** Ropeway Home's station bell: ticks of warning before a car leaves a dock. */
+const CABLE_BELL_LEAD = 24
+/** Pixels: a car this close to her rings its bell. */
+const CABLE_BELL_RANGE = 12 * TILE
+/** Ticks either side of a rope's low point in which it trips a standing heroine. */
+export const SKIP_ROPE_SWEEP = 6
 
 /**
  * Where a cable car is along its run at tick `t`, from 0 (lower dock) to 1
@@ -582,6 +593,8 @@ type Foe = Body & {
   teacup?: { dx: number; dy: number; phase: number }
   /** A gasket golem a seesaw tossed: it holds still in the air, then lands heavy. */
   tossed?: boolean
+  /** An umbrella mite of Ropeway Home's rain, floated down from the sky. */
+  rain?: boolean
   paradeGolem?: { float: number; offset: number }
   /**
    * A downhill rusher (StageDef.slopeRush): waits `delay` ticks after she
@@ -1597,6 +1610,17 @@ export class PlumberRun implements ArcadeGameInstance {
   wildwaterActive = false
   /** Big Top Gravity: crate columns the boots have smashed side-on. */
   bigTopSmashes = 0
+  /** Cables Snap Loose: the cars whose cables whip free, parked meanwhile. */
+  private snappedCars: Platform[] = []
+  /** The tick the skipping ropes' shared beat started. */
+  private ropeBeatAt = 0
+  /** Times a sweeping rope has tripped her. */
+  ropeTrips = 0
+  /** Ropeway Home's Test: umbrella mites that have floated down. */
+  rainMites = 0
+  private rainIndex = 0
+  private miteRain: StageDef['miteRain'] | null = null
+  private cableWalks: NonNullable<StageDef['cableWalks']> = []
   private piersSink = false
   /** Underwater river currents that carry a Tidecoat swimmer. */
   seaCurrents: NonNullable<StageDef['currents']> = []
@@ -3922,9 +3946,110 @@ export class PlumberRun implements ArcadeGameInstance {
           travel: car.travel,
           dwell: car.dwell,
           phase: car.phase ?? 0,
+          ...(car.snaps ? { snaps: true } : {}),
         },
       })
     }
+    this.snappedCars = []
+    this.ropeTrips = 0
+    this.rainMites = 0
+    this.rainIndex = 0
+    this.miteRain = def.miteRain ?? null
+    this.cableWalks = def.cableWalks ?? []
+  }
+
+  /** Whether a tile is part of a Ropeway haul cable (drawn as a cable). */
+  private cableWalkAt(col: number, row: number): boolean {
+    return this.cableWalks.some(
+      (walk) => walk.row === row && col >= walk.from && col <= walk.to,
+    )
+  }
+
+  /**
+   * The point of a skipping rope's beat: 0 when it sweeps along the step
+   * (at her feet), 0.5 when it passes overhead.
+   */
+  skipRopeBeat(rope: { phase: number }): number {
+    const t = this.tick - this.ropeBeatAt + rope.phase
+    return (
+      (((t % SKIP_ROPE_PERIOD) + SKIP_ROPE_PERIOD) % SKIP_ROPE_PERIOD) /
+      SKIP_ROPE_PERIOD
+    )
+  }
+
+  /**
+   * Ropeway Home's moving hazards: while Cables Snap Loose lasts, a loose
+   * cable sweeping along her step trips her unless she is in the air; and in
+   * the Test gorge umbrella mites float down on her from the top of the view.
+   */
+  private updateRopeway() {
+    const hero = this.hero
+    const ropes = this.wildwaterActive ? this.wildwater?.skipRopes : undefined
+    for (const rope of ropes ?? []) {
+      const beat = this.skipRopeBeat(rope)
+      const sweeping =
+        beat < SKIP_ROPE_SWEEP / SKIP_ROPE_PERIOD ||
+        beat > 1 - SKIP_ROPE_SWEEP / SKIP_ROPE_PERIOD
+      const near =
+        hero.x >= (rope.from - 3) * TILE && hero.x <= (rope.to + 4) * TILE
+      if (near && beat * SKIP_ROPE_PERIOD < 1)
+        playPlumberCue(this.sound, 'ropeWhip')
+      if (
+        sweeping &&
+        this.ground &&
+        !this.riding &&
+        Math.abs(hero.y + TALL - rope.row * TILE) <= 3 &&
+        hero.x >= rope.from * TILE &&
+        hero.x <= (rope.to + 1) * TILE
+      ) {
+        const middle = ((rope.from + rope.to + 1) * TILE) / 2
+        if (!this.immune) this.ropeTrips++
+        this.hurt(hero.x < middle ? -1 : 1)
+        if (this.mode !== 'play') return
+      }
+    }
+    // The station bell rings as a nearby car is about to leave either dock.
+    for (const p of this.platforms) {
+      const run = p.cable
+      if (!run || Math.abs(p.x - hero.x) > CABLE_BELL_RANGE) continue
+      const cycle = 2 * (run.travel + run.dwell)
+      const at = (((this.tick + run.phase) % cycle) + cycle) % cycle
+      if (
+        at === run.dwell - CABLE_BELL_LEAD ||
+        at === 2 * run.dwell + run.travel - CABLE_BELL_LEAD
+      )
+        playPlumberCue(this.sound, 'cableBell')
+    }
+    const rain = this.miteRain
+    if (!rain) return
+    const col = Math.floor(hero.x / TILE)
+    if (col < rain.from || col > rain.to || this.tick % rain.period) return
+    const aloft = this.foes.filter(
+      (foe) => foe.rain && foe.state !== 'gone' && !foe.fade,
+    ).length
+    if (aloft >= rain.max) return
+    const offset = rain.offsets[this.rainIndex++ % rain.offsets.length]!
+    const x =
+      (Math.max(rain.from, Math.min(rain.to, col + offset)) + 0.5) * TILE
+    const y = Math.max(0, this.cameraY) - 4
+    this.rainMites++
+    this.foes.push({
+      kind: 'umbrella-mite',
+      rain: true,
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      dir: offset < 0 ? 1 : -1,
+      state: 'walk',
+      timer: 0,
+      fade: 0,
+      flipped: false,
+      homeX: x,
+      homeY: y,
+      carry: 0,
+      pad: null,
+    })
   }
 
   /**
@@ -5086,6 +5211,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.revealBypassValve()
     this.collectAirCanisters()
     if (!this.clockStopped) this.updateFoes(prevBottom)
+    this.updateRopeway()
+    if (this.mode !== 'play') return
     if (!this.clockStopped) this.updateWinterHazards(prevBottom)
     if (this.stage.space) this.updateSpaceHazards()
     if (!this.clockStopped) {
@@ -7698,6 +7825,12 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (wild.drain) this.drainTicks = 0
     if (wild.fleet) this.launchGhostFleet(wild.fleet, wild.tap.col)
+    if (wild.skipRopes) {
+      this.snappedCars = this.platforms.filter((p) => p.cable?.snaps)
+      this.platforms = this.platforms.filter((p) => !p.cable?.snaps)
+      if (this.riding?.cable?.snaps) this.riding = null
+      this.ropeBeatAt = this.tick
+    }
     playPlumberCue(this.sound, 'portal')
     return true
   }
@@ -8003,6 +8136,10 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    if (this.snappedCars.length) {
+      this.platforms.push(...this.snappedCars)
+      this.snappedCars = []
+    }
     if (this.clockStopped) {
       if (this.riding?.kind === 'frozen') {
         this.riding = null
@@ -14434,6 +14571,18 @@ export class PlumberRun implements ArcadeGameInstance {
             g.fillRect(x + 1, y, TILE - 2, 2)
           }
         } else if (s === SOLID_LEDGE) {
+          if (this.cableWalks.length && this.cableWalkAt(col, row)) {
+            // A haul cable: a taut braided line with a hanger every few tiles.
+            g.fillStyle = '#3c3430'
+            g.fillRect(x, y + 1, TILE, 3)
+            g.fillStyle = '#9b8a72'
+            g.fillRect(x + ((col * 5) % 8), y + 2, 4, 1)
+            if (col % 6 === 0) {
+              g.fillStyle = '#c9a35f'
+              g.fillRect(x + 6, y - 3, 4, 4)
+            }
+            continue
+          }
           if (this.wildwaterCells.has(row * this.stage.cols + col)) {
             g.fillStyle = this.wildwater?.bloomPistons ? '#529c50' : '#8deeff'
             g.fillRect(x, y, TILE, 4)
@@ -14598,9 +14747,36 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(p.x + 3, p.y + 21, p.w - 6, 3)
   }
 
+  /**
+   * Cables Snap Loose: each loose cable turns over its step like a skipping
+   * rope, low and bright as it sweeps her feet, thin and dim overhead.
+   */
+  private renderSkipRopes(g: CanvasRenderingContext2D) {
+    const ropes = this.wildwaterActive ? this.wildwater?.skipRopes : undefined
+    if (!ropes) return
+    for (const rope of ropes) {
+      const angle = this.skipRopeBeat(rope) * Math.PI * 2
+      const left = rope.from * TILE - 4
+      const right = (rope.to + 1) * TILE + 4
+      const axis = rope.row * TILE - 18
+      const sag = Math.cos(angle) * 36
+      const front = Math.cos(angle) > 0
+      g.fillStyle = '#5b4636'
+      g.fillRect(left - 3, axis - 3, 6, 6)
+      g.fillRect(right - 3, axis - 3, 6, 6)
+      g.strokeStyle = front ? '#ffe2a0' : 'rgba(60, 52, 48, 0.55)'
+      g.lineWidth = front ? 3 : 2
+      g.beginPath()
+      g.moveTo(left, axis)
+      g.quadraticCurveTo((left + right) / 2, axis + sag, right, axis)
+      g.stroke()
+    }
+  }
+
   private renderThings(g: CanvasRenderingContext2D) {
     const t = this.tick
     this.renderOrchardTrack(g)
+    this.renderSkipRopes(g)
     if (this.clockWheel) {
       const wheel = this.clockWheel
       const x = (wheel.col + 0.5) * TILE

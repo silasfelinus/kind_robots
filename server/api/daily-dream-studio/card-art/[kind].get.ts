@@ -90,7 +90,13 @@ export default defineEventHandler(async (event) => {
       .toBuffer()
     // Refuse delivery if the authorized source changed while reading/decoding.
     const stillAuthorized = await prisma.artImage.count({
-      where: { id: card.imageId, isPublic: false, isMature: false, isActive: true, updatedAt: image.updatedAt },
+      where: {
+        id: card.imageId,
+        isPublic: false,
+        isMature: false,
+        isActive: true,
+        updatedAt: image.updatedAt,
+      },
     })
     if (stillAuthorized !== 1) unavailable()
     setHeader(event, 'Content-Type', 'image/webp')

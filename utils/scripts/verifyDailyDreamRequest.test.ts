@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs'
 import { mkdtemp, mkdir, writeFile, symlink, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { dreamCardRelativePath, readDreamCardBytes } from '../../server/utils/dreamStudioCardBytes'
+import {
+  dreamCardRelativePath,
+  readDreamCardBytes,
+} from '../../server/utils/dreamStudioCardBytes'
 import {
   DREAM_STUDIO_CARD_ART,
   dreamStudioCardArt,
@@ -379,11 +382,26 @@ const composerCard = readFileSync(
 assert.ok(composerCard.includes('fallbackFailed'))
 assert.ok(composerCard.includes('dreamStudioCardArtUrl(props.kind)'))
 
-assert.equal(dreamCardRelativePath('/images/generated/2026/12/card.webp'), 'generated/2026/12/card.webp')
-for (const value of [null, 'https://other.example/card.webp', '/images/../secret.png', '/images/%2e%2e/secret.png', '/images/a.png?x=1', '/images//a.webp', '/images/a.svg']) {
+assert.equal(
+  dreamCardRelativePath('/images/generated/2026/12/card.webp'),
+  'generated/2026/12/card.webp',
+)
+for (const value of [
+  null,
+  'https://other.example/card.webp',
+  '/images/../secret.png',
+  '/images/%2e%2e/secret.png',
+  '/images/a.png?x=1',
+  '/images//a.webp',
+  '/images/a.svg',
+]) {
   assert.equal(dreamCardRelativePath(value), null)
 }
-assert.ok(composerMedia.includes('await readDreamCardBytes(image, getImageStorageRoot())'))
+assert.ok(
+  composerMedia.includes(
+    'await readDreamCardBytes(image, getImageStorageRoot())',
+  ),
+)
 assert.ok(composerMedia.includes('updatedAt: image.updatedAt'))
 assert.ok(studio.includes('data-testid="dream-studio-compose-actions"'))
 assert.ok(studio.includes('kr-scroll min-h-0 flex-1 overflow-y-auto'))
@@ -395,18 +413,54 @@ async function verifyComposerBytes() {
     await mkdir(root)
     const bytes = Buffer.from('test media fixture')
     await writeFile(path.join(root, 'card.webp'), bytes)
-    assert.deepEqual(await readDreamCardBytes({ imageData: null, imagePath: '/images/card.webp' }, root), bytes)
-    assert.deepEqual(await readDreamCardBytes({ imageData: 'data:image/png;base64,' + bytes.toString('base64'), imagePath: null }, root), bytes)
+    assert.deepEqual(
+      await readDreamCardBytes(
+        { imageData: null, imagePath: '/images/card.webp' },
+        root,
+      ),
+      bytes,
+    )
+    assert.deepEqual(
+      await readDreamCardBytes(
+        {
+          imageData: 'data:image/png;base64,' + bytes.toString('base64'),
+          imagePath: null,
+        },
+        root,
+      ),
+      bytes,
+    )
     await writeFile(path.join(temp, 'outside.webp'), bytes)
-    await symlink(path.join(temp, 'outside.webp'), path.join(root, 'escape.webp'))
-    assert.equal(await readDreamCardBytes({ imageData: null, imagePath: '/images/escape.webp' }, root), null)
-    assert.equal(await readDreamCardBytes({ imageData: null, imagePath: '/images/missing.webp' }, root), null)
-    assert.equal(await readDreamCardBytes({ imageData: 'not valid base64!', imagePath: null }, root), null)
+    await symlink(
+      path.join(temp, 'outside.webp'),
+      path.join(root, 'escape.webp'),
+    )
+    assert.equal(
+      await readDreamCardBytes(
+        { imageData: null, imagePath: '/images/escape.webp' },
+        root,
+      ),
+      null,
+    )
+    assert.equal(
+      await readDreamCardBytes(
+        { imageData: null, imagePath: '/images/missing.webp' },
+        root,
+      ),
+      null,
+    )
+    assert.equal(
+      await readDreamCardBytes(
+        { imageData: 'not valid base64!', imagePath: null },
+        root,
+      ),
+      null,
+    )
   } finally {
     await rm(temp, { recursive: true, force: true })
   }
 }
-void verifyComposerBytes().catch(error => {
+void verifyComposerBytes().catch((error) => {
   console.error(error)
   process.exitCode = 1
 })

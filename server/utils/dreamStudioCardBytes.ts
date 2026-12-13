@@ -9,10 +9,19 @@ const MAX_BYTES = 12_000_000
 export function dreamCardRelativePath(value: string | null): string | null {
   if (!value?.startsWith('/images/')) return null
   const relative = value.slice('/images/'.length)
-  if (!relative || relative.split('/').some(segment =>
-    !segment || segment === '.' || segment === '..' ||
-    !/^[a-zA-Z0-9._-]+$/.test(segment)
-  )) return null
+  if (
+    !relative ||
+    relative
+      .split('/')
+      .some(
+        (segment) =>
+          !segment ||
+          segment === '.' ||
+          segment === '..' ||
+          !/^[a-zA-Z0-9._-]+$/.test(segment),
+      )
+  )
+    return null
   if (!/\.(?:png|jpe?g|webp)$/i.test(relative)) return null
   return relative
 }
@@ -44,7 +53,12 @@ export async function readDreamCardBytes(
       const bytes = Buffer.alloc(stat.size)
       let offset = 0
       while (offset < bytes.length) {
-        const result = await handle.read(bytes, offset, bytes.length - offset, offset)
+        const result = await handle.read(
+          bytes,
+          offset,
+          bytes.length - offset,
+          offset,
+        )
         if (!result.bytesRead) return null
         offset += result.bytesRead
       }

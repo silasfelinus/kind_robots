@@ -4335,10 +4335,46 @@ export const MIRROR_HALL: NonNullable<StageDef['mirrorHall']> = {
   ],
 }
 
+export const MIRROR_LOOP = {
+  start: 415,
+  width: 26,
+  top: 9,
+  floor: 21,
+  west: MIRROR_HALL.from + 8,
+  east: MIRROR_HALL.to - 8,
+  westRoom: 419,
+  eastRoom: 436,
+} as const
+
+function mirrorLoopRow(row: number): string {
+  const room = MIRROR_LOOP
+  return Array.from({ length: room.width }, (_, offset) => {
+    const col = room.start + offset
+    if (row < room.top) return '.'
+    if (
+      row === room.top ||
+      row > room.floor ||
+      offset === 0 ||
+      offset === room.width - 1
+    )
+      return 'B'
+    if (row === room.floor)
+      return col === room.westRoom || col === room.eastRoom ? 'E' : 'B'
+    if (row === 17 && offset >= 5 && offset <= 10) return '='
+    if (row === 17 && offset >= 15 && offset <= 20) return '='
+    if (row === 16 && [7, 9, 16, 18].includes(offset)) return 'o'
+    if (row === 14 && offset >= 11 && offset <= 14) return '='
+    if (row === 13 && [12, 13].includes(offset)) return 'o'
+    return '.'
+  }).join('')
+}
+
 function mirrorTicketRow(row: number): string {
   const hall = MIRROR_HALL
   return Array.from({ length: hall.to - hall.from + 1 }, (_, i) => {
     const col = hall.from + i
+    if (row === hall.floor && (col === MIRROR_LOOP.west || col === MIRROR_LOOP.east))
+      return 'D'
     if (row >= hall.floor) return '#'
     if (row === hall.floor - 1 && i === 1) return 'K'
     return hall.ledges.some(
@@ -4532,7 +4568,8 @@ export const WORLD_FOUR: StageDef[] = [
       return (
         approach.slice(0, MIRROR_HALL.from) +
         mirrorTicketRow(row) +
-        approach.slice(MIRROR_HALL.from)
+        approach.slice(MIRROR_HALL.from) +
+        mirrorLoopRow(row)
       )
     }),
   },

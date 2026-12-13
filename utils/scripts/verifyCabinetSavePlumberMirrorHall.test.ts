@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
   MIRROR_HALL,
+  MIRROR_LOOP,
   MIRROR_CRACK,
   SOLID_GROUND,
   MIRROR_TICKET_WINDOW,
   SOLID_LEDGE,
   TILE,
   WILDWATER_COURSE_CODES,
+  enclosedPipeRooms,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
@@ -209,6 +211,60 @@ assert.equal(run.deaths, 0)
   assert.equal(twinRun.wildwaterActive, false)
   assert.equal(twinRun.mirrorTwinX, null)
   assert.equal(twinRun.deaths, 0)
+}
+
+// The two ticket-hall mirrors form a real optional loop through a sealed
+// bonus chamber. Traverse both directions with ordinary walk and Down input.
+{
+  const room = MIRROR_LOOP
+  assert.equal(stage.doors.length, 4)
+  assert.ok(enclosedPipeRooms(stage).some((r) => r.left === room.start * TILE))
+  const loop = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    { customLevel: def },
+  )
+  for (let i = 0; i < 70; i++) loop.update(emptyInput())
+  loop.hero.x = at(room.west)
+  loop.hero.y = room.floor * TILE - HERO_TALL
+  loop.hero.vx = 0
+  loop.hero.vy = 0
+  const idle = () => loop.update(emptyInput())
+  const down = () => {
+    const input = emptyInput()
+    input.pressed.down = true
+    loop.update(input)
+  }
+  const walk = (col: number) => {
+    const target = at(col)
+    for (let i = 0; i < 400; i++) {
+      const error = target - loop.hero.x
+      if (Math.abs(error) <= 3 && Math.abs(loop.hero.vx) < 0.25) break
+      const input = emptyInput()
+      const coast = loop.hero.vx * 2.5
+      if (Math.abs(error - coast) > 3) {
+        input.held.left = error < coast
+        input.held.right = error > coast
+      }
+      loop.update(input)
+      assert.equal(loop.mode, 'play')
+    }
+    assert.ok(Math.abs(loop.hero.x - target) <= 6)
+  }
+  for (let i = 0; i < 10; i++) idle()
+  down()
+  assert.equal(loop.hero.x, at(room.westRoom))
+  walk(room.eastRoom)
+  down()
+  assert.equal(loop.hero.x, at(room.east))
+  idle()
+  down()
+  assert.equal(loop.hero.x, at(room.eastRoom))
+  walk(room.westRoom)
+  down()
+  assert.equal(loop.hero.x, at(room.west))
+  assert.equal(loop.deaths, 0)
+  assert.equal(loop.mirrorTestTurns, 0, 'loop cannot farm exit tickets')
+  assert.deepEqual(loop.cleared, [], 'bonus room is not a shortcut clear')
 }
 
 const time = measureClearTime(index)

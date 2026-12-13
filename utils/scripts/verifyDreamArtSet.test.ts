@@ -392,3 +392,10 @@ const checkpointRoute = readFileSync('server/api/daily-dream-studio/art-sets/che
 assert.ok(checkpointRoute.includes('visibilityWhere'))
 assert.ok(checkpointRoute.includes('detectCheckpointFamily'))
 assert.ok(artSetConsole.includes('store.attach(id, attachType.value, targetId, ordinals)'))
+
+const targetDirectory = readFileSync('server/api/daily-dream-studio/art-sets/[id]/targets.get.ts', 'utf8')
+assert.ok(targetDirectory.includes('loadOwnedDreamArtSet(id, auth)'))
+assert.ok(targetDirectory.includes('userId: auth.user.id'))
+assert.ok(targetDirectory.includes('isPublic: row.isPublic'))
+assert.ok(targetDirectory.includes('isMature: row.isMature'))
+assert.ok(artSetConsole.includes('store.targets(id, attachType.value, attachSearch.value, after)'))

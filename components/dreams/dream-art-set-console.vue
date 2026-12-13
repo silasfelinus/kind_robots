@@ -331,7 +331,13 @@
           <select v-model="attachType" class="select select-sm select-bordered" aria-label="Destination type" :disabled="busy">
             <option v-for="type in attachmentTypes" :key="type" :value="type">{{ type }}</option>
           </select>
-          <input v-model.number="attachId" type="number" min="1" aria-label="Destination resource ID" placeholder="Resource ID" class="input input-bordered input-sm" :disabled="busy" />
+          <input v-model="attachSearch" maxlength="80" class="input input-bordered input-sm min-w-0 flex-1" placeholder="Find your resource" :disabled="busy" />
+          <button type="button" class="btn btn-sm btn-outline" :disabled="busy" @click="findTargets()">Find galleries</button>
+          <select v-model.number="attachId" class="select select-bordered select-sm" aria-label="Destination gallery" :disabled="busy">
+            <option :value="null">Choose gallery</option>
+            <option v-for="target in attachTargets" :key="target.id" :value="target.id">{{ target.label }}</option>
+          </select>
+          <button v-if="attachAfter !== null" type="button" class="btn btn-ghost btn-xs" :disabled="busy" @click="findTargets(attachAfter)">More galleries</button>
           <button type="button" class="btn btn-primary btn-sm" :disabled="busy || !attachId || !attachOrdinals.length" @click="attachSelected">Append {{ attachOrdinals.length }} images</button>
         </div>
       </section>
@@ -405,6 +411,9 @@ const checkpoints = ref<DreamArtSetCheckpoint[]>([])
 const checkpointAfter = ref<number | null>(null)
 const attachOrdinals = ref<number[]>([])
 const attachId = ref<number | null>(null)
+const attachSearch = ref('')
+const attachTargets = ref<{ id: number; label: string }[]>([])
+const attachAfter = ref<number | null>(null)
 const attachmentTypes = ['character','scenario','reward','dream','location','bot','project','facet','resource']
 const attachType = ref('character')
 const count = ref(10)
@@ -450,6 +459,9 @@ function closePlan() {
   receipts.value = []
   attachOrdinals.value = []
   attachId.value = null
+  attachSearch.value = ''
+  attachTargets.value = []
+  attachAfter.value = null
 }
 function invalidate() {
   epoch++
@@ -494,6 +506,7 @@ watch(
   { flush: 'sync' },
 )
 watch([isPublic, isMature], () => { checkpoints.value = []; checkpointAfter.value = null; checkpointId.value = null }, { flush: 'sync' })
+watch([attachType, attachSearch], () => { attachTargets.value = []; attachAfter.value = null; attachId.value = null }, { flush: 'sync' })
 onBeforeUnmount(() => {
   epoch++
   stopDispatch.value = true
@@ -542,6 +555,16 @@ async function cancelImage(ordinal: number) {
     if (current !== epoch) return
     await readPlan(current, id, chunk)
     if (current === epoch) message.value = 'Waiting image cancelled.'
+  })
+}
+async function findTargets(after = 0) {
+  const id = preview.value?.id
+  if (!id) return
+  await run(async current => {
+    const page = await store.targets(id, attachType.value, attachSearch.value, after)
+    if (current !== epoch || preview.value?.id !== id) return
+    attachTargets.value = after ? [...attachTargets.value, ...page.items] : page.items
+    attachAfter.value = page.nextAfter
   })
 }
 async function attachSelected() {

@@ -60,5 +60,9 @@ export const useDreamArtSetStore = defineStore('dreamArtSetStore', () => {
   function attach(id: number, targetType: string, targetId: number, ordinals: number[]) {
     return request<{ artImageIds: number[] }>(endpoint + '/' + id + '/attach', { method: 'POST', body: JSON.stringify({ targetType, targetId, ordinals }) })
   }
-  return { list, create, preview, status, dispatch, checkpoints, cancel, attach }
+  function targets(id: number, type: string, search: string, after = 0) {
+    const query = new URLSearchParams({ type, search, after: String(after) })
+    return request<{ items: { id: number; label: string }[]; nextAfter: number | null }>(endpoint + '/' + id + '/targets?' + query)
+  }
+  return { list, create, preview, status, dispatch, checkpoints, cancel, attach, targets }
 })

@@ -262,7 +262,10 @@ console.log('Tick-Tock Duchess: earned phase three releases moving wheel decks')
     frozen.foes.map((foe) => [foe.x, foe.y, foe.timer]),
     foes,
   )
-  assert.deepEqual(gondolas.map((p) => [p.x, p.y]), decks)
+  assert.deepEqual(
+    gondolas.map((p) => [p.x, p.y]),
+    decks,
+  )
   const target = frozen.platforms.find(
     (p) =>
       p.kind === 'frozen' &&
@@ -282,9 +285,15 @@ console.log('Tick-Tock Duchess: earned phase three releases moving wheel decks')
   assert.ok(frozen.clockStopLandings > 0)
   assert.ok(frozen.pearls.has(def.code))
   assert.equal(frozen.clockStopped, false)
-  assert.equal(frozen.platforms.some((p) => p.kind === 'frozen'), false)
+  assert.equal(
+    frozen.platforms.some((p) => p.kind === 'frozen'),
+    false,
+  )
   for (let i = 0; i < 12; i++) frame(frozen)
-  assert.notDeepEqual(gondolas.map((p) => [p.x, p.y]), decks)
+  assert.notDeepEqual(
+    gondolas.map((p) => [p.x, p.y]),
+    decks,
+  )
   assert.equal(frozen.deaths, 0)
 }
 console.log('Clock Stops: frozen machinery, enemy platform, Pearl and restart')

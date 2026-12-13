@@ -8,6 +8,7 @@ import {
   COTTONGEAR_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
+  ROPEWAY_DELIVERY_CANDIDATES,
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   LANTERN_ORCHARD_DELIVERY_CANDIDATES,
@@ -75,6 +76,15 @@ import {
   mirrorGalleryBackdrop,
   mirrorHallArt,
   mirrorHallBackdrop,
+  ROPEWAY_ART,
+  ROPEWAY_CAR_ROOF,
+  ROPEWAY_CODE,
+  ROPEWAY_STATION_BOOTH_COLS,
+  ropewayArt,
+  ropewayBackdropArt,
+  ropewayCarSprite,
+  ropewayRoomBackdrops,
+  ropewayStationBooth,
   plumberStageArt,
   plumberStageSlug,
   setPlumberHeroine,
@@ -91,6 +101,8 @@ import {
   STRONGMAN_TENT,
   MIRROR_HALL,
   MIRROR_LOOP,
+  ROPEWAY,
+  ROPEWAY_HOME,
   WORLD_FOUR,
   COTTONGEAR_LOOP,
   COTTONGEAR_TUNNEL,
@@ -1245,6 +1257,71 @@ assert.equal(mirrorHallArt(STRONGMAN_CODE), null)
   assert.equal(rows[MIRROR_LOOP.top]![MIRROR_LOOP.start + 1], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start + 1], '.')
+}
+
+// Ropeway Home (stage 5-ropeway): four reviewed keepers, opt-in delivery.
+assert.deepEqual(ROPEWAY_DELIVERY_CANDIDATES, {
+  ropewayCliffHomes: { path: ROPEWAY_ART.cliff, job: 83666, image: 289491 },
+  ropewayHomeInterior: {
+    path: ROPEWAY_ART.interior,
+    job: 83667,
+    image: 289492,
+  },
+  ropewayCableCar: { path: ROPEWAY_ART.car, job: 83668, image: 289493 },
+  ropewayCableStation: { path: ROPEWAY_ART.station, job: 83669, image: 289494 },
+})
+assert.equal(new Set(Object.values(ROPEWAY_ART)).size, 4)
+for (const [key, candidate] of Object.entries(ROPEWAY_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn ropeway.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+// The car's hanger arm and the booth's windows enclose keyed pockets.
+assert.equal(plumberSpritePocketArea(ROPEWAY_ART.car), 12)
+assert.equal(plumberSpritePocketArea(ROPEWAY_ART.station), 12)
+assert.equal(plumberSpritePocketArea(ROPEWAY_ART.cliff), 0)
+assert.equal(ropewayArt(ROPEWAY_CODE), ROPEWAY_ART)
+assert.equal(ropewayArt(MIRROR_HALL_CODE), null)
+assert.equal(ropewayBackdropArt(ROPEWAY_CODE), ROPEWAY_ART.cliff)
+assert.equal(ropewayBackdropArt('5-1'), null)
+{
+  assert.equal(ROPEWAY_HOME.code, ROPEWAY_CODE)
+  const rows = ROPEWAY_HOME.rows
+  // Each room plate fills exactly its room's open interior.
+  const rooms = ropewayRoomBackdrops()
+  assert.equal(rooms.length, ROPEWAY.rooms.length)
+  for (const [index, room] of ROPEWAY.rooms.entries()) {
+    const slot = rooms[index]!
+    assert.equal(slot.x, (room.left + 1) * TILE)
+    assert.equal(slot.x + slot.w, (room.left + room.width - 1) * TILE)
+    assert.equal(slot.y, (room.top + 1) * TILE)
+    assert.equal(slot.y + slot.h, room.floor * TILE)
+    assert.equal(rows[room.top]![room.left + 1], 'B')
+    assert.equal(rows[room.floor - 1]![room.left], 'B')
+    assert.equal(rows[room.floor]![room.exit], 'E')
+  }
+  // The booth stands on the station deck, inside its span.
+  const booth = ropewayStationBooth(0.55)
+  const { station } = ROPEWAY
+  assert.equal(booth.w, ROPEWAY_STATION_BOOTH_COLS * TILE)
+  assert.equal(booth.y + booth.h, station.row * TILE)
+  assert.ok(booth.x >= station.from * TILE)
+  assert.ok(booth.x + booth.w <= (station.to + 1) * TILE)
+  assert.ok(booth.h > 0 && booth.h <= TILE * 6)
+  for (let col = station.from; col <= station.to; col++)
+    assert.ok('#=D'.includes(rows[station.row]![col]!))
+  // The painted car's roof plate is the platform's standing line and width.
+  const platform = { x: 100, y: 200, w: TILE * 3 }
+  const car = ropewayCarSprite(platform, 1.45)
+  assert.equal(car.y + ROPEWAY_CAR_ROOF.top * car.h, platform.y)
+  assert.ok(Math.abs(car.w * ROPEWAY_CAR_ROOF.width - platform.w) < 1e-9)
+  assert.equal(car.x + car.w / 2, platform.x + platform.w / 2)
 }
 
 console.log(

@@ -14,9 +14,9 @@
           <button v-for="reaction in DREAM_WORKSHOP_REACTIONS" :key="reaction" type="button" class="btn btn-xs" :class="feedback.mine.reaction === reaction ? 'btn-primary' : 'btn-outline'" :aria-pressed="feedback.mine.reaction === reaction" :disabled="busy" @click="react(reaction)">{{ labels[reaction] }} {{ feedback.reactions[reaction] }}</button>
         </div>
         <div class="space-y-2">
-          <article v-for="comment in feedback.comments" :key="comment.id" class="rounded-md bg-base-100 p-2">
-            <p class="text-xs font-semibold">{{ comment.author }}<span v-if="comment.mine"> (you)</span></p>
-            <p class="whitespace-pre-wrap break-words text-sm">{{ comment.body }}</p>
+          <article v-for="entry in feedback.comments" :key="entry.id" class="rounded-md bg-base-100 p-2">
+            <p class="text-xs font-semibold">{{ entry.author }}<span v-if="entry.mine"> (you)</span></p>
+            <p class="whitespace-pre-wrap break-words text-sm">{{ entry.body }}</p>
           </article>
           <p v-if="!feedback.comments.length" class="text-xs opacity-70">No comments yet.</p>
           <button v-if="feedback.nextBefore !== null" type="button" class="btn btn-xs btn-ghost" :disabled="busy" @click="load(feedback.nextBefore)">Older comments</button>

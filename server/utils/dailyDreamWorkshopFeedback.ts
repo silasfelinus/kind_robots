@@ -6,6 +6,10 @@ import { viewerShowsMature } from './contentAccess'
 import { dailyDreamSharedWhere } from '~/utils/dailyDreamShared'
 import { DREAM_WORKSHOP_REACTIONS, workshopFeedbackCounts, type DreamWorkshopAction, type DreamWorkshopFeedback } from '~/utils/dailyDreamWorkshopFeedback'
 
+// prisma is $extends()-wrapped, so derive the transaction client type from the
+// instance instead of Prisma.TransactionClient (same as server/utils/aquarium.ts).
+type TransactionClient = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
+
 function unavailable(): never {
   throw createError({ statusCode: 404, message: 'Shared request unavailable.' })
 }
@@ -17,7 +21,7 @@ function workshopAuthorWhere() {
   } satisfies Prisma.UserWhereInput
 }
 
-async function readFeedback(tx: Prisma.TransactionClient, requestId: number, auth: DailyDreamMemberAuth, before: number): Promise<DreamWorkshopFeedback> {
+async function readFeedback(tx: TransactionClient, requestId: number, auth: DailyDreamMemberAuth, before: number): Promise<DreamWorkshopFeedback> {
   const request = await tx.dailyDreamRequest.findFirst({
     where: { id: requestId, ...dailyDreamSharedWhere(viewerShowsMature(auth.user)) },
     select: { id: true },

@@ -1,0 +1,261 @@
+// /utils/scripts/verifyGameAppearances.test.ts
+//
+// Phase 1 of the resource-to-game plan: the Play game registry, the additive
+// GameAppearance table, the "Appears in" strip, and the Zuzu backfill wave.
+// These checks keep the four from drifting apart.
+import assert from 'node:assert/strict'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  GAME_APPEARANCE_ENTITY_TYPES,
+  GAME_APPEARANCE_SOURCES,
+  GAME_APPEARANCE_STATUSES,
+  GAME_REGISTRY,
+  findGame,
+  gameRoleLabel,
+  isGameRole,
+} from '../gameRegistry'
+import {
+  GAME_APPEARANCE_BACKFILL_WAVES,
+  ZUZU_BACKFILL_WAVE,
+  buildGameAppearanceBackfillSql,
+  planBackfillWave,
+  validateBackfillWave,
+} from '../gameAppearanceBackfill'
+import { groupGameAppearances } from '../gameAppearanceCards'
+
+const root = fileURLToPath(new URL('../../', import.meta.url))
+const read = (relative: string): string =>
+  readFileSync(join(root, relative), 'utf8')
+
+const EXCLUDED_PLAY_TABS = new Set([
+  'arcade',
+  'chessweeper',
+  'slime-city-duels',
+  'slime-city-feedback',
+])
+
+const keys = GAME_REGISTRY.map((game) => game.key)
+assert.equal(new Set(keys).size, keys.length, 'game keys are unique')
+
+for (const game of GAME_REGISTRY) {
+  assert.match(game.key, /^[a-z0-9-]+$/, `${game.key} key is a slug`)
+  assert.ok(game.key.length <= 96, `${game.key} fits gameKey`)
+  assert.match(game.route, /^\/play\//, `${game.key} routes into Play`)
+  assert.ok(game.title && game.shortTitle && game.tagline, `${game.key} copy`)
+  assert.match(game.icon, /^kind-icon:/, `${game.key} icon`)
+  assert.ok(
+    existsSync(join(root, 'assets/icons', `${game.icon.slice(10)}.svg`)),
+    `${game.key} icon ${game.icon} exists`,
+  )
+  const roleKeys = game.roles.map((role) => role.key)
+  assert.equal(new Set(roleKeys).size, roleKeys.length, `${game.key} roles`)
+  assert.ok(roleKeys.includes('cameo'), `${game.key} keeps a cameo role`)
+  assert.ok(roleKeys.length >= 2, `${game.key} names a real cast role`)
+  for (const role of game.roles) {
+    assert.match(role.key, /^[a-z0-9-]+$/, `${game.key}.${role.key} slug`)
+    assert.ok(role.key.length <= 64, `${game.key}.${role.key} fits role`)
+    assert.equal(gameRoleLabel(game.key, role.key), role.label)
+    assert.equal(isGameRole(game.key, role.key), true)
+  }
+  if (game.image.startsWith('/api/') || game.image.startsWith('/images/')) {
+    assert.ok(game.image.length > 8, `${game.key} image is served by a route`)
+  } else {
+    assert.ok(
+      existsSync(join(root, 'public', game.image)),
+      `${game.key} cover ${game.image} exists in public/`,
+    )
+  }
+  if (game.titleArt) {
+    assert.ok(
+      existsSync(join(root, 'public', game.titleArt)),
+      `${game.key} title art ${game.titleArt} exists in public/`,
+    )
+  }
+}
+
+assert.equal(findGame('chessweeper'), null, 'Chessweeper stays out')
+assert.equal(isGameRole('zuzu-showdown', 'captain'), false)
+assert.equal(isGameRole('nope', 'cameo'), false)
+
+const registryRoutes = new Set(GAME_REGISTRY.map((game) => game.route))
+const playDir = join(root, 'content/channels/arcade')
+for (const file of readdirSync(playDir).filter((name) =>
+  name.endsWith('.md'),
+)) {
+  const text = readFileSync(join(playDir, file), 'utf8')
+  const tabKey = text.match(/^tabKey:\s*['"]?([^'"\n]+)/m)?.[1]?.trim()
+  const route = text.match(/^route:\s*['"]?([^'"\n]+)/m)?.[1]?.trim()
+  if (!tabKey || EXCLUDED_PLAY_TABS.has(tabKey)) continue
+  assert.ok(
+    route && registryRoutes.has(route),
+    `Play tab ${tabKey} (${route}) needs a utils/gameRegistry.ts entry`,
+  )
+}
+
+for (const wave of GAME_APPEARANCE_BACKFILL_WAVES) {
+  assert.deepEqual(validateBackfillWave(wave), [], `${wave.key} wave valid`)
+  for (const target of wave.targets) {
+    assert.ok(
+      (GAME_APPEARANCE_ENTITY_TYPES as readonly string[]).includes(
+        target.entityType,
+      ),
+    )
+  }
+}
+
+const zuzuPlan = planBackfillWave(ZUZU_BACKFILL_WAVE)
+const zuzuGames = zuzuPlan.filter((row) => row.id === 110)
+assert.equal(zuzuGames.length, 9, 'Zuzu appears in nine Play games')
+assert.deepEqual([...new Set(zuzuGames.map((row) => row.gameKey))].sort(), [
+  'comet-city-academy',
+  'emperor-of-dust',
+  'slime-city',
+  'superfamous',
+  'zuzu-gamebook',
+  'zuzu-ghost-trail',
+  'zuzu-pinball',
+  'zuzu-shifting-lands',
+  'zuzu-showdown',
+])
+
+const applied = JSON.parse(read('artifacts/zuzu-reconcile-applied.json')) as {
+  plan: { actions: Array<{ kind: string; key: string; id?: number }> }
+}
+const canonCharacters = new Map(
+  applied.plan.actions
+    .filter((action) => action.kind === 'Character' && action.id)
+    .map((action) => [action.id as number, action.key]),
+)
+for (const target of ZUZU_BACKFILL_WAVE.targets) {
+  assert.equal(
+    canonCharacters.get(target.id),
+    target.slug,
+    `${target.label} id ${target.id} matches the applied Zuzu reconcile`,
+  )
+}
+assert.ok(
+  ZUZU_BACKFILL_WAVE.targets
+    .find((target) => target.id === 209)
+    ?.names.includes('The Crossroads Coyote'),
+  'Coyote keeps its legacy name as a match',
+)
+for (const target of ZUZU_BACKFILL_WAVE.targets) {
+  for (const link of target.links) {
+    assert.ok(
+      existsSync(join(root, link.evidence)),
+      `${target.label} in ${link.gameKey}: evidence ${link.evidence} exists`,
+    )
+  }
+}
+
+const migrationsDir = join(root, 'prisma/migrations')
+const migrations = readdirSync(migrationsDir).sort()
+const tableMigration = migrations.find((name) =>
+  name.endsWith('_game_appearances'),
+)
+const zuzuMigration = migrations.find((name) =>
+  name.endsWith('_game_appearances_zuzu_backfill'),
+)
+assert.ok(tableMigration, 'GameAppearance table migration exists')
+assert.ok(zuzuMigration, 'Zuzu backfill migration exists')
+assert.ok(
+  migrations.indexOf(tableMigration!) < migrations.indexOf(zuzuMigration!),
+  'table migration runs before the backfill',
+)
+
+const tableSql = read(`prisma/migrations/${tableMigration}/migration.sql`)
+assert.match(tableSql, /CREATE TABLE `GameAppearance`/)
+assert.doesNotMatch(tableSql, /\b(DROP|ALTER|RENAME|TRUNCATE|DELETE)\b/i)
+for (const status of GAME_APPEARANCE_STATUSES) {
+  assert.ok(tableSql.includes(`'${status}'`), `status ${status} in table`)
+}
+for (const source of GAME_APPEARANCE_SOURCES) {
+  assert.ok(tableSql.includes(`'${source}'`), `source ${source} in table`)
+}
+
+const zuzuSql = read(`prisma/migrations/${zuzuMigration}/migration.sql`)
+assert.equal(
+  zuzuSql,
+  buildGameAppearanceBackfillSql(ZUZU_BACKFILL_WAVE),
+  'Zuzu migration matches the builder; regenerate with planGameAppearanceBackfill.ts --sql',
+)
+assert.doesNotMatch(zuzuSql, /\b(DROP|ALTER|TRUNCATE|DELETE)\b|^\s*UPDATE\s/im)
+for (const target of ZUZU_BACKFILL_WAVE.targets) {
+  assert.ok(
+    zuzuSql.includes(`WHERE r.\`id\` = ${target.id} AND (`),
+    `${target.label} is matched by id and identity`,
+  )
+}
+
+const schema = read('prisma/game-appearance.prisma')
+assert.match(schema, /model GameAppearance \{/)
+assert.match(schema, /@@unique\(\[entityType, entityId, gameKey, role\]\)/)
+
+const grouped = groupGameAppearances([
+  {
+    id: 1,
+    entityType: 'character',
+    entityId: 110,
+    gameKey: 'zuzu-showdown',
+    role: 'fighter',
+    gameEntityKey: 'zuzu',
+    status: 'WIRED',
+    source: 'BACKFILL',
+    note: null,
+    projectId: null,
+    todoId: null,
+  },
+  {
+    id: 2,
+    entityType: 'character',
+    entityId: 110,
+    gameKey: 'zuzu-showdown',
+    role: 'boss',
+    gameEntityKey: null,
+    status: 'CANON',
+    source: 'CARD',
+    note: null,
+    projectId: null,
+    todoId: null,
+  },
+  {
+    id: 3,
+    entityType: 'character',
+    entityId: 110,
+    gameKey: 'retired-game',
+    role: 'hero',
+    gameEntityKey: null,
+    status: 'WIRED',
+    source: 'CARD',
+    note: null,
+    projectId: null,
+    todoId: null,
+  },
+])
+assert.equal(grouped.length, 1, 'one card per game; unknown games drop out')
+assert.equal(grouped[0]?.roles.length, 2)
+assert.equal(grouped[0]?.status, 'CANON', 'a card shows its strongest status')
+
+const cardBack = read('components/gallery/kr-card-back.vue')
+assert.match(cardBack, /<kr-appears-in :entity-type="entityType"/)
+assert.match(read('components/facets/facet-profile.vue'), /<kr-appears-in/)
+const strip = read('components/gallery/kr-appears-in.vue')
+assert.match(strip, /useGameAppearanceStore/)
+assert.doesNotMatch(strip, /\$fetch|localStorage/)
+
+const getRoute = read('server/api/game-appearances/index.get.ts')
+assert.match(getRoute, /canViewGameAppearanceSubject\(subject, viewer\)/)
+assert.match(
+  read('server/api/game-appearances/index.post.ts'),
+  /requireAdminApiUser\(event\)/,
+)
+assert.match(
+  read('server/api/game-appearances/[id].delete.ts'),
+  /requireAdminApiUser\(event\)/,
+)
+
+console.log(
+  `Game appearance contract passed: ${GAME_REGISTRY.length} games, ${zuzuPlan.length} Zuzu links`,
+)

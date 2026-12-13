@@ -344,6 +344,11 @@ export type Fundraiser = Prisma.FundraiserModel
  */
 export type FundraiserReport = Prisma.FundraiserReportModel
 /**
+ * Model GameAppearance
+ * 
+ */
+export type GameAppearance = Prisma.GameAppearanceModel
+/**
  * Model MandarinAudioAsset
  * Shared pronunciation reference audio for Mandarin Tutor. One deterministic
  * asset identity represents one catalog card + synthesis recipe, so the first

@@ -2,6 +2,10 @@ import assert from 'node:assert/strict'
 import {
   BIG_TOP_RIGGING,
   GEAR_COURSE_CODES,
+  RIGGING_ACT_FLOOR,
+  RIGGING_ACT_LAYOUT,
+  RIGGING_ACT_START,
+  RIGGING_FINALE,
   RIGGING_HIGH_WIRE,
   RIGGING_NODE_ID,
   RIGGING_POLE,
@@ -21,7 +25,10 @@ const def = BIG_TOP_RIGGING
 assert.equal(optionalCourseAtNode(RIGGING_NODE_ID), def)
 const stage = parseStage(def)
 assert.equal(stage.rows, 36)
-assert.equal(stage.cols, RIGGING_POLE.start + RIGGING_POLE.width)
+assert.equal(RIGGING_ACT_START, RIGGING_POLE.start + RIGGING_POLE.width)
+assert.equal(stage.cols, RIGGING_FINALE.from + RIGGING_FINALE.width)
+assert.equal(def.rows[RIGGING_ACT_FLOOR - 1]!.indexOf('G'), RIGGING_FINALE.goal)
+assert.equal(def.rows.filter((line) => line.includes('G')).length, 1)
 assert.equal(stage.doors.length, 2)
 assert.ok(
   enclosedPipeRooms(stage).some(
@@ -34,7 +41,12 @@ assert.deepEqual(
   stage.spawns.filter((s) => s.kind === 'gear').map((s) => [s.col, s.row]),
   [[wire.gear, wire.row - 1]],
 )
-assert.equal(stage.spawns.filter((s) => s.kind === 'springstep').length, 4)
+const actSprings = RIGGING_ACT_LAYOUT.reduce((n, act) => n + act.depth, 0)
+assert.ok(actSprings >= 24, 'the pacing acts add at least 24 more climbs')
+assert.equal(
+  stage.spawns.filter((s) => s.kind === 'springstep').length,
+  4 + actSprings,
+)
 assert.equal(RIGGING_TIERS[0]!.floor - RIGGING_TIERS.at(-1)!.floor, 24)
 const run = new PlumberRun(
   { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
@@ -126,11 +138,69 @@ for (let i = 1; i < RIGGING_TIERS.length - 1; i++) {
 walkTo(run, wire.gear + 0.5)
 assert.ok(jumpTo(run, wire.gear + 0.5, wire.row))
 assert.ok(run.gear?.taken, 'connected climb reaches the high-wire Gear')
-for (let tick = 0; tick < 240 && run.mode === 'play'; tick++)
+assert.deepEqual(run.cleared, [], 'the summit no longer ends the course')
+console.log('Big Top Rigging: connected five-tier climb and high-wire Gear')
+
+// Same live attempt: hop onto the tent pole's roof, then cross every pacing
+// act on ordinary inputs: walk off each staircase of sandbag ledges, take
+// the Ballast Boots (a heavy step that flattens trampolines), switch back to
+// light power and bounce up each tier to the high rigging.
+assert.ok(jumpTo(run, RIGGING_POLE.start + 2.5, RIGGING_POLE.top))
+walkTo(run, RIGGING_ACT_START + 2.5)
+assert.equal(feetRow(run), RIGGING_ACT_FLOOR)
+let heavySteps = 0
+for (const act of RIGGING_ACT_LAYOUT) {
+  assert.ok(run.hero.x >= act.start * TILE, act.name + ' entered')
+  assert.equal(feetRow(run), RIGGING_ACT_FLOOR, act.name + ' starts high')
+  const bottom = act.steps.at(-1)!
+  walkTo(run, act.tiers[0]!.from + 1.5)
+  assert.equal(feetRow(run), bottom.floor, act.name + ' reaches the sawdust')
+  walkTo(run, act.boots + 0.5)
+  assert.equal(run.power, 'ballast', act.name + ' boots')
+  heavySteps++
+  act.tiers.forEach((tier, k) => {
+    const trampoline = run.springs.find(
+      (s) => s.x === (tier.spring + 0.5) * TILE,
+    )!
+    assert.ok(trampoline.ballastSensitive)
+    let launched = false
+    for (let tick = 0; tick < 300 && run.mode === 'play'; tick++) {
+      frame(run, ['right'])
+      if (trampoline.squash === 12 && run.hero.vy < 0) {
+        launched = true
+        break
+      }
+    }
+    assert.ok(launched, `${act.name}: launches from tier ${k}`)
+    assert.equal(run.power, 'springstep')
+    const next = act.tiers[k + 1]
+    const landing = next ? next.from : act.end + 1
+    const floor = next ? next.floor : RIGGING_ACT_FLOOR
+    const destination = (landing + 2.5) * TILE
+    for (let tick = 0; tick < 180 && run.mode === 'play'; tick++) {
+      const error = destination - run.hero.x - run.hero.vx * 5
+      frame(run, error > 3 ? ['right'] : error < -3 ? ['left'] : [])
+      if (run.ground && feetRow(run) === floor) break
+    }
+    assert.ok(run.ground, `${act.name}: lands above tier ${k}`)
+    assert.equal(feetRow(run), floor)
+  })
+  if (act.checkpoint)
+    assert.ok(Math.abs(run.checkpoint.x / TILE - act.start - 3) < 2)
+}
+assert.equal(heavySteps, RIGGING_ACT_LAYOUT.length)
+for (let tick = 0; tick < 600 && run.mode === 'play'; tick++)
   frame(run, ['right'])
 assert.deepEqual(run.cleared, [def.code])
 assert.equal(run.deaths, 0)
-console.log('Big Top Rigging: connected five-tier climb, Gear and exit')
+const clearSeconds = run.tick / 60
+assert.ok(
+  clearSeconds >= 120 && clearSeconds <= 240,
+  `4-4 connected expert route: ${clearSeconds}s`,
+)
+console.log(
+  `Big Top Rigging: connected ${RIGGING_ACT_LAYOUT.length}-act clear ${clearSeconds.toFixed(1)} s, ${stage.cols} columns, ${run.deaths} deaths`,
+)
 
 // Localized Tent Collapse witness: the tap drops a continuous bounce sheet.
 {

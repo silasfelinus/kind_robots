@@ -35,6 +35,9 @@ import {
   mirrorGalleryBackdrop,
   mirrorHallArt,
   mirrorHallBackdrop,
+  riggingArt,
+  riggingPoleBackdrop,
+  riggingTentBackdrop,
   windfallBackdropArt,
   LAMPLIGHT_ART,
   PARADE_ART,
@@ -13404,6 +13407,30 @@ export class PlumberRun implements ArcadeGameInstance {
           g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
       }
     }
+    const riggingPlates = painted ? riggingArt(this.stage.code) : null
+    if (riggingPlates) {
+      // Painted backdrops only: tiers, pole ledges and doors stay authored.
+      for (const [path, slot, shade] of [
+        [riggingPlates.tent, riggingTentBackdrop(), 0],
+        [riggingPlates.pole, riggingPoleBackdrop(), 0.35],
+      ] as const) {
+        const plate = stagePlate(path)
+        if (!plate) continue
+        const { sx, sy, sw, sh } = coverCrop(
+          plate.naturalWidth || plate.width,
+          plate.naturalHeight || plate.height,
+          slot.w,
+          slot.h,
+        )
+        if (sw <= 0 || sh <= 0) continue
+        g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+        if (shade > 0) {
+          // The pole's busy staves sit back so its ledges read on top.
+          g.fillStyle = `rgba(28, 12, 30, ${shade})`
+          g.fillRect(slot.x, slot.y, slot.w, slot.h)
+        }
+      }
+    }
     const turn = this.greenhouseTurn
     const spin = this.wildwater?.spin
     if (turn && spin) {
@@ -13615,6 +13642,13 @@ export class PlumberRun implements ArcadeGameInstance {
         ? '» MOVE RIGHT!'
         : '» KEEP PACE'
     g.fillText(message, reverse ? W - 15 : 15, H - 15)
+  }
+
+  /** Big Top Rigging prop art, only in the authored campaign stage. */
+  private riggingProps() {
+    return !this.highContrast && !this.customLevel && !this.endless
+      ? riggingArt(this.stage.code)
+      : null
   }
 
   private renderMirrorHall(g: CanvasRenderingContext2D) {
@@ -14871,10 +14905,21 @@ export class PlumberRun implements ArcadeGameInstance {
         g.moveTo(p.baseX, p.baseY)
         g.lineTo(p.x + p.w - 3, p.y)
         g.stroke()
-        g.fillStyle = '#773e64'
-        g.fillRect(p.x, p.y, p.w, 7)
-        g.fillStyle = nearChime ? '#fff0a3' : '#e7ae62'
-        g.fillRect(p.x, p.y, p.w, 3)
+        const barArt = this.riggingProps()?.trapeze
+        const bar = barArt ? keyedSprite(barArt) : null
+        if (bar) {
+          // The painted bar spans the authored bar; its top is the standing line.
+          g.drawImage(bar.canvas, p.x - 3, p.y - 1, p.w + 6, 9)
+          if (nearChime) {
+            g.fillStyle = 'rgba(255, 240, 163, 0.7)'
+            g.fillRect(p.x, p.y, p.w, 2)
+          }
+        } else {
+          g.fillStyle = '#773e64'
+          g.fillRect(p.x, p.y, p.w, 7)
+          g.fillStyle = nearChime ? '#fff0a3' : '#e7ae62'
+          g.fillRect(p.x, p.y, p.w, 3)
+        }
         this.text(
           g,
           nearChime ? 'CHIME!' : 'TRAPEZE',
@@ -15074,27 +15119,42 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     for (const spring of this.springs) {
       const squash = spring.squash ? 0.7 : 1
+      const riggingProps = this.riggingProps()
       if (spring.canvasWidth) {
         const left = spring.x - spring.canvasWidth / 2
         const height = this.power === 'ballast' ? 4 : 10 * squash
-        g.fillStyle = '#a33d69'
-        g.fillRect(left, spring.y - height, spring.canvasWidth, height)
-        g.fillStyle = '#ffd883'
-        for (let x = left; x < left + spring.canvasWidth; x += TILE)
-          g.fillRect(x, spring.y - height, 3, height)
+        const sheet = riggingProps ? keyedSprite(riggingProps.canvas) : null
+        if (sheet) {
+          // Same footprint as the drawn sheet; it flattens under Ballast.
+          const h = height + 6
+          g.drawImage(sheet.canvas, left, spring.y - h, spring.canvasWidth, h)
+        } else {
+          g.fillStyle = '#a33d69'
+          g.fillRect(left, spring.y - height, spring.canvasWidth, height)
+          g.fillStyle = '#ffd883'
+          for (let x = left; x < left + spring.canvasWidth; x += TILE)
+            g.fillRect(x, spring.y - height, 3, height)
+        }
         this.text(g, 'TENT COLLAPSE', spring.x, spring.y - 23, 9, '#ffd883')
         continue
       }
       if (spring.ballastSensitive) {
-        g.fillStyle = '#d54875'
-        g.fillRect(spring.x - 13, spring.y - 5, 26, 5)
-        g.fillStyle = '#ffd883'
-        g.fillRect(
-          spring.x - 13,
-          spring.y - (this.power === 'ballast' ? 6 : 11 * squash),
-          26,
-          3,
-        )
+        const drum = riggingProps ? keyedSprite(riggingProps.drum) : null
+        if (drum) {
+          // The painted drum keeps the 26px bounce footprint and squash.
+          const h = this.power === 'ballast' ? 7 : 13 * squash
+          g.drawImage(drum.canvas, spring.x - 14, spring.y - h, 28, h)
+        } else {
+          g.fillStyle = '#d54875'
+          g.fillRect(spring.x - 13, spring.y - 5, 26, 5)
+          g.fillStyle = '#ffd883'
+          g.fillRect(
+            spring.x - 13,
+            spring.y - (this.power === 'ballast' ? 6 : 11 * squash),
+            26,
+            3,
+          )
+        }
         this.text(
           g,
           this.power === 'ballast' ? 'TOO HEAVY' : 'BOUNCE',

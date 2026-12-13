@@ -428,6 +428,40 @@ export const MIRROR_HALL_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Big Top Rigging keepers (Conductor BIG-TOP-RIGGING ledger, reviewed
+// 2026-12-13): the tent-interior backdrop behind the five opening tiers, the
+// hollow tent pole's interior, and keyed props for the trapeze bar, the
+// Ballast-sensitive trampoline drums and the Tent Collapse sheet. Bounce,
+// swing, chime timing and collision stay code-owned; opt-in, writes still
+// require admin curation.
+export const RIGGING_DELIVERY_CANDIDATES = {
+  riggingBigTopInterior: {
+    path: `${ROOT}/props/rigging-big-top-interior.webp`,
+    job: 83661,
+    image: 289485,
+  },
+  riggingTentPoleInterior: {
+    path: `${ROOT}/props/rigging-tent-pole-interior.webp`,
+    job: 83662,
+    image: 289486,
+  },
+  riggingTrapezeBar: {
+    path: `${ROOT}/props/rigging-trapeze-bar.webp`,
+    job: 83663,
+    image: 289487,
+  },
+  riggingTrampolineDrum: {
+    path: `${ROOT}/props/rigging-trampoline-drum.webp`,
+    job: 83664,
+    image: 289489,
+  },
+  riggingCollapseCanvas: {
+    path: `${ROOT}/props/rigging-collapse-canvas.webp`,
+    job: 83665,
+    image: 289490,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -445,6 +479,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...COTTONGEAR_DELIVERY_CANDIDATES,
   ...STRONGMAN_DELIVERY_CANDIDATES,
   ...MIRROR_HALL_DELIVERY_CANDIDATES,
+  ...RIGGING_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

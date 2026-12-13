@@ -15,6 +15,8 @@ import {
   LAMPLIGHT_UPPER,
   MIRROR_HALL,
   MIRROR_LOOP,
+  RIGGING_POLE,
+  RIGGING_TIERS,
   PARADE_FLOATS,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -34,6 +36,7 @@ import {
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
+  RIGGING_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
@@ -302,6 +305,52 @@ export function mirrorGalleryBackdrop() {
 /** Mirror Ticket Hall art only on stage 4-3. */
 export function mirrorHallArt(code: string) {
   return code === MIRROR_HALL_CODE ? MIRROR_HALL_ART : null
+}
+
+export const RIGGING_ART = {
+  tent: RIGGING_DELIVERY_CANDIDATES.riggingBigTopInterior.path,
+  pole: RIGGING_DELIVERY_CANDIDATES.riggingTentPoleInterior.path,
+  trapeze: RIGGING_DELIVERY_CANDIDATES.riggingTrapezeBar.path,
+  drum: RIGGING_DELIVERY_CANDIDATES.riggingTrampolineDrum.path,
+  canvas: RIGGING_DELIVERY_CANDIDATES.riggingCollapseCanvas.path,
+} as const
+
+/** Big Top Rigging is stage code 4-rigging (map node 4-4). */
+export const RIGGING_CODE = '4-rigging'
+
+/**
+ * The big top's painted interior, in stage pixels: behind the five opening
+ * tiers, from the top of the stage down to the sawdust floor. Tiers,
+ * trampolines, the trapeze and the high wire stay code-drawn on top.
+ */
+export function riggingTentBackdrop() {
+  const first = RIGGING_TIERS[0]!
+  const last = RIGGING_TIERS.at(-1)!
+  return {
+    x: first.from * TILE,
+    y: 0,
+    w: (last.to + 1 - first.from) * TILE,
+    h: first.floor * TILE,
+  }
+}
+
+/**
+ * The hollow tent pole's painted interior, in stage pixels: exactly the open
+ * shaft inside the pole's walls, roof and floor.
+ */
+export function riggingPoleBackdrop() {
+  const { start, width, top, floor } = RIGGING_POLE
+  return {
+    x: (start + 1) * TILE,
+    y: (top + 1) * TILE,
+    w: (width - 2) * TILE,
+    h: (floor - top - 1) * TILE,
+  }
+}
+
+/** Big Top Rigging art only on stage 4-rigging. */
+export function riggingArt(code: string) {
+  return code === RIGGING_CODE ? RIGGING_ART : null
 }
 
 export const LAMPLIGHT_ART = {
@@ -717,6 +766,9 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
     (keeper) => [keeper.path, 12] as const,
   ),
   [MIRROR_HALL_DELIVERY_CANDIDATES.mirrorStandingFrame.path, 12],
+  [RIGGING_DELIVERY_CANDIDATES.riggingTrapezeBar.path, 12],
+  // The Tent Collapse sheet's grommets are a few keyed pixels each.
+  [RIGGING_DELIVERY_CANDIDATES.riggingCollapseCanvas.path, 1],
 ])
 
 /** Enclosed backdrop of at least this many keyed pixels is cleared; 0 = none. */

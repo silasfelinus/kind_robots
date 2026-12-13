@@ -20,6 +20,7 @@ import {
   UPSTREAM_SKY_DELIVERY_ART,
   parsePlumberKeeperKeys,
   plumberKeeperShareRelative,
+  MIRROR_DELIVERY_ART,
 } from '../arcade/games/savePlumberArtDelivery'
 import {
   PLUMBER_ART,
@@ -72,6 +73,10 @@ import {
   plumberStageSlug,
   setPlumberHeroine,
   stagePlate,
+  MIRROR_ART,
+  MIRROR_CODE,
+  mirrorGalleryInterior,
+  mirrorHallBackdrop,
 } from '../arcade/games/savePlumberArt'
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
 import {
@@ -95,6 +100,8 @@ import {
   LAMPLIGHT_UPPER,
   TILE,
   parseStage,
+  MIRROR_HALL,
+  MIRROR_LOOP,
 } from '../arcade/games/savePlumberLevels'
 import { createSavePlumberPreview } from '../arcade/games/savePlumberPreview'
 import { PLUMBER_WORLDS } from '../arcade/games/savePlumberWorlds'
@@ -1035,7 +1042,7 @@ assert.deepEqual(STRONGMAN_DELIVERY_CANDIDATES, {
     job: 82863,
     image: 289118,
   },
-  strongmanStrikerMast: { path: STRONGMAN_ART.mast, job: 82864, image: 289119 },
+  strongmanStrikerMast: { path: STRONGMAN_ART.mast, job: 83647, image: 289308 },
   strongmanSeesawPlank: {
     path: STRONGMAN_ART.plank,
     job: 82865,
@@ -1043,8 +1050,8 @@ assert.deepEqual(STRONGMAN_DELIVERY_CANDIDATES, {
   },
   strongmanSeesawPivot: {
     path: STRONGMAN_ART.pivot,
-    job: 82866,
-    image: 289121,
+    job: 83648,
+    image: 289309,
   },
   strongmanWeighInTent: { path: STRONGMAN_ART.tent, job: 82867, image: 289122 },
   strongmanBigTop: { path: STRONGMAN_ART.bigTop, job: 82868, image: 289123 },
@@ -1158,3 +1165,37 @@ assert.equal(strongmanBackdrops(STRONGMAN_CODE, Number.NaN), null)
 console.log(
   'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',
 )
+
+// Mirror Ticket Hall (stage 4-3): five reviewed keepers, opt-in delivery.
+// The ticket-window booth (83633) stays code-drawn.
+assert.deepEqual(MIRROR_DELIVERY_ART, {
+  mirrorReflectionHall: { path: MIRROR_ART.hall, job: 83632, image: 289285 },
+  mirrorCrackedFloor: { path: MIRROR_ART.crack, job: 83634, image: 289287 },
+  mirrorGalleryLoop: { path: MIRROR_ART.gallery, job: 83635, image: 289288 },
+  mirrorStandingFrame: { path: MIRROR_ART.frame, job: 83636, image: 289289 },
+  mirrorTwinPlate: { path: MIRROR_ART.plate, job: 83637, image: 289290 },
+})
+assert.equal(MIRROR_CODE, '4-3')
+for (const [key, keeper] of Object.entries(MIRROR_DELIVERY_ART)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(keeper),
+    keeper.path.slice('/images/'.length),
+  )
+  assert.equal(keyedSprite(keeper.path), null)
+  assert.equal(stagePlate(keeper.path), null)
+}
+{
+  const hall = mirrorHallBackdrop()
+  assert.equal(hall.x, MIRROR_HALL.from * TILE)
+  assert.equal(hall.y + hall.h, MIRROR_HALL.floor * TILE)
+  // Above both ledges, so the painted chamber sits behind every platform.
+  for (const ledge of MIRROR_HALL.ledges) assert.ok(hall.y < ledge.row * TILE)
+  const gallery = mirrorGalleryInterior()
+  assert.equal(gallery.x, (MIRROR_LOOP.start + 1) * TILE)
+  assert.equal(gallery.y, (MIRROR_LOOP.top + 1) * TILE)
+  assert.equal(gallery.y + gallery.h, MIRROR_LOOP.floor * TILE)
+  assert.equal(gallery.w, (MIRROR_LOOP.width - 2) * TILE)
+}
+console.log('Mirror Ticket Hall art slots ok')

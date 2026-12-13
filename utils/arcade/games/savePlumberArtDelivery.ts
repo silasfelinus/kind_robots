@@ -346,10 +346,11 @@ export const COTTONGEAR_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
-// Rendered Strongman Alley candidates (Conductor STRONGMAN-ALLEY ledger), not
-// yet visually reviewed or installed. Opt-in; actual writes still require admin
-// curation. Bells, seesaw angles, crate breaks, belts and collision stay
-// code-owned.
+// Strongman Alley keepers (Conductor STRONGMAN-ALLEY ledger, reviewed
+// 2026-12-12/13 PT). The striker mast and seesaw pivot come from the
+// STRONGMAN-ALLEY-FIXES-1 re-render (closed silhouettes, no bell on the mast).
+// Opt-in; writes still require admin curation. Bells, seesaw angles, crate
+// breaks, belts and collision stay code-owned.
 export const STRONGMAN_DELIVERY_CANDIDATES = {
   strongmanBackdrop: {
     path: `${ROOT}/props/strongman-alley-backdrop.webp`,
@@ -358,8 +359,8 @@ export const STRONGMAN_DELIVERY_CANDIDATES = {
   },
   strongmanStrikerMast: {
     path: `${ROOT}/props/strongman-striker-mast.webp`,
-    job: 82864,
-    image: 289119,
+    job: 83647,
+    image: 289308,
   },
   strongmanSeesawPlank: {
     path: `${ROOT}/props/strongman-seesaw-plank.webp`,
@@ -368,8 +369,8 @@ export const STRONGMAN_DELIVERY_CANDIDATES = {
   },
   strongmanSeesawPivot: {
     path: `${ROOT}/props/strongman-seesaw-pivot.webp`,
-    job: 82866,
-    image: 289121,
+    job: 83648,
+    image: 289309,
   },
   strongmanWeighInTent: {
     path: `${ROOT}/props/strongman-weigh-in-tent.webp`,
@@ -398,6 +399,39 @@ export const STRONGMAN_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Mirror Ticket Hall keepers (Conductor MIRROR-TICKET-HALL ledger, reviewed
+// 2026-12-13 PT). The ticket-window booth render (83633) is not pinned: its
+// window pane is enclosed magenta that the border key cannot clear, so the
+// code-drawn window stays. Mirrored collision, turns, exits, twin and plates
+// stay code-owned.
+export const MIRROR_DELIVERY_ART = {
+  mirrorReflectionHall: {
+    path: `${ROOT}/props/mirror-reflection-hall.webp`,
+    job: 83632,
+    image: 289285,
+  },
+  mirrorCrackedFloor: {
+    path: `${ROOT}/props/mirror-cracked-floor.webp`,
+    job: 83634,
+    image: 289287,
+  },
+  mirrorGalleryLoop: {
+    path: `${ROOT}/props/mirror-gallery-loop.webp`,
+    job: 83635,
+    image: 289288,
+  },
+  mirrorStandingFrame: {
+    path: `${ROOT}/props/mirror-standing-frame.webp`,
+    job: 83636,
+    image: 289289,
+  },
+  mirrorTwinPlate: {
+    path: `${ROOT}/props/mirror-twin-plate.webp`,
+    job: 83637,
+    image: 289290,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -414,6 +448,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...PARADE_DELIVERY_CANDIDATES,
   ...COTTONGEAR_DELIVERY_CANDIDATES,
   ...STRONGMAN_DELIVERY_CANDIDATES,
+  ...MIRROR_DELIVERY_ART,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

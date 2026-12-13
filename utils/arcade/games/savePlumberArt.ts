@@ -13,6 +13,8 @@ import {
   LAMPLIGHT_FLUME,
   LAMPLIGHT_NODE_ID,
   LAMPLIGHT_UPPER,
+  MIRROR_HALL,
+  MIRROR_LOOP,
   PARADE_FLOATS,
   STRONGMAN_BIG_TOP,
   STRONGMAN_FINALE,
@@ -31,6 +33,7 @@ import {
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
+  MIRROR_DELIVERY_ART,
   PARADE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
@@ -149,6 +152,45 @@ export function cottongearCanopyArt(code: string, name: string): string | null {
   return code === COTTONGEAR_CODE && name === 'COTTONGEAR STATION'
     ? COTTONGEAR_ART.canopy
     : null
+}
+
+export const MIRROR_ART = {
+  hall: MIRROR_DELIVERY_ART.mirrorReflectionHall.path,
+  crack: MIRROR_DELIVERY_ART.mirrorCrackedFloor.path,
+  gallery: MIRROR_DELIVERY_ART.mirrorGalleryLoop.path,
+  frame: MIRROR_DELIVERY_ART.mirrorStandingFrame.path,
+  plate: MIRROR_DELIVERY_ART.mirrorTwinPlate.path,
+} as const
+
+/** Mirror Ticket Hall is stage code 4-3. */
+export const MIRROR_CODE = '4-3'
+
+/** First tile row of the painted reflection chamber, above both ledges. */
+const MIRROR_HALL_TOP = 10
+
+/**
+ * The reflection chamber's painted backdrop, in stage pixels: the whole hall
+ * from MIRROR_HALL_TOP down to its floor. Ledges, turn mirrors and the
+ * reflected exit stay authored on top.
+ */
+export function mirrorHallBackdrop() {
+  return {
+    x: MIRROR_HALL.from * TILE,
+    y: MIRROR_HALL_TOP * TILE,
+    w: (MIRROR_HALL.to + 1 - MIRROR_HALL.from) * TILE,
+    h: (MIRROR_HALL.floor - MIRROR_HALL_TOP) * TILE,
+  }
+}
+
+/** The sealed mirror gallery's painted interior, inside its block walls. */
+export function mirrorGalleryInterior() {
+  const room = MIRROR_LOOP
+  return {
+    x: (room.start + 1) * TILE,
+    y: (room.top + 1) * TILE,
+    w: (room.width - 2) * TILE,
+    h: (room.floor - room.top - 1) * TILE,
+  }
 }
 
 export const STRONGMAN_ART = {

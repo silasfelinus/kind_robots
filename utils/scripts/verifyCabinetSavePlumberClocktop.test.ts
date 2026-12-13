@@ -106,8 +106,7 @@ assert.equal(hub.gear?.taken, false)
 let leftDock = false
 for (let i = 0; i < 900 && !hub.gear?.taken; i++) {
   const input = emptyInput()
-  if (hub.hero.y + HERO_TALL > (wheel.dockRow + 1) * TILE)
-    leftDock = true
+  if (hub.hero.y + HERO_TALL > (wheel.dockRow + 1) * TILE) leftDock = true
   if (!leftDock) {
     input.held.right = true
   } else {
@@ -126,7 +125,6 @@ assert.ok(hub.gear?.taken, 'ordinary inputs reach the hub Gear')
 assert.ok(hub.gears.has(def.code))
 assert.equal(hub.deaths, 0)
 console.log('Clocktop Big Wheel: optional hub Gear reached from the dock')
-
 
 // Start at the entrance to the actual castle arena and let ordinary pilot
 // button frames earn the first hit. Neither boss HP nor timers are injected.

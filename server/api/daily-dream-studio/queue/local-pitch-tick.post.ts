@@ -53,12 +53,26 @@ export default defineEventHandler(async (event) => {
     if (!identity) {
       // Finish selected bundles first, then pitch new ones. Both stages use
       // the existing fair per-member queue and stage-specific daily caps.
-      const creation = await claimDailyDreamWork({ provider: 'local', stage: 'create', workerId })
-      const claim = creation.claim ?? (await claimDailyDreamWork({ provider: 'local', stage: 'pitch', workerId })).claim
-      if (claim) identity = {
-        id: claim.request.id, leaseToken: claim.leaseToken,
-        status: claim.stage === 'create' ? 'MATERIALIZING' : 'PITCHING',
-      }
+      const creation = await claimDailyDreamWork({
+        provider: 'local',
+        stage: 'create',
+        workerId,
+      })
+      const claim =
+        creation.claim ??
+        (
+          await claimDailyDreamWork({
+            provider: 'local',
+            stage: 'pitch',
+            workerId,
+          })
+        ).claim
+      if (claim)
+        identity = {
+          id: claim.request.id,
+          leaseToken: claim.leaseToken,
+          status: claim.stage === 'create' ? 'MATERIALIZING' : 'PITCHING',
+        }
     } else {
       await recordDailyDreamWorker('local', workerId)
     }
@@ -69,9 +83,14 @@ export default defineEventHandler(async (event) => {
     let status: string
     try {
       await heartbeatDailyDreamLease(id, leaseToken)
-      const pass = identity.status === 'MATERIALIZING'
-        ? await advanceDailyDreamLocalCreation(id, leaseToken, { sharedSchedulerReady: true })
-        : await advanceDailyDreamLocalPitch(id, leaseToken, { sharedSchedulerReady: true })
+      const pass =
+        identity.status === 'MATERIALIZING'
+          ? await advanceDailyDreamLocalCreation(id, leaseToken, {
+              sharedSchedulerReady: true,
+            })
+          : await advanceDailyDreamLocalPitch(id, leaseToken, {
+              sharedSchedulerReady: true,
+            })
       status = pass.status === 'already-complete' ? 'complete' : pass.status
       if (status === 'failed')
         await releaseDailyDreamLease({

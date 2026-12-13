@@ -23,7 +23,8 @@ export async function checkDailyDreamPitchClaim(job: {
   model: string
   request: string
 }): Promise<DailyDreamPitchClaimDecision> {
-  if (isDailyDreamCreationTextKey(job.idempotencyKey)) return checkDailyDreamCreationClaim(job)
+  if (isDailyDreamCreationTextKey(job.idempotencyKey))
+    return checkDailyDreamCreationClaim(job)
   if (!isDailyDreamPitchJobKey(job.idempotencyKey)) return 'allow'
   const identity = parseDailyDreamPitchJobKey(job.idempotencyKey!)
   if (!identity || !isTextJobProvider(job.provider)) return 'cancel'

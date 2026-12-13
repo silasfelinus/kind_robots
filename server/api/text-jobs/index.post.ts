@@ -1,7 +1,12 @@
 // POST /api/text-jobs — enqueue a durable private TextJob (text-generation/t-016).
 // Admin-only while the queue is private. Local providers only; nothing here
 // starts a GPU consumer — the job waits until a capable worker claims it.
-import { createError, defineEventHandler, readBody, setResponseHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  readBody,
+  setResponseHeader,
+} from 'h3'
 import { errorHandler } from '../../utils/error'
 import { requireAdminApiUser } from '../../utils/authGuard'
 import {
@@ -19,7 +24,11 @@ export default defineEventHandler(async (event) => {
       await readBody(event),
       textJobDefaultsFromEnv(process.env),
     )
-    if (isDailyDreamCreationTextKey(input.idempotencyKey)) throw createError({ statusCode: 400, message: 'Reserved Dream Studio TextJob key.' })
+    if (isDailyDreamCreationTextKey(input.idempotencyKey))
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved Dream Studio TextJob key.',
+      })
     const { job, created } = await enqueueTextJob(auth.user.id, input)
     const statusCode = created ? 201 : 200
     event.node.res.statusCode = statusCode

@@ -1634,6 +1634,14 @@ export class PlumberRun implements ArcadeGameInstance {
   fleetTick = -1
   fleetRail = false
   private gearPress: StageDef['gearPress']
+  private offbeatDoor: StageDef['offbeatDoor']
+
+  get offbeatDoorOpen(): boolean {
+    const door = this.offbeatDoor
+    if (!door) return true
+    const phase = this.beatClock % door.period
+    return phase >= door.period / 4 && phase < (door.period * 3) / 4
+  }
   private slopeRush: StageDef['slopeRush']
   /** The rusted valve only a kicked rivet roller turns (null if none). */
   rustValve: {
@@ -2900,6 +2908,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.boltsOpened = 0
     this.gear = null
     this.gearPress = def.gearPress
+    this.offbeatDoor = def.offbeatDoor
     this.presses = def.presses ?? []
     this.pressBottoms = this.presses.map((press) => press.top * TILE)
     this.pressPropped = this.presses.map(() => false)
@@ -6309,6 +6318,14 @@ export class PlumberRun implements ArcadeGameInstance {
         this.ciderDetour?.hatch === door.col &&
         door.row === HUSH_FLOOR_ROW &&
         !this.ciderHatchOpen
+      ) {
+        this.sound.play('warn')
+        return
+      }
+      if (
+        door.col === this.offbeatDoor?.col &&
+        door.row === this.offbeatDoor.row &&
+        !this.offbeatDoorOpen
       ) {
         this.sound.play('warn')
         return
@@ -14286,6 +14303,19 @@ export class PlumberRun implements ArcadeGameInstance {
             g.fillRect(x, y + 6, TILE, tall - 6)
             g.fillStyle = '#1b5c4c'
             g.fillRect(x + 3, y + 1, TILE - 6, 3)
+          }
+          if (col === this.offbeatDoor?.col && row === this.offbeatDoor.row) {
+            const open = this.offbeatDoorOpen
+            g.fillStyle = open ? '#76e1ad' : '#d38a52'
+            g.fillRect(x - 2, y - 3, TILE + 4, 3)
+            this.text(
+              g,
+              open ? 'DOWN · OPEN' : 'OFF-BEAT',
+              x + TILE / 2,
+              y - 9,
+              9,
+              open ? '#76e1ad' : '#ffd98a',
+            )
           }
         }
       }

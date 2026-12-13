@@ -3,6 +3,7 @@ import {
   CALLIOPE_BEATS,
   CALLIOPE_BELLOWS,
   CALLIOPE_KEEP,
+  CALLIOPE_OFFBEAT,
   TILE,
   WILDWATER_COURSE_CODES,
   enclosedPipeRooms,
@@ -94,8 +95,8 @@ console.log('Calliope Keep: Music Box stops, moves and resumes on Pearl')
 // This local encounter starts on the loft approach; all travel thereafter
 // uses ordinary controls, including both timed steam crossings and return.
 const room = CALLIOPE_BELLOWS
-assert.equal(stage.cols, room.start + room.width)
-assert.equal(stage.doors.length, 2)
+assert.equal(stage.cols, CALLIOPE_OFFBEAT.start + CALLIOPE_OFFBEAT.width)
+assert.equal(stage.doors.length, 4)
 assert.ok(enclosedPipeRooms(stage).some((r) => r.left === room.start * TILE))
 assert.deepEqual(
   stage.spawns.filter((s) => s.kind === 'steam-vent').map((s) => s.col),
@@ -144,3 +145,56 @@ assert.equal(feetRow(bellows), room.floor)
 assert.equal(bellows.deaths, 0)
 assert.deepEqual(bellows.cleared, [])
 console.log('Calliope Keep: bellows room, timed steam and return verified')
+
+// Off-beat access is a timed door, not a collectible that can be grabbed
+// through a locked entrance. Its exit is always available.
+const secret = CALLIOPE_OFFBEAT
+assert.deepEqual(
+  stage.spawns.filter((s) => s.kind === 'gear').map((s) => [s.col, s.row]),
+  [[secret.gear, secret.floor - 1]],
+)
+const offbeat = new PlumberRun(
+  { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+  {
+    customLevel: {
+      ...def,
+      rows: def.rows.map((line, row) => {
+        const clean = line.replace('@', '.')
+        return row === secret.floor - 1
+          ? clean.slice(0, secret.entry - 2) + '@' +
+              clean.slice(secret.entry - 1)
+          : clean
+      }),
+    },
+  },
+)
+for (let i = 0; i < 70; i++) frame(offbeat)
+walkTo(offbeat, secret.entry + 0.5)
+const waitForPhase = (phase: number) => {
+  for (let i = 0; i < secret.period; i++) {
+    if (offbeat.beatClock % secret.period === phase) return
+    frame(offbeat)
+  }
+  assert.fail('beat clock did not reach the requested phase')
+}
+waitForPhase(0)
+assert.equal(offbeat.offbeatDoorOpen, false)
+frame(offbeat, [], ['down'])
+assert.equal(offbeat.activePipeRoom, undefined)
+assert.equal(offbeat.gear?.taken, false)
+waitForPhase(secret.period / 2)
+assert.equal(offbeat.offbeatDoorOpen, true)
+frame(offbeat, [], ['down'])
+assert.equal(offbeat.hero.x, (secret.exit + 0.5) * TILE)
+assert.ok(offbeat.activePipeRoom)
+walkTo(offbeat, secret.gear + 0.5)
+assert.ok(offbeat.gear?.taken)
+assert.ok(offbeat.gears.has(def.code))
+walkTo(offbeat, secret.exit + 0.5)
+waitForPhase(0)
+frame(offbeat, [], ['down'])
+assert.equal(offbeat.hero.x, (secret.entry + 0.5) * TILE)
+assert.equal(offbeat.activePipeRoom, undefined)
+assert.equal(offbeat.deaths, 0)
+assert.deepEqual(offbeat.cleared, [])
+console.log('Calliope Keep: off-beat door, Gear and unrestricted return')

@@ -32,6 +32,9 @@ import {
   strongmanPropArt,
   strongmanTentCanopy,
   STRONGMAN_ART,
+  mirrorGalleryBackdrop,
+  mirrorHallArt,
+  mirrorHallBackdrop,
   windfallBackdropArt,
   LAMPLIGHT_ART,
   PARADE_ART,
@@ -13180,6 +13183,25 @@ export class PlumberRun implements ArcadeGameInstance {
         g.drawImage(tent.canvas, x, y, w, h)
       }
     }
+    const mirrorArt = painted ? mirrorHallArt(this.stage.code) : null
+    if (mirrorArt) {
+      // Painted backdrops only: ledges, doors, mirrors and walls stay authored.
+      for (const [path, slot] of [
+        [mirrorArt.chamber, mirrorHallBackdrop()],
+        [mirrorArt.gallery, mirrorGalleryBackdrop()],
+      ] as const) {
+        const plate = stagePlate(path)
+        if (!plate) continue
+        const { sx, sy, sw, sh } = coverCrop(
+          plate.naturalWidth || plate.width,
+          plate.naturalHeight || plate.height,
+          slot.w,
+          slot.h,
+        )
+        if (sw > 0 && sh > 0)
+          g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+      }
+    }
     const turn = this.greenhouseTurn
     const spin = this.wildwater?.spin
     if (turn && spin) {
@@ -13410,9 +13432,18 @@ export class PlumberRun implements ArcadeGameInstance {
     const x = crack.from * TILE
     const y = crack.row * TILE
     const w = (crack.to - crack.from + 1) * TILE
+    const art =
+      !this.customLevel && !this.endless && !this.highContrast
+        ? mirrorHallArt(this.stage.code)
+        : null
     if (!this.mirrorCracked) {
-      g.fillStyle = '#8ad7ed'
-      g.fillRect(x, y, w, TILE)
+      const panel = art ? keyedSprite(art.floor) : null
+      if (panel) g.drawImage(panel.canvas, x, y, w, TILE)
+      else {
+        g.fillStyle = '#8ad7ed'
+        g.fillRect(x, y, w, TILE)
+      }
+      // The fracture stays code-drawn: the painted panel is unbroken glass.
       g.strokeStyle = '#273b56'
       g.lineWidth = 2
       g.beginPath()
@@ -13442,12 +13473,14 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const col of [hall.from + 4, hall.to - 4]) {
       const x = (col + 0.5) * TILE
       const live = col === this.mirrorExitCol
-      g.fillStyle = '#b1dfef'
-      g.fillRect(x - 15, floor - 56, 30, 56)
-      g.fillStyle = '#273b56'
-      g.fillRect(x - 12, floor - 53, 24, 50)
-      g.fillStyle = '#658aab'
-      g.fillRect(x - 9, floor - 50, 4, 42)
+      if (!art || !drawSprite(g, art.mirror, x, floor, 60)) {
+        g.fillStyle = '#b1dfef'
+        g.fillRect(x - 15, floor - 56, 30, 56)
+        g.fillStyle = '#273b56'
+        g.fillRect(x - 12, floor - 53, 24, 50)
+        g.fillStyle = '#658aab'
+        g.fillRect(x - 9, floor - 50, 4, 42)
+      }
       if (live) {
         g.fillStyle = '#ffd883'
         g.fillRect(x - 4, floor - 40, 12, 32)

@@ -4373,7 +4373,10 @@ function mirrorTicketRow(row: number): string {
   const hall = MIRROR_HALL
   return Array.from({ length: hall.to - hall.from + 1 }, (_, i) => {
     const col = hall.from + i
-    if (row === hall.floor && (col === MIRROR_LOOP.west || col === MIRROR_LOOP.east))
+    if (
+      row === hall.floor &&
+      (col === MIRROR_LOOP.west || col === MIRROR_LOOP.east)
+    )
       return 'D'
     if (row >= hall.floor) return '#'
     if (row === hall.floor - 1 && i === 1) return 'K'

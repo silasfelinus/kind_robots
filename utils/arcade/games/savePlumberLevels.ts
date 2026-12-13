@@ -4491,12 +4491,99 @@ function mirrorTicketRow(row: number): string {
   }).join('')
 }
 
-/** Clocktop's new wheel chamber sits immediately before the original gate.
+/**
+ * Clocktop's clockwork galleries (GEN2-WORLDS 4-castle pacing): bays of the
+ * castle's own beats. A deck bay is a stair of one-way wheel decks up to a
+ * high deck over a central drop (two, four or six tiles; the wide ones only
+ * the high deck crosses) between block pillars; a belt bay is the approach's
+ * raised drive belt over a short drop. Each bay keeps one clockwork foe. The
+ * lower gallery climbs from the Gen-1 approach to the wheel chamber and the
+ * upper one runs from the wheel to the Duchess, so the top gondola is the
+ * course's mid point. The last bay leaves one heart before her arena.
+ */
+export const CLOCKTOP_SPLICE = 429
+export const CLOCKTOP_BAY_WIDTH = 44
+export const CLOCKTOP_LOWER_BAYS = [
+  { drop: 2, foe: 'r' },
+  { drop: 4, foe: 'j' },
+  { belt: true, foe: 'r' },
+  { drop: 6, foe: 'j' },
+  { drop: 2, foe: 'j' },
+  { belt: true, foe: 'j' },
+  { drop: 4, foe: 'r' },
+  { drop: 6, foe: 'r' },
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'j' },
+  { drop: 2, foe: 'r' },
+  { belt: true, foe: 'j' },
+  { drop: 6, foe: 'r' },
+] as const
+export const CLOCKTOP_UPPER_BAYS = [
+  { belt: true, foe: 'j' },
+  { drop: 4, foe: 'r' },
+  { drop: 6, foe: 'j' },
+  { belt: true, foe: 'r' },
+  { drop: 2, foe: 'j' },
+  { drop: 6, foe: 'r' },
+  { belt: true, foe: 'j' },
+  { drop: 4, foe: 'r' },
+  { drop: 2, foe: 'j' },
+  { belt: true, foe: 'r' },
+  { drop: 6, foe: 'j' },
+  { drop: 4, foe: 'r' },
+  { belt: true, foe: 'j' },
+  { drop: 2, foe: 'r' },
+  { drop: 6, foe: 'j' },
+  { belt: true, foe: 'r' },
+  { drop: 4, foe: 'j' },
+  { drop: 2, foe: 'r', heart: true },
+] as const
+type ClocktopBay =
+  (typeof CLOCKTOP_LOWER_BAYS)[number] | (typeof CLOCKTOP_UPPER_BAYS)[number]
+
+/** One bay cell at offset `o` (0..CLOCKTOP_BAY_WIDTH - 1) of row `row`. */
+function clocktopBayCell(bay: ClocktopBay, o: number, row: number): string {
+  if ('belt' in bay) {
+    if (row >= 21) return o === 32 || o === 33 ? '.' : '#'
+    if (row === 19 && o >= 14 && o <= 25)
+      return o === 14 || o === 25 ? '#' : '>'
+    if (row === 20 && o >= 14 && o <= 25) return '#'
+    if (row === 18 && o >= 17 && o <= 21) return 'o'
+    if (row === 20 && o === 6) return bay.foe
+    return '.'
+  }
+  const m = Math.min(o, CLOCKTOP_BAY_WIDTH - 1 - o)
+  const half = CLOCKTOP_BAY_WIDTH / 2
+  if (row >= 21) return m >= half - bay.drop / 2 ? '.' : '#'
+  if (row === 20 && o === 10) return bay.foe
+  if ('heart' in bay && row === 20 && o === 30) return '+'
+  if ((row === 19 || row === 20) && (m === 6 || m === 7)) return 'B'
+  if (row === 17 && m >= 11 && m <= 14) return '='
+  if (row === 14 && m >= 16 && m <= 18) return '='
+  if (bay.drop >= 4 && row === 12 && m >= 19) return '='
+  if (row === 16 && (m === 12 || m === 13)) return 'o'
+  if (bay.drop >= 4 && row === 11 && m === 21) return 'o'
+  return '.'
+}
+
+function clocktopGalleryRow(bays: readonly ClocktopBay[], row: number) {
+  return bays
+    .map((bay) =>
+      Array.from({ length: CLOCKTOP_BAY_WIDTH }, (_, o) =>
+        clocktopBayCell(bay, o, row),
+      ).join(''),
+    )
+    .join('')
+}
+
+/** The wheel chamber sits between the two galleries, before the old gate.
  * Preserve the Gen-1 approach and arena; the upper dock is a safe checkpoint. */
+const CLOCKTOP_INSERT =
+  CLOCKTOP_SPLICE + CLOCKTOP_LOWER_BAYS.length * CLOCKTOP_BAY_WIDTH
 export const CLOCKTOP_WHEEL = {
-  insert: 429,
+  insert: CLOCKTOP_INSERT,
   width: 40,
-  col: 449,
+  col: CLOCKTOP_INSERT + 20,
   row: 14,
   radiusX: 5,
   radiusY: 6,
@@ -4504,11 +4591,16 @@ export const CLOCKTOP_WHEEL = {
   period: 720,
   dockRow: 8,
 }
+/** The Duchess arena gate, after the upper gallery. */
+export const CLOCKTOP_GATE =
+  CLOCKTOP_WHEEL.insert +
+  CLOCKTOP_WHEEL.width +
+  CLOCKTOP_UPPER_BAYS.length * CLOCKTOP_BAY_WIDTH
 
 export const CLOCKTOP_STOPS = {
-  tap: { col: 431, row: 21 },
-  pearl: { col: 438, row: 19 },
-  rollers: [435, 438, 441],
+  tap: { col: CLOCKTOP_INSERT + 2, row: 21 },
+  pearl: { col: CLOCKTOP_INSERT + 9, row: 19 },
+  rollers: [CLOCKTOP_INSERT + 6, CLOCKTOP_INSERT + 9, CLOCKTOP_INSERT + 12],
 }
 
 function clocktopWheelRow(row: number): string {
@@ -4728,9 +4820,11 @@ export const WORLD_FOUR: StageDef[] = [
     ].map((line, row) => {
       const approach = line.replace('*', '.')
       return (
-        approach.slice(0, CLOCKTOP_WHEEL.insert) +
+        approach.slice(0, CLOCKTOP_SPLICE) +
+        clocktopGalleryRow(CLOCKTOP_LOWER_BAYS, row) +
         clocktopWheelRow(row) +
-        approach.slice(CLOCKTOP_WHEEL.insert)
+        clocktopGalleryRow(CLOCKTOP_UPPER_BAYS, row) +
+        approach.slice(CLOCKTOP_SPLICE)
       )
     }),
   },

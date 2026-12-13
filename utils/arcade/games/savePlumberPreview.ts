@@ -475,6 +475,12 @@ type Platform = {
   dy: number
   /** A Ropeway Home cable car's run between its lower and upper stations. */
   cable?: CableCarRun
+  finaleOrbit?: {
+    started: number
+    radiusX: number
+    radiusY: number
+    period: number
+  }
 }
 
 /** A cable car's run, in pixels: it shuttles between two docks. */
@@ -9837,6 +9843,34 @@ export class PlumberRun implements ArcadeGameInstance {
     this.sound.play('extra')
   }
 
+  private releaseDuchessWheel(boss: Boss) {
+    if (this.platforms.some((deck) => deck.finaleOrbit)) return
+    const orbit = { started: this.tick, radiusX: 80, radiusY: 32, period: 180 }
+    const left = ((this.stage.gate ?? 0) + 3) * TILE
+    const right = (this.stage.cols - 2) * TILE
+    const center = Math.max(left + 112, Math.min(right - 112, boss.home))
+    for (let index = 0; index < 4; index++) {
+      const deck: Platform = {
+        kind: 'gondola',
+        x: 0,
+        y: 0,
+        w: 2 * TILE,
+        baseX: center,
+        baseY: boss.floor - 40,
+        sign: index,
+        dx: 0,
+        dy: 0,
+        finaleOrbit: orbit,
+      }
+      const at = this.platformAt(deck, this.tick)
+      deck.x = at.x
+      deck.y = at.y
+      this.platforms.push(deck)
+    }
+    this.taunt('The wheel is loose! Ride above the fourth chime!')
+    this.sound.play('warn')
+  }
+
   private updateBoss(prevBottom: number) {
     const boss = this.boss!
     if (this.bossLine && --this.bossLine.timer <= 0) this.bossLine = null
@@ -10276,6 +10310,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.bosunArena && (!crate || boss.state !== 'recover')) return
     if (this.pressureCastle && boss.hp === 1 && this.pressureRelief < 3) return
     boss.hp--
+    if (this.duchessArena && boss.hp === 1) this.releaseDuchessWheel(boss)
     this.taunt(
       boss.hp > 1
         ? boss.taunts.hit[0]
@@ -10892,6 +10927,15 @@ export class PlumberRun implements ArcadeGameInstance {
       return {
         x: run.fromX + (run.toX - run.fromX) * f,
         y: run.fromY + (run.toY - run.fromY) * f,
+      }
+    }
+    if (p.finaleOrbit) {
+      const orbit = p.finaleOrbit
+      const angle =
+        Math.PI * 2 * ((t - orbit.started) / orbit.period + p.sign / 4)
+      return {
+        x: p.baseX + Math.sin(angle) * orbit.radiusX - p.w / 2,
+        y: p.baseY + Math.cos(angle) * orbit.radiusY,
       }
     }
     if (p.kind === 'gondola' && this.clockWheel) {
@@ -14290,7 +14334,7 @@ export class PlumberRun implements ArcadeGameInstance {
       )
       g.stroke()
       for (const deck of this.platforms) {
-        if (deck.kind !== 'gondola') continue
+        if (deck.kind !== 'gondola' || deck.finaleOrbit) continue
         g.beginPath()
         g.moveTo(x, y)
         g.lineTo(deck.x + deck.w / 2, deck.y)
@@ -14300,6 +14344,31 @@ export class PlumberRun implements ArcadeGameInstance {
       g.beginPath()
       g.arc(x, y, 10, 0, Math.PI * 2)
       g.fill()
+    }
+    const finale = this.platforms.find((deck) => deck.finaleOrbit)
+    if (finale?.finaleOrbit) {
+      const orbit = finale.finaleOrbit
+      g.strokeStyle = '#e8a95b'
+      g.lineWidth = 3
+      g.beginPath()
+      g.ellipse(
+        finale.baseX,
+        finale.baseY,
+        orbit.radiusX,
+        orbit.radiusY,
+        0,
+        0,
+        Math.PI * 2,
+      )
+      g.stroke()
+      for (const deck of this.platforms) {
+        if (!deck.finaleOrbit) continue
+        g.beginPath()
+        g.moveTo(finale.baseX, finale.baseY)
+        g.lineTo(deck.x + deck.w / 2, deck.y)
+        g.stroke()
+      }
+      this.text(g, 'FREE WHEEL', finale.baseX, finale.baseY - 4, 10, '#ffd883')
     }
     for (const p of this.platforms) {
       if (p.kind === 'cable') {
@@ -16691,7 +16760,9 @@ export class PlumberRun implements ArcadeGameInstance {
           ? 'FOURTH CHIME · SWING'
           : boss.hp === 2
             ? 'REWIND ON THREE'
-            : 'WATCH THE CHIMES',
+            : boss.hp === 1
+              ? 'FREE WHEEL · RIDE HIGH'
+              : 'WATCH THE CHIMES',
         boss.x,
         boss.y - 96,
         10,

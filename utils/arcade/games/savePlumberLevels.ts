@@ -276,6 +276,13 @@ export type WildwaterDef = {
    * boots may turn the tap. Gravity returns on the Pearl or a death.
    */
   bigTop?: true
+  /**
+   * Cables Snap Loose (GEN2-WORLDS.md 5-1 Ropeway Home): every cable car whose
+   * cable `snaps` stops running, and each of these loose cables whips round
+   * over a Wildwater step like a skipping rope, `phase` ticks into the shared
+   * beat. When it sweeps along the step it trips her unless she is in the air.
+   */
+  skipRopes?: { row: number; from: number; to: number; phase: number }[]
 }
 
 /**
@@ -762,7 +769,26 @@ export type StageDef = {
     travel: number
     dwell: number
     phase?: number
+    /** Cables Snap Loose: this car's cable whips free while Wildwater lasts. */
+    snaps?: boolean
   }[]
+  /**
+   * Ropeway Home haul cables: one-way spans along `row` from `from` to `to`
+   * that she can run along, drawn as a slack cable instead of brass ledges.
+   */
+  cableWalks?: { row: number; from: number; to: number }[]
+  /**
+   * Ropeway Home's Test: while she is between columns `from` and `to`, an
+   * umbrella mite floats down from the top of the view every `period` ticks,
+   * `offsets` tiles (in turn) from her column, with at most `max` aloft.
+   */
+  miteRain?: {
+    from: number
+    to: number
+    period: number
+    offsets: readonly number[]
+    max: number
+  }
   /** Unlit: only the heroine and moss lanterns cast light. */
   dark?: boolean
   /**
@@ -9441,32 +9467,50 @@ export const BIG_TOP_RIGGING: StageDef = {
 }
 
 /**
- * Ropeway Home (5-1): the Gen-1 street spine is now the foot of a cliff of
- * hanging homes. Its old goal is gone; three cable cars carry her from the
- * base station to the porch of the first home, then to the cable station (the
- * mid checkpoint), then straight up the shaft to the summit goal. Every miss
- * drops her on a porch or the valley floor, never into a pit.
+ * Ropeway Home (5-1, GEN2-WORLDS.md): the Gen-1 street spine is now the foot
+ * of a cliff of hanging homes. Its old goal and Gear are gone. Two cable cars
+ * carry her from the base station to the first home's porch and on to the
+ * cable station (the mid checkpoint); a miss there drops her on a porch or
+ * the valley floor, never into a pit. The porch and the station each have a
+ * hanging home she enters through its front door. Past the station the Test
+ * gorge opens: five more cars hop perch to perch over a drop while umbrella
+ * mites rain on her, the last lifting her up the shaft to the summit goal. A
+ * haul cable strung over the gorge leads west to the Gear for a heroine who
+ * runs along it. Cables Snap Loose, the Wildwater, stops the two lower cars
+ * and turns their cables into skipping ropes over a stair of steps.
  */
 export const ROPEWAY_NODE_ID = '5-1'
 /** Rows of cliff added above the Gen-1 spine. */
 export const ROPEWAY_RISE = 21
 const ROPEWAY_SPINE_COLS = 371
-const ROPEWAY_COLS = 450
+const ROPEWAY_COLS = 600
 /** Standing rows, top to bottom, and the docks of each car (left column). */
 export const ROPEWAY = {
   floor: 20 + ROPEWAY_RISE,
-  porch: { row: 31, from: 393, to: 404 },
-  station: { row: 20, from: 426, to: 441, checkpoint: 432 },
+  porch: { row: 31, from: 393, to: 404, door: 398 },
+  station: { row: 20, from: 426, to: 441, checkpoint: 432, door: 436 },
+  /** The Test gorge: no floor between these columns. */
+  gorge: { from: 443, to: 552 },
+  /** Hanging-home perches across the gorge, west to east. */
+  perches: [
+    { row: 26, from: 463, to: 468 },
+    { row: 26, from: 490, to: 495 },
+    { row: 14, from: 517, to: 522 },
+    { row: 10, from: 544, to: 549 },
+  ],
   /** The goal stands on the cliff top past the shaft: its touch reaches
    * down like a flagpole, so nothing she can stand on lies beneath it. */
-  summit: { row: 9, from: 422, to: 441, goal: 447 },
-  wall: 445,
+  summit: { row: 4, goal: 555 },
+  wall: 553,
+  /** The haul cable over the gorge, with the Gear at its west end. */
+  haul: { row: 13, from: 470, to: 516, gear: 473 },
   cars: [
     {
       from: { col: 372, row: 21 + ROPEWAY_RISE },
       to: { col: 390, row: 31 },
       travel: 180,
       dwell: 80,
+      snaps: true,
     },
     {
       from: { col: 405, row: 31 },
@@ -9474,11 +9518,40 @@ export const ROPEWAY = {
       travel: 180,
       dwell: 80,
       phase: 260,
+      snaps: true,
     },
     {
       from: { col: 442, row: 20 },
-      to: { col: 442, row: 9 },
-      travel: 150,
+      to: { col: 460, row: 26 },
+      travel: 220,
+      dwell: 80,
+      phase: 90,
+    },
+    {
+      from: { col: 469, row: 26 },
+      to: { col: 487, row: 26 },
+      travel: 240,
+      dwell: 80,
+      phase: 200,
+    },
+    {
+      from: { col: 496, row: 26 },
+      to: { col: 514, row: 14 },
+      travel: 240,
+      dwell: 80,
+      phase: 40,
+    },
+    {
+      from: { col: 523, row: 14 },
+      to: { col: 541, row: 10 },
+      travel: 240,
+      dwell: 80,
+      phase: 150,
+    },
+    {
+      from: { col: 550, row: 10 },
+      to: { col: 550, row: 4 },
+      travel: 180,
       dwell: 90,
       phase: 120,
     },
@@ -9487,7 +9560,39 @@ export const ROPEWAY = {
   homes: [
     { from: 396, to: 402, top: 32, bottom: 35 },
     { from: 429, to: 438, top: 21, bottom: 25 },
+    { from: 464, to: 467, top: 27, bottom: 29 },
+    { from: 491, to: 494, top: 27, bottom: 29 },
+    { from: 518, to: 521, top: 15, bottom: 17 },
+    { from: 545, to: 548, top: 11, bottom: 13 },
   ],
+  /**
+   * Inside the porch home and the station home, reached through their front
+   * doors: rooms set in the cliff rock, `left` their west wall, `exit` the
+   * pipe she comes up through. The station home keeps a water heart for the
+   * mite rain ahead.
+   */
+  rooms: [
+    { left: 562, top: 28, floor: 38, width: 16, exit: 565 },
+    { left: 582, top: 28, floor: 38, width: 16, exit: 585 },
+  ],
+  wildwater: {
+    tap: { col: 368, row: 21 + ROPEWAY_RISE },
+    pearl: { col: 440, row: 17 },
+    steps: [
+      { row: 38, from: 377, to: 381, phase: 0 },
+      { row: 35, from: 386, to: 390, phase: 22 },
+      { row: 28, from: 406, to: 410, phase: 44 },
+      { row: 25, from: 412, to: 416, phase: 66 },
+      { row: 22, from: 418, to: 422, phase: 0 },
+    ],
+  },
+  rain: {
+    from: 445,
+    to: 552,
+    period: 80,
+    offsets: [1, -2, 2, 0, -1, 3],
+    max: 3,
+  },
 } as const
 
 function ropewayRows(): string[] {
@@ -9497,7 +9602,7 @@ function ropewayRows(): string[] {
     const spineRow = row - ROPEWAY_RISE
     let line =
       spineRow >= 0
-        ? spine[spineRow]!.replace('G', '.')
+        ? spine[spineRow]!.replace('G', '.').replace('*', '.')
         : '.'.repeat(ROPEWAY_SPINE_COLS)
     line = line.padEnd(ROPEWAY_COLS, '.')
     const cells = line.split('')
@@ -9508,15 +9613,56 @@ function ropewayRows(): string[] {
   return rows
 }
 
+/** A hanging home's interior: tokens on a loft, and the exit pipe. */
+function ropewayRoomCell(index: number, col: number, row: number): string {
+  const room = ROPEWAY.rooms[index]!
+  const o = col - room.left
+  if (
+    o === 0 ||
+    o === room.width - 1 ||
+    row === room.top ||
+    row === room.floor + 1
+  )
+    return 'B'
+  if (row === room.floor) return col === room.exit ? 'E' : '#'
+  if (index === 0) {
+    if (row === 34 && o >= 5 && o <= 8) return '='
+    if (row === 31 && o >= 9 && o <= 12) return '='
+    if (row === 33 && (o === 6 || o === 7)) return 'o'
+    if (row === 30 && (o === 10 || o === 11)) return 'o'
+    if (row === room.floor - 1 && (o === 7 || o === 9 || o === 11)) return 'o'
+  } else {
+    if (row === 34 && o >= 6 && o <= 9) return '='
+    if (row === 33 && (o === 7 || o === 8)) return 'o'
+    if (row === room.floor - 1 && o === 12) return '+'
+    if (row === room.floor - 1 && (o === 5 || o === 7 || o === 9)) return 'o'
+  }
+  return '.'
+}
+
 function ropewayCliff(col: number, row: number): string {
-  const { porch, station, summit, wall, homes } = ROPEWAY
-  if (row > ROPEWAY.floor) return '#'
+  const { porch, station, summit, wall, homes, perches, haul, gorge } = ROPEWAY
+  for (const [index, room] of ROPEWAY.rooms.entries())
+    if (
+      col >= room.left &&
+      col < room.left + room.width &&
+      row >= room.top &&
+      row <= room.floor + 1
+    )
+      return ropewayRoomCell(index, col, row)
+  if (row > ROPEWAY.floor)
+    return col >= gorge.from && col <= gorge.to ? '.' : '#'
   if (row === summit.row - 1 && col === summit.goal) return 'G'
   if (col >= wall && row >= summit.row) return '#'
+  if (row === porch.row && col === porch.door) return 'D'
   if (row === porch.row && col >= porch.from && col <= porch.to) return '='
+  if (row === station.row && col === station.door) return 'D'
   if (row === station.row && col >= station.from && col <= station.to)
     return '='
-  if (row === summit.row && col >= summit.from && col <= summit.to) return '#'
+  for (const perch of perches)
+    if (row === perch.row && col >= perch.from && col <= perch.to) return '='
+  if (row === haul.row && col >= haul.from && col <= haul.to) return '='
+  if (row === haul.row - 1 && col === haul.gear) return '*'
   if (row === station.row - 1 && col === station.checkpoint) return 'K'
   for (const home of homes)
     if (
@@ -9526,11 +9672,20 @@ function ropewayCliff(col: number, row: number): string {
       row <= home.bottom
     )
       return 'B'
-  // Tokens: a trail across the valley, one on each porch.
+  // Tokens: a trail across the valley, a pair on each porch and perch, and a
+  // line along the haul cable.
   if (row === ROPEWAY.floor && col >= 378 && col <= 386 && col % 2 === 0)
     return 'o'
-  if (row === porch.row - 1 && (col === 398 || col === 400)) return 'o'
-  if (row === station.row - 1 && (col === 428 || col === 436)) return 'o'
+  if (row === porch.row - 1 && (col === 400 || col === 402)) return 'o'
+  if (row === station.row - 1 && (col === 428 || col === 434)) return 'o'
+  for (const perch of perches)
+    if (
+      row === perch.row - 1 &&
+      (col === perch.from + 2 || col === perch.from + 3)
+    )
+      return 'o'
+  if (row === haul.row - 1 && col >= 480 && col <= 504 && col % 8 === 0)
+    return 'o'
   return '.'
 }
 
@@ -9549,7 +9704,23 @@ export const ROPEWAY_HOME: StageDef = {
     travel: car.travel,
     dwell: car.dwell,
     phase: 'phase' in car ? car.phase : 0,
+    ...('snaps' in car ? { snaps: true } : {}),
   })),
+  cableWalks: [
+    { row: ROPEWAY.haul.row, from: ROPEWAY.haul.from, to: ROPEWAY.haul.to },
+  ],
+  miteRain: { ...ROPEWAY.rain, offsets: [...ROPEWAY.rain.offsets] },
+  wildwater: {
+    name: 'Cables Snap Loose',
+    tap: { ...ROPEWAY.wildwater.tap },
+    pearl: { ...ROPEWAY.wildwater.pearl },
+    steps: ROPEWAY.wildwater.steps.map(({ row, from, to }) => ({
+      row,
+      from,
+      to,
+    })),
+    skipRopes: ROPEWAY.wildwater.steps.map((step) => ({ ...step })),
+  },
   rows: ropewayRows(),
 }
 

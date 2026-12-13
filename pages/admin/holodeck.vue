@@ -74,7 +74,10 @@
             <p v-if="store.showThreshold" class="line-clamp-2 text-sm">
               Choose a location to begin preparing a shared world.
             </p>
-            <p v-else-if="store.selected?.description" class="line-clamp-2 text-sm">
+            <p
+              v-else-if="store.selected?.description"
+              class="line-clamp-2 text-sm"
+            >
               {{ store.selected.description }}
             </p>
           </div>

@@ -15,14 +15,17 @@ export function parseByteRange(
   size: number,
 ): { start: number; end: number } | 'unsatisfiable' | null {
   const match = /^bytes=(\d*)-(\d*)$/.exec(String(header || '').trim())
-  if (!match || (!match[1] && !match[2]) || size <= 0) return null
-  if (!match[1]) {
-    const suffix = Number(match[2])
+  if (!match) return null
+  const first = match[1] ?? ''
+  const last = match[2] ?? ''
+  if ((!first && !last) || size <= 0) return null
+  if (!first) {
+    const suffix = Number(last)
     if (!suffix) return 'unsatisfiable'
     return { start: Math.max(0, size - suffix), end: size - 1 }
   }
-  const start = Number(match[1])
-  const end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1
+  const start = Number(first)
+  const end = last ? Math.min(Number(last), size - 1) : size - 1
   if (start >= size || end < start) return 'unsatisfiable'
   return { start, end }
 }

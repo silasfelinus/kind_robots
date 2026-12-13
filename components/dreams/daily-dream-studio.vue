@@ -101,7 +101,11 @@
       v-else
       class="kr-scroll max-h-full min-h-0 flex-1 rounded-2xl border border-base-300 bg-base-100 p-3 sm:p-5"
     >
-      <daily-digest-browser v-if="view === 'creations'" />
+      <section v-if="view === 'creations'" class="space-y-4">
+        <dream-studio-creation-digest v-if="canCreate" :key="viewerKey" />
+        <h2 class="font-serif text-xl font-bold">Historical archive</h2>
+        <daily-digest-browser />
+      </section>
       <template v-else-if="canCreate">
         <section v-if="view === 'compose'" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">

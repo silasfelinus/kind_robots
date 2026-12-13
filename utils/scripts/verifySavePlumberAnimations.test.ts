@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  DELIVERED_MOTION_HEROINES,
   drawPipMotion,
+  heroineMotionFrame,
+  isMotionHeroine,
+  parseHeroineMotionManifest,
   parsePipMotionManifest,
   pipMotionFrame,
 } from '../arcade/games/savePlumberPipMotion'
@@ -255,3 +259,88 @@ assert.equal(
 const older = parsePipMotionManifest(manifest)
 assert.ok(older && !older.clips.skid && !older.clips.hurt)
 assert.equal(pipMotionFrame(older, { ...pose, vx: 3, skid: 0 }), 32)
+
+// Per-heroine atlases: Marisol's exporter packs climb after hurt, and each
+// heroine only accepts her own pinned sources and asset name.
+const clip = (first: number, count: number, loop: boolean, ids: number[]) => ({
+  first,
+  count,
+  fps: 16,
+  loop,
+  sourceImageIds: ids,
+})
+const marisol = {
+  status: 'reviewed',
+  heroine: 'marisol',
+  asset: 'marisol-motion.webp',
+  cell: 160,
+  cols: 12,
+  rows: 11,
+  pivot: [80, 152],
+  clips: {
+    idle: clip(0, 33, true, [288830]),
+    jump: clip(33, 17, false, [289085]),
+    landing: clip(50, 17, false, [289086]),
+    skid: clip(67, 17, false, [289087]),
+    hurt: clip(84, 14, false, [289088]),
+    climb: clip(98, 34, true, [289313, 289314]),
+  },
+}
+const marisolAtlas = parseHeroineMotionManifest('marisol', marisol)
+assert.ok(marisolAtlas, 'Marisol reviewed atlas parses in exporter order')
+assert.equal(marisolAtlas.clips.run, undefined, 'unreviewed run keeps fallback')
+assert.equal(
+  heroineMotionFrame(marisolAtlas, { ...pose, climbing: true, climbStride: 0 }),
+  98,
+)
+assert.equal(heroineMotionFrame(marisolAtlas, { ...pose, vx: 3 }), null)
+assert.equal(parseHeroineMotionManifest('tala', marisol), null)
+assert.equal(parsePipMotionManifest(marisol), null)
+assert.equal(
+  parseHeroineMotionManifest('marisol', { ...marisol, heroine: undefined }),
+  null,
+  'roster atlases must name their heroine',
+)
+assert.equal(
+  parseHeroineMotionManifest('marisol', {
+    ...marisol,
+    clips: {
+      ...marisol.clips,
+      climb: clip(98, 34, true, [288452, 288826]),
+    },
+  }),
+  null,
+  'unpinned climb sources are rejected',
+)
+const tala = {
+  status: 'reviewed',
+  heroine: 'tala',
+  asset: 'tala-motion.webp',
+  cell: 160,
+  cols: 12,
+  rows: 8,
+  pivot: [80, 152],
+  clips: {
+    idle: clip(0, 33, true, [289089]),
+    jump: clip(33, 17, false, [289090]),
+    landing: clip(50, 17, false, [289091]),
+    skid: clip(67, 11, false, [289094]),
+    hurt: clip(78, 14, false, [289095]),
+  },
+}
+const talaAtlas = parseHeroineMotionManifest('tala', tala)
+assert.ok(talaAtlas, 'Tala reviewed atlas parses without run/climb')
+assert.equal(heroineMotionFrame(talaAtlas, { ...pose, climbing: true }), null)
+assert.equal(
+  parseHeroineMotionManifest('tala', {
+    ...tala,
+    clips: { ...tala.clips, climb: clip(92, 34, true, [288460, 288461]) },
+  }),
+  null,
+  'the rejected one-armed Tala climb is not pinned',
+)
+// Undelivered roster atlases are never requested.
+assert.deepEqual([...DELIVERED_MOTION_HEROINES], ['pip'])
+assert.equal(isMotionHeroine('pip'), true)
+assert.equal(isMotionHeroine('marisol'), false)
+assert.equal(isMotionHeroine('jiwoo'), false)

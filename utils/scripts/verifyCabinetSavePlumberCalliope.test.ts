@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {
+  CALLIOPE_ARENA,
   CALLIOPE_BEATS,
   CALLIOPE_BELLOWS,
   CALLIOPE_KEEP,
@@ -199,3 +200,47 @@ assert.equal(offbeat.activePipeRoom, undefined)
 assert.equal(offbeat.deaths, 0)
 assert.deepEqual(offbeat.cleared, [])
 console.log('Calliope Keep: off-beat door, Gear and unrestricted return')
+
+// Localized boss witness: begin just before the authored gate. No boss HP,
+// state, projectiles or position are injected after spawning.
+const arena = CALLIOPE_ARENA
+assert.equal(stage.gate, arena.gate)
+assert.equal(stage.spawns.filter((s) => s.kind === 'boss').length, 1)
+const organ = new PlumberRun(
+  { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+  {
+    customLevel: {
+      ...def,
+      rows: def.rows.map((line, row) => {
+        const clean = line.replace('@', '.')
+        const col = arena.gate - 2
+        return row === 20
+          ? clean.slice(0, col) + '@' + clean.slice(col + 1)
+          : clean
+      }),
+    },
+  },
+)
+for (let i = 0; i < 70; i++) frame(organ)
+assert.equal(organ.boss?.name, 'The Calliope')
+const key = arena.keys[0]!
+walkTo(organ, key + 0.5)
+assert.ok(organ.locked)
+for (let hp = 3; hp > 0; hp--) {
+  if (hp < 3) walkTo(organ, key - 0.5)
+  const pipes = new Set<number>()
+  for (let i = 0; i < 900 && organ.boss?.state !== 'burst'; i++) {
+    frame(organ)
+    if (organ.boss?.state === 'tell') pipes.add(organ.calliopePipes)
+  }
+  assert.deepEqual([...pipes], [1, 2, 3])
+  assert.equal(organ.calliopeNotes.length, 3)
+  assert.ok(jumpTo(organ, key + 0.5, arena.keyRow))
+  for (let i = 0; i < 200 && organ.boss?.hp === hp; i++) frame(organ)
+  assert.equal(organ.boss?.hp, hp - 1)
+}
+assert.equal(organ.calliopeReturns, 3)
+for (let i = 0; i < 300 && organ.mode === 'play'; i++) frame(organ)
+assert.deepEqual(organ.cleared, [def.code])
+assert.equal(organ.deaths, 0)
+console.log('Calliope Keep: sequential pipes, three returned volleys and clear')

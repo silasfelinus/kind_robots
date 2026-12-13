@@ -4359,7 +4359,7 @@ function mirrorLoopRow(row: number): string {
     )
       return 'B'
     if (row === room.floor)
-      return col === room.westRoom || col === room.eastRoom ? 'E' : 'B'
+      return col === room.westRoom || col === room.eastRoom ? 'E' : '#'
     if (row === 17 && offset >= 5 && offset <= 10) return '='
     if (row === 17 && offset >= 15 && offset <= 20) return '='
     if (row === 16 && [7, 9, 16, 18].includes(offset)) return 'o'

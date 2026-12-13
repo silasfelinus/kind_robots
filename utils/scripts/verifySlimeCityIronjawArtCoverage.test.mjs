@@ -20,13 +20,21 @@ const designPass = JSON.parse(
     'utf8',
   ),
 ).supersedes
+// The 2026-12-13 dossier repaint (dossierArt.json, Silas: "Repaint all 201")
+// supersedes earlier keepers at a slot with a contact-sheet kept repaint.
+const dossier = JSON.parse(
+  readFileSync(
+    new URL('../slimeCity/dossierArt.json', import.meta.url),
+    'utf8',
+  ),
+).supersedes
 const superseded = (asset) => {
-  const id = designPass[asset]
-  if (!id) return false
   const key = asset.split('/').at(-1)
-  return (
-    manifest.includes("'" + key + "': " + id + ',') ||
-    manifest.includes(' ' + key + ': ' + id + ',')
+  return [designPass[asset], dossier[asset]].some(
+    (id) =>
+      Boolean(id) &&
+      (manifest.includes("'" + key + "': " + id + ',') ||
+        manifest.includes(' ' + key + ': ' + id + ',')),
   )
 }
 

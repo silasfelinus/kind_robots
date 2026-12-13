@@ -63,6 +63,10 @@
 // (ArtImages 283453-283512) wired; rejects are listed beside the wave block.
 // 2026-12-03 PT ANARKISS round 3 goth cirque redesign (t-075): 91 of 122 slots
 // adopt the redesign; per-slot verdicts live in anarkissArtCuration.json.
+// 2026-12-13 dossier repaint (Silas: "Repaint all 201"; conductor
+// CHARACTER-DOSSIERS-ROUND-1.yaml): card and L2/L3 paintings repainted from
+// the new character dossiers replace earlier art once a contact sheet keeps
+// them. Each kept repaint and the id it replaced live in dossierArt.json.
 export const SLIME_CITY_ART = {
   crews: {
     // 2026-12-06 PT crew hero redo (Conductor CHOMPERS-AND-CREW-HEROES-2026-12-06):
@@ -86,8 +90,8 @@ export const SLIME_CITY_ART = {
     redline: 258351,
   },
   cards: {
-    lynx: 258352,
-    mau: 284140,
+    lynx: 289223,
+    mau: 289226,
     chimera: 284143,
     pounce: 258355,
     scentmine: 258356,
@@ -163,7 +167,7 @@ export const SLIME_CITY_ART = {
     'splice-runner': 260641,
     welder: 267365,
     'amp-tripwire': 284146,
-    calico: 262213,
+    calico: 289229,
     choker: 283759,
     confetti: 287770,
     'debt-holiday': 269803,
@@ -891,10 +895,10 @@ export const SLIME_CITY_ART = {
     'chimera@3': 284145,
     'laser@2': 266707,
     'laser@3': 266708,
-    'lynx@2': 266689,
-    'lynx@3': 266690,
-    'mau@2': 284141,
-    'mau@3': 284142,
+    'lynx@2': 289224,
+    'lynx@3': 289225,
+    'mau@2': 289227,
+    'mau@3': 289228,
     'mutual-aid@2': 266678,
     'mutual-aid@3': 266679,
     'mutual-aid@3b': 266680,

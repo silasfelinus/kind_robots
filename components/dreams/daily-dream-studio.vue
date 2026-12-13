@@ -695,7 +695,7 @@ function openDraft(draft: DailyDreamDraft) {
   sharedDirection.value = draft.input.sharedDirection
   sharedFacetIds.value = [...draft.input.sharedFacetIds]
   sharedReferences.value = [...(draft.input.sharedReferences ?? [])]
-  provider.value = draft.provider ?? draft.input.provider
+  provider.value = draft.status === 'DRAFT' ? draft.input.provider : (draft.provider ?? draft.input.provider)
   pitchCount.value = draft.input.pitchCount
   visibility.value = draft.isPublic ? 'public' : 'private'
   mature.value = draft.isMature

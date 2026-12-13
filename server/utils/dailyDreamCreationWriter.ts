@@ -3,6 +3,7 @@ import prisma from './prisma'
 import { assertDailyDreamLease } from './dailyDreamQueue'
 import { resolveDailyDreamWorkerContext } from './dailyDreamWorkerContext'
 import { artRequestKeyFingerprint } from './artRequestKey'
+import { enqueueDailyDreamCreationArt } from './dailyDreamCreationArt'
 import {
   dailyDreamOwnedVibeLink,
   normalizeDailyDreamCreationResult,
@@ -173,14 +174,15 @@ type EnqueueArt = (
 ) => Promise<number>
 
 /** The caller must supply the canonical art-workflow builder/enqueue adapter.
- * It runs in the SAME transaction. No endpoint enables this stage until that
- * adapter is connected. A missing/invalid receipt rolls the entire bundle back. */
+ * The default adapter uses the existing local Krea 2 workflow and ArtJob.
+ * It runs in the SAME transaction. A missing or invalid receipt rolls back
+ * the entire bundle. Creation endpoints stay disabled until delivery is wired. */
 export async function materializeDailyDreamBundle(
   id: number,
   leaseToken: string,
   planKey: string,
   raw: unknown,
-  enqueueArt: EnqueueArt,
+  enqueueArt: EnqueueArt = enqueueDailyDreamCreationArt,
 ) {
   const previous = await prisma.dailyDreamClaim.findUnique({
     where: { leaseToken },

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { buildDailyDreamCreationArt, creationArtContextDigest, isDreamCreationArtKey } from '../../server/utils/dailyDreamCreationArtPayload'
 import {
   planDailyDreamCreation,
   normalizeDailyDreamCreationResult,
@@ -834,3 +835,36 @@ assert.ok(writer.includes('tx.characterFacet.createMany'))
 assert.ok(writer.includes('tx.rewardFacet.createMany'))
 assert.ok(writer.includes('tx.scenarioFacet.createMany'))
 assert.ok(writer.includes('tx.dailyDreamClaim.updateMany'))
+
+const artText = normalizeDailyDreamCreationResult(bundleResult, creation)[0]!
+const artInput = {
+  scope: vibeScope, requestId: 71, spec: creation.outputs[0]!,
+  text: artText, entity: { entityType: 'dream' as const, entityId: 123 },
+}
+const createdArt = buildDailyDreamCreationArt(artInput)
+const artPayload = JSON.parse(createdArt.payload)
+assert.equal(createdArt.engine, 'COMFY')
+assert.equal(createdArt.userId, vibeScope.userId)
+assert.equal(createdArt.projectSlug, 'daily-dream-studio')
+assert.equal(artPayload.requestKey, 'ddcreate:71:1')
+assert.equal(artPayload.save.isPublic, false)
+assert.equal(artPayload.save.isMature, false)
+assert.equal(artPayload.dreamStudioCreation.entityId, 123)
+assert.equal(artPayload.dreamStudioCreation.contextDigest, creationArtContextDigest(vibeScope, artInput.spec))
+assert.ok(artPayload.workflow)
+assert.ok(!artPayload.entityArt)
+assert.ok(isDreamCreationArtKey('DDCREATE:71:1'))
+assert.ok(!isDreamCreationArtKey('ddset:71:1'))
+assert.notEqual(creationArtContextDigest(vibeScope, artInput.spec),
+  creationArtContextDigest({ ...vibeScope, isPublic: true }, artInput.spec))
+assert.throws(() => buildDailyDreamCreationArt({ ...artInput, requestId: 72 }))
+const creationAdapter = readFileSync('server/utils/dailyDreamCreationArt.ts', 'utf8')
+assert.ok(creationAdapter.includes('await tx.artJob.create'))
+assert.ok(creationAdapter.includes('resolveDailyDreamWorkerContext(request)'))
+assert.ok(creationAdapter.includes('output.entityId !== tag.entityId'))
+assert.ok(creationAdapter.includes("userHasRole(owner, 'FAMILY')"))
+assert.ok(writer.includes('enqueueArt: EnqueueArt = enqueueDailyDreamCreationArt'))
+const claimArtSource = readFileSync('server/api/art/queue/claim.post.ts', 'utf8')
+assert.ok(claimArtSource.includes('await revalidateDailyDreamCreationArt('))
+const enqueueArtSource = readFileSync('server/api/art/enqueue.post.ts', 'utf8')
+assert.ok(enqueueArtSource.includes('isDreamCreationArtKey(requestKey)'))

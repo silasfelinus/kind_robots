@@ -1,7 +1,8 @@
-import { defineEventHandler, setHeader } from 'h3'
+import { defineEventHandler, readBody, setHeader } from 'h3'
 import { errorHandler } from '@/server/utils/error'
 import {
   claimRainbowPageRequest,
+  parseRainbowPageRequestId,
   rainbowPageVocabulary,
   requireRainbowPageWorker,
 } from '@/server/utils/rainbowPageQueue'
@@ -12,7 +13,12 @@ export default defineEventHandler(async (event) => {
   try {
     setHeader(event, 'Cache-Control', 'private, no-store')
     const worker = await requireRainbowPageWorker(event)
-    const claim = await claimRainbowPageRequest(worker)
+    const body = (await readBody<{ requestId?: unknown }>(event)) ?? {}
+    const requestId =
+      body.requestId === undefined || body.requestId === null
+        ? null
+        : parseRainbowPageRequestId(body.requestId)
+    const claim = await claimRainbowPageRequest(worker, requestId)
     return {
       success: true,
       data: claim,

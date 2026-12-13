@@ -4331,26 +4331,95 @@ export const MIRROR_CRACK = {
   exit: { col: 207, row: 22 },
 } as const
 
-/** The final reflection chamber, inserted before the old goal. */
+/**
+ * The Reflection Arcade (GEN2-WORLDS 4-h pacing): a run of funhouse booths
+ * between the approach and the ticket hall. Every booth is built mirror-
+ * symmetric about its centre, so the way in reads as the way out reflected:
+ * a stair of one-way ledges up to a high bridge over a central pit, block
+ * pillars and a floor foe. Booths cycle a low variant (a two-tile pit to hop),
+ * a middle one and a high one (a six-tile pit only the bridge crosses). The
+ * sixth booth holds the arcade checkpoint.
+ */
+export const MIRROR_ARCADE_START = 370
+export const MIRROR_BOOTH_WIDTH = 44
+export const MIRROR_BOOTHS = [
+  { pit: 2, foe: 'r' },
+  { pit: 4, foe: 'p' },
+  { pit: 6, foe: 'j' },
+  { pit: 2, foe: 'p' },
+  { pit: 4, foe: 'j' },
+  { pit: 6, foe: 'r', checkpoint: true },
+  { pit: 2, foe: 'j' },
+  { pit: 4, foe: 'r' },
+  { pit: 6, foe: 'p' },
+  { pit: 2, foe: 'r' },
+  { pit: 4, foe: 'p' },
+  { pit: 6, foe: 'j' },
+  { pit: 2, foe: 'p' },
+  { pit: 4, foe: 'j' },
+  { pit: 6, foe: 'r' },
+  { pit: 2, foe: 'j' },
+] as const
+export const MIRROR_ARCADE_WIDTH = MIRROR_BOOTHS.length * MIRROR_BOOTH_WIDTH
+
+/** One booth cell at offset `o` (0..MIRROR_BOOTH_WIDTH - 1) of row `row`. */
+function mirrorBoothCell(
+  booth: (typeof MIRROR_BOOTHS)[number],
+  o: number,
+  row: number,
+): string {
+  const last = MIRROR_BOOTH_WIDTH - 1
+  // Mirror symmetry: the east half is the west half reflected.
+  const m = Math.min(o, last - o)
+  const half = MIRROR_BOOTH_WIDTH / 2
+  const inPit = m >= half - booth.pit / 2
+  if (row >= 21) return inPit ? '.' : '#'
+  if ('checkpoint' in booth && row === 20 && o === 2) return 'K'
+  if (row === 20 && o === 10 && booth.foe !== 'j') return booth.foe
+  if (row === 20 && o === last - 10 && booth.foe === 'j') return 'j'
+  // Block pillars to hop on each side.
+  if ((row === 19 || row === 20) && (m === 6 || m === 7)) return 'B'
+  // The stair up: a low ledge, then a high one, then the bridge.
+  if (row === 17 && m >= 11 && m <= 14) return '='
+  if (row === 14 && m >= 16 && m <= 18) return '='
+  if (booth.pit >= 4 && row === 12 && m >= 19) return '='
+  // Tokens trace the high road; the bridge pays the most.
+  if (row === 16 && (m === 12 || m === 13)) return 'o'
+  if (row === 13 && m === 17) return 'o'
+  if (booth.pit >= 4 && row === 11 && m === 21) return 'o'
+  return '.'
+}
+
+function mirrorArcadeRow(row: number): string {
+  return MIRROR_BOOTHS.map((booth) =>
+    Array.from({ length: MIRROR_BOOTH_WIDTH }, (_, o) =>
+      mirrorBoothCell(booth, o, row),
+    ).join(''),
+  ).join('')
+}
+
+/** The final reflection chamber, after the Reflection Arcade. */
+const MIRROR_HALL_FROM = MIRROR_ARCADE_START + MIRROR_ARCADE_WIDTH
 export const MIRROR_HALL: NonNullable<StageDef['mirrorHall']> = {
-  from: 370,
-  to: 401,
+  from: MIRROR_HALL_FROM,
+  to: MIRROR_HALL_FROM + 31,
   floor: 21,
   ledges: [
-    { from: 376, to: 380, row: 17 },
-    { from: 383, to: 386, row: 14 },
+    { from: MIRROR_HALL_FROM + 6, to: MIRROR_HALL_FROM + 10, row: 17 },
+    { from: MIRROR_HALL_FROM + 13, to: MIRROR_HALL_FROM + 16, row: 14 },
   ],
 }
 
+/** The Gen-1 tail between the hall and the sealed gallery is 13 columns. */
 export const MIRROR_LOOP = {
-  start: 415,
+  start: MIRROR_HALL.to + 14,
   width: 26,
   top: 9,
   floor: 21,
   west: MIRROR_HALL.from + 8,
   east: MIRROR_HALL.to - 8,
-  westRoom: 419,
-  eastRoom: 436,
+  westRoom: MIRROR_HALL.to + 18,
+  eastRoom: MIRROR_HALL.to + 35,
 } as const
 
 function mirrorLoopRow(row: number): string {
@@ -4578,9 +4647,10 @@ export const WORLD_FOUR: StageDef[] = [
           '.'.repeat(crack.to - crack.from + 1) +
           approach.slice(crack.to + 1)
       return (
-        approach.slice(0, MIRROR_HALL.from) +
+        approach.slice(0, MIRROR_ARCADE_START) +
+        mirrorArcadeRow(row) +
         mirrorTicketRow(row) +
-        approach.slice(MIRROR_HALL.from) +
+        approach.slice(MIRROR_ARCADE_START) +
         mirrorLoopRow(row)
       )
     }),

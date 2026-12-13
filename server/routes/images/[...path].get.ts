@@ -4,11 +4,14 @@ import path from 'node:path'
 import {
   createError,
   defineEventHandler,
+  getRequestHeader,
   getRouterParam,
   sendStream,
   setResponseHeader,
+  setResponseStatus,
 } from 'h3'
 import { getImageStorageRoot } from '~/server/utils/imageStorageRoot'
+import { parseByteRange } from '~/server/utils/byteRange'
 import prisma from '~/server/utils/prisma'
 import { isPublicDeepheartArt } from '~/utils/deepheart/renderedArt'
 import { isPublishedSpaceCouchArt } from '~/server/utils/spaceCouchPublishedArt'
@@ -19,14 +22,22 @@ import {
 } from '~/server/utils/artImageAccess'
 
 const CONTENT_TYPES: Record<string, string> = {
+  '.aac': 'audio/aac',
   '.avif': 'image/avif',
+  '.flac': 'audio/flac',
   '.gif': 'image/gif',
   '.jpeg': 'image/jpeg',
   '.jpg': 'image/jpeg',
   '.json': 'application/json; charset=utf-8',
+  '.m4a': 'audio/mp4',
+  '.mov': 'video/quicktime',
+  '.mp3': 'audio/mpeg',
   '.mp4': 'video/mp4',
+  '.oga': 'audio/ogg',
+  '.ogg': 'audio/ogg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml; charset=utf-8',
+  '.wav': 'audio/wav',
   '.webm': 'video/webm',
   '.webp': 'image/webp',
 }
@@ -256,7 +267,7 @@ export default defineEventHandler(async (event) => {
   const contentType = CONTENT_TYPES[path.extname(filePath).toLowerCase()]
   if (contentType) setResponseHeader(event, 'Content-Type', contentType)
 
-  setResponseHeader(event, 'Content-Length', fileStat.size)
+  setResponseHeader(event, 'Accept-Ranges', 'bytes')
   setResponseHeader(event, 'Last-Modified', fileStat.mtime.toUTCString())
   setResponseHeader(
     event,
@@ -267,5 +278,23 @@ export default defineEventHandler(async (event) => {
     setResponseHeader(event, 'Vary', 'Cookie, Authorization')
   setResponseHeader(event, 'X-Content-Type-Options', 'nosniff')
 
+  const range = parseByteRange(getRequestHeader(event, 'range'), fileStat.size)
+  if (range === 'unsatisfiable') {
+    setResponseStatus(event, 416)
+    setResponseHeader(event, 'Content-Range', `bytes */${fileStat.size}`)
+    return ''
+  }
+  if (range) {
+    setResponseStatus(event, 206)
+    setResponseHeader(
+      event,
+      'Content-Range',
+      `bytes ${range.start}-${range.end}/${fileStat.size}`,
+    )
+    setResponseHeader(event, 'Content-Length', range.end - range.start + 1)
+    return sendStream(event, createReadStream(filePath, range))
+  }
+
+  setResponseHeader(event, 'Content-Length', fileStat.size)
   return sendStream(event, createReadStream(filePath))
 })

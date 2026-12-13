@@ -30,6 +30,7 @@
 //   npm run offload:art-images -- --write         # actually move bytes
 //   npm run offload:art-images -- --write --limit 25
 //   npm run offload:art-images -- --write --min-bytes 100000
+//   npm run offload:art-images -- --write --only-audio   # songs and clips only
 //
 // Safe to interrupt and safe to re-run: each row is independent, already
 // offloaded rows are skipped, and imageData is nulled only after the written
@@ -43,6 +44,7 @@ import {
   mediaShareRootIsMounted,
   offloadArtImageBytes,
 } from './../../server/utils/artImageOffload'
+import { AUDIO_TYPES } from './../../server/utils/artImageEncoding'
 
 const WRITE = process.argv.includes('--write')
 
@@ -58,6 +60,15 @@ const WRITE = process.argv.includes('--write')
  * the art that matters most before the unclaimed backlog.
  */
 const ONLY_TAGGED = process.argv.includes('--only-tagged')
+
+/*
+ * Restrict to songs and voice clips (Silas, 2026-12-12: audio lives on the
+ * share beside the images). 645 ACE-Step mp3 rows written 2026-12-10..12 held
+ * 1.76 GB, more per row than any image, so moving them first reclaims the most
+ * with the fewest writes. They land under audio/<year>/<month>/.
+ */
+const ONLY_AUDIO = process.argv.includes('--only-audio')
+const AUDIO_SQL_LIST = [...AUDIO_TYPES].map((type) => `'${type}'`).join(', ')
 
 function numericFlag(name: string, fallback: number): number {
   const index = process.argv.indexOf(name)
@@ -128,7 +139,9 @@ async function main() {
     `Share looks mounted: ${root} (${existing.length} entries at the root)`,
   )
 
-  const totals = await prisma.$queryRawUnsafe<{ rowCount: number; bytes: number }[]>(`
+  const totals = await prisma.$queryRawUnsafe<
+    { rowCount: number; bytes: number }[]
+  >(`
     SELECT COUNT(*) AS rowCount, COALESCE(SUM(LENGTH(imageData)), 0) AS bytes
     FROM ArtImage WHERE imageData IS NOT NULL AND LENGTH(imageData) >= ${Math.floor(MIN_BYTES)}
   `)
@@ -142,7 +155,8 @@ async function main() {
   console.log(`Media root: ${root}`)
   console.log(
     `Mode: ${WRITE ? 'WRITE — bytes will move' : 'dry run'}` +
-      `${ONLY_TAGGED ? '  (--only-tagged: entity art only)' : ''}\n`,
+      `${ONLY_TAGGED ? '  (--only-tagged: entity art only)' : ''}` +
+      `${ONLY_AUDIO ? '  (--only-audio: songs and clips only)' : ''}\n`,
   )
 
   /*
@@ -160,6 +174,7 @@ async function main() {
       AND LENGTH(imageData) >= ${Math.floor(MIN_BYTES)}
       AND (imagePath IS NULL OR imagePath = '' OR imagePath LIKE CONCAT('%/api/art/images/', id, '/file%'))
       ${ONLY_TAGGED ? "AND path LIKE 'entity:%'" : ''}
+      ${ONLY_AUDIO ? `AND LOWER(fileType) IN (${AUDIO_SQL_LIST})` : ''}
     ORDER BY LENGTH(imageData) DESC
     ${LIMIT > 0 ? `LIMIT ${Math.floor(LIMIT)}` : ''}
   `)
@@ -177,7 +192,9 @@ async function main() {
 
   if (!WRITE) {
     for (const row of rows.slice(0, 10)) {
-      console.log(`  WOULD  #${String(row.id).padStart(6)}  ${mb(Number(row.bytes))}`)
+      console.log(
+        `  WOULD  #${String(row.id).padStart(6)}  ${mb(Number(row.bytes))}`,
+      )
     }
     if (rows.length > 10) console.log(`  … and ${rows.length - 10} more`)
     console.log(
@@ -221,10 +238,12 @@ async function main() {
     for (const sample of samples) console.log(`   ${sample}`)
   }
 
-  console.log(`\nMoved ${moved} row(s), freeing ${mb(freed)} of database storage.`)
+  console.log(
+    `\nMoved ${moved} row(s), freeing ${mb(freed)} of database storage.`,
+  )
   console.log(
     `   ${filed} filed under {context}/{slug}/, ` +
-      `${moved - filed} to the generated/ landing zone (no entity claims them).`,
+      `${moved - filed} to the generated/ or audio/ landing zones (no entity claims them).`,
   )
 
   if (failures.size) {

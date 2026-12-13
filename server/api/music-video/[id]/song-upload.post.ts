@@ -8,6 +8,7 @@ import prisma from '@/server/utils/prisma'
 import { clampUploadToPacket } from '@/utils/musicVideoFinal'
 import { requireAdminApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
+import { offloadArtImageBytes } from '@/server/utils/artImageOffload'
 import { parseStoredMusicVideoDoc } from '@/utils/musicVideoDoc'
 import {
   checkSongUpload,
@@ -78,6 +79,7 @@ export default defineEventHandler(async (event) => {
       },
       select: { id: true },
     })
+    await offloadArtImageBytes(image.id)
 
     const doc = parseStoredMusicVideoDoc(record.doc)
     const updated = await prisma.musicVideo.update({

@@ -364,9 +364,62 @@ export const ZUZU_BACKFILL_WAVE: BackfillWave = {
   ],
 }
 
+// Wave 2 (Zuzu follow-up): Silas, 2026-12-12: "I know old/young Komodo has
+// an entry." Old Komodo (#3380) is one Character for both ages, so Emperor of
+// Dust's Young Komodo, the prequel-era court figure, links to the same row.
+// A wave that has shipped as a migration is never edited; new links for the
+// same resources go in a new wave and a new migration.
+export const ZUZU_KOMODO_BACKFILL_WAVE: BackfillWave = {
+  key: 'zuzu-komodo',
+  title: 'Old Komodo as Young Komodo in Emperor of Dust',
+  status: 'WIRED',
+  targets: [
+    {
+      entityType: 'character',
+      id: 3380,
+      slug: 'old-komodo',
+      names: ['Old Komodo'],
+      label: 'Old Komodo',
+      links: [
+        {
+          gameKey: 'emperor-of-dust',
+          role: 'npc',
+          gameEntityKey: 'young-komodo',
+          evidence: 'utils/emperorOfDust/fortress/npcs.ts',
+          note: 'Appears as Young Komodo, the court figure of the prequel years.',
+        },
+      ],
+    },
+  ],
+}
+
 export const GAME_APPEARANCE_BACKFILL_WAVES: readonly BackfillWave[] = [
   ZUZU_BACKFILL_WAVE,
+  ZUZU_KOMODO_BACKFILL_WAVE,
 ]
+
+export function backfillMigrationSuffix(wave: BackfillWave): string {
+  return `_game_appearances_${wave.key.replace(/-/g, '_')}_backfill`
+}
+
+export function findDuplicateBackfillLinks(
+  waves: readonly BackfillWave[],
+): string[] {
+  const seen = new Map<string, string>()
+  const duplicates: string[] = []
+  for (const wave of waves) {
+    for (const target of wave.targets) {
+      for (const link of target.links) {
+        const identity = `${target.entityType}:${target.id}:${link.gameKey}:${link.role}`
+        const earlier = seen.get(identity)
+        if (earlier)
+          duplicates.push(`${identity} in ${earlier} and ${wave.key}`)
+        else seen.set(identity, wave.key)
+      }
+    }
+  }
+  return duplicates
+}
 
 const ENTITY_TABLES: Record<GameAppearanceEntityType, string> = {
   character: 'Character',

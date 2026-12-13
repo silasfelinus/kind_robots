@@ -19,7 +19,10 @@ import {
 import {
   GAME_APPEARANCE_BACKFILL_WAVES,
   ZUZU_BACKFILL_WAVE,
+  ZUZU_KOMODO_BACKFILL_WAVE,
+  backfillMigrationSuffix,
   buildGameAppearanceBackfillSql,
+  findDuplicateBackfillLinks,
   planBackfillWave,
   validateBackfillWave,
 } from '../gameAppearanceBackfill'
@@ -128,7 +131,10 @@ const canonCharacters = new Map(
     .filter((action) => action.kind === 'Character' && action.id)
     .map((action) => [action.id as number, action.key]),
 )
-for (const target of ZUZU_BACKFILL_WAVE.targets) {
+const allTargets = GAME_APPEARANCE_BACKFILL_WAVES.flatMap(
+  (wave) => wave.targets,
+)
+for (const target of allTargets) {
   assert.equal(
     canonCharacters.get(target.id),
     target.slug,
@@ -141,7 +147,7 @@ assert.ok(
     ?.names.includes('The Crossroads Coyote'),
   'Coyote keeps its legacy name as a match',
 )
-for (const target of ZUZU_BACKFILL_WAVE.targets) {
+for (const target of allTargets) {
   for (const link of target.links) {
     assert.ok(
       existsSync(join(root, link.evidence)),
@@ -175,19 +181,50 @@ for (const source of GAME_APPEARANCE_SOURCES) {
   assert.ok(tableSql.includes(`'${source}'`), `source ${source} in table`)
 }
 
-const zuzuSql = read(`prisma/migrations/${zuzuMigration}/migration.sql`)
-assert.equal(
-  zuzuSql,
-  buildGameAppearanceBackfillSql(ZUZU_BACKFILL_WAVE),
-  'Zuzu migration matches the builder; regenerate with planGameAppearanceBackfill.ts --sql',
+assert.deepEqual(
+  findDuplicateBackfillLinks(GAME_APPEARANCE_BACKFILL_WAVES),
+  [],
+  'no link is backfilled by two waves',
 )
-assert.doesNotMatch(zuzuSql, /\b(DROP|ALTER|TRUNCATE|DELETE)\b|^\s*UPDATE\s/im)
-for (const target of ZUZU_BACKFILL_WAVE.targets) {
-  assert.ok(
-    zuzuSql.includes(`WHERE r.\`id\` = ${target.id} AND (`),
-    `${target.label} is matched by id and identity`,
+assert.equal(
+  backfillMigrationSuffix(ZUZU_BACKFILL_WAVE),
+  '_game_appearances_zuzu_backfill',
+)
+for (const wave of GAME_APPEARANCE_BACKFILL_WAVES) {
+  const migration = migrations.find((name) =>
+    name.endsWith(backfillMigrationSuffix(wave)),
   )
+  assert.ok(migration, `${wave.key} wave has its migration`)
+  assert.ok(
+    migrations.indexOf(tableMigration!) < migrations.indexOf(migration!),
+    `${wave.key} runs after the table migration`,
+  )
+  const sql = read(`prisma/migrations/${migration}/migration.sql`)
+  assert.equal(
+    sql,
+    buildGameAppearanceBackfillSql(wave),
+    `${wave.key} migration matches the builder; regenerate with planGameAppearanceBackfill.ts --wave ${wave.key} --sql`,
+  )
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|TRUNCATE|DELETE)\b|^\s*UPDATE\s/im)
+  for (const target of wave.targets) {
+    assert.ok(
+      sql.includes(`WHERE r.\`id\` = ${target.id} AND (`),
+      `${wave.key}: ${target.label} is matched by id and identity`,
+    )
+  }
 }
+const waveOrder = GAME_APPEARANCE_BACKFILL_WAVES.map((wave) =>
+  migrations.findIndex((name) => name.endsWith(backfillMigrationSuffix(wave))),
+)
+assert.deepEqual(
+  waveOrder,
+  [...waveOrder].sort((a, b) => a - b),
+  'waves are listed in migration order',
+)
+assert.deepEqual(
+  planBackfillWave(ZUZU_KOMODO_BACKFILL_WAVE).map((row) => row.gameKey),
+  ['emperor-of-dust'],
+)
 
 const schema = read('prisma/game-appearance.prisma')
 assert.match(schema, /model GameAppearance \{/)

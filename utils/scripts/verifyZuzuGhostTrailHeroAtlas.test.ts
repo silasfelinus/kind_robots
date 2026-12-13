@@ -162,18 +162,18 @@ for (const a of VERIFIED_HERO_ATLASES) {
     `${a.src} has no independently drawn opposite facing`,
   )
 }
-assert.ok(VERIFIED_HERO_ATLASES.length >= 22)
-// Poncho-off katana cut is painted for both facings (CLIPS-3, one blade per frame).
-for (const facing of [1, -1] as const)
-  assert.ok(
-    VERIFIED_HERO_ATLASES.some(
-      (a) => !a.poncho && a.action === 'cut' && a.facing === facing,
-    ),
-    `missing ${facing}/false/cut`,
-  )
-// Movement art covers both costumes: losing the poncho must not drop Zuzu back to code-drawn idle/walk/jump/fall/throw.
+assert.ok(VERIFIED_HERO_ATLASES.length >= 24)
+// Movement and attack art covers both costumes: losing the poncho must not drop Zuzu back to code-drawn
+// idle/walk/jump/fall/throw or the katana cut (CLIPS-3/CLIPS-4, one blade per frame).
 for (const poncho of [true, false])
-  for (const action of ['idle', 'walk', 'jump', 'fall', 'throw'] as const)
+  for (const action of [
+    'idle',
+    'walk',
+    'jump',
+    'fall',
+    'throw',
+    'cut',
+  ] as const)
     for (const facing of [1, -1] as const)
       assert.ok(
         VERIFIED_HERO_ATLASES.some(

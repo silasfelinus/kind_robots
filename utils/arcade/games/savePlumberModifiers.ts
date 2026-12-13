@@ -65,10 +65,16 @@ export const PLUMBER_MODS_OFF: Readonly<PlumberMods> = Object.freeze({
   noDamage: false,
 })
 
-/** The heroine's gravity under each setting; foes, fruit and crates keep normal gravity. */
+/**
+ * The heroine's gravity under each setting; foes, fruit and crates keep normal gravity.
+ * Heavy is tuned against the Gen 1 campaign (t-107): at 1.1 her jump peaks near
+ * 4.6 tiles (normal 5.1) and a running jump still spans every authored gap; from
+ * about 1.15 the running-jump gaps in 1-4, 2-3, 4-2, 8-2, 8-3 and 8-4 stop
+ * clearing, so keep heavy below that.
+ */
 export const PLUMBER_GRAVITY_SCALE: Readonly<Record<PlumberGravity, number>> = {
   normal: 1,
-  heavy: 1.25,
+  heavy: 1.1,
   low: 0.7,
 }
 

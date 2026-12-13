@@ -1910,6 +1910,8 @@ model User {
   SlimeCityMatches       SlimeCityMatch[]
   AsyncGameMatchMembers  AsyncGameMatchMember[]
   DailyDreamRequests     DailyDreamRequest[]
+  DailyDreamFeedback DailyDreamFeedback[]
+  DailyDreamComments DailyDreamComment[]
   DailyDreamArtSets      DailyDreamArtSet[]
   SerendipityCommands    SerendipityCommand[]
 
@@ -4091,6 +4093,8 @@ model DailyDreamRequest {
   Outputs     DailyDreamOutput[]
   Pitches     DailyDreamPitch[]
   Claims      DailyDreamClaim[]
+  Feedback DailyDreamFeedback[]
+  Comments DailyDreamComment[]
 
   @@unique([userId, requestKey])
   @@index([userId, status, id])
@@ -4201,4 +4205,32 @@ model DailyDreamArtSet {
 
   @@unique([userId, requestKey])
   @@index([userId, id])
+}
+
+model DailyDreamFeedback {
+  requestId Int
+  userId Int
+  vote Int @default(0)
+  reaction String? @db.VarChar(16)
+  updatedAt DateTime @updatedAt
+  Request DailyDreamRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  User User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([requestId, userId])
+  @@index([userId])
+}
+
+model DailyDreamComment {
+  id Int @id @default(autoincrement())
+  requestId Int
+  userId Int
+  commentKey String @db.VarChar(80)
+  body String @db.VarChar(1000)
+  createdAt DateTime @default(now())
+  Request DailyDreamRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  User User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([requestId, userId, commentKey])
+  @@index([requestId, id])
+  @@index([userId])
 }

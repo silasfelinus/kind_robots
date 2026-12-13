@@ -1,0 +1,77 @@
+name: Ropeway Home original-art cabinet acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/save-plumber-ropeway-cabinet.yml'
+      - 'utils/scripts/verifyPlumberRopewayCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberRopewayOriginals.mjs'
+      - 'utils/scripts/verifyPlumberRopewayInstalled.ts'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/save-plumber-ropeway-cabinet.yml'
+      - 'utils/scripts/verifyPlumberRopewayCabinet.browser.test.mjs'
+      - 'utils/scripts/fetchPlumberRopewayOriginals.mjs'
+      - 'utils/scripts/verifyPlumberRopewayInstalled.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  ropeway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npx playwright install --with-deps chromium
+      - name: Verify safe original image redirects
+        run: node utils/scripts/verifyPinnedArtFile.test.mjs
+      - name: Verify fixture without credentials
+        if: github.event_name == 'pull_request'
+        run: node utils/scripts/verifyPlumberRopewayCabinet.browser.test.mjs
+      - name: Fetch four pinned originals (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ROPEWAY_ORIGINALS: ${{ runner.temp }}/ropeway-originals
+        run: node utils/scripts/fetchPlumberRopewayOriginals.mjs
+      - name: Verify actual original art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_ROPEWAY_ORIGINALS: ${{ runner.temp }}/ropeway-originals
+          PLUMBER_ROPEWAY_CAPTURES: test-results/plumber-ropeway/originals
+        run: node utils/scripts/verifyPlumberRopewayCabinet.browser.test.mjs
+      - name: Verify installed media against pinned delivery receipts (read-only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          PLUMBER_ROPEWAY_INSTALLED: ${{ runner.temp }}/ropeway-installed
+        run: npx tsx utils/scripts/verifyPlumberRopewayInstalled.ts
+      - name: Verify installed art at phone, tablet and desktop widths
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          PLUMBER_ROPEWAY_ORIGINALS: ${{ runner.temp }}/ropeway-installed
+          PLUMBER_ROPEWAY_CAPTURES: test-results/plumber-ropeway/installed
+        run: node utils/scripts/verifyPlumberRopewayCabinet.browser.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plumber-ropeway-cabinet
+          path: test-results/plumber-ropeway/
+          if-no-files-found: warn
+          retention-days: 14

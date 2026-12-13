@@ -15,6 +15,7 @@ import {
   LAMPLIGHT_UPPER,
   MIRROR_HALL,
   MIRROR_LOOP,
+  ROPEWAY,
   RIGGING_POLE,
   RIGGING_TIERS,
   PARADE_FLOATS,
@@ -36,6 +37,7 @@ import {
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
+  ROPEWAY_DELIVERY_CANDIDATES,
   RIGGING_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
@@ -351,6 +353,80 @@ export function riggingPoleBackdrop() {
 /** Big Top Rigging art only on stage 4-rigging. */
 export function riggingArt(code: string) {
   return code === RIGGING_CODE ? RIGGING_ART : null
+}
+
+export const ROPEWAY_ART = {
+  cliff: ROPEWAY_DELIVERY_CANDIDATES.ropewayCliffHomes.path,
+  interior: ROPEWAY_DELIVERY_CANDIDATES.ropewayHomeInterior.path,
+  car: ROPEWAY_DELIVERY_CANDIDATES.ropewayCableCar.path,
+  station: ROPEWAY_DELIVERY_CANDIDATES.ropewayCableStation.path,
+} as const
+
+/** Ropeway Home is stage code 5-ropeway (map node 5-1). */
+export const ROPEWAY_CODE = '5-ropeway'
+
+/** Ropeway Home art only on stage 5-ropeway. */
+export function ropewayArt(code: string) {
+  return code === ROPEWAY_CODE ? ROPEWAY_ART : null
+}
+
+/** The cliff of hanging homes is Ropeway Home's far backdrop. */
+export function ropewayBackdropArt(code: string): string | null {
+  return code === ROPEWAY_CODE ? ROPEWAY_ART.cliff : null
+}
+
+/**
+ * The two front-door rooms' painted interiors, in stage pixels: exactly the
+ * open space inside each room's walls, roof and floor.
+ */
+export function ropewayRoomBackdrops() {
+  return ROPEWAY.rooms.map(({ left, top, floor, width }) => ({
+    x: (left + 1) * TILE,
+    y: (top + 1) * TILE,
+    w: (width - 2) * TILE,
+    h: (floor - top - 1) * TILE,
+  }))
+}
+
+/** Columns the cable station booth spans, centred on the station deck. */
+export const ROPEWAY_STATION_BOOTH_COLS = 9
+
+/**
+ * The cable station booth, in stage pixels: standing on the station deck,
+ * centred on it, drawn behind the deck, flag and door. `aspect` is the
+ * keyed sprite's height / width.
+ */
+export function ropewayStationBooth(aspect: number) {
+  const { from, to, row } = ROPEWAY.station
+  const w = ROPEWAY_STATION_BOOTH_COLS * TILE
+  const h = Math.min(
+    TILE * 6,
+    w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 0.55),
+  )
+  const x = ((from + to + 1) / 2) * TILE - w / 2
+  return { x, y: row * TILE - h, w, h }
+}
+
+/** Where the painted car's roof plate sits in its keyed sprite. */
+export const ROPEWAY_CAR_ROOF = { top: 0.42, width: 0.84 }
+
+/**
+ * The painted cable car over a moving car platform, in stage pixels: its
+ * roof plate lies on the platform's standing line and spans its width, so
+ * the hanger and pulley rise to the cable and the cabin hangs below.
+ */
+export function ropewayCarSprite(
+  platform: { x: number; y: number; w: number },
+  aspect: number,
+) {
+  const w = platform.w / ROPEWAY_CAR_ROOF.width
+  const h = w * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1.45)
+  return {
+    x: platform.x + platform.w / 2 - w / 2,
+    y: platform.y - ROPEWAY_CAR_ROOF.top * h,
+    w,
+    h,
+  }
 }
 
 export const LAMPLIGHT_ART = {
@@ -766,6 +842,9 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
     (keeper) => [keeper.path, 12] as const,
   ),
   [MIRROR_HALL_DELIVERY_CANDIDATES.mirrorStandingFrame.path, 12],
+  // The car's hanger arm and the booth's windows enclose keyed pockets.
+  [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableCar.path, 12],
+  [ROPEWAY_DELIVERY_CANDIDATES.ropewayCableStation.path, 12],
   [RIGGING_DELIVERY_CANDIDATES.riggingTrapezeBar.path, 12],
   // The Tent Collapse sheet's grommets are a few keyed pixels each.
   [RIGGING_DELIVERY_CANDIDATES.riggingCollapseCanvas.path, 1],

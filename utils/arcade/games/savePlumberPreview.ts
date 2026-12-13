@@ -35,6 +35,11 @@ import {
   mirrorGalleryBackdrop,
   mirrorHallArt,
   mirrorHallBackdrop,
+  ropewayArt,
+  ropewayBackdropArt,
+  ropewayCarSprite,
+  ropewayRoomBackdrops,
+  ropewayStationBooth,
   riggingArt,
   riggingPoleBackdrop,
   riggingTentBackdrop,
@@ -476,6 +481,7 @@ type Platform = {
     | 'cart'
     | 'float'
     | 'cable'
+    | 'crate'
   x: number
   y: number
   w: number
@@ -487,6 +493,8 @@ type Platform = {
   dy: number
   /** A Ropeway Home cable car's run between its lower and upper stations. */
   cable?: CableCarRun
+  /** An Airship Sorting Yard deck crate (StageDef.sortingCrates). */
+  sorting?: SortingCrate
   trapeze?: { radius: number; period: number }
   /** Storm Indoors: a piece of the Becalmed Inn's furniture in flight. */
   innFlight?: InnFlight
@@ -914,6 +922,11 @@ export type Springfruit = {
    * regrows like springfruit, but it casts light and she never bounces on it.
    */
   lantern?: true
+  /**
+   * The Airship Sorting Yard's Gear parcel (StageDef.gearParcel): carried
+   * like springfruit, but she never bounces on it, and it opens on the bay.
+   */
+  parcel?: true
   /** Ticks a lantern has burned in damp air (StageDef.lanternFlicker). */
   burn?: number
 }
@@ -943,6 +956,32 @@ type Cargo = {
   pad: Platform | null
   timer: number
 }
+
+/**
+ * An Airship Sorting Yard deck crate. It rests in its slot until she stands
+ * on it, creaks, then falls away (or, while Cargo Rains Up lasts, rises to
+ * `ceilingY` and lodges in the rigging), and is restocked later.
+ */
+type SortingCrate = {
+  state: 'rest' | 'creak' | 'fall' | 'lodged' | 'gone'
+  timer: number
+  vy: number
+  /** Falling upward (Cargo Rains Up). */
+  up: boolean
+  /** Where a crate falling upward stops: its top, in pixels. */
+  ceilingY: number
+}
+
+/** Ticks a sorting crate holds her before it gives way. */
+export const SORTING_CRATE_REST = 36
+/** Ticks before the crane restocks an empty crate slot. */
+export const SORTING_CRATE_RESTOCK = 150
+/** Ticks a crate that fell upward stays lodged in the rigging. */
+export const SORTING_CRATE_LODGE = 420
+/** Pull on a falling crate per tick, and its top speeds down and up. */
+const SORTING_CRATE_PULL = 0.3
+const SORTING_CRATE_DROP = 6
+const SORTING_CRATE_RISE = 2.2
 
 /** A seed the Overripe Baron spits in phase two, flying to its sprout spot. */
 type BaronSeed = { x: number; y: number; vx: number; vy: number; spot: number }
@@ -1601,6 +1640,15 @@ export class PlumberRun implements ArcadeGameInstance {
   private turnedPlanters = new Map<Platform, { x: number; y: number }>()
   waves: Wave[] = []
   cargo: Cargo[] = []
+  /** Airship Sorting Yard: every deck crate, in its slot or not. */
+  sortingCrates: Platform[] = []
+  /** Crates that have given way under her, falling down or (Wildwater) up. */
+  cratesFallen = 0
+  cratesRisen = 0
+  private gearParcel: StageDef['gearParcel'] | null = null
+  /** The Gear parcel has been opened on the next ship's sorting bay. */
+  parcelDelivered = false
+  private sortingYard: StageDef['sortingYard'] | null = null
   soot: Soot[] = []
   pickups: Pickup[] = []
   /** Brass keys on this stage, and the one she holds (if any). */
@@ -3516,6 +3564,7 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     formTeacups(teacups)
+    this.loadSortingYard(def)
     this.positionBalloonGear()
     this.tendVents()
     this.checkpoint = {
@@ -4096,6 +4145,155 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   /**
+   * Airship Sorting Yard: the deck crates in their slots, and the Gear's
+   * parcel where it rests in the cargo hold.
+   */
+  private loadSortingYard(def: StageDef) {
+    this.sortingCrates = []
+    this.cratesFallen = 0
+    this.cratesRisen = 0
+    for (const run of def.sortingCrates ?? [])
+      for (const col of run.cols) {
+        const x = col * TILE
+        const y = run.row * TILE
+        const pad: Platform = {
+          kind: 'crate',
+          x,
+          y,
+          w: TILE * 2,
+          baseX: x,
+          baseY: y,
+          sign: 0,
+          dx: 0,
+          dy: 0,
+          sorting: {
+            state: 'rest',
+            timer: 0,
+            vy: 0,
+            up: false,
+            ceilingY: run.ceiling * TILE,
+          },
+        }
+        this.sortingCrates.push(pad)
+        this.platforms.push(pad)
+      }
+    this.gearParcel = def.gearParcel ?? null
+    this.parcelDelivered = false
+    this.sortingYard = def.sortingYard ?? null
+    const parcel = def.gearParcel
+    if (!parcel) return
+    const x = (parcel.col + 0.5) * TILE
+    const y = parcel.row * TILE
+    this.fruits.push({
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      homeX: x,
+      homeY: y,
+      state: 'resting',
+      squash: 0,
+      parcel: true,
+    })
+  }
+
+  /** Cargo Rains Up: crates that give way fall upward. */
+  get cargoRainsUp(): boolean {
+    return this.wildwaterActive && this.wildwater?.rainsUp === true
+  }
+
+  /**
+   * The deck crates: a crate she stands on creaks, then falls away through
+   * the open hull (or rises and lodges, while Cargo Rains Up lasts), and an
+   * empty slot is restocked once she is clear of it. Each crate's own motion
+   * is its `dx`/`dy`, so she rides a rising crate up.
+   */
+  private updateSortingCrates() {
+    const hero = this.hero
+    for (const p of this.sortingCrates) {
+      const crate = p.sorting!
+      const oy = p.y
+      p.dx = 0
+      if (crate.state === 'rest' && this.riding === p) {
+        crate.state = 'creak'
+        crate.timer = SORTING_CRATE_REST
+        playPlumberCue(this.sound, 'crateCreak')
+      } else if (crate.state === 'creak') {
+        if (--crate.timer <= 0) {
+          crate.state = 'fall'
+          crate.vy = 0
+          crate.up = this.cargoRainsUp
+          if (crate.up) this.cratesRisen++
+          else this.cratesFallen++
+        }
+      } else if (crate.state === 'fall' && crate.up) {
+        crate.vy = Math.max(-SORTING_CRATE_RISE, crate.vy - SORTING_CRATE_PULL)
+        p.y = Math.max(crate.ceilingY, p.y + crate.vy)
+        if (p.y <= crate.ceilingY) {
+          crate.state = 'lodged'
+          crate.timer = SORTING_CRATE_LODGE
+          crate.vy = 0
+        }
+      } else if (crate.state === 'fall') {
+        crate.vy = Math.min(SORTING_CRATE_DROP, crate.vy + SORTING_CRATE_PULL)
+        p.y += crate.vy
+        if (p.y > this.stage.rows * TILE + TILE) this.stowSortingCrate(p)
+      } else if (crate.state === 'lodged') {
+        if (--crate.timer <= 0) this.stowSortingCrate(p)
+      } else if (crate.state === 'gone' && --crate.timer <= 0) {
+        const clear =
+          hero.x + HALF <= p.baseX ||
+          hero.x - HALF >= p.baseX + p.w ||
+          hero.y + TALL <= p.baseY - 2 ||
+          hero.y >= p.baseY + TILE
+        if (clear) {
+          crate.state = 'rest'
+          p.x = p.baseX
+          p.y = p.baseY
+          this.platforms.push(p)
+        }
+      }
+      p.dy = crate.state === 'gone' ? 0 : p.y - oy
+    }
+  }
+
+  /** A crate leaves the deck; the crane restocks its slot later. */
+  private stowSortingCrate(p: Platform) {
+    const crate = p.sorting!
+    crate.state = 'gone'
+    crate.timer = SORTING_CRATE_RESTOCK
+    crate.vy = 0
+    crate.up = false
+    this.platforms = this.platforms.filter((deck) => deck !== p)
+    if (this.riding === p) this.riding = null
+  }
+
+  /**
+   * The Gear's parcel came to rest: on the next ship's sorting bay it opens,
+   * and the Golden Gear inside drops out where it stood.
+   */
+  private deliverParcel(fruit: Springfruit) {
+    const parcel = this.gearParcel
+    if (!parcel || this.parcelDelivered) return
+    const { bay } = parcel
+    if (
+      Math.abs(fruit.y - bay.row * TILE) > 1 ||
+      fruit.x < bay.from * TILE ||
+      fruit.x > (bay.to + 1) * TILE
+    )
+      return
+    this.parcelDelivered = true
+    this.fruits = this.fruits.filter((candidate) => candidate !== fruit)
+    this.gear = {
+      x: fruit.x,
+      y: fruit.y - 8,
+      taken: this.gears.has(this.stage.code),
+    }
+    this.score += 200
+    playPlumberCue(this.sound, 'parcelStamp')
+  }
+
+  /**
    * Parade Street's floats: a convoy of decks that each start where the
    * course places them. The autopilot and attract demo, which never wait
    * aboard a moving deck, hop a fixed line of floats down the whole street.
@@ -4281,7 +4479,9 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateWaterspout()
     const fleet = this.wildwaterActive ? this.wildwater?.fleet : undefined
     if (fleet && this.fleetTick >= 0) this.fleetTick++
+    this.updateSortingCrates()
     for (const p of this.platforms) {
+      if (p.sorting) continue
       const ox = p.x
       const oy = p.y
       if (p.kind === 'spout') this.moveSpoutDeck(p)
@@ -6208,7 +6408,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (hero.vy < 0) return
     for (const fruit of this.fruits) {
-      if (fruit.state !== 'resting' || fruit.lantern) continue
+      if (fruit.state !== 'resting' || fruit.lantern || fruit.parcel) continue
       if (Math.abs(hero.x - fruit.x) > 11) continue
       const top = fruit.y - 10
       if (prevBottom > top + 1 || hero.y + TALL < top) continue
@@ -7606,6 +7806,7 @@ export class PlumberRun implements ArcadeGameInstance {
           fruit.state = 'resting'
           fruit.squash = 8
           this.sound.play('pop')
+          if (fruit.parcel) this.deliverParcel(fruit)
           continue
         }
       } else if (this.fruitWall(fruit.x, ny - 14)) {
@@ -8342,6 +8543,8 @@ export class PlumberRun implements ArcadeGameInstance {
       this.platforms.push(...this.snappedCars)
       this.snappedCars = []
     }
+    for (const p of this.sortingCrates)
+      if (p.sorting!.up && p.sorting!.state !== 'gone') this.stowSortingCrate(p)
     if (this.clockStopped) {
       if (this.riding?.kind === 'frozen') {
         this.riding = null
@@ -11572,6 +11775,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       p.kind === 'lantern' ||
       p.kind === 'cargo' ||
+      p.kind === 'crate' ||
       p.kind === 'pier' ||
       p.kind === 'spout' ||
       p.kind === 'ghost' ||
@@ -13438,6 +13642,7 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.customLevel && !this.endless && !this.highContrast
         ? (strongman?.base ??
             windfallBackdropArt(this.stage.code) ??
+            ropewayBackdropArt(this.stage.code) ??
             lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
             bluebellInteriorArt(this.stage.code) ??
@@ -13624,6 +13829,27 @@ export class PlumberRun implements ArcadeGameInstance {
         }
       }
     }
+    const ropewayPlates = painted ? ropewayArt(this.stage.code) : null
+    if (ropewayPlates) {
+      // Painted rooms and booth only: walls, ledges, doors and deck stay authored.
+      const plate = stagePlate(ropewayPlates.interior)
+      if (plate)
+        for (const slot of ropewayRoomBackdrops()) {
+          const { sx, sy, sw, sh } = coverCrop(
+            plate.naturalWidth || plate.width,
+            plate.naturalHeight || plate.height,
+            slot.w,
+            slot.h,
+          )
+          if (sw > 0 && sh > 0)
+            g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+        }
+      const booth = keyedSprite(ropewayPlates.station)
+      if (booth) {
+        const { x, y, w, h } = ropewayStationBooth(booth.height / booth.width)
+        g.drawImage(booth.canvas, x, y, w, h)
+      }
+    }
     const turn = this.greenhouseTurn
     const spin = this.wildwater?.spin
     if (turn && spin) {
@@ -13634,6 +13860,7 @@ export class PlumberRun implements ArcadeGameInstance {
       g.rotate(-turn.dir * (turn.ticks / GREENHOUSE_TURN_TICKS) * (Math.PI / 2))
       g.translate(-cx, -cy)
     }
+    this.renderSortingYard(g)
     this.renderTiles(g)
     this.renderLamplightGantries(g)
     this.renderRootcellar(g)
@@ -15138,6 +15365,241 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   /**
+   * Airship Sorting Yard scenery behind the tiles: each ship's envelope and
+   * its cords, the open hull under the crate deck (ribs and a keel, no
+   * planking, so the drop shows through), the crane's lattice tower and jib,
+   * and the sorting chute's guide rails. Code-drawn until the original art
+   * for the yard is delivered.
+   */
+  private renderSortingYard(g: CanvasRenderingContext2D) {
+    const yard = this.sortingYard
+    if (!yard) return
+    const left = this.camera - TILE * 4
+    const right = this.camera + W + TILE * 4
+    for (const ship of yard.ships) {
+      const x0 = ship.from * TILE
+      const x1 = (ship.to + 1) * TILE
+      if (x1 < left || x0 > right) continue
+      const deck = ship.deck * TILE
+      const keel = deck + TILE * 4
+      const mid = (x0 + x1) / 2
+      const top = deck - TILE * 13
+      const belly = deck - TILE * 8
+      g.strokeStyle = 'rgba(60, 46, 38, 0.7)'
+      g.lineWidth = 1
+      g.beginPath()
+      for (let k = 1; k < 6; k++) {
+        const x = x0 + ((x1 - x0) * k) / 6
+        g.moveTo(x, belly - 4)
+        g.lineTo(x, deck)
+      }
+      g.stroke()
+      g.fillStyle = '#b85c3c'
+      g.beginPath()
+      g.ellipse(
+        mid,
+        (top + belly) / 2,
+        (x1 - x0) / 2,
+        (belly - top) / 2,
+        0,
+        0,
+        Math.PI * 2,
+      )
+      g.fill()
+      g.fillStyle = '#e8c27a'
+      for (let k = 1; k < 4; k++) {
+        const x = x0 + ((x1 - x0) * k) / 4
+        g.fillRect(x - 3, top + 6, 6, belly - top - 12)
+      }
+      this.text(
+        g,
+        ship.name,
+        x0 + (x1 - x0) * 0.3,
+        (top + belly) / 2 + 4,
+        12,
+        '#3c2a20',
+      )
+      g.strokeStyle = 'rgba(70, 48, 34, 0.75)'
+      g.lineWidth = 3
+      g.beginPath()
+      g.moveTo(x0 + TILE, deck + TILE)
+      g.lineTo(x0 + TILE * 4, keel)
+      g.lineTo(x1 - TILE * 4, keel)
+      g.lineTo(x1 - TILE, deck + TILE)
+      g.stroke()
+      g.lineWidth = 2
+      g.beginPath()
+      for (let x = x0 + TILE * 3; x < x1 - TILE * 3; x += TILE * 3) {
+        g.moveTo(x, deck + 2)
+        g.quadraticCurveTo(x - 6, deck + TILE * 2.5, x, keel)
+      }
+      g.stroke()
+      this.text(g, ship.name, x0 + TILE * 6, keel - 4, 9, '#f4d9a0')
+    }
+    const crane = yard.crane
+    const towerX = (crane.col + 0.5) * TILE
+    const hook = this.platforms.find((deck) => deck.trapeze)
+    if (hook && towerX > left - TILE * 12 && towerX < right + TILE * 12) {
+      const cab = crane.row * TILE
+      const jib = hook.baseY - TILE
+      g.strokeStyle = '#6b4a2e'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(towerX - 10, cab)
+      g.lineTo(towerX - 10, jib)
+      g.moveTo(towerX + 10, cab)
+      g.lineTo(towerX + 10, jib)
+      for (let y = cab; y > jib + 12; y -= 24) {
+        g.moveTo(towerX - 10, y)
+        g.lineTo(towerX + 10, y - 12)
+        g.lineTo(towerX - 10, y - 24)
+      }
+      g.moveTo(towerX - TILE * 4, jib)
+      g.lineTo(hook.baseX + 6, jib)
+      g.moveTo(towerX - TILE * 4, jib + 8)
+      g.lineTo(hook.baseX + 6, jib + 8)
+      for (let x = towerX - TILE * 4; x < hook.baseX; x += 16) {
+        g.moveTo(x, jib + 8)
+        g.lineTo(x + 8, jib)
+        g.lineTo(x + 16, jib + 8)
+      }
+      g.stroke()
+      g.fillStyle = '#4a3a30'
+      g.fillRect(towerX - TILE * 5, jib - 2, TILE * 1.5, 16)
+      g.fillStyle = '#d4943f'
+      g.fillRect(towerX - 14, cab - TILE * 2.5, 28, TILE * 1.5)
+      g.fillStyle = '#9fd8e8'
+      g.fillRect(towerX - 9, cab - TILE * 2.2, 18, 8)
+      g.fillStyle = '#3c3430'
+      g.fillRect(hook.baseX - 4, jib - 2, 8, 12)
+    }
+    const chute = yard.chute
+    const c0 = chute.from * TILE
+    const c1 = (chute.to + 1) * TILE
+    if (c1 > left && c0 < right) {
+      g.strokeStyle = 'rgba(96, 78, 60, 0.55)'
+      g.lineWidth = 3
+      g.beginPath()
+      for (const lift of [0, TILE * 3]) {
+        g.moveTo(c0, chute.top * TILE + lift)
+        g.lineTo(c1, chute.bottom * TILE + lift - TILE * 3)
+      }
+      g.stroke()
+      this.text(
+        g,
+        'SORTING CHUTE',
+        (c0 + c1) / 2,
+        chute.top * TILE + 12,
+        10,
+        '#ffd98a',
+      )
+    }
+  }
+
+  /** Ship two's sorting bay: a striped, stencilled deck where parcels land. */
+  private renderSortingBay(g: CanvasRenderingContext2D) {
+    const parcel = this.gearParcel
+    if (!parcel) return
+    const { bay } = parcel
+    const x0 = bay.from * TILE
+    const x1 = (bay.to + 1) * TILE
+    if (x1 < this.camera - TILE || x0 > this.camera + W + TILE) return
+    const y = bay.row * TILE
+    for (let x = x0; x < x1; x += 8) {
+      g.fillStyle = (x / 8) % 2 ? '#f2c14e' : '#2f2a26'
+      g.fillRect(x, y, 8, 3)
+    }
+    if (!this.parcelDelivered)
+      this.text(g, 'SORTING BAY', (x0 + x1) / 2, y + 12, 8, '#ffe8b0')
+  }
+
+  /**
+   * A deck crate: a slatted crate two tiles wide. It shudders while it
+   * creaks under her, and one falling upward trails rising streaks.
+   */
+  private renderSortingCrate(g: CanvasRenderingContext2D, p: Platform) {
+    const crate = p.sorting
+    if (!crate || crate.state === 'gone') return
+    const shake =
+      crate.state === 'creak' ? (Math.floor(this.tick / 2) % 2 ? 1 : -1) : 0
+    const x = p.x + shake
+    for (let k = 0; k < 2; k++)
+      if (
+        !drawSprite(
+          g,
+          PLUMBER_ART.prop('wooden-crate'),
+          x + (k + 0.5) * TILE,
+          p.y + TILE,
+          TILE,
+        )
+      ) {
+        g.fillStyle = '#a8743c'
+        g.fillRect(x + k * TILE, p.y, TILE, TILE)
+        g.fillStyle = '#6e4724'
+        g.fillRect(x + k * TILE, p.y + 7, TILE, 2)
+        g.fillRect(x + k * TILE, p.y, 2, TILE)
+      }
+    g.fillStyle = crate.state === 'creak' ? '#ff9a6a' : '#f6d9a0'
+    g.fillRect(x, p.y, p.w, 2)
+    if (crate.state === 'creak') {
+      g.fillStyle = '#ffd98a'
+      g.fillRect(x, p.y - 4, (p.w * crate.timer) / SORTING_CRATE_REST, 2)
+    }
+    if (crate.up && crate.state === 'fall') {
+      g.fillStyle = 'rgba(141, 238, 255, 0.7)'
+      for (let k = 0; k < 3; k++)
+        g.fillRect(
+          x + 4 + k * 11,
+          p.y + TILE + 2 + ((this.tick + k * 5) % 12),
+          2,
+          8,
+        )
+    }
+  }
+
+  /**
+   * The sorting crane's hook: twin cables from the jib tip to a hook block
+   * over a crate pallet she rides. It glows as it reaches either end.
+   */
+  private renderCraneHook(g: CanvasRenderingContext2D, p: Platform) {
+    const swing = p.trapeze!
+    const nearEnd =
+      Math.abs((this.tick % (swing.period / 2)) - swing.period / 4) <= 8
+    const blockY = p.y - 12
+    const centre = p.x + p.w / 2
+    g.strokeStyle = nearEnd ? '#ffe498' : '#3c3430'
+    g.lineWidth = 2
+    g.beginPath()
+    g.moveTo(p.baseX - 2, p.baseY)
+    g.lineTo(centre - 2, blockY)
+    g.moveTo(p.baseX + 2, p.baseY)
+    g.lineTo(centre + 2, blockY)
+    g.moveTo(centre, blockY + 4)
+    g.lineTo(p.x + 2, p.y)
+    g.moveTo(centre, blockY + 4)
+    g.lineTo(p.x + p.w - 2, p.y)
+    g.stroke()
+    g.fillStyle = '#d4943f'
+    g.fillRect(centre - 5, blockY - 4, 10, 8)
+    g.fillStyle = '#6b4a2e'
+    g.fillRect(p.x, p.y, p.w, 5)
+    g.fillStyle = nearEnd ? '#fff0a3' : '#e7ae62'
+    g.fillRect(p.x, p.y, p.w, 2)
+  }
+
+  /** The Gear's parcel: a crate stamped with a golden cog and tied with string. */
+  private drawGearParcel(g: CanvasRenderingContext2D, x: number, y: number) {
+    if (!drawSprite(g, PLUMBER_ART.prop('wooden-crate'), x, y, 18)) {
+      g.fillStyle = '#b07a3e'
+      g.fillRect(x - 9, y - 18, 18, 18)
+    }
+    g.fillStyle = '#d8c79a'
+    g.fillRect(x - 1, y - 18, 2, 18)
+    g.fillRect(x - 9, y - 10, 18, 2)
+    this.drawCog(g, x, y - 9, 4, this.tick / 60, false)
+  }
+
+  /**
    * A cable car: a painted cabin hung from a pulley on its haul rope. She
    * rides on its flat roof, so the roof is the deck. Canvas-drawn until the
    * original Ropeway Home art is delivered.
@@ -15159,6 +15621,17 @@ export class PlumberRun implements ArcadeGameInstance {
     ] as const) {
       g.fillStyle = '#5b4636'
       g.fillRect(x + half - 6, y - rope - 6, 12, 8)
+    }
+    const carArt =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? ropewayArt(this.stage.code)?.car
+        : null
+    const car = carArt ? keyedSprite(carArt) : null
+    if (car) {
+      // The painted roof plate is the standing line; pulley meets the cable.
+      const { x, y, w, h } = ropewayCarSprite(p, car.height / car.width)
+      g.drawImage(car.canvas, x, y, w, h)
+      return
     }
     const cx = p.x + half
     g.fillStyle = '#c9a35f'
@@ -15208,6 +15681,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const t = this.tick
     this.renderOrchardTrack(g)
     this.renderSkipRopes(g)
+    this.renderSortingBay(g)
     if (this.clockWheel) {
       const wheel = this.clockWheel
       const x = (wheel.col + 0.5) * TILE
@@ -15276,6 +15750,14 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (p.kind === 'cable') {
         this.renderCableCar(g, p)
+        continue
+      }
+      if (p.kind === 'crate') {
+        this.renderSortingCrate(g, p)
+        continue
+      }
+      if (p.trapeze && this.sortingYard) {
+        this.renderCraneHook(g, p)
         continue
       }
       if (p.trapeze) {
@@ -17260,6 +17742,10 @@ export class PlumberRun implements ArcadeGameInstance {
       else crate(thrown.x, thrown.y)
     for (const fruit of this.fruits) {
       if (fruit.state === 'held' && this.mode !== 'play') continue
+      if (fruit.parcel) {
+        this.drawGearParcel(g, fruit.x, fruit.y)
+        continue
+      }
       if (fruit.lantern) {
         const left = this.lanternBurnLeft(fruit)
         if (

@@ -117,6 +117,7 @@
     "test:civitai-ids": "tsx utils/scripts/verifyCivitaiIds.test.ts",
     "test:zuzu-reconcile": "tsx utils/scripts/verifyZuzuReconcile.test.ts",
     "test:game-appearances": "tsx utils/scripts/verifyGameAppearances.test.ts",
+    "test:game-cast-backfill": "tsx utils/scripts/verifyGameCastBackfill.test.ts",
     "test:art-random-batch": "tsx utils/scripts/verifyArtRandomBatch.test.ts",
     "backfill:lora-categories": "prisma generate && tsx utils/scripts/backfillLoraCategories.ts",
     "test:zimage-workflow": "tsx utils/scripts/verifyZImageWorkflow.test.ts",

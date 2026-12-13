@@ -14,6 +14,28 @@ import {
   type GameAppearanceRecord,
 } from '@/utils/gameAppearanceCards'
 
+export type AddToGameOutcome = 'queued' | 'already-queued' | 'already-in-game'
+
+export type AddToGameTodo = {
+  id: number
+  title: string
+  status: string
+}
+
+export type AddToGameResult = {
+  outcome: AddToGameOutcome
+  appearance: GameAppearanceRecord
+  todo: AddToGameTodo | null
+}
+
+export type AddToGameRequest = {
+  entityType: GameAppearanceEntityType
+  entityId: number
+  gameKey: string
+  role: string
+  note?: string
+}
+
 export type {
   GameAppearanceCard,
   GameAppearanceRecord,
@@ -81,9 +103,40 @@ export const useGameAppearanceStore = defineStore('gameAppearanceStore', () => {
     return request
   }
 
+  async function addToGame(
+    request: AddToGameRequest,
+  ): Promise<{ success: boolean; message: string; data?: AddToGameResult }> {
+    const result = await performFetch<AddToGameResult>(
+      '/api/game-appearances/add-to-game',
+      { method: 'POST', body: JSON.stringify(request) },
+    )
+    if (!result.success || !result.data) {
+      return {
+        success: false,
+        message: result.message || 'Could not add it to the game.',
+      }
+    }
+    const appearance = result.data.appearance
+    const key = entityKey(request.entityType, request.entityId)
+    const current = byEntity.value[key] ?? []
+    byEntity.value = {
+      ...byEntity.value,
+      [key]: [
+        ...current.filter((record) => record.id !== appearance.id),
+        appearance,
+      ],
+    }
+    return {
+      success: true,
+      message: result.message || 'Queued.',
+      data: result.data,
+    }
+  }
+
   return {
     byEntity,
     loading,
+    addToGame,
     appearancesFor,
     cardsFor,
     isLoaded,

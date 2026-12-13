@@ -10390,7 +10390,8 @@ export class PlumberRun implements ArcadeGameInstance {
         if (boss.timer <= 0) {
           boss.state = 'tell'
           boss.timer = 72
-          this.calliopePipes = 0
+          this.calliopePipes = 1
+          this.sound.play('blip')
         }
         break
       case 'tell': {

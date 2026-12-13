@@ -1,0 +1,47 @@
+// Resource-to-game links (World explorer phase 1, Silas 2026-12-12: "There
+// should be a link to all games the character is in").
+//
+// One row says a resource (Character, Reward, Dream, Facet, Scenario or
+// Monster, named by entityType + entityId like EntityArtImage) appears in a
+// Play game (gameKey from utils/gameRegistry.ts) in a role. Game code stays
+// the runtime source of each cast; gameEntityKey records the id the game
+// itself uses for that cast member so a drift check can compare the two.
+//
+// projectId and todoId are plain columns, not relations, so Project and Todo
+// stay untouched: the game's Project row also resolves through the registry's
+// conductorSlug, and todoId is filled by the later add-to-game flow.
+
+enum GameAppearanceStatus {
+  PLANNED
+  WIRED
+  CANON
+}
+
+enum GameAppearanceSource {
+  BACKFILL
+  CARD
+  DAILY_DREAM
+}
+
+model GameAppearance {
+  id            Int                  @id @default(autoincrement())
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @default(now()) @updatedAt
+  entityType    String               @db.VarChar(32)
+  entityId      Int
+  gameKey       String               @db.VarChar(96)
+  role          String               @db.VarChar(64)
+  gameEntityKey String?              @db.VarChar(128)
+  status        GameAppearanceStatus @default(PLANNED)
+  source        GameAppearanceSource @default(CARD)
+  note          String?              @db.VarChar(512)
+  projectId     Int?
+  todoId        Int?
+  userId        Int?
+
+  @@unique([entityType, entityId, gameKey, role])
+  @@index([gameKey, role])
+  @@index([entityType, entityId])
+  @@index([projectId])
+  @@index([todoId])
+}

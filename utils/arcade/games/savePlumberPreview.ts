@@ -475,6 +475,12 @@ type Platform = {
   dy: number
   /** A Ropeway Home cable car's run between its lower and upper stations. */
   cable?: CableCarRun
+  finaleOrbit?: {
+    started: number
+    radiusX: number
+    radiusY: number
+    period: number
+  }
 }
 
 /** A cable car's run, in pixels: it shuttles between two docks. */
@@ -1410,6 +1416,11 @@ export class PlumberRun implements ArcadeGameInstance {
   private pipeRooms: PipeRoom[] = []
   private mazeRooms: StageDef['mazeRooms']
   private beatPlatforms: StageDef['beatPlatforms']
+  private musicBoxPausedTicks = 0
+
+  get beatClock(): number {
+    return this.tick - this.musicBoxPausedTicks
+  }
   private clockWheel: StageDef['clockWheel']
   /** Counted warnings, followed by the fourth-chime swing. */
   duchessChimes = 0
@@ -2581,6 +2592,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
     this.beatPlatforms = def.beatPlatforms
+    this.musicBoxPausedTicks = 0
     this.mirrorHall = this.autopilot ? undefined : def.mirrorHall
     this.mirrorCracked = false
     this.mirrorTurns = 0
@@ -4026,6 +4038,12 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private updatePlatforms() {
     const t = this.tick
+    const musicBoxPaused =
+      this.wildwaterActive &&
+      this.wildwater?.musicBox &&
+      Math.abs(this.hero.vx) < 0.05 &&
+      (this.ground || Math.abs(this.hero.vy) < 0.05)
+    if (musicBoxPaused) this.musicBoxPausedTicks++
     this.rollParade()
     if (this.raftRides.length > 1) this.raftRide = this.nextRaftRide()
     this.updateWaterspout()
@@ -4071,7 +4089,8 @@ export class PlumberRun implements ArcadeGameInstance {
       (zone) =>
         this.hero.x / TILE >= zone.from && this.hero.x / TILE <= zone.to,
     )
-    if (beat && t % beat.period === 0) this.sound.play('blip')
+    if (beat && !musicBoxPaused && this.beatClock % beat.period === 0)
+      this.sound.play('blip')
     if (this.waterspout)
       this.platforms = this.platforms.filter((p) => p.y < 1e8)
     if (fleet && this.fleetTick >= 0) this.updateGhostFleet(fleet)
@@ -9837,6 +9856,34 @@ export class PlumberRun implements ArcadeGameInstance {
     this.sound.play('extra')
   }
 
+  private releaseDuchessWheel(boss: Boss) {
+    if (this.platforms.some((deck) => deck.finaleOrbit)) return
+    const orbit = { started: this.tick, radiusX: 80, radiusY: 32, period: 180 }
+    const left = ((this.stage.gate ?? 0) + 3) * TILE
+    const right = (this.stage.cols - 2) * TILE
+    const center = Math.max(left + 112, Math.min(right - 112, boss.home))
+    for (let index = 0; index < 4; index++) {
+      const deck: Platform = {
+        kind: 'gondola',
+        x: 0,
+        y: 0,
+        w: 2 * TILE,
+        baseX: center,
+        baseY: boss.floor - 40,
+        sign: index,
+        dx: 0,
+        dy: 0,
+        finaleOrbit: orbit,
+      }
+      const at = this.platformAt(deck, this.tick)
+      deck.x = at.x
+      deck.y = at.y
+      this.platforms.push(deck)
+    }
+    this.taunt('The wheel is loose! Ride above the fourth chime!')
+    this.sound.play('warn')
+  }
+
   private updateBoss(prevBottom: number) {
     const boss = this.boss!
     if (this.bossLine && --this.bossLine.timer <= 0) this.bossLine = null
@@ -10276,6 +10323,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (this.bosunArena && (!crate || boss.state !== 'recover')) return
     if (this.pressureCastle && boss.hp === 1 && this.pressureRelief < 3) return
     boss.hp--
+    if (this.duchessArena && boss.hp === 1) this.releaseDuchessWheel(boss)
     this.taunt(
       boss.hp > 1
         ? boss.taunts.hit[0]
@@ -10894,6 +10942,15 @@ export class PlumberRun implements ArcadeGameInstance {
         y: run.fromY + (run.toY - run.fromY) * f,
       }
     }
+    if (p.finaleOrbit) {
+      const orbit = p.finaleOrbit
+      const angle =
+        Math.PI * 2 * ((t - orbit.started) / orbit.period + p.sign / 4)
+      return {
+        x: p.baseX + Math.sin(angle) * orbit.radiusX - p.w / 2,
+        y: p.baseY + Math.cos(angle) * orbit.radiusY,
+      }
+    }
     if (p.kind === 'gondola' && this.clockWheel) {
       const wheel = this.clockWheel
       const angle = Math.PI * 2 * (t / wheel.period + p.sign / wheel.count)
@@ -10908,7 +10965,8 @@ export class PlumberRun implements ArcadeGameInstance {
         (zone) => col >= zone.from && col <= zone.to,
       )
       if (beat) {
-        const step = Math.floor(t / beat.period) % 8
+        const step =
+          Math.floor((t - this.musicBoxPausedTicks) / beat.period) % 8
         const height = [0, 1, 2, 3, 4, 3, 2, 1][step]!
         return { x: p.baseX, y: p.baseY + height * TILE }
       }
@@ -14290,7 +14348,7 @@ export class PlumberRun implements ArcadeGameInstance {
       )
       g.stroke()
       for (const deck of this.platforms) {
-        if (deck.kind !== 'gondola') continue
+        if (deck.kind !== 'gondola' || deck.finaleOrbit) continue
         g.beginPath()
         g.moveTo(x, y)
         g.lineTo(deck.x + deck.w / 2, deck.y)
@@ -14300,6 +14358,31 @@ export class PlumberRun implements ArcadeGameInstance {
       g.beginPath()
       g.arc(x, y, 10, 0, Math.PI * 2)
       g.fill()
+    }
+    const finale = this.platforms.find((deck) => deck.finaleOrbit)
+    if (finale?.finaleOrbit) {
+      const orbit = finale.finaleOrbit
+      g.strokeStyle = '#e8a95b'
+      g.lineWidth = 3
+      g.beginPath()
+      g.ellipse(
+        finale.baseX,
+        finale.baseY,
+        orbit.radiusX,
+        orbit.radiusY,
+        0,
+        0,
+        Math.PI * 2,
+      )
+      g.stroke()
+      for (const deck of this.platforms) {
+        if (!deck.finaleOrbit) continue
+        g.beginPath()
+        g.moveTo(finale.baseX, finale.baseY)
+        g.lineTo(deck.x + deck.w / 2, deck.y)
+        g.stroke()
+      }
+      this.text(g, 'FREE WHEEL', finale.baseX, finale.baseY - 4, 10, '#ffd883')
     }
     for (const p of this.platforms) {
       if (p.kind === 'cable') {
@@ -14436,10 +14519,14 @@ export class PlumberRun implements ArcadeGameInstance {
             p.baseX / TILE + 1 >= zone.from && p.baseX / TILE + 1 <= zone.to,
         )
         if (beat) {
-          const left = beat.period - (this.tick % beat.period)
+          const left = beat.period - (this.beatClock % beat.period)
           this.text(
             g,
-            beat.period === 24 ? 'DOUBLE TIME' : 'ON THE BEAT',
+            this.wildwaterActive && this.wildwater?.musicBox
+              ? 'MUSIC BOX · MOVE'
+              : beat.period === 24
+                ? 'DOUBLE TIME'
+                : 'ON THE BEAT',
             p.x + p.w / 2,
             p.y - 23,
             9,
@@ -16691,7 +16778,9 @@ export class PlumberRun implements ArcadeGameInstance {
           ? 'FOURTH CHIME · SWING'
           : boss.hp === 2
             ? 'REWIND ON THREE'
-            : 'WATCH THE CHIMES',
+            : boss.hp === 1
+              ? 'FREE WHEEL · RIDE HIGH'
+              : 'WATCH THE CHIMES',
         boss.x,
         boss.y - 96,
         10,

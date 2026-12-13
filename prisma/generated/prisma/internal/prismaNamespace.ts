@@ -436,6 +436,7 @@ export const ModelName = {
   RewardFacet: 'RewardFacet',
   Fundraiser: 'Fundraiser',
   FundraiserReport: 'FundraiserReport',
+  GameAppearance: 'GameAppearance',
   MandarinAudioAsset: 'MandarinAudioAsset',
   MandarinCatalogOverride: 'MandarinCatalogOverride',
   MandarinCatalogChange: 'MandarinCatalogChange',
@@ -595,7 +596,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "dailyDreamArtSet" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "dailyDreamArtSet" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3170,6 +3171,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FundraiserReportCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FundraiserReportCountAggregateOutputType> | number
+        }
+      }
+    }
+    GameAppearance: {
+      payload: Prisma.$GameAppearancePayload<ExtArgs>
+      fields: Prisma.GameAppearanceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GameAppearanceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GameAppearancePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GameAppearanceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GameAppearancePayload>
+        }
+        findFirst: {
+          args: Prisma.GameAppearanceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GameAppearancePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GameAppearanceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GameAppearancePayload>
+        }
+        findMany: {
+          args: Prisma.GameAppearanceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GameAppearancePayload>[]
+        }
+        create: {
+          args: Prisma.GameAppearanceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GameAppearancePayload>
+        }
+        createMany: {
+          args: Prisma.GameAppearanceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.GameAppearanceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GameAppearancePayload>
+        }
+        update: {
+          args: Prisma.GameAppearanceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GameAppearancePayload>
+        }
+        deleteMany: {
+          args: Prisma.GameAppearanceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GameAppearanceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.GameAppearanceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GameAppearancePayload>
+        }
+        aggregate: {
+          args: Prisma.GameAppearanceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGameAppearance>
+        }
+        groupBy: {
+          args: Prisma.GameAppearanceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GameAppearanceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GameAppearanceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GameAppearanceCountAggregateOutputType> | number
         }
       }
     }
@@ -13361,6 +13428,26 @@ export const FundraiserReportScalarFieldEnum = {
 export type FundraiserReportScalarFieldEnum = (typeof FundraiserReportScalarFieldEnum)[keyof typeof FundraiserReportScalarFieldEnum]
 
 
+export const GameAppearanceScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  gameKey: 'gameKey',
+  role: 'role',
+  gameEntityKey: 'gameEntityKey',
+  status: 'status',
+  source: 'source',
+  note: 'note',
+  projectId: 'projectId',
+  todoId: 'todoId',
+  userId: 'userId'
+} as const
+
+export type GameAppearanceScalarFieldEnum = (typeof GameAppearanceScalarFieldEnum)[keyof typeof GameAppearanceScalarFieldEnum]
+
+
 export const MandarinAudioAssetScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -16556,6 +16643,17 @@ export const FundraiserReportOrderByRelevanceFieldEnum = {
 export type FundraiserReportOrderByRelevanceFieldEnum = (typeof FundraiserReportOrderByRelevanceFieldEnum)[keyof typeof FundraiserReportOrderByRelevanceFieldEnum]
 
 
+export const GameAppearanceOrderByRelevanceFieldEnum = {
+  entityType: 'entityType',
+  gameKey: 'gameKey',
+  role: 'role',
+  gameEntityKey: 'gameEntityKey',
+  note: 'note'
+} as const
+
+export type GameAppearanceOrderByRelevanceFieldEnum = (typeof GameAppearanceOrderByRelevanceFieldEnum)[keyof typeof GameAppearanceOrderByRelevanceFieldEnum]
+
+
 export const MandarinAudioAssetOrderByRelevanceFieldEnum = {
   id: 'id',
   cardKey: 'cardKey',
@@ -18205,6 +18303,20 @@ export type EnumFacetTaxonomyFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'GameAppearanceStatus'
+ */
+export type EnumGameAppearanceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GameAppearanceStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'GameAppearanceSource'
+ */
+export type EnumGameAppearanceSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GameAppearanceSource'>
+    
+
+
+/**
  * Reference to a field of type 'Bytes'
  */
 export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
@@ -18911,6 +19023,7 @@ export type GlobalOmitConfig = {
   rewardFacet?: Prisma.RewardFacetOmit
   fundraiser?: Prisma.FundraiserOmit
   fundraiserReport?: Prisma.FundraiserReportOmit
+  gameAppearance?: Prisma.GameAppearanceOmit
   mandarinAudioAsset?: Prisma.MandarinAudioAssetOmit
   mandarinCatalogOverride?: Prisma.MandarinCatalogOverrideOmit
   mandarinCatalogChange?: Prisma.MandarinCatalogChangeOmit

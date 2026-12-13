@@ -81,6 +81,8 @@
         -->
         <EntityArtManager entity-type="facet" :entity="selectedFacet" />
 
+        <kr-appears-in entity-type="facet" :entity-id="selectedFacet.id" />
+
         <div class="space-y-3">
           <p v-if="selectedFacet.description" class="kr-prose leading-relaxed">
             {{ selectedFacet.description }}

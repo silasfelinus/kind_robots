@@ -19,6 +19,18 @@ export const ZUZU_PROJECTS = [
   },
   { slug: 'zuzu-showdown', label: 'Showdown', route: '/play/zuzu-showdown' },
   { slug: 'kr-arcade', label: 'Ghost Trail', route: '/play/arcade' },
+  { slug: 'zuzu-pinball', label: 'Pinball', route: '/play/zuzu-pinball' },
+  {
+    slug: 'emperor-of-dust',
+    label: 'Emperor of Dust',
+    route: '/play/emperor-of-dust',
+  },
+  {
+    slug: 'comet-city-academy',
+    label: 'Prom of Doom',
+    route: '/play/comet-city-academy',
+  },
+  { slug: 'superfamous', label: 'Superfamous', route: '/play/superfamous' },
 ] as const
 
 export type ZuzuProjectSlug = (typeof ZUZU_PROJECTS)[number]['slug']

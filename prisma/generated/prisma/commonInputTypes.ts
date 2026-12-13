@@ -297,21 +297,55 @@ export type EnumFacetTaxonomyWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumFacetTaxonomyFilter<$PrismaModel>
 }
 
-export type BytesNullableFilter<$PrismaModel = never> = {
-  equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel> | null
-  in?: runtime.Bytes[] | null
-  notIn?: runtime.Bytes[] | null
-  not?: Prisma.NestedBytesNullableFilter<$PrismaModel> | runtime.Bytes | null
+export type EnumGameAppearanceStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.GameAppearanceStatus | Prisma.EnumGameAppearanceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.GameAppearanceStatus[]
+  notIn?: $Enums.GameAppearanceStatus[]
+  not?: Prisma.NestedEnumGameAppearanceStatusFilter<$PrismaModel> | $Enums.GameAppearanceStatus
 }
 
-export type BytesNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel> | null
-  in?: runtime.Bytes[] | null
-  notIn?: runtime.Bytes[] | null
-  not?: Prisma.NestedBytesNullableWithAggregatesFilter<$PrismaModel> | runtime.Bytes | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedBytesNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedBytesNullableFilter<$PrismaModel>
+export type EnumGameAppearanceSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.GameAppearanceSource | Prisma.EnumGameAppearanceSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.GameAppearanceSource[]
+  notIn?: $Enums.GameAppearanceSource[]
+  not?: Prisma.NestedEnumGameAppearanceSourceFilter<$PrismaModel> | $Enums.GameAppearanceSource
+}
+
+export type EnumGameAppearanceStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GameAppearanceStatus | Prisma.EnumGameAppearanceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.GameAppearanceStatus[]
+  notIn?: $Enums.GameAppearanceStatus[]
+  not?: Prisma.NestedEnumGameAppearanceStatusWithAggregatesFilter<$PrismaModel> | $Enums.GameAppearanceStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGameAppearanceStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGameAppearanceStatusFilter<$PrismaModel>
+}
+
+export type EnumGameAppearanceSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GameAppearanceSource | Prisma.EnumGameAppearanceSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.GameAppearanceSource[]
+  notIn?: $Enums.GameAppearanceSource[]
+  not?: Prisma.NestedEnumGameAppearanceSourceWithAggregatesFilter<$PrismaModel> | $Enums.GameAppearanceSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGameAppearanceSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGameAppearanceSourceFilter<$PrismaModel>
+}
+
+export type BytesFilter<$PrismaModel = never> = {
+  equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel>
+  in?: runtime.Bytes[]
+  notIn?: runtime.Bytes[]
+  not?: Prisma.NestedBytesFilter<$PrismaModel> | runtime.Bytes
+}
+
+export type BytesWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel>
+  in?: runtime.Bytes[]
+  notIn?: runtime.Bytes[]
+  not?: Prisma.NestedBytesWithAggregatesFilter<$PrismaModel> | runtime.Bytes
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBytesFilter<$PrismaModel>
+  _max?: Prisma.NestedBytesFilter<$PrismaModel>
 }
 
 export type EnumModelBuildStatusFilter<$PrismaModel = never> = {
@@ -1979,21 +2013,55 @@ export type NestedEnumFacetTaxonomyWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumFacetTaxonomyFilter<$PrismaModel>
 }
 
-export type NestedBytesNullableFilter<$PrismaModel = never> = {
-  equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel> | null
-  in?: runtime.Bytes[] | null
-  notIn?: runtime.Bytes[] | null
-  not?: Prisma.NestedBytesNullableFilter<$PrismaModel> | runtime.Bytes | null
+export type NestedEnumGameAppearanceStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.GameAppearanceStatus | Prisma.EnumGameAppearanceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.GameAppearanceStatus[]
+  notIn?: $Enums.GameAppearanceStatus[]
+  not?: Prisma.NestedEnumGameAppearanceStatusFilter<$PrismaModel> | $Enums.GameAppearanceStatus
 }
 
-export type NestedBytesNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel> | null
-  in?: runtime.Bytes[] | null
-  notIn?: runtime.Bytes[] | null
-  not?: Prisma.NestedBytesNullableWithAggregatesFilter<$PrismaModel> | runtime.Bytes | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedBytesNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedBytesNullableFilter<$PrismaModel>
+export type NestedEnumGameAppearanceSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.GameAppearanceSource | Prisma.EnumGameAppearanceSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.GameAppearanceSource[]
+  notIn?: $Enums.GameAppearanceSource[]
+  not?: Prisma.NestedEnumGameAppearanceSourceFilter<$PrismaModel> | $Enums.GameAppearanceSource
+}
+
+export type NestedEnumGameAppearanceStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GameAppearanceStatus | Prisma.EnumGameAppearanceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.GameAppearanceStatus[]
+  notIn?: $Enums.GameAppearanceStatus[]
+  not?: Prisma.NestedEnumGameAppearanceStatusWithAggregatesFilter<$PrismaModel> | $Enums.GameAppearanceStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGameAppearanceStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGameAppearanceStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumGameAppearanceSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GameAppearanceSource | Prisma.EnumGameAppearanceSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.GameAppearanceSource[]
+  notIn?: $Enums.GameAppearanceSource[]
+  not?: Prisma.NestedEnumGameAppearanceSourceWithAggregatesFilter<$PrismaModel> | $Enums.GameAppearanceSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGameAppearanceSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGameAppearanceSourceFilter<$PrismaModel>
+}
+
+export type NestedBytesFilter<$PrismaModel = never> = {
+  equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel>
+  in?: runtime.Bytes[]
+  notIn?: runtime.Bytes[]
+  not?: Prisma.NestedBytesFilter<$PrismaModel> | runtime.Bytes
+}
+
+export type NestedBytesWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: runtime.Bytes | Prisma.BytesFieldRefInput<$PrismaModel>
+  in?: runtime.Bytes[]
+  notIn?: runtime.Bytes[]
+  not?: Prisma.NestedBytesWithAggregatesFilter<$PrismaModel> | runtime.Bytes
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBytesFilter<$PrismaModel>
+  _max?: Prisma.NestedBytesFilter<$PrismaModel>
 }
 
 export type NestedEnumModelBuildStatusFilter<$PrismaModel = never> = {

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-full flex-col" data-testid="daily-dream-studio">
+  <div class="flex h-full min-h-0 flex-col" data-testid="daily-dream-studio">
     <header-page-bar>
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <span class="hidden shrink-0 font-serif font-bold sm:inline">
@@ -99,7 +99,7 @@
 
     <div
       v-else
-      class="flex-1 rounded-2xl border border-base-300 bg-base-100 p-3 sm:p-5"
+      class="kr-scroll max-h-full min-h-0 flex-1 rounded-2xl border border-base-300 bg-base-100 p-3 sm:p-5"
     >
       <daily-digest-browser v-if="view === 'creations'" />
       <template v-else-if="canCreate">
@@ -146,16 +146,26 @@
             :remaining="remainingReferences"
             label="Shared resources"
           />
-          <div class="flex flex-wrap gap-2" aria-label="Add output resources">
+          <div
+            class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-2"
+            aria-label="Add output resources"
+          >
             <button
               v-for="kind in resourceKinds"
               :key="kind"
               type="button"
-              class="btn btn-outline btn-sm"
+              class="relative h-24 overflow-hidden rounded-lg border border-base-300 text-neutral-content disabled:opacity-50"
               :disabled="outputs.length >= DAILY_DREAM_MAX_OUTPUTS || busy"
               @click="addOutput(kind)"
             >
-              + {{ kind }}
+              <dream-studio-output-card-art
+                :kind="kind"
+                :fallback="heroFailed ? undefined : heroArt"
+              />
+              <span
+                class="absolute inset-x-0 bottom-0 p-2 text-center text-sm font-bold"
+                >+ {{ kind }}</span
+              >
             </button>
           </div>
           <div
@@ -273,50 +283,6 @@
             />
             Mature request
           </label>
-          <div
-            class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-base-300 p-3"
-          >
-            <span class="text-sm">
-              {{
-                pitchCount
-                  ? outputs.length * pitchCount + ' text pitches'
-                  : 'Direct creation'
-              }}
-              · {{ outputs.length }} resources ·
-              {{ DAILY_DREAM_MAX_TOTAL_REFERENCES - remainingReferences }}/{{
-                DAILY_DREAM_MAX_TOTAL_REFERENCES
-              }}
-              references
-            </span>
-            <div class="flex flex-wrap gap-2">
-              <button
-                type="button"
-                class="btn btn-ghost"
-                :disabled="busy"
-                @click="newDraft"
-              >
-                New draft
-              </button>
-              <button
-                type="button"
-                class="btn btn-primary"
-                :disabled="busy || !outputs.length"
-                @click="saveDraft"
-              >
-                {{ busy ? 'Saving…' : 'Save draft' }}
-              </button>
-            </div>
-          </div>
-          <p
-            role="status"
-            class="text-sm"
-            :class="requestError ? 'text-error' : 'text-base-content/70'"
-          >
-            {{
-              requestMessage ||
-              'Save a draft now; generation scheduling is not yet connected.'
-            }}
-          </p>
         </section>
         <section v-else-if="view === 'upcoming'" class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -491,6 +457,56 @@
           Browse the archive
         </button>
       </section>
+    </div>
+    <div
+      v-if="canCreate && view === 'compose'"
+      class="shrink-0 space-y-1 border-t border-base-300 bg-base-100 p-2"
+      data-testid="dream-studio-compose-actions"
+    >
+      <div
+        class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-base-300 p-3"
+      >
+        <span class="text-sm">
+          {{
+            pitchCount
+              ? outputs.length * pitchCount + ' text pitches'
+              : 'Direct creation'
+          }}
+          · {{ outputs.length }} resources ·
+          {{ DAILY_DREAM_MAX_TOTAL_REFERENCES - remainingReferences }}/{{
+            DAILY_DREAM_MAX_TOTAL_REFERENCES
+          }}
+          references
+        </span>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="btn btn-ghost"
+            :disabled="busy"
+            @click="newDraft"
+          >
+            New draft
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            :disabled="busy || !outputs.length"
+            @click="saveDraft"
+          >
+            {{ busy ? 'Saving…' : 'Save draft' }}
+          </button>
+        </div>
+      </div>
+      <p
+        role="status"
+        class="text-sm"
+        :class="requestError ? 'text-error' : 'text-base-content/70'"
+      >
+        {{
+          requestMessage ||
+          'Save a draft now; generation scheduling is not yet connected.'
+        }}
+      </p>
     </div>
   </div>
 </template>

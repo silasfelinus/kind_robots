@@ -90,6 +90,7 @@ export const ModelName = {
   RewardFacet: 'RewardFacet',
   Fundraiser: 'Fundraiser',
   FundraiserReport: 'FundraiserReport',
+  GameAppearance: 'GameAppearance',
   MandarinAudioAsset: 'MandarinAudioAsset',
   MandarinCatalogOverride: 'MandarinCatalogOverride',
   MandarinCatalogChange: 'MandarinCatalogChange',
@@ -895,6 +896,26 @@ export const FundraiserReportScalarFieldEnum = {
 } as const
 
 export type FundraiserReportScalarFieldEnum = (typeof FundraiserReportScalarFieldEnum)[keyof typeof FundraiserReportScalarFieldEnum]
+
+
+export const GameAppearanceScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  gameKey: 'gameKey',
+  role: 'role',
+  gameEntityKey: 'gameEntityKey',
+  status: 'status',
+  source: 'source',
+  note: 'note',
+  projectId: 'projectId',
+  todoId: 'todoId',
+  userId: 'userId'
+} as const
+
+export type GameAppearanceScalarFieldEnum = (typeof GameAppearanceScalarFieldEnum)[keyof typeof GameAppearanceScalarFieldEnum]
 
 
 export const MandarinAudioAssetScalarFieldEnum = {
@@ -4090,6 +4111,17 @@ export const FundraiserReportOrderByRelevanceFieldEnum = {
 } as const
 
 export type FundraiserReportOrderByRelevanceFieldEnum = (typeof FundraiserReportOrderByRelevanceFieldEnum)[keyof typeof FundraiserReportOrderByRelevanceFieldEnum]
+
+
+export const GameAppearanceOrderByRelevanceFieldEnum = {
+  entityType: 'entityType',
+  gameKey: 'gameKey',
+  role: 'role',
+  gameEntityKey: 'gameEntityKey',
+  note: 'note'
+} as const
+
+export type GameAppearanceOrderByRelevanceFieldEnum = (typeof GameAppearanceOrderByRelevanceFieldEnum)[keyof typeof GameAppearanceOrderByRelevanceFieldEnum]
 
 
 export const MandarinAudioAssetOrderByRelevanceFieldEnum = {

@@ -139,6 +139,7 @@ export type WildwaterDef = {
   reverseLifts?: boolean
   paradeReversal?: boolean
   tentCollapse?: { from: number; to: number; row: number }
+  musicBox?: boolean
   mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
@@ -8685,6 +8686,13 @@ export const CALLIOPE_KEEP: StageDef = {
   code: '4-f',
   name: 'Calliope Keep',
   beatPlatforms: CALLIOPE_BEATS,
+  wildwater: {
+    name: 'Music Box',
+    tap: { col: 14, row: 21 },
+    pearl: { col: 32, row: 21 },
+    steps: [],
+    musicBox: true,
+  },
   rows: Array.from({ length: 24 }, (_, row) =>
     Array.from({ length: 206 }, (_, col) => {
       const pit = CALLIOPE_PITS.find((start) => col >= start && col < start + 5)
@@ -8924,6 +8932,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   WINDFALL_RIDGE.code,
   LAMPLIGHT_RAPIDS.code,
   STRONGMAN_ALLEY.code,
+  CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
 ]
 

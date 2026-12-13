@@ -110,7 +110,7 @@
               <p class="text-sm opacity-70">
                 {{
                   editing
-                    ? 'Saved draft · revision ' + editing.revision
+                    ? (editing.status === 'DRAFT' ? 'Saved draft' : 'Queued edit') + ' · revision ' + editing.revision
                     : 'New draft · not scheduled'
                 }}
               </p>
@@ -155,7 +155,7 @@
               :key="kind"
               type="button"
               class="relative h-24 overflow-hidden rounded-lg border border-base-300 text-neutral-content disabled:opacity-50"
-              :disabled="outputs.length >= DAILY_DREAM_MAX_OUTPUTS || busy"
+              :disabled="outputs.length >= DAILY_DREAM_MAX_OUTPUTS || busy || queuedEdit"
               @click="addOutput(kind)"
             >
               <dream-studio-output-card-art
@@ -193,7 +193,7 @@
                     type="button"
                     class="btn btn-circle btn-xs btn-neutral"
                     :aria-label="'Remove ' + output.kind"
-                    :disabled="outputs.length <= 1 || busy"
+                    :disabled="outputs.length <= 1 || busy || queuedEdit"
                     @click="removeOutput(output.key)"
                   >
                     ×
@@ -252,6 +252,7 @@
               <span class="text-sm font-bold">Pitches per output</span>
               <select
                 v-model.number="pitchCount"
+                :disabled="queuedEdit || busy"
                 class="select select-bordered w-full"
               >
                 <option :value="0">Direct creation</option>
@@ -350,7 +351,7 @@
             </p>
             <div class="mt-2 flex flex-wrap gap-2">
               <button
-                v-if="queueControls(draft).edit"
+                v-if="queueControls(draft).edit || dailyDreamCanEditQueued(draft)"
                 type="button"
                 class="btn btn-primary btn-xs"
                 :disabled="busy"
@@ -358,6 +359,9 @@
               >
                 Edit
               </button>
+              <button v-if="draft.status === 'DRAFT'" type="button" class="btn btn-primary btn-xs" :disabled="busy" @click="submitSavedDraft(draft)">Submit draft</button>
+              <button v-if="queueNeighbor(draft, 'earlier')" type="button" class="btn btn-outline btn-xs" :disabled="busy" @click="reorderRequest(draft, 'earlier')">Move earlier</button>
+              <button v-if="queueNeighbor(draft, 'later')" type="button" class="btn btn-outline btn-xs" :disabled="busy" @click="reorderRequest(draft, 'later')">Move later</button>
               <button
                 v-if="queueControls(draft).cancel"
                 type="button"
@@ -481,9 +485,12 @@
             type="button"
             class="btn btn-primary"
             :disabled="busy || !outputs.length"
-            @click="saveDraft"
+            @click="saveDraft(false)"
           >
-            {{ busy ? 'Saving…' : 'Save draft' }}
+            {{ busy ? 'Saving…' : queuedEdit ? 'Save queue changes' : 'Save draft' }}
+          </button>
+          <button v-if="!queuedEdit" type="button" class="btn btn-secondary" :disabled="busy || !outputs.length" @click="saveDraft(true)">
+            Save and submit
           </button>
         </div>
       </div>
@@ -494,7 +501,7 @@
       >
         {{
           requestMessage ||
-          'Save a draft now; generation scheduling is not yet connected.'
+          'Save for later, or submit to the selected text engine. Unavailable engines wait without paid fallback.'
         }}
       </p>
     </div>
@@ -522,6 +529,7 @@ import {
 } from '@/utils/dailyDreamRequest'
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
 import { dailyDreamQueueControls } from '@/utils/dailyDreamQueueUi'
+import { dailyDreamCanEditQueued, dailyDreamQueueNeighbor } from '@/utils/dailyDreamQueueEdit'
 
 type View =
   | 'welcome'
@@ -587,6 +595,7 @@ const visibility = ref('private')
 const mature = ref(false)
 const drafts = ref<DailyDreamDraft[]>([])
 const editing = ref<DailyDreamDraft | null>(null)
+const queuedEdit = computed(() => !!editing.value && editing.value.status !== 'DRAFT')
 const nextBefore = ref<number | null>(null)
 const busy = ref(false)
 const requestMessage = ref('')
@@ -635,7 +644,7 @@ function effectiveFacetSummary(output: DailyDreamOutputInput): string {
 }
 
 function addOutput(kind: DailyDreamOutputKind): void {
-  if (outputs.value.length >= DAILY_DREAM_MAX_OUTPUTS) return
+  if (queuedEdit.value || outputs.value.length >= DAILY_DREAM_MAX_OUTPUTS) return
   let key: string
   do {
     key = 'output-' + ++nextId
@@ -643,7 +652,7 @@ function addOutput(kind: DailyDreamOutputKind): void {
   outputs.value.push({ key, kind, direction: '', facetIds: [] })
 }
 function removeOutput(key: string): void {
-  if (outputs.value.length > 1) {
+  if (!queuedEdit.value && outputs.value.length > 1) {
     outputs.value = outputs.value.filter((output) => output.key !== key)
   }
 }
@@ -669,6 +678,7 @@ function newDraft() {
   view.value = 'compose'
 }
 function openDraft(draft: DailyDreamDraft) {
+  if (draft.status !== 'DRAFT' && !dailyDreamCanEditQueued(draft)) return
   if (
     draft.userId !== userStore.userId ||
     (draft.isMature && !userStore.showMature)
@@ -685,7 +695,7 @@ function openDraft(draft: DailyDreamDraft) {
   sharedDirection.value = draft.input.sharedDirection
   sharedFacetIds.value = [...draft.input.sharedFacetIds]
   sharedReferences.value = [...(draft.input.sharedReferences ?? [])]
-  provider.value = draft.input.provider
+  provider.value = draft.provider ?? draft.input.provider
   pitchCount.value = draft.input.pitchCount
   visibility.value = draft.isPublic ? 'public' : 'private'
   mature.value = draft.isMature
@@ -696,7 +706,7 @@ function failure(error: unknown) {
   requestMessage.value =
     error instanceof Error ? error.message : 'Request failed.'
 }
-async function saveDraft() {
+async function saveDraft(submit = false) {
   if (busy.value || !canCreate.value || !outputs.value.length) return
   const epoch = accountEpoch
   busy.value = true
@@ -724,11 +734,26 @@ async function saveDraft() {
     if (epoch !== accountEpoch || result.userId !== userStore.userId) return
     if (result.isMature && !userStore.showMature) return
     editing.value = result
-    requestMessage.value = 'Draft saved. No generation has been scheduled.'
+    if (submit && result.status === 'DRAFT') {
+      const submitted = await requests.submit(result)
+      if (epoch !== accountEpoch || submitted.userId !== userStore.userId ||
+          (submitted.isMature && !userStore.showMature)) return
+      resetDraft()
+      view.value = 'upcoming'
+      requestMessage.value = 'Request submitted.'
+    } else {
+      requestMessage.value = result.status === 'DRAFT'
+        ? 'Draft saved. No generation has been scheduled.'
+        : 'Queued request updated.'
+      if (result.status !== 'DRAFT') { resetDraft(); view.value = 'upcoming' }
+    }
   } catch (error) {
     if (epoch === accountEpoch) failure(error)
   } finally {
-    if (epoch === accountEpoch) busy.value = false
+    if (epoch === accountEpoch) {
+      busy.value = false
+      if (view.value === 'upcoming') void loadDrafts()
+    }
   }
 }
 async function loadDrafts(before?: number) {
@@ -828,6 +853,28 @@ async function rerouteRequest(draft: DailyDreamDraft) {
     () => requests.reroute(draft, next),
     'Text engine changed.',
   )
+}
+function queueNeighbor(draft: DailyDreamDraft, direction: 'earlier' | 'later') {
+  return dailyDreamQueueNeighbor(draft, drafts.value, direction)
+}
+async function reorderRequest(draft: DailyDreamDraft, direction: 'earlier' | 'later') {
+  const other = queueNeighbor(draft, direction)
+  if (!other || busy.value || !canCreate.value || draft.userId !== userStore.userId) return
+  const epoch = accountEpoch
+  busy.value = true
+  requestError.value = false
+  requestMessage.value = ''
+  try {
+    await requests.swap(draft, other)
+    if (epoch !== accountEpoch) return
+    busy.value = false
+    await loadDrafts()
+  } catch (error) { if (epoch === accountEpoch) failure(error) }
+  finally { if (epoch === accountEpoch) busy.value = false }
+}
+async function submitSavedDraft(draft: DailyDreamDraft) {
+  if (draft.status !== 'DRAFT') return
+  await mutateRequest(draft, () => requests.submit(draft), 'Request submitted. Refresh for the schedule.')
 }
 async function cancelDraft(draft: DailyDreamDraft) {
   if (busy.value || !canCreate.value) return

@@ -16,6 +16,8 @@ import {
   submitDailyDreamRequest,
 } from '~/server/utils/dailyDreamRequestState'
 import { isDailyDreamProvider } from '~/utils/dailyDreamQueue'
+import { editQueuedDailyDream, swapDailyDreamQueue } from '~/server/utils/dailyDreamQueueEdit'
+import { parseDailyDreamSwap } from '~/utils/dailyDreamQueueEdit'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -37,6 +39,8 @@ export default defineEventHandler(async (event) => {
       !Number.isSafeInteger(revision) ||
       revision < 1 ||
       (action !== 'edit' &&
+        action !== 'edit-queued' &&
+        action !== 'swap' &&
         action !== 'cancel' &&
         action !== 'submit' &&
         action !== 'reroute' &&
@@ -48,6 +52,14 @@ export default defineEventHandler(async (event) => {
         statusCode: 400,
         message: 'Invalid draft action or revision.',
       })
+    }
+    if (action === 'swap') {
+      let swap
+      try { swap = parseDailyDreamSwap(raw) } catch { throw createError({ statusCode: 400, message: 'Invalid queue swap.' }) }
+      return { success: true, data: await swapDailyDreamQueue(id, revision, swap.otherId, swap.otherRevision, auth), statusCode: 200 }
+    }
+    if (action === 'edit-queued') {
+      return { success: true, data: await editQueuedDailyDream(id, revision, raw, auth), statusCode: 200, message: 'Queued request updated.' }
     }
     if (action === 'reroute') {
       const { provider, ...extra } = raw

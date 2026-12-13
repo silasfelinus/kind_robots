@@ -8,6 +8,7 @@ import {
   COTTONGEAR_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
   MIRROR_HALL_DELIVERY_CANDIDATES,
+  RIGGING_DELIVERY_CANDIDATES,
   ROPEWAY_DELIVERY_CANDIDATES,
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
@@ -76,6 +77,11 @@ import {
   mirrorGalleryBackdrop,
   mirrorHallArt,
   mirrorHallBackdrop,
+  RIGGING_ART,
+  RIGGING_CODE,
+  riggingArt,
+  riggingPoleBackdrop,
+  riggingTentBackdrop,
   ROPEWAY_ART,
   ROPEWAY_CAR_ROOF,
   ROPEWAY_CODE,
@@ -101,6 +107,9 @@ import {
   STRONGMAN_TENT,
   MIRROR_HALL,
   MIRROR_LOOP,
+  BIG_TOP_RIGGING,
+  RIGGING_POLE,
+  RIGGING_TIERS,
   ROPEWAY,
   ROPEWAY_HOME,
   WORLD_FOUR,
@@ -1257,6 +1266,63 @@ assert.equal(mirrorHallArt(STRONGMAN_CODE), null)
   assert.equal(rows[MIRROR_LOOP.top]![MIRROR_LOOP.start + 1], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start], 'B')
   assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start + 1], '.')
+}
+
+// Big Top Rigging (stage 4-rigging): five reviewed keepers, opt-in delivery.
+assert.deepEqual(RIGGING_DELIVERY_CANDIDATES, {
+  riggingBigTopInterior: { path: RIGGING_ART.tent, job: 83661, image: 289485 },
+  riggingTentPoleInterior: {
+    path: RIGGING_ART.pole,
+    job: 83662,
+    image: 289486,
+  },
+  riggingTrapezeBar: { path: RIGGING_ART.trapeze, job: 83663, image: 289487 },
+  riggingTrampolineDrum: { path: RIGGING_ART.drum, job: 83664, image: 289489 },
+  riggingCollapseCanvas: {
+    path: RIGGING_ART.canvas,
+    job: 83665,
+    image: 289490,
+  },
+})
+assert.equal(new Set(Object.values(RIGGING_ART)).size, 5)
+for (const [key, candidate] of Object.entries(RIGGING_DELIVERY_CANDIDATES)) {
+  assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
+  assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
+  assert.equal(
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
+  )
+  // Unloaded art always falls back to the code-drawn rigging.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
+}
+// The trapeze bar's brass rope rings enclose keyed pockets.
+assert.equal(plumberSpritePocketArea(RIGGING_ART.trapeze), 12)
+assert.equal(plumberSpritePocketArea(RIGGING_ART.drum), 0)
+assert.equal(plumberSpritePocketArea(RIGGING_ART.canvas), 1)
+assert.equal(riggingArt(RIGGING_CODE), RIGGING_ART)
+assert.equal(riggingArt(MIRROR_HALL_CODE), null)
+{
+  assert.equal(BIG_TOP_RIGGING.code, RIGGING_CODE)
+  const rows = BIG_TOP_RIGGING.rows
+  // The tent plate spans the five opening tiers above the sawdust floor.
+  const tent = riggingTentBackdrop()
+  assert.equal(tent.x, RIGGING_TIERS[0]!.from * TILE)
+  assert.equal(tent.x + tent.w, (RIGGING_TIERS.at(-1)!.to + 1) * TILE)
+  assert.equal(tent.y + tent.h, RIGGING_TIERS[0]!.floor * TILE)
+  // The pole plate fills exactly the hollow pole's open shaft.
+  const pole = riggingPoleBackdrop()
+  assert.equal(pole.x, (RIGGING_POLE.start + 1) * TILE)
+  assert.equal(
+    pole.x + pole.w,
+    (RIGGING_POLE.start + RIGGING_POLE.width - 1) * TILE,
+  )
+  assert.equal(pole.y, (RIGGING_POLE.top + 1) * TILE)
+  assert.equal(pole.y + pole.h, RIGGING_POLE.floor * TILE)
+  assert.equal(rows[RIGGING_POLE.top]![RIGGING_POLE.start + 1], 'B')
+  assert.equal(rows[RIGGING_POLE.floor - 1]![RIGGING_POLE.start], 'B')
+  assert.equal(rows[RIGGING_POLE.floor - 1]![RIGGING_POLE.start + 1], '.')
+  assert.equal(tent.x + tent.w, RIGGING_POLE.start * TILE)
 }
 
 // Ropeway Home (stage 5-ropeway): four reviewed keepers, opt-in delivery.

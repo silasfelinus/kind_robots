@@ -152,3 +152,28 @@ assert.ok(rollerMoved, 'a live clockwork roller moves before the rewind')
 assert.ok(observedRewind, 'earned phase two rewinds its arena rollers')
 assert.ok(secondSwing, 'the second phase keeps its fourth-chime swing')
 console.log('Tick-Tock Duchess: four counted chimes and phase-two rewind')
+
+// Continue the earned arena attempt into the third phase. The released
+// wheel must be real moving collision decks, not a decorative animation.
+let finaleSeen = false
+for (let i = 0; i < 18000 && arena.mode !== 'over'; i++) {
+  arena.update(pilot.pilotInput())
+  if (arena.boss?.hp === 1 && arena.locked) {
+    finaleSeen = true
+    break
+  }
+}
+assert.ok(finaleSeen, 'ordinary input earns the final phase')
+const finaleDecks = arena.platforms.filter((deck) => deck.finaleOrbit)
+assert.equal(finaleDecks.length, 4)
+const free = finaleDecks[0]!
+const orbit = free.finaleOrbit!
+const lower = arena.platformAt(free, orbit.started)
+const upper = arena.platformAt(free, orbit.started + orbit.period / 2)
+assert.equal(lower.y - upper.y, 2 * orbit.radiusY)
+assert.ok(orbit.period < wheel.period)
+const before = finaleDecks.map((deck) => [deck.x, deck.y])
+for (let i = 0; i < 12; i++) arena.update(emptyInput())
+assert.notDeepEqual(finaleDecks.map((deck) => [deck.x, deck.y]), before)
+assert.equal(arena.platforms.filter((deck) => deck.finaleOrbit).length, 4)
+console.log('Tick-Tock Duchess: earned phase three releases moving wheel decks')

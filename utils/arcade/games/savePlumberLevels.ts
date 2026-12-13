@@ -8792,8 +8792,7 @@ function riggingPoleRow(row: number): string {
       ((offset >= 1 && offset <= 4) || (offset >= 8 && offset <= 11))
     )
       return '='
-    if ((row === 20 || row === 12) && offset >= 4 && offset <= 8)
-      return '='
+    if ((row === 20 || row === 12) && offset >= 4 && offset <= 8) return '='
     if (
       (row === 23 || row === 15 || row === 27) &&
       (offset === 3 || offset === 9)
@@ -8815,27 +8814,29 @@ export const BIG_TOP_RIGGING: StageDef = {
     steps: [],
     tentCollapse: { from: 82, to: 85, row: 9 },
   },
-  rows: Array.from({ length: 36 }, (_, row) =>
-    Array.from({ length: 100 }, (_, col) => {
-      const tier = RIGGING_TIERS.find(
-        (tier) => col >= tier.from && col <= tier.to,
-      )!
-      if (row === tier.floor && col === RIGGING_POLE.entry) return 'D'
-      if (row >= tier.floor) return '#'
-      const wire = RIGGING_HIGH_WIRE
-      if (row === wire.row - 1 && col === wire.gear) return '*'
-      if (row === wire.row && col >= wire.from && col <= wire.to) return '='
-      if (row === tier.floor - 1) {
-        if (col === 2) return '@'
-        if (col === 5) return '5'
-        if (col === 43) return 'K'
-        if (col === 97) return 'G'
-        if (col === tier.spring && tier.to !== 99) return 's'
-        if (col === tier.light && tier.to !== 99) return '1'
-      }
-      if (row === tier.floor - 2 && col % 7 === 0) return 'o'
-      return '.'
-    }).join('') + riggingPoleRow(row),
+  rows: Array.from(
+    { length: 36 },
+    (_, row) =>
+      Array.from({ length: 100 }, (_, col) => {
+        const tier = RIGGING_TIERS.find(
+          (tier) => col >= tier.from && col <= tier.to,
+        )!
+        if (row === tier.floor && col === RIGGING_POLE.entry) return 'D'
+        if (row >= tier.floor) return '#'
+        const wire = RIGGING_HIGH_WIRE
+        if (row === wire.row - 1 && col === wire.gear) return '*'
+        if (row === wire.row && col >= wire.from && col <= wire.to) return '='
+        if (row === tier.floor - 1) {
+          if (col === 2) return '@'
+          if (col === 5) return '5'
+          if (col === 43) return 'K'
+          if (col === 97) return 'G'
+          if (col === tier.spring && tier.to !== 99) return 's'
+          if (col === tier.light && tier.to !== 99) return '1'
+        }
+        if (row === tier.floor - 2 && col % 7 === 0) return 'o'
+        return '.'
+      }).join('') + riggingPoleRow(row),
   ),
 }
 

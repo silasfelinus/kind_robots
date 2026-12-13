@@ -6,6 +6,7 @@ import {
   RIGGING_NODE_ID,
   RIGGING_POLE,
   RIGGING_TIERS,
+  RIGGING_TRAPEZE,
   TILE,
   WILDWATER_COURSE_CODES,
   enclosedPipeRooms,
@@ -190,3 +191,61 @@ assert.ok(jumpTo(summit, wire.gear + 0.5, wire.row))
 assert.ok(summit.gear?.taken, 'the high-wire jump collects the Gear')
 assert.ok(summit.gears.has(def.code))
 assert.equal(summit.deaths, 0)
+
+// The trapeze is a real moving collision platform. A local midpoint
+// encounter uses ordinary jump/steering input to board it and ride a swing.
+{
+  const swing = RIGGING_TRAPEZE
+  const sounds: string[] = []
+  const midpoint = new PlumberRun(
+    { rng: () => 0.5, sound: { play: (cue) => sounds.push(cue) }, demo: false, hiScore: 0 },
+    {
+      customLevel: {
+        ...def,
+        rows: def.rows.map((line, row) => {
+          const clean = line.replace('@', '.')
+          return row === RIGGING_TIERS[2]!.floor - 1
+            ? clean.slice(0, swing.col) + '@' + clean.slice(swing.col + 1)
+            : clean
+        }),
+      },
+    },
+  )
+  for (let i = 0; i < 70; i++) frame(midpoint)
+  const deck = midpoint.platforms.find((p) => p.kind === 'trapeze')!
+  assert.ok(deck)
+  const center = midpoint.platformAt(deck, 0)
+  const right = midpoint.platformAt(deck, swing.period / 4)
+  const left = midpoint.platformAt(deck, (swing.period * 3) / 4)
+  assert.ok(right.x > center.x && center.x > left.x)
+  assert.ok(right.y < center.y)
+  assert.equal(right.y, left.y)
+  assert.deepEqual(midpoint.platformAt(deck, swing.period), center)
+  let boarded = false
+  for (let i = 0; i < 900 && midpoint.mode === 'play'; i++) {
+    const input = emptyInput()
+    const error = deck.x + deck.w / 2 - midpoint.hero.x - midpoint.hero.vx * 4
+    input.held.right = error > 3
+    input.held.left = error < -3
+    if (midpoint.ground) input.pressed.a = true
+    input.held.a = input.pressed.a || midpoint.hero.vy < 0
+    midpoint.update(input)
+    if (midpoint.riding === deck) {
+      boarded = true
+      break
+    }
+  }
+  assert.ok(boarded, 'ordinary input boards the moving trapeze')
+  const aboard = midpoint.hero.x
+  sounds.length = 0
+  let travelled = 0
+  for (let i = 0; i < swing.period / 2; i++) {
+    frame(midpoint)
+    assert.equal(midpoint.riding, deck)
+    travelled = Math.max(travelled, Math.abs(midpoint.hero.x - aboard))
+  }
+  assert.ok(travelled > TILE)
+  assert.ok(sounds.includes('blip'), 'a chime marks the turn')
+  assert.equal(midpoint.deaths, 0)
+}
+console.log('Big Top Rigging: rideable trapeze and endpoint chime')

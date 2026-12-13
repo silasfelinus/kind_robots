@@ -735,10 +735,7 @@ assert.deepEqual(pausedSummary, {
 
 // Combined GPU queue view keeps both lane browsers mounted and art polling live.
 {
-  const manager = readFileSync(
-    'components/art/art-manager.vue',
-    'utf8',
-  )
+  const manager = readFileSync('components/art/art-manager.vue', 'utf8')
   assert.match(manager, /data-testid="combined-queue-view"/)
   assert.match(manager, /grid-rows-2 lg:grid-cols-2 lg:grid-rows-1/)
   assert.match(manager, /queueLane\.value !== 'text'/)

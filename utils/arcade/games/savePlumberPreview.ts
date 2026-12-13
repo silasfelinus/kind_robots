@@ -65,6 +65,12 @@ import {
   bossStillFlipX,
 } from './savePlumberAnimations'
 import { drawHeroine } from './savePlumberHeroineArt'
+import {
+  PLUMBER_GRAVITY_SCALE,
+  PLUMBER_MODS_OFF,
+  plumberModsActive,
+  type PlumberMods,
+} from './savePlumberModifiers'
 import { drawHeroineMotion, isMotionHeroine } from './savePlumberPipMotion'
 import {
   plumberCinematicClip,
@@ -302,6 +308,9 @@ const HONEY_JAR_TALL = 14
 const HONEY_CATCH = 14
 /** Her sprite's height in pixels (before her roster scale). */
 const HERO_SPRITE = 36
+/** Big Head (t-107): the share of her drawn height below the neck, and how much larger the head draws. */
+const BIG_HEAD_NECK = 0.62
+const BIG_HEAD_SCALE = 1.6
 const START_LIVES = 3
 const HEARTS = 3
 const CHANDLER_STOCK = [
@@ -1286,6 +1295,9 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The cabinet's three save slots (Gen-2, conductor save-the-plumber t-011). */
   private file: PlumberFile
   private resume: PlumberSave | null
+  /** Golden Gear modifiers, frozen for this whole game (t-107); off in the demo, autopilot and Maker. */
+  readonly mods: Readonly<PlumberMods>
+  private readonly heroGravity: number
   /** File select: the highlighted slot, and whether Y has armed an erase. */
   slotCursor = 0
   private fileIntent: 'new' | 'continue' | undefined
@@ -1798,6 +1810,11 @@ export class PlumberRun implements ArcadeGameInstance {
     this.slowReading = options.slowReading === true
     this.rng = options.rng
     this.file = readPlumberFile(this.demo ? null : options.resume)
+    this.mods = Object.freeze({
+      ...PLUMBER_MODS_OFF,
+      ...(this.autopilot || this.customLevel ? {} : this.file.mods),
+    })
+    this.heroGravity = PLUMBER_GRAVITY_SCALE[this.mods.gravity]
     this.resume = readPlumberSave(this.file)
     this.slotCursor = this.file.active
     this.heroineSeed = this.resume?.heroine ?? plumberHeroine().seed
@@ -1867,7 +1884,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** What the cabinet keeps: the three-slot file, or null before anything is worth keeping. */
   get save(): PlumberFile | null | undefined {
-    if (this.demo || this.customLevel) return undefined
+    if (this.demo || this.customLevel || this.unranked) return undefined
     const empty = this.file.slots.every((slot) => !slot)
     const hasSouvenirs =
       this.file.album.done.length > 0 ||
@@ -1884,6 +1901,20 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private get slot(): PlumberSlot | null {
     return this.file.slots[this.file.active] ?? null
+  }
+
+  /**
+   * A modified game is unranked sandbox play: it never writes the file and
+   * earns no clears, Gears, records, quests, achievements or board entries.
+   * Frozen with the modifiers, so it holds for the entire attempt.
+   */
+  get unranked(): boolean {
+    return plumberModsActive(this.mods)
+  }
+
+  /** The cabinet offers no high-score entry for an unranked game. */
+  get scoreBoard(): string | null | undefined {
+    return this.unranked ? null : undefined
   }
 
   /** The map's view of this slot's progress. */
@@ -1945,7 +1976,8 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Credit only human campaign play, never the attract pilot or Maker. */
   private recordQuest(metric: string, amount = 1) {
-    if (this.autopilot || this.customLevel || this.endless) return
+    if (this.autopilot || this.customLevel || this.endless || this.unranked)
+      return
     const now = new Date()
     this.file = {
       ...this.file,
@@ -1960,6 +1992,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Write the run into the active slot. */
   private remember(extra: Partial<PlumberSlot> = {}) {
+    if (this.unranked) return
     const slots = this.file.slots.slice()
     slots[this.file.active] = {
       heroine: this.heroineSeed,
@@ -1998,7 +2031,8 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private archiveOutcome(outcome: PlumberRunMemory['outcome']) {
     const slot = this.slot
-    if (!slot || this.demo || this.customLevel || this.endless) return
+    if (!slot || this.demo || this.customLevel || this.endless || this.unranked)
+      return
     this.file = {
       ...this.file,
       album: archivePlumberRun(
@@ -2013,7 +2047,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Keep a new Endless best beside (never inside) the save slots. */
   private rememberEndless() {
-    if (this.distance <= this.endlessBest) return
+    if (this.unranked || this.distance <= this.endlessBest) return
     this.endlessBest = this.distance
     this.file = { ...this.file, endlessBest: this.endlessBest }
   }
@@ -2025,18 +2059,26 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** What this game earned for good: achievement keys and roster parts. */
   get mastered(): string[] {
-    return this.demo || this.customLevel ? [] : this.earnedMastery
+    return this.demo || this.customLevel || this.unranked
+      ? []
+      : this.earnedMastery
   }
 
   /** Keep a mastery id (never in the demo or a Maker course). */
   private master(id: string) {
-    if (this.demo || this.customLevel) return
+    if (this.demo || this.customLevel || this.unranked) return
     if (!this.earnedMastery.includes(id)) this.earnedMastery.push(id)
   }
 
   /** Queue an achievement at its deed (never in the demo or a Maker course). */
   private feat(id: PlumberFeat) {
-    if (this.demo || this.customLevel || this.earnedMastery.includes(id)) return
+    if (
+      this.demo ||
+      this.customLevel ||
+      this.unranked ||
+      this.earnedMastery.includes(id)
+    )
+      return
     this.master(id)
     this.feats.push(id)
   }
@@ -2150,6 +2192,10 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     if (!this.fileIntent && keys.pressed.y && chosen) {
+      if (this.unranked) {
+        this.sound.play('warn')
+        return
+      }
       if (!this.eraseArmed) {
         this.eraseArmed = true
         this.sound.play('blip')
@@ -2528,6 +2574,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const last = this.stageIndex + 1 >= CAMPAIGN.length
     if (this.autopilot)
       return this.beginDemoStage(last ? 0 : this.stageIndex + 1)
+    if (this.unranked) return this.leaveSandboxCourse()
     if (this.cottageRun || this.honeyRun) {
       this.mapNodeId = (
         this.honeyRun ? BEEKEEPERS_COTTAGE : TINKERS_COTTAGE
@@ -2565,6 +2612,18 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     this.enterMap(opened)
+  }
+
+  /** A modified clear leaves no trace: the file's own memory returns on the map node she came from. */
+  private leaveSandboxCourse() {
+    const node = this.mapNodeId
+    const slot = this.slot
+    this.loadSlotMemory(slot)
+    this.score = slot?.score ?? 0
+    this.lives = slot?.lives ?? START_LIVES
+    this.tokens = slot?.tokens ?? 0
+    this.mapNodeId = node
+    this.enterMap()
   }
 
   private beginDemoStage(index: number) {
@@ -4767,7 +4826,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (!keys.held.a && !keys.held.up && hero.vy > 3.4) hero.vy = 3.4
     if (this.moveX(hero, HALF, TALL, hero.vx)) hero.vx = 0
-    hero.vy = Math.max(-9, hero.vy - GRAVITY)
+    hero.vy = Math.max(-9, hero.vy - GRAVITY * this.heroGravity)
     this.ground = false
     const hit = this.moveY(hero, HALF, TALL, hero.vy)
     if (hit) {
@@ -4951,6 +5010,7 @@ export class PlumberRun implements ArcadeGameInstance {
           sailing ? SAIL_FALL : floating ? 4 : 9,
           hero.vy +
             GRAVITY *
+              this.heroGravity *
               (floating || sailing ? FLOAT : 1) *
               (this.bigTopGravity ? BIG_TOP_GRAVITY : 1),
         )
@@ -10564,6 +10624,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private hurt(dir: number) {
     if (this.immune || this.shielded || this.mode !== 'play') return
+    if (this.mods.noDamage) return
     this.stageHits++
     if (this.mounted) {
       const gurgle = this.gurgle!
@@ -11544,6 +11605,19 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   render(g: CanvasRenderingContext2D) {
+    this.renderMode(g)
+    if (this.unranked) this.renderUnranked(g)
+  }
+
+  /** The explicit label on every screen of a modified game. */
+  private renderUnranked(g: CanvasRenderingContext2D) {
+    const y = this.mode === 'title' || this.mode === 'files' ? H - 18 : 27
+    g.fillStyle = 'rgba(122, 28, 52, 0.88)'
+    g.fillRect(4, y, 64, 14)
+    this.text(g, 'UNRANKED', 36, y + 11, 9, '#ffe3ea')
+  }
+
+  private renderMode(g: CanvasRenderingContext2D) {
     switch (this.mode) {
       case 'title':
         return this.renderTitle(g)
@@ -11595,7 +11669,9 @@ export class PlumberRun implements ArcadeGameInstance {
             'GAME OVER',
             this.customLevel
               ? 'Try this course again from the Maker'
-              : `Your file keeps ${this.stage.code} on the world map`,
+              : this.unranked
+                ? 'Unranked sandbox: your file is unchanged'
+                : `Your file keeps ${this.stage.code} on the world map`,
           )
     }
   }
@@ -17380,6 +17456,30 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private drawHeroSprite(
+    g: CanvasRenderingContext2D,
+    x: number,
+    feet: number,
+    special: 'cheer' | 'dazed' | null,
+    zoom = 1,
+  ) {
+    this.drawHeroFigure(g, x, feet, special, zoom)
+    if (!this.mods.bigHead) return
+    // Big Head is drawing only: the head is redrawn larger about her neck,
+    // and her body, hitbox and physics never change.
+    const height = HERO_SPRITE * this.member.scale * zoom
+    const neck = feet - height * BIG_HEAD_NECK
+    g.save()
+    g.translate(x, neck)
+    g.scale(BIG_HEAD_SCALE, BIG_HEAD_SCALE)
+    g.translate(-x, -neck)
+    g.beginPath()
+    g.rect(x - height, neck - height, height * 2, height)
+    g.clip()
+    this.drawHeroFigure(g, x, feet, special, zoom)
+    g.restore()
+  }
+
+  private drawHeroFigure(
     g: CanvasRenderingContext2D,
     x: number,
     feet: number,

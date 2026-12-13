@@ -116,14 +116,16 @@ const realStoreNeighbours = {
   }`,
 }
 
-const entryFor = (realStore, showdown) => `
+const entryFor = (realStore, showdown, plumberModifiers) => `
 import { createApp, h, Suspense } from 'vue'
 ${realStore ? "import { createPinia } from 'pinia'" : ''}
 import ArcadeCabinet from '@/components/arcade/arcade-cabinet.vue'
 ${showdown ? "import ShowdownStage from '@/components/zuzu-showdown/zuzu-showdown-stage.vue'" : ''}
+${plumberModifiers ? "import PlumberModifiers from '@/components/arcade/plumber-modifiers.vue'" : ''}
 import TutorialFlyer from '@/components/navigation/tutorial-flyer.vue'
 const app = createApp({
   render: () => h('main', { id: 'deck' }, [
+    ${plumberModifiers ? "h('section', { id: 'modifiers' }, [h(PlumberModifiers)])," : ''}
     window.__help
       ? h('section', { id: 'help' }, [h(Suspense, null, { default: () => h(TutorialFlyer, { channel: 'arcade', tab: window.__help, inline: true }) })])
       : null,
@@ -206,10 +208,12 @@ const exposed = [
 /**
  * Bundle the fixture once: the page script and the components' compiled styles. `realArcadeStore`
  * uses stores/arcadeStore.ts itself (with Pinia) instead of the in-memory stand-in.
+ * `plumberModifiers` mounts Save the Plumber's modifiers pane above the cabinet (needs the real store).
  */
 export async function bundleCabinetFixture({
   realArcadeStore = false,
   showdown = false,
+  plumberModifiers = false,
 } = {}) {
   const styles = []
   let scopeCounter = 0
@@ -406,7 +410,7 @@ export async function bundleCabinetFixture({
   }
   const bundled = await build({
     stdin: {
-      contents: entryFor(realArcadeStore, showdown),
+      contents: entryFor(realArcadeStore, showdown, plumberModifiers),
       resolveDir: root,
       loader: 'ts',
     },

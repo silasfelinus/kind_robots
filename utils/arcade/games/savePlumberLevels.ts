@@ -461,6 +461,8 @@ export type StageDef = {
     count: number
     period: number
   }
+  /** A pipe entrance which unlocks between beats, not on the beat. */
+  offbeatDoor?: { col: number; row: number; period: number }
   gearPress?: { period: number; open: number }
   /** Fruit presses (3-f Pressroom Keep); see FruitPress. */
   presses?: FruitPress[]
@@ -8765,10 +8767,44 @@ function calliopeBellowsRow(row: number): string {
   }).join('')
 }
 
+export const CALLIOPE_OFFBEAT = {
+  start: CALLIOPE_BELLOWS.start + CALLIOPE_BELLOWS.width,
+  width: 12,
+  top: 12,
+  floor: 21,
+  entry: 110,
+  exit: 235,
+  gear: 240,
+  period: 48,
+}
+
+function calliopeOffbeatRow(row: number): string {
+  const room = CALLIOPE_OFFBEAT
+  return Array.from({ length: room.width }, (_, offset) => {
+    const col = room.start + offset
+    if (row < room.top) return '.'
+    if (
+      row === room.top ||
+      row > room.floor ||
+      offset === 0 ||
+      offset === room.width - 1
+    )
+      return 'B'
+    if (row === room.floor) return col === room.exit ? 'E' : '#'
+    if (row === room.floor - 1 && col === room.gear) return '*'
+    return '.'
+  }).join('')
+}
+
 export const CALLIOPE_KEEP: StageDef = {
   code: '4-f',
   name: 'Calliope Keep',
   beatPlatforms: CALLIOPE_BEATS,
+  offbeatDoor: {
+    col: CALLIOPE_OFFBEAT.entry,
+    row: CALLIOPE_OFFBEAT.floor,
+    period: CALLIOPE_OFFBEAT.period,
+  },
   wildwater: {
     name: 'Music Box',
     tap: { col: 14, row: 21 },
@@ -8787,7 +8823,11 @@ export const CALLIOPE_KEEP: StageDef = {
           if (col === pit + 2 && row === 17) return 'P'
           return '.'
         }
-        if (row === 21 && col === CALLIOPE_BELLOWS.entry) return 'D'
+        if (
+          row === 21 &&
+          (col === CALLIOPE_BELLOWS.entry || col === CALLIOPE_OFFBEAT.entry)
+        )
+          return 'D'
         if (row >= 21) return '#'
         if (row === 20) {
           if (col === 2) return '@'
@@ -8798,7 +8838,9 @@ export const CALLIOPE_KEEP: StageDef = {
         if (row === 18 && col >= 98 && col <= 106) return '='
         if (row === 17 && col === 103) return 'o'
         return '.'
-      }).join('') + calliopeBellowsRow(row),
+      }).join('') +
+      calliopeBellowsRow(row) +
+      calliopeOffbeatRow(row),
   ),
 }
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { studioCompletionDayRange, studioCompletionCard } from '../dailyDreamCompletionFeed'
 import {
   planLocalCreationJobs,
   localCreationTextInput,
@@ -1132,3 +1133,34 @@ assert.ok(
     ),
   ),
 )
+
+const springDay = studioCompletionDayRange('2026-03-08')
+assert.equal(springDay.start.toISOString(), '2026-03-08T08:00:00.000Z')
+assert.equal(springDay.end.toISOString(), '2026-03-09T07:00:00.000Z')
+const fallDay = studioCompletionDayRange('2026-11-01')
+assert.equal(fallDay.start.toISOString(), '2026-11-01T07:00:00.000Z')
+assert.equal(fallDay.end.toISOString(), '2026-11-02T08:00:00.000Z')
+assert.throws(() => studioCompletionDayRange('2026-02-30'))
+const feedParent = { id: 71, userId: 7, isPublic: false, isMature: false }
+const feedOutput = { id: 2, outputKey: 'person', status: 'DELIVERED', kind: 'Character', entityType: 'character', entityId: 123, updatedAt: new Date('2026-12-13T07:59:59Z') }
+const feedEntity = { id: 123, slug: 'dream-studio-71-2', userId: 7, isPublic: false, isMature: false, isActive: true, artImageId: 321, name: 'A glasswalker' }
+const feedImage = { id: 321, userId: 7, isPublic: false, isMature: false, isActive: true, fileType: 'webp' }
+const feedJob = { userId: 7, projectSlug: 'daily-dream-studio', status: 'DONE', artImageId: 321, attemptFingerprint: 'fingerprint',
+  payload: JSON.stringify({ requestKey: 'ddcreate:71:2', save: { isPublic: false, isMature: false }, dreamStudioCreation: { version: 1, requestId: 71, outputId: 2, outputKey: 'person', entityId: 123, entityType: 'character', contextDigest: 'a'.repeat(64) } }) }
+const feedCard = studioCompletionCard(feedParent, feedOutput, feedEntity, feedImage, feedJob, 'fingerprint')
+assert.equal(feedCard?.day, '2026-12-12')
+assert.equal(feedCard?.key, 'output:2')
+assert.equal(feedCard?.artUrl, '/api/art/images/321/file')
+assert.equal(studioCompletionCard(feedParent, { ...feedOutput, status: 'RENDERING' }, feedEntity, feedImage, feedJob, 'fingerprint'), null)
+assert.equal(studioCompletionCard(feedParent, feedOutput, { ...feedEntity, isPublic: true }, feedImage, feedJob, 'fingerprint'), null)
+assert.equal(studioCompletionCard(feedParent, feedOutput, feedEntity, { ...feedImage, isActive: false }, feedJob, 'fingerprint'), null)
+assert.equal(studioCompletionCard(feedParent, feedOutput, feedEntity, feedImage, { ...feedJob, userId: 8 }, 'fingerprint'), null)
+assert.equal(studioCompletionCard(feedParent, feedOutput, { ...feedEntity, artImageId: 222 }, feedImage, feedJob, 'fingerprint'), null)
+const completionFeed = readFileSync('server/utils/dailyDreamCompletionFeed.ts', 'utf8')
+assert.ok(completionFeed.includes('dailyDreamDraftWhere(auth)'))
+assert.ok(completionFeed.includes("status: 'DELIVERED'"))
+assert.ok(!completionFeed.includes('.create('))
+assert.ok(!completionFeed.includes('.update('))
+const completionFeedRoute = readFileSync('server/api/daily-dream-studio/completions.get.ts', 'utf8')
+assert.ok(completionFeedRoute.includes('requireDailyDreamMember(event)'))
+assert.ok(completionFeedRoute.includes('private, no-store'))

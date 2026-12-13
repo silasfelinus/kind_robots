@@ -8870,6 +8870,115 @@ export const RIGGING_POLE = {
   exit: 106,
 } as const
 
+/**
+ * Pacing acts east of the tent pole (conductor save-the-plumber t-054). The
+ * summit no longer holds the goal: she hops onto the pole's roof and crosses
+ * the upper rigging, where each act drops her down a staircase of sandbag
+ * ledges into the sawdust and makes her climb back to the high rigging on
+ * Ballast-sensitive trampolines. Each climb opens with a Ballast Boots shelf
+ * (a bounce-killing heavy step) and a light-power vial, so she switches heavy
+ * to light on every ascent, exactly like the opening tiers. Every tier uses
+ * the opening tiers' proven geometry: 20 columns wide, six rows apart, vial at
+ * +8 and trampoline at +14.
+ */
+export const RIGGING_ACT_START = RIGGING_POLE.start + RIGGING_POLE.width
+export const RIGGING_ACT_LANDING = 8
+export const RIGGING_ACT_STEP = 8
+export const RIGGING_ACT_TIER = 20
+export const RIGGING_ACTS = [
+  { name: 'Lion-cage catwalk', depth: 3, checkpoint: false },
+  { name: 'Sawdust ring', depth: 4, checkpoint: false },
+  { name: 'Costume loft', depth: 3, checkpoint: true },
+  { name: 'Cannon gallery', depth: 4, checkpoint: false },
+  { name: 'Calliope balcony', depth: 3, checkpoint: false },
+  { name: 'Sky-sail mast', depth: 4, checkpoint: true },
+  { name: 'Spotlight rail', depth: 3, checkpoint: false },
+  { name: 'Popcorn scaffold', depth: 4, checkpoint: true },
+  { name: 'Tightrope tower', depth: 3, checkpoint: false },
+  { name: 'Elephant ramp', depth: 3, checkpoint: false },
+  { name: 'Ringmaster crown', depth: 4, checkpoint: false },
+] as const
+/** The high rigging she enters each act from and climbs back up to. */
+export const RIGGING_ACT_FLOOR = RIGGING_TIERS.at(-1)!.floor
+
+export function riggingActWidth(depth: number): number {
+  return RIGGING_ACT_LANDING + depth * (RIGGING_ACT_STEP + RIGGING_ACT_TIER)
+}
+
+/** Absolute standing floors and trampolines for every act, west to east. */
+export const RIGGING_ACT_LAYOUT = (() => {
+  let start = RIGGING_ACT_START
+  return RIGGING_ACTS.map((act, index) => {
+    const steps = Array.from({ length: act.depth }, (_, k) => ({
+      from: start + RIGGING_ACT_LANDING + k * RIGGING_ACT_STEP,
+      floor: RIGGING_ACT_FLOOR + 6 * (k + 1),
+    }))
+    const climbFrom = start + RIGGING_ACT_LANDING + act.depth * RIGGING_ACT_STEP
+    const tiers = Array.from({ length: act.depth }, (_, k) => {
+      const from = climbFrom + k * RIGGING_ACT_TIER
+      return {
+        from,
+        to: from + RIGGING_ACT_TIER - 1,
+        floor: RIGGING_ACT_FLOOR + 6 * (act.depth - k),
+        light: from + 8,
+        spring: from + 14,
+      }
+    })
+    const layout = {
+      ...act,
+      index,
+      start,
+      end: start + riggingActWidth(act.depth) - 1,
+      steps,
+      boots: climbFrom + 4,
+      tiers,
+    }
+    start = layout.end + 1
+    return layout
+  })
+})()
+export const RIGGING_FINALE = {
+  from: RIGGING_ACT_LAYOUT.at(-1)!.end + 1,
+  width: 12,
+  goal: RIGGING_ACT_LAYOUT.at(-1)!.end + 8,
+} as const
+const RIGGING_COLS = RIGGING_FINALE.from + RIGGING_FINALE.width
+
+function riggingActCell(col: number, row: number): string {
+  if (col >= RIGGING_FINALE.from) {
+    if (row >= RIGGING_ACT_FLOOR) return '#'
+    if (row === RIGGING_ACT_FLOOR - 1 && col === RIGGING_FINALE.goal) return 'G'
+    return '.'
+  }
+  const act = RIGGING_ACT_LAYOUT.find((a) => col >= a.start && col <= a.end)!
+  const offset = col - act.start
+  if (offset < RIGGING_ACT_LANDING) {
+    if (row >= RIGGING_ACT_FLOOR) return '#'
+    if (row === RIGGING_ACT_FLOOR - 1 && offset === 3 && act.checkpoint)
+      return 'K'
+    if (row === RIGGING_ACT_FLOOR - 2 && offset % 2 === 1) return 'o'
+    return '.'
+  }
+  const step = act.steps.find(
+    (s) => col >= s.from && col < s.from + RIGGING_ACT_STEP,
+  )
+  if (step) {
+    if (row >= step.floor) return '#'
+    if (row === step.floor - 1 && col === step.from + 4) return 'o'
+    return '.'
+  }
+  const tier = act.tiers.find((t) => col >= t.from && col <= t.to)!
+  if (row >= tier.floor) return '#'
+  if (row === tier.floor - 1) {
+    if (tier === act.tiers[0] && col === act.boots) return '5'
+    if (col === tier.light) return '1'
+    if (col === tier.spring) return 's'
+  }
+  if (row === tier.floor - 3 && (col - tier.from + act.index) % 5 === 0)
+    return 'o'
+  return '.'
+}
+
 function riggingPoleRow(row: number): string {
   const pole = RIGGING_POLE
   return Array.from({ length: pole.width }, (_, offset) => {
@@ -8927,13 +9036,16 @@ export const BIG_TOP_RIGGING: StageDef = {
           if (col === 2) return '@'
           if (col === 5) return '5'
           if (col === 43) return 'K'
-          if (col === 97) return 'G'
           if (col === tier.spring && tier.to !== 99) return 's'
           if (col === tier.light && tier.to !== 99) return '1'
         }
         if (row === tier.floor - 2 && col % 7 === 0) return 'o'
         return '.'
-      }).join('') + riggingPoleRow(row),
+      }).join('') +
+      riggingPoleRow(row) +
+      Array.from({ length: RIGGING_COLS - RIGGING_ACT_START }, (_, offset) =>
+        riggingActCell(RIGGING_ACT_START + offset, row),
+      ).join(''),
   ),
 }
 

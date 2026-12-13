@@ -6,6 +6,8 @@ import {
   setHeader,
 } from 'h3'
 import sharp from 'sharp'
+import { readDreamCardBytes } from '~/server/utils/dreamStudioCardBytes'
+import { getImageStorageRoot } from '~/server/utils/imageStorageRoot'
 import prisma from '~/server/utils/prisma'
 import {
   validateApiKey,
@@ -65,25 +67,38 @@ export default defineEventHandler(async (event) => {
         isMature: true,
         isActive: true,
         imageData: true,
+        imagePath: true,
+        updatedAt: true,
         fileType: true,
       },
     })
     if (
       !image ||
       !dreamStudioCardReceiptMatches(card, job, image) ||
-      !['png', 'jpeg', 'jpg', 'webp'].includes(image.fileType.toLowerCase()) ||
-      !image.imageData ||
-      image.imageData.length > 16000000
+      !['png', 'jpeg', 'jpg', 'webp'].includes(image.fileType.toLowerCase())
     )
       unavailable()
     // Decode and transcode rather than returning arbitrary MIME types.
     // Never follow an imagePath to another origin with worker credentials.
-    const bytes = await sharp(Buffer.from(image.imageData, 'base64'), {
+    const source = await readDreamCardBytes(image, getImageStorageRoot())
+    if (!source) unavailable()
+    const bytes = await sharp(source, {
       limitInputPixels: 16000000,
     })
       .resize({ width: 1024, withoutEnlargement: true })
       .webp({ quality: 82 })
       .toBuffer()
+    // Refuse delivery if the authorized source changed while reading/decoding.
+    const stillAuthorized = await prisma.artImage.count({
+      where: {
+        id: card.imageId,
+        isPublic: false,
+        isMature: false,
+        isActive: true,
+        updatedAt: image.updatedAt,
+      },
+    })
+    if (stillAuthorized !== 1) unavailable()
     setHeader(event, 'Content-Type', 'image/webp')
     return bytes
   } catch (error: unknown) {

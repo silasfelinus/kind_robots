@@ -19,6 +19,30 @@ const WEBP_QUALITY = 82
 // to WebP would silently turn a clip into a still.
 const VIDEO_TYPES = new Set(['mp4', 'webm', 'mov', 'mkv'])
 
+// Songs and voice clips are stored verbatim under their own extension. sharp
+// cannot open them, so before this set existed every audio row threw inside the
+// transcode and its bytes stayed in ArtImage.imageData (1.76 GB of ACE-Step mp3
+// between 2026-12-10 and 2026-12-12, which broke the nightly backup).
+export const AUDIO_TYPES = new Set([
+  'mp3',
+  'wav',
+  'ogg',
+  'oga',
+  'flac',
+  'm4a',
+  'aac',
+])
+
+export function isAudioFileType(
+  storedType: string | null | undefined,
+): boolean {
+  return AUDIO_TYPES.has(
+    String(storedType || '')
+      .trim()
+      .toLowerCase(),
+  )
+}
+
 /*
  * Container types that hold EITHER a still or an animation, so the stored
  * fileType alone cannot decide whether re-encoding is safe.
@@ -75,14 +99,16 @@ export async function resolveOffloadEncoding(
 ): Promise<OffloadEncoding> {
   const normalized = (storedType || 'png').toLowerCase()
   const isVideo = VIDEO_TYPES.has(normalized)
+  const isAudio = AUDIO_TYPES.has(normalized)
   const isAnimated =
     !isVideo &&
+    !isAudio &&
     MULTI_FRAME_TYPES.has(normalized) &&
     (await hasMultipleFrames(original))
 
-  // Anything already carrying motion is stored under its own extension. Only a
-  // genuine still is worth transcoding.
-  if (isVideo || isAnimated) {
+  // Anything already carrying motion or sound is stored under its own
+  // extension. Only a genuine still is worth transcoding.
+  if (isVideo || isAudio || isAnimated) {
     return { extension: normalized, bytes: original, keepVerbatim: true }
   }
 

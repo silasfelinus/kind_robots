@@ -196,11 +196,48 @@ async function declaredJobPath(
    * path on the media share.
    */
   const segments = cleaned.split('/')
-  if (!cleaned || segments.some((part) => !part || part === '.' || part === '..')) {
+  if (
+    !cleaned ||
+    segments.some((part) => !part || part === '.' || part === '..')
+  ) {
     return null
   }
 
   return cleaned
+}
+
+/**
+ * Where a song or voice clip belongs on the media share:
+ * `audio/<year>/<month>/artimage-<id>-<hash>.<ext>`.
+ *
+ * Audio never takes an entity or declared path. Songs are private ArtImages
+ * (save-generated.post.ts forces isPublic false), and the share is also served
+ * read-only by the media origin, so the name must not be guessable from a
+ * title; the content hash makes it so. The `artimage-<id>-` prefix is what the
+ * /images route gates on, so the same private-art rule applies on kindrobots.org.
+ * A folder of its own keeps songs out of the generated/ image landing zone that
+ * the art triage passes walk.
+ */
+export function resolveAudioFilePath(
+  imageId: number,
+  extension: string,
+  contentTag: string,
+  now: Date = new Date(),
+): ResolvedArtFilePath {
+  const year = String(now.getUTCFullYear())
+  const month = String(now.getUTCMonth() + 1).padStart(2, '0')
+  return {
+    relative: path.posix.join(
+      'audio',
+      year,
+      month,
+      `artimage-${imageId}-${contentTag}.${extension}`,
+    ),
+    filed: false,
+    context: 'audio',
+    slug: `artimage-${imageId}`,
+    utility: 'audio',
+  }
 }
 
 export async function resolveArtImageFilePath(
@@ -246,7 +283,8 @@ export async function resolveArtImageFilePath(
       relative: declared,
       filed: true,
       context: parts[0] || 'declared',
-      slug: (parts.length > 1 ? parts[parts.length - 2] : parts[0]) || 'declared',
+      slug:
+        (parts.length > 1 ? parts[parts.length - 2] : parts[0]) || 'declared',
       utility: 'declared',
     }
   }

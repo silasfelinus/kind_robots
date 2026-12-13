@@ -19,8 +19,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To see one of the weak rivets she reports actually get fixed. Thirty years of warning ships taught her that a watcher nobody heeds is just a lamp in the fog.',
     backstory:
       'She kept the Saltgate light for thirty years, until the harbor automated and mailed her a cardboard box and a thank-you card. She took her three brass lenses underground, bolted them to her goggles and began logging the sewers the way she once logged ships. The Undertow found her logbook more accurate than their own maps and hired her on the spot. The catgirls still leave a bowl of milk at the grate where she surfaced with their stolen film roll in her teeth.',
-    look:
-      'An adult woman in her sixties, wiry and weathered, in a dripping hooded teal slicker with brass buttons. Brass goggles carry three swiveling periscope lenses that glint like a tiny lighthouse. Grey braid tucked in the hood, gloved hands, a waterproof logbook on a cord. Calm, appraising squint. Teal, brass and moonlit silver.',
+    look: 'An adult woman in her sixties, wiry and weathered, in a dripping hooded teal slicker with brass buttons. Brass goggles carry three swiveling periscope lenses that glint like a tiny lighthouse. Grey braid tucked in the hood, gloved hands, a waterproof logbook on a cord. Calm, appraising squint. Teal, brass and moonlit silver.',
     scenes: [
       'Crouched on a sweating pipe above a glowing canal, she swivels her three lenses toward a drifting crate and jots the time in her logbook while rats queue politely along the ledge behind her.',
       'Her periscopes have grown into a towering brass stalk of lenses like a lighthouse. From a rusted catwalk she points down the tunnel and a cone of teal light pins a hulking rival, whose battle plans swirl away down the drain.',
@@ -45,8 +44,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'A solo in the frog trooper choir. He has drilled forty troopers to move without a sound, and now he wants, just once, to be very loud on purpose.',
     backstory:
       'He hatched in a decorative fountain outside a bank on Gilt Gate and spent his early years catching tossed coins with his tongue for tourists. When the bank drained the fountain he hopped into the sewers with nothing but his boots and his reflexes, and the Undertow drafted him on sight. He has led more safehouse raids than any trooper alive, and he counts every one that ended without a single splash.',
-    look:
-      'A broad, barrel-bodied adult frog man with a wide grinning frog face, glossy green skin and big gold eyes. Green rubber commando armor, silent webbed rubber boots and a brass tongue-launcher harness with a coiled reel on his back. Stands at attention, chest out. Emerald, lime and teal water reflections.',
+    look: 'A broad, barrel-bodied adult frog man with a wide grinning frog face, glossy green skin and big gold eyes. Green rubber commando armor, silent webbed rubber boots and a brass tongue-launcher harness with a coiled reel on his back. Stands at attention, chest out. Emerald, lime and teal water reflections.',
     scenes: [
       'Sneaking through ankle-deep teal water in a flooded tunnel, he places each webbed boot with exaggerated care, cheeks puffed from holding back a hum, a rival lookout dozing on a crate just ahead.',
       'Mid-leap in a flooded tunnel inside a shimmering bubble shield, he lashes his tongue around the ankles of a rival bruiser stuck in green goo and yanks him off balance in a fan of spray.',
@@ -71,8 +69,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'A perfect delivery record through the whole storm season. His aunt runs contraband and he refuses to carry a single crate of it, so a clean record proves he chose his own current.',
     backstory:
       'He grew up on Madame Tollwick’s smuggling barges, where everyone expected him to ferry crates like the rest of the family. Instead he applied to the Undertow’s drain post and has since carried secrets, ferried frightened people through the storm grates and slid notes under hundreds of doors without peeking once. The charge in his body built up over years of storm runs, and he learned to spend it on anyone who blocks the route.',
-    look:
-      'A long, sleek adult eel man with a smooth teal-grey body, upright torso and a friendly overbite, in a crisp teal courier uniform and peaked cap, copper coils sewn down his spine. He cradles a sealed brass message capsule. Bright eager eyes, mid-glide. Teal, cyan and brass.',
+    look: 'A long, sleek adult eel man with a smooth teal-grey body, upright torso and a friendly overbite, in a crisp teal courier uniform and peaked cap, copper coils sewn down his spine. He cradles a sealed brass message capsule. Bright eager eyes, mid-glide. Teal, cyan and brass.',
     scenes: [
       'Gliding through a luminous flooded sewer with a sealed brass capsule tucked under one arm, he checks his pocket watch, nods to a moth and zips past a rival straggler with a polite little zap.',
       'His capsule crackles with blue current. Coiled huge in a flooded junction, he jolts the weakest rival with a forked arc of lightning that leaps sideways into a startled brawler, without spilling a single letter.',
@@ -96,8 +93,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be truly surprised once. Every gift, punchline and ambush arrives already known, and she would trade a year of foresight for one honest gasp.',
     backstory:
       'She was a lifeguard at the Lower Basin public pool when the great flood swallowed it, and she stayed under too long pulling swimmers out. The Sewer Leviathan carried her up from the reservoir floor, and she surfaced with seaweed hair and tomorrow running behind her eyes. The Drain Oracle hears today and she sees what comes next, so the two of them keep the Undertow’s deep pools together, bickering gently about tense.',
-    look:
-      'A serene adult woman witch with long floating dark-green seaweed hair, pale aquamarine skin and calm pearl-white eyes, in a soaked pearl-grey robe that drifts like kelp. A crystal ball of swirling teal water hovers above her open palms. Barefoot, waist-deep, faint knowing smile. Aquamarine and pearl.',
+    look: 'A serene adult woman witch with long floating dark-green seaweed hair, pale aquamarine skin and calm pearl-white eyes, in a soaked pearl-grey robe that drifts like kelp. A crystal ball of swirling teal water hovers above her open palms. Barefoot, waist-deep, faint knowing smile. Aquamarine and pearl.',
     scenes: [
       'Floating waist-deep in a glowing sewer pool, she watches tomorrow swirl in her crystal ball of water and steps calmly aside a moment before a rival’s ambush splashes into the empty spot.',
       'A dome of shimmering water rises around her like a bubble shield and her crystal ball has grown to the size of a barrel. She towers over the viewer as a rival punch splashes harmlessly off the glowing shell.',
@@ -122,8 +118,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To finish the first complete map of every pipe in Slime City. They are convinced the finished plumbing spells out a sentence, and they need to read it.',
     backstory:
       'They ran a fortune booth on the Wharf Street pier, reading futures in the swirl of a sink drain for two coins a go, and were startled to find they were right about half the time. When one customer’s fortune came true badly enough to flood half a block, the Undertow arrived with a job offer and a command room. Seven years on, they still map by ear, pressed to the city’s veins.',
-    look:
-      'A stooped, bright-eyed adult amphibian person with mottled teal skin, in a long teal coat stuffed with rolled maps, glass diving goggles and two springy brass antennae on their head. Ink-stained webbed fingers hold a tuning fork. Delighted, open-mouthed expression. Teal, brass and glowing map-light.',
+    look: 'A stooped, bright-eyed adult amphibian person with mottled teal skin, in a long teal coat stuffed with rolled maps, glass diving goggles and two springy brass antennae on their head. Ink-stained webbed fingers hold a tuning fork. Delighted, open-mouthed expression. Teal, brass and glowing map-light.',
     scenes: [
       'Crouched over glowing drainage maps in a cramped sewer command room, they trace a route with a webbed finger and grin as a fresh secret gurgles up through the pipe at their elbow.',
       'Crowned with a huge brass ear-trumpet hood, they press one ear to a gushing drainpipe in a cathedral-sized junction as rivers of teal map-light swirl around them, showing three rival brawlers their own next punches.',
@@ -147,8 +142,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'A one-room flat with a real window above street level. He has lived under grates for twenty years, and every secret he sells goes into the deposit jar.',
     backstory:
       'Gus started as a shoeshine at the Crown Market gates, where he learned that people talk freely to anyone kneeling at their feet. He moved under a drain cover to hear more and found that the Undertow pays well, Madame Tollwick’s smugglers pay better, and both pay most for news about each other. He is technically on the Undertow’s books, a fact he mentions to every customer as a selling point.',
-    look:
-      'A greasy, wiry adult rat-eared man with a long twitchy nose, slicked-back hair and a gold tooth in a shifty grin. Oversized tan trench coat with wads of cash poking from every pocket, fingerless gloves, one claw cupped to whisper. He peeks from under a polished sewer grate. Grimy olive, neon green and gold.',
+    look: 'A greasy, wiry adult rat-eared man with a long twitchy nose, slicked-back hair and a gold tooth in a shifty grin. Oversized tan trench coat with wads of cash poking from every pocket, fingerless gloves, one claw cupped to whisper. He peeks from under a polished sewer grate. Grimy olive, neon green and gold.',
     scenes: [
       'Peeking from under his polished sewer grate on a rainy night, he cups a claw to whisper to a passing customer while neon light slices through the bars onto his gold-toothed grin.',
       'Popping up from the grate, he whispers into a hooded smuggler’s ear while across the alley a rival plotter’s crumpled battle plans slip from her grip and scatter into the gutter.',
@@ -173,8 +167,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be warm again, all the way through. They are searching the city for the one stove, bath or bowl of soup hot enough to finally melt the chill.',
     backstory:
       'They were the night clerk at the old ice house under the Long Drain, guarding blocks of commercial ice, until a door jammed and they spent a whole weekend inside the vault. They came out alive, pale-eyed and never warm again, and the steam vents became the only place that felt bearable. When word spread of a cold figure in the vents who never missed, the Undertow sent down a cloak and a crossbow.',
-    look:
-      'A slight, hooded adult person in a frost-dusted midnight-blue cloak with pale glowing ice-white eyes and a faintly blue nose, breath always fogging. Lumpy hot water bottles bulge under the cloak. A spiked brass crossbow with a frosted scope. Deadpan, half-hidden face. Midnight blue, frost white and turquoise.',
+    look: 'A slight, hooded adult person in a frost-dusted midnight-blue cloak with pale glowing ice-white eyes and a faintly blue nose, breath always fogging. Lumpy hot water bottles bulge under the cloak. A spiked brass crossbow with a frosted scope. Deadpan, half-hidden face. Midnight blue, frost white and turquoise.',
     scenes: [
       'Wedged in a steaming sewer vent under turquoise floodlight, they sight down a spiked crossbow and thread a bolt between the armor seams of a rival far below, breath fogging around the scope.',
       'Leaning half out of a frosted vent above a vast pumping station, they fire an icy needle of light from a crossbow rifle twice as long, as freezing fog crusts the pipes and small thugs on the catwalks shiver.',
@@ -198,8 +191,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To play one live show for the people his songs are about, with their blessing. The Drain Oracle calls the songs a waste of tape. He thinks they are the best thing he ever heard.',
     backstory:
       'He repaired the city’s streetlights on the night shift until he noticed the lampposts picked up conversations the way seashells pick up the sea. He began taping the sweetest bits and turning them into darkwave songs, which reached the Dead Air station before he could stop them. The Undertow recruited him for his ears and tolerates the music, though the Drain Oracle keeps sighing about the tape budget.',
-    look:
-      'A lanky adult man with a scraggly beard, hollow sleepy eyes and messy dark hair, in a patched teal jumpsuit with oversized glowing headphones. Long antenna wires trail from his shoulders and coil around his arms, and a battered reel-to-reel recorder hangs at his hip. Shy half smile. Teal, lime and violet.',
+    look: 'A lanky adult man with a scraggly beard, hollow sleepy eyes and messy dark hair, in a patched teal jumpsuit with oversized glowing headphones. Long antenna wires trail from his shoulders and coil around his arms, and a battered reel-to-reel recorder hangs at his hip. Shy half smile. Teal, lime and violet.',
     scenes: [
       'Hunched among hacked radio receivers in a dripping concrete tunnel, he listens through long antenna wires with his eyes closed, mouthing a melody as a whisper from the street above glows faintly along the line.',
       'Atop a streetlight against storm clouds, a satellite-dish backpack twice his height, he strings a glinting web of wires to every gutter as green sound waves drift in and rival gangsters below whisper secrets, unaware.',
@@ -223,8 +215,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To catch the same soggy detective one hundred times. He keeps coming back to find her, she keeps catching him, and she privately fears that if he ever stops she will miss him.',
     backstory:
       'She rigged trapdoors and smoke cues for a Needle Alley puppet theater until a flood washed the whole stage into the culverts. She kept rigging out of habit, and her first ink deadfall caught a nosy private investigator snooping for the Exchange. The Undertow gave her a crew, a budget for brass springs and permission to keep the detective as a recurring guest.',
-    look:
-      'An adult cuttlefish woman with rippling color-shifting skin, big wavy-pupiled eyes and a fringe of short curling tentacles for hair, clinging upside down to a culvert roof. A stagehand’s tool belt full of brass springs, a hinged-plate ink trap tucked under one arm. Impish grin. Cyan, indigo and brass.',
+    look: 'An adult cuttlefish woman with rippling color-shifting skin, big wavy-pupiled eyes and a fringe of short curling tentacles for hair, clinging upside down to a culvert roof. A stagehand’s tool belt full of brass springs, a hinged-plate ink trap tucked under one arm. Impish grin. Cyan, indigo and brass.',
     scenes: [
       'In a submerged corridor her concealed cyan ink-trap of brass springs and a hinged floor plate unfolds under the boots of a suspicious private investigator in a soaked fedora, while her grinning eyes peek from the culvert roof.',
       'Rigged with a towering brass bellows pump, the sprung trap erupts deep-blue ink into a vast flooded hall. The same fedora detective gropes blindly through the cloud as allied Undertow fighters peek out safely from the haze.',
@@ -249,8 +240,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'A grid with no dead wires. She keeps a running list of every dark streetlight in the Undertow, and each one she relights is a neighbor who gets to walk home in the light.',
     backstory:
       'She spliced overhead tram lines for thirty years, until the trams stopped and the company left the cables to rot in the culverts. Ida went down after them with cutters and a headlamp, fixing whatever she could reach for free. The Undertow hired her once it realized half its wiretaps ran through her patches anyway. She puts up with Needlefinger Nell, though she grumbles that Nell’s claws leave pinholes in perfectly good insulation.',
-    look:
-      'A lean, small adult catfish woman with long wire-thin whiskers, a wide flat mouth and sharp amber eyes, in a dripping yellow slicker with a headlamp strapped over her hood. Coils of copper line over one shoulder and wire cutters in hand. Focused, lips pressed tight. Yellow, copper and electric blue.',
+    look: 'A lean, small adult catfish woman with long wire-thin whiskers, a wide flat mouth and sharp amber eyes, in a dripping yellow slicker with a headlamp strapped over her hood. Coils of copper line over one shoulder and wire cutters in hand. Focused, lips pressed tight. Yellow, copper and electric blue.',
     scenes: [
       'Perched on a culvert ledge in canal fog, she snips a frayed dead cable loose and splices a bright fresh copper line into a junction box, sparks hissing into the water below.',
       'Hanging from a rope under a canal bridge, she rewires a tangle of old lines into one humming relay spike glowing electric blue, discarded cable tumbling into the black water.',
@@ -275,8 +265,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'An audience that stays voluntarily. Every interrogation is secretly a lecture, and he dreams of a packed hall that keeps listening after the doors are unlocked.',
     backstory:
       'He taught night-school history in a basement on the Long Drain for twenty years, famous for lectures that ran past midnight. When the school closed, an Undertow recruiter sat in on his last class and missed three meetings trying to leave. They gave him a dripping table, a swinging bulb and a partner: the Interrogation Eel plays bad cop, and he plays the endless one.',
-    look:
-      'A squat, rumpled adult toad man with warty olive skin, heavy-lidded patient eyes and a double chin, in a sodden tan trench coat and crumpled hat. A soggy notebook in one webbed hand, a pencil behind his ear. Mild, endlessly patient expression. Olive, sepia and noir lamplight.',
+    look: 'A squat, rumpled adult toad man with warty olive skin, heavy-lidded patient eyes and a double chin, in a sodden tan trench coat and crumpled hat. A soggy notebook in one webbed hand, a pencil behind his ear. Mild, endlessly patient expression. Olive, sepia and noir lamplight.',
     scenes: [
       'Leaning over a dripping interrogation table under a swinging bulb, he asks a very long question of a sweating suspect bound in sticky snare, pipes hissing in the noir gloom.',
       'With every question he tears another page from a rival’s notebook, the scraps drifting into a puddle as the suspect sweats and glances at a wall clock that has not moved.',
@@ -301,8 +290,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To find whoever locked the very first cell, a century back, and ask why. Until then he keeps every lock turned, out of a sense of duty he cannot explain.',
     backstory:
       'Nobody remembers hiring him, the Warden included. He was simply there when the Undertow first mapped the drowned prison block beneath the Long Drain, shuffling the halls with a ring of giant keys and a lantern that never runs dry. The spies found it easier to put him on the payroll than to argue, and he now holds anyone the Undertow needs held, with fresh blankets.',
-    look:
-      'A colossal, ancient adult crab man with a barnacle-crusted shell, one oversized claw holding a ring of giant iron keys, and a rusted warden’s cap tilted between his eyestalks. A dim green lantern hangs from his smaller claw. Gentle, drooping, sleepy eyes. Rust, barnacle grey and lantern green.',
+    look: 'A colossal, ancient adult crab man with a barnacle-crusted shell, one oversized claw holding a ring of giant iron keys, and a rusted warden’s cap tilted between his eyestalks. A dim green lantern hangs from his smaller claw. Gentle, drooping, sleepy eyes. Rust, barnacle grey and lantern green.',
     scenes: [
       'He shuffles through a drowned prison block deep under the city, ring of giant keys swinging, dim green lantern light rolling across the bars and a folded blanket balanced on his shell.',
       'He slams a barred door on a rival prisoner frozen behind the bars, then hunkers down behind his barnacled shell like a fortress, giving the key one apologetic turn.',
@@ -327,8 +315,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'For her nephew, the Eel Courier, to come home and run the barges. She built the family line to hand it down, and his tidy honesty is both her pride and her heartbreak.',
     backstory:
       'Tollwick inherited three leaky barges and a dynasty of debt, and turned them into the most reliable contraband line in the Undertow. Her toll at the culvert mouth is paid by everyone, the Undertow included, which finds partnering with her cheaper than draining her. Gutterlip Gus sells her the gossip, and she pays him in tiny, deniable amounts.',
-    look:
-      'A tall, elegant adult eel woman with a long sinuous dark-green body, sleek slicked hair and heavy-lidded golden eyes, wrapped in a waterlogged fur coat and three strands of pearls. A ledger in one hand and a taut tripwire looped around one finger. Languid half smile. Black water, emerald neon and pearl.',
+    look: 'A tall, elegant adult eel woman with a long sinuous dark-green body, sleek slicked hair and heavy-lidded golden eyes, wrapped in a waterlogged fur coat and three strands of pearls. A ledger in one hand and a taut tripwire looped around one finger. Languid half smile. Black water, emerald neon and pearl.',
     scenes: [
       'She lounges on a stack of crates at a culvert mouth, a tripwire strung across the tunnel and a ledger open on her lap, green neon glinting on black water and pearls.',
       'With one flick of her tripwire, a rival is swept backward down the culvert on a rush of black water, tumbling away the way it came while she makes a neat note in her ledger.',
@@ -353,8 +340,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To hear how the eleven-year phone feud between the Harrow sisters of Needle Alley ends. She has never met them, cries over them weekly and would fight anyone who hung up on them.',
     backstory:
       'Nell worked the switchboard at the Grand Slime Hotel until the manager caught her listening in on a honeymoon suite and fired her before the call ended. Years of plugging cords had already grown her claws into fine listening spikes, and the Undertow found her knitting in a crawlspace with three lines tapped. Ida Splice installs the lines and Nell taps them, and the two bicker about pinholes like an old married couple, which they are not.',
-    look:
-      'A wiry adult frog woman with speckled lime skin, huge dreamy eyes and fine needle-tipped claws, in a cozy cardigan over teal overalls and big padded headphones. A half-knitted scarf trails from her fingers into a bundle of glowing phone cables. Rapt, eyes-closed expression. Lime, mauve and cable glow.',
+    look: 'A wiry adult frog woman with speckled lime skin, huge dreamy eyes and fine needle-tipped claws, in a cozy cardigan over teal overalls and big padded headphones. A half-knitted scarf trails from her fingers into a bundle of glowing phone cables. Rapt, eyes-closed expression. Lime, mauve and cable glow.',
     scenes: [
       'Tucked in a cramped neon-lit maintenance crawlspace, she presses needle-tipped claws into a bundle of sewer phone cables, eyes closed, as whispers glow along the tangled wires.',
       'She taps three cables at once and snips a rival’s line with a pinch of her claws, the stolen whispers flowing into her headphones as glowing threads that knit themselves into her scarf.',
@@ -378,8 +364,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'A perch nobody will ever find, where she can watch the sunrise and finish a sandwich uninterrupted. Solitude is how she recharges, and the city is very loud.',
     backstory:
       'She spent ten years in the crow’s nest of Captain Ishmaela Barb’s tunnel whaler, spotting pale ripples through a crude brass telescope. When the captain began talking to the white gator more than to the crew, she climbed down, bolted the telescope to a rifle and found the Undertow’s quietest posting. Every winter she still leaves a thermos of soup at the captain’s dock without a note.',
-    look:
-      'A wiry adult otter woman with sleek brown fur, long whiskers and a bored half-lidded gaze, in a waterproof slate-grey hood with magenta goggles pushed up on her brow. A long brass-barreled rifle sighted with a crude brass telescope, thermoses clipped to her belt. Slate, magenta and teal.',
+    look: 'A wiry adult otter woman with sleek brown fur, long whiskers and a bored half-lidded gaze, in a waterproof slate-grey hood with magenta goggles pushed up on her brow. A long brass-barreled rifle sighted with a crude brass telescope, thermoses clipped to her belt. Slate, magenta and teal.',
     scenes: [
       'Lying flat inside a long rusted drainpipe, cheek to her telescope-sighted rifle, a half-eaten sandwich and three empty thermoses by her elbows, she threads a shot through the gap in a distant guard’s riveted helmet.',
       'Alone on a high rusted catwalk against storm clouds, rain beading on a telescope sight twice the length of the barrel, she takes aim while tiny rival scouts search the wrong rooftops below.',
@@ -404,8 +389,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be feared without ever discharging. When he dumps his full charge he shrinks to a sooty little eel, and he dreads the day a suspect sees the real him and laughs.',
     backstory:
       'He was a sideshow act on the Redline boardwalk, billed as the longest eel in the world, which was true for exactly one second after each charge. When the sideshow folded he drifted into the Undertow, where the Drainpipe Interrogator spotted his flair for theater and made him the bad cop. They have been partners for nine years, and he still cannot get a word in during the toad’s questions.',
-    look:
-      'A muscular adult eel man with slick steel-grey skin, a long coiling lower body and glowing blue electric stripes, in a magenta-lined trench coat with giant copper coil shoulder pads and a brass monocle in one eye. Sparks crackle at his fingertips. Exaggerated scowl. Steel grey, electric blue and magenta.',
+    look: 'A muscular adult eel man with slick steel-grey skin, a long coiling lower body and glowing blue electric stripes, in a magenta-lined trench coat with giant copper coil shoulder pads and a brass monocle in one eye. Sparks crackle at his fingertips. Exaggerated scowl. Steel grey, electric blue and magenta.',
     scenes: [
       'Whipping out of a canal, long as a gondola, he coils around a fleeing smuggler’s boots in a crackle of sparks, monocle glinting, the smuggler frozen mid-sprint and his stolen satchel flying.',
       'Coiled atop the roof of a broken bus in a flooded plaza, stripes blazing, he jolts his sputtering prey and arcs lightning into the rivals on either side while onlookers duck behind a barricade.',
@@ -429,8 +413,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To find the quietest place in Slime City and stay there. Silence is the one thing she was never able to buy, and she wants to own a whole minute of it.',
     backstory:
       'She was the fastest auctioneer in Crown Market, able to sell a chapel’s worth of Meat lots in one breath, until her voice gave out mid-sale and she found she liked the hush. She walked out of the Exchange and down into the Undertow, where Sister Sump offered her a padded room beside the microphones. She has listened there for eleven years, and when she finally speaks, the whole block stops.',
-    look:
-      'A still, hooded adult salamander woman with glossy coal-black skin speckled with gold spots, calm black eyes and a long curled tail, in a padded grey hooded robe and enormous headphones. Reels of tape turn beside her. Seated cross-legged, perfectly composed, faint smile. Charcoal, gold and soft monitor glow.',
+    look: 'A still, hooded adult salamander woman with glossy coal-black skin speckled with gold spots, calm black eyes and a long curled tail, in a padded grey hooded robe and enormous headphones. Reels of tape turn beside her. Seated cross-legged, perfectly composed, faint smile. Charcoal, gold and soft monitor glow.',
     scenes: [
       'She sits cross-legged in a padded soundproof room beneath the sewer, enormous headphones on, tape reels turning, dozens of tiny neon monitors reflected in her calm black eyes.',
       'She holds up one claw as her tape reels slow to a stop, and on her monitors the strongest rival freezes mid-stride, held in place by her silence.',
@@ -454,8 +437,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'Ten uninterrupted minutes with the crossword and a hot cup of tea. It is not much to ask, and the city has refused it to her every single day.',
     backstory:
       'She spent eighteen years at the city weather office, writing forecasts nobody read for a bureau nobody funded. When the bureau closed she kept the office umbrella, fitted its ribs with silver needles and offered herself to the Undertow as a forecast that always comes true. No storm in the city keeps better time.',
-    look:
-      'A tall, thin adult woman with a long pale face, flat bored eyes and a severe black bob, in a sleek black trench coat and bowler hat. A brass umbrella-launcher with needle-tipped ribs over one shoulder and a china teacup in her other hand. Utterly unimpressed expression. Black, storm silver and indigo.',
+    look: 'A tall, thin adult woman with a long pale face, flat bored eyes and a severe black bob, in a sleek black trench coat and bowler hat. A brass umbrella-launcher with needle-tipped ribs over one shoulder and a china teacup in her other hand. Utterly unimpressed expression. Black, storm silver and indigo.',
     scenes: [
       'In teal canal light she snaps open her umbrella and a downpour of silver needles rains onto a fleeing thug, punching through his pot-lid shield and pinning his coat-tails to the wet brick floor, her face perfectly bored.',
       'Raising a brass umbrella-launcher that drags its own storm cloud, she pours a cloudburst of glinting needles onto three rival fighters in a rain-soaked square, pinning their hats to the cobbles as bystanders dive under awnings.',
@@ -480,8 +462,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'A walk. Just one, upstairs in the open air, off the leash. He has guarded the same basement door for eight years and has never seen the street he protects.',
     backstory:
       'He was a security dog at Crown Market’s old arcade, where a shoplifter once fooled him with a sausage, and he has never forgiven himself. The Undertow took him in when the arcade closed and chained him to the pipe at their busiest basement checkpoint. He has bitten a hundred boot heels there since, and no sausage has worked twice.',
-    look:
-      'A barrel-chested adult bulldog with a deeply wrinkled brow, droopy jowls and an underbite, brass goggles pushed up on his forehead and a glowing brass lantern collar. A heavy chain leash bolted to a basement pipe. Stubby legs braced wide, grumpy scowl, tail wagging despite himself. Emerald, brass and lantern gold.',
+    look: 'A barrel-chested adult bulldog with a deeply wrinkled brow, droopy jowls and an underbite, brass goggles pushed up on his forehead and a glowing brass lantern collar. A heavy chain leash bolted to a basement pipe. Stubby legs braced wide, grumpy scowl, tail wagging despite himself. Emerald, brass and lantern gold.',
     scenes: [
       'In a damp emerald basement lit by teal light from the stairs, he clamps his jaws on an intruding burglar’s boot heel, chain leash taut, as the burglar strains toward the stairwell with legs pedalling in place.',
       'Now horse-sized with a brass megaphone collar, he barks at the foot of a grand warehouse stairwell, rings of sound rattling the crates as a rival intruder freezes and two partners tumble down the steps.',
@@ -506,8 +487,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'A float in the Redline parade, with a crowd that cheers instead of screaming. She has heard the music through the drains for decades and wants to be part of the show.',
     backstory:
       'She began as a pet-shop eel flushed down a Crown Market drain decades ago and grew on warm Meat runoff until she filled the city reservoir. During the great flood she carried the Drowned Oracle up from the reservoir floor, and the Oracle has brought her gossip every week since. The Undertow armored her in salvaged brass and counts her as crew, even if she has to be summoned with a tidal pump.',
-    look:
-      'A colossal adult eel-dragon with a long sinuous body clad in riveted brass plating, a crown of swiveling periscope eyestalks, curved tusks and glowing teal seams along her flank, perched on ridiculously tiny stubby legs. A broad shy grin full of blunt teeth. Brass, deep green and glowing teal.',
+    look: 'A colossal adult eel-dragon with a long sinuous body clad in riveted brass plating, a crown of swiveling periscope eyestalks, curved tusks and glowing teal seams along her flank, perched on ridiculously tiny stubby legs. A broad shy grin full of blunt teeth. Brass, deep green and glowing teal.',
     scenes: [
       'Rearing out of a vast sewer reservoir, she punches her tusks through an iron sluice gate while a gash along her flank seals with glowing teal seams, tiny legs scuttling beneath her as trench-coated spies gawk from a catwalk.',
       'Wrapped in a giant brass anchor chain, seams blazing like rivers of light, she fills the vault and drags a struggling rival down by the ankle into a swirling whirlpool while spies on the high catwalk cheer.',
@@ -532,8 +512,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To keep Low Gutter Lane dry for good. Four generations of her family have kept the floodgates, and she has sworn no household on her watch will wake to water in the kitchen.',
     backstory:
       'Ondine is the fourth Sluicewright to keep the Undertow floodgates, a post her family has held since before the city had a name for it. She knows which alley floods first in any storm, and when the crews started brawling in her channels she realized she could choose who got the water. The Undertow pays for the gates’ upkeep, and in return she lends them the tide, always steered away from homes.',
-    look:
-      'A tall, stern adult woman with a long weathered face, iron-grey hair pulled tight and deep frown lines, in heavy dark-green oilskins and tall waders. A heavy brass key ring at her hip and both hands on a giant floodgate wheel. Unsmiling, determined stare. Oilskin green, brass and teal foam.',
+    look: 'A tall, stern adult woman with a long weathered face, iron-grey hair pulled tight and deep frown lines, in heavy dark-green oilskins and tall waders. A heavy brass key ring at her hip and both hands on a giant floodgate wheel. Unsmiling, determined stare. Oilskin green, brass and teal foam.',
     scenes: [
       'She stands with both hands on a giant floodgate wheel above a neon sewer channel, brass key ring swinging, teal water churning against the gate behind her.',
       'She hauls the floodgate wheel around and a torrent bursts loose, washing a rival fighter sideways down the channel into the next alley in a spray of teal foam.',
@@ -558,8 +537,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'For the city to forget the one night he was famous. Every job finished unseen feels like scrubbing a little more of that old face off the world.',
     backstory:
       'Long ago he hosted a late-night game show on Slime City television, until a live broadcast went so badly wrong that his catchphrase became the city’s favorite insult. He walked into a storm drain the next morning and came out with no face, no name and no forwarding address. The Undertow calls him when a job must happen only once, and only from behind.',
-    look:
-      'A tall, slim adult man with a smooth blank featureless face under a wide-brimmed black hat, in a long dripping black raincoat with the collar turned up. Gloved hands and a thin silver blade catching magenta neon. Perfectly still posture, fog clinging to his ankles. Black, magenta and wet cobble grey.',
+    look: 'A tall, slim adult man with a smooth blank featureless face under a wide-brimmed black hat, in a long dripping black raincoat with the collar turned up. Gloved hands and a thin silver blade catching magenta neon. Perfectly still posture, fog clinging to his ankles. Black, magenta and wet cobble grey.',
     scenes: [
       'He rises silently from an open storm drain behind an unaware rival, his thin blade catching magenta neon, fog curling across the wet cobbles.',
       'He stands over a rival frozen stiff by his first strike, thin blade gleaming, fog swirling up from the drain where he rose, the rival’s hat already tucked politely under his arm.',
@@ -584,8 +562,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To clear her list. Every name on it pushed around someone smaller, and she has promised herself she will surface the day the last one says sorry and means it.',
     backstory:
       'Six years ago Pip climbed down a drain on Gutter Row to fetch a dropped earring and found that the city looked kinder, and far easier to judge, through a brass periscope. She set up house in a flooded pipe and started her list. The Undertow sends down a rifle allowance and a stipend, because her targets always turn out to be the biggest bully in any fight.',
-    look:
-      'A small, pale adult newt woman with translucent cream skin, huge round goggle eyes and a frilled crest, in a damp oversized grey cardigan dusted with chalk. One eye pressed to a brass periscope, a long rifle resting on a valve. Intense, unblinking stare. Cold green neon, cream and brass.',
+    look: 'A small, pale adult newt woman with translucent cream skin, huge round goggle eyes and a frilled crest, in a damp oversized grey cardigan dusted with chalk. One eye pressed to a brass periscope, a long rifle resting on a valve. Intense, unblinking stare. Cold green neon, cream and brass.',
     scenes: [
       'She crouches in a flooded pipe with one goggle eye pressed to a brass periscope, long rifle resting on a valve, rows of chalk tally marks covering the curved wall behind her in cold green neon.',
       'She fires through a slit in the pipe while a chalk-white glow pins the biggest rival in her periscope crosshairs, frozen in place, and she adds one more neat tally to the wall.',
@@ -610,8 +587,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To land the white sewer gator, which she swears she wants more than life. In truth the hunt is the longest relationship she has ever had, and part of her dreads the day it ends.',
     backstory:
       'Ishmaela ran a sewer tour boat until the night a huge pale gator took her leg and the tour’s only life raft in one bite. She traded the boat for a harpoon and a tunnel whaler and has hunted the gator ever since, reeling it under and losing it again every time. The Undertow pays her to haul off anything big enough to threaten a lane, and her old lookout, now the Drainpipe Sniper, still leaves soup at her dock each winter.',
-    look:
-      'A weathered, grizzled adult otter woman in her seventies with grey-flecked fur, a scarred muzzle and a fierce squint, in a salt-stained navy greatcoat with brass buttons and a captain’s cap. One wooden peg leg, a barbed harpoon raised, a lantern swinging at her belt. Gleeful, obsessed grin. Navy, rust and lantern amber.',
+    look: 'A weathered, grizzled adult otter woman in her seventies with grey-flecked fur, a scarred muzzle and a fierce squint, in a salt-stained navy greatcoat with brass buttons and a captain’s cap. One wooden peg leg, a barbed harpoon raised, a lantern swinging at her belt. Gleeful, obsessed grin. Navy, rust and lantern amber.',
     scenes: [
       'Bracing on her peg leg in a vast flooded tunnel, lantern swinging, she raises her barbed harpoon and scans the black water for a pale ripple.',
       'She hurls her barbed harpoon into a huge pale gator surfacing from the black water, the line snapping taut as the stunned beast thrashes and she whoops with delight.',
@@ -636,8 +612,7 @@ export const UNDERTOW_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be read. It holds every birth record, lost deed and love letter the flood ever swallowed, and nobody has checked anything out in forty years.',
     backstory:
       'It was the city records annex beneath the old town hall until the great flood filled it to the ceiling and something in the wet ink woke up. It pulled itself onto rusted shelving legs and walked out looking for more to read. The Undertow keeps it as their deepest secret store, since anything it swallows is safe forever, and the Pipe Seer drops by with snacks of outdated maps.',
-    look:
-      'A towering flooded records vault walking on legs of rusted iron shelving, its stone-and-brass body hung with open drawers, waterlogged folders and seaweed dripping from every shelf, a round vault door for a face with two lamp-lit portholes for eyes. Ponderous, curious lean. Moss green, rust and wet paper cream.',
+    look: 'A towering flooded records vault walking on legs of rusted iron shelving, its stone-and-brass body hung with open drawers, waterlogged folders and seaweed dripping from every shelf, a round vault door for a face with two lamp-lit portholes for eyes. Ponderous, curious lean. Moss green, rust and wet paper cream.',
     scenes: [
       'It lurches up a canal on legs of rusted shelving, waterlogged folders dripping from its sides and seaweed trailing from its drawers, pausing to read a soggy poster on the wall.',
       'Wading through a canal, it swallows drifting papers and soggy crates from both banks, its shelves bulging heavier and taller with every gulp.',

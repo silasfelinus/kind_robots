@@ -19,8 +19,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To fill the Shelf of Small Things so completely that the Thing That Hungers will feast on brass and crockery forever, and nobody on Crown Market has to pay in anything that bleeds.',
     backstory:
       'He was a junk-cart haggler on Gutter Row who went broke giving discounts to customers with sad stories. The chapel took his cart as tithe and, to everyone’s surprise, him with it. He has been the newest acolyte for nineteen years because nobody ever wants to replace him, and he follows the Relic Reaper around like a hopeful apprentice.',
-    look:
-      'A wiry middle-aged adult goblin with sea-green skin, a creased grinning face with stubble and crow’s feet, huge amber lantern eyes and big notched ears. Too-big robe of wet black velvet with a rounded cowl pushed back off his head, a jangling ring of tiny brass keys, a bone crowbar. Arms always full of hinges and candlesticks.',
+    look: 'A wiry middle-aged adult goblin with sea-green skin, a creased grinning face with stubble and crow’s feet, huge amber lantern eyes and big notched ears. Too-big robe of wet black velvet with a rounded cowl pushed back off his head, a jangling ring of tiny brass keys, a bone crowbar. Arms always full of hinges and candlesticks.',
     scenes: [
       'Crouched on a candlelit chapel rafter, he pries a giant iron nail from a beam with his bone crowbar, hugging hinges and teacups to his chest as a brass meat scale sways on its chain beside him.',
       'Low angle in the chapel: bulked up with borrowed strength, he hefts the giant nail like a spear before a tottering heap of teacups and candlesticks, a fallen rival’s helmet hung proudly on his belt.',
@@ -45,8 +44,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'One full minute of silence to learn what his own thoughts sound like, and a Last Rites peal loud enough that Little Brother Lancet finally stops sulking about volume.',
     backstory:
       'He was the harbor’s fog-bell keeper until the old harbor flooded into the streets and Crown Market sank a story lower. He rang the bell through the whole drowning, and when the water settled he had a bell for a head and tentacles for a beard. The priesthood says the Thing heard him and kept him. He feuds endlessly with Lancet over who gets to be heard in chapel.',
-    look:
-      'A broad-shouldered barrel-chested adult man in his sixties with a barnacled bronze bell for a helmet, a thick beard of pale curling tentacles, ruddy weathered cheeks and squinting kind eyes. Dripping teal robes, string-tied meat parcels on a strap across his back, a heavy bronze handbell swung like a mace.',
+    look: 'A broad-shouldered barrel-chested adult man in his sixties with a barnacled bronze bell for a helmet, a thick beard of pale curling tentacles, ruddy weathered cheeks and squinting kind eyes. Dripping teal robes, string-tied meat parcels on a strap across his back, a heavy bronze handbell swung like a mace.',
     scenes: [
       'Down a flooded market alley he swings his bronze handbell like a mace, each clang bursting into rings of gold light that knock a rival brawler off his feet while meat parcels bounce on his back.',
       'He stands on an overturned market crate tolling over a sprawled crowd of rivals, counting each fallen fighter with a separate clang as gold rings ripple across the black water and tally lamps flicker on.',
@@ -71,8 +69,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To teach the Thing That Hungers to enjoy a conversation that is not about eating, because he believes a creature that has a friend might stop needing a feast.',
     backstory:
       'Molar Street knew him as the dental technician who made dentures for the poorest butchers and took payment in favors. When the chapel needed someone to carry messages down the drain, he volunteered because nobody else would kneel that long. Forty years of whispering made him the Thing’s only confidant. Brother Cleaver makes the cuts he blesses, and the two of them eat supper together every night without a word.',
-    look:
-      'A tall, gaunt adult man in his sixties with ash-grey skin, sunken patient eyes, a thin white moustache and long ink-dark fingers. A rounded cowl of wet black velvet, a stained ivory apron, tiny brass scales and a golden cleaver on his belt. Serene, unreadable expression.',
+    look: 'A tall, gaunt adult man in his sixties with ash-grey skin, sunken patient eyes, a thin white moustache and long ink-dark fingers. A rounded cowl of wet black velvet, a stained ivory apron, tiny brass scales and a golden cleaver on his belt. Serene, unreadable expression.',
     scenes: [
       'He leans over a candlelit stone counter weighing a palmful of loose teeth on tiny brass scales, then bends to whisper into a gurgling floor drain where a pale tentacle curls up to listen.',
       'Kneeling at a flooded altar, he signs a contract on a slab of glowing pale vellum as the tentacle wraps gently around his wrist like a handshake and the black water around them begins to shine.',
@@ -97,8 +94,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be invited to a dinner party as a guest instead of the host, the owner or the menu, because in three hundred years nobody has ever asked him how his day was.',
     backstory:
       'When the Thing That Hungers first bargained with the founders of Crown Market, it noticed they only trusted a face. So it grew one, porcelain and smiling, and sent it upstairs to run the Meat mint. The Mogul has signed every coin since. He fusses over Auditor Prime Gilt as the new heir, offering advice she did not ask for, and secretly hopes she will be the first to treat him like a business partner instead of a curse.',
-    look:
-      'An enormous ancient adult merchant-thing in a gold-embroidered crimson robe, a smiling white porcelain mask with rosy painted cheeks hiding a face of coiling pale tentacles behind it, many green eyes glinting at the mask’s edges. Fat gold rings on tentacle fingers, a jeweler’s loupe on a chain, a giant coin press always beside him.',
+    look: 'An enormous ancient adult merchant-thing in a gold-embroidered crimson robe, a smiling white porcelain mask with rosy painted cheeks hiding a face of coiling pale tentacles behind it, many green eyes glinting at the mask’s edges. Fat gold rings on tentacle fingers, a jeweler’s loupe on a chain, a giant coin press always beside him.',
     scenes: [
       'Enthroned on a mountain of string-tied meat parcels at the bottom of a flooded vault, he waves hello as the giant coin press beside him stamps glowing crimson tokens and green eyes open in the black water behind.',
       'On the trading floor of Crown Market he spreads tentacle arms wide over a row of grinning collectors, gold contract light flowing from his rings into their hooks and bells as a crowd of rivals backs away.',
@@ -123,8 +119,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To balance the Flesh Ledger to zero exactly once, every debt paid and every blow answered, just to see what a perfect page looks like before it dies of excitement.',
     backstory:
       'It hatched in the chapel archives from a spilled inkwell and a dropped receipt, and it has been tallying ever since. The ledger chained to its back grew with it, page by page, until it was too heavy to put down. It took the Novice Grave-Scrivener under its wing because his arithmetic was a disgrace, and now checks his sums every night with loud, affectionate despair.',
-    look:
-      'A hunched adult fiend the size of a big dog with mottled crimson skin, hooked claws, a long whip tail, a wide fanged grin and a single gold monocle over one huge eye. A massive ledger bound in pale stitched hide is chained to its back like a turtle shell. Twitchy, delighted posture.',
+    look: 'A hunched adult fiend the size of a big dog with mottled crimson skin, hooked claws, a long whip tail, a wide fanged grin and a single gold monocle over one huge eye. A massive ledger bound in pale stitched hide is chained to its back like a turtle shell. Twitchy, delighted posture.',
     scenes: [
       'Perched on a stack of bone filing drawers in a candlelit crypt, it scratches tally notches into the ledger’s hide cover with one long claw while a brawl rages on the flooded floor below.',
       'The ledger falls open on its back like great hide wings, pages flapping and glowing, as the fiend leaps onto a rival’s shoulders swinging a heavy chain and cackling over the score.',
@@ -149,8 +144,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To return one single relic to its owner someday, properly restored, because he has kept four thousand of them safe from the flood and never once seen anyone smile at him.',
     backstory:
       'He was the curator of the Crown Market Museum of Ordinary Things, which flooded and was repossessed in a single night. Rather than watch the collection sink, he signed on with the Exchange and has carried off heirlooms ever since, telling himself he is saving them. The Ossuary Goblin follows him everywhere, and he pretends to find it tiresome while saving the goblin the best candlestick of every haul.',
-    look:
-      'A lanky stooped adult man in his seventies with a bleached ram-skull helmet over a long grey face and drooping white whiskers. Moth-eaten black frock coat lined with pockets, white cotton curator’s gloves, a hooked bone scythe, a bulging sack over one shoulder spilling clocks and lamps.',
+    look: 'A lanky stooped adult man in his seventies with a bleached ram-skull helmet over a long grey face and drooping white whiskers. Moth-eaten black frock coat lined with pockets, white cotton curator’s gloves, a hooked bone scythe, a bulging sack over one shoulder spilling clocks and lamps.',
     scenes: [
       'He strolls out of a flooded tenement with a grandfather clock, birdcage and brass lamp poking from his sack, pausing to hook an armchair with his scythe as the adult residents peer out in dismay.',
       'In the ossuary he arranges the relics of the evicted on long bone shelves, gently setting down a fallen rival’s battered trophy among the clocks and teacups by the light of a single lamp.',
@@ -175,8 +169,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'A permanent contract with a pension and dental, since every job he has had was temporary. He has not yet noticed that the Eternal Night Clerk post is very permanent indeed.',
     backstory:
       'He graduated top of his class in calligraphy from a correspondence school that went bankrupt the same week. The Exchange posted a notice for a temporary grave-scrivener, one night only, and he has been working that one night for three years. The Flesh-Ledger Fiend checks his arithmetic every dawn and calls him hopeless with obvious fondness.',
-    look:
-      'A thin, nervous adult man in his late twenties with tousled black hair, round wire spectacles, a big anxious smile and ink-stained fingers. A too-large black cassock with rolled sleeves, a crow-feather quill behind one ear, a pot of glowing crimson ink and a ledger of blank pages.',
+    look: 'A thin, nervous adult man in his late twenties with tousled black hair, round wire spectacles, a big anxious smile and ink-stained fingers. A too-large black cassock with rolled sleeves, a crow-feather quill behind one ear, a pot of glowing crimson ink and a ledger of blank pages.',
     scenes: [
       'At a crooked desk in a cemetery at midnight he dips his crow quill into glowing crimson ink, while curious ghosts lean over his shoulder and a gravedigger taps her shovel impatiently.',
       'His quill flicks a ribbon of glowing ink across the graveyard that slices a charging rival like a paper cut, the ghosts cheering behind him and his spectacles flashing red.',
@@ -201,8 +194,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To grow back to its full storm-cloud size and never be passed hand to hand down a pew again, and also, privately, to be thanked for all those Sundays of service.',
     backstory:
       'It was a wild violet dragon that roosted over the old harbor until it signed a bad contract with the founders of Crown Market: protection in exchange for a little of its size each year. By the time it read the fine print it was flat, round and brass. Every tithe it swallows lets it remember a little of its old shape. Play it again and it remembers more.',
-    look:
-      'An adult violet dragon whose body is still partly fused with a dented brass collection plate: a round brass belly shield, scaly violet wings edged with gold rim, curling smoke for whiskers, slitted gold eyes full of offended pride. At full size the plate becomes its breastplate. Always trailing violet smoke.',
+    look: 'An adult violet dragon whose body is still partly fused with a dented brass collection plate: a round brass belly shield, scaly violet wings edged with gold rim, curling smoke for whiskers, slitted gold eyes full of offended pride. At full size the plate becomes its breastplate. Always trailing violet smoke.',
     scenes: [
       'An empty brass collection plate lies on a cracked chapel flagstone under a single candle, violet smoke curling up from it in the shape of a coiled dragon as a butcher-priest in a rounded velvet cowl peers down at it.',
       'A haughty wyrm the size of a hound bursts from the plate in a swirl of violet smoke, snapping up coins mid-air over the pews as a rival brawler stumbles back with a smoking jacket.',
@@ -227,8 +219,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be named Friar of the Month on the chapel noticeboard, a prize that does not exist, and to beat the Meat Futures Broker’s quarterly numbers with honest retail.',
     backstory:
       'He ran the busiest sausage stall on Crown Market until a bad batch put him in debt to the chapel. Rather than pay, he offered to work off the loan selling indulgences and tripled the chapel’s income in a month. The gilded glove was a bonus from the Mogul. He considers the Meat Futures Broker a smug fraud who sells nothing anyone can hold.',
-    look:
-      'A plump, rosy adult man in his fifties with a shiny bald head, a cheerful double chin, twinkling eyes and a salesman’s beaming smile. Blood-red cassock with a rope belt, one gilded mechanical glove with fat gold fingers, a rubber receipt stamp on a cord around his neck.',
+    look: 'A plump, rosy adult man in his fifties with a shiny bald head, a cheerful double chin, twinkling eyes and a salesman’s beaming smile. Blood-red cassock with a rope belt, one gilded mechanical glove with fat gold fingers, a rubber receipt stamp on a cord around his neck.',
     scenes: [
       'At a butcher-block pulpit in a neon-lit sewer market chapel he stamps blank receipts with gusto, while kneeling slime parishioners line up with small offerings and he pumps one’s hand with his gilded glove.',
       'He spreads his arms over two grateful crewmates who glow with fresh gold strength, his golden glove raised in blessing, a long happy queue of parishioners winding out of the chapel door behind him.',
@@ -253,8 +244,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'For the city to remember its manners, because he believes rudeness is the real debt of Slime City, and he would happily forgive a missed payment for a sincere please.',
     backstory:
       'For forty years he was the doorman at the Gilded Larder, the finest hotel on Crown Market, until a revolving door accident and a debt for the repairs. The Exchange offered to settle it if he collected door to door instead. He brought his hotel manners with him, and the hook, he insists, is purely for holding doors.',
-    look:
-      'A stooped, wiry adult man in his sixties with neatly combed silver hair, a long polite face, a perfect toothy smile and kindly crinkled eyes. Patched but brushed black cassock with polished brass buttons, a tin alms bowl in his right hand and a gleaming meat hook in place of his left.',
+    look: 'A stooped, wiry adult man in his sixties with neatly combed silver hair, a long polite face, a perfect toothy smile and kindly crinkled eyes. Patched but brushed black cassock with polished brass buttons, a tin alms bowl in his right hand and a gleaming meat hook in place of his left.',
     scenes: [
       'He bows politely at a tenement door holding out his tin alms bowl, while his hook has already snagged the startled adult tenant’s belt, candles flickering in jars along the stoop.',
       'Leaning close to a pinned rival, he murmurs a gentle reminder about manners into their ear as his hook glints gold and a trickle of glowing coins pours from their pockets into his bowl.',
@@ -279,8 +269,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To find the one summons she lost in the great flood, addressed to a family on Barrow Quay, and deliver it at last so the bell chain on her chest can finally be complete.',
     backstory:
       'During the flood that drowned old Crown Market, a court bailiff dove into the harbor after a dropped envelope and never came back up. The Exchange found her suit walking along the sea floor, still carrying her satchel, and gave her a job. Inside the porthole helmet there is only seawater, gold light and stubbornness.',
-    look:
-      'A towering adult giant in a barnacled tide-green brass diving suit with a round porthole helmet glowing warm gold inside, swirling seawater visible behind the glass. Long chains of small brass bells across her broad chest, seaweed draped on the shoulders, one huge brass fist, a waterlogged leather satchel at her hip.',
+    look: 'A towering adult giant in a barnacled tide-green brass diving suit with a round porthole helmet glowing warm gold inside, swirling seawater visible behind the glass. Long chains of small brass bells across her broad chest, seaweed draped on the shoulders, one huge brass fist, a waterlogged leather satchel at her hip.',
     scenes: [
       'She bulldozes through a tenement doorway in a burst of splintered wood and seawater, one huge brass fist raised and seaweed trailing from her shoulders, as the adult residents leap onto the furniture.',
       'Standing waist deep in a flooded alley she slams a fist into the water, and a summons wave of gold-lit seawater hurls the rival across the lane into a stack of crates as her bells jangle.',
@@ -305,8 +294,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'Enough borrowed years to dance one more midsummer jig on Crown Market square with the stall-keepers she knew when she was young, before the last of them is gone.',
     backstory:
       'Sixty years of hauling tripe made her the most feared stall-wife on the market, right up until her hip gave out at eighty. Her little brother, Paymaster Gristle, took the indoor job at the chapel, while she found she could slip beneath the cobbles and pull things down where the years come loose. Every year she drags under keeps her climbing, and she grows a little more mischievous with each one.',
-    look:
-      'A gaunt, sharp-boned adult woman in her eighties with a wild bun of white hair, bright wicked eyes, a crooked grin and rosy hollow cheeks. Patched butcher-nun habit in bone white and gristle grey, a stained apron with bulging pockets, a rusted meat hook in place of one hand.',
+    look: 'A gaunt, sharp-boned adult woman in her eighties with a wild bun of white hair, bright wicked eyes, a crooked grin and rosy hollow cheeks. Patched butcher-nun habit in bone white and gristle grey, a stained apron with bulging pockets, a rusted meat hook in place of one hand.',
     scenes: [
       'She bursts up through cracked cobblestones in a neon sewer market, coins and teeth spilling from her apron, green underlight and dripping shadows.',
       'Close and large, half out of a hole in the street, she hooks a rival by the ankle and drags them down, wisps of glowing golden years spiraling up into her open apron pocket as she cackles.',
@@ -331,8 +319,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'For everyone on Crown Market to die very old, very comfortable and very well moisturized, and she has quietly named her own crew beneficiaries on her policy with the Thing.',
     backstory:
       'She inherited the market’s embalming parlor from her aunt and found that most of her customers were dying of things a little care could have fixed. So she started treating them first. The chapel hired her as its medic, and she signed a policy with the Thing that pays her crew when she goes. Brother Hearse brings her the wounded at a run, and she flirts with him shamelessly.',
-    look:
-      'A sturdy, round-faced adult woman in her forties with warm brown skin, laugh lines, a thick braid of black hair pinned up with brass embalming needles and soft kind eyes. Long ivory apron over a charcoal dress, rolled sleeves, a cracked porcelain jar of glowing golden tallow with a brass lid.',
+    look: 'A sturdy, round-faced adult woman in her forties with warm brown skin, laugh lines, a thick braid of black hair pinned up with brass embalming needles and soft kind eyes. Long ivory apron over a charcoal dress, rolled sleeves, a cracked porcelain jar of glowing golden tallow with a brass lid.',
     scenes: [
       'In a candlelit crypt workshop she dabs glowing golden tallow onto a bruised adult fighter’s shoulder, the bruise closing in a soft golden shimmer while she chatters away.',
       'Struck down mid-shift, she smiles as warm honey-colored mist drifts from her tallow jar to her crew boss, her apron pockets spilling peppermints and her crewmates rushing in to catch her.',
@@ -357,8 +344,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'A solo in the midnight mass that the Tithe-Bell Ringer cannot drown out, and a promotion to Brother so people stop asking him where his parents are.',
     backstory:
       'Before the choir, he drew blood at the Gutterside Infirmary and sang to patients so they would not watch the needle. The chapel heard him through a drain grate and offered him a place in the choir, plus a lancet. He has been feuding with the Tithe-Bell Ringer about volume ever since, and when he falls he always passes his sheet music to whoever sings next.',
-    look:
-      'A slight, soft-faced grown man in his forties with a neat salt-and-pepper moustache, laugh lines, a swoop of dark hair and dreamy half-closed eyes. A choir singer’s ruffled white collar over a long crimson robe, a silver lancet held delicately like a conductor’s baton.',
+    look: 'A slight, soft-faced grown man in his forties with a neat salt-and-pepper moustache, laugh lines, a swoop of dark hair and dreamy half-closed eyes. A choir singer’s ruffled white collar over a long crimson robe, a silver lancet held delicately like a conductor’s baton.',
     scenes: [
       'In a candlelit neon sewer cathedral he sings with eyes closed, holding a silver lancet that draws a ribbon of glowing blood from the hulking rival standing before him.',
       'Mid-hymn on the cathedral steps, he weaves glowing red ribbons from three rivals into a shimmering musical staff above his head, the choir behind him swaying as droplets of light rain on his boss.',
@@ -383,8 +369,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To pay off the mortgage on his own horns and own himself outright, so he can finally take the bone plates off and lie down in a meadow that has no corners.',
     backstory:
       'He grew up in the ossuary labyrinth beneath Crown Market, where his mother left him in the care of the bone-keepers. When he came of age he learned the Exchange had mortgaged him at birth, horns, hooves and all. He works the debt off one charge at a time, and every payment rings another bell.',
-    look:
-      'A massive adult minotaur with a broad gentle bull face, big worried brown eyes, a brass nose ring and a curly forelock. Ivory bone-plated armor, curling horns hung with small chapel bells and a cloak of lit candles across his shoulders. Shoulders hunched forward in a permanent charge.',
+    look: 'A massive adult minotaur with a broad gentle bull face, big worried brown eyes, a brass nose ring and a curly forelock. Ivory bone-plated armor, curling horns hung with small chapel bells and a cloak of lit candles across his shoulders. Shoulders hunched forward in a permanent charge.',
     scenes: [
       'He charges shoulder-first through a wall of stacked bone shelves in an ossuary corridor, skulls tumbling like bowling pins, as a rival adult brawler goes flying off his horns.',
       'Signing the first payment with a hoof print in glowing gold, he stands in a cloud of bone dust as a bell on his horn rings out and a shower of shining Meat tokens tumbles toward his crew boss.',
@@ -409,8 +394,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To find their own name among the thousands of tiny flames they tend, because they paid it as tithe long ago and believe it is still burning somewhere in the reliquary.',
     backstory:
       'They once had a name, a face and a debt too large to pay in Meat, so they paid in the only thing left: who they were. The chapel set them to guard the candles of every debtor whose name was lost in the records. They have kept the vigil for longer than anyone can say, and they have never let a flame die.',
-    look:
-      'A tall faceless adult figure in a deep rounded grey cowl with only a soft warm candle glow where the face should be, wax-pale hands, layered grey robes dusted with old wax. A long brass candle snuffer carried like a staff, hundreds of tiny lit candles always somewhere nearby.',
+    look: 'A tall faceless adult figure in a deep rounded grey cowl with only a soft warm candle glow where the face should be, wax-pale hands, layered grey robes dusted with old wax. A long brass candle snuffer carried like a staff, hundreds of tiny lit candles always somewhere nearby.',
     scenes: [
       'Behind a carved reliquary desk lined with hundreds of tiny candles in a quiet drowned crypt, they calmly relight a flame as a rival’s punch passes harmlessly through a cloud of wax smoke.',
       'They stand perfectly still at midnight as every candle in the crypt brightens at once, a soft gold glow drifting from the flames toward their crew boss like moths.',
@@ -435,8 +419,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'A crypt where every name is accounted for and every gate locks on time, and, he would never admit, someone to read the good parts aloud to him on the long shift.',
     backstory:
       'For thirty years the whole market set its clocks by him, the night watchman who rattled every padlock at midnight. When the market sank into the flood he refused to leave his post, and the Thing below rewarded his stubbornness with a lantern for a head and the keys to every crypt. He has not missed a curfew in a century.',
-    look:
-      'A stern, barrel-chested adult man in tarnished bronze armor with an old brass ship’s lantern for a head, a warm gold flame burning inside, and a grey watchman’s greatcoat over the armor. A heavy ring of crypt keys at his belt, a dog-eared paperback tucked in one gauntlet.',
+    look: 'A stern, barrel-chested adult man in tarnished bronze armor with an old brass ship’s lantern for a head, a warm gold flame burning inside, and a grey watchman’s greatcoat over the armor. A heavy ring of crypt keys at his belt, a dog-eared paperback tucked in one gauntlet.',
     scenes: [
       'In a candlelit catacomb he slams an iron crypt gate shut on a stunned brawler, his lantern head flaring gold as he carves another notch into the bone wall with a key.',
       'He stands in the middle of the crypt with arms folded, lantern burning low and steady, and a hush settles over the catacomb so heavy that the rival across can barely lift a fist.',
@@ -460,8 +443,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To have his work recognized as art, and to make the one perfect cut his old master described, after which he intends to retire and open a very small, very quiet delicatessen.',
     backstory:
       'He trained for twenty years under a master butcher in the Glistening Arcade who never spoke a word, and he learned the habit along with the trade. When his master’s shop was claimed by the Exchange, he followed the cleaver to the altar. He makes the cuts the Butcher-Priest blesses, and the two of them share supper in comfortable silence.',
-    look:
-      'A massive, broad adult man in his thirties with a shaved head, a neat black beard, heavy-lidded thoughtful eyes and huge careful hands. A rounded leather butcher’s cap, a long stained apron over bare tattooed forearms, a rosary of knucklebones and a gleaming cleaver resting on one shoulder.',
+    look: 'A massive, broad adult man in his thirties with a shaved head, a neat black beard, heavy-lidded thoughtful eyes and huge careful hands. A rounded leather butcher’s cap, a long stained apron over bare tattooed forearms, a rosary of knucklebones and a gleaming cleaver resting on one shoulder.',
     scenes: [
       'He stands before a glowing stone altar in a neon sewer chapel, cleaver resting on his shoulder in red candlelight and steam, studying the street beyond with a connoisseur’s squint.',
       'Reaching across the street, he drags the weakest rival to the altar by the collar with one hand, raising the cleaver in the other as the candles lean toward him.',
@@ -486,8 +468,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To be filled to the brim and never emptied again, because the worst night of its long life was the great foreclosure, when the founders opened it and scattered everything it held.',
     backstory:
       'It was built as the chapel’s first reliquary, a bone and gold strongbox meant to sit still forever. Centuries of holy relics, Meat and old prayers soaked into its walls until one night it took a breath and stood up. It now walks the district on four tall legs, collecting whatever the Exchange is owed and taking it home.',
-    look:
-      'A huge round adult reliquary creature of ivory bone and gold filigree on four tall bony legs, with a porthole door like a sleepy eye, steam breathing from its vents and gold coins glinting through the cracks. Old, worn and lovingly patched with bands of brass.',
+    look: 'A huge round adult reliquary creature of ivory bone and gold filigree on four tall bony legs, with a porthole door like a sleepy eye, steam breathing from its vents and gold coins glinting through the cracks. Old, worn and lovingly patched with bands of brass.',
     scenes: [
       'It walks heavily down a flooded market street, door creaking, gold coins and meat parcels tumbling from a vent as rival brawlers swing clubs at its legs.',
       'Settled in the chapel square at round end, it breathes slow clouds of gold steam that drift to its crew boss, its porthole door glowing warmly while acolytes polish its legs.',
@@ -512,8 +493,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To finish the one perfect glyph she has been designing for ten years, a mark so complete that every debt written on the city is collected at once, and then take a long vacation.',
     backstory:
       'She ran a tattoo parlor in the back of a Crown Market fishmonger until a client paid in an old Exchange coin. The next morning her palms were bleeding glowing debt marks onto everything she touched. She joined the chapel because they were the only ones who knew what she was, and she has never once pretended to enjoy it.',
-    look:
-      'A sturdy adult woman in her thirties with a sharp jaw, close-cropped dark hair, heavy-lidded unimpressed eyes and faint tattoo lines up her neck. A bone-white habit with sleeves rolled up, linen wraps around her palms glowing with abstract red knotwork patterns, a battered sketchbook tucked in her belt.',
+    look: 'A sturdy adult woman in her thirties with a sharp jaw, close-cropped dark hair, heavy-lidded unimpressed eyes and faint tattoo lines up her neck. A bone-white habit with sleeves rolled up, linen wraps around her palms glowing with abstract red knotwork patterns, a battered sketchbook tucked in her belt.',
     scenes: [
       'In a neon sewer chapel alley she presses glowing palms against a hulking rival fighter, abstract red knotwork crawling up its arm as votive candles flicker.',
       'Falling back against a chapel wall, she smirks as the knotwork on the rival across flares red, pulling it down to its knees while her linen wraps unravel in the candle smoke.',
@@ -538,8 +518,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To complete the chapel’s relic set, which is missing one left little toe, and to see every borrowed thing in the city returned to where it belongs, rivals included.',
     backstory:
       'Death found him at his desk in the old Crown Market reading room, halfway through an overdue books audit. The chapel raised him to manage the relics and found him so meticulous that they put him in charge of debtors too. He returns them to where they came from with a receipt, which he finds very satisfying.',
-    look:
-      'A towering lanky adult skeleton with a long patient skull, a tidy grey goatee somehow still attached, reading spectacles on his nose bone and moth-eaten purple deacon’s vestments. Barbed chains coiled around his arms, a bone reliquary box on his back.',
+    look: 'A towering lanky adult skeleton with a long patient skull, a tidy grey goatee somehow still attached, reading spectacles on his nose bone and moth-eaten purple deacon’s vestments. Barbed chains coiled around his arms, a bone reliquary box on his back.',
     scenes: [
       'In a candlelit sewer crypt he stands calmly before an open bone reliquary, barbed chains coiled around his arms as neon seeps through the grates above.',
       'With a slow patient swing his chain wraps a rival from head to toe, and he begins counting down on his finger bones as the reliquary behind him opens with a gold glow.',
@@ -564,8 +543,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To have the busiest route in Slime City, because nothing makes him happier than seeing a regular climb off his cart and walk home with a spring in their step.',
     backstory:
       'He drove a milk cart on Crown Market for fifty cheerful years and died happy in the saddle. The chapel sent him back to drive their bone cart instead, and he applies the same principle: fresh deliveries, every morning, with a smile. He swears he never charges more than the customer can pay, and mostly that is true.',
-    look:
-      'A cheerful adult skeleton with a jaunty jawbone, twinkling green eye-lights, a tall battered stovepipe hat with a ribbon and a striped driver’s waistcoat over a long coat. A brass hand bell, a creaking wooden cart piled with bones and a swinging lantern on a pole.',
+    look: 'A cheerful adult skeleton with a jaunty jawbone, twinkling green eye-lights, a tall battered stovepipe hat with a ribbon and a striped driver’s waistcoat over a long coat. A brass hand bell, a creaking wooden cart piled with bones and a swinging lantern on a pole.',
     scenes: [
       'He rings a hand bell as he pushes a creaking cart piled with bones through a misty neon sewer street by lantern glow, calling out cheerfully.',
       'Under the lantern pole he helps a glowing ally climb off the bone cart, whole again and waving, while a knocked-out rival lies in the gutter behind them.',
@@ -590,8 +568,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To never drop anyone, living or dead, because the first coffin he ever carried slipped on wet cobbles, and he has spent every day since making sure no one falls on his watch.',
     backstory:
       'Messages between ships were his trade, carried at a dead run along the docks, until a rival crew framed him for a lost cargo. He hid in the chapel and found the pallbearers short a man. He has been carrying coffins at a sprint ever since. He brings the wounded to the Embalmer at a run, and blushes every time she thanks him.',
-    look:
-      'A broad-shouldered athletic adult man in his thirties with deep brown skin, a lean strong jaw, a black mourning veil pinned back over cropped hair and a calm determined gaze. Iron greaves on his shins, a black runner’s tunic, a gilded coffin balanced effortlessly on one shoulder.',
+    look: 'A broad-shouldered athletic adult man in his thirties with deep brown skin, a lean strong jaw, a black mourning veil pinned back over cropped hair and a calm determined gaze. Iron greaves on his shins, a black runner’s tunic, a gilded coffin balanced effortlessly on one shoulder.',
     scenes: [
       'On a rainy neon sewer street he catches a toppling wounded ally with one arm, a gilded coffin balanced on his other shoulder, without missing a step.',
       'Sprinting sideways between alleys with the coffin overhead, he plants himself between two crewmates and a falling rival blow, iron greaves sparking on the cobbles.',
@@ -616,8 +593,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'The largest, happiest congregation Crown Market has ever seen, because she grew up eating alone at a tenement window and swore no one in her parish would ever feel that way.',
     backstory:
       'She was a market fishwife with a voice that carried across the whole square and a talent for getting strangers to share food. The chapel recruited her to fill pews, and within a year she was bishop. She uses the Tithe-Bell Ringer to call her flock, and she is the only one who can make him stop shouting.',
-    look:
-      'An enormous, broad adult woman in her sixties with a round warm face, deep laugh lines, rosy cheeks and a huge open-mouthed laugh. A mitre of stacked vertebrae, sweeping red and gold vestments, a dripping silver collection plate held high in both hands. Glowing with warmth and theatrical joy.',
+    look: 'An enormous, broad adult woman in her sixties with a round warm face, deep laugh lines, rosy cheeks and a huge open-mouthed laugh. A mitre of stacked vertebrae, sweeping red and gold vestments, a dripping silver collection plate held high in both hands. Glowing with warmth and theatrical joy.',
     scenes: [
       'In a cavernous neon sewer cathedral she raises a dripping silver collection plate above a congregation of rapt slime parishioners, red light pouring through bone-glass windows.',
       'Mid-sermon from a towering pulpit, she spreads her arms as the congregation passes the plate with glee, a ruby glow pouring from it to her boss while a rival crew tries to shout her down.',
@@ -642,8 +618,7 @@ export const EXCHANGE_DOSSIERS: readonly SlimeCityDossier[] = [
       'To predict the Thing’s appetite perfectly one week ahead, so he can finally take a day off without worrying the whole market will collapse while he sleeps.',
     backstory:
       'Slime City radio once paid him to forecast the weather, and he was wrong every single night, until he switched to forecasting meat prices and was never wrong again. The Exchange hired him to sell futures on cuts not yet butchered. He considers Brother Goldpalm a sentimental relic with a stall, and he is quietly furious that Goldpalm keeps beating his numbers.',
-    look:
-      'A lean, wiry adult man in his thirties with slicked-back hair, bloodshot eager eyes, a thin nervous smile and a pencil behind his ear. A blood-stained pinstripe apron over a sharp vest, a brass scale in one hand, a clicking bone abacus and a pink conch shell on a cord.',
+    look: 'A lean, wiry adult man in his thirties with slicked-back hair, bloodshot eager eyes, a thin nervous smile and a pencil behind his ear. A blood-stained pinstripe apron over a sharp vest, a brass scale in one hand, a clicking bone abacus and a pink conch shell on a cord.',
     scenes: [
       'In a candlelit stone cellar he weighs a glowing slab of green-veined meat on a brass scale, a bone abacus clicking beside him and a tentacle curling over his shoulder like a curious colleague.',
       'On a crowded trading floor he holds the conch to his ear and shouts orders, futures cards shooting from his hand like confetti as a rival boss staggers under a flurry of glowing green arrows.',

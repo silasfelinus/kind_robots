@@ -1662,6 +1662,8 @@ export class PlumberRun implements ArcadeGameInstance {
   calliopePipes = 0
   calliopeReturns = 0
   calliopeNotes: { x: number; y: number; returning: boolean }[] = []
+  /** The beaten Calliope has opened its east wall onto the Test corridor. */
+  calliopeOpen = false
   gusts: Gust[] = []
   /** Crates in flight from the Pocket Lift. */
   thrown: Soot[] = []
@@ -3072,6 +3074,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.calliopePipes = 0
     this.calliopeReturns = 0
     this.calliopeNotes = []
+    this.calliopeOpen = false
     this.slopeRush = def.slopeRush
     let rushers = 0
     this.rustValve = def.rustValve
@@ -5542,7 +5545,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       this.stage.gate !== null &&
       !this.locked &&
-      (!this.calliopeArena || !this.activePipeRoom)
+      (!this.calliopeArena ||
+        (!this.activePipeRoom && hero.x < this.calliopeArena.end * TILE))
     ) {
       const gateX = (this.stage.gate + 1) * TILE + HALF
       if (hero.x > gateX + TILE) {
@@ -6382,7 +6386,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const room = this.activePipeRoom
     if (room) return this.roomCameraAxis(this.hero.x, room.left, room.right, W)
     const max = this.stage.cols * TILE - W
-    if (this.locked)
+    if (this.locked && !this.calliopeOpen)
       return this.calliopeArena
         ? Math.max(0, this.calliopeArena.end * TILE - W)
         : max
@@ -10886,7 +10890,7 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         return
       case 'defeat':
-        if (boss.timer <= 0) this.stageClear()
+        if (boss.timer <= 0) this.openCalliopeWall()
         return
     }
 
@@ -10924,6 +10928,17 @@ export class PlumberRun implements ArcadeGameInstance {
     this.calliopeNotes = this.calliopeNotes.filter(
       (note) => note.x > arena.gate * TILE,
     )
+  }
+
+  /** The beaten Calliope opens the arena's east wall onto the Test corridor. */
+  private openCalliopeWall() {
+    const col = this.calliopeArena!.end
+    for (let row = 0; row < this.stage.rows; row++)
+      if (this.solidAt(col, row) === SOLID_BLOCK) this.setSolid(col, row, 0)
+    this.calliopeOpen = true
+    this.calliopeNotes = []
+    this.boss = null
+    this.sound.play('extra')
   }
 
   private hitBoss(

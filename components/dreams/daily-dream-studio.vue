@@ -350,29 +350,62 @@
             </p>
             <div class="mt-2 flex flex-wrap gap-2">
               <button
+                v-if="queueControls(draft).edit"
                 type="button"
                 class="btn btn-primary btn-xs"
                 :disabled="busy"
-                v-if="queueControls(draft).edit"
                 @click="openDraft(draft)"
               >
                 Edit
               </button>
               <button
+                v-if="queueControls(draft).cancel"
                 type="button"
                 class="btn btn-ghost btn-xs"
                 :disabled="busy"
-                v-if="queueControls(draft).cancel"
                 @click="cancelDraft(draft)"
               >
                 Cancel request
               </button>
-              <button v-if="queueControls(draft).review" type="button" class="btn btn-primary btn-xs" :disabled="busy" @click="view = 'pitches'">Review pitches</button>
-              <button v-if="queueControls(draft).retry" type="button" class="btn btn-outline btn-xs" :disabled="busy" @click="retryRequest(draft)">Retry</button>
-              <button v-if="queueControls(draft).reroute" type="button" class="btn btn-outline btn-xs" :disabled="busy" @click="rerouteRequest(draft)">Switch to {{ (draft.provider ?? draft.input.provider) === 'agent' ? 'local' : 'agent' }}</button>
+              <button
+                v-if="queueControls(draft).review"
+                type="button"
+                class="btn btn-primary btn-xs"
+                :disabled="busy"
+                @click="view = 'pitches'"
+              >
+                Review pitches
+              </button>
+              <button
+                v-if="queueControls(draft).retry"
+                type="button"
+                class="btn btn-outline btn-xs"
+                :disabled="busy"
+                @click="retryRequest(draft)"
+              >
+                Retry
+              </button>
+              <button
+                v-if="queueControls(draft).reroute"
+                type="button"
+                class="btn btn-outline btn-xs"
+                :disabled="busy"
+                @click="rerouteRequest(draft)"
+              >
+                Switch to
+                {{
+                  (draft.provider ?? draft.input.provider) === 'agent'
+                    ? 'local'
+                    : 'agent'
+                }}
+              </button>
             </div>
-            <p v-if="draft.lastError" class="mt-2 text-xs text-error">{{ draft.lastError }}</p>
-            <p v-if="draft.nextAttemptAt" class="mt-1 text-xs opacity-70">Next attempt: {{ new Date(draft.nextAttemptAt).toLocaleString() }}</p>
+            <p v-if="draft.lastError" class="mt-2 text-xs text-error">
+              {{ draft.lastError }}
+            </p>
+            <p v-if="draft.nextAttemptAt" class="mt-1 text-xs opacity-70">
+              Next attempt: {{ new Date(draft.nextAttemptAt).toLocaleString() }}
+            </p>
           </article>
           <button
             v-if="nextBefore"
@@ -606,7 +639,9 @@ const requestMessage = ref('')
 const requestError = ref(false)
 let requestKey = ''
 let accountEpoch = 0
-const viewerKey = computed(() => [userStore.userId, canCreate.value, userStore.showMature].join(':'))
+const viewerKey = computed(() =>
+  [userStore.userId, canCreate.value, userStore.showMature].join(':'),
+)
 function queueControls(draft: DailyDreamDraft) {
   return dailyDreamQueueControls(draft.status, draft.input.pitchCount)
 }
@@ -785,18 +820,33 @@ async function loadDrafts(before?: number) {
     if (epoch === accountEpoch) busy.value = false
   }
 }
-async function mutateRequest(draft: DailyDreamDraft, mutate: () => Promise<DailyDreamDraft>, message: string) {
-  if (busy.value || !canCreate.value || draft.userId !== userStore.userId ||
-      (draft.isMature && !userStore.showMature)) return
+async function mutateRequest(
+  draft: DailyDreamDraft,
+  mutate: () => Promise<DailyDreamDraft>,
+  message: string,
+) {
+  if (
+    busy.value ||
+    !canCreate.value ||
+    draft.userId !== userStore.userId ||
+    (draft.isMature && !userStore.showMature)
+  )
+    return
   const epoch = accountEpoch
   busy.value = true
   requestError.value = false
   requestMessage.value = ''
   try {
     const result = await mutate()
-    if (epoch !== accountEpoch || result.userId !== userStore.userId ||
-        (result.isMature && !userStore.showMature)) return
-    drafts.value = drafts.value.map(item => item.id === result.id ? result : item)
+    if (
+      epoch !== accountEpoch ||
+      result.userId !== userStore.userId ||
+      (result.isMature && !userStore.showMature)
+    )
+      return
+    drafts.value = drafts.value.map((item) =>
+      item.id === result.id ? result : item,
+    )
     requestMessage.value = message
   } catch (error) {
     if (epoch === accountEpoch) failure(error)
@@ -804,22 +854,47 @@ async function mutateRequest(draft: DailyDreamDraft, mutate: () => Promise<Daily
     if (epoch === accountEpoch) busy.value = false
   }
 }
-async function choosePitch(draft: DailyDreamDraft, output: DailyDreamOutputRow, pitchId: number, comment: string) {
+async function choosePitch(
+  draft: DailyDreamDraft,
+  output: DailyDreamOutputRow,
+  pitchId: number,
+  comment: string,
+) {
   if (!queueControls(draft).review) return
-  await mutateRequest(draft, () => requests.selectPitch(draft, output, pitchId, comment), 'Choice saved. Refresh to see the latest schedule.')
+  await mutateRequest(
+    draft,
+    () => requests.selectPitch(draft, output, pitchId, comment),
+    'Choice saved. Refresh to see the latest schedule.',
+  )
 }
-async function reviseReview(draft: DailyDreamDraft, action: 'regenerate' | 'defer') {
+async function reviseReview(
+  draft: DailyDreamDraft,
+  action: 'regenerate' | 'defer',
+) {
   if (!queueControls(draft).review) return
-  await mutateRequest(draft, () => requests.revisePitchReview(draft, action), action === 'regenerate' ? 'New pitch round queued.' : 'Creation deferred.')
+  await mutateRequest(
+    draft,
+    () => requests.revisePitchReview(draft, action),
+    action === 'regenerate' ? 'New pitch round queued.' : 'Creation deferred.',
+  )
 }
 async function retryRequest(draft: DailyDreamDraft) {
   if (!queueControls(draft).retry) return
-  await mutateRequest(draft, () => requests.retry(draft), 'Request queued to retry.')
+  await mutateRequest(
+    draft,
+    () => requests.retry(draft),
+    'Request queued to retry.',
+  )
 }
 async function rerouteRequest(draft: DailyDreamDraft) {
   if (!queueControls(draft).reroute) return
-  const next = (draft.provider ?? draft.input.provider) === 'agent' ? 'local' : 'agent'
-  await mutateRequest(draft, () => requests.reroute(draft, next), 'Text engine changed.')
+  const next =
+    (draft.provider ?? draft.input.provider) === 'agent' ? 'local' : 'agent'
+  await mutateRequest(
+    draft,
+    () => requests.reroute(draft, next),
+    'Text engine changed.',
+  )
 }
 async function cancelDraft(draft: DailyDreamDraft) {
   if (busy.value || !canCreate.value) return

@@ -6,6 +6,15 @@
 //
 //   npx tsx utils/scripts/planGameAppearanceBackfill.ts --wave zuzu
 //   npx tsx utils/scripts/planGameAppearanceBackfill.ts --wave zuzu --sql
+//   npx tsx utils/scripts/planGameAppearanceBackfill.ts --entries zuzu-cast-entries [--sql]
+//
+// --entries plans a wave of new Character entries (utils/gameCharacterEntries.ts):
+// the private rows it would create and the game links each one gets.
+import {
+  GAME_CHARACTER_ENTRY_WAVES,
+  buildGameCharacterEntriesSql,
+  validateGameCharacterEntryWave,
+} from '../gameCharacterEntries'
 import {
   GAME_APPEARANCE_BACKFILL_WAVES,
   buildGameAppearanceBackfillSql,
@@ -14,6 +23,46 @@ import {
 } from '../gameAppearanceBackfill'
 
 const args = process.argv.slice(2)
+
+const entriesIndex = args.indexOf('--entries')
+if (entriesIndex >= 0) {
+  const entriesKey = args[entriesIndex + 1]
+  const entryWave = GAME_CHARACTER_ENTRY_WAVES.find(
+    (item) => item.key === entriesKey,
+  )
+  if (!entryWave) {
+    console.error(
+      `Unknown entry wave "${entriesKey}". Known: ${GAME_CHARACTER_ENTRY_WAVES.map((item) => item.key).join(', ')}`,
+    )
+    process.exit(1)
+  }
+  const entryProblems = validateGameCharacterEntryWave(entryWave)
+  if (entryProblems.length) {
+    console.error(entryProblems.join('\n'))
+    process.exit(1)
+  }
+  if (args.includes('--sql')) {
+    process.stdout.write(buildGameCharacterEntriesSql(entryWave))
+  } else {
+    const links = entryWave.entries.reduce(
+      (total, entry) => total + entry.links.length,
+      0,
+    )
+    console.log(`Entry wave ${entryWave.key}: ${entryWave.title}`)
+    console.log(
+      `${entryWave.entries.length} private Characters (owner ${entryWave.ownerUserId}), ${links} links, status ${entryWave.status}\n`,
+    )
+    for (const entry of entryWave.entries) {
+      console.log(`${entry.name} (${entry.slug}, ${entry.species})`)
+      for (const link of entry.links) {
+        console.log(
+          `  - ${link.gameKey} as ${link.role} [${link.gameEntityKey}]`,
+        )
+      }
+    }
+  }
+  process.exit(0)
+}
 const waveIndex = args.indexOf('--wave')
 const waveKey = waveIndex >= 0 ? args[waveIndex + 1] : 'zuzu'
 const wave = GAME_APPEARANCE_BACKFILL_WAVES.find((item) => item.key === waveKey)

@@ -27,6 +27,13 @@ import {
   validateBackfillWave,
 } from '../gameAppearanceBackfill'
 import { groupGameAppearances } from '../gameAppearanceCards'
+import {
+  GAME_CHARACTER_ENTRY_WAVES,
+  ZUZU_CAST_ENTRIES_WAVE,
+  buildGameCharacterEntriesSql,
+  gameCharacterEntriesMigrationSuffix,
+  validateGameCharacterEntryWave,
+} from '../gameCharacterEntries'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const read = (relative: string): string =>
@@ -226,6 +233,74 @@ assert.deepEqual(
   ['emperor-of-dust'],
 )
 
+// New Character entries: private rows written from each game, created only
+// when their slug is free, then linked to their games by slug and name.
+const backfilledGameEntities = new Set(
+  allTargets.flatMap((target) =>
+    target.links.map((link) => `${link.gameKey}:${link.gameEntityKey}`),
+  ),
+)
+const entrySlugs = new Set<string>()
+for (const wave of GAME_CHARACTER_ENTRY_WAVES) {
+  assert.deepEqual(
+    validateGameCharacterEntryWave(wave),
+    [],
+    `${wave.key} valid`,
+  )
+  const migration = migrations.find((name) =>
+    name.endsWith(gameCharacterEntriesMigrationSuffix(wave)),
+  )
+  assert.ok(migration, `${wave.key} entry wave has its migration`)
+  assert.ok(
+    migrations.indexOf(tableMigration!) < migrations.indexOf(migration!),
+    `${wave.key} runs after the table migration`,
+  )
+  const sql = read(`prisma/migrations/${migration}/migration.sql`)
+  assert.equal(
+    sql,
+    buildGameCharacterEntriesSql(wave),
+    `${wave.key} migration matches the builder; regenerate with planGameAppearanceBackfill.ts --entries ${wave.key} --sql`,
+  )
+  assert.doesNotMatch(sql, /\b(DROP|ALTER|TRUNCATE|DELETE)\b|^\s*UPDATE\s/im)
+  assert.doesNotMatch(
+    sql,
+    /`isPublic`[^;]*\bTRUE\b/,
+    'entries are never public',
+  )
+  for (const entry of wave.entries) {
+    assert.ok(!entrySlugs.has(entry.slug), `${entry.slug} is in one wave only`)
+    entrySlugs.add(entry.slug)
+    assert.ok(
+      sql.includes(
+        `WHERE NOT EXISTS (SELECT 1 FROM \`Character\` c WHERE c.\`slug\` = '${entry.slug}');`,
+      ),
+      `${entry.name} is created only when its slug is free`,
+    )
+    assert.ok(
+      sql.includes(`WHERE r.\`slug\` = '${entry.slug}' AND r.\`name\` = `),
+      `${entry.name} is linked by slug and name`,
+    )
+    if (entry.imagePath) {
+      assert.ok(
+        existsSync(join(root, 'public', entry.imagePath)),
+        `${entry.name}: image ${entry.imagePath} exists`,
+      )
+    }
+    for (const link of entry.links) {
+      assert.ok(
+        existsSync(join(root, link.evidence)),
+        `${entry.name} in ${link.gameKey}: evidence ${link.evidence} exists`,
+      )
+      assert.ok(
+        !backfilledGameEntities.has(`${link.gameKey}:${link.gameEntityKey}`),
+        `${entry.name}: ${link.gameKey} ${link.gameEntityKey} is not already an existing row's link`,
+      )
+    }
+  }
+}
+assert.equal(ZUZU_CAST_ENTRIES_WAVE.entries.length, 15)
+assert.equal(ZUZU_CAST_ENTRIES_WAVE.ownerUserId, 1)
+
 const schema = read('prisma/game-appearance.prisma')
 assert.match(schema, /model GameAppearance \{/)
 assert.match(schema, /@@unique\(\[entityType, entityId, gameKey, role\]\)/)
@@ -294,5 +369,5 @@ assert.match(
 )
 
 console.log(
-  `Game appearance contract passed: ${GAME_REGISTRY.length} games, ${zuzuPlan.length} Zuzu links`,
+  `Game appearance contract passed: ${GAME_REGISTRY.length} games, ${zuzuPlan.length} Zuzu links, ${entrySlugs.size} new character entries`,
 )

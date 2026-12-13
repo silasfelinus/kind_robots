@@ -418,7 +418,10 @@
           </button>
         </section>
         <daily-dream-shared-workshop v-else-if="view === 'shared'" />
-        <dream-art-set-console v-else-if="view === 'art-sets'" :key="viewerKey" />
+        <dream-art-set-console
+          v-else-if="view === 'art-sets'"
+          :key="viewerKey"
+        />
         <daily-dream-pitch-review
           v-else
           :requests="drafts"
@@ -630,7 +633,6 @@ function effectiveFacetSummary(output: DailyDreamOutputInput): string {
     ...(unavailable ? [unavailable + ' unavailable or loading'] : []),
   ].join(' · ')
 }
-
 
 function addOutput(kind: DailyDreamOutputKind): void {
   if (outputs.value.length >= DAILY_DREAM_MAX_OUTPUTS) return

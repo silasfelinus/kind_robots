@@ -349,15 +349,25 @@ assert.deepEqual(dreamArtSetNextOrdinals(uiReceipts, 1), [26])
 assert.deepEqual(dreamArtSetNextOrdinals(uiReceipts, -1), [])
 assert.ok(dreamArtSetRetryable(uiReceipts[1]))
 assert.ok(!dreamArtSetRetryable(uiReceipts[2]))
-const setDirectory = readFileSync('server/api/daily-dream-studio/art-sets/index.get.ts', 'utf8')
+const setDirectory = readFileSync(
+  'server/api/daily-dream-studio/art-sets/index.get.ts',
+  'utf8',
+)
 assert.ok(setDirectory.includes('requireDailyDreamMember(event)'))
 assert.ok(setDirectory.includes('userId: auth.user.id'))
 assert.ok(setDirectory.includes('private, no-store'))
 assert.ok(!setDirectory.includes('plan: true'))
-const artSetConsole = readFileSync('components/dreams/dream-art-set-console.vue', 'utf8')
+const artSetConsole = readFileSync(
+  'components/dreams/dream-art-set-console.vue',
+  'utf8',
+)
 assert.ok(artSetConsole.includes('useDreamArtSetStore'))
 assert.ok(artSetConsole.includes('current !== epoch'))
 assert.ok(artSetConsole.includes('stopDispatch.value'))
 assert.ok(artSetConsole.includes('await store.dispatch(id, ordinal'))
 assert.ok(artSetConsole.includes('await readPlan(current, id, chunk)'))
-assert.ok(readFileSync('components/dreams/daily-dream-studio.vue', 'utf8').includes('<dream-art-set-console'))
+assert.ok(
+  readFileSync('components/dreams/daily-dream-studio.vue', 'utf8').includes(
+    '<dream-art-set-console',
+  ),
+)

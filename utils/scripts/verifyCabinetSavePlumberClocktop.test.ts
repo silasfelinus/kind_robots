@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import {
+  CLOCKTOP_STOPS,
   CLOCKTOP_WHEEL,
+  WILDWATER_COURSE_CODES,
   TILE,
   WORLD_FOUR,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput } from '../arcade/types'
+import { frame, walkTo } from './savePlumberCanopiesRoute'
 
 const wheel = CLOCKTOP_WHEEL
 const def = WORLD_FOUR.find((course) => course.code === '4-4')!
@@ -227,3 +230,61 @@ assert.notDeepEqual(
 )
 assert.equal(arena.platforms.filter((deck) => deck.finaleOrbit).length, 4)
 console.log('Tick-Tock Duchess: earned phase three releases moving wheel decks')
+
+// Localized Clock Stops encounter; only the spawn is relocated.
+{
+  const wild = def.wildwater!
+  assert.equal(wild.name, 'Clock Stops')
+  assert.ok(WILDWATER_COURSE_CODES.includes(def.code))
+  const frozen = new PlumberRun(
+    { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+    {
+      customLevel: {
+        ...def,
+        rows: def.rows.map((line, row) => {
+          const clean = line.replace('@', '.')
+          const col = CLOCKTOP_STOPS.tap.col
+          return row === 20
+            ? clean.slice(0, col) + '@' + clean.slice(col + 1)
+            : clean
+        }),
+      },
+    },
+  )
+  for (let i = 0; i < 70; i++) frame(frozen)
+  frame(frozen, [], ['x'])
+  assert.ok(frozen.clockStopped)
+  const foes = frozen.foes.map((foe) => [foe.x, foe.y, foe.timer])
+  const gondolas = frozen.platforms.filter((p) => p.kind === 'gondola')
+  const decks = gondolas.map((p) => [p.x, p.y])
+  for (let i = 0; i < 90; i++) frame(frozen)
+  assert.deepEqual(
+    frozen.foes.map((foe) => [foe.x, foe.y, foe.timer]),
+    foes,
+  )
+  assert.deepEqual(gondolas.map((p) => [p.x, p.y]), decks)
+  const target = frozen.platforms.find(
+    (p) =>
+      p.kind === 'frozen' &&
+      Math.abs(p.x + p.w / 2 - (wild.pearl.col + 0.5) * TILE) < 1,
+  )!
+  assert.ok(target)
+  walkTo(frozen, wild.pearl.col - 2)
+  for (let i = 0; i < 240 && frozen.wildwaterActive; i++) {
+    const input = emptyInput()
+    const error = target.x + target.w / 2 - frozen.hero.x - frozen.hero.vx * 4
+    input.held.right = error > 3
+    input.held.left = error < -3
+    if (frozen.ground) input.pressed.a = true
+    input.held.a = input.pressed.a || frozen.hero.vy < 0
+    frozen.update(input)
+  }
+  assert.ok(frozen.clockStopLandings > 0)
+  assert.ok(frozen.pearls.has(def.code))
+  assert.equal(frozen.clockStopped, false)
+  assert.equal(frozen.platforms.some((p) => p.kind === 'frozen'), false)
+  for (let i = 0; i < 12; i++) frame(frozen)
+  assert.notDeepEqual(gondolas.map((p) => [p.x, p.y]), decks)
+  assert.equal(frozen.deaths, 0)
+}
+console.log('Clock Stops: frozen machinery, enemy platform, Pearl and restart')

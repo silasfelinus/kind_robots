@@ -12,7 +12,9 @@
 // the released row is visible to both. This also guards the queue browser's
 // completed ordering: DONE jobs are completion history, so the latest updated
 // row must lead even when an older ArtJob id finishes after newer ids.
+import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
+import { formatArtJobProcessingTime } from '../artJobFields'
 import {
   RELAY_CLAIM_RELEASE_REASON,
   relayClaimReleaseError,
@@ -158,10 +160,10 @@ for (const required of [
   'Queued {{ formatDateTime(job.createdAt) }}',
   'Started {{ formatDateTime(jobStartedAtValue) }}',
   'Finished {{ formatDateTime(jobFinishedAtValue) }}',
-  'Generated in {{ generationDuration }}',
+  "Processing time: {{ generationDuration || 'Unavailable' }}",
   "props.job.status === 'DONE' ? artJobFinishedAt(props.job) : null",
   'const generationDuration = computed<string>',
-  'return formatElapsed((finishedAt - startedAt) / 1000)',
+  'formatArtJobProcessingTime(jobStartedAtValue.value, jobFinishedAtValue.value)',
 ]) {
   assertIncludes(card, 'ArtJob queue card queued/start/finish timing', required)
 }
@@ -171,5 +173,21 @@ assertIncludes(
   'ArtJob slideshow finish timestamp',
   'currentJob.value ? artJobFinishedAt(currentJob.value) : null',
 )
+
+const start = '2026-12-13T12:00:00Z'
+assert.equal(formatArtJobProcessingTime(start, start), '0s')
+assert.equal(
+  formatArtJobProcessingTime(start, '2026-12-13T12:03:42Z'),
+  '3m 42s',
+)
+assert.equal(
+  formatArtJobProcessingTime(start, '2026-12-13T13:05:09Z'),
+  '1h 5m 9s',
+)
+assert.equal(formatArtJobProcessingTime(null, start), '')
+assert.equal(formatArtJobProcessingTime(start, null), '')
+assert.equal(formatArtJobProcessingTime('invalid', start), '')
+assert.equal(formatArtJobProcessingTime(start, 'invalid'), '')
+assert.equal(formatArtJobProcessingTime('2026-12-14T12:00:00Z', start), '')
 
 console.log('Art queue relay-slot, list ordering, and timestamps verified.')

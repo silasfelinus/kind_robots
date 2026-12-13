@@ -76,9 +76,9 @@ function friendshipLine(id: MonstriqueCharacterId): string | undefined {
       (FRIENDSHIP_TARGET[friendship.target] ?? friendship.target) === id,
   )
   if (!entry) return undefined
-  const speaker = /^([^:]+):\s(.*)$/.exec(entry.again)
-  if (!speaker || /\b[A-Z][a-z]+:\s/.test(speaker[2]!)) return undefined
-  return speaker[2]
+  const line = /^([^:]+):\s(.*)$/.exec(entry.again)?.[2] ?? ''
+  if (!line || /\b[A-Z][a-z]+:\s/.test(line)) return undefined
+  return line
 }
 
 function bioFor(id: MonstriqueCharacterId): string | undefined {

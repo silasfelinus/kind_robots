@@ -126,10 +126,10 @@ for (const wave of CAST_WAVES) {
       }
       if (field === 'imagePath') {
         // Deepheart's rendered art is served from the Art table by id.
-        const served = /^\/api\/deepheart\/art\/(\d+)$/.exec(value)
+        const servedId = /^\/api\/deepheart\/art\/(\d+)$/.exec(value)?.[1]
         assert.ok(
-          served
-            ? deepheartArtIds.has(Number(served[1]))
+          servedId
+            ? deepheartArtIds.has(Number(servedId))
             : existsSync(join(root, 'public', value)),
           `${character.name} art ${value} is shipped`,
         )

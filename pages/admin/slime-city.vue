@@ -1063,19 +1063,54 @@
             }}</small>
             <h2>{{ inspectCard.name }}</h2>
           </span>
-          <button
-            type="button"
-            class="sc-inspect-close"
-            data-testid="slime-inspect-close"
-            @click="inspectId = null"
-          >
-            CLOSE ×
-          </button>
+          <span class="sc-inspect-tools">
+            <button
+              v-if="inspectDossier"
+              type="button"
+              class="sc-inspect-close"
+              data-testid="slime-inspect-dossier-toggle"
+              :aria-pressed="showDossier"
+              @click="showDossier = !showDossier"
+            >
+              {{ showDossier ? 'CARD LEVELS' : 'WHO THEY ARE' }}
+            </button>
+            <button
+              type="button"
+              class="sc-inspect-close"
+              data-testid="slime-inspect-close"
+              @click="inspectId = null"
+            >
+              CLOSE ×
+            </button>
+          </span>
         </header>
-        <SlimeCityCardEvolutions
-          class="sc-inspect-evolutions"
-          :card-id="inspectCard.id"
-        />
+        <article
+          v-if="showDossier && inspectDossier"
+          class="sc-dossier"
+          data-testid="slime-card-dossier"
+        >
+          <p class="sc-dossier-role">{{ inspectDossier.role }}</p>
+          <blockquote class="sc-dossier-voice">
+            “{{ inspectDossier.voice }}”
+          </blockquote>
+          <p>{{ inspectDossier.personality }}</p>
+          <h3>Wants</h3>
+          <p>{{ inspectDossier.wants }}</p>
+          <h3>Backstory</h3>
+          <p>{{ inspectDossier.backstory }}</p>
+          <h3>Quirks</h3>
+          <ul>
+            <li v-for="quirk in inspectDossier.quirks" :key="quirk">
+              {{ quirk }}
+            </li>
+          </ul>
+        </article>
+        <template v-else>
+          <SlimeCityCardEvolutions
+            class="sc-inspect-evolutions"
+            :card-id="inspectCard.id"
+          />
+        </template>
         <footer
           v-if="lab.view === 'cards' && collectionPane === 'deck'"
           class="sc-inspect-foot"
@@ -1107,6 +1142,7 @@ import { CARDS, type Card, type TeamId } from '~/utils/slimeCity/prototypes'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
 import { CLASH_MAX_LEVEL } from '~/utils/slimeCity/clash'
 import { clashCardFlavor } from '~/utils/slimeCity/clashEvolutions'
+import { slimeCityDossier } from '~/utils/slimeCity/dossiers'
 import { ALLIANCE_DECK_SIZE } from '~/utils/slimeCity/alliance'
 import { STREETS } from '~/utils/slimeCity/city'
 import { useSlimeCityStore } from '~/stores/slimeCity'
@@ -1433,6 +1469,13 @@ const inspectCard = computed(() =>
     ? (CARDS.find((card) => card.id === inspectId.value) ?? null)
     : null,
 )
+const showDossier = ref(false)
+const inspectDossier = computed(() =>
+  inspectCard.value ? slimeCityDossier(inspectCard.value.id) : undefined,
+)
+watch(inspectId, () => {
+  showDossier.value = false
+})
 const inspectInDeck = computed(() =>
   inspectCard.value
     ? lab.deckFormat === 'alliance'
@@ -3425,6 +3468,54 @@ onUnmounted(() => {
   font-size: clamp(1.3rem, 4cqw, 2.2rem);
   line-height: 1.1;
   font-weight: 950;
+}
+.sc-inspect-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+.sc-dossier {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: 44rem;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #dcebe4;
+}
+.sc-dossier p {
+  margin: 0 0 0.7rem;
+}
+.sc-dossier h3 {
+  margin: 0.9rem 0 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bcff61;
+}
+.sc-dossier ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+.sc-dossier li {
+  margin-bottom: 0.35rem;
+}
+.sc-dossier-role {
+  font-weight: 800;
+  color: #f1f8f1;
+}
+.sc-dossier-voice {
+  margin: 0 0 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid #c5ff59;
+  border-radius: 0.4rem;
+  background: #142932;
+  font-style: italic;
+  color: #f1f8f1;
 }
 .sc-inspect-evolutions {
   --evo-w: calc(min(60rem, 100cqw) - 2rem);

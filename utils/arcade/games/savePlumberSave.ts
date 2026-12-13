@@ -34,6 +34,11 @@ import {
   startId,
 } from './savePlumberOverworld'
 import { PLUMBER_ROSTER, rosterIndex } from './savePlumberRoster'
+import {
+  plumberModsActive,
+  readPlumberMods,
+  type PlumberMods,
+} from './savePlumberModifiers'
 
 export const PLUMBER_POWERS = [
   'springstep',
@@ -321,6 +326,18 @@ export type PlumberFile = {
   endlessBest: number
   album: PlumberAlbum
   quests?: QuestState
+  /**
+   * Golden Gear modifiers picked for the next game (savePlumberModifiers.ts):
+   * absent while all are off, and only ever ones the album's unique Gears
+   * unlock. A choice, never progress: modified games write nothing back.
+   */
+  mods?: PlumberMods
+}
+
+/** Modifiers the album unlocks, kept only while one is on. */
+function fileMods(raw: unknown, album: PlumberAlbum): { mods?: PlumberMods } {
+  const mods = readPlumberMods(raw, album.gears.length)
+  return plumberModsActive(mods) ? { mods } : {}
 }
 
 export const PLUMBER_SLUG = 'save-the-plumber'
@@ -570,13 +587,15 @@ export function readPlumberFile(raw: unknown): PlumberFile {
       readPlumberSlot(slots[i], r.v === 2),
     )
     const quests = readPlumberQuestState(r.quests)
+    const album = mergePlumberAlbum(r.album, normalized)
     return {
       v: 3,
       ...(quests ? { quests } : {}),
       active: count(r.active, SLOT_COUNT - 1) ? r.active : 0,
       slots: normalized,
       endlessBest: best(r.endlessBest),
-      album: mergePlumberAlbum(r.album, normalized),
+      album,
+      ...fileMods(r.mods, album),
     }
   }
   if (r.v !== 1) return empty
@@ -670,6 +689,11 @@ export function reconcilePlumberSaves(
     remote.quests,
     baseline?.quests,
   )
+  // Like the active file: a device that left its modifiers alone takes the other copy's.
+  const mods =
+    baseline && matchesCanonicalSave(local.mods, baseline.mods)
+      ? remote.mods
+      : local.mods
   return {
     status: 'merged',
     save: {
@@ -679,6 +703,7 @@ export function reconcilePlumberSaves(
       active,
       album,
       endlessBest: Math.max(local.endlessBest, remote.endlessBest),
+      ...fileMods(mods, album),
     },
   }
 }

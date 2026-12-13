@@ -23,6 +23,13 @@
                     : 'DEVICE SAVE'
             }}
           </span>
+          <span
+            v-if="plumber.modsActive"
+            class="plumber-progress plumber-unranked"
+            data-unranked
+          >
+            MODS ON · UNRANKED
+          </span>
         </div>
       </header-page-bar>
       <page-help label="Save the Plumber controls" @open="go('guide')" />
@@ -116,6 +123,19 @@
                   @click="go('play')"
                 >
                   FILES / ENDLESS <span>›</span>
+                </button>
+                <button
+                  type="button"
+                  class="plumber-option"
+                  data-open-mods
+                  @click="go('mods')"
+                >
+                  MODIFIERS
+                  <span>{{
+                    plumber.modsActive
+                      ? plumber.modNames.length + ' ON · UNRANKED ›'
+                      : '⚙ ' + plumber.uniqueGears + ' ›'
+                  }}</span>
                 </button>
                 <button
                   type="button"
@@ -679,6 +699,15 @@
           </section>
 
           <section
+            v-else-if="screen === 'mods'"
+            key="mods"
+            class="plumber-view plumber-guide-view"
+            aria-label="Golden Gear modifiers"
+          >
+            <ArcadePlumberModifiers @play="go('play')" />
+          </section>
+
+          <section
             v-else-if="screen === 'maker'"
             key="maker"
             class="plumber-view plumber-game-view"
@@ -735,6 +764,7 @@
               screen === 'worlds' ||
               screen === 'crew' ||
               screen === 'settings' ||
+              screen === 'mods' ||
               screen === 'achievements' ||
               screen === 'quests'
             "
@@ -753,6 +783,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import ArcadePlumberLevelMaker from '~/components/arcade/plumber-level-maker.vue'
+import ArcadePlumberModifiers from '~/components/arcade/plumber-modifiers.vue'
 import { useSavePlumberStore } from '~/stores/savePlumberStore'
 import { useArcadeStore } from '~/stores/arcadeStore'
 import { useUserStore } from '~/stores/userStore'
@@ -770,6 +801,7 @@ type Screen =
   | 'crew'
   | 'guide'
   | 'settings'
+  | 'mods'
   | 'achievements'
   | 'quests'
   | 'maker'
@@ -1045,6 +1077,10 @@ useHead({ title: 'Save the Plumber · Kind Robots Arcade' })
   letter-spacing: 0.12em;
   white-space: nowrap;
   color: var(--color-base-content);
+}
+.plumber-unranked {
+  border-color: var(--color-error);
+  color: var(--color-error);
 }
 .plumber-footer-actions {
   display: flex;

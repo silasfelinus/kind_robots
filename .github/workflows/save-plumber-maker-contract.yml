@@ -9,6 +9,10 @@ on:
       - 'utils/arcade/games/savePlumberMusic.ts'
       - 'utils/arcade/games/savePlumberOverworld.ts'
       - 'utils/arcade/games/savePlumberSave.ts'
+      - 'utils/arcade/games/savePlumberModifiers.ts'
+      - 'utils/scripts/verifySavePlumberModifiers.test.ts'
+      - 'components/arcade/plumber-modifiers.vue'
+      - 'stores/savePlumberStore.ts'
       - 'utils/arcade/games/savePlumberGen2Worlds.json'
       - 'components/arcade/plumber-level-maker.vue'
       - 'components/arcade/plumber-maker-sidebar.vue'
@@ -113,6 +117,8 @@ jobs:
         run: npx tsx utils/scripts/verifySavePlumberMaker.test.ts
       - name: Verify campaign movement, physics and checkpoints
         run: npx tsx utils/scripts/verifySavePlumberMovementReplay.test.ts
+      - name: Verify Golden Gear modifier unlocks, sandbox isolation and physics
+        run: npx tsx utils/scripts/verifySavePlumberModifiers.test.ts
       - name: Verify overworld exits, progression and save round trips
         run: npx tsx utils/scripts/verifySavePlumberOverworld.test.ts
       - name: Verify map inventory and Chandler shop purchase and save restoration

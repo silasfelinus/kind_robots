@@ -28,6 +28,9 @@ tutorial:
     Eight worlds
     On the Map tab, click an island on the overworld map, or a World chip below it, to scout that world's four stages, its boss and its locals. Arrow keys step between islands. Bluebell Pipeworks, Tideglass Marina, Lantern Orchard, Clockwork Fair, Cloudrail Commons, Crystal Underworks, Night Market Rooftops and Stardrain Citadel culminate in the rescue of the plumber. Painted vignettes replace the drawn scenes as the art pipeline delivers them.
 
+    Golden Gear modifiers
+    Unique Golden Gears in your album unlock optional modifiers on the title menu's Modifiers pane: Big Head at 3 Gears (looks only, same hitbox), Heavy Gravity at 6, Low Gravity at 9 and No Damage at 12 (foes and hazards cannot hurt her; pits and water still cost a life). Gears are counted once each, never spent. Big Head and No Damage combine with either gravity, but Heavy and Low Gravity are exclusive. Choose before you enter the game: the modifiers stay fixed until it ends. Any modifier makes the game unranked sandbox play, labelled UNRANKED on screen: it never saves clears, Gears, records, quests, achievements or high scores, so your file is exactly as you left it. Reset turns everything off.
+
     Casting call
     Meet the eight painted heroines on the Heroines tab; hover or tap one to preview her. You choose her in the cabinet when you start a new game, and the page then stars your saved heroine on the title screen and the map. Looks are cosmetic: every heroine shares one hitbox, but each has her own special ability on Y.
 ---

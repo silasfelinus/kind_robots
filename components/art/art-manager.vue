@@ -150,7 +150,7 @@
             </button>
           </div>
           <NuxtLink
-            v-if="queueLane === 'text'"
+            v-if="queueLane !== 'art'"
             to="/admin/text-manager"
             class="btn btn-ghost btn-xs shrink-0 self-start rounded-xl"
             data-testid="open-text-manager"
@@ -158,14 +158,45 @@
             <icon name="kind-icon:pen" class="kr-icon-3" />
             Open Text Manager
           </NuxtLink>
-          <template v-if="queueLane === 'art'">
-            <artjob-failed-page-requeue class="shrink-0" />
-            <artjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
-          </template>
-          <textjob-queue-browser
-            v-else
-            class="min-h-0 flex-1 overflow-hidden"
-          />
+          <div
+            class="grid min-h-0 flex-1 gap-2 overflow-hidden"
+            :class="
+              queueLane === 'both'
+                ? 'grid-rows-2 lg:grid-cols-2 lg:grid-rows-1'
+                : 'grid-cols-1 grid-rows-1'
+            "
+            data-testid="combined-queue-view"
+          >
+            <section
+              v-if="queueLane !== 'text'"
+              class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300"
+              aria-label="Art queue"
+            >
+              <h2
+                v-if="queueLane === 'both'"
+                class="shrink-0 px-3 pt-2 text-sm font-bold"
+              >
+                Art queue
+              </h2>
+              <artjob-failed-page-requeue class="shrink-0" />
+              <artjob-queue-browser class="min-h-0 flex-1 overflow-hidden" />
+            </section>
+            <section
+              v-if="queueLane !== 'art'"
+              class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-base-300"
+              aria-label="Text queue"
+            >
+              <h2
+                v-if="queueLane === 'both'"
+                class="shrink-0 px-3 pt-2 text-sm font-bold"
+              >
+                Text queue
+              </h2>
+              <textjob-queue-browser
+                class="min-h-0 flex-1 overflow-hidden"
+              />
+            </section>
+          </div>
         </div>
 
         <div
@@ -252,6 +283,7 @@ const GALLERY_VIEWS = [
 const ART_JOB_STATS_REFRESH_INTERVAL_MS = 60_000
 // Text lane (text-generation/t-018) sits beside the ArtJob queue.
 const QUEUE_LANES = [
+  { value: 'both', label: 'Both queues', icon: 'kind-icon:layers' },
   { value: 'art', label: 'Art queue', icon: 'kind-icon:image' },
   { value: 'text', label: 'Text queue', icon: 'kind-icon:chat' },
 ] as const
@@ -266,7 +298,13 @@ const serverStore = useServerStore()
 const userStore = useUserStore()
 const route = useRoute()
 const galleryView = ref<(typeof GALLERY_VIEWS)[number]['value']>('images')
-const queueLane = ref<QueueLane>(route.query.lane === 'text' ? 'text' : 'art')
+const queueLane = ref<QueueLane>(
+  route.query.lane === 'text'
+    ? 'text'
+    : route.query.lane === 'art'
+      ? 'art'
+      : 'both',
+)
 
 function setQueueLane(lane: QueueLane) {
   queueLane.value = lane
@@ -331,7 +369,7 @@ const shouldLiveRefreshArtJobs = computed(
   () =>
     userStore.isAdmin &&
     activeTab.value === 'artjob' &&
-    queueLane.value === 'art',
+    queueLane.value !== 'text',
 )
 
 async function loadManagerData(force = false) {

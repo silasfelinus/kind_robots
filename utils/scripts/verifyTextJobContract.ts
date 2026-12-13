@@ -733,6 +733,19 @@ assert.deepEqual(pausedSummary, {
   groups: [],
 })
 
+// Combined GPU queue view keeps both lane browsers mounted and art polling live.
+{
+  const manager = readFileSync(
+    'components/art/art-manager.vue',
+    'utf8',
+  )
+  assert.match(manager, /data-testid="combined-queue-view"/)
+  assert.match(manager, /grid-rows-2 lg:grid-cols-2 lg:grid-rows-1/)
+  assert.match(manager, /queueLane\.value !== 'text'/)
+  assert.match(manager, /v-if="queueLane !== 'text'"/)
+  assert.match(manager, /v-if="queueLane !== 'art'"/)
+}
+
 // Admin text lane (t-018): due targets 2 minutes to 5 days.
 assert.equal(TEXT_JOB_DUE_MIN_MINUTES, 2)
 assert.equal(TEXT_JOB_DUE_MAX_MINUTES, 5 * 24 * 60)

@@ -14426,8 +14426,9 @@ export class PlumberRun implements ArcadeGameInstance {
       }
       if (p.trapeze) {
         const nearChime =
-          Math.abs((this.tick % (p.trapeze.period / 2)) -
-            p.trapeze.period / 4) <= 8
+          Math.abs(
+            (this.tick % (p.trapeze.period / 2)) - p.trapeze.period / 4,
+          ) <= 8
         g.strokeStyle = nearChime ? '#ffe498' : '#a96a4d'
         g.lineWidth = 2
         g.beginPath()
@@ -14440,7 +14441,14 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(p.x, p.y, p.w, 7)
         g.fillStyle = nearChime ? '#fff0a3' : '#e7ae62'
         g.fillRect(p.x, p.y, p.w, 3)
-        this.text(g, nearChime ? 'CHIME!' : 'TRAPEZE', p.baseX, p.baseY - 7, 9, '#ffe498')
+        this.text(
+          g,
+          nearChime ? 'CHIME!' : 'TRAPEZE',
+          p.baseX,
+          p.baseY - 7,
+          9,
+          '#ffe498',
+        )
         continue
       }
       if (p.kind === 'gondola') {

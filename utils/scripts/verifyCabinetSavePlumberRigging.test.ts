@@ -198,7 +198,12 @@ assert.equal(summit.deaths, 0)
   const swing = RIGGING_TRAPEZE
   const sounds: string[] = []
   const midpoint = new PlumberRun(
-    { rng: () => 0.5, sound: { play: (cue) => sounds.push(cue) }, demo: false, hiScore: 0 },
+    {
+      rng: () => 0.5,
+      sound: { play: (cue) => sounds.push(cue) },
+      demo: false,
+      hiScore: 0,
+    },
     {
       customLevel: {
         ...def,

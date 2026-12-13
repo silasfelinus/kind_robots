@@ -9,6 +9,10 @@ on:
       - 'utils/arcade/games/savePlumberMusic.ts'
       - 'utils/arcade/games/savePlumberOverworld.ts'
       - 'utils/arcade/games/savePlumberSave.ts'
+      - 'utils/arcade/games/savePlumberModifiers.ts'
+      - 'utils/scripts/verifySavePlumberModifiers.test.ts'
+      - 'components/arcade/plumber-modifiers.vue'
+      - 'stores/savePlumberStore.ts'
       - 'utils/arcade/games/savePlumberGen2Worlds.json'
       - 'components/arcade/plumber-level-maker.vue'
       - 'components/arcade/plumber-maker-sidebar.vue'
@@ -68,6 +72,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberRigging.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberClocktop.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberWindmill.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts'
@@ -114,6 +119,8 @@ jobs:
         run: npx tsx utils/scripts/verifySavePlumberMaker.test.ts
       - name: Verify campaign movement, physics and checkpoints
         run: npx tsx utils/scripts/verifySavePlumberMovementReplay.test.ts
+      - name: Verify Golden Gear modifier unlocks, sandbox isolation and physics
+        run: npx tsx utils/scripts/verifySavePlumberModifiers.test.ts
       - name: Verify overworld exits, progression and save round trips
         run: npx tsx utils/scripts/verifySavePlumberOverworld.test.ts
       - name: Verify map inventory and Chandler shop purchase and save restoration
@@ -179,7 +186,7 @@ jobs:
 
       - name: Verify Mirror Ticket Hall reversal and reflected exit
         run: npx tsx utils/scripts/verifyCabinetSavePlumberMirrorHall.test.ts
-      - name: Verify Calliope Keep beat platforms and double tempo
+      - name: Verify Calliope Keep beat platforms, double-tempo Test and connected clear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCalliope.test.ts
       - name: Verify Ropeway Home cable cars climb the cliff to the summit
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRopeway.test.ts
@@ -191,6 +198,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberBecalmedInn.test.ts
       - name: Verify Clocktop Big Wheel gondola ride
         run: npx tsx utils/scripts/verifyCabinetSavePlumberClocktop.test.ts
+      - name: Verify Windmill Platform corridors, gear rooms, sails, updraft secret and Tailwind race
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberWindmill.test.ts
       - name: Verify Glassboat Boneyard beached hull rooms and mast climb
         run: npx tsx utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts
       - name: Verify Glassboat Boneyard waterspout crow's-nest Gear

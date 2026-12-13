@@ -9,10 +9,23 @@ import {
 import {
   PLUMBER_SLUG,
   readPlumberFile,
+  type PlumberFile,
   readPlumberSave,
 } from '~/utils/arcade/games/savePlumberSave'
 import { completionPercent } from '~/utils/arcade/games/savePlumberOverworld'
 import { CAMPAIGN } from '~/utils/arcade/games/savePlumberLevels'
+import {
+  PLUMBER_MODIFIERS,
+  PLUMBER_MODS_OFF,
+  plumberModNames,
+  plumberModOn,
+  plumberModsActive,
+  plumberModUnlocked,
+  readPlumberMods,
+  togglePlumberMod,
+  type PlumberModKey,
+  type PlumberMods,
+} from '~/utils/arcade/games/savePlumberModifiers'
 
 /**
  * The front page's view of the player's Save the Plumber run. The heroine is
@@ -63,6 +76,35 @@ export const useSavePlumberStore = defineStore('savePlumber', () => {
       : 0,
   )
 
+  /** Unique Golden Gears in the persistent album: what unlocks modifiers (t-107). */
+  const uniqueGears = computed(() => album.value.gears.length)
+  const mods = computed<PlumberMods>(() => file.value.mods ?? PLUMBER_MODS_OFF)
+  const modsActive = computed(() => plumberModsActive(mods.value))
+  const modNames = computed(() => plumberModNames(mods.value))
+  /** The pane's rows: each modifier, whether the album unlocks it and whether it is on. */
+  const modifiers = computed(() =>
+    PLUMBER_MODIFIERS.map((mod) => ({
+      ...mod,
+      unlocked: plumberModUnlocked(mod.key, uniqueGears.value),
+      on: plumberModOn(mods.value, mod.key),
+    })),
+  )
+
+  /** Keep a modifier choice in the file for the next game; a locked one never sticks. */
+  function setMods(next: PlumberMods) {
+    const checked = readPlumberMods(next, uniqueGears.value)
+    const saved: PlumberFile = { ...file.value }
+    delete saved.mods
+    if (plumberModsActive(checked)) saved.mods = checked
+    arcade.recordSave(PLUMBER_SLUG, saved)
+  }
+  function toggleMod(key: PlumberModKey) {
+    setMods(togglePlumberMod(mods.value, key, uniqueGears.value))
+  }
+  function resetMods() {
+    setMods(PLUMBER_MODS_OFF)
+  }
+
   return {
     screen,
     setScreen,
@@ -79,5 +121,12 @@ export const useSavePlumberStore = defineStore('savePlumber', () => {
     gearTotal,
     endlessBest,
     percent,
+    uniqueGears,
+    mods,
+    modsActive,
+    modNames,
+    modifiers,
+    toggleMod,
+    resetMods,
   }
 })

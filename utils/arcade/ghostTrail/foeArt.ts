@@ -1084,6 +1084,19 @@ function drawCrow(g: G, f: FoeArtFoe, tick: number) {
   const frame = Math.floor(f.t / 5) % CROW_FRAMES
   const x = snap(g, f.x)
   const y = snap(g, f.y - CROW_LIFT)
+  if (drawFoeAtlas(g, 'crow-fly', x, y, face, f.t)) {
+    // The painted crow: its own eye and talons sit lower and further forward than the code one's.
+    glow(g, sideX(x, face, -8), y - 4.5, 2.4, '#ffd75e', 0.35)
+    if (f.carrying) {
+      const bx = sideX(x, face, -3)
+      glow(g, bx, y + 11, 4, AMBER[2], 0.3 + Math.sin(tick / 6) * 0.12)
+      drawBaked(g, 'gt-foes-crow-bundle', bx - 5, y + 6, 10, 10, (b) => {
+        b.scale(10 / 18, 10 / 18)
+        paintBundle(b)
+      })
+    }
+    return
+  }
   drawBaked(
     g,
     `gt-foes-crow-${frame}-${f.carrying ? 'bundle' : 'bare'}`,

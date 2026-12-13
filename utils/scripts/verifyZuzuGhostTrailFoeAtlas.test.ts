@@ -124,6 +124,13 @@ for (const [foe, clips] of Object.entries(SETS)) {
   const have = clips.filter((c) => seen.has(c)).length
   assert.ok(have === 0 || have === clips.length, `${foe} atlas set is partial`)
 }
-assert.ok(seen.has('coyote-walk') && seen.has('ghost-float'))
+assert.ok(
+  seen.has('coyote-walk') && seen.has('ghost-float') && seen.has('crow-fly'),
+)
+assert.equal(
+  foeAtlasFor('crow-fly')?.anchorY,
+  96,
+  'the crow pivots on its body centre',
+)
 
 console.log('Ghost Trail foe atlas frame, mirror and set contract passed')

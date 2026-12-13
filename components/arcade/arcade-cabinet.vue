@@ -2157,6 +2157,8 @@ function tick() {
         ).replayClear
         if (clear) store.recordRainbowReplayMedal(clear.act, clear.medal)
         qualifies = false
+      } else if ((game as { unranked?: boolean }).unranked === true) {
+        qualifies = false
       } else {
         void store.awardRunAchievements(props.slug, {
           score: lastScore,

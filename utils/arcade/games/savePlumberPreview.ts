@@ -73,6 +73,12 @@ import {
   bossStillFlipX,
 } from './savePlumberAnimations'
 import { drawHeroine } from './savePlumberHeroineArt'
+import {
+  PLUMBER_GRAVITY_SCALE,
+  PLUMBER_MODS_OFF,
+  plumberModsActive,
+  type PlumberMods,
+} from './savePlumberModifiers'
 import { drawHeroineMotion, isMotionHeroine } from './savePlumberPipMotion'
 import {
   plumberCinematicClip,
@@ -313,6 +319,9 @@ const HONEY_JAR_TALL = 14
 const HONEY_CATCH = 14
 /** Her sprite's height in pixels (before her roster scale). */
 const HERO_SPRITE = 36
+/** Big Head (t-107): the share of her drawn height below the neck, and how much larger the head draws. */
+const BIG_HEAD_NECK = 0.62
+const BIG_HEAD_SCALE = 1.6
 const START_LIVES = 3
 const HEARTS = 3
 const CHANDLER_STOCK = [
@@ -474,6 +483,7 @@ type Platform = {
     | 'spout'
     | 'planter'
     | 'gondola'
+    | 'mill'
     | 'trapeze'
     | 'frozen'
     | 'furniture'
@@ -498,6 +508,8 @@ type Platform = {
   trapeze?: { radius: number; period: number }
   /** Storm Indoors: a piece of the Becalmed Inn's furniture in flight. */
   innFlight?: InnFlight
+  /** A Windmill Platform sail or gear tooth riding its wheel's circle. */
+  mill?: { radius: number; period: number; count: number }
   finaleOrbit?: {
     started: number
     radiusX: number
@@ -798,6 +810,11 @@ type Waterspout = {
   timer: number
 }
 const GUST = 0.9
+/** Tailwind (5-2 Wildwater): the steady push of a reversed wind corridor. */
+export const TAILWIND = 2.4
+/** An updraft's lift on a gliding heroine, and the fastest it raises her. */
+const UPDRAFT_LIFT = 0.8
+export const UPDRAFT_RISE = 2.2
 /** Crystal bridges glow for BRIDGE_LIT ticks of every BRIDGE_CYCLE. */
 const BRIDGE_CYCLE = 270
 const BRIDGE_LIT = 180
@@ -1369,6 +1386,9 @@ export class PlumberRun implements ArcadeGameInstance {
   /** The cabinet's three save slots (Gen-2, conductor save-the-plumber t-011). */
   private file: PlumberFile
   private resume: PlumberSave | null
+  /** Golden Gear modifiers, frozen for this whole game (t-107); off in the demo, autopilot and Maker. */
+  readonly mods: Readonly<PlumberMods>
+  private readonly heroGravity: number
   /** File select: the highlighted slot, and whether Y has armed an erase. */
   slotCursor = 0
   private fileIntent: 'new' | 'continue' | undefined
@@ -1517,6 +1537,10 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.tick - this.musicBoxPausedTicks
   }
   private clockWheel: StageDef['clockWheel']
+  private millWheels: NonNullable<StageDef['millWheels']> = []
+  private updrafts: NonNullable<StageDef['updrafts']> = []
+  /** Whether she glided inside an updraft last tick (for its whoosh). */
+  private inUpdraft = false
   /** Counted warnings, followed by the fourth-chime swing. */
   duchessChimes = 0
   duchessRewinds = 0
@@ -1678,6 +1702,8 @@ export class PlumberRun implements ArcadeGameInstance {
   calliopePipes = 0
   calliopeReturns = 0
   calliopeNotes: { x: number; y: number; returning: boolean }[] = []
+  /** The beaten Calliope has opened its east wall onto the Test corridor. */
+  calliopeOpen = false
   gusts: Gust[] = []
   /** Crates in flight from the Pocket Lift. */
   thrown: Soot[] = []
@@ -1907,6 +1933,11 @@ export class PlumberRun implements ArcadeGameInstance {
     this.slowReading = options.slowReading === true
     this.rng = options.rng
     this.file = readPlumberFile(this.demo ? null : options.resume)
+    this.mods = Object.freeze({
+      ...PLUMBER_MODS_OFF,
+      ...(this.autopilot || this.customLevel ? {} : this.file.mods),
+    })
+    this.heroGravity = PLUMBER_GRAVITY_SCALE[this.mods.gravity]
     this.resume = readPlumberSave(this.file)
     this.slotCursor = this.file.active
     this.heroineSeed = this.resume?.heroine ?? plumberHeroine().seed
@@ -1976,7 +2007,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** What the cabinet keeps: the three-slot file, or null before anything is worth keeping. */
   get save(): PlumberFile | null | undefined {
-    if (this.demo || this.customLevel) return undefined
+    if (this.demo || this.customLevel || this.unranked) return undefined
     const empty = this.file.slots.every((slot) => !slot)
     const hasSouvenirs =
       this.file.album.done.length > 0 ||
@@ -1993,6 +2024,20 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private get slot(): PlumberSlot | null {
     return this.file.slots[this.file.active] ?? null
+  }
+
+  /**
+   * A modified game is unranked sandbox play: it never writes the file and
+   * earns no clears, Gears, records, quests, achievements or board entries.
+   * Frozen with the modifiers, so it holds for the entire attempt.
+   */
+  get unranked(): boolean {
+    return plumberModsActive(this.mods)
+  }
+
+  /** The cabinet offers no high-score entry for an unranked game. */
+  get scoreBoard(): string | null | undefined {
+    return this.unranked ? null : undefined
   }
 
   /** The map's view of this slot's progress. */
@@ -2054,7 +2099,8 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Credit only human campaign play, never the attract pilot or Maker. */
   private recordQuest(metric: string, amount = 1) {
-    if (this.autopilot || this.customLevel || this.endless) return
+    if (this.autopilot || this.customLevel || this.endless || this.unranked)
+      return
     const now = new Date()
     this.file = {
       ...this.file,
@@ -2069,6 +2115,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Write the run into the active slot. */
   private remember(extra: Partial<PlumberSlot> = {}) {
+    if (this.unranked) return
     const slots = this.file.slots.slice()
     slots[this.file.active] = {
       heroine: this.heroineSeed,
@@ -2107,7 +2154,8 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private archiveOutcome(outcome: PlumberRunMemory['outcome']) {
     const slot = this.slot
-    if (!slot || this.demo || this.customLevel || this.endless) return
+    if (!slot || this.demo || this.customLevel || this.endless || this.unranked)
+      return
     this.file = {
       ...this.file,
       album: archivePlumberRun(
@@ -2122,7 +2170,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** Keep a new Endless best beside (never inside) the save slots. */
   private rememberEndless() {
-    if (this.distance <= this.endlessBest) return
+    if (this.unranked || this.distance <= this.endlessBest) return
     this.endlessBest = this.distance
     this.file = { ...this.file, endlessBest: this.endlessBest }
   }
@@ -2134,18 +2182,26 @@ export class PlumberRun implements ArcadeGameInstance {
 
   /** What this game earned for good: achievement keys and roster parts. */
   get mastered(): string[] {
-    return this.demo || this.customLevel ? [] : this.earnedMastery
+    return this.demo || this.customLevel || this.unranked
+      ? []
+      : this.earnedMastery
   }
 
   /** Keep a mastery id (never in the demo or a Maker course). */
   private master(id: string) {
-    if (this.demo || this.customLevel) return
+    if (this.demo || this.customLevel || this.unranked) return
     if (!this.earnedMastery.includes(id)) this.earnedMastery.push(id)
   }
 
   /** Queue an achievement at its deed (never in the demo or a Maker course). */
   private feat(id: PlumberFeat) {
-    if (this.demo || this.customLevel || this.earnedMastery.includes(id)) return
+    if (
+      this.demo ||
+      this.customLevel ||
+      this.unranked ||
+      this.earnedMastery.includes(id)
+    )
+      return
     this.master(id)
     this.feats.push(id)
   }
@@ -2259,6 +2315,10 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     if (!this.fileIntent && keys.pressed.y && chosen) {
+      if (this.unranked) {
+        this.sound.play('warn')
+        return
+      }
       if (!this.eraseArmed) {
         this.eraseArmed = true
         this.sound.play('blip')
@@ -2637,6 +2697,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const last = this.stageIndex + 1 >= CAMPAIGN.length
     if (this.autopilot)
       return this.beginDemoStage(last ? 0 : this.stageIndex + 1)
+    if (this.unranked) return this.leaveSandboxCourse()
     if (this.cottageRun || this.honeyRun) {
       this.mapNodeId = (
         this.honeyRun ? BEEKEEPERS_COTTAGE : TINKERS_COTTAGE
@@ -2674,6 +2735,18 @@ export class PlumberRun implements ArcadeGameInstance {
       return
     }
     this.enterMap(opened)
+  }
+
+  /** A modified clear leaves no trace: the file's own memory returns on the map node she came from. */
+  private leaveSandboxCourse() {
+    const node = this.mapNodeId
+    const slot = this.slot
+    this.loadSlotMemory(slot)
+    this.score = slot?.score ?? 0
+    this.lives = slot?.lives ?? START_LIVES
+    this.tokens = slot?.tokens ?? 0
+    this.mapNodeId = node
+    this.enterMap()
   }
 
   private beginDemoStage(index: number) {
@@ -2849,6 +2922,32 @@ export class PlumberRun implements ArcadeGameInstance {
         this.platforms.push(deck)
       }
     }
+    this.millWheels = def.millWheels ?? []
+    this.updrafts = def.updrafts ?? []
+    this.inUpdraft = false
+    for (const wheel of this.millWheels)
+      for (let index = 0; index < wheel.count; index++) {
+        const deck: Platform = {
+          kind: 'mill',
+          x: 0,
+          y: 0,
+          w: wheel.deck * TILE,
+          baseX: wheel.col * TILE,
+          baseY: wheel.row * TILE,
+          sign: index,
+          dx: 0,
+          dy: 0,
+          mill: {
+            radius: wheel.radius * TILE,
+            period: wheel.period,
+            count: wheel.count,
+          },
+        }
+        const at = this.platformAt(deck, this.tick)
+        deck.x = at.x
+        deck.y = at.y
+        this.platforms.push(deck)
+      }
     if (def.trapeze) {
       const swing = def.trapeze
       const deck: Platform = {
@@ -3053,6 +3152,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.calliopePipes = 0
     this.calliopeReturns = 0
     this.calliopeNotes = []
+    this.calliopeOpen = false
     this.slopeRush = def.slopeRush
     let rushers = 0
     this.rustValve = def.rustValve
@@ -5135,7 +5235,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (!keys.held.a && !keys.held.up && hero.vy > 3.4) hero.vy = 3.4
     if (this.moveX(hero, HALF, TALL, hero.vx)) hero.vx = 0
-    hero.vy = Math.max(-9, hero.vy - GRAVITY)
+    hero.vy = Math.max(-9, hero.vy - GRAVITY * this.heroGravity)
     this.ground = false
     const hit = this.moveY(hero, HALF, TALL, hero.vy)
     if (hit) {
@@ -5322,10 +5422,12 @@ export class PlumberRun implements ArcadeGameInstance {
           sailing ? (draught ? INN_DRAUGHT_SINK : SAIL_FALL) : floating ? 4 : 9,
           hero.vy +
             GRAVITY *
+              this.heroGravity *
               (floating || sailing ? FLOAT : 1) *
               (this.bigTopGravity ? BIG_TOP_GRAVITY : 1),
         )
       if (this.clinging) hero.vy = Math.min(hero.vy, JUICE_SLIDE)
+      this.updraftLift()
       const cider = this.ciderUnderHero()
       if (cider !== null) {
         const sink = hero.y + TALL - cider - CIDER_FLOAT
@@ -5527,7 +5629,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       this.stage.gate !== null &&
       !this.locked &&
-      (!this.calliopeArena || !this.activePipeRoom)
+      (!this.calliopeArena ||
+        (!this.activePipeRoom && hero.x < this.calliopeArena.end * TILE))
     ) {
       const gateX = (this.stage.gate + 1) * TILE + HALF
       if (hero.x > gateX + TILE) {
@@ -6229,11 +6332,52 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.power === 'ballast' ? 0 : this.windAt(x, t)
   }
 
-  /** The headwind push at `x` on tick `t`: gusts blow for half of every cycle. */
+  /**
+   * The headwind push at `x` on tick `t`: gusts blow for half of every cycle.
+   * While Tailwind (5-2's Wildwater) lasts every corridor blows east instead.
+   */
   windAt(x: number, t: number): number {
     const col = Math.floor(x / TILE)
     if (!this.windy[col]) return 0
+    if (this.tailwindBlowing) return TAILWIND
     return t % 300 < 150 ? -GUST : 0
+  }
+
+  /** Tailwind: the 5-2 Wildwater has reversed every wind corridor. */
+  get tailwindBlowing(): boolean {
+    return this.wildwaterActive && this.wildwater?.tailwind === true
+  }
+
+  /** Whether a gliding heroine at (`x`, `y`) pixels is inside an updraft. */
+  updraftAt(x: number, y: number): boolean {
+    const col = Math.floor(x / TILE)
+    const row = Math.floor(y / TILE)
+    return this.updrafts.some(
+      (draft) =>
+        col >= draft.from &&
+        col <= draft.to &&
+        row >= draft.top &&
+        row <= draft.bottom,
+    )
+  }
+
+  /**
+   * An updraft lifts a heroine gliding on the Sailwing (the Bellows Glider):
+   * with jump held inside one she rises instead of sinking.
+   */
+  private updraftLift() {
+    const hero = this.hero
+    const lifted =
+      this.updrafts.length > 0 &&
+      this.power === 'sailwing' &&
+      this.jumpHeld &&
+      !this.ground &&
+      this.updraftAt(hero.x, hero.y + TALL / 2)
+    if (lifted) {
+      hero.vy = Math.max(-UPDRAFT_RISE, hero.vy - UPDRAFT_LIFT)
+      if (!this.inUpdraft) playPlumberCue(this.sound, 'updraft')
+    }
+    this.inUpdraft = lifted
   }
 
   private beltUnder(body: Body): number {
@@ -6367,7 +6511,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const room = this.activePipeRoom
     if (room) return this.roomCameraAxis(this.hero.x, room.left, room.right, W)
     const max = this.stage.cols * TILE - W
-    if (this.locked)
+    if (this.locked && !this.calliopeOpen)
       return this.calliopeArena
         ? Math.max(0, this.calliopeArena.end * TILE - W)
         : max
@@ -7994,6 +8138,11 @@ export class PlumberRun implements ArcadeGameInstance {
       this.sound.play('warn')
       return true
     }
+    if (wild.tailwind && this.power !== 'sailwing') {
+      // The race is flown: without the glider the tailwind only blows her off.
+      this.sound.play('warn')
+      return true
+    }
     if (wild.inversion && (this.power !== 'tidecoat' || this.mounted)) {
       this.sound.play('warn')
       return true
@@ -8159,6 +8308,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (wild.reverseLifts) this.liftReverseAt = this.tick
     if (wild.stormIndoors) this.stormInnFurniture(wild.stormIndoors)
+    if (wild.tailwind) playPlumberCue(this.sound, 'tailwind')
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
     if (wild.tilt) {
@@ -11026,7 +11176,7 @@ export class PlumberRun implements ArcadeGameInstance {
         }
         return
       case 'defeat':
-        if (boss.timer <= 0) this.stageClear()
+        if (boss.timer <= 0) this.openCalliopeWall()
         return
     }
 
@@ -11064,6 +11214,17 @@ export class PlumberRun implements ArcadeGameInstance {
     this.calliopeNotes = this.calliopeNotes.filter(
       (note) => note.x > arena.gate * TILE,
     )
+  }
+
+  /** The beaten Calliope opens the arena's east wall onto the Test corridor. */
+  private openCalliopeWall() {
+    const col = this.calliopeArena!.end
+    for (let row = 0; row < this.stage.rows; row++)
+      if (this.solidAt(col, row) === SOLID_BLOCK) this.setSolid(col, row, 0)
+    this.calliopeOpen = true
+    this.calliopeNotes = []
+    this.boss = null
+    this.sound.play('extra')
   }
 
   private hitBoss(
@@ -11107,6 +11268,7 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private hurt(dir: number) {
     if (this.immune || this.shielded || this.mode !== 'play') return
+    if (this.mods.noDamage) return
     this.stageHits++
     if (this.mounted) {
       const gurgle = this.gurgle!
@@ -11713,6 +11875,14 @@ export class PlumberRun implements ArcadeGameInstance {
         y: flight.fromY + (flight.toY - flight.fromY) * f,
       }
     }
+    if (p.mill) {
+      const { radius, period, count } = p.mill
+      const angle = Math.PI * 2 * (t / period + p.sign / count)
+      return {
+        x: p.baseX + Math.sin(angle) * radius - p.w / 2,
+        y: p.baseY + Math.cos(angle) * radius,
+      }
+    }
     if (p.cable) {
       const run = p.cable
       const f = cableCarFraction(t + run.phase, run.travel, run.dwell)
@@ -12096,6 +12266,19 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   render(g: CanvasRenderingContext2D) {
+    this.renderMode(g)
+    if (this.unranked) this.renderUnranked(g)
+  }
+
+  /** The explicit label on every screen of a modified game. */
+  private renderUnranked(g: CanvasRenderingContext2D) {
+    const y = this.mode === 'title' || this.mode === 'files' ? H - 18 : 27
+    g.fillStyle = 'rgba(122, 28, 52, 0.88)'
+    g.fillRect(4, y, 64, 14)
+    this.text(g, 'UNRANKED', 36, y + 11, 9, '#ffe3ea')
+  }
+
+  private renderMode(g: CanvasRenderingContext2D) {
     switch (this.mode) {
       case 'title':
         return this.renderTitle(g)
@@ -12147,7 +12330,9 @@ export class PlumberRun implements ArcadeGameInstance {
             'GAME OVER',
             this.customLevel
               ? 'Try this course again from the Maker'
-              : `Your file keeps ${this.stage.code} on the world map`,
+              : this.unranked
+                ? 'Unranked sandbox: your file is unchanged'
+                : `Your file keeps ${this.stage.code} on the world map`,
           )
     }
   }
@@ -15651,6 +15836,90 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(p.x + 3, p.y + 21, p.w - 6, 3)
   }
 
+  /** Updrafts: pale streaks rising through the column of air. */
+  private renderUpdrafts(g: CanvasRenderingContext2D) {
+    const t = this.tick
+    g.strokeStyle = 'rgba(230, 246, 255, 0.6)'
+    g.lineWidth = 1.5
+    for (const draft of this.updrafts) {
+      const top = draft.top * TILE
+      const height = (draft.bottom + 1 - draft.top) * TILE
+      for (let col = draft.from; col <= draft.to; col++)
+        for (let k = 0; k < 3; k++) {
+          const x = col * TILE + 4 + ((k * 5 + col * 3) % 9)
+          const y = top + height - ((t * 2 + k * 41 + col * 23) % height)
+          g.beginPath()
+          g.moveTo(x, y)
+          g.lineTo(x, y - 10)
+          g.stroke()
+        }
+    }
+  }
+
+  /**
+   * Windmill Platform's wheels: canvas sails from the hub to each sail deck,
+   * or a toothed gear wheel with a tooth under each deck.
+   */
+  private renderMillWheels(g: CanvasRenderingContext2D) {
+    for (const wheel of this.millWheels) {
+      const x = wheel.col * TILE
+      const y = wheel.row * TILE
+      const decks = this.platforms.filter(
+        (p) => p.mill && p.baseX === x && p.baseY === y,
+      )
+      if (wheel.look === 'sail') {
+        for (const deck of decks) {
+          const tipX = deck.x + deck.w / 2
+          const tipY = deck.y + 4
+          const angle = Math.atan2(tipY - y, tipX - x)
+          const nx = -Math.sin(angle) * 9
+          const ny = Math.cos(angle) * 9
+          g.fillStyle = 'rgba(246, 236, 210, 0.85)'
+          g.strokeStyle = '#6b4a35'
+          g.lineWidth = 2
+          g.beginPath()
+          g.moveTo(x + nx * 0.3, y + ny * 0.3)
+          g.lineTo(tipX + nx, tipY + ny)
+          g.lineTo(tipX - nx * 0.2, tipY - ny * 0.2)
+          g.lineTo(x, y)
+          g.closePath()
+          g.fill()
+          g.stroke()
+          g.beginPath()
+          g.moveTo(x, y)
+          g.lineTo(tipX, tipY)
+          g.stroke()
+        }
+        g.fillStyle = '#c99a4b'
+        g.beginPath()
+        g.arc(x, y, 12, 0, Math.PI * 2)
+        g.fill()
+        g.fillStyle = '#6b4a35'
+        g.beginPath()
+        g.arc(x, y, 4, 0, Math.PI * 2)
+        g.fill()
+        continue
+      }
+      const radius = wheel.radius * TILE
+      g.strokeStyle = '#8a5a34'
+      g.lineWidth = 5
+      g.beginPath()
+      g.arc(x, y, radius - 6, 0, Math.PI * 2)
+      g.stroke()
+      g.lineWidth = 3
+      for (const deck of decks) {
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(deck.x + deck.w / 2, deck.y + 4)
+        g.stroke()
+      }
+      g.fillStyle = '#b07a43'
+      g.beginPath()
+      g.arc(x, y, 7, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
+
   /**
    * Cables Snap Loose: each loose cable turns over its step like a skipping
    * rope, low and bright as it sweeps her feet, thin and dim overhead.
@@ -15680,6 +15949,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private renderThings(g: CanvasRenderingContext2D) {
     const t = this.tick
     this.renderOrchardTrack(g)
+    this.renderMillWheels(g)
     this.renderSkipRopes(g)
     this.renderSortingBay(g)
     if (this.clockWheel) {
@@ -15796,6 +16066,13 @@ export class PlumberRun implements ArcadeGameInstance {
           9,
           '#ffe498',
         )
+        continue
+      }
+      if (p.kind === 'mill') {
+        g.fillStyle = '#6b4a35'
+        g.fillRect(p.x, p.y, p.w, 8)
+        g.fillStyle = p.w > 2 * TILE ? '#f3e6c4' : '#d49a55'
+        g.fillRect(p.x, p.y, p.w, 3)
         continue
       }
       if (p.kind === 'gondola') {
@@ -17840,19 +18117,24 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderWindAndCargo(g: CanvasRenderingContext2D) {
     const t = this.tick
-    if (t % 300 < 150) {
+    this.renderUpdrafts(g)
+    const tail = this.tailwindBlowing
+    if (tail || t % 300 < 150) {
       const first = Math.max(0, Math.floor(this.camera / TILE))
       const last = Math.min(
         this.stage.cols - 1,
         first + Math.ceil(W / TILE) + 1,
       )
-      g.strokeStyle = 'rgba(255, 255, 255, 0.55)'
+      g.strokeStyle = tail
+        ? 'rgba(255, 214, 120, 0.7)'
+        : 'rgba(255, 255, 255, 0.55)'
       g.lineWidth = 1.5
       for (let col = first; col <= last; col++) {
         if (!this.windy[col]) continue
         for (let k = 0; k < 3; k++) {
           const y = this.cameraY + 30 + ((col * 37 + k * 71) % 180)
-          const x = col * TILE + TILE - ((t * 3 + k * 9 + col * 5) % TILE)
+          const drift = (t * (tail ? 5 : 3) + k * 9 + col * 5) % TILE
+          const x = tail ? col * TILE + drift - 10 : col * TILE + TILE - drift
           g.beginPath()
           g.moveTo(x, y)
           g.lineTo(x + 10, y)
@@ -18503,6 +18785,30 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private drawHeroSprite(
+    g: CanvasRenderingContext2D,
+    x: number,
+    feet: number,
+    special: 'cheer' | 'dazed' | null,
+    zoom = 1,
+  ) {
+    this.drawHeroFigure(g, x, feet, special, zoom)
+    if (!this.mods.bigHead) return
+    // Big Head is drawing only: the head is redrawn larger about her neck,
+    // and her body, hitbox and physics never change.
+    const height = HERO_SPRITE * this.member.scale * zoom
+    const neck = feet - height * BIG_HEAD_NECK
+    g.save()
+    g.translate(x, neck)
+    g.scale(BIG_HEAD_SCALE, BIG_HEAD_SCALE)
+    g.translate(-x, -neck)
+    g.beginPath()
+    g.rect(x - height, neck - height, height * 2, height)
+    g.clip()
+    this.drawHeroFigure(g, x, feet, special, zoom)
+    g.restore()
+  }
+
+  private drawHeroFigure(
     g: CanvasRenderingContext2D,
     x: number,
     feet: number,

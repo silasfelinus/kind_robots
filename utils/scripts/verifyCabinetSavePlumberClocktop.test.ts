@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import {
+  CAMPAIGN,
+  CLOCKTOP_BAY_WIDTH,
+  CLOCKTOP_GATE,
+  CLOCKTOP_LOWER_BAYS,
+  CLOCKTOP_SPLICE,
   CLOCKTOP_STOPS,
+  CLOCKTOP_UPPER_BAYS,
   CLOCKTOP_WHEEL,
   WILDWATER_COURSE_CODES,
   TILE,
@@ -8,7 +14,8 @@ import {
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
-import { emptyInput } from '../arcade/types'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
+import { emptyInput, type ArcadeButton } from '../arcade/types'
 import { frame, walkTo } from './savePlumberCanopiesRoute'
 
 const wheel = CLOCKTOP_WHEEL
@@ -16,7 +23,11 @@ const def = WORLD_FOUR.find((course) => course.code === '4-4')!
 assert.equal(def.name, 'Clocktop Big Wheel')
 assert.equal(def.clockWheel, wheel)
 const stage = parseStage(def)
-assert.equal(stage.gate, wheel.insert + wheel.width)
+assert.equal(stage.gate, CLOCKTOP_GATE)
+assert.equal(
+  CLOCKTOP_GATE,
+  wheel.insert + wheel.width + CLOCKTOP_UPPER_BAYS.length * CLOCKTOP_BAY_WIDTH,
+)
 assert.deepEqual(
   stage.spawns
     .filter((spawn) => spawn.kind === 'gear')
@@ -297,3 +308,142 @@ console.log('Tick-Tock Duchess: earned phase three releases moving wheel decks')
   assert.equal(frozen.deaths, 0)
 }
 console.log('Clock Stops: frozen machinery, enemy platform, Pearl and restart')
+
+// Clockwork galleries: the lower one carries the Gen-1 approach to the wheel
+// chamber, the upper one carries the wheel to the Duchess gate.
+{
+  assert.equal(
+    wheel.insert,
+    CLOCKTOP_SPLICE + CLOCKTOP_LOWER_BAYS.length * CLOCKTOP_BAY_WIDTH,
+  )
+  const bays = [
+    ...CLOCKTOP_LOWER_BAYS.map((bay, b) => ({
+      bay,
+      left: CLOCKTOP_SPLICE + b * CLOCKTOP_BAY_WIDTH,
+    })),
+    ...CLOCKTOP_UPPER_BAYS.map((bay, b) => ({
+      bay,
+      left: wheel.insert + wheel.width + b * CLOCKTOP_BAY_WIDTH,
+    })),
+  ]
+  for (const { bay, left } of bays) {
+    const open = (col: number) => stage.solid[21 * stage.cols + col] === 0
+    const drop = Array.from({ length: CLOCKTOP_BAY_WIDTH }, (_, o) =>
+      open(left + o),
+    ).filter(Boolean).length
+    assert.equal(drop, 'belt' in bay ? 2 : bay.drop, `bay at ${left} drop`)
+    assert.ok(!open(left) && !open(left + CLOCKTOP_BAY_WIDTH - 1))
+  }
+  const hearts = stage.spawns.filter((spawn) => spawn.kind === 'heart')
+  assert.equal(hearts.length, 1, 'one heart before the Duchess')
+  assert.ok(
+    hearts[0]!.col > wheel.insert + wheel.width &&
+      hearts[0]!.col < CLOCKTOP_GATE,
+  )
+}
+
+// Connected castle clear: A on map node 4-castle opens the course, the
+// predictive pilot plays the approach and lower gallery, ordinary inputs ride
+// a gondola to the top-dock checkpoint, and the pilot plays the upper gallery
+// and the earned Duchess fight to the castle clear. Nothing is relocated.
+{
+  const index = CAMPAIGN.findIndex((course) => course.code === def.code)
+  const file = readPlumberFile({
+    v: 3,
+    active: 0,
+    slots: [
+      {
+        heroine: 3,
+        stage: index,
+        node: '4-castle',
+        score: 0,
+        lives: 3,
+        tokens: 0,
+      },
+    ],
+  })
+  const full = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: file,
+  })
+  const modeOf = () => full.mode as string
+  let ticks = 0
+  let jump = 0
+  const advance = (input: ReturnType<typeof emptyInput>) => {
+    const x = full.hero.x
+    full.update(input)
+    jump = Math.max(jump, Math.abs(full.hero.x - x))
+    if (modeOf() === 'play') ticks++
+  }
+  const step = (held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) => {
+    const input = emptyInput()
+    for (const key of [...held, ...pressed]) input.held[key] = true
+    for (const key of pressed) input.pressed[key] = true
+    advance(input)
+  }
+  step([], ['start'])
+  for (let i = 0; i < 6 && modeOf() !== 'play'; i++) {
+    step([], ['a'])
+    for (let t = 0; t < 240 && modeOf() !== 'play'; t++) step()
+  }
+  assert.equal(full.mode, 'play')
+  assert.equal(full.stage.code, '4-4', 'node 4-castle plays Clocktop')
+  ticks = 0
+  jump = 0
+  const pilot = full as unknown as {
+    pilotInput(): ReturnType<typeof emptyInput>
+  }
+  while (
+    modeOf() === 'play' &&
+    full.hero.x < (wheel.col - 8) * TILE &&
+    ticks < 60 * 200
+  )
+    advance(pilot.pilotInput())
+  assert.equal(full.deaths, 0, 'the pilot plays the lower gallery unhurt')
+  const dock = (wheel.col + 0.5) * TILE
+  const docked = () =>
+    full.checkpoints.some((flag) => flag.x === dock && flag.reached)
+  let rode = false
+  for (let i = 0; i < 2400 && modeOf() === 'play' && !docked(); i++) {
+    const held: ArcadeButton[] = []
+    const pressed: ArcadeButton[] = []
+    if (full.riding?.kind !== 'gondola') {
+      const error = dock - full.hero.x - full.hero.vx * 4
+      if (error > 3) held.push('right')
+      if (error < -3) held.push('left')
+      if (full.ground) pressed.push('a')
+      else if (full.hero.vy < 0) held.push('a')
+    } else rode = true
+    step(held, pressed)
+  }
+  assert.ok(rode, 'a gondola carries her up the wheel')
+  assert.ok(docked(), 'the top-gondola dock checkpoint goes live')
+  const midTicks = ticks
+  let sawArena = false
+  let sawDefeat = false
+  while (modeOf() === 'play' && ticks < 60 * 400) {
+    advance(pilot.pilotInput())
+    if (full.locked && full.boss?.kind === 'chime') sawArena = true
+    if (full.boss?.state === 'defeat') sawDefeat = true
+  }
+  assert.ok(sawArena, 'the Tick-Tock Duchess locks her arena')
+  assert.ok(sawDefeat, 'ordinary input defeats the Duchess')
+  assert.equal(full.mode, 'clear')
+  assert.ok(full.cleared.includes('4-4'), 'Clocktop Big Wheel cleared')
+  assert.equal(full.deaths, 0, 'the connected castle clears without a death')
+  assert.ok(jump < 2 * TILE, `no teleport (largest step ${jump} px)`)
+  assert.ok(
+    ticks >= 60 * 180 && ticks <= 60 * 360,
+    `the castle plays in its 6-minute band, 180-360 s (${ticks} ticks)`,
+  )
+  assert.ok(
+    midTicks > ticks * 0.35 && midTicks < ticks * 0.65,
+    `the top gondola is the mid point (${midTicks} of ${ticks} ticks)`,
+  )
+  console.log(
+    `Clocktop Big Wheel connected castle: ${(ticks / 60).toFixed(2)} s, ${full.deaths} deaths, ${stage.cols} columns, top dock at ${(midTicks / 60).toFixed(2)} s`,
+  )
+}

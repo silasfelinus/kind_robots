@@ -38,5 +38,8 @@ model SlimeRadioAudio {
   byteLength  Int
   durationSec Float
   recipe      String   @db.VarChar(255)
-  audioData   Bytes    @db.MediumBlob
+  /// Null once the WAV lives on the media share at filePath.
+  audioData   Bytes?   @db.MediumBlob
+  /// `/images/audio/slime-radio/...` on the media share, when stored there.
+  filePath    String?  @db.VarChar(512)
 }

@@ -52,6 +52,7 @@ export type MandarinAudioAssetMinAggregateOutputType = {
   contentType: string | null
   byteLength: number | null
   audioData: runtime.Bytes | null
+  filePath: string | null
 }
 
 export type MandarinAudioAssetMaxAggregateOutputType = {
@@ -69,6 +70,7 @@ export type MandarinAudioAssetMaxAggregateOutputType = {
   contentType: string | null
   byteLength: number | null
   audioData: runtime.Bytes | null
+  filePath: string | null
 }
 
 export type MandarinAudioAssetCountAggregateOutputType = {
@@ -86,6 +88,7 @@ export type MandarinAudioAssetCountAggregateOutputType = {
   contentType: number
   byteLength: number
   audioData: number
+  filePath: number
   _all: number
 }
 
@@ -113,6 +116,7 @@ export type MandarinAudioAssetMinAggregateInputType = {
   contentType?: true
   byteLength?: true
   audioData?: true
+  filePath?: true
 }
 
 export type MandarinAudioAssetMaxAggregateInputType = {
@@ -130,6 +134,7 @@ export type MandarinAudioAssetMaxAggregateInputType = {
   contentType?: true
   byteLength?: true
   audioData?: true
+  filePath?: true
 }
 
 export type MandarinAudioAssetCountAggregateInputType = {
@@ -147,6 +152,7 @@ export type MandarinAudioAssetCountAggregateInputType = {
   contentType?: true
   byteLength?: true
   audioData?: true
+  filePath?: true
   _all?: true
 }
 
@@ -250,7 +256,8 @@ export type MandarinAudioAssetGroupByOutputType = {
   recipeVersion: string
   contentType: string
   byteLength: number
-  audioData: runtime.Bytes
+  audioData: runtime.Bytes | null
+  filePath: string | null
   _count: MandarinAudioAssetCountAggregateOutputType | null
   _avg: MandarinAudioAssetAvgAggregateOutputType | null
   _sum: MandarinAudioAssetSumAggregateOutputType | null
@@ -290,7 +297,8 @@ export type MandarinAudioAssetWhereInput = {
   recipeVersion?: Prisma.StringFilter<"MandarinAudioAsset"> | string
   contentType?: Prisma.StringFilter<"MandarinAudioAsset"> | string
   byteLength?: Prisma.IntFilter<"MandarinAudioAsset"> | number
-  audioData?: Prisma.BytesFilter<"MandarinAudioAsset"> | runtime.Bytes
+  audioData?: Prisma.BytesNullableFilter<"MandarinAudioAsset"> | runtime.Bytes | null
+  filePath?: Prisma.StringNullableFilter<"MandarinAudioAsset"> | string | null
 }
 
 export type MandarinAudioAssetOrderByWithRelationInput = {
@@ -307,7 +315,8 @@ export type MandarinAudioAssetOrderByWithRelationInput = {
   recipeVersion?: Prisma.SortOrder
   contentType?: Prisma.SortOrder
   byteLength?: Prisma.SortOrder
-  audioData?: Prisma.SortOrder
+  audioData?: Prisma.SortOrderInput | Prisma.SortOrder
+  filePath?: Prisma.SortOrderInput | Prisma.SortOrder
   _relevance?: Prisma.MandarinAudioAssetOrderByRelevanceInput
 }
 
@@ -328,7 +337,8 @@ export type MandarinAudioAssetWhereUniqueInput = Prisma.AtLeast<{
   recipeVersion?: Prisma.StringFilter<"MandarinAudioAsset"> | string
   contentType?: Prisma.StringFilter<"MandarinAudioAsset"> | string
   byteLength?: Prisma.IntFilter<"MandarinAudioAsset"> | number
-  audioData?: Prisma.BytesFilter<"MandarinAudioAsset"> | runtime.Bytes
+  audioData?: Prisma.BytesNullableFilter<"MandarinAudioAsset"> | runtime.Bytes | null
+  filePath?: Prisma.StringNullableFilter<"MandarinAudioAsset"> | string | null
 }, "id">
 
 export type MandarinAudioAssetOrderByWithAggregationInput = {
@@ -345,7 +355,8 @@ export type MandarinAudioAssetOrderByWithAggregationInput = {
   recipeVersion?: Prisma.SortOrder
   contentType?: Prisma.SortOrder
   byteLength?: Prisma.SortOrder
-  audioData?: Prisma.SortOrder
+  audioData?: Prisma.SortOrderInput | Prisma.SortOrder
+  filePath?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MandarinAudioAssetCountOrderByAggregateInput
   _avg?: Prisma.MandarinAudioAssetAvgOrderByAggregateInput
   _max?: Prisma.MandarinAudioAssetMaxOrderByAggregateInput
@@ -370,7 +381,8 @@ export type MandarinAudioAssetScalarWhereWithAggregatesInput = {
   recipeVersion?: Prisma.StringWithAggregatesFilter<"MandarinAudioAsset"> | string
   contentType?: Prisma.StringWithAggregatesFilter<"MandarinAudioAsset"> | string
   byteLength?: Prisma.IntWithAggregatesFilter<"MandarinAudioAsset"> | number
-  audioData?: Prisma.BytesWithAggregatesFilter<"MandarinAudioAsset"> | runtime.Bytes
+  audioData?: Prisma.BytesNullableWithAggregatesFilter<"MandarinAudioAsset"> | runtime.Bytes | null
+  filePath?: Prisma.StringNullableWithAggregatesFilter<"MandarinAudioAsset"> | string | null
 }
 
 export type MandarinAudioAssetCreateInput = {
@@ -387,7 +399,8 @@ export type MandarinAudioAssetCreateInput = {
   recipeVersion: string
   contentType: string
   byteLength: number
-  audioData: runtime.Bytes
+  audioData?: runtime.Bytes | null
+  filePath?: string | null
 }
 
 export type MandarinAudioAssetUncheckedCreateInput = {
@@ -404,7 +417,8 @@ export type MandarinAudioAssetUncheckedCreateInput = {
   recipeVersion: string
   contentType: string
   byteLength: number
-  audioData: runtime.Bytes
+  audioData?: runtime.Bytes | null
+  filePath?: string | null
 }
 
 export type MandarinAudioAssetUpdateInput = {
@@ -421,7 +435,8 @@ export type MandarinAudioAssetUpdateInput = {
   recipeVersion?: Prisma.StringFieldUpdateOperationsInput | string
   contentType?: Prisma.StringFieldUpdateOperationsInput | string
   byteLength?: Prisma.IntFieldUpdateOperationsInput | number
-  audioData?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  audioData?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MandarinAudioAssetUncheckedUpdateInput = {
@@ -438,7 +453,8 @@ export type MandarinAudioAssetUncheckedUpdateInput = {
   recipeVersion?: Prisma.StringFieldUpdateOperationsInput | string
   contentType?: Prisma.StringFieldUpdateOperationsInput | string
   byteLength?: Prisma.IntFieldUpdateOperationsInput | number
-  audioData?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  audioData?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MandarinAudioAssetCreateManyInput = {
@@ -455,7 +471,8 @@ export type MandarinAudioAssetCreateManyInput = {
   recipeVersion: string
   contentType: string
   byteLength: number
-  audioData: runtime.Bytes
+  audioData?: runtime.Bytes | null
+  filePath?: string | null
 }
 
 export type MandarinAudioAssetUpdateManyMutationInput = {
@@ -472,7 +489,8 @@ export type MandarinAudioAssetUpdateManyMutationInput = {
   recipeVersion?: Prisma.StringFieldUpdateOperationsInput | string
   contentType?: Prisma.StringFieldUpdateOperationsInput | string
   byteLength?: Prisma.IntFieldUpdateOperationsInput | number
-  audioData?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  audioData?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MandarinAudioAssetUncheckedUpdateManyInput = {
@@ -489,7 +507,8 @@ export type MandarinAudioAssetUncheckedUpdateManyInput = {
   recipeVersion?: Prisma.StringFieldUpdateOperationsInput | string
   contentType?: Prisma.StringFieldUpdateOperationsInput | string
   byteLength?: Prisma.IntFieldUpdateOperationsInput | number
-  audioData?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  audioData?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MandarinAudioAssetOrderByRelevanceInput = {
@@ -513,6 +532,7 @@ export type MandarinAudioAssetCountOrderByAggregateInput = {
   contentType?: Prisma.SortOrder
   byteLength?: Prisma.SortOrder
   audioData?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
 }
 
 export type MandarinAudioAssetAvgOrderByAggregateInput = {
@@ -534,6 +554,7 @@ export type MandarinAudioAssetMaxOrderByAggregateInput = {
   contentType?: Prisma.SortOrder
   byteLength?: Prisma.SortOrder
   audioData?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
 }
 
 export type MandarinAudioAssetMinOrderByAggregateInput = {
@@ -551,14 +572,15 @@ export type MandarinAudioAssetMinOrderByAggregateInput = {
   contentType?: Prisma.SortOrder
   byteLength?: Prisma.SortOrder
   audioData?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
 }
 
 export type MandarinAudioAssetSumOrderByAggregateInput = {
   byteLength?: Prisma.SortOrder
 }
 
-export type BytesFieldUpdateOperationsInput = {
-  set?: runtime.Bytes
+export type NullableBytesFieldUpdateOperationsInput = {
+  set?: runtime.Bytes | null
 }
 
 
@@ -578,6 +600,7 @@ export type MandarinAudioAssetSelect<ExtArgs extends runtime.Types.Extensions.In
   contentType?: boolean
   byteLength?: boolean
   audioData?: boolean
+  filePath?: boolean
 }, ExtArgs["result"]["mandarinAudioAsset"]>
 
 
@@ -597,9 +620,10 @@ export type MandarinAudioAssetSelectScalar = {
   contentType?: boolean
   byteLength?: boolean
   audioData?: boolean
+  filePath?: boolean
 }
 
-export type MandarinAudioAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "cardKey" | "text" | "pinyin" | "provider" | "model" | "voice" | "format" | "recipeVersion" | "contentType" | "byteLength" | "audioData", ExtArgs["result"]["mandarinAudioAsset"]>
+export type MandarinAudioAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "cardKey" | "text" | "pinyin" | "provider" | "model" | "voice" | "format" | "recipeVersion" | "contentType" | "byteLength" | "audioData" | "filePath", ExtArgs["result"]["mandarinAudioAsset"]>
 
 export type $MandarinAudioAssetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MandarinAudioAsset"
@@ -618,7 +642,14 @@ export type $MandarinAudioAssetPayload<ExtArgs extends runtime.Types.Extensions.
     recipeVersion: string
     contentType: string
     byteLength: number
-    audioData: runtime.Bytes
+    /**
+     * Null once the clip lives on the media share at filePath.
+     */
+    audioData: runtime.Bytes | null
+    /**
+     * `/images/audio/mandarin/...` on the media share, when stored there.
+     */
+    filePath: string | null
   }, ExtArgs["result"]["mandarinAudioAsset"]>
   composites: {}
 }
@@ -1002,6 +1033,7 @@ export interface MandarinAudioAssetFieldRefs {
   readonly contentType: Prisma.FieldRef<"MandarinAudioAsset", 'String'>
   readonly byteLength: Prisma.FieldRef<"MandarinAudioAsset", 'Int'>
   readonly audioData: Prisma.FieldRef<"MandarinAudioAsset", 'Bytes'>
+  readonly filePath: Prisma.FieldRef<"MandarinAudioAsset", 'String'>
 }
     
 

@@ -13,6 +13,11 @@
 // ships neither utils/ nor that config to the host, while the running app has
 // both, which is the same reason backfill-seeds.post.ts is an endpoint.
 //
+// `source` picks the table: 'art' (default, ArtImage rows; `media` narrows it
+// to audio or widens it to every type), 'radio' (Slime Radio segment WAVs) or
+// 'mandarin' (pronunciation clips). The last two go through
+// contentBlobBackfill.ts and page by their own keys.
+//
 // Dry run unless `write: true`. Each row goes through offloadArtImageBytes, so
 // imageData is nulled only after the file is written, read back and hashed
 // identical, and a row that fails is left exactly as it was. The cursor moves
@@ -25,6 +30,10 @@ import {
   mediaShareRootIsMounted,
   offloadArtImageBytes,
 } from '@/server/utils/artImageOffload'
+import {
+  moveContentBlobBatch,
+  resolveContentCursor,
+} from '@/server/utils/contentBlobBackfill'
 import prisma from '@/server/utils/prisma'
 
 const DEFAULT_LIMIT = 20
@@ -32,6 +41,7 @@ const MAX_LIMIT = 200
 const MIN_BYTES = 512
 
 type Body = {
+  source?: unknown
   media?: unknown
   write?: unknown
   limit?: unknown
@@ -55,10 +65,13 @@ export default defineEventHandler(async (event) => {
   try {
     await requireAdminApiUser(event)
     const body = ((await readBody(event).catch(() => null)) || {}) as Body
+    const source =
+      body.source === 'radio' || body.source === 'mandarin'
+        ? body.source
+        : 'art'
     const media = body.media === 'all' ? 'all' : 'audio'
     const write = body.write === true
     const limit = resolveLimit(body.limit)
-    const afterId = resolveAfterId(body.afterId)
 
     const root = process.env.IMAGES_PATH?.trim()
     if (!root || !(await mediaShareRootIsMounted(root))) {
@@ -72,6 +85,31 @@ export default defineEventHandler(async (event) => {
       }
     }
 
+    if (source !== 'art') {
+      const cursor = resolveContentCursor(source, body.afterId)
+      const batch = await moveContentBlobBatch(source, cursor, limit, write)
+      const label = source === 'radio' ? 'radio segment' : 'Mandarin clip'
+      return {
+        success: true,
+        statusCode: 200,
+        message: write
+          ? `Moved ${batch.moved} of ${batch.processed} ${label} row(s).`
+          : `Dry run: ${batch.remainingRows} ${label} row(s) still hold bytes in the database.`,
+        data: {
+          source,
+          write,
+          ...(write
+            ? batch
+            : {
+                remainingRows: batch.remainingRows,
+                remainingBytes: batch.remainingBytes,
+              }),
+          remainingRowsBeforeBatch: batch.remainingRows,
+        },
+      }
+    }
+
+    const afterId = resolveAfterId(body.afterId)
     const audioList = [...AUDIO_TYPES].map((type) => `'${type}'`).join(', ')
     const audioOnly =
       media === 'audio' ? `AND LOWER(fileType) IN (${audioList})` : ''
@@ -97,7 +135,7 @@ export default defineEventHandler(async (event) => {
         success: true,
         statusCode: 200,
         message: `Dry run: ${remainingRows} ${media === 'audio' ? 'audio ' : ''}row(s) still hold bytes in the database.`,
-        data: { media, write, remainingRows, remainingBytes },
+        data: { source, media, write, remainingRows, remainingBytes },
       }
     }
 
@@ -132,6 +170,7 @@ export default defineEventHandler(async (event) => {
       statusCode: 200,
       message: `Moved ${moved} of ${batch.length} row(s).`,
       data: {
+        source,
         media,
         write,
         processed: batch.length,

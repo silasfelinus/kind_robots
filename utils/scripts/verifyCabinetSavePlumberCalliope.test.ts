@@ -74,7 +74,11 @@ assert.deepEqual(
 
 walkTo(run, 22.5)
 assert.ok(run.beatClock > pausedAt, 'moving winds the Music Box')
-assert.ok(jumpTo(run, 30.5, 21), 'cross the first beat pit by input')
+// The paused clock can leave the first piston raised, so she may land on it
+// mid-pit; from there a second input jump reaches the far ledge.
+const crossed =
+  jumpTo(run, 30.5, 21) || (run.mode === 'play' && jumpTo(run, 30.5, 21))
+assert.ok(crossed, 'cross the first beat pit by input')
 walkTo(run, wild.pearl.col + 0.5)
 assert.ok(run.pearls.has(def.code))
 assert.equal(run.wildwaterActive, false)

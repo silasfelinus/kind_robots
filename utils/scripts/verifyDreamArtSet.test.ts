@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { dreamArtSetCompletedOrdinals } from '../dreamArtSetUi'
-import { dreamArtSetNextOrdinals, dreamArtSetRetryable } from '../dreamArtSetUi'
+import {
+  dreamArtSetCompletedOrdinals,
+  dreamArtSetNextOrdinals,
+  dreamArtSetRetryable,
+} from '../dreamArtSetUi'
 import {
   parseDreamArtSetPreviewChunk,
   previewDreamArtSetChunk,
@@ -375,27 +378,50 @@ assert.ok(
 
 assert.deepEqual(dreamArtSetCompletedOrdinals(uiReceipts, 0), [3])
 assert.deepEqual(dreamArtSetCompletedOrdinals(uiReceipts, 1), [])
-const deliverySource = readFileSync('server/utils/dreamArtSetDelivery.ts', 'utf8')
+const deliverySource = readFileSync(
+  'server/utils/dreamArtSetDelivery.ts',
+  'utf8',
+)
 assert.ok(deliverySource.includes('dreamArtSetCompletionMatches'))
 assert.ok(deliverySource.includes('userId: viewer.id'))
 assert.ok(deliverySource.includes('dreamArtSetAttachmentAllowed'))
-const renderRoute = readFileSync('server/api/daily-dream-studio/art-sets/[id]/images/[ordinal].get.ts', 'utf8')
+const renderRoute = readFileSync(
+  'server/api/daily-dream-studio/art-sets/[id]/images/[ordinal].get.ts',
+  'utf8',
+)
 assert.ok(renderRoute.includes('private, no-store'))
 assert.ok(renderRoute.includes('viewerShowsMature(user)'))
 assert.ok(renderRoute.includes('readDreamCardBytes'))
 assert.ok(!renderRoute.includes('sendRedirect'))
-const cancelRoute = readFileSync('server/api/daily-dream-studio/art-sets/[id]/cancel.post.ts', 'utf8')
+const cancelRoute = readFileSync(
+  'server/api/daily-dream-studio/art-sets/[id]/cancel.post.ts',
+  'utf8',
+)
 assert.ok(cancelRoute.includes('requireDailyDreamMember(event)'))
 assert.ok(cancelRoute.includes("status: 'PENDING'"))
 assert.ok(cancelRoute.includes('payload: job.payload'))
-const checkpointRoute = readFileSync('server/api/daily-dream-studio/art-sets/checkpoints.get.ts', 'utf8')
+const checkpointRoute = readFileSync(
+  'server/api/daily-dream-studio/art-sets/checkpoints.get.ts',
+  'utf8',
+)
 assert.ok(checkpointRoute.includes('visibilityWhere'))
 assert.ok(checkpointRoute.includes('detectCheckpointFamily'))
-assert.ok(artSetConsole.includes('store.attach(id, attachType.value, targetId, ordinals)'))
+assert.ok(
+  artSetConsole.includes(
+    'store.attach(id, attachType.value, targetId, ordinals)',
+  ),
+)
 
-const targetDirectory = readFileSync('server/api/daily-dream-studio/art-sets/[id]/targets.get.ts', 'utf8')
+const targetDirectory = readFileSync(
+  'server/api/daily-dream-studio/art-sets/[id]/targets.get.ts',
+  'utf8',
+)
 assert.ok(targetDirectory.includes('loadOwnedDreamArtSet(id, auth)'))
 assert.ok(targetDirectory.includes('userId: auth.user.id'))
 assert.ok(targetDirectory.includes('isPublic: row.isPublic'))
 assert.ok(targetDirectory.includes('isMature: row.isMature'))
-assert.ok(artSetConsole.includes('store.targets(id, attachType.value, attachSearch.value, after)'))
+assert.ok(
+  artSetConsole.includes(
+    'store.targets(id, attachType.value, attachSearch.value, after)',
+  ),
+)

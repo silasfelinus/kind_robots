@@ -52,17 +52,52 @@ export const useDreamArtSetStore = defineStore('dreamArtSetStore', () => {
     })
   }
   function checkpoints(isPublic: boolean, isMature: boolean, after = 0) {
-    return request<{ items: DreamArtSetCheckpoint[]; nextAfter: number | null }>(endpoint + '/checkpoints?public=' + isPublic + '&mature=' + isMature + '&after=' + after)
+    return request<{
+      items: DreamArtSetCheckpoint[]
+      nextAfter: number | null
+    }>(
+      endpoint +
+        '/checkpoints?public=' +
+        isPublic +
+        '&mature=' +
+        isMature +
+        '&after=' +
+        after,
+    )
   }
   function cancel(id: number, ordinal: number, jobId: number) {
-    return request<{ jobId: number }>(endpoint + '/' + id + '/cancel', { method: 'POST', body: JSON.stringify({ ordinal, jobId }) })
+    return request<{ jobId: number }>(endpoint + '/' + id + '/cancel', {
+      method: 'POST',
+      body: JSON.stringify({ ordinal, jobId }),
+    })
   }
-  function attach(id: number, targetType: string, targetId: number, ordinals: number[]) {
-    return request<{ artImageIds: number[] }>(endpoint + '/' + id + '/attach', { method: 'POST', body: JSON.stringify({ targetType, targetId, ordinals }) })
+  function attach(
+    id: number,
+    targetType: string,
+    targetId: number,
+    ordinals: number[],
+  ) {
+    return request<{ artImageIds: number[] }>(endpoint + '/' + id + '/attach', {
+      method: 'POST',
+      body: JSON.stringify({ targetType, targetId, ordinals }),
+    })
   }
   function targets(id: number, type: string, search: string, after = 0) {
     const query = new URLSearchParams({ type, search, after: String(after) })
-    return request<{ items: { id: number; label: string }[]; nextAfter: number | null }>(endpoint + '/' + id + '/targets?' + query)
+    return request<{
+      items: { id: number; label: string }[]
+      nextAfter: number | null
+    }>(endpoint + '/' + id + '/targets?' + query)
   }
-  return { list, create, preview, status, dispatch, checkpoints, cancel, attach, targets }
+  return {
+    list,
+    create,
+    preview,
+    status,
+    dispatch,
+    checkpoints,
+    cancel,
+    attach,
+    targets,
+  }
 })

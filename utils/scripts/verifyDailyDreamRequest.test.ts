@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  parseDreamWorkshopAction,
+  workshopFeedbackCounts,
+} from '../dailyDreamWorkshopFeedback'
+import {
   dailyDreamCanEditQueued,
   dailyDreamSameQueuedShape,
   dailyDreamQueueNeighbor,
@@ -592,3 +596,71 @@ assert.ok(queueEditServer.includes('dailyDreamSameQueuedShape'))
 assert.ok(queueEditServer.includes('dailyDreamDraftWhere(auth)'))
 assert.ok(queueEditServer.includes("isolationLevel: 'Serializable'"))
 assert.ok(!queueEditServer.includes('deleteMany'))
+
+assert.deepEqual(parseDreamWorkshopAction({ action: 'vote', vote: -1 }), {
+  action: 'vote',
+  vote: -1,
+})
+assert.deepEqual(
+  parseDreamWorkshopAction({ action: 'reaction', reaction: null }),
+  { action: 'reaction', reaction: null },
+)
+assert.deepEqual(
+  parseDreamWorkshopAction({
+    action: 'comment',
+    commentKey: 'unique-1',
+    body: ' Hello ',
+  }),
+  { action: 'comment', commentKey: 'unique-1', body: 'Hello' },
+)
+assert.throws(() => parseDreamWorkshopAction({ action: 'vote', vote: 2 }))
+assert.throws(() =>
+  parseDreamWorkshopAction({ action: 'vote', vote: 1, userId: 1 }),
+)
+assert.throws(() =>
+  parseDreamWorkshopAction({
+    action: 'comment',
+    commentKey: 'unique-1',
+    body: 'x'.repeat(1001),
+  }),
+)
+assert.throws(() =>
+  parseDreamWorkshopAction({ action: 'reaction', reaction: 'UNKNOWN' }),
+)
+const feedbackCounts = workshopFeedbackCounts([
+  { vote: 1, reaction: 'LOVED', count: 3 },
+  { vote: -1, reaction: 'LOVED', count: 2 },
+  { vote: 0, reaction: null, count: 4 },
+])
+assert.equal(feedbackCounts.up, 3)
+assert.equal(feedbackCounts.down, 2)
+assert.equal(feedbackCounts.reactions.LOVED, 5)
+const feedbackServer = readFileSync(
+  'server/utils/dailyDreamWorkshopFeedback.ts',
+  'utf8',
+)
+assert.ok(
+  feedbackServer.includes(
+    'dailyDreamSharedWhere(viewerShowsMature(auth.user))',
+  ),
+)
+assert.ok(feedbackServer.includes('requestId_userId_commentKey'))
+assert.ok(feedbackServer.includes('requestId_userId:'))
+assert.ok(feedbackServer.includes("isolationLevel: 'Serializable'"))
+assert.ok(!feedbackServer.includes('dailyDreamRequest.update'))
+assert.ok(!feedbackServer.includes('dailyDreamOutput.update'))
+for (const method of ['get', 'post']) {
+  const source = readFileSync(
+    'server/api/daily-dream-studio/requests/[id]/feedback.' + method + '.ts',
+    'utf8',
+  )
+  assert.ok(source.includes('requireDailyDreamMember(event)'))
+  assert.ok(source.includes('private, no-store'))
+}
+const workshopFeedback = readFileSync(
+  'components/dreams/daily-dream-workshop-feedback.vue',
+  'utf8',
+)
+assert.ok(workshopFeedback.includes('current !== epoch'))
+assert.ok(workshopFeedback.includes('crypto.randomUUID()'))
+assert.ok(workshopFeedback.includes('feedback.value = null'))

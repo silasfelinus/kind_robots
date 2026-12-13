@@ -238,6 +238,25 @@ export function artJobFinishedAt(
   return job.updatedAt ?? null
 }
 
+export function formatArtJobProcessingTime(
+  start: string | Date | null,
+  finish: string | Date | null,
+): string {
+  if (!start || !finish) return ''
+  const elapsed = new Date(finish).getTime() - new Date(start).getTime()
+  if (!Number.isFinite(elapsed) || elapsed < 0) return ''
+
+  const seconds = Math.floor(elapsed / 1000)
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  const remainder = seconds % 60
+  return [
+    ...(hours ? [`${hours}h`] : []),
+    ...(hours || minutes ? [`${minutes}m`] : []),
+    `${remainder}s`,
+  ].join(' ')
+}
+
 /**
  * Cache-buster derived from the job's own updatedAt. updatedAt is DateTime? in
  * the schema, so a null timestamp simply means no cache-buster. An OVERWRITE

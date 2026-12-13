@@ -7,6 +7,7 @@ import {
   BULWARK_DELIVERY_ART,
   COTTONGEAR_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
+  MIRROR_HALL_DELIVERY_CANDIDATES,
   DRYDOCK_DELIVERY_ART,
   FOREMAN_DELIVERY_CANDIDATES,
   LANTERN_ORCHARD_DELIVERY_CANDIDATES,
@@ -20,7 +21,6 @@ import {
   UPSTREAM_SKY_DELIVERY_ART,
   parsePlumberKeeperKeys,
   plumberKeeperShareRelative,
-  MIRROR_DELIVERY_ART,
 } from '../arcade/games/savePlumberArtDelivery'
 import {
   PLUMBER_ART,
@@ -69,14 +69,16 @@ import {
   keyedSprite,
   plumberHeroine,
   plumberSpritePocketArea,
+  MIRROR_HALL_ART,
+  MIRROR_HALL_BACKDROP_ROWS,
+  MIRROR_HALL_CODE,
+  mirrorGalleryBackdrop,
+  mirrorHallArt,
+  mirrorHallBackdrop,
   plumberStageArt,
   plumberStageSlug,
   setPlumberHeroine,
   stagePlate,
-  MIRROR_ART,
-  MIRROR_CODE,
-  mirrorGalleryInterior,
-  mirrorHallBackdrop,
 } from '../arcade/games/savePlumberArt'
 import { createHeroine } from '../arcade/games/savePlumberHeroine'
 import {
@@ -87,6 +89,9 @@ import {
   STRONGMAN_NODE_ID,
   STRONGMAN_SIDESHOW_START,
   STRONGMAN_TENT,
+  MIRROR_HALL,
+  MIRROR_LOOP,
+  WORLD_FOUR,
   COTTONGEAR_LOOP,
   COTTONGEAR_TUNNEL,
   DRYDOCK_KEEL,
@@ -100,8 +105,6 @@ import {
   LAMPLIGHT_UPPER,
   TILE,
   parseStage,
-  MIRROR_HALL,
-  MIRROR_LOOP,
 } from '../arcade/games/savePlumberLevels'
 import { createSavePlumberPreview } from '../arcade/games/savePlumberPreview'
 import { PLUMBER_WORLDS } from '../arcade/games/savePlumberWorlds'
@@ -1162,40 +1165,88 @@ assert.equal(strongmanBackdrops(STRONGMAN_CODE, Number.NaN), null)
     assert.equal(rows[STRONGMAN_TENT.roof]![col], 'B')
 }
 
-console.log(
-  'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',
-)
-
-// Mirror Ticket Hall (stage 4-3): five reviewed keepers, opt-in delivery.
-// The ticket-window booth (83633) stays code-drawn.
-assert.deepEqual(MIRROR_DELIVERY_ART, {
-  mirrorReflectionHall: { path: MIRROR_ART.hall, job: 83632, image: 289285 },
-  mirrorCrackedFloor: { path: MIRROR_ART.crack, job: 83634, image: 289287 },
-  mirrorGalleryLoop: { path: MIRROR_ART.gallery, job: 83635, image: 289288 },
-  mirrorStandingFrame: { path: MIRROR_ART.frame, job: 83636, image: 289289 },
-  mirrorTwinPlate: { path: MIRROR_ART.plate, job: 83637, image: 289290 },
+// Mirror Ticket Hall (stage 4-3): four reviewed keepers, opt-in delivery.
+assert.deepEqual(MIRROR_HALL_DELIVERY_CANDIDATES, {
+  mirrorReflectionHall: {
+    path: MIRROR_HALL_ART.chamber,
+    job: 83632,
+    image: 289285,
+  },
+  mirrorCrackedFloor: {
+    path: MIRROR_HALL_ART.floor,
+    job: 83634,
+    image: 289287,
+  },
+  mirrorGalleryLoop: {
+    path: MIRROR_HALL_ART.gallery,
+    job: 83635,
+    image: 289288,
+  },
+  mirrorStandingFrame: {
+    path: MIRROR_HALL_ART.mirror,
+    job: 83636,
+    image: 289289,
+  },
 })
-assert.equal(MIRROR_CODE, '4-3')
-for (const [key, keeper] of Object.entries(MIRROR_DELIVERY_ART)) {
+assert.equal(new Set(Object.values(MIRROR_HALL_ART)).size, 4)
+// Rejected booth 83633 / plate 83637 renders are never pinned to a slot.
+for (const image of [289286, 289290])
+  assert.ok(
+    !Object.values(MIRROR_HALL_DELIVERY_CANDIDATES).some(
+      (keeper) => keeper.image === image,
+    ),
+  )
+for (const [key, candidate] of Object.entries(
+  MIRROR_HALL_DELIVERY_CANDIDATES,
+)) {
   assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
   assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
   assert.equal(
-    plumberKeeperShareRelative(keeper),
-    keeper.path.slice('/images/'.length),
+    plumberKeeperShareRelative(candidate),
+    candidate.path.slice('/images/'.length),
   )
-  assert.equal(keyedSprite(keeper.path), null)
-  assert.equal(stagePlate(keeper.path), null)
+  // Unloaded art always falls back to the code-drawn hall.
+  assert.equal(keyedSprite(candidate.path), null)
+  assert.equal(stagePlate(candidate.path), null)
 }
+// The standing mirror's sealed scrollwork pockets are keyed out.
+assert.equal(plumberSpritePocketArea(MIRROR_HALL_ART.mirror), 12)
+assert.equal(plumberSpritePocketArea(MIRROR_HALL_ART.floor), 0)
+assert.equal(mirrorHallArt(MIRROR_HALL_CODE), MIRROR_HALL_ART)
+assert.equal(mirrorHallArt(STRONGMAN_CODE), null)
 {
+  const stage = WORLD_FOUR.find((entry) => entry.code === MIRROR_HALL_CODE)!
+  assert.equal(stage.mirrorHall, MIRROR_HALL)
+  const rows = stage.rows
+  // The chamber plate spans the whole hall above its floor and clears both
+  // ledges; only ledges stand inside it, drawn over the art.
   const hall = mirrorHallBackdrop()
   assert.equal(hall.x, MIRROR_HALL.from * TILE)
+  assert.equal(hall.x + hall.w, (MIRROR_HALL.to + 1) * TILE)
   assert.equal(hall.y + hall.h, MIRROR_HALL.floor * TILE)
-  // Above both ledges, so the painted chamber sits behind every platform.
-  for (const ledge of MIRROR_HALL.ledges) assert.ok(hall.y < ledge.row * TILE)
-  const gallery = mirrorGalleryInterior()
+  assert.equal(hall.h, MIRROR_HALL_BACKDROP_ROWS * TILE)
+  for (const ledge of MIRROR_HALL.ledges) assert.ok(ledge.row * TILE > hall.y)
+  const top = MIRROR_HALL.floor - MIRROR_HALL_BACKDROP_ROWS
+  for (let row = top; row < MIRROR_HALL.floor; row++)
+    for (let col = MIRROR_HALL.from; col <= MIRROR_HALL.to; col++)
+      assert.ok(
+        '.=K'.includes(rows[row]![col]!),
+        `chamber cell ${col},${row} is ${rows[row]![col]}`,
+      )
+  // The gallery plate fills exactly the sealed loop's open interior.
+  const gallery = mirrorGalleryBackdrop()
   assert.equal(gallery.x, (MIRROR_LOOP.start + 1) * TILE)
+  assert.equal(
+    gallery.x + gallery.w,
+    (MIRROR_LOOP.start + MIRROR_LOOP.width - 1) * TILE,
+  )
   assert.equal(gallery.y, (MIRROR_LOOP.top + 1) * TILE)
   assert.equal(gallery.y + gallery.h, MIRROR_LOOP.floor * TILE)
-  assert.equal(gallery.w, (MIRROR_LOOP.width - 2) * TILE)
+  assert.equal(rows[MIRROR_LOOP.top]![MIRROR_LOOP.start + 1], 'B')
+  assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start], 'B')
+  assert.equal(rows[MIRROR_LOOP.floor - 1]![MIRROR_LOOP.start + 1], '.')
 }
-console.log('Mirror Ticket Hall art slots ok')
+
+console.log(
+  'Save the Plumber art: paths, background keying, heroine handoff and fallbacks verified',
+)

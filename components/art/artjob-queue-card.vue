@@ -376,6 +376,13 @@
         </span>
       </p>
 
+      <p
+        v-if="jobFinishedAtValue"
+        class="text-sm font-semibold tabular-nums"
+      >
+        Processing time: {{ generationDuration || 'Unavailable' }}
+      </p>
+
       <p class="text-[11px] text-base-content/50">
         Queued {{ formatDateTime(job.createdAt) }}
         <template v-if="jobStartedAtValue && job.status !== 'RUNNING'">
@@ -383,9 +390,6 @@
         </template>
         <template v-if="jobFinishedAtValue">
           · Finished {{ formatDateTime(jobFinishedAtValue) }}
-          <template v-if="generationDuration">
-            · Generated in {{ generationDuration }}
-          </template>
         </template>
         · attempt {{ job.attempts }} · priority {{ job.priority }}
       </p>
@@ -634,6 +638,7 @@ import {
   artJobTitle,
   artJobVariant,
   artJobVisibility,
+  formatArtJobProcessingTime,
   type ArtJobOutputKind,
 } from '@/utils/artJobFields'
 
@@ -973,23 +978,9 @@ const runningStartedAt = computed<number | null>(() => {
   return Number.isFinite(startedAt) ? startedAt : null
 })
 
-const generationDuration = computed<string>(() => {
-  const startedAtValue = jobStartedAtValue.value
-  const finishedAtValue = jobFinishedAtValue.value
-  if (!startedAtValue || !finishedAtValue) return ''
-
-  const startedAt = new Date(startedAtValue).getTime()
-  const finishedAt = new Date(finishedAtValue).getTime()
-  if (
-    !Number.isFinite(startedAt) ||
-    !Number.isFinite(finishedAt) ||
-    finishedAt < startedAt
-  ) {
-    return ''
-  }
-
-  return formatElapsed((finishedAt - startedAt) / 1000)
-})
+const generationDuration = computed<string>(() =>
+  formatArtJobProcessingTime(jobStartedAtValue.value, jobFinishedAtValue.value),
+)
 
 /*
  * Fetch it automatically for a viewer who is allowed it anyway.

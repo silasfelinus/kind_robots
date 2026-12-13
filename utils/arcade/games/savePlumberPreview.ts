@@ -19,10 +19,6 @@ import {
   lighthouseInteriorArt,
   WINDFALL_ART,
   COTTONGEAR_ART,
-  MIRROR_ART,
-  MIRROR_CODE,
-  mirrorGalleryInterior,
-  mirrorHallBackdrop,
   COTTONGEAR_CODE,
   cottongearCarArt,
   cottongearCanopyArt,
@@ -36,6 +32,9 @@ import {
   strongmanPropArt,
   strongmanTentCanopy,
   STRONGMAN_ART,
+  mirrorGalleryBackdrop,
+  mirrorHallArt,
+  mirrorHallBackdrop,
   windfallBackdropArt,
   LAMPLIGHT_ART,
   PARADE_ART,
@@ -13145,25 +13144,6 @@ export class PlumberRun implements ArcadeGameInstance {
           g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
       }
     }
-    if (this.stage.code === MIRROR_CODE && painted) {
-      // Painted backdrops only: ledges, turn mirrors, doors and tokens stay
-      // authored on top.
-      for (const [path, slot] of [
-        [MIRROR_ART.hall, mirrorHallBackdrop()],
-        [MIRROR_ART.gallery, mirrorGalleryInterior()],
-      ] as const) {
-        const plate = stagePlate(path)
-        if (!plate) continue
-        const { sx, sy, sw, sh } = coverCrop(
-          plate.naturalWidth || plate.width,
-          plate.naturalHeight || plate.height,
-          slot.w,
-          slot.h,
-        )
-        if (sw > 0 && sh > 0)
-          g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
-      }
-    }
     if (this.stage.code === STRONGMAN_CODE && painted) {
       // Painted backdrops only: crates, deck, hatch and roof stay authored.
       const bigTop = stagePlate(STRONGMAN_ART.bigTop)
@@ -13201,6 +13181,25 @@ export class PlumberRun implements ArcadeGameInstance {
       if (tent) {
         const { x, y, w, h } = strongmanTentCanopy(tent.height / tent.width)
         g.drawImage(tent.canvas, x, y, w, h)
+      }
+    }
+    const mirrorArt = painted ? mirrorHallArt(this.stage.code) : null
+    if (mirrorArt) {
+      // Painted backdrops only: ledges, doors, mirrors and walls stay authored.
+      for (const [path, slot] of [
+        [mirrorArt.chamber, mirrorHallBackdrop()],
+        [mirrorArt.gallery, mirrorGalleryBackdrop()],
+      ] as const) {
+        const plate = stagePlate(path)
+        if (!plate) continue
+        const { sx, sy, sw, sh } = coverCrop(
+          plate.naturalWidth || plate.width,
+          plate.naturalHeight || plate.height,
+          slot.w,
+          slot.h,
+        )
+        if (sw > 0 && sh > 0)
+          g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
       }
     }
     const turn = this.greenhouseTurn
@@ -13433,15 +13432,18 @@ export class PlumberRun implements ArcadeGameInstance {
     const x = crack.from * TILE
     const y = crack.row * TILE
     const w = (crack.to - crack.from + 1) * TILE
-    const painted = !this.customLevel && !this.endless && !this.highContrast
-    const crackArt =
-      painted && !this.mirrorCracked ? keyedSprite(MIRROR_ART.crack) : null
-    if (crackArt) {
-      g.drawImage(crackArt.canvas, x - 2, y, w + 4, TILE)
-      this.text(g, 'BOOTS · JUMP + DOWN', x + w / 2, y - 38, 9)
-    } else if (!this.mirrorCracked) {
-      g.fillStyle = '#8ad7ed'
-      g.fillRect(x, y, w, TILE)
+    const art =
+      !this.customLevel && !this.endless && !this.highContrast
+        ? mirrorHallArt(this.stage.code)
+        : null
+    if (!this.mirrorCracked) {
+      const panel = art ? keyedSprite(art.floor) : null
+      if (panel) g.drawImage(panel.canvas, x, y, w, TILE)
+      else {
+        g.fillStyle = '#8ad7ed'
+        g.fillRect(x, y, w, TILE)
+      }
+      // The fracture stays code-drawn: the painted panel is unbroken glass.
       g.strokeStyle = '#273b56'
       g.lineWidth = 2
       g.beginPath()
@@ -13471,12 +13473,7 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const col of [hall.from + 4, hall.to - 4]) {
       const x = (col + 0.5) * TILE
       const live = col === this.mirrorExitCol
-      if (
-        !painted ||
-        !drawSprite(g, MIRROR_ART.frame, x, floor, 58, {
-          flipX: col !== hall.from + 4,
-        })
-      ) {
+      if (!art || !drawSprite(g, art.mirror, x, floor, 60)) {
         g.fillStyle = '#b1dfef'
         g.fillRect(x - 15, floor - 56, 30, 56)
         g.fillStyle = '#273b56'
@@ -16152,19 +16149,9 @@ export class PlumberRun implements ArcadeGameInstance {
       const twin = this.mirrorTwinX
       const ready = this.mirrorPairTicks >= pair.hold
       const floor = pair.row * TILE
-      const plateArt =
-        !this.customLevel && !this.endless && !this.highContrast
-          ? keyedSprite(MIRROR_ART.plate)
-          : null
-      for (const col of [pair.left, pair.right]) {
-        if (plateArt) {
-          const h = Math.min(8, (TILE + 8) * (plateArt.height / plateArt.width))
-          g.drawImage(plateArt.canvas, col * TILE - 4, floor - h, TILE + 8, h)
-        }
-        // The lit strip stays code-drawn: it is the readiness cue.
-        g.fillStyle = ready ? '#90e59f' : '#8ad7ed'
-        g.fillRect(col * TILE, floor - 3, TILE, plateArt ? 2 : 3)
-      }
+      g.fillStyle = ready ? '#90e59f' : '#8ad7ed'
+      for (const col of [pair.left, pair.right])
+        g.fillRect(col * TILE, floor - 3, TILE, 3)
       const center = ((pair.left + pair.right + 1) * TILE) / 2
       this.text(
         g,

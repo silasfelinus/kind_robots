@@ -33,7 +33,7 @@ import {
   COTTONGEAR_DELIVERY_CANDIDATES,
   FOREMAN_DELIVERY_CANDIDATES,
   LAMPLIGHT_DELIVERY_CANDIDATES,
-  MIRROR_DELIVERY_ART,
+  MIRROR_HALL_DELIVERY_CANDIDATES,
   PARADE_DELIVERY_CANDIDATES,
   STRONGMAN_DELIVERY_CANDIDATES,
 } from './savePlumberArtDelivery'
@@ -154,45 +154,6 @@ export function cottongearCanopyArt(code: string, name: string): string | null {
     : null
 }
 
-export const MIRROR_ART = {
-  hall: MIRROR_DELIVERY_ART.mirrorReflectionHall.path,
-  crack: MIRROR_DELIVERY_ART.mirrorCrackedFloor.path,
-  gallery: MIRROR_DELIVERY_ART.mirrorGalleryLoop.path,
-  frame: MIRROR_DELIVERY_ART.mirrorStandingFrame.path,
-  plate: MIRROR_DELIVERY_ART.mirrorTwinPlate.path,
-} as const
-
-/** Mirror Ticket Hall is stage code 4-3. */
-export const MIRROR_CODE = '4-3'
-
-/** First tile row of the painted reflection chamber, above both ledges. */
-const MIRROR_HALL_TOP = 10
-
-/**
- * The reflection chamber's painted backdrop, in stage pixels: the whole hall
- * from MIRROR_HALL_TOP down to its floor. Ledges, turn mirrors and the
- * reflected exit stay authored on top.
- */
-export function mirrorHallBackdrop() {
-  return {
-    x: MIRROR_HALL.from * TILE,
-    y: MIRROR_HALL_TOP * TILE,
-    w: (MIRROR_HALL.to + 1 - MIRROR_HALL.from) * TILE,
-    h: (MIRROR_HALL.floor - MIRROR_HALL_TOP) * TILE,
-  }
-}
-
-/** The sealed mirror gallery's painted interior, inside its block walls. */
-export function mirrorGalleryInterior() {
-  const room = MIRROR_LOOP
-  return {
-    x: (room.start + 1) * TILE,
-    y: (room.top + 1) * TILE,
-    w: (room.width - 2) * TILE,
-    h: (room.floor - room.top - 1) * TILE,
-  }
-}
-
 export const STRONGMAN_ART = {
   backdrop: STRONGMAN_DELIVERY_CANDIDATES.strongmanBackdrop.path,
   mast: STRONGMAN_DELIVERY_CANDIDATES.strongmanStrikerMast.path,
@@ -294,6 +255,53 @@ export function strongmanTentCanopy(aspect: number) {
 /** Strongman prop art (mast, plank, pivot) only on Strongman Alley. */
 export function strongmanPropArt(code: string) {
   return code === STRONGMAN_CODE ? STRONGMAN_ART : null
+}
+
+export const MIRROR_HALL_ART = {
+  chamber: MIRROR_HALL_DELIVERY_CANDIDATES.mirrorReflectionHall.path,
+  floor: MIRROR_HALL_DELIVERY_CANDIDATES.mirrorCrackedFloor.path,
+  gallery: MIRROR_HALL_DELIVERY_CANDIDATES.mirrorGalleryLoop.path,
+  mirror: MIRROR_HALL_DELIVERY_CANDIDATES.mirrorStandingFrame.path,
+} as const
+
+/** Mirror Ticket Hall is stage code 4-3 (map node 4-h). */
+export const MIRROR_HALL_CODE = '4-3'
+
+/** Painted rows above the hall floor; twelve rows clear both ledges. */
+export const MIRROR_HALL_BACKDROP_ROWS = 12
+
+/**
+ * The reflection chamber's painted backdrop, in stage pixels: the full width
+ * of the final hall, from MIRROR_HALL_BACKDROP_ROWS above the floor down to
+ * it. Ledges, turn mirrors, the exit and the twin stay code-drawn on top.
+ */
+export function mirrorHallBackdrop() {
+  const top = MIRROR_HALL.floor - MIRROR_HALL_BACKDROP_ROWS
+  return {
+    x: MIRROR_HALL.from * TILE,
+    y: top * TILE,
+    w: (MIRROR_HALL.to + 1 - MIRROR_HALL.from) * TILE,
+    h: (MIRROR_HALL.floor - top) * TILE,
+  }
+}
+
+/**
+ * The sealed mirror gallery's painted backdrop, in stage pixels: exactly the
+ * open interior inside the gallery's walls, roof and floor.
+ */
+export function mirrorGalleryBackdrop() {
+  const { start, width, top, floor } = MIRROR_LOOP
+  return {
+    x: (start + 1) * TILE,
+    y: (top + 1) * TILE,
+    w: (width - 2) * TILE,
+    h: (floor - top - 1) * TILE,
+  }
+}
+
+/** Mirror Ticket Hall art only on stage 4-3. */
+export function mirrorHallArt(code: string) {
+  return code === MIRROR_HALL_CODE ? MIRROR_HALL_ART : null
 }
 
 export const LAMPLIGHT_ART = {
@@ -703,9 +711,13 @@ export function keyOutBackground(
 
 // Foreman Flange rides a spoked wheel, so backdrop is sealed between the
 // spokes; the rest of the roster's backdrop touches the border everywhere.
-const SEALED_BACKDROP_AREA = new Map<string, number>(
-  Object.values(FOREMAN_DELIVERY_CANDIDATES).map((keeper) => [keeper.path, 12]),
-)
+// The standing mirror's scrollwork seals small backdrop pockets too.
+const SEALED_BACKDROP_AREA = new Map<string, number>([
+  ...Object.values(FOREMAN_DELIVERY_CANDIDATES).map(
+    (keeper) => [keeper.path, 12] as const,
+  ),
+  [MIRROR_HALL_DELIVERY_CANDIDATES.mirrorStandingFrame.path, 12],
+])
 
 /** Enclosed backdrop of at least this many keyed pixels is cleared; 0 = none. */
 export function plumberSpritePocketArea(src: string): number {

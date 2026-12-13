@@ -225,6 +225,8 @@ export const ModelName = {
   DailyDreamPitch: 'DailyDreamPitch',
   SerendipityCommand: 'SerendipityCommand',
   DailyDreamArtSet: 'DailyDreamArtSet',
+  DailyDreamFeedback: 'DailyDreamFeedback',
+  DailyDreamComment: 'DailyDreamComment',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -3492,6 +3494,29 @@ export const DailyDreamArtSetScalarFieldEnum = {
 export type DailyDreamArtSetScalarFieldEnum = (typeof DailyDreamArtSetScalarFieldEnum)[keyof typeof DailyDreamArtSetScalarFieldEnum]
 
 
+export const DailyDreamFeedbackScalarFieldEnum = {
+  requestId: 'requestId',
+  userId: 'userId',
+  vote: 'vote',
+  reaction: 'reaction',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyDreamFeedbackScalarFieldEnum = (typeof DailyDreamFeedbackScalarFieldEnum)[keyof typeof DailyDreamFeedbackScalarFieldEnum]
+
+
+export const DailyDreamCommentScalarFieldEnum = {
+  id: 'id',
+  requestId: 'requestId',
+  userId: 'userId',
+  commentKey: 'commentKey',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type DailyDreamCommentScalarFieldEnum = (typeof DailyDreamCommentScalarFieldEnum)[keyof typeof DailyDreamCommentScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -5579,6 +5604,21 @@ export const DailyDreamArtSetOrderByRelevanceFieldEnum = {
 } as const
 
 export type DailyDreamArtSetOrderByRelevanceFieldEnum = (typeof DailyDreamArtSetOrderByRelevanceFieldEnum)[keyof typeof DailyDreamArtSetOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamFeedbackOrderByRelevanceFieldEnum = {
+  reaction: 'reaction'
+} as const
+
+export type DailyDreamFeedbackOrderByRelevanceFieldEnum = (typeof DailyDreamFeedbackOrderByRelevanceFieldEnum)[keyof typeof DailyDreamFeedbackOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamCommentOrderByRelevanceFieldEnum = {
+  commentKey: 'commentKey',
+  body: 'body'
+} as const
+
+export type DailyDreamCommentOrderByRelevanceFieldEnum = (typeof DailyDreamCommentOrderByRelevanceFieldEnum)[keyof typeof DailyDreamCommentOrderByRelevanceFieldEnum]
 
 
 export const SiteStatDailyOrderByRelevanceFieldEnum = {

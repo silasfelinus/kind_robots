@@ -1,4 +1,4 @@
-import { createError, defineEventHandler, getQuery } from 'h3'
+import { createError, defineEventHandler, getQuery, setHeader } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import {
@@ -13,6 +13,7 @@ import { dailyDreamScheduleFor } from '~/server/utils/dailyDreamQueue'
 import { readDailyDreamStoredInput } from '~/utils/dailyDreamStoredInput'
 
 export default defineEventHandler(async (event) => {
+  setHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const auth = await requireDailyDreamMember(event)
     const before = Number(getQuery(event).before ?? 0)

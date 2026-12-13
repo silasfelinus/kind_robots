@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  DREAM_STUDIO_CARD_ART,
+  dreamStudioCardArt,
+  dreamStudioCardArtUrl,
+  dreamStudioCardReceiptMatches,
+} from '../dreamStudioCardArt'
+import {
   dailyDreamSharedCard,
   dailyDreamSharedWhere,
 } from '../dailyDreamShared'
@@ -288,3 +294,83 @@ const workshop = readFileSync(
 )
 assert.ok(workshop.includes('epoch !== requestEpoch'))
 assert.ok(workshop.includes("flush: 'sync'"))
+
+assert.equal(Object.keys(DREAM_STUDIO_CARD_ART).length, 5)
+assert.equal(
+  new Set(Object.values(DREAM_STUDIO_CARD_ART).map((card) => card.imageId))
+    .size,
+  5,
+)
+assert.equal(
+  dreamStudioCardArtUrl('Character'),
+  '/api/daily-dream-studio/card-art/character',
+)
+assert.equal(dreamStudioCardArt('289190'), undefined)
+assert.equal(dreamStudioCardArt('../character'), undefined)
+const commissioned = DREAM_STUDIO_CARD_ART.Character
+const commissionedJob = {
+  id: commissioned.jobId,
+  artImageId: commissioned.imageId,
+  projectSlug: 'daily-dream-studio',
+  status: 'DONE',
+}
+const commissionedImage = {
+  id: commissioned.imageId,
+  isActive: true,
+  isMature: false,
+  isPublic: false,
+}
+assert.ok(
+  dreamStudioCardReceiptMatches(
+    commissioned,
+    commissionedJob,
+    commissionedImage,
+  ),
+)
+for (const patch of [
+  { isActive: false },
+  { isMature: true },
+  { isMature: null },
+  { isPublic: true },
+  { id: 1 },
+]) {
+  assert.ok(
+    !dreamStudioCardReceiptMatches(commissioned, commissionedJob, {
+      ...commissionedImage,
+      ...patch,
+    }),
+  )
+}
+for (const patch of [
+  { status: 'RUNNING' },
+  { artImageId: 1 },
+  { projectSlug: 'other' },
+]) {
+  assert.ok(
+    !dreamStudioCardReceiptMatches(
+      commissioned,
+      { ...commissionedJob, ...patch },
+      commissionedImage,
+    ),
+  )
+}
+const composerMedia = readFileSync(
+  'server/api/daily-dream-studio/card-art/[kind].get.ts',
+  'utf8',
+)
+assert.ok(composerMedia.includes('private, no-store'))
+assert.ok(composerMedia.includes("userHasRole(auth.user, 'FAMILY')"))
+assert.ok(composerMedia.includes('dreamStudioCardReceiptMatches'))
+assert.ok(!composerMedia.includes('sendRedirect'))
+assert.match(
+  composerMedia,
+  /where: \{\s*id: card\.imageId,\s*isPublic: false,\s*isMature: false,\s*isActive: true,/,
+)
+assert.doesNotMatch(composerMedia, /prisma\.artImage\.(?:update|upsert)/)
+assert.ok(studio.includes('<dream-studio-output-card-art'))
+const composerCard = readFileSync(
+  'components/dreams/dream-studio-output-card-art.vue',
+  'utf8',
+)
+assert.ok(composerCard.includes('fallbackFailed'))
+assert.ok(composerCard.includes('dreamStudioCardArtUrl(props.kind)'))

@@ -331,7 +331,7 @@
               <span class="badge badge-outline">{{ draft.status }}</span>
               <span class="text-xs"
                 >{{ draft.isPublic ? 'Public intent' : 'Private' }} ·
-                {{ draft.input.provider }}</span
+                {{ draft.provider ?? draft.input.provider }}</span
               >
               <span v-if="draft.isMature" class="badge badge-warning"
                 >Mature</span
@@ -348,8 +348,9 @@
             <p v-if="draft.input.sharedDirection" class="line-clamp-2 text-sm">
               {{ draft.input.sharedDirection }}
             </p>
-            <div v-if="draft.status === 'DRAFT'" class="mt-2 flex gap-2">
+            <div class="mt-2 flex flex-wrap gap-2">
               <button
+                v-if="queueControls(draft).edit"
                 type="button"
                 class="btn btn-primary btn-xs"
                 :disabled="busy"
@@ -358,14 +359,53 @@
                 Edit
               </button>
               <button
+                v-if="queueControls(draft).cancel"
                 type="button"
                 class="btn btn-ghost btn-xs"
                 :disabled="busy"
                 @click="cancelDraft(draft)"
               >
-                Cancel draft
+                Cancel request
+              </button>
+              <button
+                v-if="queueControls(draft).review"
+                type="button"
+                class="btn btn-primary btn-xs"
+                :disabled="busy"
+                @click="view = 'pitches'"
+              >
+                Review pitches
+              </button>
+              <button
+                v-if="queueControls(draft).retry"
+                type="button"
+                class="btn btn-outline btn-xs"
+                :disabled="busy"
+                @click="retryRequest(draft)"
+              >
+                Retry
+              </button>
+              <button
+                v-if="queueControls(draft).reroute"
+                type="button"
+                class="btn btn-outline btn-xs"
+                :disabled="busy"
+                @click="rerouteRequest(draft)"
+              >
+                Switch to
+                {{
+                  (draft.provider ?? draft.input.provider) === 'agent'
+                    ? 'local'
+                    : 'agent'
+                }}
               </button>
             </div>
+            <p v-if="draft.lastError" class="mt-2 text-xs text-error">
+              {{ draft.lastError }}
+            </p>
+            <p v-if="draft.nextAttemptAt" class="mt-1 text-xs opacity-70">
+              Next attempt: {{ new Date(draft.nextAttemptAt).toLocaleString() }}
+            </p>
           </article>
           <button
             v-if="nextBefore"
@@ -428,23 +468,19 @@
             Art queue not connected
           </button>
         </section>
-        <section v-else class="grid min-h-64 place-items-center text-center">
-          <div class="max-w-sm space-y-3">
-            <Icon name="kind-icon:moon" class="size-14 text-primary" />
-            <h2 class="font-serif text-2xl font-black">Pitch review</h2>
-            <p class="text-sm opacity-75">
-              The pitch service is not connected yet. Selected pitches and
-              comments will appear here when the service is available.
-            </p>
-            <button
-              type="button"
-              class="btn btn-primary"
-              @click="view = 'compose'"
-            >
-              Compose a draft
-            </button>
-          </div>
-        </section>
+        <daily-dream-pitch-review
+          v-else
+          :requests="drafts"
+          :busy="busy"
+          :message="requestMessage"
+          :error="requestError"
+          :has-more="nextBefore !== null"
+          :viewer-key="viewerKey"
+          @refresh="loadDrafts()"
+          @more="loadDrafts(nextBefore ?? undefined)"
+          @choose="choosePitch"
+          @revise="reviseReview"
+        />
       </template>
       <section v-else class="p-5">
         <h2 class="font-serif text-xl font-bold">Family workshop</h2>
@@ -519,6 +555,7 @@ import { useFacetCatalogStore } from '@/stores/facetCatalogStore'
 import {
   useDailyDreamRequestStore,
   type DailyDreamDraft,
+  type DailyDreamOutputRow,
 } from '@/stores/dailyDreamRequestStore'
 import {
   DAILY_DREAM_MAX_OUTPUTS,
@@ -530,6 +567,7 @@ import {
   type DailyDreamReference,
 } from '@/utils/dailyDreamRequest'
 import { resolveEntityArtwork } from '@/utils/artImageSrc'
+import { dailyDreamQueueControls } from '@/utils/dailyDreamQueueUi'
 
 type View =
   | 'welcome'
@@ -601,6 +639,12 @@ const requestMessage = ref('')
 const requestError = ref(false)
 let requestKey = ''
 let accountEpoch = 0
+const viewerKey = computed(() =>
+  [userStore.userId, canCreate.value, userStore.showMature].join(':'),
+)
+function queueControls(draft: DailyDreamDraft) {
+  return dailyDreamQueueControls(draft.status, draft.input.pitchCount)
+}
 const artModes = [
   {
     label: 'Style variations',
@@ -776,6 +820,82 @@ async function loadDrafts(before?: number) {
     if (epoch === accountEpoch) busy.value = false
   }
 }
+async function mutateRequest(
+  draft: DailyDreamDraft,
+  mutate: () => Promise<DailyDreamDraft>,
+  message: string,
+) {
+  if (
+    busy.value ||
+    !canCreate.value ||
+    draft.userId !== userStore.userId ||
+    (draft.isMature && !userStore.showMature)
+  )
+    return
+  const epoch = accountEpoch
+  busy.value = true
+  requestError.value = false
+  requestMessage.value = ''
+  try {
+    const result = await mutate()
+    if (
+      epoch !== accountEpoch ||
+      result.userId !== userStore.userId ||
+      (result.isMature && !userStore.showMature)
+    )
+      return
+    drafts.value = drafts.value.map((item) =>
+      item.id === result.id ? result : item,
+    )
+    requestMessage.value = message
+  } catch (error) {
+    if (epoch === accountEpoch) failure(error)
+  } finally {
+    if (epoch === accountEpoch) busy.value = false
+  }
+}
+async function choosePitch(
+  draft: DailyDreamDraft,
+  output: DailyDreamOutputRow,
+  pitchId: number,
+  comment: string,
+) {
+  if (!queueControls(draft).review) return
+  await mutateRequest(
+    draft,
+    () => requests.selectPitch(draft, output, pitchId, comment),
+    'Choice saved. Refresh to see the latest schedule.',
+  )
+}
+async function reviseReview(
+  draft: DailyDreamDraft,
+  action: 'regenerate' | 'defer',
+) {
+  if (!queueControls(draft).review) return
+  await mutateRequest(
+    draft,
+    () => requests.revisePitchReview(draft, action),
+    action === 'regenerate' ? 'New pitch round queued.' : 'Creation deferred.',
+  )
+}
+async function retryRequest(draft: DailyDreamDraft) {
+  if (!queueControls(draft).retry) return
+  await mutateRequest(
+    draft,
+    () => requests.retry(draft),
+    'Request queued to retry.',
+  )
+}
+async function rerouteRequest(draft: DailyDreamDraft) {
+  if (!queueControls(draft).reroute) return
+  const next =
+    (draft.provider ?? draft.input.provider) === 'agent' ? 'local' : 'agent'
+  await mutateRequest(
+    draft,
+    () => requests.reroute(draft, next),
+    'Text engine changed.',
+  )
+}
 async function cancelDraft(draft: DailyDreamDraft) {
   if (busy.value || !canCreate.value) return
   const epoch = accountEpoch
@@ -794,7 +914,7 @@ async function cancelDraft(draft: DailyDreamDraft) {
       item.id === result.id ? result : item,
     )
     if (editing.value?.id === result.id) resetDraft()
-    requestMessage.value = 'Draft cancelled.'
+    requestMessage.value = 'Request cancelled.'
   } catch (error) {
     if (epoch === accountEpoch) failure(error)
   } finally {
@@ -802,7 +922,7 @@ async function cancelDraft(draft: DailyDreamDraft) {
   }
 }
 watch(view, (next) => {
-  if (next === 'upcoming') void loadDrafts()
+  if (next === 'upcoming' || next === 'pitches') void loadDrafts()
 })
 watch(
   () => userStore.showMature,
@@ -814,6 +934,7 @@ watch(
       if (mature.value || editing.value?.isMature) resetDraft()
     }
   },
+  { flush: 'sync' },
 )
 watch(
   canCreate,
@@ -841,6 +962,7 @@ watch(
     artDirection.value = ''
     artCount.value = 10
   },
+  { flush: 'sync' },
 )
 onMounted(() => {
   void archive.fetchArchive()

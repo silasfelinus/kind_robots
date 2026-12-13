@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import {
+  dailyDreamQueueControls,
+  dailyDreamCurrentPitches,
+} from '../dailyDreamQueueUi'
 import { mkdtemp, mkdir, writeFile, symlink, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -469,3 +473,52 @@ void verifyComposerBytes().catch((error) => {
   console.error(error)
   process.exitCode = 1
 })
+
+assert.equal(dailyDreamQueueControls('DRAFT', 3).edit, true)
+assert.equal(dailyDreamQueueControls('QUEUED', 3).cancel, true)
+assert.equal(dailyDreamQueueControls('PITCHING', 3).cancel, false)
+assert.equal(dailyDreamQueueControls('RENDERING', 3).retry, false)
+assert.equal(dailyDreamQueueControls('FAILED', 3).retry, true)
+assert.equal(dailyDreamQueueControls('QUEUED_FOR_CREATION', 0).review, false)
+assert.equal(dailyDreamQueueControls('QUEUED_FOR_CREATION', 3).review, true)
+const rounds = [
+  { id: 1, round: 1, ordinal: 1 },
+  { id: 4, round: 2, ordinal: 2 },
+  { id: 3, round: 2, ordinal: 1 },
+]
+assert.deepEqual(
+  dailyDreamCurrentPitches({
+    status: 'READY',
+    pitchRound: 2,
+    Pitches: rounds,
+  }).map((p) => p.id),
+  [3, 4],
+)
+assert.deepEqual(
+  dailyDreamCurrentPitches({
+    status: 'RENDERING',
+    pitchRound: 2,
+    Pitches: rounds,
+  }),
+  [],
+)
+assert.ok(studio.includes('<daily-dream-pitch-review'))
+assert.ok(
+  studio.includes('requests.selectPitch(draft, output, pitchId, comment)'),
+)
+assert.ok(studio.includes('requests.revisePitchReview(draft, action)'))
+assert.ok(studio.includes('requests.retry(draft)'))
+assert.ok(studio.includes('requests.reroute(draft, next)'))
+const pitchReview = readFileSync(
+  'components/dreams/daily-dream-pitch-review.vue',
+  'utf8',
+)
+assert.ok(pitchReview.includes('dailyDreamCurrentPitches(output)'))
+assert.ok(pitchReview.includes('props.viewerKey'))
+assert.ok(pitchReview.includes('comments.value = {}'))
+assert.ok(
+  readFileSync(
+    'server/api/daily-dream-studio/requests/index.get.ts',
+    'utf8',
+  ).includes('private, no-store'),
+)

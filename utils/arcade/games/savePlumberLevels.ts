@@ -140,6 +140,7 @@ export type WildwaterDef = {
   paradeReversal?: boolean
   tentCollapse?: { from: number; to: number; row: number }
   musicBox?: boolean
+  clockStops?: boolean
   mirrorPair?: { left: number; right: number; row: number; hold: number }
   /** Spun Sugar: replace a coaster line with bouncy candy-floss clouds. */
   spunSugar?: { line: number; clouds: { col: number; row: number }[] }
@@ -4409,11 +4410,18 @@ export const CLOCKTOP_WHEEL = {
   dockRow: 8,
 }
 
+export const CLOCKTOP_STOPS = {
+  tap: { col: 431, row: 21 },
+  pearl: { col: 438, row: 19 },
+  rollers: [435, 438, 441],
+}
+
 function clocktopWheelRow(row: number): string {
   const wheel = CLOCKTOP_WHEEL
   return Array.from({ length: wheel.width }, (_, offset) => {
     const col = wheel.insert + offset
     if (row >= 21) return '#'
+    if (row === 20 && CLOCKTOP_STOPS.rollers.includes(col)) return 'r'
     if (row === wheel.dockRow && Math.abs(col - wheel.col) <= 2) return '='
     if (row === wheel.dockRow - 1 && col === wheel.col) return 'K'
     if (row === wheel.row && Math.abs(col - wheel.col) <= 1) return '='
@@ -4589,6 +4597,13 @@ export const WORLD_FOUR: StageDef[] = [
     code: '4-4',
     name: 'Clocktop Big Wheel',
     clockWheel: CLOCKTOP_WHEEL,
+    wildwater: {
+      name: 'Clock Stops',
+      tap: CLOCKTOP_STOPS.tap,
+      pearl: CLOCKTOP_STOPS.pearl,
+      steps: [],
+      clockStops: true,
+    },
     rows: [
       '.............................................................................................................................................................................................................................................................................................................................................................................................................................................................................',
       '..................................................................................................................................................................................................................................................................................................................................................................................g..........................................................................................',

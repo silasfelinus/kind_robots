@@ -464,6 +464,7 @@ type Platform = {
     | 'planter'
     | 'gondola'
     | 'trapeze'
+    | 'frozen'
     | 'ghost'
     | 'cart'
     | 'float'
@@ -1422,6 +1423,12 @@ export class PlumberRun implements ArcadeGameInstance {
   private mazeRooms: StageDef['mazeRooms']
   private beatPlatforms: StageDef['beatPlatforms']
   private musicBoxPausedTicks = 0
+  private clockStoppedTicks = 0
+  clockStopLandings = 0
+
+  get clockStopped(): boolean {
+    return this.wildwaterActive && this.wildwater?.clockStops === true
+  }
 
   get beatClock(): number {
     return this.tick - this.musicBoxPausedTicks
@@ -2610,6 +2617,8 @@ export class PlumberRun implements ArcadeGameInstance {
     this.mazeRooms = def.mazeRooms
     this.beatPlatforms = def.beatPlatforms
     this.musicBoxPausedTicks = 0
+    this.clockStoppedTicks = 0
+    this.clockStopLandings = 0
     this.mirrorHall = this.autopilot ? undefined : def.mirrorHall
     this.mirrorCracked = false
     this.mirrorTurns = 0
@@ -4087,7 +4096,12 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private updatePlatforms() {
-    const t = this.tick
+    if (this.clockStopped) {
+      this.clockStoppedTicks++
+      for (const deck of this.platforms) deck.dx = deck.dy = 0
+      return
+    }
+    const t = this.tick - this.clockStoppedTicks
     const musicBoxPaused =
       this.wildwaterActive &&
       this.wildwater?.musicBox &&
@@ -4989,6 +5003,7 @@ export class PlumberRun implements ArcadeGameInstance {
             hero.vy = 0
             this.ground = true
             this.riding = p
+            if (p.kind === 'frozen' && !wasGround) this.clockStopLandings++
           }
           break
         }
@@ -5053,6 +5068,7 @@ export class PlumberRun implements ArcadeGameInstance {
     if (
       !usedMount &&
       !usedTap &&
+      !this.clockStopped &&
       !this.stage.space &&
       keys.pressed.x &&
       !this.cooldown
@@ -5069,17 +5085,19 @@ export class PlumberRun implements ArcadeGameInstance {
     this.updateRootcellar()
     this.revealBypassValve()
     this.collectAirCanisters()
-    this.updateFoes(prevBottom)
-    this.updateWinterHazards(prevBottom)
+    if (!this.clockStopped) this.updateFoes(prevBottom)
+    if (!this.clockStopped) this.updateWinterHazards(prevBottom)
     if (this.stage.space) this.updateSpaceHazards()
-    this.updateVents()
-    this.updateCargo()
-    this.updateSoot()
-    this.updateGusts()
-    this.updateThrown()
+    if (!this.clockStopped) {
+      this.updateVents()
+      this.updateCargo()
+      this.updateSoot()
+      this.updateGusts()
+      this.updateThrown()
+    }
     this.updateFortTide()
     if (this.updateBulwarkShaft()) return
-    if (this.boss) this.updateBoss(prevBottom)
+    if (this.boss && !this.clockStopped) this.updateBoss(prevBottom)
     this.updateBosunDrain()
     this.updateCaptainArena()
     this.updateBaronArena()
@@ -5138,7 +5156,12 @@ export class PlumberRun implements ArcadeGameInstance {
     ) {
       const gateX = (this.stage.gate + 1) * TILE + HALF
       if (hero.x > gateX + TILE) {
-        if (this.assemblyFoes || this.tiltRoller || this.calliopeArena)
+        if (
+          this.assemblyFoes ||
+          this.tiltRoller ||
+          this.calliopeArena ||
+          this.clockStopped
+        )
           this.stopWildwater()
         this.locked = true
         for (let row = 1; row < this.groundRow; row++)
@@ -7474,6 +7497,25 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     this.wildwaterActive = true
     this.mirrorPairTicks = 0
+    if (wild.clockStops) {
+      this.clockStopLandings = 0
+      for (const foe of this.foes) {
+        if (foe.state === 'gone' || foe.fade) continue
+        const width = foe.giant ? 32 : 24
+        const y = foe.y - (foe.giant ? 36 : 24)
+        this.platforms.push({
+          kind: 'frozen',
+          x: foe.x - width / 2,
+          y,
+          w: width,
+          baseX: foe.x - width / 2,
+          baseY: y,
+          sign: 1,
+          dx: 0,
+          dy: 0,
+        })
+      }
+    }
     if (wild.spin) {
       this.turnGreenhouse(1)
       this.greenhouseTurn = { dir: 1, ticks: GREENHOUSE_TURN_TICKS }
@@ -7961,6 +8003,13 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   private stopWildwater() {
+    if (this.clockStopped) {
+      if (this.riding?.kind === 'frozen') {
+        this.riding = null
+        this.ground = false
+      }
+      this.platforms = this.platforms.filter((deck) => deck.kind !== 'frozen')
+    }
     if (this.paradeReversing) {
       this.scrollRail = null
       this.scrollFinished = false
@@ -8156,6 +8205,7 @@ export class PlumberRun implements ArcadeGameInstance {
   private collectWildPearl() {
     const wild = this.wildwater
     if (!wild || !this.wildwaterActive) return
+    if (wild.clockStops && !this.clockStopLandings) return
     const pair = wild.mirrorPair
     if (pair && this.mirrorPairTicks < pair.hold) {
       const twin = this.mirrorTwinX
@@ -14606,6 +14656,13 @@ export class PlumberRun implements ArcadeGameInstance {
       this.text(g, 'FREE WHEEL', finale.baseX, finale.baseY - 4, 10, '#ffd883')
     }
     for (const p of this.platforms) {
+      if (p.kind === 'frozen') {
+        g.fillStyle = '#b3f1ff'
+        g.fillRect(p.x, p.y, p.w, 4)
+        g.strokeStyle = '#8fdce9'
+        g.strokeRect(p.x, p.y, p.w, 24)
+        continue
+      }
       if (p.kind === 'cable') {
         this.renderCableCar(g, p)
         continue

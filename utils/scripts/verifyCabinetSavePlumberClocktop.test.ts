@@ -14,7 +14,12 @@ assert.equal(def.name, 'Clocktop Big Wheel')
 assert.equal(def.clockWheel, wheel)
 const stage = parseStage(def)
 assert.equal(stage.gate, wheel.insert + wheel.width)
-assert.equal(stage.spawns.filter((spawn) => spawn.kind === 'gear').length, 1)
+assert.deepEqual(
+  stage.spawns
+    .filter((spawn) => spawn.kind === 'gear')
+    .map((spawn) => [spawn.col, spawn.row]),
+  [[wheel.col, wheel.row - 1]],
+)
 assert.ok(
   stage.spawns.some(
     (spawn) =>
@@ -78,6 +83,48 @@ assert.ok(
 )
 assert.equal(run.deaths, 0)
 console.log('Clocktop Big Wheel: real-input gondola ride and upper dock')
+
+// The wheel's hub is an optional stop below the upper dock. Start a local
+// encounter at that dock and step off its lip, then steer into the hub.
+const hub = new PlumberRun(
+  { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+  {
+    customLevel: {
+      ...def,
+      rows: def.rows.map((line, row) => {
+        const clean = line.replace('@', '.')
+        const start = wheel.col + 2
+        return row === wheel.dockRow - 1
+          ? clean.slice(0, start) + '@' + clean.slice(start + 1)
+          : clean
+      }),
+    },
+  },
+)
+for (let i = 0; i < 70; i++) hub.update(emptyInput())
+assert.equal(hub.gear?.taken, false)
+let leftDock = false
+for (let i = 0; i < 900 && !hub.gear?.taken; i++) {
+  const input = emptyInput()
+  if (hub.hero.y + HERO_TALL > (wheel.dockRow + 1) * TILE) leftDock = true
+  if (!leftDock) {
+    input.held.right = true
+  } else {
+    const error = target - hub.hero.x - hub.hero.vx * 4
+    input.held.right = error > 3
+    input.held.left = error < -3
+    if (hub.ground && hub.hero.y + HERO_TALL > wheel.row * TILE) {
+      input.pressed.a = true
+      input.held.a = true
+    } else if (hub.hero.vy < 0) input.held.a = true
+  }
+  hub.update(input)
+}
+assert.ok(leftDock, 'steps down from the upper dock')
+assert.ok(hub.gear?.taken, 'ordinary inputs reach the hub Gear')
+assert.ok(hub.gears.has(def.code))
+assert.equal(hub.deaths, 0)
+console.log('Clocktop Big Wheel: optional hub Gear reached from the dock')
 
 // Start at the entrance to the actual castle arena and let ordinary pilot
 // button frames earn the first hit. Neither boss HP nor timers are injected.

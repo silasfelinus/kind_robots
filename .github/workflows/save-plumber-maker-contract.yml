@@ -177,7 +177,7 @@ jobs:
 
       - name: Verify Mirror Ticket Hall reversal and reflected exit
         run: npx tsx utils/scripts/verifyCabinetSavePlumberMirrorHall.test.ts
-      - name: Verify Calliope Keep beat platforms and double tempo
+      - name: Verify Calliope Keep beat platforms, double-tempo Test and connected clear
         run: npx tsx utils/scripts/verifyCabinetSavePlumberCalliope.test.ts
       - name: Verify Ropeway Home cable cars climb the cliff to the summit
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRopeway.test.ts

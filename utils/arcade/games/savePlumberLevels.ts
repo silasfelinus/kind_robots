@@ -471,7 +471,10 @@ export type StageDef = {
   }
   /** A pipe entrance which unlocks between beats, not on the beat. */
   offbeatDoor?: { col: number; row: number; period: number }
-  /** Calliope's pipe organ and three playable keys at the fortress exit. */
+  /**
+   * Calliope's pipe organ and three playable keys. `end` is the arena's east
+   * wall, which opens onto the rest of the course once the organ is beaten.
+   */
   calliope?: { gate: number; end: number; keys: number[]; keyRow: number }
   gearPress?: { period: number; open: number }
   /** Fruit presses (3-f Pressroom Keep); see FruitPress. */
@@ -8836,21 +8839,106 @@ export const STRONGMAN_ALLEY: StageDef = {
   rows: strongmanRows(),
 }
 
-/** Calliope Keep: the organ loft separates the teaching room from the
- * double-tempo corridor. Each piston changes height only on a beat. */
+/**
+ * Calliope Keep (GEN2-WORLDS 4-f). Every piston changes height only on a
+ * beat. The teaching room, the beat measures and the organ loft keep the
+ * normal beat up to The Calliope; once it is beaten its east wall opens on
+ * the Test, a corridor of the same pits at double tempo, and the goal. Every
+ * pit is the teaching room's: five tiles wide, a piston at its centre, one
+ * pit every eighteen columns; every third measure adds an organ-pipe ledge.
+ */
+export const CALLIOPE_PIT_STEP = 18
+export const CALLIOPE_MEASURES = { beforeLoft: 44, afterLoft: 16, test: 30 }
+const calliopePitRun = (first: number, count: number) =>
+  Array.from({ length: count }, (_, i) => first + i * CALLIOPE_PIT_STEP)
+const CALLIOPE_OPENING_PITS = calliopePitRun(24, CALLIOPE_MEASURES.beforeLoft)
+/** The organ loft: the mid checkpoint between the two pipe doors. */
+export const CALLIOPE_LOFT = (() => {
+  const token = CALLIOPE_OPENING_PITS.at(-1)! + 16
+  return {
+    token,
+    bellowsDoor: token + 2,
+    from: token + 4,
+    to: token + 12,
+    checkpoint: token + 8,
+    offbeatDoor: token + 16,
+    firstPit: token + 30,
+  }
+})()
+const CALLIOPE_MEASURE_PITS = calliopePitRun(
+  CALLIOPE_LOFT.firstPit,
+  CALLIOPE_MEASURES.afterLoft,
+)
+const CALLIOPE_GATE = CALLIOPE_MEASURE_PITS.at(-1)! + 12
+export const CALLIOPE_ARENA = {
+  gate: CALLIOPE_GATE,
+  end: CALLIOPE_GATE + 16,
+  keys: [CALLIOPE_GATE + 4, CALLIOPE_GATE + 7, CALLIOPE_GATE + 10],
+  keyRow: 20,
+  boss: CALLIOPE_GATE + 13,
+}
+/** The double-tempo Test corridor past the organ's east wall. */
+export const CALLIOPE_TEST = (() => {
+  const pits = calliopePitRun(CALLIOPE_ARENA.end + 12, CALLIOPE_MEASURES.test)
+  const goal = pits.at(-1)! + 12
+  return { from: CALLIOPE_ARENA.end + 1, pits, goal, to: goal + 7 }
+})()
 export const CALLIOPE_BEATS = [
-  { from: 16, to: 88, period: 48 },
-  { from: 116, to: 188, period: 24 },
+  { from: 16, to: CALLIOPE_ARENA.gate - 1, period: 48 },
+  { from: CALLIOPE_TEST.from, to: CALLIOPE_TEST.to, period: 24 },
 ]
-const CALLIOPE_PITS = [24, 42, 60, 78, 124, 142, 160, 178]
+const CALLIOPE_PITS = [
+  ...CALLIOPE_OPENING_PITS,
+  ...CALLIOPE_MEASURE_PITS,
+  ...CALLIOPE_TEST.pits,
+]
+/** Pits followed by an organ-pipe ledge: every third normal-beat measure. */
+const CALLIOPE_LEDGE_PITS = [
+  ...CALLIOPE_OPENING_PITS.slice(4),
+  ...CALLIOPE_MEASURE_PITS.slice(0, -1),
+].filter((_, i) => i % 3 === 2)
+/** The main course: start to the Test goal, before the pipe rooms. */
+const CALLIOPE_COURSE_WIDTH = CALLIOPE_TEST.to + 1
+
+function calliopeCourseCell(col: number, row: number): string {
+  const loft = CALLIOPE_LOFT
+  const arena = CALLIOPE_ARENA
+  const pit = CALLIOPE_PITS.find((start) => col >= start && col < start + 5)
+  if (pit !== undefined) return col === pit + 2 && row === 17 ? 'P' : '.'
+  if (row === 21 && (col === loft.bellowsDoor || col === loft.offbeatDoor))
+    return 'D'
+  if (row >= 21) return '#'
+  if (col === arena.end) return 'B'
+  const ledge = CALLIOPE_LEDGE_PITS.find(
+    (start) => col >= start + 9 && col <= start + 13,
+  )
+  if (ledge !== undefined) {
+    if (row === 18) return '='
+    if (row === 17 && col === ledge + 11) return 'o'
+  }
+  if (row === 20) {
+    if (col === 2) return '@'
+    if (col === loft.checkpoint) return 'K'
+    if (col === arena.gate) return 'X'
+    if (col === arena.boss) return 'M'
+    if (col === CALLIOPE_TEST.goal) return 'G'
+    if (arena.keys.includes(col)) return '='
+    if ([14, loft.token, loft.token + 18].includes(col)) return 'o'
+  }
+  if (row === 18 && col >= loft.from && col <= loft.to) return '='
+  if (row === 17 && col === loft.checkpoint + 1) return 'o'
+  return '.'
+}
+
+const CALLIOPE_BELLOWS_START = CALLIOPE_COURSE_WIDTH
 export const CALLIOPE_BELLOWS = {
-  start: 206,
+  start: CALLIOPE_BELLOWS_START,
   width: 26,
   top: 8,
   floor: 21,
-  entry: 96,
-  exit: 210,
-  vents: [218, 226],
+  entry: CALLIOPE_LOFT.bellowsDoor,
+  exit: CALLIOPE_BELLOWS_START + 4,
+  vents: [CALLIOPE_BELLOWS_START + 12, CALLIOPE_BELLOWS_START + 20],
 } as const
 
 function calliopeBellowsRow(row: number): string {
@@ -8868,7 +8956,7 @@ function calliopeBellowsRow(row: number): string {
     if (row === room.floor) return col === room.exit ? 'E' : '#'
     if (row === room.floor - 1) {
       if (room.vents.some((vent) => vent === col)) return '^'
-      if (col === 222 || col === 229) return 'o'
+      if (offset === 16 || offset === 23) return 'o'
     }
     if (
       row === 16 &&
@@ -8885,9 +8973,9 @@ export const CALLIOPE_OFFBEAT = {
   width: 12,
   top: 12,
   floor: 21,
-  entry: 110,
-  exit: 235,
-  gear: 240,
+  entry: CALLIOPE_LOFT.offbeatDoor,
+  exit: CALLIOPE_BELLOWS_START + CALLIOPE_BELLOWS.width + 3,
+  gear: CALLIOPE_BELLOWS_START + CALLIOPE_BELLOWS.width + 8,
   period: 48,
 }
 
@@ -8907,14 +8995,6 @@ function calliopeOffbeatRow(row: number): string {
     if (row === room.floor - 1 && col === room.gear) return '*'
     return '.'
   }).join('')
-}
-
-export const CALLIOPE_ARENA = {
-  gate: 190,
-  end: 206,
-  keys: [194, 197, 200],
-  keyRow: 20,
-  boss: 203,
 }
 
 export const CALLIOPE_KEEP: StageDef = {
@@ -8937,32 +9017,9 @@ export const CALLIOPE_KEEP: StageDef = {
   rows: Array.from(
     { length: 24 },
     (_, row) =>
-      Array.from({ length: 206 }, (_, col) => {
-        const pit = CALLIOPE_PITS.find(
-          (start) => col >= start && col < start + 5,
-        )
-        if (pit !== undefined) {
-          if (col === pit + 2 && row === 17) return 'P'
-          return '.'
-        }
-        if (
-          row === 21 &&
-          (col === CALLIOPE_BELLOWS.entry || col === CALLIOPE_OFFBEAT.entry)
-        )
-          return 'D'
-        if (row >= 21) return '#'
-        if (row === 20) {
-          if (col === 2) return '@'
-          if (col === 102) return 'K'
-          if (col === CALLIOPE_ARENA.gate) return 'X'
-          if (col === CALLIOPE_ARENA.boss) return 'M'
-          if (CALLIOPE_ARENA.keys.includes(col)) return '='
-          if ([14, 94, 112].includes(col)) return 'o'
-        }
-        if (row === 18 && col >= 98 && col <= 106) return '='
-        if (row === 17 && col === 103) return 'o'
-        return '.'
-      }).join('') +
+      Array.from({ length: CALLIOPE_COURSE_WIDTH }, (_, col) =>
+        calliopeCourseCell(col, row),
+      ).join('') +
       calliopeBellowsRow(row) +
       calliopeOffbeatRow(row),
   ),

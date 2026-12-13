@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  dailyDreamCanEditQueued,
+  dailyDreamSameQueuedShape,
+  dailyDreamQueueNeighbor,
+  parseDailyDreamSwap,
+} from '../dailyDreamQueueEdit'
+import {
   dailyDreamQueueControls,
   dailyDreamCurrentPitches,
 } from '../dailyDreamQueueUi'
@@ -522,3 +528,67 @@ assert.ok(
     'utf8',
   ).includes('private, no-store'),
 )
+
+const queuedInput = normalizeDailyDreamInput({
+  ...input,
+  outputs: input.outputs,
+})
+const queuedRow = {
+  status: 'QUEUED',
+  attempts: 0,
+  input: queuedInput,
+  Outputs: queuedInput.outputs.map(() => ({
+    pitchRound: 0,
+    entityId: null,
+    selectedPitchId: null,
+  })),
+}
+assert.ok(dailyDreamCanEditQueued(queuedRow))
+assert.ok(!dailyDreamCanEditQueued({ ...queuedRow, attempts: 1 }))
+assert.ok(!dailyDreamCanEditQueued({ ...queuedRow, status: 'PITCHING' }))
+assert.ok(
+  dailyDreamSameQueuedShape(queuedInput, {
+    ...queuedInput,
+    sharedDirection: 'new direction',
+  }),
+)
+assert.ok(
+  !dailyDreamSameQueuedShape(queuedInput, { ...queuedInput, pitchCount: 0 }),
+)
+assert.deepEqual(parseDailyDreamSwap({ otherId: 2, otherRevision: 3 }), {
+  otherId: 2,
+  otherRevision: 3,
+})
+assert.throws(() =>
+  parseDailyDreamSwap({ otherId: 2, otherRevision: 3, queuePosition: 1 }),
+)
+const laneRow = {
+  id: 2,
+  userId: 7,
+  status: 'QUEUED',
+  provider: 'agent',
+  queuePosition: 2,
+  input: queuedInput,
+}
+const lane = [
+  { ...laneRow, id: 1, queuePosition: 1 },
+  { ...laneRow, id: 3, queuePosition: 3 },
+  { ...laneRow, id: 4, userId: 8, queuePosition: 1 },
+]
+assert.equal(dailyDreamQueueNeighbor(laneRow, lane, 'earlier')?.id, 1)
+assert.equal(dailyDreamQueueNeighbor(laneRow, lane, 'later')?.id, 3)
+assert.equal(
+  dailyDreamQueueNeighbor({ ...laneRow, status: 'PITCHING' }, lane, 'earlier'),
+  undefined,
+)
+assert.ok(studio.includes('requests.submit(result)'))
+assert.ok(studio.includes('requests.swap(draft, other)'))
+const queueEditServer = readFileSync(
+  'server/utils/dailyDreamQueueEdit.ts',
+  'utf8',
+)
+assert.ok(queueEditServer.includes('Claims: { none: {} }'))
+assert.ok(queueEditServer.includes('dailyDreamSameQueuedShape'))
+assert.ok(queueEditServer.includes('dailyDreamDraftWhere(auth)'))
+assert.ok(queueEditServer.includes("isolationLevel: 'Serializable'"))
+assert.ok(!queueEditServer.includes('deleteMany'))

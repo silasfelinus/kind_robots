@@ -1,4 +1,6 @@
 import prisma from './prisma'
+import { isDailyDreamCreationTextKey } from './dailyDreamLocalCreationPlan'
+import { checkDailyDreamCreationClaim } from './dailyDreamCreationClaimGuard'
 import {
   dailyDreamPitchJobMatches,
   dailyDreamPitchParentDecision,
@@ -21,6 +23,7 @@ export async function checkDailyDreamPitchClaim(job: {
   model: string
   request: string
 }): Promise<DailyDreamPitchClaimDecision> {
+  if (isDailyDreamCreationTextKey(job.idempotencyKey)) return checkDailyDreamCreationClaim(job)
   if (!isDailyDreamPitchJobKey(job.idempotencyKey)) return 'allow'
   const identity = parseDailyDreamPitchJobKey(job.idempotencyKey!)
   if (!identity || !isTextJobProvider(job.provider)) return 'cancel'

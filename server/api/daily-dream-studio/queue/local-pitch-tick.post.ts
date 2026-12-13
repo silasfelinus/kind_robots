@@ -9,6 +9,7 @@ import {
   requireDailyDreamWorker,
 } from '~/server/utils/dailyDreamQueue'
 import { advanceDailyDreamLocalPitch } from '~/server/utils/dailyDreamTextJobAdapter'
+import { advanceDailyDreamLocalCreation } from '~/server/utils/dailyDreamLocalCreationAdapter'
 import {
   dreamLocalModelAvailable,
   parseDreamLocalTick,
@@ -41,22 +42,23 @@ export default defineEventHandler(async (event) => {
     let identity = await prisma.dailyDreamRequest.findFirst({
       where: {
         provider: 'local',
-        status: 'PITCHING',
+        status: { in: ['PITCHING', 'MATERIALIZING'] },
         leaseOwner: workerId,
         leaseToken: { not: null },
         leaseExpiresAt: { gte: new Date() },
       },
-      select: { id: true, leaseToken: true },
+      select: { id: true, leaseToken: true, status: true },
       orderBy: { id: 'asc' },
     })
     if (!identity) {
-      const { claim } = await claimDailyDreamWork({
-        provider: 'local',
-        stage: 'pitch',
-        workerId,
-      })
-      if (claim)
-        identity = { id: claim.request.id, leaseToken: claim.leaseToken }
+      // Finish selected bundles first, then pitch new ones. Both stages use
+      // the existing fair per-member queue and stage-specific daily caps.
+      const creation = await claimDailyDreamWork({ provider: 'local', stage: 'create', workerId })
+      const claim = creation.claim ?? (await claimDailyDreamWork({ provider: 'local', stage: 'pitch', workerId })).claim
+      if (claim) identity = {
+        id: claim.request.id, leaseToken: claim.leaseToken,
+        status: claim.stage === 'create' ? 'MATERIALIZING' : 'PITCHING',
+      }
     } else {
       await recordDailyDreamWorker('local', workerId)
     }
@@ -67,16 +69,16 @@ export default defineEventHandler(async (event) => {
     let status: string
     try {
       await heartbeatDailyDreamLease(id, leaseToken)
-      const pass = await advanceDailyDreamLocalPitch(id, leaseToken, {
-        sharedSchedulerReady: true,
-      })
+      const pass = identity.status === 'MATERIALIZING'
+        ? await advanceDailyDreamLocalCreation(id, leaseToken, { sharedSchedulerReady: true })
+        : await advanceDailyDreamLocalPitch(id, leaseToken, { sharedSchedulerReady: true })
       status = pass.status === 'already-complete' ? 'complete' : pass.status
       if (status === 'failed')
         await releaseDailyDreamLease({
           id,
           leaseToken,
           outcome: 'retry',
-          error: 'Local pitch generation failed validation.',
+          error: 'Local text generation failed validation.',
         })
     } catch (error) {
       const code = (error as { statusCode?: number } | null)?.statusCode

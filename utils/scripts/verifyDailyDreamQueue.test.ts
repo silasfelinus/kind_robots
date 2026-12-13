@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { planLocalCreationJobs, localCreationTextInput, localCreationJobMatches, localCreationParentDecision, parseDailyDreamCreationTextKey, isDailyDreamCreationTextKey, collectLocalCreationJobs } from '../../server/utils/dailyDreamLocalCreationPlan'
 import {
   studioDeliveryScopeMatches,
   studioDeliveryReceiptMatches,
@@ -1013,3 +1014,36 @@ assert.ok(
 )
 assert.ok(writer.includes('previous.provider === expectedProvider'))
 assert.ok(writer.includes('receipt.provider === expectedProvider'))
+
+const creationJobs = planLocalCreationJobs(creation, defaults)
+assert.equal(creationJobs.length, creation.outputs.length)
+const localJobPlan = creationJobs[0]!
+const localJob = localCreationTextInput(localJobPlan)
+assert.equal(localJob.request.maxTokens, 1536)
+assert.equal(localJob.provider, 'ollama')
+assert.equal(localJob.request.format, 'json')
+const localIdentity = parseDailyDreamCreationTextKey(localJob.idempotencyKey!)!
+assert.equal(localIdentity.requestId, creation.requestId)
+assert.equal(localIdentity.outputId, localJobPlan.outputId)
+assert.ok(isDailyDreamCreationTextKey('DDCTEXT:bad'))
+assert.equal(parseDailyDreamCreationTextKey('DDCTEXT:bad'), null)
+const localStored = { ...localJob, request: JSON.stringify(localJob.request) }
+assert.ok(localCreationJobMatches(localJobPlan, 0, localStored))
+assert.ok(!localCreationJobMatches(localJobPlan, 0, { ...localStored, model: 'wrong' }))
+assert.ok(!localCreationJobMatches(localJobPlan, 0, { ...localStored, request: '{}' }))
+assert.notEqual(planLocalCreationJobs(creation, { provider: 'ollama', models: { ollama: 'other-model' } })[0]?.idempotencyKey, localJob.idempotencyKey)
+assert.throws(() => planLocalCreationJobs(creation, { provider: 'comfy', models: { comfy: 'test-model' } }))
+const localParent = { userId: 7, provider: 'local', status: 'MATERIALIZING', leaseToken: 'lease', leaseExpiresAt: new Date('2030-01-01'), Outputs: [{ id: localIdentity.outputId, status: 'READY', entityId: null }] }
+const nowLocal = new Date('2026-12-12')
+assert.equal(localCreationParentDecision(localIdentity, 7, localParent, nowLocal), 'allow')
+assert.equal(localCreationParentDecision(localIdentity, 8, localParent, nowLocal), 'cancel')
+assert.equal(localCreationParentDecision(localIdentity, 7, { ...localParent, status: 'QUEUED_FOR_CREATION' }, nowLocal), 'defer')
+assert.equal(localCreationParentDecision(localIdentity, 7, { ...localParent, provider: 'agent' }, nowLocal), 'cancel')
+const completedCreationJobs = creationJobs.map(plan => ({ plan, status: 'DONE', result: { text: JSON.stringify({ outputs: bundleResult.outputs.filter(output => output.key === plan.key) }) } }))
+assert.equal(collectLocalCreationJobs(creation, completedCreationJobs).status, 'complete')
+assert.equal(collectLocalCreationJobs(creation, completedCreationJobs.map(job => ({ ...job, result: { text: '{}' } }))).status, 'failed')
+assert.ok(localTick.includes('advanceDailyDreamLocalCreation(id, leaseToken,'))
+assert.ok(guard.includes('return checkDailyDreamCreationClaim(job)'))
+const localCreationAdapter = readFileSync('server/utils/dailyDreamLocalCreationAdapter.ts', 'utf8')
+assert.ok(localCreationAdapter.includes("readDailyDreamCreationPlan(id, leaseToken, 'local')"))
+assert.ok(localCreationAdapter.includes('materializeDailyDreamBundle(id, leaseToken, plan.planKey, pass.result,'))

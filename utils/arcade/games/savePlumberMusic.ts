@@ -234,6 +234,24 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 180, dur: 0.05, noise: true, vol: 0.05 },
     ],
   },
+  /** Windmill Platform: her fins catch an updraft and lift. */
+  updraft: {
+    fallback: 'extra',
+    notes: [
+      { freq: 260, to: 620, dur: 0.32, noise: true, vol: 0.03 },
+      { freq: 392, to: 698, dur: 0.28, type: 'sine', vol: 0.035, at: 0.06 },
+    ],
+  },
+  /** Tailwind: every wind corridor swings round to blow her on. */
+  tailwind: {
+    fallback: 'level',
+    notes: [
+      { freq: 700, to: 240, dur: 0.22, noise: true, vol: 0.035 },
+      { freq: 330, dur: 0.1, type: 'triangle', vol: 0.045, at: 0.12 },
+      { freq: 494, dur: 0.1, type: 'triangle', vol: 0.045, at: 0.22 },
+      { freq: 659, dur: 0.22, type: 'sine', vol: 0.04, at: 0.32 },
+    ],
+  },
   extraLife: {
     fallback: 'level',
     notes: [

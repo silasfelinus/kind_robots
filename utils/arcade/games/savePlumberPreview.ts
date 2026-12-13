@@ -463,6 +463,7 @@ type Platform = {
     | 'spout'
     | 'planter'
     | 'gondola'
+    | 'mill'
     | 'trapeze'
     | 'frozen'
     | 'ghost'
@@ -481,6 +482,8 @@ type Platform = {
   /** A Ropeway Home cable car's run between its lower and upper stations. */
   cable?: CableCarRun
   trapeze?: { radius: number; period: number }
+  /** A Windmill Platform sail or gear tooth riding its wheel's circle. */
+  mill?: { radius: number; period: number; count: number }
   finaleOrbit?: {
     started: number
     radiusX: number
@@ -746,6 +749,11 @@ type Waterspout = {
   timer: number
 }
 const GUST = 0.9
+/** Tailwind (5-2 Wildwater): the steady push of a reversed wind corridor. */
+export const TAILWIND = 2.4
+/** An updraft's lift on a gliding heroine, and the fastest it raises her. */
+const UPDRAFT_LIFT = 0.8
+export const UPDRAFT_RISE = 2.2
 /** Crystal bridges glow for BRIDGE_LIT ticks of every BRIDGE_CYCLE. */
 const BRIDGE_CYCLE = 270
 const BRIDGE_LIT = 180
@@ -1434,6 +1442,10 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.tick - this.musicBoxPausedTicks
   }
   private clockWheel: StageDef['clockWheel']
+  private millWheels: NonNullable<StageDef['millWheels']> = []
+  private updrafts: NonNullable<StageDef['updrafts']> = []
+  /** Whether she glided inside an updraft last tick (for its whoosh). */
+  private inUpdraft = false
   /** Counted warnings, followed by the fourth-chime swing. */
   duchessChimes = 0
   duchessRewinds = 0
@@ -2734,6 +2746,32 @@ export class PlumberRun implements ArcadeGameInstance {
         this.platforms.push(deck)
       }
     }
+    this.millWheels = def.millWheels ?? []
+    this.updrafts = def.updrafts ?? []
+    this.inUpdraft = false
+    for (const wheel of this.millWheels)
+      for (let index = 0; index < wheel.count; index++) {
+        const deck: Platform = {
+          kind: 'mill',
+          x: 0,
+          y: 0,
+          w: wheel.deck * TILE,
+          baseX: wheel.col * TILE,
+          baseY: wheel.row * TILE,
+          sign: index,
+          dx: 0,
+          dy: 0,
+          mill: {
+            radius: wheel.radius * TILE,
+            period: wheel.period,
+            count: wheel.count,
+          },
+        }
+        const at = this.platformAt(deck, this.tick)
+        deck.x = at.x
+        deck.y = at.y
+        this.platforms.push(deck)
+      }
     if (def.trapeze) {
       const swing = def.trapeze
       const deck: Platform = {
@@ -4955,6 +4993,7 @@ export class PlumberRun implements ArcadeGameInstance {
               (this.bigTopGravity ? BIG_TOP_GRAVITY : 1),
         )
       if (this.clinging) hero.vy = Math.min(hero.vy, JUICE_SLIDE)
+      this.updraftLift()
       const cider = this.ciderUnderHero()
       if (cider !== null) {
         const sink = hero.y + TALL - cider - CIDER_FLOAT
@@ -5854,11 +5893,52 @@ export class PlumberRun implements ArcadeGameInstance {
     return this.power === 'ballast' ? 0 : this.windAt(x, t)
   }
 
-  /** The headwind push at `x` on tick `t`: gusts blow for half of every cycle. */
+  /**
+   * The headwind push at `x` on tick `t`: gusts blow for half of every cycle.
+   * While Tailwind (5-2's Wildwater) lasts every corridor blows east instead.
+   */
   windAt(x: number, t: number): number {
     const col = Math.floor(x / TILE)
     if (!this.windy[col]) return 0
+    if (this.tailwindBlowing) return TAILWIND
     return t % 300 < 150 ? -GUST : 0
+  }
+
+  /** Tailwind: the 5-2 Wildwater has reversed every wind corridor. */
+  get tailwindBlowing(): boolean {
+    return this.wildwaterActive && this.wildwater?.tailwind === true
+  }
+
+  /** Whether a gliding heroine at (`x`, `y`) pixels is inside an updraft. */
+  updraftAt(x: number, y: number): boolean {
+    const col = Math.floor(x / TILE)
+    const row = Math.floor(y / TILE)
+    return this.updrafts.some(
+      (draft) =>
+        col >= draft.from &&
+        col <= draft.to &&
+        row >= draft.top &&
+        row <= draft.bottom,
+    )
+  }
+
+  /**
+   * An updraft lifts a heroine gliding on the Sailwing (the Bellows Glider):
+   * with jump held inside one she rises instead of sinking.
+   */
+  private updraftLift() {
+    const hero = this.hero
+    const lifted =
+      this.updrafts.length > 0 &&
+      this.power === 'sailwing' &&
+      this.jumpHeld &&
+      !this.ground &&
+      this.updraftAt(hero.x, hero.y + TALL / 2)
+    if (lifted) {
+      hero.vy = Math.max(-UPDRAFT_RISE, hero.vy - UPDRAFT_LIFT)
+      if (!this.inUpdraft) playPlumberCue(this.sound, 'updraft')
+    }
+    this.inUpdraft = lifted
   }
 
   private beltUnder(body: Body): number {
@@ -7465,6 +7545,11 @@ export class PlumberRun implements ArcadeGameInstance {
       this.sound.play('warn')
       return true
     }
+    if (wild.tailwind && this.power !== 'sailwing') {
+      // The race is flown: without the glider the tailwind only blows her off.
+      this.sound.play('warn')
+      return true
+    }
     if (wild.inversion && (this.power !== 'tidecoat' || this.mounted)) {
       this.sound.play('warn')
       return true
@@ -7629,6 +7714,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.hero.vy = 0
     }
     if (wild.reverseLifts) this.liftReverseAt = this.tick
+    if (wild.tailwind) playPlumberCue(this.sound, 'tailwind')
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
     if (wild.tilt) {
@@ -11162,6 +11248,14 @@ export class PlumberRun implements ArcadeGameInstance {
         y: p.baseY + radius * Math.cos(angle),
       }
     }
+    if (p.mill) {
+      const { radius, period, count } = p.mill
+      const angle = Math.PI * 2 * (t / period + p.sign / count)
+      return {
+        x: p.baseX + Math.sin(angle) * radius - p.w / 2,
+        y: p.baseY + Math.cos(angle) * radius,
+      }
+    }
     if (p.cable) {
       const run = p.cable
       const f = cableCarFraction(t + run.phase, run.travel, run.dwell)
@@ -14598,9 +14692,94 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(p.x + 3, p.y + 21, p.w - 6, 3)
   }
 
+  /** Updrafts: pale streaks rising through the column of air. */
+  private renderUpdrafts(g: CanvasRenderingContext2D) {
+    const t = this.tick
+    g.strokeStyle = 'rgba(230, 246, 255, 0.6)'
+    g.lineWidth = 1.5
+    for (const draft of this.updrafts) {
+      const top = draft.top * TILE
+      const height = (draft.bottom + 1 - draft.top) * TILE
+      for (let col = draft.from; col <= draft.to; col++)
+        for (let k = 0; k < 3; k++) {
+          const x = col * TILE + 4 + ((k * 5 + col * 3) % 9)
+          const y = top + height - ((t * 2 + k * 41 + col * 23) % height)
+          g.beginPath()
+          g.moveTo(x, y)
+          g.lineTo(x, y - 10)
+          g.stroke()
+        }
+    }
+  }
+
+  /**
+   * Windmill Platform's wheels: canvas sails from the hub to each sail deck,
+   * or a toothed gear wheel with a tooth under each deck.
+   */
+  private renderMillWheels(g: CanvasRenderingContext2D) {
+    for (const wheel of this.millWheels) {
+      const x = wheel.col * TILE
+      const y = wheel.row * TILE
+      const decks = this.platforms.filter(
+        (p) => p.mill && p.baseX === x && p.baseY === y,
+      )
+      if (wheel.look === 'sail') {
+        for (const deck of decks) {
+          const tipX = deck.x + deck.w / 2
+          const tipY = deck.y + 4
+          const angle = Math.atan2(tipY - y, tipX - x)
+          const nx = -Math.sin(angle) * 9
+          const ny = Math.cos(angle) * 9
+          g.fillStyle = 'rgba(246, 236, 210, 0.85)'
+          g.strokeStyle = '#6b4a35'
+          g.lineWidth = 2
+          g.beginPath()
+          g.moveTo(x + nx * 0.3, y + ny * 0.3)
+          g.lineTo(tipX + nx, tipY + ny)
+          g.lineTo(tipX - nx * 0.2, tipY - ny * 0.2)
+          g.lineTo(x, y)
+          g.closePath()
+          g.fill()
+          g.stroke()
+          g.beginPath()
+          g.moveTo(x, y)
+          g.lineTo(tipX, tipY)
+          g.stroke()
+        }
+        g.fillStyle = '#c99a4b'
+        g.beginPath()
+        g.arc(x, y, 12, 0, Math.PI * 2)
+        g.fill()
+        g.fillStyle = '#6b4a35'
+        g.beginPath()
+        g.arc(x, y, 4, 0, Math.PI * 2)
+        g.fill()
+        continue
+      }
+      const radius = wheel.radius * TILE
+      g.strokeStyle = '#8a5a34'
+      g.lineWidth = 5
+      g.beginPath()
+      g.arc(x, y, radius - 6, 0, Math.PI * 2)
+      g.stroke()
+      g.lineWidth = 3
+      for (const deck of decks) {
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(deck.x + deck.w / 2, deck.y + 4)
+        g.stroke()
+      }
+      g.fillStyle = '#b07a43'
+      g.beginPath()
+      g.arc(x, y, 7, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
+
   private renderThings(g: CanvasRenderingContext2D) {
     const t = this.tick
     this.renderOrchardTrack(g)
+    this.renderMillWheels(g)
     if (this.clockWheel) {
       const wheel = this.clockWheel
       const x = (wheel.col + 0.5) * TILE
@@ -14692,6 +14871,13 @@ export class PlumberRun implements ArcadeGameInstance {
           9,
           '#ffe498',
         )
+        continue
+      }
+      if (p.kind === 'mill') {
+        g.fillStyle = '#6b4a35'
+        g.fillRect(p.x, p.y, p.w, 8)
+        g.fillStyle = p.w > 2 * TILE ? '#f3e6c4' : '#d49a55'
+        g.fillRect(p.x, p.y, p.w, 3)
         continue
       }
       if (p.kind === 'gondola') {
@@ -16717,19 +16903,24 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private renderWindAndCargo(g: CanvasRenderingContext2D) {
     const t = this.tick
-    if (t % 300 < 150) {
+    this.renderUpdrafts(g)
+    const tail = this.tailwindBlowing
+    if (tail || t % 300 < 150) {
       const first = Math.max(0, Math.floor(this.camera / TILE))
       const last = Math.min(
         this.stage.cols - 1,
         first + Math.ceil(W / TILE) + 1,
       )
-      g.strokeStyle = 'rgba(255, 255, 255, 0.55)'
+      g.strokeStyle = tail
+        ? 'rgba(255, 214, 120, 0.7)'
+        : 'rgba(255, 255, 255, 0.55)'
       g.lineWidth = 1.5
       for (let col = first; col <= last; col++) {
         if (!this.windy[col]) continue
         for (let k = 0; k < 3; k++) {
           const y = this.cameraY + 30 + ((col * 37 + k * 71) % 180)
-          const x = col * TILE + TILE - ((t * 3 + k * 9 + col * 5) % TILE)
+          const drift = (t * (tail ? 5 : 3) + k * 9 + col * 5) % TILE
+          const x = tail ? col * TILE + drift - 10 : col * TILE + TILE - drift
           g.beginPath()
           g.moveTo(x, y)
           g.lineTo(x + 10, y)

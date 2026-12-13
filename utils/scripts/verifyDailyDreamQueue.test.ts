@@ -1204,7 +1204,10 @@ const feedCard = studioCompletionCard(
 )
 assert.equal(feedCard?.day, '2026-12-12')
 assert.equal(feedCard?.key, 'output:2')
-assert.equal(feedCard?.artUrl, '/api/daily-dream-studio/completions/2/image?day=2026-12-12')
+assert.equal(
+  feedCard?.artUrl,
+  '/api/daily-dream-studio/completions/2/image?day=2026-12-12',
+)
 assert.equal(
   studioCompletionCard(
     feedParent,
@@ -1275,15 +1278,57 @@ const completionFeedRoute = readFileSync(
 assert.ok(completionFeedRoute.includes('requireDailyDreamMember(event)'))
 assert.ok(completionFeedRoute.includes('private, no-store'))
 
-assert.deepEqual(studioArtSetIdentity(JSON.stringify({ dreamArtSet: { id: 12, ordinal: 50 }, requestKey: 'ddset:12:50' })), { setId: 12, ordinal: 50 })
-assert.equal(studioArtSetIdentity(JSON.stringify({ dreamArtSet: { id: 12, ordinal: 51 }, requestKey: 'ddset:12:51' })), null)
-assert.equal(studioArtSetIdentity(JSON.stringify({ dreamArtSet: { id: 12, ordinal: 1 }, requestKey: 'ddset:13:1' })), null)
-assert.deepEqual(mergeStudioCompletionPage([{ key: 'output:1', value: 'old' }], [{ key: 'output:1', value: 'new' }, { key: 'artset:1:1', value: 'art' }]), [{ key: 'output:1', value: 'new' }, { key: 'artset:1:1', value: 'art' }])
-const artSetFeedSource = readFileSync('server/utils/dailyDreamArtSetCompletionFeed.ts', 'utf8')
+assert.deepEqual(
+  studioArtSetIdentity(
+    JSON.stringify({
+      dreamArtSet: { id: 12, ordinal: 50 },
+      requestKey: 'ddset:12:50',
+    }),
+  ),
+  { setId: 12, ordinal: 50 },
+)
+assert.equal(
+  studioArtSetIdentity(
+    JSON.stringify({
+      dreamArtSet: { id: 12, ordinal: 51 },
+      requestKey: 'ddset:12:51',
+    }),
+  ),
+  null,
+)
+assert.equal(
+  studioArtSetIdentity(
+    JSON.stringify({
+      dreamArtSet: { id: 12, ordinal: 1 },
+      requestKey: 'ddset:13:1',
+    }),
+  ),
+  null,
+)
+assert.deepEqual(
+  mergeStudioCompletionPage(
+    [{ key: 'output:1', value: 'old' }],
+    [
+      { key: 'output:1', value: 'new' },
+      { key: 'artset:1:1', value: 'art' },
+    ],
+  ),
+  [
+    { key: 'output:1', value: 'new' },
+    { key: 'artset:1:1', value: 'art' },
+  ],
+)
+const artSetFeedSource = readFileSync(
+  'server/utils/dailyDreamArtSetCompletionFeed.ts',
+  'utf8',
+)
 assert.ok(artSetFeedSource.includes('dreamArtSetCompletionMatches'))
 assert.ok(artSetFeedSource.includes('latestIds.get(fingerprint)'))
 assert.ok(!artSetFeedSource.includes('.create('))
-const digestSource = readFileSync('components/dreams/dream-studio-creation-digest.vue', 'utf8')
+const digestSource = readFileSync(
+  'components/dreams/dream-studio-creation-digest.vue',
+  'utf8',
+)
 assert.ok(digestSource.includes('mergeStudioCompletionPage'))
 assert.ok(digestSource.includes('current !== epoch'))
 assert.ok(digestSource.includes('addPacificDays(today, -1)'))

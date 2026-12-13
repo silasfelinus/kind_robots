@@ -148,7 +148,11 @@ export function studioCompletionCard(
     completedAt: output.updatedAt.toISOString(),
     day: pacificDayKey(output.updatedAt),
     artImageId: image.id,
-    artUrl: '/api/daily-dream-studio/completions/' + output.id + '/image?day=' + pacificDayKey(output.updatedAt),
+    artUrl:
+      '/api/daily-dream-studio/completions/' +
+      output.id +
+      '/image?day=' +
+      pacificDayKey(output.updatedAt),
     isPublic: parent.isPublic,
     isMature: parent.isMature,
   }
@@ -167,22 +171,40 @@ export type StudioArtSetCompletionCard = {
   isMature: boolean
 }
 
-export function studioArtSetIdentity(payload: string): { setId: number; ordinal: number } | null {
+export function studioArtSetIdentity(
+  payload: string,
+): { setId: number; ordinal: number } | null {
   try {
     const raw = JSON.parse(payload)
     const setId = raw.dreamArtSet?.id
     const ordinal = raw.dreamArtSet?.ordinal
-    if (!Number.isSafeInteger(setId) || setId < 1 || setId > 2147483647 ||
-        !Number.isSafeInteger(ordinal) || ordinal < 1 || ordinal > 50 ||
-        raw.requestKey !== 'ddset:' + setId + ':' + ordinal) return null
+    if (
+      !Number.isSafeInteger(setId) ||
+      setId < 1 ||
+      setId > 2147483647 ||
+      !Number.isSafeInteger(ordinal) ||
+      ordinal < 1 ||
+      ordinal > 50 ||
+      raw.requestKey !== 'ddset:' + setId + ':' + ordinal
+    )
+      return null
     return { setId, ordinal }
-  } catch { return null }
+  } catch {
+    return null
+  }
 }
 
-export type StudioCompletionPage<T> = { day: string; items: T[]; nextBefore: number | null }
+export type StudioCompletionPage<T> = {
+  day: string
+  items: T[]
+  nextBefore: number | null
+}
 
-export function mergeStudioCompletionPage<T extends { key: string }>(existing: readonly T[], next: readonly T[]): T[] {
-  const map = new Map(existing.map(row => [row.key, row]))
+export function mergeStudioCompletionPage<T extends { key: string }>(
+  existing: readonly T[],
+  next: readonly T[],
+): T[] {
+  const map = new Map(existing.map((row) => [row.key, row]))
   for (const row of next) map.set(row.key, row)
   return [...map.values()]
 }

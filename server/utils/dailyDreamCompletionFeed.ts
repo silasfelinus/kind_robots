@@ -1,5 +1,4 @@
 import prisma from './prisma'
-import type { Prisma } from '~/prisma/generated/prisma/client'
 import type { DailyDreamMemberAuth } from './dailyDreamRequests'
 import { dailyDreamDraftWhere } from './dailyDreamRequests'
 import { getEntityArtRecord } from './entityArt'
@@ -27,7 +26,12 @@ export async function readDailyDreamCompletionFeed(
 }
 
 /** Shared by the feed and exact owner thumbnail route. */
-export async function readScopedCatalogCompletions(scope: { userId: number; isMature?: boolean }, day: string, before: number, onlyId?: number) {
+export async function readScopedCatalogCompletions(
+  scope: { userId: number; isMature?: boolean },
+  day: string,
+  before: number,
+  onlyId?: number,
+) {
   const range = studioCompletionDayRange(day)
   const rows = await prisma.dailyDreamOutput.findMany({
     where: {

@@ -234,6 +234,23 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 180, dur: 0.05, noise: true, vol: 0.05 },
     ],
   },
+  /** Airship Sorting Yard: a deck crate groans under her before it drops. */
+  crateCreak: {
+    fallback: 'warn',
+    notes: [
+      { freq: 150, to: 118, dur: 0.16, type: 'sawtooth', vol: 0.035 },
+      { freq: 260, to: 205, dur: 0.1, type: 'triangle', vol: 0.03, at: 0.12 },
+    ],
+  },
+  /** The Gear's parcel is stamped and opened on the next ship's bay. */
+  parcelStamp: {
+    fallback: 'extra',
+    notes: [
+      { freq: 120, dur: 0.06, noise: true, vol: 0.06 },
+      { freq: 740, dur: 0.08, type: 'square', vol: 0.03, at: 0.07 },
+      { freq: 988, dur: 0.18, type: 'sine', vol: 0.04, at: 0.14 },
+    ],
+  },
   extraLife: {
     fallback: 'level',
     notes: [

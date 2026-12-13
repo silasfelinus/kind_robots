@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { dreamArtSetNextOrdinals, dreamArtSetRetryable } from '../dreamArtSetUi'
 import {
   parseDreamArtSetPreviewChunk,
   previewDreamArtSetChunk,
@@ -336,3 +337,27 @@ void verifyFrozenPreview().catch((error) => {
   console.error(error)
   process.exitCode = 1
 })
+
+const uiReceipts = [
+  { ordinal: 1, jobId: null, status: 'NOT_QUEUED' },
+  { ordinal: 2, jobId: 22, status: 'FAILED' },
+  { ordinal: 3, jobId: 23, status: 'DONE' },
+  { ordinal: 26, jobId: null, status: 'NOT_QUEUED' },
+]
+assert.deepEqual(dreamArtSetNextOrdinals(uiReceipts, 0), [1])
+assert.deepEqual(dreamArtSetNextOrdinals(uiReceipts, 1), [26])
+assert.deepEqual(dreamArtSetNextOrdinals(uiReceipts, -1), [])
+assert.ok(dreamArtSetRetryable(uiReceipts[1]))
+assert.ok(!dreamArtSetRetryable(uiReceipts[2]))
+const setDirectory = readFileSync('server/api/daily-dream-studio/art-sets/index.get.ts', 'utf8')
+assert.ok(setDirectory.includes('requireDailyDreamMember(event)'))
+assert.ok(setDirectory.includes('userId: auth.user.id'))
+assert.ok(setDirectory.includes('private, no-store'))
+assert.ok(!setDirectory.includes('plan: true'))
+const artSetConsole = readFileSync('components/dreams/dream-art-set-console.vue', 'utf8')
+assert.ok(artSetConsole.includes('useDreamArtSetStore'))
+assert.ok(artSetConsole.includes('current !== epoch'))
+assert.ok(artSetConsole.includes('stopDispatch.value'))
+assert.ok(artSetConsole.includes('await store.dispatch(id, ordinal'))
+assert.ok(artSetConsole.includes('await readPlan(current, id, chunk)'))
+assert.ok(readFileSync('components/dreams/daily-dream-studio.vue', 'utf8').includes('<dream-art-set-console'))

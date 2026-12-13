@@ -63,7 +63,11 @@
               <p class="text-xs opacity-70">{{ label(output.status) }}</p>
             </div>
           </div>
-          <daily-dream-workshop-feedback :key="item.id" :request-id="item.id" :is-mature="item.isMature" />
+          <daily-dream-workshop-feedback
+            :key="item.id"
+            :request-id="item.id"
+            :is-mature="item.isMature"
+          />
         </article>
       </div>
       <button

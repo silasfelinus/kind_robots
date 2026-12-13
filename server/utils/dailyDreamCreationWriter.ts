@@ -200,7 +200,11 @@ export async function materializeDailyDreamBundle(
     previous.outcome === 'completed'
   )
     return { requestId: id, replayed: true }
-  const { plan, request } = await readDailyDreamCreationPlan(id, leaseToken, expectedProvider)
+  const { plan, request } = await readDailyDreamCreationPlan(
+    id,
+    leaseToken,
+    expectedProvider,
+  )
   if (plan.planKey !== planKey) conflict()
   let texts
   try {
@@ -229,7 +233,12 @@ export async function materializeDailyDreamBundle(
       if (!locked.count) {
         const receipt = await tx.dailyDreamClaim.findUnique({
           where: { leaseToken },
-          select: { requestId: true, stage: true, outcome: true, provider: true },
+          select: {
+            requestId: true,
+            stage: true,
+            outcome: true,
+            provider: true,
+          },
         })
         if (
           receipt?.requestId === id &&

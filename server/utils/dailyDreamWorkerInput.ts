@@ -110,8 +110,15 @@ export function parseDailyDreamPitchCompletion(value: unknown): {
 
 export function parseDailyDreamCreationCompletion(value: unknown) {
   const input = body(value, ['leaseToken', 'planKey', 'result'])
-  if (typeof input.planKey !== 'string' || !/^[a-f0-9]{64}$/.test(input.planKey))
+  if (
+    typeof input.planKey !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(input.planKey)
+  )
     invalid('Invalid creation plan key.')
   if (input.result === undefined) invalid('Creation result is required.')
-  return { leaseToken: parseDailyDreamLeaseToken(input.leaseToken), planKey: input.planKey, result: input.result }
+  return {
+    leaseToken: parseDailyDreamLeaseToken(input.leaseToken),
+    planKey: input.planKey,
+    result: input.result,
+  }
 }

@@ -1,6 +1,7 @@
 import { createError, defineEventHandler, setHeader } from 'h3'
 import { readArtImageBytes } from '@/server/utils/artImageBytes'
 import { getOptionalApiUser } from '@/server/utils/authGuard'
+import { readContentFile } from '@/server/utils/contentFileStore'
 import { errorHandler } from '@/server/utils/error'
 import prisma from '@/server/utils/prisma'
 import { readRadioEntryId } from '@/server/utils/slimeRadio'
@@ -47,8 +48,19 @@ export default defineEventHandler(async (event) => {
           message: 'This segment has not been voiced yet.',
         })
       }
+      // Voiced after 2026-12-13 the WAV lives on the media share; older rows
+      // keep it in the database until the backfill moves them.
+      const bytes = audio.audioData
+        ? Buffer.from(audio.audioData)
+        : await readContentFile(audio.filePath)
+      if (!bytes) {
+        throw createError({
+          statusCode: 404,
+          message: 'Segment audio is unavailable.',
+        })
+      }
       setHeader(event, 'Content-Type', audio.contentType)
-      return Buffer.from(audio.audioData)
+      return bytes
     }
 
     if (!row.audioArtImageId) {

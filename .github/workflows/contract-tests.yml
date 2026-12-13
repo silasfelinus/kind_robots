@@ -719,6 +719,12 @@ jobs:
       - name: Animated art offload contract
         run: npm run test:animated-art-offload
 
+      - name: Audio media offload contract
+        run: npm run test:audio-media-offload
+
+      - name: Content file store contract
+        run: npm run test:content-file-store
+
       - name: Scene Animator resubmit contract
         run: npm run test:scene-animator-resubmit
 

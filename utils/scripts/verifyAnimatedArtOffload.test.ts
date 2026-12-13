@@ -34,7 +34,10 @@
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 
-import { resolveOffloadEncoding } from '../../server/utils/artImageEncoding.js'
+import {
+  isAudioFileType,
+  resolveOffloadEncoding,
+} from '../../server/utils/artImageEncoding.js'
 
 const WIDTH = 64
 const HEIGHT = 64
@@ -144,7 +147,11 @@ async function run(): Promise<void> {
     .toBuffer()
 
   const still = await resolveOffloadEncoding('png', stillPng)
-  assert.equal(still.keepVerbatim, false, 'a still png must still be transcoded')
+  assert.equal(
+    still.keepVerbatim,
+    false,
+    'a still png must still be transcoded',
+  )
   assert.equal(still.extension, 'webp')
 
   // A single-frame webp is a still that merely shares a container with clips;
@@ -165,9 +172,29 @@ async function run(): Promise<void> {
   assert.equal(video.extension, 'mp4')
   assert.ok(video.bytes.equals(fakeMp4))
 
+  /* -- songs and voice clips are written verbatim too ----------------------- */
+  // sharp cannot open audio, so before AUDIO_TYPES every song threw inside the
+  // transcode and stayed in ArtImage.imageData, which is how 1.76 GB of mp3
+  // collected in the table in two days (2026-12-10..12).
+
+  const fakeMp3 = Buffer.from(
+    'ID3 not really an mp3, and sharp must never open it',
+  )
+  for (const type of ['mp3', 'wav', 'flac', 'ogg', 'm4a']) {
+    const song = await resolveOffloadEncoding(type, fakeMp3)
+    assert.equal(song.keepVerbatim, true, `${type} must be written verbatim`)
+    assert.equal(song.extension, type, `${type} must keep its own extension`)
+    assert.ok(
+      song.bytes.equals(fakeMp3),
+      `${type} must reach the share byte-for-byte`,
+    )
+  }
+  assert.equal(isAudioFileType('MP3'), true)
+  assert.equal(isAudioFileType('webp'), false)
+
   console.log(
     '✅ Animated art survives the offload: multi-frame webp/gif written ' +
-      'verbatim, stills still transcoded, video containers untouched.',
+      'verbatim, stills still transcoded, video and audio untouched.',
   )
 }
 

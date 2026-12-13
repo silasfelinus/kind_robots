@@ -241,6 +241,47 @@ would verify happily, and the database copies would be deleted — a run that
 looks completely successful and has lost the art. A mounted share has thousands
 of images at its root; an empty directory means the mount is absent.
 
+### Audio and other Content
+
+Silas, 2026-12-12: audio files, and anything else Kind Robots produces that
+counts as Content, live on the share beside the images and move there
+automatically.
+
+- Songs and voice clips take the same completion offload as images. They are
+  written verbatim (never transcoded) under
+  `audio/<year>/<month>/artimage-<id>-<hash>.<ext>`. The hash keeps a private
+  song's name unguessable on the public media origin, and the `artimage-<id>-`
+  prefix lets the `/images` route apply the same private-art gate it applies
+  to images.
+- Uploaded Music Video songs offload right after they are saved.
+- Voiced Slime Radio segments are written to
+  `audio/slime-radio/segment-<entryId>-<hash>.wav`, and Mandarin pronunciation
+  clips to `audio/mandarin/<id>.mp3`. Their rows keep `filePath` and an empty
+  `audioData`. When the share is missing or a write does not verify, the bytes
+  stay in the row exactly as before. Re-voicing a segment removes its old file.
+- `/images` sends audio content types and answers byte ranges, which Safari
+  needs before it will play an `<audio>` or `<video>` source.
+
+Before this, audio jobs were skipped by the offload and the encoder could not
+have written them anyway, so 645 ACE-Step songs (1.76 GB) collected in
+`ArtImage.imageData` between 2026-12-10 and 2026-12-12.
+
+To move audio that is already stored (songs, radio segments and Mandarin
+clips), run this on Alexandria. It works through
+the running container, which already has the database, `IMAGES_PATH` and the
+admin token:
+
+```bash
+cd /mnt/user/appdata/kind_robots && git pull --ff-only
+bash scripts/offload-art-media.sh            # dry run
+bash scripts/offload-art-media.sh --write    # move audio
+bash scripts/offload-art-media.sh --all      # dry run for every media type
+```
+
+The runner ends by naming the tables it emptied. `OPTIMIZE TABLE` on those
+(for example `ArtImage`, `SlimeRadioAudio`, `MandarinAudioAsset`) returns the
+space to the disk and shrinks the nightly backup.
+
 ### Export → link → prune, in that order
 
 `npm run prune:art-image-data` only reclaims rows that **already** have a

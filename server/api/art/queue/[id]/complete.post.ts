@@ -427,11 +427,11 @@ export default defineEventHandler(async (event) => {
           const collectionIds = isAudioJob
             ? []
             : await attachCompletedArtImageToCollections(tx, {
-            artImageId: targetArtImageId,
-            userId: job.userId,
-            requestedCollectionIds,
-            entityArt: entityArtMetadata,
-          })
+                artImageId: targetArtImageId,
+                userId: job.userId,
+                requestedCollectionIds,
+                entityArt: entityArtMetadata,
+              })
 
           const completed = await tx.artJob.update({
             where: { id },
@@ -533,11 +533,11 @@ export default defineEventHandler(async (event) => {
           const collectionIds = isAudioJob
             ? []
             : await attachCompletedArtImageToCollections(tx, {
-            artImageId: uploadedArtImageId,
-            userId: job.userId,
-            requestedCollectionIds,
-            entityArt: entityArtMetadata,
-          })
+                artImageId: uploadedArtImageId,
+                userId: job.userId,
+                requestedCollectionIds,
+                entityArt: entityArtMetadata,
+              })
 
           const completed = await tx.artJob.update({
             where: { id },
@@ -583,13 +583,15 @@ export default defineEventHandler(async (event) => {
      *
      * A no-op unless IMAGES_PATH is set, and it never throws — see
      * artImageOffload.ts. Failure leaves the row exactly as it is today.
+     *
+     * Audio is included (Silas, 2026-12-12: audio and anything else produced
+     * as Content lives on the share beside the images, moved automatically).
+     * Songs land under audio/ with a hashed name, so a private song is no
+     * easier to find on the share than a private image.
      */
-    const offloadTargets = isAudioJob
-      ? []
-      : [updated.artImageId, archivedArtImageId].filter(
-          (value): value is number =>
-            Number.isInteger(value) && Number(value) > 0,
-        )
+    const offloadTargets = [updated.artImageId, archivedArtImageId].filter(
+      (value): value is number => Number.isInteger(value) && Number(value) > 0,
+    )
 
     const offloaded: string[] = []
     for (const targetId of offloadTargets) {
@@ -604,10 +606,9 @@ export default defineEventHandler(async (event) => {
 
     return {
       success: true,
-      message:
-        replacedArtImageId
-          ? `Job ${id} replaced ArtImage ${replacedArtImageId} in place; the prior render is not retained.`
-          : `Job ${id} → ${updated.status}.`,
+      message: replacedArtImageId
+        ? `Job ${id} replaced ArtImage ${replacedArtImageId} in place; the prior render is not retained.`
+        : `Job ${id} → ${updated.status}.`,
       data: {
         job: decodeArtJobPayload(updated),
         replacedArtImageId,

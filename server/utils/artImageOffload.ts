@@ -32,8 +32,11 @@ import path from 'node:path'
 import fs from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import prisma from './prisma'
-import { resolveArtImageFilePath } from './artImageFilePath'
-import { resolveOffloadEncoding } from './artImageEncoding'
+import {
+  resolveArtImageFilePath,
+  resolveAudioFilePath,
+} from './artImageFilePath'
+import { isAudioFileType, resolveOffloadEncoding } from './artImageEncoding'
 import type { EntityArtDb } from './entityArt'
 
 export type OffloadResult = {
@@ -152,13 +155,16 @@ export async function offloadArtImageBytes(
      * name is only correct for art nothing has claimed, which is exactly what
      * the resolver falls back to.
      */
-    const placement = await resolveArtImageFilePath(
-      prisma as unknown as EntityArtDb,
-      { id: image.id, path: image.path },
-      extension,
-      root,
-      digest(bytes).slice(0, 8),
-    )
+    const contentTag = digest(bytes).slice(0, 8)
+    const placement = isAudioFileType(storedType)
+      ? resolveAudioFilePath(image.id, extension, contentTag)
+      : await resolveArtImageFilePath(
+          prisma as unknown as EntityArtDb,
+          { id: image.id, path: image.path },
+          extension,
+          root,
+          contentTag,
+        )
     const relative = placement.relative
     const absolute = path.join(root, relative)
 

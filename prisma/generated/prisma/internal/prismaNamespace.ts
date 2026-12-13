@@ -13462,7 +13462,8 @@ export const MandarinAudioAssetScalarFieldEnum = {
   recipeVersion: 'recipeVersion',
   contentType: 'contentType',
   byteLength: 'byteLength',
-  audioData: 'audioData'
+  audioData: 'audioData',
+  filePath: 'filePath'
 } as const
 
 export type MandarinAudioAssetScalarFieldEnum = (typeof MandarinAudioAssetScalarFieldEnum)[keyof typeof MandarinAudioAssetScalarFieldEnum]
@@ -16067,7 +16068,8 @@ export const SlimeRadioAudioScalarFieldEnum = {
   byteLength: 'byteLength',
   durationSec: 'durationSec',
   recipe: 'recipe',
-  audioData: 'audioData'
+  audioData: 'audioData',
+  filePath: 'filePath'
 } as const
 
 export type SlimeRadioAudioScalarFieldEnum = (typeof SlimeRadioAudioScalarFieldEnum)[keyof typeof SlimeRadioAudioScalarFieldEnum]
@@ -16662,7 +16664,8 @@ export const MandarinAudioAssetOrderByRelevanceFieldEnum = {
   voice: 'voice',
   format: 'format',
   recipeVersion: 'recipeVersion',
-  contentType: 'contentType'
+  contentType: 'contentType',
+  filePath: 'filePath'
 } as const
 
 export type MandarinAudioAssetOrderByRelevanceFieldEnum = (typeof MandarinAudioAssetOrderByRelevanceFieldEnum)[keyof typeof MandarinAudioAssetOrderByRelevanceFieldEnum]
@@ -18136,7 +18139,8 @@ export type SlimeRadioEntryOrderByRelevanceFieldEnum = (typeof SlimeRadioEntryOr
 
 export const SlimeRadioAudioOrderByRelevanceFieldEnum = {
   contentType: 'contentType',
-  recipe: 'recipe'
+  recipe: 'recipe',
+  filePath: 'filePath'
 } as const
 
 export type SlimeRadioAudioOrderByRelevanceFieldEnum = (typeof SlimeRadioAudioOrderByRelevanceFieldEnum)[keyof typeof SlimeRadioAudioOrderByRelevanceFieldEnum]

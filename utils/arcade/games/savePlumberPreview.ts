@@ -35,6 +35,11 @@ import {
   mirrorGalleryBackdrop,
   mirrorHallArt,
   mirrorHallBackdrop,
+  ropewayArt,
+  ropewayBackdropArt,
+  ropewayCarSprite,
+  ropewayRoomBackdrops,
+  ropewayStationBooth,
   riggingArt,
   riggingPoleBackdrop,
   riggingTentBackdrop,
@@ -13230,6 +13235,7 @@ export class PlumberRun implements ArcadeGameInstance {
       !this.customLevel && !this.endless && !this.highContrast
         ? (strongman?.base ??
             windfallBackdropArt(this.stage.code) ??
+            ropewayBackdropArt(this.stage.code) ??
             lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
             bluebellInteriorArt(this.stage.code) ??
@@ -13414,6 +13420,27 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillStyle = `rgba(28, 12, 30, ${shade})`
           g.fillRect(slot.x, slot.y, slot.w, slot.h)
         }
+      }
+    }
+    const ropewayPlates = painted ? ropewayArt(this.stage.code) : null
+    if (ropewayPlates) {
+      // Painted rooms and booth only: walls, ledges, doors and deck stay authored.
+      const plate = stagePlate(ropewayPlates.interior)
+      if (plate)
+        for (const slot of ropewayRoomBackdrops()) {
+          const { sx, sy, sw, sh } = coverCrop(
+            plate.naturalWidth || plate.width,
+            plate.naturalHeight || plate.height,
+            slot.w,
+            slot.h,
+          )
+          if (sw > 0 && sh > 0)
+            g.drawImage(plate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
+        }
+      const booth = keyedSprite(ropewayPlates.station)
+      if (booth) {
+        const { x, y, w, h } = ropewayStationBooth(booth.height / booth.width)
+        g.drawImage(booth.canvas, x, y, w, h)
       }
     }
     const turn = this.greenhouseTurn
@@ -14762,6 +14789,17 @@ export class PlumberRun implements ArcadeGameInstance {
     ] as const) {
       g.fillStyle = '#5b4636'
       g.fillRect(x + half - 6, y - rope - 6, 12, 8)
+    }
+    const carArt =
+      !this.highContrast && !this.customLevel && !this.endless
+        ? ropewayArt(this.stage.code)?.car
+        : null
+    const car = carArt ? keyedSprite(carArt) : null
+    if (car) {
+      // The painted roof plate is the standing line; pulley meets the cable.
+      const { x, y, w, h } = ropewayCarSprite(p, car.height / car.width)
+      g.drawImage(car.canvas, x, y, w, h)
+      return
     }
     const cx = p.x + half
     g.fillStyle = '#c9a35f'

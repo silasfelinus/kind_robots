@@ -462,6 +462,35 @@ export const RIGGING_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Ropeway Home keepers (Conductor ROPEWAY-HOME ledger, reviewed 2026-12-13):
+// the cliff of hanging homes as the far backdrop, a home interior inside the
+// two front-door rooms, the keyed cable car over each moving car and the
+// cable station booth behind the station deck. Car schedules, snapping,
+// collision and the mite rain stay code-owned; opt-in, writes still require
+// admin curation.
+export const ROPEWAY_DELIVERY_CANDIDATES = {
+  ropewayCliffHomes: {
+    path: `${ROOT}/props/ropeway-cliff-homes.webp`,
+    job: 83666,
+    image: 289491,
+  },
+  ropewayHomeInterior: {
+    path: `${ROOT}/props/ropeway-home-interior.webp`,
+    job: 83667,
+    image: 289492,
+  },
+  ropewayCableCar: {
+    path: `${ROOT}/props/ropeway-cable-car.webp`,
+    job: 83668,
+    image: 289493,
+  },
+  ropewayCableStation: {
+    path: `${ROOT}/props/ropeway-cable-station.webp`,
+    job: 83669,
+    image: 289494,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 export const PLUMBER_DELIVERY_ART = {
   ...BLUEBELL_GEN2_ART,
   ...FOREMAN_DELIVERY_CANDIDATES,
@@ -480,6 +509,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...STRONGMAN_DELIVERY_CANDIDATES,
   ...MIRROR_HALL_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,
+  ...ROPEWAY_DELIVERY_CANDIDATES,
 } as const
 
 export type BluebellKeeperKey = keyof typeof BLUEBELL_GEN2_ART

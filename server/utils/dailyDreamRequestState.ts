@@ -1,6 +1,7 @@
 import { createError } from 'h3'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
+import { retryDailyDreamDelivery } from './dailyDreamDelivery'
 import {
   dailyDreamDraftWhere,
   resolveDailyDreamDraft,
@@ -347,6 +348,10 @@ export async function retryDailyDreamRequest(
     return existing
   }
   if (existing.status !== 'FAILED' || existing.revision !== revision) changed()
+  if (existing.Outputs.some(output => output.entityId !== null)) {
+    await retryDailyDreamDelivery(id, revision, auth)
+    return (await loadOwned(id, auth)) ?? changed()
+  }
   const status =
     dailyDreamStatusAfterSelection(
       existing.Outputs.map((output) => output.status),

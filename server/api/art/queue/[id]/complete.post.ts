@@ -15,6 +15,7 @@ import { isAudioArtJobPayload } from '~/utils/artJobMedia'
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import type { ArtImage, Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '../../../../utils/prisma'
+import { notifyDailyDreamDelivery } from '../../../../utils/dailyDreamDelivery'
 import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'
 import {
@@ -603,6 +604,8 @@ export default defineEventHandler(async (event) => {
         )
       }
     }
+
+    await notifyDailyDreamDelivery(updated)
 
     return {
       success: true,

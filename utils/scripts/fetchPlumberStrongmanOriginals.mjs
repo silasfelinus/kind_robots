@@ -13,9 +13,9 @@ assert.ok(root && token, 'Original-art audit requires its private inputs')
 const origin = 'https://kindrobots.org'
 const assets = [
   ['strongman-alley-backdrop', 82863, 289118],
-  ['strongman-striker-mast', 82864, 289119],
+  ['strongman-striker-mast', 83647, 289308],
   ['strongman-seesaw-plank', 82865, 289120],
-  ['strongman-seesaw-pivot', 82866, 289121],
+  ['strongman-seesaw-pivot', 83648, 289309],
   ['strongman-weigh-in-tent', 82867, 289122],
   ['strongman-big-top-gravity', 82868, 289123],
   ['strongman-finale-midway', 82869, 289124],

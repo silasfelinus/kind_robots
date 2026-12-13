@@ -20,6 +20,7 @@
 // crimson only where it means danger (eyes, the Bull's tell, the Devil's ember skull).
 
 import { densityOf, drawBaked } from './bake'
+import { drawFoeAtlas } from './foeAtlas'
 import { INK, glow, mix, rgba } from '../snes'
 import type { FoeKind } from './world'
 
@@ -623,6 +624,8 @@ function drawCoyote(g: G, f: FoeArtFoe, tick: number) {
   const y = snap(g, f.y)
   if (!leap) groundShadow(g, x, f.baseY, 12)
   glow(g, x, y - 12, 18, SPECTRE[2], 0.16 + Math.sin(tick / 9) * 0.04)
+  // The painted Gen-2 prowl (foeAtlas.ts) when it is loaded; the code-drawn coyote otherwise.
+  if (drawFoeAtlas(g, 'coyote-walk', x, y, face, f.t)) return
   drawBaked(
     g,
     `gt-foes-coyote-${leap ? 'leap' : frame}-${hatOn ? 'hat' : 'bare'}`,
@@ -834,16 +837,18 @@ function drawGhost(g: G, f: FoeArtFoe, tick: number) {
   g.rect(x - 20, y - 44, 40, ground + 0.5 - (y - 44))
   g.clip()
   glow(g, x, y - 15, 15, SPECTRE[2], 0.22 * alpha)
-  drawBaked(
-    g,
-    `gt-foes-ghost-${frame}`,
-    x - GHOST_AX,
-    y - GHOST_AY,
-    GHOST_W,
-    GHOST_H,
-    (b) => paintGhost(b, frame),
-    { flipX: face > 0, alpha },
-  )
+  // The painted Gen-2 hover (foeAtlas.ts) when it is loaded; the code-drawn ghost otherwise.
+  if (!drawFoeAtlas(g, 'ghost-float', x, y, face, f.t, { alpha }))
+    drawBaked(
+      g,
+      `gt-foes-ghost-${frame}`,
+      x - GHOST_AX,
+      y - GHOST_AY,
+      GHOST_W,
+      GHOST_H,
+      (b) => paintGhost(b, frame),
+      { flipX: face > 0, alpha },
+    )
   g.restore()
   // A will-o'-wisp circling it.
   if (f.phase === 'walk') {

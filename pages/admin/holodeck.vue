@@ -64,14 +64,23 @@
             </p>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 border-t border-base-content/10 bg-base-100 p-3">
+        <div
+          class="flex flex-wrap items-center gap-2 border-t border-base-content/10 bg-base-100 p-3"
+        >
           <span class="badge badge-warning badge-outline">Not connected</span>
-          <span class="text-xs opacity-70">Ferngrotto room service pending</span>
+          <span class="text-xs opacity-70"
+            >Ferngrotto room service pending</span
+          >
         </div>
       </section>
 
-      <aside class="flex min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-3">
-        <label class="text-xs font-bold tracking-wide uppercase" for="holodeck-search">
+      <aside
+        class="flex min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-3"
+      >
+        <label
+          class="text-xs font-bold tracking-wide uppercase"
+          for="holodeck-search"
+        >
           Locations · {{ store.filtered.length }}
         </label>
         <input
@@ -90,13 +99,19 @@
         <p v-else-if="!store.filtered.length" class="text-sm opacity-70">
           No matching locations.
         </p>
-        <div class="kr-scroll grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto">
+        <div
+          class="kr-scroll grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto"
+        >
           <button
             v-for="location in store.filtered"
             :key="location.id"
             type="button"
             class="overflow-hidden rounded-xl border text-left focus-visible:outline focus-visible:outline-primary"
-            :class="store.selectedId === location.id ? 'border-primary bg-primary/10' : 'border-base-content/15'"
+            :class="
+              store.selectedId === location.id
+                ? 'border-primary bg-primary/10'
+                : 'border-base-content/15'
+            "
             :aria-pressed="store.selectedId === location.id"
             @click="store.selectLocation(location.id)"
           >
@@ -116,7 +131,10 @@
           </button>
         </div>
         <div class="shrink-0 space-y-2 border-t border-base-content/10 pt-2">
-          <label class="block text-xs font-bold uppercase" for="holodeck-room-name">
+          <label
+            class="block text-xs font-bold uppercase"
+            for="holodeck-room-name"
+          >
             Room draft · not saved
           </label>
           <input
@@ -163,7 +181,12 @@ function locationArt(location: DreamWithRelations): string {
   return resolveArtImageSrc(location.ArtImage, location.imagePath || '')
 }
 
-watch(() => store.selectedId, () => { failedArt.value = '' })
+watch(
+  () => store.selectedId,
+  () => {
+    failedArt.value = ''
+  },
+)
 
 const previewArt = computed(() => {
   const src = store.selected ? locationArt(store.selected) : ''

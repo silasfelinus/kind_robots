@@ -137,6 +137,12 @@ export type WildwaterDef = {
   /** A repeating downhill cascade of bouncing orchard fruit. */
   harvestWind?: { from: number; to: number; top: number; bottom: number }
   reverseLifts?: boolean
+  /**
+   * Cargo Rains Up (GEN2-WORLDS.md 5-3 Airship Sorting Yard): every sorting
+   * crate that gives way falls upward instead, carrying her with it, and
+   * lodges in the rigging at its run's `ceiling` row for a while.
+   */
+  rainsUp?: true
   paradeReversal?: boolean
   tentCollapse?: { from: number; to: number; row: number }
   musicBox?: boolean
@@ -438,6 +444,39 @@ export type StageDef = {
   snags?: CartSnag[]
   /** Cart station sheds (scenery): a roof over `from`..`to` on ground `row`. */
   cartStations?: { from: number; to: number; row: number; name: string }[]
+  /**
+   * Airship Sorting Yard (GEN2-WORLDS.md 5-3) crate runs: crates that are the
+   * only floor on an airship deck. Each crate is two tiles wide, its left
+   * column listed, with its top on row `row`. Once she stands on one it
+   * creaks for a moment (SORTING_CRATE_REST ticks), then falls away through
+   * the open hull, and the yard crane restocks its slot a while later. While
+   * Cargo Rains Up lasts a crate falls upward instead, to row `ceiling`.
+   */
+  sortingCrates?: { row: number; cols: number[]; ceiling: number }[]
+  /**
+   * The Gear's parcel (5-3 secret): a stamped crate resting on row `row` at
+   * column `col`, carried like springfruit (X lifts and tosses it, Down+X
+   * sets it down) though she never bounces on it. It opens only once it
+   * comes to rest on the next ship's sorting bay, columns `bay.from` to
+   * `bay.to` on deck row `bay.row`, and the Golden Gear inside drops out
+   * there. Lost overboard, it turns up again where it started.
+   */
+  gearParcel?: {
+    col: number
+    row: number
+    bay: { from: number; to: number; row: number }
+  }
+  /**
+   * Airship Sorting Yard scenery: each moored ship's open hull (ribs and keel
+   * under its crate deck) and envelope over deck row `deck`, the sorting
+   * crane's tower rising from its cab at `crane`, and the final sorting
+   * chute's frame. Code-drawn behind the tiles.
+   */
+  sortingYard?: {
+    ships: { from: number; to: number; deck: number; name: string }[]
+    crane: { col: number; row: number }
+    chute: { from: number; to: number; top: number; bottom: number }
+  }
   /**
    * A waterspout rising out of a lagoon across columns `from`..`to`: a
    * driftwood log rests ashore at `log`, X lifts it with free hands and X
@@ -8836,6 +8875,240 @@ export const STRONGMAN_ALLEY: StageDef = {
   rows: strongmanRows(),
 }
 
+/**
+ * Airship Sorting Yard (5-3, GEN2-WORLDS.md): the Gen-1 yard spine ends at a
+ * row of moored airships whose decks are nothing but cargo crates over open
+ * hulls, under a forced scroll. A crate holds her only a moment once she
+ * stands on it, then falls away (the subversion of Gen-1's falling cargo).
+ * Ship one's bow hatch drops into the cargo hold, where the Gear waits sealed
+ * in a parcel that opens only on the next ship's sorting bay, so she carries
+ * it across ship one's crates, the sorting crane (the mid checkpoint, whose
+ * hook swings her over the gap) and onto ship two. A tap under ship two's
+ * foremast starts Cargo Rains Up: crates fall upward, lifting her to a
+ * rigging walk and the Pearl. The Test is the final sorting chute, crate steps
+ * down under a hopper dropping cargo, to the goal in the sorted-cargo bin.
+ */
+export const AIRSHIP_NODE_ID = '5-3'
+const AIRSHIP_SPINE_COLS = 440
+const AIRSHIP_COLS = 720
+export const AIRSHIP = {
+  /** The yard's ground (the row she stands on) runs on past the spine. */
+  yard: { to: 445, row: 21, gangway: { row: 19, from: 442, to: 444 } },
+  ships: [
+    { name: 'PARCEL POST', from: 446, to: 539, deck: 17 },
+    { name: 'SKY SORTER', from: 564, to: 656, deck: 15 },
+  ],
+  /** Solid deck between the crate runs: bow, masts, stern. */
+  islands: [
+    { from: 446, to: 452, row: 17, hull: 3 },
+    { from: 467, to: 473, row: 17, hull: 3 },
+    { from: 490, to: 496, row: 17, hull: 3 },
+    { from: 514, to: 519, row: 17, hull: 3 },
+    { from: 533, to: 539, row: 17, hull: 3 },
+    { from: 564, to: 571, row: 15, hull: 3 },
+    { from: 585, to: 591, row: 15, hull: 2, hullTo: 588 },
+    { from: 606, to: 613, row: 15, hull: 3 },
+    { from: 630, to: 636, row: 15, hull: 3 },
+    { from: 650, to: 656, row: 15, hull: 3 },
+  ],
+  /** The bow hatch down into the cargo hold. */
+  hatch: { col: 449, row: 17 },
+  /** Ship one's first run teaches over a keel catwalk with a step back up. */
+  catwalk: { row: 21, from: 453, to: 466 },
+  climb: { row: 19, from: 465, to: 466 },
+  crates: [
+    { row: 17, cols: [454, 457, 460], ceiling: 13 },
+    { row: 17, cols: [475, 478, 481, 484, 487], ceiling: 13 },
+    { row: 16, cols: [499, 508], ceiling: 12 },
+    { row: 15, cols: [502, 505], ceiling: 11 },
+    { row: 17, cols: [511, 521, 530], ceiling: 13 },
+    { row: 16, cols: [524, 527], ceiling: 12 },
+    { row: 15, cols: [573, 576, 579, 582], ceiling: 11 },
+    { row: 15, cols: [594, 597, 600, 603], ceiling: 6 },
+    { row: 15, cols: [615, 627, 638, 641], ceiling: 11 },
+    { row: 14, cols: [618, 624], ceiling: 10 },
+    { row: 13, cols: [621], ceiling: 9 },
+    { row: 16, cols: [644, 647], ceiling: 12 },
+    // The Test: the final sorting chute steps down to the bin.
+    { row: 16, cols: [658], ceiling: 12 },
+    { row: 17, cols: [661, 664], ceiling: 13 },
+    { row: 18, cols: [667], ceiling: 14 },
+    { row: 19, cols: [675, 678], ceiling: 15 },
+    { row: 20, cols: [681], ceiling: 16 },
+  ],
+  /**
+   * The sorting crane: its cab stands on a pylon past ship one's stern, and
+   * its hook, hung from the jib tip, swings a crate pallet over to ship two.
+   */
+  crane: {
+    cab: { from: 541, to: 546, row: 15 },
+    pylon: { from: 542, to: 545 },
+    checkpoint: 543,
+    hook: { col: 556, row: 4, radius: 11, period: 200 },
+  },
+  /** Ship two's bow, where the parcel is addressed. */
+  bay: { from: 564, to: 571, row: 15 },
+  wildwater: {
+    /** On a keel ledge under the foremast's east end, off the deck line. */
+    tap: { col: 592, row: 19 },
+    ledge: { row: 19, from: 589, to: 593 },
+    pearl: { col: 611, row: 6 },
+    /** The rigging walk the lodged crates reach, only while it lasts. */
+    walk: { row: 6, from: 596, to: 612 },
+  },
+  chute: {
+    hopper: { from: 657, to: 683, top: 0, bottom: 1 },
+    /** Cargo drops over two of the chute's crates. */
+    drops: [665, 679],
+    dropRow: 3,
+    baffle: { from: 670, to: 673, row: 18 },
+  },
+  bin: { from: 684, to: 695, row: 21, goal: 690 },
+  warehouse: { from: 696, top: 9 },
+  /** The cargo hold, set in the yard warehouse: reached by the bow hatch. */
+  hold: { left: 699, top: 10, floor: 18, width: 18, exit: 702 },
+  parcel: { col: 710, row: 14 },
+  scroll: { from: 453, to: 694, speed: 0.7 },
+} as const
+
+/** Whether a tile lies in a solid deck island or the hull tapering below it. */
+function airshipIsland(col: number, row: number): boolean {
+  for (const island of AIRSHIP.islands) {
+    if (row === island.row && col >= island.from && col <= island.to)
+      return true
+    const depth = row - island.row
+    if (depth < 1 || depth > island.hull) continue
+    const to = 'hullTo' in island ? island.hullTo : island.to - depth
+    if (col >= island.from + depth && col <= to) return true
+  }
+  return false
+}
+
+/** The cargo hold: crate stacks, tokens, a water heart and the exit pipe. */
+function airshipHoldCell(col: number, row: number): string {
+  const hold = AIRSHIP.hold
+  const o = col - hold.left
+  if (o === 0 || o === hold.width - 1 || row === hold.top) return 'B'
+  if (row === hold.floor + 1) return 'B'
+  if (row === hold.floor) return col === hold.exit ? 'E' : '#'
+  if (row >= 16 && (o === 7 || o === 8)) return 'B'
+  if (row >= 14 && (o === 11 || o === 12)) return 'B'
+  if (row === 15 && (o === 7 || o === 8)) return 'o'
+  if (row === 13 && o === 12) return 'o'
+  if (row === hold.floor - 1 && (o === 5 || o === 13 || o === 14)) return 'o'
+  if (row === hold.floor - 1 && o === 15) return '+'
+  return '.'
+}
+
+function airshipCell(col: number, row: number): string {
+  const { yard, catwalk, climb, crane, chute, bin, warehouse, hold } = AIRSHIP
+  const wild = AIRSHIP.wildwater
+  if (
+    col >= hold.left &&
+    col < hold.left + hold.width &&
+    row >= hold.top &&
+    row <= hold.floor + 1
+  )
+    return airshipHoldCell(col, row)
+  if (col >= warehouse.from) return row >= warehouse.top ? '#' : '.'
+  if (col <= yard.to) {
+    if (row >= yard.row) return '#'
+    const { gangway } = yard
+    if (row === gangway.row && col >= gangway.from && col <= gangway.to)
+      return '='
+    return '.'
+  }
+  if (col === AIRSHIP.hatch.col && row === AIRSHIP.hatch.row) return 'D'
+  if (airshipIsland(col, row)) return 'B'
+  if (row === catwalk.row && col >= catwalk.from && col <= catwalk.to)
+    return '='
+  if (row === climb.row && col >= climb.from && col <= climb.to) return '='
+  if (col >= crane.cab.from && col <= crane.cab.to && row === crane.cab.row)
+    return 'B'
+  if (col >= crane.pylon.from && col <= crane.pylon.to && row > crane.cab.row)
+    return 'B'
+  if (col === crane.checkpoint && row === crane.cab.row - 1) return 'K'
+  if (row === wild.ledge.row && col >= wild.ledge.from && col <= wild.ledge.to)
+    return '='
+  const { hopper, baffle } = chute
+  if (
+    col >= hopper.from &&
+    col <= hopper.to &&
+    row >= hopper.top &&
+    row <= hopper.bottom
+  )
+    return 'B'
+  if (row === chute.dropRow && (chute.drops as readonly number[]).includes(col))
+    return 'Q'
+  if (col >= baffle.from && col <= baffle.to && row >= baffle.row) {
+    if (row === baffle.row) return 'B'
+    if (row === baffle.row + 1 && col > baffle.from && col < baffle.to)
+      return 'B'
+  }
+  if (col >= bin.from && col <= bin.to) {
+    if (row >= bin.row) return '#'
+    if (row === bin.row - 1 && col === bin.goal) return 'G'
+  }
+  return airshipToken(col, row)
+}
+
+/** Tokens: a pair over each deck island, and one over some runs' gaps. */
+function airshipToken(col: number, row: number): string {
+  for (const island of AIRSHIP.islands) {
+    const middle = Math.floor((island.from + island.to) / 2)
+    if (row === island.row - 2 && (col === middle || col === middle + 1))
+      return 'o'
+  }
+  for (const run of AIRSHIP.crates)
+    for (const left of run.cols)
+      if (row === run.row - 3 && col === left + 2 && left % 2 === 0) return 'o'
+  return '.'
+}
+
+function airshipRows(): string[] {
+  const spine = WORLD_FIVE.find((stage) => stage.code === '5-3')!.rows
+  return spine.map((line, row) => {
+    const cells = line
+      .replace('G', '.')
+      .replace('*', '.')
+      .padEnd(AIRSHIP_COLS, '.')
+      .split('')
+    for (let col = AIRSHIP_SPINE_COLS; col < AIRSHIP_COLS; col++)
+      cells[col] = airshipCell(col, row)
+    return cells.join('')
+  })
+}
+
+export const AIRSHIP_SORTING_YARD: StageDef = {
+  code: '5-airship',
+  name: 'Airship Sorting Yard',
+  autoScroll: { ...AIRSHIP.scroll },
+  sortingCrates: AIRSHIP.crates.map((run) => ({
+    row: run.row,
+    cols: [...run.cols],
+    ceiling: run.ceiling,
+  })),
+  trapeze: { ...AIRSHIP.crane.hook },
+  gearParcel: {
+    col: AIRSHIP.parcel.col,
+    row: AIRSHIP.parcel.row,
+    bay: { ...AIRSHIP.bay },
+  },
+  sortingYard: {
+    ships: AIRSHIP.ships.map((ship) => ({ ...ship })),
+    crane: { col: AIRSHIP.crane.checkpoint, row: AIRSHIP.crane.cab.row },
+    chute: { from: 657, to: 683, top: 2, bottom: 20 },
+  },
+  wildwater: {
+    name: 'Cargo Rains Up',
+    tap: { ...AIRSHIP.wildwater.tap },
+    pearl: { ...AIRSHIP.wildwater.pearl },
+    steps: [{ ...AIRSHIP.wildwater.walk }],
+    rainsUp: true,
+  },
+  rows: airshipRows(),
+}
+
 /** Calliope Keep: the organ loft separates the teaching room from the
  * double-tempo corridor. Each piston changes height only on a beat. */
 export const CALLIOPE_BEATS = [
@@ -9439,6 +9712,7 @@ const NODE_COURSES: ReadonlyMap<string, StageDef> = new Map([
   [STRONGMAN_NODE_ID, STRONGMAN_ALLEY],
   [RIGGING_NODE_ID, BIG_TOP_RIGGING],
   [ROPEWAY_NODE_ID, ROPEWAY_HOME],
+  [AIRSHIP_NODE_ID, AIRSHIP_SORTING_YARD],
 ])
 
 export function optionalCourse(code: string | undefined): StageDef | undefined {
@@ -9493,6 +9767,7 @@ export const WILDWATER_COURSE_CODES: readonly string[] = [
   STRONGMAN_ALLEY.code,
   CALLIOPE_KEEP.code,
   BIG_TOP_RIGGING.code,
+  AIRSHIP_SORTING_YARD.code,
 ]
 
 export const GEAR_COURSE_CODES: readonly string[] = [
@@ -9510,6 +9785,7 @@ export const GEAR_COURSE_CODES: readonly string[] = [
   STRONGMAN_ALLEY.code,
   BIG_TOP_RIGGING.code,
   ROPEWAY_HOME.code,
+  AIRSHIP_SORTING_YARD.code,
 ]
 
 export function stageWorld(code: string): number {

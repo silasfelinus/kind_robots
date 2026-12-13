@@ -4,6 +4,7 @@ import type { MandarinCard } from '~/utils/mandarin'
 import { getMandarinCatalog } from './mandarinCatalog'
 import { requestedRowToCard } from './mandarinRequestedCards'
 import { manaGate } from './manaGate'
+import { storeContentFile } from './contentFileStore'
 import { prisma } from './prisma'
 import { safeFetch } from './safeFetch'
 import {
@@ -27,7 +28,9 @@ const generationPromises = new Map<
   Promise<{ id: string; cached: boolean }>
 >()
 
-export function mandarinAudioAssetId(card: Pick<MandarinCard, 'simplified' | 'pinyin'>): string {
+export function mandarinAudioAssetId(
+  card: Pick<MandarinCard, 'simplified' | 'pinyin'>,
+): string {
   return createHash('sha256')
     .update(
       [
@@ -48,7 +51,9 @@ export function mandarinAudioUrl(id: string): string {
   return `/api/mandarin/audio/${id}`
 }
 
-export async function resolveMandarinCatalogCard(cardKey: string): Promise<MandarinCard | null> {
+export async function resolveMandarinCatalogCard(
+  cardKey: string,
+): Promise<MandarinCard | null> {
   const catalog = await getMandarinCatalog()
   return catalog.cards.find((card) => card.key === cardKey) ?? null
 }
@@ -126,34 +131,49 @@ async function synthesizeAndStore(
   )
 
   if (!response.ok) {
-    throw new Error(`Mandarin reference-audio synthesis failed with status ${response.status}.`)
+    throw new Error(
+      `Mandarin reference-audio synthesis failed with status ${response.status}.`,
+    )
   }
 
-  const responseContentType = String(response.headers.get('content-type') || '')
-    .split(';')[0]
-    ?.trim()
-    .toLowerCase() || ''
+  const responseContentType =
+    String(response.headers.get('content-type') || '')
+      .split(';')[0]
+      ?.trim()
+      .toLowerCase() || ''
   if (responseContentType && !responseContentType.startsWith('audio/')) {
-    throw new Error('Mandarin reference-audio synthesis returned a non-audio response.')
+    throw new Error(
+      'Mandarin reference-audio synthesis returned a non-audio response.',
+    )
   }
 
   const declaredLength = Number(response.headers.get('content-length') || 0)
   if (Number.isFinite(declaredLength) && declaredLength > MAX_AUDIO_BYTES) {
-    throw new Error('Mandarin reference-audio response exceeded the size limit.')
+    throw new Error(
+      'Mandarin reference-audio response exceeded the size limit.',
+    )
   }
 
   const audioData = new Uint8Array(await response.arrayBuffer())
   if (!audioData.length) {
-    throw new Error('Mandarin reference-audio synthesis returned an empty clip.')
+    throw new Error(
+      'Mandarin reference-audio synthesis returned an empty clip.',
+    )
   }
   if (audioData.length > MAX_AUDIO_BYTES) {
-    throw new Error('Mandarin reference-audio response exceeded the size limit.')
+    throw new Error(
+      'Mandarin reference-audio response exceeded the size limit.',
+    )
   }
 
   // The deterministic id makes storage idempotent. generationPromises also
   // suppresses duplicate synthesis inside one runtime; separate serverless
   // instances can still race on a first-ever request, but both converge on the
   // same immutable row instead of creating divergent assets.
+  // The clip goes to the media share (Silas, 2026-12-12: audio and other
+  // Content live beside the images, moved automatically); without a share, or
+  // when the write does not verify, the bytes stay in the row as before.
+  const filePath = await storeContentFile(`audio/mandarin/${id}.mp3`, audioData)
   await prisma.mandarinAudioAsset.upsert({
     where: { id },
     create: {
@@ -168,7 +188,8 @@ async function synthesizeAndStore(
       recipeVersion: MANDARIN_AUDIO_RECIPE_VERSION,
       contentType: MANDARIN_AUDIO_CONTENT_TYPE,
       byteLength: audioData.length,
-      audioData,
+      audioData: filePath ? null : audioData,
+      filePath,
     },
     update: {},
   })

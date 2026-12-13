@@ -47,6 +47,7 @@ export type SlimeRadioAudioMinAggregateOutputType = {
   durationSec: number | null
   recipe: string | null
   audioData: runtime.Bytes | null
+  filePath: string | null
 }
 
 export type SlimeRadioAudioMaxAggregateOutputType = {
@@ -58,6 +59,7 @@ export type SlimeRadioAudioMaxAggregateOutputType = {
   durationSec: number | null
   recipe: string | null
   audioData: runtime.Bytes | null
+  filePath: string | null
 }
 
 export type SlimeRadioAudioCountAggregateOutputType = {
@@ -69,6 +71,7 @@ export type SlimeRadioAudioCountAggregateOutputType = {
   durationSec: number
   recipe: number
   audioData: number
+  filePath: number
   _all: number
 }
 
@@ -94,6 +97,7 @@ export type SlimeRadioAudioMinAggregateInputType = {
   durationSec?: true
   recipe?: true
   audioData?: true
+  filePath?: true
 }
 
 export type SlimeRadioAudioMaxAggregateInputType = {
@@ -105,6 +109,7 @@ export type SlimeRadioAudioMaxAggregateInputType = {
   durationSec?: true
   recipe?: true
   audioData?: true
+  filePath?: true
 }
 
 export type SlimeRadioAudioCountAggregateInputType = {
@@ -116,6 +121,7 @@ export type SlimeRadioAudioCountAggregateInputType = {
   durationSec?: true
   recipe?: true
   audioData?: true
+  filePath?: true
   _all?: true
 }
 
@@ -213,7 +219,8 @@ export type SlimeRadioAudioGroupByOutputType = {
   byteLength: number
   durationSec: number
   recipe: string
-  audioData: runtime.Bytes
+  audioData: runtime.Bytes | null
+  filePath: string | null
   _count: SlimeRadioAudioCountAggregateOutputType | null
   _avg: SlimeRadioAudioAvgAggregateOutputType | null
   _sum: SlimeRadioAudioSumAggregateOutputType | null
@@ -247,7 +254,8 @@ export type SlimeRadioAudioWhereInput = {
   byteLength?: Prisma.IntFilter<"SlimeRadioAudio"> | number
   durationSec?: Prisma.FloatFilter<"SlimeRadioAudio"> | number
   recipe?: Prisma.StringFilter<"SlimeRadioAudio"> | string
-  audioData?: Prisma.BytesFilter<"SlimeRadioAudio"> | runtime.Bytes
+  audioData?: Prisma.BytesNullableFilter<"SlimeRadioAudio"> | runtime.Bytes | null
+  filePath?: Prisma.StringNullableFilter<"SlimeRadioAudio"> | string | null
 }
 
 export type SlimeRadioAudioOrderByWithRelationInput = {
@@ -258,7 +266,8 @@ export type SlimeRadioAudioOrderByWithRelationInput = {
   byteLength?: Prisma.SortOrder
   durationSec?: Prisma.SortOrder
   recipe?: Prisma.SortOrder
-  audioData?: Prisma.SortOrder
+  audioData?: Prisma.SortOrderInput | Prisma.SortOrder
+  filePath?: Prisma.SortOrderInput | Prisma.SortOrder
   _relevance?: Prisma.SlimeRadioAudioOrderByRelevanceInput
 }
 
@@ -273,7 +282,8 @@ export type SlimeRadioAudioWhereUniqueInput = Prisma.AtLeast<{
   byteLength?: Prisma.IntFilter<"SlimeRadioAudio"> | number
   durationSec?: Prisma.FloatFilter<"SlimeRadioAudio"> | number
   recipe?: Prisma.StringFilter<"SlimeRadioAudio"> | string
-  audioData?: Prisma.BytesFilter<"SlimeRadioAudio"> | runtime.Bytes
+  audioData?: Prisma.BytesNullableFilter<"SlimeRadioAudio"> | runtime.Bytes | null
+  filePath?: Prisma.StringNullableFilter<"SlimeRadioAudio"> | string | null
 }, "entryId">
 
 export type SlimeRadioAudioOrderByWithAggregationInput = {
@@ -284,7 +294,8 @@ export type SlimeRadioAudioOrderByWithAggregationInput = {
   byteLength?: Prisma.SortOrder
   durationSec?: Prisma.SortOrder
   recipe?: Prisma.SortOrder
-  audioData?: Prisma.SortOrder
+  audioData?: Prisma.SortOrderInput | Prisma.SortOrder
+  filePath?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SlimeRadioAudioCountOrderByAggregateInput
   _avg?: Prisma.SlimeRadioAudioAvgOrderByAggregateInput
   _max?: Prisma.SlimeRadioAudioMaxOrderByAggregateInput
@@ -303,7 +314,8 @@ export type SlimeRadioAudioScalarWhereWithAggregatesInput = {
   byteLength?: Prisma.IntWithAggregatesFilter<"SlimeRadioAudio"> | number
   durationSec?: Prisma.FloatWithAggregatesFilter<"SlimeRadioAudio"> | number
   recipe?: Prisma.StringWithAggregatesFilter<"SlimeRadioAudio"> | string
-  audioData?: Prisma.BytesWithAggregatesFilter<"SlimeRadioAudio"> | runtime.Bytes
+  audioData?: Prisma.BytesNullableWithAggregatesFilter<"SlimeRadioAudio"> | runtime.Bytes | null
+  filePath?: Prisma.StringNullableWithAggregatesFilter<"SlimeRadioAudio"> | string | null
 }
 
 export type SlimeRadioAudioCreateInput = {
@@ -314,7 +326,8 @@ export type SlimeRadioAudioCreateInput = {
   byteLength: number
   durationSec: number
   recipe: string
-  audioData: runtime.Bytes
+  audioData?: runtime.Bytes | null
+  filePath?: string | null
 }
 
 export type SlimeRadioAudioUncheckedCreateInput = {
@@ -325,7 +338,8 @@ export type SlimeRadioAudioUncheckedCreateInput = {
   byteLength: number
   durationSec: number
   recipe: string
-  audioData: runtime.Bytes
+  audioData?: runtime.Bytes | null
+  filePath?: string | null
 }
 
 export type SlimeRadioAudioUpdateInput = {
@@ -336,7 +350,8 @@ export type SlimeRadioAudioUpdateInput = {
   byteLength?: Prisma.IntFieldUpdateOperationsInput | number
   durationSec?: Prisma.FloatFieldUpdateOperationsInput | number
   recipe?: Prisma.StringFieldUpdateOperationsInput | string
-  audioData?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  audioData?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SlimeRadioAudioUncheckedUpdateInput = {
@@ -347,7 +362,8 @@ export type SlimeRadioAudioUncheckedUpdateInput = {
   byteLength?: Prisma.IntFieldUpdateOperationsInput | number
   durationSec?: Prisma.FloatFieldUpdateOperationsInput | number
   recipe?: Prisma.StringFieldUpdateOperationsInput | string
-  audioData?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  audioData?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SlimeRadioAudioCreateManyInput = {
@@ -358,7 +374,8 @@ export type SlimeRadioAudioCreateManyInput = {
   byteLength: number
   durationSec: number
   recipe: string
-  audioData: runtime.Bytes
+  audioData?: runtime.Bytes | null
+  filePath?: string | null
 }
 
 export type SlimeRadioAudioUpdateManyMutationInput = {
@@ -369,7 +386,8 @@ export type SlimeRadioAudioUpdateManyMutationInput = {
   byteLength?: Prisma.IntFieldUpdateOperationsInput | number
   durationSec?: Prisma.FloatFieldUpdateOperationsInput | number
   recipe?: Prisma.StringFieldUpdateOperationsInput | string
-  audioData?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  audioData?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SlimeRadioAudioUncheckedUpdateManyInput = {
@@ -380,7 +398,8 @@ export type SlimeRadioAudioUncheckedUpdateManyInput = {
   byteLength?: Prisma.IntFieldUpdateOperationsInput | number
   durationSec?: Prisma.FloatFieldUpdateOperationsInput | number
   recipe?: Prisma.StringFieldUpdateOperationsInput | string
-  audioData?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  audioData?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
+  filePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SlimeRadioAudioOrderByRelevanceInput = {
@@ -398,6 +417,7 @@ export type SlimeRadioAudioCountOrderByAggregateInput = {
   durationSec?: Prisma.SortOrder
   recipe?: Prisma.SortOrder
   audioData?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
 }
 
 export type SlimeRadioAudioAvgOrderByAggregateInput = {
@@ -415,6 +435,7 @@ export type SlimeRadioAudioMaxOrderByAggregateInput = {
   durationSec?: Prisma.SortOrder
   recipe?: Prisma.SortOrder
   audioData?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
 }
 
 export type SlimeRadioAudioMinOrderByAggregateInput = {
@@ -426,6 +447,7 @@ export type SlimeRadioAudioMinOrderByAggregateInput = {
   durationSec?: Prisma.SortOrder
   recipe?: Prisma.SortOrder
   audioData?: Prisma.SortOrder
+  filePath?: Prisma.SortOrder
 }
 
 export type SlimeRadioAudioSumOrderByAggregateInput = {
@@ -445,6 +467,7 @@ export type SlimeRadioAudioSelect<ExtArgs extends runtime.Types.Extensions.Inter
   durationSec?: boolean
   recipe?: boolean
   audioData?: boolean
+  filePath?: boolean
 }, ExtArgs["result"]["slimeRadioAudio"]>
 
 
@@ -458,9 +481,10 @@ export type SlimeRadioAudioSelectScalar = {
   durationSec?: boolean
   recipe?: boolean
   audioData?: boolean
+  filePath?: boolean
 }
 
-export type SlimeRadioAudioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"entryId" | "createdAt" | "updatedAt" | "contentType" | "byteLength" | "durationSec" | "recipe" | "audioData", ExtArgs["result"]["slimeRadioAudio"]>
+export type SlimeRadioAudioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"entryId" | "createdAt" | "updatedAt" | "contentType" | "byteLength" | "durationSec" | "recipe" | "audioData" | "filePath", ExtArgs["result"]["slimeRadioAudio"]>
 
 export type $SlimeRadioAudioPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SlimeRadioAudio"
@@ -473,7 +497,14 @@ export type $SlimeRadioAudioPayload<ExtArgs extends runtime.Types.Extensions.Int
     byteLength: number
     durationSec: number
     recipe: string
-    audioData: runtime.Bytes
+    /**
+     * Null once the WAV lives on the media share at filePath.
+     */
+    audioData: runtime.Bytes | null
+    /**
+     * `/images/audio/slime-radio/...` on the media share, when stored there.
+     */
+    filePath: string | null
   }, ExtArgs["result"]["slimeRadioAudio"]>
   composites: {}
 }
@@ -851,6 +882,7 @@ export interface SlimeRadioAudioFieldRefs {
   readonly durationSec: Prisma.FieldRef<"SlimeRadioAudio", 'Float'>
   readonly recipe: Prisma.FieldRef<"SlimeRadioAudio", 'String'>
   readonly audioData: Prisma.FieldRef<"SlimeRadioAudio", 'Bytes'>
+  readonly filePath: Prisma.FieldRef<"SlimeRadioAudio", 'String'>
 }
     
 

@@ -16,7 +16,10 @@ model MandarinAudioAsset {
   recipeVersion String   @db.VarChar(32)
   contentType   String   @db.VarChar(64)
   byteLength    Int
-  audioData     Bytes    @db.MediumBlob
+  /// Null once the clip lives on the media share at filePath.
+  audioData     Bytes?   @db.MediumBlob
+  /// `/images/audio/mandarin/...` on the media share, when stored there.
+  filePath      String?  @db.VarChar(512)
 
   // `id` already hashes the complete synthesis identity (including pinyin and
   // recipeVersion). Do not add a narrower uniqueness constraint here: a future

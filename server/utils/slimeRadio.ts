@@ -6,6 +6,11 @@
 import { createError, type H3Event } from 'h3'
 import { getRouterParam } from 'h3'
 import { prisma } from './prisma'
+import {
+  contentTag,
+  removeContentFile,
+  storeContentFile,
+} from './contentFileStore'
 import { safeFetch } from './safeFetch'
 import {
   assertProviderApiKey,
@@ -321,24 +326,34 @@ export async function voiceSegment(
     })
   }
   const durationSec = wavDurationSeconds(wav.length)
-  const audioData = Buffer.from(wav)
+  // The WAV goes to the media share (Silas, 2026-12-12: audio and other
+  // Content live beside the images, moved automatically). When this install
+  // has no share or the write does not verify, the bytes stay in the row as
+  // before.
+  const previous = await prisma.slimeRadioAudio.findUnique({
+    where: { entryId },
+    select: { filePath: true },
+  })
+  const filePath = await storeContentFile(
+    `audio/slime-radio/segment-${entryId}-${contentTag(wav)}.wav`,
+    wav,
+  )
+  const audioData = filePath ? null : Buffer.from(wav)
+  const fields = {
+    contentType: 'audio/wav',
+    byteLength: wav.length,
+    durationSec,
+    recipe: RADIO_TTS_RECIPE,
+    audioData,
+    filePath,
+  }
   await prisma.slimeRadioAudio.upsert({
     where: { entryId },
-    create: {
-      entryId,
-      contentType: 'audio/wav',
-      byteLength: wav.length,
-      durationSec,
-      recipe: RADIO_TTS_RECIPE,
-      audioData,
-    },
-    update: {
-      contentType: 'audio/wav',
-      byteLength: wav.length,
-      durationSec,
-      recipe: RADIO_TTS_RECIPE,
-      audioData,
-    },
+    create: { entryId, ...fields },
+    update: fields,
   })
+  if (previous?.filePath && previous.filePath !== filePath) {
+    await removeContentFile(previous.filePath)
+  }
   return durationSec
 }

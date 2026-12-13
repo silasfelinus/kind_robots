@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 #
-# Move ArtImage bytes that are still in the database onto the media share,
-# from Alexandria, through the running KindRobots container.
+# Move audio and other Content that is still in the database onto the media
+# share, from Alexandria, through the running KindRobots container: ArtImage
+# songs (and, with --all, every ArtImage type), Slime Radio segment WAVs and
+# Mandarin pronunciation clips.
 #
 # New songs and art move themselves when their job completes. This clears what
 # was stored before that covered audio (Silas, 2026-12-12: audio and anything
@@ -13,15 +15,16 @@
 # /config/kind-robots.env, so nothing is typed and no secret is printed.
 #
 # USAGE
-#   bash scripts/offload-art-media.sh              # dry run: how much audio is left
+#   bash scripts/offload-art-media.sh              # dry run: how much is left
 #   bash scripts/offload-art-media.sh --write      # move it, batch by batch
-#   bash scripts/offload-art-media.sh --all        # every media type, not just audio
+#   bash scripts/offload-art-media.sh --all        # every ArtImage type, not just audio
 #   --batch-size N   rows per request (default 20, server caps at 200)
 #   --container NAME default KindRobots, or $KIND_ROBOTS_CONTAINER
 #
 # Safe to interrupt and re-run: a row's database copy is cleared only after its
-# file is written, read back and hashed identical. Afterwards, OPTIMIZE TABLE
-# ArtImage returns the freed space to the disk and shrinks the nightly backup.
+# file is written, read back and hashed identical. Afterwards, OPTIMIZE TABLE on
+# the tables it names returns the freed space to the disk and shrinks the
+# nightly backup.
 set -Eeuo pipefail
 
 CONTAINER="${KIND_ROBOTS_CONTAINER:-KindRobots}"
@@ -36,7 +39,7 @@ while [[ $# -gt 0 ]]; do
     --all) MEDIA='all'; shift ;;
     --batch-size) LIMIT="${2:-20}"; shift 2 ;;
     --container) CONTAINER="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
     *) printf 'Unknown argument: %s\n' "$1" >&2; exit 2 ;;
   esac
 done
@@ -103,47 +106,74 @@ function post(payload) {
   })
 }
 
-let afterId = 0
-let movedTotal = 0
-let freedTotal = 0
-const failures = {}
+const SOURCES = [
+  { source: 'art', table: 'ArtImage', label: media === 'audio' ? 'ArtImage audio' : 'ArtImage' },
+  { source: 'radio', table: 'SlimeRadioAudio', label: 'Slime Radio segment' },
+  { source: 'mandarin', table: 'MandarinAudioAsset', label: 'Mandarin clip' },
+]
+const shrink = []
+let movedAll = 0
+let freedAll = 0
 
-for (;;) {
-  const answer = await post({ media, write, limit, afterId })
-  if (!answer.success) {
-    process.stderr.write(`${answer.message || 'Request failed.'}\n`)
-    process.exit(1)
-  }
-  const data = answer.data || {}
-  if (!write) {
+for (const { source, table, label } of SOURCES) {
+  let afterId = source === 'mandarin' ? '' : 0
+  let movedTotal = 0
+  let freedTotal = 0
+  const failures = {}
+
+  for (;;) {
+    const answer = await post({ source, media, write, limit, afterId })
+    if (!answer.success) {
+      process.stderr.write(`${label}: ${answer.message || 'Request failed.'}\n`)
+      process.exit(1)
+    }
+    const data = answer.data || {}
+    if (source !== 'art' && data.source !== source) {
+      process.stderr.write(
+        `${label}: the running build does not know this table yet. Update the container first.\n`,
+      )
+      break
+    }
+    if (!write) {
+      console.log(
+        `${label}: ${data.remainingRows} row(s), ${mb(data.remainingBytes)} still in the database.`,
+      )
+      break
+    }
+    movedTotal += data.moved || 0
+    freedTotal += data.freedBytes || 0
+    for (const [reason, count] of Object.entries(data.failures || {})) {
+      failures[reason] = (failures[reason] || 0) + count
+    }
+    for (const sample of data.samples || []) console.log(`  -> ${sample}`)
     console.log(
-      `Dry run: ${data.remainingRows} ${media === 'audio' ? 'audio ' : ''}row(s), ` +
-        `${mb(data.remainingBytes)} still in the database. Re-run with --write to move them.`,
+      `  ${label}: moved ${movedTotal}, freed ${mb(freedTotal)}, ` +
+        `${Math.max(0, (data.remainingRowsBeforeBatch || 0) - (data.processed || 0))} left`,
     )
-    break
+    if (data.done || data.nextAfterId == null) break
+    afterId = data.nextAfterId
   }
-  movedTotal += data.moved || 0
-  freedTotal += data.freedBytes || 0
-  for (const [reason, count] of Object.entries(data.failures || {})) {
-    failures[reason] = (failures[reason] || 0) + count
+
+  if (write) {
+    console.log(`${label}: moved ${movedTotal} row(s), ${mb(freedTotal)} out of the database.`)
+    const left = Object.entries(failures)
+    if (left.length) {
+      console.log(`${label}: left in the database:`)
+      for (const [reason, count] of left) console.log(`  ${count}  ${reason}`)
+    }
+    if (movedTotal) shrink.push(table)
+    movedAll += movedTotal
+    freedAll += freedTotal
   }
-  for (const sample of data.samples || []) console.log(`  -> ${sample}`)
-  console.log(
-    `  moved ${movedTotal}, freed ${mb(freedTotal)}, ` +
-      `${Math.max(0, (data.remainingRowsBeforeBatch || 0) - (data.processed || 0))} left`,
-  )
-  if (data.done || data.nextAfterId == null) break
-  afterId = data.nextAfterId
 }
 
-if (write) {
-  console.log(`Moved ${movedTotal} row(s), ${mb(freedTotal)} out of the database.`)
-  const left = Object.entries(failures)
-  if (left.length) {
-    console.log('Left in the database:')
-    for (const [reason, count] of left) console.log(`  ${count}  ${reason}`)
+if (!write) {
+  console.log('Dry run only. Re-run with --write to move them.')
+} else {
+  console.log(`Moved ${movedAll} row(s), ${mb(freedAll)} out of the database in all.`)
+  if (shrink.length) {
+    console.log(`Next: OPTIMIZE TABLE ${shrink.join(', ')}, so the disk and the backup shrink.`)
   }
-  console.log('Next: OPTIMIZE TABLE ArtImage, so the disk and the backup shrink.')
 }
 NODE
 )

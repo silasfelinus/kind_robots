@@ -420,8 +420,7 @@ assert.ok(targetDirectory.includes('loadOwnedDreamArtSet(id, auth)'))
 assert.ok(targetDirectory.includes('userId: auth.user.id'))
 assert.ok(targetDirectory.includes('isPublic: row.isPublic'))
 assert.ok(targetDirectory.includes('isMature: row.isMature'))
-assert.ok(
-  artSetConsole.includes(
-    'store.targets(id, attachType.value, attachSearch.value, after)',
-  ),
+assert.match(
+  artSetConsole,
+  /store\.targets\(\s*id,\s*attachType\.value,\s*attachSearch\.value,\s*after,?\s*\)/,
 )

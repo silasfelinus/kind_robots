@@ -983,8 +983,9 @@ const agentCreate = readFileSync(
   'server/utils/dailyDreamAgentCreation.ts',
   'utf8',
 )
-assert.ok(
-  agentCreate.includes("readDailyDreamCreationPlan(id, leaseToken, 'agent')"),
+assert.match(
+  agentCreate,
+  /readDailyDreamCreationPlan\(\s*id,\s*leaseToken,\s*'agent',?\s*\)/,
 )
 assert.ok(agentCreate.includes('allowExternalModel: false'))
 assert.ok(agentCreate.includes('enqueueDailyDreamCreationArt'))

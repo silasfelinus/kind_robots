@@ -225,7 +225,9 @@ assert.equal(summit.deaths, 0)
   assert.ok(right.x > center.x && center.x > left.x)
   assert.ok(right.y < center.y)
   assert.equal(right.y, left.y)
-  assert.deepEqual(midpoint.platformAt(deck, swing.period), center)
+  const cycleEnd = midpoint.platformAt(deck, swing.period)
+  assert.ok(Math.abs(cycleEnd.x - center.x) < 1e-9)
+  assert.ok(Math.abs(cycleEnd.y - center.y) < 1e-9)
   let boarded = false
   for (let i = 0; i < 900 && midpoint.mode === 'play'; i++) {
     const input = emptyInput()

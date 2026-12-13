@@ -234,6 +234,31 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 180, dur: 0.05, noise: true, vol: 0.05 },
     ],
   },
+  /** The Becalmed Inn: a window's shutters creak open on a breath of draught. */
+  innWindowOpen: {
+    fallback: 'blip',
+    notes: [
+      { freq: 260, to: 340, dur: 0.12, type: 'triangle', vol: 0.04 },
+      {
+        freq: 1800,
+        to: 600,
+        dur: 0.32,
+        noise: true,
+        vol: 0.03,
+        at: 0.08,
+        attack: 0.08,
+        lowpass: 1400,
+      },
+    ],
+  },
+  /** ...and slams shut in the still air when its time runs out. */
+  innWindowSlam: {
+    fallback: 'pop',
+    notes: [
+      { freq: 120, to: 70, dur: 0.09, type: 'square', vol: 0.06 },
+      { freq: 640, to: 260, dur: 0.05, noise: true, vol: 0.05, at: 0.01 },
+    ],
+  },
   extraLife: {
     fallback: 'level',
     notes: [

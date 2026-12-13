@@ -198,6 +198,7 @@ assert.equal(
       '4-2',
       '4-f',
       RIGGING_NODE_ID,
+      '5-h',
     ],
     gears: [...GEAR_COURSE_CODES],
     secrets: [...SECRET_EXITS_READY],

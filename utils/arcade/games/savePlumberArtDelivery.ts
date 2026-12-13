@@ -462,6 +462,35 @@ export const RIGGING_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
+// Calliope Keep keepers (Conductor CALLIOPE-KEEP ledger, reviewed
+// 2026-12-13): the organ loft as the keep's far backdrop, the bellows room
+// inside the two pipe rooms, the keyed steam organ front for The Calliope and
+// the keyed beat piston over each piston deck. Beats, the music box, the
+// boss's pipes and collision stay code-owned; opt-in, writes still require
+// admin curation.
+export const CALLIOPE_DELIVERY_CANDIDATES = {
+  calliopeOrganLoft: {
+    path: `${ROOT}/props/calliope-organ-loft.webp`,
+    job: 83680,
+    image: 289510,
+  },
+  calliopeBellowsRoom: {
+    path: `${ROOT}/props/calliope-bellows-room.webp`,
+    job: 83681,
+    image: 289511,
+  },
+  calliopeOrganFront: {
+    path: `${ROOT}/props/calliope-organ-front.webp`,
+    job: 83682,
+    image: 289512,
+  },
+  calliopeBeatPiston: {
+    path: `${ROOT}/props/calliope-beat-piston.webp`,
+    job: 83683,
+    image: 289513,
+  },
+} as const satisfies Record<string, PlumberKeeper>
+
 // Ropeway Home keepers (Conductor ROPEWAY-HOME ledger, reviewed 2026-12-13):
 // the cliff of hanging homes as the far backdrop, a home interior inside the
 // two front-door rooms, the keyed cable car over each moving car and the
@@ -509,6 +538,7 @@ export const PLUMBER_DELIVERY_ART = {
   ...STRONGMAN_DELIVERY_CANDIDATES,
   ...MIRROR_HALL_DELIVERY_CANDIDATES,
   ...RIGGING_DELIVERY_CANDIDATES,
+  ...CALLIOPE_DELIVERY_CANDIDATES,
   ...ROPEWAY_DELIVERY_CANDIDATES,
 } as const
 

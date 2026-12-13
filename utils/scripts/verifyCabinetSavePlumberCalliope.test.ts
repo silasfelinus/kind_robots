@@ -96,9 +96,7 @@ console.log('Calliope Keep: Music Box stops, moves and resumes on Pearl')
 const room = CALLIOPE_BELLOWS
 assert.equal(stage.cols, room.start + room.width)
 assert.equal(stage.doors.length, 2)
-assert.ok(
-  enclosedPipeRooms(stage).some((r) => r.left === room.start * TILE),
-)
+assert.ok(enclosedPipeRooms(stage).some((r) => r.left === room.start * TILE))
 assert.deepEqual(
   stage.spawns.filter((s) => s.kind === 'steam-vent').map((s) => s.col),
   [...room.vents],

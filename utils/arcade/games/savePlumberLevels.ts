@@ -8753,7 +8753,10 @@ function calliopeBellowsRow(row: number): string {
       if (room.vents.some((vent) => vent === col)) return '^'
       if (col === 222 || col === 229) return 'o'
     }
-    if (row === 16 && ((offset >= 5 && offset <= 9) || offset >= 17 && offset <= 21))
+    if (
+      row === 16 &&
+      ((offset >= 5 && offset <= 9) || (offset >= 17 && offset <= 21))
+    )
       return '='
     if (row === 15 && (offset === 7 || offset === 19)) return 'o'
     return '.'
@@ -8771,25 +8774,29 @@ export const CALLIOPE_KEEP: StageDef = {
     steps: [],
     musicBox: true,
   },
-  rows: Array.from({ length: 24 }, (_, row) =>
-    Array.from({ length: 206 }, (_, col) => {
-      const pit = CALLIOPE_PITS.find((start) => col >= start && col < start + 5)
-      if (pit !== undefined) {
-        if (col === pit + 2 && row === 17) return 'P'
+  rows: Array.from(
+    { length: 24 },
+    (_, row) =>
+      Array.from({ length: 206 }, (_, col) => {
+        const pit = CALLIOPE_PITS.find(
+          (start) => col >= start && col < start + 5,
+        )
+        if (pit !== undefined) {
+          if (col === pit + 2 && row === 17) return 'P'
+          return '.'
+        }
+        if (row === 21 && col === CALLIOPE_BELLOWS.entry) return 'D'
+        if (row >= 21) return '#'
+        if (row === 20) {
+          if (col === 2) return '@'
+          if (col === 102) return 'K'
+          if (col === 200) return 'G'
+          if ([14, 94, 112, 194].includes(col)) return 'o'
+        }
+        if (row === 18 && col >= 98 && col <= 106) return '='
+        if (row === 17 && col === 103) return 'o'
         return '.'
-      }
-      if (row === 21 && col === CALLIOPE_BELLOWS.entry) return 'D'
-      if (row >= 21) return '#'
-      if (row === 20) {
-        if (col === 2) return '@'
-        if (col === 102) return 'K'
-        if (col === 200) return 'G'
-        if ([14, 94, 112, 194].includes(col)) return 'o'
-      }
-      if (row === 18 && col >= 98 && col <= 106) return '='
-      if (row === 17 && col === 103) return 'o'
-      return '.'
-    }).join('') + calliopeBellowsRow(row),
+      }).join('') + calliopeBellowsRow(row),
   ),
 }
 

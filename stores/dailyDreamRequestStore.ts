@@ -107,7 +107,11 @@ export const useDailyDreamRequestStore = defineStore(
           method: existing ? 'PATCH' : 'POST',
           body: JSON.stringify(
             existing
-              ? { revision: existing.revision, action: existing.status === 'DRAFT' ? 'edit' : 'edit-queued', ...draft }
+              ? {
+                  revision: existing.revision,
+                  action: existing.status === 'DRAFT' ? 'edit' : 'edit-queued',
+                  ...draft,
+                }
               : { requestKey, ...draft },
           ),
         },
@@ -223,12 +227,24 @@ export const useDailyDreamRequestStore = defineStore(
       return result.data
     }
 
-    async function swap(request: DailyDreamDraft, other: DailyDreamDraft): Promise<void> {
-      const result = await performFetch<{ swapped: boolean }>(endpoint + '/' + request.id, {
-        method: 'PATCH',
-        body: JSON.stringify({ action: 'swap', revision: request.revision, otherId: other.id, otherRevision: other.revision }),
-      })
-      if (!result.success || !result.data?.swapped) throw new Error(result.message || 'Could not reorder queue.')
+    async function swap(
+      request: DailyDreamDraft,
+      other: DailyDreamDraft,
+    ): Promise<void> {
+      const result = await performFetch<{ swapped: boolean }>(
+        endpoint + '/' + request.id,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            action: 'swap',
+            revision: request.revision,
+            otherId: other.id,
+            otherRevision: other.revision,
+          }),
+        },
+      )
+      if (!result.success || !result.data?.swapped)
+        throw new Error(result.message || 'Could not reorder queue.')
     }
 
     return {

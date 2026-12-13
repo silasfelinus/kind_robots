@@ -71,6 +71,7 @@ on:
       - 'utils/scripts/verifyCabinetSavePlumberAirship.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberRigging.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberClocktop.test.ts'
+      - 'utils/scripts/verifyCabinetSavePlumberWindmill.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberWaterspout.test.ts'
       - 'utils/scripts/verifyCabinetSavePlumberGhostFleet.test.ts'
@@ -194,6 +195,8 @@ jobs:
         run: npx tsx utils/scripts/verifyCabinetSavePlumberRigging.test.ts
       - name: Verify Clocktop Big Wheel gondola ride
         run: npx tsx utils/scripts/verifyCabinetSavePlumberClocktop.test.ts
+      - name: Verify Windmill Platform corridors, gear rooms, sails, updraft secret and Tailwind race
+        run: npx tsx utils/scripts/verifyCabinetSavePlumberWindmill.test.ts
       - name: Verify Glassboat Boneyard beached hull rooms and mast climb
         run: npx tsx utils/scripts/verifyCabinetSavePlumberHullRooms.test.ts
       - name: Verify Glassboat Boneyard waterspout crow's-nest Gear

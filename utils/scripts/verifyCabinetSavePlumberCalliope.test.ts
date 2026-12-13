@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict'
 import {
   CALLIOPE_BEATS,
+  CALLIOPE_BELLOWS,
   CALLIOPE_KEEP,
   TILE,
   WILDWATER_COURSE_CODES,
+  enclosedPipeRooms,
   optionalCourseAtNode,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput } from '../arcade/types'
-import { frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
+import { feetRow, frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 
 const def = CALLIOPE_KEEP
 assert.equal(optionalCourseAtNode('4-f'), def)
@@ -87,3 +89,58 @@ for (let i = 0; i < 96; i++) frame(run)
 assert.equal(run.beatClock, resumed + 96)
 assert.equal(run.deaths, 0)
 console.log('Calliope Keep: Music Box stops, moves and resumes on Pearl')
+
+// The organ-loft doorway leads to an enclosed bellows service chamber.
+// This local encounter starts on the loft approach; all travel thereafter
+// uses ordinary controls, including both timed steam crossings and return.
+const room = CALLIOPE_BELLOWS
+assert.equal(stage.cols, room.start + room.width)
+assert.equal(stage.doors.length, 2)
+assert.ok(enclosedPipeRooms(stage).some((r) => r.left === room.start * TILE))
+assert.deepEqual(
+  stage.spawns.filter((s) => s.kind === 'steam-vent').map((s) => s.col),
+  [...room.vents],
+)
+const bellows = new PlumberRun(
+  { rng: () => 0.5, sound: { play() {} }, demo: false, hiScore: 0 },
+  {
+    customLevel: {
+      ...def,
+      rows: def.rows.map((line, row) => {
+        const clean = line.replace('@', '.')
+        const start = room.entry - 2
+        return row === room.floor - 1
+          ? clean.slice(0, start) + '@' + clean.slice(start + 1)
+          : clean
+      }),
+    },
+  },
+)
+for (let i = 0; i < 70; i++) frame(bellows)
+walkTo(bellows, room.entry + 0.5)
+frame(bellows, [], ['down'])
+assert.equal(bellows.hero.x, (room.exit + 0.5) * TILE)
+assert.ok(bellows.activePipeRoom)
+const hearts = bellows.hearts
+const crossVent = (vent: number, from: number, to: number) => {
+  walkTo(bellows, from)
+  for (let i = 0; i < 180; i++) {
+    if ((bellows.tick + vent * 7) % 180 < 5) break
+    frame(bellows)
+  }
+  walkTo(bellows, to)
+  assert.ok(Math.abs(bellows.hero.x - to * TILE) < TILE)
+  assert.equal(bellows.hearts, hearts)
+}
+crossVent(room.vents[0], 215.5, 222.5)
+crossVent(room.vents[1], 223.5, 229.5)
+crossVent(room.vents[1], 229.5, 222.5)
+crossVent(room.vents[0], 221.5, 215.5)
+walkTo(bellows, room.exit + 0.5)
+frame(bellows, [], ['down'])
+assert.equal(bellows.hero.x, (room.entry + 0.5) * TILE)
+assert.equal(bellows.activePipeRoom, undefined)
+assert.equal(feetRow(bellows), room.floor)
+assert.equal(bellows.deaths, 0)
+assert.deepEqual(bellows.cleared, [])
+console.log('Calliope Keep: bellows room, timed steam and return verified')

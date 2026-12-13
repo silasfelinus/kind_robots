@@ -8726,6 +8726,43 @@ export const CALLIOPE_BEATS = [
   { from: 116, to: 188, period: 24 },
 ]
 const CALLIOPE_PITS = [24, 42, 60, 78, 124, 142, 160, 178]
+export const CALLIOPE_BELLOWS = {
+  start: 206,
+  width: 26,
+  top: 8,
+  floor: 21,
+  entry: 96,
+  exit: 210,
+  vents: [218, 226],
+} as const
+
+function calliopeBellowsRow(row: number): string {
+  const room = CALLIOPE_BELLOWS
+  return Array.from({ length: room.width }, (_, offset) => {
+    const col = room.start + offset
+    if (row < room.top) return '.'
+    if (
+      row === room.top ||
+      row > room.floor ||
+      offset === 0 ||
+      offset === room.width - 1
+    )
+      return 'B'
+    if (row === room.floor) return col === room.exit ? 'E' : '#'
+    if (row === room.floor - 1) {
+      if (room.vents.some((vent) => vent === col)) return '^'
+      if (col === 222 || col === 229) return 'o'
+    }
+    if (
+      row === 16 &&
+      ((offset >= 5 && offset <= 9) || (offset >= 17 && offset <= 21))
+    )
+      return '='
+    if (row === 15 && (offset === 7 || offset === 19)) return 'o'
+    return '.'
+  }).join('')
+}
+
 export const CALLIOPE_KEEP: StageDef = {
   code: '4-f',
   name: 'Calliope Keep',
@@ -8737,24 +8774,29 @@ export const CALLIOPE_KEEP: StageDef = {
     steps: [],
     musicBox: true,
   },
-  rows: Array.from({ length: 24 }, (_, row) =>
-    Array.from({ length: 206 }, (_, col) => {
-      const pit = CALLIOPE_PITS.find((start) => col >= start && col < start + 5)
-      if (pit !== undefined) {
-        if (col === pit + 2 && row === 17) return 'P'
+  rows: Array.from(
+    { length: 24 },
+    (_, row) =>
+      Array.from({ length: 206 }, (_, col) => {
+        const pit = CALLIOPE_PITS.find(
+          (start) => col >= start && col < start + 5,
+        )
+        if (pit !== undefined) {
+          if (col === pit + 2 && row === 17) return 'P'
+          return '.'
+        }
+        if (row === 21 && col === CALLIOPE_BELLOWS.entry) return 'D'
+        if (row >= 21) return '#'
+        if (row === 20) {
+          if (col === 2) return '@'
+          if (col === 102) return 'K'
+          if (col === 200) return 'G'
+          if ([14, 94, 112, 194].includes(col)) return 'o'
+        }
+        if (row === 18 && col >= 98 && col <= 106) return '='
+        if (row === 17 && col === 103) return 'o'
         return '.'
-      }
-      if (row >= 21) return '#'
-      if (row === 20) {
-        if (col === 2) return '@'
-        if (col === 102) return 'K'
-        if (col === 200) return 'G'
-        if ([14, 94, 112, 194].includes(col)) return 'o'
-      }
-      if (row === 18 && col >= 98 && col <= 106) return '='
-      if (row === 17 && col === 103) return 'o'
-      return '.'
-    }).join(''),
+      }).join('') + calliopeBellowsRow(row),
   ),
 }
 

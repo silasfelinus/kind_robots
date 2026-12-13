@@ -1045,7 +1045,7 @@ assert.deepEqual(STRONGMAN_DELIVERY_CANDIDATES, {
     job: 82863,
     image: 289118,
   },
-  strongmanStrikerMast: { path: STRONGMAN_ART.mast, job: 82864, image: 289119 },
+  strongmanStrikerMast: { path: STRONGMAN_ART.mast, job: 83647, image: 289308 },
   strongmanSeesawPlank: {
     path: STRONGMAN_ART.plank,
     job: 82865,
@@ -1053,8 +1053,8 @@ assert.deepEqual(STRONGMAN_DELIVERY_CANDIDATES, {
   },
   strongmanSeesawPivot: {
     path: STRONGMAN_ART.pivot,
-    job: 82866,
-    image: 289121,
+    job: 83648,
+    image: 289309,
   },
   strongmanWeighInTent: { path: STRONGMAN_ART.tent, job: 82867, image: 289122 },
   strongmanBigTop: { path: STRONGMAN_ART.bigTop, job: 82868, image: 289123 },

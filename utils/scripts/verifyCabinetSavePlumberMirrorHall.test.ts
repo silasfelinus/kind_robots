@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import {
   CAMPAIGN,
+  MIRROR_ARCADE_START,
+  MIRROR_ARCADE_WIDTH,
+  MIRROR_BOOTHS,
+  MIRROR_BOOTH_WIDTH,
   MIRROR_HALL,
   MIRROR_LOOP,
   MIRROR_CRACK,
@@ -14,6 +18,7 @@ import {
 } from '../arcade/games/savePlumberLevels'
 import { HERO_TALL, PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput, type ArcadeButton } from '../arcade/types'
+import { readPlumberFile } from '../arcade/games/savePlumberSave'
 import { measureClearTime } from './reportSavePlumberClearTimes'
 
 const index = CAMPAIGN.findIndex((stage) => stage.code === '4-3')
@@ -265,6 +270,138 @@ assert.equal(run.deaths, 0)
   assert.equal(loop.deaths, 0)
   assert.equal(loop.mirrorTestTurns, 0, 'loop cannot farm exit tickets')
   assert.deepEqual(loop.cleared, [], 'bonus room is not a shortcut clear')
+}
+
+// Reflection Arcade: sixteen mirror-symmetric booths between the approach and
+// the ticket hall carry the course to Hush House length.
+{
+  const width = MIRROR_BOOTH_WIDTH
+  assert.equal(MIRROR_ARCADE_WIDTH, MIRROR_BOOTHS.length * width)
+  assert.equal(hall.from, MIRROR_ARCADE_START + MIRROR_ARCADE_WIDTH)
+  assert.equal(MIRROR_LOOP.west, hall.from + 8)
+  assert.equal(MIRROR_LOOP.start, hall.to + 14)
+  MIRROR_BOOTHS.forEach((booth, b) => {
+    const left = MIRROR_ARCADE_START + b * width
+    for (let row = 9; row < 24; row++)
+      for (let o = 0; o < width / 2; o++) {
+        const a = stage.solid[row * stage.cols + left + o]
+        const z = stage.solid[row * stage.cols + left + width - 1 - o]
+        assert.equal(a, z, `booth ${b} is mirror-symmetric (row ${row})`)
+      }
+    // Its central pit opens to the void; the floor is whole either side.
+    const mid = left + width / 2
+    assert.equal(stage.solid[21 * stage.cols + mid], 0, `booth ${b} pit`)
+    assert.ok(stage.solid[21 * stage.cols + left], `booth ${b} floor`)
+    if (booth.pit === 6)
+      for (let col = mid - 3; col < mid + 3; col++)
+        assert.equal(
+          stage.solid[12 * stage.cols + col],
+          SOLID_LEDGE,
+          'the wide pit has a high bridge',
+        )
+  })
+  const arcadeCheckpoints = stage.spawns.filter(
+    (s) =>
+      s.kind === 'checkpoint' &&
+      s.col >= MIRROR_ARCADE_START &&
+      s.col < hall.from,
+  )
+  assert.equal(arcadeCheckpoints.length, 1, 'one arcade checkpoint')
+}
+
+// Connected full clear: A on map node 4-h opens the course, the predictive
+// pilot plays the approach and the Reflection Arcade with real frames, then
+// ordinary input reads the six ticket mirrors and takes the reflected exit.
+{
+  const file = readPlumberFile({
+    v: 3,
+    active: 0,
+    slots: [
+      {
+        heroine: 3,
+        stage: index,
+        node: '4-h',
+        score: 0,
+        lives: 3,
+        tokens: 0,
+      },
+    ],
+  })
+  const full = new PlumberRun({
+    rng: () => 0.5,
+    sound: { play() {} },
+    demo: false,
+    hiScore: 0,
+    resume: file,
+  })
+  const modeOf = () => full.mode as string
+  let ticks = 0
+  const step = (held: ArcadeButton[] = [], pressed: ArcadeButton[] = []) => {
+    const input = emptyInput()
+    for (const key of held) input.held[key] = true
+    for (const key of pressed) input.pressed[key] = true
+    full.update(input)
+    if (modeOf() === 'play') ticks++
+  }
+  step([], ['start'])
+  for (let i = 0; i < 6 && modeOf() !== 'play'; i++) {
+    step([], ['a'])
+    for (let t = 0; t < 240 && modeOf() !== 'play'; t++) step()
+  }
+  assert.equal(full.mode, 'play')
+  assert.equal(full.stage.code, '4-3', 'node 4-h plays Mirror Ticket Hall')
+  const pilot = full as unknown as {
+    pilotInput(): ReturnType<typeof emptyInput>
+  }
+  const booth6 = MIRROR_ARCADE_START + 5 * MIRROR_BOOTH_WIDTH + 2
+  let sawArcadeCheckpoint = false
+  while (
+    modeOf() === 'play' &&
+    full.hero.x < (hall.from + 2) * TILE &&
+    ticks < 60 * 200
+  ) {
+    full.update(pilot.pilotInput())
+    ticks++
+    if (Math.abs(full.checkpoint.x - at(booth6)) <= 2)
+      sawArcadeCheckpoint = true
+  }
+  assert.equal(full.mode, 'play')
+  assert.ok(sawArcadeCheckpoint, 'the arcade checkpoint goes live on the way')
+  assert.equal(full.deaths, 0, 'the pilot crosses the arcade unhurt')
+  assert.equal(full.mirrorTurns, 0, 'no turn spent before the hall')
+  const east = at(hall.to - 4)
+  const west = at(hall.from + 4)
+  const walkTo = (target: number, direction: 'left' | 'right') => {
+    for (
+      let i = 0;
+      i < 600 &&
+      (direction === 'left'
+        ? full.hero.x > target + 4
+        : full.hero.x < target - 4);
+      i++
+    )
+      step([direction])
+    for (let i = 0; i < 12; i++) step()
+    assert.ok(Math.abs(full.hero.x - target) < 12, 'at a ticket mirror')
+  }
+  walkTo(east, 'right')
+  for (let turn = 1; turn <= 6; turn++) {
+    const direction = turn % 2 === 1 ? 'left' : 'right'
+    step([direction])
+    assert.equal(full.mirrorTestTurns, turn, 'connected ticket ' + turn)
+    if (turn < 6) walkTo(direction === 'left' ? west : east, direction)
+  }
+  step()
+  step([], ['down'])
+  assert.ok(full.cleared.includes('4-3'), 'Mirror Ticket Hall cleared')
+  assert.equal(full.deaths, 0, 'the connected route clears without a death')
+  assert.ok(
+    ticks >= 60 * 115 && ticks <= 60 * 205,
+    `the full course plays at medium expert pacing, 115-205 s (${ticks} ticks)`,
+  )
+  console.log(
+    `Mirror Ticket Hall connected route: ${(ticks / 60).toFixed(2)} s, ${stage.cols} columns`,
+  )
 }
 
 const time = measureClearTime(index)

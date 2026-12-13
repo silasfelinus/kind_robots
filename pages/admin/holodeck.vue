@@ -37,10 +37,14 @@
       >
         <div class="relative min-h-0 flex-1 overflow-hidden">
           <img
-            v-if="store.selected && previewArt"
+            v-if="previewArt"
             :key="previewArt"
             :src="previewArt"
-            :alt="store.selected.title"
+            :alt="
+              store.showThreshold
+                ? 'The Threshold atelier'
+                : store.selected?.title || 'Location reference'
+            "
             class="absolute inset-0 size-full object-cover"
             @error="failedArt = previewArt"
           />
@@ -54,12 +58,26 @@
             class="absolute inset-x-0 bottom-0 bg-base-100/90 p-3 backdrop-blur"
           >
             <p class="text-xs font-bold tracking-widest text-primary uppercase">
-              Location reference · 2D
+              {{
+                store.showThreshold
+                  ? 'Holodeck · private preview'
+                  : 'Location reference · 2D'
+              }}
             </p>
             <h2 class="truncate text-xl font-black">
-              {{ store.selected?.title || 'Select a location' }}
+              {{
+                store.showThreshold
+                  ? 'The Threshold'
+                  : store.selected?.title || 'Select a location'
+              }}
             </h2>
-            <p v-if="store.selected?.description" class="line-clamp-2 text-sm">
+            <p v-if="store.showThreshold" class="line-clamp-2 text-sm">
+              Choose a location to begin preparing a shared world.
+            </p>
+            <p
+              v-else-if="store.selected?.description"
+              class="line-clamp-2 text-sm"
+            >
               {{ store.selected.description }}
             </p>
           </div>
@@ -77,12 +95,21 @@
       <aside
         class="flex min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-3"
       >
-        <label
-          class="text-xs font-bold tracking-wide uppercase"
-          for="holodeck-search"
-        >
-          Locations · {{ store.filtered.length }}
-        </label>
+        <div class="flex shrink-0 items-center gap-2">
+          <img
+            v-if="store.identityArt.picker"
+            :src="store.identityArt.picker"
+            alt=""
+            class="size-10 rounded-lg object-cover"
+            @error="hideBrokenImage"
+          />
+          <label
+            class="text-xs font-bold tracking-wide uppercase"
+            for="holodeck-search"
+          >
+            Locations · {{ store.filtered.length }}
+          </label>
+        </div>
         <input
           id="holodeck-search"
           v-model="store.search"
@@ -182,14 +209,18 @@ function locationArt(location: DreamWithRelations): string {
 }
 
 watch(
-  () => store.selectedId,
+  () => [store.selectedId, store.showThreshold],
   () => {
     failedArt.value = ''
   },
 )
 
 const previewArt = computed(() => {
-  const src = store.selected ? locationArt(store.selected) : ''
+  const src = store.showThreshold
+    ? store.identityArt.threshold
+    : store.selected
+      ? locationArt(store.selected)
+      : ''
   return src === failedArt.value ? '' : src
 })
 

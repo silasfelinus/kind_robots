@@ -346,10 +346,11 @@ export const COTTONGEAR_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
-// Rendered Strongman Alley candidates (Conductor STRONGMAN-ALLEY ledger), not
-// yet visually reviewed or installed. Opt-in; actual writes still require admin
-// curation. Bells, seesaw angles, crate breaks, belts and collision stay
-// code-owned.
+// Strongman Alley keepers (Conductor STRONGMAN-ALLEY ledger, reviewed
+// 2026-12-12/13 PT). The striker mast and seesaw pivot come from the
+// STRONGMAN-ALLEY-FIXES-1 re-render (closed silhouettes, no bell on the mast).
+// Opt-in; writes still require admin curation. Bells, seesaw angles, crate
+// breaks, belts and collision stay code-owned.
 export const STRONGMAN_DELIVERY_CANDIDATES = {
   strongmanBackdrop: {
     path: `${ROOT}/props/strongman-alley-backdrop.webp`,
@@ -358,8 +359,8 @@ export const STRONGMAN_DELIVERY_CANDIDATES = {
   },
   strongmanStrikerMast: {
     path: `${ROOT}/props/strongman-striker-mast.webp`,
-    job: 82864,
-    image: 289119,
+    job: 83647,
+    image: 289308,
   },
   strongmanSeesawPlank: {
     path: `${ROOT}/props/strongman-seesaw-plank.webp`,
@@ -368,8 +369,8 @@ export const STRONGMAN_DELIVERY_CANDIDATES = {
   },
   strongmanSeesawPivot: {
     path: `${ROOT}/props/strongman-seesaw-pivot.webp`,
-    job: 82866,
-    image: 289121,
+    job: 83648,
+    image: 289309,
   },
   strongmanWeighInTent: {
     path: `${ROOT}/props/strongman-weigh-in-tent.webp`,

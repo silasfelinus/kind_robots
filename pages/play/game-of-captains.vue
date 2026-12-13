@@ -849,6 +849,7 @@
                     <figure
                       class="cap-personnel-hero"
                       data-testid="space-couch-crew-hero"
+                      @click="replayCrewIntro"
                     >
                       <img
                         v-if="crewDossierPortrait"
@@ -870,6 +871,16 @@
                           crewProfile(focusedCrew).name.slice(0, 1)
                         }}</strong>
                       </div>
+                      <SpaceCouchCastIntro
+                        v-if="crewIntroFor === focusedCrew"
+                        :key="crewIntroRun"
+                        :name="crewProfile(focusedCrew).name"
+                        :still="crewDossierPortrait"
+                        :credit="CREW_CREDITS[focusedCrew]"
+                        :clip="castIntroClip(`crew-${focusedCrew}`)"
+                        :reduced-motion="store.preferences.reducedMotion"
+                        @done="crewIntroFor = null"
+                      />
                     </figure>
                     <div class="cap-dossier-header">
                       <img
@@ -2124,6 +2135,9 @@ import SpaceCouchConstellationTest from '~/components/gameOfCaptains/constellati
 import SpaceCouchCrewBoard from '~/components/gameOfCaptains/crew-board.vue'
 import SpaceCouchSoundMixer from '~/components/gameOfCaptains/sound-mixer.vue'
 import SpaceCouchCaptainGallery from '~/components/gameOfCaptains/captain-gallery.vue'
+import SpaceCouchCastIntro from '~/components/gameOfCaptains/couch-cast-intro.vue'
+import { CREW_CREDITS } from '~/utils/gameOfCaptains/castCredits'
+import { castIntroClip } from '~/utils/gameOfCaptains/castClips'
 import { useSpaceCouchSoundStore } from '~/stores/spaceCouchSoundStore'
 import {
   couchCuesFor,
@@ -2237,6 +2251,24 @@ const logEntries = computed(() => {
 const starAssessment = ref<StarAssessment | null>(null)
 const wildBreak = ref<WildBreakRecord | null>(null)
 const focusedCrew = ref<CrewId>('pell')
+const crewIntroFor = ref<CrewId | null>(null)
+const crewIntroRun = ref(0)
+function playCrewIntro(id: CrewId) {
+  store.markCastIntroSeen(`crew-${id}`)
+  crewIntroFor.value = id
+  crewIntroRun.value++
+}
+function replayCrewIntro() {
+  if (crewIntroFor.value !== focusedCrew.value) playCrewIntro(focusedCrew.value)
+}
+watch(
+  () => (selectionScreen.value === 'crew' ? focusedCrew.value : null),
+  (id) => {
+    if (!id) crewIntroFor.value = null
+    else if (!store.castIntroSeen(`crew-${id}`)) playCrewIntro(id)
+    else if (crewIntroFor.value !== id) crewIntroFor.value = null
+  },
+)
 type PortraitMood = 'neutral' | 'defiant' | 'vulnerable'
 const crewDossierTab = ref<'history' | 'route' | 'stats'>('history')
 const run = computed(() => store.run)
@@ -4862,6 +4894,8 @@ function toggleAway(id: CrewId) {
   grid-column: 2;
 }
 .cap-personnel-hero {
+  --ci-fit: contain;
+  --ci-position: center;
   position: relative;
   min-height: 0;
   min-width: 0;

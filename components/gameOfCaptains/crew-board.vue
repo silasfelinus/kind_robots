@@ -41,7 +41,12 @@
         </span>
       </li>
     </ol>
-    <div class="crew-grid" role="group" aria-label="All twelve officers">
+    <div
+      ref="gridEl"
+      class="crew-grid"
+      role="group"
+      aria-label="All twelve officers"
+    >
       <button
         v-for="member in CREW"
         :key="member.id"
@@ -56,15 +61,20 @@
         :data-testid="'space-couch-crew-card-' + member.id"
         @click="tap(member.id)"
       >
-        <img
-          v-if="portraitArt(profile(member.id).portraitKey)"
-          class="crew-card-art"
-          :src="portraitArt(profile(member.id).portraitKey)!"
-          alt=""
-        />
-        <span v-else class="crew-card-art crew-card-mono">{{
-          member.monogram
-        }}</span>
+        <SpaceCouchCastGlance
+          :subject="`crew-${member.id}`"
+          :direction="glanceFor(member.id)"
+        >
+          <img
+            v-if="portraitArt(profile(member.id).portraitKey)"
+            class="crew-card-art"
+            :src="portraitArt(profile(member.id).portraitKey)!"
+            alt=""
+          />
+          <span v-else class="crew-card-art crew-card-mono">{{
+            member.monogram
+          }}</span>
+        </SpaceCouchCastGlance>
         <span class="crew-card-copy">
           <strong>{{ member.name }}</strong>
           <small>{{ member.role }}</small>
@@ -81,13 +91,43 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { CREW, type CrewId } from '~/utils/gameOfCaptains/rules'
 import { CREW_PROFILES } from '~/utils/gameOfCaptains/crewAssignments'
 import { portraitArt } from '~/utils/gameOfCaptains/artSlots'
+import { bradyGlances } from '~/utils/gameOfCaptains/castCredits'
+import { useGameOfCaptainsStore } from '~/stores/gameOfCaptainsStore'
+import SpaceCouchCastGlance from '~/components/gameOfCaptains/couch-cast-glance.vue'
 
 const chosen = defineModel<CrewId[]>('chosen', { required: true })
 const focused = defineModel<CrewId>('focused', { required: true })
+
+const store = useGameOfCaptainsStore()
+const gridEl = ref<HTMLElement | null>(null)
+const beat = ref(0)
+const columns = ref(4)
+const glances = computed(() =>
+  store.preferences.reducedMotion
+    ? []
+    : bradyGlances(CREW.length, columns.value, beat.value),
+)
+function glanceFor(id: CrewId) {
+  return glances.value[CREW.findIndex((member) => member.id === id)] ?? null
+}
+let glanceTimer: ReturnType<typeof setInterval> | null = null
+onMounted(() => {
+  glanceTimer = setInterval(() => {
+    if (document.hidden) return
+    const grid = gridEl.value
+    if (grid)
+      columns.value =
+        getComputedStyle(grid).gridTemplateColumns.split(' ').length || 4
+    beat.value++
+  }, 1900)
+})
+onBeforeUnmount(() => {
+  if (glanceTimer) clearInterval(glanceTimer)
+})
 
 const full = computed(() => chosen.value.length >= 3)
 const seats = computed(() =>

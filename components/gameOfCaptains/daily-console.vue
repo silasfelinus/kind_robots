@@ -105,6 +105,16 @@
               (run.redshirtRoster ?? []).length ? '1 SUPPLY' : 'FREE EMERGENCY'
             }}
           </button>
+          <SpaceCouchCastIntro
+            v-if="cameoFor"
+            :key="cameoFor"
+            cameo
+            :name="REDSHIRT_BY_ID[cameoFor]?.name ?? 'Redshirt'"
+            :still="redshirtPortrait(cameoFor)"
+            :credit="redshirtCredit(cameoFor)"
+            :reduced-motion="store.preferences.reducedMotion"
+            @done="cameoFor = null"
+          />
         </aside>
 
         <section
@@ -550,6 +560,9 @@
 import { computed, ref, watch } from 'vue'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
 import SpaceCouchCloneLab from '~/components/gameOfCaptains/clone-lab.vue'
+import SpaceCouchCastIntro from '~/components/gameOfCaptains/couch-cast-intro.vue'
+import { redshirtCredit } from '~/utils/gameOfCaptains/castCredits'
+import { useGameOfCaptainsStore } from '~/stores/gameOfCaptainsStore'
 import {
   cloneGeneration,
   cloneFieldTrait,
@@ -727,6 +740,15 @@ function castPortrait(portraitKey: string): string | null {
     candidates.find((url) => url && !brokenArtwork.value.includes(url)) ?? null
   )
 }
+const store = useGameOfCaptainsStore()
+const cameoFor = ref<string | null>(null)
+watch(
+  () => [...(props.run.redshirtRoster ?? [])],
+  (roster, before) => {
+    if (before && roster.length === before.length + 1)
+      cameoFor.value = roster[roster.length - 1] ?? null
+  },
+)
 function redshirtPortrait(id: string): string | null {
   const key = 'redshirts/portraits/' + id
   const reviewed = props.redshirtArtwork?.[key]
@@ -1044,6 +1066,9 @@ function decide(deck: EpisodeDeck, choice: EpisodeChoice) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+.daily-cast {
+  position: relative;
 }
 .daily-section-head {
   display: flex;

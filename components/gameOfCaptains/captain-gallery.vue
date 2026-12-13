@@ -30,16 +30,21 @@
         "
         @click="choose(captain.id)"
       >
-        <img
-          class="scg-card-art"
-          :src="painting(captain.id)"
-          :alt="
-            captain.name + ', ' + captain.epithet + ', full-length portrait'
-          "
-          loading="eager"
-          decoding="async"
-          @error="onArtError($event, captain.id)"
-        />
+        <SpaceCouchCastGlance
+          :subject="`captain-${captain.id}`"
+          :direction="glanceFor(captain.id)"
+        >
+          <img
+            class="scg-card-art"
+            :src="painting(captain.id)"
+            :alt="
+              captain.name + ', ' + captain.epithet + ', full-length portrait'
+            "
+            loading="eager"
+            decoding="async"
+            @error="onArtError($event, captain.id)"
+          />
+        </SpaceCouchCastGlance>
         <span class="scg-spine" aria-hidden="true">{{
           captain.name.replace('Captain ', '')
         }}</span>
@@ -48,6 +53,16 @@
           <strong>{{ captain.name.replace('Captain ', '') }}</strong>
           <em>{{ captain.epithet }}</em>
         </span>
+        <SpaceCouchCastIntro
+          v-if="introFor === captain.id"
+          :key="introRun"
+          :name="captain.name"
+          :still="painting(captain.id)"
+          :credit="CAPTAIN_CREDITS[captain.id]"
+          :clip="castIntroClip(`captain-${captain.id}`)"
+          :reduced-motion="reducedMotion"
+          @done="introFor = null"
+        />
       </button>
     </div>
 
@@ -141,6 +156,14 @@ import { CAPTAINS, type CaptainId } from '~/utils/gameOfCaptains/rules'
 import { CAPTAIN_DOSSIERS } from '~/utils/gameOfCaptains/characterDossiers'
 import { CAPTAIN_STATS, SKILLS } from '~/utils/gameOfCaptains/crewAssignments'
 import { captainSelectionPainting } from '~/utils/gameOfCaptains/captainSelectionArt'
+import {
+  CAPTAIN_CREDITS,
+  bradyGlances,
+} from '~/utils/gameOfCaptains/castCredits'
+import { castIntroClip } from '~/utils/gameOfCaptains/castClips'
+import { useGameOfCaptainsStore } from '~/stores/gameOfCaptainsStore'
+import SpaceCouchCastIntro from '~/components/gameOfCaptains/couch-cast-intro.vue'
+import SpaceCouchCastGlance from '~/components/gameOfCaptains/couch-cast-glance.vue'
 
 const props = defineProps<{
   modelValue: CaptainId
@@ -155,7 +178,23 @@ const emit = defineEmits<{
   next: []
 }>()
 
+const store = useGameOfCaptainsStore()
 const tab = ref<'stats' | 'history' | 'orders'>('stats')
+const introFor = ref<CaptainId | null>(null)
+const introRun = ref(0)
+const beat = ref(0)
+const glances = computed(() =>
+  props.reducedMotion
+    ? []
+    : bradyGlances(CAPTAINS.length, CAPTAINS.length, beat.value),
+)
+let glanceTimer: ReturnType<typeof setInterval> | null = null
+function glanceFor(id: CaptainId) {
+  if (introFor.value === id) return null
+  return (
+    glances.value[CAPTAINS.findIndex((captain) => captain.id === id)] ?? null
+  )
+}
 const galleryEl = ref<HTMLElement | null>(null)
 const cards = new Map<CaptainId, HTMLElement>()
 const failed = ref<Record<string, number>>({})
@@ -190,6 +229,18 @@ function onArtError(event: Event, id: CaptainId) {
 
 function choose(id: CaptainId) {
   if (id !== props.modelValue) emit('update:modelValue', id)
+  else if (introFor.value !== id) playIntro(id)
+}
+
+function playIntro(id: CaptainId) {
+  store.markCastIntroSeen(`captain-${id}`)
+  introFor.value = id
+  introRun.value++
+}
+
+function introduce(id: CaptainId) {
+  if (store.castIntroSeen(`captain-${id}`)) introFor.value = null
+  else playIntro(id)
 }
 
 function cycleTab() {
@@ -232,10 +283,17 @@ watch(
   () => props.modelValue,
   (id) => {
     tab.value = 'stats'
+    introduce(id)
     void nextTick(() => reveal(id, true))
   },
 )
-onMounted(() => reveal(props.modelValue, false))
+onMounted(() => {
+  reveal(props.modelValue, false)
+  introduce(props.modelValue)
+  glanceTimer = setInterval(() => {
+    if (!document.hidden) beat.value++
+  }, 1900)
+})
 
 // Swiping the carousel chooses whichever painting settles in the middle.
 let settle: ReturnType<typeof setTimeout> | null = null
@@ -259,6 +317,7 @@ function onScroll() {
 }
 onBeforeUnmount(() => {
   if (settle) clearTimeout(settle)
+  if (glanceTimer) clearInterval(glanceTimer)
 })
 </script>
 
@@ -317,6 +376,9 @@ onBeforeUnmount(() => {
   box-shadow:
     0 0 0 1px #000a,
     0 18px 50px -12px #f2a35a66;
+}
+.scg-card {
+  --cg-position: 50% 22%;
 }
 .scg-card-art {
   position: absolute;

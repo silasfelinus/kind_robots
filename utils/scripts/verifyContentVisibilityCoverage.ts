@@ -199,6 +199,10 @@ const MATURITY_CHECKS = [
  * than about convenience.
  */
 const ALLOWED: Record<string, string> = {
+  'server/api/daily-dream-studio/creations/[type]/[id]/art.get.ts':
+    'Family/admin digest art is shared inside the Studio even when private. ' +
+    'The route requires an eligible submitted output, verifies entity ownership ' +
+    'and checks maturity on the request, entity and current image.',
   'server/api/conductor/projects.get.ts':
     'Public one-way projection of Conductor data. Selects presentation fields ' +
     'only (conductorSlug, title, imagePath, cardPath) and exposes no user ' +

@@ -1,5 +1,4 @@
 import { createError } from 'h3'
-import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { assertDailyDreamLease } from './dailyDreamQueue'
 import { resolveDailyDreamWorkerContext } from './dailyDreamWorkerContext'
@@ -11,6 +10,8 @@ import {
   type DailyDreamCreatedText,
   type DailyDreamCreationPlan,
 } from './dailyDreamCreationPlan'
+
+type CreationTransaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
 
 type EntityType = 'dream' | 'character' | 'reward' | 'scenario'
 type Receipt = {
@@ -62,7 +63,7 @@ type Created = { entityType: EntityType; entityId: number }
  * legacy daily route remains unchanged. Every entity uses the member scope,
  * not the elevated worker's account. Slugs also bind request/output identity. */
 async function createCatalogOutput(
-  tx: Prisma.TransactionClient,
+  tx: CreationTransaction,
   scope: Scope,
   requestId: number,
   spec: OutputSpec,
@@ -161,7 +162,7 @@ async function createCatalogOutput(
 }
 
 type EnqueueArt = (
-  tx: Prisma.TransactionClient,
+  tx: CreationTransaction,
   input: {
     scope: Scope
     requestId: number

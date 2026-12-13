@@ -215,8 +215,8 @@ paid fallback or external agent permission is granted. Submit stays hidden.
 
 Use an existing authorized admin session and private local execution context.
 The worker claim endpoint returns only request ID and lease, not the full
-member row. Local scheduler stays on its dedicated metadata tick. Creation
-claims are intentionally unavailable until the canonical materializer lands.
+member row. Local scheduler stays on its dedicated metadata tick. Local creation
+claims remain unavailable until the local TextJob creation adapter lands. Trusted agent creation is available via the session protocol below.
 
 1. POST `/api/daily-dream-studio/queue/claim` with
    `{ "provider": "agent", "stage": "pitch", "workerId": "unique-session-id" }`.
@@ -242,3 +242,7 @@ claims are intentionally unavailable until the canonical materializer lands.
 This is the session-driven agent protocol; no cloud model API or new schedule
 is invoked by the application. Live trusted execution remains part of final
 acceptance.
+
+### Trusted agent creation session
+
+Only in a trusted authorized admin execution context, claim `{ "provider": "agent", "stage": "create", "workerId": "unique-session-id" }` using the existing queue claim route. POST the lease token to `/api/daily-dream-studio/queue/{id}/creation-plan` for a bounded data-only prompt, plan key and renewed lease. The external-model prohibition remains in force. Refresh the plan before completion; if the key changes discard the result. POST `{ leaseToken, planKey, result: { outputs: [...] } }` to `/api/daily-dream-studio/queue/{id}/complete-creation`. The server validates the current provider and exact plan, then atomically creates the catalog bundle and local ArtJobs. Repeat completion returns a receipt. Use the existing release route for an unavailable trusted context, never forward member data or fabricate results. Local creation is not yet enabled; it must use the shared TextJob scheduler rather than an ad hoc provider call. No live generation is initiated by merely deploying these routes.

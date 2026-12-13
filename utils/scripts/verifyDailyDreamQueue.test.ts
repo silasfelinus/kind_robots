@@ -978,3 +978,38 @@ assert.ok(
     'await retryDailyDreamDelivery(id, revision, auth)',
   ),
 )
+
+const agentCreate = readFileSync(
+  'server/utils/dailyDreamAgentCreation.ts',
+  'utf8',
+)
+assert.match(
+  agentCreate,
+  /readDailyDreamCreationPlan\(\s*id,\s*leaseToken,\s*'agent',?\s*\)/,
+)
+assert.ok(agentCreate.includes('allowExternalModel: false'))
+assert.ok(agentCreate.includes('enqueueDailyDreamCreationArt'))
+const createPlanRoute = readFileSync(
+  'server/api/daily-dream-studio/queue/[id]/creation-plan.post.ts',
+  'utf8',
+)
+const createCompleteRoute = readFileSync(
+  'server/api/daily-dream-studio/queue/[id]/complete-creation.post.ts',
+  'utf8',
+)
+for (const source of [createPlanRoute, createCompleteRoute]) {
+  assert.ok(source.includes('auth.isServerKey'))
+  assert.ok(source.includes('private, no-store'))
+}
+assert.ok(createCompleteRoute.includes('parseDailyDreamCreationCompletion'))
+const creationClaimRoute = readFileSync(
+  'server/api/daily-dream-studio/queue/claim.post.ts',
+  'utf8',
+)
+assert.ok(
+  creationClaimRoute.includes(
+    "input.stage === 'create' && input.provider === 'local'",
+  ),
+)
+assert.ok(writer.includes('previous.provider === expectedProvider'))
+assert.ok(writer.includes('receipt.provider === expectedProvider'))

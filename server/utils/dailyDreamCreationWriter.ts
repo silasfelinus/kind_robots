@@ -34,8 +34,10 @@ function conflict(): never {
 export async function readDailyDreamCreationPlan(
   id: number,
   leaseToken: string,
+  expectedProvider?: 'agent' | 'local',
 ) {
   const lease = await assertDailyDreamLease(prisma, id, leaseToken, 'create')
+  if (expectedProvider && lease.provider !== expectedProvider) conflict()
   const request = await prisma.dailyDreamRequest.findFirst({
     where: {
       id,
@@ -185,18 +187,24 @@ export async function materializeDailyDreamBundle(
   planKey: string,
   raw: unknown,
   enqueueArt: EnqueueArt = enqueueDailyDreamCreationArt,
+  expectedProvider?: 'agent' | 'local',
 ) {
   const previous = await prisma.dailyDreamClaim.findUnique({
     where: { leaseToken },
-    select: { requestId: true, stage: true, outcome: true },
+    select: { requestId: true, stage: true, outcome: true, provider: true },
   })
   if (
     previous?.requestId === id &&
     previous.stage === 'create' &&
+    (!expectedProvider || previous.provider === expectedProvider) &&
     previous.outcome === 'completed'
   )
     return { requestId: id, replayed: true }
-  const { plan, request } = await readDailyDreamCreationPlan(id, leaseToken)
+  const { plan, request } = await readDailyDreamCreationPlan(
+    id,
+    leaseToken,
+    expectedProvider,
+  )
   if (plan.planKey !== planKey) conflict()
   let texts
   try {
@@ -225,11 +233,17 @@ export async function materializeDailyDreamBundle(
       if (!locked.count) {
         const receipt = await tx.dailyDreamClaim.findUnique({
           where: { leaseToken },
-          select: { requestId: true, stage: true, outcome: true },
+          select: {
+            requestId: true,
+            stage: true,
+            outcome: true,
+            provider: true,
+          },
         })
         if (
           receipt?.requestId === id &&
           receipt.stage === 'create' &&
+          (!expectedProvider || receipt.provider === expectedProvider) &&
           receipt.outcome === 'completed'
         )
           return { requestId: id, replayed: true }

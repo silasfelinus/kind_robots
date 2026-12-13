@@ -674,23 +674,9 @@ INSERT INTO `GameAppearance` (`entityType`, `entityId`, `gameKey`, `role`, `game
 SELECT 'character', @cid, 'emperor-of-dust', 'follower', 'F025', 'WIRED', 'BACKFILL', (SELECT MIN(`id`) FROM `Project` WHERE `conductorSlug` = 'emperor-of-dust'), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NOT NULL
 ON DUPLICATE KEY UPDATE `status` = IF(`status` = 'PLANNED', 'WIRED', `status`), `gameEntityKey` = COALESCE(`gameEntityKey`, VALUES(`gameEntityKey`));
 
--- Young Komodo (npc, young-komodo): utils/emperorOfDust/fortress/npcs.ts NPCS
+-- Young Komodo (npc, young-komodo): utils/emperorOfDust/fortress/npcs.ts NPCS; canon row, link only
 SET @cid := NULL;
-SET @cid := COALESCE(@cid, (SELECT MIN(`id`) FROM `Character` WHERE `slug` IN ('young-komodo', 'emperor-of-dust-young-komodo')));
-SET @cid := COALESCE(@cid, (SELECT MIN(`id`) FROM `Character` WHERE `name` = 'Young Komodo' AND `isPublic` = TRUE HAVING COUNT(*) = 1));
-INSERT INTO `Character` (`name`, `slug`, `genre`, `designer`, `isPublic`, `userId`, `updatedAt`)
-SELECT 'Young Komodo', 'emperor-of-dust-young-komodo', 'emperor-of-dust', 'Emperor of Dust: Fifty Days', TRUE, (SELECT `id` FROM `User` WHERE `id` = 1), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NULL;
-SET @cid := COALESCE(@cid, (SELECT `id` FROM `Character` WHERE `slug` = 'emperor-of-dust-young-komodo'));
-UPDATE `Character` SET
-  `species` = COALESCE(NULLIF(TRIM(`species`), ''), 'Komodo dragon'),
-  `class` = COALESCE(NULLIF(TRIM(`class`), ''), 'Court character'),
-  `personality` = COALESCE(NULLIF(TRIM(`personality`), ''), 'The emperor''s advisor: friendly, attentive and always ready with the morning briefing.'),
-  `presentation` = COALESCE(NULLIF(TRIM(`presentation`), ''), 'Pronouns: he/him'),
-  `imagePath` = COALESCE(NULLIF(TRIM(`imagePath`), ''), '/emperor-of-dust/cast/npcs/young-komodo/illustrated/neutral.webp'),
-  `genre` = COALESCE(NULLIF(TRIM(`genre`), ''), 'emperor-of-dust'),
-  `designer` = COALESCE(NULLIF(TRIM(`designer`), ''), 'Emperor of Dust: Fifty Days'),
-  `slug` = COALESCE(`slug`, 'emperor-of-dust-young-komodo')
-WHERE `id` = @cid;
+SET @cid := (SELECT `id` FROM `Character` WHERE `id` = 3380 AND `slug` = 'old-komodo');
 INSERT INTO `GameAppearance` (`entityType`, `entityId`, `gameKey`, `role`, `gameEntityKey`, `status`, `source`, `projectId`, `updatedAt`)
 SELECT 'character', @cid, 'emperor-of-dust', 'npc', 'young-komodo', 'WIRED', 'BACKFILL', (SELECT MIN(`id`) FROM `Project` WHERE `conductorSlug` = 'emperor-of-dust'), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NOT NULL
 ON DUPLICATE KEY UPDATE `status` = IF(`status` = 'PLANNED', 'WIRED', `status`), `gameEntityKey` = COALESCE(`gameEntityKey`, VALUES(`gameEntityKey`));
@@ -717,24 +703,9 @@ INSERT INTO `GameAppearance` (`entityType`, `entityId`, `gameKey`, `role`, `game
 SELECT 'character', @cid, 'emperor-of-dust', 'npc', 'mara-reedbell', 'WIRED', 'BACKFILL', (SELECT MIN(`id`) FROM `Project` WHERE `conductorSlug` = 'emperor-of-dust'), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NOT NULL
 ON DUPLICATE KEY UPDATE `status` = IF(`status` = 'PLANNED', 'WIRED', `status`), `gameEntityKey` = COALESCE(`gameEntityKey`, VALUES(`gameEntityKey`));
 
--- The Abbess (npc, the-abbess): utils/emperorOfDust/fortress/npcs.ts NPCS
+-- The Abbess (npc, the-abbess): utils/emperorOfDust/fortress/npcs.ts NPCS; canon row, link only
 SET @cid := NULL;
 SET @cid := (SELECT `id` FROM `Character` WHERE `id` = 3376 AND `slug` = 'mission-abbess');
-SET @cid := COALESCE(@cid, (SELECT MIN(`id`) FROM `Character` WHERE `slug` IN ('the-abbess', 'emperor-of-dust-the-abbess')));
-INSERT INTO `Character` (`name`, `slug`, `genre`, `designer`, `isPublic`, `userId`, `updatedAt`)
-SELECT 'The Abbess', 'emperor-of-dust-the-abbess', 'emperor-of-dust', 'Emperor of Dust: Fifty Days', TRUE, (SELECT `id` FROM `User` WHERE `id` = 1), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NULL;
-SET @cid := COALESCE(@cid, (SELECT `id` FROM `Character` WHERE `slug` = 'emperor-of-dust-the-abbess'));
-UPDATE `Character` SET
-  `species` = COALESCE(NULLIF(TRIM(`species`), ''), 'Otter'),
-  `class` = COALESCE(NULLIF(TRIM(`class`), ''), 'Court character'),
-  `title` = COALESCE(NULLIF(TRIM(`title`), ''), 'The Abbey'),
-  `personality` = COALESCE(NULLIF(TRIM(`personality`), ''), 'Head of the Abbey of the Silent Bell. Warm, patient and endlessly generous with her help.'),
-  `presentation` = COALESCE(NULLIF(TRIM(`presentation`), ''), 'Pronouns: she/her'),
-  `imagePath` = COALESCE(NULLIF(TRIM(`imagePath`), ''), '/emperor-of-dust/cast/npcs/the-abbess/illustrated/neutral.webp'),
-  `genre` = COALESCE(NULLIF(TRIM(`genre`), ''), 'emperor-of-dust'),
-  `designer` = COALESCE(NULLIF(TRIM(`designer`), ''), 'Emperor of Dust: Fifty Days'),
-  `slug` = COALESCE(`slug`, 'emperor-of-dust-the-abbess')
-WHERE `id` = @cid;
 INSERT INTO `GameAppearance` (`entityType`, `entityId`, `gameKey`, `role`, `gameEntityKey`, `status`, `source`, `projectId`, `updatedAt`)
 SELECT 'character', @cid, 'emperor-of-dust', 'npc', 'the-abbess', 'WIRED', 'BACKFILL', (SELECT MIN(`id`) FROM `Project` WHERE `conductorSlug` = 'emperor-of-dust'), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NOT NULL
 ON DUPLICATE KEY UPDATE `status` = IF(`status` = 'PLANNED', 'WIRED', `status`), `gameEntityKey` = COALESCE(`gameEntityKey`, VALUES(`gameEntityKey`));

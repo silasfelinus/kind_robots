@@ -27,9 +27,14 @@ import { castSlug, type CastCharacter, type CastWave } from './index'
 const GAME_KEY = 'emperor-of-dust'
 const PREFIX = 'emperor-of-dust'
 
-/** The Abbess is Zuzu Book One canon (Conductor worlds/zuzu catalog.json). */
-const PINS: Readonly<Record<string, { id: number; slug: string }>> = {
+/**
+ * Zuzu canon rows (Conductor worlds/zuzu catalog.json), linked and never
+ * filled: The Abbess is Book One canon, and Young Komodo is Old Komodo's one
+ * Character for both ages (Silas, 2026-12-12; ZUZU_KOMODO_BACKFILL_WAVE).
+ */
+const CANON_PINS: Readonly<Record<string, { id: number; slug: string }>> = {
   'the-abbess': { id: 3376, slug: 'mission-abbess' },
+  'young-komodo': { id: 3380, slug: 'old-komodo' },
 }
 
 const COURT_PORTRAITS: Readonly<Record<string, string>> = {
@@ -121,9 +126,10 @@ function courtCharacters(): CastCharacter[] {
       name: npc.name,
       role: 'npc',
       slug: castSlug(PREFIX, npc.slug),
-      pin: PINS[npc.slug],
-      reuseSlugs: [npc.slug],
-      matchByName: !PINS[npc.slug],
+      pin: CANON_PINS[npc.slug],
+      linkOnly: Boolean(CANON_PINS[npc.slug]),
+      reuseSlugs: CANON_PINS[npc.slug] ? undefined : [npc.slug],
+      matchByName: !CANON_PINS[npc.slug],
       evidence: 'utils/emperorOfDust/fortress/npcs.ts NPCS',
       fields: {
         species: npc.species,

@@ -9,6 +9,8 @@
 // turns it into the statements a Prisma migration carries, so the rows land on
 // the same unattended path every schema change takes (scripts/deploy-unraid.sh
 // runs `prisma migrate deploy`). For each character the SQL:
+// Canon rows that another sync owns (the Zuzu reconcile) are link only:
+// matched by pinned id and slug, never created, filled or re-slugged.
 // 1. looks for an existing row: a pinned id AND slug, then any reuse slug,
 //    then the wave's namespaced slug, then a name that exactly one public
 //    row has (a private row belongs to someone and is never adopted);
@@ -53,6 +55,11 @@ export type CastCharacter = {
   reuseSlugs?: string[]
   /** Match an existing row by exact name when exactly one row has it. */
   matchByName: boolean
+  /**
+   * A canon row owned by another sync (the Zuzu reconcile): link it when the
+   * pin matches, and never create, fill or re-slug it. Needs a pin.
+   */
+  linkOnly?: boolean
   /** Hidden from other visitors, for characters the game keeps secret. */
   secret?: boolean
   evidence: string
@@ -155,11 +162,25 @@ export function validateCastWave(wave: CastWave): string[] {
     if (character.pin && !(character.pin.id > 0 && character.pin.slug)) {
       problems.push(`${label}: a pin needs a positive id and a slug`)
     }
+    if (character.linkOnly && (!character.pin || character.matchByName)) {
+      problems.push(`${label}: a link-only character matches by its pin alone`)
+    }
     if (!character.fields.backstory && !character.fields.personality) {
       problems.push(`${label}: needs a backstory or personality`)
     }
   }
   return problems
+}
+
+function linkStatement(
+  game: NonNullable<ReturnType<typeof findGame>>,
+  character: CastCharacter,
+): string {
+  return [
+    'INSERT INTO `GameAppearance` (`entityType`, `entityId`, `gameKey`, `role`, `gameEntityKey`, `status`, `source`, `projectId`, `updatedAt`)',
+    `SELECT 'character', @cid, ${sqlString(game.key)}, ${sqlString(character.role)}, ${sqlString(character.key)}, 'WIRED', 'BACKFILL', (SELECT MIN(\`id\`) FROM \`Project\` WHERE \`conductorSlug\` = ${sqlString(game.conductorSlug)}), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NOT NULL`,
+    "ON DUPLICATE KEY UPDATE `status` = IF(`status` = 'PLANNED', 'WIRED', `status`), `gameEntityKey` = COALESCE(`gameEntityKey`, VALUES(`gameEntityKey`));",
+  ].join('\n')
 }
 
 function matchStatements(character: CastCharacter): string[] {
@@ -187,6 +208,14 @@ export function buildCastCharacterSql(
 ): string {
   const game = findGame(wave.gameKey)
   if (!game) throw new Error(`unknown game ${wave.gameKey}`)
+  if (character.linkOnly && character.pin) {
+    return [
+      `-- ${character.name} (${character.role}, ${character.key}): ${character.evidence}; canon row, link only`,
+      'SET @cid := NULL;',
+      `SET @cid := (SELECT \`id\` FROM \`Character\` WHERE \`id\` = ${character.pin.id} AND \`slug\` = ${sqlString(character.pin.slug)});`,
+      linkStatement(game, character),
+    ].join('\n')
+  }
   const values = castFieldValues(character)
   const honorific = values.find(([field]) => field === 'honorific')
   const insertColumns = [
@@ -229,9 +258,7 @@ export function buildCastCharacterSql(
     'UPDATE `Character` SET',
     fills.join(',\n'),
     'WHERE `id` = @cid;',
-    'INSERT INTO `GameAppearance` (`entityType`, `entityId`, `gameKey`, `role`, `gameEntityKey`, `status`, `source`, `projectId`, `updatedAt`)',
-    `SELECT 'character', @cid, ${sqlString(game.key)}, ${sqlString(character.role)}, ${sqlString(character.key)}, 'WIRED', 'BACKFILL', (SELECT MIN(\`id\`) FROM \`Project\` WHERE \`conductorSlug\` = ${sqlString(game.conductorSlug)}), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NOT NULL`,
-    "ON DUPLICATE KEY UPDATE `status` = IF(`status` = 'PLANNED', 'WIRED', `status`), `gameEntityKey` = COALESCE(`gameEntityKey`, VALUES(`gameEntityKey`));",
+    linkStatement(game, character),
   ].join('\n')
 }
 
@@ -257,6 +284,7 @@ export type CastPlanSummary = {
   total: number
   byRole: Record<string, number>
   pinned: number
+  linkOnly: number
   withReuseSlugs: number
   secret: number
   withArt: number
@@ -273,6 +301,7 @@ export function summarizeCastWave(wave: CastWave): CastPlanSummary {
     total: wave.characters.length,
     byRole,
     pinned: wave.characters.filter((c) => c.pin).length,
+    linkOnly: wave.characters.filter((c) => c.linkOnly).length,
     withReuseSlugs: wave.characters.filter((c) => c.reuseSlugs?.length).length,
     secret: wave.characters.filter((c) => c.secret).length,
     withArt: wave.characters.filter((c) => c.fields.imagePath).length,

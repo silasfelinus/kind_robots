@@ -148,11 +148,16 @@ assert.deepEqual(
   { id: 3376, slug: 'mission-abbess' },
   'the canon Abbess is reused, never duplicated',
 )
-assert.ok(!abbess?.matchByName)
-assert.ok(
-  emperor.characters.find((c) => c.key === 'young-komodo')?.matchByName,
-  'Young Komodo reuses the existing entry by name',
+assert.ok(abbess?.linkOnly && !abbess.matchByName)
+const youngKomodo = emperor.characters.find((c) => c.key === 'young-komodo')
+assert.deepEqual(
+  youngKomodo?.pin,
+  { id: 3380, slug: 'old-komodo' },
+  "Young Komodo is Old Komodo's one Character for both ages",
 )
+assert.ok(youngKomodo?.linkOnly && !youngKomodo.matchByName)
+const canonSql = buildCastCharacterSql(emperor, youngKomodo!)
+assert.ok(!/INSERT INTO `Character`|UPDATE `Character`/.test(canonSql))
 assert.ok(
   emperor.characters.every((c) => !/^an? /i.test(c.name)),
   'anonymous petitioners stay out',

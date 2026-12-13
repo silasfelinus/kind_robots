@@ -565,6 +565,14 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
       // Keep the last verified artwork and permit a manual retry.
     }
   }
+  const seenCastIntros = ref<string[]>([])
+  function castIntroSeen(subject: string) {
+    return seenCastIntros.value.includes(subject)
+  }
+  function markCastIntroSeen(subject: string) {
+    if (!castIntroSeen(subject))
+      seenCastIntros.value = [...seenCastIntros.value, subject]
+  }
   const onboardingArt = ref<Record<string, string>>({})
   const onboardingArtLoaded = ref(false)
   const onboardingArtVerified = ref(false)
@@ -1275,6 +1283,9 @@ export const useGameOfCaptainsStore = defineStore('gameOfCaptains', () => {
     applyVoyageBackup,
     redshirtArtwork,
     loadRedshirtArtwork,
+    seenCastIntros,
+    castIntroSeen,
+    markCastIntroSeen,
     onboardingArt,
     onboardingArtLoaded,
     loadOnboardingArt,

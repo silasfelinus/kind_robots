@@ -292,6 +292,11 @@ jobs:
       - name: Zuzu legacy-resource reconciliation contract
         run: npm run test:zuzu-reconcile
 
+      # Play game registry, GameAppearance table and the backfill waves that
+      # compile to migration SQL stay in step.
+      - name: Game appearance contract
+        run: npm run test:game-appearances
+
       # The same sweep, silent for 25 minutes: every network round trip ran
       # before the first line printed, so "working" and "wedged" looked alike.
       - name: LoRA backfill progress-output contract

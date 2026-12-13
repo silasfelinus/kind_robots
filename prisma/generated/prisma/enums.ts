@@ -79,6 +79,24 @@ export const FacetTaxonomy = {
 export type FacetTaxonomy = (typeof FacetTaxonomy)[keyof typeof FacetTaxonomy]
 
 
+export const GameAppearanceStatus = {
+  PLANNED: 'PLANNED',
+  WIRED: 'WIRED',
+  CANON: 'CANON'
+} as const
+
+export type GameAppearanceStatus = (typeof GameAppearanceStatus)[keyof typeof GameAppearanceStatus]
+
+
+export const GameAppearanceSource = {
+  BACKFILL: 'BACKFILL',
+  CARD: 'CARD',
+  DAILY_DREAM: 'DAILY_DREAM'
+} as const
+
+export type GameAppearanceSource = (typeof GameAppearanceSource)[keyof typeof GameAppearanceSource]
+
+
 export const ModelBuildStatus = {
   DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE',

@@ -6,8 +6,8 @@ import { ZUZU_PROJECTS, isZuzuProjectSlug } from '../zuzuWorld'
 const read = (relative: string): string =>
   readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8')
 
-assert.equal(ZUZU_PROJECTS.length, 8)
-assert.equal(new Set(ZUZU_PROJECTS.map((entry) => entry.slug)).size, 8)
+assert.equal(ZUZU_PROJECTS.length, 12)
+assert.equal(new Set(ZUZU_PROJECTS.map((entry) => entry.slug)).size, 12)
 for (const slug of [
   'comic-creator',
   'music-video',
@@ -17,6 +17,10 @@ for (const slug of [
   'zuzu-shifting-lands',
   'zuzu-showdown',
   'kr-arcade',
+  'zuzu-pinball',
+  'emperor-of-dust',
+  'comet-city-academy',
+  'superfamous',
 ]) {
   assert.equal(isZuzuProjectSlug(slug), true)
 }

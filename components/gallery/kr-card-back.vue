@@ -252,6 +252,8 @@
           <slot name="details" />
         </div>
 
+        <kr-appears-in :entity-type="entityType" :entity-id="sourceId" />
+
         <!--
           Reviews used to sit here unconditionally, on the reasoning that
           "reacting to a thing is a response to having read about it, so it
@@ -428,6 +430,10 @@ const artFrames = computed<ArtFrame[]>(() => {
   }
   return frames
 })
+
+const sourceId = computed(() =>
+  Number((props.source as { id?: unknown } | null | undefined)?.id),
+)
 
 const activeArtSrc = computed(
   () => artFrames.value[activeFrameIndex.value]?.src || resolvedArtSrc.value,

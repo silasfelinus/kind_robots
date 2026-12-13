@@ -193,6 +193,14 @@ check(
   'app.vue does not set data-kr-backdrop, so the surface tokens never flip and ' +
     'panels stay opaque over the art.',
 )
+check(
+  /<kr-page-backdrop v-bind="pageBackdrop"/.test(app) &&
+    /shellMounted\.value\s*\?/.test(app) &&
+    /onMounted\(async \(\) => \{\s*shellMounted\.value = true/.test(app),
+  'app.vue must bind kr-page-backdrop through the mount-gated pageBackdrop. ' +
+    'The root renders before pages/[...slug].vue fills pageStore during SSR, ' +
+    'so binding the store directly is a hydration mismatch on every route.',
+)
 
 /**
  * Source with comments removed.

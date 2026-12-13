@@ -310,10 +310,9 @@ useSeoMeta({
  * never fires there. The store stayed empty through SSR, so anything driven by
  * it rendered nothing until hydration.
  *
- * The page backdrop made that visible: app.vue emits no backdrop element at all
- * when the store reports no art, so every page load painted a backdrop-less
- * first frame and then popped the art in. Title and description came from the
- * same store and had the same gap.
+ * Title and description come from this store. The page backdrop does not use
+ * it during SSR: app.vue renders before this setup runs, so it holds the art
+ * until mount to keep hydration consistent (global-ui/t-027).
  *
  * Workspace card catalogs are preloaded before this setup-scope synchronization.
  * That keeps the card hand synchronous for SSR while allowing each deck to stay

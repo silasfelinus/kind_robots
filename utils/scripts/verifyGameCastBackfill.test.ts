@@ -167,6 +167,52 @@ assert.ok(
   'secret followers hidden',
 )
 
+const comet = CAST_WAVES.find((wave) => wave.key === 'comet-city')!
+const cometRoles = (key: string) =>
+  comet.characters.filter((character) => character.role === key).length
+assert.equal(cometRoles('student'), 47, 'every identity but Zuzu')
+assert.ok(
+  !comet.characters.some((c) => c.key === 'alien-discipline'),
+  'Zuzu stays with his canon row',
+)
+assert.ok(
+  comet.characters
+    .filter((c) => c.role === 'student')
+    .every((c) =>
+      c.alsoIn?.some((e) => e.gameKey === 'superfamous' && e.role === 'hero'),
+    ),
+  'each identity is also a Superfamous hero',
+)
+assert.equal(cometRoles('henchman'), 52, '48 henchman captains and 4 leaders')
+const tess = comet.characters.find((c) => c.key === 'guest-tess-helio')
+assert.deepEqual(tess?.linkVia, {
+  gameKey: 'game-of-captains',
+  gameEntityKey: 'tess',
+})
+const tessSql = buildCastCharacterSql(comet, tess!)
+assert.ok(!/INSERT INTO `Character`|UPDATE `Character`/.test(tessSql))
+assert.match(tessSql, /FROM `GameAppearance` WHERE `entityType` = 'character'/)
+const dezSql = buildCastCharacterSql(comet, comet.characters[0]!)
+assert.match(dezSql, /'superfamous', 'hero', 'accident-fire'/)
+
+const ecotone = CAST_WAVES.find((wave) => wave.key === 'ecotone')!
+assert.equal(ecotone.characters.filter((c) => c.role === 'companion').length, 4)
+
+const slimeCity = CAST_WAVES.find((wave) => wave.key === 'slime-city')!
+assert.equal(
+  slimeCity.characters.filter((c) => c.role === 'crew-boss').length,
+  6,
+  'one boss per crew',
+)
+assert.ok(
+  !slimeCity.characters.some((c) => c.key === 'm1-merc-zuzu-koala-assassin'),
+  'Zuzu stays with his canon row',
+)
+assert.ok(
+  slimeCity.characters.every((c) => !c.fields.imagePath && c.fields.artPrompt),
+  'Slime City art waits for the repaint; the dossier look is the prompt',
+)
+
 // The generated SQL fills only empty fields and never adopts a private row.
 const sample = buildCastCharacterSql(spaceCouch, spaceCouch.characters[0]!)
 assert.match(sample, /COALESCE\(NULLIF\(TRIM\(`backstory`\), ''\)/)

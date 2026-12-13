@@ -60,6 +60,14 @@ export type CastCharacter = {
    * pin matches, and never create, fill or re-slug it. Needs a pin.
    */
   linkOnly?: boolean
+  /**
+   * For a link-only character with no pin: the row another game's backfill
+   * already linked under this key (a Space Couch navigator visiting Comet
+   * City), however that row was matched there.
+   */
+  linkVia?: { gameKey: string; gameEntityKey: string }
+  /** Further games the same row appears in, each linked like the first. */
+  alsoIn?: Array<{ gameKey: string; role: string; key?: string }>
   /** Hidden from other visitors, for characters the game keeps secret. */
   secret?: boolean
   evidence: string
@@ -162,8 +170,28 @@ export function validateCastWave(wave: CastWave): string[] {
     if (character.pin && !(character.pin.id > 0 && character.pin.slug)) {
       problems.push(`${label}: a pin needs a positive id and a slug`)
     }
-    if (character.linkOnly && (!character.pin || character.matchByName)) {
-      problems.push(`${label}: a link-only character matches by its pin alone`)
+    if (
+      character.linkOnly &&
+      ((!character.pin && !character.linkVia) || character.matchByName)
+    ) {
+      problems.push(
+        `${label}: a link-only character matches by its pin or another game's link alone`,
+      )
+    }
+    if (character.linkVia && !character.linkOnly) {
+      problems.push(`${label}: linkVia is for link-only characters`)
+    }
+    if (character.linkVia && !findGame(character.linkVia.gameKey)) {
+      problems.push(`${label}: unknown game ${character.linkVia.gameKey}`)
+    }
+    for (const extra of character.alsoIn ?? []) {
+      const other = findGame(extra.gameKey)
+      if (!other) problems.push(`${label}: unknown game ${extra.gameKey}`)
+      else if (other.key === game.key) {
+        problems.push(`${label}: ${other.key} is already the wave's game`)
+      } else if (!isGameRole(other.key, extra.role)) {
+        problems.push(`${label}: ${other.key} has no role ${extra.role}`)
+      }
     }
     if (!character.fields.backstory && !character.fields.personality) {
       problems.push(`${label}: needs a backstory or personality`)
@@ -172,15 +200,27 @@ export function validateCastWave(wave: CastWave): string[] {
   return problems
 }
 
-function linkStatement(
-  game: NonNullable<ReturnType<typeof findGame>>,
-  character: CastCharacter,
-): string {
+type Game = NonNullable<ReturnType<typeof findGame>>
+
+function linkStatement(game: Game, role: string, key: string): string {
   return [
     'INSERT INTO `GameAppearance` (`entityType`, `entityId`, `gameKey`, `role`, `gameEntityKey`, `status`, `source`, `projectId`, `updatedAt`)',
-    `SELECT 'character', @cid, ${sqlString(game.key)}, ${sqlString(character.role)}, ${sqlString(character.key)}, 'WIRED', 'BACKFILL', (SELECT MIN(\`id\`) FROM \`Project\` WHERE \`conductorSlug\` = ${sqlString(game.conductorSlug)}), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NOT NULL`,
+    `SELECT 'character', @cid, ${sqlString(game.key)}, ${sqlString(role)}, ${sqlString(key)}, 'WIRED', 'BACKFILL', (SELECT MIN(\`id\`) FROM \`Project\` WHERE \`conductorSlug\` = ${sqlString(game.conductorSlug)}), CURRENT_TIMESTAMP(3) FROM DUAL WHERE @cid IS NOT NULL`,
     "ON DUPLICATE KEY UPDATE `status` = IF(`status` = 'PLANNED', 'WIRED', `status`), `gameEntityKey` = COALESCE(`gameEntityKey`, VALUES(`gameEntityKey`));",
   ].join('\n')
+}
+
+function linkStatements(game: Game, character: CastCharacter): string[] {
+  return [
+    linkStatement(game, character.role, character.key),
+    ...(character.alsoIn ?? []).map((extra) =>
+      linkStatement(
+        findGame(extra.gameKey)!,
+        extra.role,
+        extra.key ?? character.key,
+      ),
+    ),
+  ]
 }
 
 function matchStatements(character: CastCharacter): string[] {
@@ -213,7 +253,15 @@ export function buildCastCharacterSql(
       `-- ${character.name} (${character.role}, ${character.key}): ${character.evidence}; canon row, link only`,
       'SET @cid := NULL;',
       `SET @cid := (SELECT \`id\` FROM \`Character\` WHERE \`id\` = ${character.pin.id} AND \`slug\` = ${sqlString(character.pin.slug)});`,
-      linkStatement(game, character),
+      ...linkStatements(game, character),
+    ].join('\n')
+  }
+  if (character.linkOnly && character.linkVia) {
+    return [
+      `-- ${character.name} (${character.role}, ${character.key}): ${character.evidence}; link only, the row ${character.linkVia.gameKey} links as ${character.linkVia.gameEntityKey}`,
+      'SET @cid := NULL;',
+      `SET @cid := (SELECT MIN(\`entityId\`) FROM \`GameAppearance\` WHERE \`entityType\` = 'character' AND \`gameKey\` = ${sqlString(character.linkVia.gameKey)} AND \`gameEntityKey\` = ${sqlString(character.linkVia.gameEntityKey)});`,
+      ...linkStatements(game, character),
     ].join('\n')
   }
   const values = castFieldValues(character)
@@ -258,7 +306,7 @@ export function buildCastCharacterSql(
     'UPDATE `Character` SET',
     fills.join(',\n'),
     'WHERE `id` = @cid;',
-    linkStatement(game, character),
+    ...linkStatements(game, character),
   ].join('\n')
 }
 
@@ -288,6 +336,7 @@ export type CastPlanSummary = {
   withReuseSlugs: number
   secret: number
   withArt: number
+  linkedElsewhere: number
 }
 
 export function summarizeCastWave(wave: CastWave): CastPlanSummary {
@@ -305,5 +354,6 @@ export function summarizeCastWave(wave: CastWave): CastPlanSummary {
     withReuseSlugs: wave.characters.filter((c) => c.reuseSlugs?.length).length,
     secret: wave.characters.filter((c) => c.secret).length,
     withArt: wave.characters.filter((c) => c.fields.imagePath).length,
+    linkedElsewhere: wave.characters.filter((c) => c.alsoIn?.length).length,
   }
 }

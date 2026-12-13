@@ -193,6 +193,7 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
       ['henchman', 'Henchman'],
       ['faculty', 'Faculty'],
       ['guest', 'Guest'],
+      ['npc', 'Supporting cast'],
     ),
   },
   {
@@ -356,6 +357,7 @@ export const GAME_REGISTRY: readonly GameRegistryEntry[] = [
       ['crew-boss', 'Crew boss'],
       ['card', 'Creature card'],
       ['mercenary', 'Mercenary card'],
+      ['story', 'Story character'],
     ),
   },
   {
@@ -457,7 +459,12 @@ export const GAME_CAST_SOURCES: Readonly<Record<string, readonly string[]>> = {
     'utils/emperorOfDust/fortress/npcs.ts',
     'utils/emperorOfDust/fortress/castArt.ts',
   ],
-  'comet-city-academy': ['utils/cometAcademy/identityArcs.json'],
+  'comet-city-academy': [
+    'utils/cometAcademy/identityArcs.json',
+    'utils/cometAcademy/villainHenchmen.json',
+    'utils/cometAcademy/octoberCast.ts',
+    'utils/cometAcademy/guestIdentities.ts',
+  ],
   superfamous: ['utils/cometAcademy/identityArcs.json', 'utils/superfamous/'],
   'game-of-captains': [
     'utils/gameOfCaptains/rules.ts',
@@ -473,7 +480,7 @@ export const GAME_CAST_SOURCES: Readonly<Record<string, readonly string[]>> = {
   'crystal-street': ['utils/crystalStreet/'],
   monstrique: ['utils/monstrique/', 'utils/monstressConvention/'],
   'ruler-hooked': ['utils/rulerHooked/content.ts'],
-  'slime-city': ['utils/slimeCity/'],
+  'slime-city': ['utils/slimeCity/', 'utils/slimeCity/dossiers/'],
   aquarium: ['utils/cthulhuquariumCanon.generated.ts', 'pages/play/aquarium/'],
   'hopeful-hues': ['pages/play/hopeful-hues.vue'],
   'bespoke-abode': ['utils/bespokeAbode/'],

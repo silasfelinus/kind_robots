@@ -8838,7 +8838,9 @@ export const CALLIOPE_KEEP: StageDef = {
         if (row === 18 && col >= 98 && col <= 106) return '='
         if (row === 17 && col === 103) return 'o'
         return '.'
-      }).join('') + calliopeBellowsRow(row) + calliopeOffbeatRow(row),
+      }).join('') +
+      calliopeBellowsRow(row) +
+      calliopeOffbeatRow(row),
   ),
 }
 

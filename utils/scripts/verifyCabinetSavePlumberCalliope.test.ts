@@ -161,7 +161,8 @@ const offbeat = new PlumberRun(
       rows: def.rows.map((line, row) => {
         const clean = line.replace('@', '.')
         return row === secret.floor - 1
-          ? clean.slice(0, secret.entry - 2) + '@' +
+          ? clean.slice(0, secret.entry - 2) +
+              '@' +
               clean.slice(secret.entry - 1)
           : clean
       }),

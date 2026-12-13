@@ -3387,11 +3387,11 @@ export class PlumberRun implements ArcadeGameInstance {
               ? 'The Calliope'
               : foreman
                 ? 'Foreman Flange'
-              : pulpJaw
-                ? 'Old Pulpjaw'
-                : bosun
-                  ? 'Bosun Brine'
-                  : PLUMBER_WORLDS[world - 1]!.boss.name,
+                : pulpJaw
+                  ? 'Old Pulpjaw'
+                  : bosun
+                    ? 'Bosun Brine'
+                    : PLUMBER_WORLDS[world - 1]!.boss.name,
             taunts: calliope
               ? {
                   enter: 'Watch my pipes! Stomp a key to play my notes back.',
@@ -3400,27 +3400,27 @@ export class PlumberRun implements ArcadeGameInstance {
                 }
               : foreman
                 ? {
-                  enter: 'Stun a roller with your wrench, then send it back!',
-                  hit: [
-                    'My axle! You are not on the crew list!',
-                    'Time for the big wheel!',
-                  ],
-                  defeat: 'All right, all right! The dam is yours.',
-                }
-              : pulpJaw
-                ? {
-                    enter: 'Watch the dripping press! Strike when it lifts.',
-                    hit: ['My finest pulp!', 'No more free samples!'],
-                    defeat: 'The press is yours.',
+                    enter: 'Stun a roller with your wrench, then send it back!',
+                    hit: [
+                      'My axle! You are not on the crew list!',
+                      'Time for the big wheel!',
+                    ],
+                    defeat: 'All right, all right! The dam is yours.',
                   }
-                : bosun
+                : pulpJaw
                   ? {
-                      enter:
-                        'Two clacks, then I plug the drain! Throw a crate!',
-                      hit: ['Out of my drain!', 'Salt in the wound!'],
-                      defeat: 'Belay that! The bulwark is yours.',
+                      enter: 'Watch the dripping press! Strike when it lifts.',
+                      hit: ['My finest pulp!', 'No more free samples!'],
+                      defeat: 'The press is yours.',
                     }
-                  : PLUMBER_WORLDS[world - 1]!.boss.taunts,
+                  : bosun
+                    ? {
+                        enter:
+                          'Two clacks, then I plug the drain! Throw a crate!',
+                        hit: ['Out of my drain!', 'Salt in the wound!'],
+                        defeat: 'Belay that! The bulwark is yours.',
+                      }
+                    : PLUMBER_WORLDS[world - 1]!.boss.taunts,
             x: cx,
             y: bottom,
             vy: 0,

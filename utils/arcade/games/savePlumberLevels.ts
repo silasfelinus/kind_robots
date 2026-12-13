@@ -8765,6 +8765,45 @@ export const RIGGING_TIERS = [
   { from: 80, to: 99, floor: 9, spring: 94, light: 88 },
 ]
 export const RIGGING_HIGH_WIRE = { from: 86, to: 90, row: 6, gear: 88 }
+export const RIGGING_POLE = {
+  start: 100,
+  width: 13,
+  top: 8,
+  floor: 28,
+  entry: 46,
+  exit: 106,
+} as const
+
+function riggingPoleRow(row: number): string {
+  const pole = RIGGING_POLE
+  return Array.from({ length: pole.width }, (_, offset) => {
+    const col = pole.start + offset
+    if (row < pole.top) return '.'
+    if (
+      row === pole.top ||
+      row > pole.floor ||
+      offset === 0 ||
+      offset === pole.width - 1
+    )
+      return 'B'
+    if (row === pole.floor) return col === pole.exit ? 'E' : '#'
+    if (
+      (row === 24 || row === 16) &&
+      ((offset >= 1 && offset <= 4) || (offset >= 8 && offset <= 11))
+    )
+      return '='
+    if ((row === 20 || row === 12) && offset >= 4 && offset <= 8)
+      return '='
+    if (
+      (row === 23 || row === 15 || row === 27) &&
+      (offset === 3 || offset === 9)
+    )
+      return 'o'
+    if ((row === 19 || row === 11) && offset === 6) return 'o'
+    return '.'
+  }).join('')
+}
+
 export const BIG_TOP_RIGGING: StageDef = {
   code: '4-rigging',
   name: 'Big Top Rigging',
@@ -8781,6 +8820,7 @@ export const BIG_TOP_RIGGING: StageDef = {
       const tier = RIGGING_TIERS.find(
         (tier) => col >= tier.from && col <= tier.to,
       )!
+      if (row === tier.floor && col === RIGGING_POLE.entry) return 'D'
       if (row >= tier.floor) return '#'
       const wire = RIGGING_HIGH_WIRE
       if (row === wire.row - 1 && col === wire.gear) return '*'
@@ -8795,7 +8835,7 @@ export const BIG_TOP_RIGGING: StageDef = {
       }
       if (row === tier.floor - 2 && col % 7 === 0) return 'o'
       return '.'
-    }).join(''),
+    }).join('') + riggingPoleRow(row),
   ),
 }
 

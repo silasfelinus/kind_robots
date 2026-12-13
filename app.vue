@@ -35,11 +35,7 @@
       First child, and unpositioned in the stack, so every later sibling — the
       header, the content, the overlays — paints above it.
     -->
-    <kr-page-backdrop
-      :mobile="pageStore.backgroundMobile"
-      :tablet="pageStore.backgroundTablet"
-      :desktop="pageStore.backgroundDesktop"
-    />
+    <kr-page-backdrop v-bind="pageBackdrop" />
     <div
       v-if="showLoader"
       class="pointer-events-none fixed inset-0 z-48 bg-black"
@@ -263,11 +259,28 @@ const pageStore = usePageStore()
  * child, because the attribute it drives belongs on <main> — the cards that
  * inherit the surface tokens are siblings of the backdrop, not its children.
  */
+/*
+ * Gated on mount (global-ui/t-027). During SSR this root renders before
+ * pages/[...slug].vue fills pageStore, so the server always emitted no
+ * backdrop, while hydration read the serialized store and expected one: a
+ * node mismatch on every content route. Holding the art until mount keeps
+ * server and client identical; the startup cover hides that first frame.
+ */
+const shellMounted = ref(false)
+const pageBackdrop = computed(() =>
+  shellMounted.value
+    ? {
+        mobile: pageStore.backgroundMobile,
+        tablet: pageStore.backgroundTablet,
+        desktop: pageStore.backgroundDesktop,
+      }
+    : { mobile: '', tablet: '', desktop: '' },
+)
 const hasPageBackdrop = computed(() =>
   Boolean(
-    pageStore.backgroundMobile ||
-    pageStore.backgroundTablet ||
-    pageStore.backgroundDesktop,
+    pageBackdrop.value.mobile ||
+    pageBackdrop.value.tablet ||
+    pageBackdrop.value.desktop,
   ),
 )
 const navStore = useNavStore()
@@ -588,6 +601,7 @@ useHead(
 )
 
 onMounted(async () => {
+  shellMounted.value = true
   installStore.hydrate()
   stopLayoutViewport = watchLayoutViewportHeight(window)
   pageStore.initialize()

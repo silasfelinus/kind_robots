@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  studioDeliveryScopeMatches,
+  studioDeliveryReceiptMatches,
+  studioDeliveryStatus,
+} from '../dailyDreamDelivery'
+import {
   buildDailyDreamCreationArt,
   creationArtContextDigest,
   isDreamCreationArtKey,
@@ -888,3 +893,88 @@ const claimArtSource = readFileSync(
 assert.ok(claimArtSource.includes('await revalidateDailyDreamCreationArt('))
 const enqueueArtSource = readFileSync('server/api/art/enqueue.post.ts', 'utf8')
 assert.ok(enqueueArtSource.includes('isDreamCreationArtKey(requestKey)'))
+
+assert.equal(studioDeliveryStatus(['RENDERING', 'FAILED']), 'RENDERING')
+assert.equal(studioDeliveryStatus(['DELIVERED', 'FAILED']), 'FAILED')
+assert.equal(studioDeliveryStatus(['DELIVERED', 'DELIVERED']), 'DELIVERED')
+assert.equal(studioDeliveryStatus([]), 'RENDERING')
+assert.ok(
+  studioDeliveryScopeMatches(vibeScope, { ...vibeScope, isActive: true }),
+)
+assert.ok(
+  !studioDeliveryScopeMatches(vibeScope, {
+    ...vibeScope,
+    isActive: true,
+    isPublic: true,
+  }),
+)
+assert.ok(
+  !studioDeliveryScopeMatches(vibeScope, {
+    ...vibeScope,
+    isActive: true,
+    userId: 8,
+  }),
+)
+const deliveryRequest = { ...vibeScope, id: 71 }
+const deliveryOutput = {
+  id: 1,
+  outputKey: artInput.spec.key,
+  entityType: 'dream',
+  entityId: 123,
+}
+const digest = creationArtContextDigest(vibeScope, artInput.spec)
+assert.ok(
+  studioDeliveryReceiptMatches(
+    createdArt,
+    deliveryRequest,
+    deliveryOutput,
+    createdArt.attemptFingerprint,
+    digest,
+  ),
+)
+assert.ok(
+  !studioDeliveryReceiptMatches(
+    createdArt,
+    deliveryRequest,
+    { ...deliveryOutput, entityId: 124 },
+    createdArt.attemptFingerprint,
+    digest,
+  ),
+)
+assert.ok(
+  !studioDeliveryReceiptMatches(
+    createdArt,
+    deliveryRequest,
+    deliveryOutput,
+    'wrong',
+    digest,
+  ),
+)
+assert.ok(
+  !studioDeliveryReceiptMatches(
+    createdArt,
+    deliveryRequest,
+    deliveryOutput,
+    createdArt.attemptFingerprint,
+    'changed',
+  ),
+)
+const deliverySource = readFileSync(
+  'server/utils/dailyDreamDelivery.ts',
+  'utf8',
+)
+assert.ok(deliverySource.includes('FOR UPDATE'))
+assert.ok(deliverySource.includes('await applyEntityArtImage(tx,'))
+assert.ok(deliverySource.includes('entity.slug === expectedSlug'))
+assert.match(deliverySource, /status: 'PENDING',\s*attempts: 0/)
+assert.ok(!deliverySource.includes('tx.artJob.create'))
+assert.ok(
+  readFileSync('server/api/art/queue/[id]/complete.post.ts', 'utf8').includes(
+    'await notifyDailyDreamDelivery(updated)',
+  ),
+)
+assert.ok(
+  readFileSync('server/utils/dailyDreamRequestState.ts', 'utf8').includes(
+    'await retryDailyDreamDelivery(id, revision, auth)',
+  ),
+)

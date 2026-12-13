@@ -179,8 +179,12 @@ assert.ok(referenceRoute.includes('requireDailyDreamMember(event)'))
 assert.ok(referenceRoute.includes('private, no-store'))
 assert.ok(referenceRoute.includes('viewerShowsMature(auth.user)'))
 assert.ok(references.includes('await dailyDreamReferenceWhere(kind, scope)'))
-assert.ok(references.includes('image?.isPublic === true'))
-assert.ok(references.includes('image.isMature === false'))
+// Art shows when public and non-mature, or the viewer's own (mature only
+// with the viewer's adult preference).
+assert.ok(references.includes('export function dailyDreamReferenceImageUrl('))
+assert.ok(references.includes('image.isPublic'))
+assert.ok(references.includes('image.isMature'))
+assert.ok(references.includes('scope.isMature'))
 const referencePicker = readFileSync(
   'components/dreams/daily-dream-reference-picker.vue',
   'utf8',
@@ -257,8 +261,23 @@ assert.deepEqual(dailyDreamSharedCard(sharedRow, false), {
   status: 'QUEUED',
   isMature: false,
   submittedAt: '2026-12-12T07:00:00.000Z',
-  outputs: [{ kind: 'Character', status: 'PENDING' }],
+  by: null,
+  direction: 'private direction',
+  outputs: [
+    {
+      kind: 'Character',
+      status: 'PENDING',
+      pitches: [],
+      chosenPitchId: null,
+      creation: null,
+    },
+  ],
 })
+assert.ok(
+  !JSON.stringify(dailyDreamSharedCard(sharedRow, false)).includes(
+    'private lease',
+  ),
+)
 assert.equal(
   dailyDreamSharedCard({ ...sharedRow, isPublic: false }, true),
   null,

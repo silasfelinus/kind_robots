@@ -20,12 +20,24 @@ export const DAILY_DREAM_SHARED_STATUSES = [
 
 type SharedStatus = (typeof DAILY_DREAM_SHARED_STATUSES)[number]
 
+export type DailyDreamSharedPitch = { id: number; title: string; body: string }
+
+export type DailyDreamSharedOutput = {
+  kind: DailyDreamOutputKind
+  status: DailyDreamOutputStatus
+  pitches: DailyDreamSharedPitch[]
+  chosenPitchId: number | null
+  creation: { entityType: string; entityId: number } | null
+}
+
 export type DailyDreamSharedCard = {
   id: number
   status: SharedStatus
   isMature: boolean
   submittedAt: string
-  outputs: { kind: DailyDreamOutputKind; status: DailyDreamOutputStatus }[]
+  by: string | null
+  direction: string
+  outputs: DailyDreamSharedOutput[]
 }
 
 export type DailyDreamSharedPage = {
@@ -51,12 +63,28 @@ type SharedSource = {
   isPublic: boolean
   isMature: boolean
   submittedAt: Date | null
-  Outputs: readonly { kind: string; status: string }[]
+  input?: unknown
+  User?: { username: string | null } | null
+  Outputs: readonly {
+    kind: string
+    status: string
+    pitchRound?: number
+    selectedPitchId?: number | null
+    entityType?: string | null
+    entityId?: number | null
+    Pitches?: readonly {
+      id: number
+      round: number
+      title: string
+      body: string
+    }[]
+  }[]
 }
 
 /** Explicit summary projection: never spread database rows or output rows.
- * Directions, private references, pitches, comments and leases are not
- * shared, even if a request has public visibility. */
+ * A submitted public request shares its direction and current-round pitches
+ * so Family members can react (Silas, 2026-12-13). References, the owner's
+ * selection comments and leases stay private. */
 export function dailyDreamSharedCard(
   row: SharedSource,
   showMature: boolean,
@@ -76,7 +104,30 @@ export function dailyDreamSharedCard(
   for (const output of row.Outputs) {
     const kind = DAILY_DREAM_OUTPUT_KINDS.find((value) => value === output.kind)
     if (kind && isDailyDreamOutputStatus(output.status)) {
-      outputs.push({ kind, status: output.status })
+      const round = output.pitchRound ?? 0
+      const pitches = (output.Pitches ?? [])
+        .filter((pitch) => round > 0 && pitch.round === round)
+        .map((pitch) => ({
+          id: pitch.id,
+          title: pitch.title.slice(0, 160),
+          body: pitch.body.slice(0, 1200),
+        }))
+      outputs.push({
+        kind,
+        status: output.status,
+        pitches,
+        chosenPitchId: pitches.some(
+          (pitch) => pitch.id === output.selectedPitchId,
+        )
+          ? (output.selectedPitchId ?? null)
+          : null,
+        creation:
+          output.entityType &&
+          output.entityId &&
+          ['RENDERING', 'DELIVERED'].includes(output.status)
+            ? { entityType: output.entityType, entityId: output.entityId }
+            : null,
+      })
     }
   }
   return {
@@ -84,6 +135,16 @@ export function dailyDreamSharedCard(
     status,
     isMature: row.isMature,
     submittedAt: row.submittedAt.toISOString(),
+    by: row.User?.username ?? null,
+    direction: sharedDirection(row.input),
     outputs,
   }
+}
+
+function sharedDirection(input: unknown): string {
+  const value =
+    input && typeof input === 'object' && 'sharedDirection' in input
+      ? (input as { sharedDirection: unknown }).sharedDirection
+      : ''
+  return typeof value === 'string' ? value.trim().slice(0, 400) : ''
 }

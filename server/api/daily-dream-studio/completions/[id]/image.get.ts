@@ -16,7 +16,10 @@ import { userHasRole, userIsAdmin } from '~/server/utils/authUser'
 import { viewerShowsMature } from '~/server/utils/contentAccess'
 import { readDreamCardBytes } from '~/server/utils/dreamStudioCardBytes'
 import { getImageStorageRoot } from '~/server/utils/imageStorageRoot'
-import { readScopedCatalogCompletions } from '~/server/utils/dailyDreamCompletionFeed'
+import {
+  dailyDreamFamilyCompletionScope,
+  readScopedCatalogCompletions,
+} from '~/server/utils/dailyDreamCompletionFeed'
 import { studioCompletionDayRange } from '~/utils/dailyDreamCompletionFeed'
 import { errorHandler } from '~/server/utils/error'
 
@@ -68,17 +71,21 @@ export default defineEventHandler(async (event) => {
     } catch {
       unavailable()
     }
-    const scope = {
-      userId: user.id,
-      ...(viewerShowsMature(user) ? {} : { isMature: false }),
-    }
+    const scope = dailyDreamFamilyCompletionScope(viewerShowsMature(user))
     const card = (await readScopedCatalogCompletions(scope, day, 0, id))
       .items[0]
     if (!card) unavailable()
+    const owner = (
+      await prisma.dailyDreamOutput.findUnique({
+        where: { id },
+        select: { Request: { select: { userId: true } } },
+      })
+    )?.Request.userId
+    if (!owner) unavailable()
     const image = await prisma.artImage.findFirst({
       where: {
         id: card.artImageId,
-        userId: user.id,
+        userId: owner,
         isActive: true,
         isPublic: card.isPublic,
         isMature: card.isMature,
@@ -100,7 +107,7 @@ export default defineEventHandler(async (event) => {
         where: {
           id: image.id,
           updatedAt: image.updatedAt,
-          userId: user.id,
+          userId: owner,
           isActive: true,
           isPublic: card.isPublic,
           isMature: card.isMature,

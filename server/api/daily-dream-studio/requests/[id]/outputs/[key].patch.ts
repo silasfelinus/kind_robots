@@ -1,4 +1,6 @@
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
+import type { H3Event } from 'h3'
+import { syncDreamStudioAgentTodo } from '~/server/utils/dreamStudioAgentTodo'
 import { errorHandler } from '~/server/utils/error'
 import { requireDailyDreamMember } from '~/server/utils/dailyDreamRequests'
 import { selectDailyDreamPitch } from '~/server/utils/dailyDreamRequestState'
@@ -7,7 +9,7 @@ import { dailyDreamKey } from '~/utils/dailyDreamRequest'
 
 // Owner-only: choose or change the pitch for one output, with an optional
 // comment. Social reactions never reach this route; only the owner selects.
-export default defineEventHandler(async (event) => {
+async function handle(event: H3Event) {
   try {
     const auth = await requireDailyDreamMember(event)
     const id = Number(getRouterParam(event, 'id'))
@@ -36,4 +38,13 @@ export default defineEventHandler(async (event) => {
     event.node.res.statusCode = handled.statusCode || 500
     return { ...handled, data: null }
   }
+}
+
+// Keep the Conductor agent to-do in step with whatever this call changed.
+export default defineEventHandler(async (event) => {
+  const result = await handle(event)
+  const id = Number(getRouterParam(event, 'id'))
+  if (result?.success && Number.isSafeInteger(id) && id > 0)
+    await syncDreamStudioAgentTodo(id)
+  return result
 })

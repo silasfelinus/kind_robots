@@ -1,0 +1,202 @@
+<template>
+  <main
+    class="kr-surface flex h-full min-h-0 flex-col overflow-hidden"
+    data-testid="holodeck-admin"
+  >
+    <header-page-bar compact>
+      <div class="flex min-w-0 flex-1 items-center gap-2 px-1">
+        <span class="truncate text-sm font-black tracking-widest uppercase">
+          Holodeck
+        </span>
+        <span class="badge badge-outline shrink-0">Private preview</span>
+        <span class="flex-1" />
+        <button
+          v-if="ready && userStore.isAdmin"
+          type="button"
+          class="btn btn-ghost btn-xs"
+          :disabled="store.loading"
+          @click="store.refresh()"
+        >
+          <icon name="kind-icon:refresh" class="size-4" />
+          Refresh
+        </button>
+      </div>
+    </header-page-bar>
+
+    <div v-if="!ready" class="grid flex-1 place-items-center">
+      <span class="kr-spinner-lg-primary" />
+    </div>
+    <div v-else-if="!userStore.isAdmin" class="kr-note kr-note-error m-4 p-6">
+      Administrator access required.
+    </div>
+
+    <div v-else class="holodeck-console min-h-0 flex-1 gap-3 p-3">
+      <section
+        class="relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/30 bg-base-300"
+        aria-label="Location reference preview"
+      >
+        <div class="relative min-h-0 flex-1 overflow-hidden">
+          <img
+            v-if="store.selected && previewArt"
+            :key="previewArt"
+            :src="previewArt"
+            :alt="store.selected.title"
+            class="absolute inset-0 size-full object-cover"
+            @error="failedArt = previewArt"
+          />
+          <div
+            v-else
+            class="absolute inset-0 grid place-items-center bg-gradient-to-br from-base-200 via-base-300 to-primary/20"
+          >
+            <icon name="kind-icon:layers" class="size-16 text-primary/50" />
+          </div>
+          <div
+            class="absolute inset-x-0 bottom-0 bg-base-100/90 p-3 backdrop-blur"
+          >
+            <p class="text-xs font-bold tracking-widest text-primary uppercase">
+              Location reference · 2D
+            </p>
+            <h2 class="truncate text-xl font-black">
+              {{ store.selected?.title || 'Select a location' }}
+            </h2>
+            <p v-if="store.selected?.description" class="line-clamp-2 text-sm">
+              {{ store.selected.description }}
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 border-t border-base-content/10 bg-base-100 p-3">
+          <span class="badge badge-warning badge-outline">Not connected</span>
+          <span class="text-xs opacity-70">Ferngrotto room service pending</span>
+        </div>
+      </section>
+
+      <aside class="flex min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-3">
+        <label class="text-xs font-bold tracking-wide uppercase" for="holodeck-search">
+          Locations · {{ store.filtered.length }}
+        </label>
+        <input
+          id="holodeck-search"
+          v-model="store.search"
+          type="search"
+          class="input input-bordered input-sm w-full"
+          placeholder="Find a world"
+        />
+        <p v-if="store.error" role="alert" class="text-sm text-error">
+          {{ store.error }}
+        </p>
+        <p v-else-if="store.loading" role="status" class="text-sm">
+          Loading locations…
+        </p>
+        <p v-else-if="!store.filtered.length" class="text-sm opacity-70">
+          No matching locations.
+        </p>
+        <div class="kr-scroll grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto">
+          <button
+            v-for="location in store.filtered"
+            :key="location.id"
+            type="button"
+            class="overflow-hidden rounded-xl border text-left focus-visible:outline focus-visible:outline-primary"
+            :class="store.selectedId === location.id ? 'border-primary bg-primary/10' : 'border-base-content/15'"
+            :aria-pressed="store.selectedId === location.id"
+            @click="store.selectLocation(location.id)"
+          >
+            <div class="relative aspect-video bg-base-300">
+              <img
+                v-if="locationArt(location)"
+                :src="locationArt(location)"
+                alt=""
+                loading="lazy"
+                class="absolute inset-0 size-full object-cover"
+                @error="hideBrokenImage"
+              />
+            </div>
+            <span class="block truncate p-2 text-xs font-semibold">
+              {{ location.title }}
+            </span>
+          </button>
+        </div>
+        <div class="shrink-0 space-y-2 border-t border-base-content/10 pt-2">
+          <label class="block text-xs font-bold uppercase" for="holodeck-room-name">
+            Room draft · not saved
+          </label>
+          <input
+            id="holodeck-room-name"
+            v-model="store.roomName"
+            class="input input-bordered input-sm w-full"
+            :disabled="!store.selected"
+            maxlength="120"
+            placeholder="Choose a source first"
+          />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="btn btn-primary btn-sm" disabled>
+              Create room
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" disabled>
+              Edit room
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useUserStore } from '@/stores/userStore'
+import { useHolodeckStore } from '@/stores/holodeckStore'
+import type { DreamWithRelations } from '@/stores/dreamStore'
+import { resolveArtImageSrc } from '@/utils/artImageSrc'
+
+const userStore = useUserStore()
+const store = useHolodeckStore()
+const ready = ref(false)
+const failedArt = ref('')
+
+function hideBrokenImage(event: Event) {
+  if (event.target instanceof HTMLImageElement) {
+    event.target.style.visibility = 'hidden'
+  }
+}
+
+function locationArt(location: DreamWithRelations): string {
+  return resolveArtImageSrc(location.ArtImage, location.imagePath || '')
+}
+
+watch(() => store.selectedId, () => { failedArt.value = '' })
+
+const previewArt = computed(() => {
+  const src = store.selected ? locationArt(store.selected) : ''
+  return src === failedArt.value ? '' : src
+})
+
+watch(
+  () => [userStore.isAdmin, userStore.userId],
+  () => {
+    store.clear()
+    if (ready.value && userStore.isAdmin) void store.refresh()
+  },
+)
+
+onMounted(async () => {
+  await userStore.initialize()
+  ready.value = true
+  if (userStore.isAdmin) await store.refresh()
+})
+
+onBeforeUnmount(() => store.clear())
+</script>
+
+<style scoped>
+.holodeck-console {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+@media (min-width: 768px) {
+  .holodeck-console {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+</style>

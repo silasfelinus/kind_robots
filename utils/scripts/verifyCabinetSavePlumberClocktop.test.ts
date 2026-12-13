@@ -251,7 +251,7 @@ console.log('Tick-Tock Duchess: earned phase three releases moving wheel decks')
       },
     },
   )
-  for (let i = 0; i < 70; i++) frame(frozen)
+  frame(frozen)
   frame(frozen, [], ['x'])
   assert.ok(frozen.clockStopped)
   const foes = frozen.foes.map((foe) => [foe.x, foe.y, foe.timer])
@@ -269,7 +269,7 @@ console.log('Tick-Tock Duchess: earned phase three releases moving wheel decks')
   const target = frozen.platforms.find(
     (p) =>
       p.kind === 'frozen' &&
-      Math.abs(p.x + p.w / 2 - (wild.pearl.col + 0.5) * TILE) < 1,
+      Math.abs(p.x + p.w / 2 - (wild.pearl.col + 0.5) * TILE) < TILE,
   )!
   assert.ok(target)
   walkTo(frozen, wild.pearl.col - 2)

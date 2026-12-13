@@ -174,6 +174,9 @@ assert.equal(lower.y - upper.y, 2 * orbit.radiusY)
 assert.ok(orbit.period < wheel.period)
 const before = finaleDecks.map((deck) => [deck.x, deck.y])
 for (let i = 0; i < 12; i++) arena.update(emptyInput())
-assert.notDeepEqual(finaleDecks.map((deck) => [deck.x, deck.y]), before)
+assert.notDeepEqual(
+  finaleDecks.map((deck) => [deck.x, deck.y]),
+  before,
+)
 assert.equal(arena.platforms.filter((deck) => deck.finaleOrbit).length, 4)
 console.log('Tick-Tock Duchess: earned phase three releases moving wheel decks')

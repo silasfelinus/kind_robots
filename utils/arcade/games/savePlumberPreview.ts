@@ -475,7 +475,12 @@ type Platform = {
   dy: number
   /** A Ropeway Home cable car's run between its lower and upper stations. */
   cable?: CableCarRun
-  finaleOrbit?: { started: number; radiusX: number; radiusY: number; period: number }
+  finaleOrbit?: {
+    started: number
+    radiusX: number
+    radiusY: number
+    period: number
+  }
 }
 
 /** A cable car's run, in pixels: it shuttles between two docks. */
@@ -10926,7 +10931,8 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (p.finaleOrbit) {
       const orbit = p.finaleOrbit
-      const angle = Math.PI * 2 * ((t - orbit.started) / orbit.period + p.sign / 4)
+      const angle =
+        Math.PI * 2 * ((t - orbit.started) / orbit.period + p.sign / 4)
       return {
         x: p.baseX + Math.sin(angle) * orbit.radiusX - p.w / 2,
         y: p.baseY + Math.cos(angle) * orbit.radiusY,
@@ -14345,7 +14351,15 @@ export class PlumberRun implements ArcadeGameInstance {
       g.strokeStyle = '#e8a95b'
       g.lineWidth = 3
       g.beginPath()
-      g.ellipse(finale.baseX, finale.baseY, orbit.radiusX, orbit.radiusY, 0, 0, Math.PI * 2)
+      g.ellipse(
+        finale.baseX,
+        finale.baseY,
+        orbit.radiusX,
+        orbit.radiusY,
+        0,
+        0,
+        Math.PI * 2,
+      )
       g.stroke()
       for (const deck of this.platforms) {
         if (!deck.finaleOrbit) continue

@@ -8,6 +8,7 @@ subtitle: Direct persistent shared worlds
 summary: Prepare private VR rooms
 description: Select existing Kind Robots locations and prepare shared VR and desktop scenes for Ferngrotto.
 icon: kind-icon:layers
+titleArt: /title-art/admin-holodeck.webp
 route: /admin/holodeck
 sort: 12
 requiredRole: ADMIN

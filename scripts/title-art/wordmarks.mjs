@@ -97,6 +97,7 @@ export const WORDMARKS = [
   w('admin/every-villain-tactics', 'evf', 'Every Villain', { sub: 'Tactics' }),
   w('admin/forum-moderation', 'studioRed', 'Forum', { sub: 'Moderation' }),
   w('admin/guest-ratings', 'studioAmber', 'Guest Notes'),
+  w('admin/holodeck', 'studioTeal', 'Holodeck'),
   w('admin/hybridizer', 'lab', 'Hybridizer'),
   w('admin/k8-wildlife', 'wild', 'K8 Wildlife'),
   w('admin/lora-studio', 'studioViolet', 'LoRA Studio'),

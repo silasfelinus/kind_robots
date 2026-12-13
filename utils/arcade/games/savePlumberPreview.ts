@@ -1410,6 +1410,11 @@ export class PlumberRun implements ArcadeGameInstance {
   private pipeRooms: PipeRoom[] = []
   private mazeRooms: StageDef['mazeRooms']
   private beatPlatforms: StageDef['beatPlatforms']
+  private musicBoxPausedTicks = 0
+
+  get beatClock(): number {
+    return this.tick - this.musicBoxPausedTicks
+  }
   private clockWheel: StageDef['clockWheel']
   /** Counted warnings, followed by the fourth-chime swing. */
   duchessChimes = 0
@@ -2581,6 +2586,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.pipeRooms = enclosedPipeRooms(stage)
     this.mazeRooms = def.mazeRooms
     this.beatPlatforms = def.beatPlatforms
+    this.musicBoxPausedTicks = 0
     this.mirrorHall = this.autopilot ? undefined : def.mirrorHall
     this.mirrorCracked = false
     this.mirrorTurns = 0
@@ -4026,6 +4032,12 @@ export class PlumberRun implements ArcadeGameInstance {
 
   private updatePlatforms() {
     const t = this.tick
+    const musicBoxPaused =
+      this.wildwaterActive &&
+      this.wildwater?.musicBox &&
+      Math.abs(this.hero.vx) < 0.05 &&
+      (this.ground || Math.abs(this.hero.vy) < 0.05)
+    if (musicBoxPaused) this.musicBoxPausedTicks++
     this.rollParade()
     if (this.raftRides.length > 1) this.raftRide = this.nextRaftRide()
     this.updateWaterspout()
@@ -4071,7 +4083,8 @@ export class PlumberRun implements ArcadeGameInstance {
       (zone) =>
         this.hero.x / TILE >= zone.from && this.hero.x / TILE <= zone.to,
     )
-    if (beat && t % beat.period === 0) this.sound.play('blip')
+    if (beat && !musicBoxPaused && this.beatClock % beat.period === 0)
+      this.sound.play('blip')
     if (this.waterspout)
       this.platforms = this.platforms.filter((p) => p.y < 1e8)
     if (fleet && this.fleetTick >= 0) this.updateGhostFleet(fleet)
@@ -10908,7 +10921,7 @@ export class PlumberRun implements ArcadeGameInstance {
         (zone) => col >= zone.from && col <= zone.to,
       )
       if (beat) {
-        const step = Math.floor(t / beat.period) % 8
+        const step = Math.floor((t - this.musicBoxPausedTicks) / beat.period) % 8
         const height = [0, 1, 2, 3, 4, 3, 2, 1][step]!
         return { x: p.baseX, y: p.baseY + height * TILE }
       }
@@ -14436,10 +14449,14 @@ export class PlumberRun implements ArcadeGameInstance {
             p.baseX / TILE + 1 >= zone.from && p.baseX / TILE + 1 <= zone.to,
         )
         if (beat) {
-          const left = beat.period - (this.tick % beat.period)
+          const left = beat.period - (this.beatClock % beat.period)
           this.text(
             g,
-            beat.period === 24 ? 'DOUBLE TIME' : 'ON THE BEAT',
+            this.wildwaterActive && this.wildwater?.musicBox
+              ? 'MUSIC BOX · MOVE'
+              : beat.period === 24
+                ? 'DOUBLE TIME'
+                : 'ON THE BEAT',
             p.x + p.w / 2,
             p.y - 23,
             9,

@@ -3,11 +3,13 @@ import {
   CALLIOPE_BEATS,
   CALLIOPE_KEEP,
   TILE,
+  WILDWATER_COURSE_CODES,
   optionalCourseAtNode,
   parseStage,
 } from '../arcade/games/savePlumberLevels'
 import { PlumberRun } from '../arcade/games/savePlumberPreview'
 import { emptyInput } from '../arcade/types'
+import { frame, jumpTo, walkTo } from './savePlumberCanopiesRoute'
 
 const def = CALLIOPE_KEEP
 assert.equal(optionalCourseAtNode('4-f'), def)
@@ -51,3 +53,31 @@ for (let i = 0; i < 96; i++) {
 console.log(
   'Calliope Keep: eight beat platforms, normal and double tempo verified',
 )
+
+
+// Music Box uses the same authored pistons, but their beat clock stops
+// when the heroine is still. It resumes without a phase jump on collection.
+const wild = def.wildwater!
+assert.equal(wild.name, 'Music Box')
+assert.ok(WILDWATER_COURSE_CODES.includes(def.code))
+walkTo(run, wild.tap.col + 0.5)
+for (let i = 0; i < 20; i++) frame(run)
+frame(run, [], ['x'])
+assert.equal(run.wildwaterActive, true)
+const pausedAt = run.beatClock
+const positions = lifts.map((lift) => lift.y)
+for (let i = 0; i < 120; i++) frame(run)
+assert.equal(run.beatClock, pausedAt)
+assert.deepEqual(lifts.map((lift) => lift.y), positions)
+
+walkTo(run, 22.5)
+assert.ok(run.beatClock > pausedAt, 'moving winds the Music Box')
+assert.ok(jumpTo(run, 30.5, 21), 'cross the first beat pit by input')
+walkTo(run, wild.pearl.col + 0.5)
+assert.ok(run.pearls.has(def.code))
+assert.equal(run.wildwaterActive, false)
+const resumed = run.beatClock
+for (let i = 0; i < 96; i++) frame(run)
+assert.equal(run.beatClock, resumed + 96)
+assert.equal(run.deaths, 0)
+console.log('Calliope Keep: Music Box stops, moves and resumes on Pearl')

@@ -460,6 +460,7 @@ type Platform = {
     | 'spout'
     | 'planter'
     | 'gondola'
+    | 'trapeze'
     | 'ghost'
     | 'cart'
     | 'float'
@@ -475,6 +476,7 @@ type Platform = {
   dy: number
   /** A Ropeway Home cable car's run between its lower and upper stations. */
   cable?: CableCarRun
+  trapeze?: { radius: number; period: number }
   finaleOrbit?: {
     started: number
     radiusX: number
@@ -2708,6 +2710,25 @@ export class PlumberRun implements ArcadeGameInstance {
         this.platforms.push(deck)
       }
     }
+    if (def.trapeze) {
+      const swing = def.trapeze
+      const deck: Platform = {
+        kind: 'trapeze',
+        x: 0,
+        y: 0,
+        w: TILE * 2,
+        baseX: (swing.col + 0.5) * TILE,
+        baseY: swing.row * TILE,
+        sign: 1,
+        dx: 0,
+        dy: 0,
+        trapeze: { radius: swing.radius * TILE, period: swing.period },
+      }
+      const at = this.platformAt(deck, this.tick)
+      deck.x = at.x
+      deck.y = at.y
+      this.platforms.push(deck)
+    }
     this.greenhouseTurned = false
     this.greenhouseTurn = null
     this.turnedPlanters.clear()
@@ -4078,6 +4099,12 @@ export class PlumberRun implements ArcadeGameInstance {
         if (ride.launched) p.x = Math.min(ride.endX, p.x + ride.speed)
       }
       const at = this.platformAt(p, t)
+      if (
+        p.trapeze &&
+        t % (p.trapeze.period / 2) === p.trapeze.period / 4 &&
+        Math.abs(this.hero.x - p.baseX) < 12 * TILE
+      )
+        this.sound.play('blip')
       p.x = at.x
       p.y = at.y
       p.dx = p.x - ox
@@ -10934,6 +10961,14 @@ export class PlumberRun implements ArcadeGameInstance {
   }
 
   platformAt(p: Platform, t: number): { x: number; y: number } {
+    if (p.trapeze) {
+      const { radius, period } = p.trapeze
+      const angle = 0.4 * Math.sin((2 * Math.PI * t) / period)
+      return {
+        x: p.baseX + radius * Math.sin(angle) - p.w / 2,
+        y: p.baseY + radius * Math.cos(angle),
+      }
+    }
     if (p.cable) {
       const run = p.cable
       const f = cableCarFraction(t + run.phase, run.travel, run.dwell)
@@ -14387,6 +14422,33 @@ export class PlumberRun implements ArcadeGameInstance {
     for (const p of this.platforms) {
       if (p.kind === 'cable') {
         this.renderCableCar(g, p)
+        continue
+      }
+      if (p.trapeze) {
+        const nearChime =
+          Math.abs(
+            (this.tick % (p.trapeze.period / 2)) - p.trapeze.period / 4,
+          ) <= 8
+        g.strokeStyle = nearChime ? '#ffe498' : '#a96a4d'
+        g.lineWidth = 2
+        g.beginPath()
+        g.moveTo(p.baseX, p.baseY)
+        g.lineTo(p.x + 3, p.y)
+        g.moveTo(p.baseX, p.baseY)
+        g.lineTo(p.x + p.w - 3, p.y)
+        g.stroke()
+        g.fillStyle = '#773e64'
+        g.fillRect(p.x, p.y, p.w, 7)
+        g.fillStyle = nearChime ? '#fff0a3' : '#e7ae62'
+        g.fillRect(p.x, p.y, p.w, 3)
+        this.text(
+          g,
+          nearChime ? 'CHIME!' : 'TRAPEZE',
+          p.baseX,
+          p.baseY - 7,
+          9,
+          '#ffe498',
+        )
         continue
       }
       if (p.kind === 'gondola') {

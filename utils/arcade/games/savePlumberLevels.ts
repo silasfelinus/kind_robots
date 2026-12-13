@@ -450,6 +450,8 @@ export type StageDef = {
   }
   /** Suspended planters swing in arcs until Greenhouse Spin aligns them. */
   planters?: { col: number; row: number; direction: 1 | -1 }[]
+  /** A rideable pendulum platform; chimes mark the two swing endpoints. */
+  trapeze?: { col: number; row: number; radius: number; period: number }
   /** Rotating rideable gondolas around a fixed brass wheel hub. */
   clockWheel?: {
     col: number
@@ -8810,6 +8812,12 @@ export const RIGGING_TIERS = [
   { from: 60, to: 79, floor: 15, spring: 74, light: 68 },
   { from: 80, to: 99, floor: 9, spring: 94, light: 88 },
 ]
+export const RIGGING_TRAPEZE = {
+  col: 48,
+  row: 11,
+  radius: 8,
+  period: 240,
+}
 export const RIGGING_HIGH_WIRE = { from: 86, to: 90, row: 6, gear: 88 }
 export const RIGGING_POLE = {
   start: 100,
@@ -8852,6 +8860,7 @@ function riggingPoleRow(row: number): string {
 export const BIG_TOP_RIGGING: StageDef = {
   code: '4-rigging',
   name: 'Big Top Rigging',
+  trapeze: RIGGING_TRAPEZE,
   ballastSprings: true,
   wildwater: {
     name: 'Tent Collapse',

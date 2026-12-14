@@ -264,8 +264,21 @@ assert.deepEqual(countRoles('crystal-street'), {
 assert.ok(
   crystal.characters
     .filter((c) => c.role === 'villain')
-    .every((c) => c.secret && !c.fields.backstory),
-  'villains stay hidden, with no backstory that gives them away',
+    .every((c) => !c.secret && !c.fields.backstory),
+  'villains are public (Silas, Dec 14), with no backstory that gives them away',
+)
+const publicVillains = read(
+  'prisma/migrations/20261214230000_game_cast_public_villains/migration.sql',
+)
+for (const villain of crystal.characters.filter((c) => c.role === 'villain')) {
+  assert.ok(
+    publicVillains.includes(`'${villain.slug}'`),
+    `${villain.name} is made public`,
+  )
+}
+assert.ok(
+  !CAST_WAVES.some((w) => w.characters.some((c) => c.secret)),
+  'no cast wave makes private rows any more',
 )
 const monstrique = wave('monstrique')
 assert.equal(monstrique.characters.length, 24)

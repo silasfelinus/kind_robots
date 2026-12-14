@@ -310,6 +310,23 @@ export const PLUMBER_ACTION_CUES = {
       { freq: 988, dur: 0.18, type: 'sine', vol: 0.04, at: 0.14 },
     ],
   },
+  /** Silica Steps: a gust glances off a crystal face with a glassy ping. */
+  crystalPing: {
+    fallback: 'blip',
+    notes: [
+      { freq: 1568, to: 2093, dur: 0.06, type: 'sine', vol: 0.035 },
+      { freq: 1175, dur: 0.16, type: 'triangle', vol: 0.025, at: 0.04 },
+    ],
+  },
+  /** A prism catches the gust and rings as it lights. */
+  prismRing: {
+    fallback: 'extra',
+    notes: [
+      { freq: 1047, dur: 0.12, type: 'sine', vol: 0.04 },
+      { freq: 1568, dur: 0.24, type: 'sine', vol: 0.03, at: 0.06 },
+      { freq: 2093, dur: 0.3, type: 'triangle', vol: 0.02, at: 0.12 },
+    ],
+  },
   extraLife: {
     fallback: 'level',
     notes: [

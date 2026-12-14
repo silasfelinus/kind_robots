@@ -19934,14 +19934,8 @@ export class PlumberRun implements ArcadeGameInstance {
     if (!ok) {
       const pose =
         boss.state === 'tell' || boss.state === 'burst' ? 'tell' : 'idle'
-      // Admiral Gust's one painted keeper stands in for every pose, and only
-      // where painted art plays; his tells and gales stay code-drawn on top.
-      const still =
-        boss.kind === 'gale'
-          ? (this.thunderArtHere()?.admiral ?? null)
-          : anim.still.replace('-idle.webp', `-${pose}.webp`)
+      const still = anim.still.replace('-idle.webp', `-${pose}.webp`)
       if (
-        !still ||
         !drawSprite(g, still, boss.x + shake, boss.y + 2, tall, {
           flipX: bossStillFlipX(boss.name, boss.dir),
           alpha: boss.state === 'hurt' && this.tick % 6 < 3 ? 0.5 : 1,

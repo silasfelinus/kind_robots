@@ -9,7 +9,6 @@ import { bundleCabinetFixture, openCabinet } from './arcadeCabinetFixture.mjs'
 const names = [
   'thunder-station-storm-sky',
   'thunder-signal-house-interior',
-  'admiral-gust-idle',
   'thunder-storm-mast',
   'thunder-storm-gauge',
 ]
@@ -157,18 +156,13 @@ try {
           }
           // Sky: the lower storm galleries past the splice; house: inside the
           // signal house; mast: up its ladder by the Gear; gauge: beside the
-          // Wildwater tap; the Admiral: at his arena gate, facing her.
+          // Wildwater tap.
           const house = 400 + 15 * 44
           if (name === 'thunder-station-storm-sky') focus(430.5, 21)
           else if (name === 'thunder-signal-house-interior')
             focus(house + 12.5, 21)
           else if (name === 'thunder-storm-mast') focus(house + 18.5, 8)
-          else if (name === 'thunder-storm-gauge') focus(house + 38.5, 21)
-          else {
-            const boss = game.boss
-            focus(Math.floor(boss.x / 16) - 6 + 0.5, Math.round(boss.y / 16))
-            boss.dir = -1
-          }
+          else focus(house + 38.5, 21)
           game.camera = game.cameraTarget()
           game.cameraY = game.cameraTargetY()
           window.__thunderDraws = {}
@@ -188,7 +182,7 @@ try {
       assert.ok(bounds.y >= -1 && bounds.y + bounds.height <= height + 1)
       assert.deepEqual(errors, [])
       console.log(
-        `Thunder Station ${width}x${height}: ${sourceDir ? 'original' : 'synthetic'} five assets drawn`,
+        `Thunder Station ${width}x${height}: ${sourceDir ? 'original' : 'synthetic'} four assets drawn`,
       )
     } finally {
       await context.close()

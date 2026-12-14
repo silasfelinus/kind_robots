@@ -526,6 +526,12 @@
         </form>
       </div>
       <div
+        v-else-if="activePanel === 'voices'"
+        class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
+      >
+        <SerendipityVoiceProfiles :key="user.user?.id" />
+      </div>
+      <div
         v-else-if="activePanel === 'feed'"
         class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-base-300 bg-base-100"
       >
@@ -646,6 +652,7 @@ import { useUserStore } from '@/stores/userStore'
 import { useSerendipityAgentStore } from '@/stores/serendipityAgentStore'
 import type { AgentDraft } from '@/utils/serendipitySubmission'
 import { useSerendipityCommandStore } from '@/stores/serendipityCommandStore'
+import { useSerendipityVoiceProfileStore } from '@/stores/serendipityVoiceProfileStore'
 import { useSerendipityListenerStore } from '@/stores/serendipityListenerStore'
 import {
   commandActions,
@@ -663,6 +670,7 @@ const projects = useProjectStore()
 const agents = useSerendipityAgentStore()
 const registry = useSerendipityCommandStore()
 const listener = useSerendipityListenerStore()
+const voiceProfiles = useSerendipityVoiceProfileStore()
 const microphoneLabel = computed(() => {
   if (listener.state === 'listening') return 'Pause microphone'
   if (listener.state === 'checking') return 'Checking speech…'
@@ -756,6 +764,7 @@ const panels = [
   { key: 'queue', label: 'Agent queue' },
   { key: 'commands', label: 'Commands' },
   { key: 'feed', label: 'Messages' },
+  { key: 'voices', label: 'Voices' },
   { key: 'effects', label: 'Effects' },
   { key: 'art', label: 'Art drafts' },
 ] as const
@@ -772,6 +781,7 @@ watch(
   () => {
     agents.clear()
     registry.clear()
+    voiceProfiles.clear()
     mappingDraft.value = {
       phrase: '',
       action: 'agent-queue',
@@ -936,6 +946,7 @@ onBeforeUnmount(() => {
   credential.value = ''
   agents.clear()
   registry.clear()
+    voiceProfiles.clear()
   workDrafts.value = [emptyDraft()]
   voice.stop()
 })

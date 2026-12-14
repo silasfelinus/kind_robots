@@ -1303,3 +1303,13 @@ execFileSync(
 console.log(
   `Kind Radio: ${KIND_RADIO_STATIONS.length} stations in ${KIND_RADIO_FAMILIES.length} families verified.`,
 )
+
+const voiceEditor = readFileSync('components/serendipity-voice-profiles.vue', 'utf8')
+assert.match(voiceEditor, /Save private voice profile/)
+assert.match(voiceEditor, /settings\.save\(draft\.value, expectedRevision\.value\)/)
+assert.doesNotMatch(voiceEditor, /\$fetch|localStorage|speechSynthesis\.speak/)
+const voiceSettingsStore = readFileSync('stores/serendipityVoiceProfileStore.ts', 'utf8')
+assert.match(voiceSettingsStore, /owner\(\) !== accountId/)
+assert.match(voiceSettingsStore, /data\?\.userId !== accountId/)
+assert.match(voiceSettingsStore, /response\.status === 409/)
+assert.match(readFileSync('components/pages/serendipity-page.vue', 'utf8'), /<SerendipityVoiceProfiles/)

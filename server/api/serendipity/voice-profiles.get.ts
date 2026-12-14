@@ -1,5 +1,6 @@
-import { createError, defineEventHandler, setResponseHeader } from 'h3'
+import { createError, defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import prisma from '@/server/utils/prisma'
+import { RADIO_VOICES } from '@/utils/slimeCity/radio/voices'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { errorHandler } from '@/server/utils/error'
 import {
@@ -22,7 +23,42 @@ export default defineEventHandler(async (event) => {
         statusCode: 409,
         message: 'Voice setting limit exceeded.',
       })
-    return { success: true, data: { profiles: rows.map(decodeVoiceSetting) } }
+    const query = getQuery(event).q
+    if (query !== undefined && (typeof query !== 'string' || query.length > 100))
+      throw createError({ statusCode: 400, message: 'Invalid catalog search.' })
+    const q = typeof query === 'string' ? query.trim() : ''
+    const where = {
+      isActive: true,
+      isMature: false,
+      AND: [
+        ...(auth.isAdmin ? [] : [{ OR: [{ userId: auth.user.id }, { isPublic: true }] }]),
+        ...(q ? [{ OR: [{ name: { contains: q } }, { slug: { contains: q } }] }] : []),
+      ],
+      slug: { not: null },
+    }
+    const [bots, characters] = await Promise.all([
+      prisma.bot.findMany({
+        where, orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 51,
+        select: { slug: true, name: true },
+      }),
+      prisma.character.findMany({
+        where, orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 51,
+        select: { slug: true, name: true },
+      }),
+    ])
+    const choices = [
+      ...bots.slice(0, 50).map(row => ({ kind: 'bot', id: row.slug, name: row.name })),
+      ...characters.slice(0, 50).map(row => ({ kind: 'character', id: row.slug, name: row.name })),
+      ...RADIO_VOICES.filter(card => !q || (card.name + ' ' + card.id).toLowerCase().includes(q.toLowerCase()))
+        .map(card => ({ kind: 'radio', id: card.id, name: card.name })),
+    ].filter(row => row.id && /^[a-z0-9][a-z0-9_-]{0,99}$/.test(row.id))
+    return {
+      success: true,
+      data: {
+        userId: auth.user.id, profiles: rows.map(decodeVoiceSetting),
+        choices, more: bots.length > 50 || characters.length > 50,
+      },
+    }
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

@@ -57,6 +57,7 @@ const cardSelect = {
   compactArtPrompt: true,
   isPublic: true,
   isMature: true,
+  imagePath: true,
   ArtImage: {
     select: {
       id: true,
@@ -67,6 +68,12 @@ const cardSelect = {
     },
   },
 } as const
+
+/** A public, non-mature row's own site-relative art (e.g. a seeded portrait). */
+function publicRowImagePath(value: string | null | undefined): string | null {
+  const path = value?.trim() ?? ''
+  return path.startsWith('/') && !path.startsWith('//') ? path : null
+}
 
 function publicImageUrl(
   image: {
@@ -150,7 +157,8 @@ export async function listPublicFixedArtReferences(
         // Even a public thumbnail may reveal an otherwise restricted object.
         imageUrl:
           row.isPublic === true && row.isMature === false
-            ? publicImageUrl(row.ArtImage)
+            ? (publicImageUrl(row.ArtImage) ??
+              publicRowImagePath(row.imagePath))
             : null,
       }
     }),

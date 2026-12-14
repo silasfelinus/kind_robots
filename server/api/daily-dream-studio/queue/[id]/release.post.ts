@@ -1,4 +1,6 @@
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
+import type { H3Event } from 'h3'
+import { syncDreamStudioAgentTodo } from '~/server/utils/dreamStudioAgentTodo'
 import { errorHandler } from '~/server/utils/error'
 import {
   releaseDailyDreamLease,
@@ -11,7 +13,7 @@ import {
 
 // Give a lease back without completing the stage: retry with backoff,
 // provider unavailable (not counted as an attempt), or permanent failure.
-export default defineEventHandler(async (event) => {
+async function handle(event: H3Event) {
   try {
     await requireDailyDreamWorker(event)
     const id = dailyDreamRequestId(getRouterParam(event, 'id'))
@@ -27,4 +29,13 @@ export default defineEventHandler(async (event) => {
     event.node.res.statusCode = handled.statusCode || 500
     return { ...handled, data: null }
   }
+}
+
+// Keep the Conductor agent to-do in step with whatever this call changed.
+export default defineEventHandler(async (event) => {
+  const result = await handle(event)
+  const id = Number(getRouterParam(event, 'id'))
+  if (result?.success && Number.isSafeInteger(id) && id > 0)
+    await syncDreamStudioAgentTodo(id)
+  return result
 })

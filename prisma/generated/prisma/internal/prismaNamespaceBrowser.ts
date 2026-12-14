@@ -226,6 +226,7 @@ export const ModelName = {
   SerendipityCommand: 'SerendipityCommand',
   DailyDreamArtSet: 'DailyDreamArtSet',
   DailyDreamFeedback: 'DailyDreamFeedback',
+  DailyDreamPitchReaction: 'DailyDreamPitchReaction',
   DailyDreamComment: 'DailyDreamComment',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
@@ -3505,6 +3506,16 @@ export const DailyDreamFeedbackScalarFieldEnum = {
 export type DailyDreamFeedbackScalarFieldEnum = (typeof DailyDreamFeedbackScalarFieldEnum)[keyof typeof DailyDreamFeedbackScalarFieldEnum]
 
 
+export const DailyDreamPitchReactionScalarFieldEnum = {
+  pitchId: 'pitchId',
+  userId: 'userId',
+  reaction: 'reaction',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyDreamPitchReactionScalarFieldEnum = (typeof DailyDreamPitchReactionScalarFieldEnum)[keyof typeof DailyDreamPitchReactionScalarFieldEnum]
+
+
 export const DailyDreamCommentScalarFieldEnum = {
   id: 'id',
   requestId: 'requestId',
@@ -5611,6 +5622,13 @@ export const DailyDreamFeedbackOrderByRelevanceFieldEnum = {
 } as const
 
 export type DailyDreamFeedbackOrderByRelevanceFieldEnum = (typeof DailyDreamFeedbackOrderByRelevanceFieldEnum)[keyof typeof DailyDreamFeedbackOrderByRelevanceFieldEnum]
+
+
+export const DailyDreamPitchReactionOrderByRelevanceFieldEnum = {
+  reaction: 'reaction'
+} as const
+
+export type DailyDreamPitchReactionOrderByRelevanceFieldEnum = (typeof DailyDreamPitchReactionOrderByRelevanceFieldEnum)[keyof typeof DailyDreamPitchReactionOrderByRelevanceFieldEnum]
 
 
 export const DailyDreamCommentOrderByRelevanceFieldEnum = {

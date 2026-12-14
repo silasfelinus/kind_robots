@@ -1,4 +1,6 @@
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
+import type { H3Event } from 'h3'
+import { syncDreamStudioAgentTodo } from '~/server/utils/dreamStudioAgentTodo'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import {
@@ -22,7 +24,7 @@ import {
 } from '~/server/utils/dailyDreamQueueEdit'
 import { parseDailyDreamSwap } from '~/utils/dailyDreamQueueEdit'
 
-export default defineEventHandler(async (event) => {
+async function handle(event: H3Event) {
   try {
     const auth = await requireDailyDreamMember(event)
     const id = Number(getRouterParam(event, 'id'))
@@ -179,4 +181,13 @@ export default defineEventHandler(async (event) => {
     event.node.res.statusCode = handled.statusCode || 500
     return { ...handled, data: null }
   }
+}
+
+// Keep the Conductor agent to-do in step with whatever this call changed.
+export default defineEventHandler(async (event) => {
+  const result = await handle(event)
+  const id = Number(getRouterParam(event, 'id'))
+  if (result?.success && Number.isSafeInteger(id) && id > 0)
+    await syncDreamStudioAgentTodo(id)
+  return result
 })

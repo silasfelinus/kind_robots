@@ -35,6 +35,10 @@ import {
   mirrorGalleryBackdrop,
   mirrorHallArt,
   mirrorHallBackdrop,
+  airshipArt,
+  airshipBackdropArt,
+  airshipHoldBackdrop,
+  airshipHookSprite,
   ropewayArt,
   ropewayBackdropArt,
   ropewayCarSprite,
@@ -138,6 +142,9 @@ import {
   HUSH_FLOOR_ROW,
   hushDestination,
   hushDrip,
+  BECALMED_INN_NODE_ID,
+  INN,
+  type InnWindow,
   CIDER_GUIDE_CROSSING,
   CIDER_DECOY_CROSSING,
   CIDER_HATCH_CROSSING,
@@ -483,6 +490,7 @@ type Platform = {
     | 'mill'
     | 'trapeze'
     | 'frozen'
+    | 'furniture'
     | 'ghost'
     | 'cart'
     | 'float'
@@ -502,6 +510,8 @@ type Platform = {
   /** An Airship Sorting Yard deck crate (StageDef.sortingCrates). */
   sorting?: SortingCrate
   trapeze?: { radius: number; period: number }
+  /** Storm Indoors: a piece of the Becalmed Inn's furniture in flight. */
+  innFlight?: InnFlight
   /** A Windmill Platform sail or gear tooth riding its wheel's circle. */
   mill?: { radius: number; period: number; count: number }
   finaleOrbit?: {
@@ -511,6 +521,28 @@ type Platform = {
     period: number
   }
 }
+
+/**
+ * A piece of Becalmed Inn furniture flying in Storm Indoors, in pixels: it
+ * flies to and fro between two rests on a cable-car schedule.
+ */
+type InnFlight = {
+  kind: 'chair' | 'table' | 'dresser'
+  fromX: number
+  fromY: number
+  toX: number
+  toY: number
+  travel: number
+  dwell: number
+  phase: number
+}
+
+/**
+ * The Becalmed Inn (5-h): a gliding Sailwing in an open window's draught
+ * sinks this slowly (px a tick) and is carried this hard along the draught.
+ */
+export const INN_DRAUGHT_SINK = 0.2
+export const INN_DRAUGHT_PUSH = 1.3
 
 /** A cable car's run, in pixels: it shuttles between two docks. */
 type CableCarRun = {
@@ -1871,6 +1903,12 @@ export class PlumberRun implements ArcadeGameInstance {
   lensStairUntil = 0
   /** The lighthouse roof hatch stays open once the beam has turned enough. */
   lighthouseHatchOpen = false
+  /** The Becalmed Inn's windows, each with the tick it stays open until. */
+  innWindows: { def: InnWindow; openUntil: number }[] = []
+  /** Latch cords pulled this life, for the HUD and tests. */
+  innPulls = 0
+  /** Storm Indoors: the furniture flying while Wildwater lasts. */
+  private innFurniture: Platform[] = []
   private ciderEnteredAt = 0
   /** Hollow Cider House: where each room's two doors lead right now. */
   private ciderDoors: CiderDoors[] = []
@@ -2819,6 +2857,12 @@ export class PlumberRun implements ArcadeGameInstance {
     this.lighthouseStair = def.lighthouseStair
     this.lensStairUntil = 0
     this.lighthouseHatchOpen = false
+    this.innWindows = (def.innWindows ?? []).map((window) => ({
+      def: window,
+      openUntil: 0,
+    }))
+    this.innPulls = 0
+    this.innFurniture = []
     this.ciderEnteredAt = this.tick
     this.loadCiderHaunts(def)
     this.fireflies = def.fireflies ?? []
@@ -5352,7 +5396,7 @@ export class PlumberRun implements ArcadeGameInstance {
         const gliding =
           !this.ground && hero.vy > 0 && (keys.held.a || keys.held.up)
         const drag =
-          gliding && this.power === 'sailwing'
+          gliding && this.power === 'sailwing' && this.innSailCatches()
             ? SAIL_DRAG
             : gliding && this.power === 'springstep'
               ? 0.985
@@ -5375,7 +5419,8 @@ export class PlumberRun implements ArcadeGameInstance {
         this.heroWindAt(hero.x, this.tick) +
         this.beltUnder(hero) +
         this.currentPush() +
-        this.switchSprayPush()
+        this.switchSprayPush() +
+        this.innDraughtPush()
       if (push) this.heroMoveX(push)
       if (runner && blocked && !this.specialTimer) {
         if (++this.pinned > PINNED) {
@@ -5415,10 +5460,12 @@ export class PlumberRun implements ArcadeGameInstance {
         this.power === 'sailwing' &&
         this.jumpHeld &&
         hero.vy > 0 &&
-        !(this.specialKind === 'pound' && this.specialTimer)
+        !(this.specialKind === 'pound' && this.specialTimer) &&
+        this.innSailCatches()
+      const draught = sailing && this.innWindows.length > 0
       if (!this.weightless)
         hero.vy = Math.min(
-          sailing ? SAIL_FALL : floating ? 4 : 9,
+          sailing ? (draught ? INN_DRAUGHT_SINK : SAIL_FALL) : floating ? 4 : 9,
           hero.vy +
             GRAVITY *
               this.heroGravity *
@@ -5525,6 +5572,7 @@ export class PlumberRun implements ArcadeGameInstance {
     this.trackMirrorTurns(keys)
     this.trackHushFlips()
     this.driftCiderHaunts()
+    this.updateInnWindows()
     if (keys.pressed.down && this.ground && !climbed) {
       this.tryDoor()
       if (this.mode !== 'play' || this.paradeInterior) return
@@ -5532,6 +5580,7 @@ export class PlumberRun implements ArcadeGameInstance {
     const usedTap =
       keys.pressed.x &&
       (this.turnWildTap() ||
+        this.openInnWindow() ||
         this.lockAssemblyCrate() ||
         this.turnLockValve() ||
         this.turnTideLock())
@@ -7362,6 +7411,159 @@ export class PlumberRun implements ArcadeGameInstance {
     return false
   }
 
+  /** Storm Indoors is blowing: every window of the inn has burst open. */
+  get innStorm(): boolean {
+    return this.wildwaterActive && !!this.wildwater?.stormIndoors
+  }
+
+  /** Whether Becalmed Inn window `index` is open: pulled, or burst by the storm. */
+  innWindowOpen(index: number): boolean {
+    const window = this.innWindows[index]
+    return !!window && (this.innStorm || this.tick < window.openUntil)
+  }
+
+  /**
+   * Which way the weathervanes over a Hush House room's doors point: the
+   * forward way while any window of the room is open, null while all are shut.
+   */
+  innVaneNow(index: number): 'left' | 'right' | null {
+    const room = this.mazeRooms?.[index]
+    if (!room || !this.innWindows.length) return null
+    const right = room.col + hushRoomWidth(room)
+    const open = this.innWindows.some(
+      (window, i) =>
+        window.def.col >= room.col &&
+        window.def.col < right &&
+        this.innWindowOpen(i),
+    )
+    return open ? room.drip : null
+  }
+
+  /** The way an open window's draught blows at a point (1 east, -1 west), or 0. */
+  innDraughtAt(x: number, y: number): number {
+    const col = Math.floor(x / TILE)
+    const row = Math.floor(y / TILE)
+    for (const [i, window] of this.innWindows.entries()) {
+      const d = window.def.draught
+      if (
+        col >= d.from &&
+        col <= d.to &&
+        row >= d.top &&
+        row <= d.bottom &&
+        this.innWindowOpen(i)
+      )
+        return d.push
+    }
+    return 0
+  }
+
+  /**
+   * Whether the Sailwing can catch the air where she is. Indoors at the
+   * Becalmed Inn no wind blows, so only an open window's draught holds it.
+   */
+  private innSailCatches(): boolean {
+    if (!this.innWindows.length) return true
+    return this.innDraughtAt(this.hero.x, this.hero.y + TALL / 2) !== 0
+  }
+
+  /** The draught's push on a gliding Sailwing (jump held while falling). */
+  private innDraughtPush(): number {
+    if (
+      !this.innWindows.length ||
+      this.power !== 'sailwing' ||
+      !this.jumpHeld ||
+      this.ground ||
+      this.hero.vy <= 0
+    )
+      return 0
+    return (
+      this.innDraughtAt(this.hero.x, this.hero.y + TALL / 2) * INN_DRAUGHT_PUSH
+    )
+  }
+
+  /** X beside a latch cord opens every window on that cord. */
+  private openInnWindow(): boolean {
+    if (!this.innWindows.length || !this.ground) return false
+    const feet = Math.round(this.hero.y + TALL)
+    let pulled = false
+    for (const window of this.innWindows) {
+      const { latch, latchRow, ticks } = window.def
+      if (
+        Math.abs(this.hero.x - (latch + 0.5) * TILE) > 12 ||
+        Math.abs(feet - latchRow * TILE) > 3
+      )
+        continue
+      window.openUntil = this.tick + ticks
+      pulled = true
+    }
+    if (!pulled) return false
+    this.innPulls++
+    playPlumberCue(this.sound, 'innWindowOpen')
+    return true
+  }
+
+  /** A window in her room slams shut in the still air as its time runs out. */
+  private updateInnWindows() {
+    if (!this.innWindows.length || this.innStorm) return
+    const room = this.mazeRooms?.[this.hushRoom]
+    if (!room) return
+    const right = room.col + hushRoomWidth(room)
+    if (
+      this.innWindows.some(
+        (window) =>
+          window.openUntil === this.tick &&
+          window.def.col >= room.col &&
+          window.def.col < right,
+      )
+    )
+      playPlumberCue(this.sound, 'innWindowSlam')
+  }
+
+  /** Storm Indoors: the windows burst and the furniture takes flight. */
+  private stormInnFurniture(
+    storm: NonNullable<NonNullable<StageDef['wildwater']>['stormIndoors']>,
+  ) {
+    for (const piece of storm.furniture) {
+      const x = piece.from.col * TILE
+      const y = piece.from.row * TILE
+      const deck: Platform = {
+        kind: 'furniture',
+        x,
+        y,
+        w: piece.w * TILE,
+        baseX: x,
+        baseY: y,
+        sign: 0,
+        dx: 0,
+        dy: 0,
+        innFlight: {
+          kind: piece.kind,
+          fromX: x,
+          fromY: y,
+          toX: piece.to.col * TILE,
+          toY: piece.to.row * TILE,
+          travel: piece.travel,
+          dwell: piece.dwell,
+          phase: piece.phase - this.tick,
+        },
+      }
+      this.innFurniture.push(deck)
+      this.platforms.push(deck)
+    }
+  }
+
+  /** The storm drops: the furniture is put back and the windows shut. */
+  private settleInnFurniture() {
+    if (!this.innFurniture.length) return
+    const flying = new Set(this.innFurniture)
+    if (this.riding && flying.has(this.riding)) {
+      this.riding = null
+      this.ground = false
+    }
+    this.platforms = this.platforms.filter((deck) => !flying.has(deck))
+    this.innFurniture = []
+  }
+
   private toolBox() {
     const hero = this.hero
     const near = hero.x + this.facing * 6
@@ -8153,6 +8355,7 @@ export class PlumberRun implements ArcadeGameInstance {
       this.hero.vy = 0
     }
     if (wild.reverseLifts) this.liftReverseAt = this.tick
+    if (wild.stormIndoors) this.stormInnFurniture(wild.stormIndoors)
     if (wild.tailwind) playPlumberCue(this.sound, 'tailwind')
     if (wild.bubbling) this.ciderStartedAt = this.tick
     if (wild.juiceFlood) this.juiceStartedAt = this.tick
@@ -8570,6 +8773,7 @@ export class PlumberRun implements ArcadeGameInstance {
     }
     if (this.wildwater?.lampOut)
       this.foes = this.foes.filter((foe) => !foe.wallpaperShade)
+    this.settleInnFurniture()
     if (this.wokenHares.length) {
       const hares = new Set(this.wokenHares)
       this.foes = this.foes.filter((foe) => !hares.has(foe))
@@ -11755,6 +11959,14 @@ export class PlumberRun implements ArcadeGameInstance {
         y: p.baseY + radius * Math.cos(angle),
       }
     }
+    if (p.innFlight) {
+      const flight = p.innFlight
+      const f = cableCarFraction(t + flight.phase, flight.travel, flight.dwell)
+      return {
+        x: flight.fromX + (flight.toX - flight.fromX) * f,
+        y: flight.fromY + (flight.toY - flight.fromY) * f,
+      }
+    }
     if (p.mill) {
       const { radius, period, count } = p.mill
       const angle = Math.PI * 2 * (t / period + p.sign / count)
@@ -13708,6 +13920,7 @@ export class PlumberRun implements ArcadeGameInstance {
         ? (strongman?.base ??
             windfallBackdropArt(this.stage.code) ??
             ropewayBackdropArt(this.stage.code) ??
+            airshipBackdropArt(this.stage.code) ??
             lamplightBackdropArt(this.stage.code) ??
             lighthouseInteriorArt(this.stage.code) ??
             bluebellInteriorArt(this.stage.code) ??
@@ -13893,6 +14106,20 @@ export class PlumberRun implements ArcadeGameInstance {
           g.fillRect(slot.x, slot.y, slot.w, slot.h)
         }
       }
+    }
+    const airshipHold = painted ? airshipArt(this.stage.code)?.hold : null
+    const holdPlate = airshipHold ? stagePlate(airshipHold) : null
+    if (holdPlate) {
+      // The painted hold sits inside its walls; crate stacks stay authored.
+      const slot = airshipHoldBackdrop()
+      const { sx, sy, sw, sh } = coverCrop(
+        holdPlate.naturalWidth || holdPlate.width,
+        holdPlate.naturalHeight || holdPlate.height,
+        slot.w,
+        slot.h,
+      )
+      if (sw > 0 && sh > 0)
+        g.drawImage(holdPlate, sx, sy, sw, sh, slot.x, slot.y, slot.w, slot.h)
     }
     const ropewayPlates = painted ? ropewayArt(this.stage.code) : null
     if (ropewayPlates) {
@@ -14293,6 +14520,8 @@ export class PlumberRun implements ArcadeGameInstance {
             '#ffe289',
           )
         }
+      } else if (this.innWindows.length) {
+        this.renderInnCue(g, index, center)
       } else if (this.fermentDoors) {
         this.renderCiderCue(g, index, center)
       } else
@@ -14330,6 +14559,8 @@ export class PlumberRun implements ArcadeGameInstance {
         drawSprite(g, PLUMBER_ART.prop('goal-valve'), x, y, 48)
         if (ceiling) g.restore()
         this.text(g, '↓ DOOR', x, y + (ceiling ? 58 : -52), 11)
+        if (this.innWindows.length)
+          this.renderInnVane(g, x, y - 70, this.innVaneNow(index))
         if (
           this.fermentDoors
             ? side === this.ciderLive(index)
@@ -14341,6 +14572,191 @@ export class PlumberRun implements ArcadeGameInstance {
       }
     }
     if (this.fermentDoors) this.renderCiderHaunts(g)
+    if (this.innWindows.length) this.renderInnWindows(g)
+  }
+
+  /** The Becalmed Inn's room cue: idle vanes, or vanes the draught points. */
+  private renderInnCue(
+    g: CanvasRenderingContext2D,
+    index: number,
+    center: number,
+  ) {
+    const vane = this.innVaneNow(index)
+    this.text(
+      g,
+      vane === null
+        ? 'BECALMED · X AT A WINDOW CORD'
+        : vane === 'left'
+          ? '← THE VANES POINT'
+          : 'THE VANES POINT →',
+      center,
+      11 * TILE,
+      11,
+      vane === null ? '#c9d4e8' : '#bfe9ff',
+    )
+    if (index !== INN.rooms.relay) return
+    const { relay } = INN
+    const left = this.mazeRooms![index]!.col
+    relay.names.forEach((name, i) =>
+      this.text(
+        g,
+        name.toUpperCase(),
+        (left + 12 + 24 * i) * TILE,
+        19 * TILE,
+        9,
+      ),
+    )
+  }
+
+  /**
+   * A weathervane over a Hush House door: a brass arrow on a post that turns
+   * to point the true route while a window is open, and hangs slack, nose
+   * down, while the inn is becalmed.
+   */
+  private renderInnVane(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    point: 'left' | 'right' | null,
+  ) {
+    g.fillStyle = '#5a4634'
+    g.fillRect(x - 1, y, 2, 14)
+    g.save()
+    g.translate(x, y)
+    if (point === null) g.rotate(Math.PI / 2 + Math.sin(this.tick / 40) * 0.08)
+    else if (point === 'left') g.scale(-1, 1)
+    g.fillStyle = point === null ? '#8c8478' : '#f2c14e'
+    g.fillRect(-10, -1, 16, 3)
+    g.beginPath()
+    g.moveTo(10, 0.5)
+    g.lineTo(4, -5)
+    g.lineTo(4, 6)
+    g.closePath()
+    g.fill()
+    g.fillRect(-12, -5, 4, 11)
+    g.restore()
+  }
+
+  /**
+   * The inn's windows on the back wall: shuttered while shut, flung open on
+   * a strip of sky while open, with streaks of draught blowing through, and
+   * each latch cord hanging down to where she pulls it. The bell tower's bell
+   * hangs over its loft.
+   */
+  private renderInnWindows(g: CanvasRenderingContext2D) {
+    const t = this.tick
+    for (const [i, window] of this.innWindows.entries()) {
+      const { col, row, latch, latchRow, draught } = window.def
+      const open = this.innWindowOpen(i)
+      const x = col * TILE
+      const y = row * TILE
+      g.fillStyle = '#4a3326'
+      g.fillRect(x - 3, y - 3, 2 * TILE + 6, 2 * TILE + 6)
+      g.fillStyle = open ? '#9fd4f2' : '#22303f'
+      g.fillRect(x, y, 2 * TILE, 2 * TILE)
+      if (open) {
+        g.fillStyle = '#f4f8ff'
+        g.fillRect(x + 4, y + 18, 12, 4)
+        g.fillStyle = '#7a5236'
+        g.fillRect(x - 10, y, 7, 2 * TILE)
+        g.fillRect(x + 2 * TILE + 3, y, 7, 2 * TILE)
+        const left = draught.from * TILE
+        const width = (draught.to - draught.from + 1) * TILE
+        g.fillStyle = 'rgba(232, 246, 255, 0.5)'
+        for (let k = 0; k < 6; k++) {
+          const lane =
+            draught.top + ((k * 5) % (draught.bottom - draught.top + 1))
+          const run = (t * 3 * draught.push + k * 53) % width
+          const dx = run < 0 ? run + width : run
+          g.fillRect(left + dx, lane * TILE + 6, 14, 2)
+        }
+        const remaining = window.openUntil - t
+        if (!this.innStorm && remaining > 0 && remaining < 90 && t % 20 < 10) {
+          g.fillStyle = '#ffd36b'
+          g.fillRect(x, y - 6, 2 * TILE, 2)
+        }
+      } else {
+        g.fillStyle = '#7a5236'
+        g.fillRect(x + 1, y + 1, TILE - 2, 2 * TILE - 2)
+        g.fillRect(x + TILE + 1, y + 1, TILE - 2, 2 * TILE - 2)
+        g.fillStyle = '#5a3c28'
+        for (let k = 4; k < 2 * TILE; k += 6) {
+          g.fillRect(x + 3, y + k, TILE - 6, 2)
+          g.fillRect(x + TILE + 3, y + k, TILE - 6, 2)
+        }
+      }
+      const cordX = (latch + 0.5) * TILE
+      const cordTop =
+        latch === col || latch === col + 1 ? y + 2 * TILE : y + TILE
+      const tassel = latchRow * TILE - 22
+      g.fillStyle = '#d9c7a0'
+      g.fillRect(
+        cordX - 1,
+        Math.min(cordTop, tassel),
+        2,
+        Math.abs(tassel - cordTop),
+      )
+      g.fillStyle = open ? '#f2c14e' : '#c0533f'
+      g.fillRect(cordX - 3, tassel, 6, 7)
+      if (
+        !open &&
+        Math.abs(this.hero.x - cordX) < 3 * TILE &&
+        Math.abs(this.hero.y + TALL - latchRow * TILE) < TILE
+      )
+        this.text(g, 'X', cordX, tassel - 6, 10, '#ffe2a0')
+    }
+    const { bell } = INN.tower
+    if (this.stage.code === BECALMED_INN_NODE_ID) {
+      const bx = (bell.col + 0.5) * TILE
+      const by = bell.row * TILE
+      g.fillStyle = '#5a4634'
+      g.fillRect(bx - 1, by - 10, 2, 10)
+      g.fillStyle = '#c99a3c'
+      g.beginPath()
+      g.moveTo(bx - 7, by)
+      g.lineTo(bx + 7, by)
+      g.lineTo(bx + 12, by + 22)
+      g.lineTo(bx - 12, by + 22)
+      g.closePath()
+      g.fill()
+      g.fillStyle = '#8a6424'
+      g.fillRect(bx - 13, by + 20, 26, 4)
+    }
+  }
+
+  /** Storm Indoors furniture: a chair, a dining table or a dresser in flight. */
+  private renderInnFurniture(
+    g: CanvasRenderingContext2D,
+    p: Platform,
+    flight: InnFlight,
+  ) {
+    const wobble = Math.sin((this.tick + p.x) / 9) * 1.5
+    g.save()
+    g.translate(p.x, p.y + wobble)
+    g.fillStyle = '#8a5a36'
+    g.fillRect(0, 0, p.w, 5)
+    g.fillStyle = '#c48a55'
+    g.fillRect(0, 0, p.w, 2)
+    g.fillStyle = '#6b4329'
+    if (flight.kind === 'chair') {
+      g.fillRect(p.w - 5, -16, 4, 16)
+      g.fillRect(2, 5, 3, 9)
+      g.fillRect(p.w - 5, 5, 3, 9)
+    } else if (flight.kind === 'table') {
+      g.fillRect(3, 5, 3, 12)
+      g.fillRect(p.w - 6, 5, 3, 12)
+      g.fillStyle = '#efe6d2'
+      g.fillRect(2, 5, p.w - 4, 4)
+    } else {
+      g.fillRect(1, 5, p.w - 2, 14)
+      g.fillStyle = '#e1b55f'
+      g.fillRect(p.w / 2 - 2, 9, 4, 2)
+      g.fillRect(p.w / 2 - 2, 14, 4, 2)
+    }
+    g.restore()
+    g.fillStyle = 'rgba(232, 246, 255, 0.45)'
+    const streak = (this.tick * 2 + p.x) % 24
+    g.fillRect(p.x - 10 - streak, p.y + 8, 8, 1)
   }
 
   private renderCiderCue(
@@ -15399,8 +15815,10 @@ export class PlumberRun implements ArcadeGameInstance {
     const shake =
       crate.state === 'creak' ? (Math.floor(this.tick / 2) % 2 ? 1 : -1) : 0
     const x = p.x + shake
+    const painted = this.airshipSprite('crate')
     for (let k = 0; k < 2; k++)
-      if (
+      if (painted) g.drawImage(painted.canvas, x + k * TILE, p.y, TILE, TILE)
+      else if (
         !drawSprite(
           g,
           PLUMBER_ART.prop('wooden-crate'),
@@ -15441,8 +15859,29 @@ export class PlumberRun implements ArcadeGameInstance {
     const swing = p.trapeze!
     const nearEnd =
       Math.abs((this.tick % (swing.period / 2)) - swing.period / 4) <= 8
-    const blockY = p.y - 12
     const centre = p.x + p.w / 2
+    const painted = this.airshipSprite('hook')
+    if (painted) {
+      const { x, y, w, h } = airshipHookSprite(
+        p,
+        painted.height / painted.width,
+      )
+      g.strokeStyle = nearEnd ? '#ffe498' : '#3c3430'
+      g.lineWidth = 2
+      g.beginPath()
+      g.moveTo(p.baseX - 2, p.baseY)
+      g.lineTo(centre - 2, y + 1)
+      g.moveTo(p.baseX + 2, p.baseY)
+      g.lineTo(centre + 2, y + 1)
+      g.stroke()
+      g.drawImage(painted.canvas, x, y, w, h)
+      if (nearEnd) {
+        g.fillStyle = 'rgba(255, 240, 163, 0.85)'
+        g.fillRect(p.x, p.y, p.w, 2)
+      }
+      return
+    }
+    const blockY = p.y - 12
     g.strokeStyle = nearEnd ? '#ffe498' : '#3c3430'
     g.lineWidth = 2
     g.beginPath()
@@ -15463,8 +15902,19 @@ export class PlumberRun implements ArcadeGameInstance {
     g.fillRect(p.x, p.y, p.w, 2)
   }
 
+  /** A keyed Airship Sorting Yard prop, or null until its art is delivered. */
+  private airshipSprite(key: 'crate' | 'parcel' | 'hook') {
+    if (this.highContrast || this.customLevel || this.endless) return null
+    const art = airshipArt(this.stage.code)
+    return art ? keyedSprite(art[key]) : null
+  }
+
   /** The Gear's parcel: a crate stamped with a golden cog and tied with string. */
   private drawGearParcel(g: CanvasRenderingContext2D, x: number, y: number) {
+    const parcel = this.airshipSprite('parcel')
+      ? airshipArt(this.stage.code)
+      : null
+    if (parcel && drawSprite(g, parcel.parcel, x, y, 18)) return
     if (!drawSprite(g, PLUMBER_ART.prop('wooden-crate'), x, y, 18)) {
       g.fillStyle = '#b07a3e'
       g.fillRect(x - 9, y - 18, 18, 18)
@@ -15703,6 +16153,10 @@ export class PlumberRun implements ArcadeGameInstance {
         g.fillRect(p.x, p.y, p.w, 4)
         g.strokeStyle = '#8fdce9'
         g.strokeRect(p.x, p.y, p.w, 24)
+        continue
+      }
+      if (p.innFlight) {
+        this.renderInnFurniture(g, p, p.innFlight)
         continue
       }
       if (p.kind === 'cable') {

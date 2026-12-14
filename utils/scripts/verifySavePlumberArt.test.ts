@@ -1920,11 +1920,10 @@ assert.deepEqual(THUNDER_DELIVERY_CANDIDATES, {
     job: 83702,
     image: 289528,
   },
-  admiralGustIdle: { path: THUNDER_ART.admiral, job: 83703, image: 289529 },
   thunderStormMast: { path: THUNDER_ART.mast, job: 83704, image: 289530 },
   thunderStormGauge: { path: THUNDER_ART.gauge, job: 83705, image: 289531 },
 })
-assert.equal(new Set(Object.values(THUNDER_ART)).size, 5)
+assert.equal(new Set(Object.values(THUNDER_ART)).size, 4)
 for (const [key, candidate] of Object.entries(THUNDER_DELIVERY_CANDIDATES)) {
   assert.ok(!(parsePlumberKeeperKeys(undefined) as string[]).includes(key))
   assert.deepEqual(parsePlumberKeeperKeys([key]), [key])
@@ -1940,15 +1939,24 @@ for (const [key, candidate] of Object.entries(THUNDER_DELIVERY_CANDIDATES)) {
   assert.equal(keyedSprite(candidate.path), null)
   assert.equal(stagePlate(candidate.path), null)
 }
-// The Admiral follows the boss still convention and faces left as painted.
-assert.equal(THUNDER_ART.admiral, PLUMBER_ART.boss('admiral-gust', 'idle'))
-assert.equal(bossStillFlipX('Admiral Gust', -1), false)
-assert.equal(bossStillFlipX('Admiral Gust', 1), true)
-// Rigging, lattice and handwheel pockets key out; the haloed sprites key wider.
-for (const path of [THUNDER_ART.admiral, THUNDER_ART.mast, THUNDER_ART.gauge])
+// Admiral Gust keeps the game's established boss stills (idle and tell),
+// authored facing right like the other world bosses; no Thunder slot
+// replaces them, so his look matches the map, intros and cast.
+assert.ok(
+  !(Object.values(THUNDER_ART) as string[]).includes(
+    PLUMBER_ART.boss('admiral-gust', 'idle'),
+  ),
+)
+assert.equal(bossStillFlipX('Admiral Gust', -1), true)
+assert.equal(bossStillFlipX('Admiral Gust', 1), false)
+assert.equal(
+  plumberSpriteKeyTolerance(PLUMBER_ART.boss('admiral-gust', 'idle')),
+  46,
+)
+// Lattice and handwheel pockets key out; the haloed sprites key wider.
+for (const path of [THUNDER_ART.mast, THUNDER_ART.gauge])
   assert.equal(plumberSpritePocketArea(path), 1)
 assert.equal(plumberSpritePocketArea(THUNDER_ART.house), 0)
-assert.equal(plumberSpriteKeyTolerance(THUNDER_ART.admiral), 110)
 assert.equal(plumberSpriteKeyTolerance(THUNDER_ART.mast), 140)
 assert.equal(plumberSpriteKeyTolerance(THUNDER_ART.gauge), 80)
 assert.equal(plumberSpriteKeyTolerance(THUNDER_ART.sky), 46)

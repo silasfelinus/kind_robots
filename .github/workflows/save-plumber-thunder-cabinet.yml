@@ -44,7 +44,7 @@ jobs:
       - name: Verify fixture without credentials
         if: github.event_name == 'pull_request'
         run: node utils/scripts/verifyPlumberThunderCabinet.browser.test.mjs
-      - name: Fetch five pinned originals (read-only)
+      - name: Fetch four pinned originals (read-only)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           KR_API_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}

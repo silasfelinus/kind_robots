@@ -806,7 +806,6 @@ export function ropewayCarSprite(
 export const THUNDER_ART = {
   sky: THUNDER_DELIVERY_CANDIDATES.thunderStationStormSky.path,
   house: THUNDER_DELIVERY_CANDIDATES.thunderSignalHouseInterior.path,
-  admiral: THUNDER_DELIVERY_CANDIDATES.admiralGustIdle.path,
   mast: THUNDER_DELIVERY_CANDIDATES.thunderStormMast.path,
   gauge: THUNDER_DELIVERY_CANDIDATES.thunderStormGauge.path,
 } as const
@@ -1490,9 +1489,8 @@ const SEALED_BACKDROP_AREA = new Map<string, number>([
   // The chair's ladder back and the vane's curled tail seal keyed gaps too.
   [INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path, 12],
   [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 1],
-  // Admiral Gust's rigging and sails and the mast's lattice and crow's nest
-  // railing enclose small keyed pockets; the gauge's handwheel spokes too.
-  [THUNDER_DELIVERY_CANDIDATES.admiralGustIdle.path, 1],
+  // The mast's lattice and crow's nest railing enclose small keyed pockets;
+  // the gauge's handwheel spokes too.
   [THUNDER_DELIVERY_CANDIDATES.thunderStormMast.path, 1],
   [THUNDER_DELIVERY_CANDIDATES.thunderStormGauge.path, 1],
   // The parcel's bow loops and the hook's chain link and curve enclose pockets.
@@ -1519,9 +1517,8 @@ const KEY_TOLERANCE = new Map<string, number>([
   [INN_DELIVERY_CANDIDATES.becalmedInnOpenWindow.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnWeathervane.path, 110],
   [INN_DELIVERY_CANDIDATES.becalmedInnFlyingFurniture.path, 110],
-  // Admiral Gust's rigging holds a purple fringe and the storm mast's thin
-  // lattice a wider one (any wider eats his sails); the gauge a lighter one.
-  [THUNDER_DELIVERY_CANDIDATES.admiralGustIdle.path, 110],
+  // The storm mast's thin lattice holds a wide purple fringe; the gauge a
+  // lighter one.
   [THUNDER_DELIVERY_CANDIDATES.thunderStormMast.path, 140],
   [THUNDER_DELIVERY_CANDIDATES.thunderStormGauge.path, 80],
   [WINDMILL_DELIVERY_CANDIDATES.windmillTower.path, 100],

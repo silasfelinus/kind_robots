@@ -17,6 +17,8 @@ import { defineStore } from 'pinia'
 import { performFetch } from './utils'
 import { useIntroStore } from './introStore'
 import { useAchievementStore } from './achievementStore'
+import { useQuestStore } from './questStore'
+import { CTHULHUQUARIUM_QUEST_GAME } from '~/utils/quests/books/cthulhuquarium'
 import { formatMilestoneToastMessage } from '~/utils/aquariumMilestoneToast'
 import { useCthulhuquariumStory } from './helpers/cthulhuquariumStory'
 import {
@@ -436,6 +438,8 @@ export const useCthulhuquariumTankStore = defineStore(
     // cthulhuquarium/t-071: scales clicked but not yet flushed, and what the
     // last flush actually paid (display-only -- the balance is tank.coins).
     const pendingCollect = ref(0)
+    // How many coins the queued collect stands for, for Charlotte's Errands.
+    let pendingCollectTaps = 0
     const lastCollectCoins = ref(0)
     const upgradePending = ref<string | null>(null)
     const loading = ref(false)
@@ -507,6 +511,17 @@ export const useCthulhuquariumTankStore = defineStore(
     // this and plays the effect (utils/cthulhuquariumSfx.ts) when sound is on.
     const sfx = ref<{ name: CthulhuquariumSfxName; n: number } | null>(null)
     let sfxCount = 0
+    // Charlotte's Errands (shared daily, weekly and evergreen quests,
+    // utils/quests/books/cthulhuquarium.ts). Like award(), every report
+    // follows a server response that confirms the deed; load() never counts.
+    function questCount(metric: string, amount = 1): void {
+      if (amount > 0)
+        useQuestStore().record(CTHULHUQUARIUM_QUEST_GAME, metric, amount)
+    }
+    const questsClaimable = computed(() =>
+      useQuestStore().claimable(CTHULHUQUARIUM_QUEST_GAME),
+    )
+
     function emitSfx(name: CthulhuquariumSfxName): void {
       sfxCount += 1
       sfx.value = { name, n: sfxCount }
@@ -731,6 +746,7 @@ export const useCthulhuquariumTankStore = defineStore(
           floorStatus.value = res.data.status
           story.announceFloorKey(floor)
           award(...floorKeyAchievementCodes(floor))
+          questCount('floor-opened')
           await loadCatalog()
           return true
         }
@@ -750,6 +766,7 @@ export const useCthulhuquariumTankStore = defineStore(
       if (res.success && res.data) {
         tank.value = res.data.aquarium
         story.notifyAction('feed')
+        questCount('occupant-fed')
         return true
       }
       error.value = res.message || 'Could not feed that occupant.'
@@ -800,6 +817,8 @@ export const useCthulhuquariumTankStore = defineStore(
         }
         story.notifyAction('unlock')
         award(...unlockAchievementCodes(res.data.stock?.Monster?.tier))
+        questCount('creature-summoned')
+        if (!isCopy) questCount('species-discovered')
         if (res.data.justCompletedBestiary) announceBestiaryComplete()
         if (res.data.firedMilestones?.length) {
           announceMilestones(...res.data.firedMilestones)
@@ -840,6 +859,7 @@ export const useCthulhuquariumTankStore = defineStore(
         tank.value = res.data.aquarium
         story.sayBark('sell', 0.6)
         award('cthulhuquarium-release')
+        questCount('creature-released')
         if (bestiary.value.length > 0) await loadBestiary()
         return true
       }
@@ -869,6 +889,7 @@ export const useCthulhuquariumTankStore = defineStore(
       if (res.success && res.data) {
         emitSfx('clean')
         tank.value = res.data.aquarium
+        questCount('glass-scrubbed', clicks)
         if (res.data.firstSpotlessTank) {
           announceMilestones({
             id: 'first_spotless_tank',
@@ -903,7 +924,9 @@ export const useCthulhuquariumTankStore = defineStore(
 
     async function flushCollect(): Promise<void> {
       const value = pendingCollect.value
+      const taps = pendingCollectTaps
       pendingCollect.value = 0
+      pendingCollectTaps = 0
       if (value <= 0) return
       const res = await performFetch<CollectResponse>('/api/aquarium/collect', {
         method: 'POST',
@@ -912,6 +935,7 @@ export const useCthulhuquariumTankStore = defineStore(
       if (res.success && res.data) {
         tank.value = res.data.aquarium
         lastCollectCoins.value = res.data.coinsEarned
+        if (res.data.coinsEarned > 0) questCount('coin-gathered', taps)
       } else {
         error.value = res.message || 'Could not collect those coins.'
       }
@@ -920,6 +944,7 @@ export const useCthulhuquariumTankStore = defineStore(
     function requestCollect(value: number): void {
       if (!(value > 0)) return
       pendingCollect.value += Math.round(value)
+      pendingCollectTaps += 1
       clearTimeout(collectDebounceTimer)
       collectDebounceTimer = setTimeout(() => {
         void flushCollect()
@@ -955,6 +980,7 @@ export const useCthulhuquariumTankStore = defineStore(
         if (res.success && res.data) {
           emitSfx('upgrade')
           tank.value = res.data.aquarium
+          questCount('tank-upgraded')
           if (anyUpgradeMaxed(res.data.aquarium.upgrades ?? []))
             award('cthulhuquarium-fully-appointed')
           // cthulhuquarium/t-085: the first expansion hands over the Hatchery.
@@ -1029,6 +1055,7 @@ export const useCthulhuquariumTankStore = defineStore(
         emitSfx('setEquip')
         tank.value = res.data.aquarium
         award('cthulhuquarium-first-set')
+        questCount('set-installed')
         if (setCatalog.value.length) await loadSets()
         return true
       }
@@ -1094,6 +1121,7 @@ export const useCthulhuquariumTankStore = defineStore(
       if (res.success && res.data) {
         emitSfx('decorPlace')
         tank.value = res.data.aquarium
+        questCount('decor-placed')
         pendingDecorKind.value = null
         if ((res.data.aquarium.Decor?.length ?? 0) >= CTHULHUQUARIUM_DECORATOR)
           award('cthulhuquarium-decorator')
@@ -1205,6 +1233,7 @@ export const useCthulhuquariumTankStore = defineStore(
         if (res.data.finaleJustTriggered) {
           finaleRevealSignal.trigger()
           award('cthulhuquarium-last-aquarium')
+          questCount('last-aquarium')
         }
         story.queueFinaleScene()
         return true
@@ -1240,6 +1269,7 @@ export const useCthulhuquariumTankStore = defineStore(
     )
 
     return {
+      questsClaimable,
       sfx,
       emitSfx,
       ...story,
